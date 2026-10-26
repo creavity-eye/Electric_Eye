@@ -37,11 +37,26 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
 - Pruebas: `scripts/prueba-idioma.mjs` (parte 2: chat, galería, escenario e inspector) y
   `scripts/plantillas/prueba-ingles.mjs` (plantilla «Attack by X on Y» en inglés; hoja `docs/img/plantilla-en-ataque.jpg`).
 
-**Parte 3 (pendiente).**
-- Datos del catálogo en inglés: nombres y descripciones de las piezas 3D y arsenales (desplegable de modelos del
-  inspector), monumentos y ciudades, estilos importados, descripciones de capas temáticas.
-- Avisos y fuentes de los escenarios (`avisos`, `fuentes` del índice) y la narración en inglés; miniaturas en inglés.
-- Mensajes del servidor MCP (revisar_proyecto, avisos de herramientas) en inglés para el chat en inglés.
+**Parte 3 (hecha, 26-10-2026).**
+- Catálogo 3D en inglés: `nombre_en` de las 612 piezas en `src/catalogo3d-en.json` (generado por
+  `scripts/generar-nombres-en.mjs` con terminología militar estándar —main battle tank, SSBN→«nuclear ballistic missile
+  submarine», loitering munition…— y nombres de uso común de los monumentos; revisado a mano y conservado al regenerar),
+  `grupo_en`, `ciudad_en` y `descripcion`/`descripcion_en` (tipo, país de origen, países que la usan y medidas;
+  `src/catalogo3d-en.ts`). Van en `servidor/catalogo3d.json`; el índice de nombres encuentra también por el nombre inglés.
+  Con «EN», el desplegable de modelos del inspector (grupos, nombres, ciudades) y la ficha de la pieza salen en inglés y
+  se repintan al cambiar de idioma (evento `ee-idioma` de `src/i18n.ts`).
+- Galería de ciudades: país y monumentos en inglés (`src/ciudades-en.ts`). Capas temáticas: `nombre_en`, `notas_en`,
+  `fuente_en`, `licencia_en` en `public/data/tematicas/catalogo.json`; grupos y formas en el diccionario.
+- Escenarios: `fuentes_en` y `avisos_en` en `public/escenarios/indice.json` (mismos puntos «·»; la hoja «Sources» los
+  enseña con «EN»). `scripts/escenarios/generar.mjs` conserva los campos `_en` y avisa si el original cambió.
+- Servidor MCP: con un proyecto en inglés (`opciones.idioma 'en'`), fallos y resultado de `revisar_proyecto`,
+  puntuación de dirección, avisos de cámara y de herramientas salen en inglés (`servidor/mensajes-en.mjs`, un patrón por
+  mensaje sobre el texto ya montado: las comprobaciones internas no cambian).
+- Pruebas: `scripts/prueba-mensajes-en.mjs` (catálogo, capas, escenarios y 150+ mensajes de revisar_proyecto, en la
+  puerta) y `scripts/prueba-idioma.mjs` parte 3 (desplegable de modelos, fichas del Leopard 2A7 y la Torre Eiffel,
+  búsqueda «Iron Dome» y vuelta a «ES»).
+- Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
+  y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 
 
 **Fase 1 (hecha, 24-10-2026).** Estilo seleccionable «Videojuego (estrategia)» (`src/estilos.ts`, `src/proyecto.ts`,

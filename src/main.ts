@@ -27,7 +27,8 @@ import {iniciarGaleria} from './galeria';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
-import {iniciarIdioma} from './i18n';
+import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
+import {FAMILIAS_EN} from './catalogo3d-en';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
@@ -672,7 +673,15 @@ const ORDEN_FAMILIA: Record<string, number> = {militar: 0, civil: 1, monumento: 
 const NOMBRE_FAMILIA: Record<string, string> = {militar: 'Militar', civil: 'Civil', monumento: 'Monumentos'};
 /** Posición real de un monumento (el catálogo la toma del registro de la ciudad 3D, src/hitos-registro.ts). */
 const sitioReal = (p: Pieza3d): [number, number] | undefined => p.en;
-const describirPieza = (p: Pieza3d) => [
+/** Con la interfaz en inglés, los datos del catálogo van en inglés (nombre_en, grupo_en, descripcion_en: encargo F, parte 3). */
+const enIngles = () => idiomaActual() === 'en';
+const nombrePieza = (p: Pieza3d) => (enIngles() ? p.nombre_en ?? p.nombre : p.nombre);
+const describirPieza = (p: Pieza3d) => enIngles() ? [
+  p.nombre_en ?? p.nombre,
+  p.descripcion_en ?? '',
+  p.origen ? `origin ${p.origen}` : '',
+  p.paises.length ? `used by: ${p.paises.slice(0, 10).join(', ')}${p.paises.length > 10 ? '…' : ''}` : '',
+].filter(Boolean).join(' · ') : [
   p.nombre,
   p.metros ? `${p.metros.map((m) => +m.toFixed(1)).join(' × ')} m` : '',
   p.origen ? `origen ${p.origen}` : '',
@@ -706,16 +715,19 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
     const grupos = new Map<string, Pieza3d[]>();
     const orden = texto ? piezas : [...piezas].sort((a, b) => (ORDEN_FAMILIA[a.familia] - ORDEN_FAMILIA[b.familia]));
     for (const x of orden) {
-      const g = texto ? 'Resultados' : `${NOMBRE_FAMILIA[x.familia]} · ${x.grupo}`;
+      const g = texto ? (enIngles() ? 'Results' : 'Resultados') : enIngles() ? `${FAMILIAS_EN[x.familia]} · ${x.grupo_en ?? x.grupo}`
+        : `${NOMBRE_FAMILIA[x.familia]} · ${x.grupo}`;
       grupos.set(g, [...(grupos.get(g) ?? []), x]);
     }
     for (const [g, xs] of grupos) {
       const og = el('optgroup', {label: g});
-      if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || a.nombre.localeCompare(b.nombre, 'es'));
+      if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || nombrePieza(a).localeCompare(nombrePieza(b), idiomaActual()));
       for (const x of xs) {
+        const ciudad = enIngles() ? x.ciudad_en ?? x.ciudad : x.ciudad;
         og.append(el('option', {value: x.clave, selected: x.clave === actual,
-          textContent: `${x.nombre}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : x.ciudad ? ` — ${x.ciudad}` : ''}`,
-          title: `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+          textContent: `${nombrePieza(x)}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : ciudad ? ` — ${ciudad}` : ''}`,
+          title: enIngles() ? `${x.nombre_en ?? x.nombre}${x.origen ? ` — ${x.origen}` : ''}${ciudad ? ` — ${ciudad}` : ''}. ${x.descripcion_en ?? ''}`
+            : `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`}));
       }
       lista.append(og);
     }
@@ -1303,7 +1315,8 @@ async function renderCatalogo() {
     ins.append(el('h4', {className: 'grupo-capas', textContent: nombre}));
     for (const c of items) {
       const activa = p.elementos.some((e) => e.tipo === 'capa' && e.capa === c.id);
-      const l = el('label', {className: 'check capa-catalogo', title: c.notas ?? ''});
+      const en = enIngles();
+      const l = el('label', {className: 'check capa-catalogo', title: (en ? c.notas_en : undefined) ?? c.notas ?? ''});
       const i = el('input', {type: 'checkbox', checked: activa});
       i.addEventListener('change', () => {
         if (i.checked) añadirCapa(c);
@@ -1311,7 +1324,8 @@ async function renderCatalogo() {
         void renderCatalogo();
       });
       const txt = el('span');
-      txt.append(el('b', {textContent: c.nombre}), el('small', {textContent: `${NOMBRE_FORMA[c.tipo] ?? c.tipo} · ${c.fuente} · ${c.licencia}`}));
+      txt.append(el('b', {textContent: en ? c.nombre_en ?? c.nombre : c.nombre}), el('small', {textContent:
+        `${tr(NOMBRE_FORMA[c.tipo] ?? c.tipo)} · ${en ? c.fuente_en ?? c.fuente : c.fuente} · ${en ? c.licencia_en ?? c.licencia : c.licencia}`}));
       l.append(i, txt);
       ins.append(l);
     }
@@ -2188,6 +2202,8 @@ $('b-nuevo').addEventListener('click', async () => {
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
 iniciarBarraMas();
 iniciarIdioma(); // interfaz ES/EN (src/i18n.ts): traduce lo visible y lo que se pinte después
+// Los datos del catálogo (piezas 3D, capas temáticas) se pintan ya en el idioma: al cambiarlo, se repinta el inspector.
+window.addEventListener('ee-idioma', () => (!sel && herramienta === 'capas' ? void renderCatalogo() : renderInspector()));
 $('b-trabajos').addEventListener('click', () => void abrirTrabajos());
 
 // ── Trabajos anteriores (guardados en disco, con fecha y hora) ───────────────────────

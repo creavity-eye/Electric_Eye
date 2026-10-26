@@ -12,6 +12,9 @@ const CLAVE = 'electric-eye:idioma';
 
 /** Español → inglés. Solo textos de interfaz (barra, menú «⋯ Más», paneles, inspector, galería, renders, avisos). */
 export const DICCIONARIO: Record<string, string> = {
+  // Grupos y formas de las capas temáticas (src/tematicas.ts).
+  Agua: 'Water', Población: 'Population', Economía: 'Economy', Naturaleza: 'Nature', Clima: 'Climate', Conflicto: 'Conflict',
+  Infraestructura: 'Infrastructure', Defensa: 'Defence', Burbujas: 'Bubbles', Flujos: 'Flows',
   // Barra superior
   'Conexión con el chat de Claude': 'Connection to the Claude chat',
   'Conectado: el chat de Claude puede dirigir este editor': 'Connected: the Claude chat can drive this editor',
@@ -649,4 +652,6 @@ export function cambiarIdioma(nuevo: Idioma): void {
     }
   }
   recorrer(document.body);
+  // Quien pinta datos con su propio texto en inglés (catálogo 3D, capas, ciudades, galería) se repinta con esto.
+  window.dispatchEvent(new CustomEvent('ee-idioma', {detail: idioma}));
 }

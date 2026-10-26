@@ -26,6 +26,7 @@ import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosText
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
+import {mensajesEnIngles} from './mensajes-en.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
@@ -822,7 +823,14 @@ const completarSinLectura = async (e, ctx) => {
 
 const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '9:16-4K': [2160, 3840], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
 
-const proyectoActual = async () => (await orden('estado')).proyecto;
+// Idioma del proyecto (opciones.idioma): con 'en', los mensajes de las herramientas salen en inglés (servidor/mensajes-en.mjs).
+// Se apunta cada vez que se lee o se carga el proyecto; una herramienta que no lo lee usa el último conocido.
+let idiomaProyecto = 'es';
+const apuntarIdioma = (p) => {
+  if (p && typeof p === 'object') idiomaProyecto = p.opciones?.idioma === 'en' ? 'en' : 'es';
+  return p;
+};
+const proyectoActual = async () => apuntarIdioma((await orden('estado')).proyecto);
 /**
  * Ajustes de hitos a OpenStreetMap que ha hecho el editor con las teselas reales (src/hitos-ajuste.ts): {ajustados:
  * [{id, nombre, catalogo, osm, metros, por}], sin_coincidencia}. null si el editor no responde o es de otra versión.
@@ -838,8 +846,11 @@ const metrosEntre = (a, b) => {
   const r = Math.PI / 180;
   return Math.hypot((b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), (b[1] - a[1]) * r) * 6371008.8;
 };
-const cargar = (proyecto) => orden('cargar', {proyecto});
-const texto = (t) => ({content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]});
+const cargar = (proyecto) => orden('cargar', {proyecto: apuntarIdioma(proyecto)});
+const texto = (t0) => {
+  const t = idiomaProyecto === 'en' ? mensajesEnIngles(t0) : t0;
+  return {content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]};
+};
 
 const resumen = (p) => ({
   nombre: p.nombre, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: p.duracion, estilo: p.estilo,

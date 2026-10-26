@@ -4,7 +4,9 @@
 // los textos originales sin recargar. Parte 2: con «EN», las plantillas y sugerencias del chat salen en inglés, las
 // tarjetas de la galería con título y tesis en inglés, un escenario se abre como proyecto en inglés (opciones.idioma
 // 'en' y sus títulos en inglés) y el inspector de cada uno de sus elementos no deja textos en español (salvo los nombres
-// del catálogo 3D y las descripciones de capas, que son datos). Uso: node scripts/prueba-idioma.mjs [puerto]
+// del catálogo 3D y las descripciones de capas, que son datos). Parte 3: con «EN», el desplegable de modelos 3D (grupos,
+// nombres, ciudades) y la ficha de una pieza salen en inglés, la búsqueda encuentra por el nombre inglés y «ES» lo
+// devuelve al español sin recargar. Uso: node scripts/prueba-idioma.mjs [puerto]
 // (necesita `npm run build` antes)
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -150,6 +152,54 @@ try {
     }
     if (inspector.size) fallos.push(`parte 2: inspector con textos en español → ${[...inspector].slice(0, 12).map((m) => `«${m.slice(0, 70)}»`).join(', ')}`);
     console.log(`parte 2: ${tarjetas.length} tarjetas, ${plantillas.length} plantillas, ${n} elementos de dos escenarios revisados en el inspector, ${inspector.size} textos en español`);
+    await ctx.close();
+  }
+  // ── Parte 3: datos del catálogo en inglés (desplegable de modelos y ficha de una pieza) ──────────────
+  {
+    const ctx = await nav.newContext({viewport: {width: 1600, height: 1000}});
+    await ctx.addInitScript(() => { try { localStorage.setItem('electric-eye:idioma', 'en'); } catch { /* */ } });
+    const pag = await ctx.newPage();
+    pag.setDefaultTimeout(180000);
+    await pag.routeWebSocket(/.*/, () => {});
+    await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
+    await pag.click('[data-vista=editor]');
+    await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
+    await pag.waitForTimeout(1500);
+    // Herramienta «3D piece» y clic en el mapa: entra una pieza y el inspector enseña el selector de modelos.
+    await pag.$$eval('#herramientas button', (bs) => bs.find((b) => b.textContent.includes('✈')).click());
+    const m = await pag.$('#mapa').then((x) => x.boundingBox());
+    await pag.mouse.click(m.x + m.width / 2, m.y + m.height / 2);
+    await pag.waitForSelector('.lista-modelos', {timeout: 60000});
+    // Español en datos: palabras del catálogo que tienen traducción (los nombres propios y topónimos pueden llevar tilde).
+    const DATOS_ES = /\b(de|del|la|las|el|los|con|para|por|sin|y|misil|lanzador|carro|caza|buque|submarino|dron|helicóptero|fragata|corbeta|portaaviones|torre|puente|palacio|mezquita|catedral|monumento|clase|militar|monumentos|blindados|aviones|buques|defensa|genéricas)\b/i;
+    const PROPIOS = /Álvaro de Bazán|Juan Carlos|Arc de Triomphe|Torre (Latinoamericana|Colpatria)|Gran Torre Santiago|Parque Central|Charles de Gaulle|Jet d'Eau|Cristo Rei|Ciudad de|Rio de Janeiro|São Paulo|Bab el-Mandeb|Al-Kadhimiya|Notre-Dame|Los Angeles|EL\/M/g;
+    const lista = await pag.$$eval('.lista-modelos optgroup', (gs) => gs.map((g) => [g.label, ...[...g.querySelectorAll('option')].map((o) => `${o.textContent} | ${o.title}`)]).flat());
+    const listaEs = [...new Set(lista.filter((t) => DATOS_ES.test(t.replace(PROPIOS, ''))))];
+    if (lista.length < 600) fallos.push(`parte 3: el desplegable de modelos tiene ${lista.length} entradas`);
+    if (!lista.includes('Military · Missiles') || !lista.some((t) => t.startsWith('Eiffel Tower — Paris'))) fallos.push('parte 3: el desplegable de modelos no está en inglés (grupo «Military · Missiles» o «Eiffel Tower — Paris»)');
+    if (listaEs.length) fallos.push(`parte 3: desplegable de modelos con español → ${listaEs.slice(0, 8).map((x) => `«${x.slice(0, 80)}»`).join(', ')}`);
+    // Ficha de una pieza: Leopard 2A7 y la Torre Eiffel.
+    const ficha = async (clave) => {
+      await pag.selectOption('.lista-modelos', clave);
+      await pag.waitForTimeout(400);
+      return pag.$eval('.selector-modelo .ayuda', (e) => e.textContent);
+    };
+    const leo = await ficha('leopard-2a7');
+    if (!/^Leopard 2A7 \(main battle tank\) · Main battle tank from Germany; .*m \(length × width × height\)/.test(leo)) fallos.push(`parte 3: ficha del Leopard 2A7 en inglés → «${leo}»`);
+    const eiffel = await ficha('torre-eiffel');
+    if (!/^Eiffel Tower · Landmark in Paris \(France\), placed at its real location; [\d.]+ m tall\./.test(eiffel)) fallos.push(`parte 3: ficha de la Torre Eiffel en inglés → «${eiffel}»`);
+    for (const t of [leo, eiffel]) if (DATOS_ES.test(t)) fallos.push(`parte 3: ficha con español → «${t}»`);
+    // Búsqueda por nombre en inglés y vuelta a «ES» en caliente: la ficha y el desplegable pasan a español.
+    await pag.fill('.selector-modelo input[type=search]', 'Iron Dome');
+    await pag.waitForTimeout(300);
+    const busca = await pag.$$eval('.lista-modelos option', (os) => os.map((o) => o.value));
+    if (!busca.includes('cupula-lanzador') && !busca.some((v) => v.startsWith('cupula'))) fallos.push(`parte 3: buscar «Iron Dome» no encuentra la Cúpula de Hierro (${busca.slice(0, 4).join(', ')})`);
+    await pag.click('#b-mas').catch(() => {});
+    await pag.$eval('#b-idioma', (b) => b.click());
+    await pag.waitForTimeout(600);
+    const es = await pag.$eval('.selector-modelo .ayuda', (e) => e.textContent);
+    if (!es.startsWith('Torre Eiffel')) fallos.push(`parte 3: con «ES» la ficha no vuelve al español → «${es}»`);
+    console.log(`parte 3: ${lista.length} entradas del desplegable de modelos y 2 fichas revisadas, ${listaEs.length} en español`);
     await ctx.close();
   }
   await nav.close();

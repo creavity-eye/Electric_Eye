@@ -19,7 +19,9 @@
   "avisos": "La guerra de Ucrania sigue activa según los datos: DeepStateMap publicó la línea de frente del 17-10-2026. Si hubiera alto el fuego, cambiar el rótulo «Guerra en Ucrania». · Ataques hutíes en Bab el-Mandeb: activos en 2024–2025; el rótulo solo nombra el estrecho. · BRICS ampliados: pertenencia de Arabia Saudí no confirmada, por eso NO se colorean los BRICS.",
   "titulo_en": "The world in 2026",
   "subtitulo_en": "Five straits hold up world trade",
-  "tesis_en": "In 2026 the rivalry between blocs is played out in five straits through which world trade passes."
+  "tesis_en": "In 2026 the rivalry between blocs is played out in five straits through which world trade passes.",
+  "avisos_en": "The war in Ukraine is still active according to the data: DeepStateMap published the front line of 17-10-2026. If there were a ceasefire, change the «War in Ukraine» label. · Houthi attacks in the Bab el-Mandeb: active in 2024–2025; the label only names the strait. · Expanded BRICS: Saudi Arabia's membership is not confirmed, so the BRICS are NOT coloured.",
+  "fuentes_en": "Natural Earth · NATO: nato.int · Shipping lanes: P. Benden (CC BY 4.0) · Population: GHS-POP 2025 (JRC, CC BY 4.0) · Front line: DeepStateMap (17-10-2026) · NATO: 32 members (Sweden, 7-3-2024): nato.int · Member countries · Population: GHS-POP R2023A, 2025 estimate: JRC, European Commission (CC BY 4.0) · Occupied territory of Ukraine as of 17-10-2026: DeepStateMap via cyterat/deepstate-map-data (GPL-3.0); terms of use: deepstatemap.live/license-en.html"
  },
  {
   "id": "urss-vs-eeuu",
@@ -41,7 +43,9 @@
   "avisos": "«Sin guerra abierta entre ellas»: hubo choques encubiertos (pilotos soviéticos en Corea); la locución habla de guerra abierta. · Fronteras de 1956 de historical-basemaps (escala mundial): bordes aproximados. · China no se colorea: aliada de la URSS en los cincuenta y enfrentada a ella desde la ruptura de los sesenta. · La flecha de 1979 (Termez → Kabul) es esquemática.",
   "titulo_en": "USSR vs the US",
   "subtitulo_en": "Forty years of standoff, 1947–1991",
-  "tesis_en": "For forty years two superpowers faced each other on every continent without ever going to open war with each other."
+  "tesis_en": "For forty years two superpowers faced each other on every continent without ever going to open war with each other.",
+  "avisos_en": "«No open war between them»: there were covert clashes (Soviet pilots in Korea); the narration speaks of open war. · 1956 borders from historical-basemaps (world scale): approximate edges. · China is not coloured: a Soviet ally in the fifties and at odds with it after the split of the sixties. · The 1979 arrow (Termez → Kabul) is schematic.",
+  "fuentes_en": "Natural Earth · NATO: nato.int · Afghanistan: schematic advance · Approximate borders: historical-basemaps (GPL-3.0) · NATO 1949 (12) + Greece and Turkey 1952 + West Germany 1955: nato.int · Warsaw Pact: 14-5-1955: Office of the Historian (history.state.gov) · Berlin Wall: 13-8-1961 to 9-11-1989: Stiftung Berliner Mauer · Key West–Cuba ≈ 150 km (90 miles): measured on Natural Earth (154 km) · Dissolution of the USSR: 26-12-1991: Declaration 142-N of the Soviet of the Republics"
  },
  {
   "id": "china-vs-eeuu",
@@ -63,7 +67,9 @@
   "avisos": "Cifras SIPRI de 2024 (publicadas en abril de 2025): EE. UU. 997 000 M$, China 314 000 M$ (estimación de SIPRI). En 2026 ya hay datos de 2025: actualizar si se publica como actual. · Posiciones de las bases: aproximadas a la instalación (±3 km). Posición de la VII Flota y de los destructores: esquemática. · «Gran parte de su petróleo importado» por Malaca: la proporción varía según la fuente; la locución no da cifra.",
   "titulo_en": "China vs the US",
   "subtitulo_en": "The battle for the western Pacific",
-  "tesis_en": "China needs to break out of the first island chain; the US and its allies need to keep it closed."
+  "tesis_en": "China needs to break out of the first island chain; the US and its allies need to keep it closed.",
+  "avisos_en": "SIPRI figures for 2024 (published in April 2025): US $997 billion, China $314 billion (SIPRI estimate). In 2026 there is already 2025 data: update it if presented as current. · Base positions: approximate to the installation (±3 km). Position of the Seventh Fleet and the destroyers: schematic. · «Much of its imported oil» through Malacca: the share varies by source; the narration gives no figure.",
+  "fuentes_en": "Natural Earth · Military spending: SIPRI (2025) · Bases: approx. position · Shipping lanes: P. Benden (CC BY 4.0) · Military spending 2024: US 997, China 314 (est.) billion $: SIPRI Fact Sheet, April 2025 · People's Liberation Army base in Djibouti, opened 1-8-2017: Ministry of National Defense of China / press · Yokosuka, home of the Seventh Fleet: U.S. 7th Fleet (c7f.navy.mil)"
  },
  {
   "id": "iran",
@@ -85,7 +91,9 @@
   "avisos": "Coordenadas de Isfahán (Centro de Tecnología Nuclear): aproximadas (±10 km). Natanz y Fordo, ±3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos («Amid regional conflict, the Strait of Hormuz remains critical», EIA, junio de 2025). · Junio de 2025: Israel ataca desde el 13; EE. UU., el 22 (Fordo, Natanz, Isfahán); Irán contra Al Udeid el 23; alto el fuego el 24. · Rutas de ataque y posición de los buques: esquemáticas.",
   "titulo_en": "Iran",
   "subtitulo_en": "The broken shield and the key to Hormuz",
-  "tesis_en": "Iran protected itself with armed allies and the threat over Hormuz; between 2024 and 2025 that shield cracked."
+  "tesis_en": "Iran protected itself with armed allies and the threat over Hormuz; between 2024 and 2025 that shield cracked.",
+  "avisos_en": "Coordinates of Isfahan (Nuclear Technology Center): approximate (±10 km). Natanz and Fordow, ±3 km. · EIA: about 20 million barrels per day through Hormuz in 2024, around one fifth of global petroleum liquids consumption («Amid regional conflict, the Strait of Hormuz remains critical», EIA, June 2025). · June 2025: Israel strikes from the 13th; the US on the 22nd (Fordow, Natanz, Isfahan); Iran against Al Udeid on the 23rd; ceasefire on the 24th. · Strike routes and ship positions: schematic.",
+  "fuentes_en": "Natural Earth · Oil: EIA (2025) · Strikes and ships: schematic · Fall of Bashar al-Assad: 8-12-2024: international press · US strikes on Fordow, Natanz and Isfahan: 22-6-2025; Iranian response against Al Udeid: 23-6-2025: US Department of Defense / press · Hormuz ≈ 20 % of world oil consumption (2024): U.S. Energy Information Administration · Population of Iran: 89,177,357 (2025 est.): CIA World Factbook (public domain), https://www.cia.gov/the-world-factbook/countries/iran/"
  },
  {
   "id": "taiwan",
@@ -107,7 +115,9 @@
   "avisos": "Anchura del estrecho: «≈ 133 km» es la medida de la línea dibujada de Pingtan a la costa de Hsinchu sobre Natural Earth; no se afirma que sea el punto más estrecho. · Zonas de maniobras y buques: esquemáticos (no son los polígonos oficiales de Joint Sword-2024A/B ni Strait Thunder-2025A). La fuente lo dice. · Yonaguni–Taiwán: unos 110 km (la línea dibujada mide 108 km).",
   "titulo_en": "Taiwan",
   "subtitulo_en": "≈ 133 km of water",
-  "tesis_en": "A strait of ≈ 133 km (measured on the map, from Pingtan to Hsinchu) separates Taiwan from China, and the balance of the Pacific depends on that strip of water."
+  "tesis_en": "A strait of ≈ 133 km (measured on the map, from Pingtan to Hsinchu) separates Taiwan from China, and the balance of the Pacific depends on that strip of water.",
+  "avisos_en": "Width of the strait: «≈ 133 km» is the length of the line drawn from Pingtan to the Hsinchu coast on Natural Earth; it is not claimed to be the narrowest point. · Exercise areas and ships: schematic (not the official polygons of Joint Sword-2024A/B or Strait Thunder-2025A). The source line says so. · Yonaguni–Taiwan: about 110 km (the drawn line measures 108 km).",
+  "fuentes_en": "Natural Earth · Exercises and ships: schematic · Shipping lanes: P. Benden (CC BY 4.0) · Kinmen and Matsu, administered by Taiwan: Government of Taiwan · TSMC headquarters in Hsinchu Science Park: tsmc.com · Population of Taiwan: 23,600,776 (2025 est.): CIA World Factbook (public domain), https://www.cia.gov/the-world-factbook/countries/taiwan/"
  },
  {
   "id": "guerra-fria-1945",
@@ -129,7 +139,9 @@
   "avisos": "Fronteras de 1938 y 1945 de historical-basemaps (escala mundial): bordes aproximados. Austria también tuvo cuatro zonas de ocupación (los datos no las separan). · Esfera soviética en 1945: Checoslovaquia no fue comunista hasta 1948; Hungría, Rumanía y Bulgaria, con ocupación o control soviético. Se cuenta como «esfera», no como regímenes. · Líneas Oder-Neisse y Curzon: trazos de realce aproximados sobre las fronteras de 1945. · Fichas de Churchill, Roosevelt y Stalin: de emblema (sin retrato). Para retratos, fotos de Yalta del U.S. Army Signal Corps (dominio público) con el conector (ficha_lider).",
   "titulo_en": "Europe, 1945",
   "subtitulo_en": "Where the war stopped, another began",
-  "tesis_en": "In 1945 the line where the Allied armies met became the border of Europe for 45 years."
+  "tesis_en": "In 1945 the line where the Allied armies met became the border of Europe for 45 years.",
+  "avisos_en": "1938 and 1945 borders from historical-basemaps (world scale): approximate edges. Austria also had four occupation zones (the data do not separate them). · Soviet sphere in 1945: Czechoslovakia was not communist until 1948; Hungary, Romania and Bulgaria, under Soviet occupation or control. It counts as a «sphere», not as regimes. · Oder-Neisse and Curzon lines: approximate highlight strokes over the 1945 borders. · Churchill, Roosevelt and Stalin tokens: emblem only (no portrait). For portraits, Yalta photos by the U.S. Army Signal Corps (public domain) with the connector (ficha_lider).",
+  "fuentes_en": "Natural Earth · Meeting on the Elbe: schematic · Approximate borders: historical-basemaps (GPL-3.0) · Meeting at Torgau: 25-4-1945: U.S. Army Center of Military History · Yalta: 4–11 Feb. 1945; Potsdam: 17 Jul.–2 Aug. 1945: Office of the Historian (history.state.gov) · Iron Curtain speech: Fulton, 5-3-1946: International Churchill Society"
  },
  {
   "id": "primera-guerra-mundial",
@@ -151,7 +163,9 @@
   "avisos": "Fronteras de 1914 de historical-basemaps (escala mundial): bordes aproximados. · Longitud del frente occidental «unos 700 km» (tesis): cifra habitual (≈ 440 millas); confirmar fuente si se locuta. · Trazado del frente de finales de 1914: 12 puntos aproximados. · EE. UU. entró como «potencia asociada», no como miembro de la Entente; la leyenda lo simplifica. · Fichas alemanas sin bandera (la actual sería anacrónica).",
   "titulo_en": "1914",
   "subtitulo_en": "The war no one knew how to stop",
-  "tesis_en": "An assassination in Sarajevo triggered two alliance blocs, and within four months Europe was split by a line of trenches from the North Sea to Switzerland."
+  "tesis_en": "An assassination in Sarajevo triggered two alliance blocs, and within four months Europe was split by a line of trenches from the North Sea to Switzerland.",
+  "avisos_en": "1914 borders from historical-basemaps (world scale): approximate edges. · Length of the Western Front «about 700 km» (thesis): the usual figure (≈ 440 miles); confirm a source if it is narrated. · Line of the front at the end of 1914: 12 approximate points. · The US entered as an «associated power», not as a member of the Entente; the legend simplifies it. · German tokens without a flag (the current one would be anachronistic).",
+  "fuentes_en": "Natural Earth · 1914 front: approximate line · Approximate borders: historical-basemaps (GPL-3.0) · Sarajevo assassination: 28-6-1914: Imperial War Museums · Ottoman Empire at war: Nov. 1914; Italy: 23-5-1915; Bulgaria: Oct. 1915: Imperial War Museums · US declares war: 6-4-1917: National Archives (US) · Armistice: 11-11-1918: Imperial War Museums · Verdun: 21-2 to 18-12-1916: Mémorial de Verdun"
  },
  {
   "id": "segunda-guerra-mundial",
@@ -173,7 +187,9 @@
   "avisos": "Fronteras de 1938: Bohemia y Moravia fueron protectorado alemán desde marzo de 1939 y Eslovaquia, estado cliente; Albania, ocupada por Italia en abril de 1939. Se pintan como territorio del Eje. · Reparto de Polonia: la línea germano-soviética del 28-9-1939 (Pisa, Narew, Bug y San) está trazada a mano: aproximada, ±10–15 km. · Francia ocupada: barrido recto hasta 46,9° N; la línea de demarcación real bajaba por la costa atlántica hasta España. · Bálticos: independientes en 1939, anexionados por la URSS en 1940; aquí van con la URSS desde 1941. · Color de la URSS: rosa (esfera) en 1939–41, pacto Mólotov-Ribbentrop; carmesí (aliada) desde 1941. · Rumanía, Hungría y Bulgaria: se unen al Pacto Tripartito entre noviembre de 1940 y marzo de 1941; Finlandia, cobeligerante, no se colorea.",
   "titulo_en": "1939–1945",
   "subtitulo_en": "The war that was decided in the East",
-  "tesis_en": "The Second World War in Europe was decided on the Eastern Front and ended with two armies meeting in the heart of Germany."
+  "tesis_en": "The Second World War in Europe was decided on the Eastern Front and ended with two armies meeting in the heart of Germany.",
+  "avisos_en": "1938 borders: Bohemia and Moravia were a German protectorate from March 1939 and Slovakia a client state; Albania, occupied by Italy in April 1939. They are painted as Axis territory. · Partition of Poland: the German-Soviet line of 28-9-1939 (Pisa, Narew, Bug and San) is hand-drawn: approximate, ±10–15 km. · Occupied France: straight sweep to 46.9° N; the real demarcation line ran down the Atlantic coast to Spain. · Baltic states: independent in 1939, annexed by the USSR in 1940; here they go with the USSR from 1941. · Colour of the USSR: pink (sphere) in 1939–41, Molotov-Ribbentrop Pact; crimson (Allied) from 1941. · Romania, Hungary and Bulgaria: joined the Tripartite Pact between November 1940 and March 1941; Finland, a co-belligerent, is not coloured.",
+  "fuentes_en": "Natural Earth · Advances: schematic · Approximate borders: historical-basemaps (GPL-3.0) · Invasion of Poland 1-9-1939; USSR 17-9-1939: Imperial War Museums · Barbarossa 22-6-1941: Imperial War Museums · Operation Uranus 19-11-1942: Imperial War Museums · D-Day 6-6-1944 (Utah, Omaha, Gold, Juno, Sword): The National WWII Museum · Surrender of Germany: 8-5-1945: Imperial War Museums"
  },
  {
   "id": "vietnam-1956",
@@ -195,7 +211,9 @@
   "avisos": "Número de desplazados al sur (1954–55): las cifras van de unos 800 000 a cerca de 1 000 000 según la fuente → la pieza no da cifra. · La línea de demarcación seguía el río Ben Hai y luego una recta hasta Laos (≈ 17° N): trazado aproximado (±3 km). · Fronteras de 1945 y 1956 de historical-basemaps; Vietnam del Norte y del Sur, construidos aparte (Natural Earth cortado en la línea). · La ruta de apoyo chino (Nanning → Hanói) es esquemática.",
   "titulo_en": "Vietnam, 1956",
   "subtitulo_en": "The elections that never came",
-  "tesis_en": "In 1956 Vietnam was to be reunified at the ballot box; the election was never held and the provisional line of the 17th parallel became a border."
+  "tesis_en": "In 1956 Vietnam was to be reunified at the ballot box; the election was never held and the provisional line of the 17th parallel became a border.",
+  "avisos_en": "Number of people displaced to the south (1954–55): figures range from about 800,000 to nearly 1,000,000 depending on the source → the piece gives no figure. · The demarcation line followed the Ben Hai river and then a straight line to Laos (≈ 17° N): approximate line (±3 km). · 1945 and 1956 borders from historical-basemaps; North and South Vietnam built separately (Natural Earth cut at the line). · The Chinese supply route (Nanning → Hanoi) is schematic.",
+  "fuentes_en": "Natural Earth · Demarcation line: approx. line (±3 km) · Approximate borders: historical-basemaps (GPL-3.0) · Dien Bien Phu falls on 7-5-1954: Office of the Historian (history.state.gov) · Geneva Accords: 21-7-1954 (elections in July 1956, Final Declaration, point 7): Office of the Historian · Proclamation of the Republic of Vietnam: 26-10-1955: Office of the Historian"
  },
  {
   "id": "ucrania-1945",
@@ -217,7 +235,9 @@
   "avisos": "Fronteras de 1938 de historical-basemaps y RSS de Ucrania de 1945 (Natural Earth sin Crimea): no recogen el canje de 1951 con Polonia ni la isla de las Serpientes (1948). · Transcarpatia: tratado soviético-checoslovaco del 29-6-1945. · Frontera polaco-soviética: acuerdo del 16-8-1945; se ve como el borde entre Polonia y la RSS de Ucrania (fronteras de 1945 de historical-basemaps). · Víctimas de la guerra en Ucrania: estimaciones muy dispares → la pieza no da cifra.",
   "titulo_en": "Ukraine, 1945",
   "subtitulo_en": "The borders the war drew",
-  "tesis_en": "Ukraine came out of 1945 devastated but with almost all its current borders, drawn between 1939 and 1945; Crimea would come in 1954."
+  "tesis_en": "Ukraine came out of 1945 devastated but with almost all its current borders, drawn between 1939 and 1945; Crimea would come in 1954.",
+  "avisos_en": "1938 borders from historical-basemaps and the 1945 Ukrainian SSR (Natural Earth without Crimea): they do not show the 1951 border exchange with Poland or Snake Island (1948). · Transcarpathia: Soviet-Czechoslovak treaty of 29-6-1945. · Polish-Soviet border: agreement of 16-8-1945; it shows as the edge between Poland and the Ukrainian SSR (1945 borders from historical-basemaps). · War casualties in Ukraine: very different estimates → the piece gives no figure.",
+  "fuentes_en": "Natural Earth · Polish-Soviet border: approx. line · Approximate borders: historical-basemaps (GPL-3.0) · Ukraine and Belarus, founding members of the UN (Charter in force 24-10-1945): un.org · Member States · Crimea transferred to the Ukrainian SSR: 19-2-1954: Decree of the Presidium of the Supreme Soviet · Yalta: 4–11 Feb. 1945: history.state.gov"
  },
  {
   "id": "ucrania-2026",
@@ -239,7 +259,9 @@
   "avisos": "Territorio ocupado y línea de frente: DeepStateMap (17-10-2026), uso decidido por el usuario el 17-10-2026 (términos: deepstatemap.live/license-en.html); no es un dato oficial. · «≈ 19 %» sale de dividir el área ocupada que cae dentro de Ucrania el 17-10-2026 (unos 114 900 km²) entre la de Ucrania con Crimea de Natural Earth (unos 597 200 km²), medidas sobre los polígonos simplificados: aproximado (otras fuentes dan 18–20 %). · Estado de la guerra: la línea de frente del 17-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Plano 1 (febrero de 2022): Crimea sale con Rusia (ocupada desde 2014); la parte del Donbás ocupada desde 2014 no se distingue. · Rutas de drones y posición del buque ruso: esquemáticas.",
   "titulo_en": "Ukraine, 2026",
   "subtitulo_en": "A war by the kilometre",
-  "tesis_en": "More than four and a half years after the full-scale invasion, the war is fought kilometre by kilometre in the Donbas and over energy across the whole country."
+  "tesis_en": "More than four and a half years after the full-scale invasion, the war is fought kilometre by kilometre in the Donbas and over energy across the whole country.",
+  "avisos_en": "Occupied territory and front line: DeepStateMap (17-10-2026), use decided by the user on 17-10-2026 (terms: deepstatemap.live/license-en.html); not official data. · «≈ 19 %» comes from dividing the occupied area inside Ukraine on 17-10-2026 (about 114,900 km²) by the area of Ukraine with Crimea from Natural Earth (about 597,200 km²), measured on the simplified polygons: approximate (other sources give 18–20 %). · State of the war: the front line of 17-10-2026 indicates active fighting; check the present-tense narration before publishing. · Shot 1 (February 2022): Crimea appears with Russia (occupied since 2014); the part of the Donbas occupied since 2014 is not distinguished. · Drone routes and the position of the Russian ship: schematic.",
+  "fuentes_en": "Natural Earth · Drones: schematic trajectories · Front line: DeepStateMap (17-10-2026) · Occupied territory: 8-7-2024, 2-1-2025, 1-1-2026 and 17-10-2026: DeepStateMap via cyterat/deepstate-map-data (GPL-3.0) · Kramatorsk, under Ukrainian control on 17-10-2026: DeepStateMap · Destruction of the Kakhovka dam: 6-6-2023: UN / IAEA · Zaporizhzhia nuclear plant occupied since March 2022: IAEA"
  },
  {
   "id": "guerra-fria-1991",
@@ -261,7 +283,9 @@
   "avisos": "Fronteras de 1960 y 1994 de historical-basemaps (escala mundial): bordes aproximados. No hay datos de 1989–1991: Checoslovaquia y Yugoslavia salen con las de 1960 hasta el último plano. · Tras la reunificación, la RDA se pinta como OTAN sobre las fronteras de 1960: la raya RFA/RDA sigue visible. · Albania dejó el Pacto de Varsovia en 1968 (no sale en el bloque de 1989).",
   "titulo_en": "The Cold War, 1991",
   "subtitulo_en": "The year it ended",
-  "tesis_en": "Between the fall of the Wall (1989) and the dissolution of the USSR (1991), the Cold War order came apart in little more than two years and without a war between blocs."
+  "tesis_en": "Between the fall of the Wall (1989) and the dissolution of the USSR (1991), the Cold War order came apart in little more than two years and without a war between blocs.",
+  "avisos_en": "1960 and 1994 borders from historical-basemaps (world scale): approximate edges. There is no data for 1989–1991: Czechoslovakia and Yugoslavia appear with the 1960 borders until the last shot. · After reunification, East Germany is painted as NATO over the 1960 borders: the FRG/GDR line remains visible. · Albania left the Warsaw Pact in 1968 (it is not in the 1989 bloc).",
+  "fuentes_en": "Natural Earth · Borders: historical-basemaps (1960 and 1994) · NATO: nato.int · Fall of the Wall: 9-11-1989: Stiftung Berliner Mauer · Reunification: 3-10-1990: Bundesregierung · Dissolution of the Warsaw Pact: 1-7-1991 (Prague): Office of the Historian (history.state.gov) · August coup: 19–21-8-1991: Office of the Historian · Dissolution of the USSR: 26-12-1991: Declaration 142-N of the Soviet of the Republics · Spain joins NATO in 1982: nato.int"
  },
  {
   "id": "urss-1991",
@@ -283,7 +307,9 @@
   "avisos": "Fronteras de 1994 de historical-basemaps como fronteras de las repúblicas soviéticas de 1991: coinciden a escala mundial; bordes aproximados. · Las repúblicas se pintan «independientes» en el plano en que se cuenta su paso, no en la fecha exacta de su declaración (casi todas la declararon entre agosto y diciembre de 1991). · Coordenadas de Belavezha (Viskuli) aproximadas.",
   "titulo_en": "The Soviet Union, 1991",
   "subtitulo_en": "Fifteen republics, one last year",
-  "tesis_en": "In 1991 the fifteen republics of the USSR broke away one by one: in December, three agreements signed in two weeks ended the Soviet state."
+  "tesis_en": "In 1991 the fifteen republics of the USSR broke away one by one: in December, three agreements signed in two weeks ended the Soviet state.",
+  "avisos_en": "1994 borders from historical-basemaps used as the borders of the Soviet republics in 1991: they match at world scale; approximate edges. · The republics are painted «independent» in the shot where their step is told, not on the exact date of their declaration (almost all declared it between August and December 1991). · Coordinates of Belovezha (Viskuli): approximate.",
+  "fuentes_en": "Natural Earth · Borders: historical-basemaps (1994) · Ukraine referendum: Central Election Commission (1991) · August coup: 19–21-8-1991: Office of the Historian (history.state.gov) · Soviet recognition of Baltic independence: 6-9-1991: Office of the Historian · Ukrainian independence referendum: 1-12-1991: Central Election Commission of Ukraine · Belovezha Accords: 8-12-1991: Text of the agreement (Russia, Ukraine, Belarus) · Alma-Ata Protocol: 21-12-1991, eleven republics: Text of the protocol · Dissolution of the USSR: 26-12-1991: Declaration 142-N of the Soviet of the Republics"
  },
  {
   "id": "bloqueo-taiwan",
@@ -305,7 +331,9 @@
   "avisos": "Hipótesis, no una crónica: no hay ningún bloqueo en curso. Las piezas están donde ilustran el papel de cada una; el EPL y las Fuerzas Armadas de Taiwán no publican sus despliegues. · Lanzadores DF-17: posición esquemática en la costa de Fujian (el DF-17 está en servicio desde 2020 según el Departamento de Defensa de EE. UU.; las bases exactas no son públicas). · Fujian (Type 003): portaaviones entregado en noviembre de 2025 con base en Sanya; su presencia al este de Taiwán es ilustrativa. · Hai Kun: primer submarino taiwanés de construcción propia, en pruebas de mar desde 2025 y sin entrega confirmada a la Armada; posición ilustrativa en el sur. · Sky Bow III (Tien Kung III): baterías en posiciones esquemáticas (las reales no son públicas). F-16V: base de Chiayi. · Trayectorias de los J-20 y los F-16V, y zonas del cerco: esquemáticas. · «≈ 133 km»: distancia medida sobre Natural Earth entre Pingtan y Hsinchu (no se afirma que sea el punto más estrecho). «≈ 880 km de costa»: perímetro del polígono simplificado de Natural Earth; la costa real es mayor.",
   "titulo_en": "Taiwan blockade",
   "subtitulo_en": "How the island would be sealed off, piece by piece",
-  "tesis_en": "A blockade of Taiwan would not begin with an invasion but with a cordon of missiles, ships and aircraft, to which the island would respond with its air defence, its fighters and its submarines."
+  "tesis_en": "A blockade of Taiwan would not begin with an invasion but with a cordon of missiles, ships and aircraft, to which the island would respond with its air defence, its fighters and its submarines.",
+  "avisos_en": "A hypothesis, not a chronicle: there is no blockade under way. The pieces are where they illustrate each one's role; the PLA and Taiwan's armed forces do not publish their deployments. · DF-17 launchers: schematic position on the Fujian coast (the DF-17 has been in service since 2020 according to the US Department of Defense; the exact bases are not public). · Fujian (Type 003): aircraft carrier delivered in November 2025 and based in Sanya; its presence east of Taiwan is illustrative. · Hai Kun: Taiwan's first indigenous submarine, in sea trials since 2025 with no confirmed delivery to the Navy; illustrative position in the south. · Sky Bow III (Tien Kung III): batteries in schematic positions (the real ones are not public). F-16V: Chiayi air base. · J-20 and F-16V flight paths and the encirclement zones: schematic. · «≈ 133 km»: distance measured on Natural Earth between Pingtan and Hsinchu (not claimed to be the narrowest point). «≈ 880 km of coastline»: perimeter of Natural Earth's simplified polygon; the real coastline is longer.",
+  "fuentes_en": "Natural Earth · Pieces and positions: schematic (not real deployments) · Shipping lanes: P. Benden (CC BY 4.0) · Fujian (Type 003) in service in November 2025: Ministry of National Defense of China / international press · DF-17 in service since 2020: US Department of Defense, China Military Power Report · Taiwan's F-16V: Chiayi air base: Ministry of National Defense of Taiwan · Hai Kun: sea trials started in 2025: CSBC / Ministry of National Defense of Taiwan"
  },
  {
   "id": "ormuz-flota",
@@ -327,7 +355,9 @@
   "avisos": "Ancho del paso: 21 millas ≈ 34 km en su punto más estrecho según la EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); las rutas de tráfico son dos carriles de unos 3 km. · EIA: unos 20 millones de barriles diarios por Ormuz en 2024, en torno a una quinta parte del consumo mundial de líquidos petrolíferos. · Posición del enjambre del CGRI, de los lanzadores y de la flota de EE. UU.: ilustrativa. Ni Irán ni EE. UU. publican despliegues en tiempo real. · La flota de EE. UU. (destructor y portaaviones clase Ford) es ilustrativa y se rotula como esquema: no representa un despliegue real. · Alcance de Shahed y Kheibar Shekan: no se dibuja ningún radio porque no hay una cifra pública fiable.",
   "titulo_en": "Hormuz",
   "subtitulo_en": "The fleet, the drones and the oil passage",
-  "tesis_en": "Around a fifth of the oil the world consumes passes through the Strait of Hormuz, and Iran watches it with fast boats, drones and missiles facing the US fleets."
+  "tesis_en": "Around a fifth of the oil the world consumes passes through the Strait of Hormuz, and Iran watches it with fast boats, drones and missiles facing the US fleets.",
+  "avisos_en": "Width of the passage: 21 miles ≈ 34 km at its narrowest point according to the EIA (https://www.eia.gov/todayinenergy/detail.php?id=32352); the traffic lanes are two lanes about 3 km wide. · EIA: about 20 million barrels per day through Hormuz in 2024, around one fifth of global petroleum liquids consumption. · Position of the IRGC swarm, the launchers and the US fleet: illustrative. Neither Iran nor the US publishes real-time deployments. · The US fleet (destroyer and Ford-class carrier) is illustrative and labelled as a schematic: it does not represent a real deployment. · Range of the Shahed and the Kheibar Shekan: no radius is drawn because there is no reliable public figure.",
+  "fuentes_en": "Natural Earth · Oil: EIA (2024) · Pieces and positions: schematic · Shipping lanes: P. Benden (CC BY 4.0) · Hormuz ≈ 20 % of world oil consumption (2024), 34 km (21 miles) at the narrowest point: U.S. Energy Information Administration · US Fifth Fleet based in Bahrain: U.S. Naval Forces Central Command"
  },
  {
   "id": "frente-ucrania",
@@ -349,7 +379,9 @@
   "avisos": "Línea de frente y territorio ocupado: DeepStateMap (17-10-2026); uso decidido por el usuario el 17-10-2026 (términos: deepstatemap.live/license-en.html). · Posiciones de carros, artillería y lanzadores: esquemáticas (a unos 9–22 km de la línea); no son despliegues reales. · Leopard 2: Ucrania opera Leopard 2A4, 2A5 y 2A6; la pieza 3D del catálogo es la 2A7, de la misma familia. HIMARS, Bradley y Bohdana: en servicio en Ucrania. · T-90M, TOS-1A, Iskander-M y Lancet: en servicio en Rusia y usados en la guerra; trayectorias de los Lancet y alcance de los Iskander, esquemáticos. · Estado de la guerra: la línea del 17-10-2026 indica combates activos; revisar la locución en presente antes de publicar. · Longitud del frente: ≈ 1 200 km, medida sobre la línea de DeepStateMap del 17-10-2026 (el archivo da 1 181 km, sin los tramos de frontera y costa); varía cada día.",
   "titulo_en": "The Ukrainian front",
   "subtitulo_en": "Tanks, artillery and drones in the Donbas",
-  "tesis_en": "In the Donbas, as of October 2026, the front is held with Western tanks and artillery on one side, and Russian tanks, rocket launchers and loitering drones on the other."
+  "tesis_en": "In the Donbas, as of October 2026, the front is held with Western tanks and artillery on one side, and Russian tanks, rocket launchers and loitering drones on the other.",
+  "avisos_en": "Front line and occupied territory: DeepStateMap (17-10-2026); use decided by the user on 17-10-2026 (terms: deepstatemap.live/license-en.html). · Positions of tanks, artillery and launchers: schematic (about 9–22 km from the line); they are not real deployments. · Leopard 2: Ukraine operates the Leopard 2A4, 2A5 and 2A6; the catalogue's 3D piece is the 2A7, of the same family. HIMARS, Bradley and Bohdana: in service in Ukraine. · T-90M, TOS-1A, Iskander-M and Lancet: in service in Russia and used in the war; Lancet trajectories and Iskander range, schematic. · State of the war: the line of 17-10-2026 indicates active fighting; check the present-tense narration before publishing. · Length of the front: ≈ 1,200 km, measured on the DeepStateMap line of 17-10-2026 (the file gives 1,181 km, without the border and coast sections); it changes every day.",
+  "fuentes_en": "Natural Earth · Front line: DeepStateMap (17-10-2026) · Pieces and positions: schematic · Occupied territory: 17-10-2026: DeepStateMap via cyterat/deepstate-map-data (GPL-3.0) · HIMARS, Bradley, Bohdana and Leopard 2 in service in Ukraine: Oryx / Ministry of Defence of Ukraine · T-90M, TOS-1A, Iskander-M and Lancet in use by Russia: Oryx / Ministry of Defence of Russia"
  },
  {
   "id": "corea-fuego",
@@ -371,7 +403,9 @@
   "avisos": "Hipótesis ilustrativa, no una crónica: ni el Ejército Popular de Corea ni el de la República de Corea publican sus despliegues. Todas las posiciones son esquemáticas. · KN-23 y Hwasong-18: misiles balísticos norcoreanos probados en vuelo (el Hwasong-18, de combustible sólido, el 13-4-2023 según prensa internacional); las plataformas aparecen en las cercanías de Pionyang como esquema. · K2, K9 y KM-SAM Cheongung: en servicio en el ejército surcoreano; se colocan junto a la frontera y Seúl solo como ilustración. · «≈ 38 km» de Seúl a la frontera y «≈ 194 km» de Seúl a Pionyang: medidos sobre Natural Earth (polígonos simplificados); la frontera es la línea de demarcación militar, no una línea recta.",
   "titulo_en": "Korea",
   "subtitulo_en": "Missiles in the north, tanks and artillery in the south",
-  "tesis_en": "Seoul lies some 40 km from the border: the North threatens it with ballistic missiles and the South answers with its own tanks, artillery and air defence."
+  "tesis_en": "Seoul lies some 40 km from the border: the North threatens it with ballistic missiles and the South answers with its own tanks, artillery and air defence.",
+  "avisos_en": "An illustrative hypothesis, not a chronicle: neither the Korean People's Army nor the Republic of Korea Army publishes its deployments. All positions are schematic. · KN-23 and Hwasong-18: North Korean ballistic missiles flight-tested (the solid-fuel Hwasong-18 on 13-4-2023 according to international press); the platforms appear near Pyongyang as a schematic. · K2, K9 and KM-SAM Cheongung: in service with the South Korean army; placed next to the border and Seoul only as an illustration. · «≈ 38 km» from Seoul to the border and «≈ 194 km» from Seoul to Pyongyang: measured on Natural Earth (simplified polygons); the border is the Military Demarcation Line, not a straight line.",
+  "fuentes_en": "Natural Earth · Pieces and positions: schematic (not real deployments) · Shipping lanes: P. Benden (CC BY 4.0) · Hwasong-18: first launch, 13-4-2023: International press / Joint Chiefs of Staff of South Korea · K2 Black Panther, K9 Thunder and KM-SAM in service in South Korea: Ministry of National Defense of South Korea / IISS Military Balance · Seoul–border and Seoul–Pyongyang distances: measured on Natural Earth (public/data/paises-50m.geojson)"
  },
  {
   "id": "mar-china-meridional",
@@ -393,6 +427,8 @@
   "avisos": "Hipótesis ilustrativa, no una crónica: las posiciones de buques, aviones y misiles son esquemáticas (ninguna armada publica sus despliegues). Las coordenadas de los arrecifes son reales (±5 km). · Fiery Cross, Subi y Mischief: bases con pista construidas por China según la Iniciativa de Transparencia Marítima de Asia (AMTI, CSIS). · Segundo Thomas: el buque BRP Sierra Madre está varado allí desde 1999; no hay modelo 3D, por eso solo se marca el arrecife. · FA-50: caza en servicio en Filipinas; BrahMos: misil de crucero en servicio con la Infantería de Marina filipina desde 2024 (posición esquemática). · Gepard 3.9: fragatas de Vietnam; el destructor de EE. UU. es ilustrativo (patrullas de libertad de navegación, sin fecha ni lugar concretos). · Laudo del 12-7-2016 (Tribunal Permanente de Arbitraje): China lo rechaza; el mapa no dibuja la línea de los nueve trazos porque no tiene un trazado oficial único. · «≈ 1 000 km», «≈ 200 km», «≈ 230 km» (Scarborough): medidos sobre Natural Earth (polígonos simplificados).",
   "titulo_en": "South China Sea",
   "subtitulo_en": "Reefs, bases and ships in dispute",
-  "tesis_en": "In the South China Sea, China, the Philippines and Vietnam contest reefs and banks hundreds of kilometres from their coasts, with ships, aircraft and missiles from each side around them."
+  "tesis_en": "In the South China Sea, China, the Philippines and Vietnam contest reefs and banks hundreds of kilometres from their coasts, with ships, aircraft and missiles from each side around them.",
+  "avisos_en": "An illustrative hypothesis, not a chronicle: the positions of ships, aircraft and missiles are schematic (no navy publishes its deployments). The reef coordinates are real (±5 km). · Fiery Cross, Subi and Mischief: bases with runways built by China according to the Asia Maritime Transparency Initiative (AMTI, CSIS). · Second Thomas Shoal: the BRP Sierra Madre has been grounded there since 1999; there is no 3D model, so only the reef is marked. · FA-50: fighter in service in the Philippines; BrahMos: cruise missile in service with the Philippine Marine Corps since 2024 (schematic position). · Gepard 3.9: Vietnamese frigates; the US destroyer is illustrative (freedom of navigation patrols, with no specific date or place). · Award of 12-7-2016 (Permanent Court of Arbitration): China rejects it; the map does not draw the nine-dash line because it has no single official route. · «≈ 1,000 km», «≈ 200 km», «≈ 230 km» (Scarborough): measured on Natural Earth (simplified polygons).",
+  "fuentes_en": "Natural Earth · Pieces and positions: schematic (not real deployments) · Shipping lanes: P. Benden (CC BY 4.0) · Arbitral award: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), case 2013-19 · Chinese bases with runways on Fiery Cross, Subi and Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre grounded on Second Thomas Shoal since 1999: Government of the Philippines / international press · Distances between reefs and coasts: measured on Natural Earth (public/data/paises-50m.geojson)"
  }
 ]

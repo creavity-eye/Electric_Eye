@@ -22,6 +22,8 @@ export interface Escenario {
   id: string; numero: number; titulo: string; subtitulo?: string; tesis: string; duracion: number;
   /** Título, subtítulo y tesis en inglés (interfaz «EN»). */
   titulo_en?: string; subtitulo_en?: string; tesis_en?: string;
+  /** Fuentes y avisos en inglés (encargo F, parte 3), con los mismos puntos «·» que en español. */
+  fuentes_en?: string; avisos_en?: string;
   miniatura: Record<Formato, string>; proyectos: Record<Formato, string>;
   /** Segundo del fotograma de la miniatura (lo usa scripts/miniaturas-escenarios.mjs). */
   momento?: number;
@@ -354,8 +356,8 @@ export const iniciarGaleria = (o: Opciones) => {
     acciones.append(cerrar);
     abrirHoja(`${nn(e.numero)} · ${tituloDe(e)}`,
       crear('p', 'gal-tesis-larga', tesisDe(e)),
-      crear('h3', '', 'Fuentes'), lista(e.fuentes),
-      ...(e.avisos ? [crear('h3', '', 'Por verificar antes de publicar'), lista(e.avisos)] : []),
+      crear('h3', '', 'Fuentes'), lista((en() && e.fuentes_en) || e.fuentes),
+      ...(e.avisos ? [crear('h3', '', 'Por verificar antes de publicar'), lista((en() && e.avisos_en) || e.avisos)] : []),
       acciones);
   };
 

@@ -267,3 +267,19 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
 - Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
 
+## Datos y mensajes del servidor en inglés (encargo F, parte 3) — 2026-10-26
+
+- 612 nombres de piezas no se traducen uno a uno: casi todos son «designación (descriptor)». Una tabla de ~120
+  descriptores con la terminología estándar (main battle tank, loitering munition, SSBN…) más una de nombres enteros
+  (monumentos, civiles, época) los cubre; el generador marca lo que aún parece español y conserva lo ya revisado.
+- La descripción de una pieza se compone (tipo, origen, usuarios, medidas): cero frases sueltas que mantener y sale
+  igual en español e inglés.
+- Mensajes del servidor: traducir el texto ya montado con un patrón por mensaje, no tocar quien lo escribe. Algunas
+  comprobaciones comparan esos textos (evaluarDireccion busca «representa un reclamo o disputa»): cambiarlos rompería
+  la puntuación. La prueba recorre los proyectos de la galería y uno hecho con fallos a propósito y exige patrón para
+  cada mensaje.
+- Datos que se pintan ya en su idioma (selector de modelos, galería de ciudades) no los toca el diccionario: necesitan
+  repintarse al cambiar de idioma → evento `ee-idioma` en `cambiarIdioma`.
+- Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
+  conservar los `_en` y avisar si cambió el original.
+
