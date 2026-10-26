@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **622 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **624 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -19,12 +19,12 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Aviones](#aviones) | 38 |
 | [Helicópteros](#helicópteros) | 16 |
 | [Drones](#drones) | 17 |
-| [Blindados y carros](#blindados-y-carros) | 78 |
+| [Blindados y carros](#blindados-y-carros) | 79 |
 | [Buques](#buques) | 53 |
 | [Submarinos](#submarinos) | 25 |
 | [Lanzadores de misiles](#lanzadores-de-misiles) | 27 |
 | [Misiles](#misiles) | 50 |
-| [Defensa antiaérea](#defensa-antiaérea) | 31 |
+| [Defensa antiaérea](#defensa-antiaérea) | 32 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
@@ -43,7 +43,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **622** |
+| **Total** | **624** |
 
 ## Aviones
 
@@ -147,7 +147,7 @@ Drones armados y de vigilancia, municiones merodeadoras y el dron naval Sea Baby
 
 <p align="center"><img src="img/arsenal-blindados.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-terrestre-paises.jpg" alt="Blindados y carros" width="49%"> <img src="img/arsenal-huecos-detalle-artilleria.jpg" alt="Blindados y carros" width="49%"></p>
 
-Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 78 piezas.
+Carros de combate, vehículos de combate de infantería y artillería autopropulsada. 79 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -179,6 +179,7 @@ Carros de combate, vehículos de combate de infantería y artillería autopropul
 | BMP-3 (vehículo de combate de infantería) | `bmp-3` | Rusia | Rusia, Emiratos Árabes Unidos, Kuwait, Indonesia, Argelia, Venezuela, Azerbaiyán, Turkmenistán, Chipre | 7,14 × 3,15 × 2,3 |
 | Boxer 8×8 (blindado de ruedas) | `boxer` | Alemania | Alemania, Países Bajos, Lituania, Australia, Reino Unido | 7,93 × 2,99 × 2,37 |
 | K9 Thunder (obús autopropulsado) | `k9-thunder` | Corea del Sur | Corea del Sur, Polonia, India, Turquía, Finlandia, Noruega, Estonia, Egipto, Australia, Rumanía, Vietnam | 12 × 3,4 × 2,73 |
+| T-54B / T-55 (carro de combate) | `t-55` | Rusia | Vietnam, Egipto, Siria, Irak, Irán, Corea del Norte, LAO, KHM, Myanmar, CUB, AGO, Etiopía, Serbia, Ucrania, Rusia | 9,42 × 3,5 × 2,73 |
 | Al-Khalid (carro de combate) | `al-khalid` | Pakistán | Pakistán | 10,07 × 3,5 × 2,3 |
 | VT-4 (carro de combate) | `vt-4` | China | Tailandia, Pakistán, Nigeria | 10,1 × 3,5 × 2,3 |
 | Karrar (carro de combate) | `karrar` | Irán | Irán | 9,6 × 3,7 × 2,3 |
@@ -425,7 +426,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 
 <p align="center"><img src="img/arsenal-aereo-detalle-defensa.jpg" alt="Defensa antiaérea" width="49%"> <img src="img/cupula-de-hierro.jpg" alt="Defensa antiaérea" width="49%"></p>
 
-Lanzadores y radares de defensa antiaérea y antimisil. 31 piezas.
+Lanzadores y radares de defensa antiaérea y antimisil. 32 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -438,6 +439,7 @@ Lanzadores y radares de defensa antiaérea y antimisil. 31 piezas.
 | THAAD (lanzador) | `thaad` | Estados Unidos | Estados Unidos, Arabia Saudí, Emiratos Árabes Unidos, Corea del Sur | 12,4 × 2,9 × 7,2 |
 | Arrow 3 (lanzador) | `arrow-3` | Israel | Israel, Alemania | 17,6 × 3,1 × 8,9 |
 | Gepard 1A2 (antiaéreo autopropulsado) | `gepard-1a2` | Alemania | Brasil, Ucrania, Rumanía, Catar, Jordania | 7,68 × 3,71 × 3,29 |
+| Oerlikon Skyshield 35 mm (cañón antiaéreo) | `skyshield` | Suiza | Indonesia, Pakistán, Suiza | 5,8 × 3,31 × 2,69 |
 | Pantsir-S1 (cañones y misiles antiaéreos) | `pantsir-s1` | Rusia | Rusia, Emiratos Árabes Unidos, Siria, Argelia, Irak, Serbia | 10,75 × 3,8 × 5,27 |
 | Tor-M2 (defensa antiaérea de corto alcance) | `tor-m2` | Rusia | Rusia, Bielorrusia, Egipto, Irán, China | 7,76 × 3,52 × 5,52 |
 | Buk-M2 (lanzador TELAR 9A317) | `buk-m2` | Rusia | Rusia, Bielorrusia, Ucrania, Egipto, Siria, Vietnam, Azerbaiyán | 8,96 × 3,26 × 5,24 |

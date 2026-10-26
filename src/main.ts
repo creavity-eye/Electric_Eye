@@ -24,6 +24,7 @@ import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePre
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
 import {iniciarGaleria} from './galeria';
+import {iniciarHistoria} from './historia';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
@@ -34,7 +35,7 @@ import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type E
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
 import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
-import {datosTarjeta} from '../servidor/personajes.mjs';
+import {datosTarjeta, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {camaraEstrategia} from './videojuego';
 import ARSENALES from '../servidor/datos/arsenales.json';
@@ -752,6 +753,22 @@ const cPais = (etq: string, v: string | undefined, set: (s: string | undefined) 
  * Pone una pieza 3D por categoría (caza, carro, buque, misil, defensa y, si los tiene, helicóptero, submarino, dron,
  * bombardero) en fila al sur de la capital, con la pintura del país; «≈» en el nombre si la pieza es aproximada.
  */
+function colocarArsenal(iso: string) {
+  const r = piezasArsenal(ARSENALES, iso, undefined, (c: string) => piezaPorClave(c) ?? null);
+  if (!r) return;
+  const pos = filaArsenal(r.capital as [number, number], r.piezas.length);
+  const t0 = ajustarFps(t);
+  cambio(() => {
+    r.piezas.forEach((x, i) => {
+      const c = {id: uid(), tipo: 'pin', nombre: `${x.aprox ? '≈ ' : ''}${x.real} (${r.nombre})`, en: pos[i], texto: '',
+        color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: x.clave, forma: 'unidad', pais: iso, rumbo: 90,
+        tamano: 1, desde: t0, hasta: null, fundido: 0.2} as Elemento;
+      p.elementos.push(c);
+    });
+  }, true);
+  map.flyTo({center: r.capital as [number, number], zoom: Math.max(map.getZoom(), 5)});
+  renderInspector();
+}
 function controlesArsenal(): HTMLElement {
   const cont = el('div', {className: 'arsenal-pais'});
   const opciones = Object.entries(ARSENALES.paises).map(([iso, a]) => [iso, `${a.nombre} (${iso})`] as [string, string])
@@ -759,22 +776,7 @@ function controlesArsenal(): HTMLElement {
   let iso = opciones[0][0];
   const s = cSelect('Arsenal por país', iso, opciones, (v) => (iso = v));
   s.querySelector('select')?.setAttribute('id', 'arsenal-pais');
-  const b = boton('Colocar arsenal de un país…', () => {
-    const r = piezasArsenal(ARSENALES, iso, undefined, (c: string) => piezaPorClave(c) ?? null);
-    if (!r) return;
-    const pos = filaArsenal(r.capital as [number, number], r.piezas.length);
-    const t0 = ajustarFps(t);
-    cambio(() => {
-      r.piezas.forEach((x, i) => {
-        const c = {id: uid(), tipo: 'pin', nombre: `${x.aprox ? '≈ ' : ''}${x.real} (${r.nombre})`, en: pos[i], texto: '',
-          color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: x.clave, forma: 'unidad', pais: iso, rumbo: 90,
-          tamano: 1, desde: t0, hasta: null, fundido: 0.2} as Elemento;
-        p.elementos.push(c);
-      });
-    }, true);
-    map.flyTo({center: r.capital as [number, number], zoom: Math.max(map.getZoom(), 5)});
-    renderInspector();
-  });
+  const b = boton('Colocar arsenal de un país…', () => colocarArsenal(iso));
   b.id = 'b-arsenal';
   cont.append(s, b, el('p', {className: 'ayuda', textContent: 'Una pieza 3D por categoría, en fila junto a la capital (cada una sale en la lista de elementos). ' +
     '«≈» = pieza parecida (el modelo exacto falta en el catálogo). Fuente: servidor/datos/arsenales.json.'}));
@@ -1248,6 +1250,16 @@ function renderInspector() {
 // ── Personajes (src/personajes-catalogo.ts) ──────────────────────────────────────
 
 let consultaPersonaje = '';
+/** Tarjeta del personaje en el cabezal (herramienta «Personaje» y pestaña Historia). */
+async function anadirPersonaje(pers: FichaPersonaje) {
+  const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
+  if (e.credito) {
+    p.fuente = sumarCredito(p.fuente, e.credito);
+    $<HTMLInputElement>('fuente').value = p.fuente;
+  }
+  nuevo(e);
+  if (aviso) avisar(aviso);
+}
 /** Buscador de líderes: nombre (y año, opcional); cada resultado añade su tarjeta en el cabezal. */
 function renderBuscadorPersonajes() {
   const ins = $('inspector');
@@ -1276,13 +1288,7 @@ function renderBuscadorPersonajes() {
         `${d.retrato ? ` · ${d.retrato.licencia}` : ' · silueta'}`}));
       b.addEventListener('click', async () => {
         b.disabled = true;
-        const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
-        if (e.credito) {
-          p.fuente = sumarCredito(p.fuente, e.credito);
-          $<HTMLInputElement>('fuente').value = p.fuente;
-        }
-        nuevo(e);
-        if (aviso) avisar(aviso);
+        await anadirPersonaje(pers);
       });
       lista.append(b);
     }
@@ -2155,17 +2161,18 @@ function sincronizarEpoca() {
   }
   s.value = v;
 }
-$('epoca-sel').addEventListener('change', () => {
-  const v = $<HTMLSelectElement>('epoca-sel').value;
-  const anio = v === '' ? null : Number(v);
+$('epoca-sel').addEventListener('change', () => usarEpoca($<HTMLSelectElement>('epoca-sel').value === '' ? null : Number($<HTMLSelectElement>('epoca-sel').value)));
+/** Época de toda la pieza (desplegable «Época» y pestaña Historia). */
+function usarEpoca(anio: number | null) {
   // La época no impone estilo: el que esté elegido (por defecto el atlas) sirve para cualquier año (petición del 20-10).
   cambio(() => {
     p.epoca = anio;
   });
   // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
   void precargarEpocas(p).then(() => aplicar(true));
+  sincronizarEpoca();
   if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)`);
-});
+}
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);
   aplicarFormato(w, h);
@@ -2448,6 +2455,25 @@ const galeria = iniciarGaleria({abrir: (np, momento) => {
   if (momento != null) t = momento;
   cargarProyecto(np);
 }, avisar});
+// Pestaña Historia (src/historia.ts): solo interfaz; cada botón llama a la función del editor que ya hacía eso.
+iniciarHistoria({
+  usarEpoca: (anio) => {
+    usarEpoca(anio);
+    galeria.mostrar('editor');
+  },
+  abrirProyecto: (datos) => {
+    cargarProyecto(normalizar(datos));
+    galeria.mostrar('editor');
+  },
+  anadirPersonaje,
+  anadirPieza: (clave) => {
+    const pz = piezaPorClave(clave);
+    const c = map.getCenter();
+    nuevo({tipo: 'pin', nombre: pz?.nombre ?? clave, en: [+c.lng.toFixed(4), +c.lat.toFixed(4)], texto: '', color: BANDOS.aliado,
+      estilo: 'ficha', etiqueta: 'ninguna', icono: clave, forma: 'unidad', rumbo: 90, tamano: 1, desde: ajustarFps(t), hasta: null, fundido: 0.2});
+  },
+  colocarArsenal,
+});
 // Pestaña Ciudades: cada tarjeta abre la ciudad en el editor como el selector de ciudad (irACiudad).
 iniciarGaleriaCiudades({abrir: (c, modo, noche) => {
   galeria.mostrar('editor');

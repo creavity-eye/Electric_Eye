@@ -694,6 +694,12 @@ export type Proyecto = {
    * un país, ruta o rótulo vive en los tramos que lo nombran. No se pinta.
    */
   narracion?: {desde: number; hasta: number; texto: string}[];
+  /**
+   * Subtítulos quemados en el vídeo (servidor/subtitulos.mjs, herramienta MCP `subtitulos` con quemar): bloques de ≤ 2
+   * líneas de ≤ 42 caracteres, ≥ 1 s y sin solapes. `arriba`: un título de abajo está en pantalla y el subtítulo sube.
+   * Los pinta src/overlay.ts (pintarSubtitulos) en el editor y en el render.
+   */
+  subtitulos?: {quemar: boolean; idioma?: 'es' | 'en'; cues: {desde: number; hasta: number; lineas: string[]; arriba?: boolean}[]};
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);

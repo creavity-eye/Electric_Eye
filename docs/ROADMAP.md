@@ -202,3 +202,20 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
   AH-64D (variante), Mi-24, AS565 Pantera/Fennec, Type 214/209 (Reis, Papanikolis, Nagapasa, Egipto), Agosta 90B,
   Upholder/Victoria, Hai Lung, IAI Heron I, Wing Loong I, CH-5. China dron (GJ-2/Wing Loong II) sigue `verificado:false`
   (la página de Wikipedia daba error por ritmo).
+
+## K · Subtítulos (hecho 2026-10-26, primera pieza de la Fase 2)
+- `servidor/subtitulos.mjs` (puro): de `p.narracion` o, sin ella, de títulos y cartelas con sus tiempos, saca subtítulos
+  `.srt` y `.vtt` con las reglas de subtitulado: líneas ≤ 42 caracteres, ≤ 2 líneas con corte equilibrado (nunca tras
+  «de», «la», «the», «of»…), ≥ 1 s, sin solapes; un borde a < 0,3 s de un corte de cámara se lleva al corte; los tramos
+  largos se reparten en bloques en proporción a su texto. Idioma del proyecto (`opciones.idioma`; `Language: en` en el .vtt).
+- Quemado en el render: `p.subtitulos` lo pinta `src/overlay.ts` (`pintarSubtitulos`), igual en editor, `eeFoto` y vídeo.
+  Placa negra al 62 %, Inter seminegrita, centrados; 9:16 en la franja D de la rejilla (bajo la leyenda viva, por encima de
+  la zona de la interfaz de la app); 16:9 abajo en el 58 % central, por encima de la línea de fuente (leyendas en las
+  esquinas); con un título abajo en pantalla suben. Sin ffmpeg.
+- Herramienta MCP `subtitulos` (quemar, video): guarda `.srt`/`.vtt` en `Salidas/Subtítulos/` o junto al .mp4.
+- Lote: `encargarLote` acepta `subtitulos: true` por encargo (los genera y los quema). **Pendiente** cuando exista
+  `servidor/lotes.mjs` (Fase 2, aún no está en main): llamar a `subtitularProyecto` como paso del lote y guardar el
+  `.srt`/`.vtt` junto a cada .mp4 terminado.
+- Prueba: `scripts/prueba-subtitulos.mjs` (en la puerta). Hoja: `docs/img/subtitulos-hoja.jpg` (`scripts/subtitulos/hoja.mjs`).
+- Falta de K: voz, música, render en la nube, publicación y métricas; subtítulos palabra a palabra (karaoke) cuando haya
+  voz con marcas de tiempo.

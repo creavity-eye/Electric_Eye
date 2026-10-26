@@ -8,6 +8,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
+import {subtitularProyecto} from './subtitulos.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
 // EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
 const ajustes = new URLSearchParams();
@@ -623,13 +624,17 @@ export const encargarRender = ({proyecto: original, anchoCss, vista, carpeta, no
   return publico(t);
 };
 
-/** Encarga varios renders seguidos (lote). Los que no valen se devuelven con su error; los demás van a la cola. */
+/**
+ * Encarga varios renders seguidos (lote). Los que no valen se devuelven con su error; los demás van a la cola.
+ * Paso opcional de subtítulos (K): `subtitulos: true` en un encargo los genera de su narración y los quema en el vídeo
+ * (servidor/subtitulos.mjs). Cuando exista servidor/lotes.mjs (Fase 2), allí irá además guardar el .srt/.vtt junto al .mp4.
+ */
 export const encargarLote = (lista) => {
   if (!Array.isArray(lista) || !lista.length) throw Object.assign(new Error('Falta la lista de proyectos'), {codigo: 400});
   if (lista.length > 100) throw Object.assign(new Error('Como mucho 100 proyectos por lote'), {codigo: 400});
   return lista.map((d, i) => {
     try {
-      return encargarRender(d ?? {});
+      return encargarRender(d?.subtitulos && d.proyecto ? {...d, proyecto: subtitularProyecto(d.proyecto, {quemar: true}).proyecto} : d ?? {});
     } catch (e) {
       return {indice: i, fase: 'rechazado', error: e.message};
     }

@@ -8,7 +8,7 @@ import {asignarBandos} from './bandos-leyenda.mjs';
 import {aplicarEstiloPedido} from './estilo-pedido.mjs';
 import {tomasDeEstilo} from './videojuego.mjs';
 import {existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {tmpdir} from 'node:os';
@@ -25,7 +25,8 @@ import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNue
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
-import {carpetaRevision, iniciarPuente, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
+import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
+import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
 import {mensajesEnIngles} from './mensajes-en.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
@@ -2210,6 +2211,33 @@ servidor.registerTool('recortar_vidas', {
   await cargar(p);
   const quedan = [...elementosPersistentes(p).map((x) => x.mensaje), ...revisarLegibilidad(p).map((x) => x.mensaje)];
   return texto({cambios: hecho.length ? hecho : ['Nada que recortar.'], ...(quedan.length ? {quedan} : {})});
+});
+
+servidor.registerTool('subtitulos', {
+  title: 'Subtítulos', description: 'Subtítulos .srt y .vtt del proyecto abierto, sincronizados con los planos: salen de la ' +
+    'narración del guion (narracion [{desde, hasta, texto}], la de recortar_vidas o la plantilla de reel) o, sin ella, de los ' +
+    'títulos y cartelas con sus tiempos. Reglas: líneas ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes; un borde a < 0,3 s de ' +
+    'un corte se lleva al corte. En el idioma del proyecto (opciones.idioma; si es inglés, el .vtt va con Language: en). ' +
+    'quemar=true los deja en el proyecto y el próximo exportar_video los pinta en el vídeo (placa negra legible; en 9:16 en la ' +
+    'franja libre bajo la leyenda y por encima de la interfaz de la app; en 16:9 abajo en el centro, sin tapar leyendas ni ' +
+    'fuente; si hay un título abajo, suben). quemar=false los quita del vídeo. Los archivos van a la carpeta de salidas ' +
+    '(Subtítulos/<nombre>.srt y .vtt) o junto a `video` si se da la ruta de un .mp4 ya exportado.',
+  inputSchema: {quemar: z.boolean().default(false), video: z.string().optional().describe('ruta de un .mp4 exportado: los ' +
+    'archivos se guardan a su lado con su mismo nombre (como los recoge un reproductor)')},
+}, async ({quemar, video}) => {
+  const p = await proyectoActual();
+  const r = subtitularProyecto(p, {quemar});
+  if (!r.cues.length) return texto({hecho: false, que_hacer: r.idioma === 'en' ? 'The project has no narration or on-screen ' +
+    'text: add narracion (recortar_vidas) first.' : 'El proyecto no tiene narración ni textos: pon antes la narración (recortar_vidas).'});
+  const base = video ? join(dirname(resolve(video)), basename(video).replace(/\.[^.]+$/, ''))
+    : join(rutaSalidas(), 'Subtítulos', nombreValido(p.nombre));
+  mkdirSync(dirname(base), {recursive: true});
+  writeFileSync(base + '.srt', r.srt);
+  writeFileSync(base + '.vtt', r.vtt);
+  if (quemar || p.subtitulos) await cargar(r.proyecto);
+  return texto({hecho: true, idioma: r.idioma, subtitulos: r.cues.length, srt: base + '.srt', vtt: base + '.vtt',
+    quemados: Boolean(r.proyecto.subtitulos), ...(r.avisos.length ? {avisos: r.avisos} : {}),
+    muestra: r.cues.slice(0, 3).map((c) => `${c.desde}–${c.hasta} s: ${c.lineas.join(' / ')}`)});
 });
 
 servidor.registerTool('borrar_elementos', {

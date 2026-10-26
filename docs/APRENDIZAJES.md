@@ -258,6 +258,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+- Tanda 5 (T-55, Skyshield): antes de modelar, busca la clave en `servidor/catalogo3d.json` de main y de las ramas
+  `aprox-arsenal*`: Leopard 2A4 (también el griego, idéntico), K9, Krab y Caesar ya existían. Al registrar con un
+  reemplazo por texto, comprueba que el patrón casa (`assert old in s`): un registro que no entra deja la hoja colgada
+  sin error (`crear` indefinido) y el catálogo con el mismo número de piezas. Varios agentes comparten la máquina:
+  espera a que no haya `chrome` en `ps -eo comm` antes de lanzar `capturar.mjs`.
 ## Lotes (encargo K, primera pieza, 2026-10-25)
 - Un lote parte de las plantillas ya probadas (`scripts/plantillas/proyectos/<id>.<16x9|9x16>.json`), no de cero: así cada
   fila hereda cámara, leyenda y lectura revisadas y solo cambian tema, título, textos y cifras.
@@ -282,6 +287,32 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   menor que el de la ficha). Al estrenar pieza, mover sus sinónimos («reaper», «heron») desde la genérica o la hermana
   que los acaparaba. Hoja: scripts/drones-faltan/capturar.mjs (Vite propio en el 5794) → docs/img/arsenal-drones-faltan.jpg.
 
+- (Pestaña «Historia», 2026-10-26) Lo que solo se alcanza desde el chat o desde un inspector escondido, para el usuario
+  «no existe»: cada capacidad nueva necesita una entrada visible en la barra. La pestaña (src/historia.ts) es solo
+  interfaz: las acciones son funciones de main.ts sacadas de sus botones (`colocarArsenal`, `anadirPersonaje`,
+  `usarEpoca`), así el inspector, el desplegable «Época» y la pestaña hacen exactamente lo mismo. Los proyectos de prueba
+  de plantillas (scripts/plantillas/proyectos) y sus miniaturas (docs/img) se sirven con `import.meta.glob` (perezoso
+  para el JSON, `?url` para las imágenes): sin copiar archivos a public/. En las pruebas con Playwright y el mapa WebGL
+  por software detrás de una capa, `click` puede quedarse esperando «visible/estable» con el elemento visible: centrar
+  con scrollIntoView y, si a los 4 s no entra, clic forzado en el mismo sitio (scripts/prueba-historia.mjs). Los rótulos
+  de las épocas están en `properties.nombre` de los puntos `tipo: 'rotulo'`, no en `es`.
+
+- (Pestaña «Historia» 2, 2026-10-26) Una vista previa de época a mundo entero no sirve para la Antigüedad: el
+  Mediterráneo ocupa una esquina. Encuadre automático (src/historia.ts, `encuadreEpoca`): antes de 1500, la ventana de
+  70°×40° con más rótulos de Estados (sin `cultura`) — da el Mediterráneo y Oriente Próximo en el 200 a. C. y Mesopotamia
+  y Egipto en el 3000 a. C.—; desde 1500 el mundo, porque los mapas traen cientos de pueblos menudos (Australia, América)
+  que ganan cualquier recuento. Contar por área tampoco vale (ganan Siberia y los Han). Solo se reencuadra al cambiar de
+  instantánea, para que mover el año no tire el zoom del usuario. Portadas de batalla: la hoja de 6 fotogramas en una
+  tarjeta de 240 px es ilegible; un solo fotograma recortado de esa misma hoja ya revisada (scripts/portadas-batallas.py,
+  el 4.º, la maniobra, sin el rótulo de tiempo) es barato y no exige volver a renderizar. La rama f-ingles-3 no entra
+  limpia sobre pestana-historia (conflictos en scripts/noche/verificar.mjs, docs/APRENDIZAJES.md y dist/): los textos de
+  la pestaña siguen solo en español hasta fusionarla.
+- (Subtítulos, K, 2026-10-26) Los subtítulos quemados se pintan en el overlay del propio motor (no con ffmpeg): así salen
+  iguales en el editor, en `eeFoto` y en el vídeo, sin depender de un programa externo en Windows. Su sitio no se elige a
+  ojo: en 9:16 la única franja libre es la D de la rejilla (bajo la leyenda viva y por encima de la interfaz de la app);
+  en 16:9, el centro de abajo por encima de la fuente, estrecho (58 %) para no pisar leyendas de esquina. Un título de
+  abajo en pantalla los manda arriba. La narración de las plantillas repite a menudo el texto de pantalla: los subtítulos
+  son más útiles con una narración de verdad (locución).
 ## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
 
 - Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
