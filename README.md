@@ -5,6 +5,8 @@
 **Mapas animados de geopolítica, dirigidos hablando.**
 Escribes lo que quieres contar; Claude monta el mapa en 3D, lo revisa y exporta el vídeo.
 
+**Español** · [English](README.en.md)
+
 [![Compilar](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-6b5b4b)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-Edge%20o%20Chrome-8c5a3c)
@@ -602,7 +604,7 @@ telemetría junto a cada vehículo. Con la **cámara de seguimiento** (`seguir: 
 plano `seguir_vehiculo` desde el chat) la cámara va con el vehículo a su altitud y el mapa queda debajo: la separación a
 67 km y el reingreso a 70 km se ven de cerca en el propio editor y en el vídeo.
 
-<img src="docs/img/starship-mision.gif" alt="Misión de Starship en 30 s: despegue, Max-Q, separación, captura, órbita, reingreso y amerizaje" width="100%">
+<img src="docs/img/starship-mision.gif" alt="Misión de Starship: despegue, Max-Q y separación en caliente (los 12 primeros segundos)" width="100%">
 
 <sub>30 s a 1280 × 720 con el motor del render ([MP4](docs/video/starship-mision.mp4); `node scripts/starship-mision/video.mjs`).</sub>
 

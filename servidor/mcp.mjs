@@ -24,9 +24,11 @@ import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, r
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
+import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
+import {mensajesEnIngles} from './mensajes-en.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
@@ -823,7 +825,14 @@ const completarSinLectura = async (e, ctx) => {
 
 const FORMATOS = {'16:9': [1920, 1080], '4K': [3840, 2160], '9:16': [1080, 1920], '9:16-4K': [2160, 3840], '4:5': [1080, 1350], '1:1': [1080, 1080], '4:3': [1440, 1080]};
 
-const proyectoActual = async () => (await orden('estado')).proyecto;
+// Idioma del proyecto (opciones.idioma): con 'en', los mensajes de las herramientas salen en inglés (servidor/mensajes-en.mjs).
+// Se apunta cada vez que se lee o se carga el proyecto; una herramienta que no lo lee usa el último conocido.
+let idiomaProyecto = 'es';
+const apuntarIdioma = (p) => {
+  if (p && typeof p === 'object') idiomaProyecto = p.opciones?.idioma === 'en' ? 'en' : 'es';
+  return p;
+};
+const proyectoActual = async () => apuntarIdioma((await orden('estado')).proyecto);
 /**
  * Ajustes de hitos a OpenStreetMap que ha hecho el editor con las teselas reales (src/hitos-ajuste.ts): {ajustados:
  * [{id, nombre, catalogo, osm, metros, por}], sin_coincidencia}. null si el editor no responde o es de otra versión.
@@ -839,8 +848,11 @@ const metrosEntre = (a, b) => {
   const r = Math.PI / 180;
   return Math.hypot((b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), (b[1] - a[1]) * r) * 6371008.8;
 };
-const cargar = (proyecto) => orden('cargar', {proyecto});
-const texto = (t) => ({content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]});
+const cargar = (proyecto) => orden('cargar', {proyecto: apuntarIdioma(proyecto)});
+const texto = (t0) => {
+  const t = idiomaProyecto === 'en' ? mensajesEnIngles(t0) : t0;
+  return {content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]};
+};
 
 const resumen = (p) => ({
   nombre: p.nombre, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: p.duracion, estilo: p.estilo,
@@ -952,7 +964,9 @@ servidor.registerTool('medir', {
   };
   for (let i = 1; i < pts.length; i++) km += hav(pts[i - 1], pts[i]);
   const redondo = km >= 1000 ? Math.round(km / 100) * 100 : Math.round(km / 10) * 10;
-  return texto({km: Math.round(km), texto: `≈ ${redondo.toLocaleString('es-ES')} km`, fuente: 'medido sobre el mapa (círculo máximo, tramo a tramo)'});
+  // texto_en: la misma cifra para una pieza en inglés (separador de miles con coma, «measured on the map»).
+  return texto({km: Math.round(km), texto: `≈ ${redondo.toLocaleString('es-ES')} km`, fuente: 'medido sobre el mapa (círculo máximo, tramo a tramo)',
+    texto_en: `≈ ${redondo.toLocaleString('en-US')} km`, fuente_en: 'measured on the map (great circle, leg by leg)'});
 });
 
 servidor.registerTool('escribir_plan', {
@@ -3487,6 +3501,26 @@ servidor.registerTool('cola_de_render', {
   const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/cola`, {signal: AbortSignal.timeout(10000)});
   const c = await r.json();
   return texto({enMarcha: c.enMarcha, cola: c.cola, terminados: c.terminados.slice(0, 10), restanteTotal: c.restanteTotal});
+});
+
+servidor.registerTool('generar_lote', {
+  title: 'Generar un lote de proyectos',
+  description: 'Producción por lotes: de un CSV/JSON (ruta) o de una lista de filas a N proyectos listos para render, uno por ' +
+    'fila, a partir de las plantillas probadas. Fila: tema, plantilla, formato (16:9|9:16), idioma, titulo?, datos? (JSON: ' +
+    '{fuente, parametros, aplicar_a} pide la cifra a dato_con_fuente; {aplicar_a, texto} cambia un texto). Cada proyecto pasa ' +
+    'revisar_proyecto; los que no pasan quedan marcados con sus avisos en el informe (informe.md/csv). Con encolar, los que ' +
+    'pasan van a la cola de render. Ejemplo: scripts/lotes/ejemplo.csv. Plantillas: ' + plantillasDisponibles().join(', ') + '.',
+  inputSchema: {ruta: z.string().optional().describe('CSV o JSON con las filas'), filas: z.array(z.record(z.any())).optional(),
+    salida: z.string().optional().describe('carpeta de salida (por defecto, Lotes/<fecha> en la carpeta de salidas)'),
+    encolar: z.boolean().default(false)},
+}, async ({ruta, filas, salida, encolar}) => {
+  const lista = filas ?? (ruta ? leerLote(resolve(ruta)) : null);
+  if (!lista?.length) throw new Error('Pasa "ruta" (CSV/JSON) o "filas".');
+  const dir = salida ? resolve(salida) : join(await salidasActuales(), 'Lotes', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'));
+  const lote = await generarLote(lista, {salida: dir, revisar: (p) => revisarProyecto(p), evaluar: evaluarDireccion});
+  const cola = encolar ? await encolarLote(lote, PUERTO_WEB) : null;
+  return texto({carpeta: dir, informe: join(dir, 'informe.md'), filas: lote.resultados.map((r) =>
+    ({n: r.n, tema: r.tema, estado: r.estado, nota: r.nota, archivo: r.archivo, avisos: r.avisos})), ...(cola ? {cola} : {})});
 });
 
 servidor.registerTool('carpeta_de_salida', {

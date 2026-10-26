@@ -129,6 +129,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
   cercano, no en el de la pieza entera.
 
+- **Pulidos del 25-10 (decorado, GIF, Gaugamela 9:16)**. (1) Un polígono urbano de Natural Earth no es «todo casas»: los
+  de una ciudad grande (Donetsk, ~380 km²) engloban campo entre barrios, y llenarlos al 90 % convertía la estepa del Donbás
+  en un pueblo. La densidad sale del tamaño del núcleo (`densidadUrbana(km2)`, de 0,25 a 0,9) y el ruido de pueblos abre
+  claros dentro del polígono. (2) Un GIF de README a 3 fps se lee como diapositivas: mejor un recorte de 7–12 s a 8–10 fps
+  (≤ 1,5 MB) con lo más vistoso que la pieza entera. (3) En 9:16 no caben a lo alto la tarjeta de la cifra, dos ejércitos y
+  una nota de bajas que, por ser el sujeto del plano, tiene que ir en y ≈ 760: abrir la formación solo empujaba las piezas
+  bajo la tarjeta. Se resolvió quitando un elemento (la nota pasa a la etiqueta de la cifra) en vez de seguir moviendo
+  cámara y piezas; si hay que mover tres cosas para que quepan, sobra una.
+
 - (H, quinta tanda) Un `filter` de canvas no hace mapas de color: para una paleta térmica (ironbow) hay que pasar el render
   en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
   seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
@@ -235,6 +244,23 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+## Lotes (encargo K, primera pieza, 2026-10-25)
+- Un lote parte de las plantillas ya probadas (`scripts/plantillas/proyectos/<id>.<16x9|9x16>.json`), no de cero: así cada
+  fila hereda cámara, leyenda y lectura revisadas y solo cambian tema, título, textos y cifras.
+- Nada se descarta en silencio: plantilla que no existe → «error» con la lista de las que hay; revisarProyecto con fallos,
+  cifra cuya fuente no responde o idioma ≠ es sin traducir → «con avisos» (el proyecto se escribe igual). Solo «listo»
+  se encola. El informe (informe.md/.csv) dice nota y avisos por fila.
+- Importar `servidor/mcp.mjs` desde un script abre su transporte stdio: el script tiene que acabar con `process.exit`.
+  La lógica del lote vive en `servidor/lotes.mjs` con revisar/evaluar inyectados para no crear una importación circular.
+## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
+- Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
+  cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado
+  (sin diálogo de archivo) y el clic inicial en el editor agotaba 30 s. Sola siempre pasaba.
+- Arreglo: esperas por condición (proyecto vacío, proyecto cargado = el guardado, descarga, diálogo) con `libre()` antes
+  de cada acción y un reintento por acción que el informe deja escrito («tras reintento; intento 1: …»). Con 3 pruebas en
+  paralelo: antes 2 de 3 rojas; después 5 de 6 verdes sin necesitar reintento y la sexta murió por OOM del cgroup
+  («Target crashed»): más de 2 Chromium con SwiftShader no caben en 16 GB. Para cargar la máquina usa 2, no 3.
+- Regla: en pruebas de interfaz nunca `waitForTimeout` como prueba de que algo pasó; espera a lo que tiene que pasar.
 - Drones que faltaban (MQ-9A, RQ-4B, IAI Heron, Wing Loong I, CH-5): con el ayudante `male()` de
   src/armas-aereo-defensa.ts un MALE de hélice propulsora sale en ~15 líneas; lo que los distingue a simple vista es la
   cola (Y del Reaper, V invertida del Wing Loong I, H con vigas del Heron, V abierta con góndola dorsal del Global Hawk)
@@ -248,3 +274,44 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   en 16:9, el centro de abajo por encima de la fuente, estrecho (58 %) para no pisar leyendas de esquina. Un título de
   abajo en pantalla los manda arriba. La narración de las plantillas repite a menudo el texto de pantalla: los subtítulos
   son más útiles con una narración de verdad (locución).
+## Interfaz en inglés sin renombrar código (encargo F, parte 1) — 2026-10-25
+
+- Con cientos de textos repartidos por `main.ts`, `galeria.ts`, `chat.ts`… la vía barata y completa es traducir lo que se
+  ve, no el código: diccionario con el texto exacto en español (sin espacios de borde) + patrones para los que llevan
+  cifras, aplicado a nodos de texto y a `title`/`placeholder`/`aria-label`, y un MutationObserver para lo que se pinta
+  después (inspector, avisos, menú «⋯ Más»). Así no se toca ninguna lógica ni ningún id.
+- Guardar por nodo el par {original, traducido}: si el editor repinta el nodo con otra cosa, lo nuevo es el original; así
+  se vuelve a «ES» en caliente y el observador no entra en bucle (lo que él mismo escribe ya coincide y se ignora).
+- Lo que es contenido (escenarios, ciudades, piezas del catálogo, nombre del proyecto, lo que escribe el usuario) no va
+  en el diccionario: se traduce aparte (parte 2), si no el editor cambiaría los textos del vídeo sin que nadie lo pida.
+- La prueba busca español por letras (áéíóúñ¿¡) y palabras que no existen en inglés; el propio botón de idioma no debe
+  decir «Español» con la interfaz en inglés (lo pillaba la prueba).
+
+## Inglés en el vídeo, el chat y la galería (encargo F, parte 2) — 2026-10-25
+
+- El idioma del vídeo es del proyecto (`opciones.idioma`), no de la interfaz: el overlay lo lee en `pintarOverlay` y
+  lo pasa a lo que escribe él mismo (fuente, unidades, años, fechas, créditos). Así un proyecto en inglés renderiza en
+  inglés aunque el servidor de render abra la página en español.
+- El contenido (escenarios) se traduce aparte, con una tabla español → inglés y patrones de fechas, al abrir o encargar
+  con «EN»; el diccionario de la interfaz no debe tocar el lienzo ni los datos.
+- Las pruebas con `vite preview` en un puerto fijo pueden hablar con el servidor de OTRA copia que ya lo ocupa
+  (`--strictPort` falla y el `fetch` responde igual): con varias copias trabajando, usar un puerto poco común y comprobar
+  que la página es la propia (en la prueba salía `lang="es"` con el inglés guardado).
+- Antes de añadir entradas al diccionario, buscar duplicados: una clave repetida en un objeto literal rompe `tsc`.
+
+## Datos y mensajes del servidor en inglés (encargo F, parte 3) — 2026-10-26
+
+- 612 nombres de piezas no se traducen uno a uno: casi todos son «designación (descriptor)». Una tabla de ~120
+  descriptores con la terminología estándar (main battle tank, loitering munition, SSBN…) más una de nombres enteros
+  (monumentos, civiles, época) los cubre; el generador marca lo que aún parece español y conserva lo ya revisado.
+- La descripción de una pieza se compone (tipo, origen, usuarios, medidas): cero frases sueltas que mantener y sale
+  igual en español e inglés.
+- Mensajes del servidor: traducir el texto ya montado con un patrón por mensaje, no tocar quien lo escribe. Algunas
+  comprobaciones comparan esos textos (evaluarDireccion busca «representa un reclamo o disputa»): cambiarlos rompería
+  la puntuación. La prueba recorre los proyectos de la galería y uno hecho con fallos a propósito y exige patrón para
+  cada mensaje.
+- Datos que se pintan ya en su idioma (selector de modelos, galería de ciudades) no los toca el diccionario: necesitan
+  repintarse al cambiar de idioma → evento `ee-idioma` en `cambiarIdioma`.
+- Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
+  conservar los `_en` y avisar si cambió el original.
+

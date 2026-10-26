@@ -379,6 +379,10 @@ export type ApoyoOverlay = {
 /** Segundo del cuadro que se está pintando (para los registros del informe de calidad). */
 let tActual = 0;
 
+/** Idioma de los textos que pone el propio overlay (fuente, unidades, cifras): el del proyecto (opciones.idioma). */
+let idiomaVideo: 'es' | 'en' = 'es';
+const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
+
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   pintarOverlayBase(ctx, w, h, p, t, opts);
@@ -436,6 +440,7 @@ export const pintarSubtitulos = (ctx: CanvasRenderingContext2D, w: number, h: nu
 const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   tActual = t;
+  idiomaVideo = p.opciones?.idioma === 'en' ? 'en' : 'es';
   textosFotograma.length = 0;
   const reel = esReel(w, h);
   // Reel: la leyenda de bandos (epocas.ts) y las de las capas se juntan en una sola, en el hueco fijo (src/reel.ts).
@@ -1182,7 +1187,7 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
   ctx.letterSpacing = '0px';
   ctx.globalAlpha = 0.85;
-  const linea = resumirFuente(fuente, (t) => ctx.measureText(t).width <= anchoMax);
+  const linea = resumirFuente(fuente, (t) => ctx.measureText(t).width <= anchoMax, idiomaVideo);
   const x = REJILLA.caja.x0 * s;
   // Arriba a la izquierda, justo encima de la cabecera (y 290) y dentro de la zona segura oficial (TikTok deja 240
   // arriba; Meta, el 14 % = 269): pequeño y fuera del recorrido de lectura (decisión del usuario, 19-10).
@@ -1203,16 +1208,17 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
  * «esquema» / «medido sobre el mapa»), en una línea; si no cabe, se quitan las últimas y se cierra con «y otras».
  * La lista completa sigue en el proyecto (p.fuente) y en el 16:9.
  */
-export const resumirFuente = (fuente: string, cabe: (t: string) => boolean) => {
+export const resumirFuente = (fuente: string, cabe: (t: string) => boolean, idioma: 'es' | 'en' = 'es') => {
+  const en = idioma === 'en';
   const nombres = fuente.split(/\s*·\s*/)
     .map((t) => t.replace(/\([^)]*\)/g, '').replace(/^[^:]*:\s*/, '').trim())
-    .filter((t) => t && !/esquema|medido|aprox/i.test(t))
+    .filter((t) => t && !/esquema|medido|aprox|diagram|measured/i.test(t))
     .filter((t, i, a) => a.indexOf(t) === i);
   for (let n = nombres.length; n > 0; n--) {
-    const t = `Fuentes: ${nombres.slice(0, n).join(', ')}${n < nombres.length ? ' y otras' : ''}`;
+    const t = `${en ? 'Sources' : 'Fuentes'}: ${nombres.slice(0, n).join(', ')}${n < nombres.length ? (en ? ' and others' : ' y otras') : ''}`;
     if (cabe(t) || n === 1) return t;
   }
-  return 'Fuentes en la descripción';
+  return en ? 'Sources in the description' : 'Fuentes en la descripción';
 };
 
 const suaveSalida = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -1331,7 +1337,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   const unidadTit = (m ? m[2] : e.unidad || '').trim();
   const titular = (e.conclusion || base).trim();
   // El antetítulo dice qué se mide y en qué unidad; nunca repite el titular.
-  const unidadLeida = unidadTit === '%' ? 'Porcentaje del total' : unidadTit;
+  const unidadLeida = unidadTit === '%' ? (idiomaVideo === 'en' ? 'Percentage of total' : 'Porcentaje del total') : unidadTit;
   const queMide = (e.conclusion ? [base, unidadLeida] : [unidadLeida]).filter(Boolean).join(' · ');
   // Unidad corta sin sufijo ('%', 'MW', 'GW', 'km'…): va pegada a cada cifra, que si no se lee «70» sin saber de qué.
   const sufijo = e.sufijo ?? (unidadTit && unidadTit.length <= 4 ? (unidadTit === '%' ? '%' : ` ${unidadTit}`) : undefined);
@@ -1360,7 +1366,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   const y = vertical ? h * 0.38 : Math.max(h * 0.12, (h - H) / 2 - h * 0.03);
   const crema = '#F3ECE0';
-  const fmt = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1, useGrouping: 'always'} as Intl.NumberFormatOptions);
+  const fmt = new Intl.NumberFormat(LOCALE(), {maximumFractionDigits: 1, useGrouping: 'always'} as Intl.NumberFormatOptions);
   const cifra = (v: number) => `${e.prefijo ?? ''}${fmt.format(v)}`;
   ctx.save();
   ctx.globalAlpha = Math.min(1, op * 1.6);
@@ -1472,7 +1478,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
     ctx.textBaseline = 'bottom';
     ctx.font = `italic 400 ${Math.round(16 * u * s1)}px ${SANS}`;
     ctx.fillStyle = 'rgba(243,236,224,0.55)';
-    ctx.fillText(`Fuente: ${e.fuente}`, x + pad, y + H - pad * 0.45, W - 2 * pad);
+    ctx.fillText(`${idiomaVideo === 'en' ? 'Source' : 'Fuente'}: ${e.fuente}`, x + pad, y + H - pad * 0.45, W - 2 * pad);
   }
   ctx.restore();
 };
@@ -1602,7 +1608,7 @@ const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u:
 /** Medidas de la tarjeta de una cifra (px del lienzo de salida). Las usa también capas.ts para no poner ahí un nombre. */
 const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra) => {
   const vertical = h > w;
-  const fmt = new Intl.NumberFormat('es-ES', {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
+  const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
   const textoFinal = `${e.prefijo}${fmt.format(e.valor)}${e.sufijo}`;
   const tam = (vertical ? 120 : 104) * u;
   ctx.save();
@@ -1652,7 +1658,7 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
-  const fmt = new Intl.NumberFormat('es-ES', {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
+  const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
   const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
   const {tam, anchoNum, lineasEtq, pad, W, H, x, y} = geometriaCifra(ctx, w, h, u, e);
   ctx.save();

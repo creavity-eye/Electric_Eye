@@ -26,7 +26,10 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Pieza de 15 s en 9:16 (reel): ataque de Irán a Israel. Misiles reales de Irán (Kheibar Shekan y Shahed-136), las defensas reales de Israel (Cúpula de Hierro y Arrow-3), impactos y una interceptación. Título: LA SALVA. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 15 s en 9:16 (reel): ataque de Irán a Israel. Misiles reales de Irán (Kheibar Shekan y Shahed-136), las defensas reales de Israel (Cúpula de Hierro y Arrow-3), impactos y una interceptación. Título: LA SALVA. Revísalo y expórtalo.",
+    "titulo_en": "Attack by X on Y",
+    "ejemplo_en": "15-second piece in 16:9: Iran's attack on Israel. Iran's real missiles (Kheibar Shekan and Shahed-136), Israel's real defences (Iron Dome and Arrow-3), impacts and one interception. Title: THE SALVO. Review it and export it.",
+    "ejemplo_vertical_en": "15-second piece in 9:16 (reel): Iran's attack on Israel. Iran's real missiles (Kheibar Shekan and Shahed-136), Israel's real defences (Iron Dome and Arrow-3), impacts and one interception. Title: THE SALVO. Review it and export it."
   },
   {
     "id": "naval",
@@ -54,7 +57,10 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Reel vertical 9:16 de 16 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo."
+    "ejemplo_vertical": "Reel vertical 9:16 de 16 s: despliegue naval de EE. UU. en el Caribe frente a Venezuela. Un portaaviones con dos destructores en formación de cuña, un submarino y la ruta de los aviones desde Puerto Rico. Título: EL ASEDIO. Revísalo y expórtalo.",
+    "titulo_en": "Naval deployment in Z",
+    "ejemplo_en": "16-second piece in 16:9: US naval deployment in the Caribbean off Venezuela. An aircraft carrier with two destroyers in wedge formation, a submarine and the aircraft route from Puerto Rico. Title: THE SIEGE. Review it and export it.",
+    "ejemplo_vertical_en": "16-second vertical 9:16 reel: US naval deployment in the Caribbean off Venezuela. An aircraft carrier with two destroyers in wedge formation, a submarine and the aircraft route from Puerto Rico. Title: THE SIEGE. Review it and export it."
   },
   {
     "id": "frente",
@@ -82,7 +88,10 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Reel vertical 9:16 de 20 s del frente en Ucrania: Rusia y Ucrania en sus bandos, la línea del frente avanzando con fechas reales, fichas de tanques y soldados a ambos lados y título EL FRENTE. Revísalo y expórtalo."
+    "ejemplo_vertical": "Reel vertical 9:16 de 20 s del frente en Ucrania: Rusia y Ucrania en sus bandos, la línea del frente avanzando con fechas reales, fichas de tanques y soldados a ambos lados y título EL FRENTE. Revísalo y expórtalo.",
+    "titulo_en": "Front line in region R",
+    "ejemplo_en": "20-second landscape map of the front line in Ukraine: Russia and Ukraine on their sides, the front line advancing with real dates, tank and soldier tokens on both sides and the title THE FRONT. Review it and export it.",
+    "ejemplo_vertical_en": "20-second vertical 9:16 reel of the front line in Ukraine: Russia and Ukraine on their sides, the front line advancing with real dates, tank and soldier tokens on both sides and the title THE FRONT. Review it and export it."
   },
   {
     "id": "ciudad",
@@ -109,7 +118,10 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Tokio en 3D de noche: pieza de 8 s en 9:16 (reel) con los edificios de OpenStreetMap, ventanas encendidas y la Torre de Tokio. Título: TOKIO DE NOCHE. Revísalo y expórtalo."
+    "ejemplo_vertical": "Tokio en 3D de noche: pieza de 8 s en 9:16 (reel) con los edificios de OpenStreetMap, ventanas encendidas y la Torre de Tokio. Título: TOKIO DE NOCHE. Revísalo y expórtalo.",
+    "titulo_en": "City C at night / in 3D",
+    "ejemplo_en": "Tokyo in 3D at night: 8-second piece in 16:9 with the OpenStreetMap buildings, lit windows and Tokyo Tower. Title: TOKYO BY NIGHT. Review it and export it.",
+    "ejemplo_vertical_en": "Tokyo in 3D at night: 8-second piece in 9:16 (reel) with the OpenStreetMap buildings, lit windows and Tokyo Tower. Title: TOKYO BY NIGHT. Review it and export it."
   },
   {
     "id": "starship",
@@ -135,7 +147,10 @@
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
     },
-    "ejemplo_vertical": "Lanzamiento de Starship con reingreso: 66 s en 9:16 (reel) desde Starbase, con el Super Heavy volviendo a la torre y el amerizaje de la nave en el Índico. Título: STARSHIP. Revísalo y expórtalo."
+    "ejemplo_vertical": "Lanzamiento de Starship con reingreso: 66 s en 9:16 (reel) desde Starbase, con el Super Heavy volviendo a la torre y el amerizaje de la nave en el Índico. Título: STARSHIP. Revísalo y expórtalo.",
+    "titulo_en": "Starship launch",
+    "ejemplo_en": "Starship launch with re-entry: 66 s in 16:9 from Starbase, with the Super Heavy returning to the tower and the ship splashing down in the Indian Ocean. Title: STARSHIP. Review it and export it.",
+    "ejemplo_vertical_en": "Starship launch with re-entry: 66 s in 9:16 (reel) from Starbase, with the Super Heavy returning to the tower and the ship splashing down in the Indian Ocean. Title: STARSHIP. Review it and export it."
   },
   {
     "id": "reel-90",
@@ -163,7 +178,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "90-second narrative reel",
+    "ejemplo_en": "90-second narrative reel about Taiwan with the reel template (plantilla_reel) in 16:9: hook with the question, context, development, twist, consequence and close; only figures with a source. Review it.",
+    "ejemplo_vertical_en": "90-second narrative reel about Taiwan with the reel template (plantilla_reel) in vertical 9:16: hook with the question, context, development, twist, consequence and close; only figures with a source. Review it."
   },
   {
     "id": "explicador",
@@ -192,7 +210,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "30-second explainer",
+    "ejemplo_en": "30-second explainer in 16:9: why the Strait of Hormuz matters. One idea, one map and one sourced figure (≈ 20 % of world oil, EIA). Title: A STRAIT THAT MOVES THE WORLD. Review it.",
+    "ejemplo_vertical_en": "30-second explainer in vertical 9:16: why the Strait of Hormuz matters. One idea, one map and one sourced figure (≈ 20 % of world oil, EIA). Title: A STRAIT THAT MOVES THE WORLD. Review it."
   },
   {
     "id": "linea-tiempo",
@@ -221,7 +242,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "Historical timeline",
+    "ejemplo_en": "40-second timeline in 16:9: Europe from 1914 to 1994, with the borders of each era, its year and one milestone per era. Title: A CENTURY OF BORDERS. Review it.",
+    "ejemplo_vertical_en": "40-second timeline in vertical 9:16: Europe from 1914 to 1994, with the borders of each era, its year and one milestone per era. Title: A CENTURY OF BORDERS. Review it."
   },
   {
     "id": "imperio-crece",
@@ -252,7 +276,10 @@
     "formatos": {
       "16:9": "16:9: el imperio centrado con aire alrededor; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, imperio en y 760); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras."
-    }
+    },
+    "titulo_en": "Growing empire",
+    "ejemplo_en": "30-second growing empire in 16:9: Rome, from 500 BC to AD 100, with the borders of each era, its year and one milestone per step. Title: FROM CITY TO EMPIRE. Review it.",
+    "ejemplo_vertical_en": "30-second growing empire in vertical 9:16: Rome, from 500 BC to AD 100, with the borders of each era, its year and one milestone per step. Title: FROM CITY TO EMPIRE. Review it."
   },
   {
     "id": "ruta-comercial",
@@ -290,7 +317,10 @@
       "Ruta normal y desvío: dos ruta con color y bando propios («Por Suez», «Desvío por el Cabo»), leyenda; cada distancia como texto sobre un vértice de su ruta, en su plano; título de cierre con la diferencia redondeada a 100 km.",
       "Fuente en la línea de fuentes del proyecto (nuevo_proyecto.fuente), nunca en el rótulo; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Bab el-Mandeb, el cuello de botella del mar Rojo. Rutas marítimas reales con su tráfico, el ancho del estrecho con fuente (EIA), el desvío por el cabo de Buena Esperanza y las dos distancias medidas. Título: EL CUELLO DE BOTELLA. Revísalo y expórtalo.",
+    "titulo_en": "Trade route / chokepoint in E",
+    "ejemplo_en": "20-second piece in 16:9: Bab el-Mandeb, the chokepoint of the Red Sea. Real shipping routes with their traffic, the width of the strait with a source (EIA), the detour around the Cape of Good Hope and the two measured distances. Title: THE CHOKEPOINT. Review it and export it.",
+    "ejemplo_vertical_en": "20-second piece in vertical 9:16 (reel): Bab el-Mandeb, the chokepoint of the Red Sea. Real shipping routes with their traffic, the width of the strait with a source (EIA), the detour around the Cape of Good Hope and the two measured distances. Title: THE CHOKEPOINT. Review it and export it."
   },
   {
     "id": "antes-despues",
@@ -329,7 +359,10 @@
       "Pins de los lugares que cambian de manos, cada uno en su plano y con el año en el texto; la flecha (ruta) del antes al después con la cifra medida pegada a su centro.",
       "recortar_vidas con la narración de cada tramo (que nombre los países y lugares) antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): Polonia antes y después, de las fronteras de 1938 a las de 1945. Polonia y Alemania con su bando, Lwów polaca en 1938, fundido a 1945, Wrocław polaca desde 1945 y la distancia medida entre las dos. Título: POLONIA SE MUEVE. Revísalo y expórtalo.",
+    "titulo_en": "Before / after: T between year A and year B",
+    "ejemplo_en": "20-second piece in 16:9: Poland before and after, from the 1938 borders to the 1945 ones. Poland and Germany on their sides, Polish Lwów in 1938, fade to 1945, Polish Wrocław from 1945 and the measured distance between the two. Title: POLAND MOVES. Review it and export it.",
+    "ejemplo_vertical_en": "20-second piece in vertical 9:16 (reel): Poland before and after, from the 1938 borders to the 1945 ones. Poland and Germany on their sides, Polish Lwów in 1938, fade to 1945, Polish Wrocław from 1945 and the measured distance between the two. Title: POLAND MOVES. Review it and export it."
   },
   {
     "id": "ranking",
@@ -363,7 +396,10 @@
       "Fuente y año en la línea de fuentes (nuevo_proyecto.fuente); el cierre repite la cifra del ganador con su fuente.",
       "recortar_vidas con un tramo de narración por país antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 29,5 s en vertical 9:16 (reel): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 29,5 s en vertical 9:16 (reel): gasto militar de 2024, del quinto al primero (SIPRI): India 86,1, Alemania 88,5, Rusia 149, China 314 y EE. UU. 997 mil millones de dólares, una columna 3D por país y cierre con el ganador (≈ 37 % del total). Título: ¿QUIÉN GASTA MÁS EN ARMAS? Revísalo y expórtalo.",
+    "titulo_en": "Ranking / comparison of countries by M",
+    "ejemplo_en": "29.5-second piece in 16:9: military spending in 2024, from fifth to first (SIPRI): India 86.1, Germany 88.5, Russia 149, China 314 and the US 997 billion dollars, one 3D column per country and a close on the winner (≈ 37 % of the total). Title: WHO SPENDS THE MOST ON ARMS? Review it and export it.",
+    "ejemplo_vertical_en": "29.5-second piece in vertical 9:16 (reel): military spending in 2024, from fifth to first (SIPRI): India 86.1, Germany 88.5, Russia 149, China 314 and the US 997 billion dollars, one 3D column per country and a close on the winner (≈ 37 % of the total). Title: WHO SPENDS THE MOST ON ARMS? Review it and export it."
   },
   {
     "id": "crisis-humanitaria",
@@ -400,7 +436,10 @@
       "Zona discontinua en el paso o campamento documentado, solo en su plano.",
       "Sin muertos, culpables ni causas que no estén en la fuente; recortar_vidas con la narración de cada tramo antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 23,5 s en vertical 9:16 (reel): el éxodo venezolano (R4V, 2026). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,6 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,8 M) y Chile (≈ 0,7 M), el paso de Cúcuta marcado y cierre con más de 8 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 23,5 s en vertical 9:16 (reel): el éxodo venezolano (R4V, 2026). Flechas proporcionales de Venezuela a Colombia (≈ 2,8 M), Perú (≈ 1,6 M), Ecuador (≈ 0,4 M), Brasil (≈ 0,8 M) y Chile (≈ 0,7 M), el paso de Cúcuta marcado y cierre con más de 8 millones. Título: EL ÉXODO VENEZOLANO. Revísalo y expórtalo.",
+    "titulo_en": "Humanitarian crisis / displacement from O",
+    "ejemplo_en": "23.5-second piece in 16:9: the Venezuelan exodus (R4V, 2026). Proportional arrows from Venezuela to Colombia (≈ 2.8 M), Peru (≈ 1.6 M), Ecuador (≈ 0.4 M), Brazil (≈ 0.8 M) and Chile (≈ 0.7 M), the Cúcuta crossing marked and a close on more than 8 million. Title: THE VENEZUELAN EXODUS. Review it and export it.",
+    "ejemplo_vertical_en": "23.5-second piece in vertical 9:16 (reel): the Venezuelan exodus (R4V, 2026). Proportional arrows from Venezuela to Colombia (≈ 2.8 M), Peru (≈ 1.6 M), Ecuador (≈ 0.4 M), Brazil (≈ 0.8 M) and Chile (≈ 0.7 M), the Cúcuta crossing marked and a close on more than 8 million. Title: THE VENEZUELAN EXODUS. Review it and export it."
   },
   {
     "id": "energia",
@@ -440,7 +479,10 @@
       "Largos como texto sobre el ducto, en su plano; la dependencia en un grafico {barras, unidad, fuente} al final.",
       "Fuentes (GEM y la de la cifra) en la línea de fuentes; recortar_vidas con la narración antes de revisar_proyecto."
     ],
-    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo."
+    "ejemplo_vertical": "Pieza de 20 s en vertical 9:16 (reel): el gas ruso hacia Europa. Gasoductos reales (Global Energy Monitor), Nord Stream 2 bajo el Báltico hasta Lubmin y TurkStream bajo el mar Negro, cada uno con su largo, Rusia como productor y Alemania y Turquía como consumidores, y la dependencia de la UE: del 40 % (2021) al 8 % (2023) según el Consejo de la UE. Título: EL GAS RUSO. Revísalo y expórtalo.",
+    "titulo_en": "Resources and energy: R from P to C",
+    "ejemplo_en": "20-second piece in 16:9: Russian gas to Europe. Real pipelines (Global Energy Monitor), Nord Stream 2 under the Baltic to Lubmin and TurkStream under the Black Sea, each with its length, Russia as producer and Germany and Turkey as consumers, and the EU's dependence: from 40 % (2021) to 8 % (2023) according to the Council of the EU. Title: RUSSIAN GAS. Review it and export it.",
+    "ejemplo_vertical_en": "20-second piece in vertical 9:16 (reel): Russian gas to Europe. Real pipelines (Global Energy Monitor), Nord Stream 2 under the Baltic to Lubmin and TurkStream under the Black Sea, each with its length, Russia as producer and Germany and Turkey as consumers, and the EU's dependence: from 40 % (2021) to 8 % (2023) according to the Council of the EU. Title: RUSSIAN GAS. Review it and export it."
   },
   {
     "id": "catastrofe",
@@ -469,7 +511,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "Natural disaster",
+    "ejemplo_en": "Turkey–Syria earthquake (6-2-2023) in 30 s, 16:9: USGS epicentre and aftershock, affected area, provinces in the disaster zone and official casualties (AFAD). Review it.",
+    "ejemplo_vertical_en": "Turkey–Syria earthquake (6-2-2023) in 30 s, vertical 9:16: USGS epicentre and aftershock, affected area, provinces in the disaster zone and official casualties (AFAD). Review it."
   },
   {
     "id": "perfil-pais",
@@ -499,7 +544,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "60-second country profile",
+    "ejemplo_en": "Profile of Chile in 60 s in 16:9: location, neighbours, relief, cities, one key figure (population, INE Census 2024) and a fun fact with a source. Review it.",
+    "ejemplo_vertical_en": "Profile of Chile in 60 s in vertical 9:16: location, neighbours, relief, cities, one key figure (population, INE Census 2024) and a fun fact with a source. Review it."
   },
   {
     "id": "elecciones",
@@ -529,7 +577,10 @@
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "Elections / political map",
+    "ejemplo_en": "Map of the 2024 European elections in 30 s, 16:9: each country in the colour of its winning party's group, the % in the large countries and the seat split with a source (European Parliament). Review it.",
+    "ejemplo_vertical_en": "Map of the 2024 European elections in 30 s, vertical 9:16: each country in the colour of its winning party's group, the % in the large countries and the seat split with a source (European Parliament). Review it."
   },
   {
     "id": "perfil-lider",
@@ -567,7 +618,10 @@
     "formatos": {
       "16:9": "16:9: tarjeta hacia el centro del cuadro junto a la capital; planos de 4–6 s; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; la tarjeta fuera de la columna de botones (x ≥ 780 desde y 840) y sobre y 1500; un texto de pantalla a la vez."
-    }
+    },
+    "titulo_en": "Leader profile",
+    "ejemplo_en": "Leader profile of Lula da Silva in 24 s in 16:9: his card in Brasília, where he comes from, where he made his name and his terms in office. Review it.",
+    "ejemplo_vertical_en": "Leader profile of Lula da Silva in 24 s in vertical 9:16: his card in Brasília, where he comes from, where he made his name and his terms in office. Review it."
   },
   {
     "id": "ficha-tecnica",
@@ -604,7 +658,10 @@
       "Mapa: zoom_in de 4 s a la base real de P (coordenadas de OpenStreetMap) con un pin con su nombre y el título; vuelta al final con zoom_out sobre la misma base.",
       "Detalle: cuatro elementos detalle seguidos (heroe → holograma → rayosx → ir); los del medio con entrada 0 y salida 0 para que no vuelva al mapa entre ellos; rótulo 3D de ≤ 3 palabras con su tiempo de lectura (revisar_proyecto lo mide).",
       "Cifras solo de la ficha oficial (USAF, US Army, fabricante): en el rótulo 3D y en el título de cierre; fuente en nuevo_proyecto.fuente; nada inventado."
-    ]
+    ],
+    "titulo_en": "Spec sheet of a piece (P)",
+    "ejemplo_en": "26-second spec sheet in 16:9: the F-15E Strike Eagle from RAF Lakenheath. Hero shot in the sky, hologram of the two F100 engines, X-ray of the 20 mm M61A1 cannon, infrared view of the targeting pod and back to the map with its base. Figures from the USAF fact sheet. Title: STRIKE EAGLE. Review it and export it.",
+    "ejemplo_vertical_en": "26-second spec sheet in vertical 9:16 (reel): the F-15E Strike Eagle from RAF Lakenheath. Hero shot in the sky, hologram of the two F100 engines, X-ray of the 20 mm M61A1 cannon, infrared view of the targeting pod and back to the map with its base. Figures from the USAF fact sheet. Title: STRIKE EAGLE. Review it and export it."
   },
   {
     "id": "batalla-historica",
@@ -649,18 +706,27 @@
       {
         "id": "gaugamela",
         "titulo": "Gaugamela, 331 a. C.",
-        "ejemplo": "Batalla histórica de 28 s en 16:9: Gaugamela, 331 a. C. Mapa de época con Persia y Grecia (fronteras de 400 a. C.), el lugar y la distancia desde Babilonia, despliegue de carros, elefantes y caballería persas frente a la falange y los Compañeros con piezas de época, la cuña de Alejandro con flechas antiguas y el desenlace con las cifras de Arriano, Diodoro y Curcio. Título: GAUGAMELA. Revísalo."
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Gaugamela, 331 a. C. Mapa de época con Persia y Grecia (fronteras de 400 a. C.), el lugar y la distancia desde Babilonia, despliegue de carros, elefantes y caballería persas frente a la falange y los Compañeros con piezas de época, la cuña de Alejandro con flechas antiguas y el desenlace con las cifras de Arriano, Diodoro y Curcio. Título: GAUGAMELA. Revísalo.",
+        "titulo_en": "Gaugamela, 331 BC",
+        "ejemplo_en": "28-second historical battle in 16:9: Gaugamela, 331 BC. Period map with Persia and Greece (borders of 400 BC), the site and its distance from Babylon, deployment of Persian chariots, elephants and cavalry facing the phalanx and the Companions with period pieces, Alexander's wedge with ancient arrows and the outcome with the figures of Arrian, Diodorus and Curtius. Title: GAUGAMELA. Review it."
       },
       {
         "id": "hastings",
         "titulo": "Hastings, 1066",
-        "ejemplo": "Batalla histórica de 28 s en 16:9: Hastings, 1066. Mapa de época con Inglaterra y los normandos (fronteras de 1000), el lugar y la distancia desde Londres, despliegue del muro de escudos de Haroldo frente a arqueros y caballeros normandos con piezas de época, las huidas fingidas con flechas antiguas y el desenlace: nueve horas de combate y la muerte de Haroldo (efectivos: estimaciones modernas). Título: HASTINGS. Revísalo."
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Hastings, 1066. Mapa de época con Inglaterra y los normandos (fronteras de 1000), el lugar y la distancia desde Londres, despliegue del muro de escudos de Haroldo frente a arqueros y caballeros normandos con piezas de época, las huidas fingidas con flechas antiguas y el desenlace: nueve horas de combate y la muerte de Haroldo (efectivos: estimaciones modernas). Título: HASTINGS. Revísalo.",
+        "titulo_en": "Hastings, 1066",
+        "ejemplo_en": "28-second historical battle in 16:9: Hastings, 1066. Period map with England and the Normans (borders of 1000), the site and its distance from London, deployment of Harold's shield wall facing Norman archers and knights with period pieces, the feigned retreats with ancient arrows and the outcome: nine hours of fighting and Harold's death (strengths: modern estimates). Title: HASTINGS. Review it."
       },
       {
         "id": "waterloo",
         "titulo": "Waterloo, 1815",
-        "ejemplo": "Batalla histórica de 28 s en 16:9: Waterloo, 1815. Mapa de época con Francia y la coalición, el lugar y la distancia desde Bruselas, despliegue de las líneas de Wellington frente a las columnas y cañones de Napoleón con piezas de época, la llegada de los prusianos y el ataque de la Guardia con flechas antiguas y el desenlace con las bajas (Clodfelter, Barbero). Título: WATERLOO. Revísalo."
+        "ejemplo": "Batalla histórica de 28 s en 16:9: Waterloo, 1815. Mapa de época con Francia y la coalición, el lugar y la distancia desde Bruselas, despliegue de las líneas de Wellington frente a las columnas y cañones de Napoleón con piezas de época, la llegada de los prusianos y el ataque de la Guardia con flechas antiguas y el desenlace con las bajas (Clodfelter, Barbero). Título: WATERLOO. Revísalo.",
+        "titulo_en": "Waterloo, 1815",
+        "ejemplo_en": "28-second historical battle in 16:9: Waterloo, 1815. Period map with France and the coalition, the site and its distance from Brussels, deployment of Wellington's lines facing Napoleon's columns and guns with period pieces, the arrival of the Prussians and the attack of the Guard with ancient arrows and the outcome with the casualties (Clodfelter, Barbero). Title: WATERLOO. Review it."
       }
-    ]
+    ],
+    "titulo_en": "Historical battle (B)",
+    "ejemplo_en": "28-second historical battle in 16:9: Cannae, 216 BC. Period map with Rome and Carthage, the site and its distance from Rome, deployment of the legions and Hannibal's troops with period pieces, the encirclement with ancient arrows and the outcome with the figures of Polybius and Livy. Title: CANNAE. Review it.",
+    "ejemplo_vertical_en": "28-second historical battle in vertical 9:16 (reel): Cannae, 216 BC. Period map with Rome and Carthage, the site and its distance from Rome, deployment of the legions and Hannibal's troops with period pieces, the encirclement with ancient arrows and the outcome with the figures of Polybius and Livy. Title: CANNAE. Review it."
   }
 ]

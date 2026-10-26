@@ -30,18 +30,33 @@ async function verticalBatalla({llamar, pagina}, sube = 1, maniobra = 0, b = nul
   const escala = (lat) => Math.cos((lat * Math.PI) / 180) / Math.cos((41.296 * Math.PI) / 180);
   await llamar('poner_camara', {tomas: camara.map((k) => ({t: k.t, rumbo: k.rumbo ?? 0,
     // 0,012° a 41° N (Cannas); más al norte un grado de latitud ocupa más en pantalla: se escala con cos(lat).
-    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + sube * 0.012 * Math.cos((k.centro[1] * Math.PI) / 180) /
+    centro: k.t >= 19 && k.t < 24 ? [k.centro[0], +(k.centro[1] + (b?.desenlace9x16?.sube ?? 0) + sube * 0.012 * Math.cos((k.centro[1] * Math.PI) / 180) /
       Math.cos((41.296 * Math.PI) / 180)).toFixed(5)]
       : k.t >= 14 && k.t < 19 && maniobra ? [k.centro[0], +(k.centro[1] - maniobra * escala(k.centro[1])).toFixed(5)]
       : gancho(k) ? [b.gancho9x16.lon, k.centro[1]]
       : contexto(k) ? [+((b.capital.en[0] + b.campo[0]) / 2).toFixed(5), b.contexto9x16.lat ?? contexto0.centro[1]] : k.centro,
     zoom: gancho(k) && b.gancho9x16.zoom != null ? +(k.zoom + b.gancho9x16.zoom).toFixed(3)
-      : contexto(k) ? +(contexto0.zoom + b.contexto9x16.zoom).toFixed(3) : k.zoom,
+      : contexto(k) ? +(contexto0.zoom + b.contexto9x16.zoom).toFixed(3)
+      // Desenlace (19–24 s) con desenlace9x16: más cerca (zoom) y un poco más al norte (sube, grados) para que los ejércitos
+      // no se lean como un bloque pegado a la cifra.
+      : k.t >= 19 && k.t < 24 && b?.desenlace9x16?.zoom ? +(k.zoom + b.desenlace9x16.zoom).toFixed(3) : k.zoom,
     ...(contexto(k) ? {rumbo: 0} : {}), inclinacion: campo(k) ? 38 : k.inclinacion, curva: k.curva ?? 'suave',
     vuelo: Boolean(k.vuelo), corte: Boolean(k.corte), ...(k.foco != null ? {foco: k.foco} : {}),
     ...(k.apertura != null ? {apertura: k.apertura} : {}), ...(k.plano ? {plano: k.plano} : {}),
     ...(k.ritmo ? {ritmo: true} : {})}))});
   if (!b) return;
+  // Desenlace con desenlace9x16.notaEnCifra: en vertical no caben a lo alto la tarjeta de la cifra, los dos ejércitos y la
+  // nota de bajas (que, como sujeto del plano, tiene que ir en y ≈ 760 y dejaba las piezas en un bloque bajo la tarjeta):
+  // la nota, corta (el texto de notaEnCifra), pasa a la etiqueta de la cifra, que dura hasta el corte del cierre.
+  if (b.desenlace9x16?.notaEnCifra) {
+    const els = await pagina.evaluate(() => window.mm.p.elementos);
+    const nota = els.find((e) => e.tipo === 'texto' && e.desde === 19.6);
+    const cifra = els.find((e) => e.tipo === 'cifra' && e.desde === 19.2);
+    if (nota && cifra) {
+      await llamar('editar_elemento', {id: cifra.id, cambios: {etiqueta: `${cifra.etiqueta} · ${b.desenlace9x16.notaEnCifra}`, hasta: 24}});
+      await llamar('borrar_elementos', {ids: [nota.id]});
+    }
+  }
   // Contexto (5–9 s): con rotulo9x16, la distancia va al otro lado de la ruta (la leyenda viva ocupa abajo a la izquierda).
   if (b.contexto?.rotulo9x16) {
     const els0 = await pagina.evaluate(() => window.mm.p.elementos);
@@ -772,6 +787,9 @@ export const CASOS = [
   // en las alas; Alejandro con los Compañeros a la derecha, falange en el centro. Posiciones esquemáticas.
   batallaHistorica({
     id: 'gaugamela', nombre: 'Gaugamela', anioTexto: '331 a. C.', subtitulo: 'Octubre de 331 a. C.', anio: -331, fronteras: -400, sube: 0.5, maniobra9x16: 0.008,
+    // 9:16, desenlace (21,5 s): los ejércitos salían en un bloque prieto entre la cifra y la nota; formación más abierta
+    // a lo alto, cámara más cerca y más al norte, y la nota de bajas dentro de la etiqueta de la cifra.
+    formacion9x16: [1, 1.55], desenlace9x16: {zoom: 0.2, sube: 0.03, notaEnCifra: 'Alejandro ≈ 100'},
     campo: [43.44, 36.56], capital: {nombre: 'Babilonia', en: [44.4209, 32.5422]},
     gancho: {centro: [31.5, 37.0], zoom: 4.0}, contexto: {centro: [43.9, 34.6], zoom: 5.0, rotulo: [42.4, 34.4], rotulo9x16: [44.75, 34.3]},
     // 9:16: el gancho más al oeste, para que Grecia (Macedonia) entre entera junto a Persia y la leyenda diga los dos.
