@@ -79,6 +79,7 @@ const cargar = (nombre: string) => {
         for (const f of j.features) {
           if (f.properties?.tipo !== 'rotulo') continue;
           const id = String(f.properties.id ?? '');
+          f.properties.nombre_en = nombreEpocaEn(id, String(f.properties.nombre ?? ''), Number(nombre.replace('mundo_', '')));
           const n = vistos.get(id) ?? 0;
           vistos.set(id, n + 1);
           f.properties.dup = n;
@@ -98,6 +99,29 @@ const cargar = (nombre: string) => {
   return c;
 };
 const archivoAnio = (a: number) => `mundo_${anioConDatos(a)}`;
+
+/**
+ * Regiones romanas y andalusíes que scripts/preparar-historico.py añade con id «region:<nombre español>»: su nombre
+ * inglés estándar (el de la Wikipedia inglesa y el Barrington Atlas: Gaul, Thrace, Pannonia, Mauretania…).
+ */
+const REGIONES_EN: Record<string, string> = {
+  'Al-Ándalus': 'Al-Andalus', 'Asia Menor': 'Asia Minor', Britania: 'Britannia', Dacia: 'Dacia', Egipto: 'Egypt',
+  Galia: 'Gaul', Germania: 'Germania', Hispania: 'Hispania', Italia: 'Italia', Mauritania: 'Mauretania',
+  Mesopotamia: 'Mesopotamia', Panonia: 'Pannonia', Siria: 'Syria', Tracia: 'Thrace', 'África': 'Africa',
+};
+/**
+ * Nombre inglés del rótulo de una entidad de época: el id ES el nombre de historical-basemaps, que está en inglés
+ * («Holy Roman Empire», «Achaemenid Empire», «Ottoman Empire»); las regiones, por la tabla; la inicial, en mayúscula
+ * («minor states» → «Minor states»), salvo los nombres indígenas que la llevan en minúscula a propósito (con paréntesis).
+ */
+export const nombreEpocaEn = (id: string, es: string, anio = NaN) => {
+  if (id.startsWith('region:')) return REGIONES_EN[id.slice(7)] ?? es;
+  // historical-basemaps llama «Manchu Empire» a China hasta 1914: el nombre inglés corriente es «Qing Empire», y desde
+  // 1912 es la República de China (el español ya dice «China»).
+  if (id === 'Manchu Empire') return anio >= 1912 ? 'China' : 'Qing Empire';
+  if (!id || id.startsWith('_')) return es;
+  return /^[a-z]/.test(id) && !/\(/.test(id) ? id[0].toUpperCase() + id.slice(1) : id;
+};
 /** Fronteras del año con datos más cercano a `a` (la misma caché que el editor): para la vista previa de la pestaña Historia. */
 export const geojsonEpoca = (a: number) => cargar(archivoAnio(a));
 /** Año de las fronteras de un elemento época: el pedido en «fronteras» o el más cercano a su año. */
@@ -427,7 +451,7 @@ export const fechaCorta = (f: string, idioma: 'es' | 'en' = 'es') => {
 // ── Capas del mapa ─────────────────────────────────────────────────────────────────────
 
 const SLOTS = 2;
-type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
+type Estado = {idioma?: 'es' | 'en'; anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
   filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean};
 const estados = new WeakMap<MapLibre, Estado>();
 
@@ -559,6 +583,18 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
       ciudadesApagadas: new Set(), todos: false};
     estados.set(map, est);
+  }
+  // Rótulos de la época en el idioma del vídeo: 'nombre' (español) o 'nombre_en' (cargar: nombreEpocaEn).
+  const idioma = p.opciones?.idioma === 'en' ? 'en' : 'es';
+  if (est.idioma !== idioma) {
+    for (let s = 0; s < SLOTS; s++) for (const n of ['vecinos', 'pleno']) {
+      const id = `mm-epoca-${s}-rotulos-${n}`;
+      if (!map.getLayer(id)) continue;
+      const campo = ['get', idioma === 'en' ? 'nombre_en' : 'nombre'];
+      const mayus = JSON.stringify(map.getLayoutProperty(id, 'text-field') ?? '').includes('upcase');
+      map.setLayoutProperty(id, 'text-field', (mayus ? ['upcase', campo] : campo) as ExpressionSpecification);
+    }
+    est.idioma = idioma;
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
   for (const f of archivosDe(p)) if (!listos.has(f)) cargar(f);

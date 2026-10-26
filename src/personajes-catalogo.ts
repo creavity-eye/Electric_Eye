@@ -2,12 +2,39 @@
 // scripts/personajes/catalogo.mjs desde Wikidata y Wikimedia Commons) y la tarjeta que se añade al elegir uno. La misma
 // búsqueda y los mismos datos de tarjeta que el conector (servidor/personajes.mjs).
 
-import {buscarPersonajes, datosTarjeta, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
-import type {ElemPersonaje, LonLat} from './proyecto';
+import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
+import type {ElemPersonaje, LonLat, Proyecto} from './proyecto';
 
+/** Nombre inglés por Q-id y por nombre español (tarjetas antiguas sin personaEn y el crédito «Foto de …» de la fuente). */
+const enPorQid = new Map<string, string>();
+const enPorNombre = new Map<string, string>();
 let catalogo: Promise<CatalogoPersonajes | null> | null = null;
 export const cargarPersonajes = () => (catalogo ??= fetch(new URL('data/personajes.json', document.baseURI).href)
-  .then((r) => (r.ok ? r.json() as Promise<CatalogoPersonajes> : null)).catch(() => null));
+  .then((r) => (r.ok ? r.json() as Promise<CatalogoPersonajes> : null)).catch(() => null)
+  .then((c) => {
+    for (const p of c?.personas ?? []) {
+      const en = nombreEnIngles(p);
+      enPorQid.set(p.qid, en);
+      enPorNombre.set(p.nombre, en);
+    }
+    return c;
+  }));
+
+/** Nombre inglés de un personaje del catálogo (síncrono: el catálogo ya cargado); `porDefecto` si aún no está. */
+export const nombreEnDeQid = (qid: string, porDefecto: string) => enPorQid.get(qid) ?? porDefecto;
+
+/** Un proyecto en inglés con tarjetas antiguas (sin personaEn) necesita el catálogo antes de pintar: el render lo espera. */
+export const precargarPersonajes = async (p: Proyecto) => {
+  if (p.opciones?.idioma === 'en' && (/Foto de /.test(p.fuente ?? '') || p.elementos.some((e) => e.tipo === 'personaje' && !e.personaEn))) {
+    await cargarPersonajes();
+  }
+};
+
+/** Línea de fuente en inglés: «Foto de Iósif Stalin: autor (licencia), Wikimedia Commons» → «Photo of Joseph Stalin: …». */
+export const fuenteEnIngles = (fuente: string) => fuente
+  .replace(/Foto de ([^:·]+?):/g, (_m, n: string) => `Photo of ${enPorNombre.get(n.trim()) ?? n.trim()}:`)
+  .replace(/autor en Wikimedia Commons/g, 'author on Wikimedia Commons')
+  .replace(/foto propia/g, 'own photo');
 
 export const buscarEnCatalogo = async (consulta: string, anio?: number | null) => {
   const c = await cargarPersonajes();
@@ -47,7 +74,7 @@ export const tarjetaDe = async (p: FichaPersonaje, desde: number, en?: LonLat | 
   } else aviso = `${p.nombre} no tiene retrato con licencia libre en Wikimedia Commons: va con silueta neutra.`;
   const ancla = en ?? (d.pais ? c?.capitales[d.pais]?.en ?? null : null);
   return {
-    e: {tipo: 'personaje', nombre: p.nombre, persona: d.persona, cargo: d.cargo, anios: d.anios, ...(d.pais ? {pais: d.pais} : {}),
+    e: {tipo: 'personaje', nombre: p.nombre, persona: d.persona, personaEn: nombreEnIngles(p), cargo: d.cargo, anios: d.anios, ...(d.pais ? {pais: d.pais} : {}),
       ...(ancla ? {en: ancla} : {}), ...(imagen ? {imagen, credito: d.credito} : {}), qid: d.qid, lado: 'auto',
       desde, hasta: null, fundido: 0.4},
     aviso,

@@ -8,6 +8,8 @@
 
 import {dibujarBandera, hayBandera} from './banderas';
 import {imagenCargada} from './capas';
+import {aniosEnIngles, cargoEnEspanol, cargoEnIngles} from '../servidor/personajes.mjs';
+import {nombreEnDeQid} from './personajes-catalogo';
 import type {ElemPersonaje} from './proyecto';
 
 const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
@@ -73,12 +75,23 @@ const retrato = (c: CanvasRenderingContext2D, img: HTMLImageElement, cx: number,
 export type DibujoPersonaje = {caja: [number, number, number, number]; textos: string[]};
 
 /**
+ * Textos de la tarjeta en el idioma del vídeo (opciones.idioma). En inglés: el nombre inglés de Wikidata (guardado en la
+ * tarjeta o, en una tarjeta antigua, buscado por su Q-id en el catálogo), el cargo con su forma inglesa estándar y los
+ * años con «and» / «since». En español, el cargo que Wikidata solo tenía en inglés pasa a su forma española.
+ */
+export const textosPersonaje = (e: ElemPersonaje, idioma: 'es' | 'en' = 'es') => idioma === 'en'
+  ? {persona: e.personaEn || (e.qid ? nombreEnDeQid(e.qid, e.persona) : null) || e.persona,
+    cargo: e.cargo ? cargoEnIngles(e.cargo) ?? e.cargo : '', anios: aniosEnIngles(e.anios)}
+  : {persona: e.persona, cargo: e.cargo ? cargoEnEspanol(e.cargo) : '', anios: e.anios};
+
+/**
  * Pinta la tarjeta. `ancla`: el punto del mapa en px (o null si no tiene o está fuera de cuadro); `s`: segundos desde que
  * aparece; `salida`: 1 entera, 0 recogida (el fundido de salida). Devuelve la caja que ocupa (px) o null si no se ve.
  */
 export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemPersonaje,
-  s: number, salida: number, ancla: [number, number] | null, acento: string): DibujoPersonaje | null => {
+  s: number, salida: number, ancla: [number, number] | null, acento: string, idioma: 'es' | 'en' = 'es'): DibujoPersonaje | null => {
   if (s < 0 || salida <= 0) return null;
+  const tx0 = textosPersonaje(e, idioma);
   const color = e.color || acento;
   const vertical = h > w;
   const z = zonaTarjeta(w, h, u);
@@ -91,7 +104,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   const anchoTextoMax = anchoMax - xTexto - pad;
 
   // Textos y su ancho (el nombre se encoge hasta caber en una línea).
-  const nombre = e.persona.toLocaleUpperCase('es');
+  const nombre = tx0.persona.toLocaleUpperCase(idioma);
   let tamNombre = 46 * u;
   ctx.save();
   ctx.font = `700 ${tamNombre}px ${TITULAR}`;
@@ -104,12 +117,12 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   ctx.letterSpacing = '0px';
   const tamCargo = 22 * u;
   ctx.font = `600 ${tamCargo}px ${SANS}`;
-  const lineasCargo = e.cargo ? partir(ctx, e.cargo, anchoTextoMax, 2) : [];
+  const lineasCargo = tx0.cargo ? partir(ctx, tx0.cargo, anchoTextoMax, 2) : [];
   const anchoCargo = Math.max(0, ...lineasCargo.map((l) => ctx.measureText(l).width));
   const tamAnios = 28 * u;
   ctx.font = `500 ${tamAnios}px ${TITULAR}`;
   const bandera = hayBandera(e.pais);
-  const anchoAnios = ctx.measureText(e.anios).width + (bandera ? 34 * u : 0);
+  const anchoAnios = ctx.measureText(tx0.anios).width + (bandera ? 34 * u : 0);
   ctx.restore();
   const ancho = Math.min(anchoMax, Math.max(380 * u, xTexto + Math.max(anchoNombre, anchoCargo, anchoAnios) + pad + 8 * u));
   const altoT = alto + (lineasCargo.length > 1 ? tamCargo * 1.25 : 0);
@@ -258,7 +271,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.fillStyle = TINTA;
     ctx.fillText(nombre, tx, yy + subir(kNombre) + (46 * u - tamNombre) * 0.5);
     ctx.letterSpacing = '0px';
-    textos.push(e.persona);
+    textos.push(tx0.persona);
   }
   yy += 46 * u * 1.18;
   if (kCargo > 0 && lineasCargo.length) {
@@ -266,10 +279,10 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.font = `600 ${tamCargo}px ${SANS}`;
     ctx.fillStyle = TINTA_2;
     lineasCargo.forEach((l, i) => ctx.fillText(l, tx, yy + subir(kCargo) + i * tamCargo * 1.25));
-    textos.push(e.cargo);
+    textos.push(tx0.cargo);
   }
   yy += tamCargo * 1.25 * Math.max(1, lineasCargo.length) + 10 * u;
-  if (kAnios > 0 && e.anios) {
+  if (kAnios > 0 && tx0.anios) {
     ctx.globalAlpha = a * kAnios;
     let ax = tx;
     if (bandera) {
@@ -278,8 +291,8 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     }
     ctx.font = `500 ${tamAnios}px ${TITULAR}`;
     ctx.fillStyle = color;
-    ctx.fillText(e.anios, ax, yy + subir(kAnios));
-    textos.push(e.anios);
+    ctx.fillText(tx0.anios, ax, yy + subir(kAnios));
+    textos.push(tx0.anios);
   }
   ctx.restore();
   ctx.restore();

@@ -11,6 +11,7 @@ import {precargarModelos} from './modelos3d';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
 import {precargarTematicas} from './tematicas';
 import {epocasListas, precargarEpocas} from './epocas';
+import {precargarPersonajes} from './personajes-catalogo';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
@@ -316,7 +317,7 @@ class Renderizador {
 
   async iniciar() {
     await Promise.all([precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
-      precargarEpocas(this.p)]); // épocas: fronteras de otro año y frentes con datos
+      precargarEpocas(this.p), precargarPersonajes(this.p)]); // épocas: fronteras de otro año y frentes con datos; personajes en inglés
     // Monumentos 3D ajustados a OSM (src/hitos-ajuste.ts): se resuelven ANTES del estilo y del primer fotograma y se
     // congelan hasta destruir(): la posición no cambia a mitad del vídeo.
     if (this.p.opciones?.ciudad3d) {
@@ -652,6 +653,8 @@ export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: n
     await r.fotograma(tiempos[0] ?? 0); // calentamiento
     for (const t of tiempos) {
       await r.fotograma(t);
+      // Pruebas (scripts/prueba-video-idiomas.mjs): mirar el mapa de cada fotograma (los rótulos que pinta MapLibre).
+      (window as unknown as {eeMapaFotograma?: (m: unknown, t: number) => void}).eeMapaFotograma?.(r.mapa, t);
       res.push({t, url: conImagen ? r.lienzo.toDataURL('image/jpeg', 0.85) : null, cajas: cajas()});
     }
     return res;

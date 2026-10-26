@@ -46,6 +46,9 @@ const CARGO_CORTO = {
   'presidente del comité central del partido comunista de china': 'Presidente del Partido Comunista de China',
   'secretario general del comité central del partido comunista de china': 'Secretario general del PCCh',
   'secretario general del partido comunista de la unión soviética': 'Secretario general del PCUS',
+  // Etiqueta que Wikidata solo tiene en inglés (salía en inglés en un vídeo en español) y un «premier» que no es español.
+  'reich chancellor in the weimar republic': 'Canciller del Reich (República de Weimar)',
+  'premier de corea del norte': 'Primer ministro de Corea del Norte',
 };
 
 export const LICENCIA_OK = /^(public domain|cc0( 1\.0)?|cc by(-sa)? \d(\.\d)?( [a-z]{2,3})?)$/i;
@@ -83,12 +86,14 @@ const enCache = async (nombre, fn) => {
 
 const SPARQL = 'https://query.wikidata.org/sparql';
 const consulta = (estado) => `
-SELECT ?persona ?personaLabel ?personaDescription ?cargo ?cargoLabel ?inicio ?fin ?img ?nace ?muere WHERE {
+SELECT ?persona ?personaLabel ?personaDescription ?nombreEn ?descripcionEn ?cargo ?cargoLabel ?inicio ?fin ?img ?nace ?muere WHERE {
   ${estado.startsWith('cargo:') ? `VALUES ?cargo { wd:${estado.slice(6)} }` : `{ wd:${estado} wdt:P1906 ?cargo } UNION { wd:${estado} wdt:P1313 ?cargo }`}
   ?persona p:P39 ?st . ?st ps:P39 ?cargo . ?persona wdt:P31 wd:Q5 .
   MINUS { ?st wikibase:rank wikibase:DeprecatedRank }
   OPTIONAL { ?st pq:P580 ?inicio } OPTIONAL { ?st pq:P582 ?fin }
   OPTIONAL { ?persona wdt:P18 ?img } OPTIONAL { ?persona wdt:P569 ?nace } OPTIONAL { ?persona wdt:P570 ?muere }
+  OPTIONAL { ?persona rdfs:label ?nombreEn FILTER(LANG(?nombreEn) = 'en') }
+  OPTIONAL { ?persona schema:description ?descripcionEn FILTER(LANG(?descripcionEn) = 'en') }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". }
 }`;
 const anio = (v) => (v ? Number(/^-?\d+/.exec(v)?.[0]) : null);
@@ -107,7 +112,9 @@ async function lideres() {
       if ((hasta ?? desde) < 1900) continue;
       const nombre = b.personaLabel?.value ?? qid;
       if (/^Q\d+$/.test(nombre)) continue; // sin etiqueta en español ni en inglés
-      const p = porQid.get(qid) ?? {qid, nombre, descripcion: b.personaDescription?.value ?? '', nace: anio(b.nace?.value),
+      // nombre_en / descripcion_en: la tarjeta y el buscador en un proyecto en inglés (servidor/personajes.mjs, datosTarjetaEn).
+      const p = porQid.get(qid) ?? {qid, nombre, ...(b.nombreEn ? {nombre_en: b.nombreEn.value} : {}), descripcion: b.personaDescription?.value ?? '',
+        ...(b.descripcionEn ? {descripcion_en: b.descripcionEn.value} : {}), nace: anio(b.nace?.value),
         muere: anio(b.muere?.value), archivo: b.img ? decodeURIComponent(b.img.value.split('/').pop()).replace(/_/g, ' ') : null, cargos: []};
       const etq = b.cargoLabel?.value ?? '';
       const cargo = CARGO_CORTO[etq.toLowerCase()] ?? etq;

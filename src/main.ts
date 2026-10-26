@@ -34,8 +34,8 @@ import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} f
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
-import {buscarEnCatalogo, tarjetaDe} from './personajes-catalogo';
-import {datosTarjeta, type FichaPersonaje} from '../servidor/personajes.mjs';
+import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from './personajes-catalogo';
+import {datosTarjeta, datosTarjetaEn, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {camaraEstrategia} from './videojuego';
 import ARSENALES from '../servidor/datos/arsenales.json';
@@ -891,7 +891,7 @@ const reducirImagen = (f: File, lado: number) => new Promise<string>((ok, mal) =
 
 /** Imágenes y geometrías que el mapa necesita listas antes de pintar. */
 const asegurarRecursos = async () => {
-  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos(), precargarTematicas(p), precargarEpocas(p)]);
+  await Promise.all([precargarImagenes(p), precargarGeometrias(), precargarModelos(), precargarTematicas(p), precargarEpocas(p), precargarPersonajes(p)]);
   aplicar(false);
 };
 // Una capa temática que aún se descargaba: se pinta en cuanto llega.
@@ -1196,16 +1196,26 @@ function renderInspector() {
       break;
     case 'personaje':
       ins.append(
-        cTexto('Nombre', e.persona, (s) => cambiarTexto(e, () => (e.persona = s))),
+        // Al cambiar el nombre a mano, el inglés guardado ya no vale (en inglés sale el nombre escrito, o el de abajo).
+        cTexto('Nombre', e.persona, (s) => cambiarTexto(e, () => {
+          e.persona = s;
+          delete e.personaEn;
+        })),
+        cTexto('Nombre en inglés', e.personaEn ?? '', (s) => cambiarTexto(e, () => {
+          if (s.trim()) e.personaEn = s;
+          else delete e.personaEn;
+        })),
         cTexto('Cargo', e.cargo, (s) => cambiarTexto(e, () => (e.cargo = s))),
         fila(cTexto('Años', e.anios, (s) => cambiarTexto(e, () => (e.anios = s))), cPais('Bandera (ISO-3)', e.pais, (s) => (e.pais = s))),
         fila(cSelect('Tarjeta', e.lado ?? 'auto', [['auto', 'Hacia el centro'], ['derecha', 'A la derecha'], ['izquierda', 'A la izquierda']],
           (v) => (e.lado = v)), cColor('Filete y años', e.color || acento(), (s) => (e.color = s))),
         el('p', {className: 'ayuda', textContent: e.imagen
-          ? `Retrato: ${e.credito || 'foto propia'}. El crédito va a la línea de fuente.`
+          ? (idiomaActual() === 'en' ? `Portrait: ${fuenteEnIngles(e.credito || 'foto propia')}. The credit goes to the source line.`
+            : `Retrato: ${e.credito || 'foto propia'}. El crédito va a la línea de fuente.`)
           : 'Sin retrato con licencia libre: silueta neutra (nunca una foto sin licencia ni generada).'}),
         el('p', {className: 'ayuda', textContent: e.en
-          ? `Anclada en ${e.en[1].toFixed(2)}, ${e.en[0].toFixed(2)}. Con la herramienta Personaje, haz clic en el mapa para moverla.`
+          ? (idiomaActual() === 'en' ? `Anchored at ${e.en[1].toFixed(2)}, ${e.en[0].toFixed(2)}. With the Leader tool, click on the map to move it.`
+            : `Anclada en ${e.en[1].toFixed(2)}, ${e.en[0].toFixed(2)}. Con la herramienta Personaje, haz clic en el mapa para moverla.`)
           : 'Sin ancla: va abajo a la izquierda. Con la herramienta Personaje, haz clic en el mapa para anclarla.'}),
       );
       break;
@@ -1282,10 +1292,13 @@ function renderBuscadorPersonajes() {
     lista.innerHTML = '';
     if (q.length >= 2 && !res.length) lista.append(el('p', {className: 'ayuda', textContent: 'Nadie con ese nombre en el catálogo.'}));
     for (const pers of res) {
-      const d = datosTarjeta(pers);
-      const b = el('button', {className: 'personaje-resultado', title: d.retrato ? `Retrato: ${d.credito}` : 'Sin retrato libre: silueta'});
-      b.append(el('b', {textContent: pers.nombre}), el('small', {textContent: `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}` +
-        `${d.retrato ? ` · ${d.retrato.licencia}` : ' · silueta'}`}));
+      // Con la interfaz en inglés, nombre, cargo y años en inglés (servidor/personajes.mjs, datosTarjetaEn).
+      const en = idiomaActual() === 'en';
+      const d = en ? datosTarjetaEn(pers) : datosTarjeta(pers);
+      const b = el('button', {className: 'personaje-resultado',
+        title: d.retrato ? `${en ? 'Portrait' : 'Retrato'}: ${d.credito}` : (en ? 'No free portrait: silhouette' : 'Sin retrato libre: silueta')});
+      b.append(el('b', {textContent: d.persona}), el('small', {textContent: `${d.cargo} · ${d.anios}${d.pais ? ` · ${d.pais}` : ''}` +
+        `${d.retrato ? ` · ${d.retrato.licencia}` : (en ? ' · silhouette' : ' · silueta')}`}));
       b.addEventListener('click', async () => {
         b.disabled = true;
         await anadirPersonaje(pers);

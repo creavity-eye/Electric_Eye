@@ -17,6 +17,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {crearPiezaDetalle} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
+import {NOMBRES_EN} from './catalogo3d-en';
 import type {ElemDetalle, LonLat, Proyecto} from './proyecto';
 
 // ── Tiempo y mezcla ────────────────────────────────────────────────────────────
@@ -99,6 +100,17 @@ const PARTES: Record<Familia, Record<string, Region>> = {
     morro: R('MORRO', [0.84, 1]), aletas: R('ALETAS', [0, 1], [0, 1], [0.7, 1]), cola: R('FALDÓN', [0, 0.14]),
   },
 };
+/** Nombres de las partes en un vídeo en inglés (opciones.idioma 'en'). */
+const PARTES_EN: Record<string, string> = {
+  MOTORES: 'ENGINES', MOTOR: 'ENGINE', MORRO: 'NOSE', RADAR: 'RADAR', CABINA: 'COCKPIT', ALAS: 'WINGS', DERIVAS: 'TAIL FINS',
+  'CAÑÓN': 'GUN', 'DEPÓSITOS': 'FUEL TANKS', 'TOMAS DE AIRE': 'AIR INTAKES', TORRETA: 'TURRET', ORUGAS: 'TRACKS', GLACIS: 'GLACIS',
+  PROA: 'BOW', POPA: 'STERN', 'PROPULSIÓN': 'PROPULSION', PUENTE: 'BRIDGE', BUSCADOR: 'SEEKER', 'CABEZA DE GUERRA': 'WARHEAD',
+  ALETAS: 'FINS', COMBUSTIBLE: 'FUEL', 'MOTORES RAPTOR': 'RAPTOR ENGINES', 'FALDÓN': 'SKIRT',
+};
+/** Idioma de los textos del plano (rótulos de partes y HUD): el del proyecto; lo fija pintarDetalle. */
+let idiomaDetalle: 'es' | 'en' = 'es';
+const nombreParte = (n: string) => (idiomaDetalle === 'en' ? PARTES_EN[n] ?? n : n);
+
 const ALIAS: Record<string, string> = {
   motor: 'motores', engines: 'motores', engine: 'motores', toberas: 'motores', turbinas: 'motores', propulsion: 'motores', propulsor: 'motores',
   nariz: 'morro', nose: 'morro', proa: 'morro', buscador: 'morro', seeker: 'morro', radome: 'radar', glacis: 'morro',
@@ -1238,9 +1250,9 @@ const construir = (e: ElemDetalle): Escena | null => {
       if (n === 0) centro.copy(punto(marco, (region.u[0] + region.u[1]) / 2, (region.v[0] + region.v[1]) / 2, 0));
       else centro.divideScalar(n);
       // El rótulo flota por encima y a un lado de la parte; la línea guía lo une a ella.
-      const texto = (e.rotulo || region.nombre).toUpperCase();
+      const texto = (e.rotulo || nombreParte(region.nombre)).toUpperCase();
       // Con rótulo propio («2 × F100»), el nombre de la parte va debajo como segunda línea («MOTORES»).
-      const sub = e.rotulo && sinAcentos(e.rotulo) !== sinAcentos(region.nombre) ? region.nombre.toUpperCase() : '';
+      const sub = e.rotulo && sinAcentos(e.rotulo) !== sinAcentos(region.nombre) ? nombreParte(region.nombre).toUpperCase() : '';
       rotulo = crearRotulo(texto, COLOR_HOLO, sub);
       escena.add(rotulo);
       escena.updateMatrixWorld(true);
@@ -1303,7 +1315,7 @@ const construir = (e: ElemDetalle): Escena | null => {
 };
 
 const escenaDe = (e: ElemDetalle) => {
-  const k = claveEscena(e);
+  const k = `${claveEscena(e)}|${idiomaDetalle}`; // el rótulo de la parte va en la escena: una por idioma
   let s = escenas.get(k);
   if (s === undefined) {
     const n = construir(e);
@@ -1565,7 +1577,7 @@ const hudIR = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemDetal
       ctx.restore();
       ctx.fillText('◆ LOCK ◆', cx, by + 28 * u);
     }
-    else if (fij < 1) ctx.fillText(`FIJANDO ${Math.round(fij * 100)} %`, cx, by + 24 * u);
+    else if (fij < 1) ctx.fillText(`${idiomaDetalle === 'en' ? 'LOCKING' : 'FIJANDO'} ${Math.round(fij * 100)} %`, cx, by + 24 * u);
     ctx.shadowBlur = 0;
   }
   // Láser de designación: línea verde del borde derecho al blanco, con un leve parpadeo.
@@ -1646,6 +1658,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   proyectar?: (en: LonLat) => [number, number] | null) => {
   const d = detalleEn(p, t);
   if (!d || d.bajada <= 0.001) return 0;
+  idiomaDetalle = p.opciones?.idioma === 'en' ? 'en' : 'es';
   const {e, bajada, avance} = d;
   const s = escenaDe(e);
   if (!s) return 0;
@@ -1740,7 +1753,7 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     const paso = Math.max(2, Math.round(h / 270));
     for (let y = (Math.floor(t * 60) % paso); y < h; y += paso * 2) ctx.fillRect(0, y, w, Math.max(1, paso / 2));
     ctx.globalAlpha = 1;
-    hudIR(ctx, w, h, e, t, op, piezaPorClave(e.pieza)?.nombre?.replace(/\s*\(.*$/, '') ?? e.pieza, irJuego);
+    hudIR(ctx, w, h, e, t, op, ((idiomaDetalle === 'en' ? NOMBRES_EN[e.pieza] : null) ?? piezaPorClave(e.pieza)?.nombre)?.replace(/\s*\(.*$/, '') ?? e.pieza, irJuego);
   }
   if (veloOp > 0.01) {
     const v = veloNubes();

@@ -7,7 +7,9 @@
 import type {Proyecto} from './proyecto';
 
 /** Campos con texto de pantalla en elementos, entradas de leyenda, barras y en el propio proyecto. */
-const CAMPOS = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad']);
+// 'bando': el nombre del bando sale en la leyenda de bandos (src/epocas.ts); traducido igual en todos sus elementos, siguen
+// agrupándose juntos.
+const CAMPOS = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad', 'bando']);
 
 const MESES: Record<string, string> = {ENE: 'JAN', ABR: 'APR', AGO: 'AUG', DIC: 'DEC'};
 const MESES_ABREV: Record<string, string> = {'ene.': 'Jan.', 'feb.': 'Feb.', 'mar.': 'Mar.', 'abr.': 'Apr.', 'may.': 'May',

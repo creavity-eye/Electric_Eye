@@ -361,3 +361,18 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
   Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
   no «misil antibuque brasileño»): el país ya lo dice la descripción.
+
+## Vídeo en EN/ES: personajes y épocas (T3–T4, 26-10)
+- Un texto que el render saca de DATOS (cargo de un líder, nombre de una entidad de época, bando de la leyenda, clase de
+  cobertura, parte de una pieza) no pasa por la tabla de textos de pantalla: hay que buscarlo en cada sitio que pinta.
+  La prueba buena no mira el proyecto, mira el fotograma: envolver `fillText`/`strokeText` y leer los rótulos de MapLibre
+  con `queryRenderedFeatures` + su `text-field` (scripts/prueba-video-idiomas.mjs).
+- Los rótulos de época iban siempre con `['get', 'nombre']` (español) aunque el proyecto fuera inglés: el id de
+  historical-basemaps ya ES el nombre inglés estándar; basta copiarlo a `nombre_en` al cargar y cambiar el `text-field`
+  cuando cambia el idioma (la capa se crea una vez por mapa).
+- Guardar el inglés en el elemento (personaEn) cuando se crea, y traducir al pintar lo que se puede derivar (cargo por
+  tabla, años por patrón): así una tarjeta editada a mano en español no arrastra un inglés viejo (al editar el nombre se
+  borra personaEn) y las tarjetas antiguas se resuelven por Q-id con el catálogo precargado antes del primer fotograma.
+- El «inglés suelto» en un vídeo en español también viene de los datos: Wikidata tenía un cargo solo con etiqueta inglesa
+  («Reich Chancellor in the Weimar Republic»). Corregirlo en el generador (CARGO_CORTO) y en el JSON, y al pintar para
+  proyectos ya guardados.

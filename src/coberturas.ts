@@ -3,18 +3,19 @@
 import type * as maplibregl from 'maplibre-gl';
 
 /** Clases en el orden del índice de las teselas y de public/data/coberturas-rejilla.png (0 = agua, sin entrada). */
-export const CLASES_COBERTURA: {nombre: string; color: string}[] = [
-  {nombre: 'Agua', color: 'rgba(0,0,0,0)'},
-  {nombre: 'Bosque', color: 'rgb(62,107,64)'},
-  {nombre: 'Matorral', color: 'rgb(151,150,92)'},
-  {nombre: 'Pastizal', color: 'rgb(196,190,118)'},
-  {nombre: 'Cultivos', color: 'rgb(226,196,120)'},
-  {nombre: 'Ciudad', color: 'rgb(176,64,52)'},
-  {nombre: 'Desierto y suelo desnudo', color: 'rgb(232,214,182)'},
-  {nombre: 'Nieve y hielo', color: 'rgb(246,249,252)'},
-  {nombre: 'Humedal', color: 'rgb(102,156,150)'},
-  {nombre: 'Manglar', color: 'rgb(46,112,96)'},
-  {nombre: 'Tundra (musgo y liquen)', color: 'rgb(170,165,140)'},
+/** `nombre_en`: la leyenda viva de un vídeo en inglés (clases de ESA WorldCover: Shrubland, Grassland, Cropland, Built-up…). */
+export const CLASES_COBERTURA: {nombre: string; nombre_en: string; color: string}[] = [
+  {nombre: 'Agua', nombre_en: 'Water', color: 'rgba(0,0,0,0)'},
+  {nombre: 'Bosque', nombre_en: 'Forest', color: 'rgb(62,107,64)'},
+  {nombre: 'Matorral', nombre_en: 'Shrubland', color: 'rgb(151,150,92)'},
+  {nombre: 'Pastizal', nombre_en: 'Grassland', color: 'rgb(196,190,118)'},
+  {nombre: 'Cultivos', nombre_en: 'Cropland', color: 'rgb(226,196,120)'},
+  {nombre: 'Ciudad', nombre_en: 'Built-up', color: 'rgb(176,64,52)'},
+  {nombre: 'Desierto y suelo desnudo', nombre_en: 'Desert and bare ground', color: 'rgb(232,214,182)'},
+  {nombre: 'Nieve y hielo', nombre_en: 'Snow and ice', color: 'rgb(246,249,252)'},
+  {nombre: 'Humedal', nombre_en: 'Wetland', color: 'rgb(102,156,150)'},
+  {nombre: 'Manglar', nombre_en: 'Mangroves', color: 'rgb(46,112,96)'},
+  {nombre: 'Tundra (musgo y liquen)', nombre_en: 'Tundra (moss and lichen)', color: 'rgb(170,165,140)'},
 ];
 
 // Rejilla de 1/4° (1440 × 720, equirectangular, un índice de clase por píxel).

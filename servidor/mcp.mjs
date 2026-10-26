@@ -18,7 +18,7 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
-import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
+import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
@@ -2140,7 +2140,7 @@ servidor.registerTool('anadir_personaje', {
       avisos.push(`No se pudo bajar el retrato (${err.message}): sale la silueta neutra.`);
     }
   } else avisos.push(`${x.nombre} no tiene retrato con licencia libre en Commons: sale la silueta neutra.`);
-  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
+  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, personaEn: nombreEnIngles(x), cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
     qid: x.qid, lado: a.lado, desde: a.desde, ...(a.hasta !== undefined ? {hasta: a.hasta} : {hasta: finDelPlano(p.camara, a.desde) ?? null}),
     ...(en ? {en} : {}), ...(imagen ? {imagen, credito: d.credito} : {}), ...(a.color ? {color: a.color} : {})};
   const r = await anadir(p, [e]);
