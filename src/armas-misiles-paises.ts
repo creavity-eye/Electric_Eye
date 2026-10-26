@@ -2638,7 +2638,7 @@ export const ARMAS_MISILES_PAISES: Record<string, Arma> = Object.fromEntries([
   pieza('exocet', {pintura: false, nombre: 'Exocet MM40 (misil antibuque)', tipo: 'misil', origen: 'FRA', paises: USUARIOS_EXOCET, metros: [5.86, 0.81, 0.81]}, exocet),
   pieza('otomat', {pintura: false, nombre: 'Otomat Mk2 / Teseo (misil antibuque)', tipo: 'misil', origen: 'ITA',
     paises: ['ITA', 'EGY', 'SAU', 'PER', 'VEN', 'NGA', 'KEN', 'LBY', 'BGD', 'IRQ'], metros: [4.46, 1.19, 1.19]}, otomat),
-  pieza('mansup', {pintura: false, nombre: 'MANSUP (misil antibuque brasileño)', tipo: 'misil', origen: 'BRA', paises: ['BRA'],
+  pieza('mansup', {pintura: false, nombre: 'MANSUP (misil antibuque)', tipo: 'misil', origen: 'BRA', paises: ['BRA'],
     metros: [5.7, 1.1, 1.1]}, mansup),
   pieza('nsm', {pintura: false, nombre: 'NSM (misil antibuque)', tipo: 'misil', origen: 'NOR', paises: USUARIOS_NSM, metros: [4, 1.4, 0.6]}, nsm),
   // Asia oriental y Turquía

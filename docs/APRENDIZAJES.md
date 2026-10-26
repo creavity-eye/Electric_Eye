@@ -300,3 +300,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un generador que reescribe un JSON con campos traducidos a mano (indice.json de escenarios) los borraba: debe
   conservar los `_en` y avisar si cambió el original.
 
+
+## Piezas nuevas sin nombre en inglés rompen la puerta (26-10)
+- Síntoma: «Interfaz en inglés» y «Datos del servidor en inglés» fallan tras añadir piezas: el nombre_en salía igual al español.
+- Causa: `src/catalogo3d-en.json` solo se rellenaba a mano con `generar-nombres-en.mjs`; las ramas de piezas no lo corrían.
+- Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
+  Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
+  no «misil antibuque brasileño»): el país ya lo dice la descripción.

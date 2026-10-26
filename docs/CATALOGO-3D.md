@@ -388,7 +388,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | Storm Shadow / SCALP EG (misil de crucero) | `storm-shadow` | Reino Unido | Reino Unido, Francia, Italia, Arabia Saudí, Emiratos Árabes Unidos, Catar, Egipto, Grecia, India, Ucrania | 5,15 × 3 × 0,72 |
 | Exocet MM40 (misil antibuque) | `exocet` | Francia | Francia, Brasil, Argentina, Chile, Perú, Grecia, Egipto, Marruecos, Emiratos Árabes Unidos, Catar, Arabia Saudí, Omán, Indonesia, Malasia, Pakistán, India | 5,86 × 0,81 × 0,81 |
 | Otomat Mk2 / Teseo (misil antibuque) | `otomat` | Italia | Italia, Egipto, Arabia Saudí, Perú, Venezuela, Nigeria, KEN, LBY, Bangladés, Irak | 4,46 × 1,19 × 1,19 |
-| MANSUP (misil antibuque brasileño) | `mansup` | Brasil | Brasil | 5,7 × 1,1 × 1,1 |
+| MANSUP (misil antibuque) | `mansup` | Brasil | Brasil | 5,7 × 1,1 × 1,1 |
 | NSM (misil antibuque) | `nsm` | Noruega | Noruega, Polonia, Estados Unidos, España, Australia, Alemania, Países Bajos, Reino Unido, Canadá, Letonia, Rumanía, Malasia, Bélgica, Dinamarca, Nueva Zelanda | 4 × 1,4 × 0,6 |
 | Hyunmoo-5 (misil balístico) | `hyunmoo-5` | Corea del Sur | Corea del Sur | 16,32 × 1,6 × 1,63 |
 | Tipo 12 mejorado (misil de crucero) | `type-12-mejorado` | Japón | Japón | 9,1 × 2,8 × 1,2 |

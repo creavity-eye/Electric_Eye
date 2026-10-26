@@ -9,7 +9,7 @@
     "iniciar": "node servidor/iniciar.mjs",
     "puente": "node servidor/puente.mjs",
     "mcp": "node servidor/mcp.mjs",
-    "build": "node scripts/generar-catalogo3d.mjs && node scripts/generar-tabla-catalogo3d.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/generar-catalogo3d.mjs && node scripts/generar-nombres-en.mjs && node scripts/generar-catalogo3d.mjs && node scripts/generar-tabla-catalogo3d.mjs && tsc --noEmit && vite build",
     "catalogo3d": "node scripts/generar-catalogo3d.mjs",
     "preview": "vite preview",
     "datos": "python3 scripts/preparar-datos.py",
