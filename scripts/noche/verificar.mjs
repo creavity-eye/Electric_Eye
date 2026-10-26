@@ -7,7 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 8; // 8 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, historia)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 9; // 9 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia)
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -36,6 +36,11 @@ const pasos = [
   // Menú «⋯ Más» (regla 14): cada acción con pulsación humana a 1280/1440/1920 px hace lo suyo de verdad (proyecto vacío,
   // .json guardado y reabierto, trabajos, demo, PNG descargado, borrador encargado, tema persistente, zona y fps al render).
   ['Menú «⋯ Más»: cada acción funciona', 'node', ['scripts/prueba-menu-mas.mjs', String(PUERTO_BASE + 3)]],
+  // Interfaz en inglés (encargo F, src/i18n.ts): «EN» con clic real a 1280/1920 px; barra y menú «⋯ Más» sin textos en
+  // español, idioma recordado tras recargar y «ES» que devuelve los originales (~100 s).
+  ['Interfaz en inglés: barra y menú sin español', 'node', ['scripts/prueba-idioma.mjs', String(PUERTO_BASE + 7)]],
+  // Datos en inglés (encargo F, parte 3): catálogo 3D, capas, escenarios y mensajes de revisar_proyecto.
+  ['Datos y mensajes del servidor en inglés', 'node', ['scripts/prueba-mensajes-en.mjs']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
@@ -51,7 +56,7 @@ const pasos = [
   ['Arsenal por país: botón del editor', 'node', ['scripts/prueba-arsenal-editor.mjs', String(PUERTO_BASE + 6)]],
   // Pestaña «Historia» con clics reales: año y fronteras, «Usar en el proyecto», Cannas y Waterloo (9:16) abiertos,
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
-  ['Pestaña Historia: épocas, batallas, personajes, piezas y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 7)]],
+  ['Pestaña Historia: épocas, batallas, personajes, piezas y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
