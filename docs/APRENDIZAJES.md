@@ -129,6 +129,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   fantasma de juego a pantalla completa (caza de cerca) se quemaba; los efectos de juego se calibran en el plano más
   cercano, no en el de la pieza entera.
 
+- **Pulidos del 25-10 (decorado, GIF, Gaugamela 9:16)**. (1) Un polígono urbano de Natural Earth no es «todo casas»: los
+  de una ciudad grande (Donetsk, ~380 km²) engloban campo entre barrios, y llenarlos al 90 % convertía la estepa del Donbás
+  en un pueblo. La densidad sale del tamaño del núcleo (`densidadUrbana(km2)`, de 0,25 a 0,9) y el ruido de pueblos abre
+  claros dentro del polígono. (2) Un GIF de README a 3 fps se lee como diapositivas: mejor un recorte de 7–12 s a 8–10 fps
+  (≤ 1,5 MB) con lo más vistoso que la pieza entera. (3) En 9:16 no caben a lo alto la tarjeta de la cifra, dos ejércitos y
+  una nota de bajas que, por ser el sujeto del plano, tiene que ir en y ≈ 760: abrir la formación solo empujaba las piezas
+  bajo la tarjeta. Se resolvió quitando un elemento (la nota pasa a la etiqueta de la cifra) en vez de seguir moviendo
+  cámara y piezas; si hay que mover tres cosas para que quepan, sobra una.
+
 - (H, quinta tanda) Un `filter` de canvas no hace mapas de color: para una paleta térmica (ironbow) hay que pasar el render
   en grises por una tabla con `getImageData`, en un lienzo aparte y solo en el estilo que la usa. Con curva 1,5 el suelo
   seguía naranja: hace falta ~2,2 para que lo templado caiga al violeta y lo caliente destaque. Para engrosar el filo de
@@ -243,6 +252,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - En la hoja, los lanzadores con paquete izado en vertical miden casi lo mismo de alto que de largo: la cámara a 1,8
   (pensada para carros) los corta; usa ≈ 2,8 y revisa la hoja a ojo. Las `metros` del catálogo, las que da `capturar.mjs`.
 - Cuando no hay cotas oficiales (Choe Hyon, KN-06, Siper), dilo en el comentario («estimado sobre fotos, ±10 %»).
+## Lotes (encargo K, primera pieza, 2026-10-25)
+- Un lote parte de las plantillas ya probadas (`scripts/plantillas/proyectos/<id>.<16x9|9x16>.json`), no de cero: así cada
+  fila hereda cámara, leyenda y lectura revisadas y solo cambian tema, título, textos y cifras.
+- Nada se descarta en silencio: plantilla que no existe → «error» con la lista de las que hay; revisarProyecto con fallos,
+  cifra cuya fuente no responde o idioma ≠ es sin traducir → «con avisos» (el proyecto se escribe igual). Solo «listo»
+  se encola. El informe (informe.md/.csv) dice nota y avisos por fila.
+- Importar `servidor/mcp.mjs` desde un script abre su transporte stdio: el script tiene que acabar con `process.exit`.
+  La lógica del lote vive en `servidor/lotes.mjs` con revisar/evaluar inyectados para no crear una importación circular.
 ## Prueba del menú «⋯ Más» intermitente con carga (2026-10-25)
 - Causa: la prueba, no la app. Tras Demo, Nuevo y Abrir esperaba 1,5 s fijos y daba por hecha la acción; con la CPU
   cargada «Nuevo» aún estaba guardando en «Trabajos» antes de preguntar (9 elementos), Abrir caía con el editor ocupado

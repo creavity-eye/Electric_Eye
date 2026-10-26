@@ -13,6 +13,21 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
 
+## K · Fase 2 (electric_quick_Videos)
+
+**Lotes (primera pieza, hecha 25-10-2026).** `node scripts/lotes/generar.mjs lote.csv [--salida carpeta] [--encolar]` y la
+herramienta MCP `generar_lote` (ruta o filas). Cada fila (tema, plantilla, formato 16:9/9:16, idioma, titulo?, datos?
+en JSON) sale de su plantilla probada; `datos` pide cifras a `dato_con_fuente` (con sello fuenteDato) o cambia textos.
+Todos pasan `revisarProyecto` y llevan nota de dirección; los que no pasan quedan «con avisos» en `informe.md`/`informe.csv`.
+`--encolar` manda los «listos» a la cola de render del PC (`/api/render/lote`, la misma que `scripts/encargar-lote.mjs`).
+Ejemplo de 10 filas: `scripts/lotes/ejemplo.csv`. Prueba en la puerta: `scripts/lotes/prueba.mjs` (red simulada).
+Código: `servidor/lotes.mjs`.
+
+**Lo que queda de K.** Traducción real de textos por idioma (hoy solo se avisa), variar planos/geografía por tema (hoy
+el tema cambia nombre, título y cifras, no los países de la plantilla), render en la nube, voz, música, subtítulos,
+publicación y métricas.
+
+## H · Modo videojuego
 ## F · Inglés
 
 **Parte 1 (hecha, 25-10-2026).** Interfaz del editor bilingüe con el botón «EN / ES» de la barra (se pliega en «⋯ Más»;
