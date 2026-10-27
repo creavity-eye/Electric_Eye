@@ -63,17 +63,27 @@ CANDIDATOS = {
         ('sitio', 'Tel Gomel', 'Tel Gomel', 'Tall Jumal', None),
         ('colina', 'Monte Maqlub', 'Mount Maqlub', 'Jabal Maqlub', None),
         ('rio', 'Río Jázir', 'Khazir River', 'Khazir River', None),
+        ('pueblo', 'Gir Faqir', 'Gir Faqir', 'Gir Faqir', None),
+        ('pueblo', 'Drishan', 'Drishan', 'Drishan', None),
+        ('pueblo', 'Babaw', 'Babaw', 'Babaw', None),
+        ('pueblo', 'Baraz', 'Baraz', 'Great Baraz', None),
     ],
     'hastings': [
         ('sitio', 'Abadía de Battle', 'Battle Abbey', 'Battle Abbey', None),
         ('colina', 'Colina de Telham', 'Telham Hill', 'Telham Hill', None),
         ('pueblo', 'Battle', 'Battle', 'Battle, Rother', None),
+        ('pueblo', 'Catsfield', 'Catsfield', 'Catsfield', None),
+        ('pueblo', 'Sedlescombe', 'Sedlescombe', 'Sedlescombe', None),
+        ('pueblo', 'Netherfield', 'Netherfield', 'Netherfield', None),
     ],
     'waterloo': [
         ('sitio', 'Hougoumont', 'Hougoumont', 'Hougoumont', None),
         ('pueblo', 'Mont-Saint-Jean', 'Mont-Saint-Jean', 'Mont-Saint-Jean, Waterloo', None),
         ('pueblo', 'Plancenoit', 'Plancenoit', 'Plancenoit', None),
         ('sitio', 'La Belle Alliance', 'La Belle Alliance', 'Ferme de la Belle Alliance', None),
+        ('pueblo', 'Waterloo', 'Waterloo', 'Waterloo', None),
+        ('pueblo', "Braine-l'Alleud", "Braine-l'Alleud", "Braine-l'Alleud", None),
+        ('pueblo', 'Lasne', 'Lasne', 'Lasne', None),
     ],
     'maraton': [
         ('mar', 'Bahía de Maratón', 'Bay of Marathon', 'Marathon Bay', None),
@@ -85,6 +95,10 @@ CANDIDATOS = {
     'zama': [
         ('rio', 'Uadi Siliana', 'Siliana River', 'Oued Siliana', None),
         ('rio', 'Uadi Rmil', 'Rmil River', 'Oued Ermil', None),
+        ('pueblo', 'Mosrata', 'Mosrata', 'Mosrata', None),
+        ('pueblo', 'El Frachich', 'El Frachich', 'El Frachich', None),
+        ('pueblo', 'El Ayaida', 'El Ayaida', 'El Ayaida', None),
+        ('pueblo', 'Batn Ezrayib', 'Batn Ezrayib', 'Batn Ezrayib', None),
     ],
     'azincourt': [
         ('pueblo', 'Azincourt', 'Azincourt', 'Azincourt', None),
@@ -177,6 +191,9 @@ def nominatim(consulta, campo, r=0.25, rio=False):
     if rio:
         # Un río es su línea (waterway), no el polígono del cauce (natural=water), y mejor la relación entera.
         res = sorted([r for r in res if r.get('category') == 'waterway'], key=lambda r: r['osm_type'] != 'relation')
+    else:
+        # Un pueblo es su punto (place=town/village), no el centro del término municipal (boundary).
+        res = sorted(res, key=lambda r: r.get('category') != 'place')
     return res[0] if res else None
 
 
@@ -354,8 +371,9 @@ def main():
                 pos = fijo
             d = km(campo, pos)
             rot = {'clase': clase, 'es': es, 'en': en, 'lonlat': pos, 'km': round(d, 1), 'fuente': fuente}
-            if es in viejos and 'visible' in viejos[es]:
-                rot['visible'] = viejos[es]['visible']
+            for k in ('visible', 'tramos'):
+                if es in viejos and k in viejos[es]:
+                    rot[k] = viejos[es][k]
             rotulos.append(rot)
             print(f'  {clase:7s} {es:28s} {pos} a {d:.1f} km ({fuente})')
         lim, reparto = pintar_suelo(b, rios)

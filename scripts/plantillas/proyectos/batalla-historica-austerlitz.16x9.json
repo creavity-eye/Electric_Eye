@@ -70,10 +70,10 @@
    "id": "d44437bf",
    "t": 5,
    "centro": [
-    16.31036,
-    48.7737
+    16.7625,
+    49.128
    ],
-   "zoom": 7.6,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -85,10 +85,10 @@
    "id": "lugar-quieto",
    "t": 6.4,
    "centro": [
-    16.31036,
-    48.7737
+    16.7625,
+    49.128
    ],
-   "zoom": 7.6,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -229,7 +229,7 @@
    "anio": 1805,
    "fronteras": 1800,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -244,8 +244,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Francia",
    "fijo": true
@@ -261,8 +261,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -277,8 +277,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -307,7 +307,7 @@
    "nombre": "Época 1805",
    "anio": 1805,
    "fronteras": 1800,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -849,7 +849,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Meseta de Pratzen",
    "lugar": "colina",
@@ -864,12 +864,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
+   "hasta": 19,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
+   "id": "lugar-1-0",
    "tipo": "texto",
    "nombre": "Lugar: Arroyo Goldbach",
    "lugar": "rio",
@@ -885,11 +885,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2",
+   "id": "lugar-2-2",
    "tipo": "texto",
    "nombre": "Lugar: Colina del Santon",
    "lugar": "colina",
@@ -903,13 +903,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 14,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3",
+   "id": "lugar-3-4",
    "tipo": "texto",
    "nombre": "Lugar: Sokolnice",
    "lugar": "pueblo",
@@ -923,13 +923,13 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 19,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-4",
+   "id": "lugar-4-4",
    "tipo": "texto",
    "nombre": "Lugar: Telnice",
    "lugar": "pueblo",
@@ -943,9 +943,9 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 19,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {

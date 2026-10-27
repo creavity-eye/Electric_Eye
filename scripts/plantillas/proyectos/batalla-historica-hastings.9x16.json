@@ -99,10 +99,10 @@
    "id": "3a6d3035",
    "t": 5,
    "centro": [
-    0.02056,
-    51.25142
+    0.486,
+    50.915
    ],
-   "zoom": 6.5,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -114,10 +114,10 @@
    "id": "lugar-quieto",
    "t": 6.4,
    "centro": [
-    0.02056,
-    51.25142
+    0.486,
+    50.915
    ],
-   "zoom": 6.5,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -345,7 +345,7 @@
    "anio": 1066,
    "fronteras": 1000,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -360,8 +360,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Inglaterra",
    "fijo": true
@@ -377,8 +377,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Normandos"
   },
@@ -407,7 +407,7 @@
    "nombre": "Época 1066",
    "anio": 1066,
    "fronteras": 1000,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -910,7 +910,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Abadía de Battle",
    "lugar": "sitio",
@@ -926,37 +926,17 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
-   "tipo": "texto",
-   "nombre": "Lugar: Colina de Telham",
-   "lugar": "colina",
-   "en": [
-    0.50065,
-    50.89836
-   ],
-   "texto": "Colina de Telham",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2",
+   "id": "lugar-2-0",
    "tipo": "texto",
    "nombre": "Lugar: Battle",
    "lugar": "pueblo",
    "en": [
-    0.47572,
-    50.9265
+    0.4839,
+    50.91735
    ],
    "texto": "Battle",
    "tamano": 16,
@@ -966,7 +946,87 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Catsfield",
+   "lugar": "pueblo",
+   "en": [
+    0.45051,
+    50.8975
+   ],
+   "texto": "Catsfield",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 11.5,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Catsfield",
+   "lugar": "pueblo",
+   "en": [
+    0.45051,
+    50.8975
+   ],
+   "texto": "Catsfield",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Sedlescombe",
+   "lugar": "pueblo",
+   "en": [
+    0.53446,
+    50.93319
+   ],
+   "texto": "Sedlescombe",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Netherfield",
+   "lugar": "pueblo",
+   "en": [
+    0.43199,
+    50.94308
+   ],
+   "texto": "Netherfield",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
    "oculto": false
   },
   {

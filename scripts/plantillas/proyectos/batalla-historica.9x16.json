@@ -344,7 +344,7 @@
    "nombre": "Época 216 a. C.",
    "anio": -216,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -359,8 +359,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Roma",
    "fijo": true
@@ -376,8 +376,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Cartago",
    "fijo": true
@@ -406,7 +406,7 @@
    "tipo": "epoca",
    "nombre": "Época 216 a. C.",
    "anio": -216,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -909,7 +909,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Río Áufido (Ofanto)",
    "lugar": "rio",
@@ -925,71 +925,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
-   "tipo": "texto",
-   "nombre": "Lugar: Mar Adriático",
-   "lugar": "mar",
-   "en": [
-    16.265,
-    41.375
-   ],
-   "texto": "Mar Adriático",
-   "tamano": 15,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": true,
-   "espaciado": 0.3,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2",
-   "tipo": "texto",
-   "nombre": "Lugar: Canusium (Canosa)",
-   "lugar": "pueblo",
-   "en": [
-    16.06747,
-    41.21963
-   ],
-   "texto": "Canusium (Canosa)",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3",
-   "tipo": "texto",
-   "nombre": "Lugar: Barletta",
-   "lugar": "pueblo",
-   "en": [
-    16.28687,
-    41.3215
-   ],
-   "texto": "Barletta",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4",
+   "id": "lugar-2-0",
    "tipo": "texto",
    "nombre": "Lugar: Colina de Cannas",
    "lugar": "colina",
@@ -1005,7 +945,7 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {

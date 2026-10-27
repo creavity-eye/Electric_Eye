@@ -497,3 +497,26 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `scripts/prueba-banderas-epoca.mjs`, < 1 min, hoja en docs/img/banderas-epoca.jpg). Un mapa de un año nombra sus estados
   grandes visibles; la prueba de idiomas exige Reino Unido, Francia y Alemania en Yalta 1945 y que ningún nombre pise una
   tarjeta u otro nombre.
+
+## Batallas reconocibles por su lugar (27-10)
+- Síntoma: las 8 batallas estaban en sus coordenadas reales pero el campo se pintaba igual en todas (crema/arena del
+  atlas, sin un nombre): el espectador no sabía si estaba en Apulia, Bélgica o Irak.
+- Causa: el atlas pinta la tierra de un solo color a cualquier zoom y sus capas de relieve/cobertura llegan a z7
+  (~1,2 km/px): a escala de batalla (z11–12,6) no queda nada propio del sitio. Las coordenadas sí estaban bien (Wikidata
+  P625: Cannas 2,1 km, Waterloo 0,5 km, el resto < 0,2 km; Gaugamela 28 km del punto de Wikidata, sitio discutido).
+- Arreglo general: un lugar es datos, no estilo. `scripts/batallas-lugar.py` saca por batalla (a) la cobertura real del
+  suelo (ESA WorldCover 10 m, leída por rangos del bucket abierto, a 30 m/px, colores de paisaje, lo urbano de hoy
+  sustituido por lo de alrededor) con los ríos de OSM trazados, como imagen anclada (`opciones.suelo`, capa
+  `suelo-real` del atlas que solo se ve de z8,5–10 hacia dentro); (b) rótulos de ríos, costa, pueblos y colinas de OSM y
+  Natural Earth en ES/EN, discretos (sin placa, cursiva azul el agua); (c) el QID y la nota de sitio incierto. El plano de
+  situación (5–9 s) se queda quieto con el pin en el mapa del año y luego la cámara se acerca al campo; un globo de
+  situación acompaña el campo. Se aplica igual a los proyectos guardados y a `batalla_historica` (`aplicarLugar`).
+- Trampas: (1) una fuente `image` de MapLibre marca su tesela «cargada» al subir la textura DENTRO de painter.render; el
+  render del vídeo no dibuja hasta que todo está cargado → nunca llegaba a 'load' (180 s y error). Subirla antes
+  (`prepararImagenes` en exportar.ts). (2) Un río en Nominatim puede ser el polígono del cauce (natural=water): pedir
+  `category=waterway` y la relación entera; sus caminos no llevan la etiqueta. (3) Recortar una línea quitando puntos
+  une tramos con rectas falsas: partirla. (4) Un rótulo «en su sitio real» puede caer bajo las piezas (la colina de
+  Cannas): se mide en pantalla en los planos del campo (16:9 y 9:16) y se descarta si nunca entra o pisa una pieza
+  (`scripts/hoja-batallas-lugar.mjs --medir`).
+- Regla: el sitio incierto se dice en pantalla («Ubicación aproximada»), en créditos y en la ficha; nunca se inventa un
+  punto «más exacto». La cobertura es la de hoy (2021): se dice en créditos.

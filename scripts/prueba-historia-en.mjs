@@ -7,6 +7,9 @@
 //    ≥ 4 piezas vivas, atlas cargado, cámara sobre el campo); si no, la prueba falla.
 // 3) Las 8 batallas: lo que pinta el vídeo (render.html, window.eeFotos: cajas de texto del overlay y
 //    rótulos del mapa, más todo fillText del lienzo) no tiene español en inglés ni inglés suelto en español.
+// 4) Lugar (scripts/batallas-lugar.py): las 8 batallas, en 16:9 y 9:16, con QID de Wikidata, suelo real, ≥ 2 rótulos de
+//    lugar, globo de situación y plano de situación (pin en el mapa del año a 5–9 s y la cámara que se acerca al campo);
+//    y en el vídeo, el pin a 6,5 s y rótulos de lugar pintados por MapLibre en el campo. Falla si alguna no los tiene.
 // En la puerta va la versión RÁPIDA y fija (≤ 8 min): 1), «Abrir» de Cannas, Hastings y Zama en EN y ES y el vídeo de
 // Hastings (en inglés) y Zama (en español). La COMPLETA (las 8 × 2 y el vídeo de las 8, ~35 min) es `npm run prueba-historia-en-completa`
 // (QA nocturno). Cierra Chromium y el servidor en SIGTERM/SIGINT.
@@ -112,6 +115,34 @@ try {
     await ctx.close();
   }
 
+  // ── 4a) Lugar de las 8 batallas en sus proyectos revisados (sin navegador: lo que abre «Abrir») ─────────────
+  {
+    const todas = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8')).batallas;
+    for (const b of todas) {
+      const L = b.lugar;
+      if (!/^Q\d+$/.test(L?.qid ?? '')) fallos.push(`${b.id}: sin QID de Wikidata en lugar.qid`);
+      if (['gaugamela', 'zama'].includes(b.id) && !L?.aproximada) fallos.push(`${b.id}: sitio incierto sin «aproximada»`);
+      if (!L?.suelo?.img || !existsSync(`public/${L.suelo.img}`)) fallos.push(`${b.id}: sin imagen de suelo real`);
+      for (const f of ['16x9', '9x16']) {
+        const ruta = `scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.${f}.json`;
+        if (!existsSync(ruta)) { fallos.push(`${b.id} ${f}: falta el proyecto`); continue; }
+        const p = JSON.parse(readFileSync(ruta, 'utf8'));
+        const donde = `${b.id} ${f}`;
+        const rot = p.elementos.filter((e) => e.tipo === 'texto' && e.lugar && e.desde >= 9);
+        if (rot.length < 2) fallos.push(`${donde}: ${rot.length} rótulos de lugar (≥ 2: ríos, costa, pueblos, colinas)`);
+        if (!p.opciones?.suelo?.img) fallos.push(`${donde}: sin opciones.suelo (suelo real)`);
+        if (!p.elementos.some((e) => e.tipo === 'situacion')) fallos.push(`${donde}: sin globo de situación`);
+        const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 9);
+        if (!pin || Math.hypot(pin.en[0] - b.campo[0], pin.en[1] - b.campo[1]) > 0.05) fallos.push(`${donde}: el plano de situación no marca el campo con un pin`);
+        const k5 = p.camara.find((k) => k.t === 5), kFin = p.camara.filter((k) => k.t > 5 && k.t < 9).sort((a, c) => c.t - a.t)[0];
+        if (!k5 || k5.zoom > 8) fallos.push(`${donde}: el plano de situación (5 s) no es un mapa de contexto (zoom ${k5?.zoom})`);
+        if (!kFin || kFin.zoom < 9.5 || Math.hypot(kFin.centro[0] - b.campo[0], kFin.centro[1] - b.campo[1]) > 0.05) fallos.push(`${donde}: la cámara no se acerca al campo antes de los 9 s`);
+        if (L?.aproximada && !(p.elementos.some((e) => e.texto === 'Ubicación aproximada') && /ubicación aproximada/.test(p.fuente))) fallos.push(`${donde}: sitio incierto sin «Ubicación aproximada» en pantalla y créditos`);
+      }
+    }
+    console.log(`4a) lugar de ${todas.length} batallas × 2 formatos revisado · ${seg()}`);
+  }
+
   // ── 2) «Abrir» enseña la batalla (las 8, EN y ES) y 3) el vídeo de tres de ellas, sin el otro idioma ─────────
   const datos = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8')).batallas;
   for (const idioma of ['en', 'es']) {
@@ -139,6 +170,15 @@ try {
           C.prototype[m] = function (t, ...r) { if (typeof t === 'string' && t.trim().length > 1) window.__pintados.add(t.trim()); return orig.call(this, t, ...r); };
         }
       }
+    });
+    // Lugar (4b): rótulos de lugar que MapLibre pinta de verdad y el pin del plano de situación, por fotograma.
+    await render.addInitScript(() => {
+      window.__lugar = [];
+      window.eeMapaFotograma = (m, t) => {
+        const f = m.queryRenderedFeatures({layers: ['mm-textos']}).filter((x) => x.properties.lugar).map((x) => x.properties.texto);
+        const pins = m.getLayer('mm-pins-punto') ? m.queryRenderedFeatures({layers: ['mm-pins-punto']}).length : -1;
+        window.__lugar.push({t, rotulos: [...new Set(f)], pins, suelo: Boolean(m.getLayer('suelo-real'))});
+      };
     });
     await render.routeWebSocket(/.*/, () => {});
     await render.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
@@ -185,14 +225,24 @@ try {
       await render.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
       const res = await render.evaluate(async ([p, ts]) => {
         window.__pintados.clear();
+        window.__lugar = [];
         const r = await window.eeFotos(p, 304, ts, false);
-        return {cajas: r.flatMap((x) => (x.cajas ?? []).map((c) => c.texto)), pintados: [...window.__pintados]};
+        return {cajas: r.flatMap((x) => (x.cajas ?? []).map((c) => c.texto)), pintados: [...window.__pintados], lugar: window.__lugar};
       }, [p, tiempos]);
       const textos = [...new Set([...res.cajas, ...res.pintados].map((t) => String(t).trim()).filter((t) => t.length > 1))];
       const malos = textos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t.replace(PROPIOS, '')) : INGLES.test(t.replace(PROPIOS, ''))));
       if (malos.length) fallos.push(`${donde}: vídeo con ${idioma === 'en' ? 'español' : 'inglés'} → ${malos.slice(0, 12).map((m) => `«${m.slice(0, 80)}»`).join(', ')}`);
       if (textos.length < 5) fallos.push(`${donde}: el vídeo solo pintó ${textos.length} textos`);
-      console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'} · ${seg()}`);
+      // 4b) Lugar en el vídeo: rótulos de lugar pintados en el campo (11,5–21,5 s), en el idioma del vídeo, y suelo real.
+      const enCampo = res.lugar.filter((x) => x.t >= 11 && x.t < 24);
+      const rotulos = [...new Set(enCampo.flatMap((x) => x.rotulos))];
+      if (!rotulos.length) fallos.push(`${donde}: el vídeo no pinta ningún rótulo de lugar en el campo`);
+      if (!enCampo.every((x) => x.suelo)) fallos.push(`${donde}: el vídeo no tiene la capa de suelo real`);
+      const situacion = res.lugar.find((x) => x.t === 6.5);
+      if (!(situacion?.pins > 0)) fallos.push(`${donde}: sin pin del campo en el plano de situación (6,5 s)`);
+      const malLugar = rotulos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t) : INGLES.test(t)));
+      if (malLugar.length) fallos.push(`${donde}: rótulos de lugar en el otro idioma → ${malLugar.join(', ')}`);
+      console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); lugar: ${[...new Set(res.lugar.flatMap((x) => x.rotulos))].join(', ')}; vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'} · ${seg()}`);
     }
     await ctx.close();
   }

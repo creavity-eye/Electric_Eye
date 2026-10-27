@@ -229,7 +229,7 @@
    "anio": -331,
    "fronteras": -400,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -244,8 +244,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Persia"
   },
@@ -260,8 +260,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Macedonia"
   },
@@ -290,7 +290,7 @@
    "nombre": "Época 331 a. C.",
    "anio": -331,
    "fronteras": -400,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -838,7 +838,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Tel Gomel",
    "lugar": "sitio",
@@ -854,11 +854,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
+   "id": "lugar-1-4",
    "tipo": "texto",
    "nombre": "Lugar: Monte Maqlub",
    "lugar": "colina",
@@ -872,13 +872,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 19,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2",
+   "id": "lugar-2-5",
    "tipo": "texto",
    "nombre": "Lugar: Río Jázir",
    "lugar": "rio",
@@ -892,9 +892,109 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 21.5,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Gir Faqir",
+   "lugar": "pueblo",
+   "en": [
+    43.45009,
+    36.58395
+   ],
+   "texto": "Gir Faqir",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 19,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Drishan",
+   "lugar": "pueblo",
+   "en": [
+    43.49373,
+    36.56096
+   ],
+   "texto": "Drishan",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Babaw",
+   "lugar": "pueblo",
+   "en": [
+    43.43787,
+    36.53794
+   ],
+   "texto": "Babaw",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-6-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Baraz",
+   "lugar": "pueblo",
+   "en": [
+    43.42077,
+    36.54281
+   ],
+   "texto": "Baraz",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 16.5,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-6-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Baraz",
+   "lugar": "pueblo",
+   "en": [
+    43.42077,
+    36.54281
+   ],
+   "texto": "Baraz",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
    "oculto": false
   },
   {

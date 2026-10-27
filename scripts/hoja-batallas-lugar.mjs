@@ -1,6 +1,6 @@
 // Hoja del lugar de las batallas (docs/img/batallas-lugar.jpg): por batalla, en español y en inglés (16:9, abierta con
 // «Abrir» en Historia, como la ve el usuario), el plano de situación (6 s: mapa del año con el pin), el acercamiento
-// (8,6 s) y un fotograma del campo (11,5 s: suelo real, ríos, pueblos y colinas con nombre, globo de situación).
+// (8,6 s) y un fotograma del campo (12,5 s: suelo real, ríos, pueblos y colinas con nombre, globo de situación).
 // Además mide en el render (window.eeFotos + eeMapaFotograma) cada rótulo de lugar en los planos del campo, en 16:9 y en
 // 9:16: si nunca entra en el cuadro o pisa una pieza (< 34 px de su centro), lo marca «visible: false» en
 // public/batallas/batallas.json (con --medir) para que scripts/aplicar-lugar-batallas.mjs no lo ponga. Falla si una
@@ -22,8 +22,9 @@ for (const [s, c] of [['SIGTERM', 143], ['SIGINT', 130]]) process.on(s, () => fi
 const datos = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8'));
 const batallas = datos.batallas.filter((b) => !SOLO.length || SOLO.includes(b.id));
 const fallos = [];
-// Tiempos del campo donde se miden los rótulos (los cuatro planos de 9 a 24 s).
-const CAMPO = [10, 12.5, 15, 17.5, 20, 22.5];
+// Tramos del campo (los planos de 2,5 s de 9 a 24 s, servidor/batallas.mjs TRAMOS_LUGAR): dos muestras por tramo.
+const TRAMOS = [[9, 11.5], [11.5, 14], [14, 16.5], [16.5, 19], [19, 21.5], [21.5, 24]];
+const CAMPO = TRAMOS.flatMap(([a, c]) => [a + 0.6, c - 0.4]);
 const PIEZA_PX = 34;
 
 /** Hook de medida: por fotograma, cada rótulo de lugar (en px, dentro o no, pintado o no) y las piezas en pantalla. */
@@ -81,7 +82,7 @@ try {
         const p = await pag.evaluate(() => window.eeProyecto());
         await render.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
         await render.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
-        const tiempos = MEDIR ? CAMPO : [6, 8.6, 11.5];
+        const tiempos = MEDIR ? CAMPO : [6, 8.6, 12.5];
         const ancho = formato === '16x9' ? 960 : 540;
         const res = await render.evaluate(async ([p, ts, ancho, img]) => {
           window.__p = p;
@@ -102,17 +103,20 @@ try {
           if (!m6?.pin || m6.zoom > 8 || m6.pin.x < 0 || m6.pin.x > m6.W || m6.pin.y < 0 || m6.pin.y > m6.H) fallos.push(`${donde}: sin plano de situación a los 6 s (pin ${JSON.stringify(m6?.pin)}, zoom ${m6?.zoom?.toFixed(1)})`);
           const m11 = res.medidas[2];
           const buenos = (m11?.rot ?? []).filter((r) => r.dentro && r.pintado && r.cerca >= PIEZA_PX);
-          if (buenos.length < 2) fallos.push(`${donde}: a los 11,5 s solo ${buenos.length} rótulos de lugar a la vista (${JSON.stringify(m11?.rot?.map((r) => [r.texto, r.dentro, r.pintado, Math.round(r.cerca)]))})`);
+          if (buenos.length < 2) fallos.push(`${donde}: a los 12,5 s solo ${buenos.length} rótulos de lugar a la vista (${JSON.stringify(m11?.rot?.map((r) => [r.texto, r.dentro, r.pintado, Math.round(r.cerca)]))})`);
           if (!m11?.suelo) fallos.push(`${donde}: sin capa de suelo real`);
           console.log(`${donde}: situación ${m6?.pin ? 'sí' : 'no'} (zoom ${m6?.zoom?.toFixed(1)}), rótulos a la vista ${buenos.map((r) => r.texto).join(', ')}`);
         } else {
+          // Por tramo: el rótulo vale si en sus dos muestras entra en el cuadro, se pinta y no pisa una pieza.
           vistos[b.id] ??= {};
-          for (const m of res.medidas) for (const r of m.rot) {
-            const v = vistos[b.id][r.texto] ??= {dentro: false, pisa: false};
-            if (r.dentro && r.pintado) v.dentro = true;
-            if (r.dentro && r.cerca < PIEZA_PX) v.pisa = true;
+          for (const [k, m] of res.medidas.entries()) {
+            const tramo = Math.floor(k / 2);
+            for (const r of m.rot) {
+              const v = ((vistos[b.id][r.texto] ??= {})[formato] ??= TRAMOS.map(() => true));
+              if (!(r.dentro && r.pintado && r.cerca >= PIEZA_PX)) v[tramo] = false;
+            }
           }
-          console.log(`${donde}: ${JSON.stringify(vistos[b.id])}`);
+          console.log(`${donde}: ${Object.entries(vistos[b.id]).map(([t, v]) => `${t} [${(v[formato] ?? []).map((x) => (x ? 1 : 0)).join('')}]`).join(' · ')}`);
         }
       }
     }
@@ -124,9 +128,10 @@ try {
       for (const r of b.lugar?.rotulos ?? []) {
         const v = vistos[b.id][r.es];
         if (!v) continue; // no estaba puesto: se queda como estaba
-        r.visible = v.dentro && !v.pisa;
+        r.tramos = Object.fromEntries(Object.entries(v).map(([f, xs]) => [f, xs.flatMap((x, i) => (x ? [i] : []))]));
+        r.visible = Object.values(r.tramos).some((xs) => xs.length > 0);
       }
-      console.log(`${b.id}: ${(b.lugar?.rotulos ?? []).map((r) => `${r.es}${r.visible === false ? ' ✗' : ' ✓'}`).join(' · ')}`);
+      console.log(`${b.id}: ${(b.lugar?.rotulos ?? []).map((r) => `${r.es} ${JSON.stringify(r.tramos ?? {})}`).join(' · ')}`);
     }
     writeFileSync('public/batallas/batallas.json', JSON.stringify(datos, null, 1) + '\n');
   } else {
@@ -150,7 +155,7 @@ for k, i in enumerate(range(len(filas))):
     col = 0 if es else 1
     fila = [j for j in range(len(filas)) if (' · ES' in filas[j]['etiqueta']) == es].index(i)
     x0, y0 = col * (3 * W + 30) + 5, fila * (H + 30) + 5
-    d.text((x0, y0), fl['etiqueta'] + '   (situación 6 s · acercamiento 8,6 s · campo 11,5 s)', fill=(40, 30, 20), font=f)
+    d.text((x0, y0), fl['etiqueta'] + '   (situación 6 s · acercamiento 8,6 s · campo 12,5 s)', fill=(40, 30, 20), font=f)
     for j, ruta in enumerate(fl['imagenes']):
         im = Image.open(ruta).convert('RGB')
         im.thumbnail((W - 6, H))

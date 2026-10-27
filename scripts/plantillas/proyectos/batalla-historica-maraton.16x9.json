@@ -70,10 +70,10 @@
    "id": "eaacbad7",
    "t": 5,
    "centro": [
-    23.78095,
-    38.07902
+    23.9783,
+    38.1181
    ],
-   "zoom": 9.2,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -85,10 +85,10 @@
    "id": "lugar-quieto",
    "t": 6.4,
    "centro": [
-    23.78095,
-    38.07902
+    23.9783,
+    38.1181
    ],
-   "zoom": 9.2,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -229,7 +229,7 @@
    "anio": -490,
    "fronteras": -500,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -244,8 +244,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Persia"
   },
@@ -260,8 +260,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Atenas"
   },
@@ -290,7 +290,7 @@
    "nombre": "Época 490 a. C.",
    "anio": -490,
    "fronteras": -500,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -815,27 +815,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Bahía de Maratón",
-   "lugar": "mar",
-   "en": [
-    24.025,
-    38.105
-   ],
-   "texto": "Bahía de Maratón",
-   "tamano": 15,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": true,
-   "espaciado": 0.3,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-1",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Gran Marisma",
    "lugar": "marisma",
@@ -851,11 +831,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2",
+   "id": "lugar-1-0",
    "tipo": "texto",
    "nombre": "Lugar: Monte Agrieliki",
    "lugar": "colina",
@@ -870,12 +850,32 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
+   "hasta": 16.5,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3",
+   "id": "lugar-1-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Monte Agrieliki",
+   "lugar": "colina",
+   "en": [
+    23.94896,
+    38.10532
+   ],
+   "texto": "Monte Agrieliki",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2-4",
    "tipo": "texto",
    "nombre": "Lugar: Torrente Caradro",
    "lugar": "rio",
@@ -889,13 +889,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
+   "desde": 19,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-4",
+   "id": "lugar-3-0",
    "tipo": "texto",
    "nombre": "Lugar: Maratón",
    "lugar": "pueblo",
@@ -911,7 +911,7 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {

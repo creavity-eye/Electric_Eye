@@ -99,10 +99,10 @@
    "id": "e4ff6fc1",
    "t": 5,
    "centro": [
-    9.61464,
-    36.64555
+    9.449,
+    36.299
    ],
-   "zoom": 6.9,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -114,10 +114,10 @@
    "id": "lugar-quieto",
    "t": 6.4,
    "centro": [
-    9.61464,
-    36.64555
+    9.449,
+    36.299
    ],
-   "zoom": 6.9,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -345,7 +345,7 @@
    "anio": -202,
    "fronteras": -200,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -360,8 +360,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Cartago",
    "fijo": true
@@ -377,8 +377,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Roma",
    "fijo": true
@@ -408,7 +408,7 @@
    "nombre": "Época 202 a. C.",
    "anio": -202,
    "fronteras": -200,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -1004,7 +1004,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Uadi Siliana",
    "lugar": "rio",
@@ -1019,12 +1019,32 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
+   "hasta": 14,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
+   "id": "lugar-0-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Uadi Siliana",
+   "lugar": "rio",
+   "en": [
+    9.41699,
+    36.33964
+   ],
+   "texto": "Uadi Siliana",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1-2",
    "tipo": "texto",
    "nombre": "Lugar: Uadi Rmil",
    "lugar": "rio",
@@ -1038,9 +1058,109 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Mosrata",
+   "lugar": "pueblo",
+   "en": [
+    9.45601,
+    36.30812
+   ],
+   "texto": "Mosrata",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 19,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-0",
+   "tipo": "texto",
+   "nombre": "Lugar: El Frachich",
+   "lugar": "pueblo",
+   "en": [
+    9.41325,
+    36.32542
+   ],
+   "texto": "El Frachich",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 14,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-4",
+   "tipo": "texto",
+   "nombre": "Lugar: El Frachich",
+   "lugar": "pueblo",
+   "en": [
+    9.41325,
+    36.32542
+   ],
+   "texto": "El Frachich",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4-4",
+   "tipo": "texto",
+   "nombre": "Lugar: El Ayaida",
+   "lugar": "pueblo",
+   "en": [
+    9.39242,
+    36.32864
+   ],
+   "texto": "El Ayaida",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Batn Ezrayib",
+   "lugar": "pueblo",
+   "en": [
+    9.44719,
+    36.2566
+   ],
+   "texto": "Batn Ezrayib",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {

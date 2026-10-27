@@ -251,6 +251,8 @@ export const ESTILO_LUGAR = {
 };
 /** Rótulos de lugar que se ponen: los marcados visibles por scripts/hoja-batallas-lugar.mjs (o todos si aún no se midió). */
 export const rotulosDeLugar = (b) => (b.lugar?.rotulos ?? []).filter((r) => r.visible !== false);
+/** Tramos del campo (los planos de 2,5 s de la plantilla) en que se mide y se pone cada rótulo de lugar. */
+export const TRAMOS_LUGAR = [[9, 11.5], [11.5, 14], [14, 16.5], [16.5, 19], [19, 21.5], [21.5, 24]];
 /** Texto que acompaña al pin en el plano de situación cuando el sitio es incierto. */
 export const TEXTO_APROXIMADA = 'Ubicación aproximada';
 
@@ -261,9 +263,21 @@ export function aplicarLugar(p, b) {
   p.elementos = p.elementos.filter((e) => !String(e.id).startsWith('lugar-'));
   if (L.suelo?.img && L.suelo?.limites) p.opciones = {...p.opciones, suelo: {img: L.suelo.img, limites: L.suelo.limites}};
   const vertical = p.alto > p.ancho;
-  const nuevos = rotulosDeLugar(b).map((r, i) => ({id: `lugar-${i}`, tipo: 'texto', nombre: `Lugar: ${r.es}`, lugar: r.clase,
-    en: r.lonlat, texto: r.es, tamano: r.clase === 'mar' ? 15 : 16, ...ESTILO_LUGAR[r.clase] ?? ESTILO_LUGAR.pueblo,
-    desde: 9.4, hasta: 24, fundido: 0.6, oculto: false}));
+  // Cada rótulo, solo en los tramos del campo en que se ve sin pisar las piezas (medidos en pantalla por
+  // scripts/hoja-batallas-lugar.mjs --medir, por formato); seguidos se unen en un solo elemento.
+  const nuevos = [];
+  rotulosDeLugar(b).forEach((r, i) => {
+    const tramos = r.tramos?.[vertical ? '9x16' : '16x9'] ?? (r.tramos ? [] : TRAMOS_LUGAR.map((_, k) => k));
+    let k = 0;
+    while (k < tramos.length) {
+      let j = k;
+      while (j + 1 < tramos.length && tramos[j + 1] === tramos[j] + 1) j++;
+      const desde = Math.max(9.4, TRAMOS_LUGAR[tramos[k]][0]), hasta = TRAMOS_LUGAR[tramos[j]][1];
+      nuevos.push({id: `lugar-${i}-${tramos[k]}`, tipo: 'texto', nombre: `Lugar: ${r.es}`, lugar: r.clase, en: r.lonlat, texto: r.es,
+        tamano: r.clase === 'mar' ? 15 : 16, ...ESTILO_LUGAR[r.clase] ?? ESTILO_LUGAR.pueblo, desde, hasta, fundido: 0.4, oculto: false});
+      k = j + 1;
+    }
+  });
   // Globo de situación en una esquina mientras se ve el campo: dónde está este trozo de tierra.
   nuevos.push({id: 'lugar-globo', tipo: 'situacion', nombre: 'Situación del campo', posicion: vertical ? 'arriba-derecha' : 'abajo-izquierda',
     paises: [], color: b.pin?.color ?? b.A?.color ?? '#B3362B', desde: 9.6, hasta: 23.8, fundido: 0.5, oculto: false});
@@ -284,8 +298,25 @@ export function aplicarLugar(p, b) {
     if (!p.camara.some((k) => k.t > 5 && k.t < kFin.t)) {
       p.camara.push({...k5, id: 'lugar-quieto', t: 6.4, plano: undefined, corte: false});
     }
+    // Plano de situación de verdad: escala de región (zoom ≤ 7,4), aunque el contexto de la plantilla fuera local
+    // (Waterloo a 10,8: Bruselas al lado; sin región alrededor no se sabe dónde está).
+    const SITUACION = 6.2;
+    for (const k of p.camara.filter((x) => x.t >= 5 && x.t < kFin.t)) {
+      if (k.zoom > SITUACION) Object.assign(k, {zoom: SITUACION, centro: [...b.campo]});
+    }
     Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.6).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
     p.camara = p.camara.map((k) => JSON.parse(JSON.stringify(k))).sort((a, c) => a.t - c.t);
+  }
+  // En el acercamiento (7,6–9 s) el mapa del año pierde el relleno de los bandos: si no, el plano acababa en un rojo
+  // liso sin nada; así aparece el suelo real antes de cortar al campo.
+  const epocas = p.elementos.filter((e) => e.tipo === 'epoca').sort((a, c) => a.desde - c.desde);
+  if (epocas.length >= 2 && epocas[0].desde === 0 && epocas[1].desde > 7 && epocas[1].desde <= 9) {
+    epocas[0].hasta = 7.6;
+    epocas[1].desde = 7.4;
+  }
+  // Y los bandos pintados (elementos «pais» del contexto) también se apagan antes del acercamiento.
+  for (const e of p.elementos) {
+    if (e.tipo === 'pais' && e.desde < 5 && e.hasta != null && e.hasta > 7 && e.hasta <= 9.5) Object.assign(e, {hasta: 7.2, fundido: Math.min(e.fundido ?? 0.6, 0.6)});
   }
   // Créditos: de dónde sale el lugar (y que el sitio es aproximado).
   const extra = ['suelo ESA WorldCover 2021', 'lugares OpenStreetMap', ...(L.aproximada ? ['ubicación aproximada'] : [])];

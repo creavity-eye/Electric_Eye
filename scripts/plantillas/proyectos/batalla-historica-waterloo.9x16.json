@@ -99,10 +99,10 @@
    "id": "eb8a21a3",
    "t": 5,
    "centro": [
-    4.3468,
-    50.76657
+    4.4048,
+    50.6784
    ],
-   "zoom": 9,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -114,10 +114,10 @@
    "id": "lugar-quieto",
    "t": 6.4,
    "centro": [
-    4.3468,
-    50.76657
+    4.4048,
+    50.6784
    ],
-   "zoom": 9,
+   "zoom": 6.2,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
@@ -344,7 +344,7 @@
    "nombre": "Época 1815",
    "anio": 1815,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -359,8 +359,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Francia",
    "fijo": true
@@ -376,8 +376,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -392,8 +392,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -408,8 +408,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -437,7 +437,7 @@
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -994,27 +994,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Hougoumont",
-   "lugar": "sitio",
-   "en": [
-    4.39593,
-    50.67114
-   ],
-   "texto": "Hougoumont",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.6,
-   "oculto": false
-  },
-  {
-   "id": "lugar-1",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Mont-Saint-Jean",
    "lugar": "pueblo",
@@ -1030,17 +1010,17 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2",
+   "id": "lugar-1-0",
    "tipo": "texto",
    "nombre": "Lugar: Plancenoit",
    "lugar": "pueblo",
    "en": [
-    4.42121,
-    50.66255
+    4.42993,
+    50.65994
    ],
    "texto": "Plancenoit",
    "tamano": 16,
@@ -1050,11 +1030,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3",
+   "id": "lugar-2-0",
    "tipo": "texto",
    "nombre": "Lugar: La Belle Alliance",
    "lugar": "sitio",
@@ -1069,8 +1049,108 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
+   "hasta": 19,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Waterloo",
+   "lugar": "pueblo",
+   "en": [
+    4.40843,
+    50.70329
+   ],
+   "texto": "Waterloo",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Braine-l'Alleud",
+   "lugar": "pueblo",
+   "en": [
+    4.36927,
+    50.68287
+   ],
+   "texto": "Braine-l'Alleud",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 14,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Braine-l'Alleud",
+   "lugar": "pueblo",
+   "en": [
+    4.36927,
+    50.68287
+   ],
+   "texto": "Braine-l'Alleud",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 24,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Lasne",
+   "lugar": "pueblo",
+   "en": [
+    4.48442,
+    50.686
+   ],
+   "texto": "Lasne",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 16.5,
+   "hasta": 19,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5-5",
+   "tipo": "texto",
+   "nombre": "Lugar: Lasne",
+   "lugar": "pueblo",
+   "en": [
+    4.48442,
+    50.686
+   ],
+   "texto": "Lasne",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 21.5,
+   "hasta": 24,
+   "fundido": 0.4,
    "oculto": false
   },
   {

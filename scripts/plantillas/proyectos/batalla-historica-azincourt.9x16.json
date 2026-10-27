@@ -345,7 +345,7 @@
    "anio": 1415,
    "fronteras": 1400,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -360,8 +360,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Francia",
    "fijo": true
@@ -377,8 +377,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Inglaterra"
   },
@@ -407,7 +407,7 @@
    "nombre": "Época 1415",
    "anio": 1415,
    "fronteras": 1400,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -933,7 +933,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0",
+   "id": "lugar-0-0",
    "tipo": "texto",
    "nombre": "Lugar: Azincourt",
    "lugar": "pueblo",
@@ -949,11 +949,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1",
+   "id": "lugar-1-0",
    "tipo": "texto",
    "nombre": "Lugar: Tramecourt",
    "lugar": "pueblo",
@@ -969,11 +969,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2",
+   "id": "lugar-2-0",
    "tipo": "texto",
    "nombre": "Lugar: Maisoncelle",
    "lugar": "pueblo",
@@ -989,11 +989,11 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3",
+   "id": "lugar-3-0",
    "tipo": "texto",
    "nombre": "Lugar: Ruisseauville",
    "lugar": "pueblo",
@@ -1009,7 +1009,7 @@
    "espaciado": 0.04,
    "desde": 9.4,
    "hasta": 24,
-   "fundido": 0.6,
+   "fundido": 0.4,
    "oculto": false
   },
   {

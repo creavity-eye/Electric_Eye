@@ -251,3 +251,9 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
   Paleolítico (costa −120 m de ETOPO 2022 y hielo de PaleoMIST, CC BY 4.0). Prueba `scripts/prueba-capa-historica.mjs`
   (puerta, +12). Hoja `docs/img/capa-historica.jpg`. Falta: 1750 exacto y 1940–44 (sin fuente libre), yacimientos y
   rutas de migración del Paleolítico (sin fuente libre confirmada). Detalle: `docs/epocas/CAPA-HISTORICA.md`.
+
+## Batallas reconocibles por su lugar (hecho 2026-10-27, rama batallas-lugar)
+- Las 8 batallas con suelo real (ESA WorldCover 2021 + ríos OSM), rótulos de ríos/costa/pueblos/colinas ES/EN, plano de
+  situación con pin que acerca la cámara al campo, globo de situación y QID de Wikidata; Gaugamela y Zama «ubicación
+  aproximada». Datos: `scripts/batallas-lugar.py`; aplicar: `scripts/aplicar-lugar-batallas.mjs`; hoja
+  `docs/img/batallas-lugar.jpg` (`scripts/hoja-batallas-lugar.mjs`); prueba en `scripts/prueba-historia-en.mjs` (4a/4b).
