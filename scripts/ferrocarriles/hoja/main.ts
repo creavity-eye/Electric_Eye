@@ -79,9 +79,10 @@ claves.forEach((clave, i) => {
     const el = (elG * Math.PI) / 180;
     const cam = new THREE.PerspectiveCamera(24, CW / CH, R * 0.01, R * 30);
     cam.up.set(0, 0, 1);
-    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8;
-    cam.position.set(c.x + d * Math.sin(az) * Math.cos(el), c.y - d * Math.cos(az) * Math.cos(el), c.z + d * Math.sin(el));
-    cam.lookAt(c);
+    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8 * Number(q.get('zoom') ?? 1);
+    const foco = new THREE.Vector3(c.x - Number(q.get('foco') ?? 0) * R, c.y, c.z);
+    cam.position.set(foco.x + d * Math.sin(az) * Math.cos(el), foco.y - d * Math.cos(az) * Math.cos(el), foco.z + d * Math.sin(el));
+    cam.lookAt(foco);
     return cam;
   };
   const x = (i % PARES) * CW * 3;

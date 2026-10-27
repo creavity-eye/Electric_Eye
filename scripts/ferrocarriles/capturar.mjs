@@ -9,7 +9,7 @@ const nav = await chromium.launch({executablePath: process.env.CHROMIUM ?? '/opt
 const pag = await nav.newPage({viewport: {width: 1000, height: 800}});
 pag.on('pageerror', (e) => console.log('error:', e.message));
 pag.on('console', (m) => m.type() === 'error' && console.log('consola:', m.text()));
-await pag.goto(`http://localhost:5795/scripts/ferrocarriles/hoja/index.html${consulta}`, {waitUntil: 'commit', timeout: 120000});
+await pag.goto(`http://localhost:${process.env.PUERTO ?? 5795}/scripts/ferrocarriles/hoja/index.html${consulta}`, {waitUntil: 'commit', timeout: 120000});
 await pag.waitForFunction(() => window.listo === true, null, {timeout: 900000});
 console.log(JSON.stringify(await pag.evaluate(() => window.llamadas)));
 await pag.locator('#hoja').screenshot({path: salida, type: 'jpeg', quality: 86});
