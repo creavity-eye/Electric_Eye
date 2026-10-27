@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261027005458-jgd5",
- "creado": "2026-10-27T00:54:58.388Z",
+ "id": "20261027011325-gv60",
+ "creado": "2026-10-27T01:13:25.596Z",
  "nombre": "Azincourt",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "7ddafc44",
+   "id": "9ae9c18a",
    "t": 0,
    "centro": [
     0.5,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "b3b61684",
+   "id": "30b5509f",
    "t": 4.99,
    "centro": [
     0.5,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "d7bf9238",
+   "id": "e1e4507c",
    "t": 5,
    "centro": [
     0.88379,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "ec0c8896",
+   "id": "8be96f28",
    "t": 8.99,
    "centro": [
     1.51463,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "0f818298",
+   "id": "c967d9a7",
    "t": 9,
    "centro": [
     2.1417,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "438c8d79",
+   "id": "0d3514a3",
    "t": 13.99,
    "centro": [
     2.1417,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "7b9254c5",
+   "id": "4e57c220",
    "t": 14,
    "centro": [
     2.1417,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "fd5e7460",
+   "id": "aadf2e8f",
    "t": 18.99,
    "centro": [
     2.1417,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "7e085e9d",
+   "id": "25309e0d",
    "t": 19,
    "centro": [
     2.12104,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "d7e13cd0",
+   "id": "cbe4adb8",
    "t": 23.99,
    "centro": [
     2.16228,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "bdb48912",
+   "id": "7a807b2d",
    "t": 24,
    "centro": [
     1.5,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "cf9b06c7",
+   "id": "1f137189",
    "t": 28,
    "centro": [
     1.5,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "1268aa49",
+   "id": "aa870af2",
    "tipo": "epoca",
    "nombre": "Época 1415",
    "anio": 1415,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "9a5257a8",
+   "id": "1f140d27",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -228,7 +228,7 @@
    "fijo": true
   },
   {
-   "id": "9891ac5f",
+   "id": "5111c5d5",
    "tipo": "pais",
    "nombre": "Territorio inglés",
    "iso": "Territorio inglés",
@@ -244,7 +244,7 @@
    "bando": "Inglaterra"
   },
   {
-   "id": "3a13828a",
+   "id": "bc49ab9f",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -254,7 +254,7 @@
    "oculto": false
   },
   {
-   "id": "ba83c48e",
+   "id": "f3af2714",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -263,7 +263,7 @@
    "oculto": false
   },
   {
-   "id": "53ca29f9",
+   "id": "02114885",
    "tipo": "epoca",
    "nombre": "Época 1415",
    "anio": 1415,
@@ -274,7 +274,7 @@
    "oculto": false
   },
   {
-   "id": "a26379d0",
+   "id": "3eecced4",
    "tipo": "epoca",
    "nombre": "Época 1415",
    "anio": 1415,
@@ -285,7 +285,7 @@
    "oculto": false
   },
   {
-   "id": "a57e2b86",
+   "id": "48343dfb",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -302,7 +302,7 @@
    "fijo": true
   },
   {
-   "id": "7fb2c591",
+   "id": "b944fc05",
    "tipo": "pais",
    "nombre": "Territorio inglés",
    "iso": "Territorio inglés",
@@ -318,7 +318,7 @@
    "bando": "Inglaterra"
   },
   {
-   "id": "1797724d",
+   "id": "1df66397",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -332,7 +332,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "c472a162",
+   "id": "b9a7344e",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -350,7 +350,7 @@
    "fundido": 0.3
   },
   {
-   "id": "28063182",
+   "id": "2b8572cc",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -376,7 +376,7 @@
    "estilo": "linea"
   },
   {
-   "id": "128c088e",
+   "id": "732cee2c",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -395,7 +395,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e67fe8cc",
+   "id": "780b9fa7",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -418,7 +418,7 @@
    "rumbo": 180
   },
   {
-   "id": "efdc5782",
+   "id": "3b18f441",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -441,7 +441,7 @@
    "rumbo": 180
   },
   {
-   "id": "45f98892",
+   "id": "09ec6b6b",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -464,7 +464,7 @@
    "rumbo": 180
   },
   {
-   "id": "8175dca4",
+   "id": "b90c087a",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -487,7 +487,7 @@
    "rumbo": 180
   },
   {
-   "id": "9932d0dc",
+   "id": "01c2d7cf",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -510,7 +510,7 @@
    "rumbo": 180
   },
   {
-   "id": "e9151ef0",
+   "id": "d8e1d606",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -533,7 +533,7 @@
    "rumbo": 180
   },
   {
-   "id": "90730ac0",
+   "id": "6381f6f3",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -556,7 +556,7 @@
    "rumbo": 0
   },
   {
-   "id": "d6322685",
+   "id": "0d581560",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -579,7 +579,7 @@
    "rumbo": 0
   },
   {
-   "id": "16a2720c",
+   "id": "b20a17b6",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -602,7 +602,7 @@
    "rumbo": 0
   },
   {
-   "id": "0faf5157",
+   "id": "8a2063ed",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -625,7 +625,7 @@
    "rumbo": 0
   },
   {
-   "id": "d1a914c6",
+   "id": "0a787b82",
    "desde": 9.4,
    "hasta": 13.8,
    "oculto": false,
@@ -643,7 +643,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f1a6509e",
+   "id": "ac306c2c",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -675,7 +675,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "4f7f300a",
+   "id": "d616580d",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -707,7 +707,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "31a5e8e4",
+   "id": "fc3d703b",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -726,7 +726,7 @@
    "fundido": 0.4
   },
   {
-   "id": "b1720fd0",
+   "id": "7e75b00b",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -744,7 +744,7 @@
    "fundido": 0.4
   },
   {
-   "id": "77e2091a",
+   "id": "13f3630d",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -763,7 +763,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f76176c0",
+   "id": "49a9798c",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -781,7 +781,7 @@
    "fundido": 0.5
   },
   {
-   "id": "20f69585",
+   "id": "cfcd8f0e",
    "desde": 24.05,
    "hasta": 27.95,
    "oculto": false,
