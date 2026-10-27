@@ -139,3 +139,31 @@ indice['anios'] = sorted(set(indice['anios']) | set(ANIOS))
 with open(f'{SALIDA}/indice.json', 'w') as f:
     json.dump(indice, f, ensure_ascii=False, indent=1)
 print('indice.json:', indice['anios'])
+
+
+def reparar(ruta):
+    """Polígonos válidos tras simplificar: con anillos que se cruzan (Ucrania menos lo ocupado), earcut pintaba una
+    cuña fina de lado a lado del país en el mapa. make_valid y solo las partes de superficie, con 6 decimales."""
+    from shapely.validation import make_valid
+    from shapely.geometry import mapping, MultiPolygon, Polygon
+    fc = json.load(open(ruta))
+    n = 0
+    for f in fc['features']:
+        g = f.get('geometry')
+        if not g or g['type'] not in ('Polygon', 'MultiPolygon'):
+            continue
+        s = shape(g)
+        if s.is_valid:
+            continue
+        v = make_valid(s)
+        partes = [p for p in getattr(v, 'geoms', [v]) if isinstance(p, (Polygon, MultiPolygon))]
+        pols = [q for p in partes for q in (p.geoms if isinstance(p, MultiPolygon) else [p])]
+        f['geometry'] = json.loads(json.dumps(mapping(MultiPolygon(pols))))
+        n += 1
+    with open(ruta, 'w') as fh:
+        json.dump(fc, fh, ensure_ascii=False, separators=(',', ':'))
+    return n
+
+
+for _a in ANIOS:
+    print(f'mundo_{_a}: {reparar(f"{SALIDA}/mundo_{_a}.geojson")} polígonos reparados')

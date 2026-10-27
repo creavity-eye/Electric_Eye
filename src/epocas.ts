@@ -512,6 +512,7 @@ const entidadesPoliticas = (anio: number) => {
   return r;
 };
 
+let creandoCapas = false;
 const crearCapas = (map: MapLibre, p: Proyecto) => {
   const pal = paletaDe(p.estilo, p.preset);
   const atlas = p.estilo === 'atlas';
@@ -603,19 +604,23 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   geometrias: Map<string, MultiPolygon>;
   oscurecer: (hex: string, k: number) => string;
 }) => {
+  if (creandoCapas) return;
   const hay = usaEpoca(p) || p.elementos.some((e) => e.tipo === 'frente' || (e.tipo === 'pais' && e.dejure));
   let est = estados.get(map);
   if (est && !map.getSource('mm-epoca-0')) est = undefined; // estilo nuevo: las capas se han ido
   if (!hay && !est) return;
   if (!map.getLayer('mm-territorio') && !map.getLayer('fronteras')) return; // estilo aún sin cargar
   if (!est) {
-    crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
       // Centinela: la primera pasada SIEMPRE filtra los rótulos. Con [] y una pieza sin países (solo «Época»), no se
       // filtraba nunca y la capa 'pleno' (con solape) pintaba todos los nombres del mundo amontonados.
       historia: Array.from({length: SLOTS}, () => ['\u0000']), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
       ciudadesApagadas: new Set(), todos: false, politica: []};
+    // Antes de crear las capas: addImage (la trama) avisa al mapa y puede volver a llamar aquí; sin el estado ya puesto,
+    // esa llamada creaba las capas otra vez («Source mm-epoca-0 already exists») y la época no se aplicaba.
     estados.set(map, est);
+    creandoCapas = true;
+    try { crearCapas(map, p); } finally { creandoCapas = false; }
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
   for (const f of archivosDe(p)) if (!listos.has(f)) cargar(f);
@@ -657,6 +662,8 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       for (const l of [`${src}-fronteras`, `${src}-fronteras-disc`]) {
         map.setPaintProperty(l, 'line-width', politica ? ['interpolate', ['linear'], ['zoom'], 1, 1, 3, 1.6, 6, 2.4, 9, 3.2] : est.anchoFrontera as number);
         map.setPaintProperty(l, 'line-color', politica ? 'rgba(48,32,20,0.72)' : est.colorFrontera);
+        // Extremos planos: con los redondos, los trocitos de frontera que tocan la costa salían como puntos negros.
+        map.setLayoutProperty(l, 'line-cap', politica ? 'butt' : 'round');
       }
       est.politica[s] = politica;
     }

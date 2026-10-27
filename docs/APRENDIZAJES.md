@@ -372,3 +372,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Regla: un botón que cambia el proyecto dice qué cambia y, al pulsarlo, se ve el cambio. Para datos recientes, preferir
   la serie libre oficial (Perelik/OCHA) a la excepción DeepStateMap. Prueba: `scripts/prueba-epocas.mjs`.
 
+- Segunda vuelta (27-10): aplicar la época no bastaba; el editor quedaba igual (solo se pintan los países del proyecto).
+  El botón activa `opciones.politicaEpoca`: cada estado del año con su color, lo ocupado rayado con leyenda también en el
+  vídeo, fronteras gruesas con extremos planos y sin ciudades de hoy. La prueba mide colores distintos en el lienzo del
+  editor (≥ 6), no solo que existan entidades. Trampa: `addImage` dentro de crear capas vuelve a llamar a aplicarEpocas
+  (reentrada → «Source already exists»): guardia `creandoCapas`. Y polígonos inválidos tras simplificar (Ucrania menos
+  lo ocupado) pintaban una cuña: `reparar()` con make_valid al final de preparar-epocas-recientes.py.

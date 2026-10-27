@@ -36,7 +36,7 @@ try {
   await pag.routeWebSocket(/.*/, () => {});
   const pulsar = async (sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
-    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true}); }
+    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true, timeout: 120000}); }
   };
   // Captura de la sección Épocas por recorte de página (la de elemento espera «estable» y con swiftshader no llega).
   const capturaEpocas = async (ruta) => {
