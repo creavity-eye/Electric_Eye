@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261027005315-fj3i",
- "creado": "2026-10-27T00:53:15.158Z",
+ "id": "20261027030725-wyft",
+ "creado": "2026-10-27T03:07:25.703Z",
  "nombre": "Zama",
  "ancho": 1080,
  "alto": 1920,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "27b9e7e9",
+   "id": "9f84a09f",
    "t": 0,
    "centro": [
     12,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "eed6c8db",
+   "id": "7cf1574d",
    "t": 2.49,
    "centro": [
     12,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "34c92048",
+   "id": "f0bc38dd",
    "t": 2.5,
    "centro": [
     12,
@@ -74,7 +74,7 @@
    "ritmo": true
   },
   {
-   "id": "371c266d",
+   "id": "de67821e",
    "t": 4.99,
    "centro": [
     12,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "cb2f1aec",
+   "id": "d23523f7",
    "t": 5,
    "centro": [
     9.61464,
@@ -102,7 +102,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "f3a7ab38",
+   "id": "25a5226d",
    "t": 8.99,
    "centro": [
     10.09272,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "087061e5",
+   "id": "7f813a92",
    "t": 9,
    "centro": [
     9.449,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "4b53604e",
+   "id": "4bb2035e",
    "t": 11.49,
    "centro": [
     9.449,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "f9c4660a",
+   "id": "59276fb0",
    "t": 11.5,
    "centro": [
     9.449,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "1e04741f",
+   "id": "91693a62",
    "t": 13.99,
    "centro": [
     9.449,
@@ -172,7 +172,7 @@
    "vuelo": false
   },
   {
-   "id": "eb5e6e73",
+   "id": "f94d66b4",
    "t": 14,
    "centro": [
     9.45875,
@@ -187,7 +187,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "25c91af5",
+   "id": "61a04d51",
    "t": 16.49,
    "centro": [
     9.45875,
@@ -200,7 +200,7 @@
    "vuelo": false
   },
   {
-   "id": "b359092b",
+   "id": "f58d2224",
    "t": 16.5,
    "centro": [
     9.45875,
@@ -216,7 +216,7 @@
    "ritmo": true
   },
   {
-   "id": "9840f856",
+   "id": "a6885ff0",
    "t": 18.99,
    "centro": [
     9.45875,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "c5a85da5",
+   "id": "9d387acc",
    "t": 19,
    "centro": [
     9.43873,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "164b1885",
+   "id": "8244dbdf",
    "t": 21.49,
    "centro": [
     9.45927,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "8bc8f951",
+   "id": "32c825dc",
    "t": 21.5,
    "centro": [
     9.45935,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "b980bc65",
+   "id": "8c75ba72",
    "t": 23.99,
    "centro": [
     9.47989,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "e44e7a57",
+   "id": "5f4fa73f",
    "t": 24,
    "centro": [
     9.44856,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "b6c385db",
+   "id": "a086f839",
    "t": 28,
    "centro": [
     9.44856,
@@ -316,7 +316,7 @@
  ],
  "elementos": [
   {
-   "id": "1f1ccfcd",
+   "id": "912e9935",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -327,7 +327,7 @@
    "oculto": false
   },
   {
-   "id": "60310e5a",
+   "id": "1897bf46",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -344,7 +344,7 @@
    "fijo": true
   },
   {
-   "id": "8258297c",
+   "id": "a2311cbf",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -361,7 +361,7 @@
    "fijo": true
   },
   {
-   "id": "6d6a3dbb",
+   "id": "f38e1cc8",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -371,7 +371,7 @@
    "oculto": false
   },
   {
-   "id": "b5ae24e8",
+   "id": "f58070d1",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -380,7 +380,7 @@
    "oculto": false
   },
   {
-   "id": "dfb69c70",
+   "id": "f045e14c",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -391,7 +391,7 @@
    "oculto": false
   },
   {
-   "id": "f5a43bb0",
+   "id": "44715672",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -402,7 +402,7 @@
    "oculto": false
   },
   {
-   "id": "1c52ca11",
+   "id": "0640dbcd",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -419,7 +419,7 @@
    "fijo": true
   },
   {
-   "id": "613c1f4e",
+   "id": "cfb77bb9",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -436,7 +436,7 @@
    "fijo": true
   },
   {
-   "id": "403538a5",
+   "id": "0cb589a8",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -450,7 +450,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "34e34f89",
+   "id": "e4a5a40a",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -468,7 +468,7 @@
    "fundido": 0.3
   },
   {
-   "id": "28c4c160",
+   "id": "1b51ba4a",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -494,15 +494,15 @@
    "estilo": "linea"
   },
   {
-   "id": "f697ee3a",
+   "id": "05faf2ef",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    10.05,
-    36.45
+    9.75,
+    36.85
    ],
    "texto": "≈ 100 km",
    "tamano": 26,
@@ -513,7 +513,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f474f037",
+   "id": "9f06b805",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -521,7 +521,7 @@
    "tipo": "pin",
    "nombre": "Elefante de guerra (con torre)",
    "en": [
-    9.437,
+    9.44,
     36.30194
    ],
    "texto": "",
@@ -536,7 +536,7 @@
    "rumbo": 180
   },
   {
-   "id": "1d8dddaf",
+   "id": "ab97b652",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -544,7 +544,7 @@
    "tipo": "pin",
    "nombre": "Elefante de guerra (con torre)",
    "en": [
-    9.461,
+    9.458,
     36.30194
    ],
    "texto": "",
@@ -559,7 +559,7 @@
    "rumbo": 180
   },
   {
-   "id": "0a64542f",
+   "id": "6de42231",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -567,7 +567,7 @@
    "tipo": "pin",
    "nombre": "Falange hoplita (Grecia antigua)",
    "en": [
-    9.437,
+    9.44,
     36.31258
    ],
    "texto": "",
@@ -582,7 +582,7 @@
    "rumbo": 180
   },
   {
-   "id": "f31acd3d",
+   "id": "aaac8a14",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -605,7 +605,7 @@
    "rumbo": 180
   },
   {
-   "id": "f791934b",
+   "id": "c191c4eb",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -613,7 +613,7 @@
    "tipo": "pin",
    "nombre": "Falange hoplita (Grecia antigua)",
    "en": [
-    9.461,
+    9.458,
     36.31258
    ],
    "texto": "",
@@ -628,7 +628,7 @@
    "rumbo": 180
   },
   {
-   "id": "fea8dffc",
+   "id": "852f5d8a",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -636,7 +636,7 @@
    "tipo": "pin",
    "nombre": "Caballería antigua (turma, 30 jinetes)",
    "en": [
-    9.423,
+    9.4295,
     36.30796
    ],
    "texto": "",
@@ -651,7 +651,7 @@
    "rumbo": 180
   },
   {
-   "id": "e809e5bb",
+   "id": "addfbe19",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -659,7 +659,7 @@
    "tipo": "pin",
    "nombre": "Caballería antigua (turma, 30 jinetes)",
    "en": [
-    9.475,
+    9.4685,
     36.30796
    ],
    "texto": "",
@@ -674,7 +674,7 @@
    "rumbo": 180
   },
   {
-   "id": "9500cc57",
+   "id": "9f004123",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -682,7 +682,7 @@
    "tipo": "pin",
    "nombre": "Legión romana (cohorte)",
    "en": [
-    9.437,
+    9.44,
     36.28696
    ],
    "texto": "",
@@ -697,7 +697,7 @@
    "rumbo": 0
   },
   {
-   "id": "406b100a",
+   "id": "168dae54",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -720,7 +720,7 @@
    "rumbo": 0
   },
   {
-   "id": "f6574330",
+   "id": "6384dafb",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -728,7 +728,7 @@
    "tipo": "pin",
    "nombre": "Legión romana (cohorte)",
    "en": [
-    9.461,
+    9.458,
     36.28696
    ],
    "texto": "",
@@ -743,7 +743,7 @@
    "rumbo": 0
   },
   {
-   "id": "5699e850",
+   "id": "59a50dd6",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -766,7 +766,7 @@
    "rumbo": 0
   },
   {
-   "id": "16f22e26",
+   "id": "9be1660f",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -774,7 +774,7 @@
    "tipo": "pin",
    "nombre": "Caballería antigua (turma, 30 jinetes)",
    "en": [
-    9.423,
+    9.4295,
     36.29004
    ],
    "texto": "",
@@ -789,7 +789,7 @@
    "rumbo": 0
   },
   {
-   "id": "9d4aa3d2",
+   "id": "aca2f316",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -797,7 +797,7 @@
    "tipo": "pin",
    "nombre": "Caballería antigua (turma, 30 jinetes)",
    "en": [
-    9.475,
+    9.4685,
     36.29004
    ],
    "texto": "",
@@ -812,7 +812,7 @@
    "rumbo": 0
   },
   {
-   "id": "eeae923a",
+   "id": "47a390ba",
    "desde": 9.05,
    "hasta": 13.35,
    "oculto": false,
@@ -830,7 +830,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ca81f916",
+   "id": "232d98c2",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -839,15 +839,15 @@
    "nombre": "Los elefantes, por los pasillos",
    "puntos": [
     [
-     9.461,
+     9.458,
      36.30194
     ],
     [
-     9.455,
+     9.4535,
      36.29004
     ],
     [
-     9.455,
+     9.4535,
      36.27492
     ]
    ],
@@ -862,7 +862,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "c1a4e533",
+   "id": "aed3491c",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -871,15 +871,15 @@
    "nombre": "Vuelve la caballería romana",
    "puntos": [
     [
-     9.479,
+     9.4715,
      36.29298
     ],
     [
-     9.485,
+     9.476,
      36.31706
     ],
     [
-     9.463,
+     9.4595,
      36.3291
     ]
    ],
@@ -894,7 +894,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "bd86eedb",
+   "id": "b3ad22c2",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -913,7 +913,7 @@
    "fundido": 0.4
   },
   {
-   "id": "333f57c3",
+   "id": "f5faa274",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -931,7 +931,7 @@
    "fundido": 0.4
   },
   {
-   "id": "50e77272",
+   "id": "63b1bc78",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -950,7 +950,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c145426c",
+   "id": "2acb9191",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -968,14 +968,14 @@
    "fundido": 0.5
   },
   {
-   "id": "65103fb8",
-   "desde": 24.2,
-   "hasta": 28,
+   "id": "1588d0db",
+   "desde": 24.05,
+   "hasta": 27.95,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Cartago se rinde",
-   "subtitulo": "Fin de la segunda guerra púnica",
+   "subtitulo": "Roma gana la guerra",
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"

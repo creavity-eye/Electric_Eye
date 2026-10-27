@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261027005315-fj3i",
- "creado": "2026-10-27T00:53:15.158Z",
+ "id": "20261027030725-wyft",
+ "creado": "2026-10-27T03:07:25.703Z",
  "nombre": "Zama",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "8e4b420e",
+   "id": "44fd82b4",
    "t": 0,
    "centro": [
     12,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "c95958e8",
+   "id": "cee8c83d",
    "t": 4.99,
    "centro": [
     12,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "5b075fe3",
+   "id": "138e2b78",
    "t": 5,
    "centro": [
     9.66036,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "422f832a",
+   "id": "f626cc96",
    "t": 8.99,
    "centro": [
     10.13844,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "63277024",
+   "id": "0ea717ff",
    "t": 9,
    "centro": [
     9.449,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "957e255b",
+   "id": "2da90546",
    "t": 13.99,
    "centro": [
     9.449,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "85b8169a",
+   "id": "7043e650",
    "t": 14,
    "centro": [
     9.449,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "8d54ff0f",
+   "id": "0d89b477",
    "t": 18.99,
    "centro": [
     9.449,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "2665cb09",
+   "id": "537bff15",
    "t": 19,
    "centro": [
     9.42834,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "cb2e5464",
+   "id": "fdece32b",
    "t": 23.99,
    "centro": [
     9.46958,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "33aa719c",
+   "id": "aaa74c44",
    "t": 24,
    "centro": [
     10.2,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "c9b66e5f",
+   "id": "ce6211c9",
    "t": 28,
    "centro": [
     10.2,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "1f1ccfcd",
+   "id": "912e9935",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "60310e5a",
+   "id": "1897bf46",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -228,7 +228,7 @@
    "fijo": true
   },
   {
-   "id": "8258297c",
+   "id": "a2311cbf",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -245,7 +245,7 @@
    "fijo": true
   },
   {
-   "id": "6d6a3dbb",
+   "id": "f38e1cc8",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -255,7 +255,7 @@
    "oculto": false
   },
   {
-   "id": "b5ae24e8",
+   "id": "f58070d1",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -264,7 +264,7 @@
    "oculto": false
   },
   {
-   "id": "dfb69c70",
+   "id": "f045e14c",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -275,7 +275,7 @@
    "oculto": false
   },
   {
-   "id": "f5a43bb0",
+   "id": "44715672",
    "tipo": "epoca",
    "nombre": "Época 202 a. C.",
    "anio": -202,
@@ -286,7 +286,7 @@
    "oculto": false
   },
   {
-   "id": "1c52ca11",
+   "id": "0640dbcd",
    "tipo": "pais",
    "nombre": "Cartago",
    "iso": "Cartago",
@@ -303,7 +303,7 @@
    "fijo": true
   },
   {
-   "id": "613c1f4e",
+   "id": "cfb77bb9",
    "tipo": "pais",
    "nombre": "Roma",
    "iso": "Roma",
@@ -320,7 +320,7 @@
    "fijo": true
   },
   {
-   "id": "403538a5",
+   "id": "0cb589a8",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -334,7 +334,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "34e34f89",
+   "id": "e4a5a40a",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -352,7 +352,7 @@
    "fundido": 0.3
   },
   {
-   "id": "28c4c160",
+   "id": "1b51ba4a",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -378,7 +378,7 @@
    "estilo": "linea"
   },
   {
-   "id": "f697ee3a",
+   "id": "05faf2ef",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -397,7 +397,7 @@
    "fundido": 0.4
   },
   {
-   "id": "f474f037",
+   "id": "9f06b805",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -420,7 +420,7 @@
    "rumbo": 180
   },
   {
-   "id": "1d8dddaf",
+   "id": "ab97b652",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -443,7 +443,7 @@
    "rumbo": 180
   },
   {
-   "id": "0a64542f",
+   "id": "6de42231",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -466,7 +466,7 @@
    "rumbo": 180
   },
   {
-   "id": "f31acd3d",
+   "id": "aaac8a14",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -489,7 +489,7 @@
    "rumbo": 180
   },
   {
-   "id": "f791934b",
+   "id": "c191c4eb",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -512,7 +512,7 @@
    "rumbo": 180
   },
   {
-   "id": "fea8dffc",
+   "id": "852f5d8a",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -535,7 +535,7 @@
    "rumbo": 180
   },
   {
-   "id": "e809e5bb",
+   "id": "addfbe19",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -558,7 +558,7 @@
    "rumbo": 180
   },
   {
-   "id": "9500cc57",
+   "id": "9f004123",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -581,7 +581,7 @@
    "rumbo": 0
   },
   {
-   "id": "406b100a",
+   "id": "168dae54",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -604,7 +604,7 @@
    "rumbo": 0
   },
   {
-   "id": "f6574330",
+   "id": "6384dafb",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -627,7 +627,7 @@
    "rumbo": 0
   },
   {
-   "id": "5699e850",
+   "id": "59a50dd6",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -650,7 +650,7 @@
    "rumbo": 0
   },
   {
-   "id": "16f22e26",
+   "id": "9be1660f",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -673,7 +673,7 @@
    "rumbo": 0
   },
   {
-   "id": "9d4aa3d2",
+   "id": "aca2f316",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -696,7 +696,7 @@
    "rumbo": 0
   },
   {
-   "id": "eeae923a",
+   "id": "47a390ba",
    "desde": 9.05,
    "hasta": 13.35,
    "oculto": false,
@@ -714,7 +714,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ca81f916",
+   "id": "232d98c2",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -746,7 +746,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "c1a4e533",
+   "id": "aed3491c",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -778,7 +778,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "bd86eedb",
+   "id": "b3ad22c2",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -797,7 +797,7 @@
    "fundido": 0.4
   },
   {
-   "id": "333f57c3",
+   "id": "f5faa274",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -815,7 +815,7 @@
    "fundido": 0.4
   },
   {
-   "id": "50e77272",
+   "id": "63b1bc78",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -834,7 +834,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c145426c",
+   "id": "2acb9191",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -852,14 +852,14 @@
    "fundido": 0.5
   },
   {
-   "id": "65103fb8",
-   "desde": 24.2,
-   "hasta": 28,
+   "id": "1588d0db",
+   "desde": 24.05,
+   "hasta": 27.95,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Cartago se rinde",
-   "subtitulo": "Fin de la segunda guerra púnica",
+   "subtitulo": "Roma gana la guerra",
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"

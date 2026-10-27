@@ -42,6 +42,16 @@ try {
     const base = join(RAIZ, 'scripts', 'plantillas', 'proyectos', idProyecto(b));
     console.log(`${id}:`);
     await llamar('abrir_proyecto', {ruta: `${base}.16x9.json`});
+    if (process.env.SOLO_REVISAR) { // solo revisa los dos proyectos ya guardados
+      for (const f of ['16x9', '9x16']) {
+        if (f === '9x16') await llamar('abrir_proyecto', {ruta: `${base}.9x16.json`});
+        const {j} = await llamar('revisar_proyecto');
+        const ok = j.resultado === 'Sin fallos.' && j.direccion?.total >= 9;
+        if (!ok) mal++;
+        console.log(`  ${ok ? 'ok ' : 'MAL'} ${id} ${f} · ${ok ? 'sin fallos' : JSON.stringify(j.fallos)} · nota ${j.direccion?.total}`);
+      }
+      continue;
+    }
     await llamar('cambiar_formato', {formato: '9:16'});
     await verticalBatalla(b, llamar, () => pag.evaluate(() => window.mm.p));
     await llamar('recortar_vidas', {protagonistas: b.bandos.map((x) => x.bando)});
