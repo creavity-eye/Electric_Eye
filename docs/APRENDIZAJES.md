@@ -475,3 +475,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   navegador y servidor también en SIGTERM.
   En prueba-historia-en la espera del velo «Cargando…» miraba solo hidden/display y el velo se apaga con opacidad 0:
   agotaba 90 s en cada «Abrir» (1132 s → 377 s al esperar con el mismo criterio con el que luego se comprueba).
+- Ejército por prompt (docs/img/ejercito-prompt.jpg): con la cámara de lado y 1 km entre bloques las 3 legiones eran una
+  línea fina y los rótulos sueltos (texto libre) se iban lejos. Ahora: legión en triplex acies (`lineas: 3`, un bloque
+  por legión, 1,8 km entre bloques), cartela pegada a cada bloque (`rotulo`, etiqueta de la pieza), cámara desde detrás
+  del ejército con el frente a lo ancho, el Aufidus y la capa histórica. La hoja falla si entre dos bloques vecinos no
+  se ve terreno o una cartela queda a > 110 px de su bloque (o más cerca de otro).

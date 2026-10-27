@@ -167,26 +167,49 @@ export const formacionEjercito = ({centro, rumbo, unidades, separacionKm = 1, fo
   const ad = [Math.sin(b), Math.cos(b)], de = [Math.cos(b), -Math.sin(b)];
   const en = (x, y) => moverKm(centro, x * de[0] + y * ad[0], x * de[1] + y * ad[1]);
   const grupos = {centro: [], ala_izquierda: [], ala_derecha: [], vanguardia: [], retaguardia: []};
-  for (const u of unidades) for (let i = 0; i < Math.max(1, Math.min(12, u.cantidad ?? 1)); i++) (grupos[u.posicion ?? 'centro'] ?? grupos.centro).push(u);
-  const s = separacionKm;
-  const fila = (lista, x0, y) => lista.map((u, i) => ({u, x: x0 + (i - (lista.length - 1) / 2) * s, y}));
+  const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  for (const u of unidades) {
+    const n = Math.max(1, Math.min(12, u.cantidad ?? 1));
+    // Rótulo de cada bloque: «Legión» con 3 bloques → «Legión I», «Legión II», «Legión III».
+    for (let i = 0; i < n; i++) (grupos[u.posicion ?? 'centro'] ?? grupos.centro).push({...u, rotulo: u.rotulo ? (n > 1 ? `${u.rotulo} ${ROMANOS[i]}` : u.rotulo) : null});
+  }
+  // Un bloque en triplex acies (lineas: 3, legión manipular) tiene más fondo: hastati, principes y triarii.
+  const triplex = (u) => (u.lineas ?? 1) >= 3;
+  const s0 = separacionKm;
+  const paso = (l) => (l.some(triplex) ? Math.max(s0, 1.8) : s0);
+  const fila = (lista, x0, y) => lista.map((u, i) => ({u, x: x0 + (i - (lista.length - 1) / 2) * paso(lista), y}));
   // Hasta 5 bloques por fila; más, en una segunda fila detrás (escalonada medio paso).
   const filas = (lista, x0, y, sentido = -1) => {
     const out = [];
-    for (let f = 0; f * 5 < lista.length; f++) out.push(...fila(lista.slice(f * 5, f * 5 + 5), x0 + (f % 2) * s * 0.5, y + sentido * f * fondoKm));
+    const s = paso(lista);
+    for (let f = 0; f * 5 < lista.length; f++) out.push(...fila(lista.slice(f * 5, f * 5 + 5), x0 + (f % 2) * s * 0.5, y + sentido * f * fondoKm * (lista.some(triplex) ? 2 : 1)));
     return out;
   };
-  const anchoCentro = Math.max(1, Math.min(5, grupos.centro.length)) * s;
-  const ancho = (l) => Math.max(1, Math.min(5, l.length)) * s;
+  const ancho = (l) => Math.max(1, Math.min(5, l.length)) * paso(l);
+  const anchoCentro = ancho(grupos.centro);
+  const fondoCentro = grupos.centro.some(triplex) ? 1.2 : 0;
   const sitios = [
     ...filas(grupos.centro, 0, 0),
-    ...filas(grupos.ala_izquierda, -(anchoCentro / 2 + ancho(grupos.ala_izquierda) / 2 + s * 0.5), 0),
-    ...filas(grupos.ala_derecha, anchoCentro / 2 + ancho(grupos.ala_derecha) / 2 + s * 0.5, 0),
+    ...filas(grupos.ala_izquierda, -(anchoCentro / 2 + ancho(grupos.ala_izquierda) / 2 + s0 * 0.6), 0),
+    ...filas(grupos.ala_derecha, anchoCentro / 2 + ancho(grupos.ala_derecha) / 2 + s0 * 0.6, 0),
     ...filas(grupos.vanguardia, 0, fondoKm * 1.2, 1),
-    ...filas(grupos.retaguardia, 0, -fondoKm * 1.4 - Math.floor((grupos.centro.length - 1) / 5) * fondoKm),
+    ...filas(grupos.retaguardia, 0, -fondoKm * 1.4 - fondoCentro - Math.floor((grupos.centro.length - 1) / 5) * fondoKm),
   ];
-  return sitios.map(({u, x, y}) => ({tipo: 'modelo', modelo: u.modelo, en: en(x, y), rumbo: Math.round(rumbo), tamano: u.tamano ?? tamano,
-    ...(color ? {color} : {}), ...(bando ? {bando} : {}), desde, hasta}));
+  const out = [];
+  for (const {u, x, y} of sitios) {
+    const pieza = (dx, dy, extra = {}) => ({tipo: 'modelo', modelo: u.modelo, en: en(x + dx, y + dy), rumbo: Math.round(rumbo),
+      tamano: u.tamano ?? tamano, ...(color ? {color} : {}), ...(bando ? {bando} : {}), desde, hasta, ...extra});
+    // Rótulo pegado al bloque: cartela de papel de la pieza de delante (va con la pieza, no se aparta como un texto suelto).
+    const rot = u.rotulo ? {texto: u.rotulo, etiqueta: 'papel', nombre: u.rotulo} : {};
+    if (!triplex(u)) { out.push(pieza(0, 0, rot)); continue; }
+    // Triplex acies: tres líneas a 0,45 km de fondo, los principes a medio paso (quincunce): un bloque compacto y legible.
+    const k = u.tamano ?? tamano;
+    const nombre = u.rotulo ?? 'Legión';
+    // La cartela va en los triarii (la línea de atrás): cuelga detrás del bloque sin tapar sus líneas.
+    out.push(pieza(0, 0.45, {tamano: k, nombre: `${nombre} · hastati`}), pieza(0.25, 0, {tamano: k, nombre: `${nombre} · principes`}),
+      pieza(0, -0.45, {tamano: k, ...rot, nombre: `${nombre} · triarii`}));
+  }
+  return out;
 };
 
 /**
@@ -199,6 +222,8 @@ export const revisarFormacion = (piezas, enemigo = {}, minKm = 0.7) => {
   if (piezas.length < 2) return ['menos de dos piezas'];
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos(((a[1] + b[1]) / 2) * R), (a[1] - b[1]) * 110.57);
   for (let i = 0; i < piezas.length; i++) for (let j = i + 1; j < piezas.length; j++) {
+    const bloque = (x) => String(x.nombre ?? '').split(' · ')[1] ? String(x.nombre).split(' · ')[0] : null;
+    if (bloque(piezas[i]) && bloque(piezas[i]) === bloque(piezas[j])) continue; // líneas de un mismo bloque (triplex acies)
     const d = km(piezas[i].en, piezas[j].en);
     if (d < minKm) mal.push(`apiladas: ${piezas[i].icono ?? piezas[i].modelo} y ${piezas[j].icono ?? piezas[j].modelo} a ${d.toFixed(2)} km`);
   }
