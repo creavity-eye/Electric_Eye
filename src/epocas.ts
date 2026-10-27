@@ -587,7 +587,16 @@ const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: 
   const feats: GeoJSON.Feature[] = [];
   if (fc0 && W > 0 && H > 0) {
     const k = H / 540;
-    const tamMax = 19 * k, tamMin = 8.5 * k, aire = 7 * k, borde = 6 * k;
+    // Globo a vista de continente o mundo (capa histórica): los estados ocupan pocos px; letra mínima menor y basta con
+    // que el centro del nombre caiga en su estado y la caja quede mayormente dentro (si no, solo salía IMPERIO RUSO).
+    const globo = Boolean(p.opciones?.globo) && map.getZoom() < 5;
+    const relajado = globo && map.getZoom() < 2.8;
+    const tamMax = 19 * k, tamMin = (relajado ? 6.5 : 8.5) * k, aire = (relajado ? 4 : 7) * k, borde = 6 * k;
+    const cen0 = map.getCenter();
+    const rad = Math.PI / 180;
+    // En el globo, lo que está detrás no se proyecta (caería encima de la cara visible): solo vértices a < 86° del centro.
+    const visible = (lo: number, la: number) => !globo || Math.sin(la * rad) * Math.sin(cen0.lat * rad) +
+      Math.cos(la * rad) * Math.cos(cen0.lat * rad) * Math.cos((lo - cen0.lng) * rad) > Math.cos(86 * rad);
     // La leyenda del mapa político (abajo a la izquierda; pintarEpocas) y la línea de fuente (abajo a la derecha).
     const prohibidas: CajaPx[] = [[0, H - 0.17 * H, 0.36 * W, H], [0.42 * W, H - 0.07 * H, W, H]];
     const b = map.getBounds();
@@ -603,13 +612,13 @@ const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: 
         let fuera = true;
         for (const [lo, la] of pol[0]) if (lo >= o && lo <= e && la >= s && la <= n) { fuera = false; break; }
         if (fuera) continue;
-        const rec = pol.map((an) => recortarAnillo(an.map(([lo, la]) => { const pt = map.project([lo, la]); return [pt.x, pt.y]; }), W, H))
+        const rec = pol.map((an) => recortarAnillo(an.filter(([lo, la]) => visible(lo, la)).map(([lo, la]) => { const pt = map.project([lo, la]); return [pt.x, pt.y]; }), W, H))
           .filter((an) => an.length >= 3);
         if (!rec.length || rec[0] === undefined) continue;
         const area = areaAnillo(rec[0]) - rec.slice(1).reduce((a, h) => a + areaAnillo(h), 0);
         if (area > (mejor?.area ?? 0)) mejor = {pol: rec, area};
       }
-      if (!mejor || mejor.area < 500 * k * k) continue;
+      if (!mejor || mejor.area < (relajado ? 160 : 500) * k * k) continue;
       const nombre = String((en ? q.en : q.es) || q.es || q.en);
       candidatos.push({nombre: mayusculas ? nombre.toLocaleUpperCase(en ? 'en' : 'es') : nombre, ...mejor});
     }
@@ -655,7 +664,8 @@ const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: 
             const cj: CajaPx = [px - w / 2, py - h / 2, px + w / 2, py + h / 2];
             if (cj[0] < borde || cj[2] > W - borde || cj[1] < borde || cj[3] > H - borde) continue;
             if (prohibidas.some((z) => choca(cj, z, 0)) || lista.some((l) => choca(cj, l.caja, aire))) continue;
-            if (!cajaDentro(cj, c.pol)) continue;
+            if (!cajaDentro(cj, c.pol) && !(relajado && enPoligono(px, py, c.pol) &&
+              [[cj[0], cj[1]], [cj[2], cj[1]], [cj[0], cj[3]], [cj[2], cj[3]]].filter(([a, b]) => enPoligono(a, b, c.pol)).length >= 2)) continue;
             caja = cj;
             centro = [px, py];
             texto = v;
@@ -665,7 +675,7 @@ const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: 
         }
       }
       if (!caja) continue;
-      lista.push({nombre: c.nombre, caja, dentro: cajaDentro(caja, c.pol), tam});
+      lista.push({nombre: c.nombre, caja, dentro: cajaDentro(caja, c.pol) || (relajado && enPoligono(centro[0], centro[1], c.pol)), tam});
       const ll = map.unproject([centro[0], centro[1]]);
       feats.push({type: 'Feature', properties: {nombre: texto, tam}, geometry: {type: 'Point', coordinates: [ll.lng, ll.lat]}});
     }

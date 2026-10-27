@@ -96,9 +96,20 @@ try {
   };
   // Cámara sobre Europa (la del proyecto vacío es el mundo entero) y espera a que se vaya el velo y pinte.
   const esperarEditor = async (centro = [15, 48], zoom = 2.6) => {
-    await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: COMPLETO ? 150000 : 45000}).catch(() => {});
+    // Condición, no tiempo: sin velo, estilo cargado, teselas cargadas y las fronteras del año en la fuente; dos veces
+    // seguidas con 1 s entre medias (un cambio de globo recarga el estilo y el primer «listo» puede ser el del anterior).
+    const listo = () => pag.waitForFunction(() => {
+      const m = window.eeMapa?.();
+      const velo = document.getElementById('cargando')?.classList.contains('fuera') ?? true;
+      const p = window.eeProyecto?.();
+      const epoca = p?.epoca == null || Boolean(m?.getSource('mm-epoca-0') && m.querySourceFeatures('mm-epoca-0').length);
+      return velo && m?.isStyleLoaded() && m.areTilesLoaded() && epoca;
+    }, null, {timeout: 240000, polling: 500});
+    await listo();
     await pag.evaluate(([c, z]) => { window.eeMapa().jumpTo({center: c, zoom: z, bearing: 0, pitch: 0}); }, [centro, zoom]);
-    await pag.evaluate((ms) => Promise.race([window.eeEditor?.quieto?.(), new Promise((ok) => setTimeout(ok, ms))]), COMPLETO ? 12000 : 6000).catch(() => {});
+    await pag.waitForTimeout(1000);
+    await listo();
+    await pag.evaluate(() => Promise.race([window.eeEditor?.quieto?.(), new Promise((ok) => setTimeout(ok, 20000))])).catch(() => {});
     await pag.evaluate(() => document.querySelector('#sec-capa-historica')?.scrollIntoView({block: 'start'}));
     await pag.waitForTimeout(400);
   };
@@ -138,7 +149,7 @@ try {
       if (anio === 'lgm') {
         await pag.waitForFunction(() => window.eeCapaHistorica?.().paleo === true, null, {timeout: 30000}).catch(() => {});
         if (!(await pag.evaluate(() => window.eeCapaHistorica?.().paleo))) fallos.push(`Paleolítico (${g ? 'globo' : 'plano'}): no se pintan la tierra emergida y el hielo`);
-      } else if ([1815, 1945].includes(anio)) {
+      } else {
         const n = await coloresDistintos(await lienzo());
         if (n < 6) fallos.push(`editor ${nombre} ${g ? 'globo' : 'plano'}: sin rellenos de color de los estados (${n} colores)`);
       }
@@ -213,7 +224,7 @@ try {
   };
   const capa = {estilo: 'politico', opacidad: 0.6, nombres: true, ocupados: true};
   const casos = [];
-  for (const [anio, centro, zoom] of [[1815, [15, 48], 2.3], [1945, [20, 50], 2.3]]) {
+  for (const [anio, centro, zoom] of [[1815, [20, 40], 1.6], [1945, [20, 50], 2.3]]) {
     for (const g of [true, false]) for (const idioma of ['es', 'en']) {
       if (!g && idioma === 'en') continue;
       casos.push([`${anio}-${g ? 'globo' : 'plano'}-${idioma}`, hacer({epoca: anio, camara: [cam(centro, g ? zoom : zoom + 1, 0, g ? 20 : 0)],
@@ -229,7 +240,7 @@ try {
       {id: 'r1', tipo: 'ruta', nombre: 'Ruta', puntos: [[2.35, 48.85], [13.4, 52.5], [37.6, 55.75]], color: '#1F4E79', grosor: 4, discontinua: false, flecha: true, forma: 'recta', trazo: 0, desde: 0, hasta: null, fundido: 0.5},
       {id: 'f1', tipo: 'pin', nombre: 'Berlín', en: [13.4, 52.5], texto: 'Berlín', color: '#C8553D', estilo: 'ficha', etiqueta: 'ninguna', icono: 'tanque', forma: 'unidad', rumbo: 90, tamano: 1, desde: 0, hasta: null, fundido: 0.2}]}), false]);
   for (const g of [true, false]) {
-    casos.push([`paleolitico-${g ? 'globo' : 'plano'}`, hacer({epoca: null, camara: [cam(g ? [120, 10] : [10, 54], g ? 1.6 : 3.6)],
+    casos.push([`paleolitico-${g ? 'globo' : 'plano'}`, hacer({epoca: null, camara: [cam(g ? [118, 8] : [10, 54], g ? 2.3 : 3.6)],
       opciones: {globo: g, capaHistorica: {...capa, periodo: 'lgm'}}}), g, 'lgm']);
   }
   casos.push(['paleolitico-beringia-globo', hacer({epoca: null, camara: [cam([-170, 62], 2.6)], opciones: {globo: true, capaHistorica: {...capa, periodo: 'lgm'}}}), true, 'lgm']);
@@ -246,7 +257,8 @@ try {
     const n = await coloresDistintos(png);
     if (g && n < 6) fallos.push(`render ${nombre}: en globo no hay rellenos de color de los estados (${n} colores)`);
     const cajas = await rp.evaluate(() => window.eeNombresPoliticos?.() ?? []);
-    if (cajas.length < 4) fallos.push(`render ${nombre}: solo ${cajas.length} nombres de estado`);
+    const minimo = g ? 6 : 4;
+    if (cajas.length < minimo) fallos.push(`render ${nombre}: solo ${cajas.length} nombres de estado (${cajas.map((c) => c.nombre).join(', ')})`);
     const W = p.alto > p.ancho ? 405 : 960;
     solapes(cajas, W, Math.round((W * p.alto) / p.ancho), `render ${nombre}`);
   }
