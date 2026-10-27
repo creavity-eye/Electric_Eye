@@ -61,7 +61,11 @@ for sr in r.iterShapeRecords(fields=['RRname', 'InOpBy', 'ExactDate', 'STATENAM'
     g['estados'].add(estado)
     g['lineas'].append(pts)
 for (nombre, anio, exacto), g in sorted(grupos.items(), key=lambda kv: kv[0][1]):
-    lineas = [[r4(p) for p in dp(l, 0.004)] for l in g['lineas']]
+    # Segmentos cortos unidos en cadenas (a zoom bajo el mapa descarta los trozos de menos de un píxel).
+    from shapely.geometry import MultiLineString
+    from shapely.ops import linemerge
+    m = linemerge(MultiLineString([[(x, y) for x, y in l] for l in g['lineas']])).simplify(0.004)
+    lineas = [[r4(p) for p in q.coords] for q in ([m] if m.geom_type == 'LineString' else list(m.geoms))]
     rasgos.append({'type': 'Feature', 'geometry': {'type': 'MultiLineString', 'coordinates': lineas}, 'properties': {
         'pais': 'USA', 'nombre': nombre, 'nombre_en': nombre, 'anio': anio,
         'precision': 'año exacto' if exacto else 'en servicio hacia (tramos de 5 años)',

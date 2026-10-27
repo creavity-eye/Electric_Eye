@@ -252,10 +252,10 @@
    "id": "k16",
    "t": 47,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.9,
+   "zoom": 4,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "lineal",
@@ -266,10 +266,10 @@
    "id": "k17",
    "t": 54,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.7,
+   "zoom": 3.6,
    "rumbo": 5.25,
    "inclinacion": 58,
    "curva": "lineal",
@@ -278,7 +278,7 @@
  ],
  "elementos": [
   {
-   "id": "e018k",
+   "id": "e018i",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -289,7 +289,7 @@
    "fronteras": 1815
   },
   {
-   "id": "e018l",
+   "id": "e018j",
    "desde": 0.4,
    "hasta": 6.6,
    "oculto": false,
@@ -301,7 +301,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e018m",
+   "id": "e018k",
    "desde": 1,
    "hasta": null,
    "oculto": false,
@@ -310,7 +310,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e018n",
+   "id": "e018l",
    "desde": 0.4,
    "hasta": 7,
    "oculto": false,
@@ -320,7 +320,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018o",
+   "id": "e018m",
    "desde": 7,
    "hasta": 13,
    "oculto": false,
@@ -330,7 +330,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018p",
+   "id": "e018n",
    "desde": 13,
    "hasta": 18,
    "oculto": false,
@@ -340,7 +340,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018q",
+   "id": "e018o",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
@@ -350,7 +350,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018r",
+   "id": "e018p",
    "desde": 23,
    "hasta": 29,
    "oculto": false,
@@ -360,7 +360,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018s",
+   "id": "e018q",
    "desde": 29,
    "hasta": 35,
    "oculto": false,
@@ -370,7 +370,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018t",
+   "id": "e018r",
    "desde": 35,
    "hasta": 41,
    "oculto": false,
@@ -380,7 +380,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018u",
+   "id": "e018s",
    "desde": 41,
    "hasta": 47,
    "oculto": false,
@@ -390,7 +390,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018v",
+   "id": "e018t",
    "desde": 47,
    "hasta": 54,
    "oculto": false,
@@ -400,7 +400,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e018w",
+   "id": "e018u",
    "desde": 0.8,
    "hasta": 7,
    "oculto": false,
@@ -424,7 +424,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e018x",
+   "id": "e018v",
    "desde": 2,
    "hasta": 7,
    "oculto": false,
@@ -446,7 +446,7 @@
    "rumbo": 100
   },
   {
-   "id": "e018y",
+   "id": "e018w",
    "desde": 7,
    "hasta": null,
    "oculto": false,
@@ -457,7 +457,7 @@
    "fronteras": 1815
   },
   {
-   "id": "e018z",
+   "id": "e018x",
    "desde": 7.6,
    "hasta": 13,
    "oculto": false,
@@ -479,7 +479,7 @@
    "rumbo": 20
   },
   {
-   "id": "e0190",
+   "id": "e018y",
    "desde": 8,
    "hasta": 13,
    "oculto": false,
@@ -498,7 +498,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0191",
+   "id": "e018z",
    "desde": 13,
    "hasta": null,
    "oculto": false,
@@ -509,7 +509,7 @@
    "fronteras": 1880
   },
   {
-   "id": "e0192",
+   "id": "e0190",
    "desde": 13.2,
    "hasta": 15,
    "oculto": false,
@@ -522,7 +522,7 @@
     "hasta": 1850
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -530,7 +530,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0193",
+   "id": "e0191",
    "desde": 15,
    "hasta": 17,
    "oculto": false,
@@ -543,7 +543,7 @@
     "hasta": 1860
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -551,7 +551,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0194",
+   "id": "e0192",
    "desde": 17,
    "hasta": 18,
    "oculto": false,
@@ -564,7 +564,7 @@
     "hasta": 1869
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -572,7 +572,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0195",
+   "id": "e0193",
    "desde": 13.05,
    "hasta": 15.55,
    "oculto": false,
@@ -589,7 +589,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e0196",
+   "id": "e0194",
    "desde": 18,
    "hasta": null,
    "oculto": false,
@@ -600,7 +600,7 @@
    "fronteras": 1914
   },
   {
-   "id": "e0197",
+   "id": "e0195",
    "desde": 18,
    "hasta": 20.5,
    "oculto": false,
@@ -613,7 +613,7 @@
     "hasta": 1890
    },
    "estilo": {
-    "grosor": 1.4
+    "grosor": 1.3
    },
    "revela": 1.2,
    "direccion": 270,
@@ -621,7 +621,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0198",
+   "id": "e0196",
    "desde": 20.5,
    "hasta": 23,
    "oculto": false,
@@ -634,7 +634,7 @@
     "hasta": 1911
    },
    "estilo": {
-    "grosor": 1.4
+    "grosor": 1.3
    },
    "revela": 1.2,
    "direccion": 270,
@@ -642,7 +642,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0199",
+   "id": "e0197",
    "desde": 23,
    "hasta": null,
    "oculto": false,
@@ -653,7 +653,7 @@
    "fronteras": 1914
   },
   {
-   "id": "e019a",
+   "id": "e0198",
    "desde": 23.6,
    "hasta": 29,
    "oculto": false,
@@ -670,7 +670,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019b",
+   "id": "e0199",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
@@ -689,7 +689,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e019c",
+   "id": "e019a",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -700,7 +700,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e019d",
+   "id": "e019b",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -717,7 +717,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019e",
+   "id": "e019c",
    "desde": 29.9,
    "hasta": 35,
    "oculto": false,
@@ -734,7 +734,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019f",
+   "id": "e019d",
    "desde": 30.4,
    "hasta": 35,
    "oculto": false,
@@ -753,7 +753,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e019g",
+   "id": "e019e",
    "desde": 35,
    "hasta": null,
    "oculto": false,
@@ -764,7 +764,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e019h",
+   "id": "e019f",
    "desde": 35.6,
    "hasta": 41,
    "oculto": false,
@@ -781,7 +781,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019i",
+   "id": "e019g",
    "desde": 35.9,
    "hasta": 41,
    "oculto": false,
@@ -798,7 +798,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019j",
+   "id": "e019h",
    "desde": 36.4,
    "hasta": 41,
    "oculto": false,
@@ -817,7 +817,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e019k",
+   "id": "e019i",
    "desde": 41,
    "hasta": null,
    "oculto": false,
@@ -827,7 +827,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e019l",
+   "id": "e019j",
    "desde": 41.6,
    "hasta": 47,
    "oculto": false,
@@ -844,7 +844,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019m",
+   "id": "e019k",
    "desde": 41.9,
    "hasta": 47,
    "oculto": false,
@@ -861,7 +861,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e019n",
+   "id": "e019l",
    "desde": 42.4,
    "hasta": 47,
    "oculto": false,
@@ -880,7 +880,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e019o",
+   "id": "e019m",
    "desde": 47,
    "hasta": null,
    "oculto": false,
@@ -890,7 +890,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e019p",
+   "id": "e019n",
    "desde": 47.2,
    "hasta": null,
    "oculto": false,
@@ -898,9 +898,9 @@
    "nombre": "Ferrocarriles",
    "capa": "ferrocarriles",
    "color": "#3B2416",
-   "opacidad": 0.9,
+   "opacidad": 1,
    "estilo": {
-    "grosor": 1.2
+    "grosor": 2.2
    },
    "revela": 2.5,
    "direccion": 90,
@@ -908,14 +908,14 @@
    "fundido": 0.6
   },
   {
-   "id": "e019q",
+   "id": "e019o",
    "desde": 49,
    "hasta": 53.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Hoy",
-   "subtitulo": "La red ferroviaria mundial (Natural Earth)",
+   "subtitulo": "La red ferroviaria de hoy (Natural Earth)",
    "posicion": "abajo",
    "fundido": 0.4
   }
@@ -964,7 +964,7 @@
   {
    "desde": 47,
    "hasta": 54,
-   "texto": "Hoy: la red ferroviaria mundial. Hoy los raíles cubren todos los continentes habitados."
+   "texto": "Hoy: la red ferroviaria (Europa). Hoy una red densa cubre Europa y todos los continentes habitados."
   }
  ]
 }

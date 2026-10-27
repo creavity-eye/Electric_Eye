@@ -37,7 +37,18 @@ for sr in r.iterShapeRecords(fields=['InOpBy', 'ExactDate']):
     l = dp(pts, 0.01)
     if len(l) >= 2:
         g.setdefault((anio, bool(exacto and exacto > 0)), []).append(l)
-rasgos = [{'type': 'Feature', 'geometry': {'type': 'MultiLineString', 'coordinates': ls}, 'properties': {
+from shapely.geometry import MultiLineString, mapping
+from shapely.ops import linemerge
+
+
+def unir(ls):
+    # Los segmentos de Atack son trozos cortos: unidos en cadenas largas, el mapa no los descarta por pequeños a zoom bajo.
+    m = linemerge(MultiLineString(ls)).simplify(0.01)
+    partes = [m] if m.geom_type == 'LineString' else list(m.geoms)
+    return [[[round(x, 3), round(y, 3)] for x, y in q.coords] for q in partes if q.length > 0]
+
+
+rasgos = [{'type': 'Feature', 'geometry': {'type': 'MultiLineString', 'coordinates': unir(ls)}, 'properties': {
     'pais': 'USA', 'nombre': f'Red de EE. UU. ({anio})', 'anio': anio, 'precision': 'año exacto' if ex else 'en servicio hacia (tramos de 5 años)',
     'fuente_fecha': f'Atack, Historical GIS database of U.S. Railroads ({"ExactDate" if ex else "InOpBy"})', 'url_fecha': URL,
     'fuente_geometria': 'Atack, RR1826-1911 (rev. 31-10-2023)', 'url_geometria': URL,

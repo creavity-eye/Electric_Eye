@@ -299,7 +299,7 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "plano_general",
+   "plano": "orbita",
    "corte": true,
    "ritmo": true,
    "id": "k18"
@@ -310,8 +310,8 @@
     119.5924,
     47.30706
    ],
-   "zoom": 2.209,
-   "rumbo": 17.75,
+   "zoom": 2.03,
+   "rumbo": 29.75,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -491,26 +491,26 @@
   {
    "t": 47,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.143,
-   "rumbo": 0,
+   "zoom": 3.4,
+   "rumbo": 3,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "plano": "orbita",
+   "plano": "zoom_out",
    "corte": true,
    "id": "k32"
   },
   {
    "t": 50.99,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.143,
-   "rumbo": 7.98,
+   "zoom": 3.161,
+   "rumbo": 3,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -519,11 +519,11 @@
   {
    "t": 51,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.543,
-   "rumbo": 28,
+   "zoom": 3.16,
+   "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -535,11 +535,11 @@
   {
    "t": 55,
    "centro": [
-    40,
-    30
+    12,
+    49
    ],
-   "zoom": 1.143,
-   "rumbo": 28,
+   "zoom": 2.92,
+   "rumbo": 23,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
@@ -548,7 +548,7 @@
  ],
  "elementos": [
   {
-   "id": "e019r",
+   "id": "e019p",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -559,7 +559,7 @@
    "fronteras": 1815
   },
   {
-   "id": "e019s",
+   "id": "e019q",
    "desde": 0.4,
    "hasta": 6.6,
    "oculto": false,
@@ -572,7 +572,7 @@
    "cruza": true
   },
   {
-   "id": "e019t",
+   "id": "e019r",
    "desde": 1,
    "hasta": 49,
    "oculto": false,
@@ -581,7 +581,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e019u",
+   "id": "e019s",
    "desde": 0.4,
    "hasta": 7,
    "oculto": false,
@@ -591,7 +591,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e019v",
+   "id": "e019t",
    "desde": 7,
    "hasta": 13,
    "oculto": false,
@@ -601,7 +601,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e019w",
+   "id": "e019u",
    "desde": 13,
    "hasta": 18,
    "oculto": false,
@@ -611,7 +611,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e019x",
+   "id": "e019v",
    "desde": 18,
    "hasta": 23,
    "oculto": false,
@@ -621,7 +621,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e019y",
+   "id": "e019w",
    "desde": 23,
    "hasta": 29,
    "oculto": false,
@@ -631,7 +631,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e019z",
+   "id": "e019x",
    "desde": 29,
    "hasta": 35,
    "oculto": false,
@@ -641,7 +641,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01a0",
+   "id": "e019y",
    "desde": 35,
    "hasta": 41,
    "oculto": false,
@@ -651,7 +651,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01a1",
+   "id": "e019z",
    "desde": 41,
    "hasta": 47,
    "oculto": false,
@@ -661,7 +661,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01a2",
+   "id": "e01a0",
    "desde": 47,
    "hasta": 54,
    "oculto": false,
@@ -671,7 +671,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01a3",
+   "id": "e01a1",
    "desde": 0.8,
    "hasta": 7,
    "oculto": false,
@@ -695,7 +695,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01a4",
+   "id": "e01a2",
    "desde": 2,
    "hasta": 7,
    "oculto": false,
@@ -717,7 +717,7 @@
    "rumbo": 100
   },
   {
-   "id": "e01a5",
+   "id": "e01a3",
    "desde": 7,
    "hasta": null,
    "oculto": false,
@@ -728,7 +728,7 @@
    "fronteras": 1815
   },
   {
-   "id": "e01a6",
+   "id": "e01a4",
    "desde": 7.6,
    "hasta": 13,
    "oculto": false,
@@ -750,7 +750,7 @@
    "rumbo": 20
   },
   {
-   "id": "e01a7",
+   "id": "e01a5",
    "desde": 8,
    "hasta": 13,
    "oculto": false,
@@ -769,7 +769,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01a8",
+   "id": "e01a6",
    "desde": 13,
    "hasta": null,
    "oculto": false,
@@ -780,7 +780,7 @@
    "fronteras": 1880
   },
   {
-   "id": "e01a9",
+   "id": "e01a7",
    "desde": 13.2,
    "hasta": 15,
    "oculto": false,
@@ -793,7 +793,7 @@
     "hasta": 1850
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -801,7 +801,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01aa",
+   "id": "e01a8",
    "desde": 15,
    "hasta": 17,
    "oculto": false,
@@ -814,7 +814,7 @@
     "hasta": 1860
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -822,7 +822,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01ab",
+   "id": "e01a9",
    "desde": 17,
    "hasta": 18,
    "oculto": false,
@@ -835,7 +835,7 @@
     "hasta": 1869
    },
    "estilo": {
-    "grosor": 1.6
+    "grosor": 2.4
    },
    "revela": 1.2,
    "direccion": 270,
@@ -843,7 +843,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01ac",
+   "id": "e01aa",
    "desde": 16.4,
    "hasta": 18.6,
    "oculto": false,
@@ -860,7 +860,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01ad",
+   "id": "e01ab",
    "desde": 16.4,
    "hasta": 20.1,
    "oculto": false,
@@ -879,7 +879,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ae",
+   "id": "e01ac",
    "desde": 18,
    "hasta": null,
    "oculto": false,
@@ -890,7 +890,7 @@
    "fronteras": 1914
   },
   {
-   "id": "e01af",
+   "id": "e01ad",
    "desde": 18,
    "hasta": 20.5,
    "oculto": false,
@@ -903,7 +903,7 @@
     "hasta": 1890
    },
    "estilo": {
-    "grosor": 1.4
+    "grosor": 1.3
    },
    "revela": 1.2,
    "direccion": 270,
@@ -911,7 +911,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01ag",
+   "id": "e01ae",
    "desde": 20.5,
    "hasta": 23,
    "oculto": false,
@@ -924,7 +924,7 @@
     "hasta": 1911
    },
    "estilo": {
-    "grosor": 1.4
+    "grosor": 1.3
    },
    "revela": 1.2,
    "direccion": 270,
@@ -932,7 +932,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01ah",
+   "id": "e01af",
    "desde": 23,
    "hasta": null,
    "oculto": false,
@@ -943,7 +943,7 @@
    "fronteras": 1914
   },
   {
-   "id": "e01ai",
+   "id": "e01ag",
    "desde": 23.6,
    "hasta": 29,
    "oculto": false,
@@ -960,7 +960,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01aj",
+   "id": "e01ah",
    "desde": 23.6,
    "hasta": 29,
    "oculto": false,
@@ -979,7 +979,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ak",
+   "id": "e01ai",
    "desde": 24.4,
    "hasta": 29,
    "oculto": false,
@@ -998,7 +998,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01al",
+   "id": "e01aj",
    "desde": 29,
    "hasta": null,
    "oculto": false,
@@ -1009,7 +1009,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e01am",
+   "id": "e01ak",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -1026,7 +1026,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01an",
+   "id": "e01al",
    "desde": 29.6,
    "hasta": 35,
    "oculto": false,
@@ -1045,7 +1045,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ao",
+   "id": "e01am",
    "desde": 29.9,
    "hasta": 35,
    "oculto": false,
@@ -1062,7 +1062,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01ap",
+   "id": "e01an",
    "desde": 29.9,
    "hasta": 35,
    "oculto": false,
@@ -1081,7 +1081,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01aq",
+   "id": "e01ao",
    "desde": 30.4,
    "hasta": 35,
    "oculto": false,
@@ -1100,7 +1100,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ar",
+   "id": "e01ap",
    "desde": 35,
    "hasta": null,
    "oculto": false,
@@ -1111,7 +1111,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e01as",
+   "id": "e01aq",
    "desde": 35.6,
    "hasta": 41,
    "oculto": false,
@@ -1128,7 +1128,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01at",
+   "id": "e01ar",
    "desde": 35.6,
    "hasta": 41,
    "oculto": false,
@@ -1147,7 +1147,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01au",
+   "id": "e01as",
    "desde": 35.9,
    "hasta": 41,
    "oculto": false,
@@ -1164,7 +1164,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01av",
+   "id": "e01at",
    "desde": 35.9,
    "hasta": 41,
    "oculto": false,
@@ -1183,7 +1183,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01aw",
+   "id": "e01au",
    "desde": 36.4,
    "hasta": 41,
    "oculto": false,
@@ -1202,7 +1202,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ax",
+   "id": "e01av",
    "desde": 41,
    "hasta": null,
    "oculto": false,
@@ -1212,7 +1212,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e01ay",
+   "id": "e01aw",
    "desde": 41.6,
    "hasta": 47,
    "oculto": false,
@@ -1229,7 +1229,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01az",
+   "id": "e01ax",
    "desde": 41.6,
    "hasta": 47,
    "oculto": false,
@@ -1248,7 +1248,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01b0",
+   "id": "e01ay",
    "desde": 41.9,
    "hasta": 47,
    "oculto": false,
@@ -1265,7 +1265,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01b1",
+   "id": "e01az",
    "desde": 41.9,
    "hasta": 47,
    "oculto": false,
@@ -1284,7 +1284,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01b2",
+   "id": "e01b0",
    "desde": 42.4,
    "hasta": 47,
    "oculto": false,
@@ -1303,7 +1303,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01b3",
+   "id": "e01b1",
    "desde": 47,
    "hasta": null,
    "oculto": false,
@@ -1313,7 +1313,7 @@
    "fundido": 1.5
   },
   {
-   "id": "e01b4",
+   "id": "e01b2",
    "desde": 47.2,
    "hasta": null,
    "oculto": false,
@@ -1321,9 +1321,9 @@
    "nombre": "Ferrocarriles",
    "capa": "ferrocarriles",
    "color": "#3B2416",
-   "opacidad": 0.9,
+   "opacidad": 1,
    "estilo": {
-    "grosor": 1.2
+    "grosor": 2.2
    },
    "revela": 2.5,
    "direccion": 90,
@@ -1331,7 +1331,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01b5",
+   "id": "e01b3",
    "desde": 49,
    "hasta": 53.6,
    "oculto": false,
@@ -1388,7 +1388,7 @@
   {
    "desde": 47,
    "hasta": 54,
-   "texto": "Hoy: la red ferroviaria mundial. Hoy los raíles cubren todos los continentes habitados."
+   "texto": "Hoy: la red ferroviaria (Europa). Hoy una red densa cubre Europa y todos los continentes habitados."
   }
  ]
 }

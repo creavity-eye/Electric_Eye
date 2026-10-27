@@ -255,10 +255,10 @@
    "id": "k16",
    "t": 48,
    "centro": [
-    -35,
-    46
+    -30,
+    47
    ],
-   "zoom": 2.8,
+   "zoom": 3.3,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "lineal",
@@ -269,10 +269,10 @@
    "id": "k17",
    "t": 55,
    "centro": [
-    -35,
-    46
+    -30,
+    47
    ],
-   "zoom": 2.5,
+   "zoom": 3,
    "rumbo": 5.25,
    "inclinacion": 58,
    "curva": "lineal",
@@ -922,7 +922,7 @@
     ]
    },
    "estilo": {
-    "grosor": 2.5
+    "grosor": 3
    },
    "revela": 1.6,
    "direccion": 270,
@@ -946,7 +946,7 @@
     ]
    },
    "estilo": {
-    "grosor": 2.5
+    "grosor": 3
    },
    "revela": 1.6,
    "direccion": 270,
@@ -970,7 +970,7 @@
     ]
    },
    "estilo": {
-    "grosor": 2.5
+    "grosor": 3
    },
    "revela": 1.6,
    "direccion": 270,
@@ -979,22 +979,6 @@
   },
   {
    "id": "e016l",
-   "desde": 33,
-   "hasta": 41,
-   "oculto": false,
-   "tipo": "pais",
-   "nombre": "Estados Unidos",
-   "iso": "Estados Unidos",
-   "color": "#4F7DBA",
-   "opacidad": 0.25,
-   "borde": true,
-   "pulso": false,
-   "fundido": 0.6,
-   "epoca": 1815,
-   "bando": "Estados Unidos"
-  },
-  {
-   "id": "e016m",
    "desde": 33.6,
    "hasta": 41,
    "oculto": false,
@@ -1014,10 +998,10 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 290,
-   "bando": "Estados Unidos"
+   "bando": "Reino Unido"
   },
   {
-   "id": "e016n",
+   "id": "e016m",
    "desde": 34.2,
    "hasta": 41,
    "oculto": false,
@@ -1037,10 +1021,10 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 290,
-   "bando": "Estados Unidos"
+   "bando": "Reino Unido"
   },
   {
-   "id": "e016o",
+   "id": "e016n",
    "desde": 34.8,
    "hasta": 41,
    "oculto": false,
@@ -1060,10 +1044,10 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 230,
-   "bando": "Estados Unidos"
+   "bando": "Reino Unido"
   },
   {
-   "id": "e016p",
+   "id": "e016o",
    "desde": 35.6,
    "hasta": 41,
    "oculto": false,
@@ -1083,10 +1067,10 @@
    "fundido": 0.2,
    "forma": "unidad",
    "rumbo": 60,
-   "bando": "Estados Unidos"
+   "bando": "Reino Unido"
   },
   {
-   "id": "e016q",
+   "id": "e016p",
    "desde": 41.2,
    "hasta": 48,
    "oculto": false,
@@ -1102,7 +1086,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e016r",
+   "id": "e016q",
    "desde": 41.3,
    "hasta": 48,
    "oculto": false,
@@ -1118,7 +1102,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e016s",
+   "id": "e016r",
    "desde": 41.4,
    "hasta": 48,
    "oculto": false,
@@ -1134,7 +1118,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e016t",
+   "id": "e016s",
    "desde": 41.6,
    "hasta": 48,
    "oculto": false,
@@ -1151,7 +1135,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e016u",
+   "id": "e016t",
    "desde": 42,
    "hasta": 48,
    "oculto": false,
@@ -1174,7 +1158,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e016v",
+   "id": "e016u",
    "desde": 43,
    "hasta": 48,
    "oculto": false,
@@ -1191,7 +1175,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e016w",
+   "id": "e016v",
    "desde": 43.6,
    "hasta": 48,
    "oculto": false,
@@ -1210,7 +1194,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e016x",
+   "id": "e016w",
    "desde": 48,
    "hasta": 55,
    "oculto": false,
@@ -1223,7 +1207,7 @@
     "hasta": 1846
    },
    "estilo": {
-    "grosor": 2.5
+    "grosor": 4.5
    },
    "revela": 0,
    "direccion": 90,
@@ -1231,7 +1215,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e016y",
+   "id": "e016x",
    "desde": 49.5,
    "hasta": 54.6,
    "oculto": false,

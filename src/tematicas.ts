@@ -570,7 +570,8 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   }
   // Carreteras y ferrocarriles en un plano general: fuera los tramos cortos (menos de 40 px a z<5, 25 px a z<6), que
   // tejían una telaraña sobre Europa. Lo que queda son los ejes largos.
-  if (forma === 'lineas' && esViaTerrestre(c) && plano && plano.zoom < 6) {
+  // Las redes históricas por año (campo `anio`: ferrocarriles 1825–1911) se dibujan enteras: su crecimiento es el dato.
+  if (forma === 'lineas' && esViaTerrestre(c) && !c.campos?.anio && plano && plano.zoom < 6) {
     // El ferrocarril viene en tramos más cortos: con el mismo umbral desaparecía casi entero.
     const minPx = (plano.zoom < 5 ? 40 : 25) * (c.id === 'ferrocarriles' ? 0.5 : 1);
     lista = lista.filter(({p}) => {

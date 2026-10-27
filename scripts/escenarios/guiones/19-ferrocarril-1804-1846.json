@@ -244,7 +244,6 @@
      "33.2 s · capa (#3B2416): ferrocarriles-1825-1846",
      "36.0 s · capa (#3B2416): ferrocarriles-1825-1846",
      "38.5 s · capa (#3B2416): ferrocarriles-1825-1846",
-     "33.0 s · pais (occidente_aliado): Estados Unidos — Estados Unidos",
      "33.6 s · modelo (occidente_aliado): 1830",
      "34.2 s · modelo (occidente_aliado): 1831",
      "34.8 s · modelo (occidente_aliado): 1833",
@@ -294,12 +293,12 @@
     "locucion": "En 1846 el ferrocarril ya ha cambiado la geografía de dos países. Y apenas empieza.",
     "camara": {
      "centro": [
-      -35,
-      46
+      -30,
+      47
      ],
      "zoom": [
-      2.8,
-      2.5
+      3.3,
+      3
      ],
      "rumbo": [
       0,
@@ -544,7 +543,6 @@
      "33.2 s · capa (#3B2416): ferrocarriles-1825-1846",
      "36.0 s · capa (#3B2416): ferrocarriles-1825-1846",
      "38.5 s · capa (#3B2416): ferrocarriles-1825-1846",
-     "33.0 s · pais (occidente_aliado): Estados Unidos — Estados Unidos",
      "33.6 s · modelo (occidente_aliado): 1830",
      "34.2 s · modelo (occidente_aliado): 1831",
      "34.8 s · modelo (occidente_aliado): 1833",
