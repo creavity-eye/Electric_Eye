@@ -34,7 +34,11 @@ export const precargarPersonajes = async (p: Proyecto) => {
 export const fuenteEnIngles = (fuente: string) => fuente
   .replace(/Foto de ([^:·]+?):/g, (_m, n: string) => `Photo of ${enPorNombre.get(n.trim()) ?? n.trim()}:`)
   .replace(/autor en Wikimedia Commons/g, 'author on Wikimedia Commons')
-  .replace(/foto propia/g, 'own photo');
+  .replace(/foto propia/g, 'own photo')
+  .replace(/\(dominio público\)/g, '(public domain)');
+
+/** Línea de fuente en español: proyectos guardados antes con la licencia de Commons en inglés («(Public domain)»). */
+export const fuenteEnEspanol = (fuente: string) => fuente.replace(/\(Public domain\)/gi, '(dominio público)');
 
 export const buscarEnCatalogo = async (consulta: string, anio?: number | null) => {
   const c = await cargarPersonajes();

@@ -8,6 +8,8 @@
 
 import {dibujarBandera, hayBandera} from './banderas';
 import {imagenCargada} from './capas';
+// La tarjeta es un rótulo: el cargo empieza en mayúscula («primer ministro…» del catálogo → «Primer ministro…»).
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import {aniosEnIngles, cargoEnEspanol, cargoEnIngles} from '../servidor/personajes.mjs';
 import {nombreEnDeQid} from './personajes-catalogo';
 import type {ElemPersonaje} from './proyecto';
@@ -82,14 +84,15 @@ export type DibujoPersonaje = {caja: [number, number, number, number]; textos: s
 export const textosPersonaje = (e: ElemPersonaje, idioma: 'es' | 'en' = 'es') => idioma === 'en'
   ? {persona: e.personaEn || (e.qid ? nombreEnDeQid(e.qid, e.persona) : null) || e.persona,
     cargo: e.cargo ? cargoEnIngles(e.cargo) ?? e.cargo : '', anios: aniosEnIngles(e.anios)}
-  : {persona: e.persona, cargo: e.cargo ? cargoEnEspanol(e.cargo) : '', anios: e.anios};
+  : {persona: e.persona, cargo: e.cargo ? mayuscula(cargoEnEspanol(e.cargo)) : '', anios: e.anios};
 
 /**
  * Pinta la tarjeta. `ancla`: el punto del mapa en px (o null si no tiene o está fuera de cuadro); `s`: segundos desde que
  * aparece; `salida`: 1 entera, 0 recogida (el fundido de salida). Devuelve la caja que ocupa (px) o null si no se ve.
  */
 export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemPersonaje,
-  s: number, salida: number, ancla: [number, number] | null, acento: string, idioma: 'es' | 'en' = 'es'): DibujoPersonaje | null => {
+  s: number, salida: number, ancla: [number, number] | null, acento: string, idioma: 'es' | 'en' = 'es',
+  ocupadas: [number, number, number, number][] = []): DibujoPersonaje | null => {
   if (s < 0 || salida <= 0) return null;
   const tx0 = textosPersonaje(e, idioma);
   const color = e.color || acento;
@@ -130,7 +133,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   // Sitio: al lado del ancla, hacia el centro del cuadro, un poco por encima; dentro de la zona segura y sin tapar el ancla.
   let x: number;
   let y: number;
-  const derecha = e.lado === 'derecha' || (e.lado !== 'izquierda' && (!ancla || ancla[0] < w * 0.55));
+  let derecha = e.lado === 'derecha' || (e.lado !== 'izquierda' && (!ancla || ancla[0] < w * 0.55));
   if (ancla) {
     x = derecha ? ancla[0] + 64 * u : ancla[0] - 64 * u - ancho;
     y = ancla[1] - altoT - 46 * u;
@@ -156,6 +159,38 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
       encajar();
     }
   }
+  // Varias tarjetas a la vez (Yalta: tres líderes): ninguna tapa a otra ya pintada. Se prueban los cuatro sitios junto al
+  // ancla y, si ninguno vale, se baja (o sube) la tarjeta hasta dejar libre la que estorba.
+  if (ocupadas.length) {
+    const m = 12 * u;
+    const choca = (xx: number, yy: number) => ocupadas.find(([a0, b0, a1, b1]) =>
+      xx < a1 + m && xx + ancho > a0 - m && yy < b1 + m && yy + altoT > b0 - m);
+    const tapaAncla = (xx: number, yy: number) => !!ancla && ancla[0] > xx - 14 * u && ancla[0] < xx + ancho + 14 * u &&
+      ancla[1] > yy - 14 * u && ancla[1] < yy + altoT + 14 * u;
+    if (choca(x, y)) {
+      const cands: [number, number][] = ancla ? [
+        [ancla[0] + 64 * u, ancla[1] - altoT - 46 * u], [ancla[0] - 64 * u - ancho, ancla[1] - altoT - 46 * u],
+        [ancla[0] + 64 * u, ancla[1] + 46 * u], [ancla[0] - 64 * u - ancho, ancla[1] + 46 * u]] : [];
+      let hecho = false;
+      for (const [cx, cy] of cands) {
+        x = cx; y = cy; encajar();
+        if (!choca(x, y) && !tapaAncla(x, y)) { hecho = true; break; }
+      }
+      if (!hecho) {
+        x = cands[0]?.[0] ?? x; y = cands[0]?.[1] ?? y; encajar();
+        for (let i = 0; i < 6; i++) {
+          const c = choca(x, y);
+          if (!c) break;
+          const abajo = c[3] + m;
+          y = abajo + altoT <= z.y1 ? abajo : c[1] - m - altoT;
+          encajar();
+        }
+      }
+    }
+  }
+
+  // La línea sale del borde que mira al ancla, también cuando la tarjeta se ha movido al otro lado.
+  if (ancla) derecha = x + ancho / 2 > ancla[0];
 
   // Fases de entrada y salida.
   const kPunto = tramo(s, 0, 0.35);

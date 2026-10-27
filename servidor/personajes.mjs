@@ -81,7 +81,9 @@ export const aniosDeCargo = (p, cargo = null, pais = null) => {
 
 /** Línea de crédito de la foto para la línea de fuente: «Foto de Lula: Ricardo Stuckert/PR (CC BY 2.0), Wikimedia Commons». */
 export const creditoFoto = (p) => (p?.retrato
-  ? `Foto de ${p.nombre}: ${p.retrato.autor || 'autor en Wikimedia Commons'} (${p.retrato.licencia}), Wikimedia Commons` : '');
+  ? `Foto de ${p.nombre}: ${p.retrato.autor || 'autor en Wikimedia Commons'} (${licenciaEs(p.retrato.licencia)}), Wikimedia Commons` : '');
+/** Licencia en español para la línea de fuente («Public domain» de Commons → «dominio público»; las CC no se traducen). */
+export function licenciaEs(l) { return /^public domain$/i.test(String(l ?? '').trim()) ? 'dominio público' : l; }
 
 /** Miniatura de Commons del ancho pedido (los anchos estándar de Wikimedia: 330, 500, 960). */
 export const urlRetrato = (p, ancho = 500) => (p?.retrato?.url ? p.retrato.url.replace(/\/\d+px-/, `/${ancho}px-`) : null);

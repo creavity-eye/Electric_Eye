@@ -376,3 +376,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - El «inglés suelto» en un vídeo en español también viene de los datos: Wikidata tenía un cargo solo con etiqueta inglesa
   («Reich Chancellor in the Weimar Republic»). Corregirlo en el generador (CARGO_CORTO) y en el JSON, y al pintar para
   proyectos ya guardados.
+- La prueba encontró tres fallos más (27-10): la fuente se pinta en MAYÚSCULAS sin logo (buscar el crédito sin distinguir
+  mayúsculas); «(Public domain)» de Commons salía en inglés en un vídeo en español (ahora «dominio público» al generar el
+  crédito y al pintar proyectos viejos); y el cargo del catálogo empieza en minúscula («primer ministro…»): en la tarjeta va
+  con mayúscula. Mirar el fotograma destapó otro: varias tarjetas a la vez se pisaban; ahora cada una esquiva las ya
+  pintadas y su línea sale del borde que mira al ancla.

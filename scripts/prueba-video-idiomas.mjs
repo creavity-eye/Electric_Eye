@@ -18,12 +18,12 @@ const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.
 // Español: palabras que no existen en inglés (y «ción», «ñ», «¿¡»). Inglés suelto en un vídeo en español: palabras que
 // no existen en español. Los nombres propios (fuentes de datos, lugares, armas) se quitan antes de mirar.
 const ESPAÑOL = /[ñ¿¡]|ción\b|\b(de|del|la|las|el|los|con|para|por|que|sin|y|desde|hasta|fuente|fuentes|foto|imperio|reino|presidente|primer|ministro|mandatos|ocupado|frente|fronteras|aproximadas|más|otras|en)\b/i;
-const INGLÉS = /\b(the|and|of|from|since|terms|source|sources|photo|empire|kingdom|republic|president|prime|minister|chancellor|occupied|front line|approximate|borders|more|others|percentage|locking)\b/i;
+const INGLÉS = /\b(the|and|of|from|since|terms|source|sources|photo|empire|kingdom|republic|president|prime|minister|chancellor|occupied|front line|approximate|borders|more|others|percentage|locking|domain)\b/i;
 const NOMBRES_PROPIOS = [/Natural Earth/g, /historical-basemaps/g, /DeepStateMap/g, /Wikimedia Commons/g, /Wikidata/g, /OpenStreetMap/g,
   /Bab el-Mandeb/g, /Al-Andalus/g, /Al-Ándalus/g, /\bde la Rúa\b/gi, /ESA WorldCover/g, /Made with Natural Earth/g, /OCHA CC BY-IGO/g,
   /Global Fishing Watch/g, /Marine ?Traffic/g, /\bSIPRI\b/g, /\bIISS\b/g, /\bThe Military Balance\b/g, /\bCSIS\b/g, /\bCSBA\b/g,
   /Our World in Data/g, /World Bank/g, /\bUN Comtrade\b/g, /\bIEA\b/g, /Energy Institute/g, /Statistical Review of World Energy/g,
-  /\bLOCK\b/g, /Port of [A-Z][a-z]+/g, /Lloyd's List/g, /Reuters/g, /The Economist/g, /Britannica/g, /Encyclopaedia Britannica/g];
+  /\bLOCK\b/g, /Port of [A-Z][a-z]+/g, /Lloyd's List/g, /^AND$/g, /El Salvador/g, /\bLos Ángeles\b/g, /Reuters/g, /The Economist/g, /Britannica/g, /Encyclopaedia Britannica/g];
 const limpiar = (t) => NOMBRES_PROPIOS.reduce((s, re) => s.replace(re, ' '), String(t));
 // Las capas de símbolo del mapa que se miran: países (actuales y de época), mares y rótulos extra. Las ciudades no
 // (nombres propios como «Los Ángeles» / «Las Vegas» en cualquier idioma).
@@ -41,7 +41,7 @@ const tarjeta = (qid, cargo, anios, pais, en, desde, conIngles) => {
 // Tres líderes de 1945: uno con el nombre inglés guardado (tarjeta nueva) y dos sin él (tarjetas antiguas: el render lo
 // busca en el catálogo por su Q-id). Stalin lleva el crédito «Foto de Iósif Stalin: …» en la fuente (como al añadirlo).
 const personajes = (idioma) => ({...structuredClone(base), id: 'prueba-personajes', nombre: 'Personajes', duracion: 6,
-  camara: [{id: 'k0', t: 0, centro: [12, 50], zoom: 2.6, rumbo: 0, inclinacion: 20, curva: 'lineal', vuelo: false}],
+  camara: [{id: 'k0', t: 0, centro: [14, 47], zoom: 2.2, rumbo: 0, inclinacion: 20, curva: 'lineal', vuelo: false}],
   fuente: 'Natural Earth · Foto de Iósif Stalin: autor en Wikimedia Commons (Public domain), Wikimedia Commons',
   opciones: {...base.opciones, idioma},
   elementos: [
@@ -49,7 +49,7 @@ const personajes = (idioma) => ({...structuredClone(base), id: 'prueba-personaje
     tarjeta('Q8016', 'primer ministro del Reino Unido', '1940–1945 y 1951–1955', 'GBR', [-0.119, 51.502], 0.4, false),
     tarjeta('Q11613', 'presidente de los Estados Unidos', 'desde 1945', 'USA', [-20, 45], 0.6, true),
     {id: 'tit', tipo: 'titulo', nombre: 'Título', texto: idioma === 'en' ? 'Yalta, 1945' : 'Yalta, 1945',
-      subtitulo: idioma === 'en' ? 'Three leaders divide Europe' : 'Tres líderes se reparten Europa', posicion: 'arriba',
+      subtitulo: idioma === 'en' ? 'Three leaders divide Europe' : 'Tres líderes se reparten Europa', posicion: 'abajo',
       desde: 0, hasta: null, fundido: 0.4, oculto: false},
   ]});
 // Épocas: el Imperio romano en 117 (regiones romanas con su nombre: Galia / Gaul, Tracia / Thrace) y 1914 (imperios).
@@ -72,6 +72,8 @@ casos.push({nombre: 'personajes (1945)', es: personajes('es'), en: personajes('e
 casos.push({nombre: 'época 117 (Roma)', es: epocas('es', 117, [16, 42], 3.4), en: epocas('en', 117, [16, 42], 3.4), tiempos: [1.5]});
 casos.push({nombre: 'época 1914 (imperios)', es: epocas('es', 1914, [24, 46], 3.3), en: epocas('en', 1914, [24, 46], 3.3), tiempos: [1.5]});
 
+// SOLO=texto: solo los casos cuyo nombre lo contiene (para repetir uno sin esperar los 21).
+if (process.env.SOLO) casos.splice(0, casos.length, ...casos.filter((c) => c.nombre.includes(process.env.SOLO)));
 try {
   for (let i = 0; i < 60; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false)) break;
@@ -151,8 +153,8 @@ try {
           : ['IÓSIF STALIN', 'Secretario general del PCUS', 'WINSTON CHURCHILL', 'Primer ministro del Reino Unido', '1940–1945 y 1951–1955',
             'HARRY S. TRUMAN', 'Presidente de los Estados Unidos', 'desde 1945'];
         for (const x of esperado) if (!vistos.includes(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${x}» en la tarjeta`);
-        const credito = vistos.find((x) => /Stalin/.test(x) && /(Foto|Photo)/.test(x)) ?? '';
-        if (idioma === 'en' && !/Photo of Joseph Stalin/.test(credito)) fallos.push(`personajes EN: crédito de la foto sin traducir → «${credito}»`);
+        const credito = vistos.find((x) => /stalin/i.test(x) && /(foto|photo)/i.test(x)) ?? '';
+        if (idioma === 'en' && !/Photo of Joseph Stalin/i.test(credito)) fallos.push(`personajes EN: crédito de la foto sin traducir → «${credito}»`);
       }
       if (c.nombre.startsWith('época')) {
         const esperado = c.nombre.includes('117')
