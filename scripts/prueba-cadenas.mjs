@@ -71,9 +71,11 @@ for (const c of cadenas) {
 // guion, piezas en cuadro, reel), igual que la galería.
 {
   const {revisarProyecto} = await import('../servidor/mcp.mjs');
-  for (const c of cadenas) for (const formato of ['16:9', '9:16']) {
-    const r = revisarProyecto(cadenaAProyecto(c, {formato}).proyecto);
-    for (const x of r) fallos.push(`${c.id} ${formato}: revisar_proyecto: ${x.slice(0, 200)}`);
+  for (const c of cadenas) for (const formato of ['16:9', '9:16']) for (const idioma of ['es', 'en']) {
+    for (const modo of c.esquema ? ['mapa', 'esquema'] : ['mapa']) {
+      const r = revisarProyecto(cadenaAProyecto(c, {formato, idioma, modo}).proyecto);
+      for (const x of r) fallos.push(`${c.id} ${modo} ${formato} ${idioma}: revisar_proyecto: ${x.slice(0, 200)}`);
+    }
   }
 }
 console.log(`datos: ${cadenas.length} cadenas revisadas (${((Date.now() - t0) / 1000).toFixed(0)} s)`);

@@ -569,7 +569,7 @@ export const avisosReel = (p, {lugarPais = null} = {}) => {
     }
   });
   // §7.7: gancho. Título visible y cambio visual antes de 2 s.
-  const titulo = (p.elementos ?? []).some((e) => !e.oculto && e.tipo === 'titulo' && (e.desde ?? 0) <= REEL.gancho);
+  const titulo = (p.elementos ?? []).some((e) => !e.oculto && (e.tipo === 'titulo' || e.tipo === 'esquema') && (e.desde ?? 0) <= REEL.gancho);
   if (!titulo) avisos.push('Reel: ningún título en los 2 primeros segundos (gancho, §7.7). Pon el título desde el segundo 0.');
   const m0 = medirPlano(planos[0], W);
   if (!m0.movimientos.length && planos.length > 1 && planos[1][0].t > REEL.gancho) {

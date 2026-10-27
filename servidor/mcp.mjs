@@ -3225,7 +3225,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   }
   // Cierre mudo: los últimos 2 s sin ningún texto, título ni cifra en pantalla (el mapa se queda callado al final).
   const durTotal = p.duracion ?? 0;
-  if (durTotal > 6 && !els.some((x) => ['texto', 'titulo', 'cifra', 'pin', 'grafico'].includes(x.tipo) && (x.desde ?? 0) < durTotal - 0.5 &&
+  // Un esquema (diagrama sin mapa de las cadenas de valor) es texto en pantalla: título y pasos rotulados.
+  if (durTotal > 6 && !els.some((x) => ['texto', 'titulo', 'cifra', 'pin', 'grafico', 'esquema'].includes(x.tipo) && (x.desde ?? 0) < durTotal - 0.5 &&
     (x.hasta == null || x.hasta >= durTotal - 2))) {
     fallos.push('El cierre queda mudo: en los 2 últimos segundos no hay ningún texto, título, cifra ni gráfico. Termina con la conclusión ' +
       '(un título o texto con el dato clave) hasta el último fotograma.');
@@ -3251,7 +3252,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   // Sin ninguna cifra en todo el vídeo: un mapa geopolítico sin un dato (%, km, millones) no argumenta nada (Ormuz, v1).
   const conCifra = els.some((x) => /\d/.test(`${x.texto ?? ''} ${x.subtitulo ?? ''} ${x.etiqueta ?? ''}`) && x.tipo !== 'fecha') ||
     els.some((x) => ['cifra', 'grafico', 'columna'].includes(x.tipo));
-  if ((p.duracion ?? 0) >= 15 && !conCifra) {
+  // Un esquema de proceso («cómo se hace un chip») explica pasos, no cifras: no se le pide un dato.
+  if ((p.duracion ?? 0) >= 15 && !conCifra && !els.some((x) => x.tipo === 'esquema')) {
     fallos.push('El vídeo no da ni una cifra: añade 2 o 3 datos con unidad y fuente (panel de cifra, gráfico o texto junto a lo ' +
       'que miden). Sin datos el mapa no argumenta.');
   }

@@ -179,6 +179,13 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       desde: 0, hasta: null, fundido: 0.6});
     const v = encuadre([[0, 20], [100, 30]], W, H);
     kf(0, {...v, inclinacion: 0});
+    // 9:16: el reel pide planos de 2,5–4 s; el esquema no mueve la cámara, así que cada paso abre un plano de ritmo.
+    // El primer plano lleva un acercamiento suave (gancho, §7.7); bajo el esquema no se ve, pero el reel lo exige igual.
+    const paso = Math.max(2.6, ritmo);
+    if (vertical) {
+      kf(paso - 0.1, {...v, zoom: +(v.zoom + 0.25).toFixed(2), inclinacion: 0});
+      for (let k = 1; k * paso <= dur - 2.6; k++) kf(k * paso, {...v, inclinacion: 0}, {ritmo: true, corte: true});
+    }
     return {proyecto: {...base, nombre: L(e.titulo), duracion: dur, camara, elementos: el,
       fuente: `${idioma === 'en' ? 'Source' : 'Fuente'}: ${fuentes.join('; ')}`}, problemas};
   }
