@@ -509,3 +509,6 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Regla: dónde se guarda se ve siempre (indicador fijo en el editor, consola al arrancar, `guardado_en` en
   `esperar_render`). Un respaldo silencioso parece un fallo.
 - Prueba: `scripts/prueba-salidas.mjs` (win32 y disco D simulados, < 1 s), en la puerta.
+- El indicador tiene su franja (24 px reservados: body y vistas fijas acaban encima); una caja flotante tapaba
+  títulos de tarjetas. `scripts/prueba-indicador-salidas.mjs` comprueba que no se cruza con nada visible en
+  Escenarios, Historia y Editor a 1280 y 1920 (≈ 1 min).

@@ -797,7 +797,7 @@ El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:
   proyecto, carpeta «Revisión» y lotes).
 - **Si D no está o no deja escribir**, se guarda en `C:\electric-eye\salidas` y se avisa; cuando D vuelve, se usa sola
   otra vez.
-- **Siempre a la vista:** abajo a la izquierda del editor, «Guardando en: …» (o «D no disponible: guardando en …») con
+- **Siempre a la vista:** en la franja fina de abajo (todas las vistas, sin tapar nada), «Guardando en: …» (o «D no disponible: guardando en …») con
   el botón **Abrir carpeta**; la ventana negra lo dice al arrancar y el chat lo dice al terminar cada render.
 - **Para usar otra carpeta**, pon su ruta en `electric-eye.config.json` (`{"salidas": "E:\\Vídeos\\Mapas"}`), en la
   variable `EE_SALIDAS` o pídeselo al chat. La carpeta local de C (`./salidas`, `C:\electric-eye\salidas`) en el config

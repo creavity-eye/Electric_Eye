@@ -308,6 +308,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Guardando en:': 'Saving to:',
   'D no disponible: guardando en': 'D not available: saving to',
   'Abrir carpeta': 'Open folder',
+  'Carpeta de salidas: sin conexión con el servidor': 'Output folder: no connection to the server',
   'No pude abrir la carpeta de salidas.': 'I could not open the output folder.',
   'Sin conexión con el servidor de render': 'No connection to the render server',
   'Abre Electric Eye con «Iniciar Electric Eye» (deja abierta la ventana negra) y vuelve a esta pestaña. Los vídeos se guardan en la carpeta de salidas.':

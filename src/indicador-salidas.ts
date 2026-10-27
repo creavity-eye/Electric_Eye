@@ -23,11 +23,12 @@ export const iniciarIndicadorSalidas = () => {
 
   let ultimo: Estado | null = null;
   const pintar = () => {
+    // La franja se queda siempre (reservada); sin puente lo dice en vez de desaparecer.
     if (!ultimo) {
-      caja.hidden = true;
+      caja.classList.remove('sin-d');
+      texto.textContent = t('Carpeta de salidas: sin conexión con el servidor');
       return;
     }
-    caja.hidden = false;
     caja.classList.toggle('sin-d', ultimo.dNoDisponible);
     texto.textContent = ultimo.dNoDisponible
       ? `${t('D no disponible: guardando en')} ${ultimo.usando}`

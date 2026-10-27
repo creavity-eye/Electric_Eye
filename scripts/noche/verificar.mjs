@@ -26,6 +26,8 @@ const pasos = [
   ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
   // Carpeta de salidas: D tiene prioridad (una local en el config no la tapa), C si D falla, D otra vez al volver.
   ['Carpeta de salidas: D primero', 'node', ['scripts/prueba-salidas.mjs']],
+  // Indicador «Guardando en: …»: su franja no se cruza con nada en Escenarios, Historia y Editor (1280 y 1920).
+  ['Indicador de salidas: no tapa nada', 'node', ['scripts/prueba-indicador-salidas.mjs', String(PUERTO_BASE + 13000)]],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
