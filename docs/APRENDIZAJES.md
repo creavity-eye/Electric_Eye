@@ -512,3 +512,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - El indicador tiene su franja (24 px reservados: body y vistas fijas acaban encima); una caja flotante tapaba
   títulos de tarjetas. `scripts/prueba-indicador-salidas.mjs` comprueba que no se cruza con nada visible en
   Escenarios, Historia y Editor a 1280 y 1920 (≈ 1 min).
+
+## Documentos que todas las ramas tocan (27-10)
+- Síntoma: casi todas las fusiones fallaban por conflicto en docs/APRENDIZAJES.md (cada rama añade su lección al final).
+- Arreglo general: `.gitattributes` con `merge=union` para APRENDIZAJES, ROADMAP, cola y consumo: git une ambas versiones sin conflicto.
