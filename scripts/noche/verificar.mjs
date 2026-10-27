@@ -63,9 +63,10 @@ const pasos = [
   // Pestaña «Historia» con clics reales: año y fronteras, «Usar en el proyecto», Cannas y Waterloo (9:16) abiertos,
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
   ['Pestaña Historia: épocas, batallas, personajes, piezas y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
-  // Vídeo en EN y en ES (T3–T4): cada escenario 16:9, tarjetas de personaje y fronteras de época renderizados en los dos
-  // idiomas; ningún texto del overlay ni rótulo del mapa en el idioma equivocado.
-  ['Vídeo en inglés y en español: personajes y épocas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-video-idiomas.mjs', String(PUERTO_BASE + 10)]],
+  // Vídeo en EN y en ES (T3–T4), versión rápida (~8 min): 4 escenarios fijos, Yalta 1945 con personajes, la foto rota y
+  // la época 1914, en los dos idiomas; ningún texto del overlay ni rótulo del mapa en el idioma equivocado. La completa
+  // (18 escenarios, ~45 min) es `npm run prueba-video-idiomas-completa`, para el QA nocturno.
+  ['Vídeo en inglés y en español (rápida): personajes y épocas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-video-idiomas.mjs', String(PUERTO_BASE + 10)]],
   // Historia → Épocas hasta 2026: 1815, 1994 y 2026 aplicados al editor con el botón (aviso y entidades del año), render
   // de cada año y en inglés (botón, aviso y nombres de país).
   ['Épocas hasta 2026: botón que aplica las fronteras', 'node', ['scripts/prueba-epocas.mjs', String(PUERTO_BASE + 11)]],

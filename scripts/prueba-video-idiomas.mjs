@@ -13,7 +13,13 @@ import {proyectoEnIngles} from '../src/textos-video.ts';
 import {aniosEnIngles, cargoEnEspanol, cargoEnIngles, datosTarjeta, nombreEnIngles, urlRetrato} from '../servidor/personajes.mjs';
 import {imagenComoDataUrl} from '../servidor/retratos.mjs';
 
-const PUERTO = Number(process.argv[2] ?? 5797);
+const PUERTO = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 5797);
+// Dos tamaños. Rápida (por defecto; la puerta, scripts/noche/verificar.mjs, límite 30 min): 4 escenarios fijos de
+// estilos y temas distintos con un fotograma cada uno, Yalta 1945 (personajes), la foto rota y la época 1914, en ES y
+// en EN (~8 min). Completa (--completa; `npm run prueba-video-idiomas-completa`, QA nocturno, ~45 min): los 18
+// escenarios 16:9 con dos fotogramas, más Roma 117.
+const COMPLETA = process.argv.includes('--completa');
+const RAPIDOS = ['bloqueo-taiwan', 'frente-ucrania', 'mundo-2026', 'primera-guerra-mundial'];
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
 
@@ -119,17 +125,18 @@ const epocas = (idioma, anio, centro, zoom) => ({...structuredClone(base), id: `
 
 const tabla = JSON.parse(readFileSync('public/escenarios/textos-en.json', 'utf8'));
 const casos = [];
-for (const f of readdirSync('public/escenarios').filter((x) => x.endsWith('.16x9.json')).sort()) {
+for (const f of readdirSync('public/escenarios').filter((x) => x.endsWith('.16x9.json') &&
+  (COMPLETA || RAPIDOS.includes(x.replace('.16x9.json', '')))).sort()) {
   const p = JSON.parse(readFileSync(`public/escenarios/${f}`, 'utf8'));
-  const tiempos = [0.3, 0.7].map((k) => +(p.duracion * k).toFixed(2));
+  const tiempos = (COMPLETA ? [0.3, 0.7] : [0.5]).map((k) => +(p.duracion * k).toFixed(2));
   casos.push({nombre: f.replace('.16x9.json', ''), es: {...p, opciones: {...p.opciones, idioma: 'es'}}, en: proyectoEnIngles(p, tabla), tiempos});
 }
 casos.push({nombre: 'personajes (1945)', es: personajes('es'), en: personajes('en'), tiempos: [2.5], foto: true});
 casos.push({nombre: 'foto rota (regla)', es: fotoRota('es'), en: fotoRota('en'), tiempos: [2.5]});
-casos.push({nombre: 'época 117 (Roma)', es: epocas('es', 117, [16, 42], 3.4), en: epocas('en', 117, [16, 42], 3.4), tiempos: [1.5]});
+if (COMPLETA) casos.push({nombre: 'época 117 (Roma)', es: epocas('es', 117, [16, 42], 3.4), en: epocas('en', 117, [16, 42], 3.4), tiempos: [1.5]});
 casos.push({nombre: 'época 1914 (imperios)', es: epocas('es', 1914, [24, 46], 3.3), en: epocas('en', 1914, [24, 46], 3.3), tiempos: [1.5]});
 
-// SOLO=texto: solo los casos cuyo nombre lo contiene (para repetir uno sin esperar los 21).
+// SOLO=texto: solo los casos cuyo nombre lo contiene (para repetir uno sin esperar a los demás).
 if (process.env.SOLO) casos.splice(0, casos.length, ...casos.filter((c) => c.nombre.includes(process.env.SOLO)));
 try {
   for (let i = 0; i < 60; i++) {
