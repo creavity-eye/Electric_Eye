@@ -481,7 +481,9 @@ const imagenDiente = (map: MapLibre, color: string) => {
   const c = document.createElement('canvas');
   c.width = 24;
   c.height = 24;
-  const g = c.getContext('2d')!;
+  // willReadFrequently: lienzo en CPU. Sin él, getImageData espera a vaciar la cola de la GPU, que con el mapa WebGL por
+  // software detrás tardaba hasta 11 s (y el clic de «Usar estas fronteras» bloqueaba la página: prueba-epocas fallaba).
+  const g = c.getContext('2d', {willReadFrequently: true})!;
   g.fillStyle = color;
   g.beginPath();
   g.moveTo(5, 12);
@@ -499,7 +501,7 @@ const imagenRayado = (map: MapLibre) => {
   if (map.hasImage(id)) return id;
   const c = document.createElement('canvas');
   c.width = c.height = 16;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', {willReadFrequently: true})!; // en CPU: ver imagenDiente
   g.fillStyle = 'rgba(233,200,190,0.85)';
   g.fillRect(0, 0, 16, 16);
   g.strokeStyle = '#9E3B2E';
