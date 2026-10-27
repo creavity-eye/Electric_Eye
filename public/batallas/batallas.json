@@ -2369,17 +2369,25 @@
     "prefijo": "20.000–",
     "etiqueta": "muertos otomanos · Liga: 7 500–10 000"
    },
-   "notaBajas": "117 galeras otomanas apresadas",
+   "notaBajas": "117 galeras apresadas",
    "final": {
     "texto": "La Liga Santa vence",
-    "subtitulo": "Freno al poder naval otomano"
+    "subtitulo": "Freno naval otomano"
    },
    "sube": 0.5,
    "maniobra9x16": 0.004,
    "formacion9x16": [
     0.95,
     1.55
-   ]
+   ],
+   "lugar": {
+    "qid": "Q165425",
+    "wikidata": [
+     21.3,
+     38.2
+    ],
+    "difKm": 0.0
+   }
   },
   {
    "id": "gettysburg",
@@ -2637,7 +2645,15 @@
    "formacion9x16": [
     0.95,
     1.55
-   ]
+   ],
+   "lugar": {
+    "qid": "Q33132",
+    "wikidata": [
+     -77.225833,
+     39.811389
+    ],
+    "difKm": 0.0
+   }
   }
  ]
 }

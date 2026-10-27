@@ -2,6 +2,8 @@
 // public/batallas/batallas.json, en español y en inglés, el editor justo después de pulsar «Abrir» (lo que ve el usuario)
 // y un fotograma de render (render.html, window.eeFoto) del despliegue (11,5 s) y de la maniobra (16,5 s).
 // Uso: npm run build && node scripts/hoja-historia-batallas.mjs [puerto]   (Python 3 con Pillow para componer la hoja)
+// IDS=lepanto,gettysburg SALIDA=docs/img/batallas-b2.jpg: solo esas batallas, en otra hoja. EXTRA=stalingrado añade las
+// filas de la batalla por prompt que deja scripts/prueba-batalla-prompt.mjs (.tmp/hoja-historia/stalingrado-<idioma>-16x9).
 import {execFileSync, spawn} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
@@ -11,7 +13,9 @@ const DIR = '.tmp/hoja-historia';
 mkdirSync(DIR, {recursive: true});
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (c) => { try { process.kill(-servidor.pid); } catch {} process.exit(c); };
-const batallas = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8')).batallas;
+const IDS = process.env.IDS ? process.env.IDS.split(',') : null;
+const SALIDA = process.env.SALIDA ?? 'docs/img/historia-batallas.jpg';
+const batallas = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8')).batallas.filter((b) => !IDS || IDS.includes(b.id));
 try {
   for (let i = 0; i < 60; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
@@ -62,6 +66,18 @@ try {
       filas.push({etiqueta: `${nombre} · ${idioma.toUpperCase()}`, imagenes: [editor, ...fotos]});
       console.log(`${b.id} ${idioma}: editor y 2 fotogramas`);
     }
+    for (const id of process.env.EXTRA ? process.env.EXTRA.split(',') : []) {
+      const pre = `${DIR}/${id}-${idioma}-16x9`;
+      const p = JSON.parse(readFileSync(`${pre}.json`, 'utf8'));
+      const fotos = [];
+      for (const t of [11.5, 16.5]) {
+        const url = await render.evaluate(([p, t]) => window.eeFoto(p, 640, t), [p, t]);
+        writeFileSync(`${pre}-${t}.png`, Buffer.from(url.split(',')[1], 'base64'));
+        fotos.push(`${pre}-${t}.png`);
+      }
+      filas.push({etiqueta: `${p.nombre} (por prompt, MCP) · ${idioma.toUpperCase()}`, imagenes: [`${pre}-editor.png`, ...fotos]});
+      console.log(`${id} ${idioma}: editor y 2 fotogramas`);
+    }
     await ctx.close();
   }
   await nav.close();
@@ -81,8 +97,8 @@ for i, f in enumerate(filas):
         im = Image.open(ruta).convert('RGB')
         im.thumbnail((W - 6, H))
         hoja.paste(im, (x0 + j * W, y0 + 22))
-hoja.save('docs/img/historia-batallas.jpg', quality=80, optimize=True)
-print('docs/img/historia-batallas.jpg', hoja.size)
+hoja.save('${SALIDA}', quality=80, optimize=True)
+print('${SALIDA}', hoja.size)
 `], {stdio: 'inherit'});
   fin(0);
 } catch (e) {
