@@ -121,6 +121,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Nombres de países': 'Country names',
   'Solo rótulos de la historia': 'Story labels only',
   'Época: todos los nombres': 'Era: all names',
+  'Época: mapa político (estados en color)': 'Era: political map (states in colour)',
   'Desenfoque de movimiento (render ×3)': 'Motion blur (render ×3)',
   'Piezas en 3D (unidades, fichas, peanas)': '3D pieces (units, tokens, bases)',
   'Plano de ciudad (calles OSM al acercarse)': 'City map (OSM streets when zoomed in)',
@@ -445,6 +446,25 @@ export const DICCIONARIO: Record<string, string> = {
   'No pude abrir ese trabajo.': 'I could not open that project.',
   'No pude cargar el índice de lugares. Vuelve a intentarlo en un momento.': 'I could not load the place index. Try again in a moment.',
   'Una ruta necesita al menos dos puntos.': 'A route needs at least two points.',
+  // Historia → Épocas (src/historia.ts).
+  'Épocas': 'Eras',
+  'Elige un año y mira cómo eran las fronteras del mundo. El botón «Usar estas fronteras…» pone esas fronteras en el mapa de tu proyecto: los países se pintan y se rotulan como en ese año, y se abre el editor.':
+    'Pick a year and see what the world\'s borders looked like. The «Use these borders…» button puts those borders on your project map: countries are painted and labelled as in that year, and the editor opens.',
+  'Usar estas fronteras en el mapa del proyecto': 'Use these borders in the project map',
+  'Pone las fronteras de este año en toda la pieza (lo mismo que el desplegable «Época» de la barra) y abre el editor para que veas el resultado':
+    'Puts this year\'s borders across the whole piece (the same as the «Era» drop-down in the bar) and opens the editor so you can see the result',
+  'Estado o territorio de ese año': 'State or territory in that year',
+  'Ocupado o disputado': 'Occupied or disputed',
+  'Vista previa: tu proyecto no cambia hasta que pulses el botón.': 'Preview: your project does not change until you press the button.',
+  'Cargando fronteras…': 'Loading borders…',
+  'No se pudieron cargar las fronteras de ese año.': 'The borders of that year could not be loaded.',
+  'Año': 'Year',
+  'Año (negativo = antes de Cristo; no hay año 0)': 'Year (negative = BC; there is no year 0)',
+  'Año (negativo = a. C.)': 'Year (negative = BC)',
+  'Acercar': 'Zoom in',
+  'Alejar': 'Zoom out',
+  'Mundo entero': 'Whole world',
+  'Encuadrar la región con las entidades de ese año': 'Frame the region with that year\'s entities',
 };
 
 /** «500 a. C.» → «500 BC», «100 d. C.» → «AD 100» (años dentro de textos con patrón). */
@@ -477,6 +497,13 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^Pieza genérica «(.+)»\.$/, (_, x) => `Generic piece «${x}».`],
   [/^⚠ «(.+)» no es ninguna pieza del catálogo 3D: se ve la figura plana\.$/, (_, x) => `⚠ «${x}» is not a piece of the 3D catalogue: the flat figure is shown.`],
   [/^País de la pintura \(ISO-3; usan: (.+)\)$/, (_, u) => `Country of the paint (ISO-3; used by: ${u})`],
+  // Historia → Épocas.
+  [/^Usar estas fronteras de (.+) en el mapa del proyecto$/, (_, a) => `Use these ${anioEn(a)} borders in the project map`],
+  [/^Fronteras de (.+) aplicadas al mapa del proyecto$/, (_, a) => `${anioEn(a)} borders applied to the project map`],
+  [/^(.+) → fronteras de (.+)$/, (_, a, b) => `${anioEn(a)} → borders of ${anioEn(b)}`],
+  [/^(.+): (\d+) entidades con nombre\. Fronteras aproximadas\.$/, (_, a, n) => `${anioEn(a)}: ${n} named entities. Approximate borders.`],
+  [/^De (.+) a (\d+)\. Hasta 1994: historical-basemaps \(GPL-3\.0\); de 2000 a 2026: Natural Earth \(dominio público\) con los cambios de cada año\. Entre dos instantáneas se usa la más cercana\. Lo ocupado o disputado \(Crimea, territorios ocupados de Ucrania, Kosovo\) va rayado, no como parte de otro país\.$/,
+    (_, a, b) => `From ${anioEn(a)} to ${b}. Up to 1994: historical-basemaps (GPL-3.0); 2000 to 2026: Natural Earth (public domain) with each year's changes. Between two snapshots the closest one is used. Occupied or disputed land (Crimea, occupied territories of Ukraine, Kosovo) is hatched, not shown as part of another country.`],
   [/^Entidad: (.+) · fronteras de (.+)$/, (_, x, a) => `Entity: ${x} · borders of ${anioEn(a)}`],
   [/^Fronteras de (.+?) \(hay de (.+?) a (.+?); la más cercana\)\. ?(.*)$/,
     (_, a, b, c, resto) => `Borders of ${anioEn(a)} (available from ${anioEn(b)} to ${anioEn(c)}; the closest one).${resto ? ` ${traducirTexto(resto)}` : ''}`],

@@ -62,7 +62,8 @@ const tarjeta = (qid, en, desde, conIngles) => {
 // render lo busca en el catálogo por su Q-id). Cada uno en su capital, con su foto y su crédito en la fuente, y Yalta
 // marcada: el sitio del que habla el título no puede quedar bajo una tarjeta.
 const YALTA = [34.159, 44.495];
-const personajes = (idioma) => ({...structuredClone(base), id: 'prueba-personajes', nombre: 'Personajes', duracion: 6,
+// El proyecto tiene año (epoca 1945): los países salen con su nombre de entonces (UNIÓN SOVIÉTICA, no RUSIA).
+const personajes = (idioma) => ({...structuredClone(base), id: 'prueba-personajes', nombre: 'Personajes', duracion: 6, epoca: 1945,
   camara: [{id: 'k0', t: 0, centro: [14, 47], zoom: 2.2, rumbo: 0, inclinacion: 20, curva: 'lineal', vuelo: false}],
   fuente: ['Natural Earth', ...Object.values(fichas).map((f) => f.d.credito)].join(' · '),
   opciones: {...base.opciones, idioma},
@@ -221,6 +222,10 @@ try {
         if (r[0]?.retratos !== undefined && r[0].retratos < 3) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${r[0].retratos} retratos pintados de 3`);
         const credito = vistos.find((x) => /stalin/i.test(x) && /(foto|photo)/i.test(x)) ?? '';
         if (idioma === 'en' && !/Photo of Joseph Stalin/i.test(credito)) fallos.push(`personajes EN: crédito de la foto sin traducir → «${credito}»`);
+        const paises = [...vistos, ...rotulosTodos].map((x) => x.toUpperCase());
+        const urss = idioma === 'en' ? /SOVIET UNION|USSR/ : /UNIÓN SOVIÉTICA|URSS/;
+        if (!paises.some((x) => urss.test(x))) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${idioma === 'en' ? 'USSR' : 'URSS'}» (el proyecto es de 1945)`);
+        if (paises.some((x) => x === 'RUSSIA' || x === 'RUSIA')) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: sale RUSIA/RUSSIA en un proyecto de 1945`);
         if (!vistos.includes('Yalta') && !rotulosTodos.includes('Yalta')) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: Yalta no está marcada`);
         // Ninguna tarjeta tapa Yalta ni otra tarjeta; y de las ciudades del mapa base, solo las de las anclas.
         for (const k of (r[0]?.solapes ?? [])) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${k}`);

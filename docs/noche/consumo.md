@@ -30,3 +30,5 @@ Calibración: ~2 % semanal/hora con 2 agentes opus.
 
 ## 20-10 (noche)
 - 02:51 UTC: semanal 48 %, sesión 76 % (se restablece ~03:00 UTC). Tope fijado por el usuario: 60 % semanal.
+| 26-10 23:08 UTC | 5 h 16 % · semanal 13 % | noche fase 1: tope 25 %; 3 agentes |
+| 27-10 00:16 UTC | 5 h 3 % · semanal 14 % | 3 agentes vivos; ramas con commits; nada fusionado aún |

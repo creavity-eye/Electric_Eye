@@ -228,3 +228,8 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
 - Prueba: `scripts/prueba-subtitulos.mjs` (en la puerta). Hoja: `docs/img/subtitulos-hoja.jpg` (`scripts/subtitulos/hoja.mjs`).
 - Falta de K: voz, música, render en la nube, publicación y métricas; subtítulos palabra a palabra (karaoke) cuando haya
   voz con marcas de tiempo.
+
+## Épocas hasta 2026 (hecho 2026-10-26)
+- Historia → Épocas llega a 2026 (2000, 2008, 2011, 2014, 2026 desde Natural Earth con ocupaciones rayadas), botón
+  «Usar estas fronteras de <año> en el mapa del proyecto» con editor y aviso, año grande y leyenda, ES/EN. Prueba:
+  `scripts/prueba-epocas.mjs` (puerta, +11). Hoja: `docs/img/epocas-2026.jpg`. Falta: Donbás 2014-2022 (sin datos libres).

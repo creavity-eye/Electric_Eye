@@ -1572,6 +1572,14 @@ function renderOpciones() {
     aplicar(false);
   });
   todosEpoca.append(te, 'Época: todos los nombres');
+  const politicaEpoca = el('label');
+  const pe = el('input', {type: 'checkbox', checked: Boolean(o.politicaEpoca)});
+  pe.addEventListener('change', () => {
+    o.politicaEpoca = pe.checked || undefined;
+    confirmar();
+    aplicar(false);
+  });
+  politicaEpoca.append(pe, 'Época: mapa político (estados en color)');
   c.append(
     chk('Globo 3D', 'globo'),
     chk('Relieve', 'relieve'),
@@ -1583,6 +1591,7 @@ function renderOpciones() {
     chk('Nombres de países', 'etiquetasPaises'),
     chk('Solo rótulos de la historia', 'soloHistoria'),
     todosEpoca,
+    politicaEpoca,
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Ciudades', 'ciudades'),
@@ -2184,7 +2193,7 @@ function usarEpoca(anio: number | null) {
   // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
   void precargarEpocas(p).then(() => aplicar(true));
   sincronizarEpoca();
-  if (anio != null) avisar(`Época ${textoAnio(anio)} · fronteras de ${textoAnio(anioConDatos(anio))} (aproximadas)`);
+  if (anio != null) avisar(`Fronteras de ${textoAnio(anioConDatos(anio))} aplicadas al mapa del proyecto`);
 }
 $('formato').addEventListener('change', () => {
   const [w, h] = $<HTMLSelectElement>('formato').value.split('x').map(Number);
@@ -2471,6 +2480,9 @@ const galeria = iniciarGaleria({abrir: (np, momento) => {
 // Pestaña Historia (src/historia.ts): solo interfaz; cada botón llama a la función del editor que ya hacía eso.
 iniciarHistoria({
   usarEpoca: (anio) => {
+    // Desde Historia se pide ver el mapa del año: mapa político (cada estado con su color, lo ocupado rayado con leyenda,
+    // fronteras marcadas, sin ciudades de hoy). Se quita con «Época: mapa político» en las opciones.
+    p.opciones.politicaEpoca = true;
     usarEpoca(anio);
     galeria.mostrar('editor');
   },

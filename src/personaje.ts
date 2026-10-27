@@ -6,7 +6,7 @@
 // la tarjeta se despliega de lado (0,3–0,75), el retrato crece (0,4–0,85) y los textos suben uno tras otro (0,55–1,1).
 // Salida: se recoge hacia el ancla con el fundido. Lo pinta src/overlay.ts en la vista previa y en cada fotograma.
 
-import {dibujarBandera, hayBandera} from './banderas';
+import {banderaDeEpoca, dibujarBandera, hayBandera} from './banderas';
 import {imagenCargada} from './capas';
 // La tarjeta es un rótulo: el cargo empieza en mayúscula («primer ministro…» del catálogo → «Primer ministro…»).
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -140,7 +140,10 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   const anchoCargo = Math.max(0, ...lineasCargo.map((l) => ctx.measureText(l).width));
   const tamAnios = 28 * u;
   ctx.font = `500 ${tamAnios}px ${TITULAR}`;
-  const bandera = hayBandera(e.pais);
+  // La bandera de los años de la tarjeta (el último año del mandato: «1941–1946» → 1946).
+  const anioTarjeta = Number((String(e.anios ?? '').match(/\d{3,4}/g) ?? []).pop() ?? NaN);
+  const isoBandera = banderaDeEpoca(e.pais, Number.isFinite(anioTarjeta) ? anioTarjeta : null);
+  const bandera = hayBandera(isoBandera);
   const anchoAnios = ctx.measureText(tx0.anios).width + (bandera ? 34 * u : 0);
   ctx.restore();
   const ancho = Math.min(anchoMax, Math.max(380 * u, xTexto + Math.max(anchoNombre, anchoCargo, anchoAnios) + pad + 8 * u));
@@ -340,7 +343,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.globalAlpha = a * kAnios;
     let ax = tx;
     if (bandera) {
-      dibujarBandera(ctx, e.pais!, tx + 12 * u, yy + subir(kAnios) + tamAnios * 0.62, 13 * u);
+      dibujarBandera(ctx, isoBandera!, tx + 12 * u, yy + subir(kAnios) + tamAnios * 0.62, 13 * u);
       ax += 34 * u;
     }
     ctx.font = `500 ${tamAnios}px ${TITULAR}`;
