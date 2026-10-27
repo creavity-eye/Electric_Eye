@@ -592,7 +592,8 @@ const johnBull = () => {
 
 /**
  * DeWitt Clinton (West Point Foundry, 1831), Mohawk & Hudson. 0-4-0 de caldera horizontal y chimenea muy alta, sin
- * cabina. Ruedas de 4 ft 6 in (1,37 m). Proporciones sobre la réplica de 1893 del Henry Ford Museum (referencia citada).
+ * cabina. Ruedas de 4 ft 6 in (1,37 m). Proporciones y colores (hierro negro remachado, chimenea ancha, cúpula alta) sobre la
+ * réplica del Henry Ford Museum (referencia citada).
  */
 const dewittClinton = () => {
   const p = new Pieza();
@@ -600,14 +601,17 @@ const dewittClinton = () => {
   const rr = 0.685;
   for (const s of [-1, 1]) {
     p.caja(M.madera('#6E4B2D'), 0.1, 3.3, 0.22, [s * 0.66, 0.05, rr + 0.12]);
-    for (const e of [-0.75, 0.75]) p.rueda(M.pintura('#8B2A22', 0.5), M.hierroClaro(), rr, [s * 0.76, e, rr], 12, 0.12);
+    for (const e of [-0.75, 0.75]) p.rueda(h, M.hierroClaro(), rr, [s * 0.76, e, rr], 12, 0.12);
     p.barra(M.hierroClaro(), [s * 0.9, -0.75, rr + 0.2], [s * 0.9, 0.75, rr + 0.2], 0.03);
   }
   p.cil(h, 0.5, 2.3, [0, 0.25, 1.55], 'y', 32);
   for (const t of [-0.8, 0, 0.8]) p.cil(M.laton(), 0.51, 0.04, [0, 0.25 + t, 1.55], 'y', 32);
   p.caja(h, 1.05, 0.7, 1.15, [0, -1.15, 1.35]);
-  chimenea(p, h, [0, 1.25, 1.85], 0.17, 2.6);
-  p.torno(M.laton(), [[0.22, 0], [0.22, 0.2], [0.12, 0.4], [0, 0.42]], [0, -0.1, 2.0]);
+  chimenea(p, h, [0, 1.25, 1.85], 0.28, 2.4);
+  // Cúpula alta de hierro remachado (como la réplica) y válvula de latón encima.
+  p.torno(h, [[0.3, 0], [0.3, 0.55], [0.22, 0.75], [0, 0.82]], [0, -0.1, 1.95]);
+  for (const z of [2.15, 2.4]) p.cil(M.hierroClaro(), 0.305, 0.03, [0, -0.1, z], 'z', 24);
+  p.cil(M.laton(), 0.05, 0.25, [0, -0.1, 2.85], 'z');
   for (const s of [-1, 1]) {
     p.barra(h, [s * 0.66, 1.3, 1.25], [s * 0.66, 0.45, 0.95], 0.11, 14);
     p.barra(M.hierroClaro(), [s * 0.66, 0.45, 0.95], [s * 0.9, 0.75 - 0.25, rr], 0.03);
@@ -693,36 +697,12 @@ const chaldron = () => {
   return p.grupo(2.7, {tipo: 'vagon'});
 };
 
-/**
- * Coche de 1.ª clase del Liverpool–Manchester (1830): tres cajas de diligencia unidas sobre un bastidor de cuatro ruedas,
- * equipaje en el techo. Proporciones y colores (amarillo y negro) de la réplica del Science and Industry Museum de
- * Mánchester (referencia citada).
- */
-const coche1aLM = () => {
-  const p = new Pieza();
-  const amarillo = M.pintura('#C99A2E', 0.4);
-  const negro = M.pintura('#1C1B1A', 0.4);
-  const rr = 0.5;
-  for (const s of [-1, 1]) for (const e of [-0.9, 0.9]) p.rueda(M.hierro(), M.hierroClaro(), rr, [s * 0.7, e, rr], 10, 0.1);
-  p.caja(negro, 1.9, 4.6, 0.18, [0, 0, rr + 0.3]);
-  for (const k of [-1, 0, 1]) {
-    const y = k * 1.4;
-    p.caja(amarillo, 1.9, 1.3, 1.1, [0, y, 1.55]);
-    p.caja(negro, 1.95, 1.34, 0.12, [0, y, 2.15]);
-    for (const s of [-1, 1]) p.caja(M.cristal(), 0.02, 0.5, 0.42, [s * 0.96, y, 1.75]);
-    p.torno(amarillo, [[0, 0], [0.65, 0], [0.65, 0.35], [0, 0.36]], [0, y, 0.98], 4);
-  }
-  p.caja(negro, 1.7, 4.0, 0.15, [0, 0, 2.3]);
-  p.caja(M.madera('#6E5A44'), 1.2, 3.2, 0.35, [0, 0, 2.55]);
-  return p.grupo(4.6, {tipo: 'coche'});
-};
-
 /** Coche del DeWitt Clinton (1831): cajas de diligencia sobre bastidor, como en la réplica del Henry Ford. */
 const cocheDiligencia = () => {
   const p = new Pieza();
-  const rojo = M.pintura('#7B2A20', 0.45);
+  const rojo = M.pintura('#C9A55A', 0.45); // caja amarilla como en la réplica del Henry Ford
   const rr = 0.48;
-  for (const s of [-1, 1]) for (const e of [-0.7, 0.7]) p.rueda(M.pintura('#7B2A20', 0.5), M.hierroClaro(), rr, [s * 0.68, e, rr], 12, 0.08);
+  for (const s of [-1, 1]) for (const e of [-0.7, 0.7]) p.rueda(M.hierro(), M.hierroClaro(), rr, [s * 0.68, e, rr], 12, 0.08);
   p.caja(M.madera('#3A2A1C'), 1.5, 2.6, 0.15, [0, 0, rr + 0.25]);
   const caja = new THREE.CylinderGeometry(1, 0.8, 1, 4, 1);
   caja.rotateY(Math.PI / 4);
@@ -902,26 +882,6 @@ const oliveMount = () => {
 };
 
 /**
- * Boca del túnel de Wapping (1829), Liverpool: primer túnel bajo una ciudad para un ferrocarril, 2 250 yd (2,06 km),
- * de Edge Hill a los muelles de Wapping, de cable. Boca de arco de fábrica en la trinchera de Edge Hill, ~ 6,7 m de ancho
- * y ~ 5 m de alto. Datos: Historic England y la foto de referencia.
- */
-const wapping = () => {
-  const p = new Pieza();
-  const piedra = M.silleria([150, 112, 92], 29);
-  const L = 20;
-  p.caja(piedra, 22, 3, 12, [0, 0, 6], [0, 0, 0], 2);
-  p.add(piedra, bovedaAbierta(6.7, 3.35, 0.9, 3.2), [0, 0, 1.65], [0, 0, Math.PI / 2]);
-  p.caja(M.carbon(), 6.6, 0.4, 3.2, [0, 0.5, 1.6]);
-  p.cil(M.carbon(), 3.3, 0.4, [0, 0.5, 3.25], 'y', 32);
-  for (const s of [-1, 1]) p.caja(M.arenisca(), 7, L, 12, [s * 9.5, -L / 2, 6], [0, 0, 0], 8);
-  p.caja(piedra, 23, 3.4, 0.6, [0, 0, 12.2], [0, 0, 0], 2);
-  p.caja(M.balasto(), 6, L, 0.2, [0, -L / 2 + 1, 0]);
-  for (const s of [-1, 1]) p.caja(M.hierroClaro(), 0.055, L, 0.15, [s * 0.7175, -L / 2 + 1, 0.15]);
-  return p.grupo(22, {tipo: 'tunel'});
-};
-
-/**
  * Estación de Liverpool Road (Mánchester, 1830): término del Liverpool–Manchester, la estación de pasajeros más antigua
  * conservada. Casa de dos plantas de ladrillo de estilo georgiano con planta baja de piedra, sobre la vía elevada, y el
  * almacén de 1830 al lado. Medidas aproximadas sobre la foto de referencia; protegida por Historic England.
@@ -1006,8 +966,8 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     sinonimos: ['john bull']},
   'loco-dewitt-clinton-1831': {nombre: 'DeWitt Clinton (1831)', nombre_en: 'DeWitt Clinton (1831)', periodo: [1831, 1835],
     tipo: 'locomotora', pais: 'USA', metros: [3.6, 1.9, 4.5], crear: dewittClinton,
-    fuente: 'The Henry Ford (réplica de 1893; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia',
-    url_fuente: 'https://www.thehenryford.org/', referencia: ref('dewitt-clinton.jpg', 'File:DeWitt Clinton.jpg', 'pendiente', 'pendiente'),
+    fuente: 'The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia',
+    url_fuente: 'https://www.thehenryford.org/', referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'),
     sinonimos: ['dewitt clinton', 'de witt clinton']},
   'loco-best-friend-1830': {nombre: 'Best Friend of Charleston (1830)', nombre_en: 'Best Friend of Charleston (1830)', periodo: [1830, 1831],
     tipo: 'locomotora', pais: 'USA', metros: [4.5, 1.8, 4.1], crear: bestFriend,
@@ -1023,14 +983,10 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     tipo: 'vagon', pais: 'GBR', metros: [2.7, 1.45, 2.2], crear: chaldron,
     fuente: 'Head of Steam – Darlington Railway Museum (ejemplar conservado); medido sobre la foto de referencia', url_fuente: 'https://www.head-of-steam.co.uk/',
     referencia: ref('locomotion.jpg', 'File:Locomotion No. 1..jpg', 'CC BY-SA 3.0', 'Chris55'), sinonimos: ['chaldron']},
-  'coche-1a-liverpool-manchester-1830': {nombre: 'Coche de 1.ª clase del Liverpool–Manchester (1830)', nombre_en: 'Liverpool & Manchester first-class coach (1830)',
-    periodo: [1830, 1845], tipo: 'coche', pais: 'GBR', metros: [4.6, 2.0, 2.8], crear: coche1aLM,
-    fuente: 'Science and Industry Museum, Mánchester (réplica); proporciones sobre la foto de referencia', url_fuente: 'https://www.scienceandindustrymuseum.org.uk/',
-    referencia: ref('coche-lm.jpg', 'File:L&MR first class coach.jpg', 'pendiente', 'pendiente'), sinonimos: ['coche liverpool manchester']},
   'coche-diligencia-mohawk-1831': {nombre: 'Coche diligencia del Mohawk & Hudson (1831)', nombre_en: 'Mohawk & Hudson stagecoach car (1831)',
     periodo: [1831, 1840], tipo: 'coche', pais: 'USA', metros: [3.0, 1.6, 2.2], crear: cocheDiligencia,
     fuente: 'The Henry Ford (réplica del tren DeWitt Clinton); proporciones sobre la foto de referencia', url_fuente: 'https://www.thehenryford.org/',
-    referencia: ref('dewitt-clinton.jpg', 'File:DeWitt Clinton.jpg', 'pendiente', 'pendiente'), sinonimos: []},
+    referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'), sinonimos: []},
   'via-placas-1804': {nombre: 'Vía de placas de fundición (tranvía, 1804)', nombre_en: 'Cast-iron plateway (1804)', periodo: [1800, 1830],
     tipo: 'via', pais: 'GBR', metros: [6, 3.2, 0.5], crear: via('placas'), serie: true,
     fuente: 'Penydarren / Merthyr Tramroad: placas en «L» de 3 ft sobre dados de piedra, 4 ft 4 in entre placas (NRM; réplica)',
@@ -1051,10 +1007,7 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     referencia: ref('sankey.jpg', 'File:Sankey Viaduct 3.jpg', 'CC BY-SA 4.0', 'Rodhullandemu'), sinonimos: ['sankey viaduct']},
   'trinchera-olive-mount-1830': {nombre: 'Trinchera de Olive Mount (1830)', nombre_en: 'Olive Mount cutting (1830)', periodo: [1830, 1870], tipo: 'trinchera', pais: 'GBR',
     metros: [60, 24, 21], crear: oliveMount, serie: true, fuente: 'Liverpool and Manchester Railway: ~ 2 millas, hasta 70 ft de hondo en arenisca (Science and Industry Museum); ensanchada en la década de 1870',
-    url_fuente: 'https://www.scienceandindustrymuseum.org.uk/', referencia: ref('olive-mount.jpg', 'File:Olive Mount Cutting (Percival Skelton).jpg', 'Dominio público', 'Percival Skelton (s. XIX)'), sinonimos: ['olive mount']},
-  'tunel-wapping-1829': {nombre: 'Túnel de Wapping (1829)', nombre_en: 'Wapping Tunnel (1829)', periodo: [1829, 1972], tipo: 'tunel', pais: 'GBR',
-    metros: [22, 22, 12.5], crear: wapping, fuente: 'Historic England; 2 250 yd de Edge Hill a Wapping, de cable (en servicio hasta 1972)', url_fuente: 'https://historicengland.org.uk/',
-    referencia: ref('wapping.jpg', 'File:Wapping Tunnel.jpg', 'pendiente', 'pendiente'), sinonimos: ['wapping tunnel']},
+    url_fuente: 'https://www.scienceandindustrymuseum.org.uk/', referencia: ref('olive-mount.jpg', 'File:Olive Mount cutting - 2014-02-09.JPG', 'CC BY-SA 3.0', 'Rept0n1x'), sinonimos: ['olive mount']},
   'estacion-liverpool-road-1830': {nombre: 'Estación de Liverpool Road (Mánchester, 1830)', nombre_en: 'Liverpool Road station (Manchester, 1830)', periodo: [1830, 1844],
     tipo: 'estacion', pais: 'GBR', metros: [50, 22, 14], crear: liverpoolRoad, fuente: 'Historic England (edificio protegido); medidas aproximadas sobre la foto', url_fuente: 'https://historicengland.org.uk/listing/the-list/results/?search=Liverpool+Road+Station',
     referencia: ref('liverpool-road.jpg', 'File:MOSI Liverpool Road Station 2346.JPG', 'CC BY-SA 3.0', 'autor en la ficha de Commons'), sinonimos: ['liverpool road']},
@@ -1063,7 +1016,7 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     url_fuente: 'https://www.loc.gov/pictures/search/?q=Thomas%20Viaduct%20HAER', referencia: ref('thomas.jpg', 'File:Thomas-viaduct-1.jpg', 'Dominio público', 'Edmund Barrett (HABS/HAER)'), sinonimos: ['thomas viaduct']},
   'viaducto-goltzschtal-1851': {nombre: 'Viaducto del Göltzschtal (1851)', nombre_en: 'Göltzsch Viaduct (1851)', periodo: [1851, 9999], tipo: 'puente', pais: 'DEU',
     metros: [574, 10, 80], crear: goltzsch, fuente: 'Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 pisos de arcos de ladrillo',
-    url_fuente: 'https://wahrzeichen.ingenieurbaukunst.de/', referencia: ref('goltzsch.jpg', 'File:Göltzschtalbrücke.jpg', 'pendiente', 'pendiente'), sinonimos: ['goltzschtalbrucke', 'göltzschtalbrücke']},
+    url_fuente: 'https://wahrzeichen.ingenieurbaukunst.de/', referencia: ref('goltzsch.jpg', 'File:Göltzschtalbrücke 2012.jpg', 'CC BY 3.0', 'UlrichAAB'), sinonimos: ['goltzschtalbrucke', 'göltzschtalbrücke']},
 } as Record<string, PiezaFerro>).map(([k, v]) => [k, {...v, grupo: v.periodo[0] >= 1847 ? GRUPO_FERRO_2 : GRUPO_FERRO_1, crear: nueva(v.crear)}]));
 
 /** ¿Puede salir esta pieza en un proyecto del año `anio`? */

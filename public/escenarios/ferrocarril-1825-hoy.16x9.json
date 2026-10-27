@@ -1,0 +1,970 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-ferrocarril-1825-hoy-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "El ferrocarril de 1825 a hoy · Horizontal",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 55,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "archivo": 0.35
+ },
+ "fuente": "Fronteras: historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · Natural Earth 10m railroads",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    -2.3,
+    53.2
+   ],
+   "zoom": 5.3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 6.99,
+   "centro": [
+    -2.3,
+    53.2
+   ],
+   "zoom": 5.615,
+   "rumbo": -5.24,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 7,
+   "centro": [
+    12.2,
+    50.6
+   ],
+   "zoom": 6.44,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 12.99,
+   "centro": [
+    12.2,
+    50.6
+   ],
+   "zoom": 6.799,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 13,
+   "centro": [
+    -96,
+    39
+   ],
+   "zoom": 3.5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 17.99,
+   "centro": [
+    -96,
+    39
+   ],
+   "zoom": 3.725,
+   "rumbo": -3.74,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 18,
+   "centro": [
+    -95,
+    39
+   ],
+   "zoom": 2.9,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 22.99,
+   "centro": [
+    -95,
+    39
+   ],
+   "zoom": 3.125,
+   "rumbo": 11.26,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 23,
+   "centro": [
+    120,
+    52
+   ],
+   "zoom": 3.3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.99,
+   "centro": [
+    120,
+    52
+   ],
+   "zoom": 3.57,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 29,
+   "centro": [
+    137.5,
+    35.3
+   ],
+   "zoom": 6.2,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 34.99,
+   "centro": [
+    137.5,
+    35.3
+   ],
+   "zoom": 6.47,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 35,
+   "centro": [
+    3.6,
+    47.3
+   ],
+   "zoom": 6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 40.99,
+   "centro": [
+    3.6,
+    47.3
+   ],
+   "zoom": 6.27,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k14",
+   "t": 41,
+   "centro": [
+    116.8,
+    39.5
+   ],
+   "zoom": 7,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k15",
+   "t": 46.99,
+   "centro": [
+    116.8,
+    39.5
+   ],
+   "zoom": 7.27,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k16",
+   "t": 47,
+   "centro": [
+    40,
+    30
+   ],
+   "zoom": 1.9,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k17",
+   "t": 54,
+   "centro": [
+    40,
+    30
+   ],
+   "zoom": 1.7,
+   "rumbo": 5.25,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e018k",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1846",
+   "anio": 1846,
+   "fundido": 1.5,
+   "fronteras": 1815
+  },
+  {
+   "id": "e018l",
+   "desde": 0.4,
+   "hasta": 6.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El ferrocarril de 1825 a hoy",
+   "subtitulo": "Dos siglos sobre raíles",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e018m",
+   "desde": 1,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e018n",
+   "desde": 0.4,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1825–1846",
+   "texto": "1825–1846",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018o",
+   "desde": 7,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1851",
+   "texto": "1851",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018p",
+   "desde": 13,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1850–1869",
+   "texto": "1850–1869",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018q",
+   "desde": 18,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1880–1911",
+   "texto": "1880–1911",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018r",
+   "desde": 23,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1916",
+   "texto": "1916",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018s",
+   "desde": 29,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1964",
+   "texto": "1964",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018t",
+   "desde": 35,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1981",
+   "texto": "1981",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018u",
+   "desde": 41,
+   "hasta": 47,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2008",
+   "texto": "2008",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018v",
+   "desde": 47,
+   "hasta": 54,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha HOY",
+   "texto": "HOY",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018w",
+   "desde": 0.8,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1846,
+    "categorias": [
+     "GBR"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 3,
+   "direccion": 180,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e018x",
+   "desde": 2,
+   "hasta": 7,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Rocket (Stephenson, 1829)",
+   "en": [
+    -2.79,
+    53.47
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-rocket-1829",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 100
+  },
+  {
+   "id": "e018y",
+   "desde": 7,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1851",
+   "anio": 1851,
+   "fundido": 1.5,
+   "fronteras": 1815
+  },
+  {
+   "id": "e018z",
+   "desde": 7.6,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Viaducto del Göltzschtal (1851)",
+   "en": [
+    12.24,
+    50.62
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "viaducto-goltzschtal-1851",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 20
+  },
+  {
+   "id": "e0190",
+   "desde": 8,
+   "hasta": 13,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Göltzschtal · 1851",
+   "en": [
+    12.24,
+    50.35
+   ],
+   "texto": "Göltzschtal · 1851",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0191",
+   "desde": 13,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1869",
+   "anio": 1869,
+   "fundido": 1.5,
+   "fronteras": 1880
+  },
+  {
+   "id": "e0192",
+   "desde": 13.2,
+   "hasta": 15,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1850
+   },
+   "estilo": {
+    "grosor": 1.6
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0193",
+   "desde": 15,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1860
+   },
+   "estilo": {
+    "grosor": 1.6
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0194",
+   "desde": 17,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1869
+   },
+   "estilo": {
+    "grosor": 1.6
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0195",
+   "desde": 13.05,
+   "hasta": 15.55,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Promontory Summit · 10 may. 1869",
+   "en": [
+    -112.551,
+    41.618
+   ],
+   "texto": "Promontory Summit · 10 may. 1869",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0196",
+   "desde": 18,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1911",
+   "anio": 1911,
+   "fundido": 1.5,
+   "fronteras": 1914
+  },
+  {
+   "id": "e0197",
+   "desde": 18,
+   "hasta": 20.5,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1890
+   },
+   "estilo": {
+    "grosor": 1.4
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0198",
+   "desde": 20.5,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1911
+   },
+   "estilo": {
+    "grosor": 1.4
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0199",
+   "desde": 23,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1916",
+   "anio": 1916,
+   "fundido": 1.5,
+   "fronteras": 1914
+  },
+  {
+   "id": "e019a",
+   "desde": 23.6,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "en": [
+    135.04,
+    48.52
+   ],
+   "texto": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019b",
+   "desde": 24.4,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Sin trazado libre fechado: solo el hito",
+   "en": [
+    104,
+    47.5
+   ],
+   "texto": "Sin trazado libre fechado: solo el hito",
+   "tamano": 14,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019c",
+   "desde": 29,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1964",
+   "anio": 1964,
+   "fundido": 1.5,
+   "fronteras": 1960
+  },
+  {
+   "id": "e019d",
+   "desde": 29.6,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Tokio",
+   "en": [
+    139.767,
+    35.681
+   ],
+   "texto": "Tokio",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019e",
+   "desde": 29.9,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Shin-Ōsaka",
+   "en": [
+    135.5,
+    34.733
+   ],
+   "texto": "Shin-Ōsaka",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019f",
+   "desde": 30.4,
+   "hasta": 35,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Tōkaidō Shinkansen · 1 oct. 1964",
+   "en": [
+    137.6,
+    34.1
+   ],
+   "texto": "Tōkaidō Shinkansen · 1 oct. 1964",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019g",
+   "desde": 35,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1981",
+   "anio": 1981,
+   "fundido": 1.5,
+   "fronteras": 1960
+  },
+  {
+   "id": "e019h",
+   "desde": 35.6,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "París",
+   "en": [
+    2.373,
+    48.845
+   ],
+   "texto": "París",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019i",
+   "desde": 35.9,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Lyon",
+   "en": [
+    4.826,
+    45.761
+   ],
+   "texto": "Lyon",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019j",
+   "desde": 36.4,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "TGV Sud-Est · 27 sept. 1981",
+   "en": [
+    5.6,
+    47.3
+   ],
+   "texto": "TGV Sud-Est · 27 sept. 1981",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019k",
+   "desde": 41,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2008",
+   "anio": 2008,
+   "fundido": 1.5
+  },
+  {
+   "id": "e019l",
+   "desde": 41.6,
+   "hasta": 47,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Pekín",
+   "en": [
+    116.379,
+    39.865
+   ],
+   "texto": "Pekín",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019m",
+   "desde": 41.9,
+   "hasta": 47,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Tianjin",
+   "en": [
+    117.21,
+    39.136
+   ],
+   "texto": "Tianjin",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019n",
+   "desde": 42.4,
+   "hasta": 47,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Pekín–Tianjin · 1 ago. 2008",
+   "en": [
+    116.8,
+    38.6
+   ],
+   "texto": "Pekín–Tianjin · 1 ago. 2008",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019o",
+   "desde": 47,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2026",
+   "anio": 2026,
+   "fundido": 1.5
+  },
+  {
+   "id": "e019p",
+   "desde": 47.2,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles",
+   "capa": "ferrocarriles",
+   "color": "#3B2416",
+   "opacidad": 0.9,
+   "estilo": {
+    "grosor": 1.2
+   },
+   "revela": 2.5,
+   "direccion": 90,
+   "credito": "Natural Earth 10m railroads",
+   "fundido": 0.6
+  },
+  {
+   "id": "e019q",
+   "desde": 49,
+   "hasta": 53.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Hoy",
+   "subtitulo": "La red ferroviaria mundial (Natural Earth)",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 7,
+   "texto": "1825–1846: Gran Bretaña tiende la primera red. Entre 1825 y 1846, Gran Bretaña tiende la primera red de ferrocarriles del mundo."
+  },
+  {
+   "desde": 7,
+   "hasta": 13,
+   "texto": "1851: el viaducto del Göltzschtal (Sajonia). En 1851, Sajonia termina el mayor puente de ladrillo del mundo, el viaducto del Göltzschtal."
+  },
+  {
+   "desde": 13,
+   "hasta": 18,
+   "texto": "EE. UU., 1850–1869: 1869, Promontory Summit. En Estados Unidos la red cruza el continente: el 10 de mayo de 1869 se une el primer transcontinental en Promontory Summit."
+  },
+  {
+   "desde": 18,
+   "hasta": 23,
+   "texto": "EE. UU., 1880–1911: la red más densa del mundo. Hacia 1911 la red cubre todo el país."
+  },
+  {
+   "desde": 23,
+   "hasta": 29,
+   "texto": "1916: el Transiberiano completa su ruta por Rusia. En 1916 el puente del Amur en Jabárovsk completa el Transiberiano por territorio ruso."
+  },
+  {
+   "desde": 29,
+   "hasta": 35,
+   "texto": "1964: Tōkaidō Shinkansen. El 1 de octubre de 1964 Japón inaugura el Shinkansen entre Tokio y Osaka: nace la alta velocidad."
+  },
+  {
+   "desde": 35,
+   "hasta": 41,
+   "texto": "1981: TGV París–Lyon. En 1981 Francia abre el TGV entre París y Lyon."
+  },
+  {
+   "desde": 41,
+   "hasta": 47,
+   "texto": "2008: Pekín–Tianjin. En 2008 China abre la línea Pekín–Tianjin, la primera de su red de alta velocidad."
+  },
+  {
+   "desde": 47,
+   "hasta": 54,
+   "texto": "Hoy: la red ferroviaria mundial. Hoy los raíles cubren todos los continentes habitados."
+  }
+ ]
+}

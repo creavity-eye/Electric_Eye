@@ -1,0 +1,643 @@
+{
+ "id": "ferrocarril-1825-hoy",
+ "numero": 20,
+ "titulo": "El ferrocarril de 1825 a hoy",
+ "subtitulo": "Dos siglos sobre raíles",
+ "tesis": "De la primera línea pública en Inglaterra a la alta velocidad china: el ferrocarril cruzó continentes en el siglo XIX y volvió a reinventarse con la alta velocidad desde 1964.",
+ "paleta": {
+  "occidente": "Reino Unido",
+  "adversario": "Estados alemanes",
+  "occidente_aliado": "Estados Unidos",
+  "bloque": "Ferrocarril"
+ },
+ "colores": {
+  "occidente": "#1F4B8E",
+  "adversario": "#E29D64",
+  "occidente_aliado": "#4F7DBA",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Fronteras: historical-basemaps / Natural Earth",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 55,
+  "inclinacion": 58,
+  "fuente": "Fronteras: historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · Natural Earth 10m railroads",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 7,
+    "tipo": "establecer",
+    "cuenta": "1825–1846: Gran Bretaña tiende la primera red.",
+    "locucion": "Entre 1825 y 1846, Gran Bretaña tiende la primera red de ferrocarriles del mundo.",
+    "camara": {
+     "centro": [
+      -2.3,
+      53.2
+     ],
+     "zoom": [
+      5.3,
+      5.615
+     ],
+     "rumbo": [
+      0,
+      -5.24
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.0 s · epoca: 1846",
+     "0.4 s · titulo: El ferrocarril de 1825 a hoy",
+     "1.0 s · leyenda: ",
+     "0.4 s · fecha: 1825–1846",
+     "0.8 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "2.0 s · modelo (occidente): 1830"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 7,
+    "hasta": 13,
+    "tipo": "acercar",
+    "cuenta": "1851: el viaducto del Göltzschtal (Sajonia).",
+    "locucion": "En 1851, Sajonia termina el mayor puente de ladrillo del mundo, el viaducto del Göltzschtal.",
+    "camara": {
+     "centro": [
+      12.2,
+      50.6
+     ],
+     "zoom": [
+      6.44,
+      6.799
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "7.0 s · fecha: 1851",
+     "7.0 s · epoca: 1851",
+     "7.6 s · modelo (adversario): 1851",
+     "8.0 s · texto: Göltzschtal · 1851"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 13,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "EE. UU., 1850–1869: 1869, Promontory Summit.",
+    "locucion": "En Estados Unidos la red cruza el continente: el 10 de mayo de 1869 se une el primer transcontinental en Promontory Summit.",
+    "camara": {
+     "centro": [
+      -96,
+      39
+     ],
+     "zoom": [
+      3.5,
+      3.725
+     ],
+     "rumbo": [
+      0,
+      -3.74
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "13.0 s · fecha: 1850–1869",
+     "13.0 s · epoca: 1869",
+     "13.2 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "15.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "17.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "16.4 s · pin (bloque): Promontory Summit · 10 may. 1869"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "EE. UU., 1880–1911: la red más densa del mundo.",
+    "locucion": "Hacia 1911 la red cubre todo el país.",
+    "camara": {
+     "centro": [
+      -95,
+      39
+     ],
+     "zoom": [
+      2.9,
+      3.125
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1880–1911",
+     "18.0 s · epoca: 1911",
+     "18.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "20.5 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "1916: el Transiberiano completa su ruta por Rusia.",
+    "locucion": "En 1916 el puente del Amur en Jabárovsk completa el Transiberiano por territorio ruso.",
+    "camara": {
+     "centro": [
+      120,
+      52
+     ],
+     "zoom": [
+      3.3,
+      3.57
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 1916",
+     "23.0 s · epoca: 1916",
+     "23.6 s · pin (bloque): Jabárovsk · puente del Amur, 5 oct. 1916",
+     "24.4 s · texto: Sin trazado libre fechado: solo el hito"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "1964: Tōkaidō Shinkansen.",
+    "locucion": "El 1 de octubre de 1964 Japón inaugura el Shinkansen entre Tokio y Osaka: nace la alta velocidad.",
+    "camara": {
+     "centro": [
+      137.5,
+      35.3
+     ],
+     "zoom": [
+      6.2,
+      6.47
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1964",
+     "29.0 s · epoca: 1964",
+     "29.6 s · pin (bloque): Tokio",
+     "29.9 s · pin (bloque): Shin-Ōsaka",
+     "30.4 s · texto: Tōkaidō Shinkansen · 1 oct. 1964"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 41,
+    "tipo": "establecer",
+    "cuenta": "1981: TGV París–Lyon.",
+    "locucion": "En 1981 Francia abre el TGV entre París y Lyon.",
+    "camara": {
+     "centro": [
+      3.6,
+      47.3
+     ],
+     "zoom": [
+      6,
+      6.27
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "35.0 s · fecha: 1981",
+     "35.0 s · epoca: 1981",
+     "35.6 s · pin (bloque): París",
+     "35.9 s · pin (bloque): Lyon",
+     "36.4 s · texto: TGV Sud-Est · 27 sept. 1981"
+    ]
+   },
+   {
+    "n": 8,
+    "desde": 41,
+    "hasta": 47,
+    "tipo": "establecer",
+    "cuenta": "2008: Pekín–Tianjin.",
+    "locucion": "En 2008 China abre la línea Pekín–Tianjin, la primera de su red de alta velocidad.",
+    "camara": {
+     "centro": [
+      116.8,
+      39.5
+     ],
+     "zoom": [
+      7,
+      7.27
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "41.0 s · fecha: 2008",
+     "41.0 s · epoca: 2008",
+     "41.6 s · pin (bloque): Pekín",
+     "41.9 s · pin (bloque): Tianjin",
+     "42.4 s · texto: Pekín–Tianjin · 1 ago. 2008"
+    ]
+   },
+   {
+    "n": 9,
+    "desde": 47,
+    "hasta": 55,
+    "tipo": "alejar",
+    "cuenta": "Hoy: la red ferroviaria mundial.",
+    "locucion": "Hoy los raíles cubren todos los continentes habitados.",
+    "camara": {
+     "centro": [
+      40,
+      30
+     ],
+     "zoom": [
+      1.9,
+      1.7
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "47.0 s · fecha: HOY",
+     "47.0 s · epoca: 2026",
+     "47.2 s · capa (#3B2416): ferrocarriles",
+     "49.0 s · titulo: Hoy"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 7 s: ir de zoom 6.4 a 6.8 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (6.44 → 6.8). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 6.4.",
+   "Línea de fuente de 155 caracteres: va en dos líneas."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 55,
+  "inclinacion": 55,
+  "fuente": "historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · Natural Earth 10m railroads",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 7,
+    "tipo": "establecer",
+    "cuenta": "1825–1846: Gran Bretaña tiende la primera red.",
+    "locucion": "Entre 1825 y 1846, Gran Bretaña tiende la primera red de ferrocarriles del mundo.",
+    "camara": {
+     "centro": [
+      -2.3,
+      53.2
+     ],
+     "zoom": [
+      4.9,
+      5.215
+     ],
+     "rumbo": [
+      0,
+      -5.24
+     ],
+     "inclinacion": 55,
+     "corte": false
+    },
+    "elementos": [
+     "0.0 s · epoca: 1846",
+     "0.4 s · titulo: El ferrocarril de 1825 a hoy",
+     "1.0 s · leyenda: ",
+     "0.4 s · fecha: 1825–1846",
+     "0.8 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "2.0 s · modelo (occidente): 1830"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 7,
+    "hasta": 13,
+    "tipo": "acercar",
+    "cuenta": "1851: el viaducto del Göltzschtal (Sajonia).",
+    "locucion": "En 1851, Sajonia termina el mayor puente de ladrillo del mundo, el viaducto del Göltzschtal.",
+    "camara": {
+     "centro": [
+      12.2,
+      50.6
+     ],
+     "zoom": [
+      5.64,
+      5.999
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "7.0 s · fecha: 1851",
+     "7.0 s · epoca: 1851",
+     "7.6 s · modelo (adversario): 1851",
+     "8.0 s · texto: Göltzschtal · 1851"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 13,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "EE. UU., 1850–1869: 1869, Promontory Summit.",
+    "locucion": "En Estados Unidos la red cruza el continente: el 10 de mayo de 1869 se une el primer transcontinental en Promontory Summit.",
+    "camara": {
+     "centro": [
+      -96,
+      39
+     ],
+     "zoom": [
+      2.7,
+      2.925
+     ],
+     "rumbo": [
+      0,
+      -3.74
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "13.0 s · fecha: 1850–1869",
+     "13.0 s · epoca: 1869",
+     "13.2 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "15.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "17.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "16.4 s · pin (bloque): Promontory Summit · 10 may. 1869"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 23,
+    "tipo": "establecer",
+    "cuenta": "EE. UU., 1880–1911: la red más densa del mundo.",
+    "locucion": "Hacia 1911 la red cubre todo el país.",
+    "camara": {
+     "centro": [
+      -95,
+      39
+     ],
+     "zoom": [
+      2.3,
+      2.525
+     ],
+     "rumbo": [
+      15,
+      11.26
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1880–1911",
+     "18.0 s · epoca: 1911",
+     "18.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
+     "20.5 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 23,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "1916: el Transiberiano completa su ruta por Rusia.",
+    "locucion": "En 1916 el puente del Amur en Jabárovsk completa el Transiberiano por territorio ruso.",
+    "camara": {
+     "centro": [
+      120,
+      52
+     ],
+     "zoom": [
+      2.8,
+      3.07
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "23.0 s · fecha: 1916",
+     "23.0 s · epoca: 1916",
+     "23.6 s · pin (bloque): Jabárovsk · puente del Amur, 5 oct. 1916",
+     "24.4 s · texto: Sin trazado libre fechado: solo el hito"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 35,
+    "tipo": "establecer",
+    "cuenta": "1964: Tōkaidō Shinkansen.",
+    "locucion": "El 1 de octubre de 1964 Japón inaugura el Shinkansen entre Tokio y Osaka: nace la alta velocidad.",
+    "camara": {
+     "centro": [
+      137.5,
+      35.3
+     ],
+     "zoom": [
+      5.6,
+      5.87
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1964",
+     "29.0 s · epoca: 1964",
+     "29.6 s · pin (bloque): Tokio",
+     "29.9 s · pin (bloque): Shin-Ōsaka",
+     "30.4 s · texto: Tōkaidō Shinkansen · 1 oct. 1964"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 35,
+    "hasta": 41,
+    "tipo": "establecer",
+    "cuenta": "1981: TGV París–Lyon.",
+    "locucion": "En 1981 Francia abre el TGV entre París y Lyon.",
+    "camara": {
+     "centro": [
+      3.6,
+      47.3
+     ],
+     "zoom": [
+      5.4,
+      5.67
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "35.0 s · fecha: 1981",
+     "35.0 s · epoca: 1981",
+     "35.6 s · pin (bloque): París",
+     "35.9 s · pin (bloque): Lyon",
+     "36.4 s · texto: TGV Sud-Est · 27 sept. 1981"
+    ]
+   },
+   {
+    "n": 8,
+    "desde": 41,
+    "hasta": 47,
+    "tipo": "establecer",
+    "cuenta": "2008: Pekín–Tianjin.",
+    "locucion": "En 2008 China abre la línea Pekín–Tianjin, la primera de su red de alta velocidad.",
+    "camara": {
+     "centro": [
+      116.8,
+      39.5
+     ],
+     "zoom": [
+      6.4,
+      6.67
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "41.0 s · fecha: 2008",
+     "41.0 s · epoca: 2008",
+     "41.6 s · pin (bloque): Pekín",
+     "41.9 s · pin (bloque): Tianjin",
+     "42.4 s · texto: Pekín–Tianjin · 1 ago. 2008"
+    ]
+   },
+   {
+    "n": 9,
+    "desde": 47,
+    "hasta": 55,
+    "tipo": "alejar",
+    "cuenta": "Hoy: la red ferroviaria mundial.",
+    "locucion": "Hoy los raíles cubren todos los continentes habitados.",
+    "camara": {
+     "centro": [
+      40,
+      30
+     ],
+     "zoom": [
+      1.2,
+      1.1
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "47.0 s · fecha: HOY",
+     "47.0 s · epoca: 2026",
+     "47.2 s · capa (#3B2416): ferrocarriles",
+     "49.0 s · titulo: Hoy"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 7 s: ir de zoom 5.6 a 6 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (5.64 → 6). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 5.6.",
+   "Línea de fuente de 144 caracteres: va en dos líneas.",
+   "Reencuadre 9:16 de 4 plano(s): 13 s (zoom 0, 160 px), 23 s (zoom -0.95, 21 px), 29 s (zoom -0.9, 14 px), 35 s (zoom -0.3, 29 px).",
+   "Reel: 9 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 9 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 3 plano(s) recentrados con el sujeto visto en vertical."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Planos centrados en cada hito; rótulos a 11–12 px."
+ ],
+ "hechos_inciertos": [
+  "Fronteras: 1846 y 1851 con la instantánea de 1815; 1869 con la de 1880; 1911–1916 con la de 1914; 1964 y 1981 con la de 1960 (historical-basemaps).",
+  "Líneas dibujadas solo donde hay datos libres fechados: Gran Bretaña 1825–1846 (red de 1851, UK Data Service 852991, CC BY) y EE. UU. 1826–1911 (J. Atack). Las instantáneas británicas de 1861 y 1881 tienen licencia de usuario final (UKDA EUL), no libre.",
+  "Transiberiano, Shinkansen, TGV y Pekín–Tianjin: sin trazado libre fechado accesible (OpenStreetMap, ODbL, no respondió); solo los hitos y sus extremos.",
+  "Transiberiano: 5-10-1916 es la fecha de apertura del puente de Jabárovsk que dan las fuentes consultadas; no aclaran el calendario (juliano o gregoriano).",
+  "Hoy: Natural Earth 10m railroads (dominio público), red principal; no es exhaustiva."
+ ],
+ "datos_que_faltan": [
+  "SIG libre fechado de las redes europeas (Francia, Alemania, Rusia) y de Asia; trazados de alta velocidad de OSM con fecha de apertura."
+ ],
+ "verificacion": [
+  {
+   "dato": "Promontory Summit: 10-5-1869",
+   "fuente": "National Park Service (Golden Spike NHP)"
+  },
+  {
+   "dato": "Puente de Jabárovsk: 5-10-1916",
+   "fuente": "Structurae / Khabarovsk Bridge"
+  },
+  {
+   "dato": "Tōkaidō Shinkansen: 1-10-1964",
+   "fuente": "JR Central"
+  },
+  {
+   "dato": "TGV Sud-Est: 27-9-1981",
+   "fuente": "SNCF"
+  },
+  {
+   "dato": "Pekín–Tianjin: 1-8-2008",
+   "fuente": "China State Railway Group"
+  },
+  {
+   "dato": "Red de EE. UU. por año",
+   "fuente": "J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt)"
+  }
+ ]
+}

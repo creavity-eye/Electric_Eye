@@ -18907,6 +18907,693 @@
    "sinonimos": []
   },
   {
+   "clave": "loco-penydarren-1804",
+   "nombre": "Locomotora de Penydarren (Trevithick, 1804)",
+   "nombre_en": "Penydarren locomotive (Trevithick, 1804)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 4,8 × 2,3 × 3,9 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 4.8 × 2.3 × 3.9 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    4.8,
+    2.3,
+    3.9
+   ],
+   "tam": 0.52,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1804–1804",
+   "periodo": [
+    1804,
+    1804
+   ],
+   "fuente": "National Railway Museum (réplica de 1981 de la locomotora de 1804); proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Penydarren_replica_at_NRM_01.jpg (CC BY-SA 4.0)",
+   "sinonimos": [
+    "penydarren",
+    "trevithick"
+   ]
+  },
+  {
+   "clave": "loco-puffing-billy-1813",
+   "nombre": "Puffing Billy (Hedley, 1813)",
+   "nombre_en": "Puffing Billy (Hedley, 1813)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 4,9 × 1,9 × 4,3 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 4.9 × 1.9 × 4.3 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    4.9,
+    1.9,
+    4.3
+   ],
+   "tam": 0.52,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1813–1862",
+   "periodo": [
+    1813,
+    1862
+   ],
+   "fuente": "Science Museum Group (ruedas de 39 in); resto medido sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Puffing_Billy_1813.jpg (Dominio público)",
+   "sinonimos": [
+    "puffing billy",
+    "wylam"
+   ]
+  },
+  {
+   "clave": "loco-locomotion-1825",
+   "nombre": "Locomotion No. 1 (1825)",
+   "nombre_en": "Locomotion No. 1 (1825)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 4 × 1,9 × 4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 4 × 1.9 × 4 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    4,
+    1.85,
+    4
+   ],
+   "tam": 0.49,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1825–1841",
+   "periodo": [
+    1825,
+    1841
+   ],
+   "fuente": "Head of Steam – Darlington Railway Museum / NRM (0-4-0, ruedas de 4 ft); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "locomotion",
+    "locomotion no 1"
+   ]
+  },
+  {
+   "clave": "loco-rocket-1829",
+   "nombre": "Rocket (Stephenson, 1829)",
+   "nombre_en": "Stephenson's Rocket (1829)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 6,6 × 1,9 × 4,6 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 6.6 × 1.9 × 4.6 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6.6,
+    1.9,
+    4.6
+   ],
+   "tam": 0.57,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1829–1840",
+   "periodo": [
+    1829,
+    1840
+   ],
+   "fuente": "Science Museum Group (ruedas de 4 ft 8½ in y 2 ft 6 in, caldera de 6 ft × 3 ft 4 in); colores de la réplica de 1931 (MSI Chicago) · Ref.: https://commons.wikimedia.org/wiki/File:Robert_Stephenson_locomotive,_1931_replica_of_1829_original,_view_1_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06584.JPG (CC0)",
+   "sinonimos": [
+    "rocket",
+    "stephensons rocket",
+    "cohete"
+   ]
+  },
+  {
+   "clave": "loco-planet-1830",
+   "nombre": "Planet (Stephenson, 1830)",
+   "nombre_en": "Planet (Stephenson, 1830)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 4,4 × 1,9 × 3,7 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 4.4 × 1.9 × 3.7 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    4.4,
+    1.9,
+    3.7
+   ],
+   "tam": 0.51,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1830–1841",
+   "periodo": [
+    1830,
+    1841
+   ],
+   "fuente": "Science and Industry Museum, Mánchester (réplica de 1992; 2-2-0, motrices de 5 ft); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Planet_Locomotive_Replica_-_September_2012.jpg (CC BY 2.0)",
+   "sinonimos": [
+    "planet"
+   ]
+  },
+  {
+   "clave": "loco-john-bull-1831",
+   "nombre": "John Bull (1831)",
+   "nombre_en": "John Bull (1831)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 5,9 × 2 × 3,8 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 5.9 × 2 × 3.8 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    5.9,
+    2,
+    3.8
+   ],
+   "tam": 0.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1833–1866",
+   "periodo": [
+    1833,
+    1866
+   ],
+   "fuente": "Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:John_Bull_locomotive_at_the_National_Museum_of_American_History_in_Washington,_DC._-_January_2009.jpg (CC BY 2.0)",
+   "sinonimos": [
+    "john bull"
+   ]
+  },
+  {
+   "clave": "loco-dewitt-clinton-1831",
+   "nombre": "DeWitt Clinton (1831)",
+   "nombre_en": "DeWitt Clinton (1831)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 3,6 × 1,9 × 4,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 3.6 × 1.9 × 4.5 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    3.6,
+    1.9,
+    4.5
+   ],
+   "tam": 0.51,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1831–1835",
+   "periodo": [
+    1831,
+    1835
+   ],
+   "fuente": "The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
+   "sinonimos": [
+    "dewitt clinton",
+    "de witt clinton"
+   ]
+  },
+  {
+   "clave": "loco-best-friend-1830",
+   "nombre": "Best Friend of Charleston (1830)",
+   "nombre_en": "Best Friend of Charleston (1830)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 4,5 × 1,8 × 4,1 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 4.5 × 1.8 × 4.1 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    4.5,
+    1.8,
+    4.1
+   ],
+   "tam": 0.51,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1830–1831",
+   "periodo": [
+    1830,
+    1831
+   ],
+   "fuente": "Alzado de A. Sinclair, «Development of the Locomotive Engine» (1907, dominio público); medido sobre la lámina · Ref.: https://commons.wikimedia.org/wiki/File:Best_Friend_of_Charleston_-_left_side_elevation.png (Dominio público)",
+   "sinonimos": [
+    "best friend of charleston",
+    "best friend"
+   ]
+  },
+  {
+   "clave": "loco-adler-1835",
+   "nombre": "Adler (Núremberg–Fürth, 1835)",
+   "nombre_en": "Adler (Nuremberg–Fürth, 1835)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Alemania; 7,6 × 1,9 × 3,9 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from Germany; 7.6 × 1.9 × 3.9 m (length × width × height).",
+   "origen": "DEU",
+   "paises": [
+    "DEU"
+   ],
+   "metros": [
+    7.62,
+    1.9,
+    3.9
+   ],
+   "tam": 0.6,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1835–1857",
+   "periodo": [
+    1835,
+    1857
+   ],
+   "fuente": "DB Museum Núremberg (2-2-2; motrices 1 371 mm, portadoras 914 mm; 7,62 m con ténder); colores de la réplica del museo · Ref.: https://commons.wikimedia.org/wiki/File:DB_Museum_Nuernberg,_Adler_01_11.jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "adler",
+    "aguila"
+   ]
+  },
+  {
+   "clave": "vagon-chaldron-1825",
+   "nombre": "Vagón de carbón «chaldron» (S&DR, 1825)",
+   "nombre_en": "Chaldron coal wagon (S&DR, 1825)",
+   "familia": "civil",
+   "tipo": "vagon",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 2,7 × 1,4 × 2,2 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 2.7 × 1.4 × 2.2 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    2.7,
+    1.45,
+    2.2
+   ],
+   "tam": 0.44,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1825–1870",
+   "periodo": [
+    1825,
+    1870
+   ],
+   "fuente": "Head of Steam – Darlington Railway Museum (ejemplar conservado); medido sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "chaldron"
+   ]
+  },
+  {
+   "clave": "coche-diligencia-mohawk-1831",
+   "nombre": "Coche diligencia del Mohawk & Hudson (1831)",
+   "nombre_en": "Mohawk & Hudson stagecoach car (1831)",
+   "familia": "civil",
+   "tipo": "coche",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 3 × 1,6 × 2,2 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 3 × 1.6 × 2.2 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    3,
+    1.6,
+    2.2
+   ],
+   "tam": 0.45,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1831–1840",
+   "periodo": [
+    1831,
+    1840
+   ],
+   "fuente": "The Henry Ford (réplica del tren DeWitt Clinton); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
+   "sinonimos": []
+  },
+  {
+   "clave": "via-placas-1804",
+   "nombre": "Vía de placas de fundición (tranvía, 1804)",
+   "nombre_en": "Cast-iron plateway (1804)",
+   "familia": "civil",
+   "tipo": "via",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 6 × 3,2 × 0,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 6 × 3.2 × 0.5 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6,
+    3.2,
+    0.5
+   ],
+   "tam": 0.56,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1800–1830",
+   "periodo": [
+    1800,
+    1830
+   ],
+   "fuente": "Penydarren / Merthyr Tramroad: placas en «L» de 3 ft sobre dados de piedra, 4 ft 4 in entre placas (NRM; réplica) · Ref.: https://commons.wikimedia.org/wiki/File:Penydarren_replica_at_NRM_01.jpg (CC BY-SA 4.0)",
+   "sinonimos": [
+    "plateway"
+   ]
+  },
+  {
+   "clave": "via-vientre-pez-1825",
+   "nombre": "Vía de 1825–1835: carril de vientre de pez sobre bloques de piedra",
+   "nombre_en": "Fish-bellied wrought-iron rail on stone blocks (1825–1835)",
+   "familia": "civil",
+   "tipo": "via",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 6 × 3,2 × 0,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 6 × 3.2 × 0.5 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6,
+    3.2,
+    0.5
+   ],
+   "tam": 0.56,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1825–1840",
+   "periodo": [
+    1825,
+    1840
+   ],
+   "fuente": "Carril de hierro forjado de vientre de pez (patente de J. Birkinshaw, 1820) en tramos de 3 ft entre bloques, ancho 4 ft 8½ in (S&DR, L&MR); Science Museum Group · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "via 1825"
+   ]
+  },
+  {
+   "clave": "via-doble-cabeza-1840",
+   "nombre": "Vía de 1838–1860: carril de doble cabeza en cojinetes sobre traviesas de madera",
+   "nombre_en": "Double-headed rail in chairs on timber sleepers (1838–1860)",
+   "familia": "civil",
+   "tipo": "via",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 6 × 3,2 × 0,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 6 × 3.2 × 0.5 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6,
+    3.2,
+    0.5
+   ],
+   "tam": 0.56,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1837–1865",
+   "periodo": [
+    1837,
+    1865
+   ],
+   "fuente": "Carril de doble cabeza de J. Locke (Grand Junction, 1837) en cojinetes de fundición con cuñas de madera; ancho normal de la Gauge Act de 1846 · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "via 1840"
+   ]
+  },
+  {
+   "clave": "puente-skerne-1825",
+   "nombre": "Puente del Skerne (1825)",
+   "nombre_en": "Skerne Bridge (1825)",
+   "familia": "civil",
+   "tipo": "puente",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 24 × 7,5 × 9,2 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 24 × 7.5 × 9.2 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    24,
+    7.5,
+    9.2
+   ],
+   "tam": 0.84,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1825",
+   "periodo": [
+    1825,
+    9999
+   ],
+   "fuente": "Historic England (edificio protegido); arco principal ~ 13 m · Ref.: https://commons.wikimedia.org/wiki/File:Skerne_Bridge,_Darlington,_October_2014_01.JPG (CC BY-SA 4.0)",
+   "sinonimos": [
+    "skerne bridge"
+   ]
+  },
+  {
+   "clave": "viaducto-sankey-1830",
+   "nombre": "Viaducto de Sankey (1830)",
+   "nombre_en": "Sankey Viaduct (1830)",
+   "familia": "civil",
+   "tipo": "puente",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 181 × 8,5 × 22,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 181 × 8.5 × 22.5 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    181,
+    8.5,
+    22.5
+   ],
+   "tam": 1.55,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1830",
+   "periodo": [
+    1830,
+    9999
+   ],
+   "fuente": "Historic England (edificio protegido): 9 arcos de 50 ft, ~ 70 ft de alto · Ref.: https://commons.wikimedia.org/wiki/File:Sankey_Viaduct_3.jpg (CC BY-SA 4.0)",
+   "sinonimos": [
+    "sankey viaduct"
+   ]
+  },
+  {
+   "clave": "trinchera-olive-mount-1830",
+   "nombre": "Trinchera de Olive Mount (1830)",
+   "nombre_en": "Olive Mount cutting (1830)",
+   "familia": "civil",
+   "tipo": "trinchera",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 60 × 24 × 21 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 60 × 24 × 21 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    60,
+    24,
+    21
+   ],
+   "tam": 1.11,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1830–1870",
+   "periodo": [
+    1830,
+    1870
+   ],
+   "fuente": "Liverpool and Manchester Railway: ~ 2 millas, hasta 70 ft de hondo en arenisca (Science and Industry Museum); ensanchada en la década de 1870 · Ref.: https://commons.wikimedia.org/wiki/File:Olive_Mount_cutting_-_2014-02-09.JPG (CC BY-SA 3.0)",
+   "sinonimos": [
+    "olive mount"
+   ]
+  },
+  {
+   "clave": "estacion-liverpool-road-1830",
+   "nombre": "Estación de Liverpool Road (Mánchester, 1830)",
+   "nombre_en": "Liverpool Road station (Manchester, 1830)",
+   "familia": "civil",
+   "tipo": "estacion",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 50 × 22 × 14 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 50 × 22 × 14 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    50,
+    22,
+    14
+   ],
+   "tam": 1.05,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1830–1844",
+   "periodo": [
+    1830,
+    1844
+   ],
+   "fuente": "Historic England (edificio protegido); medidas aproximadas sobre la foto · Ref.: https://commons.wikimedia.org/wiki/File:MOSI_Liverpool_Road_Station_2346.JPG (CC BY-SA 3.0)",
+   "sinonimos": [
+    "liverpool road"
+   ]
+  },
+  {
+   "clave": "viaducto-thomas-1835",
+   "nombre": "Viaducto Thomas (B&O, 1835)",
+   "nombre_en": "Thomas Viaduct (B&O, 1835)",
+   "familia": "civil",
+   "tipo": "puente",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 186,5 × 9 × 19,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 186.5 × 9 × 19.5 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    186.5,
+    9,
+    19.5
+   ],
+   "tam": 1.56,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1835",
+   "periodo": [
+    1835,
+    9999
+   ],
+   "fuente": "HAER MD-13 (Library of Congress) y ASCE: 612 ft, 8 arcos elípticos de granito, ~ 60 ft de alto · Ref.: https://commons.wikimedia.org/wiki/File:Thomas-viaduct-1.jpg (Dominio público)",
+   "sinonimos": [
+    "thomas viaduct"
+   ]
+  },
+  {
+   "clave": "viaducto-goltzschtal-1851",
+   "nombre": "Viaducto del Göltzschtal (1851)",
+   "nombre_en": "Göltzsch Viaduct (1851)",
+   "familia": "civil",
+   "tipo": "puente",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Alemania; 574 × 10 × 80 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from Germany; 574 × 10 × 80 m (length × width × height).",
+   "origen": "DEU",
+   "paises": [
+    "DEU"
+   ],
+   "metros": [
+    574,
+    10,
+    80
+   ],
+   "tam": 1.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1851",
+   "periodo": [
+    1851,
+    9999
+   ],
+   "fuente": "Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 pisos de arcos de ladrillo · Ref.: https://commons.wikimedia.org/wiki/File:Göltzschtalbrücke_2012.jpg (CC BY 3.0)",
+   "sinonimos": [
+    "goltzschtalbrucke",
+    "göltzschtalbrücke"
+   ]
+  },
+  {
    "clave": "super-heavy",
    "nombre": "Super Heavy (primera etapa)",
    "nombre_en": "Super Heavy (first stage)",
@@ -20189,6 +20876,26 @@
   "supermercado": "supermercado",
   "gasolinera": "gasolinera",
   "centrocomercial": "centro-comercial",
+  "locopenydarren1804": "loco-penydarren-1804",
+  "locopuffingbilly1813": "loco-puffing-billy-1813",
+  "locolocomotion1825": "loco-locomotion-1825",
+  "locorocket1829": "loco-rocket-1829",
+  "locoplanet1830": "loco-planet-1830",
+  "locojohnbull1831": "loco-john-bull-1831",
+  "locodewittclinton1831": "loco-dewitt-clinton-1831",
+  "locobestfriend1830": "loco-best-friend-1830",
+  "locoadler1835": "loco-adler-1835",
+  "vagonchaldron1825": "vagon-chaldron-1825",
+  "cochediligenciamohawk1831": "coche-diligencia-mohawk-1831",
+  "viaplacas1804": "via-placas-1804",
+  "viavientrepez1825": "via-vientre-pez-1825",
+  "viadoblecabeza1840": "via-doble-cabeza-1840",
+  "puenteskerne1825": "puente-skerne-1825",
+  "viaductosankey1830": "viaducto-sankey-1830",
+  "trincheraolivemount1830": "trinchera-olive-mount-1830",
+  "estacionliverpoolroad1830": "estacion-liverpool-road-1830",
+  "viaductothomas1835": "viaducto-thomas-1835",
+  "viaductogoltzschtal1851": "viaducto-goltzschtal-1851",
   "superheavy": "super-heavy",
   "starship": "starship",
   "starshipcompleto": "starship-completo",
@@ -22406,6 +23113,61 @@
   "taxiamarillodenuevayork": "taxi-nueva-york",
   "taxinegrodelondres": "taxi-londres",
   "parquedebomberos": "bomberos",
+  "locomotoradepenydarrentrevithick1804": "loco-penydarren-1804",
+  "locomotoradepenydarren": "loco-penydarren-1804",
+  "penydarren": "loco-penydarren-1804",
+  "trevithick": "loco-penydarren-1804",
+  "puffingbillyhedley1813": "loco-puffing-billy-1813",
+  "puffingbilly": "loco-puffing-billy-1813",
+  "wylam": "loco-puffing-billy-1813",
+  "locomotionno11825": "loco-locomotion-1825",
+  "locomotionno1": "loco-locomotion-1825",
+  "locomotion": "loco-locomotion-1825",
+  "rocketstephenson1829": "loco-rocket-1829",
+  "rocket": "loco-rocket-1829",
+  "stephensonsrocket": "loco-rocket-1829",
+  "planetstephenson1830": "loco-planet-1830",
+  "planet": "loco-planet-1830",
+  "johnbull1831": "loco-john-bull-1831",
+  "johnbull": "loco-john-bull-1831",
+  "dewittclinton1831": "loco-dewitt-clinton-1831",
+  "dewittclinton": "loco-dewitt-clinton-1831",
+  "bestfriendofcharleston1830": "loco-best-friend-1830",
+  "bestfriendofcharleston": "loco-best-friend-1830",
+  "bestfriend": "loco-best-friend-1830",
+  "adlernurembergfurth1835": "loco-adler-1835",
+  "adler": "loco-adler-1835",
+  "aguila": "loco-adler-1835",
+  "vagondecarbonchaldronsdr1825": "vagon-chaldron-1825",
+  "vagondecarbonchaldron": "vagon-chaldron-1825",
+  "chaldron": "vagon-chaldron-1825",
+  "cochediligenciadelmohawkhudson1831": "coche-diligencia-mohawk-1831",
+  "cochediligenciadelmohawkhudson": "coche-diligencia-mohawk-1831",
+  "viadeplacasdefundiciontranvia1804": "via-placas-1804",
+  "viadeplacasdefundicion": "via-placas-1804",
+  "plateway": "via-placas-1804",
+  "viade18251835carrildevientredepezsobrebloquesdepiedra": "via-vientre-pez-1825",
+  "via1825": "via-vientre-pez-1825",
+  "viade18381860carrildedoblecabezaencojinetessobretraviesasdemadera": "via-doble-cabeza-1840",
+  "via1840": "via-doble-cabeza-1840",
+  "puentedelskerne1825": "puente-skerne-1825",
+  "puentedelskerne": "puente-skerne-1825",
+  "skernebridge": "puente-skerne-1825",
+  "viaductodesankey1830": "viaducto-sankey-1830",
+  "viaductodesankey": "viaducto-sankey-1830",
+  "sankeyviaduct": "viaducto-sankey-1830",
+  "trincheradeolivemount1830": "trinchera-olive-mount-1830",
+  "trincheradeolivemount": "trinchera-olive-mount-1830",
+  "olivemount": "trinchera-olive-mount-1830",
+  "estaciondeliverpoolroadmanchester1830": "estacion-liverpool-road-1830",
+  "estaciondeliverpoolroad": "estacion-liverpool-road-1830",
+  "liverpoolroad": "estacion-liverpool-road-1830",
+  "viaductothomasbo1835": "viaducto-thomas-1835",
+  "viaductothomas": "viaducto-thomas-1835",
+  "thomasviaduct": "viaducto-thomas-1835",
+  "viaductodelgoltzschtal1851": "viaducto-goltzschtal-1851",
+  "viaductodelgoltzschtal": "viaducto-goltzschtal-1851",
+  "goltzschtalbrucke": "viaducto-goltzschtal-1851",
   "superheavyprimeraetapa": "super-heavy",
   "booster": "super-heavy",
   "starshipnave": "starship",
@@ -23074,6 +23836,28 @@
   "supermarket": "supermercado",
   "petrolstation": "gasolinera",
   "shoppingcentre": "centro-comercial",
+  "penydarrenlocomotivetrevithick1804": "loco-penydarren-1804",
+  "penydarrenlocomotive": "loco-penydarren-1804",
+  "stephensonsrocket1829": "loco-rocket-1829",
+  "chaldroncoalwagonsdr1825": "vagon-chaldron-1825",
+  "chaldroncoalwagon": "vagon-chaldron-1825",
+  "mohawkhudsonstagecoachcar1831": "coche-diligencia-mohawk-1831",
+  "mohawkhudsonstagecoachcar": "coche-diligencia-mohawk-1831",
+  "castironplateway1804": "via-placas-1804",
+  "castironplateway": "via-placas-1804",
+  "fishbelliedwroughtironrailonstoneblocks18251835": "via-vientre-pez-1825",
+  "fishbelliedwroughtironrailonstoneblocks": "via-vientre-pez-1825",
+  "doubleheadedrailinchairsontimbersleepers18381860": "via-doble-cabeza-1840",
+  "doubleheadedrailinchairsontimbersleepers": "via-doble-cabeza-1840",
+  "skernebridge1825": "puente-skerne-1825",
+  "sankeyviaduct1830": "viaducto-sankey-1830",
+  "olivemountcutting1830": "trinchera-olive-mount-1830",
+  "olivemountcutting": "trinchera-olive-mount-1830",
+  "liverpoolroadstationmanchester1830": "estacion-liverpool-road-1830",
+  "liverpoolroadstation": "estacion-liverpool-road-1830",
+  "thomasviaductbo1835": "viaducto-thomas-1835",
+  "goltzschviaduct1851": "viaducto-goltzschtal-1851",
+  "goltzschviaduct": "viaducto-goltzschtal-1851",
   "superheavyfirststage": "super-heavy",
   "starshipship": "starship",
   "launchtowermechazilla": "torre-lanzamiento",

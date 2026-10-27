@@ -57,8 +57,10 @@ console.log(`Tramos: ${tramos}`);
 
 // 3. Escenarios: ninguna pieza fuera de su época.
 const {ESCENARIOS} = await import(pathToFileURL(join(RAIZ, 'scripts/escenarios/escenarios.mjs')).href);
+// Control negativo: un Rocket en 1850 y una vía de 1825 sin año tienen que salir como fallo (si no, la prueba no prueba).
+const CONTROL = {id: '_control', elementos: [{tipo: 'modelo', modelo: 'loco-rocket-1829', anio: 1850, desde: 1}, {tipo: 'modelo', modelo: 'via-vientre-pez-1825', desde: 1}]};
 let usos = 0;
-for (const e of ESCENARIOS) {
+for (const e of [...ESCENARIOS, CONTROL]) {
   const epocas = e.elementos.filter((x) => x.tipo === 'epoca').sort((a, b) => a.desde - b.desde);
   for (const el of e.elementos) {
     if (el.tipo !== 'modelo' || !F[el.modelo]) continue;
@@ -69,7 +71,10 @@ for (const e of ESCENARIOS) {
     else if (anio < a || anio > b) mal(`escenario ${e.id}: ${el.modelo} (${a}–${b}) en ${anio}: anacronismo`);
   }
 }
-console.log(`Usos de piezas ferroviarias en escenarios: ${usos}`);
+const control = fallos.filter((f) => f.startsWith('escenario _control'));
+if (control.length !== 2) mal(`el control de anacronismos no falla como debe (${control.length} de 2)`);
+fallos.splice(0, fallos.length, ...fallos.filter((f) => !f.startsWith('escenario _control')));
+console.log(`Usos de piezas ferroviarias en escenarios: ${usos - 2} (control de anacronismo: ${control.length}/2 detectados)`);
 
 if (fallos.length) {
   console.log(`\nFALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);

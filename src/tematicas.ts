@@ -19,7 +19,8 @@ export type EntradaCatalogo = {
   grupo: string;
   tipo: FormaCapa;
   archivo: string;
-  campos: {valor?: string; nombre?: string; categoria?: string};
+  /** `anio`: campo con el año de apertura (filtro.hasta deja solo lo abierto hasta ese año; ferrocarriles históricos). */
+  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string};
   fuente: string;
   licencia: string;
   url: string;
@@ -482,6 +483,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     if (f.operadores?.length && !f.operadores.some((o) => o.toUpperCase() === String(props.operador ?? '').toUpperCase())) continue;
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
+    if (f.hasta != null && c.campos?.anio && !(Number(props[c.campos.anio]) <= f.hasta)) continue;
     for (let p of piezas(orig)) {
       // Un flujo de origen a destino (dos puntos) se dibuja como un arco, no como una recta.
       if (forma === 'flujos' && p.geometry.type === 'LineString' && p.geometry.coordinates.length === 2) {

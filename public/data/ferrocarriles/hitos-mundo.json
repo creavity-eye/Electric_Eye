@@ -1,0 +1,82 @@
+{
+ "descripcion": "Hitos del ferrocarril mundial con fecha y fuente (escenario «El ferrocarril de 1825 a hoy»). Sin trazado libre fechado se marcan solo como puntos.",
+ "hitos": [
+  {
+   "id": "transcontinental-1869",
+   "nombre": "Primer transcontinental (Promontory Summit)",
+   "nombre_en": "First Transcontinental Railroad (Promontory Summit)",
+   "fecha": "1869-05-10",
+   "en": [
+    -112.551,
+    41.618
+   ],
+   "fuente": "National Park Service, Golden Spike National Historical Park",
+   "url": "https://www.nps.gov/gosp/",
+   "geometria": "línea: Atack (ExactDate 1869, Central Pacific / Union Pacific)"
+  },
+  {
+   "id": "transiberiano-1916",
+   "nombre": "Transiberiano: puente del Amur en Jabárovsk, ruta íntegra por Rusia",
+   "nombre_en": "Trans-Siberian: Amur bridge at Khabarovsk, all-Russian route",
+   "fecha": "1916-10-05",
+   "en": [
+    135.04,
+    48.52
+   ],
+   "fuente": "Russian Railways (RZD), historia del Transiberiano",
+   "url": "https://eng.rzd.ru/",
+   "geometria": "HUECO: sin trazado libre fechado; solo el punto"
+  },
+  {
+   "id": "shinkansen-1964",
+   "nombre": "Tōkaidō Shinkansen Tokio–Shin-Ōsaka",
+   "nombre_en": "Tōkaidō Shinkansen Tokyo–Shin-Ōsaka",
+   "fecha": "1964-10-01",
+   "en": [
+    139.767,
+    35.681
+   ],
+   "hasta": [
+    135.5,
+    34.733
+   ],
+   "fuente": "JR Central (Central Japan Railway Company)",
+   "url": "https://global.jr-central.co.jp/en/",
+   "geometria": "HUECO: OSM (ODbL) no accesible desde el entorno; solo los extremos"
+  },
+  {
+   "id": "tgv-1981",
+   "nombre": "TGV Sud-Est París–Lyon (primer tramo de LGV)",
+   "nombre_en": "TGV Sud-Est Paris–Lyon (first LGV section)",
+   "fecha": "1981-09-27",
+   "en": [
+    2.373,
+    48.845
+   ],
+   "hasta": [
+    4.826,
+    45.761
+   ],
+   "fuente": "SNCF",
+   "url": "https://www.sncf.com/",
+   "geometria": "HUECO: solo los extremos"
+  },
+  {
+   "id": "pekin-tianjin-2008",
+   "nombre": "Pekín–Tianjin, primera línea china a 350 km/h",
+   "nombre_en": "Beijing–Tianjin, China's first 350 km/h line",
+   "fecha": "2008-08-01",
+   "en": [
+    116.379,
+    39.865
+   ],
+   "hasta": [
+    117.21,
+    39.136
+   ],
+   "fuente": "China State Railway Group",
+   "url": "http://www.china-railway.com.cn/",
+   "geometria": "HUECO: solo los extremos"
+  }
+ ]
+}

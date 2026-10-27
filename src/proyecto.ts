@@ -470,6 +470,8 @@ export type FiltroCapa = {
   minimo?: number;
   /** Solo las N piezas de mayor valor (en burbujas, 150 si no se dice). */
   maximo?: number;
+  /** Solo lo abierto/creado hasta ese año (campo `anio` del catálogo): red ferroviaria que crece por años. */
+  hasta?: number;
 };
 
 /** Estilo de una capa temática. Cada forma usa lo suyo; lo que falta toma el valor por defecto de la forma. */
