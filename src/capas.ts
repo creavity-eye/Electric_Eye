@@ -496,6 +496,7 @@ const dibujarFicha = (id: string) => {
   const [, color, fondo, icono, , forma, , , rotuloLider] = id.split('|').map(decodeURIComponent);
   if (forma === 'peana') return dibujarPeana(color, icono);
   if (forma === 'unidad') return dibujarUnidad(color, icono);
+  if (forma === 'simbolo') return dibujarSimbolo(color, icono);
   const cara = dibujarCara(id);
   const S = LADO_CARA;
   const R = S * RADIO_CARA;
@@ -507,6 +508,106 @@ const dibujarFicha = (id: string) => {
     c.drawImage(cara, 0, 0);
   });
 };
+// ── Pictogramas de atlas (forma 'simbolo': nodos de las cadenas de valor a escala de mundo) ─────────────────────
+/** Zoom en que el pictograma 2D empieza a fundirse con la pieza 3D y en que ya solo queda la pieza (escala de ciudad). */
+export const SIMBOLO_ZOOM: [number, number] = [6.2, 7.4];
+/** Lado del lienzo del pictograma (px) y su pixelRatio: 4 = nítido también en 4K (mide 60 px CSS de ancho). */
+const LADO_SIMBOLO = 240;
+const RATIO_SIMBOLO = 4;
+/** Icono de línea por tipo de pieza (blanco sobre la placa), en una caja de 100 × 100 centrada en (0, 0). */
+const PICTOS: Record<string, (c: CanvasRenderingContext2D) => void> = {
+  chip: (c) => {
+    c.strokeRect(-24, -24, 48, 48);
+    c.strokeRect(-11, -11, 22, 22);
+    for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(i * 13, s * 24); c.lineTo(i * 13, s * 36); c.stroke();
+      c.beginPath(); c.moveTo(s * 24, i * 13); c.lineTo(s * 36, i * 13); c.stroke();
+    }
+  },
+  fabrica: (c) => {
+    c.beginPath();
+    c.moveTo(-36, 30); c.lineTo(-36, -2); c.lineTo(-18, 10); c.lineTo(-18, -2); c.lineTo(0, 10); c.lineTo(0, -2); c.lineTo(18, 10);
+    c.lineTo(18, -30); c.lineTo(30, -30); c.lineTo(30, 30); c.closePath(); c.stroke();
+    for (const x of [-26, -9, 8]) c.strokeRect(x, 17, 7, 6);
+  },
+  diseno: (c) => {
+    c.beginPath(); c.moveTo(-30, 30); c.lineTo(-30, 18); c.lineTo(16, -28); c.lineTo(28, -16); c.lineTo(-18, 30); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(8, -20); c.lineTo(20, -8); c.stroke();
+    c.beginPath(); c.moveTo(-6, 34); c.lineTo(34, 34); c.stroke();
+  },
+  mina: (c) => {
+    c.beginPath(); c.moveTo(-36, -18); c.lineTo(-24, -18); c.lineTo(-24, -4); c.lineTo(-12, -4); c.lineTo(-12, 10); c.lineTo(12, 10);
+    c.lineTo(12, -4); c.lineTo(24, -4); c.lineTo(24, -18); c.lineTo(36, -18); c.stroke();
+    c.beginPath(); c.moveTo(-18, 30); c.lineTo(18, 22); c.stroke();
+    c.beginPath(); c.arc(0, 40, 22, -Math.PI * 0.85, -Math.PI * 0.15); c.stroke();
+  },
+  puerto: (c) => {
+    c.beginPath(); c.moveTo(-30, 34); c.lineTo(-30, -30); c.lineTo(36, -30); c.moveTo(-30, -14); c.lineTo(20, -30); c.moveTo(10, -30);
+    c.lineTo(10, -12); c.stroke();
+    c.strokeRect(0, -12, 20, 12);
+    c.strokeRect(-16, 14, 22, 12); c.strokeRect(8, 14, 22, 12); c.strokeRect(-4, 2, 22, 12);
+  },
+  datos: (c) => {
+    for (const y of [-30, -8, 14]) {
+      c.strokeRect(-30, y, 60, 18);
+      c.beginPath(); c.arc(18, y + 9, 2.5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(-22, y + 9); c.lineTo(4, y + 9); c.stroke();
+    }
+  },
+  cultivo: (c) => {
+    c.beginPath(); c.moveTo(0, 34); c.lineTo(0, -10); c.stroke();
+    c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(-30, 4, -34, -22, -30, -30); c.bezierCurveTo(-10, -28, 0, -14, 0, 6); c.stroke();
+    c.beginPath(); c.moveTo(0, -6); c.bezierCurveTo(26, -8, 32, -30, 28, -36); c.bezierCurveTo(10, -34, 0, -24, 0, -6); c.stroke();
+    c.beginPath(); c.moveTo(-26, 34); c.lineTo(26, 34); c.stroke();
+  },
+  refino: (c) => {
+    c.strokeRect(-32, -6, 26, 40); c.beginPath(); c.ellipse(-19, -6, 13, 5, 0, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(14, 34); c.lineTo(14, -24); c.lineTo(26, -24); c.lineTo(26, 34); c.stroke();
+    c.beginPath(); c.moveTo(20, -30); c.bezierCurveTo(12, -38, 22, -44, 20, -50); c.bezierCurveTo(30, -42, 28, -34, 20, -30); c.fill();
+  },
+  consumo: (c) => {
+    c.beginPath(); c.moveTo(-28, -14); c.lineTo(28, -14); c.lineTo(24, 34); c.lineTo(-24, 34); c.closePath(); c.stroke();
+    c.beginPath(); c.arc(0, -14, 14, Math.PI, 0); c.stroke();
+  },
+  tostado: (c) => {
+    c.beginPath(); c.moveTo(-28, -8); c.lineTo(20, -8); c.lineTo(16, 30); c.lineTo(-24, 30); c.closePath(); c.stroke();
+    c.beginPath(); c.arc(24, 8, 10, -Math.PI / 2, Math.PI / 2); c.stroke();
+    for (const x of [-14, -2, 10]) { c.beginPath(); c.moveTo(x, -18); c.bezierCurveTo(x - 6, -26, x + 6, -32, x, -40); c.stroke(); }
+  },
+};
+/** Pieza del catálogo → pictograma. */
+const PICTO_DE: Record<string, string> = {
+  'fabrica-chips': 'chip', gigafabrica: 'fabrica', 'campus-tecnologico': 'diseno', mina: 'mina', 'terminal-contenedores': 'puerto',
+  'centro-datos': 'datos', silos: 'cultivo', refineria: 'refino', skyline: 'consumo', 'grua-portico': 'puerto',
+};
+/** Pictograma de atlas: placa redondeada del color con canto más oscuro, filete claro, icono de línea blanco y pico abajo. */
+const dibujarSimbolo = (color: string, icono: string) => lienzo(LADO_SIMBOLO, LADO_SIMBOLO + 40, (c) => {
+  const S = LADO_SIMBOLO, m = 22, r = 42;
+  const placa = (dy: number) => {
+    c.beginPath();
+    c.roundRect(m, m + dy, S - 2 * m, S - 2 * m, r);
+  };
+  // Sombra suave y canto (da volumen sin parecer 3D).
+  c.save();
+  c.shadowColor = 'rgba(20,12,4,0.38)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+  placa(6); c.fillStyle = oscurecer(color, 0.32); c.fill();
+  c.restore();
+  // Pico que señala el lugar exacto.
+  c.beginPath(); c.moveTo(S / 2 - 24, S - m - 4); c.lineTo(S / 2, S + 34); c.lineTo(S / 2 + 24, S - m - 4); c.closePath();
+  c.fillStyle = oscurecer(color, 0.32); c.fill();
+  const g = c.createLinearGradient(0, m, 0, S - m);
+  g.addColorStop(0, color); g.addColorStop(1, oscurecer(color, 0.12));
+  placa(0); c.fillStyle = g; c.fill();
+  c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,0.55)';
+  c.beginPath(); c.roundRect(m + 9, m + 9, S - 2 * m - 18, S - 2 * m - 18, r - 9); c.stroke();
+  c.save();
+  c.translate(S / 2, S / 2 - 2);
+  c.scale(1.45, 1.45);
+  c.strokeStyle = '#FFFFFF'; c.fillStyle = '#FFFFFF'; c.lineWidth = 6; c.lineJoin = 'round'; c.lineCap = 'round';
+  (PICTOS[PICTO_DE[icono] ?? icono] ?? PICTOS.fabrica)(c);
+  c.restore();
+});
+
 /** pixelRatio de la ruta 2D: la ficha mide en pantalla lo mismo que con el lienzo antiguo (radio 76 a ×2). */
 const RATIO_2D = (2 * LADO_CARA * RADIO_CARA) / 76;
 
@@ -598,7 +699,7 @@ const acortarKm = (linea: LonLat[], km: number): LonLat[] => {
 const fichas2d = new WeakMap<MapLibre, Map<string, number>>();
 const MAX_FICHAS_2D = 64;
 const añadirFicha2d = (map: MapLibre, id: string) => {
-  if (!map.hasImage(id)) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
+  if (!map.hasImage(id)) map.addImage(id, dibujarFicha(id), {pixelRatio: id.includes('|simbolo|') ? RATIO_SIMBOLO : id.includes('|peana|') || id.includes('|unidad|') ? 2 : RATIO_2D});
   let uso = fichas2d.get(map);
   if (!uso) fichas2d.set(map, (uso = new Map()));
   uso.delete(id);
@@ -2336,6 +2437,22 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         // Las fichas entran solo con fundido (la referencia no rebota: f_0071, f_0133); el resto de pines, con rebote.
         const escala = e.estilo === 'ficha' || edad < 0 ? 1 : Math.min(1.15, 1 - Math.exp(-edad * 9) * Math.cos(edad * 16));
         const tamFicha = (e.tamano ?? 1) * (esGrande(e) ? ESCALA_EMBLEMA : 1);
+        // Pictograma de atlas a escala de mundo/región que se funde con la pieza 3D al acercarse (nivel de detalle por zoom).
+        if (e.estilo === 'ficha' && e.forma === 'simbolo') {
+          const z = map.getZoom();
+          const k = usa3d && modeloPara(e.icono) ? Math.min(1, Math.max(0, (z - SIMBOLO_ZOOM[0]) / (SIMBOLO_ZOOM[1] - SIMBOLO_ZOOM[0]))) : 0;
+          const k3 = k * k * (3 - 2 * k);
+          if (k3 > 0) modelos.push({en: e.en as [number, number], color: e.color, op: op * k3, tam: e.tamano ?? 1, modelo: modeloPara(e.icono)!,
+            rumbo: e.rumbo ?? 0, velocidad: 0});
+          if (k3 < 1) {
+            añadirFicha2d(map, idFicha(e));
+            fichasEnUso.add(idFicha(e));
+            pins.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
+              texto: '', color: e.color, estilo: 'ficha', etiqueta: 'ninguna', op: op * (1 - k3), escala: 1, radioPulso: 0, opPulso: 0,
+              ficha: idFicha(e), tam: 0.72}});
+          }
+          break;
+        }
         if (e.estilo === 'ficha' && usa3d) {
           // Pieza 3D: unidad (modelo del icono), peana o ficha hexagonal. Las fichas quedan fijas en el mundo, con el
           // rumbo que tenía la cámara al entrar (de lado o de canto si la cámara gira, como en f_0067, f_0080, f_0207).

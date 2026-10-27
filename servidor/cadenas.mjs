@@ -192,6 +192,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
 
   const etapas = idsEtapas(cadena).filter((e) => nodos.some((x) => x.etapa === e));
   const T0 = 5, E0 = cadena.segundosPorEtapa ?? 6, FIN = 7;
+  /** 16:9: segundos del plano de cierre de cada etapa, a escala de ciudad sobre el eslabón principal (pieza 3D). */
+  // Solo si el eslabón principal es un sitio concreto (lugarNombre: Veldhoven, Tainan); un país o región entera (consumo
+  // de la UE) no tiene una pieza que enseñar de cerca.
+  const cercaDe = (i) => (!vertical && nodos.find((x) => x.etapa === idsEtapas(cadena).filter((e) => nodos.some((y) => y.etapa === e))[i])?.lugarNombre ? 2.6 : 0);
   /** Grupos de eslabones cercanos (en 9:16, un plano por grupo). */
   const agrupar = (lista) => {
     const gs = [];
@@ -241,8 +245,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       // Sin juntar etapas seguidas: entre una y otra la cámara vuela y la pieza saldría de cuadro; vuelve al llegar.
       if (ult && ult.fin === i - 1 && false) ult.fin = i; else r.push({ini: i, fin: i});
     }
-    const t = r.map((x) => ({desde: x.ini === orden[0] ? entra : INI[x.ini] + 1.4, hasta: x.fin === etapas.length - 1 ? null : INI[x.fin] + durE[x.fin]}));
-    if (t[t.length - 1].hasta !== null) t.push({desde: tf + 1.6, hasta: null});
+    // Cada tramo acaba al cortar al primer plano de ciudad de su etapa (16:9) o al final de la etapa (9:16); el plano
+    // final empieza con un corte y lo trae todo de vuelta.
+    const t = r.map((x) => ({desde: x.ini === orden[0] ? entra : INI[x.ini] + 1.4, hasta: INI[x.fin] + durE[x.fin] - cercaDe(x.fin)}));
+    t.push({desde: tf + 0.3, hasta: null});
     return t.map((x) => ({desde: r2(x.desde), hasta: x.hasta == null ? null : r2(x.hasta)}));
   };
   /** Píxeles (CSS, desde la esquina) de un lugar con una vista: para agrupar rótulos y elegir el lado de la cifra. */
@@ -251,15 +257,34 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const k = 512 * 2 ** v.zoom;
     return [W / 2 + (dl / 360) * k, H / 2 - ((mercY(ll[1]) - mercY(v.centro[1])) / (2 * Math.PI)) * k];
   };
+  /** Separa pictogramas que se pisarían con una vista (< 56 px de CSS): los reparte a lo ancho alrededor de su centro. */
+  const separar = (v, lista) => {
+    const k = 512 * 2 ** v.zoom / 360;
+    const r = new Map(lista.map((x) => [x.id, x.lugar]));
+    const usados = [];
+    for (const x of lista) {
+      const p = pxEn(v, x.lugar);
+      const g = usados.find((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 44);
+      if (g) g.n.push(x); else usados.push({p, n: [x]});
+    }
+    for (const g of usados) if (g.n.length > 1) g.n.forEach((x, j) => {
+      const dx = (j - (g.n.length - 1) / 2) * 44 / k;
+      r.set(x.id, [+(g.n[0].lugar[0] + dx).toFixed(4), g.n[0].lugar[1]]);
+    });
+    return r;
+  };
+  const sitioFinal = new Map();
   /** En 9:16, si un lugar cae en la franja útil del plano final (si no, en el final no se pinta). */
   const cabeFinal = (ll) => {
     const [x, y] = pxEn(general, ll);
     return x > W * 0.12 && x < W * 0.76 && y > H * 0.2 && y < H * 0.62;
   };
+  for (const [k2, v2] of separar(general, nodos)) sitioFinal.set(k2, v2);
   etapas.forEach((eid, i) => {
     const et = etapaDe(cadena, eid);
     const ti = INI[i];
     const E = durE[i];
+    const CERCA = cercaDe(i);
     const propios = nodos.filter((x) => x.etapa === eid);
     const entrantes = flujos.filter((f) => porId.get(f.hasta)?.etapa === eid);
     // Planos de la etapa. 16:9: uno que encuadra sus eslabones y el origen de lo que les llega. 9:16: en la franja vertical
@@ -272,7 +297,16 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
         ...entrantes.map((f) => porId.get(f.desde).lugar)], W, H, 0.5, 0.3, 4.3))}];
     for (const pl of planos) {
       kf(pl.t0 + (vertical ? 0 : 1.2), {...pl.vista, inclinacion: 32}, vertical ? {corte: true} : {});
-      kf(pl.t1 - 0.2, {...pl.vista, zoom: +(pl.vista.zoom + 0.15).toFixed(2), inclinacion: 36});
+      if (vertical) kf(pl.t1 - 0.2, {...pl.vista, zoom: +(pl.vista.zoom + 0.15).toFixed(2), inclinacion: 36});
+      else {
+        // 16:9: la cámara se queda en la región y al final baja a escala de ciudad sobre el eslabón principal, donde el
+        // pictograma se funde con su pieza 3D.
+        kf(pl.t1 - CERCA - 0.1, {...pl.vista, zoom: +(pl.vista.zoom + 0.15).toFixed(2), inclinacion: 36});
+        if (CERCA) {
+          kf(pl.t1 - CERCA, {...conSujeto({centro: pl.nodos[0].lugar, zoom: 5.6}), inclinacion: 40}, {corte: true});
+          kf(pl.t1 - 0.1, {...conSujeto({centro: pl.nodos[0].lugar, zoom: 8.2}), inclinacion: 55});
+        }
+      }
     }
     const planoDe = (x) => planos.find((pl) => pl.nodos.includes(x));
     /** Escala de la pieza en un tramo: la del zoom del plano en que se ve (final o esta etapa). */
@@ -287,8 +321,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     // En 9:16 el rótulo de la etapa vive en su primer plano y sin el papel (cabe con la cifra); el papel lo cuenta el 16:9.
     el.push({id: id('eta'), tipo: 'titulo', nombre: `${i + 1} · ${tx(et, idioma)}`, texto: `${i + 1} · ${tx(et, idioma)}`,
       subtitulo: vertical ? '' : L(principal.papel), posicion: 'abajo', lectura: 'subtitulo', desde: r2(ti + (vertical ? 0.3 : 0.6)),
-      hasta: r2(vertical ? planos[0].t1 : ti + 5.0), fundido: 0.4});
+      hasta: r2(vertical ? planos[0].t1 : ti + 5.0), fundido: 0.4,
+      ...(vertical ? {} : {cruza: true})});
     const grupos = [];
+    const sitioEtapa = new Map(planos.flatMap((pl) => [...separar(pl.vista, pl.nodos)]));
     propios.forEach((x, j) => {
       anotar(x.fuente);
       const pl = planoDe(x);
@@ -298,11 +334,18 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const tr = vertical
         ? [{desde: t, hasta: r2(pl.t1)}, ...(cabeFinal(x.lugar) ? [{desde: r2(tf + 0.4), hasta: null}] : [])]
         : tramos(ventanas.get(x.id), t);
+      // El eslabón principal sigue en el plano de ciudad del final de su etapa: ahí su pictograma se funde con la pieza 3D.
+      // (El plano de ciudad estrena con el corte su propio tramo de la pieza, sin fundido: se ve continua.)
+      if (CERCA && x === principal) tr.splice(1, 0, {desde: r2(ti + E - CERCA), hasta: r2(ti + E), sinFundido: true});
       for (const tramo of tr) {
-        el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en: x.lugar, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
-          // A escala de mundo (plano final, etapas que abarcan océanos) la pieza va más pequeña: si no, tapa medio continente.
-          forma: 'unidad', icono: x.pieza ?? et.pieza, tamano: +((x.tamano ?? 1.5) * escalaPieza(tramo)).toFixed(2), rumbo: 30, bando: tx(et, idioma), ...tramo, fundido: 0.4,
+        // A escala de ciudad, el lugar exacto; en la vista regional o general, separado de sus vecinos si se pisarían.
+        const en = tramo.desde >= tf ? sitioFinal.get(x.id) : tramo.sinFundido ? x.lugar : sitioEtapa.get(x.id) ?? x.lugar;
+        el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
+          // Nivel de detalle por zoom (src/capas.ts, forma 'simbolo'): pictograma de atlas a escala de mundo o región y la
+          // pieza 3D del catálogo al acercarse a escala de ciudad (el plano de cierre de cada etapa en 16:9).
+          forma: 'simbolo', icono: x.pieza ?? et.pieza, tamano: x.tamano ?? 1.3, rumbo: 30, bando: tx(et, idioma), ...tramo, fundido: 0.4,
           nodo: x.id, ...(x.qid ? {qid: x.qid} : {})});
+        if (tramo.sinFundido) { const u = el[el.length - 1]; delete u.sinFundido; u.fundido = 0; }
       }
       const p = pxEn(pl.vista, x.lugar);
       const g = grupos.find((q) => q.pl === pl && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 120);
@@ -317,8 +360,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const texto = lugares.length === 1 ? (nombres.includes(lugares[0]) ? nombres.join(' / ') : `${nombres.join(' / ')} · ${lugares[0]}`)
         : paises.length === 1 ? `${nombres.join(' / ')} · ${paises[0]}`
           : g.nodos.map((x) => (L(x.empresa) === L(x.pais) ? L(x.empresa) : `${L(x.empresa)} · ${L(x.pais)}`)).join(' / ');
-      el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: g.nodos[0].lugar, texto, color: et.color, estilo: 'punto', etiqueta: 'papel',
-        bando: tx(et, idioma), desde: g.t, hasta: r2(Math.min(g.pl.t1, g.t + 3.9)), fundido: 0.4});
+      // Rótulo bajo el pico del pictograma (estilo 'modelo': cartela anclada arriba y debajo del punto, sin punto propio),
+      // no encima: el símbolo ocupa el sitio de arriba.
+      el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: g.nodos[0].lugar, texto, color: et.color, estilo: 'modelo', etiqueta: 'papel',
+        bando: tx(et, idioma), desde: g.t, hasta: r2(Math.min(g.nodos.includes(principal) ? g.pl.t1 : g.pl.t1 - CERCA, g.t + 3.9)), fundido: 0.4});
     }
     // Cifra del eslabón (la primera con fuente), con el nombre de su fuente, en el lado libre del cuadro.
     if (conCifra) {
@@ -332,7 +377,8 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
         sufijo: L(c.sufijo), decimales: c.decimales ?? 0, etiqueta: `${L(c.etiqueta)}${est} · ${nombreFuente(c.fuente, idioma)}`,
         fuenteDato: {fuente: c.fuente.titulo, url: c.fuente.url, valor: c.valor, fecha: c.fuente.fecha},
         posicion: lado, crece: 1.6, color: et.color, desde: r2(vertical ? (() => { const pl = planoDe(conCifra); return pl.t0 + (pl.t1 - pl.t0 >= 5.5 ? (pl.t1 - pl.t0) / 2 + 0.1 : 0.5); })() : ti + 1.8),
-        hasta: r2(vertical ? planoDe(conCifra).t1 : ti + E), fundido: 0.4});
+        hasta: r2(vertical ? planoDe(conCifra).t1 : ti + E), fundido: 0.4,
+        ...(vertical ? {} : {cruza: true})});
     }
     // Flujos que llegan a esta etapa: arco animado; el vehículo recorre la ruta mientras se dibuja y se va al llegar (con
     // un buque en la cabeza la línea se acorta dos esloras, y a escala de mundo eso eran miles de km sin línea).
@@ -348,11 +394,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       if (veh) el.push({...ruta, id: id('viaje'), nombre: `${L(f.que)}: ${tx(NOMBRE_FLUJO[f.tipo], idioma)}`, flecha: false, movil: veh,
         tamanoMovil: f.tipo === 'barco' ? 1.1 : 0.9, desde, hasta: r2(Math.min(fin, desde + 3.2))});
       const nombre = `${L(f.que)} (${tx(NOMBRE_FLUJO[f.tipo], idioma)})`;
-      const ultima = i === etapas.length - 1 && !vertical;
-      el.push({...ruta, id: id('flujo'), nombre, flecha: true, desde, hasta: ultima ? null : r2(fin),
+      el.push({...ruta, id: id('flujo'), nombre, flecha: true, desde, hasta: r2(fin - CERCA),
         flujo: {desde: f.desde, hasta: f.hasta, tipo: f.tipo}});
-      if (!ultima && (!vertical || (cabeFinal(a) && cabeFinal(b)))) {
-        el.push({...ruta, id: id('flujo-fin'), nombre, flecha: true, trazo: 0, desde: r2(tf + (vertical ? 0.4 : 1.6)), hasta: null});
+      if (!vertical || (cabeFinal(a) && cabeFinal(b))) {
+        el.push({...ruta, id: id('flujo-fin'), nombre, flecha: true, trazo: 0, desde: r2(tf + 0.4), hasta: null});
       }
     });
   });
@@ -372,7 +417,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     }
   }
   // Final: la cadena entera a la vista y el cierre.
-  kf(tf + (vertical ? 0 : 1.4), {...general, inclinacion: 18}, vertical ? {corte: true} : {});
+  kf(tf, {...general, inclinacion: 18}, {corte: true});
   kf(dur, {...general, zoom: +(general.zoom + 0.1).toFixed(2), inclinacion: 22});
   if (cadena.cierre) {
     el.push({id: id('cie'), tipo: 'titulo', nombre: 'Cierre', texto: L(cadena.cierre.texto), subtitulo: vertical ? '' : L(cadena.cierre.subtitulo ?? ''),

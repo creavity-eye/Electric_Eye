@@ -520,6 +520,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (9) En 9:16 un continente a lo ancho no cabe en la franja del sujeto: un plano por grupo de eslabones cercanos, y en el
   plano final solo lo que cae en la franja. Con eso, los 16 proyectos de las 3 cadenas (16:9/9:16, ES/EN, mapa/esquema)
   salen sin avisos de revisar_proyecto, y la prueba lo exige.
+  (10) Nivel de detalle por zoom (feedback del usuario, 27-10): una pieza 3D a escala de mundo es una mancha gris. Un nodo
+  es `forma: 'simbolo'`: pictograma de atlas (placa del color de la etapa, icono de línea, sombra, lienzo ×4 para 4K) hasta
+  z 6,2 y fundido con la pieza 3D hasta z 7,4 (src/capas.ts, SIMBOLO_ZOOM). En 16:9 cada etapa con sitio concreto
+  acaba en un plano de ciudad (corte + acercamiento a z 8,2) donde se ve la pieza. Pictogramas a < 44 px se reparten a lo
+  ancho para no pisarse. Antes/después: docs/img/cadenas-lod-antes-despues.jpg.
 
 ## Salidas: D primero aunque el config diga la local (27-10)
 

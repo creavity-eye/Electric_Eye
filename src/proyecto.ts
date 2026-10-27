@@ -126,7 +126,9 @@ export type ElemPin = Base & {
   tamano?: number;
   /** hexagono (ficha de pie), peana (silueta de pie sobre una base hexagonal, para frentes) o unidad
    * (barco o avión pequeño y blanco, con sombra y banderita del color del bando). */
-  forma?: 'hexagono' | 'peana' | 'unidad';
+  /** simbolo: pictograma 2D de atlas (placa redondeada del color, icono de línea) a escala de mundo o región que se funde
+   * con la pieza 3D del catálogo (`icono`) al acercarse a escala de ciudad (src/capas.ts, SIMBOLO_ZOOM). */
+  forma?: 'hexagono' | 'peana' | 'unidad' | 'simbolo';
   /** Rumbo de una unidad 3D (grados, 0 = norte): hacia dónde apunta el barco o el tanque. */
   rumbo?: number;
   /** Unidad 3D del arsenal por país: ISO-3 cuya pintura lleva (camuflaje, escarapela, número de costado). El modelo
