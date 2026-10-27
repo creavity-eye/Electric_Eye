@@ -97,6 +97,13 @@ try {
     const {j} = await llamar('revisar_proyecto');
     const p = await pagina.evaluate(() => window.mm.p);
     writeFileSync(join(SALIDA, `${caso.id}.${fmt}.json`), JSON.stringify(p, null, 1));
+    // EE_SIN_HOJA=1: solo revisión y proyecto (la hoja con swiftshader puede pasar de 20 min por formato).
+    if (process.env.EE_SIN_HOJA) {
+      const nota = j.direccion?.total;
+      const ok = j.resultado === 'Sin fallos.' && nota >= 9;
+      console.log(`  ${ok ? 'ok ' : 'MAL'} ${caso.id} ${fmt} · ${ok ? 'sin fallos' : JSON.stringify(j.fallos)} · nota ${nota} (sin hoja)`);
+      return {ok, nota, fallos: j.fallos};
+    }
     const tiempos = caso.hoja ?? Array.from({length: 6}, (_, i) => +((p.duracion * (i + 0.5)) / 6).toFixed(1));
     // Sin tarjeta gráfica y con la máquina cargada, el mapa puede tardar más de 60 s en cargar: hasta tres intentos.
     let r;

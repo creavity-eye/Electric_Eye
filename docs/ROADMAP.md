@@ -79,7 +79,7 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
   Waterloo, Maratón, Zama, Azincourt, Austerlitz) con buscador y filtro por época; «Abrir» deja el cabezal en el despliegue
   (antes quedaba en 0 s, sin nada a la vista); más batallas por prompt (herramienta `batalla_historica`) y ejércitos de época
   en formación dentro de un escenario (`ejercito_de_epoca`; ya no hay botones que suelten piezas apiladas). Hoja de
-  capturas: `docs/img/historia-batallas.jpg`.
+  capturas: `docs/img/historia-batallas.jpg`; ejército por prompt en formación: `docs/img/ejercito-prompt.jpg` (`scripts/hoja-ejercito-prompt.mjs`).
 - Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
   y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 

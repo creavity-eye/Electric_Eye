@@ -373,3 +373,6 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   pintados con `data-no-traducir` + repintado con `ee-idioma`. Piezas de época nunca sueltas en el centro: en formación
   (`ejercito_de_epoca`) o dentro de una batalla de la plantilla.
 
+- Un ejército «por prompt» se prueba por su geometría, no por si entró: `revisarFormacion` (servidor/batallas.mjs) exige
+  ≥ 0,7 km entre cualquier par de piezas y cada pieza mirando a su enemigo, y la prueba comprueba también que el detector
+  SÍ marca un ejército apilado (si no, una prueba que nunca falla no vale nada). Hoja: docs/img/ejercito-prompt.jpg.

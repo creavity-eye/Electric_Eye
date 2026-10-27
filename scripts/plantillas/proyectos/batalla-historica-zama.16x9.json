@@ -1,0 +1,868 @@
+{
+ "version": 1,
+ "id": "20261027003907-p7ah",
+ "creado": "2026-10-27T00:39:07.652Z",
+ "nombre": "Zama",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Polibio XV · Livio XXX · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C.",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "fff3e1bb",
+   "t": 0,
+   "centro": [
+    12,
+    38.5
+   ],
+   "zoom": 4.3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "d3048bfb",
+   "t": 4.99,
+   "centro": [
+    12,
+    38.5
+   ],
+   "zoom": 5.049,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "edf178a0",
+   "t": 5,
+   "centro": [
+    9.66036,
+    36.68966
+   ],
+   "zoom": 7.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "4dba5c21",
+   "t": 8.99,
+   "centro": [
+    10.13844,
+    36.51069
+   ],
+   "zoom": 7.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a8b57082",
+   "t": 9,
+   "centro": [
+    9.449,
+    36.3033
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "ccd49e51",
+   "t": 13.99,
+   "centro": [
+    9.449,
+    36.3033
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2b5758b9",
+   "t": 14,
+   "centro": [
+    9.449,
+    36.3054
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "63b9e399",
+   "t": 18.99,
+   "centro": [
+    9.449,
+    36.3054
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4744778f",
+   "t": 19,
+   "centro": [
+    9.42834,
+    36.3033
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "23ecc62d",
+   "t": 23.99,
+   "centro": [
+    9.46958,
+    36.3033
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "23ddc680",
+   "t": 24,
+   "centro": [
+    10.2,
+    37
+   ],
+   "zoom": 5.8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "0c361452",
+   "t": 28,
+   "centro": [
+    10.2,
+    37
+   ],
+   "zoom": 5.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "b848555f",
+   "tipo": "epoca",
+   "nombre": "Época 202 a. C.",
+   "anio": -202,
+   "fronteras": -200,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "855b6a9a",
+   "tipo": "pais",
+   "nombre": "Cartago",
+   "iso": "Cartago",
+   "epoca": -200,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Cartago",
+   "fijo": true
+  },
+  {
+   "id": "6c80d912",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -200,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "ed6b20f0",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "39ab3aa0",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "eb2040b9",
+   "tipo": "epoca",
+   "nombre": "Época 202 a. C.",
+   "anio": -202,
+   "fronteras": -200,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "6c7a143b",
+   "tipo": "epoca",
+   "nombre": "Época 202 a. C.",
+   "anio": -202,
+   "fronteras": -200,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "a1fd382c",
+   "tipo": "pais",
+   "nombre": "Cartago",
+   "iso": "Cartago",
+   "epoca": -200,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Cartago",
+   "fijo": true
+  },
+  {
+   "id": "c4f3a21e",
+   "tipo": "pais",
+   "nombre": "Roma",
+   "iso": "Roma",
+   "epoca": -200,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Roma",
+   "fijo": true
+  },
+  {
+   "id": "fcdc0290",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Zama",
+   "subtitulo": "202 a. C.",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "8fd7f553",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "ZAMA",
+   "en": [
+    9.449,
+    36.299
+   ],
+   "texto": "ZAMA",
+   "color": "#2E5E9E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "348afb7f",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Cartago a Zama",
+   "puntos": [
+    [
+     10.323,
+     36.853
+    ],
+    [
+     9.449,
+     36.299
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "854ebc02",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    10.05,
+    36.45
+   ],
+   "texto": "≈ 100 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e90f99e0",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Elefante de guerra (con torre)",
+   "en": [
+    9.437,
+    36.3011
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "elefante-de-guerra",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "5d55e079",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Elefante de guerra (con torre)",
+   "en": [
+    9.461,
+    36.3011
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "elefante-de-guerra",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "afeb6a32",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    9.437,
+    36.3087
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "bac11e57",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    9.449,
+    36.3087
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "8d472456",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Falange hoplita (Grecia antigua)",
+   "en": [
+    9.461,
+    36.3087
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "falange-hoplita",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "320577cb",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    9.423,
+    36.3054
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "060c2e2d",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    9.475,
+    36.3054
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "a64bb428",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    9.437,
+    36.2904
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "0e995fb0",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    9.449,
+    36.2904
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "d3a6fa70",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Legión romana (cohorte)",
+   "en": [
+    9.461,
+    36.2904
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cohorte-romana",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "075ea384",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Estandarte SPQR (vexillum y águila)",
+   "en": [
+    9.449,
+    36.2818
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "estandarte-spqr",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "6e510ab8",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    9.423,
+    36.2926
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "368da5af",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "pin",
+   "nombre": "Caballería antigua (turma, 30 jinetes)",
+   "en": [
+    9.475,
+    36.2926
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeria-antigua",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "42c08aef",
+   "desde": 9.05,
+   "hasta": 13.35,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "cartagineses · romanos: ≈ 29 000–30 000",
+   "valor": 40000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "cartagineses · romanos: ≈ 29 000–30 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "4feadaa5",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "ruta",
+   "nombre": "Los elefantes, por los pasillos",
+   "puntos": [
+    [
+     9.461,
+     36.3011
+    ],
+    [
+     9.455,
+     36.2926
+    ],
+    [
+     9.455,
+     36.2818
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "237d3c40",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Roma",
+   "tipo": "ruta",
+   "nombre": "Vuelve la caballería romana",
+   "puntos": [
+    [
+     9.479,
+     36.2947
+    ],
+    [
+     9.485,
+     36.3119
+    ],
+    [
+     9.463,
+     36.3205
+    ]
+   ],
+   "color": "#B3362B",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "60c4bab7",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    9.449,
+    36.3269
+   ],
+   "texto": "Los pasillos",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b356e74f",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "muertos cartagineses · + 20 000 prisioneros",
+   "valor": 20000,
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "muertos cartagineses · + 20 000 prisioneros",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "aa345986",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    9.449,
+    36.2775
+   ],
+   "texto": "≥ 1 500 romanos",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "268e63f4",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Cartago",
+   "tipo": "zona",
+   "nombre": "Campo de Zama",
+   "en": [
+    9.449,
+    36.299
+   ],
+   "radioKm": 10,
+   "color": "#2E5E9E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "5f8be8fc",
+   "desde": 24.2,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Cartago se rinde",
+   "subtitulo": "Fin de la segunda guerra púnica",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
