@@ -85,5 +85,5 @@ Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTL
 |---|---|---|---|---|
 | `historia-en` | Batallas que se abren, en JSON, ≥8, por prompt; ejércitos por prompt en formación; Historia EN/ES | 🔄 | aff57c6effa210ebc | |
 | `personajes-epocas-en` | Personajes, épocas y textos del render EN/ES + prueba de vídeo bilingüe | 🔄 | a4c2f7a135f0fd9d9 | |
-| `epocas-2026` | Épocas hasta 2026 y botón claro | 🔄 | af71d27ae66205cbe | |
+| `epocas-2026` | Épocas hasta 2026 y botón claro | ✅ | a20b4c98a534345fc | cf802b5f (mapa político del año, ocupados rayados, nombres en la parte visible; prueba-epocas) |
 | `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
