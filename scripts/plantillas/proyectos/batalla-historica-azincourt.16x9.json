@@ -70,25 +70,32 @@
    "id": "e1e4507c",
    "t": 5,
    "centro": [
-    2.1417,
-    50.4636
+    0.23506,
+    49.90444
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 7.2,
+    "centro": [
+     0.88379,
+     50.09469
+    ]
+   }
   },
   {
    "id": "lugar-quieto",
-   "t": 6.4,
+   "t": 7.4,
    "centro": [
-    2.1417,
-    50.4636
+    1.19124,
+    49.61783
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -106,7 +113,16 @@
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 7.2,
+    "centro": [
+     1.51463,
+     49.9056
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "c967d9a7",
@@ -406,8 +422,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    1,
-    49.84
+    0.41121,
+    49.5184
    ],
    "texto": "≈ 170 km",
    "tamano": 26,
@@ -415,7 +431,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    1,
+    49.84
+   ]
   },
   {
    "id": "780b9fa7",
@@ -817,7 +837,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Azincourt",
    "lugar": "pueblo",
@@ -832,12 +852,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Tramecourt",
    "lugar": "pueblo",
@@ -852,32 +872,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Maisoncelle",
-   "lugar": "pueblo",
-   "en": [
-    2.14242,
-    50.4473
-   ],
-   "texto": "Maisoncelle",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 11.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-2",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Maisoncelle",
    "lugar": "pueblo",
@@ -892,12 +892,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 14,
-   "hasta": 24,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Ruisseauville",
    "lugar": "pueblo",
@@ -912,7 +912,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

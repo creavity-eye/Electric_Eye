@@ -99,43 +99,45 @@
    "id": "3a6d3035",
    "t": 5,
    "centro": [
-    0.486,
-    50.915
+    0.02056,
+    51.25142
    ],
-   "zoom": 6.2,
+   "zoom": 6.5,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
-  },
-  {
-   "id": "lugar-quieto",
-   "t": 6.4,
-   "centro": [
-    0.486,
-    50.915
-   ],
-   "zoom": 6.2,
-   "rumbo": 25,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "corte": false
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 6.5,
+    "centro": [
+     0.02056,
+     51.25142
+    ]
+   }
   },
   {
    "id": "c07498fe",
    "t": 8.99,
    "centro": [
-    0.486,
-    50.91177
+    0.35861,
+    51.15264
    ],
-   "zoom": 9.7,
-   "rumbo": 0,
-   "inclinacion": 38,
+   "zoom": 6.5,
+   "rumbo": 25,
+   "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.5,
+    "centro": [
+     0.35861,
+     51.15264
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "f43abe3d",
@@ -531,7 +533,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    -0.12,
+    51.36
+   ]
   },
   {
    "id": "d4ba4a80",
@@ -910,7 +916,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Abadía de Battle",
    "lugar": "sitio",
@@ -924,13 +930,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
+   "desde": 14,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Battle",
    "lugar": "pueblo",
@@ -945,52 +951,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Catsfield",
-   "lugar": "pueblo",
-   "en": [
-    0.45051,
-    50.8975
-   ],
-   "texto": "Catsfield",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 11.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3-2",
-   "tipo": "texto",
-   "nombre": "Lugar: Catsfield",
-   "lugar": "pueblo",
-   "en": [
-    0.45051,
-    50.8975
-   ],
-   "texto": "Catsfield",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-2",
+   "id": "lugar-4",
    "tipo": "texto",
    "nombre": "Lugar: Sedlescombe",
    "lugar": "pueblo",
@@ -1004,28 +970,8 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-5-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Netherfield",
-   "lugar": "pueblo",
-   "en": [
-    0.43199,
-    50.94308
-   ],
-   "texto": "Netherfield",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },

@@ -70,25 +70,32 @@
    "id": "0a668847",
    "t": 5,
    "centro": [
-    4.4048,
-    50.6784
+    3.28588,
+    52.13568
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 10.8,
+    "centro": [
+     4.34392,
+     50.75769
+    ]
+   }
   },
   {
    "id": "lugar-quieto",
-   "t": 6.4,
+   "t": 7.4,
    "centro": [
-    4.4048,
-    50.6784
+    4.24214,
+    51.85375
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -106,7 +113,16 @@
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 10.8,
+    "centro": [
+     4.39595,
+     50.74235
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "dd559cc9",
@@ -467,8 +483,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    4.31,
-    50.81
+    2.66245,
+    53.0971
    ],
    "texto": "≈ 20 km",
    "tamano": 26,
@@ -476,7 +492,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    4.31,
+    50.81
+   ]
   },
   {
    "id": "baf89ed2",
@@ -878,7 +898,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Mont-Saint-Jean",
    "lugar": "pueblo",
@@ -893,12 +913,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-2",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Plancenoit",
    "lugar": "pueblo",
@@ -913,12 +933,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 14,
-   "hasta": 24,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: La Belle Alliance",
    "lugar": "sitio",
@@ -933,32 +953,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 14,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-3",
-   "tipo": "texto",
-   "nombre": "Lugar: La Belle Alliance",
-   "lugar": "sitio",
-   "en": [
-    4.41351,
-    50.66841
-   ],
-   "texto": "La Belle Alliance",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 16.5,
-   "hasta": 19,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Waterloo",
    "lugar": "pueblo",
@@ -973,12 +973,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-4-0",
+   "id": "lugar-4",
    "tipo": "texto",
    "nombre": "Lugar: Braine-l'Alleud",
    "lugar": "pueblo",
@@ -993,12 +993,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-5-4",
+   "id": "lugar-5",
    "tipo": "texto",
    "nombre": "Lugar: Lasne",
    "lugar": "pueblo",
@@ -1013,7 +1013,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },

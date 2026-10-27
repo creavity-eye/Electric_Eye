@@ -99,43 +99,45 @@
    "id": "eb8a21a3",
    "t": 5,
    "centro": [
-    4.4048,
-    50.6784
+    4.09867,
+    51.14376
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
-  },
-  {
-   "id": "lugar-quieto",
-   "t": 6.4,
-   "centro": [
-    4.4048,
-    50.6784
-   ],
-   "zoom": 6.2,
-   "rumbo": 25,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "corte": false
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 9,
+    "centro": [
+     4.3468,
+     50.76657
+    ]
+   }
   },
   {
    "id": "b249c4c5",
    "t": 8.99,
    "centro": [
-    4.4006,
-    50.6751
+    4.37329,
+    51.0628
    ],
-   "zoom": 10,
-   "rumbo": 0,
-   "inclinacion": 38,
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 9,
+    "centro": [
+     4.39883,
+     50.75123
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "442f5886",
@@ -583,8 +585,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    4.31,
-    50.81
+    3.90444,
+    51.37299
    ],
    "texto": "≈ 20 km",
    "tamano": 26,
@@ -592,7 +594,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    4.31,
+    50.81
+   ]
   },
   {
    "id": "baf89ed2",
@@ -994,7 +1000,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Mont-Saint-Jean",
    "lugar": "pueblo",
@@ -1009,12 +1015,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Plancenoit",
    "lugar": "pueblo",
@@ -1029,12 +1035,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: La Belle Alliance",
    "lugar": "sitio",
@@ -1049,12 +1055,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Waterloo",
    "lugar": "pueblo",
@@ -1068,88 +1074,28 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Braine-l'Alleud",
-   "lugar": "pueblo",
-   "en": [
-    4.36927,
-    50.68287
-   ],
-   "texto": "Braine-l'Alleud",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 14,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Braine-l'Alleud",
-   "lugar": "pueblo",
-   "en": [
-    4.36927,
-    50.68287
-   ],
-   "texto": "Braine-l'Alleud",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-5-3",
+   "id": "lugar-4",
    "tipo": "texto",
-   "nombre": "Lugar: Lasne",
+   "nombre": "Lugar: Braine-l'Alleud",
    "lugar": "pueblo",
    "en": [
-    4.48442,
-    50.686
+    4.36927,
+    50.68287
    ],
-   "texto": "Lasne",
+   "texto": "Braine-l'Alleud",
    "tamano": 16,
    "color": "#3E362F",
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 16.5,
-   "hasta": 19,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-5-5",
-   "tipo": "texto",
-   "nombre": "Lugar: Lasne",
-   "lugar": "pueblo",
-   "en": [
-    4.48442,
-    50.686
-   ],
-   "texto": "Lasne",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 21.5,
-   "hasta": 24,
+   "desde": 9.4,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

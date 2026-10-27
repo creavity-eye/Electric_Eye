@@ -70,25 +70,32 @@
    "id": "1847554d",
    "t": 5,
    "centro": [
-    0.486,
-    50.915
+    -0.80221,
+    51.86108
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 8.1,
+    "centro": [
+     0.03055,
+     51.24949
+    ]
+   }
   },
   {
    "id": "lugar-quieto",
-   "t": 6.4,
+   "t": 7.4,
    "centro": [
-    0.486,
-    50.915
+    0.15394,
+    51.58169
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -106,7 +113,16 @@
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 8.1,
+    "centro": [
+     0.3686,
+     51.15071
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "279bf6ef",
@@ -406,8 +422,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    -0.12,
-    51.36
+    -1.22803,
+    52.17365
    ],
    "texto": "≈ 80 km",
    "tamano": 26,
@@ -415,7 +431,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    -0.12,
+    51.36
+   ]
   },
   {
    "id": "d4ba4a80",
@@ -794,7 +814,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Abadía de Battle",
    "lugar": "sitio",
@@ -809,32 +829,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Colina de Telham",
-   "lugar": "colina",
-   "en": [
-    0.50065,
-    50.89836
-   ],
-   "texto": "Colina de Telham",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 11.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-1-2",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Colina de Telham",
    "lugar": "colina",
@@ -849,32 +849,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 14,
-   "hasta": 19,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Catsfield",
-   "lugar": "pueblo",
-   "en": [
-    0.45051,
-    50.8975
-   ],
-   "texto": "Catsfield",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-0",
+   "id": "lugar-4",
    "tipo": "texto",
    "nombre": "Lugar: Sedlescombe",
    "lugar": "pueblo",
@@ -889,12 +869,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-5-0",
+   "id": "lugar-5",
    "tipo": "texto",
    "nombre": "Lugar: Netherfield",
    "lugar": "pueblo",
@@ -909,27 +889,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 14,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-5-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Netherfield",
-   "lugar": "pueblo",
-   "en": [
-    0.43199,
-    50.94308
-   ],
-   "texto": "Netherfield",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

@@ -70,25 +70,32 @@
    "id": "eaacbad7",
    "t": 5,
    "centro": [
-    23.9783,
-    38.1181
+    22.78179,
+    37.88116
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 9.2,
+    "centro": [
+     23.78095,
+     38.07902
+    ]
+   }
   },
   {
    "id": "lugar-quieto",
-   "t": 6.4,
+   "t": 7.4,
    "centro": [
-    23.9783,
-    38.1181
+    23.73791,
+    37.53012
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
@@ -106,7 +113,16 @@
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 9.2,
+    "centro": [
+     23.93865,
+     38.02112
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "936b25eb",
@@ -404,8 +420,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    23.92,
-    37.99
+    23.62483,
+    37.34145
    ],
    "texto": "≈ 30 km",
    "tamano": 26,
@@ -413,7 +429,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    23.92,
+    37.99
+   ]
   },
   {
    "id": "1d423c6d",
@@ -815,7 +835,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Gran Marisma",
    "lugar": "marisma",
@@ -830,12 +850,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Monte Agrieliki",
    "lugar": "colina",
@@ -850,32 +870,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 16.5,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Monte Agrieliki",
-   "lugar": "colina",
-   "en": [
-    23.94896,
-    38.10532
-   ],
-   "texto": "Monte Agrieliki",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-4",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Torrente Caradro",
    "lugar": "rio",
@@ -890,12 +890,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Maratón",
    "lugar": "pueblo",
@@ -910,7 +910,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

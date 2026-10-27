@@ -99,43 +99,45 @@
    "id": "031f2eda",
    "t": 5,
    "centro": [
-    23.9783,
-    38.1181
+    23.68607,
+    38.10611
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
-  },
-  {
-   "id": "lugar-quieto",
-   "t": 6.4,
-   "centro": [
-    23.9783,
-    38.1181
-   ],
-   "zoom": 6.2,
-   "rumbo": 25,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "corte": false
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 8.45,
+    "centro": [
+     23.7766,
+     38.07255
+    ]
+   }
   },
   {
    "id": "350b1014",
    "t": 8.99,
    "centro": [
-    23.9783,
-    38.11598
+    24.25458,
+    37.89742
    ],
-   "zoom": 10,
-   "rumbo": 0,
-   "inclinacion": 38,
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 8.45,
+    "centro": [
+     23.9343,
+     38.01466
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "5caa3326",
@@ -520,8 +522,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    23.92,
-    37.99
+    23.76813,
+    37.6563
    ],
    "texto": "≈ 30 km",
    "tamano": 26,
@@ -529,7 +531,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    23.92,
+    37.99
+   ]
   },
   {
    "id": "1d423c6d",
@@ -931,7 +937,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-2",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Gran Marisma",
    "lugar": "marisma",
@@ -945,13 +951,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 24,
+   "desde": 21.5,
+   "hasta": 23.9,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Monte Agrieliki",
    "lugar": "colina",
@@ -966,47 +972,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-5",
-   "tipo": "texto",
-   "nombre": "Lugar: Torrente Caradro",
-   "lugar": "rio",
-   "en": [
-    23.9057,
-    38.16695
-   ],
-   "texto": "Torrente Caradro",
-   "tamano": 16,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 21.5,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Maratón",
-   "lugar": "pueblo",
-   "en": [
-    23.96209,
-    38.15327
-   ],
-   "texto": "Maratón",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

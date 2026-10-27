@@ -108,11 +108,18 @@
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 5.4,
+    "centro": [
+     43.93045,
+     34.6
+    ]
+   }
   },
   {
-   "id": "lugar-quieto",
-   "t": 6.4,
+   "id": "75da221e",
+   "t": 8.99,
    "centro": [
     43.93045,
     34.6
@@ -122,20 +129,15 @@
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "corte": false
-  },
-  {
-   "id": "75da221e",
-   "t": 8.99,
-   "centro": [
-    43.44061,
-    36.56163
-   ],
-   "zoom": 9.85,
-   "rumbo": 0,
-   "inclinacion": 38,
-   "curva": "suave",
-   "vuelo": false
+   "plantilla": {
+    "zoom": 5.4,
+    "centro": [
+     43.93045,
+     34.6
+    ],
+    "rumbo": 0,
+    "inclinacion": 55
+   }
   },
   {
    "id": "dbea0ba7",
@@ -529,7 +531,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    44.75,
+    34.3
+   ]
   },
   {
    "id": "39bc8ae5",
@@ -935,7 +941,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-2",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Tel Gomel",
    "lugar": "sitio",
@@ -949,53 +955,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 24,
+   "desde": 19,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Monte Maqlub",
-   "lugar": "colina",
-   "en": [
-    43.42145,
-    36.51316
-   ],
-   "texto": "Monte Maqlub",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 11.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-1-2",
-   "tipo": "texto",
-   "nombre": "Lugar: Monte Maqlub",
-   "lugar": "colina",
-   "en": [
-    43.42145,
-    36.51316
-   ],
-   "texto": "Monte Maqlub",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 21.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Gir Faqir",
    "lugar": "pueblo",
@@ -1010,12 +976,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-4-2",
+   "id": "lugar-4",
    "tipo": "texto",
    "nombre": "Lugar: Drishan",
    "lugar": "pueblo",
@@ -1030,32 +996,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 14,
-   "hasta": 19,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-4-5",
-   "tipo": "texto",
-   "nombre": "Lugar: Drishan",
-   "lugar": "pueblo",
-   "en": [
-    43.49373,
-    36.56096
-   ],
-   "texto": "Drishan",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 21.5,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-5-0",
+   "id": "lugar-5",
    "tipo": "texto",
    "nombre": "Lugar: Babaw",
    "lugar": "pueblo",
@@ -1069,13 +1015,13 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
+   "desde": 14,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-6-0",
+   "id": "lugar-6",
    "tipo": "texto",
    "nombre": "Lugar: Baraz",
    "lugar": "pueblo",
@@ -1090,7 +1036,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 21.5,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
@@ -1112,7 +1058,7 @@
    "nombre": "Ubicación aproximada",
    "en": [
     43.44,
-    36.38
+    36.34
    ],
    "texto": "Ubicación aproximada",
    "tamano": 15,
@@ -1122,7 +1068,7 @@
    "espaciado": 0.04,
    "lugar": "sitio",
    "desde": 5.4,
-   "hasta": 8.6,
+   "hasta": 7.6,
    "fundido": 0.4,
    "oculto": false
   }

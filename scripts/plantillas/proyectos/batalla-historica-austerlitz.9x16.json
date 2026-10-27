@@ -99,43 +99,45 @@
    "id": "5fba4262",
    "t": 5,
    "centro": [
-    16.7625,
-    49.128
+    16.13998,
+    48.55928
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
-  },
-  {
-   "id": "lugar-quieto",
-   "t": 6.4,
-   "centro": [
-    16.7625,
-    49.128
-   ],
-   "zoom": 6.2,
-   "rumbo": 25,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "corte": false
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 7,
+    "centro": [
+     16.29072,
+     48.69699
+    ]
+   }
   },
   {
    "id": "079b70c0",
    "t": 8.99,
    "centro": [
-    16.76209,
-    49.12466
+    16.77081,
+    48.36482
    ],
-   "zoom": 9.7,
-   "rumbo": 0,
-   "inclinacion": 38,
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 7,
+    "centro": [
+     16.7688,
+     48.54962
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "b62c16d7",
@@ -554,8 +556,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    16.38,
-    48.62
+    16.25779,
+    48.45769
    ],
    "texto": "≈ 110 km",
    "tamano": 26,
@@ -563,7 +565,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    16.38,
+    48.62
+   ]
   },
   {
    "id": "739ae527",
@@ -965,7 +971,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Meseta de Pratzen",
    "lugar": "colina",
@@ -980,12 +986,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Arroyo Goldbach",
    "lugar": "rio",
@@ -999,53 +1005,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-2",
-   "tipo": "texto",
-   "nombre": "Lugar: Colina del Santon",
-   "lugar": "colina",
-   "en": [
-    16.76388,
-    49.18854
-   ],
-   "texto": "Colina del Santon",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 16.5,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Colina del Santon",
-   "lugar": "colina",
-   "en": [
-    16.76388,
-    49.18854
-   ],
-   "texto": "Colina del Santon",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-2",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Sokolnice",
    "lugar": "pueblo",
@@ -1060,27 +1026,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 14,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-2",
-   "tipo": "texto",
-   "nombre": "Lugar: Telnice",
-   "lugar": "pueblo",
-   "en": [
-    16.71779,
-    49.10192
-   ],
-   "texto": "Telnice",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 21.5,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },

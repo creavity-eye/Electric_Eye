@@ -257,54 +257,81 @@ export const TRAMOS_LUGAR = [[9, 11.5], [11.5, 14], [14, 16.5], [16.5, 19], [19,
 export const TEXTO_APROXIMADA = 'Ubicación aproximada';
 
 /** Aplica el lugar de la batalla `b` al proyecto `p` (16:9 o 9:16, ya montado) y lo devuelve. */
-export function aplicarLugar(p, b) {
+export function aplicarLugar(p, b, revisar = null) {
   const L = b.lugar;
   if (!L) return p;
   p.elementos = p.elementos.filter((e) => !String(e.id).startsWith('lugar-'));
   if (L.suelo?.img && L.suelo?.limites) p.opciones = {...p.opciones, suelo: {img: L.suelo.img, limites: L.suelo.limites}};
   const vertical = p.alto > p.ancho;
-  // Cada rótulo, solo en los tramos del campo en que se ve sin pisar las piezas (medidos en pantalla por
-  // scripts/hoja-batallas-lugar.mjs --medir, por formato); seguidos se unen en un solo elemento.
-  const nuevos = [];
+  // Ventanas posibles de cada rótulo: los tramos seguidos del campo en que se ve sin pisar las piezas (medidos en
+  // pantalla por scripts/hoja-batallas-lugar.mjs --medir, por formato), de ≤ 4 s (lo máximo de un rótulo: lectura.mjs).
+  // Se pone la primera; si revisar_proyecto ve que pisa otro texto (la distancia, un título de fase, otro rótulo) o no se
+  // lee, se prueba la siguiente y, si ninguna vale, el rótulo no va.
+  const opciones = new Map();
   rotulosDeLugar(b).forEach((r, i) => {
     const tramos = r.tramos?.[vertical ? '9x16' : '16x9'] ?? (r.tramos ? [] : TRAMOS_LUGAR.map((_, k) => k));
+    const ventanas = [];
     let k = 0;
     while (k < tramos.length) {
       let j = k;
       while (j + 1 < tramos.length && tramos[j + 1] === tramos[j] + 1) j++;
-      const desde = Math.max(9.4, TRAMOS_LUGAR[tramos[k]][0]), hasta = TRAMOS_LUGAR[tramos[j]][1];
-      nuevos.push({id: `lugar-${i}-${tramos[k]}`, tipo: 'texto', nombre: `Lugar: ${r.es}`, lugar: r.clase, en: r.lonlat, texto: r.es,
-        tamano: r.clase === 'mar' ? 15 : 16, ...ESTILO_LUGAR[r.clase] ?? ESTILO_LUGAR.pueblo, desde, hasta, fundido: 0.4, oculto: false});
+      for (let q = k; q <= j; q++) {
+        const desde = Math.max(9.4, TRAMOS_LUGAR[tramos[q]][0]);
+        ventanas.push([desde, Math.min(TRAMOS_LUGAR[tramos[j]][1] - 0.1, desde + 4)]);
+      }
       k = j + 1;
     }
+    if (ventanas.length) opciones.set(`lugar-${i}`, {r, ventanas, k: 0});
   });
+  const nuevos = [];
+  for (const [id, {r, ventanas}] of opciones) {
+    nuevos.push({id, tipo: 'texto', nombre: `Lugar: ${r.es}`, lugar: r.clase, en: r.lonlat, texto: r.es,
+      tamano: r.clase === 'mar' ? 15 : 16, ...ESTILO_LUGAR[r.clase] ?? ESTILO_LUGAR.pueblo, desde: ventanas[0][0], hasta: ventanas[0][1],
+      fundido: 0.4, oculto: false});
+  }
   // Globo de situación en una esquina mientras se ve el campo: dónde está este trozo de tierra.
   nuevos.push({id: 'lugar-globo', tipo: 'situacion', nombre: 'Situación del campo', posicion: vertical ? 'arriba-derecha' : 'abajo-izquierda',
     paises: [], color: b.pin?.color ?? b.A?.color ?? '#B3362B', desde: 9.6, hasta: 23.8, fundido: 0.5, oculto: false});
-  if (L.aproximada) {
-    const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 6);
-    if (pin) nuevos.push({id: 'lugar-aprox', tipo: 'texto', nombre: 'Ubicación aproximada', en: [pin.en[0], +(pin.en[1] - 0.18).toFixed(4)],
+  const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 6);
+  // «Ubicación aproximada» junto al pin: debajo, encima o a un lado (lo que no pise la distancia ni otro texto).
+  const APROX = [[0, -0.22], [0, 0.3], [-0.9, -0.1], [0.9, -0.1], [0, -0.45], [0, 0.55]];
+  if (L.aproximada && pin) {
+    nuevos.push({id: 'lugar-aprox', tipo: 'texto', nombre: 'Ubicación aproximada', en: [pin.en[0], +(pin.en[1] - 0.22).toFixed(4)],
       texto: TEXTO_APROXIMADA, tamano: 15, color: '#3E362F', cursiva: true, mayusculas: false, espaciado: 0.04, lugar: 'sitio',
-      desde: 5.4, hasta: 8.6, fundido: 0.4, oculto: false});
+      desde: 5.4, hasta: 7.6, fundido: 0.4, oculto: false});
   }
   p.elementos.push(...nuevos);
-  // Plano de situación: el contexto (5–9 s) se queda quieto un momento con el pin y luego la cámara se acerca al campo.
-  const cam = p.camara;
-  const k5 = cam.find((k) => k.t === 5);
-  const k9 = cam.find((k) => k.t === 9);
-  const kFin = cam.filter((k) => k.t > 5 && k.t < 9).sort((a, c) => c.t - a.t)[0];
-  if (k5 && k9 && kFin) {
-    p.camara = cam.filter((k) => !String(k.id).startsWith('lugar-'));
-    if (!p.camara.some((k) => k.t > 5 && k.t < kFin.t)) {
-      p.camara.push({...k5, id: 'lugar-quieto', t: 6.4, plano: undefined, corte: false});
+  // Plano de situación: el contexto (5–9 s) a escala de región (zoom ≤ 6,6: Waterloo venía a 10,8, con Bruselas al lado
+  // y sin región alrededor no se sabe dónde está), quieto con el pin y la distancia hasta 7,4 s; luego la cámara se
+  // acerca al campo. Al abrir el plano se conserva la composición de la plantilla: el pin queda en el mismo punto de la
+  // pantalla (el centro se aleja del pin en la misma proporción) y la distancia «≈ N km» también (su punto se aleja del
+  // pin igual), así no la pisa el nombre del campo. En el reel, un solo movimiento (zoom) a ≤ 1,5× por segundo (§7.3).
+  const k5 = p.camara.find((k) => k.t === 5);
+  const k9 = p.camara.find((k) => k.t === 9);
+  const kFin = p.camara.filter((k) => k.t > 5 && k.t < 9).sort((a, c) => c.t - a.t)[0];
+  if (k5 && k9 && kFin && pin) {
+    const SITUACION = 6.6;
+    k5.plantilla ??= {zoom: k5.zoom, centro: [...k5.centro]};
+    const z0 = k5.plantilla.zoom, z = Math.min(z0, SITUACION), f = 2 ** (z0 - z);
+    const lejos = (q, c, k) => [+(c[0] + (q[0] - c[0]) * k).toFixed(5), +(c[1] + (q[1] - c[1]) * k).toFixed(5)];
+    Object.assign(k5, {zoom: z, centro: lejos(k5.plantilla.centro, pin.en, f)});
+    for (const e of p.elementos) {
+      if (e.tipo !== 'texto' || e.lugar || !(e.desde >= 5 && e.desde < 6) || !Array.isArray(e.en)) continue;
+      e.enPlantilla ??= [...e.en];
+      e.en = lejos(e.enPlantilla, pin.en, f);
     }
-    // Plano de situación de verdad: escala de región (zoom ≤ 7,4), aunque el contexto de la plantilla fuera local
-    // (Waterloo a 10,8: Bruselas al lado; sin región alrededor no se sabe dónde está).
-    const SITUACION = 6.2;
-    for (const k of p.camara.filter((x) => x.t >= 5 && x.t < kFin.t)) {
-      if (k.zoom > SITUACION) Object.assign(k, {zoom: SITUACION, centro: [...b.campo]});
+    kFin.plantilla ??= {zoom: kFin.zoom, centro: [...kFin.centro], rumbo: kFin.rumbo, inclinacion: kFin.inclinacion};
+    // El paneo de la plantilla, a la nueva escala (mismo recorrido en pantalla).
+    const finPaneo = {centro: lejos(kFin.plantilla.centro, pin.en, f), zoom: z, rumbo: kFin.plantilla.rumbo, inclinacion: kFin.plantilla.inclinacion};
+    p.camara = p.camara.filter((k) => !(k.t > 5 && k.t < 9) || k === kFin);
+    if (vertical) {
+      // Reel: un solo movimiento por plano y ≤ 1,5× de zoom por segundo (§7.3–7.5): el paneo de la plantilla tal cual;
+      // el acercamiento al campo es el corte de los 9 s.
+      Object.assign(kFin, finPaneo);
+    } else {
+      p.camara.push({...JSON.parse(JSON.stringify(k5)), ...finPaneo, id: 'lugar-quieto', t: 7.4, plano: undefined, corte: false, plantilla: undefined});
+      Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.2).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
     }
-    Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.2).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
     p.camara = p.camara.map((k) => JSON.parse(JSON.stringify(k))).sort((a, c) => a.t - c.t);
   }
   // En el acercamiento (7,6–9 s) el mapa del año pierde el relleno de los bandos: si no, el plano acababa en un rojo
@@ -322,5 +349,48 @@ export function aplicarLugar(p, b) {
   const extra = ['suelo ESA WorldCover 2021', 'lugares OpenStreetMap', ...(L.aproximada ? ['ubicación aproximada'] : [])];
   const partes = String(p.fuente ?? '').split(' · ').filter((x) => x && !/^(suelo ESA|lugares OpenStreetMap|ubicación aproximada)/.test(x));
   p.fuente = [...partes, ...extra].join(' · ');
+  // Revisión (revisar_proyecto): ningún rótulo de lugar puede pisar otro texto ni quedar sin leerse.
+  if (revisar) {
+    for (let vuelta = 0; vuelta < 60; vuelta++) {
+      const fallos = revisar(p);
+      const malos = p.elementos.filter((e) => String(e.id).startsWith('lugar-') && e.tipo === 'texto' && fallos.some((f) => f.includes(`«${e.texto}»`)));
+      if (!malos.length) break;
+      const e = malos[0];
+      if (e.id === 'lugar-aprox') {
+        const k = (e.intento ?? 0) + 1;
+        if (k >= APROX.length) { p.elementos = p.elementos.filter((x) => x !== e); continue; }
+        Object.assign(e, {intento: k, en: [+(pin.en[0] + APROX[k][0]).toFixed(4), +(pin.en[1] + APROX[k][1]).toFixed(4)]});
+        continue;
+      }
+      const o = opciones.get(e.id);
+      o.k++;
+      if (o.k >= o.ventanas.length) p.elementos = p.elementos.filter((x) => x !== e);
+      else Object.assign(e, {desde: o.ventanas[o.k][0], hasta: o.ventanas[o.k][1]});
+    }
+    for (const e of p.elementos) delete e.intento;
+    // Reel: abrir el plano de situación desplaza el centro del sujeto (la ruta desde la capital no se escala); se
+    // corrige el centro de la cámara de 5–9 s hasta que el sujeto vuelve a su sitio (x 540, y 760; planos-cine.mjs).
+    // Búsqueda sencilla (descenso por coordenadas): se prueba mover el centro de 5–9 s al este/oeste/norte/sur y se
+    // queda lo que acerca el sujeto a su sitio, con pasos que se reducen a la mitad.
+    const ctx = p.camara.filter((k) => k.t >= 5 && k.t < 9);
+    const desvio = () => {
+      const m = revisar(p).map((f) => /plano \d+ \(5–9 s\): el sujeto .* centrado en x (-?\d+), y (-?\d+)/.exec(f)).find(Boolean);
+      return m ? Math.hypot(Number(m[1]) - 540, (Number(m[2]) - 760) * 0.75) : 0;
+    };
+    const mover = (dl, df) => { for (const k of ctx) k.centro = [+(k.centro[0] + dl).toFixed(5), +(k.centro[1] + df).toFixed(5)]; };
+    let d = vertical && ctx.length ? desvio() : 0;
+    for (let paso = ctx.length ? 120 * 360 / (512 * 2 ** ctx[0].zoom) : 0; d > 0 && paso > 1e-4; paso /= 2) {
+      let mejor = true;
+      while (mejor && d > 0) {
+        mejor = false;
+        for (const [a, c] of [[paso, 0], [-paso, 0], [0, paso * 0.7], [0, -paso * 0.7]]) {
+          mover(a, c);
+          const d2 = desvio();
+          if (d2 < d) { d = d2; mejor = true; break; }
+          mover(-a, -c);
+        }
+      }
+    }
+  }
   return p;
 }

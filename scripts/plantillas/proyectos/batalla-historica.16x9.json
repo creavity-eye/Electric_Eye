@@ -79,14 +79,21 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 6.2,
+    "centro": [
+     14.76758,
+     41.22219
+    ]
+   }
   },
   {
    "id": "lugar-quieto",
-   "t": 6.4,
+   "t": 7.4,
    "centro": [
-    14.76758,
-    41.22219
+    16.02926,
+    40.77818
    ],
    "zoom": 6.2,
    "rumbo": 25,
@@ -106,7 +113,16 @@
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.2,
+    "centro": [
+     16.02926,
+     40.77818
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "ed562265",
@@ -414,7 +430,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    14.3,
+    39.9
+   ]
   },
   {
    "id": "2abaeaee",
@@ -793,7 +813,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Río Áufido (Ofanto)",
    "lugar": "rio",
@@ -808,32 +828,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Mar Adriático",
-   "lugar": "mar",
-   "en": [
-    16.265,
-    41.375
-   ],
-   "texto": "Mar Adriático",
-   "tamano": 15,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": true,
-   "espaciado": 0.3,
-   "desde": 19,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Colina de Cannas",
    "lugar": "colina",
@@ -848,27 +848,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 14,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-2-3",
-   "tipo": "texto",
-   "nombre": "Lugar: Colina de Cannas",
-   "lugar": "colina",
-   "en": [
-    16.15128,
-    41.29661
-   ],
-   "texto": "Colina de Cannas",
-   "tamano": 16,
-   "color": "#5A4630",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 16.5,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

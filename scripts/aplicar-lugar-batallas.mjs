@@ -4,6 +4,7 @@
 // rótulos y de la nueva línea de fuente a public/escenarios/textos-en.json. Idempotente (servidor/batallas.mjs, aplicarLugar).
 // Uso: node scripts/aplicar-lugar-batallas.mjs
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+const {revisarProyecto} = await import('../servidor/mcp.mjs');
 import {aplicarLugar, idProyecto, leerBatallas, rotulosDeLugar, TEXTO_APROXIMADA} from '../servidor/batallas.mjs';
 
 const TABLA = 'public/escenarios/textos-en.json';
@@ -19,7 +20,7 @@ for (const b of leerBatallas()) {
     if (!existsSync(ruta)) { console.log('falta', ruta); continue; }
     const p = JSON.parse(readFileSync(ruta, 'utf8'));
     const antes = p.fuente;
-    aplicarLugar(p, b);
+    aplicarLugar(p, b, revisarProyecto);
     // Inglés de la línea de fuente: la de antes (ya en la tabla) más lo añadido.
     const partes = p.fuente.split(' · ');
     const nuevas = partes.filter((x) => EXTRA_EN[x]);
@@ -31,3 +32,4 @@ for (const b of leerBatallas()) {
   }
 }
 writeFileSync(TABLA, JSON.stringify(tabla, null, 1) + '\n');
+process.exit(0); // mcp.mjs deja el servidor escuchando
