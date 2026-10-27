@@ -32,6 +32,7 @@ import {ARMAS_PAISES_HUECOS} from './armas-paises-huecos';
 import {ARMAS_HELIS_SUBS} from './armas-helis-subs';
 import {ARMAS_APROX_2} from './armas-aprox-2';
 import {EJERCITOS_ANTIGUOS} from './ejercitos-antiguos';
+import {detallarPieza, SIN_DETALLE} from './pbr-detalle';
 import {MONUMENTOS_AA} from './monumentos-asia-africa';
 import {MONUMENTOS_AE} from './monumentos-america-europa';
 import {MONUMENTOS_MAS_ASIA} from './monumentos-mas-asia';
@@ -594,6 +595,10 @@ const construir = () => {
       p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre;
       p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
       if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
+      if (!SIN_DETALLE.has(p.clave)) {
+        const crear = p.crear, fam = p.familia, epoca = Boolean(p.epoca);
+        p.crear = (pais, color) => detallarPieza(crear(pais, color), fam, epoca);
+      }
       p.descripcion = describirPieza3d(p, false);
       p.descripcion_en = describirPieza3d(p, true);
       piezas.push(p);

@@ -497,3 +497,14 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   `scripts/prueba-banderas-epoca.mjs`, < 1 min, hoja en docs/img/banderas-epoca.jpg). Un mapa de un año nombra sus estados
   grandes visibles; la prueba de idiomas exige Reino Unido, Francia y Alemania en Yalta 1945 y que ningún nombre pise una
   tarjeta u otro nombre.
+- (Texturas del catálogo, 27-10) Detalle PBR para cientos de piezas sin tocar sus módulos ni subir llamadas de dibujo:
+  un `define` en el material (`PBR_DETALLE` = tipo: metal, pintura, tela/madera, piedra) y trozos de shader añadidos una
+  vez a `THREE.ShaderChunk` (`uv_pars_*`, `begin_vertex`, `roughnessmap_fragment`) que solo compilan con ese define
+  (src/pbr-detalle.ts, aplicado en el `crear` de cada pieza en src/catalogo3d.ts). `Material.copy` copia `defines` pero
+  NO `onBeforeCompile`: un detalle hecho con onBeforeCompile se pierde en los clones que tiñen por bando o país. Ruido de
+  valor procedural (sin textura ni uniformes) con nivel por píxeles (`log2(length(fwidth(p)) * 9)`, dos octavas fundidas):
+  se lee igual a cualquier zoom. Polvo abajo con un atributo `pbrAlt` que guarda 1 − alto: una malla sin el atributo lee 0
+  y queda limpia (al revés quedaría embarrada entera). Lo que se nota de verdad: manchas grandes (≈8 celdas) y el polvo
+  en lo bajo; el grano fino solo, no (primera versión invisible en la hoja). Los materiales con `map` (ventanas de
+  rascacielos, banderas) se dejan: ahí la mejora no se notaba. El estilo videojuego borra el define en su clon cel.
+  Medida: mismas llamadas de dibujo en las seis hojas (119, 1018, 517, 225, 584, 2202) y +1 a +4 programas por hoja.

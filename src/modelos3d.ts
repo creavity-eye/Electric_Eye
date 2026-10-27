@@ -786,6 +786,8 @@ export const claseJuego = (modelo: string): ClaseJuego => {
 const materialCel = (x: THREE.Material, clase: ClaseJuego = null, escala = 1, altura?: THREE.Vector2) => {
   const n = x.clone();
   n.userData = {...x.userData, juego: true};
+  // El detalle PBR del catálogo (src/pbr-detalle.ts) no va en el estilo videojuego: tiene sus propias texturas.
+  if (n.defines) delete n.defines.PBR_DETALLE;
   const tex = clase ? texturaClase(clase) : null;
   n.onBeforeCompile = (sh) => {
     if (tex) {
