@@ -352,3 +352,12 @@ body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
 /* El aviso de render cede ancho antes que «Chat» y «Exportar» (19-10: «Vídeo listo…» los sacaba de la barra). */
 .barra > .render-estado { flex: 0 1 auto; min-width: 96px; max-width: 300px; }
 .menu-mas .mini { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 4px; }
+/* Capa histórica (src/capa-historica.ts): una columna, controles a lo ancho. */
+.capa-historica { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.capa-historica .campo { display: flex; flex-direction: column; gap: 3px; }
+.capa-historica label.campo:has(> input[type=checkbox]) { flex-direction: row; align-items: center; gap: 6px; }
+.capa-historica select, .capa-historica input[type=number] { width: 100%; }
+.capa-historica .fila-capa { display: flex; gap: 6px; }
+.capa-historica .fila-capa input { flex: 0 0 76px; min-width: 0; }
+.capa-historica .fila-capa button { flex: 1; }
+.capa-historica .ayuda { margin: 0; font-size: 11.5px; line-height: 1.35; opacity: 0.85; }

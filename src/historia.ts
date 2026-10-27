@@ -1,6 +1,6 @@
 // Pestaña «Historia»: todo lo histórico del editor a la vista, sin escribir en el chat.
 //
-// 1) Épocas: año (deslizador + campo, 3000 a. C.–1994) con la vista previa de las fronteras de ese año (src/epocas.ts,
+// 1) Épocas: año (deslizador + campo, 3000 a. C.–2026) con la vista previa de las fronteras de ese año (src/epocas.ts,
 //    historical-basemaps), con zoom (rueda, +/−, doble clic) y paneo (arrastre, flechas) y encuadre automático a la región
 //    con Estados de esa época y «Usar en el proyecto» (la misma época de toda la pieza que el desplegable «Época» de la barra).
 // 2) Batallas: las de public/batallas/batallas.json (Cannas, Gaugamela, Hastings, Waterloo, Maratón, Zama, Azincourt,
@@ -112,7 +112,25 @@ export const encuadreEpoca = (anio: number, fc: GeoJSON.FeatureCollection | null
   return ajustar({lon: mejor.lo + 35, lat: mejor.la + 20, k: 360 / 70});
 };
 
-const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | null, v: Vista = MUNDO) => {
+/** Rayado para lo ocupado o disputado (Crimea, Ucrania ocupada, Kosovo…) en la vista previa de Épocas. */
+const rayado = (c: CanvasRenderingContext2D, oscuro: boolean) => {
+  const t = document.createElement('canvas');
+  t.width = t.height = 8;
+  const g = t.getContext('2d');
+  if (!g) return 'rgba(160,60,60,.5)';
+  g.fillStyle = oscuro ? '#4a3434' : '#e9cfc8';
+  g.fillRect(0, 0, 8, 8);
+  g.strokeStyle = oscuro ? '#c97a6c' : '#a5483a';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(-2, 10);
+  g.lineTo(10, -2);
+  g.stroke();
+  return c.createPattern(t, 'repeat') ?? 'rgba(160,60,60,.5)';
+};
+
+const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | null, v: Vista = MUNDO, anio?: number) => {
+  const en = idiomaActual() === 'en';
   const r = window.devicePixelRatio || 1;
   const W = cv.clientWidth || 800;
   const H = Math.round(W / 2);
@@ -157,7 +175,8 @@ const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | 
     }
     if (!algo) continue;
     // Las culturas (sin Estado) más apagadas que los Estados, como en el mapa del editor.
-    c.fillStyle = sinNombre ? (oscuro ? '#2a2f36' : '#e9e3d6') : `hsl(${tono(id)} ${pr.cultura ? (oscuro ? 12 : 18) : (oscuro ? 30 : 42)}% ${oscuro ? 38 : 72}%)`;
+    c.fillStyle = pr.disputa ? rayado(c, oscuro) : sinNombre ? (oscuro ? '#2a2f36' : '#e9e3d6')
+      : `hsl(${tono(id)} ${pr.cultura ? (oscuro ? 12 : 18) : (oscuro ? 30 : 42)}% ${oscuro ? 38 : 72}%)`;
     c.fill('evenodd');
     c.strokeStyle = oscuro ? 'rgba(0,0,0,.55)' : 'rgba(70,50,30,.45)';
     c.lineWidth = Math.min(1.4, 0.6 + v.k * 0.05);
@@ -177,7 +196,7 @@ const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | 
   c.textBaseline = 'middle';
   for (const f of rot.slice(0, 90)) {
     const [lo, la] = (f.geometry as GeoJSON.Point).coordinates;
-    const t = String(f.properties?.nombre).toUpperCase();
+    const t = String((en && f.properties?.nombre_en) || f.properties?.nombre).toUpperCase();
     const w = c.measureText(t).width + 6;
     const h = Math.max(12, W / 80);
     const cx = x(lo), cy = y(la);
@@ -190,6 +209,18 @@ const pintarFronteras = (cv: HTMLCanvasElement, fc: GeoJSON.FeatureCollection | 
     c.strokeText(t, cx, cy);
     c.fillStyle = oscuro ? '#f2ece2' : '#2b2118';
     c.fillText(t, cx, cy);
+  }
+  // Año grande arriba a la izquierda: se ve de un vistazo de qué año son las fronteras.
+  if (anio != null) {
+    const txt = textoAnio(anio, en ? 'en' : 'es');
+    c.font = `800 ${Math.max(22, Math.round(W / 14))}px system-ui, sans-serif`;
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+    c.lineWidth = 6;
+    c.strokeStyle = oscuro ? 'rgba(0,0,0,.8)' : 'rgba(255,255,255,.9)';
+    c.strokeText(txt, 14, 10);
+    c.fillStyle = oscuro ? '#f2ece2' : '#1f1812';
+    c.fillText(txt, 14, 10);
   }
 };
 
@@ -221,7 +252,10 @@ export const iniciarHistoria = (o: Opciones) => {
     };
 
     // ── 1) Épocas ──────────────────────────────────────────────────────────────
-    const sEpo = seccion('epocas', 'Épocas', `Fronteras aproximadas de ${textoAnio(MIN)} a ${MAX} (historical-basemaps, GPL-3.0). Se muestra la instantánea con datos más cercana al año elegido.`);
+    const sEpo = seccion('epocas', 'Épocas', 'Elige un año y mira cómo eran las fronteras del mundo. El botón «Usar estas fronteras…» pone esas fronteras en el mapa de tu proyecto: los países se pintan y se rotulan como en ese año, y se abre el editor.');
+    const ayudaEpo = crear('p', 'gal-tenue his-sub his-ayuda-epoca', `De ${textoAnio(MIN)} a ${MAX}. Hasta 1994: historical-basemaps (GPL-3.0); de 2000 a 2026: Natural Earth (dominio público) con los cambios de cada año. Entre dos instantáneas se usa la más cercana. Lo ocupado o disputado (Crimea, territorios ocupados de Ucrania, Kosovo) va rayado, no como parte de otro país.`);
+    ayudaEpo.id = 'his-ayuda-epoca';
+    sEpo.append(ayudaEpo);
     const filaEpo = crear('div', 'his-fila');
     const desl = crear('input', 'his-deslizador');
     desl.type = 'range';
@@ -239,11 +273,11 @@ export const iniciarHistoria = (o: Opciones) => {
     campo.setAttribute('aria-label', 'Año (negativo = a. C.)');
     const etiqueta = crear('span', 'his-etiqueta');
     etiqueta.id = 'his-anio-texto';
-    const usar = boton('Usar en el proyecto', 'primario', 'Pone esta época en toda la pieza (como el desplegable «Época» de la barra) y abre el editor');
+    const usar = boton('Usar estas fronteras en el mapa del proyecto', 'primario', 'Pone las fronteras de este año en toda la pieza (lo mismo que el desplegable «Época» de la barra) y abre el editor para que veas el resultado');
     usar.id = 'his-usar-epoca';
     filaEpo.append(desl, campo, etiqueta, usar);
     const hitos = crear('div', 'his-hitos');
-    for (const a of [-323, -200, 100, 800, 1492, 1815, 1914, 1945]) {
+    for (const a of [-323, -200, 100, 800, 1492, 1815, 1914, 1945, 1991, 2008, 2026]) {
       const b = boton(textoAnio(a), 'gal-chip');
       b.addEventListener('click', () => fijar(a));
       hitos.append(b);
@@ -265,7 +299,17 @@ export const iniciarHistoria = (o: Opciones) => {
     mandos.append(mas, menos, enc, mundo);
     marco.append(lienzo, mandos);
     const estado = crear('p', 'gal-tenue his-estado');
-    sEpo.append(filaEpo, hitos, marco, estado);
+    // Leyenda de la vista previa: qué es cada cosa y que mirar no cambia el proyecto.
+    const leyenda = crear('div', 'his-leyenda-epoca');
+    leyenda.id = 'his-leyenda-epoca';
+    const muestra = (clase: string, texto: string) => {
+      const sp = crear('span', 'his-ley-item');
+      sp.append(crear('i', `his-ley-${clase}`), crear('span', '', texto));
+      return sp;
+    };
+    leyenda.append(muestra('estado', 'Estado o territorio de ese año'), muestra('disputa', 'Ocupado o disputado'),
+      crear('span', 'his-ley-nota', 'Vista previa: tu proyecto no cambia hasta que pulses el botón.'));
+    sEpo.append(filaEpo, hitos, marco, leyenda, estado);
     let anio = 1815;
     let turno = 0;
     let ultimo: GeoJSON.FeatureCollection | null = null;
@@ -275,7 +319,7 @@ export const iniciarHistoria = (o: Opciones) => {
       if (pendiente) return;
       pendiente = requestAnimationFrame(() => {
         pendiente = 0;
-        pintarFronteras(lienzo, ultimo, vista);
+        pintarFronteras(lienzo, ultimo, vista, ultimo ? Number(lienzo.dataset.pintado) : undefined);
       });
     };
     const ponerVista = (v: Vista) => {
@@ -340,6 +384,8 @@ export const iniciarHistoria = (o: Opciones) => {
       desl.value = campo.value = String(a);
       const d = anioConDatos(a);
       etiqueta.textContent = d === a ? textoAnio(a) : `${textoAnio(a)} → fronteras de ${textoAnio(d)}`;
+      usar.textContent = `Usar estas fronteras de ${textoAnio(d)} en el mapa del proyecto`;
+      usar.dataset.anio = String(d);
       lienzo.dataset.anio = String(d);
       const mio = ++turno;
       estado.textContent = 'Cargando fronteras…';
@@ -359,6 +405,8 @@ export const iniciarHistoria = (o: Opciones) => {
     desl.addEventListener('input', () => fijar(Number(desl.value)));
     campo.addEventListener('change', () => fijar(Number(campo.value)));
     usar.addEventListener('click', () => o.usarEpoca(anio));
+    // Ver los nombres en el otro idioma sin tocar el año.
+    window.addEventListener('ee-idioma', () => ultimo && redibujar());
     new ResizeObserver(() => ultimo && redibujar()).observe(lienzo);
     fijar(anio);
 
@@ -556,7 +604,7 @@ export const iniciarHistoria = (o: Opciones) => {
     filaArs.append(sel, colocar, crear('span', 'gal-tenue', `${Object.keys(ARSENALES.paises).length} países`));
     sArs.append(filaArs);
 
-    cont.append(crear('p', 'ciu-pie gal-tenue', 'Fronteras: historical-basemaps (GPL-3.0). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).'));
+    cont.append(crear('p', 'ciu-pie gal-tenue', 'Fronteras: historical-basemaps (GPL-3.0) y Natural Earth (dominio público). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).'));
     capa.append(cont);
   };
   document.addEventListener('ee-vista', (ev) => {

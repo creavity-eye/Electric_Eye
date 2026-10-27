@@ -532,6 +532,9 @@ export type ElemPersonaje = Base & {
   tipo: 'personaje';
   /** Nombre de la persona («Winston Churchill»). */
   persona: string;
+  /** Nombre en inglés (etiqueta inglesa de Wikidata: «Joseph Stalin»), para un proyecto en inglés; el cargo y los años
+   * se pasan al inglés al pintar (servidor/personajes.mjs: cargoEnIngles, aniosEnIngles). */
+  personaEn?: string;
   cargo: string;
   /** Años en el cargo («1940–1945 y 1951–1955»). */
   anios: string;
@@ -594,6 +597,20 @@ export type OpcionesEstilo = {
    * estado; 'todos', cada entidad de la fuente (src/epocas.ts, filtrarRotulos).
    */
   nombresEpoca?: 'limpio' | 'todos';
+  /**
+   * Mapa político de la época (botón de Historia → Épocas): cada estado del año con su color, lo ocupado o disputado
+   * rayado con su leyenda, fronteras más marcadas y sin las ciudades de hoy (src/epocas.ts).
+   */
+  politicaEpoca?: boolean;
+  /**
+   * Capa histórica (src/capa-historica.ts, panel «Capa histórica» del editor): cómo se ve la época. 'politico' = estados en
+   * color (politicaEpoca); 'fronteras' = solo las fronteras del año sobre el mapa; 'superpuesta' = estados en color con
+   * `opacidad` sobre el mapa actual (sus fronteras de hoy, tenues, debajo). `nombres`/`ocupados` en false los quitan.
+   * `periodo: 'lgm'` = Paleolítico (Último Máximo Glacial): costa a −120 m y mantos de hielo, sin estados.
+   * El año es el de la pieza (p.epoca) y los cambios de año por plano son elementos 'epoca' con fundido.
+   */
+  capaHistorica?: {estilo: 'politico' | 'fronteras' | 'superpuesta'; opacidad?: number; nombres?: boolean; ocupados?: boolean;
+    periodo?: 'lgm'};
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**

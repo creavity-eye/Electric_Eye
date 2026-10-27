@@ -274,7 +274,14 @@ const BANDERAS: Record<string, Dibujo> = {
     disco(c, x + s * 0.55, y + s / 2, s * 0.17, '#FFFFFF');
   }),
   LBY: franjasH('#E70013', '#000000', '#000000', '#239E46'),
+  // Unión Soviética (1922–1991): roja con la estrella amarilla arriba, junto al asta (la hoz y el martillo no se leen a
+  // este tamaño).
+  SUN: con(liso('#CC0000'), (c, x, y, s) => estrella(c, x + s * 0.3, y + s * 0.3, s * 0.16, '#FFD700')),
 };
+
+/** Bandera del país en un año: Rusia antes de 1992 era la Unión Soviética (Stalin en Yalta, 1945, no lleva la tricolor). */
+export const banderaDeEpoca = (iso: string | undefined, anio: number | null) =>
+  iso?.toUpperCase() === 'RUS' && anio != null && anio >= 1922 && anio <= 1991 ? 'SUN' : iso;
 
 /** ¿Hay banderita para este país (ISO-3)? */
 export const hayBandera = (iso?: string) => Boolean(iso && BANDERAS[iso.toUpperCase()]);

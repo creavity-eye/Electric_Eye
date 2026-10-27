@@ -7,7 +7,10 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 12; // 12 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés = +9; +10 y +11 reservados para otras pruebas)
+// 13 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
+// vídeo EN/ES +10, épocas +11, capa histórica +12). Subir el multiplicador al añadir una prueba con puerto propio: si no,
+// dos ejecuciones se pisan.
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 13;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -62,6 +65,16 @@ const pasos = [
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
   ['Pestaña Historia: épocas, batallas, personajes y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
   ['Historia en inglés y español: pestaña, «Abrir» visible de cada batalla y vídeo sin el otro idioma', 'node', ['scripts/prueba-historia-en.mjs', String(PUERTO_BASE + 9)]],
+  // Vídeo en EN y en ES (T3–T4), versión rápida (~8 min): 4 escenarios fijos, Yalta 1945 con personajes, la foto rota y
+  // la época 1914, en los dos idiomas; ningún texto del overlay ni rótulo del mapa en el idioma equivocado. La completa
+  // (18 escenarios, ~45 min) es `npm run prueba-video-idiomas-completa`, para el QA nocturno.
+  ['Vídeo en inglés y en español (rápida): personajes y épocas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-video-idiomas.mjs', String(PUERTO_BASE + 10)]],
+  // Historia → Épocas hasta 2026: 1815, 1994 y 2026 aplicados al editor con el botón (aviso y entidades del año), render
+  // de cada año y en inglés (botón, aviso y nombres de país).
+  ['Épocas hasta 2026: botón que aplica las fronteras', 'node', ['scripts/prueba-epocas.mjs', String(PUERTO_BASE + 11)]],
+  // Capa histórica (panel del editor): rellenos de color en globo, 1750 → «se muestra 1783», Paleolítico con tierra
+  // emergida y hielo, cambio de año por plano 1914 → 1920 → 1945 y nombres sin pisarse; panel en inglés.
+  ['Capa histórica: globo, cambio de año y nombres', 'node', ['scripts/prueba-capa-historica.mjs', String(PUERTO_BASE + 12)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

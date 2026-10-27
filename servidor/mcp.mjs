@@ -18,7 +18,7 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
-import {buscarPersonajes, datosTarjeta, urlRetrato} from './personajes.mjs';
+import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
@@ -1894,7 +1894,7 @@ servidor.registerTool('epoca', {
   title: 'Época (fronteras de otro año)', description: 'Pinta y rotula el mapa con las fronteras de un año, de 3000 a. C. a 1994 ' +
     '(años a. C. en negativo: -500 = 500 a. C.). Hay instantáneas de 3000, 2000, 1500, 1000, 700, 500, 400, 323, 300, 200, 100 ' +
     'y 1 a. C.; 100–1400 cada siglo, 1279, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815, 1880, 1900, 1914, 1920, ' +
-    '1938, 1945, 1956, 1960 y 1994; otro año usa la más cercana (Roma en 117 → 100; 1939 → 1938). Nombres en español (Imperio ' +
+    '1878, 1930, 1938, 1945, 1956, 1960, 1994, 2000, 2008, 2011, 2014 y 2026 (y 5000 y 4000 a. C., culturas neolíticas); otro año usa la más cercana (Roma en 117 → 100; 1939 → 1938). Nombres en español (Imperio ' +
     'romano, Imperio bizantino, Califato omeya, Sacro Imperio Romano Germánico, Imperio mongol, Imperio otomano, Imperio alemán, Austria-Hungría, ' +
     'Imperio otomano, Imperio ruso, URSS, RSS de Ucrania (1945), Zona soviética/británica/estadounidense/francesa o "Alemania ' +
     '(zonas de ocupación)" (1945), RDA, RFA, Vietnam del Norte/Sur (1956), Indochina francesa…). Varias llamadas seguidas con ' +
@@ -1903,8 +1903,8 @@ servidor.registerTool('epoca', {
     'etalonaje de archivo (archivo 0–1, sepia suave) y el crédito de historical-basemaps (GPL-3.0) a la línea de fuente. ' +
     'Datos de escala mundial: bordes aproximados.',
   inputSchema: {
-    anio: z.number().int().min(-3000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
-    fronteras: z.number().int().min(-3000).max(2030).optional().describe('año de las fronteras si la instantánea más ' +
+    anio: z.number().int().min(-5000).max(2030).describe('año; a. C. en negativo (-500 = 500 a. C.)'),
+    fronteras: z.number().int().min(-5000).max(2030).optional().describe('año de las fronteras si la instantánea más ' +
       'cercana no vale (posterior a un cambio decisivo: Gaugamela, -331, con la de -323 ya es el imperio de Alejandro → ' +
       'fronteras -400). La esquina sigue diciendo anio; la fuente aclara de cuándo son las fronteras'),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().min(0).optional()
@@ -2058,6 +2058,97 @@ servidor.registerTool('ejercito_de_epoca', {
   const p = await proyectoActual();
   const r = await anadir(p, elementos);
   return respuestaElementos(r, p);
+});
+
+// ── Capa histórica (src/capa-historica.ts): el mapa político de un año como capa del proyecto ──────────────────────────
+// Mismas reglas que el panel del editor: cualquier año usa la instantánea más cercana y se dice cuál; épocas por nombre;
+// Paleolítico = Último Máximo Glacial (costa a −120 m y hielo, sin estados); cambios de año por plano con fundido.
+const PERIODOS_CAPA = [
+  [/paleol|palaeol|glacial|edad de hielo|ice age|lgm/, 'lgm'], [/neol/, -5000], [/bronce|bronze/, -2000],
+  [/antig|antiq|clasic|classic|alejandr|alexand/, -323], [/roma|roman/, 100], [/media|medieval|middle age/, 1200],
+  [/descubr|discover|colon/, 1492], [/viena|vienna|napole/, 1815], [/primera guerra|gran guerra|first world|world war i\b|wwi\b/, 1914],
+  [/entreguerr|interwar/, 1930], [/segunda guerra|second world|world war ii|wwii/, 1945], [/guerra fria|cold war/, 1960],
+  [/hoy|today|actual/, 2026]];
+const anioCapa = (x) => {
+  if (typeof x === 'number') return x;
+  const n = limpiar(String(x));
+  const m = n.match(/^(-?\d{1,5})\s*(a\.?\s*c\.?|bc|bce)?$/);
+  if (m) return m[2] ? -Math.abs(Number(m[1])) : Number(m[1]);
+  for (const [re, a] of PERIODOS_CAPA) if (re.test(n)) return a;
+  return null;
+};
+const CREDITO_PALEO = 'Costa a −120 m: NOAA ETOPO 2022; hielo: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
+
+servidor.registerTool('capa_historica', {
+  title: 'Capa histórica (mapa de un año o una época)', description: 'Pone el mapa de un año o época como capa del proyecto, ' +
+    'en globo o plano, 16:9 o 9:16: estados del año en color con su nombre, lo ocupado rayado y la leyenda «Fronteras de <año>» ' +
+    '(«pon el mapa de 1815»). anio: un año (−500 = 500 a. C.) o una época por nombre (Paleolítico, Neolítico, Antigüedad, ' +
+    'Imperio romano, Edad Media, 1750, 1800, Primera/Segunda Guerra Mundial, Guerra Fría, hoy). Hay instantáneas de 5000 a. C. ' +
+    'a 2026; un año sin instantánea usa la más cercana y la respuesta dice cuál (1750 → 1783): dilo siempre al usuario. ' +
+    'Paleolítico = Último Máximo Glacial (hace ~20 000 años): sin estados; costa con el mar a −120 m (NOAA ETOPO 2022) y mantos ' +
+    'de hielo (Gowan et al. 2021, CC BY 4.0). cambios: para vídeos de evolución («Europa de 1914 a 1945»), cada {anio, desde} ' +
+    'funde a ese año en ese segundo (fundido 1 s por defecto). estilo: politico (por defecto), fronteras (solo las líneas del año) ' +
+    'o superpuesta (estados translúcidos sobre el mapa actual, con opacidad). No cambia el estilo del mapa ni la cámara: encuadra ' +
+    'después con camara si hace falta.',
+  inputSchema: {
+    anio: z.union([z.number().int().min(-5000).max(2030), z.string()]).describe('año o época por nombre'),
+    estilo: z.enum(['politico', 'fronteras', 'superpuesta']).optional(),
+    opacidad: z.number().min(0.15).max(1).optional().describe('estilo superpuesta: opacidad de los estados (por defecto 0,6)'),
+    nombres: z.boolean().optional().describe('nombres de los estados (por defecto sí)'),
+    ocupados: z.boolean().optional().describe('lo ocupado o disputado rayado (por defecto sí)'),
+    cambios: z.array(z.object({anio: z.union([z.number().int(), z.string()]), desde: z.number().min(0),
+      fundido: z.number().min(0.2).max(5).optional()})).optional().describe('cambios de año a lo largo del vídeo'),
+    quitar: z.boolean().optional().describe('true: quita la capa histórica (y sus cambios de año)'),
+  },
+}, async (a) => {
+  const p = await proyectoActual();
+  const avisos = [];
+  p.opciones = {...(p.opciones ?? {})};
+  if (a.quitar) {
+    delete p.opciones.capaHistorica;
+    delete p.opciones.politicaEpoca;
+    p.epoca = null;
+    p.elementos = p.elementos.filter((e) => e.tipo !== 'epoca');
+    p.fuente = String(p.fuente ?? '').split(' · ').filter((x) => x !== CREDITO_PALEO).join(' · ');
+    await cargar(p);
+    return texto({capa: 'quitada'});
+  }
+  const pedido = anioCapa(a.anio);
+  if (pedido == null) return texto({error: `No entiendo la época «${a.anio}». Usa un año (−500 = 500 a. C.) o: Paleolítico, Neolítico, Antigüedad, Imperio romano, Edad Media, 1750, 1800, Primera/Segunda Guerra Mundial, Guerra Fría, hoy.`});
+  const capa = {estilo: a.estilo ?? p.opciones.capaHistorica?.estilo ?? 'politico', opacidad: a.opacidad ?? p.opciones.capaHistorica?.opacidad ?? 0.6,
+    nombres: a.nombres ?? true, ocupados: a.ocupados ?? true};
+  p.elementos = p.elementos.filter((e) => e.tipo !== 'epoca');
+  if (pedido === 'lgm') {
+    p.opciones.capaHistorica = {...capa, periodo: 'lgm'};
+    delete p.opciones.politicaEpoca;
+    p.epoca = null;
+    if (!String(p.fuente ?? '').includes(CREDITO_PALEO)) anadirCreditos(p, [CREDITO_PALEO]);
+    if (a.cambios?.length) avisos.push('El Paleolítico no admite cambios de año (no hay estados que fundir): se ignoran.');
+    await cargar(p);
+    return texto({capa: 'Paleolítico (Último Máximo Glacial, hace ~20 000 años)', se_ve: 'costa con el mar a −120 m y mantos de hielo, sin estados',
+      fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
+  }
+  p.opciones.capaHistorica = capa;
+  p.opciones.politicaEpoca = capa.estilo !== 'fronteras' ? true : undefined;
+  p.fuente = String(p.fuente ?? '').split(' · ').filter((x) => x !== CREDITO_PALEO).join(' · ');
+  const datos = anioConDatos(pedido);
+  if (datos !== pedido) avisos.push(`No hay fronteras de ${textoAnio(pedido)}: se muestra ${textoAnio(datos)}, la instantánea más cercana.`);
+  p.epoca = datos;
+  const tramos = [];
+  const cambios = [...(a.cambios ?? [])].map((c) => ({...c, anio: anioCapa(c.anio)})).filter((c) => typeof c.anio === 'number').sort((x, y) => x.desde - y.desde);
+  cambios.forEach((c, i) => {
+    const d = anioConDatos(c.anio);
+    if (d !== c.anio) avisos.push(`${textoAnio(c.anio)} → se muestra ${textoAnio(d)} (instantánea más cercana).`);
+    if (c.desde <= 0.05) { p.epoca = d; return; }
+    const e = {id: randomUUID().slice(0, 8), tipo: 'epoca', nombre: textoAnio(d), anio: d, desde: c.desde,
+      hasta: cambios[i + 1]?.desde ?? null, fundido: c.fundido ?? 1, oculto: false};
+    p.elementos.push(e);
+    tramos.push(`${c.desde} s: ${textoAnio(d)}`);
+  });
+  if (!/historical-basemaps/i.test(String(p.fuente ?? ''))) anadirCreditos(p, ['Fronteras aproximadas: historical-basemaps (GPL-3.0) y Natural Earth']);
+  await cargar(p);
+  return texto({capa: `fronteras de ${textoAnio(p.epoca)}`, estilo: capa.estilo, ...(tramos.length ? {cambios: [`0 s: ${textoAnio(p.epoca)}`, ...tramos]} : {}),
+    fuente: p.fuente, ...(avisos.length ? {avisos} : {})});
 });
 
 servidor.registerTool('frente_con_datos', {
@@ -2236,7 +2327,7 @@ servidor.registerTool('anadir_personaje', {
   const x = a.qid ? cat.personas.find((q) => q.qid === a.qid)
     : buscarPersonajes(cat.personas, a.consulta ?? '', {pais: a.pais ?? null, anio: a.anio ?? null, limite: 1})[0];
   if (!x) return texto(`No encuentro «${a.qid ?? a.consulta}» en el catálogo de personajes (buscar_personaje).`);
-  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null});
+  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null, anio: a.anio ?? null});
   const p = await proyectoActual();
   let en = a.en;
   if (!en && a.lugar) en = resolverLugar(a.lugar).centro;
@@ -2251,7 +2342,7 @@ servidor.registerTool('anadir_personaje', {
       avisos.push(`No se pudo bajar el retrato (${err.message}): sale la silueta neutra.`);
     }
   } else avisos.push(`${x.nombre} no tiene retrato con licencia libre en Commons: sale la silueta neutra.`);
-  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
+  const e = {tipo: 'personaje', nombre: x.nombre, persona: d.persona, personaEn: nombreEnIngles(x), cargo: d.cargo, anios: d.anios, pais: d.pais ?? undefined,
     qid: x.qid, lado: a.lado, desde: a.desde, ...(a.hasta !== undefined ? {hasta: a.hasta} : {hasta: finDelPlano(p.camara, a.desde) ?? null}),
     ...(en ? {en} : {}), ...(imagen ? {imagen, credito: d.credito} : {}), ...(a.color ? {color: a.color} : {})};
   const r = await anadir(p, [e]);

@@ -10,6 +10,7 @@
 // pintarEpocas y conCreditosEpocas, exportar.ts y main.ts a precargarEpocas.
 
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
+import polylabel from 'polylabel';
 import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
@@ -23,10 +24,11 @@ type FC = GeoJSON.FeatureCollection;
 /**
  * Años con fronteras (public/data/historico/indice.json). Los a. C. van en negativo (-500 = 500 a. C.; no hay año 0).
  * 3000 a. C. – 1900: historical-basemaps tal cual (scripts/epocas_antiguas.py); 1956 = 1960 con Vietnam partido.
+ * 2000 – 2026: Natural Earth con los cambios reales de cada año (scripts/preparar-epocas-recientes.py).
  */
-export const ANIOS_EPOCA = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
+export const ANIOS_EPOCA = [-5000, -4000, -3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
   500, 600, 700, 800, 900, 1000, 1100, 1200, 1279, 1300, 1400, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815,
-  1880, 1900, 1914, 1920, 1938, 1945, 1956, 1960, 1994];
+  1878, 1880, 1900, 1914, 1920, 1930, 1938, 1945, 1956, 1960, 1994, 2000, 2008, 2011, 2014, 2026];
 /**
  * Año con datos para un año pedido: el más cercano (Roma en 117 → 100; 1939 → 1938). A igual distancia, el anterior (el
  * mapa vigente). Fuera del rango, el extremo.
@@ -45,13 +47,13 @@ export const textoAnio = (a: number, idioma: 'es' | 'en' = 'es') => idioma === '
 const ANIO_SIN_CIUDADES = 1500;
 
 /** Créditos cortos para la línea de fuente (la atribución completa, en public/ATRIBUCIONES.md). */
-export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0)';
+export const CREDITO_EPOCA = 'Fronteras aproximadas: historical-basemaps (GPL-3.0) y Natural Earth';
 export const CREDITO_FRENTE = 'Frente: DeepStateMap (17-10-2026)';
 /** Serie de fuentes libres (Perelik oficial de Ucrania + OCHA, CC BY-IGO): scripts/frente-ucrania/preparar-oficial.py. */
 export const CREDITO_FRENTE_OFICIAL = 'Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)';
 /** Los mismos créditos en un proyecto en inglés. */
 const CREDITOS_EN: Record<string, string> = {
-  [CREDITO_EPOCA]: 'Approximate borders: historical-basemaps (GPL-3.0)',
+  [CREDITO_EPOCA]: 'Approximate borders: historical-basemaps (GPL-3.0) and Natural Earth',
   [CREDITO_FRENTE]: 'Front line: DeepStateMap (17-10-2026)',
   [CREDITO_FRENTE_OFICIAL]: 'Front line: Ukraine Min. of Development (Perelik) and OCHA CC BY-IGO (16-07-2026)',
 };
@@ -76,7 +78,12 @@ const cargar = (nombre: string) => {
         // Algunos países llevan dos puntos de rótulo (la URSS y Rusia: uno en Europa y otro en Siberia). Comparten id y
         // estado, así que salían los dos a la vez («RUSIA» dos veces): se numeran ('dup') y capas.ts elige uno por plano.
         const vistos = new Map<string, number>();
+        // Nombre inglés del rótulo (mapa en inglés): los años de 2000 en adelante lo traen; los demás, el de su entidad.
+        const enDe = new Map(j.features.filter((f) => !f.properties?.tipo).map((f) => [String(f.properties?.id), String(f.properties?.en ?? '')]));
         for (const f of j.features) {
+          // Sin nombre inglés en los datos: el estándar de nombreEpocaEn (id de historical-basemaps, regiones romanas…).
+          if (f.properties?.tipo === 'rotulo' && !f.properties.nombre_en) f.properties.nombre_en = enDe.get(String(f.properties.id)) ||
+            nombreEpocaEn(String(f.properties.id ?? ''), String(f.properties.nombre ?? ''), Number(nombre.replace('mundo_', '')));
           if (f.properties?.tipo !== 'rotulo') continue;
           const id = String(f.properties.id ?? '');
           const n = vistos.get(id) ?? 0;
@@ -98,6 +105,29 @@ const cargar = (nombre: string) => {
   return c;
 };
 const archivoAnio = (a: number) => `mundo_${anioConDatos(a)}`;
+
+/**
+ * Regiones romanas y andalusíes que scripts/preparar-historico.py añade con id «region:<nombre español>»: su nombre
+ * inglés estándar (el de la Wikipedia inglesa y el Barrington Atlas: Gaul, Thrace, Pannonia, Mauretania…).
+ */
+const REGIONES_EN: Record<string, string> = {
+  'Al-Ándalus': 'Al-Andalus', 'Asia Menor': 'Asia Minor', Britania: 'Britannia', Dacia: 'Dacia', Egipto: 'Egypt',
+  Galia: 'Gaul', Germania: 'Germania', Hispania: 'Hispania', Italia: 'Italia', Mauritania: 'Mauretania',
+  Mesopotamia: 'Mesopotamia', Panonia: 'Pannonia', Siria: 'Syria', Tracia: 'Thrace', 'África': 'Africa',
+};
+/**
+ * Nombre inglés del rótulo de una entidad de época: el id ES el nombre de historical-basemaps, que está en inglés
+ * («Holy Roman Empire», «Achaemenid Empire», «Ottoman Empire»); las regiones, por la tabla; la inicial, en mayúscula
+ * («minor states» → «Minor states»), salvo los nombres indígenas que la llevan en minúscula a propósito (con paréntesis).
+ */
+export const nombreEpocaEn = (id: string, es: string, anio = NaN) => {
+  if (id.startsWith('region:')) return REGIONES_EN[id.slice(7)] ?? es;
+  // historical-basemaps llama «Manchu Empire» a China hasta 1914: el nombre inglés corriente es «Qing Empire», y desde
+  // 1912 es la República de China (el español ya dice «China»).
+  if (id === 'Manchu Empire') return anio >= 1912 ? 'China' : 'Qing Empire';
+  if (!id || id.startsWith('_')) return es;
+  return /^[a-z]/.test(id) && !/\(/.test(id) ? id[0].toUpperCase() + id.slice(1) : id;
+};
 /** Fronteras del año con datos más cercano a `a` (la misma caché que el editor): para la vista previa de la pestaña Historia. */
 export const geojsonEpoca = (a: number) => cargar(archivoAnio(a));
 /** Año de las fronteras de un elemento época: el pedido en «fronteras» o el más cercano a su año. */
@@ -428,7 +458,9 @@ export const fechaCorta = (f: string, idioma: 'es' | 'en' = 'es') => {
 
 const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
-  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean};
+  filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean;
+  /** Ancho y color de frontera del estilo, para volver a ellos al quitar el mapa político. */
+  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -449,7 +481,9 @@ const imagenDiente = (map: MapLibre, color: string) => {
   const c = document.createElement('canvas');
   c.width = 24;
   c.height = 24;
-  const g = c.getContext('2d')!;
+  // willReadFrequently: lienzo en CPU. Sin él, getImageData espera a vaciar la cola de la GPU, que con el mapa WebGL por
+  // software detrás tardaba hasta 11 s (y el clic de «Usar estas fronteras» bloqueaba la página: prueba-epocas fallaba).
+  const g = c.getContext('2d', {willReadFrequently: true})!;
   g.fillStyle = color;
   g.beginPath();
   g.moveTo(5, 12);
@@ -461,6 +495,250 @@ const imagenDiente = (map: MapLibre, color: string) => {
   return id;
 };
 
+/** Trama de lo ocupado o disputado (mapa político de la época): rayas rojizas sobre rosa, como en la vista previa. */
+const imagenRayado = (map: MapLibre) => {
+  const id = 'mm-epoca-rayado';
+  if (map.hasImage(id)) return id;
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const g = c.getContext('2d', {willReadFrequently: true})!; // en CPU: ver imagenDiente
+  g.fillStyle = 'rgba(233,200,190,0.85)';
+  g.fillRect(0, 0, 16, 16);
+  g.strokeStyle = '#9E3B2E';
+  g.lineWidth = 2.6;
+  for (const d of [-16, 0, 16]) {
+    g.beginPath();
+    g.moveTo(d - 2, 18);
+    g.lineTo(d + 18, -2);
+    g.stroke();
+  }
+  map.addImage(id, g.getImageData(0, 0, 16, 16), {pixelRatio: 2});
+  return id;
+};
+/** Color estable de cada estado en el mapa político de la época (el mismo tono que la vista previa de Historia). */
+const colorPolitico = (id: string, cultura: boolean) => {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const H = h % 360, S = cultura ? 0.18 : 0.42, L = 0.72;
+  const k = (n: number) => (n + H / 30) % 12;
+  const a = S * Math.min(L, 1 - L);
+  const v = (n: number) => Math.round(255 * (L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0');
+  return `#${v(0)}${v(8)}${v(4)}`;
+};
+/** Entidades con nombre de un año (id, cultura, disputa) para el mapa político. */
+const politicasCache = new Map<number, {id: string; cultura: boolean; disputa: boolean; ocupaRusia: boolean}[]>();
+const entidadesPoliticas = (anio: number) => {
+  const a = anioConDatos(anio);
+  const hecho = politicasCache.get(a);
+  if (hecho) return hecho;
+  const fc = listos.get(`mundo_${a}`);
+  if (!fc) return [];
+  const r = fc.features.filter((f) => !f.properties?.tipo && (f.properties?.es || f.properties?.en)).map((f) => ({
+    id: String(f.properties!.id), cultura: Boolean(f.properties!.cultura), disputa: Boolean(f.properties!.disputa),
+    ocupaRusia: Boolean(f.properties!.disputa) && f.properties!.sujeto === 'Rusia'}));
+  politicasCache.set(a, r);
+  return r;
+};
+
+
+// ── Nombres del mapa político (Historia → Épocas) ─────────────────────────────────────────────────────────────────
+// Cada estado del encuadre lleva su nombre, puesto sobre su PARTE VISIBLE (el polígono recortado al cuadro, en píxeles):
+// el polo de inaccesibilidad de ese recorte (IMPERIO RUSO, cortado por el borde, sin nombre antes). El tamaño va según el
+// área visible y se reduce hasta que la caja del texto quepa dentro del estado; si a tamaño mínimo no cabe, no se pone.
+// Sin solapes (con aire), nunca cortado por el borde ni bajo la leyenda. Los rótulos normales de época se ocultan.
+type CajaPx = [number, number, number, number];
+type NombrePolitico = {nombre: string; caja: CajaPx; dentro: boolean; tam: number};
+const medidor = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+const anchoTexto = (t: string, tam: number, esp: number) => {
+  if (!medidor) return t.length * tam * 0.7;
+  medidor.font = `700 ${tam}px "Tinos", "Times New Roman", "Liberation Serif", serif`;
+  return medidor.measureText(t).width + esp * tam * Math.max(0, t.length - 1);
+};
+/** Sutherland–Hodgman: un anillo (px) recortado al rectángulo [0, W] × [0, H]. */
+const recortarAnillo = (an: number[][], W: number, H: number) => {
+  let r = an;
+  const lados: [(q: number[]) => boolean, (a: number[], b: number[]) => number[]][] = [
+    [(q) => q[0] >= 0, (a, b) => [0, a[1] + ((b[1] - a[1]) * (0 - a[0])) / (b[0] - a[0])]],
+    [(q) => q[0] <= W, (a, b) => [W, a[1] + ((b[1] - a[1]) * (W - a[0])) / (b[0] - a[0])]],
+    [(q) => q[1] >= 0, (a, b) => [a[0] + ((b[0] - a[0]) * (0 - a[1])) / (b[1] - a[1]), 0]],
+    [(q) => q[1] <= H, (a, b) => [a[0] + ((b[0] - a[0]) * (H - a[1])) / (b[1] - a[1]), H]],
+  ];
+  for (const [dentro, corte] of lados) {
+    if (r.length < 3) return [];
+    const o: number[][] = [];
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length];
+      if (dentro(b)) {
+        if (!dentro(a)) o.push(corte(a, b));
+        o.push(b);
+      } else if (dentro(a)) o.push(corte(a, b));
+    }
+    r = o;
+  }
+  return r;
+};
+const areaAnillo = (an: number[][]) => {
+  let a = 0;
+  for (let i = 0, j = an.length - 1; i < an.length; j = i++) a += (an[j][0] + an[i][0]) * (an[j][1] - an[i][1]);
+  return Math.abs(a / 2);
+};
+const enAnillo = (x: number, y: number, an: number[][]) => {
+  let d = false;
+  for (let i = 0, j = an.length - 1; i < an.length; j = i++) {
+    const [xi, yi] = an[i], [xj, yj] = an[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+const enPoligono = (x: number, y: number, pol: number[][][]) => enAnillo(x, y, pol[0]) && !pol.slice(1).some((h) => enAnillo(x, y, h));
+/** ¿La caja entera cae dentro del polígono? Esquinas, centros de lado y centro (y un punto cada ~12 px por arriba y abajo). */
+const cajaDentro = (c: CajaPx, pol: number[][][]) => {
+  const xs: number[] = [];
+  for (let x = c[0]; x < c[2]; x += 12) xs.push(x);
+  xs.push(c[2]);
+  const ym = (c[1] + c[3]) / 2;
+  return xs.every((x) => enPoligono(x, c[1], pol) && enPoligono(x, c[3], pol) && enPoligono(x, ym, pol));
+};
+const nombresPoliticosCache = new WeakMap<MapLibre, {clave: string; fc: FC; lista: NombrePolitico[]}>();
+const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: boolean): {fc: FC; lista: NombrePolitico[]; nueva: boolean} => {
+  const cont = map.getContainer();
+  const W = cont.clientWidth, H = cont.clientHeight;
+  const cen = map.getCenter();
+  const en = p.opciones?.idioma === 'en';
+  const clave = JSON.stringify([anioConDatos(anio), W, H, cen.lng.toFixed(4), cen.lat.toFixed(4), map.getZoom().toFixed(3),
+    map.getBearing().toFixed(2), map.getPitch().toFixed(2), en, mayusculas]);
+  const hecho = nombresPoliticosCache.get(map);
+  if (hecho?.clave === clave) return {...hecho, nueva: false};
+  const fc0 = listos.get(`mundo_${anioConDatos(anio)}`);
+  const lista: NombrePolitico[] = [];
+  const feats: GeoJSON.Feature[] = [];
+  if (fc0 && W > 0 && H > 0) {
+    const k = H / 540;
+    // Globo a vista de continente o mundo (capa histórica): los estados ocupan pocos px; letra mínima menor y basta con
+    // que el centro del nombre caiga en su estado y la caja quede mayormente dentro (si no, solo salía IMPERIO RUSO).
+    const globo = Boolean(p.opciones?.globo) && map.getZoom() < 5;
+    const relajado = globo && map.getZoom() < 2.8;
+    const tamMax = 19 * k, tamMin = (relajado ? 6.5 : 8.5) * k, aire = (relajado ? 4 : 7) * k, borde = 6 * k;
+    const cen0 = map.getCenter();
+    const rad = Math.PI / 180;
+    // En el globo, lo que está detrás no se proyecta (caería encima de la cara visible): solo vértices a < 86° del centro.
+    const visible = (lo: number, la: number) => !globo || Math.sin(la * rad) * Math.sin(cen0.lat * rad) +
+      Math.cos(la * rad) * Math.cos(cen0.lat * rad) * Math.cos((lo - cen0.lng) * rad) > Math.cos(86 * rad);
+    // La leyenda del mapa político (abajo a la izquierda; pintarEpocas) y la línea de fuente (abajo a la derecha).
+    const prohibidas: CajaPx[] = [[0, H - 0.17 * H, 0.36 * W, H], [0.42 * W, H - 0.07 * H, W, H]];
+    const b = map.getBounds();
+    const [o, s, e, n] = [b.getWest() - 5, b.getSouth() - 5, b.getEast() + 5, b.getNorth() + 5];
+    const candidatos: {nombre: string; pol: number[][][]; area: number}[] = [];
+    for (const f of fc0.features) {
+      const q = f.properties ?? {};
+      if (q.tipo || q.cultura || !(q.es || q.en) || !f.geometry) continue;
+      const g = f.geometry;
+      const pols = (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) as number[][][][];
+      let mejor: {pol: number[][][]; area: number} | null = null;
+      for (const pol of pols) {
+        let fuera = true;
+        for (const [lo, la] of pol[0]) if (lo >= o && lo <= e && la >= s && la <= n) { fuera = false; break; }
+        if (fuera) continue;
+        const rec = pol.map((an) => recortarAnillo(an.filter(([lo, la]) => visible(lo, la)).map(([lo, la]) => { const pt = map.project([lo, la]); return [pt.x, pt.y]; }), W, H))
+          .filter((an) => an.length >= 3);
+        if (!rec.length || rec[0] === undefined) continue;
+        const area = areaAnillo(rec[0]) - rec.slice(1).reduce((a, h) => a + areaAnillo(h), 0);
+        if (area > (mejor?.area ?? 0)) mejor = {pol: rec, area};
+      }
+      if (!mejor || mejor.area < (relajado ? 160 : 500) * k * k) continue;
+      const nombre = String((en ? q.en : q.es) || q.es || q.en);
+      candidatos.push({nombre: mayusculas ? nombre.toLocaleUpperCase(en ? 'en' : 'es') : nombre, ...mejor});
+    }
+    candidatos.sort((a, b2) => b2.area - a.area);
+    const esp = mayusculas ? 0.12 : 0.02;
+    for (const c of candidatos) {
+      const pl = polylabel(c.pol, 1);
+      const [x, y] = pl;
+      let tam = Math.min(tamMax, Math.max(tamMin, Math.sqrt(c.area) / 9));
+      let caja: CajaPx | null = null;
+      // Puntos de prueba: el polo de inaccesibilidad y, si ahí no cabe (Gran Bretaña, estados alargados), una rejilla
+      // dentro del estado, de más cerca a más lejos del polo.
+      const [bx0, by0, bx1, by1] = c.pol[0].reduce((a, [px, py]) => [Math.min(a[0], px), Math.min(a[1], py), Math.max(a[2], px),
+        Math.max(a[3], py)], [Infinity, Infinity, -Infinity, -Infinity]);
+      const paso = Math.max(6 * k, Math.min(bx1 - bx0, by1 - by0) / 10);
+      const puntos: number[][] = [[x, y]];
+      for (let px = bx0 + paso / 2; px < bx1; px += paso) for (let py = by0 + paso / 2; py < by1; py += paso) {
+        if (enPoligono(px, py, c.pol)) puntos.push([px, py]);
+      }
+      puntos.sort((a2, b2) => Math.hypot(a2[0] - x, a2[1] - y) - Math.hypot(b2[0] - x, b2[1] - y));
+      const choca = (cj: CajaPx, x2: CajaPx, m: number) => cj[0] < x2[2] + m && cj[2] + m > x2[0] && cj[1] < x2[3] + m && cj[3] + m > x2[1];
+      let centro = [x, y];
+      // En una línea y, si no cabe ni a tamaño mínimo, en dos (por el espacio más centrado): «REINO / UNIDO» en Gran Bretaña.
+      const palabras = c.nombre.split(' ');
+      let partido = '';
+      if (palabras.length > 1) {
+        let mejor = Infinity;
+        for (let i = 1; i < palabras.length; i++) {
+          const [l1, l2] = [palabras.slice(0, i).join(' '), palabras.slice(i).join(' ')];
+          const d = Math.abs(l1.length - l2.length);
+          if (d < mejor) { mejor = d; partido = `${l1}\n${l2}`; }
+        }
+      }
+      let texto = c.nombre;
+      const variantes = partido ? [c.nombre, partido] : [c.nombre];
+      for (const v of variantes) {
+        if (caja) break;
+        const lineas = v.split('\n');
+        for (tam = Math.min(tamMax, Math.max(tamMin, Math.sqrt(c.area) / 9)); tam >= tamMin - 0.01 && !caja; tam *= 0.88) {
+          const w = Math.max(...lineas.map((l) => anchoTexto(l, tam, esp))) * 1.04;
+          const h = tam * (lineas.length === 1 ? 1.15 : 2.4);
+          for (const [px, py] of puntos.slice(0, 300)) {
+            const cj: CajaPx = [px - w / 2, py - h / 2, px + w / 2, py + h / 2];
+            if (cj[0] < borde || cj[2] > W - borde || cj[1] < borde || cj[3] > H - borde) continue;
+            if (prohibidas.some((z) => choca(cj, z, 0)) || lista.some((l) => choca(cj, l.caja, aire))) continue;
+            if (!cajaDentro(cj, c.pol) && !(relajado && enPoligono(px, py, c.pol) &&
+              [[cj[0], cj[1]], [cj[2], cj[1]], [cj[0], cj[3]], [cj[2], cj[3]]].filter(([a, b]) => enPoligono(a, b, c.pol)).length >= 2)) continue;
+            caja = cj;
+            centro = [px, py];
+            texto = v;
+            break;
+          }
+          if (caja) break;
+        }
+      }
+      if (!caja) continue;
+      lista.push({nombre: c.nombre, caja, dentro: cajaDentro(caja, c.pol) || (relajado && enPoligono(centro[0], centro[1], c.pol)), tam});
+      const ll = map.unproject([centro[0], centro[1]]);
+      feats.push({type: 'Feature', properties: {nombre: texto, tam}, geometry: {type: 'Point', coordinates: [ll.lng, ll.lat]}});
+    }
+  }
+  const fc: FC = {type: 'FeatureCollection', features: feats};
+  nombresPoliticosCache.set(map, {clave, fc, lista});
+  return {fc, lista, nueva: true};
+};
+
+let creandoCapas = false;
+/**
+ * Pruebas (scripts/prueba-epocas.mjs): con globalThis.eePruebaEpocas, tras cada pintado se apuntan los nombres de época
+ * que se ven (colocados y sin apagar) y, con depura, cada rótulo con su estado. El mapa del render se borra al acabar.
+ */
+const pruebaEpocas: {nombres: string[]; depura: unknown[]; politicos: {nombre: string; caja: number[]; dentro: boolean; tam: number}[]} = {nombres: [], depura: [], politicos: []};
+(globalThis as unknown as {eeRotulosEpoca?: unknown}).eeRotulosEpoca = (depura = false) => (depura ? pruebaEpocas.depura
+  : politicaVista ? pruebaEpocas.politicos.map((x) => x.nombre) : pruebaEpocas.nombres);
+/** Pruebas: los nombres del mapa político con su caja (px CSS) y si caben dentro de su estado. */
+(globalThis as unknown as {eeNombresPoliticos?: unknown}).eeNombresPoliticos = () => pruebaEpocas.politicos;
+const vigilados = new WeakSet<MapLibre>();
+let politicaVista = false;
+const vigilarRotulos = (m: MapLibre) => {
+  if (vigilados.has(m) || !(globalThis as unknown as {eePruebaEpocas?: boolean}).eePruebaEpocas) return;
+  vigilados.add(m);
+  m.on('render', () => {
+    const capas = m.getLayersOrder().filter((id) => /^mm-epoca-\d-rotulos-/.test(id));
+    if (!capas.length) return;
+    // Visible = colocado, sin apagar (borde) y con su zoom mínimo alcanzado (la opacidad del atlas va por min_label).
+    const z = m.getZoom() + 0.25;
+    const visto = (f: {source: string; id?: string | number; properties: Record<string, unknown> | null}) =>
+      Number(m.getFeatureState({source: f.source, id: f.id as string})?.borde ?? 1) > 0.5 && Number(f.properties?.min_label ?? 5) <= z + (politicaVista ? 1 : 0);
+    pruebaEpocas.nombres = [...new Set(m.queryRenderedFeatures({layers: capas}).filter(visto).map((f) => String(f.properties?.nombre)))];
+    pruebaEpocas.depura = m.querySourceFeatures('mm-epoca-0').filter((f) => f.properties?.tipo === 'rotulo')
+      .map((f) => [f.properties?.nombre, f.properties?.min_label, m.getFeatureState({source: 'mm-epoca-0', id: f.id as string})]);
+  });
+};
 const crearCapas = (map: MapLibre, p: Proyecto) => {
   const pal = paletaDe(p.estilo, p.preset);
   const atlas = p.estilo === 'atlas';
@@ -481,6 +759,10 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
     // Relleno de las entidades de la historia (debajo del relieve, como los países resaltados).
     map.addLayer({id: `${src}-relleno`, type: 'fill', source: src, filter: ['==', ['geometry-type'], 'Polygon'],
       paint: {'fill-color': ['coalesce', ['feature-state', 'color'], '#000000'], 'fill-opacity': 0}}, tras);
+    // Lo ocupado o disputado (Crimea, Ucrania ocupada, Kosovo), rayado en el mapa político de la época.
+    map.addLayer({id: `${src}-rayado`, type: 'fill', source: src,
+      filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['==', ['coalesce', ['get', 'disputa'], 0], 1]],
+      paint: {'fill-pattern': imagenRayado(map), 'fill-opacity': 0}}, tras);
     // Fronteras de la época (solo en tierra), con el color y grosor de las actuales; las internas (RSS) y la línea de
     // demarcación, discontinuas.
     // En el atlas las fronteras de hoy son negras al 10 % (estilos.ts): para una época, donde el mapa se lee por sus
@@ -511,6 +793,20 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
       map.addLayer({id: `${src}-rotulos-${nombre}`, type: 'symbol', source: src, filter: filtroRotulo,
         layout, paint: {...(l.paint ?? {})}} as LayerSpecification, rotulosAntes);
     }
+  }
+  // Nombres del mapa político (nombresPoliticos): ya colocados y medidos aquí, sin colisión de la capa.
+  {
+    const l = copia('paises-etiquetas-vecinos') ?? copia('paises-etiquetas');
+    const color = typeof l?.paint?.['text-color'] === 'string' ? l.paint['text-color'] as string : (atlas ? '#2a2420' : pal.frontera);
+    map.addSource('mm-epoca-nombres', {type: 'geojson', data: vacio});
+    map.addLayer({id: 'mm-epoca-nombres', type: 'symbol', source: 'mm-epoca-nombres',
+      layout: {'text-field': ['get', 'nombre'], 'text-font': (l?.layout?.['text-font'] as string[] | undefined) ?? ['Tinos Bold'],
+        'text-size': ['get', 'tam'], 'text-letter-spacing': 0.12, 'text-max-width': 200, 'text-anchor': 'center',
+        'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport',
+        'text-pitch-alignment': 'viewport', visibility: 'none'},
+      paint: {'text-color': color, 'text-opacity': atlas ? 0.72 : 1,
+        'text-halo-color': atlas ? 'rgba(255,250,240,0.55)' : 'rgba(255,255,255,0.7)', 'text-halo-width': 1.2}} as LayerSpecification,
+    rotulosAntes);
   }
   // Territorios, frentes y Ucrania con Crimea.
   map.addSource('mm-epoca-extra', {type: 'geojson', data: vacio});
@@ -548,17 +844,25 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   geometrias: Map<string, MultiPolygon>;
   oscurecer: (hex: string, k: number) => string;
 }) => {
+  if (creandoCapas) return;
+  vigilarRotulos(map);
+  politicaVista = Boolean(p.opciones?.politicaEpoca);
   const hay = usaEpoca(p) || p.elementos.some((e) => e.tipo === 'frente' || (e.tipo === 'pais' && e.dejure));
   let est = estados.get(map);
   if (est && !map.getSource('mm-epoca-0')) est = undefined; // estilo nuevo: las capas se han ido
   if (!hay && !est) return;
   if (!map.getLayer('mm-territorio') && !map.getLayer('fronteras')) return; // estilo aún sin cargar
   if (!est) {
-    crearCapas(map, p);
     est = {anios: Array(SLOTS).fill(null), ids: Array.from({length: SLOTS}, () => new Set<string>()), tocoModerno: false,
-      historia: Array.from({length: SLOTS}, () => []), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
-      ciudadesApagadas: new Set(), todos: false};
+      // Centinela: la primera pasada SIEMPRE filtra los rótulos. Con [] y una pieza sin países (solo «Época»), no se
+      // filtraba nunca y la capa 'pleno' (con solape) pintaba todos los nombres del mundo amontonados.
+      historia: Array.from({length: SLOTS}, () => ['\u0000']), ocultas: Array.from({length: SLOTS}, () => []), filtro: null,
+      ciudadesApagadas: new Set(), todos: false, politica: []};
+    // Antes de crear las capas: addImage (la trama) avisa al mapa y puede volver a llamar aquí; sin el estado ya puesto,
+    // esa llamada creaba las capas otra vez («Source mm-epoca-0 already exists») y la época no se aplicaba.
     estados.set(map, est);
+    creandoCapas = true;
+    try { crearCapas(map, p); } finally { creandoCapas = false; }
   }
   if (usaEpoca(p) || p.elementos.some((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && /^[A-Z]{3}$/.test(e.iso))) cargarNombresIso();
   for (const f of archivosDe(p)) if (!listos.has(f)) cargar(f);
@@ -591,12 +895,32 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     map.setPaintProperty(`${src}-relleno`, 'fill-opacity', capa ? ['*', peso, ['coalesce', ['feature-state', 'op'], 0]] : 0);
     map.setPaintProperty(`${src}-borde`, 'line-opacity', capa ? ['*', peso, ['coalesce', ['feature-state', 'opBorde'], 0]] : 0);
     const opFrontera = capa ? peso : 0;
+    const politica = Boolean(p.opciones?.politicaEpoca);
+    map.setPaintProperty(`${src}-rayado`, 'fill-opacity', capa && politica ? peso : 0);
+    // Mapa político: fronteras más oscuras y gruesas (a 1080p se leen); si no, las del estilo.
+    if (politica !== Boolean(est.politica[s])) {
+      est.anchoFrontera ??= map.getPaintProperty(`${src}-fronteras`, 'line-width');
+      est.colorFrontera ??= map.getPaintProperty(`${src}-fronteras`, 'line-color') as string;
+      for (const l of [`${src}-fronteras`, `${src}-fronteras-disc`]) {
+        map.setPaintProperty(l, 'line-width', politica ? ['interpolate', ['linear'], ['zoom'], 1, 1, 3, 1.6, 6, 2.4, 9, 3.2] : est.anchoFrontera as number);
+        map.setPaintProperty(l, 'line-color', politica ? 'rgba(48,32,20,0.72)' : est.colorFrontera);
+        // Extremos planos: con los redondos, los trocitos de frontera que tocan la costa salían como puntos negros.
+        map.setLayoutProperty(l, 'line-cap', politica ? 'butt' : 'round');
+      }
+      est.politica[s] = politica;
+    }
     map.setPaintProperty(`${src}-fronteras`, 'line-opacity', opFrontera);
     map.setPaintProperty(`${src}-fronteras-disc`, 'line-opacity', opFrontera);
     for (const n of ['vecinos', 'pleno']) {
       if (map.getLayer(`${src}-rotulos-${n}`)) {
         // Solo los rótulos de la época que más pesa: dos juegos a la vez se pisaban (POLONIA dos veces).
-        map.setLayoutProperty(`${src}-rotulos-${n}`, 'visibility', capa && capa === capas[0] && capa.rotulos ? 'visible' : 'none');
+        map.setLayoutProperty(`${src}-rotulos-${n}`, 'visibility', capa && capa === capas[0] && capa.rotulos && !politica ? 'visible' : 'none');
+        // Nombres en el idioma del proyecto (inglés: nombre_en).
+        const campo: ExpressionSpecification = p.opciones?.idioma === 'en' ? ['coalesce', ['get', 'nombre_en'], ['get', 'nombre']] : ['get', 'nombre'];
+        const antes = JSON.stringify(map.getLayoutProperty(`${src}-rotulos-${n}`, 'text-field') ?? '');
+        if ((p.opciones?.idioma === 'en') !== antes.includes('nombre_en')) {
+          map.setLayoutProperty(`${src}-rotulos-${n}`, 'text-field', antes.includes('upcase') ? ['upcase', campo] : campo);
+        }
       }
     }
     if (!capa) continue;
@@ -629,6 +953,15 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         }
       }
     }
+    // Los protagonistas (rótulo a tamaño pleno) son los del proyecto; en el mapa político, el resto de estados también se
+    // pinta, cada uno con su color, pero sus nombres van como vecinos.
+    const protagonistas = [...estado.keys()].sort();
+    if (p.opciones?.politicaEpoca) {
+      for (const q of entidadesPoliticas(capa.anio)) {
+        if (estado.has(q.id) || q.disputa) continue;
+        estado.set(q.id, {color: colorPolitico(q.id, q.cultura), op: q.cultura ? 0.35 : 0.62, opBorde: 0});
+      }
+    }
     for (const id of est.ids[s]) if (!estado.has(id)) map.setFeatureState({source: src, id}, {op: 0, opBorde: 0, oscuro: false});
     // 'tinta' y no 'borde': el rótulo del atlas lee 'borde' como «cabe en el cuadro» (estilos.ts, BORDE_PAIS).
     // 'oscuro': sobre un relleno oscuro (el rojo soviético, el azul de la OTAN) el nombre va en crema, como en el mapa de
@@ -638,13 +971,26 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     }
     est.ids[s] = new Set(estado.keys());
     // Rótulos de la historia (a tamaño pleno) y el resto (vecinos). Sin vecinos (estilos que no son el atlas), todos.
-    const historia = [...estado.keys()].sort();
+    const historia = protagonistas;
     est.filtro = filtroSinOcultos(p.opciones) as unknown as ExpressionSpecification;
-    const todos = p.opciones.nombresEpoca === 'todos';
+    const todos = p.opciones.nombresEpoca === 'todos' || Boolean(p.opciones.politicaEpoca);
     if (historia.join('|') !== est.historia[s].join('|') || todos !== est.todos) {
       est.historia[s] = historia;
       est.todos = todos;
       filtrarRotulos(map, est, s);
+    }
+  }
+
+  // Mapa político: los nombres de cada estado sobre su parte visible (nombresPoliticos).
+  if (map.getLayer('mm-epoca-nombres')) {
+    const pol = Boolean(p.opciones?.politicaEpoca) && capas.length > 0 && capas[0].rotulos && listos.has(`mundo_${capas[0].anio}`);
+    map.setLayoutProperty('mm-epoca-nombres', 'visibility', pol ? 'visible' : 'none');
+    if (pol) {
+      const mayus = p.estilo === 'atlas' || JSON.stringify(map.getLayoutProperty('mm-epoca-0-rotulos-vecinos', 'text-field') ?? '').includes('upcase');
+      const r = nombresPoliticos(map, p, capas[0].anio, mayus);
+      if (r.nueva) fijar(map, 'mm-epoca-nombres', r.fc);
+      pruebaEpocas.politicos = r.lista;
+      map.setPaintProperty('mm-epoca-nombres', 'text-opacity', (p.estilo === 'atlas' ? 0.72 : 1) * capas[0].peso);
     }
   }
 
@@ -661,7 +1007,8 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   // Ciudades de hoy (punto y nombre de Natural Earth) en un mapa de antes de 1500: Riad, Ámsterdam o Berlín en el año
   // 500 a. C. son un anacronismo. Se apagan mientras manda esa época y vuelven solo las que se apagaron aquí (si el
   // usuario las había quitado, siguen quitadas).
-  const antigua = capas.length > 0 && capas[0].anio < ANIO_SIN_CIUDADES && moderno < 0.5;
+  // En el mapa político de la época tampoco: las ciudades de hoy (con su punto) ensuciaban el mapa del año.
+  const antigua = capas.length > 0 && (capas[0].anio < ANIO_SIN_CIUDADES || Boolean(p.opciones?.politicaEpoca)) && moderno < 0.5;
   // Se miran en cada pasada (no se guardan): las capas de ciudades llegan después que las de época en algunos estilos y
   // una lista guardada al principio salía vacía (ciudades de hoy en el 500 a. C. en vertical).
   const capasCiudad = map.getLayersOrder().filter((id) => id.startsWith('ciudades-'));
@@ -912,6 +1259,71 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       ctx.fillText(x.texto, px + ancho / 2, py + alto / 2 + 2 * u);
     }
     ctx.restore();
+  }
+
+  // Mapa político de la época: leyenda de las fronteras del año y de lo ocupado o disputado (rayado), también en el vídeo.
+  // Año: el de la época que manda en t (capa histórica con cambios de año por plano), no solo el de toda la pieza.
+  const capaLeyenda = p.opciones?.politicaEpoca ? epocasEn(p, t)[0] : undefined;
+  if (capaLeyenda) {
+    const a = capaLeyenda.anio;
+    const ents = entidadesPoliticas(a);
+    if (ents.length) {
+      const en = p.opciones.idioma === 'en';
+      const rusia = ents.some((q) => q.ocupaRusia);
+      const filasEp: [string, 'estado' | 'rayado'][] = [[en ? `${textoAnio(a, 'en')} borders` : `Fronteras de ${textoAnio(a)}`, 'estado']];
+      if (ents.some((q) => q.disputa) && p.opciones.capaHistorica?.ocupados !== false) {
+        filasEp.push([en ? (rusia ? 'Russian-occupied or disputed' : 'Disputed') : (rusia ? 'Ocupado por Rusia o disputado' : 'Disputado'), 'rayado']);
+      }
+      // Reel: las filas van a la leyenda única (src/reel.ts), con el peso del fundido.
+      if (apoyo.leyendaReel) {
+        apoyo.leyendaReel(filasEp.map(([texto, tipo]) => ({texto, color: tipo === 'estado' ? '#E3B98F' : '#9E3B2E', op: capaLeyenda.peso, tipo: 'caja', cubre: true})));
+      } else {
+      ctx.save();
+      const tam = Math.round(22 * u);
+      ctx.font = `700 ${tam}px ${SERIFA}`;
+      ctx.letterSpacing = `${1.5 * u}px`;
+      const pad = 16 * u, sw = 34 * u, fila = tam * 1.7;
+      const textos = filasEp.map(([x]) => x.toUpperCase());
+      const ancho = Math.max(...textos.map((x) => ctx.measureText(x).width)) + sw + pad * 3;
+      const alto = fila * textos.length + pad * 1.2;
+      const bandos = p.elementos.some((e) => e.tipo === 'leyenda' && !e.oculto);
+      const x0 = 44 * u;
+      const base = vertical ? h - (margen.abajo + 96) * u : h - 44 * u;
+      const y0 = bandos ? (vertical ? margen.arriba : 44) * u + 90 * u : base - alto;
+      apoyo.panel?.('la leyenda de la época', [x0, y0, x0 + ancho, y0 + alto]);
+      ctx.fillStyle = 'rgba(19,20,23,0.8)';
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, ancho, alto, 6 * u);
+      ctx.fill();
+      textos.forEach((tx, i) => {
+        const cy = y0 + pad * 0.6 + fila * (i + 0.5);
+        const sx = x0 + pad, sy = cy - tam * 0.45, sh = tam * 0.9;
+        if (filasEp[i][1] === 'estado') {
+          const cols = ['#E3B98F', '#A9C7A0', '#B7A6D6'];
+          cols.forEach((c, j) => { ctx.fillStyle = c; ctx.fillRect(sx + (j * sw) / 3, sy, sw / 3, sh); });
+          ctx.strokeStyle = 'rgba(48,32,20,0.9)';
+          ctx.lineWidth = 1.5 * u;
+          ctx.strokeRect(sx, sy, sw, sh);
+        } else {
+          ctx.fillStyle = '#E9C8BE';
+          ctx.fillRect(sx, sy, sw, sh);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(sx, sy, sw, sh);
+          ctx.clip();
+          ctx.strokeStyle = '#9E3B2E';
+          ctx.lineWidth = 2.4 * u;
+          for (let d = -sh; d < sw + sh; d += 7 * u) { ctx.beginPath(); ctx.moveTo(sx + d, sy + sh); ctx.lineTo(sx + d + sh, sy); ctx.stroke(); }
+          ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(243,236,224,0.94)';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(tx, sx + sw + pad, cy + 1 * u);
+      });
+      ctx.restore();
+      }
+    }
   }
 
   // Leyenda de bandos: el color de cada bando que se ve, abajo a la izquierda (encima del logo si lo hay).

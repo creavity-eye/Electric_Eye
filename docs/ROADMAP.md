@@ -80,6 +80,15 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
   (antes quedaba en 0 s, sin nada a la vista); más batallas por prompt (herramienta `batalla_historica`) y ejércitos de época
   en formación dentro de un escenario (`ejercito_de_epoca`; ya no hay botones que suelten piezas apiladas). Hoja de
   capturas: `docs/img/historia-batallas.jpg`; ejército por prompt en formación: `docs/img/ejercito-prompt.jpg` (`scripts/hoja-ejercito-prompt.mjs`). Maratón, Zama, Azincourt y Austerlitz: 16:9 y 9:16 sin fallos y nota 10 (9:16 con `scripts/plantillas/vertical-batallas.mjs`; portadas con `scripts/portadas-render.mjs`); cifras en `servidor/datos/cifras-verificadas.json`.
+- Vídeo en inglés: personajes y épocas (T3–T4, 26-10). Tarjeta de personaje con nombre inglés de Wikidata
+  (`nombre_en` de los 1354 líderes de `public/data/personajes.json`), los 91 cargos con su forma inglesa estándar
+  (`servidor/personajes.mjs`, CARGOS_EN: «President of the United States», «General Secretary of the CPSU»…), años con
+  «and» / «since» y crédito «Photo of …»; rótulos de época con el nombre inglés de historical-basemaps («Holy Roman
+  Empire», «Ottoman Empire») y regiones romanas (Gaul, Thrace, Pannonia); bandos de la leyenda (44 nuevos en
+  `textos-en.json`), leyenda de coberturas y plano de detalle (partes, HUD) en inglés. En español, los dos cargos que
+  salían en inglés («Reich Chancellor…», «Premier…») pasan al español. Prueba: `scripts/prueba-video-idiomas.mjs` (en la
+  puerta en versión rápida, ~8 min; la completa, `npm run prueba-video-idiomas-completa`, para el QA nocturno; fotogramas `docs/img/video-en.jpg` / `docs/img/video-es.jpg`). Fotos de las tarjetas obligatorias si hay crédito
+  (aviso rojo si no cargan), años auditados contra Wikidata, tarjetas que no tapan el lugar marcado y ciudades sin pisarse.
 - Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
   y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 
@@ -229,3 +238,16 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
 - Prueba: `scripts/prueba-subtitulos.mjs` (en la puerta). Hoja: `docs/img/subtitulos-hoja.jpg` (`scripts/subtitulos/hoja.mjs`).
 - Falta de K: voz, música, render en la nube, publicación y métricas; subtítulos palabra a palabra (karaoke) cuando haya
   voz con marcas de tiempo.
+
+## Épocas hasta 2026 (hecho 2026-10-26)
+- Historia → Épocas llega a 2026 (2000, 2008, 2011, 2014, 2026 desde Natural Earth con ocupaciones rayadas), botón
+  «Usar estas fronteras de <año> en el mapa del proyecto» con editor y aviso, año grande y leyenda, ES/EN. Prueba:
+  `scripts/prueba-epocas.mjs` (puerta, +11). Hoja: `docs/img/epocas-2026.jpg`. Falta: Donbás 2014-2022 (sin datos libres).
+
+## Capa histórica en el editor (hecho 2026-10-27, rama mapas-historicos-editor)
+- Panel «Capa histórica»: año libre o época por nombre (Paleolítico… Hoy), dice qué instantánea se ve (1750 → 1783),
+  estilo político / solo fronteras / superpuesta con opacidad, nombres y ocupados, «Cambiar de año aquí» con fundido;
+  globo y plano, 16:9 y 9:16, editor y render, ES/EN; MCP `capa_historica`. Datos nuevos: 1878, 1930, 5000/4000 a. C. y
+  Paleolítico (costa −120 m de ETOPO 2022 y hielo de PaleoMIST, CC BY 4.0). Prueba `scripts/prueba-capa-historica.mjs`
+  (puerta, +12). Hoja `docs/img/capa-historica.jpg`. Falta: 1750 exacto y 1940–44 (sin fuente libre), yacimientos y
+  rutas de migración del Paleolítico (sin fuente libre confirmada). Detalle: `docs/epocas/CAPA-HISTORICA.md`.

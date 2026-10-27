@@ -64,7 +64,8 @@ export const mismaFamilia = (a: string, b: string) => {
 };
 
 /** `ids`: elementos del proyecto que producen la entrada; su presencia en el encuadre decide si se pinta (overlay.ts). */
-export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]};
+/** `cubre`: la entrada es de una capa que tapa todo el mapa (la época de la capa histórica): siempre en cuadro. */
+export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]; cubre?: boolean};
 
 /**
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática

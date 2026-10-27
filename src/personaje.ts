@@ -6,8 +6,12 @@
 // la tarjeta se despliega de lado (0,3–0,75), el retrato crece (0,4–0,85) y los textos suben uno tras otro (0,55–1,1).
 // Salida: se recoge hacia el ancla con el fundido. Lo pinta src/overlay.ts en la vista previa y en cada fotograma.
 
-import {dibujarBandera, hayBandera} from './banderas';
+import {banderaDeEpoca, dibujarBandera, hayBandera} from './banderas';
 import {imagenCargada} from './capas';
+// La tarjeta es un rótulo: el cargo empieza en mayúscula («primer ministro…» del catálogo → «Primer ministro…»).
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+import {aniosEnIngles, cargoEnEspanol, cargoEnIngles} from '../servidor/personajes.mjs';
+import {nombreEnDeQid} from './personajes-catalogo';
 import type {ElemPersonaje} from './proyecto';
 
 const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
@@ -62,6 +66,22 @@ const silueta = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number)
   c.fill();
 };
 
+/** Aviso en el sitio del retrato: la tarjeta promete una foto (imagen o crédito) y no se ha podido cargar. */
+export const TEXTO_FOTO_NO_CARGADA = {es: ['FOTO NO', 'CARGADA'], en: ['PHOTO NOT', 'LOADED']} as const;
+const fotoNoCargada = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number, idioma: 'es' | 'en') => {
+  c.fillStyle = '#B3261E';
+  c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  c.fillStyle = '#FFFFFF';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = `700 ${Math.round(r * 0.62)}px Inter, sans-serif`;
+  c.fillText('!', cx, cy - r * 0.42);
+  c.font = `700 ${Math.round(r * 0.2)}px Inter, sans-serif`;
+  const [l1, l2] = TEXTO_FOTO_NO_CARGADA[idioma];
+  c.fillText(l1, cx, cy + r * 0.12);
+  c.fillText(l2, cx, cy + r * 0.38);
+};
+
 /** Retrato recortado en cuadrado: el tercio de arriba de una foto vertical (donde va la cara en un retrato oficial). */
 const retrato = (c: CanvasRenderingContext2D, img: HTMLImageElement, cx: number, cy: number, r: number) => {
   const lado = Math.min(img.width, img.height);
@@ -73,12 +93,24 @@ const retrato = (c: CanvasRenderingContext2D, img: HTMLImageElement, cx: number,
 export type DibujoPersonaje = {caja: [number, number, number, number]; textos: string[]};
 
 /**
+ * Textos de la tarjeta en el idioma del vídeo (opciones.idioma). En inglés: el nombre inglés de Wikidata (guardado en la
+ * tarjeta o, en una tarjeta antigua, buscado por su Q-id en el catálogo), el cargo con su forma inglesa estándar y los
+ * años con «and» / «since». En español, el cargo que Wikidata solo tenía en inglés pasa a su forma española.
+ */
+export const textosPersonaje = (e: ElemPersonaje, idioma: 'es' | 'en' = 'es') => idioma === 'en'
+  ? {persona: e.personaEn || (e.qid ? nombreEnDeQid(e.qid, e.persona) : null) || e.persona,
+    cargo: e.cargo ? cargoEnIngles(e.cargo) ?? e.cargo : '', anios: aniosEnIngles(e.anios)}
+  : {persona: e.persona, cargo: e.cargo ? mayuscula(cargoEnEspanol(e.cargo)) : '', anios: e.anios};
+
+/**
  * Pinta la tarjeta. `ancla`: el punto del mapa en px (o null si no tiene o está fuera de cuadro); `s`: segundos desde que
  * aparece; `salida`: 1 entera, 0 recogida (el fundido de salida). Devuelve la caja que ocupa (px) o null si no se ve.
  */
 export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemPersonaje,
-  s: number, salida: number, ancla: [number, number] | null, acento: string): DibujoPersonaje | null => {
+  s: number, salida: number, ancla: [number, number] | null, acento: string, idioma: 'es' | 'en' = 'es',
+  ocupadas: [number, number, number, number][] = [], fotoEsperada = false): DibujoPersonaje | null => {
   if (s < 0 || salida <= 0) return null;
+  const tx0 = textosPersonaje(e, idioma);
   const color = e.color || acento;
   const vertical = h > w;
   const z = zonaTarjeta(w, h, u);
@@ -91,7 +123,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   const anchoTextoMax = anchoMax - xTexto - pad;
 
   // Textos y su ancho (el nombre se encoge hasta caber en una línea).
-  const nombre = e.persona.toLocaleUpperCase('es');
+  const nombre = tx0.persona.toLocaleUpperCase(idioma);
   let tamNombre = 46 * u;
   ctx.save();
   ctx.font = `700 ${tamNombre}px ${TITULAR}`;
@@ -104,12 +136,15 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   ctx.letterSpacing = '0px';
   const tamCargo = 22 * u;
   ctx.font = `600 ${tamCargo}px ${SANS}`;
-  const lineasCargo = e.cargo ? partir(ctx, e.cargo, anchoTextoMax, 2) : [];
+  const lineasCargo = tx0.cargo ? partir(ctx, tx0.cargo, anchoTextoMax, 2) : [];
   const anchoCargo = Math.max(0, ...lineasCargo.map((l) => ctx.measureText(l).width));
   const tamAnios = 28 * u;
   ctx.font = `500 ${tamAnios}px ${TITULAR}`;
-  const bandera = hayBandera(e.pais);
-  const anchoAnios = ctx.measureText(e.anios).width + (bandera ? 34 * u : 0);
+  // La bandera de los años de la tarjeta (el último año del mandato: «1941–1946» → 1946).
+  const anioTarjeta = Number((String(e.anios ?? '').match(/\d{3,4}/g) ?? []).pop() ?? NaN);
+  const isoBandera = banderaDeEpoca(e.pais, Number.isFinite(anioTarjeta) ? anioTarjeta : null);
+  const bandera = hayBandera(isoBandera);
+  const anchoAnios = ctx.measureText(tx0.anios).width + (bandera ? 34 * u : 0);
   ctx.restore();
   const ancho = Math.min(anchoMax, Math.max(380 * u, xTexto + Math.max(anchoNombre, anchoCargo, anchoAnios) + pad + 8 * u));
   const altoT = alto + (lineasCargo.length > 1 ? tamCargo * 1.25 : 0);
@@ -117,7 +152,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
   // Sitio: al lado del ancla, hacia el centro del cuadro, un poco por encima; dentro de la zona segura y sin tapar el ancla.
   let x: number;
   let y: number;
-  const derecha = e.lado === 'derecha' || (e.lado !== 'izquierda' && (!ancla || ancla[0] < w * 0.55));
+  let derecha = e.lado === 'derecha' || (e.lado !== 'izquierda' && (!ancla || ancla[0] < w * 0.55));
   if (ancla) {
     x = derecha ? ancla[0] + 64 * u : ancla[0] - 64 * u - ancho;
     y = ancla[1] - altoT - 46 * u;
@@ -143,6 +178,38 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
       encajar();
     }
   }
+  // Varias tarjetas a la vez (Yalta: tres líderes): ninguna tapa a otra ya pintada. Se prueban los cuatro sitios junto al
+  // ancla y, si ninguno vale, se baja (o sube) la tarjeta hasta dejar libre la que estorba.
+  if (ocupadas.length) {
+    const m = 12 * u;
+    const choca = (xx: number, yy: number) => ocupadas.find(([a0, b0, a1, b1]) =>
+      xx < a1 + m && xx + ancho > a0 - m && yy < b1 + m && yy + altoT > b0 - m);
+    const tapaAncla = (xx: number, yy: number) => !!ancla && ancla[0] > xx - 14 * u && ancla[0] < xx + ancho + 14 * u &&
+      ancla[1] > yy - 14 * u && ancla[1] < yy + altoT + 14 * u;
+    if (choca(x, y)) {
+      const cands: [number, number][] = ancla ? [
+        [ancla[0] + 64 * u, ancla[1] - altoT - 46 * u], [ancla[0] - 64 * u - ancho, ancla[1] - altoT - 46 * u],
+        [ancla[0] + 64 * u, ancla[1] + 46 * u], [ancla[0] - 64 * u - ancho, ancla[1] + 46 * u]] : [];
+      let hecho = false;
+      for (const [cx, cy] of cands) {
+        x = cx; y = cy; encajar();
+        if (!choca(x, y) && !tapaAncla(x, y)) { hecho = true; break; }
+      }
+      if (!hecho) {
+        x = cands[0]?.[0] ?? x; y = cands[0]?.[1] ?? y; encajar();
+        for (let i = 0; i < 6; i++) {
+          const c = choca(x, y);
+          if (!c) break;
+          const abajo = c[3] + m;
+          y = abajo + altoT <= z.y1 ? abajo : c[1] - m - altoT;
+          encajar();
+        }
+      }
+    }
+  }
+
+  // La línea sale del borde que mira al ancla, también cuando la tarjeta se ha movido al otro lado.
+  if (ancla) derecha = x + ancho / 2 > ancla[0];
 
   // Fases de entrada y salida.
   const kPunto = tramo(s, 0, 0.35);
@@ -236,6 +303,9 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.clip();
     const img = e.imagen ? imagenCargada(e.imagen) : undefined;
     if (img) retrato(ctx, img, cx, cy, r);
+    // Con foto guardada o con su crédito en la fuente, la silueta mentiría («Photo of Joseph Stalin» sobre una silueta):
+    // si la foto no está cargada, aviso visible en rojo, nunca silueta.
+    else if (e.imagen || e.credito || fotoEsperada) fotoNoCargada(ctx, cx, cy, r, idioma);
     else silueta(ctx, cx, cy, r);
     ctx.restore();
     ctx.lineWidth = 4 * u;
@@ -258,7 +328,7 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.fillStyle = TINTA;
     ctx.fillText(nombre, tx, yy + subir(kNombre) + (46 * u - tamNombre) * 0.5);
     ctx.letterSpacing = '0px';
-    textos.push(e.persona);
+    textos.push(tx0.persona);
   }
   yy += 46 * u * 1.18;
   if (kCargo > 0 && lineasCargo.length) {
@@ -266,20 +336,20 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.font = `600 ${tamCargo}px ${SANS}`;
     ctx.fillStyle = TINTA_2;
     lineasCargo.forEach((l, i) => ctx.fillText(l, tx, yy + subir(kCargo) + i * tamCargo * 1.25));
-    textos.push(e.cargo);
+    textos.push(tx0.cargo);
   }
   yy += tamCargo * 1.25 * Math.max(1, lineasCargo.length) + 10 * u;
-  if (kAnios > 0 && e.anios) {
+  if (kAnios > 0 && tx0.anios) {
     ctx.globalAlpha = a * kAnios;
     let ax = tx;
     if (bandera) {
-      dibujarBandera(ctx, e.pais!, tx + 12 * u, yy + subir(kAnios) + tamAnios * 0.62, 13 * u);
+      dibujarBandera(ctx, isoBandera!, tx + 12 * u, yy + subir(kAnios) + tamAnios * 0.62, 13 * u);
       ax += 34 * u;
     }
     ctx.font = `500 ${tamAnios}px ${TITULAR}`;
     ctx.fillStyle = color;
-    ctx.fillText(e.anios, ax, yy + subir(kAnios));
-    textos.push(e.anios);
+    ctx.fillText(tx0.anios, ax, yy + subir(kAnios));
+    textos.push(tx0.anios);
   }
   ctx.restore();
   ctx.restore();

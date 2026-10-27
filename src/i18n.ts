@@ -98,6 +98,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Ir a una ciudad…': 'Go to a city…',
   'Estilo': 'Style',
   'Ajustes del estilo': 'Style settings',
+  'Capa histórica': 'Historical layer',
   'Importar estilo…': 'Import style…',
   'Herramientas': 'Tools',
   'Elementos': 'Elements',
@@ -121,6 +122,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Nombres de países': 'Country names',
   'Solo rótulos de la historia': 'Story labels only',
   'Época: todos los nombres': 'Era: all names',
+  'Época: mapa político (estados en color)': 'Era: political map (states in colour)',
   'Desenfoque de movimiento (render ×3)': 'Motion blur (render ×3)',
   'Piezas en 3D (unidades, fichas, peanas)': '3D pieces (units, tokens, bases)',
   'Plano de ciudad (calles OSM al acercarse)': 'City map (OSM streets when zoomed in)',
@@ -405,6 +407,10 @@ export const DICCIONARIO: Record<string, string> = {
   'Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.': 'Search by name; add a year («Churchill 1942») for the term at that time.',
   'Churchill, Roosevelt, Mao, Lula…': 'Churchill, Roosevelt, Mao, Lula…',
   'Sin retrato libre: silueta': 'No free portrait: silhouette',
+  'Nombre en inglés': 'Name in English',
+  'Nadie con ese nombre en el catálogo.': 'Nobody by that name in the catalogue.',
+  'Jefes de Estado y de Gobierno de los países principales desde 1900 (Wikidata). Retratos solo de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY, CC BY-SA); sin ella, silueta. Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.':
+    'Heads of state and government of the main countries since 1900 (Wikidata). Portraits only from Wikimedia Commons with a free licence (public domain, CC0, CC BY, CC BY-SA); without one, a silhouette. Search by name; add a year («Churchill 1942») for the term at that time.',
   'Su fuente y licencia pasan a la línea de fuente del vídeo. Haz clic en la capa en la lista para ajustar color, filtro y estilo.': 'Its source and licence go to the video\'s source line. Click the layer in the list to adjust colour, filter and style.',
   'Pintar como': 'Draw as',
   'Guiones que avanzan': 'Moving dashes',
@@ -463,7 +469,6 @@ export const DICCIONARIO: Record<string, string> = {
     'Heads of state and government since 1900 (Wikidata). Portraits only with a free licence from Wikimedia Commons; without one, a silhouette. Add a year («Churchill 1942») for the office held then.',
   'Churchill, De Gaulle, Mao, Perón…': 'Churchill, de Gaulle, Mao, Nehru…',
   'Buscar personaje': 'Search leader', 'Catálogo no disponible': 'Catalogue not available',
-  'Nadie con ese nombre en el catálogo.': 'Nobody with that name in the catalogue.',
   'Añadir al proyecto': 'Add to project', 'Añadir': 'Add', '✓ Añadido': '✓ Added', '✓ Colocado': '✓ Placed',
   'Añade su tarjeta en el cabezal del editor, anclada a la capital de su país':
     'Adds their card at the editor\'s playhead, anchored to their country\'s capital',
@@ -478,8 +483,17 @@ export const DICCIONARIO: Record<string, string> = {
   'Una pieza 3D por categoría (caza, carro, buque, misil, defensa y, si los tiene, helicóptero, submarino, dron y bombardero), en fila junto a la capital y con la pintura del país. «≈» = pieza parecida.':
     'One 3D piece per category (fighter, tank, warship, missile, air defence and, if it has them, helicopter, submarine, drone and bomber), in a row next to the capital and in the country\'s paint. «≈» = similar piece.',
   'Colocar arsenal': 'Place arsenal',
-  'Fronteras: historical-basemaps (GPL-3.0). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).':
-    'Borders: historical-basemaps (GPL-3.0). Leaders: Wikidata and Wikimedia Commons. Arsenals: servidor/datos/arsenales.json. Battles: public/batallas/batallas.json (source of each figure in the battle).',
+  'Fronteras: historical-basemaps (GPL-3.0) y Natural Earth (dominio público). Personajes: Wikidata y Wikimedia Commons. Arsenales: servidor/datos/arsenales.json. Batallas: public/batallas/batallas.json (fuente de cada cifra en la batalla).':
+    'Borders: historical-basemaps (GPL-3.0) and Natural Earth (public domain). Leaders: Wikidata and Wikimedia Commons. Arsenals: servidor/datos/arsenales.json. Battles: public/batallas/batallas.json (source of each figure in the battle).',
+  // Historia → Épocas (src/historia.ts).
+  'Elige un año y mira cómo eran las fronteras del mundo. El botón «Usar estas fronteras…» pone esas fronteras en el mapa de tu proyecto: los países se pintan y se rotulan como en ese año, y se abre el editor.':
+    'Pick a year and see what the world\'s borders looked like. The «Use these borders…» button puts those borders on your project map: countries are painted and labelled as in that year, and the editor opens.',
+  'Usar estas fronteras en el mapa del proyecto': 'Use these borders in the project map',
+  'Pone las fronteras de este año en toda la pieza (lo mismo que el desplegable «Época» de la barra) y abre el editor para que veas el resultado':
+    'Puts this year\'s borders across the whole piece (the same as the «Era» drop-down in the bar) and opens the editor so you can see the result',
+  'Estado o territorio de ese año': 'State or territory in that year',
+  'Ocupado o disputado': 'Occupied or disputed',
+  'Vista previa: tu proyecto no cambia hasta que pulses el botón.': 'Preview: your project does not change until you press the button.',
 };
 
 /** «500 a. C.» → «500 BC», «100 d. C.» → «AD 100» (años dentro de textos con patrón). */
@@ -512,6 +526,13 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^Pieza genérica «(.+)»\.$/, (_, x) => `Generic piece «${x}».`],
   [/^⚠ «(.+)» no es ninguna pieza del catálogo 3D: se ve la figura plana\.$/, (_, x) => `⚠ «${x}» is not a piece of the 3D catalogue: the flat figure is shown.`],
   [/^País de la pintura \(ISO-3; usan: (.+)\)$/, (_, u) => `Country of the paint (ISO-3; used by: ${u})`],
+  // Historia → Épocas.
+  [/^Usar estas fronteras de (.+) en el mapa del proyecto$/, (_, a) => `Use these ${anioEn(a)} borders in the project map`],
+  [/^Fronteras de (.+) aplicadas al mapa del proyecto$/, (_, a) => `${anioEn(a)} borders applied to the project map`],
+  [/^(.+) → fronteras de (.+)$/, (_, a, b) => `${anioEn(a)} → borders of ${anioEn(b)}`],
+  [/^(.+): (\d+) entidades con nombre\. Fronteras aproximadas\.$/, (_, a, n) => `${anioEn(a)}: ${n} named entities. Approximate borders.`],
+  [/^De (.+) a (\d+)\. Hasta 1994: historical-basemaps \(GPL-3\.0\); de 2000 a 2026: Natural Earth \(dominio público\) con los cambios de cada año\. Entre dos instantáneas se usa la más cercana\. Lo ocupado o disputado \(Crimea, territorios ocupados de Ucrania, Kosovo\) va rayado, no como parte de otro país\.$/,
+    (_, a, b) => `From ${anioEn(a)} to ${b}. Up to 1994: historical-basemaps (GPL-3.0); 2000 to 2026: Natural Earth (public domain) with each year's changes. Between two snapshots the closest one is used. Occupied or disputed land (Crimea, occupied territories of Ukraine, Kosovo) is hatched, not shown as part of another country.`],
   [/^Entidad: (.+) · fronteras de (.+)$/, (_, x, a) => `Entity: ${x} · borders of ${anioEn(a)}`],
   [/^Fronteras de (.+?) \(hay de (.+?) a (.+?); la más cercana\)\. ?(.*)$/,
     (_, a, b, c, resto) => `Borders of ${anioEn(a)} (available from ${anioEn(b)} to ${anioEn(c)}; the closest one).${resto ? ` ${traducirTexto(resto)}` : ''}`],

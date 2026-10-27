@@ -19,6 +19,7 @@ import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
+import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 import {rodadoRuta} from './movimiento-unidades';
@@ -1789,10 +1790,18 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   const mision = map.getZoom() < 5 && p.elementos.some((e) => e.tipo === 'ataque' && e.modo === 'lanzamiento' && e.hitos !== false &&
     !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta));
   const zMapa = map.getZoom();
+  // Proyecto con personajes: las tarjetas cuentan quién y dónde; del mapa base solo quedan las ciudades de sus anclas y de
+  // las chinchetas (Londres, Moscú, Washington), no decenas de capitales que nadie ha pedido.
+  const anclasHistoria = p.elementos.some((e) => e.tipo === 'personaje' && !e.oculto)
+    ? p.elementos.flatMap((e) => ((e.tipo === 'personaje' || e.tipo === 'pin') && !e.oculto && e.en ? [e.en] : []))
+    : null;
+  // Ciudades que se pintan en este cuadro, con su caja: luego ninguna pisa a otra (punto y nombre).
+  const pintadas: {id: number; rank: number; capital: boolean; caja: [number, number, number, number]}[] = [];
   if (ciudadesBase.length) {
     for (const ci of ciudadesBase) {
       if (atlas && ci.rank > 3) continue;
-      if (mision || (delPlano && !delPlano.has(ci.id))) {
+      if (mision || (delPlano && !delPlano.has(ci.id)) ||
+        (anclasHistoria && !anclasHistoria.some(([x, y]) => Math.abs(x - ci.en[0]) < 0.6 && Math.abs(y - ci.en[1]) < 0.6))) {
         nuevas.add(ci.id);
         continue;
       }
@@ -1816,6 +1825,7 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
         for (const {caja: b, t: tp} of panelesOverlay.values()) {
           if (Math.abs(tp - t) < 0.5 && caja[0] < b[2] && caja[2] > b[0] && caja[1] < b[3] && caja[3] > b[1]) nuevas.add(ci.id);
         }
+        if (!nuevas.has(ci.id)) pintadas.push({id: ci.id, rank: ci.rank, capital: ci.capital, caja});
         continue;
       }
       nuevas.add(ci.id);
@@ -1826,6 +1836,15 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
       if (r) r.hasta = Math.max(r.hasta, t);
       else registroTapadas.set(clave, {ciudad: ci.nombre, rotulo: nombres[k], desde: +t.toFixed(2), hasta: +t.toFixed(2)});
     }
+  }
+  // Ninguna ciudad pisa a otra (Beirut, Damasco y Amán amontonados; Kabul sobre Islamabad): ganan las capitales y, entre
+  // ellas, la de más rango; el orden es fijo, así que de un cuadro al siguiente gana siempre la misma.
+  pintadas.sort((a, b) => Number(b.capital) - Number(a.capital) || a.rank - b.rank || a.id - b.id);
+  const puestas: [number, number, number, number][] = [];
+  for (const c of pintadas) {
+    const [x0, y0, x1, y1] = c.caja;
+    if (puestas.some((b) => x0 < b[2] + 4 && x1 > b[0] - 4 && y0 < b[3] + 4 && y1 > b[1] - 4)) nuevas.add(c.id);
+    else puestas.push(c.caja);
   }
   // 'tapada' va de 0 (se ve) a 1 (apagada) con fundido: una ciudad que queda bajo un texto se apaga suave, no de golpe.
   let prev = tapadasPrevias.get(map);
@@ -2560,6 +2579,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijar:mm-territorios', () => fijar(map, 'mm-territorios', fc(territorios)));
   // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
   medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer}));
+  // Capa histórica (src/capa-historica.ts): estilo superpuesto, nombres/ocupados y el Paleolítico, sobre lo de las épocas.
+  medir('ae.aplicarCapaHistorica', () => aplicarCapaHistorica(map, p, t));
   // Después de las épocas: con las capas de rótulos del año de este fotograma ya visibles. Antes miraba las del fotograma
   // anterior y, en una hoja (un pase por fotograma, saltando de época), «ÁFRICA» seguía bajo «ROMA EN SU APOGEO».
   medir('ae.rotulosAlBorde', () => rotulosAlBorde(map, p, t));
