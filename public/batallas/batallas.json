@@ -1295,7 +1295,9 @@
    "final": {
     "texto": "Atenas resiste",
     "subtitulo": "Persia vuelve a Asia"
-   }
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.006
   },
   {
    "id": "zama",
@@ -1582,7 +1584,9 @@
    "final": {
     "texto": "Cartago se rinde",
     "subtitulo": "Fin de la segunda guerra púnica"
-   }
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.006
   },
   {
    "id": "azincourt",
@@ -1836,7 +1840,9 @@
    "final": {
     "texto": "Victoria inglesa",
     "subtitulo": "El día de San Crispín"
-   }
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.006
   },
   {
    "id": "austerlitz",
@@ -2091,11 +2097,13 @@
     "prefijo": "27.000–",
     "etiqueta": "bajas aliadas · francesas: ≈ 9 000"
    },
-   "notaBajas": "12 000–20 000 prisioneros aliados",
+   "notaBajas": "12 000–20 000 prisioneros",
    "final": {
     "texto": "Napoleón, en su cumbre",
-    "subtitulo": "Fin de la Tercera Coalición"
-   }
+    "subtitulo": "Fin de la 3.ª Coalición"
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.006
   }
  ]
 }

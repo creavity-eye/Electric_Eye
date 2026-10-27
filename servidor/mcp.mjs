@@ -66,7 +66,7 @@ const mensajesEncargo = () => {
     return [];
   }
 };
-const orden = async (accion, datos = {}, limiteMs = 120000) => {
+const orden = async (accion, datos = {}, limiteMs = Number(process.env.EE_LIMITE_MS) || 120000) => {
   await asegurarPuente();
   // Cada elemento de un bando de la leyenda lo declara (`bando`): la leyenda viva lo usa por identidad (bandos-leyenda.mjs).
   if (accion === 'cargar' && datos?.proyecto) asignarBandos(datos.proyecto);

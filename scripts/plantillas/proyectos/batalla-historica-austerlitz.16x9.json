@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261027012958-yo7z",
- "creado": "2026-10-27T01:29:58.251Z",
+ "id": "20261027014553-eieh",
+ "creado": "2026-10-27T01:45:53.428Z",
  "nombre": "Austerlitz",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "d7a4e742",
+   "id": "aad05845",
    "t": 0,
    "centro": [
     14,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "1e475b99",
+   "id": "62c7a130",
    "t": 4.99,
    "centro": [
     14,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "5ec1f3b9",
+   "id": "810ad0e0",
    "t": 5,
    "centro": [
     16.31036,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "14f46b16",
+   "id": "14fde5aa",
    "t": 8.99,
    "centro": [
     16.78844,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "e16d6502",
+   "id": "c9d19f77",
    "t": 9,
    "centro": [
     16.7625,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "dc336091",
+   "id": "1aa89437",
    "t": 13.99,
    "centro": [
     16.7625,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "d338e3d2",
+   "id": "f598710b",
    "t": 14,
    "centro": [
     16.7625,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "17992e22",
+   "id": "4ca4d3fa",
    "t": 18.99,
    "centro": [
     16.7625,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "d6691591",
+   "id": "f3d5b31d",
    "t": 19,
    "centro": [
     16.74184,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "b339ccc3",
+   "id": "89ad3ed7",
    "t": 23.99,
    "centro": [
     16.78308,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "fc2767f6",
+   "id": "3742adb2",
    "t": 24,
    "centro": [
     16.4,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "a8b0c73f",
+   "id": "a7103c82",
    "t": 28,
    "centro": [
     16.4,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "9e537b0a",
+   "id": "8a7f9310",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "81700013",
+   "id": "f4d07f66",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -228,7 +228,7 @@
    "fijo": true
   },
   {
-   "id": "ae9d39c8",
+   "id": "a9358f67",
    "tipo": "pais",
    "nombre": "Imperio austríaco",
    "iso": "Imperio austríaco",
@@ -244,7 +244,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "ad4b7fc0",
+   "id": "7cb588b7",
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
@@ -260,7 +260,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "901e7268",
+   "id": "9edb3629",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -270,7 +270,7 @@
    "oculto": false
   },
   {
-   "id": "a318e3ae",
+   "id": "d04d13e9",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -279,7 +279,7 @@
    "oculto": false
   },
   {
-   "id": "0ccc2b96",
+   "id": "8166f968",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -290,7 +290,7 @@
    "oculto": false
   },
   {
-   "id": "ed82f9e7",
+   "id": "42cc6fdd",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -301,7 +301,7 @@
    "oculto": false
   },
   {
-   "id": "81245e39",
+   "id": "3165b4dc",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -318,7 +318,7 @@
    "fijo": true
   },
   {
-   "id": "f4b29cfc",
+   "id": "b84e96f1",
    "tipo": "pais",
    "nombre": "Imperio austríaco",
    "iso": "Imperio austríaco",
@@ -334,7 +334,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "862735b9",
+   "id": "f2a10abe",
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
@@ -350,7 +350,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "a6db56ef",
+   "id": "4b9081f0",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -364,7 +364,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "c93eecce",
+   "id": "8d2f2fce",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -382,7 +382,7 @@
    "fundido": 0.3
   },
   {
-   "id": "61ec74b7",
+   "id": "b6a8f580",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -408,7 +408,7 @@
    "estilo": "linea"
   },
   {
-   "id": "39896a56",
+   "id": "fd0355bb",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -427,7 +427,7 @@
    "fundido": 0.4
   },
   {
-   "id": "a4473001",
+   "id": "969a84ca",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -450,7 +450,7 @@
    "rumbo": 180
   },
   {
-   "id": "ecc79274",
+   "id": "58626cd1",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -473,7 +473,7 @@
    "rumbo": 180
   },
   {
-   "id": "0e6b6805",
+   "id": "c993af57",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -496,7 +496,7 @@
    "rumbo": 180
   },
   {
-   "id": "45b4eb4f",
+   "id": "4820dbde",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -519,7 +519,7 @@
    "rumbo": 180
   },
   {
-   "id": "15652e4d",
+   "id": "57a6055e",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -542,7 +542,7 @@
    "rumbo": 0
   },
   {
-   "id": "f1872a3c",
+   "id": "d1bc64b9",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -565,7 +565,7 @@
    "rumbo": 0
   },
   {
-   "id": "4c26a6d6",
+   "id": "fbeb986a",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -588,7 +588,7 @@
    "rumbo": 0
   },
   {
-   "id": "e4e53666",
+   "id": "f565fc13",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -611,7 +611,7 @@
    "rumbo": 0
   },
   {
-   "id": "2f446fa1",
+   "id": "2e35d7ba",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -634,7 +634,7 @@
    "rumbo": 0
   },
   {
-   "id": "7eb73d91",
+   "id": "de509044",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -657,7 +657,7 @@
    "rumbo": 0
   },
   {
-   "id": "975d2fd4",
+   "id": "b9aaaa3a",
    "desde": 9.05,
    "hasta": 13.65,
    "oculto": false,
@@ -675,7 +675,7 @@
    "fundido": 0.4
   },
   {
-   "id": "66f0f65f",
+   "id": "772dcb1e",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -707,7 +707,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "2f614bae",
+   "id": "d08bc3ea",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -739,7 +739,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "671de627",
+   "id": "dc6c9197",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -758,7 +758,7 @@
    "fundido": 0.4
   },
   {
-   "id": "36a1cec5",
+   "id": "2ccb84b8",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -776,7 +776,7 @@
    "fundido": 0.4
   },
   {
-   "id": "dad690da",
+   "id": "c49d015e",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -795,7 +795,7 @@
    "fundido": 0.4
   },
   {
-   "id": "94182dd1",
+   "id": "28054372",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -813,7 +813,7 @@
    "fundido": 0.5
   },
   {
-   "id": "bdf13afb",
+   "id": "7962651c",
    "desde": 24.2,
    "hasta": 28,
    "oculto": false,
