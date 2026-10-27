@@ -18,6 +18,7 @@
     "prueba-servidor": "node scripts/prueba-servidor.mjs",
     "diagnostico-hervor": "node scripts/diagnostico-hervor.mjs",
     "escenarios": "node scripts/escenarios/generar.mjs",
+    "prueba-ferrocarriles": "node scripts/prueba-ferrocarriles.mjs",
     "miniaturas": "node scripts/miniaturas-escenarios.mjs",
     "traer-salidas": "node scripts/traer-salidas.mjs",
     "medir-3d": "node scripts/rendimiento-3d/medir.mjs",

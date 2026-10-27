@@ -852,7 +852,7 @@ const goltzsch = () => {
   pisos.forEach(([base, alto, n], k) => {
     const largo = L * (0.6 + 0.4 * (k / 3));
     const paso = largo / n;
-    const luz = paso * 0.72;
+    const luz = paso * 0.6;
     for (let i = 0; i <= n; i++) p.caja(lad, 9 - k * 0.6, paso - luz, alto, [0, -largo / 2 + i * paso, base + alto / 2], [0, 0, 0], 3);
     for (let i = 0; i < n; i++) p.add(lad, timpano(paso, luz / 2, luz / 2 + 2, 9 - k * 0.6), [0, -largo / 2 + paso / 2 + i * paso, base + alto - luz / 2 - 2]);
     p.caja(piedra, 9.6 - k * 0.6, largo, 0.5, [0, 0, base + alto], [0, 0, 0], 2);

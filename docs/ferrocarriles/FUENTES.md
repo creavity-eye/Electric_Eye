@@ -71,3 +71,24 @@ Todas de Wikimedia Commons; la licencia y el autor van en cada pieza (`referenci
 | skerne.jpg | File:Skerne Bridge, Darlington, October 2014 01.JPG | CC BY-SA 4.0 | Edgepedia |
 | thomas.jpg | File:Thomas-viaduct-1.jpg | Dominio público | Edmund Barrett (HABS/HAER) |
 | liverpool-road.jpg | File:MOSI Liverpool Road Station 2346.JPG | CC BY-SA 3.0 | ver ficha |
+
+## 5. Ampliación «de 1825 a hoy»
+
+| Red / hito | Fuente | Licencia | Uso |
+|---|---|---|---|
+| EE. UU. 1826–1911 | J. Atack (arriba) → `lineas-eeuu-1826-1911.geojson` (88 grupos año/precisión, simplificado a 0,01°) | cita del autor | capa por años |
+| Gran Bretaña 1861 y 1881 | UKDS ReShare 852992 / 852993 | **UKDA End User Licence (no libre)** | **HUECO**: no se usa |
+| España 1848–2023 | Martí-Henneberg y Esteban-Oliver, DOI 10.34810/data917 | CC BY 4.0 | no descargable desde el entorno (el repositorio CSUC pide comprobación anti-bots): pendiente |
+| Hoy | Natural Earth 10m railroads (capa `ferrocarriles` ya existente) | Dominio público | red principal de 2026 |
+| OpenStreetMap railway=rail / alta velocidad | Overpass API | ODbL | **no respondió** (504 / sin DNS): sin trazados de Shinkansen, TGV, Transiberiano ni China |
+| Promontory Summit, 10-5-1869 | National Park Service (Golden Spike NHP) | — | pin; línea de Atack (1869) |
+| Puente de Jabárovsk (Transiberiano), 5-10-1916 | Structurae / Khabarovsk Bridge (búsqueda 27-10-2026); RZD | — | solo pin; calendario no aclarado |
+| Tōkaidō Shinkansen, 1-10-1964 | JR Central | — | pines de los extremos |
+| TGV Sud-Est París–Lyon, 27-9-1981 | SNCF | — | pines |
+| Pekín–Tianjin, 1-8-2008 | China State Railway Group | — | pines |
+
+Piezas por etapa (regla: nada anacrónico; sin referencia no se modela):
+- 1804–1846: 9 locomotoras, 1 vagón, 1 coche, 3 vías, 4 puentes/viaductos, 1 trinchera, 1 estación.
+- 1846–1900: viaducto del Göltzschtal (1851). **Hueco**: locomotoras y estaciones de 1850–1900 sin modelar todavía.
+- 1900–1950 y 1950–hoy: **hueco** (sin piezas modeladas con referencia en esta tanda).
+- Quitadas por falta de referencia libre localizada: coche de 1.ª clase del Liverpool–Manchester y túnel de Wapping.
