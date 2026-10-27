@@ -3699,7 +3699,16 @@ servidor.registerTool('esperar_render', {
     : est?.fase === 'error' ? 'El render falló: corrige si hace falta y vuelve a llamar a exportar_video (la versión fallida no cuenta).'
       : est?.fase === 'ninguno' ? 'No hay ningún render en marcha: lánzalo con exportar_video.'
         : 'Aún renderizando: vuelve a llamar a esperar_render (no hagas nada más mientras tanto).';
-  return texto({...est, esperado_s: esperado, siguiente});
+  // Al terminar se dice siempre dónde quedó guardado (D o, si D no estaba, la carpeta local de C).
+  let guardado_en = null;
+  if (est?.fase === 'listo') {
+    try {
+      guardado_en = (await saludPuente()).estado?.texto ?? null;
+    } catch {
+      /* puente caído: la ruta del vídeo ya lo dice */
+    }
+  }
+  return texto({...est, esperado_s: esperado, ...(guardado_en ? {guardado_en} : {}), siguiente: guardado_en ? `${guardado_en}. ${siguiente}` : siguiente});
 });
 
 servidor.registerTool('cola_de_render', {

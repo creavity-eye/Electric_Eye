@@ -791,6 +791,18 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 
 El icono busca actualizaciones cada vez que se abre. Los vídeos quedan en **`D:\Electric Eye (Carpeta Madre)\Salidas`**, una carpeta por mapa (`2026-10-12 · El bloqueo de Taiwán`) con `Título · versión 1.mp4`, `versión 2`… y `Proyecto (abrir en Electric Eye).mapa.json`.
 
+### Dónde se guardan los vídeos (carpeta de salidas)
+
+- **Por defecto, siempre D:** `D:\Electric Eye (Carpeta Madre)\Salidas`. Se comprueba en **cada** guardado (vídeo, PNG,
+  proyecto, carpeta «Revisión» y lotes).
+- **Si D no está o no deja escribir**, se guarda en `C:\electric-eye\salidas` y se avisa; cuando D vuelve, se usa sola
+  otra vez.
+- **Siempre a la vista:** en la franja fina de abajo (todas las vistas, sin tapar nada), «Guardando en: …» (o «D no disponible: guardando en …») con
+  el botón **Abrir carpeta**; la ventana negra lo dice al arrancar y el chat lo dice al terminar cada render.
+- **Para usar otra carpeta**, pon su ruta en `electric-eye.config.json` (`{"salidas": "E:\\Vídeos\\Mapas"}`), en la
+  variable `EE_SALIDAS` o pídeselo al chat. La carpeta local de C (`./salidas`, `C:\electric-eye\salidas`) en el config
+  **no** tapa a D: solo una ruta en otro disco u otra carpeta la sustituye.
+
 > **Necesitas** Edge o Chrome, y **Claude Code** iniciado con tu cuenta de Claude (el instalador te guía) o una
 > `ANTHROPIC_API_KEY`. Una tarjeta gráfica acelera mucho el render.
 
