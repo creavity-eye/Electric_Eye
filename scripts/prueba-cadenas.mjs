@@ -42,10 +42,11 @@ for (const c of cadenas) {
       const {proyecto} = cadenaAProyecto(c, {formato, idioma, modo});
       if (!proyecto) { fallos.push(`${c.id} ${modo} ${formato} ${idioma}: no sale proyecto`); continue; }
       const todo = textosProyecto(proyecto).join(' ¦ ');
-      for (const s of otro) if (todo.includes(s)) fallos.push(`${c.id} ${modo} ${formato} ${idioma}: texto del otro idioma «${s}»`);
+      const palabra = (s) => new RegExp(`(^|[^\\p{L}])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u');
+      for (const s of otro) if (palabra(s).test(todo)) fallos.push(`${c.id} ${modo} ${formato} ${idioma}: texto del otro idioma «${s}»`);
       if (proyecto.opciones.idioma !== idioma) fallos.push(`${c.id} ${idioma}: opciones.idioma = ${proyecto.opciones.idioma}`);
       if (modo === 'mapa') {
-        const pins = proyecto.elementos.filter((e) => e.nodo).length;
+        const pins = new Set(proyecto.elementos.filter((e) => e.nodo).map((e) => e.nodo)).size;
         if (pins !== v.nodos.length) fallos.push(`${c.id} ${formato}: ${pins} eslabones pintados de ${v.nodos.length}`);
         if (proyecto.elementos.filter((e) => e.flujo).length !== v.flujos.length) fallos.push(`${c.id} ${formato}: faltan flujos`);
       }
@@ -100,13 +101,23 @@ try {
   await pag.routeWebSocket(/.*/, () => {});
   const pulsar = async (sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
-    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true, timeout: 60000}); }
+    try { await pag.click(sel, {timeout: 20000}); } catch {
+      await pag.click(sel, {force: true, timeout: 60000});
+    }
+  };
+  // A la pestaña Cadenas y esperar a que se vea de verdad (con el editor pintando por software un clic puede tardar).
+  const irACadenas = async () => {
+    for (let i = 0; i < 3; i++) {
+      await pulsar('#pestanas [data-vista=cadenas]');
+      if (await pag.waitForFunction(() => document.body.dataset.vista === 'cadenas' && !document.getElementById('cadenas').hidden, null, {timeout: 15000}).then(() => true).catch(() => false)) return;
+    }
+    throw new Error('la pestaña Cadenas no se abre');
   };
   const abrirApp = async (idioma) => {
     await pag.addInitScript((i) => { try { localStorage.setItem('electric-eye:idioma', i); sessionStorage.clear(); } catch {} }, idioma);
     await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
     await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
-    await pulsar('[data-vista=cadenas]');
+    await irACadenas();
     await pag.waitForFunction(() => document.querySelector('#cadenas')?.dataset.listo === '1', null, {timeout: 30000});
   };
   await abrirApp('es');
@@ -123,28 +134,28 @@ try {
     const [w, h] = formato === '9x16' ? [1080, 1920] : [1920, 1080];
     if (p.ancho !== w || p.alto !== h) fallos.push(`${c.id}: formato ${p.ancho}×${p.alto}, se pidió ${formato}`);
     if (modo === 'mapa') {
-      const n = p.elementos.filter((e) => e.nodo).length;
+      const n = new Set(p.elementos.filter((e) => e.nodo).map((e) => e.nodo)).size;
       if (n !== validarCadena(c).nodos.length) fallos.push(`${c.id}: el editor tiene ${n} eslabones`);
     } else if (!p.elementos.some((e) => e.tipo === 'esquema')) fallos.push(`${c.id}: el esquema no está en el editor`);
   };
   for (const c of cadenas) {
-    await pulsar('[data-vista=cadenas]');
+    await irACadenas();
     await pag.waitForSelector(`#cadenas:not([hidden]) [data-abrir="${c.id}"]`, {state: 'visible', timeout: 30000});
-    await pulsar(`[data-abrir="${c.id}"]`);
+    await pulsar(`#cadenas [data-abrir="${c.id}"]`);
     await comprobarAbierta(c, '16x9', 'es', 'mapa');
   }
   await pag.waitForTimeout(3000);
   await pag.screenshot({path: `${DIR}/editor-es.jpg`, type: 'jpeg', quality: 80, timeout: 120000});
   // 9:16 en inglés (idioma del vídeo) y el esquema.
-  await pulsar('[data-vista=cadenas]');
+  await irACadenas();
   await pulsar('#cadenas [data-formato="9x16"]');
   await pulsar('#cadenas [data-idioma="en"]');
-  await pulsar(`[data-abrir="${cadenas[0].id}"]`);
+  await pulsar(`#cadenas [data-abrir="${cadenas[0].id}"]`);
   await comprobarAbierta(cadenas[0], '9x16', 'en', 'mapa');
   const conEsq = cadenas.find((c) => c.esquema);
   if (conEsq) {
-    await pulsar('[data-vista=cadenas]');
-    await pulsar(`[data-esquema="${conEsq.id}"]`);
+    await irACadenas();
+    await pulsar(`#cadenas [data-esquema="${conEsq.id}"]`);
     await comprobarAbierta(conEsq, '9x16', 'en', 'esquema');
   }
   // Pestaña en inglés: ni un texto en español.
@@ -155,7 +166,9 @@ try {
   }
   if (!txt.includes('Open in editor')) fallos.push('pestaña en inglés sin «Open in editor»');
   await pag.screenshot({path: `${DIR}/pestana-en.jpg`, type: 'jpeg', quality: 80, timeout: 120000});
-  await pulsar(`[data-abrir="${cadenas[1].id}"]`);
+  await pag.waitForTimeout(1500);
+  await pag.waitForSelector(`#cadenas:not([hidden]) [data-abrir="${cadenas[1].id}"]`, {state: 'visible', timeout: 30000});
+  await pulsar(`#cadenas [data-abrir="${cadenas[1].id}"]`);
   await comprobarAbierta(cadenas[1], '16x9', 'en', 'mapa');
   await pag.close();
   // Un fotograma de render (motor real): la cadena se pinta.

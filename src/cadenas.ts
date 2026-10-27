@@ -65,7 +65,9 @@ export const iniciarCadenas = (o: Opciones) => {
     if (proyecto) o.abrirProyecto(proyecto as unknown as Proyecto, modo === 'esquema' ? 6 : MOMENTO_CADENA);
   };
 
+  let pintadoEn = '';
   const pintar = async () => {
+    pintadoEn = idiomaActual();
     const cab = crear('div', 'gal-cabecera');
     const textos = crear('div', 'gal-textos');
     textos.append(crear('h1', '', T('Cadenas de valor', 'Supply chains')),
@@ -169,5 +171,6 @@ export const iniciarCadenas = (o: Opciones) => {
   };
   document.addEventListener('ee-vista', (e) => { if ((e as CustomEvent).detail === 'cadenas') montar(); });
   if (!capa.hidden) montar();
-  window.addEventListener('ee-idioma', () => { if (montada) void pintar(); });
+  // Solo si el idioma cambió de verdad: repintar sin motivo cambiaba los botones bajo el ratón (un clic los perdía).
+  window.addEventListener('ee-idioma', () => { if (montada && idiomaActual() !== pintadoEn) void pintar(); });
 };

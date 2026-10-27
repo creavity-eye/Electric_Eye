@@ -34,10 +34,10 @@ try {
   };
   for (const id of ids) {
     const c = JSON.parse(readFileSync(`public/cadenas/${id}.json`, 'utf8'));
-    await pag.click('[data-vista=cadenas]');
+    await pag.click('#pestanas [data-vista=cadenas]');
     await pag.waitForSelector(`[data-abrir="${id}"]`, {state: 'visible', timeout: 30000});
     await pag.$eval(`[data-abrir="${id}"]`, (b) => b.scrollIntoView({block: 'center'}));
-    await pag.click(`[data-abrir="${id}"]`, {force: true});
+    await pag.click(`#cadenas [data-abrir="${id}"]`, {force: true});
     await pag.waitForFunction(() => document.body.dataset.vista === 'editor', null, {timeout: 20000});
     await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: 60000}).catch(() => {});
     await pag.waitForTimeout(6000);
