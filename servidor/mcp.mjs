@@ -2016,6 +2016,12 @@ servidor.registerTool('batalla_historica', {
   if (idioma) {
     const p = await proyectoActual();
     p.opciones = {...p.opciones, idioma};
+    // La aclaración que añade epoca («fronteras de ≈ 1938») va en español; con datos nuevos en inglés no hay tabla que la
+    // traduzca (prueba de Stalingrado por prompt: el crédito salía «… approximate tanks · fronteras de ≈ 1938»).
+    if (idioma === 'en' && datos) { // las de la lista se traducen enteras con public/escenarios/textos-en.json
+      p.fuente = String(p.fuente ?? '').replace(/fronteras de ≈ (-?[\d.]+)( a\. C\.)?/g, (m, n, ac) => `borders of ≈ ${n}${ac ? ' BC' : ''}`)
+        .replace(/Fronteras aproximadas/g, 'Approximate borders');
+    }
     await cargar(p);
   }
   const p = await proyectoActual();

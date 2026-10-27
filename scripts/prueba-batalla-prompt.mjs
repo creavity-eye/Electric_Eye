@@ -78,16 +78,25 @@ try {
     const p = await pag.evaluate(() => window.mm.p);
     if ((p.opciones?.idioma ?? 'es') !== idioma) fallos.push(`${clave}: idioma del proyecto ${p.opciones?.idioma}`);
     if ((formato === '9:16') !== (p.alto > p.ancho)) fallos.push(`${clave}: formato ${p.ancho}×${p.alto}`);
-    const pin = p.elementos.find((e) => e.tipo === 'pin' && e.desde >= 5 && e.desde < 6);
+    const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 6);
     const dKm = pin ? Math.hypot((pin.en[0] - VOLGOGRADO[0]) * 111.32 * Math.cos(VOLGOGRADO[1] * Math.PI / 180), (pin.en[1] - VOLGOGRADO[1]) * 110.57) : Infinity;
     if (!(dKm < 2)) fallos.push(`${clave}: el pin no está en Volgogrado (${dKm.toFixed(1)} km)`);
-    const mods = p.elementos.filter((e) => e.tipo === 'modelo');
+    // Cada pieza 3D se guarda como ficha con icono (el modelo del catálogo).
+    const mods = p.elementos.filter((e) => e.tipo === 'modelo' || (e.tipo === 'pin' && e.estilo === 'ficha' && e.icono));
     if (mods.length !== 6) fallos.push(`${clave}: ${mods.length} piezas (esperadas 6)`);
     const lejos = mods.filter((m) => Math.abs(m.en[0] - VOLGOGRADO[0]) > 0.1 || Math.abs(m.en[1] - VOLGOGRADO[1]) > 0.1);
     if (lejos.length) fallos.push(`${clave}: ${lejos.length} piezas lejos del campo`);
     const centro = (b) => { const s = mods.filter((m) => m.bando === b); return [s.reduce((a, m) => a + m.en[0], 0) / s.length, s.reduce((a, m) => a + m.en[1], 0) / s.length]; };
     const [bA, bB] = [DATOS[idioma].A.bando, DATOS[idioma].B.bando];
-    const forma = revisarFormacion(mods, {[bA]: centro(bB), [bB]: centro(bA)});
+    // Separación (≥ 0,7 km) con revisarFormacion; orientación de cada pieza hacia la pieza enemiga más cercana (dos líneas
+    // enfrentadas: las de los flancos miran de frente, no al centro del otro ejército).
+    const forma = revisarFormacion(mods);
+    const km = (a, c) => Math.hypot((a[0] - c[0]) * 111.32 * Math.cos(a[1] * Math.PI / 180), (a[1] - c[1]) * 110.57);
+    for (const m of mods) {
+      const rivales = mods.filter((x) => x.bando !== m.bando).sort((x, y) => km(m.en, x.en) - km(m.en, y.en));
+      const dif = Math.abs((((m.rumbo ?? 0) - rumboHacia(m.en, rivales[0].en)) % 360 + 540) % 360 - 180);
+      if (dif > 25) forma.push(`${m.bando}: ${m.icono} no mira al enemigo (desvío ${dif.toFixed(0)}°)`);
+    }
     if (forma.length) fallos.push(`${clave}: formación: ${forma.join('; ')}`);
     // Para la hoja (scripts/hoja-historia-batallas.mjs, EXTRA): el editor tal cual y el proyecto (los fotogramas de render).
     mkdirSync(join(RAIZ, '.tmp', 'hoja-historia'), {recursive: true});
