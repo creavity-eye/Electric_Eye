@@ -419,3 +419,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un proyecto con año (Yalta, `epoca: 1945`) rotula los países con su nombre de entonces (URSS / USSR, no RUSIA) y la
   tarjeta lleva la bandera de los años de su mandato (`banderaDeEpoca`: Rusia 1922–1991 → bandera soviética). La prueba
   de idiomas lo exige en el caso de Yalta.
+- Una prueba de navegador que la puerta corta por tiempo (spawnSync con timeout manda SIGTERM) dejaba vivos su vite
+  preview y su Chromium (encontrados huérfanos en 6706 y 6718 tras cortes): esos procesos siguen comiendo CPU y puertos
+  en las pruebas siguientes. prueba-video-idiomas.mjs cierra navegador y servidor al recibir SIGTERM/SIGINT; y en la
+  puerta corre la versión rápida (~8 min), la completa queda para el QA nocturno.

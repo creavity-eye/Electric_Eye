@@ -22,6 +22,13 @@ const COMPLETA = process.argv.includes('--completa');
 const RAPIDOS = ['bloqueo-taiwan', 'frente-ucrania', 'mundo-2026', 'primera-guerra-mundial'];
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
+// Si la puerta la corta por tiempo (SIGTERM de spawnSync), no deja vivos ni el Chromium ni el vite preview: un Chromium
+// huérfano dibujando mapas por software se come la CPU y hace fallar las pruebas siguientes.
+let nav = null;
+for (const sen of ['SIGTERM', 'SIGINT']) process.on(sen, () => {
+  setTimeout(() => fin(1), 3000).unref(); // si el navegador no cierra a tiempo, igualmente fuera
+  void (nav?.close() ?? Promise.resolve()).catch(() => {}).finally(() => fin(1));
+});
 
 // Español: palabras que no existen en inglés (y «ción», «ñ», «¿¡»). Inglés suelto en un vídeo en español: palabras que
 // no existen en español. Los nombres propios (fuentes de datos, lugares, armas) se quitan antes de mirar.
@@ -145,7 +152,7 @@ try {
   }
   const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-  const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
   const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
   pag.setDefaultTimeout(600000);
   await pag.routeWebSocket(/.*/, () => {});
