@@ -1,0 +1,797 @@
+{
+ "version": 1,
+ "id": "20261027005458-jgd5",
+ "creado": "2026-10-27T00:54:58.388Z",
+ "nombre": "Azincourt",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Curry (2000, 2006) · Sumption (2015) · Rogers (2008) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1400",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "7ddafc44",
+   "t": 0,
+   "centro": [
+    0.5,
+    49.8
+   ],
+   "zoom": 5,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "b3b61684",
+   "t": 4.99,
+   "centro": [
+    0.5,
+    49.8
+   ],
+   "zoom": 5.749,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d7bf9238",
+   "t": 5,
+   "centro": [
+    0.88379,
+    50.09469
+   ],
+   "zoom": 7.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "ec0c8896",
+   "t": 8.99,
+   "centro": [
+    1.51463,
+    49.9056
+   ],
+   "zoom": 7.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "0f818298",
+   "t": 9,
+   "centro": [
+    2.1417,
+    50.467
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "438c8d79",
+   "t": 13.99,
+   "centro": [
+    2.1417,
+    50.467
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "7b9254c5",
+   "t": 14,
+   "centro": [
+    2.1417,
+    50.4687
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "fd5e7460",
+   "t": 18.99,
+   "centro": [
+    2.1417,
+    50.4687
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "7e085e9d",
+   "t": 19,
+   "centro": [
+    2.12104,
+    50.467
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "d7e13cd0",
+   "t": 23.99,
+   "centro": [
+    2.16228,
+    50.467
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "bdb48912",
+   "t": 24,
+   "centro": [
+    1.5,
+    50.2
+   ],
+   "zoom": 6.2,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "cf9b06c7",
+   "t": 28,
+   "centro": [
+    1.5,
+    50.2
+   ],
+   "zoom": 5.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "1268aa49",
+   "tipo": "epoca",
+   "nombre": "Época 1415",
+   "anio": 1415,
+   "fronteras": 1400,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "9a5257a8",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1400,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "9891ac5f",
+   "tipo": "pais",
+   "nombre": "Territorio inglés",
+   "iso": "Territorio inglés",
+   "epoca": 1400,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Inglaterra"
+  },
+  {
+   "id": "3a13828a",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "ba83c48e",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "53ca29f9",
+   "tipo": "epoca",
+   "nombre": "Época 1415",
+   "anio": 1415,
+   "fronteras": 1400,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "a26379d0",
+   "tipo": "epoca",
+   "nombre": "Época 1415",
+   "anio": 1415,
+   "fronteras": 1400,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "a57e2b86",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1400,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "7fb2c591",
+   "tipo": "pais",
+   "nombre": "Territorio inglés",
+   "iso": "Territorio inglés",
+   "epoca": 1400,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Inglaterra"
+  },
+  {
+   "id": "1797724d",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Azincourt",
+   "subtitulo": "25 de octubre de 1415",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "c472a162",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "AZINCOURT",
+   "en": [
+    2.1417,
+    50.4636
+   ],
+   "texto": "AZINCOURT",
+   "color": "#B3362B",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "28063182",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Harfleur a Azincourt",
+   "puntos": [
+    [
+     0.1983,
+     49.5083
+    ],
+    [
+     2.1417,
+     50.4636
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "128c088e",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    1,
+    49.84
+   ],
+   "texto": "≈ 170 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e67fe8cc",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1277,
+    50.4687
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "efdc5782",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1417,
+    50.4687
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "45f98892",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1557,
+    50.4687
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "8175dca4",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1137,
+    50.467
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "9932d0dc",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1697,
+    50.467
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "e9151ef0",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Pendón medieval (cruz)",
+   "en": [
+    2.1417,
+    50.4755
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "pendon-medieval",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "90730ac0",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Arqueros largos ingleses",
+   "en": [
+    2.1197,
+    50.4568
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-largos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "d6322685",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Arqueros largos ingleses",
+   "en": [
+    2.1637,
+    50.4568
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arqueros-largos",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "16a2720c",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1347,
+    50.456
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "0faf5157",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "pin",
+   "nombre": "Caballeros (carga de lanzas, s. XIII)",
+   "en": [
+    2.1487,
+    50.456
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "caballeros",
+   "fondo": "color",
+   "tamano": 1.1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "d1a914c6",
+   "desde": 9.4,
+   "hasta": 13.8,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "ingleses · franceses: 14 000–15 000",
+   "valor": 8100,
+   "prefijo": "6.000–",
+   "sufijo": "",
+   "etiqueta": "ingleses · franceses: 14 000–15 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "f1a6509e",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "ruta",
+   "nombre": "Carga francesa por la izquierda",
+   "puntos": [
+    [
+     2.1137,
+     50.467
+    ],
+    [
+     2.1157,
+     50.4619
+    ],
+    [
+     2.1217,
+     50.4594
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "4f7f300a",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "ruta",
+   "nombre": "Carga francesa por la derecha",
+   "puntos": [
+    [
+     2.1697,
+     50.467
+    ],
+    [
+     2.1677,
+     50.4619
+    ],
+    [
+     2.1617,
+     50.4594
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "31a5e8e4",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    2.1417,
+    50.4856
+   ],
+   "texto": "Barro y flechas",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b1720fd0",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "muertos franceses · ingleses: hasta 600",
+   "valor": 6000,
+   "prefijo": "≈ ",
+   "sufijo": "",
+   "etiqueta": "muertos franceses · ingleses: hasta 600",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "77e2091a",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    2.1417,
+    50.4467
+   ],
+   "texto": "700–2 200 prisioneros",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "f76176c0",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Inglaterra",
+   "tipo": "zona",
+   "nombre": "Campo de Azincourt",
+   "en": [
+    2.1417,
+    50.4636
+   ],
+   "radioKm": 10,
+   "color": "#B3362B",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "20f69585",
+   "desde": 24.05,
+   "hasta": 27.95,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Victoria inglesa",
+   "subtitulo": "El día de San Crispín",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}
