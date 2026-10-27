@@ -554,7 +554,29 @@ export type ElemPersonaje = Base & {
   color?: string;
 };
 
-export type Elemento = ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
+/**
+ * Esquema (modo sin mapa de las cadenas de valor, servidor/cadenas.mjs): diagrama de flujo animado a pantalla completa
+ * para procesos técnicos («cómo se hace un chip»). Cada paso entra a su tiempo con su ilustración (src/esquema.ts) y una
+ * flecha con partículas lo une al siguiente. 16:9 en una fila (o dos); 9:16 en zigzag de arriba abajo.
+ */
+export type PasoEsquema = {
+  /** Ilustración: oblea, litografia, grabado, deposicion, implante, corte, encapsulado, prueba, mineral, refino, barco, avion, fabrica, montaje, tienda, cafeto, tostado, taza… */
+  pieza: string;
+  texto: string;
+  detalle?: string;
+};
+export type ElemEsquema = Base & {
+  tipo: 'esquema';
+  titulo: string;
+  pasos: PasoEsquema[];
+  /** Segundos entre la entrada de un paso y la del siguiente. */
+  ritmo: number;
+  color: string;
+  /** Fuente del proceso, al pie del panel. */
+  fuente?: string;
+};
+
+export type Elemento = ElemEsquema | ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
   | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
   | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque | ElemDetalle | ElemPersonaje;
 export type TipoElemento = Elemento['tipo'];
@@ -931,6 +953,7 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   leyenda: {fundido: 0.5},
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},
   personaje: {persona: '', cargo: '', anios: '', lado: 'auto', fundido: 0.4},
+  esquema: {titulo: '', pasos: [], ritmo: 2.2, color: '#38BDF8', fundido: 0.6},
   detalle: {pieza: 'f-15', color: '#C74227', modo: 'heroe', cielo: 'nubes', giro: 24, entrada: 1.4, salida: 1.2, fundido: 0},
 };
 
@@ -938,6 +961,7 @@ const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
   epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque', detalle: 'Plano de detalle', personaje: 'Personaje',
+  esquema: 'Esquema',
 };
 
 const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
