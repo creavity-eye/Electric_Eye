@@ -177,10 +177,28 @@ try {
 
   // ── Render: motor real (render.html) ───────────────────────────────────────────────────────────────────────────────
   paso('render');
-  const rp = await nav.newPage({viewport: {width: 1280, height: 800}});
-  await rp.addInitScript(() => { window.eePruebaEpocas = true; });
-  await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
-  await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
+  // Página de render nueva cada pocos fotogramas y, si el proceso muere (memoria con SwiftShader y otras pruebas en la
+  // máquina: «Target crashed»), se abre otra y se repite el fotograma una vez.
+  let rp = null;
+  let usos = 0;
+  const abrirRender = async () => {
+    await rp?.close().catch(() => {});
+    rp = await nav.newPage({viewport: {width: 1280, height: 800}});
+    await rp.addInitScript(() => { window.eePruebaEpocas = true; });
+    await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
+    await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
+    usos = 0;
+  };
+  const enRender = async (fn) => {
+    if (!rp || usos >= 4) await abrirRender();
+    usos++;
+    try { return await fn(); } catch (e) {
+      if (!/crashed|closed|destroyed/i.test(String(e))) throw e;
+      console.log('  (render caído: se repite)');
+      await abrirRender();
+      return await fn();
+    }
+  };
   const cam = (centro, zoom, rumbo = 0, inclinacion = 0) => ({id: 'k0', t: 0, centro, zoom, rumbo, inclinacion, curva: 'suave', vuelo: false});
   const hacer = (extra) => {
     const p = structuredClone(base);
@@ -189,7 +207,7 @@ try {
     return p;
   };
   const foto = async (p, t, ruta) => {
-    const url = await rp.evaluate(([p, t]) => window.eeFoto(p, p.alto > p.ancho ? 405 : 960, t), [p, t]);
+    const url = await enRender(() => rp.evaluate(([p, t]) => window.eeFoto(p, p.alto > p.ancho ? 405 : 960, t), [p, t]));
     writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));
     return Buffer.from(url.split(',')[1], 'base64');
   };
@@ -240,8 +258,8 @@ try {
       {id: 'e2', tipo: 'epoca', nombre: '1945', anio: 1945, desde: 8, hasta: null, fundido: 1}]});
   const esperado = [[2, 1914], [6, 1920], [11, 1945]];
   // Un solo mapa para los tres fotogramas (eeFotos); por fotograma, el año que manda y los nombres colocados.
-  await rp.evaluate(() => { window.eeTextosReel = () => ({capa: window.eeCapaHistorica?.(), nombres: window.eeNombresPoliticos?.() ?? []}); });
-  const fotos = await rp.evaluate(([p, ts]) => window.eeFotos(p, 960, ts, true), [cambio, esperado.map(([t]) => t)]);
+  const medir = () => rp.evaluate(() => { window.eeTextosReel = () => ({capa: window.eeCapaHistorica?.(), nombres: window.eeNombresPoliticos?.() ?? []}); });
+  const fotos = await enRender(async () => { await medir(); return rp.evaluate(([p, ts]) => window.eeFotos(p, 960, ts, true), [cambio, esperado.map(([t]) => t)]); });
   for (const [i, [t, anio]] of esperado.entries()) {
     const f = fotos[i];
     const ruta = `${DIR}/cambio-t${t}.jpg`;
@@ -262,13 +280,13 @@ try {
     paso('vídeo corto');
     mkdirSync(`${DIR}/video`, {recursive: true});
     const tiempos = Array.from({length: 48}, (_, i) => +(i * 0.25).toFixed(2));
-    const fs = await rp.evaluate(([p, ts]) => window.eeFotos(p, 960, ts, true), [cambio, tiempos]);
+    const fs = await enRender(async () => { await abrirRender(); return rp.evaluate(([p, ts]) => window.eeFotos(p, 960, ts, true), [cambio, tiempos]); });
     fs.forEach((f, i) => writeFileSync(`${DIR}/video/f${String(i).padStart(3, '0')}.jpg`, Buffer.from(f.url.split(',')[1], 'base64')));
     const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '4', '-i', `${DIR}/video/f%03d.jpg`, '-vf', 'scale=960:-2,fps=24',
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', `${DIR}/capa-historica-1914-1945.mp4`]);
     if (r.status !== 0) fallos.push(`ffmpeg: ${r.stderr}`);
   }
-  await rp.close();
+  await rp?.close().catch(() => {});
 
   if (HOJA) {
     paso('hoja');

@@ -14,7 +14,17 @@ for (const f of fc.features) {
   if (f.properties.tipo === 'emergida' || f.properties.tipo === 'hielo') {
     const mp = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
     salida.push({type: 'Feature', properties: {tipo: f.properties.tipo}, geometry: {type: 'MultiPolygon', coordinates: partirEnRejilla(mp, 5)}});
-    salida.push({type: 'Feature', properties: {tipo: `${f.properties.tipo}-borde`}, geometry: {type: 'MultiLineString', coordinates: mp.flat()}});
+    // Sin los tramos sobre el antimeridiano (±180° o ±179,99…): son el corte del mapa, no costa (salía una recta en Beringia).
+    const lineas = [];
+    for (const anillo of mp.flat()) {
+      let tramo = [];
+      for (let i = 0; i < anillo.length; i++) {
+        const corte = i > 0 && Math.abs(anillo[i][0]) > 179.9 && Math.abs(anillo[i - 1][0]) > 179.9;
+        if (corte) { if (tramo.length > 1) lineas.push(tramo); tramo = [anillo[i]]; } else tramo.push(anillo[i]);
+      }
+      if (tramo.length > 1) lineas.push(tramo);
+    }
+    salida.push({type: 'Feature', properties: {tipo: `${f.properties.tipo}-borde`}, geometry: {type: 'MultiLineString', coordinates: lineas}});
   } else if (!String(f.properties.tipo).endsWith('-borde')) salida.push(f);
 }
 writeFileSync(ruta, JSON.stringify({...fc, features: salida}));
