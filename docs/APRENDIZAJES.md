@@ -387,3 +387,21 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   polo de inaccesibilidad (polylabel) y rejilla de respaldo, tamaño por área reducido hasta caber (dos líneas si hace
   falta), si no cabe a 8,5 px no se pone; aire entre cajas, nunca al borde ni bajo la leyenda. La prueba lee las cajas
   (`eeNombresPoliticos`) y falla con solapes, cajas fuera de su estado o cortadas, y espera a que se vaya el velo.
+
+## Capa histórica: una época como capa de trabajo (27-10)
+- Síntoma: el usuario quería «mapas de cualquier época como opción del editor»; lo que había (desplegable «Época»,
+  Historia → Épocas) funcionaba en globo y plano, pero el cambio de año a mitad de vídeo solo existía por chat, la leyenda
+  «Fronteras de <año>» se quedaba en el año de la pieza todo el vídeo y en 9:16 no salía; 1750 se pintaba con 1783 sin decirlo.
+- Arreglo general: panel propio (`src/capa-historica.ts`) que reutiliza las instantáneas y los elementos `epoca` y solo
+  añade un gancho después de `aplicarEpocas` (superpuesta, nombres, ocupados, Paleolítico) que deshace lo que toca; la
+  leyenda lee el año que manda en t (`epocasEn`) y en reel entra en la leyenda única.
+- Regla: un año sin datos se guarda como la instantánea que se ve (1783), nunca como el pedido, y la interfaz y el chat
+  lo dicen («se muestra 1783, la más cercana a 1750»). Una época sin estados (Paleolítico) se muestra con lo que sí tiene
+  fuente (costa a −120 m, hielo) y lo demás no se pinta.
+- Trampas: (1) un polígono de medio mundo con agujeros (tierra emergida alrededor de Asia) lo triangula mal earcut en el
+  globo: celdas de 5° y los bordes como líneas aparte, si no se ven las rectas de las celdas; `fill-antialias: false` en
+  rellenos partidos, si no se ven costuras. (2) En Playwright, `evaluate(() => map.jumpTo(...))` devuelve el mapa entero y
+  revienta la memoria de Node: devolver nada. (3) `vite preview --strictPort` en un puerto que ya ocupa una copia anterior
+  muere y la prueba habla con la otra copia: comprobar que el servidor propio sigue vivo (`servidor.exitCode`).
+  (4) `render.html` no deja `eeMapa` tras `eeFoto`; para medir varios fotogramas, `eeFotos` con `eeTextosReel` cambiado
+  para que devuelva lo que se quiere medir de cada uno.

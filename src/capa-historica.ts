@@ -172,7 +172,7 @@ export const precargarCapaHistorica = async (p: Proyecto) => {
 export const capaHistoricaLista = (p: Proyecto) => capaDe(p)?.periodo !== 'lgm' || paleo != null;
 
 /** Pruebas (scripts/prueba-capa-historica.mjs): estado de la capa en el último pintado. */
-const prueba: {paleo: boolean; anios: (number | null)[]; estilo: string | null} = {paleo: false, anios: [], estilo: null};
+const prueba: {paleo: boolean; anios: (number | null)[]; estilo: string | null; t: number; anio: number | null} = {paleo: false, anios: [], estilo: null, t: 0, anio: null};
 (globalThis as unknown as {eeCapaHistorica?: unknown}).eeCapaHistorica = () => ({...prueba});
 
 /** Propiedades por nombre (las de las capas del estilo y de las épocas). */
@@ -209,15 +209,15 @@ const crearPaleo = (map: MapLibre, p: Proyecto) => {
   map.addSource('mm-paleo', {type: 'geojson', data: {type: 'FeatureCollection', features: []}, tolerance: 0.2});
   // Tierra emergida: del color de la tierra del estilo, un punto más ocre, con su costa de entonces.
   map.addLayer({id: 'mm-paleo-emergida', type: 'fill', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'emergida'],
-    layout: {visibility: 'none'}, paint: {'fill-color': pal.tierra, 'fill-opacity': 1}}, antes);
+    layout: {visibility: 'none'}, paint: {'fill-color': pal.tierra, 'fill-opacity': 1, 'fill-antialias': false}}, antes);
   map.addLayer({id: 'mm-paleo-emergida-tono', type: 'fill', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'emergida'],
-    layout: {visibility: 'none'}, paint: {'fill-color': '#C9A46A', 'fill-opacity': 0.28}}, antes);
-  map.addLayer({id: 'mm-paleo-costa', type: 'line', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'emergida'],
+    layout: {visibility: 'none'}, paint: {'fill-color': '#C9A46A', 'fill-opacity': 0.42, 'fill-antialias': false}}, antes);
+  map.addLayer({id: 'mm-paleo-costa', type: 'line', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'emergida-borde'],
     layout: {visibility: 'none', 'line-join': 'round'}, paint: {'line-color': 'rgba(92,70,40,0.55)',
       'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 5, 1.2, 9, 2]}}, antes);
   map.addLayer({id: 'mm-paleo-hielo', type: 'fill', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'hielo'],
-    layout: {visibility: 'none'}, paint: {'fill-color': '#F3F7FA', 'fill-opacity': 0.93}}, antes);
-  map.addLayer({id: 'mm-paleo-hielo-borde', type: 'line', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'hielo'],
+    layout: {visibility: 'none'}, paint: {'fill-color': '#F3F7FA', 'fill-opacity': 0.93, 'fill-antialias': false}}, antes);
+  map.addLayer({id: 'mm-paleo-hielo-borde', type: 'line', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'hielo-borde'],
     layout: {visibility: 'none', 'line-join': 'round'}, paint: {'line-color': '#7FA3BD',
       'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 5, 1.6, 9, 2.4]}}, antes);
   map.addLayer({id: 'mm-paleo-rotulos', type: 'symbol', source: 'mm-paleo', filter: ['==', ['get', 'tipo'], 'rotulo'],
@@ -249,6 +249,8 @@ export const aplicarCapaHistorica = (map: MapLibre, p: Proyecto, t: number) => {
   prueba.paleo = false;
   prueba.estilo = c ? (lgm ? 'lgm' : c.estilo) : null;
   prueba.anios = aniosEpoca(map);
+  prueba.t = t;
+  prueba.anio = epocasEn(p, t)[0]?.anio ?? null;
 
   // ── Paleolítico ──
   if (lgm) {
@@ -442,7 +444,8 @@ export const pintarPanelCapa = (raiz: HTMLElement, a: Apoyo, idioma: Idioma) => 
   visto.textContent = lgm ? avisoInstantanea('lgm', idioma)
     : anioVisto == null ? '' : T(`Se ve: fronteras de ${textoAnio(anioVisto)}${enCabezal ? ' (en este plano)' : ''}.`,
       `Showing: ${textoAnio(anioVisto, 'en')} borders${enCabezal ? ' (in this shot)' : ''}.`, idioma);
-  raiz.append(visto, aviso);
+  raiz.append(visto);
+  if (!lgm) raiz.append(aviso);
   if (!lgm) {
     // Estilo y opciones.
     const estilo = el('select', {id: 'capa-estilo'});

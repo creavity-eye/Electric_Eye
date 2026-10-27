@@ -173,4 +173,6 @@ fc = {'type': 'FeatureCollection', 'metadata': {
     ] + rotulos}
 with open(SALIDA, 'w') as f:
     json.dump(fc, f, separators=(',', ':'))
+import subprocess
+subprocess.run(['node', '--max-old-space-size=6000', os.path.join(os.path.dirname(__file__), 'rejilla-paleo.mjs'), SALIDA], check=True)
 print(SALIDA, f'{os.path.getsize(SALIDA) / 1e6:.2f} MB', [r['properties']['nombre'] for r in rotulos])

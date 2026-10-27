@@ -7,9 +7,10 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-// 12 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, +9 y +10 de otras
-// ramas, épocas +11). Subir el multiplicador al añadir una prueba con puerto propio: si no, dos ejecuciones se pisan.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 12;
+// 13 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, +9 y +10 de otras
+// ramas, épocas +11, capa histórica +12). Subir el multiplicador al añadir una prueba con puerto propio: si no, dos
+// ejecuciones se pisan.
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 13;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -66,6 +67,9 @@ const pasos = [
   // Historia → Épocas hasta 2026: 1815, 1994 y 2026 aplicados al editor con el botón (aviso y entidades del año), render
   // de cada año y en inglés (botón, aviso y nombres de país).
   ['Épocas hasta 2026: botón que aplica las fronteras', 'node', ['scripts/prueba-epocas.mjs', String(PUERTO_BASE + 11)]],
+  // Capa histórica (panel del editor): rellenos de color en globo, 1750 → «se muestra 1783», Paleolítico con tierra
+  // emergida y hielo, cambio de año por plano 1914 → 1920 → 1945 y nombres sin pisarse; panel en inglés.
+  ['Capa histórica: globo, cambio de año y nombres', 'node', ['scripts/prueba-capa-historica.mjs', String(PUERTO_BASE + 12)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

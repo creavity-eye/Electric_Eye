@@ -224,3 +224,11 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
 - Historia → Épocas llega a 2026 (2000, 2008, 2011, 2014, 2026 desde Natural Earth con ocupaciones rayadas), botón
   «Usar estas fronteras de <año> en el mapa del proyecto» con editor y aviso, año grande y leyenda, ES/EN. Prueba:
   `scripts/prueba-epocas.mjs` (puerta, +11). Hoja: `docs/img/epocas-2026.jpg`. Falta: Donbás 2014-2022 (sin datos libres).
+
+## Capa histórica en el editor (hecho 2026-10-27, rama mapas-historicos-editor)
+- Panel «Capa histórica»: año libre o época por nombre (Paleolítico… Hoy), dice qué instantánea se ve (1750 → 1783),
+  estilo político / solo fronteras / superpuesta con opacidad, nombres y ocupados, «Cambiar de año aquí» con fundido;
+  globo y plano, 16:9 y 9:16, editor y render, ES/EN; MCP `capa_historica`. Datos nuevos: 1878, 1930, 5000/4000 a. C. y
+  Paleolítico (costa −120 m de ETOPO 2022 y hielo de PaleoMIST, CC BY 4.0). Prueba `scripts/prueba-capa-historica.mjs`
+  (puerta, +12). Hoja `docs/img/capa-historica.jpg`. Falta: 1750 exacto y 1940–44 (sin fuente libre), yacimientos y
+  rutas de migración del Paleolítico (sin fuente libre confirmada). Detalle: `docs/epocas/CAPA-HISTORICA.md`.
