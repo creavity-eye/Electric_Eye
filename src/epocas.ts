@@ -1239,7 +1239,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       }
       // Reel: las filas van a la leyenda única (src/reel.ts), con el peso del fundido.
       if (apoyo.leyendaReel) {
-        apoyo.leyendaReel(filasEp.map(([texto, tipo]) => ({texto, color: tipo === 'estado' ? '#E3B98F' : '#9E3B2E', op: capaLeyenda.peso, tipo: 'caja'})));
+        apoyo.leyendaReel(filasEp.map(([texto, tipo]) => ({texto, color: tipo === 'estado' ? '#E3B98F' : '#9E3B2E', op: capaLeyenda.peso, tipo: 'caja', cubre: true})));
       } else {
       ctx.save();
       const tam = Math.round(22 * u);

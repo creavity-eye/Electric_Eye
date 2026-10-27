@@ -1966,7 +1966,7 @@ const anioCapa = (x) => {
   for (const [re, a] of PERIODOS_CAPA) if (re.test(n)) return a;
   return null;
 };
-const CREDITO_PALEO = 'Costa a −120 m: NOAA ETOPO 2022 · Hielo: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
+const CREDITO_PALEO = 'Costa a −120 m: NOAA ETOPO 2022; hielo: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
 
 servidor.registerTool('capa_historica', {
   title: 'Capa histórica (mapa de un año o una época)', description: 'Pone el mapa de un año o época como capa del proyecto, ' +

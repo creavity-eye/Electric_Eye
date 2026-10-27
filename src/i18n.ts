@@ -98,6 +98,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Ir a una ciudad…': 'Go to a city…',
   'Estilo': 'Style',
   'Ajustes del estilo': 'Style settings',
+  'Capa histórica': 'Historical layer',
   'Importar estilo…': 'Import style…',
   'Herramientas': 'Tools',
   'Elementos': 'Elements',

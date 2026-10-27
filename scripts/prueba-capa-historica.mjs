@@ -14,6 +14,8 @@ const VIDEO = process.argv.includes('--video');
 // --completo: todas las capturas (1750, 1800, 1815, 1945 y Paleolítico, globo y plano, ES y EN) para la hoja; sin él (la
 // puerta), lo justo para que cada comprobación falle si se rompe, en ≤ 5 min.
 const COMPLETO = process.argv.includes('--completo');
+// --sin-editor: solo el render (para rehacer la hoja con las capturas del editor ya hechas en .tmp/capa-historica).
+const SIN_EDITOR = process.argv.includes('--sin-editor');
 const DIR = '.tmp/capa-historica';
 mkdirSync(DIR, {recursive: true});
 // PRUEBA_DIST: otra carpeta compilada (p. ej. la de main, para ver que la prueba falla sin la capa).
@@ -94,7 +96,7 @@ try {
   };
   // Cámara sobre Europa (la del proyecto vacío es el mundo entero) y espera a que se vaya el velo y pinte.
   const esperarEditor = async (centro = [15, 48], zoom = 2.6) => {
-    await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: 45000}).catch(() => {});
+    await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: COMPLETO ? 150000 : 45000}).catch(() => {});
     await pag.evaluate(([c, z]) => { window.eeMapa().jumpTo({center: c, zoom: z, bearing: 0, pitch: 0}); }, [centro, zoom]);
     await pag.evaluate((ms) => Promise.race([window.eeEditor?.quieto?.(), new Promise((ok) => setTimeout(ok, ms))]), COMPLETO ? 12000 : 6000).catch(() => {});
     await pag.evaluate(() => document.querySelector('#sec-capa-historica')?.scrollIntoView({block: 'start'}));
@@ -112,8 +114,9 @@ try {
     await pag.waitForTimeout(1500);
   };
 
-  paso('editor (ES)');
   await abrir('es');
+  if (!SIN_EDITOR) {
+  paso('editor (ES)');
   await pag.$eval('#capa-activa', (i) => i.click());
   await pag.waitForSelector('#capa-periodo', {state: 'attached', timeout: 10000});
   if (!(await proyecto()).opciones?.capaHistorica) fallos.push('el panel no activa la capa histórica');
@@ -144,9 +147,11 @@ try {
       capturas.push([ruta, `Editor · ${nombre} · ${g ? 'globo' : 'plano'} · ES`]);
     }
   }
+  }
   const base = await proyecto();
   base.fuente = '';
 
+  if (!SIN_EDITOR) {
   // Editor en inglés: panel en inglés y la época 1815 en globo.
   paso('editor (EN)');
   await abrir('en');
@@ -162,6 +167,11 @@ try {
     const ruta = `${DIR}/editor-${anio}-globo-en.jpg`;
     await pag.screenshot({path: ruta, type: 'jpeg', quality: 78, timeout: 120000});
     capturas.push([ruta, `Editor · ${anio} · globe · EN`]);
+  }
+  }
+  else {
+    const {readdirSync} = await import('node:fs');
+    for (const n of readdirSync(DIR).filter((x) => x.startsWith('editor-')).sort()) capturas.push([`${DIR}/${n}`, `Editor · ${n.slice(7, -4).replace(/-/g, ' · ')}`]);
   }
   await pag.close();
 
@@ -195,6 +205,11 @@ try {
   casos.push(['1800-globo-es', hacer({epoca: 1800, camara: [cam([15, 45], 2.2)], opciones: {globo: true, politicaEpoca: true, capaHistorica: capa}}), true]);
   casos.push(['1783-plano-superpuesta', hacer({epoca: 1783, camara: [cam([10, 48], 3.4)], opciones: {globo: false, politicaEpoca: true, capaHistorica: {...capa, estilo: 'superpuesta', opacidad: 0.5}}}), false]);
   casos.push(['1945-reel-globo', hacer({ancho: 1080, alto: 1920, epoca: 1945, camara: [cam([20, 50], 2.4)], opciones: {globo: true, politicaEpoca: true, capaHistorica: capa}}), true]);
+  // Combinada con lo que ya había: país resaltado, ruta con flecha y ficha (todo encima de la época).
+  casos.push(['1945-combinada', hacer({epoca: 1945, camara: [cam([18, 50], 3.6)], opciones: {globo: false, politicaEpoca: true, capaHistorica: capa},
+    elementos: [{id: 'p1', tipo: 'pais', nombre: 'Alemania', iso: 'DEU', color: '#C8553D', opacidad: 0.6, borde: true, pulso: false, desde: 0, hasta: null, fundido: 0.5},
+      {id: 'r1', tipo: 'ruta', nombre: 'Ruta', puntos: [[2.35, 48.85], [13.4, 52.5], [37.6, 55.75]], color: '#1F4E79', grosor: 4, discontinua: false, flecha: true, forma: 'recta', trazo: 0, desde: 0, hasta: null, fundido: 0.5},
+      {id: 'f1', tipo: 'pin', nombre: 'Berlín', en: [13.4, 52.5], texto: 'Berlín', color: '#C8553D', estilo: 'ficha', etiqueta: 'ninguna', icono: 'tanque', forma: 'unidad', rumbo: 90, tamano: 1, desde: 0, hasta: null, fundido: 0.2}]}), false]);
   for (const g of [true, false]) {
     casos.push([`paleolitico-${g ? 'globo' : 'plano'}`, hacer({epoca: null, camara: [cam(g ? [120, 10] : [10, 54], g ? 1.6 : 3.6)],
       opciones: {globo: g, capaHistorica: {...capa, periodo: 'lgm'}}}), g, 'lgm']);

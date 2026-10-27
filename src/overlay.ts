@@ -581,7 +581,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       return a;
     };
     const cand: CandidataLeyenda[] = entradasReel.map((x) => {
-      const area = areaDe(x);
+      const area = x.cubre ? 1 : areaDe(x);
       return {...x, area, relevante: x.op > 0.5 && area >= 0.012};
     });
     for (const {ley, op} of leyendas) for (const f of ley.filas) {

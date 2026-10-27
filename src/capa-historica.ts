@@ -17,8 +17,9 @@ export type CapaHistorica = NonNullable<Proyecto['opciones']['capaHistorica']>;
 type Idioma = 'es' | 'en';
 
 export const CAPA_POR_DEFECTO: CapaHistorica = {estilo: 'politico', opacidad: 0.6, nombres: true, ocupados: true};
-export const CREDITO_PALEO = 'Costa a −120 m: NOAA ETOPO 2022 · Hielo: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
-export const CREDITO_PALEO_EN = 'Coast at −120 m: NOAA ETOPO 2022 · Ice: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
+// Sin « · » dentro: la línea de fuente separa los créditos con « · » y así se puede quitar entero.
+export const CREDITO_PALEO = 'Costa a −120 m: NOAA ETOPO 2022; hielo: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
+export const CREDITO_PALEO_EN = 'Coast at −120 m: NOAA ETOPO 2022; ice: Gowan et al. 2021, PaleoMIST (CC BY 4.0)';
 
 /** Épocas por nombre: año pedido (o 'lgm'). La instantánea que se ve es anioConDatos(anio) y el panel lo dice. */
 export const PERIODOS: {id: string; es: string; en: string; anio: number | 'lgm'}[] = [
@@ -81,7 +82,7 @@ const conCredito = (p: Proyecto, credito: string) => {
   if (!(p.fuente ?? '').includes(credito)) p.fuente = [p.fuente, credito].filter(Boolean).join(' · ');
 };
 const sinCredito = (p: Proyecto, credito: string) => {
-  p.fuente = (p.fuente ?? '').split(' · ').filter((x) => x !== credito).join(' · ');
+  p.fuente = (p.fuente ?? '').split(credito).join('').split(' · ').map((x) => x.trim()).filter(Boolean).join(' · ');
 };
 
 /** Activa la capa (si no lo estaba) y fija el estilo: el político y el superpuesto son el mapa político de la época. */
@@ -312,7 +313,7 @@ const SERIFA = '"Tinos", "Times New Roman", "Liberation Serif", serif';
  * (pintarEpocas, «Fronteras de <año>»).
  */
 export const pintarCapaHistorica = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto,
-  apoyo: {vertical?: boolean; margenAbajo?: number; leyendaReel?: (x: {texto: string; color: string; op: number; tipo?: 'caja'}[]) => void} = {}) => {
+  apoyo: {vertical?: boolean; margenAbajo?: number; leyendaReel?: (x: {texto: string; color: string; op: number; tipo?: 'caja'; cubre?: boolean}[]) => void} = {}) => {
   const c = capaDe(p);
   if (c?.periodo !== 'lgm') return;
   const en = p.opciones.idioma === 'en';
@@ -322,7 +323,7 @@ export const pintarCapaHistorica = (ctx: CanvasRenderingContext2D, w: number, h:
     [en ? 'Ice sheets' : 'Mantos de hielo', '#F3F7FA', '#7FA3BD'],
   ];
   if (apoyo.leyendaReel) {
-    apoyo.leyendaReel(filas.slice(1).map(([texto, color]) => ({texto, color, op: 1, tipo: 'caja' as const})));
+    apoyo.leyendaReel(filas.slice(1).map(([texto, color]) => ({texto, color, op: 1, tipo: 'caja' as const, cubre: true})));
     return;
   }
   const u = Math.min(w, h) / 1080;
