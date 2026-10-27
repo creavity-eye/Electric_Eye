@@ -382,3 +382,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   en modo político manda la colisión de la capa, los vecinos entran un nivel de zoom antes y su tamaño va por zoom y
   rango (a vista de mundo el del atlas era enorme y echaba al resto). La prueba cuenta nombres visibles en el render
   (gancho `eeRotulosEpoca` con `eePruebaEpocas`) y exige FRANCIA, IMPERIO OTOMANO y REINO UNIDO en 1815.
+- Nombres del mapa político, versión buena (27-10): ni la colisión de MapLibre ni la decisión por plano sirven para
+  «cada estado con su nombre dentro». Se colocan a mano (`nombresPoliticos`): polígono recortado al cuadro en píxeles,
+  polo de inaccesibilidad (polylabel) y rejilla de respaldo, tamaño por área reducido hasta caber (dos líneas si hace
+  falta), si no cabe a 8,5 px no se pone; aire entre cajas, nunca al borde ni bajo la leyenda. La prueba lee las cajas
+  (`eeNombresPoliticos`) y falla con solapes, cajas fuera de su estado o cortadas, y espera a que se vaya el velo.

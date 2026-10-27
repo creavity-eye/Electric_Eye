@@ -79,7 +79,7 @@ try {
   const entidadesMapa = () => pag.evaluate(() => {
     const m = window.eeMapa();
     const r = new Set();
-    for (const s of Object.keys(m.getStyle().sources).filter((x) => x.startsWith('mm-epoca-'))) {
+    for (const s of Object.keys(m.getStyle()?.sources ?? {}).filter((x) => x.startsWith('mm-epoca-'))) {
       for (const f of m.querySourceFeatures(s)) if (f.properties?.es) r.add(f.properties.es);
     }
     return [...r];
@@ -126,6 +126,9 @@ try {
     let ents = [];
     for (let i = 0; i < 40 && !ents.includes(ESPERA[a].si); i++) { await pag.waitForTimeout(500); ents = await entidadesMapa(); }
     if (!ents.includes(ESPERA[a].si)) fallos.push(`${a}: el mapa del editor no tiene «${ESPERA[a].si}» (${ents.length} entidades)`);
+    // El velo «Cargando el atlas…» tiene que irse (si se queda pegado encima del mapa, es un fallo de la app).
+    const sinVelo = await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: 45000}).then(() => true).catch(() => false);
+    if (!sinVelo) fallos.push(`${a}: «Cargando el atlas…» sigue encima del mapa del editor`);
     await pag.waitForTimeout(2500);
     const rEd = `${DIR}/${a}-editor.jpg`;
     await pag.screenshot({path: rEd, type: 'jpeg', quality: 80, timeout: 120000});
@@ -157,7 +160,16 @@ try {
     const nombres = await rp.evaluate(() => window.eeRotulosEpoca?.() ?? []);
     console.log(`${a} ${idioma}: ${nombres.length} nombres visibles en el render`);
     if (nombres.length < 6) fallos.push(`${a} (${idioma}): solo ${nombres.length} nombres de estado en el render (${nombres.join(', ')})`);
-    if (a === 1815 && idioma === 'es') for (const n of ['Francia', 'Imperio otomano', 'Reino Unido']) if (!nombres.includes(n)) fallos.push(`1815: falta el nombre ${n} en el render`);
+    const bajos = nombres.map((n) => n.toLowerCase());
+    if (a === 1815 && idioma === 'es') for (const n of ['Francia', 'Imperio otomano', 'Reino Unido', 'Imperio ruso']) if (!bajos.includes(n.toLowerCase())) fallos.push(`1815: falta el nombre ${n} en el render`);
+    // Cada nombre dentro de su estado, entero en el cuadro y sin pisar a otro (con aire).
+    const cajas = await rp.evaluate(() => window.eeNombresPoliticos?.() ?? []);
+    for (const c of cajas) if (!c.dentro) fallos.push(`${a} (${idioma}): «${c.nombre}» se sale de su estado`);
+    for (const c of cajas) if (c.caja[0] < 0 || c.caja[1] < 0 || c.caja[2] > 960 || c.caja[3] > 540) fallos.push(`${a} (${idioma}): «${c.nombre}» cortado por el borde`);
+    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
+      const [x, y] = [cajas[i].caja, cajas[j].caja];
+      if (x[0] < y[2] + 3 && x[2] + 3 > y[0] && x[1] < y[3] + 3 && x[3] + 3 > y[1]) fallos.push(`${a} (${idioma}): «${cajas[i].nombre}» y «${cajas[j].nombre}» se pisan`);
+    }
   }
   // Nombres en inglés en el render: los rótulos de época del mapa usan nombre_en.
   const campo = await rp.evaluate(() => {

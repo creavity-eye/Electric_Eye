@@ -1134,9 +1134,7 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
       // De un país con dos puntos de rótulo, solo el elegido para el plano (el otro va filtrado en su capa).
       if (epocaPlanoCache.get(map)?.ocultas.has(`${fuente}|${iso}|${q.dup ?? 0}`)) continue;
       if (!dentro) continue;
-      // Mapa político de la época (Historia → Épocas): cada estado del encuadre lleva su nombre. Aquí no se decide por
-      // plano; la colisión de la capa (sin solapes, por rango y área) elige, y abajo se apaga el que quede cortado al borde.
-      if (!cabe && !p.opciones.politicaEpoca) borde = 0;
+      if (!cabe) borde = 0;
     } else if (atlas && dentro && rotuloFuera(en, q, iso, esHistoria(fuente, iso), z, esc, proyectar, W, H, 0)) {
       // Con el ancla fuera también cuenta: LIBIA, con el ancla justo encima del cuadro, asomaba cortada por arriba.
       borde = 0;

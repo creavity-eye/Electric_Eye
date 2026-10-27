@@ -10,12 +10,13 @@
 // pintarEpocas y conCreditosEpocas, exportar.ts y main.ts a precargarEpocas.
 
 import polygonClipping, {type MultiPolygon} from 'polygon-clipping';
+import polylabel from 'polylabel';
 import type {ExpressionSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibre} from 'maplibre-gl';
 import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, distanciaColor, type EntradaReel, mismaFamilia} from './reel';
-import {BANDOS, filtroSinOcultos, opacidadPaisAtlas, paletaDe} from './estilos';
+import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
 type FC = GeoJSON.FeatureCollection;
@@ -434,7 +435,7 @@ const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
   filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean;
   /** Ancho y color de frontera del estilo, para volver a ellos al quitar el mapa político. */
-  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]; tamanoVecinos?: unknown};
+  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -512,13 +513,178 @@ const entidadesPoliticas = (anio: number) => {
   return r;
 };
 
+
+// ── Nombres del mapa político (Historia → Épocas) ─────────────────────────────────────────────────────────────────
+// Cada estado del encuadre lleva su nombre, puesto sobre su PARTE VISIBLE (el polígono recortado al cuadro, en píxeles):
+// el polo de inaccesibilidad de ese recorte (IMPERIO RUSO, cortado por el borde, sin nombre antes). El tamaño va según el
+// área visible y se reduce hasta que la caja del texto quepa dentro del estado; si a tamaño mínimo no cabe, no se pone.
+// Sin solapes (con aire), nunca cortado por el borde ni bajo la leyenda. Los rótulos normales de época se ocultan.
+type CajaPx = [number, number, number, number];
+type NombrePolitico = {nombre: string; caja: CajaPx; dentro: boolean; tam: number};
+const medidor = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+const anchoTexto = (t: string, tam: number, esp: number) => {
+  if (!medidor) return t.length * tam * 0.7;
+  medidor.font = `700 ${tam}px "Tinos", "Times New Roman", "Liberation Serif", serif`;
+  return medidor.measureText(t).width + esp * tam * Math.max(0, t.length - 1);
+};
+/** Sutherland–Hodgman: un anillo (px) recortado al rectángulo [0, W] × [0, H]. */
+const recortarAnillo = (an: number[][], W: number, H: number) => {
+  let r = an;
+  const lados: [(q: number[]) => boolean, (a: number[], b: number[]) => number[]][] = [
+    [(q) => q[0] >= 0, (a, b) => [0, a[1] + ((b[1] - a[1]) * (0 - a[0])) / (b[0] - a[0])]],
+    [(q) => q[0] <= W, (a, b) => [W, a[1] + ((b[1] - a[1]) * (W - a[0])) / (b[0] - a[0])]],
+    [(q) => q[1] >= 0, (a, b) => [a[0] + ((b[0] - a[0]) * (0 - a[1])) / (b[1] - a[1]), 0]],
+    [(q) => q[1] <= H, (a, b) => [a[0] + ((b[0] - a[0]) * (H - a[1])) / (b[1] - a[1]), H]],
+  ];
+  for (const [dentro, corte] of lados) {
+    if (r.length < 3) return [];
+    const o: number[][] = [];
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length];
+      if (dentro(b)) {
+        if (!dentro(a)) o.push(corte(a, b));
+        o.push(b);
+      } else if (dentro(a)) o.push(corte(a, b));
+    }
+    r = o;
+  }
+  return r;
+};
+const areaAnillo = (an: number[][]) => {
+  let a = 0;
+  for (let i = 0, j = an.length - 1; i < an.length; j = i++) a += (an[j][0] + an[i][0]) * (an[j][1] - an[i][1]);
+  return Math.abs(a / 2);
+};
+const enAnillo = (x: number, y: number, an: number[][]) => {
+  let d = false;
+  for (let i = 0, j = an.length - 1; i < an.length; j = i++) {
+    const [xi, yi] = an[i], [xj, yj] = an[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+const enPoligono = (x: number, y: number, pol: number[][][]) => enAnillo(x, y, pol[0]) && !pol.slice(1).some((h) => enAnillo(x, y, h));
+/** ¿La caja entera cae dentro del polígono? Esquinas, centros de lado y centro (y un punto cada ~12 px por arriba y abajo). */
+const cajaDentro = (c: CajaPx, pol: number[][][]) => {
+  const xs: number[] = [];
+  for (let x = c[0]; x < c[2]; x += 12) xs.push(x);
+  xs.push(c[2]);
+  const ym = (c[1] + c[3]) / 2;
+  return xs.every((x) => enPoligono(x, c[1], pol) && enPoligono(x, c[3], pol) && enPoligono(x, ym, pol));
+};
+const nombresPoliticosCache = new WeakMap<MapLibre, {clave: string; fc: FC; lista: NombrePolitico[]}>();
+const nombresPoliticos = (map: MapLibre, p: Proyecto, anio: number, mayusculas: boolean): {fc: FC; lista: NombrePolitico[]; nueva: boolean} => {
+  const cont = map.getContainer();
+  const W = cont.clientWidth, H = cont.clientHeight;
+  const cen = map.getCenter();
+  const en = p.opciones?.idioma === 'en';
+  const clave = JSON.stringify([anioConDatos(anio), W, H, cen.lng.toFixed(4), cen.lat.toFixed(4), map.getZoom().toFixed(3),
+    map.getBearing().toFixed(2), map.getPitch().toFixed(2), en, mayusculas]);
+  const hecho = nombresPoliticosCache.get(map);
+  if (hecho?.clave === clave) return {...hecho, nueva: false};
+  const fc0 = listos.get(`mundo_${anioConDatos(anio)}`);
+  const lista: NombrePolitico[] = [];
+  const feats: GeoJSON.Feature[] = [];
+  if (fc0 && W > 0 && H > 0) {
+    const k = H / 540;
+    const tamMax = 19 * k, tamMin = 8.5 * k, aire = 7 * k, borde = 6 * k;
+    // La leyenda del mapa político (abajo a la izquierda; pintarEpocas) y la línea de fuente (abajo a la derecha).
+    const prohibidas: CajaPx[] = [[0, H - 0.17 * H, 0.36 * W, H], [0.42 * W, H - 0.07 * H, W, H]];
+    const b = map.getBounds();
+    const [o, s, e, n] = [b.getWest() - 5, b.getSouth() - 5, b.getEast() + 5, b.getNorth() + 5];
+    const candidatos: {nombre: string; pol: number[][][]; area: number}[] = [];
+    for (const f of fc0.features) {
+      const q = f.properties ?? {};
+      if (q.tipo || q.cultura || !(q.es || q.en) || !f.geometry) continue;
+      const g = f.geometry;
+      const pols = (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) as number[][][][];
+      let mejor: {pol: number[][][]; area: number} | null = null;
+      for (const pol of pols) {
+        let fuera = true;
+        for (const [lo, la] of pol[0]) if (lo >= o && lo <= e && la >= s && la <= n) { fuera = false; break; }
+        if (fuera) continue;
+        const rec = pol.map((an) => recortarAnillo(an.map(([lo, la]) => { const pt = map.project([lo, la]); return [pt.x, pt.y]; }), W, H))
+          .filter((an) => an.length >= 3);
+        if (!rec.length || rec[0] === undefined) continue;
+        const area = areaAnillo(rec[0]) - rec.slice(1).reduce((a, h) => a + areaAnillo(h), 0);
+        if (area > (mejor?.area ?? 0)) mejor = {pol: rec, area};
+      }
+      if (!mejor || mejor.area < 500 * k * k) continue;
+      const nombre = String((en ? q.en : q.es) || q.es || q.en);
+      candidatos.push({nombre: mayusculas ? nombre.toLocaleUpperCase(en ? 'en' : 'es') : nombre, ...mejor});
+    }
+    candidatos.sort((a, b2) => b2.area - a.area);
+    const esp = mayusculas ? 0.12 : 0.02;
+    for (const c of candidatos) {
+      const pl = polylabel(c.pol, 1);
+      const [x, y] = pl;
+      let tam = Math.min(tamMax, Math.max(tamMin, Math.sqrt(c.area) / 9));
+      let caja: CajaPx | null = null;
+      // Puntos de prueba: el polo de inaccesibilidad y, si ahí no cabe (Gran Bretaña, estados alargados), una rejilla
+      // dentro del estado, de más cerca a más lejos del polo.
+      const [bx0, by0, bx1, by1] = c.pol[0].reduce((a, [px, py]) => [Math.min(a[0], px), Math.min(a[1], py), Math.max(a[2], px),
+        Math.max(a[3], py)], [Infinity, Infinity, -Infinity, -Infinity]);
+      const paso = Math.max(6 * k, Math.min(bx1 - bx0, by1 - by0) / 10);
+      const puntos: number[][] = [[x, y]];
+      for (let px = bx0 + paso / 2; px < bx1; px += paso) for (let py = by0 + paso / 2; py < by1; py += paso) {
+        if (enPoligono(px, py, c.pol)) puntos.push([px, py]);
+      }
+      puntos.sort((a2, b2) => Math.hypot(a2[0] - x, a2[1] - y) - Math.hypot(b2[0] - x, b2[1] - y));
+      const choca = (cj: CajaPx, x2: CajaPx, m: number) => cj[0] < x2[2] + m && cj[2] + m > x2[0] && cj[1] < x2[3] + m && cj[3] + m > x2[1];
+      let centro = [x, y];
+      // En una línea y, si no cabe ni a tamaño mínimo, en dos (por el espacio más centrado): «REINO / UNIDO» en Gran Bretaña.
+      const palabras = c.nombre.split(' ');
+      let partido = '';
+      if (palabras.length > 1) {
+        let mejor = Infinity;
+        for (let i = 1; i < palabras.length; i++) {
+          const [l1, l2] = [palabras.slice(0, i).join(' '), palabras.slice(i).join(' ')];
+          const d = Math.abs(l1.length - l2.length);
+          if (d < mejor) { mejor = d; partido = `${l1}\n${l2}`; }
+        }
+      }
+      let texto = c.nombre;
+      const variantes = partido ? [c.nombre, partido] : [c.nombre];
+      for (const v of variantes) {
+        if (caja) break;
+        const lineas = v.split('\n');
+        for (tam = Math.min(tamMax, Math.max(tamMin, Math.sqrt(c.area) / 9)); tam >= tamMin - 0.01 && !caja; tam *= 0.88) {
+          const w = Math.max(...lineas.map((l) => anchoTexto(l, tam, esp))) * 1.04;
+          const h = tam * (lineas.length === 1 ? 1.15 : 2.4);
+          for (const [px, py] of puntos.slice(0, 300)) {
+            const cj: CajaPx = [px - w / 2, py - h / 2, px + w / 2, py + h / 2];
+            if (cj[0] < borde || cj[2] > W - borde || cj[1] < borde || cj[3] > H - borde) continue;
+            if (prohibidas.some((z) => choca(cj, z, 0)) || lista.some((l) => choca(cj, l.caja, aire))) continue;
+            if (!cajaDentro(cj, c.pol)) continue;
+            caja = cj;
+            centro = [px, py];
+            texto = v;
+            break;
+          }
+          if (caja) break;
+        }
+      }
+      if (!caja) continue;
+      lista.push({nombre: c.nombre, caja, dentro: cajaDentro(caja, c.pol), tam});
+      const ll = map.unproject([centro[0], centro[1]]);
+      feats.push({type: 'Feature', properties: {nombre: texto, tam}, geometry: {type: 'Point', coordinates: [ll.lng, ll.lat]}});
+    }
+  }
+  const fc: FC = {type: 'FeatureCollection', features: feats};
+  nombresPoliticosCache.set(map, {clave, fc, lista});
+  return {fc, lista, nueva: true};
+};
+
 let creandoCapas = false;
 /**
  * Pruebas (scripts/prueba-epocas.mjs): con globalThis.eePruebaEpocas, tras cada pintado se apuntan los nombres de época
  * que se ven (colocados y sin apagar) y, con depura, cada rótulo con su estado. El mapa del render se borra al acabar.
  */
-const pruebaEpocas: {nombres: string[]; depura: unknown[]} = {nombres: [], depura: []};
-(globalThis as unknown as {eeRotulosEpoca?: unknown}).eeRotulosEpoca = (depura = false) => (depura ? pruebaEpocas.depura : pruebaEpocas.nombres);
+const pruebaEpocas: {nombres: string[]; depura: unknown[]; politicos: {nombre: string; caja: number[]; dentro: boolean; tam: number}[]} = {nombres: [], depura: [], politicos: []};
+(globalThis as unknown as {eeRotulosEpoca?: unknown}).eeRotulosEpoca = (depura = false) => (depura ? pruebaEpocas.depura
+  : politicaVista ? pruebaEpocas.politicos.map((x) => x.nombre) : pruebaEpocas.nombres);
+/** Pruebas: los nombres del mapa político con su caja (px CSS) y si caben dentro de su estado. */
+(globalThis as unknown as {eeNombresPoliticos?: unknown}).eeNombresPoliticos = () => pruebaEpocas.politicos;
 const vigilados = new WeakSet<MapLibre>();
 let politicaVista = false;
 const vigilarRotulos = (m: MapLibre) => {
@@ -590,6 +756,20 @@ const crearCapas = (map: MapLibre, p: Proyecto) => {
       map.addLayer({id: `${src}-rotulos-${nombre}`, type: 'symbol', source: src, filter: filtroRotulo,
         layout, paint: {...(l.paint ?? {})}} as LayerSpecification, rotulosAntes);
     }
+  }
+  // Nombres del mapa político (nombresPoliticos): ya colocados y medidos aquí, sin colisión de la capa.
+  {
+    const l = copia('paises-etiquetas-vecinos') ?? copia('paises-etiquetas');
+    const color = typeof l?.paint?.['text-color'] === 'string' ? l.paint['text-color'] as string : (atlas ? '#2a2420' : pal.frontera);
+    map.addSource('mm-epoca-nombres', {type: 'geojson', data: vacio});
+    map.addLayer({id: 'mm-epoca-nombres', type: 'symbol', source: 'mm-epoca-nombres',
+      layout: {'text-field': ['get', 'nombre'], 'text-font': (l?.layout?.['text-font'] as string[] | undefined) ?? ['Tinos Bold'],
+        'text-size': ['get', 'tam'], 'text-letter-spacing': 0.12, 'text-max-width': 200, 'text-anchor': 'center',
+        'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport',
+        'text-pitch-alignment': 'viewport', visibility: 'none'},
+      paint: {'text-color': color, 'text-opacity': atlas ? 0.72 : 1,
+        'text-halo-color': atlas ? 'rgba(255,250,240,0.55)' : 'rgba(255,255,255,0.7)', 'text-halo-width': 1.2}} as LayerSpecification,
+    rotulosAntes);
   }
   // Territorios, frentes y Ucrania con Crimea.
   map.addSource('mm-epoca-extra', {type: 'geojson', data: vacio});
@@ -690,19 +870,6 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         // Extremos planos: con los redondos, los trocitos de frontera que tocan la costa salían como puntos negros.
         map.setLayoutProperty(l, 'line-cap', politica ? 'butt' : 'round');
       }
-      // Vecinos del atlas: en el mapa político entran un nivel de zoom antes (a vista de mundo se leen los grandes estados).
-      // Y a un tamaño por zoom y rango (los grandes estados, mayores): el del atlas, pensado para planos cercanos, a vista
-      // de mundo dejaba dos o tres nombres enormes que echaban al resto por colisión.
-      if (map.getLayer(`${src}-rotulos-vecinos`)) {
-        const capaV = `${src}-rotulos-vecinos`;
-        if (p.estilo === 'atlas') map.setPaintProperty(capaV, 'text-opacity', opacidadPaisAtlas(0.56, politica ? 1 : 0));
-        est.tamanoVecinos ??= map.getLayoutProperty(capaV, 'text-size');
-        const rango = ['to-number', ['coalesce', ['get', 'rank'], 6]];
-        map.setLayoutProperty(capaV, 'text-size', politica ? ['interpolate', ['linear'], ['zoom'],
-          1, ['max', 8, ['-', 14, rango]], 3, ['max', 10, ['-', 20, ['*', 1.3, rango]]],
-          6, ['max', 13, ['-', 28, ['*', 1.6, rango]]], 9, ['max', 16, ['-', 36, ['*', 2, rango]]]] as unknown as number
-          : est.tamanoVecinos as number);
-      }
       est.politica[s] = politica;
     }
     map.setPaintProperty(`${src}-fronteras`, 'line-opacity', opFrontera);
@@ -710,7 +877,7 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
     for (const n of ['vecinos', 'pleno']) {
       if (map.getLayer(`${src}-rotulos-${n}`)) {
         // Solo los rótulos de la época que más pesa: dos juegos a la vez se pisaban (POLONIA dos veces).
-        map.setLayoutProperty(`${src}-rotulos-${n}`, 'visibility', capa && capa === capas[0] && capa.rotulos ? 'visible' : 'none');
+        map.setLayoutProperty(`${src}-rotulos-${n}`, 'visibility', capa && capa === capas[0] && capa.rotulos && !politica ? 'visible' : 'none');
         // Nombres en el idioma del proyecto (inglés: nombre_en).
         const campo: ExpressionSpecification = p.opciones?.idioma === 'en' ? ['coalesce', ['get', 'nombre_en'], ['get', 'nombre']] : ['get', 'nombre'];
         const antes = JSON.stringify(map.getLayoutProperty(`${src}-rotulos-${n}`, 'text-field') ?? '');
@@ -774,6 +941,19 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       est.historia[s] = historia;
       est.todos = todos;
       filtrarRotulos(map, est, s);
+    }
+  }
+
+  // Mapa político: los nombres de cada estado sobre su parte visible (nombresPoliticos).
+  if (map.getLayer('mm-epoca-nombres')) {
+    const pol = Boolean(p.opciones?.politicaEpoca) && capas.length > 0 && capas[0].rotulos && listos.has(`mundo_${capas[0].anio}`);
+    map.setLayoutProperty('mm-epoca-nombres', 'visibility', pol ? 'visible' : 'none');
+    if (pol) {
+      const mayus = p.estilo === 'atlas' || JSON.stringify(map.getLayoutProperty('mm-epoca-0-rotulos-vecinos', 'text-field') ?? '').includes('upcase');
+      const r = nombresPoliticos(map, p, capas[0].anio, mayus);
+      if (r.nueva) fijar(map, 'mm-epoca-nombres', r.fc);
+      pruebaEpocas.politicos = r.lista;
+      map.setPaintProperty('mm-epoca-nombres', 'text-opacity', (p.estilo === 'atlas' ? 0.72 : 1) * capas[0].peso);
     }
   }
 
