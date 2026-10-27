@@ -470,3 +470,6 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   tarda. Playwright agotaba sus 4 s, el clic sí llegaba (la vista pasaba al editor) y el reintento encontraba Historia
   oculta. Todo lienzo que se lee con getImageData va con `{willReadFrequently: true}` (ya lo decía capas.ts, lienzoCv).
   Medido con el perfilador de CDP sobre el clic: de 11 534 ms a 352 ms.
+- Una prueba de la puerta que crece con los datos (8 batallas × 2 idiomas × vídeo) pasa de 30 min y la puerta la corta:
+  en la puerta una versión rápida y FIJA (≤ 8 min) y la completa como `npm run …-completa` para el QA nocturno; y cerrar
+  navegador y servidor también en SIGTERM.

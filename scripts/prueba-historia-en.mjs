@@ -7,7 +7,10 @@
 //    ≥ 4 piezas vivas, atlas cargado, cámara sobre el campo); si no, la prueba falla.
 // 3) Las 8 batallas: lo que pinta el vídeo (render.html, window.eeFotos: cajas de texto del overlay y
 //    rótulos del mapa, más todo fillText del lienzo) no tiene español en inglés ni inglés suelto en español.
-// Uso: node scripts/prueba-historia-en.mjs [puerto]   (necesita `npm run build` antes: sirve dist/ con vite preview)
+// En la puerta va la versión RÁPIDA y fija (≤ 8 min): 1), «Abrir» de Cannas, Hastings y Zama en EN y ES y el vídeo de
+// Hastings (en inglés) y Zama (en español). La COMPLETA (las 8 × 2 y el vídeo de las 8, ~35 min) es `npm run prueba-historia-en-completa`
+// (QA nocturno). Cierra Chromium y el servidor en SIGTERM/SIGINT.
+// Uso: node scripts/prueba-historia-en.mjs [puerto] [--completa]   (necesita `npm run build` antes: sirve dist/ con vite preview)
 import {spawn} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
@@ -16,6 +19,14 @@ import {ESPAÑOL} from './espanol.mjs';
 const PUERTO = Number(process.argv[2] ?? 5799);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
+// Rápida (la de la puerta, ≤ 8 min): «Abrir» de 3 batallas fijas en EN y ES y el vídeo de 2. Completa (--completa,
+// `npm run prueba-historia-en-completa`, QA nocturno, ~35 min): las 8 batallas abiertas y su vídeo en los dos idiomas.
+const COMPLETA = process.argv.includes('--completa');
+const ABRIR = COMPLETA ? null : ['cannas', 'hastings', 'zama'];
+// Vídeo (lo más caro, ~4 min cada uno): Hastings en inglés y Zama en español; la completa, las 8 en los dos.
+const VIDEO = COMPLETA ? null : {en: ['hastings'], es: ['zama']};
+const seg = () => `${Math.round((Date.now() - T0) / 1000)} s`;
+const T0 = Date.now();
 // Inglés suelto en un vídeo en español (palabras que no existen en español).
 const INGLES = /\b(the|of|and|from|on|with|field|battlefield|casualties|dead|hours|source|borders|era|legend|title|date|arrive|flees|defeated|approximate)\b/i;
 // Nombres propios con letras acentuadas que son iguales en inglés (no son español).
@@ -23,6 +34,8 @@ const INGLES = /\b(the|of|and|from|on|with|field|battlefield|casualties|dead|hou
 const PROPIOS = /Blücher|NAPOLÉON|de Gaulle/g;
 const fallos = [];
 let nav;
+// La puerta corta por tiempo con SIGTERM: navegador y servidor se cierran igual.
+for (const [sen, cod] of [['SIGTERM', 143], ['SIGINT', 130]]) process.on(sen, async () => { try { await nav?.close(); } catch {} fin(cod); });
 try {
   for (let i = 0; i < 60; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
@@ -95,7 +108,7 @@ try {
     const en2 = await textosPestana(pag);
     const malos2 = [...new Set(en2.filter((t) => ESPAÑOL.test(t.replace(PROPIOS, ''))))];
     if (malos2.length) fallos.push(`«EN» otra vez: español → ${malos2.slice(0, 8).join(' | ')}`);
-    console.log(`1) «ES» y vuelta a «EN»: ${es.length} y ${en2.length} textos`);
+    console.log(`1) «ES» y vuelta a «EN»: ${es.length} y ${en2.length} textos · ${seg()}`);
     await ctx.close();
   }
 
@@ -130,7 +143,7 @@ try {
     await render.routeWebSocket(/.*/, () => {});
     await render.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
     await render.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
-    for (const b of datos) {
+    for (const b of datos.filter((x) => !ABRIR || ABRIR.includes(x.id))) {
       const formato = b.id === 'waterloo' || b.id === 'zama' ? '9x16' : '16x9';
       const nombre = (idioma === 'en' ? b.ficha.en : b.ficha.es).nombre;
       const donde = `${b.id} ${formato} (${idioma})`;
@@ -161,6 +174,7 @@ try {
       if (Math.hypot(vis.centro[0] - b.campo[0], vis.centro[1] - b.campo[1]) > 0.3 || vis.zoom < 10) fallos.push(`${donde}: la cámara no está sobre el campo (${vis.centro.map((x) => x.toFixed(3))}, zoom ${vis.zoom.toFixed(1)})`);
       if (vis.velo) fallos.push(`${donde}: el atlas sigue «Cargando…»`);
       // Vídeo: todas las batallas (antes solo Cannas, Gaugamela y Waterloo: «Normandos» salía en español en Hastings).
+      if (VIDEO && !VIDEO[idioma].includes(b.id)) { console.log(`2) ${donde}: abierta y visible (${vis.piezas} piezas) · ${seg()}`); continue; }
       const tiempos = [1, 2.5, 6.5, 11.5, 16.5, 21.5, 25, 27];
       // Página de render nueva por batalla: con 16 vídeos seguidos se quedaba sin memoria y se cerraba.
       await render.reload({waitUntil: 'load'});
@@ -174,11 +188,12 @@ try {
       const malos = textos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t.replace(PROPIOS, '')) : INGLES.test(t.replace(PROPIOS, ''))));
       if (malos.length) fallos.push(`${donde}: vídeo con ${idioma === 'en' ? 'español' : 'inglés'} → ${malos.slice(0, 12).map((m) => `«${m.slice(0, 80)}»`).join(', ')}`);
       if (textos.length < 5) fallos.push(`${donde}: el vídeo solo pintó ${textos.length} textos`);
-      console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'}`);
+      console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'} · ${seg()}`);
     }
     await ctx.close();
   }
 } catch (e) { fallos.push(String(e?.stack ?? e)); }
 try { await nav?.close(); } catch {}
-console.log(fallos.length ? `FALLOS:\n- ${fallos.join('\n- ')}` : 'Historia en inglés y en español: pestaña sin español en «EN» y reversible; las batallas se abren y se ven en los dos idiomas; las 8 con el vídeo entero en inglés, y en español sin inglés suelto');
+console.log(fallos.length ? `FALLOS:\n- ${fallos.join('\n- ')}` : `Historia en inglés y en español: pestaña sin español en «EN» y reversible; ${COMPLETA ? 'las 8 batallas' : 'Cannas, Hastings y Zama'} se abren y se ven en los dos idiomas; ${COMPLETA ? 'las 8 con el vídeo entero en inglés, y en español sin inglés suelto' : 'vídeo de Hastings entero en inglés y de Zama en español sin inglés suelto'}`);
+console.log(`${COMPLETA ? 'completa' : 'rápida'}: ${Math.round((Date.now() - T0) / 1000)} s`);
 fin(fallos.length ? 1 : 0);

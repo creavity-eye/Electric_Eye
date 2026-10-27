@@ -2033,12 +2033,15 @@ servidor.registerTool('ejercito_de_epoca', {
     '(separacionKm, 1 km por defecto: a zoom 12–12,6 los bloques no se tocan) y todos mirando al enemigo. Posición: centro ' +
     '[lon, lat] o lugar (buscar_lugar), con desplazamiento opcional (oeste_km, norte_km: «3 km al oeste de Cannas» = lugar ' +
     'Cannas, oeste_km 3). Orientación: hacia (punto [lon, lat] del enemigo, o el centro de su ejército) o rumbo. unidades: ' +
-    '[{modelo, cantidad (1–12), posicion: centro|ala_izquierda|ala_derecha|vanguardia|retaguardia, tamano}]. color y bando ' +
+    '[{modelo, cantidad (1–12), posicion: centro|ala_izquierda|ala_derecha|vanguardia|retaguardia, tamano, lineas, rotulo}]; lineas 3 = triplex acies (legión ' +
+    'manipular: hastati, principes y triarii en quincunce, un bloque por legión); rotulo: cartela pegada a cada bloque (con ' +
+    'cantidad > 1 se numera: «Legión I, II, III»). color y bando ' +
     'del ejército (tiñen túnicas, escudos y velas; la leyenda los usa). Pon cámara de detalle (zoom 12–12,6) sobre el campo.',
   inputSchema: {centro: z.array(z.number()).length(2).optional(), lugar: z.string().optional(), oeste_km: z.number().optional(),
     norte_km: z.number().optional(), hacia: z.array(z.number()).length(2).optional(), rumbo: z.number().optional(),
     unidades: z.array(z.object({modelo: z.string(), cantidad: z.number().int().min(1).max(12).optional(),
-      posicion: z.enum(['centro', 'ala_izquierda', 'ala_derecha', 'vanguardia', 'retaguardia']).optional(), tamano: z.number().optional()})).min(1),
+      posicion: z.enum(['centro', 'ala_izquierda', 'ala_derecha', 'vanguardia', 'retaguardia']).optional(), tamano: z.number().optional(),
+      lineas: z.union([z.literal(1), z.literal(3)]).optional(), rotulo: z.string().optional()})).min(1),
     separacionKm: z.number().min(0.3).max(5).optional(), color: z.string().optional(), bando: z.string().optional(),
     desde: z.number().default(0), hasta: z.number().nullable().optional()},
 }, async (a) => {
