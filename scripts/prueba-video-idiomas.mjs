@@ -206,7 +206,8 @@ try {
       await pag.evaluate(() => { window.__textos = []; window.__mapa = []; window.__grabar = true; });
       const t0 = Date.now();
       const r = await pag.evaluate(([pp, ts, img]) => window.eeFotos(pp, 960, ts, img), [p, c.tiempos, Boolean(c.foto)]);
-      const {textos, mapa, cajas} = await pag.evaluate(() => { window.__grabar = false; return {textos: window.__textos, mapa: window.__mapa, cajas: window.eeCajasPersonajes}; });
+      const {textos, mapa, cajas, nombresEpoca} = await pag.evaluate(() => { window.__grabar = false;
+        return {textos: window.__textos, mapa: window.__mapa, cajas: window.eeCajasPersonajes, nombresEpoca: window.eeNombresPoliticos?.() ?? []}; });
       const rotulosTodos = mapa.map((m) => m.texto);
       // Solapes de las tarjetas entre sí y con los lugares (Yalta, las anclas de las demás) en el último cuadro.
       const corta = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -240,6 +241,18 @@ try {
         const urss = idioma === 'en' ? /SOVIET UNION|USSR/ : /UNIÓN SOVIÉTICA|URSS/;
         if (!paises.some((x) => urss.test(x))) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${idioma === 'en' ? 'USSR' : 'URSS'}» (el proyecto es de 1945)`);
         if (paises.some((x) => x === 'RUSSIA' || x === 'RUSIA')) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: sale RUSIA/RUSSIA en un proyecto de 1945`);
+        // Los estados grandes de Europa en 1945 llevan su nombre (con la colisión de antes solo salían DINAMARCA, TURQUÍA,
+        // IRAK y URSS): colocados a mano (src/epocas.ts, nombresPoliticos) sin tapar tarjetas ni título.
+        const visiblesMapa = mapa.filter((m) => m.visible && /epoca/.test(m.capa)).map((m) => m.texto.toUpperCase());
+        const grandes = idioma === 'en' ? ['UNITED KINGDOM', 'FRANCE', 'GERMANY'] : ['REINO UNIDO', 'FRANCIA', 'ALEMANIA'];
+        for (const g of grandes) if (!visiblesMapa.some((x) => [g, {'UNITED KINGDOM': 'U.K.', 'REINO UNIDO': 'R. UNIDO'}[g]].includes(x.replace(/\s+/g, ' ')))) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta el nombre «${g}» en el mapa de 1945 (se ven: ${visiblesMapa.join(', ')})`);
+        // Cajas de los nombres en px del mapa (960 de ancho); las tarjetas, en px del vídeo.
+        const nombres = nombresEpoca, escala = (p.ancho ?? 1920) / 960;
+        for (const n of nombres) {
+          for (const [i, tj] of (cajas?.tarjetas ?? []).entries()) if (corta(n.caja.map((v) => v * escala), tj)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: «${n.nombre}» bajo la tarjeta ${i + 1}`);
+          for (const m of nombres) if (m !== n && corta(n.caja, m.caja)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: «${n.nombre}» pisa «${m.nombre}»`);
+        }
+        console.log(`    nombres del mapa (${idioma.toUpperCase()}): ${visiblesMapa.join(', ')}`);
         if (!vistos.includes('Yalta') && !rotulosTodos.includes('Yalta')) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: Yalta no está marcada`);
         // Ninguna tarjeta tapa Yalta ni otra tarjeta; y de las ciudades del mapa base, solo las de las anclas.
         for (const k of (r[0]?.solapes ?? [])) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${k}`);

@@ -480,3 +480,20 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   por legión, 1,8 km entre bloques), cartela pegada a cada bloque (`rotulo`, etiqueta de la pieza), cámara desde detrás
   del ejército con el frente a lo ancho, el Aufidus y la capa histórica. La hoja falla si entre dos bloques vecinos no
   se ve terreno o una cartela queda a > 110 px de su bloque (o más cerca de otro).
+
+## Rigor histórico en vídeos de época: banderas y nombres (27-10)
+- Síntoma: en Yalta 1945 la ficha de Stalin llevaba una «bandera soviética» (roja con estrella amarilla junto al asta) que a
+  24 px era la china; y el mapa de 1945 solo rotulaba DINAMARCA, TURQUÍA, IRAK y URSS (sin Reino Unido, Francia, Alemania…).
+- Causa: (1) el emblema que distingue la bandera (hoz, martillo, estrella hueca) se había quitado «porque no se lee»; lo que
+  queda es justo lo que comparte con otra. (2) Sin países en la historia, los nombres de época dependían de la colisión de
+  MapLibre y de la decisión por plano (rango, franja nítida, paneles): a zoom 2 casi todo caía. Y Alemania en 1945 viene en
+  cuatro zonas de ocupación: ningún trozo tenía sitio para un nombre.
+- Arreglo: emblema exagerado pero fiel (Commons, dominio público, citado en src/banderas.ts) y `banderaDeEpoca` por año:
+  Imperio alemán, Gran Bretaña 1707, Francia borbónica, Italia de Saboya, II República, China 1912/1928; Alemania 1933–1945
+  sin bandera (convención neutral: ni esvástica ni una bandera falsa). Nombres: un año sin protagonistas usa la colocación
+  a mano de `nombresPoliticos`, esquivando tarjetas, título, fuente y chinchetas (`paneles` desde capas.ts); zonas de
+  Alemania unidas solo para el nombre; abreviatura de uso corriente (U.K.) como último recurso.
+- Regla: una bandera pequeña se juzga contra la que más se le parece, medido (coincidencia de lo amarillo a 24 px:
+  `scripts/prueba-banderas-epoca.mjs`, < 1 min, hoja en docs/img/banderas-epoca.jpg). Un mapa de un año nombra sus estados
+  grandes visibles; la prueba de idiomas exige Reino Unido, Francia y Alemania en Yalta 1945 y que ningún nombre pise una
+  tarjeta u otro nombre.
