@@ -92,3 +92,17 @@ Piezas por etapa (regla: nada anacrónico; sin referencia no se modela):
 - 1846–1900: viaducto del Göltzschtal (1851). **Hueco**: locomotoras y estaciones de 1850–1900 sin modelar todavía.
 - 1900–1950 y 1950–hoy: **hueco** (sin piezas modeladas con referencia en esta tanda).
 - Quitadas por falta de referencia libre localizada: coche de 1.ª clase del Liverpool–Manchester y túnel de Wapping.
+
+### Referencias propias de vagón, vías y coche (ronda de detalle)
+
+| Archivo | Commons | Licencia | Autor |
+|---|---|---|---|
+| chaldron.jpg | File:Chaldron wagon, Beamish Museum, 17 May 2011.jpg | CC BY-SA 2.0 | Pauline E |
+| vientre-pez.jpg | File:Tracts vol 25 p79 B John Birkinshaw's patent for Malleable Iron Rails 1821 plate 2 of 2.jpg | Dominio público | J. Birkinshaw (1821) |
+| doble-cabeza.jpg | File:DB Museum double-headed rail 1.jpg | CC BY-SA 3.0 | Arnoldius |
+| placas.jpg | File:Little Eaton Tramway Replica Wagon small.jpg | CC BY-SA 3.0 | Tina Cordon |
+| mohawk.jpg | File:First Train In State Of New York, Run On The Mohawk & Hudson R. R., 1831 — Official Views Of The World's Columbian Exposition — 37.jpg | Dominio público | C. D. Arnold / H. D. Higinbotham (1893) |
+| goltzschtal.jpg | (antes goltzsch.jpg) File:Göltzschtalbrücke 2012.jpg | CC BY 3.0 | UlrichAAB |
+
+La prueba exige que el nombre del archivo de referencia esté hecho de palabras de la clave de su pieza y que ninguna
+referencia la compartan dos piezas.

@@ -34,6 +34,16 @@ for (const [k, p] of Object.entries(F)) {
   if (!r.archivo || !existsSync(join(RAIZ, r.archivo))) mal(`pieza ${k}: falta el archivo de referencia ${r.archivo}`);
   if (!(p.metros?.length === 3 && p.metros.every((v) => v > 0))) mal(`pieza ${k}: sin medidas`);
 }
+// La referencia tiene que ser de ESTA pieza: el archivo no lo comparte otra pieza y su nombre (sin extensión) está hecho
+// de palabras de la clave («chaldron.jpg» para vagon-chaldron-1825; «locomotion.jpg» no vale para una vía).
+const usosRef = new Map();
+for (const [k, p] of Object.entries(F)) {
+  const base = (p.referencia?.archivo ?? '').split('/').pop().replace(/\.[a-z]+$/i, '');
+  usosRef.set(base, [...(usosRef.get(base) ?? []), k]);
+  const palabras = base.split('-');
+  if (!palabras.every((w) => k.split('-').includes(w))) mal(`pieza ${k}: la referencia «${base}» no es de esta pieza`);
+}
+for (const [base, ks] of usosRef) if (ks.length > 1) mal(`referencia «${base}» compartida por ${ks.join(', ')}: cada pieza, la suya`);
 console.log(`Piezas: ${Object.keys(F).length}`);
 
 // 2. Líneas

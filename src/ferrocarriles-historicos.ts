@@ -153,10 +153,19 @@ const texLadrillo = () => lienzo('ladrillo', 512, 512, [1, 1], (c, w, h) => {
 /** Roca arenisca roja tallada (Olive Mount, Liverpool): estratos horizontales y marcas de barreno. */
 const texArenisca = () => lienzo('arenisca', 512, 512, [1, 1], (c, w, h) => {
   const r = azar(51);
-  for (let y = 0; y < h; y += 4) {
-    const k = 0.85 + r() * 0.2;
-    c.fillStyle = `rgb(${158 * k},${82 * k},${62 * k})`;
-    c.fillRect(0, y, w, 4);
+  // Estratos de grosor irregular, manchas de musgo y hollín (la trinchera de la foto es arenisca oscurecida).
+  for (let y = 0; y < h; ) {
+    const e = 6 + r() * 26;
+    const k = 0.7 + r() * 0.35;
+    c.fillStyle = `rgb(${140 * k},${92 * k},${70 * k})`;
+    c.fillRect(0, y, w, e);
+    y += e;
+  }
+  for (let i = 0; i < 90; i++) {
+    c.fillStyle = r() < 0.5 ? `rgba(70,80,40,${0.1 + r() * 0.2})` : `rgba(30,25,20,${0.1 + r() * 0.2})`;
+    c.beginPath();
+    c.ellipse(r() * w, r() * h, 10 + r() * 50, 4 + r() * 18, 0, 0, 7);
+    c.fill();
   }
   for (let i = 0; i < 60; i++) {
     c.strokeStyle = 'rgba(60,25,15,0.35)';
@@ -196,17 +205,18 @@ const mat = (k: string, f: () => THREE.Material) => {
   return m;
 };
 const M = {
-  hierro: () => mat('hierro', () => new THREE.MeshStandardMaterial({color: '#2B2B2C', map: texHierro(), roughness: 0.62, metalness: 0.7})),
-  hierroClaro: () => mat('hierroClaro', () => new THREE.MeshStandardMaterial({color: '#5A5A5C', map: texHierro(), roughness: 0.45, metalness: 0.8})),
+  hierro: () => mat('hierro', () => new THREE.MeshStandardMaterial({color: '#2B2B2C', map: texHierro(), bumpMap: texHierro(), bumpScale: 0.6, roughness: 0.62, metalness: 0.7})),
+  hierroClaro: () => mat('hierroClaro', () => new THREE.MeshStandardMaterial({color: '#4A4A4C', map: texHierro(), roughness: 0.5, metalness: 0.55})),
   laton: () => mat('laton', () => new THREE.MeshStandardMaterial({color: '#C9A247', roughness: 0.28, metalness: 1})),
   cobre: () => mat('cobre', () => new THREE.MeshStandardMaterial({color: '#B8653A', roughness: 0.32, metalness: 1})),
   duelas: () => mat('duelas', () => new THREE.MeshPhysicalMaterial({map: texDuelas(), roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2})),
   pintura: (color: string, rug = 0.42) => mat(`p${color}${rug}`, () => new THREE.MeshPhysicalMaterial({color, roughness: rug, metalness: 0.1,
     clearcoat: 0.5, clearcoatRoughness: 0.25})),
-  madera: (color: string) => mat(`m${color}`, () => new THREE.MeshStandardMaterial({color, map: texTablas(), roughness: 0.78})),
-  silleria: (base: [number, number, number], semilla = 31) => mat(`s${base}${semilla}`, () => new THREE.MeshStandardMaterial({map: texSilleria(base, semilla), roughness: 0.92})),
-  ladrillo: () => mat('ladrillo', () => new THREE.MeshStandardMaterial({map: texLadrillo(), roughness: 0.9})),
-  arenisca: () => mat('arenisca', () => new THREE.MeshStandardMaterial({map: texArenisca(), roughness: 0.95})),
+  madera: (color: string) => mat(`m${color}`, () => new THREE.MeshStandardMaterial({color, map: texTablas(), bumpMap: texTablas(), bumpScale: 1, roughness: 0.78})),
+  silleria: (base: [number, number, number], semilla = 31) => mat(`s${base}${semilla}`, () => new THREE.MeshStandardMaterial({map: texSilleria(base, semilla),
+    bumpMap: texSilleria(base, semilla), bumpScale: 2.5, roughness: 0.92})),
+  ladrillo: () => mat('ladrillo', () => new THREE.MeshStandardMaterial({map: texLadrillo(), bumpMap: texLadrillo(), bumpScale: 2.5, roughness: 0.9})),
+  arenisca: () => mat('arenisca', () => new THREE.MeshStandardMaterial({map: texArenisca(), bumpMap: texArenisca(), bumpScale: 4, roughness: 0.95})),
   balasto: () => mat('balasto', () => new THREE.MeshStandardMaterial({map: texBalasto(), roughness: 1})),
   hierba: () => mat('hierba', () => new THREE.MeshStandardMaterial({map: texHierba(), roughness: 1})),
   carbon: () => mat('carbon', () => new THREE.MeshStandardMaterial({color: '#141414', roughness: 0.55, metalness: 0.2})),
@@ -268,9 +278,9 @@ class Pieza {
     const [x, y, z] = c;
     const s = Math.sign(x) || 1;
     // Llanta (aro de rodadura) y pestaña hacia dentro.
-    this.add(llanta, anillo(r, r * 0.88, ancho), [x, y, z], [0, 0, Math.PI / 2]);
-    if (pestana) this.add(llanta, anillo(r * 1.07, r * 0.95, 0.025), [x - s * ancho * 0.45, y, z], [0, 0, Math.PI / 2]);
-    this.add(cuerpo, anillo(r * 0.88, r * 0.8, ancho * 0.7), [x, y, z], [0, 0, Math.PI / 2]);
+    this.add(llanta, anillo(r, r * 0.88, ancho), [x, y, z]);
+    if (pestana) this.add(llanta, anillo(r * 1.07, r * 0.95, 0.025), [x - s * ancho * 0.45, y, z]);
+    this.add(cuerpo, anillo(r * 0.88, r * 0.8, ancho * 0.7), [x, y, z]);
     this.cil(cuerpo, r * 0.16, ancho * 1.3, [x, y, z], 'x', 16);
     for (let i = 0; i < radios; i++) {
       const a = (i / radios) * Math.PI * 2;
@@ -279,10 +289,36 @@ class Pieza {
     }
     return this;
   }
-  grupo(largo: number, datos: Record<string, unknown> = {}) {
+  /** `curva`: radio (m) de la planta curva; dobla la pieza a lo largo de y (viaducto Thomas). */
+  grupo(largo: number, datos: Record<string, unknown> = {}, curva = 0) {
     const g = new THREE.Group();
     for (const [m, gs] of this.porMat) {
-      const malla = new THREE.Mesh(mergeGeometries(gs)!, m);
+      const geo = mergeGeometries(gs)!;
+      if (curva) {
+        const pos = geo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const t = y / curva;
+          pos.setXY(i, (curva + x) * Math.cos(t) - curva, (curva + x) * Math.sin(t));
+        }
+        geo.computeVertexNormals();
+      }
+      // Oclusión por vértice: la parte baja de la pieza y las caras que miran al suelo, más oscuras (recovecos, bajos).
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox!;
+      const pos = geo.attributes.position;
+      const nor = geo.attributes.normal;
+      const col = new Float32Array(pos.count * 3);
+      const alto = Math.max(1e-6, bb.max.z - bb.min.z);
+      for (let i = 0; i < pos.count; i++) {
+        let f = 0.55 + 0.45 * Math.sqrt((pos.getZ(i) - bb.min.z) / alto);
+        if (nor && nor.getZ(i) < -0.5) f *= 0.7;
+        col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = f;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      (m as THREE.MeshStandardMaterial).vertexColors = true;
+      const malla = new THREE.Mesh(geo, m);
       malla.castShadow = malla.receiveShadow = true;
       g.add(malla);
     }
@@ -337,16 +373,19 @@ const bovedaAbierta = (luz: number, flecha: number, grosor: number, ancho: numbe
   return g;
 };
 /** Tímpano (muro sobre un arco): rectángulo con el hueco del arco, plano (y, z). */
-const timpano = (luz: number, flecha: number, alto: number, grosor: number) => {
+const timpano = (luz: number, flecha: number, alto: number, grosor: number, ancho = luz) => {
+  // Muro de `ancho` (vano + pila) con el hueco del arco de `luz` centrado: llena las enjutas sobre las pilas.
   const forma = new THREE.Shape();
-  forma.moveTo(-luz / 2, 0);
-  for (let i = 0; i <= 24; i++) {
+  forma.moveTo(-ancho / 2, 0);
+  if (ancho > luz) forma.lineTo(-luz / 2, 0);
+  for (let i = 1; i < 24; i++) {
     const a = Math.PI - (i / 24) * Math.PI;
     forma.lineTo(Math.cos(a) * (luz / 2), Math.sin(a) * flecha);
   }
-  forma.lineTo(luz / 2, alto);
-  forma.lineTo(-luz / 2, alto);
-  forma.lineTo(-luz / 2, 0);
+  forma.lineTo(luz / 2, 0);
+  if (ancho > luz) forma.lineTo(ancho / 2, 0);
+  forma.lineTo(ancho / 2, alto);
+  forma.lineTo(-ancho / 2, alto);
   const g = new THREE.ExtrudeGeometry(forma, {depth: grosor, bevelEnabled: false});
   g.translate(0, 0, -grosor / 2);
   g.rotateX(Math.PI / 2);
@@ -507,6 +546,11 @@ const rocket = () => {
   p.torno(M.cobre(), [[0.48, 0], [0.48, 0.05], [0.3, 0.3], [0, 0.34]], [0, -0.95, 1.75]);
   p.caja(amarillo, 1.0, 0.25, 0.9, [0, 1.38, 1.5]);
   chimenea(p, amarillo, [0, 1.38, 1.9], 0.19, 2.65, amarillo);
+  // Corona de pétalos en lo alto de la chimenea, como en la réplica de referencia.
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    p.caja(amarillo, 0.06, 0.03, 0.28, [Math.cos(a) * 0.25, 1.38 + Math.sin(a) * 0.25, 1.9 + 2.65 + 0.32], [0, 0, a]);
+  }
   // Cilindros inclinados a ambos lados detrás, con bielas a la muñequilla de la rueda motriz.
   for (const s of [-1, 1]) {
     const a: V3 = [s * 0.68, -0.6, 1.75];
@@ -679,14 +723,16 @@ const adler = () => {
 
 /**
  * Vagón de carbón («chaldron») del Stockton–Darlington: caja de madera troncopiramidal, 4 ruedas, unos 2,7 m de largo.
- * Medidas sobre el ejemplar del Head of Steam (Darlington) — referencia citada.
+ * Medidas sobre el chaldron conservado en Beamish (foto de referencia citada).
  */
 const chaldron = () => {
   const p = new Pieza();
-  const mad = M.madera('#5E4A36');
-  const rr = 0.4;
-  for (const s of [-1, 1]) for (const e of [-0.55, 0.55]) p.rueda(M.hierro(), M.hierroClaro(), rr, [s * 0.62, e, rr], 0, 0.1);
+  const mad = M.madera('#2A2826'); // madera pintada de negro (foto de referencia)
+  const rr = 0.45;
+  for (const s of [-1, 1]) for (const e of [-0.55, 0.55]) p.rueda(M.hierro(), M.hierroClaro(), rr, [s * 0.66, e, rr], 8, 0.1);
   p.caja(mad, 1.3, 2.0, 0.15, [0, 0, rr + 0.25]);
+  // Palanca de freno larga (para bajar por gravedad a los muelles), como el chaldron de Beamish.
+  p.barra(M.hierro(), [0.78, -1.1, rr + 0.2], [0.78, 0.9, rr + 1.5], 0.03);
   const g = new THREE.CylinderGeometry(1.0, 0.7, 1.1, 4, 1);
   g.rotateY(Math.PI / 4);
   g.rotateX(Math.PI / 2);
@@ -782,12 +828,17 @@ const viaducto = (p: Pieza, m: THREE.Material, n: number, luz: number, pila: num
   for (let i = 0; i < n; i++) {
     const y = -L / 2 + pila + luz / 2 + i * paso;
     p.add(piedra, bovedaAbierta(luz, flecha, 0.75, ancho), [0, y, zArr]);
-    for (const s of [-1, 1]) p.add(m, timpano(luz + pila, flecha, alto - zArr, 0.5), [s * (ancho / 2 - 0.25), y, zArr]);
+    for (const s of [-1, 1]) p.add(m, timpano(luz, flecha, alto - zArr, 0.5, luz + pila), [s * (ancho / 2 - 0.25), y, zArr]);
   }
   // Tablero, cornisa y pretiles.
-  p.caja(M.balasto(), ancho, L, 0.3, [0, 0, alto - 0.15]);
-  p.caja(piedra, ancho + 0.4, L, 0.3, [0, 0, alto], [0, 0, 0], 2);
-  for (const s of [-1, 1]) p.caja(piedra, 0.45, L, 1.1, [s * (ancho / 2 + 0.05), 0, alto + 0.6], [0, 0, 0], 2);
+  // Tablero, cornisa y pretiles por tramos (uno por vano): así se doblan con la planta curva (Thomas).
+  const n2 = n * 2 + 1;
+  for (let i = 0; i < n2; i++) {
+    const y = -L / 2 + (L / n2) * (i + 0.5);
+    p.caja(M.balasto(), ancho, L / n2 + 0.02, 0.3, [0, y, alto - 0.15]);
+    p.caja(piedra, ancho + 0.4, L / n2 + 0.02, 0.3, [0, y, alto], [0, 0, 0], 2);
+    for (const s of [-1, 1]) p.caja(piedra, 0.45, L / n2 + 0.02, 1.1, [s * (ancho / 2 + 0.05), y, alto + 0.6], [0, 0, 0], 2);
+  }
   return L;
 };
 
@@ -835,7 +886,8 @@ const thomas = () => {
   const p = new Pieza();
   const granito = M.silleria([168, 165, 158], 37);
   const L = viaducto(p, granito, 8, 17.4, 5.2, 18.3, 8.0, 7.0);
-  return p.grupo(L, {tipo: 'puente'});
+  // Planta curva (el viaducto gira siguiendo el valle del Patapsco): radio esquemático, no medido.
+  return p.grupo(L, {tipo: 'puente'}, 260);
 };
 
 /**
@@ -853,10 +905,22 @@ const goltzsch = () => {
     const largo = L * (0.6 + 0.4 * (k / 3));
     const paso = largo / n;
     const luz = paso * 0.6;
-    for (let i = 0; i <= n; i++) p.caja(lad, 9 - k * 0.6, paso - luz, alto, [0, -largo / 2 + i * paso, base + alto / 2], [0, 0, 0], 3);
-    for (let i = 0; i < n; i++) p.add(lad, timpano(paso, luz / 2, luz / 2 + 2, 9 - k * 0.6), [0, -largo / 2 + paso / 2 + i * paso, base + alto - luz / 2 - 2]);
+    // Pisos 1 y 2: hueco central sobre el río, cubierto por el gran arco (abajo).
+    const hueco = (y: number) => k < 2 && Math.abs(y) < 17;
+    for (let i = 0; i <= n; i++) {
+      const y = -largo / 2 + i * paso;
+      if (!hueco(y)) p.caja(lad, 9 - k * 0.6, paso - luz, alto, [0, y, base + alto / 2], [0, 0, 0], 3);
+    }
+    for (let i = 0; i < n; i++) {
+      const y = -largo / 2 + paso / 2 + i * paso;
+      if (!hueco(y)) p.add(lad, timpano(luz, luz / 2, luz / 2 + 2, 9 - k * 0.6, paso), [0, y, base + alto - luz / 2 - 2]);
+    }
     p.caja(piedra, 9.6 - k * 0.6, largo, 0.5, [0, 0, base + alto], [0, 0, 0], 2);
   });
+  // Gran arco central de dos pisos sobre el Göltzsch (esquema: luz y flecha medidas sobre la foto, aprox.).
+  for (const s of [-1, 1]) p.caja(lad, 9, 6, 26, [0, s * 20, 13], [0, 0, 0], 3);
+  p.add(piedra, bovedaAbierta(34, 17, 1.4, 9), [0, 0, 24]);
+  p.add(lad, timpano(34, 17, 18, 9, 40), [0, 0, 24]);
   p.caja(M.balasto(), 9, L, 0.5, [0, 0, 78]);
   for (const s of [-1, 1]) p.caja(piedra, 0.5, L, 1.1, [s * 4.6, 0, 78.8], [0, 0, 0], 2);
   return p.grupo(L, {tipo: 'puente'});
@@ -873,6 +937,12 @@ const oliveMount = () => {
   for (const s of [-1, 1]) {
     p.caja(M.arenisca(), 6, L, 21, [s * 9, 0, 10.5], [0, 0, 0], 8);
     p.caja(M.hierba(), 14, L, 0.3, [s * 13, 0, 21.15]);
+    // Pared de roca viva: bancos de arenisca que sobresalen de forma irregular (estratos horizontales).
+    const r = azar(s > 0 ? 7 : 13);
+    for (let z = 0.8; z < 20.5; z += 1.1 + r() * 1.4) for (let y = -L / 2; y < L / 2; y += 3 + r() * 6) {
+      const l = 2 + r() * 7;
+      p.caja(M.arenisca(), 0.3 + r() * 0.6, l, 0.6 + r() * 1.2, [s * (6 - r() * 0.3), y + l / 2, z], [0, 0, (r() - 0.5) * 0.04], 3);
+    }
   }
   p.caja(M.balasto(), 12, L, 0.25, [0, 0, -0.12]);
   for (const x of [-2.4, 2.4]) for (const s of [-1, 1]) p.caja(M.hierroClaro(), 0.055, L, 0.15, [x + s * 0.7175, 0, 0.08]);
@@ -981,24 +1051,24 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     sinonimos: ['adler', 'aguila']},
   'vagon-chaldron-1825': {nombre: 'Vagón de carbón «chaldron» (S&DR, 1825)', nombre_en: 'Chaldron coal wagon (S&DR, 1825)', periodo: [1825, 1870],
     tipo: 'vagon', pais: 'GBR', metros: [2.7, 1.45, 2.2], crear: chaldron,
-    fuente: 'Head of Steam – Darlington Railway Museum (ejemplar conservado); medido sobre la foto de referencia', url_fuente: 'https://www.head-of-steam.co.uk/',
-    referencia: ref('locomotion.jpg', 'File:Locomotion No. 1..jpg', 'CC BY-SA 3.0', 'Chris55'), sinonimos: ['chaldron']},
+    fuente: 'Beamish Museum (chaldron conservado; foto de referencia); medido sobre la foto', url_fuente: 'https://www.beamish.org.uk/',
+    referencia: ref('chaldron.jpg', 'File:Chaldron wagon, Beamish Museum, 17 May 2011.jpg', 'CC BY-SA 2.0', 'Pauline E'), sinonimos: ['chaldron']},
   'coche-diligencia-mohawk-1831': {nombre: 'Coche diligencia del Mohawk & Hudson (1831)', nombre_en: 'Mohawk & Hudson stagecoach car (1831)',
     periodo: [1831, 1840], tipo: 'coche', pais: 'USA', metros: [3.0, 1.6, 2.2], crear: cocheDiligencia,
     fuente: 'The Henry Ford (réplica del tren DeWitt Clinton); proporciones sobre la foto de referencia', url_fuente: 'https://www.thehenryford.org/',
-    referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'), sinonimos: []},
+    referencia: ref('mohawk.jpg', "File:First Train In State Of New York, Run On The Mohawk & Hudson R. R., 1831 — Official Views Of The World's Columbian Exposition — 37.jpg", 'Dominio público', 'C. D. Arnold / H. D. Higinbotham (1893)'), sinonimos: []},
   'via-placas-1804': {nombre: 'Vía de placas de fundición (tranvía, 1804)', nombre_en: 'Cast-iron plateway (1804)', periodo: [1800, 1830],
     tipo: 'via', pais: 'GBR', metros: [6, 3.2, 0.5], crear: via('placas'), serie: true,
     fuente: 'Penydarren / Merthyr Tramroad: placas en «L» de 3 ft sobre dados de piedra, 4 ft 4 in entre placas (NRM; réplica)',
-    url_fuente: 'https://www.railwaymuseum.org.uk/', referencia: ref('penydarren.jpg', 'File:Penydarren replica at NRM 01.jpg', 'CC BY-SA 4.0', 'Thryduulf'), sinonimos: ['plateway']},
+    url_fuente: 'https://www.railwaymuseum.org.uk/', referencia: ref('placas.jpg', 'File:Little Eaton Tramway Replica Wagon small.jpg', 'CC BY-SA 3.0', 'Tina Cordon'), sinonimos: ['plateway']},
   'via-vientre-pez-1825': {nombre: 'Vía de 1825–1835: carril de vientre de pez sobre bloques de piedra', nombre_en: 'Fish-bellied wrought-iron rail on stone blocks (1825–1835)',
     periodo: [1825, 1840], tipo: 'via', pais: 'GBR', metros: [6, 3.2, 0.5], crear: via('vientre-pez'), serie: true,
     fuente: 'Carril de hierro forjado de vientre de pez (patente de J. Birkinshaw, 1820) en tramos de 3 ft entre bloques, ancho 4 ft 8½ in (S&DR, L&MR); Science Museum Group',
-    url_fuente: 'https://collection.sciencemuseumgroup.org.uk/', referencia: ref('locomotion.jpg', 'File:Locomotion No. 1..jpg', 'CC BY-SA 3.0', 'Chris55'), sinonimos: ['via 1825']},
+    url_fuente: 'https://collection.sciencemuseumgroup.org.uk/', referencia: ref('vientre-pez.jpg', "File:Tracts vol 25 p79 B John Birkinshaw's patent for Malleable Iron Rails 1821 plate 2 of 2.jpg", 'Dominio público', 'John Birkinshaw (patente, 1821)'), sinonimos: ['via 1825']},
   'via-doble-cabeza-1840': {nombre: 'Vía de 1838–1860: carril de doble cabeza en cojinetes sobre traviesas de madera', nombre_en: 'Double-headed rail in chairs on timber sleepers (1838–1860)',
     periodo: [1837, 1865], tipo: 'via', pais: 'GBR', metros: [6, 3.2, 0.5], crear: via('doble-cabeza'), serie: true,
     fuente: 'Carril de doble cabeza de J. Locke (Grand Junction, 1837) en cojinetes de fundición con cuñas de madera; ancho normal de la Gauge Act de 1846',
-    url_fuente: 'https://www.legislation.gov.uk/ukpga/Vict/9-10/57/enacted', referencia: ref('locomotion.jpg', 'File:Locomotion No. 1..jpg', 'CC BY-SA 3.0', 'Chris55'), sinonimos: ['via 1840']},
+    url_fuente: 'https://www.legislation.gov.uk/ukpga/Vict/9-10/57/enacted', referencia: ref('doble-cabeza.jpg', 'File:DB Museum double-headed rail 1.jpg', 'CC BY-SA 3.0', 'Arnoldius'), sinonimos: ['via 1840']},
   'puente-skerne-1825': {nombre: 'Puente del Skerne (1825)', nombre_en: 'Skerne Bridge (1825)', periodo: [1825, 9999], tipo: 'puente', pais: 'GBR',
     metros: [24, 7.5, 9.2], crear: skerne, fuente: 'Historic England (edificio protegido); arco principal ~ 13 m', url_fuente: 'https://historicengland.org.uk/listing/the-list/results/?search=Skerne+Bridge',
     referencia: ref('skerne.jpg', 'File:Skerne Bridge, Darlington, October 2014 01.JPG', 'CC BY-SA 4.0', 'Edgepedia'), sinonimos: ['skerne bridge']},
@@ -1016,7 +1086,7 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     url_fuente: 'https://www.loc.gov/pictures/search/?q=Thomas%20Viaduct%20HAER', referencia: ref('thomas.jpg', 'File:Thomas-viaduct-1.jpg', 'Dominio público', 'Edmund Barrett (HABS/HAER)'), sinonimos: ['thomas viaduct']},
   'viaducto-goltzschtal-1851': {nombre: 'Viaducto del Göltzschtal (1851)', nombre_en: 'Göltzsch Viaduct (1851)', periodo: [1851, 9999], tipo: 'puente', pais: 'DEU',
     metros: [574, 10, 80], crear: goltzsch, fuente: 'Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 pisos de arcos de ladrillo',
-    url_fuente: 'https://wahrzeichen.ingenieurbaukunst.de/', referencia: ref('goltzsch.jpg', 'File:Göltzschtalbrücke 2012.jpg', 'CC BY 3.0', 'UlrichAAB'), sinonimos: ['goltzschtalbrucke', 'göltzschtalbrücke']},
+    url_fuente: 'https://wahrzeichen.ingenieurbaukunst.de/', referencia: ref('goltzschtal.jpg', 'File:Göltzschtalbrücke 2012.jpg', 'CC BY 3.0', 'UlrichAAB'), sinonimos: ['goltzschtalbrucke', 'göltzschtalbrücke']},
 } as Record<string, PiezaFerro>).map(([k, v]) => [k, {...v, grupo: v.periodo[0] >= 1847 ? GRUPO_FERRO_2 : GRUPO_FERRO_1, crear: nueva(v.crear)}]));
 
 /** ¿Puede salir esta pieza en un proyecto del año `anio`? */

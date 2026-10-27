@@ -512,3 +512,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   líneas anteriores solo si el camino más corto entre sus estaciones no da un rodeo (> 1,6 × la recta): si lo da, no se dibuja.
 - La capa crece por años con `filtro.hasta` (campo `anio` del catálogo de capas); la época del escenario puede pedir
   otras fronteras (`fronteras`), que el generador de escenarios ahora conserva (antes se perdía).
+- Ronda de detalle (27-10): las ruedas de las piezas ferroviarias tenían la llanta girada 90° respecto a los radios (de lado
+  se veía una estrella sin aro) y los tímpanos de los viaductos eran del ancho del vano + pila con el arco igual de ancho
+  (las enjutas no existían). Se ven solo con una vista LATERAL: la hoja ahora pone cada pieza a 3/4 y de lado, en estudio
+  (fondo neutro, suelo con sombra suave, luz de tres puntos), junto a su referencia. Un tablero largo de una sola caja no se
+  dobla con la planta curva: se parte por vanos.
