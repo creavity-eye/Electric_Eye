@@ -274,14 +274,130 @@ const BANDERAS: Record<string, Dibujo> = {
     disco(c, x + s * 0.55, y + s / 2, s * 0.17, '#FFFFFF');
   }),
   LBY: franjasH('#E70013', '#000000', '#000000', '#239E46'),
-  // Unión Soviética (1922–1991): roja con la estrella amarilla arriba, junto al asta (la hoz y el martillo no se leen a
-  // este tamaño).
-  SUN: con(liso('#CC0000'), (c, x, y, s) => estrella(c, x + s * 0.3, y + s * 0.3, s * 0.16, '#FFD700')),
+  // ── Banderas de época (banderaDeEpoca) ───────────────────────────────────────────────────────────────────────────
+  // Dibujadas a partir de los SVG de dominio público de Wikimedia Commons citados en cada una; a tamaño de ficha se
+  // exagera el emblema (más grande y con trazo grueso) para que se lea a 20–28 px, sin cambiar su sitio ni sus colores.
+  // Unión Soviética 1923–1991 — Commons «File:Flag of the Soviet Union.svg» (dominio público): roja, en la esquina de
+  // arriba junto al asta la estrella roja con contorno dorado y debajo la hoz y el martillo dorados. Sin ellos se
+  // confundía con la china (roja con estrella amarilla), la prueba lo mide (scripts/prueba-banderas-epoca.mjs).
+  SUN: con(liso('#CC0000'), (c, x, y, s) => {
+    const oro = '#FFD700';
+    // Estrella con contorno (no rellena de amarillo, como la china): trazo dorado, interior rojo.
+    const [ex, ey, er] = [x + s * 0.36, y + s * 0.18, s * 0.1];
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (Math.PI * i) / 5;
+      const rr = i % 2 ? er * 0.45 : er;
+      c[i ? 'lineTo' : 'moveTo'](ex + rr * Math.cos(ang), ey + rr * Math.sin(ang));
+    }
+    c.closePath();
+    c.lineJoin = 'miter';
+    c.lineWidth = s * 0.035;
+    c.strokeStyle = oro;
+    c.stroke();
+    // Hoz: arco abierto arriba a la derecha con el mango abajo a la izquierda.
+    const [hx, hy, hr] = [x + s * 0.36, y + s * 0.5, s * 0.16];
+    c.lineCap = 'round';
+    c.lineWidth = s * 0.05;
+    c.beginPath();
+    c.arc(hx, hy, hr, -Math.PI * 0.15, Math.PI * 1.05);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(hx - hr * 0.62, hy + hr * 0.55);
+    c.lineTo(hx - hr * 1.15, hy + hr * 1.15);
+    c.stroke();
+    // Martillo: mango en diagonal (de abajo a la derecha hacia arriba a la izquierda) y cabeza perpendicular arriba.
+    c.lineWidth = s * 0.045;
+    c.beginPath();
+    c.moveTo(hx + hr * 1.05, hy + hr * 1.1);
+    c.lineTo(hx - hr * 0.35, hy - hr * 0.35);
+    c.stroke();
+    c.lineCap = 'butt';
+    c.lineWidth = s * 0.075;
+    c.beginPath();
+    c.moveTo(hx - hr * 0.95, hy + hr * 0.2);
+    c.lineTo(hx + hr * 0.2, hy - hr * 0.95);
+    c.stroke();
+  }),
+  // Imperio alemán 1871–1918 — Commons «File:Flag of the German Empire.svg» (dominio público): negro, blanco y rojo.
+  DEU_IMPERIO: franjasH('#000000', '#FFFFFF', '#DD0000'),
+  // Gran Bretaña 1707–1800 — Commons «File:Flag of Great Britain (1707–1800).svg» (dominio público): sin el aspa roja de
+  // San Patricio (llegó con Irlanda en 1801).
+  GBR_1707: con(liso('#012169'), (c, x, y, s) => {
+    c.strokeStyle = '#FFFFFF';
+    c.lineWidth = s * 0.18;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + s, y + s);
+    c.moveTo(x + s, y);
+    c.lineTo(x, y + s);
+    c.stroke();
+    c.fillStyle = '#FFFFFF';
+    c.fillRect(x + s * 0.38, y, s * 0.24, s);
+    c.fillRect(x, y + s * 0.38, s, s * 0.24);
+    c.fillStyle = '#C8102E';
+    c.fillRect(x + s * 0.43, y, s * 0.14, s);
+    c.fillRect(x, y + s * 0.43, s, s * 0.14);
+  }),
+  // Reino de Francia 1814–1830 (Restauración) — Commons «File:Flag of the Kingdom of France (1814-1830).svg» (dominio
+  // público): blanca (en la ficha, con un filete gris para que no se pierda sobre la placa).
+  FRA_BORBON: con(liso('#FFFFFF'), (c, x, y, s) => {
+    c.strokeStyle = '#B9B4A8';
+    c.lineWidth = s * 0.06;
+    c.strokeRect(x, y, s, s);
+  }),
+  // Reino de Italia 1861–1946 — Commons «File:Flag of Italy (1861–1946).svg» (dominio público): la tricolor con el escudo
+  // de Saboya (rojo con cruz blanca, orla azul) en el centro.
+  ITA_SABOYA: con(franjasV('#009246', '#FFFFFF', '#CE2B37'), (c, x, y, s) => {
+    c.fillStyle = '#0033A0';
+    c.fillRect(x + s * 0.36, y + s * 0.3, s * 0.28, s * 0.4);
+    c.fillStyle = '#CE2B37';
+    c.fillRect(x + s * 0.39, y + s * 0.33, s * 0.22, s * 0.34);
+    c.fillStyle = '#FFFFFF';
+    c.fillRect(x + s * 0.47, y + s * 0.33, s * 0.06, s * 0.34);
+    c.fillRect(x + s * 0.39, y + s * 0.47, s * 0.22, s * 0.06);
+  }),
+  // Segunda República española 1931–1939 — Commons «File:Flag of the Second Spanish Republic.svg» (dominio público):
+  // roja, amarilla y morada.
+  ESP_REPUBLICA: franjasH('#C60B1E', '#FFC400', '#5B2C6F'),
+  // República de China 1912–1928 (Beiyang) — Commons «File:Flag of China (1912–1928).svg» (dominio público): cinco franjas.
+  CHN_BEIYANG: franjasH('#E8112D', '#FCD116', '#0A3D91', '#FFFFFF', '#000000'),
+  // República de China 1928–1949 en el continente — Commons «File:Flag of the Republic of China.svg» (dominio público):
+  // roja con el cantón azul y el sol blanco (la misma que hoy en Taiwán).
+  CHN_ROC: con(liso('#FE0000'), (c, x, y, s) => {
+    c.fillStyle = '#000095';
+    c.fillRect(x, y, s * 0.5, s * 0.5);
+    disco(c, x + s * 0.25, y + s * 0.25, s * 0.12, '#FFFFFF');
+  }),
 };
 
-/** Bandera del país en un año: Rusia antes de 1992 era la Unión Soviética (Stalin en Yalta, 1945, no lleva la tricolor). */
-export const banderaDeEpoca = (iso: string | undefined, anio: number | null) =>
-  iso?.toUpperCase() === 'RUS' && anio != null && anio >= 1922 && anio <= 1991 ? 'SUN' : iso;
+/**
+ * Bandera de un país en un año (el último del mandato en las tarjetas): Stalin en Yalta (1945) no lleva la tricolor rusa.
+ * Lo que no cambia de diseño no aparece aquí: el Imperio otomano usa desde 1844 la media luna y estrella blancas sobre rojo
+ * que hereda Turquía (Commons «File:Flag of the Ottoman Empire (1844–1922).svg»); Francia, la tricolor desde 1830 (también
+ * Vichy); el Reino Unido, la Union Jack desde 1801; el Imperio ruso, la tricolor blanca, azul y roja (1883–1917).
+ * Alemania 1933–1945: ninguna. La única bandera nacional de 1935 a 1945 llevaba la esvástica, que no se pinta, y poner la
+ * de Weimar o la imperial sería falso: la convención neutral es no poner bandera (como los países sin diseño aquí).
+ * Devuelve undefined cuando no hay bandera que poner.
+ */
+export const banderaDeEpoca = (iso: string | undefined, anio: number | null): string | undefined => {
+  const i = iso?.toUpperCase();
+  if (!i || anio == null) return iso;
+  if (i === 'RUS' && anio >= 1923 && anio <= 1991) return 'SUN';
+  if (i === 'RUS' && anio >= 1918 && anio < 1923) return undefined; // RSFS de Rusia: bandera roja con inscripción
+  if (i === 'DEU') {
+    if (anio >= 1871 && anio <= 1918) return 'DEU_IMPERIO';
+    if (anio >= 1933 && anio <= 1945) return undefined;
+    if (anio >= 1946 && anio <= 1948) return undefined; // ocupación aliada: sin bandera nacional
+  }
+  if (i === 'GBR' && anio >= 1707 && anio <= 1800) return 'GBR_1707';
+  if (i === 'FRA' && anio >= 1814 && anio <= 1829) return 'FRA_BORBON';
+  if (i === 'ITA' && anio >= 1861 && anio <= 1946) return 'ITA_SABOYA';
+  if (i === 'ESP' && anio >= 1931 && anio <= 1939) return 'ESP_REPUBLICA';
+  if (i === 'CHN' && anio >= 1912 && anio <= 1927) return 'CHN_BEIYANG';
+  if (i === 'CHN' && anio >= 1928 && anio <= 1949) return 'CHN_ROC';
+  return iso;
+};
 
 /** ¿Hay banderita para este país (ISO-3)? */
 export const hayBandera = (iso?: string) => Boolean(iso && BANDERAS[iso.toUpperCase()]);

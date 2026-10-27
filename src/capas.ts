@@ -2578,7 +2578,16 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.aplicarTematicas', () => aplicarTematicas(map, p, t, geometrias));
   medir('ae.fijar:mm-territorios', () => fijar(map, 'mm-territorios', fc(territorios)));
   // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
-  medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer}));
+  medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer,
+    // Y los lugares de la pieza (chinchetas con su nombre, anclas de tarjetas con su ciudad): «RSS DE UCRANIA» quedaba
+    // cortado bajo la chincheta de Yalta.
+    paneles: () => [...[...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5).map((x) => x.caja),
+      ...p.elementos.flatMap((x) => {
+        if (x.oculto || !(x.tipo === 'pin' || x.tipo === 'texto' || x.tipo === 'personaje') || !x.en) return [];
+        const q = map.project(x.en as [number, number]);
+        const [rx, ry] = x.tipo === 'personaje' ? [16, 12] : [55, 45];
+        return [[q.x - rx, q.y - ry, q.x + rx, q.y + ry] as [number, number, number, number]];
+      })]}));
   // Capa histórica (src/capa-historica.ts): estilo superpuesto, nombres/ocupados y el Paleolítico, sobre lo de las épocas.
   medir('ae.aplicarCapaHistorica', () => aplicarCapaHistorica(map, p, t));
   // Después de las épocas: con las capas de rótulos del año de este fotograma ya visibles. Antes miraba las del fotograma
