@@ -515,6 +515,11 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
 ];
 
+/** Suelo real de una batalla bien formado (img y límites [oeste, sur, este, norte]). */
+export const sueloValido = (x: OpcionesEstilo['suelo']): x is NonNullable<OpcionesEstilo['suelo']> =>
+  !!x && typeof x.img === 'string' && Array.isArray(x.limites) && x.limites.length === 4 && x.limites.every(Number.isFinite)
+  && x.limites[0] < x.limites[2] && x.limites[1] < x.limites[3];
+
 /** Capas cartográficas del mapa base (debajo de las anotaciones). */
 const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, string][], hayLucesNasa = false): LayerSpecification[] => {
   const capas: LayerSpecification[] = [];
@@ -551,6 +556,13 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+      // Batallas: la cobertura real del suelo alrededor del campo (cultivo, pastizal, bosque, matorral, desierto, ríos de
+      // OSM) en vez de la crema uniforme. Solo de cerca: en los planos de contexto manda el atlas (y la época).
+      if (sueloValido(o.suelo)) {
+        capas.push({id: 'suelo-real', type: 'raster', source: 'suelo-real', paint: {
+          'raster-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 10, 0.92] as unknown as ExpressionSpecification,
+          'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      }
     } else if (id === 'hipsometrico') {
       // La imagen trae tierra y mar (fondo oceánico suave de Natural Earth). De cerca, el relieve fijo afina las crestas.
       capas.push({id: 'imagen', type: 'raster', source: 'img-hipsometrico', paint: {
@@ -1226,6 +1238,11 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     // zoom 2, una astilla de agua de lado a lado de la India). Comprobación: scripts/comprobar-teselas.mjs.
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
+    // Suelo real del campo de batalla (public/batallas/lugar/<id>.webp, scripts/batallas-lugar.py): una imagen anclada.
+    if (sueloValido(o.suelo)) {
+      const [w, s, e, n] = o.suelo.limites;
+      sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
+    }
   }
   if (id === 'satelite') {
     sources.sat = {type: 'raster', tiles: [FUENTES.satelite], tileSize: 256, maxzoom: 15, attribution: ATRIBUCION.satelite};

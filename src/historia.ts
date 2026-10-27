@@ -52,6 +52,8 @@ interface Batalla {
   proyecto?: string;
   periodo: 'antiguedad' | 'medieval' | 'moderna';
   ficha: Record<'es' | 'en', {nombre: string; anio: string; bandos: string}>;
+  /** Lugar (scripts/batallas-lugar.py): QID de Wikidata y, si el sitio es incierto, aproximada y su nota. */
+  lugar?: {qid?: string; aproximada?: boolean; nota?: Record<'es' | 'en', string>};
 }
 let batallas: Promise<Batalla[]> | null = null;
 const cargarBatallas = () => (batallas ??= fetch(new URL('batallas/batallas.json', document.baseURI))
@@ -502,7 +504,10 @@ export const iniciarHistoria = (o: Opciones) => {
         acc.append(abrir);
         // Nombre, año y bandos ya en el idioma de la interfaz: el traductor de nodos no los toca.
         const h3 = crear('h3', '', d.nombre);
-        const tesis = crear('p', 'gal-tesis', `${d.anio} · ${d.bandos}`);
+        // Sitio incierto (Gaugamela, Zama): la ficha lo dice, con la nota de por qué.
+        const aprox = bt.lugar?.aproximada ? ` · ${en() ? 'approximate location' : 'ubicación aproximada'}` : '';
+        const tesis = crear('p', 'gal-tesis', `${d.anio} · ${d.bandos}${aprox}`);
+        if (aprox && bt.lugar?.nota) tesis.title = bt.lugar.nota[en() ? 'en' : 'es'];
         h3.dataset.noTraducir = tesis.dataset.noTraducir = '';
         cuerpo.append(h3, tesis, acc);
         mini.addEventListener('click', () => abrir.click());

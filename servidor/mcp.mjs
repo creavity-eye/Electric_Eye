@@ -28,7 +28,7 @@ import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
-import {buscarBatalla, formacionEjercito, leerBatallas, montarBatalla, revisarBatalla, rumboHacia, verticalBatalla} from './batallas.mjs';
+import {aplicarLugar, buscarBatalla, formacionEjercito, leerBatallas, montarBatalla, revisarBatalla, rumboHacia, verticalBatalla} from './batallas.mjs';
 import {mensajesEnIngles} from './mensajes-en.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -2013,6 +2013,8 @@ servidor.registerTool('batalla_historica', {
     await llamar('cambiar_formato', {formato: '9:16'});
     await verticalBatalla(b, llamar, proyectoActual);
   }
+  // Lugar reconocible (b.lugar): suelo real, ríos, pueblos y colinas con nombre, plano de situación y globo.
+  if (b.lugar) await cargar(aplicarLugar(await proyectoActual(), b));
   if (idioma) {
     const p = await proyectoActual();
     p.opciones = {...p.opciones, idioma};

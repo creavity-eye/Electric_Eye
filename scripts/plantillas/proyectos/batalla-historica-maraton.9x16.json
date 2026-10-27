@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/maraton.webp",
+   "limites": [
+    23.6783,
+    37.9581,
+    24.2783,
+    38.4181
+   ]
+  }
  },
- "fuente": "Heródoto VI · Cornelio Nepote · persas: estimación moderna · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 500 a. C.",
+ "fuente": "Heródoto VI · Cornelio Nepote · persas: estimación moderna · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 500 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -102,15 +111,29 @@
    "plano": "plano_medio"
   },
   {
-   "id": "350b1014",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 6.4,
    "centro": [
-    23.9343,
-    38.01466
+    23.7766,
+    38.07255
    ],
    "zoom": 8.45,
    "rumbo": 25,
    "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "350b1014",
+   "t": 8.99,
+   "centro": [
+    23.9783,
+    38.11598
+   ],
+   "zoom": 9.6,
+   "rumbo": 0,
+   "inclinacion": 38,
    "curva": "suave",
    "vuelo": false
   },
@@ -906,6 +929,118 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Bahía de Maratón",
+   "lugar": "mar",
+   "en": [
+    24.025,
+    38.105
+   ],
+   "texto": "Bahía de Maratón",
+   "tamano": 15,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": true,
+   "espaciado": 0.3,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Gran Marisma",
+   "lugar": "marisma",
+   "en": [
+    24.03387,
+    38.15719
+   ],
+   "texto": "Gran Marisma",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Monte Agrieliki",
+   "lugar": "colina",
+   "en": [
+    23.94896,
+    38.10532
+   ],
+   "texto": "Monte Agrieliki",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Torrente Caradro",
+   "lugar": "rio",
+   "en": [
+    23.9057,
+    38.16695
+   ],
+   "texto": "Torrente Caradro",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Maratón",
+   "lugar": "pueblo",
+   "en": [
+    23.96209,
+    38.15327
+   ],
+   "texto": "Maratón",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "arriba-derecha",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

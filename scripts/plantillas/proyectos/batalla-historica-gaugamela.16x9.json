@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/gaugamela.webp",
+   "limites": [
+    43.14,
+    36.4,
+    43.74,
+    36.86
+   ]
+  }
  },
- "fuente": "Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 400 a. C.",
+ "fuente": "Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 400 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap · ubicación aproximada",
  "esquema": 2,
  "camara": [
   {
@@ -73,14 +82,28 @@
    "corte": true
   },
   {
-   "id": "06254535",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 6.4,
    "centro": [
-    45.34566,
-    34.04326
+    42.44708,
+    35.15581
    ],
    "zoom": 5,
    "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "06254535",
+   "t": 8.99,
+   "centro": [
+    43.44,
+    36.5643
+   ],
+   "zoom": 11,
+   "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
@@ -813,6 +836,98 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Tel Gomel",
+   "lugar": "sitio",
+   "en": [
+    43.48148,
+    36.59252
+   ],
+   "texto": "Tel Gomel",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Monte Maqlub",
+   "lugar": "colina",
+   "en": [
+    43.42145,
+    36.51316
+   ],
+   "texto": "Monte Maqlub",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Río Jázir",
+   "lugar": "rio",
+   "en": [
+    43.53427,
+    36.56672
+   ],
+   "texto": "Río Jázir",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#B3362B",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "lugar-aprox",
+   "tipo": "texto",
+   "nombre": "Ubicación aproximada",
+   "en": [
+    43.44,
+    36.38
+   ],
+   "texto": "Ubicación aproximada",
+   "tamano": 15,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "lugar": "sitio",
+   "desde": 5.4,
+   "hasta": 8.6,
+   "fundido": 0.4,
+   "oculto": false
   }
  ]
 }

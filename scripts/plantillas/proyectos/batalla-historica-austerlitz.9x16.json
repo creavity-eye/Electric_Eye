@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/austerlitz.webp",
+   "limites": [
+    16.4625,
+    48.968,
+    17.0625,
+    49.428
+   ]
+  }
  },
- "fuente": "Chandler (1966) · Uffindell (2003) · Roberts (2014) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1800",
+ "fuente": "Chandler (1966) · Uffindell (2003) · Roberts (2014) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1800 · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -102,15 +111,29 @@
    "plano": "plano_medio"
   },
   {
-   "id": "079b70c0",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 6.4,
    "centro": [
-    16.7688,
-    48.54962
+    16.29072,
+    48.69699
    ],
    "zoom": 7,
    "rumbo": 25,
    "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "079b70c0",
+   "t": 8.99,
+   "centro": [
+    16.76209,
+    49.12466
+   ],
+   "zoom": 9.3,
+   "rumbo": 0,
+   "inclinacion": 38,
    "curva": "suave",
    "vuelo": false
   },
@@ -940,6 +963,118 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Meseta de Pratzen",
+   "lugar": "colina",
+   "en": [
+    16.7652,
+    49.1413
+   ],
+   "texto": "Meseta de Pratzen",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Arroyo Goldbach",
+   "lugar": "rio",
+   "en": [
+    16.73765,
+    49.15182
+   ],
+   "texto": "Arroyo Goldbach",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Colina del Santon",
+   "lugar": "colina",
+   "en": [
+    16.76388,
+    49.18854
+   ],
+   "texto": "Colina del Santon",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Sokolnice",
+   "lugar": "pueblo",
+   "en": [
+    16.7211,
+    49.11365
+   ],
+   "texto": "Sokolnice",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Telnice",
+   "lugar": "pueblo",
+   "en": [
+    16.71779,
+    49.10192
+   ],
+   "texto": "Telnice",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "arriba-derecha",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

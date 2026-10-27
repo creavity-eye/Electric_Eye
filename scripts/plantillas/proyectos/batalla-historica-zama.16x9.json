@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/zama.webp",
+   "limites": [
+    9.149,
+    36.139,
+    9.749,
+    36.599
+   ]
+  }
  },
- "fuente": "Polibio XV · Livio XXX · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C.",
+ "fuente": "Polibio XV · Livio XXX · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap · ubicación aproximada",
  "esquema": 2,
  "camara": [
   {
@@ -73,14 +82,28 @@
    "corte": true
   },
   {
-   "id": "f626cc96",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 6.4,
    "centro": [
-    10.13844,
-    36.51069
+    9.66036,
+    36.68966
    ],
    "zoom": 7.6,
    "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "f626cc96",
+   "t": 8.99,
+   "centro": [
+    9.449,
+    36.3033
+   ],
+   "zoom": 11,
+   "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false
@@ -863,6 +886,78 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Uadi Siliana",
+   "lugar": "rio",
+   "en": [
+    9.41699,
+    36.33964
+   ],
+   "texto": "Uadi Siliana",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Uadi Rmil",
+   "lugar": "rio",
+   "en": [
+    9.50749,
+    36.3211
+   ],
+   "texto": "Uadi Rmil",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "lugar-aprox",
+   "tipo": "texto",
+   "nombre": "Ubicación aproximada",
+   "en": [
+    9.449,
+    36.119
+   ],
+   "texto": "Ubicación aproximada",
+   "tamano": 15,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "lugar": "sitio",
+   "desde": 5.4,
+   "hasta": 8.6,
+   "fundido": 0.4,
+   "oculto": false
   }
  ]
 }

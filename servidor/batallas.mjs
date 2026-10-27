@@ -235,3 +235,61 @@ export const revisarFormacion = (piezas, enemigo = {}, minKm = 0.7) => {
   }
   return mal;
 };
+
+// ── Lugar reconocible (scripts/batallas-lugar.py → b.lugar) ─────────────────────────────────────────────────────────
+// Suelo real alrededor del campo, rótulos de ríos, costa, pueblos y colinas, plano de situación que acerca la cámara al
+// campo y globo de situación mientras se ve el campo. Idempotente: quita lo que puso antes (ids «lugar-…»).
+
+/** Color y forma de cada clase de rótulo de lugar: discretos (sin placa, letra fina), el agua en cursiva azul. */
+export const ESTILO_LUGAR = {
+  rio: {color: '#2F6380', cursiva: true, mayusculas: false, espaciado: 0.04},
+  mar: {color: '#2F6380', cursiva: true, mayusculas: true, espaciado: 0.3},
+  marisma: {color: '#2F6380', cursiva: true, mayusculas: false, espaciado: 0.04},
+  pueblo: {color: '#3E362F', cursiva: false, mayusculas: false, espaciado: 0.04},
+  colina: {color: '#5A4630', cursiva: true, mayusculas: false, espaciado: 0.04},
+  sitio: {color: '#3E362F', cursiva: true, mayusculas: false, espaciado: 0.04},
+};
+/** Rótulos de lugar que se ponen: los marcados visibles por scripts/hoja-batallas-lugar.mjs (o todos si aún no se midió). */
+export const rotulosDeLugar = (b) => (b.lugar?.rotulos ?? []).filter((r) => r.visible !== false);
+/** Texto que acompaña al pin en el plano de situación cuando el sitio es incierto. */
+export const TEXTO_APROXIMADA = 'Ubicación aproximada';
+
+/** Aplica el lugar de la batalla `b` al proyecto `p` (16:9 o 9:16, ya montado) y lo devuelve. */
+export function aplicarLugar(p, b) {
+  const L = b.lugar;
+  if (!L) return p;
+  p.elementos = p.elementos.filter((e) => !String(e.id).startsWith('lugar-'));
+  if (L.suelo?.img && L.suelo?.limites) p.opciones = {...p.opciones, suelo: {img: L.suelo.img, limites: L.suelo.limites}};
+  const vertical = p.alto > p.ancho;
+  const nuevos = rotulosDeLugar(b).map((r, i) => ({id: `lugar-${i}`, tipo: 'texto', nombre: `Lugar: ${r.es}`, lugar: r.clase,
+    en: r.lonlat, texto: r.es, tamano: r.clase === 'mar' ? 15 : 16, ...ESTILO_LUGAR[r.clase] ?? ESTILO_LUGAR.pueblo,
+    desde: 9.4, hasta: 24, fundido: 0.6, oculto: false}));
+  // Globo de situación en una esquina mientras se ve el campo: dónde está este trozo de tierra.
+  nuevos.push({id: 'lugar-globo', tipo: 'situacion', nombre: 'Situación del campo', posicion: vertical ? 'arriba-derecha' : 'abajo-izquierda',
+    paises: [], color: b.pin?.color ?? b.A?.color ?? '#B3362B', desde: 9.6, hasta: 23.8, fundido: 0.5, oculto: false});
+  if (L.aproximada) {
+    const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 6);
+    if (pin) nuevos.push({id: 'lugar-aprox', tipo: 'texto', nombre: 'Ubicación aproximada', en: [pin.en[0], +(pin.en[1] - 0.18).toFixed(4)],
+      texto: TEXTO_APROXIMADA, tamano: 15, color: '#3E362F', cursiva: true, mayusculas: false, espaciado: 0.04, lugar: 'sitio',
+      desde: 5.4, hasta: 8.6, fundido: 0.4, oculto: false});
+  }
+  p.elementos.push(...nuevos);
+  // Plano de situación: el contexto (5–9 s) se queda quieto un momento con el pin y luego la cámara se acerca al campo.
+  const cam = p.camara;
+  const k5 = cam.find((k) => k.t === 5);
+  const k9 = cam.find((k) => k.t === 9);
+  const kFin = cam.filter((k) => k.t > 5 && k.t < 9).sort((a, c) => c.t - a.t)[0];
+  if (k5 && k9 && kFin) {
+    p.camara = cam.filter((k) => !String(k.id).startsWith('lugar-'));
+    if (!p.camara.some((k) => k.t > 5 && k.t < kFin.t)) {
+      p.camara.push({...k5, id: 'lugar-quieto', t: 6.4, plano: undefined, corte: false});
+    }
+    Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.6).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
+    p.camara = p.camara.map((k) => JSON.parse(JSON.stringify(k))).sort((a, c) => a.t - c.t);
+  }
+  // Créditos: de dónde sale el lugar (y que el sitio es aproximado).
+  const extra = ['suelo ESA WorldCover 2021', 'lugares OpenStreetMap', ...(L.aproximada ? ['ubicación aproximada'] : [])];
+  const partes = String(p.fuente ?? '').split(' · ').filter((x) => x && !/^(suelo ESA|lugares OpenStreetMap|ubicación aproximada)/.test(x));
+  p.fuente = [...partes, ...extra].join(' · ');
+  return p;
+}

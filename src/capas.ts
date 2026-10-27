@@ -2380,7 +2380,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           // segunda («· 1979–1989» en un reel).
           texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano,
           color: claro ? '#FFFFFF' : e.color, op,
-          ...(sinPlacaEnVertical(e.texto, p) ? {sinPlaca: 1} : {}),
+          ...(sinPlacaEnVertical(e.texto, p) || e.lugar ? {sinPlaca: 1} : {}),
+          ...(e.lugar ? {lugar: e.lugar} : {}),
           cursiva: e.cursiva ? 1 : 0, espaciado: e.espaciado, halo: claro ? 'rgba(24,17,12,0.9)' : haloPara(e.color), ...(claro ? {invertido: 1} : {}),
         }});
         break;

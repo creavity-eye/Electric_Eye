@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/waterloo.webp",
+   "limites": [
+    4.1048,
+    50.5184,
+    4.7048,
+    50.9784
+   ]
+  }
  },
- "fuente": "Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas",
+ "fuente": "Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -102,15 +111,29 @@
    "plano": "plano_medio"
   },
   {
-   "id": "b249c4c5",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 6.4,
    "centro": [
-    4.39883,
-    50.75123
+    4.3468,
+    50.76657
    ],
    "zoom": 9,
    "rumbo": 25,
    "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "b249c4c5",
+   "t": 8.99,
+   "centro": [
+    4.4006,
+    50.6751
+   ],
+   "zoom": 9.6,
+   "rumbo": 0,
+   "inclinacion": 38,
    "curva": "suave",
    "vuelo": false
   },
@@ -969,6 +992,98 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Hougoumont",
+   "lugar": "sitio",
+   "en": [
+    4.39593,
+    50.67114
+   ],
+   "texto": "Hougoumont",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Mont-Saint-Jean",
+   "lugar": "pueblo",
+   "en": [
+    4.40738,
+    50.6895
+   ],
+   "texto": "Mont-Saint-Jean",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Plancenoit",
+   "lugar": "pueblo",
+   "en": [
+    4.42121,
+    50.66255
+   ],
+   "texto": "Plancenoit",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: La Belle Alliance",
+   "lugar": "sitio",
+   "en": [
+    4.41351,
+    50.66841
+   ],
+   "texto": "La Belle Alliance",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 24,
+   "fundido": 0.6,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "arriba-derecha",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }
