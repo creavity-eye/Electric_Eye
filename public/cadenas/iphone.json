@@ -1,57 +1,403 @@
 {
-  "id": "iphone",
-  "titulo": {"es": "La cadena del iPhone", "en": "The iPhone supply chain"},
-  "subtitulo": {"es": "Componentes de cuatro países, montaje en China e India, diseño y venta desde California", "en": "Parts from four countries, assembly in China and India, design and sales from California"},
-  "portada": "cadenas/portadas/iphone.jpg",
-  "etapas": ["componentes", "montaje", {"id": "clientes", "nombre": {"es": "Diseño y ventas", "en": "Design & sales"}}],
-  "nodos": [
-    {"id": "corning", "etapa": "componentes", "empresa": "Corning", "pais": {"iso": "USA", "es": "EE. UU.", "en": "U.S."},
-     "lugarNombre": {"es": "Harrodsburg, Kentucky", "en": "Harrodsburg, Kentucky"}, "lugar": [-84.843, 37.763], "pieza": "gigafabrica",
-     "papel": {"es": "Vidrio frontal del iPhone: toda la producción, en Kentucky", "en": "iPhone cover glass: all of it made in Kentucky"},
-     "fuente": {"url": "https://www.apple.com/newsroom/2025/08/apple-corning-to-manufacture-all-iphone-apple-watch-cover-glass-in-kentucky", "titulo": "Apple and Corning to manufacture all iPhone and Apple Watch cover glass in Kentucky", "corto": "Apple Newsroom", "fecha": "2025-08-06"}},
-    {"id": "tsmc", "etapa": "componentes", "empresa": "TSMC", "qid": "Q713418", "pais": {"iso": "TWN", "es": "Taiwán", "en": "Taiwan"},
-     "lugarNombre": {"es": "Taiwán", "en": "Taiwan"}, "lugar": [120.275, 23.11], "pieza": "fabrica-chips", "tamano": 1.2,
-     "papel": {"es": "Fabricante de chips proveedor de Apple, con plantas en Taiwán", "en": "Chipmaker supplying Apple, with plants in Taiwan"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"id": "sony", "etapa": "componentes", "empresa": "Sony", "qid": "Q41187", "pais": {"iso": "JPN", "es": "Japón", "en": "Japan"},
-     "lugarNombre": {"es": "Kumamoto", "en": "Kumamoto"}, "lugar": [130.79, 32.88], "pieza": "fabrica-chips",
-     "papel": {"es": "Proveedor de Apple con fábricas en Kumamoto y otras siete prefecturas", "en": "Apple supplier with plants in Kumamoto and seven other prefectures"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"id": "samsung", "etapa": "componentes", "empresa": "Samsung Electronics", "qid": "Q20718", "pais": {"iso": "KOR", "es": "Corea del Sur", "en": "South Korea"},
-     "lugarNombre": {"es": "Chungcheong del Sur", "en": "South Chungcheong"}, "lugar": [127.0, 36.78], "pieza": "fabrica-chips",
-     "papel": {"es": "Proveedor de Apple con fábricas en Chungcheong del Sur y Gyeonggi", "en": "Apple supplier with plants in South Chungcheong and Gyeonggi"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"id": "foxconn", "etapa": "montaje", "empresa": "Foxconn", "qid": "Q463094", "pais": {"iso": "CHN", "es": "China", "en": "China"},
-     "lugarNombre": {"es": "Henan", "en": "Henan"}, "lugar": [113.62, 34.75], "pieza": "gigafabrica", "tamano": 1.3,
-     "papel": {"es": "Montaje; Apple la lista en Henan, Cantón y otras cinco provincias", "en": "Assembly; Apple lists it in Henan, Guangdong and five more provinces"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"id": "tata", "etapa": "montaje", "empresa": "Tata Electronics", "pais": {"iso": "IND", "es": "India", "en": "India"},
-     "lugarNombre": {"es": "Tamil Nadu", "en": "Tamil Nadu"}, "lugar": [77.83, 12.74], "pieza": "gigafabrica",
-     "papel": {"es": "Proveedor de Apple en Tamil Nadu, como Foxconn", "en": "Apple supplier in Tamil Nadu, like Foxconn"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"id": "apple", "etapa": "clientes", "empresa": "Apple", "qid": "Q312", "pais": {"iso": "USA", "es": "EE. UU.", "en": "U.S."},
-     "lugarNombre": {"es": "Cupertino", "en": "Cupertino"}, "lugar": [-122.009, 37.335], "pieza": "campus-tecnologico", "tamano": 1.3,
-     "papel": {"es": "Diseña el iPhone y lo vende; fabrican socios externos", "en": "Designs and sells the iPhone; outsourcing partners build it"},
-     "fuente": {"url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm", "titulo": "Apple Inc., Form 10-K, fiscal 2025", "corto": "Apple 10-K", "fecha": "2025-10-31"},
-     "cifra": {"valor": 209.6, "decimales": 1, "prefijo": {"es": "", "en": "$"}, "sufijo": {"es": " mil M US$", "en": " bn"},
-       "etiqueta": {"es": "Ventas del iPhone, año fiscal 2025", "en": "iPhone net sales, fiscal 2025"},
-       "fuente": {"url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm", "titulo": "Apple Inc., Form 10-K, fiscal 2025", "corto": "Apple 10-K", "fecha": "2025-10-31"}}}
-  ],
-  "flujos": [
-    {"desde": "corning", "hasta": "foxconn", "tipo": "avion", "que": {"es": "Vidrio frontal", "en": "Cover glass"},
-     "fuente": {"url": "https://www.apple.com/newsroom/2025/08/apple-corning-to-manufacture-all-iphone-apple-watch-cover-glass-in-kentucky", "titulo": "Apple and Corning to manufacture all iPhone and Apple Watch cover glass in Kentucky", "corto": "Apple Newsroom", "fecha": "2025-08-06"}},
-    {"desde": "tsmc", "hasta": "foxconn", "tipo": "avion", "que": {"es": "Chips", "en": "Chips"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"desde": "sony", "hasta": "foxconn", "tipo": "avion", "que": {"es": "Componentes", "en": "Components"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"desde": "samsung", "hasta": "foxconn", "tipo": "barco", "que": {"es": "Componentes", "en": "Components"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"desde": "tsmc", "hasta": "tata", "tipo": "avion", "que": {"es": "Chips", "en": "Chips"},
-     "fuente": {"url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf", "titulo": "Apple Supplier List, fiscal year 2023", "corto": {"es": "Lista de proveedores de Apple", "en": "Apple Supplier List"}, "fecha": "2024-04"}},
-    {"desde": "foxconn", "hasta": "apple", "tipo": "avion", "que": {"es": "iPhone terminados", "en": "Finished iPhones"},
-     "fuente": {"url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm", "titulo": "Apple Inc., Form 10-K, fiscal 2025", "corto": "Apple 10-K", "fecha": "2025-10-31"}},
-    {"desde": "tata", "hasta": "apple", "tipo": "avion", "que": {"es": "iPhone terminados", "en": "Finished iPhones"},
-     "fuente": {"url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm", "titulo": "Apple Inc., Form 10-K, fiscal 2025", "corto": "Apple 10-K", "fecha": "2025-10-31"}}
-  ],
-  "cierre": {"texto": {"es": "Diseñado en California, hecho por todo el mundo", "en": "Designed in California, made around the world"}, "subtitulo": {"es": "Lista oficial de proveedores de Apple", "en": "Apple's official supplier list"}}
+ "id": "iphone",
+ "titulo": {
+  "es": "La cadena del iPhone",
+  "en": "The iPhone supply chain"
+ },
+ "subtitulo": {
+  "es": "Hecho en Asia, diseñado en California",
+  "en": "Made in Asia, designed in California"
+ },
+ "portada": "cadenas/portadas/iphone.jpg",
+ "etapas": [
+  "componentes",
+  "montaje",
+  {
+   "id": "clientes",
+   "nombre": {
+    "es": "Diseño y ventas",
+    "en": "Design & sales"
+   }
+  }
+ ],
+ "nodos": [
+  {
+   "id": "corning",
+   "etapa": "componentes",
+   "empresa": "Corning",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Harrodsburg, Kentucky",
+    "en": "Harrodsburg, Kentucky"
+   },
+   "lugar": [
+    -84.843,
+    37.763
+   ],
+   "pieza": "gigafabrica",
+   "papel": {
+    "es": "Todo el vidrio frontal del iPhone",
+    "en": "All iPhone cover glass"
+   },
+   "fuente": {
+    "url": "https://www.apple.com/newsroom/2025/08/apple-corning-to-manufacture-all-iphone-apple-watch-cover-glass-in-kentucky",
+    "titulo": "Apple and Corning to manufacture all iPhone and Apple Watch cover glass in Kentucky",
+    "corto": "Apple Newsroom",
+    "fecha": "2025-08-06"
+   }
+  },
+  {
+   "id": "tsmc",
+   "etapa": "componentes",
+   "empresa": "TSMC",
+   "qid": "Q713418",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugarNombre": {
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugar": [
+    120.275,
+    23.11
+   ],
+   "pieza": "fabrica-chips",
+   "tamano": 1.2,
+   "papel": {
+    "es": "Proveedor de Apple en Taiwán",
+    "en": "Apple supplier in Taiwan"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "id": "sony",
+   "etapa": "componentes",
+   "empresa": "Sony",
+   "qid": "Q41187",
+   "pais": {
+    "iso": "JPN",
+    "es": "Japón",
+    "en": "Japan"
+   },
+   "lugarNombre": {
+    "es": "Kumamoto",
+    "en": "Kumamoto"
+   },
+   "lugar": [
+    130.79,
+    32.88
+   ],
+   "pieza": "fabrica-chips",
+   "papel": {
+    "es": "Proveedor de Apple en Kumamoto",
+    "en": "Apple supplier in Kumamoto"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "id": "samsung",
+   "etapa": "componentes",
+   "empresa": "Samsung Electronics",
+   "qid": "Q20718",
+   "pais": {
+    "iso": "KOR",
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugarNombre": {
+    "es": "Chungcheong del Sur",
+    "en": "South Chungcheong"
+   },
+   "lugar": [
+    127.0,
+    36.78
+   ],
+   "pieza": "fabrica-chips",
+   "papel": {
+    "es": "Proveedor de Apple en Corea del Sur",
+    "en": "Apple supplier in South Korea"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "id": "foxconn",
+   "etapa": "montaje",
+   "empresa": "Foxconn",
+   "qid": "Q463094",
+   "pais": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "lugarNombre": {
+    "es": "Henan",
+    "en": "Henan"
+   },
+   "lugar": [
+    113.62,
+    34.75
+   ],
+   "pieza": "gigafabrica",
+   "tamano": 1.3,
+   "papel": {
+    "es": "Montaje: Apple la lista en Henan",
+    "en": "Assembly: Apple lists it in Henan"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "id": "tata",
+   "etapa": "montaje",
+   "empresa": "Tata Electronics",
+   "pais": {
+    "iso": "IND",
+    "es": "India",
+    "en": "India"
+   },
+   "lugarNombre": {
+    "es": "Tamil Nadu",
+    "en": "Tamil Nadu"
+   },
+   "lugar": [
+    77.83,
+    12.74
+   ],
+   "pieza": "gigafabrica",
+   "papel": {
+    "es": "Proveedor de Apple en Tamil Nadu",
+    "en": "Apple supplier in Tamil Nadu"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "id": "apple",
+   "etapa": "clientes",
+   "empresa": "Apple",
+   "qid": "Q312",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Cupertino",
+    "en": "Cupertino"
+   },
+   "lugar": [
+    -122.009,
+    37.335
+   ],
+   "pieza": "campus-tecnologico",
+   "tamano": 1.3,
+   "papel": {
+    "es": "Diseña y vende; fabrican socios",
+    "en": "Designs and sells; partners build"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+    "titulo": "Apple Inc., Form 10-K, fiscal 2025",
+    "corto": "Apple 10-K",
+    "fecha": "2025-10-31"
+   },
+   "cifra": {
+    "valor": 209.6,
+    "decimales": 1,
+    "prefijo": {
+     "es": "",
+     "en": "$"
+    },
+    "sufijo": {
+     "es": " mil M$",
+     "en": " bn"
+    },
+    "etiqueta": {
+     "es": "Ventas iPhone 2025",
+     "en": "iPhone sales 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+     "titulo": "Apple Inc., Form 10-K, fiscal 2025",
+     "corto": "Apple 10-K",
+     "fecha": "2025-10-31",
+     "cita": "Apple"
+    }
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "corning",
+   "hasta": "foxconn",
+   "tipo": "avion",
+   "que": {
+    "es": "Vidrio frontal",
+    "en": "Cover glass"
+   },
+   "fuente": {
+    "url": "https://www.apple.com/newsroom/2025/08/apple-corning-to-manufacture-all-iphone-apple-watch-cover-glass-in-kentucky",
+    "titulo": "Apple and Corning to manufacture all iPhone and Apple Watch cover glass in Kentucky",
+    "corto": "Apple Newsroom",
+    "fecha": "2025-08-06"
+   }
+  },
+  {
+   "desde": "tsmc",
+   "hasta": "foxconn",
+   "tipo": "avion",
+   "que": {
+    "es": "Chips",
+    "en": "Chips"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "desde": "sony",
+   "hasta": "foxconn",
+   "tipo": "avion",
+   "que": {
+    "es": "Componentes",
+    "en": "Components"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "desde": "samsung",
+   "hasta": "foxconn",
+   "tipo": "barco",
+   "que": {
+    "es": "Componentes",
+    "en": "Components"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "desde": "tsmc",
+   "hasta": "tata",
+   "tipo": "avion",
+   "que": {
+    "es": "Chips",
+    "en": "Chips"
+   },
+   "fuente": {
+    "url": "https://s203.q4cdn.com/367071867/files/doc_downloads/2024/04/Apple-Supplier-List.pdf",
+    "titulo": "Apple Supplier List, fiscal year 2023",
+    "corto": {
+     "es": "Lista de proveedores de Apple",
+     "en": "Apple Supplier List"
+    },
+    "fecha": "2024-04"
+   }
+  },
+  {
+   "desde": "foxconn",
+   "hasta": "apple",
+   "tipo": "avion",
+   "que": {
+    "es": "iPhone terminados",
+    "en": "Finished iPhones"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+    "titulo": "Apple Inc., Form 10-K, fiscal 2025",
+    "corto": "Apple 10-K",
+    "fecha": "2025-10-31"
+   }
+  },
+  {
+   "desde": "tata",
+   "hasta": "apple",
+   "tipo": "avion",
+   "que": {
+    "es": "iPhone terminados",
+    "en": "Finished iPhones"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+    "titulo": "Apple Inc., Form 10-K, fiscal 2025",
+    "corto": "Apple 10-K",
+    "fecha": "2025-10-31"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Diseñado en California",
+   "en": "Designed in California"
+  },
+  "subtitulo": {
+   "es": "Proveedores de todo el mundo",
+   "en": "Suppliers worldwide"
+  }
+ }
 }

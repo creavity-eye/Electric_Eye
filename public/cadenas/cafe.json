@@ -1,71 +1,449 @@
 {
-  "id": "cafe",
-  "titulo": {"es": "La cadena del café", "en": "The coffee supply chain"},
-  "subtitulo": {"es": "Del cafeto en el trópico a la taza en Europa y EE. UU.", "en": "From tropical farms to cups in Europe and the U.S."},
-  "portada": "cadenas/portadas/cafe.jpg",
-  "etapas": ["cultivo", "exportacion", "importacion", "tostado", "consumo"],
-  "nodos": [
-    {"id": "brasil", "etapa": "cultivo", "empresa": "Minas Gerais", "pais": {"iso": "BRA", "es": "Brasil", "en": "Brazil"},
-     "lugar": [-45.4, -21.2], "pieza": "silos",
-     "papel": {"es": "Más del 70 % del arábica de Brasil, casi el 40 % del café del mundo", "en": "Over 70% of Brazil's Arabica; Brazil grows nearly 40% of world coffee"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"},
-     "cifra": {"valor": 71.9, "decimales": 1, "sufijo": {"es": " M sacos", "en": " M bags"}, "estimado": true,
-       "etiqueta": {"es": "Cosecha de Brasil 2026/27, sacos de 60 kg", "en": "Brazil 2026/27 crop, 60-kg bags"},
-       "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}}},
-    {"id": "vietnam", "etapa": "cultivo", "empresa": "Vietnam", "pais": {"iso": "VNM", "es": "Vietnam", "en": "Vietnam"},
-     "lugar": [108.05, 12.67], "pieza": "silos",
-     "papel": {"es": "Cosecha récord prevista de 32,5 M sacos (2026/27)", "en": "Record crop forecast at 32.5 M bags (2026/27)"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"id": "colombia", "etapa": "cultivo", "empresa": "Colombia", "pais": {"iso": "COL", "es": "Colombia", "en": "Colombia"},
-     "lugar": [-75.6, 5.0], "pieza": "silos",
-     "papel": {"es": "Cosecha prevista de 13,4 M sacos (2026/27)", "en": "Crop forecast at 13.4 M bags (2026/27)"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"id": "etiopia", "etapa": "cultivo", "empresa": {"es": "Etiopía", "en": "Ethiopia"}, "pais": {"iso": "ETH", "es": "Etiopía", "en": "Ethiopia"},
-     "lugar": [38.5, 7.0], "pieza": "silos",
-     "papel": {"es": "Cosecha récord prevista de 12,1 M sacos (2026/27)", "en": "Record crop forecast at 12.1 M bags (2026/27)"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"id": "santos", "etapa": "exportacion", "empresa": {"es": "Puerto de Santos", "en": "Port of Santos"}, "pais": {"iso": "BRA", "es": "Brasil", "en": "Brazil"},
-     "lugarNombre": {"es": "São Paulo", "en": "São Paulo"}, "lugar": [-46.30, -23.96], "pieza": "terminal-contenedores",
-     "papel": {"es": "Principal puerta de salida del café de Brasil", "en": "Brazil's main coffee export gateway"},
-     "fuente": {"url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf", "titulo": "Cecafé, Relatório mensal, novembro 2025", "corto": "Cecafé", "fecha": "2025-12"},
-     "cifra": {"valor": 78.8, "decimales": 1, "sufijo": {"es": " %", "en": "%"},
-       "etiqueta": {"es": "Del café exportado por Brasil, ene–nov 2025", "en": "Of Brazil's coffee exports, Jan–Nov 2025"},
-       "fuente": {"url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf", "titulo": "Cecafé, Relatório mensal, novembro 2025", "corto": "Cecafé", "fecha": "2025-12"}}},
-    {"id": "amberes", "etapa": "importacion", "empresa": {"es": "Puerto de Amberes-Brujas", "en": "Port of Antwerp-Bruges"}, "pais": {"iso": "BEL", "es": "Bélgica", "en": "Belgium"},
-     "lugarNombre": {"es": "Amberes", "en": "Antwerp"}, "lugar": [4.30, 51.28], "pieza": "terminal-contenedores",
-     "papel": {"es": "Mayor almacén de café del mundo: más de 250 000 t a la vez", "en": "World's largest coffee storage: over 250,000 t at a time"},
-     "fuente": {"url": "https://cbi.eu/market-information/coffee/belgium/market-potential", "titulo": "CBI (Ministerie van Buitenlandse Zaken), The Belgian market potential for coffee", "corto": "CBI", "fecha": "2024"}},
-    {"id": "nestle", "etapa": "tostado", "empresa": "Nestlé", "qid": "Q160746", "pais": {"iso": "CHE", "es": "Suiza", "en": "Switzerland"},
-     "lugarNombre": {"es": "Vevey", "en": "Vevey"}, "lugar": [6.843, 46.461], "pieza": "gigafabrica",
-     "papel": {"es": "Dueña de Nescafé y Nespresso", "en": "Owner of Nescafé and Nespresso"},
-     "fuente": {"url": "https://www.nestle.com/brands/coffee", "titulo": "Nestlé, Coffee brands", "corto": "Nestlé", "fecha": "2026-10"}},
-    {"id": "ue", "etapa": "consumo", "empresa": {"es": "Unión Europea", "en": "European Union"}, "pais": {"es": "Unión Europea", "en": "European Union"},
-     "lugar": [9.5, 50.2], "pieza": "skyline",
-     "papel": {"es": "Mayor consumidor del mundo", "en": "World's largest consumer"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"},
-     "cifra": {"valor": 42.5, "decimales": 1, "sufijo": {"es": " M sacos", "en": " M bags"}, "estimado": true,
-       "etiqueta": {"es": "Consumo de la UE 2026/27", "en": "EU consumption 2026/27"},
-       "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}}},
-    {"id": "eeuu", "etapa": "consumo", "empresa": {"es": "Estados Unidos", "en": "United States"}, "pais": {"iso": "USA", "es": "EE. UU.", "en": "U.S."},
-     "lugar": [-77.0, 39.5], "pieza": "skyline",
-     "papel": {"es": "Consumo previsto de 27,0 M sacos (2026/27)", "en": "Consumption forecast at 27.0 M bags (2026/27)"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}}
-  ],
-  "flujos": [
-    {"desde": "brasil", "hasta": "santos", "tipo": "camion", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf", "titulo": "Cecafé, Relatório mensal, novembro 2025", "corto": "Cecafé", "fecha": "2025-12"}},
-    {"desde": "santos", "hasta": "amberes", "tipo": "barco", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"desde": "vietnam", "hasta": "amberes", "tipo": "barco", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"desde": "etiopia", "hasta": "amberes", "tipo": "barco", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}},
-    {"desde": "amberes", "hasta": "nestle", "tipo": "tren", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://cbi.eu/market-information/coffee/belgium/market-potential", "titulo": "CBI (Ministerie van Buitenlandse Zaken), The Belgian market potential for coffee", "corto": "CBI", "fecha": "2024"}},
-    {"desde": "nestle", "hasta": "ue", "tipo": "camion", "que": {"es": "Café tostado", "en": "Roasted coffee"},
-     "fuente": {"url": "https://www.nestle.com/brands/coffee", "titulo": "Nestlé, Coffee brands", "corto": "Nestlé", "fecha": "2026-10"}},
-    {"desde": "colombia", "hasta": "eeuu", "tipo": "barco", "que": {"es": "Café verde", "en": "Green coffee"},
-     "fuente": {"url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf", "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026", "corto": "USDA FAS", "fecha": "2026-07"}}
-  ],
-  "cierre": {"texto": {"es": "Unos 190 M sacos al año", "en": "About 190 M bags a year"}, "subtitulo": {"es": "Récord mundial previsto para 2026/27: 189,7 M (USDA)", "en": "World record forecast for 2026/27: 189.7 M (USDA)"}}
+ "id": "cafe",
+ "titulo": {
+  "es": "La cadena del café",
+  "en": "The coffee supply chain"
+ },
+ "subtitulo": {
+  "es": "Del trópico a la taza",
+  "en": "From the tropics to the cup"
+ },
+ "portada": "cadenas/portadas/cafe.jpg",
+ "etapas": [
+  "cultivo",
+  "exportacion",
+  "importacion",
+  "tostado",
+  "consumo"
+ ],
+ "nodos": [
+  {
+   "id": "brasil",
+   "etapa": "cultivo",
+   "empresa": "Minas Gerais",
+   "pais": {
+    "iso": "BRA",
+    "es": "Brasil",
+    "en": "Brazil"
+   },
+   "lugar": [
+    -45.4,
+    -21.2
+   ],
+   "pieza": "silos",
+   "papel": {
+    "es": "Casi el 40 % del café mundial",
+    "en": "Nearly 40% of world coffee"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   },
+   "cifra": {
+    "valor": 71.9,
+    "decimales": 1,
+    "sufijo": {
+     "es": " M sacos",
+     "en": " M bags"
+    },
+    "estimado": true,
+    "etiqueta": {
+     "es": "Cosecha 2026/27",
+     "en": "2026/27 crop"
+    },
+    "fuente": {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+     "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+     "corto": "USDA FAS",
+     "fecha": "2026-07",
+     "cita": "USDA"
+    }
+   }
+  },
+  {
+   "id": "vietnam",
+   "etapa": "cultivo",
+   "empresa": "Vietnam",
+   "pais": {
+    "iso": "VNM",
+    "es": "Vietnam",
+    "en": "Vietnam"
+   },
+   "lugar": [
+    108.05,
+    12.67
+   ],
+   "pieza": "silos",
+   "papel": {
+    "es": "Récord previsto: 32,5 M sacos",
+    "en": "Record forecast: 32.5 M bags"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "id": "colombia",
+   "etapa": "cultivo",
+   "empresa": "Colombia",
+   "pais": {
+    "iso": "COL",
+    "es": "Colombia",
+    "en": "Colombia"
+   },
+   "lugar": [
+    -75.6,
+    5.0
+   ],
+   "pieza": "silos",
+   "papel": {
+    "es": "Cosecha prevista: 13,4 M sacos",
+    "en": "Crop forecast: 13.4 M bags"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "id": "etiopia",
+   "etapa": "cultivo",
+   "empresa": {
+    "es": "Etiopía",
+    "en": "Ethiopia"
+   },
+   "pais": {
+    "iso": "ETH",
+    "es": "Etiopía",
+    "en": "Ethiopia"
+   },
+   "lugar": [
+    38.5,
+    7.0
+   ],
+   "pieza": "silos",
+   "papel": {
+    "es": "Récord previsto: 12,1 M sacos",
+    "en": "Record forecast: 12.1 M bags"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "id": "santos",
+   "etapa": "exportacion",
+   "empresa": {
+    "es": "Puerto de Santos",
+    "en": "Port of Santos"
+   },
+   "pais": {
+    "iso": "BRA",
+    "es": "Brasil",
+    "en": "Brazil"
+   },
+   "lugarNombre": {
+    "es": "São Paulo",
+    "en": "São Paulo"
+   },
+   "lugar": [
+    -46.3,
+    -23.96
+   ],
+   "pieza": "terminal-contenedores",
+   "papel": {
+    "es": "Principal salida del café de Brasil",
+    "en": "Brazil's main coffee gateway"
+   },
+   "fuente": {
+    "url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf",
+    "titulo": "Cecafé, Relatório mensal, novembro 2025",
+    "corto": "Cecafé",
+    "fecha": "2025-12"
+   },
+   "cifra": {
+    "valor": 78.8,
+    "decimales": 1,
+    "sufijo": {
+     "es": " %",
+     "en": "%"
+    },
+    "etiqueta": {
+     "es": "De lo exportado, 2025",
+     "en": "Of exports, 2025"
+    },
+    "fuente": {
+     "url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf",
+     "titulo": "Cecafé, Relatório mensal, novembro 2025",
+     "corto": "Cecafé",
+     "fecha": "2025-12",
+     "cita": "Cecafé"
+    }
+   }
+  },
+  {
+   "id": "amberes",
+   "etapa": "importacion",
+   "empresa": {
+    "es": "Puerto de Amberes-Brujas",
+    "en": "Port of Antwerp-Bruges"
+   },
+   "pais": {
+    "iso": "BEL",
+    "es": "Bélgica",
+    "en": "Belgium"
+   },
+   "lugarNombre": {
+    "es": "Amberes",
+    "en": "Antwerp"
+   },
+   "lugar": [
+    4.3,
+    51.28
+   ],
+   "pieza": "terminal-contenedores",
+   "papel": {
+    "es": "Mayor almacén de café del mundo",
+    "en": "World's largest coffee storage"
+   },
+   "fuente": {
+    "url": "https://cbi.eu/market-information/coffee/belgium/market-potential",
+    "titulo": "CBI (Ministerie van Buitenlandse Zaken), The Belgian market potential for coffee",
+    "corto": "CBI",
+    "fecha": "2024"
+   }
+  },
+  {
+   "id": "nestle",
+   "etapa": "tostado",
+   "empresa": "Nestlé",
+   "qid": "Q160746",
+   "pais": {
+    "iso": "CHE",
+    "es": "Suiza",
+    "en": "Switzerland"
+   },
+   "lugarNombre": {
+    "es": "Vevey",
+    "en": "Vevey"
+   },
+   "lugar": [
+    6.843,
+    46.461
+   ],
+   "pieza": "gigafabrica",
+   "papel": {
+    "es": "Dueña de Nescafé y Nespresso",
+    "en": "Owner of Nescafé and Nespresso"
+   },
+   "fuente": {
+    "url": "https://www.nestle.com/brands/coffee",
+    "titulo": "Nestlé, Coffee brands",
+    "corto": "Nestlé",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "ue",
+   "etapa": "consumo",
+   "empresa": {
+    "es": "Unión Europea",
+    "en": "European Union"
+   },
+   "pais": {
+    "es": "Unión Europea",
+    "en": "European Union"
+   },
+   "lugar": [
+    9.5,
+    50.2
+   ],
+   "pieza": "skyline",
+   "papel": {
+    "es": "Mayor consumidor del mundo",
+    "en": "World's largest consumer"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   },
+   "cifra": {
+    "valor": 42.5,
+    "decimales": 1,
+    "sufijo": {
+     "es": " M sacos",
+     "en": " M bags"
+    },
+    "estimado": true,
+    "etiqueta": {
+     "es": "Consumo 2026/27",
+     "en": "2026/27 consumption"
+    },
+    "fuente": {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+     "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+     "corto": "USDA FAS",
+     "fecha": "2026-07",
+     "cita": "USDA"
+    }
+   }
+  },
+  {
+   "id": "eeuu",
+   "etapa": "consumo",
+   "empresa": {
+    "es": "Estados Unidos",
+    "en": "United States"
+   },
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugar": [
+    -77.0,
+    39.5
+   ],
+   "pieza": "skyline",
+   "papel": {
+    "es": "Consumo previsto: 27,0 M sacos",
+    "en": "Consumption forecast: 27.0 M bags"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "brasil",
+   "hasta": "santos",
+   "tipo": "camion",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://static.poder360.com.br/2025/12/cafe-cecafe-relatorio-novembro.pdf",
+    "titulo": "Cecafé, Relatório mensal, novembro 2025",
+    "corto": "Cecafé",
+    "fecha": "2025-12"
+   }
+  },
+  {
+   "desde": "santos",
+   "hasta": "amberes",
+   "tipo": "barco",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "desde": "vietnam",
+   "hasta": "amberes",
+   "tipo": "barco",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "desde": "etiopia",
+   "hasta": "amberes",
+   "tipo": "barco",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  },
+  {
+   "desde": "amberes",
+   "hasta": "nestle",
+   "tipo": "tren",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://cbi.eu/market-information/coffee/belgium/market-potential",
+    "titulo": "CBI (Ministerie van Buitenlandse Zaken), The Belgian market potential for coffee",
+    "corto": "CBI",
+    "fecha": "2024"
+   }
+  },
+  {
+   "desde": "nestle",
+   "hasta": "ue",
+   "tipo": "camion",
+   "que": {
+    "es": "Café tostado",
+    "en": "Roasted coffee"
+   },
+   "fuente": {
+    "url": "https://www.nestle.com/brands/coffee",
+    "titulo": "Nestlé, Coffee brands",
+    "corto": "Nestlé",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "desde": "colombia",
+   "hasta": "eeuu",
+   "tipo": "barco",
+   "que": {
+    "es": "Café verde",
+    "en": "Green coffee"
+   },
+   "fuente": {
+    "url": "https://apps.fas.usda.gov/psdonline/circulars/2026/07/coffee.pdf",
+    "titulo": "USDA FAS, Coffee: World Markets and Trade, July 2026",
+    "corto": "USDA FAS",
+    "fecha": "2026-07"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Récord: 189,7 M sacos",
+   "en": "Record: 189.7 M bags"
+  },
+  "subtitulo": {
+   "es": "Cosecha mundial prevista 2026/27",
+   "en": "World crop forecast 2026/27"
+  }
+ }
 }

@@ -2944,7 +2944,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const v = vistaCamaraEn(cam, t);
     if (!v) return null;
     const [x0, y0] = merc(v.centro[0], v.centro[1], v.zoom);
-    const [x1, y1] = merc(en[0], en[1], v.zoom);
+    const [x1r, y1] = merc(en[0], en[1], v.zoom);
+    // El mundo se repite a lo ancho: la copia más cercana al centro (vistas centradas en el Pacífico).
+    const x1 = x1r - Math.round((x1r - x0) / (512 * 2 ** v.zoom)) * 512 * 2 ** v.zoom;
     const r = (-(v.rumbo ?? 0) * Math.PI) / 180;
     const gx = (x1 - x0) * Math.cos(r) - (y1 - y0) * Math.sin(r);
     const gy = (x1 - x0) * Math.sin(r) + (y1 - y0) * Math.cos(r);
@@ -2958,7 +2960,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const v = vistaCamaraEn(cam, t);
     if (!v) return true;
     const [x0, y0] = merc(v.centro[0], v.centro[1], v.zoom);
-    const [x1, y1] = merc(en[0], en[1], v.zoom);
+    const [x1r, y1] = merc(en[0], en[1], v.zoom);
+    // El mundo se repite a lo ancho: la copia más cercana al centro (vistas centradas en el Pacífico).
+    const x1 = x1r - Math.round((x1r - x0) / (512 * 2 ** v.zoom)) * 512 * 2 ** v.zoom;
     const r = (-(v.rumbo ?? 0) * Math.PI) / 180;
     const gx = (x1 - x0) * Math.cos(r) - (y1 - y0) * Math.sin(r);
     const gy = (x1 - x0) * Math.sin(r) + (y1 - y0) * Math.cos(r);
@@ -3184,6 +3188,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
     const t = (rd + Math.min(rh, rd + 6)) / 2;
     for (const x of els) {
       if (x.tipo !== 'pais' || x.oculto || x.epoca != null || !coinciden(x, r)) continue;
+      // Sin rótulo automático (ocultarRotulos o etiquetasPaises apagado) no hay nombre que tachar.
+      if (p.opciones?.etiquetasPaises === false || (p.opciones?.ocultarRotulos ?? []).includes(x.iso ?? x.pais)) continue;
       const lugar = LUGARES.find((l) => l.tipo === 'pais' && l.iso === (x.iso ?? x.pais));
       const b = lugar && enPantalla(lugar.centro, t);
       if (!b) continue;

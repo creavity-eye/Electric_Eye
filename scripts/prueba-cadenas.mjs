@@ -5,6 +5,7 @@
 //  - un proyecto en un idioma lleva textos del otro (16:9 y 9:16, mapa y esquema);
 //  - en la pestaña «Cadenas» (clics reales) «Abrir en el editor» no muestra la cadena en el editor (vista, nombre, eslabones),
 //    el esquema no abre o la pestaña en inglés conserva textos en español;
+//  - un proyecto de cadena (16:9 o 9:16) tiene avisos de revisar_proyecto;
 //  - un fotograma de render de una cadena no sale.
 // Uso: node scripts/prueba-cadenas.mjs [puerto]   (necesita `npm run build` antes: sirve dist/ con vite preview). ≤ 6 min.
 import {spawn} from 'node:child_process';
@@ -64,6 +65,15 @@ for (const c of cadenas) {
   if (v.problemas.length < 3) fallos.push(`validarCadena no avisa de lo que falta (${v.problemas.length} avisos)`);
   const {proyecto} = cadenaAProyecto(c);
   if (proyecto.elementos.some((e) => e.nodo === c.nodos[0].id)) fallos.push('un nodo sin fuente se pinta');
+}
+// Revisor del proyecto (servidor/mcp.mjs, revisarProyecto): los proyectos de cadena salen sin avisos (lectura, vida por
+// guion, piezas en cuadro, reel), igual que la galería.
+{
+  const {revisarProyecto} = await import('../servidor/mcp.mjs');
+  for (const c of cadenas) for (const formato of ['16:9', '9:16']) {
+    const r = revisarProyecto(cadenaAProyecto(c, {formato}).proyecto);
+    for (const x of r) fallos.push(`${c.id} ${formato}: revisar_proyecto: ${x.slice(0, 200)}`);
+  }
 }
 console.log(`datos: ${cadenas.length} cadenas revisadas (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 

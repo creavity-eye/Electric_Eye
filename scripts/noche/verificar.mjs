@@ -7,10 +7,10 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-// 13 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
-// vídeo EN/ES +10, épocas +11, capa histórica +12). Subir el multiplicador al añadir una prueba con puerto propio: si no,
-// dos ejecuciones se pisan.
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 13;
+// 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
+// vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13). Subir el multiplicador al añadir una prueba con
+// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor.)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 14;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -77,6 +77,9 @@ const pasos = [
   // Capa histórica (panel del editor): rellenos de color en globo, 1750 → «se muestra 1783», Paleolítico con tierra
   // emergida y hielo, cambio de año por plano 1914 → 1920 → 1945 y nombres sin pisarse; panel en inglés.
   ['Capa histórica: globo, cambio de año y nombres', 'node', ['scripts/prueba-capa-historica.mjs', String(PUERTO_BASE + 12)]],
+  // Cadenas de valor (≤ 6 min): cada nodo, flujo y cifra con fuente, flujos a nodos que existen, validador estricto, sin
+  // mezcla de idiomas, «Abrir»/«Esquema» con clic real muestran la cadena en el editor (16:9 ES, 9:16 EN), pestaña en inglés.
+  ['Cadenas de valor: fuentes, idiomas y «Abrir»', 'node', ['scripts/prueba-cadenas.mjs', String(PUERTO_BASE + 13)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
