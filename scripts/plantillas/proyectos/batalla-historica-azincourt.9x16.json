@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "7a65e53f",
+   "id": "8330ce0c",
    "t": 0,
    "centro": [
     0.47819,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "006f6ece",
+   "id": "b16c72a6",
    "t": 2.49,
    "centro": [
     0.47819,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "13167529",
+   "id": "e1651170",
    "t": 2.5,
    "centro": [
     -0.10795,
@@ -74,7 +74,7 @@
    "ritmo": true
   },
   {
-   "id": "ac178941",
+   "id": "a96f8eb6",
    "t": 4.99,
    "centro": [
     -0.10795,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "839333fc",
+   "id": "be296c7b",
    "t": 5,
    "centro": [
     0.76794,
@@ -102,7 +102,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "da6cd0ee",
+   "id": "84b216dc",
    "t": 8.99,
    "centro": [
     1.39878,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "658c4d9a",
+   "id": "b51ea491",
    "t": 9,
    "centro": [
     2.1417,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "ae894f5b",
+   "id": "e506b335",
    "t": 11.49,
    "centro": [
     2.1417,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "fd222162",
+   "id": "c7b4d638",
    "t": 11.5,
    "centro": [
     2.1417,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "a1425e6d",
+   "id": "31f36ec4",
    "t": 13.99,
    "centro": [
     2.1417,
@@ -172,11 +172,11 @@
    "vuelo": false
   },
   {
-   "id": "24b1bf92",
+   "id": "c54b56dc",
    "t": 14,
    "centro": [
     2.14291,
-    50.46316
+    50.46485
    ],
    "zoom": 10.9,
    "rumbo": 25,
@@ -187,11 +187,11 @@
    "plano": "plano_general"
   },
   {
-   "id": "00250d61",
+   "id": "7531ce8e",
    "t": 16.49,
    "centro": [
     2.14291,
-    50.46316
+    50.46485
    ],
    "zoom": 11.049,
    "rumbo": 25,
@@ -200,11 +200,11 @@
    "vuelo": false
   },
   {
-   "id": "ffd7bdf3",
+   "id": "2b46cef4",
    "t": 16.5,
    "centro": [
     2.14291,
-    50.46316
+    50.46485
    ],
    "zoom": 11.05,
    "rumbo": 45,
@@ -216,11 +216,11 @@
    "ritmo": true
   },
   {
-   "id": "1813cac1",
+   "id": "7cc01f6a",
    "t": 18.99,
    "centro": [
     2.14291,
-    50.46316
+    50.46485
    ],
    "zoom": 11.199,
    "rumbo": 45,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "e5b6419c",
+   "id": "0355c420",
    "t": 19,
    "centro": [
     2.13143,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "ab9335e9",
+   "id": "06102c40",
    "t": 21.49,
    "centro": [
     2.15197,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "f26e473a",
+   "id": "344fbb24",
    "t": 21.5,
    "centro": [
     2.15205,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "b65589a8",
+   "id": "8374cb0f",
    "t": 23.99,
    "centro": [
     2.17259,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "d191fbca",
+   "id": "55a35dcc",
    "t": 24,
    "centro": [
     2.14094,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "0c239828",
+   "id": "fdf34f91",
    "t": 28,
    "centro": [
     2.14094,
@@ -519,8 +519,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1277,
-    50.47074
+    2.1284,
+    50.47151
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -543,7 +543,7 @@
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
     2.1417,
-    50.47074
+    50.47151
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -565,8 +565,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1557,
-    50.47074
+    2.155,
+    50.47151
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -588,8 +588,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1137,
-    50.46836
+    2.1151,
+    50.46887
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -611,8 +611,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1697,
-    50.46836
+    2.1683,
+    50.46887
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -635,7 +635,7 @@
    "nombre": "Pendón medieval (cruz)",
    "en": [
     2.1417,
-    50.48026
+    50.48204
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -657,8 +657,8 @@
    "tipo": "pin",
    "nombre": "Arqueros largos ingleses",
    "en": [
-    2.1197,
-    50.45408
+    2.1208,
+    50.45306
    ],
    "texto": "",
    "color": "#B3362B",
@@ -680,8 +680,8 @@
    "tipo": "pin",
    "nombre": "Arqueros largos ingleses",
    "en": [
-    2.1637,
-    50.45408
+    2.1626,
+    50.45306
    ],
    "texto": "",
    "color": "#B3362B",
@@ -703,8 +703,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1347,
-    50.45296
+    2.13505,
+    50.45182
    ],
    "texto": "",
    "color": "#B3362B",
@@ -726,8 +726,8 @@
    "tipo": "pin",
    "nombre": "Caballeros (carga de lanzas, s. XIII)",
    "en": [
-    2.1487,
-    50.45296
+    2.14835,
+    50.45182
    ],
    "texto": "",
    "color": "#B3362B",
@@ -768,16 +768,16 @@
    "nombre": "Carga francesa por la izquierda",
    "puntos": [
     [
-     2.1137,
-     50.46836
+     2.1151,
+     50.46887
     ],
     [
-     2.1157,
-     50.46122
+     2.117,
+     50.46097
     ],
     [
-     2.1217,
-     50.45772
+     2.1227,
+     50.45709
     ]
    ],
    "color": "#2E5E9E",
@@ -800,16 +800,16 @@
    "nombre": "Carga francesa por la derecha",
    "puntos": [
     [
-     2.1697,
-     50.46836
+     2.1683,
+     50.46887
     ],
     [
-     2.1677,
-     50.46122
+     2.1664,
+     50.46097
     ],
     [
-     2.1617,
-     50.45772
+     2.1607,
+     50.45709
     ]
    ],
    "color": "#2E5E9E",

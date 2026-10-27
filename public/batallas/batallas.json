@@ -1592,8 +1592,8 @@
    "sube": 0.5,
    "maniobra9x16": 0.006,
    "formacion9x16": [
-    0.75,
-    1.4
+    0.8,
+    1.5
    ]
   },
   {
@@ -1850,7 +1850,11 @@
     "subtitulo": "El día de San Crispín"
    },
    "sube": 0.5,
-   "maniobra9x16": 0.006
+   "maniobra9x16": 0.004,
+   "formacion9x16": [
+    0.95,
+    1.55
+   ]
   },
   {
    "id": "austerlitz",
@@ -2111,7 +2115,11 @@
     "subtitulo": "Cae la Tercera Coalición"
    },
    "sube": 0.5,
-   "maniobra9x16": 0.006
+   "maniobra9x16": 0.004,
+   "formacion9x16": [
+    0.95,
+    1.55
+   ]
   }
  ]
 }

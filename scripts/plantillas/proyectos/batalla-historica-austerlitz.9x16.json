@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "7a03d5de",
+   "id": "373bc43f",
    "t": 0,
    "centro": [
     14,
@@ -45,7 +45,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "1be18588",
+   "id": "15e9939d",
    "t": 2.49,
    "centro": [
     14,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "ad500598",
+   "id": "a79ae4d2",
    "t": 2.5,
    "centro": [
     14,
@@ -74,7 +74,7 @@
    "ritmo": true
   },
   {
-   "id": "50e58b0b",
+   "id": "6b9c1652",
    "t": 4.99,
    "centro": [
     14,
@@ -87,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "4aa0f115",
+   "id": "5fba4262",
    "t": 5,
    "centro": [
     16.29072,
@@ -102,7 +102,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "81f25852",
+   "id": "079b70c0",
    "t": 8.99,
    "centro": [
     16.7688,
@@ -115,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "9be5656b",
+   "id": "b62c16d7",
    "t": 9,
    "centro": [
     16.76209,
@@ -130,7 +130,7 @@
    "plano": "plano_general"
   },
   {
-   "id": "4100ee21",
+   "id": "26391870",
    "t": 11.49,
    "centro": [
     16.76209,
@@ -143,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "038e5aea",
+   "id": "0c4c0249",
    "t": 11.5,
    "centro": [
     16.76209,
@@ -159,7 +159,7 @@
    "ritmo": true
   },
   {
-   "id": "2a1b1ab0",
+   "id": "9661d23a",
    "t": 13.99,
    "centro": [
     16.76209,
@@ -172,11 +172,11 @@
    "vuelo": false
   },
   {
-   "id": "97c22a4d",
+   "id": "a7e66c5a",
    "t": 14,
    "centro": [
     16.75231,
-    49.12541
+    49.12716
    ],
    "zoom": 10.6,
    "rumbo": 25,
@@ -187,11 +187,11 @@
    "plano": "plano_general"
   },
   {
-   "id": "0e56bc9f",
+   "id": "7756e22b",
    "t": 16.49,
    "centro": [
     16.75231,
-    49.12541
+    49.12716
    ],
    "zoom": 10.749,
    "rumbo": 25,
@@ -200,11 +200,11 @@
    "vuelo": false
   },
   {
-   "id": "cbed6111",
+   "id": "fa7e979f",
    "t": 16.5,
    "centro": [
     16.75198,
-    49.12503
+    49.12678
    ],
    "zoom": 10.8,
    "rumbo": 45,
@@ -216,11 +216,11 @@
    "ritmo": true
   },
   {
-   "id": "7a53d4bd",
+   "id": "1c1437c1",
    "t": 18.99,
    "centro": [
     16.75198,
-    49.12503
+    49.12678
    ],
    "zoom": 10.949,
    "rumbo": 45,
@@ -229,7 +229,7 @@
    "vuelo": false
   },
   {
-   "id": "d5e3f13e",
+   "id": "16a1a315",
    "t": 19,
    "centro": [
     16.75223,
@@ -244,7 +244,7 @@
    "plano": "plano_medio"
   },
   {
-   "id": "bca9d6c9",
+   "id": "15fd51a7",
    "t": 21.49,
    "centro": [
     16.77277,
@@ -257,7 +257,7 @@
    "vuelo": false
   },
   {
-   "id": "39004cb8",
+   "id": "a7bcf63f",
    "t": 21.5,
    "centro": [
     16.77285,
@@ -273,7 +273,7 @@
    "ritmo": true
   },
   {
-   "id": "28170011",
+   "id": "2d4eed6c",
    "t": 23.99,
    "centro": [
     16.79339,
@@ -286,7 +286,7 @@
    "vuelo": false
   },
   {
-   "id": "08d42722",
+   "id": "11fa2883",
    "t": 24,
    "centro": [
     16.76189,
@@ -301,7 +301,7 @@
    "plano": "zoom_out"
   },
   {
-   "id": "6ada239f",
+   "id": "ce3fadbb",
    "t": 28,
    "centro": [
     16.76189,
@@ -551,8 +551,8 @@
    "tipo": "pin",
    "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
    "en": [
-    16.7485,
-    49.13528
+    16.7492,
+    49.13606
    ],
    "texto": "",
    "color": "#B3362B",
@@ -575,7 +575,7 @@
    "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
    "en": [
     16.7625,
-    49.13528
+    49.13606
    ],
    "texto": "",
    "color": "#B3362B",
@@ -597,8 +597,8 @@
    "tipo": "pin",
    "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
    "en": [
-    16.7765,
-    49.13528
+    16.7758,
+    49.13606
    ],
    "texto": "",
    "color": "#B3362B",
@@ -620,8 +620,8 @@
    "tipo": "pin",
    "nombre": "Coraceros franceses (1815)",
    "en": [
-    16.7345,
-    49.13528
+    16.7359,
+    49.13606
    ],
    "texto": "",
    "color": "#B3362B",
@@ -643,8 +643,8 @@
    "tipo": "pin",
    "nombre": "Infantería napoleónica (columna de ataque)",
    "en": [
-    16.7525,
-    49.1182
+    16.753,
+    49.11715
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -666,8 +666,8 @@
    "tipo": "pin",
    "nombre": "Infantería napoleónica (columna de ataque)",
    "en": [
-    16.7725,
-    49.1182
+    16.772,
+    49.11715
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -689,8 +689,8 @@
    "tipo": "pin",
    "nombre": "Coraceros franceses (1815)",
    "en": [
-    16.7885,
-    49.12072
+    16.7872,
+    49.11994
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -712,8 +712,8 @@
    "tipo": "pin",
    "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
    "en": [
-    16.7425,
-    49.12562
+    16.7435,
+    49.12537
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -735,8 +735,8 @@
    "tipo": "pin",
    "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
    "en": [
-    16.7825,
-    49.12562
+    16.7815,
+    49.12537
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -758,8 +758,8 @@
    "tipo": "pin",
    "nombre": "Águila napoleónica con bandera (1804)",
    "en": [
-    16.7755,
-    49.11218
+    16.77485,
+    49.11049
    ],
    "texto": "",
    "color": "#2E5E9E",
@@ -800,16 +800,16 @@
    "nombre": "Los aliados atacan el ala derecha",
    "puntos": [
     [
-     16.7485,
-     49.1329
+     16.7492,
+     49.13343
     ],
     [
-     16.7325,
-     49.1231
+     16.734,
+     49.12257
     ],
     [
-     16.7285,
-     49.1133
+     16.7302,
+     49.11172
     ]
    ],
    "color": "#B3362B",
@@ -833,15 +833,15 @@
    "puntos": [
     [
      16.7625,
-     49.12072
+     49.11994
     ],
     [
-     16.7645,
-     49.13038
+     16.7644,
+     49.13063
     ],
     [
      16.7625,
-     49.1427
+     49.14428
     ]
    ],
    "color": "#2E5E9E",
