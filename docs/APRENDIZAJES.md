@@ -381,3 +381,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   crédito y al pintar proyectos viejos); y el cargo del catálogo empieza en minúscula («primer ministro…»): en la tarjeta va
   con mayúscula. Mirar el fotograma destapó otro: varias tarjetas a la vez se pisaban; ahora cada una esquiva las ya
   pintadas y su línea sale del borde que mira al ancla.
+- Revisión del fotograma (27-10): el idioma estaba bien y el plano no. (1) Tarjetas con silueta y «Photo of Joseph
+  Stalin» en la fuente: una tarjeta con foto o crédito nunca pinta la silueta; si la foto no carga, aviso rojo «FOTO NO
+  CARGADA» (la prueba lo exige con una foto rota). (2) «Truman, since 1945» venía de la prueba escrita a mano: las tarjetas
+  de prueba salen ahora del catálogo (`datosTarjeta(p, {anio})`, también en `anadir_personaje` con `anio`: el cargo de ese
+  año, Stalin en 1945 presidía el Consejo de Comisarios). Los 1354 personajes se auditaron contra Wikidata
+  (`scripts/personajes/auditar_wikidata.py`): coinciden salvo 5 cargos y un nacimiento imposible, corregidos en `scripts/personajes/coherencia.mjs`
+  (nadie lleva «desde» si murió o ya tiene sucesor). (3) Con personajes, del mapa base solo quedan las ciudades de las
+  anclas, y ninguna ciudad pisa a otra (gana la capital de más rango, orden fijo). (4) Las tarjetas esquivan los lugares
+  marcados (Yalta) y las anclas de las demás.

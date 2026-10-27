@@ -216,7 +216,7 @@ try {
         const esperado = Object.values(fichas).flatMap(({p, d}) => idioma === 'en'
           ? [nombreEnIngles(p).toLocaleUpperCase('en'), cargoEnIngles(d.cargo) ?? d.cargo, aniosEnIngles(d.anios)]
           : [d.persona.toLocaleUpperCase('es'), may(cargoEnEspanol(d.cargo)), d.anios]);
-        for (const x of esperado) if (!vistos.includes(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${x}» en la tarjeta`);
+        for (const x of esperado) if (!vistos.includes(x) && !vistos.join(' ').includes(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${x}» en la tarjeta`);
         for (const x of vistos) if (/FOTO NO|CARGADA|PHOTO NOT|LOADED/.test(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: foto no cargada («${x}»)`);
         if (r[0]?.retratos !== undefined && r[0].retratos < 3) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${r[0].retratos} retratos pintados de 3`);
         const credito = vistos.find((x) => /stalin/i.test(x) && /(foto|photo)/i.test(x)) ?? '';

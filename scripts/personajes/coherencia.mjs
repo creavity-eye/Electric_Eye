@@ -9,9 +9,11 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-// Fines de cargo que Wikidata no tiene, con su fuente (no se deducen: se comprueban uno a uno).
+// Fechas de cargo que Wikidata no tiene (o que cambió después de generar el catálogo), con su fuente (no se deducen: se comprueban uno a uno).
 export const CORRECCIONES = {
   // Tesfaye Dinka, primer ministro interino de Etiopía del 26 de abril al 6 de junio de 1991 (en.wikipedia.org/wiki/Tesfaye_Dinka).
+  // Vitold Fokin: Wikidata (revisado el 27-10-2026) da 1991–1992 como primer ministro de Ucrania; el catálogo traía 1990.
+  Q927993: [{cargo: 'Primer ministro de Ucrania', desde: 1990, nuevoDesde: 1991, hasta: 1992, fuente: 'wikidata.org/wiki/Q927993'}],
   Q335738: [{cargo: 'Primer ministro de Etiopía', desde: 1991, hasta: 1991, fuente: 'en.wikipedia.org/wiki/Tesfaye_Dinka'}],
 };
 
@@ -31,8 +33,10 @@ export const coherenciaAnios = (personas) => {
     }
     for (const c of x.cargos) {
       const fijo = CORRECCIONES[x.qid]?.find((k) => k.cargo === c.cargo && k.desde === c.desde);
-      if (fijo && c.hasta !== fijo.hasta) {
-        cambios.push(`${x.nombre}: ${c.cargo} ${c.desde}–${c.hasta ?? 'hoy'} → ${c.desde}–${fijo.hasta} (${fijo.fuente})`);
+      if (fijo) {
+        const d = fijo.nuevoDesde ?? c.desde;
+        if (c.hasta !== fijo.hasta || d !== c.desde) cambios.push(`${x.nombre}: ${c.cargo} ${c.desde}–${c.hasta ?? 'hoy'} → ${d}–${fijo.hasta} (${fijo.fuente})`);
+        c.desde = d;
         c.hasta = fijo.hasta;
         continue;
       }
