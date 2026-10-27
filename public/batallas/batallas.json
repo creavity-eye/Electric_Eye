@@ -1347,6 +1347,10 @@
     "rotulo": [
      10.05,
      36.45
+    ],
+    "rotulo9x16": [
+     9.75,
+     36.85
     ]
    },
    "cierre": {
@@ -1583,10 +1587,14 @@
    "notaBajas": "≥ 1 500 romanos",
    "final": {
     "texto": "Cartago se rinde",
-    "subtitulo": "Fin de la segunda guerra púnica"
+    "subtitulo": "Roma gana la guerra"
    },
    "sube": 0.5,
-   "maniobra9x16": 0.006
+   "maniobra9x16": 0.006,
+   "formacion9x16": [
+    0.75,
+    1.4
+   ]
   },
   {
    "id": "azincourt",
@@ -2099,8 +2107,8 @@
    },
    "notaBajas": "12 000–20 000 prisioneros",
    "final": {
-    "texto": "Napoleón, en su cumbre",
-    "subtitulo": "Fin de la 3.ª Coalición"
+    "texto": "Napoleón triunfa",
+    "subtitulo": "Cae la Tercera Coalición"
    },
    "sube": 0.5,
    "maniobra9x16": 0.006

@@ -1,0 +1,945 @@
+{
+ "version": 1,
+ "id": "20261027023356-8dh8",
+ "creado": "2026-10-27T02:33:56.959Z",
+ "nombre": "Austerlitz",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Chandler (1966) · Uffindell (2003) · Roberts (2014) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1800",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "8684f1cf",
+   "t": 0,
+   "centro": [
+    14,
+    48.2
+   ],
+   "zoom": 4.1,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general"
+  },
+  {
+   "id": "52c3df9e",
+   "t": 2.49,
+   "centro": [
+    14,
+    48.2
+   ],
+   "zoom": 4.473,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "2d8f6a68",
+   "t": 2.5,
+   "centro": [
+    14,
+    48.2
+   ],
+   "zoom": 4.475,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "14e42aa2",
+   "t": 4.99,
+   "centro": [
+    14,
+    48.2
+   ],
+   "zoom": 4.848,
+   "rumbo": 20,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "6cf50025",
+   "t": 5,
+   "centro": [
+    16.29072,
+    48.69699
+   ],
+   "zoom": 7,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "14c67b34",
+   "t": 8.99,
+   "centro": [
+    16.7688,
+    48.54962
+   ],
+   "zoom": 7,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "26970a2f",
+   "t": 9,
+   "centro": [
+    16.76209,
+    49.12466
+   ],
+   "zoom": 10.9,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "6e1f8aaf",
+   "t": 11.49,
+   "centro": [
+    16.76209,
+    49.12466
+   ],
+   "zoom": 11.049,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "849d9527",
+   "t": 11.5,
+   "centro": [
+    16.76209,
+    49.12466
+   ],
+   "zoom": 11.05,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "orbita",
+   "ritmo": true
+  },
+  {
+   "id": "7e587f5a",
+   "t": 13.99,
+   "centro": [
+    16.76209,
+    49.12466
+   ],
+   "zoom": 11.05,
+   "rumbo": -8,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "914a71bf",
+   "t": 14,
+   "centro": [
+    16.75231,
+    49.12541
+   ],
+   "zoom": 10.6,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "a1ac6ddd",
+   "t": 16.49,
+   "centro": [
+    16.75231,
+    49.12541
+   ],
+   "zoom": 10.749,
+   "rumbo": 25,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4abf097f",
+   "t": 16.5,
+   "centro": [
+    16.75198,
+    49.12503
+   ],
+   "zoom": 10.8,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general",
+   "ritmo": true
+  },
+  {
+   "id": "ab5e30ff",
+   "t": 18.99,
+   "centro": [
+    16.75198,
+    49.12503
+   ],
+   "zoom": 10.949,
+   "rumbo": 45,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "95625805",
+   "t": 19,
+   "centro": [
+    16.75223,
+    49.11583
+   ],
+   "zoom": 10.25,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "d4e60593",
+   "t": 21.49,
+   "centro": [
+    16.77277,
+    49.11583
+   ],
+   "zoom": 10.25,
+   "rumbo": 0,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "d0f5e0e4",
+   "t": 21.5,
+   "centro": [
+    16.77285,
+    49.11583
+   ],
+   "zoom": 10.25,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_medio",
+   "ritmo": true
+  },
+  {
+   "id": "d27fa21e",
+   "t": 23.99,
+   "centro": [
+    16.79339,
+    49.11583
+   ],
+   "zoom": 10.25,
+   "rumbo": -20,
+   "inclinacion": 38,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "4d5ddc75",
+   "t": 24,
+   "centro": [
+    16.76189,
+    49.1277
+   ],
+   "zoom": 5.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "zoom_out"
+  },
+  {
+   "id": "2ec4dbb4",
+   "t": 28,
+   "centro": [
+    16.76189,
+    49.1277
+   ],
+   "zoom": 5,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "43de6ca2",
+   "tipo": "epoca",
+   "nombre": "Época 1805",
+   "anio": 1805,
+   "fronteras": 1800,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "e57350bb",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1800,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "e7a45ca1",
+   "tipo": "pais",
+   "nombre": "Imperio austríaco",
+   "iso": "Imperio austríaco",
+   "epoca": 1800,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "6c52f48c",
+   "tipo": "pais",
+   "nombre": "Imperio ruso",
+   "iso": "Imperio ruso",
+   "epoca": 1800,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "3bac7afa",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "24af97cc",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "30353215",
+   "tipo": "epoca",
+   "nombre": "Época 1805",
+   "anio": 1805,
+   "fronteras": 1800,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "4259e1de",
+   "tipo": "epoca",
+   "nombre": "Época 1805",
+   "anio": 1805,
+   "fronteras": 1800,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "9109c55c",
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "epoca": 1800,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Francia",
+   "fijo": true
+  },
+  {
+   "id": "219f7473",
+   "tipo": "pais",
+   "nombre": "Imperio austríaco",
+   "iso": "Imperio austríaco",
+   "epoca": 1800,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "a7f1655c",
+   "tipo": "pais",
+   "nombre": "Imperio ruso",
+   "iso": "Imperio ruso",
+   "epoca": 1800,
+   "color": "#B3362B",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Coalición"
+  },
+  {
+   "id": "166c4472",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Austerlitz",
+   "subtitulo": "2 de diciembre de 1805",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "36e35359",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "AUSTERLITZ",
+   "en": [
+    16.7625,
+    49.128
+   ],
+   "texto": "AUSTERLITZ",
+   "color": "#2E5E9E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "9a709567",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Viena a Austerlitz",
+   "puntos": [
+    [
+     16.3738,
+     48.2082
+    ],
+    [
+     16.7625,
+     49.128
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "2595e8c8",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    16.38,
+    48.62
+   ],
+   "texto": "≈ 110 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e2acb920",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    16.7485,
+    49.13528
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "d4239047",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    16.7625,
+    49.13528
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "689161ef",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    16.7765,
+    49.13528
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "71b02390",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "pin",
+   "nombre": "Coraceros franceses (1815)",
+   "en": [
+    16.7345,
+    49.13528
+   ],
+   "texto": "",
+   "color": "#B3362B",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "coraceros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "92f4dcdc",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Infantería napoleónica (columna de ataque)",
+   "en": [
+    16.7525,
+    49.1182
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-napoleonica",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "c3179491",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Infantería napoleónica (columna de ataque)",
+   "en": [
+    16.7725,
+    49.1182
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-napoleonica",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "27ee29db",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Coraceros franceses (1815)",
+   "en": [
+    16.7885,
+    49.12072
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "coraceros",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "b39a691e",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    16.7425,
+    49.12562
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "6b65522a",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    16.7825,
+    49.12562
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "e3fbefce",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "pin",
+   "nombre": "Águila napoleónica con bandera (1804)",
+   "en": [
+    16.7755,
+    49.11218
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "aguila-napoleonica",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "51b6c0be",
+   "desde": 9.05,
+   "hasta": 13.65,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "franceses · aliados: 73 000–89 000",
+   "valor": 75000,
+   "prefijo": "65.000–",
+   "sufijo": "",
+   "etiqueta": "franceses · aliados: 73 000–89 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "d4389b06",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Coalición",
+   "tipo": "ruta",
+   "nombre": "Los aliados atacan el ala derecha",
+   "puntos": [
+    [
+     16.7485,
+     49.1329
+    ],
+    [
+     16.7325,
+     49.1231
+    ],
+    [
+     16.7285,
+     49.1133
+    ]
+   ],
+   "color": "#B3362B",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "c33f88c4",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "ruta",
+   "nombre": "Soult toma Pratzen",
+   "puntos": [
+    [
+     16.7625,
+     49.12072
+    ],
+    [
+     16.7645,
+     49.13038
+    ],
+    [
+     16.7625,
+     49.1427
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "8b170e24",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    16.7625,
+    49.1506
+   ],
+   "texto": "Pratzen",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "b7cd9b29",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "bajas aliadas · francesas: ≈ 9 000",
+   "valor": 36000,
+   "prefijo": "27.000–",
+   "sufijo": "",
+   "etiqueta": "bajas aliadas · francesas: ≈ 9 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "5c2b1109",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    16.7625,
+    49.1106
+   ],
+   "texto": "12 000–20 000 prisioneros",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "9282bf24",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Francia",
+   "tipo": "zona",
+   "nombre": "Campo de Austerlitz",
+   "en": [
+    16.7625,
+    49.128
+   ],
+   "radioKm": 10,
+   "color": "#2E5E9E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "85ec2943",
+   "desde": 24.2,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Napoleón, en su cumbre",
+   "subtitulo": "Fin de la 3.ª Coalición",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta"
+  }
+ ]
+}

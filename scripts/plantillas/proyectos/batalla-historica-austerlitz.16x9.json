@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261027014553-eieh",
- "creado": "2026-10-27T01:45:53.428Z",
+ "id": "20261027023356-8dh8",
+ "creado": "2026-10-27T02:33:56.959Z",
  "nombre": "Austerlitz",
  "ancho": 1920,
  "alto": 1080,
@@ -31,7 +31,7 @@
  "esquema": 2,
  "camara": [
   {
-   "id": "aad05845",
+   "id": "80b1a0c1",
    "t": 0,
    "centro": [
     14,
@@ -45,7 +45,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "62c7a130",
+   "id": "90e3a937",
    "t": 4.99,
    "centro": [
     14,
@@ -58,7 +58,7 @@
    "vuelo": false
   },
   {
-   "id": "810ad0e0",
+   "id": "db3b66f4",
    "t": 5,
    "centro": [
     16.31036,
@@ -73,7 +73,7 @@
    "corte": true
   },
   {
-   "id": "14fde5aa",
+   "id": "e8af2962",
    "t": 8.99,
    "centro": [
     16.78844,
@@ -86,7 +86,7 @@
    "vuelo": false
   },
   {
-   "id": "c9d19f77",
+   "id": "4a635f5a",
    "t": 9,
    "centro": [
     16.7625,
@@ -101,7 +101,7 @@
    "corte": true
   },
   {
-   "id": "1aa89437",
+   "id": "3c29d67b",
    "t": 13.99,
    "centro": [
     16.7625,
@@ -114,7 +114,7 @@
    "vuelo": false
   },
   {
-   "id": "f598710b",
+   "id": "62ef5d0e",
    "t": 14,
    "centro": [
     16.7625,
@@ -129,7 +129,7 @@
    "corte": true
   },
   {
-   "id": "4ca4d3fa",
+   "id": "aeb58d99",
    "t": 18.99,
    "centro": [
     16.7625,
@@ -142,7 +142,7 @@
    "vuelo": false
   },
   {
-   "id": "f3d5b31d",
+   "id": "c2ff504c",
    "t": 19,
    "centro": [
     16.74184,
@@ -157,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "89ad3ed7",
+   "id": "ad850a1f",
    "t": 23.99,
    "centro": [
     16.78308,
@@ -170,7 +170,7 @@
    "vuelo": false
   },
   {
-   "id": "3742adb2",
+   "id": "e7b735b0",
    "t": 24,
    "centro": [
     16.4,
@@ -185,7 +185,7 @@
    "corte": true
   },
   {
-   "id": "a7103c82",
+   "id": "d06ee6f3",
    "t": 28,
    "centro": [
     16.4,
@@ -200,7 +200,7 @@
  ],
  "elementos": [
   {
-   "id": "8a7f9310",
+   "id": "43de6ca2",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -211,7 +211,7 @@
    "oculto": false
   },
   {
-   "id": "f4d07f66",
+   "id": "e57350bb",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -228,7 +228,7 @@
    "fijo": true
   },
   {
-   "id": "a9358f67",
+   "id": "e7a45ca1",
    "tipo": "pais",
    "nombre": "Imperio austríaco",
    "iso": "Imperio austríaco",
@@ -244,7 +244,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "7cb588b7",
+   "id": "6c52f48c",
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
@@ -260,7 +260,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "9edb3629",
+   "id": "3bac7afa",
    "tipo": "fecha",
    "nombre": "Fecha",
    "texto": "",
@@ -270,7 +270,7 @@
    "oculto": false
   },
   {
-   "id": "d04d13e9",
+   "id": "24af97cc",
    "tipo": "leyenda",
    "nombre": "Leyenda",
    "desde": 0,
@@ -279,7 +279,7 @@
    "oculto": false
   },
   {
-   "id": "8166f968",
+   "id": "30353215",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -290,7 +290,7 @@
    "oculto": false
   },
   {
-   "id": "42cc6fdd",
+   "id": "4259e1de",
    "tipo": "epoca",
    "nombre": "Época 1805",
    "anio": 1805,
@@ -301,7 +301,7 @@
    "oculto": false
   },
   {
-   "id": "3165b4dc",
+   "id": "9109c55c",
    "tipo": "pais",
    "nombre": "Francia",
    "iso": "Francia",
@@ -318,7 +318,7 @@
    "fijo": true
   },
   {
-   "id": "b84e96f1",
+   "id": "219f7473",
    "tipo": "pais",
    "nombre": "Imperio austríaco",
    "iso": "Imperio austríaco",
@@ -334,7 +334,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "f2a10abe",
+   "id": "a7f1655c",
    "tipo": "pais",
    "nombre": "Imperio ruso",
    "iso": "Imperio ruso",
@@ -350,7 +350,7 @@
    "bando": "Coalición"
   },
   {
-   "id": "4b9081f0",
+   "id": "166c4472",
    "desde": 0,
    "hasta": 4.9,
    "oculto": false,
@@ -364,7 +364,7 @@
    "lectura": "titulo"
   },
   {
-   "id": "8d2f2fce",
+   "id": "36e35359",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -382,7 +382,7 @@
    "fundido": 0.3
   },
   {
-   "id": "b6a8f580",
+   "id": "9a709567",
    "desde": 5.05,
    "hasta": 9,
    "oculto": false,
@@ -408,7 +408,7 @@
    "estilo": "linea"
   },
   {
-   "id": "fd0355bb",
+   "id": "2595e8c8",
    "desde": 5.3,
    "hasta": 9,
    "oculto": false,
@@ -427,7 +427,7 @@
    "fundido": 0.4
   },
   {
-   "id": "969a84ca",
+   "id": "e2acb920",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -450,7 +450,7 @@
    "rumbo": 180
   },
   {
-   "id": "58626cd1",
+   "id": "d4239047",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -473,7 +473,7 @@
    "rumbo": 180
   },
   {
-   "id": "c993af57",
+   "id": "689161ef",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -496,7 +496,7 @@
    "rumbo": 180
   },
   {
-   "id": "4820dbde",
+   "id": "71b02390",
    "desde": 9.1,
    "hasta": 24,
    "oculto": false,
@@ -519,7 +519,7 @@
    "rumbo": 180
   },
   {
-   "id": "57a6055e",
+   "id": "92f4dcdc",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -542,7 +542,7 @@
    "rumbo": 0
   },
   {
-   "id": "d1bc64b9",
+   "id": "c3179491",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -565,7 +565,7 @@
    "rumbo": 0
   },
   {
-   "id": "fbeb986a",
+   "id": "27ee29db",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -588,7 +588,7 @@
    "rumbo": 0
   },
   {
-   "id": "f565fc13",
+   "id": "b39a691e",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -611,7 +611,7 @@
    "rumbo": 0
   },
   {
-   "id": "2e35d7ba",
+   "id": "6b65522a",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -634,7 +634,7 @@
    "rumbo": 0
   },
   {
-   "id": "de509044",
+   "id": "e3fbefce",
    "desde": 9.3,
    "hasta": 24,
    "oculto": false,
@@ -657,7 +657,7 @@
    "rumbo": 0
   },
   {
-   "id": "b9aaaa3a",
+   "id": "51b6c0be",
    "desde": 9.05,
    "hasta": 13.65,
    "oculto": false,
@@ -675,7 +675,7 @@
    "fundido": 0.4
   },
   {
-   "id": "772dcb1e",
+   "id": "d4389b06",
    "desde": 14.1,
    "hasta": 24,
    "oculto": false,
@@ -707,7 +707,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "d08bc3ea",
+   "id": "c33f88c4",
    "desde": 14.3,
    "hasta": 24,
    "oculto": false,
@@ -739,7 +739,7 @@
    "anchoKm": 0.12
   },
   {
-   "id": "dc6c9197",
+   "id": "8b170e24",
    "desde": 14.4,
    "hasta": 18.8,
    "oculto": false,
@@ -758,7 +758,7 @@
    "fundido": 0.4
   },
   {
-   "id": "2ccb84b8",
+   "id": "b7cd9b29",
    "desde": 19.2,
    "hasta": 23.6,
    "oculto": false,
@@ -776,7 +776,7 @@
    "fundido": 0.4
   },
   {
-   "id": "c49d015e",
+   "id": "5c2b1109",
    "desde": 19.6,
    "hasta": 23.6,
    "oculto": false,
@@ -786,7 +786,7 @@
     16.7625,
     49.1106
    ],
-   "texto": "12 000–20 000 prisioneros aliados",
+   "texto": "12 000–20 000 prisioneros",
    "tamano": 26,
    "color": "#3E362F",
    "mayusculas": true,
@@ -795,7 +795,7 @@
    "fundido": 0.4
   },
   {
-   "id": "28054372",
+   "id": "9282bf24",
    "desde": 24.05,
    "hasta": 28,
    "oculto": false,
@@ -813,14 +813,14 @@
    "fundido": 0.5
   },
   {
-   "id": "7962651c",
+   "id": "85ec2943",
    "desde": 24.2,
    "hasta": 28,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
    "texto": "Napoleón, en su cumbre",
-   "subtitulo": "Fin de la Tercera Coalición",
+   "subtitulo": "Fin de la 3.ª Coalición",
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
