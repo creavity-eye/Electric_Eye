@@ -304,7 +304,7 @@ export function aplicarLugar(p, b) {
     for (const k of p.camara.filter((x) => x.t >= 5 && x.t < kFin.t)) {
       if (k.zoom > SITUACION) Object.assign(k, {zoom: SITUACION, centro: [...b.campo]});
     }
-    Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.6).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
+    Object.assign(kFin, {centro: [...k9.centro], zoom: +(k9.zoom - 1.2).toFixed(3), rumbo: k9.rumbo ?? 0, inclinacion: k9.inclinacion});
     p.camara = p.camara.map((k) => JSON.parse(JSON.stringify(k))).sort((a, c) => a.t - c.t);
   }
   // En el acercamiento (7,6–9 s) el mapa del año pierde el relleno de los bandos: si no, el plano acababa en un rojo
