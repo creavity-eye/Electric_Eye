@@ -516,3 +516,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 ## Documentos que todas las ramas tocan (27-10)
 - Síntoma: casi todas las fusiones fallaban por conflicto en docs/APRENDIZAJES.md (cada rama añade su lección al final).
 - Arreglo general: `.gitattributes` con `merge=union` para APRENDIZAJES, ROADMAP, cola y consumo: git une ambas versiones sin conflicto.
+
+## La puerta debe deshacer ante CUALQUIER fallo (27-10)
+- Síntoma: un paso intermedio de scripts/noche/fusionar.sh (generar-tabla-catalogo3d) falló y, con `set -e`, el script salió sin llamar a `deshacer`: main local quedó con la fusión a medias.
+- Arreglo: `trap 'deshacer …' ERR` justo después de definir `deshacer`, así todo error inesperado deja main como estaba.
