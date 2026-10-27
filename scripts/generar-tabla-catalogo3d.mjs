@@ -28,6 +28,8 @@ const FAMILIAS = [
   ['Defensa antiaérea', ['arsenal-aereo-detalle-defensa.jpg', 'cupula-de-hierro.jpg'], 'Lanzadores y radares de defensa antiaérea y antimisil.'],
   ['Ejércitos de época: Antigüedad', ['ejercitos-tierra.jpg', 'ejercitos-mar.jpg'], 'Formaciones, carros, elefantes, máquinas y barcos de la Antigüedad; se tiñen con el color del bando. Las formaciones son fragmentos representativos (la nota dice cuántos hombres).'],
   ['Ejércitos de época: Edad Media', ['ejercitos-bandos.jpg'], 'Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; color del bando.'],
+  ['Ferrocarriles históricos 1804–1846', ['ferrocarriles-piezas.jpg'], 'Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804–1846, cada una con su periodo y su referencia de museo o Commons.'],
+  ['Ferrocarriles históricos 1846–1900', ['ferrocarriles-piezas.jpg'], 'Infraestructura ferroviaria de 1846–1900 (p. ej. viaducto del Göltzschtal, 1851), con periodo y referencia.'],
   ['Ejércitos de época: Edad Moderna', ['ejercitos-flechas.jpg'], 'Tercios, mosqueteros, cañón Gribeauval, galeón, navío de línea e infantería napoleónica; color del bando.'],
   ['Estandartes de época', ['ejercitos-estandartes.jpg'], 'SPQR, cuervo vikingo, pendón medieval, cruz de Borgoña y águila napoleónica, como fichas sobre el mapa.'],
   ['Genéricas (color del bando)', ['catalogo-3d.jpg'], 'Piezas de siempre, pintadas con el color del bando; ceden ante una pieza de país con el mismo nombre.'],

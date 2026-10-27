@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **624 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **644 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -27,6 +27,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Defensa antiaérea](#defensa-antiaérea) | 32 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
+| [Ferrocarriles históricos 1804–1846](#ferrocarriles-históricos-18041846) | 19 |
+| [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 1 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
 | [Estandartes de época](#estandartes-de-época) | 5 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
@@ -43,7 +45,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **624** |
+| **Total** | **644** |
 
 ## Aviones
 
@@ -497,6 +499,44 @@ Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; col
 | Drakkar vikingo (Skuldelev 2)<br><sub>Skuldelev 2 (Museo de Barcos Vikingos de Roskilde): ≈ 30 × 3,8 m, 60 remos. La cabeza de dragón y la vela a franjas son reconstrucciones (inciertas).</sub> | `drakkar` | Dinamarca | — | 30 × 3,8 × 13,2 |
 | Coca hanseática (coca de Bremen)<br><sub>Coca de Bremen de 1380 (Deutsches Schiffahrtsmuseum): 23,27 × 7,62 m, puntal 4,26 m. Mástil ≈ 25 m (réplica Ubena von Bremen; incierto ±10 %).</sub> | `coca` | Alemania | — | 23,3 × 7,6 × 27 |
 | Muro de escudos anglosajón (Hastings, 1066)<br><sub>Fragmento de 12 × 4 a ≈ 0,6 m por hombre (escudos de 0,8–0,9 m solapados; separación incierta ±20 %): huscarles con cota de malla, casco de nasal, escudo redondo o de cometa y hacha danesa en la primera fila, el fyrd con lanza detrás (Tapiz de Bayeux, escenas 51–52). El dragón de Wessex, como en el Tapiz.</sub> | `muro-de-escudos` | Reino Unido | — | 5,6 × 8 × 3,4 |
+
+## Ferrocarriles históricos 1804–1846
+
+<p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1804–1846" width="100%"></p>
+
+Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804–1846, cada una con su periodo y su referencia de museo o Commons. 19 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Locomotora de Penydarren (Trevithick, 1804) | `loco-penydarren-1804` | Reino Unido | Reino Unido | 4,8 × 2,3 × 3,9 |
+| Puffing Billy (Hedley, 1813) | `loco-puffing-billy-1813` | Reino Unido | Reino Unido | 4,9 × 1,9 × 4,3 |
+| Locomotion No. 1 (1825) | `loco-locomotion-1825` | Reino Unido | Reino Unido | 4 × 1,85 × 4 |
+| Rocket (Stephenson, 1829) | `loco-rocket-1829` | Reino Unido | Reino Unido | 6,6 × 1,9 × 4,6 |
+| Planet (Stephenson, 1830) | `loco-planet-1830` | Reino Unido | Reino Unido | 4,4 × 1,9 × 3,7 |
+| John Bull (1831) | `loco-john-bull-1831` | Estados Unidos | Estados Unidos | 5,9 × 2 × 3,8 |
+| DeWitt Clinton (1831) | `loco-dewitt-clinton-1831` | Estados Unidos | Estados Unidos | 3,6 × 1,9 × 4,5 |
+| Best Friend of Charleston (1830) | `loco-best-friend-1830` | Estados Unidos | Estados Unidos | 4,5 × 1,8 × 4,1 |
+| Adler (Núremberg–Fürth, 1835) | `loco-adler-1835` | Alemania | Alemania | 7,62 × 1,9 × 3,9 |
+| Vagón de carbón «chaldron» (S&DR, 1825) | `vagon-chaldron-1825` | Reino Unido | Reino Unido | 2,7 × 1,45 × 2,2 |
+| Coche diligencia del Mohawk & Hudson (1831) | `coche-diligencia-mohawk-1831` | Estados Unidos | Estados Unidos | 3 × 1,6 × 2,2 |
+| Vía de placas de fundición (tranvía, 1804) | `via-placas-1804` | Reino Unido | Reino Unido | 6 × 3,2 × 0,5 |
+| Vía de 1825–1835: carril de vientre de pez sobre bloques de piedra | `via-vientre-pez-1825` | Reino Unido | Reino Unido | 6 × 3,2 × 0,5 |
+| Vía de 1838–1860: carril de doble cabeza en cojinetes sobre traviesas de madera | `via-doble-cabeza-1840` | Reino Unido | Reino Unido | 6 × 3,2 × 0,5 |
+| Puente del Skerne (1825) | `puente-skerne-1825` | Reino Unido | Reino Unido | 24 × 7,5 × 9,2 |
+| Viaducto de Sankey (1830) | `viaducto-sankey-1830` | Reino Unido | Reino Unido | 181 × 8,5 × 22,5 |
+| Trinchera de Olive Mount (1830) | `trinchera-olive-mount-1830` | Reino Unido | Reino Unido | 60 × 24 × 21 |
+| Estación de Liverpool Road (Mánchester, 1830) | `estacion-liverpool-road-1830` | Reino Unido | Reino Unido | 50 × 22 × 14 |
+| Viaducto Thomas (B&O, 1835) | `viaducto-thomas-1835` | Estados Unidos | Estados Unidos | 186,5 × 9 × 19,5 |
+
+## Ferrocarriles históricos 1846–1900
+
+<p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1846–1900" width="100%"></p>
+
+Infraestructura ferroviaria de 1846–1900 (p. ej. viaducto del Göltzschtal, 1851), con periodo y referencia. 1 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Viaducto del Göltzschtal (1851) | `viaducto-goltzschtal-1851` | Alemania | Alemania | 574 × 10 × 80 |
 
 ## Ejércitos de época: Edad Moderna
 
