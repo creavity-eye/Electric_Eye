@@ -4,13 +4,19 @@
 //  · un tramo de public/data/ferrocarriles/*.geojson no tiene año, fuente de la fecha, url, geometría y licencia (los
 //    británicos, además, fecha completa AAAA-MM-DD);
 //  · un escenario usa una pieza ferroviaria fuera de su periodo (anacronismo): el año es el `anio` del elemento o, sin él,
-//    el de la última {tipo: 'epoca'} anterior a su `desde`; sin año alguno, también falla.
+//    el de la última {tipo: 'epoca'} anterior a su `desde`; sin año alguno, también falla;
+//  · un hito de hitos-mundo.json no tiene fecha comprobable y fuente con url, o un HUECO (dibujar: false) sale en un escenario;
+//  · «El ferrocarril de 1825 a hoy» no llega a 2026 (16:9 y 9:16), filtra por año la red actual (que no tiene fechas) o
+//    enseña alta velocidad de un año posterior a su época;
+//  · los escenarios de ferrocarril (16:9 y 9:16) en inglés (src/textos-video.ts) dejan texto de pantalla en español, o en
+//    español dejan inglés suelto; o una pieza ferroviaria no tiene nombre inglés (src/catalogo3d-en.json).
 // Uso: node scripts/prueba-ferrocarriles.mjs
 import {build} from 'esbuild';
 import {existsSync, mkdtempSync, readFileSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {proyectoEnIngles} from '../src/textos-video.ts';
 
 const RAIZ = new URL('..', import.meta.url).pathname;
 const fallos = [];
@@ -85,6 +91,77 @@ const control = fallos.filter((f) => f.startsWith('escenario _control'));
 if (control.length !== 2) mal(`el control de anacronismos no falla como debe (${control.length} de 2)`);
 fallos.splice(0, fallos.length, ...fallos.filter((f) => !f.startsWith('escenario _control')));
 console.log(`Usos de piezas ferroviarias en escenarios: ${usos - 2} (control de anacronismo: ${control.length}/2 detectados)`);
+
+
+// 4. Hitos mundiales: fecha y fuente; los HUECO no se dibujan en ningún escenario.
+const H = JSON.parse(readFileSync(join(dl, 'hitos-mundo.json'), 'utf8')).hitos;
+const huecos = [];
+for (const h of H) {
+  if (h.dibujar === false) { huecos.push(h); continue; }
+  if (!/^\d{4}(-\d{2}-\d{2})?$/.test(h.fecha ?? '')) mal(`hito ${h.id}: fecha «${h.fecha}» no válida`);
+  if (!h.fuente || !/^https:\/\//.test(h.url ?? '')) mal(`hito ${h.id}: sin fuente con url`);
+  if (!h.verificacion) mal(`hito ${h.id}: sin nota de verificación`);
+  if (!h.nombre_en) mal(`hito ${h.id}: sin nombre_en`);
+}
+for (const e of ESCENARIOS.filter((x) => x.id.startsWith('ferrocarril'))) for (const h of huecos) for (const el of e.elementos) {
+  const cerca = (a, b) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3;
+  if (el.tipo === 'pin' && cerca(el.en, h.en)) mal(`escenario ${e.id}: dibuja el HUECO ${h.id}`);
+}
+console.log(`Hitos: ${H.length} (${huecos.length} HUECO sin dibujar)`);
+
+// 5. «De 1825 a hoy» llega a 2026 y la red actual va sin fechas.
+const catalogo = JSON.parse(readFileSync(join(RAIZ, 'public/data/tematicas/catalogo.json'), 'utf8'));
+const red = catalogo.find((c) => c.id === 'ferrocarriles-red-actual');
+if (!red || red.campos?.anio || !/sin fecha/.test(red.nombre)) mal('capa ferrocarriles-red-actual: falta, tiene año o no dice «sin fecha»');
+const hoy = ESCENARIOS.find((e) => e.id === 'ferrocarril-1825-hoy');
+const epocasHoy = hoy.elementos.filter((x) => x.tipo === 'epoca').sort((a, b) => a.desde - b.desde);
+if (epocasHoy.at(-1)?.anio !== 2026) mal('ferrocarril-1825-hoy: la última época no es 2026');
+for (const el of hoy.elementos.filter((x) => x.tipo === 'capa')) {
+  const anio = epocasHoy.filter((x) => x.desde <= el.desde).at(-1)?.anio;
+  if (el.capa === 'ferrocarriles-red-actual' && el.filtro?.hasta != null) mal('ferrocarril-1825-hoy: la red actual no tiene fechas, no se filtra por año');
+  if (el.capa === 'ferrocarriles' ) mal('ferrocarril-1825-hoy: usa la capa «ferrocarriles» sin el rótulo «sin fecha»');
+  if (el.filtro?.hasta != null && anio != null && el.filtro.hasta > anio) mal(`ferrocarril-1825-hoy: ${el.capa} hasta ${el.filtro.hasta} en la época ${anio}`);
+}
+for (const f of ['16x9', '9x16']) {
+  const pr = JSON.parse(readFileSync(join(RAIZ, `public/escenarios/ferrocarril-1825-hoy.${f}.json`), 'utf8'));
+  const ep = pr.elementos.filter((x) => x.tipo === 'epoca').map((x) => x.anio);
+  const dur = pr.duracion ?? Math.max(...pr.elementos.map((x) => x.hasta ?? 0));
+  if (Math.max(...ep) !== 2026) mal(`ferrocarril-1825-hoy ${f}: no llega a 2026`);
+  if (!pr.elementos.some((x) => x.tipo === 'capa' && x.capa === 'ferrocarriles-alta-velocidad')) mal(`ferrocarril-1825-hoy ${f}: sin alta velocidad`);
+  if (!(dur >= 70)) mal(`ferrocarril-1825-hoy ${f}: dura ${dur} s`);
+}
+
+// 6. Idiomas: texto de pantalla de los escenarios de ferrocarril en inglés y en español.
+const tabla = JSON.parse(readFileSync(join(RAIZ, 'public/escenarios/textos-en.json'), 'utf8'));
+const CAMPOS = new Set(['texto', 'subtitulo', 'nombre', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad', 'prefijo', 'sufijo', 'bando']);
+const ESPAÑOL = /[ñ¿¡áéíóú]|ción\b|\b(de|del|la|las|el|los|con|para|por|que|sin|y|desde|hasta|fuente|fronteras|época|fecha|red actual|alta|velocidad|puente|viaducto|línea|vía|solo|hito|trazado|cita|año|serie|eléctrica|diésel)\b/i;
+const INGLÉS = /\b(the|and|of|from|since|source|borders|era|date|network|current|high-speed|bridge|line|only|milestone|route|undated|citation|official)\b/i;
+const PROPIOS = [/Natural Earth/g, /historical-basemaps/g, /Metropolitan Railway/g, /Farringdon Street/g, /Bishop’s Road/g, /Canadian Pacific/g, /Central Pacific/g,
+  /Best Friend of Charleston/g, /Railway Regulation \(Gauge\) Act/g, /Liverpool Road/g, /Olive Mount/g, /Stockton (&|and) Darlington/g, /Stirling Single/g,
+  /Puffing Billy/g, /Locomotion No\. 1/g, /John Bull/g, /DeWitt Clinton/g, /Mohawk & Hudson/g, /Shin-Ōsaka/g, /Tōkaidō/g, /Göltzsch(tal)?/g, /Fürth/g, /Núremberg/g,
+  /Jabárovsk/g, /París/g, /Pekín/g, /Seúl/g, /Daegu/g, /Tianjin/g, /Shanghái/g, /Seúl/g, /Sevilla/g, /Eurotúnel/g, /San Gotardo/g, /Sud-Est/g, /Waterloo/g, /Mánchester/g, /Liverpool/g];
+const limpiar = (t) => PROPIOS.reduce((x, re) => x.replace(re, ' '), String(t));
+const textos = (o, out = []) => {
+  if (Array.isArray(o)) o.forEach((x) => textos(x, out));
+  else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) {
+    if (['narracion', 'id', 'opciones'].includes(k)) continue;
+    if (typeof v === 'string' && CAMPOS.has(k) && v.trim()) out.push(v); else textos(v, out);
+  }
+  return out;
+};
+let revisados = 0;
+for (const id of ['ferrocarril-1804-1846', 'ferrocarril-1825-hoy']) for (const f of ['16x9', '9x16']) {
+  const es = JSON.parse(readFileSync(join(RAIZ, `public/escenarios/${id}.${f}.json`), 'utf8'));
+  const en = proyectoEnIngles(es, tabla);
+  if (en.opciones?.idioma !== 'en') mal(`${id} ${f}: la versión inglesa no lleva opciones.idioma 'en'`);
+  for (const t of textos(en)) { revisados++; if (ESPAÑOL.test(limpiar(t))) mal(`${id} ${f} EN: texto en español «${t}»`); }
+  for (const t of textos(es)) { revisados++; if (INGLÉS.test(limpiar(t))) mal(`${id} ${f} ES: inglés suelto «${t}»`); }
+}
+// Control: una frase española sin traducir tiene que salir como fallo.
+if (!ESPAÑOL.test(limpiar('Red actual sin fecha')) || !INGLÉS.test(limpiar('Current network, undated'))) mal('el control de idiomas no detecta lo que debe');
+const en3d = JSON.parse(readFileSync(join(RAIZ, 'src/catalogo3d-en.json'), 'utf8'));
+for (const [k, p] of Object.entries(F)) if (en3d[k] !== p.nombre_en) mal(`pieza ${k}: src/catalogo3d-en.json no tiene su nombre inglés («${en3d[k]}»)`);
+console.log(`Idiomas: ${revisados} textos de pantalla revisados en ES y EN (4 proyectos × 2 idiomas)`);
 
 if (fallos.length) {
   console.log(`\nFALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);

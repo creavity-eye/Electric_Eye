@@ -7,7 +7,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 55,
+ "duracion": 73,
  "estilo": "atlas",
  "opciones": {
   "relieve": true,
@@ -29,7 +29,7 @@
   "idioma": "es",
   "archivo": 0.35
  },
- "fuente": "Fronteras: historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · Natural Earth 10m railroads",
+ "fuente": "Fronteras: historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · OSM + fecha oficial, ODbL · Natural Earth",
  "preset": null,
  "marca": null,
  "camara": [
@@ -66,7 +66,7 @@
     12.2,
     50.6
    ],
-   "zoom": 6.44,
+   "zoom": 6.5,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "lineal",
@@ -75,20 +75,47 @@
   },
   {
    "id": "k3",
-   "t": 12.99,
+   "t": 11.99,
    "centro": [
     12.2,
     50.6
    ],
    "zoom": 6.799,
-   "rumbo": -4.49,
+   "rumbo": -3.74,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
    "id": "k4",
-   "t": 13,
+   "t": 12,
+   "centro": [
+    -0.14,
+    51.5
+   ],
+   "zoom": 8,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 16.99,
+   "centro": [
+    -0.14,
+    51.5
+   ],
+   "zoom": 8.225,
+   "rumbo": -3.74,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 17,
    "centro": [
     -96,
     39
@@ -101,21 +128,48 @@
    "corte": true
   },
   {
-   "id": "k5",
-   "t": 17.99,
+   "id": "k7",
+   "t": 22.99,
    "centro": [
     -96,
     39
    ],
-   "zoom": 3.725,
+   "zoom": 3.77,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 23,
+   "centro": [
+    -104,
+    45
+   ],
+   "zoom": 3.1,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 27.99,
+   "centro": [
+    -104,
+    45
+   ],
+   "zoom": 3.325,
    "rumbo": -3.74,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "k6",
-   "t": 18,
+   "id": "k10",
+   "t": 28,
    "centro": [
     -95,
     39
@@ -128,21 +182,21 @@
    "corte": true
   },
   {
-   "id": "k7",
-   "t": 22.99,
+   "id": "k11",
+   "t": 31.99,
    "centro": [
     -95,
     39
    ],
-   "zoom": 3.125,
-   "rumbo": 11.26,
+   "zoom": 3.08,
+   "rumbo": 12.01,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "k8",
-   "t": 23,
+   "id": "k12",
+   "t": 32,
    "centro": [
     120,
     52
@@ -155,21 +209,21 @@
    "corte": true
   },
   {
-   "id": "k9",
-   "t": 28.99,
+   "id": "k13",
+   "t": 36.99,
    "centro": [
     120,
     52
    ],
-   "zoom": 3.57,
-   "rumbo": -4.49,
+   "zoom": 3.525,
+   "rumbo": -3.74,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "k10",
-   "t": 29,
+   "id": "k14",
+   "t": 37,
    "centro": [
     137.5,
     35.3
@@ -182,8 +236,8 @@
    "corte": true
   },
   {
-   "id": "k11",
-   "t": 34.99,
+   "id": "k15",
+   "t": 42.99,
    "centro": [
     137.5,
     35.3
@@ -195,8 +249,8 @@
    "vuelo": false
   },
   {
-   "id": "k12",
-   "t": 35,
+   "id": "k16",
+   "t": 43,
    "centro": [
     3.6,
     47.3
@@ -209,26 +263,26 @@
    "corte": true
   },
   {
-   "id": "k13",
-   "t": 40.99,
+   "id": "k17",
+   "t": 47.99,
    "centro": [
     3.6,
     47.3
    ],
-   "zoom": 6.27,
-   "rumbo": -4.49,
+   "zoom": 6.225,
+   "rumbo": -3.74,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "k14",
-   "t": 41,
+   "id": "k18",
+   "t": 48,
    "centro": [
-    116.8,
-    39.5
+    1.5,
+    44.5
    ],
-   "zoom": 7,
+   "zoom": 4.4,
    "rumbo": 0,
    "inclinacion": 58,
    "curva": "lineal",
@@ -236,24 +290,24 @@
    "corte": true
   },
   {
-   "id": "k15",
-   "t": 46.99,
+   "id": "k19",
+   "t": 54.99,
    "centro": [
-    116.8,
-    39.5
+    1.5,
+    44.5
    ],
-   "zoom": 7.27,
-   "rumbo": -4.49,
+   "zoom": 4.715,
+   "rumbo": -5.24,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
   },
   {
-   "id": "k16",
-   "t": 47,
+   "id": "k20",
+   "t": 55,
    "centro": [
-    12,
-    49
+    121,
+    32
    ],
    "zoom": 4,
    "rumbo": 0,
@@ -263,14 +317,68 @@
    "corte": true
   },
   {
-   "id": "k17",
-   "t": 54,
+   "id": "k21",
+   "t": 61.99,
    "centro": [
-    12,
-    49
+    121,
+    32
    ],
-   "zoom": 3.6,
-   "rumbo": 5.25,
+   "zoom": 4.315,
+   "rumbo": -5.24,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k22",
+   "t": 62,
+   "centro": [
+    20,
+    42
+   ],
+   "zoom": 2.8,
+   "rumbo": -10,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k23",
+   "t": 65.99,
+   "centro": [
+    20,
+    42
+   ],
+   "zoom": 2.92,
+   "rumbo": -7.61,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k24",
+   "t": 66,
+   "centro": [
+    112,
+    33
+   ],
+   "zoom": 3.2,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k25",
+   "t": 72,
+   "centro": [
+    112,
+    33
+   ],
+   "zoom": 3.47,
+   "rumbo": -4.5,
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false
@@ -322,7 +430,7 @@
   {
    "id": "e018m",
    "desde": 7,
-   "hasta": 13,
+   "hasta": 12,
    "oculto": false,
    "tipo": "fecha",
    "nombre": "Fecha 1851",
@@ -331,8 +439,18 @@
   },
   {
    "id": "e018n",
-   "desde": 13,
-   "hasta": 18,
+   "desde": 12,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1863",
+   "texto": "1863",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018o",
+   "desde": 17,
+   "hasta": 23,
    "oculto": false,
    "tipo": "fecha",
    "nombre": "Fecha 1850–1869",
@@ -340,19 +458,29 @@
    "fundido": 0.25
   },
   {
-   "id": "e018o",
-   "desde": 18,
-   "hasta": 23,
+   "id": "e018p",
+   "desde": 23,
+   "hasta": 28,
    "oculto": false,
    "tipo": "fecha",
-   "nombre": "Fecha 1880–1911",
-   "texto": "1880–1911",
+   "nombre": "Fecha 1885",
+   "texto": "1885",
    "fundido": 0.25
   },
   {
-   "id": "e018p",
-   "desde": 23,
-   "hasta": 29,
+   "id": "e018q",
+   "desde": 28,
+   "hasta": 32,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1911",
+   "texto": "1911",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018r",
+   "desde": 32,
+   "hasta": 37,
    "oculto": false,
    "tipo": "fecha",
    "nombre": "Fecha 1916",
@@ -360,9 +488,9 @@
    "fundido": 0.25
   },
   {
-   "id": "e018q",
-   "desde": 29,
-   "hasta": 35,
+   "id": "e018s",
+   "desde": 37,
+   "hasta": 43,
    "oculto": false,
    "tipo": "fecha",
    "nombre": "Fecha 1964",
@@ -370,9 +498,9 @@
    "fundido": 0.25
   },
   {
-   "id": "e018r",
-   "desde": 35,
-   "hasta": 41,
+   "id": "e018t",
+   "desde": 43,
+   "hasta": 48,
    "oculto": false,
    "tipo": "fecha",
    "nombre": "Fecha 1981",
@@ -380,27 +508,77 @@
    "fundido": 0.25
   },
   {
-   "id": "e018s",
-   "desde": 41,
-   "hasta": 47,
-   "oculto": false,
-   "tipo": "fecha",
-   "nombre": "Fecha 2008",
-   "texto": "2008",
-   "fundido": 0.25
-  },
-  {
-   "id": "e018t",
-   "desde": 47,
-   "hasta": 54,
-   "oculto": false,
-   "tipo": "fecha",
-   "nombre": "Fecha HOY",
-   "texto": "HOY",
-   "fundido": 0.25
-  },
-  {
    "id": "e018u",
+   "desde": 48,
+   "hasta": 50.5,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1992",
+   "texto": "1992",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018v",
+   "desde": 50.5,
+   "hasta": 53,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1994",
+   "texto": "1994",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018w",
+   "desde": 53,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2016",
+   "texto": "2016",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018x",
+   "desde": 55,
+   "hasta": 57.5,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2004",
+   "texto": "2004",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018y",
+   "desde": 57.5,
+   "hasta": 59.5,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2007",
+   "texto": "2007",
+   "fundido": 0.25
+  },
+  {
+   "id": "e018z",
+   "desde": 59.5,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2011",
+   "texto": "2011",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0190",
+   "desde": 62,
+   "hasta": 72,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 2026",
+   "texto": "2026",
+   "fundido": 0.25
+  },
+  {
+   "id": "e0191",
    "desde": 0.8,
    "hasta": 7,
    "oculto": false,
@@ -424,7 +602,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e018v",
+   "id": "e0192",
    "desde": 2,
    "hasta": 7,
    "oculto": false,
@@ -446,7 +624,7 @@
    "rumbo": 100
   },
   {
-   "id": "e018w",
+   "id": "e0193",
    "desde": 7,
    "hasta": null,
    "oculto": false,
@@ -457,9 +635,9 @@
    "fronteras": 1815
   },
   {
-   "id": "e018x",
+   "id": "e0194",
    "desde": 7.6,
-   "hasta": 13,
+   "hasta": 12,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Viaducto del Göltzschtal (1851)",
@@ -479,9 +657,9 @@
    "rumbo": 20
   },
   {
-   "id": "e018y",
+   "id": "e0195",
    "desde": 8,
-   "hasta": 13,
+   "hasta": 12,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Göltzschtal · 1851",
@@ -498,8 +676,72 @@
    "fundido": 0.4
   },
   {
-   "id": "e018z",
-   "desde": 13,
+   "id": "e0196",
+   "desde": 12,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1863",
+   "anio": 1863,
+   "fundido": 1.5,
+   "fronteras": 1815
+  },
+  {
+   "id": "e0197",
+   "desde": 12.5,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Paddington–Farringdon",
+   "en": [
+    -0.1769,
+    51.5154
+   ],
+   "texto": "Paddington–Farringdon",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0198",
+   "desde": 12.8,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "",
+   "en": [
+    -0.105,
+    51.5203
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0199",
+   "desde": 13.2,
+   "hasta": 17,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Metropolitan Railway · 10 ene. 1863",
+   "en": [
+    -0.14,
+    51.36
+   ],
+   "texto": "Metropolitan Railway · 10 ene. 1863",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019a",
+   "desde": 17,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
@@ -509,9 +751,9 @@
    "fronteras": 1880
   },
   {
-   "id": "e0190",
-   "desde": 13.2,
-   "hasta": 15,
+   "id": "e019b",
+   "desde": 17.2,
+   "hasta": 19,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
@@ -530,9 +772,9 @@
    "fundido": 0.6
   },
   {
-   "id": "e0191",
-   "desde": 15,
-   "hasta": 17,
+   "id": "e019c",
+   "desde": 19,
+   "hasta": 21,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
@@ -551,9 +793,9 @@
    "fundido": 0.6
   },
   {
-   "id": "e0192",
-   "desde": 17,
-   "hasta": 18,
+   "id": "e019d",
+   "desde": 21,
+   "hasta": 23,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
@@ -572,9 +814,9 @@
    "fundido": 0.6
   },
   {
-   "id": "e0193",
-   "desde": 13.05,
-   "hasta": 15.55,
+   "id": "e019e",
+   "desde": 17.05,
+   "hasta": 19.55,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Promontory Summit · 10 may. 1869",
@@ -589,8 +831,98 @@
    "fundido": 0.3
   },
   {
-   "id": "e0194",
-   "desde": 18,
+   "id": "e019f",
+   "desde": 20.8,
+   "hasta": 23,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Jupiter (Central Pacific nº 60, 1868)",
+   "en": [
+    -108.5,
+    41.2
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-jupiter-1868",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 270
+  },
+  {
+   "id": "e019g",
+   "desde": 23,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1885",
+   "anio": 1885,
+   "fundido": 1.5,
+   "fronteras": 1880
+  },
+  {
+   "id": "e019h",
+   "desde": 23,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+   "capa": "ferrocarriles-eeuu-1826-1911",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1885
+   },
+   "estilo": {
+    "grosor": 1.6
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "J. Atack, cita del autor",
+   "fundido": 0.6
+  },
+  {
+   "id": "e019i",
+   "desde": 23.6,
+   "hasta": 28,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Craigellachie · 7 nov. 1885",
+   "en": [
+    -118.63,
+    50.98
+   ],
+   "texto": "Craigellachie · 7 nov. 1885",
+   "color": "#DD2736",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e019j",
+   "desde": 23.05,
+   "hasta": 26.95,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Canadian Pacific: sin trazado libre fechado, solo el hito",
+   "en": [
+    -100,
+    54.5
+   ],
+   "texto": "Canadian Pacific: sin trazado libre fechado, solo el hito",
+   "tamano": 14,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e019k",
+   "desde": 28,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
@@ -600,30 +932,9 @@
    "fronteras": 1914
   },
   {
-   "id": "e0195",
-   "desde": 18,
-   "hasta": 20.5,
-   "oculto": false,
-   "tipo": "capa",
-   "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
-   "capa": "ferrocarriles-eeuu-1826-1911",
-   "color": "#3B2416",
-   "opacidad": 1,
-   "filtro": {
-    "hasta": 1890
-   },
-   "estilo": {
-    "grosor": 1.3
-   },
-   "revela": 1.2,
-   "direccion": 270,
-   "credito": "J. Atack, cita del autor",
-   "fundido": 0.6
-  },
-  {
-   "id": "e0196",
-   "desde": 20.5,
-   "hasta": 23,
+   "id": "e019l",
+   "desde": 28,
+   "hasta": 32,
    "oculto": false,
    "tipo": "capa",
    "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
@@ -642,8 +953,8 @@
    "fundido": 0.6
   },
   {
-   "id": "e0197",
-   "desde": 23,
+   "id": "e019m",
+   "desde": 32,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
@@ -653,9 +964,9 @@
    "fronteras": 1914
   },
   {
-   "id": "e0198",
-   "desde": 23.6,
-   "hasta": 29,
+   "id": "e019n",
+   "desde": 32.6,
+   "hasta": 37,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Jabárovsk · puente del Amur, 5 oct. 1916",
@@ -670,9 +981,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e0199",
-   "desde": 24.4,
-   "hasta": 29,
+   "id": "e019o",
+   "desde": 32.05,
+   "hasta": 35.35,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sin trazado libre fechado: solo el hito",
@@ -689,8 +1000,8 @@
    "fundido": 0.4
   },
   {
-   "id": "e019a",
-   "desde": 29,
+   "id": "e019p",
+   "desde": 37,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
@@ -700,9 +1011,30 @@
    "fronteras": 1960
   },
   {
-   "id": "e019b",
-   "desde": 29.6,
-   "hasta": 35,
+   "id": "e019q",
+   "desde": 37.4,
+   "hasta": 43,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1964
+   },
+   "estilo": {
+    "grosor": 3.4
+   },
+   "revela": 2.2,
+   "direccion": 270,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e019r",
+   "desde": 37.6,
+   "hasta": 43,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Tokio",
@@ -717,9 +1049,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e019c",
-   "desde": 29.9,
-   "hasta": 35,
+   "id": "e019s",
+   "desde": 37.9,
+   "hasta": 43,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Shin-Ōsaka",
@@ -734,9 +1066,31 @@
    "fundido": 0.3
   },
   {
-   "id": "e019d",
-   "desde": 30.4,
-   "hasta": 35,
+   "id": "e019t",
+   "desde": 38.4,
+   "hasta": 43,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Shinkansen serie 0 (1964)",
+   "en": [
+    137.2,
+    34.75
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "tren-shinkansen-serie-0-1964",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60
+  },
+  {
+   "id": "e019u",
+   "desde": 38.4,
+   "hasta": 43,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Tōkaidō Shinkansen · 1 oct. 1964",
@@ -753,8 +1107,8 @@
    "fundido": 0.4
   },
   {
-   "id": "e019e",
-   "desde": 35,
+   "id": "e019v",
+   "desde": 43,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
@@ -764,9 +1118,9 @@
    "fronteras": 1960
   },
   {
-   "id": "e019f",
-   "desde": 35.6,
-   "hasta": 41,
+   "id": "e019w",
+   "desde": 43.6,
+   "hasta": 48,
    "oculto": false,
    "tipo": "pin",
    "nombre": "París",
@@ -781,9 +1135,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e019g",
-   "desde": 35.9,
-   "hasta": 41,
+   "id": "e019x",
+   "desde": 43.9,
+   "hasta": 48,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Lyon",
@@ -798,9 +1152,31 @@
    "fundido": 0.3
   },
   {
-   "id": "e019h",
-   "desde": 36.4,
-   "hasta": 41,
+   "id": "e019y",
+   "desde": 44.2,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "TGV Sud-Est (1981)",
+   "en": [
+    3.7,
+    47.6
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "tren-tgv-sud-est-1981",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 145
+  },
+  {
+   "id": "e019z",
+   "desde": 44.4,
+   "hasta": 48,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TGV Sud-Est · 27 sept. 1981",
@@ -817,62 +1193,18 @@
    "fundido": 0.4
   },
   {
-   "id": "e019i",
-   "desde": 41,
-   "hasta": null,
-   "oculto": false,
-   "tipo": "epoca",
-   "nombre": "Época 2008",
-   "anio": 2008,
-   "fundido": 1.5
-  },
-  {
-   "id": "e019j",
-   "desde": 41.6,
-   "hasta": 47,
-   "oculto": false,
-   "tipo": "pin",
-   "nombre": "Pekín",
-   "en": [
-    116.379,
-    39.865
-   ],
-   "texto": "Pekín",
-   "color": "#DD2736",
-   "estilo": "punto",
-   "etiqueta": "papel",
-   "fundido": 0.3
-  },
-  {
-   "id": "e019k",
-   "desde": 41.9,
-   "hasta": 47,
-   "oculto": false,
-   "tipo": "pin",
-   "nombre": "Tianjin",
-   "en": [
-    117.21,
-    39.136
-   ],
-   "texto": "Tianjin",
-   "color": "#DD2736",
-   "estilo": "punto",
-   "etiqueta": "papel",
-   "fundido": 0.3
-  },
-  {
-   "id": "e019l",
-   "desde": 42.4,
-   "hasta": 47,
+   "id": "e01a0",
+   "desde": 43.05,
+   "hasta": 46.95,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Pekín–Tianjin · 1 ago. 2008",
+   "nombre": "Trazado de 1981: sin fuente oficial, solo los extremos",
    "en": [
-    116.8,
-    38.6
+    3.6,
+    46.4
    ],
-   "texto": "Pekín–Tianjin · 1 ago. 2008",
-   "tamano": 18,
+   "texto": "Trazado de 1981: sin fuente oficial, solo los extremos",
+   "tamano": 13,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": false,
@@ -880,42 +1212,417 @@
    "fundido": 0.4
   },
   {
-   "id": "e019m",
-   "desde": 47,
+   "id": "e01a1",
+   "desde": 48,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1992",
+   "anio": 1992,
+   "fundido": 1.5,
+   "fronteras": 1994
+  },
+  {
+   "id": "e01a2",
+   "desde": 48.2,
+   "hasta": 50.5,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1992
+   },
+   "estilo": {
+    "grosor": 3.4
+   },
+   "revela": 1.2,
+   "direccion": 270,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01a3",
+   "desde": 50.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1994",
+   "anio": 1994,
+   "fundido": 1.5,
+   "fronteras": 1994
+  },
+  {
+   "id": "e01a4",
+   "desde": 50.5,
+   "hasta": 53,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1994
+   },
+   "estilo": {
+    "grosor": 3.4
+   },
+   "revela": 0.8,
+   "direccion": 270,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01a5",
+   "desde": 53,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2016",
+   "anio": 2016,
+   "fundido": 1.5,
+   "fronteras": 2014
+  },
+  {
+   "id": "e01a6",
+   "desde": 53,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 2016
+   },
+   "estilo": {
+    "grosor": 3.4
+   },
+   "revela": 0.8,
+   "direccion": 270,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01a7",
+   "desde": 48.6,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Sevilla · AVE 21 abr. 1992",
+   "en": [
+    -5.975,
+    37.392
+   ],
+   "texto": "Sevilla · AVE 21 abr. 1992",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01a8",
+   "desde": 50.8,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Eurotúnel · 6 may. 1994",
+   "en": [
+    1.15,
+    51.01
+   ],
+   "texto": "Eurotúnel · 6 may. 1994",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01a9",
+   "desde": 48.05,
+   "hasta": 50.55,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "San Gotardo · 1 jun. 2016",
+   "en": [
+    8.75,
+    46.6
+   ],
+   "texto": "San Gotardo · 1 jun. 2016",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01aa",
+   "desde": 55,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2004",
+   "anio": 2004,
+   "fundido": 1.5,
+   "fronteras": 2000
+  },
+  {
+   "id": "e01ab",
+   "desde": 55.4,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "",
+   "en": [
+    126.97,
+    37.555
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01ac",
+   "desde": 55.7,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Seúl–Daegu · KTX 1 abr. 2004",
+   "en": [
+    128.628,
+    35.879
+   ],
+   "texto": "Seúl–Daegu · KTX 1 abr. 2004",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01ad",
+   "desde": 57.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2007",
+   "anio": 2007,
+   "fundido": 1.5,
+   "fronteras": 2008
+  },
+  {
+   "id": "e01ae",
+   "desde": 57.5,
+   "hasta": 59.5,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 2007
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1,
+   "direccion": 270,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01af",
+   "desde": 57.8,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "",
+   "en": [
+    116.379,
+    39.865
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01ag",
+   "desde": 58.1,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Pekín–Tianjin · 1 ago. 2008",
+   "en": [
+    117.21,
+    39.136
+   ],
+   "texto": "Pekín–Tianjin · 1 ago. 2008",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01ah",
+   "desde": 59.5,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 2011",
+   "anio": 2011,
+   "fundido": 1.5,
+   "fronteras": 2011
+  },
+  {
+   "id": "e01ai",
+   "desde": 59.5,
+   "hasta": 62,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 2011
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1.4,
+   "direccion": 0,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01aj",
+   "desde": 55.05,
+   "hasta": 57.25,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Shanghái · 30 jun. 2011",
+   "en": [
+    121.32,
+    31.194
+   ],
+   "texto": "Shanghái · 30 jun. 2011",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e01ak",
+   "desde": 62,
    "hasta": null,
    "oculto": false,
    "tipo": "epoca",
    "nombre": "Época 2026",
    "anio": 2026,
-   "fundido": 1.5
+   "fundido": 1.5,
+   "fronteras": 2026
   },
   {
-   "id": "e019n",
-   "desde": 47.2,
+   "id": "e01al",
+   "desde": 62.2,
    "hasta": null,
    "oculto": false,
    "tipo": "capa",
-   "nombre": "Ferrocarriles",
-   "capa": "ferrocarriles",
-   "color": "#3B2416",
+   "nombre": "Red ferroviaria actual (sin fecha)",
+   "capa": "ferrocarriles-red-actual",
+   "color": "#5A2E12",
    "opacidad": 1,
+   "filtro": {
+    "categorias": [
+     "principal"
+    ]
+   },
    "estilo": {
-    "grosor": 2.2
+    "grosor": 3.2
    },
    "revela": 2.5,
    "direccion": 90,
-   "credito": "Natural Earth 10m railroads",
+   "credito": "Natural Earth",
    "fundido": 0.6
   },
   {
-   "id": "e019o",
-   "desde": 49,
-   "hasta": 53.6,
+   "id": "e01am",
+   "desde": 62.6,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+   "capa": "ferrocarriles-alta-velocidad",
+   "color": "#DD2736",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 2026
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1,
+   "direccion": 90,
+   "credito": "OSM + fecha oficial, ODbL",
+   "fundido": 0.6
+  },
+  {
+   "id": "e01an",
+   "desde": 63.2,
+   "hasta": 72,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "CR400AF «Fuxing» (2017)",
+   "en": [
+    117.5,
+    35.5
+   ],
+   "texto": "",
+   "color": "#DD2736",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "tren-fuxing-cr400af-2017",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 20
+  },
+  {
+   "id": "e01ao",
+   "desde": 63.4,
+   "hasta": 67,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial",
+   "en": [
+    14,
+    24
+   ],
+   "texto": "Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial",
+   "tamano": 15,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e01ap",
+   "desde": 66,
+   "hasta": 71.6,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "Hoy",
-   "subtitulo": "La red ferroviaria de hoy (Natural Earth)",
+   "texto": "2026",
+   "subtitulo": "Red actual (sin fecha) y alta velocidad con fecha oficial",
    "posicion": "abajo",
    "fundido": 0.4
   }
@@ -928,43 +1635,63 @@
   },
   {
    "desde": 7,
-   "hasta": 13,
+   "hasta": 12,
    "texto": "1851: el viaducto del Göltzschtal (Sajonia). En 1851, Sajonia termina el mayor puente de ladrillo del mundo, el viaducto del Göltzschtal."
   },
   {
-   "desde": 13,
-   "hasta": 18,
-   "texto": "EE. UU., 1850–1869: 1869, Promontory Summit. En Estados Unidos la red cruza el continente: el 10 de mayo de 1869 se une el primer transcontinental en Promontory Summit."
+   "desde": 12,
+   "hasta": 17,
+   "texto": "1863: el primer metro, en Londres. El 10 de enero de 1863 abre en Londres el Metropolitan Railway, el primer ferrocarril subterráneo."
   },
   {
-   "desde": 18,
+   "desde": 17,
    "hasta": 23,
-   "texto": "EE. UU., 1880–1911: la red más densa del mundo. Hacia 1911 la red cubre todo el país."
+   "texto": "EE. UU., 1850–1869: Promontory Summit. En Estados Unidos la red cruza el continente: el 10 de mayo de 1869 se une el primer transcontinental en Promontory Summit."
   },
   {
    "desde": 23,
-   "hasta": 29,
+   "hasta": 28,
+   "texto": "1885: Canadá une sus dos océanos. En 1885 el Canadian Pacific clava su último clavo en Craigellachie."
+  },
+  {
+   "desde": 28,
+   "hasta": 32,
+   "texto": "EE. UU., 1911: la red más densa del mundo. Hacia 1911 la red cubre todo el país."
+  },
+  {
+   "desde": 32,
+   "hasta": 37,
    "texto": "1916: el Transiberiano completa su ruta por Rusia. En 1916 el puente del Amur en Jabárovsk completa el Transiberiano por territorio ruso."
   },
   {
-   "desde": 29,
-   "hasta": 35,
+   "desde": 37,
+   "hasta": 43,
    "texto": "1964: Tōkaidō Shinkansen. El 1 de octubre de 1964 Japón inaugura el Shinkansen entre Tokio y Osaka: nace la alta velocidad."
   },
   {
-   "desde": 35,
-   "hasta": 41,
+   "desde": 43,
+   "hasta": 48,
    "texto": "1981: TGV París–Lyon. En 1981 Francia abre el TGV entre París y Lyon."
   },
   {
-   "desde": 41,
-   "hasta": 47,
-   "texto": "2008: Pekín–Tianjin. En 2008 China abre la línea Pekín–Tianjin, la primera de su red de alta velocidad."
+   "desde": 48,
+   "hasta": 55,
+   "texto": "1992–2016: AVE, Eurotúnel, San Gotardo. Llegan el AVE Madrid–Sevilla en 1992, el túnel del Canal de la Mancha en 1994 y el túnel de base del San Gotardo en 2016."
   },
   {
-   "desde": 47,
-   "hasta": 54,
-   "texto": "Hoy: la red ferroviaria (Europa). Hoy una red densa cubre Europa y todos los continentes habitados."
+   "desde": 55,
+   "hasta": 62,
+   "texto": "2004–2011: Corea, Taiwán y China. En Asia, Corea abre el KTX en 2004, Taiwán su alta velocidad en 2007 y China la línea Pekín–Shanghái en 2011."
+  },
+  {
+   "desde": 62,
+   "hasta": 66,
+   "texto": "Hoy (2026): la red actual, sin fecha. Hoy una red densa cubre todos los continentes habitados."
+  },
+  {
+   "desde": 66,
+   "hasta": 72,
+   "texto": "Hoy (2026): la alta velocidad fechada. Y la alta velocidad une las grandes ciudades."
   }
  ]
 }

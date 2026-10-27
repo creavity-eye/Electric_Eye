@@ -1,6 +1,41 @@
 {
- "descripcion": "Hitos del ferrocarril mundial con fecha y fuente (escenario «El ferrocarril de 1825 a hoy»). Sin trazado libre fechado se marcan solo como puntos.",
+ "descripcion": "Hitos del ferrocarril mundial 1846–2026 con fecha y fuente (escenario «El ferrocarril de 1825 a hoy»). `verificacion` dice si la fecha se leyó en la fuente. `dibujar: false` = HUECO, no se dibuja. 2017–2026: HUECO (ninguna apertura con fecha oficial leída en esta tanda).",
  "hitos": [
+  {
+   "id": "semmering-1854",
+   "nombre": "Ferrocarril del Semmering (primer ferrocarril de montaña)",
+   "nombre_en": "Semmering Railway (first mountain railway)",
+   "fecha": "1854",
+   "precision": "año",
+   "en": [
+    15.83,
+    47.64
+   ],
+   "fuente": "UNESCO, Patrimonio Mundial n.º 785 («built over 41 km of high mountains … 1848–54»)",
+   "url": "https://whc.unesco.org/en/list/785/",
+   "verificacion": "la web oficial rechaza descargas automáticas: texto citado de la propia página tal como lo muestra el buscador (27-10-2026)",
+   "geometria": "HUECO: sin trazado fechado libre; solo el punto. Día de apertura: HUECO (la fuente da el año)",
+   "dibujar": true
+  },
+  {
+   "id": "metropolitano-londres-1863",
+   "nombre": "Metropolitan Railway: primer ferrocarril subterráneo (Paddington–Farringdon)",
+   "nombre_en": "Metropolitan Railway: first underground railway (Paddington–Farringdon)",
+   "fecha": "1863-01-10",
+   "en": [
+    -0.1769,
+    51.5154
+   ],
+   "hasta": [
+    -0.105,
+    51.5203
+   ],
+   "fuente": "Transport for London, archivo corporativo («On Saturday, 10 January 1863, the Metropolitan Railway Company opened…»)",
+   "url": "https://www.tfl.gov.uk/corporate/about-tfl/culture-and-heritage/corporate-archives/photo-archive",
+   "verificacion": "la web oficial rechaza descargas automáticas: texto citado de la propia página tal como lo muestra el buscador (27-10-2026)",
+   "geometria": "HUECO: solo los extremos",
+   "dibujar": true
+  },
   {
    "id": "transcontinental-1869",
    "nombre": "Primer transcontinental (Promontory Summit)",
@@ -10,9 +45,26 @@
     -112.551,
     41.618
    ],
-   "fuente": "National Park Service, Golden Spike National Historical Park",
-   "url": "https://www.nps.gov/gosp/",
-   "geometria": "línea: Atack (ExactDate 1869, Central Pacific / Union Pacific)"
+   "fuente": "National Park Service, Golden Spike National Historical Park («the locomotives that met on May 10, 1869»)",
+   "url": "https://www.nps.gov/gosp/learn/historyculture/index.htm",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: Atack (ExactDate 1869, Central Pacific / Union Pacific)",
+   "dibujar": true
+  },
+  {
+   "id": "canadian-pacific-1885",
+   "nombre": "Canadian Pacific: último clavo en Craigellachie",
+   "nombre_en": "Canadian Pacific: last spike at Craigellachie",
+   "fecha": "1885-11-07",
+   "en": [
+    -118.63,
+    50.98
+   ],
+   "fuente": "Parks Canada, Directory of Federal Heritage Designations, Eagle Pass National Historic Event",
+   "url": "https://pc.gc.ca/apps/dfhd/page_nhs_eng.aspx?id=1691",
+   "verificacion": "la web oficial rechaza descargas automáticas: texto citado de la propia página tal como lo muestra el buscador (27-10-2026)",
+   "geometria": "HUECO: sin trazado libre fechado; solo el punto",
+   "dibujar": true
   },
   {
    "id": "transiberiano-1916",
@@ -23,9 +75,11 @@
     135.04,
     48.52
    ],
-   "fuente": "Russian Railways (RZD), historia del Transiberiano",
+   "fuente": "Russian Railways (RZD), historia del Transiberiano; Structurae (Khabarovsk Bridge)",
    "url": "https://eng.rzd.ru/",
-   "geometria": "HUECO: sin trazado libre fechado; solo el punto"
+   "verificacion": "no se pudo leer la fecha en la web de RZD desde el entorno; calendario (juliano/gregoriano) no aclarado",
+   "geometria": "HUECO: sin trazado libre fechado; solo el punto",
+   "dibujar": true
   },
   {
    "id": "shinkansen-1964",
@@ -40,14 +94,16 @@
     135.5,
     34.733
    ],
-   "fuente": "JR Central (Central Japan Railway Company)",
-   "url": "https://global.jr-central.co.jp/en/",
-   "geometria": "HUECO: OSM (ODbL) no accesible desde el entorno; solo los extremos"
+   "fuente": "Ministerio de Territorio y Transporte de Japón (MLIT), Libro blanco del transporte 1965 («東海道新幹線は,昭和39年10月1日開業»)",
+   "url": "https://www.mlit.go.jp/hakusyo/transport/shouwa40/ind040103/002.html",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL), alta-velocidad-1964-2026.geojson",
+   "dibujar": true
   },
   {
    "id": "tgv-1981",
-   "nombre": "TGV Sud-Est París–Lyon (primer tramo de LGV)",
-   "nombre_en": "TGV Sud-Est Paris–Lyon (first LGV section)",
+   "nombre": "TGV Sud-Est: primer servicio comercial París–Lyon",
+   "nombre_en": "TGV Sud-Est: first commercial service Paris–Lyon",
    "fecha": "1981-09-27",
    "en": [
     2.373,
@@ -57,14 +113,103 @@
     4.826,
     45.761
    ],
-   "fuente": "SNCF",
-   "url": "https://www.sncf.com/",
-   "geometria": "HUECO: solo los extremos"
+   "fuente": "Groupe SNCF, «Le TGV a 45 ans» («Le 27 septembre 1981, le TGV effectuait son 1er voyage commercial entre Paris et Lyon»)",
+   "url": "https://www.groupe-sncf.com/fr/groupe/patrimoine-archives/tgv-45-ans",
+   "verificacion": "la web oficial rechaza descargas automáticas: texto citado de la propia página tal como lo muestra el buscador (27-10-2026)",
+   "geometria": "HUECO: en 1981 solo abrió el tramo Saint-Florentin–Sathonay; la línea completa (1983) no tiene fecha oficial leída. Solo los extremos",
+   "dibujar": true
+  },
+  {
+   "id": "seikan-1988",
+   "nombre": "Túnel Seikan (Honshu–Hokkaido)",
+   "nombre_en": "Seikan Tunnel (Honshu–Hokkaido)",
+   "fecha": "HUECO",
+   "en": [
+    140.33,
+    41.32
+   ],
+   "fuente": "HUECO: sin página oficial (JR Hokkaido / JRTT) leída con la fecha",
+   "url": "https://www.jrhokkaido.co.jp/global/english/",
+   "verificacion": "no verificado: NO se dibuja",
+   "geometria": "HUECO",
+   "dibujar": false
+  },
+  {
+   "id": "ave-1992",
+   "nombre": "AVE Madrid–Sevilla, primera alta velocidad española",
+   "nombre_en": "AVE Madrid–Seville, Spain’s first high-speed line",
+   "fecha": "1992-04-21",
+   "en": [
+    -3.691,
+    40.406
+   ],
+   "hasta": [
+    -5.975,
+    37.392
+   ],
+   "fuente": "Fundación de los Ferrocarriles Españoles, Vía Libre: «El 21 de abril de 1992 entró en servicio el primer tren de alta velocidad en España en la línea Madrid – Sevilla»",
+   "url": "https://vialibre-ffe.com/pdf/2023_30_a%C3%B1os_AVE_Espa%C3%B1a.pdf",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL)",
+   "dibujar": true
+  },
+  {
+   "id": "eurotunel-1994",
+   "nombre": "Túnel del Canal de la Mancha",
+   "nombre_en": "Channel Tunnel",
+   "fecha": "1994-05-06",
+   "en": [
+    1.15,
+    51.01
+   ],
+   "fuente": "Getlink (operador): «The Channel Tunnel was inaugurated on 6 May 1994»",
+   "url": "https://press.getlinkgroup.com/news/1994-2024-the-channel-tunnel-30-years-of-unique-history-d776-0791e.html",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL)",
+   "dibujar": true
+  },
+  {
+   "id": "ktx-2004",
+   "nombre": "KTX: alta velocidad Seúl–Daegu (Gyeongbu, 1.ª fase)",
+   "nombre_en": "KTX: Seoul–Daegu high-speed (Gyeongbu, phase 1)",
+   "fecha": "2004-04-01",
+   "en": [
+    126.97,
+    37.555
+   ],
+   "hasta": [
+    128.628,
+    35.879
+   ],
+   "fuente": "Korail, cronología corporativa («Apr. 01 Opened the Gyeongbu high-speed railway»)",
+   "url": "https://info.korail.com/infoeng/contents.do?key=1216",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "HUECO: en 2004 solo abrieron dos tramos; sin trazado fechado por tramos. Solo los extremos",
+   "dibujar": true
+  },
+  {
+   "id": "thsr-2007",
+   "nombre": "Alta velocidad de Taiwán",
+   "nombre_en": "Taiwan High Speed Rail",
+   "fecha": "2007-01-05",
+   "en": [
+    121.464,
+    25.014
+   ],
+   "hasta": [
+    120.308,
+    22.687
+   ],
+   "fuente": "Gobierno de Taichung: «the Taiwan High Speed Rail system began operations on January 5, 2007»",
+   "url": "https://www.ud.taichung.gov.tw/1156368/post",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL), sin el ramal de Nangang",
+   "dibujar": true
   },
   {
    "id": "pekin-tianjin-2008",
    "nombre": "Pekín–Tianjin, primera línea china a 350 km/h",
-   "nombre_en": "Beijing–Tianjin, China's first 350 km/h line",
+   "nombre_en": "Beijing–Tianjin, China’s first 350 km/h line",
    "fecha": "2008-08-01",
    "en": [
     116.379,
@@ -74,9 +219,45 @@
     117.21,
     39.136
    ],
-   "fuente": "China State Railway Group",
-   "url": "http://www.china-railway.com.cn/",
-   "geometria": "HUECO: solo los extremos"
+   "fuente": "Gobierno de China (english.www.gov.cn, Xinhua): 15.º aniversario de la apertura el 1-8-2023; «operation … in August 2008»",
+   "url": "https://english.www.gov.cn/news/202308/02/content_WS64c9c836c6d0868f4e8de506.html",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "HUECO: el trazado de OSM incluye la prolongación de 2015; solo los extremos",
+   "dibujar": true
+  },
+  {
+   "id": "pekin-shanghai-2011",
+   "nombre": "Alta velocidad Pekín–Shanghái (1 318 km)",
+   "nombre_en": "Beijing–Shanghai high-speed railway (1,318 km)",
+   "fecha": "2011-06-30",
+   "en": [
+    116.379,
+    39.865
+   ],
+   "hasta": [
+    121.32,
+    31.194
+   ],
+   "fuente": "China Daily, portal gubernamental (Xinhua): «Since its opening on June 30, 2011»",
+   "url": "https://govt.chinadaily.com.cn/s/201907/02/WS5d1ab352498e5314096b6847/over-1b-trips-on-beijing-shanghai-high-speed-railway.html",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL)",
+   "dibujar": true
+  },
+  {
+   "id": "gotardo-2016",
+   "nombre": "Túnel de base del San Gotardo (57 km)",
+   "nombre_en": "Gotthard Base Tunnel (57 km)",
+   "fecha": "2016-06-01",
+   "en": [
+    8.75,
+    46.6
+   ],
+   "fuente": "AlpTransit Gotthard AG, «Gottardo 2016»: entrega el 1-6-2016, servicio comercial el 11-12-2016",
+   "url": "https://www.alptransit-portal.ch/Storages/User/Meilensteine/Pin_051/Dokumente_051/Gottardo_2016_Booklet_RZ_GzD_0505_ENG_WEB.pdf",
+   "verificacion": "leído en la página oficial el 27-10-2026",
+   "geometria": "línea: OpenStreetMap (ODbL)",
+   "dibujar": true
   }
  ]
 }

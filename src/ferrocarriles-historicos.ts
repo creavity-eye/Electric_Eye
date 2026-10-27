@@ -987,6 +987,862 @@ const liverpoolRoad = () => {
   return p.grupo(L + 14, {tipo: 'estacion'});
 };
 
+// ══ 1851–2026: cascos aerodinámicos, libreas pintadas, bogies y pantógrafos ═══════════════════
+
+/** Sección de un casco: semiancho `w`, alto `h` desde `z0`, exponente superelíptico `n` (2 elipse, 5–7 caja redondeada). */
+type Sec = {y: number; w: number; h: number; z0: number; n?: number};
+const cr = (a: number, b: number, c: number, d: number, t: number) =>
+  0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+/**
+ * Casco (carrocería, envolvente de caldera, morro): secciones superelípticas interpoladas con Catmull-Rom a lo largo de y,
+ * con tapas en los extremos. UV de alzado lateral: u = (y − y0)/L, v = z/H, para pintar la librea de lado en un lienzo
+ * (ventanas, franjas, puertas) a su medida real.
+ */
+const casco = (secs: Sec[], y0: number, L: number, H: number, sub = 8, nAng = 64) => {
+  const f = (s: Sec) => ({n: 4, ...s}) as Required<Sec>;
+  const S: Required<Sec>[] = [];
+  for (let i = 0; i < secs.length - 1; i++) {
+    const [a, b, c, d] = [secs[Math.max(0, i - 1)], secs[i], secs[i + 1], secs[Math.min(secs.length - 1, i + 2)]].map(f);
+    for (let k = 0; k < sub; k++) {
+      const t = k / sub;
+      S.push({y: b.y + (c.y - b.y) * t, w: Math.max(0.005, cr(a.w, b.w, c.w, d.w, t)), h: Math.max(0.005, cr(a.h, b.h, c.h, d.h, t)),
+        z0: cr(a.z0, b.z0, c.z0, d.z0, t), n: Math.max(1.6, cr(a.n, b.n, c.n, d.n, t))});
+    }
+  }
+  S.push(f(secs[secs.length - 1]));
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  const R = nAng + 1;
+  for (const s of S) {
+    for (let a = 0; a <= nAng; a++) {
+      const ang = -Math.PI / 2 + (a / nAng) * Math.PI * 2;
+      const c = Math.cos(ang);
+      const si = Math.sin(ang);
+      const e = 2 / s.n;
+      const x = s.w * Math.sign(c) * Math.abs(c) ** e;
+      const z = s.z0 + s.h / 2 + (s.h / 2) * Math.sign(si) * Math.abs(si) ** e;
+      pos.push(x, s.y, z);
+      uv.push((s.y - y0) / L, z / H);
+    }
+  }
+  for (let j = 0; j < S.length - 1; j++) for (let a = 0; a < nAng; a++) {
+    const p = j * R + a;
+    const q = p + R;
+    idx.push(p, q, p + 1, p + 1, q, q + 1);
+  }
+  for (const [j, sentido] of [[0, -1], [S.length - 1, 1]] as const) {
+    const s = S[j];
+    const c = pos.length / 3;
+    pos.push(0, s.y, s.z0 + s.h / 2);
+    uv.push((s.y - y0) / L, (s.z0 + s.h / 2) / H);
+    for (let a = 0; a < nAng; a++) {
+      const p = j * R + a;
+      if (sentido < 0) idx.push(c, p, p + 1);
+      else idx.push(c, p + 1, p);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+};
+/** Lienzo de librea en alzado lateral: X(y) y Z(z) pasan metros a píxeles. */
+type Pinta = (c: CanvasRenderingContext2D, X: (y: number) => number, Z: (z: number) => number, w: number, h: number) => void;
+const librea = (clave: string, y0: number, L: number, H: number, pintar: Pinta, rug = 0.3, metal = 0.15) => {
+  const t = lienzo(`librea-${clave}`, 4096, 512, [1, 1], (c, w, h) => {
+    pintar(c, (y) => ((y - y0) / L) * w, (z) => (1 - z / H) * h, w, h);
+    ruido(c, w, h, 26000, 0.035, 97);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return mat(`librea-${clave}`, () => new THREE.MeshPhysicalMaterial({map: t, roughness: rug, metalness: metal, clearcoat: 0.9, clearcoatRoughness: 0.12}));
+};
+/** Rectángulo de esquinas redondeadas en el lienzo (ventanas, puertas). */
+const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+};
+/** Ventana: cristal oscuro con reflejo de cielo arriba y marco fino. */
+const ventana = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 6, marco = 'rgba(30,30,30,0.9)') => {
+  const g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#6E8597');
+  g.addColorStop(0.35, '#2A3640');
+  g.addColorStop(1, '#10161B');
+  rr(c, x, y, w, h, r);
+  c.fillStyle = g;
+  c.fill();
+  c.lineWidth = 2;
+  c.strokeStyle = marco;
+  c.stroke();
+};
+/** Junta de chapa / puerta: línea fina oscura. */
+const junta = (c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, a = 0.45, w = 1.5) => {
+  c.strokeStyle = `rgba(20,20,20,${a})`;
+  c.lineWidth = w;
+  c.beginPath();
+  c.moveTo(x0, y0);
+  c.lineTo(x1, y1);
+  c.stroke();
+};
+const Mx = {
+  negro: () => M.pintura('#18191B', 0.55),
+  goma: () => mat('goma', () => new THREE.MeshStandardMaterial({color: '#1A1A1A', roughness: 0.85})),
+  porcelana: () => mat('porcelana', () => new THREE.MeshPhysicalMaterial({color: '#E9E4D6', roughness: 0.18, clearcoat: 1})),
+  cromo: () => mat('cromo', () => new THREE.MeshStandardMaterial({color: '#D8DCE0', roughness: 0.12, metalness: 1})),
+  faro: () => mat('faro', () => new THREE.MeshStandardMaterial({color: '#FFF6D8', emissive: '#FFE9B0', emissiveIntensity: 0.9, roughness: 0.1})),
+  gris: (c = '#5A5E62') => M.pintura(c, 0.6),
+};
+/** Sector de anillo (contrapeso de una rueda motriz), plano yz, en x. */
+const sector = (rExt: number, rInt: number, a0: number, a1: number, ancho: number) => {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, rExt, a0, a1, false);
+  s.absarc(0, 0, rInt, a1, a0, true);
+  const g = new THREE.ExtrudeGeometry(s, {depth: ancho, bevelEnabled: false, curveSegments: 20});
+  g.translate(0, 0, -ancho / 2);
+  g.rotateY(Math.PI / 2);
+  return g;
+};
+/** Rueda motriz de vapor: radios, llanta pulida, contrapeso y muñequilla; `fase` = ángulo de la manivela. */
+const motriz = (p: Pieza, cuerpo: THREE.Material, r: number, c: V3, radios: number, fase = 0) => {
+  p.rueda(cuerpo, M.hierroClaro(), r, c, radios, 0.14);
+  const s = Math.sign(c[0]);
+  p.add(cuerpo, sector(r * 0.8, r * 0.3, fase + Math.PI - 0.7, fase + Math.PI + 0.7, 0.1), [c[0] + s * 0.02, c[1], c[2]]);
+  const mz = [c[0] + s * 0.1, c[1] + Math.cos(fase) * r * 0.45, c[2] + Math.sin(fase) * r * 0.45] as V3;
+  p.cil(M.hierroClaro(), 0.07, 0.16, mz, 'x', 12);
+  return mz;
+};
+/** Rueda de disco moderna (monobloque) con su pestaña, en el plano yz. */
+const ruedaDisco = (p: Pieza, r: number, c: V3) => {
+  const s = Math.sign(c[0]);
+  p.add(M.hierroClaro(), anillo(r, r * 0.88, 0.14), c);
+  p.add(M.hierroClaro(), anillo(r * 1.06, r * 0.94, 0.03), [c[0] - s * 0.06, c[1], c[2]]);
+  p.cil(Mx.gris('#3C3F42'), r * 0.88, 0.06, c, 'x', 32);
+  p.cil(M.hierro(), r * 0.25, 0.18, [c[0] + s * 0.02, c[1], c[2]], 'x', 20);
+};
+/** Bogie moderno de dos ejes: ruedas de disco, bastidor en H, cajas de grasa, muelles, amortiguadores y discos de freno. */
+const bogie = (p: Pieza, y: number, base: number, r: number, color = '#2E3134') => {
+  const m = Mx.gris(color);
+  for (const e of [-1, 1]) {
+    for (const s of [-1, 1]) {
+      ruedaDisco(p, r, [s * 0.75, y + (e * base) / 2, r]);
+      p.cil(m, r * 0.32, 0.26, [s * 1.0, y + (e * base) / 2, r], 'x', 16);
+      for (let k = 0; k < 5; k++) p.add(M.hierroClaro(), new THREE.TorusGeometry(0.1, 0.02, 6, 14), [s * 1.0, y + (e * base) / 2, r + 0.28 + k * 0.05]);
+    }
+    p.cil(M.hierro(), 0.07, 1.7, [0, y + (e * base) / 2, r], 'x', 12);
+    for (const s of [-1, 1]) p.cil(Mx.gris('#7A2A22'), r * 0.6, 0.05, [s * 0.38, y + (e * base) / 2, r], 'x', 24);
+  }
+  for (const s of [-1, 1]) {
+    p.caja(m, 0.2, base + 0.7, 0.26, [s * 1.0, y, r + 0.55]);
+    p.caja(m, 0.16, base * 0.5, 0.3, [s * 1.0, y, r + 0.32]);
+    p.barra(Mx.negro(), [s * 1.12, y - base * 0.3, r + 0.45], [s * 1.12, y + base * 0.15, r + 0.75], 0.05);
+    p.cil(Mx.goma(), 0.2, 0.25, [s * 0.95, y, r + 0.85], 'z', 16);
+  }
+  p.caja(m, 2.0, 0.5, 0.3, [0, y, r + 0.55]);
+};
+/** Pantógrafo monobrazo (Faiveley): aisladores, bastidor, brazo inferior y superior, mesilla con trompas. */
+const pantografo = (p: Pieza, y: number, z: number, dir = 1, alto = 1.5) => {
+  const m = M.hierroClaro();
+  for (const s of [-1, 1]) for (const e of [-1, 1]) p.torno(Mx.porcelana(), [[0.07, 0], [0.11, 0.05], [0.07, 0.1], [0.11, 0.15], [0.07, 0.2], [0.05, 0.24]], [s * 0.45, y + e * 0.55, z]);
+  p.caja(m, 1.1, 1.4, 0.06, [0, y, z + 0.27]);
+  const codo: V3 = [0, y + dir * 1.15, z + 0.3 + alto * 0.45];
+  for (const s of [-1, 1]) p.barra(m, [s * 0.32, y - dir * 0.5, z + 0.32], codo, 0.035);
+  const cab: V3 = [0, y - dir * 0.15, z + 0.3 + alto];
+  p.barra(m, codo, cab, 0.025);
+  p.barra(m, [0, y - dir * 0.4, z + 0.33], [0, y + dir * 0.9, z + 0.3 + alto * 0.4], 0.02);
+  p.caja(Mx.negro(), 1.5, 0.1, 0.05, [0, cab[1], cab[2] + 0.04]);
+  for (const s of [-1, 1]) p.barra(m, [s * 0.75, cab[1], cab[2] + 0.04], [s * 0.95, cab[1], cab[2] - 0.12], 0.02);
+};
+/** Pantógrafo de rombo (años 1930–1960): cuatro brazos y mesilla. */
+const pantografoRombo = (p: Pieza, y: number, z: number, alto = 1.3) => {
+  const m = Mx.negro();
+  for (const s of [-1, 1]) for (const e of [-1, 1]) p.cil(Mx.porcelana(), 0.08, 0.22, [s * 0.5, y + e * 0.6, z + 0.11], 'z', 12);
+  p.caja(m, 1.2, 1.4, 0.06, [0, y, z + 0.25]);
+  const top = z + 0.28 + alto;
+  for (const s of [-1, 1]) {
+    for (const e of [-1, 1]) {
+      p.barra(m, [s * 0.45, y + e * 0.65, z + 0.28], [s * 0.42, y + e * 0.85, z + 0.28 + alto * 0.5], 0.025);
+      p.barra(m, [s * 0.42, y + e * 0.85, z + 0.28 + alto * 0.5], [s * 0.4, y + e * 0.15, top], 0.022);
+    }
+    p.barra(m, [s * 0.4, y - 0.15, top], [s * 0.4, y + 0.15, top], 0.02);
+  }
+  p.caja(M.hierroClaro(), 1.4, 0.12, 0.05, [0, y, top + 0.03]);
+};
+/** Fuelle de intercirculación entre dos coches. */
+const fuelle = (p: Pieza, y: number, z0: number, alto: number, ancho = 2.6) => {
+  for (let k = 0; k < 6; k++) p.caja(Mx.goma(), ancho - (k % 2) * 0.08, 0.06, alto - (k % 2) * 0.08, [0, y - 0.15 + k * 0.06, z0 + alto / 2]);
+};
+
+/**
+ * Shinkansen serie 0 (1964): coche de cabeza y un coche intermedio con pantógrafo (el tren tenía 12–16 coches).
+ * Medidas: coche de 25 m (cabeza 25,15 m), 3,38 m de ancho y 3,975 m de alto; ruedas de 910 mm, bogies a 17,5 m. Librea
+ * marfil con franja azul de ventanas y faldón azul que sube al morro. Morro medido sobre la foto de referencia.
+ */
+const shinkansen0 = () => {
+  const p = new Pieza();
+  const y0 = -25.45;
+  const L = 50.6;
+  const H = 4.0;
+  const azul = '#173E8C';
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    c.fillStyle = '#F1ECDD';
+    c.fillRect(0, 0, w, h);
+    // Faldón azul que sube en el morro, y franja azul de ventanas (que termina en el parabrisas).
+    c.fillStyle = azul;
+    c.beginPath();
+    c.moveTo(0, Z(1.28));
+    c.lineTo(X(21.6), Z(1.28));
+    c.bezierCurveTo(X(23.4), Z(1.3), X(24.5), Z(1.45), X(25.2), Z(1.55));
+    c.lineTo(X(25.2), h);
+    c.lineTo(0, h);
+    c.fill();
+    c.fillRect(0, Z(2.95), X(21.0), Z(2.12) - Z(2.95));
+    c.beginPath();
+    c.moveTo(X(20.9), Z(2.95));
+    c.bezierCurveTo(X(21.6), Z(2.95), X(22.1), Z(2.6), X(22.6), Z(2.12));
+    c.lineTo(X(20.9), Z(2.12));
+    c.fill();
+    // Ventanas de viajeros (una por fila de asientos) en los dos coches; puertas en los extremos.
+    for (const [a, b] of [[-24.0, -2.0], [1.9, 19.8]]) for (let y = a; y < b; y += 1.04) ventana(c, X(y), Z(2.84), X(y + 0.62) - X(y), Z(2.24) - Z(2.84), 5, '#0E2350');
+    for (const yd of [-24.9, -1.45, 0.25, 20.6]) {
+      junta(c, X(yd), Z(3.1), X(yd), Z(1.0), 0.6, 2);
+      junta(c, X(yd + 0.8), Z(3.1), X(yd + 0.8), Z(1.0), 0.6, 2);
+      ventana(c, X(yd + 0.18), Z(2.84), X(yd + 0.62) - X(yd + 0.18), Z(2.3) - Z(2.84), 4);
+    }
+    // Ventana lateral de la cabina y parabrisas.
+    ventana(c, X(21.4), Z(3.2), X(22.2) - X(21.4), Z(2.65) - Z(3.2), 8);
+    ventana(c, X(22.55), Z(3.05), X(23.6) - X(22.55), Z(2.45) - Z(3.05), 10);
+    // Juntas de chapa y canalón del techo.
+    for (let y = -25; y < 25; y += 2.5) junta(c, X(y), Z(3.6), X(y), Z(3.15), 0.15);
+    junta(c, 0, Z(3.32), X(21.2), Z(3.32), 0.35, 2);
+    junta(c, 0, Z(1.36), X(21.5), Z(1.36), 0.4, 2);
+  };
+  const lib = librea('serie0', y0, L, H, pinta, 0.28, 0.05);
+  // Coche de cabeza (morro al frente, +y).
+  p.add(lib, casco([
+    {y: -0.05, w: 1.6, h: 3.2, z0: 0.68, n: 5},
+    {y: 0.15, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
+    {y: 18.0, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
+    {y: 20.2, w: 1.67, h: 3.3, z0: 0.62, n: 5},
+    {y: 21.8, w: 1.6, h: 3.05, z0: 0.64, n: 4},
+    {y: 23.0, w: 1.5, h: 2.55, z0: 0.66, n: 3.3},
+    {y: 24.0, w: 1.36, h: 2.05, z0: 0.68, n: 2.9},
+    {y: 24.7, w: 1.08, h: 1.5, z0: 0.74, n: 2.5},
+    {y: 25.1, w: 0.6, h: 0.85, z0: 1.0, n: 2.2},
+    {y: 25.22, w: 0.1, h: 0.15, z0: 1.35, n: 2},
+  ], y0, L, H, 10));
+  // Coche intermedio.
+  p.add(lib, casco([
+    {y: -25.45, w: 1.6, h: 3.2, z0: 0.68, n: 5},
+    {y: -25.25, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
+    {y: -0.55, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
+    {y: -0.35, w: 1.6, h: 3.2, z0: 0.68, n: 5},
+  ], y0, L, H, 4));
+  fuelle(p, -0.2, 0.9, 2.9, 2.7);
+  // Faro-cúpula del morro (la «nariz» translúcida), faros, rejilla y enganche bajo la tapa.
+  p.add(Mx.porcelana(), new THREE.SphereGeometry(0.2, 24, 16), [0, 25.2, 1.42]);
+  for (const s of [-1, 1]) {
+    p.cil(Mx.cromo(), 0.13, 0.08, [s * 0.82, 24.7, 1.5], 'y', 20);
+    p.cil(Mx.faro(), 0.1, 0.09, [s * 0.82, 24.73, 1.5], 'y', 20);
+  }
+  p.caja(Mx.negro(), 0.9, 0.3, 0.08, [0, 24.55, 1.05]);
+  // Bogies, faldones bajo el bastidor y equipos.
+  for (const yb of [3.4, 20.9, -22.05, -3.4]) bogie(p, yb, 2.5, 0.455);
+  for (const [a, b] of [[5.2, 19.2], [-20.3, -5.1]]) {
+    p.caja(Mx.gris('#4A4D50'), 2.6, b - a, 0.5, [0, (a + b) / 2, 0.85]);
+    for (let y = a + 0.6; y < b; y += 1.4) p.caja(Mx.gris('#383B3E'), 2.66, 0.06, 0.42, [0, y, 0.85]);
+  }
+  // Techo: pantógrafo de rombo con su protección, canalones y antenas.
+  pantografoRombo(p, -12.6, 3.95, 1.25);
+  for (const s of [-1, 1]) p.caja(Mx.gris('#9AA0A6'), 0.08, 3.6, 0.35, [s * 0.95, -12.6, 4.1]);
+  for (const y of [-20, -5, 8, 15]) p.caja(Mx.gris('#C9C6BC'), 0.5, 1.2, 0.12, [0, y, 3.98]);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * TGV Sud-Est (1981): cabeza motriz (22,15 m) y primer remolque articulado (18,7 m) sobre bogie Jacobs. 2,81 m de ancho;
+ * techo a 4,1 m. Librea naranja con franja gris de ventanas y franja blanca baja (como la foto de referencia de 1987).
+ */
+const tgvSudEst = () => {
+  const p = new Pieza();
+  const y0 = -18.9;
+  const L = 41.15;
+  const H = 4.2;
+  const naranja = '#E2611C';
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    c.fillStyle = naranja;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#A7AAAD';
+    c.fillRect(0, 0, w, Z(3.62));
+    // Franja gris oscura de ventanas (remolque) y franja blanca baja.
+    c.fillStyle = '#56595D';
+    c.fillRect(X(-18.6), Z(3.05), X(-0.3) - X(-18.6), Z(2.15) - Z(3.05));
+    c.fillStyle = '#F2F2EE';
+    c.fillRect(0, Z(1.62), X(18.6), Z(1.38) - Z(1.62));
+    c.beginPath();
+    c.moveTo(X(18.6), Z(1.62));
+    c.bezierCurveTo(X(20.2), Z(1.62), X(21.4), Z(1.5), X(22.3), Z(1.45));
+    c.lineTo(X(22.3), Z(1.3));
+    c.bezierCurveTo(X(21.4), Z(1.35), X(20.2), Z(1.38), X(18.6), Z(1.38));
+    c.fill();
+    for (let y = -18.0; y < -1.2; y += 1.15) ventana(c, X(y), Z(2.95), X(y + 0.85) - X(y), Z(2.25) - Z(2.95), 7, '#2B2D30');
+    // Cabeza motriz: rejillas laterales, puertas de cabina, ventana lateral, parabrisas.
+    for (let y = 2.5; y < 14.5; y += 0.09) junta(c, X(y), Z(3.15), X(y), Z(2.35), 0.35, 1.2);
+    c.strokeStyle = 'rgba(20,20,20,0.5)';
+    c.lineWidth = 2;
+    c.strokeRect(X(2.4), Z(3.18), X(14.6) - X(2.4), Z(2.32) - Z(3.18));
+    for (const y of [15.5, 0.3]) { junta(c, X(y), Z(3.5), X(y), Z(1.2), 0.6, 2); junta(c, X(y + 0.75), Z(3.5), X(y + 0.75), Z(1.2), 0.6, 2); }
+    ventana(c, X(16.6), Z(3.35), X(17.7) - X(16.6), Z(2.75) - Z(3.35), 8);
+    ventana(c, X(18.05), Z(3.4), X(19.7) - X(18.05), Z(2.7) - Z(3.4), 10);
+    junta(c, 0, Z(3.62), w, Z(3.62), 0.5, 2);
+    junta(c, 0, Z(1.2), w, Z(1.2), 0.5, 2);
+  };
+  const lib = librea('tgvpse', y0, L, H, pinta, 0.32, 0.08);
+  p.add(lib, casco([
+    {y: 0.0, w: 1.35, h: 2.95, z0: 1.0, n: 5},
+    {y: 0.2, w: 1.405, h: 3.1, z0: 0.95, n: 6},
+    {y: 15.8, w: 1.405, h: 3.1, z0: 0.95, n: 6},
+    {y: 17.2, w: 1.4, h: 3.0, z0: 0.96, n: 5},
+    {y: 18.5, w: 1.38, h: 2.6, z0: 0.98, n: 4},
+    {y: 19.8, w: 1.37, h: 2.0, z0: 0.97, n: 3.8},
+    {y: 21.2, w: 1.32, h: 1.4, z0: 0.95, n: 3.6},
+    {y: 21.95, w: 1.2, h: 1.08, z0: 0.95, n: 3.4},
+    {y: 22.22, w: 0.9, h: 0.8, z0: 1.0, n: 2.8},
+    {y: 22.3, w: 0.2, h: 0.2, z0: 1.3, n: 2},
+  ], y0, L, H, 10));
+  p.add(lib, casco([
+    {y: -18.9, w: 1.3, h: 2.9, z0: 1.05, n: 5},
+    {y: -18.7, w: 1.4, h: 3.0, z0: 0.95, n: 6},
+    {y: -0.55, w: 1.4, h: 3.0, z0: 0.95, n: 6},
+    {y: -0.35, w: 1.3, h: 2.9, z0: 1.05, n: 5},
+  ], y0, L, H, 4));
+  fuelle(p, -0.18, 1.1, 2.6, 2.5);
+  // Frontal: faros con su cerco, rejilla central, quitapiedras y enganche bajo tapa.
+  for (const s of [-1, 1]) {
+    p.caja(Mx.cromo(), 0.42, 0.05, 0.16, [s * 0.55, 21.9, 1.42], [0, 0, -s * 0.12]);
+    p.caja(Mx.faro(), 0.36, 0.06, 0.11, [s * 0.55, 21.92, 1.42], [0, 0, -s * 0.12]);
+  }
+  for (let k = 0; k < 6; k++) p.caja(Mx.negro(), 0.32, 0.05, 0.02, [0, 22.0, 1.33 + k * 0.035]);
+  p.caja(Mx.negro(), 1.6, 0.4, 0.45, [0, 21.6, 0.65]);
+  p.caja(Mx.gris('#3A3C3F'), 2.2, 0.15, 0.3, [0, 21.9, 0.5], [0.4, 0, 0]);
+  // Bogies motores de la cabeza, bogie Jacobs entre cabeza y remolque, y el del extremo del remolque.
+  for (const [yb, base] of [[3.3, 3.0], [17.3, 3.0], [-0.2, 3.0], [-17.0, 3.0]] as const) bogie(p, yb, base, 0.46);
+  for (let y = 5.5; y < 14.8; y += 1.2) p.caja(Mx.gris('#45484B'), 2.4, 1.0, 0.5, [0, y, 0.75]);
+  pantografo(p, 12.2, 4.05, -1, 1.35);
+  pantografo(p, 6.0, 4.05, 1, 0.45);
+  for (const y of [2.5, 9.0]) p.caja(Mx.gris('#7C8085'), 1.2, 2.2, 0.2, [0, y, 4.08]);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * CR400AF «Fuxing» (2017): coche de cabeza (27,3 m) y un intermedio (25 m). 3,36 m de ancho, 4,05 m de alto, morro largo
+ * afilado. Librea plateada con la franja roja «alas» del frontal y franja roja baja; parabrisas envolvente.
+ */
+const fuxing = () => {
+  const p = new Pieza();
+  const y0 = -25.4;
+  const L = 52.75;
+  const H = 4.1;
+  const rojo = '#C8102E';
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#E7E9EB');
+    g.addColorStop(0.5, '#D3D6D9');
+    g.addColorStop(1, '#B9BDC1');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2C3034';
+    c.fillRect(0, Z(1.05), w, h);
+    // Franja de ventanas gris oscura y franja roja con su filete dorado.
+    c.fillStyle = '#4A5056';
+    c.fillRect(0, Z(2.95), X(20.5), Z(2.25) - Z(2.95));
+    for (const [a, b] of [[-24.4, -1.6], [1.8, 19.6]]) for (let y = a; y < b; y += 1.05) ventana(c, X(y), Z(2.9), X(y + 0.75) - X(y), Z(2.3) - Z(2.9), 8, '#1E2226');
+    c.fillStyle = rojo;
+    c.beginPath();
+    c.moveTo(0, Z(1.75));
+    c.lineTo(X(18), Z(1.75));
+    c.bezierCurveTo(X(22), Z(1.75), X(24.5), Z(2.4), X(27.0), Z(1.75));
+    c.lineTo(X(27.4), Z(1.5));
+    c.bezierCurveTo(X(24.5), Z(2.05), X(22), Z(1.55), X(18), Z(1.55));
+    c.lineTo(0, Z(1.55));
+    c.fill();
+    c.fillStyle = '#C9A44A';
+    c.fillRect(0, Z(1.53), X(18), 3);
+    // Parabrisas envolvente con su remate negro que corre hacia atrás.
+    c.fillStyle = '#15191D';
+    c.beginPath();
+    c.moveTo(X(20.0), Z(3.0));
+    c.bezierCurveTo(X(21.5), Z(3.15), X(23.5), Z(2.95), X(24.6), Z(2.35));
+    c.lineTo(X(24.2), Z(2.1));
+    c.bezierCurveTo(X(22.8), Z(2.5), X(21.4), Z(2.45), X(20.0), Z(2.3));
+    c.fill();
+    for (const yd of [-24.95, -1.25, 0.35, 20.0]) { junta(c, X(yd), Z(3.2), X(yd), Z(1.1), 0.55, 2); junta(c, X(yd + 0.85), Z(3.2), X(yd + 0.85), Z(1.1), 0.55, 2); }
+    junta(c, 0, Z(3.35), X(19.5), Z(3.35), 0.25, 2);
+  };
+  const lib = librea('cr400af', y0, L, H, pinta, 0.22, 0.45);
+  p.add(lib, casco([
+    {y: 0.0, w: 1.6, h: 3.1, z0: 0.95, n: 5},
+    {y: 0.2, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
+    {y: 15.0, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
+    {y: 18.0, w: 1.67, h: 3.08, z0: 0.9, n: 4.8},
+    {y: 20.5, w: 1.6, h: 2.75, z0: 0.92, n: 3.8},
+    {y: 22.6, w: 1.42, h: 2.05, z0: 0.94, n: 3.1},
+    {y: 24.6, w: 1.1, h: 1.35, z0: 0.98, n: 2.7},
+    {y: 26.2, w: 0.85, h: 1.0, z0: 1.02, n: 2.5},
+    {y: 27.1, w: 0.4, h: 0.5, z0: 1.2, n: 2.2},
+    {y: 27.3, w: 0.08, h: 0.1, z0: 1.4, n: 2},
+  ], y0, L, H, 12));
+  p.add(lib, casco([
+    {y: -25.4, w: 1.6, h: 3.1, z0: 0.95, n: 5},
+    {y: -25.2, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
+    {y: -0.55, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
+    {y: -0.35, w: 1.6, h: 3.1, z0: 0.95, n: 5},
+  ], y0, L, H, 4));
+  fuelle(p, -0.2, 1.0, 2.8, 2.8);
+  for (const s of [-1, 1]) {
+    p.caja(Mx.cromo(), 0.42, 0.5, 0.1, [s * 0.7, 25.0, 1.62], [0.3, 0, -s * 0.5]);
+    p.caja(Mx.faro(), 0.36, 0.46, 0.06, [s * 0.7, 25.0, 1.67], [0.3, 0, -s * 0.5]);
+  }
+  for (const yb of [3.1, 20.6, -22.4, -3.0]) bogie(p, yb, 2.5, 0.46, '#2A2D30');
+  for (const [a, b] of [[4.9, 18.8], [-20.6, -4.8]]) p.caja(Mx.gris('#3A3E42'), 2.9, b - a, 0.35, [0, (a + b) / 2, 0.85]);
+  p.caja(Mx.negro(), 1.6, 3.0, 0.3, [0, 24.6, 0.9]);
+  pantografo(p, -12.5, 4.05, 1, 1.4);
+  p.add(lib, casco([
+    {y: -15.2, w: 0.05, h: 0.05, z0: 4.02, n: 3}, {y: -14.4, w: 0.85, h: 0.35, z0: 3.9, n: 3}, {y: -10.6, w: 0.85, h: 0.35, z0: 3.9, n: 3},
+    {y: -9.8, w: 0.05, h: 0.05, z0: 4.02, n: 3},
+  ], y0, L, H, 6, 24));
+  for (const y of [-18, 6, 13]) p.caja(Mx.gris('#9DA2A7'), 1.1, 2.0, 0.14, [0, y, 4.05]);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * LNER clase A4 nº 4468 «Mallard» (1938), récord de velocidad del vapor. Locomotora 4-6-2 carenada (motrices de 6 ft 8 in)
+ * con ténder de pasillo: 21,65 m, techo de la cabina a 4,0 m. Azul «garter» con el morro negro en cuña, filetes rojo y
+ * blanco, ruedas rojas con llanta pulida (librea restaurada del NRM).
+ */
+const mallard = () => {
+  const p = new Pieza();
+  const y0 = 0;
+  const L = 21.7;
+  const H = 4.1;
+  const azul = '#1F5CA6';
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    c.fillStyle = azul;
+    c.fillRect(0, 0, w, h);
+    // Cuña negra del morro: delante de una curva que baja desde el techo, junto a la chimenea, al tope del morro.
+    const borde = (dz: number) => {
+      c.beginPath();
+      c.moveTo(X(17.4 + dz), 0);
+      c.bezierCurveTo(X(18.2 + dz), Z(3.4), X(19.6 + dz), Z(2.4), X(21.0 + dz), Z(1.2));
+    };
+    c.fillStyle = '#121314';
+    borde(0);
+    c.lineTo(w, h);
+    c.lineTo(w, 0);
+    c.fill();
+    c.lineWidth = 5;
+    c.strokeStyle = '#C8202A';
+    borde(-0.04);
+    c.stroke();
+    c.lineWidth = 2.5;
+    c.strokeStyle = '#F1F1F1';
+    borde(-0.09);
+    c.stroke();
+    // Filetes del faldón y de la cabina, ventanas de la cabina y del ténder de pasillo.
+    for (const [z, col] of [[1.98, '#F1F1F1'], [2.02, '#C8202A']] as const) { c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(11.4), Z(z)); c.lineTo(X(19.4), Z(z)); c.stroke(); }
+    ventana(c, X(9.25), Z(3.65), X(10.35) - X(9.25), Z(3.0) - Z(3.65), 6, '#0C1E3A');
+    c.fillStyle = '#0E1012';
+    rr(c, X(14.8), Z(3.35), X(16.6) - X(14.8), Z(3.05) - Z(3.35), 3);
+    c.fill();
+    c.strokeStyle = '#C9A44A';
+    c.lineWidth = 2;
+    c.stroke();
+    for (let y = 9; y < 21; y += 0.45) junta(c, X(y), Z(3.6), X(y + 0.05), Z(1.95), 0.12, 1);
+    c.fillStyle = '#C9A44A';
+    for (let y = 1; y < 7.6; y += 1.6) c.fillRect(X(y), Z(2.55), X(y + 0.9) - X(y), 4);
+  };
+  const lib = librea('mallard', y0, L, H, pinta, 0.24, 0.1);
+  // Carenado: cabina, envolvente de la caldera y cuña del morro.
+  p.add(lib, casco([
+    {y: 8.75, w: 1.36, h: 2.9, z0: 1.12, n: 6},
+    {y: 8.95, w: 1.38, h: 2.92, z0: 1.1, n: 7},
+    {y: 11.0, w: 1.38, h: 2.92, z0: 1.1, n: 7},
+    {y: 11.6, w: 1.4, h: 2.15, z0: 1.88, n: 3.2},
+    {y: 16.4, w: 1.4, h: 2.15, z0: 1.88, n: 3.2},
+    {y: 18.0, w: 1.4, h: 2.3, z0: 1.62, n: 3.3},
+    {y: 19.5, w: 1.38, h: 2.35, z0: 1.3, n: 3.3},
+    {y: 20.6, w: 1.3, h: 1.95, z0: 1.05, n: 3.0},
+    {y: 21.25, w: 1.05, h: 1.25, z0: 0.98, n: 2.6},
+    {y: 21.6, w: 0.5, h: 0.5, z0: 1.12, n: 2.2},
+    {y: 21.68, w: 0.08, h: 0.08, z0: 1.33, n: 2},
+  ], y0, L, H, 10));
+  // Ténder de pasillo.
+  p.add(lib, casco([
+    {y: 0.05, w: 1.3, h: 2.75, z0: 1.1, n: 6}, {y: 0.25, w: 1.37, h: 2.8, z0: 1.05, n: 7}, {y: 8.25, w: 1.37, h: 2.8, z0: 1.05, n: 7},
+    {y: 8.45, w: 1.3, h: 2.75, z0: 1.1, n: 6},
+  ], y0, L, H, 4));
+  p.caja(M.carbon(), 2.0, 3.0, 0.25, [0, 5.6, 3.85]);
+  fuelle(p, 8.6, 1.4, 2.2, 1.0);
+  // Bastidores, ruedas y mecanismo.
+  const rojo = M.pintura('#B3202A', 0.4);
+  const negro = Mx.negro();
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.08, 9.5, 0.55, [s * 0.62, 15.0, 1.15]);
+    p.caja(negro, 0.08, 8.0, 0.45, [s * 0.68, 4.2, 0.95]);
+    const pins: V3[] = [];
+    for (const [k, y] of [13.35, 15.45, 17.55].entries()) pins.push(motriz(p, rojo, 1.016, [s * 0.75, y, 1.016], 22, Math.PI / 2 + k * 0));
+    for (const y of [19.6, 20.6]) p.rueda(rojo, M.hierroClaro(), 0.49, [s * 0.72, y, 0.49], 10, 0.12);
+    p.rueda(rojo, M.hierroClaro(), 0.56, [s * 0.72, 10.6, 0.56], 12, 0.12);
+    for (const y of [1.2, 3.1, 5.3, 7.3]) p.rueda(rojo, M.hierroClaro(), 0.635, [s * 0.72, y, 0.635], 12, 0.12);
+    // Bielas de acoplamiento y biela motriz hasta la cruceta; cilindro bajo el faldón.
+    p.barra(M.hierroClaro(), [pins[0][0] + s * 0.06, pins[0][1], pins[0][2]], [pins[2][0] + s * 0.06, pins[2][1], pins[2][2]], 0.05);
+    p.barra(M.hierroClaro(), [s * 0.95, 18.9, 1.0], [pins[1][0] + s * 0.12, pins[1][1], pins[1][2]], 0.055);
+    p.cil(negro, 0.33, 1.1, [s * 1.0, 19.5, 1.0], 'y', 24);
+    p.caja(M.hierroClaro(), 0.06, 1.6, 0.06, [s * 1.0, 18.3, 1.12]);
+    p.barra(M.cobre(), [s * 1.1, 21.4, 0.5], [s * 1.1, 17.0, 0.55], 0.025);
+  }
+  // Topes, faroles, enganche y chimenea doble asomando del carenado.
+  for (const s of [-1, 1]) {
+    p.cil(lib, 0.11, 0.55, [s * 0.88, 21.45, 1.05], 'y', 16);
+    p.cil(Mx.cromo(), 0.22, 0.06, [s * 0.88, 21.75, 1.05], 'y', 24);
+    p.cil(Mx.porcelana(), 0.1, 0.22, [s * 0.65, 21.35, 1.55], 'z', 14);
+  }
+  p.torno(negro, [[0.42, 0], [0.4, 0.12], [0.3, 0.16]], [0, 18.4, 3.92]);
+  p.caja(Mx.cromo(), 0.04, 0.04, 0.25, [0, 18.9, 4.0]);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * Pennsylvania Railroad GG1 (1934): eléctrica 2-C+C-2 de cabina central y capós redondeados (carrocería de R. Loewy).
+ * 24,23 m (79 ft 6 in), motrices de 57 in. Rojo toscano con cinco filetes dorados que convergen en los extremos
+ * (nº 4890, foto de referencia). Pantógrafos de rombo sobre los capós.
+ */
+const gg1 = () => {
+  const p = new Pieza();
+  const L = 24.23;
+  const H = 4.6;
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    c.fillStyle = '#5A1C17';
+    c.fillRect(0, 0, w, h);
+    c.lineWidth = 3;
+    c.strokeStyle = '#D7B04A';
+    for (let i = 0; i < 5; i++) {
+      const z = 1.95 + i * 0.1;
+      for (const lado of [-1, 1]) {
+        const ya = lado < 0 ? 0.25 : L - 0.25;
+        const yb = lado < 0 ? 8.5 : L - 8.5;
+        c.beginPath();
+        c.moveTo(X(yb), Z(z));
+        c.bezierCurveTo(X(yb + lado * 4.5), Z(z), X(ya - lado * 1.4), Z(z - 0.05), X(ya), Z(1.45 + i * 0.03));
+        c.stroke();
+      }
+    }
+    for (let i = 0; i < 5; i++) { const z = 1.95 + i * 0.1; c.beginPath(); c.moveTo(X(8.5), Z(z)); c.lineTo(X(L - 8.5), Z(z)); c.stroke(); }
+    for (const y of [9.95, 13.15]) ventana(c, X(y), Z(4.35), X(y + 1.1) - X(y), Z(3.7) - Z(4.35), 7);
+    for (const [a, b] of [[7.6, 9.4], [14.8, 16.6]]) for (let y = a; y < b; y += 0.075) junta(c, X(y), Z(3.75), X(y), Z(3.1), 0.55, 1.6);
+    for (const y of [3.0, 6.0, 18.2, 21.2]) for (let x = 0; x < 3; x++) junta(c, X(y + x * 0.25), Z(3.6), X(y + x * 0.25), Z(3.2), 0.4, 1.2);
+    for (let y = 0.5; y < L; y += 0.42) junta(c, X(y), Z(3.9), X(y), Z(1.6), 0.07, 1);
+    junta(c, 0, Z(1.25), w, Z(1.25), 0.6, 2);
+  };
+  const lib = librea('gg1', 0, L, H, pinta, 0.28, 0.1);
+  const secs: Sec[] = [
+    {y: 0.0, w: 1.2, h: 2.3, z0: 1.3, n: 2.6},
+    {y: 0.3, w: 1.45, h: 2.8, z0: 1.15, n: 3.4},
+    {y: 1.0, w: 1.55, h: 2.9, z0: 1.1, n: 4},
+    {y: 7.4, w: 1.58, h: 2.9, z0: 1.1, n: 4.4},
+    {y: 9.3, w: 1.58, h: 2.98, z0: 1.1, n: 4.6},
+    {y: 9.9, w: 1.58, h: 3.4, z0: 1.1, n: 5.5},
+  ];
+  p.add(lib, casco([...secs, ...secs.slice().reverse().map((s) => ({...s, y: L - s.y}))], 0, L, H, 8));
+  const negro = Mx.negro();
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.12, L - 1.2, 0.3, [s * 1.2, L / 2, 1.05]);
+    for (const y of [7.0, 8.65, 10.3, 13.93, 15.58, 17.23]) {
+      p.add(M.hierroClaro(), anillo(0.724, 0.64, 0.14), [s * 0.75, y, 0.724]);
+      p.cil(negro, 0.64, 0.1, [s * 0.75, y, 0.724], 'x', 32);
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; p.cil(Mx.gris('#2A2A2A'), 0.09, 0.12, [s * 0.8, y + Math.cos(a) * 0.4, 0.724 + Math.sin(a) * 0.4], 'x', 10); }
+      p.cil(M.hierro(), 0.22, 0.2, [s * 0.85, y, 0.724], 'x', 16);
+    }
+    for (const y of [2.2, 3.6, L - 3.6, L - 2.2]) p.rueda(negro, M.hierroClaro(), 0.457, [s * 0.75, y, 0.457], 10, 0.12);
+    for (const y of [3.0, L - 3.0, 8.65, 15.58]) p.caja(negro, 0.14, 2.6, 0.35, [s * 1.0, y, 1.0]);
+  }
+  for (const y of [0, L]) {
+    const d = y === 0 ? -1 : 1;
+    p.cil(Mx.cromo(), 0.25, 0.1, [0, y + d * 0.05, 3.3], 'y', 24);
+    p.cil(Mx.faro(), 0.2, 0.11, [0, y + d * 0.07, 3.3], 'y', 24);
+    p.caja(M.pintura('#B3202A', 0.4), 0.42, 0.04, 0.42, [0, y + d * 0.06, 2.62]);
+    for (let k = 0; k < 5; k++) p.caja(M.hierroClaro(), 0.45, 0.04, 0.03, [0, y + d * 0.12, 1.75 + k * 0.32]);
+    p.caja(negro, 2.6, 0.5, 0.75, [0, y - d * 0.05, 0.85]);
+    p.caja(negro, 0.3, 0.6, 0.25, [0, y + d * 0.35, 0.9]);
+    for (const s of [-1, 1]) p.caja(negro, 0.35, 0.3, 0.6, [s * 1.1, y + d * 0.05, 0.7]);
+  }
+  pantografoRombo(p, 4.6, 3.98, 1.35);
+  pantografoRombo(p, L - 4.6, 3.98, 1.35);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * EMD F7 A (1949), diésel-eléctrica de carrocería «cab unit» con morro de bulldog. 15,44 m, 3,25 m de ancho, 4,57 m de
+ * alto; bogies Blomberg con ruedas de 40 in. Librea «warbonnet» del Santa Fe (nº 309 de la foto de referencia): morro y
+ * cabina rojos con filetes amarillo y negro, laterales plateados con rejillas y ojos de buey.
+ */
+const f7 = () => {
+  const p = new Pieza();
+  const L = 15.6;
+  const H = 4.6;
+  const pinta: Pinta = (c, X, Z, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#E2E4E6');
+    g.addColorStop(0.55, '#BFC3C7');
+    g.addColorStop(1, '#9EA3A8');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    for (let y = 0.2; y < 12; y += 0.07) junta(c, X(y), Z(3.1), X(y), Z(1.4), 0.07, 1);
+    // Rejillas altas (radiadores) y ojos de buey.
+    c.fillStyle = '#5F656B';
+    c.fillRect(X(0.6), Z(4.15), X(11.2) - X(0.6), Z(3.55) - Z(4.15));
+    for (let y = 0.6; y < 11.2; y += 0.06) junta(c, X(y), Z(4.15), X(y), Z(3.55), 0.35, 1);
+    for (let z = 3.6; z < 4.15; z += 0.06) junta(c, X(0.6), Z(z), X(11.2), Z(z), 0.25, 1);
+    for (const y of [3.4, 7.4]) {
+      c.beginPath();
+      c.ellipse(X(y), Z(2.8), X(y + 0.32) - X(y), Z(2.5) - Z(2.8), 0, 0, 7);
+      c.fillStyle = '#20282E';
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = '#7C8288';
+      c.stroke();
+    }
+    // Warbonnet: rojo por delante de una pluma que baja hacia atrás; amarillo y negro en el borde.
+    const pluma = (dy: number) => {
+      c.beginPath();
+      c.moveTo(X(12.55 + dy), 0);
+      c.bezierCurveTo(X(12.0 + dy), Z(3.6), X(10.5 + dy), Z(2.2), X(8.6 + dy), Z(1.25));
+    };
+    c.fillStyle = '#B5121B';
+    pluma(0);
+    c.lineTo(w, h);
+    c.lineTo(w, 0);
+    c.fill();
+    c.lineWidth = 7;
+    c.strokeStyle = '#F2C21B';
+    pluma(-0.06);
+    c.stroke();
+    c.lineWidth = 2.5;
+    c.strokeStyle = '#111';
+    pluma(-0.14);
+    c.stroke();
+    c.lineWidth = 2;
+    c.strokeStyle = '#F2C21B';
+    c.beginPath();
+    c.moveTo(X(9.2), Z(1.55));
+    c.lineTo(X(15.5), Z(1.55));
+    c.stroke();
+    ventana(c, X(12.75), Z(3.95), X(13.6) - X(12.75), Z(3.35) - Z(3.95), 6);
+    ventana(c, X(13.85), Z(3.95), X(14.35) - X(13.85), Z(3.45) - Z(3.95), 6);
+    junta(c, X(12.6), Z(3.3), X(12.6), Z(1.4), 0.6, 2);
+    c.fillStyle = '#2B2F33';
+    c.fillRect(0, Z(1.4), w, h - Z(1.4));
+  };
+  const lib = librea('f7', 0, L, H, pinta, 0.3, 0.35);
+  p.add(lib, casco([
+    {y: 0.0, w: 1.5, h: 3.2, z0: 1.3, n: 6},
+    {y: 0.15, w: 1.6, h: 3.3, z0: 1.27, n: 7},
+    {y: 11.0, w: 1.6, h: 3.3, z0: 1.27, n: 7},
+    {y: 12.4, w: 1.6, h: 3.28, z0: 1.27, n: 5.5},
+    {y: 13.4, w: 1.56, h: 3.05, z0: 1.27, n: 4.4},
+    {y: 14.25, w: 1.46, h: 2.35, z0: 1.27, n: 3.3},
+    {y: 14.9, w: 1.32, h: 1.95, z0: 1.3, n: 3.0},
+    {y: 15.35, w: 0.98, h: 1.5, z0: 1.36, n: 2.6},
+    {y: 15.52, w: 0.35, h: 0.7, z0: 1.62, n: 2.2},
+  ], 0, L, H, 10));
+  const negro = Mx.negro();
+  // Faldón y piloto (quitapiedras) del frente, enganche, faro doble en el morro y sobre la cabina, bocina.
+  p.caja(negro, 3.1, 14.2, 0.32, [0, 7.4, 1.2]);
+  p.caja(negro, 3.0, 0.7, 0.75, [0, 15.05, 0.72], [-0.35, 0, 0]);
+  for (let k = -4; k <= 4; k++) p.caja(M.hierroClaro(), 0.05, 0.05, 0.62, [k * 0.32, 15.3, 0.72], [-0.35, 0, 0]);
+  p.caja(negro, 3.1, 0.25, 0.28, [0, 15.3, 1.2]);
+  p.caja(negro, 0.3, 0.8, 0.28, [0, 15.6, 0.95]);
+  p.cil(Mx.cromo(), 0.2, 0.08, [0, 15.42, 2.45], 'y', 24);
+  p.cil(Mx.faro(), 0.16, 0.09, [0, 15.44, 2.45], 'y', 24);
+  p.cil(Mx.cromo(), 0.16, 0.25, [0, 13.75, 4.32], 'y', 20);
+  p.cil(Mx.faro(), 0.12, 0.26, [0, 13.76, 4.32], 'y', 20);
+  for (const s of [-1, 1]) p.cil(Mx.cromo(), 0.06, 0.5, [s * 0.25, 12.6, 4.6], 'y', 10, 0.1);
+  // Bogies Blomberg: bastidor fundido, muelles helicoidales, cajas de grasa, ruedas de 40 in.
+  for (const yb of [3.2, 11.6]) {
+    for (const s of [-1, 1]) {
+      for (const e of [-1, 1]) {
+        p.rueda(negro, M.hierroClaro(), 0.508, [s * 0.75, yb + e * 1.37, 0.508], 0, 0.13);
+        p.cil(negro, 0.46, 0.08, [s * 0.75, yb + e * 1.37, 0.508], 'x', 28);
+        p.caja(negro, 0.3, 0.42, 0.42, [s * 1.0, yb + e * 1.37, 0.55]);
+      }
+      p.caja(negro, 0.16, 3.5, 0.3, [s * 1.05, yb, 0.92]);
+      for (const e of [-0.5, 0.5]) for (let k = 0; k < 6; k++) p.add(M.hierroClaro(), new THREE.TorusGeometry(0.12, 0.025, 6, 14), [s * 1.05, yb + e, 0.62 + k * 0.05]);
+    }
+    p.caja(negro, 2.2, 0.6, 0.3, [0, yb, 0.95]);
+  }
+  p.caja(Mx.gris('#55595D'), 2.2, 3.4, 0.6, [0, 7.4, 0.75]);
+  // Techo: ventiladores del radiador y freno dinámico.
+  for (const y of [1.6, 3.3, 5.0]) {
+    p.cil(Mx.gris('#7D8287'), 0.55, 0.12, [0, y, 4.6], 'z', 28);
+    for (let k = 0; k < 6; k++) p.caja(negro, 1.0, 0.04, 0.02, [0, y - 0.4 + k * 0.16, 4.66]);
+  }
+  p.caja(Mx.gris('#8E9398'), 1.6, 2.6, 0.15, [0, 8.4, 4.58]);
+  return p.grupo(L, {tipo: 'locomotora'});
+};
+
+/**
+ * Central Pacific nº 60 «Jupiter» (1868), una de las dos locomotoras de Promontory Summit (10-5-1869). 4-4-0 americana
+ * de leña: chimenea de globo, gran farol, domos de latón, cabina de madera y ténder de cuatro ejes con leña; motrices de
+ * 60 in. Colores de la réplica de 1979 del Golden Spike National Historical Park (foto de referencia).
+ */
+const jupiter = () => {
+  const p = new Pieza();
+  const azul = M.pintura('#1F3E8C', 0.35);
+  const rojo = M.pintura('#B22421', 0.4);
+  const negro = Mx.negro();
+  const caldera = M.pintura('#26282C', 0.32);
+  // Caldera, caja de humos y hogar.
+  p.cil(caldera, 0.62, 4.6, [0, 13.6, 2.3], 'y', 40, 0.6);
+  for (const t of [11.8, 12.9, 14.0, 15.1]) p.cil(M.laton(), 0.635, 0.06, [0, t, 2.3], 'y', 40);
+  p.cil(negro, 0.66, 1.0, [0, 16.3, 2.3], 'y', 40);
+  p.cil(negro, 0.68, 0.1, [0, 16.82, 2.3], 'y', 40);
+  p.caja(caldera, 1.25, 1.6, 1.5, [0, 10.6, 2.15]);
+  // Chimenea de globo (chispero), farol, domos, campana y silbato.
+  p.cil(negro, 0.2, 0.7, [0, 16.3, 3.25], 'z', 24);
+  p.torno(negro, [[0.2, 0], [0.32, 0.25], [0.7, 1.05], [0.75, 1.2], [0.7, 1.28], [0.2, 1.3]], [0, 16.3, 3.55]);
+  p.torno(M.laton(), [[0.76, 0], [0.8, 0.05], [0.76, 0.1]], [0, 16.3, 4.7]);
+  p.caja(rojo, 0.75, 0.75, 0.8, [0, 16.55, 3.45]);
+  p.caja(M.laton(), 0.85, 0.85, 0.08, [0, 16.55, 3.88]);
+  p.torno(M.laton(), [[0.35, 0], [0.25, 0.3], [0.05, 0.42]], [0, 16.55, 3.9]);
+  p.cil(Mx.faro(), 0.28, 0.06, [0, 16.94, 3.45], 'y', 24);
+  p.torno(M.laton(), [[0.36, 0], [0.36, 0.45], [0.28, 0.6], [0.12, 0.7], [0, 0.72]], [0, 12.6, 2.85]);
+  p.torno(azul, [[0.3, 0], [0.3, 0.35], [0.22, 0.5], [0, 0.55]], [0, 14.6, 2.85]);
+  p.torno(M.laton(), [[0.1, 0], [0.2, 0.05], [0.22, 0.25], [0.1, 0.32]], [0, 14.6, 3.4]);
+  p.torno(M.laton(), [[0.04, 0], [0.2, 0.1], [0.22, 0.32], [0.05, 0.36]], [0, 13.6, 3.05]);
+  p.cil(M.laton(), 0.05, 0.4, [0, 11.5, 3.2], 'z', 12);
+  // Cabina de madera con ventanas y tejado curvo.
+  p.caja(azul, 2.0, 1.9, 1.75, [0, 9.1, 3.05]);
+  for (const s of [-1, 1]) {
+    p.caja(M.cristal(), 0.03, 0.55, 0.5, [s * 1.01, 9.45, 3.4]);
+    p.caja(M.cristal(), 0.03, 0.55, 0.5, [s * 1.01, 8.75, 3.4]);
+    p.caja(M.laton(), 0.03, 1.8, 0.04, [s * 1.02, 9.1, 2.3]);
+    p.caja(M.madera('#8A5A2E'), 0.04, 1.92, 0.12, [s * 1.02, 9.1, 3.85]);
+  }
+  p.add(M.madera('#5C3A1E'), new THREE.CylinderGeometry(1.5, 1.5, 2.3, 32, 1, false, -0.75, 1.5), [0, 9.1, 2.6], [0, 0, 0]);
+  // Bastidor, cilindros, ruedas y bielas.
+  const pins: V3[] = [];
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.08, 8.0, 0.25, [s * 0.65, 12.9, 1.3]);
+    p.cil(caldera, 0.3, 0.95, [s * 0.98, 15.3, 1.3], 'y', 24);
+    for (const e of [-1, 1]) p.cil(M.laton(), 0.32, 0.05, [s * 0.98, 15.3 + e * 0.48, 1.3], 'y', 24);
+    const a = motriz(p, rojo, 0.76, [s * 0.78, 12.4, 0.76], 16, 0.4);
+    const b = motriz(p, rojo, 0.76, [s * 0.78, 10.55, 0.76], 16, 0.4);
+    pins.push(a, b);
+    p.barra(M.hierroClaro(), [a[0] + s * 0.06, a[1], a[2]], [b[0] + s * 0.06, b[1], b[2]], 0.045);
+    p.barra(M.hierroClaro(), [s * 0.98, 14.7, 1.3], [a[0] + s * 0.12, a[1], a[2]], 0.05);
+    p.caja(M.hierroClaro(), 0.06, 1.0, 0.08, [s * 0.98, 14.4, 1.35]);
+    for (const y of [15.0, 16.0]) p.rueda(rojo, M.hierroClaro(), 0.38, [s * 0.7, y, 0.38], 10, 0.1);
+    p.caja(M.laton(), 0.04, 3.0, 0.05, [s * 0.66, 13.8, 1.75]);
+    p.barra(M.laton(), [s * 0.66, 12.0, 2.05], [s * 0.66, 16.0, 2.05], 0.02);
+    p.caja(rojo, 0.42, 3.0, 0.05, [s * 0.95, 13.8, 1.62]);
+  }
+  // Quitavacas (piloto) de listones y viga delantera.
+  p.caja(rojo, 2.1, 0.25, 0.3, [0, 16.9, 1.15]);
+  for (let k = -5; k <= 5; k++) p.barra(azul, [k * 0.17, 16.95, 1.05], [k * 0.15, 17.75, 0.15], 0.035);
+  p.barra(azul, [-0.95, 17.0, 1.0], [0, 17.8, 0.15], 0.04);
+  p.barra(azul, [0.95, 17.0, 1.0], [0, 17.8, 0.15], 0.04);
+  // Ténder de leña.
+  const zt = 1.1;
+  p.caja(negro, 2.1, 6.3, 0.25, [0, 4.8, zt]);
+  for (const s of [-1, 1]) {
+    p.caja(azul, 0.08, 6.2, 1.05, [s * 1.04, 4.8, zt + 0.65]);
+    p.caja(M.laton(), 0.09, 6.0, 0.05, [s * 1.05, 4.8, zt + 1.12]);
+    p.caja(rojo, 0.09, 5.8, 0.18, [s * 1.05, 4.8, zt + 0.5]);
+    for (const y of [2.5, 3.75, 5.85, 7.1]) p.rueda(rojo, M.hierroClaro(), 0.42, [s * 0.7, y, 0.42], 0, 0.1);
+    for (const y of [3.1, 6.5]) p.caja(negro, 0.12, 1.9, 0.25, [s * 0.92, y, 0.55]);
+  }
+  for (const e of [-1, 1]) p.caja(azul, 2.1, 0.08, 1.05, [0, 4.8 + e * 3.1, zt + 0.65]);
+  for (let k = 0; k < 26; k++) {
+    const yy = 5.3 + ((k % 5) - 2) * 0.55;
+    p.cil(M.madera('#7A5532'), 0.12 + (k % 3) * 0.02, 1.9, [-0.7 + ((k * 7) % 12) * 0.12, yy, zt + 1.25 + Math.floor(k / 9) * 0.18], 'x', 9);
+  }
+  p.caja(azul, 1.9, 2.0, 0.6, [0, 2.8, zt + 1.4]);
+  return p.grupo(16.25, {tipo: 'locomotora'});
+};
+
+/**
+ * GNR nº 1 «Stirling Single» (1870): 4-2-2 de Patrick Stirling con una sola rueda motriz de 8 ft 1 in bajo un gran
+ * cubrerruedas ranurado, cilindros exteriores, caldera sin domo y ténder de seis ruedas. Verde GNR con filetes negros y
+ * blancos y bastidor marrón (conservada en el NRM, York).
+ */
+const stirling = () => {
+  const p = new Pieza();
+  const verde = M.pintura('#3E7C2E', 0.35);
+  const marron = M.pintura('#5C2A1A', 0.45);
+  const negro = Mx.negro();
+  const rojo = M.pintura('#B3202A', 0.4);
+  p.cil(verde, 0.64, 5.4, [0, 12.6, 2.45], 'y', 40);
+  for (const t of [10.4, 11.9, 13.4, 14.9]) p.cil(negro, 0.655, 0.07, [0, t, 2.45], 'y', 40);
+  p.cil(negro, 0.67, 1.1, [0, 15.75, 2.4], 'y', 40);
+  p.caja(verde, 1.35, 1.3, 1.45, [0, 9.4, 2.35]);
+  p.torno(M.laton(), [[0.3, 0], [0.3, 0.35], [0.22, 0.6], [0.12, 0.7], [0.05, 0.85]], [0, 9.6, 3.05]);
+  chimenea(p, negro, [0, 15.8, 3.0], 0.24, 1.0, negro, false);
+  // Cabina abierta con anteojos.
+  p.caja(verde, 2.2, 0.1, 1.4, [0, 8.75, 3.3]);
+  for (const s of [-1, 1]) {
+    p.cil(M.cristal(), 0.18, 0.04, [s * 0.5, 8.8, 3.55], 'y', 20);
+    p.cil(M.laton(), 0.2, 0.03, [s * 0.5, 8.82, 3.55], 'y', 20);
+    p.caja(verde, 0.08, 1.2, 0.85, [s * 1.07, 8.2, 2.95]);
+  }
+  p.caja(verde, 2.3, 1.5, 0.08, [0, 8.25, 4.05]);
+  for (const s of [-1, 1]) {
+    p.caja(marron, 0.1, 8.6, 0.55, [s * 0.75, 12.2, 1.2]);
+    // Rueda motriz única con su cubrerruedas ranurado.
+    const pin = motriz(p, verde, 1.23, [s * 0.82, 11.2, 1.23], 24, -0.6);
+    const base = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+    p.add(verde, new THREE.CylinderGeometry(1.36, 1.36, 0.5, 40, 1, true, -Math.PI / 2, Math.PI), [s * 0.82, 11.2, 1.23], [0, 0, -Math.PI / 2]);
+    const cara = new THREE.Shape();
+    cara.absarc(0, 0, 1.36, 0, Math.PI, false);
+    cara.lineTo(1.36, 0);
+    for (let k = 0; k < 13; k++) {
+      const a = 0.2 + (k / 12) * (Math.PI - 0.4);
+      const h = new THREE.Path();
+      h.absellipse(Math.cos(a) * 1.08, Math.sin(a) * 1.08, 0.14, 0.045, 0, Math.PI * 2, true, a);
+      cara.holes.push(h);
+    }
+    const gc = new THREE.ExtrudeGeometry(cara, {depth: 0.04, bevelEnabled: false, curveSegments: 40});
+    gc.applyMatrix4(base);
+    p.add(verde, gc, [s * 1.07 - 0.02, 11.2, 1.23]);
+    p.add(negro, new THREE.CylinderGeometry(1.37, 1.37, 0.03, 40, 1, true, -Math.PI / 2, Math.PI), [s * 1.08, 11.2, 1.23], [0, 0, -Math.PI / 2]);
+    p.cil(negro, 0.3, 1.0, [s * 1.0, 14.4, 1.25], 'y', 24);
+    p.barra(M.hierroClaro(), [s * 1.02, 13.6, 1.25], [pin[0] + s * 0.14, pin[1], pin[2]], 0.05);
+    p.caja(M.hierroClaro(), 0.06, 1.0, 0.08, [s * 1.02, 13.3, 1.32]);
+    for (const y of [14.3, 15.6]) p.rueda(verde, M.hierroClaro(), 0.57, [s * 0.75, y, 0.57], 12, 0.12);
+    p.rueda(verde, M.hierroClaro(), 0.62, [s * 0.75, 9.1, 0.62], 12, 0.12);
+  }
+  p.caja(rojo, 2.3, 0.15, 0.4, [0, 16.5, 1.15]);
+  for (const s of [-1, 1]) { p.cil(negro, 0.09, 0.45, [s * 0.85, 16.75, 1.15], 'y', 14); p.cil(M.hierroClaro(), 0.18, 0.05, [s * 0.85, 17.0, 1.15], 'y', 20); }
+  // Ténder de seis ruedas.
+  p.caja(marron, 2.1, 6.2, 0.3, [0, 4.4, 1.15]);
+  for (const s of [-1, 1]) {
+    p.caja(verde, 0.08, 6.0, 1.0, [s * 1.05, 4.4, 1.8]);
+    p.caja(negro, 0.09, 5.8, 0.04, [s * 1.06, 4.4, 2.2]);
+    p.caja(M.hierroClaro(), 0.09, 5.8, 0.025, [s * 1.065, 4.4, 2.17]);
+    for (const y of [2.4, 4.4, 6.4]) p.rueda(verde, M.hierroClaro(), 0.6, [s * 0.75, y, 0.6], 12, 0.12);
+    for (const y of [2.4, 4.4, 6.4]) p.caja(negro, 0.15, 0.4, 0.3, [s * 0.95, y, 0.65]);
+  }
+  for (const e of [-1, 1]) p.caja(verde, 2.1, 0.08, 1.0, [0, 4.4 + e * 3.0, 1.8]);
+  p.caja(M.carbon(), 1.9, 3.0, 0.4, [0, 5.6, 2.35]);
+  p.caja(rojo, 2.3, 0.12, 0.35, [0, 1.3, 1.15]);
+  return p.grupo(15.9, {tipo: 'locomotora'});
+};
+
 // ══ Registro ══════════════════════════════════════════════════════════════════════════════
 
 const nueva = (f: () => THREE.Group) => () => {
@@ -1000,6 +1856,7 @@ const ref = (archivo: string, commons: string, licencia: string, autor: string):
 /** Grupo del catálogo por etapa. */
 export const GRUPO_FERRO_1 = 'Ferrocarriles históricos 1804–1846';
 export const GRUPO_FERRO_2 = 'Ferrocarriles históricos 1846–1900';
+export const GRUPO_FERRO_3 = 'Ferrocarriles 1900–2026';
 
 export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: string}> = Object.fromEntries(Object.entries({
   'loco-penydarren-1804': {nombre: 'Locomotora de Penydarren (Trevithick, 1804)', nombre_en: 'Penydarren locomotive (Trevithick, 1804)', periodo: [1804, 1804],
@@ -1087,7 +1944,47 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
   'viaducto-goltzschtal-1851': {nombre: 'Viaducto del Göltzschtal (1851)', nombre_en: 'Göltzsch Viaduct (1851)', periodo: [1851, 9999], tipo: 'puente', pais: 'DEU',
     metros: [574, 10, 80], crear: goltzsch, fuente: 'Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 pisos de arcos de ladrillo',
     url_fuente: 'https://wahrzeichen.ingenieurbaukunst.de/', referencia: ref('goltzschtal.jpg', 'File:Göltzschtalbrücke 2012.jpg', 'CC BY 3.0', 'UlrichAAB'), sinonimos: ['goltzschtalbrucke', 'göltzschtalbrücke']},
-} as Record<string, PiezaFerro>).map(([k, v]) => [k, {...v, grupo: v.periodo[0] >= 1847 ? GRUPO_FERRO_2 : GRUPO_FERRO_1, crear: nueva(v.crear)}]));
+  'loco-jupiter-1868': {nombre: 'Jupiter (Central Pacific nº 60, 1868)', nombre_en: 'Jupiter (Central Pacific No. 60, 1868)', periodo: [1868, 1909],
+    tipo: 'locomotora', pais: 'USA', metros: [16.25, 2.3, 4.9], crear: jupiter,
+    fuente: 'National Park Service, Golden Spike NHP (réplica de 1979 de la 4-4-0 de Promontory, 10-5-1869; desguazada en 1909); motrices de 60 in; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.nps.gov/gosp/learn/historyculture/index.htm', referencia: ref('jupiter.jpg', 'File:CP steam loco.jpg', 'GFDL', 'Mr Snrub (en.wikipedia)'),
+    sinonimos: ['jupiter', 'central pacific 60', '4-4-0']},
+  'loco-stirling-single-1870': {nombre: 'GNR nº 1 «Stirling Single» (1870)', nombre_en: 'GNR No. 1 "Stirling Single" (1870)', periodo: [1870, 1907],
+    tipo: 'locomotora', pais: 'GBR', metros: [15.9, 2.4, 4.1], crear: stirling,
+    fuente: 'National Railway Museum (GNR nº 1, 4-2-2 de 1870, retirada en 1907): motriz de 8 ft 1 in; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.railwaymuseum.org.uk/', referencia: ref('stirling-single.jpg', 'File:GNR Number 1 G Class Stirling Single at the National Railway Museum - April 2024 - 01.jpg', 'Dominio público (Flickr PDM)', 'Alan C. King'),
+    sinonimos: ['stirling single', 'gnr 1']},
+  'loco-gg1-1934': {nombre: 'PRR GG1 (eléctrica, 1934)', nombre_en: 'PRR GG1 (electric, 1934)', periodo: [1934, 1983],
+    tipo: 'locomotora', pais: 'USA', metros: [24.23, 3.2, 5.6], crear: gg1,
+    fuente: 'Railroad Museum of Pennsylvania (GG1 4800): 79 ft 6 in, 2-C+C-2, motrices de 57 in; en servicio hasta 1983 (NJ Transit); resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.rrmuseumpa.org/', referencia: ref('gg1.jpg', 'File:PRR GG1 4890 at NRM, Green Bay, 20040426.jpg', 'CC BY-SA 2.0', 'Sean Lamb (Slambo)'),
+    sinonimos: ['gg1', 'pennsylvania railroad gg1']},
+  'loco-mallard-1938': {nombre: 'LNER A4 nº 4468 «Mallard» (1938)', nombre_en: 'LNER A4 No. 4468 Mallard (1938)', periodo: [1938, 1963],
+    tipo: 'locomotora', pais: 'GBR', metros: [21.7, 2.8, 4.1], crear: mallard,
+    fuente: 'National Railway Museum (4468 Mallard, 1938–1963): 4-6-2, motrices de 6 ft 8 in, 71 ft con ténder; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.railwaymuseum.org.uk/', referencia: ref('mallard.jpg', 'File:LNER Class A4 4468 Mallard National Railway Museum.jpg', 'CC BY 3.0', 'BWard 1997'),
+    sinonimos: ['mallard', 'a4', 'lner a4']},
+  'loco-emd-f7-1949': {nombre: 'EMD F7 A (diésel, 1949)', nombre_en: 'EMD F7 A (diesel, 1949)', periodo: [1949, 1995],
+    tipo: 'locomotora', pais: 'USA', metros: [15.6, 3.25, 4.7], crear: f7,
+    fuente: 'Historic Trains (Project F-7, ATSF 315/316): 50 ft 8 in, 10 ft 8 in de ancho, ruedas de 40 in; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.historictrains.org/projects/project-f-7', referencia: ref('emd-f7.jpg', 'File:ATSF 309 (Flickr 22322834666).jpg', 'Dominio público (colección Roger Puta)', 'Roger Puta'),
+    sinonimos: ['f7', 'emd f7', 'warbonnet']},
+  'tren-shinkansen-serie-0-1964': {nombre: 'Shinkansen serie 0 (1964)', nombre_en: 'Shinkansen 0 Series (1964)', periodo: [1964, 2008],
+    tipo: 'locomotora', pais: 'JPN', metros: [50.6, 3.38, 4.0], crear: shinkansen0,
+    fuente: 'Railway Museum (Saitama) y JR West (último servicio, 14-12-2008): coche de 25 m, 3,38 m × 3,975 m, ruedas de 910 mm; morro medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.railway-museum.jp/en/', referencia: ref('shinkansen-serie-0.jpg', 'File:Shinkansen Series0 R67 JNRcolor.jpg', 'CC BY 3.0 / GFDL', 'ナダテ (Nadate)'),
+    sinonimos: ['shinkansen', 'serie 0', 'tren bala', 'bullet train']},
+  'tren-tgv-sud-est-1981': {nombre: 'TGV Sud-Est (1981)', nombre_en: 'TGV Sud-Est (1981)', periodo: [1981, 2020],
+    tipo: 'locomotora', pais: 'FRA', metros: [41.15, 2.81, 5.4], crear: tgvSudEst,
+    fuente: 'Groupe SNCF (primer servicio 27-9-1981; retirado en 2019–2020): motriz de 22,15 m, remolque de 18,7 m, 2,81 m de ancho; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.groupe-sncf.com/fr/groupe/patrimoine-archives/tgv-45-ans', referencia: ref('tgv-sud-est.jpg', 'File:TGV original livery 1987.jpg', 'CC BY 2.0', 'Phillip Capper'),
+    sinonimos: ['tgv', 'tgv sud-est', 'tgv pse']},
+  'tren-fuxing-cr400af-2017': {nombre: 'CR400AF «Fuxing» (2017)', nombre_en: 'CR400AF Fuxing (2017)', periodo: [2017, 9999],
+    tipo: 'locomotora', pais: 'CHN', metros: [52.75, 3.36, 5.5], crear: fuxing,
+    fuente: 'China State Railway Group / CRRC (CR400AF, en servicio desde 2017): coche de cabeza 27,3 m, intermedio 25 m, 3,36 m × 4,05 m; resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://www.crrcgc.cc/en', referencia: ref('fuxing-cr400af.jpg', 'File:CR400AF-2031 at Shoupakou (20180506093817).jpg', 'CC BY-SA 4.0', 'N509FZ'),
+    sinonimos: ['fuxing', 'cr400af', 'crh', 'alta velocidad china']},
+} as Record<string, PiezaFerro>).map(([k, v]) => [k, {...v, grupo: v.periodo[0] >= 1900 ? GRUPO_FERRO_3 : v.periodo[0] >= 1847 ? GRUPO_FERRO_2 : GRUPO_FERRO_1, crear: nueva(v.crear)}]));
 
 /** ¿Puede salir esta pieza en un proyecto del año `anio`? */
 export const piezaDeSuEpoca = (clave: string, anio: number) => {

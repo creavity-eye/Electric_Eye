@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **644 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **652 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -28,7 +28,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
 | [Ferrocarriles históricos 1804–1846](#ferrocarriles-históricos-18041846) | 19 |
-| [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 1 |
+| [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 3 |
+| [Ferrocarriles 1900–2026](#ferrocarriles-19002026) | 6 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
 | [Estandartes de época](#estandartes-de-época) | 5 |
 | [Genéricas (color del bando)](#genéricas-color-del-bando) | 12 |
@@ -45,7 +46,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **644** |
+| **Total** | **652** |
 
 ## Aviones
 
@@ -530,13 +531,30 @@ Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804
 
 ## Ferrocarriles históricos 1846–1900
 
-<p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1846–1900" width="100%"></p>
+<p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1846–1900" width="49%"> <img src="img/ferrocarriles-piezas-1851-2026.jpg" alt="Ferrocarriles históricos 1846–1900" width="49%"></p>
 
-Infraestructura ferroviaria de 1846–1900 (p. ej. viaducto del Göltzschtal, 1851), con periodo y referencia. 1 piezas.
+Locomotoras e infraestructura de 1846–1900 (viaducto del Göltzschtal, 1851; Jupiter de Promontory, 1868; Stirling Single, 1870), con periodo y referencia. 3 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | Viaducto del Göltzschtal (1851) | `viaducto-goltzschtal-1851` | Alemania | Alemania | 574 × 10 × 80 |
+| Jupiter (Central Pacific nº 60, 1868) | `loco-jupiter-1868` | Estados Unidos | Estados Unidos | 16,25 × 2,3 × 4,9 |
+| GNR nº 1 «Stirling Single» (1870) | `loco-stirling-single-1870` | Reino Unido | Reino Unido | 15,9 × 2,4 × 4,1 |
+
+## Ferrocarriles 1900–2026
+
+<p align="center"><img src="img/ferrocarriles-piezas-1851-2026.jpg" alt="Ferrocarriles 1900–2026" width="49%"> <img src="img/ferrocarriles-piezas-1851-2026-detalle.jpg" alt="Ferrocarriles 1900–2026" width="49%"></p>
+
+Vapor tardío (Mallard), eléctrica (GG1), diésel (EMD F7) y alta velocidad (Shinkansen serie 0, TGV Sud-Est, CR400AF Fuxing), cada una junto a su foto de referencia de Commons, con periodo y fuente. 6 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| PRR GG1 (eléctrica, 1934) | `loco-gg1-1934` | Estados Unidos | Estados Unidos | 24,23 × 3,2 × 5,6 |
+| LNER A4 nº 4468 «Mallard» (1938) | `loco-mallard-1938` | Reino Unido | Reino Unido | 21,7 × 2,8 × 4,1 |
+| EMD F7 A (diésel, 1949) | `loco-emd-f7-1949` | Estados Unidos | Estados Unidos | 15,6 × 3,25 × 4,7 |
+| Shinkansen serie 0 (1964) | `tren-shinkansen-serie-0-1964` | Japón | Japón | 50,6 × 3,38 × 4 |
+| TGV Sud-Est (1981) | `tren-tgv-sud-est-1981` | Francia | Francia | 41,15 × 2,81 × 5,4 |
+| CR400AF «Fuxing» (2017) | `tren-fuxing-cr400af-2017` | China | China | 52,75 × 3,36 × 5,5 |
 
 ## Ejércitos de época: Edad Moderna
 

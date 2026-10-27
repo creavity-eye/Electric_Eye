@@ -19594,6 +19594,294 @@
    ]
   },
   {
+   "clave": "loco-jupiter-1868",
+   "nombre": "Jupiter (Central Pacific nº 60, 1868)",
+   "nombre_en": "Jupiter (Central Pacific No. 60, 1868)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Estados Unidos; 16,3 × 2,3 × 4,9 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United States; 16.3 × 2.3 × 4.9 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    16.25,
+    2.3,
+    4.9
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1868–1909",
+   "periodo": [
+    1868,
+    1909
+   ],
+   "fuente": "National Park Service, Golden Spike NHP (réplica de 1979 de la 4-4-0 de Promontory, 10-5-1869; desguazada en 1909); motrices de 60 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CP_steam_loco.jpg (GFDL)",
+   "sinonimos": [
+    "jupiter",
+    "central pacific 60",
+    "4-4-0"
+   ]
+  },
+  {
+   "clave": "loco-stirling-single-1870",
+   "nombre": "GNR nº 1 «Stirling Single» (1870)",
+   "nombre_en": "GNR No. 1 \"Stirling Single\" (1870)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Reino Unido; 15,9 × 2,4 × 4,1 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United Kingdom; 15.9 × 2.4 × 4.1 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    15.9,
+    2.4,
+    4.1
+   ],
+   "tam": 0.75,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1870–1907",
+   "periodo": [
+    1870,
+    1907
+   ],
+   "fuente": "National Railway Museum (GNR nº 1, 4-2-2 de 1870, retirada en 1907): motriz de 8 ft 1 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:GNR_Number_1_G_Class_Stirling_Single_at_the_National_Railway_Museum_-_April_2024_-_01.jpg (Dominio público (Flickr PDM))",
+   "sinonimos": [
+    "stirling single",
+    "gnr 1"
+   ]
+  },
+  {
+   "clave": "loco-gg1-1934",
+   "nombre": "PRR GG1 (eléctrica, 1934)",
+   "nombre_en": "PRR GG1 (electric, 1934)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de Estados Unidos; 24,2 × 3,2 × 5,6 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from the United States; 24.2 × 3.2 × 5.6 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    24.23,
+    3.2,
+    5.6
+   ],
+   "tam": 0.85,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1934–1983",
+   "periodo": [
+    1934,
+    1983
+   ],
+   "fuente": "Railroad Museum of Pennsylvania (GG1 4800): 79 ft 6 in, 2-C+C-2, motrices de 57 in; en servicio hasta 1983 (NJ Transit); resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:PRR_GG1_4890_at_NRM,_Green_Bay,_20040426.jpg (CC BY-SA 2.0)",
+   "sinonimos": [
+    "gg1",
+    "pennsylvania railroad gg1"
+   ]
+  },
+  {
+   "clave": "loco-mallard-1938",
+   "nombre": "LNER A4 nº 4468 «Mallard» (1938)",
+   "nombre_en": "LNER A4 No. 4468 Mallard (1938)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de Reino Unido; 21,7 × 2,8 × 4,1 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from the United Kingdom; 21.7 × 2.8 × 4.1 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    21.7,
+    2.8,
+    4.1
+   ],
+   "tam": 0.82,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1938–1963",
+   "periodo": [
+    1938,
+    1963
+   ],
+   "fuente": "National Railway Museum (4468 Mallard, 1938–1963): 4-6-2, motrices de 6 ft 8 in, 71 ft con ténder; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:LNER_Class_A4_4468_Mallard_National_Railway_Museum.jpg (CC BY 3.0)",
+   "sinonimos": [
+    "mallard",
+    "a4",
+    "lner a4"
+   ]
+  },
+  {
+   "clave": "loco-emd-f7-1949",
+   "nombre": "EMD F7 A (diésel, 1949)",
+   "nombre_en": "EMD F7 A (diesel, 1949)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de Estados Unidos; 15,6 × 3,3 × 4,7 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from the United States; 15.6 × 3.3 × 4.7 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    15.6,
+    3.25,
+    4.7
+   ],
+   "tam": 0.74,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1949–1995",
+   "periodo": [
+    1949,
+    1995
+   ],
+   "fuente": "Historic Trains (Project F-7, ATSF 315/316): 50 ft 8 in, 10 ft 8 in de ancho, ruedas de 40 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:ATSF_309_(Flickr_22322834666).jpg (Dominio público (colección Roger Puta))",
+   "sinonimos": [
+    "f7",
+    "emd f7",
+    "warbonnet"
+   ]
+  },
+  {
+   "clave": "tren-shinkansen-serie-0-1964",
+   "nombre": "Shinkansen serie 0 (1964)",
+   "nombre_en": "Shinkansen 0 Series (1964)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de Japón; 50,6 × 3,4 × 4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from Japan; 50.6 × 3.4 × 4 m (length × width × height).",
+   "origen": "JPN",
+   "paises": [
+    "JPN"
+   ],
+   "metros": [
+    50.6,
+    3.38,
+    4
+   ],
+   "tam": 1.06,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1964–2008",
+   "periodo": [
+    1964,
+    2008
+   ],
+   "fuente": "Railway Museum (Saitama) y JR West (último servicio, 14-12-2008): coche de 25 m, 3,38 m × 3,975 m, ruedas de 910 mm; morro medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg (CC BY 3.0 / GFDL)",
+   "sinonimos": [
+    "shinkansen",
+    "serie 0",
+    "tren bala",
+    "bullet train"
+   ]
+  },
+  {
+   "clave": "tren-tgv-sud-est-1981",
+   "nombre": "TGV Sud-Est (1981)",
+   "nombre_en": "TGV Sud-Est (1981)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de Francia; 41,1 × 2,8 × 5,4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from France; 41.1 × 2.8 × 5.4 m (length × width × height).",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    41.15,
+    2.81,
+    5.4
+   ],
+   "tam": 0.99,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1981–2020",
+   "periodo": [
+    1981,
+    2020
+   ],
+   "fuente": "Groupe SNCF (primer servicio 27-9-1981; retirado en 2019–2020): motriz de 22,15 m, remolque de 18,7 m, 2,81 m de ancho; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg (CC BY 2.0)",
+   "sinonimos": [
+    "tgv",
+    "tgv sud-est",
+    "tgv pse"
+   ]
+  },
+  {
+   "clave": "tren-fuxing-cr400af-2017",
+   "nombre": "CR400AF «Fuxing» (2017)",
+   "nombre_en": "CR400AF Fuxing (2017)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles 1900–2026",
+   "grupo_en": "Ferrocarriles 1900–2026",
+   "descripcion": "Pieza civil (ferrocarriles 1900–2026) de China; 52,8 × 3,4 × 5,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (ferrocarriles 1900–2026) from China; 52.8 × 3.4 × 5.5 m (length × width × height).",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    52.75,
+    3.36,
+    5.5
+   ],
+   "tam": 1.07,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 2017",
+   "periodo": [
+    2017,
+    9999
+   ],
+   "fuente": "China State Railway Group / CRRC (CR400AF, en servicio desde 2017): coche de cabeza 27,3 m, intermedio 25 m, 3,36 m × 4,05 m; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CR400AF-2031_at_Shoupakou_(20180506093817).jpg (CC BY-SA 4.0)",
+   "sinonimos": [
+    "fuxing",
+    "cr400af",
+    "crh",
+    "alta velocidad china"
+   ]
+  },
+  {
    "clave": "super-heavy",
    "nombre": "Super Heavy (primera etapa)",
    "nombre_en": "Super Heavy (first stage)",
@@ -20273,6 +20561,7 @@
   }
  ],
  "indice": {
+  "440": "loco-jupiter-1868",
   "2091400": "type-209",
   "s400": "s-400",
   "s300": "s-300",
@@ -20896,6 +21185,14 @@
   "estacionliverpoolroad1830": "estacion-liverpool-road-1830",
   "viaductothomas1835": "viaducto-thomas-1835",
   "viaductogoltzschtal1851": "viaducto-goltzschtal-1851",
+  "locojupiter1868": "loco-jupiter-1868",
+  "locostirlingsingle1870": "loco-stirling-single-1870",
+  "locogg11934": "loco-gg1-1934",
+  "locomallard1938": "loco-mallard-1938",
+  "locoemdf71949": "loco-emd-f7-1949",
+  "trenshinkansenserie01964": "tren-shinkansen-serie-0-1964",
+  "trentgvsudest1981": "tren-tgv-sud-est-1981",
+  "trenfuxingcr400af2017": "tren-fuxing-cr400af-2017",
   "superheavy": "super-heavy",
   "starship": "starship",
   "starshipcompleto": "starship-completo",
@@ -23168,6 +23465,43 @@
   "viaductodelgoltzschtal1851": "viaducto-goltzschtal-1851",
   "viaductodelgoltzschtal": "viaducto-goltzschtal-1851",
   "goltzschtalbrucke": "viaducto-goltzschtal-1851",
+  "jupitercentralpacificnº601868": "loco-jupiter-1868",
+  "jupiter": "loco-jupiter-1868",
+  "centralpacific60": "loco-jupiter-1868",
+  "gnrnº1stirlingsingle1870": "loco-stirling-single-1870",
+  "gnrnº1stirlingsingle": "loco-stirling-single-1870",
+  "stirlingsingle": "loco-stirling-single-1870",
+  "gnr1": "loco-stirling-single-1870",
+  "prrgg1electrica1934": "loco-gg1-1934",
+  "prrgg1": "loco-gg1-1934",
+  "gg1": "loco-gg1-1934",
+  "pennsylvaniarailroadgg1": "loco-gg1-1934",
+  "lnera4nº4468mallard1938": "loco-mallard-1938",
+  "lnera4nº4468mallard": "loco-mallard-1938",
+  "mallard": "loco-mallard-1938",
+  "a4": "loco-mallard-1938",
+  "lnera4": "loco-mallard-1938",
+  "emdf7adiesel1949": "loco-emd-f7-1949",
+  "emdf7a": "loco-emd-f7-1949",
+  "f7": "loco-emd-f7-1949",
+  "emdf7": "loco-emd-f7-1949",
+  "warbonnet": "loco-emd-f7-1949",
+  "shinkansenserie01964": "tren-shinkansen-serie-0-1964",
+  "shinkansenserie0": "tren-shinkansen-serie-0-1964",
+  "shinkansen": "tren-shinkansen-serie-0-1964",
+  "serie0": "tren-shinkansen-serie-0-1964",
+  "trenbala": "tren-shinkansen-serie-0-1964",
+  "bullettrain": "tren-shinkansen-serie-0-1964",
+  "tgvsudest1981": "tren-tgv-sud-est-1981",
+  "tgvsudest": "tren-tgv-sud-est-1981",
+  "tgv": "tren-tgv-sud-est-1981",
+  "tgvpse": "tren-tgv-sud-est-1981",
+  "cr400affuxing2017": "tren-fuxing-cr400af-2017",
+  "cr400affuxing": "tren-fuxing-cr400af-2017",
+  "fuxing": "tren-fuxing-cr400af-2017",
+  "cr400af": "tren-fuxing-cr400af-2017",
+  "crh": "tren-fuxing-cr400af-2017",
+  "altavelocidadchina": "tren-fuxing-cr400af-2017",
   "superheavyprimeraetapa": "super-heavy",
   "booster": "super-heavy",
   "starshipnave": "starship",
@@ -23858,6 +24192,14 @@
   "thomasviaductbo1835": "viaducto-thomas-1835",
   "goltzschviaduct1851": "viaducto-goltzschtal-1851",
   "goltzschviaduct": "viaducto-goltzschtal-1851",
+  "jupitercentralpacificno601868": "loco-jupiter-1868",
+  "gnrno1stirlingsingle1870": "loco-stirling-single-1870",
+  "gnrno1stirlingsingle": "loco-stirling-single-1870",
+  "prrgg1electric1934": "loco-gg1-1934",
+  "lnera4no4468mallard1938": "loco-mallard-1938",
+  "lnera4no4468mallard": "loco-mallard-1938",
+  "shinkansen0series1964": "tren-shinkansen-serie-0-1964",
+  "shinkansen0series": "tren-shinkansen-serie-0-1964",
   "superheavyfirststage": "super-heavy",
   "starshipship": "starship",
   "launchtowermechazilla": "torre-lanzamiento",
