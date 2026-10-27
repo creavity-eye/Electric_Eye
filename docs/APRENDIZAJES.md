@@ -423,3 +423,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   preview y su Chromium (encontrados huérfanos en 6706 y 6718 tras cortes): esos procesos siguen comiendo CPU y puertos
   en las pruebas siguientes. prueba-video-idiomas.mjs cierra navegador y servidor al recibir SIGTERM/SIGINT; y en la
   puerta corre la versión rápida (~8 min), la completa queda para el QA nocturno.
+- «Element is not visible» en #his-usar-epoca (puerta, 27-10): no era la pestaña, era el clic. El handler de «Usar estas
+  fronteras» bloqueaba la página 11–13 s en `getImageData` de un lienzo de 16×16 (trama del rayado y diente del frente,
+  src/epocas.ts): un lienzo 2D acelerado espera a vaciar la cola de la GPU y, con el mapa WebGL por software detrás, eso
+  tarda. Playwright agotaba sus 4 s, el clic sí llegaba (la vista pasaba al editor) y el reintento encontraba Historia
+  oculta. Todo lienzo que se lee con getImageData va con `{willReadFrequently: true}` (ya lo decía capas.ts, lienzoCv).
+  Medido con el perfilador de CDP sobre el clic: de 11 534 ms a 352 ms.
