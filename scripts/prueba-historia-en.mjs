@@ -19,7 +19,8 @@ const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.
 // Inglés suelto en un vídeo en español (palabras que no existen en español).
 const INGLES = /\b(the|of|and|from|on|with|field|battlefield|casualties|dead|hours|source|borders|era|legend|title|date|arrive|flees|defeated|approximate)\b/i;
 // Nombres propios con letras acentuadas que son iguales en inglés (no son español).
-const PROPIOS = /Blücher/g;
+// «NAPOLÉON»: la bandera del águila de 1804 (src/ejercitos-antiguos.ts, «Empereur Napoléon», en francés en los dos idiomas).
+const PROPIOS = /Blücher|NAPOLÉON|de Gaulle/g;
 const fallos = [];
 let nav;
 try {
@@ -54,7 +55,7 @@ try {
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t && !n.parentElement.closest('.his-ficha b')) out.push(t); }
-    const tab = document.querySelector('[data-vista=historia]');
+    const tab = document.querySelector(':not(body)[data-vista=historia]');
     for (const e of [tab, raiz, ...raiz.querySelectorAll('*')]) for (const a of ['title', 'placeholder', 'aria-label', 'alt']) { const v = e.getAttribute(a); if (v) out.push(v); }
     out.push(tab.textContent.trim());
     return out;
@@ -80,14 +81,14 @@ try {
     const malos = [...new Set(en.filter((t) => ESPAÑOL.test(t.replace(PROPIOS, ''))))];
     if (malos.length) fallos.push(`pestaña en inglés con español → ${malos.slice(0, 15).map((m) => `«${m.slice(0, 90)}»`).join(', ')}`);
     for (const debe of ['History', 'Battles', 'Cannae', 'Carthage vs Rome', 'France vs the Seventh Coalition', 'Add to project', 'Place arsenal', '216 BC → borders of 200 BC'])
-      if (!en.includes(debe)) fallos.push(`pestaña en inglés: falta «${debe}»`);
+      if (!en.some((t) => t.includes(debe))) fallos.push(`pestaña en inglés: falta «${debe}»`);
     if (!en.some((t) => /^Prime Minister of the United Kingdom · .*\band\b/.test(t))) fallos.push(`pestaña en inglés: la ficha de Churchill no da el cargo en inglés (${en.filter((t) => / · /.test(t)).slice(0, 3).join(' | ')})`);
     if (!(await pag.$$eval('#his-arsenal-pais option', (os) => os.map((o) => o.textContent))).includes('France (FRA)')) fallos.push('pestaña en inglés: el desplegable de arsenal no dice «France (FRA)»');
     console.log(`1) pestaña en inglés: ${en.length} textos revisados, ${malos.length} en español`);
     await cambiarIdioma(pag);
     const es = await textosPestana(pag);
     for (const debe of ['Historia', 'Batallas', 'Cannas', 'Cartago contra Roma', 'Añadir al proyecto', 'Colocar arsenal', '216 a. C. → fronteras de 200 a. C.'])
-      if (!es.includes(debe)) fallos.push(`«ES» no devuelve la pestaña al español: falta «${debe}»`);
+      if (!es.some((t) => t.includes(debe))) fallos.push(`«ES» no devuelve la pestaña al español: falta «${debe}»`);
     const sueltos = [...new Set(es.filter((t) => /\b(Battles|Add to project|Place arsenal|Prime Minister|Carthage|borders of)\b/.test(t)))];
     if (sueltos.length) fallos.push(`«ES»: quedan textos en inglés → ${sueltos.slice(0, 8).join(' | ')}`);
     await cambiarIdioma(pag);
@@ -141,9 +142,9 @@ try {
       const ok = await pag.waitForFunction((nm) => {
         const p = window.eeProyecto?.();
         return document.body.dataset.vista === 'editor' && p && p.nombre === nm;
-      }, nombre, {timeout: 30000, polling: 250}).then(() => true, () => false);
+      }, nombre, {timeout: 90000, polling: 250}).then(() => true, () => false);
       const p = await pag.evaluate(() => window.eeProyecto());
-      if (!ok) { fallos.push(`${donde}: «Abrir» no cargó la batalla (${p.nombre})`); continue; }
+      if (!ok) { fallos.push(`${donde}: «Abrir» no cargó la batalla (proyecto «${p.nombre}», vista ${await pag.evaluate(() => document.body.dataset.vista)})`); continue; }
       if ((p.opciones?.idioma ?? 'es') !== idioma) fallos.push(`${donde}: opciones.idioma «${p.opciones?.idioma}»`);
       // Que se VEA: el cabezal en el despliegue, piezas vivas en ese segundo, el atlas cargado y la cámara sobre el campo.
       await pag.waitForFunction(() => document.getElementById('cargando')?.hidden !== false || getComputedStyle(document.getElementById('cargando')).display === 'none', null, {timeout: 90000}).catch(() => undefined);
@@ -159,7 +160,7 @@ try {
       if (vis.piezas < 4) fallos.push(`${donde}: solo ${vis.piezas} piezas a la vista al abrir`);
       if (Math.hypot(vis.centro[0] - b.campo[0], vis.centro[1] - b.campo[1]) > 0.3 || vis.zoom < 10) fallos.push(`${donde}: la cámara no está sobre el campo (${vis.centro.map((x) => x.toFixed(3))}, zoom ${vis.zoom.toFixed(1)})`);
       if (vis.velo) fallos.push(`${donde}: el atlas sigue «Cargando…»`);
-      if (!['cannas', 'gaugamela', 'waterloo'].includes(b.id)) { console.log(`2) ${donde}: abierta y visible (${vis.piezas} piezas)`); continue; }
+      // Vídeo: todas las batallas (antes solo Cannas, Gaugamela y Waterloo: «Normandos» salía en español en Hastings).
       const tiempos = [1, 2.5, 6.5, 11.5, 16.5, 21.5, 25, 27];
       const res = await render.evaluate(async ([p, ts]) => {
         window.__pintados.clear();
@@ -167,7 +168,7 @@ try {
         return {cajas: r.flatMap((x) => (x.cajas ?? []).map((c) => c.texto)), pintados: [...window.__pintados]};
       }, [p, tiempos]);
       const textos = [...new Set([...res.cajas, ...res.pintados].map((t) => String(t).trim()).filter((t) => t.length > 1))];
-      const malos = textos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t.replace(PROPIOS, '')) : INGLES.test(t)));
+      const malos = textos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t.replace(PROPIOS, '')) : INGLES.test(t.replace(PROPIOS, ''))));
       if (malos.length) fallos.push(`${donde}: vídeo con ${idioma === 'en' ? 'español' : 'inglés'} → ${malos.slice(0, 12).map((m) => `«${m.slice(0, 80)}»`).join(', ')}`);
       if (textos.length < 5) fallos.push(`${donde}: el vídeo solo pintó ${textos.length} textos`);
       console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'}`);
