@@ -4,7 +4,7 @@
 // - /guardar  : el editor sube vídeos y PNG; se guardan en salidas/.
 // - /salud    : comprobación rápida.
 import {createServer} from 'node:http';
-import {accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import {rutaRetrato} from './retratos.mjs';
+import {ANTIGUA_D as ANTIGUA_D_, CARPETA_D, crearSalidas} from './salidas.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUERTO = Number(process.env.EE_PUERTO ?? 5175);
@@ -26,100 +27,36 @@ const leerConfig = () => {
 };
 
 /**
- * Carpeta donde se guardan vídeos, PNG y proyectos. Orden de prioridad:
- * variable EE_SALIDAS → electric-eye.config.json → D:\Electric Eye (Carpeta Madre)\Salidas si existe el disco D (Windows) → ./salidas.
- * D: es un USB que puede fallar: se comprueba en CADA guardado. Si no se puede escribir, se guarda en la carpeta
- * local (C:\electric-eye\salidas, es decir, ./salidas) y se avisa; cuando D: vuelve, se vuelve a usar sola.
+ * Carpeta donde se guardan vídeos, PNG y proyectos: ver servidor/salidas.mjs. En Windows, D:\Electric Eye (Carpeta
+ * Madre)\Salidas tiene prioridad; solo una carpeta explícita en OTRO sitio (EE_SALIDAS o electric-eye.config.json)
+ * la sustituye (la local ./salidas = C:\electric-eye\salidas en el config no tapa D). Se comprueba en CADA guardado:
+ * si D no deja escribir se guarda en la local y se avisa; cuando D vuelve, se vuelve a usar sola.
  */
-const ANTIGUA_D = 'D:\\ElectricEye\\salidas';
-const NUEVA_D = 'D:\\Electric Eye (Carpeta Madre)\\Salidas';
+const ANTIGUA_D = ANTIGUA_D_;
+const NUEVA_D = CARPETA_D;
 const ANTIGUO_D = 'D:\\Electric Eye (Carpeta Madre)\\Antiguo';
 /** Carpeta local de respaldo (EE_SALIDAS_LOCAL solo para pruebas). */
 export const SALIDAS_LOCAL = process.env.EE_SALIDAS_LOCAL ? resolve(process.env.EE_SALIDAS_LOCAL) : join(RAIZ, 'salidas');
 /** Último recurso si ni la carpeta local se deja escribir. */
 const SALIDAS_TEMPORAL = join(tmpdir(), 'Electric Eye salidas');
-// Si D: estaba al arrancar, se sigue prefiriendo aunque luego falle (así se avisa en vez de cambiar en silencio).
-const habiaD = process.platform === 'win32' && existsSync('D:\\');
-const salidasPorDefecto = () => {
-  if (process.env.EE_SALIDAS) return resolve(process.env.EE_SALIDAS);
-  const c = leerConfig();
-  // La carpeta antigua por defecto pasa a ser "D:\Electric Eye (Carpeta Madre)\Salidas" (se ordena sola al arrancar).
-  if (c.salidas && resolve(c.salidas).toLowerCase() !== ANTIGUA_D.toLowerCase()) return resolve(c.salidas);
-  if (process.platform === 'win32' && (habiaD || existsSync('D:\\'))) return NUEVA_D;
-  return SALIDAS_LOCAL;
-};
-let salidas = salidasPorDefecto();
+const sel = crearSalidas({raiz: RAIZ, local: SALIDAS_LOCAL, temporal: SALIDAS_TEMPORAL, leerConfig});
 
-/** null si se puede escribir en la carpeta (la crea si hace falta); si no, el motivo. */
-const probarCarpeta = (dir) => {
-  try {
-    mkdirSync(dir, {recursive: true});
-    accessSync(dir, constants.W_OK);
-    return null;
-  } catch (e) {
-    return String(e?.code ?? e?.message ?? e);
-  }
-};
-// Carpetas que fallaron hace poco (ruta → {hasta cuándo no se reintenta, motivo}) y aviso vigente para el editor y el chat.
-const malas = new Map();
-let aviso = null;
-let cache = null; // {valor, hasta}: la comprobación cuesta poco, pero una petición la pide varias veces
-const REINTENTO_MS = 15000;
-
-/** Carpeta de salidas que se puede usar AHORA: la preferida si responde; si no, la local (y se avisa). */
 /** Carpeta de la revisión automática de un vídeo: "<carpeta del vídeo>/Revisión/<nombre del vídeo>". */
 export const carpetaRevision = (video) => join(dirname(video), 'Revisión', basename(video, extname(video)));
 
-export const rutaSalidas = () => {
-  if (cache && Date.now() < cache.hasta) return cache.valor;
-  const candidatas = [...new Set([salidas, SALIDAS_LOCAL, SALIDAS_TEMPORAL])];
-  let elegida = null;
-  const fallos = [];
-  for (const dir of candidatas) {
-    const mala = malas.get(dir);
-    if (mala && mala.hasta > Date.now()) {
-      fallos.push(`${dir}: ${mala.motivo}`);
-      continue;
-    }
-    const fallo = probarCarpeta(dir);
-    if (!fallo) {
-      elegida = dir;
-      break;
-    }
-    malas.set(dir, {hasta: Date.now() + REINTENTO_MS, motivo: fallo});
-    fallos.push(`${dir}: ${fallo}`);
-  }
-  elegida ??= SALIDAS_LOCAL; // nada se deja escribir: el error saldrá al guardar (y se responde 500, sin caerse)
-  if (elegida !== salidas) {
-    const texto = `No puedo escribir en ${salidas} (${fallos[0]?.split(': ').pop() ?? 'sin acceso'}). ` +
-      `Guardo en ${elegida} hasta que vuelva; luego se usa sola otra vez.`;
-    if (aviso?.texto !== texto) console.log(`  ⚠ ${texto}`);
-    aviso = {texto, preferida: salidas, usando: elegida, desde: aviso?.desde ?? new Date().toISOString()};
-  } else if (aviso) {
-    console.log(`  ${salidas} responde otra vez: vuelvo a guardar ahí.`);
-    aviso = null;
-  }
-  cache = {valor: elegida, hasta: Date.now() + 2000};
-  return elegida;
-};
-/** Aviso vigente (null si todo va a la carpeta elegida). */
-export const avisoSalidas = () => {
-  rutaSalidas();
-  return aviso;
-};
-/** Marca la carpeta en uso como fallida (un guardado dio error) para que la siguiente llamada caiga a la local. */
-const marcarFallo = (dir, e) => {
-  malas.set(dir, {hasta: Date.now() + REINTENTO_MS, motivo: String(e?.code ?? e?.message ?? e)});
-  cache = null;
-  console.log(`  ⚠ Falló la escritura en ${dir} (${e?.code ?? e?.message ?? e}).`);
-};
+/** Carpeta de salidas que se puede usar AHORA (se recalcula en cada guardado). */
+export const rutaSalidas = () => sel.ruta();
+/** Aviso vigente (null si todo va a la carpeta preferida). */
+export const avisoSalidas = () => sel.aviso();
+/** {usando, preferida, dNoDisponible, texto}: para el indicador del editor, la consola y el chat. */
+export const estadoSalidas = () => sel.estado();
 /** Ejecuta una escritura en la carpeta de salidas; si falla por el disco, la repite en la de respaldo. */
 const conRespaldo = (escribir) => {
   const dir = rutaSalidas();
   try {
     return escribir();
   } catch (e) {
-    marcarFallo(dir, e);
+    sel.marcarFallo(dir, e);
     if (rutaSalidas() === dir) throw e;
     return escribir();
   }
@@ -129,14 +66,12 @@ const conRespaldo = (escribir) => {
 export const fijarSalidas = (ruta) => {
   const r = resolve(ruta);
   mkdirSync(r, {recursive: true});
-  salidas = r;
-  malas.delete(r);
-  cache = null;
   writeFileSync(CONFIG, JSON.stringify({...leerConfig(), salidas: r}, null, 2));
-  return r;
+  sel.reiniciar(r);
+  return rutaSalidas();
 };
 // Compatibilidad: valor inicial (usar rutaSalidas() para el valor vigente).
-export const SALIDAS = salidas;
+export const SALIDAS = sel.preferida();
 
 // ── Seguridad: solo el editor local puede hablar con el servidor ───────────────────────────────────────
 // Antes cualquier web abierta en el navegador podía lanzar el chat, cambiar la carpeta o escribir archivos (CORS *).
@@ -382,7 +317,7 @@ const responder = (res, codigo, datos) => {
 
 /** Busca el proyecto guardado de un trabajo en la carpeta en uso y, si no, en las otras (D: y la local). */
 const buscarProyecto = (id) => {
-  for (const raiz of [...new Set([rutaSalidas(), salidas, SALIDAS_LOCAL])]) {
+  for (const raiz of [...new Set([rutaSalidas(), sel.preferida(), SALIDAS_LOCAL])]) {
     let t;
     try {
       t = JSON.parse(readFileSync(join(raiz, '.indice.json'), 'utf8'))[id];
@@ -415,7 +350,7 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
       return;
     }
     if (url.pathname === '/salud') {
-      return responder(res, 200, {ok: true, editor: Boolean(editor), salidas: rutaSalidas(), preferida: salidas, aviso: avisoSalidas()});
+      return responder(res, 200, {ok: true, editor: Boolean(editor), salidas: rutaSalidas(), preferida: sel.preferida(), aviso: avisoSalidas(), estado: estadoSalidas()});
     }
     // Retrato de un líder (Wikidata + Commons, con licencia y autor): ?nombre=… | ?pais=USA&cargo=jefe-estado | ?qid=…
     if (url.pathname === '/retrato' && req.method === 'GET') return rutaRetrato(url, res, cabecerasCors(req));
@@ -590,5 +525,5 @@ export const puenteActivo = async () => {
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  iniciarPuente().then(() => console.log(`Electric Eye · puente en http://127.0.0.1:${PUERTO} · salidas en ${rutaSalidas()}`));
+  iniciarPuente().then(() => console.log(`Electric Eye · puente en http://127.0.0.1:${PUERTO} · ${estadoSalidas().texto}`));
 }

@@ -520,3 +520,18 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (9) En 9:16 un continente a lo ancho no cabe en la franja del sujeto: un plano por grupo de eslabones cercanos, y en el
   plano final solo lo que cae en la franja. Con eso, los 16 proyectos de las 3 cadenas (16:9/9:16, ES/EN, mapa/esquema)
   salen sin avisos de revisar_proyecto, y la prueba lo exige.
+
+## Salidas: D primero aunque el config diga la local (27-10)
+
+- Síntoma: en Windows los vídeos acababan en `C:\electric-eye\salidas\2026-10-24 · Hastings` con el disco D presente.
+  Causa: `electric-eye.config.json` (o `EE_SALIDAS`) tenía la carpeta local (`./salidas`, guardada al elegir carpeta o
+  tras un respaldo) y el config iba antes que D; además la preferida se calculaba una sola vez al arrancar.
+- Regla: en Windows D tiene prioridad. La carpeta local de C en cualquier forma (relativa, `/` o `\`, mayúsculas,
+  barra final) cuenta como «sin elegir»; solo una ruta explícita en otro sitio sustituye a D. La carpeta efectiva se
+  recalcula en cada guardado (`servidor/salidas.mjs`): D falla → C con aviso; D vuelve → D otra vez.
+- Regla: dónde se guarda se ve siempre (indicador fijo en el editor, consola al arrancar, `guardado_en` en
+  `esperar_render`). Un respaldo silencioso parece un fallo.
+- Prueba: `scripts/prueba-salidas.mjs` (win32 y disco D simulados, < 1 s), en la puerta.
+- El indicador tiene su franja (24 px reservados: body y vistas fijas acaban encima); una caja flotante tapaba
+  títulos de tarjetas. `scripts/prueba-indicador-salidas.mjs` comprueba que no se cruza con nada visible en
+  Escenarios, Historia y Editor a 1280 y 1920 (≈ 1 min).

@@ -307,7 +307,10 @@ export const DICCIONARIO: Record<string, string> = {
   'El servidor no responde.': 'The server is not responding.',
   'El servidor no responde: no puedo abrir la carpeta.': 'The server is not responding: I cannot open the folder.',
   'Abrir carpeta de salidas': 'Open output folder',
+  'Guardando en:': 'Saving to:',
+  'D no disponible: guardando en': 'D not available: saving to',
   'Abrir carpeta': 'Open folder',
+  'Carpeta de salidas: sin conexión con el servidor': 'Output folder: no connection to the server',
   'No pude abrir la carpeta de salidas.': 'I could not open the output folder.',
   'Sin conexión con el servidor de render': 'No connection to the render server',
   'Abre Electric Eye con «Iniciar Electric Eye» (deja abierta la ventana negra) y vuelve a esta pestaña. Los vídeos se guardan en la carpeta de salidas.':

@@ -30,6 +30,7 @@ import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple,
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
 import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
+import {iniciarIndicadorSalidas} from './indicador-salidas';
 import {FAMILIAS_EN} from './catalogo3d-en';
 import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-historica';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
@@ -2255,6 +2256,7 @@ $('b-nuevo').addEventListener('click', async () => {
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
 iniciarBarraMas();
 iniciarIdioma(); // interfaz ES/EN (src/i18n.ts): traduce lo visible y lo que se pinte después
+iniciarIndicadorSalidas(); // «Guardando en: …» fijo, con botón para abrir la carpeta (servidor/salidas.mjs)
 // Los datos del catálogo (piezas 3D, capas temáticas) se pintan ya en el idioma: al cambiarlo, se repinta el inspector.
 window.addEventListener('ee-idioma', () => (!sel && herramienta === 'capas' ? void renderCatalogo() : renderInspector()));
 $('b-trabajos').addEventListener('click', () => void abrirTrabajos());
