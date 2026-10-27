@@ -21,7 +21,8 @@ try {
   const nav = await chromium.launch({executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const filas = [];
   for (const idioma of ['es', 'en']) {
-    const ctx = await nav.newContext({viewport: {width: 1440, height: 900}});
+    // Español a 1280 px y inglés a 1920 px: los dos anchos con los que el usuario vio «Abrir» sin nada.
+    const ctx = await nav.newContext({viewport: idioma === 'es' ? {width: 1280, height: 800} : {width: 1920, height: 1080}});
     await ctx.addInitScript((i) => { try { localStorage.setItem('electric-eye:idioma', i); } catch { /* */ } }, idioma);
     const pag = await ctx.newPage();
     pag.setDefaultTimeout(180000);
@@ -33,6 +34,12 @@ try {
     await render.goto(`http://127.0.0.1:${PUERTO}/render.html`);
     await render.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
     for (const b of batallas) {
+      // Reanudable: con la máquina cargada Chromium puede caerse a 1920 px; lo ya capturado se aprovecha.
+      const hechas = [`${DIR}/${b.id}-${idioma}-editor.png`, `${DIR}/${b.id}-${idioma}-11.5.png`, `${DIR}/${b.id}-${idioma}-16.5.png`];
+      if (process.env.REANUDAR && hechas.every((f) => existsSync(f))) {
+        filas.push({etiqueta: `${b.ficha[idioma].nombre} · ${idioma.toUpperCase()}`, imagenes: hechas});
+        continue;
+      }
       await pag.click('[data-vista=historia]');
       await pag.waitForSelector(`[data-abrir=${b.id}]`);
       await pag.$eval(`[data-abrir=${b.id}]`, (x) => x.scrollIntoView({block: 'center'}));

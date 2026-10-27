@@ -33,9 +33,10 @@ try {
     try { await cliente.callTool({name: 'ver_estado', arguments: {}}); break; } catch (e) { if (i > 300) throw e; await pag.waitForTimeout(2000); }
   }
   const CANNAS = [16.1325, 41.3060];
+  await llamar('escribir_plan', {plan: 'Cannas (8 s): Roma con 3 legiones al oeste del campo y Cartago con su infantería y caballería en los flancos, frente a frente; cámara de detalle sobre el campo.'});
   await llamar('nuevo_proyecto', {nombre: 'Cannas: ejércitos por prompt', duracion: 8});
   await llamar('epoca', {anio: -216, fronteras: -200, desde: 0, hasta: null, paises: [], fecha: false});
-  await llamar('planos_de_camara', {planos: [{tipo: 'detalle', desde: 0, duracion: 8, centro: [CANNAS[0], CANNAS[1] + 0.004], zoom: 12.3}]});
+  await llamar('planos_de_camara', {planos: [{tipo: 'detalle', desde: 0, duracion: 8, centro: [CANNAS[0] + 0.012, CANNAS[1]], zoom: 11.9, rumbo: 90}]});
   // «Roma con 3 legiones al oeste de Cannas» (y vélites delante) mirando a Cartago; «Cartago con caballería en los flancos».
   const roma = [CANNAS[0] - 0.03, CANNAS[1]], cartago = [CANNAS[0] + 0.03, CANNAS[1]];
   await llamar('ejercito_de_epoca', {centro: roma, hacia: cartago, color: '#B3362B', bando: 'Roma',
@@ -43,6 +44,9 @@ try {
   await llamar('ejercito_de_epoca', {centro: cartago, hacia: roma, color: '#2E5E9E', bando: 'Cartago',
     unidades: [{modelo: 'falange-hoplita', cantidad: 2, posicion: 'centro'},
       {modelo: 'caballeria-antigua', cantidad: 1, posicion: 'ala_izquierda'}, {modelo: 'caballeria-antigua', cantidad: 1, posicion: 'ala_derecha'}]});
+  await llamar('anadir_elementos', {elementos: [
+    {tipo: 'texto', texto: 'Roma: 3 legiones', en: [roma[0], roma[1] + 0.03], desde: 0.5, hasta: 8},
+    {tipo: 'texto', texto: 'Cartago: alas de caballería', en: [cartago[0], cartago[1] + 0.035], desde: 0.5, hasta: 8}]});
   const p = await pag.evaluate(() => window.mm.p);
   const fallos = revisarFormacion(p.elementos.filter((e) => e.desde === 0 && (e.tipo === 'modelo' || (e.tipo === 'pin' && e.icono))),
     {Roma: cartago, Cartago: roma});
