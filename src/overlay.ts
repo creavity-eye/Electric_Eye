@@ -15,6 +15,7 @@ import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, es
 import type {LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
+import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
 // La misma función pinta la vista previa y cada fotograma exportado.
@@ -448,6 +449,9 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   const entradasReel: EntradaReel[] = [];
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
+  // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
+  const fuenteOriginal = p.fuente ?? '';
+  if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(p.fuente) : fuenteEnEspanol(p.fuente)};
   const pal = paletaDe(p.estilo, p.preset);
   altoLienzo = h;
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
@@ -518,6 +522,22 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   }
 
   // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
+  const cajasPersonajes: [number, number, number, number][] = [];
+  // Los lugares de los que habla el vídeo (chinchetas, textos con lugar y las anclas de las otras tarjetas): ninguna
+  // tarjeta los tapa (Yalta, Londres, Moscú en un plano de Yalta 1945).
+  const lugares: {id: string; caja: [number, number, number, number]}[] = [];
+  if (opts.proyectar) {
+    for (const x of p.elementos) {
+      if (x.oculto || !(x.tipo === 'pin' || x.tipo === 'texto' || x.tipo === 'personaje') || !x.en) continue;
+      if (visibilidad(t, ...vidaEnPlanos(x, cortesDe(p.camara)), x.fundido) <= 0) continue;
+      const f = opts.proyectar(x.en);
+      if (!f || !Number.isFinite(f[0]) || !Number.isFinite(f[1])) continue;
+      // La chincheta y su nombre (a un lado u otro del punto): un margen generoso alrededor.
+      const rx = (x.tipo === 'personaje' ? 30 : 110) * u;
+      const ry = (x.tipo === 'personaje' ? 30 : 46) * u;
+      lugares.push({id: x.id, caja: [f[0] - rx, f[1] - ry, f[0] + rx, f[1] + ry]});
+    }
+  }
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'personaje') continue;
     const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
@@ -531,12 +551,18 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       const f = opts.proyectar(e.en);
       if (f && Number.isFinite(f[0]) && Number.isFinite(f[1]) && f[0] > -0.02 * w && f[0] < 1.02 * w && f[1] > -0.02 * h && f[1] < 1.02 * h) ancla = f;
     }
-    const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento);
+    const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento, idiomaVideo,
+      [...cajasPersonajes, ...lugares.filter((l) => l.id !== e.id).map((l) => l.caja)],
+      fuenteOriginal.includes(`Foto de ${e.persona}:`));
     if (d) {
+      cajasPersonajes.push(d.caja);
       rotulosBajo(w, d.caja, `la tarjeta de ${e.persona}`, t);
       if (d.textos.length) anotarTexto({tipo: 'cartela', texto: d.textos.join(' · '), caja: d.caja, px: 22 * u}, w);
     }
   }
+
+  // Para las pruebas (scripts/prueba-video-idiomas.mjs): cajas de las tarjetas y de los lugares del último cuadro.
+  (globalThis as {eeCajasPersonajes?: unknown}).eeCajasPersonajes = {tarjetas: cajasPersonajes, lugares};
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
   pintarEpocas(ctx, w, h, tapa > 0.5 ? {...p, elementos: p.elementos.filter((e) => e.tipo !== 'leyenda')} : p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),
@@ -1696,7 +1722,8 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
 /** Leyenda viva de «Coberturas del suelo»: solo las clases que ocupan algo del encuadre, de mayor a menor. */
 const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: Map<number, number>,
   abajo: number, w = 0, h = 0, rotulosEn?: ApoyoOverlay['rotulosEn']): [number, number, number, number] | null => {
-  const filas = [...vis].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => CLASES_COBERTURA[k]).filter(Boolean);
+  const filas = [...vis].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => CLASES_COBERTURA[k]).filter(Boolean)
+    .map((c) => ({...c, nombre: idiomaVideo === 'en' ? c.nombre_en : c.nombre}));
   if (!filas.length) return null;
   ctx.save();
   const fs = Math.round(19 * u);

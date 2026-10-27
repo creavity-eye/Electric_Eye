@@ -81,7 +81,9 @@ const cargar = (nombre: string) => {
         // Nombre inglés del rótulo (mapa en inglés): los años de 2000 en adelante lo traen; los demás, el de su entidad.
         const enDe = new Map(j.features.filter((f) => !f.properties?.tipo).map((f) => [String(f.properties?.id), String(f.properties?.en ?? '')]));
         for (const f of j.features) {
-          if (f.properties?.tipo === 'rotulo' && !f.properties.nombre_en) f.properties.nombre_en = enDe.get(String(f.properties.id)) || f.properties.nombre;
+          // Sin nombre inglés en los datos: el estándar de nombreEpocaEn (id de historical-basemaps, regiones romanas…).
+          if (f.properties?.tipo === 'rotulo' && !f.properties.nombre_en) f.properties.nombre_en = enDe.get(String(f.properties.id)) ||
+            nombreEpocaEn(String(f.properties.id ?? ''), String(f.properties.nombre ?? ''), Number(nombre.replace('mundo_', '')));
           if (f.properties?.tipo !== 'rotulo') continue;
           const id = String(f.properties.id ?? '');
           const n = vistos.get(id) ?? 0;
@@ -103,6 +105,29 @@ const cargar = (nombre: string) => {
   return c;
 };
 const archivoAnio = (a: number) => `mundo_${anioConDatos(a)}`;
+
+/**
+ * Regiones romanas y andalusíes que scripts/preparar-historico.py añade con id «region:<nombre español>»: su nombre
+ * inglés estándar (el de la Wikipedia inglesa y el Barrington Atlas: Gaul, Thrace, Pannonia, Mauretania…).
+ */
+const REGIONES_EN: Record<string, string> = {
+  'Al-Ándalus': 'Al-Andalus', 'Asia Menor': 'Asia Minor', Britania: 'Britannia', Dacia: 'Dacia', Egipto: 'Egypt',
+  Galia: 'Gaul', Germania: 'Germania', Hispania: 'Hispania', Italia: 'Italia', Mauritania: 'Mauretania',
+  Mesopotamia: 'Mesopotamia', Panonia: 'Pannonia', Siria: 'Syria', Tracia: 'Thrace', 'África': 'Africa',
+};
+/**
+ * Nombre inglés del rótulo de una entidad de época: el id ES el nombre de historical-basemaps, que está en inglés
+ * («Holy Roman Empire», «Achaemenid Empire», «Ottoman Empire»); las regiones, por la tabla; la inicial, en mayúscula
+ * («minor states» → «Minor states»), salvo los nombres indígenas que la llevan en minúscula a propósito (con paréntesis).
+ */
+export const nombreEpocaEn = (id: string, es: string, anio = NaN) => {
+  if (id.startsWith('region:')) return REGIONES_EN[id.slice(7)] ?? es;
+  // historical-basemaps llama «Manchu Empire» a China hasta 1914: el nombre inglés corriente es «Qing Empire», y desde
+  // 1912 es la República de China (el español ya dice «China»).
+  if (id === 'Manchu Empire') return anio >= 1912 ? 'China' : 'Qing Empire';
+  if (!id || id.startsWith('_')) return es;
+  return /^[a-z]/.test(id) && !/\(/.test(id) ? id[0].toUpperCase() + id.slice(1) : id;
+};
 /** Fronteras del año con datos más cercano a `a` (la misma caché que el editor): para la vista previa de la pestaña Historia. */
 export const geojsonEpoca = (a: number) => cargar(archivoAnio(a));
 /** Año de las fronteras de un elemento época: el pedido en «fronteras» o el más cercano a su año. */
@@ -456,7 +481,9 @@ const imagenDiente = (map: MapLibre, color: string) => {
   const c = document.createElement('canvas');
   c.width = 24;
   c.height = 24;
-  const g = c.getContext('2d')!;
+  // willReadFrequently: lienzo en CPU. Sin él, getImageData espera a vaciar la cola de la GPU, que con el mapa WebGL por
+  // software detrás tardaba hasta 11 s (y el clic de «Usar estas fronteras» bloqueaba la página: prueba-epocas fallaba).
+  const g = c.getContext('2d', {willReadFrequently: true})!;
   g.fillStyle = color;
   g.beginPath();
   g.moveTo(5, 12);
@@ -474,7 +501,7 @@ const imagenRayado = (map: MapLibre) => {
   if (map.hasImage(id)) return id;
   const c = document.createElement('canvas');
   c.width = c.height = 16;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', {willReadFrequently: true})!; // en CPU: ver imagenDiente
   g.fillStyle = 'rgba(233,200,190,0.85)';
   g.fillRect(0, 0, 16, 16);
   g.strokeStyle = '#9E3B2E';

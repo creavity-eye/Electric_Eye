@@ -7,9 +7,9 @@
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
-// 13 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, +9 y +10 de otras
-// ramas, épocas +11, capa histórica +12). Subir el multiplicador al añadir una prueba con puerto propio: si no, dos
-// ejecuciones se pisan.
+// 13 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, +9 reservado,
+// vídeo EN/ES +10, épocas +11, capa histórica +12). Subir el multiplicador al añadir una prueba con puerto propio: si no,
+// dos ejecuciones se pisan.
 const PUERTO_BASE = 6000 + (process.pid % 1000) * 13;
 
 const raiz = resolve(process.argv[2] ?? '.');
@@ -64,6 +64,10 @@ const pasos = [
   // Pestaña «Historia» con clics reales: año y fronteras, «Usar en el proyecto», Cannas y Waterloo (9:16) abiertos,
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
   ['Pestaña Historia: épocas, batallas, personajes, piezas y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
+  // Vídeo en EN y en ES (T3–T4), versión rápida (~8 min): 4 escenarios fijos, Yalta 1945 con personajes, la foto rota y
+  // la época 1914, en los dos idiomas; ningún texto del overlay ni rótulo del mapa en el idioma equivocado. La completa
+  // (18 escenarios, ~45 min) es `npm run prueba-video-idiomas-completa`, para el QA nocturno.
+  ['Vídeo en inglés y en español (rápida): personajes y épocas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-video-idiomas.mjs', String(PUERTO_BASE + 10)]],
   // Historia → Épocas hasta 2026: 1815, 1994 y 2026 aplicados al editor con el botón (aviso y entidades del año), render
   // de cada año y en inglés (botón, aviso y nombres de país).
   ['Épocas hasta 2026: botón que aplica las fronteras', 'node', ['scripts/prueba-epocas.mjs', String(PUERTO_BASE + 11)]],

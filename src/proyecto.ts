@@ -532,6 +532,9 @@ export type ElemPersonaje = Base & {
   tipo: 'personaje';
   /** Nombre de la persona («Winston Churchill»). */
   persona: string;
+  /** Nombre en inglés (etiqueta inglesa de Wikidata: «Joseph Stalin»), para un proyecto en inglés; el cargo y los años
+   * se pasan al inglés al pintar (servidor/personajes.mjs: cargoEnIngles, aniosEnIngles). */
+  personaEn?: string;
   cargo: string;
   /** Años en el cargo («1940–1945 y 1951–1955»). */
   anios: string;

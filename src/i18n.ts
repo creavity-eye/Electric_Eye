@@ -407,6 +407,10 @@ export const DICCIONARIO: Record<string, string> = {
   'Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.': 'Search by name; add a year («Churchill 1942») for the term at that time.',
   'Churchill, Roosevelt, Mao, Lula…': 'Churchill, Roosevelt, Mao, Lula…',
   'Sin retrato libre: silueta': 'No free portrait: silhouette',
+  'Nombre en inglés': 'Name in English',
+  'Nadie con ese nombre en el catálogo.': 'Nobody by that name in the catalogue.',
+  'Jefes de Estado y de Gobierno de los países principales desde 1900 (Wikidata). Retratos solo de Wikimedia Commons con licencia libre (dominio público, CC0, CC BY, CC BY-SA); sin ella, silueta. Busca por nombre; añade un año («Churchill 1942») para el mandato de entonces.':
+    'Heads of state and government of the main countries since 1900 (Wikidata). Portraits only from Wikimedia Commons with a free licence (public domain, CC0, CC BY, CC BY-SA); without one, a silhouette. Search by name; add a year («Churchill 1942») for the term at that time.',
   'Su fuente y licencia pasan a la línea de fuente del vídeo. Haz clic en la capa en la lista para ajustar color, filtro y estilo.': 'Its source and licence go to the video\'s source line. Click the layer in the list to adjust colour, filter and style.',
   'Pintar como': 'Draw as',
   'Guiones que avanzan': 'Moving dashes',

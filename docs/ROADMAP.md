@@ -70,6 +70,15 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
 - Pruebas: `scripts/prueba-mensajes-en.mjs` (catálogo, capas, escenarios y 150+ mensajes de revisar_proyecto, en la
   puerta) y `scripts/prueba-idioma.mjs` parte 3 (desplegable de modelos, fichas del Leopard 2A7 y la Torre Eiffel,
   búsqueda «Iron Dome» y vuelta a «ES»).
+- Vídeo en inglés: personajes y épocas (T3–T4, 26-10). Tarjeta de personaje con nombre inglés de Wikidata
+  (`nombre_en` de los 1354 líderes de `public/data/personajes.json`), los 91 cargos con su forma inglesa estándar
+  (`servidor/personajes.mjs`, CARGOS_EN: «President of the United States», «General Secretary of the CPSU»…), años con
+  «and» / «since» y crédito «Photo of …»; rótulos de época con el nombre inglés de historical-basemaps («Holy Roman
+  Empire», «Ottoman Empire») y regiones romanas (Gaul, Thrace, Pannonia); bandos de la leyenda (44 nuevos en
+  `textos-en.json`), leyenda de coberturas y plano de detalle (partes, HUD) en inglés. En español, los dos cargos que
+  salían en inglés («Reich Chancellor…», «Premier…») pasan al español. Prueba: `scripts/prueba-video-idiomas.mjs` (en la
+  puerta en versión rápida, ~8 min; la completa, `npm run prueba-video-idiomas-completa`, para el QA nocturno; fotogramas `docs/img/video-en.jpg` / `docs/img/video-es.jpg`). Fotos de las tarjetas obligatorias si hay crédito
+  (aviso rojo si no cargan), años auditados contra Wikidata, tarjetas que no tapan el lugar marcado y ciudades sin pisarse.
 - Falta: narración (locución) y miniaturas de la galería en inglés; arsenales por país (`servidor/datos/arsenales.json`)
   y estilos importados; avisos poco frecuentes de herramientas sin patrón (salen en español).
 

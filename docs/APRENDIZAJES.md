@@ -362,6 +362,35 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
   no «misil antibuque brasileño»): el país ya lo dice la descripción.
 
+## Vídeo en EN/ES: personajes y épocas (T3–T4, 26-10)
+- Un texto que el render saca de DATOS (cargo de un líder, nombre de una entidad de época, bando de la leyenda, clase de
+  cobertura, parte de una pieza) no pasa por la tabla de textos de pantalla: hay que buscarlo en cada sitio que pinta.
+  La prueba buena no mira el proyecto, mira el fotograma: envolver `fillText`/`strokeText` y leer los rótulos de MapLibre
+  con `queryRenderedFeatures` + su `text-field` (scripts/prueba-video-idiomas.mjs).
+- Los rótulos de época iban siempre con `['get', 'nombre']` (español) aunque el proyecto fuera inglés: el id de
+  historical-basemaps ya ES el nombre inglés estándar; basta copiarlo a `nombre_en` al cargar y cambiar el `text-field`
+  cuando cambia el idioma (la capa se crea una vez por mapa).
+- Guardar el inglés en el elemento (personaEn) cuando se crea, y traducir al pintar lo que se puede derivar (cargo por
+  tabla, años por patrón): así una tarjeta editada a mano en español no arrastra un inglés viejo (al editar el nombre se
+  borra personaEn) y las tarjetas antiguas se resuelven por Q-id con el catálogo precargado antes del primer fotograma.
+- El «inglés suelto» en un vídeo en español también viene de los datos: Wikidata tenía un cargo solo con etiqueta inglesa
+  («Reich Chancellor in the Weimar Republic»). Corregirlo en el generador (CARGO_CORTO) y en el JSON, y al pintar para
+  proyectos ya guardados.
+- La prueba encontró tres fallos más (27-10): la fuente se pinta en MAYÚSCULAS sin logo (buscar el crédito sin distinguir
+  mayúsculas); «(Public domain)» de Commons salía en inglés en un vídeo en español (ahora «dominio público» al generar el
+  crédito y al pintar proyectos viejos); y el cargo del catálogo empieza en minúscula («primer ministro…»): en la tarjeta va
+  con mayúscula. Mirar el fotograma destapó otro: varias tarjetas a la vez se pisaban; ahora cada una esquiva las ya
+  pintadas y su línea sale del borde que mira al ancla.
+- Revisión del fotograma (27-10): el idioma estaba bien y el plano no. (1) Tarjetas con silueta y «Photo of Joseph
+  Stalin» en la fuente: una tarjeta con foto o crédito nunca pinta la silueta; si la foto no carga, aviso rojo «FOTO NO
+  CARGADA» (la prueba lo exige con una foto rota). (2) «Truman, since 1945» venía de la prueba escrita a mano: las tarjetas
+  de prueba salen ahora del catálogo (`datosTarjeta(p, {anio})`, también en `anadir_personaje` con `anio`: el cargo de ese
+  año, Stalin en 1945 presidía el Consejo de Comisarios). Los 1354 personajes se auditaron contra Wikidata
+  (`scripts/personajes/auditar_wikidata.py`): coinciden salvo 5 cargos y un nacimiento imposible, corregidos en `scripts/personajes/coherencia.mjs`
+  (nadie lleva «desde» si murió o ya tiene sucesor). (3) Con personajes, del mapa base solo quedan las ciudades de las
+  anclas, y ninguna ciudad pisa a otra (gana la capital de más rango, orden fijo). (4) Las tarjetas esquivan los lugares
+  marcados (Yalta) y las anclas de las demás.
+
 ## Épocas hasta 2026 y un botón que se entienda (26-10)
 - Síntoma: Historia → Épocas acababa en 1994 y «Usar en el proyecto» no decía qué hacía ni se veía el resultado.
 - Causa: historical-basemaps (la fuente) acaba en 1994 para el editor; el botón era genérico y el aviso hablaba de «época».
@@ -405,3 +434,17 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   muere y la prueba habla con la otra copia: comprobar que el servidor propio sigue vivo (`servidor.exitCode`).
   (4) `render.html` no deja `eeMapa` tras `eeFoto`; para medir varios fotogramas, `eeFotos` con `eeTextosReel` cambiado
   para que devuelva lo que se quiere medir de cada uno.
+
+- Un proyecto con año (Yalta, `epoca: 1945`) rotula los países con su nombre de entonces (URSS / USSR, no RUSIA) y la
+  tarjeta lleva la bandera de los años de su mandato (`banderaDeEpoca`: Rusia 1922–1991 → bandera soviética). La prueba
+  de idiomas lo exige en el caso de Yalta.
+- Una prueba de navegador que la puerta corta por tiempo (spawnSync con timeout manda SIGTERM) dejaba vivos su vite
+  preview y su Chromium (encontrados huérfanos en 6706 y 6718 tras cortes): esos procesos siguen comiendo CPU y puertos
+  en las pruebas siguientes. prueba-video-idiomas.mjs cierra navegador y servidor al recibir SIGTERM/SIGINT; y en la
+  puerta corre la versión rápida (~8 min), la completa queda para el QA nocturno.
+- «Element is not visible» en #his-usar-epoca (puerta, 27-10): no era la pestaña, era el clic. El handler de «Usar estas
+  fronteras» bloqueaba la página 11–13 s en `getImageData` de un lienzo de 16×16 (trama del rayado y diente del frente,
+  src/epocas.ts): un lienzo 2D acelerado espera a vaciar la cola de la GPU y, con el mapa WebGL por software detrás, eso
+  tarda. Playwright agotaba sus 4 s, el clic sí llegaba (la vista pasaba al editor) y el reintento encontraba Historia
+  oculta. Todo lienzo que se lee con getImageData va con `{willReadFrequently: true}` (ya lo decía capas.ts, lienzoCv).
+  Medido con el perfilador de CDP sobre el clic: de 11 534 ms a 352 ms.
