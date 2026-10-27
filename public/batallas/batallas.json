@@ -2120,6 +2120,524 @@
     0.95,
     1.55
    ]
+  },
+  {
+   "id": "lepanto",
+   "nombre": "Lepanto",
+   "anioTexto": "1571",
+   "subtitulo": "7 de octubre de 1571",
+   "anio": 1571,
+   "fronteras": 1600,
+   "periodo": "moderna",
+   "ficha": {
+    "es": {
+     "nombre": "Lepanto",
+     "anio": "1571",
+     "bandos": "Liga Santa contra el Imperio otomano"
+    },
+    "en": {
+     "nombre": "Lepanto",
+     "anio": "1571",
+     "bandos": "Holy League vs Ottoman Empire"
+    }
+   },
+   "notas": "Liga Santa 212 naves y 85 900 hombres; otomanos 274 naves y 88 000; muertos de la Liga 7 500–10 000; otomanos 20 000–40 000; 117 galeras otomanas apresadas y 83 hundidas; 15 000 esclavos cristianos liberados (Clodfelter 2017, Tucker 2010, Nolan 2006). Wikipedia, «Battle of Lepanto», 27-10-2026. Lugar: Wikidata Q165425, P625 = 38,2° N 21,3° E (golfo de Patras). Piezas: no hay galera en el catálogo; se usa el galeón español (s. XVI), marcado como aproximado.",
+   "campo": [
+    21.3,
+    38.2
+   ],
+   "capital": {
+    "nombre": "Mesina",
+    "en": [
+     15.5556,
+     38.1938
+    ]
+   },
+   "gancho": {
+    "centro": [
+     18.5,
+     39.0
+    ],
+    "zoom": 4.7
+   },
+   "contexto": {
+    "centro": [
+     18.45,
+     38.3
+    ],
+    "zoom": 6.3,
+    "rotulo": [
+     18.4,
+     37.95
+    ]
+   },
+   "cierre": {
+    "centro": [
+     20.0,
+     38.6
+    ],
+    "zoom": 5.6
+   },
+   "bandos": [
+    {
+     "nombre": "España",
+     "color": "#2E5E9E",
+     "bando": "Liga Santa"
+    },
+    {
+     "nombre": "República de Venecia",
+     "color": "#2E5E9E",
+     "bando": "Liga Santa"
+    },
+    {
+     "nombre": "Estados Pontificios",
+     "color": "#2E5E9E",
+     "bando": "Liga Santa"
+    },
+    {
+     "nombre": "Génova",
+     "color": "#2E5E9E",
+     "bando": "Liga Santa"
+    },
+    {
+     "nombre": "Imperio otomano",
+     "color": "#B3362B",
+     "bando": "Imperio otomano"
+    }
+   ],
+   "A": {
+    "color": "#B3362B",
+    "bando": "Imperio otomano"
+   },
+   "B": {
+    "color": "#2E5E9E",
+    "bando": "Liga Santa"
+   },
+   "pin": {
+    "color": "#2E5E9E",
+    "bando": "Liga Santa"
+   },
+   "plan": "Lepanto (28 s): gancho sobre el Mediterráneo de 1571 con la Liga Santa (España, Venecia, el papa, Génova) y el Imperio otomano y el título; contexto: la flota sale de Mesina y la distancia hasta el golfo de Patras; despliegue: las dos flotas en línea con naves de época (galeón del s. XVI, aproximado: no hay galera); el ala de Barbarigo cierra por la costa y Don Juan rompe el centro, con flechas antiguas; desenlace con las bajas; cierre.",
+   "fuente": "Clodfelter (2017) · Tucker (2010) · Nolan (2006) · historical-basemaps · posiciones esquemáticas · galeras representadas con galeón (aprox.)",
+   "piezas": [
+    {
+     "modelo": "galeon",
+     "en": [
+      -0.024,
+      0.007
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      -0.008,
+      0.007
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      0.008,
+      0.007
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      0.024,
+      0.007
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      -0.024,
+      -0.007
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      -0.008,
+      -0.007
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      0.008,
+      -0.007
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    },
+    {
+     "modelo": "galeon",
+     "en": [
+      0.024,
+      -0.007
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.3,
+     "aprox": "galera (no hay en el catálogo) → galeón español (s. XVI)"
+    }
+   ],
+   "efectivos": {
+    "valor": 212,
+    "etiqueta": "naves de la Liga Santa · otomanas: 274"
+   },
+   "maniobra": {
+    "rutas": [
+     {
+      "lado": "B",
+      "nombre": "Barbarigo cierra por la costa",
+      "puntos": [
+       [
+        -0.024,
+        -0.005
+       ],
+       [
+        -0.03,
+        0.0
+       ],
+       [
+        -0.026,
+        0.006
+       ]
+      ],
+      "desde": 14.1
+     },
+     {
+      "lado": "B",
+      "nombre": "Don Juan rompe el centro",
+      "puntos": [
+       [
+        0.0,
+        -0.005
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.006
+       ]
+      ],
+      "desde": 14.3
+     }
+    ],
+    "texto": "Golfo de Patras"
+   },
+   "bajas": {
+    "valor": 40000,
+    "prefijo": "20.000–",
+    "etiqueta": "muertos otomanos · Liga: 7 500–10 000"
+   },
+   "notaBajas": "117 galeras otomanas apresadas",
+   "final": {
+    "texto": "La Liga Santa vence",
+    "subtitulo": "Freno al poder naval otomano"
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.004,
+   "formacion9x16": [
+    0.95,
+    1.55
+   ]
+  },
+  {
+   "id": "gettysburg",
+   "nombre": "Gettysburg",
+   "anioTexto": "1863",
+   "subtitulo": "1–3 de julio de 1863",
+   "anio": 1863,
+   "fronteras": 1878,
+   "periodo": "moderna",
+   "ficha": {
+    "es": {
+     "nombre": "Gettysburg",
+     "anio": "1863",
+     "bandos": "Unión contra la Confederación"
+    },
+    "en": {
+     "nombre": "Gettysburg",
+     "anio": "1863",
+     "bandos": "Union vs Confederacy"
+    }
+   },
+   "notas": "Unión 93 500–104 256 soldados; Confederación 65 000–75 000; bajas de la Unión 23 049; confederadas 23 000–28 000 (Busey y Martin: 23 231, con 4 708 muertos) (Official Records XXVII; Busey y Martin; Sears 2003). Wikipedia, «Battle of Gettysburg», 27-10-2026. Lugar: Wikidata Q33132, P625 = 39°48′41″ N 77°13′33″ O. Fronteras de 1878: la Confederación no figura en historical-basemaps.",
+   "campo": [
+    -77.2258,
+    39.8114
+   ],
+   "capital": {
+    "nombre": "Washington",
+    "en": [
+     -77.0365,
+     38.8977
+    ]
+   },
+   "gancho": {
+    "centro": [
+     -80.5,
+     37.5
+    ],
+    "zoom": 4.4
+   },
+   "contexto": {
+    "centro": [
+     -77.13,
+     39.36
+    ],
+    "zoom": 8.0,
+    "rotulo": [
+     -76.92,
+     39.3
+    ]
+   },
+   "cierre": {
+    "centro": [
+     -77.6,
+     39.4
+    ],
+    "zoom": 6.6
+   },
+   "bandos": [
+    {
+     "nombre": "Estados Unidos",
+     "color": "#2E5E9E",
+     "bando": "Unión"
+    },
+    {
+     "nombre": "Estados Confederados",
+     "color": "#7A7F87",
+     "bando": "Confederación"
+    }
+   ],
+   "A": {
+    "color": "#7A7F87",
+    "bando": "Confederación"
+   },
+   "B": {
+    "color": "#2E5E9E",
+    "bando": "Unión"
+   },
+   "pin": {
+    "color": "#2E5E9E",
+    "bando": "Unión"
+   },
+   "plan": "Gettysburg (28 s): gancho sobre Norteamérica en 1863 con la Unión y el título; contexto: el lugar y la distancia desde Washington; despliegue: la Confederación de Lee en Seminary Ridge frente a la Unión de Meade en Cemetery Ridge, con infantería en línea y cañones; la carga de Pickett contra el centro de la Unión, con flechas antiguas; desenlace con las bajas; cierre.",
+   "fuente": "Official Records XXVII · Busey y Martin (2005) · Sears (2003) · historical-basemaps · posiciones esquemáticas · infantería con piezas de 1815 (aprox.)",
+   "piezas": [
+    {
+     "modelo": "mosqueteros",
+     "en": [
+      -0.014,
+      0.006
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "mosqueteros",
+     "en": [
+      0.0,
+      0.006
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "mosqueteros",
+     "en": [
+      0.014,
+      0.006
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "canon-de-campana",
+     "en": [
+      -0.024,
+      0.004
+     ],
+     "lado": "A",
+     "rumbo": 180,
+     "desde": 9.1,
+     "tamano": 1.2,
+     "aprox": "cañón Napoleón de 12 libras → cañón Gribeauval de 12 libras (aprox.)"
+    },
+    {
+     "modelo": "infanteria-de-linea",
+     "en": [
+      -0.012,
+      -0.008
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "infanteria-de-linea",
+     "en": [
+      0.0,
+      -0.008
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "infanteria-de-linea",
+     "en": [
+      0.012,
+      -0.008
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.4,
+     "aprox": "infantería de la guerra de Secesión → infantería de línea de 1815 (aprox.)"
+    },
+    {
+     "modelo": "canon-de-campana",
+     "en": [
+      -0.022,
+      -0.004
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.2,
+     "aprox": "cañón Napoleón de 12 libras → cañón Gribeauval de 12 libras (aprox.)"
+    },
+    {
+     "modelo": "canon-de-campana",
+     "en": [
+      0.022,
+      -0.004
+     ],
+     "lado": "B",
+     "rumbo": 0,
+     "desde": 9.3,
+     "tamano": 1.2,
+     "aprox": "cañón Napoleón de 12 libras → cañón Gribeauval de 12 libras (aprox.)"
+    }
+   ],
+   "efectivos": {
+    "valor": 104256,
+    "prefijo": "93.500–",
+    "etiqueta": "soldados de la Unión · confederados: 65 000–75 000"
+   },
+   "maniobra": {
+    "rutas": [
+     {
+      "lado": "A",
+      "nombre": "La carga de Pickett",
+      "puntos": [
+       [
+        0.0,
+        0.004
+       ],
+       [
+        0.002,
+        -0.001
+       ],
+       [
+        0.0,
+        -0.006
+       ]
+      ],
+      "desde": 14.1
+     },
+     {
+      "lado": "B",
+      "nombre": "La Unión aguanta en Cemetery Ridge",
+      "puntos": [
+       [
+        0.022,
+        -0.006
+       ],
+       [
+        0.016,
+        -0.002
+       ],
+       [
+        0.008,
+        0.0
+       ]
+      ],
+      "desde": 14.3
+     }
+    ],
+    "texto": "Cemetery Ridge"
+   },
+   "bajas": {
+    "valor": 28000,
+    "prefijo": "23.000–",
+    "etiqueta": "bajas confederadas · Unión: 23 049"
+   },
+   "notaBajas": "4 708 confederados muertos",
+   "final": {
+    "texto": "La Unión resiste",
+    "subtitulo": "Lee se retira a Virginia"
+   },
+   "sube": 0.5,
+   "maniobra9x16": 0.004,
+   "formacion9x16": [
+    0.95,
+    1.55
+   ]
   }
  ]
 }

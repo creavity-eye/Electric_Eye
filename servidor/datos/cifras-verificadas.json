@@ -356,6 +356,30 @@
       "dato": "franceses 65 000–75 000; aliados 73 000–89 000; bajas francesas 8 569–9 288 (≈ 9 000); aliadas 27 000–36 000",
       "consultado": "2026-10-26",
       "verificado": true
+    },
+    {
+      "texto": "Lepanto: Liga Santa 212 naves; otomanas 274; muertos otomanos 20 000–40 000; Liga 7 500–10 000; 117 galeras otomanas apresadas",
+      "donde": [
+        "public/batallas/batallas.json",
+        "scripts/plantillas/proyectos/batalla-historica-lepanto.*.json"
+      ],
+      "fuente": "Clodfelter 2017 p. 26; Tucker 2010 p. 178; Nolan 2006 p. 529; Wikipedia «Battle of Lepanto»",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Lepanto",
+      "dato": "Liga Santa 212 naves, 85 900 hombres; otomanos 274 naves (211 galeras y 63 galeotas), 88 000 hombres; muertos: Liga 7 500–10 000, otomanos 20 000–40 000; 117 galeras apresadas y 83 hundidas",
+      "consultado": "2026-10-27",
+      "verificado": true
+    },
+    {
+      "texto": "Gettysburg: 93 500–104 256 soldados de la Unión; confederados 65 000–75 000; bajas confederadas 23 000–28 000; Unión 23 049; 4 708 confederados muertos",
+      "donde": [
+        "public/batallas/batallas.json",
+        "scripts/plantillas/proyectos/batalla-historica-gettysburg.*.json"
+      ],
+      "fuente": "Official Records, Serie I, vol. XXVII, parte 1, pp. 151 y 187; Busey y Martin pp. 125 y 260; Wikipedia «Battle of Gettysburg»",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Gettysburg",
+      "dato": "Unión 93 500–104 256; Confederación 65 000–75 000; bajas Unión 23 049; Confederación 23 000–28 000 (23 231: 4 708 muertos, 12 693 heridos, 5 830 capturados o desaparecidos)",
+      "consultado": "2026-10-27",
+      "verificado": true
     }
   ],
   "_excepciones": "Cifras en pantalla que no son estadísticas sino medidas hechas sobre el mapa con la herramienta medir (Natural Earth). El revisor (servidor/datos/conectores.mjs, cifrasSinFuente) las acepta solo si valor y nombre coinciden.",
