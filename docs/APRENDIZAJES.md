@@ -534,3 +534,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - El indicador tiene su franja (24 px reservados: body y vistas fijas acaban encima); una caja flotante tapaba
   títulos de tarjetas. `scripts/prueba-indicador-salidas.mjs` comprueba que no se cruza con nada visible en
   Escenarios, Historia y Editor a 1280 y 1920 (≈ 1 min).
+- Segunda vuelta (puerta, lotes): abrir el plano de situación y poner rótulos de lugar hacía que revisar_proyecto viera
+  solapes («WATERLOO» sobre «≈ 20 km», «Llega Blücher» sobre «Waterloo»), rótulos de más de 4 s y reglas del reel rotas.
+  Arreglo general (`aplicarLugar(p, b, revisarProyecto)`): (1) al abrir el plano se conserva la composición de la
+  plantilla (el centro y la distancia se alejan del pin en la misma proporción y el paneo se escala igual); (2) cada rótulo
+  de lugar tiene ventanas de ≤ 4 s en tramos medidos; si revisar_proyecto lo nombra se prueba la siguiente o se quita;
+  (3) en el reel nada de zoom añadido (un movimiento por plano, ≤ 1,5×/s): el acercamiento es el corte; el centro del
+  plano se reajusta por búsqueda hasta que el sujeto vuelve a x 540, y 760; (4) los rótulos de lugar no cuentan como sujeto
+  del plano (planos-cine.mjs). Regla: lo que se añade a una plantilla revisada pasa por revisar_proyecto en las 8 × 2 y por
+  scripts/lotes/prueba.mjs antes de subir.

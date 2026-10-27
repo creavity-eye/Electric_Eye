@@ -108,34 +108,36 @@
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 4.65,
+    "centro": [
+     13.28887,
+     41.23299
+    ]
+   }
   },
   {
-   "id": "lugar-quieto",
-   "t": 6.4,
+   "id": "bba4019a",
+   "t": 8.99,
    "centro": [
-    13.28887,
-    41.23299
+    14.55055,
+    40.78905
    ],
    "zoom": 4.65,
    "rumbo": 45,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "corte": false
-  },
-  {
-   "id": "bba4019a",
-   "t": 8.99,
-   "centro": [
-    16.15186,
-    41.29859
-   ],
-   "zoom": 9.55,
-   "rumbo": 0,
-   "inclinacion": 38,
-   "curva": "suave",
-   "vuelo": false
+   "plantilla": {
+    "zoom": 4.65,
+    "centro": [
+     14.55055,
+     40.78905
+    ],
+    "rumbo": 45,
+    "inclinacion": 55
+   }
   },
   {
    "id": "432bed58",
@@ -530,7 +532,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    14.3,
+    39.9
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "d17ded81",
@@ -909,7 +916,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Río Áufido (Ofanto)",
    "lugar": "rio",
@@ -924,12 +931,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Colina de Cannas",
    "lugar": "colina",
@@ -944,7 +951,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

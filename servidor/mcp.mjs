@@ -2014,7 +2014,7 @@ servidor.registerTool('batalla_historica', {
     await verticalBatalla(b, llamar, proyectoActual);
   }
   // Lugar reconocible (b.lugar): suelo real, ríos, pueblos y colinas con nombre, plano de situación y globo.
-  if (b.lugar) await cargar(aplicarLugar(await proyectoActual(), b));
+  if (b.lugar) await cargar(aplicarLugar(await proyectoActual(), b, revisarProyecto));
   if (idioma) {
     const p = await proyectoActual();
     p.opciones = {...p.opciones, idioma};

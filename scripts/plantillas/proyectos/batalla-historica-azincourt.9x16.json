@@ -108,34 +108,36 @@
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 6.05,
+    "centro": [
+     0.76794,
+     50.04036
+    ]
+   }
   },
   {
-   "id": "lugar-quieto",
-   "t": 6.4,
+   "id": "84b216dc",
+   "t": 8.99,
    "centro": [
-    0.76794,
-    50.04036
+    1.39878,
+    49.85107
    ],
    "zoom": 6.05,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
-   "corte": false
-  },
-  {
-   "id": "84b216dc",
-   "t": 8.99,
-   "centro": [
-    2.1417,
-    50.46534
-   ],
-   "zoom": 9.65,
-   "rumbo": 0,
-   "inclinacion": 38,
-   "curva": "suave",
-   "vuelo": false
+   "plantilla": {
+    "zoom": 6.05,
+    "centro": [
+     1.39878,
+     49.85107
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "b51ea491",
@@ -531,7 +533,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    1,
+    49.84
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "780b9fa7",
@@ -933,7 +940,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
+   "id": "lugar-0",
    "tipo": "texto",
    "nombre": "Lugar: Azincourt",
    "lugar": "pueblo",
@@ -947,13 +954,13 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
+   "desde": 14,
+   "hasta": 18,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-1-0",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Tramecourt",
    "lugar": "pueblo",
@@ -968,12 +975,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Maisoncelle",
    "lugar": "pueblo",
@@ -988,12 +995,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
+   "id": "lugar-3",
    "tipo": "texto",
    "nombre": "Lugar: Ruisseauville",
    "lugar": "pueblo",
@@ -1008,7 +1015,7 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 24,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },

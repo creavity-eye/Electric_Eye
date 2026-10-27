@@ -135,10 +135,27 @@ try {
         const pin = p.elementos.find((e) => e.tipo === 'pin' && e.estilo !== 'ficha' && e.desde >= 5 && e.desde < 9);
         if (!pin || Math.hypot(pin.en[0] - b.campo[0], pin.en[1] - b.campo[1]) > 0.05) fallos.push(`${donde}: el plano de situación no marca el campo con un pin`);
         const k5 = p.camara.find((k) => k.t === 5), kFin = p.camara.filter((k) => k.t > 5 && k.t < 9).sort((a, c) => c.t - a.t)[0];
-        if (!k5 || k5.zoom > 8) fallos.push(`${donde}: el plano de situación (5 s) no es un mapa de contexto (zoom ${k5?.zoom})`);
-        if (!kFin || kFin.zoom < 9.5 || Math.hypot(kFin.centro[0] - b.campo[0], kFin.centro[1] - b.campo[1]) > 0.05) fallos.push(`${donde}: la cámara no se acerca al campo antes de los 9 s`);
+        if (!k5 || k5.zoom > 6.6) fallos.push(`${donde}: el plano de situación (5 s) no es un mapa de contexto (zoom ${k5?.zoom})`);
+        // En 16:9 la cámara se acerca al campo antes del corte; en el reel (un movimiento por plano, §7.5) el acercamiento es el corte.
+        if (f === '16x9' && (!kFin || kFin.zoom < 9.5 || Math.hypot(kFin.centro[0] - b.campo[0], kFin.centro[1] - b.campo[1]) > 0.05)) fallos.push(`${donde}: la cámara no se acerca al campo antes de los 9 s`);
         if (L?.aproximada && !(p.elementos.some((e) => e.texto === 'Ubicación aproximada') && /ubicación aproximada/.test(p.fuente))) fallos.push(`${donde}: sitio incierto sin «Ubicación aproximada» en pantalla y créditos`);
       }
+    }
+    // Inglés de todo lo que añade el lugar: cada rótulo (su «en» de batallas.json o la tabla), «Ubicación aproximada» y la
+    // línea de fuente nueva, en public/escenarios/textos-en.json; ningún texto de lugar sin inglés.
+    const tabla = JSON.parse(readFileSync('public/escenarios/textos-en.json', 'utf8'));
+    for (const b of todas) for (const f of ['16x9', '9x16']) {
+      const ruta = `scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.${f}.json`;
+      if (!existsSync(ruta)) continue;
+      const p = JSON.parse(readFileSync(ruta, 'utf8'));
+      for (const e of p.elementos.filter((x) => x.tipo === 'texto' && x.lugar)) {
+        const r = (b.lugar?.rotulos ?? []).find((q) => q.es === e.texto);
+        const en = tabla[e.texto] ?? (r && r.en === r.es ? r.es : undefined);
+        if (!en) fallos.push(`${b.id} ${f}: «${e.texto}» sin inglés en textos-en.json`);
+        // Topónimo igual en los dos idiomas (La Belle Alliance, El Ayaida): no se mira con el detector de español.
+        else if (en !== e.texto && ESPAÑOL.test(en)) fallos.push(`${b.id} ${f}: el inglés de «${e.texto}» lleva español («${en}»)`);
+      }
+      if (!tabla[p.fuente]) fallos.push(`${b.id} ${f}: la línea de fuente no tiene inglés en textos-en.json`);
     }
     console.log(`4a) lugar de ${todas.length} batallas × 2 formatos revisado · ${seg()}`);
   }
@@ -240,7 +257,8 @@ try {
       if (!enCampo.every((x) => x.suelo)) fallos.push(`${donde}: el vídeo no tiene la capa de suelo real`);
       const situacion = res.lugar.find((x) => x.t === 6.5);
       if (!(situacion?.pins > 0)) fallos.push(`${donde}: sin pin del campo en el plano de situación (6,5 s)`);
-      const malLugar = rotulos.filter((t) => (idioma === 'en' ? ESPAÑOL.test(t) : INGLES.test(t)));
+      const iguales = new Set((b.lugar?.rotulos ?? []).filter((r) => r.es === r.en).map((r) => r.es)); // topónimos (La Belle Alliance)
+      const malLugar = rotulos.filter((t) => !iguales.has(t) && (idioma === 'en' ? ESPAÑOL.test(t) : INGLES.test(t)));
       if (malLugar.length) fallos.push(`${donde}: rótulos de lugar en el otro idioma → ${malLugar.join(', ')}`);
       console.log(`3) ${donde}: abierta y visible (${vis.piezas} piezas); lugar: ${[...new Set(res.lugar.flatMap((x) => x.rotulos))].join(', ')}; vídeo: ${tiempos.length} fotogramas, ${textos.length} textos, ${malos.length} en ${idioma === 'en' ? 'español' : 'inglés'} · ${seg()}`);
     }

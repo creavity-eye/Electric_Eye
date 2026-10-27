@@ -97,7 +97,7 @@ try {
             writeFileSync(f, Buffer.from(u.split(',')[1], 'base64'));
             return f;
           });
-          filas.push({etiqueta: `${nombre} · ${idioma.toUpperCase()}${b.lugar?.aproximada ? ' · ubicación aproximada' : ''}`, imagenes: imgs});
+          filas.push({etiqueta: `${nombre} · ${idioma.toUpperCase()}${b.lugar?.aproximada ? (idioma === 'en' ? ' · approximate location' : ' · ubicación aproximada') : ''}`, imagenes: imgs});
           // Plano de situación: a los 6 s, el pin del campo en el cuadro y el mapa a escala de región (zoom < 8).
           const m6 = res.medidas[0];
           if (!m6?.pin || m6.zoom > 8 || m6.pin.x < 0 || m6.pin.x > m6.W || m6.pin.y < 0 || m6.pin.y > m6.H) fallos.push(`${donde}: sin plano de situación a los 6 s (pin ${JSON.stringify(m6?.pin)}, zoom ${m6?.zoom?.toFixed(1)})`);

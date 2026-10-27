@@ -318,6 +318,8 @@ export const sujetoDePlano = (p, t0, t1, lugarPais = null, camara = p.camara, vi
     if (e.oculto || ['leyenda', 'titulo', 'fecha', 'epoca', 'pais'].includes(e.tipo)) continue;
     // Una pieza que vuelve porque un rótulo la nombra (vida-guion.mjs, objetosConSuRotulo) no es lo que el plano encuadra.
     if (e.vuelve) continue;
+    // Rótulos de lugar (ríos, pueblos, colinas: servidor/batallas.mjs, aplicarLugar) son el mapa, no el sujeto del plano.
+    if (e.tipo === 'texto' && e.lugar) continue;
     const desde = e.desde ?? 0;
     // vivas: también las piezas que siguen de un plano anterior (un corte de ritmo sobre la misma flota).
     if ((!vivas && desde < t0 - 0.3) || desde >= t1 - 0.3 || (vivas && e.hasta != null && e.hasta <= t0 + 0.3)) continue;

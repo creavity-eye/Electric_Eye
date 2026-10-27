@@ -99,43 +99,45 @@
    "id": "e4ff6fc1",
    "t": 5,
    "centro": [
-    9.449,
-    36.299
+    9.65293,
+    36.72565
    ],
-   "zoom": 6.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
-  },
-  {
-   "id": "lugar-quieto",
-   "t": 6.4,
-   "centro": [
-    9.449,
-    36.299
-   ],
-   "zoom": 6.2,
-   "rumbo": 25,
-   "inclinacion": 55,
-   "curva": "suave",
-   "vuelo": false,
-   "corte": false
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 6.9,
+    "centro": [
+     9.61464,
+     36.64555
+    ]
+   }
   },
   {
    "id": "c130070a",
    "t": 8.99,
    "centro": [
-    9.449,
-    36.29461
+    10.24151,
+    36.50518
    ],
-   "zoom": 9.75,
-   "rumbo": 0,
-   "inclinacion": 38,
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.9,
+    "centro": [
+     10.09272,
+     36.46647
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "0a4e155b",
@@ -524,8 +526,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    9.75,
-    36.85
+    9.81957,
+    36.97736
    ],
    "texto": "≈ 100 km",
    "tamano": 26,
@@ -533,7 +535,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    9.75,
+    36.85
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "9f06b805",
@@ -1004,47 +1011,7 @@
    "lectura": "cta"
   },
   {
-   "id": "lugar-0-0",
-   "tipo": "texto",
-   "nombre": "Lugar: Uadi Siliana",
-   "lugar": "rio",
-   "en": [
-    9.41699,
-    36.33964
-   ],
-   "texto": "Uadi Siliana",
-   "tamano": 16,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 14,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-0-4",
-   "tipo": "texto",
-   "nombre": "Lugar: Uadi Siliana",
-   "lugar": "rio",
-   "en": [
-    9.41699,
-    36.33964
-   ],
-   "texto": "Uadi Siliana",
-   "tamano": 16,
-   "color": "#2F6380",
-   "cursiva": true,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-1-2",
+   "id": "lugar-1",
    "tipo": "texto",
    "nombre": "Lugar: Uadi Rmil",
    "lugar": "rio",
@@ -1058,13 +1025,13 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 14,
-   "hasta": 24,
+   "desde": 19,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-2-0",
+   "id": "lugar-2",
    "tipo": "texto",
    "nombre": "Lugar: Mosrata",
    "lugar": "pueblo",
@@ -1079,52 +1046,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 9.4,
-   "hasta": 19,
+   "hasta": 13.4,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-3-0",
-   "tipo": "texto",
-   "nombre": "Lugar: El Frachich",
-   "lugar": "pueblo",
-   "en": [
-    9.41325,
-    36.32542
-   ],
-   "texto": "El Frachich",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 14,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-3-4",
-   "tipo": "texto",
-   "nombre": "Lugar: El Frachich",
-   "lugar": "pueblo",
-   "en": [
-    9.41325,
-    36.32542
-   ],
-   "texto": "El Frachich",
-   "tamano": 16,
-   "color": "#3E362F",
-   "cursiva": false,
-   "mayusculas": false,
-   "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 24,
-   "fundido": 0.4,
-   "oculto": false
-  },
-  {
-   "id": "lugar-4-4",
+   "id": "lugar-4",
    "tipo": "texto",
    "nombre": "Lugar: El Ayaida",
    "lugar": "pueblo",
@@ -1139,12 +1066,12 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "desde": 19,
-   "hasta": 24,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
   {
-   "id": "lugar-5-0",
+   "id": "lugar-5",
    "tipo": "texto",
    "nombre": "Lugar: Batn Ezrayib",
    "lugar": "pueblo",
@@ -1158,8 +1085,8 @@
    "cursiva": false,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 9.4,
-   "hasta": 24,
+   "desde": 19,
+   "hasta": 23,
    "fundido": 0.4,
    "oculto": false
   },
@@ -1181,7 +1108,7 @@
    "nombre": "Ubicación aproximada",
    "en": [
     9.449,
-    36.119
+    36.079
    ],
    "texto": "Ubicación aproximada",
    "tamano": 15,
@@ -1191,7 +1118,7 @@
    "espaciado": 0.04,
    "lugar": "sitio",
    "desde": 5.4,
-   "hasta": 8.6,
+   "hasta": 7.6,
    "fundido": 0.4,
    "oculto": false
   }
