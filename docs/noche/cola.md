@@ -86,5 +86,5 @@ Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTL
 | `historia-en` | Batallas que se abren, en JSON, ≥8, por prompt; ejércitos por prompt en formación; Historia EN/ES | 🔄 | aff57c6effa210ebc | |
 | `personajes-epocas-en` | Personajes, épocas y textos del render EN/ES + prueba de vídeo bilingüe | 🔄 | a4c2f7a135f0fd9d9 | |
 | `epocas-2026` | Épocas hasta 2026 y botón claro | ✅ | a20b4c98a534345fc | cf802b5f (mapa político del año, ocupados rayados, nombres en la parte visible; prueba-epocas) |
-| `mapas-historicos-editor` | P2 fase 1: capa histórica en el editor (globo y plano, navegable, cualquier época, cambio de año por keyframe, chat/MCP, ES/EN) | 🔄 | ae65324b13cdde6f9 | pedido del usuario 27-10 |
+| `mapas-historicos-editor` | P2 fase 1: capa histórica en el editor (globo y plano, navegable, cualquier época del Paleolítico a hoy —1750, 1800, 1945…—, precisa y con fuente; cambio de año por keyframe, chat/MCP, ES/EN) | 🔄 | ae65324b13cdde6f9 | pedido del usuario 27-10 |
 | `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
