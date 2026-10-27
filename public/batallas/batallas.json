@@ -2319,7 +2319,7 @@
    ],
    "efectivos": {
     "valor": 212,
-    "etiqueta": "naves de la Liga Santa · otomanas: 274"
+    "etiqueta": "naves de la Liga · otomanas: 274"
    },
    "maniobra": {
     "rutas": [
@@ -2585,7 +2585,7 @@
    "efectivos": {
     "valor": 104256,
     "prefijo": "93.500–",
-    "etiqueta": "soldados de la Unión · confederados: 65 000–75 000"
+    "etiqueta": "Unión · confederados: 65 000–75 000"
    },
    "maniobra": {
     "rutas": [
@@ -2641,9 +2641,9 @@
     "subtitulo": "Lee se retira a Virginia"
    },
    "sube": 0.5,
-   "maniobra9x16": 0.004,
+   "maniobra9x16": 0.007,
    "formacion9x16": [
-    0.95,
+    0.75,
     1.55
    ],
    "lugar": {

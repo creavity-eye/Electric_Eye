@@ -153,9 +153,14 @@ try {
         h = await formato(caso, '16x9');
       } else {
         h = await formato(caso, '16x9');
-        await llamar('cambiar_formato', {formato: '9:16'});
-        if (caso.vertical) await caso.vertical(ctx);
-        v = await formato(caso, '9x16');
+        // EE_SOLO_16X9=1: el 9:16 aparte con scripts/plantillas/vertical-batallas.mjs (cambiar_formato aquí puede colgarse
+        // más de 15 min con la máquina cargada; docs/APRENDIZAJES.md).
+        if (process.env.EE_SOLO_16X9) v = h;
+        else {
+          await llamar('cambiar_formato', {formato: '9:16'});
+          if (caso.vertical) await caso.vertical(ctx);
+          v = await formato(caso, '9x16');
+        }
       }
       if (!h.ok || !v.ok) fallos++;
       resumen.push({id: caso.id, horizontal: h, vertical: v});

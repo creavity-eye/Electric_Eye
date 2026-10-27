@@ -1,0 +1,740 @@
+{
+ "version": 1,
+ "id": "20261027175210-udel",
+ "creado": "2026-10-27T17:52:10.710Z",
+ "nombre": "Gettysburg",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 28,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Official Records XXVII · Busey y Martin (2005) · Sears (2003) · historical-basemaps · posiciones esquemáticas · infantería con piezas de 1815 (aprox.) · fronteras de ≈ 1878",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "28f0605b",
+   "t": 0,
+   "centro": [
+    -80.5,
+    37.5
+   ],
+   "zoom": 4.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "6c6bf82d",
+   "t": 4.99,
+   "centro": [
+    -80.5,
+    37.5
+   ],
+   "zoom": 5.149,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "00e3e17d",
+   "t": 5,
+   "centro": [
+    -77.31162,
+    39.42545
+   ],
+   "zoom": 8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "ac4a411f",
+   "t": 8.99,
+   "centro": [
+    -76.94929,
+    39.29482
+   ],
+   "zoom": 8,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "fda67ba2",
+   "t": 9,
+   "centro": [
+    -77.2258,
+    39.8155
+   ],
+   "zoom": 12.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "298f0cc7",
+   "t": 13.99,
+   "centro": [
+    -77.2258,
+    39.8155
+   ],
+   "zoom": 12.825,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "a43e1e50",
+   "t": 14,
+   "centro": [
+    -77.2258,
+    39.8175
+   ],
+   "zoom": 12.4,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "64a0e1b4",
+   "t": 18.99,
+   "centro": [
+    -77.2258,
+    39.8175
+   ],
+   "zoom": 12.625,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "c31c9d19",
+   "t": 19,
+   "centro": [
+    -77.24646,
+    39.8155
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "9d2f2183",
+   "t": 23.99,
+   "centro": [
+    -77.20522,
+    39.8155
+   ],
+   "zoom": 11.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "9ea8fbe7",
+   "t": 24,
+   "centro": [
+    -77.6,
+    39.4
+   ],
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_out",
+   "corte": true
+  },
+  {
+   "id": "020fce97",
+   "t": 28,
+   "centro": [
+    -77.6,
+    39.4
+   ],
+   "zoom": 6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "5ec3bd69",
+   "tipo": "epoca",
+   "nombre": "Época 1863",
+   "anio": 1863,
+   "fronteras": 1878,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false
+  },
+  {
+   "id": "22ba571b",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "Estados Unidos",
+   "epoca": 1878,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 0,
+   "hasta": 9.2,
+   "fundido": 1.5,
+   "oculto": false,
+   "bando": "Unión"
+  },
+  {
+   "id": "00631084",
+   "tipo": "fecha",
+   "nombre": "Fecha",
+   "texto": "",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "65f1a439",
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "desde": 0,
+   "hasta": null,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "94508044",
+   "tipo": "epoca",
+   "nombre": "Época 1863",
+   "anio": 1863,
+   "fronteras": 1878,
+   "desde": 9,
+   "hasta": 24.2,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "4e027c04",
+   "tipo": "epoca",
+   "nombre": "Época 1863",
+   "anio": 1863,
+   "fronteras": 1878,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "96e218ca",
+   "tipo": "pais",
+   "nombre": "Estados Unidos",
+   "iso": "Estados Unidos",
+   "epoca": 1878,
+   "color": "#2E5E9E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "desde": 24,
+   "hasta": null,
+   "fundido": 0.4,
+   "oculto": false,
+   "bando": "Unión"
+  },
+  {
+   "id": "02a20090",
+   "desde": 0,
+   "hasta": 4.9,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Gettysburg",
+   "subtitulo": "1–3 de julio de 1863",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo"
+  },
+  {
+   "id": "522197ec",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "GETTYSBURG",
+   "en": [
+    -77.2258,
+    39.8114
+   ],
+   "texto": "GETTYSBURG",
+   "color": "#2E5E9E",
+   "estilo": "pulso",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "4205438b",
+   "desde": 5.05,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "ruta",
+   "nombre": "De Washington a Gettysburg",
+   "puntos": [
+    [
+     -77.0365,
+     38.8977
+    ],
+    [
+     -77.2258,
+     39.8114
+    ]
+   ],
+   "color": "#F7F1E3",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "arco",
+   "trazo": 5,
+   "fundido": 0.2,
+   "estilo": "linea"
+  },
+  {
+   "id": "4172e914",
+   "desde": 5.3,
+   "hasta": 9,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -76.92,
+    39.3
+   ],
+   "texto": "≈ 100 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "10323487",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Confederación",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    -77.2398,
+    39.8175
+   ],
+   "texto": "",
+   "color": "#7A7F87",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "e5805469",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Confederación",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    -77.2258,
+    39.8175
+   ],
+   "texto": "",
+   "color": "#7A7F87",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "55b2329e",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Confederación",
+   "tipo": "pin",
+   "nombre": "Mosqueteros en línea (s. XVII–XVIII)",
+   "en": [
+    -77.2118,
+    39.8175
+   ],
+   "texto": "",
+   "color": "#7A7F87",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "mosqueteros",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "8d37ea4a",
+   "desde": 9.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Confederación",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    -77.2498,
+    39.8155
+   ],
+   "texto": "",
+   "color": "#7A7F87",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 180
+  },
+  {
+   "id": "9af14ef0",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
+   "en": [
+    -77.2378,
+    39.8032
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-de-linea",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "94e7c119",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
+   "en": [
+    -77.2258,
+    39.8032
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-de-linea",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "9bbddf10",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "Infantería de línea británica (1815, dos filas)",
+   "en": [
+    -77.2138,
+    39.8032
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "infanteria-de-linea",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "d7766c02",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    -77.2478,
+    39.8073
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "f2e4a131",
+   "desde": 9.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "pin",
+   "nombre": "Cañón de campaña de 12 libras (Gribeauval)",
+   "en": [
+    -77.2038,
+    39.8073
+   ],
+   "texto": "",
+   "color": "#2E5E9E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "canon-de-campana",
+   "fondo": "color",
+   "tamano": 1.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0
+  },
+  {
+   "id": "e032a2cb",
+   "desde": 9.05,
+   "hasta": 13.65,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "Unión · confederados: 65 000–75 000",
+   "valor": 104256,
+   "prefijo": "93.500–",
+   "sufijo": "",
+   "etiqueta": "Unión · confederados: 65 000–75 000",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.4
+  },
+  {
+   "id": "ed9d8f01",
+   "desde": 14.1,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Confederación",
+   "tipo": "ruta",
+   "nombre": "La carga de Pickett",
+   "puntos": [
+    [
+     -77.2258,
+     39.8155
+    ],
+    [
+     -77.2238,
+     39.8104
+    ],
+    [
+     -77.2258,
+     39.8053
+    ]
+   ],
+   "color": "#7A7F87",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "1bb50c1c",
+   "desde": 14.3,
+   "hasta": 24,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "ruta",
+   "nombre": "La Unión aguanta en Cemetery Ridge",
+   "puntos": [
+    [
+     -77.2038,
+     39.8053
+    ],
+    [
+     -77.2098,
+     39.8094
+    ],
+    [
+     -77.2178,
+     39.8114
+    ]
+   ],
+   "color": "#2E5E9E",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 3,
+   "fundido": 0.2,
+   "estilo": "antigua",
+   "anchoKm": 0.12
+  },
+  {
+   "id": "97ea1570",
+   "desde": 14.4,
+   "hasta": 18.8,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -77.2258,
+    39.838
+   ],
+   "texto": "Cemetery Ridge",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "3abddf3c",
+   "desde": 19.2,
+   "hasta": 23.6,
+   "oculto": false,
+   "cruza": true,
+   "tipo": "cifra",
+   "nombre": "bajas confederadas · Unión: 23 049",
+   "valor": 28000,
+   "prefijo": "23.000–",
+   "sufijo": "",
+   "etiqueta": "bajas confederadas · Unión: 23 049",
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.5,
+   "color": "#DD2736",
+   "fundido": 0.2
+  },
+  {
+   "id": "f57be83f",
+   "desde": 19.6,
+   "hasta": 23.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    -77.2258,
+    39.791
+   ],
+   "texto": "4 708 confederados muertos",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "598d7cef",
+   "desde": 24.05,
+   "hasta": 28,
+   "oculto": false,
+   "bando": "Unión",
+   "tipo": "zona",
+   "nombre": "Campo de Gettysburg",
+   "en": [
+    -77.2258,
+    39.8114
+   ],
+   "radioKm": 10,
+   "color": "#2E5E9E",
+   "discontinua": false,
+   "estilo": "objetivo",
+   "fundido": 0.5
+  },
+  {
+   "id": "e5f99390",
+   "desde": 24.05,
+   "hasta": 27.95,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La Unión resiste",
+   "subtitulo": "Lee se retira a Virginia",
+   "posicion": "arriba",
+   "fundido": 0.2,
+   "lectura": "cta"
+  }
+ ]
+}

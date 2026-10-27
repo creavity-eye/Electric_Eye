@@ -101,7 +101,7 @@ try {
     const ps = await portadas();
     if (ps.length < 8) fallos.push(`${f}: ${ps.length} portadas (esperadas ≥ 8)`);
     for (const p of ps) {
-      if (!p.w || /plantilla-batalla/.test(p.src) || !/portadas|cannas|gaugamela|hastings|waterloo|maraton|zama|azincourt|austerlitz/.test(p.src) || Math.abs(p.w / p.h - r) > 0.03)
+      if (!p.w || /plantilla-batalla/.test(p.src) || !/portadas|cannas|gaugamela|hastings|waterloo|maraton|zama|azincourt|austerlitz|lepanto|gettysburg/.test(p.src) || Math.abs(p.w / p.h - r) > 0.03)
         fallos.push(`${f}: portada mala ${JSON.stringify(p)}`);
     }
   }
