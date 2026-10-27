@@ -64,7 +64,9 @@ const pasos = [
   // Pestaña «Historia» con clics reales: año y fronteras, «Usar en el proyecto», Cannas y Waterloo (9:16) abiertos,
   // un personaje, una pieza de época y el arsenal de Francia añadidos, y la pestaña entera en la barra a 1280/1440/1920 px.
   ['Pestaña Historia: épocas, batallas, personajes y arsenal', 'node', ['scripts/prueba-historia.mjs', String(PUERTO_BASE + 8)]],
-  ['Historia en inglés y español: pestaña, «Abrir» visible de cada batalla y vídeo sin el otro idioma', 'node', ['scripts/prueba-historia-en.mjs', String(PUERTO_BASE + 9)]],
+  // Versión rápida (≤ 8 min): pestaña EN/ES, «Abrir» visible de Cannas, Hastings y Zama y vídeo de Hastings (EN) y Zama (ES). La
+  // completa (las 8 batallas, ~35 min) es `npm run prueba-historia-en-completa`, para el QA nocturno.
+  ['Historia en inglés y español (rápida): pestaña, «Abrir» visible y vídeo sin el otro idioma', 'node', ['scripts/prueba-historia-en.mjs', String(PUERTO_BASE + 9)]],
   // Vídeo en EN y en ES (T3–T4), versión rápida (~8 min): 4 escenarios fijos, Yalta 1945 con personajes, la foto rota y
   // la época 1914, en los dos idiomas; ningún texto del overlay ni rótulo del mapa en el idioma equivocado. La completa
   // (18 escenarios, ~45 min) es `npm run prueba-video-idiomas-completa`, para el QA nocturno.

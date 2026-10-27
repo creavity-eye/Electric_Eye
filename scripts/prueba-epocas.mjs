@@ -95,6 +95,9 @@ try {
   };
   const elegir = async (a) => {
     await pulsar('[data-vista=historia]');
+    // Volver del editor a Historia no es instantáneo (la pestaña se repinta y la lista de batallas llega después): sin
+    // esperar a que se vea, el clic en «Usar estas fronteras…» falló una vez con «#his-usar-epoca not visible».
+    await pag.waitForSelector('#historia:not([hidden]) #his-usar-epoca', {state: 'visible', timeout: 30000});
     await pag.fill('#his-anio', String(a));
     await pag.press('#his-anio', 'Enter');
     await pag.waitForFunction((x) => document.querySelector('#his-mapa')?.dataset.pintado === String(x), a, {timeout: 30000});
@@ -116,6 +119,7 @@ try {
     const ruta = `${DIR}/${a}-vista-previa.jpg`;
     await capturaEpocas(ruta);
     capturas.push([ruta, `${a} · Historia → Épocas`]);
+    await pag.waitForSelector('#his-usar-epoca', {state: 'visible', timeout: 30000});
     await pulsar('#his-usar-epoca');
     await pag.waitForFunction(() => document.body.dataset.vista === 'editor', null, {timeout: 10000}).catch(() => {});
     if ((await pag.evaluate(() => document.body.dataset.vista)) !== 'editor') fallos.push(`${a}: el botón no abre el editor`);

@@ -74,7 +74,7 @@ campos del inspector, galería, ciudades, renders, chat y avisos. El código int
   años), datos pintados en el idioma de la interfaz (nombres y bandos de las batallas en `public/batallas/batallas.json`,
   `ficha.en`; cargos de los líderes en `src/historia-en.ts`, 91 cargos; países del arsenal); una batalla abierta con «EN»
   entra como proyecto en inglés (`proyectoEnIngles`, la tabla `textos-en.json` con los textos de las 8 batallas y los
-  `prefijo`/`sufijo` de las cifras). Prueba: `scripts/prueba-historia-en.mjs` (en la puerta).
+  `prefijo`/`sufijo` de las cifras). Prueba: `scripts/prueba-historia-en.mjs` (en la puerta, versión rápida ≤ 8 min: 3 batallas abiertas y vídeo de 2, Hastings en inglés y Zama en español; la completa con las 8, `npm run prueba-historia-en-completa`, para el QA nocturno).
 - Historia rediseñada (26-10): batallas con datos (`public/batallas/batallas.json`, 8: Cannas, Gaugamela, Hastings,
   Waterloo, Maratón, Zama, Azincourt, Austerlitz) con buscador y filtro por época; «Abrir» deja el cabezal en el despliegue
   (antes quedaba en 0 s, sin nada a la vista); más batallas por prompt (herramienta `batalla_historica`) y ejércitos de época
