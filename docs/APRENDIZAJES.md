@@ -512,3 +512,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   el suelo tapa media pieza (parecía un avión roto); y con tijera en un solo lienzo la tijera recorta también el mapa
   de sombras. (5) Varios Chromium a la vez (una captura en segundo plano que aún no había terminado) duplican el tiempo
   de todo: comprobar que el anterior acabó antes de lanzar otro.
+  (6) En las pruebas, `[data-vista=X]` casa primero con el `<body>` (lleva `data-vista` con la pestaña activa): el clic
+  caía en mitad de la página. Selector de la pestaña: `#pestanas [data-vista=X]`, y esperar a `body[data-vista]`.
+  (7) El revisor proyectaba sin repetir el mundo: en una vista centrada en el Pacífico daba California por fuera de
+  cuadro. `proyectar` (servidor/reencuadre.mjs) y `enPantalla`/`seVe` (servidor/mcp.mjs) usan la copia más cercana.
+  (8) Un nombre de país apagado (`ocultarRotulos`, `etiquetasPaises: false`) no se puede tachar: el revisor ya no avisa.
+  (9) En 9:16 un continente a lo ancho no cabe en la franja del sujeto: un plano por grupo de eslabones cercanos, y en el
+  plano final solo lo que cae en la franja. Con eso, los 16 proyectos de las 3 cadenas (16:9/9:16, ES/EN, mapa/esquema)
+  salen sin avisos de revisar_proyecto, y la prueba lo exige.

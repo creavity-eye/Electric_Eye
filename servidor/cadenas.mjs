@@ -217,7 +217,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     return {...v, centro: [v.centro[0], +((Math.atan(Math.exp(y)) * 360) / Math.PI - 90).toFixed(3)]};
   };
   const todos = nodos.map((x) => x.lugar);
-  const general = conSujeto(encuadre(todos, W, H, vertical ? 0.7 : 0.62, 0.3));
+  // Plano general: 16:9, la cadena entera. 9:16: el mundo entero en la franja vertical era casi todo mar; se encuadra el
+  // grupo de eslabones más grande (el centro de la cadena) y en el final solo sale lo que cae en la franja.
+  const nucleo = vertical ? agrupar(nodos).sort((a, b) => b.length - a.length)[0].map((x) => x.lugar) : todos;
+  const general = conSujeto(encuadre(nucleo, W, H, vertical ? 0.6 : 0.62, vertical ? 1.4 : 0.3, vertical ? 3.4 : 5.2));
   kf(0, {...general, inclinacion: 0});
   kf(T0 - 0.4, {...general, zoom: +(general.zoom + 0.12).toFixed(2), inclinacion: 10});
   // En 9:16 el gancho entra en el segundo 0 y sin subtítulo (el primer plano del reel dura 2,5 s: caben ~7 palabras).
