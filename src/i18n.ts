@@ -305,6 +305,8 @@ export const DICCIONARIO: Record<string, string> = {
   'El servidor no responde.': 'The server is not responding.',
   'El servidor no responde: no puedo abrir la carpeta.': 'The server is not responding: I cannot open the folder.',
   'Abrir carpeta de salidas': 'Open output folder',
+  'Guardando en:': 'Saving to:',
+  'D no disponible: guardando en': 'D not available: saving to',
   'Abrir carpeta': 'Open folder',
   'No pude abrir la carpeta de salidas.': 'I could not open the output folder.',
   'Sin conexión con el servidor de render': 'No connection to the render server',

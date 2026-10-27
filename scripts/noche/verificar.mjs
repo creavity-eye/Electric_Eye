@@ -24,6 +24,8 @@ const pasos = [
   ['Vida por guion y lectura real', 'node', ['scripts/prueba-vida-guion.mjs']],
   // Servidor a prueba de fallos: cola, cancelar, vigilante y reintento tras un corte de red en las teselas (render simulado).
   ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
+  // Carpeta de salidas: D tiene prioridad (una local en el config no la tapa), C si D falla, D otra vez al volver.
+  ['Carpeta de salidas: D primero', 'node', ['scripts/prueba-salidas.mjs']],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
