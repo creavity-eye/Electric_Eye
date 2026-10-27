@@ -1,0 +1,17 @@
+/* Pestaña «Cadenas» (src/cadenas.ts): reutiliza la galería (galeria.css) y añade chips de etapa y fuentes. */
+.cad-controles { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 16px; }
+.cad-etiqueta { font-size: 12px; color: var(--tenue); align-self: center; margin-right: 4px; }
+.cad-rejilla { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.cad-mini-9x16 { aspect-ratio: 9 / 16; max-height: 460px; }
+.cad-etapas { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.cad-etapa {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: #fff;
+  background: var(--c); white-space: nowrap;
+}
+.cad-datos { font-size: 12px; margin: 4px 0 8px; }
+.cad-fuentes { margin-top: 8px; font-size: 12px; }
+.cad-fuentes summary { cursor: pointer; color: var(--tenue); }
+.cad-fuentes ul { margin: 6px 0 0; padding-left: 18px; }
+.cad-fuentes li { margin: 2px 0; }
+.cad-aviso { font-size: 12px; color: #b4532a; }
+.cad-otra { margin-top: 18px; }

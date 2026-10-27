@@ -200,20 +200,46 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     kf(ti + E - 0.2, {...vista, zoom: +(vista.zoom + 0.15).toFixed(2), inclinacion: 36});
     // Rótulo de la etapa abajo: «2 · Equipos» y lo que hace el eslabón principal.
     const principal = propios[0];
+    // En 9:16 el rótulo y la cifra van en la misma cabecera: primero uno y luego la otra.
+    const conCifraAntes = propios.some((x) => x.cifra);
+    const finTitulo = vertical && conCifraAntes ? ti + 3.2 : ti + E;
     el.push({id: id('eta'), tipo: 'titulo', nombre: `${i + 1} · ${tx(et, idioma)}`, texto: `${i + 1} · ${tx(et, idioma)}`,
-      subtitulo: `${L(principal.empresa)}: ${L(principal.papel)}`, posicion: 'abajo', lectura: 'subtitulo', desde: +(ti + 0.6).toFixed(2), hasta: +(ti + E).toFixed(2), fundido: 0.4});
+      subtitulo: `${L(principal.empresa)}: ${L(principal.papel)}`, posicion: 'abajo', lectura: 'subtitulo', desde: +(ti + 0.6).toFixed(2), hasta: +finTitulo.toFixed(2), fundido: 0.4});
+    // Píxeles (CSS) de un lugar en la vista de la etapa: para agrupar rótulos cercanos y elegir el lado de la cifra.
+    const px = (ll) => {
+      let dl = ll[0] - vista.centro[0];
+      dl = ((dl + 540) % 360) - 180;
+      const k = (512 * 2 ** vista.zoom);
+      return [W / 2 + (dl / 360) * k, H / 2 - ((mercY(ll[1]) - mercY(vista.centro[1])) / (2 * Math.PI)) * k];
+    };
+    const grupos = [];
     propios.forEach((x, j) => {
       anotar(x.fuente);
-      const t = ti + 1.1 + j * 0.45;
+      const t = +(ti + 1.1 + j * 0.45).toFixed(2);
       if (x.pais?.iso && !paisesPuestos.has(x.pais.iso)) {
         paisesPuestos.add(x.pais.iso);
         el.push({id: id('pais'), tipo: 'pais', nombre: L(x.pais), iso: x.pais.iso, color: et.color, opacidad: 0.32, borde: true, pulso: false,
-          bando: tx(et, idioma), desde: t - 0.3, hasta: null, fundido: 0.8});
+          bando: tx(et, idioma), desde: +(t - 0.3).toFixed(2), hasta: null, fundido: 0.8});
       }
-      el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en: x.lugar, texto: `${L(x.empresa)} · ${L(x.lugarNombre ?? x.pais)}`,
-        color: et.color, estilo: 'ficha', etiqueta: 'papel', forma: 'unidad', icono: x.pieza ?? et.pieza, tamano: x.tamano ?? 1.1,
-        rumbo: 30, bando: tx(et, idioma), desde: t, hasta: null, fundido: 0.4, nodo: x.id, ...(x.qid ? {qid: x.qid} : {})});
+      // La pieza 3D se queda hasta el final (el último plano enseña la cadena entera); el rótulo, solo en su etapa.
+      el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en: x.lugar, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
+        forma: 'unidad', icono: x.pieza ?? et.pieza, tamano: x.tamano ?? 1.5, rumbo: 30, bando: tx(et, idioma), desde: t, hasta: null, fundido: 0.4,
+        nodo: x.id, ...(x.qid ? {qid: x.qid} : {})});
+      const p = px(x.lugar);
+      const g = grupos.find((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 120);
+      if (g) g.nodos.push(x); else grupos.push({p, t, nodos: [x]});
     });
+    for (const g of grupos) {
+      const nombres = g.nodos.map((x) => L(x.empresa));
+      const lugares = [...new Set(g.nodos.map((x) => L(x.lugarNombre ?? x.pais)))];
+      const lugar = lugares.length === 1 ? lugares[0] : L(g.nodos[0].pais);
+      const texto = nombres.includes(lugar) ? nombres.join(' / ') : `${nombres.join(' / ')} · ${lugar}`;
+      el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: g.nodos[0].lugar, texto, color: et.color, estilo: 'punto', etiqueta: 'papel',
+        bando: tx(et, idioma), desde: g.t, hasta: +(ti + E).toFixed(2), fundido: 0.4});
+    }
+    // Lado libre para la cifra: el que tiene menos eslabones y orígenes de flujo en pantalla.
+    const xs = [...propios.map((x) => px(x.lugar)[0]), ...entrantes.map((f) => px(porId.get(f.desde).lugar)[0])];
+    const ladoCifra = vertical ? 'centro' : xs.filter((x) => x > W * 0.6).length > xs.filter((x) => x < W * 0.4).length ? 'izquierda' : 'derecha';
     // Cifra del eslabón (la primera con fuente), con su fuente y fecha en la etiqueta.
     const conCifra = propios.find((x) => x.cifra);
     if (conCifra) {
@@ -222,16 +248,21 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const est = c.estimado ? (idioma === 'en' ? ' (estimate)' : ' (estimado)') : '';
       el.push({id: id('cif'), tipo: 'cifra', nombre: `${L(conCifra.empresa)}: ${L(c.etiqueta)}`, valor: c.valor, prefijo: L(c.prefijo) ?? '',
         sufijo: L(c.sufijo) ?? '', decimales: c.decimales ?? 0, etiqueta: `${L(c.etiqueta)}${est} · ${corto(c.fuente, idioma)}`,
-        posicion: vertical ? 'centro' : 'derecha', crece: 1.6, color: et.color, desde: ti + 1.8, hasta: ti + E, fundido: 0.4});
+        posicion: ladoCifra, crece: 1.6, color: et.color, desde: +(vertical ? ti + 3.3 : ti + 1.8).toFixed(2), hasta: +(ti + E).toFixed(2), fundido: 0.4});
     }
     // Flujos que llegan a esta etapa: arco animado con el vehículo de su tipo.
     entrantes.forEach((f, j) => {
       anotar(f.fuente);
       const a = porId.get(f.desde).lugar, b = porId.get(f.hasta).lugar;
       const veh = VEHICULOS[f.tipo];
-      el.push({id: id('flujo'), tipo: 'ruta', nombre: `${L(f.que)} (${tx(NOMBRE_FLUJO[f.tipo], idioma)})`, puntos: [a, b], color: et.color,
-        grosor: 3.2, discontinua: f.tipo === 'cable', flecha: true, forma: 'arco', trazo: 2.8, bando: tx(et, idioma),
-        ...(veh ? {movil: veh, tamanoMovil: f.tipo === 'barco' ? 1.1 : 0.9} : {}), desde: ti + 0.7 + j * 0.3, hasta: null, fundido: 0.3,
+      const desde = +(ti + 0.7 + j * 0.3).toFixed(2);
+      const ruta = {tipo: 'ruta', puntos: [a, b], color: et.color, grosor: 3.2, discontinua: f.tipo === 'cable', forma: 'arco', trazo: 2.8,
+        bando: tx(et, idioma), desde, fundido: 0.3};
+      // El vehículo recorre la ruta mientras se dibuja y se va al llegar; la línea entera se queda (con un buque en la
+      // cabeza la línea se acorta dos esloras, y a escala de mundo eso eran miles de km sin línea).
+      if (veh) el.push({...ruta, id: id('viaje'), nombre: `${L(f.que)}: ${tx(NOMBRE_FLUJO[f.tipo], idioma)}`, flecha: false, movil: veh,
+        tamanoMovil: f.tipo === 'barco' ? 1.1 : 0.9, hasta: +(desde + 3.4).toFixed(2)});
+      el.push({...ruta, id: id('flujo'), nombre: `${L(f.que)} (${tx(NOMBRE_FLUJO[f.tipo], idioma)})`, flecha: true, hasta: null,
         flujo: {desde: f.desde, hasta: f.hasta, tipo: f.tipo}});
     });
   });
@@ -241,7 +272,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
   kf(dur, {...general, zoom: +(general.zoom + 0.1).toFixed(2), inclinacion: 22});
   if (cadena.cierre) {
     el.push({id: id('cie'), tipo: 'titulo', nombre: 'Cierre', texto: L(cadena.cierre.texto), subtitulo: L(cadena.cierre.subtitulo ?? ''),
-      posicion: 'arriba', lectura: 'cta', desde: tf + 1.6, hasta: dur, fundido: 0.5});
+      posicion: vertical ? 'arriba' : 'abajo', lectura: 'cta', desde: tf + 1.6, hasta: dur, fundido: 0.5});
   }
   const pal = idioma === 'en' ? {f: 'Sources', r: 'routes are illustrative between sourced places'} : {f: 'Fuentes', r: 'rutas ilustrativas entre lugares con fuente'};
   return {proyecto: {...base, duracion: dur, camara, elementos: el, fuente: `${pal.f}: ${fuentes.join('; ')}; ${pal.r}`,

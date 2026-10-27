@@ -25,6 +25,7 @@ import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
+import {iniciarCadenas} from './cadenas';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
@@ -2527,6 +2528,23 @@ iniciarHistoria({
     }
   },
   colocarArsenal,
+});
+// Pestaña Cadenas (src/cadenas.ts): la plantilla de cadenas de valor monta un proyecto normal y lo abre en el editor.
+iniciarCadenas({
+  abrirProyecto: (datos, momento) => {
+    if (momento != null) t = momento;
+    cargarProyecto(normalizar(datos));
+    galeria.mostrar('editor');
+  },
+  pedirAlChat: (texto) => {
+    galeria.mostrar('editor');
+    document.getElementById('pest-claude')?.click();
+    const caja = document.getElementById('chat-texto') as HTMLTextAreaElement | null;
+    if (caja) {
+      caja.value = texto;
+      caja.focus();
+    }
+  },
 });
 // Pestaña Ciudades: cada tarjeta abre la ciudad en el editor como el selector de ciudad (irACiudad).
 iniciarGaleriaCiudades({abrir: (c, modo, noche) => {

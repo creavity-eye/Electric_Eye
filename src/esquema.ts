@@ -195,7 +195,7 @@ export const pintarEsquema = (c: C, w: number, h: number, e: ElemEsquema, t: num
 
   // Zona útil: en 9:16 la caja segura del reel (arriba 220, abajo 380, derecha 140 de 1080×1920).
   const k = w / 1080;
-  const zona = vertical ? {x0: 60 * k, x1: w - 150 * k, y0: 230 * k, y1: h - 390 * k} : {x0: w * 0.05, x1: w * 0.95, y0: h * 0.08, y1: h * 0.9};
+  const zona = vertical ? {x0: 60 * k, x1: w - 150 * k, y0: 300 * k, y1: h - 390 * k} : {x0: w * 0.05, x1: w * 0.95, y0: h * 0.08, y1: h * 0.9};
   c.textAlign = 'center';
   c.fillStyle = '#e8edf5';
   const tt = (vertical ? 50 : 44) * u;
@@ -221,9 +221,11 @@ export const pintarEsquema = (c: C, w: number, h: number, e: ElemEsquema, t: num
     const ancho = (zona.x1 - zona.x0) / porFila;
     const r = Math.min(ancho * 0.3, alto * 0.24, 92 * u);
     for (let i = 0; i < n; i++) {
-      const f = Math.floor(i / porFila), j = i % porFila;
+      // Serpiente: la segunda fila va de derecha a izquierda, así la flecha baja recta por el lado de un paso a otro.
+      const f = Math.floor(i / porFila), j0 = i % porFila;
       const enFila = f === filas - 1 ? n - porFila * f : porFila;
-      const x0 = zona.x0 + ((zona.x1 - zona.x0) - enFila * ancho) / 2;
+      const j = f % 2 ? porFila - 1 - j0 : j0;
+      const x0 = zona.x0 + ((zona.x1 - zona.x0) - porFila * ancho) / 2 + (f % 2 ? 0 : (porFila - enFila) * 0);
       pos.push({x: x0 + ancho * (j + 0.5), y: yCont + alto * f + r * 1.25, r});
     }
   }
@@ -237,8 +239,9 @@ export const pintarEsquema = (c: C, w: number, h: number, e: ElemEsquema, t: num
     if (p <= 0) continue;
     let pts: number[][];
     if (vertical) pts = [[a.x, a.y + a.r * 1.08], [b.x, b.y - b.r * 1.08]];
-    else if (Math.abs(a.y - b.y) < 1) pts = [[a.x + a.r * 1.12, a.y], [b.x - b.r * 1.12, b.y]];
-    else { const ym = (a.y + b.y) / 2 + a.r * 0.35; pts = [[a.x, a.y + a.r * 1.9], [a.x, ym], [b.x, ym], [b.x, b.y - b.r * 1.12]]; }
+    
+    else if (Math.abs(a.x - b.x) < 1) { const xl = a.x + a.r * 1.75; pts = [[a.x + a.r * 1.12, a.y], [xl, a.y], [xl, b.y], [b.x + b.r * 1.12, b.y]]; }
+    else pts = [[a.x + Math.sign(b.x - a.x) * a.r * 1.12, a.y], [b.x - Math.sign(b.x - a.x) * b.r * 1.12, b.y]];
     const largos = pts.slice(1).map((q, j) => Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1]));
     const total = largos.reduce((x, y) => x + y, 0);
     const punto = (d: number) => {
@@ -305,11 +308,11 @@ export const pintarEsquema = (c: C, w: number, h: number, e: ElemEsquema, t: num
       if (paso.detalle) { c.font = `400 ${tamD}px ${SANS}`; c.fillStyle = '#a9b8d4'; for (const l of lineas(c, paso.detalle, ancho, 2)) { c.fillText(l, tx, yy); yy += tamD * 1.2; } }
     } else {
       c.textAlign = 'center';
-      const ancho = r * 2.5;
+      const ancho = Math.min(r * 3.1, (zona.x1 - zona.x0) / Math.ceil(n / (n <= 5 ? 1 : 2)) * 0.92);
       c.font = `700 ${tam}px ${SANS}`; c.fillStyle = '#e8edf5';
       let yy = y + r + tam * 1.35;
       for (const l of lineas(c, paso.texto, ancho, 2)) { c.fillText(l, x, yy); yy += tam * 1.15; }
-      if (paso.detalle) { c.font = `400 ${tamD}px ${SANS}`; c.fillStyle = '#a9b8d4'; for (const l of lineas(c, paso.detalle, ancho, 2)) { c.fillText(l, x, yy); yy += tamD * 1.2; } }
+      if (paso.detalle) { c.font = `400 ${tamD}px ${SANS}`; c.fillStyle = '#a9b8d4'; for (const l of lineas(c, paso.detalle, ancho, 3)) { c.fillText(l, x, yy); yy += tamD * 1.2; } }
     }
     c.restore();
   }

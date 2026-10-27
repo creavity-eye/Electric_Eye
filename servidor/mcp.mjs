@@ -30,6 +30,7 @@ import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
 import {buscarBatalla, formacionEjercito, leerBatallas, montarBatalla, revisarBatalla, rumboHacia, verticalBatalla} from './batallas.mjs';
 import {mensajesEnIngles} from './mensajes-en.mjs';
+import {cadenaAProyecto, ETAPAS, fuentesDe, validarCadena, VEHICULOS} from './cadenas.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
@@ -2021,6 +2022,48 @@ servidor.registerTool('batalla_historica', {
   const p = await proyectoActual();
   return texto({batalla: b.nombre, formato, elementos: p.elementos.length, duracion: p.duracion,
     ...(avisos.length ? {avisos} : {}), siguiente: 'vista_previa en 11,5 y 16,5 s para ver el despliegue y la maniobra; luego revisar_proyecto.'});
+});
+
+// Cadenas de valor (servidor/cadenas.mjs, public/cadenas/): abrir una existente o montar una nueva desde datos con fuentes.
+// Lo que no tiene fuente no se pinta y se dice en «sin_pintar».
+const leerCadenas = () => JSON.parse(readFileSync(join(RAIZ, 'public', 'cadenas', 'indice.json'), 'utf8')).cadenas
+  .map((id) => JSON.parse(readFileSync(join(RAIZ, 'public', 'cadenas', `${id}.json`), 'utf8')));
+servidor.registerTool('cadena_de_valor', {
+  title: 'Cadena de valor', description: 'Monta una cadena de valor (supply chain) animada: mapa del mundo con los eslabones por ' +
+    'etapas (materias primas, equipos, diseño, fabricación, montaje, logística, clientes…), pieza 3D por nodo, países de cada ' +
+    'etapa, flechas en arco con el vehículo que recorre la ruta (barco, avión, tren, camión; cable sin vehículo), leyenda de ' +
+    'etapas, cartela de cifra con su fuente y créditos. Sin argumentos: la lista de cadenas listas. Con id: esa cadena ' +
+    '(semiconductores, iphone, cafe…). modo "esquema": el diagrama de flujo sin mapa de la cadena (p. ej. cómo se hace un chip). ' +
+    'Cadena nueva: pasa datos con el formato de public/cadenas/<id>.json (pide una con ejemplo: true): id, titulo {es,en}, ' +
+    'subtitulo {es,en}, etapas (ids de ETAPAS o {id, nombre {es,en}, color}), nodos [{id, etapa, empresa, pais {iso, es, en}, ' +
+    'lugar [lon, lat], qid?, pieza? (catálogo 3D: fabrica-chips, gigafabrica, centro-datos, mina, refineria, ' +
+    'terminal-contenedores…), papel {es,en}, cifra? {valor, sufijo {es,en}, etiqueta {es,en}, estimado?, fuente}, ' +
+    'fuente {url, titulo, fecha}}], flujos [{desde, hasta, tipo: barco|avion|tren|camion|cable, que {es,en}, fuente}]. ' +
+    'REGLA: sin fuente oficial o primaria (informe anual, web corporativa, USGS, ICO, USDA…) no hay nodo, flujo ni cifra; no ' +
+    'inventes; marca estimado si la fuente lo es. Lo que falta no se pinta y se devuelve en sin_pintar.',
+  inputSchema: {id: z.string().optional(), datos: z.record(z.any()).optional(), formato: z.enum(['16:9', '9:16']).default('16:9'),
+    idioma: z.enum(['es', 'en']).default('es'), modo: z.enum(['mapa', 'esquema']).default('mapa'), ejemplo: z.boolean().optional()},
+}, async ({id, datos, formato, idioma, modo, ejemplo}) => {
+  const lista = leerCadenas();
+  if (!id && !datos) {
+    return texto({cadenas: lista.map((c) => ({id: c.id, titulo: c.titulo, esquema: Boolean(c.esquema), nodos: c.nodos.length})),
+      etapas: Object.keys(ETAPAS), flujos: Object.keys(VEHICULOS),
+      siguiente: 'cadena_de_valor({id}) la monta; una nueva, cadena_de_valor({datos}) (ejemplo: cadena_de_valor({id, ejemplo: true})).'});
+  }
+  const c = datos ?? lista.find((x) => x.id === id || x.titulo?.es?.toLowerCase().includes(String(id).toLowerCase()) ||
+    x.titulo?.en?.toLowerCase().includes(String(id).toLowerCase()));
+  if (!c) return texto({aviso: `No hay cadena «${id}». Hay: ${lista.map((x) => x.id).join(', ')}. Para otra, pásala en datos.`});
+  if (ejemplo) return texto(c);
+  const v = validarCadena(c);
+  const sinPintar = v.problemas.map((p) => (idioma === 'en' ? p.en : p.es));
+  if (!v.nodos.length) return texto({aviso: 'Ningún nodo tiene fuente: no se monta nada.', sin_pintar: sinPintar});
+  const {proyecto} = cadenaAProyecto(c, {formato, idioma, modo});
+  if (!proyecto) return texto({aviso: 'No se pudo montar (¿esquema sin fuente?).', sin_pintar: sinPintar});
+  await cargar(proyecto);
+  return texto({cadena: c.id, formato, idioma, modo, nodos: v.nodos.length, flujos: v.flujos.length, duracion: proyecto.duracion,
+    fuentes: fuentesDe(c).map((f) => `${f.titulo} (${f.fecha}) ${f.url}`),
+    ...(sinPintar.length ? {sin_pintar: sinPintar, aviso: 'Hay datos sin fuente: no se pintan (ver sin_pintar).'} : {}),
+    siguiente: 'vista_previa en 7,5 s y al final para ver la cadena; revisar_proyecto.'});
 });
 
 // Ejércitos de época en formación (servidor/batallas.mjs): «pon a Roma con 3 legiones al oeste de Cannas y a Cartago con

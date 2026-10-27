@@ -16,7 +16,7 @@ import {normalizar, nuevoId, type Proyecto} from './proyecto';
 import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
 
 export type Formato = 'h' | 'v';
-export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'editor' | 'renders';
+export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'cadenas' | 'editor' | 'renders';
 
 export interface Escenario {
   id: string; numero: number; titulo: string; subtitulo?: string; tesis: string; duracion: number;
@@ -148,6 +148,8 @@ export const iniciarGaleria = (o: Opciones) => {
     if (capaCiudades) capaCiudades.hidden = v !== 'ciudades';
     const capaHistoria = document.getElementById('historia');
     if (capaHistoria) capaHistoria.hidden = v !== 'historia';
+    const capaCadenas = document.getElementById('cadenas');
+    if (capaCadenas) capaCadenas.hidden = v !== 'cadenas';
     for (const b of pestanas) b.setAttribute('aria-selected', String(b.dataset.vista === v));
     try {
       sessionStorage.setItem(CLAVE_VISTA, v);
@@ -612,7 +614,7 @@ export const iniciarGaleria = (o: Opciones) => {
   try {
     // Tras recargar la pestaña (F5 o versión nueva) se vuelve a la misma pestaña; al abrir la app, a la galería.
     const v = sessionStorage.getItem(CLAVE_VISTA);
-    if (v === 'editor' || v === 'renders' || v === 'escenarios' || v === 'ciudades' || v === 'historia') inicial = v;
+    if (v === 'editor' || v === 'renders' || v === 'escenarios' || v === 'ciudades' || v === 'historia' || v === 'cadenas') inicial = v;
   } catch {
     /* sin almacenamiento */
   }
