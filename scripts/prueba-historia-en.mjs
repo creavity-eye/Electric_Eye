@@ -5,7 +5,7 @@
 // 2) Las batallas de public/batallas/batallas.json en la pestaña (≥ 8, filtro por época y buscador) y «Abrir» de cada
 //    una en inglés y en español: entra con opciones.idioma del idioma de la interfaz y SE VE (cabezal en el despliegue,
 //    ≥ 4 piezas vivas, atlas cargado, cámara sobre el campo); si no, la prueba falla.
-// 3) Cannas, Gaugamela y Waterloo: lo que pinta el vídeo (render.html, window.eeFotos: cajas de texto del overlay y
+// 3) Las 8 batallas: lo que pinta el vídeo (render.html, window.eeFotos: cajas de texto del overlay y
 //    rótulos del mapa, más todo fillText del lienzo) no tiene español en inglés ni inglés suelto en español.
 // Uso: node scripts/prueba-historia-en.mjs [puerto]   (necesita `npm run build` antes: sirve dist/ con vite preview)
 import {spawn} from 'node:child_process';
@@ -162,6 +162,9 @@ try {
       if (vis.velo) fallos.push(`${donde}: el atlas sigue «Cargando…»`);
       // Vídeo: todas las batallas (antes solo Cannas, Gaugamela y Waterloo: «Normandos» salía en español en Hastings).
       const tiempos = [1, 2.5, 6.5, 11.5, 16.5, 21.5, 25, 27];
+      // Página de render nueva por batalla: con 16 vídeos seguidos se quedaba sin memoria y se cerraba.
+      await render.reload({waitUntil: 'load'});
+      await render.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
       const res = await render.evaluate(async ([p, ts]) => {
         window.__pintados.clear();
         const r = await window.eeFotos(p, 304, ts, false);
@@ -177,5 +180,5 @@ try {
   }
 } catch (e) { fallos.push(String(e?.stack ?? e)); }
 try { await nav?.close(); } catch {}
-console.log(fallos.length ? `FALLOS:\n- ${fallos.join('\n- ')}` : 'Historia en inglés y en español: pestaña sin español en «EN» y reversible; las batallas se abren y se ven en los dos idiomas; Cannae, Gaugamela y Waterloo con el vídeo entero en inglés, y en español sin inglés suelto');
+console.log(fallos.length ? `FALLOS:\n- ${fallos.join('\n- ')}` : 'Historia en inglés y en español: pestaña sin español en «EN» y reversible; las batallas se abren y se ven en los dos idiomas; las 8 con el vídeo entero en inglés, y en español sin inglés suelto');
 fin(fallos.length ? 1 : 0);

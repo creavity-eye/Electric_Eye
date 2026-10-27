@@ -376,3 +376,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Un ejército «por prompt» se prueba por su geometría, no por si entró: `revisarFormacion` (servidor/batallas.mjs) exige
   ≥ 0,7 km entre cualquier par de piezas y cada pieza mirando a su enemigo, y la prueba comprueba también que el detector
   SÍ marca un ejército apilado (si no, una prueba que nunca falla no vale nada). Hoja: docs/img/ejercito-prompt.jpg.
+- Con la máquina cargada (swiftshader, carga 15+), `cambiar_formato` dentro de `scripts/plantillas/prueba.mjs` se colgaba
+  >15 min tras montar el 16:9; abrir el 16:9 guardado en un editor nuevo y pasarlo a 9:16 tarda 10–20 s
+  (`scripts/plantillas/vertical-batallas.mjs`). No editar archivos que vite vigila (servidor/*.mjs importados por src)
+  mientras corre una generación: recarga la página y la prueba muere con «Execution context was destroyed».
+- La leyenda de bandos pinta el campo `bando` de cada elemento: en inglés hay que traducirlo también (todos a la vez,
+  así los elementos siguen casando con su fila). «Normandos» y «Coalición» salían en español.
+- `document.querySelector('[data-vista=historia]')` devuelve el `<body>` cuando esa vista está abierta (body lleva
+  `data-vista`): una prueba que lee «la pestaña» leía la página entera.
