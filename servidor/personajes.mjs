@@ -42,9 +42,15 @@ const capital = (s) => (s ? s[0].toLocaleUpperCase('es') + s.slice(1) : s);
  * Cargo de la tarjeta: el que más años ocupó (en el país pedido, si se da). Wikidata etiqueta algunos cargos con su
  * nombre oficial largo; se deja tal cual (es el dato) y el que llama puede pasar uno más corto.
  */
-export const cargoPrincipal = (p, pais = null) => {
+export const cargoPrincipal = (p, pais = null, anio = null) => {
   const iso = pais ? String(pais).toUpperCase() : null;
-  const cs = p.cargos.filter((c) => !iso || c.pais === iso);
+  let cs = p.cargos.filter((c) => !iso || c.pais === iso);
+  // Con año (una tarjeta de Yalta, 1945): el cargo que tenía ese año, no el que más años ocupó (Stalin en 1945 presidía el
+  // Consejo de Comisarios del Pueblo; su secretaría general acaba en 1934 en Wikidata).
+  if (anio != null) {
+    const ese = cs.filter((c) => (c.desde ?? c.hasta) <= anio && (c.hasta ?? Infinity) >= anio);
+    if (ese.length) cs = ese;
+  }
   const total = new Map();
   for (const c of cs.length ? cs : p.cargos) {
     const d = Math.max(0.5, (c.hasta ?? new Date().getFullYear()) - (c.desde ?? c.hasta ?? 0));
@@ -89,8 +95,8 @@ export function licenciaEs(l) { return /^public domain$/i.test(String(l ?? '').t
 export const urlRetrato = (p, ancho = 500) => (p?.retrato?.url ? p.retrato.url.replace(/\/\d+px-/, `/${ancho}px-`) : null);
 
 /** Datos de la tarjeta de un personaje del catálogo (sin la foto, que se descarga aparte). */
-export const datosTarjeta = (p, {pais = null, cargo = null, anios = null} = {}) => {
-  const c = cargoPrincipal(p, pais);
+export const datosTarjeta = (p, {pais = null, cargo = null, anios = null, anio = null} = {}) => {
+  const c = cargoPrincipal(p, pais, anio);
   const iso = (pais ? String(pais).toUpperCase() : null) ?? c.pais;
   const cargoFinal = cargo ? String(cargo) : c.cargo;
   return {persona: p.nombre, qid: p.qid, cargo: cargoFinal, anios: anios ? String(anios) : aniosDeCargo(p, cargo ? null : c.cargo, iso),

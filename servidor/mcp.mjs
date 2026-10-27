@@ -2125,7 +2125,7 @@ servidor.registerTool('anadir_personaje', {
   const x = a.qid ? cat.personas.find((q) => q.qid === a.qid)
     : buscarPersonajes(cat.personas, a.consulta ?? '', {pais: a.pais ?? null, anio: a.anio ?? null, limite: 1})[0];
   if (!x) return texto(`No encuentro «${a.qid ?? a.consulta}» en el catálogo de personajes (buscar_personaje).`);
-  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null});
+  const d = datosTarjeta(x, {pais: a.pais ?? null, cargo: a.cargo ?? null, anios: a.anios ?? null, anio: a.anio ?? null});
   const p = await proyectoActual();
   let en = a.en;
   if (!en && a.lugar) en = resolverLugar(a.lugar).centro;

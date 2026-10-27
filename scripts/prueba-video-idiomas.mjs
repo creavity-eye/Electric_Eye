@@ -7,9 +7,11 @@
 // Guarda dos fotogramas de ejemplo: docs/img/video-en.jpg y docs/img/video-es.jpg.
 // Uso: node scripts/prueba-video-idiomas.mjs [puerto]   (necesita `npm run build` antes; un solo Chromium)
 import {spawn} from 'node:child_process';
-import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {proyectoEnIngles} from '../src/textos-video.ts';
+import {aniosEnIngles, cargoEnEspanol, cargoEnIngles, datosTarjeta, nombreEnIngles, urlRetrato} from '../servidor/personajes.mjs';
+import {imagenComoDataUrl} from '../servidor/retratos.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5797);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
@@ -19,7 +21,8 @@ const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.
 // no existen en español. Los nombres propios (fuentes de datos, lugares, armas) se quitan antes de mirar.
 const ESPAÑOL = /[ñ¿¡]|ción\b|\b(de|del|la|las|el|los|con|para|por|que|sin|y|desde|hasta|fuente|fuentes|foto|imperio|reino|presidente|primer|ministro|mandatos|ocupado|frente|fronteras|aproximadas|más|otras|en)\b/i;
 const INGLÉS = /\b(the|and|of|from|since|terms|source|sources|photo|empire|kingdom|republic|president|prime|minister|chancellor|occupied|front line|approximate|borders|more|others|percentage|locking|domain)\b/i;
-const NOMBRES_PROPIOS = [/Natural Earth/g, /historical-basemaps/g, /DeepStateMap/g, /Wikimedia Commons/g, /Wikidata/g, /OpenStreetMap/g,
+// El autor de una foto (persona o institución: «National Archives and Records Administration») es nombre propio.
+const NOMBRES_PROPIOS = [/(?<=(?:FOTO DE|PHOTO OF) [^:·]+:)[^(·]+/gi, /Natural Earth/g, /historical-basemaps/g, /DeepStateMap/g, /Wikimedia Commons/g, /Wikidata/g, /OpenStreetMap/g,
   /Bab el-Mandeb/g, /Al-Andalus/g, /Al-Ándalus/g, /\bde la Rúa\b/gi, /ESA WorldCover/g, /Made with Natural Earth/g, /OCHA CC BY-IGO/g,
   /Global Fishing Watch/g, /Marine ?Traffic/g, /\bSIPRI\b/g, /\bIISS\b/g, /\bThe Military Balance\b/g, /\bCSIS\b/g, /\bCSBA\b/g,
   /Our World in Data/g, /World Bank/g, /\bUN Comtrade\b/g, /\bIEA\b/g, /Energy Institute/g, /Statistical Review of World Energy/g,
@@ -33,25 +36,77 @@ const CAPA_MIRADA = /pais|etiquetas|epoca|mares?\b|mar-/;
 const catalogo = JSON.parse(readFileSync('public/data/personajes.json', 'utf8'));
 const persona = (qid) => catalogo.personas.find((p) => p.qid === qid);
 const base = JSON.parse(readFileSync('public/escenarios/guerra-fria-1945.16x9.json', 'utf8'));
-const tarjeta = (qid, cargo, anios, pais, en, desde, conIngles) => {
+// Las tarjetas salen del catálogo como al añadirlas (servidor/personajes.mjs: datosTarjeta; la foto, la miniatura de
+// Commons con su crédito, servidor/retratos.mjs con caché en disco): cargo y años son los de los datos, no inventados.
+const fichas = {};
+for (const qid of ['Q855', 'Q8016', 'Q11613']) {
   const p = persona(qid);
-  return {id: `per-${qid}`, tipo: 'personaje', nombre: p.nombre, persona: p.nombre, ...(conIngles ? {personaEn: p.nombre_en} : {}),
-    cargo, anios, pais, en, qid, lado: 'auto', desde, hasta: null, fundido: 0.4, oculto: false};
+  const d = datosTarjeta(p, {anio: 1945});
+  let imagen = null;
+  // Copia en scripts/fixtures/retratos/ (la puerta corre sin red); si falta, se baja de Commons y se guarda.
+  const fijo = `scripts/fixtures/retratos/${qid}.txt`;
+  if (existsSync(fijo)) imagen = readFileSync(fijo, 'utf8');
+  else {
+    try { imagen = await imagenComoDataUrl(urlRetrato(p, 330)); } catch (e) { console.log(`MAL: sin foto de ${p.nombre} (${e.message})`); process.exit(1); }
+    mkdirSync('scripts/fixtures/retratos', {recursive: true});
+    writeFileSync(fijo, imagen);
+  }
+  fichas[qid] = {p, d, imagen};
+}
+const tarjeta = (qid, en, desde, conIngles) => {
+  const {p, d, imagen} = fichas[qid];
+  return {id: `per-${qid}`, tipo: 'personaje', nombre: p.nombre, persona: d.persona, ...(conIngles ? {personaEn: nombreEnIngles(p)} : {}),
+    cargo: d.cargo, anios: d.anios, pais: d.pais, en, qid, imagen, credito: d.credito, lado: 'auto', desde, hasta: null, fundido: 0.4, oculto: false};
 };
-// Tres líderes de 1945: uno con el nombre inglés guardado (tarjeta nueva) y dos sin él (tarjetas antiguas: el render lo
-// busca en el catálogo por su Q-id). Stalin lleva el crédito «Foto de Iósif Stalin: …» en la fuente (como al añadirlo).
+// Tres líderes en Yalta (1945): uno con el nombre inglés guardado (tarjeta nueva) y dos sin él (tarjetas antiguas: el
+// render lo busca en el catálogo por su Q-id). Cada uno en su capital, con su foto y su crédito en la fuente, y Yalta
+// marcada: el sitio del que habla el título no puede quedar bajo una tarjeta.
+const YALTA = [34.159, 44.495];
 const personajes = (idioma) => ({...structuredClone(base), id: 'prueba-personajes', nombre: 'Personajes', duracion: 6,
   camara: [{id: 'k0', t: 0, centro: [14, 47], zoom: 2.2, rumbo: 0, inclinacion: 20, curva: 'lineal', vuelo: false}],
-  fuente: 'Natural Earth · Foto de Iósif Stalin: autor en Wikimedia Commons (Public domain), Wikimedia Commons',
+  fuente: ['Natural Earth', ...Object.values(fichas).map((f) => f.d.credito)].join(' · '),
   opciones: {...base.opciones, idioma},
   elementos: [
-    tarjeta('Q855', 'Secretario general del PCUS', '1922–1952', 'RUS', [37.614, 55.754], 0.2, false),
-    tarjeta('Q8016', 'primer ministro del Reino Unido', '1940–1945 y 1951–1955', 'GBR', [-0.119, 51.502], 0.4, false),
-    tarjeta('Q11613', 'presidente de los Estados Unidos', 'desde 1945', 'USA', [-20, 45], 0.6, true),
-    {id: 'tit', tipo: 'titulo', nombre: 'Título', texto: idioma === 'en' ? 'Yalta, 1945' : 'Yalta, 1945',
+    tarjeta('Q855', [37.614, 55.754], 0.2, false),
+    tarjeta('Q8016', [-0.119, 51.502], 0.4, false),
+    tarjeta('Q11613', [-77.036, 38.895], 0.6, true),
+    {id: 'yalta', tipo: 'pin', nombre: 'Yalta', en: YALTA, texto: 'Yalta', color: '#C74227', estilo: 'pulso', etiqueta: 'papel',
+      desde: 0, hasta: null, fundido: 0.3, oculto: false},
+    {id: 'tit', tipo: 'titulo', nombre: 'Título', texto: 'Yalta, 1945',
       subtitulo: idioma === 'en' ? 'Three leaders divide Europe' : 'Tres líderes se reparten Europa', posicion: 'abajo',
       desde: 0, hasta: null, fundido: 0.4, oculto: false},
   ]});
+// Regla de la foto: una tarjeta con crédito y la foto rota no puede salir con silueta (sale el aviso rojo).
+const fotoRota = (idioma) => ({...personajes(idioma), id: 'prueba-foto-rota',
+  elementos: [{...tarjeta('Q8016', [-0.119, 51.502], 0.2, false), imagen: 'data:image/jpeg;base64,AAAA'}]});
+
+// Años de los personajes, con los datos: «desde» solo para quien sigue en el cargo (vivo y sin sucesor en ese cargo
+// después), nunca un fin antes del inicio ni después de la muerte. Truman: 1945–1953.
+{
+  const malos = [];
+  const porCargo = new Map();
+  for (const x of catalogo.personas) for (const c of x.cargos) {
+    const k = `${c.cargo}|${c.estado}`;
+    if (!porCargo.has(k)) porCargo.set(k, []);
+    porCargo.get(k).push({...c, qid: x.qid, nombre: x.nombre});
+  }
+  for (const x of catalogo.personas) for (const c of x.cargos) {
+    if (c.desde != null && c.hasta != null && c.desde > c.hasta) malos.push(`${x.nombre}: ${c.cargo} ${c.desde}–${c.hasta}`);
+    if (x.muere != null && (c.hasta == null || c.hasta > x.muere)) malos.push(`${x.nombre} (muere en ${x.muere}): ${c.cargo} hasta ${c.hasta ?? 'hoy'}`);
+    if (x.nace != null && c.desde != null && c.desde < x.nace) malos.push(`${x.nombre} (nace en ${x.nace}): ${c.cargo} desde ${c.desde}`);
+    if (c.hasta == null) {
+      const luego = porCargo.get(`${c.cargo}|${c.estado}`).find((o) => o.qid !== x.qid && o.desde != null && o.desde > c.desde);
+      if (luego) malos.push(`${x.nombre}: «${c.cargo}» sin fin, pero ${luego.nombre} lo ocupa desde ${luego.desde}`);
+    }
+  }
+  const truman = datosTarjeta(persona('Q11613'), {anio: 1945}).anios;
+  if (truman !== '1945–1953') malos.push(`Truman: «${truman}» (fue presidente 1945–1953)`);
+  if (malos.length) {
+    console.log(`MAL: ${malos.length} años de personajes imposibles:\n  ${malos.join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log('ok  años de los 1354 personajes coherentes (sin «desde» de quien ya no está en el cargo; Truman 1945–1953)');
+}
 // Épocas: el Imperio romano en 117 (regiones romanas con su nombre: Galia / Gaul, Tracia / Thrace) y 1914 (imperios).
 const epocas = (idioma, anio, centro, zoom) => ({...structuredClone(base), id: `prueba-epoca-${anio}`, nombre: `Época ${anio}`, duracion: 6,
   camara: [{id: 'k0', t: 0, centro, zoom, rumbo: 0, inclinacion: 20, curva: 'lineal', vuelo: false}],
@@ -69,6 +124,7 @@ for (const f of readdirSync('public/escenarios').filter((x) => x.endsWith('.16x9
   casos.push({nombre: f.replace('.16x9.json', ''), es: {...p, opciones: {...p.opciones, idioma: 'es'}}, en: proyectoEnIngles(p, tabla), tiempos});
 }
 casos.push({nombre: 'personajes (1945)', es: personajes('es'), en: personajes('en'), tiempos: [2.5], foto: true});
+casos.push({nombre: 'foto rota (regla)', es: fotoRota('es'), en: fotoRota('en'), tiempos: [2.5]});
 casos.push({nombre: 'época 117 (Roma)', es: epocas('es', 117, [16, 42], 3.4), en: epocas('en', 117, [16, 42], 3.4), tiempos: [1.5]});
 casos.push({nombre: 'época 1914 (imperios)', es: epocas('es', 1914, [24, 46], 3.3), en: epocas('en', 1914, [24, 46], 3.3), tiempos: [1.5]});
 
@@ -119,7 +175,7 @@ try {
         try { fs = map.queryRenderedFeatures({layers: [l.id]}); } catch { /* capa sin teselas aún */ }
         for (const f of fs) {
           const c = cs.find((k) => f.properties?.[k] != null && String(f.properties[k]).trim());
-          if (c) w.__mapa.push({capa: l.id, texto: String(f.properties[c])});
+          if (c) w.__mapa.push({capa: l.id, texto: String(f.properties[c]), visible: Number(f.state?.tapada ?? 0) < 0.5});
         }
       }
     };
@@ -135,7 +191,16 @@ try {
       await pag.evaluate(() => { window.__textos = []; window.__mapa = []; window.__grabar = true; });
       const t0 = Date.now();
       const r = await pag.evaluate(([pp, ts, img]) => window.eeFotos(pp, 960, ts, img), [p, c.tiempos, Boolean(c.foto)]);
-      const {textos, mapa} = await pag.evaluate(() => { window.__grabar = false; return {textos: window.__textos, mapa: window.__mapa}; });
+      const {textos, mapa, cajas} = await pag.evaluate(() => { window.__grabar = false; return {textos: window.__textos, mapa: window.__mapa, cajas: window.eeCajasPersonajes}; });
+      const rotulosTodos = mapa.map((m) => m.texto);
+      // Solapes de las tarjetas entre sí y con los lugares (Yalta, las anclas de las demás) en el último cuadro.
+      const corta = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      const solapes = [];
+      (cajas?.tarjetas ?? []).forEach((a, i) => {
+        (cajas.tarjetas ?? []).forEach((b, j) => { if (j > i && corta(a, b)) solapes.push(`tarjetas ${i + 1} y ${j + 1} se pisan`); });
+        for (const l of cajas.lugares ?? []) if (l.id === 'yalta' && corta(a, l.caja)) solapes.push(`la tarjeta ${i + 1} tapa Yalta`);
+      });
+      if (r[0]) r[0].solapes = solapes;
       const vistos = [...new Set(textos.map((x) => x.trim()))];
       const rotulos = [...new Set(mapa.filter((m) => CAPA_MIRADA.test(m.capa) && !/ciudad|capital/.test(m.capa)).map((m) => m.texto))];
       revisados += vistos.length + rotulos.length;
@@ -147,14 +212,24 @@ try {
       if (c.foto && r[0]?.url) writeFileSync(`docs/img/video-${idioma}.jpg`, Buffer.from(r[0].url.split(',')[1], 'base64'));
       // Las tarjetas de personaje: lo que tienen que decir en cada idioma.
       if (c.nombre.startsWith('personajes')) {
-        const esperado = idioma === 'en'
-          ? ['JOSEPH STALIN', 'General Secretary of the CPSU', 'WINSTON CHURCHILL', 'Prime Minister of the United Kingdom', '1940–1945 and 1951–1955',
-            'HARRY S. TRUMAN', 'President of the United States', 'since 1945']
-          : ['IÓSIF STALIN', 'Secretario general del PCUS', 'WINSTON CHURCHILL', 'Primer ministro del Reino Unido', '1940–1945 y 1951–1955',
-            'HARRY S. TRUMAN', 'Presidente de los Estados Unidos', 'desde 1945'];
+        const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+        const esperado = Object.values(fichas).flatMap(({p, d}) => idioma === 'en'
+          ? [nombreEnIngles(p).toLocaleUpperCase('en'), cargoEnIngles(d.cargo) ?? d.cargo, aniosEnIngles(d.anios)]
+          : [d.persona.toLocaleUpperCase('es'), may(cargoEnEspanol(d.cargo)), d.anios]);
         for (const x of esperado) if (!vistos.includes(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: falta «${x}» en la tarjeta`);
+        for (const x of vistos) if (/FOTO NO|CARGADA|PHOTO NOT|LOADED/.test(x)) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: foto no cargada («${x}»)`);
+        if (r[0]?.retratos !== undefined && r[0].retratos < 3) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${r[0].retratos} retratos pintados de 3`);
         const credito = vistos.find((x) => /stalin/i.test(x) && /(foto|photo)/i.test(x)) ?? '';
         if (idioma === 'en' && !/Photo of Joseph Stalin/i.test(credito)) fallos.push(`personajes EN: crédito de la foto sin traducir → «${credito}»`);
+        if (!vistos.includes('Yalta') && !rotulosTodos.includes('Yalta')) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: Yalta no está marcada`);
+        // Ninguna tarjeta tapa Yalta ni otra tarjeta; y de las ciudades del mapa base, solo las de las anclas.
+        for (const k of (r[0]?.solapes ?? [])) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${k}`);
+        const ciudades = [...new Set(mapa.filter((m) => /ciudad/.test(m.capa) && m.visible).map((m) => m.texto))];
+        if (ciudades.length > 4) fallos.push(`${c.nombre} ${idioma.toUpperCase()}: ${ciudades.length} ciudades del mapa base sin pedir (${ciudades.slice(0, 8).join(', ')}…)`);
+      }
+      if (c.nombre.startsWith('foto rota')) {
+        const aviso = idioma === 'en' ? ['PHOTO NOT', 'LOADED'] : ['FOTO NO', 'CARGADA'];
+        for (const x of aviso) if (!vistos.includes(x)) fallos.push(`foto rota ${idioma.toUpperCase()}: tarjeta con crédito y foto rota sin el aviso «${x}» (¿silueta?)`);
       }
       if (c.nombre.startsWith('época')) {
         const esperado = c.nombre.includes('117')

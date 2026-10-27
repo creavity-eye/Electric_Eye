@@ -449,6 +449,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
+  const fuenteOriginal = p.fuente ?? '';
   if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(p.fuente) : fuenteEnEspanol(p.fuente)};
   const pal = paletaDe(p.estilo, p.preset);
   altoLienzo = h;
@@ -521,6 +522,21 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 
   // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
   const cajasPersonajes: [number, number, number, number][] = [];
+  // Los lugares de los que habla el vídeo (chinchetas, textos con lugar y las anclas de las otras tarjetas): ninguna
+  // tarjeta los tapa (Yalta, Londres, Moscú en un plano de Yalta 1945).
+  const lugares: {id: string; caja: [number, number, number, number]}[] = [];
+  if (opts.proyectar) {
+    for (const x of p.elementos) {
+      if (x.oculto || !(x.tipo === 'pin' || x.tipo === 'texto' || x.tipo === 'personaje') || !x.en) continue;
+      if (visibilidad(t, ...vidaEnPlanos(x, cortesDe(p.camara)), x.fundido) <= 0) continue;
+      const f = opts.proyectar(x.en);
+      if (!f || !Number.isFinite(f[0]) || !Number.isFinite(f[1])) continue;
+      // La chincheta y su nombre (a un lado u otro del punto): un margen generoso alrededor.
+      const rx = (x.tipo === 'personaje' ? 30 : 110) * u;
+      const ry = (x.tipo === 'personaje' ? 30 : 46) * u;
+      lugares.push({id: x.id, caja: [f[0] - rx, f[1] - ry, f[0] + rx, f[1] + ry]});
+    }
+  }
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'personaje') continue;
     const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
@@ -534,13 +550,18 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       const f = opts.proyectar(e.en);
       if (f && Number.isFinite(f[0]) && Number.isFinite(f[1]) && f[0] > -0.02 * w && f[0] < 1.02 * w && f[1] > -0.02 * h && f[1] < 1.02 * h) ancla = f;
     }
-    const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento, idiomaVideo, cajasPersonajes);
+    const d = pintarPersonaje(ctx, w, h, u, e, s, salida, ancla, pal.acento, idiomaVideo,
+      [...cajasPersonajes, ...lugares.filter((l) => l.id !== e.id).map((l) => l.caja)],
+      fuenteOriginal.includes(`Foto de ${e.persona}:`));
     if (d) {
       cajasPersonajes.push(d.caja);
       rotulosBajo(w, d.caja, `la tarjeta de ${e.persona}`, t);
       if (d.textos.length) anotarTexto({tipo: 'cartela', texto: d.textos.join(' · '), caja: d.caja, px: 22 * u}, w);
     }
   }
+
+  // Para las pruebas (scripts/prueba-video-idiomas.mjs): cajas de las tarjetas y de los lugares del último cuadro.
+  (globalThis as {eeCajasPersonajes?: unknown}).eeCajasPersonajes = {tarjetas: cajasPersonajes, lugares};
 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
   pintarEpocas(ctx, w, h, tapa > 0.5 ? {...p, elementos: p.elementos.filter((e) => e.tipo !== 'leyenda')} : p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),

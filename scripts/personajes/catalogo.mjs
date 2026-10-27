@@ -10,6 +10,7 @@
 // Uso: node scripts/personajes/catalogo.mjs            (consulta Wikidata y Commons, de una en una, con caché en .tmp/)
 //      node scripts/personajes/catalogo.mjs --comprobar (solo valida el JSON ya generado)
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {coherenciaAnios} from './coherencia.mjs';
 import {join, resolve} from 'node:path';
 import {clasificarLicencia, textoPlano, USER_AGENT} from '../../servidor/retratos.mjs';
 
@@ -206,6 +207,8 @@ for (const p of personas) {
   delete p.archivo;
   p.cargos.sort((a, b) => (a.desde ?? a.hasta) - (b.desde ?? b.hasta));
 }
+// Años coherentes: ningún «desde» de quien murió o ya tiene sucesor (scripts/personajes/coherencia.mjs).
+console.log(coherenciaAnios(personas).join('\n'));
 personas.sort((a, b) => (a.cargos[0].desde ?? a.cargos[0].hasta) - (b.cargos[0].desde ?? b.cargos[0].hasta));
 const f = validar(personas);
 if (f.length) throw new Error(f.join('\n'));

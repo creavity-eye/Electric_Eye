@@ -8,11 +8,11 @@ export type CatalogoPersonajes = {fuente: string; generado: string; capitales: R
 export const normalizar: (s: string) => string;
 export const buscarPersonajes: (lista: readonly FichaPersonaje[], consulta: string,
   opciones?: {pais?: string | null; anio?: number | null; limite?: number}) => FichaPersonaje[];
-export const cargoPrincipal: (p: FichaPersonaje, pais?: string | null) => {cargo: string; pais: string | null};
+export const cargoPrincipal: (p: FichaPersonaje, pais?: string | null, anio?: number | null) => {cargo: string; pais: string | null};
 export const aniosDeCargo: (p: FichaPersonaje, cargo?: string | null, pais?: string | null) => string;
 export const creditoFoto: (p: FichaPersonaje) => string;
 export const urlRetrato: (p: FichaPersonaje, ancho?: number) => string | null;
-export const datosTarjeta: (p: FichaPersonaje, opciones?: {pais?: string | null; cargo?: string | null; anios?: string | null}) => {
+export const datosTarjeta: (p: FichaPersonaje, opciones?: {pais?: string | null; cargo?: string | null; anios?: string | null; anio?: number | null}) => {
   persona: string; qid: string; cargo: string; anios: string; pais: string | null; credito: string; retrato: RetratoPersonaje | null};
 export const CARGOS_EN: Record<string, string>;
 export const cargoEnIngles: (cargo: string) => string | null;
@@ -20,6 +20,6 @@ export const cargoEnEspanol: (cargo: string) => string;
 export const aniosEnIngles: (anios: string) => string;
 export const nombreEnIngles: (p: FichaPersonaje) => string;
 export const creditoFotoEn: (p: FichaPersonaje) => string;
-export const datosTarjetaEn: (p: FichaPersonaje, opciones?: {pais?: string | null; cargo?: string | null; anios?: string | null}) => {
+export const datosTarjetaEn: (p: FichaPersonaje, opciones?: {pais?: string | null; cargo?: string | null; anios?: string | null; anio?: number | null}) => {
   persona: string; qid: string; cargo: string; anios: string; pais: string | null; credito: string; retrato: RetratoPersonaje | null;
   descripcion: string};

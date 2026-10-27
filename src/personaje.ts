@@ -66,6 +66,22 @@ const silueta = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number)
   c.fill();
 };
 
+/** Aviso en el sitio del retrato: la tarjeta promete una foto (imagen o crédito) y no se ha podido cargar. */
+export const TEXTO_FOTO_NO_CARGADA = {es: ['FOTO NO', 'CARGADA'], en: ['PHOTO NOT', 'LOADED']} as const;
+const fotoNoCargada = (c: CanvasRenderingContext2D, cx: number, cy: number, r: number, idioma: 'es' | 'en') => {
+  c.fillStyle = '#B3261E';
+  c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  c.fillStyle = '#FFFFFF';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = `700 ${Math.round(r * 0.62)}px Inter, sans-serif`;
+  c.fillText('!', cx, cy - r * 0.42);
+  c.font = `700 ${Math.round(r * 0.2)}px Inter, sans-serif`;
+  const [l1, l2] = TEXTO_FOTO_NO_CARGADA[idioma];
+  c.fillText(l1, cx, cy + r * 0.12);
+  c.fillText(l2, cx, cy + r * 0.38);
+};
+
 /** Retrato recortado en cuadrado: el tercio de arriba de una foto vertical (donde va la cara en un retrato oficial). */
 const retrato = (c: CanvasRenderingContext2D, img: HTMLImageElement, cx: number, cy: number, r: number) => {
   const lado = Math.min(img.width, img.height);
@@ -92,7 +108,7 @@ export const textosPersonaje = (e: ElemPersonaje, idioma: 'es' | 'en' = 'es') =>
  */
 export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemPersonaje,
   s: number, salida: number, ancla: [number, number] | null, acento: string, idioma: 'es' | 'en' = 'es',
-  ocupadas: [number, number, number, number][] = []): DibujoPersonaje | null => {
+  ocupadas: [number, number, number, number][] = [], fotoEsperada = false): DibujoPersonaje | null => {
   if (s < 0 || salida <= 0) return null;
   const tx0 = textosPersonaje(e, idioma);
   const color = e.color || acento;
@@ -284,6 +300,9 @@ export const pintarPersonaje = (ctx: CanvasRenderingContext2D, w: number, h: num
     ctx.clip();
     const img = e.imagen ? imagenCargada(e.imagen) : undefined;
     if (img) retrato(ctx, img, cx, cy, r);
+    // Con foto guardada o con su crédito en la fuente, la silueta mentiría («Photo of Joseph Stalin» sobre una silueta):
+    // si la foto no está cargada, aviso visible en rojo, nunca silueta.
+    else if (e.imagen || e.credito || fotoEsperada) fotoNoCargada(ctx, cx, cy, r, idioma);
     else silueta(ctx, cx, cy, r);
     ctx.restore();
     ctx.lineWidth = 4 * u;
