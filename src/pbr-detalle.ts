@@ -4,6 +4,7 @@
 // y unos trozos de shader que solo se compilan con ese define. La escala del ruido se adapta a los píxeles de pantalla
 // (1/fwidth): grano de ~9 px y manchas de ~70 px en cualquier zoom, sin parpadeo ni camuflaje en piezas pequeñas (APRENDIZAJES, tanda PBR 2).
 import * as THREE from 'three';
+import {bordesJuego} from './videojuego';
 
 /** 0 metal, 1 pintura/plástico, 2 tela/madera/cuero (época), 3 piedra/fábrica (monumentos). */
 export type TipoPbr = 0 | 1 | 2 | 3;
@@ -11,18 +12,25 @@ export type TipoPbr = 0 | 1 | 2 | 3;
 const VERT_PARS = `
 #ifdef PBR_DETALLE
 attribute float pbrAlt;
+attribute float pbrBorde;
 varying float vPbrAlt;
+varying float vPbrBorde;
 varying vec3 vPbrP;
+varying float vPbrArriba;
 #endif`;
 const VERT = `
 #ifdef PBR_DETALLE
   vPbrAlt = 1.0 - pbrAlt; // el atributo guarda 1 - alto: si una malla no lo tiene (0), no hay polvo
+  vPbrBorde = pbrBorde;
+  vPbrArriba = normalize(mat3(modelMatrix) * objectNormal).z;
   vPbrP = position * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
 #endif`;
 const FRAG_PARS = `
 #ifdef PBR_DETALLE
 varying float vPbrAlt;
+varying float vPbrBorde;
 varying vec3 vPbrP;
+varying float vPbrArriba;
 float pbrHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float pbrRuido(vec3 x) {
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -64,6 +72,17 @@ const FRAG = `
     roughnessFactor = clamp(roughnessFactor * (1.0 + n * 0.35), 0.05, 1.0);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.77, 0.72), bajo * 0.55);
   #endif
+    // Oclusión ambiental aproximada: caras que miran abajo y lo bajo de la pieza (bajos del casco, entre ruedas, pies).
+    float ao = mix(1.0, 0.62, smoothstep(0.1, -0.8, vPbrArriba)) * mix(0.72, 1.0, smoothstep(0.0, 0.35, vPbrAlt));
+    diffuseColor.rgb *= ao;
+    // Aristas gastadas: pintura saltada en parte de las aristas (ruido), más clara y menos rugosa; biseles a la vista.
+    float gas = smoothstep(0.25, 0.6, vPbrBorde * (0.55 + (n + 0.5) * 0.9));
+  #if PBR_DETALLE <= 1
+    diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.6 + 0.09, vec3(1.0)), gas * 0.75);
+    roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.6, gas);
+  #else
+    diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.35 + 0.05, vec3(1.0)), gas * 0.55);
+  #endif
   }
 #endif`;
 
@@ -91,7 +110,7 @@ const ponerAltura = (m: THREE.Mesh, inv: THREE.Matrix4, z0: number, iz: number) 
   // Geometría compartida con otra malla (o con otra pieza): copia ligera que comparte los demás atributos.
   if (g.userData.pbrDueno && g.userData.pbrDueno !== m.uuid) {
     const c = new THREE.BufferGeometry();
-    for (const [k, a] of Object.entries(g.attributes)) if (k !== 'pbrAlt') c.setAttribute(k, a);
+    for (const [k, a] of Object.entries(g.attributes)) if (k !== 'pbrAlt' && k !== 'pbrBorde') c.setAttribute(k, a);
     if (g.index) c.setIndex(g.index);
     for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
     c.boundingBox = g.boundingBox;
@@ -103,6 +122,16 @@ const ponerAltura = (m: THREE.Mesh, inv: THREE.Matrix4, z0: number, iz: number) 
   const a = new Float32Array(pos.count), v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) a[i] = 1 - Math.min(1, Math.max(0, (v.fromBufferAttribute(pos, i).applyMatrix4(mp).z - z0) * iz));
   g.setAttribute('pbrAlt', new THREE.BufferAttribute(a, 1));
+  // Aristas (0 liso, →1 arista viva): solo geometría sin índice (caras planas); con índice las normales ya son medias.
+  const nor = g.attributes.normal;
+  if (nor && !g.index && pos.count < 400000) {
+    const P = new Float32Array(pos.count * 3), N = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      P[i * 3] = pos.getX(i); P[i * 3 + 1] = pos.getY(i); P[i * 3 + 2] = pos.getZ(i);
+      N[i * 3] = nor.getX(i); N[i * 3 + 1] = nor.getY(i); N[i * 3 + 2] = nor.getZ(i);
+    }
+    g.setAttribute('pbrBorde', new THREE.BufferAttribute(bordesJuego(P, N, pos.count), 1));
+  }
   return true;
 };
 

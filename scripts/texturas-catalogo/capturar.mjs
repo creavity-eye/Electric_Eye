@@ -17,7 +17,7 @@ try {
   const info = await pag.evaluate(() => window.__tex);
   await pag.setViewportSize({width: info.W, height: info.H});
   await pag.locator('canvas').screenshot({path: salida});
-  console.log(JSON.stringify({llamadas: info.llamadas, programas: info.programas, piezas: info.info.map((x) => x.clave).join(',')}));
+  console.log(JSON.stringify({ms: info.ms, llamadas: info.llamadas, programas: info.programas, piezas: info.info.map((x) => x.clave).join(',')}));
 } finally {
   await nav.close();
   await servidor.close();
