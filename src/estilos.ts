@@ -909,10 +909,11 @@ export const tamanoPaisAtlas = (esc = 1, pleno = false): ExpressionSpecification
  * llega a su min_label de Natural Earth + 0,25. Así un plano general no amontona LUXEMBURGO sobre REPÚBLICA CHECA, y al
  * acercarse los pequeños aparecen. (Los países de la historia van en su propia capa y se rotulan siempre.)
  */
-export const opacidadPaisAtlas = (base = 0.56): ExpressionSpecification => {
+export const opacidadPaisAtlas = (base = 0.56, adelanto = 0): ExpressionSpecification => {
   const paradas: unknown[] = [];
+  // adelanto: niveles de zoom antes de lo que pide min_label (mapa político de una época: más nombres a vista de mundo).
   for (let z = 0; z <= 11; z += 0.25) {
-    paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25], ['*', base, BORDE_PAIS], 0]);
+    paradas.push(z, ['case', ['<=', ['coalesce', ['get', 'min_label'], 5], z + 0.25 + adelanto], ['*', base, BORDE_PAIS], 0]);
   }
   // Escalón, no fundido: con zoom fraccionario y cámara fija, un fundido por zoom dejaba LIBERIA o SUIZA a medias
   // (blanquecinos al 10–30 %), que parecía un error. Si hace falta un fundido, sale del tiempo, no del zoom.

@@ -378,3 +378,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   editor (≥ 6), no solo que existan entidades. Trampa: `addImage` dentro de crear capas vuelve a llamar a aplicarEpocas
   (reentrada → «Source already exists»): guardia `creandoCapas`. Y polígonos inválidos tras simplificar (Ucrania menos
   lo ocupado) pintaban una cuña: `reparar()` con make_valid al final de preparar-epocas-recientes.py.
+- Nombres en el mapa político (27-10): la decisión por plano (epocaCabeEnPlano) dejaba sin nombre a FRANCIA u OTOMANO;
+  en modo político manda la colisión de la capa, los vecinos entran un nivel de zoom antes y su tamaño va por zoom y
+  rango (a vista de mundo el del atlas era enorme y echaba al resto). La prueba cuenta nombres visibles en el render
+  (gancho `eeRotulosEpoca` con `eePruebaEpocas`) y exige FRANCIA, IMPERIO OTOMANO y REINO UNIDO en 1815.

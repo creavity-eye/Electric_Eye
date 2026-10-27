@@ -142,6 +142,7 @@ try {
   // Fotogramas de render (motor real, render.html) de cada año, y 2026 con el vídeo en inglés.
   const base = await proyecto();
   const rp = await nav.newPage({viewport: {width: 1280, height: 800}});
+  await rp.addInitScript(() => { window.eePruebaEpocas = true; });
   await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
   await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
   for (const [a, idioma] of [[1815, 'es'], [1994, 'es'], [2026, 'es'], [2026, 'en']]) {
@@ -152,6 +153,11 @@ try {
     const ruta = `${DIR}/${a}-render-${idioma}.png`;
     writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));
     capturas.push([ruta, `${a} · fotograma de render (${idioma.toUpperCase()})`]);
+    // Mapa político: cada estado del encuadre con su nombre (en 1815 faltaban FRANCIA, IMPERIO OTOMANO, REINO UNIDO…).
+    const nombres = await rp.evaluate(() => window.eeRotulosEpoca?.() ?? []);
+    console.log(`${a} ${idioma}: ${nombres.length} nombres visibles en el render`);
+    if (nombres.length < 6) fallos.push(`${a} (${idioma}): solo ${nombres.length} nombres de estado en el render (${nombres.join(', ')})`);
+    if (a === 1815 && idioma === 'es') for (const n of ['Francia', 'Imperio otomano', 'Reino Unido']) if (!nombres.includes(n)) fallos.push(`1815: falta el nombre ${n} en el render`);
   }
   // Nombres en inglés en el render: los rótulos de época del mapa usan nombre_en.
   const campo = await rp.evaluate(() => {

@@ -15,7 +15,7 @@ import {pintarEncima, relevoDe, visibilidad, visibilidadConCortes} from './geo';
 import {cortesDe} from './camara';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, distanciaColor, type EntradaReel, mismaFamilia} from './reel';
-import {BANDOS, filtroSinOcultos, paletaDe} from './estilos';
+import {BANDOS, filtroSinOcultos, opacidadPaisAtlas, paletaDe} from './estilos';
 import type {ElemFrente, ElemPais, ElemTerritorio, Elemento, LonLat, OpcionesEstilo, Proyecto} from './proyecto';
 
 type FC = GeoJSON.FeatureCollection;
@@ -434,7 +434,7 @@ const SLOTS = 2;
 type Estado = {anios: (number | null)[]; ids: Set<string>[]; tocoModerno: boolean; historia: string[][]; ocultas: string[][];
   filtro: ExpressionSpecification | null; ciudadesApagadas: Set<string>; todos: boolean;
   /** Ancho y color de frontera del estilo, para volver a ellos al quitar el mapa político. */
-  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]};
+  anchoFrontera?: unknown; colorFrontera?: string; politica: boolean[]; tamanoVecinos?: unknown};
 const estados = new WeakMap<MapLibre, Estado>();
 
 const vacio: FC = {type: 'FeatureCollection', features: []};
@@ -513,6 +513,29 @@ const entidadesPoliticas = (anio: number) => {
 };
 
 let creandoCapas = false;
+/**
+ * Pruebas (scripts/prueba-epocas.mjs): con globalThis.eePruebaEpocas, tras cada pintado se apuntan los nombres de época
+ * que se ven (colocados y sin apagar) y, con depura, cada rótulo con su estado. El mapa del render se borra al acabar.
+ */
+const pruebaEpocas: {nombres: string[]; depura: unknown[]} = {nombres: [], depura: []};
+(globalThis as unknown as {eeRotulosEpoca?: unknown}).eeRotulosEpoca = (depura = false) => (depura ? pruebaEpocas.depura : pruebaEpocas.nombres);
+const vigilados = new WeakSet<MapLibre>();
+let politicaVista = false;
+const vigilarRotulos = (m: MapLibre) => {
+  if (vigilados.has(m) || !(globalThis as unknown as {eePruebaEpocas?: boolean}).eePruebaEpocas) return;
+  vigilados.add(m);
+  m.on('render', () => {
+    const capas = m.getLayersOrder().filter((id) => /^mm-epoca-\d-rotulos-/.test(id));
+    if (!capas.length) return;
+    // Visible = colocado, sin apagar (borde) y con su zoom mínimo alcanzado (la opacidad del atlas va por min_label).
+    const z = m.getZoom() + 0.25;
+    const visto = (f: {source: string; id?: string | number; properties: Record<string, unknown> | null}) =>
+      Number(m.getFeatureState({source: f.source, id: f.id as string})?.borde ?? 1) > 0.5 && Number(f.properties?.min_label ?? 5) <= z + (politicaVista ? 1 : 0);
+    pruebaEpocas.nombres = [...new Set(m.queryRenderedFeatures({layers: capas}).filter(visto).map((f) => String(f.properties?.nombre)))];
+    pruebaEpocas.depura = m.querySourceFeatures('mm-epoca-0').filter((f) => f.properties?.tipo === 'rotulo')
+      .map((f) => [f.properties?.nombre, f.properties?.min_label, m.getFeatureState({source: 'mm-epoca-0', id: f.id as string})]);
+  });
+};
 const crearCapas = (map: MapLibre, p: Proyecto) => {
   const pal = paletaDe(p.estilo, p.preset);
   const atlas = p.estilo === 'atlas';
@@ -605,6 +628,8 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
   oscurecer: (hex: string, k: number) => string;
 }) => {
   if (creandoCapas) return;
+  vigilarRotulos(map);
+  politicaVista = Boolean(p.opciones?.politicaEpoca);
   const hay = usaEpoca(p) || p.elementos.some((e) => e.tipo === 'frente' || (e.tipo === 'pais' && e.dejure));
   let est = estados.get(map);
   if (est && !map.getSource('mm-epoca-0')) est = undefined; // estilo nuevo: las capas se han ido
@@ -664,6 +689,19 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
         map.setPaintProperty(l, 'line-color', politica ? 'rgba(48,32,20,0.72)' : est.colorFrontera);
         // Extremos planos: con los redondos, los trocitos de frontera que tocan la costa salían como puntos negros.
         map.setLayoutProperty(l, 'line-cap', politica ? 'butt' : 'round');
+      }
+      // Vecinos del atlas: en el mapa político entran un nivel de zoom antes (a vista de mundo se leen los grandes estados).
+      // Y a un tamaño por zoom y rango (los grandes estados, mayores): el del atlas, pensado para planos cercanos, a vista
+      // de mundo dejaba dos o tres nombres enormes que echaban al resto por colisión.
+      if (map.getLayer(`${src}-rotulos-vecinos`)) {
+        const capaV = `${src}-rotulos-vecinos`;
+        if (p.estilo === 'atlas') map.setPaintProperty(capaV, 'text-opacity', opacidadPaisAtlas(0.56, politica ? 1 : 0));
+        est.tamanoVecinos ??= map.getLayoutProperty(capaV, 'text-size');
+        const rango = ['to-number', ['coalesce', ['get', 'rank'], 6]];
+        map.setLayoutProperty(capaV, 'text-size', politica ? ['interpolate', ['linear'], ['zoom'],
+          1, ['max', 8, ['-', 14, rango]], 3, ['max', 10, ['-', 20, ['*', 1.3, rango]]],
+          6, ['max', 13, ['-', 28, ['*', 1.6, rango]]], 9, ['max', 16, ['-', 36, ['*', 2, rango]]]] as unknown as number
+          : est.tamanoVecinos as number);
       }
       est.politica[s] = politica;
     }
