@@ -26,6 +26,24 @@ Nada NC, ND, de pago ni sin licencia publicada. Lo «sin confirmar» se dice; no
    («117 d. C. → 100 d. C.»). Las plantillas usan solo años que existen, para que el año del rótulo sea el de los datos.
 4. Siguiente paso posible: calzadas romanas y costa antigua de AWMC (ODbL) y ciudades antiguas de Pleiades (CC BY 3.0).
 
+## De 1994 a 2026 (añadido el 26-10-2026)
+
+historical-basemaps se usa hasta 1994. Las instantáneas **2000, 2008, 2011, 2014 y 2026** salen de **Natural Earth**
+(dominio público; `public/data/paises.geojson`) con `scripts/preparar-epocas-recientes.py`, que deshace los cambios reales
+posteriores a cada año (fechas: resoluciones de la ONU y declaraciones oficiales):
+
+| Año | Estado del mapa |
+|---|---|
+| 2000 | Eritrea independiente (1993); R. F. de Yugoslavia (Serbia + Montenegro + Kosovo, este bajo UNMIK); Timor Oriental bajo la ONU (UNTAET, rayado); Sudán sin dividir; Crimea en Ucrania |
+| 2008 | Timor Oriental independiente (20-05-2002); Serbia y Montenegro separados (junio de 2006); Kosovo (17-02-2008, reconocimiento parcial, rayado) |
+| 2011 | Sudán del Sur independiente (09-07-2011) |
+| 2014 | Crimea ocupada por Rusia (marzo de 2014): entidad propia rayada, frontera internacional de Ucrania intacta. El Donbás 2014-2022 no se dibuja: no hay contorno libre fiable |
+| 2026 | Territorios de Ucrania ocupados por Rusia (incluida Crimea) a 16-07-2026 (Perelik + OCHA, CC BY-IGO; `ocupado-oficial.geojson`): entidad propia rayada con línea de contacto discontinua |
+
+Natural Earth pone Crimea en Rusia: se toma de `ucrania-dejure.geojson` y se resta a Rusia en todos los años. Cada
+entidad trae `es` y `en` (nombre completo en inglés) y el rótulo `nombre` y `nombre_en`; lo ocupado o disputado lleva
+`disputa: 1` (rayado en la vista previa de Historia → Épocas). Un año sin instantánea usa la más cercana (1991 → 1994).
+
 ## Nombres de época
 
 Los nombres de las entidades se traducen al español en `scripts/epocas_antiguas.py` (`NOMBRES_ANTIGUOS`, ~330 nombres:

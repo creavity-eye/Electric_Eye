@@ -361,3 +361,29 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Arreglo general: `npm run build` ahora genera catálogo → nombres en inglés (sale con 1 si queda español) → catálogo otra vez.
   Así ninguna pieza nueva llega a main sin nombre en inglés. Los paréntesis descriptivos van sin gentilicio («misil antibuque»,
   no «misil antibuque brasileño»): el país ya lo dice la descripción.
+
+## Épocas hasta 2026 y un botón que se entienda (26-10)
+- Síntoma: Historia → Épocas acababa en 1994 y «Usar en el proyecto» no decía qué hacía ni se veía el resultado.
+- Causa: historical-basemaps (la fuente) acaba en 1994 para el editor; el botón era genérico y el aviso hablaba de «época».
+- Arreglo: instantáneas 2000/2008/2011/2014/2026 desde Natural Earth deshaciendo cambios reales con fecha
+  (`scripts/preparar-epocas-recientes.py`); lo ocupado (Crimea, Ucrania ocupada) va como entidad propia «ocupada» con
+  `parte` = Ucrania, nunca dentro de Rusia. Botón con el año («Usar estas fronteras de 1815 en el mapa del proyecto»),
+  año grande y leyenda en la vista previa, editor abierto y aviso «Fronteras de 1815 aplicadas…».
+- Regla: un botón que cambia el proyecto dice qué cambia y, al pulsarlo, se ve el cambio. Para datos recientes, preferir
+  la serie libre oficial (Perelik/OCHA) a la excepción DeepStateMap. Prueba: `scripts/prueba-epocas.mjs`.
+
+- Segunda vuelta (27-10): aplicar la época no bastaba; el editor quedaba igual (solo se pintan los países del proyecto).
+  El botón activa `opciones.politicaEpoca`: cada estado del año con su color, lo ocupado rayado con leyenda también en el
+  vídeo, fronteras gruesas con extremos planos y sin ciudades de hoy. La prueba mide colores distintos en el lienzo del
+  editor (≥ 6), no solo que existan entidades. Trampa: `addImage` dentro de crear capas vuelve a llamar a aplicarEpocas
+  (reentrada → «Source already exists»): guardia `creandoCapas`. Y polígonos inválidos tras simplificar (Ucrania menos
+  lo ocupado) pintaban una cuña: `reparar()` con make_valid al final de preparar-epocas-recientes.py.
+- Nombres en el mapa político (27-10): la decisión por plano (epocaCabeEnPlano) dejaba sin nombre a FRANCIA u OTOMANO;
+  en modo político manda la colisión de la capa, los vecinos entran un nivel de zoom antes y su tamaño va por zoom y
+  rango (a vista de mundo el del atlas era enorme y echaba al resto). La prueba cuenta nombres visibles en el render
+  (gancho `eeRotulosEpoca` con `eePruebaEpocas`) y exige FRANCIA, IMPERIO OTOMANO y REINO UNIDO en 1815.
+- Nombres del mapa político, versión buena (27-10): ni la colisión de MapLibre ni la decisión por plano sirven para
+  «cada estado con su nombre dentro». Se colocan a mano (`nombresPoliticos`): polígono recortado al cuadro en píxeles,
+  polo de inaccesibilidad (polylabel) y rejilla de respaldo, tamaño por área reducido hasta caber (dos líneas si hace
+  falta), si no cabe a 8,5 px no se pone; aire entre cajas, nunca al borde ni bajo la leyenda. La prueba lee las cajas
+  (`eeNombresPoliticos`) y falla con solapes, cajas fuera de su estado o cortadas, y espera a que se vaya el velo.
