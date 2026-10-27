@@ -43,6 +43,7 @@ import {ALTURA_CIVIL_CIUDAD, CIVILES_CIUDAD, NOMBRES_CIVIL_CIUDAD, TAMANO_CIVIL_
 import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIVO_ENERGIA} from './modelos-civiles-energia';
 import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
+import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
@@ -88,6 +89,10 @@ export type Pieza3d = {
   bando?: boolean;
   /** Antigüedad, Edad Media o Edad Moderna (piezas de época). */
   epoca?: string;
+  /** Ferrocarriles históricos (src/ferrocarriles-historicos.ts): años en que la pieza existió así; fuera de ellos no se usa. */
+  periodo?: [number, number];
+  /** De dónde salen medidas y colores (y su referencia visual). */
+  fuente?: string;
   /** Monumentos: posición real [lon, lat], ciudad y rumbo de su eje. */
   en?: [number, number];
   ciudad?: string;
@@ -202,6 +207,13 @@ const civiles = (lista: Record<string, Civil>, grupo: string, o: OpcionesCivil =
       naval: obj.naval ?? o.marinas?.has(clave) ?? false, altura, pintura: false, sinonimos: obj.sinonimos ?? [],
       crear: () => obj.crear(), ...(o.animar ? {animar: o.animar} : {})};
   });
+
+/** Ferrocarriles de época: grupo por etapa, periodo y fuente; nombre_en propio. */
+const ferro = (): Pieza3d[] => Object.entries(FERROCARRILES_HISTORICOS).map(([clave, f]): Pieza3d => ({
+  clave, nombre: f.nombre, nombre_en: f.nombre_en, familia: 'civil', tipo: f.tipo, grupo: f.grupo, origen: f.pais, paises: [f.pais], metros: f.metros,
+  tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
+  epoca: f.periodo[1] >= 9999 ? `desde ${f.periodo[0]}` : `${f.periodo[0]}–${f.periodo[1]}`, periodo: f.periodo,
+  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia})`, sinonimos: f.sinonimos ?? [], crear: () => f.crear()}));
 
 // ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
 const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {
@@ -555,6 +567,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   // Kit urbano: sus metros son [ancho x, fondo y, alto z]; aquí van como [largo, ancho, alto] (largo = el mayor en planta).
   civiles(Object.fromEntries(Object.entries(KIT_URBANO).map(([k, f]) => [k, {nombre: f.nombre, crear: () => f.crear(),
     metros: [Math.max(f.metros[0], f.metros[1]), Math.min(f.metros[0], f.metros[1]), f.metros[2]] as [number, number, number]}])), 'Kit urbano', {tipo: 'urbano'}),
+  ferro(),
   nuevos(),
   genericas(),
 ];
@@ -591,7 +604,7 @@ const construir = () => {
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
-      p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre;
+      p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre_en ?? p.nombre;
       p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
       if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
       p.descripcion = describirPieza3d(p, false);
@@ -725,7 +738,7 @@ export const fichaPlana = (p: Pieza3d) => ({
   ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
-  ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}),
+  ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}), ...(p.periodo ? {periodo: p.periodo, fuente: p.fuente} : {}),
   ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
   ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
 });

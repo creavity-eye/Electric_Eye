@@ -19,6 +19,7 @@ export const GRUPOS_EN: Record<string, string> = {
   'Un icono por ciudad: América y Oceanía': 'One icon per city: the Americas and Oceania', 'Un icono por ciudad: las que faltaban': 'One icon per city: the rest',
   'Ciudad, tecnología y espacio': 'City, technology and space', 'Energía e infraestructura': 'Energy and infrastructure', Transporte: 'Transport',
   'Kit urbano': 'Urban kit', Espacio: 'Space', 'Genéricas (color del bando)': 'Generic (side colour)', 'Barcos mercantes': 'Merchant ships',
+  'Ferrocarriles históricos 1804–1846': 'Historic railways 1804–1846', 'Ferrocarriles históricos 1846–1900': 'Historic railways 1846–1900',
 };
 
 export const FAMILIAS_EN: Record<string, string> = {militar: 'Military', civil: 'Civil', monumento: 'Landmarks'};
