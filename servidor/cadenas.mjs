@@ -264,7 +264,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const grupoGeo = agrupar(propios);
     const planos = vertical
       ? grupoGeo.map((g, k) => ({t0: ti + (k * E) / grupoGeo.length, t1: ti + ((k + 1) * E) / grupoGeo.length, nodos: g,
-        vista: conSujeto(encuadre(g.map((x) => x.lugar), W, H, 0.55, 1.6, 4.3))}))
+        vista: conSujeto(encuadre(g.map((x) => x.lugar), W, H, 0.55, 1.6, 3.6))}))
       : [{t0: ti, t1: ti + E, nodos: propios, vista: conSujeto(encuadre([...propios.map((x) => x.lugar),
         ...entrantes.map((f) => porId.get(f.desde).lugar)], W, H, 0.5, 0.3, 4.3))}];
     for (const pl of planos) {
@@ -272,6 +272,11 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       kf(pl.t1 - 0.2, {...pl.vista, zoom: +(pl.vista.zoom + 0.15).toFixed(2), inclinacion: 36});
     }
     const planoDe = (x) => planos.find((pl) => pl.nodos.includes(x));
+    /** Escala de la pieza en un tramo: la del zoom del plano en que se ve (final o esta etapa). */
+    const escalaPieza = (tramo) => {
+      const z = tramo.hasta == null && tramo.desde >= tf ? general.zoom : Math.min(...planos.map((pl) => pl.vista.zoom));
+      return (z < 1.5 ? 0.55 : z < 2.5 ? 0.75 : 1) * (vertical ? 0.75 : 1);
+    };
     // Rótulo de la etapa abajo: «2 · Equipos» y lo que hace el eslabón principal. En 9:16 rótulo y cifra comparten la
     // cabecera: primero uno y luego la otra.
     const principal = propios[0];
@@ -292,7 +297,8 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
         : tramos(ventanas.get(x.id), t);
       for (const tramo of tr) {
         el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en: x.lugar, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
-          forma: 'unidad', icono: x.pieza ?? et.pieza, tamano: x.tamano ?? 1.5, rumbo: 30, bando: tx(et, idioma), ...tramo, fundido: 0.4,
+          // A escala de mundo (plano final, etapas que abarcan océanos) la pieza va más pequeña: si no, tapa medio continente.
+          forma: 'unidad', icono: x.pieza ?? et.pieza, tamano: +((x.tamano ?? 1.5) * escalaPieza(tramo)).toFixed(2), rumbo: 30, bando: tx(et, idioma), ...tramo, fundido: 0.4,
           nodo: x.id, ...(x.qid ? {qid: x.qid} : {})});
       }
       const p = pxEn(pl.vista, x.lugar);
@@ -302,8 +308,12 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     for (const g of grupos) {
       const nombres = g.nodos.map((x) => L(x.empresa));
       const lugares = [...new Set(g.nodos.map((x) => L(x.lugarNombre ?? x.pais)))];
-      const lugar = lugares.length === 1 ? lugares[0] : L(g.nodos[0].pais);
-      const texto = nombres.includes(lugar) ? nombres.join(' / ') : `${nombres.join(' / ')} · ${lugar}`;
+      const paises = [...new Set(g.nodos.map((x) => L(x.pais)))];
+      // Un rótulo por grupo cercano: con un solo lugar, «A / B · lugar»; con un solo país, «A / B · país»; si no, cada
+      // uno con su país («Foxconn · China / Tata Electronics · India»: nunca el país del primero para todos).
+      const texto = lugares.length === 1 ? (nombres.includes(lugares[0]) ? nombres.join(' / ') : `${nombres.join(' / ')} · ${lugares[0]}`)
+        : paises.length === 1 ? `${nombres.join(' / ')} · ${paises[0]}`
+          : g.nodos.map((x) => (L(x.empresa) === L(x.pais) ? L(x.empresa) : `${L(x.empresa)} · ${L(x.pais)}`)).join(' / ');
       el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: g.nodos[0].lugar, texto, color: et.color, estilo: 'punto', etiqueta: 'papel',
         bando: tx(et, idioma), desde: g.t, hasta: r2(Math.min(g.pl.t1, g.t + 3.9)), fundido: 0.4});
     }
@@ -313,7 +323,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       anotar(c.fuente);
       const v0 = planos[0].vista;
       const xs = [...propios.map((x) => pxEn(v0, x.lugar)[0]), ...entrantes.map((f) => pxEn(v0, porId.get(f.desde).lugar)[0])];
-      const lado = vertical ? 'centro' : xs.filter((x) => x > W * 0.6).length > xs.filter((x) => x < W * 0.4).length ? 'izquierda' : 'derecha';
+      const lado = vertical ? 'centro' : xs.reduce((a, b) => a + b, 0) / xs.length > W * 0.45 ? 'izquierda' : 'derecha';
       const est = c.estimado ? (idioma === 'en' ? ' (estimate)' : ' (estimado)') : '';
       el.push({id: id('cif'), tipo: 'cifra', nombre: `${L(conCifra.empresa)}: ${L(c.etiqueta)}`, valor: c.valor, prefijo: L(c.prefijo),
         sufijo: L(c.sufijo), decimales: c.decimales ?? 0, etiqueta: `${L(c.etiqueta)}${est} · ${nombreFuente(c.fuente, idioma)}`,

@@ -40,7 +40,9 @@ try {
     await pag.click(`#cadenas [data-abrir="${id}"]`, {force: true});
     await pag.waitForFunction(() => document.body.dataset.vista === 'editor', null, {timeout: 20000});
     await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: 60000}).catch(() => {});
-    await pag.waitForTimeout(6000);
+    // Que el mapa del editor termine de pintar (teselas y piezas) antes de la captura.
+    await pag.evaluate(() => Promise.race([window.eeEditor?.quieto?.(), new Promise((ok) => setTimeout(ok, 60000))]));
+    await pag.waitForTimeout(3000);
     const rEd = `${DIR}/${id}-editor.jpg`;
     await pag.screenshot({path: rEd, type: 'jpeg', quality: 80, timeout: 120000});
     capturas.push([rEd, `${c.titulo.es} · editor (Abrir en el editor)`]);
@@ -49,8 +51,8 @@ try {
     const en169 = cadenaAProyecto(c, {formato: '16:9', idioma: 'en'}).proyecto;
     const en916 = cadenaAProyecto(c, {formato: '9:16', idioma: 'en'}).proyecto;
     const es916 = cadenaAProyecto(c, {formato: '9:16', idioma: 'es'}).proyecto;
-    const t1 = 4.2 + 6 * Math.min(1, n - 1) + 4.2;
-    const tN = 4.2 + 6 * (n - 1) + 4.6;
+    const t1 = 5 + 6 * Math.min(1, n - 1) + 4.4;
+    const tN = en916.camara.filter((k) => k.corte).map((k) => k.t).filter((t) => t < en916.duracion - 7).pop() + 2.2;
     capturas.push([await foto(es169, t1, `${DIR}/${id}-es-16x9.png`), `${c.titulo.es} · render ES 16:9 (${t1.toFixed(1)} s)`]);
     capturas.push([await foto(en916, tN, `${DIR}/${id}-en-9x16.png`), `${c.titulo.en} · render EN 9:16 (${tN.toFixed(1)} s)`]);
     capturas.push([await foto(en169, en169.duracion - 1.5, `${DIR}/${id}-en-16x9-final.png`), `${c.titulo.en} · render EN 16:9, final`]);
