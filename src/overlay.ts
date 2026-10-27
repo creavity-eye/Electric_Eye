@@ -9,6 +9,7 @@ import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
 import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
+import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import type {LonLat} from './proyecto';
@@ -540,6 +541,8 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Épocas: rótulo de fecha y leyenda de bandos (src/epocas.ts).
   pintarEpocas(ctx, w, h, tapa > 0.5 ? {...p, elementos: p.elementos.filter((e) => e.tipo !== 'leyenda')} : p, t, MARGEN_VERTICAL, {...opts, panel: (n, c) => rotulosBajo(w, c, n, t),
     ...(reel ? {leyendaReel: (x: EntradaReel[]) => entradasReel.push(...x)} : {})});
+  // Capa histórica: leyenda del Paleolítico (src/capa-historica.ts).
+  pintarCapaHistorica(ctx, w, h, p, {vertical: h > w, margenAbajo: MARGEN_VERTICAL.abajo, ...(reel ? {leyendaReel: (x: EntradaReel[]) => entradasReel.push(...x)} : {})});
 
   // Títulos
   for (const e of p.elementos) {

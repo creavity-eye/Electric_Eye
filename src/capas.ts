@@ -19,6 +19,7 @@ import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL} from './overlay';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
+import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 import {rodadoRuta} from './movimiento-unidades';
@@ -2560,6 +2561,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijar:mm-territorios', () => fijar(map, 'mm-territorios', fc(territorios)));
   // Épocas y frentes con datos (src/epocas.ts): fronteras de otro año, territorios, frentes por fechas, Ucrania con Crimea.
   medir('ae.aplicarEpocas', () => aplicarEpocas(map, p, t, {barrido: barridoGeo, geometrias, oscurecer}));
+  // Capa histórica (src/capa-historica.ts): estilo superpuesto, nombres/ocupados y el Paleolítico, sobre lo de las épocas.
+  medir('ae.aplicarCapaHistorica', () => aplicarCapaHistorica(map, p, t));
   // Después de las épocas: con las capas de rótulos del año de este fotograma ya visibles. Antes miraba las del fotograma
   // anterior y, en una hoja (un pase por fotograma, saltando de época), «ÁFRICA» seguía bajo «ROMA EN SU APOGEO».
   medir('ae.rotulosAlBorde', () => rotulosAlBorde(map, p, t));

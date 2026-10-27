@@ -30,6 +30,7 @@ import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
 import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
 import {FAMILIAS_EN} from './catalogo3d-en';
+import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-historica';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
@@ -898,6 +899,7 @@ const asegurarRecursos = async () => {
 alLlegarDatos(() => aplicar(false));
 // Épocas: un año de fronteras o un frente que aún se descargaba.
 alLlegarEpocas(() => aplicar(false));
+alLlegarPaleo(() => aplicar(false));
 
 /** Tomas del plano al que pertenece una toma (entre dos cortes). */
 const planoDeToma = (k: Keyframe) => planosDe(p.camara).find((pl) => pl.includes(k)) ?? null;
@@ -1499,7 +1501,15 @@ $<HTMLInputElement>('f-preset').addEventListener('change', async (e) => {
   }
 });
 
+// Panel «Capa histórica» (src/capa-historica.ts): se repinta con las opciones y al mover el cabezal entre planos.
+function renderCapaHistorica() {
+  pintarPanelCapa($('capa-historica'), {proyecto: () => p, tiempo: () => t, cambio, avisar,
+    precargar: () => void Promise.all([precargarEpocas(p), precargarCapaHistorica(p)]).then(() => { aplicar(false); sincronizarEpoca(); })},
+  idiomaActual());
+}
+window.addEventListener('ee-idioma', () => renderCapaHistorica());
 function renderOpciones() {
+  renderCapaHistorica();
   const c = $('opciones');
   c.innerHTML = '';
   const o = p.opciones;
@@ -2180,6 +2190,7 @@ function usarEpoca(anio: number | null) {
   // Las fronteras del año pueden no estar aún descargadas: se precargan y se repinta (también lo hace alLlegarEpocas).
   void precargarEpocas(p).then(() => aplicar(true));
   sincronizarEpoca();
+  renderCapaHistorica();
   if (anio != null) avisar(`Fronteras de ${textoAnio(anioConDatos(anio))} aplicadas al mapa del proyecto`);
 }
 $('formato').addEventListener('change', () => {

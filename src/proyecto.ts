@@ -599,6 +599,15 @@ export type OpcionesEstilo = {
    * rayado con su leyenda, fronteras más marcadas y sin las ciudades de hoy (src/epocas.ts).
    */
   politicaEpoca?: boolean;
+  /**
+   * Capa histórica (src/capa-historica.ts, panel «Capa histórica» del editor): cómo se ve la época. 'politico' = estados en
+   * color (politicaEpoca); 'fronteras' = solo las fronteras del año sobre el mapa; 'superpuesta' = estados en color con
+   * `opacidad` sobre el mapa actual (sus fronteras de hoy, tenues, debajo). `nombres`/`ocupados` en false los quitan.
+   * `periodo: 'lgm'` = Paleolítico (Último Máximo Glacial): costa a −120 m y mantos de hielo, sin estados.
+   * El año es el de la pieza (p.epoca) y los cambios de año por plano son elementos 'epoca' con fundido.
+   */
+  capaHistorica?: {estilo: 'politico' | 'fronteras' | 'superpuesta'; opacidad?: number; nombres?: boolean; ocupados?: boolean;
+    periodo?: 'lgm'};
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**

@@ -9,9 +9,9 @@ demás quedan con el nombre de la fuente). REGIONES: nombres de época (Hispania
 sino rótulos de región; la posición es el centro aproximado de la región histórica (±200 km), solo para el rótulo.
 """
 
-ANIOS_ANTIGUOS = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400, 500, 600,
+ANIOS_ANTIGUOS = [-5000, -4000, -3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400, 500, 600,
                   700, 800, 900, 1000, 1100, 1200, 1279, 1300, 1400, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800,
-                  1815, 1880, 1900]
+                  1815, 1878, 1880, 1900, 1930]
 
 
 # Errores de la fuente que se corrigen al preparar (comprobados con fuentes de la época; se avisan aquí, no en silencio).

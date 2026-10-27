@@ -26,9 +26,9 @@ type FC = GeoJSON.FeatureCollection;
  * 3000 a. C. – 1900: historical-basemaps tal cual (scripts/epocas_antiguas.py); 1956 = 1960 con Vietnam partido.
  * 2000 – 2026: Natural Earth con los cambios reales de cada año (scripts/preparar-epocas-recientes.py).
  */
-export const ANIOS_EPOCA = [-3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
+export const ANIOS_EPOCA = [-5000, -4000, -3000, -2000, -1500, -1000, -700, -500, -400, -323, -300, -200, -100, -1, 100, 200, 300, 400,
   500, 600, 700, 800, 900, 1000, 1100, 1200, 1279, 1300, 1400, 1492, 1500, 1530, 1600, 1650, 1700, 1715, 1783, 1800, 1815,
-  1880, 1900, 1914, 1920, 1938, 1945, 1956, 1960, 1994, 2000, 2008, 2011, 2014, 2026];
+  1878, 1880, 1900, 1914, 1920, 1930, 1938, 1945, 1956, 1960, 1994, 2000, 2008, 2011, 2014, 2026];
 /**
  * Año con datos para un año pedido: el más cercano (Roma en 117 → 100; 1939 → 1938). A igual distancia, el anterior (el
  * mapa vigente). Fuera del rango, el extremo.
@@ -1225,16 +1225,22 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   }
 
   // Mapa político de la época: leyenda de las fronteras del año y de lo ocupado o disputado (rayado), también en el vídeo.
-  if (p.opciones?.politicaEpoca && p.epoca != null && !apoyo.leyendaReel) {
-    const a = anioConDatos(p.epoca);
+  // Año: el de la época que manda en t (capa histórica con cambios de año por plano), no solo el de toda la pieza.
+  const capaLeyenda = p.opciones?.politicaEpoca ? epocasEn(p, t)[0] : undefined;
+  if (capaLeyenda) {
+    const a = capaLeyenda.anio;
     const ents = entidadesPoliticas(a);
     if (ents.length) {
       const en = p.opciones.idioma === 'en';
       const rusia = ents.some((q) => q.ocupaRusia);
       const filasEp: [string, 'estado' | 'rayado'][] = [[en ? `${textoAnio(a, 'en')} borders` : `Fronteras de ${textoAnio(a)}`, 'estado']];
-      if (ents.some((q) => q.disputa)) {
+      if (ents.some((q) => q.disputa) && p.opciones.capaHistorica?.ocupados !== false) {
         filasEp.push([en ? (rusia ? 'Russian-occupied or disputed' : 'Disputed') : (rusia ? 'Ocupado por Rusia o disputado' : 'Disputado'), 'rayado']);
       }
+      // Reel: las filas van a la leyenda única (src/reel.ts), con el peso del fundido.
+      if (apoyo.leyendaReel) {
+        apoyo.leyendaReel(filasEp.map(([texto, tipo]) => ({texto, color: tipo === 'estado' ? '#E3B98F' : '#9E3B2E', op: capaLeyenda.peso, tipo: 'caja'})));
+      } else {
       ctx.save();
       const tam = Math.round(22 * u);
       ctx.font = `700 ${tam}px ${SERIFA}`;
@@ -1279,6 +1285,7 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
         ctx.fillText(tx, sx + sw + pad, cy + 1 * u);
       });
       ctx.restore();
+      }
     }
   }
 
