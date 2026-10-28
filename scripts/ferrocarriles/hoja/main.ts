@@ -27,11 +27,11 @@ Object.assign(hoja.style, {width: `${W}px`, height: `${H}px`});
 hoja.appendChild(renderer.domElement);
 const entorno = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const suelo = new THREE.MeshStandardMaterial({color: '#BDBAB4', roughness: 0.95});
-const AZ: Record<string, number> = {'trinchera-olive-mount-1830': 70, 'tunel-wapping-1829': 62, 'estacion-liverpool-road-1830': 210, 'puente-skerne-1825': 25};
+const AZ: Record<string, number> = {'tren-shinkansen-serie-0-1964': -38, 'tren-tgv-sud-est-1981': -38, 'tren-fuxing-cr400af-2017': -38, 'trinchera-olive-mount-1830': 70, 'tunel-wapping-1829': 62, 'estacion-liverpool-road-1830': 210, 'puente-skerne-1825': 25};
 const LAT: Record<string, number> = {'trinchera-olive-mount-1830': 30, 'tunel-wapping-1829': 10, 'via-placas-1804': 25, 'via-vientre-pez-1825': 25, 'via-doble-cabeza-1840': 25};
 const EL: Record<string, number> = {'trinchera-olive-mount-1830': 30, 'tunel-wapping-1829': 14, 'via-placas-1804': 35, 'via-vientre-pez-1825': 35, 'via-doble-cabeza-1840': 35};
-// Trenes largos: la vista a 3/4 se acerca al morro (el lateral sigue mostrando la composición entera).
-const CERCA: Record<string, [number, number]> = {'tren-shinkansen-serie-0-1964': [0.32, 0.62], 'tren-tgv-sud-est-1981': [0.36, 0.55], 'tren-fuxing-cr400af-2017': [0.34, 0.6]};
+// Trenes largos: 3/4 desde delante (morro visible), algo acercada al morro sin cortar la composición.
+const CERCA: Record<string, [number, number]> = {'tren-shinkansen-serie-0-1964': [0.8, 0.12], 'tren-tgv-sud-est-1981': [0.8, 0.12], 'tren-fuxing-cr400af-2017': [0.8, 0.12]};
 const celdas: {escena: THREE.Scene; camara: THREE.Camera; x: number; y: number}[] = [];
 const llamadas: Record<string, number> = {};
 
@@ -81,8 +81,8 @@ claves.forEach((clave, i) => {
     const el = (elG * Math.PI) / 180;
     const cam = new THREE.PerspectiveCamera(24, CW / CH, R * 0.01, R * 30);
     cam.up.set(0, 0, 1);
-    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8 * (cerca?.[0] ?? Number(q.get('zoom') ?? 1));
-    const foco = new THREE.Vector3(c.x - (cerca?.[1] ?? Number(q.get('foco') ?? 0)) * R, c.y, c.z);
+    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8 * ((q.get('zoom') ? undefined : cerca?.[0]) ?? Number(q.get('zoom') ?? 1));
+    const foco = new THREE.Vector3(c.x - ((q.get('foco') ? undefined : cerca?.[1]) ?? Number(q.get('foco') ?? 0)) * R, c.y, c.z);
     cam.position.set(foco.x + d * Math.sin(az) * Math.cos(el), foco.y - d * Math.cos(az) * Math.cos(el), foco.z + d * Math.sin(el));
     cam.lookAt(foco);
     return cam;
