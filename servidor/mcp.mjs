@@ -725,6 +725,7 @@ const completarSinLectura = async (e, ctx) => {
         ...(Array.isArray(f.caja) && f.caja.length === 4 ? {caja: f.caja.map(Number)} : {}),
         ...(f.minimo != null ? {minimo: Number(f.minimo)} : {}),
         ...(f.maximo != null ? {maximo: Math.max(1, Math.round(Number(f.maximo)))} : {}),
+        ...(f.hasta != null ? {hasta: Math.round(Number(f.hasta))} : {}),
       };
       const credito = creditoCapa(c);
       ctx.creditos.push(credito);
@@ -1703,7 +1704,8 @@ servidor.registerTool('anadir_capa', {
     filtro: z.object({paises: z.array(z.string()).optional(), categorias: z.array(z.string()).optional(),
       operadores: z.array(z.string()).optional().describe('bases militares: países que las operan («EE. UU.», «Rusia»)'),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
-      maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)')}).optional(),
+      maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)'),
+      hasta: z.number().int().optional().describe('capas con año (ferrocarriles históricos): solo lo abierto hasta ese año')}).optional(),
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
       flechas: z.boolean().optional(), ritmo: z.number().optional(), trama: z.boolean().optional(), borde: z.boolean().optional(),
       radio: z.number().optional(), pulso: z.boolean().optional(), rotulos: z.number().int().optional(),

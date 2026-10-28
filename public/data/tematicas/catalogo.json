@@ -403,5 +403,81 @@
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "Polígonos reales de territorios en disputa (nombre en pantalla en español) con quién los administra y quién los reclama (campo nota). Filtra por categorías con el nombre de Natural Earth: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Búscalos en español o inglés, o por el país que los reclama o administra, con listar_capas({buscar: \"Belice\"}) o «Guatemala»: devuelve la categoría y el área en km²; el filtro también acepta esos nombres. Úsala en vez de zonas circulares o fronteras a mano.",
     "notas_en": "Real polygons of disputed territories (on-screen name in Spanish) with who administers and who claims them (field nota). Filter by categories with the Natural Earth name: «Aksai Chin», «Arunachal Pradesh», «Jammu and Kashmir», «West of Essequibo River», «W. Sahara», «Spratly Is.», «Paracel Is.», «Crimea»… Search in Spanish or English, or by the claiming or administering country. Use it instead of circular zones or hand-drawn borders."
+  },
+  {
+    "id": "ferrocarriles-1825-1846",
+    "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+    "nombre_en": "Railways 1825–1846 (by opening year)",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/ferrocarriles/lineas-1825-1846.geojson",
+    "campos": {
+      "categoria": "pais",
+      "anio": "anio"
+    },
+    "fuente": "GB: UKDS 852991 · EE. UU.: J. Atack",
+    "fuente_en": "GB: UKDS 852991 · USA: J. Atack",
+    "licencia": "CC BY / cita",
+    "licencia_en": "CC BY / citation",
+    "url": "https://reshare.ukdataservice.ac.uk/852991/",
+    "notas": "filtro.hasta = año: solo lo abierto hasta entonces. Estados alemanes y Francia: sin datos libres fechados (docs/ferrocarriles/FUENTES.md), no se dibujan.",
+    "notas_en": "Year filter: only what was open by then. German states and France: no free dated data (docs/ferrocarriles/FUENTES.md), not drawn."
+  },
+  {
+    "id": "ferrocarriles-eeuu-1826-1911",
+    "nombre": "Ferrocarriles de EE. UU. 1826–1911 (por año)",
+    "nombre_en": "US railroads 1826–1911 (by year)",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/ferrocarriles/lineas-eeuu-1826-1911.geojson",
+    "campos": {
+      "anio": "anio"
+    },
+    "fuente": "J. Atack",
+    "fuente_en": "J. Atack",
+    "licencia": "cita del autor",
+    "licencia_en": "author citation",
+    "url": "https://my.vanderbilt.edu/jeremyatack/data-downloads/",
+    "notas": "filtro.hasta = año. Año exacto donde el dato lo da; si no, «en servicio hacia» (tramos de 5 años).",
+    "notas_en": "Year filter. Exact year where given; otherwise «in operation by» (5-year steps)."
+  },
+  {
+    "id": "ferrocarriles-alta-velocidad",
+    "nombre": "Alta velocidad y grandes túneles 1964–2026 (por año)",
+    "nombre_en": "High-speed lines and major tunnels 1964–2026 (by year)",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/ferrocarriles/alta-velocidad-1964-2026.geojson",
+    "campos": {
+      "categoria": "categoria",
+      "anio": "anio",
+      "nombre": "nombre"
+    },
+    "fuente": "OSM + fecha oficial",
+    "fuente_en": "OSM + official date",
+    "licencia": "ODbL",
+    "licencia_en": "ODbL",
+    "url": "https://www.openstreetmap.org/copyright",
+    "notas": "filtro.hasta = año. Solo líneas con fecha oficial leída (docs/ferrocarriles/FUENTES.md, tabla 6); el resto es HUECO y no se dibuja.",
+    "notas_en": "Year filter. Only lines with an official date read (docs/ferrocarriles/FUENTES.md, table 6); the rest is a GAP and not drawn."
+  },
+  {
+    "id": "ferrocarriles-red-actual",
+    "nombre": "Red ferroviaria actual (sin fecha)",
+    "nombre_en": "Current rail network (undated)",
+    "grupo": "infraestructura",
+    "tipo": "lineas",
+    "archivo": "data/tematicas/ferrocarriles.geojson",
+    "campos": {
+      "valor": "importancia",
+      "categoria": "categoria"
+    },
+    "fuente": "Natural Earth (red actual, sin fecha)",
+    "fuente_en": "Natural Earth (current network, undated)",
+    "licencia": "Dominio público",
+    "licencia_en": "Public domain",
+    "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/",
+    "notas": "Red de hoy SIN fechas de apertura: no se filtra por año ni se le inventan fechas. Pide categorias ['principal'] para no saturar.",
+    "notas_en": "Today's network WITHOUT opening dates: never filtered by year, no invented dates."
   }
 ]

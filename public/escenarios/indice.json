@@ -430,5 +430,53 @@
   "tesis_en": "In the South China Sea, China, the Philippines and Vietnam contest reefs and banks hundreds of kilometres from their coasts, with ships, aircraft and missiles from each side around them.",
   "avisos_en": "An illustrative hypothesis, not a chronicle: the positions of ships, aircraft and missiles are schematic (no navy publishes its deployments). The reef coordinates are real (±5 km). · Fiery Cross, Subi and Mischief: bases with runways built by China according to the Asia Maritime Transparency Initiative (AMTI, CSIS). · Second Thomas Shoal: the BRP Sierra Madre has been grounded there since 1999; there is no 3D model, so only the reef is marked. · FA-50: fighter in service in the Philippines; BrahMos: cruise missile in service with the Philippine Marine Corps since 2024 (schematic position). · Gepard 3.9: Vietnamese frigates; the US destroyer is illustrative (freedom of navigation patrols, with no specific date or place). · Award of 12-7-2016 (Permanent Court of Arbitration): China rejects it; the map does not draw the nine-dash line because it has no single official route. · «≈ 1,000 km», «≈ 200 km», «≈ 230 km» (Scarborough): measured on Natural Earth (simplified polygons).",
   "fuentes_en": "Natural Earth · Pieces and positions: schematic (not real deployments) · Shipping lanes: P. Benden (CC BY 4.0) · Arbitral award: 12-7-2016: Permanent Court of Arbitration (pca-cpa.org), case 2013-19 · Chinese bases with runways on Fiery Cross, Subi and Mischief: AMTI (CSIS), Asia Maritime Transparency Initiative · BRP Sierra Madre grounded on Second Thomas Shoal since 1999: Government of the Philippines / international press · Distances between reefs and coasts: measured on Natural Earth (public/data/paises-50m.geojson)"
+ },
+ {
+  "id": "ferrocarril-1804-1846",
+  "numero": 19,
+  "titulo": "El nacimiento del ferrocarril",
+  "subtitulo": "1804–1846",
+  "tesis": "Tras 1815, con Francia vencida y Gran Bretaña como primera potencia industrial, el ferrocarril nace en Gales y el norte de Inglaterra, cruza a Estados Unidos y llega a los Estados alemanes; en 1846 Gran Bretaña fija por ley su ancho de vía.",
+  "duracion": 56,
+  "miniatura": {
+   "h": "escenarios/mini/ferrocarril-1804-1846-h.jpg",
+   "v": "escenarios/mini/ferrocarril-1804-1846-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/ferrocarril-1804-1846.16x9.json",
+   "v": "escenarios/ferrocarril-1804-1846.9x16.json"
+  },
+  "momento": 20,
+  "fuentes": "Fronteras de 1815: historical-basemaps · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · Railway Regulation (Gauge) Act 1846: 18-8-1846: legislation.gov.uk (9 & 10 Vict c. 57) · Penydarren, 21-2-1804; Stockton–Darlington, 27-9-1825; Rainhill, oct. 1829; Liverpool–Manchester, 15-9-1830: Science Museum Group / National Railway Museum · Núremberg–Fürth, 7-12-1835 (Adler): DB Museum Núremberg · Red de EE. UU. por año: J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt) · Red británica (geometría): UK Data Service ReShare 852991 (CC BY)",
+  "avisos": "Fronteras: la instantánea de 1815 (historical-basemaps) se usa para todo 1815–1846; no muestra la independencia de Bélgica (1830–1839). · Líneas británicas: geometría de la red de 1851 (camino más corto entre estaciones de paso); la fecha es la de apertura completa de cada línea. Leeds–Selby (1834) y Lancaster–Carlisle (1846) no se dibujan: la red de 1851 tiene huecos en su trazado. · EE. UU.: Atack da el año exacto solo en parte de los tramos; el resto, «en servicio hacia» (tramos de 5 años). · Estados alemanes y Francia: no hay SIG libre fechado de sus primeras líneas; no se dibujan (docs/ferrocarriles/FUENTES.md). · Piezas 3D: proporciones medidas sobre las fotos de referencia citadas (±10 %); John Bull se muestra como en el Smithsonian, con el avantrén de 1833.",
+  "titulo_en": "The birth of the railway",
+  "subtitulo_en": "1804–1846",
+  "tesis_en": "After 1815, with France defeated and Britain the leading industrial power, the railway is born in Wales and northern England, crosses to the United States and reaches the German states; in 1846 Britain fixes its track gauge by law.",
+  "fuentes_en": "1815 borders: historical-basemaps · GB: UKDS 852991 · USA: J. Atack, CC BY / citation · Railway Regulation (Gauge) Act 1846: 18-8-1846: legislation.gov.uk (9 & 10 Vict c. 57) · Penydarren, 21-2-1804; Stockton–Darlington, 27-9-1825; Rainhill, Oct. 1829; Liverpool–Manchester, 15-9-1830: Science Museum Group / National Railway Museum · Nuremberg–Fürth, 7-12-1835 (Adler): DB Museum Nuremberg · US network by year: J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt) · British network (geometry): UK Data Service ReShare 852991 (CC BY)",
+  "avisos_en": "Borders: the 1815 snapshot (historical-basemaps) is used for all of 1815–1846; it does not show Belgian independence (1830–1839). · British lines: geometry of the 1851 network (shortest path between intermediate stations); the date is each line's full opening. Leeds–Selby (1834) and Lancaster–Carlisle (1846) are not drawn: the 1851 network has gaps along them. · USA: Atack gives the exact year for only part of the segments; the rest is «in operation by» (5-year steps). · German states and France: no free dated GIS of their first lines; not drawn (docs/ferrocarriles/FUENTES.md). · 3D pieces: proportions measured on the cited reference photos (±10 %); John Bull is shown as at the Smithsonian, with its 1833 leading truck."
+ },
+ {
+  "id": "ferrocarril-1825-hoy",
+  "numero": 20,
+  "titulo": "El ferrocarril de 1825 a hoy",
+  "subtitulo": "Dos siglos sobre raíles",
+  "tesis": "De la primera línea pública en Inglaterra a la alta velocidad china: el ferrocarril cruzó continentes en el siglo XIX y volvió a reinventarse con la alta velocidad desde 1964.",
+  "duracion": 73,
+  "miniatura": {
+   "h": "escenarios/mini/ferrocarril-1825-hoy-h.jpg",
+   "v": "escenarios/mini/ferrocarril-1825-hoy-v.jpg"
+  },
+  "proyectos": {
+   "h": "escenarios/ferrocarril-1825-hoy.16x9.json",
+   "v": "escenarios/ferrocarril-1825-hoy.9x16.json"
+  },
+  "momento": 66,
+  "fuentes": "Fronteras: historical-basemaps / Natural Earth · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita · J. Atack, cita del autor · OSM + fecha oficial, ODbL · Natural Earth · Metropolitan Railway: 10-1-1863: Transport for London, archivo corporativo · Promontory Summit: 10-5-1869: National Park Service (Golden Spike NHP) · Último clavo del Canadian Pacific: 7-11-1885: Parks Canada (Eagle Pass National Historic Event) · Puente de Jabárovsk: 5-10-1916: Structurae / RZD (no leído) · Tōkaidō Shinkansen: 1-10-1964: MLIT, Libro blanco del transporte 1965 · TGV Sud-Est: 27-9-1981: Groupe SNCF · AVE Madrid–Sevilla: 21-4-1992: Fundación de los Ferrocarriles Españoles (Vía Libre) · Eurotúnel: 6-5-1994: Getlink · KTX: 1-4-2004: Korail · THSR: 5-1-2007: Gobierno de Taichung · Pekín–Tianjin: 1-8-2008: Gobierno de China (english.www.gov.cn) · Pekín–Shanghái: 30-6-2011: govt.chinadaily.com.cn (Xinhua) · San Gotardo: 1-6-2016: AlpTransit Gotthard AG · Red de EE. UU. por año: J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt)",
+  "avisos": "Fronteras: 1846–1863 con la instantánea de 1815; 1869–1885 con la de 1880; 1911–1916 con la de 1914; 1964–1981 con la de 1960; después, 1994, 2000, 2008, 2011, 2014 y 2026 (historical-basemaps). · Líneas dibujadas solo donde hay datos libres fechados: Gran Bretaña 1825–1846 (UKDS 852991, CC BY), EE. UU. 1826–1911 (J. Atack) y seis líneas de alta velocidad o túneles con fecha oficial leída (geometría OpenStreetMap, ODbL). · Red actual: Natural Earth 10m railroads (dominio público), rotulada «sin fecha»: no se filtra por año ni se le inventan fechas. · HUECO (no se dibuja): trazado del Transiberiano y del Canadian Pacific, TGV Sud-Est de 1981 (solo abrió un tramo), KTX 2004 (dos tramos), Pekín–Tianjin 2008 (OSM incluye la prolongación de 2015), túnel Seikan (sin fecha oficial leída) y cualquier apertura de 2017–2026. · Transiberiano: 5-10-1916 es la fecha del puente de Jabárovsk; la web de RZD no se pudo leer y el calendario (juliano o gregoriano) no está aclarado.",
+  "titulo_en": "The railway from 1825 to today",
+  "subtitulo_en": "Two centuries on rails",
+  "tesis_en": "From England's first public line to Chinese high-speed rail: the railway crossed continents in the 19th century and reinvented itself with high speed from 1964.",
+  "fuentes_en": "Borders: historical-basemaps / Natural Earth · GB: UKDS 852991 · USA: J. Atack, CC BY / citation · J. Atack, author citation · OSM + official date, ODbL · Natural Earth · Metropolitan Railway: 10-1-1863: Transport for London, corporate archives · Promontory Summit: 10-5-1869: National Park Service (Golden Spike NHP) · Canadian Pacific last spike: 7-11-1885: Parks Canada (Eagle Pass National Historic Event) · Khabarovsk bridge: 5-10-1916: Structurae / RZD (not read) · Tōkaidō Shinkansen: 1-10-1964: MLIT, 1965 Transport White Paper · TGV Sud-Est: 27-9-1981: Groupe SNCF · AVE Madrid–Seville: 21-4-1992: Spanish Railways Foundation (Vía Libre) · Channel Tunnel: 6-5-1994: Getlink · KTX: 1-4-2004: Korail · THSR: 5-1-2007: Taichung City Government · Beijing–Tianjin: 1-8-2008: Government of China (english.www.gov.cn) · Beijing–Shanghai: 30-6-2011: govt.chinadaily.com.cn (Xinhua) · Gotthard: 1-6-2016: AlpTransit Gotthard AG · US network by year: J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt)",
+  "avisos_en": "Borders: 1846–1863 with the 1815 snapshot; 1869–1885 with 1880; 1911–1916 with 1914; 1964–1981 with 1960; then 1994, 2000, 2008, 2011, 2014 and 2026 (historical-basemaps). · Lines drawn only where free dated data exist: Great Britain 1825–1846 (UKDS 852991, CC BY), USA 1826–1911 (J. Atack) and six high-speed lines or tunnels with an official date read (OpenStreetMap geometry, ODbL). · Current network: Natural Earth 10m railroads (public domain), labelled «undated»: never filtered by year, no invented dates. · GAP (not drawn): routes of the Trans-Siberian and the Canadian Pacific, 1981 TGV Sud-Est (only one section opened), 2004 KTX (two sections), 2008 Beijing–Tianjin (OSM includes the 2015 extension), Seikan Tunnel (no official date read) and any opening in 2017–2026. · Trans-Siberian: 5-10-1916 is the date of the Khabarovsk bridge; the RZD website could not be read and the calendar (Julian or Gregorian) is not clarified."
  }
 ]

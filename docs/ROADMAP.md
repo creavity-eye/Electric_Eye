@@ -253,6 +253,14 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
   (puerta, +12). Hoja `docs/img/capa-historica.jpg`. Falta: 1750 exacto y 1940–44 (sin fuente libre), yacimientos y
   rutas de migración del Paleolítico (sin fuente libre confirmada). Detalle: `docs/epocas/CAPA-HISTORICA.md`.
 
+## Ferrocarriles históricos 1804–hoy (hecho 2026-10-27, rama ferrocarriles-1804-1846)
+- 20 piezas 3D de época con periodo, medidas y referencia de Commons (src/ferrocarriles-historicos.ts; grupos «Ferrocarriles
+  históricos 1804–1846» y «1846–1900»), capas por año `ferrocarriles-1825-1846` (GB, CC BY + EE. UU., Atack) y
+  `ferrocarriles-eeuu-1826-1911`, hitos mundiales (public/data/ferrocarriles/hitos-mundo.json), escenarios 19 «El nacimiento
+  del ferrocarril 1804–1846» y 20 «El ferrocarril de 1825 a hoy» (16:9 y 9:16, ES/EN). Prueba `npm run prueba-ferrocarriles`.
+  Hojas: docs/img/ferrocarriles-piezas.jpg, ferrocarriles-escenario.jpg, ferrocarriles-escenario-mundo.jpg. Fuentes y huecos:
+  docs/ferrocarriles/FUENTES.md. Falta: SIG libre fechado de Alemania, Francia, Rusia y alta velocidad (OSM); piezas de
+  1900–1950 y 1950–hoy (Shinkansen 0, TGV PSE) con referencia; coche de 1.ª del L&MR y túnel de Wapping (sin foto libre localizada).
 ## Batallas reconocibles por su lugar (hecho 2026-10-27, rama batallas-lugar)
 - Las 8 batallas con suelo real (ESA WorldCover 2021 + ríos OSM), rótulos de ríos/costa/pueblos/colinas ES/EN, plano de
   situación con pin que acerca la cámara al campo, globo de situación y QID de Wikidata; Gaugamela y Zama «ubicación

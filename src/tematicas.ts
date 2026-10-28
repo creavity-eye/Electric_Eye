@@ -19,7 +19,8 @@ export type EntradaCatalogo = {
   grupo: string;
   tipo: FormaCapa;
   archivo: string;
-  campos: {valor?: string; nombre?: string; categoria?: string};
+  /** `anio`: campo con el año de apertura (filtro.hasta deja solo lo abierto hasta ese año; ferrocarriles históricos). */
+  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string};
   fuente: string;
   licencia: string;
   url: string;
@@ -73,7 +74,7 @@ const esViaTerrestre = (c: EntradaCatalogo) => c.grupo === 'infraestructura' && 
 /** Oleoductos y gasoductos: líneas con cuerpo (grosor por importancia) y luz que corre por ellas. */
 const LINEAS_DE_RED = new Set(['gasoductos', 'oleoductos']);
 /** Capas que, sin categoría elegida, enseñan solo las «principales» (todas juntas son una maraña). */
-const SOLO_PRINCIPALES = new Set(['carreteras', 'ferrocarriles', 'gasoductos', 'oleoductos']);
+const SOLO_PRINCIPALES = new Set(['carreteras', 'ferrocarriles', 'ferrocarriles-red-actual', 'gasoductos', 'oleoductos']);
 /** Capas cuyos puntos se dibujan con su símbolo (ancla, avión) y no con una burbuja. */
 const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avion', 'bases-militares': 'mando'};
 /**
@@ -482,6 +483,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     if (f.operadores?.length && !f.operadores.some((o) => o.toUpperCase() === String(props.operador ?? '').toUpperCase())) continue;
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
+    if (f.hasta != null && c.campos?.anio && !(Number(props[c.campos.anio]) <= f.hasta)) continue;
     for (let p of piezas(orig)) {
       // Un flujo de origen a destino (dos puntos) se dibuja como un arco, no como una recta.
       if (forma === 'flujos' && p.geometry.type === 'LineString' && p.geometry.coordinates.length === 2) {
@@ -568,9 +570,11 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
   }
   // Carreteras y ferrocarriles en un plano general: fuera los tramos cortos (menos de 40 px a z<5, 25 px a z<6), que
   // tejían una telaraña sobre Europa. Lo que queda son los ejes largos.
-  if (forma === 'lineas' && esViaTerrestre(c) && plano && plano.zoom < 6) {
+  // Las redes históricas por año (campo `anio`: ferrocarriles 1825–1911) se dibujan enteras: su crecimiento es el dato.
+  if (forma === 'lineas' && esViaTerrestre(c) && !c.campos?.anio && plano && plano.zoom < 6) {
     // El ferrocarril viene en tramos más cortos: con el mismo umbral desaparecía casi entero.
-    const minPx = (plano.zoom < 5 ? 40 : 25) * (c.id === 'ferrocarriles' ? 0.5 : 1);
+    // La red actual de todo el mundo (escenario «de 1825 a hoy», z 2–3): umbral bajo, o no queda ni un eje.
+    const minPx = c.id === 'ferrocarriles-red-actual' && plano.zoom < 4 ? 6 : (plano.zoom < 5 ? 40 : 25) * (c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual' ? 0.5 : 1);
     lista = lista.filter(({p}) => {
       const vs = p.geometry.coordinates as number[][];
       let km = 0;
@@ -773,7 +777,8 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   if (!c || !forma || esDeRotulos(c) || e.estilo?.leyenda === false) return null;
   const fc = datosListos.get(c.id);
   if (!fc) return null;
-  const titulo = c.nombre.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  // Vídeo en inglés (opciones.idioma 'en'): el nombre inglés del catálogo (nombre_en).
+  const titulo = (p?.opciones?.idioma === 'en' && c.nombre_en ? c.nombre_en : c.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim();
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
     const rampa = rampaDe(e, c, 'calor', colorDeCapa(e, 'calor'));
@@ -827,7 +832,7 @@ const UNIDAD_BURBUJA: Record<string, string> = {pob: 'hab.'};
 const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo: string, p?: Proyecto): Leyenda | null => {
   const color = tintaDe(e, c, forma, p);
   if (forma === 'lineas') {
-    const via = c.id === 'ferrocarriles';
+    const via = c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual';
     const infra = esViaTerrestre(c);
     return {titulo: '', filas: [{tipo: 'linea', color, texto: titulo, ancho: via ? 2.8 : infra ? 2.4 : 3, guion: via}]};
   }
@@ -1210,7 +1215,7 @@ const alfaBarrido = (prog: number): ExpressionSpecification =>
 const haloPaises = (map: MapLibre, p: Proyecto, t: number) => {
   if (p.estilo !== 'atlas') return;
   const vivas = p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa' && !e.oculto && visibilidad(t, e.desde, e.hasta, e.fundido) > 0);
-  const lineas = vivas.some((e) => (e.capa === 'carreteras' || e.capa === 'ferrocarriles') && (e.como ?? 'lineas') === 'lineas');
+  const lineas = vivas.some((e) => (e.capa === 'carreteras' || e.capa === 'ferrocarriles' || e.capa === 'ferrocarriles-red-actual') && (e.como ?? 'lineas') === 'lineas');
   const areas = vivas.some((e) => {
     const c = entradaDe(e.capa);
     const forma = e.como ?? c?.tipo;
@@ -1293,7 +1298,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'flujos': {
         const flujo = forma === 'flujos';
         const infra = esViaTerrestre(c);
-        const via = c.id === 'ferrocarriles' && !flujo;
+        const via = (c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual') && !flujo;
         const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
         const ancho = porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);

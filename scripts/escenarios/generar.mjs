@@ -159,7 +159,8 @@ const completar = (e, p, avisos) => {
         opacidad: e.opacidad ?? 1, direccion: e.direccion ?? 0, avance: e.avance ?? 3, hasta_fraccion: e.hasta_fraccion ?? 1,
         fundido: e.fundido ?? 0.3, ...epoca, ...bando, ...(e.limite ? {limite: e.limite} : {}), ...(e.trama ? {trama: true, ...(e.color2 ? {color2: color(e.color2, BANDOS.adversario)} : {})} : {})};
     case 'epoca':
-      return {...base, tipo: 'epoca', nombre: `Época ${e.anio}`, anio: e.anio, fundido: e.fundido ?? 1.5, ...(e.rotulos === false ? {rotulos: false} : {})};
+      return {...base, tipo: 'epoca', nombre: `Época ${e.anio}`, anio: e.anio, fundido: e.fundido ?? 1.5, ...(e.rotulos === false ? {rotulos: false} : {}),
+        ...(e.fronteras != null ? {fronteras: e.fronteras} : {})};
     case 'frente':
       return {...base, tipo: 'frente', nombre: `Frente (${e.datos})`, datos: e.datos, ...(e.fechas ? {fechas: e.fechas} : {}), avance: e.avance ?? 6,
         color: color(e.color, BANDOS.adversario), opacidad: e.opacidad ?? 1, linea: e.linea !== false, dentado: e.dentado !== false, pais: e.pais ?? 'UKR',
@@ -258,7 +259,7 @@ const gruposDe = (anio) => {
   return GRUPOS.get(a);
 };
 const comprobarEpoca = (e, avisos) => {
-  if (e.tipo === 'epoca' && !ANIOS.includes(e.anio)) avisos.push(`Época ${e.anio}: no hay fronteras de ese año, se usan las de ${anioConDatos(e.anio)}.`);
+  if (e.tipo === 'epoca' && e.fronteras == null && !ANIOS.includes(e.anio)) avisos.push(`Época ${e.anio}: no hay fronteras de ese año, se usan las de ${anioConDatos(e.anio)}.`);
   if ((e.tipo === 'pais' || e.tipo === 'territorio') && e.epoca && !/^[A-Z]{3}$/.test(e.pais) &&
     !entidadesDe(e.epoca).has(e.pais) && !gruposDe(e.epoca).has(e.pais)) {
     throw new Error(`«${e.pais}» no existe en las fronteras de ${anioConDatos(e.epoca)} (public/data/historico/indice.json).`);

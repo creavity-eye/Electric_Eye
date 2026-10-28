@@ -499,6 +499,25 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   grandes visibles; la prueba de idiomas exige Reino Unido, Francia y Alemania en Yalta 1945 y que ningún nombre pise una
   tarjeta u otro nombre.
 
+## Ferrocarriles de época: cada pieza con su periodo y su fuente (27-10)
+- Síntoma posible (prevenido): un vídeo de 1830 con vía de traviesas de madera y carril de doble cabeza (1838+), o una red
+  «alemana de 1840» dibujada a mano; y piezas 3D «a ojo» sin referencia comparable.
+- Regla: toda pieza ferroviaria (src/ferrocarriles-historicos.ts) lleva `periodo` [desde, hasta], `fuente` de medidas con url y
+  `referencia` de Commons con licencia y archivo guardado (docs/img/ref-ferrocarriles/); la hoja
+  docs/img/ferrocarriles-piezas.jpg la pone al lado de la pieza para compararlas. Sin referencia libre, no se modela (se
+  quitaron el coche de 1.ª del L&MR y el túnel de Wapping). Un escenario que use una pieza fuera de su periodo falla
+  (`anio` del elemento o la época vigente), con control negativo dentro de la prueba: `npm run prueba-ferrocarriles` (< 2 s).
+- Líneas: solo con datos libres y fechados (año en cada tramo, fuente de la fecha y de la geometría, licencia). Si una red
+  no tiene SIG libre fechado (Estados alemanes, Francia, Rusia, alta velocidad sin OSM accesible) se marca solo el hito
+  con su fecha y se dice en pantalla («Sin trazado libre: solo las ciudades»). La red de 1851 sirve de geometría para
+  líneas anteriores solo si el camino más corto entre sus estaciones no da un rodeo (> 1,6 × la recta): si lo da, no se dibuja.
+- La capa crece por años con `filtro.hasta` (campo `anio` del catálogo de capas); la época del escenario puede pedir
+  otras fronteras (`fronteras`), que el generador de escenarios ahora conserva (antes se perdía).
+- Ronda de detalle (27-10): las ruedas de las piezas ferroviarias tenían la llanta girada 90° respecto a los radios (de lado
+  se veía una estrella sin aro) y los tímpanos de los viaductos eran del ancho del vano + pila con el arco igual de ancho
+  (las enjutas no existían). Se ven solo con una vista LATERAL: la hoja ahora pone cada pieza a 3/4 y de lado, en estudio
+  (fondo neutro, suelo con sombra suave, luz de tres puntos), junto a su referencia. Un tablero largo de una sola caja no se
+  dobla con la planta curva: se parte por vanos.
 ## Batallas reconocibles por su lugar (27-10)
 - Síntoma: las 8 batallas estaban en sus coordenadas reales pero el campo se pintaba igual en todas (crema/arena del
   atlas, sin un nombre): el espectador no sabía si estaba en Apulia, Bélgica o Irak.

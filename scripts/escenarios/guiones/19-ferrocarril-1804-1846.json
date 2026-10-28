@@ -1,0 +1,658 @@
+{
+ "id": "ferrocarril-1804-1846",
+ "numero": 19,
+ "titulo": "El nacimiento del ferrocarril",
+ "subtitulo": "1804–1846",
+ "tesis": "Tras 1815, con Francia vencida y Gran Bretaña como primera potencia industrial, el ferrocarril nace en Gales y el norte de Inglaterra, cruza a Estados Unidos y llega a los Estados alemanes; en 1846 Gran Bretaña fija por ley su ancho de vía.",
+ "paleta": {
+  "occidente": "Reino Unido",
+  "neutro": "Francia",
+  "adversario": "Estados alemanes",
+  "occidente_aliado": "Estados Unidos",
+  "bloque": "Ferrocarril"
+ },
+ "colores": {
+  "occidente": "#1F4B8E",
+  "neutro": "#9A9084",
+  "adversario": "#E29D64",
+  "occidente_aliado": "#4F7DBA",
+  "bloque": "#DD2736"
+ },
+ "fuente": "Fronteras de 1815: historical-basemaps",
+ "horizontal": {
+  "formato": "1920x1080",
+  "duracion": 56,
+  "inclinacion": 58,
+  "fuente": "Fronteras de 1815: historical-basemaps · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "1815: tras Waterloo, el Congreso de Viena reordena Europa.",
+    "locucion": "Mil ochocientos quince. Napoleón cae en Waterloo y el Congreso de Viena reordena Europa. Gran Bretaña sale como primera potencia.",
+    "camara": {
+     "centro": [
+      5,
+      50
+     ],
+     "zoom": [
+      3.6,
+      3.87
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": false
+    },
+    "elementos": [
+     "0.0 s · epoca: 1815",
+     "0.4 s · titulo: El nacimiento del ferrocarril",
+     "0.4 s · fecha: 1815",
+     "1.2 s · leyenda: ",
+     "1.0 s · pais (occidente): Reino Unido — Reino Unido",
+     "1.3 s · pais (neutro): Francia — Francia",
+     "1.6 s · pais (adversario): Prusia — Estados alemanes",
+     "1.7 s · pais (adversario): Baviera — Estados alemanes",
+     "1.7 s · pais (adversario): Sajonia — Estados alemanes",
+     "1.8 s · pais (adversario): Hannover — Estados alemanes",
+     "1.8 s · pais (adversario): Wurtemberg — Estados alemanes",
+     "1.9 s · pais (adversario): Baden — Estados alemanes",
+     "2.0 s · texto: Congreso de Viena · 1815",
+     "2.4 s · pin (bloque): Waterloo"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "1804: la locomotora de Trevithick en Penydarren (Gales).",
+    "locucion": "Pero todo empezó antes: en 1804, en Gales, Trevithick hace rodar la primera locomotora sobre raíles.",
+    "camara": {
+     "centro": [
+      -3.37,
+      51.75
+     ],
+     "zoom": [
+      8.24,
+      8.599
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 1804",
+     "6.4 s · pin (bloque): Penydarren",
+     "6.8 s · modelo (occidente): 1804",
+     "7.2 s · texto: 21 feb. 1804 · Trevithick"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "1825: Stockton–Darlington.",
+    "locucion": "En 1825 abre el Stockton–Darlington, con la Locomotion de Stephenson.",
+    "camara": {
+     "centro": [
+      -1.5,
+      54.6
+     ],
+     "zoom": [
+      8.6,
+      8.87
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: 1825",
+     "12.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "12.8 s · modelo (occidente): 1825",
+     "13.4 s · modelo (occidente): 1825",
+     "13.2 s · texto: 27 sept. 1825"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 25,
+    "tipo": "deriva",
+    "cuenta": "1829: Rainhill. 1830: Liverpool–Manchester.",
+    "locucion": "En 1829 la Rocket gana las pruebas de Rainhill. Un año después abre el Liverpool–Manchester, el primer ferrocarril de pasajeros con locomotoras.",
+    "camara": {
+     "centro": [
+      -2.6,
+      53.45
+     ],
+     "zoom": [
+      8.6,
+      8.66
+     ],
+     "rumbo": [
+      0,
+      -2.1
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1829–1830",
+     "18.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "18.6 s · modelo (occidente): 1829",
+     "19.0 s · texto: Rainhill · oct. 1829",
+     "20.4 s · modelo (occidente): 1830",
+     "21.0 s · modelo (occidente): 1830",
+     "21.4 s · texto: Liverpool–Mánchester · 1830"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "1837–1838: Grand Junction y Londres–Birmingham.",
+    "locucion": "En pocos años, las líneas unen Londres, Birmingham y Mánchester.",
+    "camara": {
+     "centro": [
+      -2.2,
+      53.4
+     ],
+     "zoom": [
+      5.6,
+      5.78
+     ],
+     "rumbo": [
+      0,
+      -2.99
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: 1838",
+     "25.2 s · capa (#3B2416): ferrocarriles-1825-1846"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 33,
+    "tipo": "establecer",
+    "cuenta": "1846: Bristol, Brighton, Dover, Escocia; Gauge Act.",
+    "locucion": "En 1846 llegan a Bristol, Dover y Escocia, y una ley fija el ancho de vía.",
+    "camara": {
+     "centro": [
+      -2.3,
+      53
+     ],
+     "zoom": [
+      4.9,
+      5.08
+     ],
+     "rumbo": [
+      15,
+      12.01
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1846",
+     "29.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "29.6 s · texto: Gauge Act · 1846"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 33,
+    "hasta": 41,
+    "tipo": "establecer",
+    "cuenta": "Estados Unidos, 1830–1846.",
+    "locucion": "Al otro lado del Atlántico, Estados Unidos copia y adapta: Best Friend, DeWitt Clinton, John Bull. En 1846 su red ya es la más larga.",
+    "camara": {
+     "centro": [
+      -77.5,
+      38.5
+     ],
+     "zoom": [
+      4.6,
+      4.96
+     ],
+     "rumbo": [
+      0,
+      -5.99
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "33.0 s · fecha: 1830–1846",
+     "33.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "36.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "38.5 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "33.6 s · modelo (occidente_aliado): 1830",
+     "34.2 s · modelo (occidente_aliado): 1831",
+     "34.8 s · modelo (occidente_aliado): 1833",
+     "35.6 s · modelo (occidente_aliado): 1835"
+    ]
+   },
+   {
+    "n": 8,
+    "desde": 41,
+    "hasta": 48,
+    "tipo": "acercar",
+    "cuenta": "Estados alemanes: Núremberg–Fürth (1835), Leipzig–Dresde (1839).",
+    "locucion": "En los Estados alemanes, el Adler une Núremberg y Fürth en 1835; en 1839, Leipzig y Dresde. Una potencia empieza a formarse sobre raíles.",
+    "camara": {
+     "centro": [
+      11.5,
+      50.3
+     ],
+     "zoom": [
+      6.2,
+      6.5
+     ],
+     "rumbo": [
+      0,
+      -5.24
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "41.0 s · fecha: 1835–1839",
+     "41.2 s · pais (adversario): Baviera — Estados alemanes",
+     "41.3 s · pais (adversario): Sajonia — Estados alemanes",
+     "41.4 s · pais (adversario): Prusia — Estados alemanes",
+     "41.6 s · pin (bloque): Núremberg–Fürth · 7 dic. 1835",
+     "42.0 s · modelo (adversario): 1835",
+     "43.0 s · pin (bloque): Leipzig–Dresde · 1839"
+    ]
+   },
+   {
+    "n": 9,
+    "desde": 48,
+    "hasta": 56,
+    "tipo": "alejar",
+    "cuenta": "1846: dos redes con datos libres, un continente sin ellos.",
+    "locucion": "En 1846 el ferrocarril ya ha cambiado la geografía de dos países. Y apenas empieza.",
+    "camara": {
+     "centro": [
+      -30,
+      47
+     ],
+     "zoom": [
+      3.3,
+      3
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 58,
+     "corte": true
+    },
+    "elementos": [
+     "48.0 s · fecha: 1846",
+     "48.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "49.5 s · titulo: 1846"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 6 s: ir de zoom 8.2 a 8.6 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (8.24 → 8.6). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 8.2."
+  ],
+  "avisos": []
+ },
+ "vertical": {
+  "formato": "1080x1920",
+  "duracion": 56,
+  "inclinacion": 55,
+  "fuente": "historical-basemaps · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+  "planos": [
+   {
+    "n": 1,
+    "desde": 0,
+    "hasta": 6,
+    "tipo": "establecer",
+    "cuenta": "1815: tras Waterloo, el Congreso de Viena reordena Europa.",
+    "locucion": "Mil ochocientos quince. Napoleón cae en Waterloo y el Congreso de Viena reordena Europa. Gran Bretaña sale como primera potencia.",
+    "camara": {
+     "centro": [
+      6,
+      49
+     ],
+     "zoom": [
+      3,
+      3.27
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": false
+    },
+    "elementos": [
+     "0.0 s · epoca: 1815",
+     "0.4 s · titulo: El nacimiento del ferrocarril",
+     "0.4 s · fecha: 1815",
+     "1.2 s · leyenda: ",
+     "1.0 s · pais (occidente): Reino Unido — Reino Unido",
+     "1.3 s · pais (neutro): Francia — Francia",
+     "1.6 s · pais (adversario): Prusia — Estados alemanes",
+     "1.7 s · pais (adversario): Baviera — Estados alemanes",
+     "1.7 s · pais (adversario): Sajonia — Estados alemanes",
+     "1.8 s · pais (adversario): Hannover — Estados alemanes",
+     "1.8 s · pais (adversario): Wurtemberg — Estados alemanes",
+     "1.9 s · pais (adversario): Baden — Estados alemanes",
+     "2.0 s · texto: Congreso de Viena · 1815"
+    ]
+   },
+   {
+    "n": 2,
+    "desde": 6,
+    "hasta": 12,
+    "tipo": "acercar",
+    "cuenta": "1804: la locomotora de Trevithick en Penydarren (Gales).",
+    "locucion": "Pero todo empezó antes: en 1804, en Gales, Trevithick hace rodar la primera locomotora sobre raíles.",
+    "camara": {
+     "centro": [
+      -3.37,
+      51.75
+     ],
+     "zoom": [
+      7.44,
+      7.799
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "6.0 s · fecha: 1804",
+     "6.4 s · pin (bloque): ",
+     "6.8 s · modelo (occidente): 1804",
+     "7.2 s · texto: Trevithick · 1804"
+    ]
+   },
+   {
+    "n": 3,
+    "desde": 12,
+    "hasta": 18,
+    "tipo": "establecer",
+    "cuenta": "1825: Stockton–Darlington.",
+    "locucion": "En 1825 abre el Stockton–Darlington, con la Locomotion de Stephenson.",
+    "camara": {
+     "centro": [
+      -1.5,
+      54.6
+     ],
+     "zoom": [
+      7.8,
+      8.07
+     ],
+     "rumbo": [
+      0,
+      -4.49
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "12.0 s · fecha: 1825",
+     "12.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "12.8 s · modelo (occidente): 1825",
+     "13.4 s · modelo (occidente): 1825",
+     "13.2 s · texto: 27 sept. 1825"
+    ]
+   },
+   {
+    "n": 4,
+    "desde": 18,
+    "hasta": 25,
+    "tipo": "deriva",
+    "cuenta": "1829: Rainhill. 1830: Liverpool–Manchester.",
+    "locucion": "En 1829 la Rocket gana las pruebas de Rainhill. Un año después abre el Liverpool–Manchester, el primer ferrocarril de pasajeros con locomotoras.",
+    "camara": {
+     "centro": [
+      -2.6,
+      53.45
+     ],
+     "zoom": [
+      7.8,
+      7.86
+     ],
+     "rumbo": [
+      0,
+      -2.1
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "18.0 s · fecha: 1829–1830",
+     "18.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "18.6 s · modelo (occidente): 1829",
+     "19.0 s · texto: Rainhill · oct. 1829",
+     "20.4 s · modelo (occidente): 1830",
+     "21.0 s · modelo (occidente): 1830",
+     "21.4 s · texto: 15 sept. 1830"
+    ]
+   },
+   {
+    "n": 5,
+    "desde": 25,
+    "hasta": 29,
+    "tipo": "establecer",
+    "cuenta": "1837–1838: Grand Junction y Londres–Birmingham.",
+    "locucion": "En pocos años, las líneas unen Londres, Birmingham y Mánchester.",
+    "camara": {
+     "centro": [
+      -2.2,
+      53.4
+     ],
+     "zoom": [
+      5,
+      5.18
+     ],
+     "rumbo": [
+      0,
+      -2.99
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "25.0 s · fecha: 1838",
+     "25.2 s · capa (#3B2416): ferrocarriles-1825-1846"
+    ]
+   },
+   {
+    "n": 6,
+    "desde": 29,
+    "hasta": 33,
+    "tipo": "establecer",
+    "cuenta": "1846: Bristol, Brighton, Dover, Escocia; Gauge Act.",
+    "locucion": "En 1846 llegan a Bristol, Dover y Escocia, y una ley fija el ancho de vía.",
+    "camara": {
+     "centro": [
+      -2.3,
+      53
+     ],
+     "zoom": [
+      4.9,
+      5.08
+     ],
+     "rumbo": [
+      15,
+      12.01
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "29.0 s · fecha: 1846",
+     "29.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "29.6 s · texto: Gauge Act · 1846"
+    ]
+   },
+   {
+    "n": 7,
+    "desde": 33,
+    "hasta": 41,
+    "tipo": "establecer",
+    "cuenta": "Estados Unidos, 1830–1846.",
+    "locucion": "Al otro lado del Atlántico, Estados Unidos copia y adapta: Best Friend, DeWitt Clinton, John Bull. En 1846 su red ya es la más larga.",
+    "camara": {
+     "centro": [
+      -77.5,
+      38.5
+     ],
+     "zoom": [
+      4,
+      4.36
+     ],
+     "rumbo": [
+      0,
+      -5.99
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "33.0 s · fecha: 1830–1846",
+     "33.2 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "36.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "38.5 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "33.6 s · modelo (occidente_aliado): 1830",
+     "34.2 s · modelo (occidente_aliado): 1831",
+     "34.8 s · modelo (occidente_aliado): 1833",
+     "35.6 s · modelo (occidente_aliado): 1835"
+    ]
+   },
+   {
+    "n": 8,
+    "desde": 41,
+    "hasta": 48,
+    "tipo": "acercar",
+    "cuenta": "Estados alemanes: Núremberg–Fürth (1835), Leipzig–Dresde (1839).",
+    "locucion": "En los Estados alemanes, el Adler une Núremberg y Fürth en 1835; en 1839, Leipzig y Dresde. Una potencia empieza a formarse sobre raíles.",
+    "camara": {
+     "centro": [
+      11.5,
+      50.3
+     ],
+     "zoom": [
+      5.6,
+      5.9
+     ],
+     "rumbo": [
+      0,
+      -5.24
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "41.0 s · fecha: 1835–1839",
+     "41.2 s · pais (adversario): Baviera — Estados alemanes",
+     "41.3 s · pais (adversario): Sajonia — Estados alemanes",
+     "41.4 s · pais (adversario): Prusia — Estados alemanes",
+     "41.6 s · pin (bloque): Núremberg · 1835",
+     "42.0 s · modelo (adversario): 1835",
+     "43.0 s · pin (bloque): Leipzig–Dresde · 1839"
+    ]
+   },
+   {
+    "n": 9,
+    "desde": 48,
+    "hasta": 56,
+    "tipo": "alejar",
+    "cuenta": "1846: dos redes con datos libres, un continente sin ellos.",
+    "locucion": "En 1846 el ferrocarril ya ha cambiado la geografía de dos países. Y apenas empieza.",
+    "camara": {
+     "centro": [
+      -35,
+      44
+     ],
+     "zoom": [
+      1.8,
+      1.6
+     ],
+     "rumbo": [
+      0,
+      5.25
+     ],
+     "inclinacion": 55,
+     "corte": true
+    },
+    "elementos": [
+     "48.0 s · fecha: 1846",
+     "48.0 s · capa (#3B2416): ferrocarriles-1825-1846",
+     "49.5 s · titulo: 1846"
+    ]
+   }
+  ],
+  "notas_camara": [
+   "acercar en 6 s: ir de zoom 7.4 a 7.8 en 6 s iba a 0.07 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (7.44 → 7.8). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 7.4.",
+   "Reencuadre 9:16 de 2 plano(s): 18 s (zoom -0.4, 14 px), 33 s (zoom -0.3, 19 px).",
+   "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
+   "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
+   "Reel: 3 plano(s) recentrados con el sujeto visto en vertical."
+  ],
+  "avisos": []
+ },
+ "diferencias_9x16": [
+  "Cada plano se centra en una línea o una ciudad; rótulos a 11–12 px. Gran Bretaña es vertical y cabe en 9:16."
+ ],
+ "hechos_inciertos": [
+  "Fronteras: la instantánea de 1815 (historical-basemaps) se usa para todo 1815–1846; no muestra la independencia de Bélgica (1830–1839).",
+  "Líneas británicas: geometría de la red de 1851 (camino más corto entre estaciones de paso); la fecha es la de apertura completa de cada línea. Leeds–Selby (1834) y Lancaster–Carlisle (1846) no se dibujan: la red de 1851 tiene huecos en su trazado.",
+  "EE. UU.: Atack da el año exacto solo en parte de los tramos; el resto, «en servicio hacia» (tramos de 5 años).",
+  "Estados alemanes y Francia: no hay SIG libre fechado de sus primeras líneas; no se dibujan (docs/ferrocarriles/FUENTES.md).",
+  "Piezas 3D: proporciones medidas sobre las fotos de referencia citadas (±10 %); John Bull se muestra como en el Smithsonian, con el avantrén de 1833."
+ ],
+ "datos_que_faltan": [
+  "SIG libre fechado de los ferrocarriles de los Estados alemanes y de Francia (1835–1850)."
+ ],
+ "verificacion": [
+  {
+   "dato": "Railway Regulation (Gauge) Act 1846: 18-8-1846",
+   "fuente": "legislation.gov.uk (9 & 10 Vict c. 57)"
+  },
+  {
+   "dato": "Penydarren, 21-2-1804; Stockton–Darlington, 27-9-1825; Rainhill, oct. 1829; Liverpool–Manchester, 15-9-1830",
+   "fuente": "Science Museum Group / National Railway Museum"
+  },
+  {
+   "dato": "Núremberg–Fürth, 7-12-1835 (Adler)",
+   "fuente": "DB Museum Núremberg"
+  },
+  {
+   "dato": "Red de EE. UU. por año",
+   "fuente": "J. Atack, Historical GIS database of U.S. Railroads (Vanderbilt)"
+  },
+  {
+   "dato": "Red británica (geometría)",
+   "fuente": "UK Data Service ReShare 852991 (CC BY)"
+  }
+ ]
+}
