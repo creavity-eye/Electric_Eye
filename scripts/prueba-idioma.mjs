@@ -114,7 +114,9 @@ try {
     for (const indice of [0, 2]) {
       await pag.click('[data-vista=escenarios]');
       await pag.waitForTimeout(500);
-      await pag.$$('.gal-tarjeta .gal-mini').then((m) => m[indice].click());
+      // La tarjeta abre su ficha (galería temática); «Open in the editor» lo carga.
+      await pag.click(`.gal-tarjeta[data-id="${indice === 0 ? 'mundo-2026' : 'china-vs-eeuu'}"]`);
+      await pag.click('.gal-detalle [data-accion=abrir]');
       await pag.waitForTimeout(4000);
       const pr = await pag.evaluate(() => window.eeProyecto());
       if (pr.opciones.idioma !== 'en') fallos.push(`parte 2: el escenario ${indice + 1} abierto en inglés no tiene opciones.idioma «en»`);

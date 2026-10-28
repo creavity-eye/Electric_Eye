@@ -8,6 +8,11 @@
   "es": "De la oblea al procesador",
   "en": "From wafer to processor"
  },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
  "portada": "cadenas/portadas/semiconductores.jpg",
  "etapas": [
   {

@@ -1,0 +1,17 @@
+{
+ "_comentario": "Temas de la galería principal (src/galeria.ts, src/galeria-catalogo.ts), en este orden. Cada escenario de indice.json, cada cadena de public/cadenas/ y cada batalla de public/batallas/batallas.json lleva «tema» con uno de estos id; scripts/prueba-galeria-temas.mjs falla si alguno no lo lleva. «colecciones»: tarjetas que llevan a otra pestaña.",
+ "temas": [
+  {"id": "geopolitica", "es": "Geopolítica actual", "en": "Current geopolitics", "desc": "Bloques, estrechos y rivalidades de 2026", "desc_en": "Blocs, straits and rivalries in 2026"},
+  {"id": "frentes", "es": "Frentes y defensa", "en": "Front lines and defence", "desc": "Guerras y tensiones en curso, con su material", "desc_en": "Ongoing wars and standoffs, with their hardware"},
+  {"id": "guerra-fria", "es": "Guerra Fría", "en": "Cold War", "desc": "De 1945 a la caída de la URSS", "desc_en": "From 1945 to the fall of the USSR"},
+  {"id": "guerras-mundiales", "es": "Historia y guerras mundiales", "en": "History and world wars", "desc": "1914–1945 y las fronteras que dejaron", "desc_en": "1914–1945 and the borders they left"},
+  {"id": "batallas", "es": "Batallas históricas", "en": "Historic battles", "desc": "De Maratón a Waterloo, maniobra a maniobra", "desc_en": "From Marathon to Waterloo, move by move"},
+  {"id": "ferrocarriles", "es": "Ferrocarriles y transporte", "en": "Railways and transport", "desc": "Cómo crecieron las redes, año a año", "desc_en": "How the networks grew, year by year"},
+  {"id": "cadenas", "es": "Cadenas de valor", "en": "Supply chains", "desc": "Del origen al producto, con fuentes por eslabón", "desc_en": "From source to product, sourced link by link"},
+  {"id": "colecciones", "es": "Épocas del mapa y ciudades", "en": "Map eras and cities", "desc": "Colecciones completas en sus pestañas", "desc_en": "Full collections in their own tabs"}
+ ],
+ "colecciones": [
+  {"id": "epocas", "tema": "colecciones", "vista": "historia", "titulo": "Épocas del mapa", "titulo_en": "Map eras", "subtitulo": "Fronteras de cualquier año, del 3000 a. C. a 2026", "subtitulo_en": "Borders for any year, 3000 BC to 2026", "lugar": "Mundo", "lugar_en": "World", "era": {"desde": -3000, "hasta": 2026}, "fuentes": "historical-basemaps (GPL-3.0) · Natural Earth (dominio público)", "fuentes_en": "historical-basemaps (GPL-3.0) · Natural Earth (public domain)"},
+  {"id": "ciudades", "tema": "colecciones", "vista": "ciudades", "titulo": "Las 100 ciudades", "titulo_en": "The 100 cities", "subtitulo": "Plano 2D, 3D o 3D de noche", "subtitulo_en": "2D map, 3D or 3D at night", "lugar": "Mundo", "lugar_en": "World", "era": {"desde": 2026, "hasta": 2026}, "fuentes": "OpenStreetMap (ODbL)", "fuentes_en": "OpenStreetMap (ODbL)"}
+ ]
+}

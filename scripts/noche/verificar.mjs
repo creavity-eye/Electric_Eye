@@ -33,6 +33,9 @@ const pasos = [
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
+  // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
+  // encontrable por su título ES y EN; búsquedas reales («ferrocarril», «railway», «1846», «iran» sin tilde).
+  ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
   // Modo reel (docs/REELS-ESPECIFICACION.md §8): fotogramas reales de 4 reels; falla si hay texto fuera de la caja segura,

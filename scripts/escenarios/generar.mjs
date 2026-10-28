@@ -558,6 +558,8 @@ for (const esc of ESCENARIOS) {
     const v = previo.find((x) => x.id === e.id);
     if (!v) continue;
     for (const [k, x] of Object.entries(v)) {
+      // Catálogo de la galería (src/galeria-catalogo.ts): tema, época y lugar también se escriben a mano.
+      if (['tema', 'era', 'lugar'].includes(k)) { e[k] = x; continue; }
       if (!k.endsWith('_en')) continue;
       const original = k.slice(0, -3);
       if (['fuentes', 'avisos'].includes(original) && v[original] !== e[original]) {

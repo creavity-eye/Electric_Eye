@@ -3,6 +3,8 @@
  "batallas": [
   {
    "id": "cannas",
+   "tema": "batallas",
+   "lugar": {"es": "Apulia · Italia", "en": "Apulia · Italy"},
    "proyecto": "batalla-historica",
    "nombre": "Cannas",
    "anioTexto": "216 a. C.",
@@ -383,6 +385,8 @@
   },
   {
    "id": "gaugamela",
+   "tema": "batallas",
+   "lugar": {"es": "Mesopotamia · Irak", "en": "Mesopotamia · Iraq"},
    "nombre": "Gaugamela",
    "anioTexto": "331 a. C.",
    "subtitulo": "Octubre de 331 a. C.",
@@ -881,6 +885,8 @@
   },
   {
    "id": "hastings",
+   "tema": "batallas",
+   "lugar": {"es": "Inglaterra", "en": "England"},
    "nombre": "Hastings",
    "anioTexto": "1066",
    "subtitulo": "14 de octubre de 1066",
@@ -1301,6 +1307,8 @@
   },
   {
    "id": "waterloo",
+   "tema": "batallas",
+   "lugar": {"es": "Bélgica", "en": "Belgium"},
    "nombre": "Waterloo",
    "anioTexto": "1815",
    "subtitulo": "18 de junio de 1815",
@@ -1773,6 +1781,8 @@
   },
   {
    "id": "maraton",
+   "tema": "batallas",
+   "lugar": {"es": "Ática · Grecia", "en": "Attica · Greece"},
    "nombre": "Maratón",
    "anioTexto": "490 a. C.",
    "subtitulo": "Septiembre de 490 a. C.",
@@ -2182,6 +2192,8 @@
   },
   {
    "id": "zama",
+   "tema": "batallas",
+   "lugar": {"es": "Túnez · África", "en": "Tunisia · Africa"},
    "nombre": "Zama",
    "anioTexto": "202 a. C.",
    "subtitulo": "202 a. C.",
@@ -2669,6 +2681,8 @@
   },
   {
    "id": "azincourt",
+   "tema": "batallas",
+   "lugar": {"es": "Norte de Francia", "en": "Northern France"},
    "nombre": "Azincourt",
    "anioTexto": "1415",
    "subtitulo": "25 de octubre de 1415",
@@ -3072,6 +3086,8 @@
   },
   {
    "id": "austerlitz",
+   "tema": "batallas",
+   "lugar": {"es": "Moravia · Chequia", "en": "Moravia · Czechia"},
    "nombre": "Austerlitz",
    "anioTexto": "1805",
    "subtitulo": "2 de diciembre de 1805",

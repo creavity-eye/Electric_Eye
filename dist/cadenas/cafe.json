@@ -8,6 +8,11 @@
   "es": "Del trópico a la taza",
   "en": "From the tropics to the cup"
  },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
  "portada": "cadenas/portadas/cafe.jpg",
  "etapas": [
   "cultivo",
@@ -98,7 +103,7 @@
    },
    "lugar": [
     -75.6,
-    5.0
+    5
    ],
    "pieza": "silos",
    "papel": {
@@ -126,7 +131,7 @@
    },
    "lugar": [
     38.5,
-    7.0
+    7
    ],
    "pieza": "silos",
    "papel": {
@@ -313,7 +318,7 @@
     "en": "United States"
    },
    "lugar": [
-    -77.0,
+    -77,
     39.5
    ],
    "pieza": "skyline",

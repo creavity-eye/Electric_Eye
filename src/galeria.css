@@ -198,3 +198,82 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
   .ren-fila { grid-template-columns: 1fr; gap: 8px; }
   .ren-acciones { justify-content: flex-start; }
 }
+
+/* ── Galería temática: búsqueda, filtros, secciones y panel de detalle (src/galeria.ts) ───────────── */
+.gal-herramientas {
+  position: sticky; top: 0; z-index: 6; margin: 0 -28px 8px; padding: 12px 28px 12px;
+  background: color-mix(in srgb, var(--fondo) 94%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--borde); display: flex; flex-direction: column; gap: 10px;
+}
+.gal-fila-buscar { display: flex; }
+.gal-buscar {
+  flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 14px 10px 38px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--campo) no-repeat 13px 50% / 16px 16px; color: var(--texto);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C8378' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+}
+.gal-buscar:focus { outline: 2px solid color-mix(in srgb, var(--acento) 60%, transparent); outline-offset: 1px; border-color: var(--acento); }
+.gal-temas { display: flex; flex-wrap: wrap; gap: 6px; }
+.gal-chip-tema { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; }
+.gal-chip-tema:disabled { opacity: .45; cursor: default; }
+.gal-chip-n { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .7; }
+.gal-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; }
+.gal-campo { display: inline-flex; align-items: center; gap: 6px; color: var(--tenue); }
+.gal-sel { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); }
+.gal-cuenta { margin-left: auto; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.gal-limpiar { margin-left: 0; }
+.gal-limpiar[hidden] { display: none; }
+.gal-chip:focus-visible, .gal-tarjeta:focus-visible, .gal-sel:focus-visible, .gal-detalle button:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 2px;
+}
+
+.gal-secciones { display: flex; flex-direction: column; gap: 30px; padding-top: 14px; }
+.gal-seccion-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borde); }
+.gal-seccion-cab h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 700; letter-spacing: 0; }
+.gal-seccion-n {
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--borde);
+  color: var(--tenue); font-variant-numeric: tabular-nums;
+}
+.gal-seccion-desc { margin: 0 0 0 auto; color: var(--tenue); font-size: 13px; }
+.gal-tarjeta { cursor: pointer; }
+.gal-meta { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--tenue); min-width: 0; }
+.gal-era { color: var(--acento); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gal-lugar { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gal-chips { margin-top: auto; padding-top: 6px; }
+.gal-mini .gal-num { max-width: calc(100% - 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Panel de detalle: a la derecha, con las acciones siempre a la vista abajo. */
+.gal-detalle-velo { position: fixed; top: 52px; left: 0; right: 0; z-index: 50; background: rgba(30,20,10,.32); display: flex; justify-content: flex-end; }
+.gal-detalle {
+  position: relative; width: min(520px, 100%); height: 100%; background: var(--panel); color: var(--texto); border-left: 1px solid var(--borde);
+  box-shadow: -14px 0 40px rgba(30,20,10,.22); display: flex; flex-direction: column; font-size: 14px; animation: gal-entra .18s ease-out;
+}
+@keyframes gal-entra { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gal-detalle { animation: none; } }
+.gal-detalle-cerrar {
+  position: absolute; top: 12px; right: 12px; z-index: 2; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  background: rgba(20,14,8,.62); color: #fff; border: 0; font-size: 15px; line-height: 32px;
+}
+.gal-detalle-cerrar:hover { background: rgba(20,14,8,.82); color: #fff; }
+.gal-detalle-cuerpo { flex: 1; overflow-y: auto; padding: 0 24px 18px; }
+.gal-detalle-cuerpo .gal-mini { margin: 0 -24px 16px; border-radius: 0; cursor: default; }
+.gal-ceja { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
+.gal-detalle h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 24px; line-height: 1.2; }
+.gal-detalle-sub { margin: 4px 0 12px; color: var(--tenue); font-size: 14px; }
+.gal-detalle h3 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); font-weight: 600; }
+.gal-detalle .gal-h-avisos::before { content: "●"; color: #C08A1E; font-size: 9px; margin-right: 6px; vertical-align: 1px; }
+.gal-incluye { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.gal-incluye li { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--borde); }
+.gal-incluye strong { font-variant-numeric: tabular-nums; }
+.gal-detalle-pie { border-top: 1px solid var(--borde); padding: 14px 24px 18px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); }
+.gal-detalle-abrir { display: flex; gap: 10px; align-items: center; }
+.gal-detalle-abrir .primario { flex: 1; padding: 9px 14px; }
+.gal-detalle-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gal-detalle-videos button { padding: 8px 12px; }
+.gal-detalle-pie > .primario { padding: 9px 14px; }
+@media (max-width: 900px) {
+  .gal-herramientas { margin: 0 -16px 8px; padding: 10px 16px; }
+  .gal-seccion-desc { margin-left: 0; flex-basis: 100%; }
+}
+.gal-detalle .gal-dur { display: none; } /* la duración ya está en la ficha; arriba a la derecha va «cerrar» */
+.gal-chip[aria-checked="true"] { background: var(--texto); border-color: var(--texto); color: var(--panel); font-weight: 600; }
+.gal-detalle-velo { bottom: var(--franja-salidas, 0px); }

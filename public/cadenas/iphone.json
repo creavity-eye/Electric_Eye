@@ -8,6 +8,11 @@
   "es": "Hecho en Asia, diseñado en California",
   "en": "Made in Asia, designed in California"
  },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
  "portada": "cadenas/portadas/iphone.jpg",
  "etapas": [
   "componentes",
@@ -132,7 +137,7 @@
     "en": "South Chungcheong"
    },
    "lugar": [
-    127.0,
+    127,
     36.78
    ],
    "pieza": "fabrica-chips",

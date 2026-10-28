@@ -14,6 +14,8 @@ import {reloj, type Trabajo} from './encargos';
 import {idiomaActual} from './i18n';
 import {normalizar, nuevoId, type Proyecto} from './proyecto';
 import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
+import {FILTROS_VACIOS, HITOS_ERA, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar, textoEra,
+  type Ficha, type Filtros, type Lengua, type Tema} from './galeria-catalogo';
 
 export type Formato = 'h' | 'v';
 export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'cadenas' | 'editor' | 'renders';
@@ -28,6 +30,8 @@ export interface Escenario {
   /** Segundo del fotograma de la miniatura (lo usa scripts/miniaturas-escenarios.mjs). */
   momento?: number;
   fuentes?: string; avisos?: string;
+  /** Catálogo de la galería (public/escenarios/temas.json, src/galeria-catalogo.ts). */
+  tema?: string; era?: {desde: number; hasta: number}; lugar?: string; lugar_en?: string;
 }
 
 /** Trabajo tal como lo devuelve /api/render/cola (más datos que /api/render/estado). */
@@ -110,7 +114,8 @@ export const iniciarGaleria = (o: Opciones) => {
   const tituloDe = (e: Escenario) => (en() && e.titulo_en) || e.titulo;
   const tesisDe = (e: Escenario) => (en() && e.tesis_en) || e.tesis;
   /** Con la interfaz en inglés, el escenario se abre y se renderiza en inglés (src/textos-video.ts). */
-  const enIdioma = async (p: Proyecto) => (en() ? proyectoEnIngles(p, await cargarTablaEscenarios()) : p);
+  const enIdioma = async (p: Proyecto, lengua: Lengua = en() ? 'en' : 'es') =>
+    (lengua === 'en' ? proyectoEnIngles(p, await cargarTablaEscenarios()) : p);
 
   // ── Proyectos y estimaciones (en caché: el índice no cambia mientras la pestaña está abierta) ──────────
   const proyectos = new Map<string, Promise<Proyecto>>();
@@ -164,6 +169,8 @@ export const iniciarGaleria = (o: Opciones) => {
   };
   for (const b of pestanas) b.addEventListener('click', () => mostrar(b.dataset.vista as Vista));
 
+  // Teclas de la galería (buscador, tarjetas, «/»): se atienden aquí porque el filtro de abajo para la propagación.
+  let teclaGaleria: (ev: KeyboardEvent) => void = () => undefined;
   // Con la galería o la cola delante, los atajos del editor (Espacio, K, Supr, Ctrl+Z…) no deben tocar el
   // proyecto que hay debajo sin que se vea. Se paran aquí, en la fase de captura, antes que los de main.ts.
   window.addEventListener('keydown', (ev) => {
@@ -172,16 +179,41 @@ export const iniciarGaleria = (o: Opciones) => {
       ev.stopPropagation();
       return;
     }
+    if (ev.key === 'Escape' && detalleAbierto) {
+      cerrarDetalle();
+      ev.stopPropagation();
+      return;
+    }
+    if (detalleAbierto && ev.key === 'Tab') atraparFoco(ev, detalleAbierto);
     if (vista === 'editor' && !hojaAbierta) return;
     if ((ev.target as HTMLElement).closest('#chat')) return;
+    teclaGaleria(ev);
     ev.stopPropagation();
   }, true);
 
   // ── Hoja modal (confirmar render, fuentes) ─────────────────────────────────────────────────────
   let hojaAbierta: HTMLElement | null = null;
+  let volverFoco: HTMLElement | null = null;
   const cerrarHoja = () => {
     hojaAbierta?.remove();
     hojaAbierta = null;
+  };
+  // Panel de detalle de una ficha (a la derecha); la hoja de render se abre por encima.
+  let detalleAbierto: HTMLElement | null = null;
+  const cerrarDetalle = () => {
+    if (!detalleAbierto) return;
+    detalleAbierto.remove();
+    detalleAbierto = null;
+    volverFoco?.focus();
+  };
+  /** Tab y Mayús+Tab no salen del panel abierto. */
+  const atraparFoco = (ev: KeyboardEvent, caja: HTMLElement) => {
+    if (hojaAbierta) return;
+    const f = [...caja.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, [tabindex="0"]')];
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement as HTMLElement);
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
   };
   const abrirHoja = (titulo: string, ...contenido: HTMLElement[]) => {
     cerrarHoja();
@@ -208,7 +240,8 @@ export const iniciarGaleria = (o: Opciones) => {
     caja.setAttribute('aria-label', 'Formatos');
     const pintar = () => {
       caja.replaceChildren(...(['h', 'v'] as Formato[]).map((f) => {
-        const b = botonDe(`${FORMATOS[f].icono} ${FORMATOS[f].corto}`, 'gal-chip', `${FORMATOS[f].nombre} ${FORMATOS[f].medida}`);
+        const nombre = idiomaActual() === 'en' ? (f === 'h' ? 'Landscape' : 'Vertical') : FORMATOS[f].nombre;
+        const b = botonDe(`${FORMATOS[f].icono} ${FORMATOS[f].corto}`, 'gal-chip', `${nombre} ${FORMATOS[f].medida}`);
         b.setAttribute('aria-pressed', String(elegidos.includes(f)));
         b.addEventListener('click', () => {
           const sin = elegidos.filter((x) => x !== f);
@@ -224,7 +257,7 @@ export const iniciarGaleria = (o: Opciones) => {
   };
 
   /** Hoja de confirmación: cuántos vídeos, cuánto tardarán y dónde se guardan. Renderizar = encargar. */
-  const confirmarRender = (lista: Escenario[]) => {
+  const confirmarRender = (lista: Escenario[], lengua: Lengua = en() ? 'en' : 'es') => {
     let elegidos = [...formatos];
     const todos = lista.length > 1;
     const resumen = crear('dl', 'gal-resumen');
@@ -263,7 +296,7 @@ export const iniciarGaleria = (o: Opciones) => {
     error.hidden = true;
     const acciones = crear('div', 'gal-hoja-acciones');
     acciones.append(cancelar, boton);
-    const titulo = todos ? 'Renderizar todos los escenarios' : `Renderizar «${lista[0].titulo}»`;
+    const titulo = todos ? 'Renderizar todos los escenarios' : `Renderizar «${lista[0].titulo}»${lengua === 'en' ? ' (EN)' : ''}`;
     abrirHoja(titulo, selectorFormatos(elegidos, (f) => {
       elegidos = f;
       void actualizar();
@@ -275,7 +308,7 @@ export const iniciarGaleria = (o: Opciones) => {
       boton.textContent = 'Encargando…';
       error.hidden = true;
       try {
-        const n = await encargar(lista, elegidos);
+        const n = await encargar(lista, elegidos, lengua);
         cerrarHoja();
         o.avisar(`${plural(n, 'vídeo encargado', 'vídeos encargados')}. Puedes seguir el avance en Renders.`);
         mostrar('renders');
@@ -289,12 +322,14 @@ export const iniciarGaleria = (o: Opciones) => {
   };
 
   /** Encarga los vídeos: en un lote si el servidor lo admite; si no, uno a uno. Devuelve cuántos entraron. */
-  const encargar = async (lista: Escenario[], elegidos: Formato[]) => {
+  const encargar = async (lista: Escenario[], elegidos: Formato[], lengua: Lengua) => {
     const pedidos = await Promise.all(lista.flatMap((e) => elegidos.map(async (f) => {
       const p = await enIdioma(await proyectoDe(e, f).catch((err: Error) => {
         throw new Error(`No pude leer el escenario «${e.titulo}»: ${err.message}`);
-      }));
-      return {proyecto: p, anchoCss: anchoReferencia(p.ancho, p.alto), vista: null, carpeta: carpetaDe(e), nombre: e.titulo,
+      }), lengua);
+      // En inglés, el archivo lleva el título inglés: no pisa la versión en español en la misma carpeta.
+      const nombre = lengua === 'en' && e.titulo_en ? e.titulo_en : e.titulo;
+      return {proyecto: p, anchoCss: anchoReferencia(p.ancho, p.alto), vista: null, carpeta: carpetaDe(e), nombre,
         escenario: {n: e.numero, titulo: e.titulo}};
     })));
     const sinServidor = new Error('El servidor de render no responde. Abre Electric Eye con «Iniciar Electric Eye» y vuelve a intentarlo.');
@@ -325,15 +360,57 @@ export const iniciarGaleria = (o: Opciones) => {
     return n;
   };
 
-  // ── Galería ─────────────────────────────────────────────────────────────────────────────────
-  const tituloRenderTodos = () => `Renderizar todos · ${plural(escenarios.length * formatos.length, 'vídeo', 'vídeos')}`;
-  const botonTodos = botonDe('Renderizar todos', 'primario gal-todos', 'Encarga todos los escenarios en los formatos elegidos; antes te digo cuánto tardará');
+  // ── Galería temática ─────────────────────────────────────────────────────────────────────────
+  // Escenarios, batallas, cadenas de valor y colecciones en secciones por tema (public/escenarios/temas.json), con
+  // búsqueda al instante y filtros (src/galeria-catalogo.ts). Una tarjeta abre su panel de detalle: qué incluye, fuentes,
+  // huecos por verificar y las acciones. Textos ya en el idioma de la interfaz (data-no-traducir) y repintados con «ee-idioma».
+  const T = (es: string, ing: string) => (en() ? ing : es);
+  const L = (): Lengua => (en() ? 'en' : 'es');
+  let temas: Tema[] = [];
+  let extras: Ficha[] = [];
+  let escenariosListos = false;
+  const CLAVE_FILTROS = 'electric-eye:filtros-galeria';
+  let filtros: Filtros = {...FILTROS_VACIOS};
+  try {
+    filtros = {...FILTROS_VACIOS, ...JSON.parse(sessionStorage.getItem(CLAVE_FILTROS) ?? '{}')};
+  } catch {
+    /* sin almacenamiento */
+  }
+  const guardarFiltros = () => {
+    try {
+      sessionStorage.setItem(CLAVE_FILTROS, JSON.stringify(filtros));
+    } catch {
+      /* sin almacenamiento */
+    }
+  };
+  const fichasEsc = () => fichasDeEscenarios(escenarios as unknown as Record<string, unknown>[], temas);
+  const todas = () => [...fichasEsc(), ...extras];
+  const escenarioDe = (f: Ficha) => escenarios.find((e) => e.id === f.id);
+  const PORTADAS_BATALLAS = import.meta.glob('../docs/img/portadas/*-16x9.jpg', {query: '?url', import: 'default', eager: true}) as
+    Record<string, string>;
+  const leerJson = (u: string) => fetch(new URL(u, document.baseURI), {cache: 'no-store'})
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const cargarCatalogo = async () => {
+    const t = await leerJson('escenarios/temas.json');
+    temas = t?.temas ?? [];
+    const indiceCadenas = await leerJson('cadenas/indice.json');
+    const cadenas = (await Promise.all(((indiceCadenas?.cadenas ?? []) as string[]).map((id) => leerJson(`cadenas/${id}.json`)))).filter(Boolean);
+    const batallas = await leerJson('batallas/batallas.json');
+    extras = [...fichasDeBatallas(batallas?.batallas ?? [], temas), ...fichasDeCadenas(cadenas, temas),
+      ...fichasDeColecciones(t?.colecciones ?? [], temas)];
+    pintarGaleria();
+  };
+
+  const tituloRenderTodos = () => T(`Renderizar todos · ${plural(escenarios.length * formatos.length, 'vídeo', 'vídeos')}`,
+    `Render all · ${escenarios.length * formatos.length} video${escenarios.length * formatos.length === 1 ? '' : 's'}`);
+  const botonTodos = botonDe('Renderizar todos', 'primario gal-todos');
   botonTodos.addEventListener('click', () => escenarios.length && confirmarRender(escenarios));
   const estadoServidor = crear('span', 'gal-servidor');
-  const rejilla = crear('div', 'gal-rejilla');
+  const rejilla = crear('div', 'gal-secciones');
 
   const abrirEscenario = async (e: Escenario, f: Formato) => {
     try {
+      cerrarDetalle();
       const p = structuredClone(await enIdioma(await proyectoDe(e, f)));
       // Proyecto propio: así lo que se ajuste se guarda como un trabajo nuevo y no pisa el escenario.
       p.id = nuevoId();
@@ -348,115 +425,395 @@ export const iniciarGaleria = (o: Opciones) => {
     }
   };
 
-  const verNotas = (e: Escenario) => {
-    const lista = (s: string | undefined) => {
-      const ul = crear('ul', 'gal-lista');
-      for (const x of (s ?? '').split(' · ').map((x) => x.trim()).filter(Boolean)) ul.append(crear('li', '', x));
-      return ul;
-    };
-    const cerrar = botonDe('Cerrar', 'primario');
-    cerrar.addEventListener('click', cerrarHoja);
-    const acciones = crear('div', 'gal-hoja-acciones');
-    acciones.append(cerrar);
-    abrirHoja(`${nn(e.numero)} · ${tituloDe(e)}`,
-      crear('p', 'gal-tesis-larga', tesisDe(e)),
-      crear('h3', '', 'Fuentes'), lista((en() && e.fuentes_en) || e.fuentes),
-      ...(e.avisos ? [crear('h3', '', 'Por verificar antes de publicar'), lista((en() && e.avisos_en) || e.avisos)] : []),
-      acciones);
-  };
-
-  /** Miniatura con marcador de posición si aún no se ha generado (scripts/miniaturas-escenarios.mjs). */
-  const miniatura = (e: Escenario) => {
+  /** Miniatura: la del escenario, la portada de la cadena o de la batalla; si no hay, papel de atlas con el título. */
+  const miniatura = (f: Ficha) => {
     const caja = crear('div', 'gal-mini sin-foto');
-    caja.dataset.numero = nn(e.numero);
-    const h = crear('img', 'gal-mini-h');
-    h.alt = '';
-    h.decoding = 'async';
-    h.addEventListener('load', () => caja.classList.remove('sin-foto'));
-    h.addEventListener('error', () => h.remove());
-    h.src = new URL(e.miniatura.h, document.baseURI).href;
-    const v = crear('img', 'gal-mini-v');
-    v.alt = '';
-    v.title = 'Versión vertical 9:16';
-    v.addEventListener('load', () => v.classList.add('cargada'));
-    v.addEventListener('error', () => v.remove());
-    v.src = new URL(e.miniatura.v, document.baseURI).href;
-    const marcador = crear('span', 'gal-marcador', tituloDe(e));
-    caja.append(marcador, h, v, crear('span', 'gal-num', nn(e.numero)), crear('span', 'gal-dur', reloj(e.duracion)));
+    const e = escenarioDe(f);
+    const src = f.clase === 'escenario' && e ? e.miniatura.h
+      : f.clase === 'cadena' ? `cadenas/portadas/${f.id}-16x9.jpg`
+        : f.clase === 'batalla' ? PORTADAS_BATALLAS[`../docs/img/portadas/${f.id}-16x9.jpg`] : '';
+    caja.append(crear('span', 'gal-marcador', f.titulo[L()]));
+    if (src) {
+      const h = crear('img', 'gal-mini-h');
+      h.alt = '';
+      h.decoding = 'async';
+      h.loading = 'lazy';
+      h.addEventListener('load', () => caja.classList.remove('sin-foto'));
+      h.addEventListener('error', () => h.remove());
+      h.src = new URL(src, document.baseURI).href;
+      caja.append(h);
+    }
+    if (f.clase === 'escenario' && e) {
+      const v = crear('img', 'gal-mini-v');
+      v.alt = '';
+      v.loading = 'lazy';
+      v.addEventListener('load', () => v.classList.add('cargada'));
+      v.addEventListener('error', () => v.remove());
+      v.src = new URL(e.miniatura.v, document.baseURI).href;
+      caja.append(v, crear('span', 'gal-num', nn(e.numero)), crear('span', 'gal-dur', reloj(e.duracion)));
+    } else {
+      const clase = {cadena: T('Cadena de valor', 'Supply chain'), batalla: T('Batalla', 'Battle'), coleccion: T('Colección', 'Collection'),
+        escenario: ''}[f.clase];
+      caja.append(crear('span', 'gal-num', clase));
+    }
     return caja;
   };
 
-  const tarjeta = (e: Escenario) => {
-    const art = crear('article', 'gal-tarjeta');
-    const cuerpo = crear('div', 'gal-cuerpo');
-    const tesis = crear('p', 'gal-tesis', tesisDe(e));
-    tesis.title = tesisDe(e);
+  const etiquetasFicha = (f: Ficha) => {
     const chips = crear('div', 'gal-chips');
-    for (const f of ['h', 'v'] as Formato[]) chips.append(crear('span', 'gal-chip-fijo', `${FORMATOS[f].icono} ${FORMATOS[f].corto}`));
-    chips.append(crear('span', 'gal-dur-txt', `${e.duracion} s`));
-    const notas = botonDe('Fuentes', 'gal-enlace', 'Fuentes y datos por verificar');
-    if (e.avisos) notas.classList.add('con-avisos');
-    notas.addEventListener('click', () => verNotas(e));
-    chips.append(notas);
-
-    // Abrir: elige formato en un menú pequeño.
-    const abrir = crear('div', 'gal-abrir');
-    const bAbrir = botonDe('Abrir ▾', '', 'Abrir en el editor para ajustarlo');
-    bAbrir.setAttribute('aria-haspopup', 'menu');
-    const menu = crear('div', 'gal-menu');
-    menu.setAttribute('role', 'menu');
-    menu.hidden = true;
-    for (const f of ['h', 'v'] as Formato[]) {
-      const b = botonDe(`${FORMATOS[f].icono} ${FORMATOS[f].nombre} ${FORMATOS[f].corto}`);
-      b.setAttribute('role', 'menuitem');
-      b.addEventListener('click', () => {
-        menu.hidden = true;
-        void abrirEscenario(e, f);
-      });
-      menu.append(b);
+    if (f.clase !== 'coleccion') {
+      const formatosTxt = f.formatos.map((x) => FORMATOS[x].corto).join(' · ');
+      const c1 = crear('span', 'gal-chip-fijo', formatosTxt);
+      c1.title = T('Formatos', 'Formats');
+      chips.append(c1);
     }
-    bAbrir.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const abierto = !menu.hidden;
-      for (const m of rejilla.querySelectorAll<HTMLElement>('.gal-menu')) m.hidden = true;
-      menu.hidden = abierto;
-      bAbrir.setAttribute('aria-expanded', String(!abierto));
-    });
-    abrir.append(bAbrir, menu);
-    const bRender = botonDe('Renderizar', 'primario', 'Hacer el vídeo tal cual (antes te digo cuánto tardará)');
-    bRender.addEventListener('click', () => confirmarRender([e]));
-    const acciones = crear('div', 'gal-acciones');
-    acciones.append(abrir, bRender);
+    const c2 = crear('span', 'gal-chip-fijo gal-chip-idioma', f.idiomas.map((x) => x.toUpperCase()).join(' · '));
+    c2.title = T('Idiomas del vídeo', 'Video languages');
+    chips.append(c2);
+    if (f.duracion) chips.append(crear('span', 'gal-dur-txt', `${f.duracion} s`));
+    return chips;
+  };
 
-    cuerpo.append(crear('h3', '', tituloDe(e)), tesis, chips, acciones);
-    const mini = miniatura(e);
-    mini.addEventListener('click', () => void abrirEscenario(e, formatos[0] ?? 'h'));
-    mini.title = 'Abrir en el editor';
-    art.append(mini, cuerpo);
+  const tarjeta = (f: Ficha) => {
+    const art = crear('article', 'gal-tarjeta');
+    art.dataset.id = f.id;
+    art.dataset.clase = f.clase;
+    art.tabIndex = 0;
+    art.setAttribute('role', 'button');
+    art.setAttribute('aria-haspopup', 'dialog');
+    art.setAttribute('aria-label', `${f.titulo[L()]} · ${textoEra(f.era, L())} · ${f.lugar[L()]}`);
+    const cuerpo = crear('div', 'gal-cuerpo');
+    const meta = crear('p', 'gal-meta');
+    meta.append(crear('span', 'gal-era', textoEra(f.era, L())), crear('span', 'gal-lugar', f.lugar[L()]));
+    const sub = crear('p', 'gal-tesis', f.subtitulo[L()]);
+    cuerpo.append(meta, crear('h3', '', f.titulo[L()]), sub, etiquetasFicha(f));
+    art.append(miniatura(f), cuerpo);
+    const abrir = () => {
+      volverFoco = art;
+      verDetalle(f);
+    };
+    art.addEventListener('click', abrir);
     return art;
   };
-  document.addEventListener('click', () => {
-    for (const m of rejilla.querySelectorAll<HTMLElement>('.gal-menu')) m.hidden = true;
-  });
 
+  // Lo que trae cada proyecto, por tipo de elemento (singular, plural; ES y EN).
+  const TIPOS: Record<string, [string, string, string, string]> = {
+    pais: ['país resaltado', 'países resaltados', 'highlighted country', 'highlighted countries'],
+    pin: ['punto o pieza', 'puntos y piezas', 'point or piece', 'points and pieces'],
+    texto: ['rótulo', 'rótulos', 'label', 'labels'], fecha: ['fecha', 'fechas', 'date', 'dates'],
+    ruta: ['ruta', 'rutas', 'route', 'routes'], zona: ['zona', 'zonas', 'area', 'areas'],
+    capa: ['capa temática', 'capas temáticas', 'thematic layer', 'thematic layers'], epoca: ['época del mapa', 'épocas del mapa', 'map era', 'map eras'],
+    leyenda: ['leyenda', 'leyendas', 'legend', 'legends'], cifra: ['cifra', 'cifras', 'figure', 'figures'],
+    titulo: ['título', 'títulos', 'title', 'titles'], frente: ['frente', 'frentes', 'front line', 'front lines'],
+    territorio: ['territorio', 'territorios', 'territory', 'territories'], trafico: ['flujo de tráfico', 'flujos de tráfico', 'traffic flow', 'traffic flows'],
+    grafico: ['gráfico', 'gráficos', 'chart', 'charts'], situacion: ['mapa de situación', 'mapas de situación', 'locator map', 'locator maps'],
+  };
+  const listaDe = (s: string | undefined) => {
+    const ul = crear('ul', 'gal-lista');
+    for (const x of (s ?? '').split(' · ').map((x) => x.trim()).filter(Boolean)) ul.append(crear('li', '', x));
+    return ul;
+  };
+
+  let formatoDetalle: Formato = formatos[0] ?? 'h';
+  const verDetalle = (f: Ficha) => {
+    cerrarDetalle();
+    const e = escenarioDe(f);
+    const tema = temas.find((t) => t.id === f.tema);
+    const velo = crear('div', 'gal-detalle-velo');
+    velo.dataset.noTraducir = '';
+    const panel = crear('aside', 'gal-detalle');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'gal-detalle-titulo');
+    const cerrar = botonDe('✕', 'gal-detalle-cerrar', T('Cerrar (Esc)', 'Close (Esc)'));
+    cerrar.setAttribute('aria-label', T('Cerrar', 'Close'));
+    cerrar.addEventListener('click', cerrarDetalle);
+    const cuerpo = crear('div', 'gal-detalle-cuerpo');
+    const titulo = crear('h2', '', f.titulo[L()]);
+    titulo.id = 'gal-detalle-titulo';
+    const ceja = crear('p', 'gal-ceja', tema ? (en() ? tema.en : tema.es) : '');
+    const resumen = crear('dl', 'gal-resumen');
+    const fila = (dt: string, dd: string) => resumen.append(crear('dt', '', dt), crear('dd', '', dd));
+    fila(T('Época', 'Period'), textoEra(f.era, L()));
+    if (f.lugar[L()]) fila(T('Lugar', 'Place'), f.lugar[L()]);
+    if (f.clase !== 'coleccion') fila(T('Formatos', 'Formats'), f.formatos.map((x) => `${FORMATOS[x].corto} (${FORMATOS[x].medida})`).join(' · '));
+    fila(T('Idiomas', 'Languages'), f.idiomas.map((x) => (x === 'es' ? T('Español', 'Spanish') : T('Inglés', 'English'))).join(' · '));
+    if (f.duracion) fila(T('Duración', 'Length'), `${reloj(f.duracion)} · 30 fps`);
+    cuerpo.append(miniatura(f), ceja, titulo, crear('p', 'gal-detalle-sub', f.subtitulo[L()]));
+    if (e) cuerpo.append(crear('p', 'gal-tesis-larga', tesisDe(e)));
+    else if (f.resumen[L()]) cuerpo.append(crear('p', 'gal-tesis-larga', f.resumen[L()]));
+    cuerpo.append(resumen);
+    const pie = crear('div', 'gal-detalle-pie');
+    if (e) {
+      const incluye = crear('ul', 'gal-incluye');
+      incluye.append(crear('li', 'gal-tenue', T('Leyendo el proyecto…', 'Reading the project…')));
+      void proyectoDe(e, 'h').then((p) => {
+        const cuenta = new Map<string, number>();
+        for (const el of p.elementos) cuenta.set(el.tipo, (cuenta.get(el.tipo) ?? 0) + 1);
+        incluye.replaceChildren(...[...cuenta].sort((a, b) => b[1] - a[1]).map(([tipo, n]) => {
+          const t = TIPOS[tipo] ?? [tipo, tipo, tipo, tipo];
+          const li = crear('li');
+          li.append(crear('strong', '', String(n)), ` ${n === 1 ? t[en() ? 2 : 0] : t[en() ? 3 : 1]}`);
+          return li;
+        }));
+        if (p.narracion?.length) incluye.append(crear('li', '', T('Guion de narración', 'Narration script')));
+      }).catch(() => incluye.replaceChildren(crear('li', 'gal-aviso', T('No pude leer el proyecto.', 'Could not read the project.'))));
+      cuerpo.append(crear('h3', '', T('Qué incluye', 'What it includes')), incluye,
+        crear('h3', '', T('Fuentes', 'Sources')), listaDe((en() && e.fuentes_en) || e.fuentes));
+      const avisos = (en() && e.avisos_en) || e.avisos;
+      if (avisos) cuerpo.append(crear('h3', 'gal-h-avisos', T('Huecos: por verificar antes de publicar', 'Gaps: to verify before publishing')), listaDe(avisos));
+      // Acciones: formato del editor y vídeo en cada idioma.
+      const seg = crear('div', 'gal-formatos');
+      seg.setAttribute('role', 'radiogroup');
+      seg.setAttribute('aria-label', T('Formato', 'Format'));
+      const pintarSeg = () => seg.replaceChildren(...(['h', 'v'] as Formato[]).map((x) => {
+        const b = botonDe(`${FORMATOS[x].icono} ${FORMATOS[x].corto}`, 'gal-chip', `${T(FORMATOS[x].nombre, x === 'h' ? 'Landscape' : 'Vertical')} ${FORMATOS[x].medida}`);
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(formatoDetalle === x));
+        b.addEventListener('click', () => {
+          formatoDetalle = x;
+          pintarSeg();
+          (seg.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus();
+        });
+        return b;
+      }));
+      pintarSeg();
+      const bAbrir = botonDe(T('Abrir en el editor', 'Open in the editor'), 'primario');
+      bAbrir.dataset.accion = 'abrir';
+      bAbrir.addEventListener('click', () => void abrirEscenario(e, formatoDetalle));
+      const bEs = botonDe(T('Crear vídeo ES', 'Create video ES'), '', T('Renderizar en español (antes te digo cuánto tardará)', 'Render in Spanish (shows the estimated time first)'));
+      bEs.dataset.accion = 'video-es';
+      bEs.addEventListener('click', () => confirmarRender([e], 'es'));
+      const bEn = botonDe(T('Crear vídeo EN', 'Create video EN'), '', T('Renderizar en inglés (antes te digo cuánto tardará)', 'Render in English (shows the estimated time first)'));
+      bEn.dataset.accion = 'video-en';
+      bEn.disabled = !f.idiomas.includes('en');
+      bEn.addEventListener('click', () => confirmarRender([e], 'en'));
+      const videos = crear('div', 'gal-detalle-videos');
+      videos.append(bEs, bEn);
+      const filaAbrir = crear('div', 'gal-detalle-abrir');
+      filaAbrir.append(seg, bAbrir);
+      pie.append(filaAbrir, videos);
+    } else {
+      const nombres: Record<string, [string, string]> = {cadenas: ['Cadenas de valor', 'Supply chains'], historia: ['Historia', 'History'], ciudades: ['Ciudades', 'Cities']};
+      const n = nombres[f.vista ?? ''] ?? ['', ''];
+      cuerpo.append(crear('p', 'gal-nota', f.clase === 'batalla'
+        ? T('Se abre y se renderiza desde la pestaña Historia, en 16:9 o 9:16 y en el idioma de la interfaz.', 'It opens and renders from the History tab, in 16:9 or 9:16 and in the interface language.')
+        : f.clase === 'cadena' ? T('Se abre y se renderiza desde la pestaña Cadenas de valor, con su idioma de vídeo ES / EN.', 'It opens and renders from the Supply chains tab, with its ES / EN video language.')
+          : T('Colección completa en su propia pestaña.', 'Full collection in its own tab.')));
+      const ir = botonDe(T(`Ir a ${n[0]}`, `Go to ${n[1]}`), 'primario');
+      ir.dataset.accion = 'ir';
+      ir.addEventListener('click', () => {
+        volverFoco = null;
+        cerrarDetalle();
+        mostrar(f.vista as Vista);
+      });
+      pie.append(ir);
+    }
+    panel.append(cerrar, cuerpo, pie);
+    velo.append(panel);
+    velo.addEventListener('mousedown', (ev) => {
+      if (ev.target === velo) cerrarDetalle();
+    });
+    document.body.append(velo);
+    detalleAbierto = velo;
+    (pie.querySelector<HTMLElement>('button.primario') ?? cerrar).focus();
+  };
+
+  // ── Búsqueda y filtros ──
+  const herramientas = crear('div', 'gal-herramientas');
+  herramientas.setAttribute('role', 'search');
+  const buscador = crear('input', 'gal-buscar');
+  buscador.type = 'search';
+  buscador.autocomplete = 'off';
+  buscador.spellcheck = false;
+  buscador.value = filtros.texto;
+  const selDesde = crear('select', 'gal-sel');
+  const selHasta = crear('select', 'gal-sel');
+  const selFormato = crear('select', 'gal-sel');
+  const selIdioma = crear('select', 'gal-sel');
+  const cuentaResultados = crear('span', 'gal-cuenta');
+  cuentaResultados.setAttribute('aria-live', 'polite');
+  const limpiar = botonDe('', 'gal-enlace gal-limpiar');
+  const chipsTemas = crear('div', 'gal-temas');
+  chipsTemas.setAttribute('role', 'group');
+  const etiquetado = (texto: string, control: HTMLElement) => {
+    const l = crear('label', 'gal-campo');
+    l.append(crear('span', '', texto), control);
+    return l;
+  };
+  const opciones = (sel: HTMLSelectElement, lista: [string, string][], valor: string) => {
+    sel.replaceChildren(...lista.map(([v, t]) => {
+      const op = crear('option', '', t);
+      op.value = v;
+      return op;
+    }));
+    sel.value = valor;
+  };
+  const filaFiltros = crear('div', 'gal-filtros');
+  const pintarHerramientas = () => {
+    buscador.placeholder = T('Buscar por título, lugar, tema o año (p. ej. «ferrocarril», «1846», «Ormuz»)…',
+      'Search by title, place, theme or year (e.g. “railway”, “1846”, “Hormuz”)…');
+    buscador.setAttribute('aria-label', T('Buscar en la galería', 'Search the gallery'));
+    const hitos = HITOS_ERA.map((h): [string, string] => [String(h.anio), en() ? h.en : h.es]);
+    opciones(selDesde, hitos.slice(0, -1), String(filtros.desde));
+    opciones(selHasta, hitos.slice(1), String(filtros.hasta));
+    opciones(selFormato, [['', T('Todos', 'All')], ['h', '▭ 16:9'], ['v', '▯ 9:16']], filtros.formato);
+    opciones(selIdioma, [['', T('Todos', 'All')], ['es', 'ES · Español'], ['en', 'EN · English']].map(([v, t]) => [v, v === 'es' && en() ? 'ES · Spanish' : t]) as [string, string][], filtros.idioma);
+    chipsTemas.setAttribute('aria-label', T('Temas', 'Themes'));
+    limpiar.textContent = T('Quitar filtros', 'Clear filters');
+    filaFiltros.replaceChildren(etiquetado(T('Desde', 'From'), selDesde), etiquetado(T('Hasta', 'To'), selHasta),
+      etiquetado(T('Formato', 'Format'), selFormato), etiquetado(T('Idioma', 'Language'), selIdioma), cuentaResultados, limpiar);
+  };
+  const cambiar = (parcial: Partial<Filtros>) => {
+    filtros = {...filtros, ...parcial};
+    if (filtros.desde > filtros.hasta) filtros = parcial.desde != null ? {...filtros, hasta: filtros.desde} : {...filtros, desde: filtros.hasta};
+    guardarFiltros();
+    pintarGaleria();
+  };
+  buscador.addEventListener('input', () => cambiar({texto: buscador.value}));
+
+  selDesde.addEventListener('change', () => cambiar({desde: Number(selDesde.value)}));
+  selHasta.addEventListener('change', () => cambiar({hasta: Number(selHasta.value)}));
+  selFormato.addEventListener('change', () => cambiar({formato: selFormato.value as Filtros['formato']}));
+  selIdioma.addEventListener('change', () => cambiar({idioma: selIdioma.value as Filtros['idioma']}));
+  limpiar.addEventListener('click', () => {
+    buscador.value = '';
+    cambiar({...FILTROS_VACIOS});
+    buscador.focus();
+  });
+  teclaGaleria = (ev) => {
+    if (vista !== 'escenarios' || hojaAbierta || detalleAbierto || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const objetivo = ev.target as HTMLElement;
+    if (objetivo === buscador) {
+      if (ev.key === 'Escape' && buscador.value) {
+        buscador.value = '';
+        cambiar({texto: ''});
+      } else if (ev.key === 'Enter' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        (rejilla.querySelector('.gal-tarjeta') as HTMLElement | null)?.focus();
+      }
+      return;
+    }
+    const tarjetaActual = objetivo.closest<HTMLElement>('.gal-tarjeta');
+    if (tarjetaActual && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      tarjetaActual.click();
+      return;
+    }
+    // Flechas entre tarjetas (en orden de lectura); «/» lleva al buscador, como en muchos catálogos.
+    if (tarjetaActual && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) {
+      const todasT = [...rejilla.querySelectorAll<HTMLElement>('.gal-tarjeta')];
+      const i = todasT.indexOf(tarjetaActual);
+      const r = tarjetaActual.getBoundingClientRect();
+      let destino: HTMLElement | undefined;
+      if (ev.key === 'ArrowRight') destino = todasT[i + 1];
+      else if (ev.key === 'ArrowLeft') destino = todasT[i - 1];
+      else {
+        const abajo = ev.key === 'ArrowDown';
+        const candidatos = todasT.filter((t) => (abajo ? t.getBoundingClientRect().top > r.bottom - 2 : t.getBoundingClientRect().bottom < r.top + 2));
+        destino = candidatos.sort((a, b) => {
+          const da = Math.abs(a.getBoundingClientRect().top - r.top) * 4 + Math.abs(a.getBoundingClientRect().left - r.left);
+          const db = Math.abs(b.getBoundingClientRect().top - r.top) * 4 + Math.abs(b.getBoundingClientRect().left - r.left);
+          return da - db;
+        })[0];
+      }
+      if (destino) {
+        ev.preventDefault();
+        destino.focus();
+        destino.scrollIntoView({block: 'nearest'});
+      }
+      return;
+    }
+    if (ev.key === '/' && !objetivo.closest('input, textarea, select, [contenteditable]')) {
+      ev.preventDefault();
+      buscador.focus();
+    }
+  };
+  const filaBuscar = crear('div', 'gal-fila-buscar');
+  filaBuscar.append(buscador);
+  herramientas.append(filaBuscar, chipsTemas, filaFiltros);
+
+  let pintadoEn = '';
   const pintarGaleria = () => {
+    capaGaleria.dataset.noTraducir = '';
+    pintadoEn = L();
+    titulo.textContent = T('Escenarios', 'Scenarios');
+    subtitulo.textContent = T('Piezas listas, con sus fuentes, ordenadas por tema. Busca, filtra y abre la ficha de cada una.',
+      'Ready-made pieces, with their sources, sorted by theme. Search, filter and open each one’s details.');
     botonTodos.textContent = tituloRenderTodos();
+    botonTodos.title = T('Encarga todos los escenarios en los formatos elegidos; antes te digo cuánto tardará',
+      'Queues every scenario in the chosen formats; shows the estimated time first');
     botonTodos.disabled = !escenarios.length;
+    pintarHerramientas();
     if (errorIndice) {
       const vacio = crear('div', 'gal-vacio');
-      vacio.append(crear('strong', '', 'No encuentro los escenarios.'), crear('p', '', errorIndice));
+      vacio.append(crear('strong', '', T('No encuentro los escenarios.', 'Scenarios not found.')), crear('p', '', errorIndice));
       rejilla.replaceChildren(vacio);
       return;
     }
-    rejilla.replaceChildren(...escenarios.map(tarjeta));
+    const lista = todas();
+    const sinTema = {...filtros, tema: ''};
+    const visibles = filtrar(lista, filtros);
+    // Chips de tema con su cuenta (con los demás filtros aplicados).
+    const base = filtrar(lista, sinTema);
+    const chip = (id: string, texto: string, n: number) => {
+      const b = botonDe('', 'gal-chip gal-chip-tema');
+      b.append(texto, crear('span', 'gal-chip-n', String(n)));
+      b.setAttribute('aria-pressed', String(filtros.tema === id));
+      b.disabled = !n && filtros.tema !== id;
+      b.addEventListener('click', () => {
+        cambiar({tema: filtros.tema === id ? '' : id});
+        (chipsTemas.querySelector('[aria-pressed="true"]') as HTMLElement | null ?? chipsTemas.querySelector('button') as HTMLElement | null)?.focus();
+      });
+      return b;
+    };
+    chipsTemas.replaceChildren(chip('', T('Todos', 'All'), base.length),
+      ...temas.map((t) => chip(t.id, en() ? t.en : t.es, base.filter((f) => f.tema === t.id).length)));
+    const filtrado = filtros.texto || filtros.tema || filtros.formato || filtros.idioma || filtros.desde !== FILTROS_VACIOS.desde || filtros.hasta !== FILTROS_VACIOS.hasta;
+    cuentaResultados.textContent = T(`${visibles.length} de ${lista.length}`, `${visibles.length} of ${lista.length}`);
+    limpiar.hidden = !filtrado;
+    if (!escenariosListos && !escenarios.length) {
+      rejilla.replaceChildren(crear('p', 'gal-tenue', T('Cargando…', 'Loading…')));
+      return;
+    }
+    if (!visibles.length) {
+      const vacio = crear('div', 'gal-vacio');
+      const quitar = botonDe(T('Quitar filtros', 'Clear filters'), 'primario');
+      quitar.addEventListener('click', () => limpiar.click());
+      vacio.append(crear('strong', '', T('Nada coincide con la búsqueda.', 'Nothing matches the search.')),
+        crear('p', '', T('Prueba con otra palabra, en español o en inglés, o amplía la época.', 'Try another word, in Spanish or English, or widen the period.')), quitar);
+      rejilla.replaceChildren(vacio);
+      return;
+    }
+    const orden = (a: Ficha, b: Ficha) => (a.numero ?? 999) - (b.numero ?? 999) || a.era.desde - b.era.desde;
+    const grupos = [...temas.map((t) => ({id: t.id, nombre: en() ? t.en : t.es, desc: (en() ? t.desc_en : t.desc) ?? ''})),
+      {id: '', nombre: T('Otros', 'Other'), desc: ''}];
+    rejilla.replaceChildren(...grupos.map((g) => {
+      const fichas = visibles.filter((f) => (g.id ? f.tema === g.id : !temas.some((t) => t.id === f.tema))).sort(orden);
+      if (!fichas.length) return null;
+      const sec = crear('section', 'gal-seccion');
+      sec.dataset.tema = g.id;
+      const cab = crear('div', 'gal-seccion-cab');
+      const h2 = crear('h2', '', g.nombre);
+      h2.id = `gal-tema-${g.id || 'otros'}`;
+      sec.setAttribute('aria-labelledby', h2.id);
+      cab.append(h2, crear('span', 'gal-seccion-n', String(fichas.length)), crear('p', 'gal-seccion-desc', g.desc));
+      const malla = crear('div', 'gal-rejilla');
+      malla.append(...fichas.map(tarjeta));
+      sec.append(cab, malla);
+      return sec;
+    }).filter((x): x is HTMLElement => !!x));
   };
-  // Al cambiar de idioma, las tarjetas se repintan con su título y tesis en el idioma nuevo.
-  document.getElementById('b-idioma')?.addEventListener('click', () => setTimeout(pintarGaleria, 0));
+  // Al cambiar de idioma, todo se repinta en el idioma nuevo.
+  window.addEventListener('ee-idioma', () => {
+    if (pintadoEn !== L()) pintarGaleria();
+  });
 
   const cabecera = crear('div', 'gal-cabecera');
   const textos = crear('div', 'gal-textos');
-  const subtitulo = crear('p', 'gal-sub', 'Piezas listas, con sus fuentes. Ábrelas para ajustarlas o renderízalas tal cual.');
-  textos.append(crear('h1', '', 'Escenarios'), subtitulo);
+  const titulo = crear('h1', '', 'Escenarios');
+  const subtitulo = crear('p', 'gal-sub');
+  textos.append(titulo, subtitulo);
   const lado = crear('div', 'gal-lado');
   lado.append(estadoServidor, selectorFormatos(formatos, (f) => {
     formatos = f;
@@ -469,7 +826,7 @@ export const iniciarGaleria = (o: Opciones) => {
   }), botonTodos);
   cabecera.append(textos, lado);
   const contenedorGaleria = crear('div', 'gal-contenedor');
-  contenedorGaleria.append(cabecera, rejilla);
+  contenedorGaleria.append(cabecera, herramientas, rejilla);
   capaGaleria.append(contenedorGaleria);
 
   // ── Renders: la cola del servidor ─────────────────────────────────────────────────────────────
@@ -545,8 +902,9 @@ export const iniciarGaleria = (o: Opciones) => {
     cuenta.hidden = !activos.length;
     cuenta.textContent = String(activos.length);
     estadoServidor.className = `gal-servidor ${c.modo === 'sin-servidor' ? 'mal' : 'ok'}`;
-    estadoServidor.textContent = c.modo === 'sin-servidor' ? 'Servidor de render sin conexión'
-      : activos.length ? `${plural(activos.length, 'vídeo', 'vídeos')} en marcha` : 'Servidor de render listo';
+    estadoServidor.textContent = c.modo === 'sin-servidor' ? T('Servidor de render sin conexión', 'Render server offline')
+      : activos.length ? T(`${plural(activos.length, 'vídeo', 'vídeos')} en marcha`, `${activos.length} video${activos.length === 1 ? '' : 's'} running`)
+        : T('Servidor de render listo', 'Render server ready');
     if (vista !== 'renders') return;
     if (c.modo === 'sin-servidor') {
       resumenRenders.textContent = 'El servidor de render no responde.';
@@ -620,6 +978,7 @@ export const iniciarGaleria = (o: Opciones) => {
   }
   mostrar(inicial);
   pintarGaleria();
+  void cargarCatalogo();
   void fetch(new URL('escenarios/indice.json', document.baseURI), {cache: 'no-store'})
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`falta escenarios/indice.json (${r.status})`))))
     .then((d: Escenario[] | {escenarios: Escenario[]}) => {
@@ -632,7 +991,10 @@ export const iniciarGaleria = (o: Opciones) => {
     .catch((err: Error) => {
       errorIndice = `${err.message}. Puedes seguir trabajando en el Editor.`;
     })
-    .finally(pintarGaleria);
+    .finally(() => {
+      escenariosListos = true;
+      pintarGaleria();
+    });
   void refrescarCola();
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && ultimaCola) void refrescarCola();
