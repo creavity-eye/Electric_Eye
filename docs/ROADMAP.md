@@ -11,6 +11,7 @@ Formato fijo: letra · tarea · % del uso semanal estimado (completa, alta calid
 | F | Inglés (parte 1 hecha 25-10: interfaz ES/EN; queda la parte 2, abajo) | ~4 % | Público en inglés; repo presentable |
 | G | Datos con fuente automática (APIs + bloqueo de cifras sin fuente) | ~7 % | Exactitud a escala |
 | H | Modo videojuego (fase 1 hecha 24-10: estilo «videojuego»; queda la fase 2, abajo) | ~10 % | Aspecto profesional estilo AI Telly |
+| L | Cadenas de valor (fase 1 hecha 27-10: plantilla + semiconductores, iPhone y café; quedan uranio, Optimus, Starship, minería, commodities, Tesla, Meta, Microsoft, Google, NVIDIA, Broadcom) | ~1 % por cadena nueva (solo datos con fuente) | Explicar cadenas de suministro con mapa, piezas 3D y fuentes |
 | K | **Fase 2 (electric_quick_Videos)**: producción por lotes, render en la nube, voz, música, subtítulos, publicación y métricas | ~45 % o más, en varias semanas (+ coste mensual de GPU en la nube) | De un vídeo a la vez a cientos, listos para publicar; mejora con datos reales |
 
 ## K · Fase 2 (electric_quick_Videos)
@@ -257,3 +258,14 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
   situación con pin que acerca la cámara al campo, globo de situación y QID de Wikidata; Gaugamela y Zama «ubicación
   aproximada». Datos: `scripts/batallas-lugar.py`; aplicar: `scripts/aplicar-lugar-batallas.mjs`; hoja
   `docs/img/batallas-lugar.jpg` (`scripts/hoja-batallas-lugar.mjs`); prueba en `scripts/prueba-historia-en.mjs` (4a/4b).
+## L · Cadenas de valor (fase 1 hecha 2026-10-27, rama cadenas-valor)
+- Pestaña «Cadenas» (galería con portada, formato 16:9/9:16, idioma del vídeo ES/EN, «Abrir en el editor», «Esquema» y
+  fuentes de cada cadena). Plantilla `servidor/cadenas.mjs`: `public/cadenas/<id>.json` (etapas, nodos con lugar, QID,
+  pieza 3D, papel y fuente; flujos barco/avión/tren/camión/cable con fuente) → proyecto normal con eslabones por etapas,
+  países, flechas en arco con vehículo, leyenda de etapas, cifra con su fuente y créditos. Modo esquema sin mapa
+  (elemento `esquema`, `src/esquema.ts`): «Cómo se hace un chip» según ASML. MCP `cadena_de_valor` (lista, id, datos
+  nuevos; lo que no tiene fuente no se pinta y vuelve en `sin_pintar`). Piezas con más detalle: fábrica de chips,
+  portacontenedores, mina, centro de datos y terminal (`docs/img/cadenas-piezas-antes-despues.jpg`).
+- Prueba `scripts/prueba-cadenas.mjs` (puerta, +13). Hoja `docs/img/cadenas-valor.jpg`.
+- Siguiente cadena = un JSON más en `public/cadenas/` y su id en `indice.json` (y `node scripts/cadenas/hoja.mjs` para
+  su portada). Falta: las 11 cadenas de la fase 2; flujos con cifras de volumen (comtrade/USGS) cuando haya fuente.

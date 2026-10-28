@@ -28,6 +28,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 20 | En el editor nada lee píxeles de un lienzo (getImageData, toDataURL) dentro de un clic o de un pintado: la lectura espera a todo el dibujo pendiente de la GPU. Se pide para un momento de reposo (requestIdleCallback) y se repinta con el valor leído; se mide con `scripts/medir-demo-editor.mjs` | Editor tras pulsar «Demo»: la lectura del color de los créditos (overlay.ts, luminanciaMedia) bloqueaba 6,6–16,7 s con la CPU cargada (24-10); diferida, 0,8–1,5 s |
 | 21 | Las fronteras de época son del momento del hecho: si la instantánea más cercana es posterior a un cambio decisivo se pide una anterior (`epoca({fronteras})`) y la fuente lo aclara; un error de los datos de época se corrige en su preparación (`CORRECCIONES`), nunca se tapa en un mapa. Las cifras de una etiqueta no se parten entre líneas | Batallas 24-10: Gaugamela (331 a. C.) caía en las fronteras de 323, ya imperio de Alejandro; en 1815 Waterloo salía en el «Imperio austríaco» (historical-basemaps); «50 / 000–250 000» partido en la tarjeta de la cifra |
 | 22 | Un estilo nuevo se registra en TODAS partes a la vez (tipo EstiloId, nombre, paleta, opciones, MCP, chat, «Estilo: …» del pedido) y un acabado 3D por estilo solo cambia luces, entorno y tonos de la escena, nunca los materiales compartidos entre piezas (los usan otras escenas: catálogo, monumentos) | Estilo videojuego, H fase 1 (24-10): el MCP tenía la lista de estilos copiada en tres sitios |
+| 24 | En una cadena de valor, sin fuente {url, título, fecha} no hay nodo, flujo ni cifra: el validador no lo pinta y lo dice; una cifra de pronóstico sale «(estimado)»; un rol se escribe con lo que dice la fuente ("proveedor de Apple en Henan"), no con lo que «se sabe» | Cadenas de valor (27-10): la lista de proveedores de Apple da lugares pero no qué pieza hace cada uno | scripts/prueba-cadenas.mjs |
 | 23 | Un efecto de imagen propio de un estilo (bloom, halo) se compone en 2D sobre el lienzo ya pintado y se activa por estilo y modo; no se mete en el renderer ni en materiales compartidos | Bloom del héroe/holograma de juego (H fase 2, 24-10) | scripts/prueba-videojuego.mjs (bloque 7) |
 
 ## Cómo se hacen cumplir
@@ -520,6 +521,33 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (`scripts/hoja-batallas-lugar.mjs --medir`).
 - Regla: el sitio incierto se dice en pantalla («Ubicación aproximada»), en créditos y en la ficha; nunca se inventa un
   punto «más exacto». La cobertura es la de hoy (2021): se dice en créditos.
+## Cadenas de valor: datos con fuente y una plantilla que no se toca (27-10)
+- Regla: la cadena es un JSON; el código no sabe de chips ni de café. Todo lo que cambia (estado de una planta, cuotas,
+  cosechas) va con la fecha de su fuente, y un pronóstico (USDA 2026/27) va marcado `estimado`. Si la fuente solo da
+  la provincia (lista de proveedores de Apple: «Henan»), el rótulo dice la provincia; no se afina con lo que «todo el
+  mundo sabe». Una ruta une dos lugares con fuente y su trazado se declara ilustrativo en la línea de fuentes.
+- Trampas: (1) un vehículo 3D en la cabeza de una ruta acorta la línea dos esloras, y a escala de mundo eso son miles
+  de km: el vehículo va en un elemento aparte que se va al llegar y la línea entera se queda. (2) Rótulos de nodos que
+  viven toda la pieza se pisan en el plano general (Apple y NVIDIA a 15 km): el rótulo vive solo en su etapa y los
+  nodos a < 120 px se agrupan en uno («Apple / NVIDIA · EE. UU.»). (3) En 9:16 rótulo de etapa y cifra comparten
+  cabecera: van uno detrás de otro. (4) Una pieza que vuela viene centrada en z = 0: en un banco de pruebas con suelo,
+  el suelo tapa media pieza (parecía un avión roto); y con tijera en un solo lienzo la tijera recorta también el mapa
+  de sombras. (5) Varios Chromium a la vez (una captura en segundo plano que aún no había terminado) duplican el tiempo
+  de todo: comprobar que el anterior acabó antes de lanzar otro.
+  (6) En las pruebas, `[data-vista=X]` casa primero con el `<body>` (lleva `data-vista` con la pestaña activa): el clic
+  caía en mitad de la página. Selector de la pestaña: `#pestanas [data-vista=X]`, y esperar a `body[data-vista]`.
+  (7) El revisor proyectaba sin repetir el mundo: en una vista centrada en el Pacífico daba California por fuera de
+  cuadro. `proyectar` (servidor/reencuadre.mjs) y `enPantalla`/`seVe` (servidor/mcp.mjs) usan la copia más cercana.
+  (8) Un nombre de país apagado (`ocultarRotulos`, `etiquetasPaises: false`) no se puede tachar: el revisor ya no avisa.
+  (9) En 9:16 un continente a lo ancho no cabe en la franja del sujeto: un plano por grupo de eslabones cercanos, y en el
+  plano final solo lo que cae en la franja. Con eso, los 16 proyectos de las 3 cadenas (16:9/9:16, ES/EN, mapa/esquema)
+  salen sin avisos de revisar_proyecto, y la prueba lo exige.
+  (10) Nivel de detalle por zoom (feedback del usuario, 27-10): una pieza 3D a escala de mundo es una mancha gris. Un nodo
+  es `forma: 'simbolo'`: pictograma de atlas (placa del color de la etapa, icono de línea, sombra, lienzo ×4 para 4K) hasta
+  z 6,2 y fundido con la pieza 3D hasta z 7,4 (src/capas.ts, SIMBOLO_ZOOM). En 16:9 cada etapa con sitio concreto
+  acaba en un plano de ciudad (corte + acercamiento a z 8,2) donde se ve la pieza. Pictogramas a < 44 px se reparten a lo
+  ancho para no pisarse. Antes/después: docs/img/cadenas-lod-antes-despues.jpg.
+
 ## Salidas: D primero aunque el config diga la local (27-10)
 
 - Síntoma: en Windows los vídeos acababan en `C:\electric-eye\salidas\2026-10-24 · Hastings` con el disco D presente.

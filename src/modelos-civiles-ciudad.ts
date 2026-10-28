@@ -993,6 +993,14 @@ const centroDatos = () => {
   const acero = std('#8C9295', 0.5, 0.7);
   cilindro(g, acero, 1.4, 0.4, 36, 205, 60, z0, 4);
   caja(g, acero, 14, 0.8, 0.8, 205, 60, z0 + 30);
+  // Más detalle (cadenas de valor, 27-10): pretil y juntas de la fachada de la nave, franja de color de las salas de
+  // datos, conductos de aire en cubierta y depósitos de agua de refrigeración.
+  caja(g, std('#D8DCDF', 0.6, 0.1), 281, 111, 1.6, 0, 20, z0 + 16);
+  caja(g, std('#2F6DB5', 0.4, 0.2), 280.6, 110.6, 1.8, 0, 20, z0 + 11.5);
+  const juntaCd = std('#A3A9AE', 0.6, 0.2);
+  for (let i = 1; i < 20; i++) caja(g, juntaCd, 0.5, 0.4, 11, -140 + i * 14, 20 - 55.3, z0);
+  for (let i = 0; i < 3; i++) poner(g, geoCilX(1.4, 250, 12), std('#C9CDCF', 0.35, 0.7), 0, 62 + i * 3.5, z0 + 18);
+  for (let i = 0; i < 4; i++) cilindro(g, std('#E7E7E3', 0.4, 0.3), 7, 7, 14, 120 + (i % 2) * 17, -62 + Math.floor(i / 2) * 17, z0, 20);
   aparcamiento(g, 60, 40, -150, -70, 0.7, 21);
   arboles(g, Array.from({length: 16}, (_, i) => [-170 + i * 24, 115, z0]), 6, 5);
   return normalizar(g, {tipo: 'tecnologia'});
@@ -1040,6 +1048,24 @@ const fabricaChips = () => {
   // Rack de tuberías entre la planta de servicios y la sala blanca.
   for (let i = 0; i < 6; i++) caja(g, std('#7E868A', 0.5, 0.6), 0.8, 0.8, 9, 108 + i * 2, 20, z0).scale.x = 1;
   for (const dz of [8.2, 9]) for (const dy of [-1.2, 0, 1.2]) poner(g, geoCilX(0.45, 12, 10), std('#B8BEC1', 0.35, 0.7), 111, 20 + dy, z0 + dz);
+  // Más detalle (cadenas de valor, 27-10): tejados técnicos a lo largo de la cubierta (casetas de instalaciones con
+  // rejillas de ventilación), remates de las chimeneas (anillo de balizamiento y sombrerete), colectores de extracción
+  // que unen cada fila de chimeneas, lucernarios de la sala blanca y paneles de fachada con juntas.
+  const caseta = std('#B7BDC1', 0.55, 0.35);
+  const rejilla = std('#4F575D', 0.6, 0.45);
+  for (const yy of [-6, 70]) {
+    caja(g, caseta, 184, 12, 6, 0, yy, z0 + 38);
+    caja(g, std('#9AA1A6', 0.5, 0.4), 186, 13, 0.6, 0, yy, z0 + 44);
+    for (let i = 0; i < 20; i++) caja(g, rejilla, 6.2, 0.4, 3.6, -88 + i * 9.3, yy - 6.2, z0 + 39.2);
+  }
+  repetir(g, geoCil(1.65, 1.65, 1.4, 14), std('#B8352B', 0.5, 0.25), chim.map(([x, y, z]) => [x, y, z + 10]));
+  repetir(g, geoCil(1.15, 1.6, 0.9, 14), std('#33383D', 0.5, 0.6), chim.map(([x, y, z]) => [x, y, z + 14]));
+  for (let j = 0; j < 3; j++) poner(g, geoCilX(0.95, 192, 12), std('#C9CDCF', 0.35, 0.7), 0, 30 + j * 16, z0 + 39.6);
+  const lucernario = std('#6F8FA8', 0.15, 0.6);
+  for (let i = 0; i < 5; i++) caja(g, lucernario, 30, 4, 1.2, -80 + i * 40, 104, z0 + 38);
+  const junta = std('#9EA5AA', 0.6, 0.2);
+  for (let i = 1; i < 14; i++) caja(g, junta, 0.5, 0.4, 30, -105 + i * 15, 20 - 85.4, z0 + 8);
+  for (let i = 1; i < 11; i++) caja(g, junta, 0.4, 0.5, 30, 105.2, 20 - 85 + i * 15.5, z0 + 8);
   aparcamiento(g, 120, 50, -20, -125, 0.8, 31);
   arboles(g, Array.from({length: 18}, (_, i) => [-130 + i * 18, 145, z0]), 8, 5);
   return normalizar(g, {tipo: 'tecnologia'});
@@ -2006,6 +2032,19 @@ const mina = () => {
   poner(g, memo('acopio', () => conAO(new THREE.ConeGeometry(55, 50, 32).rotateX(Math.PI / 2).translate(0, 0, 25), true, 0.6, 50)),
     std('#5E5650', 1), -A * 1.18 + 10, 130, zp);
   barra(g, std('#9EA4A7', 0.5, 0.6), new THREE.Vector3(-A * 1.18 + 30, 30, zp + 40), new THREE.Vector3(-A * 1.18 + 10, 130, zp + 48), 3, 6);
+  // Más detalle (cadenas de valor, 27-10): balsa de relaves junto a la planta (agua turquesa lechosa con su dique),
+  // pala eléctrica en el fondo de la corta y cinta transportadora hasta la planta.
+  poner(g, memo('diqueRelaves', () => conAO(new THREE.TorusGeometry(1, 0.06, 6, 40).scale(170, 110, 60).translate(0, 0, 3), true, 0.7, 8)),
+    std('#B59C7C', 1), -A * 1.18, -260, zp);
+  poner(g, memo('relaves', () => conAO(new THREE.CircleGeometry(1, 40).scale(165, 105, 1), false)),
+    mat('aguaRelaves', () => new THREE.MeshPhysicalMaterial({color: '#9CC9C0', roughness: 0.25, clearcoat: 0.6, vertexColors: true})), -A * 1.18, -260, zp + 2);
+  const pala = std('#D9A21E', 0.55, 0.2);
+  const xP = 60 * (1 - s) + 10 + A * s * 0.5;
+  caja(g, pala, 26, 18, 14, xP, 0, z + 2);
+  caja(g, std('#2E3033', 0.8), 30, 22, 4, xP, 0, z);
+  barra(g, pala, new THREE.Vector3(xP + 10, 0, z + 14), new THREE.Vector3(xP + 40, 0, z + 34), 2.2, 6);
+  caja(g, std('#3A3C3F', 0.6, 0.5), 8, 8, 7, xP + 42, 0, z + 26);
+  barra(g, std('#9EA4A7', 0.5, 0.6), new THREE.Vector3(-A * 1.18 + 60, 0, zp + 20), new THREE.Vector3(-A * 0.98, 0, zp + 4), 2.5, 6);
   // Camiones en las bermas (escala real: casi invisibles, como en una foto aérea).
   // Camión simplificado (a esta escala ocupa pocos píxeles; el modelo completo multiplicaría por 7 sus triángulos).
   const camion = (() => {

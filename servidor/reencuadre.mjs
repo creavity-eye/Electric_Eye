@@ -48,7 +48,10 @@ export const proyectar = (v, en, desfase = 0) => {
   const mundo = 512 * 2 ** v.zoom;
   const [x0, y0] = aMerc(v.centro);
   const [x1, y1] = aMerc(en);
-  const dx = (x1 - x0) * mundo, dy = (y1 - y0) * mundo;
+  // El mapa repite el mundo a lo ancho: un punto se ve en la copia más cercana al centro (una vista centrada en el
+  // Pacífico enseña California a la derecha de Japón; sin esto el revisor la daba por fuera del cuadro).
+  const ddx = x1 - x0 - Math.round(x1 - x0);
+  const dx = ddx * mundo, dy = (y1 - y0) * mundo;
   const r = -rad(v.rumbo ?? 0);
   const gx = dx * Math.cos(r) - dy * Math.sin(r);
   const gy = dx * Math.sin(r) + dy * Math.cos(r);

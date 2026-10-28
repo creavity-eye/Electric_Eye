@@ -201,7 +201,9 @@ export const DICCIONARIO: Record<string, string> = {
   'Keyframe de cámara': 'Camera keyframe',
   'Personajes': 'Leaders',
   'Capas temáticas': 'Thematic layers',
-  'Arsenal por país': 'Arsenal by country', Historia: 'History',
+  'Arsenal por país': 'Arsenal by country', Historia: 'History', Cadenas: 'Supply chains',
+  'Cadenas de valor: de las materias primas al cliente, con fuentes': 'Supply chains: from raw materials to customers, with sources',
+  'Esquema (sin mapa)': 'Diagram (no map)',
   'Épocas, batallas, personajes, ejércitos de época y arsenales por país': 'Eras, battles, historical figures, period armies and arsenals by country',
   'Colocar arsenal de un país…': 'Place a country\'s arsenal…',
   'Una pieza 3D por categoría, en fila junto a la capital (cada una sale en la lista de elementos). «≈» = pieza parecida (el modelo exacto falta en el catálogo). Fuente: servidor/datos/arsenales.json.':

@@ -1,3 +1,4 @@
+import {pintarEsquema} from './esquema';
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
@@ -501,6 +502,14 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     ctx.fillStyle = pat;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
+  }
+
+  // Esquema sin mapa (cadenas de valor, src/esquema.ts): tapa el mapa entero; títulos y fuente van encima.
+  for (const e of p.elementos) {
+    if (e.oculto || e.tipo !== 'esquema') continue;
+    const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
+    const op = visibilidad(t, ini, fin, e.fundido);
+    if (op > 0) pintarEsquema(ctx, w, h, e, t, op, ini);
   }
 
   // Recortes de archivo y gráficos (debajo de los títulos)

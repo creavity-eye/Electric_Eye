@@ -1,0 +1,176 @@
+// Pestaña «Cadenas»: galería de cadenas de valor (public/cadenas/indice.json → public/cadenas/<id>.json) con portada,
+// formato (16:9 / 9:16) e idioma del vídeo (ES / EN). «Abrir en el editor» monta el proyecto con la plantilla de
+// servidor/cadenas.mjs (la misma que usa la herramienta MCP cadena_de_valor) y «Esquema» abre el diagrama sin mapa
+// cuando la cadena lo trae. Cada tarjeta lista sus fuentes. Una cadena nueva se añade como JSON, sin tocar código.
+// Los textos se pintan ya en el idioma de la interfaz (data-no-traducir) y se repintan con «ee-idioma».
+import './cadenas.css';
+import {cadenaAProyecto, etapaDe, fuentesDe, idsEtapas, validarCadena} from '../servidor/cadenas.mjs';
+import {idiomaActual} from './i18n';
+import type {Proyecto} from './proyecto';
+
+interface Opciones {
+  abrirProyecto: (datos: Proyecto, momento?: number) => void;
+  pedirAlChat: (texto: string) => void;
+}
+type Doble = {es: string; en: string};
+interface Cadena {
+  id: string;
+  titulo: Doble;
+  subtitulo: Doble;
+  etapas: (string | {id: string})[];
+  nodos: {pais?: Partial<Doble> & {iso?: string}}[];
+  esquema?: {titulo: Doble};
+}
+type Formato = '16x9' | '9x16';
+const PORTADAS = import.meta.glob('../public/cadenas/portadas/*.jpg', {query: '?url', import: 'default', eager: true}) as Record<string, string>;
+/** Segundo con el que se abre una cadena: la primera etapa ya en pantalla. */
+export const MOMENTO_CADENA = 7.5;
+
+const en = () => idiomaActual() === 'en';
+const T = (es: string, ing: string) => (en() ? ing : es);
+const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', texto = '') => {
+  const n = document.createElement(tag);
+  if (clase) n.className = clase;
+  if (texto) n.textContent = texto;
+  return n;
+};
+const boton = (texto: string, clase = '', titulo = '') => {
+  const b = crear('button', clase, texto);
+  b.type = 'button';
+  if (titulo) b.title = titulo;
+  return b;
+};
+
+const cache = new Map<string, Promise<Cadena | null>>();
+const cargar = (id: string) => {
+  if (!cache.has(id)) cache.set(id, fetch(new URL(`cadenas/${id}.json`, document.baseURI)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  return cache.get(id) as Promise<Cadena | null>;
+};
+
+export const iniciarCadenas = (o: Opciones) => {
+  const capa = document.getElementById('cadenas');
+  if (!capa) return;
+  capa.dataset.noTraducir = '';
+  let formato: Formato = '16x9';
+  let idiomaVideo: 'es' | 'en' | null = null; // null = el de la interfaz
+  let ids: string[] = [];
+  const cont = crear('div', 'gal-contenedor cad-contenedor');
+  capa.append(cont);
+
+  const abrir = async (id: string, modo: 'mapa' | 'esquema') => {
+    const c = await cargar(id);
+    if (!c) return;
+    const idioma = idiomaVideo ?? (en() ? 'en' : 'es');
+    const {proyecto} = cadenaAProyecto(c, {formato: formato === '16x9' ? '16:9' : '9:16', idioma, modo});
+    if (proyecto) o.abrirProyecto(proyecto as unknown as Proyecto, modo === 'esquema' ? 6 : MOMENTO_CADENA);
+  };
+
+  let pintadoEn = '';
+  const pintar = async () => {
+    pintadoEn = idiomaActual();
+    const cab = crear('div', 'gal-cabecera');
+    const textos = crear('div', 'gal-textos');
+    textos.append(crear('h1', '', T('Cadenas de valor', 'Supply chains')),
+      crear('p', 'gal-sub', T('De las materias primas al cliente: cada eslabón en su lugar, con su pieza 3D, flechas de lo que viaja y la fuente de cada dato. Sin fuente no hay nodo.',
+        'From raw materials to customers: every link in its place, with its 3D piece, arrows for what travels and the source of every figure. No source, no node.')));
+    cab.append(textos);
+    const controles = crear('div', 'cad-controles');
+    const grupo = (etiqueta: string, opciones: [string, string][], actual: string, cambiar: (v: string) => void, nombre: string) => {
+      const g = crear('div', 'gal-formatos');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', etiqueta);
+      g.append(crear('span', 'cad-etiqueta', etiqueta));
+      for (const [v, txt] of opciones) {
+        const b = boton(txt, 'gal-chip');
+        b.dataset[nombre] = v;
+        b.setAttribute('aria-pressed', String(v === actual));
+        b.addEventListener('click', () => { cambiar(v); void pintar(); });
+        g.append(b);
+      }
+      return g;
+    };
+    controles.append(
+      grupo(T('Formato', 'Format'), [['16x9', '▭ 16:9'], ['9x16', '▯ 9:16']], formato, (v) => (formato = v as Formato), 'formato'),
+      grupo(T('Idioma del vídeo', 'Video language'), [['es', 'ES'], ['en', 'EN']], idiomaVideo ?? (en() ? 'en' : 'es'), (v) => (idiomaVideo = v as 'es' | 'en'), 'idioma'));
+    const rej = crear('div', 'gal-rejilla cad-rejilla');
+    rej.id = 'cad-rejilla';
+    const cadenas = (await Promise.all(ids.map(cargar))).filter((c): c is Cadena => Boolean(c));
+    for (const c of cadenas) {
+      const L = (d?: Partial<Doble>) => (d ? (en() ? d.en : d.es) ?? '' : '');
+      const v = validarCadena(c);
+      const t = crear('article', 'gal-tarjeta cad-tarjeta');
+      t.dataset.cadena = c.id;
+      const mini = crear('div', `gal-mini cad-mini-${formato}`);
+      const src = PORTADAS[`../public/cadenas/portadas/${c.id}-${formato}.jpg`];
+      if (src) {
+        const img = crear('img', 'gal-mini-h');
+        img.src = src;
+        img.alt = L(c.titulo);
+        img.loading = 'lazy';
+        mini.append(img);
+      } else mini.classList.add('sin-foto');
+      const cuerpo = crear('div', 'gal-cuerpo');
+      const paises = new Set(v.nodos.map((n) => (n as {pais?: {iso?: string; es?: string}}).pais?.iso ?? (n as {pais?: {es?: string}}).pais?.es));
+      const etapas = crear('div', 'cad-etapas');
+      for (const e of idsEtapas(c)) {
+        const et = etapaDe(c, e);
+        const chip = crear('span', 'cad-etapa', en() ? et.en : et.es);
+        chip.style.setProperty('--c', et.color);
+        etapas.append(chip);
+      }
+      const datos = crear('p', 'gal-tenue cad-datos',
+        T(`${v.nodos.length} eslabones · ${paises.size} países · ${v.flujos.length} flujos · ${fuentesDe(c).length} fuentes`,
+          `${v.nodos.length} links · ${paises.size} countries · ${v.flujos.length} flows · ${fuentesDe(c).length} sources`));
+      const acc = crear('div', 'gal-acciones');
+      const bAbrir = boton(T('Abrir en el editor', 'Open in editor'), 'primario', T('Monta la cadena en el editor', 'Builds the chain in the editor'));
+      bAbrir.dataset.abrir = c.id;
+      bAbrir.addEventListener('click', () => void abrir(c.id, 'mapa'));
+      acc.append(bAbrir);
+      if (c.esquema) {
+        const bEsq = boton(T('Esquema', 'Diagram'), '', `${L(c.esquema.titulo)} (${T('sin mapa', 'no map')})`);
+        bEsq.dataset.esquema = c.id;
+        bEsq.addEventListener('click', () => void abrir(c.id, 'esquema'));
+        acc.append(bEsq);
+      }
+      const fuentes = crear('details', 'cad-fuentes');
+      fuentes.append(crear('summary', '', T(`Fuentes (${fuentesDe(c).length})`, `Sources (${fuentesDe(c).length})`)));
+      const ul = crear('ul');
+      for (const f of fuentesDe(c) as {url: string; titulo: string; fecha: string}[]) {
+        const li = crear('li');
+        const a = crear('a', '', f.titulo);
+        a.href = f.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        li.append(a, document.createTextNode(` · ${f.fecha}`));
+        ul.append(li);
+      }
+      fuentes.append(ul);
+      if (v.problemas.length) cuerpo.append(crear('p', 'cad-aviso', v.problemas.map((p) => (en() ? p.en : p.es)).join(' · ')));
+      cuerpo.prepend(crear('h3', '', L(c.titulo)), crear('p', 'gal-tesis', L(c.subtitulo)), etapas, datos, acc, fuentes);
+      mini.addEventListener('click', () => bAbrir.click());
+      t.append(mini, cuerpo);
+      rej.append(t);
+    }
+    const otra = crear('p', 'gal-tenue cad-otra');
+    const pedir = boton(T('Pedir otra cadena al chat', 'Ask the chat for another chain'), 'gal-chip');
+    pedir.id = 'cad-pedir';
+    pedir.addEventListener('click', () => o.pedirAlChat(T('Crea la cadena de valor del uranio con cadena_de_valor (fuente de cada nodo y cifra)',
+      'Create the uranium supply chain with cadena_de_valor (a source for every node and figure)')));
+    otra.append(crear('span', '', T('¿Otra cadena? Es un JSON en public/cadenas/ o un pedido al chat. ', 'Another chain? It is a JSON in public/cadenas/ or a chat request. ')), pedir);
+    cont.replaceChildren(cab, controles, rej, otra);
+    capa.dataset.listo = '1';
+  };
+  let montada = false;
+  const montar = () => {
+    if (montada) return;
+    montada = true;
+    void fetch(new URL('cadenas/indice.json', document.baseURI)).then((r) => r.json()).then((d: {cadenas: string[]}) => {
+      ids = d.cadenas;
+      return pintar();
+    }).catch(() => cont.replaceChildren(crear('p', 'gal-tenue', 'public/cadenas/indice.json?')));
+  };
+  document.addEventListener('ee-vista', (e) => { if ((e as CustomEvent).detail === 'cadenas') montar(); });
+  if (!capa.hidden) montar();
+  // Solo si el idioma cambió de verdad: repintar sin motivo cambiaba los botones bajo el ratón (un clic los perdía).
+  window.addEventListener('ee-idioma', () => { if (montada && idiomaActual() !== pintadoEn) void pintar(); });
+};

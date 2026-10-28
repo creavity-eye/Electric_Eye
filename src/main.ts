@@ -25,6 +25,7 @@ import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {iniciarChat, verPestaña} from './chat';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
+import {iniciarCadenas} from './cadenas';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
@@ -411,13 +412,13 @@ const ajustarFps = (s: number) => Math.round(s * p.fps) / p.fps;
 const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
-  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7', personaje: '#0F766E',
+  epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7', personaje: '#0F766E', esquema: '#38BDF8',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
   epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D', detalle: 'Plano de detalle',
-  personaje: 'Personaje',
+  personaje: 'Personaje', esquema: 'Esquema (sin mapa)',
 };
 
 function actualizarCabezal() {
@@ -1196,6 +1197,18 @@ function renderInspector() {
         cTexto('Texto (vacío = año de la época o fecha del frente)', e.texto, (s) => (e.texto = s)),
         cSelect('Posición', e.posicion ?? 'arriba-izquierda', [['arriba-izquierda', 'Arriba a la izquierda'],
           ['arriba-derecha', 'Arriba a la derecha'], ['abajo-izquierda', 'Abajo a la izquierda']], (v) => (e.posicion = v)),
+      );
+      break;
+    case 'esquema':
+      ins.append(
+        cTexto('Título', e.titulo, (s) => cambiarTexto(e, () => (e.titulo = s))),
+        cTexto('Pasos (texto; …)', e.pasos.map((x) => x.texto).join('; '), (s) => cambiarTexto(e, () => {
+          const t = s.split(';').map((x) => x.trim()).filter(Boolean);
+          e.pasos = t.map((x, i) => ({...(e.pasos[i] ?? {pieza: 'fabrica'}), texto: x}));
+        })),
+        fila(cNum('Ritmo (s por paso)', e.ritmo, (n) => (e.ritmo = Math.max(0.6, n)), {min: 0.6, paso: 0.2}), cColor('Color', e.color, (s) => (e.color = s))),
+        el('p', {className: 'ayuda', textContent: 'Diagrama de flujo a pantalla completa (sin mapa). Ilustraciones: ' +
+          'oblea, litografia, grabado, deposicion, implante, corte, encapsulado, prueba, mineral, fabrica, barco, avion, montaje, tienda, cafeto, tostado, taza.'}),
       );
       break;
     case 'leyenda':
@@ -2521,6 +2534,23 @@ iniciarHistoria({
     }
   },
   colocarArsenal,
+});
+// Pestaña Cadenas (src/cadenas.ts): la plantilla de cadenas de valor monta un proyecto normal y lo abre en el editor.
+iniciarCadenas({
+  abrirProyecto: (datos, momento) => {
+    if (momento != null) t = momento;
+    cargarProyecto(normalizar(datos));
+    galeria.mostrar('editor');
+  },
+  pedirAlChat: (texto) => {
+    galeria.mostrar('editor');
+    document.getElementById('pest-claude')?.click();
+    const caja = document.getElementById('chat-texto') as HTMLTextAreaElement | null;
+    if (caja) {
+      caja.value = texto;
+      caja.focus();
+    }
+  },
 });
 // Pestaña Ciudades: cada tarjeta abre la ciudad en el editor como el selector de ciudad (irACiudad).
 iniciarGaleriaCiudades({abrir: (c, modo, noche) => {

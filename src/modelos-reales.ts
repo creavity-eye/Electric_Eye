@@ -662,8 +662,9 @@ const texContenedor = () => lienzo('contenedor', 64, 64, (c, w, h) => {
 }, true);
 
 /** Contenedor cargado: colores apagados, como la flota mercante vista de lejos. */
+// Colores de contenedor de las grandes navieras (rojo teja, azul, verde, gris, blanco, naranja, burdeos…), algo apagados.
 const COLORES_CONTENEDOR = ['#8A5546', '#4F6A7C', '#9A8A5E', '#5E7262', '#8D9297', '#B4B4AE', '#6C5260', '#7E6A52', '#46586A', '#3E6F86',
-  '#A3483A', '#C2C4BF'];
+  '#A3483A', '#C2C4BF', '#2F6E9E', '#B9612F', '#3F7A55', '#C9A13C', '#7B2E33', '#D7D9D4'];
 
 /** Oruga vista desde arriba: tejas transversales. */
 const texOruga = () => lienzo('oruga', 16, 128, (c, w, h) => {
@@ -1707,13 +1708,19 @@ const portacontenedores = () => {
       for (let k = 0; k < filas; k++) {
         const x = -media + ancho * (k + 0.5);
         const alturas = 3 + ((n * 37 + k * 11) % 6);
-        const bajo = Math.max(1, Math.floor(alturas * (0.35 + 0.3 * hash(n * 3.7 + k))));
         const base = c.altura(y);
-        caja2(ancho - 0.5, 12.6, bajo * 2.6, x, y, base, COLORES_CONTENEDOR[(n * 7 + k * 3 + (y > 0 ? 1 : 4)) % COLORES_CONTENEDOR.length]);
-        caja2(ancho - 0.5, 12.6, (alturas - bajo) * 2.6, x, y, base + bajo * 2.6,
-          COLORES_CONTENEDOR[(n * 5 + k * 7 + 2) % COLORES_CONTENEDOR.length]);
+        // Contenedor a contenedor (cadenas de valor, 27-10): cada caja de 40 pies con su color de naviera y un leve
+        // desvaído propio, como en una cubierta real; antes eran dos tramos lisos por pila y se leían como bloques.
+        for (let a = 0; a < alturas; a++) {
+          const h = hash(n * 13.1 + k * 5.7 + a * 2.3);
+          const color = COLORES_CONTENEDOR[Math.floor(h * COLORES_CONTENEDOR.length) % COLORES_CONTENEDOR.length];
+          const tono = '#' + new THREE.Color(color).multiplyScalar(0.88 + 0.24 * hash(h * 91 + a)).getHexString();
+          caja2(ancho - 0.5, 12.2, 2.5, x, y, base + a * 2.6, tono);
+        }
         n++;
       }
+      // Puente de trinca entre bahías: pórtico gris claro a la altura de los dos primeros niveles.
+      if (y < 140) caja2(media * 2, 0.5, 5.2, 0, y + 7, c.altura(y + 7), '#9AA0A5');
     }
     const geo = mergeGeometries(piezas)!;
     geo.userData.sinAO = false;

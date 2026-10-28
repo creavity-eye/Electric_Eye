@@ -2171,6 +2171,34 @@ const terminal = () => {
     pila.setColorAt(i, colores[i]);
   });
   g.add(pila);
+  // Buque atracado bajo las grúas (cadenas de valor, 27-10): la terminal se lee como puerto aunque no haya barco en el
+  // mapa. Casco oscuro con franja roja de flotación, superestructura blanca a popa y bahías de contenedores de colores.
+  const yB = 21;
+  caja(g, lacado('#2C3644', 0.55, 0.2), 240, 30, 13, -4, yB, -4);
+  caja(g, lacado('#7A3A2E', 0.7, 0.1), 240.4, 30.4, 1.6, -4, yB, -0.6);
+  caja(g, lacado('#4E5358', 0.9, 0.05), 236, 28, 0.3, -4, yB, 9);
+  poner(g, memo('proa-atracado', () => ao(new THREE.CylinderGeometry(15, 15, 13, 20, 1, false, 0, Math.PI).rotateX(Math.PI / 2).translate(0, 0, 2.5), 0.8)),
+    lacado('#2C3644', 0.55, 0.2), 116, yB, 0);
+  caja(g, lacado('#E3E5E3', 0.5, 0.1), 14, 26, 20, -112, yB, 9);
+  caja(g, cristal(), 14.2, 26.2, 1.4, -112, yB, 26);
+  caja(g, lacado('#3E6F86', 0.5, 0.2), 5, 5, 8, -120, yB, 22);
+  const abordo: number[][] = [];
+  const colAbordo: THREE.Color[] = [];
+  for (let bahia = 0; bahia < 16; bahia++) for (let fila = 0; fila < 10; fila++) {
+    const alturas = 2 + Math.floor(rr() * 4);
+    for (let k = 0; k < alturas; k++) {
+      abordo.push([-96 + bahia * 13.2, yB - 12 + fila * 2.65, 9.3 + k * 2.6]);
+      colAbordo.push(new THREE.Color(COLORES_CONTENEDOR[Math.floor(rr() * COLORES_CONTENEDOR.length)]).multiplyScalar(0.75 + rr() * 0.25));
+    }
+  }
+  const carga = new THREE.InstancedMesh(gContenedorPila(), pila.material as THREE.Material, abordo.length);
+  abordo.forEach(([x, y, z], i) => {
+    o.position.set(x, y, z);
+    o.updateMatrix();
+    carga.setMatrixAt(i, o.matrix);
+    carga.setColorAt(i, colAbordo[i]);
+  });
+  g.add(carga);
   // Grúas de patio (RTG) a horcajadas de dos bloques.
   rtg(g, -60, -62, zM);
   rtg(g, 40, -108, zM);
