@@ -1,1 +1,5 @@
 CHANGELOG.md merge=union
+docs/APRENDIZAJES.md merge=union
+docs/ROADMAP.md merge=union
+docs/noche/cola.md merge=union
+docs/noche/consumo.md merge=union
