@@ -281,3 +281,33 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 /* Etiquetas de tema compactas: las 8 caben en una línea en ES y EN */
 .gal-chip-tema { padding: 4px 8px; gap: 5px; font-size: 12px; }
 .gal-temas { gap: 4px; }
+
+/* Inicio claro (pestaña «Escenarios»): un buscador grande, una fila de temas sin ceros, «Más filtros» plegado con
+   épocas de un clic, y una línea de estado que dice cuántos hay y para qué. */
+.gal-fila-buscar { gap: 8px; align-items: stretch; }
+.gal-buscar { font-size: 16px; padding: 12px 16px 12px 42px; background-position: 15px 50%; }
+.gal-mas {
+  font: inherit; font-size: 13px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--borde);
+  background: var(--panel); color: var(--texto); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.gal-mas[aria-expanded="true"] { border-color: var(--texto); }
+.gal-mas:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.gal-mas-n {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--acento); color: #fff;
+  font-size: 11px; font-weight: 700; display: inline-grid; place-items: center;
+}
+.gal-chip-tema[aria-pressed="true"], .gal-chip-opcion[aria-pressed="true"] {
+  background: var(--texto); border-color: var(--texto); color: var(--panel); font-weight: 600;
+}
+.gal-filtros[hidden] { display: none; }
+.gal-filtros { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel); }
+.gal-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.gal-grupo-nombre { width: 120px; color: var(--tenue); font-size: 12px; }
+.gal-chip-opcion { padding: 4px 9px; font-size: 12px; }
+.gal-estado { display: flex; align-items: baseline; gap: 14px; font-size: 14px; }
+.gal-estado[hidden] { display: none; }
+.gal-cuenta { margin: 0; color: var(--tenue); }
+.gal-cuenta strong { color: var(--texto); }
+.gal-cuenta q { color: var(--texto); font-weight: 600; }
+.gal-tarjeta mark { background: color-mix(in srgb, var(--acento) 26%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.gal-sugerencias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
