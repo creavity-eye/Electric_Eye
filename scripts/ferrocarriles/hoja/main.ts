@@ -30,6 +30,8 @@ const suelo = new THREE.MeshStandardMaterial({color: '#BDBAB4', roughness: 0.95}
 const AZ: Record<string, number> = {'trinchera-olive-mount-1830': 70, 'tunel-wapping-1829': 62, 'estacion-liverpool-road-1830': 210, 'puente-skerne-1825': 25};
 const LAT: Record<string, number> = {'trinchera-olive-mount-1830': 30, 'tunel-wapping-1829': 10, 'via-placas-1804': 25, 'via-vientre-pez-1825': 25, 'via-doble-cabeza-1840': 25};
 const EL: Record<string, number> = {'trinchera-olive-mount-1830': 30, 'tunel-wapping-1829': 14, 'via-placas-1804': 35, 'via-vientre-pez-1825': 35, 'via-doble-cabeza-1840': 35};
+// Trenes largos: la vista a 3/4 se acerca al morro (el lateral sigue mostrando la composición entera).
+const CERCA: Record<string, [number, number]> = {'tren-shinkansen-serie-0-1964': [0.32, 0.62], 'tren-tgv-sud-est-1981': [0.36, 0.55], 'tren-fuxing-cr400af-2017': [0.34, 0.6]};
 const celdas: {escena: THREE.Scene; camara: THREE.Camera; x: number; y: number}[] = [];
 const llamadas: Record<string, number> = {};
 
@@ -74,20 +76,20 @@ claves.forEach((clave, i) => {
   const contra = new THREE.DirectionalLight('#FFFFFF', 1.6);
   contra.position.set(c.x - R * 0.3, c.y + R * 2, c.z + R * 1.2);
   escena.add(clave3, clave3.target, relleno, contra, new THREE.HemisphereLight('#EEF2F8', '#8D8A84', 0.35));
-  const vista = (azG: number, elG: number) => {
+  const vista = (azG: number, elG: number, cerca?: [number, number]) => {
     const az = (azG * Math.PI) / 180;
     const el = (elG * Math.PI) / 180;
     const cam = new THREE.PerspectiveCamera(24, CW / CH, R * 0.01, R * 30);
     cam.up.set(0, 0, 1);
-    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8 * Number(q.get('zoom') ?? 1);
-    const foco = new THREE.Vector3(c.x - Number(q.get('foco') ?? 0) * R, c.y, c.z);
+    const d = (R / Math.sin((24 * Math.PI) / 360)) * 0.8 * (cerca?.[0] ?? Number(q.get('zoom') ?? 1));
+    const foco = new THREE.Vector3(c.x - (cerca?.[1] ?? Number(q.get('foco') ?? 0)) * R, c.y, c.z);
     cam.position.set(foco.x + d * Math.sin(az) * Math.cos(el), foco.y - d * Math.cos(az) * Math.cos(el), foco.z + d * Math.sin(el));
     cam.lookAt(foco);
     return cam;
   };
   const x = (i % PARES) * CW * 3;
   const y = Math.floor(i / PARES) * (CH + ROT);
-  celdas.push({escena, camara: vista(Number(q.get('az') ?? AZ[clave] ?? 35), Number(q.get('el') ?? EL[clave] ?? 18)), x, y});
+  celdas.push({escena, camara: vista(Number(q.get('az') ?? AZ[clave] ?? 35), Number(q.get('el') ?? EL[clave] ?? 18), CERCA[clave]), x, y});
   celdas.push({escena, camara: vista(clave.startsWith('estacion') ? 180 : 0, LAT[clave] ?? 4), x: x + CW, y});
   const img = document.createElement('img');
   img.className = 'ref';

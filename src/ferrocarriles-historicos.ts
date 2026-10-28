@@ -157,7 +157,7 @@ const texArenisca = () => lienzo('arenisca', 512, 512, [1, 1], (c, w, h) => {
   for (let y = 0; y < h; ) {
     const e = 6 + r() * 26;
     const k = 0.7 + r() * 0.35;
-    c.fillStyle = `rgb(${140 * k},${92 * k},${70 * k})`;
+    c.fillStyle = `rgb(${128 * k},${96 * k},${78 * k})`;
     c.fillRect(0, y, w, e);
     y += e;
   }
@@ -600,6 +600,58 @@ const planet = () => {
  * (1,37 m). Tal como se expone: con el avantrén y quitapiedras («pilot») de 1833, cabina de madera, faro, campana,
  * caldera forrada de madera, cúpula y silbato de latón. Proporciones sobre la foto del NMAH (enero de 2009).
  */
+/**
+ * Ténder del John Bull según la réplica del Smithsonian (foto de referencia): plataforma baja de madera sobre 4 ruedas,
+ * barandilla de montantes de hierro, depósito de agua de duelas de madera con aros detrás y la leña apilada delante.
+ * Largo ≈ 3,6 m y alturas medidos sobre la foto (±15 %), tomando de escala las motrices de 4 ft 6 in.
+ */
+const tenderJohnBull = (p: Pieza, y0: number) => {
+  const mad = M.madera('#6B4A2C');
+  const L = 3.6;
+  const r = 0.42;
+  p.caja(mad, 1.7, L, 0.2, [0, y0, r + 0.42]);
+  for (const s of [-1, 1]) {
+    p.caja(M.hierro(), 0.1, L, 0.26, [s * 0.8, y0, r + 0.2]);
+    for (const e of [-1, 1]) p.rueda(M.hierro(), M.hierroClaro(), r, [s * 0.74, y0 + e * 1.1, r], 10, 0.1);
+    for (let k = 0; k <= 6; k++) p.barra(M.hierro(), [s * 0.82, y0 - L / 2 + 0.1 + (k * (L - 0.2)) / 6, r + 0.52], [s * 0.82, y0 - L / 2 + 0.1 + (k * (L - 0.2)) / 6, r + 1.55], 0.022);
+    p.barra(M.hierro(), [s * 0.82, y0 - L / 2 + 0.1, r + 1.55], [s * 0.82, y0 + L / 2 - 0.1, r + 1.55], 0.022);
+  }
+  // Depósito de agua de duelas (dos barricas grandes, una por lado) con sus aros.
+  for (const s of [-1, 1]) {
+    p.torno(M.madera('#8A5A33'), [[0.36, 0], [0.42, 0.4], [0.36, 0.8]], [s * 0.4, y0 - 1.15, r + 0.52]);
+    for (const z of [0.12, 0.4, 0.68]) p.cil(M.hierro(), 0.405 - Math.abs(z - 0.4) * 0.15, 0.04, [s * 0.4, y0 - 1.15, r + 0.52 + z], 'z', 24);
+  }
+  // Leña: troncos cortos apilados a lo largo.
+  const az = azar(17);
+  for (let f = 0; f < 4; f++) for (let i = 0; i < 9 - f; i++)
+    p.cil(M.madera(az() < 0.5 ? '#7A5534' : '#5E4128'), 0.08, 1.9, [-0.62 + (i + f * 0.5) * 0.155, y0 + 0.45 + (az() - 0.5) * 0.1, r + 0.6 + f * 0.14], 'y', 8);
+  p.caja(M.hierro(), 0.3, 0.4, 0.12, [0, y0 + L / 2 + 0.15, r + 0.35]);
+};
+/**
+ * Ténder del DeWitt Clinton según la réplica del Henry Ford (foto de referencia): bastidor de madera pintado de amarillo con
+ * el tablero del nombre, dos barricas de agua de pie, techo plano de madera sobre montantes y 4 ruedas de radios algo menores
+ * que las motrices. Medidas sobre la foto (±15 %), con las ruedas de 4 ft 6 in de la locomotora como escala.
+ */
+const tenderDeWitt = (p: Pieza, y0: number) => {
+  const amar = M.pintura('#D8B95A', 0.6);
+  const mad = M.madera('#7A5A36');
+  const L = 2.9;
+  const r = 0.5;
+  p.caja(amar, 1.8, L, 0.42, [0, y0, r + 0.55]);
+  p.caja(mad, 1.84, L + 0.04, 0.06, [0, y0, r + 0.79]);
+  for (const s of [-1, 1]) {
+    p.caja(M.pintura('#E6D79A', 0.6), 0.02, L * 0.7, 0.24, [s * 0.91, y0, r + 0.55]);
+    for (const e of [-1, 1]) p.rueda(M.hierro(), M.hierroClaro(), r, [s * 0.8, y0 + e * 0.95, r], 12, 0.1);
+    for (const e of [-1, 0, 1]) p.barra(M.hierro(), [s * 0.86, y0 + e * (L / 2 - 0.08), r + 0.82], [s * 0.86, y0 + e * (L / 2 - 0.08), r + 2.35], 0.025);
+  }
+  p.caja(mad, 2.0, L + 0.2, 0.08, [0, y0, r + 2.4]);
+  p.caja(M.pintura('#C9A64A', 0.6), 2.04, L + 0.24, 0.1, [0, y0, r + 2.33]);
+  for (const e of [-1, 1]) {
+    p.torno(M.madera('#3A332C'), [[0.34, 0], [0.4, 0.45], [0.34, 0.9]], [0, y0 + e * 0.75, r + 0.82]);
+    for (const z of [0.12, 0.3, 0.6, 0.78]) p.cil(M.hierro(), 0.39 - Math.abs(z - 0.45) * 0.15, 0.035, [0, y0 + e * 0.75, r + 0.82 + z], 'z', 24);
+  }
+};
+
 const johnBull = () => {
   const p = new Pieza();
   const h = M.hierro();
@@ -631,7 +683,8 @@ const johnBull = () => {
   for (const s of [-1, 1]) for (const e of [-1, 1]) p.barra(M.madera('#7B5A36'), [s * 0.75, -0.95 + e * 0.5, 1.9], [s * 0.75, -0.95 + e * 0.5, 3.05], 0.04);
   p.caja(M.madera('#3E3A35'), 1.8, 1.3, 0.06, [0, -0.95, 3.08]);
   for (const s of [-1, 1]) p.barra(h, [s * 0.75, 1.5, 0.8], [s * 0.75, 0.4, 1.35], 0.1, 14);
-  return p.grupo(5.9, {tipo: 'locomotora'});
+  tenderJohnBull(p, -3.95);
+  return p.grupo(8.7, {tipo: 'locomotora'});
 };
 
 /**
@@ -661,7 +714,8 @@ const dewittClinton = () => {
     p.barra(M.hierroClaro(), [s * 0.66, 0.45, 0.95], [s * 0.9, 0.75 - 0.25, rr], 0.03);
   }
   p.caja(M.madera('#6E4B2D'), 1.4, 0.8, 0.06, [0, -1.25, 0.95]);
-  return p.grupo(3.6, {tipo: 'locomotora'});
+  tenderDeWitt(p, -3.25);
+  return p.grupo(6.4, {tipo: 'locomotora'});
 };
 
 /**
@@ -937,11 +991,27 @@ const oliveMount = () => {
   for (const s of [-1, 1]) {
     p.caja(M.arenisca(), 6, L, 21, [s * 9, 0, 10.5], [0, 0, 0], 8);
     p.caja(M.hierba(), 14, L, 0.3, [s * 13, 0, 21.15]);
+    // Matorral y hierba seca que cuelgan del borde y crecen en las repisas de la roca (como en la foto de 2014).
+    const v = azar(s > 0 ? 29 : 31);
+    for (let i = 0; i < 70; i++) {
+      const z = v() < 0.5 ? 19 + v() * 2.4 : 2 + v() * 17;
+      const rr = 0.4 + v() * (z > 19 ? 1.4 : 0.6);
+      p.add(v() < 0.55 ? M.pintura('#6E6A3A', 0.95) : M.pintura('#7A5A3C', 0.95), new THREE.DodecahedronGeometry(rr, 0), [s * (6.2 + rr * 0.3), -L / 2 + v() * L, z],
+        [v() * 3, v() * 3, v() * 3]);
+    }
+    for (let i = 0; i < 6; i++) {
+      const y = -L / 2 + 5 + v() * (L - 10);
+      p.cil(M.madera('#4A3A2C'), 0.12, 4, [s * (9 + v() * 6), y, 23.2], 'z', 6);
+      p.add(M.pintura('#4F5A2E', 0.95), new THREE.IcosahedronGeometry(1.8 + v(), 0), [s * (9 + v() * 6), y, 25.5 + v()]);
+    }
     // Pared de roca viva: bancos de arenisca que sobresalen de forma irregular (estratos horizontales).
     const r = azar(s > 0 ? 7 : 13);
     for (let z = 0.8; z < 20.5; z += 1.1 + r() * 1.4) for (let y = -L / 2; y < L / 2; y += 3 + r() * 6) {
-      const l = 2 + r() * 7;
-      p.caja(M.arenisca(), 0.3 + r() * 0.6, l, 0.6 + r() * 1.2, [s * (6 - r() * 0.3), y + l / 2, z], [0, 0, (r() - 0.5) * 0.04], 3);
+      // Bloques de roca rota (no tablas): poliedros achatados y medio hundidos en la pared, con la estratificación horizontal.
+      const l = 1.5 + r() * 4;
+      const g = new THREE.DodecahedronGeometry(1, 0);
+      g.scale(0.5 + r() * 0.7, l / 2, 0.5 + r() * 0.8);
+      p.add(M.arenisca(), g, [s * (6.1 - r() * 0.5), y + l / 2, z], [(r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.15]);
     }
   }
   p.caja(M.balasto(), 12, L, 0.25, [0, 0, -0.12]);
@@ -1231,11 +1301,12 @@ const shinkansen0 = () => {
     {y: 18.0, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
     {y: 20.2, w: 1.67, h: 3.3, z0: 0.62, n: 5},
     {y: 21.8, w: 1.6, h: 3.05, z0: 0.64, n: 4},
-    {y: 23.0, w: 1.5, h: 2.55, z0: 0.66, n: 3.3},
-    {y: 24.0, w: 1.36, h: 2.05, z0: 0.68, n: 2.9},
-    {y: 24.7, w: 1.08, h: 1.5, z0: 0.74, n: 2.5},
-    {y: 25.1, w: 0.6, h: 0.85, z0: 1.0, n: 2.2},
-    {y: 25.22, w: 0.1, h: 0.15, z0: 1.35, n: 2},
+    {y: 23.0, w: 1.55, h: 2.7, z0: 0.65, n: 3.4},
+    {y: 24.0, w: 1.46, h: 2.3, z0: 0.66, n: 3.0},
+    {y: 24.7, w: 1.3, h: 1.9, z0: 0.7, n: 2.6},
+    {y: 25.05, w: 1.0, h: 1.45, z0: 0.82, n: 2.3},
+    {y: 25.22, w: 0.55, h: 0.85, z0: 1.05, n: 2},
+    {y: 25.28, w: 0.1, h: 0.15, z0: 1.4, n: 2},
   ], y0, L, H, 10));
   // Coche intermedio.
   p.add(lib, casco([
@@ -1246,10 +1317,10 @@ const shinkansen0 = () => {
   ], y0, L, H, 4));
   fuelle(p, -0.2, 0.9, 2.9, 2.7);
   // Faro-cúpula del morro (la «nariz» translúcida), faros, rejilla y enganche bajo la tapa.
-  p.add(Mx.porcelana(), new THREE.SphereGeometry(0.2, 24, 16), [0, 25.2, 1.42]);
+  p.add(Mx.porcelana(), new THREE.SphereGeometry(0.24, 24, 16), [0, 25.22, 1.47]);
   for (const s of [-1, 1]) {
-    p.cil(Mx.cromo(), 0.13, 0.08, [s * 0.82, 24.7, 1.5], 'y', 20);
-    p.cil(Mx.faro(), 0.1, 0.09, [s * 0.82, 24.73, 1.5], 'y', 20);
+    p.cil(Mx.cromo(), 0.13, 0.08, [s * 0.78, 24.95, 1.55], 'y', 20);
+    p.cil(Mx.faro(), 0.1, 0.09, [s * 0.78, 24.98, 1.55], 'y', 20);
   }
   p.caja(Mx.negro(), 0.9, 0.3, 0.08, [0, 24.55, 1.05]);
   // Bogies, faldones bajo el bastidor y equipos.
@@ -1886,14 +1957,14 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     url_fuente: 'https://www.scienceandindustrymuseum.org.uk/', referencia: ref('planet.jpg', 'File:Planet Locomotive Replica - September 2012.jpg', 'CC BY 2.0', 'Brian Adamson'),
     sinonimos: ['planet']},
   'loco-john-bull-1831': {nombre: 'John Bull (1831)', nombre_en: 'John Bull (1831)', periodo: [1833, 1866],
-    tipo: 'locomotora', pais: 'USA', metros: [5.9, 2.0, 3.8], crear: johnBull,
-    fuente: 'Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); proporciones sobre la foto de referencia',
+    tipo: 'locomotora', pais: 'USA', metros: [8.7, 2.0, 3.8], crear: johnBull,
+    fuente: 'Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); ténder (leña y depósito de duelas) y proporciones medidos sobre la foto de referencia, ±15 %',
     url_fuente: 'https://americanhistory.si.edu/collections/search?edan_q=john%20bull%20locomotive',
     referencia: ref('john-bull.jpg', 'File:John Bull locomotive at the National Museum of American History in Washington, DC. - January 2009.jpg', 'CC BY 2.0', 'Kurt Raschke'),
     sinonimos: ['john bull']},
   'loco-dewitt-clinton-1831': {nombre: 'DeWitt Clinton (1831)', nombre_en: 'DeWitt Clinton (1831)', periodo: [1831, 1835],
-    tipo: 'locomotora', pais: 'USA', metros: [3.6, 1.9, 4.5], crear: dewittClinton,
-    fuente: 'The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia',
+    tipo: 'locomotora', pais: 'USA', metros: [6.4, 2.0, 4.5], crear: dewittClinton,
+    fuente: 'The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); ténder (barricas, techo) y proporciones medidos sobre la foto de referencia, ±15 %',
     url_fuente: 'https://www.thehenryford.org/', referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'),
     sinonimos: ['dewitt clinton', 'de witt clinton']},
   'loco-best-friend-1830': {nombre: 'Best Friend of Charleston (1830)', nombre_en: 'Best Friend of Charleston (1830)', periodo: [1830, 1831],
