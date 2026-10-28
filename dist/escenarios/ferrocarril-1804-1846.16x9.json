@@ -1,0 +1,1258 @@
+{
+ "version": 1,
+ "esquema": 2,
+ "id": "esc-ferrocarril-1804-1846-16x9",
+ "creado": "2026-10-14T03:00:00.000Z",
+ "nombre": "El nacimiento del ferrocarril · Horizontal",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 56,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es",
+  "archivo": 0.5,
+  "capaHistorica": {
+   "estilo": "politico"
+  }
+ },
+ "fuente": "Fronteras de 1815: historical-basemaps · GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+ "preset": null,
+ "marca": null,
+ "camara": [
+  {
+   "id": "k0",
+   "t": 0,
+   "centro": [
+    5,
+    50
+   ],
+   "zoom": 3.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k1",
+   "t": 5.99,
+   "centro": [
+    5,
+    50
+   ],
+   "zoom": 3.87,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k2",
+   "t": 6,
+   "centro": [
+    -3.37,
+    51.75
+   ],
+   "zoom": 8.24,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k3",
+   "t": 11.99,
+   "centro": [
+    -3.37,
+    51.75
+   ],
+   "zoom": 8.599,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k4",
+   "t": 12,
+   "centro": [
+    -1.5,
+    54.6
+   ],
+   "zoom": 8.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k5",
+   "t": 17.99,
+   "centro": [
+    -1.5,
+    54.6
+   ],
+   "zoom": 8.87,
+   "rumbo": -4.49,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k6",
+   "t": 18,
+   "centro": [
+    -2.6,
+    53.45
+   ],
+   "zoom": 8.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k7",
+   "t": 24.99,
+   "centro": [
+    -2.13793,
+    53.45
+   ],
+   "zoom": 8.66,
+   "rumbo": -2.1,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k8",
+   "t": 25,
+   "centro": [
+    -2.2,
+    53.4
+   ],
+   "zoom": 5.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k9",
+   "t": 28.99,
+   "centro": [
+    -2.2,
+    53.4
+   ],
+   "zoom": 5.78,
+   "rumbo": -2.99,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k10",
+   "t": 29,
+   "centro": [
+    -2.3,
+    53
+   ],
+   "zoom": 4.9,
+   "rumbo": 15,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k11",
+   "t": 32.99,
+   "centro": [
+    -2.3,
+    53
+   ],
+   "zoom": 5.08,
+   "rumbo": 12.01,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k12",
+   "t": 33,
+   "centro": [
+    -77.5,
+    38.5
+   ],
+   "zoom": 4.6,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k13",
+   "t": 40.99,
+   "centro": [
+    -77.5,
+    38.5
+   ],
+   "zoom": 4.96,
+   "rumbo": -5.99,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k14",
+   "t": 41,
+   "centro": [
+    11.5,
+    50.3
+   ],
+   "zoom": 6.2,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k15",
+   "t": 47.99,
+   "centro": [
+    11.59986,
+    50.3
+   ],
+   "zoom": 6.5,
+   "rumbo": -5.24,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  },
+  {
+   "id": "k16",
+   "t": 48,
+   "centro": [
+    -30,
+    47
+   ],
+   "zoom": 3.3,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false,
+   "corte": true
+  },
+  {
+   "id": "k17",
+   "t": 55,
+   "centro": [
+    -30,
+    47
+   ],
+   "zoom": 3,
+   "rumbo": 5.25,
+   "inclinacion": 58,
+   "curva": "lineal",
+   "vuelo": false
+  }
+ ],
+ "elementos": [
+  {
+   "id": "e015g",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "epoca",
+   "nombre": "Época 1815",
+   "anio": 1815,
+   "fundido": 1.5
+  },
+  {
+   "id": "e015h",
+   "desde": 0.4,
+   "hasta": 5.3,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "El nacimiento del ferrocarril",
+   "subtitulo": "1804–1846",
+   "posicion": "arriba",
+   "fundido": 0.4
+  },
+  {
+   "id": "e015i",
+   "desde": 0.4,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1815",
+   "texto": "1815",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015j",
+   "desde": 6,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1804",
+   "texto": "1804",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015k",
+   "desde": 12,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1825",
+   "texto": "1825",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015l",
+   "desde": 18,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1829–1830",
+   "texto": "1829–1830",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015m",
+   "desde": 25,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1838",
+   "texto": "1838",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015n",
+   "desde": 29,
+   "hasta": 33,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1846",
+   "texto": "1846",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015o",
+   "desde": 33,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1830–1846",
+   "texto": "1830–1846",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015p",
+   "desde": 41,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1835–1839",
+   "texto": "1835–1839",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015q",
+   "desde": 48,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "fecha",
+   "nombre": "Fecha 1846",
+   "texto": "1846",
+   "fundido": 0.25
+  },
+  {
+   "id": "e015r",
+   "desde": 1.2,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "e015s",
+   "desde": 1,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Reino Unido",
+   "iso": "Reino Unido",
+   "color": "#1F4B8E",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e015t",
+   "desde": 1.3,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Francia",
+   "iso": "Francia",
+   "color": "#9A9084",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Francia"
+  },
+  {
+   "id": "e015u",
+   "desde": 1.6,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Prusia",
+   "iso": "Prusia",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e015v",
+   "desde": 1.66,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Baviera",
+   "iso": "Baviera",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e015w",
+   "desde": 1.72,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Sajonia",
+   "iso": "Sajonia",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e015x",
+   "desde": 1.78,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Hannover",
+   "iso": "Hannover",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e015y",
+   "desde": 1.84,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Wurtemberg",
+   "iso": "Wurtemberg",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e015z",
+   "desde": 1.9,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Baden",
+   "iso": "Baden",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e0160",
+   "desde": 2,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Congreso de Viena · 1815",
+   "en": [
+    16.37,
+    48.21
+   ],
+   "texto": "Congreso de Viena · 1815",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0161",
+   "desde": 2.4,
+   "hasta": 6,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Waterloo",
+   "en": [
+    4.41,
+    50.68
+   ],
+   "texto": "Waterloo",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0162",
+   "desde": 6.4,
+   "hasta": 10.8,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Penydarren",
+   "en": [
+    -3.37,
+    51.75
+   ],
+   "texto": "Penydarren",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e0163",
+   "desde": 6.8,
+   "hasta": 12,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Locomotora de Penydarren (Trevithick, 1804)",
+   "en": [
+    -3.3,
+    51.7
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-penydarren-1804",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 200,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e0164",
+   "desde": 7.2,
+   "hasta": 11.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "21 feb. 1804 · Trevithick",
+   "en": [
+    -3.37,
+    51.62
+   ],
+   "texto": "21 feb. 1804 · Trevithick",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0165",
+   "desde": 12.2,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1825
+   },
+   "estilo": {
+    "grosor": 4
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e0166",
+   "desde": 12.8,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Locomotion No. 1 (1825)",
+   "en": [
+    -1.43,
+    54.62
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-locomotion-1825",
+   "fondo": "color",
+   "tamano": 2.2,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 120,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e0167",
+   "desde": 13.4,
+   "hasta": 18,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Puente del Skerne (1825)",
+   "en": [
+    -1.548,
+    54.53
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "puente-skerne-1825",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 30,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e0168",
+   "desde": 13.2,
+   "hasta": 17.6,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "27 sept. 1825",
+   "en": [
+    -1.45,
+    54.43
+   ],
+   "texto": "27 sept. 1825",
+   "tamano": 18,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e0169",
+   "desde": 18.2,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1830
+   },
+   "estilo": {
+    "grosor": 4
+   },
+   "revela": 2,
+   "direccion": 90,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016a",
+   "desde": 18.6,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Rocket (Stephenson, 1829)",
+   "en": [
+    -2.79,
+    53.47
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-rocket-1829",
+   "fondo": "color",
+   "tamano": 2.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 100,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016b",
+   "desde": 19,
+   "hasta": 23.4,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Rainhill · oct. 1829",
+   "en": [
+    -2.79,
+    53.36
+   ],
+   "texto": "Rainhill · oct. 1829",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e016c",
+   "desde": 20.4,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Viaducto de Sankey (1830)",
+   "en": [
+    -2.651,
+    53.447
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "viaducto-sankey-1830",
+   "fondo": "color",
+   "tamano": 0.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 95,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016d",
+   "desde": 21,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Estación de Liverpool Road (Mánchester, 1830)",
+   "en": [
+    -2.255,
+    53.477
+   ],
+   "texto": "",
+   "color": "#1F4B8E",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "estacion-liverpool-road-1830",
+   "fondo": "color",
+   "tamano": 0.9,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 0,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016e",
+   "desde": 21.4,
+   "hasta": 25,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Liverpool–Mánchester · 1830",
+   "en": [
+    -2.4,
+    53.55
+   ],
+   "texto": "Liverpool–Mánchester · 1830",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e016f",
+   "desde": 25.2,
+   "hasta": 29,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1838,
+    "categorias": [
+     "GBR"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 2,
+   "direccion": 180,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016g",
+   "desde": 29,
+   "hasta": 33,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1846,
+    "categorias": [
+     "GBR"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 2,
+   "direccion": 180,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016h",
+   "desde": 29.6,
+   "hasta": 33,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Gauge Act · 1846",
+   "en": [
+    -6.2,
+    51.4
+   ],
+   "texto": "Gauge Act · 1846",
+   "tamano": 16,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "e016i",
+   "desde": 33.2,
+   "hasta": 36,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1835,
+    "categorias": [
+     "USA"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1.6,
+   "direccion": 270,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016j",
+   "desde": 36,
+   "hasta": 38.5,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1840,
+    "categorias": [
+     "USA"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1.6,
+   "direccion": 270,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016k",
+   "desde": 38.5,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1846,
+    "categorias": [
+     "USA"
+    ]
+   },
+   "estilo": {
+    "grosor": 3
+   },
+   "revela": 1.6,
+   "direccion": 270,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016l",
+   "desde": 33.6,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Best Friend of Charleston (1830)",
+   "en": [
+    -79.93,
+    32.78
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-best-friend-1830",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 290,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016m",
+   "desde": 34.2,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "DeWitt Clinton (1831)",
+   "en": [
+    -73.9,
+    42.75
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-dewitt-clinton-1831",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 290,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016n",
+   "desde": 34.8,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "John Bull (1831)",
+   "en": [
+    -74.5,
+    40.3
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-john-bull-1831",
+   "fondo": "color",
+   "tamano": 1.6,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 230,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016o",
+   "desde": 35.6,
+   "hasta": 41,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Viaducto Thomas (B&O, 1835)",
+   "en": [
+    -76.712,
+    39.222
+   ],
+   "texto": "",
+   "color": "#4F7DBA",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "viaducto-thomas-1835",
+   "fondo": "color",
+   "tamano": 1.4,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60,
+   "bando": "Reino Unido"
+  },
+  {
+   "id": "e016p",
+   "desde": 41.2,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Baviera",
+   "iso": "Baviera",
+   "color": "#E29D64",
+   "opacidad": 0.35,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e016q",
+   "desde": 41.3,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Sajonia",
+   "iso": "Sajonia",
+   "color": "#E29D64",
+   "opacidad": 0.35,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e016r",
+   "desde": 41.4,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "pais",
+   "nombre": "Prusia",
+   "iso": "Prusia",
+   "color": "#E29D64",
+   "opacidad": 0.35,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6,
+   "epoca": 1815,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e016s",
+   "desde": 41.6,
+   "hasta": 46,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Núremberg–Fürth · 7 dic. 1835",
+   "en": [
+    11.08,
+    49.45
+   ],
+   "texto": "Núremberg–Fürth · 7 dic. 1835",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e016t",
+   "desde": 42,
+   "hasta": 48,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Adler (Núremberg–Fürth, 1835)",
+   "en": [
+    10.6,
+    49.7
+   ],
+   "texto": "",
+   "color": "#E29D64",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "loco-adler-1835",
+   "fondo": "color",
+   "tamano": 1.8,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 250,
+   "bando": "Estados alemanes"
+  },
+  {
+   "id": "e016u",
+   "desde": 43,
+   "hasta": 47.4,
+   "oculto": false,
+   "tipo": "pin",
+   "nombre": "Leipzig–Dresde · 1839",
+   "en": [
+    12.37,
+    51.34
+   ],
+   "texto": "Leipzig–Dresde · 1839",
+   "color": "#DD2736",
+   "estilo": "punto",
+   "etiqueta": "papel",
+   "fundido": 0.3
+  },
+  {
+   "id": "e016v",
+   "desde": 48,
+   "hasta": 55,
+   "oculto": false,
+   "tipo": "capa",
+   "nombre": "Ferrocarriles 1825–1846 (por año de apertura)",
+   "capa": "ferrocarriles-1825-1846",
+   "color": "#3B2416",
+   "opacidad": 1,
+   "filtro": {
+    "hasta": 1846
+   },
+   "estilo": {
+    "grosor": 4.5
+   },
+   "revela": 0,
+   "direccion": 90,
+   "credito": "GB: UKDS 852991 · EE. UU.: J. Atack, CC BY / cita",
+   "fundido": 0.6
+  },
+  {
+   "id": "e016w",
+   "desde": 49.5,
+   "hasta": 54.6,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "1846",
+   "subtitulo": "Gran Bretaña fija su ancho de vía por ley",
+   "posicion": "abajo",
+   "fundido": 0.4
+  }
+ ],
+ "narracion": [
+  {
+   "desde": 0,
+   "hasta": 6,
+   "texto": "1815: tras Waterloo, el Congreso de Viena reordena Europa. Mil ochocientos quince. Napoleón cae en Waterloo y el Congreso de Viena reordena Europa. Gran Bretaña sale como primera potencia."
+  },
+  {
+   "desde": 6,
+   "hasta": 12,
+   "texto": "1804: la locomotora de Trevithick en Penydarren (Gales). Pero todo empezó antes: en 1804, en Gales, Trevithick hace rodar la primera locomotora sobre raíles."
+  },
+  {
+   "desde": 12,
+   "hasta": 18,
+   "texto": "1825: Stockton–Darlington. En 1825 abre el Stockton–Darlington, con la Locomotion de Stephenson."
+  },
+  {
+   "desde": 18,
+   "hasta": 25,
+   "texto": "1829: Rainhill. 1830: Liverpool–Manchester. En 1829 la Rocket gana las pruebas de Rainhill. Un año después abre el Liverpool–Manchester, el primer ferrocarril de pasajeros con locomotoras."
+  },
+  {
+   "desde": 25,
+   "hasta": 29,
+   "texto": "1837–1838: Grand Junction y Londres–Birmingham. En pocos años, las líneas unen Londres, Birmingham y Mánchester."
+  },
+  {
+   "desde": 29,
+   "hasta": 33,
+   "texto": "1846: Bristol, Brighton, Dover, Escocia; Gauge Act. En 1846 llegan a Bristol, Dover y Escocia, y una ley fija el ancho de vía."
+  },
+  {
+   "desde": 33,
+   "hasta": 41,
+   "texto": "Estados Unidos, 1830–1846. Al otro lado del Atlántico, Estados Unidos copia y adapta: Best Friend, DeWitt Clinton, John Bull. En 1846 su red ya es la más larga."
+  },
+  {
+   "desde": 41,
+   "hasta": 48,
+   "texto": "Estados alemanes: Núremberg–Fürth (1835), Leipzig–Dresde (1839). En los Estados alemanes, el Adler une Núremberg y Fürth en 1835; en 1839, Leipzig y Dresde. Una potencia empieza a formarse sobre raíles."
+  },
+  {
+   "desde": 48,
+   "hasta": 55,
+   "texto": "1846: dos redes con datos libres, un continente sin ellos. En 1846 el ferrocarril ya ha cambiado la geografía de dos países. Y apenas empieza."
+  }
+ ]
+}
