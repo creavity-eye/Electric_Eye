@@ -3,7 +3,7 @@
 // inglés. Además, búsquedas reales: «ferrocarril», «railway», «1846», «iran» sin tilde, «waterloo», «chips».
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-galeria-temas.mjs
 import {readFileSync} from 'node:fs';
-import {FILTROS_VACIOS, coincide, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar} from '../src/galeria-catalogo.ts';
+import {EPOCAS, FILTROS_VACIOS, buscar, coincide, rangosResaltado, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar} from '../src/galeria-catalogo.ts';
 
 const leer = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const {temas, colecciones} = leer('public/escenarios/temas.json');
@@ -46,6 +46,63 @@ debe('216 a. C.', ['cannas']);
 debe('', ['ferrocarril-1804-1846'], {tema: 'ferrocarriles', desde: 1800, hasta: 1850, formato: 'v', idioma: 'en'});
 if (filtrar(fichas, {...FILTROS_VACIOS, desde: 1800, hasta: 1850}).some((f) => f.id === 'mundo-2026')) fallos.push('filtro 1800–1850 deja pasar mundo-2026');
 if (coincide(fichas.find((f) => f.id === 'iran'), 'ferrocarril')) fallos.push('«ferrocarril» coincide con iran');
+// Orden: el primer resultado de búsquedas típicas (ES y EN, sinónimos y erratas).
+const primero = (texto, esperado) => {
+  const r = buscar(fichas, {...FILTROS_VACIOS, texto}).map((x) => x.ficha.id);
+  const ok = Array.isArray(esperado) ? esperado.includes(r[0]) : r[0] === esperado;
+  if (!ok) fallos.push(`buscar «${texto}»: primero ${r[0] ?? 'nada'}, se esperaba ${esperado} (${r.slice(0, 4).join(', ')})`);
+  return r;
+};
+const fer = ['ferrocarril-1804-1846', 'ferrocarril-1825-hoy'];
+for (const q of ['ferrocarril', 'railway', 'tren', 'train', 'trenes', 'ferrocaril', 'railwya', 'rail']) {
+  const r = primero(q, fer);
+  if (!fer.every((id) => r.slice(0, 2).includes(id))) fallos.push(`«${q}»: los dos del ferrocarril no van primeros (${r.slice(0, 3).join(', ')})`);
+}
+primero('chips', 'semiconductores');
+primero('semiconductors', 'semiconductores');
+primero('semiconductres', 'semiconductores');
+primero('waterloo', 'waterloo');
+primero('watrloo', 'waterloo');
+primero('iran', 'iran');
+primero('cannas', 'cannas');
+primero('El nacimiento del ferrocarril', 'ferrocarril-1804-1846');
+for (const q of ['ww2', 'segunda guerra mundial', 'second world war']) {
+  const a = buscar(fichas, {...FILTROS_VACIOS, texto: q}).map((x) => x.ficha.id);
+  const b = buscar(fichas, {...FILTROS_VACIOS, texto: 'segunda guerra mundial'}).map((x) => x.ficha.id);
+  if (b.length && a.join() !== b.join()) fallos.push(`«${q}» no da lo mismo que «segunda guerra mundial»`);
+}
+// Precisión: lo que no tiene nada que ver no sale.
+for (const [q, id] of [['tren', 'iran'], ['chips', 'waterloo'], ['railway', 'semiconductores'], ['waterloo', 'mundo-2026']]) {
+  if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).some((x) => x.ficha.id === id)) fallos.push(`«${q}» devuelve ${id}`);
+}
+// Precisión estricta: estas búsquedas dan exactamente estas piezas (sin «1914» por «trenches», «ships» por «chips» ni
+// «fuente» por «frente»). Si una pieza nueva menciona de verdad la palabra, se añade aquí y sale resaltada.
+const exactos = {
+  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['semiconductores'], semiconductors: ['semiconductores'],
+  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota'],
+};
+for (const [q, ids] of Object.entries(exactos)) {
+  const r = buscar(fichas, {...FILTROS_VACIOS, texto: q}).map((x) => x.ficha.id).sort();
+  if (r.join() !== [...ids].sort().join()) fallos.push(`«${q}» debe dar solo ${ids.join(', ')} (da ${r.join(', ')})`);
+}
+for (const q of ['frente', 'front']) if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).some((x) => x.terminos.includes('fuente'))) fallos.push(`«${q}» trae «fuente»`);
+// Cada término resaltado aparece de verdad en el texto visible de la pieza.
+for (const q of ['railway', 'tren', 'chips', 'cold war', 'china']) for (const r of buscar(fichas, {...FILTROS_VACIOS, texto: q})) {
+  const visible = [r.ficha.titulo.es, r.ficha.titulo.en, r.ficha.subtitulo.es, r.ficha.subtitulo.en, r.ficha.lugar.es, r.ficha.lugar.en].join(' ');
+  if (r.ficha.clase === 'escenario' && !r.terminos.some((t) => rangosResaltado(visible, [t]).length) && !/^\d/.test(q)) {
+    // Coincide solo en el resumen/tema: aceptable si el término está en ese texto real.
+    if (!r.terminos.every((t) => r.ficha.indice.includes(t))) fallos.push(`«${q}» → ${r.ficha.id}: término invisible`);
+  }
+}
+// Estado vacío: una búsqueda sin sentido no devuelve nada.
+for (const q of ['xqzwv', 'zzzz qqq']) if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).length) fallos.push(`«${q}» debería dar 0`);
+// Resaltado: tramos del título original (con tildes).
+const rr = rangosResaltado('El nacimiento del Ferrocarril', ['ferrocarril']);
+if (JSON.stringify(rr) !== '[[18,29]]') fallos.push(`resaltado mal: ${JSON.stringify(rr)}`);
+if (JSON.stringify(rangosResaltado('Irán', ['iran'])) !== '[[0,4]]') fallos.push('resaltado con tilde mal');
+// Épocas de un clic: cada pieza cae en alguna, y ninguna época queda vacía de forma inesperada.
+for (const f of fichas) if (!EPOCAS.some((e) => f.era.hasta >= e.desde && f.era.desde <= e.hasta)) fallos.push(`${f.id}: fuera de toda época`);
+if (!filtrar(fichas, {...FILTROS_VACIOS, ...EPOCAS.find((e) => e.id === 's19')}).some((f) => f.id === 'ferrocarril-1804-1846')) fallos.push('1800–1914 sin ferrocarril');
 console.log(`${fichas.length} fichas, ${temas.length} temas.`);
 if (fallos.length) {
   console.log(`FALLA:\n  - ${fallos.join('\n  - ')}`);

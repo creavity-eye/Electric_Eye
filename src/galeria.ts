@@ -14,7 +14,7 @@ import {reloj, type Trabajo} from './encargos';
 import {idiomaActual} from './i18n';
 import {normalizar, nuevoId, type Proyecto} from './proyecto';
 import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
-import {FILTROS_VACIOS, HITOS_ERA, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar, textoEra,
+import {EPOCAS, FILTROS_VACIOS, buscar, epocaDe, rangosResaltado, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar, textoEra,
   type Ficha, type Filtros, type Lengua, type Tema} from './galeria-catalogo';
 
 export type Formato = 'h' | 'v';
@@ -437,7 +437,7 @@ export const iniciarGaleria = (o: Opciones) => {
       const h = crear('img', 'gal-mini-h');
       h.alt = '';
       h.decoding = 'async';
-      h.loading = 'lazy';
+      h.loading = 'eager'; // 33 piezas: con lazy, las miniaturas de una búsqueda a veces no llegaban a pedirse
       h.addEventListener('load', () => caja.classList.remove('sin-foto'));
       h.addEventListener('error', () => h.remove());
       h.src = new URL(src, document.baseURI).href;
@@ -446,11 +446,12 @@ export const iniciarGaleria = (o: Opciones) => {
     if (f.clase === 'escenario' && e) {
       const v = crear('img', 'gal-mini-v');
       v.alt = '';
-      v.loading = 'lazy';
+      v.loading = 'eager';
       v.addEventListener('load', () => v.classList.add('cargada'));
       v.addEventListener('error', () => v.remove());
       v.src = new URL(e.miniatura.v, document.baseURI).href;
-      caja.append(v, crear('span', 'gal-num', nn(e.numero)), crear('span', 'gal-dur', reloj(e.duracion)));
+      // Sin número ni duración encima: tapaban el texto que trae la miniatura; la duración ya va en la ficha.
+      caja.append(v);
     } else {
       const clase = {cadena: T('Cadena de valor', 'Supply chain'), batalla: T('Batalla', 'Battle'), coleccion: T('Colección', 'Collection'),
         escenario: ''}[f.clase];
@@ -474,7 +475,18 @@ export const iniciarGaleria = (o: Opciones) => {
     return chips;
   };
 
-  const tarjeta = (f: Ficha) => {
+  /** Texto con los tramos encontrados en <mark> (lo que coincidió con la búsqueda). */
+  const resaltado = (etiqueta: keyof HTMLElementTagNameMap, clase: string, texto: string, terminos: string[]) => {
+    const el = crear(etiqueta, clase);
+    let i = 0;
+    for (const [a, b] of rangosResaltado(texto, terminos)) {
+      el.append(texto.slice(i, a), crear('mark', '', texto.slice(a, b)));
+      i = b;
+    }
+    el.append(texto.slice(i));
+    return el;
+  };
+  const tarjeta = (f: Ficha, terminos: string[] = []) => {
     const art = crear('article', 'gal-tarjeta');
     art.dataset.id = f.id;
     art.dataset.clase = f.clase;
@@ -484,9 +496,9 @@ export const iniciarGaleria = (o: Opciones) => {
     art.setAttribute('aria-label', `${f.titulo[L()]} · ${textoEra(f.era, L())} · ${f.lugar[L()]}`);
     const cuerpo = crear('div', 'gal-cuerpo');
     const meta = crear('p', 'gal-meta');
-    meta.append(crear('span', 'gal-era', textoEra(f.era, L())), crear('span', 'gal-lugar', f.lugar[L()]));
-    const sub = crear('p', 'gal-tesis', f.subtitulo[L()]);
-    cuerpo.append(meta, crear('h3', '', f.titulo[L()]), sub, etiquetasFicha(f));
+    meta.append(crear('span', 'gal-era', textoEra(f.era, L())), resaltado('span', 'gal-lugar', f.lugar[L()], terminos));
+    const sub = resaltado('p', 'gal-tesis', f.subtitulo[L()], terminos);
+    cuerpo.append(meta, resaltado('h3', '', f.titulo[L()], terminos), sub, etiquetasFicha(f));
     art.append(miniatura(f), cuerpo);
     const abrir = () => {
       volverFoco = art;
@@ -627,43 +639,66 @@ export const iniciarGaleria = (o: Opciones) => {
   buscador.autocomplete = 'off';
   buscador.spellcheck = false;
   buscador.value = filtros.texto;
-  const selDesde = crear('select', 'gal-sel');
-  const selHasta = crear('select', 'gal-sel');
-  const selFormato = crear('select', 'gal-sel');
-  const selIdioma = crear('select', 'gal-sel');
-  const cuentaResultados = crear('span', 'gal-cuenta');
+  const cuentaResultados = crear('p', 'gal-cuenta');
   cuentaResultados.setAttribute('aria-live', 'polite');
   const limpiar = botonDe('', 'gal-enlace gal-limpiar');
   const chipsTemas = crear('div', 'gal-temas');
   chipsTemas.setAttribute('role', 'group');
-  const etiquetado = (texto: string, control: HTMLElement) => {
-    const l = crear('label', 'gal-campo');
-    l.append(crear('span', '', texto), control);
-    return l;
-  };
-  const opciones = (sel: HTMLSelectElement, lista: [string, string][], valor: string) => {
-    sel.replaceChildren(...lista.map(([v, t]) => {
-      const op = crear('option', '', t);
-      op.value = v;
-      return op;
-    }));
-    sel.value = valor;
-  };
+  // «Más filtros»: época, formato e idioma, plegados; se abren solos si alguno está puesto.
+  const botonMas = botonDe('', 'gal-mas');
+  botonMas.setAttribute('aria-controls', 'gal-mas-filtros');
   const filaFiltros = crear('div', 'gal-filtros');
+  filaFiltros.id = 'gal-mas-filtros';
+  let masAbierto = false;
+  const extrasActivos = () => (epocaDe(filtros) || filtros.desde !== FILTROS_VACIOS.desde || filtros.hasta !== FILTROS_VACIOS.hasta ? 1 : 0) +
+    (filtros.formato ? 1 : 0) + (filtros.idioma ? 1 : 0);
+  /** Grupo de botones de una sola elección (época, formato, idioma). */
+  const grupo = (nombre: string, lista: [string, string][], actual: string, elegir: (v: string) => void) => {
+    const g = crear('div', 'gal-grupo');
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', nombre);
+    g.append(crear('span', 'gal-grupo-nombre', nombre));
+    for (const [v, t] of lista) {
+      const b = botonDe(t, 'gal-chip gal-chip-opcion');
+      b.setAttribute('aria-pressed', String(actual === v));
+      b.addEventListener('click', () => {
+        elegir(v);
+        filaFiltros.querySelector<HTMLElement>(`[aria-label="${nombre}"] [aria-pressed="true"]`)?.focus();
+      });
+      g.append(b);
+    }
+    return g;
+  };
   const pintarHerramientas = () => {
-    buscador.placeholder = T('Buscar por título, lugar, tema o año (p. ej. «ferrocarril», «1846», «Ormuz»)…',
-      'Search by title, place, theme or year (e.g. “railway”, “1846”, “Hormuz”)…');
-    buscador.setAttribute('aria-label', T('Buscar en la galería', 'Search the gallery'));
-    const hitos = HITOS_ERA.map((h): [string, string] => [String(h.anio), en() ? h.en : h.es]);
-    opciones(selDesde, hitos.slice(0, -1), String(filtros.desde));
-    opciones(selHasta, hitos.slice(1), String(filtros.hasta));
-    opciones(selFormato, [['', T('Todos', 'All')], ['h', '▭ 16:9'], ['v', '▯ 9:16']], filtros.formato);
-    opciones(selIdioma, [['', T('Todos', 'All')], ['es', 'ES · Español'], ['en', 'EN · English']].map(([v, t]) => [v, v === 'es' && en() ? 'ES · Spanish' : t]) as [string, string][], filtros.idioma);
+    buscador.placeholder = T('Busca un tema, lugar o año: «tren», «Irán», «1846», «Guerra Fría»…',
+      'Search a topic, place or year: “railway”, “Iran”, “1846”, “Cold War”…');
+    buscador.setAttribute('aria-label', T('Buscar escenarios', 'Search scenarios'));
     chipsTemas.setAttribute('aria-label', T('Temas', 'Themes'));
     limpiar.textContent = T('Quitar filtros', 'Clear filters');
-    filaFiltros.replaceChildren(etiquetado(T('Desde', 'From'), selDesde), etiquetado(T('Hasta', 'To'), selHasta),
-      etiquetado(T('Formato', 'Format'), selFormato), etiquetado(T('Idioma', 'Language'), selIdioma), cuentaResultados, limpiar);
+    const n = extrasActivos();
+    if (n) masAbierto = true;
+    botonMas.textContent = T('Más filtros', 'More filters');
+    if (n) botonMas.append(crear('span', 'gal-mas-n', String(n)));
+    botonMas.setAttribute('aria-expanded', String(masAbierto));
+    filaFiltros.hidden = !masAbierto;
+    const ep = epocaDe(filtros) || (filtros.desde === FILTROS_VACIOS.desde && filtros.hasta === FILTROS_VACIOS.hasta ? '' : 'otra');
+    filaFiltros.replaceChildren(
+      // Solo las épocas que darían algo con lo demás puesto (sin callejones sin salida).
+      grupo(T('Época', 'Period'), [['', T('Todas', 'Any')], ...EPOCAS
+        .filter((e) => e.id === ep || buscar(todas(), {...filtros, desde: e.desde, hasta: e.hasta}).length)
+        .map((e): [string, string] => [e.id, en() ? e.en : e.es])], ep, (v) => {
+        const e = EPOCAS.find((x) => x.id === v);
+        cambiar({desde: e?.desde ?? FILTROS_VACIOS.desde, hasta: e?.hasta ?? FILTROS_VACIOS.hasta});
+      }),
+      grupo(T('Formato', 'Format'), [['', T('Todos', 'All')], ['h', '▭ 16:9'], ['v', '▯ 9:16']], filtros.formato,
+        (v) => cambiar({formato: v as Filtros['formato']})),
+      grupo(T('Idioma del vídeo', 'Video language'), [['', T('Todos', 'All')], ['es', T('Español', 'Spanish')], ['en', T('Inglés', 'English')]],
+        filtros.idioma, (v) => cambiar({idioma: v as Filtros['idioma']})));
   };
+  botonMas.addEventListener('click', () => {
+    masAbierto = !masAbierto;
+    pintarHerramientas();
+  });
   const cambiar = (parcial: Partial<Filtros>) => {
     filtros = {...filtros, ...parcial};
     if (filtros.desde > filtros.hasta) filtros = parcial.desde != null ? {...filtros, hasta: filtros.desde} : {...filtros, desde: filtros.hasta};
@@ -672,12 +707,9 @@ export const iniciarGaleria = (o: Opciones) => {
   };
   buscador.addEventListener('input', () => cambiar({texto: buscador.value}));
 
-  selDesde.addEventListener('change', () => cambiar({desde: Number(selDesde.value)}));
-  selHasta.addEventListener('change', () => cambiar({hasta: Number(selHasta.value)}));
-  selFormato.addEventListener('change', () => cambiar({formato: selFormato.value as Filtros['formato']}));
-  selIdioma.addEventListener('change', () => cambiar({idioma: selIdioma.value as Filtros['idioma']}));
   limpiar.addEventListener('click', () => {
     buscador.value = '';
+    masAbierto = false;
     cambiar({...FILTROS_VACIOS});
     buscador.focus();
   });
@@ -730,16 +762,18 @@ export const iniciarGaleria = (o: Opciones) => {
     }
   };
   const filaBuscar = crear('div', 'gal-fila-buscar');
-  filaBuscar.append(buscador);
-  herramientas.append(filaBuscar, chipsTemas, filaFiltros);
+  filaBuscar.append(buscador, botonMas);
+  const filaEstado = crear('div', 'gal-estado');
+  filaEstado.append(cuentaResultados, limpiar);
+  herramientas.append(filaBuscar, chipsTemas, filaFiltros, filaEstado);
 
   let pintadoEn = '';
   const pintarGaleria = () => {
     capaGaleria.dataset.noTraducir = '';
     pintadoEn = L();
     titulo.textContent = T('Escenarios', 'Scenarios');
-    subtitulo.textContent = T('Piezas listas, con sus fuentes, ordenadas por tema. Busca, filtra y abre la ficha de cada una.',
-      'Ready-made pieces, with their sources, sorted by theme. Search, filter and open each one’s details.');
+    subtitulo.textContent = T('Piezas listas y con fuentes. Busca o elige un tema y abre la que quieras.',
+      'Ready-made, sourced pieces. Search or pick a theme, then open the one you want.');
     botonTodos.textContent = tituloRenderTodos();
     botonTodos.title = T('Encarga todos los escenarios en los formatos elegidos; antes te digo cuánto tardará',
       'Queues every scenario in the chosen formats; shows the estimated time first');
@@ -752,15 +786,19 @@ export const iniciarGaleria = (o: Opciones) => {
       return;
     }
     const lista = todas();
-    const sinTema = {...filtros, tema: ''};
-    const visibles = filtrar(lista, filtros);
-    // Chips de tema con su cuenta (con los demás filtros aplicados).
-    const base = filtrar(lista, sinTema);
-    const chip = (id: string, texto: string, n: number) => {
+    const resultados = buscar(lista, filtros);
+    const visibles = resultados.map((r) => r.ficha);
+    const texto = filtros.texto.trim();
+    const filtrado = !!(texto || filtros.tema || extrasActivos());
+    // Temas: una sola fila; los que no tienen nada con lo buscado se ocultan (sin «0» que parezca un botón roto).
+    // La cifra solo aparece cuando hay búsqueda o filtros: es lo que te encontrarías al pulsar.
+    const base = buscar(lista, {...filtros, tema: ''}).map((r) => r.ficha);
+    const chip = (id: string, nombre: string, n: number) => {
       const b = botonDe('', 'gal-chip gal-chip-tema');
-      b.append(texto, crear('span', 'gal-chip-n', String(n)));
+      b.append(nombre);
+      if (filtrado && id) b.append(crear('span', 'gal-chip-n', String(n)));
       b.setAttribute('aria-pressed', String(filtros.tema === id));
-      b.disabled = !n && filtros.tema !== id;
+      if (filtrado && id) b.setAttribute('aria-label', `${nombre}: ${n}`);
       b.addEventListener('click', () => {
         cambiar({tema: filtros.tema === id ? '' : id});
         (chipsTemas.querySelector('[aria-pressed="true"]') as HTMLElement | null ?? chipsTemas.querySelector('button') as HTMLElement | null)?.focus();
@@ -768,21 +806,57 @@ export const iniciarGaleria = (o: Opciones) => {
       return b;
     };
     chipsTemas.replaceChildren(chip('', T('Todos', 'All'), base.length),
-      ...temas.map((t) => chip(t.id, en() ? t.en : t.es, base.filter((f) => f.tema === t.id).length)));
-    const filtrado = filtros.texto || filtros.tema || filtros.formato || filtros.idioma || filtros.desde !== FILTROS_VACIOS.desde || filtros.hasta !== FILTROS_VACIOS.hasta;
-    cuentaResultados.textContent = T(`${visibles.length} de ${lista.length}`, `${visibles.length} of ${lista.length}`);
-    limpiar.hidden = !filtrado;
+      ...temas.map((t) => [t, base.filter((f) => f.tema === t.id).length] as const)
+        .filter(([t, n]) => n || filtros.tema === t.id).map(([t, n]) => chip(t.id, en() ? t.en : t.es, n)));
+    // Recuento claro: «2 resultados para «tren»», y lo que filtra además, en palabras.
+    const nombreTema = temas.find((t) => t.id === filtros.tema);
+    const ep = EPOCAS.find((e) => e.id === epocaDe(filtros));
+    const notas = [nombreTema && (en() ? nombreTema.en : nombreTema.es), ep && (en() ? ep.en : ep.es),
+      filtros.formato && (filtros.formato === 'h' ? '16:9' : '9:16'), filtros.idioma && filtros.idioma.toUpperCase()].filter(Boolean);
+    const n = visibles.length;
+    const cuantos = T(`${n} ${n === 1 ? 'resultado' : 'resultados'}`, `${n} ${n === 1 ? 'result' : 'results'}`);
+    cuentaResultados.replaceChildren(crear('strong', '', cuantos));
+    if (texto) cuentaResultados.append(T(' para ', ' for '), crear('q', '', texto));
+    if (notas.length) cuentaResultados.append(T(' en ', ' in '), notas.join(' · '));
+    filaEstado.hidden = !filtrado;
+    const soloTexto = !filtros.tema && !extrasActivos();
+    limpiar.textContent = soloTexto ? T('Borrar búsqueda', 'Clear search') : T('Quitar filtros', 'Clear filters');
     if (!escenariosListos && !escenarios.length) {
       rejilla.replaceChildren(crear('p', 'gal-tenue', T('Cargando…', 'Loading…')));
       return;
     }
     if (!visibles.length) {
       const vacio = crear('div', 'gal-vacio');
-      const quitar = botonDe(T('Quitar filtros', 'Clear filters'), 'primario');
+      const quitar = botonDe(limpiar.textContent ?? '', 'primario');
       quitar.addEventListener('click', () => limpiar.click());
-      vacio.append(crear('strong', '', T('Nada coincide con la búsqueda.', 'Nothing matches the search.')),
-        crear('p', '', T('Prueba con otra palabra, en español o en inglés, o amplía la época.', 'Try another word, in Spanish or English, or widen the period.')), quitar);
+      const sugerencias = crear('div', 'gal-sugerencias');
+      sugerencias.append(crear('span', 'gal-tenue', T('Prueba con:', 'Try:')));
+      for (const q of en() ? ['railway', 'Iran', 'Cold War', 'chips', 'Waterloo'] : ['tren', 'Irán', 'Guerra Fría', 'chips', 'Waterloo']) {
+        const b = botonDe(q, 'gal-chip');
+        b.addEventListener('click', () => {
+          buscador.value = q;
+          cambiar({...FILTROS_VACIOS, texto: q});
+          buscador.focus();
+        });
+        sugerencias.append(b);
+      }
+      const otrosFiltros = filtros.tema || extrasActivos();
+      vacio.append(crear('strong', '', texto ? T(`Nada coincide con «${texto}».`, `Nothing matches “${texto}”.`) : T('Nada con estos filtros.', 'Nothing with these filters.')),
+        crear('p', '', otrosFiltros ? T('Quita los filtros para buscar en todo, o prueba otra palabra (en español o en inglés).',
+          'Clear the filters to search everything, or try another word (Spanish or English).')
+          : T('Prueba otra palabra, en español o en inglés.', 'Try another word, in Spanish or English.')), sugerencias, quitar);
       rejilla.replaceChildren(vacio);
+      return;
+    }
+    // Con texto: una sola lista, lo más pertinente primero y lo encontrado resaltado.
+    if (texto) {
+      const sec = crear('section', 'gal-seccion gal-resultados');
+      sec.dataset.tema = 'resultados';
+      const malla = crear('div', 'gal-rejilla');
+      malla.append(...resultados.map((r) => tarjeta(r.ficha, r.terminos)));
+      sec.setAttribute('aria-label', T('Resultados', 'Results'));
+      sec.append(malla);
+      rejilla.replaceChildren(sec);
       return;
     }
     const orden = (a: Ficha, b: Ficha) => (a.numero ?? 999) - (b.numero ?? 999) || a.era.desde - b.era.desde;
@@ -799,7 +873,7 @@ export const iniciarGaleria = (o: Opciones) => {
       sec.setAttribute('aria-labelledby', h2.id);
       cab.append(h2, crear('span', 'gal-seccion-n', String(fichas.length)), crear('p', 'gal-seccion-desc', g.desc));
       const malla = crear('div', 'gal-rejilla');
-      malla.append(...fichas.map(tarjeta));
+      malla.append(...fichas.map((f) => tarjeta(f)));
       sec.append(cab, malla);
       return sec;
     }).filter((x): x is HTMLElement => !!x));
