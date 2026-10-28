@@ -1,7 +1,7 @@
 # Uso avanzado
 
 Instalación a mano, conexión con la app de Claude o Claude Code, herramientas del conector y edición a mano. Para
-empezar basta el [inicio rápido del README](../README.md#inicio-rápido-windows).
+empezar basta el [inicio rápido del README](../README.es.md#inicio-rápido-windows).
 
 ## 0. Instalación automática (recomendada)
 
