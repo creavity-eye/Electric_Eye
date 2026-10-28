@@ -564,8 +564,8 @@
   },
   {
    "id": "e00ca",
-   "desde": 7.4,
-   "hasta": 11,
+   "desde": 6.05,
+   "hasta": 9.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 133 km",
@@ -602,8 +602,8 @@
   },
   {
    "id": "e00cc",
-   "desde": 7.8,
-   "hasta": 11,
+   "desde": 6.05,
+   "hasta": 9.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Kinmen",
@@ -639,8 +639,8 @@
   },
   {
    "id": "e00ce",
-   "desde": 8.2,
-   "hasta": 11,
+   "desde": 6.05,
+   "hasta": 9.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Matsu",

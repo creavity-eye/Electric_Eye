@@ -47,7 +47,20 @@ export const verPestaña = (cual: 'inspector' | 'claude', recordar = false) => {
   if (claude && recordar) $<HTMLTextAreaElement>('chat-texto').focus();
 };
 
+/** Idioma del vídeo que pide el chat (selector «Vídeo: ES/EN»): el que elija el usuario o, si no ha elegido, el de la interfaz. */
+let idiomaVideoElegido: 'es' | 'en' | null = null;
+export const idiomaVideo = (): 'es' | 'en' => idiomaVideoElegido ?? (idiomaActual() === 'en' ? 'en' : 'es');
+
 export const iniciarChat = () => {
+  const selIdioma = document.getElementById('chat-idioma-video') as HTMLSelectElement | null;
+  if (selIdioma) {
+    const sincronizar = () => { selIdioma.value = idiomaVideo(); };
+    sincronizar();
+    selIdioma.addEventListener('change', () => { idiomaVideoElegido = selIdioma.value === 'en' ? 'en' : 'es'; });
+    // Mientras el usuario no elija, sigue al idioma de la interfaz.
+    selIdioma.addEventListener('focus', sincronizar);
+    window.addEventListener('ee-idioma', sincronizar);
+  }
   const panel = $<HTMLElement>('chat');
   const lista = $<HTMLDivElement>('chat-mensajes');
   const texto = $<HTMLTextAreaElement>('chat-texto');
@@ -133,7 +146,7 @@ export const iniciarChat = () => {
     pintarEstado();
     const tic = window.setInterval(() => pintarEstado(), 1000);
     try {
-      const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje, idioma: idiomaActual()})});
+      const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje, idioma: idiomaActual(), idiomaVideo: idiomaVideo()})});
       if (!r.ok || !r.body) throw new Error(r.status === 404 ? 'el servidor de chat no está en marcha en esta página' : `error ${r.status}`);
       const lector = r.body.getReader();
       const dec = new TextDecoder();

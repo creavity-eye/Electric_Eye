@@ -743,8 +743,8 @@
   },
   {
    "id": "e017h",
-   "desde": 2,
-   "hasta": 6,
+   "desde": 0.05,
+   "hasta": 4.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Congreso de Viena · 1815",
@@ -1016,8 +1016,8 @@
   },
   {
    "id": "e017u",
-   "desde": 21.4,
-   "hasta": 25,
+   "desde": 21.25,
+   "hasta": 26.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "15 sept. 1830",
@@ -1083,8 +1083,8 @@
   },
   {
    "id": "e017x",
-   "desde": 29.6,
-   "hasta": 33,
+   "desde": 29.05,
+   "hasta": 32.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Gauge Act · 1846",

@@ -363,7 +363,7 @@
   {
    "id": "e44e2a2f",
    "desde": 3.55,
-   "hasta": 5.55,
+   "hasta": 6.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -382,7 +382,7 @@
   {
    "id": "d4207040",
    "desde": 3.55,
-   "hasta": 5.55,
+   "hasta": 6.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -400,8 +400,8 @@
   },
   {
    "id": "27d6e13d",
-   "desde": 0.4,
-   "hasta": 3.5,
+   "desde": 0,
+   "hasta": 3.2,
    "oculto": false,
    "tipo": "pin",
    "nombre": "PAZARCIK",
@@ -452,8 +452,8 @@
   },
   {
    "id": "cfe74de6",
-   "desde": 15.8,
-   "hasta": 19.4,
+   "desde": 15.55,
+   "hasta": 18.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -527,7 +527,7 @@
   },
   {
    "id": "bb79ba5f",
-   "desde": 27.05,
+   "desde": 27,
    "hasta": 30,
    "oculto": false,
    "tipo": "pin",
@@ -540,12 +540,12 @@
    "color": "#D0402F",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.2
   },
   {
    "id": "e00a6364",
-   "desde": 27.05,
-   "hasta": 29.95,
+   "desde": 27,
+   "hasta": 30,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

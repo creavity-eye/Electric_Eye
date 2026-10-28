@@ -40,7 +40,7 @@ prueba('punto 5: nada de texto nuevo en los últimos 0,8 s', () => {
   const r = {tipo: 'texto', texto: 'Estrecho de Ormuz', desde: 2.5, hasta: 3};
   assert.deepEqual(problemas(P([r])), ['final']);
   assert.deepEqual(problemas(P([{...r, desde: 2.1}])), [], 'a 0,9 s del corte sí');
-  assert.deepEqual(problemas(P([{...r, hasta: 5.5}])), [], 'si el corte lo hace persistir lo que tarda en leerse');
+  assert.deepEqual(problemas(P([{...r, hasta: 6.0}])), [], 'si el corte lo hace persistir lo que tarda en leerse');
   assert.deepEqual(problemas(P([{...r, desde: 8.5, hasta: 9}])), ['final'], 'al final del vídeo no persiste');
 });
 prueba('leyenda y fecha no cuentan', () => {

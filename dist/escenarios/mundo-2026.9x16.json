@@ -947,8 +947,8 @@
   },
   {
    "id": "e002q",
-   "desde": 9,
-   "hasta": 12,
+   "desde": 8.85,
+   "hasta": 13.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Guerra en Ucrania",
@@ -1073,8 +1073,8 @@
   },
   {
    "id": "e002x",
-   "desde": 14.2,
-   "hasta": 18,
+   "desde": 12.05,
+   "hasta": 16.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Ormuz",
@@ -1218,8 +1218,8 @@
   },
   {
    "id": "e0036",
-   "desde": 21,
-   "hasta": 24,
+   "desde": 20.8,
+   "hasta": 23.8,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Malaca",
@@ -1233,7 +1233,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e0037",

@@ -550,8 +550,8 @@
   },
   {
    "id": "182c0ea6",
-   "desde": 5.3,
-   "hasta": 9,
+   "desde": 5.05,
+   "hasta": 8.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1006,8 +1006,8 @@
    "cursiva": true,
    "mayusculas": false,
    "espaciado": 0.04,
-   "desde": 19,
-   "hasta": 23,
+   "desde": 24.05,
+   "hasta": 27.45,
    "fundido": 0.4,
    "oculto": false
   },

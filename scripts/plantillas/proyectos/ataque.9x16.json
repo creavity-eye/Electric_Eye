@@ -227,7 +227,7 @@
   {
    "id": "5e68af0b",
    "desde": 3.55,
-   "hasta": 6.5,
+   "hasta": 6.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -241,7 +241,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.2
+   "fundido": 0.05
   },
   {
    "id": "0680d72f",
@@ -304,7 +304,7 @@
    "id": "ddbb899e",
    "desde": 6.55,
    "hasta": 9,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [

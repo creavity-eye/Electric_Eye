@@ -191,7 +191,9 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
   }
 
   const etapas = idsEtapas(cadena).filter((e) => nodos.some((x) => x.etapa === e));
-  const T0 = 5, E0 = cadena.segundosPorEtapa ?? 6, FIN = 7;
+  // 16:9: 7,5 s por etapa (regla de los 3 s, 27-10): con 6 s, el rótulo de los eslabones tenía 1,6 s antes del corte al
+  // plano de ciudad y ajustar_lectura lo adelantaba bajo el título de apertura («TSMC · Taiwan» en el iPhone EN).
+  const T0 = 5, E0 = cadena.segundosPorEtapa ?? (formato === '9:16' ? 6 : 7.5), FIN = 7;
   /** 16:9: segundos del plano de cierre de cada etapa, a escala de ciudad sobre el eslabón principal (pieza 3D). */
   // Solo si el eslabón principal es un sitio concreto (lugarNombre: Veldhoven, Tainan); un país o región entera (consumo
   // de la UE) no tiene una pieza que enseñar de cerca.
@@ -328,7 +330,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     propios.forEach((x, j) => {
       anotar(x.fuente);
       const pl = planoDe(x);
-      const t = r2(vertical ? pl.t0 + 0.4 + pl.nodos.indexOf(x) * 0.3 : ti + 1.4 + j * 0.4);
+      const t = r2(vertical ? pl.t0 + 0.4 + pl.nodos.indexOf(x) * 0.3 : ti + 1.0 + j * 0.4);
       // La pieza 3D vive en las etapas que la tratan y vuelve en el plano final, donde se ve la cadena entera (en 9:16,
       // solo en su plano y en el final si cabe en la franja).
       const tr = vertical
@@ -348,7 +350,8 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
         if (tramo.sinFundido) { const u = el[el.length - 1]; delete u.sinFundido; u.fundido = 0; }
       }
       const p = pxEn(pl.vista, x.lugar);
-      const g = grupos.find((q) => q.pl === pl && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 120);
+      // 9:16: un solo rótulo por plano (dos en 3,8 s no se leían: el segundo salía de cuadro con el acercamiento).
+      const g = grupos.find((q) => q.pl === pl && (vertical || Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 120));
       if (g) g.nodos.push(x); else grupos.push({p, t, pl, nodos: [x]});
     });
     for (const g of grupos) {
@@ -362,8 +365,15 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
           : g.nodos.map((x) => (L(x.empresa) === L(x.pais) ? L(x.empresa) : `${L(x.empresa)} · ${L(x.pais)}`)).join(' / ');
       // Rótulo bajo el pico del pictograma (estilo 'modelo': cartela anclada arriba y debajo del punto, sin punto propio),
       // no encima: el símbolo ocupa el sitio de arriba.
-      el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: g.nodos[0].lugar, texto, color: et.color, estilo: 'modelo', etiqueta: 'papel',
-        bando: tx(et, idioma), desde: g.t, hasta: r2(Math.min(g.nodos.includes(principal) ? g.pl.t1 : g.pl.t1 - CERCA, g.t + 3.9)), fundido: 0.4});
+      // 9:16: planos de 3,8 s; el rótulo entra con el corte y con fundidos cortos para dar sus 3 s en su plano (no puede
+      // seguir en el siguiente: otro encuadre, donde se sale o pisa al rótulo de allí).
+      const tg = vertical ? r2(g.pl.t0 + 0.05) : g.t;
+      // 9:16: anclado en el eslabón más cercano al centro del plano (el sujeto del reel va centrado, §7.1).
+      const cx = pxEn(g.pl.vista, g.pl.vista.centro);
+      const enG = vertical ? [...g.nodos].sort((a, b) => Math.hypot(...pxEn(g.pl.vista, a.lugar).map((v, k) => v - cx[k])) -
+        Math.hypot(...pxEn(g.pl.vista, b.lugar).map((v, k) => v - cx[k])))[0].lugar : g.nodos[0].lugar;
+      el.push({id: id('rot'), tipo: 'pin', nombre: texto, en: enG, texto, color: et.color, estilo: 'modelo', etiqueta: 'papel',
+        bando: tx(et, idioma), desde: tg, hasta: r2(Math.min(g.nodos.includes(principal) ? g.pl.t1 : g.pl.t1 - CERCA, tg + 5.4)), fundido: vertical ? 0.2 : 0.4});
     }
     // Cifra del eslabón (la primera con fuente), con el nombre de su fuente, en el lado libre del cuadro.
     if (conCifra) {
@@ -377,7 +387,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
         sufijo: L(c.sufijo), decimales: c.decimales ?? 0, etiqueta: `${L(c.etiqueta)}${est} · ${nombreFuente(c.fuente, idioma)}`,
         fuenteDato: {fuente: c.fuente.titulo, url: c.fuente.url, valor: c.valor, fecha: c.fuente.fecha},
         posicion: lado, crece: 1.6, color: et.color, desde: r2(vertical ? (() => { const pl = planoDe(conCifra); return pl.t0 + (pl.t1 - pl.t0 >= 5.5 ? (pl.t1 - pl.t0) / 2 + 0.1 : 0.5); })() : ti + 1.8),
-        hasta: r2(vertical ? planoDe(conCifra).t1 : ti + E), fundido: 0.4,
+        hasta: r2(vertical ? planoDe(conCifra).t1 : Math.min(ti + E, ti + 1.8 + 5.4)), fundido: 0.4,
         ...(vertical ? {} : {cruza: true})});
     }
     // Flujos que llegan a esta etapa: arco animado; el vehículo recorre la ruta mientras se dibuja y se va al llegar (con

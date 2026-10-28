@@ -609,8 +609,8 @@
   },
   {
    "id": "e00qi",
-   "desde": 8.6,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 10.25,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Crimea · 2014",
@@ -628,8 +628,8 @@
   },
   {
    "id": "e00qj",
-   "desde": 12.05,
-   "hasta": 14.05,
+   "desde": 12,
+   "hasta": 15.9,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Donbás",
@@ -643,7 +643,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00qk",
@@ -1145,7 +1145,7 @@
   },
   {
    "id": "e00qn",
-   "desde": 15,
+   "desde": 14.85,
    "hasta": 18,
    "oculto": false,
    "tipo": "texto",
@@ -1160,7 +1160,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e00qo",
@@ -1388,8 +1388,8 @@
   },
   {
    "id": "e00qx",
-   "desde": 26.2,
-   "hasta": 30,
+   "desde": 24.05,
+   "hasta": 28.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Kajovka · 2023",

@@ -167,7 +167,7 @@
    "id": "k8"
   },
   {
-   "t": 14.59,
+   "t": 15.44,
    "centro": [
     106.97274,
     17.97139
@@ -180,7 +180,7 @@
    "id": "k9"
   },
   {
-   "t": 14.6,
+   "t": 15.45,
    "centro": [
     107.79868,
     17.349
@@ -732,8 +732,8 @@
   },
   {
    "id": "e00mw",
-   "desde": 12.05,
-   "hasta": 14.25,
+   "desde": 12,
+   "hasta": 15.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam\ndel Norte",
@@ -747,7 +747,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.18,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00mx",
@@ -770,8 +770,8 @@
   },
   {
    "id": "e00my",
-   "desde": 31.4,
-   "hasta": 33.8,
+   "desde": 31.05,
+   "hasta": 35.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam\ndel Norte",
@@ -790,7 +790,7 @@
   {
    "id": "e00mz",
    "desde": 31.05,
-   "hasta": 33.25,
+   "hasta": 35.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam\ndel Sur",
@@ -902,7 +902,7 @@
   },
   {
    "id": "e00n1",
-   "desde": 14.8,
+   "desde": 15.5,
    "hasta": 19.2,
    "oculto": false,
    "tipo": "texto",
@@ -1053,8 +1053,8 @@
   },
   {
    "id": "e00n7",
-   "desde": 27.2,
-   "hasta": 31,
+   "desde": 25.05,
+   "hasta": 29.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Asesores EE. UU.",

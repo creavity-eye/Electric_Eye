@@ -823,7 +823,7 @@
   {
    "id": "e004f",
    "desde": 17.05,
-   "hasta": 19.85,
+   "hasta": 20.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 150 km",
@@ -842,7 +842,7 @@
   {
    "id": "e004g",
    "desde": 17.05,
-   "hasta": 19.75,
+   "hasta": 20.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Crisis de los misiles, 1962",
@@ -979,8 +979,8 @@
   },
   {
    "id": "e004o",
-   "desde": 25.6,
-   "hasta": 29,
+   "desde": 23.05,
+   "hasta": 26.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam · 1955–1975",

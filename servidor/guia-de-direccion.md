@@ -55,16 +55,34 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
 
   | Tipo | v (pal./s) | t_base | Mínimo | Máximo |
   |---|---|---|---|---|
-  | título | 3,0 | 0,8 s | 2,0 s | 4,5 s |
-  | rótulo (`texto`, etiqueta de `pin`) | 3,5 | 0,5 s | 1,2 s | 4,0 s |
-  | cartela (`cifra`, texto con cifra y unidad, `columna` con valor) | 2,5 | 1,0 s | 2,0 s | 4,5 s |
-  | subtítulo (`lectura: "subtitulo"`) | 2,8 | 0,3 s | 1,0 s | 4,5 s |
-  | aviso (`lectura: "aviso"`) | 2,5 | 1,0 s | 2,0 s | 4,0 s |
-  | cierre (título que llega a los 2 últimos s, o `lectura: "cta"`) | 3,0 | 0,8 s | 2,5 s | 5,0 s |
-  | fecha | 3,0 | 0,5 s | 1,5 s | todo el plano |
-  | leyenda | 3,5 | 0,5 s | 2,0 s | todo el plano |
+  | título | 3,0 | 0,8 s | 2,6 s | 5,0 s |
+  | rótulo (`texto`, etiqueta de `pin`) | 3,5 | 0,5 s | 2,6 s | 5,0 s |
+  | cartela (`cifra`, texto con cifra y unidad, `columna` con valor) | 2,5 | 1,0 s | 2,6 s | 5,0 s |
+  | subtítulo (`lectura: "subtitulo"`) | 2,8 | 0,3 s | 2,6 s | 5,0 s |
+  | aviso (`lectura: "aviso"`) | 2,5 | 1,0 s | 2,6 s | 5,0 s |
+  | cierre (título que llega a los 2 últimos s, o `lectura: "cta"`) | 3,0 | 0,8 s | 2,6 s | 6,0 s |
+  | tarjeta de personaje | 3,0 | 0,8 s | 2,6 s | 6,0 s |
+  | fecha (un año o fecha corta de la esquina) | 3,0 | 0,5 s | 1,5 s | todo el plano |
+  | leyenda | 3,5 | 0,5 s | 2,6 s | todo el plano |
 
-  Sin `hasta`, un texto, título, pin con etiqueta o cifra dura lo propuesto (rótulo de 1–2 palabras: 1,6 s; título de 6
+  **Regla de los 3 s** (27-10): ningún texto está menos de **3 s en pantalla** (2,6 s de lectura + 0,4 s de fundidos;
+  antes el rótulo podía quedarse en 1,6 s y su máximo era 4 s: ahora el mínimo es 3 s en pantalla y el máximo de cada
+  tipo sube a ≥ 5 s de lectura). La única excepción es la fecha de la esquina (una sola cifra corta que el motor va
+  contando). Las pastillas de la leyenda viva del reel son referencia (como la leyenda) y conservan su mínimo de 2 s. En un reel con planos de 2,5–3 s, un
+  rótulo entra con el corte (fundido 0,05–0,2 s) o su plano se alarga (scripts/ajustar-textos-galeria.mjs); un rótulo
+  del mapa que no puede dar sus 3 s en ningún sitio se retira: un destello ilegible es peor que nada.
+- **Ningún texto pisa a otro** (`revisar_proyecto` lo da como fallo «Solape:», servidor/legibilidad.mjs →
+  revisarSolapesTitulo): la caja opaca de un título de pantalla (apertura, rótulo de etapa, cierre) no puede caer sobre
+  un rótulo o la etiqueta de un pin mientras los dos están en pantalla (caso real, cadena del iPhone EN 16:9: «THE IPHONE
+  SUPPLY CHAIN» encima de «TSMC · Taiwan»). Se mide con la cámara en cada instante. Arreglo: el rótulo entra cuando sale el
+  título, o se mueve fuera de su caja; `recortar_vidas`/ajustar_lectura lo hace solo y nunca adelanta un rótulo a un
+  momento en que un título lo tape. Dos títulos del mismo hueco tampoco coinciden (separarPantalla), ni dos rótulos del
+  mapa (rotulosChocan).
+- **Idioma del vídeo**: el chat tiene un selector «Vídeo: ES/EN» independiente del idioma de la interfaz (por defecto,
+  el de la interfaz); llega como nota VIDEO LANGUAGE. `nuevo_proyecto({idioma})`, `cadena_de_valor({idioma})`,
+  `batalla_historica({idioma})` y la columna `idioma` de `generar_lote` fijan el idioma del vídeo.
+
+  Sin `hasta`, un texto, título, pin con etiqueta o cifra dura lo propuesto (nunca menos de 3 s; título de 6
   palabras: 3,2 s); con `hasta` manda el tuyo. Un texto que no se lee ni en el máximo de su tipo, recórtalo o pártelo.
 - **Textos y planos** (REELS-CINE §6.4, puntos 3–5; `revisar_proyecto` lo comprueba): un título, cartela, aviso o
   subtítulo no sigue más de 0,5 s en el plano siguiente salvo que siga con la misma función (`"cruza": true`); cada

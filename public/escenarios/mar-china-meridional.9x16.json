@@ -518,7 +518,7 @@
    "id": "e014v",
    "desde": 6.05,
    "hasta": 8.05,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Fiery Cross",
    "en": [
@@ -554,7 +554,7 @@
   {
    "id": "e014x",
    "desde": 8.7,
-   "hasta": 10.7,
+   "hasta": 12.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Subi",
@@ -568,7 +568,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e014y",
@@ -591,7 +591,7 @@
   {
    "id": "e014z",
    "desde": 8.55,
-   "hasta": 10.55,
+   "hasta": 11.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Mischief",
@@ -605,7 +605,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e0150",
@@ -800,8 +800,8 @@
   },
   {
    "id": "e0159",
-   "desde": 18.9,
-   "hasta": 22.5,
+   "desde": 17.05,
+   "hasta": 20.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "BrahMos",

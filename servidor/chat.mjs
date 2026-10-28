@@ -339,7 +339,7 @@ export const cancelarChat = () => {
   return true;
 };
 
-export const manejarChat = async (mensaje, res, idioma = 'es') => {
+export const manejarChat = async (mensaje, res, idioma = 'es', idiomaVideo = idioma) => {
   res.writeHead(200, {'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache'});
   // Un cerrojo huérfano (el proceso ya terminó pero no avisó) no bloquea el chat.
   if (ocupado && enCurso && (enCurso.exitCode !== null || enCurso.signalCode !== null)) {
@@ -358,7 +358,7 @@ export const manejarChat = async (mensaje, res, idioma = 'es') => {
   ocupado = true;
   let lanzado = false;
   try {
-    lanzado = await lanzar(mensaje, res, idioma);
+    lanzado = await lanzar(mensaje, res, idioma, idiomaVideo);
   } finally {
     // Si no llegó a lanzarse Claude (editor desconectado, error), se libera ya; si se lanzó, al cerrarse el proceso.
     if (!lanzado) ocupado = false;
@@ -367,14 +367,23 @@ export const manejarChat = async (mensaje, res, idioma = 'es') => {
 
 /** Interfaz en inglés (botón «EN» del editor): respuestas en inglés y, en una pieza nueva, el vídeo en inglés (nombres del
  *  mapa con name_en vía la opción idioma 'en', y títulos, rótulos, leyendas, fuentes y cifras escritos en inglés). */
-export const notaDeIdioma = (idioma, piezaNueva = true) => idioma !== 'en' ? '' :
-  '\n\n(INTERFACE LANGUAGE: ENGLISH. Reply to the user in English: plan, progress lines and final report.' +
-  (piezaNueva ? ' The piece is in English: set the style option idioma "en" (configurar_estilo, or in nuevo_proyecto) so ' +
-    'country and city names on the map come in English, and write every on-screen text in English: titles and subtitles, ' +
-    'labels, legend titles and entries, sources («Source: …»), figure panels and the closing line; for distances use the texto_en of medir.' : '') + ')';
+export const notaDeIdioma = (idioma, piezaNueva = true, idiomaVideo = idioma) => {
+  const ui = idioma === 'en' ? 'INTERFACE LANGUAGE: ENGLISH. Reply to the user in English: plan, progress lines and final report.' : '';
+  // Idioma del vídeo (selector «Idioma del vídeo» del chat): manda sobre el de la interfaz para todo lo que sale en pantalla.
+  const video = !piezaNueva ? '' : idiomaVideo === 'en'
+    ? 'VIDEO LANGUAGE: ENGLISH. The piece is in English: set the style option idioma "en" (configurar_estilo, or in nuevo_proyecto) so ' +
+      'country and city names on the map come in English, and write every on-screen text in English: titles and subtitles, ' +
+      'labels, legend titles and entries, sources («Source: …»), figure panels and the closing line; for distances use the texto_en of medir.'
+    : idioma === 'en'
+      ? 'VIDEO LANGUAGE: SPANISH. The piece is in Spanish even though the interface is in English: style option idioma "es" and ' +
+        'every on-screen text (titles, labels, legend, sources «Fuente: …», figures, closing line) in Spanish.'
+      : '';
+  const partes = [ui, video].filter(Boolean);
+  return partes.length ? `\n\n(${partes.join(' ')})` : '';
+};
 
 /** Lanza Claude Code para un mensaje. Devuelve true si el proceso quedó en marcha. */
-const lanzar = async (mensaje, res, idioma = 'es') => {
+const lanzar = async (mensaje, res, idioma = 'es', idiomaVideo = idioma) => {
   // Antes de despertar a Claude, la pestaña del editor tiene que estar conectada: si no, no podría tocar el mapa.
   if (!(await editorConectado(20000))) {
     linea(res, {tipo: 'error', texto: 'El editor no está conectado con el chat. Recarga esta pestaña (F5) y vuelve a enviar el ' +
@@ -540,7 +549,7 @@ const lanzar = async (mensaje, res, idioma = 'es') => {
   // «Estilo: <nombre>»: vale con cualquier plantilla (el servidor MCP lo impone además al cargar cada proyecto).
   const est = estiloPedido(mensaje);
   const notaEstilo = est ? `\n\n(Estilo de mapa pedido: «${est}». Úsalo en nuevo_proyecto/configurar_estilo aunque la plantilla diga otro.)` : '';
-  const notaIdioma = notaDeIdioma(idioma, !sesion);
+  const notaIdioma = notaDeIdioma(idioma, !sesion, idiomaVideo);
   hijo.stdin.end(sesion ? `${mensaje}${nota}${notaEstilo}${notaIdioma}` : `${mensaje}\n\n(Antes de montar nada: escribir_plan con el plan en 4–6 líneas.)${nota}${notaEstilo}${notaIdioma}`);
   return true;
 };

@@ -366,8 +366,8 @@
   },
   {
    "id": "e007d",
-   "desde": 8.6,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 9.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Primera cadena de islas",
@@ -554,8 +554,8 @@
   },
   {
    "id": "e007m",
-   "desde": 14.3,
-   "hasta": 18,
+   "desde": 12.05,
+   "hasta": 15.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "VII Flota",
@@ -909,8 +909,8 @@
   },
   {
    "id": "e0081",
-   "desde": 31.4,
-   "hasta": 35,
+   "desde": 30.05,
+   "hasta": 33.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Camp Lemonnier (EE. UU.)",

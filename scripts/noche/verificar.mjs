@@ -10,7 +10,7 @@ import {resolve} from 'node:path';
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13). Subir el multiplicador al añadir una prueba con
 // puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 14;
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 19;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -22,6 +22,8 @@ const pasos = [
   // Vida por guion y lectura real (docs/APRENDIZAJES.md, reglas 1 y 3): aviso «elemento persistente sin motivo», su
   // corrección automática y el tiempo legible con cortes y cuadro (caso T-90M).
   ['Vida por guion y lectura real', 'node', ['scripts/prueba-vida-guion.mjs']],
+  // Ningún texto pisa a otro (título sobre rótulo) ni dura < 3 s, en cada plantilla, ES/EN y 16:9/9:16 (servidor/legibilidad.mjs).
+  ['Textos legibles: sin solapes y ≥ 3 s', 'node', ['scripts/prueba-textos-legibles.mjs']],
   // Servidor a prueba de fallos: cola, cancelar, vigilante y reintento tras un corte de red en las teselas (render simulado).
   ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
   // Carpeta de salidas: D tiene prioridad (una local en el config no la tapa), C si D falla, D otra vez al volver.

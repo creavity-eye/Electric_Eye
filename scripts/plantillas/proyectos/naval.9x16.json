@@ -253,7 +253,7 @@
   {
    "id": "10b0c167",
    "desde": 4.05,
-   "hasta": 6.45,
+   "hasta": 7.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -267,7 +267,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.2
+   "fundido": 0.05
   },
   {
    "id": "4daf81fc",
@@ -366,8 +366,8 @@
   },
   {
    "id": "c55941f0",
-   "desde": 7.1,
-   "hasta": 10.5,
+   "desde": 7.05,
+   "hasta": 10.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -381,7 +381,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "4f640188",
@@ -437,7 +437,7 @@
   },
   {
    "id": "144e8b8d",
-   "desde": 13.1,
+   "desde": 13,
    "hasta": 16,
    "oculto": false,
    "tipo": "titulo",

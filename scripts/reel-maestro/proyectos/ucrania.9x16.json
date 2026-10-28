@@ -1604,7 +1604,7 @@
   },
   {
    "id": "88bbccec",
-   "desde": 6.3,
+   "desde": 6,
    "hasta": 9,
    "oculto": false,
    "tipo": "texto",
@@ -1619,7 +1619,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.05,
    "lectura": "rotulo"
   },
   {
@@ -1634,8 +1634,8 @@
   },
   {
    "id": "95f1c80b",
-   "desde": 9.3,
-   "hasta": 12,
+   "desde": 9,
+   "hasta": 13.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1654,7 +1654,7 @@
   },
   {
    "id": "b3b4ee67",
-   "desde": 12.3,
+   "desde": 12,
    "hasta": 15,
    "oculto": false,
    "tipo": "texto",
@@ -1669,7 +1669,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.05,
    "lectura": "rotulo"
   },
   {
@@ -1692,8 +1692,8 @@
   },
   {
    "id": "02180b64",
-   "desde": 18.3,
-   "hasta": 21.33,
+   "desde": 18.05,
+   "hasta": 21.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1707,13 +1707,13 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
    "id": "fe60934c",
-   "desde": 21.63,
-   "hasta": 24.67,
+   "desde": 21.38,
+   "hasta": 25.68,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1732,8 +1732,8 @@
   },
   {
    "id": "29b633d2",
-   "desde": 24.97,
-   "hasta": 28,
+   "desde": 24.72,
+   "hasta": 27.72,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1747,13 +1747,13 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
    "id": "ce7be07b",
-   "desde": 28.3,
-   "hasta": 31.33,
+   "desde": 28.05,
+   "hasta": 31.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1767,13 +1767,13 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
    "id": "0b57d4f2",
-   "desde": 31.63,
-   "hasta": 34.67,
+   "desde": 38.05,
+   "hasta": 42.35,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1792,8 +1792,8 @@
   },
   {
    "id": "3c157f5f",
-   "desde": 34.97,
-   "hasta": 38,
+   "desde": 34.72,
+   "hasta": 37.72,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1807,13 +1807,13 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
    "id": "c5f87957",
-   "desde": 38.3,
-   "hasta": 41.33,
+   "desde": 38.05,
+   "hasta": 41.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1827,7 +1827,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
@@ -1846,8 +1846,8 @@
   },
   {
    "id": "b1a7a973",
-   "desde": 44.97,
-   "hasta": 48,
+   "desde": 44.72,
+   "hasta": 49.02,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1866,8 +1866,8 @@
   },
   {
    "id": "98d1d93a",
-   "desde": 48.3,
-   "hasta": 51.33,
+   "desde": 48.05,
+   "hasta": 52.35,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1910,8 +1910,8 @@
   },
   {
    "id": "c27bc8e8",
-   "desde": 54.97,
-   "hasta": 58,
+   "desde": 54.72,
+   "hasta": 57.72,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1925,7 +1925,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
@@ -1962,8 +1962,8 @@
   },
   {
    "id": "a7bb7269",
-   "desde": 68.8,
-   "hasta": 72,
+   "desde": 68.55,
+   "hasta": 73.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1982,8 +1982,8 @@
   },
   {
    "id": "1ebaa72c",
-   "desde": 72.3,
-   "hasta": 75.33,
+   "desde": 72.05,
+   "hasta": 75.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1997,13 +1997,13 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4,
+   "fundido": 0.2,
    "lectura": "rotulo"
   },
   {
    "id": "93488e8a",
-   "desde": 75.63,
-   "hasta": 78.67,
+   "desde": 75.38,
+   "hasta": 79.68,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -2022,8 +2022,8 @@
   },
   {
    "id": "7adbd29b",
-   "desde": 78.97,
-   "hasta": 82,
+   "desde": 78.72,
+   "hasta": 83.02,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -2042,8 +2042,8 @@
   },
   {
    "id": "c413a25d",
-   "desde": 82.3,
-   "hasta": 85.6,
+   "desde": 82.05,
+   "hasta": 85.45,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

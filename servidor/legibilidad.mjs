@@ -30,6 +30,13 @@ export const vidaEnPlanos = (e, cortes, dur) => {
   return [desde, hasta ?? dur];
 };
 
+/** Vista de la cámara en el segundo t (null si no hay cámara). */
+const vistaEn = (pls, t) => {
+  if (!pls.length) return null;
+  const pl = [...pls].reverse().find((q) => q[0].t <= t + 1e-6) ?? pls[0];
+  return vistaEnPlano(pl, t);
+};
+
 /** ¿Se ve el punto `en` en el segundo t? (dentro del cuadro con un margen del 4 %; null si no hay cámara: siempre). */
 const enCuadro = (p, pls, en, t) => {
   if (!en || !pls.length) return true;
@@ -126,7 +133,7 @@ const cortos = (p) => {
 export const ajustarLectura = (p, {aceptar = null} = {}) => {
   const dur = p.duracion ?? 60;
   const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
-  const malos = new Set(cortos(p).map((x) => x.e));
+  const malos = new Set([...cortos(p).map((x) => x.e), ...solapesTitulo(p).map((x) => x.rotulo)]);
   const cambios = [];
   // Los cambios se acumulan: cada texto se ajusta viendo los ya ajustados.
   const actuales = [...(p.elementos ?? [])];
@@ -137,7 +144,7 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
     return x;
   });
   // Y nunca dos textos de pantalla a la vez en el mismo hueco (el segundo entra cuando sale el primero).
-  const sep = separarPantalla({...p, elementos});
+  const sep = separarPantalla({...p, elementos: separarTituloMapa({...p, elementos}).elementos});
   for (const c of sep.cambios) cambios.push({id: null, texto: c.texto, antes: c.antes.flat(), despues: c.despues.flat()});
   return {elementos: sep.elementos, cambios};
   function ajustar(e) {
@@ -157,17 +164,24 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
     // Ningún texto se adelanta a un plano anterior al suyo (vida por guion: cada texto es de lo que enseña su plano). El
     // 19-10, «Alcance: 4–70 km» y «Gana el PPE» salían a mitad del vídeo, y «≈ 480 km de la costa» en el gancho, antes de
     // que entrase la flota que mide.
-    const entradas = [...(e.en ? [propio, desde] : [desde, propio]), ...(sig ? [r2(sig.desde + 0.05)] : []),
+    // Un rótulo del mapa no entra mientras un título de pantalla tapa su sitio (iPhone EN 16:9, 27-10: «TSMC · Taiwan»
+    // adelantado al inicio del plano 0 quedaba bajo «THE IPHONE SUPPLY CHAIN»): también puede entrar cuando sale el título.
+    const trasTitulo = e.en ? actuales.filter((y) => y.tipo === 'titulo' && !y.oculto && y.hasta != null && y.hasta > desde - 6 &&
+      y.hasta < hasta + 6).map((y) => r2(y.hasta + 0.05)) : [];
+    const entradas = [...(e.en ? [propio, desde] : [desde, propio]), ...trasTitulo, r2(pIn.desde), ...(sig ? [r2(sig.desde + 0.05)] : []),
       ...ctx.tramos.filter((x) => x.hasta > desde - 6 && x.desde < hasta + 6).map((x) => r2(x.desde + 0.05))]
       .filter((d) => d >= pIn.desde - 1e-6);
     // Primero con sus fundidos; si no cabe, con fundidos cortos (0,2 s): un texto largo cuyo mínimo roza el máximo de su
     // tipo no se lee entero con fundidos de 0,6 s sin pasarse del máximo.
-    for (const fd of [...new Set([e.fundido, FUNDIDO_LECTURA])]) {
+    // Y, para la regla de los 3 s en planos de 3 s del reel, con fundidos mínimos (0,05 s) y entrando justo con el corte.
+    for (const fd of [...new Set([e.fundido, FUNDIDO_LECTURA, 0.05])]) {
       for (const d of [...new Set(entradas)]) {
         const fin = Math.min(dur, tope == null ? d + 8 : d + tope + 2 * FUNDIDO_LECTURA);
-        for (let h = r2(Math.max(d + nec, d === desde ? hasta : 0)); h <= fin + 1e-6; h = r2(h + 0.1)) {
+        for (let h = r2(Math.max(d + nec + 2 * FUNDIDO_LECTURA, d === desde ? hasta : 0)); h <= fin + 1e-6; h = r2(h + 0.1)) {
           const x = {...e, desde: d, hasta: h, ...(fd !== e.fundido ? {fundido: fd} : {})};
           if (tiempoLegible(x, p, ctx).legible < nec - 0.05) continue;
+          // Nunca bajo un título de pantalla: esta entrada no vale (se prueba la siguiente).
+          if (x.en && solapesTitulo({...p, elementos: actuales.map((y) => (y === e ? x : y))}, x).length) break;
           // Un texto de pantalla que ahora sigue tras el corte lo hace con la misma función (REELS-CINE §6.4.3: «cruza»).
           const pl = enT(d);
           if (!x.en && h > pl.hasta + 0.5 + 1e-6 && pl.hasta < dur - 1e-6) x.cruza = true;
@@ -178,6 +192,13 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
           return x;
         }
       }
+    }
+    // Último recurso (regla de los 3 s): un rótulo del mapa que no se deja leer 3 s en ningún sitio sin pisar a otro
+    // texto se retira; un destello ilegible o pisado es peor que no ponerlo.
+    if (e.en && ['texto', 'pin', 'columna'].includes(e.tipo) &&
+      (!aceptar || aceptar({...e, oculto: true}, actuales.map((y) => (y === e ? {...e, oculto: true} : y))))) {
+      cambios.push({id: e.id, texto: q.texto, antes: [desde, e.hasta ?? null], despues: null, retirado: true});
+      return {...e, oculto: true};
     }
     return e;
   }
@@ -279,6 +300,138 @@ export const separarPantalla = (p) => {
       if (b.hasta === dur && b.hasta != null && antes[1][1] == null) b.hasta = null;
       cambios.push({texto: `${textoDeLectura(a, p).texto} / ${textoDeLectura(b, p).texto}`, antes, despues: [[a.desde, a.hasta], [b.desde, b.hasta]]});
     }
+  }
+  return {elementos, cambios};
+};
+
+// ── Títulos de pantalla encima de rótulos del mapa ──────────────────────────────────────────────────────────────────
+// La caja del título (src/overlay.ts, pintarTitulo y pintarTituloReel) es opaca: un rótulo o la etiqueta de un pin que
+// cae debajo se pinta pisado por el título y ninguno de los dos se lee (caso real, 27-10: la cadena del iPhone en inglés
+// 16:9 abría con «THE IPHONE SUPPLY CHAIN / Made in Asia, designed in California» encima de «TSMC · Taiwan / Samsung
+// Electronics…»). Se mide sin render, con la misma cámara que el revisor (servidor/reencuadre.mjs), en px del encuadre de
+// referencia (alto 540, origen en el centro del cuadro, y hacia abajo).
+
+/** Ancho aproximado (px) de un texto de `n` letras a `tam` px con `esp` px de espaciado entre letras. */
+const anchoTexto = (texto, tam, esp = 0, mayus = false) => String(texto ?? '').length * (tam * (mayus ? 0.64 : 0.52) + esp);
+
+/** Caja [x0, y0, x1, y1] de un título de pantalla (lo que pinta src/overlay.ts), o null si no lleva texto. */
+export const cajaTitulo = (e, p) => {
+  if (e.tipo !== 'titulo' || !String(e.texto ?? '').trim()) return null;
+  const ancho = p.ancho ?? 1920, alto = p.alto ?? 1080;
+  const W = anchoRef(ancho, alto), k = ALTO / alto;
+  if (esFormatoReel(ancho, alto)) {
+    // pintarTituloReel: caja segura x 120–960; arriba en y 372 (bajo la fecha); 72 px (44 el subtítulo), hasta 2 líneas.
+    const s = W / 1080;
+    const tam = e.lectura === 'subtitulo' ? 44 : 72;
+    const maxA = 840 - 44;
+    const a = anchoTexto(e.texto, tam, 2, true);
+    const lineas = Math.min(2, Math.max(1, Math.ceil(a / maxA)));
+    const anchoCaja = Math.min(maxA, a) + 44 + (e.subtitulo ? 0 : 0);
+    const altoCaja = (tam * 80 / 72) * lineas + (e.subtitulo ? 56 : 0) + 26.4;
+    const y0 = 372 - 960;
+    return [-anchoCaja / 2 * s, y0 * s, anchoCaja / 2 * s, (y0 + altoCaja) * s];
+  }
+  // pintarTitulo: 74 px (92 en vertical) sobre el lado corto de 1080, subtítulo 28 (36), relleno 26; ≤ 88 % del ancho.
+  const u = Math.min(ancho, alto) / 1080;
+  const vertical = alto > ancho;
+  let tam = (vertical ? 92 : 74) * u, tamSub = (vertical ? 36 : 28) * u;
+  const pad = 26 * u;
+  let aT = anchoTexto(e.texto, tam, 3 * u, true), aS = e.subtitulo ? anchoTexto(e.subtitulo, tamSub) : 0;
+  const f = Math.min(1, (ancho * 0.88 - pad * 2) / Math.max(1, aT, aS));
+  tam *= f; tamSub *= f; aT *= f; aS *= f;
+  const anchoCaja = Math.max(aT, aS) + pad * 2;
+  const altoCaja = tam * 1.15 + (e.subtitulo ? tamSub * 1.6 : 0) + pad * 1.4;
+  const y = e.posicion === 'arriba' ? alto * (vertical ? 0.15 : 0.08)
+    : e.posicion === 'abajo' ? alto * (vertical ? 0.76 : 0.92) - altoCaja : (alto - altoCaja) / 2;
+  // A px de referencia, con el origen en el centro del cuadro.
+  return [(-anchoCaja / 2) * k, (y - alto / 2) * k, (anchoCaja / 2) * k, (y + altoCaja - alto / 2) * k];
+};
+
+/** Texto de mapa que se lee (rótulo, etiqueta de pin, columna con texto) y su caja relativa a su punto, o null. */
+const cajaMapa = (e, p) => {
+  if (!Array.isArray(e.en) || !['texto', 'pin', 'columna'].includes(e.tipo)) return null;
+  const q = textoDeLectura(e, p);
+  if (!q) return null;
+  const tam = e.tipo === 'texto' ? Math.max(16, e.tamano ?? 18) : 15;
+  const lineas = String(q.texto).split(/\n| \/ /);
+  const ancho = Math.min(14 * tam, Math.max(...lineas.map((l) => l.length)) * tam * 0.62) + 12;
+  const alto = Math.max(1, Math.ceil((String(q.texto).length * tam * 0.62) / (14 * tam))) * tam * 1.25 + 8;
+  // La etiqueta del pin va encima o debajo de su punto según el estilo: caja que cubre los dos lados.
+  const arriba = e.tipo === 'pin' ? alto + tam * 1.6 : alto / 2, abajo = e.tipo === 'pin' ? alto + tam * 0.6 : alto / 2;
+  return {texto: q.texto, caja: [-ancho / 2, -arriba, ancho / 2, abajo]};
+};
+
+/**
+ * Títulos de pantalla que pisan un rótulo del mapa: [{titulo, rotulo, t, mensaje}] (`titulo` y `rotulo`, los elementos).
+ * Con `solo`, solo los pares en los que está ese elemento.
+ */
+const solapesTitulo = (p, solo = null) => {
+  const dur = p.duracion ?? 60;
+  const els = (p.elementos ?? []).filter((e) => !e.oculto);
+  const titulos = els.filter((e) => cajaTitulo(e, p));
+  if (!titulos.length) return [];
+  const pls = planosDe(p.camara);
+  if (!pls.length) return [];
+  const cortes = tramosDePlanos(p).slice(1).map((x) => x.desde);
+  const mapas = els.filter((e) => cajaMapa(e, p));
+  const ancho = p.ancho ?? 1920, alto = p.alto ?? 1080;
+  const out = [];
+  for (const ti of titulos) {
+    const ct = cajaTitulo(ti, p);
+    const [td, th] = vidaEnPlanos(ti, cortes, dur);
+    const ft = (ti.fundido ?? FUNDIDO_LECTURA) / 2;
+    for (const m of mapas) {
+      if (solo && solo !== ti && solo !== m) continue;
+      const [md, mh] = vidaEnPlanos(m, cortes, dur);
+      const fm = (m.fundido ?? FUNDIDO_LECTURA) / 2;
+      const a = Math.max(td + ft, md + fm), b = Math.min(th - ft, mh - fm);
+      if (b <= a) continue;
+      const cm = cajaMapa(m, p);
+      for (let t = a; t <= b + 1e-9; t += 0.25) {
+        const v = vistaEn(pls, t);
+        if (!v) break;
+        if (p.opciones?.globo && v.zoom < 3) break;
+        const q = proyectar(v, m.en, desfaseOptico(ancho, alto));
+        if (!q) continue;
+        const [x0, y0, x1, y1] = [q.x + cm.caja[0], q.y + cm.caja[1], q.x + cm.caja[2], q.y + cm.caja[3]];
+        if (x1 <= ct[0] || x0 >= ct[2] || y1 <= ct[1] || y0 >= ct[3]) continue;
+        const tt = r2(t);
+        out.push({titulo: ti, rotulo: m, t: tt, mensaje: `el título «${ti.texto}» tapa «${cm.texto}» hacia el segundo ${tt}: dos ` +
+          'textos no se pisan nunca. Haz que el rótulo entre cuando sale el título o muévelo fuera de su caja (ajustar_lectura lo hace solo).'});
+        break;
+      }
+    }
+  }
+  return out;
+};
+
+/** Títulos de pantalla encima de rótulos del mapa: [{titulo, rotulo, t, mensaje}] con los ids. Fallo duro del revisor. */
+export const revisarSolapesTitulo = (p) => solapesTitulo(p).map((x) => ({...x, titulo: x.titulo.id ?? null, rotulo: x.rotulo.id ?? null}));
+
+/**
+ * Corrección: cada rótulo que un título pisa entra cuando sale el título (y dura al menos lo que tenía, o su lectura);
+ * si así no se lee antes de su final, el título sale antes (sin bajar de su propia lectura). Devuelve {elementos, cambios}.
+ */
+export const separarTituloMapa = (p) => {
+  const dur = p.duracion ?? 60;
+  let elementos = (p.elementos ?? []).map((e) => ({...e}));
+  const cambios = [];
+  for (let vuelta = 0; vuelta < 30; vuelta++) {
+    const s = solapesTitulo({...p, elementos})[0];
+    if (!s) break;
+    const {titulo: ti, rotulo: m} = s;
+    const q = textoDeLectura(m, p);
+    const nec = necesitaLeer(q) + 2 * (m.fundido ?? FUNDIDO_LECTURA);
+    const antes = [m.desde, m.hasta];
+    const largo = Math.max(nec, (m.hasta ?? dur) - (m.desde ?? 0));
+    const d = r2((ti.hasta ?? dur) + 0.05);
+    if (d + nec <= dur + 1e-6) {
+      Object.assign(m, {desde: d, hasta: m.hasta == null ? null : r2(Math.min(dur, d + largo))});
+    } else {
+      // Sin sitio tras el título: el rótulo se queda y el título se apaga (no hay forma de que no se pisen).
+      ti.oculto = true;
+    }
+    cambios.push({id: m.id, texto: q.texto, antes, despues: [m.desde, m.hasta]});
   }
   return {elementos, cambios};
 };

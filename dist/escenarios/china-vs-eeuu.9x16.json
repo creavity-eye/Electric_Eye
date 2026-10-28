@@ -189,7 +189,7 @@
    "id": "k10"
   },
   {
-   "t": 17.99,
+   "t": 18.44,
    "centro": [
     138.81982,
     26.87988
@@ -202,7 +202,7 @@
    "id": "k11"
   },
   {
-   "t": 18,
+   "t": 18.45,
    "centro": [
     114.09646,
     10.88017
@@ -576,8 +576,8 @@
   },
   {
    "id": "e008b",
-   "desde": 8.6,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 10.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Primera cadena de islas",
@@ -747,7 +747,7 @@
    "id": "e008j",
    "desde": 13.2,
    "hasta": 15.4,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Okinawa",
    "en": [
@@ -764,8 +764,8 @@
   },
   {
    "id": "e008k",
-   "desde": 15.4,
-   "hasta": 18,
+   "desde": 15.2,
+   "hasta": 18.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "VII Flota",
@@ -779,11 +779,11 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e008l",
-   "desde": 18.4,
+   "desde": 18.5,
    "hasta": 24,
    "oculto": false,
    "tipo": "zona",
@@ -1103,8 +1103,8 @@
   },
   {
    "id": "e008y",
-   "desde": 31.4,
-   "hasta": 35,
+   "desde": 30.05,
+   "hasta": 33.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Camp Lemonnier (EE. UU.)",

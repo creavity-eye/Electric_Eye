@@ -218,7 +218,7 @@
    "id": "k12"
   },
   {
-   "t": 21.19,
+   "t": 20.74,
    "centro": [
     20.63912,
     54.85986
@@ -231,7 +231,7 @@
    "id": "k13"
   },
   {
-   "t": 21.2,
+   "t": 20.75,
    "centro": [
     17.3342,
     52.61901
@@ -457,7 +457,7 @@
   {
    "id": "e00e9",
    "desde": 18.4,
-   "hasta": 20.8,
+   "hasta": 20.75,
    "oculto": false,
    "tipo": "epoca",
    "nombre": "Época 1938",
@@ -528,7 +528,7 @@
   {
    "id": "e00ef",
    "desde": 18.4,
-   "hasta": 20.8,
+   "hasta": 20.75,
    "oculto": false,
    "tipo": "pais",
    "nombre": "URSS",
@@ -1315,8 +1315,8 @@
   },
   {
    "id": "e00ep",
-   "desde": 8.6,
-   "hasta": 12,
+   "desde": 8.61,
+   "hasta": 13.01,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Torgau · 25 abr. 1945",
@@ -1434,8 +1434,8 @@
   },
   {
    "id": "e00ew",
-   "desde": 14.6,
-   "hasta": 18,
+   "desde": 12.05,
+   "hasta": 16.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Berlín",
@@ -1454,7 +1454,7 @@
   {
    "id": "e00ex",
    "desde": 18.4,
-   "hasta": 20.8,
+   "hasta": 20.75,
    "oculto": false,
    "tipo": "pais",
    "nombre": "Polonia",
@@ -1520,8 +1520,8 @@
   },
   {
    "id": "e00f0",
-   "desde": 21.25,
-   "hasta": 23.25,
+   "desde": 20.75,
+   "hasta": 24,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Oder-Neisse",
@@ -1535,12 +1535,12 @@
    "mayusculas": true,
    "cursiva": true,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00f1",
-   "desde": 21.25,
-   "hasta": 23.25,
+   "desde": 20.75,
+   "hasta": 24,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Línea Curzon",
@@ -1554,7 +1554,7 @@
    "mayusculas": true,
    "cursiva": true,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
    "id": "e00f2",

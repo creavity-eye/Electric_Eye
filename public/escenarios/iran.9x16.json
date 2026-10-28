@@ -571,7 +571,7 @@
   },
   {
    "id": "e00af",
-   "desde": 10.2,
+   "desde": 10,
    "hasta": 13,
    "oculto": false,
    "tipo": "texto",
@@ -586,7 +586,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e00ag",
@@ -609,8 +609,8 @@
   },
   {
    "id": "e00ah",
-   "desde": 7.2,
-   "hasta": 10.1,
+   "desde": 6.05,
+   "hasta": 9.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hezbolá",
@@ -648,7 +648,7 @@
   {
    "id": "e00aj",
    "desde": 6.05,
-   "hasta": 8.25,
+   "hasta": 9.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Milicias en Irak",
@@ -686,7 +686,7 @@
   {
    "id": "e00al",
    "desde": 6.05,
-   "hasta": 8.05,
+   "hasta": 9.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hutíes",

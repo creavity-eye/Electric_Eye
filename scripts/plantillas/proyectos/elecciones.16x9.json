@@ -409,7 +409,7 @@
   {
    "id": "532038cf",
    "desde": 3.55,
-   "hasta": 6.55,
+   "hasta": 6.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -429,7 +429,7 @@
    "id": "39af4224",
    "desde": 3.55,
    "hasta": 6.55,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
@@ -485,7 +485,7 @@
   {
    "id": "eb6dd845",
    "desde": 15.55,
-   "hasta": 18.55,
+   "hasta": 18.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -504,7 +504,7 @@
   {
    "id": "68272a9c",
    "desde": 15.55,
-   "hasta": 18.55,
+   "hasta": 18.95,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -560,7 +560,7 @@
   {
    "id": "b7718331",
    "desde": 23.55,
-   "hasta": 27.6,
+   "hasta": 28.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",

@@ -1162,8 +1162,8 @@
   },
   {
    "id": "e01bg",
-   "desde": 20.4,
-   "hasta": 23,
+   "desde": 20.25,
+   "hasta": 24.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Promontory · 1869",
@@ -1581,8 +1581,8 @@
   },
   {
    "id": "e01c4",
-   "desde": 44.4,
-   "hasta": 48,
+   "desde": 43.05,
+   "hasta": 46.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TGV Sud-Est · 27 sept. 1981",
@@ -1715,7 +1715,7 @@
    "id": "e01cc",
    "desde": 48.05,
    "hasta": 50.05,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Sevilla · 1992",
    "en": [
@@ -1751,7 +1751,7 @@
    "id": "e01ce",
    "desde": 50.8,
    "hasta": 53.2,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Eurotúnel · 1994",
    "en": [
@@ -1786,7 +1786,7 @@
   {
    "id": "e01cg",
    "desde": 50.65,
-   "hasta": 52.65,
+   "hasta": 54.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Gotardo · 2016",
@@ -1850,7 +1850,7 @@
   {
    "id": "e01ck",
    "desde": 55.05,
-   "hasta": 57.05,
+   "hasta": 58.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "KTX · 2004",
@@ -1864,7 +1864,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e01cl",
@@ -1936,7 +1936,7 @@
    "id": "e01cp",
    "desde": 58.1,
    "hasta": 59.8,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Pekín–Tianjin · 2008",
    "en": [
@@ -2003,7 +2003,7 @@
   {
    "id": "e01ct",
    "desde": 57.95,
-   "hasta": 59.95,
+   "hasta": 61.35,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Shanghái · 2011",

@@ -404,8 +404,8 @@
   },
   {
    "id": "1e00489d",
-   "desde": 3.3,
-   "hasta": 6.99,
+   "desde": 3.05,
+   "hasta": 6.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -424,8 +424,8 @@
   },
   {
    "id": "03c104ba",
-   "desde": 7.29,
-   "hasta": 10.53,
+   "desde": 7.04,
+   "hasta": 11.54,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -444,8 +444,8 @@
   },
   {
    "id": "0669a971",
-   "desde": 10.83,
-   "hasta": 14.08,
+   "desde": 10.58,
+   "hasta": 15.18,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -496,8 +496,8 @@
   },
   {
    "id": "fa474630",
-   "desde": 21.64,
-   "hasta": 24,
+   "desde": 21.39,
+   "hasta": 25.09,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -636,7 +636,7 @@
   },
   {
    "id": "cae51a8d",
-   "desde": 27.05,
+   "desde": 27,
    "hasta": 30,
    "oculto": false,
    "tipo": "pin",
@@ -649,7 +649,7 @@
    "color": "#9A9084",
    "estilo": "pulso",
    "etiqueta": "papel",
-   "fundido": 0.3
+   "fundido": 0.2
   }
  ],
  "narracion": [
