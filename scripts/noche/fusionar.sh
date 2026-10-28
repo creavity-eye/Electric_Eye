@@ -10,6 +10,7 @@ trailers=$'\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-S
 git fetch -q origin main && git merge -q --ff-only origin/main
 antes=$(git rev-parse HEAD)
 deshacer() { echo "FALLO: $1. Deshago la fusión (main vuelve a ${antes:0:7}) y no subo nada."; git merge --abort 2>/dev/null || true; git reset -q --hard "$antes"; exit 1; }
+trap 'deshacer "error inesperado en la línea $LINENO"' ERR
 git merge -q --no-edit "$rama" || {
   # Conflictos solo en archivos generados: se regeneran. Cualquier otro conflicto se resuelve a mano.
   otros=$(git diff --name-only --diff-filter=U | grep -vE '^(docs/CATALOGO-3D\.md|servidor/catalogo3d\.json|dist/)' || true)

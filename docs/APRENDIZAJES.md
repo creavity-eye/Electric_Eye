@@ -543,3 +543,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   plano se reajusta por búsqueda hasta que el sujeto vuelve a x 540, y 760; (4) los rótulos de lugar no cuentan como sujeto
   del plano (planos-cine.mjs). Regla: lo que se añade a una plantilla revisada pasa por revisar_proyecto en las 8 × 2 y por
   scripts/lotes/prueba.mjs antes de subir.
+
+## Documentos que todas las ramas tocan (27-10)
+- Síntoma: casi todas las fusiones fallaban por conflicto en docs/APRENDIZAJES.md (cada rama añade su lección al final).
+- Arreglo general: `.gitattributes` con `merge=union` para APRENDIZAJES, ROADMAP, cola y consumo: git une ambas versiones sin conflicto.
+
+## La puerta debe deshacer ante CUALQUIER fallo (27-10)
+- Síntoma: un paso intermedio de scripts/noche/fusionar.sh (generar-tabla-catalogo3d) falló y, con `set -e`, el script salió sin llamar a `deshacer`: main local quedó con la fusión a medias.
+- Arreglo: `trap 'deshacer …' ERR` justo después de definir `deshacer`, así todo error inesperado deja main como estaba.
