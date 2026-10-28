@@ -67,6 +67,13 @@ if (!(await puenteActivo())) {
     }
   }
 }
+// Dónde van los vídeos: siempre a la vista al arrancar (D en Windows; si D no está, la carpeta local de C).
+try {
+  const {estado} = await (await fetch(`http://127.0.0.1:${PUERTO}/salud`, {signal: AbortSignal.timeout(3000)})).json();
+  if (estado?.texto) console.log(`  ${estado.dNoDisponible ? '⚠ ' : ''}${estado.texto}`);
+} catch {
+  /* sin puente: ya se avisó arriba */
+}
 // El editor viaja ya compilado en dist/ (dentro del repositorio): aquí solo se sirven archivos, sin compilar
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
