@@ -432,8 +432,8 @@
   },
   {
    "id": "05faf2ef",
-   "desde": 5.3,
-   "hasta": 8.1,
+   "desde": 5.05,
+   "hasta": 8.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -1069,8 +1069,8 @@
    "mayusculas": false,
    "espaciado": 0.04,
    "lugar": "sitio",
-   "desde": 5.4,
-   "hasta": 7.6,
+   "desde": 5.05,
+   "hasta": 8.45,
    "fundido": 0.4,
    "oculto": false
   }

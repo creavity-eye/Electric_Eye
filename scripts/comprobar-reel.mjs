@@ -54,7 +54,10 @@ try {
     if (!q) return [];
     const entra = (e.desde ?? 0) + Math.max(FUNDIDO_LECTURA, e.fundido ?? 0);
     const fin = Math.min(entra + lecturaDe(q.tipo, q.texto).min, (e.hasta ?? p.duracion) - Math.max(FUNDIDO_LECTURA, e.fundido ?? 0));
-    return t >= entra + 0.05 && t <= fin - 0.05 ? [{e, texto: e.tipo === 'titulo' ? e.texto : q.texto}] : [];
+    // En el fotograma mismo de un corte el motor vuelve a colocar los rótulos que siguen tras él (src/capas.ts): ese
+    // fotograma no cuenta (con la regla de los 3 s, 27-10, más rótulos cruzan un corte; «Guerra de drones» en t = 21).
+    const enCorte = (p.camara ?? []).some((k) => k.corte && Math.abs(k.t - t) < 0.06 && k.t > (e.desde ?? 0) + 0.1);
+    return !enCorte && t >= entra + 0.05 && t <= fin - 0.05 ? [{e, texto: e.tipo === 'titulo' ? e.texto : q.texto}] : [];
   });
   const choca = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   for (const [esc, ts] of Object.entries(CASOS)) {

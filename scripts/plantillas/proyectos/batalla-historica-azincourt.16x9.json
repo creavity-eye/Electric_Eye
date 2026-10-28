@@ -430,8 +430,8 @@
   },
   {
    "id": "732cee2c",
-   "desde": 5.3,
-   "hasta": 8.1,
+   "desde": 5.05,
+   "hasta": 8.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",

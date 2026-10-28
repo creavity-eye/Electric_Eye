@@ -530,8 +530,8 @@
   },
   {
    "id": "e00yj",
-   "desde": 28.55,
-   "hasta": 30.55,
+   "desde": 34.05,
+   "hasta": 38.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TAIWÁN",
@@ -1001,8 +1001,8 @@
   },
   {
    "id": "e00z3",
-   "desde": 26,
-   "hasta": 28.5,
+   "desde": 25.85,
+   "hasta": 29.55,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Hai Kun",
@@ -1021,7 +1021,7 @@
   {
    "id": "e00z4",
    "desde": 22.55,
-   "hasta": 24.75,
+   "hasta": 26.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Sky Bow III",
@@ -1110,7 +1110,7 @@
    "id": "e00z7",
    "desde": 30.6,
    "hasta": 34,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "Tráfico del estrecho",
    "en": [
@@ -1123,7 +1123,7 @@
    "mayusculas": true,
    "cursiva": true,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e00z8",

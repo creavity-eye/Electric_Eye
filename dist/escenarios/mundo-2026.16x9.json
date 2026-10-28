@@ -783,7 +783,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e0013",
@@ -1039,8 +1039,8 @@
   },
   {
    "id": "e001i",
-   "desde": 20.4,
-   "hasta": 24,
+   "desde": 18.05,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Estrecho de Taiwán",
@@ -1058,8 +1058,8 @@
   },
   {
    "id": "e001j",
-   "desde": 21,
-   "hasta": 24,
+   "desde": 18.05,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Malaca",

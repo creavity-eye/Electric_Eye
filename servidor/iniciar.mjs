@@ -129,15 +129,18 @@ const atender = (req, res) => {
     req.on('end', () => {
       let mensaje = '';
       let idioma = 'es';
+      let idiomaVideo = null;
       try {
         const c = JSON.parse(cuerpo);
         mensaje = String(c.mensaje ?? '').trim();
         if (c.idioma === 'en') idioma = 'en';
+        // Idioma del vídeo (selector del chat), independiente del de la interfaz; sin él, el de la interfaz.
+        if (c.idiomaVideo === 'en' || c.idiomaVideo === 'es') idiomaVideo = c.idiomaVideo;
       } catch {
         /* cuerpo vacío o roto */
       }
       if (!mensaje) return res.writeHead(400).end('Mensaje vacío');
-      manejarChat(mensaje, res, idioma).catch((e) => {
+      manejarChat(mensaje, res, idioma, idiomaVideo ?? idioma).catch((e) => {
         console.log(`  [chat] ${e?.message ?? e}`);
         res.end();
       });

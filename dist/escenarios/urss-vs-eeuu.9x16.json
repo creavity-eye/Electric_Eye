@@ -219,7 +219,7 @@
    "id": "k12"
   },
   {
-   "t": 20.39,
+   "t": 19.74,
    "centro": [
     -82.56785,
     24.2246
@@ -232,7 +232,7 @@
    "id": "k13"
   },
   {
-   "t": 20.4,
+   "t": 19.75,
    "centro": [
     -80.69719,
     23.89906
@@ -1060,8 +1060,8 @@
   },
   {
    "id": "e006c",
-   "desde": 20.45,
-   "hasta": 22.85,
+   "desde": 19.75,
+   "hasta": 23,
    "oculto": false,
    "tipo": "texto",
    "nombre": "≈ 150 km",
@@ -1080,7 +1080,7 @@
   {
    "id": "e006d",
    "desde": 17.05,
-   "hasta": 19.25,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Octubre de 1962",
@@ -1217,8 +1217,8 @@
   },
   {
    "id": "e006l",
-   "desde": 25.6,
-   "hasta": 29,
+   "desde": 23.05,
+   "hasta": 27.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Vietnam · 1955–1975",

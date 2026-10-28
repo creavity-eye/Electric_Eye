@@ -36,6 +36,8 @@ const PATRONES = [
     (_, a, b, m, por, c) => `«${a}»: it sits on the catalogue point of ${b}, but in OpenStreetMap it is ${m} m away (${por}): move it to [${c}] with editar_elemento.`],
   [/^Lectura: (.+)$/s, (_, x) => `Reading: ${traducirMensaje(x)}`],
   [/^Vida: (.+)$/s, (_, x) => `Lifetime: ${traducirMensaje(x)}`],
+  [/^Solape: El título «(.*)» tapa «(.*)» hacia el segundo ([\d.]+): dos textos no se pisan nunca\. Haz que el rótulo entre cuando sale el título o muévelo fuera de su caja \(ajustar_lectura lo hace solo\)\.$/s,
+    (_, a, b, t) => `Overlap: the title «${a}» covers «${b}» around second ${t}: two texts must never overlap. Make the label enter when the title leaves, or move it out of the title box (ajustar_lectura does it automatically).`],
   [/^el rótulo 3D «(.*)» del plano de detalle se lee ([\d.]+) s y necesita ([\d.,]+) s: alarga el plano hasta el segundo ([\d.]+) \(hasta\)\.$/s,
     (_, a, b, c, d) => `the 3D label «${a}» of the detail shot is readable for ${b} s and needs ${coma(c)} s: extend the shot to second ${d} (hasta).`],
   [/^El mapa usa calles de OpenStreetMap: añade «© OpenStreetMap contributors» a la línea de fuente \(configurar_estilo\(\{fuente\}\)\)\.$/,

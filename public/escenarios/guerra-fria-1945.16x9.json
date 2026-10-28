@@ -1106,8 +1106,8 @@
   },
   {
    "id": "e00dj",
-   "desde": 8.6,
-   "hasta": 12,
+   "desde": 6.05,
+   "hasta": 9.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Torgau · 25 abr. 1945",
@@ -1225,8 +1225,8 @@
   },
   {
    "id": "e00dq",
-   "desde": 14.6,
-   "hasta": 18,
+   "desde": 12.05,
+   "hasta": 15.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Berlín · cuatro sectores",
@@ -1312,7 +1312,7 @@
   {
    "id": "e00du",
    "desde": 18.05,
-   "hasta": 20.05,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Oder-Neisse",
@@ -1331,7 +1331,7 @@
   {
    "id": "e00dv",
    "desde": 18.05,
-   "hasta": 20.05,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Línea Curzon",

@@ -390,8 +390,8 @@
   },
   {
    "id": "e00zm",
-   "desde": 3.4,
-   "hasta": 6,
+   "desde": 0.05,
+   "hasta": 3.25,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Estrecho de Ormuz",

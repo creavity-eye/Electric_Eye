@@ -821,8 +821,8 @@
   },
   {
    "id": "e016e",
-   "desde": 21.4,
-   "hasta": 25,
+   "desde": 18.05,
+   "hasta": 21.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Liverpool–Mánchester · 1830",
@@ -888,8 +888,8 @@
   },
   {
    "id": "e016h",
-   "desde": 29.6,
-   "hasta": 33,
+   "desde": 29.05,
+   "hasta": 32.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Gauge Act · 1846",

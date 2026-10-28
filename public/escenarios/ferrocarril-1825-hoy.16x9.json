@@ -816,7 +816,7 @@
   {
    "id": "e019b",
    "desde": 17.05,
-   "hasta": 19.55,
+   "hasta": 20.25,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Promontory Summit · 10 may. 1869",
@@ -1137,8 +1137,8 @@
   },
   {
    "id": "e019u",
-   "desde": 44.4,
-   "hasta": 48,
+   "desde": 43.05,
+   "hasta": 46.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "TGV Sud-Est · 27 sept. 1981",
@@ -1287,7 +1287,7 @@
   {
    "id": "e01a3",
    "desde": 48.05,
-   "hasta": 50.55,
+   "hasta": 51.25,
    "oculto": false,
    "tipo": "pin",
    "nombre": "San Gotardo · 1 jun. 2016",
@@ -1447,7 +1447,7 @@
   {
    "id": "e01ad",
    "desde": 55.05,
-   "hasta": 57.25,
+   "hasta": 58.25,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Shanghái · 30 jun. 2011",

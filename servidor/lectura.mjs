@@ -9,6 +9,13 @@
 
 /** Fundido que no cuenta como lectura, a cada lado del texto (§6.2). */
 export const FUNDIDO_LECTURA = 0.2;
+/**
+ * Regla de los 3 s (27-10): ningún texto de pantalla dura menos de 3 s en pantalla. Con los dos fundidos de 0,2 s, eso
+ * es un mínimo de lectura de 2,6 s para todos los tipos (de ahí el `min` de la tabla); el máximo de cada tipo sube a
+ * ≥ 5 s para que quede margen entre mínimo y máximo. Única excepción: la fecha de la esquina (un año o una fecha corta
+ * que el motor cuenta, «1992», «1994»…), que es una sola cifra corta de referencia y conserva su mínimo de 1,5 s.
+ */
+export const PANTALLA_MIN = 3.0;
 
 /**
  * Tabla de §6.2 por tipo de texto: v (palabras/s), base (s para localizar el texto), min y max (s de lectura, sin
@@ -18,17 +25,17 @@ export const FUNDIDO_LECTURA = 0.2;
  * (§6.1); los valores por tipo son criterio [C] del documento.
  */
 export const LECTURA = {
-  titulo: {nombre: 'título', v: 3.0, base: 0.8, min: 2.0, max: 4.5},
+  titulo: {nombre: 'título', v: 3.0, base: 0.8, min: 2.6, max: 5.0},
   fecha: {nombre: 'fecha', v: 3.0, base: 0.5, min: 1.5, max: null},
-  rotulo: {nombre: 'rótulo', v: 3.5, base: 0.5, min: 1.2, max: 4.0},
-  cartela: {nombre: 'cartela', v: 2.5, base: 1.0, min: 2.0, max: 4.5},
-  subtitulo: {nombre: 'subtítulo', v: 2.8, base: 0.3, min: 1.0, max: 4.5},
-  aviso: {nombre: 'aviso', v: 2.5, base: 1.0, min: 2.0, max: 4.0},
-  leyenda: {nombre: 'leyenda', v: 3.5, base: 0.5, min: 2.0, max: null},
-  cta: {nombre: 'cierre', v: 3.0, base: 0.8, min: 2.5, max: 5.0},
+  rotulo: {nombre: 'rótulo', v: 3.5, base: 0.5, min: 2.6, max: 5.0},
+  cartela: {nombre: 'cartela', v: 2.5, base: 1.0, min: 2.6, max: 5.0},
+  subtitulo: {nombre: 'subtítulo', v: 2.8, base: 0.3, min: 2.6, max: 5.0},
+  aviso: {nombre: 'aviso', v: 2.5, base: 1.0, min: 2.6, max: 5.0},
+  leyenda: {nombre: 'leyenda', v: 3.5, base: 0.5, min: 2.6, max: null},
+  cta: {nombre: 'cierre', v: 3.0, base: 0.8, min: 2.6, max: 6.0},
   // Tarjeta de personaje (src/personaje.ts): nombre, cargo y años en un panel que se mira de un vistazo, como el pie de
   // una entrevista; se lee algo más deprisa que una cartela (el nombre se reconoce), y puede quedarse un poco más. [C]
-  tarjeta: {nombre: 'tarjeta de personaje', v: 3.0, base: 0.8, min: 2.5, max: 6.0},
+  tarjeta: {nombre: 'tarjeta de personaje', v: 3.0, base: 0.8, min: 2.6, max: 6.0},
 };
 export const TIPOS_LECTURA = Object.keys(LECTURA);
 

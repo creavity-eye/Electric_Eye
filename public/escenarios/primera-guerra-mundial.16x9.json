@@ -333,8 +333,8 @@
   },
   {
    "id": "e00fo",
-   "desde": 1.4,
-   "hasta": 5,
+   "desde": 0.05,
+   "hasta": 3.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "28 de junio de 1914",
@@ -593,7 +593,7 @@
   {
    "id": "e00g4",
    "desde": 5.05,
-   "hasta": 7.25,
+   "hasta": 8.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde nov. 1914",
@@ -628,7 +628,7 @@
   {
    "id": "e00g6",
    "desde": 5.05,
-   "hasta": 7.05,
+   "hasta": 8.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Desde 1915",
@@ -700,7 +700,7 @@
   {
    "id": "e00g9",
    "desde": 11.05,
-   "hasta": 13.25,
+   "hasta": 14.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Marne · sept. 1914",
@@ -1741,8 +1741,8 @@
   },
   {
    "id": "e00ge",
-   "desde": 19.6,
-   "hasta": 23,
+   "desde": 17.05,
+   "hasta": 20.45,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Frente occidental",

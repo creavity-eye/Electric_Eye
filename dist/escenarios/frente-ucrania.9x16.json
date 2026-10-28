@@ -548,7 +548,7 @@
   {
    "id": "e011x",
    "desde": 6.05,
-   "hasta": 8.05,
+   "hasta": 9.85,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leopard 2",
@@ -567,7 +567,7 @@
   {
    "id": "e011y",
    "desde": 8.8,
-   "hasta": 10.8,
+   "hasta": 12.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bradley",
@@ -681,7 +681,7 @@
    "id": "e0123",
    "desde": 11.55,
    "hasta": 13.55,
-   "oculto": false,
+   "oculto": true,
    "tipo": "texto",
    "nombre": "HIMARS",
    "en": [
@@ -699,7 +699,7 @@
   {
    "id": "e0124",
    "desde": 14.3,
-   "hasta": 16.3,
+   "hasta": 18.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Bohdana",
@@ -841,7 +841,7 @@
   {
    "id": "e012a",
    "desde": 18.8,
-   "hasta": 22.5,
+   "hasta": 23.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Lancet",

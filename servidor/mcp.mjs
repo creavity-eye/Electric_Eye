@@ -21,7 +21,7 @@ import {plantillaReel} from './plantilla-reel.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
-import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, sinFallosNuevos} from './legibilidad.mjs';
+import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, revisarSolapesTitulo, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
@@ -1010,14 +1010,16 @@ servidor.registerTool('nuevo_proyecto', {
     duracion: z.number().min(1).max(600).default(15), fps: z.number().int().min(12).max(60).default(30),
     estilo: z.enum(['atlas', 'documental', 'geopolitico', 'realista', 'noche', 'luces', 'minimal', 'satelite', 'calles', 'hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'videojuego']).default('atlas'),
     fuente: z.string().optional(),
+    idioma: z.enum(['es', 'en']).optional().describe('Idioma del vídeo (nombres del mapa y todos los textos de pantalla), ' +
+      'independiente del idioma de la interfaz; por defecto, el que pida el usuario (la nota VIDEO LANGUAGE del chat) o español.'),
   },
-}, async ({nombre, formato, duracion, fps, estilo, fuente}) => {
+}, async ({nombre, formato, duracion, fps, estilo, fuente, idioma}) => {
   if (!planEscrito) throw new Error('Antes de nuevo_proyecto, escribe el plan con escribir_plan (4–6 líneas). El usuario lo ve.');
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
     fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
-    camara: [], elementos: []};
+    camara: [], elementos: [], ...(idioma ? {opciones: {idioma}} : {})};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
   return texto({creado: nombre, ...r});
@@ -3303,6 +3305,8 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
   for (const x of revisarLegibilidad(p)) fallos.push(`Lectura: ${x.mensaje}`);
   // Dos títulos o cifras en el mismo hueco a la vez se pisan (cierre del reel del Ártico, 19-10).
   for (const x of revisarSolapesPantalla(p)) fallos.push(`Lectura: ${x.mensaje}`);
+  // Un título de pantalla encima de un rótulo del mapa: se pisan (cadena del iPhone en inglés, 27-10). Fallo duro.
+  for (const x of revisarSolapesTitulo(p)) fallos.push(`Solape: ${x.mensaje.charAt(0).toUpperCase()}${x.mensaje.slice(1)}`);
   // Vida por guion (regla 1): nada se queda todo el vídeo sin motivo; un país, ruta, zona, rótulo o capa vive en los planos
   // cuya narración lo nombra (caso «Rusia» en «La ruta que abre el hielo»). recortar_vidas lo corrige.
   for (const x of elementosPersistentes(p)) fallos.push(`Vida: ${x.mensaje}`);
