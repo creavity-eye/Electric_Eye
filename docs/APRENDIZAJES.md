@@ -517,6 +517,28 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (las enjutas no existían). Se ven solo con una vista LATERAL: la hoja ahora pone cada pieza a 3/4 y de lado, en estudio
   (fondo neutro, suelo con sombra suave, luz de tres puntos), junto a su referencia. Un tablero largo de una sola caja no se
   dobla con la planta curva: se parte por vanos.
+## Batallas reconocibles por su lugar (27-10)
+- Síntoma: las 8 batallas estaban en sus coordenadas reales pero el campo se pintaba igual en todas (crema/arena del
+  atlas, sin un nombre): el espectador no sabía si estaba en Apulia, Bélgica o Irak.
+- Causa: el atlas pinta la tierra de un solo color a cualquier zoom y sus capas de relieve/cobertura llegan a z7
+  (~1,2 km/px): a escala de batalla (z11–12,6) no queda nada propio del sitio. Las coordenadas sí estaban bien (Wikidata
+  P625: Cannas 2,1 km, Waterloo 0,5 km, el resto < 0,2 km; Gaugamela 28 km del punto de Wikidata, sitio discutido).
+- Arreglo general: un lugar es datos, no estilo. `scripts/batallas-lugar.py` saca por batalla (a) la cobertura real del
+  suelo (ESA WorldCover 10 m, leída por rangos del bucket abierto, a 30 m/px, colores de paisaje, lo urbano de hoy
+  sustituido por lo de alrededor) con los ríos de OSM trazados, como imagen anclada (`opciones.suelo`, capa
+  `suelo-real` del atlas que solo se ve de z8,5–10 hacia dentro); (b) rótulos de ríos, costa, pueblos y colinas de OSM y
+  Natural Earth en ES/EN, discretos (sin placa, cursiva azul el agua); (c) el QID y la nota de sitio incierto. El plano de
+  situación (5–9 s) se queda quieto con el pin en el mapa del año y luego la cámara se acerca al campo; un globo de
+  situación acompaña el campo. Se aplica igual a los proyectos guardados y a `batalla_historica` (`aplicarLugar`).
+- Trampas: (1) una fuente `image` de MapLibre marca su tesela «cargada» al subir la textura DENTRO de painter.render; el
+  render del vídeo no dibuja hasta que todo está cargado → nunca llegaba a 'load' (180 s y error). Subirla antes
+  (`prepararImagenes` en exportar.ts). (2) Un río en Nominatim puede ser el polígono del cauce (natural=water): pedir
+  `category=waterway` y la relación entera; sus caminos no llevan la etiqueta. (3) Recortar una línea quitando puntos
+  une tramos con rectas falsas: partirla. (4) Un rótulo «en su sitio real» puede caer bajo las piezas (la colina de
+  Cannas): se mide en pantalla en los planos del campo (16:9 y 9:16) y se descarta si nunca entra o pisa una pieza
+  (`scripts/hoja-batallas-lugar.mjs --medir`).
+- Regla: el sitio incierto se dice en pantalla («Ubicación aproximada»), en créditos y en la ficha; nunca se inventa un
+  punto «más exacto». La cobertura es la de hoy (2021): se dice en créditos.
 ## Salidas: D primero aunque el config diga la local (27-10)
 
 - Síntoma: en Windows los vídeos acababan en `C:\electric-eye\salidas\2026-10-24 · Hastings` con el disco D presente.
@@ -531,6 +553,15 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - El indicador tiene su franja (24 px reservados: body y vistas fijas acaban encima); una caja flotante tapaba
   títulos de tarjetas. `scripts/prueba-indicador-salidas.mjs` comprueba que no se cruza con nada visible en
   Escenarios, Historia y Editor a 1280 y 1920 (≈ 1 min).
+- Segunda vuelta (puerta, lotes): abrir el plano de situación y poner rótulos de lugar hacía que revisar_proyecto viera
+  solapes («WATERLOO» sobre «≈ 20 km», «Llega Blücher» sobre «Waterloo»), rótulos de más de 4 s y reglas del reel rotas.
+  Arreglo general (`aplicarLugar(p, b, revisarProyecto)`): (1) al abrir el plano se conserva la composición de la
+  plantilla (el centro y la distancia se alejan del pin en la misma proporción y el paneo se escala igual); (2) cada rótulo
+  de lugar tiene ventanas de ≤ 4 s en tramos medidos; si revisar_proyecto lo nombra se prueba la siguiente o se quita;
+  (3) en el reel nada de zoom añadido (un movimiento por plano, ≤ 1,5×/s): el acercamiento es el corte; el centro del
+  plano se reajusta por búsqueda hasta que el sujeto vuelve a x 540, y 760; (4) los rótulos de lugar no cuentan como sujeto
+  del plano (planos-cine.mjs). Regla: lo que se añade a una plantilla revisada pasa por revisar_proyecto en las 8 × 2 y por
+  scripts/lotes/prueba.mjs antes de subir.
 
 ## Documentos que todas las ramas tocan (27-10)
 - Síntoma: casi todas las fusiones fallaban por conflicto en docs/APRENDIZAJES.md (cada rama añade su lección al final).
@@ -539,3 +570,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 ## La puerta debe deshacer ante CUALQUIER fallo (27-10)
 - Síntoma: un paso intermedio de scripts/noche/fusionar.sh (generar-tabla-catalogo3d) falló y, con `set -e`, el script salió sin llamar a `deshacer`: main local quedó con la fusión a medias.
 - Arreglo: `trap 'deshacer …' ERR` justo después de definir `deshacer`, así todo error inesperado deja main como estaba.
+- Tercera vuelta (puerta, prueba-historia): tras «Abrir» Cannas el editor dejaba de dar fotogramas 30–56 s y el clic en
+  la pestaña Historia agotaba los 30 s (en main, 12–24 s). Causa (perfil de CDP): el globo de situación se dibujaba en un
+  lienzo de GPU y se copiaba al overlay del editor (lienzo de CPU, willReadFrequently): cada copia y la lectura de los
+  créditos (getImageData, 23–43 s) esperaban a la GPU, ocupada por el mapa por software. Arreglo: el lienzo del globo
+  también en CPU, y la lectura de los créditos espera a que el mapa quede quieto ('idle'). Medido (clic en Historia
+  tras abrir Cannas, 3 veces): main 6–26 s, la rama 4–14 s. Regla (ya escrita para getImageData): todo lienzo que se
+  copia a uno de CPU o se lee, con willReadFrequently.

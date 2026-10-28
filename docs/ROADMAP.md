@@ -260,3 +260,8 @@ materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/i
   Hojas: docs/img/ferrocarriles-piezas.jpg, ferrocarriles-escenario.jpg, ferrocarriles-escenario-mundo.jpg. Fuentes y huecos:
   docs/ferrocarriles/FUENTES.md. Falta: SIG libre fechado de Alemania, Francia, Rusia y alta velocidad (OSM); piezas de
   1900–1950 y 1950–hoy (Shinkansen 0, TGV PSE) con referencia; coche de 1.ª del L&MR y túnel de Wapping (sin foto libre localizada).
+## Batallas reconocibles por su lugar (hecho 2026-10-27, rama batallas-lugar)
+- Las 8 batallas con suelo real (ESA WorldCover 2021 + ríos OSM), rótulos de ríos/costa/pueblos/colinas ES/EN, plano de
+  situación con pin que acerca la cámara al campo, globo de situación y QID de Wikidata; Gaugamela y Zama «ubicación
+  aproximada». Datos: `scripts/batallas-lugar.py`; aplicar: `scripts/aplicar-lugar-batallas.mjs`; hoja
+  `docs/img/batallas-lugar.jpg` (`scripts/hoja-batallas-lugar.mjs`); prueba en `scripts/prueba-historia-en.mjs` (4a/4b).

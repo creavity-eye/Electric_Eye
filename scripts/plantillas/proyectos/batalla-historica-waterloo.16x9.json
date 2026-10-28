@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/waterloo.webp",
+   "limites": [
+    4.1048,
+    50.5184,
+    4.7048,
+    50.9784
+   ]
+  }
  },
- "fuente": "Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas",
+ "fuente": "Clodfelter (2017) · Barbero (2005) · historical-basemaps (corregido) · posiciones esquemáticas · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -61,29 +70,73 @@
    "id": "0a668847",
    "t": 5,
    "centro": [
-    4.34392,
-    50.75769
+    3.28588,
+    52.13568
    ],
-   "zoom": 10.8,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 10.8,
+    "centro": [
+     4.34392,
+     50.75769
+    ]
+   }
+  },
+  {
+   "id": "lugar-quieto",
+   "t": 7.6,
+   "centro": [
+    4.24214,
+    51.85375
+   ],
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "lugar-centro",
+   "t": 8.3,
+   "centro": [
+    4.4048,
+    50.6818
+   ],
+   "zoom": 7.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
   },
   {
    "id": "c164a006",
    "t": 8.99,
    "centro": [
-    4.39595,
-    50.74235
+    4.4048,
+    50.6818
    ],
-   "zoom": 10.8,
-   "rumbo": 25,
+   "zoom": 11.4,
+   "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 10.8,
+    "centro": [
+     4.39595,
+     50.74235
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "dd559cc9",
@@ -205,7 +258,7 @@
    "nombre": "Época 1815",
    "anio": 1815,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -220,8 +273,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Francia",
    "fijo": true
@@ -237,8 +290,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -253,8 +306,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -269,8 +322,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Coalición"
   },
@@ -298,7 +351,7 @@
    "tipo": "epoca",
    "nombre": "Época 1815",
    "anio": 1815,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -439,13 +492,13 @@
   {
    "id": "c5faf1a9",
    "desde": 5.3,
-   "hasta": 9,
+   "hasta": 8.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    4.31,
-    50.81
+    2.66245,
+    53.0971
    ],
    "texto": "≈ 20 km",
    "tamano": 26,
@@ -453,7 +506,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    4.31,
+    50.81
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "baf89ed2",
@@ -853,6 +911,138 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Mont-Saint-Jean",
+   "lugar": "pueblo",
+   "en": [
+    4.40738,
+    50.6895
+   ],
+   "texto": "Mont-Saint-Jean",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Plancenoit",
+   "lugar": "pueblo",
+   "en": [
+    4.42993,
+    50.65994
+   ],
+   "texto": "Plancenoit",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 18,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: La Belle Alliance",
+   "lugar": "sitio",
+   "en": [
+    4.41351,
+    50.66841
+   ],
+   "texto": "La Belle Alliance",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Waterloo",
+   "lugar": "pueblo",
+   "en": [
+    4.40843,
+    50.70329
+   ],
+   "texto": "Waterloo",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Braine-l'Alleud",
+   "lugar": "pueblo",
+   "en": [
+    4.36927,
+    50.68287
+   ],
+   "texto": "Braine-l'Alleud",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5",
+   "tipo": "texto",
+   "nombre": "Lugar: Lasne",
+   "lugar": "pueblo",
+   "en": [
+    4.48442,
+    50.686
+   ],
+   "texto": "Lasne",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 23,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

@@ -147,6 +147,8 @@ export type ElemTexto = Base & {
   tipo: 'texto';
   en: LonLat;
   texto: string;
+  /** Rótulo de lugar (río, pueblo, colina, costa): discreto, sin placa, en cursiva si es agua (scripts/batallas-lugar.py). */
+  lugar?: 'rio' | 'mar' | 'pueblo' | 'colina' | 'sitio' | 'marisma';
   /** Tipo de lectura (docs/REELS-CINE.md §6, servidor/lectura.mjs): rotulo, cartela, subtitulo o aviso. Sin él, rótulo,
    * o cartela si es una cifra con unidad. Fija su duración mínima y máxima en pantalla. */
   lectura?: 'rotulo' | 'cartela' | 'subtitulo' | 'aviso';
@@ -613,6 +615,11 @@ export type OpcionesEstilo = {
    */
   capaHistorica?: {estilo: 'politico' | 'fronteras' | 'superpuesta'; opacidad?: number; nombres?: boolean; ocupados?: boolean;
     periodo?: 'lgm'};
+  /**
+   * Suelo real de un campo de batalla (atlas, scripts/batallas-lugar.py): imagen de la cobertura del suelo (ESA WorldCover,
+   * ríos de OSM) anclada en `limites` [oeste, sur, este, norte]; se ve de zoom 8,5 a 10 en adelante, debajo del relieve.
+   */
+  suelo?: {img: string; limites: [number, number, number, number]};
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**

@@ -97,6 +97,19 @@ export const planosAmplios = (p: Proyecto, anchoCss: number) =>
  * ve la del plano en curso: el cambio cae en el corte, que lo oculta, y esperarListo espera a sus teselas.
  * Devuelve, para cada plano, la fuente de relieve que le toca y las capas de cada fuente.
  */
+/**
+ * Fuentes de imagen (el suelo real de las batallas, src/estilos.ts): MapLibre marca su tesela «cargada» al subir la
+ * textura, dentro de painter.render. Como aquí no se dibuja hasta que todo está cargado, nunca se subía y el mapa no
+ * llegaba a 'load' (180 s y error). Se suben antes de mirar si está listo.
+ */
+const prepararImagenes = (map: maplibregl.Map) => {
+  const st = (map as unknown as {style?: {tileManagers?: Record<string, {getSource(): unknown}>; sourceCaches?: Record<string, {getSource(): unknown}>}}).style;
+  for (const tm of Object.values(st?.tileManagers ?? st?.sourceCaches ?? {})) {
+    const src = tm.getSource() as {type?: string; loaded?: () => boolean; prepare?: () => void};
+    if (src.type === 'image' && src.loaded?.()) src.prepare?.();
+  }
+};
+
 const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto, anchoCss: number, vistaFija: Vista | null) => {
   const fuentes = estilo.sources as Record<string, {type: string; maxzoom?: number; tileSize?: number}>;
   const det = fuentes['dem-detalle'];
@@ -412,6 +425,7 @@ class Renderizador {
       if (!pintor || pintor.__eeListo) return;
       const original = pintor.render.bind(pintor);
       pintor.render = (...a: unknown[]) => {
+        prepararImagenes(this.map);
         const listo = this.map.loaded() && this.map.areTilesLoaded() && !m._sourcesDirty && !m._styleDirty && !m._placementDirty &&
           !m.style?.hasTransitions?.();
         if (!listo && !this.forzarDibujo) {

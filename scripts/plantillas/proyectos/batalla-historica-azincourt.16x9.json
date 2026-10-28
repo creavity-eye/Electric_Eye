@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/azincourt.webp",
+   "limites": [
+    1.8417,
+    50.3036,
+    2.4417,
+    50.7636
+   ]
+  }
  },
- "fuente": "Curry (2000, 2006) · Sumption (2015) · Rogers (2008) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1400",
+ "fuente": "Curry (2000, 2006) · Sumption (2015) · Rogers (2008) · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1400 · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -61,29 +70,73 @@
    "id": "e1e4507c",
    "t": 5,
    "centro": [
-    0.88379,
-    50.09469
+    0.23506,
+    49.90444
    ],
-   "zoom": 7.2,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 7.2,
+    "centro": [
+     0.88379,
+     50.09469
+    ]
+   }
+  },
+  {
+   "id": "lugar-quieto",
+   "t": 7.6,
+   "centro": [
+    1.19124,
+    49.61783
+   ],
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "lugar-centro",
+   "t": 8.3,
+   "centro": [
+    2.1417,
+    50.467
+   ],
+   "zoom": 7.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
   },
   {
    "id": "8be96f28",
    "t": 8.99,
    "centro": [
-    1.51463,
-    49.9056
+    2.1417,
+    50.467
    ],
-   "zoom": 7.2,
-   "rumbo": 25,
+   "zoom": 11.4,
+   "rumbo": 0,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 7.2,
+    "centro": [
+     1.51463,
+     49.9056
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "c967d9a7",
@@ -206,7 +259,7 @@
    "anio": 1415,
    "fronteras": 1400,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -221,8 +274,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Francia",
    "fijo": true
@@ -238,8 +291,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Inglaterra"
   },
@@ -268,7 +321,7 @@
    "nombre": "Época 1415",
    "anio": 1415,
    "fronteras": 1400,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -378,13 +431,13 @@
   {
    "id": "732cee2c",
    "desde": 5.3,
-   "hasta": 9,
+   "hasta": 8.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    1,
-    49.84
+    0.41121,
+    49.5184
    ],
    "texto": "≈ 170 km",
    "tamano": 26,
@@ -392,7 +445,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    1,
+    49.84
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "780b9fa7",
@@ -792,6 +850,98 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Azincourt",
+   "lugar": "pueblo",
+   "en": [
+    2.12845,
+    50.46329
+   ],
+   "texto": "Azincourt",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Tramecourt",
+   "lugar": "pueblo",
+   "en": [
+    2.15058,
+    50.46351
+   ],
+   "texto": "Tramecourt",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Maisoncelle",
+   "lugar": "pueblo",
+   "en": [
+    2.14242,
+    50.4473
+   ],
+   "texto": "Maisoncelle",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 18,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Ruisseauville",
+   "lugar": "pueblo",
+   "en": [
+    2.12332,
+    50.48079
+   ],
+   "texto": "Ruisseauville",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#B3362B",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

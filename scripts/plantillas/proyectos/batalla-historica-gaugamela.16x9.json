@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/gaugamela.webp",
+   "limites": [
+    43.14,
+    36.4,
+    43.74,
+    36.86
+   ]
+  }
  },
- "fuente": "Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 400 a. C.",
+ "fuente": "Arriano III · Diodoro XVII · Curcio IV · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 400 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap · ubicación aproximada",
  "esquema": 2,
  "camara": [
   {
@@ -70,11 +79,18 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 5,
+    "centro": [
+     42.44708,
+     35.15581
+    ]
+   }
   },
   {
-   "id": "06254535",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 7.6,
    "centro": [
     45.34566,
     34.04326
@@ -83,7 +99,44 @@
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "lugar-centro",
+   "t": 8.3,
+   "centro": [
+    43.44,
+    36.5643
+   ],
+   "zoom": 5.8,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "06254535",
+   "t": 8.99,
+   "centro": [
+    43.44,
+    36.5643
+   ],
+   "zoom": 11.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 5,
+    "centro": [
+     45.34566,
+     34.04326
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "0b823954",
@@ -206,7 +259,7 @@
    "anio": -331,
    "fronteras": -400,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -221,8 +274,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Persia"
   },
@@ -237,8 +290,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Macedonia"
   },
@@ -267,7 +320,7 @@
    "nombre": "Época 331 a. C.",
    "anio": -331,
    "fronteras": -400,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -376,7 +429,7 @@
   {
    "id": "b41fe31d",
    "desde": 5.3,
-   "hasta": 9,
+   "hasta": 8.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -390,7 +443,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    42.4,
+    34.4
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "39bc8ae5",
@@ -813,6 +871,138 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Tel Gomel",
+   "lugar": "sitio",
+   "en": [
+    43.48148,
+    36.59252
+   ],
+   "texto": "Tel Gomel",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Río Jázir",
+   "lugar": "rio",
+   "en": [
+    43.53427,
+    36.56672
+   ],
+   "texto": "Río Jázir",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 21.5,
+   "hasta": 23.9,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-3",
+   "tipo": "texto",
+   "nombre": "Lugar: Gir Faqir",
+   "lugar": "pueblo",
+   "en": [
+    43.45009,
+    36.58395
+   ],
+   "texto": "Gir Faqir",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Drishan",
+   "lugar": "pueblo",
+   "en": [
+    43.49373,
+    36.56096
+   ],
+   "texto": "Drishan",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 18,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-6",
+   "tipo": "texto",
+   "nombre": "Lugar: Baraz",
+   "lugar": "pueblo",
+   "en": [
+    43.42077,
+    36.54281
+   ],
+   "texto": "Baraz",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#B3362B",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "lugar-aprox",
+   "tipo": "texto",
+   "nombre": "Ubicación aproximada",
+   "en": [
+    43.44,
+    36.34
+   ],
+   "texto": "Ubicación aproximada",
+   "tamano": 15,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "lugar": "sitio",
+   "desde": 5.4,
+   "hasta": 7.6,
+   "fundido": 0.4,
+   "oculto": false
   }
  ]
 }

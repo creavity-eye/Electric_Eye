@@ -327,6 +327,10 @@ const pedirLectura = () => {
   if (!lecturaPedida) {
     lecturaPedida = true;
     const leer = () => {
+      // Reposo de verdad: con el mapa aún cargando (teselas, programas de la GPU, la imagen del suelo real de una batalla)
+      // getImageData espera a la GPU y, con el mapa por software, bloqueaba el editor 20–45 s tras «Abrir» (la pestaña
+      // Historia no respondía al clic). Se lee cuando el mapa queda quieto ('idle').
+      if (!map.loaded() || !map.areTilesLoaded()) { map.once('idle', () => requestIdleCallback?.(leer, {timeout: 3000}) ?? setTimeout(leer, 500)); return; }
       lecturaPedida = false;
       leerAhora = true;
       try { pintarPrevia(); } finally { leerAhora = false; }

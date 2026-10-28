@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/hastings.webp",
+   "limites": [
+    0.186,
+    50.755,
+    0.786,
+    51.215
+   ]
+  }
  },
- "fuente": "Crónica anglosajona · Tapiz de Bayeux · efectivos: estimaciones modernas · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1000",
+ "fuente": "Crónica anglosajona · Tapiz de Bayeux · efectivos: estimaciones modernas · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 1000 · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -99,7 +108,14 @@
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 6.5,
+    "centro": [
+     0.02056,
+     51.25142
+    ]
+   }
   },
   {
    "id": "c07498fe",
@@ -112,7 +128,16 @@
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.5,
+    "centro": [
+     0.35861,
+     51.15264
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "f43abe3d",
@@ -322,7 +347,7 @@
    "anio": 1066,
    "fronteras": 1000,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -337,8 +362,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Inglaterra",
    "fijo": true
@@ -354,8 +379,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Normandos"
   },
@@ -384,7 +409,7 @@
    "nombre": "Época 1066",
    "anio": 1066,
    "fronteras": 1000,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -508,7 +533,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    -0.12,
+    51.36
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "d4ba4a80",
@@ -885,6 +915,78 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Abadía de Battle",
+   "lugar": "sitio",
+   "en": [
+    0.48606,
+    50.91505
+   ],
+   "texto": "Abadía de Battle",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 14,
+   "hasta": 18,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Battle",
+   "lugar": "pueblo",
+   "en": [
+    0.4839,
+    50.91735
+   ],
+   "texto": "Battle",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: Sedlescombe",
+   "lugar": "pueblo",
+   "en": [
+    0.53446,
+    50.93319
+   ],
+   "texto": "Sedlescombe",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 23,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "arriba-derecha",
+   "paises": [],
+   "color": "#B3362B",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/cannas.webp",
+   "limites": [
+    15.853,
+    41.136,
+    16.453,
+    41.596
+   ]
+  }
  },
- "fuente": "Polibio III · Livio XXII · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C.",
+ "fuente": "Polibio III · Livio XXII · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap",
  "esquema": 2,
  "camara": [
   {
@@ -70,11 +79,18 @@
    "curva": "suave",
    "vuelo": false,
    "plano": "plano_medio",
-   "corte": true
+   "corte": true,
+   "plantilla": {
+    "zoom": 6.2,
+    "centro": [
+     14.76758,
+     41.22219
+    ]
+   }
   },
   {
-   "id": "daf171df",
-   "t": 8.99,
+   "id": "lugar-quieto",
+   "t": 7.6,
    "centro": [
     16.02926,
     40.77818
@@ -83,7 +99,44 @@
    "rumbo": 25,
    "inclinacion": 58,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "lugar-centro",
+   "t": 8.3,
+   "centro": [
+    16.153,
+    41.3
+   ],
+   "zoom": 7,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": false
+  },
+  {
+   "id": "daf171df",
+   "t": 8.99,
+   "centro": [
+    16.153,
+    41.3
+   ],
+   "zoom": 11.4,
+   "rumbo": 0,
+   "inclinacion": 58,
+   "curva": "suave",
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.2,
+    "centro": [
+     16.02926,
+     40.77818
+    ],
+    "rumbo": 25,
+    "inclinacion": 58
+   }
   },
   {
    "id": "ed562265",
@@ -205,7 +258,7 @@
    "nombre": "Época 216 a. C.",
    "anio": -216,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -220,8 +273,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Roma",
    "fijo": true
@@ -237,8 +290,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Cartago",
    "fijo": true
@@ -267,7 +320,7 @@
    "tipo": "epoca",
    "nombre": "Época 216 a. C.",
    "anio": -216,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -377,7 +430,7 @@
   {
    "id": "5b0829b6",
    "desde": 5.3,
-   "hasta": 9,
+   "hasta": 8.1,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Texto",
@@ -391,7 +444,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    14.3,
+    39.9
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "2abaeaee",
@@ -768,6 +826,58 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-0",
+   "tipo": "texto",
+   "nombre": "Lugar: Río Áufido (Ofanto)",
+   "lugar": "rio",
+   "en": [
+    16.18281,
+    41.32619
+   ],
+   "texto": "Río Áufido (Ofanto)",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Colina de Cannas",
+   "lugar": "colina",
+   "en": [
+    16.15128,
+    41.29661
+   ],
+   "texto": "Colina de Cannas",
+   "tamano": 16,
+   "color": "#5A4630",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "abajo-izquierda",
+   "paises": [],
+   "color": "#B3362B",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
   }
  ]
 }

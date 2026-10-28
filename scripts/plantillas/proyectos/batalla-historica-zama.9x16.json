@@ -25,9 +25,18 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "suelo": {
+   "img": "batallas/lugar/zama.webp",
+   "limites": [
+    9.149,
+    36.139,
+    9.749,
+    36.599
+   ]
+  }
  },
- "fuente": "Polibio XV · Livio XXX · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C.",
+ "fuente": "Polibio XV · Livio XXX · historical-basemaps · posiciones esquemáticas · fronteras de ≈ 200 a. C. · suelo ESA WorldCover 2021 · lugares OpenStreetMap · ubicación aproximada",
  "esquema": 2,
  "camara": [
   {
@@ -90,29 +99,45 @@
    "id": "e4ff6fc1",
    "t": 5,
    "centro": [
-    9.61464,
-    36.64555
+    9.65293,
+    36.72565
    ],
-   "zoom": 6.9,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
    "vuelo": false,
    "corte": true,
-   "plano": "plano_medio"
+   "plano": "plano_medio",
+   "plantilla": {
+    "zoom": 6.9,
+    "centro": [
+     9.61464,
+     36.64555
+    ]
+   }
   },
   {
    "id": "c130070a",
    "t": 8.99,
    "centro": [
-    10.09272,
-    36.46647
+    10.24151,
+    36.50518
    ],
-   "zoom": 6.9,
+   "zoom": 6.6,
    "rumbo": 25,
    "inclinacion": 55,
    "curva": "suave",
-   "vuelo": false
+   "vuelo": false,
+   "plantilla": {
+    "zoom": 6.9,
+    "centro": [
+     10.09272,
+     36.46647
+    ],
+    "rumbo": 25,
+    "inclinacion": 55
+   }
   },
   {
    "id": "0a4e155b",
@@ -322,7 +347,7 @@
    "anio": -202,
    "fronteras": -200,
    "desde": 0,
-   "hasta": 9.2,
+   "hasta": 7.6,
    "fundido": 1.5,
    "oculto": false
   },
@@ -337,8 +362,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Cartago",
    "fijo": true
@@ -354,8 +379,8 @@
    "borde": true,
    "pulso": false,
    "desde": 0,
-   "hasta": 9.2,
-   "fundido": 1.5,
+   "hasta": 7.2,
+   "fundido": 0.6,
    "oculto": false,
    "bando": "Roma",
    "fijo": true
@@ -385,7 +410,7 @@
    "nombre": "Época 202 a. C.",
    "anio": -202,
    "fronteras": -200,
-   "desde": 9,
+   "desde": 7.4,
    "hasta": 24.2,
    "fundido": 0.4,
    "oculto": false
@@ -501,8 +526,8 @@
    "tipo": "texto",
    "nombre": "Texto",
    "en": [
-    9.75,
-    36.85
+    9.81957,
+    36.97736
    ],
    "texto": "≈ 100 km",
    "tamano": 26,
@@ -510,7 +535,12 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.4,
+   "enPlantilla": [
+    9.75,
+    36.85
+   ],
+   "hastaPlantilla": 9
   },
   {
    "id": "9f06b805",
@@ -979,6 +1009,118 @@
    "posicion": "arriba",
    "fundido": 0.4,
    "lectura": "cta"
+  },
+  {
+   "id": "lugar-1",
+   "tipo": "texto",
+   "nombre": "Lugar: Uadi Rmil",
+   "lugar": "rio",
+   "en": [
+    9.50749,
+    36.3211
+   ],
+   "texto": "Uadi Rmil",
+   "tamano": 16,
+   "color": "#2F6380",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 23,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-2",
+   "tipo": "texto",
+   "nombre": "Lugar: Mosrata",
+   "lugar": "pueblo",
+   "en": [
+    9.45601,
+    36.30812
+   ],
+   "texto": "Mosrata",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 9.4,
+   "hasta": 13.4,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-4",
+   "tipo": "texto",
+   "nombre": "Lugar: El Ayaida",
+   "lugar": "pueblo",
+   "en": [
+    9.39242,
+    36.32864
+   ],
+   "texto": "El Ayaida",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 23,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-5",
+   "tipo": "texto",
+   "nombre": "Lugar: Batn Ezrayib",
+   "lugar": "pueblo",
+   "en": [
+    9.44719,
+    36.2566
+   ],
+   "texto": "Batn Ezrayib",
+   "tamano": 16,
+   "color": "#3E362F",
+   "cursiva": false,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "desde": 19,
+   "hasta": 23,
+   "fundido": 0.4,
+   "oculto": false
+  },
+  {
+   "id": "lugar-globo",
+   "tipo": "situacion",
+   "nombre": "Situación del campo",
+   "posicion": "arriba-derecha",
+   "paises": [],
+   "color": "#2E5E9E",
+   "desde": 9.6,
+   "hasta": 23.8,
+   "fundido": 0.5,
+   "oculto": false
+  },
+  {
+   "id": "lugar-aprox",
+   "tipo": "texto",
+   "nombre": "Ubicación aproximada",
+   "en": [
+    9.449,
+    36.079
+   ],
+   "texto": "Ubicación aproximada",
+   "tamano": 15,
+   "color": "#3E362F",
+   "cursiva": true,
+   "mayusculas": false,
+   "espaciado": 0.04,
+   "lugar": "sitio",
+   "desde": 5.4,
+   "hasta": 7.6,
+   "fundido": 0.4,
+   "oculto": false
   }
  ]
 }
