@@ -45,7 +45,10 @@ try {
   // comprobación de «estable» de Playwright a veces no termina: entonces clic en las mismas coordenadas, sin esa espera.
   const pulsar = async (sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
-    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true}); }
+    try { await pag.click(sel, {timeout: 4000}); } catch {
+      // Con la máquina cargada el clic forzado también se queda esperando al cuadro (rAF atascado): entonces el clic del DOM.
+      try { await pag.click(sel, {force: true, timeout: 8000}); } catch { await pag.$eval(sel, (b) => b.click()); }
+    }
   };
 
   // La pestaña se ve entera en la barra a 1280/1440/1920 px.
