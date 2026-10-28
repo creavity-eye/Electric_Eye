@@ -149,8 +149,8 @@
   {
    "t": 12,
    "centro": [
-    -0.13979,
-    51.43552
+    -0.13666,
+    51.43559
    ],
    "zoom": 7.6,
    "rumbo": -1.87,
@@ -164,8 +164,8 @@
   {
    "t": 14.49,
    "centro": [
-    -0.13979,
-    51.43552
+    -0.13666,
+    51.43559
    ],
    "zoom": 7.749,
    "rumbo": -1.87,
@@ -177,8 +177,8 @@
   {
    "t": 14.5,
    "centro": [
-    -0.13979,
-    51.43552
+    -0.13666,
+    51.43559
    ],
    "zoom": 7.75,
    "rumbo": 18.13,
@@ -193,8 +193,8 @@
   {
    "t": 16.99,
    "centro": [
-    -0.13979,
-    51.43552
+    -0.13666,
+    51.43559
    ],
    "zoom": 7.899,
    "rumbo": 18.13,
@@ -262,8 +262,8 @@
   {
    "t": 23,
    "centro": [
-    -109.60179,
-    51.7897
+    -118.63005,
+    50.03081
    ],
    "zoom": 2.5,
    "rumbo": -1.87,
@@ -277,8 +277,8 @@
   {
    "t": 25.49,
    "centro": [
-    -109.60179,
-    51.7897
+    -118.63005,
+    50.03081
    ],
    "zoom": 2.649,
    "rumbo": -1.87,
@@ -290,8 +290,8 @@
   {
    "t": 25.5,
    "centro": [
-    -109.60179,
-    51.7897
+    -118.63005,
+    50.03081
    ],
    "zoom": 2.65,
    "rumbo": 18.13,
@@ -306,8 +306,8 @@
   {
    "t": 27.99,
    "centro": [
-    -109.60179,
-    51.7897
+    -118.63005,
+    50.03081
    ],
    "zoom": 2.799,
    "rumbo": 18.13,
@@ -347,10 +347,10 @@
   {
    "t": 32,
    "centro": [
-    119.58409,
-    47.37688
+    135.03997,
+    47.70725
    ],
-   "zoom": 1.9,
+   "zoom": 2.8,
    "rumbo": -1.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -362,10 +362,10 @@
   {
    "t": 34.49,
    "centro": [
-    119.58409,
-    47.37688
+    135.03997,
+    47.70725
    ],
-   "zoom": 2.049,
+   "zoom": 2.949,
    "rumbo": -1.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -375,10 +375,10 @@
   {
    "t": 34.5,
    "centro": [
-    119.58409,
-    47.37688
+    135.03997,
+    47.70725
    ],
-   "zoom": 1.9,
+   "zoom": 2.95,
    "rumbo": -21.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -391,10 +391,10 @@
   {
    "t": 36.99,
    "centro": [
-    119.58409,
-    47.37688
+    135.03997,
+    47.70725
    ],
-   "zoom": 2.049,
+   "zoom": 3.099,
    "rumbo": -21.87,
    "inclinacion": 55,
    "curva": "suave",
@@ -404,8 +404,8 @@
   {
    "t": 37,
    "centro": [
-    137.60107,
-    34.83532
+    137.62064,
+    34.83595
    ],
    "zoom": 4.7,
    "rumbo": -2.25,
@@ -419,8 +419,8 @@
   {
    "t": 39.99,
    "centro": [
-    137.60107,
-    34.83532
+    137.62064,
+    34.83595
    ],
    "zoom": 4.879,
    "rumbo": -2.25,
@@ -432,8 +432,8 @@
   {
    "t": 40,
    "centro": [
-    137.60107,
-    34.83532
+    137.62064,
+    34.83595
    ],
    "zoom": 4.88,
    "rumbo": 17.75,
@@ -448,8 +448,8 @@
   {
    "t": 42.99,
    "centro": [
-    137.60107,
-    34.83532
+    137.62064,
+    34.83595
    ],
    "zoom": 5.059,
    "rumbo": 17.75,
@@ -518,8 +518,8 @@
   {
    "t": 48,
    "centro": [
-    -5.97917,
-    36.87114
+    -5.9792,
+    36.87113
    ],
    "zoom": 2.75,
    "rumbo": -2.62,
@@ -533,8 +533,8 @@
   {
    "t": 50.59,
    "centro": [
-    -5.97917,
-    36.87114
+    -5.9792,
+    36.87113
    ],
    "zoom": 2.905,
    "rumbo": -2.62,
@@ -546,10 +546,10 @@
   {
    "t": 50.6,
    "centro": [
-    5.04924,
-    48.41525
+    5.04927,
+    48.41526
    ],
-   "zoom": 1.956,
+   "zoom": 2.906,
    "rumbo": 17.38,
    "inclinacion": 55,
    "curva": "suave",
@@ -561,10 +561,10 @@
   {
    "t": 54.99,
    "centro": [
-    5.04924,
-    48.41525
+    5.04927,
+    48.41526
    ],
-   "zoom": 2.219,
+   "zoom": 3.169,
    "rumbo": 17.38,
    "inclinacion": 55,
    "curva": "suave",
@@ -605,7 +605,7 @@
     119.17828,
     34.80261
    ],
-   "zoom": 2.489,
+   "zoom": 2.739,
    "rumbo": -22.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -620,7 +620,7 @@
     119.17828,
     34.80261
    ],
-   "zoom": 2.734,
+   "zoom": 2.984,
    "rumbo": -22.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -631,10 +631,10 @@
    "id": "k42",
    "t": 62,
    "centro": [
-    65.92646,
-    29.93536
+    15,
+    38
    ],
-   "zoom": 0,
+   "zoom": 2.38,
    "rumbo": -10,
    "inclinacion": 55,
    "curva": "suave",
@@ -646,10 +646,10 @@
    "id": "k43",
    "t": 65.99,
    "centro": [
-    65.92646,
-    29.93536
+    15,
+    38
    ],
-   "zoom": 0,
+   "zoom": 2.38,
    "rumbo": -7.61,
    "inclinacion": 55,
    "curva": "suave",
@@ -658,8 +658,8 @@
   {
    "t": 66,
    "centro": [
-    112,
-    33
+    117.49994,
+    35.49997
    ],
    "zoom": 2.6,
    "rumbo": -2.62,
@@ -673,8 +673,8 @@
   {
    "t": 69.49,
    "centro": [
-    112,
-    33
+    117.49994,
+    35.49997
    ],
    "zoom": 2.809,
    "rumbo": -2.62,
@@ -686,8 +686,8 @@
   {
    "t": 69.5,
    "centro": [
-    112,
-    33
+    117.49994,
+    35.49997
    ],
    "zoom": 3.02,
    "rumbo": 17.38,
@@ -702,8 +702,8 @@
   {
    "t": 73,
    "centro": [
-    112,
-    33
+    117.49994,
+    35.49997
    ],
    "zoom": 2.81,
    "rumbo": 17.38,
@@ -715,7 +715,7 @@
  ],
  "elementos": [
   {
-   "id": "e01aq",
+   "id": "e01aj",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -726,9 +726,9 @@
    "fronteras": 1815
   },
   {
-   "id": "e01ar",
+   "id": "e01ak",
    "desde": 0.4,
-   "hasta": 6.6,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -739,7 +739,7 @@
    "cruza": true
   },
   {
-   "id": "e01as",
+   "id": "e01al",
    "desde": 1,
    "hasta": 66,
    "oculto": false,
@@ -748,7 +748,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e01at",
+   "id": "e01am",
    "desde": 0.4,
    "hasta": 7,
    "oculto": false,
@@ -758,7 +758,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01au",
+   "id": "e01an",
    "desde": 7,
    "hasta": 12,
    "oculto": false,
@@ -768,7 +768,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01av",
+   "id": "e01ao",
    "desde": 12,
    "hasta": 17,
    "oculto": false,
@@ -778,7 +778,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01aw",
+   "id": "e01ap",
    "desde": 17,
    "hasta": 23,
    "oculto": false,
@@ -788,7 +788,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01ax",
+   "id": "e01aq",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -798,7 +798,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01ay",
+   "id": "e01ar",
    "desde": 28,
    "hasta": 32,
    "oculto": false,
@@ -808,7 +808,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01az",
+   "id": "e01as",
    "desde": 32,
    "hasta": 37,
    "oculto": false,
@@ -818,7 +818,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b0",
+   "id": "e01at",
    "desde": 37,
    "hasta": 43,
    "oculto": false,
@@ -828,7 +828,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b1",
+   "id": "e01au",
    "desde": 43,
    "hasta": 48,
    "oculto": false,
@@ -838,7 +838,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b2",
+   "id": "e01av",
    "desde": 48,
    "hasta": 50.5,
    "oculto": false,
@@ -848,7 +848,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b3",
+   "id": "e01aw",
    "desde": 50.5,
    "hasta": 53,
    "oculto": false,
@@ -858,7 +858,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b4",
+   "id": "e01ax",
    "desde": 53,
    "hasta": 55,
    "oculto": false,
@@ -868,7 +868,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b5",
+   "id": "e01ay",
    "desde": 55,
    "hasta": 57.5,
    "oculto": false,
@@ -878,7 +878,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b6",
+   "id": "e01az",
    "desde": 57.5,
    "hasta": 59.5,
    "oculto": false,
@@ -888,7 +888,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b7",
+   "id": "e01b0",
    "desde": 59.5,
    "hasta": 62,
    "oculto": false,
@@ -898,7 +898,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b8",
+   "id": "e01b1",
    "desde": 62,
    "hasta": 72,
    "oculto": false,
@@ -908,7 +908,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e01b9",
+   "id": "e01b2",
    "desde": 0.8,
    "hasta": 7,
    "oculto": false,
@@ -932,7 +932,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01ba",
+   "id": "e01b3",
    "desde": 2,
    "hasta": 7,
    "oculto": false,
@@ -954,7 +954,7 @@
    "rumbo": 100
   },
   {
-   "id": "e01bb",
+   "id": "e01b4",
    "desde": 7,
    "hasta": null,
    "oculto": false,
@@ -965,7 +965,7 @@
    "fronteras": 1815
   },
   {
-   "id": "e01bc",
+   "id": "e01b5",
    "desde": 7.6,
    "hasta": 12,
    "oculto": false,
@@ -987,7 +987,7 @@
    "rumbo": 20
   },
   {
-   "id": "e01bd",
+   "id": "e01b6",
    "desde": 8,
    "hasta": 12,
    "oculto": false,
@@ -1006,7 +1006,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01be",
+   "id": "e01b7",
    "desde": 12,
    "hasta": null,
    "oculto": false,
@@ -1017,43 +1017,24 @@
    "fronteras": 1815
   },
   {
-   "id": "e01bf",
+   "id": "e01b8",
    "desde": 12.5,
-   "hasta": 17,
+   "hasta": 16.9,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Paddington–Farringdon",
+   "nombre": "",
    "en": [
     -0.1769,
     51.5154
    ],
-   "texto": "Paddington–Farringdon",
+   "texto": "",
    "color": "#DD2736",
    "estilo": "punto",
-   "etiqueta": "ninguna",
+   "etiqueta": "papel",
    "fundido": 0.3
   },
   {
-   "id": "e01bg",
-   "desde": 12.5,
-   "hasta": 17,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Paddington–Farringdon",
-   "en": [
-    -0.1769,
-    51.425
-   ],
-   "texto": "Paddington–Farringdon",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e01bh",
+   "id": "e01b9",
    "desde": 12.8,
    "hasta": 17,
    "oculto": false,
@@ -1070,17 +1051,17 @@
    "fundido": 0.3
   },
   {
-   "id": "e01bi",
+   "id": "e01ba",
    "desde": 13.2,
    "hasta": 17,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Metropolitan Railway · 10 ene. 1863",
+   "nombre": "Metropolitan Railway · 1863",
    "en": [
     -0.14,
     51.36
    ],
-   "texto": "Metropolitan Railway · 10 ene. 1863",
+   "texto": "Metropolitan Railway · 1863",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1089,7 +1070,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01bj",
+   "id": "e01bb",
    "desde": 17,
    "hasta": null,
    "oculto": false,
@@ -1100,7 +1081,7 @@
    "fronteras": 1880
   },
   {
-   "id": "e01bk",
+   "id": "e01bc",
    "desde": 17.2,
    "hasta": 19,
    "oculto": false,
@@ -1121,7 +1102,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01bl",
+   "id": "e01bd",
    "desde": 19,
    "hasta": 21,
    "oculto": false,
@@ -1142,7 +1123,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01bm",
+   "id": "e01be",
    "desde": 21,
    "hasta": 23,
    "oculto": false,
@@ -1163,43 +1144,43 @@
    "fundido": 0.6
   },
   {
-   "id": "e01bn",
+   "id": "e01bf",
    "desde": 20.4,
    "hasta": 23,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Promontory Summit · 10 may. 1869",
+   "nombre": "Promontory · 1869",
    "en": [
     -112.551,
     41.618
    ],
-   "texto": "Promontory Summit · 10 may. 1869",
+   "texto": "Promontory · 1869",
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01bo",
-   "desde": 20.25,
+   "id": "e01bg",
+   "desde": 20.4,
    "hasta": 23,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Promontory Summit · 10 may. 1869",
+   "nombre": "Promontory · 1869",
    "en": [
     -112.551,
     39.842
    ],
-   "texto": "Promontory Summit · 10 may. 1869",
+   "texto": "Promontory · 1869",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.2
+   "fundido": 0.4
   },
   {
-   "id": "e01bp",
+   "id": "e01bh",
    "desde": 20.8,
    "hasta": 23,
    "oculto": false,
@@ -1221,7 +1202,7 @@
    "rumbo": 270
   },
   {
-   "id": "e01bq",
+   "id": "e01bi",
    "desde": 23,
    "hasta": null,
    "oculto": false,
@@ -1232,7 +1213,7 @@
    "fronteras": 1880
   },
   {
-   "id": "e01br",
+   "id": "e01bj",
    "desde": 23,
    "hasta": 28,
    "oculto": false,
@@ -1253,7 +1234,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01bs",
+   "id": "e01bk",
    "desde": 23.6,
    "hasta": 28,
    "oculto": false,
@@ -1270,7 +1251,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01bt",
+   "id": "e01bl",
    "desde": 23.6,
    "hasta": 28,
    "oculto": false,
@@ -1289,26 +1270,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01bu",
-   "desde": 24.05,
-   "hasta": 28,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Canadian Pacific: sin trazado libre fechado, solo el hito",
-   "en": [
-    -100,
-    54.5
-   ],
-   "texto": "Canadian Pacific: sin trazado libre fechado, solo el hito",
-   "tamano": 10,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.2
-  },
-  {
-   "id": "e01bv",
+   "id": "e01bm",
    "desde": 28,
    "hasta": null,
    "oculto": false,
@@ -1319,7 +1281,7 @@
    "fronteras": 1914
   },
   {
-   "id": "e01bw",
+   "id": "e01bn",
    "desde": 28,
    "hasta": 32,
    "oculto": false,
@@ -1340,7 +1302,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01bx",
+   "id": "e01bo",
    "desde": 32,
    "hasta": null,
    "oculto": false,
@@ -1351,34 +1313,34 @@
    "fronteras": 1914
   },
   {
-   "id": "e01by",
+   "id": "e01bp",
    "desde": 32.6,
    "hasta": 37,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "nombre": "Jabárovsk · 1916",
    "en": [
     135.04,
     48.52
    ],
-   "texto": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "texto": "Jabárovsk · 1916",
    "color": "#DD2736",
    "estilo": "pulso",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01bz",
+   "id": "e01bq",
    "desde": 32.6,
    "hasta": 37,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "nombre": "Jabárovsk · 1916",
    "en": [
     135.04,
     46.918
    ],
-   "texto": "Jabárovsk · puente del Amur, 5 oct. 1916",
+   "texto": "Jabárovsk · 1916",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1387,26 +1349,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01c0",
-   "desde": 33.4,
-   "hasta": 37,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Sin trazado libre fechado: solo el hito",
-   "en": [
-    104,
-    47.5
-   ],
-   "texto": "Sin trazado libre fechado: solo el hito",
-   "tamano": 10,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.2
-  },
-  {
-   "id": "e01c1",
+   "id": "e01br",
    "desde": 37,
    "hasta": null,
    "oculto": false,
@@ -1417,7 +1360,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e01c2",
+   "id": "e01bs",
    "desde": 37.4,
    "hasta": 43,
    "oculto": false,
@@ -1438,9 +1381,9 @@
    "fundido": 0.6
   },
   {
-   "id": "e01c3",
+   "id": "e01bt",
    "desde": 37.6,
-   "hasta": 43,
+   "hasta": 42,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Tokio",
@@ -1455,9 +1398,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e01c4",
+   "id": "e01bu",
    "desde": 37.6,
-   "hasta": 43,
+   "hasta": 42,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Tokio",
@@ -1474,43 +1417,24 @@
    "fundido": 0.4
   },
   {
-   "id": "e01c5",
+   "id": "e01bv",
    "desde": 37.9,
-   "hasta": 43,
+   "hasta": 42.3,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Shin-Ōsaka",
+   "nombre": "",
    "en": [
     135.5,
     34.733
    ],
-   "texto": "Shin-Ōsaka",
+   "texto": "",
    "color": "#DD2736",
    "estilo": "punto",
-   "etiqueta": "ninguna",
+   "etiqueta": "papel",
    "fundido": 0.3
   },
   {
-   "id": "e01c6",
-   "desde": 37.9,
-   "hasta": 43,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Shin-Ōsaka",
-   "en": [
-    135.5,
-    34.45
-   ],
-   "texto": "Shin-Ōsaka",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e01c7",
+   "id": "e01bw",
    "desde": 38.4,
    "hasta": 43,
    "oculto": false,
@@ -1532,17 +1456,17 @@
    "rumbo": 60
   },
   {
-   "id": "e01c8",
+   "id": "e01bx",
    "desde": 38.4,
-   "hasta": 43,
+   "hasta": 42.8,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Tōkaidō Shinkansen · 1 oct. 1964",
+   "nombre": "Shinkansen · 1964",
    "en": [
     137.6,
     34.1
    ],
-   "texto": "Tōkaidō Shinkansen · 1 oct. 1964",
+   "texto": "Shinkansen · 1964",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1551,7 +1475,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01c9",
+   "id": "e01by",
    "desde": 43,
    "hasta": null,
    "oculto": false,
@@ -1562,7 +1486,7 @@
    "fronteras": 1960
   },
   {
-   "id": "e01ca",
+   "id": "e01bz",
    "desde": 43.6,
    "hasta": 48,
    "oculto": false,
@@ -1579,7 +1503,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01cb",
+   "id": "e01c0",
    "desde": 43.6,
    "hasta": 48,
    "oculto": false,
@@ -1598,7 +1522,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01cc",
+   "id": "e01c1",
    "desde": 43.9,
    "hasta": 48,
    "oculto": false,
@@ -1615,7 +1539,7 @@
    "fundido": 0.3
   },
   {
-   "id": "e01cd",
+   "id": "e01c2",
    "desde": 43.9,
    "hasta": 48,
    "oculto": false,
@@ -1634,7 +1558,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ce",
+   "id": "e01c3",
    "desde": 44.2,
    "hasta": 48,
    "oculto": false,
@@ -1656,7 +1580,7 @@
    "rumbo": 145
   },
   {
-   "id": "e01cf",
+   "id": "e01c4",
    "desde": 44.4,
    "hasta": 48,
    "oculto": false,
@@ -1675,26 +1599,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01cg",
-   "desde": 44.05,
-   "hasta": 48,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Trazado de 1981: sin fuente oficial, solo los extremos",
-   "en": [
-    3.6,
-    46.4
-   ],
-   "texto": "Trazado de 1981: sin fuente oficial, solo los extremos",
-   "tamano": 9,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.2
-  },
-  {
-   "id": "e01ch",
+   "id": "e01c5",
    "desde": 48,
    "hasta": null,
    "oculto": false,
@@ -1705,7 +1610,7 @@
    "fronteras": 1994
   },
   {
-   "id": "e01ci",
+   "id": "e01c6",
    "desde": 48.2,
    "hasta": 50.5,
    "oculto": false,
@@ -1726,7 +1631,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01cj",
+   "id": "e01c7",
    "desde": 50.5,
    "hasta": null,
    "oculto": false,
@@ -1737,7 +1642,7 @@
    "fronteras": 1994
   },
   {
-   "id": "e01ck",
+   "id": "e01c8",
    "desde": 50.5,
    "hasta": 53,
    "oculto": false,
@@ -1758,7 +1663,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01cl",
+   "id": "e01c9",
    "desde": 53,
    "hasta": null,
    "oculto": false,
@@ -1769,7 +1674,7 @@
    "fronteras": 2014
   },
   {
-   "id": "e01cm",
+   "id": "e01ca",
    "desde": 53,
    "hasta": 55,
    "oculto": false,
@@ -1790,34 +1695,34 @@
    "fundido": 0.6
   },
   {
-   "id": "e01cn",
+   "id": "e01cb",
    "desde": 48.6,
-   "hasta": 55,
+   "hasta": 50.8,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Sevilla · AVE 21 abr. 1992",
+   "nombre": "Sevilla · 1992",
    "en": [
     -5.975,
     37.392
    ],
-   "texto": "Sevilla · AVE 21 abr. 1992",
+   "texto": "Sevilla · 1992",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01co",
-   "desde": 48.6,
-   "hasta": 55,
+   "id": "e01cc",
+   "desde": 48.05,
+   "hasta": 50.05,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Sevilla · AVE 21 abr. 1992",
+   "nombre": "Sevilla · 1992",
    "en": [
     -5.975,
     36.362
    ],
-   "texto": "Sevilla · AVE 21 abr. 1992",
+   "texto": "Sevilla · 1992",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1826,34 +1731,34 @@
    "fundido": 0.4
   },
   {
-   "id": "e01cp",
+   "id": "e01cd",
    "desde": 50.8,
-   "hasta": 55,
+   "hasta": 53.2,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Eurotúnel · 6 may. 1994",
+   "nombre": "Eurotúnel · 1994",
    "en": [
     1.15,
     51.01
    ],
-   "texto": "Eurotúnel · 6 may. 1994",
+   "texto": "Eurotúnel · 1994",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01cq",
+   "id": "e01ce",
    "desde": 50.8,
-   "hasta": 55,
+   "hasta": 53.2,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Eurotúnel · 6 may. 1994",
+   "nombre": "Eurotúnel · 1994",
    "en": [
     1.15,
     50.249
    ],
-   "texto": "Eurotúnel · 6 may. 1994",
+   "texto": "Eurotúnel · 1994",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1862,34 +1767,34 @@
    "fundido": 0.4
   },
   {
-   "id": "e01cr",
+   "id": "e01cf",
    "desde": 53.2,
    "hasta": 55,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "San Gotardo · 1 jun. 2016",
+   "nombre": "Gotardo · 2016",
    "en": [
     8.75,
     46.6
    ],
-   "texto": "San Gotardo · 1 jun. 2016",
+   "texto": "Gotardo · 2016",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01cs",
-   "desde": 52.25,
-   "hasta": 56.1,
+   "id": "e01cg",
+   "desde": 50.65,
+   "hasta": 52.65,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "San Gotardo · 1 jun. 2016",
+   "nombre": "Gotardo · 2016",
    "en": [
     8.75,
     45.829
    ],
-   "texto": "San Gotardo · 1 jun. 2016",
+   "texto": "Gotardo · 2016",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1898,7 +1803,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01ct",
+   "id": "e01ch",
    "desde": 55,
    "hasta": null,
    "oculto": false,
@@ -1909,7 +1814,7 @@
    "fronteras": 2000
   },
   {
-   "id": "e01cu",
+   "id": "e01ci",
    "desde": 55.4,
    "hasta": 62,
    "oculto": false,
@@ -1926,34 +1831,34 @@
    "fundido": 0.3
   },
   {
-   "id": "e01cv",
+   "id": "e01cj",
    "desde": 55.7,
-   "hasta": 62,
+   "hasta": 58.1,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Seúl–Daegu · KTX 1 abr. 2004",
+   "nombre": "KTX · 2004",
    "en": [
     128.628,
     35.879
    ],
-   "texto": "Seúl–Daegu · KTX 1 abr. 2004",
+   "texto": "KTX · 2004",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01cw",
-   "desde": 55.7,
-   "hasta": 62,
+   "id": "e01ck",
+   "desde": 55.05,
+   "hasta": 57.05,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Seúl–Daegu · KTX 1 abr. 2004",
+   "nombre": "KTX · 2004",
    "en": [
     128.628,
     34.498
    ],
-   "texto": "Seúl–Daegu · KTX 1 abr. 2004",
+   "texto": "KTX · 2004",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1962,7 +1867,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01cx",
+   "id": "e01cl",
    "desde": 57.5,
    "hasta": null,
    "oculto": false,
@@ -1973,7 +1878,7 @@
    "fronteras": 2008
   },
   {
-   "id": "e01cy",
+   "id": "e01cm",
    "desde": 57.5,
    "hasta": 59.5,
    "oculto": false,
@@ -1994,7 +1899,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01cz",
+   "id": "e01cn",
    "desde": 57.8,
    "hasta": 62,
    "oculto": false,
@@ -2011,43 +1916,43 @@
    "fundido": 0.3
   },
   {
-   "id": "e01d0",
+   "id": "e01co",
    "desde": 58.1,
-   "hasta": 62,
+   "hasta": 59.8,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Pekín–Tianjin · 1 ago. 2008",
+   "nombre": "Pekín–Tianjin · 2008",
    "en": [
     117.21,
     39.136
    ],
-   "texto": "Pekín–Tianjin · 1 ago. 2008",
+   "texto": "Pekín–Tianjin · 2008",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01d1",
+   "id": "e01cp",
    "desde": 58.1,
-   "hasta": 62,
+   "hasta": 59.8,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Pekín–Tianjin · 1 ago. 2008",
+   "nombre": "Pekín–Tianjin · 2008",
    "en": [
     117.21,
     37.909
    ],
-   "texto": "Pekín–Tianjin · 1 ago. 2008",
+   "texto": "Pekín–Tianjin · 2008",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.2
   },
   {
-   "id": "e01d2",
+   "id": "e01cq",
    "desde": 59.5,
    "hasta": null,
    "oculto": false,
@@ -2058,7 +1963,7 @@
    "fronteras": 2011
   },
   {
-   "id": "e01d3",
+   "id": "e01cr",
    "desde": 59.5,
    "hasta": 62,
    "oculto": false,
@@ -2079,34 +1984,34 @@
    "fundido": 0.6
   },
   {
-   "id": "e01d4",
+   "id": "e01cs",
    "desde": 59.8,
    "hasta": 62,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Shanghái · 30 jun. 2011",
+   "nombre": "Shanghái · 2011",
    "en": [
     121.32,
     31.194
    ],
-   "texto": "Shanghái · 30 jun. 2011",
+   "texto": "Shanghái · 2011",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e01d5",
-   "desde": 59.55,
-   "hasta": 63.1,
+   "id": "e01ct",
+   "desde": 57.95,
+   "hasta": 59.95,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Shanghái · 30 jun. 2011",
+   "nombre": "Shanghái · 2011",
    "en": [
     121.32,
     29.911
    ],
-   "texto": "Shanghái · 30 jun. 2011",
+   "texto": "Shanghái · 2011",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -2115,7 +2020,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e01d6",
+   "id": "e01cu",
    "desde": 62,
    "hasta": null,
    "oculto": false,
@@ -2126,7 +2031,7 @@
    "fronteras": 2026
   },
   {
-   "id": "e01d7",
+   "id": "e01cv",
    "desde": 62.2,
    "hasta": null,
    "oculto": false,
@@ -2149,7 +2054,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e01d8",
+   "id": "e01cw",
    "desde": 62.6,
    "hasta": null,
    "oculto": false,
@@ -2170,8 +2075,8 @@
    "fundido": 0.6
   },
   {
-   "id": "e01d9",
-   "desde": 63.2,
+   "id": "e01cx",
+   "desde": 66.2,
    "hasta": 72,
    "oculto": false,
    "tipo": "pin",
@@ -2192,28 +2097,9 @@
    "rumbo": 20
   },
   {
-   "id": "e01da",
-   "desde": 63.4,
-   "hasta": 69.1,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial",
-   "en": [
-    14,
-    24
-   ],
-   "texto": "Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial",
-   "tamano": 9,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e01db",
+   "id": "e01cy",
    "desde": 66,
-   "hasta": 71.6,
+   "hasta": 71.4,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",

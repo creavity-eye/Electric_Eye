@@ -378,10 +378,10 @@
   {
    "t": 41,
    "centro": [
-    11.48472,
-    49.85203
+    11.44613,
+    50.18831
    ],
-   "zoom": 5,
+   "zoom": 5.4,
    "rumbo": -2.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -393,10 +393,10 @@
   {
    "t": 44.49,
    "centro": [
-    11.48472,
-    49.85203
+    11.44613,
+    50.18831
    ],
-   "zoom": 5.209,
+   "zoom": 5.609,
    "rumbo": -2.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -406,10 +406,10 @@
   {
    "t": 44.5,
    "centro": [
-    11.48472,
-    49.85203
+    11.44613,
+    50.18831
    ],
-   "zoom": 5.21,
+   "zoom": 5.26,
    "rumbo": -22.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -422,10 +422,10 @@
   {
    "t": 47.99,
    "centro": [
-    11.48472,
-    49.85203
+    11.44613,
+    50.18831
    ],
-   "zoom": 5.419,
+   "zoom": 5.469,
    "rumbo": -22.62,
    "inclinacion": 55,
    "curva": "suave",
@@ -492,7 +492,7 @@
  ],
  "elementos": [
   {
-   "id": "e016y",
+   "id": "e016x",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -502,9 +502,9 @@
    "fundido": 1.5
   },
   {
-   "id": "e016z",
+   "id": "e016y",
    "desde": 0.4,
-   "hasta": 5.6,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -515,7 +515,7 @@
    "cruza": true
   },
   {
-   "id": "e0170",
+   "id": "e016z",
    "desde": 0.4,
    "hasta": 6,
    "oculto": false,
@@ -525,7 +525,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0171",
+   "id": "e0170",
    "desde": 6,
    "hasta": 12,
    "oculto": false,
@@ -535,7 +535,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0172",
+   "id": "e0171",
    "desde": 12,
    "hasta": 18,
    "oculto": false,
@@ -545,7 +545,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0173",
+   "id": "e0172",
    "desde": 18,
    "hasta": 25,
    "oculto": false,
@@ -555,7 +555,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0174",
+   "id": "e0173",
    "desde": 25,
    "hasta": 29,
    "oculto": false,
@@ -565,7 +565,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0175",
+   "id": "e0174",
    "desde": 29,
    "hasta": 33,
    "oculto": false,
@@ -575,7 +575,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0176",
+   "id": "e0175",
    "desde": 33,
    "hasta": 41,
    "oculto": false,
@@ -585,7 +585,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0177",
+   "id": "e0176",
    "desde": 41,
    "hasta": 48,
    "oculto": false,
@@ -595,7 +595,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0178",
+   "id": "e0177",
    "desde": 48,
    "hasta": 55,
    "oculto": false,
@@ -605,7 +605,7 @@
    "fundido": 0.25
   },
   {
-   "id": "e0179",
+   "id": "e0178",
    "desde": 1.2,
    "hasta": 6,
    "oculto": false,
@@ -614,7 +614,7 @@
    "fundido": 0.5
   },
   {
-   "id": "e017a",
+   "id": "e0179",
    "desde": 1,
    "hasta": 6,
    "oculto": false,
@@ -630,7 +630,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017b",
+   "id": "e017a",
    "desde": 1.3,
    "hasta": 6,
    "oculto": false,
@@ -646,7 +646,7 @@
    "bando": "Francia"
   },
   {
-   "id": "e017c",
+   "id": "e017b",
    "desde": 1.6,
    "hasta": 6,
    "oculto": false,
@@ -662,7 +662,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017d",
+   "id": "e017c",
    "desde": 1.66,
    "hasta": 6,
    "oculto": false,
@@ -678,7 +678,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017e",
+   "id": "e017d",
    "desde": 1.72,
    "hasta": 6,
    "oculto": false,
@@ -694,7 +694,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017f",
+   "id": "e017e",
    "desde": 1.78,
    "hasta": 6,
    "oculto": false,
@@ -710,7 +710,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017g",
+   "id": "e017f",
    "desde": 1.84,
    "hasta": 6,
    "oculto": false,
@@ -726,7 +726,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017h",
+   "id": "e017g",
    "desde": 1.9,
    "hasta": 6,
    "oculto": false,
@@ -742,7 +742,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e017i",
+   "id": "e017h",
    "desde": 2,
    "hasta": 6,
    "oculto": false,
@@ -761,43 +761,24 @@
    "fundido": 0.4
   },
   {
-   "id": "e017j",
+   "id": "e017i",
    "desde": 6.4,
-   "hasta": 12,
+   "hasta": 10.8,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Penydarren",
+   "nombre": "",
    "en": [
     -3.37,
     51.75
    ],
-   "texto": "Penydarren",
+   "texto": "",
    "color": "#DD2736",
    "estilo": "punto",
-   "etiqueta": "ninguna",
+   "etiqueta": "papel",
    "fundido": 0.3
   },
   {
-   "id": "e017k",
-   "desde": 6.4,
-   "hasta": 12,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Penydarren",
-   "en": [
-    -3.3,
-    51.633
-   ],
-   "texto": "Penydarren",
-   "tamano": 12,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e017l",
+   "id": "e017j",
    "desde": 6.8,
    "hasta": 12,
    "oculto": false,
@@ -820,17 +801,17 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017m",
+   "id": "e017k",
    "desde": 7.2,
-   "hasta": 12,
+   "hasta": 11.6,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "21 feb. 1804 · Trevithick",
+   "nombre": "Trevithick · 1804",
    "en": [
     -3.37,
     51.62
    ],
-   "texto": "21 feb. 1804 · Trevithick",
+   "texto": "Trevithick · 1804",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -839,7 +820,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e017n",
+   "id": "e017l",
    "desde": 12.2,
    "hasta": 18,
    "oculto": false,
@@ -860,7 +841,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e017o",
+   "id": "e017m",
    "desde": 12.8,
    "hasta": 18,
    "oculto": false,
@@ -883,7 +864,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017p",
+   "id": "e017n",
    "desde": 13.4,
    "hasta": 18,
    "oculto": false,
@@ -906,9 +887,9 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017q",
+   "id": "e017o",
    "desde": 13.2,
-   "hasta": 18,
+   "hasta": 17.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "27 sept. 1825",
@@ -925,7 +906,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e017r",
+   "id": "e017p",
    "desde": 18.2,
    "hasta": 25,
    "oculto": false,
@@ -946,7 +927,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e017s",
+   "id": "e017q",
    "desde": 18.6,
    "hasta": 25,
    "oculto": false,
@@ -969,9 +950,9 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017t",
+   "id": "e017r",
    "desde": 19,
-   "hasta": 25,
+   "hasta": 23.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Rainhill · oct. 1829",
@@ -988,7 +969,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e017u",
+   "id": "e017s",
    "desde": 20.4,
    "hasta": 25,
    "oculto": false,
@@ -1011,7 +992,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017v",
+   "id": "e017t",
    "desde": 21,
    "hasta": 25,
    "oculto": false,
@@ -1034,7 +1015,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e017w",
+   "id": "e017u",
    "desde": 21.4,
    "hasta": 25,
    "oculto": false,
@@ -1053,7 +1034,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e017x",
+   "id": "e017v",
    "desde": 25.2,
    "hasta": 29,
    "oculto": false,
@@ -1077,7 +1058,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e017y",
+   "id": "e017w",
    "desde": 29,
    "hasta": 33,
    "oculto": false,
@@ -1101,7 +1082,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e017z",
+   "id": "e017x",
    "desde": 29.6,
    "hasta": 33,
    "oculto": false,
@@ -1120,7 +1101,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e0180",
+   "id": "e017y",
    "desde": 33.2,
    "hasta": 36,
    "oculto": false,
@@ -1144,7 +1125,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0181",
+   "id": "e017z",
    "desde": 36,
    "hasta": 38.5,
    "oculto": false,
@@ -1168,7 +1149,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0182",
+   "id": "e0180",
    "desde": 38.5,
    "hasta": 41,
    "oculto": false,
@@ -1192,7 +1173,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e0183",
+   "id": "e0181",
    "desde": 33.6,
    "hasta": 41,
    "oculto": false,
@@ -1215,7 +1196,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e0184",
+   "id": "e0182",
    "desde": 34.2,
    "hasta": 41,
    "oculto": false,
@@ -1238,7 +1219,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e0185",
+   "id": "e0183",
    "desde": 34.8,
    "hasta": 41,
    "oculto": false,
@@ -1261,7 +1242,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e0186",
+   "id": "e0184",
    "desde": 35.6,
    "hasta": 41,
    "oculto": false,
@@ -1284,7 +1265,7 @@
    "bando": "Reino Unido"
   },
   {
-   "id": "e0187",
+   "id": "e0185",
    "desde": 41.2,
    "hasta": 48,
    "oculto": false,
@@ -1300,7 +1281,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e0188",
+   "id": "e0186",
    "desde": 41.3,
    "hasta": 48,
    "oculto": false,
@@ -1316,7 +1297,7 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e0189",
+   "id": "e0187",
    "desde": 41.4,
    "hasta": 48,
    "oculto": false,
@@ -1332,34 +1313,34 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e018a",
+   "id": "e0188",
    "desde": 41.6,
-   "hasta": 48,
+   "hasta": 46,
    "oculto": false,
    "tipo": "pin",
-   "nombre": "Núremberg–Fürth · 7 dic. 1835",
+   "nombre": "Núremberg · 1835",
    "en": [
     11.08,
     49.45
    ],
-   "texto": "Núremberg–Fürth · 7 dic. 1835",
+   "texto": "Núremberg · 1835",
    "color": "#DD2736",
    "estilo": "punto",
    "etiqueta": "ninguna",
    "fundido": 0.3
   },
   {
-   "id": "e018b",
+   "id": "e0189",
    "desde": 41.6,
-   "hasta": 48,
+   "hasta": 46,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Núremberg–Fürth · 7 dic. 1835",
+   "nombre": "Núremberg · 1835",
    "en": [
     11.08,
     49.224
    ],
-   "texto": "Núremberg–Fürth · 7 dic. 1835",
+   "texto": "Núremberg · 1835",
    "tamano": 12,
    "color": "#3E362F",
    "mayusculas": true,
@@ -1368,7 +1349,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e018c",
+   "id": "e018a",
    "desde": 42,
    "hasta": 48,
    "oculto": false,
@@ -1391,9 +1372,9 @@
    "bando": "Estados alemanes"
   },
   {
-   "id": "e018d",
+   "id": "e018b",
    "desde": 43,
-   "hasta": 48,
+   "hasta": 47.4,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Leipzig–Dresde · 1839",
@@ -1408,9 +1389,9 @@
    "fundido": 0.3
   },
   {
-   "id": "e018e",
+   "id": "e018c",
    "desde": 43,
-   "hasta": 48,
+   "hasta": 47.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Leipzig–Dresde · 1839",
@@ -1427,26 +1408,7 @@
    "fundido": 0.4
   },
   {
-   "id": "e018f",
-   "desde": 43.6,
-   "hasta": 48,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Sin trazado libre: solo las ciudades",
-   "en": [
-    11.6,
-    48.6
-   ],
-   "texto": "Sin trazado libre: solo las ciudades",
-   "tamano": 10,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e018g",
+   "id": "e018d",
    "desde": 48,
    "hasta": 55,
    "oculto": false,
@@ -1467,7 +1429,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e018h",
+   "id": "e018e",
    "desde": 49.5,
    "hasta": 54.6,
    "oculto": false,

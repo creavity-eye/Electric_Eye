@@ -202,7 +202,7 @@
    "t": 33,
    "centro": [
     -77.5,
-    39.5
+    38.5
    ],
    "zoom": 4.6,
    "rumbo": 0,
@@ -216,7 +216,7 @@
    "t": 40.99,
    "centro": [
     -77.5,
-    39.5
+    38.5
    ],
    "zoom": 4.96,
    "rumbo": -5.99,
@@ -293,7 +293,7 @@
   {
    "id": "e015h",
    "desde": 0.4,
-   "hasta": 5.6,
+   "hasta": 5.3,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
@@ -568,7 +568,7 @@
   {
    "id": "e0162",
    "desde": 6.4,
-   "hasta": 12,
+   "hasta": 10.8,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Penydarren",
@@ -608,7 +608,7 @@
   {
    "id": "e0164",
    "desde": 7.2,
-   "hasta": 12,
+   "hasta": 11.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "21 feb. 1804 · Trevithick",
@@ -694,7 +694,7 @@
   {
    "id": "e0168",
    "desde": 13.2,
-   "hasta": 18,
+   "hasta": 17.6,
    "oculto": false,
    "tipo": "texto",
    "nombre": "27 sept. 1825",
@@ -757,7 +757,7 @@
   {
    "id": "e016b",
    "desde": 19,
-   "hasta": 25,
+   "hasta": 23.4,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Rainhill · oct. 1829",
@@ -825,12 +825,12 @@
    "hasta": 25,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Liverpool–Mánchester · 15 sept. 1830",
+   "nombre": "Liverpool–Mánchester · 1830",
    "en": [
     -2.4,
     53.55
    ],
-   "texto": "Liverpool–Mánchester · 15 sept. 1830",
+   "texto": "Liverpool–Mánchester · 1830",
    "tamano": 16,
    "color": "#3E362F",
    "mayusculas": true,
@@ -888,22 +888,22 @@
   },
   {
    "id": "e016h",
-   "desde": 29.05,
-   "hasta": 32.55,
+   "desde": 29.6,
+   "hasta": 33,
    "oculto": false,
    "tipo": "texto",
-   "nombre": "Gauge Act · 18 ago. 1846: 4 ft 8½ in",
+   "nombre": "Gauge Act · 1846",
    "en": [
     -6.2,
     51.4
    ],
-   "texto": "Gauge Act · 18 ago. 1846: 4 ft 8½ in",
+   "texto": "Gauge Act · 1846",
    "tamano": 16,
    "color": "#3E362F",
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.2
+   "fundido": 0.4
   },
   {
    "id": "e016i",
@@ -1120,7 +1120,7 @@
   {
    "id": "e016s",
    "desde": 41.6,
-   "hasta": 48,
+   "hasta": 46,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Núremberg–Fürth · 7 dic. 1835",
@@ -1160,7 +1160,7 @@
   {
    "id": "e016u",
    "desde": 43,
-   "hasta": 48,
+   "hasta": 47.4,
    "oculto": false,
    "tipo": "pin",
    "nombre": "Leipzig–Dresde · 1839",
@@ -1176,25 +1176,6 @@
   },
   {
    "id": "e016v",
-   "desde": 43.6,
-   "hasta": 48,
-   "oculto": false,
-   "tipo": "texto",
-   "nombre": "Sin trazado libre: solo las ciudades",
-   "en": [
-    11.6,
-    48.6
-   ],
-   "texto": "Sin trazado libre: solo las ciudades",
-   "tamano": 14,
-   "color": "#3E362F",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.2,
-   "fundido": 0.4
-  },
-  {
-   "id": "e016w",
    "desde": 48,
    "hasta": 55,
    "oculto": false,
@@ -1215,7 +1196,7 @@
    "fundido": 0.6
   },
   {
-   "id": "e016x",
+   "id": "e016w",
    "desde": 49.5,
    "hasta": 54.6,
    "oculto": false,

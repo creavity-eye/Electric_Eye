@@ -156,7 +156,7 @@
      "19.0 s · texto: Rainhill · oct. 1829",
      "20.4 s · modelo (occidente): 1830",
      "21.0 s · modelo (occidente): 1830",
-     "21.4 s · texto: Liverpool–Mánchester · 15 sept. 1830"
+     "21.4 s · texto: Liverpool–Mánchester · 1830"
     ]
    },
    {
@@ -213,7 +213,7 @@
     "elementos": [
      "29.0 s · fecha: 1846",
      "29.0 s · capa (#3B2416): ferrocarriles-1825-1846",
-     "29.6 s · texto: Gauge Act · 18 ago. 1846: 4 ft 8½ in"
+     "29.6 s · texto: Gauge Act · 1846"
     ]
    },
    {
@@ -226,7 +226,7 @@
     "camara": {
      "centro": [
       -77.5,
-      39.5
+      38.5
      ],
      "zoom": [
       4.6,
@@ -280,8 +280,7 @@
      "41.4 s · pais (adversario): Prusia — Estados alemanes",
      "41.6 s · pin (bloque): Núremberg–Fürth · 7 dic. 1835",
      "42.0 s · modelo (adversario): 1835",
-     "43.0 s · pin (bloque): Leipzig–Dresde · 1839",
-     "43.6 s · texto: Sin trazado libre: solo las ciudades"
+     "43.0 s · pin (bloque): Leipzig–Dresde · 1839"
     ]
    },
    {
@@ -389,9 +388,9 @@
     },
     "elementos": [
      "6.0 s · fecha: 1804",
-     "6.4 s · pin (bloque): Penydarren",
+     "6.4 s · pin (bloque): ",
      "6.8 s · modelo (occidente): 1804",
-     "7.2 s · texto: 21 feb. 1804 · Trevithick"
+     "7.2 s · texto: Trevithick · 1804"
     ]
    },
    {
@@ -577,10 +576,9 @@
      "41.2 s · pais (adversario): Baviera — Estados alemanes",
      "41.3 s · pais (adversario): Sajonia — Estados alemanes",
      "41.4 s · pais (adversario): Prusia — Estados alemanes",
-     "41.6 s · pin (bloque): Núremberg–Fürth · 7 dic. 1835",
+     "41.6 s · pin (bloque): Núremberg · 1835",
      "42.0 s · modelo (adversario): 1835",
-     "43.0 s · pin (bloque): Leipzig–Dresde · 1839",
-     "43.6 s · texto: Sin trazado libre: solo las ciudades"
+     "43.0 s · pin (bloque): Leipzig–Dresde · 1839"
     ]
    },
    {
@@ -618,7 +616,7 @@
    "Reencuadre 9:16 de 2 plano(s): 18 s (zoom -0.4, 14 px), 33 s (zoom -0.3, 19 px).",
    "Reel: 7 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
    "Reel: 7 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
-   "Reel: 2 plano(s) recentrados con el sujeto visto en vertical."
+   "Reel: 3 plano(s) recentrados con el sujeto visto en vertical."
   ],
   "avisos": []
  },

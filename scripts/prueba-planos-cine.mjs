@@ -101,13 +101,13 @@ caso('el revisor avisa de lo que incumple §7 (duración, dos movimientos, curva
     {t: 12, centro: [54, 31], zoom: 4.3, rumbo: 0, inclinacion: 55, curva: 'suave'}], duracion: 12};
   assert.ok(avisosReel(p2).some((x) => x.includes('2 movimientos')));
 });
-caso('los 18 reels de la galería cumplen §7 (sin avisos de cámara del reel)', () => {
+caso('los 20 reels de la galería cumplen §7 (sin avisos de cámara del reel)', () => {
   const dir = new URL('../public/escenarios/', import.meta.url);
   const etiquetas = JSON.parse(readFileSync(new URL('../public/data/paises-etiquetas.geojson', import.meta.url), 'utf8'));
   const punto = new Map(etiquetas.features.map((f) => [f.properties.iso, f.geometry.coordinates]));
   const malos = [];
   const archivos = readdirSync(dir).filter((f) => f.endsWith('.9x16.json'));
-  assert.equal(archivos.length, 18);
+  assert.equal(archivos.length, 20);
   for (const f of archivos) {
     const p = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     // Con la forma de las zonas resaltadas (países de hoy y de época), como el revisor y la galería (regla 12).

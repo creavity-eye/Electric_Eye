@@ -113,7 +113,7 @@
      "12.0 s · epoca: 1863",
      "12.5 s · pin (bloque): Paddington–Farringdon",
      "12.8 s · pin (bloque): ",
-     "13.2 s · texto: Metropolitan Railway · 10 ene. 1863"
+     "13.2 s · texto: Metropolitan Railway · 1863"
     ]
    },
    {
@@ -176,8 +176,7 @@
      "23.0 s · fecha: 1885",
      "23.0 s · epoca: 1885",
      "23.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
-     "23.6 s · pin (bloque): Craigellachie · 7 nov. 1885",
-     "24.2 s · texto: Canadian Pacific: sin trazado libre fechado, solo el hito"
+     "23.6 s · pin (bloque): Craigellachie · 7 nov. 1885"
     ]
    },
    {
@@ -235,8 +234,7 @@
     "elementos": [
      "32.0 s · fecha: 1916",
      "32.0 s · epoca: 1916",
-     "32.6 s · pin (bloque): Jabárovsk · puente del Amur, 5 oct. 1916",
-     "33.4 s · texto: Sin trazado libre fechado: solo el hito"
+     "32.6 s · pin (bloque): Jabárovsk · 1916"
     ]
    },
    {
@@ -269,7 +267,7 @@
      "37.6 s · pin (bloque): Tokio",
      "37.9 s · pin (bloque): Shin-Ōsaka",
      "38.4 s · modelo (bloque): 1964",
-     "38.4 s · texto: Tōkaidō Shinkansen · 1 oct. 1964"
+     "38.4 s · texto: Shinkansen · 1964"
     ]
    },
    {
@@ -301,8 +299,7 @@
      "43.6 s · pin (bloque): París",
      "43.9 s · pin (bloque): Lyon",
      "44.2 s · modelo (bloque): 1981",
-     "44.4 s · texto: TGV Sud-Est · 27 sept. 1981",
-     "44.8 s · texto: Trazado de 1981: sin fuente oficial, solo los extremos"
+     "44.4 s · texto: TGV Sud-Est · 27 sept. 1981"
     ]
    },
    {
@@ -314,8 +311,8 @@
     "locucion": "Llegan el AVE Madrid–Sevilla en 1992, el túnel del Canal de la Mancha en 1994 y el túnel de base del San Gotardo en 2016.",
     "camara": {
      "centro": [
-      1.5,
-      44.5
+      0.5,
+      43
      ],
      "zoom": [
       4.4,
@@ -409,9 +406,7 @@
      "62.0 s · fecha: 2026",
      "62.0 s · epoca: 2026",
      "62.2 s · capa (#5A2E12): ferrocarriles-red-actual",
-     "62.6 s · capa (#DD2736): ferrocarriles-alta-velocidad",
-     "63.2 s · modelo (bloque): 2026",
-     "63.4 s · texto: Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial"
+     "62.6 s · capa (#DD2736): ferrocarriles-alta-velocidad"
     ]
    },
    {
@@ -438,6 +433,7 @@
      "corte": true
     },
     "elementos": [
+     "66.2 s · modelo (bloque): 2026",
      "66.0 s · titulo: 2026"
     ]
    }
@@ -542,9 +538,9 @@
     "elementos": [
      "12.0 s · fecha: 1863",
      "12.0 s · epoca: 1863",
-     "12.5 s · pin (bloque): Paddington–Farringdon",
+     "12.5 s · pin (bloque): ",
      "12.8 s · pin (bloque): ",
-     "13.2 s · texto: Metropolitan Railway · 10 ene. 1863"
+     "13.2 s · texto: Metropolitan Railway · 1863"
     ]
    },
    {
@@ -576,7 +572,7 @@
      "17.2 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
      "19.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
      "21.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
-     "20.4 s · pin (bloque): Promontory Summit · 10 may. 1869",
+     "20.4 s · pin (bloque): Promontory · 1869",
      "20.8 s · modelo (occidente_aliado): 1869"
     ]
    },
@@ -607,8 +603,7 @@
      "23.0 s · fecha: 1885",
      "23.0 s · epoca: 1885",
      "23.0 s · capa (#3B2416): ferrocarriles-eeuu-1826-1911",
-     "23.6 s · pin (bloque): Craigellachie · 7 nov. 1885",
-     "24.2 s · texto: Canadian Pacific: sin trazado libre fechado, solo el hito"
+     "23.6 s · pin (bloque): Craigellachie · 7 nov. 1885"
     ]
    },
    {
@@ -666,8 +661,7 @@
     "elementos": [
      "32.0 s · fecha: 1916",
      "32.0 s · epoca: 1916",
-     "32.6 s · pin (bloque): Jabárovsk · puente del Amur, 5 oct. 1916",
-     "33.4 s · texto: Sin trazado libre fechado: solo el hito"
+     "32.6 s · pin (bloque): Jabárovsk · 1916"
     ]
    },
    {
@@ -698,9 +692,9 @@
      "37.0 s · epoca: 1964",
      "37.4 s · capa (#DD2736): ferrocarriles-alta-velocidad",
      "37.6 s · pin (bloque): Tokio",
-     "37.9 s · pin (bloque): Shin-Ōsaka",
+     "37.9 s · pin (bloque): ",
      "38.4 s · modelo (bloque): 1964",
-     "38.4 s · texto: Tōkaidō Shinkansen · 1 oct. 1964"
+     "38.4 s · texto: Shinkansen · 1964"
     ]
    },
    {
@@ -732,8 +726,7 @@
      "43.6 s · pin (bloque): París",
      "43.9 s · pin (bloque): Lyon",
      "44.2 s · modelo (bloque): 1981",
-     "44.4 s · texto: TGV Sud-Est · 27 sept. 1981",
-     "44.8 s · texto: Trazado de 1981: sin fuente oficial, solo los extremos"
+     "44.4 s · texto: TGV Sud-Est · 27 sept. 1981"
     ]
    },
    {
@@ -745,8 +738,8 @@
     "locucion": "Llegan el AVE Madrid–Sevilla en 1992, el túnel del Canal de la Mancha en 1994 y el túnel de base del San Gotardo en 2016.",
     "camara": {
      "centro": [
-      1.5,
-      44.5
+      0.5,
+      43
      ],
      "zoom": [
       3.7,
@@ -769,9 +762,9 @@
      "50.5 s · capa (#DD2736): ferrocarriles-alta-velocidad",
      "53.0 s · epoca: 2016",
      "53.0 s · capa (#DD2736): ferrocarriles-alta-velocidad",
-     "48.6 s · pin (bloque): Sevilla · AVE 21 abr. 1992",
-     "50.8 s · pin (bloque): Eurotúnel · 6 may. 1994",
-     "53.2 s · pin (bloque): San Gotardo · 1 jun. 2016"
+     "48.6 s · pin (bloque): Sevilla · 1992",
+     "50.8 s · pin (bloque): Eurotúnel · 1994",
+     "53.2 s · pin (bloque): Gotardo · 2016"
     ]
    },
    {
@@ -803,14 +796,14 @@
      "59.5 s · fecha: 2011",
      "55.0 s · epoca: 2004",
      "55.4 s · pin (bloque): ",
-     "55.7 s · pin (bloque): Seúl–Daegu · KTX 1 abr. 2004",
+     "55.7 s · pin (bloque): KTX · 2004",
      "57.5 s · epoca: 2007",
      "57.5 s · capa (#DD2736): ferrocarriles-alta-velocidad",
      "57.8 s · pin (bloque): ",
-     "58.1 s · pin (bloque): Pekín–Tianjin · 1 ago. 2008",
+     "58.1 s · pin (bloque): Pekín–Tianjin · 2008",
      "59.5 s · epoca: 2011",
      "59.5 s · capa (#DD2736): ferrocarriles-alta-velocidad",
-     "59.8 s · pin (bloque): Shanghái · 30 jun. 2011"
+     "59.8 s · pin (bloque): Shanghái · 2011"
     ]
    },
    {
@@ -840,9 +833,7 @@
      "62.0 s · fecha: 2026",
      "62.0 s · epoca: 2026",
      "62.2 s · capa (#5A2E12): ferrocarriles-red-actual",
-     "62.6 s · capa (#DD2736): ferrocarriles-alta-velocidad",
-     "63.2 s · modelo (bloque): 2026",
-     "63.4 s · texto: Marrón: red actual, sin fecha (Natural Earth) · Rojo: alta velocidad con fecha oficial"
+     "62.6 s · capa (#DD2736): ferrocarriles-alta-velocidad"
     ]
    },
    {
@@ -869,6 +860,7 @@
      "corte": true
     },
     "elementos": [
+     "66.2 s · modelo (bloque): 2026",
      "66.0 s · titulo: 2026"
     ]
    }
@@ -876,10 +868,9 @@
   "notas_camara": [
    "acercar en 7 s: ir de zoom 5.6 a 6 en 5 s iba a 0.08 niveles/s y 0.00 anchos/s (CaspianReport: 0,03–0,06 y ≤ 0,044). Lo monté como corte al detalle con un acercamiento lento (5.7 → 6). Si hay que ver antes el contexto, pon delante un plano \"establecer\" a zoom 5.6.",
    "Línea de fuente de 142 caracteres: va en dos líneas.",
-   "Reencuadre 9:16 de 8 plano(s): 17 s (zoom 0, 143 px), 23 s (zoom 0, 68 px), 32 s (zoom -0.9, 21 px), 37 s (zoom -0.9, 14 px), 43 s (zoom -0.25, 30 px), 48 s (zoom -0.95, 9 px), 55 s (zoom -0.74, 44 px), 62 s (zoom -2.05, 93 px).",
+   "Reencuadre 9:16 de 8 plano(s): 17 s (zoom 0, 143 px), 23 s (zoom 0, 124 px), 32 s (zoom 0, 173 px), 37 s (zoom -0.9, 14 px), 43 s (zoom -0.25, 30 px), 48 s (zoom -0.95, 9 px), 55 s (zoom -0.74, 44 px), 62 s (zoom -0.02, 0 px).",
    "Reel: 11 plano(s) de más de 4,5 s partidos en planos de 2,5–4 s (§7.6), con un giro de ±20° en cada corte.",
-   "Reel: 11 plano(s) con varios movimientos a la vez reducidos a uno (§7.5).",
-   "Reel: 5 plano(s) recentrados con el sujeto visto en vertical."
+   "Reel: 11 plano(s) con varios movimientos a la vez reducidos a uno (§7.5)."
   ],
   "avisos": []
  },
