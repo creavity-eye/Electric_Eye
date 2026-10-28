@@ -551,3 +551,10 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 ## La puerta debe deshacer ante CUALQUIER fallo (27-10)
 - Síntoma: un paso intermedio de scripts/noche/fusionar.sh (generar-tabla-catalogo3d) falló y, con `set -e`, el script salió sin llamar a `deshacer`: main local quedó con la fusión a medias.
 - Arreglo: `trap 'deshacer …' ERR` justo después de definir `deshacer`, así todo error inesperado deja main como estaba.
+- Tercera vuelta (puerta, prueba-historia): tras «Abrir» Cannas el editor dejaba de dar fotogramas 30–56 s y el clic en
+  la pestaña Historia agotaba los 30 s (en main, 12–24 s). Causa (perfil de CDP): el globo de situación se dibujaba en un
+  lienzo de GPU y se copiaba al overlay del editor (lienzo de CPU, willReadFrequently): cada copia y la lectura de los
+  créditos (getImageData, 23–43 s) esperaban a la GPU, ocupada por el mapa por software. Arreglo: el lienzo del globo
+  también en CPU, y la lectura de los créditos espera a que el mapa quede quieto ('idle'). Medido (clic en Historia
+  tras abrir Cannas, 3 veces): main 6–26 s, la rama 4–14 s. Regla (ya escrita para getImageData): todo lienzo que se
+  copia a uno de CPU o se lee, con willReadFrequently.

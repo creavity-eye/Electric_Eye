@@ -1603,7 +1603,10 @@ const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u:
     const cv = globoCache?.cv ?? document.createElement('canvas');
     cv.width = lado;
     cv.height = lado;
-    const g = cv.getContext('2d')!;
+    // En CPU (willReadFrequently), como el lienzo del overlay del editor al que se copia: un lienzo de GPU copiado en uno
+    // de CPU obliga a esperar a la GPU, y con el mapa por software detrás eso bloqueaba el editor 30–45 s tras «Abrir»
+    // una batalla con globo de situación (los créditos leen luego el lienzo: getImageData).
+    const g = cv.getContext('2d', {willReadFrequently: true})!;
     g.clearRect(0, 0, lado, lado);
     g.translate(R - cx, R - cy);
     pintarPaisesGlobo(g, e, u, proy);
