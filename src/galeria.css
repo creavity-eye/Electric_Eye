@@ -277,3 +277,7 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 .gal-detalle .gal-dur { display: none; } /* la duración ya está en la ficha; arriba a la derecha va «cerrar» */
 .gal-chip[aria-checked="true"] { background: var(--texto); border-color: var(--texto); color: var(--panel); font-weight: 600; }
 .gal-detalle-velo { bottom: var(--franja-salidas, 0px); }
+
+/* Etiquetas de tema compactas: las 8 caben en una línea en ES y EN */
+.gal-chip-tema { padding: 4px 8px; gap: 5px; font-size: 12px; }
+.gal-temas { gap: 4px; }

@@ -437,7 +437,7 @@ export const iniciarGaleria = (o: Opciones) => {
       const h = crear('img', 'gal-mini-h');
       h.alt = '';
       h.decoding = 'async';
-      h.loading = 'lazy';
+      h.loading = 'eager'; // 33 piezas: con lazy, las miniaturas de una búsqueda a veces no llegaban a pedirse
       h.addEventListener('load', () => caja.classList.remove('sin-foto'));
       h.addEventListener('error', () => h.remove());
       h.src = new URL(src, document.baseURI).href;
@@ -446,11 +446,12 @@ export const iniciarGaleria = (o: Opciones) => {
     if (f.clase === 'escenario' && e) {
       const v = crear('img', 'gal-mini-v');
       v.alt = '';
-      v.loading = 'lazy';
+      v.loading = 'eager';
       v.addEventListener('load', () => v.classList.add('cargada'));
       v.addEventListener('error', () => v.remove());
       v.src = new URL(e.miniatura.v, document.baseURI).href;
-      caja.append(v, crear('span', 'gal-num', nn(e.numero)), crear('span', 'gal-dur', reloj(e.duracion)));
+      // Sin número ni duración encima: tapaban el texto que trae la miniatura; la duración ya va en la ficha.
+      caja.append(v);
     } else {
       const clase = {cadena: T('Cadena de valor', 'Supply chain'), batalla: T('Batalla', 'Battle'), coleccion: T('Colección', 'Collection'),
         escenario: ''}[f.clase];
