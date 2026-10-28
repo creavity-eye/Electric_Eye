@@ -75,6 +75,25 @@ for (const q of ['ww2', 'segunda guerra mundial', 'second world war']) {
 for (const [q, id] of [['tren', 'iran'], ['chips', 'waterloo'], ['railway', 'semiconductores'], ['waterloo', 'mundo-2026']]) {
   if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).some((x) => x.ficha.id === id)) fallos.push(`«${q}» devuelve ${id}`);
 }
+// Precisión estricta: estas búsquedas dan exactamente estas piezas (sin «1914» por «trenches», «ships» por «chips» ni
+// «fuente» por «frente»). Si una pieza nueva menciona de verdad la palabra, se añade aquí y sale resaltada.
+const exactos = {
+  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['semiconductores'], semiconductors: ['semiconductores'],
+  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota'],
+};
+for (const [q, ids] of Object.entries(exactos)) {
+  const r = buscar(fichas, {...FILTROS_VACIOS, texto: q}).map((x) => x.ficha.id).sort();
+  if (r.join() !== [...ids].sort().join()) fallos.push(`«${q}» debe dar solo ${ids.join(', ')} (da ${r.join(', ')})`);
+}
+for (const q of ['frente', 'front']) if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).some((x) => x.terminos.includes('fuente'))) fallos.push(`«${q}» trae «fuente»`);
+// Cada término resaltado aparece de verdad en el texto visible de la pieza.
+for (const q of ['railway', 'tren', 'chips', 'cold war', 'china']) for (const r of buscar(fichas, {...FILTROS_VACIOS, texto: q})) {
+  const visible = [r.ficha.titulo.es, r.ficha.titulo.en, r.ficha.subtitulo.es, r.ficha.subtitulo.en, r.ficha.lugar.es, r.ficha.lugar.en].join(' ');
+  if (r.ficha.clase === 'escenario' && !r.terminos.some((t) => rangosResaltado(visible, [t]).length) && !/^\d/.test(q)) {
+    // Coincide solo en el resumen/tema: aceptable si el término está en ese texto real.
+    if (!r.terminos.every((t) => r.ficha.indice.includes(t))) fallos.push(`«${q}» → ${r.ficha.id}: término invisible`);
+  }
+}
 // Estado vacío: una búsqueda sin sentido no devuelve nada.
 for (const q of ['xqzwv', 'zzzz qqq']) if (buscar(fichas, {...FILTROS_VACIOS, texto: q}).length) fallos.push(`«${q}» debería dar 0`);
 // Resaltado: tramos del título original (con tildes).

@@ -121,8 +121,8 @@ const distancia = (a: string, b: string, max: number) => {
 const erratasPermitidas = (p: string) => (p.length >= 8 ? 2 : p.length >= 5 ? 1 : 0);
 
 /** Alternativas de una palabra: ella misma y sus sinónimos. */
-const alternativas = (p: string) => {
-  const max = erratasPermitidas(p);
+const alternativas = (p: string, erratas: boolean) => {
+  const max = erratas ? erratasPermitidas(p) : 0;
   const g = SINONIMOS.find((x) => x.includes(p)) ?? (max ? SINONIMOS.find((x) => x.some((y) => !y.includes(' ') && distancia(p, y, max) <= max)) : undefined);
   return g ? [p, ...g.filter((x) => x !== p)] : [p];
 };
@@ -142,14 +142,18 @@ const palabrasDe = (q: string) => {
   return out;
 };
 
-const contiene = (campo: string, alt: string) => (alt.length <= 3 && !/\d/.test(alt)
-  ? ` ${campo} `.includes(` ${alt} `) || tokens(campo).some((t) => t.startsWith(alt)) : campo.includes(alt));
+/** Palabra entera (o su plural); las de 5+ letras valen también como comienzo de palabra («ferrocarril» → «ferrocarriles»).
+ *  Nunca en mitad de otra palabra: «tren» no es «trenches», «rail» no es «trail». Las frases, tal cual. */
+const contiene = (campo: string, alt: string) => {
+  if (alt.includes(' ')) return ` ${campo} `.includes(` ${alt} `);
+  return tokens(campo).some((t) => t === alt || t === `${alt}s` || t === `${alt}es` || (alt.length >= 5 && t.startsWith(alt)));
+};
 
 /** Cómo coincide una palabra con un texto: 1 directa, .8 sinónimo, .6 errata, 0 nada; y qué término lo logró. */
-const encaje = (campo: string, p: string): [number, string] => {
-  const alts = alternativas(p);
+const encaje = (campo: string, p: string, erratas: boolean): [number, string] => {
+  const alts = alternativas(p, erratas);
   for (const [i, a] of alts.entries()) if (contiene(campo, a)) return [i ? 0.8 : 1, a];
-  const max = erratasPermitidas(p);
+  const max = erratas ? erratasPermitidas(p) : 0;
   if (max) for (const t of tokens(campo)) if (t.length >= 4 && distancia(p, t, max) <= max) return [0.6, t];
   return [0, ''];
 };
@@ -159,7 +163,7 @@ export interface Resultado {ficha: Ficha; puntos: number; terminos: string[]}
 const PESOS: [keyof NonNullable<Ficha['campos']>, number][] = [['titulo', 10], ['lugar', 5], ['subtitulo', 4], ['tema', 3], ['resto', 2]];
 
 /** Puntúa una ficha para la búsqueda; null si alguna palabra no aparece. */
-export const puntuar = (f: Ficha, texto: string): Resultado | null => {
+export const puntuar = (f: Ficha, texto: string, erratas = false): Resultado | null => {
   const q = normalizar(texto);
   if (!q) return {ficha: f, puntos: 0, terminos: []};
   const campos = f.campos ?? {titulo: f.indice, lugar: '', subtitulo: '', tema: '', resto: ''};
@@ -178,7 +182,7 @@ export const puntuar = (f: Ficha, texto: string): Resultado | null => {
     }
     let mejor = 0;
     for (const [campo, peso] of PESOS) {
-      const [k, termino] = encaje(campos[campo], p);
+      const [k, termino] = encaje(campos[campo], p, erratas);
       if (!k) continue;
       const extra = campo === 'titulo' && tokens(campos.titulo).some((t) => t.startsWith(termino)) ? 2 : 0;
       mejor = Math.max(mejor, k * (peso + extra));
@@ -192,17 +196,25 @@ export const puntuar = (f: Ficha, texto: string): Resultado | null => {
   return {ficha: f, puntos, terminos};
 };
 
-export const coincide = (f: Ficha, texto: string) => !!puntuar(f, texto);
 
 const pasaFiltros = (f: Ficha, o: Filtros) => (!o.tema || f.tema === o.tema) && f.era.hasta >= o.desde && f.era.desde <= o.hasta &&
   (!o.formato || f.formatos.includes(o.formato)) && (!o.idioma || f.idiomas.includes(o.idioma));
 
-export const filtrar = (fichas: Ficha[], o: Filtros) => fichas.filter((f) => pasaFiltros(f, o) && coincide(f, o.texto));
+export const filtrar = (fichas: Ficha[], o: Filtros) => {
+  const erratas = conErratas(fichas, o.texto);
+  return fichas.filter((f) => pasaFiltros(f, o) && !!puntuar(f, o.texto, erratas));
+};
 
 /** Búsqueda ordenada: de más a menos pertinente (empate: orden del catálogo). */
-export const buscar = (fichas: Ficha[], o: Filtros): Resultado[] => fichas
-  .filter((f) => pasaFiltros(f, o)).map((f) => puntuar(f, o.texto)).filter((r): r is Resultado => !!r)
-  .map((r, i) => ({r, i})).sort((a, b) => b.r.puntos - a.r.puntos || a.i - b.i).map((x) => x.r);
+// Las erratas solo entran si lo escrito tal cual (con sinónimos) no encuentra nada en todo el catálogo: así «chips» no
+// trae «ships» ni «frente» trae «fuente», pero «ferrocaril» o «watrloo» sí encuentran lo suyo.
+const conErratas = (fichas: Ficha[], texto: string) => !fichas.some((f) => puntuar(f, texto));
+export const coincide = (f: Ficha, texto: string, todas?: Ficha[]) => !!puntuar(f, texto, todas ? conErratas(todas, texto) : true);
+export const buscar = (fichas: Ficha[], o: Filtros): Resultado[] => {
+  const erratas = conErratas(fichas, o.texto);
+  return fichas.filter((f) => pasaFiltros(f, o)).map((f) => puntuar(f, o.texto, erratas)).filter((r): r is Resultado => !!r)
+    .map((r, i) => ({r, i})).sort((a, b) => b.r.puntos - a.r.puntos || a.i - b.i).map((x) => x.r);
+};
 
 /** Tramos de «texto» (índices del original) que coinciden con los términos normalizados, para resaltarlos. */
 export const rangosResaltado = (texto: string, terminos: string[]): [number, number][] => {
