@@ -23,6 +23,14 @@
   body[data-vista="editor"] .vistas { padding: 2px; }
   body[data-vista="editor"] .vistas button { padding: 4px 6px; font-size: 12px; gap: 4px; }
 }
+/* Con la pestaña «Cadenas» (EN «Supply chains») a 1280–1366 px la pastilla del render empujaba «Exportar vídeo» fuera:
+   por debajo de 1400 px las pestañas y el estado de Claude se compactan un paso más. */
+@media (max-width: 1400px) {
+  body[data-vista="editor"] .vistas { gap: 0; padding: 1px; }
+  body[data-vista="editor"] .vistas button { padding: 3px 4px; font-size: 11px; letter-spacing: -.01em; }
+  body[data-vista="editor"] .barra .estado-claude { padding: 1px 5px; font-size: 10px; }
+  body[data-vista="editor"] .barra .fluidez { font-size: 10px; padding-left: 4px; padding-right: 4px; }
+}
 
 /* Fuera del editor, la barra solo muestra marca, pestañas, avance del render y tema. */
 body:not([data-vista="editor"]) .barra > .grupo:not(.derecha),
