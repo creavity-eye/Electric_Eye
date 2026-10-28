@@ -13,3 +13,5 @@
   sin preguntas ni justificaciones.
 - Regla del usuario (23-10): los pendientes se presentan SIEMPRE en tabla «Tarea · % del uso semanal estimado para hacerla completa y con alta calidad · Valor (en viñetas)», ordenada de menor a mayor %; el usuario decide la prioridad.
 - Regla del usuario (23-10): al terminar CADA actividad, informar en tabla: Logramos · Obtuvimos · Resolvimos · Falta. Hoja de ruta en docs/ROADMAP.md (letras A…K).
+- Regla del usuario (27-10): todo lo que se haga va con el máximo detalle y texturas posible — atractivo, preciso y 100 % fiel a la realidad (fuentes). Nunca piezas planas o genéricas si se puede mejorar.
+- Regla del usuario (27-10): todo debe poder generarse en inglés y en español; todos los textos en ambos idiomas y las pruebas comprueban que no se mezclan.

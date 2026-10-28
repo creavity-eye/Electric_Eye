@@ -88,3 +88,68 @@ Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTL
 | `epocas-2026` | Épocas hasta 2026 y botón claro | ✅ | a20b4c98a534345fc | cf802b5f (mapa político del año, ocupados rayados, nombres en la parte visible; prueba-epocas) |
 | `mapas-historicos-editor` | P2 fase 1: capa histórica en el editor (globo y plano, navegable, cualquier época del Paleolítico a hoy —1750, 1800, 1945…—, precisa y con fuente; cambio de año por keyframe, chat/MCP, ES/EN) | ✅ | ae65324b13cdde6f9 | a84ecbe7 |
 | `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
+
+## Fase 1.2 · Cadenas de valor (supply chains) — aprobada 27-10-2026
+Módulo «Cadenas de valor»: plantilla reutilizable (mapa + modo esquema), pestaña propia, chat/MCP `cadena_de_valor`, ES/EN,
+16:9 y 9:16, cada nodo con fuente oficial (sin fuente no se pinta), piezas con más detalle y texturas.
+
+| # | Cadena | Precisión esperada | % uso semanal estimado | Estado |
+|---|---|---|---|---|
+| 0 | Plantilla + pestaña + texturas/detalle de piezas | — | 3–4 % | 🔄 rama `cadenas-valor` |
+| 1 | Semiconductores (TSMC) | Alta | 1–1,5 % | 🔄 piloto |
+| 2 | iPhone (Apple) | Alta | 1 % | 🔄 piloto |
+| 3 | Café | Alta | 0,7 % | 🔄 piloto |
+| 4 | Uranio | Alta | 0,7 % | ⏳ |
+| 5 | Minería | Alta | 0,7 % | ⏳ |
+| 6 | Commodities | Alta | 0,7 % | ⏳ |
+| 7 | NVIDIA | Alta | 1 % | ⏳ |
+| 8 | Broadcom | Alta | 1 % | ⏳ |
+| 9 | Meta (funcionamiento: centros de datos, cables) | Alta/media | 1 % | ⏳ |
+| 10 | Microsoft | Alta/media | 1 % | ⏳ |
+| 11 | Google | Alta/media | 1 % | ⏳ |
+| 12 | Starship (SpaceX) | Media | 1 % | ⏳ |
+| 13 | Ensamblaje de robots y vehículos Tesla | Media | 1 % | ⏳ |
+| 14 | Robot Optimus | Baja (pocos datos públicos; «estimado») | 0,7 % | ⏳ |
+| | **Total** | | **~16–19 %** | |
+
+### Plan de gasto acordado (27-10): hasta 50 % del uso semanal
+| Bloque | % | Cómo |
+|---|---|---|
+| Fase 1.2 · 14 cadenas de valor (incluye detalle y texturas de sus piezas) | 16–19 % | Agente «cadenas-valor»: plantilla + 3 piloto → revisión → 11 restantes en tandas de 3–4 |
+| Texturas y detalle del resto del catálogo (militar, monumentos, ciudad, época) | 4–5 % | Agente «texturas-catalogo»: materiales PBR, geometría donde se ve, antes/después por familia |
+| Margen para correcciones de revisión | ~1 % | — |
+| Tope | 50 % semanal | Lectura de uso en cada hito; a 47 % solo se fusiona y se entrega |
+
+### Añadidos 27-10 (trabajo continuo 24/7, tope 50 % semanal; solo información 100 % fiel con fuente)
+| Rama | Tarea | % estimado | Estado |
+|---|---|---|---|
+| `ferrocarriles-1804-1846` | Ferrocarriles 1804–1846 (GB, EE. UU., Estados alemanes; contexto napoleónico y Congreso de Viena): locomotoras 3D fieles con fuente de museo, red por años, escenario ES/EN | ~4 % | 🔄 |
+| `ferrocarril-historia` | Mapa ferroviario del mundo desde 1825 hasta hoy, animado por años (datos libres por país + OpenStreetMap actual; huecos documentados, nunca inventados) | ~4–5 % | ⏳ tras la anterior |
+| `internet-historia` | Internet desde sus orígenes: cables telegráficos submarinos (1850–), ARPANET 1969, NSFNET, cables de fibra y centros de datos hasta hoy, con fuentes primarias | ~4 % | ⏳ |
+
+### Calendario (hora Bogotá) — tope 50 % semanal hasta la renovación (dom 1-11, 16:00)
+| Día | Trabajo | Entrega | % acumulado aprox. |
+|---|---|---|---|
+| Mar 27 (hoy) | Fusionar carpeta de salidas y L; cadenas: plantilla + 3 piloto (TSMC, iPhone, café); texturas con detalle visible; ferrocarriles 1804–1846 (fuentes y piezas) | Informe 20:00 | 30 % |
+| Mié 28 | Revisar y fusionar las 3 cadenas piloto, texturas y ferrocarriles 1804–1846; arrancar cadenas 4–7 (uranio, minería, commodities, NVIDIA) | Informe 8:00 y 20:00 | 36 % |
+| Jue 29 | Cadenas 8–11 (Broadcom, Meta, Microsoft, Google); ferrocarril de 1825 a hoy | Informe 8:00 y 20:00 | 42 % |
+| Vie 30 | Cadenas 12–14 (Starship, ensamblaje Tesla, Optimus); internet desde sus orígenes | Informe 8:00 y 20:00 | 47 % |
+| Sáb 31 | Solo revisión, fusión y entrega final (sin agentes nuevos) | Informe final 20:00 | ≤ 50 % |
+| Dom 1-11 | Renovación del uso a las 16:00: se planifica la fase 2 (voz, música, narración EN) | — | 0 % |
+
+### Decisión 27-10 · texturas (opción A)
+- Rama `texturas-catalogo` NO se fusiona: efecto de sombreado casi invisible en blindados/buques/aviones y +7–61 % de coste por fotograma.
+- Esta semana: las piezas de las cadenas de valor llevan su detalle completo (incluido en la fase 1.2).
+- Semana del 2-11 (tras la renovación): detalle real pieza por pieza del resto del catálogo, empezando por blindados (geometría con normales por ángulo de arista, mallas de detalle instanciadas, referencias de Wikimedia Commons), 20 piezas más usadas · 8–15 % del uso semanal.
+
+## Fase 1.3 · Movimientos de ejércitos y choques (antes de la fase 2) — anotada 27-10
+Estilo de referencia: los mapas animados de batallas tipo «Kings and Generals» (inspiración de estilo, con recursos y datos propios; nada copiado).
+- Desplazamiento de ejércitos por rutas reales (marchas, columnas, flancos), con fechas y fuente por movimiento.
+- Choques: frentes que se encuentran, empuje y retroceso, envolvimientos, roturas de línea, retiradas y bajas con cifra y fuente.
+- Escala estratégica (campañas por países) y táctica (campo de batalla), sobre la capa histórica del año.
+- Unidades de época fieles (piezas de los ejércitos de época y de la fase 1.2), banderas y uniformes de su año.
+- Bilingüe ES/EN, 16:9 y 9:16, verificado con capturas y prueba antes de subir.
+- Alcance (27-10): ejércitos de TODAS las épocas (Antigüedad, Edad Media, Edad Moderna, napoleónica, guerras mundiales, Guerra Fría y actuales), 100 % fieles con fuente.
+- Primer paso de la fase: estudiar a fondo los vídeos de Kings and Generals (análisis de estilo y estructura narrativa, sin copiar contenido) y escribir docs/estilo/batallas-estructura.md: contexto político → fuerzas y mandos → terreno → despliegue → fases del combate → desenlace y consecuencias; ritmo de cámara, escalas, iconografía de unidades, flechas de movimiento, choques y bajas. Esa estructura se vuelve la plantilla de todas las batallas.
+- Coste estimado: 8–12 % del uso semanal (plantilla + 1 batalla por época como piloto); se hace tras la fase 1.2, con el uso renovado.
+- Ferrocarriles: pendiente para la ronda de detalle de la semana del 2-11: Göltzschtal (pisos de arcos en volumen), Olive Mount (roca, no ladrillo), ténder de John Bull y DeWitt Clinton (con medidas de fuente).
