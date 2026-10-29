@@ -81,7 +81,7 @@ tele = [
           nombre_en='1866 transatlantic cable: Valentia–Heart’s Content', nota='Tendido por el Great Eastern; primer enlace transatlántico duradero',
           nota_en='Laid by the Great Eastern; first lasting transatlantic link'),
     rasgo('Londres–Bombay: Porthcurno–Lisboa–Gibraltar–Malta–Alejandría y Suez–Adén–Bombay', 1870,
-          [[PORTHCURNO, (-10.0, 44.5), (-9.33, 38.68)], [(-9.33, 38.68), (-9.4, 36.9), (-6.5, 35.95), (-5.35, 36.13)],
+          [[PORTHCURNO, (-11.0, 44.0), (-10.0, 39.5), (-9.33, 38.68)], [(-9.33, 38.68), (-9.4, 36.9), (-6.5, 35.95), (-5.35, 36.13)],
            [(-5.35, 36.13), (-2.0, 36.3), (11.0, 37.6), (14.51, 35.9)], [(14.51, 35.9), (29.9, 31.2)],
            [(32.55, 29.97), (33.0, 28.8), (33.7, 27.9), (34.8, 26.5), (36.5, 23.5), (38.5, 20.5), (40.5, 17.0), (42.4, 14.5), (43.4, 12.6), (45.0, 12.78)],
            [(45.0, 12.78), (72.83, 18.95)]],
@@ -189,7 +189,8 @@ arpa = []
 for sigla, sitio, lon, lat, mapa, fin, nota in nodos:
     p = {'nombre': sigla, 'sitio': sitio, 'anio': int(mapa[-4:]), 'mapa': mapa, 'mapa_en': MESES[mapa], 'fuente': BBN, 'url': BBN_URL,
          'precision': A_P.format(m=mapa), 'precision_en': A_PE.format(m=MESES[mapa])}
-    if fin: p['fin'] = fin
+    # ARPANET se dio de baja en 1990 (Wikipedia: ARPANET, «Early packet switching network (1969–1990)»).
+    p['fin'] = fin or 1990
     if nota: p['nota'] = nota
     arpa.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}, 'properties': p})
 

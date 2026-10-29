@@ -1532,7 +1532,8 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'puntos': {
         const alfa = alfaBarrido(prog);
         const icono = ICONO_CAPA[c.id];
-        const R = est.radio ?? (icono ? 12 : 28);
+        // Nodos de ARPANET: puntos pequeños (todos pesan igual; la burbuja de 28 px tapaba California).
+        const R = est.radio ?? (icono ? 12 : c.id === 'inet-arpanet' ? 7 : 28);
         // Crece desde cero con un leve rebase (1,06) al aparecer, como una gota que se asienta.
         const crece = ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]] as ExpressionSpecification;
         const radio = ['*', crece, ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]]] as ExpressionSpecification;
