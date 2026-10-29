@@ -93,6 +93,9 @@ const jsonDe = async <T>(r: Response | null): Promise<T | null> => {
   }
 };
 
+/** Ruta de la miniatura en inglés de una miniatura española: «x-h.jpg» → «x-h.en.jpg» (vacía si no es un JPG). */
+export const miniaturaEn = (ruta: string) => (/\.jpg$/.test(ruta) && !/\.en\.jpg$/.test(ruta) ? ruta.replace(/\.jpg$/, '.en.jpg') : '');
+
 export const iniciarGaleria = (o: Opciones) => {
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const capaGaleria = $('galeria');
@@ -386,8 +389,8 @@ export const iniciarGaleria = (o: Opciones) => {
   const fichasEsc = () => fichasDeEscenarios(escenarios as unknown as Record<string, unknown>[], temas);
   const todas = () => [...fichasEsc(), ...extras];
   const escenarioDe = (f: Ficha) => escenarios.find((e) => e.id === f.id);
-  const PORTADAS_BATALLAS = import.meta.glob('../docs/img/portadas/*-16x9.jpg', {query: '?url', import: 'default', eager: true}) as
-    Record<string, string>;
+  const PORTADAS_BATALLAS = import.meta.glob(['../docs/img/portadas/*-16x9.jpg', '../docs/img/portadas/*-16x9.en.jpg'],
+    {query: '?url', import: 'default', eager: true}) as Record<string, string>;
   const leerJson = (u: string) => fetch(new URL(u, document.baseURI), {cache: 'no-store'})
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const cargarCatalogo = async () => {
@@ -425,13 +428,31 @@ export const iniciarGaleria = (o: Opciones) => {
     }
   };
 
+  /** Carga la miniatura EN si la interfaz está en inglés y, si no existe, la española; sin ninguna, `sinFoto`. */
+  const conRespaldo = (img: HTMLImageElement, es: string, enUrl: string, sinFoto: () => void) => {
+    const abs = (u: string) => new URL(u, document.baseURI).href;
+    if (en() && enUrl && enUrl !== es) {
+      img.addEventListener('error', () => {
+        img.addEventListener('error', sinFoto, {once: true});
+        img.src = abs(es);
+      }, {once: true});
+      img.src = abs(enUrl);
+    } else {
+      img.addEventListener('error', sinFoto, {once: true});
+      img.src = abs(es);
+    }
+  };
+
   /** Miniatura: la del escenario, la portada de la cadena o de la batalla; si no hay, papel de atlas con el título. */
   const miniatura = (f: Ficha) => {
     const caja = crear('div', 'gal-mini sin-foto');
     const e = escenarioDe(f);
+    // Con la interfaz en inglés, la versión EN (<miniatura>.en.jpg, scripts/miniaturas-en.mjs); si falla, la española.
+    const batalla = (sufijo: string) => PORTADAS_BATALLAS[`../docs/img/portadas/${f.id}-16x9${sufijo}.jpg`] ?? '';
     const src = f.clase === 'escenario' && e ? e.miniatura.h
       : f.clase === 'cadena' ? `cadenas/portadas/${f.id}-16x9.jpg`
-        : f.clase === 'batalla' ? PORTADAS_BATALLAS[`../docs/img/portadas/${f.id}-16x9.jpg`] : '';
+        : f.clase === 'batalla' ? batalla('') : '';
+    const srcEn = f.clase === 'batalla' ? batalla('.en') : miniaturaEn(src);
     caja.append(crear('span', 'gal-marcador', f.titulo[L()]));
     if (src) {
       const h = crear('img', 'gal-mini-h');
@@ -439,8 +460,7 @@ export const iniciarGaleria = (o: Opciones) => {
       h.decoding = 'async';
       h.loading = 'eager'; // 33 piezas: con lazy, las miniaturas de una búsqueda a veces no llegaban a pedirse
       h.addEventListener('load', () => caja.classList.remove('sin-foto'));
-      h.addEventListener('error', () => h.remove());
-      h.src = new URL(src, document.baseURI).href;
+      conRespaldo(h, src, srcEn, () => h.remove());
       caja.append(h);
     }
     if (f.clase === 'escenario' && e) {
@@ -448,8 +468,7 @@ export const iniciarGaleria = (o: Opciones) => {
       v.alt = '';
       v.loading = 'eager';
       v.addEventListener('load', () => v.classList.add('cargada'));
-      v.addEventListener('error', () => v.remove());
-      v.src = new URL(e.miniatura.v, document.baseURI).href;
+      conRespaldo(v, e.miniatura.v, miniaturaEn(e.miniatura.v), () => v.remove());
       // Sin número ni duración encima: tapaban el texto que trae la miniatura; la duración ya va en la ficha.
       caja.append(v);
     } else {

@@ -2,7 +2,7 @@
 // que existe en public/escenarios/temas.json, una época válida, lugar, y aparece al buscar su título en español y en
 // inglés. Además, búsquedas reales: «ferrocarril», «railway», «1846», «iran» sin tilde, «waterloo», «chips».
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-galeria-temas.mjs
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {EPOCAS, FILTROS_VACIOS, buscar, coincide, rangosResaltado, fichasDeBatallas, fichasDeCadenas, fichasDeColecciones, fichasDeEscenarios, filtrar} from '../src/galeria-catalogo.ts';
 
 const leer = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -103,6 +103,15 @@ if (JSON.stringify(rangosResaltado('Irán', ['iran'])) !== '[[0,4]]') fallos.pus
 // Épocas de un clic: cada pieza cae en alguna, y ninguna época queda vacía de forma inesperada.
 for (const f of fichas) if (!EPOCAS.some((e) => f.era.hasta >= e.desde && f.era.desde <= e.hasta)) fallos.push(`${f.id}: fuera de toda época`);
 if (!filtrar(fichas, {...FILTROS_VACIOS, ...EPOCAS.find((e) => e.id === 's19')}).some((f) => f.id === 'ferrocarril-1804-1846')) fallos.push('1800–1914 sin ferrocarril');
+// Miniaturas en inglés (scripts/miniaturas-en.mjs): toda pieza con texto en inglés tiene su <miniatura>.en.jpg, que la
+// galería usa con la interfaz en inglés (las españolas llevan rótulos en español: «GUERRA EN UCRANIA», «LOS PASILLOS»…).
+for (const f of fichas) {
+  if (!f.idiomas?.includes('en') || f.clase === 'coleccion') continue;
+  const rutas = f.clase === 'escenario'
+    ? ['h', 'v'].map((x) => `public/escenarios/mini/${f.id}-${x}.en.jpg`)
+    : [f.clase === 'cadena' ? `public/cadenas/portadas/${f.id}-16x9.en.jpg` : `docs/img/portadas/${f.id}-16x9.en.jpg`];
+  for (const r of rutas) if (!existsSync(r)) fallos.push(`${f.clase} «${f.id}»: falta la miniatura en inglés ${r}`);
+}
 console.log(`${fichas.length} fichas, ${temas.length} temas.`);
 if (fallos.length) {
   console.log(`FALLA:\n  - ${fallos.join('\n  - ')}`);

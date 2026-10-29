@@ -111,7 +111,7 @@ English titles, a thesis, its sources and its known gaps, and a **Create video E
 - A **detail panel** per scenario: sources, warnings ("approximate borders", data gaps) and one-click opening in the
   editor.
 
-<img src="docs/img/inicio-escenarios/en-claro-1920-2-busqueda.png" alt="Scenarios home: searching &quot;railway&quot; ranks the railway pieces first and highlights the match" width="100%">
+<img src="docs/img/escenarios-busqueda-en.gif" alt="Scenarios home in English: typing &quot;railway&quot; ranks the two railway scenarios first and highlights the match" width="100%">
 <img src="docs/img/inicio-escenarios/en-claro-1920-3-filtrada.png" alt="Scenarios home: one-click era presets under More filters" width="100%">
 
 ### History: eras, battles and armies
@@ -159,11 +159,11 @@ back as `sin_pintar` ("not painted").
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/textos-legibles.jpg" alt="The iPhone and chip supply chains in English, frame by frame"></td>
+<td width="50%"><img src="docs/img/cadena-iphone-en.gif" alt="iPhone supply chain in English, 16:9: supplier pictograms on the world map, then a zoom to the 3D factory"></td>
 <td width="50%"><img src="docs/img/cadenas-valor.jpg" alt="Chips, iPhone and coffee chains: editor, renders and diagram mode"></td>
 </tr>
 <tr>
-<td align="center"><sub>The iPhone and chip supply chains (English video)</sub></td>
+<td align="center"><sub>The iPhone chain (English, 16:9): pictograms on the map, then the zoom to the 3D factory</sub></td>
 <td align="center"><sub>The three pilot chains in the editor, 16:9, 9:16 and diagram mode</sub></td>
 </tr>
 <tr>
@@ -186,6 +186,10 @@ back as `sin_pintar` ("not painted").
   listed in [docs/ferrocarriles/FUENTES.md](docs/ferrocarriles/FUENTES.md).
 
 <table>
+<tr>
+<td colspan="2"><img src="docs/img/ferrocarril-1825-hoy-en.gif" alt="The railway from 1825 to today in English: a moment of each shot as the network grows from 1825 to 2026" width="100%"></td>
+</tr>
+<tr><td colspan="2" align="center"><sub><i>The railway from 1825 to today</i> (English, 16:9): the network growing, shot by shot, to 2026</sub></td></tr>
 <tr>
 <td colspan="2"><img src="docs/img/ferrocarriles-escenario-mundo.jpg" alt="The railway from 1825 to today, 16:9 and 9:16"></td>
 </tr>
