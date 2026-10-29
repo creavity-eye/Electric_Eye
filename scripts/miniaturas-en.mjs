@@ -4,7 +4,8 @@
 //   · escenarios: proyectoEnIngles(proyecto, public/escenarios/textos-en.json) en su `momento` → public/escenarios/mini/<id>-<h|v>.en.jpg
 //   · cadenas de valor: cadenaAProyecto(…, idioma 'en'), fotograma final → public/cadenas/portadas/<id>-16x9.en.jpg
 //     (y rehace la ES, <id>-16x9.jpg, desde el proyecto ES: antes era el fotograma EN)
-//   · batallas: proyecto revisado en inglés, maniobra (16,5 s) → docs/img/portadas/<id>-{16x9,9x16}.en.jpg
+//   · batallas: proyecto revisado ES y EN, maniobra (16,5 s), mismo encuadre → docs/img/portadas/<id>-{16x9,9x16}{,.en}.jpg
+//     (sustituye a las ES recortadas de la hoja por scripts/portadas-batallas.py, de otro estilo)
 //   · cadenas en vertical: proyecto EN 9:16, fotograma final → public/cadenas/portadas/<id>-9x16.en.jpg
 // Uso: con un servidor de la app (npx vite --port P --strictPort):  node --experimental-strip-types scripts/miniaturas-en.mjs P [--todas] [id …]
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
@@ -40,15 +41,21 @@ for (const id of cadenas) {
     trabajos.push([`public/cadenas/portadas/${id}-16x9${idioma === 'en' ? '.en' : ''}.jpg`, p, p.duracion - 1.5, 640]);
   }
   // 9:16 en inglés (la pestaña Cadenas en vertical): fotograma final del proyecto EN vertical.
-  const v = cadenaAProyecto(c, {formato: '9:16', idioma: 'en'}).proyecto;
-  trabajos.push([`public/cadenas/portadas/${id}-9x16.en.jpg`, v, v.duracion - 1.5, 360]);
+  for (const idioma of ['en', 'es']) {
+    const v = cadenaAProyecto(c, {formato: '9:16', idioma}).proyecto;
+    trabajos.push([`public/cadenas/portadas/${id}-9x16${idioma === 'en' ? '.en' : ''}.jpg`, v, v.duracion - 1.5, 360]);
+  }
 }
 for (const b of batallas) {
   if (!pide(b.id)) continue;
-  const p = JSON.parse(readFileSync(`scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.16x9.json`, 'utf8'));
-  trabajos.push([`docs/img/portadas/${b.id}-16x9.en.jpg`, proyectoEnIngles(p, tabla), 16.5, 640]);
-  const rv = `scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.9x16.json`;
-  if (existsSync(rv)) trabajos.push([`docs/img/portadas/${b.id}-9x16.en.jpg`, proyectoEnIngles(JSON.parse(readFileSync(rv, 'utf8')), tabla), 16.5, 514]);
+  // ES y EN con el mismo motor, momento (maniobra, 16,5 s) y encuadre: solo cambia el idioma del texto.
+  for (const [f, ancho] of [['16x9', 640], ['9x16', 514]]) {
+    const r = `scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.${f}.json`;
+    if (!existsSync(r)) continue;
+    const p = JSON.parse(readFileSync(r, 'utf8'));
+    trabajos.push([`docs/img/portadas/${b.id}-${f}.jpg`, p, 16.5, ancho, true]);
+    trabajos.push([`docs/img/portadas/${b.id}-${f}.en.jpg`, proyectoEnIngles(p, tabla), 16.5, ancho, true]);
+  }
 }
 
 const nav = await chromium.launch({executablePath: ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((x) => existsSync(x)),
@@ -56,12 +63,18 @@ const nav = await chromium.launch({executablePath: ['/opt/pw-browsers/chromium',
 const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
 pag.setDefaultTimeout(1800000);
 await pag.routeWebSocket(/.*/, () => {});
-await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`);
-await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 300000});
-for (const [salida, p0, t, ancho] of trabajos) {
-  if (!todas && existsSync(salida) && !salida.startsWith('public/cadenas')) continue;
+const abrir = async () => {
+  await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`);
+  await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 300000});
+};
+for (const [salida, p0, t, ancho, pareja] of trabajos) {
+  // Las parejas ES/EN (cadenas, batallas) se rehacen juntas para que no difieran más que en el idioma.
+  if (!todas && existsSync(salida) && !pareja && !salida.startsWith('public/cadenas')) continue;
   // A media resolución, como scripts/miniaturas-escenarios.mjs (misma composición, la mitad de tiempo).
   const p = {...p0, ancho: Math.round(p0.ancho / 2), alto: Math.round(p0.alto / 2)};
+  // Página nueva por pieza: el motor guarda estado por id de elemento (la leyenda «ley-4» de la versión EN salía en la
+  // ES: «Assembly» en la portada española del iPhone).
+  await abrir();
   const t0 = Date.now();
   const datos = await pag.evaluate(async ([p, t, ancho, anchoCss]) => {
     const img = new Image();
