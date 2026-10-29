@@ -183,7 +183,7 @@ nodos = [
     ('ABERDEEN', 'Aberdeen Proving Ground (MD)', -76.1300, 39.4700, 'sep. 1973', None, None),
     ('HAWAII', 'Universidad de Hawái (enlace por satélite)', -157.8167, 21.2969, 'sep. 1973', None, 'Enlace por satélite'),
     ('NORSAR', 'NORSAR, Kjeller (Noruega)', 11.0400, 59.9760, 'sep. 1973', None, 'Primer nodo fuera de EE. UU. (satélite)'),
-    ('LONDON', 'University College London', -0.1340, 51.5246, 'sep. 1973', None, 'Por NORSAR'),
+    ('LONDON (UCL)', 'University College London', -0.1340, 51.5246, 'sep. 1973', None, 'Por NORSAR'),
 ]
 arpa = []
 for sigla, sitio, lon, lat, mapa, fin, nota in nodos:

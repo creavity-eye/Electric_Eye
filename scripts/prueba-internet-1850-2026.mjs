@@ -38,7 +38,7 @@ for (const c of cat) {
     for (const [x, y] of pts) if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90)) { fallos.push(`${c.id}[${i}]: coordenada ${x},${y}`); break; }
   }
 }
-const vivos = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.sitio ?? f.properties.nombre);
+const vivos = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.nombre);
 // Comprobaciones de hechos (no deben cambiar sin fuente): 4 nodos en 1969, el cable de 1858 solo en 1858, TAT-8 1988–2002.
 if (vivos('inet-arpanet', 1969).length !== 4) fallos.push(`ARPANET 1969: ${vivos('inet-arpanet', 1969).length} nodos, deberían ser 4`);
 if (!vivos('inet-telegrafo', 1858).some((n) => /Terranova/.test(n)) || vivos('inet-telegrafo', 1859).some((n) => /Terranova/.test(n))) fallos.push('cable de 1858: no aparece en 1858 o sigue en 1859');
@@ -81,7 +81,7 @@ try {
     const r = {};
     for (const e of p.elementos.filter((x) => x.tipo === 'capa' && x.capa.startsWith('inet-'))) {
       const d = await m.getSource(`tm-${e.id}`)?.getData?.();
-      r[e.capa] = [...new Set((d?.features ?? []).filter((f) => f.properties?.anio != null).map((f) => f.properties.sitio ?? f.properties.nombre))].sort();
+      r[e.capa] = [...new Set((d?.features ?? []).filter((f) => f.properties?.anio != null).map((f) => f.properties.nombre))].sort();
     }
     return r;
   });
