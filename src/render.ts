@@ -7,6 +7,7 @@ import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {leerPerfil, perfilActivo} from './perfil';
+import {anioFerroActual} from './tematicas';
 
 declare global {
   interface Window {
@@ -47,6 +48,9 @@ window.eeFoto = async (p, anchoCss, t) => {
   registroTapadas.clear();
   return r;
 };
+
+/** Año de los ferrocarriles 1800–2000 del último fotograma (scripts/prueba-ferro-1800-2000.mjs). */
+(window as unknown as {eeAnioFerro?: () => number}).eeAnioFerro = anioFerroActual;
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>

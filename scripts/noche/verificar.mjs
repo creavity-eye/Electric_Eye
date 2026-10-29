@@ -8,9 +8,9 @@ import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
-// vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13). Subir el multiplicador al añadir una prueba con
+// vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
 // puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 19;
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 25;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -89,6 +89,10 @@ const pasos = [
   // Cadenas de valor (≤ 6 min): cada nodo, flujo y cifra con fuente, flujos a nodos que existen, validador estricto, sin
   // mezcla de idiomas, «Abrir»/«Esquema» con clic real muestran la cadena en el editor (16:9 ES, 9:16 EN), pestaña en inglés.
   ['Cadenas de valor: fuentes, idiomas y «Abrir»', 'node', ['scripts/prueba-cadenas.mjs', String(PUERTO_BASE + 13)]],
+  // Ferrocarriles 1800–2000 (Editor → Capas temáticas): datos fechados y citados, deslizador de año que filtra todas las
+  // capas del grupo (clic, teclado y marcas de época), año guardado en el proyecto, ▶ que hace avanzar el año en el vídeo
+  // y panel/leyenda en español e inglés.
+  ['Ferrocarriles 1800–2000: datos, año y ES/EN', 'node', ['scripts/prueba-ferro-1800-2000.mjs', String(PUERTO_BASE + 14)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

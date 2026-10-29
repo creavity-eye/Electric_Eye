@@ -14,7 +14,7 @@ const CLAVE = 'electric-eye:idioma';
 export const DICCIONARIO: Record<string, string> = {
   // Grupos y formas de las capas temáticas (src/tematicas.ts).
   Agua: 'Water', Población: 'Population', Economía: 'Economy', Naturaleza: 'Nature', Clima: 'Climate', Conflicto: 'Conflict',
-  Infraestructura: 'Infrastructure', Defensa: 'Defence', Burbujas: 'Bubbles', Flujos: 'Flows',
+  Infraestructura: 'Infrastructure', Defensa: 'Defence', 'Ferrocarriles 1800–2000': 'Railways 1800–2000', Burbujas: 'Bubbles', Flujos: 'Flows',
   // Barra superior
   'Conexión con el chat de Claude': 'Connection to the Claude chat',
   'Conectado: el chat de Claude puede dirigir este editor': 'Connected: the Claude chat can drive this editor',

@@ -1339,6 +1339,9 @@ async function renderCatalogo() {
   const cat = await cargarCatalogo();
   if (sel) return; // mientras cargaba, se eligió otra cosa
   const ins = $('inspector');
+  // El foco del teclado sobrevive al repintado (deslizador del año, marcas de época, ▶): si no, se perdía tras cada cambio.
+  const foco = ins.contains(document.activeElement) ? document.activeElement?.id : '';
+  queueMicrotask(() => { if (foco) document.getElementById(foco)?.focus(); });
   ins.innerHTML = '';
   $('insp-titulo').textContent = 'Capas temáticas';
   if (!cat.length) {
@@ -1406,6 +1409,8 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
   const lista = el('datalist', {id: 'ferro-marcas'});
   for (const m of MARCAS_FERRO) lista.append(el('option', {value: String(m)}));
   const fijar = (n: number, recargar = false) => {
+    // Mover el año a mano para el avance del vídeo: hay que repintar el botón ▶.
+    if (p.anioFerro?.fin != null) recargar = true;
     cambio(() => (p.anioFerro = {anio: n}));
     valor.textContent = String(n);
     rango.value = String(n);
@@ -1413,7 +1418,6 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
     if (recargar) void renderCatalogo();
   };
   rango.addEventListener('input', () => fijar(Number(rango.value)));
-  rango.addEventListener('change', () => void renderCatalogo());
   const etiqueta = el('label', {className: 'ferro-etiqueta', htmlFor: 'ferro-anio', textContent: en ? 'Network open up to' : 'Red abierta hasta'});
   const cabeza = el('div', {className: 'ferro-cabeza'}, etiqueta, valor);
   // Marcas de época: botones (clic y teclado) debajo del deslizador, en su posición.
@@ -1421,7 +1425,7 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
   marcas.setAttribute('role', 'group');
   marcas.setAttribute('aria-label', en ? 'Era marks' : 'Marcas de época');
   for (const m of MARCAS_FERRO) {
-    const b = el('button', {type: 'button', className: 'ferro-marca', textContent: String(m)});
+    const b = el('button', {type: 'button', className: 'ferro-marca', id: `ferro-marca-${m}`, textContent: String(m)});
     b.style.left = `${((m - ANIO_FERRO_MIN) / (ANIO_FERRO_MAX - ANIO_FERRO_MIN)) * 100}%`;
     b.setAttribute('aria-label', en ? `Go to ${m}` : `Ir a ${m}`);
     b.addEventListener('click', () => fijar(m, true));
