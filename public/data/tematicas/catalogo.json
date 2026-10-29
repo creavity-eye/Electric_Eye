@@ -540,6 +540,24 @@
     "campos": {
       "anio": "anio"
     },
+    "id": "ferro-galitzia",
+    "nombre": "Galitzia y Silesia austriaca 1847–1914",
+    "nombre_en": "Galicia and Austrian Silesia 1847–1914",
+    "archivo": "data/ferrocarriles/1800-2000/galitzia-silesia-1847-1914.geojson",
+    "fuente": "Kaim, Taczanowski, Szwagrzyk y Ostafin, Mendeley Data h2gzf2pggm",
+    "fuente_en": "Kaim, Taczanowski, Szwagrzyk & Ostafin, Mendeley Data h2gzf2pggm",
+    "licencia": "CC BY 4.0",
+    "licencia_en": "CC BY 4.0",
+    "url": "https://data.mendeley.com/datasets/h2gzf2pggm/3",
+    "notas": "127 tramos con su año de apertura (hoy Polonia, Chequia y Ucrania).",
+    "notas_en": "127 sections with their opening year (now Poland, Czechia and Ukraine)."
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
     "id": "ferro-alta-velocidad",
     "nombre": "Alta velocidad 1964–2000",
     "nombre_en": "High-speed lines 1964–2000",

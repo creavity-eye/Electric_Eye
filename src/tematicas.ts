@@ -48,20 +48,22 @@ export const ANIO_FERRO_MAX = 2000;
 export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 /** Tinta de cada capa del grupo (se distinguen entre sí y del gris de la red actual). */
 export const TINTA_FERRO: Record<string, string> = {
-  'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-alta-velocidad': '#6A3D8F',
+  'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
 };
 /**
  * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
  * Se enseñan en el panel, debajo de las capas, para que nadie crea que «no había trenes».
  */
 export const HUECOS_FERRO: {es: string; en: string}[] = [
-  {es: 'Gran Bretaña después de 1851 (instantáneas de 1861 y 1881 y red 1807–1994 de CAMPOP: acceso restringido)',
-    en: 'Great Britain after 1851 (1861 and 1881 snapshots and the CAMPOP 1807–1994 network: restricted access)'},
-  {es: 'Europa continental (Francia, Alemania, Italia…); España 1848–2023 es CC BY 4.0 pero su repositorio no fue accesible',
-    en: 'Continental Europe (France, Germany, Italy…); Spain 1848–2023 is CC BY 4.0 but its repository was not reachable'},
-  {es: 'EE. UU. de 1912 a 1963 (sin SIG libre fechado)', en: 'United States 1912–1963 (no free dated GIS)'},
-  {es: 'Rusia y Transiberiano, India, China, Japón antes de 1950', en: 'Russia and the Trans-Siberian, India, China, Japan before 1950'},
-  {es: 'América Latina, África, Canadá (solo licencia no comercial) y Australia', en: 'Latin America, Africa, Canada (non-commercial licence only) and Australia'},
+  {es: 'Gran Bretaña después de 1851: instantáneas 1861/1881 y red 1807–1994 (CAMPOP) de acceso restringido',
+    en: 'Great Britain after 1851: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
+  {es: 'Resto de Europa continental: el SIG europeo de Lleida es de acceso restringido; España 1848–2023 (CC BY) no se pudo descargar',
+    en: 'Rest of continental Europe: the Lleida European GIS is restricted access; Spain 1848–2023 (CC BY) could not be downloaded'},
+  {es: 'EE. UU. de 1912 a 1963: ningún SIG libre fechado', en: 'United States 1912–1963: no free dated GIS'},
+  {es: 'Rusia y Transiberiano, India, China: ningún SIG libre fechado localizado', en: 'Russia and the Trans-Siberian, India, China: no free dated GIS found'},
+  {es: 'Japón antes de 1950: el dato oficial (MLIT N05) fecha todo lo anterior como 1950', en: 'Japan before 1950: the official data (MLIT N05) dates everything earlier as 1950'},
+  {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; pendiente de decisión', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; decision pending'},
+  {es: 'América Latina, África y Australia: ningún SIG libre fechado con trazado', en: 'Latin America, Africa and Australia: no free dated GIS with routes'},
 ];
 /** Año que rige las capas del grupo en el instante t: fijo, o avanzando de `anio` a `fin` entre t0 y t1 (vídeo). */
 export const anioFerroEn = (p: Proyecto, t: number): number => {

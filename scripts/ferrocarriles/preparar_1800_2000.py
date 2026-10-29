@@ -108,3 +108,23 @@ for f in json.load(open(ORIG / 'alta-velocidad-1964-2026.geojson'))['features']:
         'fuente': 'Fecha: ' + p['fuente_fecha'] + ' · trazado: ' + p['fuente_geometria'],
         'url_fuente': p['url_fecha'], 'licencia': 'ODbL 1.0 (trazado OSM)'}})
 guardar('alta-velocidad-1964-2000.geojson', av)
+
+# 5. Galicia y Silesia austriaca 1847–1914 (Kaim, Taczanowski, Szwagrzyk, Ostafin; Mendeley Data h2gzf2pggm v3,
+#    DOI 10.17632/h2gzf2pggm.3, CC BY 4.0). Campo `date` = año de apertura de cada tramo. ETRS89-LAEA → WGS84.
+#    Opcional: segundo argumento = carpeta con Railways_GASID_1847_1914.shp (descarga .7z en FUENTES.md §10).
+if len(sys.argv) > 2:
+    lae = Transformer.from_crs('+proj=laea +lat_0=52 +lon_0=10 +x_0=4321000 +y_0=3210000 +ellps=GRS80 +units=m', 'EPSG:4326', always_xy=True)
+    rg = shapefile.Reader(str(Path(sys.argv[2]) / 'Railways_GASID_1847_1914'), encoding='utf-8')
+    ga = []
+    for sr in rg.iterShapeRecords():
+        r = sr.record.as_dict()
+        partes = [[[round(c, 4) for c in lae.transform(x, y)] for x, y in sr.shape.points[a:b]]
+                  for a, b in zip(sr.shape.parts, list(sr.shape.parts[1:]) + [len(sr.shape.points)])]
+        tramo = f"{r['start']} – {r['Finish']}"
+        ga.append({'type': 'Feature', 'geometry': {'type': 'MultiLineString', 'coordinates': partes}, 'properties': {
+            'anio': int(r['date']), 'precision': 'año de apertura del tramo', 'precision_en': 'opening year of the section',
+            'nombre': tramo.replace('country border', 'frontera').replace(' pass', ' (paso)') + (' (vía estrecha)' if r['narrow_g'] else ''), 'nombre_en': tramo + (' (narrow gauge)' if r['narrow_g'] else ''),
+            'compania': r['name'],
+            'fuente': 'D. Kaim, J. Taczanowski, M. Szwagrzyk, K. Ostafin, «Railway network of Galicia and Austrian Silesia 1847–1914», Mendeley Data v3, DOI 10.17632/h2gzf2pggm.3',
+            'url_fuente': 'https://data.mendeley.com/datasets/h2gzf2pggm/3', 'licencia': 'CC BY 4.0'}})
+    guardar('galitzia-silesia-1847-1914.geojson', ga)

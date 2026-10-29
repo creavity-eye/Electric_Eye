@@ -116,3 +116,10 @@ Cielo, mar de nubes, cúmulos, suelo, mar, acabado PBR de las piezas (líneas de
 holograma, rayos X y HUD IR: todo procedural, código propio de Electric Eye (sin texturas ni modelos externos). El
 reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interiores de los rayos X son esquemáticos
 (disposición típica por familia sobre la caja real de la pieza), no planos de fabricante.
+
+## Ferrocarriles 1800–2000 (capas temáticas)
+
+- Gran Bretaña 1851: Satchell, Wrigley, Shaw-Taylor, You y Martí-Henneberg, «1851 England, Wales and Scotland Rail Lines», UK Data Service ReShare 852991 (CC BY 4.0).
+- Estados Unidos 1826–1911: Jeremy Atack, «Historical GIS database of U.S. Railroads» (Vanderbilt), citado como pide el autor.
+- Galitzia y Silesia austriaca 1847–1914: D. Kaim, J. Taczanowski, M. Szwagrzyk y K. Ostafin, Mendeley Data, DOI 10.17632/h2gzf2pggm.3 (CC BY 4.0); reproyectado a WGS84 y renombrado al español.
+- Alta velocidad 1964–2000: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fechas oficiales en docs/ferrocarriles/FUENTES.md §6.
