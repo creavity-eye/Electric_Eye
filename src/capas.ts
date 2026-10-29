@@ -569,6 +569,10 @@ const PICTOS: Record<string, (c: CanvasRenderingContext2D) => void> = {
     c.beginPath(); c.moveTo(-28, -14); c.lineTo(28, -14); c.lineTo(24, 34); c.lineTo(-24, 34); c.closePath(); c.stroke();
     c.beginPath(); c.arc(0, -14, 14, Math.PI, 0); c.stroke();
   },
+  atomo: (c) => {
+    for (const a of [0, Math.PI / 3, -Math.PI / 3]) { c.beginPath(); c.ellipse(0, 0, 34, 12, a, 0, Math.PI * 2); c.stroke(); }
+    c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fill();
+  },
   tostado: (c) => {
     c.beginPath(); c.moveTo(-28, -8); c.lineTo(20, -8); c.lineTo(16, 30); c.lineTo(-24, 30); c.closePath(); c.stroke();
     c.beginPath(); c.arc(24, 8, 10, -Math.PI / 2, Math.PI / 2); c.stroke();
@@ -579,6 +583,7 @@ const PICTOS: Record<string, (c: CanvasRenderingContext2D) => void> = {
 const PICTO_DE: Record<string, string> = {
   'fabrica-chips': 'chip', gigafabrica: 'fabrica', 'campus-tecnologico': 'diseno', mina: 'mina', 'terminal-contenedores': 'puerto',
   'centro-datos': 'datos', silos: 'cultivo', refineria: 'refino', skyline: 'consumo', 'grua-portico': 'puerto',
+  'central-nuclear': 'atomo',
 };
 /** Pictograma de atlas: placa redondeada del color con canto más oscuro, filete claro, icono de línea blanco y pico abajo. */
 const dibujarSimbolo = (color: string, icono: string) => lienzo(LADO_SIMBOLO, LADO_SIMBOLO + 40, (c) => {

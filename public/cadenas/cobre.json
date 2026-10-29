@@ -1,0 +1,415 @@
+{
+ "id": "cobre",
+ "titulo": {
+  "es": "La cadena del cobre",
+  "en": "The copper supply chain"
+ },
+ "subtitulo": {
+  "es": "De la mina al cable",
+  "en": "From mine to wire"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/cobre.jpg",
+ "etapas": [
+  {
+   "id": "materias-primas",
+   "nombre": {
+    "es": "Minas",
+    "en": "Mines"
+   }
+  },
+  "exportacion",
+  {
+   "id": "refino",
+   "nombre": {
+    "es": "Fundición y refino",
+    "en": "Smelting & refining"
+   }
+  },
+  {
+   "id": "consumo",
+   "nombre": {
+    "es": "Productos",
+    "en": "Products"
+   },
+   "pieza": "gigafabrica"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "escondida",
+   "etapa": "materias-primas",
+   "empresa": "BHP",
+   "pais": {
+    "iso": "CHL",
+    "es": "Chile",
+    "en": "Chile"
+   },
+   "lugarNombre": {
+    "es": "Escondida",
+    "en": "Escondida"
+   },
+   "lugar": [
+    -69.07,
+    -24.27
+   ],
+   "papel": {
+    "es": "La mayor mina de cobre del mundo",
+    "en": "World’s largest copper mine"
+   },
+   "fuente": {
+    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
+    "titulo": "BHP, Escondida",
+    "corto": "BHP",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 5300,
+    "decimales": 0,
+    "sufijo": {
+     "es": " kt",
+     "en": " kt"
+    },
+    "etiqueta": {
+     "es": "Producción minera 2024 (est.)",
+     "en": "2024 mine output (est.)"
+    },
+    "fuente": {
+     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "corto": "USGS",
+     "fecha": "2025-01",
+     "cita": "USGS"
+    },
+    "estimado": true
+   }
+  },
+  {
+   "id": "codelco",
+   "etapa": "materias-primas",
+   "empresa": "Codelco",
+   "pais": {
+    "iso": "CHL",
+    "es": "Chile",
+    "en": "Chile"
+   },
+   "lugarNombre": {
+    "es": "Chuquicamata",
+    "en": "Chuquicamata"
+   },
+   "lugar": [
+    -68.9,
+    -22.29
+   ],
+   "papel": {
+    "es": "Mayor productora estatal de cobre",
+    "en": "Largest state copper producer"
+   },
+   "fuente": {
+    "url": "https://www.codelco.com/",
+    "titulo": "Codelco, company website",
+    "corto": "Codelco",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "cerro-verde",
+   "etapa": "materias-primas",
+   "empresa": "Freeport-McMoRan",
+   "pais": {
+    "iso": "PER",
+    "es": "Perú",
+    "en": "Peru"
+   },
+   "lugarNombre": {
+    "es": "Arequipa",
+    "en": "Arequipa"
+   },
+   "lugar": [
+    -71.6,
+    -16.53
+   ],
+   "papel": {
+    "es": "Cerro Verde, mina de cobre y molibdeno",
+    "en": "Cerro Verde copper-moly mine"
+   },
+   "fuente": {
+    "url": "https://www.fcx.com/operations/south-america",
+    "titulo": "Freeport-McMoRan, South America operations",
+    "corto": "Freeport",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 2600,
+    "decimales": 0,
+    "sufijo": {
+     "es": " kt",
+     "en": " kt"
+    },
+    "etiqueta": {
+     "es": "Producción minera 2024 (est.)",
+     "en": "2024 mine output (est.)"
+    },
+    "fuente": {
+     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "corto": "USGS",
+     "fecha": "2025-01",
+     "cita": "USGS"
+    },
+    "estimado": true
+   }
+  },
+  {
+   "id": "kamoa",
+   "etapa": "materias-primas",
+   "empresa": "Ivanhoe Mines",
+   "pais": {
+    "iso": "COD",
+    "es": "R. D. del Congo",
+    "en": "DR Congo"
+   },
+   "lugarNombre": {
+    "es": "Kamoa-Kakula",
+    "en": "Kamoa-Kakula"
+   },
+   "lugar": [
+    25.33,
+    -10.78
+   ],
+   "papel": {
+    "es": "Cobre de alta ley del Cinturón de Cobre",
+    "en": "High-grade Copperbelt copper"
+   },
+   "fuente": {
+    "url": "https://www.ivanhoemines.com/projects/kamoa-kakula-project/",
+    "titulo": "Ivanhoe Mines, Kamoa-Kakula",
+    "corto": "Ivanhoe",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 3300,
+    "decimales": 0,
+    "sufijo": {
+     "es": " kt",
+     "en": " kt"
+    },
+    "etiqueta": {
+     "es": "Producción minera 2024 (est.)",
+     "en": "2024 mine output (est.)"
+    },
+    "fuente": {
+     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "corto": "USGS",
+     "fecha": "2025-01",
+     "cita": "USGS"
+    },
+    "estimado": true
+   }
+  },
+  {
+   "id": "coloso",
+   "etapa": "exportacion",
+   "empresa": "BHP",
+   "pais": {
+    "iso": "CHL",
+    "es": "Chile",
+    "en": "Chile"
+   },
+   "lugarNombre": {
+    "es": "Coloso",
+    "en": "Coloso"
+   },
+   "lugar": [
+    -70.47,
+    -23.76
+   ],
+   "papel": {
+    "es": "Puerto del concentrado de Escondida",
+    "en": "Escondida’s concentrate port"
+   },
+   "fuente": {
+    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
+    "titulo": "BHP, Escondida",
+    "corto": "BHP",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "matarani",
+   "etapa": "exportacion",
+   "empresa": "Matarani",
+   "pais": {
+    "iso": "PER",
+    "es": "Perú",
+    "en": "Peru"
+   },
+   "lugarNombre": {
+    "es": "Matarani",
+    "en": "Matarani"
+   },
+   "lugar": [
+    -72.1,
+    -17
+   ],
+   "papel": {
+    "es": "Puerto del concentrado de Cerro Verde",
+    "en": "Cerro Verde’s concentrate port"
+   },
+   "fuente": {
+    "url": "https://www.fcx.com/operations/south-america",
+    "titulo": "Freeport-McMoRan, South America operations",
+    "corto": "Freeport",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "guixi",
+   "etapa": "refino",
+   "empresa": "Jiangxi Copper",
+   "pais": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "lugarNombre": {
+    "es": "Guixi",
+    "en": "Guixi"
+   },
+   "lugar": [
+    117.2,
+    28.29
+   ],
+   "papel": {
+    "es": "Funde concentrado importado",
+    "en": "Smelts imported concentrate"
+   },
+   "fuente": {
+    "url": "https://www.jxcc.com/",
+    "titulo": "Jiangxi Copper, Guixi smelter",
+    "corto": "Jiangxi Copper",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "productos",
+   "etapa": "consumo",
+   "empresa": "Industria china",
+   "pais": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "lugarNombre": {
+    "es": "Ningbo",
+    "en": "Ningbo"
+   },
+   "lugar": [
+    121.55,
+    29.87
+   ],
+   "papel": {
+    "es": "Cables, tubos y motores",
+    "en": "Wire, tubes and motors"
+   },
+   "fuente": {
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook",
+    "corto": "ICSG",
+    "fecha": "2025"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "escondida",
+   "hasta": "coloso",
+   "tipo": "cable",
+   "que": {
+    "es": "Concentrado por mineroducto",
+    "en": "Concentrate by slurry pipeline"
+   },
+   "fuente": {
+    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
+    "titulo": "BHP, Escondida",
+    "corto": "BHP",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "desde": "cerro-verde",
+   "hasta": "matarani",
+   "tipo": "tren",
+   "que": {
+    "es": "Concentrado de cobre",
+    "en": "Copper concentrate"
+   },
+   "fuente": {
+    "url": "https://www.fcx.com/operations/south-america",
+    "titulo": "Freeport-McMoRan, South America operations",
+    "corto": "Freeport",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "desde": "coloso",
+   "hasta": "guixi",
+   "tipo": "barco",
+   "que": {
+    "es": "Concentrado de cobre",
+    "en": "Copper concentrate"
+   },
+   "fuente": {
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook",
+    "corto": "ICSG",
+    "fecha": "2025"
+   }
+  },
+  {
+   "desde": "matarani",
+   "hasta": "guixi",
+   "tipo": "barco",
+   "que": {
+    "es": "Concentrado de cobre",
+    "en": "Copper concentrate"
+   },
+   "fuente": {
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook",
+    "corto": "ICSG",
+    "fecha": "2025"
+   }
+  },
+  {
+   "desde": "guixi",
+   "hasta": "productos",
+   "tipo": "camion",
+   "que": {
+    "es": "Cátodos de cobre",
+    "en": "Copper cathodes"
+   },
+   "fuente": {
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook",
+    "corto": "ICSG",
+    "fecha": "2025"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Los Andes y el Congo extraen, China funde",
+   "en": "The Andes and Congo mine, China smelts"
+  },
+  "subtitulo": {
+   "es": "Chile, Perú, R. D. del Congo, China",
+   "en": "Chile, Peru, DR Congo, China"
+  }
+ }
+}
