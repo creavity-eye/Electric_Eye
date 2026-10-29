@@ -188,13 +188,13 @@ avanzar el año en el vídeo). Cada rasgo lleva `anio`, `precision`, `nombre`/`n
 |---|---|---|---|---|
 | ferro-gb-troncales | 1825–1844 | 13 | Tabla 3 (geometría UKDS ReShare 852991; fecha de cada compañía) | CC BY 4.0 |
 | ferro-gb-1851 | 1851 (instantánea) | 84 | UKDS ReShare 852991, DOI 10.5255/UKDA-SN-852991 | CC BY 4.0 |
-| ferro-eeuu | 1826–1911 | 88 | J. Atack, Historical GIS of U.S. Railroads, RR1826-1911 (rev. 31-10-2023) | uso libre con cita del autor |
+| ferro-eeuu | 1826–1916 | 88 | J. Atack, Historical GIS of U.S. Railroads, RR1826-1911 (rev. 31-10-2023); los dos últimos grupos son «en servicio hacia» 1912 y 1916 del mismo archivo | uso libre con cita del autor |
 | ferro-galitzia | 1847–1914 | 127 | D. Kaim, J. Taczanowski, M. Szwagrzyk, K. Ostafin, «Railway network of Galicia and Austrian Silesia 1847–1914», Mendeley Data v3, DOI 10.17632/h2gzf2pggm.3, https://data.mendeley.com/datasets/h2gzf2pggm/3 (metadatos y licencia leídos por la API pública el 29-10-2026; campo `date` = año de apertura; reproyectado de ETRS89-LAEA a WGS84) | CC BY 4.0 |
 | ferro-alta-velocidad | 1964–1994 | 3 | Tabla 6 (fecha oficial leída + trazado OSM) | ODbL 1.0 |
 
 Huecos visibles en el panel («No se dibuja: sin fuente libre fechada»): Gran Bretaña después de 1851 (CAMPOP restringido);
 resto de Europa continental (SIG europeo de Lleida de acceso restringido; España 1848–2023 CC BY tras muro antibots);
-EE. UU. 1912–1963; Rusia/Transiberiano, India y China (ninguna fuente tras 3 búsquedas); Japón antes de 1950 (MLIT N05 fecha
+EE. UU. 1917–1963; Rusia/Transiberiano, India y China (ninguna fuente tras 3 búsquedas); Japón antes de 1950 (MLIT N05 fecha
 lo anterior como 1950 y es no comercial); Canadá (U. Toronto, doi:10.5683/SP2/UCCFVQ, fechado pero CC BY-NC-SA: **no se
 integra**, pendiente de decisión del usuario); América Latina, África y Australia. Detalle de búsquedas:
 `/tmp/claude-0/fuentes-ferro-academico.md` (29-10-2026).

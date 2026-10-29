@@ -59,7 +59,7 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
     en: 'Great Britain after 1851: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
   {es: 'Resto de Europa continental: el SIG europeo de Lleida es de acceso restringido; España 1848–2023 (CC BY) no se pudo descargar',
     en: 'Rest of continental Europe: the Lleida European GIS is restricted access; Spain 1848–2023 (CC BY) could not be downloaded'},
-  {es: 'EE. UU. de 1912 a 1963: ningún SIG libre fechado', en: 'United States 1912–1963: no free dated GIS'},
+  {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
   {es: 'Rusia y Transiberiano, India, China: ningún SIG libre fechado localizado', en: 'Russia and the Trans-Siberian, India, China: no free dated GIS found'},
   {es: 'Japón antes de 1950: el dato oficial (MLIT N05) fecha todo lo anterior como 1950', en: 'Japan before 1950: the official data (MLIT N05) dates everything earlier as 1950'},
   {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; pendiente de decisión', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; decision pending'},

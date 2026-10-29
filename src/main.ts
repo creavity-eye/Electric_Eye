@@ -1456,7 +1456,8 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
   const todas = el('button', {type: 'button', className: 'ferro-todas', id: 'ferro-todas', disabled: !faltan.length,
     textContent: faltan.length ? (en ? `Add all ${items.length} layers` : `Añadir las ${items.length} capas`) : (en ? 'All layers added' : 'Todas las capas añadidas')});
   todas.addEventListener('click', () => {
-    for (const c of faltan) añadirCapa(c);
+    // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
+    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0});
     void renderCatalogo();
   });
   const huecos = el('details', {className: 'ferro-huecos', open: true});

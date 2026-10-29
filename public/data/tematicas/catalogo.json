@@ -523,16 +523,16 @@
       "anio": "anio"
     },
     "id": "ferro-eeuu",
-    "nombre": "EE. UU.: red 1826–1911",
-    "nombre_en": "United States: network 1826–1911",
+    "nombre": "EE. UU.: red 1826–1916",
+    "nombre_en": "United States: network 1826–1916",
     "archivo": "data/ferrocarriles/1800-2000/eeuu-1826-1911.geojson",
     "fuente": "J. Atack, Historical GIS of U.S. Railroads",
     "fuente_en": "J. Atack, Historical GIS of U.S. Railroads",
     "licencia": "uso libre con cita",
     "licencia_en": "free use with citation",
     "url": "https://my.vanderbilt.edu/jeremyatack/data-downloads/",
-    "notas": "Año exacto o «en servicio hacia» (tramos de 5 años). Después de 1911 no hay fuente libre fechada.",
-    "notas_en": "Exact year or “in service by” (5-year steps). No free dated source after 1911."
+    "notas": "Año exacto o «en servicio hacia» (tramos de 5 años, el último 1916). Después no hay fuente libre fechada.",
+    "notas_en": "Exact year or “in service by” (5-year steps, last one 1916). No free dated source afterwards."
   },
   {
     "grupo": "ferrocarriles-1800-2000",
