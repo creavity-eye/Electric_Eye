@@ -11,7 +11,9 @@ const PUERTO = Number(process.argv[2] ?? 5873);
 const DIR = '.tmp/cadenas-hoja';
 mkdirSync(DIR, {recursive: true});
 mkdirSync('public/cadenas/portadas', {recursive: true});
-const ids = JSON.parse(readFileSync('public/cadenas/indice.json', 'utf8')).cadenas;
+// CADENAS=a,b limita la hoja a esas cadenas; HOJA=ruta cambia la salida (por defecto docs/img/cadenas-valor.jpg).
+const ids = process.env.CADENAS ? process.env.CADENAS.split(',') : JSON.parse(readFileSync('public/cadenas/indice.json', 'utf8')).cadenas;
+const HOJA = process.env.HOJA ?? 'docs/img/cadenas-valor.jpg';
 const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
 const nav = await chromium.launch({executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
 const capturas = [];
@@ -58,11 +60,13 @@ try {
     capturas.push([await foto(en169, en169.duracion - 1.5, `${DIR}/${id}-en-16x9-final.png`), `${c.titulo.en} · render EN 16:9, final`]);
     capturas.push([await foto(es916, es916.duracion - 1.5, `${DIR}/${id}-es-9x16-final.png`), `${c.titulo.es} · render ES 9:16, final`]);
   }
+  if (!process.env.CADENAS) {
   const semis = JSON.parse(readFileSync('public/cadenas/semiconductores.json', 'utf8'));
   const e1 = cadenaAProyecto(semis, {formato: '16:9', idioma: 'es', modo: 'esquema'}).proyecto;
   const e2 = cadenaAProyecto(semis, {formato: '9:16', idioma: 'en', modo: 'esquema'}).proyecto;
   capturas.push([await foto(e1, e1.duracion - 2, `${DIR}/esquema-es-16x9.png`), 'Esquema «Cómo se hace un chip» · ES 16:9']);
   capturas.push([await foto(e2, 9, `${DIR}/esquema-en-9x16.png`), 'Esquema «How a chip is made» · EN 9:16 (a mitad)']);
+  }
   // Portadas (fotograma final) y hoja.
   const hp = await nav.newPage({viewport: {width: 1200, height: 800}});
   const recorte = async (ruta, ancho) => hp.evaluate(async ([b64, ancho]) => {
@@ -102,8 +106,8 @@ try {
     }
     return c.toDataURL('image/jpeg', 0.8);
   }, imgs);
-  writeFileSync('docs/img/cadenas-valor.jpg', Buffer.from(url.split(',')[1], 'base64'));
-  console.log('docs/img/cadenas-valor.jpg');
+  writeFileSync(HOJA, Buffer.from(url.split(',')[1], 'base64'));
+  console.log(HOJA);
 } finally {
   await nav.close();
 }

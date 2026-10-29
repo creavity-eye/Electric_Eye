@@ -277,34 +277,6 @@
    }
   },
   {
-   "id": "converdyn",
-   "etapa": "conversion",
-   "empresa": "ConverDyn",
-   "pais": {
-    "iso": "USA",
-    "es": "EE. UU.",
-    "en": "U.S."
-   },
-   "lugarNombre": {
-    "es": "Metropolis",
-    "en": "Metropolis"
-   },
-   "lugar": [
-    -88.73,
-    37.15
-   ],
-   "papel": {
-    "es": "Única planta de conversión de EE. UU.",
-    "en": "Only U.S. conversion plant"
-   },
-   "fuente": {
-    "url": "https://www.converdyn.com/",
-    "titulo": "ConverDyn, Metropolis Works",
-    "corto": "ConverDyn",
-    "fecha": "2026-10"
-   }
-  },
-  {
    "id": "urenco",
    "etapa": "enriquecimiento",
    "empresa": "Urenco",
@@ -543,21 +515,6 @@
     "titulo": "Cameco, Blind River refinery (feeds Port Hope)",
     "corto": "Cameco",
     "fecha": "2026-10"
-   }
-  },
-  {
-   "desde": "converdyn",
-   "hasta": "urenco",
-   "tipo": "camion",
-   "que": {
-    "es": "UF₆ natural",
-    "en": "Natural UF₆"
-   },
-   "fuente": {
-    "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/conversion-and-deconversion",
-    "titulo": "World Nuclear Association, Conversion and Deconversion",
-    "corto": "WNA",
-    "fecha": "2024"
    }
   },
   {

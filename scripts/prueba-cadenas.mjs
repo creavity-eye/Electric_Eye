@@ -53,6 +53,17 @@ for (const c of cadenas) {
     }
   }
 }
+// Lote 2 (uranio, NVIDIA, cobre): están en el índice, cada etapa tiene eslabones, cada cifra es de fuente primaria con fecha
+// y la central nuclear sale con su pictograma de átomo (src/capas.ts).
+for (const id of ['uranio', 'nvidia', 'cobre']) {
+  const c = cadenas.find((x) => x.id === id);
+  if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+  const v = validarCadena(c);
+  for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+  for (const n of c.nodos) if (n.cifra && !/^\d{4}-\d{2}$|^\d{4}$/.test(n.cifra.fuente.fecha)) fallos.push(`${id}: cifra de ${n.id} sin fecha`);
+  if (!existsSync(`public/cadenas/portadas/${id}-16x9.jpg`) || !existsSync(`public/cadenas/portadas/${id}-16x9.en.jpg`)) fallos.push(`${id}: faltan portadas ES/EN`);
+}
+if (!/'central-nuclear': 'atomo'/.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('la central nuclear no tiene pictograma de átomo');
 // El validador no deja pasar lo que no tiene fuente (cadena rota a propósito).
 {
   const c = structuredClone(cadenas[0]);
