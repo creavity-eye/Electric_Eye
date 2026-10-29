@@ -40,7 +40,7 @@ const MAX = ANIOS_EPOCA[ANIOS_EPOCA.length - 1];
 const PROYECTOS = import.meta.glob('../scripts/plantillas/proyectos/batalla-historica*.json', {import: 'default'}) as
   Record<string, () => Promise<Proyecto>>;
 // Portada: un solo fotograma (la maniobra) recortado de la hoja revisada por scripts/portadas-batallas.py, no la hoja entera.
-const PORTADAS = import.meta.glob('../docs/img/portadas/*-{16x9,9x16}.jpg', {query: '?url', import: 'default', eager: true}) as
+const PORTADAS = import.meta.glob('../docs/img/portadas/*-{16x9,9x16}{,.en}.jpg', {query: '?url', import: 'default', eager: true}) as
   Record<string, string>;
 const en = () => idiomaActual() === 'en';
 type Formato = '16x9' | '9x16';
@@ -473,7 +473,9 @@ export const iniciarHistoria = (o: Opciones) => {
         t.dataset.batalla = bt.id;
         t.title = `${d.nombre}, ${d.anio}`;
         const mini = crear('div', `gal-mini his-mini-${formato}`);
-        const src = PORTADAS[`../docs/img/portadas/${bt.id}-${formato}.jpg`];
+        // Con la interfaz en inglés, la portada EN (scripts/miniaturas-en.mjs); si no hay, la española.
+        const base = `../docs/img/portadas/${bt.id}-${formato}`;
+        const src = (en() ? PORTADAS[`${base}.en.jpg`] : '') || PORTADAS[`${base}.jpg`];
         if (src) {
           const img = crear('img', 'gal-mini-h his-portada');
           img.src = src;

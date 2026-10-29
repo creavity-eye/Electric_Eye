@@ -4,7 +4,8 @@
 //   · escenarios: proyectoEnIngles(proyecto, public/escenarios/textos-en.json) en su `momento` → public/escenarios/mini/<id>-<h|v>.en.jpg
 //   · cadenas de valor: cadenaAProyecto(…, idioma 'en'), fotograma final → public/cadenas/portadas/<id>-16x9.en.jpg
 //     (y rehace la ES, <id>-16x9.jpg, desde el proyecto ES: antes era el fotograma EN)
-//   · batallas: proyecto revisado en inglés, maniobra (16,5 s) → docs/img/portadas/<id>-16x9.en.jpg
+//   · batallas: proyecto revisado en inglés, maniobra (16,5 s) → docs/img/portadas/<id>-{16x9,9x16}.en.jpg
+//   · cadenas en vertical: proyecto EN 9:16, fotograma final → public/cadenas/portadas/<id>-9x16.en.jpg
 // Uso: con un servidor de la app (npx vite --port P --strictPort):  node --experimental-strip-types scripts/miniaturas-en.mjs P [--todas] [id …]
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
@@ -38,11 +39,16 @@ for (const id of cadenas) {
     const p = cadenaAProyecto(c, {formato: '16:9', idioma}).proyecto;
     trabajos.push([`public/cadenas/portadas/${id}-16x9${idioma === 'en' ? '.en' : ''}.jpg`, p, p.duracion - 1.5, 640]);
   }
+  // 9:16 en inglés (la pestaña Cadenas en vertical): fotograma final del proyecto EN vertical.
+  const v = cadenaAProyecto(c, {formato: '9:16', idioma: 'en'}).proyecto;
+  trabajos.push([`public/cadenas/portadas/${id}-9x16.en.jpg`, v, v.duracion - 1.5, 360]);
 }
 for (const b of batallas) {
   if (!pide(b.id)) continue;
   const p = JSON.parse(readFileSync(`scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.16x9.json`, 'utf8'));
   trabajos.push([`docs/img/portadas/${b.id}-16x9.en.jpg`, proyectoEnIngles(p, tabla), 16.5, 640]);
+  const rv = `scripts/plantillas/proyectos/${b.proyecto ?? `batalla-historica-${b.id}`}.9x16.json`;
+  if (existsSync(rv)) trabajos.push([`docs/img/portadas/${b.id}-9x16.en.jpg`, proyectoEnIngles(JSON.parse(readFileSync(rv, 'utf8')), tabla), 16.5, 514]);
 }
 
 const nav = await chromium.launch({executablePath: ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((x) => existsSync(x)),
