@@ -43,7 +43,8 @@ for (const c of cat) {
     for (const l of lineas) for (const [x, y] of l) if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90)) { fallos.push(`${c.id}[${i}]: coordenada inválida ${x},${y}`); break; }
   }
 }
-const hastaN = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a).length;
+// Años distintos abiertos hasta a (el mapa parte cada rasgo en piezas: se comparan los años, no el número de rasgos).
+const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a).map((f) => f.properties.anio)).size;
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length ?? 0}`).join(', ')}`);
 
 // ── 2 y 3. Editor y render ─────────────────────────────────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ try {
   const esperarAnio = async (a) => {
     for (let i = 0; i < 60; i++) {
       const r = await enMapa();
-      if (Object.keys(r).length === cat.length && cat.every((c) => (r[c.id] ?? []).length === hastaN(c.id, a) || (hastaN(c.id, a) === 0 && !(r[c.id] ?? []).length))) return r;
+      if (Object.keys(r).length === cat.length && cat.every((c) => new Set(r[c.id] ?? []).size === hastaN(c.id, a))) return r;
       await pag.waitForTimeout(500);
     }
     return enMapa();
@@ -98,7 +99,7 @@ try {
     for (const c of cat) {
       const v = r[c.id] ?? [];
       if (v.some((x) => x > a)) fallos.push(`${como}: ${c.id} enseña rasgos posteriores a ${a}`);
-      if (v.length !== hastaN(c.id, a)) fallos.push(`${como}: ${c.id} tiene ${v.length} rasgos en el mapa, deberían ser ${hastaN(c.id, a)}`);
+      if (new Set(v).size !== hastaN(c.id, a)) fallos.push(`${como}: ${c.id} enseña ${new Set(v).size} años de apertura distintos, deberían ser ${hastaN(c.id, a)}`);
     }
   };
 
@@ -169,7 +170,7 @@ try {
   const base = await proyecto();
 
   // Fotogramas de render: avance (0 %, 50 %, 100 %) y años fijos 1830/1870/1914/1950/2000 en ES y EN.
-  const rp = await ctx.newPage();
+  let rp = await ctx.newPage();
   await rp.setViewportSize({width: 1280, height: 800});
   await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
   await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
@@ -182,7 +183,16 @@ try {
   }
   // Encuadre del Atlántico Norte: Gran Bretaña y EE. UU. a la vez.
   const camara = [{id: 'k0', t: 0, centro: [-40, 42], zoom: 2.15, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}];
+  // Una página de render nueva cada 3 fotogramas: con swiftshader, muchos mapas seguidos en la misma página la tumbaban.
+  let hechos = 0;
   for (const idioma of ['es', 'en']) for (const a of [1830, 1870, 1914, 1950, 2000]) {
+    if (hechos++ % 3 === 0) {
+      await rp.close();
+      rp = await ctx.newPage();
+      await rp.setViewportSize({width: 1280, height: 800});
+      await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
+      await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
+    }
     const p = {...structuredClone(base), anioFerro: {anio: a}, camara, opciones: {...base.opciones, idioma},
       elementos: base.elementos.map((e) => (e.tipo === 'capa' && e.capa.startsWith('ferro-') ? {...e, desde: -1, revela: 0, fundido: 0} : e))};
     const url = await rp.evaluate(([p]) => window.eeFoto(p, 960, 1), [p]);

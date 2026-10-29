@@ -1418,16 +1418,17 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
     if (recargar) void renderCatalogo();
   };
   rango.addEventListener('input', () => fijar(Number(rango.value)));
-  const etiqueta = el('label', {className: 'ferro-etiqueta', htmlFor: 'ferro-anio', textContent: en ? 'Network open up to' : 'Red abierta hasta'});
+  const etiqueta = el('label', {className: 'ferro-etiqueta', htmlFor: 'ferro-anio', textContent: en ? 'Railways open by' : 'Vías abiertas hasta'});
   const cabeza = el('div', {className: 'ferro-cabeza'}, etiqueta, valor);
-  // Marcas de época: botones (clic y teclado) debajo del deslizador, en su posición.
+  // Marcas de época: fila de botones iguales (clic y teclado) debajo del deslizador; el deslizador enseña las rayas (datalist).
+  // En su posición exacta se pisaban 1914 y 1945 en un panel estrecho.
   const marcas = el('div', {className: 'ferro-marcas'});
   marcas.setAttribute('role', 'group');
   marcas.setAttribute('aria-label', en ? 'Era marks' : 'Marcas de época');
   for (const m of MARCAS_FERRO) {
     const b = el('button', {type: 'button', className: 'ferro-marca', id: `ferro-marca-${m}`, textContent: String(m)});
-    b.style.left = `${((m - ANIO_FERRO_MIN) / (ANIO_FERRO_MAX - ANIO_FERRO_MIN)) * 100}%`;
     b.setAttribute('aria-label', en ? `Go to ${m}` : `Ir a ${m}`);
+    if (m === anio) b.setAttribute('aria-current', 'true');
     b.addEventListener('click', () => fijar(m, true));
     marcas.append(b);
   }
@@ -1457,7 +1458,7 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
     textContent: faltan.length ? (en ? `Add all ${items.length} layers` : `Añadir las ${items.length} capas`) : (en ? 'All layers added' : 'Todas las capas añadidas')});
   todas.addEventListener('click', () => {
     // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
-    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0});
+    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: en ? c.nombre_en ?? c.nombre : c.nombre});
     void renderCatalogo();
   });
   const huecos = el('details', {className: 'ferro-huecos', open: true});

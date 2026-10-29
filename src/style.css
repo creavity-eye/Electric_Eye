@@ -382,11 +382,11 @@ body { height: calc(100% - var(--franja-salidas)); }
 .ferro-etiqueta { font-size: 12px; color: var(--tenue); font-weight: 600; }
 .ferro-anio-valor { font-size: 34px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--acento); }
 #ferro-anio { width: 100%; margin: 10px 0 2px; accent-color: var(--acento); min-height: 24px; cursor: pointer; }
-.ferro-marcas { position: relative; height: 38px; margin: 0 9px 6px; }
-.ferro-marca { position: absolute; transform: translateX(-50%); top: 0; min-width: 44px; min-height: 36px; padding: 2px 4px; font-size: 12px;
-  font-variant-numeric: tabular-nums; border: 1px solid transparent; background: none; color: var(--tenue); cursor: pointer; border-radius: 4px; }
-.ferro-marca::before { content: ''; position: absolute; left: 50%; top: -4px; width: 1px; height: 6px; background: var(--tenue); }
+.ferro-marcas { display: flex; gap: 4px; margin: 2px 0 8px; }
+.ferro-marca { flex: 1; min-height: 36px; padding: 2px 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--borde, #D8CFC2); background: none; color: var(--texto, #2B2622); cursor: pointer; border-radius: 6px; }
 .ferro-marca:hover, .ferro-marca:focus-visible { color: var(--acento); border-color: var(--acento); }
+.ferro-marca[aria-current="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
 .ferro-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
 .ferro-play, .ferro-todas { min-height: 44px; padding: 6px 12px; cursor: pointer; }
 .ferro-play[aria-pressed="true"] { background: var(--acento); color: #fff; }

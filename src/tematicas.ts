@@ -683,6 +683,8 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       v: +v.toFixed(4), k: pmax > pmin ? +((proy[i] - pmin) / (pmax - pmin)).toFixed(4) : 0, puesto: puesto[i], valor: val,
       nombre, capital: capital ? 1 : 0, repetido: repetido ? 1 : 0, lado: Math.round(lado),
       ...(p.properties?.atenua != null ? {atenua: p.properties.atenua} : {}),
+      // Año de apertura (capas fechadas): queda en el dato del mapa para comprobar el filtro por año.
+      ...(c.campos?.anio && p.properties?.[c.campos.anio] != null ? {anio: Number(p.properties[c.campos.anio])} : {}),
       ...(Number(p.properties?.rejilla) > 0 ? {rejilla: Number(p.properties!.rejilla)} : {}),
       ...(esBases(c) ? {img: imagenBase(String(p.properties?.categoria ?? 'general'), p.properties?.operador as string | undefined)} : {}),
     }};
@@ -828,7 +830,8 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
     // Un solo título «Ferrocarriles en 1870» para todo el grupo: lo lleva la primera capa visible del grupo.
     const primera = p?.elementos.find((x) => x.tipo === 'capa' && !x.oculto && entradaDe(x.capa)?.grupo === GRUPO_FERRO && capaEnPantalla(x.id))?.id === e.id;
     return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p),
-      texto: `${titulo} · ${en ? c.fuente_en ?? c.fuente : c.fuente}`, ancho: 2.8}]};
+      // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
+      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(+]/)[0].trim()}`, ancho: 2.8}]};
   }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
