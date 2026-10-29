@@ -38,10 +38,10 @@ for (const c of cat) {
     for (const [x, y] of pts) if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90)) { fallos.push(`${c.id}[${i}]: coordenada ${x},${y}`); break; }
   }
 }
-const vivos = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.nombre);
+const vivos = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.sitio ?? f.properties.nombre);
 // Comprobaciones de hechos (no deben cambiar sin fuente): 4 nodos en 1969, el cable de 1858 solo en 1858, TAT-8 1988–2002.
 if (vivos('inet-arpanet', 1969).length !== 4) fallos.push(`ARPANET 1969: ${vivos('inet-arpanet', 1969).length} nodos, deberían ser 4`);
-if (!vivos('inet-telegrafo', 1858).some((n) => /1858|Terranova/.test(n)) || vivos('inet-telegrafo', 1859).some((n) => /Terranova/.test(n))) fallos.push('cable de 1858: no aparece en 1858 o sigue en 1859');
+if (!vivos('inet-telegrafo', 1858).some((n) => /Terranova/.test(n)) || vivos('inet-telegrafo', 1859).some((n) => /Terranova/.test(n))) fallos.push('cable de 1858: no aparece en 1858 o sigue en 1859');
 if (!vivos('inet-fibra', 1988).includes('TAT-8') || vivos('inet-fibra', 2026).includes('TAT-8')) fallos.push('TAT-8: debe verse en 1988 y no en 2026');
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length}`).join(', ')}`);
 
@@ -81,18 +81,21 @@ try {
     const r = {};
     for (const e of p.elementos.filter((x) => x.tipo === 'capa' && x.capa.startsWith('inet-'))) {
       const d = await m.getSource(`tm-${e.id}`)?.getData?.();
-      r[e.capa] = [...new Set((d?.features ?? []).filter((f) => f.properties?.anio != null).map((f) => f.properties.nombre))].sort();
+      r[e.capa] = [...new Set((d?.features ?? []).filter((f) => f.properties?.anio != null).map((f) => f.properties.sitio ?? f.properties.nombre))].sort();
     }
     return r;
   });
+  // Los puntos se aclaran por solapes según el zoom: en ARPANET basta con que lo pintado esté en servicio (y no falte entero).
+  const vale = (c, v, a) => c.tipo === 'puntos' ? v.every((x) => vivos(c.id, a).includes(x)) && (v.length > 0) === (vivos(c.id, a).length > 0)
+    : v.join() === vivos(c.id, a).sort().join();
   const comprobar = async (a, como) => {
     let r = {};
     for (let i = 0; i < 60; i++) {
       r = await enMapa();
-      if (cat.every((c) => (r[c.id] ?? []).join() === vivos(c.id, a).sort().join())) return;
+      if (cat.every((c) => vale(c, r[c.id] ?? [], a))) return;
       await pag.waitForTimeout(500);
     }
-    for (const c of cat) if ((r[c.id] ?? []).join() !== vivos(c.id, a).sort().join()) fallos.push(`${como}: ${c.id} enseña [${(r[c.id] ?? []).join(', ')}], debería [${vivos(c.id, a).sort().join(', ')}]`);
+    for (const c of cat) if (!vale(c, r[c.id] ?? [], a)) fallos.push(`${como}: ${c.id} enseña [${(r[c.id] ?? []).join(', ')}], debería [${vivos(c.id, a).sort().join(', ')}]`);
   };
 
   await abrir('es');
