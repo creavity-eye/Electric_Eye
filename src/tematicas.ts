@@ -839,7 +839,7 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
     const abierta = c.trazo === 'discontinuo';
     return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
       // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
-      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(+]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
+      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').replace(/:\s*(líneas|lines)$/, '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
   }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
@@ -1378,7 +1378,11 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         const gradiente = p1 >= 1
           ? ['interpolate', ['linear'], ['line-progress'], 0, base, 1, base]
           : ['interpolate', ['linear'], ['line-progress'], 0, base, Math.max(1e-4, p1 - 0.02), base, p1 + 1e-4, conAlfa(base, 0)];
-        pintar(map, `${src}-linea`, 'line-gradient', gradiente);
+        // Ferrocarriles 1800–2000 ya revelados: color liso. Con miles de tramos, el degradado (una fila de textura por rasgo)
+        // superaba el tamaño de textura y la red de EE. UU. de 1914 salía negra.
+        const liso = c.grupo === GRUPO_FERRO && p1 >= 1;
+        pintar(map, `${src}-linea`, 'line-gradient', liso ? undefined : gradiente);
+        if (liso) pintar(map, `${src}-linea`, 'line-color', base);
         pintar(map, `${src}-linea`, 'line-width', ancho);
         pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
         const fluir = flujo ? est.fluir !== false : est.fluir ?? LINEAS_DE_RED.has(c.id);

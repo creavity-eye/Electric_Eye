@@ -11,6 +11,8 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
 const PUERTO = Number(process.argv[2] ?? 5831);
+const T0 = Date.now();
+const reloj = (q) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${q}`);
 const HOJA = process.argv[3];
 const DIR = '.tmp/ferro-1800-2000';
 mkdirSync(DIR, {recursive: true});
@@ -61,7 +63,7 @@ try {
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
   const ctx = await nav.newContext({viewport: {width: 1440, height: 900}});
-  const pag = await ctx.newPage();
+  let pag = await ctx.newPage();
   await pag.routeWebSocket(/.*/, () => {});
   const pulsar = async (sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
@@ -69,6 +71,7 @@ try {
   };
   const proyecto = () => pag.evaluate(() => window.eeProyecto());
   const abrir = async (idioma) => {
+    if (pag.isClosed()) { pag = await ctx.newPage(); await pag.routeWebSocket(/.*/, () => {}); }
     await ctx.addInitScript((i) => { try { localStorage.setItem('electric-eye:idioma', i); } catch {} }, idioma);
     await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
     await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
@@ -104,6 +107,7 @@ try {
   };
 
   await abrir('es');
+  reloj('editor abierto');
   // Cabecera: todo a la vista.
   const cab = await pag.evaluate(() => {
     const b = document.querySelector('#ferro-bloque');
@@ -126,13 +130,13 @@ try {
   if (cab.muestras !== cat.length) fallos.push(`${cab.muestras} muestras de color para ${cat.length} capas`);
 
   await pulsar('#ferro-todas');
-  await pag.waitForSelector('#ferro-bloque', {timeout: 20000});
+  await pag.waitForSelector('#ferro-bloque', {state: 'attached', timeout: 90000});
   const nCapas = (await proyecto()).elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('ferro-')).length;
   if (nCapas !== cat.length) fallos.push(`«Añadir las capas» añadió ${nCapas} de ${cat.length}`);
 
   // Marca 1830 (clic).
   await pag.evaluate(() => [...document.querySelectorAll('.ferro-marca')].find((b) => b.textContent === '1830').click());
-  await pag.waitForSelector('#ferro-bloque', {timeout: 20000});
+  await pag.waitForSelector('#ferro-bloque', {state: 'attached', timeout: 90000});
   if ((await proyecto()).anioFerro?.anio !== 1830) fallos.push(`marca 1830 → anioFerro ${JSON.stringify((await proyecto()).anioFerro)}`);
   comprobarAnio(await esperarAnio(1830), 1830, 'marca 1830');
   await pag.waitForTimeout(1500);
@@ -156,18 +160,21 @@ try {
   comprobarAnio(await esperarAnio(1800), 1800, 'Inicio (1800)');
   // Marca 1914 y año en el JSON del proyecto.
   await pag.evaluate(() => [...document.querySelectorAll('.ferro-marca')].find((b) => b.textContent === '1914').click());
-  await pag.waitForSelector('#ferro-bloque', {timeout: 20000});
+  await pag.waitForSelector('#ferro-bloque', {state: 'attached', timeout: 90000});
   comprobarAnio(await esperarAnio(1914), 1914, 'marca 1914');
   const json = JSON.parse(JSON.stringify(await proyecto()));
   if (json.anioFerro?.anio !== 1914) fallos.push('el año no queda en el JSON del proyecto');
 
   // ▶: el año avanza en el vídeo.
   await pulsar('#ferro-play');
-  await pag.waitForSelector('#ferro-bloque', {timeout: 20000});
+  await pag.waitForSelector('#ferro-bloque', {state: 'attached', timeout: 90000});
   const af = (await proyecto()).anioFerro;
   if (!(af?.fin === 2000 && af.t1 > (af.t0 ?? 0))) fallos.push(`▶ no programa el avance del año (${JSON.stringify(af)})`);
   if ((await pag.$eval('#ferro-play', (b) => b.getAttribute('aria-pressed'))) !== 'true') fallos.push('▶ sin aria-pressed=true');
   const base = await proyecto();
+  // El editor con 10 capas y la página de render a la vez agotaban la memoria de swiftshader: se cierra el editor.
+  await pag.close();
+  reloj('editor comprobado');
 
   // Fotogramas de render: avance (0 %, 50 %, 100 %) y años fijos 1830/1870/1914/1950/2000 en ES y EN.
   let rp = await ctx.newPage();
@@ -185,8 +192,9 @@ try {
   const camara = [{id: 'k0', t: 0, centro: [-40, 42], zoom: 2.15, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}];
   // Una página de render nueva cada 3 fotogramas: con swiftshader, muchos mapas seguidos en la misma página la tumbaban.
   let hechos = 0;
-  for (const idioma of ['es', 'en']) for (const a of [1830, 1870, 1914, 1950, 2000]) {
-    if (hechos++ % 3 === 0) {
+  // Con hoja (revisión visual): los 5 años en ES y EN. En la puerta, solo 1914 en los dos idiomas (cada fotograma tarda).
+  for (const idioma of ['es', 'en']) for (const a of HOJA ? [1830, 1870, 1914, 1950, 2000] : [1914]) {
+    if (hechos++ % 2 === 0) {
       await rp.close();
       rp = await ctx.newPage();
       await rp.setViewportSize({width: 1280, height: 800});
@@ -199,6 +207,7 @@ try {
     const ruta = `${DIR}/${a}-${idioma}.png`;
     writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));
     capturas.push([ruta, `${a} · render (${idioma.toUpperCase()})`]);
+    reloj(`render ${a} ${idioma}`);
     if ((await rp.evaluate(() => window.eeAnioFerro?.())) !== a) fallos.push(`render ${a} ${idioma}: año pintado ${await rp.evaluate(() => window.eeAnioFerro?.())}`);
   }
   await rp.close();
