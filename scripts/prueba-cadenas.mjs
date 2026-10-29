@@ -67,6 +67,19 @@ for (const c of cadenas) {
   const {proyecto} = cadenaAProyecto(c);
   if (proyecto.elementos.some((e) => e.nodo === c.nodos[0].id)) fallos.push('un nodo sin fuente se pinta');
 }
+// Lote 4 (Microsoft, Starship, Tesla, Optimus): en el índice, cada etapa con eslabones, portadas ES/EN, el cohete con su
+// pictograma propio (src/capas.ts) y Optimus solo con fuentes de Tesla (10-K o informes trimestrales en sec.gov).
+for (const id of ['microsoft', 'starship', 'tesla', 'optimus']) {
+  const c = cadenas.find((x) => x.id === id);
+  if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+  const v = validarCadena(c);
+  for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+  if (!existsSync(`public/cadenas/portadas/${id}-16x9.jpg`) || !existsSync(`public/cadenas/portadas/${id}-16x9.en.jpg`) || !existsSync(`public/cadenas/portadas/${id}-9x16.jpg`)) fallos.push(`${id}: faltan portadas ES/EN`);
+  if (id === 'optimus') for (const x of [...c.nodos.flatMap((n) => [n.fuente, n.cifra?.fuente]), ...c.flujos.map((f) => f.fuente)].filter(Boolean)) {
+    if (!x.url.startsWith('https://www.sec.gov/Archives/edgar/data/1318605/')) fallos.push(`optimus: fuente que no es de Tesla (${x.url})`);
+  }
+}
+if (!/^  cohete: \(c\) =>/m.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('el cohete no tiene pictograma');
 // Revisor del proyecto (servidor/mcp.mjs, revisarProyecto): los proyectos de cadena salen sin avisos (lectura, vida por
 // guion, piezas en cuadro, reel), igual que la galería.
 {

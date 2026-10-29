@@ -5,8 +5,8 @@
   "en": "The Optimus supply chain"
  },
  "subtitulo": {
-  "es": "Lo que Tesla ha publicado",
-  "en": "What Tesla has reported"
+  "es": "Según Tesla",
+  "en": "As reported by Tesla"
  },
  "tema": "cadenas",
  "era": {
@@ -54,15 +54,15 @@
    ],
    "pieza": "centro-datos",
    "papel": {
-    "es": "Cortex 1 y 2; línea de Optimus en obra",
-    "en": "Cortex 1 & 2; Optimus line under construction"
+    "es": "Cortex; línea Optimus en obra",
+    "en": "Cortex; Optimus line being built"
    },
    "fuente": {
     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
     "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
     "corto": {
-     "es": "Tesla, informe 3T 2026",
-     "en": "Tesla Q3 2026 Update"
+     "es": "Tesla 3T 2026",
+     "en": "Tesla Q3 2026"
     },
     "fecha": "2026-10-21"
    },
@@ -79,15 +79,15 @@
      "en": " MW"
     },
     "etiqueta": {
-     "es": "Cortex 1 + Cortex 2",
-     "en": "Cortex 1 + Cortex 2"
+     "es": "Cómputo Cortex",
+     "en": "Cortex compute"
     },
     "fuente": {
      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
      "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
      "corto": {
-      "es": "Tesla, informe 3T 2026",
-      "en": "Tesla Q3 2026 Update"
+      "es": "Tesla 3T 2026",
+      "en": "Tesla Q3 2026"
      },
      "fecha": "2026-10-21"
     }
@@ -119,8 +119,8 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
     "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
     "corto": {
-     "es": "Tesla, informe 3T 2026",
-     "en": "Tesla Q3 2026 Update"
+     "es": "Tesla 3T 2026",
+     "en": "Tesla Q3 2026"
     },
     "fecha": "2026-10-21"
    },

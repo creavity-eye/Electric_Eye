@@ -25,10 +25,19 @@
   {
    "id": "datos",
    "nombre": {
-    "es": "Centros de datos",
-    "en": "Datacenters"
+    "es": "Regiones de Azure",
+    "en": "Azure regions"
    },
    "color": "#0EA5E9",
+   "pieza": "centro-datos"
+  },
+  {
+   "id": "ia",
+   "nombre": {
+    "es": "Centro de datos de IA",
+    "en": "AI datacenter"
+   },
+   "color": "#8B5CF6",
    "pieza": "centro-datos"
   },
   {
@@ -73,15 +82,15 @@
   {
    "id": "quincy",
    "etapa": "datos",
-   "empresa": "Microsoft Azure",
+   "empresa": "Azure",
    "pais": {
     "iso": "USA",
     "es": "EE. UU.",
     "en": "United States"
    },
    "lugarNombre": {
-    "es": "Quincy, Washington",
-    "en": "Quincy, Washington"
+    "es": "Quincy",
+    "en": "Quincy"
    },
    "lugar": [
     -119.85,
@@ -105,7 +114,7 @@
   {
    "id": "dublin",
    "etapa": "datos",
-   "empresa": "Microsoft Azure",
+   "empresa": "Azure",
    "pais": {
     "iso": "IRL",
     "es": "Irlanda",
@@ -136,16 +145,16 @@
   },
   {
    "id": "fairwater",
-   "etapa": "datos",
-   "empresa": "Microsoft Fairwater",
+   "etapa": "ia",
+   "empresa": "Fairwater",
    "pais": {
     "iso": "USA",
     "es": "EE. UU.",
     "en": "United States"
    },
    "lugarNombre": {
-    "es": "Mount Pleasant, Wisconsin",
-    "en": "Mount Pleasant, Wisconsin"
+    "es": "Mount Pleasant",
+    "en": "Mount Pleasant"
    },
    "lugar": [
     -87.93,
@@ -228,8 +237,8 @@
      "en": " bn"
     },
     "etiqueta": {
-     "es": "Microsoft Cloud, año fiscal 2026",
-     "en": "Microsoft Cloud, fiscal 2026"
+     "es": "Microsoft Cloud, 2026",
+     "en": "Microsoft Cloud, FY2026"
     },
     "fuente": {
      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
