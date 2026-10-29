@@ -1,0 +1,157 @@
+{
+ "id": "optimus",
+ "titulo": {
+  "es": "La cadena de Optimus",
+  "en": "The Optimus supply chain"
+ },
+ "subtitulo": {
+  "es": "Lo que Tesla ha publicado",
+  "en": "What Tesla has reported"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/optimus.jpg",
+ "etapas": [
+  {
+   "id": "entrenamiento",
+   "nombre": {
+    "es": "Entrenamiento de IA",
+    "en": "AI training"
+   },
+   "color": "#8B5CF6",
+   "pieza": "centro-datos"
+  },
+  {
+   "id": "fabricacion",
+   "nombre": {
+    "es": "Producción",
+    "en": "Production"
+   },
+   "color": "#10B981",
+   "pieza": "gigafabrica"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "cortex",
+   "etapa": "entrenamiento",
+   "empresa": "Tesla Cortex",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Gigafactory Texas, Austin",
+    "en": "Gigafactory Texas, Austin"
+   },
+   "lugar": [
+    -97.62,
+    30.22
+   ],
+   "pieza": "centro-datos",
+   "papel": {
+    "es": "Cortex 1 y 2; línea de Optimus en obra",
+    "en": "Cortex 1 & 2; Optimus line under construction"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+    "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
+    "corto": {
+     "es": "Tesla, informe 3T 2026",
+     "en": "Tesla Q3 2026 Update"
+    },
+    "fecha": "2026-10-21"
+   },
+   "tamano": 1.3,
+   "cifra": {
+    "valor": 225,
+    "decimales": 0,
+    "prefijo": {
+     "es": "+",
+     "en": "+"
+    },
+    "sufijo": {
+     "es": " MW",
+     "en": " MW"
+    },
+    "etiqueta": {
+     "es": "Cortex 1 + Cortex 2",
+     "en": "Cortex 1 + Cortex 2"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+     "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
+     "corto": {
+      "es": "Tesla, informe 3T 2026",
+      "en": "Tesla Q3 2026 Update"
+     },
+     "fecha": "2026-10-21"
+    }
+   }
+  },
+  {
+   "id": "fremont",
+   "etapa": "fabricacion",
+   "empresa": "Tesla",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Fremont, California",
+    "en": "Fremont, California"
+   },
+   "lugar": [
+    -121.94,
+    37.49
+   ],
+   "pieza": "gigafabrica",
+   "papel": {
+    "es": "Producción de Optimus iniciada",
+    "en": "Optimus production has begun"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+    "titulo": "Tesla Q3 2026 Update (Exhibit 99.1)",
+    "corto": {
+     "es": "Tesla, informe 3T 2026",
+     "en": "Tesla Q3 2026 Update"
+    },
+    "fecha": "2026-10-21"
+   },
+   "tamano": 1.3
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "cortex",
+   "hasta": "fremont",
+   "tipo": "cable",
+   "que": {
+    "es": "IA entrenada",
+    "en": "Trained AI"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+    "titulo": "Tesla, Inc., Form 10-K, fiscal 2025",
+    "corto": "Tesla 10-K",
+    "fecha": "2026-01-29"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Producción en rampa inicial",
+   "en": "Early production ramp"
+  },
+  "subtitulo": {
+   "es": "Según Tesla, 3T 2026",
+   "en": "Per Tesla, Q3 2026"
+  }
+ }
+}

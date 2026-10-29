@@ -574,6 +574,12 @@ const PICTOS: Record<string, (c: CanvasRenderingContext2D) => void> = {
     c.beginPath(); c.arc(24, 8, 10, -Math.PI / 2, Math.PI / 2); c.stroke();
     for (const x of [-14, -2, 10]) { c.beginPath(); c.moveTo(x, -18); c.bezierCurveTo(x - 6, -26, x + 6, -32, x, -40); c.stroke(); }
   },
+  // Cohete (pieza 'cohete', cadena de Starship): fuselaje con ojiva, aletas y llama.
+  cohete: (c) => {
+    c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(14, -24, 12, 18); c.lineTo(-12, 18); c.quadraticCurveTo(-14, -24, 0, -40); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(-12, 6); c.lineTo(-24, 24); c.lineTo(-12, 18); c.moveTo(12, 6); c.lineTo(24, 24); c.lineTo(12, 18); c.stroke();
+    c.beginPath(); c.moveTo(-6, 22); c.lineTo(0, 38); c.lineTo(6, 22); c.closePath(); c.fill();
+  },
 };
 /** Pieza del catálogo → pictograma. */
 const PICTO_DE: Record<string, string> = {

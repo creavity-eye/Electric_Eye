@@ -1,0 +1,210 @@
+{
+ "id": "starship",
+ "titulo": {
+  "es": "La cadena de Starship",
+  "en": "The Starship supply chain"
+ },
+ "subtitulo": {
+  "es": "Motores, fábrica y plataformas",
+  "en": "Engines, factory and pads"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/starship.jpg",
+ "etapas": [
+  {
+   "id": "motores",
+   "nombre": {
+    "es": "Pruebas",
+    "en": "Testing"
+   },
+   "color": "#F97316",
+   "pieza": "gigafabrica"
+  },
+  {
+   "id": "montaje",
+   "nombre": {
+    "es": "Fábrica y lanzamiento",
+    "en": "Factory & launch"
+   }
+  },
+  {
+   "id": "lanzamiento",
+   "nombre": {
+    "es": "Nuevas plataformas",
+    "en": "New pads"
+   },
+   "color": "#2563EB",
+   "pieza": "cohete"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "mcgregor",
+   "etapa": "motores",
+   "empresa": "SpaceX",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "McGregor, Texas",
+    "en": "McGregor, Texas"
+   },
+   "lugar": [
+    -97.4,
+    31.4
+   ],
+   "pieza": "gigafabrica",
+   "papel": {
+    "es": "Centro de desarrollo de cohetes",
+    "en": "Rocket Development Facility"
+   },
+   "fuente": {
+    "url": "https://www.spacex.com/updates/",
+    "titulo": "SpaceX Updates (Starship V3, May 12 2026; Starship to orbit, Sep 15 2026; Florida pads)",
+    "corto": {
+     "es": "SpaceX Updates",
+     "en": "SpaceX Updates"
+    },
+    "fecha": "2026-09-15"
+   }
+  },
+  {
+   "id": "starbase",
+   "etapa": "montaje",
+   "empresa": "SpaceX Starbase",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Starbase, Texas",
+    "en": "Starbase, Texas"
+   },
+   "lugar": [
+    -97.157,
+    25.997
+   ],
+   "pieza": "cohete",
+   "papel": {
+    "es": "Fabrica y lanza Starship",
+    "en": "Builds and launches Starship"
+   },
+   "fuente": {
+    "url": "https://www.spacex.com/vehicles/starship/",
+    "titulo": "Starship (SpaceX vehicle page)",
+    "corto": "SpaceX",
+    "fecha": "2026-10"
+   },
+   "tamano": 1.4,
+   "cifra": {
+    "valor": 33,
+    "decimales": 0,
+    "prefijo": {
+     "es": "",
+     "en": ""
+    },
+    "sufijo": {
+     "es": " Raptor",
+     "en": " Raptor"
+    },
+    "etiqueta": {
+     "es": "Motores en Super Heavy",
+     "en": "Engines on Super Heavy"
+    },
+    "fuente": {
+     "url": "https://www.spacex.com/vehicles/starship/",
+     "titulo": "Starship (SpaceX vehicle page)",
+     "corto": "SpaceX",
+     "fecha": "2026-10"
+    }
+   }
+  },
+  {
+   "id": "slc37",
+   "etapa": "lanzamiento",
+   "empresa": "SpaceX",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Cabo Cañaveral, Florida",
+    "en": "Cape Canaveral, Florida"
+   },
+   "lugar": [
+    -80.568,
+    28.531
+   ],
+   "pieza": "cohete",
+   "papel": {
+    "es": "Plataformas planeadas (SLC-37)",
+    "en": "Planned pads (SLC-37)"
+   },
+   "fuente": {
+    "url": "https://www.spacex.com/updates/",
+    "titulo": "SpaceX Updates (Starship V3, May 12 2026; Starship to orbit, Sep 15 2026; Florida pads)",
+    "corto": {
+     "es": "SpaceX Updates",
+     "en": "SpaceX Updates"
+    },
+    "fecha": "2026-09-15"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "mcgregor",
+   "hasta": "starbase",
+   "tipo": "camion",
+   "que": {
+    "es": "Pruebas de cohete",
+    "en": "Rocket testing"
+   },
+   "fuente": {
+    "url": "https://www.spacex.com/updates/",
+    "titulo": "SpaceX Updates (Starship V3, May 12 2026; Starship to orbit, Sep 15 2026; Florida pads)",
+    "corto": {
+     "es": "SpaceX Updates",
+     "en": "SpaceX Updates"
+    },
+    "fecha": "2026-09-15"
+   }
+  },
+  {
+   "desde": "starbase",
+   "hasta": "slc37",
+   "tipo": "cable",
+   "que": {
+    "es": "Starship llega a Florida",
+    "en": "Starship comes to Florida"
+   },
+   "fuente": {
+    "url": "https://www.spacex.com/updates/",
+    "titulo": "SpaceX Updates (Starship V3, May 12 2026; Starship to orbit, Sep 15 2026; Florida pads)",
+    "corto": {
+     "es": "SpaceX Updates",
+     "en": "SpaceX Updates"
+    },
+    "fecha": "2026-09-15"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Hecho en Texas",
+   "en": "Made in Texas"
+  },
+  "subtitulo": {
+   "es": "Starlink V3 desde el vuelo 14",
+   "en": "Starlink V3 from Flight 14"
+  }
+ }
+}
