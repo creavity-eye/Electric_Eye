@@ -19089,18 +19089,18 @@
    "tipo": "locomotora",
    "grupo": "Ferrocarriles históricos 1804–1846",
    "grupo_en": "Historic railways 1804–1846",
-   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 5,9 × 2 × 3,8 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 5.9 × 2 × 3.8 m (length × width × height).",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 8,7 × 2 × 3,8 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 8.7 × 2 × 3.8 m (length × width × height).",
    "origen": "USA",
    "paises": [
     "USA"
    ],
    "metros": [
-    5.9,
+    8.7,
     2,
     3.8
    ],
-   "tam": 0.55,
+   "tam": 0.62,
    "vuela": false,
    "naval": false,
    "altura": 0,
@@ -19110,7 +19110,7 @@
     1833,
     1866
    ],
-   "fuente": "Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:John_Bull_locomotive_at_the_National_Museum_of_American_History_in_Washington,_DC._-_January_2009.jpg (CC BY 2.0)",
+   "fuente": "Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); ténder (leña y depósito de duelas) y proporciones medidos sobre la foto de referencia, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:John_Bull_locomotive_at_the_National_Museum_of_American_History_in_Washington,_DC._-_January_2009.jpg (CC BY 2.0)",
    "sinonimos": [
     "john bull"
    ]
@@ -19123,18 +19123,18 @@
    "tipo": "locomotora",
    "grupo": "Ferrocarriles históricos 1804–1846",
    "grupo_en": "Historic railways 1804–1846",
-   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 3,6 × 1,9 × 4,5 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 3.6 × 1.9 × 4.5 m (length × width × height).",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Estados Unidos; 6,4 × 2 × 4,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United States; 6.4 × 2 × 4.5 m (length × width × height).",
    "origen": "USA",
    "paises": [
     "USA"
    ],
    "metros": [
-    3.6,
-    1.9,
+    6.4,
+    2,
     4.5
    ],
-   "tam": 0.51,
+   "tam": 0.57,
    "vuela": false,
    "naval": false,
    "altura": 0,
@@ -19144,7 +19144,7 @@
     1831,
     1835
    ],
-   "fuente": "The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
+   "fuente": "The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); ténder (barricas, techo) y proporciones medidos sobre la foto de referencia, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
    "sinonimos": [
     "dewitt clinton",
     "de witt clinton"
