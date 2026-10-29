@@ -19,7 +19,7 @@ const MARCAS = [1858, 1902, 1969, 1988, 2026];
 // ── 1. Datos ──
 const cat = JSON.parse(readFileSync('public/data/tematicas/catalogo.json', 'utf8')).filter((c) => c.grupo === GRUPO);
 const fuentes = readFileSync('docs/internet/FUENTES.md', 'utf8');
-if (cat.length !== 3) fallos.push(`${cat.length} capas en ${GRUPO}, deberían ser 3`);
+if (cat.length !== 4) fallos.push(`${cat.length} capas en ${GRUPO}, deberían ser 4`);
 const datos = {};
 for (const c of cat) {
   for (const k of ['nombre', 'nombre_en', 'fuente', 'fuente_en', 'licencia', 'licencia_en', 'url', 'notas', 'notas_en']) if (!c[k]) fallos.push(`${c.id}: falta «${k}»`);
@@ -116,7 +116,7 @@ try {
   await pulsar('#inet-todas');
   await pag.waitForSelector('#inet-bloque', {state: 'attached', timeout: 90000});
   const n = (await proyecto()).elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('inet-')).length;
-  if (n !== 3) fallos.push(`«Añadir las capas» añadió ${n} de 3`);
+  if (n !== 4) fallos.push(`«Añadir las capas» añadió ${n} de 4`);
   for (const a of MARCAS) {
     await pag.evaluate((a) => document.querySelector(`#inet-marca-${a}`).click(), a);
     await pag.waitForSelector('#inet-bloque', {state: 'attached', timeout: 90000});
@@ -219,6 +219,6 @@ try {
   }
 } catch (e) { fallos.push(String(e?.stack ?? e)); }
 try { await nav?.close(); } catch {}
-console.log(fallos.length ? fallos.join('\n') : 'Internet 1850–2026: datos fechados y citados; marcas, teclado y ▶ filtran las 3 capas (con retiradas); render y panel ES/EN');
+console.log(fallos.length ? fallos.join('\n') : 'Internet 1850–2026: datos fechados y citados; marcas, teclado y ▶ filtran las 4 capas (con retiradas); render y panel ES/EN');
 console.log(`capturas: ${capturas.map(([r]) => r).join(', ')}`);
 salir(fallos.length ? 1 : 0);

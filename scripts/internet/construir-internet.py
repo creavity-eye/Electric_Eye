@@ -194,8 +194,25 @@ for sigla, sitio, lon, lat, mapa, fin, nota in nodos:
     if nota: p['nota'] = nota
     arpa.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}, 'properties': p})
 
+# ── Hitos: rótulo breve con el año de cada cable importante, en un punto del mar sobre su trazado ──
+def mitad(f):
+    l = max(f['geometry']['coordinates'], key=len)
+    return l[len(l) // 2]
+HITOS = [(tele, 'Primer cable transatlántico', '1858 · 1866'), (tele, 'Dover–Calais', '1851'), (tele, 'Londres–Bombay', '1870'),
+         (tele, 'Cable del Pacífico', '1902'), (tele, 'San Francisco–Honolulu', '1902'), (fibra, 'TAT-8', 'TAT-8 · 1988'),
+         (fibra, 'MAREA', 'MAREA · 2018'), (fibra, 'SACS', 'SACS · 2018'), (fibra, 'Amitié', 'Amitié · 2023')]
+hitos = []
+for fs, clave, texto in HITOS:
+    f = next(x for x in fs if x['properties']['nombre'].startswith(clave))
+    q = f['properties']
+    p = {'nombre': texto, 'anio': q['anio'], 'fuente': q['fuente'], 'url': q['url'], 'precision': q['precision'], 'precision_en': q['precision_en']}
+    if q.get('fin') and q['fin'] - q['anio'] > 3: p['fin'] = q['fin']  # el de 1858 no: el rótulo «1858 · 1866» sigue con el de 1866
+    hitos.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': mitad(f)}, 'properties': p})
+arpa_h = next(x for x in arpa if x['properties']['nombre'] == 'UCLA')
+hitos.append({'type': 'Feature', 'geometry': arpa_h['geometry'], 'properties': {**{k: arpa_h['properties'][k] for k in ('anio', 'fin', 'fuente', 'url', 'precision', 'precision_en')}, 'nombre': 'ARPANET · 1969'}})
+
 os.makedirs(SAL, exist_ok=True)
-for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1973', arpa)):
+for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1973', arpa), ('hitos-1851-2023', hitos)):
     with open(os.path.join(SAL, nom + '.geojson'), 'w', encoding='utf-8') as fh:
         json.dump({'type': 'FeatureCollection', 'features': fs}, fh, ensure_ascii=False, separators=(',', ':'))
     print(nom, len(fs))

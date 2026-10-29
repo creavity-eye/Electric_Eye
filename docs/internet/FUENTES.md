@@ -13,8 +13,9 @@ la red). Los datos se generan con `python3 scripts/internet/construir-internet.p
 | `inet-telegrafo` Telégrafo submarino | 13 cables troncales | 1851–1903 (1858 retirado en 1859; Pacífico EE. UU. hasta 1951, más allá de Midway hasta 1941) | Wikipedia: *Submarine communications cable*, *Transatlantic telegraph cable* (y las obras que citan) | Hechos citados (fecha, amarres); trazado propio | Año de apertura. Trazado **esquemático**: arco de círculo máximo entre amarres con puntos de paso en el mar; no es la ruta real |
 | `inet-arpanet` ARPANET: nodos | 41 nodos | dic. 1969 – sep. 1973 (Burroughs sale en 1972; McClellan y Tinker en 1973; todos se apagan en 1990 con el cierre de ARPANET) | BBN, *ARPANET Completion Report* (1978), cap. III §1.4.5.2, figs. 5–11 (mapas fechados), https://walden-family.com/bbn/arpanet-completion-report.pdf | Informe del Gobierno de EE. UU. (dominio público) | Año = **primer mapa de BBN** en que figura (cota superior: pudo instalarse meses antes). Posición = sede de la institución (±1 km), no el edificio del IMP |
 | `inet-fibra` Fibra óptica submarina atlántica | 18 cables | 1988 (TAT-8) – 2023 (Amitié); TAT-8 retirado en 2002 | Wikipedia: *Transatlantic communications cable* (tablas TAT, privados y Atlántico Sur), *TAT-8* | Hechos citados (año de servicio, amarres); trazado propio | Año de entrada en servicio. Trazado **esquemático** entre los amarres que nombra la fuente |
+| `inet-hitos` Rótulos de año | 10 rótulos breves (1851, 1858 · 1866, 1870, 1902 ×2, ARPANET · 1969, TAT-8 · 1988, MAREA · 2018, SACS · 2018, Amitié · 2023) | con su cable | Las de cada cable | Hechos citados | Punto medio del trazado esquemático; MapLibre evita solapes. Sin fila de leyenda |
 
-Los tres conjuntos se dibujan con trazo discontinuo (cables) o puntos (nodos), y la leyenda dice «trazado esquemático» o
+Los cables se dibujan con línea continua en tinta oscura del atlas (cobre y azul petróleo) para leerse sobre el mar, y los nodos con puntos; la leyenda dice «trazado esquemático» o
 «año del primer mapa de BBN» para que nadie lo lea como ruta exacta.
 
 ## 2. Licencias revisadas

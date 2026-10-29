@@ -693,8 +693,7 @@
     "licencia_en": "Cited facts (dates, landings); own drawing",
     "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
     "notas": "13 cables con año de apertura. Trazado esquemático (arco entre amarres), no la ruta real. El de 1858 desaparece en 1859 (duró tres semanas).",
-    "notas_en": "13 cables with opening year. Schematic route (arc between landings), not the real path. The 1858 cable disappears in 1859 (it lasted three weeks).",
-    "trazo": "discontinuo"
+    "notas_en": "13 cables with opening year. Schematic route (arc between landings), not the real path. The 1858 cable disappears in 1859 (it lasted three weeks)."
   },
   {
     "grupo": "internet-1850-2026",
@@ -734,7 +733,26 @@
     "licencia_en": "Cited facts (dates, landings); own drawing",
     "url": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable",
     "notas": "18 cables del Atlántico con año de servicio y amarres nombrados. Trazado esquemático. TAT-8 se retira en 2002.",
-    "notas_en": "18 Atlantic cables with service year and named landings. Schematic route. TAT-8 retired in 2002.",
-    "trazo": "discontinuo"
+    "notas_en": "18 Atlantic cables with service year and named landings. Schematic route. TAT-8 retired in 2002."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "puntos",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
+    "id": "inet-hitos",
+    "nombre": "Rótulos de año 1851–2023",
+    "nombre_en": "Year labels 1851–2023",
+    "archivo": "data/internet/hitos-1851-2023.geojson",
+    "fuente": "Wikipedia · BBN (las mismas de cada cable)",
+    "fuente_en": "Wikipedia · BBN (same as each cable)",
+    "licencia": "Datos citados; rótulo propio",
+    "licencia_en": "Cited facts; own label",
+    "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
+    "notas": "10 rótulos breves: el año de los cables y nodos clave, sobre su trazado. Aparecen con su cable.",
+    "notas_en": "10 short labels: the year of key cables and nodes, on their route. They appear with their cable."
   }
 ]

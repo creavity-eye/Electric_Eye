@@ -56,7 +56,7 @@ export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
-  'inet-telegrafo': '#9A5B2E', 'inet-arpanet': '#B0283B', 'inet-fibra': '#0E6E8C',
+  'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
 /**
  * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
@@ -198,7 +198,8 @@ const tintaDe = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, p?: Proyecto
 };
 
 /** Capa de rótulos de región (nombre y sin valor, como las regiones físicas): se rotula, no se rellena. */
-const esDeRotulos = (c: EntradaCatalogo) => Boolean(c.campos?.nombre) && !c.campos?.valor;
+// Las capas de los grupos con año (Internet 1850–2026) llevan nombre pero también leyenda; sus hitos (rótulos de año) no.
+const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.campos?.nombre) && !c.campos?.valor && !GRUPOS_ANIO[c.grupo]);
 
 /**
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
@@ -1533,7 +1534,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
         const alfa = alfaBarrido(prog);
         const icono = ICONO_CAPA[c.id];
         // Nodos de ARPANET: puntos pequeños (todos pesan igual; la burbuja de 28 px tapaba California).
-        const R = est.radio ?? (icono ? 12 : c.id === 'inet-arpanet' ? 7 : 28);
+        const R = est.radio ?? (icono ? 12 : c.id === 'inet-arpanet' ? 7 : c.id === 'inet-hitos' ? 4 : 28);
         // Crece desde cero con un leve rebase (1,06) al aparecer, como una gota que se asienta.
         const crece = ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]] as ExpressionSpecification;
         const radio = ['*', crece, ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]]] as ExpressionSpecification;
@@ -1597,7 +1598,8 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.35, alfa, ['-', 1, ciclo]]);
         }
         ver(map, `${src}-pulso`, Boolean(est.pulso) && !icono);
-        const n = Math.max(0, Math.round(est.rotulos ?? 0));
+        // Hitos de Internet 1850–2026: el año de cada cable importante, siempre rotulado (MapLibre evita los solapes).
+        const n = Math.max(0, Math.round(est.rotulos ?? (c.id === 'inet-hitos' ? 50 : 0)));
         // En el atlas las capitales ya llevan su rótulo (punto amarillo): no se repite; tampoco el aeropuerto o el
         // puerto que se llama como la ciudad de al lado.
         if (map.getLayer(`${src}-rotulo`)) {
