@@ -375,3 +375,23 @@ body { height: calc(100% - var(--franja-salidas)); }
 #indicador-salidas .is-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #indicador-salidas .is-abrir { flex: none; font: inherit; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--borde, #ccc); background: transparent; color: inherit; cursor: pointer; }
 #indicador-salidas .is-abrir:hover { background: rgba(127,127,127,.15); }
+
+/* Ferrocarriles 1800–2000 (capas temáticas): año grande, deslizador con marcas de época, ▶, huecos visibles. */
+.ferro-bloque { margin: 4px 0 10px; padding: 10px 12px 12px; border: 1px solid var(--borde, #D8CFC2); border-radius: 8px; background: rgba(192, 100, 58, 0.06); }
+.ferro-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ferro-etiqueta { font-size: 12px; color: var(--tenue); font-weight: 600; }
+.ferro-anio-valor { font-size: 34px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--acento); }
+#ferro-anio { width: 100%; margin: 10px 0 2px; accent-color: var(--acento); min-height: 24px; cursor: pointer; }
+.ferro-marcas { position: relative; height: 30px; margin: 0 9px 6px; }
+.ferro-marca { position: absolute; transform: translateX(-50%); top: 0; min-width: 40px; min-height: 28px; padding: 2px 4px; font-size: 11px;
+  font-variant-numeric: tabular-nums; border: 1px solid transparent; background: none; color: var(--tenue); cursor: pointer; border-radius: 4px; }
+.ferro-marca::before { content: ''; position: absolute; left: 50%; top: -4px; width: 1px; height: 6px; background: var(--tenue); }
+.ferro-marca:hover, .ferro-marca:focus-visible { color: var(--acento); border-color: var(--acento); }
+.ferro-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
+.ferro-play, .ferro-todas { min-height: 36px; padding: 6px 12px; cursor: pointer; }
+.ferro-play[aria-pressed="true"] { background: var(--acento); color: #fff; }
+.ferro-muestra { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.ferro-huecos { margin-top: 6px; font-size: 12px; }
+.ferro-huecos summary { cursor: pointer; font-weight: 600; color: #8E2A1E; }
+.ferro-huecos ul { margin: 4px 0 0; padding-left: 18px; color: var(--texto, inherit); line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .ferro-bloque * { transition: none !important; } }

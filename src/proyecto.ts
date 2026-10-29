@@ -740,6 +740,11 @@ export type Proyecto = {
   /** Año de las fronteras de toda la pieza (src/epocas.ts); los elementos 'epoca' lo cambian en su tramo. */
   epoca?: number | null;
   /**
+   * Año de las capas «Ferrocarriles 1800–2000» (grupo del catálogo; src/tematicas.ts, anioFerroEn): solo lo abierto hasta
+   * ese año. Con `fin`, `t0` y `t1` (segundos) el año avanza de `anio` a `fin` durante el vídeo.
+   */
+  anioFerro?: {anio: number; fin?: number; t0?: number; t1?: number};
+  /**
    * Narración del guion (locución o lo que cuenta cada plano), solo para la vida por guion (servidor/vida-guion.mjs):
    * un país, ruta o rótulo vive en los tramos que lo nombran. No se pinta.
    */
@@ -1093,6 +1098,8 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   for (const k of ['ancho', 'alto', 'fps', 'duracion'] as const) {
     if (!(Number.isFinite(n[k]) && n[k] > 0)) n[k] = base[k];
   }
+  // Año de los ferrocarriles 1800–2000: sin año válido no hay filtro común (cada capa enseña todo lo suyo).
+  if (n.anioFerro && !Number.isFinite(n.anioFerro.anio)) delete n.anioFerro;
   // Migración (esquema 1 → 2): el atlas venía con etalonaje 0,35–0,5, que le quitaba un 24–34 % de saturación y
   // levantaba los negros. Solo una vez: si después alguien lo sube a mano, se respeta.
   if ((p.esquema ?? 1) < 2 && n.estilo === 'atlas' && n.opciones.etalonaje > 0) n.opciones.etalonaje = 0;

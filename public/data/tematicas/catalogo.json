@@ -479,5 +479,77 @@
     "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/",
     "notas": "Red de hoy SIN fechas de apertura: no se filtra por año ni se le inventan fechas. Pide categorias ['principal'] para no saturar.",
     "notas_en": "Today's network WITHOUT opening dates: never filtered by year, no invented dates."
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
+    "id": "ferro-gb-troncales",
+    "nombre": "Gran Bretaña: troncales 1825–1846",
+    "nombre_en": "Great Britain: trunk lines 1825–1846",
+    "archivo": "data/ferrocarriles/1800-2000/gb-troncales-1825-1846.geojson",
+    "fuente": "UKDS 852991 + fecha de cada compañía",
+    "fuente_en": "UKDS 852991 + each company’s opening date",
+    "licencia": "CC BY 4.0",
+    "licencia_en": "CC BY 4.0",
+    "url": "https://reshare.ukdataservice.ac.uk/852991/",
+    "notas": "13 líneas con fecha de apertura completa al día.",
+    "notas_en": "13 lines with full opening date."
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
+    "id": "ferro-gb-1851",
+    "nombre": "Gran Bretaña: red en servicio en 1851",
+    "nombre_en": "Great Britain: network in service in 1851",
+    "archivo": "data/ferrocarriles/1800-2000/gb-red-1851.geojson",
+    "fuente": "UKDS ReShare 852991 (atlas de M. Cobb)",
+    "fuente_en": "UKDS ReShare 852991 (M. Cobb atlas)",
+    "licencia": "CC BY 4.0",
+    "licencia_en": "CC BY 4.0",
+    "url": "https://reshare.ukdataservice.ac.uk/852991/",
+    "notas": "Instantánea: aparece entera en 1851 (lo abierto entre 1825 y 1851). Las de 1861 y 1881 no son de acceso libre.",
+    "notas_en": "Snapshot: appears whole in 1851 (opened 1825–1851). The 1861 and 1881 snapshots are not open access."
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
+    "id": "ferro-eeuu",
+    "nombre": "EE. UU.: red 1826–1911",
+    "nombre_en": "United States: network 1826–1911",
+    "archivo": "data/ferrocarriles/1800-2000/eeuu-1826-1911.geojson",
+    "fuente": "J. Atack, Historical GIS of U.S. Railroads",
+    "fuente_en": "J. Atack, Historical GIS of U.S. Railroads",
+    "licencia": "uso libre con cita",
+    "licencia_en": "free use with citation",
+    "url": "https://my.vanderbilt.edu/jeremyatack/data-downloads/",
+    "notas": "Año exacto o «en servicio hacia» (tramos de 5 años). Después de 1911 no hay fuente libre fechada.",
+    "notas_en": "Exact year or “in service by” (5-year steps). No free dated source after 1911."
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
+    "id": "ferro-alta-velocidad",
+    "nombre": "Alta velocidad 1964–2000",
+    "nombre_en": "High-speed lines 1964–2000",
+    "archivo": "data/ferrocarriles/1800-2000/alta-velocidad-1964-2000.geojson",
+    "fuente": "Fecha oficial + trazado OSM",
+    "fuente_en": "Official date + OSM route",
+    "licencia": "ODbL",
+    "licencia_en": "ODbL",
+    "url": "https://www.openstreetmap.org/copyright",
+    "notas": "Solo líneas con fecha oficial leída.",
+    "notas_en": "Only lines with an official date that was read."
   }
 ]

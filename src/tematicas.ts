@@ -36,7 +36,46 @@ export type EntradaCatalogo = {
 export const GRUPOS: [string, string][] = [
   ['agua', 'Agua'], ['poblacion', 'Población'], ['economia', 'Economía'], ['naturaleza', 'Naturaleza'], ['clima', 'Clima'],
   ['conflicto', 'Conflicto'], ['infraestructura', 'Infraestructura'], ['defensa', 'Defensa'],
+  ['ferrocarriles-1800-2000', 'Ferrocarriles 1800–2000'],
 ];
+
+// ── Ferrocarriles 1800–2000 (capas superpuestas con un año común) ───────────────────────────────────────────────
+/** Grupo del catálogo cuyas capas obedecen al año del proyecto (`p.anioFerro`). */
+export const GRUPO_FERRO = 'ferrocarriles-1800-2000';
+export const ANIO_FERRO_MIN = 1800;
+export const ANIO_FERRO_MAX = 2000;
+/** Marcas de época del deslizador. */
+export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
+/** Tinta de cada capa del grupo (se distinguen entre sí y del gris de la red actual). */
+export const TINTA_FERRO: Record<string, string> = {
+  'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-alta-velocidad': '#6A3D8F',
+};
+/**
+ * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
+ * Se enseñan en el panel, debajo de las capas, para que nadie crea que «no había trenes».
+ */
+export const HUECOS_FERRO: {es: string; en: string}[] = [
+  {es: 'Gran Bretaña después de 1851 (instantáneas de 1861 y 1881 y red 1807–1994 de CAMPOP: acceso restringido)',
+    en: 'Great Britain after 1851 (1861 and 1881 snapshots and the CAMPOP 1807–1994 network: restricted access)'},
+  {es: 'Europa continental (Francia, Alemania, Italia…); España 1848–2023 es CC BY 4.0 pero su repositorio no fue accesible',
+    en: 'Continental Europe (France, Germany, Italy…); Spain 1848–2023 is CC BY 4.0 but its repository was not reachable'},
+  {es: 'EE. UU. de 1912 a 1963 (sin SIG libre fechado)', en: 'United States 1912–1963 (no free dated GIS)'},
+  {es: 'Rusia y Transiberiano, India, China, Japón antes de 1950', en: 'Russia and the Trans-Siberian, India, China, Japan before 1950'},
+  {es: 'América Latina, África, Canadá (solo licencia no comercial) y Australia', en: 'Latin America, Africa, Canada (non-commercial licence only) and Australia'},
+];
+/** Año que rige las capas del grupo en el instante t: fijo, o avanzando de `anio` a `fin` entre t0 y t1 (vídeo). */
+export const anioFerroEn = (p: Proyecto, t: number): number => {
+  const a = p.anioFerro;
+  if (!a) return ANIO_FERRO_MAX;
+  const ini = Math.min(ANIO_FERRO_MAX, Math.max(ANIO_FERRO_MIN, Math.round(a.anio)));
+  if (a.fin == null || a.t1 == null || !(a.t1 > (a.t0 ?? 0))) return ini;
+  const fin = Math.min(ANIO_FERRO_MAX, Math.max(ANIO_FERRO_MIN, Math.round(a.fin)));
+  const k = Math.min(1, Math.max(0, (t - (a.t0 ?? 0)) / (a.t1 - (a.t0 ?? 0))));
+  return Math.round(ini + (fin - ini) * k);
+};
+/** Año del último cuadro pintado (la leyenda lo enseña). */
+let anioFerroPintado = ANIO_FERRO_MAX;
+export const anioFerroActual = () => anioFerroPintado;
 
 const abs = (ruta: string) => new URL(ruta, document.baseURI).href;
 
@@ -105,6 +144,7 @@ export const colorDeCapa = (e: ElemCapa, forma: FormaCapa): string => {
  */
 const BURBUJA_SOBRE_AREAS = '#2F3B4B';
 const tintaDe = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, p?: Proyecto) => {
+  if (!e.color && TINTA_FERRO[c.id]) return TINTA_FERRO[c.id];
   if (forma === 'puntos' && !e.color && !ICONO_CAPA[c.id] && p?.elementos.some((x) => x.tipo === 'capa' && !x.oculto && x.id !== e.id
     && ((x.como ?? entradaDe(x.capa)?.tipo) === 'areas' || (x.como ?? entradaDe(x.capa)?.tipo) === 'calor'))) return BURBUJA_SOBRE_AREAS;
   return colorDeCapa(e, forma);
@@ -779,6 +819,15 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   if (!fc) return null;
   // Vídeo en inglés (opciones.idioma 'en'): el nombre inglés del catálogo (nombre_en).
   const titulo = (p?.opciones?.idioma === 'en' && c.nombre_en ? c.nombre_en : c.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  if (c.grupo === GRUPO_FERRO) {
+    // Año y fuente a la vista: la red de ese año, y de quién es el dato.
+    const en = p?.opciones?.idioma === 'en';
+    const anio = p ? anioFerroActual() : ANIO_FERRO_MAX;
+    // Un solo título «Ferrocarriles en 1870» para todo el grupo: lo lleva la primera capa visible del grupo.
+    const primera = p?.elementos.find((x) => x.tipo === 'capa' && !x.oculto && entradaDe(x.capa)?.grupo === GRUPO_FERRO && capaEnPantalla(x.id))?.id === e.id;
+    return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p),
+      texto: `${titulo} · ${en ? c.fuente_en ?? c.fuente : c.fuente}`, ancho: 2.8}]};
+  }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
     const rampa = rampaDe(e, c, 'calor', colorDeCapa(e, 'calor'));
@@ -1253,7 +1302,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
   }
   const atlas = p.estilo === 'atlas';
   const fijados = fijadosEn(map);
-  for (const e of capas) {
+  for (let e of capas) {
     const c = entradaDe(e.capa);
     if (!c) continue;
     const forma = e.como ?? c.tipo;
@@ -1279,6 +1328,11 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       continue;
     }
     const vista = vistaEn(p.camara, e.desde, 960);
+    // Ferrocarriles 1800–2000: el año común del proyecto manda sobre el filtro propio de cada capa.
+    if (c.grupo === GRUPO_FERRO) {
+      anioFerroPintado = anioFerroEn(p, t);
+      e = {...e, filtro: {...e.filtro, hasta: anioFerroPintado}};
+    }
     const prep = preparar(e, c, fc, forma, geometrias,
       vista ? {zoom: vista.zoom, centro: vista.centro as LonLat, soloCapitales: p.opciones.soloHistoria !== false,
         sinCiudades: p.opciones.ciudades === false, atlas} : null);
