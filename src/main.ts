@@ -34,7 +34,7 @@ import {iniciarIndicadorSalidas} from './indicador-salidas';
 import {FAMILIAS_EN} from './catalogo3d-en';
 import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-historica';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
-import {ANIO_FERRO_MAX, ANIO_FERRO_MIN, anioFerroEn, GRUPO_FERRO, HUECOS_FERRO, MARCAS_FERRO, TINTA_FERRO} from './tematicas';
+import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
@@ -1356,7 +1356,7 @@ async function renderCatalogo() {
     const items = cat.filter((c) => c.grupo === g);
     if (!items.length) continue;
     ins.append(el('h4', {className: 'grupo-capas', textContent: nombre}));
-    if (g === GRUPO_FERRO) ins.append(bloqueFerro(items));
+    if (GRUPOS_ANIO[g]) ins.append(bloqueAnio(GRUPOS_ANIO[g], items));
     let sub = '';
     for (const c of items) {
       // Ferrocarriles 1800–2000: dos subgrupos con su precisión dicha a la vista (exactas por tramo / abiertas por línea).
@@ -1382,7 +1382,7 @@ async function renderCatalogo() {
         void renderCatalogo();
       });
       const txt = el('span');
-      if (g === GRUPO_FERRO) {
+      if (GRUPOS_ANIO[g]) {
         // Color, años y fuente a la vista (no en un «title» escondido).
         const muestra = el('i', {className: c.trazo === 'discontinuo' ? 'ferro-muestra discontinua' : 'ferro-muestra'});
         muestra.style.background = TINTA_FERRO[c.id] ?? '#34312E';
@@ -1404,71 +1404,71 @@ async function renderCatalogo() {
 }
 
 /**
- * Cabecera del grupo «Ferrocarriles 1800–2000»: año común (deslizador con marcas de época), ▶ para que el año avance en el
- * vídeo, «añadir todas» y la lista visible de huecos (regiones sin fuente libre fechada, que no se dibujan).
- * Todo se guarda en el proyecto (`p.anioFerro`), así que vale igual en el editor, en el JSON y en el render.
+ * Cabecera de un grupo con año común («Ferrocarriles 1800–2000», «Internet 1850–2026»): año (deslizador con marcas de época),
+ * ▶ para que el año avance en el vídeo, «añadir todas» y la lista visible de huecos (lo que no se dibuja por falta de fuente
+ * libre fechada). Todo se guarda en el proyecto (`p.anioFerro`, `p.anioInternet`): vale igual en el editor, en el JSON y en el render.
  */
-function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
+function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
   const en = enIngles();
-  const caja = el('section', {className: 'ferro-bloque', id: 'ferro-bloque'});
-  caja.setAttribute('aria-label', en ? 'Railways 1800–2000: year' : 'Ferrocarriles 1800–2000: año');
-  const af = p.anioFerro;
-  const anio = af ? anioFerroEn(p, t) : ANIO_FERRO_MAX;
-  const valor = el('output', {className: 'ferro-anio-valor', id: 'ferro-anio-valor', textContent: String(anio)});
-  valor.setAttribute('for', 'ferro-anio');
+  const id = (s: string) => `${g.prefijo}-${s}`;
+  const caja = el('section', {className: 'ferro-bloque', id: id('bloque')});
+  caja.setAttribute('aria-label', `${en ? g.nombre.en : g.nombre.es}: ${en ? 'year' : 'año'}`);
+  const af = p[g.campo];
+  const anio = af ? anioGrupoEn(p, t, g) : g.max;
+  const valor = el('output', {className: 'ferro-anio-valor', id: id('anio-valor'), textContent: String(anio)});
+  valor.setAttribute('for', id('anio'));
   valor.setAttribute('aria-live', 'polite');
-  const rango = el('input', {type: 'range', id: 'ferro-anio', min: String(ANIO_FERRO_MIN), max: String(ANIO_FERRO_MAX), step: '1', value: String(anio)});
+  const rango = el('input', {type: 'range', id: id('anio'), min: String(g.min), max: String(g.max), step: '1', value: String(anio)});
   rango.setAttribute('aria-valuetext', en ? `Year ${anio}` : `Año ${anio}`);
-  rango.setAttribute('list', 'ferro-marcas');
-  const lista = el('datalist', {id: 'ferro-marcas'});
-  for (const m of MARCAS_FERRO) lista.append(el('option', {value: String(m)}));
+  rango.setAttribute('list', id('marcas'));
+  const lista = el('datalist', {id: id('marcas')});
+  for (const m of g.marcas) lista.append(el('option', {value: String(m)}));
   const fijar = (n: number, recargar = false) => {
     // Mover el año a mano para el avance del vídeo: hay que repintar el botón ▶.
-    if (p.anioFerro?.fin != null) recargar = true;
-    cambio(() => (p.anioFerro = {anio: n}));
+    if (p[g.campo]?.fin != null) recargar = true;
+    cambio(() => (p[g.campo] = {anio: n}));
     valor.textContent = String(n);
     rango.value = String(n);
     rango.setAttribute('aria-valuetext', en ? `Year ${n}` : `Año ${n}`);
     if (recargar) void renderCatalogo();
   };
   rango.addEventListener('input', () => fijar(Number(rango.value)));
-  const etiqueta = el('label', {className: 'ferro-etiqueta', htmlFor: 'ferro-anio', textContent: en ? 'Railways open by' : 'Vías abiertas hasta'});
+  const etiqueta = el('label', {className: 'ferro-etiqueta', htmlFor: id('anio'), textContent: en ? g.etiqueta.en : g.etiqueta.es});
   const cabeza = el('div', {className: 'ferro-cabeza'}, etiqueta, valor);
   // Marcas de época: fila de botones iguales (clic y teclado) debajo del deslizador; el deslizador enseña las rayas (datalist).
-  // En su posición exacta se pisaban 1914 y 1945 en un panel estrecho.
   const marcas = el('div', {className: 'ferro-marcas'});
   marcas.setAttribute('role', 'group');
   marcas.setAttribute('aria-label', en ? 'Era marks' : 'Marcas de época');
-  for (const m of MARCAS_FERRO) {
-    const b = el('button', {type: 'button', className: 'ferro-marca', id: `ferro-marca-${m}`, textContent: String(m)});
+  for (const m of g.marcas) {
+    const b = el('button', {type: 'button', className: 'ferro-marca', id: id(`marca-${m}`), textContent: String(m)});
     b.setAttribute('aria-label', en ? `Go to ${m}` : `Ir a ${m}`);
     if (m === anio) b.setAttribute('aria-current', 'true');
     b.addEventListener('click', () => fijar(m, true));
     marcas.append(b);
   }
-  // ▶: el año avanza en el vídeo desde el del deslizador (o 1830) hasta 2000, del instante actual al final de la pieza.
+  // ▶: el año avanza en el vídeo desde el del deslizador (o el inicio del grupo) hasta el final, del instante actual al final de la pieza.
   const animado = Boolean(af?.fin != null && af.t1 != null);
-  const play = el('button', {type: 'button', className: 'ferro-play', id: 'ferro-play',
+  const play = el('button', {type: 'button', className: 'ferro-play', id: id('play'),
     textContent: animado ? (en ? '■ Stop the year' : '■ Parar el año') : (en ? '▶ Advance the year in the video' : '▶ Avanzar el año en el vídeo')});
   play.setAttribute('aria-pressed', String(animado));
   play.addEventListener('click', () => {
     cambio(() => {
-      if (animado) p.anioFerro = {anio};
+      if (animado) p[g.campo] = {anio};
       else {
-        const desde = Number(rango.value) >= ANIO_FERRO_MAX ? MARCAS_FERRO[0] : Number(rango.value);
+        const desde = Number(rango.value) >= g.max ? g.desde : Number(rango.value);
         const t0 = p.duracion - t >= 2 ? ajustarFps(t) : 0;
-        p.anioFerro = {anio: desde, fin: ANIO_FERRO_MAX, t0, t1: p.duracion};
+        p[g.campo] = {anio: desde, fin: g.max, t0, t1: p.duracion};
       }
     });
     void renderCatalogo();
   });
-  const estado = el('p', {className: 'ayuda', id: 'ferro-estado', textContent: animado
+  const estado = el('p', {className: 'ayuda', id: id('estado'), textContent: animado
     ? (en ? `In the video the year advances from ${af!.anio} to ${af!.fin} between ${(af!.t0 ?? 0).toFixed(1)} s and ${af!.t1!.toFixed(1)} s. Play the timeline to see it.`
       : `En el vídeo el año avanza de ${af!.anio} a ${af!.fin} entre ${(af!.t0 ?? 0).toFixed(1)} s y ${af!.t1!.toFixed(1)} s. Reproduce la línea de tiempo para verlo.`)
-    : (en ? 'Only what was open by that year is drawn. The year is saved in the project and shown in the legend.'
-      : 'Solo se dibuja lo abierto hasta ese año. El año se guarda en el proyecto y sale en la leyenda.')});
+    : (en ? 'Only what was in service in that year is drawn. The year is saved in the project and shown in the legend.'
+      : 'Solo se dibuja lo que estaba en servicio ese año. El año se guarda en el proyecto y sale en la leyenda.')});
   const faltan = items.filter((c) => !p.elementos.some((e) => e.tipo === 'capa' && e.capa === c.id));
-  const todas = el('button', {type: 'button', className: 'ferro-todas', id: 'ferro-todas', disabled: !faltan.length,
+  const todas = el('button', {type: 'button', className: 'ferro-todas', id: id('todas'), disabled: !faltan.length,
     textContent: faltan.length ? (en ? `Add all ${items.length} layers` : `Añadir las ${items.length} capas`) : (en ? 'All layers added' : 'Todas las capas añadidas')});
   todas.addEventListener('click', () => {
     // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
@@ -1476,9 +1476,9 @@ function bloqueFerro(items: EntradaCatalogo[]): HTMLElement {
     void renderCatalogo();
   });
   const huecos = el('details', {className: 'ferro-huecos', open: true});
-  huecos.append(el('summary', {textContent: en ? `Not drawn: no free dated source (${HUECOS_FERRO.length})` : `No se dibuja: sin fuente libre fechada (${HUECOS_FERRO.length})`}));
+  huecos.append(el('summary', {textContent: en ? `Not drawn: no free dated source (${g.huecos.length})` : `No se dibuja: sin fuente libre fechada (${g.huecos.length})`}));
   const ul = el('ul');
-  for (const h of HUECOS_FERRO) ul.append(el('li', {textContent: en ? h.en : h.es}));
+  for (const h of g.huecos) ul.append(el('li', {textContent: en ? h.en : h.es}));
   huecos.append(ul);
   caja.append(cabeza, rango, lista, marcas, el('div', {className: 'ferro-acciones'}, play, todas), estado, huecos);
   return caja;
