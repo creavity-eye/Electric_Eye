@@ -263,6 +263,8 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
   const separar = (v, lista) => {
     const k = 512 * 2 ** v.zoom / 360;
     const r = new Map(lista.map((x) => [x.id, x.lugar]));
+    // `pinesEnSuSitio: true` (lote 3): ningún pin se mueve de su lugar real, aunque se toquen en la vista general.
+    if (cadena.pinesEnSuSitio) return r;
     const usados = [];
     for (const x of lista) {
       const p = pxEn(v, x.lugar);

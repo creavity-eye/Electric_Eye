@@ -65,6 +65,7 @@ for (const c of cadenas) {
     for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
     for (const n of c.nodos) if (n.cifra && !/^\d{4}-\d{2}$|^\d{4}$/.test(n.cifra.fuente.fecha)) fallos.push(`${id}: cifra de ${n.id} sin fecha`);
     for (const f of fuentesDe(c)) if (!doc.includes(f.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])) fallos.push(`${id}: ${f.url} no está en la tabla de verificación`);
+    if (!c.pinesEnSuSitio) fallos.push(`${id}: los pines deben quedarse en su lugar real (pinesEnSuSitio)`);
     for (const fmt of ['16x9', '16x9.en', '9x16']) if (!existsSync(`public/cadenas/portadas/${id}-${fmt}.jpg`)) fallos.push(`${id}: falta portada ${fmt}`);
   }
 }
