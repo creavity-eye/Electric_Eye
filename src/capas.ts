@@ -578,7 +578,7 @@ const PICTOS: Record<string, (c: CanvasRenderingContext2D) => void> = {
 /** Pieza del catálogo → pictograma. */
 const PICTO_DE: Record<string, string> = {
   'fabrica-chips': 'chip', gigafabrica: 'fabrica', 'campus-tecnologico': 'diseno', mina: 'mina', 'terminal-contenedores': 'puerto',
-  'centro-datos': 'datos', silos: 'cultivo', refineria: 'refino', skyline: 'consumo', 'grua-portico': 'puerto',
+  'centro-datos': 'datos', 'plataforma-petrolera': 'refino', petrolero: 'puerto', silos: 'cultivo', refineria: 'refino', skyline: 'consumo', 'grua-portico': 'puerto',
 };
 /** Pictograma de atlas: placa redondeada del color con canto más oscuro, filete claro, icono de línea blanco y pico abajo. */
 const dibujarSimbolo = (color: string, icono: string) => lienzo(LADO_SIMBOLO, LADO_SIMBOLO + 40, (c) => {
