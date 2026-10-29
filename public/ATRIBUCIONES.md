@@ -123,3 +123,4 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 - Estados Unidos 1826–1911: Jeremy Atack, «Historical GIS database of U.S. Railroads» (Vanderbilt), citado como pide el autor.
 - Galitzia y Silesia austriaca 1847–1914: D. Kaim, J. Taczanowski, M. Szwagrzyk y K. Ostafin, Mendeley Data, DOI 10.17632/h2gzf2pggm.3 (CC BY 4.0); reproyectado a WGS84 y renombrado al español.
 - Alta velocidad 1964–2000: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fechas oficiales en docs/ferrocarriles/FUENTES.md §6.
+- Líneas «abiertas» de Japón, Alemania, Francia, Italia y España: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fecha de apertura de Wikidata (CC0).

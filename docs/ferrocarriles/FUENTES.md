@@ -198,3 +198,35 @@ EE. UU. 1917–1963; Rusia/Transiberiano, India y China (ninguna fuente tras 3 b
 lo anterior como 1950 y es no comercial); Canadá (U. Toronto, doi:10.5683/SP2/UCCFVQ, fechado pero CC BY-NC-SA: **no se
 integra**, pendiente de decisión del usuario); América Latina, África y Australia. Detalle de búsquedas:
 `/tmp/claude-0/fuentes-ferro-academico.md` (29-10-2026).
+
+## 11. Subgrupo «Abiertas · precisión por línea, red actual» (aprobado por el usuario el 29-10-2026)
+
+Capas aparte, con **trazo discontinuo** en el mapa y en la leyenda («fecha por línea, trazado actual») y nota visible en el
+panel. Cada rasgo = una línea entera con su **trazado actual** (OpenStreetMap, API `relation/<id>/full.json`, 2026) y el
+**año de apertura de la línea** (Wikidata P1619; si hay varias, la menor = primer tramo). Límites: no enseña aperturas por
+etapas (en 1872 la Tōkaidō sale entera Tokio–Kobe), ni líneas cerradas o desmanteladas, ni trazados antiguos.
+Datos: `/tmp/claude-0/ferro-abiertos-datos` (README con la consulta SPARQL) → `scripts/ferrocarriles/preparar_abiertos.py`.
+
+| Capa (id) | Años | Líneas | Quitados (metro, tranvía, funicular, monorraíl, teleférico) |
+|---|---|---|---|
+| ferro-abierta-japon | 1872–2000 | 395 | 16 |
+| ferro-abierta-alemania | 1837–1998 | 253 | 6 |
+| ferro-abierta-francia | 1840–1999 | 88 | 26 |
+| ferro-abierta-italia | 1839–1999 | 150 | 33 |
+| ferro-abierta-espana | 1854–1995 | 22 | 24 |
+
+Una línea en dos países (Bordeaux–Irún) se cuenta una vez. Licencias: trazado © colaboradores de OpenStreetMap, **ODbL 1.0**
+(atribución en la leyenda, en el pie del vídeo y en public/ATRIBUCIONES.md; los GeoJSON derivados siguen bajo ODbL); fechas
+y nombres de Wikidata, **CC0**. OpenHistoricalMap no se usó (Overpass inaccesible).
+
+Fechas corregidas a mano (Wikidata daba otra):
+- **Línea principal de Kagoshima: 1889** (Wikidata 1872). La Kyushu Railway abrió Mojikō–Hakata–Kumamoto entre 1889 y 1891:
+  D. Free, *Early Japanese Railways 1853–1914*, Tuttle 2008, ISBN 978-4805310069, citado en
+  https://en.wikipedia.org/wiki/Kagoshima_Main_Line (leído el 29-10-2026).
+- **Burdeos–Irún: 1864** (Wikidata 1841, que es solo el ramal Burdeos–La Teste). Bayona–Irún abrió el 21-4-1864:
+  F. y M. Palau, *Le rail en France*, 2004, pp. 8-9; A. Joanne, *Atlas historique et statistique des chemins de fer
+  français*, 1859 (Gallica bpt6k103434s), citados en https://fr.wikipedia.org/wiki/Ligne_de_Bordeaux-Saint-Jean_%C3%A0_Irun (leído el 29-10-2026).
+
+Hueco visible (sin relación OSM o sin fecha en Wikidata; no se dibujan ni como punto en esta tanda): Saint-Étienne–Lyon 1832,
+Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851,
+Turín–Génova 1853, Brennero 1867.

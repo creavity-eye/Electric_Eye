@@ -391,6 +391,9 @@ body { height: calc(100% - var(--franja-salidas)); }
 .ferro-play, .ferro-todas { min-height: 44px; padding: 6px 12px; cursor: pointer; }
 .ferro-play[aria-pressed="true"] { background: var(--acento); color: #fff; }
 .ferro-muestra { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.ferro-muestra.discontinua { background-image: repeating-linear-gradient(90deg, transparent 0 4px, #F3EADC 4px 7px); }
+.ferro-subgrupo { margin: 12px 0 2px; font-size: 13px; font-weight: 700; color: var(--texto, #2B2622); }
+.ferro-nota { margin: 0 0 6px; }
 .ferro-huecos { margin-top: 6px; font-size: 12px; }
 .ferro-huecos summary { cursor: pointer; font-weight: 600; color: #8E2A1E; }
 .ferro-huecos ul { margin: 4px 0 0; padding-left: 18px; color: var(--texto, inherit); line-height: 1.4; }

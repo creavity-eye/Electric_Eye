@@ -30,6 +30,10 @@ export type EntradaCatalogo = {
   fuente_en?: string;
   licencia_en?: string;
   notas_en?: string;
+  /** Trazo discontinuo: datos de menor precisión (Ferrocarriles 1800–2000, fecha por línea sobre la red actual). */
+  trazo?: 'discontinuo';
+  /** Subgrupo dentro del grupo (Ferrocarriles 1800–2000: 'exactas' o 'abiertas'). */
+  subgrupo?: string;
 };
 
 /** Grupos del catálogo, en el orden en que salen en el editor. */
@@ -49,20 +53,23 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 /** Tinta de cada capa del grupo (se distinguen entre sí y del gris de la red actual). */
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
+  'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
 };
 /**
  * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
  * Se enseñan en el panel, debajo de las capas, para que nadie crea que «no había trenes».
  */
 export const HUECOS_FERRO: {es: string; en: string}[] = [
-  {es: 'Gran Bretaña después de 1851: instantáneas 1861/1881 y red 1807–1994 (CAMPOP) de acceso restringido',
-    en: 'Great Britain after 1851: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
-  {es: 'Resto de Europa continental: el SIG europeo de Lleida es de acceso restringido; España 1848–2023 (CC BY) no se pudo descargar',
-    en: 'Rest of continental Europe: the Lleida European GIS is restricted access; Spain 1848–2023 (CC BY) could not be downloaded'},
+  {es: 'Gran Bretaña después de 1851 tramo a tramo: instantáneas 1861/1881 y red 1807–1994 (CAMPOP) de acceso restringido',
+    en: 'Great Britain after 1851 section by section: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
+  {es: 'Europa continental tramo a tramo (salvo Galitzia): el SIG europeo de Lleida es de acceso restringido; España 1848–2023 no se pudo descargar',
+    en: 'Continental Europe section by section (except Galicia): the Lleida European GIS is restricted access; Spain 1848–2023 could not be downloaded'},
+  {es: 'Líneas pioneras desaparecidas o sin trazado en OSM: Saint-Étienne–Lyon 1832, Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turín–Génova 1853, Brennero 1867',
+    en: 'Pioneer lines gone or without an OSM route: Saint-Étienne–Lyon 1832, Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
+  {es: 'Resto de Europa (Bélgica, Países Bajos, Austria, Suiza, Escandinavia, Europa del Este…): sin datos todavía', en: 'Rest of Europe (Belgium, Netherlands, Austria, Switzerland, Scandinavia, Eastern Europe…): no data yet'},
   {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
   {es: 'Rusia y Transiberiano, India, China: ningún SIG libre fechado localizado', en: 'Russia and the Trans-Siberian, India, China: no free dated GIS found'},
-  {es: 'Japón antes de 1950: el dato oficial (MLIT N05) fecha todo lo anterior como 1950', en: 'Japan before 1950: the official data (MLIT N05) dates everything earlier as 1950'},
-  {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; pendiente de decisión', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; decision pending'},
+  {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; no se usa', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; not used'},
   {es: 'América Latina, África y Australia: ningún SIG libre fechado con trazado', en: 'Latin America, Africa and Australia: no free dated GIS with routes'},
 ];
 /** Año que rige las capas del grupo en el instante t: fijo, o avanzando de `anio` a `fin` entre t0 y t1 (vídeo). */
@@ -829,9 +836,10 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
     const anio = p ? anioFerroActual() : ANIO_FERRO_MAX;
     // Un solo título «Ferrocarriles en 1870» para todo el grupo: lo lleva la primera capa visible del grupo.
     const primera = p?.elementos.find((x) => x.tipo === 'capa' && !x.oculto && entradaDe(x.capa)?.grupo === GRUPO_FERRO && capaEnPantalla(x.id))?.id === e.id;
-    return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p),
+    const abierta = c.trazo === 'discontinuo';
+    return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
       // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
-      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(+]/)[0].trim()}`, ancho: 2.8}]};
+      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(+]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
   }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
@@ -1380,7 +1388,17 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.5));
           pintar(map, `${src}-guion`, 'line-opacity', op * p1 * p1);
         }
-        ver(map, `${src}-guion`, via);
+        // Fecha por línea sobre la red actual (Ferrocarriles 1800–2000, fuentes abiertas): trazo discontinuo a todo zoom,
+        // para que no se confunda con los datos exactos por tramo.
+        const discontinuo = c.trazo === 'discontinuo' && !flujo;
+        if (discontinuo) {
+          if (map.getLayer(`${src}-guion`) && map.getLayer(`${src}-guion`)!.minzoom !== 0) map.setLayerZoomRange(`${src}-guion`, 0, 24);
+          pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
+          pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.9));
+          pintar(map, `${src}-guion`, 'line-dasharray', [1.6, 1.4]);
+          pintar(map, `${src}-guion`, 'line-opacity', op * p1 * p1);
+        }
+        ver(map, `${src}-guion`, via || discontinuo);
         if (fluir) {
           anim?.setData({type: 'FeatureCollection', features: guiones(map, p, e, prep, t, p1)});
           pintar(map, `${src}-anim`, 'line-color', tinta);

@@ -1357,7 +1357,21 @@ async function renderCatalogo() {
     if (!items.length) continue;
     ins.append(el('h4', {className: 'grupo-capas', textContent: nombre}));
     if (g === GRUPO_FERRO) ins.append(bloqueFerro(items));
+    let sub = '';
     for (const c of items) {
+      // Ferrocarriles 1800–2000: dos subgrupos con su precisión dicha a la vista (exactas por tramo / abiertas por línea).
+      if (g === GRUPO_FERRO && (c.subgrupo ?? '') !== sub) {
+        sub = c.subgrupo ?? '';
+        const en = enIngles();
+        const abiertas = sub === 'abiertas';
+        ins.append(el('h5', {className: 'ferro-subgrupo', textContent: abiertas
+          ? (en ? 'Open data · line-level dates, current network' : 'Abiertas · precisión por línea, red actual')
+          : (en ? 'Exact · dated section by section' : 'Exactas · fecha tramo a tramo')}));
+        ins.append(el('p', {className: 'ayuda ferro-nota', textContent: abiertas
+          ? (en ? 'Dashed. Each line appears whole, on today’s route, in the year its first section opened: no staged openings, no closed lines. Metros, trams and funiculars left out.'
+            : 'Trazo discontinuo. Cada línea sale entera, con su trazado de hoy, el año en que abrió su primer tramo: sin aperturas por etapas ni líneas cerradas. Sin metros, tranvías ni funiculares.')
+          : (en ? 'Solid line. Each section appears in its own opening year (historical GIS).' : 'Trazo continuo. Cada tramo aparece en su año de apertura (SIG histórico).')}));
+      }
       const activa = p.elementos.some((e) => e.tipo === 'capa' && e.capa === c.id);
       const en = enIngles();
       const l = el('label', {className: 'check capa-catalogo', title: (en ? c.notas_en : undefined) ?? c.notas ?? ''});
@@ -1370,7 +1384,7 @@ async function renderCatalogo() {
       const txt = el('span');
       if (g === GRUPO_FERRO) {
         // Color, años y fuente a la vista (no en un «title» escondido).
-        const muestra = el('i', {className: 'ferro-muestra'});
+        const muestra = el('i', {className: c.trazo === 'discontinuo' ? 'ferro-muestra discontinua' : 'ferro-muestra'});
         muestra.style.background = TINTA_FERRO[c.id] ?? '#34312E';
         muestra.setAttribute('aria-hidden', 'true');
         txt.append(el('b', {}, muestra, en ? c.nombre_en ?? c.nombre : c.nombre),
