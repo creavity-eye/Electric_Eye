@@ -514,8 +514,8 @@ Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804
 | Locomotion No. 1 (1825) | `loco-locomotion-1825` | Reino Unido | Reino Unido | 4 × 1,85 × 4 |
 | Rocket (Stephenson, 1829) | `loco-rocket-1829` | Reino Unido | Reino Unido | 6,6 × 1,9 × 4,6 |
 | Planet (Stephenson, 1830) | `loco-planet-1830` | Reino Unido | Reino Unido | 4,4 × 1,9 × 3,7 |
-| John Bull (1831) | `loco-john-bull-1831` | Estados Unidos | Estados Unidos | 5,9 × 2 × 3,8 |
-| DeWitt Clinton (1831) | `loco-dewitt-clinton-1831` | Estados Unidos | Estados Unidos | 3,6 × 1,9 × 4,5 |
+| John Bull (1831) | `loco-john-bull-1831` | Estados Unidos | Estados Unidos | 8,7 × 2 × 3,8 |
+| DeWitt Clinton (1831) | `loco-dewitt-clinton-1831` | Estados Unidos | Estados Unidos | 6,4 × 2 × 4,5 |
 | Best Friend of Charleston (1830) | `loco-best-friend-1830` | Estados Unidos | Estados Unidos | 4,5 × 1,8 × 4,1 |
 | Adler (Núremberg–Fürth, 1835) | `loco-adler-1835` | Alemania | Alemania | 7,62 × 1,9 × 3,9 |
 | Vagón de carbón «chaldron» (S&DR, 1825) | `vagon-chaldron-1825` | Reino Unido | Reino Unido | 2,7 × 1,45 × 2,2 |

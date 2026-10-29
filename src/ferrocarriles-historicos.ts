@@ -157,7 +157,7 @@ const texArenisca = () => lienzo('arenisca', 512, 512, [1, 1], (c, w, h) => {
   for (let y = 0; y < h; ) {
     const e = 6 + r() * 26;
     const k = 0.7 + r() * 0.35;
-    c.fillStyle = `rgb(${140 * k},${92 * k},${70 * k})`;
+    c.fillStyle = `rgb(${128 * k},${96 * k},${78 * k})`;
     c.fillRect(0, y, w, e);
     y += e;
   }
@@ -600,6 +600,58 @@ const planet = () => {
  * (1,37 m). Tal como se expone: con el avantrén y quitapiedras («pilot») de 1833, cabina de madera, faro, campana,
  * caldera forrada de madera, cúpula y silbato de latón. Proporciones sobre la foto del NMAH (enero de 2009).
  */
+/**
+ * Ténder del John Bull según la réplica del Smithsonian (foto de referencia): plataforma baja de madera sobre 4 ruedas,
+ * barandilla de montantes de hierro, depósito de agua de duelas de madera con aros detrás y la leña apilada delante.
+ * Largo ≈ 3,6 m y alturas medidos sobre la foto (±15 %), tomando de escala las motrices de 4 ft 6 in.
+ */
+const tenderJohnBull = (p: Pieza, y0: number) => {
+  const mad = M.madera('#6B4A2C');
+  const L = 3.6;
+  const r = 0.42;
+  p.caja(mad, 1.7, L, 0.2, [0, y0, r + 0.42]);
+  for (const s of [-1, 1]) {
+    p.caja(M.hierro(), 0.1, L, 0.26, [s * 0.8, y0, r + 0.2]);
+    for (const e of [-1, 1]) p.rueda(M.hierro(), M.hierroClaro(), r, [s * 0.74, y0 + e * 1.1, r], 10, 0.1);
+    for (let k = 0; k <= 6; k++) p.barra(M.hierro(), [s * 0.82, y0 - L / 2 + 0.1 + (k * (L - 0.2)) / 6, r + 0.52], [s * 0.82, y0 - L / 2 + 0.1 + (k * (L - 0.2)) / 6, r + 1.55], 0.022);
+    p.barra(M.hierro(), [s * 0.82, y0 - L / 2 + 0.1, r + 1.55], [s * 0.82, y0 + L / 2 - 0.1, r + 1.55], 0.022);
+  }
+  // Depósito de agua de duelas (dos barricas grandes, una por lado) con sus aros.
+  for (const s of [-1, 1]) {
+    p.torno(M.madera('#8A5A33'), [[0.36, 0], [0.42, 0.4], [0.36, 0.8]], [s * 0.4, y0 - 1.15, r + 0.52]);
+    for (const z of [0.12, 0.4, 0.68]) p.cil(M.hierro(), 0.405 - Math.abs(z - 0.4) * 0.15, 0.04, [s * 0.4, y0 - 1.15, r + 0.52 + z], 'z', 24);
+  }
+  // Leña: troncos cortos apilados a lo largo.
+  const az = azar(17);
+  for (let f = 0; f < 4; f++) for (let i = 0; i < 9 - f; i++)
+    p.cil(M.madera(az() < 0.5 ? '#7A5534' : '#5E4128'), 0.08, 1.9, [-0.62 + (i + f * 0.5) * 0.155, y0 + 0.45 + (az() - 0.5) * 0.1, r + 0.6 + f * 0.14], 'y', 8);
+  p.caja(M.hierro(), 0.3, 0.4, 0.12, [0, y0 + L / 2 + 0.15, r + 0.35]);
+};
+/**
+ * Ténder del DeWitt Clinton según la réplica del Henry Ford (foto de referencia): bastidor de madera pintado de amarillo con
+ * el tablero del nombre, dos barricas de agua de pie, techo plano de madera sobre montantes y 4 ruedas de radios algo menores
+ * que las motrices. Medidas sobre la foto (±15 %), con las ruedas de 4 ft 6 in de la locomotora como escala.
+ */
+const tenderDeWitt = (p: Pieza, y0: number) => {
+  const amar = M.pintura('#D8B95A', 0.6);
+  const mad = M.madera('#7A5A36');
+  const L = 2.9;
+  const r = 0.5;
+  p.caja(amar, 1.8, L, 0.42, [0, y0, r + 0.55]);
+  p.caja(mad, 1.84, L + 0.04, 0.06, [0, y0, r + 0.79]);
+  for (const s of [-1, 1]) {
+    p.caja(M.pintura('#E6D79A', 0.6), 0.02, L * 0.7, 0.24, [s * 0.91, y0, r + 0.55]);
+    for (const e of [-1, 1]) p.rueda(M.hierro(), M.hierroClaro(), r, [s * 0.8, y0 + e * 0.95, r], 12, 0.1);
+    for (const e of [-1, 0, 1]) p.barra(M.hierro(), [s * 0.86, y0 + e * (L / 2 - 0.08), r + 0.82], [s * 0.86, y0 + e * (L / 2 - 0.08), r + 2.35], 0.025);
+  }
+  p.caja(mad, 2.0, L + 0.2, 0.08, [0, y0, r + 2.4]);
+  p.caja(M.pintura('#C9A64A', 0.6), 2.04, L + 0.24, 0.1, [0, y0, r + 2.33]);
+  for (const e of [-1, 1]) {
+    p.torno(M.madera('#3A332C'), [[0.34, 0], [0.4, 0.45], [0.34, 0.9]], [0, y0 + e * 0.75, r + 0.82]);
+    for (const z of [0.12, 0.3, 0.6, 0.78]) p.cil(M.hierro(), 0.39 - Math.abs(z - 0.45) * 0.15, 0.035, [0, y0 + e * 0.75, r + 0.82 + z], 'z', 24);
+  }
+};
+
 const johnBull = () => {
   const p = new Pieza();
   const h = M.hierro();
@@ -631,7 +683,8 @@ const johnBull = () => {
   for (const s of [-1, 1]) for (const e of [-1, 1]) p.barra(M.madera('#7B5A36'), [s * 0.75, -0.95 + e * 0.5, 1.9], [s * 0.75, -0.95 + e * 0.5, 3.05], 0.04);
   p.caja(M.madera('#3E3A35'), 1.8, 1.3, 0.06, [0, -0.95, 3.08]);
   for (const s of [-1, 1]) p.barra(h, [s * 0.75, 1.5, 0.8], [s * 0.75, 0.4, 1.35], 0.1, 14);
-  return p.grupo(5.9, {tipo: 'locomotora'});
+  tenderJohnBull(p, -3.95);
+  return p.grupo(8.7, {tipo: 'locomotora'});
 };
 
 /**
@@ -661,7 +714,8 @@ const dewittClinton = () => {
     p.barra(M.hierroClaro(), [s * 0.66, 0.45, 0.95], [s * 0.9, 0.75 - 0.25, rr], 0.03);
   }
   p.caja(M.madera('#6E4B2D'), 1.4, 0.8, 0.06, [0, -1.25, 0.95]);
-  return p.grupo(3.6, {tipo: 'locomotora'});
+  tenderDeWitt(p, -3.25);
+  return p.grupo(6.4, {tipo: 'locomotora'});
 };
 
 /**
@@ -900,29 +954,51 @@ const goltzsch = () => {
   const lad = M.ladrillo();
   const piedra = M.silleria([190, 182, 165], 33);
   const L = 574;
-  const pisos = [[0, 22, 26], [22, 20, 26], [40, 19, 29], [59, 19, 29]] as const; // [base, alto, n arcos]
-  pisos.forEach(([base, alto, n], k) => {
-    const largo = L * (0.6 + 0.4 * (k / 3));
-    const paso = largo / n;
-    const luz = paso * 0.6;
-    // Pisos 1 y 2: hueco central sobre el río, cubierto por el gran arco (abajo).
-    const hueco = (y: number) => k < 2 && Math.abs(y) < 17;
-    for (let i = 0; i <= n; i++) {
-      const y = -largo / 2 + i * paso;
-      if (!hueco(y)) p.caja(lad, 9 - k * 0.6, paso - luz, alto, [0, y, base + alto / 2], [0, 0, 0], 3);
-    }
+  const Hd = 78;
+  // Esquema medido sobre la foto: pilas macizas continuas de arriba abajo a paso constante; cada piso tiene un arco de
+  // medio punto entre pilas; los pisos bajos solo existen donde el valle es hondo. Las pilas engordan hacia abajo.
+  const n = 29;
+  const paso = L / n;
+  const luz = paso * 0.66;
+  const pisos = [0, 23, 43, 61, Hd - 1.5]; // cotas de los arranques de cada piso (4 pisos)
+  const suelo = (y: number) => Hd * Math.min(1, Math.pow(Math.max(0, Math.abs(y) / (L / 2) - 0.08) / 0.92, 2.6)) * 0.98;
+  const grueso = (k: number) => 9 + (3 - k) * 1.6;
+  for (let k = 0; k < 4; k++) {
+    const za = pisos[k];
+    const zb = pisos[k + 1];
+    const alto = zb - za;
     for (let i = 0; i < n; i++) {
-      const y = -largo / 2 + paso / 2 + i * paso;
-      if (!hueco(y)) p.add(lad, timpano(luz, luz / 2, luz / 2 + 2, 9 - k * 0.6, paso), [0, y, base + alto - luz / 2 - 2]);
+      const y = -L / 2 + paso / 2 + i * paso;
+      const central = k < 2 && Math.abs(y) < paso;
+      if (suelo(y) > zb - 3 || central) continue;
+      // Pila (mitad a cada lado del vano) y tímpano con el arco de medio punto que la une a la siguiente.
+      const base = Math.max(za, suelo(y) - 2);
+      const zArr = zb - luz / 2 - 1.6;
+      if (zArr > base) for (const e of [-1, 1])
+        p.caja(lad, grueso(k), (paso - luz) / 2, zArr - base, [0, y + e * (luz / 2 + (paso - luz) / 4), (base + zArr) / 2], [0, 0, 0], 3);
+      p.add(lad, timpano(luz, luz / 2, zb - Math.max(zArr, base), grueso(k), paso), [0, y, Math.max(zArr, base)]);
+      p.add(piedra, bovedaAbierta(luz, luz / 2, 0.7, grueso(k) + 0.2), [0, y, Math.max(zArr, base)]);
     }
-    p.caja(piedra, 9.6 - k * 0.6, largo, 0.5, [0, 0, base + alto], [0, 0, 0], 2);
-  });
-  // Gran arco central de dos pisos sobre el Göltzsch (esquema: luz y flecha medidas sobre la foto, aprox.).
-  for (const s of [-1, 1]) p.caja(lad, 9, 6, 26, [0, s * 20, 13], [0, 0, 0], 3);
-  p.add(piedra, bovedaAbierta(34, 17, 1.4, 9), [0, 0, 24]);
-  p.add(lad, timpano(34, 17, 18, 9, 40), [0, 0, 24]);
-  p.caja(M.balasto(), 9, L, 0.5, [0, 0, 78]);
-  for (const s of [-1, 1]) p.caja(piedra, 0.5, L, 1.1, [s * 4.6, 0, 78.8], [0, 0, 0], 2);
+    p.caja(piedra, grueso(k) + 0.8, L * Math.min(1, 0.35 + 0.65 * (k / 3)) , 0.9, [0, 0, zb], [0, 0, 0], 2);
+  }
+  // Gran arco central de dos pisos sobre el Göltzsch (luz y flecha medidas sobre la foto, aprox.).
+  const lc = paso * 1.6;
+  for (const s of [-1, 1]) p.caja(lad, grueso(0), paso * 0.2 + (2 * paso - lc) / 2, 30, [0, s * (lc / 2 + (paso * 0.2 + (2 * paso - lc) / 2) / 2), 15], [0, 0, 0], 3);
+  p.add(lad, timpano(lc, lc / 2, pisos[2] - 30, grueso(1), 2 * paso), [0, 0, 30]);
+  p.add(piedra, bovedaAbierta(lc, lc / 2, 1.2, grueso(1) + 0.3), [0, 0, 30]);
+  // Tablero y pretiles.
+  p.caja(M.balasto(), 9, L, 0.5, [0, 0, Hd]);
+  for (const s of [-1, 1]) p.caja(piedra, 0.5, L, 1.1, [s * 4.6, 0, Hd + 0.8], [0, 0, 0], 2);
+  // Valle: ladera de prado en V bajo el puente (malla de alturas).
+  const nx = 12;
+  const ny = 60;
+  const g = new THREE.PlaneGeometry(70, L + 40, nx, ny);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.min(Hd - 2, suelo(pos.getY(i))) - 2.5 - Math.abs(pos.getX(i)) * 0.02);
+  g.computeVertexNormals();
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 12, uv.getY(i) * 30);
+  p.add(M.hierba(), g);
   return p.grupo(L, {tipo: 'puente'});
 };
 
@@ -934,16 +1010,55 @@ const goltzsch = () => {
 const oliveMount = () => {
   const p = new Pieza();
   const L = 60;
-  for (const s of [-1, 1]) {
-    p.caja(M.arenisca(), 6, L, 21, [s * 9, 0, 10.5], [0, 0, 0], 8);
-    p.caja(M.hierba(), 14, L, 0.3, [s * 13, 0, 21.15]);
-    // Pared de roca viva: bancos de arenisca que sobresalen de forma irregular (estratos horizontales).
+  const D = 21;
+  // Paredes de roca viva: malla de alturas casi vertical con relieve de bancos (estratos horizontales), entrantes y
+  // salientes irregulares; nada de bloques ni ladrillos. Ancho al fondo ≈ 12 m (vía doble).
+  const pared = (s: number) => {
     const r = azar(s > 0 ? 7 : 13);
-    for (let z = 0.8; z < 20.5; z += 1.1 + r() * 1.4) for (let y = -L / 2; y < L / 2; y += 3 + r() * 6) {
-      const l = 2 + r() * 7;
-      p.caja(M.arenisca(), 0.3 + r() * 0.6, l, 0.6 + r() * 1.2, [s * (6 - r() * 0.3), y + l / 2, z], [0, 0, (r() - 0.5) * 0.04], 3);
+    const ny = 90;
+    const nz = 60;
+    const bancos = Array.from({length: 40}, () => r());
+    const bultos = Array.from({length: 26}, () => [r() * L - L / 2, r() * D, 1.5 + r() * 5, 0.3 + r() * 0.8] as const);
+    const g = new THREE.PlaneGeometry(L, D, ny, nz);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getX(i);
+      const z = pos.getY(i) + D / 2;
+      const b = bancos[Math.min(39, Math.floor((z / D) * 40))];
+      let dx = (b - 0.5) * 0.55 + Math.sin(y * 0.9 + z * 0.4) * 0.12 + Math.sin(y * 2.7 - z * 1.3) * 0.06 + (r() - 0.5) * 0.12;
+      for (const [by, bz, br, bh] of bultos) {
+        const d2 = ((y - by) ** 2 + ((z - bz) * 1.8) ** 2) / (br * br);
+        if (d2 < 1) dx += bh * (1 - d2);
+      }
+      // Ligero talud: 0,25 m de vuelta por cada 21 m y un borde superior roto que se redondea.
+      const x = 6 + z * 0.012 + dx - (z > D - 1.2 ? (z - (D - 1.2)) * 0.8 : 0);
+      pos.setXYZ(i, s * x, y, z);
     }
-  }
+    if (s > 0) g.index!.array.reverse();
+    g.computeVertexNormals();
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (L / 12), uv.getY(i) * (D / 12));
+    p.add(M.arenisca(), g);
+    // Borde de arriba: tierra con hierba seca y matorral (la foto es de febrero: zarzas pardas y algo de verde).
+    const t = new THREE.PlaneGeometry(10, L, 10, 30);
+    const tp = t.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < tp.count; i++) tp.setXYZ(i, s * (6.2 + tp.getX(i) + 5), tp.getY(i), D - 0.3 + (r() - 0.3) * 0.5 + (tp.getX(i) + 5) * 0.08);
+    if (s < 0) t.index!.array.reverse();
+    t.computeVertexNormals();
+    p.add(M.pintura('#6A6444', 1), t);
+    for (let i = 0; i < 110; i++) {
+      const enPared = i < 80;
+      const z = enPared ? 1 + r() * (D - 2) : D;
+      const rr = enPared ? 0.15 + r() * 0.35 : 0.4 + r() * 0.7;
+      const g2 = new THREE.DodecahedronGeometry(rr, 1);
+      g2.scale(enPared ? 0.3 : 1, 1.5, enPared ? 0.7 : 0.9);
+      p.add(r() < 0.4 ? M.pintura('#4C5129', 1) : M.pintura('#5E4433', 1), g2,
+        [s * (enPared ? 6.1 + r() * 0.5 : 6.4 + r() * 6), -L / 2 + r() * L, z + (enPared ? 0 : rr * 0.4)]);
+    }
+  };
+  pared(1);
+  pared(-1);
+  // Fondo: balasto y vía doble de 1830 (carril sobre dados de piedra).
   p.caja(M.balasto(), 12, L, 0.25, [0, 0, -0.12]);
   for (const x of [-2.4, 2.4]) for (const s of [-1, 1]) p.caja(M.hierroClaro(), 0.055, L, 0.15, [x + s * 0.7175, 0, 0.08]);
   for (let y = -L / 2 + 0.45; y < L / 2; y += 0.91) for (const x of [-2.4, 2.4]) for (const s of [-1, 1])
@@ -1196,17 +1311,17 @@ const shinkansen0 = () => {
     // Faldón azul que sube en el morro, y franja azul de ventanas (que termina en el parabrisas).
     c.fillStyle = azul;
     c.beginPath();
-    c.moveTo(0, Z(1.28));
-    c.lineTo(X(21.6), Z(1.28));
-    c.bezierCurveTo(X(23.4), Z(1.3), X(24.5), Z(1.45), X(25.2), Z(1.55));
+    c.moveTo(0, Z(1.5));
+    c.lineTo(X(21.6), Z(1.5));
+    c.bezierCurveTo(X(23.4), Z(1.52), X(24.5), Z(1.62), X(25.3), Z(1.7));
     c.lineTo(X(25.2), h);
     c.lineTo(0, h);
     c.fill();
-    c.fillRect(0, Z(2.95), X(21.0), Z(2.12) - Z(2.95));
+    c.fillRect(0, Z(2.95), X(21.0), Z(2.02) - Z(2.95));
     c.beginPath();
     c.moveTo(X(20.9), Z(2.95));
     c.bezierCurveTo(X(21.6), Z(2.95), X(22.1), Z(2.6), X(22.6), Z(2.12));
-    c.lineTo(X(20.9), Z(2.12));
+    c.lineTo(X(20.9), Z(2.02));
     c.fill();
     // Ventanas de viajeros (una por fila de asientos) en los dos coches; puertas en los extremos.
     for (const [a, b] of [[-24.0, -2.0], [1.9, 19.8]]) for (let y = a; y < b; y += 1.04) ventana(c, X(y), Z(2.84), X(y + 0.62) - X(y), Z(2.24) - Z(2.84), 5, '#0E2350');
@@ -1221,7 +1336,7 @@ const shinkansen0 = () => {
     // Juntas de chapa y canalón del techo.
     for (let y = -25; y < 25; y += 2.5) junta(c, X(y), Z(3.6), X(y), Z(3.15), 0.15);
     junta(c, 0, Z(3.32), X(21.2), Z(3.32), 0.35, 2);
-    junta(c, 0, Z(1.36), X(21.5), Z(1.36), 0.4, 2);
+    junta(c, 0, Z(1.58), X(21.5), Z(1.58), 0.4, 2);
   };
   const lib = librea('serie0', y0, L, H, pinta, 0.28, 0.05);
   // Coche de cabeza (morro al frente, +y).
@@ -1231,11 +1346,12 @@ const shinkansen0 = () => {
     {y: 18.0, w: 1.69, h: 3.36, z0: 0.62, n: 5.5},
     {y: 20.2, w: 1.67, h: 3.3, z0: 0.62, n: 5},
     {y: 21.8, w: 1.6, h: 3.05, z0: 0.64, n: 4},
-    {y: 23.0, w: 1.5, h: 2.55, z0: 0.66, n: 3.3},
-    {y: 24.0, w: 1.36, h: 2.05, z0: 0.68, n: 2.9},
-    {y: 24.7, w: 1.08, h: 1.5, z0: 0.74, n: 2.5},
-    {y: 25.1, w: 0.6, h: 0.85, z0: 1.0, n: 2.2},
-    {y: 25.22, w: 0.1, h: 0.15, z0: 1.35, n: 2},
+    {y: 23.0, w: 1.55, h: 2.7, z0: 0.65, n: 3.4},
+    {y: 24.0, w: 1.46, h: 2.3, z0: 0.66, n: 3.0},
+    {y: 24.7, w: 1.3, h: 1.9, z0: 0.7, n: 2.6},
+    {y: 25.05, w: 1.0, h: 1.45, z0: 0.82, n: 2.3},
+    {y: 25.22, w: 0.55, h: 0.85, z0: 1.05, n: 2},
+    {y: 25.28, w: 0.1, h: 0.15, z0: 1.4, n: 2},
   ], y0, L, H, 10));
   // Coche intermedio.
   p.add(lib, casco([
@@ -1246,10 +1362,10 @@ const shinkansen0 = () => {
   ], y0, L, H, 4));
   fuelle(p, -0.2, 0.9, 2.9, 2.7);
   // Faro-cúpula del morro (la «nariz» translúcida), faros, rejilla y enganche bajo la tapa.
-  p.add(Mx.porcelana(), new THREE.SphereGeometry(0.2, 24, 16), [0, 25.2, 1.42]);
+  p.add(Mx.porcelana(), new THREE.SphereGeometry(0.24, 24, 16), [0, 25.22, 1.47]);
   for (const s of [-1, 1]) {
-    p.cil(Mx.cromo(), 0.13, 0.08, [s * 0.82, 24.7, 1.5], 'y', 20);
-    p.cil(Mx.faro(), 0.1, 0.09, [s * 0.82, 24.73, 1.5], 'y', 20);
+    p.cil(Mx.cromo(), 0.13, 0.08, [s * 0.78, 24.95, 1.55], 'y', 20);
+    p.cil(Mx.faro(), 0.1, 0.09, [s * 0.78, 24.98, 1.55], 'y', 20);
   }
   p.caja(Mx.negro(), 0.9, 0.3, 0.08, [0, 24.55, 1.05]);
   // Bogies, faldones bajo el bastidor y equipos.
@@ -1274,47 +1390,63 @@ const tgvSudEst = () => {
   const y0 = -18.9;
   const L = 41.15;
   const H = 4.2;
-  const naranja = '#E2611C';
+  const naranja = '#E8641E';
+  const gris = '#A9ACAF';
   const pinta: Pinta = (c, X, Z, w, h) => {
     c.fillStyle = naranja;
     c.fillRect(0, 0, w, h);
-    c.fillStyle = '#A7AAAD';
-    c.fillRect(0, 0, w, Z(3.62));
-    // Franja gris oscura de ventanas (remolque) y franja blanca baja.
-    c.fillStyle = '#56595D';
-    c.fillRect(X(-18.6), Z(3.05), X(-0.3) - X(-18.6), Z(2.15) - Z(3.05));
-    c.fillStyle = '#F2F2EE';
-    c.fillRect(0, Z(1.62), X(18.6), Z(1.38) - Z(1.62));
+    // Techo gris que en la cabeza motriz baja hasta el parabrisas (capota de la cabina).
+    c.fillStyle = gris;
+    c.fillRect(0, 0, w, Z(3.6));
     c.beginPath();
-    c.moveTo(X(18.6), Z(1.62));
-    c.bezierCurveTo(X(20.2), Z(1.62), X(21.4), Z(1.5), X(22.3), Z(1.45));
-    c.lineTo(X(22.3), Z(1.3));
-    c.bezierCurveTo(X(21.4), Z(1.35), X(20.2), Z(1.38), X(18.6), Z(1.38));
+    c.moveTo(X(15.6), Z(3.6));
+    c.bezierCurveTo(X(17.0), Z(3.62), X(17.6), Z(3.5), X(18.1), Z(3.38));
+    c.lineTo(X(22.4), Z(3.38));
+    c.lineTo(X(22.4), 0);
+    c.lineTo(X(15.6), 0);
     c.fill();
-    for (let y = -18.0; y < -1.2; y += 1.15) ventana(c, X(y), Z(2.95), X(y + 0.85) - X(y), Z(2.25) - Z(2.95), 7, '#2B2D30');
-    // Cabeza motriz: rejillas laterales, puertas de cabina, ventana lateral, parabrisas.
-    for (let y = 2.5; y < 14.5; y += 0.09) junta(c, X(y), Z(3.15), X(y), Z(2.35), 0.35, 1.2);
+    // Remolque: panel blanco con la banda continua de ventanillas oscuras, como en la foto de 1987.
+    c.fillStyle = '#ECEBE6';
+    c.fillRect(X(-18.8), Z(3.1), X(-0.25) - X(-18.8), Z(1.55) - Z(3.1));
+    c.fillStyle = '#2A2C2F';
+    c.fillRect(X(-18.8), Z(2.98), X(-0.25) - X(-18.8), Z(2.22) - Z(2.98));
+    for (let y = -18.1; y < -1.2; y += 1.15) ventana(c, X(y), Z(2.92), X(y + 0.95) - X(y), Z(2.28) - Z(2.92), 5, '#1C1E20');
+    // Cabeza motriz: franja blanca baja que da la vuelta al frontal.
+    c.fillStyle = '#F2F2EE';
+    c.fillRect(0, Z(1.62), X(22.4), Z(1.36) - Z(1.62));
+    for (let y = 2.5; y < 14.5; y += 0.09) junta(c, X(y), Z(3.15), X(y), Z(2.35), 0.3, 1.2);
     c.strokeStyle = 'rgba(20,20,20,0.5)';
     c.lineWidth = 2;
     c.strokeRect(X(2.4), Z(3.18), X(14.6) - X(2.4), Z(2.32) - Z(3.18));
-    for (const y of [15.5, 0.3]) { junta(c, X(y), Z(3.5), X(y), Z(1.2), 0.6, 2); junta(c, X(y + 0.75), Z(3.5), X(y + 0.75), Z(1.2), 0.6, 2); }
-    ventana(c, X(16.6), Z(3.35), X(17.7) - X(16.6), Z(2.75) - Z(3.35), 8);
-    ventana(c, X(18.05), Z(3.4), X(19.7) - X(18.05), Z(2.7) - Z(3.4), 10);
-    junta(c, 0, Z(3.62), w, Z(3.62), 0.5, 2);
+    for (const y of [15.3, 0.3]) { junta(c, X(y), Z(3.5), X(y), Z(1.2), 0.6, 2); junta(c, X(y + 0.75), Z(3.5), X(y + 0.75), Z(1.2), 0.6, 2); }
+    ventana(c, X(16.3), Z(3.3), X(17.3) - X(16.3), Z(2.7) - Z(3.3), 8);
+    // Parabrisas: gran trapecio oscuro sobre la cuña (de 18,2 a 20,3 m del morro), envuelve a los lados.
+    c.fillStyle = '#16191C';
+    c.beginPath();
+    c.moveTo(X(17.75), Z(3.3));
+    c.lineTo(X(18.6), Z(3.3));
+    c.lineTo(X(20.45), Z(2.42));
+    c.lineTo(X(20.1), Z(2.3));
+    c.lineTo(X(17.75), Z(2.62));
+    c.fill();
+    c.fillStyle = 'rgba(140,165,185,0.35)';
+    c.fillRect(X(18.0), Z(3.25), X(18.7) - X(18.0), Z(3.05) - Z(3.25));
+    junta(c, 0, Z(3.6), X(15.6), Z(3.6), 0.5, 2);
     junta(c, 0, Z(1.2), w, Z(1.2), 0.5, 2);
   };
-  const lib = librea('tgvpse', y0, L, H, pinta, 0.32, 0.08);
+  const lib = librea('tgvpse2', y0, L, H, pinta, 0.32, 0.08);
+  // Cabeza motriz: caja recta y cuña corta y ancha (morro romo con faros bajos), medida sobre la foto.
   p.add(lib, casco([
     {y: 0.0, w: 1.35, h: 2.95, z0: 1.0, n: 5},
     {y: 0.2, w: 1.405, h: 3.1, z0: 0.95, n: 6},
-    {y: 15.8, w: 1.405, h: 3.1, z0: 0.95, n: 6},
-    {y: 17.2, w: 1.4, h: 3.0, z0: 0.96, n: 5},
-    {y: 18.5, w: 1.38, h: 2.6, z0: 0.98, n: 4},
-    {y: 19.8, w: 1.37, h: 2.0, z0: 0.97, n: 3.8},
-    {y: 21.2, w: 1.32, h: 1.4, z0: 0.95, n: 3.6},
-    {y: 21.95, w: 1.2, h: 1.08, z0: 0.95, n: 3.4},
-    {y: 22.22, w: 0.9, h: 0.8, z0: 1.0, n: 2.8},
-    {y: 22.3, w: 0.2, h: 0.2, z0: 1.3, n: 2},
+    {y: 16.6, w: 1.405, h: 3.1, z0: 0.95, n: 6},
+    {y: 17.8, w: 1.4, h: 2.9, z0: 0.96, n: 5.5},
+    {y: 19.2, w: 1.39, h: 2.25, z0: 0.97, n: 5},
+    {y: 20.4, w: 1.37, h: 1.6, z0: 0.97, n: 4.6},
+    {y: 21.4, w: 1.32, h: 1.12, z0: 0.97, n: 4.2},
+    {y: 21.95, w: 1.2, h: 0.92, z0: 0.98, n: 3.6},
+    {y: 22.25, w: 0.95, h: 0.7, z0: 1.03, n: 3},
+    {y: 22.35, w: 0.3, h: 0.25, z0: 1.25, n: 2},
   ], y0, L, H, 10));
   p.add(lib, casco([
     {y: -18.9, w: 1.3, h: 2.9, z0: 1.05, n: 5},
@@ -1323,15 +1455,13 @@ const tgvSudEst = () => {
     {y: -0.35, w: 1.3, h: 2.9, z0: 1.05, n: 5},
   ], y0, L, H, 4));
   fuelle(p, -0.18, 1.1, 2.6, 2.5);
-  // Frontal: faros con su cerco, rejilla central, quitapiedras y enganche bajo tapa.
   for (const s of [-1, 1]) {
-    p.caja(Mx.cromo(), 0.42, 0.05, 0.16, [s * 0.55, 21.9, 1.42], [0, 0, -s * 0.12]);
-    p.caja(Mx.faro(), 0.36, 0.06, 0.11, [s * 0.55, 21.92, 1.42], [0, 0, -s * 0.12]);
+    p.caja(Mx.cromo(), 0.36, 0.06, 0.14, [s * 0.62, 21.98, 1.66], [0, 0, -s * 0.15]);
+    p.caja(Mx.faro(), 0.3, 0.07, 0.09, [s * 0.62, 22.0, 1.66], [0, 0, -s * 0.15]);
   }
-  for (let k = 0; k < 6; k++) p.caja(Mx.negro(), 0.32, 0.05, 0.02, [0, 22.0, 1.33 + k * 0.035]);
+  for (let k = 0; k < 6; k++) p.caja(Mx.negro(), 0.4, 0.05, 0.02, [0, 22.18, 1.2 + k * 0.035]);
   p.caja(Mx.negro(), 1.6, 0.4, 0.45, [0, 21.6, 0.65]);
   p.caja(Mx.gris('#3A3C3F'), 2.2, 0.15, 0.3, [0, 21.9, 0.5], [0.4, 0, 0]);
-  // Bogies motores de la cabeza, bogie Jacobs entre cabeza y remolque, y el del extremo del remolque.
   for (const [yb, base] of [[3.3, 3.0], [17.3, 3.0], [-0.2, 3.0], [-17.0, 3.0]] as const) bogie(p, yb, base, 0.46);
   for (let y = 5.5; y < 14.8; y += 1.2) p.caja(Mx.gris('#45484B'), 2.4, 1.0, 0.5, [0, y, 0.75]);
   pantografo(p, 12.2, 4.05, -1, 1.35);
@@ -1352,51 +1482,61 @@ const fuxing = () => {
   const rojo = '#C8102E';
   const pinta: Pinta = (c, X, Z, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#E7E9EB');
-    g.addColorStop(0.5, '#D3D6D9');
-    g.addColorStop(1, '#B9BDC1');
+    g.addColorStop(0, '#E9EBED');
+    g.addColorStop(0.45, '#D2D5D8');
+    g.addColorStop(1, '#AEB2B6');
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#2C3034';
-    c.fillRect(0, Z(1.05), w, h);
-    // Franja de ventanas gris oscura y franja roja con su filete dorado.
-    c.fillStyle = '#4A5056';
-    c.fillRect(0, Z(2.95), X(20.5), Z(2.25) - Z(2.95));
-    for (const [a, b] of [[-24.4, -1.6], [1.8, 19.6]]) for (let y = a; y < b; y += 1.05) ventana(c, X(y), Z(2.9), X(y + 0.75) - X(y), Z(2.3) - Z(2.9), 8, '#1E2226');
+    c.fillRect(0, Z(1.02), w, h);
+    // Banda de ventanillas gris oscura continua.
+    c.fillStyle = '#3A4046';
+    c.fillRect(0, Z(2.98), X(19.2), Z(2.2) - Z(2.98));
+    for (const [a, b] of [[-24.4, -1.6], [1.8, 18.6]]) for (let y = a; y < b; y += 1.05) ventana(c, X(y), Z(2.92), X(y + 0.8) - X(y), Z(2.26) - Z(2.92), 8, '#1A1D21');
+    // Franja roja baja que en el coche de cabeza se ensancha y sube en curva hasta el parabrisas, y lo bordea hasta la nariz.
     c.fillStyle = rojo;
     c.beginPath();
-    c.moveTo(0, Z(1.75));
-    c.lineTo(X(18), Z(1.75));
-    c.bezierCurveTo(X(22), Z(1.75), X(24.5), Z(2.4), X(27.0), Z(1.75));
-    c.lineTo(X(27.4), Z(1.5));
-    c.bezierCurveTo(X(24.5), Z(2.05), X(22), Z(1.55), X(18), Z(1.55));
-    c.lineTo(0, Z(1.55));
+    c.moveTo(0, Z(1.86));
+    c.lineTo(X(15.5), Z(1.86));
+    c.bezierCurveTo(X(18.0), Z(1.9), X(19.0), Z(2.4), X(19.6), Z(3.1));
+    c.bezierCurveTo(X(21.5), Z(3.05), X(23.6), Z(2.6), X(25.4), Z(1.95));
+    c.lineTo(X(25.25), Z(1.75));
+    c.bezierCurveTo(X(23.4), Z(2.3), X(21.6), Z(2.62), X(20.1), Z(2.62));
+    c.bezierCurveTo(X(19.6), Z(2.2), X(18.6), Z(1.66), X(16.5), Z(1.66));
+    c.lineTo(0, Z(1.66));
     c.fill();
-    c.fillStyle = '#C9A44A';
-    c.fillRect(0, Z(1.53), X(18), 3);
-    // Parabrisas envolvente con su remate negro que corre hacia atrás.
-    c.fillStyle = '#15191D';
+    // Parabrisas grande negro dentro del filete rojo.
+    c.fillStyle = '#121518';
     c.beginPath();
-    c.moveTo(X(20.0), Z(3.0));
-    c.bezierCurveTo(X(21.5), Z(3.15), X(23.5), Z(2.95), X(24.6), Z(2.35));
-    c.lineTo(X(24.2), Z(2.1));
-    c.bezierCurveTo(X(22.8), Z(2.5), X(21.4), Z(2.45), X(20.0), Z(2.3));
+    c.moveTo(X(19.9), Z(3.4));
+    c.bezierCurveTo(X(21.6), Z(3.35), X(23.6), Z(2.95), X(24.9), Z(2.25));
+    c.lineTo(X(24.5), Z(2.08));
+    c.bezierCurveTo(X(23.2), Z(2.5), X(21.6), Z(2.75), X(20.3), Z(2.78));
     c.fill();
-    for (const yd of [-24.95, -1.25, 0.35, 20.0]) { junta(c, X(yd), Z(3.2), X(yd), Z(1.1), 0.55, 2); junta(c, X(yd + 0.85), Z(3.2), X(yd + 0.85), Z(1.1), 0.55, 2); }
-    junta(c, 0, Z(3.35), X(19.5), Z(3.35), 0.25, 2);
+    c.fillStyle = 'rgba(150,170,190,0.3)';
+    c.beginPath();
+    c.moveTo(X(20.3), Z(3.32));
+    c.bezierCurveTo(X(21.6), Z(3.28), X(22.8), Z(3.1), X(23.4), Z(2.9));
+    c.lineTo(X(23.2), Z(2.82));
+    c.bezierCurveTo(X(22.4), Z(3.0), X(21.4), Z(3.12), X(20.4), Z(3.15));
+    c.fill();
+    for (const yd of [-24.95, -1.25, 0.35, 18.6]) { junta(c, X(yd), Z(3.2), X(yd), Z(1.1), 0.55, 2); junta(c, X(yd + 0.85), Z(3.2), X(yd + 0.85), Z(1.1), 0.55, 2); }
+    junta(c, 0, Z(3.35), X(18.5), Z(3.35), 0.25, 2);
   };
-  const lib = librea('cr400af', y0, L, H, pinta, 0.22, 0.45);
+  const lib = librea('cr400af2', y0, L, H, pinta, 0.2, 0.5);
+  // Morro largo de «delfín»: el techo baja suave desde 14 m del extremo hasta la nariz baja y redonda (medido sobre la foto).
   p.add(lib, casco([
     {y: 0.0, w: 1.6, h: 3.1, z0: 0.95, n: 5},
     {y: 0.2, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
-    {y: 15.0, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
-    {y: 18.0, w: 1.67, h: 3.08, z0: 0.9, n: 4.8},
-    {y: 20.5, w: 1.6, h: 2.75, z0: 0.92, n: 3.8},
-    {y: 22.6, w: 1.42, h: 2.05, z0: 0.94, n: 3.1},
-    {y: 24.6, w: 1.1, h: 1.35, z0: 0.98, n: 2.7},
-    {y: 26.2, w: 0.85, h: 1.0, z0: 1.02, n: 2.5},
-    {y: 27.1, w: 0.4, h: 0.5, z0: 1.2, n: 2.2},
-    {y: 27.3, w: 0.08, h: 0.1, z0: 1.4, n: 2},
+    {y: 14.0, w: 1.68, h: 3.15, z0: 0.9, n: 5.5},
+    {y: 17.0, w: 1.67, h: 3.02, z0: 0.9, n: 4.8},
+    {y: 19.5, w: 1.64, h: 2.72, z0: 0.9, n: 4},
+    {y: 21.5, w: 1.56, h: 2.3, z0: 0.92, n: 3.4},
+    {y: 23.3, w: 1.4, h: 1.85, z0: 0.94, n: 2.9},
+    {y: 24.8, w: 1.18, h: 1.42, z0: 0.96, n: 2.6},
+    {y: 26.0, w: 0.92, h: 1.08, z0: 1.0, n: 2.4},
+    {y: 26.9, w: 0.6, h: 0.76, z0: 1.08, n: 2.2},
+    {y: 27.3, w: 0.15, h: 0.2, z0: 1.32, n: 2},
   ], y0, L, H, 12));
   p.add(lib, casco([
     {y: -25.4, w: 1.6, h: 3.1, z0: 0.95, n: 5},
@@ -1405,13 +1545,18 @@ const fuxing = () => {
     {y: -0.35, w: 1.6, h: 3.1, z0: 0.95, n: 5},
   ], y0, L, H, 4));
   fuelle(p, -0.2, 1.0, 2.8, 2.8);
+  // Tapa del enganche: «nariz» plateada brillante que sobresale bajo el morro (como en la foto).
+  const nariz = new THREE.SphereGeometry(1, 32, 20);
+  nariz.scale(0.78, 1.25, 0.42);
+  p.add(Mx.cromo(), nariz, [0, 26.2, 1.38]);
   for (const s of [-1, 1]) {
-    p.caja(Mx.cromo(), 0.42, 0.5, 0.1, [s * 0.7, 25.0, 1.62], [0.3, 0, -s * 0.5]);
-    p.caja(Mx.faro(), 0.36, 0.46, 0.06, [s * 0.7, 25.0, 1.67], [0.3, 0, -s * 0.5]);
+    const f = new THREE.SphereGeometry(1, 16, 10);
+    f.scale(0.12, 0.32, 0.07);
+    p.add(Mx.faro(), f, [s * 0.95, 25.1, 2.0], [0, 0, -s * 0.5]);
   }
   for (const yb of [3.1, 20.6, -22.4, -3.0]) bogie(p, yb, 2.5, 0.46, '#2A2D30');
   for (const [a, b] of [[4.9, 18.8], [-20.6, -4.8]]) p.caja(Mx.gris('#3A3E42'), 2.9, b - a, 0.35, [0, (a + b) / 2, 0.85]);
-  p.caja(Mx.negro(), 1.6, 3.0, 0.3, [0, 24.6, 0.9]);
+  p.caja(Mx.negro(), 1.6, 3.0, 0.3, [0, 24.4, 0.95]);
   pantografo(p, -12.5, 4.05, 1, 1.4);
   p.add(lib, casco([
     {y: -15.2, w: 0.05, h: 0.05, z0: 4.02, n: 3}, {y: -14.4, w: 0.85, h: 0.35, z0: 3.9, n: 3}, {y: -10.6, w: 0.85, h: 0.35, z0: 3.9, n: 3},
@@ -1886,14 +2031,14 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     url_fuente: 'https://www.scienceandindustrymuseum.org.uk/', referencia: ref('planet.jpg', 'File:Planet Locomotive Replica - September 2012.jpg', 'CC BY 2.0', 'Brian Adamson'),
     sinonimos: ['planet']},
   'loco-john-bull-1831': {nombre: 'John Bull (1831)', nombre_en: 'John Bull (1831)', periodo: [1833, 1866],
-    tipo: 'locomotora', pais: 'USA', metros: [5.9, 2.0, 3.8], crear: johnBull,
-    fuente: 'Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); proporciones sobre la foto de referencia',
+    tipo: 'locomotora', pais: 'USA', metros: [8.7, 2.0, 3.8], crear: johnBull,
+    fuente: 'Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); ténder (leña y depósito de duelas) y proporciones medidos sobre la foto de referencia, ±15 %',
     url_fuente: 'https://americanhistory.si.edu/collections/search?edan_q=john%20bull%20locomotive',
     referencia: ref('john-bull.jpg', 'File:John Bull locomotive at the National Museum of American History in Washington, DC. - January 2009.jpg', 'CC BY 2.0', 'Kurt Raschke'),
     sinonimos: ['john bull']},
   'loco-dewitt-clinton-1831': {nombre: 'DeWitt Clinton (1831)', nombre_en: 'DeWitt Clinton (1831)', periodo: [1831, 1835],
-    tipo: 'locomotora', pais: 'USA', metros: [3.6, 1.9, 4.5], crear: dewittClinton,
-    fuente: 'The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); proporciones sobre la foto de referencia',
+    tipo: 'locomotora', pais: 'USA', metros: [6.4, 2.0, 4.5], crear: dewittClinton,
+    fuente: 'The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); ténder (barricas, techo) y proporciones medidos sobre la foto de referencia, ±15 %',
     url_fuente: 'https://www.thehenryford.org/', referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'),
     sinonimos: ['dewitt clinton', 'de witt clinton']},
   'loco-best-friend-1830': {nombre: 'Best Friend of Charleston (1830)', nombre_en: 'Best Friend of Charleston (1830)', periodo: [1830, 1831],
