@@ -58,14 +58,14 @@
     -24.27
    ],
    "papel": {
-    "es": "La mayor mina de cobre del mundo",
-    "en": "World’s largest copper mine"
+    "es": "La mayor mina de cobre por capacidad",
+    "en": "Largest copper mine by capacity"
    },
    "fuente": {
-    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
-    "titulo": "BHP, Escondida",
-    "corto": "BHP",
-    "fecha": "2026-10"
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook 2026",
+    "corto": "ICSG",
+    "fecha": "2026"
    },
    "cifra": {
     "valor": 5300,
@@ -75,14 +75,14 @@
      "en": " kt"
     },
     "etiqueta": {
-     "es": "Producción minera 2024 (est.)",
-     "en": "2024 mine output (est.)"
+     "es": "Chile, producción minera 2025 (est.)",
+     "en": "Chile, 2025 mine output (est.)"
     },
     "fuente": {
-     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
-     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2026: Copper",
      "corto": "USGS",
-     "fecha": "2025-01",
+     "fecha": "2026-02",
      "cita": "USGS"
     },
     "estimado": true
@@ -106,14 +106,14 @@
     -22.29
    ],
    "papel": {
-    "es": "Mayor productora estatal de cobre",
-    "en": "Largest state copper producer"
+    "es": "Mina, fundición y refinería",
+    "en": "Mine, smelter and refinery"
    },
    "fuente": {
-    "url": "https://www.codelco.com/",
-    "titulo": "Codelco, company website",
-    "corto": "Codelco",
-    "fecha": "2026-10"
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook 2026",
+    "corto": "ICSG",
+    "fecha": "2026"
    }
   },
   {
@@ -134,31 +134,31 @@
     -16.53
    ],
    "papel": {
-    "es": "Cerro Verde, mina de cobre y molibdeno",
-    "en": "Cerro Verde copper-moly mine"
+    "es": "Mina de Cerro Verde",
+    "en": "Cerro Verde mine"
    },
    "fuente": {
-    "url": "https://www.fcx.com/operations/south-america",
-    "titulo": "Freeport-McMoRan, South America operations",
+    "url": "https://www.fcx.com/sites/fcx/files/documents/operations/TRS-CerroVerde.pdf",
+    "titulo": "Freeport-McMoRan, Technical Report Summary for Cerro Verde Mine",
     "corto": "Freeport",
-    "fecha": "2026-10"
+    "fecha": "2025"
    },
    "cifra": {
-    "valor": 2600,
+    "valor": 2700,
     "decimales": 0,
     "sufijo": {
      "es": " kt",
      "en": " kt"
     },
     "etiqueta": {
-     "es": "Producción minera 2024 (est.)",
-     "en": "2024 mine output (est.)"
+     "es": "Perú, producción minera 2025 (est.)",
+     "en": "Peru, 2025 mine output (est.)"
     },
     "fuente": {
-     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
-     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2026: Copper",
      "corto": "USGS",
-     "fecha": "2025-01",
+     "fecha": "2026-02",
      "cita": "USGS"
     },
     "estimado": true
@@ -182,62 +182,34 @@
     -10.78
    ],
    "papel": {
-    "es": "Cobre de alta ley del Cinturón de Cobre",
-    "en": "High-grade Copperbelt copper"
+    "es": "Mayor hallazgo de cobre de África",
+    "en": "Largest copper find in Africa"
    },
    "fuente": {
     "url": "https://www.ivanhoemines.com/projects/kamoa-kakula-project/",
-    "titulo": "Ivanhoe Mines, Kamoa-Kakula",
+    "titulo": "Ivanhoe Mines, Kamoa-Kakula: largest copper discovery ever made on the African continent (12 Oct 2016)",
     "corto": "Ivanhoe",
-    "fecha": "2026-10"
+    "fecha": "2016-10"
    },
    "cifra": {
-    "valor": 3300,
+    "valor": 3200,
     "decimales": 0,
     "sufijo": {
      "es": " kt",
      "en": " kt"
     },
     "etiqueta": {
-     "es": "Producción minera 2024 (est.)",
-     "en": "2024 mine output (est.)"
+     "es": "R. D. del Congo, producción minera 2025 (est.)",
+     "en": "DR Congo, 2025 mine output (est.)"
     },
     "fuente": {
-     "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
-     "titulo": "USGS, Mineral Commodity Summaries 2025: Copper",
+     "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf",
+     "titulo": "USGS, Mineral Commodity Summaries 2026: Copper",
      "corto": "USGS",
-     "fecha": "2025-01",
+     "fecha": "2026-02",
      "cita": "USGS"
     },
     "estimado": true
-   }
-  },
-  {
-   "id": "coloso",
-   "etapa": "exportacion",
-   "empresa": "BHP",
-   "pais": {
-    "iso": "CHL",
-    "es": "Chile",
-    "en": "Chile"
-   },
-   "lugarNombre": {
-    "es": "Coloso",
-    "en": "Coloso"
-   },
-   "lugar": [
-    -70.47,
-    -23.76
-   ],
-   "papel": {
-    "es": "Puerto del concentrado de Escondida",
-    "en": "Escondida’s concentrate port"
-   },
-   "fuente": {
-    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
-    "titulo": "BHP, Escondida",
-    "corto": "BHP",
-    "fecha": "2026-10"
    }
   },
   {
@@ -262,10 +234,10 @@
     "en": "Cerro Verde’s concentrate port"
    },
    "fuente": {
-    "url": "https://www.fcx.com/operations/south-america",
-    "titulo": "Freeport-McMoRan, South America operations",
+    "url": "https://www.fcx.com/sites/fcx/files/documents/operations/TRS-CerroVerde.pdf",
+    "titulo": "Freeport-McMoRan, Technical Report Summary for Cerro Verde Mine",
     "corto": "Freeport",
-    "fecha": "2026-10"
+    "fecha": "2025"
    }
   },
   {
@@ -286,88 +258,77 @@
     28.29
    ],
    "papel": {
-    "es": "Funde concentrado importado",
-    "en": "Smelts imported concentrate"
+    "es": "La mayor refinería de cobre por capacidad",
+    "en": "Largest copper refinery by capacity"
    },
    "fuente": {
-    "url": "https://www.jxcc.com/",
-    "titulo": "Jiangxi Copper, Guixi smelter",
-    "corto": "Jiangxi Copper",
-    "fecha": "2026-10"
+    "url": "https://icsg.org/copper-factbook/",
+    "titulo": "ICSG, The World Copper Factbook 2026",
+    "corto": "ICSG",
+    "fecha": "2026"
+   },
+   "cifra": {
+    "valor": 1100,
+    "decimales": 0,
+    "sufijo": {
+     "es": " kt",
+     "en": " kt"
+    },
+    "etiqueta": {
+     "es": "Capacidad de refino 2026",
+     "en": "2026 refining capacity"
+    },
+    "fuente": {
+     "url": "https://icsg.org/copper-factbook/",
+     "titulo": "ICSG, The World Copper Factbook 2026",
+     "corto": "ICSG",
+     "fecha": "2026",
+     "cita": "ICSG"
+    }
    }
   },
   {
    "id": "productos",
    "etapa": "consumo",
-   "empresa": "Industria china",
+   "empresa": "Semielaborados",
    "pais": {
     "iso": "CHN",
     "es": "China",
     "en": "China"
    },
    "lugarNombre": {
-    "es": "Ningbo",
-    "en": "Ningbo"
+    "es": "China",
+    "en": "China"
    },
    "lugar": [
-    121.55,
-    29.87
+    120.2,
+    30.3
    ],
    "papel": {
-    "es": "Cables, tubos y motores",
-    "en": "Wire, tubes and motors"
+    "es": "Alambrón: 62 % de la capacidad mundial",
+    "en": "Wire rod: 62% of world capacity"
    },
    "fuente": {
     "url": "https://icsg.org/copper-factbook/",
-    "titulo": "ICSG, The World Copper Factbook",
+    "titulo": "ICSG, The World Copper Factbook 2026",
     "corto": "ICSG",
-    "fecha": "2025"
+    "fecha": "2026"
    }
   }
  ],
  "flujos": [
   {
-   "desde": "escondida",
-   "hasta": "coloso",
-   "tipo": "cable",
-   "que": {
-    "es": "Concentrado por mineroducto",
-    "en": "Concentrate by slurry pipeline"
-   },
-   "fuente": {
-    "url": "https://www.bhp.com/what-we-do/global-locations/chile/minerals-americas/escondida",
-    "titulo": "BHP, Escondida",
-    "corto": "BHP",
-    "fecha": "2026-10"
-   }
-  },
-  {
    "desde": "cerro-verde",
    "hasta": "matarani",
    "tipo": "tren",
    "que": {
-    "es": "Concentrado de cobre",
-    "en": "Copper concentrate"
+    "es": "Concentrado (camión y tren)",
+    "en": "Concentrate (truck and rail)"
    },
    "fuente": {
-    "url": "https://www.fcx.com/operations/south-america",
-    "titulo": "Freeport-McMoRan, South America operations",
+    "url": "https://www.fcx.com/sites/fcx/files/documents/operations/TRS-CerroVerde.pdf",
+    "titulo": "Freeport-McMoRan, Technical Report Summary for Cerro Verde Mine",
     "corto": "Freeport",
-    "fecha": "2026-10"
-   }
-  },
-  {
-   "desde": "coloso",
-   "hasta": "guixi",
-   "tipo": "barco",
-   "que": {
-    "es": "Concentrado de cobre",
-    "en": "Copper concentrate"
-   },
-   "fuente": {
-    "url": "https://icsg.org/copper-factbook/",
-    "titulo": "ICSG, The World Copper Factbook",
-    "corto": "ICSG",
     "fecha": "2025"
    }
   },
@@ -376,13 +337,13 @@
    "hasta": "guixi",
    "tipo": "barco",
    "que": {
-    "es": "Concentrado de cobre",
-    "en": "Copper concentrate"
+    "es": "Concentrado a fundiciones de Asia",
+    "en": "Concentrate to Asian smelters"
    },
    "fuente": {
-    "url": "https://icsg.org/copper-factbook/",
-    "titulo": "ICSG, The World Copper Factbook",
-    "corto": "ICSG",
+    "url": "https://www.fcx.com/sites/fcx/files/documents/operations/TRS-CerroVerde.pdf",
+    "titulo": "Freeport-McMoRan, Technical Report Summary for Cerro Verde Mine",
+    "corto": "Freeport",
     "fecha": "2025"
    }
   },
@@ -396,16 +357,16 @@
    },
    "fuente": {
     "url": "https://icsg.org/copper-factbook/",
-    "titulo": "ICSG, The World Copper Factbook",
+    "titulo": "ICSG, The World Copper Factbook 2026",
     "corto": "ICSG",
-    "fecha": "2025"
+    "fecha": "2026"
    }
   }
  ],
  "cierre": {
   "texto": {
-   "es": "Los Andes y el Congo extraen, China funde",
-   "en": "The Andes and Congo mine, China smelts"
+   "es": "Los Andes y el Congo extraen, China refina",
+   "en": "The Andes and Congo mine, China refines"
   },
   "subtitulo": {
    "es": "Chile, Perú, R. D. del Congo, China",

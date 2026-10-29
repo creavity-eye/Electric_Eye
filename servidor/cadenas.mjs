@@ -222,7 +222,16 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const y = mercY(v.centro[1]) - (subir * H / k) * 2 * Math.PI;
     return {...v, centro: [v.centro[0], +((Math.atan(Math.exp(y)) * 360) / Math.PI - 90).toFixed(3)]};
   };
-  const todos = nodos.map((x) => x.lugar);
+  // El plano general encuadra también el punto medio de cada ruta (por el camino corto, que es el que se dibuja): una ruta
+  // que cruza el Pacífico (Perú → China) se salía del cuadro si solo se encuadraban los eslabones.
+  const medio = (a, b) => {
+    let lb = b[0];
+    if (lb - a[0] > 180) lb -= 360; else if (a[0] - lb > 180) lb += 360;
+    const lon = (a[0] + lb) / 2;
+    return [((lon + 540) % 360) - 180, (a[1] + b[1]) / 2];
+  };
+  const porIdN = new Map(nodos.map((x) => [x.id, x]));
+  const todos = [...nodos.map((x) => x.lugar), ...flujos.map((f) => medio(porIdN.get(f.desde).lugar, porIdN.get(f.hasta).lugar))];
   // Plano general: 16:9, la cadena entera. 9:16: el mundo entero en la franja vertical era casi todo mar; se encuadra el
   // grupo de eslabones más grande (el centro de la cadena) y en el final solo sale lo que cae en la franja.
   const nucleo = vertical ? agrupar(nodos).sort((a, b) => b.length - a.length)[0].map((x) => x.lugar) : todos;
@@ -269,10 +278,23 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const g = usados.find((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 44);
       if (g) g.n.push(x); else usados.push({p, n: [x]});
     }
-    for (const g of usados) if (g.n.length > 1) g.n.forEach((x, j) => {
-      const dx = (j - (g.n.length - 1) / 2) * 44 / k;
-      r.set(x.id, [+(g.n[0].lugar[0] + dx).toFixed(4), g.n[0].lugar[1]]);
-    });
+    // Racimo compacto (filas de hasta 3, ordenadas de oeste a este y de norte a sur) centrado en el centro real del grupo:
+    // ningún pictograma se aleja más de ~1,5 pictogramas de su lugar (en una fila larga, el último caía en otro país o en el mar).
+    for (const g of usados) if (g.n.length > 1) {
+      const n = g.n.length, porFila = Math.min(3, Math.ceil(Math.sqrt(n * 1.5))), filas = Math.ceil(n / porFila);
+      const ps = g.n.map((x) => pxEn(v, x.lugar));
+      const cx = ps.reduce((a, q) => a + q[0], 0) / n, cy = ps.reduce((a, q) => a + q[1], 0) / n;
+      const orden = g.n.map((x, j) => ({x, p: ps[j]})).sort((a, b) => a.p[1] - b.p[1]);
+      for (let f = 0; f < filas; f++) {
+        const fila = orden.slice(f * porFila, (f + 1) * porFila).sort((a, b) => a.p[0] - b.p[0]);
+        fila.forEach(({x}, j) => {
+          const px = cx + (j - (fila.length - 1) / 2) * 44, py = cy + (f - (filas - 1) / 2) * 44;
+          const lon = v.centro[0] + ((px - W / 2) / k);
+          const yM = mercY(v.centro[1]) - ((py - H / 2) / (512 * 2 ** v.zoom)) * 2 * Math.PI;
+          r.set(x.id, [+lon.toFixed(4), +((Math.atan(Math.exp(yM)) * 360) / Math.PI - 90).toFixed(4)]);
+        });
+      }
+    }
     return r;
   };
   const sitioFinal = new Map();
