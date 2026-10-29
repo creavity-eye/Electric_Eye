@@ -111,7 +111,8 @@ English titles, a thesis, its sources and its known gaps, and a **Create video E
 - A **detail panel** per scenario: sources, warnings ("approximate borders", data gaps) and one-click opening in the
   editor.
 
-<img src="docs/img/galeria-tematica-hoja.jpg" alt="Thematic gallery: sections by theme, search and filters" width="100%">
+<img src="docs/img/inicio-escenarios/en-claro-1920-2-busqueda.png" alt="Scenarios home: searching &quot;railway&quot; ranks the railway pieces first and highlights the match" width="100%">
+<img src="docs/img/inicio-escenarios/en-claro-1920-3-filtrada.png" alt="Scenarios home: one-click era presets under More filters" width="100%">
 
 ### History: eras, battles and armies
 
@@ -190,7 +191,7 @@ back as `sin_pintar` ("not painted").
 </tr>
 <tr><td colspan="2" align="center"><sub><i>The railway from 1825 to today</i>, 16:9 and 9:16</sub></td></tr>
 <tr>
-<td colspan="2"><img src="docs/img/ferrocarriles-piezas-1851-2026.jpg" alt="Railway 3D pieces 1851–2026 next to their reference photos"></td>
+<td colspan="2"><img src="docs/img/ferrocarriles-detalle-antes-despues.jpg" alt="Railway 3D pieces before and after the detail pass, each next to its reference photo"></td>
 </tr>
 <tr><td colspan="2" align="center"><sub>3D locomotives and trains 1851–2026 next to their reference photos</sub></td></tr>
 </table>
