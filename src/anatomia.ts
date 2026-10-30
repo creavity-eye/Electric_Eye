@@ -6,6 +6,7 @@ import {ESTILOS, cssDe} from './anatomia-estilos';
 import {idiomaActual} from './i18n';
 import {montarVisor3d} from './objetos3d';
 import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
+import type {Proyecto} from './proyecto';
 
 type Doble = {es: string; en: string};
 const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
@@ -20,7 +21,7 @@ const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
 const en = () => idiomaActual() === 'en' || true;
 const T = (d: Doble) => (en() ? d.en : d.es);
 
-export const iniciarAnatomia = () => {
+export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} = {}) => {
   const capa = document.getElementById('anatomia');
   if (!capa) return;
   capa.dataset.noTraducir = '';
@@ -109,7 +110,7 @@ export const iniciarAnatomia = () => {
           host.append(w);
           setTimeout(() => {
             const n = PIEZAS_EXACTAS.indexOf(exacta) + 1;
-            limpiarExacta = montarFiguraExacta(host, exacta, n);
+            limpiarExacta = montarFiguraExacta(host, exacta, n, o.abrirProyecto);
           }, 30);
         };
         for (const clave of PIEZAS_EXACTAS) {

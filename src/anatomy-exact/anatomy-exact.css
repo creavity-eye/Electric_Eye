@@ -24,3 +24,12 @@
 .ax-host .iso-caption a { color: inherit; }
 .ax-wait { font-family: var(--anatomy-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--anatomy-muted); padding: 80px 0; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .ax * { transition: none !important; } }
+.ax-mapa { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.ax-ir { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--anatomy-face); color: var(--anatomy-strong); cursor: pointer;
+  font: 11px/1 var(--anatomy-mono); letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 0 0 1px #0000001a;
+  transition: background 200ms var(--anatomy-ease), transform 160ms var(--anatomy-ease); }
+.ax-ir:hover { background: #f0f0ed; }
+.ax-ir:active { transform: scale(.97); }
+.ax-ir:focus-visible { outline: 1px solid var(--anatomy-muted); outline-offset: 3px; }
+.ax-ir[disabled] { cursor: progress; }
+.ax-ir-nota { font-size: 13px; color: var(--anatomy-muted); }

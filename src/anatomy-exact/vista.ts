@@ -4,6 +4,8 @@ import '../anatomy-kit/iso.css';
 import './anatomy-exact.css';
 import {FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-historicos';
 import {buildFigure, SPRING, type Figure} from './figura.mjs';
+import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
+import type {Proyecto} from '../proyecto';
 
 const cache = new Map<string, Figure>();
 const figuraDe = (clave: string) => {
@@ -37,7 +39,7 @@ export const PIEZAS_NO_EXACTAS = Object.keys(FERROCARRILES_HISTORICOS).filter((c
 const metros = (m: number) => `${m.toLocaleString('en-US', {maximumFractionDigits: 2})} m`;
 
 /** Draws the figure for `clave` into `host` and wires it up. Returns a cleanup function. */
-export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number) => {
+export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void) => {
   const pieza = FERROCARRILES_HISTORICOS[clave];
   const fig = figuraDe(clave);
   const reposo = `${metros(pieza.metros[0])} long · assembled`;
@@ -107,6 +109,32 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
   cap.append(a, '.');
   if (fig.approximated) cap.append(` ${fig.approximated} part${fig.approximated === 1 ? ' is' : 's are'} not a kit primitive and ${fig.approximated === 1 ? 'is' : 'are'} drawn as ${fig.approximated === 1 ? 'its' : 'their'} bounding box.`);
   legend.append(partes, cap);
+  // «To the map»: only when a railway layer really covers this piece's country and year (src/anatomy-exact/al-mapa.ts).
+  if (alMapa)
+    void enlaceAlMapa(clave).then((enlace) => {
+      if (!enlace || !root.isConnected) return;
+      const fila = document.createElement('span');
+      fila.className = 'ax-mapa';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ax-ir';
+      b.textContent = 'To the map';
+      b.title = `Open the editor on ${enlace.texto}`;
+      const dice = document.createElement('span');
+      dice.className = 'ax-ir-nota';
+      dice.textContent = enlace.texto;
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        b.textContent = 'Opening…';
+        const p = await proyectoAlMapa(clave);
+        b.disabled = false;
+        b.textContent = 'To the map';
+        if (p) alMapa(p);
+        else dice.textContent = 'No line of that layer is open by then.';
+      });
+      fila.append(b, dice);
+      legend.prepend(fila);
+    });
   root.append(plate, legend);
   host.append(root);
 
