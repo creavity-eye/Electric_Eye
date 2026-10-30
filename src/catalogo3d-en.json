@@ -650,5 +650,12 @@
  "dron-ala": "MQ-9 Reaper drone",
  "shahed": "Shahed-136 kamikaze drone (Geran-2)",
  "misil": "Generic cruise missile (Tomahawk type)",
- "dron": "Quadcopter (small drone)"
+ "dron": "Quadcopter (small drone)",
+ "loco-lion-1838": "Lion (LMR No. 57, 1838)",
+ "loco-crampton-1852": "Crampton No. 80 \"Le Continent\" (1852)",
+ "loco-coppernob-1846": "Furness No. 3 \"Old Coppernob\" (Bury, 1846)",
+ "loco-general-1855": "The General (Western & Atlantic, 1855)",
+ "loco-little-wonder-1869": "Little Wonder (double Fairlie, 1869)",
+ "loco-shay-1880": "Shay geared locomotive (Lima, from 1880)",
+ "loco-hardwicke-1892": "LNWR No. 790 \"Hardwicke\" (1892)"
 }

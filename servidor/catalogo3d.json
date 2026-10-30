@@ -19665,6 +19665,258 @@
    ]
   },
   {
+   "clave": "loco-lion-1838",
+   "nombre": "Lion (LMR nº 57, 1838)",
+   "nombre_en": "Lion (LMR No. 57, 1838)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 8,7 × 2,1 × 3,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 8.7 × 2.1 × 3.5 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    8.7,
+    2.1,
+    3.5
+   ],
+   "tam": 0.62,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1838–1874",
+   "periodo": [
+    1838,
+    1874
+   ],
+   "fuente": "Wikipedia «LMR 57 Lion» (Todd, Kitson & Laird, 1838; 0-4-2, motrices de 5 ft y portadoras de 3 ft 1 in; Museum of Liverpool); largo y proporciones medidos sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Lion_locomotive,_Museum_of_Liverpool.JPG (CC BY-SA 3.0)",
+   "sinonimos": [
+    "lion",
+    "titfield thunderbolt"
+   ]
+  },
+  {
+   "clave": "loco-crampton-1852",
+   "nombre": "Crampton nº 80 «Le Continent» (1852)",
+   "nombre_en": "Crampton No. 80 \"Le Continent\" (1852)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Francia; 12,5 × 2,6 × 4,2 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from France; 12.5 × 2.6 × 4.2 m (length × width × height).",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    12.5,
+    2.6,
+    4.2
+   ],
+   "tam": 0.69,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1852",
+   "periodo": [
+    1852,
+    9999
+   ],
+   "fuente": "fr.wikipedia «Crampton (locomotive)» (tipo de 1846; nº 80 de 1852, París–Estrasburgo, Cité du Train; motriz de 2,30 m) y en.wikipedia «Crampton locomotive»; proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:France_Paris_Champs_Elysees_Locomotive_Crampton_80_01.JPG (CC BY-SA 3.0 / GFDL / CC BY 2.5)",
+   "sinonimos": [
+    "crampton",
+    "le continent",
+    "4-2-0"
+   ]
+  },
+  {
+   "clave": "loco-coppernob-1846",
+   "nombre": "Furness nº 3 «Old Coppernob» (Bury, 1846)",
+   "nombre_en": "Furness No. 3 \"Old Coppernob\" (Bury, 1846)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1804–1846",
+   "grupo_en": "Historic railways 1804–1846",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1804–1846) de Reino Unido; 9 × 2,1 × 3,7 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1804–1846) from the United Kingdom; 9 × 2.1 × 3.7 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    9,
+    2.1,
+    3.7
+   ],
+   "tam": 0.63,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1846–1899",
+   "periodo": [
+    1846,
+    1899
+   ],
+   "fuente": "Wikipedia «Furness Railway No. 3» (Edward Bury, 1846; 0-4-0, motrices de 4 ft 9 in; NRM York); proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Furness_Railway_locomotive_no._3.jpg (CC BY-SA 3.0)",
+   "sinonimos": [
+    "coppernob",
+    "old coppernob",
+    "bury"
+   ]
+  },
+  {
+   "clave": "loco-general-1855",
+   "nombre": "The General (Western & Atlantic, 1855)",
+   "nombre_en": "The General (Western & Atlantic, 1855)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Estados Unidos; 14,5 × 2,7 × 4,7 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United States; 14.5 × 2.7 × 4.7 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    14.5,
+    2.7,
+    4.7
+   ],
+   "tam": 0.73,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1855",
+   "periodo": [
+    1855,
+    9999
+   ],
+   "fuente": "Wikipedia «The General (locomotive)» (Rogers, Ketchum & Grosvenor, dic. 1855; 4-4-0, motrices de 60 in; Southern Museum, Kennesaw); largo y proporciones medidos sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:The_General,_Western_&_Atlantic_RR_Locomotive_Stolen_in_Andrews_Raid,_1862.jpg (CC0)",
+   "sinonimos": [
+    "the general",
+    "general",
+    "andrews raid"
+   ]
+  },
+  {
+   "clave": "loco-little-wonder-1869",
+   "nombre": "Little Wonder (doble Fairlie, 1869)",
+   "nombre_en": "Little Wonder (double Fairlie, 1869)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Reino Unido; 6,5 × 1,9 × 2,8 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United Kingdom; 6.5 × 1.9 × 2.8 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    6.5,
+    1.9,
+    2.8
+   ],
+   "tam": 0.57,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1869–1882",
+   "periodo": [
+    1869,
+    1882
+   ],
+   "fuente": "Wikipedia «Festiniog Railway Little Wonder» y «Fairlie locomotive» (1869; 0-4-4-0T, ruedas de 2 ft 4 in, vía de 597 mm; retirada en 1882); proporciones medidas sobre la foto de 1871, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:Ffestiniog_PDold_5.jpg (Dominio público)",
+   "sinonimos": [
+    "little wonder",
+    "fairlie",
+    "double fairlie",
+    "ffestiniog"
+   ]
+  },
+  {
+   "clave": "loco-shay-1880",
+   "nombre": "Locomotora Shay de engranajes (Lima, desde 1880)",
+   "nombre_en": "Shay geared locomotive (Lima, from 1880)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Estados Unidos; 9,5 × 2,6 × 4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United States; 9.5 × 2.6 × 4 m (length × width × height).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    9.5,
+    2.6,
+    4
+   ],
+   "tam": 0.64,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "desde 1880",
+   "periodo": [
+    1880,
+    9999
+   ],
+   "fuente": "Wikipedia «Shay locomotive» (prototipo de Lima en 1880, patente de 1881; cilindros verticales, árbol con cardán y piñones cónicos); aspecto de la Dixiana (clase B); proporciones medidas sobre la foto, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:DixianaRightSide.JPG (CC SA 1.0)",
+   "sinonimos": [
+    "shay",
+    "geared locomotive",
+    "lima"
+   ]
+  },
+  {
+   "clave": "loco-hardwicke-1892",
+   "nombre": "LNWR nº 790 «Hardwicke» (1892)",
+   "nombre_en": "LNWR No. 790 \"Hardwicke\" (1892)",
+   "familia": "civil",
+   "tipo": "locomotora",
+   "grupo": "Ferrocarriles históricos 1846–1900",
+   "grupo_en": "Historic railways 1846–1900",
+   "descripcion": "Pieza civil (ferrocarriles históricos 1846–1900) de Reino Unido; 13,4 × 2,4 × 4,2 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (historic railways 1846–1900) from the United Kingdom; 13.4 × 2.4 × 4.2 m (length × width × height).",
+   "origen": "GBR",
+   "paises": [
+    "GBR"
+   ],
+   "metros": [
+    13.41,
+    2.4,
+    4.2
+   ],
+   "tam": 0.71,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "epoca": "1892–1932",
+   "periodo": [
+    1892,
+    1932
+   ],
+   "fuente": "Wikipedia «LNWR Improved Precedent Class» (2-4-0; motrices de 6 ft 9 in; largo 44 ft 0 in; nº 790 de abril de 1892, retirada en 1932, NRM); resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:790_HARDWICKE_National_Railway_Museum.jpg (CC BY-SA 2.0)",
+   "sinonimos": [
+    "hardwicke",
+    "precedent",
+    "race to the north"
+   ]
+  },
+  {
    "clave": "loco-gg1-1934",
    "nombre": "PRR GG1 (eléctrica, 1934)",
    "nombre_en": "PRR GG1 (electric, 1934)",
@@ -20561,6 +20813,7 @@
   }
  ],
  "indice": {
+  "420": "loco-crampton-1852",
   "440": "loco-jupiter-1868",
   "2091400": "type-209",
   "s400": "s-400",
@@ -21187,6 +21440,13 @@
   "viaductogoltzschtal1851": "viaducto-goltzschtal-1851",
   "locojupiter1868": "loco-jupiter-1868",
   "locostirlingsingle1870": "loco-stirling-single-1870",
+  "locolion1838": "loco-lion-1838",
+  "lococrampton1852": "loco-crampton-1852",
+  "lococoppernob1846": "loco-coppernob-1846",
+  "locogeneral1855": "loco-general-1855",
+  "locolittlewonder1869": "loco-little-wonder-1869",
+  "locoshay1880": "loco-shay-1880",
+  "locohardwicke1892": "loco-hardwicke-1892",
   "locogg11934": "loco-gg1-1934",
   "locomallard1938": "loco-mallard-1938",
   "locoemdf71949": "loco-emd-f7-1949",
@@ -23472,6 +23732,37 @@
   "gnrnº1stirlingsingle": "loco-stirling-single-1870",
   "stirlingsingle": "loco-stirling-single-1870",
   "gnr1": "loco-stirling-single-1870",
+  "lionlmrnº571838": "loco-lion-1838",
+  "lion": "loco-lion-1838",
+  "titfieldthunderbolt": "loco-lion-1838",
+  "cramptonnº80lecontinent1852": "loco-crampton-1852",
+  "cramptonnº80lecontinent": "loco-crampton-1852",
+  "crampton": "loco-crampton-1852",
+  "lecontinent": "loco-crampton-1852",
+  "furnessnº3oldcoppernobbury1846": "loco-coppernob-1846",
+  "furnessnº3oldcoppernob": "loco-coppernob-1846",
+  "coppernob": "loco-coppernob-1846",
+  "oldcoppernob": "loco-coppernob-1846",
+  "bury": "loco-coppernob-1846",
+  "thegeneralwesternatlantic1855": "loco-general-1855",
+  "thegeneral": "loco-general-1855",
+  "general": "loco-general-1855",
+  "andrewsraid": "loco-general-1855",
+  "littlewonderdoblefairlie1869": "loco-little-wonder-1869",
+  "littlewonder": "loco-little-wonder-1869",
+  "fairlie": "loco-little-wonder-1869",
+  "doublefairlie": "loco-little-wonder-1869",
+  "ffestiniog": "loco-little-wonder-1869",
+  "locomotorashaydeengranajeslimadesde1880": "loco-shay-1880",
+  "locomotorashaydeengranajes": "loco-shay-1880",
+  "shay": "loco-shay-1880",
+  "gearedlocomotive": "loco-shay-1880",
+  "lima": "loco-shay-1880",
+  "lnwrnº790hardwicke1892": "loco-hardwicke-1892",
+  "lnwrnº790hardwicke": "loco-hardwicke-1892",
+  "hardwicke": "loco-hardwicke-1892",
+  "precedent": "loco-hardwicke-1892",
+  "racetothenorth": "loco-hardwicke-1892",
   "prrgg1electrica1934": "loco-gg1-1934",
   "prrgg1": "loco-gg1-1934",
   "gg1": "loco-gg1-1934",
@@ -24195,6 +24486,16 @@
   "jupitercentralpacificno601868": "loco-jupiter-1868",
   "gnrno1stirlingsingle1870": "loco-stirling-single-1870",
   "gnrno1stirlingsingle": "loco-stirling-single-1870",
+  "lionlmrno571838": "loco-lion-1838",
+  "cramptonno80lecontinent1852": "loco-crampton-1852",
+  "cramptonno80lecontinent": "loco-crampton-1852",
+  "furnessno3oldcoppernobbury1846": "loco-coppernob-1846",
+  "furnessno3oldcoppernob": "loco-coppernob-1846",
+  "littlewonderdoublefairlie1869": "loco-little-wonder-1869",
+  "shaygearedlocomotivelimafrom1880": "loco-shay-1880",
+  "shaygearedlocomotive": "loco-shay-1880",
+  "lnwrno790hardwicke1892": "loco-hardwicke-1892",
+  "lnwrno790hardwicke": "loco-hardwicke-1892",
   "prrgg1electric1934": "loco-gg1-1934",
   "lnera4no4468mallard1938": "loco-mallard-1938",
   "lnera4no4468mallard": "loco-mallard-1938",
