@@ -1,0 +1,584 @@
+{
+ "id": "uranio",
+ "titulo": {
+  "es": "La cadena del uranio",
+  "en": "The uranium supply chain"
+ },
+ "subtitulo": {
+  "es": "De la mina al reactor",
+  "en": "From mine to reactor"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/uranio.jpg",
+ "etapas": [
+  {
+   "id": "materias-primas",
+   "nombre": {
+    "es": "Minería",
+    "en": "Mining"
+   }
+  },
+  {
+   "id": "conversion",
+   "nombre": {
+    "es": "Conversión",
+    "en": "Conversion"
+   },
+   "color": "#B45309",
+   "pieza": "refineria"
+  },
+  {
+   "id": "enriquecimiento",
+   "nombre": {
+    "es": "Enriquecimiento",
+    "en": "Enrichment"
+   },
+   "color": "#7C3AED",
+   "pieza": "gigafabrica"
+  },
+  {
+   "id": "combustible",
+   "nombre": {
+    "es": "Combustible",
+    "en": "Fuel fabrication"
+   },
+   "color": "#0EA5E9",
+   "pieza": "gigafabrica"
+  },
+  {
+   "id": "reactores",
+   "nombre": {
+    "es": "Reactores",
+    "en": "Reactors"
+   },
+   "color": "#16A34A",
+   "pieza": "central-nuclear"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "kazatomprom",
+   "etapa": "materias-primas",
+   "empresa": "Kazatomprom",
+   "pais": {
+    "iso": "KAZ",
+    "es": "Kazajistán",
+    "en": "Kazakhstan"
+   },
+   "lugarNombre": {
+    "es": "Kazajistán",
+    "en": "Kazakhstan"
+   },
+   "lugar": [
+    68.3,
+    44.3
+   ],
+   "papel": {
+    "es": "Mayor productor de uranio del mundo",
+    "en": "World’s largest uranium producer"
+   },
+   "fuente": {
+    "url": "https://www.kazatomprom.kz/en",
+    "titulo": "Kazatomprom, company website",
+    "corto": "Kazatomprom",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 23270,
+    "decimales": 0,
+    "sufijo": {
+     "es": " t U",
+     "en": " t U"
+    },
+    "etiqueta": {
+     "es": "Kazajistán, producción 2024",
+     "en": "Kazakhstan, 2024 output"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
+     "titulo": "World Nuclear Association, World Uranium Mining Production (updated 23 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "cameco",
+   "etapa": "materias-primas",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "McArthur River",
+    "en": "McArthur River"
+   },
+   "lugar": [
+    -105.05,
+    57.76
+   ],
+   "papel": {
+    "es": "Mayor mina de uranio de alta ley",
+    "en": "Largest high-grade uranium mine"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/uranium-operations/canada/mcarthur-river-key-lake",
+    "titulo": "Cameco, McArthur River/Key Lake",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 14309,
+    "decimales": 0,
+    "sufijo": {
+     "es": " t U",
+     "en": " t U"
+    },
+    "etiqueta": {
+     "es": "Canadá, producción 2024",
+     "en": "Canada, 2024 output"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
+     "titulo": "World Nuclear Association, World Uranium Mining Production (updated 23 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "rossing",
+   "etapa": "materias-primas",
+   "empresa": "Rössing",
+   "pais": {
+    "iso": "NAM",
+    "es": "Namibia",
+    "en": "Namibia"
+   },
+   "lugarNombre": {
+    "es": "Namibia",
+    "en": "Namibia"
+   },
+   "lugar": [
+    15.04,
+    -22.48
+   ],
+   "papel": {
+    "es": "Mina a cielo abierto desde 1976",
+    "en": "Open-pit mine since 1976"
+   },
+   "fuente": {
+    "url": "https://rossing.com/our-operations/",
+    "titulo": "Rössing Uranium, Our operations",
+    "corto": "Rössing",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 7333,
+    "decimales": 0,
+    "sufijo": {
+     "es": " t U",
+     "en": " t U"
+    },
+    "etiqueta": {
+     "es": "Namibia, producción 2024",
+     "en": "Namibia, 2024 output"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
+     "titulo": "World Nuclear Association, World Uranium Mining Production (updated 23 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "olympic-dam",
+   "etapa": "materias-primas",
+   "empresa": "BHP",
+   "pais": {
+    "iso": "AUS",
+    "es": "Australia",
+    "en": "Australia"
+   },
+   "lugarNombre": {
+    "es": "Olympic Dam",
+    "en": "Olympic Dam"
+   },
+   "lugar": [
+    136.88,
+    -30.44
+   ],
+   "papel": {
+    "es": "Uranio como subproducto",
+    "en": "Uranium as a by-product"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
+    "titulo": "World Nuclear Association, World Uranium Mining Production (updated 23 Oct 2026)",
+    "corto": "WNA",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 4598,
+    "decimales": 0,
+    "sufijo": {
+     "es": " t U",
+     "en": " t U"
+    },
+    "etiqueta": {
+     "es": "Australia, producción 2024",
+     "en": "Australia, 2024 output"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
+     "titulo": "World Nuclear Association, World Uranium Mining Production (updated 23 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "port-hope",
+   "etapa": "conversion",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Port Hope",
+    "en": "Port Hope"
+   },
+   "lugar": [
+    -78.29,
+    43.95
+   ],
+   "papel": {
+    "es": "Produce hexafluoruro de uranio (UF₆)",
+    "en": "Produces uranium hexafluoride (UF₆)"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/conversion-port-hope",
+    "titulo": "Cameco, Conversion: Port Hope",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "urenco",
+   "etapa": "enriquecimiento",
+   "empresa": "Urenco",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Eunice",
+    "en": "Eunice"
+   },
+   "lugar": [
+    -103.08,
+    32.43
+   ],
+   "papel": {
+    "es": "Centrifugadoras en Nuevo México desde 2010",
+    "en": "Centrifuges in New Mexico since 2010"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/uranium-enrichment",
+    "titulo": "World Nuclear Association, Uranium Enrichment (updated 27 Oct 2026)",
+    "corto": "WNA",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "orano",
+   "etapa": "enriquecimiento",
+   "empresa": "Orano",
+   "pais": {
+    "iso": "FRA",
+    "es": "Francia",
+    "en": "France"
+   },
+   "lugarNombre": {
+    "es": "Tricastin",
+    "en": "Tricastin"
+   },
+   "lugar": [
+    4.73,
+    44.33
+   ],
+   "papel": {
+    "es": "Planta Georges Besse II",
+    "en": "Georges Besse II plant"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/france",
+    "titulo": "World Nuclear Association, Nuclear Power in France (updated 1 Apr 2026)",
+    "corto": "WNA",
+    "fecha": "2026-04"
+   }
+  },
+  {
+   "id": "rosatom",
+   "etapa": "enriquecimiento",
+   "empresa": "Rosatom",
+   "pais": {
+    "iso": "RUS",
+    "es": "Rusia",
+    "en": "Russia"
+   },
+   "lugarNombre": {
+    "es": "Novouralsk",
+    "en": "Novouralsk"
+   },
+   "lugar": [
+    60.08,
+    57.25
+   ],
+   "papel": {
+    "es": "Mayor capacidad de enriquecimiento",
+    "en": "Largest enrichment capacity"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/uranium-enrichment",
+    "titulo": "World Nuclear Association, Uranium Enrichment (updated 27 Oct 2026)",
+    "corto": "WNA",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 29133,
+    "decimales": 0,
+    "sufijo": {
+     "es": " mil UTS/año",
+     "en": " thousand SWU/yr"
+    },
+    "etiqueta": {
+     "es": "Capacidad 2025",
+     "en": "2025 capacity"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/uranium-enrichment",
+     "titulo": "World Nuclear Association, Uranium Enrichment (updated 27 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "cnnc",
+   "etapa": "enriquecimiento",
+   "empresa": "CNNC",
+   "pais": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "lugarNombre": {
+    "es": "Lanzhou",
+    "en": "Lanzhou"
+   },
+   "lugar": [
+    103.83,
+    36.06
+   ],
+   "papel": {
+    "es": "Planta de enriquecimiento de Gansu",
+    "en": "Gansu enrichment plant"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/china-nuclear-fuel-cycle",
+    "titulo": "World Nuclear Association, China’s Nuclear Fuel Cycle",
+    "corto": "WNA",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "westinghouse",
+   "etapa": "combustible",
+   "empresa": "Westinghouse",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Columbia",
+    "en": "Columbia"
+   },
+   "lugar": [
+    -80.95,
+    33.9
+   ],
+   "papel": {
+    "es": "Fábrica de combustible de Carolina del Sur",
+    "en": "South Carolina fuel plant"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/fuel-fabrication",
+    "titulo": "World Nuclear Association, Nuclear Fuel and its Fabrication (updated 28 Oct 2026)",
+    "corto": "WNA",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 1600,
+    "decimales": 0,
+    "sufijo": {
+     "es": " t/año",
+     "en": " t/yr"
+    },
+    "etiqueta": {
+     "es": "Capacidad",
+     "en": "Capacity"
+    },
+    "fuente": {
+     "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/conversion-enrichment-and-fabrication/fuel-fabrication",
+     "titulo": "World Nuclear Association, Nuclear Fuel and its Fabrication (updated 28 Oct 2026)",
+     "corto": "WNA",
+     "fecha": "2026-10",
+     "cita": "WNA"
+    }
+   }
+  },
+  {
+   "id": "framatome",
+   "etapa": "combustible",
+   "empresa": "Framatome",
+   "pais": {
+    "iso": "FRA",
+    "es": "Francia",
+    "en": "France"
+   },
+   "lugarNombre": {
+    "es": "Romans-sur-Isère",
+    "en": "Romans-sur-Isère"
+   },
+   "lugar": [
+    5.05,
+    45.04
+   ],
+   "papel": {
+    "es": "Combustible para EDF",
+    "en": "Fuel for EDF"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/france",
+    "titulo": "World Nuclear Association, Nuclear Power in France (updated 1 Apr 2026)",
+    "corto": "WNA",
+    "fecha": "2026-04"
+   }
+  },
+  {
+   "id": "vogtle",
+   "etapa": "reactores",
+   "empresa": "Georgia Power",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Vogtle",
+    "en": "Vogtle"
+   },
+   "lugar": [
+    -81.76,
+    33.14
+   ],
+   "papel": {
+    "es": "Primeros reactores nuevos de EE. UU. en 30 años",
+    "en": "First new U.S. reactors in 30 years"
+   },
+   "fuente": {
+    "url": "https://www.georgiapower.com/about/energy/plants/plant-vogtle/units-3-4.html",
+    "titulo": "Georgia Power, Plant Vogtle Units 3 & 4",
+    "corto": "Georgia Power",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "cattenom",
+   "etapa": "reactores",
+   "empresa": "EDF",
+   "pais": {
+    "iso": "FRA",
+    "es": "Francia",
+    "en": "France"
+   },
+   "lugarNombre": {
+    "es": "Cattenom",
+    "en": "Cattenom"
+   },
+   "lugar": [
+    6.22,
+    49.41
+   ],
+   "papel": {
+    "es": "Francia: ~70 % de su electricidad es nuclear",
+    "en": "France: ~70% of its power is nuclear"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/france",
+    "titulo": "World Nuclear Association, Nuclear Power in France (updated 1 Apr 2026)",
+    "corto": "WNA",
+    "fecha": "2026-04"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "port-hope",
+   "hasta": "urenco",
+   "tipo": "camion",
+   "que": {
+    "es": "Cilindros de UF₆",
+    "en": "UF₆ cylinders"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/conversion-port-hope",
+    "titulo": "Cameco, Conversion: Port Hope",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "desde": "framatome",
+   "hasta": "cattenom",
+   "tipo": "camion",
+   "que": {
+    "es": "Conjuntos combustibles",
+    "en": "Fuel assemblies"
+   },
+   "fuente": {
+    "url": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/france",
+    "titulo": "World Nuclear Association, Nuclear Power in France (updated 1 Apr 2026)",
+    "corto": "WNA",
+    "fecha": "2026-04"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Cinco pasos antes del reactor",
+   "en": "Five steps before the reactor"
+  },
+  "subtitulo": {
+   "es": "Kazajistán, Canadá, Namibia, Australia, EE. UU., Francia, Rusia, China",
+   "en": "Kazakhstan, Canada, Namibia, Australia, U.S., France, Russia, China"
+  }
+ }
+}
