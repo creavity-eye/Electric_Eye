@@ -15,3 +15,14 @@
 .ana-credito { font-size: 11px; color: var(--tenue); }
 .ana-credito a { color: inherit; }
 @media (max-width: 820px) { .ana-contenedor { grid-template-columns: 1fr; } .ana-marco { min-height: 70vh; } }
+.obj-visor { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.obj-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.obj-barra input[type=search] { flex: 1 1 260px; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; }
+.obj-barra button, .obj-barra select { font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
+.obj-barra button[aria-pressed="true"] { background: #3df5ff33; border-color: #3df5ff; }
+.obj-barra .obj-grabar { background: #e5484d; border-color: #e5484d; color: #fff; font-weight: 600; }
+.obj-desliz { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.obj-lienzo { position: relative; flex: 1; min-height: 480px; display: flex; justify-content: center; align-items: flex-start; }
+.obj-lienzo canvas { border-radius: 12px; }
+.obj-rotulo { position: absolute; left: 16px; bottom: 16px; font-size: 14px; font-weight: 600; background: #000a; color: #fff; padding: 6px 10px; border-radius: 6px; pointer-events: none; }
+.obj-rotulo:empty { display: none; }

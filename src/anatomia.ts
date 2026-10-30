@@ -4,6 +4,7 @@
 import './anatomia.css';
 import {ESTILOS, cssDe} from './anatomia-estilos';
 import {idiomaActual} from './i18n';
+import {montarVisor3d} from './objetos3d';
 
 type Doble = {es: string; en: string};
 const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
@@ -14,7 +15,8 @@ const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
   {id: 'dial-indicator', nombre: {es: 'Reloj comparador', en: 'Dial indicator'}, nota: {es: 'Interactivo: mueve el carro', en: 'Interactive: slide the carriage'}},
   {id: 'push-button', nombre: {es: 'Pulsador', en: 'Push button'}, nota: {es: 'Interactivo: púlsalo', en: 'Interactive: press it'}},
 ];
-const en = () => idiomaActual() === 'en';
+// MVP in English (Objects tab); Spanish comes later.
+const en = () => idiomaActual() === 'en' || true;
 const T = (d: Doble) => (en() ? d.en : d.es);
 
 export const iniciarAnatomia = () => {
@@ -23,6 +25,7 @@ export const iniciarAnatomia = () => {
   capa.dataset.noTraducir = '';
   let objeto = OBJETOS[0].id;
   let estilo = 'original';
+  let modo: '3d' | 'anatomy' = '3d';
   let montado = false;
 
   const aplicarEstilo = (marco: HTMLIFrameElement) => {
@@ -44,10 +47,32 @@ export const iniciarAnatomia = () => {
     const lat = document.createElement('div');
     lat.className = 'ana-lateral';
     const h = document.createElement('h2');
-    h.textContent = en() ? 'Anatomy' : 'Anatomía';
+    h.textContent = 'Objects';
+    const modos = document.createElement('div');
+    modos.className = 'ana-lista';
+    for (const [m, txt] of [['3d', '3D catalogue'], ['anatomy', 'Anatomy figures']] as const) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = txt;
+      b.setAttribute('aria-pressed', String(modo === m));
+      b.addEventListener('click', () => {
+        modo = m;
+        pintar();
+      });
+      modos.append(b);
+    }
     const p = document.createElement('p');
     p.textContent = en() ? 'Take a real object apart, piece by piece, then pick the visual style.' : 'Despieza un objeto real pieza a pieza y elige su estilo gráfico.';
-    lat.append(h, p);
+    lat.append(h, p, modos);
+    if (modo === '3d') {
+      p.textContent = 'Pick any object of the 3D catalogue, take it apart, X-ray it, click a part to light it up, then record the video.';
+      const visor = document.createElement('div');
+      visor.className = 'obj-visor';
+      cont.append(lat, visor);
+      capa.append(cont);
+      montarVisor3d(visor);
+      return;
+    }
 
     const marco = document.createElement('iframe');
     marco.className = 'ana-marco';

@@ -290,10 +290,15 @@ class Pieza {
     return this;
   }
   /** `curva`: radio (m) de la planta curva; dobla la pieza a lo largo de y (viaducto Thomas). */
+  /** Objects tab (src/objetos3d.ts): one mesh per part instead of one per material, so the piece can be taken apart. */
+  static sinFusion = false;
   grupo(largo: number, datos: Record<string, unknown> = {}, curva = 0) {
     const g = new THREE.Group();
-    for (const [m, gs] of this.porMat) {
-      const geo = mergeGeometries(gs)!;
+    const lotes: [THREE.Material, THREE.BufferGeometry[]][] = Pieza.sinFusion
+      ? [...this.porMat].flatMap(([m, gs]) => gs.map((x) => [m, [x]] as [THREE.Material, THREE.BufferGeometry[]]))
+      : [...this.porMat];
+    for (const [m, gs] of lotes) {
+      const geo = gs.length === 1 ? gs[0] : mergeGeometries(gs)!;
       if (curva) {
         const pos = geo.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < pos.count; i++) {
@@ -2135,4 +2140,9 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
 export const piezaDeSuEpoca = (clave: string, anio: number) => {
   const p = FERROCARRILES_HISTORICOS[clave];
   return !p || (anio >= p.periodo[0] && anio <= p.periodo[1]);
+};
+
+/** Objects tab: build railway pieces with every part as its own mesh (see Pieza.sinFusion). */
+export const ferroSinFusion = (si: boolean) => {
+  Pieza.sinFusion = si;
 };
