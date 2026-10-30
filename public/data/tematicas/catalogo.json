@@ -674,5 +674,85 @@
     "url": "https://www.openstreetmap.org/copyright",
     "notas": "22 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
     "notas_en": "22 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
+    "id": "inet-telegrafo",
+    "nombre": "Telégrafo submarino 1851–1903",
+    "nombre_en": "Submarine telegraph 1851–1903",
+    "archivo": "data/internet/telegrafo-submarino-1851-1903.geojson",
+    "fuente": "Wikipedia (Submarine communications cable; Transatlantic telegraph cable)",
+    "fuente_en": "Wikipedia (Submarine communications cable; Transatlantic telegraph cable)",
+    "licencia": "Datos (fechas y amarres) citados; trazado propio",
+    "licencia_en": "Cited facts (dates, landings); own drawing",
+    "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
+    "notas": "13 cables con año de apertura. Trazado esquemático (arco entre amarres), no la ruta real. El de 1858 desaparece en 1859 (duró tres semanas).",
+    "notas_en": "13 cables with opening year. Schematic route (arc between landings), not the real path. The 1858 cable disappears in 1859 (it lasted three weeks)."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "puntos",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
+    "id": "inet-arpanet",
+    "nombre": "ARPANET: nodos 1969–1973",
+    "nombre_en": "ARPANET: nodes 1969–1973",
+    "archivo": "data/internet/arpanet-1969-1973.geojson",
+    "fuente": "BBN, ARPANET Completion Report (1978)",
+    "fuente_en": "BBN, ARPANET Completion Report (1978)",
+    "licencia": "Informe del Gobierno de EE. UU. (dominio público)",
+    "licencia_en": "U.S. Government report (public domain)",
+    "url": "https://walden-family.com/bbn/arpanet-completion-report.pdf",
+    "notas": "41 nodos leídos en los mapas fechados de BBN (dic. 1969 – sep. 1973). Año = primer mapa en que figura (pudo instalarse antes). Sitio = sede de la institución.",
+    "notas_en": "41 nodes read off BBN's dated maps (Dec 1969 – Sep 1973). Year = first map showing it (may have been installed earlier). Site = institution location."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
+    "id": "inet-fibra",
+    "nombre": "Fibra óptica submarina atlántica 1988–2023",
+    "nombre_en": "Atlantic submarine fibre 1988–2023",
+    "archivo": "data/internet/fibra-submarina-1988-2026.geojson",
+    "fuente": "Wikipedia (Transatlantic communications cable; TAT-8)",
+    "fuente_en": "Wikipedia (Transatlantic communications cable; TAT-8)",
+    "licencia": "Datos (fechas y amarres) citados; trazado propio",
+    "licencia_en": "Cited facts (dates, landings); own drawing",
+    "url": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable",
+    "notas": "18 cables del Atlántico con año de servicio y amarres nombrados. Trazado esquemático. TAT-8 se retira en 2002.",
+    "notas_en": "18 Atlantic cables with service year and named landings. Schematic route. TAT-8 retired in 2002."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "puntos",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
+    "id": "inet-hitos",
+    "nombre": "Rótulos de año 1851–2023",
+    "nombre_en": "Year labels 1851–2023",
+    "archivo": "data/internet/hitos-1851-2023.geojson",
+    "fuente": "Wikipedia · BBN (las mismas de cada cable)",
+    "fuente_en": "Wikipedia · BBN (same as each cable)",
+    "licencia": "Datos citados; rótulo propio",
+    "licencia_en": "Cited facts; own label",
+    "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
+    "notas": "10 rótulos breves: el año de los cables y nodos clave, sobre su trazado. Aparecen con su cable.",
+    "notas_en": "10 short labels: the year of key cables and nodes, on their route. They appear with their cable."
   }
 ]
