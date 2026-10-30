@@ -46,9 +46,9 @@ for (const c of cat) {
   }
 }
 // Tanda 2 de capas abiertas (§11 bis): países, años de líneas famosas, sin metros ni Transiberiano.
-for (const k of ['rusia', 'india', 'argentina', 'brasil', 'sudafrica']) if (!datos[`ferro-abierta-${k}`]?.length) fallos.push(`falta la capa abierta ferro-abierta-${k}`);
+for (const k of ['Rusia', 'India', 'Argentina', 'Brasil', 'Sudáfrica']) if (!datos['ferro-abierta-mundo']?.some((f) => f.properties.pais === k)) fallos.push(`ferro-abierta-mundo: sin líneas de ${k}`);
 const anioDe = (id, q) => datos[id]?.find((f) => f.properties.wikidata === q)?.properties.anio;
-for (const [id, q, a] of [['ferro-abierta-rusia', 'Q803184', 1851], ['ferro-abierta-india', 'Q5061366', 1853], ['ferro-abierta-brasil', 'Q1274493', 1858]])
+for (const [id, q, a] of [['ferro-abierta-mundo', 'Q803184', 1851], ['ferro-abierta-mundo', 'Q5061366', 1853], ['ferro-abierta-mundo', 'Q1274493', 1858]])
   if (anioDe(id, q) !== a) fallos.push(`${id}: ${q} debería abrir en ${a} (da ${anioDe(id, q)})`);
 for (const c of cat.filter((x) => x.subgrupo === 'abiertas')) for (const f of datos[c.id] ?? [])
   if (/\bmetro\b|\btram(way)?\b|tranv[ií]a|funic|trans-siberian|transiber/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`)) fallos.push(`${c.id}: «${f.properties.nombre}» no es ferrocarril de línea`);

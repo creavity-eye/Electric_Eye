@@ -55,7 +55,7 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
-  'ferro-abierta-rusia': '#8B2E2E', 'ferro-abierta-india': '#C26A00', 'ferro-abierta-argentina': '#4A90B8', 'ferro-abierta-brasil': '#2E7D32', 'ferro-abierta-sudafrica': '#6A4C93',
+  'ferro-abierta-mundo': '#8B2E2E',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
   'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };

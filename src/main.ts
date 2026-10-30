@@ -252,7 +252,11 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   return 'Datos: ' + a.join(' · ');
 };
 
-map.on('styledata', () => map.getSource('mm-rutas') && aplicar(false));
+map.on('styledata', () => {
+  if (!map.getSource('mm-rutas')) return;
+  // Dentro de aplicar() el 'styledata' lo provoca la propia pasada, que ya está aplicando: no se reentra.
+  if (!aplicandoEl) aplicar(false);
+});
 map.on('sourcedata', (e) => {
   // Cuando llegan los países, se aplican los resaltados (feature-state necesita la fuente cargada).
   if (e.sourceId === 'ne-paises' && e.isSourceLoaded) aplicar(false);
@@ -314,9 +318,15 @@ function seguirCamara() {
   }
 }
 
+// aplicarElementos añade fuentes y capas, y cada addLayer dispara 'styledata' en el acto: sin este cerrojo el oyente volvía a
+// entrar en aplicar() dentro de sí mismo, una vez por capa añadida y anidado (con 15 capas, ~20 000 pasadas y el editor colgado minutos).
+let aplicandoEl = false;
 function aplicar(moverCamara = true) {
   if (moverCamara) seguirCamara();
-  if (map.getSource('mm-rutas')) aplicarElementos(map, p, t, {seleccion: sel?.tipo === 'el' ? sel.id : null});
+  if (map.getSource('mm-rutas')) {
+    aplicandoEl = true;
+    try { aplicarElementos(map, p, t, {seleccion: sel?.tipo === 'el' ? sel.id : null}); } finally { aplicandoEl = false; }
+  }
   pintarPrevia();
   actualizarCabezal();
 }

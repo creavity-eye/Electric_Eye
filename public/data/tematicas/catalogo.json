@@ -683,97 +683,17 @@
     "campos": {
       "anio": "anio"
     },
-    "id": "ferro-abierta-rusia",
-    "nombre": "Rusia: líneas 1851–1908",
-    "nombre_en": "Russia: lines 1851–1908",
-    "archivo": "data/ferrocarriles/1800-2000/abiertas-rusia.geojson",
+    "id": "ferro-abierta-mundo",
+    "nombre": "Rusia, India, Argentina, Brasil y Sudáfrica: líneas 1851–1994",
+    "nombre_en": "Russia, India, Argentina, Brazil and South Africa: lines 1851–1994",
+    "archivo": "data/ferrocarriles/1800-2000/abiertas-mundo.geojson",
     "fuente": "Wikidata · © OpenStreetMap contributors",
     "fuente_en": "Wikidata · © OpenStreetMap contributors",
     "licencia": "ODbL · CC0",
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "3 líneas (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "3 lines (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
-  },
-  {
-    "grupo": "ferrocarriles-1800-2000",
-    "subgrupo": "abiertas",
-    "trazo": "discontinuo",
-    "tipo": "lineas",
-    "campos": {
-      "anio": "anio"
-    },
-    "id": "ferro-abierta-india",
-    "nombre": "India: líneas 1853–1910",
-    "nombre_en": "India: lines 1853–1910",
-    "archivo": "data/ferrocarriles/1800-2000/abiertas-india.geojson",
-    "fuente": "Wikidata · © OpenStreetMap contributors",
-    "fuente_en": "Wikidata · © OpenStreetMap contributors",
-    "licencia": "ODbL · CC0",
-    "licencia_en": "ODbL · CC0",
-    "url": "https://www.openstreetmap.org/copyright",
-    "notas": "6 líneas (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "6 lines (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
-  },
-  {
-    "grupo": "ferrocarriles-1800-2000",
-    "subgrupo": "abiertas",
-    "trazo": "discontinuo",
-    "tipo": "lineas",
-    "campos": {
-      "anio": "anio"
-    },
-    "id": "ferro-abierta-argentina",
-    "nombre": "Argentina: líneas 1871–1994",
-    "nombre_en": "Argentina: lines 1871–1994",
-    "archivo": "data/ferrocarriles/1800-2000/abiertas-argentina.geojson",
-    "fuente": "Wikidata · © OpenStreetMap contributors",
-    "fuente_en": "Wikidata · © OpenStreetMap contributors",
-    "licencia": "ODbL · CC0",
-    "licencia_en": "ODbL · CC0",
-    "url": "https://www.openstreetmap.org/copyright",
-    "notas": "4 líneas (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "4 lines (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
-  },
-  {
-    "grupo": "ferrocarriles-1800-2000",
-    "subgrupo": "abiertas",
-    "trazo": "discontinuo",
-    "tipo": "lineas",
-    "campos": {
-      "anio": "anio"
-    },
-    "id": "ferro-abierta-brasil",
-    "nombre": "Brasil: líneas 1858–1971",
-    "nombre_en": "Brazil: lines 1858–1971",
-    "archivo": "data/ferrocarriles/1800-2000/abiertas-brasil.geojson",
-    "fuente": "Wikidata · © OpenStreetMap contributors",
-    "fuente_en": "Wikidata · © OpenStreetMap contributors",
-    "licencia": "ODbL · CC0",
-    "licencia_en": "ODbL · CC0",
-    "url": "https://www.openstreetmap.org/copyright",
-    "notas": "11 líneas (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "11 lines (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
-  },
-  {
-    "grupo": "ferrocarriles-1800-2000",
-    "subgrupo": "abiertas",
-    "trazo": "discontinuo",
-    "tipo": "lineas",
-    "campos": {
-      "anio": "anio"
-    },
-    "id": "ferro-abierta-sudafrica",
-    "nombre": "Sudáfrica: línea 1976",
-    "nombre_en": "South Africa: line 1976",
-    "archivo": "data/ferrocarriles/1800-2000/abiertas-sudafrica.geojson",
-    "fuente": "Wikidata · © OpenStreetMap contributors",
-    "fuente_en": "Wikidata · © OpenStreetMap contributors",
-    "licencia": "ODbL · CC0",
-    "licencia_en": "ODbL · CC0",
-    "url": "https://www.openstreetmap.org/copyright",
-    "notas": "1 línea (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "1 line (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas": "25 líneas (solo las que Wikidata enlaza a OSM; muy incompleto). Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
+    "notas_en": "25 lines (only those Wikidata links to OSM; very incomplete). Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
   },
   {
     "grupo": "internet-1850-2026",

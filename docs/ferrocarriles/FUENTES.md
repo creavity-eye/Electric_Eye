@@ -239,11 +239,10 @@ metros ligeros, premetro, funiculares y planos inclinados, Tren de la Costa (hoy
 
 | Capa (id) | Años | Líneas | Nota |
 |---|---|---|---|
-| ferro-abierta-rusia | 1851–1908 | 3 | San Petersburgo–Moscú, Moscú–Kursk, Anillo de Moscú |
-| ferro-abierta-india | 1853–1910 | 6 | Bombay–Thane, Lucknow–Kanpur, Darjeeling, Delhi–Kalka, Nilgiri, Harbour Line |
-| ferro-abierta-argentina | 1871–1994 | 4 | Ramal Mendoza–Eugenio Bustos fuera: su relación OSM 1687625 no devolvió datos |
-| ferro-abierta-brasil | 1858–1971 | 11 | Linha do Centro 1858 (E. F. Dom Pedro II) … Ramal de Suzano 1971 |
-| ferro-abierta-sudafrica | 1976 | 1 | Sishen–Saldanha |
+| ferro-abierta-mundo (campo `pais`) | 1851–1994 | 25 | Rusia 3 (San Petersburgo–Moscú 1851, Moscú–Kursk 1868, Anillo de Moscú 1908); India 6 (Bombay–Thane 1853 …); Argentina 4 (falta Ramal Mendoza–Eugenio Bustos: su relación OSM 1687625 no devolvió datos); Brasil 11 (Linha do Centro 1858 …); Sudáfrica 1 (Sishen–Saldanha 1976) |
+
+Una sola capa y no cinco: con cinco capas más, «Añadir las capas» dejaba el editor ocupado varios minutos con el mapa por software (cada
+capa añadida re-aplica el mapa entero). Además, el oyente `styledata` del editor ya no re-entra en `aplicar()` mientras aplica (src/main.ts).
 
 Sin capa: **México** y **Egipto** (Wikidata solo enlaza a OSM metros y trenes ligeros), **Chile** (la consulta SPARQL caducó tres
 veces). **Transiberiano**: Wikidata Q58767 da un solo año (1903) para toda la línea, que se construyó por tramos de 1891 a 1916;

@@ -3,6 +3,7 @@
 # Entrada: carpeta con raw/wd_<pais>.json (SPARQL de §11 con wd:Q159|Q668|Q414|Q155|Q96|Q258|Q79|Q298), raw/osm/<id>.json y
 # sel.json (líneas elegidas a mano: fuera metros, metros ligeros, funiculares/planos inclinados, el Transiberiano —ver §11 bis—
 # y todo lo posterior a 2000). México y Egipto solo tienen metros/tren ligero en Wikidata con P402 → hueco; Chile: consulta caducada.
+# (Requiere raw/osm, borrado tras generar; volver a descargar con el fetch de §11.)
 # Uso: python3 -I scripts/ferrocarriles/preparar_abiertos_mundo.py /tmp/claude-0/ferro-abiertos-2
 import json
 import os
@@ -29,8 +30,10 @@ NOMBRES = {
     'Q56349294': ('Ramal de Piracicaba', 'Piracicaba branch'), 'Q59388769': ('Ramal de Suzano', 'Suzano branch'),
     'Q7530796': ('Sishen–Saldanha', 'Sishen–Saldanha line'),
 }
-PAISES = {'rusia': 'ferro-abierta-rusia', 'india': 'ferro-abierta-india', 'argentina': 'ferro-abierta-argentina',
-          'brasil': 'ferro-abierta-brasil', 'sudafrica': 'ferro-abierta-sudafrica'}
+# Una sola capa (ferro-abierta-mundo, campo «pais»): cinco capas más hacían «Añadir las capas» mucho más lento (FUENTES §11 bis).
+PAISES = {'rusia': ('Rusia', 'Russia'), 'india': ('India', 'India'), 'argentina': ('Argentina', 'Argentina'),
+          'brasil': ('Brasil', 'Brazil'), 'sudafrica': ('Sudáfrica', 'South Africa')}
+todas = []
 
 
 def ways(rid, seen):
@@ -62,7 +65,7 @@ def r(c):
 
 
 sel = json.load(open(D / 'sel.json'))
-for k, cid in PAISES.items():
+for k, (pais, pais_en) in PAISES.items():
     sal, sin = [], []
     for q, it in sorted(sel.items(), key=lambda kv: kv[1]['y']):
         if it['k'] != k:
@@ -88,9 +91,11 @@ for k, cid in PAISES.items():
         sal.append({'type': 'Feature', 'geometry': {'type': g['type'], 'coordinates': co}, 'properties': {
             'anio': it['y'], 'precision': 'año de apertura de la línea (primer tramo); trazado actual completo',
             'precision_en': 'opening year of the line (first section); full current route',
-            'nombre': es, 'nombre_en': en, 'wikidata': q,
+            'nombre': es, 'nombre_en': en, 'wikidata': q, 'pais': pais, 'pais_en': pais_en,
             'fuente': f"Fecha: Wikidata {q} (P1619, CC0) · trazado: © colaboradores de OpenStreetMap, relación {', '.join(it['osm'])} (ODbL)",
             'url_fuente': f'https://www.wikidata.org/wiki/{q}', 'licencia': 'ODbL 1.0 (trazado OSM) + CC0 (Wikidata)'}})
-    json.dump({'type': 'FeatureCollection', 'features': sal}, open(SAL / f'abiertas-{k}.geojson', 'w'), ensure_ascii=False, separators=(',', ':'))
-    a = [x['properties']['anio'] for x in sal]
-    print(cid, len(sal), 'líneas', min(a), max(a), 'sin geometría:', sin, os.path.getsize(SAL / f'abiertas-{k}.geojson') // 1024, 'KB')
+    todas += sal
+    print(k, len(sal), 'líneas', 'sin geometría:', sin)
+todas.sort(key=lambda f: f['properties']['anio'])
+json.dump({'type': 'FeatureCollection', 'features': todas}, open(SAL / 'abiertas-mundo.geojson', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('ferro-abierta-mundo', len(todas), 'líneas')
