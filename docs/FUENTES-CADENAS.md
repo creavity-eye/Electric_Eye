@@ -35,3 +35,22 @@ real con `curl` (PDF con `pdftotext`) el **29 oct 2026**. Lo que no se pudo conf
 - ConverDyn (Metropolis), Quanta: la página no lo confirma o el rótulo se pisaba.
 - Flujos Urenco → Westinghouse, Orano → Framatome, Westinghouse → Vogtle, HBM → CoWoS, Foxconn → Fairwater y Escondida → Coloso (bhp.com responde 403); el puerto de Coloso.
 - Ubicaciones exactas de Kazatomprom, SK hynix, Samsung y Micron: el rótulo dice solo el país.
+
+## Cameco (CCJ) — `public/cadenas/cameco.json`
+
+| Dato | URL | Consultada | Cita textual |
+|---|---|---|---|
+| Cigar Lake, mayor ley del mundo | cameco.com/businesses/uranium-operations/canada/cigar-lake | 2026-10-29 | «Cigar Lake is the world's highest grade uranium mine» |
+| Cigar Lake 19,1 M lb, McArthur River 15,1 M lb (2025, 100 %) | sec.gov Cameco 40-F, Ex. 99.3 MD&A 2025 (13 feb 2026) | 2026-10-29 | «At Cigar Lake, we produced 19.1 million pounds (100% basis)»; «At McArthur River/Key Lake, we produced 15.1 million pounds (100% basis)» |
+| McArthur River 69,805 % | ídem | 2026-10-29 | «Ownership McArthur River – 69.805% Key Lake – 83.33%» |
+| McClean Lake procesa Cigar Lake | ídem | 2026-10-29 | «the McClean Lake mill is able to process Cigar Lake ore» |
+| Inkai 40/60; 3,7 M lb parte de Cameco 2025 | cameco.com/…/kazakhstan/inkai; MD&A 2025 | 2026-10-29 | «Inkai is owned 40% by Cameco and 60% by Kazatomprom»; «8.4 million pounds (3.7 million pounds our share)» |
+| Key Lake, mayor molino de alta ley | cameco.com/…/canada/mcarthur-river-key-lake | 2026-10-29 | «Key Lake is the world’s largest high-grade uranium mill» |
+| Ingresos 2025: uranio 2874 M C$; servicios de combustible 562 M C$ | MD&A 2025 | 2026-10-29 | «Uranium Revenue ($ millions) … 2,874»; «Fuel services Revenue ($ millions) … 562» |
+| Blind River y UO₃ a Port Hope | cameco.com/businesses/fuel-services/refining-blind-river | 2026-10-29 | «the world’s largest commercial uranium refinery … uranium trioxide (UO3) powder which is transported to Cameco's Port Hope Conversion Facility» |
+| Port Hope: UF₆ y UO₂ | cameco.com/businesses/fuel-services/conversion-port-hope | 2026-10-29 | «produces uranium hexafluoride and uranium dioxide» |
+| Cameco Fuel Manufacturing | cameco.com/businesses/fuel-services/port-hope-cobourg | 2026-10-29 | «largest Canadian-based supplier of in-core reactor components for CANDU reactors» |
+| Westinghouse 49 %, Cranberry Township, AP1000 | cameco.com/businesses/westinghouse | 2026-10-29 | «Cameco Ownership 49% - equity-accounted»; «its AP1000® reactor technology» |
+| Dukovany | MD&A 2025 | 2026-10-29 | «distribution of US$171.5 million from Westinghouse related to the Dukovany power plant construction project» |
+
+Sin pintar por no confirmarse: el flujo McArthur River → Key Lake → Blind River, Port Hope → Cobourg, los clientes concretos de CANDU y Vogtle como cliente de Westinghouse (la página de Georgia Power no lo dice).

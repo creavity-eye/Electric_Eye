@@ -55,7 +55,7 @@ for (const c of cadenas) {
 }
 // Lote 2 (uranio, NVIDIA, cobre): están en el índice, cada etapa tiene eslabones, cada cifra es de fuente primaria con fecha
 // y la central nuclear sale con su pictograma de átomo (src/capas.ts).
-for (const id of ['uranio', 'nvidia', 'cobre']) {
+for (const id of ['uranio', 'cameco', 'nvidia', 'cobre']) {
   const c = cadenas.find((x) => x.id === id);
   if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
   const v = validarCadena(c);
