@@ -37,7 +37,7 @@ The interface is bilingual (ES / EN), and the language of the video is chosen se
 
 - [Feature tour](#feature-tour)
   - [Animated atlas maps](#animated-atlas-maps) · [Scenarios home](#scenarios-home) · [History](#history-eras-battles-and-armies)
-  - [Supply chains](#supply-chains) · [Historic railways](#historic-railways-18042026) · [3D catalogue](#3d-catalogue)
+  - [Supply chains](#supply-chains) · [Historic railways](#historic-railways-18042026) · [Internet](#internet-18502026) · [3D catalogue](#3d-catalogue)
   - [Cities](#cities) · [Video output](#video-output) · [Claude chat and MCP tools](#claude-chat-and-mcp-tools)
   - [Quality gate](#quality-gate) · [Data you can trust](#data-you-can-trust)
 - [Quick start](#quick-start) · [Example prompts](#example-prompts) · [Architecture](#architecture)
@@ -149,7 +149,14 @@ A reusable **supply-chain template**: each chain is a JSON file of stages, nodes
 place, a Wikidata ID, a 3D piece, its role and **its source**. Anything without a source is not drawn and is reported
 back as `sin_pintar` ("not painted").
 
-- **Three pilot chains**: semiconductors (TSMC), the iPhone and coffee, in 16:9 and 9:16, Spanish and English.
+- **15 chains**, each in 16:9 and 9:16, Spanish and English: semiconductors (TSMC), the iPhone, coffee, uranium,
+  Cameco (CCJ), NVIDIA, copper, oil (Ghawar → Ras Tanura → Hormuz), Broadcom, Google, Meta, Microsoft, Starship,
+  Tesla and Optimus.
+- **Every figure is checked on a live primary page** (SEC filings, USGS, WNA, EIA, company sites) with the URL, the
+  date consulted and a short verbatim quote; what cannot be confirmed is left out (`sin_pintar`). Flows the sources
+  do not state are labelled as illustrative.
+- **Pins stay on their real places**: a test fails if any pin ends up more than one pictogram (60 px) from its true
+  position in any shot.
 - Stage-by-stage links, highlighted countries, arcing flows with a vehicle (ship, plane, train, truck, cable),
   stage legend and sourced figures.
 - **Level of detail by zoom**: at world or region scale a node is an atlas pictogram; at city scale it blends into
@@ -170,9 +177,20 @@ back as `sin_pintar` ("not painted").
 <td colspan="2"><img src="docs/img/cadenas-piezas-antes-despues.jpg" alt="Supply-chain 3D pieces before and after the detail pass"></td>
 </tr>
 <tr><td colspan="2" align="center"><sub>Detailed supply-chain pieces: fab, container ship, aircraft, mine, data centre, terminal</sub></td></tr>
+<tr><td colspan="2"><img src="docs/img/cadenas-valor-lote2.jpg" alt="Uranium, Cameco, NVIDIA and copper chains: editor and ES/EN renders"></td></tr>
+<tr><td colspan="2" align="center"><sub>Uranium, Cameco (CCJ), NVIDIA and copper: editor and ES/EN renders in 16:9 and 9:16</sub></td></tr>
 </table>
 
 ### Historic railways 1804–2026
+
+**Railways 1800–2000 layers** (Editor → Thematic layers): a year slider (1800–2000) with era buttons (1830, 1870, 1914,
+1945, 2000) and ▶ to advance the year during the video filters every layer at once; the legend reads *Railways in
+1914*. Two subgroups are kept visually apart: **exact, section by section** (solid lines: Great Britain, the United
+States 1826–1916, Galicia and Austrian Silesia 1847–1914) and **open, line-level dates on today's route** (dashed:
+Japan, Germany, France, Italy, Spain; Wikidata opening dates + OpenStreetMap geometry, ODbL). Regions without a free
+dated source are listed in the panel as visible gaps.
+
+<img src="docs/img/ferrocarriles-1800-2000.jpg" alt="Railways 1800–2000 layers: editor and renders in 1830, 1870, 1914, 1950 and 2000, ES and EN" width="100%">
 
 - **Dated networks**: Great Britain 1825–1846 (built on the open 1851 network, CC BY), the United States 1826–1911
   (Jeremy Atack's historical GIS), today's network (Natural Earth) and **high-speed lines 1964–2026** with official
@@ -199,6 +217,15 @@ back as `sin_pintar` ("not painted").
 </tr>
 <tr><td colspan="2" align="center"><sub>3D locomotives and trains 1851–2026 next to their reference photos</sub></td></tr>
 </table>
+
+### Internet 1850–2026
+
+**Internet layers** (Editor → Thematic layers), with the same year slider: submarine telegraph trunk cables 1851–1903,
+ARPANET nodes 1969–1973 (from BBN's *ARPANET Completion Report*, public domain) and transatlantic fibre 1988–2023, each
+dated and cited, with year labels on the main cables and a legend in the video (*Network in 1902*). Cable routes are
+schematic arcs between landing points. Fibre outside the Atlantic, ARPANET after 1973 and data centres are listed as
+gaps.
+
 
 ### 3D catalogue
 
