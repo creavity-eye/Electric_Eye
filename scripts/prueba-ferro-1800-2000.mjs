@@ -51,7 +51,7 @@ const anioDe = (id, q) => datos[id]?.find((f) => f.properties.wikidata === q)?.p
 for (const [id, q, a] of [['ferro-abierta-rusia', 'Q803184', 1851], ['ferro-abierta-india', 'Q5061366', 1853], ['ferro-abierta-brasil', 'Q1274493', 1858]])
   if (anioDe(id, q) !== a) fallos.push(`${id}: ${q} debería abrir en ${a} (da ${anioDe(id, q)})`);
 for (const c of cat.filter((x) => x.subgrupo === 'abiertas')) for (const f of datos[c.id] ?? [])
-  if (/\bmetro\b|tram|tranv|funic|trans-siberian|transiber/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`)) fallos.push(`${c.id}: «${f.properties.nombre}» no es ferrocarril de línea`);
+  if (/\bmetro\b|\btram(way)?\b|tranv[ií]a|funic|trans-siberian|transiber/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`)) fallos.push(`${c.id}: «${f.properties.nombre}» no es ferrocarril de línea`);
 // Años distintos abiertos hasta a (el mapa parte cada rasgo en piezas: se comparan los años, no el número de rasgos).
 const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a).map((f) => f.properties.anio)).size;
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length ?? 0}`).join(', ')}`);
