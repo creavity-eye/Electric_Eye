@@ -78,10 +78,11 @@ for (const [q, id] of [['tren', 'iran'], ['chips', 'waterloo'], ['railway', 'sem
 // Precisión estricta: estas búsquedas dan exactamente estas piezas (sin «1914» por «trenches», «ships» por «chips» ni
 // «fuente» por «frente»). Si una pieza nueva menciona de verdad la palabra, se añade aquí y sale resaltada.
 const exactos = {
-  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['semiconductores'], semiconductors: ['semiconductores'],
-  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota'],
+  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['broadcom', 'google', 'microsoft', 'semiconductores'], semiconductors: ['broadcom', 'google', 'microsoft', 'semiconductores'],
+  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota', 'petroleo'],
 };
-for (const [q, ids] of Object.entries(exactos)) {
+for (const [q, todos] of Object.entries(exactos)) {
+  const ids = todos.filter((id) => fichas.some((f) => f.id === id)); // solo las piezas presentes en esta rama
   const r = buscar(fichas, {...FILTROS_VACIOS, texto: q}).map((x) => x.ficha.id).sort();
   if (r.join() !== [...ids].sort().join()) fallos.push(`«${q}» debe dar solo ${ids.join(', ')} (da ${r.join(', ')})`);
 }
