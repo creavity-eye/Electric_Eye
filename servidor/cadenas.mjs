@@ -269,7 +269,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     return [W / 2 + (dl / 360) * k, H / 2 - ((mercY(ll[1]) - mercY(v.centro[1])) / (2 * Math.PI)) * k];
   };
   /** Separa pictogramas que se pisarían con una vista (< 56 px de CSS): los reparte a lo ancho alrededor de su centro. */
-  const separar = (v, lista) => {
+  const separar = (v, lista, columnas = false) => {
     const k = 512 * 2 ** v.zoom / 360;
     const r = new Map(lista.map((x) => [x.id, x.lugar]));
     const usados = [];
@@ -284,11 +284,17 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const n = g.n.length, porFila = Math.min(3, Math.ceil(Math.sqrt(n * 1.5))), filas = Math.ceil(n / porFila);
       const ps = g.n.map((x) => pxEn(v, x.lugar));
       const cx = ps.reduce((a, q) => a + q[0], 0) / n, cy = ps.reduce((a, q) => a + q[1], 0) / n;
-      const orden = g.n.map((x, j) => ({x, p: ps[j]})).sort((a, b) => a.p[1] - b.p[1]);
+      // Si el grupo real es más alto que ancho (los Andes), el racimo va en columnas: cada pin queda a su latitud.
+      const altoReal = Math.max(...ps.map((q) => q[1])) - Math.min(...ps.map((q) => q[1])) > Math.max(...ps.map((q) => q[0])) - Math.min(...ps.map((q) => q[0]));
+      // …salvo que la columna se salga por arriba o por abajo del cuadro.
+      const alto = columnas && altoReal && cy - (porFila - 1) * 22 > H * 0.16 && cy + (porFila - 1) * 22 < H * 0.8;
+      const [a1, a2] = alto ? [0, 1] : [1, 0];
+      const orden = g.n.map((x, j) => ({x, p: ps[j]})).sort((a, b) => a.p[a1] - b.p[a1]);
       for (let f = 0; f < filas; f++) {
-        const fila = orden.slice(f * porFila, (f + 1) * porFila).sort((a, b) => a.p[0] - b.p[0]);
+        const fila = orden.slice(f * porFila, (f + 1) * porFila).sort((a, b) => a.p[a2] - b.p[a2]);
         fila.forEach(({x}, j) => {
-          const px = cx + (j - (fila.length - 1) / 2) * 44, py = cy + (f - (filas - 1) / 2) * 44;
+          const u = (j - (fila.length - 1) / 2) * 44, w = (f - (filas - 1) / 2) * 44;
+          const px = cx + (alto ? w : u), py = cy + (alto ? u : w);
           const lon = v.centro[0] + ((px - W / 2) / k);
           const yM = mercY(v.centro[1]) - ((py - H / 2) / (512 * 2 ** v.zoom)) * 2 * Math.PI;
           r.set(x.id, [+lon.toFixed(4), +((Math.atan(Math.exp(yM)) * 360) / Math.PI - 90).toFixed(4)]);
@@ -303,7 +309,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const [x, y] = pxEn(general, ll);
     return x > W * 0.12 && x < W * 0.76 && y > H * 0.2 && y < H * 0.62;
   };
-  for (const [k2, v2] of separar(general, nodos)) sitioFinal.set(k2, v2);
+  for (const [k2, v2] of separar(general, nodos, true)) sitioFinal.set(k2, v2);
   etapas.forEach((eid, i) => {
     const et = etapaDe(cadena, eid);
     const ti = INI[i];
