@@ -1,0 +1,330 @@
+{
+ "id": "microsoft",
+ "titulo": {
+  "es": "La cadena de Microsoft",
+  "en": "The Microsoft supply chain"
+ },
+ "subtitulo": {
+  "es": "Chips, centros de datos y nube",
+  "en": "Chips, datacenters and cloud"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/microsoft.jpg",
+ "etapas": [
+  {
+   "id": "fabricacion",
+   "nombre": {
+    "es": "Chips propios",
+    "en": "In-house chips"
+   }
+  },
+  {
+   "id": "datos",
+   "nombre": {
+    "es": "Regiones de Azure",
+    "en": "Azure regions"
+   },
+   "color": "#0EA5E9",
+   "pieza": "centro-datos"
+  },
+  {
+   "id": "ia",
+   "nombre": {
+    "es": "Centro de datos de IA",
+    "en": "AI datacenter"
+   },
+   "color": "#8B5CF6",
+   "pieza": "centro-datos"
+  },
+  {
+   "id": "clientes",
+   "nombre": {
+    "es": "Nube y sede",
+    "en": "Cloud & HQ"
+   }
+  }
+ ],
+ "nodos": [
+  {
+   "id": "tsmc",
+   "etapa": "fabricacion",
+   "empresa": "TSMC",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugarNombre": {
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugar": [
+    121.01,
+    24.78
+   ],
+   "pieza": "fabrica-chips",
+   "papel": {
+    "es": "Fabrica Maia 100 (5 nm)",
+    "en": "Makes Maia 100 (5 nm)"
+   },
+   "fuente": {
+    "url": "https://azure.microsoft.com/en-us/blog/azure-maia-for-the-era-of-ai-from-silicon-to-software-to-systems/",
+    "titulo": "Azure Maia for the era of AI: From silicon to software to systems",
+    "corto": "Azure Blog",
+    "fecha": "2024-04-03"
+   },
+   "qid": "Q713418"
+  },
+  {
+   "id": "quincy",
+   "etapa": "datos",
+   "empresa": "Azure",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Quincy",
+    "en": "Quincy"
+   },
+   "lugar": [
+    -119.85,
+    47.23
+   ],
+   "pieza": "centro-datos",
+   "papel": {
+    "es": "Región West US 2",
+    "en": "West US 2 region"
+   },
+   "fuente": {
+    "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-points-of-presence",
+    "titulo": "Global Secure Access points of presence (Azure regions and physical locations)",
+    "corto": {
+     "es": "Microsoft Learn",
+     "en": "Microsoft Learn"
+    },
+    "fecha": "2026-03-13"
+   }
+  },
+  {
+   "id": "dublin",
+   "etapa": "datos",
+   "empresa": "Azure",
+   "pais": {
+    "iso": "IRL",
+    "es": "Irlanda",
+    "en": "Ireland"
+   },
+   "lugarNombre": {
+    "es": "Dublín",
+    "en": "Dublin"
+   },
+   "lugar": [
+    -6.26,
+    53.35
+   ],
+   "pieza": "centro-datos",
+   "papel": {
+    "es": "Región North Europe",
+    "en": "North Europe region"
+   },
+   "fuente": {
+    "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-points-of-presence",
+    "titulo": "Global Secure Access points of presence (Azure regions and physical locations)",
+    "corto": {
+     "es": "Microsoft Learn",
+     "en": "Microsoft Learn"
+    },
+    "fecha": "2026-03-13"
+   }
+  },
+  {
+   "id": "fairwater",
+   "etapa": "ia",
+   "empresa": "Fairwater",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Mount Pleasant",
+    "en": "Mount Pleasant"
+   },
+   "lugar": [
+    -87.93,
+    42.7
+   ],
+   "pieza": "centro-datos",
+   "papel": {
+    "es": "Centro de datos de IA",
+    "en": "AI datacenter"
+   },
+   "fuente": {
+    "url": "https://wedc.org/gov-evers-microsoft-officials-announce-new-4-billion-investment-in-mount-pleasant-datacenter/",
+    "titulo": "Gov. Evers, Microsoft officials announce new $4 billion investment in Mount Pleasant datacenter",
+    "corto": "WEDC",
+    "fecha": "2025-09-18"
+   },
+   "tamano": 1.3,
+   "cifra": {
+    "valor": 7,
+    "decimales": 0,
+    "prefijo": {
+     "es": "",
+     "en": "$"
+    },
+    "sufijo": {
+     "es": " mil M$",
+     "en": " bn"
+    },
+    "etiqueta": {
+     "es": "Inversión en Wisconsin (más de)",
+     "en": "Wisconsin investment (over)"
+    },
+    "fuente": {
+     "url": "https://wedc.org/gov-evers-microsoft-officials-announce-new-4-billion-investment-in-mount-pleasant-datacenter/",
+     "titulo": "Gov. Evers, Microsoft officials announce new $4 billion investment in Mount Pleasant datacenter",
+     "corto": "WEDC",
+     "fecha": "2025-09-18"
+    }
+   }
+  },
+  {
+   "id": "redmond",
+   "etapa": "clientes",
+   "empresa": "Microsoft",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugarNombre": {
+    "es": "Redmond, Washington",
+    "en": "Redmond, Washington"
+   },
+   "lugar": [
+    -122.13,
+    47.64
+   ],
+   "pieza": "campus-tecnologico",
+   "papel": {
+    "es": "Sede; vende la nube",
+    "en": "HQ; sells the cloud"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+    "titulo": "Microsoft Corporation, Form 10-K, fiscal 2026",
+    "corto": "Microsoft 10-K",
+    "fecha": "2026-07-29"
+   },
+   "qid": "Q2283",
+   "tamano": 1.3,
+   "cifra": {
+    "valor": 214.4,
+    "decimales": 1,
+    "prefijo": {
+     "es": "",
+     "en": "$"
+    },
+    "sufijo": {
+     "es": " mil M$",
+     "en": " bn"
+    },
+    "etiqueta": {
+     "es": "Microsoft Cloud, 2026",
+     "en": "Microsoft Cloud, FY2026"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+     "titulo": "Microsoft Corporation, Form 10-K, fiscal 2026",
+     "corto": "Microsoft 10-K",
+     "fecha": "2026-07-29"
+    }
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "tsmc",
+   "hasta": "redmond",
+   "tipo": "avion",
+   "que": {
+    "es": "Chips Maia",
+    "en": "Maia chips"
+   },
+   "fuente": {
+    "url": "https://azure.microsoft.com/en-us/blog/azure-maia-for-the-era-of-ai-from-silicon-to-software-to-systems/",
+    "titulo": "Azure Maia for the era of AI: From silicon to software to systems",
+    "corto": "Azure Blog",
+    "fecha": "2024-04-03"
+   }
+  },
+  {
+   "desde": "quincy",
+   "hasta": "redmond",
+   "tipo": "cable",
+   "que": {
+    "es": "Nube Azure",
+    "en": "Azure cloud"
+   },
+   "fuente": {
+    "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-points-of-presence",
+    "titulo": "Global Secure Access points of presence (Azure regions and physical locations)",
+    "corto": {
+     "es": "Microsoft Learn",
+     "en": "Microsoft Learn"
+    },
+    "fecha": "2026-03-13"
+   }
+  },
+  {
+   "desde": "dublin",
+   "hasta": "redmond",
+   "tipo": "cable",
+   "que": {
+    "es": "Nube Azure",
+    "en": "Azure cloud"
+   },
+   "fuente": {
+    "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-points-of-presence",
+    "titulo": "Global Secure Access points of presence (Azure regions and physical locations)",
+    "corto": {
+     "es": "Microsoft Learn",
+     "en": "Microsoft Learn"
+    },
+    "fecha": "2026-03-13"
+   }
+  },
+  {
+   "desde": "fairwater",
+   "hasta": "redmond",
+   "tipo": "cable",
+   "que": {
+    "es": "Cómputo de IA",
+    "en": "AI compute"
+   },
+   "fuente": {
+    "url": "https://wedc.org/gov-evers-microsoft-officials-announce-new-4-billion-investment-in-mount-pleasant-datacenter/",
+    "titulo": "Gov. Evers, Microsoft officials announce new $4 billion investment in Mount Pleasant datacenter",
+    "corto": "WEDC",
+    "fecha": "2025-09-18"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Del chip a la nube",
+   "en": "From chip to cloud"
+  },
+  "subtitulo": {
+   "es": "Centros de datos en todo el mundo",
+   "en": "Datacenters worldwide"
+  }
+ }
+}
