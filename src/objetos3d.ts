@@ -74,11 +74,17 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   lienzo.prepend(renderer.domElement);
   const escena = new THREE.Scene();
   escena.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  escena.environmentIntensity = 1.2;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.35;
   const camara = new THREE.PerspectiveCamera(35, 16 / 9, 0.01, 1000);
   const orbita = new OrbitControls(camara, renderer.domElement);
   orbita.enableDamping = true;
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
-  const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+  escena.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.4));
+  const sol = new THREE.DirectionalLight(0xffffff, 3.2);
+  const relleno = new THREE.DirectionalLight(0xfff1e0, 1.4);
+  relleno.position.set(-6, 3, -4);
+  escena.add(relleno);
   sol.position.set(5, 8, 6);
   escena.add(sol);
   let objeto: THREE.Group | null = null;
@@ -87,7 +93,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   let apart = 0;
   let rayos = false;
   let elegida: Parte | null = null;
-  const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.12, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
+  const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
 
   const pintarMats = () => {
@@ -105,6 +111,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     const g = crearPiezaDetalle(clave);
     ferroSinFusion(false);
     if (!g) return;
+    // Catalogue pieces are built Z-up (map space); the viewer is Y-up.
+    g.rotation.x = -Math.PI / 2;
     objeto = g;
     escena.add(g);
     g.updateMatrixWorld(true);
@@ -123,7 +131,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       partes.push({m, base: m.position.clone(), dir: m.parent!.worldToLocal(dir.clone().add(m.parent!.getWorldPosition(new THREE.Vector3()))).sub(m.parent!.worldToLocal(m.parent!.getWorldPosition(new THREE.Vector3()))), mats: Array.isArray(m.material) ? m.material : [m.material]});
     });
     orbita.target.copy(centro);
-    camara.position.copy(centro).add(new THREE.Vector3(radio * 2.2, radio * 1.3, radio * 2.8));
+    camara.position.copy(centro).add(new THREE.Vector3(radio * 3.0, radio * 1.8, radio * 3.8));
     camara.near = radio / 100;
     camara.far = radio * 50;
     camara.updateProjectionMatrix();
@@ -138,7 +146,11 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   const ponerEstilo = () => {
     const e = ESTILOS.find((x) => x.id === estilo.value) ?? ESTILOS[0];
     escena.background = new THREE.Color(e.v.page ?? '#f2f2ef');
-    fantasma.color.set(e.v.hi ?? '#9ff3ff');
+    // The ghost must read on the background: dark blue on light pages, the style's line colour on dark ones.
+    const fondo = new THREE.Color(e.v.page ?? '#f2f2ef');
+    const claro = fondo.r * 0.3 + fondo.g * 0.59 + fondo.b * 0.11 > 0.5;
+    fantasma.color.set(claro ? '#1f5fbf' : e.v.hi ?? '#9ff3ff');
+    fantasma.emissive.set(claro ? '#0a2a66' : '#2a8fa0');
     luz.color.set(e.v.dot ?? '#ff8a2a');
     luz.emissive.set(e.v.dot ?? '#ff6a00');
   };
@@ -225,7 +237,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   new ResizeObserver(tam).observe(lienzo);
   ponerEstilo();
   tam();
-  const inicial = piezas.find((p) => /locomot/i.test(p.nombre) || p.tipo === 'locomotora') ?? piezas[0];
+  const inicial = (piezas.find((p) => p.clave === 'loco-rocket-1829') ?? piezas.find((p) => /locomot/i.test(p.nombre))) ?? piezas[0];
   if (inicial) {
     buscar.value = inicial.nombre_en ?? inicial.nombre;
     cargar(inicial.clave);
