@@ -287,7 +287,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       // Si el grupo real es más alto que ancho (los Andes), el racimo va en columnas: cada pin queda a su latitud.
       const altoReal = Math.max(...ps.map((q) => q[1])) - Math.min(...ps.map((q) => q[1])) > Math.max(...ps.map((q) => q[0])) - Math.min(...ps.map((q) => q[0]));
       // …salvo que la columna se salga por arriba o por abajo del cuadro.
-      const alto = columnas && altoReal && cy - (porFila - 1) * 22 > H * 0.16 && cy + (porFila - 1) * 22 < H * 0.8;
+      const alto = altoReal && cy - (porFila - 1) * 22 > H * (columnas ? 0.25 : 0.4) && cy + (porFila - 1) * 22 < H * 0.8;
       const [a1, a2] = alto ? [0, 1] : [1, 0];
       const orden = g.n.map((x, j) => ({x, p: ps[j]})).sort((a, b) => a.p[a1] - b.p[a1]);
       for (let f = 0; f < filas; f++) {
