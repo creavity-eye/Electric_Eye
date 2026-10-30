@@ -5,8 +5,8 @@
   "en": "Broadcom's supply chain"
  },
  "subtitulo": {
-  "es": "Chips de red, chips a medida y software VMware",
-  "en": "Networking chips, custom chips and VMware software"
+  "es": "Chips de red, a medida y VMware",
+  "en": "Networking, custom chips and VMware"
  },
  "tema": "cadenas",
  "era": {
@@ -41,8 +41,8 @@
     37.404
    ],
    "papel": {
-    "es": "Sede; el 42 % de ingresos es software",
-    "en": "HQ; 42% of revenue is software"
+    "es": "42 % de ingresos: software",
+    "en": "42% of revenue: software"
    },
    "fuente": {
     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
@@ -109,8 +109,8 @@
      "en": "%"
     },
     "etiqueta": {
-     "es": "De sus obleas, año fiscal 2025",
-     "en": "Of its wafers, fiscal 2025"
+     "es": "De sus obleas, 2025",
+     "en": "Of its wafers, 2025"
     },
     "fuente": {
      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
