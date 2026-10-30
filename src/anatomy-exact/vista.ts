@@ -6,6 +6,18 @@ import {FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-histo
 import {buildFigure, SPRING, type Figure} from './figura.mjs';
 import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
 import type {Proyecto} from '../proyecto';
+import {idiomaActual} from '../i18n';
+
+const en = () => idiomaActual() === 'en';
+const L = (ing: string, es: string) => (en() ? ing : es);
+/** Spanish names of the assemblies (the builder names them in English). */
+const CONJUNTOS_ES: Record<string, string> = {
+  Frame: 'Bastidor', 'Driving wheels': 'Ruedas motrices', 'Trailing wheels': 'Ruedas traseras', Boiler: 'Caldera', Firebox: 'Hogar', Smokebox: 'Caja de humos',
+  Chimney: 'Chimenea', 'Cylinders and rods': 'Cilindros y bielas', Pipes: 'Tuberías', Tender: 'Ténder', 'Balloon stack': 'Chimenea de globo', Headlamp: 'Farol',
+  'Domes and bell': 'Domos y campana', Cab: 'Cabina', Cylinders: 'Cilindros', Rods: 'Bielas', 'Leading truck': 'Bogie delantero', Cowcatcher: 'Quitavacas',
+  'Buffer beam': 'Testero', Bogies: 'Bogies', Pantograph: 'Pantógrafo', Body: 'Cuerpo', Wheels: 'Ruedas', 'Rods and rails': 'Bielas y barandillas',
+};
+const nombreConjunto = (id: string) => (en() ? id : CONJUNTOS_ES[id] ?? id);
 
 const cache = new Map<string, Figure>();
 const figuraDe = (clave: string) => {
@@ -36,14 +48,15 @@ export const PIEZAS_EXACTAS = (() => {
 })();
 export const PIEZAS_NO_EXACTAS = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => NO_EXACTAS.has(c)).length;
 
-const metros = (m: number) => `${m.toLocaleString('en-US', {maximumFractionDigits: 2})} m`;
+const metros = (m: number) => `${m.toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 2})} m`;
 
 /** Draws the figure for `clave` into `host` and wires it up. Returns a cleanup function. */
 export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void) => {
   const pieza = FERROCARRILES_HISTORICOS[clave];
   const fig = figuraDe(clave);
-  const reposo = `${metros(pieza.metros[0])} long · assembled`;
-  const separada = `apart · ${fig.pieces.length} assemblies`;
+  const nombre = en() ? pieza.nombre_en : pieza.nombre;
+  const reposo = L(`${metros(pieza.metros[0])} long · assembled`, `${metros(pieza.metros[0])} de largo · montada`);
+  const separada = L(`apart · ${fig.pieces.length} assemblies`, `despiezada · ${fig.pieces.length} conjuntos`);
   const narrow = matchMedia('(hover: none)');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -62,20 +75,21 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
   const corners = document.createElement('div');
   corners.className = 'iso-plate-corners';
   corners.setAttribute('aria-hidden', 'true');
-  const hint = esquina('hint', narrow.matches ? 'Tap to take it apart' : 'Hover the piece to take it apart');
+  const hint = esquina('hint', narrow.matches ? L('Tap to take it apart', 'Toca para despiezarla') : L('Hover the piece to take it apart', 'Pasa el ratón para despiezarla'));
   const readout = esquina('readout', reposo);
-  corners.append(esquina('fig', `Fig ${numero}`), esquina('title', pieza.nombre_en), hint, readout);
+  corners.append(esquina('fig', `Fig ${numero}`), esquina('title', nombre), hint, readout);
 
   const stage = document.createElement('div');
   stage.className = 'ax-stage';
   stage.tabIndex = 0;
   stage.setAttribute('role', 'slider');
-  stage.setAttribute('aria-label', `${pieza.nombre_en}, drawn from its ${fig.items.length} parts. Hover, tap or press Enter to take it apart; arrow keys go assembly by assembly; Escape puts it back together.`);
+  stage.setAttribute('aria-label', L(`${nombre}, drawn from its ${fig.items.length} parts. Hover, tap or press Enter to take it apart; arrow keys go assembly by assembly; Escape puts it back together.`,
+    `${nombre}, dibujada con sus ${fig.items.length} piezas. Pasa el ratón, toca o pulsa Intro para despiezarla; las flechas van conjunto a conjunto; Escape la vuelve a montar.`));
   stage.setAttribute('aria-valuemin', '0');
   stage.setAttribute('aria-valuemax', String(fig.pieces.length));
   stage.setAttribute('aria-valuenow', '0');
   stage.setAttribute('aria-valuetext', reposo);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="0 0 ${fig.width} ${fig.height}" role="img" aria-label="${pieza.nombre_en.replace(/"/g, '&quot;')}"><g class="ax-halo">${fig.halo}</g><g class="ax-items">${fig.items
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="0 0 ${fig.width} ${fig.height}" role="img" aria-label="${nombre.replace(/"/g, '&quot;')}"><g class="ax-halo">${fig.halo}</g><g class="ax-items">${fig.items
     .map((it, i) => `<g class="it" data-piece="${it.piece.replace(/"/g, '&quot;')}" data-i="${i}">${it.svg}</g>`)
     .join('')}</g></svg>`;
   stage.innerHTML = svg;
@@ -93,21 +107,23 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     const n = document.createElement('span');
     n.className = 'ax-num';
     n.textContent = String(i + 1).padStart(2, '0');
-    b.append(n, id);
+    b.append(n, nombreConjunto(id));
     partes.append(b);
     return b;
   });
   const cap = document.createElement('span');
   cap.className = 'iso-caption';
-  const [L, W, H] = pieza.metros;
-  cap.append(`${pieza.nombre_en}: ${metros(L)} × ${metros(W)} × ${metros(H)} as modelled (${pieza.periodo[0]}${pieza.periodo[1] === 9999 ? '–today' : pieza.periodo[1] !== pieza.periodo[0] ? `–${pieza.periodo[1]}` : ''}). Every solid is one primitive of the 3D model, redrawn with the Anatomy kit; assemblies named by the model. Measurements: `);
+  const [Lm, W, H] = pieza.metros;
+  const fin = pieza.periodo[1] === 9999 ? L('–today', '–hoy') : pieza.periodo[1] !== pieza.periodo[0] ? `–${pieza.periodo[1]}` : '';
+  cap.append(L(`${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} as modelled (${pieza.periodo[0]}${fin}). Every solid is one primitive of the 3D model, redrawn with the Anatomy kit; assemblies named by the model. Measurements: `,
+    `${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} tal como está modelada (${pieza.periodo[0]}${fin}). Cada sólido es una primitiva del modelo 3D, redibujada con el kit Anatomy; conjuntos nombrados por el modelo. Medidas: `));
   const a = document.createElement('a');
   a.href = pieza.url_fuente;
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = new URL(pieza.url_fuente).hostname.replace(/^www\./, '');
   cap.append(a, '.');
-  if (fig.approximated) cap.append(` ${fig.approximated} part${fig.approximated === 1 ? ' is' : 's are'} not a kit primitive and ${fig.approximated === 1 ? 'is' : 'are'} drawn as ${fig.approximated === 1 ? 'its' : 'their'} bounding box.`);
+  if (fig.approximated) cap.append(L(` ${fig.approximated} part(s) are not kit primitives and are drawn as their bounding box.`, ` ${fig.approximated} pieza(s) no son primitivas del kit y se dibujan como su caja envolvente.`));
   legend.append(partes, cap);
   // «To the map»: only when a railway layer really covers this piece's country and year (src/anatomy-exact/al-mapa.ts).
   if (alMapa)
@@ -118,19 +134,20 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ax-ir';
-      b.textContent = 'To the map';
-      b.title = `Open the editor on ${enlace.texto}`;
+      const texto = L(`${(enlace.capa as {nombre_en?: string}).nombre_en ?? enlace.capa.nombre}, in ${enlace.anio}`, `${enlace.capa.nombre}, en ${enlace.anio}`);
+      b.textContent = L('To the map', 'Al mapa');
+      b.title = L(`Open the editor on ${texto}`, `Abrir el editor en ${texto}`);
       const dice = document.createElement('span');
       dice.className = 'ax-ir-nota';
-      dice.textContent = enlace.texto;
+      dice.textContent = texto;
       b.addEventListener('click', async () => {
         b.disabled = true;
-        b.textContent = 'Opening…';
+        b.textContent = L('Opening…', 'Abriendo…');
         const p = await proyectoAlMapa(clave);
         b.disabled = false;
-        b.textContent = 'To the map';
+        b.textContent = L('To the map', 'Al mapa');
         if (p) alMapa(p);
-        else dice.textContent = 'No line of that layer is open by then.';
+        else dice.textContent = L('No line of that layer is open by then.', 'Ninguna línea de esa capa está abierta aún.');
       });
       fila.append(b, dice);
       legend.prepend(fila);
@@ -151,7 +168,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
   let leaveTimer = 0;
 
   const decir = () => {
-    const t = elegida ? `${elegida} · ${fig.pieces.indexOf(elegida) + 1} of ${fig.pieces.length}` : apart ? separada : reposo;
+    const t = elegida ? `${nombreConjunto(elegida)} · ${fig.pieces.indexOf(elegida) + 1} ${L("of", "de")} ${fig.pieces.length}` : apart ? separada : reposo;
     readout.textContent = t;
     stage.setAttribute('aria-valuetext', t);
   };

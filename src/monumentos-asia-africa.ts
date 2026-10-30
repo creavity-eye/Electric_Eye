@@ -11,7 +11,7 @@
 // por bandas en el color de vértice. Las piezas de un mismo material se funden en una sola malla (pocas llamadas de
 // dibujo); los materiales son nuevos por pieza y las texturas y geometrías base se comparten.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {azar, lienzo} from './kit-vehiculos';
 
 // ── Taller: piezas por material, fundidas al final ──────────────────────────────────

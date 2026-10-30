@@ -14,7 +14,7 @@
 // balizas (userData.baliza) y respirar el vapor (userData.vapor).
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, mergeVertices} from './fusion3d';
 import {CIVILES_TRANSPORTE} from './modelos-civiles-transporte';
 
 // ── Materiales ───────────────────────────────────────────────────────────────────

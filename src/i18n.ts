@@ -46,6 +46,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Vertical 9:16 (Reels, TikTok, Shorts)': 'Vertical 9:16 (Reels, TikTok, Shorts)',
   'Formato': 'Format',
   'Formato y resolución del vídeo exportado': 'Format and resolution of the exported video',
+  'Objetos': 'Objects',
+  'Objetos: despieza cualquier objeto, míralo en rayos X y grábalo': 'Objects: take any object apart, X-ray it and record it',
   '16:9 · Full HD (1080p)': '16:9 · Full HD (1080p)',
   '9:16 · Reel Full HD': '9:16 · Reel Full HD',
   '4:5 · Feed de Instagram': '4:5 · Instagram feed',

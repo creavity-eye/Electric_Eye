@@ -19,7 +19,7 @@
 // Las utilidades de geometría, pintura, ruedas y cabinas son las de src/armas-misiles.ts (y las de secciones y perfiles
 // de src/armas-aviones-occidente.ts), copiadas aquí para que cada arsenal sea un módulo independiente.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type Arma = {

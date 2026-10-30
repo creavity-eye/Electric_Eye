@@ -168,6 +168,9 @@ function partOf(prim, P, bend) {
 /** Assembly a primitive belongs to: the builder's own name, else what the part is (wheels, rods) or the body. */
 const assemblyOf = (prim) => {
   if (prim.parte) return prim.parte;
+  // The Objects viewer's naming context (enCtx in src/ferrocarriles-historicos.ts), same names as its assemblies.
+  const ctx = { tender: "Tender", chimney: "Chimney", "buffer beam": "Buffer beam", bogie: "Bogies", wheelset: "Bogies", pantograph: "Pantograph", driving: "Driving wheels", gangway: "Body" }[prim.ctx];
+  if (ctx) return ctx;
   if (prim.forma.tipo === "rueda" || prim.forma.tipo === "sector") return "Wheels";
   if (prim.forma.tipo === "barra") return "Rods and rails";
   return "Body";

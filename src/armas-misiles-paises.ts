@@ -20,7 +20,7 @@
 // camuflaje del país proyectado en metros con relieve de paneles, oclusión y barro en el color de vértice.
 import * as THREE from 'three';
 import {fundirConRodaje} from './ruedas3d';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type Arma = {
