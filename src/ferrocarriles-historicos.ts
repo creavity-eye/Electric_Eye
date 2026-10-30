@@ -225,14 +225,58 @@ const M = {
 };
 
 // ── Constructor: geometrías acumuladas por material y fundidas al final ───────────────────
+/** «Anatomy exact» (src/anatomy-exact/): one primitive as the builder laid it down, so it can be redrawn with the Anatomy kit. */
+export type PrimitivaAnat = {
+  /** What the primitive is: a tag set by the builder (rueda, barra, torno, anillo, sector) or the Three.js geometry type. */
+  forma: Record<string, unknown> & {tipo: string};
+  /** Local → piece matrix (column-major, metres). */
+  m: number[];
+  /** Material key (see `mat`), e.g. «hierro», «laton», «p#D9A821…». */
+  mat: string;
+  /** Named assembly set with `parte()`; empty when the builder did not name it. */
+  parte: string;
+};
+export type GrabacionAnat = {prims: PrimitivaAnat[]; curva: number};
+
 class Pieza {
   porMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  /** Recording for «Anatomy exact»: on while `grabarPrimitivas` builds a piece. */
+  static grabacion: GrabacionAnat | null = null;
+  private mudo = 0;
+  private parteActual = '';
+  /** Names the assembly the next primitives belong to (boiler, cab, wheels…): used only by «Anatomy exact». */
+  parte(nombre: string) {
+    this.parteActual = nombre;
+    return this;
+  }
+  /** Runs `f` with the primitives named as assembly `nombre`, then goes back to the assembly before. */
+  enParte<R>(nombre: string, f: () => R): R {
+    const antes = this.parteActual;
+    this.parteActual = nombre;
+    try {
+      return f();
+    } finally {
+      this.parteActual = antes;
+    }
+  }
+  private grabar(forma: PrimitivaAnat['forma'], m: THREE.Material, matriz: THREE.Matrix4) {
+    if (!Pieza.grabacion || this.mudo) return;
+    const mat = [...mats].find(([, v]) => v === m)?.[0] ?? '';
+    Pieza.grabacion.prims.push({forma, m: matriz.elements.slice(), mat, parte: this.parteActual});
+  }
   add(m: THREE.Material, g: THREE.BufferGeometry, pos: V3 = [0, 0, 0], rot: V3 = [0, 0, 0]) {
+    const matriz = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'ZYX')),
+      new THREE.Vector3(1, 1, 1));
+    if (Pieza.grabacion && !this.mudo) {
+      const p = (g as THREE.BufferGeometry & {parameters?: Record<string, unknown>}).parameters ?? {};
+      g.computeBoundingBox();
+      const bb = g.boundingBox!;
+      this.grabar((g.userData.anat as PrimitivaAnat['forma']) ?? {tipo: g.type, ...p, caja: [bb.min.toArray(), bb.max.toArray()]}, m, matriz);
+    }
     g = g.index ? g.toNonIndexed() : g;
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'ZYX')),
-      new THREE.Vector3(1, 1, 1)));
+    g.applyMatrix4(matriz);
     const l = this.porMat.get(m) ?? [];
     l.push(g);
     this.porMat.set(m, l);
@@ -257,12 +301,14 @@ class Pieza {
     const d = vb.clone().sub(va);
     const g = new THREE.CylinderGeometry(r, r, d.length(), seg);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
+    g.userData.anat = {tipo: 'barra', a, b, r};
     return this.add(m, g, va.add(vb).multiplyScalar(0.5).toArray() as V3);
   }
   /** Torno: perfil [radio, altura] alrededor de z (chimeneas, cúpulas, campanas). */
   torno(m: THREE.Material, perfil: [number, number][], c: V3, seg = 28) {
     const g = new THREE.LatheGeometry(perfil.map(([r, h]) => new THREE.Vector2(r, h)), seg);
     g.rotateX(Math.PI / 2);
+    g.userData.anat = {tipo: 'torno', perfil};
     return this.add(m, g, c);
   }
   /** Remaches en fila (semiesferas pequeñas): dan escala y textura de chapa remachada. */
@@ -277,6 +323,9 @@ class Pieza {
   rueda(cuerpo: THREE.Material, llanta: THREE.Material, r: number, c: V3, radios = 12, ancho = 0.12, pestana = true) {
     const [x, y, z] = c;
     const s = Math.sign(x) || 1;
+    // «Anatomy exact» draws the whole wheel as one part (tyre, flange, rim, hub and spokes).
+    this.grabar({tipo: 'rueda', r, c, radios, ancho, pestana}, cuerpo, new THREE.Matrix4());
+    this.mudo++;
     // Llanta (aro de rodadura) y pestaña hacia dentro.
     this.add(llanta, anillo(r, r * 0.88, ancho), [x, y, z]);
     if (pestana) this.add(llanta, anillo(r * 1.07, r * 0.95, 0.025), [x - s * ancho * 0.45, y, z]);
@@ -287,12 +336,14 @@ class Pieza {
       this.barra(cuerpo, [x, y + Math.cos(a) * r * 0.14, z + Math.sin(a) * r * 0.14], [x, y + Math.cos(a) * r * 0.82, z + Math.sin(a) * r * 0.82],
         Math.max(0.012, r * 0.032), 6);
     }
+    this.mudo--;
     return this;
   }
   /** `curva`: radio (m) de la planta curva; dobla la pieza a lo largo de y (viaducto Thomas). */
   /** Objects tab (src/objetos3d.ts): one mesh per part instead of one per material, so the piece can be taken apart. */
   static sinFusion = false;
   grupo(largo: number, datos: Record<string, unknown> = {}, curva = 0) {
+    if (Pieza.grabacion) Pieza.grabacion.curva = curva;
     const g = new THREE.Group();
     const lotes: [THREE.Material, THREE.BufferGeometry[]][] = Pieza.sinFusion
       ? [...this.porMat].flatMap(([m, gs]) => gs.map((x) => [m, [x]] as [THREE.Material, THREE.BufferGeometry[]]))
@@ -334,6 +385,9 @@ class Pieza {
     return n;
   }
 }
+/** Shared builders name their own assembly for «Anatomy exact» (chimney, tender, buffer beam). */
+const conParte = <F extends (p: Pieza, ...a: never[]) => unknown>(nombre: string, f: F): F =>
+  ((p: Pieza, ...a: never[]) => p.enParte(nombre, () => f(p, ...a))) as F;
 const anillo = (rExt: number, rInt: number, ancho: number) => {
   const forma = new THREE.Shape();
   forma.absarc(0, 0, rExt, 0, Math.PI * 2, false);
@@ -344,6 +398,7 @@ const anillo = (rExt: number, rInt: number, ancho: number) => {
   g.translate(0, 0, -ancho / 2);
   g.rotateX(Math.PI / 2);
   g.rotateZ(Math.PI / 2);
+  g.userData.anat = {tipo: 'anillo', rExt, rInt, ancho};
   return g;
 };
 /** UV de una caja a escala real (1 repetición cada `m` metros) para que ladrillo y sillería tengan su tamaño. */
@@ -402,13 +457,13 @@ const timpano = (luz: number, flecha: number, alto: number, grosor: number, anch
 
 // ── Piezas comunes de locomotora ───────────────────────────────────────────────────────────
 /** Chimenea de época: fuste con corona (torno). */
-const chimenea = (p: Pieza, m: THREE.Material, c: V3, r: number, alto: number, corona: THREE.Material = m, campana = false) => {
+const chimenea = conParte('Chimney', (p: Pieza, m: THREE.Material, c: V3, r: number, alto: number, corona: THREE.Material = m, campana = false) => {
   p.cil(m, r, alto, [c[0], c[1], c[2] + alto / 2], 'z', 24);
   p.torno(corona, campana ? [[r, 0], [r * 1.6, r * 1.6], [r * 1.7, r * 2.2], [r * 1.5, r * 2.3]] : [[r, 0], [r * 1.35, r * 0.4], [r * 1.35, r * 0.9], [r * 1.1, r * 1.0]],
     [c[0], c[1], c[2] + alto]);
-};
+});
 /** Ténder de época de madera con depósito de agua (tonel o caja) y carbón. */
-const tender = (p: Pieza, y0: number, largo: number, ancho: number, rueda: number, madera: THREE.Material, tonel: boolean, ruedaMat = M.hierro()) => {
+const tender = conParte('Tender', (p: Pieza, y0: number, largo: number, ancho: number, rueda: number, madera: THREE.Material, tonel: boolean, ruedaMat = M.hierro()) => {
   const zb = rueda + 0.05;
   p.caja(madera, ancho, largo, 0.18, [0, y0, zb + 0.09]);
   for (const s of [-1, 1]) {
@@ -422,7 +477,7 @@ const tender = (p: Pieza, y0: number, largo: number, ancho: number, rueda: numbe
     p.cil(M.madera('#8A6236'), 0.42, largo * 0.42, [0, y0 - largo * 0.22, zb + 0.62], 'y', 24, 0.42);
     for (const t of [-0.4, -0.13, 0.13, 0.4]) p.cil(M.hierro(), 0.435, 0.03, [0, y0 - largo * 0.22 + t * largo * 0.42, zb + 0.62], 'y', 24);
   } else p.caja(madera, ancho - 0.2, largo * 0.42, 0.55, [0, y0 - largo * 0.22, zb + 0.5]);
-};
+});
 /** Placa/rótulo de latón en la caldera (solo forma: sin texto, el nombre va en la cartela). */
 const placa = (p: Pieza, c: V3, l: number) => p.caja(M.laton(), 0.02, l, 0.1, c);
 
@@ -540,18 +595,19 @@ const rocket = () => {
   const rT = 0.38;
   // Bastidor bajo; ruedas motrices delanteras de radios de madera (pintadas) y traseras pequeñas.
   for (const s of [-1, 1]) {
-    p.caja(h, 0.08, 3.3, 0.16, [s * 0.62, 0.1, rM]);
-    p.rueda(amarillo, M.hierroClaro(), rM, [s * 0.76, 1.0, rM], 12, 0.12);
-    p.rueda(amarillo, M.hierroClaro(), rT, [s * 0.72, -1.25, rT], 10, 0.1);
+    p.parte('Frame').caja(h, 0.08, 3.3, 0.16, [s * 0.62, 0.1, rM]);
+    p.parte('Driving wheels').rueda(amarillo, M.hierroClaro(), rM, [s * 0.76, 1.0, rM], 12, 0.12);
+    p.parte('Trailing wheels').rueda(amarillo, M.hierroClaro(), rT, [s * 0.72, -1.25, rT], 10, 0.1);
   }
   // Caldera amarilla (1,83 × 1,02 m) con aros, hogar trasero de cobre y caja de humos al frente.
-  p.cil(amarillo, 0.51, 1.83, [0, 0.35, 1.45], 'y', 32);
+  p.parte('Boiler').cil(amarillo, 0.51, 1.83, [0, 0.35, 1.45], 'y', 32);
   for (const t of [-0.6, 0, 0.6]) p.cil(M.hierro(), 0.52, 0.04, [0, 0.35 + t, 1.45], 'y', 32);
-  p.caja(M.cobre(), 0.95, 0.75, 1.0, [0, -0.95, 1.25]);
+  p.parte('Firebox').caja(M.cobre(), 0.95, 0.75, 1.0, [0, -0.95, 1.25]);
   p.torno(M.cobre(), [[0.48, 0], [0.48, 0.05], [0.3, 0.3], [0, 0.34]], [0, -0.95, 1.75]);
-  p.caja(amarillo, 1.0, 0.25, 0.9, [0, 1.38, 1.5]);
+  p.parte('Smokebox').caja(amarillo, 1.0, 0.25, 0.9, [0, 1.38, 1.5]);
   chimenea(p, amarillo, [0, 1.38, 1.9], 0.19, 2.65, amarillo);
   // Corona de pétalos en lo alto de la chimenea, como en la réplica de referencia.
+  p.parte('Chimney');
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
     p.caja(amarillo, 0.06, 0.03, 0.28, [Math.cos(a) * 0.25, 1.38 + Math.sin(a) * 0.25, 1.9 + 2.65 + 0.32], [0, 0, a]);
@@ -560,11 +616,12 @@ const rocket = () => {
   for (const s of [-1, 1]) {
     const a: V3 = [s * 0.68, -0.6, 1.75];
     const b: V3 = [s * 0.68, 0.1, 1.2];
-    p.barra(h, a, b, 0.11, 16);
+    p.parte('Cylinders and rods').barra(h, a, b, 0.11, 16);
     p.barra(M.hierroClaro(), b, [s * 0.86, 1.0 - 0.3, rM + 0.15], 0.035);
-    p.barra(M.cobre(), [s * 0.3, -0.7, 1.9], [s * 0.3, 1.2, 1.95], 0.025);
+    p.parte('Pipes').barra(M.cobre(), [s * 0.3, -0.7, 1.9], [s * 0.3, 1.2, 1.95], 0.025);
   }
-  p.cil(M.laton(), 0.07, 0.35, [0, -0.6, 2.0], 'z');
+  p.parte('Firebox').cil(M.laton(), 0.07, 0.35, [0, -0.6, 2.0], 'z');
+  p.parte('Tender');
   tender(p, -2.7, 2.2, 1.6, 0.45, M.pintura('#D9A821', 0.55), true);
   return p.grupo(6.6, {tipo: 'locomotora'});
 };
@@ -610,7 +667,7 @@ const planet = () => {
  * barandilla de montantes de hierro, depósito de agua de duelas de madera con aros detrás y la leña apilada delante.
  * Largo ≈ 3,6 m y alturas medidos sobre la foto (±15 %), tomando de escala las motrices de 4 ft 6 in.
  */
-const tenderJohnBull = (p: Pieza, y0: number) => {
+const tenderJohnBull = conParte('Tender', (p: Pieza, y0: number) => {
   const mad = M.madera('#6B4A2C');
   const L = 3.6;
   const r = 0.42;
@@ -631,13 +688,13 @@ const tenderJohnBull = (p: Pieza, y0: number) => {
   for (let f = 0; f < 4; f++) for (let i = 0; i < 9 - f; i++)
     p.cil(M.madera(az() < 0.5 ? '#7A5534' : '#5E4128'), 0.08, 1.9, [-0.62 + (i + f * 0.5) * 0.155, y0 + 0.45 + (az() - 0.5) * 0.1, r + 0.6 + f * 0.14], 'y', 8);
   p.caja(M.hierro(), 0.3, 0.4, 0.12, [0, y0 + L / 2 + 0.15, r + 0.35]);
-};
+});
 /**
  * Ténder del DeWitt Clinton según la réplica del Henry Ford (foto de referencia): bastidor de madera pintado de amarillo con
  * el tablero del nombre, dos barricas de agua de pie, techo plano de madera sobre montantes y 4 ruedas de radios algo menores
  * que las motrices. Medidas sobre la foto (±15 %), con las ruedas de 4 ft 6 in de la locomotora como escala.
  */
-const tenderDeWitt = (p: Pieza, y0: number) => {
+const tenderDeWitt = conParte('Tender', (p: Pieza, y0: number) => {
   const amar = M.pintura('#D8B95A', 0.6);
   const mad = M.madera('#7A5A36');
   const L = 2.9;
@@ -655,7 +712,7 @@ const tenderDeWitt = (p: Pieza, y0: number) => {
     p.torno(M.madera('#3A332C'), [[0.34, 0], [0.4, 0.45], [0.34, 0.9]], [0, y0 + e * 0.75, r + 0.82]);
     for (const z of [0.12, 0.3, 0.6, 0.78]) p.cil(M.hierro(), 0.39 - Math.abs(z - 0.45) * 0.15, 0.035, [0, y0 + e * 0.75, r + 0.82 + z], 'z', 24);
   }
-};
+});
 
 const johnBull = () => {
   const p = new Pieza();
@@ -1227,6 +1284,7 @@ const sector = (rExt: number, rInt: number, a0: number, a1: number, ancho: numbe
   const g = new THREE.ExtrudeGeometry(s, {depth: ancho, bevelEnabled: false, curveSegments: 20});
   g.translate(0, 0, -ancho / 2);
   g.rotateY(Math.PI / 2);
+  g.userData.anat = {tipo: 'sector', rExt, rInt, a0, a1, ancho};
   return g;
 };
 /** Rueda motriz de vapor: radios, llanta pulida, contrapeso y muñequilla; `fase` = ángulo de la manivela. */
@@ -1995,7 +2053,7 @@ const stirling = () => {
 
 // ══ LOCOMOTORAS 1838–1892 (ampliación) ═════════════════════════════════════════════════════
 /** Ténder de seis ruedas de chapa (segunda mitad del s. XIX): bastidor, cajas de grasa, costados con filete y carbón. */
-const tenderChapa = (p: Pieza, y0: number, L: number, ancho: number, alto: number, r: number, cuerpo: THREE.Material, bastidor: THREE.Material,
+const tenderChapa = conParte('Tender', (p: Pieza, y0: number, L: number, ancho: number, alto: number, r: number, cuerpo: THREE.Material, bastidor: THREE.Material,
   ejes: number[], filete?: THREE.Material) => {
   const zb = r + 0.35;
   p.caja(bastidor, ancho - 0.1, L, 0.28, [0, y0, zb]);
@@ -2011,15 +2069,15 @@ const tenderChapa = (p: Pieza, y0: number, L: number, ancho: number, alto: numbe
   for (const e of [-1, 1]) p.caja(cuerpo, ancho, 0.07, alto, [0, y0 + e * (L / 2 - 0.035), zb + 0.14 + alto / 2]);
   p.caja(M.carbon(), ancho - 0.25, L * 0.45, 0.35, [0, y0 + L * 0.2, zb + 0.14 + alto]);
   for (const s of [-1, 1]) p.cil(M.hierro(), 0.09, 0.4, [s * 0.75, y0 - L / 2 - 0.2, zb], 'y', 14);
-};
+});
 /** Topes y testero delantero: viga pintada con dos topes de platillo. */
-const testero = (p: Pieza, y: number, z: number, m: THREE.Material, ancho = 2.2) => {
+const testero = conParte('Buffer beam', (p: Pieza, y: number, z: number, m: THREE.Material, ancho = 2.2) => {
   p.caja(m, ancho, 0.15, 0.38, [0, y, z]);
   for (const s of [-1, 1]) {
     p.cil(M.hierro(), 0.08, 0.4, [s * 0.8, y + 0.27, z], 'y', 14);
     p.cil(M.hierroClaro(), 0.18, 0.05, [s * 0.8, y + 0.48, z], 'y', 20);
   }
-};
+});
 
 /**
  * LMR 57 «Lion» (Todd, Kitson & Laird, 1838), Liverpool & Manchester Railway. 0-4-2: motrices acopladas de 5 ft (1,524 m)
@@ -2161,43 +2219,45 @@ const general = () => {
   const caldera = M.pintura('#2A2C30', 0.32);
   const rM = 0.762;
   // Caldera, caja de humos con su puerta, hogar.
-  p.cil(caldera, 0.6, 4.2, [0, 1.6, 2.25], 'y', 40, 0.56);
+  p.parte('Boiler').cil(caldera, 0.6, 4.2, [0, 1.6, 2.25], 'y', 40, 0.56);
   for (const t of [-1.5, -0.5, 0.5, 1.5]) p.cil(M.laton(), 0.615, 0.06, [0, 1.6 + t, 2.25], 'y', 40);
-  p.cil(negro, 0.64, 1.0, [0, 4.2, 2.25], 'y', 40);
+  p.parte('Smokebox').cil(negro, 0.64, 1.0, [0, 4.2, 2.25], 'y', 40);
   p.cil(M.hierroClaro(), 0.45, 0.06, [0, 4.72, 2.25], 'y', 32);
-  p.caja(caldera, 1.25, 1.5, 1.45, [0, -1.25, 2.1]);
+  p.parte('Firebox').caja(caldera, 1.25, 1.5, 1.45, [0, -1.25, 2.1]);
   // Chimenea de globo, farol con su caja, campana y dos domos de latón.
-  p.cil(negro, 0.2, 0.7, [0, 4.2, 3.2], 'z', 24);
+  p.parte('Balloon stack').cil(negro, 0.2, 0.7, [0, 4.2, 3.2], 'z', 24);
   p.torno(negro, [[0.2, 0], [0.32, 0.25], [0.68, 1.0], [0.72, 1.15], [0.66, 1.22], [0.2, 1.25]], [0, 4.2, 3.5]);
-  p.caja(rojo, 0.7, 0.7, 0.75, [0, 4.5, 3.35]);
+  p.parte('Headlamp').caja(rojo, 0.7, 0.7, 0.75, [0, 4.5, 3.35]);
   p.caja(M.laton(), 0.8, 0.8, 0.07, [0, 4.5, 3.75]);
   p.cil(Mx.faro(), 0.26, 0.06, [0, 4.86, 3.35], 'y', 24);
-  p.torno(M.laton(), [[0.34, 0], [0.34, 0.45], [0.26, 0.6], [0.1, 0.7], [0, 0.72]], [0, 0.4, 2.8]);
+  p.parte('Domes and bell').torno(M.laton(), [[0.34, 0], [0.34, 0.45], [0.26, 0.6], [0.1, 0.7], [0, 0.72]], [0, 0.4, 2.8]);
   p.torno(M.laton(), [[0.3, 0], [0.3, 0.4], [0.22, 0.55], [0, 0.6]], [0, 2.4, 2.8]);
   p.torno(M.laton(), [[0.04, 0], [0.2, 0.1], [0.22, 0.32], [0.05, 0.36]], [0, 1.4, 2.95]);
   p.cil(M.laton(), 0.05, 0.4, [0, -0.6, 3.1], 'z', 12);
   // Cabina de madera roja con ventanas y tejado curvo.
-  p.caja(rojo, 2.0, 1.9, 1.7, [0, -2.9, 3.0]);
+  p.parte('Cab').caja(rojo, 2.0, 1.9, 1.7, [0, -2.9, 3.0]);
   for (const s of [-1, 1]) for (const y of [-2.55, -3.25]) p.caja(M.cristal(), 0.03, 0.5, 0.5, [s * 1.01, y, 3.35]);
   p.add(M.madera('#5C3A1E'), new THREE.CylinderGeometry(1.5, 1.5, 2.3, 32, 1, false, -0.75, 1.5), [0, -2.9, 2.5]);
   // Bastidor, cilindros, motrices acopladas, bielas y bogie delantero.
   for (const s of [-1, 1]) {
-    p.caja(negro, 0.08, 7.6, 0.25, [s * 0.65, 0.9, 1.25]);
-    p.cil(caldera, 0.29, 0.9, [s * 0.98, 3.2, 1.3], 'y', 24);
+    p.parte('Frame').caja(negro, 0.08, 7.6, 0.25, [s * 0.65, 0.9, 1.25]);
+    p.parte('Cylinders').cil(caldera, 0.29, 0.9, [s * 0.98, 3.2, 1.3], 'y', 24);
     for (const e of [-1, 1]) p.cil(M.laton(), 0.31, 0.05, [s * 0.98, 3.2 + e * 0.45, 1.3], 'y', 24);
+    p.parte('Driving wheels');
     const a = motriz(p, rojo, rM, [s * 0.78, 0.4, rM], 16, 0.4);
     const b = motriz(p, rojo, rM, [s * 0.78, -1.35, rM], 16, 0.4);
-    p.barra(M.hierroClaro(), [a[0] + s * 0.06, a[1], a[2]], [b[0] + s * 0.06, b[1], b[2]], 0.045);
+    p.parte('Rods').barra(M.hierroClaro(), [a[0] + s * 0.06, a[1], a[2]], [b[0] + s * 0.06, b[1], b[2]], 0.045);
     p.barra(M.hierroClaro(), [s * 0.98, 2.7, 1.3], [a[0] + s * 0.12, a[1], a[2]], 0.05);
+    p.parte('Leading truck');
     for (const y of [3.0, 4.1]) p.rueda(rojo, M.hierroClaro(), 0.4, [s * 0.7, y, 0.4], 10, 0.1);
-    p.caja(M.laton(), 0.04, 3.4, 0.05, [s * 0.66, 1.6, 1.72]);
+    p.parte('Boiler').caja(M.laton(), 0.04, 3.4, 0.05, [s * 0.66, 1.6, 1.72]);
   }
   // Quitavacas de listones.
-  p.caja(rojo, 2.1, 0.25, 0.3, [0, 4.8, 1.15]);
+  p.parte('Cowcatcher').caja(rojo, 2.1, 0.25, 0.3, [0, 4.8, 1.15]);
   for (let k = -5; k <= 5; k++) p.barra(M.madera('#7A5532'), [k * 0.17, 4.85, 1.05], [k * 0.15, 5.6, 0.15], 0.035);
   // Ténder de ocho ruedas con leña.
   const zt = 1.1;
-  p.caja(negro, 2.1, 5.2, 0.25, [0, -6.6, zt]);
+  p.parte('Tender').caja(negro, 2.1, 5.2, 0.25, [0, -6.6, zt]);
   for (const s of [-1, 1]) {
     p.caja(rojo, 0.08, 5.1, 0.95, [s * 1.04, -6.6, zt + 0.6]);
     p.caja(M.laton(), 0.09, 4.9, 0.05, [s * 1.05, -6.6, zt + 1.05]);
@@ -2544,4 +2604,17 @@ export const piezaDeSuEpoca = (clave: string, anio: number) => {
 /** Objects tab: build railway pieces with every part as its own mesh (see Pieza.sinFusion). */
 export const ferroSinFusion = (si: boolean) => {
   Pieza.sinFusion = si;
+};
+
+/** «Anatomy exact» (src/anatomy-exact/): builds a railway piece once and returns every primitive it laid down. */
+export const grabarPrimitivas = (clave: string): GrabacionAnat | null => {
+  const p = FERROCARRILES_HISTORICOS[clave];
+  if (!p) return null;
+  Pieza.grabacion = {prims: [], curva: 0};
+  try {
+    p.crear();
+    return Pieza.grabacion;
+  } finally {
+    Pieza.grabacion = null;
+  }
 };

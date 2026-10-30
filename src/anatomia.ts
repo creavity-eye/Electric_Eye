@@ -5,6 +5,7 @@ import './anatomia.css';
 import {ESTILOS, cssDe} from './anatomia-estilos';
 import {idiomaActual} from './i18n';
 import {montarVisor3d} from './objetos3d';
+import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
 
 type Doble = {es: string; en: string};
 const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
@@ -25,7 +26,9 @@ export const iniciarAnatomia = () => {
   capa.dataset.noTraducir = '';
   let objeto = OBJETOS[0].id;
   let estilo = 'original';
-  let modo: '3d' | 'anatomy' = '3d';
+  let modo: '3d' | 'exact' | 'anatomy' = '3d';
+  let exacta = 'loco-rocket-1829';
+  let limpiarExacta: (() => void) | null = null;
   let montado = false;
 
   const aplicarEstilo = (marco: HTMLIFrameElement) => {
@@ -41,6 +44,8 @@ export const iniciarAnatomia = () => {
   };
 
   const pintar = () => {
+    limpiarExacta?.();
+    limpiarExacta = null;
     capa.replaceChildren();
     const cont = document.createElement('div');
     cont.className = 'ana-contenedor';
@@ -50,7 +55,7 @@ export const iniciarAnatomia = () => {
     h.textContent = 'Objects';
     const modos = document.createElement('div');
     modos.className = 'ana-lista';
-    for (const [m, txt] of [['3d', '3D catalogue'], ['anatomy', 'Anatomy figures']] as const) {
+    for (const [m, txt] of [['3d', '3D catalogue'], ['exact', 'Anatomy exact'], ['anatomy', 'Anatomy figures']] as const) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = txt;
@@ -71,6 +76,56 @@ export const iniciarAnatomia = () => {
       cont.append(lat, visor);
       capa.append(cont);
       montarVisor3d(visor);
+      return;
+    }
+    if (modo === 'exact') {
+      p.textContent = 'Railway pieces redrawn as true Anatomy figures: every primitive of the 3D model becomes a kit solid. Hover the figure to take it apart.';
+      const host = document.createElement('div');
+      host.className = 'ax-host iso';
+      host.dataset.theme = 'light';
+      const lista = document.createElement('div');
+      lista.className = 'ana-grupo';
+      const et = document.createElement('span');
+      et.className = 'ana-etiqueta';
+      et.textContent = 'Railway piece';
+      const l = document.createElement('div');
+      l.className = 'ana-lista ana-lista-larga';
+      l.setAttribute('role', 'group');
+      l.setAttribute('aria-label', 'Railway piece');
+      lista.append(et, l);
+      lat.append(lista);
+      cont.append(lat, host);
+      capa.append(cont);
+      void import('./anatomy-exact/vista').then(({PIEZAS_EXACTAS, PIEZAS_NO_EXACTAS, montarFiguraExacta}) => {
+        const nota = document.createElement('p');
+        nota.textContent = `${PIEZAS_EXACTAS.length} railway pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, the rock cutting, streamlined trains) use free-form shapes the kit conversion does not cover yet; they stay in the 3D catalogue.`;
+        et.after(nota);
+        const dibujar = () => {
+          limpiarExacta?.();
+          host.replaceChildren();
+          const w = document.createElement('div');
+          w.className = 'ax-wait';
+          w.textContent = 'Drawing the figure…';
+          host.append(w);
+          setTimeout(() => {
+            const n = PIEZAS_EXACTAS.indexOf(exacta) + 1;
+            limpiarExacta = montarFiguraExacta(host, exacta, n);
+          }, 30);
+        };
+        for (const clave of PIEZAS_EXACTAS) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = FERROCARRILES_HISTORICOS[clave].nombre_en;
+          b.setAttribute('aria-pressed', String(clave === exacta));
+          b.addEventListener('click', () => {
+            for (const o of l.children) o.setAttribute('aria-pressed', String(o === b));
+            exacta = clave;
+            dibujar();
+          });
+          l.append(b);
+        }
+        dibujar();
+      });
       return;
     }
 

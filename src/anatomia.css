@@ -35,3 +35,5 @@
 .obj-tit { top: 28px; right: 30px; text-transform: uppercase; }
 .obj-pista { bottom: 28px; left: 30px; }
 .obj-dato { bottom: 28px; right: 30px; color: #18181a; }
+.ana-lista-larga { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.ana-lista-larga button { text-align: left; border-radius: 8px; }
