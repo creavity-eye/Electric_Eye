@@ -5,7 +5,7 @@
 // redondeadas con polvo en la base (color de vértice), pintura con barniz y desgaste, rejillas y vidrio de cabina.
 // Todos los materiales usan vertexColors: cada geometría lleva oclusión o polvo en su color de vértice (conAO).
 import * as THREE from 'three';
-import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /** Azar con semilla: las texturas y las piezas salen idénticas en cada carga (renders reproducibles). */

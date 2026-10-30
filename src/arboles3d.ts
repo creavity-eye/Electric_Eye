@@ -20,7 +20,7 @@
 import type {CustomLayerInterface, GeoJSONFeature, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {mergeGeometries, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, mergeVertices} from './fusion3d';
 import {solCiudad} from './sol-ciudad';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD} from './ciudad3d';
 import {geoAlcorque} from './ciudad-vida-piezas';

@@ -6,7 +6,7 @@
 // vértice para que nada se vea plano y luces emisivas pequeñas (faros, luces de navegación).
 // Genérico a propósito: siluetas reconocibles por clase, sin logotipos, marcas ni libreas de empresas reales.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {azar, texDesgaste} from './kit-vehiculos';
 

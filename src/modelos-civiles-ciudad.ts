@@ -7,7 +7,7 @@
 // colores de vértice (bases más oscuras), luces de ventana en el canal emisivo (apagadas de día: ver nocheCivil) y
 // balizas rojas de aviación. Sin logotipos ni marcas.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────
