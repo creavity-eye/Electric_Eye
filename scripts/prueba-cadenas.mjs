@@ -11,7 +11,7 @@
 import {spawn} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
-import {cadenaAProyecto, textosDeIdioma, textosProyecto, validarCadena} from '../servidor/cadenas.mjs';
+import {cadenaAProyecto, textosDeIdioma, textosProyecto, validarCadena, fuentesDe} from '../servidor/cadenas.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5812);
 const DIR = '.tmp/cadenas';
@@ -64,6 +64,31 @@ for (const id of ['uranio', 'cameco', 'nvidia', 'cobre']) {
   if (!existsSync(`public/cadenas/portadas/${id}-16x9.jpg`) || !existsSync(`public/cadenas/portadas/${id}-16x9.en.jpg`)) fallos.push(`${id}: faltan portadas ES/EN`);
 }
 if (!/'central-nuclear': 'atomo'/.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('la central nuclear no tiene pictograma de átomo');
+// Lote 3 (petróleo, Broadcom, Google, Meta): en el índice, cada etapa con eslabones, cifras con fecha, portadas ES/EN
+// y la tabla de verificación (docs/FUENTES-CADENAS-LOTE3.md) cita cada URL de fuente.
+{
+  const doc = existsSync('docs/FUENTES-CADENAS-LOTE3.md') ? readFileSync('docs/FUENTES-CADENAS-LOTE3.md', 'utf8') : '';
+  for (const id of ['petroleo', 'broadcom', 'google', 'meta']) {
+    const c = cadenas.find((x) => x.id === id);
+    if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+    const v = validarCadena(c);
+    if (v.problemas.length) fallos.push(`${id}: ${v.problemas.map((p) => p.es).join('; ')}`);
+    for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+    for (const n of c.nodos) if (n.cifra && !/^\d{4}-\d{2}$|^\d{4}$/.test(n.cifra.fuente.fecha)) fallos.push(`${id}: cifra de ${n.id} sin fecha`);
+    for (const f of fuentesDe(c)) if (!doc.includes(f.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])) fallos.push(`${id}: ${f.url} no está en la tabla de verificación`);
+    for (const fmt of ['16x9', '16x9.en', '9x16']) if (!existsSync(`public/cadenas/portadas/${id}-${fmt}.jpg`)) fallos.push(`${id}: falta portada ${fmt}`);
+  }
+}
+// Pines en su sitio (todas las cadenas): el agrupado que evita solapes no aleja ningún pin más de un ancho de pictograma
+// (60 px de CSS) de su lugar real, con el zoom del plano en que aparece.
+{
+  const {desplazamientos} = await import('./cadenas/desplazamientos.mjs');
+  for (const c of cadenas) for (const formato of ['16:9', '9:16']) {
+    for (const x of desplazamientos(c, cadenaAProyecto(c, {formato, idioma: 'es'}).proyecto)) {
+      if (x.px > 60) fallos.push(`${c.id} ${formato}: el pin de ${x.nodo} sale ${Math.round(x.px)} px lejos de su sitio (${x.t} s)`);
+    }
+  }
+}
 // El validador no deja pasar lo que no tiene fuente (cadena rota a propósito).
 {
   const c = structuredClone(cadenas[0]);

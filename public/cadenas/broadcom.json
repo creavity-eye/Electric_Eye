@@ -1,0 +1,196 @@
+{
+ "id": "broadcom",
+ "titulo": {
+  "es": "La cadena de Broadcom",
+  "en": "Broadcom's supply chain"
+ },
+ "subtitulo": {
+  "es": "Chips de red, a medida y VMware",
+  "en": "Networking, custom chips and VMware"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/broadcom.jpg",
+ "etapas": [
+  "diseno",
+  "fabricacion",
+  "encapsulado",
+  {
+   "id": "logistica",
+   "nombre": {
+    "es": "Almacén y venta",
+    "en": "Warehouse & sales"
+   }
+  }
+ ],
+ "nodos": [
+  {
+   "id": "broadcom",
+   "etapa": "diseno",
+   "empresa": "Broadcom",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -122.145,
+    37.404
+   ],
+   "papel": {
+    "es": "42 % de ingresos: software",
+    "en": "42% of revenue: software"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+    "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+    "corto": "Broadcom 10-K",
+    "fecha": "2025-12"
+   },
+   "lugarNombre": {
+    "es": "Palo Alto",
+    "en": "Palo Alto"
+   },
+   "cifra": {
+    "valor": 63.887,
+    "decimales": 1,
+    "sufijo": {
+     "es": " mil M$",
+     "en": " $ bn"
+    },
+    "etiqueta": {
+     "es": "Ingresos, año fiscal 2025",
+     "en": "Revenue, fiscal 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+     "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+     "corto": "Broadcom 10-K",
+     "fecha": "2025-12",
+     "cita": "Broadcom 10-K"
+    }
+   }
+  },
+  {
+   "id": "tsmc",
+   "etapa": "fabricacion",
+   "empresa": "TSMC",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugar": [
+    121.01,
+    24.78
+   ],
+   "papel": {
+    "es": "Fabrica casi todas sus obleas",
+    "en": "Makes nearly all its wafers"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+    "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+    "corto": "Broadcom 10-K",
+    "fecha": "2025-12"
+   },
+   "lugarNombre": {
+    "es": "Hsinchu",
+    "en": "Hsinchu"
+   },
+   "cifra": {
+    "valor": 95,
+    "decimales": 0,
+    "sufijo": {
+     "es": " %",
+     "en": "%"
+    },
+    "etiqueta": {
+     "es": "De sus obleas, 2025",
+     "en": "Of its wafers, 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+     "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+     "corto": "Broadcom 10-K",
+     "fecha": "2025-12",
+     "cita": "Broadcom 10-K"
+    }
+   }
+  },
+  {
+   "id": "ase",
+   "etapa": "encapsulado",
+   "empresa": "ASE",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugar": [
+    120.31,
+    22.72
+   ],
+   "papel": {
+    "es": "Ensambla y prueba (con Amkor, SPIL…)",
+    "en": "Assembles and tests (with Amkor, SPIL…)"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+    "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+    "corto": "Broadcom 10-K",
+    "fecha": "2025-12"
+   },
+   "lugarNombre": {
+    "es": "Kaohsiung",
+    "en": "Kaohsiung"
+   }
+  },
+  {
+   "id": "penang",
+   "etapa": "logistica",
+   "empresa": {
+    "es": "Almacén principal",
+    "en": "Main warehouse"
+   },
+   "pais": {
+    "iso": "MYS",
+    "es": "Malasia",
+    "en": "Malaysia"
+   },
+   "lugar": [
+    100.3,
+    5.35
+   ],
+   "papel": {
+    "es": "Aquí se transfiere la mayoría de ventas",
+    "en": "Most sales change hands here"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+    "titulo": "Broadcom Inc., Form 10-K, fiscal year 2025",
+    "corto": "Broadcom 10-K",
+    "fecha": "2025-12"
+   },
+   "lugarNombre": {
+    "es": "Penang",
+    "en": "Penang"
+   }
+  }
+ ],
+ "flujos": [],
+ "cierre": {
+  "texto": {
+   "es": "5 clientes = 40 % de ventas",
+   "en": "5 customers = 40% of sales"
+  },
+  "subtitulo": {
+   "es": "Sus cinco mayores clientes finales, año fiscal 2025",
+   "en": "Its top five end customers, fiscal 2025"
+  }
+ },
+ "pinesEnSuSitio": true
+}

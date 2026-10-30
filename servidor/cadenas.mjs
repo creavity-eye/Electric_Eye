@@ -369,7 +369,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       if (CERCA && x === principal) tr.splice(1, 0, {desde: r2(ti + E - CERCA), hasta: r2(ti + E), sinFundido: true});
       for (const tramo of tr) {
         // A escala de ciudad, el lugar exacto; en la vista regional o general, separado de sus vecinos si se pisarían.
-        const en = tramo.desde >= tf ? sitioFinal.get(x.id) : tramo.sinFundido ? x.lugar : sitioEtapa.get(x.id) ?? x.lugar;
+        // Un tramo que sigue en planos de otras etapas (otro zoom) va a su lugar exacto: el desplazamiento de su etapa, a
+        // otra escala, lo alejaría de su sitio (Cerro Verde acababa lejos de Arequipa en el plano de exportación).
+        const propio = tramo.hasta != null && tramo.hasta <= ti + E + 0.01;
+        const en = tramo.desde >= tf ? sitioFinal.get(x.id) : tramo.sinFundido || !propio ? x.lugar : sitioEtapa.get(x.id) ?? x.lugar;
         el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
           // Nivel de detalle por zoom (src/capas.ts, forma 'simbolo'): pictograma de atlas a escala de mundo o región y la
           // pieza 3D del catálogo al acercarse a escala de ciudad (el plano de cierre de cada etapa en 16:9).

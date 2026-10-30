@@ -1,0 +1,392 @@
+{
+ "id": "petroleo",
+ "titulo": {
+  "es": "La cadena del petróleo",
+  "en": "The oil supply chain"
+ },
+ "subtitulo": {
+  "es": "De Ghawar a Asia por Ormuz",
+  "en": "From Ghawar to Asia via Hormuz"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/petroleo.jpg",
+ "etapas": [
+  {
+   "id": "extraccion",
+   "nombre": {
+    "es": "Extracción",
+    "en": "Extraction"
+   },
+   "color": "#C08A3E",
+   "pieza": "plataforma-petrolera"
+  },
+  "exportacion",
+  {
+   "id": "transito",
+   "nombre": {
+    "es": "Paso de Ormuz",
+    "en": "Hormuz transit"
+   },
+   "color": "#64748B",
+   "pieza": "petrolero"
+  },
+  {
+   "id": "destino",
+   "nombre": {
+    "es": "Refino y consumo en Asia",
+    "en": "Refining & use in Asia"
+   },
+   "color": "#B45309",
+   "pieza": "refineria"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "ghawar",
+   "etapa": "extraccion",
+   "empresa": {
+    "es": "Campo de Ghawar",
+    "en": "Ghawar field"
+   },
+   "pais": {
+    "iso": "SAU",
+    "es": "Arabia Saudí",
+    "en": "Saudi Arabia"
+   },
+   "lugar": [
+    49.62,
+    25.43
+   ],
+   "papel": {
+    "es": "Mayor campo convencional del mundo",
+    "en": "World's largest conventional field"
+   },
+   "fuente": {
+    "url": "https://saudipedia.com/en/ghawar-oil-field",
+    "titulo": "Saudipedia, Ghawar Oil Field",
+    "corto": "Saudipedia",
+    "fecha": "2021-02"
+   },
+   "lugarNombre": {
+    "es": "Al-Ahsa",
+    "en": "Al-Ahsa"
+   },
+   "cifra": {
+    "valor": 58.32,
+    "decimales": 2,
+    "sufijo": {
+     "es": " mil M bbl",
+     "en": " bn bbl"
+    },
+    "etiqueta": {
+     "es": "Reservas estimadas",
+     "en": "Estimated reserves"
+    },
+    "fuente": {
+     "url": "https://saudipedia.com/en/ghawar-oil-field",
+     "titulo": "Saudipedia, Ghawar Oil Field",
+     "corto": "Saudipedia",
+     "fecha": "2021-02",
+     "cita": "Saudipedia"
+    },
+    "estimado": true
+   }
+  },
+  {
+   "id": "rastanura",
+   "etapa": "exportacion",
+   "empresa": {
+    "es": "Ras Tanura",
+    "en": "Ras Tanura"
+   },
+   "pais": {
+    "iso": "SAU",
+    "es": "Arabia Saudí",
+    "en": "Saudi Arabia"
+   },
+   "lugar": [
+    50.05,
+    26.71
+   ],
+   "papel": {
+    "es": "Refinería y terminal de embarque",
+    "en": "Refinery and shipping terminal"
+   },
+   "fuente": {
+    "url": "https://www.meed.com/aramco-shuts-ras-tanura-refinery-following-drone-strike",
+    "titulo": "MEED, Aramco shuts Ras Tanura refinery following drone strike",
+    "corto": "MEED",
+    "fecha": "2026-03"
+   },
+   "pieza": "refineria",
+   "cifra": {
+    "valor": 550000,
+    "decimales": 0,
+    "sufijo": {
+     "es": " b/d",
+     "en": " b/d"
+    },
+    "etiqueta": {
+     "es": "Capacidad de refino",
+     "en": "Refining capacity"
+    },
+    "fuente": {
+     "url": "https://www.meed.com/aramco-shuts-ras-tanura-refinery-following-drone-strike",
+     "titulo": "MEED, Aramco shuts Ras Tanura refinery following drone strike",
+     "corto": "MEED",
+     "fecha": "2026-03",
+     "cita": "MEED"
+    }
+   }
+  },
+  {
+   "id": "ormuz",
+   "etapa": "transito",
+   "empresa": {
+    "es": "Estrecho de Ormuz",
+    "en": "Strait of Hormuz"
+   },
+   "pais": {
+    "es": "Omán e Irán",
+    "en": "Oman and Iran"
+   },
+   "lugar": [
+    56.45,
+    26.55
+   ],
+   "papel": {
+    "es": "Saudí: 38 % del crudo que lo cruza",
+    "en": "Saudi: 38% of its crude flows"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   },
+   "cifra": {
+    "valor": 20,
+    "decimales": 0,
+    "sufijo": {
+     "es": " M b/d",
+     "en": " M b/d"
+    },
+    "etiqueta": {
+     "es": "Flujo de petróleo, 2024",
+     "en": "Oil flow, 2024"
+    },
+    "fuente": {
+     "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+     "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+     "corto": "EIA",
+     "fecha": "2025-06",
+     "cita": "EIA"
+    }
+   }
+  },
+  {
+   "id": "china",
+   "etapa": "destino",
+   "empresa": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "pais": {
+    "iso": "CHN",
+    "es": "China",
+    "en": "China"
+   },
+   "lugar": [
+    112,
+    32
+   ],
+   "papel": {
+    "es": "Destino principal del crudo de Ormuz",
+    "en": "Top destination of Hormuz crude"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "id": "india",
+   "etapa": "destino",
+   "empresa": {
+    "iso": "IND",
+    "es": "India",
+    "en": "India"
+   },
+   "pais": {
+    "iso": "IND",
+    "es": "India",
+    "en": "India"
+   },
+   "lugar": [
+    78,
+    21.5
+   ],
+   "papel": {
+    "es": "Destino principal del crudo de Ormuz",
+    "en": "Top destination of Hormuz crude"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "id": "japon",
+   "etapa": "destino",
+   "empresa": {
+    "iso": "JPN",
+    "es": "Japón",
+    "en": "Japan"
+   },
+   "pais": {
+    "iso": "JPN",
+    "es": "Japón",
+    "en": "Japan"
+   },
+   "lugar": [
+    138.5,
+    36.2
+   ],
+   "papel": {
+    "es": "Destino principal del crudo de Ormuz",
+    "en": "Top destination of Hormuz crude"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "id": "corea",
+   "etapa": "destino",
+   "empresa": {
+    "iso": "KOR",
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "pais": {
+    "iso": "KOR",
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugar": [
+    127.8,
+    36.4
+   ],
+   "papel": {
+    "es": "Destino principal del crudo de Ormuz",
+    "en": "Top destination of Hormuz crude"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "rastanura",
+   "hasta": "ormuz",
+   "tipo": "barco",
+   "que": {
+    "es": "Crudo",
+    "en": "Crude oil"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "desde": "ormuz",
+   "hasta": "china",
+   "tipo": "barco",
+   "que": {
+    "es": "Crudo",
+    "en": "Crude oil"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "desde": "ormuz",
+   "hasta": "india",
+   "tipo": "barco",
+   "que": {
+    "es": "Crudo",
+    "en": "Crude oil"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "desde": "ormuz",
+   "hasta": "japon",
+   "tipo": "barco",
+   "que": {
+    "es": "Crudo",
+    "en": "Crude oil"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  },
+  {
+   "desde": "ormuz",
+   "hasta": "corea",
+   "tipo": "barco",
+   "que": {
+    "es": "Crudo",
+    "en": "Crude oil"
+   },
+   "fuente": {
+    "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+    "titulo": "EIA, Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint",
+    "corto": "EIA",
+    "fecha": "2025-06"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "69 % del crudo de Ormuz",
+   "en": "69% of Hormuz crude"
+  },
+  "subtitulo": {
+   "es": "China, India, Japón y Corea del Sur, 2024 (EIA)",
+   "en": "China, India, Japan and South Korea, 2024 (EIA)"
+  }
+ },
+ "pinesEnSuSitio": true
+}
