@@ -20,7 +20,8 @@ export type EntradaCatalogo = {
   tipo: FormaCapa;
   archivo: string;
   /** `anio`: campo con el año de apertura (filtro.hasta deja solo lo abierto hasta ese año; ferrocarriles históricos). */
-  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string};
+  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string; fin?: string};
+  // `fin`: año desde el que el rasgo ya no existe (cable retirado, nodo que deja la red); con filtro.hasta se oculta.
   fuente: string;
   licencia: string;
   url: string;
@@ -40,7 +41,7 @@ export type EntradaCatalogo = {
 export const GRUPOS: [string, string][] = [
   ['agua', 'Agua'], ['poblacion', 'Población'], ['economia', 'Economía'], ['naturaleza', 'Naturaleza'], ['clima', 'Clima'],
   ['conflicto', 'Conflicto'], ['infraestructura', 'Infraestructura'], ['defensa', 'Defensa'],
-  ['ferrocarriles-1800-2000', 'Ferrocarriles 1800–2000'],
+  ['ferrocarriles-1800-2000', 'Ferrocarriles 1800–2000'], ['internet-1850-2026', 'Internet 1850–2026'],
 ];
 
 // ── Ferrocarriles 1800–2000 (capas superpuestas con un año común) ───────────────────────────────────────────────
@@ -54,6 +55,8 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
+  // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
+  'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
 /**
  * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
@@ -72,19 +75,54 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
   {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; no se usa', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; not used'},
   {es: 'América Latina, África y Australia: ningún SIG libre fechado con trazado', en: 'Latin America, Africa and Australia: no free dated GIS with routes'},
 ];
+// ── Internet 1850–2026 (mismo patrón: capas con un año común, `p.anioInternet`) ─────────────────────────────────────
+export const GRUPO_INTERNET = 'internet-1850-2026';
+/** Regiones, épocas y capas SIN fuente libre fechada: no se dibujan (docs/internet/FUENTES.md). */
+export const HUECOS_INTERNET: {es: string; en: string}[] = [
+  {es: 'Mapa de cables de TeleGeography: licencia CC BY-NC-SA (no comercial); no se usa. Por eso la fibra se limita al Atlántico con amarres citados',
+    en: 'TeleGeography cable map: CC BY-NC-SA licence (non-commercial); not used. Hence fibre is limited to the Atlantic with cited landings'},
+  {es: 'Fibra en el Pacífico, el Índico, el Mediterráneo, Asia y África oriental: sin datos todavía', en: 'Fibre in the Pacific, Indian Ocean, Mediterranean, Asia and East Africa: no data yet'},
+  {es: 'TAT-9 a TAT-14, CANTAT-3, PTAT-1 y Havfrue: la fuente solo da estado o país, no el punto de amarre', en: 'TAT-9 to TAT-14, CANTAT-3, PTAT-1 and Havfrue: the source gives only state or country, not the landing point'},
+  {es: 'Retirada de cables de fibra: solo consta la de TAT-8 (2002); Gemini y Columbus III se omiten (retirados, año sin fuente)',
+    en: 'Fibre cable retirements: only TAT-8 (2002) is sourced; Gemini and Columbus III are left out (retired, year unsourced)'},
+  {es: 'Telégrafo: solo 13 cables troncales; la red de miles de cables (1850–1950) y los cables telefónicos coaxiales (TAT-1 1956…) no se dibujan',
+    en: 'Telegraph: only 13 trunk cables; the network of thousands of cables (1850–1950) and coaxial telephone cables (TAT-1 1956…) are not drawn'},
+  {es: 'Trazado de todos los cables: esquemático (arco entre amarres); la ruta real por el fondo no tiene fuente libre', en: 'Every cable route is schematic (arc between landings); the real seabed route has no free source'},
+  {es: 'ARPANET 1974–1983: los mapas de BBN 1974–1977 existen pero no están digitalizados aquí; 1978–1983 sin fuente libre localizada',
+    en: 'ARPANET 1974–1983: BBN maps for 1974–1977 exist but are not digitised here; 1978–1983 no free source found'},
+  {es: 'Enlaces entre nodos ARPANET (líneas de 50 kbit/s): no se dibujan, solo los nodos', en: 'Links between ARPANET nodes (50 kbit/s lines): not drawn, only the nodes'},
+  {es: 'Centros de datos y puntos de intercambio (IXP): sin fuente libre con fecha de apertura', en: 'Data centres and internet exchange points (IXPs): no free source with opening dates'},
+];
+
+/** Grupos del catálogo cuyas capas obedecen a un año común del proyecto. */
+export type GrupoAnio = {
+  id: string; campo: 'anioFerro' | 'anioInternet'; min: number; max: number; marcas: number[]; desde: number; huecos: {es: string; en: string}[];
+  /** Prefijo de los id del panel (ferro-anio, inet-anio…). */
+  prefijo: string; nombre: {es: string; en: string}; etiqueta: {es: string; en: string}; titulo: (anio: number, en: boolean) => string;
+};
+export const GRUPOS_ANIO: Record<string, GrupoAnio> = {
+  [GRUPO_FERRO]: {id: GRUPO_FERRO, campo: 'anioFerro', min: ANIO_FERRO_MIN, max: ANIO_FERRO_MAX, marcas: MARCAS_FERRO, desde: MARCAS_FERRO[0],
+    huecos: HUECOS_FERRO, prefijo: 'ferro', nombre: {es: 'Ferrocarriles 1800–2000', en: 'Railways 1800–2000'},
+    etiqueta: {es: 'Vías abiertas hasta', en: 'Railways open by'}, titulo: (a, en) => (en ? `Railways in ${a}` : `Ferrocarriles en ${a}`)},
+  [GRUPO_INTERNET]: {id: GRUPO_INTERNET, campo: 'anioInternet', min: 1850, max: 2026, marcas: [1858, 1902, 1969, 1988, 2026], desde: 1850,
+    huecos: HUECOS_INTERNET, prefijo: 'inet', nombre: {es: 'Internet 1850–2026', en: 'Internet 1850–2026'},
+    etiqueta: {es: 'Red en servicio en', en: 'Network in service in'}, titulo: (a, en) => (en ? `Network in ${a}` : `La red en ${a}`)},
+};
 /** Año que rige las capas del grupo en el instante t: fijo, o avanzando de `anio` a `fin` entre t0 y t1 (vídeo). */
-export const anioFerroEn = (p: Proyecto, t: number): number => {
-  const a = p.anioFerro;
-  if (!a) return ANIO_FERRO_MAX;
-  const ini = Math.min(ANIO_FERRO_MAX, Math.max(ANIO_FERRO_MIN, Math.round(a.anio)));
+export const anioGrupoEn = (p: Proyecto, t: number, g: GrupoAnio): number => {
+  const a = p[g.campo];
+  if (!a) return g.max;
+  const ini = Math.min(g.max, Math.max(g.min, Math.round(a.anio)));
   if (a.fin == null || a.t1 == null || !(a.t1 > (a.t0 ?? 0))) return ini;
-  const fin = Math.min(ANIO_FERRO_MAX, Math.max(ANIO_FERRO_MIN, Math.round(a.fin)));
+  const fin = Math.min(g.max, Math.max(g.min, Math.round(a.fin)));
   const k = Math.min(1, Math.max(0, (t - (a.t0 ?? 0)) / (a.t1 - (a.t0 ?? 0))));
   return Math.round(ini + (fin - ini) * k);
 };
-/** Año del último cuadro pintado (la leyenda lo enseña). */
-let anioFerroPintado = ANIO_FERRO_MAX;
-export const anioFerroActual = () => anioFerroPintado;
+export const anioFerroEn = (p: Proyecto, t: number): number => anioGrupoEn(p, t, GRUPOS_ANIO[GRUPO_FERRO]);
+/** Año del último cuadro pintado por grupo (la leyenda lo enseña). */
+const anioPintado = new Map<string, number>();
+export const anioGrupoActual = (g: string) => anioPintado.get(g) ?? GRUPOS_ANIO[g]?.max ?? ANIO_FERRO_MAX;
+export const anioFerroActual = () => anioGrupoActual(GRUPO_FERRO);
 
 const abs = (ruta: string) => new URL(ruta, document.baseURI).href;
 
@@ -160,7 +198,8 @@ const tintaDe = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, p?: Proyecto
 };
 
 /** Capa de rótulos de región (nombre y sin valor, como las regiones físicas): se rotula, no se rellena. */
-const esDeRotulos = (c: EntradaCatalogo) => Boolean(c.campos?.nombre) && !c.campos?.valor;
+// Las capas de los grupos con año (Internet 1850–2026) llevan nombre pero también leyenda; sus hitos (rótulos de año) no.
+const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.campos?.nombre) && !c.campos?.valor && !GRUPOS_ANIO[c.grupo]);
 
 /**
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
@@ -533,6 +572,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
     if (f.hasta != null && c.campos?.anio && !(Number(props[c.campos.anio]) <= f.hasta)) continue;
+    if (f.hasta != null && c.campos?.fin && props[c.campos.fin] != null && Number(props[c.campos.fin]) <= f.hasta) continue;
     for (let p of piezas(orig)) {
       // Un flujo de origen a destino (dos puntos) se dibuja como un arco, no como una recta.
       if (forma === 'flujos' && p.geometry.type === 'LineString' && p.geometry.coordinates.length === 2) {
@@ -830,14 +870,24 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   if (!fc) return null;
   // Vídeo en inglés (opciones.idioma 'en'): el nombre inglés del catálogo (nombre_en).
   const titulo = (p?.opciones?.idioma === 'en' && c.nombre_en ? c.nombre_en : c.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim();
-  if (c.grupo === GRUPO_FERRO) {
+  const ga = GRUPOS_ANIO[c.grupo];
+  if (ga) {
     // Año y fuente a la vista: la red de ese año, y de quién es el dato.
     const en = p?.opciones?.idioma === 'en';
-    const anio = p ? anioFerroActual() : ANIO_FERRO_MAX;
+    const anio = p ? anioGrupoActual(ga.id) : ga.max;
     // Un solo título «Ferrocarriles en 1870» para todo el grupo: lo lleva la primera capa visible del grupo.
-    const primera = p?.elementos.find((x) => x.tipo === 'capa' && !x.oculto && entradaDe(x.capa)?.grupo === GRUPO_FERRO && capaEnPantalla(x.id))?.id === e.id;
+    const primera = p?.elementos.find((x) => x.tipo === 'capa' && !x.oculto && entradaDe(x.capa)?.grupo === ga.id && capaEnPantalla(x.id))?.id === e.id;
     const abierta = c.trazo === 'discontinuo';
-    return {titulo: !primera ? '' : en ? `Railways in ${anio}` : `Ferrocarriles en ${anio}`, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
+    const tituloG = !primera ? '' : ga.titulo(anio, en);
+    if (ga.id === GRUPO_INTERNET) {
+      // Internet: nombre de la capa y fuente corta; trazado esquemático dicho en la leyenda (no es la ruta real).
+      const fuente = (en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(]/)[0].trim();
+      const nom = titulo.replace(/:?\s*(nodos\s+|nodes\s+)?\d{4}(–\d{4})?$/i, '').trim();
+      return {titulo: tituloG, filas: [forma === 'puntos'
+        ? {tipo: 'circulo', color: tintaDe(e, c, 'puntos', p), radio: 4, texto: `${nom} · ${fuente}${en ? ' · year of first BBN map' : ' · año del primer mapa de BBN'}`}
+        : {tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta, ancho: 2.8, texto: `${nom} · ${fuente}${en ? ' · schematic route' : ' · trazado esquemático'}`}]};
+    }
+    return {titulo: tituloG, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
       // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
       texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').replace(/:\s*(líneas|lines)$/, '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
   }
@@ -1342,9 +1392,11 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     }
     const vista = vistaEn(p.camara, e.desde, 960);
     // Ferrocarriles 1800–2000: el año común del proyecto manda sobre el filtro propio de cada capa.
-    if (c.grupo === GRUPO_FERRO) {
-      anioFerroPintado = anioFerroEn(p, t);
-      e = {...e, filtro: {...e.filtro, hasta: anioFerroPintado}};
+    const grupoAnio = GRUPOS_ANIO[c.grupo];
+    if (grupoAnio) {
+      const a = anioGrupoEn(p, t, grupoAnio);
+      anioPintado.set(grupoAnio.id, a);
+      e = {...e, filtro: {...e.filtro, hasta: a}};
     }
     const prep = preparar(e, c, fc, forma, geometrias,
       vista ? {zoom: vista.zoom, centro: vista.centro as LonLat, soloCapitales: p.opciones.soloHistoria !== false,
@@ -1380,7 +1432,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           : ['interpolate', ['linear'], ['line-progress'], 0, base, Math.max(1e-4, p1 - 0.02), base, p1 + 1e-4, conAlfa(base, 0)];
         // Ferrocarriles 1800–2000 ya revelados: color liso. Con miles de tramos, el degradado (una fila de textura por rasgo)
         // superaba el tamaño de textura y la red de EE. UU. de 1914 salía negra.
-        const liso = c.grupo === GRUPO_FERRO && p1 >= 1;
+        const liso = Boolean(GRUPOS_ANIO[c.grupo]) && p1 >= 1;
         pintar(map, `${src}-linea`, 'line-gradient', liso ? undefined : gradiente);
         if (liso) pintar(map, `${src}-linea`, 'line-color', base);
         pintar(map, `${src}-linea`, 'line-width', ancho);
@@ -1481,7 +1533,8 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
       case 'puntos': {
         const alfa = alfaBarrido(prog);
         const icono = ICONO_CAPA[c.id];
-        const R = est.radio ?? (icono ? 12 : 28);
+        // Nodos de ARPANET: puntos pequeños (todos pesan igual; la burbuja de 28 px tapaba California).
+        const R = est.radio ?? (icono ? 12 : c.id === 'inet-arpanet' ? 7 : c.id === 'inet-hitos' ? 4 : 28);
         // Crece desde cero con un leve rebase (1,06) al aparecer, como una gota que se asienta.
         const crece = ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]] as ExpressionSpecification;
         const radio = ['*', crece, ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]]] as ExpressionSpecification;
@@ -1545,7 +1598,8 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
           pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.35, alfa, ['-', 1, ciclo]]);
         }
         ver(map, `${src}-pulso`, Boolean(est.pulso) && !icono);
-        const n = Math.max(0, Math.round(est.rotulos ?? 0));
+        // Hitos de Internet 1850–2026: el año de cada cable importante, siempre rotulado (MapLibre evita los solapes).
+        const n = Math.max(0, Math.round(est.rotulos ?? (c.id === 'inet-hitos' ? 50 : 0)));
         // En el atlas las capitales ya llevan su rótulo (punto amarillo): no se repite; tampoco el aeropuerto o el
         // puerto que se llama como la ciudad de al lado.
         if (map.getLayer(`${src}-rotulo`)) {

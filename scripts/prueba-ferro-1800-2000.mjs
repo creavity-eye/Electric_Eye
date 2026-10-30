@@ -127,7 +127,8 @@ try {
   if (cab.marcas.join() !== '1830,1870,1914,1945,2000') fallos.push(`marcas de época «${cab.marcas.join()}»`);
   if (!cab.play || !cab.deslizador || !cab.etiqueta) fallos.push('deslizador, etiqueta o ▶ no visibles');
   if (!cab.huecos || cab.nHuecos < 4) fallos.push(`lista de huecos cerrada o corta (${cab.nHuecos})`);
-  if (cab.muestras !== cat.length) fallos.push(`${cab.muestras} muestras de color para ${cat.length} capas`);
+  // Otros grupos con año (Internet 1850–2026) usan las mismas muestras: al menos una por capa de ferrocarril.
+  if (cab.muestras < cat.length) fallos.push(`${cab.muestras} muestras de color para ${cat.length} capas`);
 
   await pulsar('#ferro-todas');
   await pag.waitForSelector('#ferro-bloque', {state: 'attached', timeout: 90000});
