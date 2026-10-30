@@ -109,8 +109,16 @@ for (const f of fichas) {
   if (!f.idiomas?.includes('en') || f.clase === 'coleccion') continue;
   const rutas = f.clase === 'escenario'
     ? ['h', 'v'].map((x) => `public/escenarios/mini/${f.id}-${x}.en.jpg`)
-    : [f.clase === 'cadena' ? `public/cadenas/portadas/${f.id}-16x9.en.jpg` : `docs/img/portadas/${f.id}-16x9.en.jpg`];
+    // Cadenas y batallas: también la vertical 9:16 de las pestañas «Cadenas» e «Historia» si existe la española.
+    : ['16x9', '9x16'].map((x) => `${f.clase === 'cadena' ? 'public/cadenas/portadas' : 'docs/img/portadas'}/${f.id}-${x}.en.jpg`)
+      .filter((r) => r.includes('16x9') || existsSync(r.replace('.en.jpg', '.jpg')));
   for (const r of rutas) if (!existsSync(r)) fallos.push(`${f.clase} «${f.id}»: falta la miniatura en inglés ${r}`);
+}
+// Las pestañas «Historia» (batallas) y «Cadenas» eligen la portada EN con la interfaz en inglés, con respaldo español.
+for (const [archivo, glob] of [['src/historia.ts', '{,.en}.jpg'], ['src/cadenas.ts', '*.jpg']]) {
+  const src = readFileSync(archivo, 'utf8');
+  if (!src.includes(glob) || !/en\(\) \? PORTADAS\[`\$\{base\}\.en\.jpg`\] : ''\) \|\| PORTADAS\[`\$\{base\}\.jpg`\]/.test(src))
+    fallos.push(`${archivo}: no usa la portada en inglés (con respaldo español) cuando la interfaz está en inglés`);
 }
 console.log(`${fichas.length} fichas, ${temas.length} temas.`);
 if (fallos.length) {
