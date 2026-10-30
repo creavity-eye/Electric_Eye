@@ -355,6 +355,24 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       ...(vertical ? {} : {cruza: true})});
     const grupos = [];
     const sitioEtapa = new Map(planos.flatMap((pl) => [...separar(pl.vista, pl.nodos)]));
+    // Los eslabones de origen de lo que llega siguen a la vista en su lugar exacto: un eslabón de esta etapa que caería
+    // encima (Matarani junto a Cerro Verde) se aparta lo justo (46 px) en la dirección contraria.
+    for (const pl of planos) {
+      const k = 512 * 2 ** pl.vista.zoom;
+      const fijos = entrantes.map((f) => pxEn(pl.vista, porId.get(f.desde).lugar));
+      for (const x of pl.nodos) {
+        let p = pxEn(pl.vista, sitioEtapa.get(x.id) ?? x.lugar);
+        for (const q of fijos) {
+          const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+          if (d >= 46) continue;
+          const [ux, uy] = d > 0.5 ? [(p[0] - q[0]) / d, (p[1] - q[1]) / d] : [0, 1];
+          p = [q[0] + ux * 46, q[1] + uy * 46];
+        }
+        const lon = pl.vista.centro[0] + ((p[0] - W / 2) / k) * 360;
+        const yM = mercY(pl.vista.centro[1]) - ((p[1] - H / 2) / k) * 2 * Math.PI;
+        sitioEtapa.set(x.id, [+lon.toFixed(4), +((Math.atan(Math.exp(yM)) * 360) / Math.PI - 90).toFixed(4)]);
+      }
+    }
     propios.forEach((x, j) => {
       anotar(x.fuente);
       const pl = planoDe(x);
