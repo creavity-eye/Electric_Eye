@@ -134,14 +134,14 @@
     57.76
    ],
    "papel": {
-    "es": "Mayor mina de alta ley · Cameco 69,8 %",
-    "en": "Largest high-grade mine · Cameco 69.8%"
+    "es": "Mayor mina de uranio de alta ley",
+    "en": "Largest high-grade uranium mine"
    },
    "fuente": {
-    "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
-    "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+    "url": "https://www.cameco.com/businesses/uranium-operations/canada/mcarthur-river-key-lake",
+    "titulo": "Cameco, McArthur River/Key Lake",
     "corto": "Cameco",
-    "fecha": "2026-02"
+    "fecha": "2026-10"
    },
    "cifra": {
     "valor": 15.1,

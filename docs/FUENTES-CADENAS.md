@@ -42,7 +42,7 @@ real con `curl` (PDF con `pdftotext`) el **29 oct 2026**. Lo que no se pudo conf
 |---|---|---|---|
 | Cigar Lake, mayor ley del mundo | cameco.com/businesses/uranium-operations/canada/cigar-lake | 2026-10-29 | «Cigar Lake is the world's highest grade uranium mine» |
 | Cigar Lake 19,1 M lb, McArthur River 15,1 M lb (2025, 100 %) | sec.gov Cameco 40-F, Ex. 99.3 MD&A 2025 (13 feb 2026) | 2026-10-29 | «At Cigar Lake, we produced 19.1 million pounds (100% basis)»; «At McArthur River/Key Lake, we produced 15.1 million pounds (100% basis)» |
-| McArthur River 69,805 % | ídem | 2026-10-29 | «Ownership McArthur River – 69.805% Key Lake – 83.33%» |
+| McArthur River, mayor mina de alta ley | cameco.com/…/canada/mcarthur-river-key-lake | 2026-10-29 | «the world's largest high-grade uranium mine and mill» |
 | McClean Lake procesa Cigar Lake | ídem | 2026-10-29 | «the McClean Lake mill is able to process Cigar Lake ore» |
 | Inkai 40/60; 3,7 M lb parte de Cameco 2025 | cameco.com/…/kazakhstan/inkai; MD&A 2025 | 2026-10-29 | «Inkai is owned 40% by Cameco and 60% by Kazatomprom»; «8.4 million pounds (3.7 million pounds our share)» |
 | Key Lake, mayor molino de alta ley | cameco.com/…/canada/mcarthur-river-key-lake | 2026-10-29 | «Key Lake is the world’s largest high-grade uranium mill» |
