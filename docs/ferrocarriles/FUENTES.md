@@ -230,3 +230,36 @@ Fechas corregidas a mano (Wikidata daba otra):
 Hueco visible (sin relación OSM o sin fecha en Wikidata; no se dibujan ni como punto en esta tanda): Saint-Étienne–Lyon 1832,
 Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851,
 Turín–Génova 1853, Brennero 1867.
+
+### 11 bis. Tanda 2: Rusia, India, Argentina, Brasil, Sudáfrica (30-10-2026)
+
+Mismo método y misma consulta SPARQL (país `wd:Q159|Q668|Q414|Q155|Q298|Q96|Q258|Q79`), datos en `/tmp/claude-0/ferro-abiertos-2`
+(sel.json = líneas elegidas a mano; raw/ borrable) → `scripts/ferrocarriles/preparar_abiertos_mundo.py`. Quitados a mano: metros,
+metros ligeros, premetro, funiculares y planos inclinados, Tren de la Costa (hoy tren ligero), el Transiberiano y todo lo posterior a 2000.
+
+| Capa (id) | Años | Líneas | Nota |
+|---|---|---|---|
+| ferro-abierta-rusia | 1851–1908 | 3 | San Petersburgo–Moscú, Moscú–Kursk, Anillo de Moscú |
+| ferro-abierta-india | 1853–1910 | 6 | Bombay–Thane, Lucknow–Kanpur, Darjeeling, Delhi–Kalka, Nilgiri, Harbour Line |
+| ferro-abierta-argentina | 1871–1994 | 4 | Ramal Mendoza–Eugenio Bustos fuera: su relación OSM 1687625 no devolvió datos |
+| ferro-abierta-brasil | 1858–1971 | 11 | Linha do Centro 1858 (E. F. Dom Pedro II) … Ramal de Suzano 1971 |
+| ferro-abierta-sudafrica | 1976 | 1 | Sishen–Saldanha |
+
+Sin capa: **México** y **Egipto** (Wikidata solo enlaza a OSM metros y trenes ligeros), **Chile** (la consulta SPARQL caducó tres
+veces). **Transiberiano**: Wikidata Q58767 da un solo año (1903) para toda la línea, que se construyó por tramos de 1891 a 1916;
+no se dibuja ni por tramos ni como hitos (no se pudo leer en vivo una fuente con fecha por tramo: Wikipedia devolvió error por
+límite de peticiones). Ausentes, hueco visible en el panel: Tsarskoye Selo, F. C. Oeste de Buenos Aires (1857), Valparaíso–Santiago,
+México–Veracruz, Alejandría–El Cairo.
+
+Verificación en vivo (curl -sSL -A "Mozilla/5.0", 30-10-2026):
+
+| URL | Consultado | Cita literal |
+|---|---|---|
+| https://www.wikidata.org/wiki/Special:EntityData/Q803184.json | 30-10-2026 | P1619 `+1851-00-00T00:00:00Z` («Nikolaevskaya railway») |
+| https://www.wikidata.org/wiki/Special:EntityData/Q5061366.json | 30-10-2026 | P1619 `+1853-04-16T00:00:00Z` («Central Line») |
+| https://www.wikidata.org/wiki/Special:EntityData/Q1274493.json | 30-10-2026 | P1619 `+1858-00-00T00:00:00Z` (Linha do Centro) |
+| https://en.wikipedia.org/wiki/Central_line_(Mumbai_Suburban_Railway) | 30-10-2026 | «…from Chhatrapati Shivaji Maharaj Terminus (Bori Bunder railway station) in Mumbai to Thane ran on 16 April 1853…» |
+| https://en.wikipedia.org/wiki/Trans-Siberian_Railway | 30-10-2026 | «…supervised the building of the railway network between 1891 and 1916» |
+| https://en.wikipedia.org/wiki/Ferrocarril_Oeste_de_Buenos_Aires | 30-10-2026 | «…inaugurated in the city of Buenos Aires on 29 August 1857, was the first railway built in Argentina…» |
+
+No se corrigió ningún año: los tres comprobados coinciden con Wikidata; los demás son Wikidata sin contraste (como en §11).

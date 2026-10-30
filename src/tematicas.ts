@@ -55,6 +55,7 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
+  'ferro-abierta-rusia': '#8B2E2E', 'ferro-abierta-india': '#C26A00', 'ferro-abierta-argentina': '#4A90B8', 'ferro-abierta-brasil': '#2E7D32', 'ferro-abierta-sudafrica': '#6A4C93',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
   'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
@@ -71,9 +72,15 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
     en: 'Pioneer lines gone or without an OSM route: Saint-Étienne–Lyon 1832, Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
   {es: 'Resto de Europa (Bélgica, Países Bajos, Austria, Suiza, Escandinavia, Europa del Este…): sin datos todavía', en: 'Rest of Europe (Belgium, Netherlands, Austria, Switzerland, Scandinavia, Eastern Europe…): no data yet'},
   {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
-  {es: 'Rusia y Transiberiano, India, China: ningún SIG libre fechado localizado', en: 'Russia and the Trans-Siberian, India, China: no free dated GIS found'},
+  {es: 'Rusia, India, Argentina, Brasil y Sudáfrica: solo 25 líneas (las que Wikidata enlaza a OSM); faltan Tsarskoye Selo, F. C. Oeste de Buenos Aires 1857 y la mayoría de la red',
+    en: 'Russia, India, Argentina, Brazil and South Africa: only 25 lines (those Wikidata links to OSM); missing Tsarskoye Selo, Buenos Aires Western Railway 1857 and most of the network'},
+  {es: 'Transiberiano: se construyó por tramos de 1891 a 1916; Wikidata le da un solo año (1903) y no hay fuente libre por tramo; no se dibuja',
+    en: 'Trans-Siberian: built in sections 1891–1916; Wikidata gives one year (1903) and there is no free per-section source; not drawn'},
+  {es: 'Chile, México y Egipto: Wikidata solo enlaza metros y trenes ligeros (o la consulta caducó); faltan Valparaíso–Santiago, México–Veracruz y Alejandría–El Cairo (año sin verificar)',
+    en: 'Chile, Mexico and Egypt: Wikidata links only metros and light rail (or the query timed out); missing Valparaíso–Santiago, Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
+  {es: 'China: ningún SIG libre fechado localizado', en: 'China: no free dated GIS found'},
   {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; no se usa', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; not used'},
-  {es: 'América Latina, África y Australia: ningún SIG libre fechado con trazado', en: 'Latin America, Africa and Australia: no free dated GIS with routes'},
+  {es: 'Resto de América Latina y África, y Australia: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa, and Australia: no free dated GIS with routes'},
 ];
 // ── Internet 1850–2026 (mismo patrón: capas con un año común, `p.anioInternet`) ─────────────────────────────────────
 export const GRUPO_INTERNET = 'internet-1850-2026';
