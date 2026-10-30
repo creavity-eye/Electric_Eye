@@ -26,3 +26,12 @@
 .obj-lienzo canvas { border-radius: 12px; }
 .obj-rotulo { position: absolute; left: 16px; bottom: 16px; font-size: 14px; font-weight: 600; background: #000a; color: #fff; padding: 6px 10px; border-radius: 6px; pointer-events: none; }
 .obj-rotulo:empty { display: none; }
+/* «Anatomy line»: the Fig card drawn over the canvas (frame, Fig n, title, hint, live readout in monospace). */
+.obj-tarjeta { position: absolute; top: 0; left: 50%; transform: translateX(-50%); pointer-events: none; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .06em; color: #57575a; }
+.obj-tarjeta[hidden] { display: none; }
+.obj-tarjeta::before { content: ""; position: absolute; inset: 14px; border: 1px solid #c9c9c6; border-radius: 2px; }
+.obj-tarjeta span { position: absolute; }
+.obj-fig { top: 28px; left: 30px; }
+.obj-tit { top: 28px; right: 30px; text-transform: uppercase; }
+.obj-pista { bottom: 28px; left: 30px; }
+.obj-dato { bottom: 28px; right: 30px; color: #18181a; }

@@ -10,7 +10,7 @@ import {ESTILOS} from './anatomia-estilos';
 import {ferroSinFusion} from './ferrocarriles-historicos';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-type Parte = {m: THREE.Mesh; base: THREE.Vector3; dir: THREE.Vector3; mats: THREE.Material[]};
+type Parte = {m: THREE.Mesh; base: THREE.Vector3; dir: THREE.Vector3; mats: THREE.Material[]; borde: THREE.LineSegments};
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 export const montarVisor3d = (raiz: HTMLElement) => {
@@ -22,7 +22,17 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   lienzo.className = 'obj-lienzo';
   const rotulo = document.createElement('div');
   rotulo.className = 'obj-rotulo';
-  lienzo.append(rotulo);
+  const tarjeta = document.createElement('div');
+  tarjeta.className = 'obj-tarjeta';
+  const [tFig, tTit, tPista, tDato] = ['obj-fig', 'obj-tit', 'obj-pista', 'obj-dato'].map((c) => {
+    const n = document.createElement('span');
+    n.className = c;
+    tarjeta.append(n);
+    return n;
+  });
+  tFig.textContent = 'Fig 1';
+  tPista.textContent = 'TAKE IT APART · CLICK A PART';
+  lienzo.append(rotulo, tarjeta);
   raiz.append(barra, lienzo);
 
   const buscar = document.createElement('input');
@@ -60,6 +70,9 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   bRayos.setAttribute('aria-pressed', 'false');
   const estilo = document.createElement('select');
   estilo.setAttribute('aria-label', 'Style');
+  // «Anatomy line» (default): white matte parts, thin grey outlines, near-isometric camera and the Fig card.
+  estilo.append(new Option('Anatomy line', 'linea'));
+  estilo.value = 'linea';
   for (const e of ESTILOS) estilo.append(new Option(e.nombre.en, e.id));
   const formato = document.createElement('select');
   formato.setAttribute('aria-label', 'Video format');
@@ -95,13 +108,26 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   let elegida: Parte | null = null;
   const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
+  const blanco = new THREE.MeshStandardMaterial({color: 0xf7f7f4, roughness: 0.92, metalness: 0});
+  const linea = new THREE.LineBasicMaterial({color: 0x8a8a8f});
+  const lineal = () => estilo.value === 'linea';
+  const titulo = () => buscar.value.toUpperCase();
+  const dato = () => {
+    tTit.textContent = titulo();
+    tDato.textContent = elegida ? `part ${partes.indexOf(elegida) + 1} of ${partes.length}` : apart > 0.05 ? `apart · ${partes.length} parts` : `assembled · ${partes.length} parts`;
+  };
 
   const pintarMats = () => {
     for (const p of partes) {
       if (p === elegida) p.m.material = luz;
       else if (rayos) p.m.material = fantasma;
+      else if (lineal()) p.m.material = blanco;
       else p.m.material = p.mats.length === 1 ? p.mats[0] : p.mats;
+      p.borde.visible = lineal() && !rayos;
     }
+    tarjeta.hidden = !lineal();
+    rotulo.hidden = lineal();
+    dato();
   };
   const cargar = (clave: string) => {
     if (objeto) escena.remove(objeto);
@@ -128,23 +154,36 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0);
       // Like Anatomy's assemblies: parts travel outwards, a little more upwards so the stack reads.
       dir.y = dir.y * 1.3 + Math.sign(dir.y || 1) * 0.05;
-      partes.push({m, base: m.position.clone(), dir: m.parent!.worldToLocal(dir.clone().add(m.parent!.getWorldPosition(new THREE.Vector3()))).sub(m.parent!.worldToLocal(m.parent!.getWorldPosition(new THREE.Vector3()))), mats: Array.isArray(m.material) ? m.material : [m.material]});
+      const borde = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), linea);
+      borde.raycast = () => {};
+      m.add(borde);
+      partes.push({m, borde, base: m.position.clone(), dir: m.parent!.worldToLocal(dir.clone().add(m.parent!.getWorldPosition(new THREE.Vector3()))).sub(m.parent!.worldToLocal(m.parent!.getWorldPosition(new THREE.Vector3()))), mats: Array.isArray(m.material) ? m.material : [m.material]});
     });
     orbita.target.copy(centro);
-    camara.position.copy(centro).add(new THREE.Vector3(radio * 3.0, radio * 1.8, radio * 3.8));
+    encuadrar();
     camara.near = radio / 100;
     camara.far = radio * 50;
     camara.updateProjectionMatrix();
     pintarMats();
     ponerApart(apart);
   };
+  // Near-isometric in «Anatomy line» (narrow lens from far away), normal lens otherwise; the exploded view fits.
+  const encuadrar = () => {
+    camara.fov = lineal() ? 9 : 35;
+    const d = (radio * 1.15) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
+    camara.position.copy(orbita.target).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(d));
+    camara.near = d / 50;
+    camara.far = d * 4;
+    camara.updateProjectionMatrix();
+  };
   const ponerApart = (v: number) => {
     apart = v;
     const k = ease(v) * 0.5;
     for (const p of partes) p.m.position.copy(p.base).addScaledVector(p.dir, k);
+    dato();
   };
   const ponerEstilo = () => {
-    const e = ESTILOS.find((x) => x.id === estilo.value) ?? ESTILOS[0];
+    const e = lineal() ? {v: {page: '#fbfbfa', hi: '#26262a', dot: '#e8574a'} as Record<string, string>} : ESTILOS.find((x) => x.id === estilo.value) ?? ESTILOS[0];
     escena.background = new THREE.Color(e.v.page ?? '#f2f2ef');
     // The ghost must read on the background: dark blue on light pages, the style's line colour on dark ones.
     const fondo = new THREE.Color(e.v.page ?? '#f2f2ef');
@@ -159,6 +198,9 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     const alto = formato.value === '9x16' ? Math.min(lienzo.clientHeight || 700, ancho * 16 / 9) : ancho * 9 / 16;
     const w = formato.value === '9x16' ? alto * 9 / 16 : ancho;
     renderer.setSize(w, alto);
+    tarjeta.style.width = `${w}px`;
+    tarjeta.style.height = `${alto}px`;
+    tarjeta.style.bottom = 'auto';
     camara.aspect = w / alto;
     camara.updateProjectionMatrix();
   };
@@ -178,7 +220,11 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     bRayos.setAttribute('aria-pressed', String(rayos));
     pintarMats();
   });
-  estilo.addEventListener('change', ponerEstilo);
+  estilo.addEventListener('change', () => {
+    ponerEstilo();
+    pintarMats();
+    if (objeto) encuadrar();
+  });
   formato.addEventListener('change', tam);
   const ray = new THREE.Raycaster();
   renderer.domElement.addEventListener('click', (ev) => {
@@ -187,6 +233,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     const hit = ray.intersectObjects(partes.map((p) => p.m), false)[0];
     elegida = hit ? partes.find((p) => p.m === hit.object) ?? null : null;
     rotulo.textContent = elegida ? `Part ${partes.indexOf(elegida) + 1} of ${partes.length}` : '';
+    dato();
     pintarMats();
   });
 
@@ -222,7 +269,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     if (guion) {
       const s = (ahora - guion.t0) / 1000;
       const giro = s * 0.35;
-      camara.position.set(orbita.target.x + Math.sin(giro) * radio * 2.4, orbita.target.y + radio * 0.9, orbita.target.z + Math.cos(giro) * radio * 2.4);
+      const d = camara.position.distanceTo(orbita.target);
+      camara.position.set(orbita.target.x + Math.sin(giro + Math.PI / 4) * d * 0.78, orbita.target.y + d * 0.55, orbita.target.z + Math.cos(giro + Math.PI / 4) * d * 0.78);
       camara.lookAt(orbita.target);
       ponerApart(s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
       const xr = s > 4.5 && s < 7.5;
