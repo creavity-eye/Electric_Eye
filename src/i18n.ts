@@ -201,7 +201,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Keyframe de cámara': 'Camera keyframe',
   'Personajes': 'Leaders',
   'Capas temáticas': 'Thematic layers',
-  'Arsenal por país': 'Arsenal by country', Historia: 'History', Cadenas: 'Supply chains',
+  'Arsenal por país': 'Arsenal by country', Historia: 'History', Cadenas: 'Supply chains', 'Anatomía': 'Anatomy', 'Despiece interactivo de objetos, con estilos gráficos': 'Interactive exploded views of objects, with visual styles',
   'Cadenas de valor: de las materias primas al cliente, con fuentes': 'Supply chains: from raw materials to customers, with sources',
   'Esquema (sin mapa)': 'Diagram (no map)',
   'Épocas, batallas, personajes, ejércitos de época y arsenales por país': 'Eras, battles, historical figures, period armies and arsenals by country',

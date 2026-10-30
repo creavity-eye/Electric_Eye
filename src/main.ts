@@ -26,6 +26,7 @@ import {iniciarChat, verPestaña} from './chat';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
+import {iniciarAnatomia} from './anatomia';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
@@ -2648,6 +2649,7 @@ iniciarHistoria({
   colocarArsenal,
 });
 // Pestaña Cadenas (src/cadenas.ts): la plantilla de cadenas de valor monta un proyecto normal y lo abre en el editor.
+iniciarAnatomia();
 iniciarCadenas({
   abrirProyecto: (datos, momento) => {
     if (momento != null) t = momento;
