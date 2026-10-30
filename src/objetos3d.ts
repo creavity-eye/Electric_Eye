@@ -93,7 +93,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   const camara = new THREE.PerspectiveCamera(35, 16 / 9, 0.01, 1000);
   const orbita = new OrbitControls(camara, renderer.domElement);
   orbita.enableDamping = true;
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.4));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xc8c8c4, 2.4);
+  escena.add(hemi);
   const sol = new THREE.DirectionalLight(0xffffff, 3.2);
   const relleno = new THREE.DirectionalLight(0xfff1e0, 1.4);
   relleno.position.set(-6, 3, -4);
@@ -108,9 +109,28 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   let elegida: Parte | null = null;
   const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
-  const blanco = new THREE.MeshStandardMaterial({color: 0xf7f7f4, roughness: 0.92, metalness: 0});
-  const linea = new THREE.LineBasicMaterial({color: 0x8a8a8f});
+  // Anatomy's four-tone shading (kit/iso.css, light theme: shade-0…3 and the lit top), as toon bands: one fixed key
+  // light from above-left makes tops the lightest band and each side a step darker, flat, with no specular.
+  const bandas = new Uint8Array([0xc4, 0xd2, 0xdf, 0xec, 0xfb].flatMap((v) => [v, v, v - 2, 255]));
+  const rampa = new THREE.DataTexture(bandas, 5, 1, THREE.RGBAFormat);
+  rampa.minFilter = rampa.magFilter = THREE.NearestFilter;
+  rampa.needsUpdate = true;
+  const blanco = new THREE.MeshToonMaterial({color: 0xffffff, gradientMap: rampa});
+  const linea = new THREE.LineBasicMaterial({color: 0x5a5a5e});
+  // Key light used only by the line style (the PBR lights are dimmed while it is on).
+  const clave = new THREE.DirectionalLight(0xffffff, 0);
+  clave.position.set(-3, 10, 5);
+  escena.add(clave);
   const lineal = () => estilo.value === 'linea';
+  const luces = () => {
+    const l = lineal();
+    clave.intensity = l ? 1.7 : 0;
+    sol.intensity = l ? 0 : 3.2;
+    relleno.intensity = l ? 0 : 1.4;
+    hemi.intensity = l ? 0.7 : 2.4;
+    renderer.toneMapping = l ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    escena.environmentIntensity = l ? 0 : 1.2;
+  };
   const titulo = () => buscar.value.toUpperCase();
   const dato = () => {
     tTit.textContent = titulo();
@@ -125,6 +145,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       else p.m.material = p.mats.length === 1 ? p.mats[0] : p.mats;
       p.borde.visible = lineal() && !rayos;
     }
+    luces();
     tarjeta.hidden = !lineal();
     rotulo.hidden = lineal();
     dato();
@@ -170,7 +191,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   // Near-isometric in «Anatomy line» (narrow lens from far away), normal lens otherwise; the exploded view fits.
   const encuadrar = () => {
     camara.fov = lineal() ? 9 : 35;
-    const d = (radio * 1.15) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
+    const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
     camara.position.copy(orbita.target).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(d));
     camara.near = d / 50;
     camara.far = d * 4;
