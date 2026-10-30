@@ -78,7 +78,7 @@ for (const [q, id] of [['tren', 'iran'], ['chips', 'waterloo'], ['railway', 'sem
 // Precisión estricta: estas búsquedas dan exactamente estas piezas (sin «1914» por «trenches», «ships» por «chips» ni
 // «fuente» por «frente»). Si una pieza nueva menciona de verdad la palabra, se añade aquí y sale resaltada.
 const exactos = {
-  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['semiconductores'], semiconductors: ['semiconductores'],
+  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['microsoft', 'semiconductores'], semiconductors: ['microsoft', 'semiconductores'],
   waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota'],
 };
 for (const [q, ids] of Object.entries(exactos)) {
