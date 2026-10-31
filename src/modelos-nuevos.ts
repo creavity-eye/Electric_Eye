@@ -13,6 +13,7 @@
 //   EL/M-2084 no se publican: son estimaciones a partir de fotografías.
 import * as THREE from 'three';
 import * as K from './kit-vehiculos';
+import {enConjunto} from './fusion3d';
 
 // ── Materiales y utilidades ───────────────────────────────────────────────────────
 
@@ -765,73 +766,88 @@ export const lanzadorCupula = (elevacion = ELEVACION_LANZADOR) => {
   const g = new THREE.Group();
   const m = pinturaMilitar('#7A7556');
   const osc = pinturaMilitar('#5E5A40');
-  // Chasis: largueros, travesaños y plataforma con canto.
-  for (const x of [-0.55, 0.55]) K.cajaS(g, osc, 0.22, 7.2, 0.4, x, -0.2, 0.62, 1.2, 0.08);
-  for (const y of [-3.4, -2.0, -0.6, 0.8, 2.2, 3.2]) K.caja(g, HIERRO(), 1.3, 0.14, 0.22, 0, y, 0.72);
-  K.cajaS(g, m, 2.45, 6.6, 0.16, 0, -0.4, 1.02, 1.3, 0.2);
-  // Ruedas (dos ejes juntos atrás) y guardabarros.
-  const R = 0.55;
-  for (const s of [-1, 1]) {
-    for (const y of [-2.55, -1.4]) {
-      K.ruedaReal(g, R, 0.42, 0.56, s * 1.06, y, R, LLANTA);
-      K.poner(g, K.guardabarros('gbCupula', y, R, R + 0.07, 0.035, 0.5, 0.15, Math.PI - 0.15), osc, s * 1.06, 0, 0);
+  enConjunto(g, 'Trailer chassis, axles and wheels', () => {
+    // Chasis: largueros, travesaños y plataforma con canto.
+    for (const x of [-0.55, 0.55]) K.cajaS(g, osc, 0.22, 7.2, 0.4, x, -0.2, 0.62, 1.2, 0.08);
+    for (const y of [-3.4, -2.0, -0.6, 0.8, 2.2, 3.2]) K.caja(g, HIERRO(), 1.3, 0.14, 0.22, 0, y, 0.72);
+    K.cajaS(g, m, 2.45, 6.6, 0.16, 0, -0.4, 1.02, 1.3, 0.2);
+    // Ruedas (dos ejes juntos atrás) y guardabarros.
+    const R = 0.55;
+    for (const s of [-1, 1]) {
+      for (const y of [-2.55, -1.4]) {
+        K.ruedaReal(g, R, 0.42, 0.56, s * 1.06, y, R, LLANTA);
+        K.poner(g, K.guardabarros('gbCupula', y, R, R + 0.07, 0.035, 0.5, 0.15, Math.PI - 0.15), osc, s * 1.06, 0, 0);
+      }
+      K.caja(g, HIERRO(), 0.1, 1.6, 0.12, s * 0.7, -1.98, 0.5);
     }
-    K.caja(g, HIERRO(), 0.1, 1.6, 0.12, s * 0.7, -1.98, 0.5);
-  }
-  for (const y of [-2.55, -1.4]) K.poner(g, K.geoCilX(0.06, 2.0, 10), HIERRO(), 0, y, R);
-  // Lanza en A, anilla de enganche y rueda jockey.
-  K.barra(g, osc, v3(-0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
-  K.barra(g, osc, v3(0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
-  K.poner(g, new THREE.TorusGeometry(0.12, 0.035, 8, 18), HIERRO(), 0, 5.32, 0.72);
-  K.cilindro(g, osc, 0.05, 0.05, 0.5, 0.25, 4.6, 0.28, 12);
-  K.ruedaReal(g, 0.14, 0.1, 0.5, 0.25, 4.6, 0.14, LLANTA);
-  // Estabilizadores.
-  for (const y of [-3.35, 2.75]) for (const s of [-1, 1]) estabilizador(g, s * 0.62, s * 1.8, y, 0.95, osc);
-  // Armario de electrónica y generador: rejillas, asas, luz de posición, mástil.
-  K.cajaS(g, m, 2.2, 1.3, 1.35, 0, 2.55, 1.18, 1.5, 0.08);
-  K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, 1.105, 2.55, 1.4);
-  K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, -1.105, 2.55, 1.4);
-  K.cajaR(g, osc, 2.26, 1.36, 0.08, 0, 2.55, 2.53);
-  for (const x of [-0.6, 0.6]) K.barra(g, CROMO(), v3(x - 0.15, 3.23, 1.95), v3(x + 0.15, 3.23, 1.95), 0.02, 6);
-  K.caja(g, K.faro(), 0.12, 0.04, 0.06, 0.95, 3.22, 2.4);
-  K.cilindro(g, osc, 0.03, 0.015, 2.2, -0.9, 2.95, 2.6, 8);
-  K.cilindro(g, HIERRO(), 0.06, 0.06, 0.1, -0.9, 2.95, 2.6, 10);
+    for (const y of [-2.55, -1.4]) K.poner(g, K.geoCilX(0.06, 2.0, 10), HIERRO(), 0, y, R);
+  });
+  enConjunto(g, 'Towbar, hitch ring and jockey wheel', () => {
+    // Lanza en A, anilla de enganche y rueda jockey.
+    K.barra(g, osc, v3(-0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
+    K.barra(g, osc, v3(0.55, 3.4, 0.82), v3(0, 5.2, 0.72), 0.07, 10);
+    K.poner(g, new THREE.TorusGeometry(0.12, 0.035, 8, 18), HIERRO(), 0, 5.32, 0.72);
+    K.cilindro(g, osc, 0.05, 0.05, 0.5, 0.25, 4.6, 0.28, 12);
+    K.ruedaReal(g, 0.14, 0.1, 0.5, 0.25, 4.6, 0.14, LLANTA);
+  });
+  enConjunto(g, 'Outrigger stabilisers', () => {
+    // Estabilizadores.
+    for (const y of [-3.35, 2.75]) for (const s of [-1, 1]) estabilizador(g, s * 0.62, s * 1.8, y, 0.95, osc);
+  });
+  enConjunto(g, 'Electronics cabinet and generator', () => {
+    // Armario de electrónica y generador: rejillas, asas, luz de posición, mástil.
+    K.cajaS(g, m, 2.2, 1.3, 1.35, 0, 2.55, 1.18, 1.5, 0.08);
+    K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, 1.105, 2.55, 1.4);
+    K.caja(g, K.rejilla(), 0.03, 0.9, 0.85, -1.105, 2.55, 1.4);
+    K.cajaR(g, osc, 2.26, 1.36, 0.08, 0, 2.55, 2.53);
+    for (const x of [-0.6, 0.6]) K.barra(g, CROMO(), v3(x - 0.15, 3.23, 1.95), v3(x + 0.15, 3.23, 1.95), 0.02, 6);
+    K.caja(g, K.faro(), 0.12, 0.04, 0.06, 0.95, 3.22, 2.4);
+    K.cilindro(g, osc, 0.03, 0.015, 2.2, -0.9, 2.95, 2.6, 8);
+    K.cilindro(g, HIERRO(), 0.06, 0.06, 0.1, -0.9, 2.95, 2.6, 10);
+  });
   // Contenedor: 3,6 m de largo, cara de 2,1 × 1,7 m, girando sobre un muñón trasero.
-  const cont = new THREE.Group();
-  K.cajaR(cont, m, 2.1, 3.6, 1.7, 0, 1.8, 0);
-  for (const y of [0.4, 1.4, 2.4, 3.3]) K.cajaR(cont, osc, 2.18, 0.12, 1.78, 0, y, -0.04);
-  for (const x of [-1, 1]) for (const y of [0.3, 3.3]) K.cajaR(cont, HIERRO(), 0.1, 0.18, 0.12, x * 0.98, y, 1.72);
-  // Boca: cara oscura, marco, rejilla entre celdas y 20 tapas con su nervio.
-  K.caja(cont, K.std('#33322A', 0.85), 2.02, 0.04, 1.62, 0, 3.6, 0.04);
-  for (const [w, h, x, z] of [[2.16, 0.1, 0, 1.66], [2.16, 0.1, 0, -0.04], [0.1, 1.8, 1.03, -0.04], [0.1, 1.8, -1.03, -0.04]] as const) {
-    K.cajaR(cont, osc, w, 0.14, h, x, 3.62, z);
-  }
-  for (let i = 1; i < 5; i++) K.caja(cont, osc, 0.035, 0.06, 1.6, -1.0 + i * 0.4, 3.63, 0.05);
-  for (let j = 1; j < 4; j++) K.caja(cont, osc, 2.0, 0.06, 0.035, 0, 3.63, 0.05 + j * 0.4);
-  const celdas: number[][] = [];
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) celdas.push([-0.8 + i * 0.4, 3.63, 0.25 + j * 0.4]);
-  K.repetir(cont, K.geoCilY(0.15, 0.05, 20), K.std('#C2BCA3', 0.75), celdas);
-  K.repetir(cont, new THREE.BoxGeometry(0.2, 0.02, 0.02), K.std('#8E8A74', 0.8), celdas.map(([x, y, z]) => [x, y + 0.03, z]));
-  // Muñón trasero.
-  K.poner(cont, K.geoCilX(0.16, 2.3, 16), HIERRO(), 0, 0.15, 0.1);
-  cont.rotation.x = (elevacion * Math.PI) / 180;
-  cont.position.set(0, -2.6, 1.3);
-  g.add(cont);
-  for (const x of [-1.12, 1.12]) K.cajaS(g, osc, 0.18, 0.55, 0.42, x, -2.45, 1.0, 0, 0.2);
-  // Cilindros hidráulicos de elevación.
+  const cont = enConjunto(g, 'Interceptor container (20 Tamir cells)', () => {
+    const cont = new THREE.Group();
+    K.cajaR(cont, m, 2.1, 3.6, 1.7, 0, 1.8, 0);
+    for (const y of [0.4, 1.4, 2.4, 3.3]) K.cajaR(cont, osc, 2.18, 0.12, 1.78, 0, y, -0.04);
+    for (const x of [-1, 1]) for (const y of [0.3, 3.3]) K.cajaR(cont, HIERRO(), 0.1, 0.18, 0.12, x * 0.98, y, 1.72);
+    // Boca: cara oscura, marco, rejilla entre celdas y 20 tapas con su nervio.
+    K.caja(cont, K.std('#33322A', 0.85), 2.02, 0.04, 1.62, 0, 3.6, 0.04);
+    for (const [w, h, x, z] of [[2.16, 0.1, 0, 1.66], [2.16, 0.1, 0, -0.04], [0.1, 1.8, 1.03, -0.04], [0.1, 1.8, -1.03, -0.04]] as const) {
+      K.cajaR(cont, osc, w, 0.14, h, x, 3.62, z);
+    }
+    for (let i = 1; i < 5; i++) K.caja(cont, osc, 0.035, 0.06, 1.6, -1.0 + i * 0.4, 3.63, 0.05);
+    for (let j = 1; j < 4; j++) K.caja(cont, osc, 2.0, 0.06, 0.035, 0, 3.63, 0.05 + j * 0.4);
+    const celdas: number[][] = [];
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) celdas.push([-0.8 + i * 0.4, 3.63, 0.25 + j * 0.4]);
+    K.repetir(cont, K.geoCilY(0.15, 0.05, 20), K.std('#C2BCA3', 0.75), celdas);
+    K.repetir(cont, new THREE.BoxGeometry(0.2, 0.02, 0.02), K.std('#8E8A74', 0.8), celdas.map(([x, y, z]) => [x, y + 0.03, z]));
+    // Muñón trasero.
+    K.poner(cont, K.geoCilX(0.16, 2.3, 16), HIERRO(), 0, 0.15, 0.1);
+    cont.rotation.x = (elevacion * Math.PI) / 180;
+    cont.position.set(0, -2.6, 1.3);
+    g.add(cont);
+    return cont;
+  });
   const e = cont.rotation.x;
   const enCont = (yl: number, zl: number) => v3(0, -2.6 + Math.cos(e) * yl - Math.sin(e) * zl, 1.3 + Math.sin(e) * yl + Math.cos(e) * zl);
-  for (const x of [-0.75, 0.75]) {
-    const base = v3(x, -0.4, 1.2);
-    const fin = enCont(1.9, -0.05).setX(x);
-    const medio = base.clone().lerp(fin, 0.55);
-    K.barra(g, osc, base, medio, 0.1, 16);
-    K.barra(g, CROMO(), medio, fin, 0.055, 14);
-    K.cajaS(g, HIERRO(), 0.22, 0.26, 0.16, x, -0.4, 1.1, 0, 0.2);
-  }
-  // Cables: del armario al contenedor y al suelo, hacia el puesto de mando.
-  cable(g, [[0.8, 1.9, 1.4], [0.9, 0.6, 1.2], [0.85, -1.6, 1.22], [0.7, -2.4, 1.4]]);
-  cable(g, [[-1.0, 2.6, 1.2], [-1.3, 2.4, 0.6], [-1.6, 2.2, 0.03], [-3.5, 2.6, 0.03], [-6, 3.2, 0.03]]);
+  enConjunto(g, 'Elevation trunnion and hydraulic cylinders', () => {
+    for (const x of [-1.12, 1.12]) K.cajaS(g, osc, 0.18, 0.55, 0.42, x, -2.45, 1.0, 0, 0.2);
+    // Cilindros hidráulicos de elevación.
+    for (const x of [-0.75, 0.75]) {
+      const base = v3(x, -0.4, 1.2);
+      const fin = enCont(1.9, -0.05).setX(x);
+      const medio = base.clone().lerp(fin, 0.55);
+      K.barra(g, osc, base, medio, 0.1, 16);
+      K.barra(g, CROMO(), medio, fin, 0.055, 14);
+      K.cajaS(g, HIERRO(), 0.22, 0.26, 0.16, x, -0.4, 1.1, 0, 0.2);
+    }
+  });
+  enConjunto(g, 'Cables', () => {
+    // Cables: del armario al contenedor y al suelo, hacia el puesto de mando.
+    cable(g, [[0.8, 1.9, 1.4], [0.9, 0.6, 1.2], [0.85, -1.6, 1.22], [0.7, -2.4, 1.4]]);
+    cable(g, [[-1.0, 2.6, 1.2], [-1.3, 2.4, 0.6], [-1.6, 2.2, 0.03], [-3.5, 2.6, 0.03], [-6, 3.2, 0.03]]);
+  });
   g.userData = {largo: 8, boca: enCont(3.6, 0.85), dir: v3(0, Math.cos(e), Math.sin(e))};
   return g;
 };
@@ -873,57 +889,69 @@ export const radarCupula = () => {
   const m = pinturaMilitar('#7A7556');
   const osc = pinturaMilitar('#5E5A40');
   const R = 0.6;
-  // Bastidor y ejes.
-  for (const x of [-0.5, 0.5]) K.cajaS(g, osc, 0.2, 8.6, 0.35, x, 0, 0.6, 1.2, 0.08);
-  for (const y of [2.9, -1.4, -2.75]) {
-    for (const s of [-1, 1]) {
-      K.ruedaReal(g, R, 0.46, 0.55, s * 1.05, y, R, LLANTA);
-      K.poner(g, K.guardabarros('gbRadar', y, R, R + 0.07, 0.035, 0.55, 0.15, Math.PI - 0.15), osc, s * 1.05, 0, 0);
+  enConjunto(g, '6 × 6 truck chassis and wheels', () => {
+    // Bastidor y ejes.
+    for (const x of [-0.5, 0.5]) K.cajaS(g, osc, 0.2, 8.6, 0.35, x, 0, 0.6, 1.2, 0.08);
+    for (const y of [2.9, -1.4, -2.75]) {
+      for (const s of [-1, 1]) {
+        K.ruedaReal(g, R, 0.46, 0.55, s * 1.05, y, R, LLANTA);
+        K.poner(g, K.guardabarros('gbRadar', y, R, R + 0.07, 0.035, 0.55, 0.15, Math.PI - 0.15), osc, s * 1.05, 0, 0);
+      }
+      K.poner(g, K.geoCilX(0.07, 2.0, 10), HIERRO(), 0, y, R);
     }
-    K.poner(g, K.geoCilX(0.07, 2.0, 10), HIERRO(), 0, y, R);
-  }
-  // Depósito y cajas de herramientas entre ejes.
-  for (const s of [-1, 1]) K.cajaS(g, osc, 0.45, 1.2, 0.55, s * 0.95, 0.7, 0.45, 1.2, 0.2);
-  K.poner(g, K.geoCilY(0.28, 1.1, 18), K.std('#4E4C3A', 0.5, 0.4), 0.95, -0.2, 0.75);
-  // Cabina avanzada: perfil lateral extruido (frente inclinada) y vidrios a ras.
-  const yc = 3.25;
-  K.poner(g, K.perfil('cabinaRadar', [[-0.95, 0.9], [0.98, 0.9], [1.02, 1.9], [0.7, 2.95], [-0.95, 3.0]], 2.45, 0.09, 1.2), m, 0, yc, 0);
-  K.poner(g, K.perfil('parabrisasRadar', [[1.0, 1.98], [1.04, 2.0], [0.74, 2.86], [0.7, 2.84]], 2.15, 0.01, 0), K.vidrioCabina(), 0, yc, 0);
-  for (const s of [-1, 1]) K.caja(g, K.vidrioCabina(), 0.02, 0.95, 0.65, s * 1.23, yc + 0.05, 2.05);
-  K.caja(g, K.rejilla(), 1.3, 0.04, 0.55, 0, yc + 1.0, 1.15);
-  for (const s of [-1, 1]) {
-    K.caja(g, K.faro(), 0.22, 0.04, 0.14, s * 0.92, yc + 1.0, 1.3);
-    K.barra(g, HIERRO(), v3(s * 1.22, yc + 0.95, 2.6), v3(s * 1.45, yc + 1.05, 2.5), 0.02, 6);
-    K.cajaS(g, HIERRO(), 0.07, 0.14, 0.34, s * 1.47, yc + 1.05, 2.2, 0, 0.2);
-    for (let k = 0; k < 2; k++) K.caja(g, HIERRO(), 0.35, 0.25, 0.04, s * 1.0, yc + 0.9, 0.55 + k * 0.32);
-  }
-  K.cajaS(g, osc, 2.55, 0.28, 0.3, 0, yc + 1.08, 0.55, 1.0, 0.2);
-  // Caseta de equipo con rejillas de refrigeración y techo con climatizador.
-  K.cajaS(g, m, 2.4, 2.2, 1.9, 0, 1.0, 0.78, 1.3, 0.05);
-  K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, -1.205, 1.0, 1.2);
-  K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, 1.205, 1.0, 1.2);
-  K.cajaR(g, osc, 0.9, 0.7, 0.38, 0.5, 1.2, 2.68);
-  // Plataforma trasera y plato giratorio.
-  K.cajaS(g, osc, 2.45, 4.0, 0.2, 0, -2.0, 0.8, 1.0, 0.2);
-  K.cilindro(g, osc, 0.9, 0.85, 0.35, 0, -2.1, 1.0, 32);
-  K.cilindro(g, HIERRO(), 0.7, 0.7, 0.25, 0, -2.1, 1.35, 32);
-  // Antena: panel de 3,0 × 4,2 m, marco grueso, bastidor en celosía, equipo de refrigeración.
-  const ant = new THREE.Group();
-  const cara = new THREE.MeshStandardMaterial({map: texAntena(), roughness: 0.7, metalness: 0.1});
-  K.poner(ant, new THREE.BoxGeometry(3.0, 0.3, 4.2).translate(0, 0, 2.1), [m, m, cara, m, m, m]);
-  for (const [w, h, x, z] of [[3.16, 0.14, 0, 4.2], [3.16, 0.14, 0, -0.07], [0.12, 4.41, 1.56, -0.07], [0.12, 4.41, -1.56, -0.07]] as const) {
-    K.cajaR(ant, osc, w, 0.4, h, x, 0, z);
-  }
-  for (const x of [-1, 0, 1]) K.caja(ant, osc, 0.12, 0.2, 3.9, x, -0.25, 0.15);
-  for (const z of [0.6, 2.1, 3.6]) K.caja(ant, osc, 2.9, 0.2, 0.12, 0, -0.25, z);
-  K.barra(ant, osc, v3(-1.2, -0.3, 0.2), v3(1.2, -0.3, 3.9), 0.05, 8);
-  K.barra(ant, osc, v3(1.2, -0.3, 0.2), v3(-1.2, -0.3, 3.9), 0.05, 8);
-  K.cajaR(ant, m, 1.4, 0.5, 0.9, 0, -0.6, 0.45);
-  K.caja(ant, K.rejilla(), 1.0, 0.03, 0.6, 0, -0.86, 0.6);
-  ant.rotation.x = (-15 * Math.PI) / 180;
-  ant.position.set(0, -2.0, 1.6);
-  g.add(ant);
-  cable(g, [[1.2, 0.0, 0.9], [1.4, -0.2, 0.4], [1.6, -0.5, 0.03], [3.5, -1.5, 0.03], [6, -1.8, 0.03]]);
+    // Depósito y cajas de herramientas entre ejes.
+    for (const s of [-1, 1]) K.cajaS(g, osc, 0.45, 1.2, 0.55, s * 0.95, 0.7, 0.45, 1.2, 0.2);
+    K.poner(g, K.geoCilY(0.28, 1.1, 18), K.std('#4E4C3A', 0.5, 0.4), 0.95, -0.2, 0.75);
+  });
+  enConjunto(g, 'Cab', () => {
+    // Cabina avanzada: perfil lateral extruido (frente inclinada) y vidrios a ras.
+    const yc = 3.25;
+    K.poner(g, K.perfil('cabinaRadar', [[-0.95, 0.9], [0.98, 0.9], [1.02, 1.9], [0.7, 2.95], [-0.95, 3.0]], 2.45, 0.09, 1.2), m, 0, yc, 0);
+    K.poner(g, K.perfil('parabrisasRadar', [[1.0, 1.98], [1.04, 2.0], [0.74, 2.86], [0.7, 2.84]], 2.15, 0.01, 0), K.vidrioCabina(), 0, yc, 0);
+    for (const s of [-1, 1]) K.caja(g, K.vidrioCabina(), 0.02, 0.95, 0.65, s * 1.23, yc + 0.05, 2.05);
+    K.caja(g, K.rejilla(), 1.3, 0.04, 0.55, 0, yc + 1.0, 1.15);
+    for (const s of [-1, 1]) {
+      K.caja(g, K.faro(), 0.22, 0.04, 0.14, s * 0.92, yc + 1.0, 1.3);
+      K.barra(g, HIERRO(), v3(s * 1.22, yc + 0.95, 2.6), v3(s * 1.45, yc + 1.05, 2.5), 0.02, 6);
+      K.cajaS(g, HIERRO(), 0.07, 0.14, 0.34, s * 1.47, yc + 1.05, 2.2, 0, 0.2);
+      for (let k = 0; k < 2; k++) K.caja(g, HIERRO(), 0.35, 0.25, 0.04, s * 1.0, yc + 0.9, 0.55 + k * 0.32);
+    }
+    K.cajaS(g, osc, 2.55, 0.28, 0.3, 0, yc + 1.08, 0.55, 1.0, 0.2);
+  });
+  enConjunto(g, 'Equipment shelter', () => {
+    // Caseta de equipo con rejillas de refrigeración y techo con climatizador.
+    K.cajaS(g, m, 2.4, 2.2, 1.9, 0, 1.0, 0.78, 1.3, 0.05);
+    K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, -1.205, 1.0, 1.2);
+    K.caja(g, K.rejilla(), 0.03, 1.5, 1.0, 1.205, 1.0, 1.2);
+    K.cajaR(g, osc, 0.9, 0.7, 0.38, 0.5, 1.2, 2.68);
+  });
+  enConjunto(g, 'Turntable', () => {
+    // Plataforma trasera y plato giratorio.
+    K.cajaS(g, osc, 2.45, 4.0, 0.2, 0, -2.0, 0.8, 1.0, 0.2);
+    K.cilindro(g, osc, 0.9, 0.85, 0.35, 0, -2.1, 1.0, 32);
+    K.cilindro(g, HIERRO(), 0.7, 0.7, 0.25, 0, -2.1, 1.35, 32);
+  });
+  enConjunto(g, 'EL/M-2084 AESA antenna', () => {
+    // Antena: panel de 3,0 × 4,2 m, marco grueso, bastidor en celosía, equipo de refrigeración.
+    const ant = new THREE.Group();
+    const cara = new THREE.MeshStandardMaterial({map: texAntena(), roughness: 0.7, metalness: 0.1});
+    K.poner(ant, new THREE.BoxGeometry(3.0, 0.3, 4.2).translate(0, 0, 2.1), [m, m, cara, m, m, m]);
+    for (const [w, h, x, z] of [[3.16, 0.14, 0, 4.2], [3.16, 0.14, 0, -0.07], [0.12, 4.41, 1.56, -0.07], [0.12, 4.41, -1.56, -0.07]] as const) {
+      K.cajaR(ant, osc, w, 0.4, h, x, 0, z);
+    }
+    for (const x of [-1, 0, 1]) K.caja(ant, osc, 0.12, 0.2, 3.9, x, -0.25, 0.15);
+    for (const z of [0.6, 2.1, 3.6]) K.caja(ant, osc, 2.9, 0.2, 0.12, 0, -0.25, z);
+    K.barra(ant, osc, v3(-1.2, -0.3, 0.2), v3(1.2, -0.3, 3.9), 0.05, 8);
+    K.barra(ant, osc, v3(1.2, -0.3, 0.2), v3(-1.2, -0.3, 3.9), 0.05, 8);
+    K.cajaR(ant, m, 1.4, 0.5, 0.9, 0, -0.6, 0.45);
+    K.caja(ant, K.rejilla(), 1.0, 0.03, 0.6, 0, -0.86, 0.6);
+    ant.rotation.x = (-15 * Math.PI) / 180;
+    ant.position.set(0, -2.0, 1.6);
+    g.add(ant);
+  });
+  enConjunto(g, 'Cables', () => {
+    cable(g, [[1.2, 0.0, 0.9], [1.4, -0.2, 0.4], [1.6, -0.5, 0.03], [3.5, -1.5, 0.03], [6, -1.8, 0.03]]);
+  });
   g.userData = {largo: 9};
   return g;
 };

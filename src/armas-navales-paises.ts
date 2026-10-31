@@ -13,7 +13,7 @@
 // Wikipedia); las alturas de superestructura y mástil son estimaciones sobre fotos (±10–15 %) salvo donde se diga.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, toCreasedNormals} from './fusion3d';
+import {enConjunto, mergeGeometries, toCreasedNormals} from './fusion3d';
 
 export type Arma = {
   nombre: string;
@@ -2840,67 +2840,91 @@ const ford = (pais: string, numero: string) => {
   const g = new THREE.Group();
   const k = kit(pais);
   const e = k.e;
-  const c = casco(g, {eslora: 317, manga: 41, francobordo: 15, lanzamiento: 12, proa: 0.36, popa: 0.1, espejo: 0.86, llenado: 2.1,
-    redondez: 1.3, ensanche: 0.93, franja: 1.6, borde: 0}, e);
+  const c = enConjunto(g, 'Hull', () => casco(g, {eslora: 317, manga: 41, francobordo: 15, lanzamiento: 12, proa: 0.36, popa: 0.1, espejo: 0.86, llenado: 2.1,
+    redondez: 1.3, ensanche: 0.93, franja: 1.6, borde: 0}, e));
   const zc = 20.5;
   const contorno: [number, number][] = [[0, 168], [9, 165], [17, 152], [22, 125], [26, 92], [36, 62], [38, 0], [38, -70], [36, -120], [32, -150],
     [26, -164], [-22, -164], [-28, -150], [-32, -110], [-35, -60], [-39, -20], [-40, 12], [-36, 50], [-28, 90], [-18, 125], [-9, 155]];
   const ang = (9 * Math.PI) / 180;
-  cubiertaVuelo(g, k, c, 'ford', contorno, zc, 2.6, (p) => {
-    pistaAngulada(p, -4, -162, ang, 215, 26);
-    catapulta(p, -5, 70, -5, 158);
-    catapulta(p, 8, 64, 10, 152);
-    catapulta(p, -14, -30, -27, 50);
-    catapulta(p, -26, -40, -38, 34);
-    trazo(p, [[2, -158], [2, 160]], 'rgba(232,196,60,0.7)', 0.4, [5, 5]);
-    ascensor(p, 29, 30, 38, 46);
-    ascensor(p, 29, 4, 38, 20);
-    ascensor(p, -34, -104, -25, -88);
-    rotular(p, numero, 0, 128, 18);
-    rotular(p, numero, 6, -150, 10, 'rgba(240,240,232,0.7)', Math.PI);
+  enConjunto(g, 'Flight deck (angled deck, EMALS catapult tracks, aircraft elevators)', () => {
+    cubiertaVuelo(g, k, c, 'ford', contorno, zc, 2.6, (p) => {
+      pistaAngulada(p, -4, -162, ang, 215, 26);
+      catapulta(p, -5, 70, -5, 158);
+      catapulta(p, 8, 64, 10, 152);
+      catapulta(p, -14, -30, -27, 50);
+      catapulta(p, -26, -40, -38, 34);
+      trazo(p, [[2, -158], [2, 160]], 'rgba(232,196,60,0.7)', 0.4, [5, 5]);
+      ascensor(p, 29, 30, 38, 46);
+      ascensor(p, 29, 4, 38, 20);
+      ascensor(p, -34, -104, -25, -88);
+      rotular(p, numero, 0, 128, 18);
+      rotular(p, numero, 6, -150, 10, 'rgba(240,240,232,0.7)', Math.PI);
+    });
   });
-  escoben(g, c, 145, 8.6, 1.0);
+  enConjunto(g, 'Hawse pipe', () => {
+    escoben(g, c, 145, 8.6, 1.0);
+  });
   // Isla: pequeña y retrasada; tres caras del radar de doble banda (proa, aleta de estribor y aleta de babor).
   const xi = 31.5;
   const yi = -42;
   const p1: [number, number][] = [[xi - 3.4, yi + 10], [xi + 3.4, yi + 10], [xi + 4.8, yi + 6.5], [xi + 4.8, yi - 13], [xi - 4.8, yi - 13], [xi - 4.8, yi + 6.5]];
-  losa(g, k.sup, p1, 10, zc, 0.95);
   const p2: [number, number][] = [[xi - 2.4, yi + 7], [xi + 2.4, yi + 7], [xi + 4.0, yi + 5], [xi + 4.0, yi - 6], [xi + 2.4, yi - 8.4], [xi - 2.4, yi - 8.4],
     [xi - 4.0, yi - 6], [xi - 4.0, yi + 5]];
-  losa(g, k.sup, p2, 9.5, zc + 10, 0.92);
-  for (const i of [0, 3, 5]) {
-    const {p, n, ancho} = caraLosa(p2, i, 9.5, 0.92, 0.45);
-    aesa(g, Math.min(ancho - 0.5, 4.4), 4.4, p.add(V(0, 0, zc + 10)), n, 0.35);
-  }
-  for (const [i, an] of [[0, 5.4], [5, 16]] as const) {
-    const {p, n} = caraLosa(p1, i, 10, 0.95, 0.82);
-    cristalera(g, an, 1.3, p.add(V(0, 0, zc)), n, Math.round(an / 1.4));
-  }
-  const {p: pb, n: nb} = caraLosa(p2, 0, 9.5, 0.92, 0.88);
-  cristalera(g, 4, 1.1, pb.add(V(0, 0, zc + 10)), nb, 4);
-  // Números de la isla y mástil de antenas con el radomo; bocas de humo a popa del techo.
-  const mN = matNumero(numero, e);
-  for (const s of [-1, 1]) {
-    const {p, n} = caraLosa(p1, s > 0 ? 2 : 4, 10, 0.95, 0.45);
-    fina(panel(g, mN, 5.4, 4, 0.01, p.add(V(s * 0.06, -3, zc)), n)).userData.sinAO = true;
-  }
+  enConjunto(g, 'Island', () => {
+    losa(g, k.sup, p1, 10, zc, 0.95);
+    losa(g, k.sup, p2, 9.5, zc + 10, 0.92);
+  });
+  enConjunto(g, 'Dual Band Radar faces (AN/SPY-3 and AN/SPY-4)', () => {
+    for (const i of [0, 3, 5]) {
+      const {p, n, ancho} = caraLosa(p2, i, 9.5, 0.92, 0.45);
+      aesa(g, Math.min(ancho - 0.5, 4.4), 4.4, p.add(V(0, 0, zc + 10)), n, 0.35);
+    }
+  });
+  enConjunto(g, 'Island', () => {
+    for (const [i, an] of [[0, 5.4], [5, 16]] as const) {
+      const {p, n} = caraLosa(p1, i, 10, 0.95, 0.82);
+      cristalera(g, an, 1.3, p.add(V(0, 0, zc)), n, Math.round(an / 1.4));
+    }
+    const {p: pb, n: nb} = caraLosa(p2, 0, 9.5, 0.92, 0.88);
+    cristalera(g, 4, 1.1, pb.add(V(0, 0, zc + 10)), nb, 4);
+  });
+  enConjunto(g, 'Hull number', () => {
+    // Números de la isla y mástil de antenas con el radomo; bocas de humo a popa del techo.
+    const mN = matNumero(numero, e);
+    for (const s of [-1, 1]) {
+      const {p, n} = caraLosa(p1, s > 0 ? 2 : 4, 10, 0.95, 0.45);
+      fina(panel(g, mN, 5.4, 4, 0.01, p.add(V(s * 0.06, -3, zc)), n)).userData.sinAO = true;
+    }
+  });
   const zt = zc + 19.5;
-  losa(g, k.sup, [[xi - 1.4, yi + 2], [xi + 1.4, yi + 2], [xi + 2, yi + 0.6], [xi + 2, yi - 3], [xi - 2, yi - 3], [xi - 2, yi + 0.6]], 6, zt, 0.6);
-  esfera(g, k.blanco, 1.5, xi, yi - 0.5, zt + 7.3, 1, 1, 0.95, 14);
-  fina(caja(g, k.sup, 8, 0.3, 0.3, xi, yi - 0.5, zt + 5));
-  mastilFino(g, k.sup, xi, yi - 0.5, zt + 8.6, 6, 3);
-  bocaHumo(g, 3, 2.6, xi, yi - 6.6, zt);
+  enConjunto(g, 'Mast and radome', () => {
+    losa(g, k.sup, [[xi - 1.4, yi + 2], [xi + 1.4, yi + 2], [xi + 2, yi + 0.6], [xi + 2, yi - 3], [xi - 2, yi - 3], [xi - 2, yi + 0.6]], 6, zt, 0.6);
+    esfera(g, k.blanco, 1.5, xi, yi - 0.5, zt + 7.3, 1, 1, 0.95, 14);
+    fina(caja(g, k.sup, 8, 0.3, 0.3, xi, yi - 0.5, zt + 5));
+    mastilFino(g, k.sup, xi, yi - 0.5, zt + 8.6, 6, 3);
+  });
+  enConjunto(g, 'Exhaust uptakes', () => {
+    bocaHumo(g, 3, 2.6, xi, yi - 6.6, zt);
+  });
   for (const [x, y, t, r] of [[26, 140, 'ram', -0.5], [-24, 132, 'phalanx', 0.5], [33, -152, 'phalanx', -2.6], [-27, -153, 'ram', 2.6]] as const) {
-    patrocinador(g, k, x, y, zc - 0.4, t, r);
+    enConjunto(g, t === 'ram' ? 'RAM launchers (Mk 49)' : 'Phalanx CIWS', () => patrocinador(g, k, x, y, zc - 0.4, t, r));
   }
   // Ala embarcada: Super Hornet a proa (estribor), F-35C en la popa de la isla y en la cintura, helicópteros a popa.
-  for (const [x, y, r] of [[24, 112, 2.3], [22, 96, 2.3], [20, 80, 2.3], [28, 62, 2.3], [-30, 30, 0.6], [-31, 14, 0.6]] as const) {
-    avion(g, 'hornet', x, y, zc, r, '#8F989F');
-  }
-  for (const [x, y, r] of [[30, -70, 1.6], [28, -84, 1.6], [-25, -72, 3.1]] as const) avion(g, 'f35', x, y, zc, r, '#7A8186');
-  avion(g, 'helo', 26, -128, zc, 1.9, '#8C959B');
-  avion(g, 'helo', 14, -140, zc, 1.9, '#8C959B');
-  ensena(g, pais, 0, -160, c.altura(-155) - 1, 3);
+  enConjunto(g, 'F/A-18E/F Super Hornets', () => {
+    for (const [x, y, r] of [[24, 112, 2.3], [22, 96, 2.3], [20, 80, 2.3], [28, 62, 2.3], [-30, 30, 0.6], [-31, 14, 0.6]] as const) {
+      avion(g, 'hornet', x, y, zc, r, '#8F989F');
+    }
+  });
+  enConjunto(g, 'F-35C Lightning II', () => {
+    for (const [x, y, r] of [[30, -70, 1.6], [28, -84, 1.6], [-25, -72, 3.1]] as const) avion(g, 'f35', x, y, zc, r, '#7A8186');
+  });
+  enConjunto(g, 'SH-60 Seahawk helicopters', () => {
+    avion(g, 'helo', 26, -128, zc, 1.9, '#8C959B');
+    avion(g, 'helo', 14, -140, zc, 1.9, '#8C959B');
+  });
+  enConjunto(g, 'Ensign', () => {
+    ensena(g, pais, 0, -160, c.altura(-155) - 1, 3);
+  });
   return normalizar(g, 337, {naval: true, manga: 39 / 337, proa: 0.5, popa: -0.5, metros: [337, 78, 62]});
 };
 

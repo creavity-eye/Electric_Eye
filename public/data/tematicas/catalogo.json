@@ -763,6 +763,26 @@
       "fin": "fin",
       "nombre": "nombre"
     },
+    "id": "inet-arpanet-enlaces",
+    "nombre": "ARPANET: enlaces 1969–1970",
+    "nombre_en": "ARPANET: links 1969–1970",
+    "archivo": "data/internet/arpanet-enlaces-1969-1970.geojson",
+    "fuente": "BBN, ARPANET Completion Report (1978), figs. 5–6",
+    "fuente_en": "BBN, ARPANET Completion Report (1978), figs. 5–6",
+    "licencia": "Informe del Gobierno de EE. UU. (dominio público)",
+    "licencia_en": "U.S. Government report (public domain)",
+    "url": "https://walden-family.com/bbn/arpanet-completion-report.pdf",
+    "notas": "11 enlaces lógicos leídos sin duda en los mapas de dic. 1969 (fig. 5) y jun. 1970 (fig. 6). Desde dic. 1970 los mapas no permiten asegurar cada extremo y no se dibujan enlaces. Trazo recto entre sedes (esquemático).",
+    "notas_en": "11 logical links read with certainty off the Dec 1969 (fig. 5) and Jun 1970 (fig. 6) maps. From Dec 1970 the maps do not let every end be confirmed, so no links are drawn. Straight line between sites (schematic)."
+  },
+  {
+    "grupo": "internet-1850-2026",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio",
+      "fin": "fin",
+      "nombre": "nombre"
+    },
     "id": "inet-fibra",
     "nombre": "Fibra óptica submarina 1988–2025",
     "nombre_en": "Submarine fibre 1988–2025",

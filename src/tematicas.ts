@@ -57,7 +57,7 @@ export const TINTA_FERRO: Record<string, string> = {
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
   'ferro-abierta-mundo': '#8B2E2E', 'ferro-canada': '#A3243B',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
-  'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
+  'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-arpanet-enlaces': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
 /**
  * Regiones y épocas SIN fuente libre, precisa y fechada: no se dibujan (docs/ferrocarriles/FUENTES.md §5).
@@ -97,7 +97,8 @@ export const HUECOS_INTERNET: {es: string; en: string}[] = [
   {es: 'Trazado de todos los cables: esquemático (arco entre amarres); la ruta real por el fondo no tiene fuente libre', en: 'Every cable route is schematic (arc between landings); the real seabed route has no free source'},
   {es: 'ARPANET 1978–1983: sin mapa fechado de fuente libre; los nodos de 1977 siguen dibujados hasta 1990',
     en: 'ARPANET 1978–1983: no dated map from a free source; the 1977 nodes stay drawn until 1990'},
-  {es: 'Enlaces entre nodos ARPANET (líneas de 50 kbit/s): no se dibujan, solo los nodos', en: 'Links between ARPANET nodes (50 kbit/s lines): not drawn, only the nodes'},
+  {es: 'Enlaces ARPANET: solo dic. 1969 y jun. 1970 (figs. 5–6 de BBN, leídos sin duda); de dic. 1970 a 1977 las líneas de los mapas no se pueden asegurar extremo a extremo y no se dibujan',
+    en: 'ARPANET links: only Dec 1969 and Jun 1970 (BBN figs. 5–6, read with certainty); from Dec 1970 to 1977 the map lines cannot be confirmed end to end, so they are not drawn'},
   {es: 'Centros de datos y puntos de intercambio (IXP): sin fuente libre con fecha de apertura', en: 'Data centres and internet exchange points (IXPs): no free source with opening dates'},
 ];
 

@@ -38,6 +38,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Energía e infraestructura](#energía-e-infraestructura) | 16 |
 | [Transporte](#transporte) | 14 |
 | [Ciudad, tecnología y espacio](#ciudad-tecnología-y-espacio) | 19 |
+| [Objetos técnicos](#objetos-técnicos) | 3 |
 | [Espacio](#espacio) | 4 |
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
@@ -715,6 +716,18 @@ Ciudad, industria tecnológica, satélites, campo y minería. 19 piezas.
 | Mina a cielo abierto | `mina` | — | — | — |
 | Camión minero | `camion-minero` | — | — | — |
 | Aeropuerto | `aeropuerto` | — | — | — |
+
+## Objetos técnicos
+
+<p align="center"></p>
+
+Vasija de un PWR Westinghouse de 4 lazos, tarjeta GeForce RTX 2080 y robot humanoide Optimus, con su fuente y su foto de referencia (pestaña Objetos). 3 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Vasija de presión de un PWR (Westinghouse, 4 lazos) | `vasija-pwr` | Estados Unidos | — | 6,66 × 6,66 × 13,36 |
+| Tarjeta gráfica GeForce RTX 2080 (GPU TU104) | `gpu-rtx-2080` | Estados Unidos | — | 0,27 × 0,12 × 0,04 |
+| Robot humanoide Tesla Optimus (Gen 2) | `optimus-gen2` | Estados Unidos | — | 0,6 × 0,3 × 1,73 |
 
 ## Espacio
 
