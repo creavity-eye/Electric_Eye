@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {catalogo3d, type Pieza3d} from '../catalogo3d';
 import {construirDespiece} from '../objetos3d';
-import type {FuenteParte} from '../fusion3d';
+import {separarPartes, type FuenteParte} from '../fusion3d';
 import type {GrabacionAnat, PrimitivaAnat} from '../ferrocarriles-historicos';
 import {ALTO_STARSHIP, ALTO_SUPER_HEAVY} from '../modelos-nuevos';
 
@@ -123,12 +123,32 @@ export const grabarCatalogo = (clave: string): (GrabacionAnat & {conjuntos: stri
   if (!g) return null;
   g.updateMatrixWorld(true);
   const inv = g.matrixWorld.clone().invert();
-  const mallas: THREE.Mesh[] = [];
+  // Every mesh with its world matrix. An instanced mesh (a track run: src/ruedas3d.ts turns the loose links into one) is
+  // expanded into each of its instances, and each instance into the parts its geometry was fused from, so every link
+  // of the track is drawn as the kit solids it was built as, assembled and exploded like any other part.
+  const mallas: {m: THREE.Mesh; mw: THREE.Matrix4}[] = [];
+  const instancias: THREE.InstancedMesh[] = [];
   g.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh && o.visible && !(o as THREE.InstancedMesh).isInstancedMesh) mallas.push(o as THREE.Mesh);
+    if (!(o as THREE.Mesh).isMesh || !o.visible) return;
+    if ((o as THREE.InstancedMesh).isInstancedMesh) instancias.push(o as THREE.InstancedMesh);
+    else mallas.push({m: o as THREE.Mesh, mw: o.matrixWorld});
   });
+  for (const im of instancias) {
+    const suelta = new THREE.Mesh(im.geometry, im.material);
+    suelta.userData = {...im.userData};
+    const partes = separarPartes(suelta);
+    const Mi = new THREE.Matrix4();
+    for (let i = 0; i < im.count; i++) {
+      im.getMatrixAt(i, Mi);
+      const mw = im.matrixWorld.clone().multiply(Mi);
+      for (const m of partes) mallas.push({m, mw});
+    }
+  }
   const caja = new THREE.Box3();
-  for (const m of mallas) caja.union(new THREE.Box3().setFromObject(m).applyMatrix4(inv));
+  for (const {m, mw} of mallas) {
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    caja.union(m.geometry.boundingBox!.clone().applyMatrix4(mw).applyMatrix4(inv));
+  }
   const t = caja.getSize(new THREE.Vector3());
   const largo = Math.max(t.x, t.y, t.z);
   const real = pz.metros ? Math.max(...pz.metros) : LARGO_REAL[clave];
@@ -143,8 +163,8 @@ export const grabarCatalogo = (clave: string): (GrabacionAnat & {conjuntos: stri
     : new THREE.Matrix4().makeTranslation(-c.x, -c.y, -caja.min.z);
   const prims: PrimitivaAnat[] = [];
   const conjuntos: string[] = [];
-  for (const m of mallas) {
-    const M = base.clone().multiply(inv).multiply(m.matrixWorld);
+  for (const {m, mw} of mallas) {
+    const M = base.clone().multiply(inv).multiply(mw);
     const fuente = (m.userData.fuente as FuenteParte | undefined) ?? (m.geometry.userData?.fuentes as FuenteParte[] | undefined)?.[0] ??
       {type: m.geometry.type, parameters: (m.geometry as THREE.BufferGeometry & {parameters?: Record<string, unknown>}).parameters};
     const {m: mat, ...forma} = primitivaDe(m.geometry, M, fuente, esc, [m.material].flat().some((x) => x.side === THREE.DoubleSide));
