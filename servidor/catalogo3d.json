@@ -20141,13 +20141,13 @@
    "tipo": "tecnico",
    "grupo": "Objetos técnicos",
    "grupo_en": "Objetos técnicos",
-   "descripcion": "Pieza civil (objetos técnicos) de Estados Unidos; 6,6 × 6,6 × 13,4 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (objetos técnicos) from the United States; 6.6 × 6.6 × 13.4 m (length × width × height).",
+   "descripcion": "Pieza civil (objetos técnicos) de Estados Unidos; 6,7 × 6,7 × 13,4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (objetos técnicos) from the United States; 6.7 × 6.7 × 13.4 m (length × width × height).",
    "origen": "USA",
    "paises": [],
    "metros": [
-    6.626,
-    6.626,
+    6.66,
+    6.66,
     13.36
    ],
    "tam": 0.71,

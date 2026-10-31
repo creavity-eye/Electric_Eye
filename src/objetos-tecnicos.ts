@@ -30,21 +30,21 @@ const virola = (r: number, alto: number, abierto: number, rumbo: number) =>
 const EJE_Z: V3 = [Math.PI / 2, 0, 0];
 
 // ══ 1 · Vasija de presión de un PWR Westinghouse de 4 lazos ═══════════════════════════════════════
-// Diámetro interior 173 in (4,394 m) y 193 elementos combustibles: NRC, manual de formación (plantas de 4 lazos: Braidwood,
-// Byron, Callaway, Vogtle, Watts Bar 1, Wolf Creek). Espesor 216 mm: MHI, tabla de vasijas (clase 4 lazos, 1200 MWe).
-// Largo total vasija + tapa + manguitos 13,36 m: MIT 22.06 (Westinghouse 4 lazos). 57 RCCA: especificaciones técnicas
-// de Watts Bar 2 (NRC). Elemento 17×17 de 264 barras y 24 tubos guía, paso de elemento 21,5 cm: NRC / MIT 22.251.
-const RI = 4.394 / 2;
+// MIT 22.06 (2010), «Typical 4-loop reactor vessel parameters» y tabla del núcleo de 4 lazos: largo total 13,36 m,
+// Ø interior 4,39 m, cara de tobera a 3,33 m (entrada) y 3,12 m (salida) del eje, 193 elementos de 264 barras 17×17,
+// paso 215 mm, 24 tubos guía, barrilete Ø 3,76/3,87 m, 3,66 m de combustible activo, 53 RCCA de longitud completa
+// (+8 de longitud parcial, no dibujadas). Espesor 216 mm: MHI, «Major Systems» (4 lazos). Elemento de ≈4 m: Wikipedia.
+const RI = 4.39 / 2;
 const RO = RI + 0.216;
 const PASO = 0.215;
 const FILAS = [7, 11, 13, 13, 15, 15, 15, 15, 15, 15, 15, 13, 13, 11, 7];
 /** Centros (x, y) de los 193 elementos del núcleo. */
 const nucleo = (): [number, number][] =>
   FILAS.flatMap((n, i) => Array.from({length: n}, (_, j): [number, number] => [(j - (n - 1) / 2) * PASO, (i - 7) * PASO]));
-/** 57 posiciones de barras de control: tablero de ajedrez, las más centrales (reparto esquemático, no el mapa real). */
+/** 53 posiciones de barras de control: tablero de ajedrez, las más centrales (reparto esquemático, no el mapa real). */
 const posRCCA = () =>
   nucleo().filter(([x, y]) => (Math.round(x / PASO) + Math.round(y / PASO)) % 2 === 0)
-    .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, 57);
+    .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, 53);
 
 const Z_BRIDA = 11.0;
 const ALTO_TAPA = 1.6;
@@ -84,18 +84,19 @@ const pwr = () => {
     const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
     const [c, s] = [Math.cos(a), Math.sin(a)];
     p.enParte(k % 2 ? 'Outlet nozzles' : 'Inlet nozzles', () => {
-      p.barra(acero, [c * (RI - 0.05), s * (RI - 0.05), 9.9], [c * (RO + 0.9), s * (RO + 0.9), 9.9], 0.45, 24);
+      p.barra(acero, [c * (RI - 0.05), s * (RI - 0.05), 9.9], [c * (k % 2 ? 3.12 : 3.33), s * (k % 2 ? 3.12 : 3.33), 9.9], 0.45, 24);
     });
   }
   p.enParte('Core barrel', () => {
-    p.add(interior, virola(1.87, Z_BRIDA - 2.0, corte, rumbo), [0, 0, (Z_BRIDA + 2.0) / 2], EJE_Z);
+    p.add(interior, virola(3.87 / 2, Z_BRIDA - 2.0, corte, rumbo), [0, 0, (Z_BRIDA + 2.0) / 2], EJE_Z);
+    p.add(interior, virola(3.76 / 2, Z_BRIDA - 2.0, corte, rumbo), [0, 0, (Z_BRIDA + 2.0) / 2], EJE_Z);
   });
   p.enParte('Lower core support plate', () => {
     p.cil(interior, 1.85, 0.4, [0, 0, 2.5], 'z', 48);
   });
   p.enParte('Fuel assemblies', () => {
-    // 4,06 m de largo total por elemento (3,66 m activos, NRC/arXiv 1709.06937); sección 21,4 cm.
-    for (const [x, y] of nucleo()) p.caja(combustible, 0.212, 0.212, 4.06, [x, y, 2.7 + 2.03]);
+    // ≈4 m de largo por elemento (Wikipedia, «Nuclear fuel»; 3,66 m activos, MIT 22.06); sección algo menor que el paso de 215 mm.
+    for (const [x, y] of nucleo()) p.caja(combustible, 0.212, 0.212, 4.0, [x, y, 2.7 + 2.0]);
   });
   p.enParte('Upper internals', () => {
     p.cil(interior, 1.85, 0.12, [0, 0, 6.86], 'z', 48);
@@ -113,8 +114,8 @@ const pwr = () => {
 };
 
 // ══ 2 · Tarjeta GeForce RTX 2080 Founders Edition (GPU TU104) ═══════════════════════════════════
-// 266,74 × 115,7 mm, dos ranuras: ficha de la RTX 2080 FE (geektopia, datos de NVIDIA). TU104 ≈ 545 mm² (PCGH: «gut
-// 550 mm²»); 8 GB GDDR6 en 8 chips. El resto (PCB, sustrato, VRM, disipador) son proporciones sobre fotos, ±15 %.
+// 266,74 × 115,7 mm, dos ranuras, TU104 de 545 mm², 8 GB GDDR6 / 256 bits, 6 + 8 pines: ficha de geektopia.es (datos de
+// NVIDIA) y Wikipedia. El resto (PCB, sustrato, VRM, disipador) son proporciones sobre fotos, ±15 %.
 const gpu = () => {
   const p = new Pieza();
   const verde = M.pintura('#1E3A2A', 0.6);
@@ -163,9 +164,8 @@ const gpu = () => {
 };
 
 // ══ 3 · Tesla Optimus Gen 2 (esquemático) ═══════════════════════════════════════════════════════
-// 173 cm (Tesla, AI Day 2022; Gen 2 conserva la talla); 28 actuadores estructurales (AI Day 2022); manos de 11 grados de
-// libertad y 10 kg menos que Gen 1 (73 kg) (Tesla, vídeo de Gen 2, dic. 2023); batería de 2,3 kWh en el pecho (AI Day 2022,
-// Gen 1). Proporciones sobre la foto CC BY 2.0 de Steve Jurvetson, ±10 %. El interior no es público: esquemático.
+// 173 cm y manos de 11 GDL (Wikipedia, «Optimus (robot)»); 28 actuadores (Robotics 24/7, AI Day 2022). Proporciones sobre la
+// foto CC BY 2.0 de Steve Jurvetson, ±10 %. El interior no es público: esquemático.
 const optimus = () => {
   const p = new Pieza();
   const blanco = M.pintura('#E9EAEC', 0.35);
@@ -214,18 +214,18 @@ const ref = (archivo: string, commons: string, licencia: string, autor: string):
 
 export const OBJETOS_TECNICOS: Record<string, ObjetoTecnico> = Object.fromEntries(Object.entries({
   'vasija-pwr': {nombre: 'Vasija de presión de un PWR (Westinghouse, 4 lazos)', nombre_en: 'PWR reactor pressure vessel (Westinghouse 4-loop)', tipo: 'tecnico', pais: 'USA',
-    metros: [2 * (RO + 0.9), 2 * (RO + 0.9), Z_TOPE],
-    fuente: 'NRC, manual de formación de plantas Westinghouse de 4 lazos (Ø interior 173 in, 193 elementos); MHI, vasijas PWR (espesor 216 mm, clase 4 lazos); MIT 22.06 (13,36 m de largo total); NRC, especificaciones técnicas de Watts Bar 2 (57 barras de control); NRC/MIT 22.251 (17×17, 264 barras, paso 21,5 cm); arXiv 1709.06937 (3,66 m de combustible). Toberas, brida, tapa e internos: proporciones sobre la foto de la NRC, ±15 %; barrilete acortado a 9 m (WNN da ≈10 m en Watts Bar 2); reparto de las 57 barras esquemático',
-    fuente_en: 'NRC Westinghouse 4-loop training manual (173 in ID, 193 assemblies); MHI PWR vessels (216 mm wall, 4-loop class); MIT 22.06 (13.36 m overall); NRC Watts Bar 2 tech specs (57 control rods); NRC/MIT 22.251 (17×17, 264 rods, 21.5 cm pitch); arXiv 1709.06937 (3.66 m fuel). Nozzles, flange, head and internals: proportions from the NRC photo, ±15 %; core barrel shortened to 9 m (WNN gives ≈10 m for Watts Bar 2); layout of the 57 rods schematic',
-    url_fuente: 'https://www.mhi.com/business/products-services/energy-environment/nuclear-power-generation/pressurized-water-reactor-pwr/major-systems',
+    metros: [6.66, 6.66, Z_TOPE],
+    fuente: 'MIT 22.06 (2010), parámetros de una vasija Westinghouse de 4 lazos: 13,36 m de largo total, Ø interior 4,39 m, caras de tobera a 3,33 m (entrada) y 3,12 m (salida), 193 elementos 17×17 de 264 barras, paso 215 mm, barrilete Ø 3,76/3,87 m, 3,66 m activos, 53 RCCA (+8 de longitud parcial, no dibujadas); MHI «Major Systems» (espesor 216 mm, 4 lazos); Wikipedia «Nuclear fuel» (elementos de ≈4 m). Brida, tapa, Ø de toberas, internos y altura del barrilete: proporciones sobre la foto de la NRC, ±15 %; reparto de las 53 barras y de sus manguitos, esquemático',
+    fuente_en: 'MIT 22.06 (2010), typical Westinghouse 4-loop vessel parameters: 13.36 m overall, 4.39 m ID, nozzle faces at 3.33 m (inlet) and 3.12 m (outlet), 193 17×17 assemblies of 264 rods, 215 mm pitch, core barrel 3.76/3.87 m ID/OD, 3.66 m active fuel, 53 RCCAs (+8 part-length, not drawn); MHI “Major Systems” (216 mm wall, 4-loop); Wikipedia “Nuclear fuel” (≈4 m assemblies). Flange, head, nozzle bore, internals and barrel height: proportions from the NRC photo, ±15 %; layout of the 53 rods and their nozzles schematic',
+    url_fuente: 'https://ocw.mit.edu/courses/22-06-engineering-of-nuclear-systems-fall-2010/resources/mit22_06f10_lec06a/',
     referencia: ref('reactor-tapa-vasija-nrc.jpg', 'File:Reactor_Vessel_head.jpg', 'Dominio público (U.S. NRC)', 'U.S. NRC'),
     pie: 'Vista en corte (un cuarto de virola y barrilete retirado). Foto de referencia: tapa de vasija, U.S. NRC, dominio público.',
     pie_en: 'Cutaway (a quarter of the shell and barrel removed). Reference photo: vessel head, U.S. NRC, public domain.',
     sinonimos: ['reactor', 'pwr', 'vasija', 'reactor nuclear', 'reactor vessel', 'westinghouse'], crear: pwr},
   'gpu-rtx-2080': {nombre: 'Tarjeta gráfica GeForce RTX 2080 (GPU TU104)', nombre_en: 'GeForce RTX 2080 graphics card (TU104 GPU)', tipo: 'tecnico', pais: 'USA',
     metros: [0.26674, 0.1157, 0.0406],
-    fuente: 'NVIDIA, ficha de la RTX 2080 Founders Edition (266,74 × 115,7 mm, dos ranuras, 225 W, 8 GB GDDR6); TU104 de 545–550 mm² (PCGH: «gut 550 mm²»; 545 mm² de NVIDIA sin comprobar en vivo). PCB, sustrato (37,5 mm), chips GDDR6 (14 × 12 mm), VRM, conectores y disipador: proporciones sobre fotos, ±15 %',
-    fuente_en: 'NVIDIA RTX 2080 Founders Edition spec (266.74 × 115.7 mm, dual slot, 225 W, 8 GB GDDR6); TU104 of 545–550 mm² (PCGH: “gut 550 mm²”; NVIDIA’s 545 mm² not live-checked). PCB, substrate (37.5 mm), GDDR6 chips (14 × 12 mm), VRM, connectors and heatsink: proportions from photos, ±15 %',
+    fuente: 'Ficha de la RTX 2080 Founders Edition en geektopia.es (datos de NVIDIA): 266,74 × 115,7 mm, dos ranuras, TU104 de 545 mm², 8 GB GDDR6 en bus de 256 bits, 225 W, 1 conector de 6 pines y 1 de 8; Wikipedia «GeForce 20 series» (TU104: 545 mm²). PCB, sustrato, tamaño y sitio de los 8 chips (8 GB / 256 bits), VRM y disipador: proporciones sobre fotos, ±15 %',
+    fuente_en: 'RTX 2080 Founders Edition sheet on geektopia.es (NVIDIA data): 266.74 × 115.7 mm, dual slot, 545 mm² TU104, 8 GB GDDR6 on a 256-bit bus, 225 W, one 6-pin and one 8-pin connector; Wikipedia “GeForce 20 series” (TU104: 545 mm²). PCB, substrate, size and place of the 8 chips (8 GB / 256-bit), VRM and heatsink: proportions from photos, ±15 %',
     url_fuente: 'https://www.geektopia.es/es/product/nvidia/geforce-rtx-2080-founders-edition/',
     referencia: ref('gpu-nvidia-tu104-die.jpg', 'File:Nvidia@12nm@Turing@TU104@GeForce_RTX_2080@S_TAIWAN_1841A1_PKYN44.000_TU104-400-A1_DSC06278-DSC06349_-_ZS-retouched_(50914791771).jpg', 'CC0', 'Fritzchens Fritz'),
     pie: 'Foto de referencia del die TU104: Fritzchens Fritz, CC0. Disposición de memoria y VRM esquemática.',
@@ -233,8 +233,8 @@ export const OBJETOS_TECNICOS: Record<string, ObjetoTecnico> = Object.fromEntrie
     sinonimos: ['gpu', 'rtx 2080', 'tarjeta grafica', 'nvidia', 'tu104', 'graphics card'], crear: gpu},
   'optimus-gen2': {nombre: 'Robot humanoide Tesla Optimus (Gen 2)', nombre_en: 'Tesla Optimus humanoid robot (Gen 2)', tipo: 'tecnico', pais: 'USA',
     metros: [0.6, 0.3, 1.73],
-    fuente: 'Tesla, AI Day 2022 (173 cm, 28 actuadores estructurales, batería de 2,3 kWh, 73 kg en Gen 1); Tesla, vídeo de Optimus Gen 2 (dic. 2023: 10 kg menos, manos de 11 GDL). Proporciones sobre la foto de Steve Jurvetson (CC BY 2.0), ±10 %; el interior (batería, actuadores) no es público y es esquemático',
-    fuente_en: 'Tesla AI Day 2022 (173 cm, 28 structural actuators, 2.3 kWh battery, 73 kg for Gen 1); Tesla Optimus Gen 2 video (Dec 2023: 10 kg lighter, 11-DoF hands). Proportions from Steve Jurvetson’s photo (CC BY 2.0), ±10 %; the internals (battery, actuators) are not public and are schematic',
+    fuente: 'Wikipedia «Optimus (robot)» (173 cm previstos; manos de 11 grados de libertad en la Gen 2, 2023); Robotics 24/7 sobre el AI Day 2022 de Tesla (28 actuadores; manos de 6 actuadores y 11 GDL). Proporciones sobre la foto de Steve Jurvetson (CC BY 2.0), ±10 %; el interior (batería, reparto de actuadores) no es público y es esquemático',
+    fuente_en: 'Wikipedia “Optimus (robot)” (173 cm planned; Gen 2 hands with 11 degrees of freedom, 2023); Robotics 24/7 on Tesla AI Day 2022 (28 actuators; hands with 6 actuators and 11 DoF). Proportions from Steve Jurvetson’s photo (CC BY 2.0), ±10 %; the internals (battery, actuator layout) are not public and are schematic',
     url_fuente: 'https://www.robotics247.com/article/tesla_shares_more_details_about_optimus_humanoid_robot/tesla',
     referencia: ref('tesla-optimus-jurvetson.jpg', 'File:Latest_Tesla_Optimus_Humanoid_Robot.jpg', 'CC BY 2.0', 'Steve Jurvetson'),
     pie: 'Esquemático: el interior no es público. Foto de referencia: «Latest Tesla Optimus Humanoid Robot», Steve Jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).',

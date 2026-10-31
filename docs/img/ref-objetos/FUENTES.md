@@ -29,7 +29,8 @@ Las copias aquí son miniaturas oficiales de Commons (el original completo dio 4
 
 El esquema CANDU (CC BY-SA 2.5) no se usa en ninguna pieza todavía.
 
-### Cifras y de dónde salen (comprobadas el 31-10-2026 con búsqueda web; las páginas no se pudieron abrir desde esta sesión)
-- PWR: Ø interior 173 in y 193 elementos (NRC, manual de formación de plantas Westinghouse de 4 lazos); espesor 216 mm (MHI, «Major Systems», clase 4 lazos; TVA da ≈9,4 in en Watts Bar 2); 13,36 m de largo total (MIT 22.06, Westinghouse 4 lazos); 57 RCCA (NRC, especificaciones técnicas de Watts Bar 2); 17×17, 264 barras, 24 tubos guía, paso 21,5 cm (NRC AP1000 / MIT 22.251 / configuración de Braidwood); 3,66 m de combustible (arXiv 1709.06937). Barrilete: WNN da ≈10 m (Watts Bar 2); el modelo lo deja en 9 m para que quepa en el fondo. Toberas, brida, tapa, internos y reparto de las 57 barras: proporción / esquemático (±15 %).
-- RTX 2080 FE: 266,74 × 115,7 mm, dos ranuras, 225 W, 8 GB (ficha geektopia con datos de NVIDIA); TU104 «gut 550 mm²» (PCGH) — el modelo usa 545 mm², cifra de NVIDIA no comprobada en vivo. Sustrato, chips, VRM, conectores (8+6 pines) y disipador: proporción (±15 %).
-- Optimus: 173 cm, 28 actuadores estructurales, 2,3 kWh (Tesla AI Day 2022, vía robotics247/Wikipedia); Gen 2 10 kg menos y manos de 11 GDL (Tesla, dic. 2023, vía prensa). Interior esquemático.
+### Cifras y de dónde salen (leídas en la página original con curl el 31-10-2026)
+- PWR: MIT OCW 22.06 (2010), lec06a, «Typical 4-loop reactor vessel parameters» y tabla del núcleo: 13,36 m de largo total, Ø interior 4,39 m, caras de tobera a 3,33 m (entrada) y 3,12 m (salida), 193 elementos 17×17 de 264 barras, paso 215 mm, 24 tubos guía, barrilete Ø 3,76/3,87 m, 3,66 m activos, 53 RCCA (+8 de longitud parcial). MHI «Major Systems»: espesor 216 mm (4 lazos). Wikipedia «Nuclear fuel»: elementos de ≈4 m. Las páginas de la NRC devuelven «Access Denied» a curl y no se usan.
+- RTX 2080 FE: geektopia.es (datos de NVIDIA): 266,74 × 115,7 mm, 2 ranuras, TU104 de 545 mm², 8 GB GDDR6 / 256 bits, 225 W, 1×6 + 1×8 pines. Wikipedia «GeForce 20 series»: TU104 545 mm².
+- Optimus: Wikipedia «Optimus (robot)»: 173 cm, manos de 11 GDL en la Gen 2. Robotics 24/7 (AI Day 2022): 28 actuadores. Masa y capacidad de batería no se dan: ninguna página consultada las confirma para la Gen 2.
+- Proporción (±10–15 %) o esquemático: brida, tapa, Ø de toberas, internos, altura del barrilete y reparto de barras del PWR; PCB, sustrato, chips, VRM y disipador de la GPU; cuerpo e interior de Optimus.
