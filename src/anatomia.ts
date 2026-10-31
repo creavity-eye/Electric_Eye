@@ -118,9 +118,10 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       capa.append(cont);
       void import('./anatomy-exact/vista').then(({PIEZAS_EXACTAS, PIEZAS_NO_EXACTAS, montarFiguraExacta}) => {
         const nota = document.createElement('p');
+        nota.className = 'ana-nota';
         nota.textContent = en()
-          ? `${PIEZAS_EXACTAS.length} railway pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, the rock cutting, streamlined trains) use free-form shapes the kit conversion does not cover yet; they stay in the 3D catalogue.`
-          : `${PIEZAS_EXACTAS.length} piezas ferroviarias. Otras ${PIEZAS_NO_EXACTAS} (viaductos de arcos, la trinchera en roca, trenes aerodinámicos) usan formas libres que la conversión al kit aún no cubre; siguen en el catálogo 3D.`;
+          ? `${PIEZAS_EXACTAS.length} pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, rock cutting, streamlined trains) are only in the 3D catalogue for now.`
+          : `${PIEZAS_EXACTAS.length} piezas. Otras ${PIEZAS_NO_EXACTAS} (viaductos de arcos, trinchera, trenes aerodinámicos) de momento solo están en el catálogo 3D.`;
         et.after(nota);
         const dibujar = () => {
           limpiarExacta?.();
@@ -202,7 +203,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
 
     const grupo = (titulo: string, items: {id: string; texto: string; titulo: string; color?: string}[], actual: string, alElegir: (id: string) => void) => {
       const g = document.createElement('div');
-      g.className = 'ana-grupo';
+      g.className = 'ana-grupo ana-rejilla';
       const et = document.createElement('span');
       et.className = 'ana-etiqueta';
       et.textContent = titulo;
@@ -247,7 +248,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     const cred = document.createElement('p');
     cred.className = 'ana-credito';
     cred.innerHTML = (en() ? 'Figures: ' : 'Figuras: ') + '<a href="https://github.com/wheresryan22/anatomy" target="_blank" rel="noopener">Anatomy</a> (MIT).';
-    lat.append(ayuda, cred);
+    ayuda.setAttribute('role', 'note');
+    lat.append(cred);
+    lat.querySelector('.ana-grupo')?.before(ayuda);
     cont.append(lat, marco);
     capa.append(cont);
   };
