@@ -9,7 +9,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {catalogo3d, type Pieza3d} from './catalogo3d';
 import {crearPiezaDetalle} from './modelos3d';
 import {ESTILOS} from './anatomia-estilos';
-import {ferroSinFusion} from './ferrocarriles-historicos';
+import {CONJUNTOS_ES, ferroSinFusion} from './ferrocarriles-historicos';
 import {recordarPartes, separarPartes} from './fusion3d';
 import {idiomaActual} from './i18n';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -65,7 +65,7 @@ const ES: Record<string, string> = {
 };
 const es = () => idiomaActual() === 'es';
 const tx = (k: keyof typeof UI) => UI[k][es() ? 1 : 0];
-const nom = (k: string) => (es() ? ES[k] ?? k : k);
+const nom = (k: string) => (es() ? ES[k] ?? CONJUNTOS_ES[k] ?? k : k);
 
 /** Names a part of a non-railway piece by its shape and place in the object (local frame of the piece, Z up). */
 const nombreGenerico = (tipo: string, p: THREE.Box3, o: THREE.Box3): [string, string] => {

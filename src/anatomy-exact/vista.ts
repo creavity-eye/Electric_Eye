@@ -2,7 +2,7 @@
 // in the kit's light theme and Fig card, taken apart on hover with the Raptor's staggered springs and depth re-sorting.
 import '../anatomy-kit/iso.css';
 import './anatomy-exact.css';
-import {FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-historicos';
+import {CONJUNTOS_ES, FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-historicos';
 import {buildFigure, SPRING, type Figure} from './figura.mjs';
 import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
 import type {Proyecto} from '../proyecto';
@@ -11,12 +11,6 @@ import {idiomaActual} from '../i18n';
 const en = () => idiomaActual() === 'en';
 const L = (ing: string, es: string) => (en() ? ing : es);
 /** Spanish names of the assemblies (the builder names them in English). */
-const CONJUNTOS_ES: Record<string, string> = {
-  Frame: 'Bastidor', 'Driving wheels': 'Ruedas motrices', 'Trailing wheels': 'Ruedas traseras', Boiler: 'Caldera', Firebox: 'Hogar', Smokebox: 'Caja de humos',
-  Chimney: 'Chimenea', 'Cylinders and rods': 'Cilindros y bielas', Pipes: 'Tuberías', Tender: 'Ténder', 'Balloon stack': 'Chimenea de globo', Headlamp: 'Farol',
-  'Domes and bell': 'Domos y campana', Cab: 'Cabina', Cylinders: 'Cilindros', Rods: 'Bielas', 'Leading truck': 'Bogie delantero', Cowcatcher: 'Quitavacas',
-  'Buffer beam': 'Testero', Bogies: 'Bogies', Pantograph: 'Pantógrafo', Body: 'Cuerpo', Wheels: 'Ruedas', 'Rods and rails': 'Bielas y barandillas',
-};
 const nombreConjunto = (id: string) => (en() ? id : CONJUNTOS_ES[id] ?? id);
 
 const cache = new Map<string, Figure>();
