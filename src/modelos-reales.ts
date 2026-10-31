@@ -2332,124 +2332,148 @@ const caza = ({bando}: Pinturas, enCubierta = false) => {
   const grisAla = sigilo('#767B80', 3);
   const borde = pintura('#4E5358', 0.6, 0.3); // tratamiento RAM de los bordes, más oscuro
   const junta = pintura('#3E4246', 0.7, 0.2);
-  // Fuselaje: [y, media anchura en la arista, z arista, z lomo, z vientre].
-  poner(g, memo('f35-fuselaje', () => geoLoft([
-    [7.85, 0.02, -0.1, -0.07, -0.12],
-    [7.4, 0.24, -0.14, 0.04, -0.28],
-    [6.7, 0.5, -0.16, 0.2, -0.44],
-    [5.8, 0.72, -0.16, 0.34, -0.56],
-    [4.8, 0.9, -0.14, 0.46, -0.64],
-    [3.9, 1.02, -0.12, 0.54, -0.7],
-    [3.0, 1.14, -0.09, 0.6, -0.74],
-    [2.75, 1.56, -0.06, 0.64, -0.78],
-    [2.0, 1.88, -0.03, 0.7, -0.8],
-    [0.5, 2.08, 0.0, 0.72, -0.76],
-    [-1.5, 2.14, 0.02, 0.66, -0.66],
-    [-3.5, 2.04, 0.03, 0.58, -0.56],
-    [-5.2, 1.8, 0.03, 0.5, -0.48],
-    [-6.4, 1.32, 0.02, 0.46, -0.44],
-    [-7.25, 0.8, 0.0, 0.52, -0.5],
-  ], 10, 1.1, 1.7)), gris);
-  // Tomas DSI: la boca en cuña (labio claro, interior negro) en el escalón del costado y la joroba de desvío del
-  // flujo justo delante, pegada al fuselaje.
-  for (const s of [-1, 1]) {
-    // Boca en cuña ajustada a la sección del escalón (y ≈ 2,9): de la pared del fuselaje a la arista.
-    const CUNA: [number, number][] = [[0, -0.5], [0.25, -0.46], [0.46, 0.0], [0.22, 0.46], [0, 0.46]];
-    const boca = poner(g, memo('f35-boca', () => {
-      const geo = new THREE.ShapeGeometry(new THREE.Shape(CUNA.map(([a, b]) => new THREE.Vector2(a, b)))).rotateX(Math.PI / 2);
-      geo.scale(1, 1, 1);
-      return geo;
-    }), pintura('#0E1012', 0.95, 0), s * 1.0, 2.9, 0.0);
-    boca.scale.x = s;
-    (boca.material as THREE.Material).side = THREE.DoubleSide;
-    const labio = poner(g, memo('f35-labio', () => {
-      const pts = CUNA.slice(1).map(([a, b]) => new THREE.Vector3(a, 0, b));
-      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 24, 0.03, 5, false);
-    }), borde, s * 1.0, 2.91, 0.0);
-    labio.scale.x = s;
-    esfera(g, gris, 0.42, s * 0.98, 3.12, 0.02, 0.28, 0.85, 0.75, 14); // joroba DSI, embutida en la pared
-  }
-  // Ala trapezoidal con borde de ataque más oscuro, costuras de flaperón (interior) y alerón (exterior).
-  ala(g, grisAla, simetrica([[1.6, 1.6], [5.35, -1.15], [5.35, -2.55], [1.6, -3.9]]), 0.17, 0.04);
-  for (const s of [-1, 1]) {
-    raya(g, borde, s * 1.7, 1.5, s * 5.3, -1.13, 0.13, 0.09);
-    raya(g, junta, s * 1.9, -3.1, s * 3.6, -2.55, 0.125);
-    raya(g, junta, s * 3.7, -2.5, s * 5.2, -2.05, 0.125);
-    raya(g, junta, s * 3.65, -2.55, s * 3.62, -3.25, 0.125);
-    raya(g, junta, s * 2.2, 0.6, s * 4.4, -0.8, 0.125, 0.025);
-  }
-  // Estabilizadores horizontales enteros móviles (flecha de 33°), a la altura de la arista.
-  ala(g, grisAla, simetrica([[1.0, -5.55], [3.4, -7.1], [3.4, -7.95], [1.0, -7.9]]), 0.1, 0.04);
-  for (const s of [-1, 1]) raya(g, borde, s * 1.05, -5.6, s * 3.38, -7.08, 0.1, 0.07);
-  // Derivas: trapecios inclinados 20° hacia fuera sobre el lomo trasero.
-  // Finas (7 cm) y del gris del ala: en la foto, las derivas del F-35 se leen como dos planos ligeros, no como losas.
-  const deriva = memo('f35-deriva', () => geoPerfil([[0, -4.35], [2.0, -5.95], [2.0, -6.8], [0, -6.95]], 0.07).rotateY(-Math.PI / 2));
-  for (const s of [-1, 1]) {
-    const d = poner(g, deriva, grisAla, s * 1.05, 0, 0.42);
-    d.rotation.y = s * 0.35;
-    // Destello de cola del bando: pequeño, en la cara exterior (el bando se lee sin manchar la pieza).
-    const flash = caja(g, pintura(bando, 0.85, 0), 0.02, 0.45, 0.22, s * (1.05 + 1.35 * Math.sin(0.35) + 0.05), -6.35, 0.42 + 1.35 * Math.cos(0.35));
-    flash.rotation.y = s * 0.35;
-    flash.geometry.userData.sinAO = true;
-  }
+  enConjunto(g, 'Fuselage', () => {
+    // Fuselaje: [y, media anchura en la arista, z arista, z lomo, z vientre].
+    poner(g, memo('f35-fuselaje', () => geoLoft([
+      [7.85, 0.02, -0.1, -0.07, -0.12],
+      [7.4, 0.24, -0.14, 0.04, -0.28],
+      [6.7, 0.5, -0.16, 0.2, -0.44],
+      [5.8, 0.72, -0.16, 0.34, -0.56],
+      [4.8, 0.9, -0.14, 0.46, -0.64],
+      [3.9, 1.02, -0.12, 0.54, -0.7],
+      [3.0, 1.14, -0.09, 0.6, -0.74],
+      [2.75, 1.56, -0.06, 0.64, -0.78],
+      [2.0, 1.88, -0.03, 0.7, -0.8],
+      [0.5, 2.08, 0.0, 0.72, -0.76],
+      [-1.5, 2.14, 0.02, 0.66, -0.66],
+      [-3.5, 2.04, 0.03, 0.58, -0.56],
+      [-5.2, 1.8, 0.03, 0.5, -0.48],
+      [-6.4, 1.32, 0.02, 0.46, -0.44],
+      [-7.25, 0.8, 0.0, 0.52, -0.5],
+    ], 10, 1.1, 1.7)), gris);
+  });
+  enConjunto(g, 'Diverterless supersonic inlets (DSI)', () => {
+    // Tomas DSI: la boca en cuña (labio claro, interior negro) en el escalón del costado y la joroba de desvío del
+    // flujo justo delante, pegada al fuselaje.
+    for (const s of [-1, 1]) {
+      // Boca en cuña ajustada a la sección del escalón (y ≈ 2,9): de la pared del fuselaje a la arista.
+      const CUNA: [number, number][] = [[0, -0.5], [0.25, -0.46], [0.46, 0.0], [0.22, 0.46], [0, 0.46]];
+      const boca = poner(g, memo('f35-boca', () => {
+        const geo = new THREE.ShapeGeometry(new THREE.Shape(CUNA.map(([a, b]) => new THREE.Vector2(a, b)))).rotateX(Math.PI / 2);
+        geo.scale(1, 1, 1);
+        return geo;
+      }), pintura('#0E1012', 0.95, 0), s * 1.0, 2.9, 0.0);
+      boca.scale.x = s;
+      (boca.material as THREE.Material).side = THREE.DoubleSide;
+      const labio = poner(g, memo('f35-labio', () => {
+        const pts = CUNA.slice(1).map(([a, b]) => new THREE.Vector3(a, 0, b));
+        return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 24, 0.03, 5, false);
+      }), borde, s * 1.0, 2.91, 0.0);
+      labio.scale.x = s;
+      esfera(g, gris, 0.42, s * 0.98, 3.12, 0.02, 0.28, 0.85, 0.75, 14); // joroba DSI, embutida en la pared
+    }
+  });
+  enConjunto(g, 'Wing', () => {
+    // Ala trapezoidal con borde de ataque más oscuro, costuras de flaperón (interior) y alerón (exterior).
+    ala(g, grisAla, simetrica([[1.6, 1.6], [5.35, -1.15], [5.35, -2.55], [1.6, -3.9]]), 0.17, 0.04);
+    for (const s of [-1, 1]) {
+      raya(g, borde, s * 1.7, 1.5, s * 5.3, -1.13, 0.13, 0.09);
+      raya(g, junta, s * 1.9, -3.1, s * 3.6, -2.55, 0.125);
+      raya(g, junta, s * 3.7, -2.5, s * 5.2, -2.05, 0.125);
+      raya(g, junta, s * 3.65, -2.55, s * 3.62, -3.25, 0.125);
+      raya(g, junta, s * 2.2, 0.6, s * 4.4, -0.8, 0.125, 0.025);
+    }
+  });
+  enConjunto(g, 'Horizontal stabilators', () => {
+    // Estabilizadores horizontales enteros móviles (flecha de 33°), a la altura de la arista.
+    ala(g, grisAla, simetrica([[1.0, -5.55], [3.4, -7.1], [3.4, -7.95], [1.0, -7.9]]), 0.1, 0.04);
+    for (const s of [-1, 1]) raya(g, borde, s * 1.05, -5.6, s * 3.38, -7.08, 0.1, 0.07);
+  });
+  enConjunto(g, 'Twin canted vertical tails', () => {
+    // Derivas: trapecios inclinados 20° hacia fuera sobre el lomo trasero.
+    // Finas (7 cm) y del gris del ala: en la foto, las derivas del F-35 se leen como dos planos ligeros, no como losas.
+    const deriva = memo('f35-deriva', () => geoPerfil([[0, -4.35], [2.0, -5.95], [2.0, -6.8], [0, -6.95]], 0.07).rotateY(-Math.PI / 2));
+    for (const s of [-1, 1]) {
+      const d = poner(g, deriva, grisAla, s * 1.05, 0, 0.42);
+      d.rotation.y = s * 0.35;
+      // Destello de cola del bando: pequeño, en la cara exterior (el bando se lee sin manchar la pieza).
+      const flash = caja(g, pintura(bando, 0.85, 0), 0.02, 0.45, 0.22, s * (1.05 + 1.35 * Math.sin(0.35) + 0.05), -6.35, 0.42 + 1.35 * Math.cos(0.35));
+      flash.rotation.y = s * 0.35;
+      flash.geometry.userData.sinAO = true;
+    }
+  });
   // Cabina: burbuja de una pieza con tinte ámbar (translúcida: se ve el asiento), arco tras el piloto y el asiento.
   const vidrio = cache.get('f35-vidrio') ?? new THREE.MeshStandardMaterial({color: '#6B5524', roughness: 0.05, metalness: 0.9,
     transparent: true, opacity: 0.62, vertexColors: true, envMapIntensity: 1.6});
   cache.set('f35-vidrio', vidrio);
-  poner(g, memo('f35-burbuja', () => new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2)
-    .scale(0.48, 1.6, 0.52)), vidrio, 0, 4.15, 0.5);
-  caja(g, pintura('#2A2D30', 0.8, 0.1), 0.42, 0.5, 0.18, 0, 3.75, 0.48); // asiento
-  bloque(g, pintura('#2A2D30', 0.8, 0.1), 0.34, 0.2, 0.5, 0, 3.55, 0.48, 0.05); // respaldo y reposacabezas
-  poner(g, memo('f35-arco', () => new THREE.TorusGeometry(0.45, 0.04, 6, 20, Math.PI).rotateX(Math.PI / 2).scale(1, 1, 0.95)),
-    borde, 0, 3.4, 0.5);
+  enConjunto(g, 'Cockpit canopy and ejection seat', () => {
+    poner(g, memo('f35-burbuja', () => new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2)
+      .scale(0.48, 1.6, 0.52)), vidrio, 0, 4.15, 0.5);
+    caja(g, pintura('#2A2D30', 0.8, 0.1), 0.42, 0.5, 0.18, 0, 3.75, 0.48); // asiento
+    bloque(g, pintura('#2A2D30', 0.8, 0.1), 0.34, 0.2, 0.5, 0, 3.55, 0.48, 0.05); // respaldo y reposacabezas
+    poner(g, memo('f35-arco', () => new THREE.TorusGeometry(0.45, 0.04, 6, 20, Math.PI).rotateX(Math.PI / 2).scale(1, 1, 0.95)),
+      borde, 0, 3.4, 0.5);
+  });
   // Morro: sensor EOTS (ventana facetada bajo el morro), sondas de ángulo de ataque y luz de aterrizaje.
-  tronco(g, cristal('#202A33'), 0.34, 0.5, 0.16, 0, 5.85, -0.47, 0.6, 0.55, 0.06).rotation.x = Math.PI;
-  for (const s of [-1, 1]) fina(cana(g, junta, 0.015, 0.22, s * 0.42, 6.55, -0.08, 5)).rotation.z = -s * 0.5;
-  // Compuertas de la bodega de armas en el vientre (costuras) y luces de formación en los costados.
-  for (const s of [-1, 1]) {
-    raya(g, junta, s * 0.55, 1.6, s * 0.55, -2.6, -0.83, 0.03);
-    raya(g, junta, s * 1.35, 1.6, s * 1.35, -2.6, -0.8, 0.03);
-    raya(g, luz('#9CF2B4'), s * 1.97, -0.6, s * 1.9, -2.0, 0.07, 0.04);
-  }
-  // Tobera: anillo de pétalos con el borde en diente de sierra, interior cerámico oscuro y un resplandor tenue.
-  const petalos = pintura('#45484B', 0.38, 0.75, true) as THREE.MeshStandardMaterial;
-  petalos.side = THREE.DoubleSide;
-  poner(g, memo('f35-tobera', () => {
-    const N = 24;
-    const pos: number[] = [];
-    for (let i = 0; i < N; i++) {
-      for (const k of [i, i + 1]) {
-        const a = (k / N) * Math.PI * 2;
-        const yb = k % 2 ? -7.98 : -7.78;
-        pos.push(Math.cos(a) * 0.56, -7.2, Math.sin(a) * 0.56, Math.cos(a) * 0.46, yb, Math.sin(a) * 0.46);
+  enConjunto(g, 'AN/AAQ-40 EOTS (electro-optical targeting system)', () => {
+    tronco(g, cristal('#202A33'), 0.34, 0.5, 0.16, 0, 5.85, -0.47, 0.6, 0.55, 0.06).rotation.x = Math.PI;
+  });
+  enConjunto(g, 'Angle-of-attack probes', () => {
+    for (const s of [-1, 1]) fina(cana(g, junta, 0.015, 0.22, s * 0.42, 6.55, -0.08, 5)).rotation.z = -s * 0.5;
+  });
+  enConjunto(g, 'Weapons-bay door seams and formation lights', () => {
+    // Compuertas de la bodega de armas en el vientre (costuras) y luces de formación en los costados.
+    for (const s of [-1, 1]) {
+      raya(g, junta, s * 0.55, 1.6, s * 0.55, -2.6, -0.83, 0.03);
+      raya(g, junta, s * 1.35, 1.6, s * 1.35, -2.6, -0.8, 0.03);
+      raya(g, luz('#9CF2B4'), s * 1.97, -0.6, s * 1.9, -2.0, 0.07, 0.04);
+    }
+  });
+  enConjunto(g, 'F135 engine nozzle', () => {
+    // Tobera: anillo de pétalos con el borde en diente de sierra, interior cerámico oscuro y un resplandor tenue.
+    const petalos = pintura('#45484B', 0.38, 0.75, true) as THREE.MeshStandardMaterial;
+    petalos.side = THREE.DoubleSide;
+    poner(g, memo('f35-tobera', () => {
+      const N = 24;
+      const pos: number[] = [];
+      for (let i = 0; i < N; i++) {
+        for (const k of [i, i + 1]) {
+          const a = (k / N) * Math.PI * 2;
+          const yb = k % 2 ? -7.98 : -7.78;
+          pos.push(Math.cos(a) * 0.56, -7.2, Math.sin(a) * 0.56, Math.cos(a) * 0.46, yb, Math.sin(a) * 0.46);
+        }
       }
-    }
-    const idx: number[] = [];
-    for (let i = 0; i < N; i++) {
-      const b = i * 4;
-      idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    return geo;
-  }), petalos);
-  revolucion(g, pintura('#1C1D1E', 0.9, 0.1), [[-7.95, 0.45], [-7.4, 0.48]], 18);
-  poner(g, memo('boca-tobera', () => new THREE.CircleGeometry(0.42, 18).rotateX(Math.PI / 2)), luz('#8E4A28'), 0, -7.55, 0);
-  if (!enCubierta) llama(g, [[-8.9, 0], [-8.4, 0.2], [-7.9, 0.4]], '#5A2810');
-  else {
+      const idx: number[] = [];
+      for (let i = 0; i < N; i++) {
+        const b = i * 4;
+        idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }), petalos);
+    revolucion(g, pintura('#1C1D1E', 0.9, 0.1), [[-7.95, 0.45], [-7.4, 0.48]], 18);
+    poner(g, memo('boca-tobera', () => new THREE.CircleGeometry(0.42, 18).rotateX(Math.PI / 2)), luz('#8E4A28'), 0, -7.55, 0);
+  });
+  if (!enCubierta) enConjunto(g, 'Afterburner plume', () => llama(g, [[-8.9, 0], [-8.4, 0.2], [-7.9, 0.4]], '#5A2810'));
+  else enConjunto(g, 'Landing gear', () => {
     // Tren de aterrizaje (solo aparcado en cubierta): pata de morro doble y las dos principales, con sus ruedas.
     const pata = pintura('#C8CBCC', 0.5, 0.4);
     for (const [x, y, r] of [[0, 5.3, 0.3], [-1.35, -1.2, 0.45], [1.35, -1.2, 0.45]] as const) {
       fina(cilindro(g, pata, 0.07, 0.07, 1.25 - r, x, y, -1.95 + r, 6));
       for (const d of x === 0 ? [-0.14, 0.14] : [0]) rueda(g, goma(), r, x === 0 ? 0.16 : 0.3, x + d, y, -1.95 + r, 12);
     }
-  }
-  // Luces de punta de ala y distintivos de baja visibilidad (ala de estribor arriba, costado del morro).
-  foco(g, ROJO_NAV, 0.08, -5.3, -1.9, 0.08);
-  foco(g, VERDE_NAV, 0.08, 5.3, -1.9, 0.08);
-  distintivo(g, 0.45, 4.2, -1.6, 0.135);
+  });
+  enConjunto(g, 'Navigation lights', () => {
+    // Luces de punta de ala y distintivos de baja visibilidad (ala de estribor arriba, costado del morro).
+    foco(g, ROJO_NAV, 0.08, -5.3, -1.9, 0.08);
+    foco(g, VERDE_NAV, 0.08, 5.3, -1.9, 0.08);
+  });
+  enConjunto(g, 'National insignia', () => {
+    distintivo(g, 0.45, 4.2, -1.6, 0.135);
+  });
   return normalizar(g, 15.7);
 };
 

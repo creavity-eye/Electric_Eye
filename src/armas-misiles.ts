@@ -16,7 +16,7 @@
 // y el misil de crucero genérico y el Shahed-136 en src/modelos-reales.ts.
 import * as THREE from 'three';
 import {fundirConRodaje} from './ruedas3d';
-import {mergeGeometries, toCreasedNormals} from './fusion3d';
+import {enConjunto, mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type Arma = {
@@ -1501,30 +1501,38 @@ const hemtt = (g: THREE.Object3D, yF: number, ejes: number[], yQuinta?: number) 
  */
 const patriot = () => {
   const g = new THREE.Group();
-  hemtt(g, 8.5, [7.35, 5.85, 2.05, 0.6], 1.3);
+  enConjunto(g, 'M983 HEMTT tractor', () => hemtt(g, 8.5, [7.35, 5.85, 2.05, 0.6], 1.3));
   const z = 1.62;
-  semirremolque(g, {yF: 2.7, yR: -9.0, z, ejes: [-6.6, -7.9], R: 0.55, ancho: 2.44});
-  modulo(g, 2.2, 1.5, 1.2, 0, 1.6, z + 0.18);
+  enConjunto(g, 'M860 semi-trailer', () => semirremolque(g, {yF: 2.7, yR: -9.0, z, ejes: [-6.6, -7.9], R: 0.55, ancho: 2.44}));
+  enConjunto(g, 'Launcher generator set (15 kW)', () => modulo(g, 2.2, 1.5, 1.2, 0, 1.6, z + 0.18));
   // Torreta y lanzador: pivote en la cola, las bocas arriba y hacia la cabeza del remolque.
   const t = new THREE.Group();
   t.position.set(0, -6.2, z + 0.18);
   g.add(t);
-  cilindro(t, camo(), 1.1, 1.0, 0.3, 0, 0, 0, 28);
-  cajaS(t, camo(), 2.3, 3.6, 0.45, 0, 0.4, 0.3, 0, 0.1);
-  const b = brazo(t, -1.6, 0.95, 0.66);
+  enConjunto(g, 'Launcher turntable', () => {
+    cilindro(t, camo(), 1.1, 1.0, 0.3, 0, 0, 0, 28);
+    cajaS(t, camo(), 2.3, 3.6, 0.45, 0, 0.4, 0.3, 0, 0.1);
+  });
+  const b = enConjunto(g, 'Elevation beams and rams', () => brazo(t, -1.6, 0.95, 0.66));
   const m = pinturaContenedor();
   const bocas = texBocas(2, 2, '#8B8670');
-  for (const x of [-0.56, 0.56]) for (const zz of [0.08, 1.12]) {
-    cajaS(b, m, 1.08, 5.6, 1.0, x, 2.8, zz, 0, 0.05);
-    calco(b, bocas, 0.98, 0.9, x, 5.605, zz + 0.5, '+y');
-    for (const y of [0.6, 2.8, 5.0]) caja(b, camo(), 1.12, 0.12, 1.04, x, y, zz - 0.02);
-  }
-  vigasErector(b, 5.4, 0.85, -0.2, 0.25);
-  for (const s of [-1, 1]) piston(t, V(s * 0.9, 1.6, 0.75), enBrazo(b, s * 0.9, 2.6, -0.1), 0.1);
-  for (const s of [-1, 1]) {
-    gato(g, s * 1.45, -8.4, z - 0.05, s * 0.2);
-    gato(g, s * 1.45, -1.0, z - 0.05, s * 0.2);
-  }
+  enConjunto(g, 'PAC-3 missile canisters (4 × 4 missiles)', () => {
+    for (const x of [-0.56, 0.56]) for (const zz of [0.08, 1.12]) {
+      cajaS(b, m, 1.08, 5.6, 1.0, x, 2.8, zz, 0, 0.05);
+      calco(b, bocas, 0.98, 0.9, x, 5.605, zz + 0.5, '+y');
+      for (const y of [0.6, 2.8, 5.0]) caja(b, camo(), 1.12, 0.12, 1.04, x, y, zz - 0.02);
+    }
+  });
+  enConjunto(g, 'Elevation beams and rams', () => {
+    vigasErector(b, 5.4, 0.85, -0.2, 0.25);
+    for (const s of [-1, 1]) piston(t, V(s * 0.9, 1.6, 0.75), enBrazo(b, s * 0.9, 2.6, -0.1), 0.1);
+  });
+  enConjunto(g, 'Outrigger jacks', () => {
+    for (const s of [-1, 1]) {
+      gato(g, s * 1.45, -8.4, z - 0.05, s * 0.2);
+      gato(g, s * 1.45, -1.0, z - 0.05, s * 0.2);
+    }
+  });
   return normalizar(g, {tipo: 'defensa'});
 };
 
@@ -1534,38 +1542,42 @@ const patriot = () => {
  */
 const radarPatriot = () => {
   const g = new THREE.Group();
-  hemtt(g, 8.5, [7.35, 5.85, 2.05, 0.6], 1.3);
+  enConjunto(g, 'M983 HEMTT tractor', () => hemtt(g, 8.5, [7.35, 5.85, 2.05, 0.6], 1.3));
   const z = 1.62;
-  semirremolque(g, {yF: 2.7, yR: -7.4, z, ejes: [-5.2, -6.5], R: 0.55, ancho: 2.44});
-  modulo(g, 2.3, 3.6, 1.8, 0, 0.6, z + 0.18);
+  enConjunto(g, 'M860 semi-trailer', () => semirremolque(g, {yF: 2.7, yR: -7.4, z, ejes: [-5.2, -6.5], R: 0.55, ancho: 2.44}));
+  enConjunto(g, 'Equipment shelter', () => modulo(g, 2.3, 3.6, 1.8, 0, 0.6, z + 0.18));
   const a = new THREE.Group();
   a.position.set(0, -5.4, z + 0.18);
   a.rotation.z = -Math.PI / 2 - 0.25;
   g.add(a);
-  cajaS(a, camo(), 2.3, 2.6, 0.6, 0, 0.3, 0, 0, 0.1);
+  enConjunto(g, 'Antenna pedestal', () => cajaS(a, camo(), 2.3, 2.6, 0.6, 0, 0.3, 0, 0, 0.1));
   const p = new THREE.Group();
   p.position.set(0, 0.9, 0.6);
   p.rotation.x = 0.39;
   a.add(p);
-  cajaS(p, camo(), 2.9, 0.7, 3.5, 0, 0, 0, 0, 0.05);
-  const cara = texCaraRadar('mpq65', '#A79C80', (c, w, h) => {
-    const cx = w / 2;
-    const cy = h * 0.44;
-    const r = w * 0.4;
-    circulo(c, cx, cy, r + 6, 'rgba(0,0,0,0.25)');
-    circulo(c, cx, cy, r, '#B5AB8E');
-    rejillaElementos(c, cx - r, cy - r, 2 * r, 2 * r, 9, (x, y) => Math.hypot(x - cx, y - cy) < r - 6);
-    // IFF y canceladores (rectángulos y círculos pequeños bajo la principal).
-    c.fillStyle = '#968C72';
-    c.fillRect(w * 0.12, h * 0.86, w * 0.76, h * 0.07);
-    for (const x of [0.12, 0.88]) circulo(c, w * x, h * 0.1, w * 0.05, '#968C72');
+  enConjunto(g, 'AN/MPQ-65 antenna array (main, IFF and sidelobe cancellers)', () => {
+    cajaS(p, camo(), 2.9, 0.7, 3.5, 0, 0, 0, 0, 0.05);
+    const cara = texCaraRadar('mpq65', '#A79C80', (c, w, h) => {
+      const cx = w / 2;
+      const cy = h * 0.44;
+      const r = w * 0.4;
+      circulo(c, cx, cy, r + 6, 'rgba(0,0,0,0.25)');
+      circulo(c, cx, cy, r, '#B5AB8E');
+      rejillaElementos(c, cx - r, cy - r, 2 * r, 2 * r, 9, (x, y) => Math.hypot(x - cx, y - cy) < r - 6);
+      // IFF y canceladores (rectángulos y círculos pequeños bajo la principal).
+      c.fillStyle = '#968C72';
+      c.fillRect(w * 0.12, h * 0.86, w * 0.76, h * 0.07);
+      for (const x of [0.12, 0.88]) circulo(c, w * x, h * 0.1, w * 0.05, '#968C72');
+    });
+    calco(p, cara, 2.8, 3.4, 0, 0.36, 1.75, '+y');
+    for (const x of [-1, 1]) cajaS(p, camo(), 0.25, 0.4, 3.3, x * 1.05, -0.5, 0.1, 0, 0.2);
   });
-  calco(p, cara, 2.8, 3.4, 0, 0.36, 1.75, '+y');
-  for (const x of [-1, 1]) cajaS(p, camo(), 0.25, 0.4, 3.3, x * 1.05, -0.5, 0.1, 0, 0.2);
-  for (const s of [-1, 1]) {
-    gato(g, s * 1.45, -6.9, z - 0.05, s * 0.2);
-    gato(g, s * 1.45, -0.5, z - 0.05, s * 0.2);
-  }
+  enConjunto(g, 'Outrigger jacks', () => {
+    for (const s of [-1, 1]) {
+      gato(g, s * 1.45, -6.9, z - 0.05, s * 0.2);
+      gato(g, s * 1.45, -0.5, z - 0.05, s * 0.2);
+    }
+  });
   return normalizar(g, {tipo: 'defensa'});
 };
 

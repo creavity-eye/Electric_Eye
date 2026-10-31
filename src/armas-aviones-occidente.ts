@@ -1591,7 +1591,7 @@ const f35 = (pais?: string) => {
       (m.material as THREE.MeshStandardMaterial).color.set(mt.color.getHexString() === '6e7378' ? gris : new THREE.Color(gris).offsetHSL(0, 0, 0.03));
     }
   });
-  insignias(g, p, [3.9, -1.7], 0.95, [0, -3.4, 0.36]);
+  enConjunto(g, 'National insignia', () => insignias(g, p, [3.9, -1.7], 0.95, [0, -3.4, 0.36]));
   return normalizar(g, {modelo: p === 'ISR' ? 'F-35I Adir' : 'F-35A'});
 };
 
