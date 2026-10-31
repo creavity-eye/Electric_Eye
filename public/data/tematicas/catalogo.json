@@ -764,16 +764,16 @@
       "nombre": "nombre"
     },
     "id": "inet-arpanet-enlaces",
-    "nombre": "ARPANET: enlaces 1969–1970",
-    "nombre_en": "ARPANET: links 1969–1970",
-    "archivo": "data/internet/arpanet-enlaces-1969-1970.geojson",
-    "fuente": "BBN, ARPANET Completion Report (1978), figs. 5–6",
-    "fuente_en": "BBN, ARPANET Completion Report (1978), figs. 5–6",
+    "nombre": "ARPANET: enlaces 1969–1971",
+    "nombre_en": "ARPANET: links 1969–1971",
+    "archivo": "data/internet/arpanet-enlaces-1969-1971.geojson",
+    "fuente": "BBN, ARPANET Completion Report (1978), figs. 5–8",
+    "fuente_en": "BBN, ARPANET Completion Report (1978), figs. 5–8",
     "licencia": "Informe del Gobierno de EE. UU. (dominio público)",
     "licencia_en": "U.S. Government report (public domain)",
     "url": "https://walden-family.com/bbn/arpanet-completion-report.pdf",
-    "notas": "11 enlaces lógicos leídos sin duda en los mapas de dic. 1969 (fig. 5) y jun. 1970 (fig. 6). Desde dic. 1970 los mapas no permiten asegurar cada extremo y no se dibujan enlaces. Trazo recto entre sedes (esquemático).",
-    "notas_en": "11 logical links read with certainty off the Dec 1969 (fig. 5) and Jun 1970 (fig. 6) maps. From Dec 1970 the maps do not let every end be confirmed, so no links are drawn. Straight line between sites (schematic)."
+    "notas": "24 enlaces lógicos leídos sin duda en los mapas de dic. 1969, jun. 1970, dic. 1970 y sep. 1971 (figs. 5–8). Año = último mapa del año (1970 = dic. 1970). Desde mar. 1972 (fig. 9) los mapas no permiten asegurar cada extremo: hueco, no se dibujan enlaces. Trazo recto entre sedes (esquemático).",
+    "notas_en": "24 logical links read with certainty off the Dec 1969, Jun 1970, Dec 1970 and Sep 1971 maps (figs. 5–8). Year = last map of that year (1970 = Dec 1970). From Mar 1972 (fig. 9) the maps do not let every end be confirmed: gap, no links drawn. Straight line between sites (schematic)."
   },
   {
     "grupo": "internet-1850-2026",
