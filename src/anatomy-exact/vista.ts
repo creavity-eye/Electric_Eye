@@ -1,0 +1,301 @@
+// Objects tab · «Anatomy exact»: a railway piece redrawn as a real Anatomy kit figure (src/anatomy-exact/figura.mjs),
+// in the kit's light theme and Fig card, taken apart on hover with the Raptor's staggered springs and depth re-sorting.
+import '../anatomy-kit/iso.css';
+import './anatomy-exact.css';
+import {FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-historicos';
+import {buildFigure, SPRING, type Figure} from './figura.mjs';
+import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
+import type {Proyecto} from '../proyecto';
+import {idiomaActual} from '../i18n';
+
+const en = () => idiomaActual() === 'en';
+const L = (ing: string, es: string) => (en() ? ing : es);
+/** Spanish names of the assemblies (the builder names them in English). */
+const CONJUNTOS_ES: Record<string, string> = {
+  Frame: 'Bastidor', 'Driving wheels': 'Ruedas motrices', 'Trailing wheels': 'Ruedas traseras', Boiler: 'Caldera', Firebox: 'Hogar', Smokebox: 'Caja de humos',
+  Chimney: 'Chimenea', 'Cylinders and rods': 'Cilindros y bielas', Pipes: 'Tuberías', Tender: 'Ténder', 'Balloon stack': 'Chimenea de globo', Headlamp: 'Farol',
+  'Domes and bell': 'Domos y campana', Cab: 'Cabina', Cylinders: 'Cilindros', Rods: 'Bielas', 'Leading truck': 'Bogie delantero', Cowcatcher: 'Quitavacas',
+  'Buffer beam': 'Testero', Bogies: 'Bogies', Pantograph: 'Pantógrafo', Body: 'Cuerpo', Wheels: 'Ruedas', 'Rods and rails': 'Bielas y barandillas',
+};
+const nombreConjunto = (id: string) => (en() ? id : CONJUNTOS_ES[id] ?? id);
+
+const cache = new Map<string, Figure>();
+const figuraDe = (clave: string) => {
+  let f = cache.get(clave);
+  if (!f) {
+    const rec = grabarPrimitivas(clave);
+    if (!rec) throw new Error(`No railway piece ${clave}`);
+    f = buildFigure(rec, {label: FERROCARRILES_HISTORICOS[clave].nombre_en});
+    cache.set(clave, f);
+    console.info(`[anatomy exact] ${clave}: ${f.items.length} items, parts ${Math.round(f.buildMs)} ms, depth settle ${Math.round(f.settleMs)} ms`);
+  }
+  return f;
+};
+
+/**
+ * Pieces with parts the converter cannot redraw exactly (extruded profiles such as arches and fish-belly rails, rock
+ * blocks, streamlined noses built as free meshes): measured with `approximatedIn` on 2026-10-30. Left out of the list
+ * rather than shown with boxes in place of those parts; `montarFiguraExacta` still checks every piece it draws.
+ */
+const NO_EXACTAS = new Set(['via-vientre-pez-1825', 'puente-skerne-1825', 'viaducto-sankey-1830', 'trinchera-olive-mount-1830', 'viaducto-thomas-1835',
+  'viaducto-goltzschtal-1851', 'loco-stirling-single-1870', 'loco-gg1-1934', 'loco-mallard-1938', 'loco-emd-f7-1949', 'tren-shinkansen-serie-0-1964',
+  'tren-tgv-sud-est-1981', 'tren-fuxing-cr400af-2017']);
+/** Railway pieces in catalogue order, first the two reference ones. */
+export const PIEZAS_EXACTAS = (() => {
+  const claves = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => !NO_EXACTAS.has(c));
+  const primero = ['loco-rocket-1829', 'loco-general-1855'];
+  return [...primero, ...claves.filter((c) => !primero.includes(c))];
+})();
+export const PIEZAS_NO_EXACTAS = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => NO_EXACTAS.has(c)).length;
+
+const metros = (m: number) => `${m.toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 2})} m`;
+
+/** Draws the figure for `clave` into `host` and wires it up. Returns a cleanup function. */
+export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void) => {
+  const pieza = FERROCARRILES_HISTORICOS[clave];
+  const fig = figuraDe(clave);
+  const nombre = en() ? pieza.nombre_en : pieza.nombre;
+  const reposo = L(`${metros(pieza.metros[0])} long · assembled`, `${metros(pieza.metros[0])} de largo · montada`);
+  const separada = L(`apart · ${fig.pieces.length} assemblies`, `despiezada · ${fig.pieces.length} conjuntos`);
+  const narrow = matchMedia('(hover: none)');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+  host.replaceChildren();
+  const root = document.createElement('figure');
+  root.className = 'iso-figure ax';
+  const plate = document.createElement('div');
+  plate.className = 'iso-plate';
+  const esquina = (nombre: string, texto: string) => {
+    const s = document.createElement('span');
+    s.className = 'iso-plate-corner';
+    s.dataset.corner = nombre;
+    s.textContent = texto;
+    return s;
+  };
+  const corners = document.createElement('div');
+  corners.className = 'iso-plate-corners';
+  corners.setAttribute('aria-hidden', 'true');
+  const hint = esquina('hint', narrow.matches ? L('Tap to take it apart', 'Toca para despiezarla') : L('Hover the piece to take it apart', 'Pasa el ratón para despiezarla'));
+  const readout = esquina('readout', reposo);
+  corners.append(esquina('fig', `Fig ${numero}`), esquina('title', nombre), hint, readout);
+
+  const stage = document.createElement('div');
+  stage.className = 'ax-stage';
+  stage.tabIndex = 0;
+  stage.setAttribute('role', 'slider');
+  stage.setAttribute('aria-label', L(`${nombre}, drawn from its ${fig.items.length} parts. Hover, tap or press Enter to take it apart; arrow keys go assembly by assembly; Escape puts it back together.`,
+    `${nombre}, dibujada con sus ${fig.items.length} piezas. Pasa el ratón, toca o pulsa Intro para despiezarla; las flechas van conjunto a conjunto; Escape la vuelve a montar.`));
+  stage.setAttribute('aria-valuemin', '0');
+  stage.setAttribute('aria-valuemax', String(fig.pieces.length));
+  stage.setAttribute('aria-valuenow', '0');
+  stage.setAttribute('aria-valuetext', reposo);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="0 0 ${fig.width} ${fig.height}" role="img" aria-label="${nombre.replace(/"/g, '&quot;')}"><g class="ax-halo">${fig.halo}</g><g class="ax-items">${fig.items
+    .map((it, i) => `<g class="it" data-piece="${it.piece.replace(/"/g, '&quot;')}" data-i="${i}">${it.svg}</g>`)
+    .join('')}</g></svg>`;
+  stage.innerHTML = svg;
+  plate.append(corners, stage);
+
+  const legend = document.createElement('figcaption');
+  legend.className = 'iso-legend';
+  const partes = document.createElement('span');
+  partes.className = 'ax-parts';
+  const botones = fig.pieces.map((id, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ax-part';
+    b.dataset.part = id;
+    const n = document.createElement('span');
+    n.className = 'ax-num';
+    n.textContent = String(i + 1).padStart(2, '0');
+    b.append(n, nombreConjunto(id));
+    partes.append(b);
+    return b;
+  });
+  const cap = document.createElement('span');
+  cap.className = 'iso-caption';
+  const [Lm, W, H] = pieza.metros;
+  const fin = pieza.periodo[1] === 9999 ? L('–today', '–hoy') : pieza.periodo[1] !== pieza.periodo[0] ? `–${pieza.periodo[1]}` : '';
+  cap.append(L(`${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} as modelled (${pieza.periodo[0]}${fin}). Every solid is one primitive of the 3D model, redrawn with the Anatomy kit; assemblies named by the model. Measurements: `,
+    `${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} tal como está modelada (${pieza.periodo[0]}${fin}). Cada sólido es una primitiva del modelo 3D, redibujada con el kit Anatomy; conjuntos nombrados por el modelo. Medidas: `));
+  const a = document.createElement('a');
+  a.href = pieza.url_fuente;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = new URL(pieza.url_fuente).hostname.replace(/^www\./, '');
+  cap.append(a, '.');
+  if (fig.approximated) cap.append(L(` ${fig.approximated} part(s) are not kit primitives and are drawn as their bounding box.`, ` ${fig.approximated} pieza(s) no son primitivas del kit y se dibujan como su caja envolvente.`));
+  legend.append(partes, cap);
+  // «To the map»: only when a railway layer really covers this piece's country and year (src/anatomy-exact/al-mapa.ts).
+  if (alMapa)
+    void enlaceAlMapa(clave).then((enlace) => {
+      if (!enlace || !root.isConnected) return;
+      const fila = document.createElement('span');
+      fila.className = 'ax-mapa';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ax-ir';
+      const texto = L(`${(enlace.capa as {nombre_en?: string}).nombre_en ?? enlace.capa.nombre}, in ${enlace.anio}`, `${enlace.capa.nombre}, en ${enlace.anio}`);
+      b.textContent = L('To the map', 'Al mapa');
+      b.title = L(`Open the editor on ${texto}`, `Abrir el editor en ${texto}`);
+      const dice = document.createElement('span');
+      dice.className = 'ax-ir-nota';
+      dice.textContent = texto;
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        b.textContent = L('Opening…', 'Abriendo…');
+        const p = await proyectoAlMapa(clave);
+        b.disabled = false;
+        b.textContent = L('To the map', 'Al mapa');
+        if (p) alMapa(p);
+        else dice.textContent = L('No line of that layer is open by then.', 'Ninguna línea de esa capa está abierta aún.');
+      });
+      fila.append(b, dice);
+      legend.prepend(fila);
+    });
+  root.append(plate, legend);
+  host.append(root);
+
+  // ── Live: one spring per assembly, staggered, items re-sorted by key + lift · share (as the Raptor's live.js) ──
+  const grupo = stage.querySelector('.ax-items') as SVGGElement;
+  const nodos = [...grupo.querySelectorAll<SVGGElement>('.it')].map((el, i) => ({el, ...fig.items[i], shown: ''}));
+  let orden = nodos.map((_, i) => i);
+  const muelle = Object.fromEntries(fig.pieces.map((id) => [id, {x: 0, v: 0, target: 0, pending: null as null | {value: number; at: number}}]));
+  let reloj = 0;
+  let apart = false;
+  let elegida: string | null = null;
+  let frame = 0;
+  let last = 0;
+  let leaveTimer = 0;
+
+  const decir = () => {
+    const t = elegida ? `${nombreConjunto(elegida)} · ${fig.pieces.indexOf(elegida) + 1} ${L("of", "de")} ${fig.pieces.length}` : apart ? separada : reposo;
+    readout.textContent = t;
+    stage.setAttribute('aria-valuetext', t);
+  };
+  const setApart = (on: boolean) => {
+    if (apart === on) return;
+    apart = on;
+    let i = 0;
+    for (const id of on ? fig.pieces : [...fig.pieces].reverse()) {
+      const s = muelle[id];
+      s.pending = {value: on ? 1 : 0, at: reloj + (quieto.matches ? 0 : i++ * SPRING.stagger)};
+    }
+    if (!on) elegir(null);
+    decir();
+    run();
+  };
+  const elegir = (id: string | null) => {
+    if (elegida === id) return;
+    elegida = id;
+    for (const n of nodos) n.el.toggleAttribute('data-on', id !== null && n.piece === id);
+    stage.toggleAttribute('data-focus', id !== null);
+    botones.forEach((b) => b.toggleAttribute('data-on', b.dataset.part === id));
+    stage.setAttribute('aria-valuenow', String(id ? fig.pieces.indexOf(id) + 1 : 0));
+    decir();
+  };
+  const paso = (s: (typeof muelle)[string], dt: number) => {
+    if (s.pending && reloj >= s.pending.at) {
+      s.target = s.pending.value;
+      s.pending = null;
+    }
+    if (quieto.matches) {
+      s.x = s.target;
+      s.v = 0;
+      return s.pending !== null;
+    }
+    for (let i = 0; i < SPRING.substeps; i++) {
+      const h = dt / SPRING.substeps;
+      s.v += ((s.target - s.x) * SPRING.stiffness - s.v * SPRING.damping) * h;
+      s.x += s.v * h;
+    }
+    if (Math.abs(s.target - s.x) < 2e-4 && Math.abs(s.v) < 2e-4) {
+      s.x = s.target;
+      s.v = 0;
+      return s.pending !== null;
+    }
+    return true;
+  };
+  const colocar = () => {
+    for (const n of nodos) {
+      const share = muelle[n.piece].x;
+      const t = share === 0 ? '' : `translate(${(n.shift[0] * share).toFixed(2)} ${(n.shift[1] * share).toFixed(2)})`;
+      if (t !== n.shown) {
+        n.shown = t;
+        if (t) n.el.setAttribute('transform', t);
+        else n.el.removeAttribute('transform');
+      }
+    }
+    const next = nodos.map((_, i) => i).sort((a, b) => nodos[a].key + nodos[a].lift * muelle[nodos[a].piece].x - (nodos[b].key + nodos[b].lift * muelle[nodos[b].piece].x));
+    if (next.some((v, i) => v !== orden[i])) {
+      const frag = document.createDocumentFragment();
+      for (const i of next) frag.append(nodos[i].el);
+      grupo.append(frag);
+      orden = next;
+    }
+  };
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+    last = now;
+    reloj += dt;
+    let vivo = false;
+    for (const id of fig.pieces) vivo = paso(muelle[id], dt) || vivo;
+    colocar();
+    frame = vivo ? requestAnimationFrame(tick) : 0;
+    if (!vivo) last = 0;
+  };
+  const run = () => {
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+
+  stage.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      clearTimeout(leaveTimer);
+      setApart(true);
+    }
+  });
+  stage.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    leaveTimer = window.setTimeout(() => setApart(false), 260);
+  });
+  stage.addEventListener('pointerover', (e) => {
+    if (!apart) return;
+    const it = (e.target as Element).closest?.('.it') as SVGGElement | null;
+    if (it?.dataset.piece) elegir(it.dataset.piece);
+  });
+  stage.addEventListener('click', (e) => {
+    if ((e as PointerEvent).pointerType === 'mouse') return;
+    setApart(!apart);
+  });
+  stage.addEventListener('keydown', (e) => {
+    const i = elegida ? fig.pieces.indexOf(elegida) : -1;
+    if (e.key === 'Enter' || e.key === ' ') setApart(!apart);
+    else if (e.key === 'Escape') setApart(false);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      setApart(true);
+      elegir(fig.pieces[Math.min(fig.pieces.length - 1, i + 1)]);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      if (i <= 0) elegir(null);
+      else elegir(fig.pieces[i - 1]);
+    } else return;
+    e.preventDefault();
+  });
+  for (const b of botones) {
+    b.addEventListener('pointerenter', () => {
+      setApart(true);
+      elegir(b.dataset.part!);
+    });
+    b.addEventListener('focus', () => {
+      setApart(true);
+      elegir(b.dataset.part!);
+    });
+    b.addEventListener('click', () => {
+      setApart(true);
+      elegir(b.dataset.part!);
+    });
+  }
+  partes.addEventListener('pointerleave', () => elegir(null));
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(leaveTimer);
+  };
+};

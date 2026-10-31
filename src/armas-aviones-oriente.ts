@@ -18,7 +18,7 @@
 //   pétalos, IRST, sondas, antenas y el armamento visible típico de cada uno.
 import * as THREE from 'three';
 import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './fusion3d';
 
 export type Arma = {
   nombre: string;

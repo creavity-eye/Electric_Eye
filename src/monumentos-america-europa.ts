@@ -11,7 +11,7 @@
 // internet). Cada función anota la cifra y su incertidumbre: «±» donde la medida es una estimación a partir de
 // planos o fotografías (retranqueos, anchos de alas, alturas de pabellones), sin «±» donde es la cifra oficial.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {azar, lienzo, memo, repetir} from './kit-vehiculos';
 
 // ── Utilidades ───────────────────────────────────────────────────────────────────

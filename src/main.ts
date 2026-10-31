@@ -2649,7 +2649,12 @@ iniciarHistoria({
   colocarArsenal,
 });
 // Pestaña Cadenas (src/cadenas.ts): la plantilla de cadenas de valor monta un proyecto normal y lo abre en el editor.
-iniciarAnatomia();
+// Objects · Anatomy exact: «To the map» opens the railway layer of the piece's country and year in the editor.
+iniciarAnatomia({abrirProyecto: (datos) => {
+  t = 2.5; // the layer has revealed (it fades in over 2 s from second 0)
+  cargarProyecto(normalizar(datos));
+  galeria.mostrar('editor');
+}});
 iniciarCadenas({
   abrirProyecto: (datos, momento) => {
     if (momento != null) t = momento;

@@ -16,7 +16,7 @@
 // y el misil de crucero genérico y el Shahed-136 en src/modelos-reales.ts.
 import * as THREE from 'three';
 import {fundirConRodaje} from './ruedas3d';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type Arma = {

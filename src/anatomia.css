@@ -21,8 +21,15 @@
 .obj-barra button, .obj-barra select { font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
 .obj-barra button[aria-pressed="true"] { background: #3df5ff33; border-color: #3df5ff; }
 .obj-barra .obj-grabar { background: #e5484d; border-color: #e5484d; color: #fff; font-weight: 600; }
+.obj-conjuntos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.obj-conjuntos .obj-etiqueta { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); margin-right: 4px; }
+.obj-conjuntos button { font: inherit; font-size: 13px; padding: 6px 12px; min-height: 36px; border-radius: 99px; border: 1px solid #8884; background: transparent; color: inherit; cursor: pointer; }
+.obj-conjuntos button[aria-pressed="true"] { background: #ff8a2a; border-color: #ff8a2a; color: #111; font-weight: 600; }
+.obj-conjuntos button:focus-visible, .obj-barra button:focus-visible, .obj-barra select:focus-visible { outline: 2px solid #ff8a2a; outline-offset: 2px; }
+.obj-barra button:disabled { opacity: .7; cursor: progress; }
+.obj-barra input[type=range] { min-height: 36px; }
 .obj-desliz { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.obj-lienzo { position: relative; flex: 1; min-height: 480px; display: flex; justify-content: center; align-items: flex-start; }
+.obj-lienzo { position: relative; flex: 1; min-height: 320px; display: flex; justify-content: center; align-items: flex-start; }
 .obj-lienzo canvas { border-radius: 12px; }
 .obj-rotulo { position: absolute; left: 16px; bottom: 16px; font-size: 14px; font-weight: 600; background: #000a; color: #fff; padding: 6px 10px; border-radius: 6px; pointer-events: none; }
 .obj-rotulo:empty { display: none; }
@@ -35,3 +42,5 @@
 .obj-tit { top: 28px; right: 30px; text-transform: uppercase; }
 .obj-pista { bottom: 28px; left: 30px; }
 .obj-dato { bottom: 28px; right: 30px; color: #18181a; }
+.ana-lista-larga { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.ana-lista-larga button { text-align: left; border-radius: 8px; }

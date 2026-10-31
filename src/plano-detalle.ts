@@ -14,7 +14,7 @@
 // render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {toCreasedNormals} from './fusion3d';
 import {crearPiezaDetalle} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
 import {NOMBRES_EN} from './catalogo3d-en';
