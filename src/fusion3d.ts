@@ -15,16 +15,25 @@ export const recordarPartes = (si: boolean) => {
 };
 const cuenta = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position?.count ?? 0);
 const partesDe = (g: THREE.BufferGeometry): number[] => (g.userData?.partes as number[] | undefined) ?? [cuenta(g)];
+/** What each fused part was built as (geometry type and parameters): «Anatomy exact» redraws it as that primitive. */
+export type FuenteParte = {type: string; parameters?: Record<string, unknown>};
+const fuentesDe = (g: THREE.BufferGeometry): FuenteParte[] =>
+  (g.userData?.fuentes as FuenteParte[] | undefined) ?? [{type: g.type, parameters: (g as THREE.BufferGeometry & {parameters?: Record<string, unknown>}).parameters}];
 
 export const mergeGeometries = (gs: THREE.BufferGeometry[], grupos = false) => {
   const r = fundirThree(gs, grupos);
-  if (recordar && r) r.userData.partes = gs.flatMap(partesDe);
+  if (recordar && r) {
+    r.userData.partes = gs.flatMap(partesDe);
+    r.userData.fuentes = gs.flatMap(fuentesDe);
+  }
   return r;
 };
 export const toCreasedNormals = (g: THREE.BufferGeometry, angulo?: number) => {
   const partes = g.userData?.partes;
   const r = pliegueThree(g, angulo);
   if (partes) r.userData.partes = partes;
+  if (g.userData?.fuentes) r.userData.fuentes = g.userData.fuentes;
+  else if (recordar) r.userData.fuentes = fuentesDe(g);
   return r;
 };
 
@@ -55,7 +64,7 @@ export const separarPartes = (m: THREE.Mesh): THREE.Mesh[] => {
     nm.quaternion.copy(m.quaternion);
     nm.scale.copy(m.scale);
     nm.name = m.name;
-    nm.userData = {...m.userData};
+    nm.userData = {...m.userData, fuente: (m.geometry.userData?.fuentes as FuenteParte[] | undefined)?.[out.length]};
     nm.castShadow = m.castShadow;
     nm.receiveShadow = m.receiveShadow;
     out.push(nm);

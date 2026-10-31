@@ -43,7 +43,7 @@ const UI = {
   piezas: ['parts', 'piezas'],
 } as const;
 // Part and assembly names: English keys (railway builder, generic namer) → Spanish.
-const ES: Record<string, string> = {
+export const NOMBRES_ES: Record<string, string> = {
   boiler: 'caldera', firebox: 'hogar', 'chimney & dome': 'chimenea y domo', cab: 'cabina', frame: 'bastidor', 'driving wheels': 'ruedas motrices',
   'carrying wheels': 'ruedas portadoras', 'rods & valve gear': 'bielas y distribución', tender: 'ténder', bogies: 'bogies', pantograph: 'pantógrafo',
   body: 'caja', structure: 'estructura', fitting: 'accesorio', 'tender wheel spoke': 'radio de rueda del ténder', 'tender wheel': 'rueda del ténder',
@@ -55,7 +55,7 @@ const ES: Record<string, string> = {
   rivet: 'remache', 'boiler band': 'aro de la caldera', 'boiler barrel': 'cuerpo de la caldera', dome: 'domo', 'firebox crown': 'cielo del hogar',
   cylinder: 'cilindro', 'connecting rod': 'biela', 'steam pipe': 'tubo de vapor', axle: 'eje', 'safety valve': 'válvula de seguridad',
   'frame member': 'larguero', 'frame plate': 'chapa del bastidor', smokebox: 'caja de humos', 'running board': 'estribo', 'boiler cladding': 'forro de la caldera',
-  'running gear': 'tren de rodaje', 'road wheel': 'rueda de rodadura', 'track & suspension': 'oruga y suspensión', 'main gun': 'cañón principal',
+  'road wheels': 'ruedas de rodadura', 'tracks & suspension': 'orugas y suspensión', 'running gear': 'tren de rodaje', 'road wheel': 'rueda de rodadura', 'track & suspension': 'oruga y suspensión', 'main gun': 'cañón principal',
   'gun barrel': 'tubo del cañón', turret: 'torre', 'turret armour': 'blindaje de la torre', 'sight & hatch': 'visor y escotilla', hull: 'casco',
   'hull plate': 'chapa del casco', 'hull fitting': 'accesorio del casco', wings: 'alas', wing: 'ala', tail: 'cola', fin: 'deriva', tailplane: 'estabilizador',
   fuselage: 'fuselaje', 'fuselage panel': 'panel del fuselaje', systems: 'sistemas', detail: 'detalle', rotor: 'rotor', 'rotor blade': 'pala del rotor',
@@ -65,7 +65,7 @@ const ES: Record<string, string> = {
 };
 const es = () => idiomaActual() === 'es';
 const tx = (k: keyof typeof UI) => UI[k][es() ? 1 : 0];
-const nom = (k: string) => (es() ? ES[k] ?? CONJUNTOS_ES[k] ?? k : k);
+const nom = (k: string) => (es() ? NOMBRES_ES[k] ?? CONJUNTOS_ES[k] ?? k : k);
 
 /** Names a part of a non-railway piece by its shape and place in the object (local frame of the piece, Z up). */
 const nombreGenerico = (tipo: string, p: THREE.Box3, o: THREE.Box3): [string, string] => {

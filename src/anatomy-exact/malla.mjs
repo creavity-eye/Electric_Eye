@@ -139,3 +139,70 @@ export const sectionRing = ([, w, h, z0, n], steps) =>
   });
 
 export { cross3 };
+
+/**
+ * Joins triangles that share an edge and lie in one plane into one polygon (a box side, a flat deck), so a hand-made
+ * mesh is drawn with its real faces and not its triangulation. A group whose border is not one simple loop stays as
+ * its triangles.
+ */
+export function mergeCoplanar(tris) {
+  const n = tris.length;
+  const nor = tris.map((t) => normalOf(t));
+  const parent = tris.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const byEdge = new Map();
+  tris.forEach((t, i) =>
+    t.forEach((p, j) => {
+      const a = keyOf(p);
+      const b = keyOf(t[(j + 1) % 3]);
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      const other = byEdge.get(key);
+      if (other === undefined) byEdge.set(key, i);
+      else if (dot3(nor[i], nor[other]) > 0.9999 && Math.abs(dot3(nor[i], sub3(t[0], tris[other][0]))) < 0.05) parent[find(i)] = find(other);
+    }),
+  );
+  const groups = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(i);
+  }
+  const out = [];
+  for (const idx of groups.values()) {
+    if (idx.length === 1) {
+      out.push({ pts: tris[idx[0]], n: nor[idx[0]] });
+      continue;
+    }
+    // Directed border edges: those whose reverse is not in the group.
+    const dir = new Map();
+    const pt = new Map();
+    for (const i of idx)
+      tris[i].forEach((p, j) => {
+        const q = tris[i][(j + 1) % 3];
+        const a = keyOf(p);
+        const b = keyOf(q);
+        pt.set(a, p);
+        pt.set(b, q);
+        dir.set(`${a}>${b}`, [a, b]);
+      });
+    const next = new Map();
+    let ok = true;
+    for (const [k, [a, b]] of dir) {
+      if (dir.has(`${b}>${a}`)) continue;
+      if (next.has(a)) ok = false;
+      next.set(a, b);
+    }
+    const start = next.keys().next().value;
+    const loop = [];
+    let cur = start;
+    for (let guard = 0; ok && guard <= next.size; guard++) {
+      loop.push(pt.get(cur));
+      cur = next.get(cur);
+      if (cur === start) break;
+      if (cur === undefined) ok = false;
+    }
+    if (!ok || cur !== start || loop.length !== next.size || loop.length < 3) for (const i of idx) out.push({ pts: tris[i], n: nor[i] });
+    else out.push({ pts: loop, n: nor[idx[0]] });
+  }
+  return out;
+}

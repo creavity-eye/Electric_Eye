@@ -246,6 +246,24 @@ function partOf(prim, P, bend) {
       }
       return parts;
     }
+    case "malla": {
+      // A part that is no kit primitive (lathe profile, extrusion, hand-made mesh): its own triangles as flat faces.
+      const t = f.tris;
+      const tris = [];
+      for (let i = 0; i + 8 < t.length; i += 9) {
+        const pts = [0, 3, 6].map((o) => bend.point(apply(m, [t[i + o], t[i + o + 1], t[i + o + 2]])));
+        if (len3(G.cross3(sub3(pts[1], pts[0]), sub3(pts[2], pts[0]))) < 1e-4) continue;
+        tris.push(pts);
+      }
+      const faces = M.mergeCoplanar(tris).map((q) => (f.dos ? { ...q, two: true } : q));
+      if (!faces.length) return null;
+      const paths = M.meshOf(faces, P, { sharp: Math.cos(0.5) })();
+      if (!paths) return null;
+      const all = faces.flatMap((q) => q.pts);
+      const lo = [0, 1, 2].map((a) => Math.min(...all.map((p) => p[a])));
+      const hi = [0, 1, 2].map((a) => Math.max(...all.map((p) => p[a])));
+      return { center: mul3(add3(lo, hi), 0.5), size: Math.min(...sub3(hi, lo)), solids: [{ paths, shape: A.box(lo, hi) }] };
+    }
     case "poliedro": {
       const faces = f.caras.map((c) => ({ pts: c.map((q) => bend.point(apply(m, q))) }));
       const pts = faces.flatMap((q) => q.pts);
@@ -287,7 +305,12 @@ const assemblyOf = (prim) => {
 };
 
 /** The corners of a primitive's local bounds, in world cm: what it occupies, for the plinth and the camera fit. */
+const reachMemo = new WeakMap();
 const reachOf = (prim) => {
+  if (!reachMemo.has(prim)) reachMemo.set(prim, reachRaw(prim));
+  return reachMemo.get(prim);
+};
+const reachRaw = (prim) => {
   const f = prim.forma;
   const box = (lo, hi) => {
     const out = [];
@@ -312,6 +335,14 @@ const reachOf = (prim) => {
     case "casco": return f.secciones.flatMap(([y, w, h, z0]) => [apply(prim.m, [-w, y, z0]), apply(prim.m, [w, y, z0 + h])]);
     case "rejilla": return f.filas.flat().map((q) => apply(prim.m, q));
     case "poliedro": return f.caras.flat().map((q) => apply(prim.m, q));
+    case "malla": {
+      // Its bounds (8 corners): enough for the fit and the plinth, and a large mesh stays cheap.
+      const lo = [Infinity, Infinity, Infinity];
+      const hi = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i + 2 < f.tris.length; i += 3)
+        for (let a = 0; a < 3; a++) (lo[a] = Math.min(lo[a], f.tris[i + a])), (hi[a] = Math.max(hi[a], f.tris[i + a]));
+      return box(lo, hi);
+    }
     case "rueda": {
       const [x, y, z] = f.c, r = f.r * 1.07;
       return [[x - f.ancho, y - r, z - r], [x + f.ancho, y + r, z + r]].map(cm);
@@ -393,7 +424,7 @@ function plinthOf(prims, lo, hi, P) {
 }
 
 /** Primitive kinds the converter redraws exactly; anything else falls back to its bounding box. */
-export const EXACT_KINDS = ["extruido", "casco", "rejilla", "poliedro", "BoxGeometry", "CylinderGeometry", "torno", "barra", "rueda", "anillo", "sector", "TorusGeometry", "SphereGeometry"];
+export const EXACT_KINDS = ["malla", "extruido", "casco", "rejilla", "poliedro", "BoxGeometry", "CylinderGeometry", "torno", "barra", "rueda", "anillo", "sector", "TorusGeometry", "SphereGeometry"];
 export const approximatedIn = (rec) => rec.prims.filter((p) => !(p.forma.tipo === "rejilla" && p.mat === "hierba")).filter((p) => !EXACT_KINDS.includes(p.forma.tipo)).length;
 
 export const SPRING = { stagger: 0.05, stiffness: 64, damping: 14.2, substeps: 4 };
@@ -422,7 +453,12 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     centreOf.set(id, mul3(pts.reduce(add3, [0, 0, 0]), 1 / pts.length));
   }
   // An assembly built in left/right pairs (wheels, rods, side frames: no part on the centreline) also opens sideways.
-  const xOf = (prim) => (prim.forma.tipo === "rueda" ? prim.forma.c[0] * U : prim.forma.tipo === "barra" ? ((prim.forma.a[0] + prim.forma.b[0]) / 2) * U : ["extruido", "casco", "rejilla", "poliedro"].includes(prim.forma.tipo) ? (() => { const r = reachOf(prim).map(bend.point); return r.reduce((t, p) => t + p[0], 0) / r.length; })() : apply(prim.m, [0, 0, 0])[0]);
+  const xMemo = new Map();
+  const xOf = (prim) => {
+    if (!xMemo.has(prim)) xMemo.set(prim, xRaw(prim));
+    return xMemo.get(prim);
+  };
+  const xRaw = (prim) => (prim.forma.tipo === "rueda" ? prim.forma.c[0] * U : prim.forma.tipo === "barra" ? ((prim.forma.a[0] + prim.forma.b[0]) / 2) * U : ["malla", "extruido", "casco", "rejilla", "poliedro"].includes(prim.forma.tipo) ? (() => { const r = reachOf(prim).map(bend.point); return r.reduce((t, p) => t + p[0], 0) / r.length; })() : apply(prim.m, [0, 0, 0])[0]);
   const paired = new Set(pieces.filter((id) => prims.filter((p) => assemblyOf(p) === id).every((p) => Math.abs(xOf(p) - mid[0]) > span[0] * 0.12)));
   const ranks = new Map(pieces.map((id) => [id, centreOf.get(id)[2]]));
   const byHeight = [...pieces].sort((a, b) => ranks.get(a) - ranks.get(b));

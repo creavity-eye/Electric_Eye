@@ -7,19 +7,43 @@ import {buildFigure, SPRING, type Figure} from './figura.mjs';
 import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
 import type {Proyecto} from '../proyecto';
 import {idiomaActual} from '../i18n';
+import {CATALOGO_EXACTO, grabarCatalogo, LARGO_REAL, piezaCatalogo} from './catalogo';
+import {NOMBRES_ES} from '../objetos3d';
+
+/** Catalogue pieces (not railway) carry this prefix in the list: `cat:tanque`. */
+const CAT = 'cat:';
+const esCat = (clave: string) => clave.startsWith(CAT);
+/** What the card says about a piece: names, size as modelled, years and where the measurements come from. */
+type Ficha = {nombre: string; nombre_en: string; metros?: [number, number, number]; periodo?: [number, number]; url?: string; fuente?: string; largo?: number};
+const fichaDe = (clave: string): Ficha => {
+  if (!esCat(clave)) {
+    const p = FERROCARRILES_HISTORICOS[clave];
+    return {nombre: p.nombre, nombre_en: p.nombre_en, metros: p.metros, periodo: p.periodo, url: p.url_fuente};
+  }
+  const k = clave.slice(CAT.length);
+  const p = piezaCatalogo(k)!;
+  return {nombre: p.nombre, nombre_en: p.nombre_en ?? p.nombre, metros: p.metros, fuente: p.fuente,
+    ...(LARGO_REAL[k] && !p.metros ? {largo: LARGO_REAL[k]} : {})};
+};
+/** Label of a piece in the list. */
+export const etiquetaExacta = (clave: string) => {
+  const f = fichaDe(clave);
+  return en() ? f.nombre_en : f.nombre;
+};
 
 const en = () => idiomaActual() === 'en';
 const L = (ing: string, es: string) => (en() ? ing : es);
 /** Spanish names of the assemblies (the builder names them in English). */
-const nombreConjunto = (id: string) => (en() ? id : CONJUNTOS_ES[id] ?? id);
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const nombreConjunto = (id: string) => mayuscula(en() ? id : CONJUNTOS_ES[id] ?? NOMBRES_ES[id] ?? id);
 
 const cache = new Map<string, Figure>();
 const figuraDe = (clave: string) => {
   let f = cache.get(clave);
   if (!f) {
-    const rec = grabarPrimitivas(clave);
-    if (!rec) throw new Error(`No railway piece ${clave}`);
-    f = buildFigure(rec, {label: FERROCARRILES_HISTORICOS[clave].nombre_en});
+    const rec = esCat(clave) ? grabarCatalogo(clave.slice(CAT.length)) : grabarPrimitivas(clave);
+    if (!rec) throw new Error(`No piece ${clave}`);
+    f = buildFigure(rec, {label: fichaDe(clave).nombre_en});
     cache.set(clave, f);
     console.info(`[anatomy exact] ${clave}: ${f.items.length} items, parts ${Math.round(f.buildMs)} ms, depth settle ${Math.round(f.settleMs)} ms`);
   }
@@ -36,7 +60,8 @@ const NO_EXACTAS = new Set<string>();
 export const PIEZAS_EXACTAS = (() => {
   const claves = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => !NO_EXACTAS.has(c));
   const primero = ['loco-rocket-1829', 'loco-general-1855'];
-  return [...primero, ...claves.filter((c) => !primero.includes(c))];
+  // Then the catalogue pieces chosen for MacroWise topics (src/anatomy-exact/catalogo.ts), then the rest of the railway.
+  return [...primero, ...CATALOGO_EXACTO.map((k) => CAT + k), ...claves.filter((c) => !primero.includes(c))];
 })();
 export const PIEZAS_NO_EXACTAS = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => NO_EXACTAS.has(c)).length;
 
@@ -44,10 +69,11 @@ const metros = (m: number) => `${m.toLocaleString(en() ? 'en-US' : 'es-ES', {max
 
 /** Draws the figure for `clave` into `host` and wires it up. Returns a cleanup function. */
 export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void) => {
-  const pieza = FERROCARRILES_HISTORICOS[clave];
+  const pieza = fichaDe(clave);
   const fig = figuraDe(clave);
   const nombre = en() ? pieza.nombre_en : pieza.nombre;
-  const reposo = L(`${metros(pieza.metros[0])} long · assembled`, `${metros(pieza.metros[0])} de largo · montada`);
+  const largo = pieza.metros ? Math.max(...pieza.metros) : pieza.largo;
+  const reposo = largo ? L(`${metros(largo)} long · assembled`, `${metros(largo)} de largo · montada`) : L('assembled', 'montada');
   const separada = L(`apart · ${fig.pieces.length} assemblies`, `despiezada · ${fig.pieces.length} conjuntos`);
   const narrow = matchMedia('(hover: none)');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -105,20 +131,30 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
   });
   const cap = document.createElement('span');
   cap.className = 'iso-caption';
-  const [Lm, W, H] = pieza.metros;
-  const fin = pieza.periodo[1] === 9999 ? L('–today', '–hoy') : pieza.periodo[1] !== pieza.periodo[0] ? `–${pieza.periodo[1]}` : '';
-  cap.append(L(`${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} as modelled (${pieza.periodo[0]}${fin}). Every solid is one primitive of the 3D model, redrawn with the Anatomy kit; assemblies named by the model. Measurements: `,
-    `${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} tal como está modelada (${pieza.periodo[0]}${fin}). Cada sólido es una primitiva del modelo 3D, redibujada con el kit Anatomy; conjuntos nombrados por el modelo. Medidas: `));
-  const a = document.createElement('a');
-  a.href = pieza.url_fuente;
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.textContent = new URL(pieza.url_fuente).hostname.replace(/^www\./, '');
-  cap.append(a, '.');
+  if (pieza.metros && pieza.periodo) {
+    const [Lm, W, H] = pieza.metros;
+    const fin = pieza.periodo[1] === 9999 ? L('–today', '–hoy') : pieza.periodo[1] !== pieza.periodo[0] ? `–${pieza.periodo[1]}` : '';
+    cap.append(L(`${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} as modelled (${pieza.periodo[0]}${fin}). Every solid is one primitive of the 3D model, redrawn with the Anatomy kit; assemblies named by the model. Measurements: `,
+      `${nombre}: ${metros(Lm)} × ${metros(W)} × ${metros(H)} tal como está modelada (${pieza.periodo[0]}${fin}). Cada sólido es una primitiva del modelo 3D, redibujada con el kit Anatomy; conjuntos nombrados por el modelo. Medidas: `));
+  } else {
+    // Catalogue piece: its primitives as the 3D catalogue builds it, at the size the catalogue gives.
+    const tam = pieza.metros ? pieza.metros.map(metros).join(' × ') : largo ? L(`${metros(largo)} long`, `${metros(largo)} de largo`) : '';
+    cap.append(L(`${nombre}${tam ? `: ${tam}` : ''} as modelled in the 3D catalogue. Boxes, cylinders, spheres and rings are drawn as the kit's own solids at their true size; every other part (lathe profiles, extrusions, hull meshes) with its own faces. Assemblies as named by the Objects viewer.`,
+      `${nombre}${tam ? `: ${tam}` : ''} tal como está modelado en el catálogo 3D. Cajas, cilindros, esferas y anillos se dibujan como sólidos del kit a su tamaño real; el resto de partes (perfiles torneados, extrusiones, mallas del casco), con sus propias caras. Conjuntos como los nombra el visor de Objetos.`));
+    if (pieza.fuente) cap.append(L(` Source: ${pieza.fuente}.`, ` Fuente: ${pieza.fuente}.`));
+  }
+  if (pieza.url) {
+    const a = document.createElement('a');
+    a.href = pieza.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = new URL(pieza.url).hostname.replace(/^www\./, '');
+    cap.append(a, '.');
+  }
   if (fig.approximated) cap.append(L(` ${fig.approximated} part(s) are not kit primitives and are drawn as their bounding box.`, ` ${fig.approximated} pieza(s) no son primitivas del kit y se dibujan como su caja envolvente.`));
   legend.append(partes, cap);
   // «To the map»: only when a railway layer really covers this piece's country and year (src/anatomy-exact/al-mapa.ts).
-  if (alMapa)
+  if (alMapa && !esCat(clave))
     void enlaceAlMapa(clave).then((enlace) => {
       if (!enlace || !root.isConnected) return;
       const fila = document.createElement('span');
