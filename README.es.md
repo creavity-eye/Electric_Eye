@@ -187,7 +187,7 @@ fotograma.
 
 <p align="center"><img src="docs/img/catalogo-3d-giro.gif" alt="Giro de piezas del catálogo 3D: F-35, Kheibar Shekan, Merkava, Fujian, Su-57 y Torre Eiffel" width="100%"></p>
 
-**547 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
+**662 piezas 3D** en un solo catálogo (`src/catalogo3d.ts`), el mismo para el editor, el render y el chat: aviones,
 helicópteros, drones, blindados, buques, submarinos, misiles, lanzadores y defensas antiaéreas de cada país, monumentos en su posición real,
 energía, transporte, ciudad y un kit urbano completo. Todas se construyen en el navegador a partir de las medidas
 públicas de cada clase, y las militares llevan la pintura del país que las usa: camuflaje, escarapelas y bandera. El
@@ -196,13 +196,16 @@ cuadro completo, con país de origen, usuarios y medidas reales de cada pieza, e
 
 | Familia | Piezas | | Familia | Piezas |
 |---|---:|---|---|---:|
-| Aviones | 32 | | Monumentos | 140 |
-| Helicópteros y drones | 24 | | Kit urbano | 49 |
-| Blindados y carros | 68 | | Energía e infraestructura | 16 |
-| Buques y submarinos | 69 | | Transporte y mercantes | 17 |
-| Misiles y lanzadores | 73 | | Ciudad, tecnología y espacio | 23 |
-| Defensa antiaérea | 24 | | Genéricas (color del bando) | 12 |
-| | | | **Total** | **547** |
+| Aviones | 38 | | Ejércitos y estandartes de época | 30 |
+| Helicópteros | 16 | | Ferrocarriles históricos | 35 |
+| Drones | 17 | | Genéricas (color del bando) | 12 |
+| Blindados y carros | 79 | | Mercantes, energía y transporte | 33 |
+| Buques | 53 | | Ciudad, tecnología y espacio | 23 |
+| Submarinos | 25 | | Kit urbano | 49 |
+| Lanzadores de misiles | 27 | | Monumentos | 60 |
+| Misiles | 50 | | Un icono por ciudad | 80 |
+| Defensa antiaérea | 32 | | Objetos técnicos | 3 |
+| | | | **Total** | **662** |
 
 Todas se han probado una a una en el editor real: que se construyan sin errores, que su tamaño en el mapa siga a sus
 metros, que la pintura cambie con el país y que los rotores giren
@@ -637,6 +640,82 @@ mobiliario, equipamientos y tráfico ligero.
 </tr>
 </table>
 
+## Objetos: despieza cualquier pieza
+
+La pestaña **Objetos** convierte cualquier pieza en un explicativo: despiézala, mírala en rayos X, nombra sus partes y
+graba el vídeo. Tiene tres modos.
+
+- **Catálogo 3D**: cualquiera de las 662 piezas en despiece (deslizador o *Despiezar*), con **rayos X**, estilo de
+  línea y un botón por **conjunto** con su número de partes; al pulsar una parte o un conjunto se ilumina y se nombra.
+  **Grabar vídeo** en 16:9 o 9:16 (WebM, en Descargas). Los conjuntos llevan los nombres reales de cada sistema,
+  comprobados en fuentes públicas: el M1A2 Abrams (faldones TUSK, cubierta del motor AGT1500, cañón M256 de 120 mm,
+  CITV…), el F-16 Block 70, el Arleigh Burke, el F-35, el Patriot (lanzador M903 y radar AN/MPQ-65), la Cúpula de
+  Hierro (lanzador y radar EL/M-2084), el USS Gerald R. Ford y Starship + Super Heavy (con sus motores Raptor), en
+  español e inglés.
+- **Anatomía exacta**: las 35 piezas de ferrocarriles históricos, los 3 objetos técnicos y Starship + Super Heavy, el
+  Abrams, el F-16 y el Arleigh Burke redibujados como figuras isométricas de verdad: cada primitiva del modelo 3D pasa a
+  ser un sólido del kit Anatomy a su tamaño real. Al pasar el ratón se despieza, las flechas van conjunto a conjunto y
+  Escape la vuelve a montar; *Al mapa* lleva la pieza a un proyecto.
+- **Figuras Anatomy**: figuras ya hechas (motor Raptor 2 en su banco de pruebas, ordenador de sobremesa, máquina
+  recreativa, cubeta de ondas, reloj comparador, pulsador) en **13 estilos**: Original, Plano técnico, Noche Caspian,
+  Atlas sepia, Neón tech, Industrial acero, Editorial, Rayos X, Militar oliva, Energía nuclear, Grabado a tinta, Marca
+  MacroWise y Pastel.
+
+**Objetos técnicos** (familia nueva): la **vasija de presión de un PWR** (Westinghouse, 4 lazos) en corte, la tarjeta
+gráfica **GeForce RTX 2080** (GPU TU104) y el humanoide **Tesla Optimus Gen 2**, en esquema. Las cifras están comprobadas
+en NRC, MIT, NVIDIA y otras fuentes citadas; lo que sale de proporciones de fotos se indica.
+
+> **Crédito.** *Anatomía exacta* y *Figuras Anatomy* están hechas con el **kit Anatomy** de
+> [wheresryan22](https://github.com/wheresryan22/anatomy) (licencia MIT), copiado sin cambios en
+> [src/anatomy-kit](src/anatomy-kit) con su [licencia](src/anatomy-kit/LICENSE).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/objetos-catalogo-3d.jpg" alt="Pestaña Objetos, modo Catálogo 3D: la Rocket de Stephenson con sus conjuntos y el botón Grabar vídeo"></td>
+<td width="50%"><img src="docs/img/objetos-vasija-pwr.jpg" alt="Anatomía exacta: vasija de un PWR despiezada en sus 11 conjuntos"></td>
+</tr>
+<tr>
+<td align="center"><sub>Catálogo 3D: conjuntos, rayos X y grabación</sub></td>
+<td align="center"><sub>Anatomía exacta: vasija PWR despiezada, 11 conjuntos con nombre</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/objetos-abrams-conjuntos.jpg" alt="Anatomía exacta: M1A2 Abrams con los nombres reales de sus 15 conjuntos"></td>
+<td width="50%"><img src="docs/img/objetos-anatomy-figuras.jpg" alt="Figuras Anatomy: motor Raptor 2 en su banco con los 13 estilos"></td>
+</tr>
+<tr>
+<td align="center"><sub>El Abrams con los nombres reales de sus conjuntos</sub></td>
+<td align="center"><sub>Figuras Anatomy en 13 estilos</sub></td>
+</tr>
+</table>
+
+## Ferrocarriles e internet: lo nuevo
+
+- **Chile y el Transiberiano por tramos** (capa abierta, discontinua): cuatro líneas chilenas fechadas por Wikidata
+  (Tacna–Arica 1856, Arica–La Paz 1913, Longitudinal Norte 1914, Rucapequén–Concepción 1916) y el Transiberiano cortado
+  en tramos fechados desde Omsk–Obi (1895) hacia el este, con año de primer tráfico y de servicio permanente (tabla de
+  construcción de Wikipedia en ruso, CC BY-SA 4.0; trazado de OpenStreetMap, ODbL).
+- **Canadá 1836–1990**: 1418 tramos con año de construcción *y* de abandono, de *Historical Canadian Railroads*
+  (Cartography Office, Universidad de Toronto; Borealis, DOI [10.5683/SP2/UCCFVQ](https://doi.org/10.5683/SP2/UCCFVQ)).
+  > ⚠️ **Licencia no comercial.** Esta capa es **CC BY-NC-SA 4.0**: no la uses en vídeos comerciales o monetizados sin
+  > permiso de la Universidad de Toronto, y comparte lo derivado con la misma licencia. El panel muestra el aviso
+  > *Licencia no comercial (NC)* bajo el título de la capa y el crédito del vídeo nombra fuente y licencia. Es la única
+  > fuente NC del proyecto, como excepción documentada; cualquier otra fuente NC/ND sigue bloqueada.
+- **Internet, parte B**: nodos de ARPANET 1974–1977 (mapas de BBN, figs. 12–15: 20 nodos nuevos y bajas fechadas),
+  enlaces lógicos de diciembre de 1969 y junio de 1970 (figs. 5–6, solo los que se leen sin duda) y **11 cables de fibra
+  fuera del Atlántico** con año y fuente: TPC-5CN, FLAG, Southern Cross, SEA-ME-WE 3, 4 y 5, APCN 2, Unity, FASTER,
+  AAE-1 y 2Africa. Los huecos se listan en el panel ([docs/internet/FUENTES.md](docs/internet/FUENTES.md)).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/ferrocarriles-canada-1915.jpg" alt="Ferrocarriles de Canadá en 1915 con el crédito CC BY-NC-SA 4.0 abajo"></td>
+<td width="50%"><img src="docs/img/internet-arpanet-1975.jpg" alt="ARPANET en 1975 sobre Estados Unidos con la leyenda Red en 1975"></td>
+</tr>
+<tr>
+<td align="center"><sub>Canadá en 1915 (U. de Toronto, <b>CC BY-NC-SA 4.0, no comercial</b>)</sub></td>
+<td align="center"><sub>ARPANET en 1975, nodos de BBN</sub></td>
+</tr>
+</table>
+
 ## Un equipo de agentes detrás de cada pieza
 
 El chat es el **director** y coordina a cuatro agentes: 🎬 **guionista** (escaleta: qué se ve, cuándo y por qué),
@@ -662,7 +741,7 @@ Más en [docs/AGENTES.md](docs/AGENTES.md).
 | 🔎 **Foco y rótulos estables** | Nombres fijos por plano y con fundido, dentro de su país (o abreviados), fuera de la franja desenfocada y de la zona de botones del Reel; solo las capitales de la historia. |
 | 🕰️ **Épocas** | Fronteras y nombres de 3000 a. C. a 1994 (46 instantáneas, estilo grabado antes de 1900, «fronteras aproximadas»), con fundido entre años; rótulo de fecha, leyenda de bandos y etalonaje de archivo. |
 | 🟥🟦 **Colores de bloque** | Comunistas en carmesí y Occidente en azul, tres tonos cada uno; el cambio de color se funde sin destello. |
-| 🧊 **Piezas en 3D** | Fichas, peanas y [652 piezas](docs/CATALOGO-3D.md) con las medidas de sus clases reales y la pintura de cada país, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
+| 🧊 **Piezas en 3D** | Fichas, peanas y [662 piezas](docs/CATALOGO-3D.md) con las medidas de sus clases reales y la pintura de cada país, con luz y sombra. Los aviones, drones y misiles vuelan por su ruta orientados al rumbo. |
 | 🏙️ **Ciudades** | 100 ciudades: plano de calles 2D de OpenStreetMap, ciudad 3D con sus monumentos y kit urbano a pie de calle. |
 | 🎥 **Cámara de documental** | Planos encadenados (establecer, acercar, órbita, deriva, seguir ruta, alejar) con límites de velocidad y trayectoria continua; nunca se queda muerta. |
 | ⚔️ **Conflicto** | Países por bando, frentes que barren un país o avanzan con datos reales (DeepStateMap), territorios en disputa reales, flechas de ataque en 3D, objetivos que laten, radares, tramas de zonas en disputa o con guerrilla, foco que oscurece el resto. |
@@ -794,7 +873,7 @@ flowchart LR
 | `servidor/render.mjs` | Render en segundo plano con la tarjeta gráfica (y borradores) |
 | `src/galeria.ts` | Pestañas Escenarios, Editor y Renders; lee `public/escenarios/indice.json` |
 | `src/modelos3d.ts` | Piezas 3D (Three.js en una capa de MapLibre) |
-| `src/catalogo3d.ts` | Catálogo 3D único (652 piezas): nombres, países, medidas; lo copian `servidor/catalogo3d.json` y [docs/CATALOGO-3D.md](docs/CATALOGO-3D.md) |
+| `src/catalogo3d.ts` | Catálogo 3D único (662 piezas): nombres, países, medidas; lo copian `servidor/catalogo3d.json` y [docs/CATALOGO-3D.md](docs/CATALOGO-3D.md) |
 | `src/capas.ts` | Proyecto → capas del mapa (países, frentes, rutas, tráfico, tramas, foco) |
 | `src/camara.ts` | Trayectoria de cámara continua (Hermite monótona) |
 | `src/estilos.ts` | Estilos de mapa y paletas medidas |
@@ -808,7 +887,7 @@ flowchart LR
 - [Equipo de agentes](docs/AGENTES.md): quién hace qué y cómo se evalúa cada pieza.
 - [Reproducibilidad](docs/REPRODUCIBILIDAD.md): mismo resultado en otro ordenador.
 - [Guía de dirección](servidor/guia-de-direccion.md): todos los elementos y sus campos.
-- [Catálogo 3D](docs/CATALOGO-3D.md): las 652 piezas con país de origen, usuarios y medidas reales.
+- [Catálogo 3D](docs/CATALOGO-3D.md): las 662 piezas con país de origen, usuarios y medidas reales.
 - [Ficha técnica de la referencia](referencias/caspian-report-ficha.md): la ingeniería inversa del estilo Atlas.
 - [Uso avanzado](docs/USO-AVANZADO.md): instalación a mano, conectar la app de Claude, edición a mano, atajos.
 - [Créditos y licencias](docs/CREDITOS.md) · [Cómo contribuir](CONTRIBUTING.md) · [Historial de cambios](CHANGELOG.md)

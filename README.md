@@ -13,7 +13,7 @@ Describe the story you want to tell. Claude builds the 3D map, reviews it frame 
 ![MIT licence](https://img.shields.io/badge/licence-MIT-6b5b4b)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-Edge%20or%20Chrome-8c5a3c)
 ![MapLibre + Three.js](https://img.shields.io/badge/MapLibre%20%2B%20Three.js-3D-5c844e)
-![3D catalogue](https://img.shields.io/badge/3D%20catalogue-652%20pieces-8c5a3c)
+![3D catalogue](https://img.shields.io/badge/3D%20catalogue-662%20pieces-8c5a3c)
 ![Directed by Claude](https://img.shields.io/badge/directed%20by-Claude%20%2B%20MCP-cb8c5b)
 
 <img src="docs/img/iran.gif" alt="Animated map: Iran in focus, missiles and drones flying towards Israel as 3D units" width="100%">
@@ -37,7 +37,7 @@ The interface is bilingual (ES / EN), and the language of the video is chosen se
 
 - [Feature tour](#feature-tour)
   - [Animated atlas maps](#animated-atlas-maps) · [Scenarios home](#scenarios-home) · [History](#history-eras-battles-and-armies)
-  - [Supply chains](#supply-chains) · [Historic railways](#historic-railways-18042026) · [Internet](#internet-18502026) · [3D catalogue](#3d-catalogue)
+  - [Supply chains](#supply-chains) · [Historic railways](#historic-railways-18042026) · [Internet](#internet-18502026) · [3D catalogue](#3d-catalogue) · [Objects](#objects-take-any-piece-apart)
   - [Cities](#cities) · [Video output](#video-output) · [Claude chat and MCP tools](#claude-chat-and-mcp-tools)
   - [Quality gate](#quality-gate) · [Data you can trust](#data-you-can-trust)
 - [Quick start](#quick-start) · [Example prompts](#example-prompts) · [Architecture](#architecture)
@@ -200,6 +200,17 @@ dated source are listed in the panel as visible gaps.
 - **28 period 3D pieces** (1804–2026), each with its period, measurements and a cited visual reference (museum or
   Wikimedia Commons).
 - Two scenarios: *The birth of the railway 1804–1846* and *The railway from 1825 to today*, in 16:9 and 9:16, ES/EN.
+- **Chile and the Trans-Siberian, section by section** (dashed, open layer): four Chilean lines dated by Wikidata
+  (Tacna–Arica 1856, Arica–La Paz 1913, Longitudinal Norte 1914, Rucapequén–Concepción 1916) and the Trans-Siberian
+  cut into dated sections from Omsk–Ob (1895) eastwards, each with its first-traffic and permanent-service year
+  (Russian Wikipedia construction table, CC BY-SA 4.0; OpenStreetMap route, ODbL).
+- **Canada 1836–1990**: 1,418 dated segments with construction *and* abandonment year, from the University of Toronto
+  Cartography Office's *Historical Canadian Railroads* (Borealis, DOI
+  [10.5683/SP2/UCCFVQ](https://doi.org/10.5683/SP2/UCCFVQ)).
+  > ⚠️ **Non-commercial licence.** This layer is **CC BY-NC-SA 4.0**: do not use it in commercial or monetised videos
+  > without permission from the University of Toronto, and share derivatives under the same licence. The panel shows
+  > a *Non-commercial licence (NC)* warning under the layer title and the video credit names the source and licence.
+  > It is the only NC source in the project, added as a documented exception; every other NC/ND source stays blocked.
 - Where no free, dated GIS exists (e.g. German states and France before 1846), lines are **not drawn**; the gaps are
   listed in [docs/ferrocarriles/FUENTES.md](docs/ferrocarriles/FUENTES.md).
 
@@ -216,34 +227,48 @@ dated source are listed in the panel as visible gaps.
 <td colspan="2"><img src="docs/img/ferrocarriles-detalle-antes-despues.jpg" alt="Railway 3D pieces before and after the detail pass, each next to its reference photo"></td>
 </tr>
 <tr><td colspan="2" align="center"><sub>3D locomotives and trains 1851–2026 next to their reference photos</sub></td></tr>
+<tr>
+<td colspan="2"><img src="docs/img/ferrocarriles-canada-1915.jpg" alt="Canada's railways in 1915 from the University of Toronto dataset, with the CC BY-NC-SA 4.0 credit at the bottom"></td>
+</tr>
+<tr><td colspan="2" align="center"><sub>Canada in 1915 (University of Toronto, <b>CC BY-NC-SA 4.0, non-commercial</b>): the credit line goes into the video</sub></td></tr>
 </table>
 
 ### Internet 1850–2026
 
 **Internet layers** (Editor → Thematic layers), with the same year slider: submarine telegraph trunk cables 1851–1903,
-ARPANET nodes 1969–1977 (from BBN's *ARPANET Completion Report*, public domain) and submarine fibre 1988–2025 (Atlantic plus 11 Pacific, Asian, Indian Ocean and African trunk cables), each
-dated and cited, with year labels on the main cables and a legend in the video (*Network in 1902*). Cable routes are
-schematic arcs between landing points. Fibre outside the Atlantic, ARPANET after 1973 and data centres are listed as
-gaps.
+ARPANET 1969–1977 and submarine fibre 1988–2025, each dated and cited, with year labels on the main cables and a
+legend in the video (*Network in 1902*). Cable routes are schematic, drawn along sea corridors between the landing
+points the source names.
+
+- **ARPANET nodes 1969–1977** from BBN's *ARPANET Completion Report* (public domain): the four nodes of December 1969,
+  then the dated maps of 1974–1977 (figs. 12–15) with 20 new nodes and dated closures.
+- **ARPANET links of December 1969 and June 1970** (figs. 5–6), drawn only where the figure reads without doubt.
+- **11 fibre trunk cables outside the Atlantic**, each with its year and source: TPC-5CN, FLAG, Southern Cross,
+  SEA-ME-WE 3, 4 and 5, APCN 2, Unity, FASTER, AAE-1 and 2Africa.
+- Listed as gaps in the panel: ARPANET 1978–1983 and later links, the hundreds of other fibre cables, real cable routes
+  and data centres ([docs/internet/FUENTES.md](docs/internet/FUENTES.md)).
+
+<img src="docs/img/internet-arpanet-1975.jpg" alt="ARPANET in 1975 over the United States: BBN nodes as red dots, with the legend Network in 1975" width="100%">
 
 
 ### 3D catalogue
 
-**652 3D pieces**, all built in the browser with Three.js from the public measurements of each class (no model files
+**662 3D pieces**, all built in the browser with Three.js from the public measurements of each class (no model files
 needed). Asked for with a country, a piece comes in that country's camouflage, roundels and flag. Helicopter rotors
 and drone propellers spin; aircraft, drones and missiles fly along their route.
 
 | Family | Pieces | Family | Pieces |
 |---|---:|---|---:|
 | Aircraft | 38 | Period armies and standards | 30 |
-| Helicopters | 16 | Historic railways | 28 |
+| Helicopters | 16 | Historic railways | 35 |
 | Drones | 17 | Generic (side colour) | 12 |
 | Armour and tanks | 79 | Merchant ships, energy, transport | 33 |
 | Warships | 53 | City, technology and space | 23 |
 | Submarines | 25 | Urban kit | 49 |
 | Missile launchers | 27 | Monuments | 60 |
 | Missiles | 50 | One landmark per city | 80 |
-| Air defence | 32 | **Total** | **652** |
+| Air defence | 32 | Technical objects | 3 |
+| | | **Total** | **662** |
 
 Full table with origin, operators and real measurements: [docs/CATALOGO-3D.md](docs/CATALOGO-3D.md). Claude finds
 pieces by name, key or synonym ("Kheibar", "Iron Dome", "Japanese F-35", "Eiffel Tower") with `buscar_modelos_3d`,
@@ -265,6 +290,53 @@ and a country's real arsenal with `arsenal_de_pais`.
 <tr>
 <td align="center"><sub>Attacks and interception over a 3D city</sub></td>
 <td align="center"><sub>A full Starship mission with a tracking camera</sub></td>
+</tr>
+</table>
+
+### Objects: take any piece apart
+
+The **Objects** tab turns any piece into an explainer: take it apart, X-ray it, name its parts and record the video.
+It has three modes.
+
+- **3D catalogue**: any of the 662 pieces in an exploded view (slider or *Take apart*), with **X-ray**, a choice of
+  look and a chip per **assembly** with its part count; click a part or an assembly to light it up and name it, then
+  **Record video** in 16:9 or 9:16 (WebM, saved to Downloads). Assemblies carry the real names of each system, checked
+  against public sources: the M1A2 Abrams (TUSK side skirts, AGT1500 engine deck, M256 120 mm gun, CITV…), the
+  F-16 Block 70, the Arleigh Burke, the F-35, the Patriot (M903 launcher and AN/MPQ-65 radar), Iron Dome (launcher and
+  EL/M-2084 radar), the USS Gerald R. Ford and Starship + Super Heavy (with its Raptor engines), all in English and
+  Spanish.
+- **Anatomy exact**: the 35 historic railway pieces, the 3 technical objects and Starship + Super Heavy, the Abrams,
+  the F-16 and the Arleigh Burke redrawn as true isometric figures, where every primitive of the 3D model becomes a
+  solid of the Anatomy kit at its real size. Hover to take it apart, arrows go assembly by assembly, Escape
+  reassembles; *To the map* drops the piece into a project.
+- **Anatomy figures**: ready-made Anatomy figures (Raptor 2 engine on its test stand, desk computer, arcade cabinet, ripple tank, dial indicator, push button) in **13 styles**:
+  Original, Blueprint, Caspian night, Sepia atlas, Neon tech, Industrial steel, Editorial, X-ray, Military olive,
+  Nuclear energy, Ink engraving, MacroWise brand and Pastel.
+
+**Technical objects** (new family): a **PWR reactor pressure vessel** (Westinghouse 4-loop) in cutaway, a **GeForce
+RTX 2080** graphics card (TU104 GPU) and a **Tesla Optimus Gen 2** humanoid, drawn as a schematic. Figures are checked
+against NRC, MIT, NVIDIA and other cited sources; whatever is a proportion from photos is labelled as such.
+
+> **Credit.** *Anatomy exact* and *Anatomy figures* are built with the **Anatomy kit** by
+> [wheresryan22](https://github.com/wheresryan22/anatomy) (MIT licence), copied unchanged into
+> [src/anatomy-kit](src/anatomy-kit) with its [licence](src/anatomy-kit/LICENSE).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/objetos-catalogo-3d.jpg" alt="Objects tab, 3D catalogue mode: Stephenson's Rocket with its assembly chips and the Record video button"></td>
+<td width="50%"><img src="docs/img/objetos-vasija-pwr.jpg" alt="Anatomy exact: PWR reactor pressure vessel taken apart into its 11 named assemblies"></td>
+</tr>
+<tr>
+<td align="center"><sub>3D catalogue: assemblies, X-ray and recording</sub></td>
+<td align="center"><sub>Anatomy exact: a PWR vessel taken apart, 11 named assemblies</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/objetos-abrams-conjuntos.jpg" alt="Anatomy exact: M1A2 Abrams with its 15 real assembly names"></td>
+<td width="50%"><img src="docs/img/objetos-anatomy-figuras.jpg" alt="Anatomy figures: Raptor 2 engine on its test stand with the 13 style buttons"></td>
+</tr>
+<tr>
+<td align="center"><sub>The Abrams with the real names of its assemblies</sub></td>
+<td align="center"><sub>Anatomy figures in 13 styles</sub></td>
 </tr>
 </table>
 
@@ -410,7 +482,7 @@ flowchart LR
 | `servidor/cadenas.mjs` · `servidor/subtitulos.mjs` | Supply-chain template · subtitle generation |
 | `src/galeria.ts` · `src/galeria-catalogo.ts` | Scenarios home: themes, search, filters |
 | `src/capas.ts` · `src/camara.ts` · `src/estilos.ts` | Project → map layers · continuous camera path · measured styles |
-| `src/modelos3d.ts` · `src/catalogo3d.ts` | 3D pieces (Three.js layer in MapLibre) · the 652-piece catalogue |
+| `src/modelos3d.ts` · `src/catalogo3d.ts` | 3D pieces (Three.js layer in MapLibre) · the 662-piece catalogue |
 | `src/exportar.ts` | Deterministic render, MP4 encoding and quality check |
 
 Same project file (`.mapa.json`) + same version = same video on another machine: data, relief, fonts and models ship
@@ -428,7 +500,10 @@ in the repository and the render is deterministic ([docs/REPRODUCIBILIDAD.md](do
 | Streets, cities, cables, pipelines, bases, battle-site rivers and villages | OpenStreetMap (via OpenFreeMap / Overpass) | ODbL |
 | Battle land cover | ESA WorldCover 2021 | CC BY 4.0 |
 | Historical borders, Palaeolithic coast and ice | See [docs/epocas/FUENTES.md](docs/epocas/FUENTES.md) (incl. ETOPO 2022, PaleoMIST CC BY 4.0) | Per source |
-| Railways | 1851 GB network (UK Data Service, CC BY), J. Atack US railroads GIS (cited as requested), official high-speed dates | [docs/ferrocarriles/FUENTES.md](docs/ferrocarriles/FUENTES.md) |
+| Railways | 1851 GB network (UK Data Service, CC BY), J. Atack US railroads GIS (cited as requested), official high-speed dates, Wikidata + OpenStreetMap open lines (CC0 / ODbL), Trans-Siberian sections (ru.wikipedia, CC BY-SA 4.0) | [docs/ferrocarriles/FUENTES.md](docs/ferrocarriles/FUENTES.md) |
+| Canada railways 1836–1990 | University of Toronto, *Historical Canadian Railroads* (DOI 10.5683/SP2/UCCFVQ) | **CC BY-NC-SA 4.0 — non-commercial** |
+| Internet | BBN *ARPANET Completion Report* (public domain); cable years and landings from Wikipedia | [docs/internet/FUENTES.md](docs/internet/FUENTES.md) |
+| Isometric figures | [Anatomy kit](https://github.com/wheresryan22/anatomy) by wheresryan22 | MIT |
 | Ukraine front | DeepStateMap; open series for cross-check | [docs/FUENTES-FRENTE-UCRANIA.md](docs/FUENTES-FRENTE-UCRANIA.md) |
 | Live figures | World Bank, Wikidata, EIA, R4V, UNHCR APIs | Per source |
 | Fonts | Google Fonts (Oswald, Inter, Noto Sans, Cinzel, EB Garamond, Tinos…) | SIL OFL |
