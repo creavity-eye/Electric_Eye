@@ -43,6 +43,12 @@ const vivos = (id, a) => (datos[id] ?? []).filter((f) => f.properties.anio <= a 
 if (vivos('inet-arpanet', 1969).length !== 4) fallos.push(`ARPANET 1969: ${vivos('inet-arpanet', 1969).length} nodos, deberían ser 4`);
 if (!vivos('inet-telegrafo', 1858).some((n) => /Terranova/.test(n)) || vivos('inet-telegrafo', 1859).some((n) => /Terranova/.test(n))) fallos.push('cable de 1858: no aparece en 1858 o sigue en 1859');
 if (!vivos('inet-fibra', 1988).includes('TAT-8') || vivos('inet-fibra', 2026).includes('TAT-8')) fallos.push('TAT-8: debe verse en 1988 y no en 2026');
+// Parte B: mapas BBN 1974–1977 y fibra fuera del Atlántico.
+if (!vivos('inet-arpanet', 1977).includes('TEXAS') || vivos('inet-arpanet', 1976).includes('TEXAS')) fallos.push('ARPANET: TEXAS debe aparecer en 1977 (fig. 15) y no antes');
+if (!vivos('inet-arpanet', 1974).includes('CASE') || vivos('inet-arpanet', 1975).includes('CASE')) fallos.push('ARPANET: CASE debe verse en 1974 y no en 1975');
+if (!vivos('inet-fibra', 2024).includes('SEA-ME-WE 3') || vivos('inet-fibra', 2025).includes('SEA-ME-WE 3')) fallos.push('SEA-ME-WE 3: retirado en dic. 2024');
+if (vivos('inet-fibra', 1996).join() === vivos('inet-fibra', 1995).join() || !vivos('inet-fibra', 1996).includes('TPC-5CN')) fallos.push('TPC-5CN: debe entrar en 1996');
+if (vivos('inet-fibra', 2024).includes('2Africa') || !vivos('inet-fibra', 2025).includes('2Africa')) fallos.push('2Africa: debe entrar en 2025');
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length}`).join(', ')}`);
 
 // ── 2 y 3. Editor y render ──

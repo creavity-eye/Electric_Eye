@@ -221,7 +221,7 @@ dated source are listed in the panel as visible gaps.
 ### Internet 1850–2026
 
 **Internet layers** (Editor → Thematic layers), with the same year slider: submarine telegraph trunk cables 1851–1903,
-ARPANET nodes 1969–1973 (from BBN's *ARPANET Completion Report*, public domain) and transatlantic fibre 1988–2023, each
+ARPANET nodes 1969–1977 (from BBN's *ARPANET Completion Report*, public domain) and submarine fibre 1988–2025 (Atlantic plus 11 Pacific, Asian, Indian Ocean and African trunk cables), each
 dated and cited, with year labels on the main cables and a legend in the video (*Network in 1902*). Cable routes are
 schematic arcs between landing points. Fibre outside the Atlantic, ARPANET after 1973 and data centres are listed as
 gaps.
