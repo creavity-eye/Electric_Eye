@@ -370,25 +370,42 @@ for fs, clave, texto in HITOS:
 arpa_h = next(x for x in arpa if x['properties']['nombre'] == 'UCLA')
 hitos.append({'type': 'Feature', 'geometry': arpa_h['geometry'], 'properties': {**{k: arpa_h['properties'][k] for k in ('anio', 'fin', 'fuente', 'url', 'precision', 'precision_en')}, 'nombre': 'ARPANET · 1969'}})
 
-# ── Enlaces lógicos ARPANET: solo los mapas en que cada línea se lee sin duda (fig. 5 dic. 1969, fig. 6 jun. 1970) ──
-# Fig. 7 (dic. 1970) y siguientes: líneas demasiado juntas en las agrupaciones para asegurar cada extremo → no se dibujan.
+# ── Enlaces lógicos ARPANET: mapas de BBN leídos a 300 ppp en que cada línea se lee sin duda ──
+# Fig. 5 (dic. 1969), fig. 6 (jun. 1970), fig. 7 (dic. 1970), fig. 8 (sep. 1971). Año = último mapa leído de ese año
+# (1970 = dic. 1970, como los nodos). BBN IMP y BBN TIP (fig. 8) se funden en el nodo BBN.
+# Fig. 9 (mar. 1972) y siguientes: cruces y líneas que pasan junto a nodos sin asegurar cada extremo → hueco, no se dibujan.
 ENL = 'línea leída en el mapa de BBN de {m}; trazo recto entre sedes (esquemático), no la ruta del circuito alquilado'
 ENL_EN = 'line read off the BBN map of {m}; straight line between sites (schematic), not the leased-circuit route'
-enlaces_def = [  # (a, b, año, fin, mapas)
-    ('UCLA', 'SRI', 1969, 1971, 'dic. 1969 y jun. 1970'), ('UCLA', 'UCSB', 1969, 1971, 'dic. 1969 y jun. 1970'),
-    ('SRI', 'UCSB', 1969, 1971, 'dic. 1969 y jun. 1970'), ('SRI', 'UTAH', 1969, 1970, 'dic. 1969 (ya no figura en jun. 1970)'),
-    ('UCLA', 'RAND', 1970, 1971, 'jun. 1970'), ('RAND', 'SDC', 1970, 1971, 'jun. 1970'), ('SDC', 'UTAH', 1970, 1971, 'jun. 1970'),
-    ('UTAH', 'MIT', 1970, 1971, 'jun. 1970'), ('RAND', 'BBN', 1970, 1971, 'jun. 1970'), ('MIT', 'BBN', 1970, 1971, 'jun. 1970'),
-    ('BBN', 'HARVARD', 1970, 1971, 'jun. 1970'),
-]
-MAP_EN = {'dic. 1969 y jun. 1970': 'Dec 1969 and Jun 1970', 'dic. 1969 (ya no figura en jun. 1970)': 'Dec 1969 (gone by Jun 1970)', 'jun. 1970': 'Jun 1970'}
+MAPAS = {  # año → (mapa ES, mapa EN, enlaces)
+    1969: ('dic. 1969 (fig. 5)', 'Dec 1969 (fig. 5)', 'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH'),
+    1970: ('jun. 1970 (fig. 6) y dic. 1970 (fig. 7)', 'Jun 1970 (fig. 6) and Dec 1970 (fig. 7)',
+           'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH SRI-STANFORD STANFORD-UCLA UCLA-RAND RAND-SDC SDC-UTAH UTAH-MIT RAND-BBN '
+           'MIT-BBN BBN-HARVARD MIT-LINCOLN LINCOLN-CASE CASE-CARNEGIE CARNEGIE-HARVARD'),
+    1971: ('sep. 1971 (fig. 8)', 'Sep 1971 (fig. 8)',
+           'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH SRI-AMES AMES-STANFORD STANFORD-UCLA UCLA-RAND RAND-SDC SDC-UTAH UTAH-ILLINOIS '
+           'ILLINOIS-MIT RAND-BBN MIT-BBN BBN-HARVARD MIT-LINCOLN LINCOLN-CASE CASE-CARNEGIE HARVARD-BURROUGHS BURROUGHS-MITRE MITRE-CARNEGIE'),
+}
+ULTIMO = 1972  # primer año sin mapa leído: todo lo vivo en 1971 termina aquí (hueco)
+enlaces_def = []  # (a, b, año, fin, mapas ES, mapas EN)
+for par in dict.fromkeys(x for v in MAPAS.values() for x in v[2].split()):
+    anios = [y for y, v in MAPAS.items() if par in v[2].split()]
+    ini = anios[0]
+    fin = next((y for y in list(MAPAS) + [ULTIMO] if y > ini and y not in anios), ULTIMO)
+    assert all(y < fin for y in anios), par
+    a, b = par.split('-')
+    m = ' · '.join(MAPAS[y][0] for y in anios); m_en = ' · '.join(MAPAS[y][1] for y in anios)
+    if par == 'SRI-UTAH':
+        m += '; no figura en jun. 1970 (fig. 6) y reaparece en dic. 1970'; m_en += '; absent in Jun 1970 (fig. 6), back by Dec 1970'
+    if 'BBN' in (a, b) and 1971 in anios:
+        m += '; en sep. 1971 BBN tiene IMP y TIP, aquí un solo nodo'; m_en += '; in Sep 1971 BBN has an IMP and a TIP, one node here'
+    enlaces_def.append((a, b, ini, fin, m, m_en))
 pos = {f['properties']['nombre']: f['geometry']['coordinates'] for f in arpa}
 enlaces = [{'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [pos[a], pos[b]]},
             'properties': {'nombre': f'{a}–{b}', 'anio': an, 'fin': fin, 'fuente': BBN, 'url': BBN_URL,
-                           'precision': ENL.format(m=m), 'precision_en': ENL_EN.format(m=MAP_EN[m])}} for a, b, an, fin, m in enlaces_def]
+                           'precision': ENL.format(m=m), 'precision_en': ENL_EN.format(m=m_en)}} for a, b, an, fin, m, m_en in enlaces_def]
 
 os.makedirs(SAL, exist_ok=True)
-for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('arpanet-enlaces-1969-1970', enlaces), ('hitos-1851-2025', hitos)):
+for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('arpanet-enlaces-1969-1971', enlaces), ('hitos-1851-2025', hitos)):
     with open(os.path.join(SAL, nom + '.geojson'), 'w', encoding='utf-8') as fh:
         json.dump({'type': 'FeatureCollection', 'features': fs}, fh, ensure_ascii=False, separators=(',', ':'))
     print(nom, len(fs))

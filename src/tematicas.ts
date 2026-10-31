@@ -97,8 +97,8 @@ export const HUECOS_INTERNET: {es: string; en: string}[] = [
   {es: 'Trazado de todos los cables: esquemático (arco entre amarres); la ruta real por el fondo no tiene fuente libre', en: 'Every cable route is schematic (arc between landings); the real seabed route has no free source'},
   {es: 'ARPANET 1978–1983: sin mapa fechado de fuente libre; los nodos de 1977 siguen dibujados hasta 1990',
     en: 'ARPANET 1978–1983: no dated map from a free source; the 1977 nodes stay drawn until 1990'},
-  {es: 'Enlaces ARPANET: solo dic. 1969 y jun. 1970 (figs. 5–6 de BBN, leídos sin duda); de dic. 1970 a 1977 las líneas de los mapas no se pueden asegurar extremo a extremo y no se dibujan',
-    en: 'ARPANET links: only Dec 1969 and Jun 1970 (BBN figs. 5–6, read with certainty); from Dec 1970 to 1977 the map lines cannot be confirmed end to end, so they are not drawn'},
+  {es: 'Enlaces ARPANET: solo 1969, 1970 y 1971 (figs. 5–8 de BBN, leídos sin duda); de 1972 a 1977 las líneas de los mapas no se pueden asegurar extremo a extremo y no se dibujan',
+    en: 'ARPANET links: only 1969, 1970 and 1971 (BBN figs. 5–8, read with certainty); from 1972 to 1977 the map lines cannot be confirmed end to end, so they are not drawn'},
   {es: 'Centros de datos y puntos de intercambio (IXP): sin fuente libre con fecha de apertura', en: 'Data centres and internet exchange points (IXPs): no free source with opening dates'},
 ];
 
