@@ -1497,7 +1497,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
 
 function añadirCapa(c: EntradaCatalogo, extra: Partial<ElemCapa> = {}) {
   const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
-    estilo: {}, credito: creditoDe(c), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
+    estilo: {}, credito: creditoDe(c), credito_en: creditoDe(c, 'en'), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
   cambio(() => {
     p.elementos.push(e);
     p.fuente = sumarCredito(p.fuente, e.credito!);

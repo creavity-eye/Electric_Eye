@@ -213,14 +213,36 @@ const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
  * si no, la fuente sin el paréntesis y, si no es dominio público ni CC0, su licencia.
  */
-export const creditoDe = (c: EntradaCatalogo) => {
-  const literal = /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
+export const creditoDe = (c: EntradaCatalogo, idioma: 'es' | 'en' = 'es') => {
+  const en = idioma === 'en';
+  const licencia = (en ? c.licencia_en : undefined) ?? c.licencia ?? '';
+  const literal = en
+    ? (/(?:Credit|Attribution)[^«“"]*[«“"]([^»”"]+)[»”"]/.exec(c.notas_en ?? '')?.[1] ?? /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1])
+    : /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
   // Libre solo si nada de la mezcla pide atribución (ferro-abierta-mundo: CC0 de Wikidata, pero CC BY-SA de Wikipedia).
   const libre = /dominio público|cc0|public domain/i.test(c.licencia ?? '') && !/\bBY\b/.test(c.licencia ?? '');
   // El crédito literal lleva la licencia si no la nombra ya (CC BY pide citarla).
-  if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${c.licencia}`;
-  const fuente = c.fuente.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-  return libre ? fuente : `${fuente}, ${c.licencia}`;
+  if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${licencia}`;
+  const fuente = ((en ? c.fuente_en : undefined) ?? c.fuente).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return libre ? fuente : `${fuente}, ${licencia}`;
+};
+
+/**
+ * Línea de fuente en el idioma del vídeo: cada crédito de capa guardado en español se cambia por el suyo en inglés
+ * (el de la capa, o el del catálogo para proyectos guardados antes de `credito_en`).
+ */
+export const fuenteDeCapasEn = (fuente: string, elementos: readonly {tipo: string; capa?: string; credito?: string; credito_en?: string}[]) => {
+  const pares = new Map<string, string>();
+  for (const e of elementos) {
+    if (e.tipo !== 'capa' || !e.credito) continue;
+    const c = e.capa ? entradaDe(e.capa) : undefined;
+    const enT = e.credito_en ?? (c ? creditoDe(c, 'en') : undefined);
+    if (enT && enT !== e.credito) pares.set(e.credito.trim(), enT.trim());
+  }
+  // Créditos enteros, el más largo antes (varios llevan « · » dentro: «UKDS ReShare 852991 · NRM/SMG, CC BY 4.0»).
+  let r = fuente;
+  for (const [es, enT] of [...pares].sort((a, b) => b[0].length - a[0].length)) r = r.split(es).join(enT);
+  return r;
 };
 
 /**

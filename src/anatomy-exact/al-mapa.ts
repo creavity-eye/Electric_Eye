@@ -71,7 +71,7 @@ export const proyectoAlMapa = async (clave: string): Promise<Proyecto | null> =>
     anioFerro: {anio},
     fuente: sumarCredito(base.fuente, credito),
     camara: [{id: 'k-mapa', t: 0, centro: vista.centro as [number, number], zoom: vista.zoom, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}],
-    elementos: [{id: 'capa-ferro', tipo: 'capa', nombre: capa.nombre, capa: capa.id, color: '', opacidad: 1, revela: 2, direccion: 90, estilo: {}, credito,
+    elementos: [{id: 'capa-ferro', tipo: 'capa', nombre: capa.nombre, capa: capa.id, color: '', opacidad: 1, revela: 2, direccion: 90, estilo: {}, credito, credito_en: creditoDe(capa, 'en'),
       desde: 0, hasta: null, fundido: 0.6}],
   } as Partial<Proyecto>);
 };
