@@ -103,14 +103,21 @@ const pasos = [
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,
   // uso decidido por el usuario el 17-10-2026; su línea de ATRIBUCIONES debe citar «uso decidido por el usuario el 17-10-2026» y sus
   // términos (deepstatemap.live/license-en.html). Cualquier otra fuente NC/ND sigue bloqueada.
+  // Segunda excepción (lista blanca): «Historical Canadian Railroads» (U. de Toronto, doi:10.5683/SP2/UCCFVQ, CC BY-NC-SA 4.0),
+  // uso aprobado por el usuario el 31-10-2026; la capa es ferro-canada (el panel la marca «Licencia no comercial (NC)») y su
+  // línea de ATRIBUCIONES debe citar «uso aprobado por el usuario el 31-10-2026» y el DOI.
   ['Licencias', 'node', ['--input-type=module', '-e', `
     import {readFileSync} from 'node:fs';
     const malas = /\\b(CC[ -]?BY-)?(NC|ND)(-SA|-ND)?\\b(?![a-záéíóú])|BY-NC|BY-ND|Non-?Commercial|No-?Derivatives|[Nn][Oo] comercial|[Ss]in licencia|TeleGeography/;
     const listaBlanca = /DeepStateMap/;
     const excepcionOk = /uso decidido por el usuario el 17-10-2026.*deepstatemap\\.live\\/license-en\\.html/;
     let n = 0;
+    const canadaOk = /UCCFVQ.*uso aprobado por el usuario el 31-10-2026|uso aprobado por el usuario el 31-10-2026.*UCCFVQ/;
     for (const f of ['public/data/tematicas/catalogo.json', 'public/ATRIBUCIONES.md']) {
-      const txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
+      let txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
+      // La capa ferro-canada (excepción aprobada) se quita del catálogo antes de buscar; en ATRIBUCIONES vale su línea documentada.
+      if (f.endsWith('.json')) txt = JSON.stringify(JSON.parse(txt).filter((c) => c.id !== 'ferro-canada'), null, 2);
+      else txt = txt.split('\\n').filter((l) => !canadaOk.test(l)).join('\\n');
       txt.split('\\n').forEach((l, i) => { if (listaBlanca.test(l) && !excepcionOk.test(l)) { n++; console.log(f + ':' + (i + 1) + ' DeepStateMap sin la excepción documentada → ' + l.slice(0, 140)); } const m = l.match(malas); if (m) { n++; console.log(f + ':' + (i + 1) + ' «' + m[0] + '» → ' + l.slice(0, 140)); } });
     }
     console.log(n ? n + ' líneas con licencias NC/ND, «sin licencia» o fuentes restringidas' : 'licencias libres');
