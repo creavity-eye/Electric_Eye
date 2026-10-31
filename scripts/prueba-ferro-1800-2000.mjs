@@ -46,6 +46,7 @@ for (const c of cat) {
   }
 }
 // Tandas 2 y 3 de capas abiertas (§11 bis/ter): países, años de líneas famosas, sin metros; Transiberiano solo por tramos.
+if (!datos['ferro-canada']?.length) fallos.push('falta ferro-canada (U. de Toronto)');
 for (const k of ['Rusia', 'India', 'Argentina', 'Brasil', 'Sudáfrica', 'Chile']) if (!datos['ferro-abierta-mundo']?.some((f) => f.properties.pais === k)) fallos.push(`ferro-abierta-mundo: sin líneas de ${k}`);
 const anioDe = (id, q) => datos[id]?.find((f) => f.properties.wikidata === q)?.properties.anio;
 for (const [id, q, a] of [['ferro-abierta-mundo', 'Q803184', 1851], ['ferro-abierta-mundo', 'Q5061366', 1853], ['ferro-abierta-mundo', 'Q1274493', 1858],
@@ -66,7 +67,8 @@ if (transsib.length && new Set(transsib.map((f) => f.properties.anio)).size < 5)
 for (const [tramo, a] of [['omsk-ob', 1895], ['kras-irk', 1897], ['graf-vlad', 1894], ['uri-boch', 1913]])
   if (transsib.length && transsib.find((f) => f.properties.tramo === tramo)?.properties.anio !== a) fallos.push(`Transiberiano ${tramo}: debería abrir en ${a}`);
 // Años distintos abiertos hasta a (el mapa parte cada rasgo en piezas: se comparan los años, no el número de rasgos).
-const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a).map((f) => f.properties.anio)).size;
+// Los rasgos con `fin` (Canadá: año de abandono) se quitan desde ese año.
+const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.anio)).size;
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length ?? 0}`).join(', ')}`);
 
 // ── 2 y 3. Editor y render ─────────────────────────────────────────────────────────────────────────────────────

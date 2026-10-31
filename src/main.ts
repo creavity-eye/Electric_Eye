@@ -1402,7 +1402,7 @@ async function renderCatalogo() {
           el('small', {textContent: `${en ? c.fuente_en ?? c.fuente : c.fuente} · ${en ? c.licencia_en ?? c.licencia : c.licencia}`}),
           el('small', {textContent: (en ? c.notas_en : c.notas) ?? ''}));
         // Licencia no comercial (CC BY-NC…): aviso a la vista antes de usarla en un vídeo comercial.
-        if (/\bNC\b/.test(c.licencia)) txt.prepend(el('span', {className: 'ferro-nc', textContent: en ? 'Non-commercial licence (NC)' : 'Licencia no comercial (NC)',
+        if (/\bNC\b/.test(c.licencia)) txt.firstElementChild!.after(el('span', {className: 'ferro-nc', textContent: en ? 'Non-commercial licence (NC)' : 'Licencia no comercial (NC)',
           title: en ? 'CC BY-NC-SA 4.0: not for commercial use without the rights holder’s permission' : 'CC BY-NC-SA 4.0: sin uso comercial salvo permiso del titular'}));
         l.append(i, txt);
         ins.append(l);
