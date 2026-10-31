@@ -6,7 +6,7 @@
 // part (or an assembly chip) lights it up and names it. "Record" captures a fixed 10 s sequence to WebM.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {catalogo3d, type Pieza3d} from './catalogo3d';
+import {buscarPiezas, catalogo3d, type Pieza3d} from './catalogo3d';
 import {crearPiezaDetalle} from './modelos3d';
 import {ESTILOS} from './anatomia-estilos';
 import {CONJUNTOS_ES, ferroSinFusion} from './ferrocarriles-historicos';
@@ -22,6 +22,21 @@ const DURACION = 10;
 const UI = {
   pista: ['TAKE IT APART · CLICK A PART', 'DESPIÉZALO · PULSA UNA PIEZA'],
   buscar: ['Search: locomotive, Rocket, Abrams, F-16…', 'Busca: locomotora, Rocket, Abrams, F-16…'],
+  cambiar: ['Change', 'Cambiar'],
+  elegirObj: ['Choose an object', 'Elige un objeto'],
+  destacados: ['Featured', 'Destacados'],
+  familiaTodas: ['All', 'Todo'],
+  familiaMil: ['Military', 'Militar'],
+  familiaCiv: ['Civil', 'Civil'],
+  resultados: ['results', 'resultados'],
+  sinResultados: ['Nothing matches. Try another word: tank, ship, locomotive…', 'Nada coincide. Prueba otra palabra: tanque, buque, locomotora…'],
+  masDe: ['Showing the first {n}. Type to narrow it down.', 'Se muestran los {n} primeros. Escribe para acotar.'],
+  cerrar: ['Close', 'Cerrar'],
+  vista: ['View', 'Vista'],
+  video: ['Video', 'Vídeo'],
+  destino: ['Saved to your Downloads folder as {f}', 'Se guarda en tu carpeta de Descargas como {f}'],
+  guardado: ['Saved: {f} ({mb} MB) in Downloads', 'Guardado: {f} ({mb} MB) en Descargas'],
+  cargando: ['Building the object…', 'Construyendo el objeto…'],
   objeto: ['Object', 'Objeto'],
   apart: ['Apart', 'Separar'],
   tomar: ['Take apart', 'Despiezar'],
@@ -34,7 +49,7 @@ const UI = {
   formato: ['Video format', 'Formato del vídeo'],
   grabar: ['● Record video', '● Grabar vídeo'],
   grabarT: ['Records assemble → apart → X-ray → reassemble (10 s) as WebM', 'Graba montado → despiece → rayos X → montado (10 s) en WebM'],
-  grabando: ['Recording… 10 s', 'Grabando… 10 s'],
+  grabando: ['Recording… {s} s left', 'Grabando… quedan {s} s'],
   conjuntos: ['Assemblies', 'Conjuntos'],
   todos: ['All', 'Todos'],
   de: ['of', 'de'],
@@ -185,11 +200,48 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   lienzo.append(rotulo, tarjeta);
   raiz.append(barra, chips, lienzo);
 
+  // ── Object picker: a button with the current object that opens a searchable panel grouped by catalogue group ──
+  let nombreActual = '';
+  const selWrap = document.createElement('div');
+  selWrap.className = 'obj-selector';
+  const bSel = document.createElement('button');
+  bSel.type = 'button';
+  bSel.className = 'obj-sel-boton';
+  bSel.setAttribute('aria-haspopup', 'dialog');
+  bSel.setAttribute('aria-expanded', 'false');
+  const selNombre = document.createElement('span');
+  selNombre.className = 'obj-sel-nombre';
+  const selAccion = document.createElement('span');
+  selAccion.className = 'obj-sel-accion';
+  bSel.append(selNombre, selAccion);
+  const panel = document.createElement('div');
+  panel.className = 'obj-picker';
+  panel.setAttribute('role', 'dialog');
+  panel.hidden = true;
   const buscar = document.createElement('input');
   buscar.type = 'search';
-  buscar.setAttribute('list', 'obj-lista');
-  const lista = document.createElement('datalist');
-  lista.id = 'obj-lista';
+  buscar.autocomplete = 'off';
+  const pkCab = document.createElement('div');
+  pkCab.className = 'obj-pk-cab';
+  const bCerrar = document.createElement('button');
+  bCerrar.type = 'button';
+  bCerrar.className = 'obj-pk-cerrar';
+  bCerrar.textContent = '×';
+  pkCab.append(buscar, bCerrar);
+  const filtros = document.createElement('div');
+  filtros.className = 'obj-pk-filtros';
+  filtros.setAttribute('role', 'group');
+  const destacados = document.createElement('div');
+  destacados.className = 'obj-pk-destacados';
+  const resumen = document.createElement('p');
+  resumen.className = 'obj-pk-resumen';
+  resumen.setAttribute('aria-live', 'polite');
+  const resultados = document.createElement('div');
+  resultados.className = 'obj-pk-lista';
+  panel.append(pkCab, filtros, destacados, resumen, resultados);
+  selWrap.append(bSel, panel);
+  let familiaFiltro: '' | 'militar' | 'civil' = '';
+  const DESTACADOS = ['loco-rocket-1829', 'loco-general-1855'];
   const control = () => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -213,7 +265,25 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   formato.append(new Option('16:9', '16x9'), new Option('9:16', '9x16'));
   const bGrabar = control();
   bGrabar.className = 'obj-grabar';
-  barra.append(buscar, lista, sep, bApart, bRayos, estilo, formato, bGrabar);
+  const grupoBarra = (cls: string, ...hijos: HTMLElement[]) => {
+    const d = document.createElement('div');
+    d.className = `obj-grupo ${cls}`;
+    d.append(...hijos);
+    return d;
+  };
+  const estado = document.createElement('div');
+  estado.className = 'obj-estado';
+  estado.setAttribute('role', 'status');
+  const progreso = document.createElement('div');
+  progreso.className = 'obj-progreso';
+  progreso.hidden = true;
+  const progresoBarra = document.createElement('span');
+  progreso.append(progresoBarra);
+  const gVista = grupoBarra('obj-g-vista', sep, bApart, bRayos);
+  const gEstilo = grupoBarra('obj-g-estilo', estilo, formato);
+  const gVideo = grupoBarra('obj-g-video', bGrabar);
+  barra.append(selWrap, gVista, gEstilo, gVideo);
+  barra.after(progreso, estado);
   let clave = '';
 
   // ── Scene ──
@@ -274,7 +344,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     return `${apart > 0.05 ? tx('separado') : tx('montado')} · ${conjuntos.length} ${tx('conjuntos').toLowerCase()} · ${partes.length} ${tx('piezas')}`;
   };
   const dato = () => {
-    tTit.textContent = buscar.value.toUpperCase();
+    tTit.textContent = nombreActual.toUpperCase();
     tDato.textContent = lectura();
     rotulo.textContent = elegida || conjuntoElegido ? lectura() : '';
   };
@@ -306,7 +376,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       b.type = 'button';
       b.dataset.c = c ?? '';
       const n = c ? partes.filter((p) => p.conjunto === c).length : partes.length;
-      b.textContent = `${c ? nom(c) : tx('todos')} · ${n}`;
+      const t = c ? nom(c) : tx('todos');
+      b.textContent = `${t.charAt(0).toUpperCase()}${t.slice(1)} · ${n}`;
       b.addEventListener('click', () => {
         conjuntoElegido = c;
         elegida = null;
@@ -337,7 +408,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     if (!g) return;
     if (objeto) escena.remove(objeto);
     clave = k;
-    buscar.value = nombrePieza(pz);
+    nombreActual = nombrePieza(pz);
+    selNombre.textContent = nombreActual;
     elegida = null;
     conjuntoElegido = null;
     // Catalogue pieces are built Z-up (map space); the viewer is Y-up.
@@ -385,6 +457,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       }
     }
     orbita.target.copy(centro);
+    if (!estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
     encuadrar();
     pintarChips();
     pintarMats();
@@ -410,21 +483,25 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     renderer.setSize(w, alto);
     tarjeta.style.width = `${w}px`;
     tarjeta.style.height = `${alto}px`;
+    // Narrow card: the hint and the readout would overlap on one line; the readout wins.
+    tarjeta.classList.toggle('estrecha', w < 560);
     camara.aspect = w / alto;
     camara.updateProjectionMatrix();
   };
   // All texts of the bar, in the current language (repainted on «ee-idioma»).
   const textos = () => {
     buscar.placeholder = tx('buscar');
-    buscar.setAttribute('aria-label', tx('objeto'));
-    lista.replaceChildren(...piezas.map((p) => {
-      const o = document.createElement('option');
-      o.value = nombrePieza(p);
-      o.dataset.clave = p.clave;
-      return o;
-    }));
+    buscar.setAttribute('aria-label', tx('buscar'));
+    panel.setAttribute('aria-label', tx('elegirObj'));
+    bCerrar.setAttribute('aria-label', tx('cerrar'));
+    bSel.setAttribute('aria-label', `${tx('objeto')}: ${nombreActual}. ${tx('cambiar')}`);
+    selAccion.textContent = tx('cambiar');
+    gVista.setAttribute('aria-label', tx('vista'));
+    gVideo.setAttribute('aria-label', tx('video'));
     const actual = piezas.find((p) => p.clave === clave);
-    if (actual) buscar.value = nombrePieza(actual);
+    if (actual) selNombre.textContent = nombreActual = nombrePieza(actual);
+    pintarFiltros();
+    if (!panel.hidden) pintarResultados();
     sepTxt.textContent = tx('apart');
     bApart.title = tx('tomarT');
     bApart.textContent = apart > 0.5 ? tx('montar') : tx('tomar');
@@ -437,7 +514,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     estilo.value = v;
     formato.setAttribute('aria-label', tx('formato'));
     formato.title = tx('formato');
-    bGrabar.textContent = guion ? tx('grabando') : tx('grabar');
+    if (!guion) bGrabar.textContent = tx('grabar');
+    if (!guion && !estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
     bGrabar.title = tx('grabarT');
     tPista.textContent = tx('pista');
     if (partes.length) pintarChips();
@@ -445,9 +523,111 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   };
 
   // ── Interaction ──
-  buscar.addEventListener('change', () => {
-    const o = [...lista.options].find((x) => x.value === buscar.value);
-    if (o?.dataset.clave) cargar(o.dataset.clave);
+  const elegirPieza = (k: string) => {
+    cerrarPanel();
+    if (k === clave) return;
+    estado.textContent = tx('cargando');
+    // Let the status paint before the (synchronous) build.
+    setTimeout(() => {
+      cargar(k);
+      delete estado.dataset.fijo;
+      estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+    }, 30);
+  };
+  const botonPieza = (p: Pieza3d) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'obj-pk-item';
+    b.setAttribute('aria-current', String(p.clave === clave));
+    const n = document.createElement('span');
+    n.textContent = nombrePieza(p);
+    b.append(n);
+    b.addEventListener('click', () => elegirPieza(p.clave));
+    return b;
+  };
+  function pintarFiltros() {
+    filtros.setAttribute('aria-label', tx('objeto'));
+    filtros.replaceChildren(...([['', tx('familiaTodas')], ['militar', tx('familiaMil')], ['civil', tx('familiaCiv')]] as const).map(([f, t]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t;
+      b.setAttribute('aria-pressed', String(familiaFiltro === f));
+      b.addEventListener('click', () => {
+        familiaFiltro = f;
+        pintarFiltros();
+        pintarResultados();
+      });
+      return b;
+    }));
+  }
+  const MAX = 1000;
+  function pintarResultados() {
+    const q = buscar.value.trim();
+    const encontrados = (q ? buscarPiezas({texto: q}) : piezas).filter((p) => p.familia !== 'monumento' && (!familiaFiltro || p.familia === familiaFiltro));
+    destacados.hidden = !!q;
+    if (!q) {
+      const t = document.createElement('span');
+      t.className = 'obj-etiqueta';
+      t.textContent = tx('destacados');
+      const dest = [...DESTACADOS, ...['m1-abrams', 'f-16', 'f-35', 'portaaviones-nimitz', 'starship', 'shinkansen']].map((k) => piezas.find((p) => p.clave === k || p.clave.startsWith(k))).filter((p): p is Pieza3d => !!p && (!familiaFiltro || p.familia === familiaFiltro));
+      destacados.replaceChildren(t, ...[...new Set(dest)].slice(0, 6).map(botonPieza));
+    }
+    resumen.textContent = encontrados.length ? `${encontrados.length} ${tx('resultados')}${encontrados.length > MAX ? ' · ' + tx('masDe').replace('{n}', String(MAX)) : ''}` : tx('sinResultados');
+    const grupos = new Map<string, Pieza3d[]>();
+    for (const p of encontrados.slice(0, MAX)) {
+      const g = (es() ? p.grupo : p.grupo_en ?? p.grupo) || '—';
+      grupos.set(g, [...(grupos.get(g) ?? []), p]);
+    }
+    resultados.replaceChildren(...[...grupos].map(([g, ps]) => {
+      const sec = document.createElement('section');
+      const h = document.createElement('h3');
+      h.textContent = `${g} · ${ps.length}`;
+      const l = document.createElement('div');
+      l.className = 'obj-pk-items';
+      l.append(...ps.map(botonPieza));
+      sec.append(h, l);
+      return sec;
+    }));
+  }
+  const abrirPanel = () => {
+    panel.hidden = false;
+    bSel.setAttribute('aria-expanded', 'true');
+    buscar.value = '';
+    pintarFiltros();
+    pintarResultados();
+    buscar.focus();
+  };
+  function cerrarPanel(volver = true) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    bSel.setAttribute('aria-expanded', 'false');
+    if (volver) bSel.focus();
+  }
+  bSel.addEventListener('click', () => (panel.hidden ? abrirPanel() : cerrarPanel()));
+  bCerrar.addEventListener('click', () => cerrarPanel());
+  let tBuscar = 0;
+  buscar.addEventListener('input', () => {
+    clearTimeout(tBuscar);
+    tBuscar = window.setTimeout(pintarResultados, 120);
+  });
+  buscar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const primero = panel.querySelector<HTMLButtonElement>('.obj-pk-lista .obj-pk-item');
+      if (primero) primero.click();
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      panel.querySelector<HTMLButtonElement>('.obj-pk-lista .obj-pk-item')?.focus();
+      e.preventDefault();
+    }
+  });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      cerrarPanel();
+      e.stopPropagation();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!panel.hidden && !selWrap.contains(e.target as Node)) cerrarPanel(false);
   });
   desliz.addEventListener('input', () => ponerApart(+desliz.value));
   let anim: {de: number; a: number; t0: number} | null = null;
@@ -464,7 +644,11 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     pintarMats();
     if (objeto) encuadrar();
   });
-  formato.addEventListener('change', tam);
+  formato.addEventListener('change', () => {
+    tam();
+    delete estado.dataset.fijo;
+    estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+  });
   const ray = new THREE.Raycaster();
   renderer.domElement.addEventListener('click', (ev) => {
     if (guion) return;
@@ -496,6 +680,9 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       a.href = URL.createObjectURL(blob);
       a.download = `object-${clave}-${formato.value}.webm`;
       raiz.dataset.ultimoVideo = String(blob.size);
+      progreso.hidden = true;
+      estado.dataset.fijo = '1';
+      estado.textContent = tx('guardado').replace('{f}', a.download).replace('{mb}', (blob.size / 1e6).toLocaleString(es() ? 'es-ES' : 'en-US', {maximumFractionDigits: 1}));
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       guion = null;
@@ -505,6 +692,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       encuadrar();
       bGrabar.textContent = tx('grabar');
       bGrabar.disabled = false;
+      bGrabar.removeAttribute('aria-busy');
       pintarMats();
     };
     elegida = null;
@@ -515,8 +703,13 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     ponerApart(0);
     pintarMats();
     rec.start(500);
-    bGrabar.textContent = tx('grabando');
+    bGrabar.textContent = tx('grabando').replace('{s}', String(DURACION));
     bGrabar.disabled = true;
+    bGrabar.setAttribute('aria-busy', 'true');
+    progreso.hidden = false;
+    progresoBarra.style.width = '0%';
+    delete estado.dataset.fijo;
+    estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
     guion = {cuadro: 0, ultimo: 0, rec, pista: flujo.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack};
   });
 
@@ -545,6 +738,8 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       guion.ultimo = ahora;
       // Time comes from the frame count (30 fps), not the clock: every recording has the same 300 frames.
       const s = Math.min(DURACION, guion.cuadro / 30);
+      progresoBarra.style.width = `${(s / DURACION) * 100}%`;
+      bGrabar.textContent = tx('grabando').replace('{s}', String(Math.ceil(DURACION - s)));
       const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
       const giro = Math.PI / 4 + s * 0.35;
       camara.position.copy(orbita.target).add(new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize().multiplyScalar(d));
@@ -576,7 +771,6 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   const inicial = (piezas.find((p) => p.clave === 'loco-rocket-1829') ?? piezas.find((p) => /locomot/i.test(p.nombre))) ?? piezas[0];
   if (inicial) {
     clave = inicial.clave;
-    buscar.value = nombrePieza(inicial);
     cargar(inicial.clave);
   }
   requestAnimationFrame(bucle);

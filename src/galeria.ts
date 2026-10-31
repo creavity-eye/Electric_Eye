@@ -191,7 +191,8 @@ export const iniciarGaleria = (o: Opciones) => {
     }
     if (detalleAbierto && ev.key === 'Tab') atraparFoco(ev, detalleAbierto);
     if (vista === 'editor' && !hojaAbierta) return;
-    if ((ev.target as HTMLElement).closest('#chat')) return;
+    // Objetos (src/anatomia.ts) handles its own keys (search, picker, figure arrows) and stops them itself in bubble phase.
+    if ((ev.target as HTMLElement).closest('#chat, #anatomia')) return;
     teclaGaleria(ev);
     ev.stopPropagation();
   }, true);
