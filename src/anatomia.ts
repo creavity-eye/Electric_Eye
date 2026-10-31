@@ -122,7 +122,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         nota.textContent = en()
           ? `${PIEZAS_EXACTAS.length} pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, rock cutting, streamlined trains) are only in the 3D catalogue for now.`
           : `${PIEZAS_EXACTAS.length} piezas. Otras ${PIEZAS_NO_EXACTAS} (viaductos de arcos, trinchera, trenes aerodinámicos) de momento solo están en el catálogo 3D.`;
-        et.after(nota);
+        if (PIEZAS_NO_EXACTAS) et.after(nota);
         const dibujar = () => {
           limpiarExacta?.();
           host.replaceChildren();
