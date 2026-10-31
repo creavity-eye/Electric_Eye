@@ -71,6 +71,35 @@ for (const f of readdirSync(dl).filter((n) => n.endsWith('.geojson'))) {
 }
 console.log(`Tramos: ${tramos}`);
 
+// 2 bis. Canadá 1836–1990 (U. de Toronto, CC BY-NC-SA 4.0): tiene que estar en el catálogo con la licencia no comercial
+// a la vista y el crédito del vídeo; cada tramo con año del conjunto, nombre ES/EN, fuente, url y licencia.
+{
+  const cat = JSON.parse(readFileSync(join(RAIZ, 'public/data/tematicas/catalogo.json'), 'utf8'));
+  const c = (Array.isArray(cat) ? cat : cat.capas ?? []).find((x) => x.id === 'ferro-canada');
+  if (!c) mal('catálogo: falta ferro-canada');
+  else {
+    if (!/CC BY-NC-SA 4\.0/.test(c.licencia ?? '') || !/\bNC\b/.test(c.licencia)) mal('ferro-canada: licencia sin CC BY-NC-SA 4.0 (NC)');
+    if (!c.fuente || !c.fuente_en || c.url !== 'https://doi.org/10.5683/SP2/UCCFVQ') mal('ferro-canada: sin fuente ES/EN o url');
+    if (!/Crédito:\s*«[^»]*NC[^»]*»/.test(c.notas ?? '') || !/Credit:\s*«[^»]*NC[^»]*»/.test(c.notas_en ?? '')) mal('ferro-canada: sin crédito con licencia (ES/EN)');
+  }
+  const archivo = join(RAIZ, 'public/data/ferrocarriles/1800-2000/canada-1836-1990.geojson');
+  if (!existsSync(archivo)) mal('falta canada-1836-1990.geojson');
+  else {
+    const g = JSON.parse(readFileSync(archivo, 'utf8'));
+    if (g.features.length < 1000) mal(`Canadá: solo ${g.features.length} tramos`);
+    for (const [i, r] of g.features.entries()) {
+      const p = r.properties ?? {};
+      if (!(Number.isInteger(p.anio) && p.anio >= 1836 && p.anio <= 1990)) mal(`Canadá #${i}: año ${p.anio}`);
+      if (p.fin != null && !(p.fin > p.anio && p.fin <= 2000)) mal(`Canadá #${i}: abandono ${p.fin} incoherente con ${p.anio}`);
+      if (!p.nombre || !p.nombre_en) mal(`Canadá #${i}: sin nombre ES/EN`);
+      if (!p.fuente || !/^https:\/\//.test(p.url_fuente ?? '')) mal(`Canadá #${i}: sin fuente/url`);
+      if (!/CC BY-NC-SA 4\.0/.test(p.licencia ?? '') || !p.licencia_en) mal(`Canadá #${i}: sin licencia ES/EN`);
+      if (!r.geometry?.coordinates?.length) mal(`Canadá #${i}: sin geometría`);
+    }
+    console.log(`Canadá: ${g.features.length} tramos`);
+  }
+}
+
 // 3. Escenarios: ninguna pieza fuera de su época.
 const {ESCENARIOS} = await import(pathToFileURL(join(RAIZ, 'scripts/escenarios/escenarios.mjs')).href);
 // Control negativo: un Rocket en 1850 y una vía de 1825 sin año tienen que salir como fallo (si no, la prueba no prueba).
