@@ -20136,7 +20136,7 @@
   {
    "clave": "vasija-pwr",
    "nombre": "Vasija de presión de un PWR (Westinghouse, 4 lazos)",
-   "nombre_en": "PWR reactor pressure vessel (Westinghouse, 4-loop)",
+   "nombre_en": "PWR reactor pressure vessel (Westinghouse 4-loop)",
    "familia": "civil",
    "tipo": "tecnico",
    "grupo": "Objetos técnicos",
