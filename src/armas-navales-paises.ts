@@ -13,7 +13,7 @@
 // Wikipedia); las alturas de superestructura y mástil son estimaciones sobre fotos (±10–15 %) salvo donde se diga.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 
 export type Arma = {
   nombre: string;

@@ -20,7 +20,7 @@
 // fuentes citadas en cada pieza; donde la fuente antigua es discutida (anchura por hombre de la legión, alto de un
 // galeón concreto) se marca «incierto» con el margen.
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './fusion3d';
 
 export type TipoEpoca = 'infanteria' | 'caballeria' | 'maquina' | 'buque' | 'fortificacion' | 'estandarte';
 export type Epoca = 'Antigüedad' | 'Edad Media' | 'Edad Moderna';

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {prepararRodaje} from './ruedas3d';
 import {perfil as perfilKit} from './kit-vehiculos';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 
 type Pinturas = {bando: string};
 
