@@ -237,7 +237,17 @@ const enCtx = <F extends (p: Pieza, ...a: any[]) => unknown>(c: string, f: F): F
     p.ctx = prev;
   }
 }) as F;
-type Etq = {k: string; c: string | null; s: string | null; r: number; eje: string};
+type Etq = {k: string; c: string | null; s: string | null; r: number; eje: string; p?: string};
+/** Assembly names recorded with `parte()`/`enParte()` (English) → Spanish: one dictionary for the 3D viewer and «Anatomía exacta». */
+export const CONJUNTOS_ES: Record<string, string> = {
+  Frame: 'Bastidor', 'Driving wheels': 'Ruedas motrices', 'Trailing wheels': 'Ruedas traseras', Boiler: 'Caldera', Firebox: 'Hogar', Smokebox: 'Caja de humos',
+  Chimney: 'Chimenea', 'Cylinders and rods': 'Cilindros y bielas', Pipes: 'Tuberías', Tender: 'Ténder', 'Balloon stack': 'Chimenea de globo', Headlamp: 'Farol',
+  'Domes and bell': 'Domos y campana', Cab: 'Cabina', Cylinders: 'Cilindros', Rods: 'Bielas', 'Leading truck': 'Bogie delantero', Cowcatcher: 'Quitavacas',
+  'Buffer beam': 'Testero', Bogies: 'Bogies', Pantograph: 'Pantógrafo', Body: 'Cuerpo', Wheels: 'Ruedas', 'Rods and rails': 'Bielas y barandillas',
+};
+/** Assembly of a recorded part when it has no `parte()`: same rule as assemblyOf in src/anatomy-exact/figura.mjs. */
+const CTX_CONJUNTO: Record<string, string> = {tender: 'Tender', chimney: 'Chimney', 'buffer beam': 'Buffer beam', bogie: 'Bogies', wheelset: 'Bogies',
+  pantograph: 'Pantograph', driving: 'Driving wheels', gangway: 'Body'};
 /** «Anatomy exact» (src/anatomy-exact/): one primitive as the builder laid it down, so it can be redrawn with the Anatomy kit. */
 export type PrimitivaAnat = {
   /** What the primitive is: a tag set by the builder (rueda, barra, torno, anillo, sector) or the Three.js geometry type. */
@@ -285,7 +295,7 @@ class Pieza {
   private et: Etq | null = null;
   private con<T>(k: string, r: number, eje: string, f: () => T): T {
     if (this.et) return f();
-    this.et = {k, c: this.ctx, s: this.sub, r, eje};
+    this.et = {k, c: this.ctx, s: this.sub, r, eje, p: this.parteActual};
     try {
       return f();
     } finally {
@@ -302,7 +312,7 @@ class Pieza {
       this.grabar((g.userData.anat as PrimitivaAnat['forma']) ?? {tipo: g.type, ...p, caja: [bb.min.toArray(), bb.max.toArray()]}, m, matriz);
     }
     g = g.index ? g.toNonIndexed() : g;
-    if (Pieza.sinFusion) g.userData.etq = this.et ? {...this.et} : {k: 'add', c: this.ctx, s: this.sub, r: 0, eje: ''};
+    if (Pieza.sinFusion) g.userData.etq = this.et ? {...this.et} : {k: 'add', c: this.ctx, s: this.sub, r: 0, eje: '', p: this.parteActual};
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     g.applyMatrix4(matriz);
@@ -435,6 +445,7 @@ const nombrarPartes = (mallas: THREE.Mesh[]) => {
     const bb = m.geometry.boundingBox!;
     return {m, e: (m.geometry.userData.etq ?? {k: 'add', c: null, s: null, r: 0, eje: ''}) as Etq, bb, c: bb.getCenter(new THREE.Vector3()), t: bb.getSize(new THREE.Vector3())};
   });
+  const conParte = info.some((x) => !!x.e.p);
   const motor = (x: (typeof info)[number]) => x.e.c !== 'tender' && x.e.c !== 'bogie' && x.e.c !== 'wheelset';
   const rMax = Math.max(0, ...info.filter((x) => x.e.k === 'rueda' && motor(x)).map((x) => x.e.r));
   const caldera = new THREE.Box3();
@@ -486,6 +497,8 @@ const nombrarPartes = (mallas: THREE.Mesh[]) => {
       else n = bajo(x) ? 'running board' : 'boiler cladding';
       if (n === 'running board') a = 'frame';
     } else if (k === 'add') [a, n] = rMax > 0 && !hayCaldera ? ['body', 'body shell'] : ['boiler', 'fitting'];
+    // Pieces with recorded assemblies (Rocket, The General…): those names win, exactly as «Anatomía exacta» groups them.
+    if (conParte) a = x.e.p || (c && CTX_CONJUNTO[c]) || (k === 'rueda' || k === 'sector' ? 'Wheels' : k === 'barra' ? 'Rods and rails' : 'Body');
     x.m.name = n;
     x.m.userData.parte = n;
     x.m.userData.conjunto = a;
