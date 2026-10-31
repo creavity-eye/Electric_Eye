@@ -72,12 +72,12 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
     en: 'Pioneer lines gone or without an OSM route: Saint-Étienne–Lyon 1832, Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
   {es: 'Resto de Europa (Bélgica, Países Bajos, Austria, Suiza, Escandinavia, Europa del Este…): sin datos todavía', en: 'Rest of Europe (Belgium, Netherlands, Austria, Switzerland, Scandinavia, Eastern Europe…): no data yet'},
   {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
-  {es: 'Rusia, India, Argentina, Brasil y Sudáfrica: solo 25 líneas (las que Wikidata enlaza a OSM); faltan Tsarskoye Selo, F. C. Oeste de Buenos Aires 1857 y la mayoría de la red',
-    en: 'Russia, India, Argentina, Brazil and South Africa: only 25 lines (those Wikidata links to OSM); missing Tsarskoye Selo, Buenos Aires Western Railway 1857 and most of the network'},
-  {es: 'Transiberiano: se construyó por tramos de 1891 a 1916; Wikidata le da un solo año (1903) y no hay fuente libre por tramo; no se dibuja',
-    en: 'Trans-Siberian: built in sections 1891–1916; Wikidata gives one year (1903) and there is no free per-section source; not drawn'},
-  {es: 'Chile, México y Egipto: Wikidata solo enlaza metros y trenes ligeros (o la consulta caducó); faltan Valparaíso–Santiago, México–Veracruz y Alejandría–El Cairo (año sin verificar)',
-    en: 'Chile, Mexico and Egypt: Wikidata links only metros and light rail (or the query timed out); missing Valparaíso–Santiago, Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
+  {es: 'Rusia, India, Argentina, Brasil, Chile y Sudáfrica: solo 29 líneas (las que Wikidata enlaza a OSM); faltan Tsarskoye Selo, F. C. Oeste de Buenos Aires 1857, Valparaíso–Santiago y la mayoría de la red',
+    en: 'Russia, India, Argentina, Brazil, Chile and South Africa: only 29 lines (those Wikidata links to OSM); missing Tsarskoye Selo, Buenos Aires Western Railway 1857, Valparaíso–Santiago and most of the network'},
+  {es: 'Transiberiano: 12 tramos con su año; faltan Cheliábinsk–Omsk 1894 (trazado de entonces, por Kurgán, fuera del de hoy en OSM) e Irkutsk–Kultuk (la variante actual es de 1949, sin fecha verificada)',
+    en: 'Trans-Siberian: 12 sections with their year; missing Chelyabinsk–Omsk 1894 (its route, via Kurgan, is not today\'s OSM route) and Irkutsk–Kultuk (today\'s line is the 1949 variant, date unverified)'},
+  {es: 'México y Egipto: Wikidata solo enlaza metros y trenes ligeros; faltan México–Veracruz y Alejandría–El Cairo (año sin verificar)',
+    en: 'Mexico and Egypt: Wikidata links only metros and light rail; missing Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
   {es: 'China: ningún SIG libre fechado localizado', en: 'China: no free dated GIS found'},
   {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; no se usa', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; not used'},
   {es: 'Resto de América Latina y África, y Australia: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa, and Australia: no free dated GIS with routes'},
@@ -214,7 +214,8 @@ const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.
  */
 export const creditoDe = (c: EntradaCatalogo) => {
   const literal = /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
-  const libre = /dominio público|cc0|public domain/i.test(c.licencia ?? '');
+  // Libre solo si nada de la mezcla pide atribución (ferro-abierta-mundo: CC0 de Wikidata, pero CC BY-SA de Wikipedia).
+  const libre = /dominio público|cc0|public domain/i.test(c.licencia ?? '') && !/\bBY\b/.test(c.licencia ?? '');
   // El crédito literal lleva la licencia si no la nombra ya (CC BY pide citarla).
   if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${c.licencia}`;
   const fuente = c.fuente.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -261,6 +262,18 @@ const cargarDatos = (c: EntradaCatalogo) => {
 let avisarListo: (() => void) | null = null;
 /** El editor repinta cuando llega una capa que aún se estaba descargando. */
 export const alLlegarDatos = (fn: () => void) => (avisarListo = fn);
+/**
+ * Repinta una sola vez cuando llega una descarga. Antes cada pasada de aplicarTematicas con la capa aún en camino colgaba
+ * otro `.then(avisarListo)` de la misma promesa: al llegar, cientos de repintados seguidos, y cada uno colgaba más de las
+ * capas que seguían descargando. Con las 11 capas de Ferrocarriles 1800–2000 eran >20 000 pasadas (rótulos de país,
+ * ciudades tapadas, colocación de etiquetas en cada una) y el editor se quedaba colgado minutos.
+ */
+const avisados = new WeakSet<Promise<unknown>>();
+const avisarAlLlegar = (pr: Promise<unknown>, si: (v: unknown) => boolean = () => true) => {
+  if (avisados.has(pr)) return;
+  avisados.add(pr);
+  void pr.then((v) => si(v) && avisarListo?.());
+};
 
 // Ciudades del atlas (data/ciudades.geojson): un aeropuerto o un puerto con el mismo nombre al lado de una ciudad que el
 // atlas ya rotula no se rotula otra vez, y los nombres en inglés de los datos (Baghdad, Muscat) pasan al español.
@@ -270,7 +283,7 @@ let ciudadesAtlas: CiudadAtlas[] | null = null;
 let paisesAtlas: {en: LonLat; nombre: string; minLabel: number}[] = [];
 let cargaCiudades: Promise<unknown> | null = null;
 const cargarCiudades = () => {
-  void fetch(abs('data/paises-etiquetas.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
+  if (!cargaCiudades) void fetch(abs('data/paises-etiquetas.geojson')).then((r) => (r.ok ? r.json() : null)).then((j: FC | null) => {
     paisesAtlas = (j?.features ?? []).map((f) => ({en: (f.geometry as GeoJSON.Point).coordinates as LonLat, nombre: String(f.properties?.nombre ?? ''),
       minLabel: Number(f.properties?.min_label ?? 5)}));
   }).catch(() => undefined);
@@ -876,7 +889,7 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   const fc = datosListos.get(c.id);
   if (!fc) return null;
   // Vídeo en inglés (opciones.idioma 'en'): el nombre inglés del catálogo (nombre_en).
-  const titulo = (p?.opciones?.idioma === 'en' && c.nombre_en ? c.nombre_en : c.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const titulo = (p?.opciones?.idioma === 'en' && c.nombre_en ? c.nombre_en : c.nombre).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
   const ga = GRUPOS_ANIO[c.grupo];
   if (ga) {
     // Año y fuente a la vista: la red de ese año, y de quién es el dato.
@@ -1237,7 +1250,17 @@ const pintar = (map: MapLibre, capa: string, prop: string, valor: unknown) => {
   // MapLibre compara con el valor que ya tiene y no hace nada si es igual.
   map.setPaintProperty(capa, prop as never, valor as never);
 };
+// Visibilidad decidida en la pasada y aplicada al final, una vez por capa. Antes una misma pasada encendía el guion de
+// cada vía (bucle «todas las capas de la entrada visibles») y luego lo apagaba (no es vía ni discontinuo): dos cambios
+// de estilo reales por pasada → 'styledata' en el fotograma siguiente → main.ts volvía a aplicar() → otra vez. Con las
+// 11 capas de Ferrocarriles 1800–2000 el editor no salía de ese bucle (miles de pasadas, recolocación de rótulos en cada
+// fotograma) y la prueba del editor se colgaba.
+let visPendiente: Map<string, boolean> | null = null;
 const ver = (map: MapLibre, capa: string, si: boolean) => {
+  if (visPendiente) {
+    visPendiente.set(capa, si);
+    return;
+  }
   if (!map.getLayer(capa)) return;
   const v = si ? 'visible' : 'none';
   if (map.getLayoutProperty(capa, 'visibility') !== v) map.setLayoutProperty(capa, 'visibility', v);
@@ -1361,13 +1384,23 @@ const haloPaises = (map: MapLibre, p: Proyecto, t: number) => {
 };
 
 export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometrias: Map<string, MultiPolygon>) => {
+  const vis = (visPendiente = new Map());
+  try {
+    aplicarTematicasEn(map, p, t, geometrias);
+  } finally {
+    visPendiente = null;
+    for (const [capa, si] of vis) ver(map, capa, si);
+  }
+};
+
+const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: Map<string, MultiPolygon>) => {
   const capas = p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa');
   const vivos = new Set(capas.map((e) => e.id));
   for (const id of [...(registros.get(map)?.keys() ?? [])]) if (!vivos.has(id)) quitar(map, id);
   haloPaises(map, p, t);
   if (!capas.length) return;
   if (!catalogo.length) {
-    void cargarCatalogo().then(() => catalogo.length && avisarListo?.());
+    avisarAlLlegar(cargarCatalogo(), () => catalogo.length > 0);
     return;
   }
   const atlas = p.estilo === 'atlas';
@@ -1378,7 +1411,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     const forma = e.como ?? c.tipo;
     const fc = datosListos.get(c.id);
     if (!fc) {
-      void cargarDatos(c).then((d) => d && avisarListo?.());
+      avisarAlLlegar(cargarDatos(c), Boolean);
       continue;
     }
     asegurarCapas(map, e, forma, atlas);
@@ -1394,7 +1427,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
     if (op <= 0) continue;
     // Puntos con nombre: hace falta saber qué ciudades rotula ya el atlas (para no repetir «Delhi» junto a «Nueva Delhi»).
     if (forma === 'puntos' && c.campos?.nombre && !ciudadesAtlas) {
-      void cargarCiudades().then(() => avisarListo?.());
+      avisarAlLlegar(cargarCiudades());
       continue;
     }
     const vista = vistaEn(p.camara, e.desde, 960);

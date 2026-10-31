@@ -45,13 +45,26 @@ for (const c of cat) {
     for (const l of lineas) for (const [x, y] of l) if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90)) { fallos.push(`${c.id}[${i}]: coordenada inválida ${x},${y}`); break; }
   }
 }
-// Tanda 2 de capas abiertas (§11 bis): países, años de líneas famosas, sin metros ni Transiberiano.
-for (const k of ['Rusia', 'India', 'Argentina', 'Brasil', 'Sudáfrica']) if (!datos['ferro-abierta-mundo']?.some((f) => f.properties.pais === k)) fallos.push(`ferro-abierta-mundo: sin líneas de ${k}`);
+// Tandas 2 y 3 de capas abiertas (§11 bis/ter): países, años de líneas famosas, sin metros; Transiberiano solo por tramos.
+for (const k of ['Rusia', 'India', 'Argentina', 'Brasil', 'Sudáfrica', 'Chile']) if (!datos['ferro-abierta-mundo']?.some((f) => f.properties.pais === k)) fallos.push(`ferro-abierta-mundo: sin líneas de ${k}`);
 const anioDe = (id, q) => datos[id]?.find((f) => f.properties.wikidata === q)?.properties.anio;
-for (const [id, q, a] of [['ferro-abierta-mundo', 'Q803184', 1851], ['ferro-abierta-mundo', 'Q5061366', 1853], ['ferro-abierta-mundo', 'Q1274493', 1858]])
+for (const [id, q, a] of [['ferro-abierta-mundo', 'Q803184', 1851], ['ferro-abierta-mundo', 'Q5061366', 1853], ['ferro-abierta-mundo', 'Q1274493', 1858],
+  ['ferro-abierta-mundo', 'Q8961474', 1856], ['ferro-abierta-mundo', 'Q2962328', 1913]])
   if (anioDe(id, q) !== a) fallos.push(`${id}: ${q} debería abrir en ${a} (da ${anioDe(id, q)})`);
 for (const c of cat.filter((x) => x.subgrupo === 'abiertas')) for (const f of datos[c.id] ?? [])
-  if (/\bmetro\b|\btram(way)?\b|tranv[ií]a|funic|trans-siberian|transiber/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`)) fallos.push(`${c.id}: «${f.properties.nombre}» no es ferrocarril de línea`);
+  if (/\bmetro\b|\btram(way)?\b|tranv[ií]a|funic/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`)) fallos.push(`${c.id}: «${f.properties.nombre}» no es ferrocarril de línea`);
+// Transiberiano (§11 ter): solo por tramos, cada uno con su año de la tabla de ru.wikipedia; nunca la línea entera con un año
+// (Wikidata Q58767 da 1903 para 9 000 km construidos de 1891 a 1916).
+const transsib = (datos['ferro-abierta-mundo'] ?? []).filter((f) => f.properties.wikidata === 'Q58767' || /trans-siberian|transiber/i.test(`${f.properties.nombre} ${f.properties.nombre_en}`));
+for (const f of transsib) {
+  const q = f.properties;
+  if (!q.tramo || !/^Transiberiano: .+–.+$/.test(q.nombre) || !/^Trans-Siberian: .+–.+$/.test(q.nombre_en)) fallos.push(`Transiberiano sin tramo: «${q.nombre}»`);
+  if (!/ru\.wikipedia\.org/.test(q.url_fuente) || !/relación 4224465/.test(q.fuente)) fallos.push(`Transiberiano ${q.tramo}: fuente «${q.fuente}»`);
+  if (!(q.anio >= 1891 && q.anio <= 1916 && q.anio_permanente >= q.anio)) fallos.push(`Transiberiano ${q.tramo}: años ${q.anio}/${q.anio_permanente}`);
+}
+if (transsib.length && new Set(transsib.map((f) => f.properties.anio)).size < 5) fallos.push('Transiberiano: los tramos no llevan años distintos');
+for (const [tramo, a] of [['omsk-ob', 1895], ['kras-irk', 1897], ['graf-vlad', 1894], ['uri-boch', 1913]])
+  if (transsib.length && transsib.find((f) => f.properties.tramo === tramo)?.properties.anio !== a) fallos.push(`Transiberiano ${tramo}: debería abrir en ${a}`);
 // Años distintos abiertos hasta a (el mapa parte cada rasgo en piezas: se comparan los años, no el número de rasgos).
 const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a).map((f) => f.properties.anio)).size;
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length ?? 0}`).join(', ')}`);

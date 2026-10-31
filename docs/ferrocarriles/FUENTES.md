@@ -262,3 +262,46 @@ Verificación en vivo (curl -sSL -A "Mozilla/5.0", 30-10-2026):
 | https://en.wikipedia.org/wiki/Ferrocarril_Oeste_de_Buenos_Aires | 30-10-2026 | «…inaugurated in the city of Buenos Aires on 29 August 1857, was the first railway built in Argentina…» |
 
 No se corrigió ningún año: los tres comprobados coinciden con Wikidata; los demás son Wikidata sin contraste (como en §11).
+
+### 11 ter. Tanda 3: Chile y el Transiberiano por tramos (31-10-2026)
+
+Misma capa `ferro-abierta-mundo` (no se añaden capas). Datos en `/tmp/claude-0/-home-user/a6ba92a6-923e-5ef7-a7d7-ee74ccc24240/scratchpad/ferro-datos`
+(relaciones OSM `relation/<id>/full.json`, borrables) → `scripts/ferrocarriles/preparar_transsib_chile.py`.
+
+**Chile** (SPARQL en vivo: `?l wdt:P17 wd:Q298; wdt:P402 ?osm; wdt:P1619 ?d`). Quitados: metros, funicular, teleférico,
+trolebuses, aeropuertos y museos (mal enlazados), «línea 1/2» sin nombre claro y todo lo posterior a 2000.
+
+| Wikidata | Línea | P1619 | Relación OSM |
+|---|---|---|---|
+| Q8961474 | Ferrocarril Tacna–Arica (Tacna está hoy en Perú) | 1856 | 2926536 |
+| Q2962328 | Ferrocarril Arica–La Paz | 1913 | 2162567 |
+| Q89627152 | Longitudinal Norte | 1914-01-10 | 7067451 |
+| Q6099071 | Ramal Rucapequén–Concepción | 1916 | 6854908 |
+
+Hueco en Chile: Valparaíso–Santiago (Q5860760, P1619 1863-09-14) y la mayoría de ramales (Ramal Parral–Cauquenes 1896,
+Ferrocarril de Antofagasta a Bolivia 1873…): Wikidata no les enlaza relación OSM → sin trazado, no se dibujan.
+
+**Transiberiano** por tramos. Fecha: tabla «Хронология строительства железных дорог Транссиба» de
+https://ru.wikipedia.org/wiki/Транссибирская_магистраль (CC BY-SA 4.0; leída en vivo con `action=raw` el 31-10-2026): se toma el
+año de «Открытие временного движения» (primer tráfico) y se guarda el del servicio permanente en `anio_permanente`. Trazado:
+relación OSM 4224465 (P402 de Wikidata Q58767), cortada por el camino más corto sobre sus vías entre las estaciones (nodos
+`stop` de la relación; Novosibirsk y Kultuk por P625 de Wikidata Q564114 y Q4246439).
+
+| Tramo | Año (temporal / permanente) | Cita literal (tabla) |
+|---|---|---|
+| Omsk–Obi | 1895 / 1896 | «Омск — Обь … {{СС\|27\|октября\|1895\|15}} \| {{СС\|13\|октября\|1896\|1}}» |
+| Obi–Krasnoyarsk | 1895 / 1898 | «Обь — Тайга — Красноярск … 1895 … 1898» |
+| Krasnoyarsk–Irkutsk | 1897 / 1899 | «Красноярск — Иркутск … {{СС\|27\|февраля\|1897\|15}} \| {{СС\|13\|января\|1899\|1}}» |
+| Kultuk–Tanjói | 1904 / 1905 | «Култук — Танхой … 1904 … 1905» |
+| Tanjói–Mysóvaya | 1902 / 1903 | «Танхой — Мысовая … 1902 … 1903» |
+| Mysóvaya–Kuenga | 1899 / 1900 | «Мысовая — Китайский разъезд — Приисковая — Куэнга … 1899 … 1900» |
+| Kuenga–Uriúm | 1910 / 1910 | «Куэнга — Урюм … осень1910 год» |
+| Uriúm–Bochkariovo | 1913 / 1913 | «Урюм — … Керак» y «Керак — Бочкарёво»: «{{СС\|5\|октября\|1913\|22\|сентября}}» |
+| Bochkariovo–Bureya | 1914 / 1915 | «Бочкарёво — Бурея … {{СС\|2\|марта\|1914\|17\|февраля}}» |
+| Bureya–Jabárovsk | 1914 / 1915 | «Бурея — Архара — Покровка — Хабаровск … 1914 … 1915» (puente del Amur en 1916) |
+| Jabárovsk–Gráfskaya | 1897 / 1897 | «Хабаровск — Графская … {{СС\|27\|октября\|1897\|15}}» |
+| Gráfskaya–Vladivostok | 1894 / 1896 | «Графская — Никольское — Владивосток … {{СС\|18\|декабря\|1894\|6}}» |
+
+No se dibujan (hueco visible en el panel): **Cheliábinsk–Omsk** (1894/1896): la relación OSM sigue el trazado actual por
+Ekaterimburgo–Tiumén y la estación de Cheliábinsk queda a 176 km de ella; **Irkutsk–Baikal–Kultuk**: el tramo de 1898–1900
+quedó bajo el embalse de Irkutsk y el de hoy es la variante de 1949, sin fecha leída en vivo.

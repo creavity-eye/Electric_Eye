@@ -623,6 +623,13 @@
  "viaducto-goltzschtal-1851": "Göltzsch Viaduct (1851)",
  "loco-jupiter-1868": "Jupiter (Central Pacific No. 60, 1868)",
  "loco-stirling-single-1870": "GNR No. 1 \"Stirling Single\" (1870)",
+ "loco-lion-1838": "Lion (LMR No. 57, 1838)",
+ "loco-crampton-1852": "Crampton No. 80 \"Le Continent\" (1852)",
+ "loco-coppernob-1846": "Furness No. 3 \"Old Coppernob\" (Bury, 1846)",
+ "loco-general-1855": "The General (Western & Atlantic, 1855)",
+ "loco-little-wonder-1869": "Little Wonder (double Fairlie, 1869)",
+ "loco-shay-1880": "Shay geared locomotive (Lima, from 1880)",
+ "loco-hardwicke-1892": "LNWR No. 790 \"Hardwicke\" (1892)",
  "loco-gg1-1934": "PRR GG1 (electric, 1934)",
  "loco-mallard-1938": "LNER A4 No. 4468 Mallard (1938)",
  "loco-emd-f7-1949": "EMD F7 A (diesel, 1949)",
@@ -650,12 +657,5 @@
  "dron-ala": "MQ-9 Reaper drone",
  "shahed": "Shahed-136 kamikaze drone (Geran-2)",
  "misil": "Generic cruise missile (Tomahawk type)",
- "dron": "Quadcopter (small drone)",
- "loco-lion-1838": "Lion (LMR No. 57, 1838)",
- "loco-crampton-1852": "Crampton No. 80 \"Le Continent\" (1852)",
- "loco-coppernob-1846": "Furness No. 3 \"Old Coppernob\" (Bury, 1846)",
- "loco-general-1855": "The General (Western & Atlantic, 1855)",
- "loco-little-wonder-1869": "Little Wonder (double Fairlie, 1869)",
- "loco-shay-1880": "Shay geared locomotive (Lima, from 1880)",
- "loco-hardwicke-1892": "LNWR No. 790 \"Hardwicke\" (1892)"
+ "dron": "Quadcopter (small drone)"
 }
