@@ -87,8 +87,8 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       return;
     }
     if (modo === 'exact') {
-      p.textContent = en() ? 'Railway pieces, Starship, the Abrams, the F-16 and an Arleigh Burke redrawn as true Anatomy figures: every primitive of the 3D model becomes a kit solid. Hover the figure to take it apart.'
-        : 'Piezas ferroviarias, Starship, el Abrams, el F-16 y un Arleigh Burke redibujados como figuras Anatomy de verdad: cada primitiva del modelo 3D se convierte en un sólido del kit. Pasa el ratón por la figura para despiezarla.';
+      p.textContent = en() ? 'Railway pieces, a PWR reactor vessel, an RTX 2080 graphics card, Tesla Optimus, Starship, the Abrams, the F-16 and an Arleigh Burke redrawn as true Anatomy figures: every primitive of the 3D model becomes a kit solid. Hover the figure to take it apart.'
+        : 'Piezas ferroviarias, la vasija de un reactor PWR, una tarjeta RTX 2080, Tesla Optimus, Starship, el Abrams, el F-16 y un Arleigh Burke redibujados como figuras Anatomy de verdad: cada primitiva del modelo 3D se convierte en un sólido del kit. Pasa el ratón por la figura para despiezarla.';
       const host = document.createElement('div');
       host.className = 'ax-host iso';
       host.dataset.theme = 'light';

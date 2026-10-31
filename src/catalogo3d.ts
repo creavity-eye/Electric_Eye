@@ -44,6 +44,7 @@ import {animarEnergia, ENERGIA, MARINAS_ENERGIA, NOMBRES_ENERGIA, TAMANO_RELATIV
 import {CIVILES_TRANSPORTE, MEDIDAS_CIVIL, NOMBRES_CIVIL, TAMANO_RELATIVO_CIVIL} from './modelos-civiles-transporte';
 import {NUEVOS, TAMANO_NUEVOS} from './modelos-nuevos';
 import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
+import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
@@ -214,6 +215,12 @@ const ferro = (): Pieza3d[] => Object.entries(FERROCARRILES_HISTORICOS).map(([cl
   tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
   epoca: f.periodo[1] >= 9999 ? `desde ${f.periodo[0]}` : `${f.periodo[0]}–${f.periodo[1]}`, periodo: f.periodo,
   fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia})`, sinonimos: f.sinonimos ?? [], crear: () => f.crear()}));
+
+/** Objetos técnicos (reactor, GPU, humanoide): src/objetos-tecnicos.ts, con su fuente y su foto de referencia. */
+const tecnicos = (): Pieza3d[] => Object.entries(OBJETOS_TECNICOS).map(([clave, f]): Pieza3d => ({
+  clave, nombre: f.nombre, nombre_en: f.nombre_en, familia: 'civil', tipo: f.tipo, grupo: 'Objetos técnicos', origen: f.pais, paises: [], metros: f.metros,
+  tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
+  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`, sinonimos: f.sinonimos, crear: () => f.crear()}));
 
 // ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
 const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {
@@ -568,6 +575,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   civiles(Object.fromEntries(Object.entries(KIT_URBANO).map(([k, f]) => [k, {nombre: f.nombre, crear: () => f.crear(),
     metros: [Math.max(f.metros[0], f.metros[1]), Math.min(f.metros[0], f.metros[1]), f.metros[2]] as [number, number, number]}])), 'Kit urbano', {tipo: 'urbano'}),
   ferro(),
+  tecnicos(),
   nuevos(),
   genericas(),
 ];
