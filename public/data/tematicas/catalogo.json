@@ -676,6 +676,26 @@
     "notas_en": "22 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
   },
   {
+    "grupo": "ferrocarriles-1800-2000",
+    "subgrupo": "abiertas",
+    "trazo": "discontinuo",
+    "tipo": "lineas",
+    "campos": {
+      "anio": "anio"
+    },
+    "id": "ferro-abierta-mundo",
+    "nombre": "Rusia y Transiberiano por tramos, India, Argentina, Brasil, Chile y Sudáfrica: líneas 1851–1994",
+    "nombre_en": "Russia and the Trans-Siberian by section, India, Argentina, Brazil, Chile and South Africa: lines 1851–1994",
+    "archivo": "data/ferrocarriles/1800-2000/abiertas-mundo.geojson",
+    "fuente": "Wikipedia en ruso · Wikidata · © OpenStreetMap contributors",
+    "fuente_en": "Russian Wikipedia · Wikidata · © OpenStreetMap contributors",
+    "licencia": "CC BY-SA 4.0 · ODbL · CC0",
+    "licencia_en": "CC BY-SA 4.0 · ODbL · CC0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "notas": "29 líneas (solo las que Wikidata enlaza a OSM; muy incompleto), año de la línea entera (su primer tramo) sobre su trazado actual; y el Transiberiano en 12 tramos, cada uno con su año de apertura (tabla de Wikipedia en ruso). No enseña las líneas cerradas.",
+    "notas_en": "29 lines (only those Wikidata links to OSM; very incomplete), year of the whole line (its first section) on today's route; plus the Trans-Siberian in 12 sections, each with its opening year (Russian Wikipedia table). Closed lines are not shown."
+  },
+  {
     "grupo": "internet-1850-2026",
     "tipo": "lineas",
     "campos": {
