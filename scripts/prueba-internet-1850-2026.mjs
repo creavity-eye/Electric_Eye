@@ -19,7 +19,7 @@ const MARCAS = [1858, 1902, 1969, 1988, 2026];
 // ── 1. Datos ──
 const cat = JSON.parse(readFileSync('public/data/tematicas/catalogo.json', 'utf8')).filter((c) => c.grupo === GRUPO);
 const fuentes = readFileSync('docs/internet/FUENTES.md', 'utf8');
-if (cat.length !== 4) fallos.push(`${cat.length} capas en ${GRUPO}, deberían ser 4`);
+if (cat.length !== 5) fallos.push(`${cat.length} capas en ${GRUPO}, deberían ser 5`);
 const datos = {};
 for (const c of cat) {
   for (const k of ['nombre', 'nombre_en', 'fuente', 'fuente_en', 'licencia', 'licencia_en', 'url', 'notas', 'notas_en']) if (!c[k]) fallos.push(`${c.id}: falta «${k}»`);
@@ -49,6 +49,12 @@ if (!vivos('inet-arpanet', 1974).includes('CASE') || vivos('inet-arpanet', 1975)
 if (!vivos('inet-fibra', 2024).includes('SEA-ME-WE 3') || vivos('inet-fibra', 2025).includes('SEA-ME-WE 3')) fallos.push('SEA-ME-WE 3: retirado en dic. 2024');
 if (vivos('inet-fibra', 1996).join() === vivos('inet-fibra', 1995).join() || !vivos('inet-fibra', 1996).includes('TPC-5CN')) fallos.push('TPC-5CN: debe entrar en 1996');
 if (vivos('inet-fibra', 2024).includes('2Africa') || !vivos('inet-fibra', 2025).includes('2Africa')) fallos.push('2Africa: debe entrar en 2025');
+// Enlaces ARPANET (BBN figs. 5–6): 4 en dic. 1969 con SRI–UTAH; en jun. 1970 SRI–UTAH ya no está y UTAH–MIT sí; nada desde 1971.
+const enl = (a) => vivos('inet-arpanet-enlaces', a);
+if (enl(1969).length !== 4 || !enl(1969).includes('SRI–UTAH')) fallos.push(`enlaces ARPANET 1969: ${enl(1969).join(', ')}`);
+if (enl(1970).includes('SRI–UTAH') || !enl(1970).includes('UTAH–MIT') || !enl(1970).includes('RAND–BBN') || enl(1970).length !== 10) fallos.push(`enlaces ARPANET 1970: ${enl(1970).join(', ')}`);
+if (enl(1971).length) fallos.push('enlaces ARPANET: no debe haber ninguno desde 1971 (mapas no leídos con certeza)');
+for (const f of datos['inet-arpanet-enlaces'] ?? []) for (const n of f.properties.nombre.split('–')) if (!(datos['inet-arpanet'] ?? []).some((x) => x.properties.nombre === n)) fallos.push(`enlace ${f.properties.nombre}: nodo ${n} inexistente`);
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length}`).join(', ')}`);
 
 // ── 2 y 3. Editor y render ──
@@ -122,7 +128,7 @@ try {
   await pulsar('#inet-todas');
   await pag.waitForSelector('#inet-bloque', {state: 'attached', timeout: 90000});
   const n = (await proyecto()).elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('inet-')).length;
-  if (n !== 4) fallos.push(`«Añadir las capas» añadió ${n} de 4`);
+  if (n !== 5) fallos.push(`«Añadir las capas» añadió ${n} de 5`);
   for (const a of MARCAS) {
     await pag.evaluate((a) => document.querySelector(`#inet-marca-${a}`).click(), a);
     await pag.waitForSelector('#inet-bloque', {state: 'attached', timeout: 90000});

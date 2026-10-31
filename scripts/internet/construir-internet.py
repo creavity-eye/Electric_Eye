@@ -370,8 +370,25 @@ for fs, clave, texto in HITOS:
 arpa_h = next(x for x in arpa if x['properties']['nombre'] == 'UCLA')
 hitos.append({'type': 'Feature', 'geometry': arpa_h['geometry'], 'properties': {**{k: arpa_h['properties'][k] for k in ('anio', 'fin', 'fuente', 'url', 'precision', 'precision_en')}, 'nombre': 'ARPANET · 1969'}})
 
+# ── Enlaces lógicos ARPANET: solo los mapas en que cada línea se lee sin duda (fig. 5 dic. 1969, fig. 6 jun. 1970) ──
+# Fig. 7 (dic. 1970) y siguientes: líneas demasiado juntas en las agrupaciones para asegurar cada extremo → no se dibujan.
+ENL = 'línea leída en el mapa de BBN de {m}; trazo recto entre sedes (esquemático), no la ruta del circuito alquilado'
+ENL_EN = 'line read off the BBN map of {m}; straight line between sites (schematic), not the leased-circuit route'
+enlaces_def = [  # (a, b, año, fin, mapas)
+    ('UCLA', 'SRI', 1969, 1971, 'dic. 1969 y jun. 1970'), ('UCLA', 'UCSB', 1969, 1971, 'dic. 1969 y jun. 1970'),
+    ('SRI', 'UCSB', 1969, 1971, 'dic. 1969 y jun. 1970'), ('SRI', 'UTAH', 1969, 1970, 'dic. 1969 (ya no figura en jun. 1970)'),
+    ('UCLA', 'RAND', 1970, 1971, 'jun. 1970'), ('RAND', 'SDC', 1970, 1971, 'jun. 1970'), ('SDC', 'UTAH', 1970, 1971, 'jun. 1970'),
+    ('UTAH', 'MIT', 1970, 1971, 'jun. 1970'), ('RAND', 'BBN', 1970, 1971, 'jun. 1970'), ('MIT', 'BBN', 1970, 1971, 'jun. 1970'),
+    ('BBN', 'HARVARD', 1970, 1971, 'jun. 1970'),
+]
+MAP_EN = {'dic. 1969 y jun. 1970': 'Dec 1969 and Jun 1970', 'dic. 1969 (ya no figura en jun. 1970)': 'Dec 1969 (gone by Jun 1970)', 'jun. 1970': 'Jun 1970'}
+pos = {f['properties']['nombre']: f['geometry']['coordinates'] for f in arpa}
+enlaces = [{'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [pos[a], pos[b]]},
+            'properties': {'nombre': f'{a}–{b}', 'anio': an, 'fin': fin, 'fuente': BBN, 'url': BBN_URL,
+                           'precision': ENL.format(m=m), 'precision_en': ENL_EN.format(m=MAP_EN[m])}} for a, b, an, fin, m in enlaces_def]
+
 os.makedirs(SAL, exist_ok=True)
-for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('hitos-1851-2025', hitos)):
+for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('arpanet-enlaces-1969-1970', enlaces), ('hitos-1851-2025', hitos)):
     with open(os.path.join(SAL, nom + '.geojson'), 'w', encoding='utf-8') as fh:
         json.dump({'type': 'FeatureCollection', 'features': fs}, fh, ensure_ascii=False, separators=(',', ':'))
     print(nom, len(fs))
