@@ -383,11 +383,13 @@ function bandsOf(prims) {
 /** Display plinth: a short length of track under the wheels (rails on the model's own wheel lines) on a low base. */
 function plinthOf(prims, lo, hi, P) {
   const wheels = prims.filter((p) => p.forma.tipo === "rueda");
-  const pad = 30, side = 14;
-  const plan = { x: lo[0] - side, y: lo[1] - pad, w: hi[0] - lo[0] + side * 2, d: hi[1] - lo[1] + pad * 2, r: 6 };
+  // A small object (a graphics card, a robot) gets a plinth to its own scale: the margins and the base shrink with it.
+  const f = Math.min(1, Math.max(hi[0] - lo[0], hi[1] - lo[1], 20) / 300);
+  const pad = 30 * f, side = 14 * f;
+  const plan = { x: lo[0] - side, y: lo[1] - pad, w: hi[0] - lo[0] + side * 2, d: hi[1] - lo[1] + pad * 2, r: 6 * f };
   const parts = [];
   const shapes = [];
-  const railH = 6, sleeperH = 5, baseH = 10;
+  const railH = 6 * f, sleeperH = 5 * f, baseH = 10 * f;
   const z0 = -railH - sleeperH - baseH;
   const base = k.slabOf(plan, z0, baseH, P, 8, 0.8);
   parts.push(`<path class="iso-halo" d="${base.fill}"/>`);

@@ -204,7 +204,7 @@ const mat = (k: string, f: () => THREE.Material) => {
   if (!m) mats.set(k, (m = f()));
   return m;
 };
-const M = {
+export const M = {
   hierro: () => mat('hierro', () => new THREE.MeshStandardMaterial({color: '#2B2B2C', map: texHierro(), bumpMap: texHierro(), bumpScale: 0.6, roughness: 0.62, metalness: 0.7})),
   hierroClaro: () => mat('hierroClaro', () => new THREE.MeshStandardMaterial({color: '#4A4A4C', map: texHierro(), roughness: 0.5, metalness: 0.55})),
   laton: () => mat('laton', () => new THREE.MeshStandardMaterial({color: '#C9A247', roughness: 0.28, metalness: 1})),
@@ -248,6 +248,16 @@ export const CONJUNTOS_ES: Record<string, string> = {
   'Deck and parapets': 'Tablero y pretiles', Abutments: 'Estribos', 'Flood arches': 'Arcos de alivio', River: 'Río',
   'Tier 1 (lowest)': 'Piso 1 (el más bajo)', 'Tier 2': 'Piso 2', 'Tier 3': 'Piso 3', 'Tier 4 (top)': 'Piso 4 (arriba)', 'Central double arch': 'Gran arco central doble',
   'East rock face': 'Pared de roca este', 'West rock face': 'Pared de roca oeste', 'Top edge and scrub': 'Borde superior y matorral', 'Ballast and track': 'Balasto y vía',
+  // Technical objects (src/objetos-tecnicos.ts).
+  'Vessel shell': 'Virola de la vasija', 'Lower head and lower plenum': 'Fondo inferior y pleno inferior', 'Closure head': 'Tapa de la vasija',
+  'CRDM nozzles': 'Manguitos de los mecanismos de barras (CRDM)', 'Inlet nozzles': 'Toberas de entrada', 'Outlet nozzles': 'Toberas de salida',
+  'Core barrel': 'Barrilete del núcleo', 'Fuel assemblies': 'Elementos combustibles', 'Control rods (RCCA)': 'Barras de control (RCCA)',
+  'Upper internals': 'Internos superiores', 'Lower core support plate': 'Placa soporte inferior del núcleo',
+  PCB: 'Placa de circuito (PCB)', 'GPU die': 'Die de la GPU', 'GPU package substrate': 'Sustrato del encapsulado', 'GDDR6 memory': 'Memoria GDDR6',
+  VRM: 'Regulación de tensión (VRM)', 'PCIe edge connector': 'Conector PCIe', 'Power connectors': 'Conectores de alimentación',
+  'Display outputs and bracket': 'Salidas de vídeo y escuadra', 'Vapour chamber and fins': 'Cámara de vapor y aletas', 'Shroud and fans': 'Carcasa y ventiladores',
+  Backplate: 'Placa trasera', Head: 'Cabeza', Neck: 'Cuello', 'Torso and battery': 'Torso y batería', Arms: 'Brazos', Hands: 'Manos', Hips: 'Cadera',
+  Legs: 'Piernas', Feet: 'Pies', Actuators: 'Actuadores',
 };
 /** Assembly of a recorded part when it has no `parte()`: same rule as assemblyOf in src/anatomy-exact/figura.mjs. */
 const CTX_CONJUNTO: Record<string, string> = {tender: 'Tender', chimney: 'Chimney', 'buffer beam': 'Buffer beam', bogie: 'Bogies', wheelset: 'Bogies',
@@ -344,7 +354,7 @@ const poliedroAnat = (g: THREE.BufferGeometry): PrimitivaAnat['forma'] => {
     return pts.map((q) => ({q, t: Math.atan2(q.clone().sub(o).dot(v), q.clone().sub(o).dot(u))})).sort((x, y) => x.t - y.t).map(({q}) => q.toArray());
   })};
 };
-class Pieza {
+export class Pieza {
   porMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
   /** Recording for «Anatomy exact»: on while `grabarPrimitivas` builds a piece. */
   static grabacion: GrabacionAnat | null = null;
@@ -2625,7 +2635,7 @@ const hardwicke = () => {
 
 // ══ Registro ══════════════════════════════════════════════════════════════════════════════
 
-const nueva = (f: () => THREE.Group) => () => {
+export const nueva = (f: () => THREE.Group) => () => {
   mats.clear();
   return f();
 };
@@ -2813,8 +2823,8 @@ export const ferroSinFusion = (si: boolean) => {
 };
 
 /** «Anatomy exact» (src/anatomy-exact/): builds a railway piece once and returns every primitive it laid down. */
-export const grabarPrimitivas = (clave: string): GrabacionAnat | null => {
-  const p = FERROCARRILES_HISTORICOS[clave];
+export const grabarPrimitivas = (clave: string, crear?: () => THREE.Group): GrabacionAnat | null => {
+  const p = crear ? {crear} : FERROCARRILES_HISTORICOS[clave];
   if (!p) return null;
   Pieza.grabacion = {prims: [], curva: 0};
   try {
