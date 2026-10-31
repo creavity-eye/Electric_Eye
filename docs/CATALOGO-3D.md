@@ -27,7 +27,6 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Defensa antiaérea](#defensa-antiaérea) | 32 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
-| [Objetos técnicos](#objetos-técnicos) | 3 |
 | [Ferrocarriles históricos 1804–1846](#ferrocarriles-históricos-18041846) | 21 |
 | [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 8 |
 | [Ferrocarriles 1900–2026](#ferrocarriles-19002026) | 6 |
@@ -502,18 +501,6 @@ Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; col
 | Drakkar vikingo (Skuldelev 2)<br><sub>Skuldelev 2 (Museo de Barcos Vikingos de Roskilde): ≈ 30 × 3,8 m, 60 remos. La cabeza de dragón y la vela a franjas son reconstrucciones (inciertas).</sub> | `drakkar` | Dinamarca | — | 30 × 3,8 × 13,2 |
 | Coca hanseática (coca de Bremen)<br><sub>Coca de Bremen de 1380 (Deutsches Schiffahrtsmuseum): 23,27 × 7,62 m, puntal 4,26 m. Mástil ≈ 25 m (réplica Ubena von Bremen; incierto ±10 %).</sub> | `coca` | Alemania | — | 23,3 × 7,6 × 27 |
 | Muro de escudos anglosajón (Hastings, 1066)<br><sub>Fragmento de 12 × 4 a ≈ 0,6 m por hombre (escudos de 0,8–0,9 m solapados; separación incierta ±20 %): huscarles con cota de malla, casco de nasal, escudo redondo o de cometa y hacha danesa en la primera fila, el fyrd con lanza detrás (Tapiz de Bayeux, escenas 51–52). El dragón de Wessex, como en el Tapiz.</sub> | `muro-de-escudos` | Reino Unido | — | 5,6 × 8 × 3,4 |
-
-## Objetos técnicos
-
-<p align="center"></p>
-
-Vasija de presión de un PWR en corte, tarjeta GeForce RTX 2080 (TU104) y Tesla Optimus Gen 2 (esquemático), con conjuntos nombrados y cifras citadas (docs/img/ref-objetos/FUENTES.md). 3 piezas.
-
-| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
-|---|---|---|---|---|
-| Vasija de presión de un PWR (Westinghouse, 4 lazos) | `vasija-pwr` | Estados Unidos | — | 6,66 × 6,66 × 13,36 |
-| Tarjeta gráfica GeForce RTX 2080 (GPU TU104) | `gpu-rtx-2080` | Estados Unidos | — | 0,27 × 0,12 × 0,04 |
-| Robot humanoide Tesla Optimus (Gen 2) | `optimus-gen2` | Estados Unidos | — | 0,6 × 0,3 × 1,73 |
 
 ## Ferrocarriles históricos 1804–1846
 
