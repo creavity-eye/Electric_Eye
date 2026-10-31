@@ -142,7 +142,11 @@ export const construirDespiece = (pz: Pieza3d) => {
   const total = new THREE.Box3();
   for (const m of sueltas) total.union(caja(m));
   for (const m of sueltas) {
-    if (m.userData.conjunto) continue;
+    if (m.userData.conjunto) {
+      // Tagged by the builder (enConjunto, src/fusion3d.ts): the part is read as its assembly.
+      m.userData.parte ??= m.userData.conjunto;
+      continue;
+    }
     const [a, n] = nombreGenerico(pz.tipo, caja(m), total);
     m.userData.conjunto = a;
     m.userData.parte = n;

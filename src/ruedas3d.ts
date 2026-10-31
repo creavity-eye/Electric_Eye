@@ -119,6 +119,7 @@ const convertirOrugas = (raiz: THREE.Object3D) => {
       im.castShadow = m0.castShadow;
       im.receiveShadow = m0.receiveShadow;
       im.userData.oruga = 1;
+      if (m0.userData.conjunto) im.userData.conjunto = m0.userData.conjunto;
       for (const i of lado) l[i].removeFromParent();
       raiz.add(im);
       n++;
