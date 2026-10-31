@@ -1,6 +1,6 @@
 // Internet 1850–2026 (Editor → Capas temáticas, grupo «internet-1850-2026»): telégrafo submarino, ARPANET y fibra.
 // 1) Datos: cada rasgo con año entero 1850–2026, `fin` posterior al año, nombre, fuente https y precisión ES/EN; FUENTES.md cita cada capa.
-// 2) Editor con clics reales: cabecera (año, deslizador, marcas 1858/1902/1969/1988/2026, ▶, huecos), «Añadir las 3 capas»,
+// 2) Editor con clics reales: cabecera (año, deslizador, marcas 1858/1902/1969/1988/2026, ▶, huecos), «Añadir las 5 capas»,
 //    cada marca deja en el mapa SOLO lo que estaba en servicio ese año (año ≤ a y sin `fin` ≤ a), teclado, JSON, ▶.
 // 3) Render 1969 (y con hoja: 1858/1902/1969/1988/2026) en ES/EN con el año pintado; panel inglés sin español.
 // Uso: node scripts/prueba-internet-1850-2026.mjs [puerto] [hoja.jpg]   (necesita `npm run build`)
@@ -34,7 +34,7 @@ for (const c of cat) {
     if (q.fin != null && !(q.fin > q.anio)) fallos.push(`${c.id}[${i}]: fin ${q.fin} ≤ año ${q.anio}`);
     for (const k of ['nombre', 'fuente', 'url', 'precision', 'precision_en']) if (!q[k]) fallos.push(`${c.id}[${i}]: falta «${k}»`);
     if (!/^https:\/\//.test(q.url ?? '')) fallos.push(`${c.id}[${i}]: url no https`);
-    const pts = f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates.flat();
+    const pts = f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.type === 'LineString' ? f.geometry.coordinates : f.geometry.coordinates.flat();
     for (const [x, y] of pts) if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90)) { fallos.push(`${c.id}[${i}]: coordenada ${x},${y}`); break; }
   }
 }
