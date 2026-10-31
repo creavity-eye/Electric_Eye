@@ -11,7 +11,7 @@
 // color de vértice y escarapelas pequeñas pegadas sobre la superficie (rayos contra la propia pieza). `crear(pais)`
 // cambia solo el esquema de pintura y las insignias.
 import * as THREE from 'three';
-import {toCreasedNormals} from './fusion3d';
+import {enConjunto, toCreasedNormals} from './fusion3d';
 import {REALES} from './modelos-reales';
 
 export type Arma = {
@@ -983,47 +983,51 @@ const familiaF16 = (o: OpcionesF16, P: THREE.Material[]) => {
   const g = new THREE.Group();
   const d = o.dy;
   const k = o.clave;
-  fuselaje(g, P, k, [[15.0 + d, 0.02, 0.34, 0.28, 0.31], [14.5 + d, 0.26, 0.55, 0.06, 0.3], [13.7 + d, 0.42, 0.74, -0.1, 0.3],
+  enConjunto(g, 'Fuselage and nose radome', () => fuselaje(g, P, k, [[15.0 + d, 0.02, 0.34, 0.28, 0.31], [14.5 + d, 0.26, 0.55, 0.06, 0.3], [13.7 + d, 0.42, 0.74, -0.1, 0.3],
     [12.9 + d * 0.6, 0.5, 0.86, -0.2, 0.28, 2.2, 2.2], [11.8, 0.56, 0.92, -0.3, 0.2, 2.4, 2.4], [10.6, 0.62, 0.92, -0.36, 0.15, 2.6, 2.6],
     [9.0, 0.72, 0.88, -0.42, 0.1, 3, 3], [7.0, 0.8, 0.84, -0.48, 0.05, 3.4, 3.2], [4.5, 0.78, 0.8, -0.48, 0.05, 3.4, 3.2],
-    [2.5, 0.66, 0.7, -0.45, 0.05, 3, 3], [1.0, 0.54, 0.56, -0.44, 0.06, 2.4, 2.4], [0.6, 0.5, 0.52, -0.42, 0.05, 2.2, 2.2]]);
+    [2.5, 0.66, 0.7, -0.45, 0.05, 3, 3], [1.0, 0.54, 0.56, -0.44, 0.06, 2.4, 2.4], [0.6, 0.5, 0.52, -0.42, 0.05, 2.2, 2.2]]));
   // Toma ventral: boca ancha y baja (la «sonrisa») que se funde con el vientre hacia atrás.
   const kt = d > 0.2 ? 1.06 : 1;
-  toma(g, P, k, [[10.4, 0.5 * kt, -0.22, -1.18, -0.72, 2.6, 2.4], [9.0, 0.52 * kt, -0.2, -1.16, -0.72, 2.6, 2.6],
-    [7.0, 0.54, -0.2, -1.0, -0.62, 2.6, 2.8], [5.0, 0.52, -0.2, -0.78, -0.5, 2.6, 2.8], [3.5, 0.45, -0.2, -0.56, -0.4, 2.4, 2.6]]);
-  superficie(g, P, `${k}ala`, o.ala);
-  superficie(g, P, `${k}plano`, [[0.5, 2.3, 0.05, 2.3, 0.12], [o.semiPlano, 0.75, -0.3, 0.95, 0.04]]);
-  superficie(g, P, `${k}deriva`, derivaSecs(0, 0.55, 0, [[0, 4.35, 3.7, 0.2], [0.3, 4.05, 3.35, 0.16], [2.75, 1.45, 1.15, 0.06]]), false);
+  enConjunto(g, 'Ventral engine air intake', () => toma(g, P, k, [[10.4, 0.5 * kt, -0.22, -1.18, -0.72, 2.6, 2.4], [9.0, 0.52 * kt, -0.2, -1.16, -0.72, 2.6, 2.6],
+    [7.0, 0.54, -0.2, -1.0, -0.62, 2.6, 2.8], [5.0, 0.52, -0.2, -0.78, -0.5, 2.6, 2.8], [3.5, 0.45, -0.2, -0.56, -0.4, 2.4, 2.6]]));
+  enConjunto(g, 'Wing', () => superficie(g, P, `${k}ala`, o.ala));
+  enConjunto(g, 'Horizontal stabilators', () => superficie(g, P, `${k}plano`, [[0.5, 2.3, 0.05, 2.3, 0.12], [o.semiPlano, 0.75, -0.3, 0.95, 0.04]]));
+  enConjunto(g, 'Vertical tail', () => superficie(g, P, `${k}deriva`, derivaSecs(0, 0.55, 0, [[0, 4.35, 3.7, 0.2], [0.3, 4.05, 3.35, 0.16], [2.75, 1.45, 1.15, 0.06]]), false));
   // Carenado del paracaídas de frenado en la base trasera de la deriva.
-  fuselaje(g, P, `${k}chute`, [[1.6, 0.04, 0.92, 0.7, 0.8], [1.2, 0.2, 1.02, 0.55, 0.78], [0.3, 0.2, 1.02, 0.55, 0.78], [0.2, 0.14, 0.96, 0.62, 0.78]], 14, 2);
-  superficie(g, P, `${k}ventral`, derivaSecs(0.42, -0.38, Math.PI - 0.5, [[0, 2.7, 1.25, 0.05], [0.6, 2.4, 0.8, 0.03]]));
-  tobera(g, 0, 0.62, 0.05, 0.48, 1.0);
+  enConjunto(g, 'Drag-chute fairing', () => fuselaje(g, P, `${k}chute`, [[1.6, 0.04, 0.92, 0.7, 0.8], [1.2, 0.2, 1.02, 0.55, 0.78], [0.3, 0.2, 1.02, 0.55, 0.78], [0.2, 0.14, 0.96, 0.62, 0.78]], 14, 2));
+  enConjunto(g, 'Ventral fins', () => superficie(g, P, `${k}ventral`, derivaSecs(0.42, -0.38, Math.PI - 0.5, [[0, 2.7, 1.25, 0.05], [0.6, 2.4, 0.8, 0.03]])));
+  enConjunto(g, o.clave === 'f16' ? 'F110-GE-129 engine nozzle' : 'Engine nozzle', () => tobera(g, 0, 0.62, 0.05, 0.48, 1.0));
   // Cabina de burbuja (monoplaza) o alargada (biplaza).
-  const fin = o.biplaza ? 8.4 : 9.4;
-  cabina(g, P, k, [[13.4 + d * 0.6, 0.04, 0.72, 0.62, 0.66], [13.0 + d * 0.6, 0.3, 1.12, 0.6, 0.62], [12.2, 0.44, 1.42, 0.62, 0.62],
-    [o.biplaza ? 10.2 : 11.2, 0.45, 1.46, 0.64, 0.64], [fin + 0.8, 0.36, 1.27, 0.68, 0.68], [fin, 0.08, 0.98, 0.78, 0.78]], o.marcos, false, o.biplaza ? [11.75, 10.05] : undefined);
-  barra(g, std('#3A3F44', 0.4, 0.6), [0, 15.0 + d, 0.31], [0, 15.45 + d, 0.31], 0.018);
+  enConjunto(g, 'Cockpit canopy', () => {
+    const fin = o.biplaza ? 8.4 : 9.4;
+    cabina(g, P, k, [[13.4 + d * 0.6, 0.04, 0.72, 0.62, 0.66], [13.0 + d * 0.6, 0.3, 1.12, 0.6, 0.62], [12.2, 0.44, 1.42, 0.62, 0.62],
+      [o.biplaza ? 10.2 : 11.2, 0.45, 1.46, 0.64, 0.64], [fin + 0.8, 0.36, 1.27, 0.68, 0.68], [fin, 0.08, 0.98, 0.78, 0.78]], o.marcos, false, o.biplaza ? [11.75, 10.05] : undefined);
+  });
+  enConjunto(g, 'Nose pitot boom', () => barra(g, std('#3A3F44', 0.4, 0.6), [0, 15.0 + d, 0.31], [0, 15.45 + d, 0.31], 0.018));
   if (o.espina) {
     // Joroba dorsal del F-16I/D (aviónica) desde la cabina hasta la deriva.
-    fuselaje(g, P, `${k}espina`, [[9.2, 0.1, 1.0, 0.6, 0.8], [8.4, 0.36, 1.2, 0.5, 0.8, 2.2, 2], [5.5, 0.36, 1.12, 0.5, 0.8, 2.2, 2],
-      [3.6, 0.2, 0.9, 0.55, 0.75], [3.0, 0.04, 0.78, 0.65, 0.72]], 18);
+    enConjunto(g, 'Dorsal avionics spine', () => fuselaje(g, P, `${k}espina`, [[9.2, 0.1, 1.0, 0.6, 0.8], [8.4, 0.36, 1.2, 0.5, 0.8, 2.2, 2], [5.5, 0.36, 1.12, 0.5, 0.8, 2.2, 2],
+      [3.6, 0.2, 0.9, 0.55, 0.75], [3.0, 0.04, 0.78, 0.65, 0.72]], 18));
   }
   if (o.cft) {
     // Depósitos conformes sobre el encastre del ala, a ambos lados del lomo.
-    fuselaje(g, P, `${k}cft`, [[9.6, 0.04, 0.82, 0.62, 0.72, 2, 2, 0.74], [9.0, 0.26, 0.98, 0.5, 0.72, 2.4, 2, 0.76],
-      [5.0, 0.28, 0.96, 0.5, 0.72, 2.4, 2, 0.78], [4.0, 0.06, 0.8, 0.62, 0.72, 2, 2, 0.74]], 18, 3, true);
+    enConjunto(g, 'Conformal fuel tanks', () => fuselaje(g, P, `${k}cft`, [[9.6, 0.04, 0.82, 0.62, 0.72, 2, 2, 0.74], [9.0, 0.26, 0.98, 0.5, 0.72, 2.4, 2, 0.76],
+      [5.0, 0.28, 0.96, 0.5, 0.72, 2.4, 2, 0.78], [4.0, 0.06, 0.8, 0.62, 0.72, 2, 2, 0.74]], 18, 3, true));
   }
   // Misiles en las puntas de ala y, si va de ferry, dos depósitos subalares de 370 galones.
   const tip = o.ala[o.ala.length - 1];
-  for (const s of [-1, 1]) misil(g, s * (tip[0] + 0.14), tip[1] - tip[3] * 0.5 + 0.4, tip[2] - 0.05, 3.65, 0.09);
-  if (o.tanques) {
+  enConjunto(g, 'Wingtip missiles', () => {
+    for (const s of [-1, 1]) misil(g, s * (tip[0] + 0.14), tip[1] - tip[3] * 0.5 + 0.4, tip[2] - 0.05, 3.65, 0.09);
+  });
+  if (o.tanques) enConjunto(g, '370-gallon external fuel tanks and pylons', () => {
     for (const s of [-1, 1]) {
       poner(g, memo('tanque370', () => conAO(new THREE.LatheGeometry([[0.001, 2.4], [0.18, 1.9], [0.33, 0.9], [0.34, -0.6], [0.22, -1.8],
         [0.001, -2.2]].map(([a, b]) => new THREE.Vector2(a, b)), 16), 0.75)), P[1], s * 2.35, 5.2, -0.62);
       poner(g, memo('pilon16', () => conAO(new THREE.BoxGeometry(0.08, 1.6, 0.4))), P[1], s * 2.35, 5.4, -0.15);
     }
-  }
-  lucesPunta(g, tip[0] - 0.05, tip[1] - tip[3] * 0.3, tip[2] + 0.06);
+  });
+  enConjunto(g, 'Navigation lights', () => lucesPunta(g, tip[0] - 0.05, tip[1] - tip[3] * 0.3, tip[2] + 0.06));
   return g;
 };
 
@@ -1031,7 +1035,7 @@ const f16 = (pais?: string) => {
   const P = pintura(esquema('gris-viper', {ISR: 'desierto-isr', GRC: 'egeo', PAK: 'gris-claro', EGY: 'gris-claro'}, pais));
   const g = familiaF16({clave: 'f16', dy: 0, ala: [[0.55, 11.0, 0.12, 7.6, 0.16], [1.0, 7.9, 0.12, 4.5, 0.17], [4.72, 4.67, 0.12, 1.1, 0.05]],
     semiPlano: 2.8, biplaza: false, cft: false, espina: false, marcos: [10.4], tanques: true}, P);
-  insignias(g, pais ?? 'USA', [3.0, 5.3], 0.85, [0, 8.6, -0.75], [0, 2.6, 2.2]);
+  enConjunto(g, 'National insignia', () => insignias(g, pais ?? 'USA', [3.0, 5.3], 0.85, [0, 8.6, -0.75], [0, 2.6, 2.2]));
   return normalizar(g, {modelo: 'F-16 Block 70'});
 };
 
