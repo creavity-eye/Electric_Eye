@@ -31,9 +31,7 @@ const figuraDe = (clave: string) => {
  * blocks, streamlined noses built as free meshes): measured with `approximatedIn` on 2026-10-30. Left out of the list
  * rather than shown with boxes in place of those parts; `montarFiguraExacta` still checks every piece it draws.
  */
-const NO_EXACTAS = new Set(['via-vientre-pez-1825', 'puente-skerne-1825', 'viaducto-sankey-1830', 'trinchera-olive-mount-1830', 'viaducto-thomas-1835',
-  'viaducto-goltzschtal-1851', 'loco-stirling-single-1870', 'loco-gg1-1934', 'loco-mallard-1938', 'loco-emd-f7-1949', 'tren-shinkansen-serie-0-1964',
-  'tren-tgv-sud-est-1981', 'tren-fuxing-cr400af-2017']);
+const NO_EXACTAS = new Set<string>();
 /** Railway pieces in catalogue order, first the two reference ones. */
 export const PIEZAS_EXACTAS = (() => {
   const claves = Object.keys(FERROCARRILES_HISTORICOS).filter((c) => !NO_EXACTAS.has(c));

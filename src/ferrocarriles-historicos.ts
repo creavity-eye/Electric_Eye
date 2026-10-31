@@ -244,6 +244,10 @@ export const CONJUNTOS_ES: Record<string, string> = {
   Chimney: 'Chimenea', 'Cylinders and rods': 'Cilindros y bielas', Pipes: 'Tuberías', Tender: 'Ténder', 'Balloon stack': 'Chimenea de globo', Headlamp: 'Farol',
   'Domes and bell': 'Domos y campana', Cab: 'Cabina', Cylinders: 'Cilindros', Rods: 'Bielas', 'Leading truck': 'Bogie delantero', Cowcatcher: 'Quitavacas',
   'Buffer beam': 'Testero', Bogies: 'Bogies', Pantograph: 'Pantógrafo', Body: 'Cuerpo', Wheels: 'Ruedas', 'Rods and rails': 'Bielas y barandillas',
+  Piers: 'Pilas', Imposts: 'Impostas', 'Arch rings': 'Roscas de los arcos', 'Spandrel walls': 'Tímpanos',
+  'Deck and parapets': 'Tablero y pretiles', Abutments: 'Estribos', 'Flood arches': 'Arcos de alivio', River: 'Río',
+  'Tier 1 (lowest)': 'Piso 1 (el más bajo)', 'Tier 2': 'Piso 2', 'Tier 3': 'Piso 3', 'Tier 4 (top)': 'Piso 4 (arriba)', 'Central double arch': 'Gran arco central doble',
+  'East rock face': 'Pared de roca este', 'West rock face': 'Pared de roca oeste', 'Top edge and scrub': 'Borde superior y matorral', 'Ballast and track': 'Balasto y vía',
 };
 /** Assembly of a recorded part when it has no `parte()`: same rule as assemblyOf in src/anatomy-exact/figura.mjs. */
 const CTX_CONJUNTO: Record<string, string> = {tender: 'Tender', chimney: 'Chimney', 'buffer beam': 'Buffer beam', bogie: 'Bogies', wheelset: 'Bogies',
@@ -263,6 +267,83 @@ export type PrimitivaAnat = {
 };
 export type GrabacionAnat = {prims: PrimitivaAnat[]; curva: number};
 
+/**
+ * «Anatomy exact»: what an untagged geometry is, from the geometry itself. An ExtrudeGeometry keeps its outline, holes and
+ * depth plus the transform the helper applied after building it (solved from four of its vertices against a fresh copy);
+ * a PlaneGeometry bent into a height field (rock faces, valley floors) keeps its grid of vertices, decimated to ≤ 32 × 32.
+ */
+const formaAnat = (g: THREE.BufferGeometry): PrimitivaAnat['forma'] | null => {
+  const p = (g as THREE.BufferGeometry & {parameters?: Record<string, unknown>}).parameters ?? {};
+  if (g.type === 'ExtrudeGeometry') {
+    const opc = (p.options ?? {}) as {depth?: number; curveSegments?: number; bevelEnabled?: boolean};
+    const formas = (Array.isArray(p.shapes) ? p.shapes : [p.shapes]) as THREE.Shape[];
+    if (formas.length !== 1 || opc.bevelEnabled) return null;
+    const crudo = new THREE.ExtrudeGeometry(formas[0], opc);
+    const a = crudo.attributes.position as THREE.BufferAttribute;
+    const b = (g.index ? g.toNonIndexed() : g).attributes.position as THREE.BufferAttribute;
+    if (a.count !== b.count) return null;
+    // Four vertices that span a tetrahedron, then pre = B · A⁻¹ (homogeneous).
+    const v = (at: THREE.BufferAttribute, i: number) => new THREE.Vector3().fromBufferAttribute(at, i);
+    const elegidos = [0];
+    for (let i = 1; i < a.count && elegidos.length < 4; i++) {
+      const q = v(a, i);
+      const ps = elegidos.map((k) => v(a, k));
+      if (ps.length === 1 && q.distanceTo(ps[0]) > 1e-4) elegidos.push(i);
+      else if (ps.length === 2 && new THREE.Vector3().crossVectors(ps[1].clone().sub(ps[0]), q.clone().sub(ps[0])).length() > 1e-6) elegidos.push(i);
+      else if (ps.length === 3) {
+        const n = new THREE.Vector3().crossVectors(ps[1].clone().sub(ps[0]), ps[2].clone().sub(ps[0]));
+        if (Math.abs(n.dot(q.clone().sub(ps[0]))) > 1e-7) elegidos.push(i);
+      }
+    }
+    if (elegidos.length < 4) return null;
+    const hom = (at: THREE.BufferAttribute) => {
+      const e = elegidos.flatMap((i) => [...v(at, i).toArray(), 1]);
+      return new THREE.Matrix4().set(e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14], e[3], e[7], e[11], e[15]);
+    };
+    const pre = hom(b).multiply(hom(a).invert());
+    const pts = formas[0].extractPoints(opc.curveSegments ?? 12);
+    const xy = (l: THREE.Vector2[]) => l.map((q) => [q.x, q.y]);
+    return {tipo: 'extruido', contorno: xy(pts.shape), agujeros: pts.holes.map(xy), prof: opc.depth ?? 1, pre: pre.elements.slice()};
+  }
+  if (g.type === 'PlaneGeometry') {
+    const nx = ((p.widthSegments as number) ?? 1) + 1;
+    const ny = ((p.heightSegments as number) ?? 1) + 1;
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    if (pos.count !== nx * ny) return null;
+    const paso = (n: number) => Math.max(1, Math.ceil((n - 1) / 31));
+    const cols = (n: number) => {
+      const out: number[] = [];
+      for (let i = 0; i < n; i += paso(n)) out.push(i);
+      if (out[out.length - 1] !== n - 1) out.push(n - 1);
+      return out;
+    };
+    const ix = cols(nx);
+    const iy = cols(ny);
+    const filas = iy.map((j) => ix.map((i) => new THREE.Vector3().fromBufferAttribute(pos, j * nx + i).toArray()));
+    return {tipo: 'rejilla', filas};
+  }
+  return null;
+};
+
+/** «Anatomy exact»: a convex polyhedron as its flat faces (coplanar triangles joined, corners in turning order). */
+const poliedroAnat = (g: THREE.BufferGeometry): PrimitivaAnat['forma'] => {
+  const pos = (g.index ? g.toNonIndexed() : g).attributes.position as THREE.BufferAttribute;
+  const caras: {n: THREE.Vector3; d: number; pts: THREE.Vector3[]}[] = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(pos, i + k));
+    const n = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
+    const d = n.dot(a);
+    let cara = caras.find((f) => f.n.dot(n) > 0.9999 && Math.abs(f.d - d) < 1e-5);
+    if (!cara) caras.push((cara = {n, d, pts: []}));
+    for (const q of [a, b, c]) if (!cara.pts.some((x) => x.distanceTo(q) < 1e-6)) cara.pts.push(q);
+  }
+  return {tipo: 'poliedro', caras: caras.map(({n, pts}) => {
+    const o = pts.reduce((s, q) => s.add(q), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const u = pts[0].clone().sub(o).normalize();
+    const v = new THREE.Vector3().crossVectors(n, u);
+    return pts.map((q) => ({q, t: Math.atan2(q.clone().sub(o).dot(v), q.clone().sub(o).dot(u))})).sort((x, y) => x.t - y.t).map(({q}) => q.toArray());
+  })};
+};
 class Pieza {
   porMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
   /** Recording for «Anatomy exact»: on while `grabarPrimitivas` builds a piece. */
@@ -309,7 +390,7 @@ class Pieza {
       const p = (g as THREE.BufferGeometry & {parameters?: Record<string, unknown>}).parameters ?? {};
       g.computeBoundingBox();
       const bb = g.boundingBox!;
-      this.grabar((g.userData.anat as PrimitivaAnat['forma']) ?? {tipo: g.type, ...p, caja: [bb.min.toArray(), bb.max.toArray()]}, m, matriz);
+      this.grabar((g.userData.anat as PrimitivaAnat['forma']) ?? formaAnat(g) ?? {tipo: g.type, ...p, caja: [bb.min.toArray(), bb.max.toArray()]}, m, matriz);
     }
     g = g.index ? g.toNonIndexed() : g;
     if (Pieza.sinFusion) g.userData.etq = this.et ? {...this.et} : {k: 'add', c: this.ctx, s: this.sub, r: 0, eje: '', p: this.parteActual};
@@ -1054,20 +1135,20 @@ const viaducto = (p: Pieza, m: THREE.Material, n: number, luz: number, pila: num
   const zArr = alto - flecha - 1.2;
   for (let i = 0; i <= n; i++) {
     const y = -L / 2 + pila / 2 + i * paso;
-    p.caja(m, ancho + 0.6, pila, zArr, [0, y, zArr / 2], [0, 0, 0], 3);
-    p.caja(piedra, ancho + 0.8, pila + 0.3, 0.35, [0, y, zArr], [0, 0, 0], 2); // imposta de piedra
+    p.parte('Piers').caja(m, ancho + 0.6, pila, zArr, [0, y, zArr / 2], [0, 0, 0], 3);
+    p.parte('Imposts').caja(piedra, ancho + 0.8, pila + 0.3, 0.35, [0, y, zArr], [0, 0, 0], 2); // imposta de piedra
   }
   for (let i = 0; i < n; i++) {
     const y = -L / 2 + pila + luz / 2 + i * paso;
-    p.add(piedra, bovedaAbierta(luz, flecha, 0.75, ancho), [0, y, zArr]);
-    for (const s of [-1, 1]) p.add(m, timpano(luz, flecha, alto - zArr, 0.5, luz + pila), [s * (ancho / 2 - 0.25), y, zArr]);
+    p.parte('Arch rings').add(piedra, bovedaAbierta(luz, flecha, 0.75, ancho), [0, y, zArr]);
+    for (const s of [-1, 1]) p.parte('Spandrel walls').add(m, timpano(luz, flecha, alto - zArr, 0.5, luz + pila), [s * (ancho / 2 - 0.25), y, zArr]);
   }
   // Tablero, cornisa y pretiles.
   // Tablero, cornisa y pretiles por tramos (uno por vano): así se doblan con la planta curva (Thomas).
   const n2 = n * 2 + 1;
   for (let i = 0; i < n2; i++) {
     const y = -L / 2 + (L / n2) * (i + 0.5);
-    p.caja(M.balasto(), ancho, L / n2 + 0.02, 0.3, [0, y, alto - 0.15]);
+    p.parte('Deck and parapets').caja(M.balasto(), ancho, L / n2 + 0.02, 0.3, [0, y, alto - 0.15]);
     p.caja(piedra, ancho + 0.4, L / n2 + 0.02, 0.3, [0, y, alto], [0, 0, 0], 2);
     for (const s of [-1, 1]) p.caja(piedra, 0.45, L / n2 + 0.02, 1.1, [s * (ancho / 2 + 0.05), y, alto + 0.6], [0, 0, 0], 2);
   }
@@ -1094,18 +1175,18 @@ const skerne = () => {
   const piedra = M.silleria([170, 160, 138]);
   const ancho = 6.5;
   const alto = 8;
-  p.add(piedra, bovedaAbierta(13, 5.5, 0.7, ancho), [0, 0, 0]);
-  for (const s of [-1, 1]) p.add(piedra, timpano(13, 5.5, alto, 0.6), [s * (ancho / 2 - 0.3), 0, 0]);
+  p.parte('Arch rings').add(piedra, bovedaAbierta(13, 5.5, 0.7, ancho), [0, 0, 0]);
+  for (const s of [-1, 1]) p.parte('Spandrel walls').add(piedra, timpano(13, 5.5, alto, 0.6), [s * (ancho / 2 - 0.3), 0, 0]);
   for (const e of [-1, 1]) {
-    p.caja(piedra, ancho + 1, 5.5, alto, [0, e * 9.25, alto / 2], [0, 0, 0], 2);
-    p.cil(M.carbon(), 0.9, ancho + 1.2, [0, e * 8.6, 1.1], 'x', 20); // arcos de alivio (huecos) a ras del suelo de la orilla
+    p.parte('Abutments').caja(piedra, ancho + 1, 5.5, alto, [0, e * 9.25, alto / 2], [0, 0, 0], 2);
+    p.parte('Flood arches').cil(M.carbon(), 0.9, ancho + 1.2, [0, e * 8.6, 1.1], 'x', 20); // arcos de alivio (huecos) a ras del suelo de la orilla
     // Pilastras en los machones, a cada lado.
-    for (const s of [-1, 1]) p.caja(piedra, 0.4, 1.2, alto + 0.4, [s * (ancho / 2 + 0.6), e * 7.0, (alto + 0.4) / 2], [0, 0, 0], 2);
+    for (const s of [-1, 1]) p.parte('Abutments').caja(piedra, 0.4, 1.2, alto + 0.4, [s * (ancho / 2 + 0.6), e * 7.0, (alto + 0.4) / 2], [0, 0, 0], 2);
   }
-  p.caja(piedra, ancho + 0.6, 24, 0.4, [0, 0, alto], [0, 0, 0], 2);
+  p.parte('Deck and parapets').caja(piedra, ancho + 0.6, 24, 0.4, [0, 0, alto], [0, 0, 0], 2);
   for (const s of [-1, 1]) p.caja(piedra, 0.45, 24, 1.0, [s * (ancho / 2 + 0.1), 0, alto + 0.7], [0, 0, 0], 2);
   p.caja(M.balasto(), ancho, 24, 0.2, [0, 0, alto + 0.1]);
-  p.caja(M.pintura('#4A6670', 0.15), 3, 30, 0.05, [0, 0, 0.3]); // el río
+  p.parte('River').caja(M.pintura('#4A6670', 0.15), 3, 30, 0.05, [0, 0, 0.3]); // el río
   return p.grupo(24, {tipo: 'puente'});
 };
 
@@ -1152,20 +1233,22 @@ const goltzsch = () => {
       // Pila (mitad a cada lado del vano) y tímpano con el arco de medio punto que la une a la siguiente.
       const base = Math.max(za, suelo(y) - 2);
       const zArr = zb - luz / 2 - 1.6;
+      p.parte(['Tier 1 (lowest)', 'Tier 2', 'Tier 3', 'Tier 4 (top)'][k]);
       if (zArr > base) for (const e of [-1, 1])
         p.caja(lad, grueso(k), (paso - luz) / 2, zArr - base, [0, y + e * (luz / 2 + (paso - luz) / 4), (base + zArr) / 2], [0, 0, 0], 3);
       p.add(lad, timpano(luz, luz / 2, zb - Math.max(zArr, base), grueso(k), paso), [0, y, Math.max(zArr, base)]);
       p.add(piedra, bovedaAbierta(luz, luz / 2, 0.7, grueso(k) + 0.2), [0, y, Math.max(zArr, base)]);
     }
-    p.caja(piedra, grueso(k) + 0.8, L * Math.min(1, 0.35 + 0.65 * (k / 3)) , 0.9, [0, 0, zb], [0, 0, 0], 2);
+    p.parte(['Tier 1 (lowest)', 'Tier 2', 'Tier 3', 'Tier 4 (top)'][k]).caja(piedra, grueso(k) + 0.8, L * Math.min(1, 0.35 + 0.65 * (k / 3)) , 0.9, [0, 0, zb], [0, 0, 0], 2);
   }
   // Gran arco central de dos pisos sobre el Göltzsch (luz y flecha medidas sobre la foto, aprox.).
   const lc = paso * 1.6;
+  p.parte('Central double arch');
   for (const s of [-1, 1]) p.caja(lad, grueso(0), paso * 0.2 + (2 * paso - lc) / 2, 30, [0, s * (lc / 2 + (paso * 0.2 + (2 * paso - lc) / 2) / 2), 15], [0, 0, 0], 3);
   p.add(lad, timpano(lc, lc / 2, pisos[2] - 30, grueso(1), 2 * paso), [0, 0, 30]);
   p.add(piedra, bovedaAbierta(lc, lc / 2, 1.2, grueso(1) + 0.3), [0, 0, 30]);
   // Tablero y pretiles.
-  p.caja(M.balasto(), 9, L, 0.5, [0, 0, Hd]);
+  p.parte('Deck and parapets').caja(M.balasto(), 9, L, 0.5, [0, 0, Hd]);
   for (const s of [-1, 1]) p.caja(piedra, 0.5, L, 1.1, [s * 4.6, 0, Hd + 0.8], [0, 0, 0], 2);
   // Valle: ladera de prado en V bajo el puente (malla de alturas).
   const nx = 12;
@@ -1216,20 +1299,22 @@ const oliveMount = () => {
     g.computeVertexNormals();
     const uv = g.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (L / 12), uv.getY(i) * (D / 12));
-    p.add(M.arenisca(), g);
+    p.parte(s > 0 ? 'East rock face' : 'West rock face').add(M.arenisca(), g);
     // Borde de arriba: tierra con hierba seca y matorral (la foto es de febrero: zarzas pardas y algo de verde).
     const t = new THREE.PlaneGeometry(10, L, 10, 30);
     const tp = t.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < tp.count; i++) tp.setXYZ(i, s * (6.2 + tp.getX(i) + 5), tp.getY(i), D - 0.3 + (r() - 0.3) * 0.5 + (tp.getX(i) + 5) * 0.08);
     if (s < 0) t.index!.array.reverse();
     t.computeVertexNormals();
-    p.add(M.pintura('#6A6444', 1), t);
+    p.parte('Top edge and scrub').add(M.pintura('#6A6444', 1), t);
     for (let i = 0; i < 110; i++) {
       const enPared = i < 80;
       const z = enPared ? 1 + r() * (D - 2) : D;
       const rr = enPared ? 0.15 + r() * 0.35 : 0.4 + r() * 0.7;
       const g2 = new THREE.DodecahedronGeometry(rr, 1);
       g2.scale(enPared ? 0.3 : 1, 1.5, enPared ? 0.7 : 0.9);
+      g2.userData.anat = poliedroAnat(new THREE.DodecahedronGeometry(rr, 0).scale(enPared ? 0.3 : 1, 1.5, enPared ? 0.7 : 0.9));
+      p.parte(enPared ? (s > 0 ? 'East rock face' : 'West rock face') : 'Top edge and scrub');
       p.add(r() < 0.4 ? M.pintura('#4C5129', 1) : M.pintura('#5E4433', 1), g2,
         [s * (enPared ? 6.1 + r() * 0.5 : 6.4 + r() * 6), -L / 2 + r() * L, z + (enPared ? 0 : rr * 0.4)]);
     }
@@ -1237,7 +1322,7 @@ const oliveMount = () => {
   pared(1);
   pared(-1);
   // Fondo: balasto y vía doble de 1830 (carril sobre dados de piedra).
-  p.caja(M.balasto(), 12, L, 0.25, [0, 0, -0.12]);
+  p.parte('Ballast and track').caja(M.balasto(), 12, L, 0.25, [0, 0, -0.12]);
   for (const x of [-2.4, 2.4]) for (const s of [-1, 1]) p.caja(M.hierroClaro(), 0.055, L, 0.15, [x + s * 0.7175, 0, 0.08]);
   for (let y = -L / 2 + 0.45; y < L / 2; y += 0.91) for (const x of [-2.4, 2.4]) for (const s of [-1, 1])
     p.caja(M.silleria([160, 152, 135]), 0.55, 0.55, 0.12, [x + s * 0.7175, y, 0.0]);
@@ -1340,6 +1425,8 @@ const casco = (secs: Sec[], y0: number, L: number, H: number, sub = 8, nAng = 64
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
+  // «Anatomy exact»: the hull is its interpolated superelliptic sections, redrawn as a loft by src/anatomy-exact/.
+  g.userData.anat = {tipo: 'casco', secciones: S.map((q) => [q.y, q.w, q.h, q.z0, q.n])};
   return g;
 };
 /** Lienzo de librea en alzado lateral: X(y) y Z(z) pasan metros a píxeles. */

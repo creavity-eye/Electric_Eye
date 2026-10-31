@@ -111,7 +111,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         nota.textContent = en()
           ? `${PIEZAS_EXACTAS.length} railway pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, the rock cutting, streamlined trains) use free-form shapes the kit conversion does not cover yet; they stay in the 3D catalogue.`
           : `${PIEZAS_EXACTAS.length} piezas ferroviarias. Otras ${PIEZAS_NO_EXACTAS} (viaductos de arcos, la trinchera en roca, trenes aerodinámicos) usan formas libres que la conversión al kit aún no cubre; siguen en el catálogo 3D.`;
-        et.after(nota);
+        if (PIEZAS_NO_EXACTAS) et.after(nota);
         const dibujar = () => {
           limpiarExacta?.();
           host.replaceChildren();

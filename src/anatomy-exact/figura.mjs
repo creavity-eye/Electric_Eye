@@ -8,6 +8,7 @@
 import * as k from "../anatomy-kit/iso-kit.mjs";
 import * as G from "../anatomy-kit/lathe.mjs";
 import * as A from "../anatomy-kit/audit.mjs";
+import * as M from "./malla.mjs";
 
 const U = 100;
 const { add3, sub3, mul3, dot3, len3, unit3 } = G;
@@ -15,6 +16,12 @@ const { add3, sub3, mul3, dot3, len3, unit3 } = G;
 const apply = (m, [x, y, z]) => [(m[0] * x + m[4] * y + m[8] * z + m[12]) * U, (m[1] * x + m[5] * y + m[9] * z + m[13]) * U, (m[2] * x + m[6] * y + m[10] * z + m[14]) * U];
 const turn = (m, [x, y, z]) => unit3([m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z]);
 const cm = (v) => v.map((c) => c * U);
+/** Column-major 4 × 4 product a · b. */
+const mulMat = (a, b) => {
+  const o = new Array(16).fill(0);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) o[c * 4 + r] += a[i * 4 + r] * b[c * 4 + i];
+  return o;
+};
 
 /** Bends a point round the plan curve the piece uses (`grupo(…, curva)`), as the 3D builder does. */
 const bender = (curva) => {
@@ -151,6 +158,109 @@ function partOf(prim, P, bend) {
       solids.push(hub);
       return { center: F.o, size: r * 2, solids, wheel: true };
     }
+    case "extruido": {
+      // An extruded outline (arch ring, spandrel wall, fish-belly rail, splasher): the shape as the helper drew it, turned
+      // by the transform it applied after building (`pre`), walls and caps drawn as flat faces.
+      const Mx = mulMat(m, f.pre);
+      const o = apply(Mx, [0, 0, 0]);
+      const F = frame(bend, o, turn(Mx, [0, 0, 1]), turn(Mx, [1, 0, 0]), turn(Mx, [0, 1, 0]));
+      const place = (x, y, s) => bend.point(apply(Mx, [x, y, s]));
+      const c = f.contorno.map(([x, y]) => [x, y]);
+      const faces = M.extrudedFaces(c, f.agujeros ?? [], 0, f.prof, place);
+      const paths = M.meshOf(faces, P)();
+      if (!paths) return null;
+      const cmPoly = c.map(([x, y]) => [x * U, y * U]);
+      const span = Math.max(...c.map(([x]) => x)) - Math.min(...c.map(([x]) => x));
+      const tall = Math.max(...c.map(([, y]) => y)) - Math.min(...c.map(([, y]) => y));
+      const ctr = mul3(faces.flatMap((q) => q.pts).reduce(add3, [0, 0, 0]), 1 / faces.flatMap((q) => q.pts).length);
+      return { center: ctr, size: Math.min(span, tall, f.prof) * U, solids: [{ paths, shape: A.prism(F, cmPoly, 0, f.prof * U) }] };
+    }
+    case "casco": {
+      // A streamlined hull: its superelliptic sections lofted along y, cut into lengths of about 4 m so the depth solver
+      // can put bogies and skirts in front of or behind each length; the outline is judged on the whole hull.
+      const secs = f.secciones.filter((_, i, a) => i % 2 === 0 || i === a.length - 1);
+      const steps = 40;
+      const rings = secs.map((q) => M.sectionRing(q, steps).map(([x, z]) => bend.point(apply(m, [x, q[0], z]))));
+      const faces = [];
+      const owner = [];
+      const cut = [];
+      let start = secs[0][0];
+      let chunk = 0;
+      for (let j = 0; j < secs.length - 1; j++) {
+        if (secs[j][0] - start > 4) (chunk++, (start = secs[j][0]));
+        cut[j] = chunk;
+        for (let a = 0; a < steps; a++) {
+          const b = (a + 1) % steps;
+          const pts = [rings[j][a], rings[j][b], rings[j + 1][b], rings[j + 1][a]];
+          const mid = mul3(pts.reduce(add3, [0, 0, 0]), 0.25);
+          const axisPt = apply(m, [0, (secs[j][0] + secs[j + 1][0]) / 2, secs[j][3] + secs[j][2] / 2]);
+          let n = M.normalOf(pts);
+          if (dot3(n, sub3(mid, axisPt)) < 0) n = mul3(n, -1);
+          faces.push({ pts, n });
+          owner.push(chunk);
+        }
+      }
+      const ends = [[0, -1], [secs.length - 1, 1]];
+      for (const [j, sgn] of ends) {
+        faces.push({ pts: rings[j], n: mul3(turn(m, [0, 1, 0]), sgn) });
+        owner.push(j === 0 ? 0 : chunk);
+      }
+      const draw = M.meshOf(faces, P);
+      const parts = [];
+      for (let c = 0; c <= chunk; c++) {
+        const idx = owner.flatMap((o, i) => (o === c ? [i] : []));
+        const paths = draw(idx);
+        if (!paths) continue;
+        const js = cut.flatMap((x, j) => (x === c ? [j] : []));
+        const j0 = js[0], j1 = js[js.length - 1] + 1;
+        const jm = js[Math.floor(js.length / 2)];
+        const poly = M.sectionRing(secs[jm], 16).map(([x, z]) => [x * U, z * U]);
+        const F = frame(bend, apply(m, [0, 0, 0]), turn(m, [0, 1, 0]), turn(m, [1, 0, 0]), turn(m, [0, 0, 1]));
+        const pts = idx.flatMap((i) => faces[i].pts);
+        parts.push({ center: mul3(pts.reduce(add3, [0, 0, 0]), 1 / pts.length), size: 100, solids: [{ paths, shape: A.prism(F, poly, secs[j0][0] * U, secs[j1][0] * U) }] });
+      }
+      return parts;
+    }
+    case "rejilla": {
+      // A height field (rock face, cutting edge): its grid of vertices as a sheet, in blocks of 6 × 6 cells.
+      const g = f.filas.map((row) => row.map((q) => bend.point(apply(m, q))));
+      const faces = [];
+      const owner = [];
+      const B = 6;
+      const nb = Math.ceil((g[0].length - 1) / B);
+      for (let j = 0; j < g.length - 1; j++)
+        for (let i = 0; i < g[j].length - 1; i++) {
+          faces.push({ pts: [g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]], two: true });
+          owner.push(Math.floor(j / B) * nb + Math.floor(i / B));
+        }
+      const draw = M.meshOf(faces, P, { sharp: Math.cos(0.6) });
+      const parts = [];
+      for (const c of new Set(owner)) {
+        const idx = owner.flatMap((o, i) => (o === c ? [i] : []));
+        const paths = draw(idx);
+        if (!paths) continue;
+        const pts = idx.flatMap((i) => faces[i].pts);
+        const lo = [0, 1, 2].map((a) => Math.min(...pts.map((p) => p[a])));
+        const hi = [0, 1, 2].map((a) => Math.max(...pts.map((p) => p[a])));
+        parts.push({ center: mul3(add3(lo, hi), 0.5), size: 100, solids: [{ paths, shape: A.box(lo, hi) }] });
+      }
+      return parts;
+    }
+    case "poliedro": {
+      const faces = f.caras.map((c) => ({ pts: c.map((q) => bend.point(apply(m, q))) }));
+      const pts = faces.flatMap((q) => q.pts);
+      const ctr = mul3(pts.reduce(add3, [0, 0, 0]), 1 / pts.length);
+      const r = Math.max(...pts.map((p) => len3(sub3(p, ctr))));
+      // Outward normals: Newell order may run either way, so point each face away from the centre.
+      for (const q of faces) {
+        let n = M.normalOf(q.pts);
+        const mid = mul3(q.pts.reduce(add3, [0, 0, 0]), 1 / q.pts.length);
+        if (dot3(n, sub3(mid, ctr)) < 0) n = mul3(n, -1);
+        q.n = n;
+      }
+      const paths = M.meshOf(faces, P)();
+      return paths ? { center: ctr, size: r * 2, solids: [{ paths, shape: A.ball(ctr, r * 0.8) }] } : null;
+    }
     default: {
       // Any other geometry: the box it fills (its local bounds), turned and placed like the part.
       const [lo, hi] = f.caja ?? [[0, 0, 0], [0, 0, 0]];
@@ -195,6 +305,13 @@ const reachOf = (prim) => {
       return box([-r, -r, 0], [r, r, Math.max(...f.perfil.map(([, h]) => h))]);
     }
     case "barra": return [cm(f.a), cm(f.b)];
+    case "extruido": {
+      const Mx = mulMat(prim.m, f.pre);
+      return f.contorno.flatMap(([x, y]) => [apply(Mx, [x, y, 0]), apply(Mx, [x, y, f.prof])]);
+    }
+    case "casco": return f.secciones.flatMap(([y, w, h, z0]) => [apply(prim.m, [-w, y, z0]), apply(prim.m, [w, y, z0 + h])]);
+    case "rejilla": return f.filas.flat().map((q) => apply(prim.m, q));
+    case "poliedro": return f.caras.flat().map((q) => apply(prim.m, q));
     case "rueda": {
       const [x, y, z] = f.c, r = f.r * 1.07;
       return [[x - f.ancho, y - r, z - r], [x + f.ancho, y + r, z + r]].map(cm);
@@ -276,8 +393,8 @@ function plinthOf(prims, lo, hi, P) {
 }
 
 /** Primitive kinds the converter redraws exactly; anything else falls back to its bounding box. */
-export const EXACT_KINDS = ["BoxGeometry", "CylinderGeometry", "torno", "barra", "rueda", "anillo", "sector", "TorusGeometry", "SphereGeometry"];
-export const approximatedIn = (rec) => rec.prims.filter((p) => !EXACT_KINDS.includes(p.forma.tipo)).length;
+export const EXACT_KINDS = ["extruido", "casco", "rejilla", "poliedro", "BoxGeometry", "CylinderGeometry", "torno", "barra", "rueda", "anillo", "sector", "TorusGeometry", "SphereGeometry"];
+export const approximatedIn = (rec) => rec.prims.filter((p) => !(p.forma.tipo === "rejilla" && p.mat === "hierba")).filter((p) => !EXACT_KINDS.includes(p.forma.tipo)).length;
 
 export const SPRING = { stagger: 0.05, stiffness: 64, damping: 14.2, substeps: 4 };
 
@@ -287,7 +404,8 @@ export const SPRING = { stagger: 0.05, stiffness: 64, damping: 14.2, substeps: 4
  */
 export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, label = "" } = {}) {
   const bend = bender(rec.curva);
-  const prims = rec.prims;
+  // A valley floor (grass height field under a viaduct) is scenery, not the piece: the plinth stands in for it.
+  const prims = rec.prims.filter((p) => !(p.forma.tipo === "rejilla" && p.mat === "hierba"));
   const pieces = [];
   for (const prim of prims) if (!pieces.includes(assemblyOf(prim))) pieces.push(assemblyOf(prim));
 
@@ -304,7 +422,7 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     centreOf.set(id, mul3(pts.reduce(add3, [0, 0, 0]), 1 / pts.length));
   }
   // An assembly built in left/right pairs (wheels, rods, side frames: no part on the centreline) also opens sideways.
-  const xOf = (prim) => (prim.forma.tipo === "rueda" ? prim.forma.c[0] * U : prim.forma.tipo === "barra" ? ((prim.forma.a[0] + prim.forma.b[0]) / 2) * U : apply(prim.m, [0, 0, 0])[0]);
+  const xOf = (prim) => (prim.forma.tipo === "rueda" ? prim.forma.c[0] * U : prim.forma.tipo === "barra" ? ((prim.forma.a[0] + prim.forma.b[0]) / 2) * U : ["extruido", "casco", "rejilla", "poliedro"].includes(prim.forma.tipo) ? (() => { const r = reachOf(prim).map(bend.point); return r.reduce((t, p) => t + p[0], 0) / r.length; })() : apply(prim.m, [0, 0, 0])[0]);
   const paired = new Set(pieces.filter((id) => prims.filter((p) => assemblyOf(p) === id).every((p) => Math.abs(xOf(p) - mid[0]) > span[0] * 0.12)));
   const ranks = new Map(pieces.map((id) => [id, centreOf.get(id)[2]]));
   const byHeight = [...pieces].sort((a, b) => ranks.get(a) - ranks.get(b));
@@ -336,8 +454,10 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
   const dots = [];
   prims.forEach((prim, index) => {
     if (bands.has(index)) return;
-    const part = partOf(prim, P, bend);
-    if (!part) return;
+    const got = partOf(prim, P, bend);
+    for (const part of Array.isArray(got) ? got : got ? [got] : []) putPart(prim, index, part);
+  });
+  function putPart(prim, index, part) {
     if (seams.has(index) && part.frame) {
       const F = part.frame;
       const d = seams.get(index).flatMap((b) => (b.h * G.scaleOf(P) > 2.2 ? [b.s - b.h / 2, b.s + b.h / 2] : [b.s]).map((s) => G.arcOf(F, s, part.solids[0] ? b.r * 0.995 : b.r, P))).join("");
@@ -350,7 +470,7 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     const tone = toneFor(prim, part.size);
     const svg = part.solids.map((s) => k.solidSvg(s.paths, { tone: s.tone ?? tone, crease: "faint", inner: s.inner ?? "" })).join("");
     R.put({ piece: id, at: part.center, move, svg, shapes: part.solids.map((s) => R.solid(s.shape)), name: R.nameFor(`${id}.${prim.forma.tipo}`) });
-  });
+  }
   // Rivets: dots on the part they sit on, drawn after it.
   for (const d of dots) R.put({ piece: d.id, at: d.p, bias: 0.5, move: d.move, svg: k.dotsSvg([k.iso(d.p, P)], { size: 0.45, tone: "hi" }), shapes: [] });
 
