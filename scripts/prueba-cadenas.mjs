@@ -11,7 +11,7 @@
 import {spawn} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
-import {cadenaAProyecto, textosDeIdioma, textosProyecto, validarCadena} from '../servidor/cadenas.mjs';
+import {cadenaAProyecto, textosDeIdioma, textosProyecto, validarCadena, fuentesDe} from '../servidor/cadenas.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5812);
 const DIR = '.tmp/cadenas';
@@ -53,6 +53,42 @@ for (const c of cadenas) {
     }
   }
 }
+// Lote 2 (uranio, NVIDIA, cobre): están en el índice, cada etapa tiene eslabones, cada cifra es de fuente primaria con fecha
+// y la central nuclear sale con su pictograma de átomo (src/capas.ts).
+for (const id of ['uranio', 'cameco', 'nvidia', 'cobre']) {
+  const c = cadenas.find((x) => x.id === id);
+  if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+  const v = validarCadena(c);
+  for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+  for (const n of c.nodos) if (n.cifra && !/^\d{4}-\d{2}$|^\d{4}$/.test(n.cifra.fuente.fecha)) fallos.push(`${id}: cifra de ${n.id} sin fecha`);
+  if (!existsSync(`public/cadenas/portadas/${id}-16x9.jpg`) || !existsSync(`public/cadenas/portadas/${id}-16x9.en.jpg`)) fallos.push(`${id}: faltan portadas ES/EN`);
+}
+if (!/'central-nuclear': 'atomo'/.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('la central nuclear no tiene pictograma de átomo');
+// Lote 3 (petróleo, Broadcom, Google, Meta): en el índice, cada etapa con eslabones, cifras con fecha, portadas ES/EN
+// y la tabla de verificación (docs/FUENTES-CADENAS-LOTE3.md) cita cada URL de fuente.
+{
+  const doc = existsSync('docs/FUENTES-CADENAS-LOTE3.md') ? readFileSync('docs/FUENTES-CADENAS-LOTE3.md', 'utf8') : '';
+  for (const id of ['petroleo', 'broadcom', 'google', 'meta']) {
+    const c = cadenas.find((x) => x.id === id);
+    if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+    const v = validarCadena(c);
+    if (v.problemas.length) fallos.push(`${id}: ${v.problemas.map((p) => p.es).join('; ')}`);
+    for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+    for (const n of c.nodos) if (n.cifra && !/^\d{4}-\d{2}$|^\d{4}$/.test(n.cifra.fuente.fecha)) fallos.push(`${id}: cifra de ${n.id} sin fecha`);
+    for (const f of fuentesDe(c)) if (!doc.includes(f.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])) fallos.push(`${id}: ${f.url} no está en la tabla de verificación`);
+    for (const fmt of ['16x9', '16x9.en', '9x16']) if (!existsSync(`public/cadenas/portadas/${id}-${fmt}.jpg`)) fallos.push(`${id}: falta portada ${fmt}`);
+  }
+}
+// Pines en su sitio (todas las cadenas): el agrupado que evita solapes no aleja ningún pin más de un ancho de pictograma
+// (60 px de CSS) de su lugar real, con el zoom del plano en que aparece.
+{
+  const {desplazamientos} = await import('./cadenas/desplazamientos.mjs');
+  for (const c of cadenas) for (const formato of ['16:9', '9:16']) {
+    for (const x of desplazamientos(c, cadenaAProyecto(c, {formato, idioma: 'es'}).proyecto)) {
+      if (x.px > 60) fallos.push(`${c.id} ${formato}: el pin de ${x.nodo} sale ${Math.round(x.px)} px lejos de su sitio (${x.t} s)`);
+    }
+  }
+}
 // El validador no deja pasar lo que no tiene fuente (cadena rota a propósito).
 {
   const c = structuredClone(cadenas[0]);
@@ -67,6 +103,19 @@ for (const c of cadenas) {
   const {proyecto} = cadenaAProyecto(c);
   if (proyecto.elementos.some((e) => e.nodo === c.nodos[0].id)) fallos.push('un nodo sin fuente se pinta');
 }
+// Lote 4 (Microsoft, Starship, Tesla, Optimus): en el índice, cada etapa con eslabones, portadas ES/EN, el cohete con su
+// pictograma propio (src/capas.ts) y Optimus solo con fuentes de Tesla (10-K o informes trimestrales en sec.gov).
+for (const id of ['microsoft', 'starship', 'tesla', 'optimus']) {
+  const c = cadenas.find((x) => x.id === id);
+  if (!c) { fallos.push(`${id}: no está en public/cadenas/indice.json`); continue; }
+  const v = validarCadena(c);
+  for (const e of c.etapas.map((x) => x.id ?? x)) if (!v.nodos.some((n) => n.etapa === e)) fallos.push(`${id}: la etapa ${e} no tiene eslabones`);
+  if (!existsSync(`public/cadenas/portadas/${id}-16x9.jpg`) || !existsSync(`public/cadenas/portadas/${id}-16x9.en.jpg`) || !existsSync(`public/cadenas/portadas/${id}-9x16.jpg`)) fallos.push(`${id}: faltan portadas ES/EN`);
+  if (id === 'optimus') for (const x of [...c.nodos.flatMap((n) => [n.fuente, n.cifra?.fuente]), ...c.flujos.map((f) => f.fuente)].filter(Boolean)) {
+    if (!x.url.startsWith('https://www.sec.gov/Archives/edgar/data/1318605/')) fallos.push(`optimus: fuente que no es de Tesla (${x.url})`);
+  }
+}
+if (!/^  cohete: \(c\) =>/m.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('el cohete no tiene pictograma');
 // Revisor del proyecto (servidor/mcp.mjs, revisarProyecto): los proyectos de cadena salen sin avisos (lectura, vida por
 // guion, piezas en cuadro, reel), igual que la galería.
 {

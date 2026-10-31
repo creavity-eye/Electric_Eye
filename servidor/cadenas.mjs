@@ -222,7 +222,16 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const y = mercY(v.centro[1]) - (subir * H / k) * 2 * Math.PI;
     return {...v, centro: [v.centro[0], +((Math.atan(Math.exp(y)) * 360) / Math.PI - 90).toFixed(3)]};
   };
-  const todos = nodos.map((x) => x.lugar);
+  // El plano general encuadra también el punto medio de cada ruta (por el camino corto, que es el que se dibuja): una ruta
+  // que cruza el Pacífico (Perú → China) se salía del cuadro si solo se encuadraban los eslabones.
+  const medio = (a, b) => {
+    let lb = b[0];
+    if (lb - a[0] > 180) lb -= 360; else if (a[0] - lb > 180) lb += 360;
+    const lon = (a[0] + lb) / 2;
+    return [((lon + 540) % 360) - 180, (a[1] + b[1]) / 2];
+  };
+  const porIdN = new Map(nodos.map((x) => [x.id, x]));
+  const todos = [...nodos.map((x) => x.lugar), ...flujos.map((f) => medio(porIdN.get(f.desde).lugar, porIdN.get(f.hasta).lugar))];
   // Plano general: 16:9, la cadena entera. 9:16: el mundo entero en la franja vertical era casi todo mar; se encuadra el
   // grupo de eslabones más grande (el centro de la cadena) y en el final solo sale lo que cae en la franja.
   const nucleo = vertical ? agrupar(nodos).sort((a, b) => b.length - a.length)[0].map((x) => x.lugar) : todos;
@@ -260,7 +269,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     return [W / 2 + (dl / 360) * k, H / 2 - ((mercY(ll[1]) - mercY(v.centro[1])) / (2 * Math.PI)) * k];
   };
   /** Separa pictogramas que se pisarían con una vista (< 56 px de CSS): los reparte a lo ancho alrededor de su centro. */
-  const separar = (v, lista) => {
+  const separar = (v, lista, columnas = false) => {
     const k = 512 * 2 ** v.zoom / 360;
     const r = new Map(lista.map((x) => [x.id, x.lugar]));
     const usados = [];
@@ -269,10 +278,29 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       const g = usados.find((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 44);
       if (g) g.n.push(x); else usados.push({p, n: [x]});
     }
-    for (const g of usados) if (g.n.length > 1) g.n.forEach((x, j) => {
-      const dx = (j - (g.n.length - 1) / 2) * 44 / k;
-      r.set(x.id, [+(g.n[0].lugar[0] + dx).toFixed(4), g.n[0].lugar[1]]);
-    });
+    // Racimo compacto (filas de hasta 3, ordenadas de oeste a este y de norte a sur) centrado en el centro real del grupo:
+    // ningún pictograma se aleja más de ~1,5 pictogramas de su lugar (en una fila larga, el último caía en otro país o en el mar).
+    for (const g of usados) if (g.n.length > 1) {
+      const n = g.n.length, porFila = Math.min(3, Math.ceil(Math.sqrt(n * 1.5))), filas = Math.ceil(n / porFila);
+      const ps = g.n.map((x) => pxEn(v, x.lugar));
+      const cx = ps.reduce((a, q) => a + q[0], 0) / n, cy = ps.reduce((a, q) => a + q[1], 0) / n;
+      // Si el grupo real es más alto que ancho (los Andes), el racimo va en columnas: cada pin queda a su latitud.
+      const altoReal = Math.max(...ps.map((q) => q[1])) - Math.min(...ps.map((q) => q[1])) > Math.max(...ps.map((q) => q[0])) - Math.min(...ps.map((q) => q[0]));
+      // …salvo que la columna se salga por arriba o por abajo del cuadro.
+      const alto = altoReal && cy - (porFila - 1) * 22 - (columnas ? 0 : 90) > H * (columnas ? 0.25 : 0.2) && cy + (porFila - 1) * 22 < H * 0.8;
+      const [a1, a2] = alto ? [0, 1] : [1, 0];
+      const orden = g.n.map((x, j) => ({x, p: ps[j]})).sort((a, b) => a.p[a1] - b.p[a1]);
+      for (let f = 0; f < filas; f++) {
+        const fila = orden.slice(f * porFila, (f + 1) * porFila).sort((a, b) => a.p[a2] - b.p[a2]);
+        fila.forEach(({x}, j) => {
+          const u = (j - (fila.length - 1) / 2) * 44, w = (f - (filas - 1) / 2) * 44;
+          const px = cx + (alto ? w : u), py = cy + (alto ? u : w);
+          const lon = v.centro[0] + ((px - W / 2) / k);
+          const yM = mercY(v.centro[1]) - ((py - H / 2) / (512 * 2 ** v.zoom)) * 2 * Math.PI;
+          r.set(x.id, [+lon.toFixed(4), +((Math.atan(Math.exp(yM)) * 360) / Math.PI - 90).toFixed(4)]);
+        });
+      }
+    }
     return r;
   };
   const sitioFinal = new Map();
@@ -281,7 +309,7 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
     const [x, y] = pxEn(general, ll);
     return x > W * 0.12 && x < W * 0.76 && y > H * 0.2 && y < H * 0.62;
   };
-  for (const [k2, v2] of separar(general, nodos)) sitioFinal.set(k2, v2);
+  for (const [k2, v2] of separar(general, nodos, true)) sitioFinal.set(k2, v2);
   etapas.forEach((eid, i) => {
     const et = etapaDe(cadena, eid);
     const ti = INI[i];
@@ -327,6 +355,24 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       ...(vertical ? {} : {cruza: true})});
     const grupos = [];
     const sitioEtapa = new Map(planos.flatMap((pl) => [...separar(pl.vista, pl.nodos)]));
+    // Los eslabones de origen de lo que llega siguen a la vista en su lugar exacto: un eslabón de esta etapa que caería
+    // encima (Matarani junto a Cerro Verde) se aparta lo justo (46 px) en la dirección contraria.
+    for (const pl of planos) {
+      const k = 512 * 2 ** pl.vista.zoom;
+      const fijos = entrantes.map((f) => pxEn(pl.vista, porId.get(f.desde).lugar));
+      for (const x of pl.nodos) {
+        let p = pxEn(pl.vista, sitioEtapa.get(x.id) ?? x.lugar);
+        for (const q of fijos) {
+          const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+          if (d >= 46) continue;
+          const [ux, uy] = d > 0.5 ? [(p[0] - q[0]) / d, (p[1] - q[1]) / d] : [0, 1];
+          p = [q[0] + ux * 46, q[1] + uy * 46];
+        }
+        const lon = pl.vista.centro[0] + ((p[0] - W / 2) / k) * 360;
+        const yM = mercY(pl.vista.centro[1]) - ((p[1] - H / 2) / k) * 2 * Math.PI;
+        sitioEtapa.set(x.id, [+lon.toFixed(4), +((Math.atan(Math.exp(yM)) * 360) / Math.PI - 90).toFixed(4)]);
+      }
+    }
     propios.forEach((x, j) => {
       anotar(x.fuente);
       const pl = planoDe(x);
@@ -341,7 +387,10 @@ export const cadenaAProyecto = (cadena, {formato = '16:9', idioma = 'es', modo =
       if (CERCA && x === principal) tr.splice(1, 0, {desde: r2(ti + E - CERCA), hasta: r2(ti + E), sinFundido: true});
       for (const tramo of tr) {
         // A escala de ciudad, el lugar exacto; en la vista regional o general, separado de sus vecinos si se pisarían.
-        const en = tramo.desde >= tf ? sitioFinal.get(x.id) : tramo.sinFundido ? x.lugar : sitioEtapa.get(x.id) ?? x.lugar;
+        // Un tramo que sigue en planos de otras etapas (otro zoom) va a su lugar exacto: el desplazamiento de su etapa, a
+        // otra escala, lo alejaría de su sitio (Cerro Verde acababa lejos de Arequipa en el plano de exportación).
+        const propio = tramo.hasta != null && tramo.hasta <= ti + E + 0.01;
+        const en = tramo.desde >= tf ? sitioFinal.get(x.id) : tramo.sinFundido || !propio ? x.lugar : sitioEtapa.get(x.id) ?? x.lugar;
         el.push({id: id('nodo'), tipo: 'pin', nombre: L(x.empresa), en, texto: '', color: et.color, estilo: 'ficha', etiqueta: 'ninguna',
           // Nivel de detalle por zoom (src/capas.ts, forma 'simbolo'): pictograma de atlas a escala de mundo o región y la
           // pieza 3D del catálogo al acercarse a escala de ciudad (el plano de cierre de cada etapa en 16:9).

@@ -1,0 +1,261 @@
+{
+ "id": "google",
+ "titulo": {
+  "es": "La cadena de Google",
+  "en": "Google's supply chain"
+ },
+ "subtitulo": {
+  "es": "Chips propios, centros de datos y cables",
+  "en": "Own chips, data centers and cables"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/google.jpg",
+ "etapas": [
+  "diseno",
+  {
+   "id": "centros-datos",
+   "nombre": {
+    "es": "Centros de datos",
+    "en": "Data centers"
+   },
+   "color": "#2563EB",
+   "pieza": "centro-datos"
+  },
+  {
+   "id": "cables",
+   "nombre": {
+    "es": "Cable submarino",
+    "en": "Subsea cable"
+   },
+   "color": "#0891B2",
+   "pieza": "centro-datos"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "google",
+   "etapa": "diseno",
+   "empresa": "Google",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -122.084,
+    37.422
+   ],
+   "papel": {
+    "es": "Diseña sus chips de IA: las TPU",
+    "en": "Designs its AI chips: TPUs"
+   },
+   "fuente": {
+    "url": "https://cloud.google.com/tpu",
+    "titulo": "Google Cloud, Tensor Processing Units (TPUs)",
+    "corto": "Google Cloud",
+    "fecha": "2026-10"
+   },
+   "lugarNombre": {
+    "es": "Mountain View",
+    "en": "Mountain View"
+   }
+  },
+  {
+   "id": "dalles",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "The Dalles",
+    "en": "The Dalles"
+   },
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -121.18,
+    45.6
+   ],
+   "papel": {
+    "es": "Centro de datos de Google",
+    "en": "Google data center"
+   },
+   "fuente": {
+    "url": "https://www.google.com/about/datacenters/locations/",
+    "titulo": "Google, Data center locations",
+    "corto": "Google",
+    "fecha": "2026-10"
+   },
+   "lugarNombre": {
+    "es": "Oregón",
+    "en": "Oregon"
+   }
+  },
+  {
+   "id": "council",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "Council Bluffs",
+    "en": "Council Bluffs"
+   },
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -95.86,
+    41.26
+   ],
+   "papel": {
+    "es": "Centro de datos de Google",
+    "en": "Google data center"
+   },
+   "fuente": {
+    "url": "https://www.google.com/about/datacenters/locations/",
+    "titulo": "Google, Data center locations",
+    "corto": "Google",
+    "fecha": "2026-10"
+   },
+   "lugarNombre": {
+    "es": "Iowa",
+    "en": "Iowa"
+   }
+  },
+  {
+   "id": "hamina",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "Hamina",
+    "en": "Hamina"
+   },
+   "pais": {
+    "iso": "FIN",
+    "es": "Finlandia",
+    "en": "Finland"
+   },
+   "lugar": [
+    27.2,
+    60.57
+   ],
+   "papel": {
+    "es": "Centro de datos de Google",
+    "en": "Google data center"
+   },
+   "fuente": {
+    "url": "https://www.google.com/about/datacenters/locations/",
+    "titulo": "Google, Data center locations",
+    "corto": "Google",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "vabeach",
+   "etapa": "cables",
+   "empresa": {
+    "es": "Cable Dunant",
+    "en": "Dunant cable"
+   },
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -75.98,
+    36.85
+   ],
+   "papel": {
+    "es": "Cable propio: llega a Virginia Beach",
+    "en": "Own cable: lands in Virginia Beach"
+   },
+   "fuente": {
+    "url": "https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service",
+    "titulo": "Google Cloud Blog, Google's Dunant subsea cable is now ready for service",
+    "corto": "Google Cloud",
+    "fecha": "2021-02"
+   },
+   "lugarNombre": {
+    "es": "Virginia Beach",
+    "en": "Virginia Beach"
+   },
+   "cifra": {
+    "valor": 250,
+    "decimales": 0,
+    "sufijo": {
+     "es": " Tbps",
+     "en": " Tbps"
+    },
+    "etiqueta": {
+     "es": "Capacidad de Dunant",
+     "en": "Dunant capacity"
+    },
+    "fuente": {
+     "url": "https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service",
+     "titulo": "Google Cloud Blog, Google's Dunant subsea cable is now ready for service",
+     "corto": "Google Cloud",
+     "fecha": "2021-02",
+     "cita": "Google"
+    }
+   }
+  },
+  {
+   "id": "sthilaire",
+   "etapa": "cables",
+   "empresa": {
+    "es": "Saint-Hilaire-de-Riez",
+    "en": "Saint-Hilaire-de-Riez"
+   },
+   "pais": {
+    "iso": "FRA",
+    "es": "Francia",
+    "en": "France"
+   },
+   "lugar": [
+    -1.95,
+    46.72
+   ],
+   "papel": {
+    "es": "Llegada de Dunant a Francia",
+    "en": "Dunant lands in France"
+   },
+   "fuente": {
+    "url": "https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service",
+    "titulo": "Google Cloud Blog, Google's Dunant subsea cable is now ready for service",
+    "corto": "Google Cloud",
+    "fecha": "2021-02"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "vabeach",
+   "hasta": "sthilaire",
+   "tipo": "cable",
+   "que": {
+    "es": "Datos",
+    "en": "Data"
+   },
+   "fuente": {
+    "url": "https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service",
+    "titulo": "Google Cloud Blog, Google's Dunant subsea cable is now ready for service",
+    "corto": "Google Cloud",
+    "fecha": "2021-02"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Dunant: 250 Tbps",
+   "en": "Dunant: 250 Tbps"
+  },
+  "subtitulo": {
+   "es": "Cable propio de Google entre EE. UU. y Francia",
+   "en": "Google's own cable between the U.S. and France"
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **652 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **659 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -27,8 +27,8 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Defensa antiaérea](#defensa-antiaérea) | 32 |
 | [Ejércitos de época: Antigüedad](#ejércitos-de-época-antigüedad) | 9 |
 | [Ejércitos de época: Edad Media](#ejércitos-de-época-edad-media) | 8 |
-| [Ferrocarriles históricos 1804–1846](#ferrocarriles-históricos-18041846) | 19 |
-| [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 3 |
+| [Ferrocarriles históricos 1804–1846](#ferrocarriles-históricos-18041846) | 21 |
+| [Ferrocarriles históricos 1846–1900](#ferrocarriles-históricos-18461900) | 8 |
 | [Ferrocarriles 1900–2026](#ferrocarriles-19002026) | 6 |
 | [Ejércitos de época: Edad Moderna](#ejércitos-de-época-edad-moderna) | 8 |
 | [Estandartes de época](#estandartes-de-época) | 5 |
@@ -46,7 +46,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **652** |
+| **Total** | **659** |
 
 ## Aviones
 
@@ -505,7 +505,7 @@ Caballeros, piqueros, arqueros largos, trabuquete, castillo, drakkar y coca; col
 
 <p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1804–1846" width="100%"></p>
 
-Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804–1846, cada una con su periodo y su referencia de museo o Commons. 19 piezas.
+Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804–1846, cada una con su periodo y su referencia de museo o Commons. 21 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
@@ -528,18 +528,25 @@ Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804
 | Trinchera de Olive Mount (1830) | `trinchera-olive-mount-1830` | Reino Unido | Reino Unido | 60 × 24 × 21 |
 | Estación de Liverpool Road (Mánchester, 1830) | `estacion-liverpool-road-1830` | Reino Unido | Reino Unido | 50 × 22 × 14 |
 | Viaducto Thomas (B&O, 1835) | `viaducto-thomas-1835` | Estados Unidos | Estados Unidos | 186,5 × 9 × 19,5 |
+| Lion (LMR nº 57, 1838) | `loco-lion-1838` | Reino Unido | Reino Unido | 8,7 × 2,1 × 3,5 |
+| Furness nº 3 «Old Coppernob» (Bury, 1846) | `loco-coppernob-1846` | Reino Unido | Reino Unido | 9 × 2,1 × 3,7 |
 
 ## Ferrocarriles históricos 1846–1900
 
 <p align="center"><img src="img/ferrocarriles-piezas.jpg" alt="Ferrocarriles históricos 1846–1900" width="49%"> <img src="img/ferrocarriles-piezas-1851-2026.jpg" alt="Ferrocarriles históricos 1846–1900" width="49%"></p>
 
-Locomotoras e infraestructura de 1846–1900 (viaducto del Göltzschtal, 1851; Jupiter de Promontory, 1868; Stirling Single, 1870), con periodo y referencia. 3 piezas.
+Locomotoras e infraestructura de 1846–1900 (viaducto del Göltzschtal, 1851; Jupiter de Promontory, 1868; Stirling Single, 1870), con periodo y referencia. 8 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | Viaducto del Göltzschtal (1851) | `viaducto-goltzschtal-1851` | Alemania | Alemania | 574 × 10 × 80 |
 | Jupiter (Central Pacific nº 60, 1868) | `loco-jupiter-1868` | Estados Unidos | Estados Unidos | 16,25 × 2,3 × 4,9 |
 | GNR nº 1 «Stirling Single» (1870) | `loco-stirling-single-1870` | Reino Unido | Reino Unido | 15,9 × 2,4 × 4,1 |
+| Crampton nº 80 «Le Continent» (1852) | `loco-crampton-1852` | Francia | Francia | 12,5 × 2,6 × 4,2 |
+| The General (Western & Atlantic, 1855) | `loco-general-1855` | Estados Unidos | Estados Unidos | 14,5 × 2,7 × 4,7 |
+| Little Wonder (doble Fairlie, 1869) | `loco-little-wonder-1869` | Reino Unido | Reino Unido | 6,5 × 1,9 × 2,8 |
+| Locomotora Shay de engranajes (Lima, desde 1880) | `loco-shay-1880` | Estados Unidos | Estados Unidos | 9,5 × 2,6 × 4 |
+| LNWR nº 790 «Hardwicke» (1892) | `loco-hardwicke-1892` | Reino Unido | Reino Unido | 13,41 × 2,4 × 4,2 |
 
 ## Ferrocarriles 1900–2026
 

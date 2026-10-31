@@ -290,10 +290,15 @@ class Pieza {
     return this;
   }
   /** `curva`: radio (m) de la planta curva; dobla la pieza a lo largo de y (viaducto Thomas). */
+  /** Objects tab (src/objetos3d.ts): one mesh per part instead of one per material, so the piece can be taken apart. */
+  static sinFusion = false;
   grupo(largo: number, datos: Record<string, unknown> = {}, curva = 0) {
     const g = new THREE.Group();
-    for (const [m, gs] of this.porMat) {
-      const geo = mergeGeometries(gs)!;
+    const lotes: [THREE.Material, THREE.BufferGeometry[]][] = Pieza.sinFusion
+      ? [...this.porMat].flatMap(([m, gs]) => gs.map((x) => [m, [x]] as [THREE.Material, THREE.BufferGeometry[]]))
+      : [...this.porMat];
+    for (const [m, gs] of lotes) {
+      const geo = gs.length === 1 ? gs[0] : mergeGeometries(gs)!;
       if (curva) {
         const pos = geo.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < pos.count; i++) {
@@ -1988,6 +1993,370 @@ const stirling = () => {
   return p.grupo(15.9, {tipo: 'locomotora'});
 };
 
+// ══ LOCOMOTORAS 1838–1892 (ampliación) ═════════════════════════════════════════════════════
+/** Ténder de seis ruedas de chapa (segunda mitad del s. XIX): bastidor, cajas de grasa, costados con filete y carbón. */
+const tenderChapa = (p: Pieza, y0: number, L: number, ancho: number, alto: number, r: number, cuerpo: THREE.Material, bastidor: THREE.Material,
+  ejes: number[], filete?: THREE.Material) => {
+  const zb = r + 0.35;
+  p.caja(bastidor, ancho - 0.1, L, 0.28, [0, y0, zb]);
+  for (const s of [-1, 1]) {
+    p.caja(cuerpo, 0.07, L, alto, [s * (ancho / 2 - 0.035), y0, zb + 0.14 + alto / 2]);
+    if (filete) p.caja(filete, 0.08, L - 0.2, 0.04, [s * (ancho / 2 - 0.03), y0, zb + 0.14 + alto * 0.85]);
+    for (const e of ejes) {
+      p.rueda(bastidor, M.hierroClaro(), r, [s * 0.72, y0 + e, r], 12, 0.12);
+      p.caja(M.hierro(), 0.16, 0.36, 0.3, [s * 0.92, y0 + e, r + 0.05]);
+    }
+    p.caja(bastidor, 0.08, L - 0.3, 0.42, [s * 0.86, y0, r + 0.1]);
+  }
+  for (const e of [-1, 1]) p.caja(cuerpo, ancho, 0.07, alto, [0, y0 + e * (L / 2 - 0.035), zb + 0.14 + alto / 2]);
+  p.caja(M.carbon(), ancho - 0.25, L * 0.45, 0.35, [0, y0 + L * 0.2, zb + 0.14 + alto]);
+  for (const s of [-1, 1]) p.cil(M.hierro(), 0.09, 0.4, [s * 0.75, y0 - L / 2 - 0.2, zb], 'y', 14);
+};
+/** Topes y testero delantero: viga pintada con dos topes de platillo. */
+const testero = (p: Pieza, y: number, z: number, m: THREE.Material, ancho = 2.2) => {
+  p.caja(m, ancho, 0.15, 0.38, [0, y, z]);
+  for (const s of [-1, 1]) {
+    p.cil(M.hierro(), 0.08, 0.4, [s * 0.8, y + 0.27, z], 'y', 14);
+    p.cil(M.hierroClaro(), 0.18, 0.05, [s * 0.8, y + 0.48, z], 'y', 20);
+  }
+};
+
+/**
+ * LMR 57 «Lion» (Todd, Kitson & Laird, 1838), Liverpool & Manchester Railway. 0-4-2: motrices acopladas de 5 ft (1,524 m)
+ * y portadoras traseras de 3 ft 1 in (0,94 m); cilindros interiores de 14 × 18 in; hogar alto con la cubierta de cobre en
+ * cúpula que le pusieron en Crewe en 1930; caldera forrada de duelas de madera como en el Museum of Liverpool. Bastidor exterior (sándwich de madera y chapa) y ténder de cuatro ruedas.
+ * Fuente: Wikipedia «LMR 57 Lion» (Museum of Liverpool). Largo y proporciones medidos sobre la foto, ±10 %.
+ */
+const lion = () => {
+  const p = new Pieza();
+  const verde = M.pintura('#2F5A34', 0.38);
+  const h = M.hierro();
+  const negro = Mx.negro();
+  const rM = 0.762;
+  const rT = 0.47;
+  const mad = M.madera('#6B4A2C');
+  // Bastidor exterior y ruedas: dos ejes motrices acoplados delante, uno portador detrás del hogar.
+  for (const s of [-1, 1]) {
+    p.caja(mad, 0.1, 4.6, 0.36, [s * 0.86, 1.5, rM + 0.12]);
+    p.caja(h, 0.02, 4.6, 0.3, [s * 0.92, 1.5, rM + 0.12]);
+    const a = motriz(p, verde, rM, [s * 0.74, 2.9, rM], 16, 0.5);
+    const b = motriz(p, verde, rM, [s * 0.74, 1.3, rM], 16, 0.5);
+    p.barra(M.hierroClaro(), [a[0] + s * 0.07, a[1], a[2]], [b[0] + s * 0.07, b[1], b[2]], 0.04);
+    p.rueda(verde, M.hierroClaro(), rT, [s * 0.72, -0.3, rT], 10, 0.11);
+    // Guardabarros sobre las motrices.
+    for (const y of [2.9, 1.3]) p.add(verde, new THREE.CylinderGeometry(rM + 0.08, rM + 0.08, 0.16, 28, 1, true, -Math.PI / 2, Math.PI), [s * 0.74, y, rM], [0, 0, -Math.PI / 2]);
+  }
+  // Caldera con aros de latón, caja de humos negra, chimenea alta y hogar con cúpula de cobre.
+  p.cil(M.duelas(), 0.56, 2.5, [0, 2.15, 1.75], 'y', 36);
+  for (const t of [-1.0, -0.33, 0.33, 1.0]) p.cil(M.laton(), 0.575, 0.05, [0, 2.15 + t, 1.75], 'y', 36);
+  p.caja(negro, 1.3, 0.75, 1.45, [0, 3.75, 1.65]);
+  p.cil(negro, 0.5, 0.06, [0, 4.14, 1.75], 'y', 32);
+  chimenea(p, negro, [0, 3.8, 2.38], 0.2, 1.55, M.cobre());
+  p.caja(verde, 1.35, 1.0, 1.35, [0, 0.4, 1.6]);
+  p.torno(M.cobre(), [[0.62, 0], [0.62, 0.15], [0.45, 0.55], [0.2, 0.75], [0, 0.8]], [0, 0.4, 2.28]);
+  p.torno(M.laton(), [[0.12, 0], [0.14, 0.25], [0.08, 0.4], [0, 0.42]], [0, 0.4, 3.05]);
+  p.cil(M.laton(), 0.05, 0.35, [0.3, 0.4, 2.8], 'z', 12);
+  // Estribo, barandilla del maquinista y testero.
+  p.caja(M.madera('#5C3E24'), 2.0, 1.1, 0.06, [0, -0.45, 1.05]);
+  for (const s of [-1, 1]) p.barra(h, [s * 0.95, -0.9, 1.05], [s * 0.95, -0.9, 2.1], 0.025);
+  p.barra(h, [-0.95, -0.9, 2.1], [0.95, -0.9, 2.1], 0.025);
+  testero(p, 4.2, rM + 0.15, M.pintura('#9C2A20', 0.45), 2.0);
+  // Ténder de cuatro ruedas (el actual, rehecho en Crewe en 1930).
+  tender(p, -2.6, 3.0, 2.0, 0.5, M.pintura('#2F5A34', 0.5), false);
+  return p.grupo(8.7, {tipo: 'locomotora'});
+};
+
+/**
+ * Crampton nº 80 «Le Continent» (J.-F. Cail, 1852), Chemin de fer de Paris à Strasbourg; conservada en la Cité du Train
+ * (Mulhouse). Tipo Crampton 4-2-0: un único eje motriz de gran diámetro DETRÁS del hogar (2,30 m según fr.wikipedia;
+ * 2,14 m en otras series), caldera baja, cilindros exteriores a media locomotora y dos ejes portadores delante.
+ * Colores de la foto de referencia (2003). Proporciones medidas sobre la foto, ±10 %.
+ */
+const crampton = () => {
+  const p = new Pieza();
+  const negro = Mx.negro();
+  const rojo = M.pintura('#A3241E', 0.42);
+  const verde = M.pintura('#3D4A33', 0.4);
+  const h = M.hierro();
+  const rM = 1.15;
+  const rP = 0.6;
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.1, 7.2, 0.5, [s * 0.95, 1.55, 1.05]);
+    const pin = motriz(p, negro, rM, [s * 1.08, -1.6, rM], 20, 0.7);
+    // Cubrerruedas de la gran motriz.
+    p.add(negro, new THREE.CylinderGeometry(rM + 0.08, rM + 0.08, 0.2, 36, 1, true, -Math.PI / 2, Math.PI), [s * 1.08, -1.6, rM], [0, 0, -Math.PI / 2]);
+    p.caja(M.laton(), 0.03, 2.3, 0.04, [s * 1.2, -1.6, rM * 2 + 0.06]);
+    for (const y of [2.6, 4.0]) p.rueda(negro, M.hierroClaro(), rP, [s * 0.8, y, rP], 12, 0.12);
+    // Cilindro exterior inclinado y biela larga a la motriz trasera.
+    p.cil(h, 0.24, 0.9, [s * 1.18, 1.0, 1.15], 'y', 24);
+    for (const e of [-1, 1]) p.cil(M.laton(), 0.26, 0.05, [s * 1.18, 1.0 + e * 0.45, 1.15], 'y', 24);
+    p.barra(M.hierroClaro(), [s * 1.25, 0.5, 1.15], [pin[0] + s * 0.12, pin[1], pin[2]], 0.05);
+    p.caja(M.hierroClaro(), 0.06, 1.1, 0.08, [s * 1.22, 0.05, 1.22]);
+    p.barra(M.cobre(), [s * 0.55, 3.6, 2.5], [s * 1.0, 1.4, 1.4], 0.05, 10);
+  }
+  // Caldera baja y larga, caja de humos, chimenea, domo y hogar entre los ejes.
+  p.cil(negro, 0.62, 3.8, [0, 1.7, 1.95], 'y', 40);
+  for (const t of [-1.4, -0.45, 0.45, 1.4]) p.cil(M.laton(), 0.635, 0.05, [0, 1.7 + t, 1.95], 'y', 40);
+  p.cil(negro, 0.68, 0.9, [0, 4.0, 1.9], 'y', 40);
+  p.cil(M.hierroClaro(), 0.5, 0.05, [0, 4.47, 1.9], 'y', 32);
+  chimenea(p, negro, [0, 4.0, 2.55], 0.22, 1.6, M.laton());
+  p.torno(M.laton(), [[0.3, 0], [0.3, 0.35], [0.22, 0.55], [0, 0.62]], [0, 2.5, 2.5]);
+  p.caja(negro, 1.45, 1.1, 1.65, [0, -0.35, 1.9]);
+  p.torno(M.laton(), [[0.22, 0], [0.22, 0.4], [0.14, 0.55], [0, 0.6]], [0, -0.35, 2.73]);
+  p.cil(M.laton(), 0.05, 0.4, [0.35, -0.2, 2.9], 'z', 12);
+  // Plataforma del maquinista con pantalla frontal (anteojos), sin techo.
+  p.caja(M.madera('#5C3E24'), 2.3, 1.3, 0.07, [0, -2.55, 1.15]);
+  p.caja(negro, 2.2, 0.08, 1.4, [0, -1.95, 2.5]);
+  for (const s of [-1, 1]) p.cil(M.cristal(), 0.17, 0.04, [s * 0.5, -1.92, 2.75], 'y', 20);
+  testero(p, 4.55, 1.1, rojo, 2.5);
+  tenderChapa(p, -5.4, 4.0, 2.5, 1.0, 0.55, verde, negro, [-1.3, 0, 1.3], M.laton());
+  return p.grupo(12.5, {tipo: 'locomotora'});
+};
+
+/**
+ * Furness Railway nº 3 «Old Coppernob» (Edward Bury, 1846). 0-4-0 de bastidor de barras, motrices de 4 ft 9 in (1,448 m),
+ * cilindros interiores de 14 × 24 in y el hogar «haycock» de cobre que le da el nombre. Conservada en el National Railway
+ * Museum (York). Es la Bury mejor documentada que se conserva (sustituye a la «Bury 2-2-0 de 1837», sin fuente abierta).
+ * Colores (rojo indio) de la foto de referencia (2011). Proporciones medidas sobre la foto, ±10 %.
+ */
+const coppernob = () => {
+  const p = new Pieza();
+  const rojo = M.pintura('#8E3A22', 0.4);
+  const h = M.hierro();
+  const rM = 0.724;
+  for (const s of [-1, 1]) {
+    // Bastidor de barras de Bury (barras de hierro, no chapa).
+    p.barra(h, [s * 0.7, -0.9, rM + 0.25], [s * 0.7, 2.5, rM + 0.25], 0.05);
+    p.barra(h, [s * 0.7, -0.9, rM - 0.25], [s * 0.7, 2.5, rM - 0.25], 0.04);
+    const a = motriz(p, rojo, rM, [s * 0.78, 1.55, rM], 14, 0.2);
+    const b = motriz(p, rojo, rM, [s * 0.78, 0.0, rM], 14, 0.2);
+    p.barra(M.hierroClaro(), [a[0] + s * 0.07, a[1], a[2]], [b[0] + s * 0.07, b[1], b[2]], 0.04);
+    p.add(rojo, new THREE.CylinderGeometry(rM + 0.07, rM + 0.07, 0.18, 28, 1, true, -Math.PI / 2, Math.PI), [s * 0.78, 0.0, rM], [0, 0, -Math.PI / 2]);
+  }
+  p.cil(rojo, 0.55, 2.1, [0, 1.25, 1.7], 'y', 36);
+  for (const t of [-0.8, 0, 0.8]) p.cil(M.laton(), 0.565, 0.05, [0, 1.25 + t, 1.7], 'y', 36);
+  p.cil(rojo, 0.6, 0.6, [0, 2.6, 1.65], 'y', 36);
+  chimenea(p, Mx.negro(), [0, 2.6, 2.2], 0.18, 1.45, M.laton());
+  // Hogar redondo con cúpula de cobre (haycock) y válvula de latón.
+  p.cil(rojo, 0.7, 1.2, [0, -0.45, 1.5], 'z', 36);
+  p.torno(M.cobre(), [[0.72, 0], [0.72, 0.35], [0.55, 0.85], [0.3, 1.1], [0, 1.18]], [0, -0.45, 2.1]);
+  p.torno(M.laton(), [[0.1, 0], [0.12, 0.25], [0.06, 0.4], [0, 0.42]], [0, -0.45, 3.28]);
+  p.caja(M.madera('#5C3E24'), 1.9, 0.9, 0.06, [0, -1.4, 1.0]);
+  for (const s of [-1, 1]) p.barra(M.laton(), [s * 0.9, -1.8, 1.0], [s * 0.9, -1.8, 2.1], 0.025);
+  testero(p, 2.95, rM + 0.1, rojo, 2.0);
+  tenderChapa(p, -3.6, 3.5, 2.1, 0.95, 0.55, rojo, Mx.negro(), [-1.1, 0, 1.1]);
+  return p.grupo(9.0, {tipo: 'locomotora'});
+};
+
+/**
+ * «The General» (Rogers, Ketchum & Grosvenor, diciembre de 1855), Western & Atlantic Railroad: la locomotora del asalto de
+ * Andrews (12-4-1862). 4-4-0 americana, motrices de 60 in (1,524 m), cilindros de 15 in. Tal como se expone en el Southern
+ * Museum (Kennesaw): chimenea de globo, farol, dos domos de latón, cabina roja y ténder de leña. Fuente: Wikipedia
+ * «The General (locomotive)». Largo y proporciones medidos sobre la foto, ±10 %.
+ */
+const general = () => {
+  const p = new Pieza();
+  const negro = Mx.negro();
+  const rojo = M.pintura('#A82422', 0.4);
+  const caldera = M.pintura('#2A2C30', 0.32);
+  const rM = 0.762;
+  // Caldera, caja de humos con su puerta, hogar.
+  p.cil(caldera, 0.6, 4.2, [0, 1.6, 2.25], 'y', 40, 0.56);
+  for (const t of [-1.5, -0.5, 0.5, 1.5]) p.cil(M.laton(), 0.615, 0.06, [0, 1.6 + t, 2.25], 'y', 40);
+  p.cil(negro, 0.64, 1.0, [0, 4.2, 2.25], 'y', 40);
+  p.cil(M.hierroClaro(), 0.45, 0.06, [0, 4.72, 2.25], 'y', 32);
+  p.caja(caldera, 1.25, 1.5, 1.45, [0, -1.25, 2.1]);
+  // Chimenea de globo, farol con su caja, campana y dos domos de latón.
+  p.cil(negro, 0.2, 0.7, [0, 4.2, 3.2], 'z', 24);
+  p.torno(negro, [[0.2, 0], [0.32, 0.25], [0.68, 1.0], [0.72, 1.15], [0.66, 1.22], [0.2, 1.25]], [0, 4.2, 3.5]);
+  p.caja(rojo, 0.7, 0.7, 0.75, [0, 4.5, 3.35]);
+  p.caja(M.laton(), 0.8, 0.8, 0.07, [0, 4.5, 3.75]);
+  p.cil(Mx.faro(), 0.26, 0.06, [0, 4.86, 3.35], 'y', 24);
+  p.torno(M.laton(), [[0.34, 0], [0.34, 0.45], [0.26, 0.6], [0.1, 0.7], [0, 0.72]], [0, 0.4, 2.8]);
+  p.torno(M.laton(), [[0.3, 0], [0.3, 0.4], [0.22, 0.55], [0, 0.6]], [0, 2.4, 2.8]);
+  p.torno(M.laton(), [[0.04, 0], [0.2, 0.1], [0.22, 0.32], [0.05, 0.36]], [0, 1.4, 2.95]);
+  p.cil(M.laton(), 0.05, 0.4, [0, -0.6, 3.1], 'z', 12);
+  // Cabina de madera roja con ventanas y tejado curvo.
+  p.caja(rojo, 2.0, 1.9, 1.7, [0, -2.9, 3.0]);
+  for (const s of [-1, 1]) for (const y of [-2.55, -3.25]) p.caja(M.cristal(), 0.03, 0.5, 0.5, [s * 1.01, y, 3.35]);
+  p.add(M.madera('#5C3A1E'), new THREE.CylinderGeometry(1.5, 1.5, 2.3, 32, 1, false, -0.75, 1.5), [0, -2.9, 2.5]);
+  // Bastidor, cilindros, motrices acopladas, bielas y bogie delantero.
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.08, 7.6, 0.25, [s * 0.65, 0.9, 1.25]);
+    p.cil(caldera, 0.29, 0.9, [s * 0.98, 3.2, 1.3], 'y', 24);
+    for (const e of [-1, 1]) p.cil(M.laton(), 0.31, 0.05, [s * 0.98, 3.2 + e * 0.45, 1.3], 'y', 24);
+    const a = motriz(p, rojo, rM, [s * 0.78, 0.4, rM], 16, 0.4);
+    const b = motriz(p, rojo, rM, [s * 0.78, -1.35, rM], 16, 0.4);
+    p.barra(M.hierroClaro(), [a[0] + s * 0.06, a[1], a[2]], [b[0] + s * 0.06, b[1], b[2]], 0.045);
+    p.barra(M.hierroClaro(), [s * 0.98, 2.7, 1.3], [a[0] + s * 0.12, a[1], a[2]], 0.05);
+    for (const y of [3.0, 4.1]) p.rueda(rojo, M.hierroClaro(), 0.4, [s * 0.7, y, 0.4], 10, 0.1);
+    p.caja(M.laton(), 0.04, 3.4, 0.05, [s * 0.66, 1.6, 1.72]);
+  }
+  // Quitavacas de listones.
+  p.caja(rojo, 2.1, 0.25, 0.3, [0, 4.8, 1.15]);
+  for (let k = -5; k <= 5; k++) p.barra(M.madera('#7A5532'), [k * 0.17, 4.85, 1.05], [k * 0.15, 5.6, 0.15], 0.035);
+  // Ténder de ocho ruedas con leña.
+  const zt = 1.1;
+  p.caja(negro, 2.1, 5.2, 0.25, [0, -6.6, zt]);
+  for (const s of [-1, 1]) {
+    p.caja(rojo, 0.08, 5.1, 0.95, [s * 1.04, -6.6, zt + 0.6]);
+    p.caja(M.laton(), 0.09, 4.9, 0.05, [s * 1.05, -6.6, zt + 1.05]);
+    for (const y of [-4.7, -5.5, -7.7, -8.5]) p.rueda(rojo, M.hierroClaro(), 0.42, [s * 0.7, y, 0.42], 0, 0.1);
+    for (const y of [-5.1, -8.1]) p.caja(negro, 0.12, 1.5, 0.25, [s * 0.92, y, 0.55]);
+  }
+  for (const e of [-1, 1]) p.caja(rojo, 2.1, 0.08, 0.95, [0, -6.6 + e * 2.55, zt + 0.6]);
+  for (let k = 0; k < 22; k++) p.cil(M.madera('#7A5532'), 0.12 + (k % 3) * 0.02, 1.9, [-0.7 + ((k * 7) % 12) * 0.12, -5.9 + ((k % 4) - 1.5) * 0.5, zt + 1.2 + Math.floor(k / 8) * 0.18], 'x', 9);
+  p.caja(rojo, 1.9, 1.8, 0.55, [0, -8.0, zt + 1.3]);
+  return p.grupo(14.5, {tipo: 'locomotora'});
+};
+
+/**
+ * «Little Wonder» (George England / R. F. Fairlie, 1869), Festiniog Railway: la primera doble Fairlie de éxito, vía de
+ * 1 ft 11½ in (597 mm). 0-4-4-0T: dos bogies motores giratorios con ruedas de 2 ft 4 in (0,711 m), caldera doble con dos
+ * hogares centrales, una chimenea a cada extremo y la cabina en medio; retirada en 1882. Fuente: Wikipedia «Festiniog
+ * Railway Little Wonder» y «Fairlie locomotive». Referencia: foto de 1871 (blanco y negro): colores sin fuente (verde
+ * oscuro supuesto). Proporciones medidas sobre la foto, ±15 %.
+ */
+const littleWonder = () => {
+  const p = new Pieza();
+  const verde = M.pintura('#33402F', 0.42);
+  const negro = Mx.negro();
+  const h = M.hierro();
+  const r = 0.356;
+  // Bastidor común y los dos bogies motores (cada uno con sus cilindros exteriores y biela de acoplamiento).
+  p.caja(negro, 1.5, 6.2, 0.22, [0, 0, 0.85]);
+  for (const yb of [-1.95, 1.95]) {
+    const d = Math.sign(yb);
+    p.caja(h, 1.2, 1.7, 0.18, [0, yb, 0.55]);
+    p.cil(h, 0.08, 0.25, [0, yb, 0.7], 'z', 14);
+    for (const s of [-1, 1]) {
+      const a = motriz(p, negro, r, [s * 0.55, yb - 0.4, r], 10, 0.3);
+      const b = motriz(p, negro, r, [s * 0.55, yb + 0.4, r], 10, 0.3);
+      p.barra(M.hierroClaro(), [a[0] + s * 0.05, a[1], a[2]], [b[0] + s * 0.05, b[1], b[2]], 0.03);
+      p.cil(h, 0.13, 0.5, [s * 0.7, yb + d * 0.95, 0.5], 'y', 18);
+      p.barra(M.hierroClaro(), [s * 0.72, yb + d * 0.7, 0.5], [b[0] + s * 0.08, yb + d * 0.4, b[2]], 0.03);
+    }
+  }
+  // Caldera doble: dos barriles desde el centro, caja de humos y chimenea en cada punta, hogares en medio.
+  for (const d of [-1, 1]) {
+    p.cil(verde, 0.48, 1.9, [0, d * 1.75, 1.45], 'y', 32);
+    for (const t of [-0.6, 0.2]) p.cil(M.laton(), 0.495, 0.04, [0, d * (1.75 + t), 1.45], 'y', 32);
+    p.cil(negro, 0.52, 0.5, [0, d * 2.9, 1.45], 'y', 32);
+    p.cil(M.hierroClaro(), 0.36, 0.04, [0, d * 3.16, 1.45], 'y', 28);
+    chimenea(p, negro, [0, d * 2.9, 1.95], 0.14, 0.75, M.laton());
+    p.torno(M.laton(), [[0.2, 0], [0.2, 0.18], [0.12, 0.3], [0, 0.33]], [0, d * 1.6, 1.93]);
+    // Depósitos laterales de agua sobre cada caldera.
+    for (const s of [-1, 1]) p.caja(verde, 0.32, 1.5, 0.55, [s * 0.62, d * 1.75, 1.25]);
+    testero(p, d * 3.2, 0.75, negro, 1.5);
+  }
+  // Cabina central (hogares dentro), con sus anteojos y techo.
+  p.caja(verde, 1.55, 1.2, 0.9, [0, 0, 1.4]);
+  for (const d of [-1, 1]) {
+    p.caja(verde, 1.55, 0.06, 1.1, [0, d * 0.6, 2.05]);
+    for (const s of [-1, 1]) p.cil(M.cristal(), 0.12, 0.03, [s * 0.4, d * 0.62, 2.25], 'y', 16);
+  }
+  p.caja(M.madera('#4A3A2A'), 1.65, 1.5, 0.06, [0, 0, 2.63]);
+  for (const s of [-1, 1]) for (const d of [-1, 1]) p.barra(h, [s * 0.75, d * 0.6, 1.85], [s * 0.75, d * 0.6, 2.6], 0.025);
+  return p.grupo(6.5, {tipo: 'locomotora'});
+};
+
+/**
+ * Locomotora Shay de engranajes (Lima Locomotive Works, prototipo de 1880; patente de E. Shay de 1881). Caldera desplazada a
+ * la izquierda, motor de cilindros VERTICALES a la derecha que mueve un árbol longitudinal con juntas cardán y piñones
+ * cónicos en cada eje de los bogies (sin bielas). Aspecto de la «Dixiana» (Lima, clase B de dos bogies, conservada en
+ * Roaring Camp, foto de referencia). Ruedas de 29,5 in (0,75 m, el dato que da Wikipedia «Shay locomotive» para otra
+ * Shay; el de esta no se ha encontrado). Proporciones medidas sobre la foto, ±15 %.
+ */
+const shay = () => {
+  const p = new Pieza();
+  const negro = Mx.negro();
+  const h = M.hierro();
+  const rojo = M.pintura('#7A2E20', 0.45);
+  const r = 0.375;
+  // Bastidor y dos bogies (uno bajo la locomotora, otro bajo el ténder) con sus piñones cónicos en el lado derecho.
+  p.caja(negro, 2.2, 9.0, 0.3, [0, 0, 1.05]);
+  for (const yb of [2.4, -3.0]) {
+    for (const s of [-1, 1]) p.caja(h, 0.12, 2.0, 0.35, [s * 0.85, yb, 0.5]);
+    for (const e of [-0.6, 0.6]) {
+      for (const s of [-1, 1]) p.rueda(h, M.hierroClaro(), r, [s * 0.7, yb + e, r], 0, 0.12);
+      p.cil(M.hierroClaro(), 0.3, 0.12, [1.0, yb + e, r], 'x', 24);
+      p.cil(M.hierroClaro(), 0.12, 0.2, [1.0, yb + e, r + 0.35], 'z', 16);
+    }
+  }
+  // Árbol de transmisión con juntas cardán a lo largo del costado derecho.
+  p.barra(M.hierroClaro(), [1.18, 3.4, 0.75], [1.18, -4.0, 0.75], 0.05, 10);
+  for (const y of [3.0, 1.8, 1.0, -1.6, -2.4, -3.6]) p.cil(h, 0.1, 0.16, [1.18, y, 0.75], 'y', 12);
+  // Motor vertical: tres cilindros en fila a la derecha de la caldera.
+  for (const y of [0.55, 1.15, 1.75]) {
+    p.cil(h, 0.16, 0.7, [1.0, y, 1.75], 'z', 18);
+    p.cil(M.laton(), 0.18, 0.04, [1.0, y, 2.12], 'z', 18);
+    p.barra(M.hierroClaro(), [1.0, y, 1.4], [1.18, y, 0.85], 0.04);
+  }
+  // Caldera desplazada a la izquierda, caja de humos, chimenea, domo de vapor y arenero.
+  p.cil(negro, 0.6, 3.2, [-0.25, 2.2, 2.0], 'y', 36);
+  for (const t of [-1.0, 0, 1.0]) p.cil(M.hierroClaro(), 0.615, 0.05, [-0.25, 2.2 + t, 2.0], 'y', 36);
+  p.cil(negro, 0.63, 0.8, [-0.25, 4.1, 2.0], 'y', 36);
+  p.cil(rojo, 0.4, 0.05, [-0.25, 4.52, 2.0], 'y', 28);
+  chimenea(p, negro, [-0.25, 4.1, 2.6], 0.22, 0.95, negro);
+  p.torno(negro, [[0.32, 0], [0.32, 0.4], [0.24, 0.55], [0, 0.6]], [-0.25, 2.7, 2.55]);
+  p.torno(negro, [[0.3, 0], [0.3, 0.35], [0.2, 0.5], [0, 0.55]], [-0.25, 1.6, 2.55]);
+  p.cil(M.laton(), 0.05, 0.35, [-0.25, 2.1, 2.7], 'z', 12);
+  p.caja(Mx.negro(), 0.6, 0.55, 0.6, [-0.25, 4.3, 3.0]);
+  p.cil(Mx.faro(), 0.2, 0.05, [-0.25, 4.6, 3.0], 'y', 20);
+  testero(p, 4.6, 1.05, negro, 2.3);
+  // Cabina de madera y ténder de agua (con leña / combustible) sobre el bogie trasero.
+  p.caja(rojo, 2.4, 1.8, 2.0, [0, -0.3, 2.2]);
+  for (const s of [-1, 1]) p.caja(M.cristal(), 0.03, 0.6, 0.6, [s * 1.21, -0.1, 2.55]);
+  p.caja(M.madera('#4A3A2A'), 2.6, 2.0, 0.08, [0, -0.3, 3.25]);
+  p.caja(negro, 2.2, 3.0, 1.2, [0, -2.9, 1.8]);
+  p.caja(M.madera('#7A5532'), 2.0, 1.6, 0.4, [0, -2.3, 2.6]);
+  return p.grupo(9.5, {tipo: 'locomotora'});
+};
+
+/**
+ * LNWR nº 790 «Hardwicke» (Crewe, abril de 1892), clase «Improved Precedent» de F. W. Webb: 2-4-0 con motrices acopladas
+ * de 6 ft 9 in (2,057 m) y 44 ft 0 in (13,41 m) de largo con ténder. Récord de la «carrera al norte» (Crewe–Carlisle,
+ * 22-8-1895). Negro LNWR con filetes; conservada en el NRM. Fuente: Wikipedia «LNWR Improved Precedent Class». Resto de
+ * proporciones medidas sobre la foto, ±10 %.
+ */
+const hardwicke = () => {
+  const p = new Pieza();
+  const negro = Mx.negro();
+  const rojo = M.pintura('#A3241E', 0.42);
+  const filete = M.pintura('#B8B4A8', 0.5);
+  const rM = 1.0285;
+  // Caldera, caja de humos, chimenea, hogar con válvula de seguridad de latón.
+  p.cil(negro, 0.65, 3.6, [0, 2.3, 2.55], 'y', 40);
+  for (const t of [-1.2, 0, 1.2]) p.cil(filete, 0.66, 0.04, [0, 2.3 + t, 2.55], 'y', 40);
+  p.cil(negro, 0.7, 0.9, [0, 4.5, 2.5], 'y', 40);
+  p.cil(M.hierroClaro(), 0.5, 0.05, [0, 4.97, 2.5], 'y', 32);
+  chimenea(p, negro, [0, 4.6, 3.15], 0.24, 0.95, negro);
+  p.caja(negro, 1.35, 1.6, 1.5, [0, 0.0, 2.4]);
+  p.torno(M.laton(), [[0.14, 0], [0.18, 0.25], [0.1, 0.45], [0, 0.48]], [0, 0.0, 3.15]);
+  // Cabina corta con anteojos y tejado.
+  p.caja(negro, 2.3, 0.1, 1.5, [0, -0.85, 3.3]);
+  for (const s of [-1, 1]) {
+    p.cil(M.cristal(), 0.17, 0.04, [s * 0.55, -0.8, 3.55], 'y', 20);
+    p.caja(negro, 0.08, 1.2, 0.9, [s * 1.1, -1.4, 2.85]);
+  }
+  p.caja(negro, 2.4, 1.6, 0.08, [0, -1.4, 4.08]);
+  // Bastidor interior, dos motrices acopladas con cubrerruedas, eje portador delantero, cilindros interiores.
+  for (const s of [-1, 1]) {
+    p.caja(negro, 0.1, 6.6, 0.6, [s * 0.75, 1.7, 1.25]);
+    p.caja(rojo, 0.1, 6.6, 0.12, [s * 0.75, 1.7, 0.95]);
+    const a = motriz(p, negro, rM, [s * 0.82, 1.4, rM], 20, 0.3);
+    const b = motriz(p, negro, rM, [s * 0.82, -1.0, rM], 20, 0.3);
+    p.barra(M.hierroClaro(), [a[0] + s * 0.07, a[1], a[2]], [b[0] + s * 0.07, b[1], b[2]], 0.05);
+    for (const y of [1.4, -1.0]) p.add(negro, new THREE.CylinderGeometry(rM + 0.08, rM + 0.08, 0.3, 32, 1, true, -Math.PI / 2, Math.PI), [s * 0.88, y, rM], [0, 0, -Math.PI / 2]);
+    p.rueda(negro, M.hierroClaro(), 0.6, [s * 0.75, 4.0, 0.6], 12, 0.12);
+    p.caja(negro, 0.5, 6.4, 0.05, [s * 1.0, 1.6, 1.9]);
+  }
+  for (const s of [-1, 1]) p.cil(M.hierro(), 0.25, 0.8, [s * 0.35, 3.6, 1.1], 'y', 22);
+  testero(p, 5.05, 1.2, rojo, 2.4);
+  tenderChapa(p, -4.3, 5.5, 2.4, 1.1, 0.65, negro, negro, [-2.0, 0, 2.0], filete);
+  return p.grupo(13.41, {tipo: 'locomotora'});
+};
+
 // ══ Registro ══════════════════════════════════════════════════════════════════════════════
 
 const nueva = (f: () => THREE.Group) => () => {
@@ -2099,6 +2468,41 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     fuente: 'National Railway Museum (GNR nº 1, 4-2-2 de 1870, retirada en 1907): motriz de 8 ft 1 in; resto medido sobre la foto, ±10 %',
     url_fuente: 'https://www.railwaymuseum.org.uk/', referencia: ref('stirling-single.jpg', 'File:GNR Number 1 G Class Stirling Single at the National Railway Museum - April 2024 - 01.jpg', 'Dominio público (Flickr PDM)', 'Alan C. King'),
     sinonimos: ['stirling single', 'gnr 1']},
+  'loco-lion-1838': {nombre: 'Lion (LMR nº 57, 1838)', nombre_en: 'Lion (LMR No. 57, 1838)', periodo: [1838, 1874],
+    tipo: 'locomotora', pais: 'GBR', metros: [8.7, 2.1, 3.5], crear: lion,
+    fuente: 'Wikipedia «LMR 57 Lion» (Todd, Kitson & Laird, 1838; 0-4-2, motrices de 5 ft y portadoras de 3 ft 1 in; Museum of Liverpool); largo y proporciones medidos sobre la foto, ±10 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/LMR_57_Lion', referencia: ref('lion.jpg', 'File:Lion locomotive, Museum of Liverpool.JPG', 'CC BY-SA 3.0', 'Rept0n1x'),
+    sinonimos: ['lion', 'titfield thunderbolt']},
+  'loco-crampton-1852': {nombre: 'Crampton nº 80 «Le Continent» (1852)', nombre_en: 'Crampton No. 80 "Le Continent" (1852)', periodo: [1852, 9999],
+    tipo: 'locomotora', pais: 'FRA', metros: [12.5, 2.6, 4.2], crear: crampton,
+    fuente: 'fr.wikipedia «Crampton (locomotive)» (tipo de 1846; nº 80 de 1852, París–Estrasburgo, Cité du Train; motriz de 2,30 m) y en.wikipedia «Crampton locomotive»; proporciones medidas sobre la foto, ±10 %',
+    url_fuente: 'https://fr.wikipedia.org/wiki/Crampton_(locomotive)', referencia: ref('crampton.jpg', 'File:France Paris Champs Elysees Locomotive Crampton 80 01.JPG', 'CC BY-SA 3.0 / GFDL / CC BY 2.5', 'Patrick Giraud (Calips)'),
+    sinonimos: ['crampton', 'le continent', '4-2-0']},
+  'loco-coppernob-1846': {nombre: 'Furness nº 3 «Old Coppernob» (Bury, 1846)', nombre_en: 'Furness No. 3 "Old Coppernob" (Bury, 1846)', periodo: [1846, 1899],
+    tipo: 'locomotora', pais: 'GBR', metros: [9.0, 2.1, 3.7], crear: coppernob,
+    fuente: 'Wikipedia «Furness Railway No. 3» (Edward Bury, 1846; 0-4-0, motrices de 4 ft 9 in; NRM York); proporciones medidas sobre la foto, ±10 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/Furness_Railway_No._3', referencia: ref('coppernob.jpg', 'File:Furness Railway locomotive no. 3.jpg', 'CC BY-SA 3.0', 'James E. Petts'),
+    sinonimos: ['coppernob', 'old coppernob', 'bury']},
+  'loco-general-1855': {nombre: 'The General (Western & Atlantic, 1855)', nombre_en: 'The General (Western & Atlantic, 1855)', periodo: [1855, 9999],
+    tipo: 'locomotora', pais: 'USA', metros: [14.5, 2.7, 4.7], crear: general,
+    fuente: 'Wikipedia «The General (locomotive)» (Rogers, Ketchum & Grosvenor, dic. 1855; 4-4-0, motrices de 60 in; Southern Museum, Kennesaw); largo y proporciones medidos sobre la foto, ±10 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/The_General_(locomotive)', referencia: ref('general.jpg', 'File:The General, Western & Atlantic RR Locomotive Stolen in Andrews Raid, 1862.jpg', 'CC0', 'Gary Todd'),
+    sinonimos: ['the general', 'general', 'andrews raid']},
+  'loco-little-wonder-1869': {nombre: 'Little Wonder (doble Fairlie, 1869)', nombre_en: 'Little Wonder (double Fairlie, 1869)', periodo: [1869, 1882],
+    tipo: 'locomotora', pais: 'GBR', metros: [6.5, 1.9, 2.8], crear: littleWonder,
+    fuente: 'Wikipedia «Festiniog Railway Little Wonder» y «Fairlie locomotive» (1869; 0-4-4-0T, ruedas de 2 ft 4 in, vía de 597 mm; retirada en 1882); proporciones medidas sobre la foto de 1871, ±15 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/Festiniog_Railway_Little_Wonder', referencia: ref('little-wonder.jpg', 'File:Ffestiniog PDold 5.jpg', 'Dominio público', 'Autor desconocido (Festiniog Railway Archive, 1871)'),
+    sinonimos: ['little wonder', 'fairlie', 'double fairlie', 'ffestiniog']},
+  'loco-shay-1880': {nombre: 'Locomotora Shay de engranajes (Lima, desde 1880)', nombre_en: 'Shay geared locomotive (Lima, from 1880)', periodo: [1880, 9999],
+    tipo: 'locomotora', pais: 'USA', metros: [9.5, 2.6, 4.0], crear: shay,
+    fuente: 'Wikipedia «Shay locomotive» (prototipo de Lima en 1880, patente de 1881; cilindros verticales, árbol con cardán y piñones cónicos); aspecto de la Dixiana (clase B); proporciones medidas sobre la foto, ±15 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/Shay_locomotive', referencia: ref('shay.jpg', 'File:DixianaRightSide.JPG', 'CC SA 1.0', 'Leonard G.'),
+    sinonimos: ['shay', 'geared locomotive', 'lima']},
+  'loco-hardwicke-1892': {nombre: 'LNWR nº 790 «Hardwicke» (1892)', nombre_en: 'LNWR No. 790 "Hardwicke" (1892)', periodo: [1892, 1932],
+    tipo: 'locomotora', pais: 'GBR', metros: [13.41, 2.4, 4.2], crear: hardwicke,
+    fuente: 'Wikipedia «LNWR Improved Precedent Class» (2-4-0; motrices de 6 ft 9 in; largo 44 ft 0 in; nº 790 de abril de 1892, retirada en 1932, NRM); resto medido sobre la foto, ±10 %',
+    url_fuente: 'https://en.wikipedia.org/wiki/LNWR_Improved_Precedent_Class', referencia: ref('hardwicke.jpg', 'File:790 HARDWICKE National Railway Museum.jpg', 'CC BY-SA 2.0', 'David Ingham'),
+    sinonimos: ['hardwicke', 'precedent', 'race to the north']},
   'loco-gg1-1934': {nombre: 'PRR GG1 (eléctrica, 1934)', nombre_en: 'PRR GG1 (electric, 1934)', periodo: [1934, 1983],
     tipo: 'locomotora', pais: 'USA', metros: [24.23, 3.2, 5.6], crear: gg1,
     fuente: 'Railroad Museum of Pennsylvania (GG1 4800): 79 ft 6 in, 2-C+C-2, motrices de 57 in; en servicio hasta 1983 (NJ Transit); resto medido sobre la foto, ±10 %',
@@ -2135,4 +2539,9 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
 export const piezaDeSuEpoca = (clave: string, anio: number) => {
   const p = FERROCARRILES_HISTORICOS[clave];
   return !p || (anio >= p.periodo[0] && anio <= p.periodo[1]);
+};
+
+/** Objects tab: build railway pieces with every part as its own mesh (see Pieza.sinFusion). */
+export const ferroSinFusion = (si: boolean) => {
+  Pieza.sinFusion = si;
 };

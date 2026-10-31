@@ -1,0 +1,509 @@
+{
+ "id": "cameco",
+ "titulo": {
+  "es": "La cadena de Cameco (CCJ)",
+  "en": "The Cameco (CCJ) chain"
+ },
+ "subtitulo": {
+  "es": "Del uranio de Saskatchewan al reactor",
+  "en": "From Saskatchewan uranium to the reactor"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/cameco.jpg",
+ "etapas": [
+  {
+   "id": "materias-primas",
+   "nombre": {
+    "es": "Minas",
+    "en": "Mines"
+   }
+  },
+  {
+   "id": "molienda",
+   "nombre": {
+    "es": "Molienda",
+    "en": "Milling"
+   },
+   "color": "#A16207",
+   "pieza": "refineria"
+  },
+  {
+   "id": "conversion",
+   "nombre": {
+    "es": "Refino y conversión",
+    "en": "Refining & conversion"
+   },
+   "color": "#B45309",
+   "pieza": "refineria"
+  },
+  {
+   "id": "combustible",
+   "nombre": {
+    "es": "Combustible",
+    "en": "Fuel manufacturing"
+   },
+   "color": "#0EA5E9",
+   "pieza": "gigafabrica"
+  },
+  {
+   "id": "westinghouse",
+   "nombre": {
+    "es": "Westinghouse (49 %)",
+    "en": "Westinghouse (49%)"
+   },
+   "color": "#7C3AED",
+   "pieza": "campus-tecnologico"
+  },
+  {
+   "id": "reactores",
+   "nombre": {
+    "es": "Reactores",
+    "en": "Reactors"
+   },
+   "color": "#16A34A",
+   "pieza": "central-nuclear"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "cigar",
+   "etapa": "materias-primas",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Cigar Lake",
+    "en": "Cigar Lake"
+   },
+   "lugar": [
+    -104.53,
+    58.07
+   ],
+   "papel": {
+    "es": "La mina de uranio de mayor ley del mundo",
+    "en": "World’s highest-grade uranium mine"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/uranium-operations/canada/cigar-lake",
+    "titulo": "Cameco, Cigar Lake",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 19.1,
+    "decimales": 1,
+    "sufijo": {
+     "es": " M lb",
+     "en": " M lb"
+    },
+    "etiqueta": {
+     "es": "Producción 2025 (100 %)",
+     "en": "2025 output (100%)"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+     "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+     "corto": "Cameco",
+     "fecha": "2026-02",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "mcarthur",
+   "etapa": "materias-primas",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "McArthur River",
+    "en": "McArthur River"
+   },
+   "lugar": [
+    -105.05,
+    57.76
+   ],
+   "papel": {
+    "es": "Mayor mina de uranio de alta ley",
+    "en": "Largest high-grade uranium mine"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/uranium-operations/canada/mcarthur-river-key-lake",
+    "titulo": "Cameco, McArthur River/Key Lake",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 15.1,
+    "decimales": 1,
+    "sufijo": {
+     "es": " M lb",
+     "en": " M lb"
+    },
+    "etiqueta": {
+     "es": "Producción 2025 (100 %)",
+     "en": "2025 output (100%)"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+     "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+     "corto": "Cameco",
+     "fecha": "2026-02",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "inkai",
+   "etapa": "materias-primas",
+   "empresa": "JV Inkai",
+   "pais": {
+    "iso": "KAZ",
+    "es": "Kazajistán",
+    "en": "Kazakhstan"
+   },
+   "lugarNombre": {
+    "es": "Kazajistán",
+    "en": "Kazakhstan"
+   },
+   "lugar": [
+    68,
+    45.3
+   ],
+   "papel": {
+    "es": "Cameco 40 % · Kazatomprom 60 %",
+    "en": "Cameco 40% · Kazatomprom 60%"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/uranium-operations/kazakhstan/inkai",
+    "titulo": "Cameco, Inkai",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 3.7,
+    "decimales": 1,
+    "sufijo": {
+     "es": " M lb",
+     "en": " M lb"
+    },
+    "etiqueta": {
+     "es": "Parte de Cameco 2025",
+     "en": "Cameco share 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+     "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+     "corto": "Cameco",
+     "fecha": "2026-02",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "mcclean",
+   "etapa": "molienda",
+   "empresa": "McClean Lake",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "McClean Lake",
+    "en": "McClean Lake"
+   },
+   "lugar": [
+    -103.83,
+    58.27
+   ],
+   "papel": {
+    "es": "Procesa el mineral de Cigar Lake",
+    "en": "Processes Cigar Lake ore"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+    "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+    "corto": "Cameco",
+    "fecha": "2026-02"
+   }
+  },
+  {
+   "id": "keylake",
+   "etapa": "molienda",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Key Lake",
+    "en": "Key Lake"
+   },
+   "lugar": [
+    -105.62,
+    57.21
+   ],
+   "papel": {
+    "es": "Mayor molino de uranio de alta ley",
+    "en": "Largest high-grade uranium mill"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/uranium-operations/canada/mcarthur-river-key-lake",
+    "titulo": "Cameco, McArthur River/Key Lake",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 2874,
+    "decimales": 0,
+    "sufijo": {
+     "es": " M C$",
+     "en": " M C$"
+    },
+    "etiqueta": {
+     "es": "Ingresos uranio 2025",
+     "en": "Uranium revenue 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+     "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+     "corto": "Cameco",
+     "fecha": "2026-02",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "blindriver",
+   "etapa": "conversion",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Blind River",
+    "en": "Blind River"
+   },
+   "lugar": [
+    -82.95,
+    46.18
+   ],
+   "papel": {
+    "es": "Mayor refinería comercial de uranio",
+    "en": "Largest commercial uranium refinery"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/refining-blind-river",
+    "titulo": "Cameco, Refining: Blind River",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "porthope",
+   "etapa": "conversion",
+   "empresa": "Cameco",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Port Hope",
+    "en": "Port Hope"
+   },
+   "lugar": [
+    -78.29,
+    43.95
+   ],
+   "papel": {
+    "es": "Produce UF₆ y UO₂",
+    "en": "Produces UF₆ and UO₂"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/conversion-port-hope",
+    "titulo": "Cameco, Conversion: Port Hope",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 562,
+    "decimales": 0,
+    "sufijo": {
+     "es": " M C$",
+     "en": " M C$"
+    },
+    "etiqueta": {
+     "es": "Ingresos combustible 2025",
+     "en": "Fuel revenue 2025"
+    },
+    "fuente": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+     "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+     "corto": "Cameco",
+     "fecha": "2026-02",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "cfm",
+   "etapa": "combustible",
+   "empresa": "Cameco Fuel Manufacturing",
+   "pais": {
+    "iso": "CAN",
+    "es": "Canadá",
+    "en": "Canada"
+   },
+   "lugarNombre": {
+    "es": "Cobourg",
+    "en": "Cobourg"
+   },
+   "lugar": [
+    -78.17,
+    43.96
+   ],
+   "papel": {
+    "es": "Componentes para reactores CANDU",
+    "en": "Components for CANDU reactors"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/port-hope-cobourg",
+    "titulo": "Cameco, Fuel Manufacturing: Port Hope & Cobourg",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "westinghouse",
+   "etapa": "westinghouse",
+   "empresa": "Westinghouse",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Cranberry Township",
+    "en": "Cranberry Township"
+   },
+   "lugar": [
+    -80.1,
+    40.68
+   ],
+   "papel": {
+    "es": "Reactor AP1000 y servicios a centrales",
+    "en": "AP1000 reactor and plant services"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/westinghouse",
+    "titulo": "Cameco, Westinghouse",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 49,
+    "decimales": 0,
+    "sufijo": {
+     "es": " %",
+     "en": "%"
+    },
+    "etiqueta": {
+     "es": "Participación de Cameco",
+     "en": "Cameco’s stake"
+    },
+    "fuente": {
+     "url": "https://www.cameco.com/businesses/westinghouse",
+     "titulo": "Cameco, Westinghouse",
+     "corto": "Cameco",
+     "fecha": "2026-10",
+     "cita": "Cameco"
+    }
+   }
+  },
+  {
+   "id": "dukovany",
+   "etapa": "reactores",
+   "empresa": "Westinghouse",
+   "pais": {
+    "iso": "CZE",
+    "es": "Chequia",
+    "en": "Czechia"
+   },
+   "lugarNombre": {
+    "es": "Dukovany",
+    "en": "Dukovany"
+   },
+   "lugar": [
+    16.15,
+    49.09
+   ],
+   "papel": {
+    "es": "Participa en la construcción de Dukovany",
+    "en": "Takes part in building Dukovany"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+    "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+    "corto": "Cameco",
+    "fecha": "2026-02"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "cigar",
+   "hasta": "mcclean",
+   "tipo": "camion",
+   "que": {
+    "es": "Mineral de Cigar Lake",
+    "en": "Cigar Lake ore"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526116229/d34605dex993.htm",
+    "titulo": "Cameco, 2025 Management’s discussion and analysis (Form 40-F, Exhibit 99.3)",
+    "corto": "Cameco",
+    "fecha": "2026-02"
+   }
+  },
+  {
+   "desde": "blindriver",
+   "hasta": "porthope",
+   "tipo": "camion",
+   "que": {
+    "es": "Polvo de UO₃",
+    "en": "UO₃ powder"
+   },
+   "fuente": {
+    "url": "https://www.cameco.com/businesses/fuel-services/refining-blind-river",
+    "titulo": "Cameco, Refining: Blind River",
+    "corto": "Cameco",
+    "fecha": "2026-10"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "De Saskatchewan al reactor",
+   "en": "From Saskatchewan to the reactor"
+  },
+  "subtitulo": {
+   "es": "Canadá, Kazajistán, EE. UU., Chequia",
+   "en": "Canada, Kazakhstan, U.S., Czechia"
+  }
+ }
+}

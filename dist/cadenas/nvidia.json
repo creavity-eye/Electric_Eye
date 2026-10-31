@@ -1,0 +1,386 @@
+{
+ "id": "nvidia",
+ "titulo": {
+  "es": "La cadena de NVIDIA",
+  "en": "The NVIDIA supply chain"
+ },
+ "subtitulo": {
+  "es": "Del diseño al centro de datos",
+  "en": "From design to the data center"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/nvidia.jpg",
+ "etapas": [
+  "diseno",
+  "fabricacion",
+  {
+   "id": "componentes",
+   "nombre": {
+    "es": "Memoria HBM",
+    "en": "HBM memory"
+   },
+   "pieza": "fabrica-chips"
+  },
+  {
+   "id": "encapsulado",
+   "nombre": {
+    "es": "Encapsulado CoWoS",
+    "en": "CoWoS packaging"
+   }
+  },
+  {
+   "id": "montaje",
+   "nombre": {
+    "es": "Servidores",
+    "en": "Servers"
+   }
+  },
+  {
+   "id": "centros-datos",
+   "nombre": {
+    "es": "Centros de datos",
+    "en": "Data centers"
+   },
+   "color": "#2563EB",
+   "pieza": "centro-datos"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "nvidia",
+   "etapa": "diseno",
+   "empresa": "NVIDIA",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Santa Clara",
+    "en": "Santa Clara"
+   },
+   "lugar": [
+    -121.96,
+    37.37
+   ],
+   "papel": {
+    "es": "Diseña las GPU; las fabrica TSMC",
+    "en": "Designs the GPUs; TSMC makes them"
+   },
+   "fuente": {
+    "url": "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/",
+    "titulo": "NVIDIA, Blackwell architecture",
+    "corto": "NVIDIA",
+    "fecha": "2026-10"
+   },
+   "cifra": {
+    "valor": 130.5,
+    "decimales": 1,
+    "prefijo": {
+     "es": "",
+     "en": "$"
+    },
+    "sufijo": {
+     "es": " mil M$",
+     "en": " bn"
+    },
+    "etiqueta": {
+     "es": "Ingresos año fiscal 2025",
+     "en": "Fiscal 2025 revenue"
+    },
+    "fuente": {
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025",
+     "titulo": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025",
+     "corto": "NVIDIA",
+     "fecha": "2025-02",
+     "cita": "NVIDIA"
+    }
+   }
+  },
+  {
+   "id": "tsmc",
+   "etapa": "fabricacion",
+   "empresa": "TSMC",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugarNombre": {
+    "es": "Hsinchu",
+    "en": "Hsinchu"
+   },
+   "lugar": [
+    120.99,
+    24.78
+   ],
+   "papel": {
+    "es": "Sede y nueve fábricas en Hsinchu",
+    "en": "HQ and nine fabs in Hsinchu"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+    "titulo": "TSMC Form 20-F 2025 (filed 16 Apr 2026)",
+    "corto": "TSMC 20-F",
+    "fecha": "2026-04"
+   }
+  },
+  {
+   "id": "skhynix",
+   "etapa": "componentes",
+   "empresa": "SK hynix",
+   "pais": {
+    "iso": "KOR",
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugarNombre": {
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugar": [
+    127.44,
+    37.27
+   ],
+   "papel": {
+    "es": "Primera en producir HBM3E en volumen",
+    "en": "First to volume-produce HBM3E"
+   },
+   "fuente": {
+    "url": "https://news.skhynix.com/sk-hynix-begins-volume-production-of-industry-first-hbm3e/",
+    "titulo": "SK hynix Begins Volume Production of Industry’s First HBM3E",
+    "corto": "SK hynix",
+    "fecha": "2024-03"
+   }
+  },
+  {
+   "id": "samsung",
+   "etapa": "componentes",
+   "empresa": "Samsung",
+   "pais": {
+    "iso": "KOR",
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugarNombre": {
+    "es": "Corea del Sur",
+    "en": "South Korea"
+   },
+   "lugar": [
+    127.15,
+    36.81
+   ],
+   "papel": {
+    "es": "Primera HBM3E de 12 capas",
+    "en": "First 12-stack HBM3E"
+   },
+   "fuente": {
+    "url": "https://news.samsung.com/global/samsung-develops-industry-first-36gb-hbm3e-12h-dram",
+    "titulo": "Samsung Develops Industry-First 36GB HBM3E 12H DRAM",
+    "corto": "Samsung",
+    "fecha": "2024-02"
+   }
+  },
+  {
+   "id": "micron",
+   "etapa": "componentes",
+   "empresa": "Micron",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugarNombre": {
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugar": [
+    120.6,
+    24.2
+   ],
+   "papel": {
+    "es": "La mayor parte de su DRAM sale de Taiwán",
+    "en": "Most of its DRAM is made in Taiwan"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+    "titulo": "Micron Form 10-K, fiscal 2026",
+    "corto": "Micron 10-K",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "cowos",
+   "etapa": "encapsulado",
+   "empresa": "TSMC",
+   "pais": {
+    "iso": "TWN",
+    "es": "Taiwán",
+    "en": "Taiwan"
+   },
+   "lugarNombre": {
+    "es": "Zhunan",
+    "en": "Zhunan"
+   },
+   "lugar": [
+    120.88,
+    24.66
+   ],
+   "papel": {
+    "es": "Encapsulado avanzado CoWoS",
+    "en": "CoWoS advanced packaging"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+    "titulo": "TSMC Form 20-F 2025 (filed 16 Apr 2026)",
+    "corto": "TSMC 20-F",
+    "fecha": "2026-04"
+   }
+  },
+  {
+   "id": "foxconn",
+   "etapa": "montaje",
+   "empresa": "Foxconn",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Houston",
+    "en": "Houston"
+   },
+   "lugar": [
+    -95.37,
+    29.76
+   ],
+   "papel": {
+    "es": "Superordenadores NVIDIA hechos en EE. UU.",
+    "en": "NVIDIA supercomputers made in the U.S."
+   },
+   "fuente": {
+    "url": "https://blogs.nvidia.com/blog/nvidia-manufacture-american-made-ai-supercomputers-us/",
+    "titulo": "NVIDIA, “NVIDIA to Manufacture American-Made AI Supercomputers in US for First Time”",
+    "corto": "NVIDIA",
+    "fecha": "2025-04"
+   }
+  },
+  {
+   "id": "wistron",
+   "etapa": "montaje",
+   "empresa": "Wistron",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Dallas",
+    "en": "Dallas"
+   },
+   "lugar": [
+    -96.8,
+    32.78
+   ],
+   "papel": {
+    "es": "Segunda planta de superordenadores en Texas",
+    "en": "Second supercomputer plant in Texas"
+   },
+   "fuente": {
+    "url": "https://blogs.nvidia.com/blog/nvidia-manufacture-american-made-ai-supercomputers-us/",
+    "titulo": "NVIDIA, “NVIDIA to Manufacture American-Made AI Supercomputers in US for First Time”",
+    "corto": "NVIDIA",
+    "fecha": "2025-04"
+   }
+  },
+  {
+   "id": "fairwater",
+   "etapa": "centros-datos",
+   "empresa": "Microsoft",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "U.S."
+   },
+   "lugarNombre": {
+    "es": "Mount Pleasant",
+    "en": "Mount Pleasant"
+   },
+   "lugar": [
+    -87.9,
+    42.7
+   ],
+   "papel": {
+    "es": "Fairwater: cientos de miles de GPU NVIDIA",
+    "en": "Fairwater: hundreds of thousands of NVIDIA GPUs"
+   },
+   "fuente": {
+    "url": "https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/",
+    "titulo": "Microsoft, “Inside the world’s most powerful AI datacenter”",
+    "corto": "Microsoft",
+    "fecha": "2025-09"
+   }
+  }
+ ],
+ "flujos": [
+  {
+   "desde": "nvidia",
+   "hasta": "tsmc",
+   "tipo": "cable",
+   "que": {
+    "es": "Diseño del chip (proceso 4NP)",
+    "en": "Chip design (4NP process)"
+   },
+   "fuente": {
+    "url": "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/",
+    "titulo": "NVIDIA, Blackwell architecture",
+    "corto": "NVIDIA",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "desde": "tsmc",
+   "hasta": "cowos",
+   "tipo": "camion",
+   "que": {
+    "es": "Obleas de GPU",
+    "en": "GPU wafers"
+   },
+   "fuente": {
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+    "titulo": "TSMC Form 20-F 2025 (filed 16 Apr 2026)",
+    "corto": "TSMC 20-F",
+    "fecha": "2026-04"
+   }
+  },
+  {
+   "desde": "cowos",
+   "hasta": "foxconn",
+   "tipo": "avion",
+   "que": {
+    "es": "GPU Blackwell",
+    "en": "Blackwell GPUs"
+   },
+   "fuente": {
+    "url": "https://blogs.nvidia.com/blog/nvidia-manufacture-american-made-ai-supercomputers-us/",
+    "titulo": "NVIDIA, “NVIDIA to Manufacture American-Made AI Supercomputers in US for First Time”",
+    "corto": "NVIDIA",
+    "fecha": "2025-04"
+   }
+  }
+ ],
+ "cierre": {
+  "texto": {
+   "es": "Diseñado en California, hecho en Asia",
+   "en": "Designed in California, built in Asia"
+  },
+  "subtitulo": {
+   "es": "EE. UU., Taiwán, Corea del Sur",
+   "en": "U.S., Taiwan, South Korea"
+  }
+ }
+}

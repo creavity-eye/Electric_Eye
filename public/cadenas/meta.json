@@ -1,0 +1,182 @@
+{
+ "id": "meta",
+ "titulo": {
+  "es": "La cadena de Meta",
+  "en": "Meta's supply chain"
+ },
+ "subtitulo": {
+  "es": "Sus centros de datos, de Oregón a Escandinavia",
+  "en": "Its data centers, from Oregon to Scandinavia"
+ },
+ "tema": "cadenas",
+ "era": {
+  "desde": 2026,
+  "hasta": 2026
+ },
+ "portada": "cadenas/portadas/meta.jpg",
+ "etapas": [
+  {
+   "id": "sede",
+   "nombre": {
+    "es": "Sede",
+    "en": "Headquarters"
+   },
+   "color": "#0EA5E9",
+   "pieza": "campus-tecnologico"
+  },
+  {
+   "id": "centros-datos",
+   "nombre": {
+    "es": "Centros de datos",
+    "en": "Data centers"
+   },
+   "color": "#2563EB",
+   "pieza": "centro-datos"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "meta",
+   "etapa": "sede",
+   "empresa": "Meta",
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -122.149,
+    37.485
+   ],
+   "papel": {
+    "es": "Sede de Meta Platforms",
+    "en": "Meta Platforms HQ"
+   },
+   "fuente": {
+    "url": "https://data.sec.gov/submissions/CIK0001326801.json",
+    "titulo": "SEC EDGAR, Meta Platforms, Inc. (business address)",
+    "corto": "SEC EDGAR",
+    "fecha": "2026-10"
+   },
+   "lugarNombre": {
+    "es": "Menlo Park",
+    "en": "Menlo Park"
+   }
+  },
+  {
+   "id": "prineville",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "Prineville",
+    "en": "Prineville"
+   },
+   "pais": {
+    "iso": "USA",
+    "es": "EE. UU.",
+    "en": "United States"
+   },
+   "lugar": [
+    -120.84,
+    44.3
+   ],
+   "papel": {
+    "es": "Obras desde 2010",
+    "en": "Broke ground in 2010"
+   },
+   "fuente": {
+    "url": "https://datacenters.atmeta.com/all-locations/",
+    "titulo": "Meta, Data center locations",
+    "corto": "Meta",
+    "fecha": "2026-10"
+   },
+   "lugarNombre": {
+    "es": "Oregón",
+    "en": "Oregon"
+   },
+   "cifra": {
+    "valor": 2,
+    "decimales": 0,
+    "sufijo": {
+     "es": " mil M$ +",
+     "en": " $ bn+"
+    },
+    "etiqueta": {
+     "es": "Inversión en Prineville",
+     "en": "Prineville investment"
+    },
+    "fuente": {
+     "url": "https://datacenters.atmeta.com/all-locations/",
+     "titulo": "Meta, Data center locations",
+     "corto": "Meta",
+     "fecha": "2026-10",
+     "cita": "Meta"
+    }
+   }
+  },
+  {
+   "id": "lulea",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "Luleå",
+    "en": "Luleå"
+   },
+   "pais": {
+    "iso": "SWE",
+    "es": "Suecia",
+    "en": "Sweden"
+   },
+   "lugar": [
+    22.15,
+    65.58
+   ],
+   "papel": {
+    "es": "Obras desde 2011; 8.700 M SEK +",
+    "en": "Broke ground 2011; SEK 8.7 bn+"
+   },
+   "fuente": {
+    "url": "https://datacenters.atmeta.com/all-locations/",
+    "titulo": "Meta, Data center locations",
+    "corto": "Meta",
+    "fecha": "2026-10"
+   }
+  },
+  {
+   "id": "odense",
+   "etapa": "centros-datos",
+   "empresa": {
+    "es": "Odense",
+    "en": "Odense"
+   },
+   "pais": {
+    "iso": "DNK",
+    "es": "Dinamarca",
+    "en": "Denmark"
+   },
+   "lugar": [
+    10.39,
+    55.4
+   ],
+   "papel": {
+    "es": "Obras desde 2017; 10.000 M DKK +",
+    "en": "Broke ground 2017; DKK 10 bn+"
+   },
+   "fuente": {
+    "url": "https://datacenters.atmeta.com/all-locations/",
+    "titulo": "Meta, Data center locations",
+    "corto": "Meta",
+    "fecha": "2026-10"
+   }
+  }
+ ],
+ "flujos": [],
+ "cierre": {
+  "texto": {
+   "es": "Prineville, Luleå, Odense",
+   "en": "Prineville, Luleå, Odense"
+  },
+  "subtitulo": {
+   "es": "Centros de datos de Meta (datacenters.atmeta.com)",
+   "en": "Meta data centers (datacenters.atmeta.com)"
+  }
+ }
+}

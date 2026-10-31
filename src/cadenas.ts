@@ -101,7 +101,9 @@ export const iniciarCadenas = (o: Opciones) => {
       const t = crear('article', 'gal-tarjeta cad-tarjeta');
       t.dataset.cadena = c.id;
       const mini = crear('div', `gal-mini cad-mini-${formato}`);
-      const src = PORTADAS[`../public/cadenas/portadas/${c.id}-${formato}.jpg`];
+      // Con la interfaz en inglés, la portada EN (scripts/miniaturas-en.mjs); si no hay, la española.
+      const base = `../public/cadenas/portadas/${c.id}-${formato}`;
+      const src = (en() ? PORTADAS[`${base}.en.jpg`] : '') || PORTADAS[`${base}.jpg`];
       if (src) {
         const img = crear('img', 'gal-mini-h');
         img.src = src;

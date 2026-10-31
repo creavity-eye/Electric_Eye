@@ -78,10 +78,11 @@ for (const [q, id] of [['tren', 'iran'], ['chips', 'waterloo'], ['railway', 'sem
 // Precisión estricta: estas búsquedas dan exactamente estas piezas (sin «1914» por «trenches», «ships» por «chips» ni
 // «fuente» por «frente»). Si una pieza nueva menciona de verdad la palabra, se añade aquí y sale resaltada.
 const exactos = {
-  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['semiconductores'], semiconductors: ['semiconductores'],
-  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota'],
+  railway: fer, tren: fer, train: fer, ferrocarril: fer, chips: ['broadcom', 'google', 'microsoft', 'semiconductores'], semiconductors: ['broadcom', 'google', 'microsoft', 'semiconductores'],
+  waterloo: ['waterloo'], ww2: ['segunda-guerra-mundial'], oil: ['ormuz-flota', 'petroleo'],
 };
-for (const [q, ids] of Object.entries(exactos)) {
+for (const [q, todos] of Object.entries(exactos)) {
+  const ids = todos.filter((id) => fichas.some((f) => f.id === id)); // solo las piezas presentes en esta rama
   const r = buscar(fichas, {...FILTROS_VACIOS, texto: q}).map((x) => x.ficha.id).sort();
   if (r.join() !== [...ids].sort().join()) fallos.push(`«${q}» debe dar solo ${ids.join(', ')} (da ${r.join(', ')})`);
 }
@@ -109,8 +110,16 @@ for (const f of fichas) {
   if (!f.idiomas?.includes('en') || f.clase === 'coleccion') continue;
   const rutas = f.clase === 'escenario'
     ? ['h', 'v'].map((x) => `public/escenarios/mini/${f.id}-${x}.en.jpg`)
-    : [f.clase === 'cadena' ? `public/cadenas/portadas/${f.id}-16x9.en.jpg` : `docs/img/portadas/${f.id}-16x9.en.jpg`];
+    // Cadenas y batallas: también la vertical 9:16 de las pestañas «Cadenas» e «Historia» si existe la española.
+    : ['16x9', '9x16'].map((x) => `${f.clase === 'cadena' ? 'public/cadenas/portadas' : 'docs/img/portadas'}/${f.id}-${x}.en.jpg`)
+      .filter((r) => r.includes('16x9') || existsSync(r.replace('.en.jpg', '.jpg')));
   for (const r of rutas) if (!existsSync(r)) fallos.push(`${f.clase} «${f.id}»: falta la miniatura en inglés ${r}`);
+}
+// Las pestañas «Historia» (batallas) y «Cadenas» eligen la portada EN con la interfaz en inglés, con respaldo español.
+for (const [archivo, glob] of [['src/historia.ts', '{,.en}.jpg'], ['src/cadenas.ts', '*.jpg']]) {
+  const src = readFileSync(archivo, 'utf8');
+  if (!src.includes(glob) || !/en\(\) \? PORTADAS\[`\$\{base\}\.en\.jpg`\] : ''\) \|\| PORTADAS\[`\$\{base\}\.jpg`\]/.test(src))
+    fallos.push(`${archivo}: no usa la portada en inglés (con respaldo español) cuando la interfaz está en inglés`);
 }
 console.log(`${fichas.length} fichas, ${temas.length} temas.`);
 if (fallos.length) {
