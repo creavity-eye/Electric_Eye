@@ -724,16 +724,16 @@
       "nombre": "nombre"
     },
     "id": "inet-arpanet",
-    "nombre": "ARPANET: nodos 1969–1973",
-    "nombre_en": "ARPANET: nodes 1969–1973",
-    "archivo": "data/internet/arpanet-1969-1973.geojson",
+    "nombre": "ARPANET: nodos 1969–1977",
+    "nombre_en": "ARPANET: nodes 1969–1977",
+    "archivo": "data/internet/arpanet-1969-1977.geojson",
     "fuente": "BBN, ARPANET Completion Report (1978)",
     "fuente_en": "BBN, ARPANET Completion Report (1978)",
     "licencia": "Informe del Gobierno de EE. UU. (dominio público)",
     "licencia_en": "U.S. Government report (public domain)",
     "url": "https://walden-family.com/bbn/arpanet-completion-report.pdf",
-    "notas": "41 nodos leídos en los mapas fechados de BBN (dic. 1969 – sep. 1973). Año = primer mapa en que figura (pudo instalarse antes). Sitio = sede de la institución.",
-    "notas_en": "41 nodes read off BBN's dated maps (Dec 1969 – Sep 1973). Year = first map showing it (may have been installed earlier). Site = institution location."
+    "notas": "61 nodos leídos en los 11 mapas fechados de BBN (dic. 1969 – jul. 1977). Año = primer mapa en que figura (pudo instalarse antes); desaparece con el primer mapa en que ya no está. Sitio = sede de la institución.",
+    "notas_en": "61 nodes read off BBN's 11 dated maps (Dec 1969 – Jul 1977). Year = first map showing it (may have been installed earlier); it disappears with the first map that no longer shows it. Site = institution location."
   },
   {
     "grupo": "internet-1850-2026",
@@ -744,16 +744,16 @@
       "nombre": "nombre"
     },
     "id": "inet-fibra",
-    "nombre": "Fibra óptica submarina atlántica 1988–2023",
-    "nombre_en": "Atlantic submarine fibre 1988–2023",
+    "nombre": "Fibra óptica submarina 1988–2025",
+    "nombre_en": "Submarine fibre 1988–2025",
     "archivo": "data/internet/fibra-submarina-1988-2026.geojson",
-    "fuente": "Wikipedia (Transatlantic communications cable; TAT-8)",
-    "fuente_en": "Wikipedia (Transatlantic communications cable; TAT-8)",
+    "fuente": "Wikipedia (Transatlantic communications cable; TAT-8; artículo de cada cable) · Submarine Networks (APCN 2) · Meta (2Africa)",
+    "fuente_en": "Wikipedia (Transatlantic communications cable; TAT-8; each cable's article) · Submarine Networks (APCN 2) · Meta (2Africa)",
     "licencia": "Datos (fechas y amarres) citados; trazado propio",
     "licencia_en": "Cited facts (dates, landings); own drawing",
     "url": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable",
-    "notas": "18 cables del Atlántico con año de servicio y amarres nombrados. Trazado esquemático. TAT-8 se retira en 2002.",
-    "notas_en": "18 Atlantic cables with service year and named landings. Schematic route. TAT-8 retired in 2002."
+    "notas": "29 cables con año de servicio y amarres nombrados: 18 del Atlántico y 11 del Pacífico, Asia, el Índico y África (TPC-5CN, FLAG, Southern Cross, SEA-ME-WE 3/4/5, APCN 2, Unity, FASTER, AAE-1, 2Africa). Trazado esquemático. TAT-8 se retira en 2002 y SEA-ME-WE 3 en 2024.",
+    "notas_en": "29 cables with service year and named landings: 18 Atlantic and 11 in the Pacific, Asia, Indian Ocean and Africa (TPC-5CN, FLAG, Southern Cross, SEA-ME-WE 3/4/5, APCN 2, Unity, FASTER, AAE-1, 2Africa). Schematic route. TAT-8 retired in 2002 and SEA-ME-WE 3 in 2024."
   },
   {
     "grupo": "internet-1850-2026",
@@ -764,15 +764,15 @@
       "nombre": "nombre"
     },
     "id": "inet-hitos",
-    "nombre": "Rótulos de año 1851–2023",
-    "nombre_en": "Year labels 1851–2023",
-    "archivo": "data/internet/hitos-1851-2023.geojson",
+    "nombre": "Rótulos de año 1851–2025",
+    "nombre_en": "Year labels 1851–2025",
+    "archivo": "data/internet/hitos-1851-2025.geojson",
     "fuente": "Wikipedia · BBN (las mismas de cada cable)",
     "fuente_en": "Wikipedia · BBN (same as each cable)",
     "licencia": "Datos citados; rótulo propio",
     "licencia_en": "Cited facts; own label",
     "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
-    "notas": "10 rótulos breves: el año de los cables y nodos clave, sobre su trazado. Aparecen con su cable.",
-    "notas_en": "10 short labels: the year of key cables and nodes, on their route. They appear with their cable."
+    "notas": "15 rótulos breves: el año de los cables y nodos clave, sobre su trazado. Aparecen con su cable.",
+    "notas_en": "15 short labels: the year of key cables and nodes, on their route. They appear with their cable."
   }
 ]

@@ -11,9 +11,9 @@ la red). Los datos se generan con `python3 scripts/internet/construir-internet.p
 | Capa (id) | Rasgos | Años | Fuente | Licencia | Precisión |
 |---|---|---|---|---|---|
 | `inet-telegrafo` Telégrafo submarino | 13 cables troncales | 1851–1903 (1858 retirado en 1859; Pacífico EE. UU. hasta 1951, más allá de Midway hasta 1941) | Wikipedia: *Submarine communications cable*, *Transatlantic telegraph cable* (y las obras que citan) | Hechos citados (fecha, amarres); trazado propio | Año de apertura. Trazado **esquemático**: arco de círculo máximo entre amarres con puntos de paso en el mar; no es la ruta real |
-| `inet-arpanet` ARPANET: nodos | 41 nodos | dic. 1969 – sep. 1973 (Burroughs sale en 1972; McClellan y Tinker en 1973; todos se apagan en 1990 con el cierre de ARPANET) | BBN, *ARPANET Completion Report* (1978), cap. III §1.4.5.2, figs. 5–11 (mapas fechados), https://walden-family.com/bbn/arpanet-completion-report.pdf | Informe del Gobierno de EE. UU. (dominio público) | Año = **primer mapa de BBN** en que figura (cota superior: pudo instalarse meses antes). Posición = sede de la institución (±1 km), no el edificio del IMP |
-| `inet-fibra` Fibra óptica submarina atlántica | 18 cables | 1988 (TAT-8) – 2023 (Amitié); TAT-8 retirado en 2002 | Wikipedia: *Transatlantic communications cable* (tablas TAT, privados y Atlántico Sur), *TAT-8* | Hechos citados (año de servicio, amarres); trazado propio | Año de entrada en servicio. Trazado **esquemático** entre los amarres que nombra la fuente |
-| `inet-hitos` Rótulos de año | 10 rótulos breves (1851, 1858 · 1866, 1870, 1902 ×2, ARPANET · 1969, TAT-8 · 1988, MAREA · 2018, SACS · 2018, Amitié · 2023) | con su cable | Las de cada cable | Hechos citados | Punto medio del trazado esquemático; MapLibre evita solapes. Sin fila de leyenda |
+| `inet-arpanet` ARPANET: nodos | 61 nodos | dic. 1969 – jul. 1977 (Burroughs sale en 1972; McClellan y Tinker en 1973; Case en 1975; UCSB, UCSD, ETAC y RML en 1976; SDC, Purdue y NUC en 1977; los demás se apagan en 1990 con el cierre de ARPANET) | BBN, *ARPANET Completion Report* (1978), cap. III §1.4.5.2, figs. 5–15 (mapas fechados; figs. 12–15 = jun. 1974, jul. 1975, jul. 1976, jul. 1977, págs. III-86 a III-89 del PDF), https://walden-family.com/bbn/arpanet-completion-report.pdf | Informe del Gobierno de EE. UU. (dominio público) | Año = **primer mapa de BBN** en que figura (cota superior: pudo instalarse meses antes). Posición = sede de la institución (±1 km), no el edificio del IMP |
+| `inet-fibra` Fibra óptica submarina | 29 cables: 18 atlánticos + 11 del Pacífico, Asia, Índico y África | 1988 (TAT-8) – 2025 (2Africa); TAT-8 retirado en 2002, SEA-ME-WE 3 el 2 dic. 2024 | Atlántico: Wikipedia *Transatlantic communications cable*, *TAT-8*. Resto: el artículo de Wikipedia de cada cable (ver §5), Submarine Networks (APCN 2) y Meta Engineering (2Africa) | Hechos citados (año de servicio, amarres); trazado propio | Año de entrada en servicio. Trazado **esquemático** entre los amarres que nombra la fuente |
+| `inet-hitos` Rótulos de año | 15 rótulos breves (1851, 1858 · 1866, 1870, 1902 ×2, ARPANET · 1969, TAT-8 · 1988, TPC-5 · 1996, FLAG · 1997, Southern Cross · 2000, APCN 2 · 2001, MAREA · 2018, SACS · 2018, Amitié · 2023, 2Africa · 2025) | con su cable | Las de cada cable | Hechos citados | Punto medio del trazado esquemático; MapLibre evita solapes. Sin fila de leyenda |
 
 Los cables se dibujan con línea continua en tinta oscura del atlas (cobre y azul petróleo) para leerse sobre el mar, y los nodos con puntos; la leyenda dice «trazado esquemático» o
 «año del primer mapa de BBN» para que nadie lo lea como ruta exacta.
@@ -33,15 +33,15 @@ Los cables se dibujan con línea continua en tinta oscura del atlas (cobre y azu
 
 ## 3. Huecos (se enseñan en el panel, bajo el deslizador)
 
-1. Mapa de TeleGeography: no comercial → fibra limitada al Atlántico con amarres citados.
-2. Fibra en el Pacífico, el Índico, el Mediterráneo, Asia y África oriental: sin datos todavía.
+1. Mapa de TeleGeography: no comercial → fuera del Atlántico solo 11 cables troncales con amarres de Wikipedia.
+2. Fibra fuera del Atlántico: faltan cientos de cables. SEA-ME-WE 6 se deja fuera: Wikipedia (nov. 2025) solo da «RFS esperado en el 1.er trimestre de 2026», sin fecha confirmada. El orden de los tramos entre amarres no lo da la fuente (esquemático).
 3. TAT-9 a TAT-14, CANTAT-3, PTAT-1 y Havfrue: la fuente da estado o país, no el punto de amarre → no se dibujan.
-4. Retiradas de fibra: solo consta TAT-8 (2002). Gemini y Columbus III se omiten (retirados, año sin fuente). AC-1, FLAG
+4. Retiradas de fibra: solo constan TAT-8 (2002) y SEA-ME-WE 3 (2 dic. 2024). Gemini y Columbus III se omiten (retirados, año sin fuente). AC-1, FLAG
    Atlantic-1 y Apollo se dibujan hasta 2026 porque la fuente no da retirada.
 5. Telégrafo: solo 13 troncales; ni la red completa (miles de cables) ni los coaxiales telefónicos (TAT-1 1956…).
 6. Trazado real de todos los cables: sin fuente libre.
-7. ARPANET 1974–1983: los mapas BBN 1974–1977 existen (figs. 12–15 del mismo informe) pero no están digitalizados aquí;
-   1978–1983 sin fuente libre localizada. Nodos renombrados (NOAA→DOCB, SAAC→SDAC, AFGWC→GWC) se mantienen con su primer nombre;
+7. ARPANET 1978–1983: sin mapa fechado de fuente libre; los nodos de 1977 siguen hasta 1990. En 1974–1977 no se duplican
+   los IMP de BBN (10X, RCC, NCC), ni ACCAT (en NOSC), ni los segundos IMP de MIT, SRI, Ames e ISI. Nodos renombrados (NOAA→DOCB, SAAC→SDAC, AFGWC→GWC, KIRTLAND→AFWL, ARGONNE→ANL, NELC→NOSC) se mantienen con su primer nombre;
    segundos IMP en el mismo sitio (TIP de BBN, TIP de Ames, MIT-IPC) no se duplican.
 8. Enlaces entre nodos ARPANET: no se dibujan.
 9. Centros de datos y puntos de intercambio (IXP): ninguna fuente libre con fecha de apertura → no hay capa.
@@ -51,3 +51,26 @@ Los cables se dibujan con línea continua en tinta oscura del atlas (cobre y azu
 - 1969: exactamente 4 nodos (UCLA, SRI, UCSB, Utah) — BBN fig. 5, «The ARPANET in December 1969».
 - Cable de 1858: visible en 1858, ausente en 1859 (funcionó unas tres semanas).
 - TAT-8: visible en 1988, ausente en 2026 (retirado en 2002).
+
+## 5. Parte B: fibra fuera del Atlántico (año y fuente de cada cable)
+
+Amarres = los que nombra el artículo de Wikipedia del cable; coordenada = la de la localidad (±5 km). Trazado
+esquemático por corredores marinos (Gibraltar, Mediterráneo, mar Rojo, Arábigo, Bengala, Malaca, mar de China, sur de
+Japón) comprobado contra `paises-50m.geojson` para no cruzar tierra; tramos terrestres (Alejandría–Suez, Abu Talat–Zafarana,
+Satun–Songkhla, Ras Ghareb–Port Said) no se dibujan.
+
+| Cable | Año | Dato y fuente |
+|---|---|---|
+| TPC-5CN | 1996 | «started operation on 31 December 1996» — https://en.wikipedia.org/wiki/TPC-5CN |
+| FLAG Europe-Asia | 1997 | «first segment opened for commercial use on 22 November 1997» — https://en.wikipedia.org/wiki/Fibre-optic_Link_Around_the_Globe |
+| Southern Cross | 2000 | infobox «first traffic 2000», segmentos A–I — https://en.wikipedia.org/wiki/Southern_Cross_Cable |
+| SEA-ME-WE 3 | 2000 (retirado 2 dic. 2024) | infobox «construction finished 2000», «declared end-of-life … 2 December 2024» — https://en.wikipedia.org/wiki/SEA-ME-WE_3 |
+| APCN 2 | 2001 | amarres: https://en.wikipedia.org/wiki/APCN_2 ; «ready for service on December 20, 2001»: https://www.submarinenetworks.com/en/systems/intra-asia/apcn-2 |
+| SEA-ME-WE 4 | 2005 | «completed on 13 December 2005» (Fujitsu) — https://en.wikipedia.org/wiki/SEA-ME-WE_4 |
+| Unity | 2010 | «ready for service, in April 2010»; amarres Chikura y Los Ángeles — https://en.wikipedia.org/wiki/Unity_(cable_system) |
+| FASTER | 2016 | «went live during the last week of June 2016» — https://en.wikipedia.org/wiki/FASTER_(cable_system) |
+| SEA-ME-WE 5 | 2016 | «completed in December 2016» (lanzamiento oficial 16 ene. 2017) — https://en.wikipedia.org/wiki/SEA-ME-WE_5 |
+| AAE-1 | 2017 | infobox «first traffic 23 June 2017» — https://en.wikipedia.org/wiki/AAE-1 |
+| 2Africa | 2025 | «In November 2025, Meta announced that the core 2Africa system was completed» — https://en.wikipedia.org/wiki/2Africa |
+
+Fuera: SEA-ME-WE 6 (sin fecha de servicio confirmada). Enlaces ARPANET (líneas entre nodos): siguen sin dibujarse.
