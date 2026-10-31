@@ -1500,7 +1500,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
 
 function añadirCapa(c: EntradaCatalogo, extra: Partial<ElemCapa> = {}) {
   const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
-    estilo: {}, credito: creditoDe(c), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
+    estilo: {}, credito: creditoDe(c), credito_en: creditoDe(c, 'en'), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
   cambio(() => {
     p.elementos.push(e);
     p.fuente = sumarCredito(p.fuente, e.credito!);
@@ -2662,7 +2662,12 @@ iniciarHistoria({
   colocarArsenal,
 });
 // Pestaña Cadenas (src/cadenas.ts): la plantilla de cadenas de valor monta un proyecto normal y lo abre en el editor.
-iniciarAnatomia();
+// Objects · Anatomy exact: «To the map» opens the railway layer of the piece's country and year in the editor.
+iniciarAnatomia({abrirProyecto: (datos) => {
+  t = 2.5; // the layer has revealed (it fades in over 2 s from second 0)
+  cargarProyecto(normalizar(datos));
+  galeria.mostrar('editor');
+}});
 iniciarCadenas({
   abrirProyecto: (datos, momento) => {
     if (momento != null) t = momento;

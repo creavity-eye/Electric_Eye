@@ -46,6 +46,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Vertical 9:16 (Reels, TikTok, Shorts)': 'Vertical 9:16 (Reels, TikTok, Shorts)',
   'Formato': 'Format',
   'Formato y resolución del vídeo exportado': 'Format and resolution of the exported video',
+  'Objetos': 'Objects',
+  'Objetos: despieza cualquier objeto, míralo en rayos X y grábalo': 'Objects: take any object apart, X-ray it and record it',
   '16:9 · Full HD (1080p)': '16:9 · Full HD (1080p)',
   '9:16 · Reel Full HD': '9:16 · Reel Full HD',
   '4:5 · Feed de Instagram': '4:5 · Instagram feed',
@@ -109,6 +111,10 @@ export const DICCIONARIO: Record<string, string> = {
   'Realista (montañas)': 'Realistic (mountains)',
   'Tierra de noche (luces)': 'Earth at night (lights)',
   'Calles (OSM)': 'Streets (OSM)',
+  'Noche': 'Night',
+  'Satélite': 'Satellite',
+  'Hipsométrico clásico': 'Classic hypsometric',
+  'Noche dramática': 'Dramatic night',
   'Tierra real (Blue Marble)': 'Real Earth (Blue Marble)',
   'Coberturas del suelo': 'Land cover',
   'Grabado (papel antiguo)': 'Engraving (old paper)',
@@ -664,13 +670,20 @@ function traducirAtributos(e: Element) {
   }
 }
 
+// Un «textarea» guarda lo que escribe el usuario (no se traduce), pero su «placeholder» y su «title» sí.
+const esCaja = (n: Node) => n.nodeType === 1 && (n as Element).tagName === 'TEXTAREA' && !(n as Element).closest('[data-no-traducir]');
+
 function recorrer(raiz: Node) {
+  if (esCaja(raiz)) { traducirAtributos(raiz as Element); return; }
   if (excluido(raiz)) return;
   if (raiz.nodeType === 3) { traducirNodo(raiz as Text); return; }
   if (raiz.nodeType !== 1 && raiz.nodeType !== 9) return;
   if (raiz.nodeType === 1) traducirAtributos(raiz as Element);
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
-    acceptNode: (n) => (n.nodeType === 1 && (n as Element).matches('script, style, textarea, [data-no-traducir]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) => {
+      if (esCaja(n)) { traducirAtributos(n as Element); return NodeFilter.FILTER_REJECT; }
+      return n.nodeType === 1 && (n as Element).matches('script, style, textarea, [data-no-traducir]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    },
   });
   let n: Node | null;
   while ((n = w.nextNode())) {
@@ -701,7 +714,7 @@ export function iniciarIdioma(): void {
   observador = new MutationObserver((cambios) => {
     for (const c of cambios) {
       if (c.type === 'characterData') traducirNodo(c.target as Text);
-      else if (c.type === 'attributes') { if (!excluido(c.target)) traducirAtributos(c.target as Element); }
+      else if (c.type === 'attributes') { if (esCaja(c.target) || !excluido(c.target)) traducirAtributos(c.target as Element); }
       else c.addedNodes.forEach(recorrer);
     }
   });

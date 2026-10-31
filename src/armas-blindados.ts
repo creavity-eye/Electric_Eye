@@ -12,7 +12,7 @@
 // hexagonal de src/banderas.ts y número táctico); la forma es la misma. Sin logotipos ni escudos.
 // Medidas: las de ficha pública (fabricante, Wikipedia, Army Recognition); donde la cifra es dudosa se dice al lado.
 import * as THREE from 'three';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {dibujarBandera, hayBandera} from './banderas';
 

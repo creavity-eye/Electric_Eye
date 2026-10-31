@@ -11,7 +11,7 @@
 // KIT_URBANO). Las medidas llevan su fuente en el comentario de cada pieza; donde es una clase o un tipo (no un
 // edificio concreto), son las habituales de esa clase y se dice. Sin logotipos ni marcas.
 import * as THREE from 'three';
-import {mergeGeometries, mergeVertices, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, mergeVertices, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ── Utilidades (copiadas de src/modelos-civiles-ciudad.ts y src/kit-vehiculos.ts, para no tocar esos archivos) ──────

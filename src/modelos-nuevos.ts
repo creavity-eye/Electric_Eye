@@ -580,6 +580,9 @@ export const pilaStarship = () => {
   s.position.z = ALTO_SUPER_HEAVY;
   g.add(b, s);
   g.userData = {alto: ALTO_SUPER_HEAVY + ALTO_STARSHIP, radio: R, booster: b, nave: s};
+  // Objects tab: the two stages as SpaceX names them (Wikipedia «SpaceX Starship»: Super Heavy booster, Starship spacecraft).
+  b.userData.etapa = 'Super Heavy booster';
+  s.userData.etapa = 'Starship spacecraft';
   return g;
 };
 

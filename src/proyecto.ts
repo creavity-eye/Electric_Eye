@@ -526,6 +526,8 @@ export type ElemCapa = Base & {
   direccion: number;
   /** Atribución que esta capa añade a la línea de fuente (sale del catálogo al añadirla). */
   credito?: string;
+  /** La misma atribución en inglés: el vídeo en inglés la pone en su lugar en la línea de fuente. */
+  credito_en?: string;
 };
 
 /**

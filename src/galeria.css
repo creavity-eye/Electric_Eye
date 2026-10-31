@@ -311,3 +311,12 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 .gal-cuenta q { color: var(--texto); font-weight: 600; }
 .gal-tarjeta mark { background: color-mix(in srgb, var(--acento) 26%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
 .gal-sugerencias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Móvil (≤ 600 px) fuera del editor: la rejilla del editor (paneles de 232 + 268 px) ensanchaba la barra a 500 px y
+   «Más» y el tema quedaban fuera de la pantalla. La barra ocupa el ancho de la ventana y se desliza en horizontal. */
+@media (max-width: 600px) {
+  body:not([data-vista="editor"]) { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  body:not([data-vista="editor"]) .barra { overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 0 8px; }
+  body:not([data-vista="editor"]) .barra::-webkit-scrollbar { display: none; }
+  body:not([data-vista="editor"]) .barra > * { flex: none; }
+}

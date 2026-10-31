@@ -1,27 +1,197 @@
-// Objects · 3D viewer: any piece of the 3D catalogue (src/catalogo3d.ts) taken apart Anatomy-style. Each mesh of the
-// detailed build (crearPiezaDetalle keeps every part as its own mesh) slides out along the line from the object's
-// centre, eased like the Anatomy kit; X-ray turns every part into a ghost; clicking a part lights it up and names it.
-// "Record" captures the canvas to a WebM (MediaRecorder): assemble → apart → X-ray → reassemble, in 9:16 or 16:9.
+// Objects · 3D viewer: any piece of the 3D catalogue (src/catalogo3d.ts) taken apart Anatomy-style. The piece is built
+// for this viewer only with every part as its own mesh (railway: Pieza.sinFusion; the rest: src/fusion3d.ts records
+// what each mergeGeometries call fused and separarPartes cuts it back) — the map keeps its merged meshes. Each part
+// has a name and belongs to an assembly (railway: named at build time; the rest: by shape and place in the object).
+// Assemblies slide out from the centre, eased like the Anatomy kit; X-ray turns every part into a ghost; clicking a
+// part (or an assembly chip) lights it up and names it. "Record" captures a fixed 10 s sequence to WebM.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {catalogo3d} from './catalogo3d';
+import {buscarPiezas, catalogo3d, type Pieza3d} from './catalogo3d';
 import {crearPiezaDetalle} from './modelos3d';
 import {ESTILOS} from './anatomia-estilos';
-import {ferroSinFusion} from './ferrocarriles-historicos';
+import {CONJUNTOS_ES, ferroSinFusion} from './ferrocarriles-historicos';
+import {recordarPartes, separarPartes} from './fusion3d';
+import {idiomaActual} from './i18n';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-type Parte = {m: THREE.Mesh; base: THREE.Vector3; dir: THREE.Vector3; mats: THREE.Material[]; borde: THREE.LineSegments};
+type Parte = {m: THREE.Mesh; base: THREE.Vector3; dir: THREE.Vector3; mats: THREE.Material[]; borde: THREE.LineSegments; nombre: string; conjunto: string};
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const DURACION = 10;
+
+// ── Texts (EN / ES) ──
+const UI = {
+  pista: ['TAKE IT APART · CLICK A PART', 'DESPIÉZALO · PULSA UNA PIEZA'],
+  buscar: ['Search: locomotive, Rocket, Abrams, F-16…', 'Busca: locomotora, Rocket, Abrams, F-16…'],
+  cambiar: ['Change', 'Cambiar'],
+  elegirObj: ['Choose an object', 'Elige un objeto'],
+  destacados: ['Featured', 'Destacados'],
+  familiaTodas: ['All', 'Todo'],
+  familiaMil: ['Military', 'Militar'],
+  familiaCiv: ['Civil', 'Civil'],
+  resultados: ['results', 'resultados'],
+  sinResultados: ['Nothing matches. Try another word: tank, ship, locomotive…', 'Nada coincide. Prueba otra palabra: tanque, buque, locomotora…'],
+  masDe: ['Showing the first {n}. Type to narrow it down.', 'Se muestran los {n} primeros. Escribe para acotar.'],
+  cerrar: ['Close', 'Cerrar'],
+  vista: ['View', 'Vista'],
+  video: ['Video', 'Vídeo'],
+  destino: ['Saved to your Downloads folder as {f}', 'Se guarda en tu carpeta de Descargas como {f}'],
+  guardado: ['Saved: {f} ({mb} MB) in Downloads', 'Guardado: {f} ({mb} MB) en Descargas'],
+  cargando: ['Building the object…', 'Construyendo el objeto…'],
+  objeto: ['Object', 'Objeto'],
+  apart: ['Apart', 'Separar'],
+  tomar: ['Take apart', 'Despiezar'],
+  tomarT: ['Animate the exploded view', 'Anima el despiece'],
+  montar: ['Reassemble', 'Montar'],
+  rayos: ['X-ray', 'Rayos X'],
+  rayosT: ['See through the shell', 'Ver a través del casco'],
+  estilo: ['Style', 'Estilo'],
+  linea: ['Anatomy line', 'Línea Anatomy'],
+  formato: ['Video format', 'Formato del vídeo'],
+  grabar: ['● Record video', '● Grabar vídeo'],
+  grabarT: ['Records assemble → apart → X-ray → reassemble (10 s) as WebM', 'Graba montado → despiece → rayos X → montado (10 s) en WebM'],
+  grabando: ['Recording… {s} s left', 'Grabando… quedan {s} s'],
+  conjuntos: ['Assemblies', 'Conjuntos'],
+  todos: ['All', 'Todos'],
+  de: ['of', 'de'],
+  montado: ['assembled', 'montado'],
+  separado: ['apart', 'despiezado'],
+  piezas: ['parts', 'piezas'],
+} as const;
+// Part and assembly names: English keys (railway builder, generic namer) → Spanish.
+export const NOMBRES_ES: Record<string, string> = {
+  boiler: 'caldera', firebox: 'hogar', 'chimney & dome': 'chimenea y domo', cab: 'cabina', frame: 'bastidor', 'driving wheels': 'ruedas motrices',
+  'carrying wheels': 'ruedas portadoras', 'rods & valve gear': 'bielas y distribución', tender: 'ténder', bogies: 'bogies', pantograph: 'pantógrafo',
+  body: 'caja', structure: 'estructura', fitting: 'accesorio', 'tender wheel spoke': 'radio de rueda del ténder', 'tender wheel': 'rueda del ténder',
+  'water tank': 'depósito de agua', 'tender rail': 'barandilla del ténder', 'tender body': 'caja del ténder', wheelset: 'eje montado',
+  'bogie frame': 'bastidor del bogie', damper: 'amortiguador', 'spring & axle box': 'muelle y caja de grasa', 'pantograph arm': 'brazo del pantógrafo',
+  gangway: 'fuelle', 'buffer beam': 'testero', wheel: 'rueda', tyre: 'llanta', flange: 'pestaña', 'wheel rim': 'aro de la rueda', hub: 'cubo', spoke: 'radio',
+  counterweight: 'contrapeso', 'crank pin': 'muñequilla', 'chimney cap': 'corona de la chimenea', 'chimney stack': 'fuste de la chimenea', 'chimney crown': 'corona de pétalos',
+  'body shell': 'carrocería', pier: 'pila', block: 'bloque', column: 'columna', beam: 'viga', 'turned piece': 'pieza torneada', span: 'tramo',
+  rivet: 'remache', 'boiler band': 'aro de la caldera', 'boiler barrel': 'cuerpo de la caldera', dome: 'domo', 'firebox crown': 'cielo del hogar',
+  cylinder: 'cilindro', 'connecting rod': 'biela', 'steam pipe': 'tubo de vapor', axle: 'eje', 'safety valve': 'válvula de seguridad',
+  'frame member': 'larguero', 'frame plate': 'chapa del bastidor', smokebox: 'caja de humos', 'running board': 'estribo', 'boiler cladding': 'forro de la caldera',
+  'road wheels': 'ruedas de rodadura', 'tracks & suspension': 'orugas y suspensión', 'running gear': 'tren de rodaje', 'road wheel': 'rueda de rodadura', 'track & suspension': 'oruga y suspensión', 'main gun': 'cañón principal',
+  'gun barrel': 'tubo del cañón', turret: 'torre', 'turret armour': 'blindaje de la torre', 'sight & hatch': 'visor y escotilla', hull: 'casco',
+  'hull plate': 'chapa del casco', 'hull fitting': 'accesorio del casco', wings: 'alas', wing: 'ala', tail: 'cola', fin: 'deriva', tailplane: 'estabilizador',
+  fuselage: 'fuselaje', 'fuselage panel': 'panel del fuselaje', systems: 'sistemas', detail: 'detalle', rotor: 'rotor', 'rotor blade': 'pala del rotor',
+  'masts & sensors': 'mástiles y sensores', mast: 'mástil', weapons: 'armas', weapon: 'arma', superstructure: 'superestructura',
+  'superstructure block': 'bloque de la superestructura', deck: 'cubierta', 'deck fitting': 'accesorio de cubierta', fins: 'aletas', nose: 'morro',
+  engines: 'motores', engine: 'motor', 'body section': 'tramo del fuselaje', roof: 'tejado', base: 'base', 'wall & floor': 'muro y forjado', part: 'pieza',
+};
+const es = () => idiomaActual() === 'es';
+const tx = (k: keyof typeof UI) => UI[k][es() ? 1 : 0];
+const nom = (k: string): string => (!es() ? k : k.includes(' · ') ? k.split(' · ').map(nom).join(' · ') : NOMBRES_ES[k] ?? CONJUNTOS_ES[k] ?? k);
+
+/** Names a part of a non-railway piece by its shape and place in the object (local frame of the piece, Z up). */
+const nombreGenerico = (tipo: string, p: THREE.Box3, o: THREE.Box3): [string, string] => {
+  const T = o.getSize(new THREE.Vector3());
+  const t = p.getSize(new THREE.Vector3());
+  const c = p.getCenter(new THREE.Vector3());
+  const h = (c.z - o.min.z) / (T.z || 1);
+  const hTop = (p.max.z - o.min.z) / (T.z || 1);
+  const ejeL: 'x' | 'y' = T.x >= T.y ? 'x' : 'y';
+  const ejeA: 'x' | 'y' = ejeL === 'x' ? 'y' : 'x';
+  const L = T[ejeL] || 1;
+  const largo = t[ejeL] / L;
+  const ancho = t[ejeA] / (T[ejeA] || 1);
+  const dims = [t.x, t.y, t.z].sort((a, b) => a - b);
+  const pequeno = dims[2] < Math.max(T.x, T.y, T.z) * 0.06;
+  const delgado = dims[1] < dims[2] * 0.18;
+  const disco = dims[0] < dims[1] * 0.6 && dims[1] > dims[2] * 0.75;
+  if (/blindado|lanzador|defensa|coche|tanque|phalanx|artiller/.test(tipo)) {
+    if (largo > 0.3 && delgado && h > 0.45) return ['main gun', 'gun barrel'];
+    if (hTop < 0.45) return ['running gear', disco ? 'road wheel' : 'track & suspension'];
+    if (h > 0.56) return ['turret', pequeno ? 'sight & hatch' : 'turret armour'];
+    return ['hull', pequeno ? 'hull fitting' : 'hull plate'];
+  }
+  if (/avion|dron|helicoptero/.test(tipo)) {
+    if (tipo === 'helicoptero' && h > 0.8 && ancho > 0.3) return ['rotor', 'rotor blade'];
+    if (ancho > 0.35 && t.z < T.z * 0.25) return ['wings', 'wing'];
+    const u = (c[ejeL] - o.min[ejeL]) / L;
+    if ((u < 0.22 || u > 0.78) && (t.z > T.z * 0.35 || ancho > 0.2)) return ['tail', t.z > t[ejeA] ? 'fin' : 'tailplane'];
+    if (largo > 0.45) return ['fuselage', 'fuselage panel'];
+    if (disco || (largo > 0.12 && Math.abs(t.z - t[ejeA]) < t.z * 0.3)) return ['engines', 'engine'];
+    return ['systems', 'detail'];
+  }
+  if (/buque|submarino|mercante|barco|naval/.test(tipo)) {
+    if (hTop < 0.5 && largo > 0.45) return ['hull', 'hull plate'];
+    if (t.z > Math.max(t.x, t.y) * 2.2) return ['masts & sensors', 'mast'];
+    if (delgado && largo > 0.04) return ['weapons', 'weapon'];
+    if (pequeno) return ['deck', 'deck fitting'];
+    return ['superstructure', 'superstructure block'];
+  }
+  if (/misil|espacio|cohete|starship|heavy/.test(tipo)) {
+    const ax: 'x' | 'y' | 'z' = T.z >= L ? 'z' : ejeL;
+    const u = (c[ax] - o.min[ax]) / (T[ax] || 1);
+    if (dims[0] < dims[2] * 0.12 && (u < 0.3 || u > 0.7)) return ['fins', 'fin'];
+    if (u > 0.85) return ['nose', 'nose'];
+    if (u < 0.14) return ['engines', 'engine'];
+    return ['body', 'body section'];
+  }
+  if (h > 0.85) return ['roof', 'roof'];
+  if (hTop < 0.12) return ['base', 'base'];
+  if (t.z > Math.max(t.x, t.y) * 3) return ['structure', 'column'];
+  return ['structure', 'wall & floor'];
+};
+
+/** Builds the piece for the viewer: one mesh per part, every part named (userData.parte / userData.conjunto). */
+export const construirDespiece = (pz: Pieza3d) => {
+  recordarPartes(true);
+  ferroSinFusion(true);
+  let g: THREE.Group | null = null;
+  try {
+    g = crearPiezaDetalle(pz.clave);
+  } finally {
+    ferroSinFusion(false);
+    recordarPartes(false);
+  }
+  if (!g) return null;
+  const mallas: THREE.Mesh[] = [];
+  g.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && o.visible) mallas.push(o as THREE.Mesh);
+  });
+  const sueltas = mallas.flatMap((m) => separarPartes(m));
+  g.updateMatrixWorld(true);
+  const inv = g.matrixWorld.clone().invert();
+  const caja = (m: THREE.Object3D) => new THREE.Box3().setFromObject(m).applyMatrix4(inv);
+  const total = new THREE.Box3();
+  for (const m of sueltas) total.union(caja(m));
+  for (const m of sueltas) {
+    if (m.userData.conjunto) {
+      // Tagged by the builder (enConjunto, src/fusion3d.ts): the part is read as its assembly.
+      m.userData.parte ??= m.userData.conjunto;
+      continue;
+    }
+    const [a, n] = nombreGenerico(pz.tipo, caja(m), total);
+    m.userData.conjunto = a;
+    m.userData.parte = n;
+  }
+  // A stacked vehicle names its stages (src/modelos-nuevos.ts pilaStarship): «stage · part group»; both stages fly on
+  // Raptor engines (Wikipedia, «SpaceX Starship»).
+  for (const m of sueltas) {
+    let o: THREE.Object3D | null = m;
+    while (o && !o.userData.etapa) o = o.parent;
+    if (!o) continue;
+    const a = m.userData.conjunto === 'engines' ? 'Raptor engines' : m.userData.conjunto;
+    m.userData.conjunto = `${o.userData.etapa} · ${a}`;
+  }
+  return g;
+};
 
 export const montarVisor3d = (raiz: HTMLElement) => {
   const piezas = catalogo3d().filter((p) => p.familia !== 'monumento');
+  const nombrePieza = (p: Pieza3d) => (es() ? p.nombre : p.nombre_en ?? p.nombre);
   raiz.innerHTML = '';
   const barra = document.createElement('div');
   barra.className = 'obj-barra';
+  const chips = document.createElement('div');
+  chips.className = 'obj-conjuntos';
+  chips.setAttribute('role', 'group');
   const lienzo = document.createElement('div');
   lienzo.className = 'obj-lienzo';
   const rotulo = document.createElement('div');
   rotulo.className = 'obj-rotulo';
+  rotulo.setAttribute('aria-live', 'polite');
   const tarjeta = document.createElement('div');
   tarjeta.className = 'obj-tarjeta';
   const [tFig, tTit, tPista, tDato] = ['obj-fig', 'obj-tit', 'obj-pista', 'obj-dato'].map((c) => {
@@ -31,55 +201,94 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     return n;
   });
   tFig.textContent = 'Fig 1';
-  tPista.textContent = 'TAKE IT APART · CLICK A PART';
   lienzo.append(rotulo, tarjeta);
-  raiz.append(barra, lienzo);
+  raiz.append(barra, chips, lienzo);
 
+  // ── Object picker: a button with the current object that opens a searchable panel grouped by catalogue group ──
+  let nombreActual = '';
+  const selWrap = document.createElement('div');
+  selWrap.className = 'obj-selector';
+  const bSel = document.createElement('button');
+  bSel.type = 'button';
+  bSel.className = 'obj-sel-boton';
+  bSel.setAttribute('aria-haspopup', 'dialog');
+  bSel.setAttribute('aria-expanded', 'false');
+  const selNombre = document.createElement('span');
+  selNombre.className = 'obj-sel-nombre';
+  const selAccion = document.createElement('span');
+  selAccion.className = 'obj-sel-accion';
+  bSel.append(selNombre, selAccion);
+  const panel = document.createElement('div');
+  panel.className = 'obj-picker';
+  panel.setAttribute('role', 'dialog');
+  panel.hidden = true;
   const buscar = document.createElement('input');
   buscar.type = 'search';
-  buscar.placeholder = 'Search: locomotive, Rocket, Abrams, F-16…';
-  buscar.setAttribute('list', 'obj-lista');
-  buscar.setAttribute('aria-label', 'Object');
-  const lista = document.createElement('datalist');
-  lista.id = 'obj-lista';
-  for (const p of piezas) {
-    const o = document.createElement('option');
-    o.value = p.nombre_en ?? p.nombre;
-    o.dataset.clave = p.clave;
-    lista.append(o);
-  }
-  const control = (texto: string, titulo: string) => {
+  buscar.autocomplete = 'off';
+  const pkCab = document.createElement('div');
+  pkCab.className = 'obj-pk-cab';
+  const bCerrar = document.createElement('button');
+  bCerrar.type = 'button';
+  bCerrar.className = 'obj-pk-cerrar';
+  bCerrar.textContent = '×';
+  pkCab.append(buscar, bCerrar);
+  const filtros = document.createElement('div');
+  filtros.className = 'obj-pk-filtros';
+  filtros.setAttribute('role', 'group');
+  const destacados = document.createElement('div');
+  destacados.className = 'obj-pk-destacados';
+  const resumen = document.createElement('p');
+  resumen.className = 'obj-pk-resumen';
+  resumen.setAttribute('aria-live', 'polite');
+  const resultados = document.createElement('div');
+  resultados.className = 'obj-pk-lista';
+  panel.append(pkCab, filtros, destacados, resumen, resultados);
+  selWrap.append(bSel, panel);
+  let familiaFiltro: '' | 'militar' | 'civil' = '';
+  const DESTACADOS = ['loco-rocket-1829', 'loco-general-1855'];
+  const control = () => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = texto;
-    b.title = titulo;
     return b;
   };
   const sep = document.createElement('label');
   sep.className = 'obj-desliz';
-  sep.textContent = 'Apart ';
+  const sepTxt = document.createElement('span');
   const desliz = document.createElement('input');
   desliz.type = 'range';
   desliz.min = '0';
   desliz.max = '1';
   desliz.step = '0.01';
   desliz.value = '0';
-  sep.append(desliz);
-  const bApart = control('Take apart', 'Animate the exploded view');
-  const bRayos = control('X-ray', 'See through the shell');
+  sep.append(sepTxt, desliz);
+  const bApart = control();
+  const bRayos = control();
   bRayos.setAttribute('aria-pressed', 'false');
   const estilo = document.createElement('select');
-  estilo.setAttribute('aria-label', 'Style');
-  // «Anatomy line» (default): white matte parts, thin grey outlines, near-isometric camera and the Fig card.
-  estilo.append(new Option('Anatomy line', 'linea'));
-  estilo.value = 'linea';
-  for (const e of ESTILOS) estilo.append(new Option(e.nombre.en, e.id));
   const formato = document.createElement('select');
-  formato.setAttribute('aria-label', 'Video format');
   formato.append(new Option('16:9', '16x9'), new Option('9:16', '9x16'));
-  const bGrabar = control('● Record video', 'Records assemble → apart → X-ray → reassemble (≈10 s) as WebM');
+  const bGrabar = control();
   bGrabar.className = 'obj-grabar';
-  barra.append(buscar, lista, sep, bApart, bRayos, estilo, formato, bGrabar);
+  const grupoBarra = (cls: string, ...hijos: HTMLElement[]) => {
+    const d = document.createElement('div');
+    d.className = `obj-grupo ${cls}`;
+    d.append(...hijos);
+    return d;
+  };
+  const estado = document.createElement('div');
+  estado.className = 'obj-estado';
+  estado.setAttribute('role', 'status');
+  const progreso = document.createElement('div');
+  progreso.className = 'obj-progreso';
+  progreso.hidden = true;
+  const progresoBarra = document.createElement('span');
+  progreso.append(progresoBarra);
+  const gVista = grupoBarra('obj-g-vista', sep, bApart, bRayos);
+  const gEstilo = grupoBarra('obj-g-estilo', estilo, formato);
+  const gVideo = grupoBarra('obj-g-video', bGrabar);
+  barra.append(selWrap, gVista, gEstilo, gVideo);
+  barra.after(progreso, estado);
+  let clave = '';
 
   // ── Scene ──
   const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
@@ -103,43 +312,50 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   escena.add(sol);
   let objeto: THREE.Group | null = null;
   let partes: Parte[] = [];
+  let conjuntos: string[] = [];
   let radio = 1;
   let apart = 0;
   let rayos = false;
   let elegida: Parte | null = null;
+  let conjuntoElegido: string | null = null;
+  let guion: {cuadro: number; ultimo: number; rec: MediaRecorder; pista: CanvasCaptureMediaStreamTrack} | null = null;
   const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
-  // Anatomy's four-tone shading (kit/iso.css, light theme: shade-0…3 and the lit top), as toon bands: one fixed key
-  // light from above-left makes tops the lightest band and each side a step darker, flat, with no specular.
+  // Anatomy's four-tone shading (kit/iso.css, light theme: shade-0…3 and the lit top), as toon bands.
   const bandas = new Uint8Array([0xc4, 0xd2, 0xdf, 0xec, 0xfb].flatMap((v) => [v, v, v - 2, 255]));
   const rampa = new THREE.DataTexture(bandas, 5, 1, THREE.RGBAFormat);
   rampa.minFilter = rampa.magFilter = THREE.NearestFilter;
   rampa.needsUpdate = true;
   const blanco = new THREE.MeshToonMaterial({color: 0xffffff, gradientMap: rampa});
   const linea = new THREE.LineBasicMaterial({color: 0x5a5a5e});
-  // Key light used only by the line style (the PBR lights are dimmed while it is on).
-  const clave = new THREE.DirectionalLight(0xffffff, 0);
-  clave.position.set(-3, 10, 5);
-  escena.add(clave);
+  const claveLuz = new THREE.DirectionalLight(0xffffff, 0);
+  claveLuz.position.set(-3, 10, 5);
+  escena.add(claveLuz);
   const lineal = () => estilo.value === 'linea';
   const luces = () => {
     const l = lineal();
-    clave.intensity = l ? 1.7 : 0;
+    claveLuz.intensity = l ? 1.7 : 0;
     sol.intensity = l ? 0 : 3.2;
     relleno.intensity = l ? 0 : 1.4;
     hemi.intensity = l ? 0.7 : 2.4;
     renderer.toneMapping = l ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     escena.environmentIntensity = l ? 0 : 1.2;
   };
-  const titulo = () => buscar.value.toUpperCase();
+  const elegidas = (p: Parte) => p === elegida || (!!conjuntoElegido && p.conjunto === conjuntoElegido);
+  const lectura = () => {
+    if (elegida) return `${nom(elegida.conjunto)} › ${nom(elegida.nombre)} · ${partes.indexOf(elegida) + 1} ${tx('de')} ${partes.length}`;
+    if (conjuntoElegido) return `${nom(conjuntoElegido)} · ${partes.filter((p) => p.conjunto === conjuntoElegido).length} ${tx('piezas')}`;
+    return `${apart > 0.05 ? tx('separado') : tx('montado')} · ${conjuntos.length} ${tx('conjuntos').toLowerCase()} · ${partes.length} ${tx('piezas')}`;
+  };
   const dato = () => {
-    tTit.textContent = titulo();
-    tDato.textContent = elegida ? `part ${partes.indexOf(elegida) + 1} of ${partes.length}` : apart > 0.05 ? `apart · ${partes.length} parts` : `assembled · ${partes.length} parts`;
+    tTit.textContent = nombreActual.toUpperCase();
+    tDato.textContent = lectura();
+    rotulo.textContent = elegida || conjuntoElegido ? lectura() : '';
   };
 
   const pintarMats = () => {
     for (const p of partes) {
-      if (p === elegida) p.m.material = luz;
+      if (elegidas(p)) p.m.material = luz;
       else if (rayos) p.m.material = fantasma;
       else if (lineal()) p.m.material = blanco;
       else p.m.material = p.mats.length === 1 ? p.mats[0] : p.mats;
@@ -147,48 +363,33 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     }
     luces();
     tarjeta.hidden = !lineal();
+    // With the Fig card on, the readout already names the part: the floating label would repeat it.
     rotulo.hidden = lineal();
+    for (const b of chips.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.c || null) === conjuntoElegido));
     dato();
   };
-  const cargar = (clave: string) => {
-    if (objeto) escena.remove(objeto);
-    elegida = null;
-    rotulo.textContent = '';
-    ferroSinFusion(true);
-    const g = crearPiezaDetalle(clave);
-    ferroSinFusion(false);
-    if (!g) return;
-    // Catalogue pieces are built Z-up (map space); the viewer is Y-up.
-    g.rotation.x = -Math.PI / 2;
-    objeto = g;
-    escena.add(g);
-    g.updateMatrixWorld(true);
-    const caja = new THREE.Box3().setFromObject(g);
-    const centro = caja.getCenter(new THREE.Vector3());
-    radio = caja.getSize(new THREE.Vector3()).length() / 2 || 1;
-    partes = [];
-    g.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
-      const dir = c.sub(centro);
-      if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0);
-      // Like Anatomy's assemblies: parts travel outwards, a little more upwards so the stack reads.
-      dir.y = dir.y * 1.3 + Math.sign(dir.y || 1) * 0.05;
-      const borde = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), linea);
-      borde.raycast = () => {};
-      m.add(borde);
-      partes.push({m, borde, base: m.position.clone(), dir: m.parent!.worldToLocal(dir.clone().add(m.parent!.getWorldPosition(new THREE.Vector3()))).sub(m.parent!.worldToLocal(m.parent!.getWorldPosition(new THREE.Vector3()))), mats: Array.isArray(m.material) ? m.material : [m.material]});
-    });
-    orbita.target.copy(centro);
-    encuadrar();
-    camara.near = radio / 100;
-    camara.far = radio * 50;
-    camara.updateProjectionMatrix();
-    pintarMats();
-    ponerApart(apart);
+  const pintarChips = () => {
+    chips.replaceChildren();
+    const et = document.createElement('span');
+    et.className = 'obj-etiqueta';
+    et.textContent = tx('conjuntos');
+    chips.setAttribute('aria-label', tx('conjuntos'));
+    chips.append(et);
+    for (const c of [null, ...conjuntos]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.c = c ?? '';
+      const n = c ? partes.filter((p) => p.conjunto === c).length : partes.length;
+      const t = c ? nom(c) : tx('todos');
+      b.textContent = `${t.charAt(0).toUpperCase()}${t.slice(1)} · ${n}`;
+      b.addEventListener('click', () => {
+        conjuntoElegido = c;
+        elegida = null;
+        pintarMats();
+      });
+      chips.append(b);
+    }
   };
-  // Near-isometric in «Anatomy line» (narrow lens from far away), normal lens otherwise; the exploded view fits.
   const encuadrar = () => {
     camara.fov = lineal() ? 9 : 35;
     const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
@@ -201,12 +402,74 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     apart = v;
     const k = ease(v) * 0.5;
     for (const p of partes) p.m.position.copy(p.base).addScaledVector(p.dir, k);
+    bApart.textContent = apart > 0.5 ? tx('montar') : tx('tomar');
     dato();
+  };
+  const cargar = (k: string) => {
+    const pz = piezas.find((p) => p.clave === k);
+    if (!pz || guion) return;
+    const g = construirDespiece(pz);
+    if (!g) return;
+    if (objeto) escena.remove(objeto);
+    clave = k;
+    nombreActual = nombrePieza(pz);
+    selNombre.textContent = nombreActual;
+    elegida = null;
+    conjuntoElegido = null;
+    // Catalogue pieces are built Z-up (map space); the viewer is Y-up.
+    g.rotation.x = -Math.PI / 2;
+    objeto = g;
+    escena.add(g);
+    g.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(g);
+    const centro = caja.getCenter(new THREE.Vector3());
+    radio = caja.getSize(new THREE.Vector3()).length() / 2 || 1;
+    const mallas: THREE.Mesh[] = [];
+    g.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o.visible) mallas.push(o as THREE.Mesh);
+    });
+    // Assemblies in a stable order (largest first), parts numbered assembly by assembly.
+    const porConj = new Map<string, THREE.Mesh[]>();
+    for (const m of mallas) {
+      const c = String(m.userData.conjunto ?? 'part');
+      porConj.set(c, [...(porConj.get(c) ?? []), m]);
+    }
+    conjuntos = [...porConj.keys()].sort((a, b) => porConj.get(b)!.length - porConj.get(a)!.length || a.localeCompare(b));
+    const cajaDe = (ms: THREE.Mesh[]) => {
+      const b = new THREE.Box3();
+      for (const m of ms) b.union(new THREE.Box3().setFromObject(m));
+      return b.getCenter(new THREE.Vector3());
+    };
+    partes = [];
+    for (const c of conjuntos) {
+      const ms = porConj.get(c)!;
+      const cc = cajaDe(ms);
+      // Like Anatomy's assemblies: each assembly travels outwards from the centre as a block (a little more upwards
+      // so the stack reads); inside it, parts spread a little from the assembly's own centre.
+      const dc = cc.clone().sub(centro);
+      if (dc.lengthSq() < radio * radio * 1e-4) dc.set(0, radio * 0.25, 0);
+      dc.y = dc.y * 1.3 + Math.sign(dc.y || 1) * radio * 0.04;
+      for (const m of ms) {
+        const pc = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
+        const dir = dc.clone().add(pc.sub(cc).multiplyScalar(0.45));
+        const borde = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), linea);
+        borde.raycast = () => {};
+        m.add(borde);
+        const o = m.parent!.getWorldPosition(new THREE.Vector3());
+        const local = m.parent!.worldToLocal(dir.clone().add(o)).sub(m.parent!.worldToLocal(o.clone()));
+        partes.push({m, borde, base: m.position.clone(), dir: local, mats: Array.isArray(m.material) ? m.material : [m.material], nombre: String(m.userData.parte ?? 'part'), conjunto: c});
+      }
+    }
+    orbita.target.copy(centro);
+    if (!estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+    encuadrar();
+    pintarChips();
+    pintarMats();
+    ponerApart(apart);
   };
   const ponerEstilo = () => {
     const e = lineal() ? {v: {page: '#fbfbfa', hi: '#26262a', dot: '#e8574a'} as Record<string, string>} : ESTILOS.find((x) => x.id === estilo.value) ?? ESTILOS[0];
     escena.background = new THREE.Color(e.v.page ?? '#f2f2ef');
-    // The ghost must read on the background: dark blue on light pages, the style's line colour on dark ones.
     const fondo = new THREE.Color(e.v.page ?? '#f2f2ef');
     const claro = fondo.r * 0.3 + fondo.g * 0.59 + fondo.b * 0.11 > 0.5;
     fantasma.color.set(claro ? '#1f5fbf' : e.v.hi ?? '#9ff3ff');
@@ -215,21 +478,160 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     luz.emissive.set(e.v.dot ?? '#ff6a00');
   };
   const tam = () => {
+    // Fit the frame inside the free area (width and height), so the Fig card is never cut off.
     const ancho = lienzo.clientWidth || 800;
-    const alto = formato.value === '9x16' ? Math.min(lienzo.clientHeight || 700, ancho * 16 / 9) : ancho * 9 / 16;
-    const w = formato.value === '9x16' ? alto * 9 / 16 : ancho;
+    const libre = Math.max(320, window.innerHeight - lienzo.getBoundingClientRect().top - 40);
+    const r = formato.value === '9x16' ? 9 / 16 : 16 / 9;
+    const alto = Math.min(libre, ancho / r);
+    const w = alto * r;
     renderer.setSize(w, alto);
     tarjeta.style.width = `${w}px`;
     tarjeta.style.height = `${alto}px`;
-    tarjeta.style.bottom = 'auto';
+    // Narrow card: the hint and the readout would overlap on one line; the readout wins.
+    tarjeta.classList.toggle('estrecha', w < 560);
     camara.aspect = w / alto;
     camara.updateProjectionMatrix();
   };
+  // All texts of the bar, in the current language (repainted on «ee-idioma»).
+  const textos = () => {
+    buscar.placeholder = tx('buscar');
+    buscar.setAttribute('aria-label', tx('buscar'));
+    panel.setAttribute('aria-label', tx('elegirObj'));
+    bCerrar.setAttribute('aria-label', tx('cerrar'));
+    bSel.setAttribute('aria-label', `${tx('objeto')}: ${nombreActual}. ${tx('cambiar')}`);
+    selAccion.textContent = tx('cambiar');
+    gVista.setAttribute('aria-label', tx('vista'));
+    gVideo.setAttribute('aria-label', tx('video'));
+    const actual = piezas.find((p) => p.clave === clave);
+    if (actual) selNombre.textContent = nombreActual = nombrePieza(actual);
+    pintarFiltros();
+    if (!panel.hidden) pintarResultados();
+    sepTxt.textContent = tx('apart');
+    bApart.title = tx('tomarT');
+    bApart.textContent = apart > 0.5 ? tx('montar') : tx('tomar');
+    bRayos.textContent = tx('rayos');
+    bRayos.title = tx('rayosT');
+    estilo.setAttribute('aria-label', tx('estilo'));
+    estilo.title = tx('estilo');
+    const v = estilo.value || 'linea';
+    estilo.replaceChildren(new Option(tx('linea'), 'linea'), ...ESTILOS.map((e) => new Option(es() ? e.nombre.es : e.nombre.en, e.id)));
+    estilo.value = v;
+    formato.setAttribute('aria-label', tx('formato'));
+    formato.title = tx('formato');
+    if (!guion) bGrabar.textContent = tx('grabar');
+    if (!guion && !estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+    bGrabar.title = tx('grabarT');
+    tPista.textContent = tx('pista');
+    if (partes.length) pintarChips();
+    pintarMats();
+  };
 
   // ── Interaction ──
-  buscar.addEventListener('change', () => {
-    const o = [...lista.options].find((x) => x.value === buscar.value);
-    if (o?.dataset.clave) cargar(o.dataset.clave);
+  const elegirPieza = (k: string) => {
+    cerrarPanel();
+    if (k === clave) return;
+    estado.textContent = tx('cargando');
+    // Let the status paint before the (synchronous) build.
+    setTimeout(() => {
+      cargar(k);
+      delete estado.dataset.fijo;
+      estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+    }, 30);
+  };
+  const botonPieza = (p: Pieza3d) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'obj-pk-item';
+    b.setAttribute('aria-current', String(p.clave === clave));
+    const n = document.createElement('span');
+    n.textContent = nombrePieza(p);
+    b.append(n);
+    b.addEventListener('click', () => elegirPieza(p.clave));
+    return b;
+  };
+  function pintarFiltros() {
+    filtros.setAttribute('aria-label', tx('objeto'));
+    filtros.replaceChildren(...([['', tx('familiaTodas')], ['militar', tx('familiaMil')], ['civil', tx('familiaCiv')]] as const).map(([f, t]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t;
+      b.setAttribute('aria-pressed', String(familiaFiltro === f));
+      b.addEventListener('click', () => {
+        familiaFiltro = f;
+        pintarFiltros();
+        pintarResultados();
+      });
+      return b;
+    }));
+  }
+  const MAX = 1000;
+  function pintarResultados() {
+    const q = buscar.value.trim();
+    const encontrados = (q ? buscarPiezas({texto: q}) : piezas).filter((p) => p.familia !== 'monumento' && (!familiaFiltro || p.familia === familiaFiltro));
+    destacados.hidden = !!q;
+    if (!q) {
+      const t = document.createElement('span');
+      t.className = 'obj-etiqueta';
+      t.textContent = tx('destacados');
+      const dest = [...DESTACADOS, ...['m1-abrams', 'f-16', 'f-35', 'portaaviones-nimitz', 'starship', 'shinkansen']].map((k) => piezas.find((p) => p.clave === k || p.clave.startsWith(k))).filter((p): p is Pieza3d => !!p && (!familiaFiltro || p.familia === familiaFiltro));
+      destacados.replaceChildren(t, ...[...new Set(dest)].slice(0, 6).map(botonPieza));
+    }
+    resumen.textContent = encontrados.length ? `${encontrados.length} ${tx('resultados')}${encontrados.length > MAX ? ' · ' + tx('masDe').replace('{n}', String(MAX)) : ''}` : tx('sinResultados');
+    const grupos = new Map<string, Pieza3d[]>();
+    for (const p of encontrados.slice(0, MAX)) {
+      const g = (es() ? p.grupo : p.grupo_en ?? p.grupo) || '—';
+      grupos.set(g, [...(grupos.get(g) ?? []), p]);
+    }
+    resultados.replaceChildren(...[...grupos].map(([g, ps]) => {
+      const sec = document.createElement('section');
+      const h = document.createElement('h3');
+      h.textContent = `${g} · ${ps.length}`;
+      const l = document.createElement('div');
+      l.className = 'obj-pk-items';
+      l.append(...ps.map(botonPieza));
+      sec.append(h, l);
+      return sec;
+    }));
+  }
+  const abrirPanel = () => {
+    panel.hidden = false;
+    bSel.setAttribute('aria-expanded', 'true');
+    buscar.value = '';
+    pintarFiltros();
+    pintarResultados();
+    buscar.focus();
+  };
+  function cerrarPanel(volver = true) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    bSel.setAttribute('aria-expanded', 'false');
+    if (volver) bSel.focus();
+  }
+  bSel.addEventListener('click', () => (panel.hidden ? abrirPanel() : cerrarPanel()));
+  bCerrar.addEventListener('click', () => cerrarPanel());
+  let tBuscar = 0;
+  buscar.addEventListener('input', () => {
+    clearTimeout(tBuscar);
+    tBuscar = window.setTimeout(pintarResultados, 120);
+  });
+  buscar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const primero = panel.querySelector<HTMLButtonElement>('.obj-pk-lista .obj-pk-item');
+      if (primero) primero.click();
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      panel.querySelector<HTMLButtonElement>('.obj-pk-lista .obj-pk-item')?.focus();
+      e.preventDefault();
+    }
+  });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      cerrarPanel();
+      e.stopPropagation();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!panel.hidden && !selWrap.contains(e.target as Node)) cerrarPanel(false);
   });
   desliz.addEventListener('input', () => ponerApart(+desliz.value));
   let anim: {de: number; a: number; t0: number} | null = null;
@@ -246,70 +648,138 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     pintarMats();
     if (objeto) encuadrar();
   });
-  formato.addEventListener('change', tam);
+  formato.addEventListener('change', () => {
+    tam();
+    delete estado.dataset.fijo;
+    estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+  });
   const ray = new THREE.Raycaster();
   renderer.domElement.addEventListener('click', (ev) => {
+    if (guion) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camara);
     const hit = ray.intersectObjects(partes.map((p) => p.m), false)[0];
     elegida = hit ? partes.find((p) => p.m === hit.object) ?? null : null;
-    rotulo.textContent = elegida ? `Part ${partes.indexOf(elegida) + 1} of ${partes.length}` : '';
-    dato();
+    conjuntoElegido = null;
     pintarMats();
   });
 
-  // ── Recording: a fixed ~10 s sequence ──
-  let guion: {t0: number; rec: MediaRecorder} | null = null;
+  // ── Recording: a fixed 10 s sequence, the same every time ──
+  // 0–1.5 s assembled · 1.5–3.5 apart · 4.5–7.5 X-ray · 8–10 reassemble, while the camera turns 0.35 rad/s from the
+  // default three-quarter view. Selection, X-ray and the exploded state are reset first and restored after.
+  const tipoVideo = () => ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
   bGrabar.addEventListener('click', () => {
     if (guion || !objeto) return;
-    const rec = new MediaRecorder(renderer.domElement.captureStream(30), {mimeType: 'video/webm'});
+    const tipo = tipoVideo();
+    const flujo = renderer.domElement.captureStream(0);
+    const rec = new MediaRecorder(flujo, tipo ? {mimeType: tipo, videoBitsPerSecond: 8e6} : undefined);
     const trozos: Blob[] = [];
-    rec.ondataavailable = (e) => trozos.push(e.data);
-    rec.onstop = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(trozos, {type: 'video/webm'}));
-      a.download = `object-${formato.value}.webm`;
-      a.click();
-      bGrabar.textContent = '● Record video';
-      guion = null;
+    rec.ondataavailable = (e) => {
+      if (e.data.size) trozos.push(e.data);
     };
-    rec.start();
-    bGrabar.textContent = 'Recording…';
-    guion = {t0: performance.now(), rec};
+    const antes = {rayos, apart};
+    rec.onstop = () => {
+      const blob = new Blob(trozos, {type: 'video/webm'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `object-${clave}-${formato.value}.webm`;
+      raiz.dataset.ultimoVideo = String(blob.size);
+      progreso.hidden = true;
+      estado.dataset.fijo = '1';
+      estado.textContent = tx('guardado').replace('{f}', a.download).replace('{mb}', (blob.size / 1e6).toLocaleString(es() ? 'es-ES' : 'en-US', {maximumFractionDigits: 1}));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      guion = null;
+      rayos = antes.rayos;
+      ponerApart(antes.apart);
+      desliz.value = String(apart);
+      encuadrar();
+      bGrabar.textContent = tx('grabar');
+      bGrabar.disabled = false;
+      bGrabar.removeAttribute('aria-busy');
+      pintarMats();
+    };
+    elegida = null;
+    conjuntoElegido = null;
+    rayos = false;
+    anim = null;
+    encuadrar();
+    ponerApart(0);
+    pintarMats();
+    rec.start(500);
+    bGrabar.textContent = tx('grabando').replace('{s}', String(DURACION));
+    bGrabar.disabled = true;
+    bGrabar.setAttribute('aria-busy', 'true');
+    progreso.hidden = false;
+    progresoBarra.style.width = '0%';
+    delete estado.dataset.fijo;
+    estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
+    guion = {cuadro: 0, ultimo: 0, rec, pista: flujo.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack};
   });
 
+  let fuera = false;
   const bucle = (ahora: number) => {
-    if (!raiz.isConnected) return;
+    // The viewer is kept while another mode of the tab is shown (src/anatomia.ts): keep the loop alive, draw nothing,
+    // and pick up again (with a fresh size) when it is put back.
     requestAnimationFrame(bucle);
+    // Off screen (another mode, or another tab of the app: the layer is hidden but stays in the page) nothing is drawn,
+    // so a hidden viewer never keeps the GPU busy (with software WebGL every frame costs the whole page). Never while recording.
+    if (!raiz.isConnected || (!guion && (document.hidden || raiz.getClientRects().length === 0))) {
+      fuera = true;
+      return;
+    }
+    if (fuera) {
+      fuera = false;
+      tam();
+    }
     if (anim) {
       const x = Math.min(1, (ahora - anim.t0) / 1400);
       ponerApart(anim.de + (anim.a - anim.de) * x);
       desliz.value = String(apart);
       if (x >= 1) anim = null;
     }
+    // While recording, frames are paced at 30 fps (never faster; slower on a slow GPU, same frames).
+    if (guion && ahora - guion.ultimo < 1000 / 30 - 2) return;
     if (guion) {
-      const s = (ahora - guion.t0) / 1000;
-      const giro = s * 0.35;
-      const d = camara.position.distanceTo(orbita.target);
-      camara.position.set(orbita.target.x + Math.sin(giro + Math.PI / 4) * d * 0.78, orbita.target.y + d * 0.55, orbita.target.z + Math.cos(giro + Math.PI / 4) * d * 0.78);
+      guion.ultimo = ahora;
+      // Time comes from the frame count (30 fps), not the clock: every recording has the same 300 frames.
+      const s = Math.min(DURACION, guion.cuadro / 30);
+      progresoBarra.style.width = `${(s / DURACION) * 100}%`;
+      bGrabar.textContent = tx('grabando').replace('{s}', String(Math.ceil(DURACION - s)));
+      const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
+      const giro = Math.PI / 4 + s * 0.35;
+      camara.position.copy(orbita.target).add(new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize().multiplyScalar(d));
       camara.lookAt(orbita.target);
       ponerApart(s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
+      desliz.value = String(apart);
       const xr = s > 4.5 && s < 7.5;
       if (xr !== rayos) {
         rayos = xr;
         pintarMats();
       }
-      if (s > 10.5) guion.rec.stop();
+      if (s >= DURACION && guion.rec.state === 'recording') guion.rec.stop();
     } else orbita.update();
     renderer.render(escena, camara);
+    if (guion && guion.rec.state === 'recording') {
+      guion.pista.requestFrame();
+      guion.cuadro++;
+    }
   };
   new ResizeObserver(tam).observe(lienzo);
+  window.addEventListener('resize', tam);
+  window.addEventListener('ee-idioma', () => {
+    if (raiz.isConnected) textos();
+  });
+  textos();
+  estilo.value = 'linea';
   ponerEstilo();
   tam();
   const inicial = (piezas.find((p) => p.clave === 'loco-rocket-1829') ?? piezas.find((p) => /locomot/i.test(p.nombre))) ?? piezas[0];
   if (inicial) {
-    buscar.value = inicial.nombre_en ?? inicial.nombre;
+    clave = inicial.clave;
     cargar(inicial.clave);
   }
   requestAnimationFrame(bucle);
+  // For scripts and tests: load a piece by key, read the parts.
+  Object.assign(raiz, {cargarClave: cargar, partesVisor: () => partes.map((p) => ({nombre: p.nombre, conjunto: p.conjunto}))});
 };

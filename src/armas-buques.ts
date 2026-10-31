@@ -9,7 +9,7 @@
 // con `crear(pais)` (gris de cada marina, número y bandera); la forma es la misma. Sin escudos ni logotipos.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries, toCreasedNormals} from './fusion3d';
 
 export type Arma = {
   nombre: string;

@@ -85,17 +85,18 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
 export const GRUPO_INTERNET = 'internet-1850-2026';
 /** Regiones, épocas y capas SIN fuente libre fechada: no se dibujan (docs/internet/FUENTES.md). */
 export const HUECOS_INTERNET: {es: string; en: string}[] = [
-  {es: 'Mapa de cables de TeleGeography: licencia CC BY-NC-SA (no comercial); no se usa. Por eso la fibra se limita al Atlántico con amarres citados',
-    en: 'TeleGeography cable map: CC BY-NC-SA licence (non-commercial); not used. Hence fibre is limited to the Atlantic with cited landings'},
-  {es: 'Fibra en el Pacífico, el Índico, el Mediterráneo, Asia y África oriental: sin datos todavía', en: 'Fibre in the Pacific, Indian Ocean, Mediterranean, Asia and East Africa: no data yet'},
+  {es: 'Mapa de cables de TeleGeography: licencia CC BY-NC-SA (no comercial); no se usa. Fuera del Atlántico solo 11 cables troncales con amarres de Wikipedia',
+    en: 'TeleGeography cable map: CC BY-NC-SA licence (non-commercial); not used. Outside the Atlantic only 11 trunk cables with Wikipedia landings'},
+  {es: 'Fibra fuera del Atlántico: faltan cientos de cables (p. ej. SEA-ME-WE 6, sin fecha de servicio confirmada); el orden de los tramos entre amarres es esquemático',
+    en: 'Fibre outside the Atlantic: hundreds of cables are missing (e.g. SEA-ME-WE 6, no confirmed service date); the order of segments between landings is schematic'},
   {es: 'TAT-9 a TAT-14, CANTAT-3, PTAT-1 y Havfrue: la fuente solo da estado o país, no el punto de amarre', en: 'TAT-9 to TAT-14, CANTAT-3, PTAT-1 and Havfrue: the source gives only state or country, not the landing point'},
-  {es: 'Retirada de cables de fibra: solo consta la de TAT-8 (2002); Gemini y Columbus III se omiten (retirados, año sin fuente)',
-    en: 'Fibre cable retirements: only TAT-8 (2002) is sourced; Gemini and Columbus III are left out (retired, year unsourced)'},
+  {es: 'Retirada de cables de fibra: solo constan TAT-8 (2002) y SEA-ME-WE 3 (2024); Gemini y Columbus III se omiten (retirados, año sin fuente)',
+    en: 'Fibre cable retirements: only TAT-8 (2002) and SEA-ME-WE 3 (2024) are sourced; Gemini and Columbus III are left out (retired, year unsourced)'},
   {es: 'Telégrafo: solo 13 cables troncales; la red de miles de cables (1850–1950) y los cables telefónicos coaxiales (TAT-1 1956…) no se dibujan',
     en: 'Telegraph: only 13 trunk cables; the network of thousands of cables (1850–1950) and coaxial telephone cables (TAT-1 1956…) are not drawn'},
   {es: 'Trazado de todos los cables: esquemático (arco entre amarres); la ruta real por el fondo no tiene fuente libre', en: 'Every cable route is schematic (arc between landings); the real seabed route has no free source'},
-  {es: 'ARPANET 1974–1983: los mapas de BBN 1974–1977 existen pero no están digitalizados aquí; 1978–1983 sin fuente libre localizada',
-    en: 'ARPANET 1974–1983: BBN maps for 1974–1977 exist but are not digitised here; 1978–1983 no free source found'},
+  {es: 'ARPANET 1978–1983: sin mapa fechado de fuente libre; los nodos de 1977 siguen dibujados hasta 1990',
+    en: 'ARPANET 1978–1983: no dated map from a free source; the 1977 nodes stay drawn until 1990'},
   {es: 'Enlaces entre nodos ARPANET (líneas de 50 kbit/s): no se dibujan, solo los nodos', en: 'Links between ARPANET nodes (50 kbit/s lines): not drawn, only the nodes'},
   {es: 'Centros de datos y puntos de intercambio (IXP): sin fuente libre con fecha de apertura', en: 'Data centres and internet exchange points (IXPs): no free source with opening dates'},
 ];
@@ -211,14 +212,36 @@ const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
  * si no, la fuente sin el paréntesis y, si no es dominio público ni CC0, su licencia.
  */
-export const creditoDe = (c: EntradaCatalogo) => {
-  const literal = /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
+export const creditoDe = (c: EntradaCatalogo, idioma: 'es' | 'en' = 'es') => {
+  const en = idioma === 'en';
+  const licencia = (en ? c.licencia_en : undefined) ?? c.licencia ?? '';
+  const literal = en
+    ? (/(?:Credit|Attribution)[^«“"]*[«“"]([^»”"]+)[»”"]/.exec(c.notas_en ?? '')?.[1] ?? /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1])
+    : /(?:Crédito|Atribución):\s*«([^»]+)»/.exec(c.notas ?? '')?.[1];
   // Libre solo si nada de la mezcla pide atribución (ferro-abierta-mundo: CC0 de Wikidata, pero CC BY-SA de Wikipedia).
   const libre = /dominio público|cc0|public domain/i.test(c.licencia ?? '') && !/\bBY\b/.test(c.licencia ?? '');
   // El crédito literal lleva la licencia si no la nombra ya (CC BY pide citarla).
-  if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${c.licencia}`;
-  const fuente = c.fuente.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-  return libre ? fuente : `${fuente}, ${c.licencia}`;
+  if (literal) return libre || /\bCC\b|licen/i.test(literal) ? literal.trim() : `${literal.trim()}, ${licencia}`;
+  const fuente = ((en ? c.fuente_en : undefined) ?? c.fuente).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return libre ? fuente : `${fuente}, ${licencia}`;
+};
+
+/**
+ * Línea de fuente en el idioma del vídeo: cada crédito de capa guardado en español se cambia por el suyo en inglés
+ * (el de la capa, o el del catálogo para proyectos guardados antes de `credito_en`).
+ */
+export const fuenteDeCapasEn = (fuente: string, elementos: readonly {tipo: string; capa?: string; credito?: string; credito_en?: string}[]) => {
+  const pares = new Map<string, string>();
+  for (const e of elementos) {
+    if (e.tipo !== 'capa' || !e.credito) continue;
+    const c = e.capa ? entradaDe(e.capa) : undefined;
+    const enT = e.credito_en ?? (c ? creditoDe(c, 'en') : undefined);
+    if (enT && enT !== e.credito) pares.set(e.credito.trim(), enT.trim());
+  }
+  // Créditos enteros, el más largo antes (varios llevan « · » dentro: «UKDS ReShare 852991 · NRM/SMG, CC BY 4.0»).
+  let r = fuente;
+  for (const [es, enT] of [...pares].sort((a, b) => b[0].length - a[0].length)) r = r.split(es).join(enT);
+  return r;
 };
 
 /**

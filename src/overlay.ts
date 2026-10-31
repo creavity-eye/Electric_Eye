@@ -7,7 +7,7 @@ import {contornosPaises, imagenCargada} from './capas';
 import {paletaDe} from './estilos';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
-import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe} from './tematicas';
+import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe, fuenteDeCapasEn} from './tematicas';
 import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
@@ -452,7 +452,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   p = conCreditosEpocas(p);
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
   const fuenteOriginal = p.fuente ?? '';
-  if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(p.fuente) : fuenteEnEspanol(p.fuente)};
+  if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : fuenteEnEspanol(p.fuente)};
   const pal = paletaDe(p.estilo, p.preset);
   altoLienzo = h;
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
