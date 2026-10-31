@@ -722,7 +722,9 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     // The viewer is kept while another mode of the tab is shown (src/anatomia.ts): keep the loop alive, draw nothing,
     // and pick up again (with a fresh size) when it is put back.
     requestAnimationFrame(bucle);
-    if (!raiz.isConnected) {
+    // Off screen (another mode, or another tab of the app: the layer is hidden but stays in the page) nothing is drawn,
+    // so a hidden viewer never keeps the GPU busy (with software WebGL every frame costs the whole page). Never while recording.
+    if (!raiz.isConnected || (!guion && (document.hidden || raiz.getClientRects().length === 0))) {
       fuera = true;
       return;
     }
