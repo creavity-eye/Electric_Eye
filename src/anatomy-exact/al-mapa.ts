@@ -4,6 +4,7 @@
 import {encuadre} from '../../servidor/cadenas.mjs';
 import {FERROCARRILES_HISTORICOS} from '../ferrocarriles-historicos';
 import {normalizar, type Proyecto} from '../proyecto';
+import {idiomaActual} from '../i18n';
 import {cargarCatalogo, creditoDe, sumarCredito, type EntradaCatalogo} from '../tematicas';
 
 /** Railway layers of each country, in the order they are tried (src: public/data/tematicas/catalogo.json). */
@@ -67,11 +68,13 @@ export const proyectoAlMapa = async (clave: string): Promise<Proyecto | null> =>
   const credito = creditoDe(capa);
   const base = normalizar({});
   return normalizar({
-    nombre: `${pieza.nombre_en} · railways in ${anio}`,
+    nombre: idiomaActual() === 'en' ? `${pieza.nombre_en} · railways in ${anio}` : `${pieza.nombre} · ferrocarriles en ${anio}`,
     anioFerro: {anio},
+    // The video speaks the interface language (legend «Railways in 1855», English credits).
+    opciones: {...base.opciones, idioma: idiomaActual() === 'en' ? 'en' : 'es'},
     fuente: sumarCredito(base.fuente, credito),
     camara: [{id: 'k-mapa', t: 0, centro: vista.centro as [number, number], zoom: vista.zoom, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}],
-    elementos: [{id: 'capa-ferro', tipo: 'capa', nombre: capa.nombre, capa: capa.id, color: '', opacidad: 1, revela: 2, direccion: 90, estilo: {}, credito, credito_en: creditoDe(capa, 'en'),
+    elementos: [{id: 'capa-ferro', tipo: 'capa', nombre: idiomaActual() === 'en' ? (capa as EntradaCatalogo & {nombre_en?: string}).nombre_en ?? capa.nombre : capa.nombre, capa: capa.id, color: '', opacidad: 1, revela: 2, direccion: 90, estilo: {}, credito, credito_en: creditoDe(capa, 'en'),
       desde: 0, hasta: null, fundido: 0.6}],
   } as Partial<Proyecto>);
 };
