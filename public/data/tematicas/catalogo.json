@@ -560,6 +560,26 @@
     "grupo": "ferrocarriles-1800-2000",
     "tipo": "lineas",
     "campos": {
+      "anio": "anio",
+      "fin": "fin"
+    },
+    "id": "ferro-canada",
+    "nombre": "Canadá: red 1836–1990",
+    "nombre_en": "Canada: network 1836–1990",
+    "archivo": "data/ferrocarriles/1800-2000/canada-1836-1990.geojson",
+    "fuente": "Cartography Office, Dept. of Geography, University of Toronto · Historical Canadian Railroads (Borealis)",
+    "fuente_en": "Cartography Office, Dept. of Geography, University of Toronto · Historical Canadian Railroads (Borealis)",
+    "licencia": "CC BY-NC-SA 4.0 · Licencia no comercial (NC)",
+    "licencia_en": "CC BY-NC-SA 4.0 · Non-commercial licence (NC)",
+    "url": "https://doi.org/10.5683/SP2/UCCFVQ",
+    "notas": "1418 grupos de tramos de 284 compañías: año de construcción de cada tramo; los abandonados desaparecen en su año de abandono. LICENCIA NO COMERCIAL (CC BY-NC-SA 4.0): no usar en vídeos con fines comerciales sin permiso de la U. de Toronto; lo derivado se comparte con la misma licencia. Crédito: «Historical Canadian Railroads, U. of Toronto, doi:10.5683/SP2/UCCFVQ, CC BY-NC-SA 4.0»",
+    "notas_en": "1418 groups of sections from 284 companies: construction year of each section; abandoned ones disappear in their abandonment year. NON-COMMERCIAL LICENCE (CC BY-NC-SA 4.0): do not use in commercial videos without the University of Toronto's permission; derivatives must be shared under the same licence. Credit: «Historical Canadian Railroads, U. of Toronto, doi:10.5683/SP2/UCCFVQ, CC BY-NC-SA 4.0»",
+    "subgrupo": "exactas"
+  },
+  {
+    "grupo": "ferrocarriles-1800-2000",
+    "tipo": "lineas",
+    "campos": {
       "anio": "anio"
     },
     "id": "ferro-alta-velocidad",

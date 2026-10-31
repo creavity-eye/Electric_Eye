@@ -55,7 +55,7 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
-  'ferro-abierta-mundo': '#8B2E2E',
+  'ferro-abierta-mundo': '#8B2E2E', 'ferro-canada': '#A3243B',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
   'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
@@ -79,7 +79,6 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
   {es: 'México y Egipto: Wikidata solo enlaza metros y trenes ligeros; faltan México–Veracruz y Alejandría–El Cairo (año sin verificar)',
     en: 'Mexico and Egypt: Wikidata links only metros and light rail; missing Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
   {es: 'China: ningún SIG libre fechado localizado', en: 'China: no free dated GIS found'},
-  {es: 'Canadá: hay SIG fechado (U. de Toronto) pero no comercial; no se usa', en: 'Canada: a dated GIS exists (U. of Toronto) but is non-commercial; not used'},
   {es: 'Resto de América Latina y África, y Australia: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa, and Australia: no free dated GIS with routes'},
 ];
 // ── Internet 1850–2026 (mismo patrón: capas con un año común, `p.anioInternet`) ─────────────────────────────────────
