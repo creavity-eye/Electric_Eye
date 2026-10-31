@@ -65,7 +65,7 @@ export const NOMBRES_ES: Record<string, string> = {
 };
 const es = () => idiomaActual() === 'es';
 const tx = (k: keyof typeof UI) => UI[k][es() ? 1 : 0];
-const nom = (k: string) => (es() ? NOMBRES_ES[k] ?? CONJUNTOS_ES[k] ?? k : k);
+const nom = (k: string): string => (!es() ? k : k.includes(' · ') ? k.split(' · ').map(nom).join(' · ') : NOMBRES_ES[k] ?? CONJUNTOS_ES[k] ?? k);
 
 /** Names a part of a non-railway piece by its shape and place in the object (local frame of the piece, Z up). */
 const nombreGenerico = (tipo: string, p: THREE.Box3, o: THREE.Box3): [string, string] => {
@@ -146,6 +146,15 @@ export const construirDespiece = (pz: Pieza3d) => {
     const [a, n] = nombreGenerico(pz.tipo, caja(m), total);
     m.userData.conjunto = a;
     m.userData.parte = n;
+  }
+  // A stacked vehicle names its stages (src/modelos-nuevos.ts pilaStarship): «stage · part group»; both stages fly on
+  // Raptor engines (Wikipedia, «SpaceX Starship»).
+  for (const m of sueltas) {
+    let o: THREE.Object3D | null = m;
+    while (o && !o.userData.etapa) o = o.parent;
+    if (!o) continue;
+    const a = m.userData.conjunto === 'engines' ? 'Raptor engines' : m.userData.conjunto;
+    m.userData.conjunto = `${o.userData.etapa} · ${a}`;
   }
   return g;
 };
@@ -511,9 +520,19 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     guion = {cuadro: 0, ultimo: 0, rec, pista: flujo.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack};
   });
 
+  let fuera = false;
   const bucle = (ahora: number) => {
-    if (!raiz.isConnected) return;
+    // The viewer is kept while another mode of the tab is shown (src/anatomia.ts): keep the loop alive, draw nothing,
+    // and pick up again (with a fresh size) when it is put back.
     requestAnimationFrame(bucle);
+    if (!raiz.isConnected) {
+      fuera = true;
+      return;
+    }
+    if (fuera) {
+      fuera = false;
+      tam();
+    }
     if (anim) {
       const x = Math.min(1, (ahora - anim.t0) / 1400);
       ponerApart(anim.de + (anim.a - anim.de) * x);
