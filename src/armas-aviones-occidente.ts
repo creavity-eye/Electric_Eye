@@ -11,7 +11,7 @@
 // color de vértice y escarapelas pequeñas pegadas sobre la superficie (rayos contra la propia pieza). `crear(pais)`
 // cambia solo el esquema de pintura y las insignias.
 import * as THREE from 'three';
-import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {toCreasedNormals} from './fusion3d';
 import {REALES} from './modelos-reales';
 
 export type Arma = {

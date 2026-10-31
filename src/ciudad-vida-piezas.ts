@@ -8,7 +8,7 @@
 //   · barcos: bateau-mouche (≈ 30 × 6 m, el de los Bateaux Parisiens/Mouches: casco oscuro y cabina acristalada larga),
 //     péniche de gálibo Freycinet (38,5 × 5,05 m, la medida de las esclusas francesas desde 1879) y lancha (6 × 2,2 m).
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './fusion3d';
 import {geometriaCocheSimple, KIT_URBANO} from './kit-urbano';
 
 /** Geometría no indexada con solo posición, normal y color (lo que piden mergeGeometries y los materiales de aquí). */
