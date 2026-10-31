@@ -258,6 +258,7 @@ export const CONJUNTOS_ES: Record<string, string> = {
   'Display outputs and bracket': 'Salidas de vídeo y escuadra', 'Vapour chamber and fins': 'Cámara de vapor y aletas', 'Shroud and fans': 'Carcasa y ventiladores',
   Backplate: 'Placa trasera', Head: 'Cabeza', Neck: 'Cuello', 'Torso and battery': 'Torso y batería', Arms: 'Brazos', Hands: 'Manos', Hips: 'Cadera',
   Legs: 'Piernas', Feet: 'Pies', Actuators: 'Actuadores',
+  'Super Heavy booster': 'Propulsor Super Heavy', 'Starship spacecraft': 'Nave Starship', 'Raptor engines': 'motores Raptor',
 };
 /** Assembly of a recorded part when it has no `parte()`: same rule as assemblyOf in src/anatomy-exact/figura.mjs. */
 const CTX_CONJUNTO: Record<string, string> = {tender: 'Tender', chimney: 'Chimney', 'buffer beam': 'Buffer beam', bogie: 'Bogies', wheelset: 'Bogies',

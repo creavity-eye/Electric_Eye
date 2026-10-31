@@ -38,7 +38,7 @@ const en = () => idiomaActual() === 'en';
 const L = (ing: string, es: string) => (en() ? ing : es);
 /** Spanish names of the assemblies (the builder names them in English). */
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const nombreConjunto = (id: string) => mayuscula(en() ? id : CONJUNTOS_ES[id] ?? NOMBRES_ES[id] ?? id);
+const nombreConjunto = (id: string) => mayuscula(en() ? id : id.split(' · ').map((x) => CONJUNTOS_ES[x] ?? NOMBRES_ES[x] ?? x).join(' · '));
 
 const cache = new Map<string, Figure>();
 const figuraDe = (clave: string) => {
