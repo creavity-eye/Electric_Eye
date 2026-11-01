@@ -1,41 +1,505 @@
-// Pestaña «Anatomía»: figuras de despiece interactivas de la skill Anatomy (MIT, wheresryan22/anatomy), servidas
-// desde public/anatomia/. El usuario elige objeto y estilo gráfico (src/anatomia-estilos.ts); el estilo se inyecta
-// en la figura (mismo origen) sobrescribiendo sus variables --anatomy-*. Pasar el ratón o tocar la figura la despieza.
+// Pestaña «Objetos»: un único panel organizado POR OBJETO, no por tecnología.
+//   · Izquierda: biblioteca por tema (src/objetos-biblioteca.ts) con búsqueda, miniatura, recuento por tema y las vistas
+//     que admite cada objeto. Arriba, los destacados; aparte, los «Ejemplos del kit Anatomy» (figuras de demostración).
+//   · Centro: un solo visor con selector de vista (solo las que tiene el objeto): «3D» (src/objetos3d.ts: órbita, rayos X)
+//     e «Ilustración (Anatomía exacta)» (src/anatomy-exact/vista.ts), con la misma barra de acciones en orden fijo:
+//     Despiezar ↔ Montar · Rayos X · Aislar conjunto · Estilo · Formato · Grabar vídeo (lo que no aplica sigue visible,
+//     desactivado y con su motivo).
+//   · Derecha (debajo en pantallas estrechas): qué es, medidas reales, fuentes y licencia, y la lista de CONJUNTOS como
+//     forma principal de diseccionar el objeto (pulsar uno lo ilumina; «Aislar conjunto» deja solo ese).
 import './anatomia.css';
+import * as THREE from 'three';
 import {ESTILOS, cssDe} from './anatomia-estilos';
 import {idiomaActual} from './i18n';
-import {montarVisor3d} from './objetos3d';
+import {montarVisor3d, type Visor3d} from './objetos3d';
+import {construirBiblioteca, contarTemas, DESTACADOS, KIT, TEMAS, type Doble, type ObjetoBib} from './objetos-biblioteca';
+import {crearPiezaDetalle} from './modelos3d';
 import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
+import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import type {Proyecto} from './proyecto';
+import type {FiguraExacta} from './anatomy-exact/vista';
 
-type Doble = {es: string; en: string};
-const OBJETOS: {id: string; nombre: Doble; nota: Doble}[] = [
-  {id: 'raptor-engine', nombre: {es: 'Motor Raptor 2 (Starship)', en: 'Raptor 2 engine (Starship)'}, nota: {es: 'Despiece en 11 conjuntos y encendido', en: '11-assembly breakdown and firing'}},
-  {id: 'desk-computer', nombre: {es: 'Ordenador de sobremesa', en: 'Desk computer'}, nota: {es: 'Interactivo: escribe en él', en: 'Interactive: type on it'}},
-  {id: 'arcade-cabinet', nombre: {es: 'Máquina arcade', en: 'Arcade cabinet'}, nota: {es: 'Interactivo, sin despiece', en: 'Interactive, no breakdown'}},
-  {id: 'ripple-tank', nombre: {es: 'Cubeta de ondas', en: 'Ripple tank'}, nota: {es: 'Ondas, agua y luz (WebGL)', en: 'Waves, water and light (WebGL)'}},
-  {id: 'dial-indicator', nombre: {es: 'Reloj comparador', en: 'Dial indicator'}, nota: {es: 'Interactivo: mueve el carro', en: 'Interactive: slide the carriage'}},
-  {id: 'push-button', nombre: {es: 'Pulsador', en: 'Push button'}, nota: {es: 'Interactivo: púlsalo', en: 'Interactive: press it'}},
-];
+type Vista = '3d' | 'exacta' | 'kit';
 const en = () => idiomaActual() === 'en';
 const T = (d: Doble) => (en() ? d.en : d.es);
+const L = (ing: string, es: string) => (en() ? ing : es);
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', texto = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (texto) n.textContent = texto;
+  return n;
+};
+const fmt = (m: number) => (m < 1 ? `${(m * 1000).toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 1})} mm` : `${m.toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 2})} m`);
+const giro = (texto: string) => {
+  const w = el('p', 'od-espera');
+  w.setAttribute('role', 'status');
+  const g = el('span', 'ana-giro');
+  g.setAttribute('aria-hidden', 'true');
+  w.append(g, texto);
+  return w;
+};
+
+// ── Thumbnails: each object drawn once, small, by its own renderer, only when its row is on screen ──
+const miniaturas = (() => {
+  const cache = new Map<string, string>();
+  const cola: {clave: string; img: HTMLElement}[] = [];
+  let r: THREE.WebGLRenderer | null = null;
+  let escena: THREE.Scene;
+  let cam: THREE.PerspectiveCamera;
+  let ocupado = false;
+  const preparar = () => {
+    r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+    r.setSize(120, 80, false);
+    escena = new THREE.Scene();
+    escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 2.6));
+    const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+    sol.position.set(4, 8, 6);
+    escena.add(sol);
+    cam = new THREE.PerspectiveCamera(30, 1.5, 0.01, 1000);
+  };
+  const poner = (img: HTMLElement, url: string) => {
+    img.style.backgroundImage = `url(${url})`;
+    img.classList.add('lista');
+  };
+  const dibujar = (clave: string) => {
+    if (!r) preparar();
+    const g = crearPiezaDetalle(clave);
+    if (!g) return '';
+    g.rotation.x = -Math.PI / 2;
+    escena.add(g);
+    g.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(g);
+    const c = caja.getCenter(new THREE.Vector3());
+    const rad = caja.getSize(new THREE.Vector3()).length() / 2 || 1;
+    const d = (rad * 1.1) / Math.tan(THREE.MathUtils.degToRad(15));
+    cam.position.copy(c).add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(d));
+    cam.near = d / 50;
+    cam.far = d * 4;
+    cam.lookAt(c);
+    cam.updateProjectionMatrix();
+    r!.render(escena, cam);
+    const url = r!.domElement.toDataURL('image/png');
+    escena.remove(g);
+    g.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+    return url;
+  };
+  const siguiente = () => {
+    if (ocupado) return;
+    const t = cola.shift();
+    if (!t) return;
+    ocupado = true;
+    const idle = (window as {requestIdleCallback?: (f: () => void, o?: {timeout: number}) => number}).requestIdleCallback;
+    (idle ? (f: () => void) => idle(f, {timeout: 400}) : (f: () => void) => setTimeout(f, 16))(() => {
+      if (!cache.has(t.clave) && t.img.isConnected) {
+        try {
+          cache.set(t.clave, dibujar(t.clave));
+        } catch {
+          cache.set(t.clave, '');
+        }
+      }
+      const u = cache.get(t.clave);
+      if (u) poner(t.img, u);
+      ocupado = false;
+      siguiente();
+    });
+  };
+  const obs = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      const img = e.target as HTMLElement;
+      obs.unobserve(img);
+      cola.push({clave: img.dataset.clave!, img});
+    }
+    siguiente();
+  });
+  return {
+    vigilar: (img: HTMLElement) => {
+      const u = cache.get(img.dataset.clave!);
+      if (u) poner(img, u);
+      else if (!cache.has(img.dataset.clave!)) obs.observe(img);
+    },
+  };
+})();
 
 export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} = {}) => {
   const capa = document.getElementById('anatomia');
   if (!capa) return;
   capa.dataset.noTraducir = '';
-  // Keys typed here (search boxes, the figure's arrows) reach their controls, but never the editor's shortcuts below.
+  // Keys typed here (search box, the figure's arrows) reach their controls, never the editor's shortcuts.
   capa.addEventListener('keydown', (e) => e.stopPropagation());
-  let objeto = OBJETOS[0].id;
-  let estilo = 'original';
-  let modo: '3d' | 'exact' | 'anatomy' = '3d';
-  let exacta = 'loco-rocket-1829';
-  let limpiarExacta: (() => void) | null = null;
   let montado = false;
-  // The 3D viewer is built once and kept across repaints (language change, mode switch): it keeps its piece and state.
-  let visor: HTMLDivElement | null = null;
+  let biblioteca: ObjetoBib[] = [];
+  let exactas: string[] = [];
+  let vistaMod: typeof import('./anatomy-exact/vista') | null = null;
+  let sel = 'loco-rocket-1829';
+  let vista: Vista = '3d';
+  let consulta = '';
+  let aislar = false;
+  let estiloKit = 'original';
+  const abiertos = new Set<string>(['destacados']);
+  // The 3D viewer is built once and kept (it keeps its piece and state across repaints and view switches).
+  let visorEl: HTMLDivElement | null = null;
+  let visor: Visor3d | null = null;
+  let figura: FiguraExacta | null = null;
+  let pintarFicha: () => void = () => {};
+  let refrescarBarra: () => void = () => {};
 
-  const aplicarEstilo = (marco: HTMLIFrameElement) => {
+  const objeto = () => biblioteca.find((x) => x.clave === sel);
+  const vistasDe = (ob: ObjetoBib): Vista[] => [...(ob.vistas.d3 ? ['3d' as const] : []), ...(ob.vistas.exacta ? ['exacta' as const] : []), ...(ob.vistas.kit ? ['kit' as const] : [])];
+  const NOMBRE_VISTA: Record<Vista, Doble> = {'3d': {es: '3D', en: '3D'}, exacta: {es: 'Ilustración (Anatomía exacta)', en: 'Illustration (Anatomy exact)'}, kit: {es: 'Figura del kit', en: 'Kit figure'}};
+  const elegidoAhora = () => (vista === '3d' ? visor?.conjunto() ?? null : vista === 'exacta' ? figura?.elegido() ?? null : null);
+  const alCambiarVisor = () => {
+    pintarFicha();
+    refrescarBarra();
+  };
+
+  // ── Library ──
+  const pintarBiblioteca = (lib: HTMLElement) => {
+    lib.replaceChildren();
+    const h = el('h2', 'od-titulo', L('Objects', 'Objetos'));
+    h.id = 'od-titulo';
+    const intro = el('p', 'od-intro', L('Pick an object to take it apart, isolate its assemblies and record it.', 'Elige un objeto para despiezarlo, aislar sus conjuntos y grabarlo.'));
+    const lab = el('label', 'od-buscar');
+    const q = el('input');
+    q.type = 'search';
+    q.autocomplete = 'off';
+    q.value = consulta;
+    q.placeholder = 'Abrams, PWR, Rocket, 1830…';
+    lab.append(el('span', 'od-etq', L('Search objects', 'Buscar objetos')), q);
+    const resumen = el('p', 'od-resumen');
+    resumen.setAttribute('role', 'status');
+    const lista = el('nav', 'od-temas');
+    lista.setAttribute('aria-label', L('Object library by theme', 'Biblioteca de objetos por tema'));
+    const leyenda = el('p', 'od-leyenda');
+    leyenda.append(el('span', 'od-ins od-ins-3d', '3D'), L(' take apart, X-ray, record · ', ' despiece, rayos X, grabar · '), el('span', 'od-ins od-ins-ex', L('Illustration', 'Ilustración')), L(' Anatomy exact figure', ' figura Anatomía exacta'));
+    lib.append(h, intro, lab, resumen, leyenda, lista);
+    if (!biblioteca.length) {
+      lista.append(giro(L('Loading the library…', 'Cargando la biblioteca…')));
+      return;
+    }
+    const n = contarTemas(biblioteca);
+    const fila = (ob: ObjetoBib) => {
+      const b = el('button', 'od-item');
+      b.type = 'button';
+      b.dataset.clave = ob.clave;
+      b.tabIndex = -1;
+      b.setAttribute('aria-current', String(ob.clave === sel));
+      const img = el('span', `od-mini od-mini-${ob.tema}`);
+      img.setAttribute('aria-hidden', 'true');
+      img.dataset.clave = ob.clave;
+      const txt = el('span', 'od-item-txt');
+      const insignias = el('span', 'od-insignias');
+      if (ob.vistas.d3) insignias.append(el('span', 'od-ins od-ins-3d', '3D'));
+      if (ob.vistas.exacta) insignias.append(el('span', 'od-ins od-ins-ex', L('Illustration', 'Ilustración')));
+      if (ob.vistas.kit) insignias.append(el('span', 'od-ins od-ins-kit', L('Kit figure', 'Figura del kit')));
+      txt.append(el('span', 'od-item-nombre', T(ob.nombre)), insignias);
+      b.append(img, txt);
+      if (ob.vistas.d3) miniaturas.vigilar(img);
+      b.addEventListener('click', () => elegirObjeto(ob.clave));
+      return b;
+    };
+    const palabras = consulta.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const casa = (ob: ObjetoBib) => palabras.every((p) => ob.busca.includes(p));
+    let total = 0;
+    // Roving focus: one row in the tab order; arrows move between rows, Home/End to the ends.
+    const rovingInicial = () => {
+      const filas = [...lista.querySelectorAll<HTMLButtonElement>('.od-item')];
+      if (filas.length && !filas.some((f) => f.tabIndex === 0)) (filas.find((f) => f.getAttribute('aria-current') === 'true') ?? filas[0]).tabIndex = 0;
+    };
+    for (const t of TEMAS) {
+      const obs = t.id === 'destacados' ? DESTACADOS.map((k) => biblioteca.find((x) => x.clave === k)).filter((x): x is ObjetoBib => !!x) : biblioteca.filter((x) => x.tema === t.id);
+      const vis = obs.filter(casa);
+      if (!vis.length) continue;
+      if (t.id !== 'destacados') total += vis.length;
+      const d = el('details', `od-tema od-tema-${t.id}`);
+      d.open = palabras.length > 0 || abiertos.has(t.id);
+      const s = el('summary');
+      const c = el('span', 'od-tema-n', palabras.length ? `${vis.length}/${n[t.id]}` : String(n[t.id]));
+      s.append(el('span', 'od-tema-nombre', T(t.nombre)), c);
+      s.setAttribute('aria-label', `${T(t.nombre)}, ${palabras.length ? L(`${vis.length} of ${n[t.id]} objects`, `${vis.length} de ${n[t.id]} objetos`) : L(`${n[t.id]} objects`, `${n[t.id]} objetos`)}`);
+      d.append(s);
+      if (t.id === 'kit') d.append(el('p', 'od-tema-nota', L('Demo figures that ship with the Anatomy kit (MIT); not part of our catalogue.', 'Figuras de demostración que trae el kit Anatomy (MIT); no son de nuestro catálogo.')));
+      const cont = el('div', 'od-items');
+      cont.setAttribute('role', 'list');
+      d.append(cont);
+      // Rows are built when the theme is opened (500+ objects: only what is shown is built).
+      const llenar = () => {
+        d.dataset.lleno = '1';
+        let sub = '';
+        for (const ob of vis) {
+          const s2 = ob.sub && t.id !== 'destacados' ? T(ob.sub) : '';
+          if (s2 && s2 !== sub) {
+            sub = s2;
+            cont.append(el('h3', 'od-sub', s2));
+          }
+          const li = el('div');
+          li.setAttribute('role', 'listitem');
+          li.append(fila(ob));
+          cont.append(li);
+        }
+        rovingInicial();
+      };
+      d.addEventListener('toggle', () => {
+        if (d.open) abiertos.add(t.id);
+        else if (!palabras.length) abiertos.delete(t.id);
+        if (d.open && !d.dataset.lleno) llenar();
+      });
+      if (d.open) llenar();
+      lista.append(d);
+    }
+    resumen.textContent = palabras.length
+      ? total ? L(`${total} objects match`, `${total} objetos coinciden`) : ''
+      : L(`${biblioteca.length} objects in ${TEMAS.length - 1} themes`, `${biblioteca.length} objetos en ${TEMAS.length - 1} temas`);
+    if (palabras.length && !total) {
+      const v = el('div', 'od-vacio');
+      v.append(el('p', '', L(`Nothing matches «${consulta.trim()}». Try another word: tank, reactor, locomotive…`, `Nada coincide con «${consulta.trim()}». Prueba otra palabra: tanque, reactor, locomotora…`)));
+      const b = el('button', 'od-btn', L('Clear search', 'Borrar la búsqueda'));
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        consulta = '';
+        pintarBiblioteca(lib);
+        (lib.querySelector('input[type=search]') as HTMLInputElement | null)?.focus();
+      });
+      v.append(b);
+      lista.append(v);
+    }
+    lista.addEventListener('keydown', (e) => {
+      const filas = [...lista.querySelectorAll<HTMLButtonElement>('.od-item')].filter((f) => f.offsetParent);
+      const i = filas.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? filas.length - 1 : -2;
+      if (j === -2) return;
+      e.preventDefault();
+      const f = filas[Math.max(0, Math.min(filas.length - 1, j))];
+      for (const x of filas) x.tabIndex = -1;
+      f.tabIndex = 0;
+      f.focus();
+    });
+    let tq = 0;
+    q.addEventListener('input', () => {
+      clearTimeout(tq);
+      tq = window.setTimeout(() => {
+        consulta = q.value;
+        const pos = q.selectionStart;
+        pintarBiblioteca(lib);
+        const nq = lib.querySelector('input[type=search]') as HTMLInputElement;
+        nq.focus();
+        nq.setSelectionRange(pos, pos);
+      }, 160);
+    });
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const f = lista.querySelector<HTMLButtonElement>('.od-item');
+        if (!f) return;
+        for (const x of lista.querySelectorAll<HTMLButtonElement>('.od-item')) x.tabIndex = -1;
+        f.tabIndex = 0;
+        f.focus();
+      } else if (e.key === 'Enter') lista.querySelector<HTMLButtonElement>('.od-item')?.click();
+    });
+  };
+
+  const elegirObjeto = (clave: string) => {
+    if (visor?.grabando()) return;
+    const ob = biblioteca.find((x) => x.clave === clave);
+    if (!ob) return;
+    sel = clave;
+    abiertos.add(ob.tema);
+    const vs = vistasDe(ob);
+    if (!vs.includes(vista)) vista = vs[0];
+    aislar = false;
+    for (const b of capa.querySelectorAll<HTMLElement>('.od-item')) b.setAttribute('aria-current', String(b.dataset.clave === clave));
+    pintarCentro();
+    if (matchMedia('(max-width: 820px)').matches) centro.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+
+  // ── Centre: name, view switcher, action bar, stage ──
+  const centro = el('section', 'od-centro');
+  const ficha = el('aside', 'od-ficha');
+  const pintarCentro = () => {
+    figura?.();
+    figura = null;
+    centro.replaceChildren();
+    const ob = objeto();
+    if (!ob) {
+      centro.append(giro(L('Loading…', 'Cargando…')));
+      ficha.replaceChildren();
+      return;
+    }
+    centro.setAttribute('aria-label', T(ob.nombre));
+    const cab = el('div', 'od-cab');
+    const vistas = el('div', 'od-vistas');
+    vistas.setAttribute('role', 'group');
+    vistas.setAttribute('aria-label', L('View', 'Vista'));
+    for (const v of vistasDe(ob)) {
+      const b = el('button', '', T(NOMBRE_VISTA[v]));
+      b.type = 'button';
+      b.dataset.vista = v;
+      b.setAttribute('aria-pressed', String(v === vista));
+      b.addEventListener('click', () => {
+        if (v === vista || visor?.grabando()) return;
+        vista = v;
+        aislar = false;
+        visor?.aislar(false);
+        pintarCentro();
+        (centro.querySelector(`.od-vistas [data-vista="${v}"]`) as HTMLElement | null)?.focus();
+      });
+      vistas.append(b);
+    }
+    cab.append(el('h2', 'od-nombre', T(ob.nombre)), vistas);
+    const barra = el('div', 'od-acciones');
+    barra.setAttribute('role', 'toolbar');
+    barra.setAttribute('aria-label', L('Actions', 'Acciones'));
+    const pie = el('div', 'od-pie');
+    const escenario = el('div', 'od-escenario');
+    centro.append(cab, barra, pie, escenario);
+
+    if (vista === '3d') {
+      if (!visorEl) {
+        visorEl = el('div', 'obj-visor');
+        escenario.append(visorEl);
+        visor = montarVisor3d(visorEl, true);
+        visor.alCambiar(alCambiarVisor);
+      } else escenario.append(visorEl);
+      if (visor!.clave() !== ob.clave) {
+        const w = giro(L('Building the object…', 'Construyendo el objeto…'));
+        w.classList.add('od-cargando');
+        escenario.append(w);
+        setTimeout(() => {
+          if (objeto()?.clave === ob.clave) visor!.cargar(ob.clave);
+          visor!.aislar(false);
+          w.remove();
+          alCambiarVisor();
+        }, 30);
+      } else visor!.aislar(aislar);
+      pie.append(visor!.controles.progreso, visor!.controles.estado);
+    } else if (vista === 'exacta' && vistaMod && ob.exacta) {
+      const host = el('div', 'ax-host iso');
+      host.dataset.theme = 'light';
+      const w = giro(L('Drawing the figure…', 'Dibujando la figura…'));
+      w.className = 'ax-wait';
+      host.append(w);
+      escenario.append(host);
+      const clave = ob.exacta;
+      setTimeout(() => {
+        if (objeto()?.exacta !== clave || vista !== 'exacta' || !host.isConnected) return;
+        figura = vistaMod!.montarFiguraExacta(host, clave, exactas.indexOf(clave) + 1, o.abrirProyecto);
+        figura.alCambiar(alCambiarVisor);
+        alCambiarVisor();
+      }, 30);
+    } else if (vista === 'kit') {
+      const marco = el('iframe', 'ana-marco');
+      marco.title = L(`${T(ob.nombre)}: interactive figure`, `${T(ob.nombre)}: figura interactiva`);
+      marco.src = new URL(`anatomia/${ob.clave.slice(4)}.html`, document.baseURI).href;
+      marco.addEventListener('load', () => aplicarEstiloKit(marco));
+      escenario.append(marco);
+    }
+
+    // Action bar, always in this order. What a view cannot do stays visible, disabled, with the reason as tooltip.
+    const motivo = (b: HTMLElement, por: string) => {
+      b.setAttribute('aria-disabled', 'true');
+      b.title = por;
+      b.classList.add('od-no');
+    };
+    const boton = (texto: string, cls = '') => {
+      const b = el('button', `od-btn ${cls}`.trim(), texto);
+      b.type = 'button';
+      return b;
+    };
+    const grupo = (cls: string, ...h: HTMLElement[]) => {
+      const g = el('div', `od-grupo ${cls}`);
+      g.append(...h);
+      return g;
+    };
+    const soloKit = L('The kit figure takes itself apart: hover it or use its own keys.', 'La figura del kit se despieza sola: pasa el ratón o usa sus teclas.');
+    const solo3d = L('Only in the 3D view', 'Solo en la vista 3D');
+    let despiece: HTMLElement[];
+    let rayos: HTMLElement;
+    let estilo: HTMLElement;
+    let formato: HTMLElement;
+    let grabar: HTMLElement;
+    let aEx: HTMLButtonElement | null = null;
+    const c = visor?.controles;
+    if (vista === '3d' && c) {
+      despiece = [c.apart, c.desliz];
+      c.apart.classList.add('od-btn');
+      c.rayos.classList.add('od-btn');
+      c.estilo.classList.add('od-sel');
+      c.formato.classList.add('od-sel');
+      c.grabar.classList.add('od-btn', 'od-grabar');
+      [rayos, estilo, formato, grabar] = [c.rayos, c.estilo, c.formato, c.grabar];
+    } else {
+      aEx = boton(L('Take apart', 'Despiezar'));
+      aEx.setAttribute('aria-pressed', 'false');
+      if (vista === 'kit') motivo(aEx, soloKit);
+      else
+        aEx.addEventListener('click', () => {
+          if (figura) figura.ponerApart(!figura.apart());
+        });
+      despiece = [aEx];
+      rayos = boton(L('X-ray', 'Rayos X'));
+      motivo(rayos, solo3d);
+      const sEst = el('select', 'od-sel');
+      sEst.setAttribute('aria-label', L('Style', 'Estilo'));
+      sEst.title = L('Style', 'Estilo');
+      if (vista === 'kit') {
+        sEst.append(...ESTILOS.map((e) => new Option(T(e.nombre), e.id)));
+        sEst.value = estiloKit;
+        sEst.addEventListener('change', () => {
+          estiloKit = sEst.value;
+          const m = centro.querySelector('iframe') as HTMLIFrameElement | null;
+          if (m) aplicarEstiloKit(m);
+        });
+      } else {
+        sEst.append(new Option(L('Anatomy line', 'Línea Anatomy'), 'linea'));
+        sEst.disabled = true;
+        sEst.title = L('The illustration is always drawn in the Anatomy line', 'La ilustración se dibuja siempre en línea Anatomy');
+      }
+      estilo = sEst;
+      const sFor = el('select', 'od-sel');
+      sFor.append(new Option('16:9', '16x9'), new Option('9:16', '9x16'));
+      sFor.setAttribute('aria-label', L('Video format', 'Formato del vídeo'));
+      sFor.disabled = true;
+      sFor.title = L('Video format: only in the 3D view', 'Formato del vídeo: solo en la vista 3D');
+      formato = sFor;
+      grabar = boton(L('● Record video', '● Grabar vídeo'), 'od-grabar');
+      motivo(grabar, L('Recording works in the 3D view: switch to «3D» to record this object.', 'La grabación funciona en la vista 3D: cambia a «3D» para grabar este objeto.'));
+    }
+    const ais = boton(L('Isolate assembly', 'Aislar conjunto'));
+    ais.addEventListener('click', () => {
+      if (ais.getAttribute('aria-disabled') === 'true') return;
+      aislar = !aislar;
+      if (vista === '3d') visor?.aislar(aislar);
+      else figura?.aislar(aislar);
+      refrescarBarra();
+    });
+    barra.append(grupo('od-g-despiece', ...despiece), grupo('od-g-ver', rayos, ais), grupo('od-g-estilo', estilo, formato), grupo('od-g-video', grabar));
+    refrescarBarra = () => {
+      const elegido = elegidoAhora();
+      if (!elegido && aislar) aislar = false;
+      ais.setAttribute('aria-pressed', String(aislar));
+      ais.classList.remove('od-no');
+      ais.removeAttribute('aria-disabled');
+      ais.title = L('Show only the chosen assembly', 'Muestra solo el conjunto elegido');
+      if (vista === 'kit') motivo(ais, soloKit);
+      else if (!elegido) motivo(ais, L('Choose an assembly in the list first', 'Elige antes un conjunto de la lista'));
+      if (aEx && vista === 'exacta') {
+        const on = !!figura?.apart();
+        aEx.textContent = on ? L('Reassemble', 'Montar') : L('Take apart', 'Despiezar');
+        aEx.setAttribute('aria-pressed', String(on));
+        if (!figura) motivo(aEx, L('Drawing the figure…', 'Dibujando la figura…'));
+        else {
+          aEx.removeAttribute('aria-disabled');
+          aEx.classList.remove('od-no');
+          aEx.title = '';
+        }
+      }
+    };
+    refrescarBarra();
+    pintarFicha();
+  };
+
+  const aplicarEstiloKit = (marco: HTMLIFrameElement) => {
     const doc = marco.contentDocument;
     if (!doc?.head) return;
     let s = doc.getElementById('ee-estilo') as HTMLStyleElement | null;
@@ -44,228 +508,126 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       s.id = 'ee-estilo';
       doc.head.append(s);
     }
-    s.textContent = cssDe(ESTILOS.find((e) => e.id === estilo) ?? ESTILOS[0]);
+    s.textContent = cssDe(ESTILOS.find((e) => e.id === estiloKit) ?? ESTILOS[0]);
+  };
+
+  // ── Object panel: what it is, real size, assemblies (to dissect), sources ──
+  pintarFicha = () => {
+    const foco = document.activeElement instanceof HTMLElement && ficha.contains(document.activeElement) ? [...ficha.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement) : -1;
+    ficha.replaceChildren();
+    const ob = objeto();
+    if (!ob) return;
+    const p = ob.pieza;
+    const sec = (titulo: string) => {
+      const s = el('section', 'od-sec');
+      s.append(el('h3', 'od-sec-t', titulo));
+      ficha.append(s);
+      return s;
+    };
+    const tema = TEMAS.find((t) => t.id === ob.tema);
+    const que = sec(L('What it is', 'Qué es'));
+    if (tema) que.append(el('p', 'od-tema-chip', T(tema.nombre) + (ob.sub ? ` · ${T(ob.sub)}` : '')));
+    const kit = KIT.find((k) => `kit:${k.id}` === ob.clave);
+    const desc = kit ? T(kit.nota) : p ? (en() ? p.descripcion_en : p.descripcion) : '';
+    if (desc) que.append(el('p', 'od-desc', desc));
+    const tec = OBJETOS_TECNICOS[ob.clave];
+    const fer = FERROCARRILES_HISTORICOS[ob.clave];
+    const m = tec?.metros ?? fer?.metros ?? p?.metros;
+    if (m || fer?.periodo) {
+      const dl = el('dl', 'od-datos');
+      const dato = (k: string, v: string) => dl.append(el('dt', '', k), el('dd', '', v));
+      if (m) dato(L('Real size (L × W × H)', 'Medidas reales (largo × ancho × alto)'), m.map(fmt).join(' × '));
+      if (fer?.periodo) dato(L('In service', 'En servicio'), `${fer.periodo[0]}${fer.periodo[1] === 9999 ? L('–today', '–hoy') : fer.periodo[1] !== fer.periodo[0] ? `–${fer.periodo[1]}` : ''}`);
+      que.append(dl);
+    }
+
+    // Assemblies: the main way to dissect.
+    const de3d = vista === '3d' && visor && visor.clave() === ob.clave;
+    const cs = de3d ? visor!.conjuntos() : vista === 'exacta' && figura ? figura.conjuntos : [];
+    const total = de3d ? visor!.partes() : vista === 'exacta' && figura ? figura.partes : 0;
+    const elegido = elegidoAhora();
+    const sc = sec(L('Assemblies', 'Conjuntos'));
+    if (vista === 'kit') sc.append(el('p', 'od-desc', L('The kit figure carries its own breakdown: hover it to take it apart. Its labels are in English.', 'La figura del kit trae su propio despiece: pasa el ratón para despiezarla. Sus rótulos están en inglés.')));
+    else if (!cs.length) sc.append(giro(L('Reading the assemblies…', 'Leyendo los conjuntos…')));
+    else {
+      sc.append(el('p', 'od-cuenta', L(`${cs.length} assemblies · ${total} parts. Pick one to light it up; «Isolate assembly» leaves only that one.`, `${cs.length} conjuntos · ${total} piezas. Pulsa uno para iluminarlo; «Aislar conjunto» deja solo ese.`)));
+      const ul = el('div', 'od-conjuntos');
+      ul.setAttribute('role', 'group');
+      ul.setAttribute('aria-label', L('Assemblies', 'Conjuntos'));
+      for (const c of [null, ...cs]) {
+        const b = el('button', 'od-conj');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String((c?.id ?? null) === elegido));
+        b.append(el('span', 'od-conj-n', c ? c.nombre : L('All', 'Todos')), el('span', 'od-conj-c', String(c ? c.n : total)));
+        b.addEventListener('click', () => {
+          const id = c?.id ?? null;
+          if (id === null) aislar = false;
+          if (vista === '3d') {
+            visor?.elegirConjunto(id);
+            visor?.aislar(aislar);
+          } else {
+            figura?.elegir(id);
+            figura?.aislar(aislar);
+          }
+        });
+        ul.append(b);
+      }
+      sc.append(ul);
+    }
+
+    // Sources and licence.
+    const sf = sec(L('Sources', 'Fuentes'));
+    const enlace = (url: string, texto: string) => {
+      const a = el('a', '', texto);
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    };
+    const li = (...h: (Node | string)[]) => {
+      const x = el('p', 'od-fuente');
+      x.append(...h);
+      sf.append(x);
+    };
+    const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+    if (kit) li(L('Figure: ', 'Figura: '), enlace('https://github.com/wheresryan22/anatomy', 'Anatomy'), ' (MIT).');
+    else if (tec) {
+      li(en() ? tec.fuente_en : tec.fuente, '. ', enlace(tec.url_fuente, host(tec.url_fuente)));
+      li(en() ? tec.pie_en : tec.pie);
+    } else if (fer) {
+      // The railway measurement notes exist only in Spanish: in English only the links and the licence are shown.
+      if (!en()) li(fer.fuente);
+      li(L('Measurements: ', 'Medidas: '), enlace(fer.url_fuente, host(fer.url_fuente)));
+      li(L('Reference image: ', 'Imagen de referencia: '), enlace(fer.referencia.commons, 'Wikimedia Commons'), ` · ${fer.referencia.autor} · ${fer.referencia.licencia}`);
+    } else if (p?.fuente && !en()) li(p.fuente);
+    if (!sf.querySelector('.od-fuente'))
+      sf.append(el('p', 'od-desc', p?.fuente ? L('Source notes for this model are only in Spanish (switch to ES to read them).', 'Las notas de fuente de este modelo solo están en español.')
+        : L('The catalogue cites no source for this model; its size is the catalogue entry\'s.', 'El catálogo no cita fuente para este modelo; sus medidas son las de su ficha del catálogo.')));
+    if (foco >= 0) ficha.querySelectorAll('button')[foco]?.focus();
   };
 
   const pintar = () => {
-    limpiarExacta?.();
-    limpiarExacta = null;
     capa.replaceChildren();
-    const cont = document.createElement('div');
-    cont.className = 'ana-contenedor';
-    const lat = document.createElement('div');
-    lat.className = 'ana-lateral';
-    const h = document.createElement('h2');
-    h.textContent = en() ? 'Objects' : 'Objetos';
-    const modos = document.createElement('div');
-    modos.className = 'ana-modos';
-    modos.setAttribute('role', 'group');
-    modos.setAttribute('aria-label', en() ? 'Mode' : 'Modo');
-    for (const [m, txt] of [['3d', en() ? '3D catalogue' : 'Catálogo 3D'], ['exact', en() ? 'Anatomy exact' : 'Anatomía exacta'], ['anatomy', en() ? 'Anatomy figures' : 'Figuras Anatomy']] as const) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = txt;
-      b.dataset.modo = m;
-      b.setAttribute('aria-pressed', String(modo === m));
-      b.addEventListener('click', () => {
-        if (modo === m) return;
-        modo = m;
-        pintar();
-        (capa.querySelector(`[data-modo="${m}"]`) as HTMLElement | null)?.focus();
-      });
-      modos.append(b);
-    }
-    const p = document.createElement('p');
-    p.textContent = en() ? 'Take a real object apart, piece by piece, then pick the visual style.' : 'Despieza un objeto real pieza a pieza y elige su estilo gráfico.';
-    lat.append(h, modos, p);
-    if (modo === '3d') {
-      p.textContent = en()
-        ? 'Pick any object of the 3D catalogue, take it apart, X-ray it, click a part or an assembly to light it up and name it, then record the video.'
-        : 'Elige cualquier objeto del catálogo 3D, despiézalo, míralo en rayos X, pulsa una pieza o un conjunto para iluminarlo y ver su nombre, y graba el vídeo.';
-      const nuevo = !visor;
-      if (!visor) {
-        visor = document.createElement('div');
-        visor.className = 'obj-visor';
-      }
-      cont.append(lat, visor);
-      capa.append(cont);
-      if (nuevo) montarVisor3d(visor);
-      return;
-    }
-    if (modo === 'exact') {
-      p.textContent = en() ? 'Railway pieces, a PWR reactor vessel, an RTX 2080 graphics card, Tesla Optimus, Starship, the Abrams, the F-16 and an Arleigh Burke redrawn as true Anatomy figures: every primitive of the 3D model becomes a kit solid. Hover the figure to take it apart.'
-        : 'Piezas ferroviarias, la vasija de un reactor PWR, una tarjeta RTX 2080, Tesla Optimus, Starship, el Abrams, el F-16 y un Arleigh Burke redibujados como figuras Anatomy de verdad: cada primitiva del modelo 3D se convierte en un sólido del kit. Pasa el ratón por la figura para despiezarla.';
-      const host = document.createElement('div');
-      host.className = 'ax-host iso';
-      host.dataset.theme = 'light';
-      const lista = document.createElement('div');
-      lista.className = 'ana-grupo';
-      const et = document.createElement('span');
-      et.className = 'ana-etiqueta';
-      et.textContent = en() ? 'Piece' : 'Pieza';
-      const filtro = document.createElement('input');
-      filtro.type = 'search';
-      filtro.className = 'ana-filtro';
-      filtro.placeholder = en() ? 'Search: Rocket, 1830, Planet…' : 'Busca: Rocket, 1830, Planet…';
-      filtro.setAttribute('aria-label', en() ? 'Search pieces' : 'Buscar piezas');
-      const l = document.createElement('div');
-      l.className = 'ana-piezas';
-      l.setAttribute('role', 'group');
-      l.setAttribute('aria-label', et.textContent);
-      lista.append(et, filtro, l);
-      lat.append(lista);
-      cont.append(lat, host);
-      capa.append(cont);
-      void import('./anatomy-exact/vista').then(({PIEZAS_EXACTAS, PIEZAS_NO_EXACTAS, montarFiguraExacta, etiquetaExacta}) => {
-        const nota = document.createElement('p');
-        nota.className = 'ana-nota';
-        nota.textContent = en()
-          ? `${PIEZAS_EXACTAS.length} pieces. ${PIEZAS_NO_EXACTAS} more (arched viaducts, rock cutting, streamlined trains) are only in the 3D catalogue for now.`
-          : `${PIEZAS_EXACTAS.length} piezas. Otras ${PIEZAS_NO_EXACTAS} (viaductos de arcos, trinchera, trenes aerodinámicos) de momento solo están en el catálogo 3D.`;
-        if (PIEZAS_NO_EXACTAS) et.after(nota);
-        const dibujar = () => {
-          limpiarExacta?.();
-          host.replaceChildren();
-          const w = document.createElement('div');
-          w.className = 'ax-wait';
-          w.setAttribute('role', 'status');
-          const sp = document.createElement('span');
-          sp.className = 'ana-giro';
-          sp.setAttribute('aria-hidden', 'true');
-          w.append(sp, en() ? 'Drawing the figure…' : 'Dibujando la figura…');
-          host.append(w);
-          setTimeout(() => {
-            const n = PIEZAS_EXACTAS.indexOf(exacta) + 1;
-            limpiarExacta = montarFiguraExacta(host, exacta, n, o.abrirProyecto);
-          }, 30);
-        };
-        // Grouped by era (first year in service), each row with its year; the search box filters name and year.
-        const ERAS: [number, Doble][] = [[1840, {es: 'Pioneros · hasta 1840', en: 'Pioneers · up to 1840'}], [1900, {es: 'Siglo XIX · 1841–1900', en: '19th century · 1841–1900'}],
-          [1950, {es: '1901–1950', en: '1901–1950'}], [9999, {es: 'Desde 1951', en: 'Since 1951'}]];
-        // Railway pieces carry a year and go by era; the technical objects and catalogue pieces (no year) go first.
-        const anio = (c: string) => FERROCARRILES_HISTORICOS[c]?.periodo[0];
-        const nombreDe = (c: string) => etiquetaExacta(c);
-        const vacio = document.createElement('p');
-        vacio.className = 'ana-vacio';
-        vacio.textContent = en() ? 'No piece matches. Clear the search to see all of them.' : 'Ninguna pieza coincide. Borra la búsqueda para verlas todas.';
-        const filas: HTMLButtonElement[] = [];
-        const secciones: HTMLElement[] = [];
-        const GRUPOS: [Doble, string[]][] = [[{es: 'Ingeniería y catálogo', en: 'Engineering and catalogue'}, PIEZAS_EXACTAS.filter((c) => anio(c) === undefined)],
-          ...ERAS.map(([hasta, rot], i): [Doble, string[]] => {
-            const desde = ERAS[i - 1]?.[0] ?? -Infinity;
-            return [rot, PIEZAS_EXACTAS.filter((c) => anio(c) !== undefined && anio(c)! > desde && anio(c)! <= hasta).sort((a, b) => anio(a)! - anio(b)!)];
-          })];
-        for (const [rot, claves] of GRUPOS) {
-          if (!claves.length) continue;
-          const sec = document.createElement('section');
-          const hh = document.createElement('h3');
-          hh.textContent = T(rot);
-          sec.append(hh);
-          for (const clave of claves) {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'ana-pieza';
-            b.dataset.busca = `${nombreDe(clave)} ${anio(clave) ?? ''} ${clave}`.toLowerCase();
-            const n = document.createElement('span');
-            n.textContent = nombreDe(clave).replace(/\s*\(\d{4}\)$/, '').replace(/,\s*\d{4}\)$/, ')');
-            const y = document.createElement('span');
-            y.className = 'ana-anio';
-            y.textContent = anio(clave) === undefined ? '' : String(anio(clave));
-            b.append(n, y);
-            b.setAttribute('aria-pressed', String(clave === exacta));
-            b.addEventListener('click', () => {
-              for (const o of filas) o.setAttribute('aria-pressed', String(o === b));
-              exacta = clave;
-              dibujar();
-              if (matchMedia('(max-width: 820px)').matches) host.scrollIntoView({behavior: 'smooth', block: 'start'});
-            });
-            filas.push(b);
-            sec.append(b);
-          }
-          secciones.push(sec);
-          l.append(sec);
-        }
-        l.append(vacio);
-        vacio.hidden = true;
-        const filtrar = () => {
-          const q = filtro.value.trim().toLowerCase();
-          for (const b of filas) b.hidden = !!q && !b.dataset.busca!.includes(q);
-          for (const s of secciones) s.hidden = [...s.querySelectorAll('button')].every((b) => b.hidden);
-          vacio.hidden = secciones.some((s) => !s.hidden);
-        };
-        filtro.addEventListener('input', filtrar);
-        // Lo escrito en el buscador antes de que llegara la lista (import diferido) también filtra.
-        filtrar();
-        l.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest'});
-        dibujar();
-      });
-      return;
-    }
-
-    const marco = document.createElement('iframe');
-    marco.className = 'ana-marco';
-    marco.title = en() ? 'Interactive exploded view' : 'Despiece interactivo';
-    marco.src = new URL(`anatomia/${objeto}.html`, document.baseURI).href;
-    marco.addEventListener('load', () => aplicarEstilo(marco));
-
-    const grupo = (titulo: string, items: {id: string; texto: string; titulo: string; color?: string}[], actual: string, alElegir: (id: string) => void) => {
-      const g = document.createElement('div');
-      g.className = 'ana-grupo ana-rejilla';
-      const et = document.createElement('span');
-      et.className = 'ana-etiqueta';
-      et.textContent = titulo;
-      const l = document.createElement('div');
-      l.className = 'ana-lista';
-      l.setAttribute('role', 'group');
-      l.setAttribute('aria-label', titulo);
-      for (const it of items) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.title = it.titulo;
-        b.setAttribute('aria-pressed', String(it.id === actual));
-        if (it.color) {
-          const m = document.createElement('span');
-          m.className = 'ana-muestra';
-          m.style.background = it.color;
-          b.append(m);
-        }
-        b.append(it.texto);
-        b.addEventListener('click', () => {
-          for (const o of l.children) o.setAttribute('aria-pressed', String(o === b));
-          alElegir(it.id);
-        });
-        l.append(b);
-      }
-      g.append(et, l);
-      return g;
-    };
-    lat.append(grupo(en() ? 'Object' : 'Objeto', OBJETOS.map((o) => ({id: o.id, texto: T(o.nombre), titulo: T(o.nota)})), objeto, (id) => {
-      objeto = id;
-      pintar();
-    }));
-    lat.append(grupo(en() ? 'Style' : 'Estilo', ESTILOS.map((e) => ({id: e.id, texto: T(e.nombre), titulo: T(e.uso), color: e.v.face ?? '#ffffff'})), estilo, (id) => {
-      estilo = id;
-      aplicarEstilo(marco);
-    }));
-    const ayuda = document.createElement('div');
-    ayuda.className = 'ana-ayuda';
-    ayuda.textContent = en()
-      ? 'Raptor: hover to take it apart, point at a piece to name it, arrows go piece by piece, Esc reassembles. The other figures react to the mouse and keyboard. Each object\'s note says what it does. Texts inside the figures are in English for now.'
-      : 'Raptor: pasa el ratón para despiezarlo, apunta a una pieza para ver su nombre, flechas pieza a pieza, Esc lo vuelve a montar. Las demás figuras responden al ratón y al teclado; la nota de cada objeto dice qué hace. Los textos dentro de las figuras aún están en inglés.';
-    const cred = document.createElement('p');
-    cred.className = 'ana-credito';
-    cred.innerHTML = (en() ? 'Figures: ' : 'Figuras: ') + '<a href="https://github.com/wheresryan22/anatomy" target="_blank" rel="noopener">Anatomy</a> (MIT).';
-    ayuda.setAttribute('role', 'note');
-    lat.append(cred);
-    lat.querySelector('.ana-grupo')?.before(ayuda);
-    cont.append(lat, marco);
-    capa.append(cont);
+    const raiz = el('div', 'od');
+    const lib = el('aside', 'od-lib');
+    lib.setAttribute('aria-labelledby', 'od-titulo');
+    pintarBiblioteca(lib);
+    ficha.setAttribute('aria-label', L('About this object', 'Sobre este objeto'));
+    raiz.append(lib, centro, ficha);
+    capa.append(raiz);
+    pintarCentro();
   };
 
   document.addEventListener('ee-vista', (e) => {
     if ((e as CustomEvent).detail === 'anatomia' && !montado) {
       montado = true;
       pintar();
+      void import('./anatomy-exact/vista').then((m) => {
+        vistaMod = m;
+        exactas = m.PIEZAS_EXACTAS;
+        biblioteca = construirBiblioteca(exactas);
+        pintar();
+      });
     }
   });
   window.addEventListener('ee-idioma', () => {
