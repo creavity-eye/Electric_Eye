@@ -11,6 +11,7 @@ import {crearPiezaDetalle} from './modelos3d';
 import {ESTILOS} from './anatomia-estilos';
 import {CONJUNTOS_ES, ferroSinFusion} from './ferrocarriles-historicos';
 import {recordarPartes, separarPartes} from './fusion3d';
+import {dibujarTarjeta, descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
 import {idiomaActual} from './i18n';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
@@ -48,8 +49,13 @@ const UI = {
   linea: ['Anatomy line', 'Línea Anatomy'],
   formato: ['Video format', 'Formato del vídeo'],
   grabar: ['● Record video', '● Grabar vídeo'],
-  grabarT: ['Records assemble → apart → X-ray → reassemble (10 s) as WebM', 'Graba montado → despiece → rayos X → montado (10 s) en WebM'],
+  grabarT: ['Records assemble → apart → X-ray → reassemble (10 s) as WebM: 1920×1080 in 16:9, 1080×1920 in 9:16', 'Graba montado → despiece → rayos X → montado (10 s) en WebM: 1920×1080 en 16:9, 1080×1920 en 9:16'],
   grabando: ['Recording… {s} s left', 'Grabando… quedan {s} s'],
+  cancelar: ['■ Cancel ({s} s)', '■ Cancelar ({s} s)'],
+  cancelarT: ['Stop and discard this recording', 'Detiene y descarta esta grabación'],
+  grabandoA: ['Recording {w}×{h} → {f}', 'Grabando {w}×{h} → {f}'],
+  cancelada: ['Recording cancelled: nothing was saved.', 'Grabación cancelada: no se ha guardado nada.'],
+  fallo: ['This browser cannot encode video. Use an up-to-date Chrome or Edge.', 'Este navegador no puede codificar vídeo. Usa Chrome o Edge actualizados.'],
   conjuntos: ['Assemblies', 'Conjuntos'],
   todos: ['All', 'Todos'],
   de: ['of', 'de'],
@@ -343,7 +349,7 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   let aislado = false;
   const oyentes: (() => void)[] = [];
   const avisar = () => oyentes.forEach((f) => f());
-  let guion: {cuadro: number; ultimo: number; rec: MediaRecorder; pista: CanvasCaptureMediaStreamTrack} | null = null;
+  let guion: Grabacion | null = null;
   const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
   // Anatomy's four-tone shading (kit/iso.css, light theme: shade-0…3 and the lit top), as toon bands.
@@ -507,6 +513,8 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     luz.emissive.set(e.v.dot ?? '#ff6a00');
   };
   const tam = () => {
+    // While recording, the renderer is at the video's size (grabar): the window may change, the video does not.
+    if (guion) return;
     // Fit the frame inside the free area (width and height), so the Fig card is never cut off.
     const ancho = lienzo.clientWidth || 800;
     const libre = Math.max(320, window.innerHeight - lienzo.getBoundingClientRect().top - 40);
@@ -548,8 +556,9 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     formato.setAttribute('aria-label', tx('formato'));
     formato.title = tx('formato');
     if (!guion) bGrabar.textContent = tx('grabar');
+    for (const c of [desliz, bApart, bRayos, estilo, formato, bSel]) c.disabled = !!guion;
     if (!guion && !estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
-    bGrabar.title = tx('grabarT');
+    if (!guion) bGrabar.title = tx('grabarT');
     tPista.textContent = tx('pista');
     if (partes.length) pintarChips();
     pintarMats();
@@ -693,59 +702,198 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     pintarMats();
   });
 
-  // ── Recording: a fixed 10 s sequence, the same every time ──
+  // ── Recording: a fixed 10 s sequence, the same every time, at the chosen format's own size ──
   // 0–1.5 s assembled · 1.5–3.5 apart · 4.5–7.5 X-ray · 8–10 reassemble, while the camera turns 0.35 rad/s from the
-  // default three-quarter view. Selection, X-ray and the exploded state are reset first and restored after.
-  const tipoVideo = () => ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
-  bGrabar.addEventListener('click', () => {
-    if (guion || !objeto) return;
-    const tipo = tipoVideo();
-    const flujo = renderer.domElement.captureStream(0);
-    const rec = new MediaRecorder(flujo, tipo ? {mimeType: tipo, videoBitsPerSecond: 8e6} : undefined);
-    const trozos: Blob[] = [];
-    rec.ondataavailable = (e) => {
-      if (e.data.size) trozos.push(e.data);
-    };
-    const antes = {rayos, apart};
-    rec.onstop = () => {
-      const blob = new Blob(trozos, {type: 'video/webm'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `object-${clave}-${formato.value}.webm`;
-      raiz.dataset.ultimoVideo = String(blob.size);
-      progreso.hidden = true;
-      estado.dataset.fijo = '1';
-      estado.textContent = tx('guardado').replace('{f}', a.download).replace('{mb}', (blob.size / 1e6).toLocaleString(es() ? 'es-ES' : 'en-US', {maximumFractionDigits: 1}));
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      guion = null;
-      rayos = antes.rayos;
-      ponerApart(antes.apart);
-      desliz.value = String(apart);
-      encuadrar();
-      bGrabar.textContent = tx('grabar');
-      bGrabar.disabled = false;
-      bGrabar.removeAttribute('aria-busy');
-      pintarMats();
-      avisar();
-    };
-    elegida = null;
-    conjuntoElegido = null;
-    rayos = false;
-    anim = null;
+  // default three-quarter view. The output is 1920×1080 (16:9) or 1080×1920 (9:16 Reel), not the on-screen size; the
+  // camera is placed so the whole object, exploded included, fits the frame in both. What is shown is recorded as
+  // shown: the style, the chosen or isolated assembly, X-ray if it is on, and the Fig card in the Anatomy line.
+  const nombreVideo = () => `object-${clave}-${formato.value}.webm`;
+  const salida = document.createElement('canvas');
+  const terminar = (blob: Blob | null, antes: {rayos: boolean; apart: number; pos: THREE.Vector3; target: THREE.Vector3}, error = false) => {
+    guion = null;
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    tam();
+    rayos = antes.rayos;
+    ponerApart(antes.apart);
+    desliz.value = String(apart);
     encuadrar();
-    ponerApart(0);
+    orbita.target.copy(antes.target);
+    camara.position.copy(antes.pos);
+    camara.updateProjectionMatrix();
+    progreso.hidden = true;
+    bGrabar.classList.remove('grabando');
+    bGrabar.removeAttribute('aria-busy');
+    bGrabar.textContent = tx('grabar');
+    bGrabar.title = tx('grabarT');
+    estado.dataset.fijo = '1';
+    if (blob) {
+      descargar(blob, nombreVideo());
+      raiz.dataset.ultimoVideo = String(blob.size);
+      estado.textContent = tx('guardado').replace('{f}', nombreVideo()).replace('{mb}', (blob.size / 1e6).toLocaleString(es() ? 'es-ES' : 'en-US', {maximumFractionDigits: 1}));
+    } else estado.textContent = tx(error ? 'fallo' : 'cancelada');
     pintarMats();
-    rec.start(500);
-    setTimeout(avisar);
-    bGrabar.textContent = tx('grabando').replace('{s}', String(DURACION));
-    bGrabar.disabled = true;
-    bGrabar.setAttribute('aria-busy', 'true');
+    avisar();
+  };
+  bGrabar.addEventListener('click', () => {
+    if (guion) {
+      guion.cancelar();
+      return;
+    }
+    if (!objeto || !partes.length) return;
+    const [W, H] = TAM_FORMATO[formato.value as Formato];
+    const antes = {rayos, apart, pos: camara.position.clone(), target: orbita.target.clone()};
+    anim = null;
+    // Frame: the real vertices of what is visible, assembled and fully apart, projected from every angle of the turn.
+    // The camera keeps its distance; the picture is then zoomed and centred (a 2D transform of the projection) so the
+    // object fills the frame as much as the whole sequence allows, with a 6 % safety margin: nothing is ever cut off.
+    const visibles = partes.filter((p) => p.m.visible);
+    const caja = new THREE.Box3();
+    const puntos: THREE.Vector3[] = [];
+    const nv = visibles.reduce((t, p) => t + (p.m.geometry.getAttribute('position')?.count ?? 0), 0);
+    const cada = Math.max(1, Math.ceil(nv / 20000));
+    for (const v of [0, 1]) {
+      ponerApart(v);
+      objeto.updateMatrixWorld(true);
+      for (const p of visibles) {
+        const pos = p.m.geometry.getAttribute('position');
+        if (!pos) continue;
+        // Every vertex of small parts; of big ones a sample plus their six extreme vertices.
+        const paso = pos.count < 64 ? 1 : cada;
+        for (let i = 0; i < pos.count; i += paso) {
+          const w = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(p.m.matrixWorld);
+          puntos.push(w);
+          caja.expandByPoint(w);
+        }
+        if (paso > 1) {
+          for (const eje of ['x', 'y', 'z'] as const)
+            for (const lado of ['min', 'max'] as const) {
+              let mejor = 0;
+              let val = lado === 'min' ? Infinity : -Infinity;
+              for (let i = 0; i < pos.count; i++) {
+                const c = eje === 'x' ? pos.getX(i) : eje === 'y' ? pos.getY(i) : pos.getZ(i);
+                if (lado === 'min' ? c < val : c > val) [val, mejor] = [c, i];
+              }
+              puntos.push(new THREE.Vector3().fromBufferAttribute(pos, mejor).applyMatrix4(p.m.matrixWorld));
+            }
+        }
+      }
+    }
+    const centro = caja.getCenter(new THREE.Vector3());
+    const r = caja.getSize(new THREE.Vector3()).length() / 2 || radio;
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    camara.aspect = W / H;
+    const haciaCamara = (s: number) => {
+      const giro = Math.PI / 4 + s * 0.35;
+      return new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize();
+    };
+    // Room the Fig card's corners need (top and bottom lines of text), in normalised device units.
+    const [mx, my] = lineal() ? [1 - (2 * 40 * Math.min(W, H)) / 450 / W, 1 - (2 * 52 * Math.min(W, H)) / 450 / H] : [1, 1];
+    const d = r / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2) * Math.min(1, camara.aspect));
+    camara.near = Math.max(1e-3, d - r * 1.5);
+    camara.far = d + r * 3;
+    camara.updateProjectionMatrix();
+    // Per instant of the sequence (every other frame): where the parts are then (assembled ↔ apart is linear in
+    // ease(apart)), projected from the camera of that instant. The centre is smoothed, the zoom is the smallest that fits
+    // within ±0.6 s and then averaged over ±0.3 s: a gentle dolly that never lets a vertex leave the 6 % margin.
+    const aparte = (s: number) => (s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
+    const mitad = puntos.length / 2;
+    const PASO = 2 / 30;
+    const N = Math.round(DURACION / PASO) + 1;
+    const proy: {x: Float32Array; y: Float32Array}[] = [];
+    const cxs: number[] = [];
+    const cys: number[] = [];
+    const v = new THREE.Vector3();
+    for (let i = 0; i < N; i++) {
+      const s = i * PASO;
+      camara.position.copy(centro).addScaledVector(haciaCamara(s), d);
+      camara.lookAt(centro);
+      camara.updateMatrixWorld(true);
+      const e = ease(aparte(s));
+      const xs = new Float32Array(mitad);
+      const ys = new Float32Array(mitad);
+      let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+      for (let j = 0; j < mitad; j++) {
+        v.copy(puntos[j]).lerp(puntos[j + mitad], e).project(camara);
+        xs[j] = v.x;
+        ys[j] = v.y;
+        x0 = Math.min(x0, v.x);
+        x1 = Math.max(x1, v.x);
+        y0 = Math.min(y0, v.y);
+        y1 = Math.max(y1, v.y);
+      }
+      proy.push({x: xs, y: ys});
+      cxs.push((x0 + x1) / 2);
+      cys.push((y0 + y1) / 2);
+    }
+    const media = (a: number[], r: number) => a.map((_, i) => {
+      let t = 0;
+      let n = 0;
+      for (let k = Math.max(0, i - r); k <= Math.min(a.length - 1, i + r); k++, n++) t += a[k];
+      return t / n;
+    });
+    const ccx = media(cxs, 8);
+    const ccy = media(cys, 8);
+    const ajuste = proy.map(({x, y}, i) => {
+      let ex = 0;
+      let ey = 0;
+      for (let j = 0; j < x.length; j++) {
+        ex = Math.max(ex, Math.abs(x[j] - ccx[i]));
+        ey = Math.max(ey, Math.abs(y[j] - ccy[i]));
+      }
+      return 0.94 * Math.min(mx / Math.max(1e-6, ex), my / Math.max(1e-6, ey));
+    });
+    const minimo = ajuste.map((_, i) => Math.min(...ajuste.slice(Math.max(0, i - 9), i + 10)));
+    const zooms = media(minimo, 4);
+    const enS = (a: number[], s: number) => {
+      const f = Math.min(N - 1, Math.max(0, s / PASO));
+      const i = Math.floor(f);
+      const j = Math.min(N - 1, i + 1);
+      return a[i] + (a[j] - a[i]) * (f - i);
+    };
+    const encuadreEn = (s: number) => {
+      camara.updateProjectionMatrix();
+      const z = enS(zooms, s);
+      camara.projectionMatrix.premultiply(new THREE.Matrix4().set(z, 0, 0, -z * enS(ccx, s), 0, z, 0, -z * enS(ccy, s), 0, 0, 1, 0, 0, 0, 0, 1));
+      camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+    };
+    salida.width = W;
+    salida.height = H;
+    const ctx = salida.getContext('2d')!;
+    const conRayos = rayos;
+    const dibujar = (s: number) => {
+      encuadreEn(s);
+      camara.position.copy(centro).addScaledVector(haciaCamara(s), d);
+      camara.lookAt(centro);
+      ponerApart(aparte(s));
+      const xr = conRayos || (s > 4.5 && s < 7.5);
+      if (xr !== rayos) {
+        rayos = xr;
+        pintarMats();
+      }
+      renderer.render(escena, camara);
+      ctx.drawImage(renderer.domElement, 0, 0, W, H);
+      if (lineal()) dibujarTarjeta(ctx, W, H, {fig: tFig.textContent ?? '', titulo: nombreActual.toUpperCase(), dato: lectura()});
+    };
     progreso.hidden = false;
     progresoBarra.style.width = '0%';
     delete estado.dataset.fijo;
-    estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
-    guion = {cuadro: 0, ultimo: 0, rec, pista: flujo.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack};
+    estado.textContent = tx('grabandoA').replace('{f}', nombreVideo()).replace('{w}', String(W)).replace('{h}', String(H));
+    bGrabar.classList.add('grabando');
+    bGrabar.setAttribute('aria-busy', 'true');
+    bGrabar.textContent = tx('cancelar').replace('{s}', String(DURACION));
+    bGrabar.title = tx('cancelarT');
+    const g = grabarLienzo(salida, DURACION, 30, dibujar, (f) => {
+      progresoBarra.style.width = `${f * 100}%`;
+      desliz.value = String(apart);
+      bGrabar.textContent = tx('cancelar').replace('{s}', String(Math.ceil(DURACION * (1 - f))));
+    });
+    guion = g;
+    pintarMats();
+    g.hecho.then((blob) => terminar(blob, antes), (e) => {
+      console.error('[grabar]', e);
+      terminar(null, antes, true);
+    });
   });
 
   let fuera = false;
@@ -769,32 +917,10 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       desliz.value = String(apart);
       if (x >= 1) anim = null;
     }
-    // While recording, frames are paced at 30 fps (never faster; slower on a slow GPU, same frames).
-    if (guion && ahora - guion.ultimo < 1000 / 30 - 2) return;
-    if (guion) {
-      guion.ultimo = ahora;
-      // Time comes from the frame count (30 fps), not the clock: every recording has the same 300 frames.
-      const s = Math.min(DURACION, guion.cuadro / 30);
-      progresoBarra.style.width = `${(s / DURACION) * 100}%`;
-      bGrabar.textContent = tx('grabando').replace('{s}', String(Math.ceil(DURACION - s)));
-      const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
-      const giro = Math.PI / 4 + s * 0.35;
-      camara.position.copy(orbita.target).add(new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize().multiplyScalar(d));
-      camara.lookAt(orbita.target);
-      ponerApart(s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
-      desliz.value = String(apart);
-      const xr = s > 4.5 && s < 7.5;
-      if (xr !== rayos) {
-        rayos = xr;
-        pintarMats();
-      }
-      if (s >= DURACION && guion.rec.state === 'recording') guion.rec.stop();
-    } else orbita.update();
+    // While recording, the recorder draws every frame itself (grabar-lienzo.ts): the loop keeps out of the way.
+    if (guion) return;
+    orbita.update();
     renderer.render(escena, camara);
-    if (guion && guion.rec.state === 'recording') {
-      guion.pista.requestFrame();
-      guion.cuadro++;
-    }
   };
   new ResizeObserver(tam).observe(lienzo);
   window.addEventListener('resize', tam);
@@ -824,11 +950,13 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     partes: () => partes.length,
     conjunto: () => conjuntoElegido,
     elegirConjunto: (c) => {
+      if (guion) return;
       conjuntoElegido = c;
       elegida = null;
       pintarMats();
     },
     aislar: (si) => {
+      if (guion) return;
       aislado = si;
       pintarMats();
     },

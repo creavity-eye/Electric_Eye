@@ -16,6 +16,7 @@ import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
 import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import type {Proyecto} from './proyecto';
 import type {FiguraExacta} from './anatomy-exact/vista';
+import {descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
 
 type Vista = '3d' | 'exacta' | 'kit';
 const en = () => idiomaActual() === 'en';
@@ -129,6 +130,10 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
   let consulta = '';
   let aislar = false;
   let estiloKit = 'original';
+  // Recording of the illustration (the 3D view records itself, src/objetos3d.ts).
+  let grabEx: Grabacion | null = null;
+  let formatoEx: Formato = '16x9';
+  const ocupado = () => !!visor?.grabando() || !!grabEx;
   const abiertos = new Set<string>(['destacados']);
   // The 3D viewer is built once and kept (it keeps its piece and state across repaints and view switches).
   let visorEl: HTMLDivElement | null = null;
@@ -293,7 +298,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
   };
 
   const elegirObjeto = (clave: string) => {
-    if (visor?.grabando()) return;
+    if (ocupado()) return;
     const ob = biblioteca.find((x) => x.clave === clave);
     if (!ob) return;
     sel = clave;
@@ -330,7 +335,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       b.dataset.vista = v;
       b.setAttribute('aria-pressed', String(v === vista));
       b.addEventListener('click', () => {
-        if (v === vista || visor?.grabando()) return;
+        if (v === vista || ocupado()) return;
         vista = v;
         aislar = false;
         visor?.aislar(false);
@@ -431,7 +436,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       if (vista === 'kit') motivo(aEx, soloKit);
       else
         aEx.addEventListener('click', () => {
-          if (figura) figura.ponerApart(!figura.apart());
+          if (figura && !grabEx) figura.ponerApart(!figura.apart());
         });
       despiece = [aEx];
       rayos = boton(L('X-ray', 'Rayos X'));
@@ -456,15 +461,88 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       const sFor = el('select', 'od-sel');
       sFor.append(new Option('16:9', '16x9'), new Option('9:16', '9x16'));
       sFor.setAttribute('aria-label', L('Video format', 'Formato del vídeo'));
-      sFor.disabled = true;
-      sFor.title = L('Video format: only in the 3D view', 'Formato del vídeo: solo en la vista 3D');
       formato = sFor;
       grabar = boton(L('● Record video', '● Grabar vídeo'), 'od-grabar');
-      motivo(grabar, L('Recording works in the 3D view: switch to «3D» to record this object.', 'La grabación funciona en la vista 3D: cambia a «3D» para grabar este objeto.'));
+      if (vista === 'kit') {
+        sFor.disabled = true;
+        sFor.title = L('Video format: in the 3D view and the illustration', 'Formato del vídeo: en la vista 3D y en la ilustración');
+        motivo(grabar, L('The kit figure cannot be recorded: switch to «3D» or «Illustration» to record this object.', 'La figura del kit no se puede grabar: cambia a «3D» o a «Ilustración» para grabar este objeto.'));
+      } else {
+        sFor.value = formatoEx;
+        sFor.title = L('Video format', 'Formato del vídeo');
+        const nombreVideo = () => `illustration-${(objeto()?.exacta ?? sel).replace(/[^\w.-]+/g, '-')}-${formatoEx}.webm`;
+        const progreso = el('div', 'obj-progreso');
+        progreso.hidden = true;
+        const barraP = el('span');
+        progreso.append(barraP);
+        const estado = el('div', 'obj-estado');
+        estado.setAttribute('role', 'status');
+        const destino = () => (estado.textContent = L(`Saved to your Downloads folder as ${nombreVideo()}`, `Se guarda en tu carpeta de Descargas como ${nombreVideo()}`));
+        destino();
+        pie.append(progreso, estado);
+        sFor.addEventListener('change', () => {
+          formatoEx = sFor.value as Formato;
+          destino();
+        });
+        grabar.title = L('Records assembled → apart → each assembly → reassembled (10 s) as WebM: 1920×1080 in 16:9, 1080×1920 in 9:16',
+          'Graba montada → despiece → cada conjunto → montada (10 s) en WebM: 1920×1080 en 16:9, 1080×1920 en 9:16');
+        const bloquear = (si: boolean) => {
+          for (const b of [sFor, aEx]) if (b) (b as HTMLButtonElement | HTMLSelectElement).disabled = si;
+          for (const b of capa.querySelectorAll<HTMLButtonElement>('.od-conj, .od-vistas button')) b.disabled = si;
+          ais.disabled = si;
+        };
+        grabar.addEventListener('click', () => {
+          if (grabEx) {
+            grabEx.cancelar();
+            return;
+          }
+          if (!figura) return;
+          const [W, H] = TAM_FORMATO[formatoEx];
+          const lienzo = Object.assign(document.createElement('canvas'), {width: W, height: H});
+          const ctx = lienzo.getContext('2d')!;
+          const g = figura.grabador(W, H);
+          const nombre = nombreVideo();
+          const cancelarTxt = (s: number) => L(`■ Cancel (${s} s)`, `■ Cancelar (${s} s)`);
+          grabar.textContent = cancelarTxt(10);
+          grabar.title = L('Stop and discard this recording', 'Detiene y descarta esta grabación');
+          grabar.classList.add('grabando');
+          grabar.setAttribute('aria-busy', 'true');
+          progreso.hidden = false;
+          barraP.style.width = '0%';
+          estado.textContent = L(`Recording ${W}×${H} → ${nombre}`, `Grabando ${W}×${H} → ${nombre}`);
+          const rec = grabarLienzo(lienzo, 10, 30, (s) => g.dibujar(ctx, s), (f) => {
+            barraP.style.width = `${f * 100}%`;
+            grabar.textContent = cancelarTxt(Math.ceil(10 * (1 - f)));
+          });
+          grabEx = rec;
+          bloquear(true);
+          const fin = (blob: Blob | null, error = false) => {
+            grabEx = null;
+            g.terminar();
+            bloquear(false);
+            progreso.hidden = true;
+            grabar.classList.remove('grabando');
+            grabar.removeAttribute('aria-busy');
+            grabar.textContent = L('● Record video', '● Grabar vídeo');
+            if (blob) {
+              descargar(blob, nombre);
+              capa.dataset.ultimoVideo = String(blob.size);
+              estado.textContent = L(`Saved: ${nombre} (${(blob.size / 1e6).toLocaleString('en-US', {maximumFractionDigits: 1})} MB) in Downloads`,
+                `Guardado: ${nombre} (${(blob.size / 1e6).toLocaleString('es-ES', {maximumFractionDigits: 1})} MB) en Descargas`);
+            } else estado.textContent = error ? L('This browser cannot encode video. Use an up-to-date Chrome or Edge.', 'Este navegador no puede codificar vídeo. Usa Chrome o Edge actualizados.')
+              : L('Recording cancelled: nothing was saved.', 'Grabación cancelada: no se ha guardado nada.');
+            refrescarBarra();
+          };
+          rec.hecho.then((b) => fin(b), (e) => {
+            console.error('[grabar]', e);
+            fin(null, true);
+          });
+        });
+      }
     }
     const ais = boton(L('Isolate assembly', 'Aislar conjunto'));
     ais.addEventListener('click', () => {
-      if (ais.getAttribute('aria-disabled') === 'true') return;
+      if (ais.getAttribute('aria-disabled') === 'true' || ocupado()) return;
       aislar = !aislar;
       if (vista === '3d') visor?.aislar(aislar);
       else figura?.aislar(aislar);
@@ -556,7 +634,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         b.type = 'button';
         b.setAttribute('aria-pressed', String((c?.id ?? null) === elegido));
         b.append(el('span', 'od-conj-n', c ? c.nombre : L('All', 'Todos')), el('span', 'od-conj-c', String(c ? c.n : total)));
+        b.disabled = ocupado();
         b.addEventListener('click', () => {
+          if (ocupado()) return;
           const id = c?.id ?? null;
           if (id === null) aislar = false;
           if (vista === '3d') {
@@ -627,7 +707,17 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       });
     }
   });
+  // A language change repaints everything: never in the middle of a recording (it would drop the figure being filmed).
+  let idiomaPendiente = false;
   window.addEventListener('ee-idioma', () => {
-    if (montado) pintar();
+    if (!montado) return;
+    if (ocupado()) idiomaPendiente = true;
+    else pintar();
   });
+  setInterval(() => {
+    if (idiomaPendiente && !ocupado()) {
+      idiomaPendiente = false;
+      pintar();
+    }
+  }, 500);
 };
