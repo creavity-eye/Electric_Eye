@@ -701,6 +701,7 @@ const describirPieza = (p: Pieza3d) => enIngles() ? [
   p.descripcion_en ?? '',
   p.origen ? `origin ${p.origen}` : '',
   p.paises.length ? `used by: ${p.paises.slice(0, 10).join(', ')}${p.paises.length > 10 ? '…' : ''}` : '',
+  p.nota_en ?? '',
 ].filter(Boolean).join(' · ') : [
   p.nombre,
   p.metros ? `${p.metros.map((m) => +m.toFixed(1)).join(' × ')} m` : '',

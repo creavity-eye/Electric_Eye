@@ -49,6 +49,7 @@ import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
 import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
+import {NOTAS_EN} from './notas-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -94,12 +95,16 @@ export type Pieza3d = {
   periodo?: [number, number];
   /** De dónde salen medidas y colores (y su referencia visual). */
   fuente?: string;
+  /** `fuente` in English (same numbers, names and citations). */
+  fuente_en?: string;
   /** Monumentos: posición real [lon, lat], ciudad y rumbo de su eje. */
   en?: [number, number];
   ciudad?: string;
   rumbo?: number;
   /** Aclaración que el chat debe conocer (p. ej. «Haj Qasem usa el modelo del Fateh-110»). */
   nota?: string;
+  /** `nota` in English (src/notas-en.ts). */
+  nota_en?: string;
   sinonimos: string[];
   crear: (pais?: string, color?: string) => THREE.Group;
   /** Animación propia (rotores, balizas…) en el instante t (s). */
@@ -214,13 +219,15 @@ const ferro = (): Pieza3d[] => Object.entries(FERROCARRILES_HISTORICOS).map(([cl
   clave, nombre: f.nombre, nombre_en: f.nombre_en, familia: 'civil', tipo: f.tipo, grupo: f.grupo, origen: f.pais, paises: [f.pais], metros: f.metros,
   tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
   epoca: f.periodo[1] >= 9999 ? `desde ${f.periodo[0]}` : `${f.periodo[0]}–${f.periodo[1]}`, periodo: f.periodo,
-  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia})`, sinonimos: f.sinonimos ?? [], crear: () => f.crear()}));
+  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia})`,
+  fuente_en: `${f.fuente_en} · Ref.: ${f.referencia.commons} (${f.referencia.licencia})`, sinonimos: f.sinonimos ?? [], crear: () => f.crear()}));
 
 /** Objetos técnicos (reactor, GPU, humanoide): src/objetos-tecnicos.ts, con su fuente y su foto de referencia. */
 const tecnicos = (): Pieza3d[] => Object.entries(OBJETOS_TECNICOS).map(([clave, f]): Pieza3d => ({
   clave, nombre: f.nombre, nombre_en: f.nombre_en, familia: 'civil', tipo: f.tipo, grupo: 'Objetos técnicos', origen: f.pais, paises: [], metros: f.metros,
   tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
-  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`, sinonimos: f.sinonimos, crear: () => f.crear()}));
+  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`,
+  fuente_en: `${f.fuente_en} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`, sinonimos: f.sinonimos, crear: () => f.crear()}));
 
 // ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
 const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {
@@ -612,6 +619,7 @@ const construir = () => {
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
+      if (p.nota && NOTAS_EN[p.clave]) p.nota_en = NOTAS_EN[p.clave];
       p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre_en ?? p.nombre;
       p.grupo_en = GRUPOS_EN[p.grupo] ?? p.grupo;
       if (p.ciudad) p.ciudad_en = CIUDADES_EN[p.ciudad] ?? p.ciudad;
@@ -746,7 +754,7 @@ export const fichaPlana = (p: Pieza3d) => ({
   ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
   ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
-  ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}), ...(p.periodo ? {periodo: p.periodo, fuente: p.fuente} : {}),
+  ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}), ...(p.periodo ? {periodo: p.periodo, fuente: p.fuente, ...(p.fuente_en ? {fuente_en: p.fuente_en} : {})} : {}),
   ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
-  ...(p.nota ? {nota: p.nota} : {}), sinonimos: p.sinonimos,
+  ...(p.nota ? {nota: p.nota, ...(p.nota_en ? {nota_en: p.nota_en} : {})} : {}), sinonimos: p.sinonimos,
 });

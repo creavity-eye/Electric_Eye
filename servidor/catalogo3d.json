@@ -658,6 +658,7 @@
    "altura": 0.55,
    "pintura": true,
    "nota": "Haj Qasem y Zolfaghar usan este modelo (misiles iraníes de combustible sólido de la familia Fateh); Kheibar Shekan tiene pieza propia.",
+   "nota_en": "Haj Qasem and Zolfaghar use this model (Iranian solid-fuel missiles of the Fateh family); Kheibar Shekan has its own piece.",
    "sinonimos": [
     "fateh",
     "haj qasem",
@@ -7157,6 +7158,7 @@
    "altura": 0.75,
    "pintura": true,
    "nota": "F-14 Tomcat de la fuerza aérea iraní (los únicos en servicio).",
+   "nota_en": "F-14 Tomcat of the Iranian air force (the only ones in service).",
    "sinonimos": [
     "f-14",
     "f14",
@@ -10115,6 +10117,7 @@
    "altura": 0,
    "pintura": true,
    "nota": "Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.",
+   "nota_en": "Piorun is the missile (also man-portable); the piece is the Poprad vehicle with four Piorun.",
    "sinonimos": [
     "piorun",
     "poprad piorun",
@@ -10344,6 +10347,7 @@
    "altura": 0,
    "pintura": true,
    "nota": "Izumo como portahelicópteros (proa trapezoidal); el Kaga, ya convertido para F-35B, es la pieza kaga.",
+   "nota_en": "Izumo as a helicopter carrier (trapezoidal bow); the Kaga, already converted for the F-35B, is the kaga piece.",
    "sinonimos": [
     "js izumo",
     "ddh-183",
@@ -10899,6 +10903,7 @@
    "altura": 0.4,
    "pintura": true,
    "nota": "AW249 Fenice (el sucesor, en entrega desde 2025) usa este modelo del A129/AW129 Mangusta hasta tener pieza propia.",
+   "nota_en": "AW249 Fenice (the successor, in delivery since 2025) uses this A129/AW129 Mangusta model until it has its own piece.",
    "sinonimos": [
     "a129",
     "a-129",
@@ -11405,6 +11410,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Fragmento de 10 × 8 hombres (8 de fondo: Tucídides 5.68), a ≈ 0,9 m por hombre en orden cerrado (Asclepiódoto 4); aspis de 0,9 m, dory de 2,1–2,7 m. Una falange real tenía cientos de hombres de frente.",
+   "nota_en": "Fragment of 10 × 8 men (8 deep: Thucydides 5.68), at ≈ 0.9 m per man in close order (Asclepiodotus 4); aspis of 0.9 m, dory of 2.1–2.7 m. A real phalanx had hundreds of men across its front.",
    "sinonimos": [
     "falange",
     "hoplitas",
@@ -11441,6 +11447,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Cohorte de 480 hombres: 6 centurias de 80 (Pseudo-Higino, Vegecio); cada centuria a 1 figura ≈ 7 hombres, con su centurión y su signum. Separación por hombre ≈ 1,8 m (Polibio 18.30; discutida: incierta ±30 %).",
+   "nota_en": "Cohort of 480 men: 6 centuries of 80 (Pseudo-Hyginus, Vegetius); each century at 1 figure ≈ 7 men, with its centurion and its signum. Spacing per man ≈ 1.8 m (Polybius 18.30; disputed: uncertain ±30 %).",
    "sinonimos": [
     "legion",
     "legion romana",
@@ -11478,6 +11485,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Turma de 30 jinetes en 3 filas de 10 (Polibio 6.25); caballos de ≈ 1,45–1,5 m a la cruz (talla de la época, menor que hoy).",
+   "nota_en": "Turma of 30 horsemen in 3 ranks of 10 (Polybius 6.25); horses of ≈ 1.45–1.5 m at the withers (period size, smaller than today).",
    "sinonimos": [
     "caballeria",
     "caballeria romana",
@@ -11515,6 +11523,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Fragmento de 8 × 4 en orden abierto (≈ 1,3 m por hombre); arco compuesto de ≈ 1,2 m.",
+   "nota_en": "Fragment of 8 × 4 in open order (≈ 1.3 m per man); composite bow of ≈ 1.2 m.",
    "sinonimos": [
     "arqueros",
     "arqueros cretenses",
@@ -11549,6 +11558,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Carros de Tutankamón (Museo Egipcio de El Cairo): ruedas de 6 radios de ≈ 0,9 m, eje de ≈ 2,3 m; auriga y arquero. Largo con los caballos ≈ 4,4 m (incierto ±10 %).",
+   "nota_en": "Chariots of Tutankhamun (Egyptian Museum, Cairo): 6-spoke wheels of ≈ 0.9 m, axle of ≈ 2.3 m; charioteer and archer. Length with the horses ≈ 4.4 m (uncertain ±10 %).",
    "sinonimos": [
     "carro de guerra",
     "carros de guerra",
@@ -11585,6 +11595,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Elefante asiático macho: 2,5–3 m a la cruz (Shoshani y Tassy, 1996); torre de madera con dos tiradores (seléucidas, Pirro). Los de Aníbal eran africanos de bosque, más pequeños (≈ 2,4 m): incierto.",
+   "nota_en": "Male Asian elephant: 2.5–3 m at the withers (Shoshani and Tassy, 1996); wooden tower with two shooters (Seleucids, Pyrrhus). Hannibal’s were African forest elephants, smaller (≈ 2.4 m): uncertain.",
    "sinonimos": [
     "elefante",
     "elefantes",
@@ -11620,6 +11631,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Proporciones de Vitruvio (10.10) y reconstrucciones de D. Baatz y A. Wilkins; tamaño de una balista de campaña (incierto ±20 %).",
+   "nota_en": "Proportions from Vitruvius (10.10) and reconstructions by D. Baatz and A. Wilkins; size of a field ballista (uncertain ±20 %).",
    "sinonimos": [
     "balista",
     "ballista",
@@ -11656,6 +11668,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Reconstrucción Olympias (1987; Coates, Platis y Shaw): 36,9 × 5,45 m, 170 remeros en 3 órdenes, espolón de bronce. Mástil de ≈ 11 m estimado (los trirremes lo arriaban para combatir).",
+   "nota_en": "Olympias reconstruction (1987; Coates, Platis and Shaw): 36.9 × 5.45 m, 170 rowers in 3 tiers, bronze ram. Mast of ≈ 11 m estimated (triremes lowered it for battle).",
    "sinonimos": [
     "trireme",
     "trirremes",
@@ -11692,6 +11705,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Fragmento de 6 × 2 jinetes con lanza calada, gran yelmo y gualdrapa; caballos de guerra de ≈ 1,5 m a la cruz (estudios osteológicos de A. Ameen y otros, 2021).",
+   "nota_en": "Fragment of 6 × 2 horsemen with couched lance, great helm and caparison; warhorses of ≈ 1.5 m at the withers (osteological studies by A. Ameen and others, 2021).",
    "sinonimos": [
     "caballero",
     "caballeros",
@@ -11728,6 +11742,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Fragmento de 10 × 6; picas de 4,5–5,5 m (Hall, «Weapons and Warfare in Renaissance Europe»), 4 filas caladas.",
+   "nota_en": "Fragment of 10 × 6; pikes of 4.5–5.5 m (Hall, “Weapons and Warfare in Renaissance Europe”), 4 ranks with pikes levelled.",
    "sinonimos": [
     "picas",
     "pica",
@@ -11765,6 +11780,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Arcos de 1,87–2,11 m (los del Mary Rose, 1545); estacas de 6 pies (Gesta Henrici Quinti). Fragmento de 10 × 3.",
+   "nota_en": "Bows of 1.87–2.11 m (those of the Mary Rose, 1545); 6-foot stakes (Gesta Henrici Quinti). Fragment of 10 × 3.",
    "sinonimos": [
     "arco largo",
     "longbowmen",
@@ -11799,6 +11815,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Reconstrucción del castillo de Warwick (2005): 18 m con el brazo alzado; brazo de 15 m en relación ≈ 1:4,5 (P. Chevedden). Proporciones del bastidor estimadas (±15 %).",
+   "nota_en": "Warwick Castle reconstruction (2005): 18 m with the arm raised; 15 m arm at a ratio of ≈ 1:4.5 (P. Chevedden). Frame proportions estimated (±15 %).",
    "sinonimos": [
     "trebuchet",
     "trabuco",
@@ -11833,6 +11850,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Genérico (s. XII–XIII): lienzos de 11 m y torres de 17 m como en Caernarfon o Carcasona; no reproduce un castillo concreto.",
+   "nota_en": "Generic (12th–13th c.): 11 m curtain walls and 17 m towers as at Caernarfon or Carcassonne; it does not reproduce a specific castle.",
    "sinonimos": [
     "castillo",
     "muralla",
@@ -11869,6 +11887,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Skuldelev 2 (Museo de Barcos Vikingos de Roskilde): ≈ 30 × 3,8 m, 60 remos. La cabeza de dragón y la vela a franjas son reconstrucciones (inciertas).",
+   "nota_en": "Skuldelev 2 (Viking Ship Museum, Roskilde): ≈ 30 × 3.8 m, 60 oars. The dragon head and the striped sail are reconstructions (uncertain).",
    "sinonimos": [
     "langskip",
     "barco vikingo",
@@ -11904,6 +11923,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Coca de Bremen de 1380 (Deutsches Schiffahrtsmuseum): 23,27 × 7,62 m, puntal 4,26 m. Mástil ≈ 25 m (réplica Ubena von Bremen; incierto ±10 %).",
+   "nota_en": "Bremen cog of 1380 (Deutsches Schiffahrtsmuseum): 23.27 × 7.62 m, depth 4.26 m. Mast ≈ 25 m (Ubena von Bremen replica; uncertain ±10 %).",
    "sinonimos": [
     "cog",
     "coca de bremen",
@@ -11938,6 +11958,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Fragmento: cuadro de picas de 8 × 8 con dos mangas de 4 × 5 arcabuceros y la cruz de Borgoña. Un tercio tenía ≈ 1.500–3.000 hombres (Ordenanza de Génova, 1536); picas de ≈ 5 m.",
+   "nota_en": "Fragment: an 8 × 8 pike square with two sleeves of 4 × 5 arquebusiers and the Cross of Burgundy. A tercio had ≈ 1,500–3,000 men (Ordinance of Genoa, 1536); pikes of ≈ 5 m.",
    "sinonimos": [
     "tercios",
     "tercios espanoles",
@@ -11972,6 +11993,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Tres filas (la primera rodilla en tierra), 0,85 m por hombre; mosquete de ≈ 1,5 m. Fragmento de 12 × 3.",
+   "nota_en": "Three ranks (the first kneeling), 0.85 m per man; musket of ≈ 1.5 m. Fragment of 12 × 3.",
    "sinonimos": [
     "mosquetero",
     "mosqueteros",
@@ -12007,6 +12029,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Sistema Gribeauval (1765): tubo de 12 libras de 2,29 m y ruedas de ≈ 1,45 m; largo con la flecha ≈ 4,2 m (±10 %).",
+   "nota_en": "Gribeauval system (1765): 2.29 m 12-pounder barrel and wheels of ≈ 1.45 m; length with the trail ≈ 4.2 m (±10 %).",
    "sinonimos": [
     "canon",
     "cañon",
@@ -12045,6 +12068,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Tipo de la réplica Galeón Andalucía (Fundación Nao Victoria, 2010): eslora 49 m, manga 10 m. Altura de arboladura estimada (35–42 m: incierta).",
+   "nota_en": "Type of the Galeón Andalucía replica (Fundación Nao Victoria, 2010): length 49 m, beam 10 m. Rig height estimated (35–42 m: uncertain).",
    "sinonimos": [
     "galeon",
     "galeón",
@@ -12080,6 +12104,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "HMS Victory (National Museum of the Royal Navy): 69,34 m de eslora total, manga 15,8 m, palo mayor 62,5 m; 104 cañones en tres puentes con la librea de Nelson. Vale para el Santísima Trinidad hasta tener pieza propia.",
+   "nota_en": "HMS Victory (National Museum of the Royal Navy): 69.34 m overall length, beam 15.8 m, mainmast 62.5 m; 104 guns on three decks in Nelson’s livery. It serves for the Santísima Trinidad until that has its own piece.",
    "sinonimos": [
     "navio",
     "navio de linea",
@@ -12116,6 +12141,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Columna de división de un batallón de ≈ 840 hombres (Reglamento de 1791) a 1 figura ≈ 6 hombres, con chacó y fusil Charleville (1,52 m) y el águila con la bandera modelo 1804.",
+   "nota_en": "Division column of a battalion of ≈ 840 men (Regulation of 1791) at 1 figure ≈ 6 men, with shako and Charleville musket (1.52 m) and the eagle with the 1804-pattern flag.",
    "sinonimos": [
     "napoleonicos",
     "grande armee",
@@ -12152,6 +12178,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Fragmento de 12 × 4 a ≈ 0,6 m por hombre (escudos de 0,8–0,9 m solapados; separación incierta ±20 %): huscarles con cota de malla, casco de nasal, escudo redondo o de cometa y hacha danesa en la primera fila, el fyrd con lanza detrás (Tapiz de Bayeux, escenas 51–52). El dragón de Wessex, como en el Tapiz.",
+   "nota_en": "Fragment of 12 × 4 at ≈ 0.6 m per man (overlapping shields of 0.8–0.9 m; spacing uncertain ±20 %): housecarls with mail, nasal helmet, round or kite shield and Dane axe in the front rank, the fyrd with spears behind (Bayeux Tapestry, scenes 51–52). The dragon of Wessex, as in the Tapestry.",
    "sinonimos": [
     "muro de escudos",
     "shield wall",
@@ -12191,6 +12218,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Hoces de ≈ 0,9 m en los ejes y bajo la caja (Jenofonte, Anábasis 1.8.10), un auriga acorazado y cuatro caballos (Ciropedia 6.1.29–30 y 6.1.51), punta de lanza y cuchillas en el yugo en Gaugamela (Diodoro 17.53). Darío llevó ≈ 200 (Arriano 3.8.6). Ruedas de ≈ 1 m (Persépolis; incierto ±15 %).",
+   "nota_en": "Scythes of ≈ 0.9 m on the axles and under the body (Xenophon, Anabasis 1.8.10), an armoured charioteer and four horses (Cyropaedia 6.1.29–30 and 6.1.51), spear point and blades on the yoke at Gaugamela (Diodorus 17.53). Darius fielded ≈ 200 (Arrian 3.8.6). Wheels of ≈ 1 m (Persepolis; uncertain ±15 %).",
    "sinonimos": [
     "carro falcado",
     "carros falcados",
@@ -12228,6 +12256,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Fragmento de un escuadrón a dos filas, 8 × 2 rodilla con rodilla (≈ 1 m por jinete; Ordenanza de 1804): casco de acero con cimera de latón y crin, coraza, casaca azul y espada recta An XIII (hoja de 0,97 m); caballos de 1,55–1,60 m.",
+   "nota_en": "Fragment of a squadron in two ranks, 8 × 2 knee to knee (≈ 1 m per rider; Ordinance of 1804): steel helmet with brass crest and horsehair, cuirass, blue coat and An XIII straight sword (0.97 m blade); horses of 1.55–1.60 m.",
    "sinonimos": [
     "coraceros",
     "coracero",
@@ -12265,6 +12294,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Fragmento de 16 × 2 a 0,56 m por hombre (22 pulgadas: Dundas, 1792); Wellington formaba a dos filas. Chacó «Belgic» de 1812, casaca roja, pantalón gris y mosquete Brown Bess India Pattern (1,40 m) con bayoneta; la bandera del Rey.",
+   "nota_en": "Fragment of 16 × 2 at 0.56 m per man (22 inches: Dundas, 1792); Wellington formed in two ranks. 1812 “Belgic” shako, red coat, grey trousers and Brown Bess India Pattern musket (1.40 m) with bayonet; the King’s Colour.",
    "sinonimos": [
     "infanteria de linea",
     "infanteria britanica",
@@ -12302,6 +12332,7 @@
    "bando": true,
    "epoca": "Antigüedad",
    "nota": "Vexillum de paño rojo con SPQR bajo el águila (aquila); ≈ 3 m de alto (relieves de la Columna Trajana).",
+   "nota_en": "Vexillum of red cloth with SPQR under the eagle (aquila); ≈ 3 m high (reliefs of Trajan’s Column).",
    "sinonimos": [
     "spqr",
     "aquila",
@@ -12336,6 +12367,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Águila de bronce dorado de Thomire sobre bandera modelo 1804 (rombo blanco con «Empereur Napoléon»).",
+   "nota_en": "Gilded bronze eagle by Thomire on an 1804-pattern flag (white lozenge with “Empereur Napoléon”).",
    "sinonimos": [
     "aguila imperial",
     "aguila francesa",
@@ -12369,6 +12401,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Hrafnsmerki: descrito en la Crónica Anglosajona (878) y en sagas; ningún original conservado (aspecto incierto).",
+   "nota_en": "Hrafnsmerki: described in the Anglo-Saxon Chronicle (878) and in sagas; no original survives (appearance uncertain).",
    "sinonimos": [
     "cuervo",
     "raven banner",
@@ -12402,6 +12435,7 @@
    "bando": true,
    "epoca": "Edad Media",
    "nota": "Pendón de paño con cruz (genérico: el color, el del bando).",
+   "nota_en": "Cloth pennon with a cross (generic: the colour is the side’s).",
    "sinonimos": [
     "pendon",
     "estandarte medieval",
@@ -12435,6 +12469,7 @@
    "bando": true,
    "epoca": "Edad Moderna",
    "nota": "Aspa roja de troncos nudosos sobre blanco, enseña de los ejércitos de la Monarquía Hispánica (s. XVI–XVIII).",
+   "nota_en": "Red saltire of ragged staves on white, ensign of the armies of the Spanish Monarchy (16th–18th c.).",
    "sinonimos": [
     "cruz de borgona",
     "aspa de borgona",
@@ -18936,6 +18971,7 @@
     1804
    ],
    "fuente": "National Railway Museum (réplica de 1981 de la locomotora de 1804); proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Penydarren_replica_at_NRM_01.jpg (CC BY-SA 4.0)",
+   "fuente_en": "National Railway Museum (1981 replica of the 1804 locomotive); proportions measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Penydarren_replica_at_NRM_01.jpg (CC BY-SA 4.0)",
    "sinonimos": [
     "penydarren",
     "trevithick"
@@ -18971,6 +19007,7 @@
     1862
    ],
    "fuente": "Science Museum Group (ruedas de 39 in); resto medido sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Puffing_Billy_1813.jpg (Dominio público)",
+   "fuente_en": "Science Museum Group (39 in wheels); the rest measured on the reference photo · Ref.: https://commons.wikimedia.org/wiki/File:Puffing_Billy_1813.jpg (Dominio público)",
    "sinonimos": [
     "puffing billy",
     "wylam"
@@ -19006,6 +19043,7 @@
     1841
    ],
    "fuente": "Head of Steam – Darlington Railway Museum / NRM (0-4-0, ruedas de 4 ft); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
+   "fuente_en": "Head of Steam – Darlington Railway Museum / NRM (0-4-0, 4 ft wheels); proportions from the reference photo · Ref.: https://commons.wikimedia.org/wiki/File:Locomotion_No._1..jpg (CC BY-SA 3.0)",
    "sinonimos": [
     "locomotion",
     "locomotion no 1"
@@ -19041,6 +19079,7 @@
     1840
    ],
    "fuente": "Science Museum Group (ruedas de 4 ft 8½ in y 2 ft 6 in, caldera de 6 ft × 3 ft 4 in); colores de la réplica de 1931 (MSI Chicago) · Ref.: https://commons.wikimedia.org/wiki/File:Robert_Stephenson_locomotive,_1931_replica_of_1829_original,_view_1_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06584.JPG (CC0)",
+   "fuente_en": "Science Museum Group (4 ft 8½ in and 2 ft 6 in wheels, 6 ft × 3 ft 4 in boiler); colours of the 1931 replica (MSI Chicago) · Ref.: https://commons.wikimedia.org/wiki/File:Robert_Stephenson_locomotive,_1931_replica_of_1829_original,_view_1_-_Museum_of_Science_and_Industry_(Chicago)_-_DSC06584.JPG (CC0)",
    "sinonimos": [
     "rocket",
     "stephensons rocket",
@@ -19077,6 +19116,7 @@
     1841
    ],
    "fuente": "Science and Industry Museum, Mánchester (réplica de 1992; 2-2-0, motrices de 5 ft); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:Planet_Locomotive_Replica_-_September_2012.jpg (CC BY 2.0)",
+   "fuente_en": "Science and Industry Museum, Manchester (1992 replica; 2-2-0, 5 ft driving wheels); proportions from the reference photo · Ref.: https://commons.wikimedia.org/wiki/File:Planet_Locomotive_Replica_-_September_2012.jpg (CC BY 2.0)",
    "sinonimos": [
     "planet"
    ]
@@ -19111,6 +19151,7 @@
     1866
    ],
    "fuente": "Smithsonian NMAH (motrices de 4 ft 6 in; avantrén y pilot de 1833); ténder (leña y depósito de duelas) y proporciones medidos sobre la foto de referencia, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:John_Bull_locomotive_at_the_National_Museum_of_American_History_in_Washington,_DC._-_January_2009.jpg (CC BY 2.0)",
+   "fuente_en": "Smithsonian NMAH (4 ft 6 in driving wheels; leading truck and pilot of 1833); tender (firewood and stave tank) and proportions measured on the reference photo, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:John_Bull_locomotive_at_the_National_Museum_of_American_History_in_Washington,_DC._-_January_2009.jpg (CC BY 2.0)",
    "sinonimos": [
     "john bull"
    ]
@@ -19145,6 +19186,7 @@
     1835
    ],
    "fuente": "The Henry Ford (réplica; 0-4-0, ruedas de 4 ft 6 in); ténder (barricas, techo) y proporciones medidos sobre la foto de referencia, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
+   "fuente_en": "The Henry Ford (replica; 0-4-0, 4 ft 6 in wheels); tender (barrels, roof) and proportions measured on the reference photo, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:1831_DeWitt_Clinton_locomotive_at_the_Henry_Ford_Museum_-_October_2015.jpg (CC BY-SA 2.0)",
    "sinonimos": [
     "dewitt clinton",
     "de witt clinton"
@@ -19180,6 +19222,7 @@
     1831
    ],
    "fuente": "Alzado de A. Sinclair, «Development of the Locomotive Engine» (1907, dominio público); medido sobre la lámina · Ref.: https://commons.wikimedia.org/wiki/File:Best_Friend_of_Charleston_-_left_side_elevation.png (Dominio público)",
+   "fuente_en": "Elevation by A. Sinclair, “Development of the Locomotive Engine” (1907, public domain); measured on the plate · Ref.: https://commons.wikimedia.org/wiki/File:Best_Friend_of_Charleston_-_left_side_elevation.png (Dominio público)",
    "sinonimos": [
     "best friend of charleston",
     "best friend"
@@ -19215,6 +19258,7 @@
     1857
    ],
    "fuente": "DB Museum Núremberg (2-2-2; motrices 1 371 mm, portadoras 914 mm; 7,62 m con ténder); colores de la réplica del museo · Ref.: https://commons.wikimedia.org/wiki/File:DB_Museum_Nuernberg,_Adler_01_11.jpg (CC BY-SA 3.0)",
+   "fuente_en": "DB Museum Nuremberg (2-2-2; 1,371 mm driving wheels, 914 mm carrying wheels; 7.62 m with tender); colours of the museum’s replica · Ref.: https://commons.wikimedia.org/wiki/File:DB_Museum_Nuernberg,_Adler_01_11.jpg (CC BY-SA 3.0)",
    "sinonimos": [
     "adler",
     "aguila"
@@ -19250,6 +19294,7 @@
     1870
    ],
    "fuente": "Beamish Museum (chaldron conservado; foto de referencia); medido sobre la foto · Ref.: https://commons.wikimedia.org/wiki/File:Chaldron_wagon,_Beamish_Museum,_17_May_2011.jpg (CC BY-SA 2.0)",
+   "fuente_en": "Beamish Museum (surviving chaldron; reference photo); measured on the photo · Ref.: https://commons.wikimedia.org/wiki/File:Chaldron_wagon,_Beamish_Museum,_17_May_2011.jpg (CC BY-SA 2.0)",
    "sinonimos": [
     "chaldron"
    ]
@@ -19284,6 +19329,7 @@
     1840
    ],
    "fuente": "The Henry Ford (réplica del tren DeWitt Clinton); proporciones sobre la foto de referencia · Ref.: https://commons.wikimedia.org/wiki/File:First_Train_In_State_Of_New_York,_Run_On_The_Mohawk_&_Hudson_R._R.,_1831_—_Official_Views_Of_The_World's_Columbian_Exposition_—_37.jpg (Dominio público)",
+   "fuente_en": "The Henry Ford (replica of the DeWitt Clinton train); proportions from the reference photo · Ref.: https://commons.wikimedia.org/wiki/File:First_Train_In_State_Of_New_York,_Run_On_The_Mohawk_&_Hudson_R._R.,_1831_—_Official_Views_Of_The_World's_Columbian_Exposition_—_37.jpg (Dominio público)",
    "sinonimos": []
   },
   {
@@ -19316,6 +19362,7 @@
     1830
    ],
    "fuente": "Penydarren / Merthyr Tramroad: placas en «L» de 3 ft sobre dados de piedra, 4 ft 4 in entre placas (NRM; réplica) · Ref.: https://commons.wikimedia.org/wiki/File:Little_Eaton_Tramway_Replica_Wagon_small.jpg (CC BY-SA 3.0)",
+   "fuente_en": "Penydarren / Merthyr Tramroad: 3 ft L-shaped plates on stone blocks, 4 ft 4 in between plates (NRM; replica) · Ref.: https://commons.wikimedia.org/wiki/File:Little_Eaton_Tramway_Replica_Wagon_small.jpg (CC BY-SA 3.0)",
    "sinonimos": [
     "plateway"
    ]
@@ -19350,6 +19397,7 @@
     1840
    ],
    "fuente": "Carril de hierro forjado de vientre de pez (patente de J. Birkinshaw, 1820) en tramos de 3 ft entre bloques, ancho 4 ft 8½ in (S&DR, L&MR); Science Museum Group · Ref.: https://commons.wikimedia.org/wiki/File:Tracts_vol_25_p79_B_John_Birkinshaw's_patent_for_Malleable_Iron_Rails_1821_plate_2_of_2.jpg (Dominio público)",
+   "fuente_en": "Wrought-iron fish-belly rail (J. Birkinshaw’s patent, 1820) in 3 ft lengths between blocks, 4 ft 8½ in gauge (S&DR, L&MR); Science Museum Group · Ref.: https://commons.wikimedia.org/wiki/File:Tracts_vol_25_p79_B_John_Birkinshaw's_patent_for_Malleable_Iron_Rails_1821_plate_2_of_2.jpg (Dominio público)",
    "sinonimos": [
     "via 1825"
    ]
@@ -19384,6 +19432,7 @@
     1865
    ],
    "fuente": "Carril de doble cabeza de J. Locke (Grand Junction, 1837) en cojinetes de fundición con cuñas de madera; ancho normal de la Gauge Act de 1846 · Ref.: https://commons.wikimedia.org/wiki/File:DB_Museum_double-headed_rail_1.jpg (CC BY-SA 3.0)",
+   "fuente_en": "J. Locke’s double-headed rail (Grand Junction, 1837) in cast-iron chairs with wooden keys; standard gauge of the 1846 Gauge Act · Ref.: https://commons.wikimedia.org/wiki/File:DB_Museum_double-headed_rail_1.jpg (CC BY-SA 3.0)",
    "sinonimos": [
     "via 1840"
    ]
@@ -19418,6 +19467,7 @@
     9999
    ],
    "fuente": "Historic England (edificio protegido); arco principal ~ 13 m · Ref.: https://commons.wikimedia.org/wiki/File:Skerne_Bridge,_Darlington,_October_2014_01.JPG (CC BY-SA 4.0)",
+   "fuente_en": "Historic England (listed building); main arch ~ 13 m · Ref.: https://commons.wikimedia.org/wiki/File:Skerne_Bridge,_Darlington,_October_2014_01.JPG (CC BY-SA 4.0)",
    "sinonimos": [
     "skerne bridge"
    ]
@@ -19452,6 +19502,7 @@
     9999
    ],
    "fuente": "Historic England (edificio protegido): 9 arcos de 50 ft, ~ 70 ft de alto · Ref.: https://commons.wikimedia.org/wiki/File:Sankey_Viaduct_3.jpg (CC BY-SA 4.0)",
+   "fuente_en": "Historic England (listed building): 9 arches of 50 ft, ~ 70 ft high · Ref.: https://commons.wikimedia.org/wiki/File:Sankey_Viaduct_3.jpg (CC BY-SA 4.0)",
    "sinonimos": [
     "sankey viaduct"
    ]
@@ -19486,6 +19537,7 @@
     1870
    ],
    "fuente": "Liverpool and Manchester Railway: ~ 2 millas, hasta 70 ft de hondo en arenisca (Science and Industry Museum); ensanchada en la década de 1870 · Ref.: https://commons.wikimedia.org/wiki/File:Olive_Mount_cutting_-_2014-02-09.JPG (CC BY-SA 3.0)",
+   "fuente_en": "Liverpool and Manchester Railway: ~ 2 miles, up to 70 ft deep in sandstone (Science and Industry Museum); widened in the 1870s · Ref.: https://commons.wikimedia.org/wiki/File:Olive_Mount_cutting_-_2014-02-09.JPG (CC BY-SA 3.0)",
    "sinonimos": [
     "olive mount"
    ]
@@ -19520,6 +19572,7 @@
     1844
    ],
    "fuente": "Historic England (edificio protegido); medidas aproximadas sobre la foto · Ref.: https://commons.wikimedia.org/wiki/File:MOSI_Liverpool_Road_Station_2346.JPG (CC BY-SA 3.0)",
+   "fuente_en": "Historic England (listed building); approximate measurements from the photo · Ref.: https://commons.wikimedia.org/wiki/File:MOSI_Liverpool_Road_Station_2346.JPG (CC BY-SA 3.0)",
    "sinonimos": [
     "liverpool road"
    ]
@@ -19554,6 +19607,7 @@
     9999
    ],
    "fuente": "HAER MD-13 (Library of Congress) y ASCE: 612 ft, 8 arcos elípticos de granito, ~ 60 ft de alto · Ref.: https://commons.wikimedia.org/wiki/File:Thomas-viaduct-1.jpg (Dominio público)",
+   "fuente_en": "HAER MD-13 (Library of Congress) and ASCE: 612 ft, 8 elliptical granite arches, ~ 60 ft high · Ref.: https://commons.wikimedia.org/wiki/File:Thomas-viaduct-1.jpg (Dominio público)",
    "sinonimos": [
     "thomas viaduct"
    ]
@@ -19588,6 +19642,7 @@
     9999
    ],
    "fuente": "Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 pisos de arcos de ladrillo · Ref.: https://commons.wikimedia.org/wiki/File:Göltzschtalbrücke_2012.jpg (CC BY 3.0)",
+   "fuente_en": "Bundesingenieurkammer, Historisches Wahrzeichen der Ingenieurbaukunst: 574 m, 78 m, 4 tiers of brick arches · Ref.: https://commons.wikimedia.org/wiki/File:Göltzschtalbrücke_2012.jpg (CC BY 3.0)",
    "sinonimos": [
     "goltzschtalbrucke",
     "göltzschtalbrücke"
@@ -19623,6 +19678,7 @@
     1909
    ],
    "fuente": "National Park Service, Golden Spike NHP (réplica de 1979 de la 4-4-0 de Promontory, 10-5-1869; desguazada en 1909); motrices de 60 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CP_steam_loco.jpg (GFDL)",
+   "fuente_en": "National Park Service, Golden Spike NHP (1979 replica of the Promontory 4-4-0, 10 May 1869; scrapped in 1909); 60 in driving wheels; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CP_steam_loco.jpg (GFDL)",
    "sinonimos": [
     "jupiter",
     "central pacific 60",
@@ -19659,6 +19715,7 @@
     1907
    ],
    "fuente": "National Railway Museum (GNR nº 1, 4-2-2 de 1870, retirada en 1907): motriz de 8 ft 1 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:GNR_Number_1_G_Class_Stirling_Single_at_the_National_Railway_Museum_-_April_2024_-_01.jpg (Dominio público (Flickr PDM))",
+   "fuente_en": "National Railway Museum (GNR No. 1, 4-2-2 of 1870, withdrawn in 1907): 8 ft 1 in driving wheel; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:GNR_Number_1_G_Class_Stirling_Single_at_the_National_Railway_Museum_-_April_2024_-_01.jpg (Dominio público (Flickr PDM))",
    "sinonimos": [
     "stirling single",
     "gnr 1"
@@ -19694,6 +19751,7 @@
     1874
    ],
    "fuente": "Wikipedia «LMR 57 Lion» (Todd, Kitson & Laird, 1838; 0-4-2, motrices de 5 ft y portadoras de 3 ft 1 in; Museum of Liverpool); largo y proporciones medidos sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Lion_locomotive,_Museum_of_Liverpool.JPG (CC BY-SA 3.0)",
+   "fuente_en": "Wikipedia “LMR 57 Lion” (Todd, Kitson & Laird, 1838; 0-4-2, 5 ft driving and 3 ft 1 in carrying wheels; Museum of Liverpool); length and proportions measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Lion_locomotive,_Museum_of_Liverpool.JPG (CC BY-SA 3.0)",
    "sinonimos": [
     "lion",
     "titfield thunderbolt"
@@ -19729,6 +19787,7 @@
     9999
    ],
    "fuente": "fr.wikipedia «Crampton (locomotive)» (tipo de 1846; nº 80 de 1852, París–Estrasburgo, Cité du Train; motriz de 2,30 m) y en.wikipedia «Crampton locomotive»; proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:France_Paris_Champs_Elysees_Locomotive_Crampton_80_01.JPG (CC BY-SA 3.0 / GFDL / CC BY 2.5)",
+   "fuente_en": "fr.wikipedia “Crampton (locomotive)” (1846 type; No. 80 of 1852, Paris–Strasbourg, Cité du Train; 2.30 m driving wheel) and en.wikipedia “Crampton locomotive”; proportions measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:France_Paris_Champs_Elysees_Locomotive_Crampton_80_01.JPG (CC BY-SA 3.0 / GFDL / CC BY 2.5)",
    "sinonimos": [
     "crampton",
     "le continent",
@@ -19765,6 +19824,7 @@
     1899
    ],
    "fuente": "Wikipedia «Furness Railway No. 3» (Edward Bury, 1846; 0-4-0, motrices de 4 ft 9 in; NRM York); proporciones medidas sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Furness_Railway_locomotive_no._3.jpg (CC BY-SA 3.0)",
+   "fuente_en": "Wikipedia “Furness Railway No. 3” (Edward Bury, 1846; 0-4-0, 4 ft 9 in driving wheels; NRM York); proportions measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Furness_Railway_locomotive_no._3.jpg (CC BY-SA 3.0)",
    "sinonimos": [
     "coppernob",
     "old coppernob",
@@ -19801,6 +19861,7 @@
     9999
    ],
    "fuente": "Wikipedia «The General (locomotive)» (Rogers, Ketchum & Grosvenor, dic. 1855; 4-4-0, motrices de 60 in; Southern Museum, Kennesaw); largo y proporciones medidos sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:The_General,_Western_&_Atlantic_RR_Locomotive_Stolen_in_Andrews_Raid,_1862.jpg (CC0)",
+   "fuente_en": "Wikipedia “The General (locomotive)” (Rogers, Ketchum & Grosvenor, Dec. 1855; 4-4-0, 60 in driving wheels; Southern Museum, Kennesaw); length and proportions measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:The_General,_Western_&_Atlantic_RR_Locomotive_Stolen_in_Andrews_Raid,_1862.jpg (CC0)",
    "sinonimos": [
     "the general",
     "general",
@@ -19837,6 +19898,7 @@
     1882
    ],
    "fuente": "Wikipedia «Festiniog Railway Little Wonder» y «Fairlie locomotive» (1869; 0-4-4-0T, ruedas de 2 ft 4 in, vía de 597 mm; retirada en 1882); proporciones medidas sobre la foto de 1871, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:Ffestiniog_PDold_5.jpg (Dominio público)",
+   "fuente_en": "Wikipedia “Festiniog Railway Little Wonder” and “Fairlie locomotive” (1869; 0-4-4-0T, 2 ft 4 in wheels, 597 mm gauge; withdrawn in 1882); proportions measured on the 1871 photo, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:Ffestiniog_PDold_5.jpg (Dominio público)",
    "sinonimos": [
     "little wonder",
     "fairlie",
@@ -19874,6 +19936,7 @@
     9999
    ],
    "fuente": "Wikipedia «Shay locomotive» (prototipo de Lima en 1880, patente de 1881; cilindros verticales, árbol con cardán y piñones cónicos); aspecto de la Dixiana (clase B); proporciones medidas sobre la foto, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:DixianaRightSide.JPG (CC SA 1.0)",
+   "fuente_en": "Wikipedia “Shay locomotive” (Lima prototype of 1880, 1881 patent; vertical cylinders, line shaft with universal joints and bevel gears); look of the Dixiana (class B); proportions measured on the photo, ±15 % · Ref.: https://commons.wikimedia.org/wiki/File:DixianaRightSide.JPG (CC SA 1.0)",
    "sinonimos": [
     "shay",
     "geared locomotive",
@@ -19910,6 +19973,7 @@
     1932
    ],
    "fuente": "Wikipedia «LNWR Improved Precedent Class» (2-4-0; motrices de 6 ft 9 in; largo 44 ft 0 in; nº 790 de abril de 1892, retirada en 1932, NRM); resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:790_HARDWICKE_National_Railway_Museum.jpg (CC BY-SA 2.0)",
+   "fuente_en": "Wikipedia “LNWR Improved Precedent Class” (2-4-0; 6 ft 9 in driving wheels; length 44 ft 0 in; No. 790 of April 1892, withdrawn in 1932, NRM); the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:790_HARDWICKE_National_Railway_Museum.jpg (CC BY-SA 2.0)",
    "sinonimos": [
     "hardwicke",
     "precedent",
@@ -19946,6 +20010,7 @@
     1983
    ],
    "fuente": "Railroad Museum of Pennsylvania (GG1 4800): 79 ft 6 in, 2-C+C-2, motrices de 57 in; en servicio hasta 1983 (NJ Transit); resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:PRR_GG1_4890_at_NRM,_Green_Bay,_20040426.jpg (CC BY-SA 2.0)",
+   "fuente_en": "Railroad Museum of Pennsylvania (GG1 4800): 79 ft 6 in, 2-C+C-2, 57 in driving wheels; in service until 1983 (NJ Transit); the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:PRR_GG1_4890_at_NRM,_Green_Bay,_20040426.jpg (CC BY-SA 2.0)",
    "sinonimos": [
     "gg1",
     "pennsylvania railroad gg1"
@@ -19981,6 +20046,7 @@
     1963
    ],
    "fuente": "National Railway Museum (4468 Mallard, 1938–1963): 4-6-2, motrices de 6 ft 8 in, 71 ft con ténder; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:LNER_Class_A4_4468_Mallard_National_Railway_Museum.jpg (CC BY 3.0)",
+   "fuente_en": "National Railway Museum (4468 Mallard, 1938–1963): 4-6-2, 6 ft 8 in driving wheels, 71 ft with tender; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:LNER_Class_A4_4468_Mallard_National_Railway_Museum.jpg (CC BY 3.0)",
    "sinonimos": [
     "mallard",
     "a4",
@@ -20017,6 +20083,7 @@
     1995
    ],
    "fuente": "Historic Trains (Project F-7, ATSF 315/316): 50 ft 8 in, 10 ft 8 in de ancho, ruedas de 40 in; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:ATSF_309_(Flickr_22322834666).jpg (Dominio público (colección Roger Puta))",
+   "fuente_en": "Historic Trains (Project F-7, ATSF 315/316): 50 ft 8 in, 10 ft 8 in wide, 40 in wheels; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:ATSF_309_(Flickr_22322834666).jpg (Dominio público (colección Roger Puta))",
    "sinonimos": [
     "f7",
     "emd f7",
@@ -20053,6 +20120,7 @@
     2008
    ],
    "fuente": "Railway Museum (Saitama) y JR West (último servicio, 14-12-2008): coche de 25 m, 3,38 m × 3,975 m, ruedas de 910 mm; morro medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg (CC BY 3.0 / GFDL)",
+   "fuente_en": "Railway Museum (Saitama) and JR West (last service, 14 December 2008): 25 m car, 3.38 m × 3.975 m, 910 mm wheels; nose measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg (CC BY 3.0 / GFDL)",
    "sinonimos": [
     "shinkansen",
     "serie 0",
@@ -20090,6 +20158,7 @@
     2020
    ],
    "fuente": "Groupe SNCF (primer servicio 27-9-1981; retirado en 2019–2020): motriz de 22,15 m, remolque de 18,7 m, 2,81 m de ancho; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg (CC BY 2.0)",
+   "fuente_en": "Groupe SNCF (first service 27 September 1981; withdrawn in 2019–2020): 22.15 m power car, 18.7 m trailer, 2.81 m wide; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg (CC BY 2.0)",
    "sinonimos": [
     "tgv",
     "tgv sud-est",
@@ -20126,6 +20195,7 @@
     9999
    ],
    "fuente": "China State Railway Group / CRRC (CR400AF, en servicio desde 2017): coche de cabeza 27,3 m, intermedio 25 m, 3,36 m × 4,05 m; resto medido sobre la foto, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CR400AF-2031_at_Shoupakou_(20180506093817).jpg (CC BY-SA 4.0)",
+   "fuente_en": "China State Railway Group / CRRC (CR400AF, in service since 2017): 27.3 m end car, 25 m intermediate car, 3.36 m × 4.05 m; the rest measured on the photo, ±10 % · Ref.: https://commons.wikimedia.org/wiki/File:CR400AF-2031_at_Shoupakou_(20180506093817).jpg (CC BY-SA 4.0)",
    "sinonimos": [
     "fuxing",
     "cr400af",
@@ -20716,6 +20786,7 @@
    "pintura": false,
    "generica": true,
    "nota": "Caza genérico (proporciones de un F-35A) para cuando no importa el modelo; el F-35 con pintura por país es la pieza f-35.",
+   "nota_en": "Generic fighter (proportions of an F-35A) for when the model does not matter; the F-35 with per-country paint is the f-35 piece.",
    "sinonimos": [
     "caza furtivo",
     "caza",

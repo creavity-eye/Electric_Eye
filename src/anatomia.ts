@@ -595,14 +595,14 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       li(en() ? tec.fuente_en : tec.fuente, '. ', enlace(tec.url_fuente, host(tec.url_fuente)));
       li(en() ? tec.pie_en : tec.pie);
     } else if (fer) {
-      // The railway measurement notes exist only in Spanish: in English only the links and the licence are shown.
-      if (!en()) li(fer.fuente);
+      li(en() ? fer.fuente_en || fer.fuente : fer.fuente);
       li(L('Measurements: ', 'Medidas: '), enlace(fer.url_fuente, host(fer.url_fuente)));
       li(L('Reference image: ', 'Imagen de referencia: '), enlace(fer.referencia.commons, 'Wikimedia Commons'), ` · ${fer.referencia.autor} · ${fer.referencia.licencia}`);
-    } else if (p?.fuente && !en()) li(p.fuente);
+    } else if (p?.fuente) li(en() ? p.fuente_en || p.fuente : p.fuente);
+    // Catalogue note (what the model stands for, with its citations); English when it has one, Spanish otherwise.
+    if (!kit && p?.nota) li(en() ? p.nota_en || p.nota : p.nota);
     if (!sf.querySelector('.od-fuente'))
-      sf.append(el('p', 'od-desc', p?.fuente ? L('Source notes for this model are only in Spanish (switch to ES to read them).', 'Las notas de fuente de este modelo solo están en español.')
-        : L('The catalogue cites no source for this model; its size is the catalogue entry\'s.', 'El catálogo no cita fuente para este modelo; sus medidas son las de su ficha del catálogo.')));
+      sf.append(el('p', 'od-desc', L('The catalogue cites no source for this model; its size is the catalogue entry\'s.', 'El catálogo no cita fuente para este modelo; sus medidas son las de su ficha del catálogo.')));
     if (foco >= 0) ficha.querySelectorAll('button')[foco]?.focus();
   };
 

@@ -9,7 +9,8 @@
 //  · «El ferrocarril de 1825 a hoy» no llega a 2026 (16:9 y 9:16), filtra por año la red actual (que no tiene fechas) o
 //    enseña alta velocidad de un año posterior a su época;
 //  · los escenarios de ferrocarril (16:9 y 9:16) en inglés (src/textos-video.ts) dejan texto de pantalla en español, o en
-//    español dejan inglés suelto; o una pieza ferroviaria no tiene nombre inglés (src/catalogo3d-en.json).
+//    español dejan inglés suelto; o una pieza ferroviaria no tiene nombre inglés (src/catalogo3d-en.json);
+//  · una pieza de la biblioteca de Objetos tiene `fuente` o `nota` en español sin `fuente_en` / `nota_en` (o con otras cifras).
 // Uso: node scripts/prueba-ferrocarriles.mjs
 import {build} from 'esbuild';
 import {existsSync, mkdtempSync, readFileSync, readdirSync} from 'node:fs';
@@ -191,6 +192,43 @@ if (!ESPAÑOL.test(limpiar('Red actual sin fecha')) || !INGLÉS.test(limpiar('Cu
 const en3d = JSON.parse(readFileSync(join(RAIZ, 'src/catalogo3d-en.json'), 'utf8'));
 for (const [k, p] of Object.entries(F)) if (en3d[k] !== p.nombre_en) mal(`pieza ${k}: src/catalogo3d-en.json no tiene su nombre inglés («${en3d[k]}»)`);
 console.log(`Idiomas: ${revisados} textos de pantalla revisados en ES y EN (4 proyectos × 2 idiomas)`);
+
+// 7. Notas de fuente en inglés: toda pieza que enseña la biblioteca de Objetos (src/objetos-biblioteca.ts) con `fuente` o `nota`
+//    en español tiene que traer `fuente_en` / `nota_en` (y cada pieza ferroviaria su `fuente_en`), sin español suelto y con las
+//    mismas cifras (las fechas d-m-aaaa pueden ir con el mes en letra; «s. XII» puede ir como «12th c.»).
+const PROPIOS_NOTAS = [/Galeón Andalucía/g, /Fundación Nao Victoria/g, /Santísima Trinidad/g, /Cité du Train/g, /Historisches Wahrzeichen der Ingenieurbaukunst/g,
+  /Ingenieurbaukunst/g, /Empereur Napoléon/g, /Ubena von Bremen/g, /Deutsches Schiffahrtsmuseum/g, /Gesta Henrici Quinti/g, /Asclepiodotus/g, /Pseudo-Hyginus/g];
+const cifras = (s) => String(s).replace(/\b(\d{1,2})-(\d{1,2})-(\d{4})\b/g, '$1 $3').replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1').match(/\d+/g) ?? [];
+const faltanCifras = (es, en) => {
+  const quedan = cifras(String(en).replace(/\bone\b/gi, '1'));
+  return cifras(es).filter((n) => { const i = quedan.indexOf(n); if (i < 0) return true; quedan.splice(i, 1); return false; });
+};
+const revisarEn = (k, campo, es, en) => {
+  if (!es) return 0;
+  if (!en || en.length < Math.min(15, es.length / 2)) { mal(`pieza ${k}: tiene ${campo} en español y no ${campo}_en («${es.slice(0, 60)}…»)`); return 1; }
+  const suelto = limpiar(PROPIOS_NOTAS.reduce((x, re) => x.replace(re, ' '), en.split(' · Ref.: ')[0]));
+  if (/\b(de|del|la|las|los|con|para|por|que|sin|desde|hasta|ruedas|motrices|medido|medidas|proporciones|foto|réplica)\b/i.test(suelto)) mal(`pieza ${k}: ${campo}_en con español suelto «${en}»`);
+  const f = faltanCifras(es, en);
+  if (f.length) mal(`pieza ${k}: ${campo}_en no conserva las cifras ${f.join(', ')} de ${campo}`);
+  return 1;
+};
+for (const [k, p] of Object.entries(F)) if (!p.fuente_en) mal(`pieza ${k}: sin fuente_en`);
+const salidaBib = join(dir, 'b.mjs');
+await build({entryPoints: [join(RAIZ, 'src/objetos-biblioteca.ts')], bundle: true, format: 'esm', platform: 'node', outfile: salidaBib,
+  logLevel: 'error', nodePaths: [join(RAIZ, 'node_modules')], loader: {'.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.glb': 'empty'}});
+const {construirBiblioteca} = await import(pathToFileURL(salidaBib).href);
+let notasEn = 0;
+for (const o of construirBiblioteca([])) {
+  const p = o.pieza;
+  if (!p) continue;
+  notasEn += revisarEn(o.clave, 'fuente', p.fuente, p.fuente_en) + revisarEn(o.clave, 'nota', p.nota, p.nota_en);
+}
+// Control: una nota sin traducir o con una cifra cambiada tiene que salir como fallo.
+const antes = fallos.length;
+revisarEn('control', 'nota', 'Arcos de 1,87–2,11 m (Mary Rose, 1545)', undefined);
+revisarEn('control', 'nota', 'Arcos de 1,87–2,11 m (Mary Rose, 1545)', 'Bows of 1.87–2.12 m (Mary Rose, 1545)');
+if (fallos.length - antes !== 2) mal('el control de notas en inglés no detecta lo que debe'); else fallos.splice(antes);
+console.log(`Notas en inglés: ${notasEn} fuentes y notas de la biblioteca de Objetos revisadas`);
 
 if (fallos.length) {
   console.log(`\nFALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);

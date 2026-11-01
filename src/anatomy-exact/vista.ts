@@ -25,7 +25,7 @@ const fichaDe = (clave: string): Ficha => {
   }
   const k = clave.slice(CAT.length);
   const p = piezaCatalogo(k)!;
-  return {nombre: p.nombre, nombre_en: p.nombre_en ?? p.nombre, metros: p.metros, fuente: p.fuente,
+  return {nombre: p.nombre, nombre_en: p.nombre_en ?? p.nombre, metros: p.metros, fuente: p.fuente, fuente_en: p.fuente_en,
     ...(LARGO_REAL[k] && !p.metros ? {largo: LARGO_REAL[k]} : {})};
 };
 /** Label of a piece in the list. */
@@ -162,7 +162,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     const tam = pieza.metros ? pieza.metros.map(metros).join(' × ') : largo ? L(`${metros(largo)} long`, `${metros(largo)} de largo`) : '';
     cap.append(L(`${nombre}${tam ? `: ${tam}` : ''} as modelled in the 3D catalogue. Boxes, cylinders, spheres and rings are drawn as the kit's own solids at their true size; every other part (lathe profiles, extrusions, hull meshes) with its own faces. Assemblies as named by the Objects viewer.`,
       `${nombre}${tam ? `: ${tam}` : ''} tal como está modelado en el catálogo 3D. Cajas, cilindros, esferas y anillos se dibujan como sólidos del kit a su tamaño real; el resto de partes (perfiles torneados, extrusiones, mallas del casco), con sus propias caras. Conjuntos como los nombra el visor de Objetos.`));
-    if (pieza.fuente) cap.append(L(` Source: ${pieza.fuente}.`, ` Fuente: ${pieza.fuente}.`));
+    if (pieza.fuente) cap.append(L(` Source: ${pieza.fuente_en || pieza.fuente}.`, ` Fuente: ${pieza.fuente}.`));
   }
   if (pieza.url) {
     const a = document.createElement('a');
