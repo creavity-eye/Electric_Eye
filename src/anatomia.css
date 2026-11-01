@@ -118,7 +118,7 @@
 .ana-nota { font-size: 12px !important; }
 
 /* ── Objects dashboard (src/anatomia.ts): library by theme · viewer · object panel ── */
-#anatomia { --od-ins-3d: #1d5fb8; --od-ins-ex: #9a4a00; }
+#anatomia { --od-ins-3d: #174f9c; --od-ins-ex: #8a3f00; }
 :root[data-tema="oscuro"] #anatomia { --od-ins-3d: #8cb8ff; --od-ins-ex: #ffb366; --ana-sel: #ff9a45; }
 .od { display: grid; grid-template-columns: 272px minmax(0, 1fr) 272px; gap: 14px; padding: 16px; height: 100%; box-sizing: border-box; color: var(--texto); }
 .od-lib, .od-ficha { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; }
