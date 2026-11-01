@@ -386,7 +386,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
       return svgEl.getBBox();
     };
     const [b0, b1] = [caja(0), caja(1)];
-    const pad = Math.max(b0.width, b0.height) * 0.03;
+    const pad = 0;
     const x0 = Math.min(b0.x, b1.x) - pad;
     const y0 = Math.min(b0.y, b1.y) - pad;
     const vw = Math.max(b0.x + b0.width, b1.x + b1.width) + pad - x0;
@@ -394,7 +394,8 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     // Room for the Fig card's corners, as in the 3D recording.
     const k = Math.min(w, h) / 450;
     const [mx, my] = [44 * k, 64 * k];
-    const escala = Math.min((w - 2 * mx) / vw, (h - 2 * my) / vh);
+    // 6 % safety margin around everything the sequence draws.
+    const escala = 0.94 * Math.min((w - 2 * mx) / vw, (h - 2 * my) / vh);
     const [dw, dh] = [vw * escala, vh * escala];
     const ancho = svgEl.getBoundingClientRect().width || 1100;
     // Strokes do not scale with the drawing (vector-effect): thicken them as much as the figure grows.

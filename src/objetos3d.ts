@@ -743,19 +743,39 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     const [W, H] = TAM_FORMATO[formato.value as Formato];
     const antes = {rayos, apart, pos: camara.position.clone(), target: orbita.target.clone()};
     anim = null;
-    // Frame: what is visible, assembled and fully apart, seen from every angle of the turn, so no part (exploded
-    // included) ever leaves the picture, and the object fills the frame as much as that allows (9:16 too).
+    // Frame: the real vertices of what is visible, assembled and fully apart, projected from every angle of the turn.
+    // The camera keeps its distance; the picture is then zoomed and centred (a 2D transform of the projection) so the
+    // object fills the frame as much as the whole sequence allows, with a 6 % safety margin: nothing is ever cut off.
     const visibles = partes.filter((p) => p.m.visible);
     const caja = new THREE.Box3();
     const puntos: THREE.Vector3[] = [];
+    const nv = visibles.reduce((t, p) => t + (p.m.geometry.getAttribute('position')?.count ?? 0), 0);
+    const cada = Math.max(1, Math.ceil(nv / 20000));
     for (const v of [0, 1]) {
       ponerApart(v);
       objeto.updateMatrixWorld(true);
       for (const p of visibles) {
-        const bp = new THREE.Box3().setFromObject(p.m);
-        if (bp.isEmpty()) continue;
-        caja.union(bp);
-        for (let i = 0; i < 8; i++) puntos.push(new THREE.Vector3(i & 1 ? bp.max.x : bp.min.x, i & 2 ? bp.max.y : bp.min.y, i & 4 ? bp.max.z : bp.min.z));
+        const pos = p.m.geometry.getAttribute('position');
+        if (!pos) continue;
+        // Every vertex of small parts; of big ones a sample plus their six extreme vertices.
+        const paso = pos.count < 64 ? 1 : cada;
+        for (let i = 0; i < pos.count; i += paso) {
+          const w = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(p.m.matrixWorld);
+          puntos.push(w);
+          caja.expandByPoint(w);
+        }
+        if (paso > 1) {
+          for (const eje of ['x', 'y', 'z'] as const)
+            for (const lado of ['min', 'max'] as const) {
+              let mejor = 0;
+              let val = lado === 'min' ? Infinity : -Infinity;
+              for (let i = 0; i < pos.count; i++) {
+                const c = eje === 'x' ? pos.getX(i) : eje === 'y' ? pos.getY(i) : pos.getZ(i);
+                if (lado === 'min' ? c < val : c > val) [val, mejor] = [c, i];
+              }
+              puntos.push(new THREE.Vector3().fromBufferAttribute(pos, mejor).applyMatrix4(p.m.matrixWorld));
+            }
+        }
       }
     }
     const centro = caja.getCenter(new THREE.Vector3());
@@ -768,37 +788,84 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       return new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize();
     };
     // Room the Fig card's corners need (top and bottom lines of text), in normalised device units.
-    const [mx, my] = lineal() ? [1 - (2 * 40 * Math.min(W, H)) / 450 / W, 1 - (2 * 52 * Math.min(W, H)) / 450 / H] : [0.92, 0.9];
-    let d = r / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2) * Math.min(1, camara.aspect));
-    const v = new THREE.Vector3();
-    for (let it = 0; it < 4; it++) {
-      camara.near = Math.max(1e-3, d - r * 2);
-      camara.far = d + r * 3;
-      camara.updateProjectionMatrix();
-      let m = 0;
-      for (let s = 0; s <= DURACION; s += 0.25) {
-        camara.position.copy(centro).addScaledVector(haciaCamara(s), d);
-        camara.lookAt(centro);
-        camara.updateMatrixWorld(true);
-        for (const p of puntos) {
-          v.copy(p).project(camara);
-          m = Math.max(m, Math.abs(v.x) / mx, Math.abs(v.y) / my);
-        }
-      }
-      d *= m;
-    }
-    d *= 1.02;
-    camara.near = Math.max(1e-3, d - r * 2);
+    const [mx, my] = lineal() ? [1 - (2 * 40 * Math.min(W, H)) / 450 / W, 1 - (2 * 52 * Math.min(W, H)) / 450 / H] : [1, 1];
+    const d = r / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2) * Math.min(1, camara.aspect));
+    camara.near = Math.max(1e-3, d - r * 1.5);
     camara.far = d + r * 3;
     camara.updateProjectionMatrix();
+    // Per instant of the sequence (every other frame): where the parts are then (assembled ↔ apart is linear in
+    // ease(apart)), projected from the camera of that instant. The centre is smoothed, the zoom is the smallest that fits
+    // within ±0.6 s and then averaged over ±0.3 s: a gentle dolly that never lets a vertex leave the 6 % margin.
+    const aparte = (s: number) => (s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
+    const mitad = puntos.length / 2;
+    const PASO = 2 / 30;
+    const N = Math.round(DURACION / PASO) + 1;
+    const proy: {x: Float32Array; y: Float32Array}[] = [];
+    const cxs: number[] = [];
+    const cys: number[] = [];
+    const v = new THREE.Vector3();
+    for (let i = 0; i < N; i++) {
+      const s = i * PASO;
+      camara.position.copy(centro).addScaledVector(haciaCamara(s), d);
+      camara.lookAt(centro);
+      camara.updateMatrixWorld(true);
+      const e = ease(aparte(s));
+      const xs = new Float32Array(mitad);
+      const ys = new Float32Array(mitad);
+      let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+      for (let j = 0; j < mitad; j++) {
+        v.copy(puntos[j]).lerp(puntos[j + mitad], e).project(camara);
+        xs[j] = v.x;
+        ys[j] = v.y;
+        x0 = Math.min(x0, v.x);
+        x1 = Math.max(x1, v.x);
+        y0 = Math.min(y0, v.y);
+        y1 = Math.max(y1, v.y);
+      }
+      proy.push({x: xs, y: ys});
+      cxs.push((x0 + x1) / 2);
+      cys.push((y0 + y1) / 2);
+    }
+    const media = (a: number[], r: number) => a.map((_, i) => {
+      let t = 0;
+      let n = 0;
+      for (let k = Math.max(0, i - r); k <= Math.min(a.length - 1, i + r); k++, n++) t += a[k];
+      return t / n;
+    });
+    const ccx = media(cxs, 8);
+    const ccy = media(cys, 8);
+    const ajuste = proy.map(({x, y}, i) => {
+      let ex = 0;
+      let ey = 0;
+      for (let j = 0; j < x.length; j++) {
+        ex = Math.max(ex, Math.abs(x[j] - ccx[i]));
+        ey = Math.max(ey, Math.abs(y[j] - ccy[i]));
+      }
+      return 0.94 * Math.min(mx / Math.max(1e-6, ex), my / Math.max(1e-6, ey));
+    });
+    const minimo = ajuste.map((_, i) => Math.min(...ajuste.slice(Math.max(0, i - 9), i + 10)));
+    const zooms = media(minimo, 4);
+    const enS = (a: number[], s: number) => {
+      const f = Math.min(N - 1, Math.max(0, s / PASO));
+      const i = Math.floor(f);
+      const j = Math.min(N - 1, i + 1);
+      return a[i] + (a[j] - a[i]) * (f - i);
+    };
+    const encuadreEn = (s: number) => {
+      camara.updateProjectionMatrix();
+      const z = enS(zooms, s);
+      camara.projectionMatrix.premultiply(new THREE.Matrix4().set(z, 0, 0, -z * enS(ccx, s), 0, z, 0, -z * enS(ccy, s), 0, 0, 1, 0, 0, 0, 0, 1));
+      camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+    };
     salida.width = W;
     salida.height = H;
     const ctx = salida.getContext('2d')!;
     const conRayos = rayos;
     const dibujar = (s: number) => {
+      encuadreEn(s);
       camara.position.copy(centro).addScaledVector(haciaCamara(s), d);
       camara.lookAt(centro);
-      ponerApart(s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
+      ponerApart(aparte(s));
       const xr = conRayos || (s > 4.5 && s < 7.5);
       if (xr !== rayos) {
         rayos = xr;
