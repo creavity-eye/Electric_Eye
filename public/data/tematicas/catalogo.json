@@ -764,16 +764,16 @@
       "nombre": "nombre"
     },
     "id": "inet-arpanet-enlaces",
-    "nombre": "ARPANET: enlaces 1969–1971",
-    "nombre_en": "ARPANET: links 1969–1971",
-    "archivo": "data/internet/arpanet-enlaces-1969-1971.geojson",
-    "fuente": "BBN, ARPANET Completion Report (1978), figs. 5–8",
-    "fuente_en": "BBN, ARPANET Completion Report (1978), figs. 5–8",
-    "licencia": "Informe del Gobierno de EE. UU. (dominio público)",
-    "licencia_en": "U.S. Government report (public domain)",
+    "nombre": "ARPANET: enlaces 1969–1977",
+    "nombre_en": "ARPANET: links 1969–1977",
+    "archivo": "data/internet/arpanet-enlaces-1969-1977.geojson",
+    "fuente": "Mapas de BBN y RFC 432/616 (Completion Report 1978, figs. 5–8; mapas lógicos de dic. 1972, ene. 1974 y mar. 1977, este en la David Rumsey Map Collection)",
+    "fuente_en": "BBN maps and RFC 432/616 (Completion Report 1978, figs. 5–8; logical maps of Dec 1972, Jan 1974 and Mar 1977, the last in the David Rumsey Map Collection)",
+    "licencia": "Mapas de BBN para ARPA (Gobierno de EE. UU.); se toman solo hechos (qué IMP enlaza con cuál)",
+    "licencia_en": "BBN maps for ARPA (U.S. Government); only facts are taken (which IMP links to which)",
     "url": "https://walden-family.com/bbn/arpanet-completion-report.pdf",
-    "notas": "24 enlaces lógicos leídos sin duda en los mapas de dic. 1969, jun. 1970, dic. 1970 y sep. 1971 (figs. 5–8). Año = último mapa del año (1970 = dic. 1970). Desde mar. 1972 (fig. 9) los mapas no permiten asegurar cada extremo: hueco, no se dibujan enlaces. Trazo recto entre sedes (esquemático).",
-    "notas_en": "24 logical links read with certainty off the Dec 1969, Jun 1970, Dec 1970 and Sep 1971 maps (figs. 5–8). Year = last map of that year (1970 = Dec 1970). From Mar 1972 (fig. 9) the maps do not let every end be confirmed: gap, no links drawn. Straight line between sites (schematic)."
+    "notas": "Enlaces lógicos leídos sin duda: 1969, 1970 (dic.), 1971 (sep.), 1972 (30 dic., RFC 432), 1974 (ene., RFC 616) y 1977 (mar.). Varios IMP de una sede = un nodo. Huecos: 1973, 1975, 1976 y desde 1978 (sin mapa legible con certeza); NUC no se enlaza en 1977. Trazo recto entre sedes (esquemático).",
+    "notas_en": "Logical links read with certainty: 1969, 1970 (Dec), 1971 (Sep), 1972 (30 Dec, RFC 432), 1974 (Jan, RFC 616) and 1977 (Mar). Several IMPs at one site = one node. Gaps: 1973, 1975, 1976 and from 1978 (no map legible with certainty); NUC not linked in 1977. Straight line between sites (schematic)."
   },
   {
     "grupo": "internet-1850-2026",

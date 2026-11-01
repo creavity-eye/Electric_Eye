@@ -277,7 +277,12 @@ A_P = 'presente en el mapa de BBN de {m} (pudo instalarse antes); sitio = sede d
 A_PE = 'present on the BBN map of {m} (may have been installed earlier); site = institution location'
 MESES = {'dic. 1969': 'Dec 1969', 'jun. 1970': 'Jun 1970', 'dic. 1970': 'Dec 1970', 'sep. 1971': 'Sep 1971', 'mar. 1972': 'Mar 1972',
          'ago. 1972': 'Aug 1972', 'sep. 1973': 'Sep 1973', 'jun. 1974': 'Jun 1974', 'jul. 1975': 'Jul 1975', 'jul. 1976': 'Jul 1976',
-         'jul. 1977': 'Jul 1977'}
+         'jul. 1977': 'Jul 1977', 'dic. 1972': 'Dec 1972'}
+# Nodos que ya figuran en el mapa lógico de BBN «as of December 30, 1972» (RFC 432) aunque el primer mapa geográfico
+# en que salen sea el de sep. 1973 (fig. 10): se adelantan a 1972 con esa fuente.
+RFC432 = 'BBN, «ARPA Network, Logical Map, January 1973» (estado a 30 dic. 1972), en N. Neigus, RFC 432 (1972)'
+RFC432_URL = 'https://www.rfc-editor.org/rfc/rfc432.pdf'
+EN_1972 = {'XEROX', 'FNWC', 'UCSD', 'USC-ISI', 'CCA', 'ABERDEEN', 'HAWAII'}
 nodos = [
     ('UCLA', 'Universidad de California, Los Ángeles', -118.4452, 34.0689, 'dic. 1969', None, 'Primer nodo (IMP n.º 1, 1969)'),
     ('SRI', 'Stanford Research Institute, Menlo Park', -122.1765, 37.4570, 'dic. 1969', None, 'Primer mensaje UCLA → SRI, 29 oct. 1969'),
@@ -309,15 +314,15 @@ nodos = [
     ('ARPA', 'ARPA, Arlington (VA)', -77.0727, 38.8951, 'ago. 1972', None, None),
     ('LLL', 'Lawrence Livermore Laboratory', -121.7116, 37.6878, 'sep. 1973', None, None),
     ('LBL', 'Lawrence Berkeley Laboratory', -122.2479, 37.8762, 'sep. 1973', None, None),
-    ('XEROX', 'Xerox PARC, Palo Alto', -122.1496, 37.4038, 'sep. 1973', None, None),
+    ('XEROX', 'Xerox PARC, Palo Alto', -122.1496, 37.4038, 'dic. 1972', None, None),
     ('TYMSHARE', 'Tymshare, Cupertino', -122.0322, 37.3230, 'sep. 1973', None, None),
-    ('FNWC', 'Fleet Numerical Weather Central, Monterey', -121.8746, 36.5952, 'sep. 1973', None, None),
-    ('UCSD', 'Universidad de California, San Diego', -117.2340, 32.8801, 'sep. 1973', 1976, 'Ya no figura en el mapa de julio de 1976'),
-    ('USC-ISI', 'Information Sciences Institute, Marina del Rey', -118.4400, 33.9802, 'sep. 1973', None, None),
+    ('FNWC', 'Fleet Numerical Weather Central, Monterey', -121.8746, 36.5952, 'dic. 1972', None, None),
+    ('UCSD', 'Universidad de California, San Diego', -117.2340, 32.8801, 'dic. 1972', 1976, 'Ya no figura en el mapa de julio de 1976'),
+    ('USC-ISI', 'Information Sciences Institute, Marina del Rey', -118.4400, 33.9802, 'dic. 1972', None, None),
     ('RML', 'Range Measurements Laboratory, Patrick (FL)', -80.6060, 28.2350, 'sep. 1973', 1976, 'Ya no figura en el mapa de julio de 1976'),
-    ('CCA', 'Computer Corporation of America, Cambridge (MA)', -71.0870, 42.3650, 'sep. 1973', None, None),
-    ('ABERDEEN', 'Aberdeen Proving Ground (MD)', -76.1300, 39.4700, 'sep. 1973', None, None),
-    ('HAWAII', 'Universidad de Hawái (enlace por satélite)', -157.8167, 21.2969, 'sep. 1973', None, 'Enlace por satélite'),
+    ('CCA', 'Computer Corporation of America, Cambridge (MA)', -71.0870, 42.3650, 'dic. 1972', None, None),
+    ('ABERDEEN', 'Aberdeen Proving Ground (MD)', -76.1300, 39.4700, 'dic. 1972', None, None),
+    ('HAWAII', 'Universidad de Hawái (enlace por satélite)', -157.8167, 21.2969, 'dic. 1972', None, 'Enlace por satélite'),
     ('NORSAR', 'NORSAR, Kjeller (Noruega)', 11.0400, 59.9760, 'sep. 1973', None, 'Primer nodo fuera de EE. UU. (satélite)'),
     ('LONDON (UCL)', 'University College London', -0.1340, 51.5246, 'sep. 1973', None, 'Por NORSAR'),
     # Mapas de BBN de 1974–1977 (figs. 12–15). Mismo criterio: año = primer mapa en que figura.
@@ -348,6 +353,9 @@ for sigla, sitio, lon, lat, mapa, fin, nota in nodos:
          'precision': A_P.format(m=mapa), 'precision_en': A_PE.format(m=MESES[mapa])}
     # ARPANET se dio de baja en 1990 (Wikipedia: ARPANET, «Early packet switching network (1969–1990)»).
     p['fin'] = fin or 1990
+    if sigla in EN_1972:
+        p.update(fuente=RFC432, url=RFC432_URL, precision='presente en el mapa lógico de BBN a 30 dic. 1972 (RFC 432); antes no consta; sitio = sede de la institución',
+                 precision_en='present on the BBN logical map as of 30 Dec 1972 (RFC 432); not attested earlier; site = institution location')
     if nota: p['nota'] = nota
     arpa.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}, 'properties': p})
 
@@ -370,42 +378,81 @@ for fs, clave, texto in HITOS:
 arpa_h = next(x for x in arpa if x['properties']['nombre'] == 'UCLA')
 hitos.append({'type': 'Feature', 'geometry': arpa_h['geometry'], 'properties': {**{k: arpa_h['properties'][k] for k in ('anio', 'fin', 'fuente', 'url', 'precision', 'precision_en')}, 'nombre': 'ARPANET · 1969'}})
 
-# ── Enlaces lógicos ARPANET: mapas de BBN leídos a 300 ppp en que cada línea se lee sin duda ──
-# Fig. 5 (dic. 1969), fig. 6 (jun. 1970), fig. 7 (dic. 1970), fig. 8 (sep. 1971). Año = último mapa leído de ese año
-# (1970 = dic. 1970, como los nodos). BBN IMP y BBN TIP (fig. 8) se funden en el nodo BBN.
-# Fig. 9 (mar. 1972) y siguientes: cruces y líneas que pasan junto a nodos sin asegurar cada extremo → hueco, no se dibujan.
+# ── Enlaces lógicos ARPANET ──
+# 1969–1971: mapas de BBN (Completion Report) figs. 5–8 leídos a 300 ppp; 1970 = dic. 1970. BBN IMP y TIP = un nodo.
+# 1972: mapa lógico de BBN a 30 dic. 1972 (RFC 432, escaneo de archive.org). 1974: mapa lógico de enero de 1974 (RFC 616).
+# 1977: mapa lógico de marzo de 1977 (David Rumsey Map Collection, 5682 × 4450 px). Varios IMP de una misma sede
+# (AMES 15/16, SRI 2/51, MIT 6/44, BBN/NCC/RCC 5/49/50/BBN 30/40, ISI 22/52, los dos de EGLIN) se funden en un nodo y
+# no se dibuja el circuito interno. Siglas del mapa → nodo: DOCB = NOAA, GWC = AFGWC, SDAC = SAAC, CMU = CARNEGIE,
+# ANL = ARGONNE, AFWL = KIRTLAND. Huecos: 1973, 1975 y 1976 (los mapas geográficos figs. 9–15 no se leen con certeza);
+# NUC (1977: UCLA–NUC, NUC–NELC) no se dibuja porque el nodo NUC termina en 1977. Un enlace solo vive en los años con mapa
+# leído: si el año siguiente no tiene mapa, termina ahí (no se supone nada en los huecos).
 ENL = 'línea leída en el mapa de BBN de {m}; trazo recto entre sedes (esquemático), no la ruta del circuito alquilado'
 ENL_EN = 'line read off the BBN map of {m}; straight line between sites (schematic), not the leased-circuit route'
-MAPAS = {  # año → (mapa ES, mapa EN, enlaces)
-    1969: ('dic. 1969 (fig. 5)', 'Dec 1969 (fig. 5)', 'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH'),
+RFC616 = 'BBN, «ARPA Network, Logical Map, January 1974», en D. Walden, RFC 616 (1974)'
+RUMSEY = 'BBN, «ARPANET Logical Map, March 1977» (David Rumsey Map Collection, n.º 10442.000)'
+FUENTES_ENL = {1972: (RFC432, 'https://archive.org/details/networklogicalma00unse'), 1974: (RFC616, 'https://www.rfc-editor.org/rfc/rfc616.pdf'),
+               1977: (RUMSEY, 'https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~321998~90091121')}
+MAPAS = {  # año → (mapa ES, mapa EN, enlaces «A/B» separados por espacios)
+    1969: ('dic. 1969 (fig. 5)', 'Dec 1969 (fig. 5)', 'UCLA/SRI UCLA/UCSB SRI/UCSB SRI/UTAH'),
     1970: ('jun. 1970 (fig. 6) y dic. 1970 (fig. 7)', 'Jun 1970 (fig. 6) and Dec 1970 (fig. 7)',
-           'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH SRI-STANFORD STANFORD-UCLA UCLA-RAND RAND-SDC SDC-UTAH UTAH-MIT RAND-BBN '
-           'MIT-BBN BBN-HARVARD MIT-LINCOLN LINCOLN-CASE CASE-CARNEGIE CARNEGIE-HARVARD'),
+           'UCLA/SRI UCLA/UCSB SRI/UCSB SRI/UTAH SRI/STANFORD STANFORD/UCLA UCLA/RAND RAND/SDC SDC/UTAH UTAH/MIT RAND/BBN '
+           'MIT/BBN BBN/HARVARD MIT/LINCOLN LINCOLN/CASE CASE/CARNEGIE CARNEGIE/HARVARD'),
     1971: ('sep. 1971 (fig. 8)', 'Sep 1971 (fig. 8)',
-           'UCLA-SRI UCLA-UCSB SRI-UCSB SRI-UTAH SRI-AMES AMES-STANFORD STANFORD-UCLA UCLA-RAND RAND-SDC SDC-UTAH UTAH-ILLINOIS '
-           'ILLINOIS-MIT RAND-BBN MIT-BBN BBN-HARVARD MIT-LINCOLN LINCOLN-CASE CASE-CARNEGIE HARVARD-BURROUGHS BURROUGHS-MITRE MITRE-CARNEGIE'),
+           'UCLA/SRI UCLA/UCSB SRI/UCSB SRI/UTAH SRI/AMES AMES/STANFORD STANFORD/UCLA UCLA/RAND RAND/SDC SDC/UTAH UTAH/ILLINOIS '
+           'ILLINOIS/MIT RAND/BBN MIT/BBN BBN/HARVARD MIT/LINCOLN LINCOLN/CASE CASE/CARNEGIE HARVARD/BURROUGHS BURROUGHS/MITRE MITRE/CARNEGIE'),
+    1972: ('30 dic. 1972 (mapa lógico, RFC 432)', '30 Dec 1972 (logical map, RFC 432)',
+           'UCLA/SDC SDC/USC USC/NOAA NOAA/AFGWC AFGWC/CASE CASE/CARNEGIE CASE/RADC RADC/LINCOLN LINCOLN/MIT MIT/BBN MIT/ILLINOIS '
+           'ILLINOIS/UTAH UTAH/SRI SRI/XEROX XEROX/FNWC FNWC/UCSB UCSB/UCLA UCLA/UCSD UCSD/RAND RAND/USC-ISI USC-ISI/STANFORD '
+           'STANFORD/AMES AMES/HAWAII AMES/SRI USC-ISI/TINKER TINKER/ETAC ETAC/ARPA ARPA/MITRE MITRE/SAAC SAAC/BELVOIR '
+           'BELVOIR/CARNEGIE BELVOIR/ABERDEEN ABERDEEN/NBS NBS/ETAC ABERDEEN/HARVARD HARVARD/BBN BBN/CCA'),
+    1974: ('ene. 1974 (mapa lógico, RFC 616)', 'Jan 1974 (logical map, RFC 616)',
+           'MOFFETT/LBL LBL/UTAH UTAH/ILLINOIS ILLINOIS/WPAFB WPAFB/MIT MOFFETT/AMES AMES/STANFORD STANFORD/USC-ISI AMES/HAWAII '
+           'AMES/SRI LBL/LLL LLL/SRI SRI/XEROX XEROX/TYMSHARE TYMSHARE/FNWC FNWC/UCSB UCSB/UCLA UCLA/SDC SDC/USC USC/NOAA '
+           'NOAA/AFGWC AFGWC/CASE CASE/RADC RADC/LINCOLN LINCOLN/MIT MIT/CCA CCA/BBN BBN/HARVARD HARVARD/RUTGERS RUTGERS/ABERDEEN '
+           'CASE/CARNEGIE CARNEGIE/BELVOIR BELVOIR/ABERDEEN BELVOIR/SAAC SAAC/MITRE MITRE/ARPA ARPA/ETAC ABERDEEN/NBS NBS/ETAC '
+           'SAAC/NORSAR NORSAR/LONDON UCLA/UCSD UCSD/RAND RAND/USC-ISI USC-ISI/RML RML/ETAC'),
+    1977: ('mar. 1977 (mapa lógico)', 'Mar 1977 (logical map)',
+           'MOFFETT/LBL LBL/UTAH UTAH/ILLINOIS ILLINOIS/WPAFB WPAFB/MIT MOFFETT/AMES AMES/STANFORD STANFORD/USC-ISI AMES/HAWAII '
+           'AMES/SRI LBL/LLL LLL/SRI SRI/XEROX XEROX/TYMSHARE STANFORD/SUMEX SUMEX/TYMSHARE TYMSHARE/FNWC FNWC/SCRL FNWC/SCOTT '
+           'SCRL/UCLA UCLA/USC USC/NOAA NOAA/AFGWC AFGWC/ARGONNE ARGONNE/CARNEGIE ARGONNE/SCOTT CARNEGIE/RADC RADC/LINCOLN '
+           'LINCOLN/MIT LINCOLN/DEC DEC/HARVARD SCOTT/HARVARD MIT/CCA CCA/BBN BBN/HARVARD HARVARD/NYU NYU/RUTGERS RUTGERS/ABERDEEN '
+           'ABERDEEN/NBS BELVOIR/ABERDEEN CARNEGIE/BELVOIR BELVOIR/DCEC CCA/DCEC DCEC/SAAC SAAC/MITRE SAAC/NSA SAAC/NORSAR '
+           'NORSAR/LONDON NSA/NBS NBS/PENTAGON MITRE/ARPA ARPA/PENTAGON MITRE/GUNTER GUNTER/TEXAS TEXAS/KIRTLAND KIRTLAND/USC-ISI '
+           'GUNTER/EGLIN EGLIN/PENTAGON NELC/RAND RAND/USC-ISI USC-ISI/USC'),
 }
-ULTIMO = 1972  # primer año sin mapa leído: todo lo vivo en 1971 termina aquí (hueco)
-enlaces_def = []  # (a, b, año, fin, mapas ES, mapas EN)
+ALIAS = {'LONDON': 'LONDON (UCL)'}
+SATELITE = {'AMES/HAWAII', 'SAAC/NORSAR'}
+enlaces_def = []  # (a, b, año, fin, mapas ES, mapas EN, fuente, url)
 for par in dict.fromkeys(x for v in MAPAS.values() for x in v[2].split()):
     anios = [y for y, v in MAPAS.items() if par in v[2].split()]
-    ini = anios[0]
-    fin = next((y for y in list(MAPAS) + [ULTIMO] if y > ini and y not in anios), ULTIMO)
-    assert all(y < fin for y in anios), par
-    a, b = par.split('-')
-    m = ' · '.join(MAPAS[y][0] for y in anios); m_en = ' · '.join(MAPAS[y][1] for y in anios)
-    if par == 'SRI-UTAH':
-        m += '; no figura en jun. 1970 (fig. 6) y reaparece en dic. 1970'; m_en += '; absent in Jun 1970 (fig. 6), back by Dec 1970'
-    if 'BBN' in (a, b) and 1971 in anios:
-        m += '; en sep. 1971 BBN tiene IMP y TIP, aquí un solo nodo'; m_en += '; in Sep 1971 BBN has an IMP and a TIP, one node here'
-    enlaces_def.append((a, b, ini, fin, m, m_en))
+    tramos = []  # años consecutivos con mapa leído
+    for y in anios:
+        if tramos and tramos[-1][-1] + 1 == y: tramos[-1].append(y)
+        else: tramos.append([y])
+    a, b = (ALIAS.get(x, x) for x in par.split('/'))
+    for t in tramos:
+        m = ' · '.join(MAPAS[y][0] for y in t); m_en = ' · '.join(MAPAS[y][1] for y in t)
+        if par == 'SRI/UTAH' and 1970 in t:
+            m += '; no figura en jun. 1970 (fig. 6) y reaparece en dic. 1970'; m_en += '; absent in Jun 1970 (fig. 6), back by Dec 1970'
+        if 'BBN' in (a, b) and t[-1] >= 1971:
+            m += '; BBN tiene varios IMP/TIP, aquí un solo nodo'; m_en += '; BBN has several IMPs/TIPs, one node here'
+        if par in SATELITE:
+            m += '; circuito por satélite'; m_en += '; satellite circuit'
+        if 1977 in t:
+            m += '; mapa de marzo, anterior al de nodos de jul. 1977'; m_en += '; March map, earlier than the Jul 1977 node map'
+        f, u = FUENTES_ENL.get(t[0], (BBN, BBN_URL))
+        enlaces_def.append((a, b, t[0], t[-1] + 1, m, m_en, f, u))
 pos = {f['properties']['nombre']: f['geometry']['coordinates'] for f in arpa}
+vida = {f['properties']['nombre']: (f['properties']['anio'], f['properties']['fin']) for f in arpa}
+for a, b, an, fin, *_ in enlaces_def:  # cada extremo debe existir durante todo el enlace
+    for n in (a, b): assert vida[n][0] <= an and vida[n][1] >= fin, (a, b, an, n, vida[n])
 enlaces = [{'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [pos[a], pos[b]]},
-            'properties': {'nombre': f'{a}–{b}', 'anio': an, 'fin': fin, 'fuente': BBN, 'url': BBN_URL,
-                           'precision': ENL.format(m=m), 'precision_en': ENL_EN.format(m=m_en)}} for a, b, an, fin, m, m_en in enlaces_def]
+            'properties': {'nombre': f'{a}–{b}', 'anio': an, 'fin': fin, 'fuente': f, 'url': u,
+                           'precision': ENL.format(m=m), 'precision_en': ENL_EN.format(m=m_en)}} for a, b, an, fin, m, m_en, f, u in enlaces_def]
 
 os.makedirs(SAL, exist_ok=True)
-for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('arpanet-enlaces-1969-1971', enlaces), ('hitos-1851-2025', hitos)):
+for nom, fs in (('telegrafo-submarino-1851-1903', tele), ('fibra-submarina-1988-2026', fibra), ('arpanet-1969-1977', arpa), ('arpanet-enlaces-1969-1977', enlaces), ('hitos-1851-2025', hitos)):
     with open(os.path.join(SAL, nom + '.geojson'), 'w', encoding='utf-8') as fh:
         json.dump({'type': 'FeatureCollection', 'features': fs}, fh, ensure_ascii=False, separators=(',', ':'))
     print(nom, len(fs))
