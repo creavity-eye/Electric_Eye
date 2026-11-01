@@ -20,6 +20,7 @@
     "escenarios": "node scripts/escenarios/generar.mjs",
     "prueba-ferrocarriles": "node --experimental-strip-types --no-warnings scripts/prueba-ferrocarriles.mjs",
     "miniaturas": "node scripts/miniaturas-escenarios.mjs",
+    "miniaturas-objetos": "node scripts/miniaturas-objetos.mjs",
     "traer-salidas": "node scripts/traer-salidas.mjs",
     "medir-3d": "node scripts/rendimiento-3d/medir.mjs",
     "prueba-historia-en-completa": "node scripts/prueba-historia-en.mjs 5798 --completa",
