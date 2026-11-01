@@ -187,12 +187,15 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         }
         l.append(vacio);
         vacio.hidden = true;
-        filtro.addEventListener('input', () => {
+        const filtrar = () => {
           const q = filtro.value.trim().toLowerCase();
           for (const b of filas) b.hidden = !!q && !b.dataset.busca!.includes(q);
           for (const s of secciones) s.hidden = [...s.querySelectorAll('button')].every((b) => b.hidden);
           vacio.hidden = secciones.some((s) => !s.hidden);
-        });
+        };
+        filtro.addEventListener('input', filtrar);
+        // Lo escrito en el buscador antes de que llegara la lista (import diferido) también filtra.
+        filtrar();
         l.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'nearest'});
         dibujar();
       });

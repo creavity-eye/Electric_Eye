@@ -156,6 +156,9 @@ export const construirDespiece = (pz: Pieza3d) => {
   const caja = (m: THREE.Object3D) => new THREE.Box3().setFromObject(m).applyMatrix4(inv);
   const total = new THREE.Box3();
   for (const m of sueltas) total.union(caja(m));
+  // A generic name that matches an assembly the builder named («hull» / «Hull» on the Ford) joins it: one chip, not two.
+  const nombrados = new Map<string, string>();
+  for (const m of sueltas) if (m.userData.conjunto) nombrados.set(String(m.userData.conjunto).toLowerCase(), m.userData.conjunto);
   for (const m of sueltas) {
     if (m.userData.conjunto) {
       // Tagged by the builder (enConjunto, src/fusion3d.ts): the part is read as its assembly.
@@ -163,7 +166,7 @@ export const construirDespiece = (pz: Pieza3d) => {
       continue;
     }
     const [a, n] = nombreGenerico(pz.tipo, caja(m), total);
-    m.userData.conjunto = a;
+    m.userData.conjunto = nombrados.get(a.toLowerCase()) ?? a;
     m.userData.parte = n;
   }
   // A stacked vehicle names its stages (src/modelos-nuevos.ts pilaStarship): «stage · part group»; both stages fly on

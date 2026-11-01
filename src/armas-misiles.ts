@@ -1237,6 +1237,8 @@ const fundir = (raiz: THREE.Group) => {
     if (!x.getAttribute('normal')) x.computeVertexNormals();
     for (const k of Object.keys(x.attributes)) if (!ATRIBUTOS.includes(k)) x.deleteAttribute(k);
     x.morphAttributes = {};
+    // El conjunto (enConjunto) viaja en la geometría para que el visor de Objetos lo recupere tras fundir.
+    if (m.userData.conjunto) x.userData.conjunto = m.userData.conjunto;
     m4.multiplyMatrices(inv, m.matrixWorld);
     x.applyMatrix4(m4);
     if (m4.determinant() < 0) invertir(x);
