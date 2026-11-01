@@ -1810,8 +1810,8 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
   }
 };
 
-/** Tinta del encendido por defecto: blanco cálido, como el brillo de una línea que se traza en los mapas de documental. */
-const BRILLO = '#FFE7A3';
+/** Tinta del encendido por defecto: ámbar, como el brillo de una línea que se traza en los mapas de documental. */
+const BRILLO = '#FFB547';
 const q20 = (x: number) => Math.round(x * 20) / 20;
 
 /**
@@ -1821,7 +1821,8 @@ const q20 = (x: number) => Math.round(x * 20) / 20;
  */
 const animarLineas = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, P: number, base: string, g: number, opLinea: number) => {
   const src = `tm-${e.id}`;
-  const glow = A.colorBrillo || mezclarHex(aclarar(base, 0.6), BRILLO, 0.55);
+  // Encendido saturado (sobre el mar claro del atlas, una tinta pálida no se leía): ámbar con algo del color de la capa.
+  const glow = A.colorBrillo || mezclarHex(base, BRILLO, 0.8);
   const cola = Math.min(0.6, 1.4 / A.duracion);
   const rev: GeoJSON.Feature[] = [];
   // Chispa en la punta solo si avanzan pocas a la vez (un cable, rutas): con cientos de vías serían puntos sueltos.
@@ -1850,7 +1851,7 @@ const animarLineas = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, 
   pintar(map, `${src}-brillo`, 'line-width', anchoBrillo);
   pintar(map, `${src}-brillo`, 'line-opacity', ['*', opLinea * kBrillo, gEstado, ['coalesce', ['feature-state', 'on'], 0]]);
   pintar(map, `${src}-rev`, 'line-color', A.brillo ? glow : base);
-  pintar(map, `${src}-rev`, 'line-width', ancho);
+  pintar(map, `${src}-rev`, 'line-width', A.brillo ? porZoom(['*', 1.35, inner] as ExpressionSpecification) : ancho);
   pintar(map, `${src}-rev`, 'line-opacity', opLinea);
   pintar(map, `${src}-rev-brillo`, 'line-color', glow);
   pintar(map, `${src}-rev-brillo`, 'line-width', anchoBrillo);

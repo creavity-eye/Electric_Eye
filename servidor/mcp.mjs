@@ -1704,7 +1704,7 @@ const animacionCapa = (a, c) => {
   const base = PRESETS_ANIM_CAPA[a.preset] ?? PRESETS_ANIM_CAPA.trazo;
   const r = {preset: a.preset in PRESETS_ANIM_CAPA ? a.preset : 'trazo', inicio: Math.max(0, a.inicio ?? 0), ...base};
   for (const k of ['duracion', 'curva', 'orden', 'escalonado', 'brillo', 'anioDesde', 'anioHasta']) if (a[k] != null) r[k] = a[k];
-  if (a.colorBrillo) r.colorBrillo = color(a.colorBrillo, '#FFE7A3');
+  if (a.colorBrillo) r.colorBrillo = color(a.colorBrillo, '#FFB547');
   if (r.orden === 'anio' && c && !c.campos?.anio) r.orden = 'largo';
   return r;
 };

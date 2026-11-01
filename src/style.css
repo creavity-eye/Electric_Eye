@@ -158,7 +158,7 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 .bloque { position: absolute; top: 4px; height: 18px; border-radius: 4px; cursor: grab; display: flex; align-items: center; padding: 0 6px; font-size: 11px; color: #fff; overflow: hidden; white-space: nowrap; box-shadow: inset 0 0 0 1px #0004; }
 .pista.sel .bloque { box-shadow: 0 0 0 2px var(--texto); }
 .bloque .anim-tramo { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; pointer-events: none;
-  background: repeating-linear-gradient(135deg, #FFE7A3cc 0 4px, #FFE7A355 4px 8px); box-shadow: inset 0 0 0 1px #fff8; }
+  background: repeating-linear-gradient(135deg, #FFB547cc 0 4px, #FFB54755 4px 8px); box-shadow: inset 0 0 0 1px #fff8; }
 .anim-capa { margin-top: 14px; padding: 10px 12px 12px; border: 1px solid var(--borde, #ffffff22); border-left: 3px solid #E8B64C; border-radius: 8px; }
 .anim-capa h4 { margin: 0; font-size: 13px; }
 .anim-capa .fila button { min-height: 32px; }

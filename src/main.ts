@@ -1642,12 +1642,12 @@ function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
     caja.append(cCheck(forma === 'puntos' ? 'Onda al aparecer' : 'Encendido (halo al dibujarse)', a.brillo, (b) => (a.brillo = b)));
     if (a.brillo) {
       // Selector de color nativo y tres tonos de encendido (las 14 muestras de las fichas eran demasiadas aquí).
-      const i = el('input', {type: 'color', value: a.colorBrillo ?? '#FFE7A3', id: 'anim-color'});
+      const i = el('input', {type: 'color', value: a.colorBrillo ?? '#FFB547', id: 'anim-color'});
       i.setAttribute('aria-label', 'Color del encendido');
       i.addEventListener('change', () => cambio(() => (a.colorBrillo = i.value), true));
       const tonos = el('div', {className: 'colores'});
       tonos.append(i);
-      for (const [m, n] of [['#FFE7A3', 'Blanco cálido'], ['#7FE3FF', 'Cian'], ['#FF8A3D', 'Brasa']] as const) {
+      for (const [m, n] of [['#FFB547', 'Ámbar'], ['#7FE3FF', 'Cian'], ['#FF4F2E', 'Brasa']] as const) {
         const b = el('button', {className: 'swatch', title: n});
         b.setAttribute('aria-label', n);
         b.style.background = m;
