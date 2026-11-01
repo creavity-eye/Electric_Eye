@@ -181,7 +181,21 @@ export const construirDespiece = (pz: Pieza3d) => {
   return g;
 };
 
-export const montarVisor3d = (raiz: HTMLElement) => {
+/** What the Objects dashboard (src/anatomia.ts) drives: it owns the picker, the assemblies list and the action bar. */
+export type Visor3d = {
+  cargar: (clave: string) => boolean;
+  clave: () => string;
+  controles: {desliz: HTMLLabelElement; apart: HTMLButtonElement; rayos: HTMLButtonElement; estilo: HTMLSelectElement; formato: HTMLSelectElement; grabar: HTMLButtonElement; progreso: HTMLElement; estado: HTMLElement};
+  conjuntos: () => {id: string; nombre: string; n: number}[];
+  partes: () => number;
+  conjunto: () => string | null;
+  elegirConjunto: (c: string | null) => void;
+  aislar: (si: boolean) => void;
+  grabando: () => boolean;
+  alCambiar: (f: () => void) => void;
+};
+
+export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   const piezas = catalogo3d().filter((p) => p.familia !== 'monumento');
   const nombrePieza = (p: Pieza3d) => (es() ? p.nombre : p.nombre_en ?? p.nombre);
   raiz.innerHTML = '';
@@ -289,8 +303,13 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   const gVista = grupoBarra('obj-g-vista', sep, bApart, bRayos);
   const gEstilo = grupoBarra('obj-g-estilo', estilo, formato);
   const gVideo = grupoBarra('obj-g-video', bGrabar);
-  barra.append(selWrap, gVista, gEstilo, gVideo);
-  barra.after(progreso, estado);
+  if (externo) {
+    barra.hidden = true;
+    chips.hidden = true;
+  } else {
+    barra.append(selWrap, gVista, gEstilo, gVideo);
+    barra.after(progreso, estado);
+  }
   let clave = '';
 
   // ── Scene ──
@@ -321,6 +340,9 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   let rayos = false;
   let elegida: Parte | null = null;
   let conjuntoElegido: string | null = null;
+  let aislado = false;
+  const oyentes: (() => void)[] = [];
+  const avisar = () => oyentes.forEach((f) => f());
   let guion: {cuadro: number; ultimo: number; rec: MediaRecorder; pista: CanvasCaptureMediaStreamTrack} | null = null;
   const fantasma = new THREE.MeshStandardMaterial({color: 0x9ff3ff, transparent: true, opacity: 0.28, depthWrite: false, emissive: 0x2a8fa0, emissiveIntensity: 0.4});
   const luz = new THREE.MeshStandardMaterial({color: 0xff8a2a, emissive: 0xff6a00, emissiveIntensity: 0.9});
@@ -363,6 +385,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       else if (lineal()) p.m.material = blanco;
       else p.m.material = p.mats.length === 1 ? p.mats[0] : p.mats;
       p.borde.visible = lineal() && !rayos;
+      p.m.visible = !aislado || !conjuntoElegido || p.conjunto === conjuntoElegido;
     }
     luces();
     tarjeta.hidden = !lineal();
@@ -370,6 +393,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     rotulo.hidden = lineal();
     for (const b of chips.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.c || null) === conjuntoElegido));
     dato();
+    avisar();
   };
   const pintarChips = () => {
     chips.replaceChildren();
@@ -406,13 +430,14 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     const k = ease(v) * 0.5;
     for (const p of partes) p.m.position.copy(p.base).addScaledVector(p.dir, k);
     bApart.textContent = apart > 0.5 ? tx('montar') : tx('tomar');
+    bApart.setAttribute('aria-pressed', String(apart > 0.5));
     dato();
   };
   const cargar = (k: string) => {
     const pz = piezas.find((p) => p.clave === k);
-    if (!pz || guion) return;
+    if (!pz || guion) return false;
     const g = construirDespiece(pz);
-    if (!g) return;
+    if (!g) return false;
     if (objeto) escena.remove(objeto);
     clave = k;
     nombreActual = nombrePieza(pz);
@@ -469,6 +494,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     pintarChips();
     pintarMats();
     ponerApart(apart);
+    return true;
   };
   const ponerEstilo = () => {
     const e = lineal() ? {v: {page: '#fbfbfa', hi: '#26262a', dot: '#e8574a'} as Record<string, string>} : ESTILOS.find((x) => x.id === estilo.value) ?? ESTILOS[0];
@@ -661,7 +687,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     if (guion) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camara);
-    const hit = ray.intersectObjects(partes.map((p) => p.m), false)[0];
+    const hit = ray.intersectObjects(partes.filter((p) => p.m.visible).map((p) => p.m), false)[0];
     elegida = hit ? partes.find((p) => p.m === hit.object) ?? null : null;
     conjuntoElegido = null;
     pintarMats();
@@ -701,6 +727,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
       bGrabar.disabled = false;
       bGrabar.removeAttribute('aria-busy');
       pintarMats();
+      avisar();
     };
     elegida = null;
     conjuntoElegido = null;
@@ -710,6 +737,7 @@ export const montarVisor3d = (raiz: HTMLElement) => {
     ponerApart(0);
     pintarMats();
     rec.start(500);
+    setTimeout(avisar);
     bGrabar.textContent = tx('grabando').replace('{s}', String(DURACION));
     bGrabar.disabled = true;
     bGrabar.setAttribute('aria-busy', 'true');
@@ -785,4 +813,26 @@ export const montarVisor3d = (raiz: HTMLElement) => {
   requestAnimationFrame(bucle);
   // For scripts and tests: load a piece by key, read the parts.
   Object.assign(raiz, {cargarClave: cargar, partesVisor: () => partes.map((p) => ({nombre: p.nombre, conjunto: p.conjunto}))});
+  return {
+    cargar: (k) => (k === clave ? true : cargar(k)),
+    clave: () => clave,
+    controles: {desliz: sep, apart: bApart, rayos: bRayos, estilo, formato, grabar: bGrabar, progreso, estado},
+    conjuntos: () => conjuntos.map((c) => {
+      const t = nom(c);
+      return {id: c, nombre: t.charAt(0).toUpperCase() + t.slice(1), n: partes.filter((p) => p.conjunto === c).length};
+    }),
+    partes: () => partes.length,
+    conjunto: () => conjuntoElegido,
+    elegirConjunto: (c) => {
+      conjuntoElegido = c;
+      elegida = null;
+      pintarMats();
+    },
+    aislar: (si) => {
+      aislado = si;
+      pintarMats();
+    },
+    grabando: () => !!guion,
+    alCambiar: (f) => oyentes.push(f),
+  };
 };

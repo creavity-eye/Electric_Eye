@@ -71,7 +71,21 @@ export const PIEZAS_NO_EXACTAS = Object.keys(FERROCARRILES_HISTORICOS).filter((c
 const metros = (m: number) => (m < 1 ? `${(m * 1000).toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 1})} mm` : `${m.toLocaleString(en() ? 'en-US' : 'es-ES', {maximumFractionDigits: 2})} m`);
 
 /** Draws the figure for `clave` into `host` and wires it up. Returns a cleanup function. */
-export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void) => {
+/** Handle on a drawn figure for the Objects dashboard: cleanup plus the same controls the figure answers to. */
+export type FiguraExacta = (() => void) & {
+  conjuntos: {id: string; nombre: string; n: number}[];
+  partes: number;
+  apart: () => boolean;
+  ponerApart: (on: boolean) => void;
+  elegir: (id: string | null) => void;
+  elegido: () => string | null;
+  aislar: (si: boolean) => void;
+  alCambiar: (f: () => void) => void;
+};
+/** Plain facts of a piece for the Objects dashboard panel (sizes as modelled, period, sources). */
+export const fichaExacta = (clave: string) => fichaDe(clave);
+
+export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: number, alMapa?: (p: Proyecto) => void): FiguraExacta => {
   const pieza = fichaDe(clave);
   const fig = figuraDe(clave);
   const nombre = en() ? pieza.nombre_en : pieza.nombre;
@@ -201,11 +215,15 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
   let frame = 0;
   let last = 0;
   let leaveTimer = 0;
+  /** Set from the dashboard (Despiezar, an assembly in the panel): the mouse leaving the figure does not undo it. */
+  let fijo = false;
+  const oyentes: (() => void)[] = [];
 
   const decir = () => {
     const t = elegida ? `${nombreConjunto(elegida)} · ${fig.pieces.indexOf(elegida) + 1} ${L("of", "de")} ${fig.pieces.length}` : apart ? separada : reposo;
     readout.textContent = t;
     stage.setAttribute('aria-valuetext', t);
+    oyentes.forEach((f) => f());
   };
   const setApart = (on: boolean) => {
     if (apart === on) return;
@@ -227,6 +245,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     botones.forEach((b) => b.toggleAttribute('data-on', b.dataset.part === id));
     stage.setAttribute('aria-valuenow', String(id ? fig.pieces.indexOf(id) + 1 : 0));
     decir();
+    oyentes.forEach((f) => f());
   };
   const paso = (s: (typeof muelle)[string], dt: number) => {
     if (s.pending && reloj >= s.pending.at) {
@@ -289,7 +308,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     }
   });
   stage.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || fijo) return;
     leaveTimer = window.setTimeout(() => setApart(false), 260);
   });
   stage.addEventListener('pointerover', (e) => {
@@ -328,9 +347,32 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
       elegir(b.dataset.part!);
     });
   }
-  partes.addEventListener('pointerleave', () => elegir(null));
-  return () => {
+  partes.addEventListener('pointerleave', () => {
+    if (!fijo) elegir(null);
+  });
+  const limpiar = () => {
     cancelAnimationFrame(frame);
     clearTimeout(leaveTimer);
   };
+  const cuenta = new Map<string, number>();
+  for (const it of fig.items) cuenta.set(it.piece, (cuenta.get(it.piece) ?? 0) + 1);
+  return Object.assign(limpiar, {
+    conjuntos: fig.pieces.map((id) => ({id, nombre: nombreConjunto(id), n: cuenta.get(id) ?? 0})),
+    partes: fig.items.length,
+    apart: () => apart,
+    ponerApart: (on: boolean) => {
+      fijo = on;
+      setApart(on);
+    },
+    elegir: (id: string | null) => {
+      if (id) {
+        fijo = true;
+        setApart(true);
+      }
+      elegir(id);
+    },
+    elegido: () => elegida,
+    aislar: (si: boolean) => stage.toggleAttribute('data-aislar', si),
+    alCambiar: (f: () => void) => oyentes.push(f),
+  });
 };

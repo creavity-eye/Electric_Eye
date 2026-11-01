@@ -36,3 +36,5 @@
 /* Touch: assembly chips and «To the map» reach 44 px (the figure itself is unchanged). */
 @media (pointer: coarse), (max-width: 820px) { .ax-part, .ax-ir { min-height: 44px; } .ax-host { padding: 8px 12px 20px; } }
 .ax-wait { display: flex; align-items: center; justify-content: center; }
+/* Objects dashboard «Aislar conjunto»: only the chosen assembly stays visible. */
+.ax-stage[data-aislar][data-focus] .it:not([data-on]) { opacity: 0; }
