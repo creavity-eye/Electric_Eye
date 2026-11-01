@@ -55,7 +55,12 @@ const enl = (a) => vivos('inet-arpanet-enlaces', a);
 if (enl(1969).length !== 4 || !enl(1969).includes('SRI–UTAH')) fallos.push(`enlaces ARPANET 1969: ${enl(1969).join(', ')}`);
 if (enl(1970).length !== 17 || !['SRI–UTAH', 'UTAH–MIT', 'RAND–BBN', 'CASE–CARNEGIE', 'CARNEGIE–HARVARD', 'MIT–LINCOLN'].every((n) => enl(1970).includes(n))) fallos.push(`enlaces ARPANET 1970: ${enl(1970).join(', ')}`);
 if (enl(1971).length !== 21 || !['UTAH–ILLINOIS', 'ILLINOIS–MIT', 'SRI–AMES', 'MITRE–CARNEGIE', 'HARVARD–BURROUGHS'].every((n) => enl(1971).includes(n)) || ['SRI–STANFORD', 'UTAH–MIT', 'CARNEGIE–HARVARD'].some((n) => enl(1971).includes(n))) fallos.push(`enlaces ARPANET 1971: ${enl(1971).join(', ')}`);
-if (enl(1972).length) fallos.push('enlaces ARPANET: no debe haber ninguno desde 1972 (mapas no leídos con certeza)');
+// Mapas lógicos: 30 dic. 1972 (RFC 432), ene. 1974 (RFC 616), mar. 1977 (Rumsey). Huecos 1973, 1975, 1976 y desde 1978.
+if (enl(1972).length !== 37 || !['USC-ISI–TINKER', 'BELVOIR–ABERDEEN', 'AMES–HAWAII', 'NOAA–AFGWC', 'MIT–BBN'].every((n) => enl(1972).includes(n)) || enl(1972).includes('UTAH–ILLINOIS')) fallos.push(`enlaces ARPANET 1972: ${enl(1972).join(', ')}`);
+if (enl(1974).length !== 46 || !['SAAC–NORSAR', 'NORSAR–LONDON (UCL)', 'USC-ISI–RML', 'MOFFETT–LBL', 'HARVARD–RUTGERS'].every((n) => enl(1974).includes(n)) || enl(1974).includes('USC-ISI–TINKER')) fallos.push(`enlaces ARPANET 1974: ${enl(1974).join(', ')}`);
+if (enl(1977).length !== 61 || !['TEXAS–KIRTLAND', 'SCOTT–HARVARD', 'CCA–DCEC', 'EGLIN–PENTAGON', 'NELC–RAND'].every((n) => enl(1977).includes(n)) || enl(1977).some((n) => /NUC|ETAC|CASE/.test(n))) fallos.push(`enlaces ARPANET 1977: ${enl(1977).join(', ')}`);
+for (const a of [1973, 1975, 1976, 1978, 1990]) if (enl(a).length) fallos.push(`enlaces ARPANET ${a}: debería ser hueco (${enl(a).length})`);
+if (!vivos('inet-arpanet', 1972).includes('HAWAII') || vivos('inet-arpanet', 1971).includes('HAWAII')) fallos.push('ARPANET: HAWAII debe aparecer en 1972 (RFC 432)');
 for (const f of datos['inet-arpanet-enlaces'] ?? []) for (const n of f.properties.nombre.split('–')) if (!(datos['inet-arpanet'] ?? []).some((x) => x.properties.nombre === n)) fallos.push(`enlace ${f.properties.nombre}: nodo ${n} inexistente`);
 console.log(`datos: ${cat.map((c) => `${c.id} ${datos[c.id]?.length}`).join(', ')}`);
 
@@ -176,10 +181,10 @@ try {
     if (Math.abs(a - esperado) > 1) fallos.push(`vídeo: t=${t.toFixed(1)} s año ${a}, debería ser ${esperado}`);
   }
   // Encuadre por año: lo que había (Canal/Atlántico, Pacífico, EE. UU., Atlántico, mundo).
-  const vista = {1858: [[-25, 50], 2.6], 1902: [[-170, 5], 1.35], 1969: [[-98, 39], 3.3], 1970: [[-98, 39], 3.3], 1971: [[-98, 39], 3.3], 1988: [[-40, 42], 2.4], 2026: [[-30, 20], 1.5]};
+  const vista = {1858: [[-25, 50], 2.6], 1902: [[-170, 5], 1.35], 1969: [[-98, 39], 3.3], 1970: [[-98, 39], 3.3], 1971: [[-98, 39], 3.3], 1972: [[-98, 39], 3.3], 1974: [[-98, 39], 3.3], 1977: [[-98, 39], 3.3], 1988: [[-40, 42], 2.4], 2026: [[-30, 20], 1.5]};
   let hechos = 0;
-  // Enlaces ARPANET leídos (1970 y 1971): un render ES por año añadido.
-  for (const idioma of ['es', 'en']) for (const a of [...(HOJA ? MARCAS : [1969]), ...(idioma === 'es' ? [1970, 1971] : [])]) {
+  // Enlaces ARPANET leídos (1970–1972, 1974, 1977): un render ES por año añadido.
+  for (const idioma of ['es', 'en']) for (const a of [...(HOJA ? MARCAS : [1969]), ...(idioma === 'es' ? [1970, 1971, 1972, 1974, 1977] : [])]) {
     if (hechos++ % 2 === 1) await nuevaRender();
     const [centro, zoom] = vista[a];
     const p = {...structuredClone(base), anioInternet: {anio: a}, camara: [{id: 'k0', t: 0, centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}],
