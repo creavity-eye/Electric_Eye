@@ -514,6 +514,7 @@ function renderLinea() {
       const tr0 = el('div', {className: 'anim-tramo', title: `${enIngles() ? 'Animation' : 'Animación'}: ${n} · ${fmt(e.desde + a.inicio)}–${fmt(e.desde + a.inicio + a.duracion)}`});
       tr0.style.left = `${xDe(e.desde + a.inicio) - xDe(e.desde)}px`;
       tr0.style.width = `${Math.max(3, xDe(e.desde + a.inicio + a.duracion) - xDe(e.desde + a.inicio))}px`;
+      tr0.setAttribute('aria-hidden', 'true');
       b.append(tr0);
     }
     b.dataset.id = e.id;
@@ -1596,10 +1597,10 @@ function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
   const a = e.animacion;
   const caja = el('section', {className: 'anim-capa', id: 'anim-capa'});
   caja.setAttribute('aria-labelledby', 'anim-capa-titulo');
-  caja.append(el('h4', {id: 'anim-capa-titulo', textContent: 'Animación de entrada'}),
-    el('p', {className: 'ayuda', textContent: forma === 'puntos'
+  caja.append(el('h4', {id: 'anim-capa-titulo', textContent: 'Animación de entrada'}));
+  const ayuda = el('p', {className: 'ayuda', textContent: forma === 'puntos'
       ? 'Los puntos aparecen con un salto y una onda. Se ve igual en la vista previa y en el vídeo.'
-      : 'El trazo se dibuja de origen a destino, la red crece y cada línea se enciende al dibujarse. Se ve igual en la vista previa y en el vídeo.'}));
+      : 'El trazo se dibuja de origen a destino, la red crece y cada línea se enciende al dibujarse. Se ve igual en la vista previa y en el vídeo.'});
   const presets = (Object.keys(PRESETS_ANIM) as PresetAnim[]).map((k) => [k, L(NOMBRE_PRESET[k])] as [string, string]);
   const elegir = cSelect<string>('Preset', a?.preset ?? '', [['', 'Sin animación'], ...presets], (v) => {
     e.animacion = v ? normalizarAnim({preset: v, inicio: a?.inicio ?? 0}) ?? undefined : undefined;
@@ -1611,7 +1612,8 @@ function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
     });
   });
   elegir.querySelector('select')?.setAttribute('id', 'anim-preset');
-  caja.append(elegir);
+  // Lo primero, el preset (la decisión principal); la explicación debajo.
+  caja.append(elegir, ayuda);
   if (a) {
     const set = (f: (x: AnimCapa) => void) => (n: unknown) => {
       f(a);
@@ -1623,11 +1625,12 @@ function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
     caja.append(
       fila(cNum('Empieza (s)', a.inicio, (n) => set((x) => (x.inicio = Math.max(0, n)))(n), {min: 0, paso: 0.1}),
         cNum('Duración (s)', a.duracion, (n) => set((x) => (x.duracion = Math.max(0.1, n)))(n), {min: 0.1, paso: 0.1})),
-      fila(cSelect<CurvaAnim>('Curva', a.curva, (Object.keys(NOMBRE_CURVA) as CurvaAnim[]).map((c) => [c, L(NOMBRE_CURVA[c])]), (v) => (a.curva = v)),
-        cSelect<OrdenAnim>('Orden', a.orden, ordenes, (v) => {
-          a.orden = v;
-          queueMicrotask(renderInspector);
-        })),
+      // Orden a todo lo ancho: «Por año de apertura» no cabía en media columna y salía cortado.
+      cSelect<OrdenAnim>('Orden', a.orden, ordenes, (v) => {
+        a.orden = v;
+        queueMicrotask(renderInspector);
+      }),
+      cSelect<CurvaAnim>('Curva', a.curva, (Object.keys(NOMBRE_CURVA) as CurvaAnim[]).map((c) => [c, L(NOMBRE_CURVA[c])]), (v) => (a.curva = v)),
       cRango(`Escalonado (${Math.round(a.escalonado * 100)} %)`, a.escalonado, (n) => (a.escalonado = n), 0, 1, 0.05),
       el('p', {className: 'ayuda', textContent: '0 % = todas las piezas a la vez; 100 % = una tras otra.'}),
     );
@@ -1637,7 +1640,26 @@ function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
       el('p', {className: 'ayuda', textContent: '0 = los años de los datos.'}));
     }
     caja.append(cCheck(forma === 'puntos' ? 'Onda al aparecer' : 'Encendido (halo al dibujarse)', a.brillo, (b) => (a.brillo = b)));
-    if (a.brillo) caja.append(cColor('Color del encendido', a.colorBrillo ?? '#FFE7A3', (c) => (a.colorBrillo = c)));
+    if (a.brillo) {
+      // Selector de color nativo y tres tonos de encendido (las 14 muestras de las fichas eran demasiadas aquí).
+      const i = el('input', {type: 'color', value: a.colorBrillo ?? '#FFE7A3', id: 'anim-color'});
+      i.setAttribute('aria-label', 'Color del encendido');
+      i.addEventListener('change', () => cambio(() => (a.colorBrillo = i.value), true));
+      const tonos = el('div', {className: 'colores'});
+      tonos.append(i);
+      for (const [m, n] of [['#FFE7A3', 'Blanco cálido'], ['#7FE3FF', 'Cian'], ['#FF8A3D', 'Brasa']] as const) {
+        const b = el('button', {className: 'swatch', title: n});
+        b.setAttribute('aria-label', n);
+        b.style.background = m;
+        b.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          i.value = m;
+          cambio(() => (a.colorBrillo = m), true);
+        });
+        tonos.append(b);
+      }
+      caja.append(campo('Color del encendido', tonos));
+    }
     const ver = boton('▶ Ver la animación', () => {
       if (reproduciendo) alternarPlay();
       irA(Math.max(0, e.desde + a.inicio - 0.3));

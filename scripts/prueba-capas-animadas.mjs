@@ -46,14 +46,14 @@ const capa = (id, capaId, animacion, extra = {}) => ({id, tipo: 'capa', nombre: 
 const toma = (centro, zoom) => [{id: 'k0', t: 0, centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}];
 const SOLO = process.env.CASO;
 const CASOS = [
-  {nombre: 'ferrocarriles-1830-1914', camara: [[6, 50], 4.3], vertical: [[5, 50], 4.1], extra: {anioFerro: {anio: 1914}}, elementos: [
+  {nombre: 'ferrocarriles-1830-1914', camara: [[6, 50], 4.3], vertical: [[4, 50], 3.4], extra: {anioFerro: {anio: 1914}}, elementos: [
     ...['ferro-gb-troncales', 'ferro-gb-1851', 'ferro-abierta-alemania', 'ferro-abierta-francia'].map((c, i) =>
       capa(`fe${i}`, c, anim('crecimiento', {anioDesde: 1830, anioHasta: 1914}))),
   ]},
-  {nombre: 'cable-1866', camara: [[-30, 50], 2.7], vertical: [[-32, 50], 2.1], extra: {anioInternet: {anio: 1866}}, elementos: [
+  {nombre: 'cable-1866', camara: [[-30, 50], 2.7], vertical: [[-35, 48], 1.5], extra: {anioInternet: {anio: 1866}}, elementos: [
     capa('cb', 'inet-telegrafo', anim('trazo', {brillo: true})),
   ]},
-  {nombre: 'arpanet-1969-1977', camara: [[-97, 39], 3.4], vertical: [[-97, 39], 2.7], extra: {anioInternet: {anio: 1977}}, elementos: [
+  {nombre: 'arpanet-1969-1977', camara: [[-97, 39], 3.4], vertical: [[-96, 38], 2.1], extra: {anioInternet: {anio: 1977}}, elementos: [
     capa('ae', 'inet-arpanet-enlaces', anim('crecimiento', {anioDesde: 1969, anioHasta: 1977})),
     capa('an', 'inet-arpanet', anim('pulso', {orden: 'anio', anioDesde: 1969, anioHasta: 1977}), {estilo: {rotulos: 0}}),
   ]},
@@ -104,7 +104,9 @@ try {
     if (hash(mitad.url) !== hash(mitad2.url)) fallos.push(`${como}: el fotograma de la mitad sale distinto dos veces en el mismo mapa`);
     if (hash(mitad.url) === hash(ini.url) || hash(mitad.url) === hash(fin.url)) fallos.push(`${como}: a la mitad la imagen no cambia`);
     // Mapa nuevo: el mismo segundo da la misma imagen (vista previa = vídeo).
-    const otra = (await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, [MITAD - 1 / 30, MITAD]])).slice(1);
+    // Mapa nuevo con la misma secuencia hasta la mitad (como el vídeo, que va de cuadro en cuadro: la leyenda de una capa
+    // depende de lo pintado antes, regla 2). La parte del mapa no depende de nada previo; el resultado debe ser idéntico.
+    const otra = (await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, tiempos.slice(0, 3)])).slice(2);
     if (SALIDA && hash(otra[0].url) !== hash(mitad.url)) writeFileSync(`${SALIDA}/dif-${caso.nombre}-${fmt}-nuevo.jpg`, Buffer.from(otra[0].url.split(',')[1], 'base64'));
     if (hash(otra[0].url) !== hash(mitad.url)) fallos.push(`${como}: la mitad en un mapa nuevo sale distinta`);
     console.log(`${como}: ${r.map((x) => hash(x.url).slice(0, 6)).join(' ')} · progreso ${JSON.stringify(mitad.cajas)}`);

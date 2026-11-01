@@ -1607,7 +1607,7 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         if (via) {
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
           pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.5));
-          pintar(map, `${src}-guion`, 'line-opacity', op * p1 * p1);
+          pintar(map, `${src}-guion`, 'line-opacity', P != null ? ['*', op, ['coalesce', ['feature-state', 'on'], 1]] : op * p1 * p1);
         }
         // Fecha por línea sobre la red actual (Ferrocarriles 1800–2000, fuentes abiertas): trazo discontinuo a todo zoom,
         // para que no se confunda con los datos exactos por tramo.
@@ -1617,7 +1617,7 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
           pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.9));
           pintar(map, `${src}-guion`, 'line-dasharray', [1.6, 1.4]);
-          pintar(map, `${src}-guion`, 'line-opacity', op * p1 * p1);
+          pintar(map, `${src}-guion`, 'line-opacity', P != null ? ['*', op, ['coalesce', ['feature-state', 'on'], 1]] : op * p1 * p1);
         }
         ver(map, `${src}-guion`, via || discontinuo);
         if (fluir) {
@@ -1824,6 +1824,9 @@ const animarLineas = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, 
   const glow = A.colorBrillo || mezclarHex(aclarar(base, 0.6), BRILLO, 0.55);
   const cola = Math.min(0.6, 1.4 / A.duracion);
   const rev: GeoJSON.Feature[] = [];
+  // Chispa en la punta solo si avanzan pocas a la vez (un cable, rutas): con cientos de vías serían puntos sueltos.
+  const enCurso = prep.trazos.filter((tr) => tr.a0 != null && P > tr.a0 && P < tr.a1!).length;
+  const chispa = A.brillo && enCurso <= 40;
   for (const tr of prep.trazos) {
     if (tr.id == null || tr.a0 == null || tr.a1 == null) continue;
     const pf = P >= (tr.b ?? 9) ? 0 : progresoPieza(P, tr.a0, tr.a1);
@@ -1832,30 +1835,33 @@ const animarLineas = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, 
     if (pf <= 0 || pf >= 1) continue;
     const s1 = tr.largo * pf;
     rev.push({type: 'Feature', properties: {v: tr.v}, geometry: {type: 'LineString', coordinates: tramo(tr, 0, s1)}});
-    if (A.brillo) rev.push({type: 'Feature', properties: {v: tr.v}, geometry: {type: 'Point', coordinates: enTrazo(tr, s1).en}});
+    if (chispa) rev.push({type: 'Feature', properties: {v: tr.v}, geometry: {type: 'Point', coordinates: enTrazo(tr, s1).en}});
   }
   const inner = ['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification;
   const ancho = porZoom(inner);
-  const anchoBrillo = porZoom(['+', 2.5, ['*', 3.2, inner]] as ExpressionSpecification);
+  // Halo más fino en redes densas (miles de tramos cortos: con el ancho de un cable salían manchas redondas).
+  const denso = prep.trazos.length > 150;
+  const anchoBrillo = porZoom((denso ? ['+', 1.2, ['*', 1.8, inner]] : ['+', 2.5, ['*', 3.2, inner]]) as ExpressionSpecification);
+  const kBrillo = denso ? 0.4 : 0.6;
   const gEstado = ['coalesce', ['feature-state', 'g'], 0] as ExpressionSpecification;
   pintar(map, `${src}-linea`, 'line-color', A.brillo ? ['interpolate', ['linear'], gEstado, 0, base, 1, glow] : base);
   pintar(map, `${src}-linea`, 'line-opacity', ['*', opLinea, ['coalesce', ['feature-state', 'on'], 1]]);
   pintar(map, `${src}-brillo`, 'line-color', glow);
   pintar(map, `${src}-brillo`, 'line-width', anchoBrillo);
-  pintar(map, `${src}-brillo`, 'line-opacity', ['*', opLinea * 0.6, gEstado, ['coalesce', ['feature-state', 'on'], 0]]);
+  pintar(map, `${src}-brillo`, 'line-opacity', ['*', opLinea * kBrillo, gEstado, ['coalesce', ['feature-state', 'on'], 0]]);
   pintar(map, `${src}-rev`, 'line-color', A.brillo ? glow : base);
   pintar(map, `${src}-rev`, 'line-width', ancho);
   pintar(map, `${src}-rev`, 'line-opacity', opLinea);
   pintar(map, `${src}-rev-brillo`, 'line-color', glow);
   pintar(map, `${src}-rev-brillo`, 'line-width', anchoBrillo);
-  pintar(map, `${src}-rev-brillo`, 'line-opacity', opLinea * 0.6);
+  pintar(map, `${src}-rev-brillo`, 'line-opacity', opLinea * kBrillo);
   pintar(map, `${src}-chispa`, 'circle-color', '#FFFDF4');
   pintar(map, `${src}-chispa`, 'circle-radius', porZoom(['+', 2.2, ['*', g * 0.9, ['get', 'v']]] as ExpressionSpecification));
   pintar(map, `${src}-chispa`, 'circle-opacity', opLinea);
   ver(map, `${src}-brillo`, A.brillo);
   ver(map, `${src}-rev-brillo`, A.brillo);
   ver(map, `${src}-rev`, true);
-  ver(map, `${src}-chispa`, A.brillo);
+  ver(map, `${src}-chispa`, chispa);
   const fij = fijadosEn(map);
   const clave = rev.length ? `${prep.clave}|${P}` : 'vacia';
   if (fij.get(`${e.id}|rev`) !== clave) {

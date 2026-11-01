@@ -95,6 +95,8 @@ const pasos = [
   ['Ferrocarriles 1800–2000: datos, año y ES/EN', 'node', ['scripts/prueba-ferro-1800-2000.mjs', String(PUERTO_BASE + 14)]],
   // Internet 1850–2026 (mismo patrón): telégrafo, ARPANET y fibra con año común, retiradas (`fin`), huecos y ES/EN.
   ['Internet 1850–2026: datos, año y ES/EN', 'node', ['scripts/prueba-internet-1850-2026.mjs', String(PUERTO_BASE + 28)]],
+  // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
+  ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],

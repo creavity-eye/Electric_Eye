@@ -18,7 +18,7 @@ export const DICCIONARIO: Record<string, string> = {
   '0 % = todas las piezas a la vez; 100 % = una tras otra.': '0 % = all pieces at once; 100 % = one after another.',
   'Desde el año': 'From year', 'Hasta el año': 'To year', '0 = los años de los datos.': '0 = the years in the data.',
   'Onda al aparecer': 'Ripple on appearing', 'Encendido (halo al dibujarse)': 'Ignition (glow while drawing)',
-  'Color del encendido': 'Ignition colour', '▶ Ver la animación': '▶ Preview the animation', 'Quitar animación': 'Remove animation',
+  'Color del encendido': 'Ignition colour', 'Blanco cálido': 'Warm white', 'Cian': 'Cyan', 'Brasa': 'Ember', '▶ Ver la animación': '▶ Preview the animation', 'Quitar animación': 'Remove animation',
   'Los puntos aparecen con un salto y una onda. Se ve igual en la vista previa y en el vídeo.':
     'Points pop in with a bounce and a ripple. The preview looks exactly like the video.',
   'El trazo se dibuja de origen a destino, la red crece y cada línea se enciende al dibujarse. Se ve igual en la vista previa y en el vídeo.':
