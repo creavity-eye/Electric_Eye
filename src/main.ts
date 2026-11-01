@@ -35,6 +35,7 @@ import {iniciarIndicadorSalidas} from './indicador-salidas';
 import {FAMILIAS_EN} from './catalogo3d-en';
 import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-historica';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
+import {NOMBRE_CURVA, NOMBRE_ORDEN, NOMBRE_PRESET, normalizarAnim, PRESETS_ANIM, type AnimCapa, type CurvaAnim, type OrdenAnim, type PresetAnim} from './anim-capas';
 import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
 import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
@@ -506,6 +507,15 @@ function renderLinea() {
     b.style.background = colorElemento(e);
     const tir = el('div', {className: 'tirador'});
     b.append(tir);
+    // Capa animada: su tramo de animación, rayado dentro del bloque (dónde empieza y acaba en la línea de tiempo).
+    if (e.tipo === 'capa' && e.animacion) {
+      const a = e.animacion;
+      const n = NOMBRE_PRESET[a.preset]?.[enIngles() ? 'en' : 'es'] ?? a.preset;
+      const tr0 = el('div', {className: 'anim-tramo', title: `${enIngles() ? 'Animation' : 'Animación'}: ${n} · ${fmt(e.desde + a.inicio)}–${fmt(e.desde + a.inicio + a.duracion)}`});
+      tr0.style.left = `${xDe(e.desde + a.inicio) - xDe(e.desde)}px`;
+      tr0.style.width = `${Math.max(3, xDe(e.desde + a.inicio + a.duracion) - xDe(e.desde + a.inicio))}px`;
+      b.append(tr0);
+    }
     b.dataset.id = e.id;
     // seleccionar() rehace la línea de tiempo: se mueve el bloque nuevo, no el que recibió el clic.
     const bloqueVivo = () => filas.querySelector<HTMLElement>(`.bloque[data-id="${e.id}"]`) ?? b;
@@ -1567,11 +1577,81 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
     controles.push(fila(cNum('Radio mayor (px)', est.radio ?? 28, (n) => (est.radio = Math.max(2, n)), {min: 2, max: 80, paso: 1}),
       cNum('Rótulos (las N mayores)', est.rotulos ?? 0, (n) => (est.rotulos = Math.max(0, Math.round(n))), {min: 0, max: 50, paso: 1})),
     cCheck('Pulso', Boolean(est.pulso), (b) => (est.pulso = b)));
-  } else if (forma === 'calor') {
+  }
+  if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') controles.push(...controlesAnimacion(e, forma));
+  if (forma === 'calor') {
     controles.push(fila(cSelect('Rampa', est.rampa ?? '', RAMPAS_EDITOR, (v) => (est.rampa = (v || undefined) as typeof est.rampa)),
       cNum('Alcance (×)', est.alcance ?? 1, (n) => (est.alcance = Math.max(0.2, n)), {min: 0.2, max: 5, paso: 0.1})));
   }
   return controles;
+}
+
+/**
+ * Animación de entrada de una capa de líneas o puntos (src/anim-capas.ts): preset, tiempos, curva, orden, escalonado y
+ * encendido. Se guarda en el proyecto (e.animacion) y se ve igual en la vista previa que en el vídeo.
+ */
+function controlesAnimacion(e: ElemCapa, forma: FormaCapa): HTMLElement[] {
+  const en = enIngles();
+  const L = (x: {es: string; en: string}) => (en ? x.en : x.es);
+  const a = e.animacion;
+  const caja = el('section', {className: 'anim-capa', id: 'anim-capa'});
+  caja.setAttribute('aria-labelledby', 'anim-capa-titulo');
+  caja.append(el('h4', {id: 'anim-capa-titulo', textContent: 'Animación de entrada'}),
+    el('p', {className: 'ayuda', textContent: forma === 'puntos'
+      ? 'Los puntos aparecen con un salto y una onda. Se ve igual en la vista previa y en el vídeo.'
+      : 'El trazo se dibuja de origen a destino, la red crece y cada línea se enciende al dibujarse. Se ve igual en la vista previa y en el vídeo.'}));
+  const presets = (Object.keys(PRESETS_ANIM) as PresetAnim[]).map((k) => [k, L(NOMBRE_PRESET[k])] as [string, string]);
+  const elegir = cSelect<string>('Preset', a?.preset ?? '', [['', 'Sin animación'], ...presets], (v) => {
+    e.animacion = v ? normalizarAnim({preset: v, inicio: a?.inicio ?? 0}) ?? undefined : undefined;
+    // Con el crecimiento por año y una capa sin año, el orden pasa a largo (no hay año que seguir).
+    if (e.animacion?.orden === 'anio' && !entradaDe(e.capa)?.campos.anio) e.animacion.orden = 'largo';
+    queueMicrotask(() => {
+      renderInspector();
+      renderLinea();
+    });
+  });
+  elegir.querySelector('select')?.setAttribute('id', 'anim-preset');
+  caja.append(elegir);
+  if (a) {
+    const set = (f: (x: AnimCapa) => void) => (n: unknown) => {
+      f(a);
+      void n;
+      queueMicrotask(renderLinea);
+    };
+    const conAnio = Boolean(entradaDe(e.capa)?.campos.anio);
+    const ordenes = (Object.keys(NOMBRE_ORDEN) as OrdenAnim[]).filter((o) => o !== 'anio' || conAnio).map((o) => [o, L(NOMBRE_ORDEN[o])] as [OrdenAnim, string]);
+    caja.append(
+      fila(cNum('Empieza (s)', a.inicio, (n) => set((x) => (x.inicio = Math.max(0, n)))(n), {min: 0, paso: 0.1}),
+        cNum('Duración (s)', a.duracion, (n) => set((x) => (x.duracion = Math.max(0.1, n)))(n), {min: 0.1, paso: 0.1})),
+      fila(cSelect<CurvaAnim>('Curva', a.curva, (Object.keys(NOMBRE_CURVA) as CurvaAnim[]).map((c) => [c, L(NOMBRE_CURVA[c])]), (v) => (a.curva = v)),
+        cSelect<OrdenAnim>('Orden', a.orden, ordenes, (v) => {
+          a.orden = v;
+          queueMicrotask(renderInspector);
+        })),
+      cRango(`Escalonado (${Math.round(a.escalonado * 100)} %)`, a.escalonado, (n) => (a.escalonado = n), 0, 1, 0.05),
+      el('p', {className: 'ayuda', textContent: '0 % = todas las piezas a la vez; 100 % = una tras otra.'}),
+    );
+    if (a.orden === 'anio') {
+      caja.append(fila(cNum('Desde el año', a.anioDesde ?? 0, (n) => (a.anioDesde = n > 0 ? Math.round(n) : undefined), {paso: 1}),
+        cNum('Hasta el año', a.anioHasta ?? 0, (n) => (a.anioHasta = n > 0 ? Math.round(n) : undefined), {paso: 1})),
+      el('p', {className: 'ayuda', textContent: '0 = los años de los datos.'}));
+    }
+    caja.append(cCheck(forma === 'puntos' ? 'Onda al aparecer' : 'Encendido (halo al dibujarse)', a.brillo, (b) => (a.brillo = b)));
+    if (a.brillo) caja.append(cColor('Color del encendido', a.colorBrillo ?? '#FFE7A3', (c) => (a.colorBrillo = c)));
+    const ver = boton('▶ Ver la animación', () => {
+      if (reproduciendo) alternarPlay();
+      irA(Math.max(0, e.desde + a.inicio - 0.3));
+      alternarPlay();
+    }, 'primario');
+    ver.id = 'anim-ver';
+    const quitar = boton('Quitar animación', () => cambio(() => {
+      e.animacion = undefined;
+      queueMicrotask(renderInspector);
+    }, true));
+    quitar.id = 'anim-quitar';
+    caja.append(fila(ver, quitar));
+  }
+  return [caja];
 }
 
 /** Rampas de color que ofrece el editor ('' = la de la capa). */

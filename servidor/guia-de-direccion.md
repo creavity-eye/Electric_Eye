@@ -408,6 +408,17 @@ protagonistas: van debajo de rótulos, rutas y fichas, y una pieza rara vez nece
 El grupo **conflicto** aún no tiene datos (UCDP no se pudo descargar): los combates se cuentan con frentes,
 objetivos y fichas, nunca inventando una capa.
 
+**Capas animadas** (`animar_capa`, o `animacion` en `anadir_capa`): una capa de líneas, flujos o puntos entra como en los
+mapas de Johnny Harris o Caspian Report. Presets: `trazo` (cada línea se dibuja de su origen a su destino: una ruta, un
+cable), `crecimiento` (la red crece por año de apertura, de pocas piezas a muchas, con `anioDesde`/`anioHasta`; la leyenda
+enseña el año que avanza; lo retirado se apaga en su año), `encendido` (los ejes largos primero; cada línea brilla al
+dibujarse y se asienta en su color) y `pulso` (estaciones, amarres, nodos: salto y onda). Se ajusta `inicio` (s tras
+«desde»), `duracion`, `curva` (lineal, suave, entrada, salida), `orden` (anio, largo, trazado, barrido), `escalonado` (0 =
+todas a la vez, 1 = una tras otra), `brillo` y `colorBrillo`. Es determinista: el mismo segundo sale igual en el editor y
+en el vídeo, en 16:9 y en 9:16. Ejemplo: `animar_capa({id: "inet-arpanet-enlaces", animacion: {preset: "crecimiento",
+anioDesde: 1969, anioHasta: 1977, duracion: 8}})` y `animar_capa({id: "inet-arpanet", animacion: {preset: "pulso",
+orden: "anio", anioDesde: 1969, anioHasta: 1977, duracion: 8}})`.
+
 Cuándo usar cada una:
 - **Líneas** (ríos, carreteras, ferrocarriles): cuencas, fronteras naturales, logística de un frente, corredores. Un río
   que importa a la historia, con `fluir`; filtra por país o caja para no pintar el continente entero.

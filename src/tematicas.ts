@@ -9,6 +9,7 @@ import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoria
 import {densificar, vidaEnPlanos, visibilidad} from './geo';
 import {silueta} from './iconos';
 import {dibujarBandera, hayBandera} from './banderas';
+import {anioAnim, brilloPieza, pRetiro, normalizarAnim, progresoGlobal, progresoPieza, puestos, saltoPunto, tramoPieza, ventanaDe, type AnimCapa} from './anim-capas';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
 
 // ── Catálogo ───────────────────────────────────────────────────────────────────────
@@ -374,8 +375,12 @@ const enEspanol = (en: LonLat, nombre: string) => {
 // ── Preparación: filtro, piezas sueltas, valor normalizado y orden del barrido ────────
 
 type Pieza = GeoJSON.Feature<GeoJSON.Point | GeoJSON.LineString | GeoJSON.Polygon>;
-type Trazo = {coords: LonLat[]; acum: number[]; largo: number; v: number; caja: [number, number, number, number]};
-type Preparada = {forma: FormaCapa; fc: FC; trazos: Trazo[]; clave: string; rotulos: FC; niveles: number; paso: number};
+type Trazo = {coords: LonLat[]; acum: number[]; largo: number; v: number; caja: [number, number, number, number]; id?: number; a0?: number; a1?: number;
+  /** Progreso en que se retira (cable fuera de servicio); Infinity si no. */
+  b?: number};
+type Preparada = {forma: FormaCapa; fc: FC; trazos: Trazo[]; clave: string; rotulos: FC; niveles: number; paso: number;
+  /** Con animación: años que recorre (orden por año) y n.º de piezas con estado. */
+  anim?: {y0: number; y1: number; n: number}};
 /** Plano en que entra la capa (zoom y centro a 960 de ancho): decide qué áreas diminutas sobran y qué regiones se rotulan. */
 type Plano = {zoom: number; centro: LonLat; soloCapitales?: boolean; sinCiudades?: boolean; atlas?: boolean};
 
@@ -488,7 +493,7 @@ const dentroDePaises = (vs: number[][], paises: MultiPolygon[]) => {
 };
 
 const claveDe = (e: ElemCapa, forma: FormaCapa, plano: Plano | null) => JSON.stringify([e.capa, forma, e.filtro ?? {}, e.direccion,
-  e.estilo?.rotulos ?? null, plano && [Math.round(plano.zoom * 2) / 2, Math.round(plano.centro[0]), Math.round(plano.centro[1]),
+  e.estilo?.rotulos ?? null, e.animacion ? [e.animacion.orden, e.animacion.escalonado, e.animacion.anioDesde, e.animacion.anioHasta] : null, plano && [Math.round(plano.zoom * 2) / 2, Math.round(plano.centro[0]), Math.round(plano.centro[1]),
     Boolean(plano.soloCapitales), Boolean(plano.sinCiudades), Boolean(plano.atlas)]]);
 
 /** Punto donde rotular un polígono: su centroide si cae dentro; si no, el punto interior más cercano a él. */
@@ -615,7 +620,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
     if (f.hasta != null && c.campos?.anio && !(Number(props[c.campos.anio]) <= f.hasta)) continue;
-    if (f.hasta != null && c.campos?.fin && props[c.campos.fin] != null && Number(props[c.campos.fin]) <= f.hasta) continue;
+    if (f.hasta != null && !f.conRetirados && c.campos?.fin && props[c.campos.fin] != null && Number(props[c.campos.fin]) <= f.hasta) continue;
     for (let p of piezas(orig)) {
       // Un flujo de origen a destino (dos puntos) se dibuja como un arco, no como una recta.
       if (forma === 'flujos' && p.geometry.type === 'LineString' && p.geometry.coordinates.length === 2) {
@@ -761,7 +766,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       const coords = p.geometry.coordinates as LonLat[];
       const acum = [0];
       for (let j = 1; j < coords.length; j++) acum.push(acum[j - 1] + distKm(coords[j - 1], coords[j]));
-      if (acum[acum.length - 1] > 0) trazos.push({coords, acum, largo: acum[acum.length - 1], v, caja});
+      if (acum[acum.length - 1] > 0) trazos.push({coords, acum, largo: acum[acum.length - 1], v, caja, id: i});
     }
     let nombre = campoNombre ? String(p.properties?.[campoNombre] ?? '') : '';
     if (c.id === 'aeropuertos') nombre = nombreCorto(nombre);
@@ -775,10 +780,35 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       ...(p.properties?.atenua != null ? {atenua: p.properties.atenua} : {}),
       // Año de apertura (capas fechadas): queda en el dato del mapa para comprobar el filtro por año.
       ...(c.campos?.anio && p.properties?.[c.campos.anio] != null ? {anio: Number(p.properties[c.campos.anio])} : {}),
+      ...(c.campos?.fin && p.properties?.[c.campos.fin] != null ? {fin: Number(p.properties[c.campos.fin])} : {}),
       ...(Number(p.properties?.rejilla) > 0 ? {rejilla: Number(p.properties!.rejilla)} : {}),
       ...(esBases(c) ? {img: imagenBase(String(p.properties?.categoria ?? 'general'), p.properties?.operador as string | undefined)} : {}),
     }};
   });
+  // Animación de entrada: cada pieza lleva su id (estado por pieza, sin rehacer teselas en cada fotograma) y su tramo
+  // [a0, a1] del progreso global, según el orden (año, largo, barrido o todas a la vez).
+  let animInfo: Preparada['anim'];
+  const A = normalizarAnim(e.animacion);
+  if (A && (forma === 'lineas' || forma === 'flujos' || forma === 'puntos')) {
+    const largoDe = new Map(trazos.map((tr) => [tr.id!, tr.largo]));
+    const pz = puestos(A, features.map((x) => Number((x.properties as {anio?: number}).anio ?? NaN)),
+      features.map((x, i) => largoDe.get(i) ?? x.properties.v), features.map((x) => x.properties.k));
+    const w = ventanaDe(A);
+    features.forEach((x, i) => {
+      const [a0, a1] = tramoPieza(pz.r[i], w);
+      Object.assign(x.properties, {a0, a1});
+      (x as GeoJSON.Feature).id = i;
+    });
+    features.forEach((x) => {
+      const fin = (x.properties as {fin?: number}).fin;
+      Object.assign(x.properties, {b: A.orden === 'anio' && fin != null ? +pRetiro(fin, w, pz.y0, pz.y1).toFixed(5) : 9});
+    });
+    for (const tr of trazos) {
+      const q = features[tr.id!].properties as unknown as {a0: number; a1: number; b: number};
+      [tr.a0, tr.a1, tr.b] = [q.a0, q.a1, q.b];
+    }
+    animInfo = {y0: pz.y0, y1: pz.y1, n: features.length};
+  }
   // Puesto entre las que se pueden rotular (sin las que repiten una ciudad del atlas, ni, en el atlas, las capitales,
   // que ya lleva el mapa): «rotulos: 6» son seis nombres. Antes Delhi y Daca gastaban dos y Chennai se quedaba sin él.
   let pr = 0;
@@ -827,7 +857,7 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       .map((coordinates) => ({type: 'Feature' as const, properties: x.properties, geometry: {type: 'LineString' as const, coordinates}})) : []) : [];
   const r: Preparada = {forma, fc: {type: 'FeatureCollection', features: [...features, ...contornos]}, trazos, clave,
     rotulos: {type: 'FeatureCollection', features: rotulos},
-    niveles: niveles.length, paso};
+    niveles: niveles.length, paso, anim: animInfo};
   preparadas.set(e.id, r);
   return r;
 };
@@ -1165,22 +1195,37 @@ const anclaDe = (map: MapLibre, forma: FormaCapa) => {
   return undefined;
 };
 
+// Capas animadas (src/anim-capas.ts): halo de las piezas recién dibujadas (fuente principal, estado por pieza) y, en una
+// fuente propia (-rev), el trozo ya dibujado de las que avanzan: halo, núcleo claro y la chispa de la punta.
+const brilloDe = (src: string): LayerSpecification => ({id: `${src}-brillo`, type: 'line', source: src, layout: {...UNION, visibility: 'none'},
+  paint: {'line-blur': 5}});
+const revDe = (src: string): LayerSpecification[] => [
+  {id: `${src}-rev-brillo`, type: 'line', source: `${src}-rev`, filter: ['==', ['geometry-type'], 'LineString'], layout: {...UNION, visibility: 'none'}, paint: {'line-blur': 5}},
+  {id: `${src}-rev`, type: 'line', source: `${src}-rev`, filter: ['==', ['geometry-type'], 'LineString'], layout: {...UNION, visibility: 'none'}, paint: {}},
+  {id: `${src}-chispa`, type: 'circle', source: `${src}-rev`, filter: ['==', ['geometry-type'], 'Point'], layout: {visibility: 'none'},
+    paint: {'circle-pitch-alignment': 'map', 'circle-blur': 0.6}},
+];
+
 const capasDe = (id: string, forma: FormaCapa, atlas: boolean): LayerSpecification[] => {
   const src = `tm-${id}`;
   const anim = `tm-${id}-anim`;
   switch (forma) {
     case 'lineas':
       return [
+        brilloDe(src),
         {id: `${src}-linea`, type: 'line', source: src, layout: UNION, paint: {}},
         // Ferrocarril: guiones de papel sobre la línea oscura (el signo de vía de los atlas). Solo de cerca (z6+): en un
         // plano general las traviesas partían la vía en trocitos sueltos.
         {id: `${src}-guion`, type: 'line', source: src, minzoom: 6, layout: {'line-join': 'round', 'line-cap': 'butt', visibility: 'none'},
           paint: {'line-dasharray': [2.4, 2.4]}},
         {id: `${src}-anim`, type: 'line', source: anim, filter: ['==', ['geometry-type'], 'LineString'], layout: UNION, paint: {}},
+        ...revDe(src),
       ];
     case 'flujos':
       return [
+        brilloDe(src),
         {id: `${src}-linea`, type: 'line', source: src, layout: UNION, paint: {}},
+        ...revDe(src),
         {id: `${src}-anim`, type: 'line', source: anim, filter: ['==', ['geometry-type'], 'LineString'], layout: UNION, paint: {}},
         {id: `${src}-part`, type: 'circle', source: anim, filter: ['==', ['get', 'tipo'], 'part'],
           paint: {'circle-pitch-alignment': 'map'}},
@@ -1243,6 +1288,7 @@ const asegurarCapas = (map: MapLibre, e: ElemCapa, forma: FormaCapa, atlas: bool
   if (reg.get(e.id) && map.getSource(src)) return;
   map.addSource(src, {type: 'geojson', data: VACIA, lineMetrics: forma === 'lineas' || forma === 'flujos', tolerance: 0.3});
   map.addSource(`tm-${e.id}-anim`, {type: 'geojson', data: VACIA, tolerance: 0});
+  if (forma === 'lineas' || forma === 'flujos') map.addSource(`tm-${e.id}-rev`, {type: 'geojson', data: VACIA, tolerance: 0});
   const capas = capasDe(e.id, forma, atlas);
   // Territorios en disputa: encima de los rellenos de país (debajo, el verde de India tapaba Arunachal entero).
   const ancla = e.capa === 'disputados' ? ['mm-tramas', 'mm-pais-borde', 'mm-foco'].find((id) => map.getLayer(id)) : anclaDe(map, forma);
@@ -1255,13 +1301,16 @@ const asegurarCapas = (map: MapLibre, e: ElemCapa, forma: FormaCapa, atlas: bool
   reg.set(e.id, {forma, capas: capas.map((c) => c.id)});
   fijadosEn(map).delete(e.id);
   fijadosEn(map).delete(`${e.id}|anim`);
+  fijadosEn(map).delete(`${e.id}|rev`);
+  estadosDe(map).delete(e.id);
 };
 
 const quitar = (map: MapLibre, id: string) => {
   const reg = registros.get(map);
   const r = reg?.get(id);
   for (const c of r?.capas ?? []) if (map.getLayer(c)) map.removeLayer(c);
-  for (const s of [`tm-${id}`, `tm-${id}-anim`]) if (map.getSource(s)) map.removeSource(s);
+  estadosDe(map).delete(id);
+  for (const s of [`tm-${id}`, `tm-${id}-anim`, `tm-${id}-rev`]) if (map.getSource(s)) map.removeSource(s);
   reg?.delete(id);
   fijadosEn(map).delete(id);
   fijadosEn(map).delete(`${id}|anim`);
@@ -1406,6 +1455,40 @@ const haloPaises = (map: MapLibre, p: Proyecto, t: number) => {
   }
 };
 
+// ── Capas animadas: estado por pieza ──────────────────────────────────────────────────
+
+/** Último estado puesto a cada pieza (por mapa y capa): solo se manda a MapLibre lo que cambia. */
+const estadosRegistro = new WeakMap<MapLibre, Map<string, {clave: string; v: Map<number, string>}>>();
+const estadosDe = (map: MapLibre) => {
+  let m = estadosRegistro.get(map);
+  if (!m) estadosRegistro.set(map, (m = new Map()));
+  return m;
+};
+const fijarEstado = (map: MapLibre, e: ElemCapa, prep: Preparada, id: number, st: Record<string, number>) => {
+  const reg = estadosDe(map);
+  let r = reg.get(e.id);
+  if (!r || r.clave !== prep.clave) reg.set(e.id, (r = {clave: prep.clave, v: new Map()}));
+  const k = JSON.stringify(st);
+  if (r.v.get(id) === k) return;
+  r.v.set(id, k);
+  map.setFeatureState({source: `tm-${e.id}`, id}, st);
+};
+/** Sin animación (quitada en el editor): se borra el estado que quedara, para que la capa se vea entera. */
+const limpiarEstado = (map: MapLibre, e: ElemCapa) => {
+  const reg = estadosDe(map);
+  if (!reg.has(e.id)) return;
+  reg.delete(e.id);
+  if (map.getSource(`tm-${e.id}`)) map.removeFeatureState({source: `tm-${e.id}`});
+};
+/** Progreso de la animación en t (o null si la capa no se anima). Exportado para el editor y las pruebas. */
+export const progresoAnimCapa = (e: ElemCapa, t: number): number | null => {
+  const A = normalizarAnim(e.animacion);
+  return A ? progresoGlobal(A, e.desde, t) : null;
+};
+const ultimoProgreso = new Map<string, number>();
+/** Último progreso pintado por capa (pruebas: window.eeAnimCapas). */
+export const progresosPintados = () => Object.fromEntries(ultimoProgreso);
+
 export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometrias: Map<string, MultiPolygon>) => {
   const vis = (visPendiente = new Map());
   try {
@@ -1418,6 +1501,7 @@ export const aplicarTematicas = (map: MapLibre, p: Proyecto, t: number, geometri
 
 const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: Map<string, MultiPolygon>) => {
   const capas = p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa');
+  ultimoProgreso.clear();
   const vivos = new Set(capas.map((e) => e.id));
   for (const id of [...(registros.get(map)?.keys() ?? [])]) if (!vivos.has(id)) quitar(map, id);
   haloPaises(map, p, t);
@@ -1456,7 +1540,14 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
     const vista = vistaEn(p.camara, e.desde, 960);
     // Ferrocarriles 1800–2000: el año común del proyecto manda sobre el filtro propio de cada capa.
     const grupoAnio = GRUPOS_ANIO[c.grupo];
-    if (grupoAnio) {
+    const A = forma === 'areas' || forma === 'calor' ? null : normalizarAnim(e.animacion);
+    if (grupoAnio && A?.orden === 'anio') {
+      // Crecimiento por año: se prepara la red entera hasta el último año de la animación (una vez) y cada pieza entra
+      // por su año con estado por pieza; el año que enseña la leyenda avanza con la animación.
+      const conf = p[grupoAnio.campo];
+      const y1 = A.anioHasta ?? Math.round(conf?.fin ?? conf?.anio ?? grupoAnio.max);
+      e = {...e, filtro: {...e.filtro, hasta: y1, conRetirados: true}};
+    } else if (grupoAnio) {
       const a = anioGrupoEn(p, t, grupoAnio);
       anioPintado.set(grupoAnio.id, a);
       e = {...e, filtro: {...e.filtro, hasta: a}};
@@ -1470,7 +1561,11 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
       if (forma === 'areas') (map.getSource(`tm-${e.id}-anim`) as GeoJSONSource | undefined)?.setData(prep.rotulos);
       fijados.set(e.id, prep.clave);
     }
-    const prog = e.revela > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.revela))) : 1;
+    const P = A && prep.anim ? progresoGlobal(A, e.desde, t) : null;
+    if (P == null) limpiarEstado(map, e);
+    else ultimoProgreso.set(e.id, P);
+    if (P != null && A && grupoAnio && A.orden === 'anio') anioPintado.set(grupoAnio.id, anioAnim(P, ventanaDe(A), prep.anim!.y0, prep.anim!.y1));
+    const prog = P != null ? 1 : e.revela > 0 ? suave(Math.min(1, Math.max(0, (t - e.desde) / e.revela))) : 1;
     const color = tintaDe(e, c, forma, p);
     const est = e.estilo ?? {};
     const src = `tm-${e.id}`;
@@ -1495,12 +1590,19 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
           : ['interpolate', ['linear'], ['line-progress'], 0, base, Math.max(1e-4, p1 - 0.02), base, p1 + 1e-4, conAlfa(base, 0)];
         // Ferrocarriles 1800–2000 ya revelados: color liso. Con miles de tramos, el degradado (una fila de textura por rasgo)
         // superaba el tamaño de textura y la red de EE. UU. de 1914 salía negra.
-        const liso = Boolean(GRUPOS_ANIO[c.grupo]) && p1 >= 1;
+        const liso = (Boolean(GRUPOS_ANIO[c.grupo]) && p1 >= 1) || P != null;
         pintar(map, `${src}-linea`, 'line-gradient', liso ? undefined : gradiente);
-        if (liso) pintar(map, `${src}-linea`, 'line-color', base);
         pintar(map, `${src}-linea`, 'line-width', ancho);
-        pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
-        const fluir = flujo ? est.fluir !== false : est.fluir ?? LINEAS_DE_RED.has(c.id);
+        if (P != null && A) {
+          animarLineas(map, e, prep, A, P, base, g, op * opBase);
+        } else {
+          if (liso) pintar(map, `${src}-linea`, 'line-color', base);
+          pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
+          for (const l of ['brillo', 'rev-brillo', 'rev', 'chispa']) ver(map, `${src}-${l}`, false);
+          if (fijados.get(`${e.id}|rev`) !== 'vacia') (map.getSource(`${src}-rev`) as GeoJSONSource | undefined)?.setData(VACIA);
+          fijados.set(`${e.id}|rev`, 'vacia');
+        }
+        const fluir = (flujo ? est.fluir !== false : est.fluir ?? LINEAS_DE_RED.has(c.id)) && (P == null || P >= 1);
         const tinta = crema ? '#FFF9EF' : flujo ? oscurecer(color, 0.12) : aclarar(color, 0.55);
         if (via) {
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
@@ -1594,12 +1696,14 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         break;
       }
       case 'puntos': {
-        const alfa = alfaBarrido(prog);
+        // Animada: cada punto entra con su salto (estado «esc» por pieza) y una onda («an»), en vez del barrido.
+        if (P != null && A) animarPuntos(map, e, prep, A, P);
+        const alfa: ExpressionSpecification = P != null ? ['min', 1, ['coalesce', ['feature-state', 'esc'], 1]] : alfaBarrido(prog);
         const icono = ICONO_CAPA[c.id];
         // Nodos de ARPANET: puntos pequeños (todos pesan igual; la burbuja de 28 px tapaba California).
         const R = est.radio ?? (icono ? 12 : c.id === 'inet-arpanet' ? 7 : c.id === 'inet-hitos' ? 4 : 28);
         // Crece desde cero con un leve rebase (1,06) al aparecer, como una gota que se asienta.
-        const crece = ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]] as ExpressionSpecification;
+        const crece = (P != null ? ['coalesce', ['feature-state', 'esc'], 1] : ['*', alfa, ['-', 1.06, ['*', 0.06, alfa]]]) as ExpressionSpecification;
         const radio = ['*', crece, ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]]] as ExpressionSpecification;
         pintar(map, `${src}-burbuja`, 'circle-radius', radio);
         pintar(map, `${src}-burbuja`, 'circle-color', color);
@@ -1651,7 +1755,15 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         }
         ver(map, `${src}-icono`, Boolean(icono));
         ver(map, `${src}-burbuja`, !icono);
-        if (est.pulso && !icono) {
+        const ondaAnim = P != null && A != null && A.brillo && !icono && !(est.pulso && P >= 1 && t - e.desde - A.inicio > A.duracion + 1.5);
+        if (ondaAnim) {
+          const an = ['coalesce', ['feature-state', 'an'], 0] as ExpressionSpecification;
+          const radioBase = ['+', R * 0.06, ['*', R * 0.94, ['get', 'v']]] as ExpressionSpecification;
+          pintar(map, `${src}-pulso`, 'circle-radius', ['*', radioBase, ['+', 1.1, ['*', 2.2, an]]]);
+          pintar(map, `${src}-pulso`, 'circle-stroke-color', A.colorBrillo || mezclarHex(aclarar(color, 0.5), BRILLO, 0.5));
+          pintar(map, `${src}-pulso`, 'circle-stroke-width', 1.6);
+          pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.95, ['case', ['>', an, 0], ['-', 1, an], 0]]);
+        } else if (est.pulso && !icono) {
           // Onda fina cada 2,4 s, desfasada por pieza (determinista: depende de t y de su orden). Corta y tenue: con
           // más alcance, dos anillos a la vez parecían una diana.
           const ciclo = ['%', ['+', (t - e.desde) / 2.4, ['*', ['get', 'k'], 7]], 1] as ExpressionSpecification;
@@ -1660,7 +1772,7 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
           pintar(map, `${src}-pulso`, 'circle-stroke-width', 0.6);
           pintar(map, `${src}-pulso`, 'circle-stroke-opacity', ['*', op * 0.35, alfa, ['-', 1, ciclo]]);
         }
-        ver(map, `${src}-pulso`, Boolean(est.pulso) && !icono);
+        ver(map, `${src}-pulso`, (Boolean(est.pulso) || ondaAnim) && !icono);
         // Hitos de Internet 1850–2026: el año de cada cable importante, siempre rotulado (MapLibre evita los solapes).
         const n = Math.max(0, Math.round(est.rotulos ?? (c.id === 'inet-hitos' ? 50 : 0)));
         // En el atlas las capitales ya llevan su rótulo (punto amarillo): no se repite; tampoco el aeropuerto o el
@@ -1698,8 +1810,76 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
   }
 };
 
+/** Tinta del encendido por defecto: blanco cálido, como el brillo de una línea que se traza en los mapas de documental. */
+const BRILLO = '#FFE7A3';
+const q20 = (x: number) => Math.round(x * 20) / 20;
+
+/**
+ * Líneas y flujos animados en el progreso P. Las piezas acabadas se ven en la fuente principal (estado on = 1) con su
+ * encendido que se apaga (g); las que avanzan se recortan en JS hasta su progreso y van a la fuente -rev con su chispa.
+ * Solo se manda a MapLibre el estado que cambia (cuantizado a 0,05): miles de vías cuestan poco por fotograma.
+ */
+const animarLineas = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, P: number, base: string, g: number, opLinea: number) => {
+  const src = `tm-${e.id}`;
+  const glow = A.colorBrillo || mezclarHex(aclarar(base, 0.6), BRILLO, 0.55);
+  const cola = Math.min(0.6, 1.4 / A.duracion);
+  const rev: GeoJSON.Feature[] = [];
+  for (const tr of prep.trazos) {
+    if (tr.id == null || tr.a0 == null || tr.a1 == null) continue;
+    const pf = P >= (tr.b ?? 9) ? 0 : progresoPieza(P, tr.a0, tr.a1);
+    const brillo = A.brillo && pf >= 1 ? q20(brilloPieza(P, tr.a1, cola)) : 0;
+    fijarEstado(map, e, prep, tr.id, {on: pf >= 1 ? 1 : 0, g: brillo});
+    if (pf <= 0 || pf >= 1) continue;
+    const s1 = tr.largo * pf;
+    rev.push({type: 'Feature', properties: {v: tr.v}, geometry: {type: 'LineString', coordinates: tramo(tr, 0, s1)}});
+    if (A.brillo) rev.push({type: 'Feature', properties: {v: tr.v}, geometry: {type: 'Point', coordinates: enTrazo(tr, s1).en}});
+  }
+  const inner = ['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification;
+  const ancho = porZoom(inner);
+  const anchoBrillo = porZoom(['+', 2.5, ['*', 3.2, inner]] as ExpressionSpecification);
+  const gEstado = ['coalesce', ['feature-state', 'g'], 0] as ExpressionSpecification;
+  pintar(map, `${src}-linea`, 'line-color', A.brillo ? ['interpolate', ['linear'], gEstado, 0, base, 1, glow] : base);
+  pintar(map, `${src}-linea`, 'line-opacity', ['*', opLinea, ['coalesce', ['feature-state', 'on'], 1]]);
+  pintar(map, `${src}-brillo`, 'line-color', glow);
+  pintar(map, `${src}-brillo`, 'line-width', anchoBrillo);
+  pintar(map, `${src}-brillo`, 'line-opacity', ['*', opLinea * 0.6, gEstado, ['coalesce', ['feature-state', 'on'], 0]]);
+  pintar(map, `${src}-rev`, 'line-color', A.brillo ? glow : base);
+  pintar(map, `${src}-rev`, 'line-width', ancho);
+  pintar(map, `${src}-rev`, 'line-opacity', opLinea);
+  pintar(map, `${src}-rev-brillo`, 'line-color', glow);
+  pintar(map, `${src}-rev-brillo`, 'line-width', anchoBrillo);
+  pintar(map, `${src}-rev-brillo`, 'line-opacity', opLinea * 0.6);
+  pintar(map, `${src}-chispa`, 'circle-color', '#FFFDF4');
+  pintar(map, `${src}-chispa`, 'circle-radius', porZoom(['+', 2.2, ['*', g * 0.9, ['get', 'v']]] as ExpressionSpecification));
+  pintar(map, `${src}-chispa`, 'circle-opacity', opLinea);
+  ver(map, `${src}-brillo`, A.brillo);
+  ver(map, `${src}-rev-brillo`, A.brillo);
+  ver(map, `${src}-rev`, true);
+  ver(map, `${src}-chispa`, A.brillo);
+  const fij = fijadosEn(map);
+  const clave = rev.length ? `${prep.clave}|${P}` : 'vacia';
+  if (fij.get(`${e.id}|rev`) !== clave) {
+    (map.getSource(`${src}-rev`) as GeoJSONSource | undefined)?.setData(rev.length ? {type: 'FeatureCollection', features: rev} : VACIA);
+    fij.set(`${e.id}|rev`, clave);
+  }
+};
+
+/** Puntos animados: salto al aparecer (esc 0 → 1,25 → 1) y una onda (an 0 → 1) que sale y se apaga. */
+const animarPuntos = (map: MapLibre, e: ElemCapa, prep: Preparada, A: AnimCapa, P: number) => {
+  const w = ventanaDe(A);
+  const cola = Math.min(0.6, 1.2 / A.duracion);
+  for (const f of prep.fc.features) {
+    if (f.id == null) continue;
+    const q = f.properties as {a0: number; a1: number; b?: number};
+    const pf = P >= (q.b ?? 9) ? 0 : progresoPieza(P, q.a0, q.a1);
+    const edad = (P - q.a0) / (w + cola);
+    fijarEstado(map, e, prep, Number(f.id), {esc: q20(saltoPunto(pf)), an: pf > 0 && edad < 1 ? q20(Math.max(0.05, edad)) : 0});
+  }
+};
+
 /** Olvida las capas temáticas de un mapa (estilo nuevo): se vuelven a crear en el siguiente fotograma. */
 export const olvidarTematicas = (map: MapLibre) => {
   registros.delete(map);
+  estadosRegistro.delete(map);
   fijadosDe.delete(map);
 };

@@ -1,6 +1,7 @@
 // El proyecto entero es un JSON: se guarda, se carga y se versiona.
 // Tiempos en segundos. Coordenadas [longitud, latitud].
 
+import {normalizarAnim, type AnimCapa} from './anim-capas';
 import {deltaZoomFormato, zonaSeguraDe} from './formatos';
 import {esFormatoReel, reencuadrar} from '../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, REEL} from '../servidor/planos-cine.mjs';
@@ -476,6 +477,8 @@ export type FiltroCapa = {
   maximo?: number;
   /** Solo lo abierto/creado hasta ese año (campo `anio` del catálogo): red ferroviaria que crece por años. */
   hasta?: number;
+  /** Interno (capas animadas por año): no quitar lo retirado antes de `hasta`; la animación lo apaga en su año. */
+  conRetirados?: boolean;
 };
 
 /** Estilo de una capa temática. Cada forma usa lo suyo; lo que falta toma el valor por defecto de la forma. */
@@ -524,6 +527,9 @@ export type ElemCapa = Base & {
   revela: number;
   /** Hacia dónde avanza el barrido, en grados (0 = norte, 90 = este). */
   direccion: number;
+  /** Animación de entrada (src/anim-capas.ts): trazo que se dibuja, crecimiento por año, encendido, pulso de nodos.
+   * Con ella, `revela` no se usa en líneas, flujos y puntos. */
+  animacion?: AnimCapa;
   /** Atribución que esta capa añade a la línea de fuente (sale del catálogo al añadirla). */
   credito?: string;
   /** La misma atribución en inglés: el vídeo en inglés la pone en su lugar en la línea de fuente. */
@@ -941,6 +947,7 @@ export const normalizarCapa = (e: Partial<ElemCapa> & {tipo: 'capa'}): ElemCapa 
     revela: Math.max(0, e.revela ?? 2),
     direccion: e.direccion ?? 90,
     estilo: e.estilo ?? {},
+    animacion: normalizarAnim(e.animacion) ?? undefined,
   } as ElemCapa;
 };
 
