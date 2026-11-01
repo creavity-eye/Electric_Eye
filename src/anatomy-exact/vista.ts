@@ -41,16 +41,81 @@ const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const nombreConjunto = (id: string) => mayuscula(en() ? id : id.split(' · ').map((x) => CONJUNTOS_ES[x] ?? NOMBRES_ES[x] ?? x).join(' · '));
 
 const cache = new Map<string, Figure>();
+const grabar = (clave: string) => {
+  const rec = esCat(clave) ? grabarCatalogo(clave.slice(CAT.length)) : grabarPrimitivas(clave, OBJETOS_TECNICOS[clave]?.crear);
+  if (!rec) throw new Error(`No piece ${clave}`);
+  return rec;
+};
+const anotar = (clave: string, f: Figure, donde: string) =>
+  console.info(`[anatomy exact] ${clave}: ${f.items.length} items, parts ${Math.round(f.buildMs)} ms, depth settle ${Math.round(f.settleMs)} ms (${donde})`);
 const figuraDe = (clave: string) => {
   let f = cache.get(clave);
   if (!f) {
-    const rec = esCat(clave) ? grabarCatalogo(clave.slice(CAT.length)) : grabarPrimitivas(clave, OBJETOS_TECNICOS[clave]?.crear);
-    if (!rec) throw new Error(`No piece ${clave}`);
-    f = buildFigure(rec, {label: fichaDe(clave).nombre_en});
+    f = buildFigure(grabar(clave), {label: fichaDe(clave).nombre_en});
     cache.set(clave, f);
-    console.info(`[anatomy exact] ${clave}: ${f.items.length} items, parts ${Math.round(f.buildMs)} ms, depth settle ${Math.round(f.settleMs)} ms`);
+    anotar(clave, f, 'main thread');
   }
   return f;
+};
+
+// The slow part (buildFigure: parts and depth settle) runs in a Web Worker; only the recording of the primitives, which
+// needs Three.js and the DOM and takes a few ms, stays on the page. Same function, same data: the same figure.
+let trabajador: Worker | null | undefined;
+let siguienteId = 0;
+const pendientes = new Map<number, {ok: (f: Figure) => void; ko: (e: Error) => void}>();
+const enCurso = new Map<string, Promise<void>>();
+const obrero = () => {
+  if (trabajador !== undefined) return trabajador;
+  try {
+    trabajador = new Worker(new URL('./figura-worker.ts', import.meta.url), {type: 'module'});
+    trabajador.onmessage = (e: MessageEvent<{id: number; figura?: Figure; error?: string}>) => {
+      const p = pendientes.get(e.data.id);
+      pendientes.delete(e.data.id);
+      if (e.data.figura) p?.ok(e.data.figura);
+      else p?.ko(new Error(e.data.error ?? 'worker'));
+    };
+    trabajador.onerror = () => {
+      for (const p of pendientes.values()) p.ko(new Error('worker'));
+      pendientes.clear();
+      trabajador = null;
+    };
+  } catch {
+    trabajador = null;
+  }
+  return trabajador;
+};
+/** Builds the figure for `clave` off the main thread (cached); `montarFiguraExacta` then draws it at once. */
+export const prepararFiguraExacta = (clave: string): Promise<void> => {
+  if (cache.has(clave)) return Promise.resolve();
+  const ya = enCurso.get(clave);
+  if (ya) return ya;
+  const p = new Promise<void>((resolver, rechazar) => {
+    const w = obrero();
+    let rec: ReturnType<typeof grabar>;
+    try {
+      rec = grabar(clave);
+    } catch (e) {
+      return rechazar(e);
+    }
+    if (!w) return resolver();
+    const id = ++siguienteId;
+    pendientes.set(id, {
+      ok: (f) => {
+        cache.set(clave, f);
+        anotar(clave, f, 'worker');
+        resolver();
+      },
+      ko: () => resolver(), // montarFiguraExacta builds it on the page as before
+    });
+    try {
+      w.postMessage({id, rec, label: fichaDe(clave).nombre_en});
+    } catch {
+      pendientes.delete(id);
+      resolver();
+    }
+  }).finally(() => enCurso.delete(clave));
+  enCurso.set(clave, p);
+  return p;
 };
 
 /**

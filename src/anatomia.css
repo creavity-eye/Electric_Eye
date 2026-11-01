@@ -147,8 +147,11 @@
 .od-item:hover { background: var(--hover); }
 .od-item[aria-current="true"] { border-color: var(--ana-sel); background: color-mix(in srgb, var(--ana-sel) 14%, transparent); }
 .od-item[aria-current="true"] .od-item-nombre { font-weight: 700; }
-.od-mini { flex: none; width: 54px; height: 36px; border-radius: 6px; background: #f2f1ed center / contain no-repeat; box-shadow: inset 0 0 0 1px #0000001a; }
+.od-mini { position: relative; overflow: hidden; flex: none; width: 54px; height: 36px; border-radius: 6px; background: #f2f1ed center / contain no-repeat; box-shadow: inset 0 0 0 1px #0000001a; }
 .od-mini:not(.lista)::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 6px; background: linear-gradient(135deg, #0000 40%, #00000010 50%, #0000 60%); }
+.od-mini > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s; }
+.od-mini.lista > img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .od-mini > img { transition: none; } }
 .od-mini-kit { background: #fbfbfa; }
 .od-mini-kit::after { content: "Fig" !important; display: grid !important; place-items: center; font: 600 11px ui-monospace, Menlo, monospace; color: #444; background: none !important; }
 .od-item-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

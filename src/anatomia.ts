@@ -8,12 +8,10 @@
 //   · Derecha (debajo en pantallas estrechas): qué es, medidas reales, fuentes y licencia, y la lista de CONJUNTOS como
 //     forma principal de diseccionar el objeto (pulsar uno lo ilumina; «Aislar conjunto» deja solo ese).
 import './anatomia.css';
-import * as THREE from 'three';
 import {ESTILOS, cssDe} from './anatomia-estilos';
 import {idiomaActual} from './i18n';
 import {montarVisor3d, type Visor3d} from './objetos3d';
 import {construirBiblioteca, contarTemas, DESTACADOS, KIT, TEMAS, type Doble, type ObjetoBib} from './objetos-biblioteca';
-import {crearPiezaDetalle} from './modelos3d';
 import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
 import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import type {Proyecto} from './proyecto';
@@ -39,60 +37,39 @@ const giro = (texto: string) => {
   return w;
 };
 
-// ── Thumbnails: each object drawn once, small, by its own renderer, only when its row is on screen ──
+// ── Thumbnails: pre-rendered WebP files (scripts/miniaturas-objetos.mjs → public/objetos/miniaturas/, listed in its
+// indice.json) loaded lazily by the browser over a neutral placeholder. Only an object missing from the index is drawn
+// live, once, small, by its own renderer, when its row comes on screen (src/miniatura-objeto.ts).
 const miniaturas = (() => {
+  const DIR = 'objetos/miniaturas/';
+  let indice: Promise<Set<string>> | null = null;
+  const leerIndice = () =>
+    (indice ??= fetch(new URL(`${DIR}indice.json`, document.baseURI).href)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((j: {piezas?: Record<string, unknown>}) => new Set(Object.keys(j.piezas ?? {})))
+      .catch(() => new Set<string>()));
   const cache = new Map<string, string>();
   const cola: {clave: string; img: HTMLElement}[] = [];
-  let r: THREE.WebGLRenderer | null = null;
-  let escena: THREE.Scene;
-  let cam: THREE.PerspectiveCamera;
+  let dibujar: ((clave: string) => string) | null = null;
   let ocupado = false;
-  const preparar = () => {
-    r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
-    r.setSize(120, 80, false);
-    escena = new THREE.Scene();
-    escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 2.6));
-    const sol = new THREE.DirectionalLight(0xffffff, 2.2);
-    sol.position.set(4, 8, 6);
-    escena.add(sol);
-    cam = new THREE.PerspectiveCamera(30, 1.5, 0.01, 1000);
-  };
   const poner = (img: HTMLElement, url: string) => {
     img.style.backgroundImage = `url(${url})`;
     img.classList.add('lista');
   };
-  const dibujar = (clave: string) => {
-    if (!r) preparar();
-    const g = crearPiezaDetalle(clave);
-    if (!g) return '';
-    g.rotation.x = -Math.PI / 2;
-    escena.add(g);
-    g.updateMatrixWorld(true);
-    const caja = new THREE.Box3().setFromObject(g);
-    const c = caja.getCenter(new THREE.Vector3());
-    const rad = caja.getSize(new THREE.Vector3()).length() / 2 || 1;
-    const d = (rad * 1.1) / Math.tan(THREE.MathUtils.degToRad(15));
-    cam.position.copy(c).add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(d));
-    cam.near = d / 50;
-    cam.far = d * 4;
-    cam.lookAt(c);
-    cam.updateProjectionMatrix();
-    r!.render(escena, cam);
-    const url = r!.domElement.toDataURL('image/png');
-    escena.remove(g);
-    g.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
-    return url;
-  };
-  const siguiente = () => {
+  const siguiente = async () => {
     if (ocupado) return;
     const t = cola.shift();
     if (!t) return;
     ocupado = true;
+    if (!dibujar) {
+      const m = await import('./miniatura-objeto');
+      dibujar = (c) => m.dibujarMiniatura(c);
+    }
     const idle = (window as {requestIdleCallback?: (f: () => void, o?: {timeout: number}) => number}).requestIdleCallback;
     (idle ? (f: () => void) => idle(f, {timeout: 400}) : (f: () => void) => setTimeout(f, 16))(() => {
       if (!cache.has(t.clave) && t.img.isConnected) {
         try {
-          cache.set(t.clave, dibujar(t.clave));
+          cache.set(t.clave, dibujar!(t.clave));
         } catch {
           cache.set(t.clave, '');
         }
@@ -100,7 +77,7 @@ const miniaturas = (() => {
       const u = cache.get(t.clave);
       if (u) poner(t.img, u);
       ocupado = false;
-      siguiente();
+      void siguiente();
     });
   };
   const obs = new IntersectionObserver((es) => {
@@ -110,13 +87,29 @@ const miniaturas = (() => {
       obs.unobserve(img);
       cola.push({clave: img.dataset.clave!, img});
     }
-    siguiente();
+    void siguiente();
   });
+  const enVivo = (img: HTMLElement) => {
+    const u = cache.get(img.dataset.clave!);
+    if (u) poner(img, u);
+    else if (!cache.has(img.dataset.clave!)) obs.observe(img);
+  };
   return {
     vigilar: (img: HTMLElement) => {
-      const u = cache.get(img.dataset.clave!);
-      if (u) poner(img, u);
-      else if (!cache.has(img.dataset.clave!)) obs.observe(img);
+      const clave = img.dataset.clave!;
+      void leerIndice().then((hay) => {
+        if (!hay.has(clave)) return enVivo(img);
+        const foto = el('img');
+        foto.alt = '';
+        foto.decoding = 'async';
+        foto.loading = 'lazy';
+        foto.width = 54;
+        foto.height = 36;
+        foto.addEventListener('load', () => img.classList.add('lista'), {once: true});
+        foto.addEventListener('error', () => (foto.remove(), enVivo(img)), {once: true});
+        foto.src = new URL(`${DIR}${clave}.webp`, document.baseURI).href;
+        img.append(foto);
+      });
     },
   };
 })();
@@ -381,11 +374,15 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       host.append(w);
       escenario.append(host);
       const clave = ob.exacta;
+      const vigente = () => objeto()?.exacta === clave && vista === 'exacta' && host.isConnected;
       setTimeout(() => {
-        if (objeto()?.exacta !== clave || vista !== 'exacta' || !host.isConnected) return;
-        figura = vistaMod!.montarFiguraExacta(host, clave, exactas.indexOf(clave) + 1, o.abrirProyecto);
-        figura.alCambiar(alCambiarVisor);
-        alCambiarVisor();
+        if (!vigente()) return;
+        void vistaMod!.prepararFiguraExacta(clave).catch(() => undefined).then(() => {
+          if (!vigente()) return;
+          figura = vistaMod!.montarFiguraExacta(host, clave, exactas.indexOf(clave) + 1, o.abrirProyecto);
+          figura.alCambiar(alCambiarVisor);
+          alCambiarVisor();
+        });
       }, 30);
     } else if (vista === 'kit') {
       const marco = el('iframe', 'ana-marco');
