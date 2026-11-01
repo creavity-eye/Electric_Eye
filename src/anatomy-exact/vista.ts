@@ -2,6 +2,9 @@
 // in the kit's light theme and Fig card, taken apart on hover with the Raptor's staggered springs and depth re-sorting.
 import '../anatomy-kit/iso.css';
 import './anatomy-exact.css';
+import cssKit from '../anatomy-kit/iso.css?inline';
+import cssExacta from './anatomy-exact.css?inline';
+import {dibujarTarjeta} from '../grabar-lienzo';
 import {CONJUNTOS_ES, FERROCARRILES_HISTORICOS, grabarPrimitivas} from '../ferrocarriles-historicos';
 import {buildFigure, SPRING, type Figure} from './figura.mjs';
 import {enlaceAlMapa, proyectoAlMapa} from './al-mapa';
@@ -81,7 +84,11 @@ export type FiguraExacta = (() => void) & {
   elegido: () => string | null;
   aislar: (si: boolean) => void;
   alCambiar: (f: () => void) => void;
+  /** Prepares a recording at w×h: returns the frame painter (s in seconds, 0…DURACION_GRABACION) and the clean-up. */
+  grabador: (w: number, h: number) => {dibujar: (ctx: CanvasRenderingContext2D, s: number) => Promise<void>; terminar: () => void};
 };
+/** The illustration's recorded sequence lasts as long as the 3D one. */
+export const DURACION_GRABACION = 10;
 /** Plain facts of a piece for the Objects dashboard panel (sizes as modelled, period, sources). */
 export const fichaExacta = (clave: string) => fichaDe(clave);
 
@@ -354,6 +361,88 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     cancelAnimationFrame(frame);
     clearTimeout(leaveTimer);
   };
+  // ── Recording (src/grabar-lienzo.ts): the live figure is posed for each instant of a fixed sequence, serialised
+  // with the kit's own stylesheet and drawn on the video frame. 0–1.5 s assembled · 1.5–4 apart, one assembly after
+  // another · 4–7.5 each assembly lit in turn (or the chosen one, as shown) · 8–10 back together.
+  const grabador = (w: number, h: number) => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    const svgEl = stage.querySelector('svg') as SVGSVGElement;
+    const antes = {apart, elegida, x: Object.fromEntries(fig.pieces.map((id) => [id, muelle[id].x]))};
+    const fijaElegida = elegida;
+    const poner = (f: (id: string, j: number) => number) => {
+      fig.pieces.forEach((id, j) => {
+        const m = muelle[id];
+        m.x = f(id, j);
+        m.v = 0;
+        m.pending = null;
+        m.target = m.x;
+      });
+      colocar();
+    };
+    // Extent of the drawing assembled and fully apart (exploded parts go past the viewBox on screen).
+    const caja = (v: number) => {
+      poner(() => v);
+      return svgEl.getBBox();
+    };
+    const [b0, b1] = [caja(0), caja(1)];
+    const pad = Math.max(b0.width, b0.height) * 0.03;
+    const x0 = Math.min(b0.x, b1.x) - pad;
+    const y0 = Math.min(b0.y, b1.y) - pad;
+    const vw = Math.max(b0.x + b0.width, b1.x + b1.width) + pad - x0;
+    const vh = Math.max(b0.y + b0.height, b1.y + b1.height) + pad - y0;
+    // Room for the Fig card's corners, as in the 3D recording.
+    const k = Math.min(w, h) / 450;
+    const [mx, my] = [44 * k, 64 * k];
+    const escala = Math.min((w - 2 * mx) / vw, (h - 2 * my) / vh);
+    const [dw, dh] = [vw * escala, vh * escala];
+    const ancho = svgEl.getBoundingClientRect().width || 1100;
+    // Strokes do not scale with the drawing (vector-effect): thicken them as much as the figure grows.
+    const grosor = Math.max(1, (dw / Math.max(1, ancho)) * 0.6);
+    const css = `${cssKit}\n${cssExacta}\n.iso{--anatomy-weight:${grosor.toFixed(2)}px}`;
+    const ser = new XMLSerializer();
+    const n = fig.pieces.length;
+    const paso = Math.min(SPRING.stagger * 2, 1.2 / Math.max(1, n));
+    const suave = (t: number) => {
+      const x = Math.min(1, Math.max(0, t));
+      return 1 - Math.pow(1 - x, 3);
+    };
+    // Each part's drawing is serialised once; per frame only its order, offset and highlight change.
+    const halo = ser.serializeToString(svgEl.querySelector('.ax-halo')!);
+    const dentro = new Map(nodos.map((n) => [n, [...n.el.childNodes].map((c) => ser.serializeToString(c)).join('')]));
+    const cuerpo = () => `${halo}<g class="ax-items">${orden.map((i) => {
+      const nd = nodos[i];
+      return `<g class="it"${nd.el.hasAttribute('data-on') ? ' data-on=""' : ''}${nd.shown ? ` transform="${nd.shown}"` : ''}>${dentro.get(nd)}</g>`;
+    }).join('')}</g>`;
+    const img = new Image();
+    const dibujar = async (ctx: CanvasRenderingContext2D, s: number) => {
+      if (s < 8) poner((_, j) => suave((s - 1.5 - j * paso) / 1.2));
+      else poner((_, j) => 1 - suave((s - 8 - (n - 1 - j) * paso) / 1.2));
+      const tour = s >= 4 && s < 7.5 ? fig.pieces[Math.min(n - 1, Math.floor(((s - 4) / 3.5) * n))] : null;
+      apart = s >= 1.5 && s < 8;
+      elegir(fijaElegida ?? (apart ? tour : null));
+      decir();
+      const enc = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${dw}" height="${dh}"><style><![CDATA[${css}]]></style><g class="iso ax iso-plate" data-theme="light"><g class="ax-stage"${stage.hasAttribute('data-focus') ? ' data-focus=""' : ''}${stage.hasAttribute('data-aislar') ? ' data-aislar=""' : ''}>${cuerpo()}</g></g></svg>`;
+      const url = URL.createObjectURL(new Blob([enc], {type: 'image/svg+xml'}));
+      try {
+        img.src = url;
+        await img.decode();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      ctx.fillStyle = '#fbfbfa';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      dibujarTarjeta(ctx, w, h, {fig: `Fig ${numero}`, titulo: nombre.toUpperCase(), dato: readout.textContent ?? ''});
+    };
+    const terminar = () => {
+      poner((id) => antes.x[id]);
+      apart = antes.apart;
+      elegir(antes.elegida);
+      decir();
+    };
+    return {dibujar, terminar};
+  };
   const cuenta = new Map<string, number>();
   for (const it of fig.items) cuenta.set(it.piece, (cuenta.get(it.piece) ?? 0) + 1);
   return Object.assign(limpiar, {
@@ -374,5 +463,6 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     elegido: () => elegida,
     aislar: (si: boolean) => stage.toggleAttribute('data-aislar', si),
     alCambiar: (f: () => void) => oyentes.push(f),
+    grabador,
   });
 };
