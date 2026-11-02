@@ -98,7 +98,7 @@ const pasos = [
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
-  // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 3 min.
+  // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).
   ['Grabación de Objetos: duración, fotogramas y llenado', 'node', ['scripts/prueba-grabacion-objetos.mjs', String(PUERTO_BASE + 30)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.

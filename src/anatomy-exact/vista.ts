@@ -513,7 +513,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
         URL.revokeObjectURL(url);
       }
       const c = Object.assign(document.createElement('canvas'), {width: aw, height: ah});
-      c.getContext('2d')!.drawImage(im, 0, 0, aw, ah);
+      c.getContext('2d', {willReadFrequently: true})!.drawImage(im, 0, 0, aw, ah);
       return c;
     };
     const atlas = new Map<string, Promise<HTMLCanvasElement>>();

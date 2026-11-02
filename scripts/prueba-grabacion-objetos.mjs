@@ -1,7 +1,7 @@
 // Grabación de Objetos (src/grabar-lienzo.ts, src/objetos3d.ts, src/anatomy-exact/vista.ts) con clics reales en dist/:
 // Rocket en 3D 16:9 y en Ilustración 9:16. Cada vídeo: WebM de 10,0 s con 300 fotogramas, ningún fotograma negro,
 // nada cortado (el objeto no toca el marco de la tarjeta) y llenado medio del lado dominante ≥ 50 %. La Ilustración
-// además debe grabarse rápido (el atlas de piezas, < 3 min aquí con SwiftShader; antes eran ~10 min).
+// además debe grabarse rápido (lienzo en CPU y atlas de piezas: ~6 s aquí con SwiftShader; antes ~6–15 min). Límite 60 s.
 // Uso: node scripts/prueba-grabacion-objetos.mjs [puerto]   (necesita `npm run build` antes y ffmpeg/ffprobe)
 import {spawn, spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync} from 'node:fs';
@@ -15,7 +15,7 @@ const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.
 const fallos = [];
 const TRABAJOS = [
   {clave: 'loco-rocket-1829', vista: '3d', formato: '16x9', maxSeg: 600},
-  {clave: 'loco-rocket-1829', vista: 'exacta', formato: '9x16', maxSeg: 180},
+  {clave: 'loco-rocket-1829', vista: 'exacta', formato: '9x16', maxSeg: 60},
 ];
 
 /** Duración, fotogramas, oscuros y llenado (bbox de lo que no es papel, sin las franjas de texto de la tarjeta). */
@@ -66,7 +66,8 @@ try {
     await pag.evaluate((c) => document.querySelector(`.od-item[data-clave="${c}"]`).click(), j.clave);
     await pag.waitForTimeout(2500);
     await pag.$eval(`.od-vistas [data-vista="${j.vista}"]`, (b) => b.click()).catch(() => fallos.push(`${id}: sin vista ${j.vista}`));
-    await pag.waitForTimeout(3000);
+    // Hasta que la figura está dibujada, Grabar dice por qué espera (aria-disabled): esperar a que se habilite.
+    await pag.waitForSelector('.od-acciones .od-grabar:not([aria-disabled="true"])', {timeout: 600000});
     await pag.selectOption('.od-acciones .od-g-estilo select:nth-of-type(2)', j.formato);
     const t0 = Date.now();
     const dl = pag.waitForEvent('download', {timeout: j.maxSeg * 1000 + 120000});

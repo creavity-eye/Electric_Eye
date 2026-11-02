@@ -514,7 +514,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
           if (!figura) return;
           const [W, H] = TAM_FORMATO[formatoEx];
           const lienzo = Object.assign(document.createElement('canvas'), {width: W, height: H});
-          const ctx = lienzo.getContext('2d')!;
+          // CPU canvas: the frame is pasted from bitmaps, then read back by the encoder; on the GPU each frame waited for a
+          // round trip to the GPU process (~3 s per frame with a software GPU).
+          const ctx = lienzo.getContext('2d', {willReadFrequently: true})!;
           const g = figura.grabador(W, H);
           const nombre = nombreVideo();
           const cancelarTxt = (p: number) => L(`■ Cancel · ${p} %`, `■ Cancelar · ${p} %`);
@@ -577,12 +579,20 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         const on = !!figura?.apart();
         aEx.textContent = on ? L('Reassemble', 'Montar') : L('Take apart', 'Despiezar');
         aEx.setAttribute('aria-pressed', String(on));
-        if (!figura) motivo(aEx, L('Drawing the figure…', 'Dibujando la figura…'));
-        else {
-          aEx.removeAttribute('aria-disabled');
-          aEx.classList.remove('od-no');
-          aEx.title = '';
+        // Until the figure is drawn, take apart, X-ray and record say why they wait (a click shows the reason).
+        const esperando = L('Wait: the figure is still being drawn', 'Espera: la figura aún se está dibujando');
+        for (const b of [aEx, rayos, grabar]) {
+          if (!figura) {
+            if (b.dataset.tit === undefined) b.dataset.tit = b.title;
+            motivo(b, esperando);
+          } else if (b.dataset.tit !== undefined) {
+            b.removeAttribute('aria-disabled');
+            b.classList.remove('od-no');
+            b.title = b.dataset.tit;
+            delete b.dataset.tit;
+          }
         }
+        if (figura && avisoMotivo.textContent === esperando) avisoMotivo.textContent = '';
       }
     };
     refrescarBarra();
