@@ -198,11 +198,23 @@ Geometrías compartidas por mallas en sitios distintos pasan a una copia ligera 
 materiales compartidos no se tocan (regla 22). Prueba: bloque 18. Hojas: `docs/img/videojuego-naval.jpg`,
 `docs/img/videojuego-blindados.jpg`.
 
+**Multitudes de época (hecha, 02-11-2026; puntos 3–5 de `docs/noche/tareas/modo-videojuego.md`).** Con el estilo
+videojuego, cada formación de época (falange, cohorte, piqueros, arqueros, mosqueteros, caballería; no carros, elefantes,
+máquinas ni buques) lleva detrás el resto de su unidad: hasta 260 figuras low-poly por formación y 2400 en pantalla,
+instanciadas (`src/multitud.ts`, unas 8 llamadas de dibujo para todo el campo) con el paso real entre hombres
+(`planMultitud`, `PASO_MULTITUD` en `src/videojuego.ts`). Estados: quieta (respira), marcha (`velocidad` de la ruta) y
+carga (en marcha a menos de 3 largos de un enemigo: corre, se inclina, se desordena). Los arqueros tiran voleas en arco
+parabólico sobre la formación enemiga más cercana (`arcoFlecha`, `faseFlecha`); las masas en marcha o carga levantan polvo
+(`edadPolvo`). Cámara de juego del choque: `orbitaChoque` (órbita baja a 70°). Desde zoom 9,5. Prueba: bloque 19 de
+`scripts/prueba-videojuego.mjs`. Hojas: `hoja.mjs carga` (Azincourt con la carga francesa montada), `docs/img/videojuego-carga*.jpg`.
+
 **Fase 2 (lo que queda).**
 - Texturas: hecho (tandas PBR 2 y final). Nada pendiente.
 - Decorado: la rejilla de bosques es gruesa (0,1°) y las áreas urbanas de Natural Earth engloban aglomeraciones enteras
   (en la estepa de la hoja de blindados todo cae en mancha urbana: casas muy densas); falta graduar densidad por tamaño
   del núcleo o usar datos más finos (p. ej. ESA WorldCover) si se descargan.
+- Multitudes: la órbita del choque aún no la ofrece el chat ni el MCP (solo `orbitaChoque` en código y la hoja); las figuras
+  no chocan cuerpo a cuerpo ni caen bajas; humo de pólvora para mosqueteros y artillería.
 
 
 ## Arsenal por país (fase 4 hecha 2026-10-25)

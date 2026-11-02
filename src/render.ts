@@ -1,6 +1,7 @@
 // Página del render en segundo plano. La abre un navegador oculto (servidor/render.mjs): recibe el proyecto,
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
 import 'maplibre-gl/dist/maplibre-gl.css';
+import {ultimaMultitud} from './multitud';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
 import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
@@ -54,6 +55,9 @@ window.eeFoto = async (p, anchoCss, t) => {
 (window as unknown as {eeAnioInternet?: () => number}).eeAnioInternet = () => anioGrupoActual(GRUPO_INTERNET);
 /** Progreso de las capas animadas del último fotograma, por id de elemento (scripts/prueba-capas-animadas.mjs). */
 (window as unknown as {eeAnimCapas?: () => Record<string, number>}).eeAnimCapas = progresosPintados;
+
+/** Figuras, flechas y polvo de las multitudes del último fotograma, y ms de CPU en colocarlas (prueba-videojuego). */
+(window as unknown as {eeMultitud?: () => unknown}).eeMultitud = ultimaMultitud;
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>

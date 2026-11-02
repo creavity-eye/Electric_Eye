@@ -9,6 +9,7 @@ import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './c
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx} from './estilos';
 import {fijarDecorado} from './decorado';
+import {fijarMultitud} from './multitud';
 import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
 import {fijarHitos} from './hitos3d';
 import {fijarArboles} from './arboles3d';
@@ -2689,6 +2690,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     for (const f of [...pins, ...textos]) if (f.geometry?.type === 'Point') apartar.push(f.geometry.coordinates.slice(0, 2) as [number, number]);
     medir('ae.fijarDecorado', () => fijarDecorado(map, p.estilo === 'videojuego', apartar));
   }
+  if (p.estilo === 'videojuego' || map.getLayer('mm-multitud')) medir('ae.fijarMultitud', () => fijarMultitud(map, p.estilo === 'videojuego', modelos, t));
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).

@@ -354,5 +354,31 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   ok(!/__DBG/.test(m3d), 'quedan conmutadores de depuración en src/modelos3d.ts');
 }
 
+// 19. Multitudes de época (modo videojuego, puntos 3–5): cientos de figuras instanciadas por formación con su paso real,
+// estados quieta/marcha/carga, voleas en arco, polvo solo en movimiento, órbita baja del choque y capa conectada.
+{
+  const v = await import('../src/videojuego.ts');
+  ok(v.kitMultitud('falange-hoplita', 'infanteria') === 'lanza' && v.kitMultitud('arqueros-largos', 'infanteria') === 'arco'
+    && v.kitMultitud('infanteria-de-linea', 'infanteria') === 'fusil' && v.kitMultitud('caballeros', 'caballeria') === 'jinete'
+    && v.kitMultitud('elefante-de-guerra', 'caballeria') === null && v.kitMultitud('trirreme', 'buque') === null, 'kitMultitud no reparte bien el equipo');
+  const plan = v.planMultitud('lanza', 8.4, 9.6, 200, 3);
+  ok(plan.length > 80 && plan.length <= 200 && plan.every((h) => h.y < -0.5), 'la multitud no va entera detrás de su pieza');
+  ok(JSON.stringify(plan) === JSON.stringify(v.planMultitud('lanza', 8.4, 9.6, 200, 3)), 'planMultitud no es determinista');
+  const xs = [...new Set(plan.slice(0, 40).map((h) => Math.round(h.x * 8.4 / 0.9)))];
+  ok(xs.length >= 10 && Math.min(...plan.map((h) => h.y)) * 8.4 > -(4.2 + 0.6 + 8), 'la primera fila no guarda el paso real (0,9 m) entre hombres');
+  ok(v.cupoMultitud(9) * 9 <= v.MAX_MULTITUD && v.cupoMultitud(1) === v.MAX_POR_FORMACION && v.cupoMultitud(0) === 0, 'cupoMultitud se sale del presupuesto');
+  ok(v.estadoMultitud(0, 1) === 'quieta' && v.estadoMultitud(1, 10) === 'marcha' && v.estadoMultitud(1, 2) === 'carga', 'estadoMultitud');
+  const a0 = v.arcoFlecha(0, 10, 3), a5 = v.arcoFlecha(0.5, 10, 3), a1 = v.arcoFlecha(1, 10, 3);
+  ok(a0.alto === 0 && Math.abs(a5.alto - 3) < 1e-9 && Math.abs(a1.alto) < 1e-9 && a0.angulo > 0 && a1.angulo < 0 && Math.abs(a5.angulo) < 1e-9, 'el arco de la flecha no es una parábola');
+  ok(v.POLVO_POR_FORMACION.quieta === 0 && v.POLVO_POR_FORMACION.carga > v.POLVO_POR_FORMACION.marcha, 'polvo: nada quieta, más en carga');
+  const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
+  ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');
+  const orb = v.orbitaChoque([2, 50], 13, 15, 20);
+  ok(orb.length === 5 && orb.every((k) => k.inclinacion === 70) && orb[4].rumbo - orb[0].rumbo === 60 && orb[4].t === 20, 'órbita baja del choque');
+  const mt = leer('src/multitud.ts'), cp = leer('src/capas.ts');
+  ok(/InstancedMesh/.test(mt) && /userData\.propio = true/.test(mt), 'la multitud no es instanciada o comparte materiales (regla 22)');
+  ok(/fijarMultitud\(map, p\.estilo === 'videojuego', modelos, t\)/.test(cp), 'capas.ts no conecta la multitud al estilo videojuego');
+}
+
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');
 process.exit(fallos ? 1 : 0);

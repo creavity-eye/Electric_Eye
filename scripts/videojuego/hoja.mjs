@@ -9,7 +9,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
-import {camaraEstrategia} from '../../src/videojuego.ts';
+import {camaraEstrategia, orbitaChoque} from '../../src/videojuego.ts';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5174';
@@ -54,29 +54,44 @@ function modoDetalle(modo) {
   return {...p, duracion: 12, elementos: [...p.elementos.filter((e) => e.tipo !== 'detalle'), ...det]};
 }
 
+// Multitudes (modo videojuego, puntos 3–5): Azincourt con la carga francesa montada (la ruta lleva sus caballeros, que
+// marchan y cargan con polvo), los arqueros largos tirando voleas en arco y, en el «después», la órbita baja del choque.
+// FORMATO=9x16 usa la variante vertical; IDIOMA=en, los textos en inglés.
+const FORMATO = process.env.FORMATO ?? '16x9';
+function carga() {
+  const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `batalla-historica-azincourt.${FORMATO}.json`), 'utf8'));
+  const elementos = p.elementos.map((e) => (e.tipo === 'ruta' && /Carga francesa|French charge/.test(e.nombre)
+    ? {...e, movil: 'caballeros', tamanoMovil: 1.2, trazo: 6} : e));
+  return {...p, elementos};
+}
+
 for (const id of PLANTILLAS) {
   const t0 = Date.now();
   if ((id === 'rayosx' || id === 'ir') && !process.env.TIEMPOS) process.env.TIEMPOS = '2.6,6.6,10.6';
-  const antes = id === 'blindados' ? blindados() : id === 'rayosx' || id === 'ir' ? modoDetalle(id)
-    : JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.16x9.json`), 'utf8'));
-  const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara: camaraEstrategia(antes.camara)};
+  const antes = id === 'carga' ? carga() : id === 'blindados' ? blindados() : id === 'rayosx' || id === 'ir' ? modoDetalle(id)
+    : JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.${FORMATO}.json`), 'utf8'));
+  if (process.env.IDIOMA) antes.opciones = {...antes.opciones, idioma: process.env.IDIOMA};
+  let camara = camaraEstrategia(antes.camara);
+  // Carga: de 15 a 20 s, órbita baja alrededor del choque (cámara de juego), entre los arqueros y los caballeros.
+  if (id === 'carga') camara = [...camara.filter((k) => k.t < 14.9 || k.t > 20.1), ...orbitaChoque([2.1417, 50.4615], 13.2, 15, 20)].sort((a, b) => a.t - b.t);
+  const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara};
   const tiempos = process.env.TIEMPOS ? process.env.TIEMPOS.split(',').map(Number)
     : [0.3, 0.6, 0.9].map((f) => Math.round(antes.duracion * f * 10) / 10);
-  const url = await pag.evaluate(async ([pares, tiempos, titulo]) => {
+  const url = await pag.evaluate(async ([pares, tiempos, titulo, vertical, en]) => {
     const filas = [];
     for (const p of pares) {
       const fila = [];
       for (const t of tiempos) {
         const img = new Image();
-        img.src = await window.eeFoto(p, 960, t);
+        img.src = await window.eeFoto(p, vertical ? 540 : 960, t);
         await img.decode();
         fila.push(img);
       }
       filas.push(fila);
     }
-    const W = 800, H = 450, M = 12, CAB = 64, ROT = 34;
+    const W = vertical ? 300 : 800, H = vertical ? 533 : 450, M = 12, CAB = 64, ROT = 34;
     const c = document.createElement('canvas');
-    c.width = 3 * W + 4 * M;
+    c.width = Math.max(3 * W + 4 * M, 1100);
     c.height = CAB + 2 * (ROT + H) + 2 * M;
     const g = c.getContext('2d');
     g.fillStyle = '#16181C';
@@ -88,7 +103,7 @@ for (const id of PLANTILLAS) {
       const y = CAB + i * (ROT + H + M);
       g.font = '600 22px sans-serif';
       g.fillStyle = i ? '#FFB020' : '#BBB';
-      g.fillText(i ? `DESPUÉS · estilo videojuego (cámara de estrategia, piezas con luz de juego)` : `ANTES · estilo ${pares[0].estilo}`, M, y + 24);
+      g.fillText(i ? (en ? 'AFTER · video-game style (strategy camera, crowds, game lighting)' : 'DESPUÉS · estilo videojuego (cámara de estrategia, multitudes, luz de juego)') : `${en ? 'BEFORE · style' : 'ANTES · estilo'} ${pares[0].estilo}`, M, y + 24);
       fila.forEach((im, j) => {
         g.drawImage(im, M + j * (W + M), y + ROT, W, H);
         g.fillStyle = 'rgba(0,0,0,0.6)';
@@ -99,7 +114,7 @@ for (const id of PLANTILLAS) {
       });
     });
     return c.toDataURL('image/jpeg', 0.86);
-  }, [[antes, despues], tiempos, `Plantilla «${id}» · antes y después del estilo videojuego`]);
+  }, [[antes, despues], tiempos, `«${id}» · ${process.env.IDIOMA === 'en' ? 'before and after the video-game style' : 'antes y después del estilo videojuego'}`, FORMATO === '9x16', process.env.IDIOMA === 'en']);
   const salida = join(RAIZ, 'docs', 'img', `videojuego-${id}${process.env.SUFIJO ?? ''}.jpg`);
   mkdirSync(dirname(salida), {recursive: true});
   writeFileSync(salida, Buffer.from(url.split(',')[1], 'base64'));
