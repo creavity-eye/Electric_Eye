@@ -7,7 +7,7 @@ import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {leerPerfil, perfilActivo} from './perfil';
-import {anioFerroActual, anioGrupoActual, GRUPO_INTERNET} from './tematicas';
+import {anioFerroActual, anioGrupoActual, GRUPO_INTERNET, progresosPintados} from './tematicas';
 
 declare global {
   interface Window {
@@ -52,6 +52,8 @@ window.eeFoto = async (p, anchoCss, t) => {
 /** Año de los ferrocarriles 1800–2000 del último fotograma (scripts/prueba-ferro-1800-2000.mjs). */
 (window as unknown as {eeAnioFerro?: () => number}).eeAnioFerro = anioFerroActual;
 (window as unknown as {eeAnioInternet?: () => number}).eeAnioInternet = () => anioGrupoActual(GRUPO_INTERNET);
+/** Progreso de las capas animadas del último fotograma, por id de elemento (scripts/prueba-capas-animadas.mjs). */
+(window as unknown as {eeAnimCapas?: () => Record<string, number>}).eeAnimCapas = progresosPintados;
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>

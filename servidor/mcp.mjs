@@ -742,6 +742,7 @@ const completarSinLectura = async (e, ctx) => {
       return {...base, tipo: 'capa', nombre: e.nombre ?? c.nombre, capa: c.id, color: e.color ? color(e.color, '') : '',
         opacidad: e.opacidad ?? 1, ...(FORMAS_CAPA.includes(e.como) && e.como !== c.tipo ? {como: e.como} : {}),
         ...(Object.keys(filtro).length ? {filtro} : {}), estilo, revela: e.revela ?? 2, direccion: e.direccion ?? 90,
+        ...(e.animacion ? {animacion: animacionCapa(e.animacion, c)} : {}),
         credito, fundido: e.fundido ?? 0.6};
     }
     case 'columna':
@@ -1680,6 +1681,62 @@ const datosEnZona = (capa, caja) => {
   }
 };
 
+// ── Capas animadas (src/anim-capas.ts; copia JS de los presets, la prueba exige que coincidan) ─────────────────────────
+export const PRESETS_ANIM_CAPA = {
+  trazo: {duracion: 3, curva: 'suave', orden: 'trazado', escalonado: 0, brillo: false},
+  crecimiento: {duracion: 8, curva: 'lineal', orden: 'anio', escalonado: 0.9, brillo: true},
+  encendido: {duracion: 4, curva: 'salida', orden: 'largo', escalonado: 0.6, brillo: true},
+  pulso: {duracion: 3, curva: 'salida', orden: 'barrido', escalonado: 0.8, brillo: true},
+};
+const ANIM_CAPA = z.object({
+  preset: z.enum(['trazo', 'crecimiento', 'encendido', 'pulso']).describe('trazo: cada línea se dibuja de origen a destino; ' +
+    'crecimiento: la red crece por año de apertura (ferrocarriles, cables, ARPANET) con encendido; encendido: los ejes largos ' +
+    'primero, con halo que se asienta; pulso: puntos (estaciones, amarres, nodos) que aparecen con salto y onda'),
+  inicio: z.number().min(0).optional().describe('segundos tras «desde» en que empieza (por defecto 0)'),
+  duracion: z.number().positive().optional(), curva: z.enum(['lineal', 'suave', 'entrada', 'salida']).optional(),
+  orden: z.enum(['anio', 'largo', 'trazado', 'barrido']).optional().describe('anio (año de apertura), largo, trazado (todo a la vez, cada uno de su origen a su destino), barrido (según «direccion»)'),
+  escalonado: z.number().min(0).max(1).optional().describe('0 = todas a la vez; 1 = una tras otra'),
+  brillo: z.boolean().optional().describe('halo y tinta clara mientras se dibuja'), colorBrillo: z.string().optional(),
+  anioDesde: z.number().int().optional(), anioHasta: z.number().int().optional(),
+});
+/** Animación completa (preset + lo que se pida); sin año en la capa, el orden por año pasa a largo. */
+const animacionCapa = (a, c) => {
+  const base = PRESETS_ANIM_CAPA[a.preset] ?? PRESETS_ANIM_CAPA.trazo;
+  const r = {preset: a.preset in PRESETS_ANIM_CAPA ? a.preset : 'trazo', inicio: Math.max(0, a.inicio ?? 0), ...base};
+  for (const k of ['duracion', 'curva', 'orden', 'escalonado', 'brillo', 'anioDesde', 'anioHasta']) if (a[k] != null) r[k] = a[k];
+  if (a.colorBrillo) r.colorBrillo = color(a.colorBrillo, '#FFB547');
+  if (r.orden === 'anio' && c && !c.campos?.anio) r.orden = 'largo';
+  return r;
+};
+
+servidor.registerTool('animar_capa', {
+  title: 'Animar capa temática', description: 'Pone (o quita con preset null) la animación de entrada de una capa de líneas, ' +
+    'flujos o puntos ya añadida, al estilo de los mapas de Johnny Harris o Caspian Report: el trazo se dibuja de origen a destino, ' +
+    'la red crece por año (o por largo, o barriendo el mapa), cada línea se enciende al dibujarse y se asienta en su color, y los ' +
+    'puntos entran con salto y onda. Presets: «trazo» (rutas, un cable), «crecimiento» (ferrocarriles 1830–1914, cables por ' +
+    'año, ARPANET; anioDesde/anioHasta), «encendido» (ejes largos primero con halo), «pulso» (nodos, estaciones, amarres). ' +
+    'Determinista: el mismo segundo sale igual en el editor y en el vídeo, 16:9 y 9:16. Se guarda en el proyecto. ' +
+    'id: el de la capa (o su id de catálogo, p. ej. "inet-fibra", y se animan todas las que lo usen).',
+  inputSchema: {id: z.string(), animacion: ANIM_CAPA.nullable()},
+}, async ({id, animacion}) => {
+  const p = await proyectoActual();
+  const capas = p.elementos.filter((e) => e.tipo === 'capa' && (e.id === id || e.capa === id));
+  if (!capas.length) throw new Error(`No hay ninguna capa con id o capa «${id}». Añádela antes con anadir_capa.`);
+  const avisos = [];
+  for (const e of capas) {
+    const c = catalogoCapas().find((x) => x.id === e.capa);
+    const forma = e.como ?? c?.tipo;
+    if (animacion && !['lineas', 'flujos', 'puntos'].includes(forma)) {
+      avisos.push(`«${e.nombre}» es de ${forma}: la animación solo vale para líneas, flujos y puntos (usa «revela» para el barrido).`);
+      continue;
+    }
+    if (animacion) e.animacion = animacionCapa(animacion, c);
+    else delete e.animacion;
+  }
+  await cargar(p);
+  return texto({hecho: capas.map((e) => ({id: e.id, capa: e.capa, animacion: e.animacion ?? null})), ...(avisos.length ? {avisos} : {})});
+});
+
 servidor.registerTool('anadir_capa', {
   title: 'Añadir capa temática', description: 'Pone una capa del catálogo (listar_capas) en la pieza, con revelado progresivo ' +
     '(barrido en áreas, burbujas y calor; trazo que crece en líneas y flujos) y animada con el tiempo del vídeo. Su fuente y ' +
@@ -1715,6 +1772,7 @@ servidor.registerTool('anadir_capa', {
       alcance: z.number().optional()}).optional(),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().optional(),
     revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
+    animacion: ANIM_CAPA.optional().describe('animación de entrada (líneas, flujos, puntos); ver animar_capa'),
     direccion: z.number().optional().describe('hacia dónde avanza el barrido, grados (0 = norte, 90 = este)'),
   },
 }, async ({zona, ...a}) => {

@@ -605,3 +605,13 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   también en CPU, y la lectura de los créditos espera a que el mapa quede quieto ('idle'). Medido (clic en Historia
   tras abrir Cannas, 3 veces): main 6–26 s, la rama 4–14 s. Regla (ya escrita para getImageData): todo lienzo que se
   copia a uno de CPU o se lee, con willReadFrequently.
+
+## Capas animadas: estado por pieza, no expresiones con el tiempo (01-11)
+
+- Animar miles de líneas con una expresión que lleve el progreso como literal (`['get','k']` contra `prog`) obliga a
+  MapLibre a rehacer las teselas en el trabajador en cada fotograma. Con `setFeatureState` (ids numéricos en la fuente) y
+  pintura que lee `['feature-state', …]` no se rehace nada: se manda solo el estado que cambia (cuantizado a 0,05). Solo
+  las piezas que avanzan se recortan en JS a una fuente aparte (`-rev`). Prueba: `scripts/prueba-capas-animadas.mjs`.
+- Al comparar fotogramas «el mismo segundo en un mapa nuevo», la leyenda y los rótulos (regla 2 y 16) dependen del
+  cuadro anterior: se compara con la misma secuencia previa, como el vídeo, que va de cuadro en cuadro.
+- Una red densa no lleva chispa en cada punta ni el halo de un cable: salen manchas redondas sueltas.

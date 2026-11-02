@@ -380,7 +380,7 @@ The chat panel runs Claude Code in non-interactive mode against the Electric Eye
 | Project | `nuevo_proyecto`, `abrir_proyecto`, `guardar_proyecto`, `ver_estado`, `escribir_plan`, `configurar_estilo`, `cambiar_formato`, `guia_de_direccion` |
 | Places and data | `buscar_lugar`, `medir`, `buscar_infraestructura`, `buscar_bases`, `frente_con_datos`, `dato_con_fuente` |
 | Camera | `poner_camara`, `planos_de_camara` |
-| Elements | `anadir_elementos`, `editar_elemento`, `borrar_elementos`, `listar_capas`, `anadir_capa`, `buscar_modelos_3d`, `arsenal_de_pais` |
+| Elements | `anadir_elementos`, `editar_elemento`, `borrar_elementos`, `listar_capas`, `anadir_capa`, `animar_capa`, `buscar_modelos_3d`, `arsenal_de_pais` |
 | Templates | `plantillas_de_pedido`, `plantilla_reel`, `cadena_de_valor`, `ciudad` |
 | History | `epoca`, `capa_historica`, `batalla_historica`, `ejercito_de_epoca` |
 | People | `ficha_lider`, `ficha_emblema`, `hoja_lideres`, `buscar_personaje`, `anadir_personaje`, `recortar_vidas` |

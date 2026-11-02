@@ -12,6 +12,20 @@ const CLAVE = 'electric-eye:idioma';
 
 /** Español → inglés. Solo textos de interfaz (barra, menú «⋯ Más», paneles, inspector, galería, renders, avisos). */
 export const DICCIONARIO: Record<string, string> = {
+  // Capas animadas (src/anim-capas.ts, inspector de una capa de líneas o puntos).
+  'Animación de entrada': 'Entrance animation', 'Sin animación': 'No animation', 'Preset': 'Preset',
+  'Empieza (s)': 'Starts (s)', 'Curva': 'Easing', 'Orden': 'Order',
+  '0 % = todas las piezas a la vez; 100 % = una tras otra.': '0 % = all pieces at once; 100 % = one after another.',
+  'Desde el año': 'From year', 'Hasta el año': 'To year', '0 = los años de los datos.': '0 = the years in the data.',
+  'Onda al aparecer': 'Ripple on appearing', 'Encendido (halo al dibujarse)': 'Ignition (glow while drawing)',
+  'Color del encendido': 'Ignition colour', 'Cian': 'Cyan', 'Brasa': 'Ember', '▶ Ver la animación': '▶ Preview the animation', 'Quitar animación': 'Remove animation',
+  'Los puntos aparecen con un salto y una onda. Se ve igual en la vista previa y en el vídeo.':
+    'Points pop in with a bounce and a ripple. The preview looks exactly like the video.',
+  'El trazo se dibuja de origen a destino, la red crece y cada línea se enciende al dibujarse. Se ve igual en la vista previa y en el vídeo.':
+    'Each stroke draws itself from origin to destination, the network grows and every line glows as it is drawn. The preview looks exactly like the video.',
+  'Trazo': 'Stroke', 'Crecimiento por año': 'Growth by year', 'Encendido': 'Ignition', 'Pulso de nodos': 'Node pulse',
+  'Por año de apertura': 'By opening year', 'Por largo (ejes primero)': 'By length (trunks first)', 'A lo largo del trazado': 'Along the path',
+  'Barrido geográfico': 'Geographic sweep',
   // Grupos y formas de las capas temáticas (src/tematicas.ts).
   Agua: 'Water', Población: 'Population', Economía: 'Economy', Naturaleza: 'Nature', Clima: 'Climate', Conflicto: 'Conflict',
   Infraestructura: 'Infrastructure', Defensa: 'Defence', 'Ferrocarriles 1800–2000': 'Railways 1800–2000', Burbujas: 'Bubbles', Flujos: 'Flows',
@@ -516,6 +530,7 @@ const anioEn = (a: string) => a.replace(/(\d+) a\. C\./g, '$1 BC').replace(/(\d+
 
 /** Textos con cifras o nombres: [patrón en español, cómo se dice en inglés]. */
 const PATRONES: [RegExp, (...m: string[]) => string][] = [
+  [/^Escalonado \((\d+) %\)$/, (_, n) => `Stagger (${n} %)`],
   [/^(⚠ )?Lectura \((.+?), (\d+) palabras?\): mínimo ([\d,]+) s(?:, máximo ([\d,]+) s)?, más ([\d,]+) s de fundidos\. (?:Ahora: ([\d,]+) s\.|El texto (.*)\.)$/,
     (_, av, tipo, n, min, max, fun, ahora, mal) => {
       const num = (x: string) => x.replace(',', '.');
