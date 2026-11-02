@@ -2869,7 +2869,13 @@ iniciarPuente(async (accion, d) => {
       await estiloCargando;
       try {
         const actual = await estadoVideo();
-        if (actual && faseSimple(actual.fase) === 'renderizando') return {...actual, fase: 'renderizando'};
+        if (actual && faseSimple(actual.fase) === 'renderizando') {
+          // Otro vídeo ya se está renderizando: este proyecto NO se encarga (uno a la vez). Antes se devolvía el estado del
+          // otro sin decirlo y el chat creía que el suyo estaba en marcha (qa-fase1).
+          const titulo = (actual as {titulo?: string}).titulo;
+          const otro = titulo && titulo !== p.nombre;
+          return {...actual, fase: 'renderizando', ...(otro ? {encargado_este: false, aviso: `Ya se está renderizando «${titulo}»: este proyecto no se ha encargado. Espera a que termine (esperar_render) y vuelve a exportar, o cancela aquel.`} : {})};
+        }
         const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara(), Boolean(d.borrador));
         seguirVideo(job.id, avisar);
         return {...job, fase: 'renderizando', nota: `Render en segundo plano (tardará ${job.estimado?.texto ?? '?'}, ${job.estimado?.base ?? ''}): el usuario puede cerrar o cambiar de pestaña.` +

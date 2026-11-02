@@ -103,7 +103,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Buscar lugar': 'Find a place',
   'País, ciudad, mar…': 'Country, city, sea…',
   'Ciudad': 'City',
-  'Plano 2D': '2D map',
+  'Plano 2D': '2D map', '3D de noche': '3D at night',
   'Plano 2D o ciudad 3D': '2D map or 3D city',
   'Plano de ciudad: calles, ríos, parques, puentes y nombres de OpenStreetMap con los colores del estilo':
     'City map: OpenStreetMap streets, rivers, parks, bridges and names in the style colours',

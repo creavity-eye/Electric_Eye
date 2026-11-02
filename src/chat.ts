@@ -140,8 +140,8 @@ export const iniciarChat = () => {
     const pintarEstado = (fin = false) => {
       const t = reloj((performance.now() - inicio) / 1000);
       espera.textContent = fin
-        ? `⏱ Tiempo: ${t}  ·  ✏️ Modificaciones: ${cambios}`
-        : `${paso ? `${paso}\n` : ''}⏱ ${t}  ·  ✏️ ${cambios} modificaciones`;
+        ? (idiomaActual() === 'en' ? `⏱ Time: ${t}  ·  ✏️ Changes: ${cambios}` : `⏱ Tiempo: ${t}  ·  ✏️ Modificaciones: ${cambios}`)
+        : `${paso ? `${paso}\n` : ''}⏱ ${t}  ·  ✏️ ${cambios} ${idiomaActual() === 'en' ? 'changes' : 'modificaciones'}`;
     };
     pintarEstado();
     const tic = window.setInterval(() => pintarEstado(), 1000);
@@ -217,7 +217,7 @@ export const iniciarChat = () => {
       const pintar = () => {
         const pct = avance?.total ? ` ${Math.round((avance.hecho / avance.total) * 100)} %` : '';
         const falta = avance?.restante != null ? Math.max(0, avance.restante - (Date.now() - avance.cuando) / 1000) : null;
-        nodo.textContent = `🎬 Renderizando…${pct} · ${textoTiempo((Date.now() - d.inicio) / 1000, falta)}`;
+        nodo.textContent = `🎬 ${idiomaActual() === 'en' ? 'Rendering' : 'Renderizando'}…${pct} · ${textoTiempo((Date.now() - d.inicio) / 1000, falta)}`;
       };
       pintar();
       render = {nodo, tic: window.setInterval(pintar, 1000), inicio: d.inicio};
@@ -229,7 +229,7 @@ export const iniciarChat = () => {
       const seg = d.segundos ?? (Date.now() - r.inicio) / 1000;
       r.nodo.textContent = d.fase === 'listo'
         ? `🎬 Render: ${reloj(seg)}${d.mb ? `  ·  ${d.mb} MB` : ''}${d.ruta ? `\n📁 ${d.ruta}` : ''}${d.calidad ? `\n🔎 ${d.calidad}` : ''}${d.tarjeta ? `\n${d.tarjeta}` : ''}`
-        : `🎬 El render falló tras ${reloj(seg)}: ${d.error ?? ''}`;
+        : idiomaActual() === 'en' ? `🎬 The render failed after ${reloj(seg)}: ${d.error ?? ''}` : `🎬 El render falló tras ${reloj(seg)}: ${d.error ?? ''}`;
       render = null;
     }
   });

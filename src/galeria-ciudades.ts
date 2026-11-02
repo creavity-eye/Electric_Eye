@@ -12,7 +12,7 @@ import type {Map as MapLibre} from 'maplibre-gl';
 import {dibujarBandera, hayBandera} from './banderas';
 import {cargarCiudades, textoPoblacion, type Ciudad, type ModoCiudad} from './ciudades';
 import {cargarMonumentos, hitosDisponibles} from './hitos3d';
-import {idiomaActual} from './i18n';
+import {idiomaActual, t} from './i18n';
 import {hitoEnIngles, paisEnIngles} from './ciudades-en';
 
 /** Cómo se abre una ciudad: plano 2D, 3D de día o 3D de noche. */
@@ -173,7 +173,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
   const pintarFiltros = () => {
     const cuantas = (k: string) => ciudades.filter((c) => !k || c.continente === k).length;
     filtros.replaceChildren(...['', ...CONTINENTES].filter((k) => !k || cuantas(k)).map((k) => {
-      const b = boton(`${k || 'Todas'} · ${cuantas(k)}`, 'gal-chip');
+      const b = boton(`${t(k || 'Todas')} · ${cuantas(k)}`, 'gal-chip');
       b.setAttribute('aria-pressed', String(k === continente));
       b.addEventListener('click', () => {
         continente = k;
@@ -199,7 +199,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       caja.append(cv);
     }
     const [lon, lat] = c.centro;
-    const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'O'}`;
+    const coord = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : idiomaActual() === 'en' ? 'W' : 'O'}`;
     caja.append(crear('span', 'ciu-portada-nombre', nombreCiudad(c)), crear('span', 'ciu-portada-coord', coord));
     const img = crear('img', 'gal-mini-h');
     img.alt = '';
@@ -251,7 +251,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       pais.append(cv);
     }
     pais.append(crear('span', '', idiomaActual() === 'en' ? paisEnIngles(c) : c.pais_nombre ?? c.pais), crear('span', 'ciu-continente', c.continente ?? ''));
-    const pob = crear('p', 'ciu-poblacion', c.poblacion ? textoPoblacion(c.poblacion) : 'Población sin dato');
+    const pob = crear('p', 'ciu-poblacion', c.poblacion ? textoPoblacion(c.poblacion, idiomaActual()) : t('Población sin dato'));
     const hitos = crear('div', 'ciu-hitos');
     for (const h of c.hitos) {
       const tiene = Boolean(h.clave3d && con3d.has(h.clave3d));
@@ -278,7 +278,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     const q = sinAcentos(texto.trim());
     const lista = ciudades.filter((c) => (!continente || c.continente === continente) && (!q ||
       [c.nombre, c.nombre_en, c.pais_nombre ?? '', paisEnIngles(c), c.pais, ...c.hitos.flatMap((h) => [h.nombre, hitoEnIngles(h)])].some((s) => sinAcentos(s).includes(q))));
-    cuenta.textContent = `${lista.length} de ${ciudades.length}`;
+    cuenta.textContent = `${lista.length} ${idiomaActual() === 'en' ? 'of' : 'de'} ${ciudades.length}`;
     portadas.clear();
     if (!lista.length) {
       const vacio = crear('div', 'gal-vacio');

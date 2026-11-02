@@ -30,6 +30,7 @@ const CRITERIO = {foco: 'focus', contenido: 'content', legibilidad: 'legibility'
 /** [patrón en español, cómo se dice en inglés]. El orden importa: los más concretos primero. */
 const PATRONES = [
   // ── revisar_proyecto ──
+  [/^Ya se está renderizando «([^»]+)»: este proyecto no se ha encargado\. Espera a que termine \(esperar_render\) y vuelve a exportar, o cancela aquel\.$/, (_, t) => `«${t}» is already rendering: this project was not queued. Wait for it to finish (esperar_render) and export again, or cancel that one.`],
   [/^Sin fallos\.$/, () => 'No issues.'],
   [/^Corrige cada uno \(editar_elemento \/ borrar_elementos\) y vuelve a revisar\.$/, () => 'Fix each one (editar_elemento / borrar_elementos) and review again.'],
   [/^«(.*)»: está en el punto del catálogo de (.+), pero en OpenStreetMap está a (\d+) m \((.+)\): muévelo a \[(.+)\] con editar_elemento\.$/s,

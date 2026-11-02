@@ -1,3 +1,6 @@
+import {idiomaActual} from './i18n';
+/** Texto según el idioma de la interfaz (qa-fase1: la pastilla de render y el chat salían en español con la interfaz en inglés). */
+const E = (en: string, es: string) => (idiomaActual() === 'en' ? en : es);
 // Render en segundo plano desde el editor: encarga el vídeo al servidor local (servidor/render.mjs), que lo
 // hace en un navegador oculto. El editor solo muestra el avance en la barra superior; se puede seguir
 // trabajando, cambiar de pestaña o cerrarla.
@@ -68,7 +71,7 @@ export const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s
 
 /** "⏱ 1:05 · quedan ~2:50" (lo que falta solo cuando ya hay ritmo para estimarlo). */
 export const textoTiempo = (segundos: number, restante?: number | null) =>
-  `⏱ ${reloj(segundos)}${restante != null ? ` · quedan ~${reloj(restante)}` : ''}`;
+  `⏱ ${reloj(segundos)}${restante != null ? ` · ${idiomaActual() === 'en' ? 'left' : 'quedan'} ~${reloj(restante)}` : ''}`;
 
 /** Sigue un trabajo hasta que termina: pinta la barra superior y avisa al chat (evento ee-exportacion). */
 export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
@@ -89,13 +92,13 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (!fin) {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
-      const texto = `🎬 ${t.fase === 'reintentando' ? 'Reintentando' : t.fase === 'en cola' ? 'En cola' : t.fase === 'preparando' ? 'Preparando' : `Renderizando ${t.hecho}/${t.total} (${pct} %)`}` +
+      const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total} (${pct} %)`}` +
         ` · ${textoTiempo(t.segundos, t.restante)}`;
       // El texto va en su propio hueco, que se recorta con «…» si falta sitio (el completo queda en el título): la
       // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8).
       pastilla.title = texto;
       pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span><span class="render-texto">${texto}</span>` +
-        ` <button data-accion="cancelar" title="Cancelar el render">✕</button>`;
+        ` <button data-accion="cancelar" title="${E('Cancel the render', 'Cancelar el render')}">✕</button>`;
       window.dispatchEvent(new CustomEvent('ee-render-progreso', {detail: {hecho: t.hecho, total: t.total, restante: t.restante}}));
       return void window.setTimeout(tic, 1000);
     }
@@ -103,20 +106,20 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (t.fase === 'listo') {
       pastilla.className = 'render-estado listo';
       // Texto corto: la frase larga («Vídeo listo en 4:50 · 82.6 MB · Abrir carpeta») empujaba «Exportar» fuera de la barra.
-      pastilla.title = `Vídeo listo en ${reloj(t.segundos)} · ${t.mb ?? '?'} MB\n${textoCalidad(t.calidad)}`;
-      pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} Listo · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="Abrir la carpeta del vídeo">📂</button>` +
-        ` <button data-accion="cerrar" title="Ocultar">✕</button>`;
+      pastilla.title = `${E('Video ready in', 'Vídeo listo en')} ${reloj(t.segundos)} · ${t.mb ?? '?'} MB\n${textoCalidad(t.calidad)}`;
+      pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} ${E('Done', 'Listo')} · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="${E('Open the video folder', 'Abrir la carpeta del vídeo')}">📂</button>` +
+        ` <button data-accion="cerrar" title="${E('Hide', 'Ocultar')}">✕</button>`;
       ultimaRuta = t.ruta;
       avisar(`Vídeo guardado: ${t.ruta}`);
     } else {
       pastilla.className = 'render-estado error';
-      const texto = `⚠️ ${t.fase === 'cancelado' ? 'Render cancelado' : `El render falló: ${t.error ?? ''}`}`;
+      const texto = `⚠️ ${t.fase === 'cancelado' ? E('Render cancelled', 'Render cancelado') : `${E('The render failed', 'El render falló')}: ${t.error ?? ''}`}`;
       pastilla.title = texto;
       const span = document.createElement('span');
       span.className = 'render-texto';
       span.textContent = texto; // el error viene del servidor: como texto, nunca como HTML
       pastilla.replaceChildren(span, ' ');
-      pastilla.insertAdjacentHTML('beforeend', '<button data-accion="cerrar" title="Ocultar">✕</button>');
+      pastilla.insertAdjacentHTML('beforeend', `<button data-accion="cerrar" title="${E('Hide', 'Ocultar')}">✕</button>`);
     }
   };
   pastilla.onclick = (e) => {
