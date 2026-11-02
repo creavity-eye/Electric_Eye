@@ -56,6 +56,35 @@ ok(kfs.length && vj.every((k) => k.seguir || k.inclinacion >= 35), 'montarPlanos
 ok(srv.tomasDeEstilo({estilo: 'atlas'}, kfs) === kfs, 'tomasDeEstilo toca tomas de otro estilo');
 ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.mjs: algún montarPlanos sin cámara de estrategia');
 
+// 5b. Órbita baja del choque (cámara de juego) en chat y MCP: planos_de_camara tipo orbita_choque. Con las formaciones
+// de Azincourt en 9:16, los dos bandos caben a lo ancho en todo el giro (antes: zoom fijo 13,2 y el azul se salía).
+{
+  const v = await import('../src/videojuego.ts');
+  const AZ = [[2.1284, 50.47151], [2.155, 50.47151], [2.1151, 50.46887], [2.1683, 50.46887], [2.1208, 50.45306], [2.1626, 50.45306],
+    [2.13505, 50.45182], [2.14835, 50.45182], [2.1227, 50.45709], [2.1607, 50.45709]];
+  ok(JSON.stringify(srv.encuadreChoque(AZ, 1080, 1920)) === JSON.stringify(v.encuadreChoque(AZ, 1080, 1920))
+    && JSON.stringify(srv.orbitaChoque([2, 50], 12, 1, 6)) === JSON.stringify(v.orbitaChoque([2, 50], 12, 1, 6)), 'órbita del choque: servidor y editor no coinciden');
+  const e9 = v.encuadreChoque(AZ, 1080, 1920), e16 = v.encuadreChoque(AZ, 1920, 1080);
+  ok(e9.zoom < e16.zoom && e9.zoom < 13.2, 'el encuadre del choque no se abre en 9:16');
+  const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+  const ctx9 = {ancho: 1080, alto: 1920, vertical: true, anchoRef: (540 * 1080) / 1920, atlas: false, resolverLugar: () => ({centro: [2.14, 50.46], zoom: 11})};
+  const m = montarPlanos([{tipo: 'orbita_choque', desde: 15, duracion: 5, sujeto: AZ}], ctx9, {inicio: 15});
+  const caben = m.kfs.every((k) => {
+    const [cx, cy] = merc(k.centro), a = (k.rumbo * Math.PI) / 180;
+    return AZ.every((q) => { const [x, y] = merc(q); return Math.abs(((x - cx) * Math.cos(a) - (y - cy) * Math.sin(a)) * 512 * 2 ** k.zoom) <= ctx9.anchoRef / 2; });
+  });
+  ok(m.kfs.length >= 3 && caben && m.kfs.every((k) => k.inclinacion === 70 && k.plano === 'orbita_choque') && m.exentos.length === 1,
+    'orbita_choque en 9:16 deja algún bando fuera del ancho o no es una órbita baja');
+  ok(m.notas.some((n) => /^orbita_choque en 15 s: zoom/.test(n)), 'orbita_choque no explica el zoom elegido');
+  const {traducirMensaje} = await import('../servidor/mensajes-en.mjs');
+  ok(/^orbita_choque at 15 s: zoom [\d.]+ so all 10 positions fit in 9:16\.$/.test(traducirMensaje(m.notas.find((n) => /^orbita_choque/.test(n)))), 'nota de orbita_choque sin inglés');
+  ok(/'seguir_vehiculo', 'orbita_choque'/.test(mcp) && /clash orbit/.test(mcp) && /orbita_choque/.test(leer('servidor/chat.mjs'))
+    && /clash orbit/.test(leer('servidor/chat.mjs')), 'orbita_choque no está en el MCP o en el chat (ES/EN)');
+  const {adaptarCamaraReel} = await import('../servidor/planos-cine.mjs');
+  const ad = adaptarCamaraReel({duracion: 20, elementos: []}, m.kfs.map((k) => ({...k})), {ancho: 1080, alto: 1920, duracion: 20});
+  ok(JSON.stringify(ad.camara.map((k) => [k.zoom, k.inclinacion])) === JSON.stringify(m.kfs.map((k) => [k.zoom, k.inclinacion])), 'el reel reencuadra la órbita del choque');
+}
+
 // 6. Fase 2 · anillo de selección de juego bajo las unidades de tierra, solo con el acabado videojuego.
 ok(/const crearAnilloJuego/.test(m3d) && /i\.anillo\.visible = this\.aspecto === 'videojuego' && altura <= 0/.test(m3d),
   'sin anillo de selección de juego (o no depende del acabado)');
@@ -371,6 +400,10 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   const a0 = v.arcoFlecha(0, 10, 3), a5 = v.arcoFlecha(0.5, 10, 3), a1 = v.arcoFlecha(1, 10, 3);
   ok(a0.alto === 0 && Math.abs(a5.alto - 3) < 1e-9 && Math.abs(a1.alto) < 1e-9 && a0.angulo > 0 && a1.angulo < 0 && Math.abs(a5.angulo) < 1e-9, 'el arco de la flecha no es una parábola');
   ok(v.POLVO_POR_FORMACION.quieta === 0 && v.POLVO_POR_FORMACION.carga > v.POLVO_POR_FORMACION.marcha, 'polvo: nada quieta, más en carga');
+  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.2 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
+  ok(v.edadHumo(0.1, 0) != null && v.edadHumo(v.VIDA_HUMO + 0.3, 0) === null && v.edadHumo(v.PERIODO_FUEGO + 0.1, 0) != null
+    && v.radioHumo(1) > v.radioHumo(0), 'humo de pólvora: descargas periódicas que crecen y se apagan');
+  ok(/f\.kit === 'fusil' && f\.objetivo/.test(leer('src/multitud.ts')), 'la fusilería no echa humo de pólvora');
   const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
   ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');
   const orb = v.orbitaChoque([2, 50], 13, 15, 20);

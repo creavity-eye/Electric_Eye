@@ -1420,7 +1420,10 @@ servidor.registerTool('planos_de_camara', {
     'convierte en corte al detalle), orbita (giro de 0,5–1,5°/s, velocidad con signo), deriva (desplazamiento lateral; ' +
     'direccion en grados del mapa), seguir_ruta (acompaña la punta de una ruta: misma desde y duración que su trazo), ' +
     'seguir_vehiculo (cámara de seguimiento de un lanzamiento: objetivo "starship" o "propulsor", a su altitud; zoom ' +
-    '11,5–12,5, giro °/s; sin lugar: el centro lo pone el vehículo; para la separación y el reingreso). ' +
+    '11,5–12,5, giro °/s; sin lugar: el centro lo pone el vehículo; para la separación y el reingreso), ' +
+    'orbita_choque (cámara de juego del choque, para el estilo videojuego; en inglés «clash orbit»: órbita baja a 70° de ' +
+    'grados, 60 por defecto, alrededor de las formaciones que chocan; con sujeto, puntos o lugares el centro y el zoom salen de ' +
+    'su extensión y del formato, de modo que en 9:16 los dos bandos quedan dentro en todo el giro; o lugar/centro y zoom). ' +
     'Campos: tipo, desde (s), duracion (s, 5 por defecto), lugar o centro, zoom, rumbo (±60°), inclinacion, encadenar; ' +
     'según el tipo hasta_lugar/hasta_centro, zoom_final, rumbo_final, velocidad (orbita °/s; deriva anchos/s), giro ' +
     '(establecer °/s), direccion (deriva), puntos/lugares y girar (seguir_ruta), vuelo (salto largo sin corte). ' +
@@ -1433,7 +1436,7 @@ servidor.registerTool('planos_de_camara', {
     'apertura (1–4, rack_focus). En un REEL 9:16 la cámara cumple sola las reglas de docs/REELS-ESPECIFICACION.md §7: el ' +
     'centro de cada plano (su sujeto) se pinta en y = 760 de 1920, planos de 2,5–4 s (los largos se parten con un corte), un ' +
     'movimiento por plano, zoom ≤ 1,5×/s, paneo ≤ 270 px/s, inclinación ≤ 55°; las notas dicen qué se ajustó.',
-  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta', 'seguir_vehiculo',
+  inputSchema: {planos: z.array(z.object({tipo: z.enum(['establecer', 'acercar', 'alejar', 'orbita', 'deriva', 'seguir_ruta', 'seguir_vehiculo', 'orbita_choque',
     ...TIPOS_CINE.filter((x) => x !== 'orbita')])}).passthrough()).min(1),
     modo: z.enum(['reemplazar', 'anadir']).default('reemplazar')},
 }, async ({planos, modo}) => {

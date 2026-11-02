@@ -179,6 +179,8 @@ const PATRONES = [
   [/^se desplaza ([\d.,]+) anchos de pantalla\/s \(aviso desde ([\d.,]+); .*$/s,
     (_, a, b) => `pans ${coma(a)} screen widths/s (warning from ${coma(b)}; CaspianReport drift 0.034–0.044). Cut to the new place, pull the camera back or use vuelo: true for a long jump.`],
   [/^la inclinación cambia ([\d.,]+)°\/s; .*$/s, (_, a) => `tilt changes ${coma(a)}°/s; CaspianReport keeps it fixed within the shot (55–60°). Change the tilt in the cut.`],
+  [/^orbita_choque en ([\d.,]+) s: zoom ([\d.,]+) para que quepan las (\d+) posiciones en (9:16|el encuadre)\.$/,
+    (_, t, z, n, f) => `orbita_choque at ${coma(t)} s: zoom ${coma(z)} so all ${n} positions fit ${f === '9:16' ? 'in 9:16' : 'in frame'}.`],
   [/^la cámara está quieta\. .*$/, () => 'the camera is still. CaspianReport never stops it: use a shot type (establecer, deriva, orbita).'],
   [/^Rumbo de más de ±(\d+)° en (.+) s: .*$/s, (_, r, l) => `Bearing beyond ±${r}° at ${l} s: the relief light comes from below and mountains read inverted. Keep it between −60° and 60°.`],
   [/^Inclinación por debajo de (\d+)° en (.+) s: .*$/s, (_, r, l) => `Tilt below ${r}° at ${l} s: the atlas reads in perspective (58° by default, 60–65° in 9:16).`],

@@ -434,11 +434,51 @@ export const faseFlecha = (t: number, k: number, desde = 0) => {
 
 /** Polvo: bocanadas tras la última fila de una masa en marcha o carga (nada si está quieta). Vida en s, por bocanada. */
 export const VIDA_POLVO = 1.4;
-export const POLVO_POR_FORMACION: Record<EstadoMultitud, number> = {quieta: 0, marcha: 6, carga: 16};
+export const POLVO_POR_FORMACION: Record<EstadoMultitud, number> = {quieta: 0, marcha: 10, carga: 20};
+/** Radio de una bocanada de polvo en largos de pieza (no en metros: a escala de batalla una nube de 5 m es un píxel).
+ * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,2 largos. */
+export const radioPolvo = (edad: number, carga = false) => (0.05 + 0.13 * edad) * (1 - edad * edad) * (carga ? 1.25 : 1);
+
+/** Humo de pólvora (fusilería de línea): una descarga cada PERIODO_FUEGO s por formación de fusiles con enemigo a tiro;
+ * cada bocanada vive VIDA_HUMO s delante de la primera fila. Edad (0..1) de la bocanada k, o null si no hay humo. */
+export const PERIODO_FUEGO = 3.2;
+export const VIDA_HUMO = 2.4;
+export const HUMO_POR_DESCARGA = 14;
+export const edadHumo = (t: number, k: number) => {
+  const e = (t - (k % 5) * 0.06) % PERIODO_FUEGO; // la descarga corre por la fila en 0,25 s
+  return e >= 0 && e <= VIDA_HUMO ? e / VIDA_HUMO : null;
+};
+/** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
+export const radioHumo = (edad: number) => 0.04 + 0.16 * Math.sqrt(edad);
 /** Edad (0..1) de la bocanada k de n en el instante t: escalonadas para que siempre haya alguna naciendo. */
 export const edadPolvo = (t: number, k: number, n: number) => (((t / VIDA_POLVO) + k / Math.max(1, n)) % 1 + 1) % 1;
 
-/** Cámara de juego del choque: órbita baja (inclinación 70°) de `grados` alrededor de un centro entre t0 y t1. */
+/** Cámara de juego del choque: órbita baja (inclinación 70°) de `grados` alrededor de un centro entre t0 y t1.
+ * Misma regla en servidor/videojuego.mjs (planos_de_camara, tipo orbita_choque); la prueba compara las dos copias. */
+export const INCLINACION_CHOQUE = 70;
 export const orbitaChoque = (centro: [number, number], zoom: number, t0: number, t1: number, rumbo0 = -30, grados = 60, pasos = 4) =>
   Array.from({length: pasos + 1}, (_, k) => ({t: t0 + ((t1 - t0) * k) / pasos, centro, zoom: zoom + (0.4 * k) / pasos,
-    rumbo: rumbo0 + (grados * k) / pasos, inclinacion: 70, curva: 'lineal', vuelo: false}));
+    rumbo: rumbo0 + (grados * k) / pasos, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false}));
+
+/**
+ * Encuadre de la órbita del choque: centro (mitad de la caja de las formaciones, en Mercator) y zoom para que TODAS las
+ * formaciones quepan en cualquier rumbo de la órbita (se mide el radio, no la caja) con el aspecto del vídeo. El ancho
+ * manda en 9:16; en 16:9, el alto (acortado por la inclinación, con margen para la perspectiva del lado cercano).
+ * `ocupa`: fracción del medio encuadre que llena el radio. El zoom se queda por debajo del de la órbita al acabar
+ * (+0,4) para que el acercamiento final tampoco corte a nadie. Encuadre de referencia: 540 px de alto (src/camara.ts).
+ */
+export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE) => {
+  const merc = ([lng, lat]: [number, number]) => [(lng + 180) / 360,
+    (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+  const ms = puntos.map(merc);
+  const xs = ms.map((m) => m[0]), ys = ms.map((m) => m[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const radio = Math.max(1e-7, ...ms.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+  const H = 540, W = (H * ancho) / alto;
+  const medioAlto = H / 2 / Math.max(0.3, 2 * Math.cos((inclinacion * Math.PI) / 180));
+  const px = ocupa * Math.min(W / 2, medioAlto);
+  const zoom = Math.log2(px / (radio * 512)) - 0.4;
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
+  const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
+  return {centro: [r5(cx * 360 - 180), r5(lat)] as [number, number], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
+};

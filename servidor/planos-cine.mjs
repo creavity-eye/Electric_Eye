@@ -611,7 +611,8 @@ export const adaptarCamaraReel = (fuente, camara, {ancho = 1080, alto = 1920, lu
   planos.forEach((pl, i) => {
     const t0 = pl[0].t, t1 = fines[i];
     const ultimo = i === planos.length - 1;
-    if (pl.some((k) => k.seguir)) {
+    // Seguimiento y órbita del choque (cámara de juego, ya encuadrada para el aspecto): tal cual.
+    if (pl.some((k) => k.seguir || k.plano === 'orbita_choque')) {
       salida.push(...pl.map((k) => ({...k})));
       return;
     }

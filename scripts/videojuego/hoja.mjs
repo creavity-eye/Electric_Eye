@@ -9,7 +9,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
-import {camaraEstrategia, orbitaChoque} from '../../src/videojuego.ts';
+import {camaraEstrategia, encuadreChoque, orbitaChoque} from '../../src/videojuego.ts';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5174';
@@ -73,7 +73,14 @@ for (const id of PLANTILLAS) {
   if (process.env.IDIOMA) antes.opciones = {...antes.opciones, idioma: process.env.IDIOMA};
   let camara = camaraEstrategia(antes.camara);
   // Carga: de 15 a 20 s, órbita baja alrededor del choque (cámara de juego), entre los arqueros y los caballeros.
-  if (id === 'carga') camara = [...camara.filter((k) => k.t < 14.9 || k.t > 20.1), ...orbitaChoque([2.1417, 50.4615], 13.2, 15, 20)].sort((a, b) => a.t - b.t);
+  // Centro y zoom salen de las formaciones que chocan y del formato (en 9:16 los dos bandos caben en todo el giro).
+  if (id === 'carga') {
+    const pos = antes.elementos.filter((e) => e.tipo === 'pin' && /Caballeros|Arqueros|Knights|archers/i.test(e.nombre)).map((e) => e.en)
+      .concat(antes.elementos.filter((e) => e.tipo === 'ruta' && e.movil).map((e) => e.puntos.at(-1)));
+    const enc = encuadreChoque(pos, antes.ancho, antes.alto);
+    console.log(`  órbita del choque: ${pos.length} posiciones → centro ${enc.centro}, zoom ${enc.zoom}`);
+    camara = [...camara.filter((k) => k.t < 14.9 || k.t > 20.1), ...orbitaChoque(enc.centro, enc.zoom, 15, 20)].sort((a, b) => a.t - b.t);
+  }
   const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara};
   const tiempos = process.env.TIEMPOS ? process.env.TIEMPOS.split(',').map(Number)
     : [0.3, 0.6, 0.9].map((f) => Math.round(antes.duracion * f * 10) / 10);

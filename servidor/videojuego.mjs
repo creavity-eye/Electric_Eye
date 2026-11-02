@@ -13,3 +13,23 @@ export const camaraEstrategia = (tomas) => tomas.map((k) => {
 
 /** Las tomas montadas para un proyecto: con el estilo videojuego pasan a la cámara de estrategia. */
 export const tomasDeEstilo = (p, kfs) => (p.estilo === 'videojuego' ? camaraEstrategia(kfs) : kfs);
+
+// Órbita baja del choque (cámara de juego): copia de src/videojuego.ts (orbitaChoque, encuadreChoque); la prueba compara.
+export const INCLINACION_CHOQUE = 70;
+export const orbitaChoque = (centro, zoom, t0, t1, rumbo0 = -30, grados = 60, pasos = 4) =>
+  Array.from({length: pasos + 1}, (_, k) => ({t: t0 + ((t1 - t0) * k) / pasos, centro, zoom: zoom + (0.4 * k) / pasos,
+    rumbo: rumbo0 + (grados * k) / pasos, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false}));
+export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE) => {
+  const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+  const ms = puntos.map(merc);
+  const xs = ms.map((m) => m[0]), ys = ms.map((m) => m[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const radio = Math.max(1e-7, ...ms.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+  const H = 540, W = (H * ancho) / alto;
+  const medioAlto = H / 2 / Math.max(0.3, 2 * Math.cos((inclinacion * Math.PI) / 180));
+  const px = ocupa * Math.min(W / 2, medioAlto);
+  const zoom = Math.log2(px / (radio * 512)) - 0.4;
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
+  const r5 = (v) => Math.round(v * 1e5) / 1e5;
+  return {centro: [r5(cx * 360 - 180), r5(lat)], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
+};

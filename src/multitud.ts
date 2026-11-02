@@ -12,7 +12,7 @@ import {piezaPorClave} from './catalogo3d';
 import {desfaseZoom} from './camara';
 import type {Modelo3d} from './modelos3d';
 import {tamanoDe} from './modelos3d';
-import {arcoFlecha, cupoMultitud, edadPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
+import {arcoFlecha, cupoMultitud, edadHumo, edadPolvo, HUMO_POR_DESCARGA, radioHumo, radioPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
   planMultitud, POLVO_POR_FORMACION, poseMultitud, type EstadoMultitud, type KitMultitud, type PlanMultitud} from './videojuego';
 
 /** Por debajo de este zoom no hay multitud (a escala de región las figuras serían polvo de píxeles). */
@@ -121,7 +121,8 @@ class CapaMultitud implements CustomLayerInterface {
     // Flecha: asta y punta a lo largo de +y (exagerada ×3 para leerse a escala de batalla, como las figuras del mapa).
     this.flechas = instanciada(unir([new THREE.CylinderGeometry(0.03, 0.03, 2.4, 3),
       new THREE.ConeGeometry(0.08, 0.3, 4).translate(0, 1.35, 0)], [[0.25, 0.18, 0.1], [0.2, 0.2, 0.22]]), MAX_FLECHAS);
-    const mp = new THREE.MeshLambertMaterial({color: '#C9B48A', transparent: true, opacity: 0.38, depthWrite: false, flatShading: true});
+    // Polvo y humo comparten malla: material blanco y el color va por instancia (tierra para el polvo, gris para el humo).
+    const mp = new THREE.MeshLambertMaterial({color: '#FFFFFF', transparent: true, opacity: 0.3, depthWrite: false, flatShading: true});
     mp.userData.propio = true;
     this.polvo = instanciada(new THREE.IcosahedronGeometry(1, 0), MAX_POLVO, mp);
   }
@@ -234,18 +235,31 @@ class CapaMultitud implements CustomLayerInterface {
           this.flechas.setColorAt(nfl++, blanco.setScalar(1));
         }
       }
-      // Polvo tras la última fila de las masas en marcha o carga (y bajo los cascos de la caballería).
-      const npf = POLVO_POR_FORMACION[f.estado] * (jin ? 1.5 : 1);
-      if (npf && f.plan.length) {
+      // Polvo tras la última fila y entre las filas de las masas en marcha o carga (más bajo los cascos de la caballería).
+      // A escala de la pieza (largos), no de metros: si no, a escala de batalla no se ve. Sutil: tierra clara al 30 %.
+      const npf = Math.round(POLVO_POR_FORMACION[f.estado] * (jin ? 1.5 : 1));
+      if (npf && f.plan.length && f.op > 0.3) {
         const fondo = f.plan[f.plan.length - 1].y;
         const ancho = Math.max(...f.plan.map((h) => Math.abs(h.x)));
         for (let k = 0; k < npf && np < MAX_POLVO; k++) {
           const edad = edadPolvo(t, k, npf);
-          lugar(Math.sin(k * 91.7) * ancho, fondo - edad * 0.35 + Math.cos(k * 3.3) * 0.1, 0.3 + edad * 1.6);
-          const r = (1.2 + edad * 3.2) * (1 - edad * edad) * (f.estado === 'carga' ? 1.4 : 1);
-          s.setScalar(f.escalaM * Math.max(0.01, r));
+          lugar(Math.sin(k * 91.7) * ancho, fondo * (0.6 + 0.4 * ((k * 0.618) % 1)) - edad * 0.25, 0.5 + edad * 2);
+          s.setScalar(f.largo * Math.max(0.005, radioPolvo(edad, f.estado === 'carga')));
+          this.polvo.setMatrixAt(np, m.compose(p, q.identity(), s.set(s.x, s.y, s.z * 0.55)));
+          this.polvo.setColorAt(np++, col.set('#D8C49C').multiplyScalar(1 - edad * 0.15));
+        }
+      }
+      // Humo de pólvora: la fusilería con enemigo a tiro descarga cada PERIODO_FUEGO s y deja una cortina delante.
+      if (f.kit === 'fusil' && f.objetivo && f.op > 0.5 && f.plan.length) {
+        const frente = Math.max(...f.plan.map((h) => h.y));
+        const ancho = Math.max(...f.plan.map((h) => Math.abs(h.x)));
+        for (let k = 0; k < HUMO_POR_DESCARGA && np < MAX_POLVO; k++) {
+          const edad = edadHumo(t, k);
+          if (edad == null) continue;
+          lugar(((k / (HUMO_POR_DESCARGA - 1)) * 2 - 1) * ancho, frente + 0.12 + edad * 0.2, 1.4 + edad * 2.5);
+          s.setScalar(f.largo * radioHumo(edad));
           this.polvo.setMatrixAt(np, m.compose(p, q.identity(), s));
-          this.polvo.setColorAt(np++, blanco.setScalar(1 - edad * 0.25));
+          this.polvo.setColorAt(np++, col.setScalar(0.93 - edad * 0.12));
         }
       }
     }
