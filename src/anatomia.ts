@@ -39,23 +39,37 @@ const giro = (texto: string) => {
 };
 
 // ── Thumbnails: pre-rendered WebP files (scripts/miniaturas-objetos.mjs → public/objetos/miniaturas/, listed in its
-// indice.json) loaded lazily by the browser over a neutral placeholder. Only an object missing from the index is drawn
-// live, once, small, by its own renderer, when its row comes on screen (src/miniatura-objeto.ts).
+// indice.json) loaded lazily by the browser over a neutral placeholder. The index is asked for as soon as the app starts
+// (it is tiny), so a row gets its <img> the moment it is built. Only an object missing from the index is drawn live,
+// once, small, by its own renderer, when its row comes on screen (src/miniatura-objeto.ts); if even that fails the
+// placeholder settles into a quiet «3D» mark instead of shimmering for ever.
 const miniaturas = (() => {
   const DIR = 'objetos/miniaturas/';
   let indice: Promise<Set<string>> | null = null;
+  let hay: Set<string> | null = null;
   const leerIndice = () =>
     (indice ??= fetch(new URL(`${DIR}indice.json`, document.baseURI).href)
       .then((r) => (r.ok ? r.json() : {}))
-      .then((j: {piezas?: Record<string, unknown>}) => new Set(Object.keys(j.piezas ?? {})))
-      .catch(() => new Set<string>()));
+      .then((j: {piezas?: Record<string, unknown>}) => (hay = new Set(Object.keys(j.piezas ?? {}))))
+      .catch(() => (hay = new Set<string>())));
+  // Resolves when every thumbnail on screen has loaded (or after `max` ms): the heavy 3D viewer waits for it.
+  const esperas: (() => void)[] = [];
+  const revisar = () => {
+    if (!esperas.length) return;
+    const fuera = [...document.querySelectorAll<HTMLElement>('#anatomia .od-mini[data-clave]:not(.lista):not(.sin)')].some((m) => {
+      const b = m.getBoundingClientRect();
+      return b.width > 0 && b.bottom > 0 && b.top < innerHeight;
+    });
+    if (!fuera) esperas.splice(0).forEach((f) => f());
+  };
   const cache = new Map<string, string>();
   const cola: {clave: string; img: HTMLElement}[] = [];
   let dibujar: ((clave: string) => string) | null = null;
   let ocupado = false;
   const poner = (img: HTMLElement, url: string) => {
-    img.style.backgroundImage = `url(${url})`;
-    img.classList.add('lista');
+    if (url) img.style.backgroundImage = `url(${url})`;
+    img.classList.add(url ? 'lista' : 'sin');
+    revisar();
   };
   const siguiente = async () => {
     if (ocupado) return;
@@ -75,8 +89,7 @@ const miniaturas = (() => {
           cache.set(t.clave, '');
         }
       }
-      const u = cache.get(t.clave);
-      if (u) poner(t.img, u);
+      poner(t.img, cache.get(t.clave) ?? '');
       ocupado = false;
       void siguiente();
     });
@@ -91,27 +104,39 @@ const miniaturas = (() => {
     void siguiente();
   });
   const enVivo = (img: HTMLElement) => {
-    const u = cache.get(img.dataset.clave!);
-    if (u) poner(img, u);
-    else if (!cache.has(img.dataset.clave!)) obs.observe(img);
+    const clave = img.dataset.clave!;
+    if (cache.has(clave)) poner(img, cache.get(clave)!);
+    else obs.observe(img);
+  };
+  const conFoto = (img: HTMLElement, pronto: boolean) => {
+    const clave = img.dataset.clave!;
+    if (!hay!.has(clave)) return enVivo(img);
+    const foto = el('img');
+    foto.alt = '';
+    foto.decoding = 'async';
+    // The first rows of the list load at once; the rest when they scroll near (the browser's own lazy loading).
+    foto.loading = pronto ? 'eager' : 'lazy';
+    if (pronto) foto.setAttribute('fetchpriority', 'high');
+    foto.width = 54;
+    foto.height = 36;
+    foto.addEventListener('load', () => (img.classList.add('lista'), revisar()), {once: true});
+    foto.addEventListener('error', () => (foto.remove(), enVivo(img)), {once: true});
+    foto.src = new URL(`${DIR}${clave}.webp`, document.baseURI).href;
+    img.append(foto);
   };
   return {
-    vigilar: (img: HTMLElement) => {
-      const clave = img.dataset.clave!;
-      void leerIndice().then((hay) => {
-        if (!hay.has(clave)) return enVivo(img);
-        const foto = el('img');
-        foto.alt = '';
-        foto.decoding = 'async';
-        foto.loading = 'lazy';
-        foto.width = 54;
-        foto.height = 36;
-        foto.addEventListener('load', () => img.classList.add('lista'), {once: true});
-        foto.addEventListener('error', () => (foto.remove(), enVivo(img)), {once: true});
-        foto.src = new URL(`${DIR}${clave}.webp`, document.baseURI).href;
-        img.append(foto);
-      });
+    leerIndice,
+    vigilar: (img: HTMLElement, pronto = false) => {
+      if (hay) conFoto(img, pronto);
+      else void leerIndice().then(() => img.isConnected && conFoto(img, pronto));
     },
+    /** Resolves once the thumbnails on screen are in (at most `max` ms). */
+    listas: (max: number) =>
+      new Promise<void>((ok) => {
+        esperas.push(ok);
+        setTimeout(ok, max);
+        requestAnimationFrame(revisar);
+      }),
   };
 })();
 
@@ -122,6 +147,8 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
   // Keys typed here (search box, the figure's arrows) reach their controls, never the editor's shortcuts.
   capa.addEventListener('keydown', (e) => e.stopPropagation());
   let montado = false;
+  let esperarVisor = false;
+  void miniaturas.leerIndice();
   let biblioteca: ObjetoBib[] = [];
   let exactas: string[] = [];
   let vistaMod: typeof import('./anatomy-exact/vista') | null = null;
@@ -176,6 +203,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       return;
     }
     const n = contarTemas(biblioteca);
+    let filasHechas = 0;
     const fila = (ob: ObjetoBib) => {
       const b = el('button', 'od-item');
       b.type = 'button';
@@ -192,7 +220,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       if (ob.vistas.kit) insignias.append(el('span', 'od-ins od-ins-kit', L('Kit figure', 'Figura del kit')));
       txt.append(el('span', 'od-item-nombre', T(ob.nombre)), insignias);
       b.append(img, txt);
-      if (ob.vistas.d3) miniaturas.vigilar(img);
+      if (ob.vistas.d3) miniaturas.vigilar(img, filasHechas++ < 16);
       b.addEventListener('click', () => elegirObjeto(ob.clave));
       return b;
     };
@@ -319,7 +347,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     figura = null;
     centro.replaceChildren();
     const ob = objeto();
-    if (!ob) {
+    if (!ob || esperarVisor) {
       centro.append(giro(L('Loading…', 'Cargando…')));
       ficha.replaceChildren();
       return;
@@ -683,6 +711,14 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     if (foco >= 0) ficha.querySelectorAll('button')[foco]?.focus();
   };
 
+  // Once the illustration module is in: the «Illustration» badge on the rows that have one, without rebuilding the list.
+  const marcarExactas = () => {
+    const con = new Set(biblioteca.filter((x) => x.vistas.exacta).map((x) => x.clave));
+    for (const b of capa.querySelectorAll<HTMLElement>('.od-item')) {
+      const ins = b.querySelector('.od-insignias');
+      if (ins && con.has(b.dataset.clave!) && !ins.querySelector('.od-ins-ex')) ins.append(el('span', 'od-ins od-ins-ex', L('Illustration', 'Ilustración')));
+    }
+  };
   const pintar = () => {
     capa.replaceChildren();
     const raiz = el('div', 'od');
@@ -698,12 +734,24 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
   document.addEventListener('ee-vista', (e) => {
     if ((e as CustomEvent).detail === 'anatomia' && !montado) {
       montado = true;
+      // The library is painted at once from the 3D catalogue (already in the editor bundle) and its thumbnails come in
+      // first; the 3D viewer and the illustration module (both heavy on the main thread) start only once they are on
+      // screen (or after 4 s), so the list never waits behind them. The «Illustration» badges are added in place.
+      biblioteca = construirBiblioteca([]);
+      esperarVisor = true;
       pintar();
-      void import('./anatomy-exact/vista').then((m) => {
+      // Two frames after the thumbnails are in, so they are painted before the viewer takes the main thread.
+      const tras2Cuadros = () => new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
+      void miniaturas.listas(4000).then(tras2Cuadros).then(() => {
+        esperarVisor = false;
+        pintarCentro();
+        return import('./anatomy-exact/vista');
+      }).then((m) => {
         vistaMod = m;
         exactas = m.PIEZAS_EXACTAS;
         biblioteca = construirBiblioteca(exactas);
-        pintar();
+        marcarExactas();
+        pintarCentro();
       });
     }
   });

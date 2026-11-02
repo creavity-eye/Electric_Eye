@@ -1,7 +1,8 @@
 // Miniaturas de la biblioteca de Objetos: cada objeto 3D dibujado una vez, pequeño, en WebP, para que la biblioteca no
 // tenga que montar un WebGL por fila. Sin texto: sirven igual en español y en inglés.
 //
-// Uso (con Electric Eye abierto en modo desarrollo — `npm run dev` — o con BASE apuntando a ese servidor):
+// Uso (si no hay un Electric Eye en modo desarrollo en BASE, el script arranca su propio Vite en un puerto libre y lo
+// cierra al acabar; tras añadir o cambiar una pieza del catálogo basta con `npm run miniaturas-objetos`):
 //   node scripts/miniaturas-objetos.mjs              → solo las que falten o estén desfasadas
 //   node scripts/miniaturas-objetos.mjs --todas      → rehace todas
 //   node scripts/miniaturas-objetos.mjs tanque f-16  → solo esas claves
@@ -21,7 +22,7 @@ import {chromium} from 'playwright-core';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(RAIZ, 'public', 'objetos', 'miniaturas');
 const INDICE = join(DIR, 'indice.json');
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5174';
+let BASE = process.env.BASE ?? 'http://127.0.0.1:5174';
 const [ANCHO, ALTO, CALIDAD] = [162, 108, 0.82];
 const args = process.argv.slice(2);
 const todas = args.includes('--todas');
@@ -46,6 +47,20 @@ const abrirNavegador = async () => {
   throw new Error(`No encontré Edge ni Chrome (${String(ultimo?.message ?? ultimo).split('\n')[0]})`);
 };
 
+// Sin servidor en BASE: uno propio (Vite en modo desarrollo, puerto libre), cerrado al terminar.
+let propio = null;
+const responde = async (u) => fetch(`${u}/render.html`, {signal: AbortSignal.timeout(3000)}).then((r) => r.ok, () => false);
+if (!(await responde(BASE))) {
+  const {createServer} = await import('vite');
+  propio = await createServer({root: RAIZ, logLevel: 'error', server: {host: '127.0.0.1', port: 7850, strictPort: false, hmr: false, watch: null}});
+  await propio.listen();
+  BASE = `http://127.0.0.1:${propio.httpServer.address().port}`;
+  console.log(`Sin Electric Eye en modo desarrollo: Vite propio en ${BASE}`);
+}
+const cerrar = async () => {
+  await nav?.close().catch(() => {});
+  await propio?.close();
+};
 const indice = existsSync(INDICE) ? JSON.parse(readFileSync(INDICE, 'utf8')) : {piezas: {}};
 indice.piezas ??= {};
 const nav = await abrirNavegador();
@@ -53,14 +68,23 @@ const pag = await nav.newPage({viewport: {width: 400, height: 300}});
 pag.on('pageerror', (e) => console.log(`  [página] ${String(e).slice(0, 200)}`));
 try {
   // Una página vacía del mismo servidor: los módulos se piden a Vite tal cual (sin abrir el editor entero).
-  await pag.goto(`${BASE}/render.html`, {waitUntil: 'domcontentloaded'});
-  await pag.evaluate(async () => {
-    window.__bib = await import('/src/objetos-biblioteca.ts');
-    window.__mini = await import('/src/miniatura-objeto.ts');
-  });
+  // Vite may still be transforming right after an edit (the first dynamic import then fails): up to 4 tries.
+  for (let intento = 1; ; intento++) {
+    try {
+      await pag.goto(`${BASE}/render.html`, {waitUntil: 'domcontentloaded'});
+      await pag.evaluate(async () => {
+        window.__bib = await import('/src/objetos-biblioteca.ts');
+        window.__mini = await import('/src/miniatura-objeto.ts');
+      });
+      break;
+    } catch (e) {
+      if (intento >= 4) throw e;
+      await new Promise((ok) => setTimeout(ok, 2000 * intento));
+    }
+  }
 } catch (e) {
   console.log(`No puedo cargar los módulos de ${BASE} (¿Electric Eye en modo desarrollo?): ${String(e.message).split('\n')[0]}`);
-  await nav.close();
+  await cerrar();
   process.exit(1);
 }
 const todasLas = await pag.evaluate(() => window.__bib.construirBiblioteca([]).filter((o) => o.vistas.d3).map((o) => ({clave: o.clave, ficha: JSON.stringify(o.pieza)})));
@@ -87,6 +111,6 @@ for (const o of pendientes) {
 // Fuera del índice las que ya no están en el catálogo (sus archivos se quedan: bórralos a mano si quieres).
 for (const k of Object.keys(indice.piezas)) if (!todasLas.some((o) => o.clave === k)) delete indice.piezas[k];
 guardarIndice();
-await nav.close();
+await cerrar();
 const total = Object.keys(indice.piezas).reduce((t, k) => t + (existsSync(join(DIR, `${k}.webp`)) ? statSync(join(DIR, `${k}.webp`)).size : 0), 0);
 console.log(`Hechas ${hechas} de ${pendientes.length} en ${Math.round((Date.now() - t0) / 1000)} s · ${Object.keys(indice.piezas).length} en el índice · ${(total / 1024).toFixed(0)} KB`);

@@ -35,6 +35,8 @@ const pasos = [
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
+  // Miniaturas de la biblioteca de Objetos: una por pieza 3D del catálogo, en el índice, llena (≥ 60 % del lado) y centrada.
+  ['Miniaturas de Objetos: todas y bien encuadradas', 'node', ['scripts/prueba-miniaturas-objetos.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
   // encontrable por su título ES y EN; búsquedas reales («ferrocarril», «railway», «1846», «iran» sin tilde).
   ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
