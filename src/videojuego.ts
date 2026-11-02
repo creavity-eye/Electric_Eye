@@ -443,7 +443,7 @@ export const radioPolvo = (edad: number, carga = false) => (0.08 + 0.2 * edad) *
  * cada bocanada vive VIDA_HUMO s delante de la primera fila. Edad (0..1) de la bocanada k, o null si no hay humo. */
 export const PERIODO_FUEGO = 3.2;
 export const VIDA_HUMO = 2.4;
-export const HUMO_POR_DESCARGA = 14;
+export const HUMO_POR_DESCARGA = 9;
 export const edadHumo = (t: number, k: number) => {
   const e = (t - (k % 5) * 0.06) % PERIODO_FUEGO; // la descarga corre por la fila en 0,25 s
   return e >= 0 && e <= VIDA_HUMO ? e / VIDA_HUMO : null;
@@ -457,13 +457,13 @@ export const edadHumoCanon = (t: number, k: number, semilla = 0) => {
   return e <= VIDA_HUMO ? e / VIDA_HUMO : null;
 };
 /** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
-export const radioHumo = (edad: number) => 0.03 + 0.11 * Math.sqrt(edad);
+export const radioHumo = (edad: number) => 0.025 + 0.08 * Math.sqrt(edad);
 /** Edad (0..1) de la bocanada k de n en el instante t: escalonadas para que siempre haya alguna naciendo. */
 export const edadPolvo = (t: number, k: number, n: number) => (((t / VIDA_POLVO) + k / Math.max(1, n)) % 1 + 1) % 1;
 
-/** Cámara de juego del choque: órbita baja (inclinación 70°) de `grados` alrededor de un centro entre t0 y t1.
+/** Cámara de juego del choque: órbita baja (inclinación 68°, el máximo del render) de `grados` alrededor de un centro entre t0 y t1.
  * Misma regla en servidor/videojuego.mjs (planos_de_camara, tipo orbita_choque); la prueba compara las dos copias. */
-export const INCLINACION_CHOQUE = 70;
+export const INCLINACION_CHOQUE = 68; // el editor y el render limitan a 68,3° (INCLINACION_MAXIMA, src/camara.ts)
 export const orbitaChoque = (centro: [number, number], zoom: number, t0: number, t1: number, rumbo0 = -30, grados = 60, pasos = 4,
   bajar = 0) =>
   Array.from({length: pasos + 1}, (_, k) => {
@@ -501,9 +501,16 @@ export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 
   // a lo ancho, más margen: el radio se mide entre centros de formación, no entre sus bordes.
   const vertical = ancho < alto;
   const arriba = vertical ? ((760 / 1920 - reservaArriba) * H) / (Math.cos((inclinacion * Math.PI) / 180) + 0.35) : Infinity;
-  const px = Math.min(ocupa * (vertical ? 0.88 : 1) * Math.min(W / 2, medioAlto), arriba);
+  // Margen lateral ≥ 6 %: al radio entre centros se suma media unidad (70 px × escala del formato, src/multitud.ts).
+  const mediaUnidad = 35 * (vertical ? 0.7 : 1);
+  const px = Math.max(20, Math.min(ocupa * Math.min(0.94 * W / 2, medioAlto) - mediaUnidad, arriba - mediaUnidad));
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
   return {bajar: vertical ? 70 : 0, centro: [r5(cx * 360 - 180), r5(lat)] as [number, number], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
 };
+
+/** Estilo videojuego en vertical (9:16): unidades y multitudes al 70 % de su tamaño en pantalla. Miden ~70 px de largo
+ * en cualquier formato y en un cuadro de 304 px de ancho de referencia una batalla llenaba el ancho (Azincourt tocaba
+ * los bordes). En 16:9 y cuadrado, 1. */
+export const escalaUnidadesJuego = (ancho: number, alto: number) => (ancho < alto * 0.8 ? 0.7 : 1);

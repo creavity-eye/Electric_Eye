@@ -65,7 +65,7 @@ ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.
   ok(JSON.stringify(srv.encuadreChoque(AZ, 1080, 1920)) === JSON.stringify(v.encuadreChoque(AZ, 1080, 1920))
     && JSON.stringify(srv.orbitaChoque([2, 50], 12, 1, 6)) === JSON.stringify(v.orbitaChoque([2, 50], 12, 1, 6)), 'órbita del choque: servidor y editor no coinciden');
   const e9 = v.encuadreChoque(AZ, 1080, 1920), e16 = v.encuadreChoque(AZ, 1920, 1080);
-  ok(v.encuadreChoque(AZ, 1080, 1920, 0.85, 70, 0.36).zoom < e9.zoom, 'el encuadre 9:16 no reserva la zona del panel de cifras');
+  ok(v.encuadreChoque(AZ, 1080, 1920, 0.85, 68, 0.36).zoom < e9.zoom, 'el encuadre 9:16 no reserva la zona del panel de cifras');
   ok(e9.zoom < e16.zoom && e9.zoom < 13.2, 'el encuadre del choque no se abre en 9:16');
   const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const ctx9 = {ancho: 1080, alto: 1920, vertical: true, anchoRef: (540 * 1080) / 1920, atlas: false, resolverLugar: () => ({centro: [2.14, 50.46], zoom: 11})};
@@ -74,7 +74,7 @@ ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.
     const [cx, cy] = merc(e9.centro), a = (k.rumbo * Math.PI) / 180; // pivote de la órbita (el centro de la toma sube para bajar el choque)
     return AZ.every((q) => { const [x, y] = merc(q); return Math.abs(((x - cx) * Math.cos(a) - (y - cy) * Math.sin(a)) * 512 * 2 ** k.zoom) <= ctx9.anchoRef / 2; });
   });
-  ok(m.kfs.length >= 3 && caben && m.kfs.every((k) => k.inclinacion === 70 && k.plano === 'orbita_choque') && m.exentos.length === 1,
+  ok(m.kfs.length >= 3 && caben && m.kfs.every((k) => k.inclinacion === 68 && k.plano === 'orbita_choque') && m.exentos.length === 1,
     'orbita_choque en 9:16 deja algún bando fuera del ancho o no es una órbita baja');
   ok(e9.bajar > 0 && e16.bajar === 0 && m.kfs.every((k) => k.centro[0] !== e9.centro[0] || k.centro[1] !== e9.centro[1]), 'en 9:16 el choque no baja por debajo del panel de cifras');
   ok(m.notas.some((n) => /^orbita_choque en 15 s: zoom/.test(n)), 'orbita_choque no explica el zoom elegido');
@@ -409,11 +409,14 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   ok(v.esArtilleria('canon-de-campana') && !v.esArtilleria('mosqueteros') && v.edadHumoCanon(0.2, 0) != null
     && v.edadHumoCanon(v.VIDA_HUMO + 0.5, 0) === null && /esArtilleria\(d\.modelo\)/.test(leer('src/multitud.ts')), 'la artillería de época no echa humo por la boca');
   ok(/pivote\.visible = \(d\.vida \?\? 1\) < 0\.999/.test(m3d), 'la barra de vida sale también con la vida llena (ruido en el choque)');
+  ok(v.escalaUnidadesJuego(1080, 1920) < 0.8 && v.escalaUnidadesJuego(1920, 1080) === 1 && v.escalaUnidadesJuego(1080, 1080) === 1
+    && /escalaUnidadesJuego\(caja\.clientWidth, caja\.clientHeight\)/.test(m3d) && /\* formato\) \/ mundo/.test(leer('src/multitud.ts')),
+    'en 9:16 las unidades y multitudes del estilo videojuego no se reducen (la batalla toca los bordes)');
   ok(/f\.kit === 'fusil' && f\.objetivo/.test(leer('src/multitud.ts')), 'la fusilería no echa humo de pólvora');
   const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
   ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');
   const orb = v.orbitaChoque([2, 50], 13, 15, 20);
-  ok(orb.length === 5 && orb.every((k) => k.inclinacion === 70) && orb[4].rumbo - orb[0].rumbo === 60 && orb[4].t === 20, 'órbita baja del choque');
+  ok(orb.length === 5 && orb.every((k) => k.inclinacion === 68) && orb[4].rumbo - orb[0].rumbo === 60 && orb[4].t === 20, 'órbita baja del choque');
   const mt = leer('src/multitud.ts'), cp = leer('src/capas.ts');
   ok(/InstancedMesh/.test(mt) && /userData\.propio = true/.test(mt), 'la multitud no es instanciada o comparte materiales (regla 22)');
   ok(/fijarMultitud\(map, p\.estilo === 'videojuego', modelos, t\)/.test(cp), 'capas.ts no conecta la multitud al estilo videojuego');

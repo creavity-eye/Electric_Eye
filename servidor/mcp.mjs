@@ -1421,7 +1421,7 @@ servidor.registerTool('planos_de_camara', {
     'direccion en grados del mapa), seguir_ruta (acompaña la punta de una ruta: misma desde y duración que su trazo), ' +
     'seguir_vehiculo (cámara de seguimiento de un lanzamiento: objetivo "starship" o "propulsor", a su altitud; zoom ' +
     '11,5–12,5, giro °/s; sin lugar: el centro lo pone el vehículo; para la separación y el reingreso), ' +
-    'orbita_choque (cámara de juego del choque, para el estilo videojuego; en inglés «clash orbit»: órbita baja a 70° de ' +
+    'orbita_choque (cámara de juego del choque, para el estilo videojuego; en inglés «clash orbit»: órbita baja a 68° (el máximo del render) de ' +
     'grados, 60 por defecto, alrededor de las formaciones que chocan; con sujeto, puntos o lugares el centro y el zoom salen de ' +
     'su extensión y del formato, de modo que en 9:16 los dos bandos quedan dentro en todo el giro; o lugar/centro y zoom). ' +
     'Campos: tipo, desde (s), duracion (s, 5 por defecto), lugar o centro, zoom, rumbo (±60°), inclinacion, encadenar; ' +

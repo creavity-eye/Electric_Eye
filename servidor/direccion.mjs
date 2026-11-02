@@ -179,7 +179,7 @@ export const generarPlano = (pl, ctx) => {
   let d = Math.max(0.5, pl.duracion ?? C.duracionPlano);
   const lugar = (q) => ctx.resolverLugar(q);
   if (pl.tipo === 'orbita_choque') {
-    // Cámara de juego del choque (estilo videojuego): órbita baja a 70° alrededor de las formaciones que chocan. Con
+    // Cámara de juego del choque (estilo videojuego): órbita baja a 68° alrededor de las formaciones que chocan. Con
     // sujeto/puntos/lugares, centro y zoom salen de su extensión y del aspecto (en 9:16 caben los dos bandos en
     // cualquier rumbo de la órbita); si no, lugar o centro y zoom (12 por defecto).
     const pts = (pl.sujeto ?? pl.puntos ?? pl.lugares ?? []).map((q) => (Array.isArray(q) ? q : lugar(q).centro));

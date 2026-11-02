@@ -15,7 +15,7 @@ export const camaraEstrategia = (tomas) => tomas.map((k) => {
 export const tomasDeEstilo = (p, kfs) => (p.estilo === 'videojuego' ? camaraEstrategia(kfs) : kfs);
 
 // Órbita baja del choque (cámara de juego): copia de src/videojuego.ts (orbitaChoque, encuadreChoque); la prueba compara.
-export const INCLINACION_CHOQUE = 70;
+export const INCLINACION_CHOQUE = 68; // el editor y el render limitan a 68,3° (INCLINACION_MAXIMA, src/camara.ts)
 export const orbitaChoque = (centro, zoom, t0, t1, rumbo0 = -30, grados = 60, pasos = 4, bajar = 0) =>
   Array.from({length: pasos + 1}, (_, k) => {
     const z = zoom + (0.4 * k) / pasos, rumbo = rumbo0 + (grados * k) / pasos;
@@ -41,7 +41,9 @@ export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, 
   // a lo ancho, más margen: el radio se mide entre centros de formación, no entre sus bordes.
   const vertical = ancho < alto;
   const arriba = vertical ? ((760 / 1920 - reservaArriba) * H) / (Math.cos((inclinacion * Math.PI) / 180) + 0.35) : Infinity;
-  const px = Math.min(ocupa * (vertical ? 0.88 : 1) * Math.min(W / 2, medioAlto), arriba);
+  // Margen lateral ≥ 6 %: al radio entre centros se suma media unidad (70 px × escala del formato, src/multitud.ts).
+  const mediaUnidad = 35 * (vertical ? 0.7 : 1);
+  const px = Math.max(20, Math.min(ocupa * Math.min(0.94 * W / 2, medioAlto) - mediaUnidad, arriba - mediaUnidad));
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v) => Math.round(v * 1e5) / 1e5;

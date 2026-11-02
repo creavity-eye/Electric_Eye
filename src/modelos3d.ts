@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -1282,7 +1282,10 @@ class Capa3d implements CustomLayerInterface {
     const hayBuques = visibles.some((d) => esNaval(d.modelo));
     // En planos generales (zoom de referencia < 5) las unidades encogen hasta el 55 % a z 3: con 70 px fijos, un mercante
     // salía más grande que Gabón en un plano de África entera y montaba sobre la costa.
-    const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)));
+    const caja = this.map.getContainer();
+    // Estilo videojuego en 9:16: unidades al 70 % (como sus multitudes, src/multitud.ts) para que la batalla quepa.
+    const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)))
+      * (this.aspecto === 'videojuego' ? escalaUnidadesJuego(caja.clientWidth, caja.clientHeight) : 1);
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
