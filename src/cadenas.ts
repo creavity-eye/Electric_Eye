@@ -120,9 +120,10 @@ export const iniciarCadenas = (o: Opciones) => {
         chip.style.setProperty('--c', et.color);
         etapas.append(chip);
       }
-      const datos = crear('p', 'gal-tenue cad-datos',
-        T(`${v.nodos.length} eslabones · ${paises.size} países · ${v.flujos.length} flujos · ${fuentesDe(c).length} fuentes`,
-          `${v.nodos.length} links · ${paises.size} countries · ${v.flujos.length} flows · ${fuentesDe(c).length} sources`));
+      const n = (k: number, es1: string, esN: string, en1: string, enN: string) => `${k} ${en() ? (k === 1 ? en1 : enN) : (k === 1 ? es1 : esN)}`;
+      const datos = crear('p', 'gal-tenue cad-datos', [n(v.nodos.length, 'eslabón', 'eslabones', 'link', 'links'),
+        n(paises.size, 'país', 'países', 'country', 'countries'), n(v.flujos.length, 'flujo', 'flujos', 'flow', 'flows'),
+        n(fuentesDe(c).length, 'fuente', 'fuentes', 'source', 'sources')].join(' · '));
       const acc = crear('div', 'gal-acciones');
       const bAbrir = boton(T('Abrir en el editor', 'Open in editor'), 'primario', T('Monta la cadena en el editor', 'Builds the chain in the editor'));
       bAbrir.dataset.abrir = c.id;

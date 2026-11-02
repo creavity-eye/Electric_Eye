@@ -5,8 +5,8 @@
   "en": "The Optimus supply chain"
  },
  "subtitulo": {
-  "es": "Según Tesla",
-  "en": "As reported by Tesla"
+  "es": "Estimado: pocos datos públicos · según Tesla",
+  "en": "Estimate: little public data · as reported by Tesla"
  },
  "tema": "cadenas",
  "era": {
@@ -153,5 +153,6 @@
    "es": "Según Tesla, 3T 2026",
    "en": "Per Tesla, Q3 2026"
   }
- }
+ },
+ "precision": "estimado"
 }

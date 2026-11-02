@@ -115,6 +115,7 @@ for (const id of ['microsoft', 'starship', 'tesla', 'optimus']) {
     if (!x.url.startsWith('https://www.sec.gov/Archives/edgar/data/1318605/')) fallos.push(`optimus: fuente que no es de Tesla (${x.url})`);
   }
 }
+{ const o = cadenas.find((x) => x.id === 'optimus'); if (o && (o.precision !== 'estimado' || !/Estimado/.test(o.subtitulo.es) || !/Estimate/.test(o.subtitulo.en))) fallos.push('optimus: no está marcada «estimado»'); }
 if (!/^  cohete: \(c\) =>/m.test(readFileSync('src/capas.ts', 'utf8'))) fallos.push('el cohete no tiene pictograma');
 // Revisor del proyecto (servidor/mcp.mjs, revisarProyecto): los proyectos de cadena salen sin avisos (lectura, vida por
 // guion, piezas en cuadro, reel), igual que la galería.
