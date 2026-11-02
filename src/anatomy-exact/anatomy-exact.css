@@ -38,3 +38,6 @@
 .ax-wait { display: flex; align-items: center; justify-content: center; }
 /* Objects dashboard «Aislar conjunto»: only the chosen assembly stays visible. */
 .ax-stage[data-aislar][data-focus] .it:not([data-on]) { opacity: 0; }
+/* Objects dashboard «Rayos X» on the illustration: every part is drawn whole (later parts only paint over earlier ones),
+   so making the fills almost clear shows the line-work of the parts behind, as the 3D view's ghost material does. */
+.ax-stage[data-rayos] .it .iso-fill, .ax-stage[data-rayos] .it .iso-shade, .ax-stage[data-rayos] .it .iso-top { fill-opacity: .1; stroke-opacity: .1; }

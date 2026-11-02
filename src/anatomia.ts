@@ -16,7 +16,7 @@ import {FERROCARRILES_HISTORICOS} from './ferrocarriles-historicos';
 import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import type {Proyecto} from './proyecto';
 import type {FiguraExacta} from './anatomy-exact/vista';
-import {descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
+import {crearAvance, descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
 
 type Vista = '3d' | 'exacta' | 'kit';
 const en = () => idiomaActual() === 'en';
@@ -426,10 +426,18 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     }
 
     // Action bar, always in this order. What a view cannot do stays visible, disabled, with the reason as tooltip.
+    // What a view cannot do: the reason is the tooltip and, on click or Enter, a visible line under the bar (nothing hidden).
+    const avisoMotivo = el('div', 'od-motivo');
+    avisoMotivo.setAttribute('role', 'status');
+    pie.append(avisoMotivo);
     const motivo = (b: HTMLElement, por: string) => {
       b.setAttribute('aria-disabled', 'true');
       b.title = por;
       b.classList.add('od-no');
+      if (!b.dataset.motivo) b.addEventListener('click', () => {
+        if (b.getAttribute('aria-disabled') === 'true') avisoMotivo.textContent = b.title;
+      });
+      b.dataset.motivo = '1';
     };
     const boton = (texto: string, cls = '') => {
       const b = el('button', `od-btn ${cls}`.trim(), texto);
@@ -442,7 +450,6 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       return g;
     };
     const soloKit = L('The kit figure takes itself apart: hover it or use its own keys.', 'La figura del kit se despieza sola: pasa el ratón o usa sus teclas.');
-    const solo3d = L('Only in the 3D view', 'Solo en la vista 3D');
     let despiece: HTMLElement[];
     let rayos: HTMLElement;
     let estilo: HTMLElement;
@@ -468,7 +475,16 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         });
       despiece = [aEx];
       rayos = boton(L('X-ray', 'Rayos X'));
-      motivo(rayos, solo3d);
+      if (vista === 'kit') motivo(rayos, L('The kit figure has no X-ray: switch to «3D» or «Illustration».', 'La figura del kit no tiene rayos X: cambia a «3D» o a «Ilustración».'));
+      else {
+        rayos.setAttribute('aria-pressed', String(!!(figura as FiguraExacta | null)?.conRayos()));
+        rayos.title = L('See through: every part is drawn whole, so clear fills show the parts behind', 'Ver a través: cada pieza está dibujada entera, así que con los rellenos transparentes se ven las de detrás');
+        rayos.addEventListener('click', () => {
+          if (!figura || grabEx) return;
+          figura.rayos(!figura.conRayos());
+          rayos.setAttribute('aria-pressed', String(figura.conRayos()));
+        });
+      }
       const sEst = el('select', 'od-sel');
       sEst.setAttribute('aria-label', L('Style', 'Estilo'));
       sEst.title = L('Style', 'Estilo');
@@ -499,10 +515,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         sFor.value = formatoEx;
         sFor.title = L('Video format', 'Formato del vídeo');
         const nombreVideo = () => `illustration-${(objeto()?.exacta ?? sel).replace(/[^\w.-]+/g, '-')}-${formatoEx}.webm`;
-        const progreso = el('div', 'obj-progreso');
-        progreso.hidden = true;
-        const barraP = el('span');
-        progreso.append(barraP);
+        const avance = crearAvance();
+        const progreso = avance.progreso;
+        const esEs = () => L('en', 'es') === 'es';
         const estado = el('div', 'obj-estado');
         estado.setAttribute('role', 'status');
         const destino = () => (estado.textContent = L(`Saved to your Downloads folder as ${nombreVideo()}`, `Se guarda en tu carpeta de Descargas como ${nombreVideo()}`));
@@ -515,7 +530,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
         grabar.title = L('Records assembled → apart → each assembly → reassembled (10 s) as WebM: 1920×1080 in 16:9, 1080×1920 in 9:16',
           'Graba montada → despiece → cada conjunto → montada (10 s) en WebM: 1920×1080 en 16:9, 1080×1920 en 9:16');
         const bloquear = (si: boolean) => {
-          for (const b of [sFor, aEx]) if (b) (b as HTMLButtonElement | HTMLSelectElement).disabled = si;
+          for (const b of [sFor, aEx, rayos as HTMLButtonElement]) if (b) (b as HTMLButtonElement | HTMLSelectElement).disabled = si;
           for (const b of capa.querySelectorAll<HTMLButtonElement>('.od-conj, .od-vistas button')) b.disabled = si;
           ais.disabled = si;
         };
@@ -527,20 +542,21 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
           if (!figura) return;
           const [W, H] = TAM_FORMATO[formatoEx];
           const lienzo = Object.assign(document.createElement('canvas'), {width: W, height: H});
-          const ctx = lienzo.getContext('2d')!;
+          // CPU canvas: the frame is pasted from bitmaps, then read back by the encoder; on the GPU each frame waited for a
+          // round trip to the GPU process (~3 s per frame with a software GPU).
+          const ctx = lienzo.getContext('2d', {willReadFrequently: true})!;
           const g = figura.grabador(W, H);
           const nombre = nombreVideo();
-          const cancelarTxt = (s: number) => L(`■ Cancel (${s} s)`, `■ Cancelar (${s} s)`);
-          grabar.textContent = cancelarTxt(10);
+          const cancelarTxt = (p: number) => L(`■ Cancel · ${p} %`, `■ Cancelar · ${p} %`);
+          grabar.textContent = cancelarTxt(0);
           grabar.title = L('Stop and discard this recording', 'Detiene y descarta esta grabación');
           grabar.classList.add('grabando');
           grabar.setAttribute('aria-busy', 'true');
-          progreso.hidden = false;
-          barraP.style.width = '0%';
+          avance.empezar(300, esEs());
           estado.textContent = L(`Recording ${W}×${H} → ${nombre}`, `Grabando ${W}×${H} → ${nombre}`);
           const rec = grabarLienzo(lienzo, 10, 30, (s) => g.dibujar(ctx, s), (f) => {
-            barraP.style.width = `${f * 100}%`;
-            grabar.textContent = cancelarTxt(Math.ceil(10 * (1 - f)));
+            avance.pintar(f, 300, esEs());
+            grabar.textContent = cancelarTxt(Math.floor(f * 100));
           });
           grabEx = rec;
           bloquear(true);
@@ -548,7 +564,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
             grabEx = null;
             g.terminar();
             bloquear(false);
-            progreso.hidden = true;
+            avance.ocultar();
             grabar.classList.remove('grabando');
             grabar.removeAttribute('aria-busy');
             grabar.textContent = L('● Record video', '● Grabar vídeo');
@@ -586,16 +602,25 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       ais.title = L('Show only the chosen assembly', 'Muestra solo el conjunto elegido');
       if (vista === 'kit') motivo(ais, soloKit);
       else if (!elegido) motivo(ais, L('Choose an assembly in the list first', 'Elige antes un conjunto de la lista'));
+      if (vista === 'exacta') rayos.setAttribute('aria-pressed', String(!!figura?.conRayos()));
       if (aEx && vista === 'exacta') {
         const on = !!figura?.apart();
         aEx.textContent = on ? L('Reassemble', 'Montar') : L('Take apart', 'Despiezar');
         aEx.setAttribute('aria-pressed', String(on));
-        if (!figura) motivo(aEx, L('Drawing the figure…', 'Dibujando la figura…'));
-        else {
-          aEx.removeAttribute('aria-disabled');
-          aEx.classList.remove('od-no');
-          aEx.title = '';
+        // Until the figure is drawn, take apart, X-ray and record say why they wait (a click shows the reason).
+        const esperando = L('Wait: the figure is still being drawn', 'Espera: la figura aún se está dibujando');
+        for (const b of [aEx, rayos, grabar]) {
+          if (!figura) {
+            if (b.dataset.tit === undefined) b.dataset.tit = b.title;
+            motivo(b, esperando);
+          } else if (b.dataset.tit !== undefined) {
+            b.removeAttribute('aria-disabled');
+            b.classList.remove('od-no');
+            b.title = b.dataset.tit;
+            delete b.dataset.tit;
+          }
         }
+        if (figura && avisoMotivo.textContent === esperando) avisoMotivo.textContent = '';
       }
     };
     refrescarBarra();

@@ -53,9 +53,12 @@
 .obj-barra .obj-pk-item:hover { background: var(--hover); }
 .obj-barra .obj-pk-item[aria-current="true"] { border-color: var(--ana-sel); font-weight: 600; }
 /* Recording feedback */
-.obj-progreso { height: 4px; border-radius: 2px; background: var(--ana-linea); overflow: hidden; }
+.obj-progreso { display: flex; flex-direction: column; gap: 4px; }
 .obj-progreso[hidden] { display: none; }
-.obj-progreso span { display: block; height: 100%; width: 0; background: #c62a2f; }
+.obj-barra { height: 6px; border-radius: 3px; background: var(--ana-linea); overflow: hidden; }
+.obj-barra span { display: block; height: 100%; width: 0; background: #c62a2f; transition: width 120ms linear; }
+.obj-eta { font-size: 13px; color: var(--ana-texto, inherit); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .obj-barra span { transition: none; } }
 .obj-estado { font-size: 12px; color: var(--ana-tenue); min-height: 1.4em; }
 .obj-conjuntos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .obj-conjuntos .obj-etiqueta { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ana-tenue); margin-right: 4px; }
@@ -228,3 +231,5 @@
 .od-leyenda .od-ins { margin-right: 2px; }
 /* The slider keeps its name for screen readers; on screen it sits right after «Despiezar», which says what it does. */
 .od-acciones .obj-desliz > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.od-motivo { font-size: 13px; color: var(--ana-tenue); }
+.od-motivo:empty { display: none; }

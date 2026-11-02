@@ -102,3 +102,51 @@ export const dibujarTarjeta = (ctx: CanvasRenderingContext2D, w: number, h: numb
   }
   ctx.restore();
 };
+
+/**
+ * Honest time left of a recording, from its real pace so far: `f` (0…1) done after `ms` milliseconds. Nothing is
+ * promised before 3 % (or 2 s) of work: the first frames include loading the encoder and are not representative.
+ */
+export const tiempoRestante = (f: number, ms: number, es: boolean): string => {
+  if (f < 0.03 || ms < 2000) return es ? 'calculando el tiempo…' : 'estimating time…';
+  const s = Math.max(1, Math.round((ms / f) * (1 - f) / 1000));
+  const t = s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+  return es ? `quedan ≈ ${t}` : `≈ ${t} left`;
+};
+
+/**
+ * Progress of a recording, shared by the 3D viewer and the illustration: a bar (role progressbar, with its value as
+ * text for screen readers) and, under it, a visible line «45 % · frame 135 of 300 · ≈ 1 min 20 s left».
+ */
+export const crearAvance = () => {
+  const progreso = document.createElement('div');
+  progreso.className = 'obj-progreso';
+  progreso.hidden = true;
+  progreso.setAttribute('role', 'progressbar');
+  progreso.setAttribute('aria-valuemin', '0');
+  progreso.setAttribute('aria-valuemax', '100');
+  const pista = document.createElement('div');
+  pista.className = 'obj-barra';
+  const barra = document.createElement('span');
+  pista.append(barra);
+  const eta = document.createElement('div');
+  eta.className = 'obj-eta';
+  progreso.append(pista, eta);
+  let t0 = 0;
+  const pintar = (f: number, total: number, es: boolean) => {
+    const pct = Math.floor(f * 100);
+    const resto = tiempoRestante(f, performance.now() - t0, es);
+    barra.style.width = `${f * 100}%`;
+    const txt = `${pct} % · ${es ? 'fotograma' : 'frame'} ${Math.round(f * total)} ${es ? 'de' : 'of'} ${total} · ${resto}`;
+    eta.textContent = txt;
+    progreso.setAttribute('aria-valuenow', String(pct));
+    progreso.setAttribute('aria-valuetext', txt);
+    progreso.setAttribute('aria-label', es ? 'Avance de la grabación' : 'Recording progress');
+  };
+  const empezar = (total: number, es: boolean) => {
+    t0 = performance.now();
+    progreso.hidden = false;
+    pintar(0, total, es);
+  };
+  return {progreso, pintar, empezar, ocultar: () => (progreso.hidden = true)};
+};
