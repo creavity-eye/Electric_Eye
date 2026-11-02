@@ -29,6 +29,9 @@ export type EntradaCatalogo = {
   notas?: string;
   /** En inglés (encargo F, parte 3): lo que el editor enseña con la interfaz en inglés. */
   nombre_en?: string;
+  /** Nombre corto para leyendas compactas (Ferrocarriles 1800–2000): «Canadá», «Resto del mundo». */
+  corto?: string;
+  corto_en?: string;
   fuente_en?: string;
   licencia_en?: string;
   notas_en?: string;
@@ -925,6 +928,8 @@ export type Leyenda = {
   filas: FilaLeyenda[];
   /** Mapa de calor: barra de degradado de la rampa, de lo bajo a lo alto. */
   degradado?: {colores: string[]; bajo: string; alto: string};
+  /** Grupo con año (Ferrocarriles): fila corta (solo el nombre); se pintan juntas en una rejilla compacta (overlay.ts). */
+  compacta?: {grupo: string; nota: string};
 };
 /**
  * Leyenda de una capa de áreas por clases (temperatura, lluvia, densidad…): color y texto de cada clase, de mayor a
@@ -960,9 +965,10 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
         ? {tipo: 'circulo', color: tintaDe(e, c, 'puntos', p), radio: 4, texto: `${nom} · ${fuente}${en ? ' · year of first BBN map' : ' · año del primer mapa de BBN'}`}
         : {tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta, ancho: 2.8, texto: `${nom} · ${fuente}${en ? ' · schematic route' : ' · trazado esquemático'}`}]};
     }
-    return {titulo: tituloG, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
-      // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
-      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').replace(/:\s*(líneas|lines)$/, '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
+    // Leyenda compacta: solo el nombre corto (catálogo «corto»); las fuentes y licencias van a la línea de créditos.
+    const corto = (en ? c.corto_en ?? c.corto : c.corto) ?? titulo.replace(/:.*$/, '').trim();
+    return {titulo: ga.titulo(anio, en), compacta: {grupo: ga.id, nota: en ? 'dashed: line-level date, current route' : 'discontinuo: fecha por línea, trazado actual'},
+      filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta, ancho: 2.8, texto: corto}]};
   }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
@@ -1173,6 +1179,10 @@ const SOLO_LINEAS = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiL
 /** Ancho por zoom (×0,6 a z2, ×1 a z5, ×1,7 a z9): las líneas engordan algo al acercarse, sin pasarse. */
 const porZoom = (base: ExpressionSpecification | number): ExpressionSpecification =>
   ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.6, base], 5, base, 9, ['*', 1.7, base]] as ExpressionSpecification;
+/** Grupos con año (ferrocarriles, Internet) en vista mundial: más grueso a zoom bajo, para que una línea suelta de China,
+ * Australia o Turquía se vea a zoom 1–2 (con porZoom se quedaba en 0,6 × y el guion crema la tapaba). */
+const porZoomMundo = (base: number): ExpressionSpecification =>
+  ['interpolate', ['linear'], ['zoom'], 0.5, base * 1.5, 2, base * 1.2, 5, base, 9, base * 1.7] as ExpressionSpecification;
 
 type Registro = {forma: FormaCapa; capas: string[]};
 const registros = new WeakMap<MapLibre, Map<string, Registro>>();
@@ -1578,7 +1588,9 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         const via = (c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual') && !flujo;
         const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
-        const ancho = porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
+        // Solo las capas «abiertas» (pocas líneas sueltas por país); las redes densas (EE. UU., Canadá) se harían una mancha.
+        const conAnio = Boolean(GRUPOS_ANIO[c.grupo]) && !flujo && c.trazo === 'discontinuo';
+        const ancho = conAnio ? porZoomMundo(g * 0.8) : porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
         // Trazo que crece desde el inicio de cada línea, con el borde de avance difuminado.
         const p1 = Math.min(1, prog);
         // Flujos sobre el mar: tinta crema clara si no se pide color (el azul marino no se leía sobre el verdiazul).
@@ -1615,7 +1627,8 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         if (discontinuo) {
           if (map.getLayer(`${src}-guion`) && map.getLayer(`${src}-guion`)!.minzoom !== 0) map.setLayerZoomRange(`${src}-guion`, 0, 24);
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
-          pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.9));
+          // Guion crema más fino que la línea: el color de la capa se sigue leyendo a todo zoom.
+          pintar(map, `${src}-guion`, 'line-width', conAnio ? porZoomMundo(g * 0.3) : porZoom(g * 0.9));
           pintar(map, `${src}-guion`, 'line-dasharray', [1.6, 1.4]);
           pintar(map, `${src}-guion`, 'line-opacity', P != null ? ['*', op, ['coalesce', ['feature-state', 'on'], 1]] : op * p1 * p1);
         }

@@ -381,3 +381,8 @@ borrada (HTTP 410) → camino más corto (152 km) entre Estación Mendoza (Q1841
 - Gran Bretaña tras 1851: 40 líneas por línea entera (1835–1894); tramo a tramo sigue siendo imposible sin CAMPOP.
 - Fuentes no accesibles desde el entorno: Wikipedia (HTTP 429 / DNS bloqueado en fr.wikipedia), Overpass principal (sin
   conexión; se usó el espejo maps.mail.ru, con muchos 504). Las fechas de Saint-Étienne–Lyon y la LGV se leyeron a través del buscador.
+
+Revisión visual (02-11-2026, 24 fotogramas 1835/1846/1860/1900/1950/2026 × ES/EN × 16:9/9:16, `scripts/ferrocarriles/capturar-anios.mjs`):
+leyenda compacta del grupo (solo nombre corto, catálogo `corto`/`corto_en`, en 1–3 columnas, ≈ 5 % del cuadro; fuentes y licencias
+solo en la línea de créditos), capas «abiertas» más gruesas a zoom mundial (`porZoomMundo`) y sin los puntos amarillos de las
+ciudades de hoy (plantilla del atlas): «Añadir las capas» del grupo apaga Estilo → Ciudades.
