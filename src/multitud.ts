@@ -12,7 +12,7 @@ import {piezaPorClave} from './catalogo3d';
 import {desfaseZoom} from './camara';
 import type {Modelo3d} from './modelos3d';
 import {tamanoDe} from './modelos3d';
-import {arcoFlecha, cupoMultitud, edadHumo, edadPolvo, HUMO_POR_DESCARGA, radioHumo, radioPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
+import {arcoFlecha, cupoMultitud, edadHumo, edadHumoCanon, esArtilleria, edadPolvo, HUMO_POR_DESCARGA, radioHumo, radioPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
   planMultitud, POLVO_POR_FORMACION, poseMultitud, type EstadoMultitud, type KitMultitud, type PlanMultitud} from './videojuego';
 
 /** Por debajo de este zoom no hay multitud (a escala de región las figuras serían polvo de píxeles). */
@@ -122,7 +122,7 @@ class CapaMultitud implements CustomLayerInterface {
     this.flechas = instanciada(unir([new THREE.CylinderGeometry(0.03, 0.03, 2.4, 3),
       new THREE.ConeGeometry(0.08, 0.3, 4).translate(0, 1.35, 0)], [[0.25, 0.18, 0.1], [0.2, 0.2, 0.22]]), MAX_FLECHAS);
     // Polvo y humo comparten malla: material blanco y el color va por instancia (tierra para el polvo, gris para el humo).
-    const mp = new THREE.MeshLambertMaterial({color: '#FFFFFF', transparent: true, opacity: 0.42, depthWrite: false, flatShading: true});
+    const mp = new THREE.MeshLambertMaterial({color: '#FFFFFF', transparent: true, opacity: 0.55, depthWrite: false, flatShading: true});
     mp.userData.propio = true;
     this.polvo = instanciada(new THREE.IcosahedronGeometry(1, 0), MAX_POLVO, mp);
   }
@@ -262,6 +262,35 @@ class CapaMultitud implements CustomLayerInterface {
           this.polvo.setColorAt(np++, col.setScalar(0.93 - edad * 0.12));
         }
       }
+    }
+    // Artillería de época: humo en la boca al disparar contra la formación enemiga más cercana (a tiro: 12 largos).
+    {
+      const mundo = 512 * Math.pow(2, this.map.getZoom());
+      this.datos.forEach((d, i) => {
+        if (d.op < 0.5 || !esArtilleria(d.modelo)) return;
+        const cota = this.map.getTerrain() ? this.map.queryTerrainElevation({lng: d.en[0], lat: d.en[1]}) ?? 0 : 0;
+        const o = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, cota);
+        const largo = (70 * d.tam * tamanoDe(d.modelo)) / mundo;
+        const col0 = new THREE.Color(d.color);
+        let mejor: Formacion | null = null, dmin = Infinity;
+        for (const g of forms) {
+          if (g.color.equals(col0)) continue;
+          const dd = Math.hypot(g.o.x - o.x, g.o.y - o.y);
+          if (dd < dmin) { dmin = dd; mejor = g; }
+        }
+        if (!mejor || dmin > 12 * Math.max(largo, mejor.largo)) return;
+        const rx = (mejor.o.x - o.x) / dmin, ry = -(mejor.o.y - o.y) / dmin;
+        for (let k = 0; k < 6 && np < MAX_POLVO; k++) {
+          const edad = edadHumoCanon(t, k, i);
+          if (edad == null) continue;
+          const avance = largo * (0.55 + edad * (0.5 + 0.15 * k));
+          const lado = Math.sin(k * 2.7) * largo * 0.15 * edad;
+          p.set(o.x - origen.x + rx * avance - ry * lado, -(o.y - origen.y) + ry * avance + rx * lado, o.z - origen.z + largo * (0.08 + edad * 0.25));
+          s.setScalar(largo * (0.1 + 0.3 * Math.sqrt(edad)));
+          this.polvo.setMatrixAt(np, m.compose(p, q.identity(), s));
+          this.polvo.setColorAt(np++, col.setScalar(0.95 - edad * 0.15));
+        }
+      });
     }
     const fin = (im: THREE.InstancedMesh, n: number) => {
       im.count = n;

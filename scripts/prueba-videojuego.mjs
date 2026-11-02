@@ -65,6 +65,7 @@ ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.
   ok(JSON.stringify(srv.encuadreChoque(AZ, 1080, 1920)) === JSON.stringify(v.encuadreChoque(AZ, 1080, 1920))
     && JSON.stringify(srv.orbitaChoque([2, 50], 12, 1, 6)) === JSON.stringify(v.orbitaChoque([2, 50], 12, 1, 6)), 'órbita del choque: servidor y editor no coinciden');
   const e9 = v.encuadreChoque(AZ, 1080, 1920), e16 = v.encuadreChoque(AZ, 1920, 1080);
+  ok(v.encuadreChoque(AZ, 1080, 1920, 0.85, 70, 0.35).zoom < e9.zoom, 'el encuadre 9:16 no reserva la zona del panel de cifras');
   ok(e9.zoom < e16.zoom && e9.zoom < 13.2, 'el encuadre del choque no se abre en 9:16');
   const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const ctx9 = {ancho: 1080, alto: 1920, vertical: true, anchoRef: (540 * 1080) / 1920, atlas: false, resolverLugar: () => ({centro: [2.14, 50.46], zoom: 11})};
@@ -400,10 +401,13 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   const a0 = v.arcoFlecha(0, 10, 3), a5 = v.arcoFlecha(0.5, 10, 3), a1 = v.arcoFlecha(1, 10, 3);
   ok(a0.alto === 0 && Math.abs(a5.alto - 3) < 1e-9 && Math.abs(a1.alto) < 1e-9 && a0.angulo > 0 && a1.angulo < 0 && Math.abs(a5.angulo) < 1e-9, 'el arco de la flecha no es una parábola');
   ok(v.POLVO_POR_FORMACION.quieta === 0 && v.POLVO_POR_FORMACION.carga > v.POLVO_POR_FORMACION.marcha, 'polvo: nada quieta, más en carga');
-  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.25 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
+  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.3 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
   ok(v.edadHumo(0.1, 0) != null && v.edadHumo(v.VIDA_HUMO + 0.3, 0) === null && v.edadHumo(v.PERIODO_FUEGO + 0.1, 0) != null
     && v.radioHumo(1) > v.radioHumo(0), 'humo de pólvora: descargas periódicas que crecen y se apagan');
   ok(/if \(!\(e\.movil && usa3d\)\) break;/.test(leer('src/capas.ts')), 'la flecha de ataque no lleva su unidad móvil (sin carga ni polvo)');
+  ok(v.esArtilleria('canon-de-campana') && !v.esArtilleria('mosqueteros') && v.edadHumoCanon(0.2, 0) != null
+    && v.edadHumoCanon(v.VIDA_HUMO + 0.5, 0) === null && /esArtilleria\(d\.modelo\)/.test(leer('src/multitud.ts')), 'la artillería de época no echa humo por la boca');
+  ok(/pivote\.visible = \(d\.vida \?\? 1\) < 0\.999/.test(m3d), 'la barra de vida sale también con la vida llena (ruido en el choque)');
   ok(/f\.kit === 'fusil' && f\.objetivo/.test(leer('src/multitud.ts')), 'la fusilería no echa humo de pólvora');
   const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
   ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');

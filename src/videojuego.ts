@@ -436,8 +436,8 @@ export const faseFlecha = (t: number, k: number, desde = 0) => {
 export const VIDA_POLVO = 1.4;
 export const POLVO_POR_FORMACION: Record<EstadoMultitud, number> = {quieta: 0, marcha: 10, carga: 20};
 /** Radio de una bocanada de polvo en largos de pieza (no en metros: a escala de batalla una nube de 5 m es un píxel).
- * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,25 largos. */
-export const radioPolvo = (edad: number, carga = false) => (0.06 + 0.16 * edad) * (1 - edad * edad) * (carga ? 1.3 : 1);
+ * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,3 largos. */
+export const radioPolvo = (edad: number, carga = false) => (0.08 + 0.2 * edad) * (1 - edad * edad) * (carga ? 1.3 : 1);
 
 /** Humo de pólvora (fusilería de línea): una descarga cada PERIODO_FUEGO s por formación de fusiles con enemigo a tiro;
  * cada bocanada vive VIDA_HUMO s delante de la primera fila. Edad (0..1) de la bocanada k, o null si no hay humo. */
@@ -447,6 +447,14 @@ export const HUMO_POR_DESCARGA = 14;
 export const edadHumo = (t: number, k: number) => {
   const e = (t - (k % 5) * 0.06) % PERIODO_FUEGO; // la descarga corre por la fila en 0,25 s
   return e >= 0 && e <= VIDA_HUMO ? e / VIDA_HUMO : null;
+};
+/** Artillería de época (cañones, obuses, bombardas): echa humo por la boca al disparar. */
+export const esArtilleria = (clave: string) => /canon|cañon|obus|bombarda|culebrina|mortero-de-epoca/.test(clave);
+/** Disparo de artillería: cada PERIODO_CANON s (desfasado por pieza); edad 0..1 de la bocanada k o null. */
+export const PERIODO_CANON = 4.2;
+export const edadHumoCanon = (t: number, k: number, semilla = 0) => {
+  const e = (((t + semilla * 1.37 - k * 0.08) % PERIODO_CANON) + PERIODO_CANON) % PERIODO_CANON;
+  return e <= VIDA_HUMO ? e / VIDA_HUMO : null;
 };
 /** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
 export const radioHumo = (edad: number) => 0.04 + 0.16 * Math.sqrt(edad);
@@ -467,7 +475,7 @@ export const orbitaChoque = (centro: [number, number], zoom: number, t0: number,
  * `ocupa`: fracción del medio encuadre que llena el radio. El zoom se queda por debajo del de la órbita al acabar
  * (+0,4) para que el acercamiento final tampoco corte a nadie. Encuadre de referencia: 540 px de alto (src/camara.ts).
  */
-export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE) => {
+export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE, reservaArriba = 0.26) => {
   const merc = ([lng, lat]: [number, number]) => [(lng + 180) / 360,
     (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const ms = puntos.map(merc);
@@ -476,7 +484,12 @@ export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 
   const radio = Math.max(1e-7, ...ms.map(([x, y]) => Math.hypot(x - cx, y - cy)));
   const H = 540, W = (H * ancho) / alto;
   const medioAlto = H / 2 / Math.max(0.3, 2 * Math.cos((inclinacion * Math.PI) / 180));
-  const px = ocupa * Math.min(W / 2, medioAlto);
+  // Reel 9:16: el sujeto se pinta en y = 760 de 1920 y arriba va el panel de cifras (hasta ~26 % del alto): lo que queda
+  // por encima del centro no puede subir hasta el panel (con margen por la altura de las figuras y la perspectiva). Y
+  // a lo ancho, más margen: el radio se mide entre centros de formación, no entre sus bordes.
+  const vertical = ancho < alto;
+  const arriba = vertical ? ((760 / 1920 - reservaArriba) * H) / (Math.cos((inclinacion * Math.PI) / 180) + 0.35) : Infinity;
+  const px = Math.min(ocupa * (vertical ? 0.88 : 1) * Math.min(W / 2, medioAlto), arriba);
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v: number) => Math.round(v * 1e5) / 1e5;

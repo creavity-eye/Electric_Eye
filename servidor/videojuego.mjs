@@ -19,7 +19,7 @@ export const INCLINACION_CHOQUE = 70;
 export const orbitaChoque = (centro, zoom, t0, t1, rumbo0 = -30, grados = 60, pasos = 4) =>
   Array.from({length: pasos + 1}, (_, k) => ({t: t0 + ((t1 - t0) * k) / pasos, centro, zoom: zoom + (0.4 * k) / pasos,
     rumbo: rumbo0 + (grados * k) / pasos, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false}));
-export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE) => {
+export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE, reservaArriba = 0.26) => {
   const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const ms = puntos.map(merc);
   const xs = ms.map((m) => m[0]), ys = ms.map((m) => m[1]);
@@ -27,7 +27,12 @@ export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, 
   const radio = Math.max(1e-7, ...ms.map(([x, y]) => Math.hypot(x - cx, y - cy)));
   const H = 540, W = (H * ancho) / alto;
   const medioAlto = H / 2 / Math.max(0.3, 2 * Math.cos((inclinacion * Math.PI) / 180));
-  const px = ocupa * Math.min(W / 2, medioAlto);
+  // Reel 9:16: el sujeto se pinta en y = 760 de 1920 y arriba va el panel de cifras (hasta ~26 % del alto): lo que queda
+  // por encima del centro no puede subir hasta el panel (con margen por la altura de las figuras y la perspectiva). Y
+  // a lo ancho, más margen: el radio se mide entre centros de formación, no entre sus bordes.
+  const vertical = ancho < alto;
+  const arriba = vertical ? ((760 / 1920 - reservaArriba) * H) / (Math.cos((inclinacion * Math.PI) / 180) + 0.35) : Infinity;
+  const px = Math.min(ocupa * (vertical ? 0.88 : 1) * Math.min(W / 2, medioAlto), arriba);
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v) => Math.round(v * 1e5) / 1e5;

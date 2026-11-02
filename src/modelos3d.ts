@@ -1349,10 +1349,12 @@ class Capa3d implements CustomLayerInterface {
           // Anillo animado (pulso): el halo late en tamaño y brillo; el filo, apenas.
           const pulso = pulsoAnilloJuego(this.tiempo + (d.semilla ?? 0));
           halo.scale.setScalar(1 + 0.14 * pulso);
-          (halo.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.16 * pulso) * d.op;
-          (filo.material as THREE.MeshBasicMaterial).opacity = (0.8 + 0.2 * pulso) * d.op;
+          (halo.material as THREE.MeshBasicMaterial).opacity = (0.06 + 0.08 * pulso) * d.op;
+          (filo.material as THREE.MeshBasicMaterial).opacity = (0.5 + 0.15 * pulso) * d.op;
           // Barra de vida: contragirada con la unidad, siempre de cara al sur.
           pivote.quaternion.copy(i.giro.quaternion).invert();
+          // Menos ruido en el choque: como en los juegos, la barra solo aparece cuando la unidad ha sufrido daño.
+          pivote.visible = (d.vida ?? 1) < 0.999;
           // Valor real de la vida (campo `vida` de la unidad): segmentos llenos, el último a medias, y color por tramo.
           const [fondoBarra, ...segs] = pivote.children[0].children as THREE.Mesh[];
           (fondoBarra.material as THREE.MeshBasicMaterial).opacity = 0.75 * d.op;
