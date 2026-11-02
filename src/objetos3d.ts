@@ -11,7 +11,7 @@ import {crearPiezaDetalle} from './modelos3d';
 import {ESTILOS} from './anatomia-estilos';
 import {CONJUNTOS_ES, ferroSinFusion} from './ferrocarriles-historicos';
 import {recordarPartes, separarPartes} from './fusion3d';
-import {dibujarTarjeta, descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
+import {crearAvance, dibujarTarjeta, descargar, grabarLienzo, TAM_FORMATO, type Formato, type Grabacion} from './grabar-lienzo';
 import {idiomaActual} from './i18n';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
@@ -51,7 +51,7 @@ const UI = {
   grabar: ['● Record video', '● Grabar vídeo'],
   grabarT: ['Records assemble → apart → X-ray → reassemble (10 s) as WebM: 1920×1080 in 16:9, 1080×1920 in 9:16', 'Graba montado → despiece → rayos X → montado (10 s) en WebM: 1920×1080 en 16:9, 1080×1920 en 9:16'],
   grabando: ['Recording… {s} s left', 'Grabando… quedan {s} s'],
-  cancelar: ['■ Cancel ({s} s)', '■ Cancelar ({s} s)'],
+  cancelar: ['■ Cancel · {s} %', '■ Cancelar · {s} %'],
   cancelarT: ['Stop and discard this recording', 'Detiene y descarta esta grabación'],
   grabandoA: ['Recording {w}×{h} → {f}', 'Grabando {w}×{h} → {f}'],
   cancelada: ['Recording cancelled: nothing was saved.', 'Grabación cancelada: no se ha guardado nada.'],
@@ -301,11 +301,8 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   const estado = document.createElement('div');
   estado.className = 'obj-estado';
   estado.setAttribute('role', 'status');
-  const progreso = document.createElement('div');
-  progreso.className = 'obj-progreso';
-  progreso.hidden = true;
-  const progresoBarra = document.createElement('span');
-  progreso.append(progresoBarra);
+  const avance = crearAvance();
+  const progreso = avance.progreso;
   const gVista = grupoBarra('obj-g-vista', sep, bApart, bRayos);
   const gEstilo = grupoBarra('obj-g-estilo', estilo, formato);
   const gVideo = grupoBarra('obj-g-video', bGrabar);
@@ -720,7 +717,7 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     orbita.target.copy(antes.target);
     camara.position.copy(antes.pos);
     camara.updateProjectionMatrix();
-    progreso.hidden = true;
+    avance.ocultar();
     bGrabar.classList.remove('grabando');
     bGrabar.removeAttribute('aria-busy');
     bGrabar.textContent = tx('grabar');
@@ -783,9 +780,14 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     renderer.setPixelRatio(1);
     renderer.setSize(W, H, false);
     camara.aspect = W / H;
+    // Long, flat objects (a carrier, a train) seen broadside from 30° are a thin strip: from higher up (≈ 48°) the deck
+    // gives them height, so the frame is filled more without cutting anything (the zoom below still fits every vertex).
+    const tam3 = caja.getSize(new THREE.Vector3());
+    const plano = tam3.y < 0.25 * Math.max(tam3.x, tam3.z);
+    const alturaCam = plano ? 1.55 : 0.82;
     const haciaCamara = (s: number) => {
       const giro = Math.PI / 4 + s * 0.35;
-      return new THREE.Vector3(Math.sin(giro) * Math.SQRT2, 0.82, Math.cos(giro) * Math.SQRT2).normalize();
+      return new THREE.Vector3(Math.sin(giro) * Math.SQRT2, alturaCam, Math.cos(giro) * Math.SQRT2).normalize();
     };
     // Room the Fig card's corners need (top and bottom lines of text), in normalised device units.
     const [mx, my] = lineal() ? [1 - (2 * 40 * Math.min(W, H)) / 450 / W, 1 - (2 * 52 * Math.min(W, H)) / 450 / H] : [1, 1];
@@ -795,7 +797,7 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     camara.updateProjectionMatrix();
     // Per instant of the sequence (every other frame): where the parts are then (assembled ↔ apart is linear in
     // ease(apart)), projected from the camera of that instant. The centre is smoothed, the zoom is the smallest that fits
-    // within ±0.6 s and then averaged over ±0.3 s: a gentle dolly that never lets a vertex leave the 6 % margin.
+    // within ±0.4 s and then averaged over ±0.2 s: a gentle dolly that never lets a vertex leave the 6 % margin.
     const aparte = (s: number) => (s < 1.5 ? 0 : s < 3.5 ? (s - 1.5) / 2 : s < 8 ? 1 : Math.max(0, 1 - (s - 8) / 2));
     const mitad = puntos.length / 2;
     const PASO = 2 / 30;
@@ -843,8 +845,8 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       }
       return 0.94 * Math.min(mx / Math.max(1e-6, ex), my / Math.max(1e-6, ey));
     });
-    const minimo = ajuste.map((_, i) => Math.min(...ajuste.slice(Math.max(0, i - 9), i + 10)));
-    const zooms = media(minimo, 4);
+    const minimo = ajuste.map((_, i) => Math.min(...ajuste.slice(Math.max(0, i - 6), i + 7)));
+    const zooms = media(minimo, 3);
     const enS = (a: number[], s: number) => {
       const f = Math.min(N - 1, Math.max(0, s / PASO));
       const i = Math.floor(f);
@@ -875,18 +877,17 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       ctx.drawImage(renderer.domElement, 0, 0, W, H);
       if (lineal()) dibujarTarjeta(ctx, W, H, {fig: tFig.textContent ?? '', titulo: nombreActual.toUpperCase(), dato: lectura()});
     };
-    progreso.hidden = false;
-    progresoBarra.style.width = '0%';
+    avance.empezar(DURACION * 30, es());
     delete estado.dataset.fijo;
     estado.textContent = tx('grabandoA').replace('{f}', nombreVideo()).replace('{w}', String(W)).replace('{h}', String(H));
     bGrabar.classList.add('grabando');
     bGrabar.setAttribute('aria-busy', 'true');
-    bGrabar.textContent = tx('cancelar').replace('{s}', String(DURACION));
+    bGrabar.textContent = tx('cancelar').replace('{s}', '0');
     bGrabar.title = tx('cancelarT');
     const g = grabarLienzo(salida, DURACION, 30, dibujar, (f) => {
-      progresoBarra.style.width = `${f * 100}%`;
+      avance.pintar(f, DURACION * 30, es());
       desliz.value = String(apart);
-      bGrabar.textContent = tx('cancelar').replace('{s}', String(Math.ceil(DURACION * (1 - f))));
+      bGrabar.textContent = tx('cancelar').replace('{s}', String(Math.floor(f * 100)));
     });
     guion = g;
     pintarMats();

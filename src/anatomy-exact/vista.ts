@@ -148,6 +148,9 @@ export type FiguraExacta = (() => void) & {
   elegir: (id: string | null) => void;
   elegido: () => string | null;
   aislar: (si: boolean) => void;
+  /** X-ray: fills almost clear, so the line-work of the parts behind shows through. */
+  rayos: (si: boolean) => void;
+  conRayos: () => boolean;
   alCambiar: (f: () => void) => void;
   /** Prepares a recording at w×h: returns the frame painter (s in seconds, 0…DURACION_GRABACION) and the clean-up. */
   grabador: (w: number, h: number) => {dibujar: (ctx: CanvasRenderingContext2D, s: number) => Promise<void>; terminar: () => void};
@@ -480,6 +483,56 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
       const nd = nodos[i];
       return `<g class="it"${nd.el.hasAttribute('data-on') ? ' data-on=""' : ''}${nd.shown ? ` transform="${nd.shown}"` : ''}>${dentro.get(nd)}</g>`;
     }).join('')}</g>`;
+    // Speed: rasterising the whole SVG for each of the 300 frames cost ~2 s per frame. Instead every part is rasterised
+    // once per look (resting, dimmed by a chosen assembly, lit, each with or without X-ray) into an atlas, the halo once,
+    // and each frame only pastes those bitmaps at the part's offset, in the live painter's order. Same pixels per part.
+    const rayosSi = () => stage.hasAttribute('data-rayos');
+    const margen = Math.ceil(grosor * 2 + 4);
+    const celdas = nodos.map((nd) => {
+      const b = (nd.el as SVGGraphicsElement).getBBox();
+      return {bx: b.x, by: b.y, cw: Math.ceil(b.width * escala) + 2 * margen, ch: Math.ceil(b.height * escala) + 2 * margen, ax: 0, ay: 0};
+    });
+    const ANCHO_ATLAS = 4096;
+    let [cx, cy, fila] = [0, 0, 0];
+    for (const c of celdas) {
+      if (cx + c.cw > ANCHO_ATLAS) [cx, cy, fila] = [0, cy + fila, 0];
+      [c.ax, c.ay] = [cx, cy];
+      cx += c.cw;
+      fila = Math.max(fila, c.ch);
+    }
+    const altoAtlas = cy + fila;
+    // ?grabar-svg forces the old whole-SVG path (to compare speed and pixels).
+    const rapido = !new URLSearchParams(location.search).has('grabar-svg') && altoAtlas > 0 && altoAtlas <= 16000 && celdas.every((c) => c.cw <= ANCHO_ATLAS);
+    const rasterizar = async (svg: string, aw: number, ah: number) => {
+      const im = new Image();
+      const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+      try {
+        im.src = url;
+        await im.decode();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      const c = Object.assign(document.createElement('canvas'), {width: aw, height: ah});
+      c.getContext('2d')!.drawImage(im, 0, 0, aw, ah);
+      return c;
+    };
+    const atlas = new Map<string, Promise<HTMLCanvasElement>>();
+    // look: 'n' resting · 'f' dimmed (another assembly is chosen) · 'o' lit; + 'x' with X-ray.
+    const atlasDe = (look: string) => {
+      let a = atlas.get(look);
+      if (!a) {
+        const enc = look[0] === 'o' ? ' data-on=""' : '';
+        const st = `${look[0] === 'n' ? '' : ' data-focus=""'}${look.includes('x') ? ' data-rayos=""' : ''}`;
+        const partes = nodos.map((nd, i) => {
+          const c = celdas[i];
+          return `<g transform="translate(${c.ax + margen} ${c.ay + margen}) scale(${escala}) translate(${-c.bx} ${-c.by})"><g class="it"${enc}>${dentro.get(nd)}</g></g>`;
+        }).join('');
+        a = rasterizar(`<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="0 0 ${ANCHO_ATLAS} ${altoAtlas}" width="${ANCHO_ATLAS}" height="${altoAtlas}"><style><![CDATA[${css}]]></style><g class="iso ax iso-plate" data-theme="light"><g class="ax-stage"${st}>${partes}</g></g></svg>`, ANCHO_ATLAS, altoAtlas);
+        atlas.set(look, a);
+      }
+      return a;
+    };
+    let haloImg: Promise<HTMLCanvasElement> | null = null;
     const img = new Image();
     const dibujar = async (ctx: CanvasRenderingContext2D, s: number) => {
       if (s < 8) poner((_, j) => suave((s - 1.5 - j * paso) / 1.2));
@@ -488,17 +541,40 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
       apart = s >= 1.5 && s < 8;
       elegir(fijaElegida ?? (apart ? tour : null));
       decir();
-      const enc = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${dw}" height="${dh}"><style><![CDATA[${css}]]></style><g class="iso ax iso-plate" data-theme="light"><g class="ax-stage"${stage.hasAttribute('data-focus') ? ' data-focus=""' : ''}${stage.hasAttribute('data-aislar') ? ' data-aislar=""' : ''}>${cuerpo()}</g></g></svg>`;
-      const url = URL.createObjectURL(new Blob([enc], {type: 'image/svg+xml'}));
-      try {
-        img.src = url;
-        await img.decode();
-      } finally {
-        URL.revokeObjectURL(url);
+      const [ox, oy] = [(w - dw) / 2, (h - dh) / 2];
+      if (rapido) {
+        const foco = stage.hasAttribute('data-focus');
+        const x = rayosSi() ? 'x' : '';
+        const aislado = foco && stage.hasAttribute('data-aislar');
+        haloImg ??= rasterizar(`<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${dw}" height="${dh}"><style><![CDATA[${css}]]></style><g class="iso ax iso-plate" data-theme="light"><g class="ax-stage">${halo}</g></g></svg>`, Math.ceil(dw), Math.ceil(dh));
+        const looks = {on: await atlasDe(`o${x}`), off: await atlasDe(`${foco ? 'f' : 'n'}${x}`)};
+        const hImg = await haloImg;
+        ctx.fillStyle = '#fbfbfa';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(hImg, ox, oy);
+        for (const i of orden) {
+          const nd = nodos[i];
+          const on = nd.el.hasAttribute('data-on');
+          if (aislado && !on) continue;
+          const c = celdas[i];
+          const share = muelle[nd.piece].x;
+          const dx = ox + (c.bx + nd.shift[0] * share - x0) * escala - margen;
+          const dy = oy + (c.by + nd.shift[1] * share - y0) * escala - margen;
+          ctx.drawImage(on ? looks.on : looks.off, c.ax, c.ay, c.cw, c.ch, dx, dy, c.cw, c.ch);
+        }
+      } else {
+        const enc = `<svg xmlns="http://www.w3.org/2000/svg" class="iso-svg ax-svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${dw}" height="${dh}"><style><![CDATA[${css}]]></style><g class="iso ax iso-plate" data-theme="light"><g class="ax-stage"${stage.hasAttribute('data-focus') ? ' data-focus=""' : ''}${stage.hasAttribute('data-aislar') ? ' data-aislar=""' : ''}${rayosSi() ? ' data-rayos=""' : ''}>${cuerpo()}</g></g></svg>`;
+        const url = URL.createObjectURL(new Blob([enc], {type: 'image/svg+xml'}));
+        try {
+          img.src = url;
+          await img.decode();
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        ctx.fillStyle = '#fbfbfa';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, ox, oy, dw, dh);
       }
-      ctx.fillStyle = '#fbfbfa';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
       dibujarTarjeta(ctx, w, h, {fig: `Fig ${numero}`, titulo: nombre.toUpperCase(), dato: readout.textContent ?? ''});
     };
     const terminar = () => {
@@ -528,6 +604,8 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     },
     elegido: () => elegida,
     aislar: (si: boolean) => stage.toggleAttribute('data-aislar', si),
+    rayos: (si: boolean) => stage.toggleAttribute('data-rayos', si),
+    conRayos: () => stage.hasAttribute('data-rayos'),
     alCambiar: (f: () => void) => oyentes.push(f),
     grabador,
   });
