@@ -2399,7 +2399,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
             // La antigua es casi plana (tinta sobre el papel): el canto apenas se ve.
             altura: (e.anchoKm ?? 60) * (antigua ? 6 : 70) * Math.min(1, op), antigua: antigua ? 1 : 0},
             geometry: {type: 'Polygon', coordinates: [anillo]}});
-          break;
+          // Con unidad móvil (p. ej. la carga de caballeros de una batalla), la flecha también lleva su pieza en la punta:
+          // sin esto la masa que carga no existía y no había marcha, carga ni polvo (modo videojuego).
+          if (!(e.movil && usa3d)) break;
         }
         const modeloMovil = e.movil && usa3d ? modeloPara(e.movil) : null;
         if (modeloMovil) {

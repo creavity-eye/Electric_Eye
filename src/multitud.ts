@@ -122,7 +122,7 @@ class CapaMultitud implements CustomLayerInterface {
     this.flechas = instanciada(unir([new THREE.CylinderGeometry(0.03, 0.03, 2.4, 3),
       new THREE.ConeGeometry(0.08, 0.3, 4).translate(0, 1.35, 0)], [[0.25, 0.18, 0.1], [0.2, 0.2, 0.22]]), MAX_FLECHAS);
     // Polvo y humo comparten malla: material blanco y el color va por instancia (tierra para el polvo, gris para el humo).
-    const mp = new THREE.MeshLambertMaterial({color: '#FFFFFF', transparent: true, opacity: 0.3, depthWrite: false, flatShading: true});
+    const mp = new THREE.MeshLambertMaterial({color: '#FFFFFF', transparent: true, opacity: 0.42, depthWrite: false, flatShading: true});
     mp.userData.propio = true;
     this.polvo = instanciada(new THREE.IcosahedronGeometry(1, 0), MAX_POLVO, mp);
   }

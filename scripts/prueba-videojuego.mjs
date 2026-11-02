@@ -400,9 +400,10 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   const a0 = v.arcoFlecha(0, 10, 3), a5 = v.arcoFlecha(0.5, 10, 3), a1 = v.arcoFlecha(1, 10, 3);
   ok(a0.alto === 0 && Math.abs(a5.alto - 3) < 1e-9 && Math.abs(a1.alto) < 1e-9 && a0.angulo > 0 && a1.angulo < 0 && Math.abs(a5.angulo) < 1e-9, 'el arco de la flecha no es una parábola');
   ok(v.POLVO_POR_FORMACION.quieta === 0 && v.POLVO_POR_FORMACION.carga > v.POLVO_POR_FORMACION.marcha, 'polvo: nada quieta, más en carga');
-  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.2 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
+  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.25 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
   ok(v.edadHumo(0.1, 0) != null && v.edadHumo(v.VIDA_HUMO + 0.3, 0) === null && v.edadHumo(v.PERIODO_FUEGO + 0.1, 0) != null
     && v.radioHumo(1) > v.radioHumo(0), 'humo de pólvora: descargas periódicas que crecen y se apagan');
+  ok(/if \(!\(e\.movil && usa3d\)\) break;/.test(leer('src/capas.ts')), 'la flecha de ataque no lleva su unidad móvil (sin carga ni polvo)');
   ok(/f\.kit === 'fusil' && f\.objetivo/.test(leer('src/multitud.ts')), 'la fusilería no echa humo de pólvora');
   const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
   ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');

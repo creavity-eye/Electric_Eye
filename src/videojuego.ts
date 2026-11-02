@@ -436,8 +436,8 @@ export const faseFlecha = (t: number, k: number, desde = 0) => {
 export const VIDA_POLVO = 1.4;
 export const POLVO_POR_FORMACION: Record<EstadoMultitud, number> = {quieta: 0, marcha: 10, carga: 20};
 /** Radio de una bocanada de polvo en largos de pieza (no en metros: a escala de batalla una nube de 5 m es un píxel).
- * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,2 largos. */
-export const radioPolvo = (edad: number, carga = false) => (0.05 + 0.13 * edad) * (1 - edad * edad) * (carga ? 1.25 : 1);
+ * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,25 largos. */
+export const radioPolvo = (edad: number, carga = false) => (0.06 + 0.16 * edad) * (1 - edad * edad) * (carga ? 1.3 : 1);
 
 /** Humo de pólvora (fusilería de línea): una descarga cada PERIODO_FUEGO s por formación de fusiles con enemigo a tiro;
  * cada bocanada vive VIDA_HUMO s delante de la primera fila. Edad (0..1) de la bocanada k, o null si no hay humo. */
