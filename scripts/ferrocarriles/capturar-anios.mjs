@@ -28,7 +28,7 @@ try {
   await pag.waitForTimeout(3000);
   const base = await pag.evaluate(() => window.eeProyecto());
   await pag.close();
-  const MUNDO = {centro: [15, 25], zoom: 1.25}, EUROPA = {centro: [3, 49.5], zoom: 4.2};
+  const MUNDO = {centro: [15, 25], zoom: 1.25}, EUROPA = {centro: [4.5, 47.6], zoom: 4.0};
   let hechos = 0, rp;
   for (const [ancho, alto, tag] of [[1920, 1080, '16x9'], [1080, 1920, '9x16']]) for (const idioma of ['es', 'en']) for (const a of [1835, 1846, 1860, 1900, 1950, 2026]) {
     if (hechos++ % 2 === 0) {
@@ -38,7 +38,7 @@ try {
       await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
       await rp.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
     }
-    const v = a <= 1846 ? EUROPA : MUNDO;
+    const v = a <= 1846 ? EUROPA : tag === '9x16' ? {centro: [72, 30], zoom: 1.9} : MUNDO;
     const zoom = tag === '9x16' ? v.zoom - 0.6 : v.zoom;
     const p = {...structuredClone(base), ancho, alto, anioFerro: {anio: Math.min(a, 2000)}, opciones: {...base.opciones, idioma},
       camara: [{id: 'k0', t: 0, centro: v.centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}],
