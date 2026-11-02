@@ -65,22 +65,22 @@ export const TINTA_FERRO: Record<string, string> = {
  * Se enseñan en el panel, debajo de las capas, para que nadie crea que «no había trenes».
  */
 export const HUECOS_FERRO: {es: string; en: string}[] = [
-  {es: 'Gran Bretaña después de 1851 tramo a tramo: instantáneas 1861/1881 y red 1807–1994 (CAMPOP) de acceso restringido',
-    en: 'Great Britain after 1851 section by section: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
-  {es: 'Europa continental tramo a tramo (salvo Galitzia): el SIG europeo de Lleida es de acceso restringido; España 1848–2023 no se pudo descargar',
-    en: 'Continental Europe section by section (except Galicia): the Lleida European GIS is restricted access; Spain 1848–2023 could not be downloaded'},
-  {es: 'Líneas pioneras desaparecidas o sin trazado en OSM: Saint-Étienne–Lyon 1832, Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turín–Génova 1853, Brennero 1867',
-    en: 'Pioneer lines gone or without an OSM route: Saint-Étienne–Lyon 1832, Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
+  {es: 'Gran Bretaña después de 1851 tramo a tramo: CAMPOP 1807–1994 y las instantáneas 1861/1881 son de acceso restringido; solo hay 40 líneas con el año de su primer tramo (Wikidata + OSM)',
+    en: 'Great Britain after 1851 section by section: CAMPOP 1807–1994 and the 1861/1881 snapshots are restricted access; only 40 lines with the year of their first section (Wikidata + OSM)'},
+  {es: 'Alemania y Francia 1827–1846 tramo a tramo: el SIG europeo de Lleida es de acceso restringido; solo líneas sueltas (Saint-Étienne–Lyon en 3 tramos, 1830–1832)',
+    en: 'Germany and France 1827–1846 section by section: the Lleida European GIS is restricted access; only single lines (Saint-Étienne–Lyon in 3 sections, 1830–1832)'},
+  {es: 'Líneas largas con un solo año en Wikidata para décadas de obras (París–Burdeos, París–Brest, Moret–Lyon, Berlín–Breslavia, Stuttgart–Ulm/Wurzburgo, Bagdad, Transmongoliano): no se dibujan',
+    en: 'Long lines with one Wikidata year for decades of building (Paris–Bordeaux, Paris–Brest, Moret–Lyon, Berlin–Breslau, Stuttgart–Ulm/Würzburg, Baghdad, Trans-Mongolian): not drawn'},
+  {es: 'Líneas pioneras desaparecidas o sin trazado en OSM: Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turín–Génova 1853, Brennero 1867',
+    en: 'Pioneer lines gone or without an OSM route: Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
   {es: 'Resto de Europa (Bélgica, Países Bajos, Austria, Suiza, Escandinavia, Europa del Este…): sin datos todavía', en: 'Rest of Europe (Belgium, Netherlands, Austria, Switzerland, Scandinavia, Eastern Europe…): no data yet'},
   {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
-  {es: 'Rusia, India, Argentina, Brasil, Chile y Sudáfrica: solo 29 líneas (las que Wikidata enlaza a OSM); faltan Tsarskoye Selo, F. C. Oeste de Buenos Aires 1857, Valparaíso–Santiago y la mayoría de la red',
-    en: 'Russia, India, Argentina, Brazil, Chile and South Africa: only 29 lines (those Wikidata links to OSM); missing Tsarskoye Selo, Buenos Aires Western Railway 1857, Valparaíso–Santiago and most of the network'},
+  {es: 'Rusia, India, Argentina, Brasil, Chile, China, Australia, Turquía, Irán y Sudeste asiático: solo las líneas que Wikidata fecha y OSM traza; falta la mayoría de la red',
+    en: 'Russia, India, Argentina, Brazil, Chile, China, Australia, Turkey, Iran and Southeast Asia: only lines Wikidata dates and OSM maps; most of the network is missing'},
   {es: 'Transiberiano: 12 tramos con su año; faltan Cheliábinsk–Omsk 1894 (trazado de entonces, por Kurgán, fuera del de hoy en OSM) e Irkutsk–Kultuk (la variante actual es de 1949, sin fecha verificada)',
     en: 'Trans-Siberian: 12 sections with their year; missing Chelyabinsk–Omsk 1894 (its route, via Kurgan, is not today\'s OSM route) and Irkutsk–Kultuk (today\'s line is the 1949 variant, date unverified)'},
-  {es: 'México y Egipto: Wikidata solo enlaza metros y trenes ligeros; faltan México–Veracruz y Alejandría–El Cairo (año sin verificar)',
-    en: 'Mexico and Egypt: Wikidata links only metros and light rail; missing Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
-  {es: 'China: ningún SIG libre fechado localizado', en: 'China: no free dated GIS found'},
-  {es: 'Resto de América Latina y África, y Australia: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa, and Australia: no free dated GIS with routes'},
+  {es: 'Egipto (Alejandría–El Cairo 1856) y Filipinas: ninguna línea con fecha y trazado en Wikidata/OSM', en: 'Egypt (Alexandria–Cairo 1856) and the Philippines: no line with a date and route in Wikidata/OSM'},
+  {es: 'Resto de América Latina y África: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa: no free dated GIS with routes'},
 ];
 // ── Internet 1850–2026 (mismo patrón: capas con un año común, `p.anioInternet`) ─────────────────────────────────────
 export const GRUPO_INTERNET = 'internet-1850-2026';
