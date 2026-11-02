@@ -253,12 +253,13 @@ class CapaMultitud implements CustomLayerInterface {
       }
       // Humo de pólvora: la fusilería con enemigo a tiro descarga cada PERIODO_FUEGO s y deja una cortina delante.
       if (f.kit === 'fusil' && f.objetivo && f.op > 0.5 && f.plan.length) {
+        // La multitud va detrás de su pieza (y < −0,5): el humo sale delante de la pieza, no entre las filas (allí la tapaba).
         const frente = Math.max(...f.plan.map((h) => h.y));
         const ancho = Math.max(...f.plan.map((h) => Math.abs(h.x)));
         for (let k = 0; k < HUMO_POR_DESCARGA && np < MAX_POLVO; k++) {
           const edad = edadHumo(t, k);
           if (edad == null) continue;
-          lugar(((k / (HUMO_POR_DESCARGA - 1)) * 2 - 1) * ancho, frente + 0.1 + edad * 0.15, 1.2 + edad * 1.5);
+          lugar(((k / (HUMO_POR_DESCARGA - 1)) * 2 - 1) * ancho, Math.max(frente, 0.5) + 0.1 + edad * 0.2, 1.5 + edad * 2);
           s.setScalar(f.largo * radioHumo(edad));
           this.polvo.setMatrixAt(np, m.compose(p, q.identity(), s));
           this.polvo.setColorAt(np++, col.setScalar(0.93 - edad * 0.12));

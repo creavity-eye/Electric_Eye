@@ -457,7 +457,7 @@ export const edadHumoCanon = (t: number, k: number, semilla = 0) => {
   return e <= VIDA_HUMO ? e / VIDA_HUMO : null;
 };
 /** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
-export const radioHumo = (edad: number) => 0.025 + 0.08 * Math.sqrt(edad);
+export const radioHumo = (edad: number) => 0.04 + 0.11 * Math.sqrt(edad);
 /** Edad (0..1) de la bocanada k de n en el instante t: escalonadas para que siempre haya alguna naciendo. */
 export const edadPolvo = (t: number, k: number, n: number) => (((t / VIDA_POLVO) + k / Math.max(1, n)) % 1 + 1) % 1;
 

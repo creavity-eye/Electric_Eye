@@ -65,10 +65,20 @@ function carga() {
   return {...p, elementos};
 }
 
+// Fusilería (humo de pólvora): Austerlitz con la línea de mosqueteros aliada adelantada a tiro de la infantería francesa
+// y la cámara cerca, para ver las descargas y el humo de los cañones (las piezas entran a 9,3 s: TIEMPOS=12,13.4,15).
+function fusileria() {
+  const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `batalla-historica-austerlitz.${FORMATO}.json`), 'utf8'));
+  const elementos = p.elementos.map((e) => (e.tipo === 'pin' && /Mosqueteros/.test(e.nombre) ? {...e, en: [e.en[0], 49.1245]} : e));
+  return {...p, elementos, camara: [
+    {id: 'f0', t: 0, centro: [16.762, 49.1225], zoom: 13.2, rumbo: -15, inclinacion: 55, curva: 'lineal', vuelo: false},
+    {id: 'f1', t: 24, centro: [16.762, 49.1225], zoom: 13.4, rumbo: 5, inclinacion: 55, curva: 'lineal', vuelo: false}]};
+}
+
 for (const id of PLANTILLAS) {
   const t0 = Date.now();
   if ((id === 'rayosx' || id === 'ir') && !process.env.TIEMPOS) process.env.TIEMPOS = '2.6,6.6,10.6';
-  const antes = id === 'carga' ? carga() : id === 'blindados' ? blindados() : id === 'rayosx' || id === 'ir' ? modoDetalle(id)
+  const antes = id === 'fusileria' ? fusileria() : id === 'carga' ? carga() : id === 'blindados' ? blindados() : id === 'rayosx' || id === 'ir' ? modoDetalle(id)
     : JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plantillas', 'proyectos', `${id}.${FORMATO}.json`), 'utf8'));
   if (process.env.IDIOMA) antes.opciones = {...antes.opciones, idioma: process.env.IDIOMA};
   let camara = camaraEstrategia(antes.camara);
