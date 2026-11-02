@@ -56,6 +56,37 @@ ok(kfs.length && vj.every((k) => k.seguir || k.inclinacion >= 35), 'montarPlanos
 ok(srv.tomasDeEstilo({estilo: 'atlas'}, kfs) === kfs, 'tomasDeEstilo toca tomas de otro estilo');
 ok((mcp.match(/tomasDeEstilo\(p, m\.kfs\)/g) ?? []).length === 3, 'servidor/mcp.mjs: algún montarPlanos sin cámara de estrategia');
 
+// 5b. Órbita baja del choque (cámara de juego) en chat y MCP: planos_de_camara tipo orbita_choque. Con las formaciones
+// de Azincourt en 9:16, los dos bandos caben a lo ancho en todo el giro (antes: zoom fijo 13,2 y el azul se salía).
+{
+  const v = await import('../src/videojuego.ts');
+  const AZ = [[2.1284, 50.47151], [2.155, 50.47151], [2.1151, 50.46887], [2.1683, 50.46887], [2.1208, 50.45306], [2.1626, 50.45306],
+    [2.13505, 50.45182], [2.14835, 50.45182], [2.1227, 50.45709], [2.1607, 50.45709]];
+  ok(JSON.stringify(srv.encuadreChoque(AZ, 1080, 1920)) === JSON.stringify(v.encuadreChoque(AZ, 1080, 1920))
+    && JSON.stringify(srv.orbitaChoque([2, 50], 12, 1, 6)) === JSON.stringify(v.orbitaChoque([2, 50], 12, 1, 6)), 'órbita del choque: servidor y editor no coinciden');
+  const e9 = v.encuadreChoque(AZ, 1080, 1920), e16 = v.encuadreChoque(AZ, 1920, 1080);
+  ok(v.encuadreChoque(AZ, 1080, 1920, 0.85, 68, 0.36).zoom < e9.zoom, 'el encuadre 9:16 no reserva la zona del panel de cifras');
+  ok(e9.zoom < e16.zoom && e9.zoom < 13.2, 'el encuadre del choque no se abre en 9:16');
+  const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+  const ctx9 = {ancho: 1080, alto: 1920, vertical: true, anchoRef: (540 * 1080) / 1920, atlas: false, resolverLugar: () => ({centro: [2.14, 50.46], zoom: 11})};
+  const m = montarPlanos([{tipo: 'orbita_choque', desde: 15, duracion: 5, sujeto: AZ}], ctx9, {inicio: 15});
+  const caben = m.kfs.every((k) => {
+    const [cx, cy] = merc(e9.centro), a = (k.rumbo * Math.PI) / 180; // pivote de la órbita (el centro de la toma sube para bajar el choque)
+    return AZ.every((q) => { const [x, y] = merc(q); return Math.abs(((x - cx) * Math.cos(a) - (y - cy) * Math.sin(a)) * 512 * 2 ** k.zoom) <= ctx9.anchoRef / 2; });
+  });
+  ok(m.kfs.length >= 3 && caben && m.kfs.every((k) => k.inclinacion === 68 && k.plano === 'orbita_choque') && m.exentos.length === 1,
+    'orbita_choque en 9:16 deja algún bando fuera del ancho o no es una órbita baja');
+  ok(e9.bajar > 0 && e16.bajar === 0 && m.kfs.every((k) => k.centro[0] !== e9.centro[0] || k.centro[1] !== e9.centro[1]), 'en 9:16 el choque no baja por debajo del panel de cifras');
+  ok(m.notas.some((n) => /^orbita_choque en 15 s: zoom/.test(n)), 'orbita_choque no explica el zoom elegido');
+  const {traducirMensaje} = await import('../servidor/mensajes-en.mjs');
+  ok(/^orbita_choque at 15 s: zoom [\d.]+ so all 10 positions fit in 9:16\.$/.test(traducirMensaje(m.notas.find((n) => /^orbita_choque/.test(n)))), 'nota de orbita_choque sin inglés');
+  ok(/'seguir_vehiculo', 'orbita_choque'/.test(mcp) && /clash orbit/.test(mcp) && /orbita_choque/.test(leer('servidor/chat.mjs'))
+    && /clash orbit/.test(leer('servidor/chat.mjs')), 'orbita_choque no está en el MCP o en el chat (ES/EN)');
+  const {adaptarCamaraReel} = await import('../servidor/planos-cine.mjs');
+  const ad = adaptarCamaraReel({duracion: 20, elementos: []}, m.kfs.map((k) => ({...k})), {ancho: 1080, alto: 1920, duracion: 20});
+  ok(JSON.stringify(ad.camara.map((k) => [k.zoom, k.inclinacion])) === JSON.stringify(m.kfs.map((k) => [k.zoom, k.inclinacion])), 'el reel reencuadra la órbita del choque');
+}
+
 // 6. Fase 2 · anillo de selección de juego bajo las unidades de tierra, solo con el acabado videojuego.
 ok(/const crearAnilloJuego/.test(m3d) && /i\.anillo\.visible = this\.aspecto === 'videojuego' && altura <= 0/.test(m3d),
   'sin anillo de selección de juego (o no depende del acabado)');
@@ -352,6 +383,43 @@ if (vjc.posicionesPieza && vjc.suciedadAltura) {
   ok(/const medio = \[tam\.x, tam\.y, tam\.z\]\.sort\(/.test(m3d) && /medio \* CONTORNO_PARTE/.test(m3d),
     'el tope del contorno no sale de la medida intermedia de la malla (tinta en el costado del portaaviones)');
   ok(!/__DBG/.test(m3d), 'quedan conmutadores de depuración en src/modelos3d.ts');
+}
+
+// 19. Multitudes de época (modo videojuego, puntos 3–5): cientos de figuras instanciadas por formación con su paso real,
+// estados quieta/marcha/carga, voleas en arco, polvo solo en movimiento, órbita baja del choque y capa conectada.
+{
+  const v = await import('../src/videojuego.ts');
+  ok(v.kitMultitud('falange-hoplita', 'infanteria') === 'lanza' && v.kitMultitud('arqueros-largos', 'infanteria') === 'arco'
+    && v.kitMultitud('infanteria-de-linea', 'infanteria') === 'fusil' && v.kitMultitud('caballeros', 'caballeria') === 'jinete'
+    && v.kitMultitud('elefante-de-guerra', 'caballeria') === null && v.kitMultitud('trirreme', 'buque') === null, 'kitMultitud no reparte bien el equipo');
+  const plan = v.planMultitud('lanza', 8.4, 9.6, 200, 3);
+  ok(plan.length > 80 && plan.length <= 200 && plan.every((h) => h.y < -0.5), 'la multitud no va entera detrás de su pieza');
+  ok(JSON.stringify(plan) === JSON.stringify(v.planMultitud('lanza', 8.4, 9.6, 200, 3)), 'planMultitud no es determinista');
+  const xs = [...new Set(plan.slice(0, 40).map((h) => Math.round(h.x * 8.4 / 0.9)))];
+  ok(xs.length >= 10 && Math.min(...plan.map((h) => h.y)) * 8.4 > -(4.2 + 0.6 + 8), 'la primera fila no guarda el paso real (0,9 m) entre hombres');
+  ok(v.cupoMultitud(9) * 9 <= v.MAX_MULTITUD && v.cupoMultitud(1) === v.MAX_POR_FORMACION && v.cupoMultitud(0) === 0, 'cupoMultitud se sale del presupuesto');
+  ok(v.estadoMultitud(0, 1) === 'quieta' && v.estadoMultitud(1, 10) === 'marcha' && v.estadoMultitud(1, 2) === 'carga', 'estadoMultitud');
+  const a0 = v.arcoFlecha(0, 10, 3), a5 = v.arcoFlecha(0.5, 10, 3), a1 = v.arcoFlecha(1, 10, 3);
+  ok(a0.alto === 0 && Math.abs(a5.alto - 3) < 1e-9 && Math.abs(a1.alto) < 1e-9 && a0.angulo > 0 && a1.angulo < 0 && Math.abs(a5.angulo) < 1e-9, 'el arco de la flecha no es una parábola');
+  ok(v.POLVO_POR_FORMACION.quieta === 0 && v.POLVO_POR_FORMACION.carga > v.POLVO_POR_FORMACION.marcha, 'polvo: nada quieta, más en carga');
+  ok(v.radioPolvo(0.5) > v.radioPolvo(0) && v.radioPolvo(0.5) <= 0.3 && v.radioPolvo(1) < 0.01 && v.radioPolvo(0.5, true) > v.radioPolvo(0.5), 'polvo: radio a escala de pieza, sutil y que se deshace');
+  ok(v.edadHumo(0.1, 0) != null && v.edadHumo(v.VIDA_HUMO + 0.3, 0) === null && v.edadHumo(v.PERIODO_FUEGO + 0.1, 0) != null
+    && v.radioHumo(1) > v.radioHumo(0), 'humo de pólvora: descargas periódicas que crecen y se apagan');
+  ok(/if \(!\(e\.movil && usa3d\)\) break;/.test(leer('src/capas.ts')), 'la flecha de ataque no lleva su unidad móvil (sin carga ni polvo)');
+  ok(v.esArtilleria('canon-de-campana') && !v.esArtilleria('mosqueteros') && v.edadHumoCanon(0.2, 0) != null
+    && v.edadHumoCanon(v.VIDA_HUMO + 0.5, 0) === null && /esArtilleria\(d\.modelo\)/.test(leer('src/multitud.ts')), 'la artillería de época no echa humo por la boca');
+  ok(/pivote\.visible = \(d\.vida \?\? 1\) < 0\.999/.test(m3d), 'la barra de vida sale también con la vida llena (ruido en el choque)');
+  ok(v.escalaUnidadesJuego(1080, 1920) < 0.8 && v.escalaUnidadesJuego(1920, 1080) === 1 && v.escalaUnidadesJuego(1080, 1080) === 1
+    && /escalaUnidadesJuego\(caja\.clientWidth, caja\.clientHeight\)/.test(m3d) && /\* formato\) \/ mundo/.test(leer('src/multitud.ts')),
+    'en 9:16 las unidades y multitudes del estilo videojuego no se reducen (la batalla toca los bordes)');
+  ok(/f\.kit === 'fusil' && f\.objetivo/.test(leer('src/multitud.ts')), 'la fusilería no echa humo de pólvora');
+  const pq = v.poseMultitud(1.1, 'quieta', 0), pc = v.poseMultitud(1.1, 'carga', 0);
+  ok(pc.inclina > pq.inclina && v.RITMO_MULTITUD.carga.hz > v.RITMO_MULTITUD.marcha.hz, 'la carga no corre ni se inclina más que la marcha');
+  const orb = v.orbitaChoque([2, 50], 13, 15, 20);
+  ok(orb.length === 5 && orb.every((k) => k.inclinacion === 68) && orb[4].rumbo - orb[0].rumbo === 60 && orb[4].t === 20, 'órbita baja del choque');
+  const mt = leer('src/multitud.ts'), cp = leer('src/capas.ts');
+  ok(/InstancedMesh/.test(mt) && /userData\.propio = true/.test(mt), 'la multitud no es instanciada o comparte materiales (regla 22)');
+  ok(/fijarMultitud\(map, p\.estilo === 'videojuego', modelos, t\)/.test(cp), 'capas.ts no conecta la multitud al estilo videojuego');
 }
 
 console.log(fallos ? `${fallos} fallo(s) en el estilo videojuego` : 'estilo videojuego: cámara, registro y acabado 3D correctos');

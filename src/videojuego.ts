@@ -333,3 +333,184 @@ export const suciedadAltura = (h: number) => {
   const s = t * t * (3 - 2 * t);
   return 1 + (SUCIEDAD_ALTURA.arriba - 1) * s;
 };
+
+// ══ Multitudes de época (modo videojuego, puntos 3 y 4 de docs/noche/tareas/modo-videojuego.md) ══════════════════
+// Cada formación de época (falange, cohorte, arqueros, caballería…) lleva detrás su masa de hombres: cientos de figuras
+// low-poly instanciadas (src/multitud.ts) con el mismo paso real entre hombres que su pieza. La pieza del catálogo es la
+// primera fila, de detalle; la multitud, el resto de la unidad. Aquí, sin dependencias, qué se siembra y cómo se mueve.
+
+/** Tope de figuras de multitud en pantalla (todas las formaciones juntas): presupuesto medido en la hoja de multitudes. */
+export const MAX_MULTITUD = 2400;
+/** Tope por formación (si hay pocas formaciones, cada una no pasa de aquí). */
+export const MAX_POR_FORMACION = 260;
+export type KitMultitud = 'lanza' | 'arco' | 'fusil' | 'jinete';
+
+/** Equipo de la multitud según la pieza de época (null: no lleva multitud — carros, elefantes, máquinas, buques…). */
+export const kitMultitud = (clave: string, tipo: string | undefined): KitMultitud | null => {
+  if (tipo === 'caballeria') return /carro|elefante/.test(clave) ? null : 'jinete';
+  if (tipo !== 'infanteria') return null;
+  if (/arquer|ballester/.test(clave)) return 'arco';
+  if (/mosquet|napoleon|de-linea|fusil/.test(clave)) return 'fusil';
+  return 'lanza';
+};
+
+/** Paso real entre hombres [lateral, fondo] en metros por equipo (orden cerrado de infantería; caballería en línea). */
+export const PASO_MULTITUD: Record<KitMultitud, [number, number]> = {lanza: [0.9, 1.0], arco: [1.2, 1.4], fusil: [0.6, 1.0], jinete: [1.6, 3.2]};
+
+/** Filas de fondo máximas por equipo. */
+export const FONDO_MULTITUD: Record<KitMultitud, number> = {lanza: 8, arco: 6, fusil: 4, jinete: 4};
+
+export type PlanMultitud = {x: number; y: number; fase: number}[];
+
+/**
+ * Plan de la multitud de una formación, en unidades de la pieza (largo de la pieza = 1 en y, frente hacia +y, centro en
+ * el origen): un bloque detrás de la pieza (su primera fila) con el paso real del equipo. `largoM` es el largo real de
+ * la pieza en metros (metros[0]); `cupo`, figuras disponibles. Determinista (semilla por formación), sin azar global.
+ */
+export const planMultitud = (kit: KitMultitud, largoM: number, anchoM: number, cupo: number, semilla = 1): PlanMultitud => {
+  const [px, py] = PASO_MULTITUD[kit];
+  const u = 1 / Math.max(0.1, largoM); // unidades de pieza por metro
+  const n = Math.max(0, Math.min(MAX_POR_FORMACION, Math.floor(cupo)));
+  if (!n) return [];
+  // Frente algo más ancho que la pieza (la unidad real era más ancha que su fragmento); el fondo, lo que salga.
+  // Frente un 30 % más ancho que la pieza y fondo real de la época (8 filas de falange, 4 de mosqueteros y de
+  // caballería): bloques separados que no se funden con la formación vecina (hoja de Azincourt, revisión de diseño).
+  const frente = Math.max(4, Math.round((anchoM * 1.3) / px));
+  const fondo = Math.min(FONDO_MULTITUD[kit], Math.ceil(n / frente));
+  let s = (semilla * 9301 + 49297) % 233280;
+  const azar = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const r: PlanMultitud = [];
+  for (let f = 0; f < fondo; f++) {
+    for (let c = 0; c < frente && r.length < Math.min(n, frente * fondo); c++) {
+      const x = (c - (frente - 1) / 2) * px + (azar() - 0.5) * 0.12 * px;
+      const y = -(largoM / 2 + py * 0.6 + f * py) + (azar() - 0.5) * 0.12 * py;
+      r.push({x: x * u, y: y * u, fase: azar() * Math.PI * 2});
+    }
+  }
+  return r;
+};
+
+/** Reparte el presupuesto MAX_MULTITUD entre n formaciones (igual para todas, con su tope). */
+export const cupoMultitud = (formaciones: number) => (formaciones > 0 ? Math.min(MAX_POR_FORMACION, Math.floor(MAX_MULTITUD / formaciones)) : 0);
+
+export type EstadoMultitud = 'quieta' | 'marcha' | 'carga';
+/** Estado de la masa: quieta (velocidad 0), marcha, o carga si se mueve y tiene un enemigo a menos de 3 largos de pieza. */
+export const estadoMultitud = (velocidad = 0, enemigoLargos = Infinity): EstadoMultitud =>
+  velocidad < 0.05 ? 'quieta' : enemigoLargos < 3 ? 'carga' : 'marcha';
+
+/** Ritmo por estado: pasos por segundo, alza del paso (m), inclinación adelante (rad) y desorden extra (m). */
+export const RITMO_MULTITUD: Record<EstadoMultitud, {hz: number; alza: number; inclina: number; desorden: number}> = {
+  quieta: {hz: 0.35, alza: 0.015, inclina: 0, desorden: 0},
+  marcha: {hz: 1.8, alza: 0.06, inclina: 0.06, desorden: 0.05},
+  carga: {hz: 3.0, alza: 0.12, inclina: 0.22, desorden: 0.25},
+};
+
+/** Pose de una figura en el instante t: alza (m), balanceo lateral (rad) e inclinación (rad). Quieta: respira. */
+export const poseMultitud = (t: number, estado: EstadoMultitud, fase: number, jinete = false) => {
+  const r = RITMO_MULTITUD[estado];
+  const hz = r.hz * (jinete && estado !== 'quieta' ? 0.8 : 1);
+  const a = t * hz * Math.PI * 2 + fase;
+  return {alza: Math.abs(Math.sin(a)) * r.alza * (jinete ? 2 : 1), balanceo: Math.sin(a) * (estado === 'quieta' ? 0.015 : 0.05),
+    inclina: r.inclina, desorden: r.desorden};
+};
+
+/** Arco de una flecha: u de 0 (sale) a 1 (cae); distancia d y flecha (alto máximo) h en las mismas unidades. Devuelve
+ * avance, altura y ángulo de la tangente (rad, positivo hacia arriba). Parábola: alto máximo a mitad de camino. */
+export const arcoFlecha = (u: number, d: number, h: number) => {
+  const v = Math.max(0, Math.min(1, u));
+  return {avance: v * d, alto: 4 * h * v * (1 - v), angulo: Math.atan2(4 * h * (1 - 2 * v), d || 1e-9)};
+};
+
+/** Voleas de arqueros: cada PERIODO_VOLEA s sale una; la flecha vuela VUELO_FLECHA s. Fase u de la flecha k (o null). */
+export const PERIODO_VOLEA = 2.6;
+export const VUELO_FLECHA = 1.5;
+export const FLECHAS_VOLEA = 36;
+export const faseFlecha = (t: number, k: number, desde = 0) => {
+  const edad = t - desde - (k % 7) * 0.04; // la volea no sale de golpe: siete tandas en 0,3 s
+  if (edad < 0) return null;
+  const u = (edad % PERIODO_VOLEA) / VUELO_FLECHA;
+  return u <= 1 ? u : null;
+};
+
+/** Polvo: bocanadas tras la última fila de una masa en marcha o carga (nada si está quieta). Vida en s, por bocanada. */
+export const VIDA_POLVO = 1.4;
+export const POLVO_POR_FORMACION: Record<EstadoMultitud, number> = {quieta: 0, marcha: 10, carga: 20};
+/** Radio de una bocanada de polvo en largos de pieza (no en metros: a escala de batalla una nube de 5 m es un píxel).
+ * Crece con la edad y se encoge al final (se deshace); en carga, algo mayor. Sutil: ≤ 0,3 largos. */
+export const radioPolvo = (edad: number, carga = false) => (0.08 + 0.2 * edad) * (1 - edad * edad) * (carga ? 1.3 : 1);
+
+/** Humo de pólvora (fusilería de línea): una descarga cada PERIODO_FUEGO s por formación de fusiles con enemigo a tiro;
+ * cada bocanada vive VIDA_HUMO s delante de la primera fila. Edad (0..1) de la bocanada k, o null si no hay humo. */
+export const PERIODO_FUEGO = 3.2;
+export const VIDA_HUMO = 2.4;
+export const HUMO_POR_DESCARGA = 9;
+export const edadHumo = (t: number, k: number) => {
+  const e = (t - (k % 5) * 0.06) % PERIODO_FUEGO; // la descarga corre por la fila en 0,25 s
+  return e >= 0 && e <= VIDA_HUMO ? e / VIDA_HUMO : null;
+};
+/** Artillería de época (cañones, obuses, bombardas): echa humo por la boca al disparar. */
+export const esArtilleria = (clave: string) => /canon|cañon|obus|bombarda|culebrina|mortero-de-epoca/.test(clave);
+/** Disparo de artillería: cada PERIODO_CANON s (desfasado por pieza); edad 0..1 de la bocanada k o null. */
+export const PERIODO_CANON = 4.2;
+export const edadHumoCanon = (t: number, k: number, semilla = 0) => {
+  const e = (((t + semilla * 1.37 - k * 0.08) % PERIODO_CANON) + PERIODO_CANON) % PERIODO_CANON;
+  return e <= VIDA_HUMO ? e / VIDA_HUMO : null;
+};
+/** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
+export const radioHumo = (edad: number) => 0.04 + 0.11 * Math.sqrt(edad);
+/** Edad (0..1) de la bocanada k de n en el instante t: escalonadas para que siempre haya alguna naciendo. */
+export const edadPolvo = (t: number, k: number, n: number) => (((t / VIDA_POLVO) + k / Math.max(1, n)) % 1 + 1) % 1;
+
+/** Cámara de juego del choque: órbita baja (inclinación 68°, el máximo del render) de `grados` alrededor de un centro entre t0 y t1.
+ * Misma regla en servidor/videojuego.mjs (planos_de_camara, tipo orbita_choque); la prueba compara las dos copias. */
+export const INCLINACION_CHOQUE = 68; // el editor y el render limitan a 68,3° (INCLINACION_MAXIMA, src/camara.ts)
+export const orbitaChoque = (centro: [number, number], zoom: number, t0: number, t1: number, rumbo0 = -30, grados = 60, pasos = 4,
+  bajar = 0) =>
+  Array.from({length: pasos + 1}, (_, k) => {
+    const z = zoom + (0.4 * k) / pasos, rumbo = rumbo0 + (grados * k) / pasos;
+    return {t: t0 + ((t1 - t0) * k) / pasos, centro: bajar ? correrCentro(centro, rumbo, bajar, z) : centro, zoom: z,
+      rumbo, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false};
+  });
+/** Corre el centro de la toma `px` (de 540 de alto) hacia lo alto de la pantalla para ese rumbo: lo del centro baja en el
+ * cuadro. Las figuras tienen tamaño fijo en pantalla, así que para despejar el panel de cifras hay que bajarlas, no alejarse. */
+const correrCentro = ([lng, lat]: [number, number], rumbo: number, px: number, zoom: number): [number, number] => {
+  const x = (lng + 180) / 360, y = (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+  const d = px / (512 * 2 ** zoom) / Math.cos((INCLINACION_CHOQUE * Math.PI) / 180) * 0.5, a = (rumbo * Math.PI) / 180;
+  const nx = x + Math.sin(a) * d, ny = y - Math.cos(a) * d;
+  return [Math.round((nx * 360 - 180) * 1e5) / 1e5, Math.round(((Math.atan(Math.sinh(Math.PI * (1 - 2 * ny))) * 180) / Math.PI) * 1e5) / 1e5];
+};
+
+/**
+ * Encuadre de la órbita del choque: centro (mitad de la caja de las formaciones, en Mercator) y zoom para que TODAS las
+ * formaciones quepan en cualquier rumbo de la órbita (se mide el radio, no la caja) con el aspecto del vídeo. El ancho
+ * manda en 9:16; en 16:9, el alto (acortado por la inclinación, con margen para la perspectiva del lado cercano).
+ * `ocupa`: fracción del medio encuadre que llena el radio. El zoom se queda por debajo del de la órbita al acabar
+ * (+0,4) para que el acercamiento final tampoco corte a nadie. Encuadre de referencia: 540 px de alto (src/camara.ts).
+ */
+export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE, reservaArriba = 0.26) => {
+  const merc = ([lng, lat]: [number, number]) => [(lng + 180) / 360,
+    (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
+  const ms = puntos.map(merc);
+  const xs = ms.map((m) => m[0]), ys = ms.map((m) => m[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const radio = Math.max(1e-7, ...ms.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+  const H = 540, W = (H * ancho) / alto;
+  const medioAlto = H / 2 / Math.max(0.3, 2 * Math.cos((inclinacion * Math.PI) / 180));
+  // Reel 9:16: el sujeto se pinta en y = 760 de 1920 y arriba va el panel de cifras (hasta ~26 % del alto): lo que queda
+  // por encima del centro no puede subir hasta el panel (con margen por la altura de las figuras y la perspectiva). Y
+  // a lo ancho, más margen: el radio se mide entre centros de formación, no entre sus bordes.
+  const vertical = ancho < alto;
+  const arriba = vertical ? ((760 / 1920 - reservaArriba) * H) / (Math.cos((inclinacion * Math.PI) / 180) + 0.35) : Infinity;
+  // Margen lateral ≥ 6 %: al radio entre centros se suma media unidad (70 px × escala del formato, src/multitud.ts).
+  const mediaUnidad = 35 * (vertical ? 0.7 : 1);
+  const px = Math.max(20, Math.min(ocupa * Math.min(0.94 * W / 2, medioAlto) - mediaUnidad, arriba - mediaUnidad));
+  const zoom = Math.log2(px / (radio * 512)) - 0.4;
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
+  const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
+  return {bajar: vertical ? 70 : 0, centro: [r5(cx * 360 - 180), r5(lat)] as [number, number], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
+};
+
+/** Estilo videojuego en vertical (9:16): unidades y multitudes al 70 % de su tamaño en pantalla. Miden ~70 px de largo
+ * en cualquier formato y en un cuadro de 304 px de ancho de referencia una batalla llenaba el ancho (Azincourt tocaba
+ * los bordes). En 16:9 y cuadrado, 1. */
+export const escalaUnidadesJuego = (ancho: number, alto: number) => (ancho < alto * 0.8 ? 0.7 : 1);

@@ -5,7 +5,7 @@
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
-import {CEL_BLANDO, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
+import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {desfaseZoom} from './camara';
@@ -1282,7 +1282,10 @@ class Capa3d implements CustomLayerInterface {
     const hayBuques = visibles.some((d) => esNaval(d.modelo));
     // En planos generales (zoom de referencia < 5) las unidades encogen hasta el 55 % a z 3: con 70 px fijos, un mercante
     // salía más grande que Gabón en un plano de África entera y montaba sobre la costa.
-    const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)));
+    const caja = this.map.getContainer();
+    // Estilo videojuego en 9:16: unidades al 70 % (como sus multitudes, src/multitud.ts) para que la batalla quepa.
+    const reduccionGeneral = Math.min(1, Math.max(0.55, 0.55 + 0.225 * (zRef - 3)))
+      * (this.aspecto === 'videojuego' ? escalaUnidadesJuego(caja.clientWidth, caja.clientHeight) : 1);
     for (const d of visibles) {
       const clave = claveDe(d);
       const n = usados.get(clave) ?? 0;
@@ -1349,10 +1352,12 @@ class Capa3d implements CustomLayerInterface {
           // Anillo animado (pulso): el halo late en tamaño y brillo; el filo, apenas.
           const pulso = pulsoAnilloJuego(this.tiempo + (d.semilla ?? 0));
           halo.scale.setScalar(1 + 0.14 * pulso);
-          (halo.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.16 * pulso) * d.op;
-          (filo.material as THREE.MeshBasicMaterial).opacity = (0.8 + 0.2 * pulso) * d.op;
+          (halo.material as THREE.MeshBasicMaterial).opacity = (0.06 + 0.08 * pulso) * d.op;
+          (filo.material as THREE.MeshBasicMaterial).opacity = (0.5 + 0.15 * pulso) * d.op;
           // Barra de vida: contragirada con la unidad, siempre de cara al sur.
           pivote.quaternion.copy(i.giro.quaternion).invert();
+          // Menos ruido en el choque: como en los juegos, la barra solo aparece cuando la unidad ha sufrido daño.
+          pivote.visible = (d.vida ?? 1) < 0.999;
           // Valor real de la vida (campo `vida` de la unidad): segmentos llenos, el último a medias, y color por tramo.
           const [fondoBarra, ...segs] = pivote.children[0].children as THREE.Mesh[];
           (fondoBarra.material as THREE.MeshBasicMaterial).opacity = 0.75 * d.op;

@@ -9,6 +9,7 @@
 //  · el ritmo lo da el montaje: un corte cada ~5 s con 15–45° de cambio de rumbo y ±0,5–1,5 de zoom.
 
 import {generarPlanoCine, REEL, TIPOS_CINE} from './planos-cine.mjs';
+import {encuadreChoque, orbitaChoque} from './videojuego.mjs';
 
 // ── Bandos (colores medidos en f_0077, f_0087, f_0156, f_0158) ───────────────────────────────────────────────
 
@@ -177,6 +178,21 @@ export const generarPlano = (pl, ctx) => {
   const t0 = pl.desde ?? 0;
   let d = Math.max(0.5, pl.duracion ?? C.duracionPlano);
   const lugar = (q) => ctx.resolverLugar(q);
+  if (pl.tipo === 'orbita_choque') {
+    // Cámara de juego del choque (estilo videojuego): órbita baja a 68° alrededor de las formaciones que chocan. Con
+    // sujeto/puntos/lugares, centro y zoom salen de su extensión y del aspecto (en 9:16 caben los dos bandos en
+    // cualquier rumbo de la órbita); si no, lugar o centro y zoom (12 por defecto).
+    const pts = (pl.sujeto ?? pl.puntos ?? pl.lugares ?? []).map((q) => (Array.isArray(q) ? q : lugar(q).centro));
+    const e = pts.length ? encuadreChoque(pts, ctx.anchoRef ?? 960, 540) : null;
+    const cc = pl.centro ?? e?.centro ?? (pl.lugar ? lugar(pl.lugar).centro : null);
+    if (!cc) throw new Error('orbita_choque necesita sujeto (las formaciones que chocan), lugar o centro.');
+    const zc = pl.zoom ?? e?.zoom ?? 12;
+    const grados = limitar(pl.grados ?? 60, -120, 120);
+    const kfs = orbitaChoque(cc, zc, t0, t0 + d, normAng(pl.rumbo ?? -30), grados, Math.max(2, Math.ceil(Math.abs(grados) / 15)), pl.centro || pl.zoom != null ? 0 : e?.bajar ?? 0)
+      .map((k, i) => ({...k, t: r2(k.t), zoom: r3(k.zoom), rumbo: r2(k.rumbo), plano: 'orbita_choque'}));
+    if (e && pl.zoom == null) notas.push(`orbita_choque en ${t0} s: zoom ${e.zoom} para que quepan las ${pts.length} posiciones en ${ctx.vertical ? '9:16' : 'el encuadre'}.`);
+    return {d, kfs, notas};
+  }
   const c = pl.centro ?? (pl.lugar ? lugar(pl.lugar).centro : null);
   if (!c && pl.tipo !== 'seguir_ruta' && pl.tipo !== 'seguir_vehiculo') throw new Error(`El plano "${pl.tipo}" necesita lugar o centro.`);
   const z = pl.zoom ?? (pl.lugar ? lugar(pl.lugar).zoom : 5);
@@ -349,7 +365,8 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
     const encadenar = Boolean(pl.encadenar) && Boolean(ultimo);
     if (ultimo) {
       // Un plano con «sujeto» ya tiene sitio y zoom (los encuadra planos-cine.mjs): no hereda los del plano anterior.
-      const conSujeto = Array.isArray(plano.sujeto) && plano.sujeto.length > 0;
+      const conSujeto = (Array.isArray(plano.sujeto) && plano.sujeto.length > 0)
+        || (plano.tipo === 'orbita_choque' && [plano.puntos, plano.lugares].some((l) => Array.isArray(l) && l.length));
       const sinSitio = !plano.lugar && !plano.centro && !conSujeto;
       if (sinSitio) plano.centro = ultimo.centro;
       if (encadenar) {
@@ -401,7 +418,7 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
         }
       }
     }
-    if (pl.tipo === 'seguir_ruta' || pl.vuelo) exentos.push([g.kfs[0].t, g.kfs[g.kfs.length - 1].t]);
+    if (pl.tipo === 'seguir_ruta' || pl.tipo === 'orbita_choque' || pl.vuelo) exentos.push([g.kfs[0].t, g.kfs[g.kfs.length - 1].t]);
     grupos.push(g.kfs);
     cursor = plano.desde + g.d;
     ultimo = g.kfs[g.kfs.length - 1];
@@ -525,7 +542,7 @@ export const avisosCamara = (camara, {atlas = true, anchoRef = 960, exentos = []
         'perspectiva (58° por defecto, 60–65° en 9:16).');
     }
   }
-  const altas = camara.filter((k) => k.inclinacion > C.inclinacionMax + 0.01).map((k) => k.t);
+  const altas = camara.filter((k) => k.inclinacion > C.inclinacionMax + 0.01 && k.plano !== 'orbita_choque').map((k) => k.t);
   if (altas.length) avisos.push(`Inclinación de más de ${C.inclinacionMax}° en ${altas.join(', ')} s: asoma el horizonte (el editor la limita).`);
   return avisos;
 };
