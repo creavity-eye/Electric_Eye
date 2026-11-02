@@ -16,9 +16,18 @@ export const tomasDeEstilo = (p, kfs) => (p.estilo === 'videojuego' ? camaraEstr
 
 // Órbita baja del choque (cámara de juego): copia de src/videojuego.ts (orbitaChoque, encuadreChoque); la prueba compara.
 export const INCLINACION_CHOQUE = 70;
-export const orbitaChoque = (centro, zoom, t0, t1, rumbo0 = -30, grados = 60, pasos = 4) =>
-  Array.from({length: pasos + 1}, (_, k) => ({t: t0 + ((t1 - t0) * k) / pasos, centro, zoom: zoom + (0.4 * k) / pasos,
-    rumbo: rumbo0 + (grados * k) / pasos, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false}));
+export const orbitaChoque = (centro, zoom, t0, t1, rumbo0 = -30, grados = 60, pasos = 4, bajar = 0) =>
+  Array.from({length: pasos + 1}, (_, k) => {
+    const z = zoom + (0.4 * k) / pasos, rumbo = rumbo0 + (grados * k) / pasos;
+    return {t: t0 + ((t1 - t0) * k) / pasos, centro: bajar ? correrCentro(centro, rumbo, bajar, z) : centro, zoom: z,
+      rumbo, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false};
+  });
+const correrCentro = ([lng, lat], rumbo, px, zoom) => {
+  const x = (lng + 180) / 360, y = (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+  const d = px / (512 * 2 ** zoom) / Math.cos((INCLINACION_CHOQUE * Math.PI) / 180) * 0.5, a = (rumbo * Math.PI) / 180;
+  const nx = x + Math.sin(a) * d, ny = y - Math.cos(a) * d;
+  return [Math.round((nx * 360 - 180) * 1e5) / 1e5, Math.round(((Math.atan(Math.sinh(Math.PI * (1 - 2 * ny))) * 180) / Math.PI) * 1e5) / 1e5];
+};
 export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, inclinacion = INCLINACION_CHOQUE, reservaArriba = 0.26) => {
   const merc = ([lng, lat]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2];
   const ms = puntos.map(merc);
@@ -36,5 +45,5 @@ export const encuadreChoque = (puntos, ancho = 1920, alto = 1080, ocupa = 0.85, 
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v) => Math.round(v * 1e5) / 1e5;
-  return {centro: [r5(cx * 360 - 180), r5(lat)], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
+  return {bajar: vertical ? 70 : 0, centro: [r5(cx * 360 - 180), r5(lat)], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
 };

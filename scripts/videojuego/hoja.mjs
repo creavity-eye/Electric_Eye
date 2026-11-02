@@ -79,7 +79,7 @@ for (const id of PLANTILLAS) {
       .concat(antes.elementos.filter((e) => e.tipo === 'ruta' && e.movil).map((e) => e.puntos.at(-1)));
     const enc = encuadreChoque(pos, antes.ancho, antes.alto);
     console.log(`  órbita del choque: ${pos.length} posiciones → centro ${enc.centro}, zoom ${enc.zoom}`);
-    camara = [...camara.filter((k) => k.t < 14.9 || k.t > 20.1), ...orbitaChoque(enc.centro, enc.zoom, 15, 20)].sort((a, b) => a.t - b.t);
+    camara = [...camara.filter((k) => k.t < 14.9 || k.t > 20.1), ...orbitaChoque(enc.centro, enc.zoom, 15, 20, -30, 60, 4, enc.bajar)].sort((a, b) => a.t - b.t);
   }
   const despues = {...antes, estilo: 'videojuego', preset: null, opciones: {...antes.opciones, ...OPC}, camara};
   const tiempos = process.env.TIEMPOS ? process.env.TIEMPOS.split(',').map(Number)

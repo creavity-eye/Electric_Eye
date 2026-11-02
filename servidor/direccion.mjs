@@ -188,7 +188,7 @@ export const generarPlano = (pl, ctx) => {
     if (!cc) throw new Error('orbita_choque necesita sujeto (las formaciones que chocan), lugar o centro.');
     const zc = pl.zoom ?? e?.zoom ?? 12;
     const grados = limitar(pl.grados ?? 60, -120, 120);
-    const kfs = orbitaChoque(cc, zc, t0, t0 + d, normAng(pl.rumbo ?? -30), grados, Math.max(2, Math.ceil(Math.abs(grados) / 15)))
+    const kfs = orbitaChoque(cc, zc, t0, t0 + d, normAng(pl.rumbo ?? -30), grados, Math.max(2, Math.ceil(Math.abs(grados) / 15)), pl.centro || pl.zoom != null ? 0 : e?.bajar ?? 0)
       .map((k, i) => ({...k, t: r2(k.t), zoom: r3(k.zoom), rumbo: r2(k.rumbo), plano: 'orbita_choque'}));
     if (e && pl.zoom == null) notas.push(`orbita_choque en ${t0} s: zoom ${e.zoom} para que quepan las ${pts.length} posiciones en ${ctx.vertical ? '9:16' : 'el encuadre'}.`);
     return {d, kfs, notas};

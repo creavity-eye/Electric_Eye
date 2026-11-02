@@ -457,16 +457,28 @@ export const edadHumoCanon = (t: number, k: number, semilla = 0) => {
   return e <= VIDA_HUMO ? e / VIDA_HUMO : null;
 };
 /** Radio de la bocanada de humo en largos de pieza: brota deprisa, se ensancha y se queda (blanco grisáceo). */
-export const radioHumo = (edad: number) => 0.04 + 0.16 * Math.sqrt(edad);
+export const radioHumo = (edad: number) => 0.03 + 0.11 * Math.sqrt(edad);
 /** Edad (0..1) de la bocanada k de n en el instante t: escalonadas para que siempre haya alguna naciendo. */
 export const edadPolvo = (t: number, k: number, n: number) => (((t / VIDA_POLVO) + k / Math.max(1, n)) % 1 + 1) % 1;
 
 /** Cámara de juego del choque: órbita baja (inclinación 70°) de `grados` alrededor de un centro entre t0 y t1.
  * Misma regla en servidor/videojuego.mjs (planos_de_camara, tipo orbita_choque); la prueba compara las dos copias. */
 export const INCLINACION_CHOQUE = 70;
-export const orbitaChoque = (centro: [number, number], zoom: number, t0: number, t1: number, rumbo0 = -30, grados = 60, pasos = 4) =>
-  Array.from({length: pasos + 1}, (_, k) => ({t: t0 + ((t1 - t0) * k) / pasos, centro, zoom: zoom + (0.4 * k) / pasos,
-    rumbo: rumbo0 + (grados * k) / pasos, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false}));
+export const orbitaChoque = (centro: [number, number], zoom: number, t0: number, t1: number, rumbo0 = -30, grados = 60, pasos = 4,
+  bajar = 0) =>
+  Array.from({length: pasos + 1}, (_, k) => {
+    const z = zoom + (0.4 * k) / pasos, rumbo = rumbo0 + (grados * k) / pasos;
+    return {t: t0 + ((t1 - t0) * k) / pasos, centro: bajar ? correrCentro(centro, rumbo, bajar, z) : centro, zoom: z,
+      rumbo, inclinacion: INCLINACION_CHOQUE, curva: 'lineal', vuelo: false};
+  });
+/** Corre el centro de la toma `px` (de 540 de alto) hacia lo alto de la pantalla para ese rumbo: lo del centro baja en el
+ * cuadro. Las figuras tienen tamaño fijo en pantalla, así que para despejar el panel de cifras hay que bajarlas, no alejarse. */
+const correrCentro = ([lng, lat]: [number, number], rumbo: number, px: number, zoom: number): [number, number] => {
+  const x = (lng + 180) / 360, y = (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+  const d = px / (512 * 2 ** zoom) / Math.cos((INCLINACION_CHOQUE * Math.PI) / 180) * 0.5, a = (rumbo * Math.PI) / 180;
+  const nx = x + Math.sin(a) * d, ny = y - Math.cos(a) * d;
+  return [Math.round((nx * 360 - 180) * 1e5) / 1e5, Math.round(((Math.atan(Math.sinh(Math.PI * (1 - 2 * ny))) * 180) / Math.PI) * 1e5) / 1e5];
+};
 
 /**
  * Encuadre de la órbita del choque: centro (mitad de la caja de las formaciones, en Mercator) y zoom para que TODAS las
@@ -493,5 +505,5 @@ export const encuadreChoque = (puntos: [number, number][], ancho = 1920, alto = 
   const zoom = Math.log2(px / (radio * 512)) - 0.4;
   const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI;
   const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
-  return {centro: [r5(cx * 360 - 180), r5(lat)] as [number, number], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
+  return {bajar: vertical ? 70 : 0, centro: [r5(cx * 360 - 180), r5(lat)] as [number, number], zoom: Math.round(Math.min(16, Math.max(9.5, zoom)) * 100) / 100};
 };
