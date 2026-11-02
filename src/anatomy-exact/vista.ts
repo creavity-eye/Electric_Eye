@@ -463,7 +463,16 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     const k = Math.min(w, h) / 450;
     const [mx, my] = [44 * k, 64 * k];
     // 6 % safety margin around everything the sequence draws.
-    const escala = 0.94 * Math.min((w - 2 * mx) / vw, (h - 2 * my) / vh);
+    const escalaRecta = 0.94 * Math.min((w - 2 * mx) / vw, (h - 2 * my) / vh);
+    // A long horizontal figure (ship, aircraft, locomotive) in a tall 9:16 frame filled only ~20 % of the height: lay it
+    // on its side (turned 90°) when that makes it at least 1.5× bigger. The Fig card stays upright.
+    const escalaGirada = 0.94 * Math.min((w - 2 * mx) / vh, (h - 2 * my) / vw);
+    const girar = h > w && escalaGirada >= 1.5 * escalaRecta;
+    const escala = girar ? escalaGirada : escalaRecta;
+    // While turned, the figure is painted on a landscape canvas (h × w) and pasted rotated onto the frame.
+    const [fw, fh] = girar ? [h, w] : [w, h];
+    const lienzoGiro = girar ? Object.assign(document.createElement('canvas'), {width: fw, height: fh}) : null;
+    const ctxGiro = lienzoGiro?.getContext('2d', {willReadFrequently: true}) ?? null;
     const [dw, dh] = [vw * escala, vh * escala];
     const ancho = svgEl.getBoundingClientRect().width || 1100;
     // Strokes do not scale with the drawing (vector-effect): thicken them as much as the figure grows.
@@ -534,14 +543,15 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
     };
     let haloImg: Promise<HTMLCanvasElement> | null = null;
     const img = new Image();
-    const dibujar = async (ctx: CanvasRenderingContext2D, s: number) => {
+    const dibujar = async (salida: CanvasRenderingContext2D, s: number) => {
+      const ctx = ctxGiro ?? salida;
       if (s < 8) poner((_, j) => suave((s - 1.5 - j * paso) / 1.2));
       else poner((_, j) => 1 - suave((s - 8 - (n - 1 - j) * paso) / 1.2));
       const tour = s >= 4 && s < 7.5 ? fig.pieces[Math.min(n - 1, Math.floor(((s - 4) / 3.5) * n))] : null;
       apart = s >= 1.5 && s < 8;
       elegir(fijaElegida ?? (apart ? tour : null));
       decir();
-      const [ox, oy] = [(w - dw) / 2, (h - dh) / 2];
+      const [ox, oy] = [(fw - dw) / 2, (fh - dh) / 2];
       if (rapido) {
         const foco = stage.hasAttribute('data-focus');
         const x = rayosSi() ? 'x' : '';
@@ -550,7 +560,7 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
         const looks = {on: await atlasDe(`o${x}`), off: await atlasDe(`${foco ? 'f' : 'n'}${x}`)};
         const hImg = await haloImg;
         ctx.fillStyle = '#fbfbfa';
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillRect(0, 0, fw, fh);
         ctx.drawImage(hImg, ox, oy);
         for (const i of orden) {
           const nd = nodos[i];
@@ -572,10 +582,17 @@ export const montarFiguraExacta = (host: HTMLElement, clave: string, numero: num
           URL.revokeObjectURL(url);
         }
         ctx.fillStyle = '#fbfbfa';
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillRect(0, 0, fw, fh);
         ctx.drawImage(img, ox, oy, dw, dh);
       }
-      dibujarTarjeta(ctx, w, h, {fig: `Fig ${numero}`, titulo: nombre.toUpperCase(), dato: readout.textContent ?? ''});
+      if (lienzoGiro) {
+        salida.save();
+        salida.translate(w, 0);
+        salida.rotate(Math.PI / 2);
+        salida.drawImage(lienzoGiro, 0, 0);
+        salida.restore();
+      }
+      dibujarTarjeta(salida, w, h, {fig: `Fig ${numero}`, titulo: nombre.toUpperCase(), dato: readout.textContent ?? ''});
     };
     const terminar = () => {
       poner((id) => antes.x[id]);

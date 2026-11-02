@@ -115,6 +115,12 @@
 :root[data-tema="oscuro"] .obj-lienzo canvas { box-shadow: 0 0 0 1px #ffffff1f; }
 .obj-tarjeta.estrecha .obj-pista { display: none; }
 .obj-tarjeta.estrecha .obj-tit { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Very narrow card (9:16 on a phone): «Fig n» and the title share no line; the title goes under it, the readout wraps
+   inside the frame instead of running past its left edge. */
+.obj-tarjeta.muy-estrecha { font-size: 11px; }
+.obj-tarjeta.muy-estrecha .obj-fig { top: 24px; left: 24px; }
+.obj-tarjeta.muy-estrecha .obj-tit { top: 40px; left: 24px; right: 24px; max-width: none; }
+.obj-tarjeta.muy-estrecha .obj-dato { bottom: 24px; left: 24px; right: 24px; text-align: right; }
 .ana-rejilla .ana-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .ana-rejilla .ana-lista button { border-radius: 8px; text-align: left; padding: 6px 10px; font-size: 12.5px; }
 .ana-ayuda { color: var(--texto); }
@@ -224,6 +230,7 @@
   .od-grupo + .od-grupo { border-left: 0; padding-left: 0; }
   .od-acciones .obj-desliz input { width: 90px; }
   .od-escenario { min-height: 0; }
+  .od-escenario .obj-lienzo { min-height: 0; }
   .od-escenario .ana-marco { min-height: 70vh; }
 }
 .obj-barra[hidden], .obj-conjuntos[hidden] { display: none; }

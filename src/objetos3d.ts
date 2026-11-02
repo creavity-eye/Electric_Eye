@@ -420,9 +420,17 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       chips.append(b);
     }
   };
+  // Camera distance that fits the object in the frame. The Fig card's title and readout are fixed-size text (≈ 40 px
+  // bands top and bottom): on a small preview (a phone, 358 × 202 px) they took a big share of the height and a tall
+  // object (the PWR vessel) ran into the title. Only the free band between them counts, and narrow frames fit by width.
+  const distancia = () => {
+    const alto = renderer.domElement.clientHeight || 450;
+    const libre = lineal() ? Math.max(0.4, 1 - (2 * 40) / alto) : 1;
+    return (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / libre / Math.min(1, camara.aspect);
+  };
   const encuadrar = () => {
     camara.fov = lineal() ? 9 : 35;
-    const d = (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
+    const d = distancia();
     camara.position.copy(orbita.target).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(d));
     camara.near = d / 50;
     camara.far = d * 4;
@@ -514,7 +522,9 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     if (guion) return;
     // Fit the frame inside the free area (width and height), so the Fig card is never cut off.
     const ancho = lienzo.clientWidth || 800;
-    const libre = Math.max(320, window.innerHeight - lienzo.getBoundingClientRect().top - 40);
+    // On a phone the panel scrolls: the free area is most of the screen, not what is left under the controls (a 9:16
+    // preview was 180 px wide there, too small for its own card).
+    const libre = window.innerWidth <= 820 ? window.innerHeight * 0.8 : Math.max(320, window.innerHeight - lienzo.getBoundingClientRect().top - 40);
     const r = formato.value === '9x16' ? 9 / 16 : 16 / 9;
     const alto = Math.min(libre, ancho / r);
     const w = alto * r;
@@ -523,7 +533,18 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     tarjeta.style.height = `${alto}px`;
     // Narrow card: the hint and the readout would overlap on one line; the readout wins.
     tarjeta.classList.toggle('estrecha', w < 560);
+    tarjeta.classList.toggle('muy-estrecha', w < 320);
     camara.aspect = w / alto;
+    // Keep the user's viewing angle, but refit the distance to the new size (the card bands depend on it).
+    if (camara.fov <= 35) {
+      const dir = camara.position.clone().sub(orbita.target);
+      if (dir.lengthSq() > 0) {
+        const d = distancia();
+        camara.position.copy(orbita.target).addScaledVector(dir.normalize(), d);
+        camara.near = d / 50;
+        camara.far = d * 4;
+      }
+    }
     camara.updateProjectionMatrix();
   };
   // All texts of the bar, in the current language (repainted on «ee-idioma»).
