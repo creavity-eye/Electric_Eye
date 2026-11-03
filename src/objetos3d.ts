@@ -431,7 +431,7 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   const ajuste = (caja: THREE.Box3, elev: number) => {
     const alto = renderer.domElement.clientHeight || 450;
     const libre = lineal() ? Math.max(0.4, 1 - (2 * 40) / alto) : 1;
-    const tv = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * 0.9;
+    const tv = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * (lineal() ? 0.99 : 0.9);
     const th = tv * camara.aspect;
     const c = orbita.target;
     const esq = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).sub(c));

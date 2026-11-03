@@ -74,8 +74,15 @@ export type Diseno = {
   hombroZ?: number;
   /** Colores: carcasa, segunda carcasa (pecho, muslos), articulaciones, visor/cara y acento (luces). */
   c: {carcasa: string; segunda: string; junta: string; visor: string; acento?: string; rugCarcasa?: number};
-  /** Panel del pecho en V (Optimus, Figure, Apollo, Walker); sin él, torso liso (Atlas, H1, G1, Digit, NEO). */
-  panel?: boolean;
+  /** Forma del torso: escudo con pecho en V (Optimus, Walker), estrecho (Figure), caja (Digit), compacto (Atlas),
+   *  delgado con la estructura a la vista (H1, G1), acolchado (NEO) o ancho (Apollo). */
+  torso: 'escudo' | 'estrecho' | 'caja' | 'compacto' | 'delgado' | 'acolchado' | 'ancho';
+  /** Altura de la cadera (fracción de H): piernas largas (H1) o cortas (Atlas). */
+  caderaZ?: number;
+  /** Motores grandes a la vista en cadera y rodilla (Unitree), factor de radio. */
+  motores?: number;
+  /** Grosor de los brazos (fracción de H, defecto 0,03). */
+  brazo?: number;
   /** Dedos de los pies articulados (Optimus Gen 2). */
   dedosPie?: boolean;
 };
@@ -99,9 +106,9 @@ export const humanoide = (d: Diseno) => () => {
   const pecho = k(d.pecho ?? 0.07);
   // Cotas de las articulaciones (fracción de la altura, antropometría de Drillis y Contini adaptada a robot, ±10 %).
   const zTob = k(0.05);
-  const zRod = k(0.285);
-  const zCad = k(0.505);
-  const zCin = k(0.6);
+  const zRod = zTob + (k(d.caderaZ ?? 0.505) - zTob) * 0.5;
+  const zCad = k(d.caderaZ ?? 0.505);
+  const zCin = zCad + k(0.095);
   const zHom = k(d.hombroZ ?? 0.815);
   const zCodo = k(0.625);
   const zMun = k(0.47);
@@ -132,8 +139,11 @@ export const humanoide = (d: Diseno) => () => {
       }
     });
     p.enParte('Actuators', () => {
-      disco(p, junta, cad, k(0.036) * gr, k(0.05), 'x');
-      disco(p, junta, rod, k(0.03) * gr, k(0.05) * gr, 'x');
+      const mo = d.motores ?? 1;
+      disco(p, junta, mas(cad, [s * k(0.012) * (mo - 1), 0, 0]), k(0.036) * gr * mo, k(0.05) * Math.max(1, mo * 0.9), 'x');
+      disco(p, junta, rod, k(0.03) * gr * mo, k(0.05) * gr, 'x');
+      // Motor del muslo a la vista (Unitree: el gran actuador de la rodilla va arriba, junto a la cadera).
+      if (mo > 1) disco(p, junta, mas(mezcla(cad, rod, 0.35), [s * k(0.03), 0, 0]), k(0.034) * mo, k(0.03), 'x');
       if (d.inversas) disco(p, junta, talon, k(0.022), k(0.04), 'x');
       disco(p, junta, tob, k(0.019), k(0.04), 'x');
     });
@@ -145,13 +155,15 @@ export const humanoide = (d: Diseno) => () => {
       const yJ = yB - L * resto;
       const yF = yB - L;
       const xf = tob[0] + s * k(0.004);
-      // Suela y empeine hasta la línea de los dedos; los dedos (Optimus Gen 2) en un segmento propio, articulado.
-      p.caja(segunda, A, yB - yJ, k(0.016), [xf, (yB + yJ) / 2, k(0.008)]);
-      perfilLateral(p, carcasa, [[yB, k(0.016)], [yB - L * 0.04, k(0.05)], [tob[1] - L * 0.04, k(0.06)], [yJ + L * 0.1, k(0.032)], [yJ, k(0.016)]], A * 0.86, xf);
+      // Pie de robot: placa plana (suela) con el bloque del tobillo encima; la puntera es un segmento aparte si
+      // los dedos están articulados (Optimus Gen 2).
+      p.caja(segunda, A, yB - yJ, k(0.012), [xf, (yB + yJ) / 2, k(0.006)]);
+      p.caja(carcasa, A * 0.82, (yB - yJ) * 0.7, k(0.01), [xf, yB - (yB - yJ) * 0.38, k(0.017)]);
+      seg(p, junta, [xf, tob[1], k(0.022)], [xf, tob[1], tob[2]], k(0.018), k(0.015), 16);
       if (d.dedosPie) {
         disco(p, junta, [xf, yJ - k(0.003), k(0.009)], k(0.007), A * 0.9, 'x');
         const l = yJ - k(0.006) - yF;
-        p.caja(segunda, A * 0.94, l, k(0.013), [xf, yF + l / 2, k(0.0065)]);
+        p.caja(segunda, A * 0.94, l, k(0.011), [xf, yF + l / 2, k(0.0055)]);
       }
     });
 
@@ -159,7 +171,7 @@ export const humanoide = (d: Diseno) => () => {
     const hom: V3 = [s * hx, 0, zHom];
     const codo: V3 = [s * (hx + k(0.012)), k(0.03), zCodo];
     const mun: V3 = [s * (hx + k(0.002)), -k(0.03), zMun];
-    const rBrazo = k(0.03) * gr;
+    const rBrazo = k(d.brazo ?? 0.03) * gr;
     p.enParte('Arms', () => {
       seg(p, carcasa, mezcla(hom, codo, 0.12), mezcla(hom, codo, 0.85), rBrazo, rBrazo * 0.85);
       seg(p, segunda, mezcla(codo, mun, 0.1), mezcla(codo, mun, 0.9), rBrazo * 0.88, rBrazo * 0.62);
@@ -182,27 +194,75 @@ export const humanoide = (d: Diseno) => () => {
   });
 
   // ── Torso: perfil lateral (pecho que sale, espalda con la batería) extruido, y el panel del pecho.
-  p.enParte('Torso and battery', () => {
-    const ancho = 2 * hx - k(0.05);
-    const w0 = ancho / 2;
-    // Silueta frontal: hombros anchos, pecho, cintura estrecha; con fondo de pecho a espalda.
-    perfilFrontal(p, carcasa, [[-w0 * 0.62, zCin], [w0 * 0.62, zCin], [w0 * 0.8, zCin + k(0.07)], [w0 * 1.0, zHom - k(0.06)], [w0 * 0.92, zHom + k(0.02)],
-      [w0 * 0.35, zHom + k(0.035)], [-w0 * 0.35, zHom + k(0.035)], [-w0 * 0.92, zHom + k(0.02)], [-w0 * 1.0, zHom - k(0.06)], [-w0 * 0.8, zCin + k(0.07)]], pecho * 1.9, pecho * 0.95);
-    // Panel del pecho en V (el pecho negro de Optimus, el panel de Figure…): perfil frontal delgado delante.
-    const w = ancho / 2;
-    if (d.panel) perfilFrontal(p, segunda, [[-w * 0.92, zHom - k(0.005)], [w * 0.92, zHom - k(0.005)], [w * 0.8, zHom - k(0.09)],
-      [w * 0.35, zCin + k(0.055)], [-w * 0.35, zCin + k(0.055)], [-w * 0.8, zHom - k(0.09)]], k(0.012), -pecho * 0.98);
-    // Batería en la espalda.
-    p.caja(segunda, ancho * 0.66, k(0.03), k(0.13), [0, pecho * 1.0, (zCin + zHom) / 2]);
-    if (d.cabeza === 'atlas' || d.cabeza === 'walker' || d.cabeza === 'apollo')
-      p.caja(acento, ancho * 0.3, k(0.004), k(0.008), [0, -pecho * 1.12, zHom - k(0.06)]);
-  });
+  p.enParte('Torso and battery', () => torso(p, d, {hx, pecho, zCin, zHom, k}, {carcasa, segunda, junta, visor, acento}));
   p.enParte('Neck', () => seg(p, junta, [0, 0, zHom], [0, k(0.004), zCuello + k(0.01)], k(0.024), k(0.021)));
   p.enParte('Head', () => cabeza(p, d, zCuello, altoCab, k, {carcasa, segunda, visor, acento}));
   return p.grupo(H, {tipo: 'tecnico'});
 };
 
 type Mats = {carcasa: Mat; segunda: Mat; junta: Mat; visor: Mat};
+
+/** Torso de cada robot: lo que más cambia su silueta después de la cabeza. */
+const torso = (p: Pieza, d: Diseno, c: {hx: number; pecho: number; zCin: number; zHom: number; k: (f: number) => number}, m: Mats & {acento: Mat}) => {
+  const {hx, pecho, zCin, zHom, k} = c;
+  const w = hx - k(0.025);
+  const silueta = (mat: Mat, cintura: number, hombro: number, fondo: number, y0: number, alto = 0.035) =>
+    perfilFrontal(p, mat, [[-w * cintura, zCin], [w * cintura, zCin], [w * (cintura + 0.18), zCin + k(0.07)], [w * hombro, zHom - k(0.06)], [w * hombro * 0.92, zHom + k(0.02)],
+      [w * 0.35, zHom + k(alto)], [-w * 0.35, zHom + k(alto)], [-w * hombro * 0.92, zHom + k(0.02)], [-w * hombro, zHom - k(0.06)], [-w * (cintura + 0.18), zCin + k(0.07)]], fondo, y0);
+  const panelV = (mat: Mat, ancho: number) => perfilFrontal(p, mat, [[-w * ancho, zHom - k(0.005)], [w * ancho, zHom - k(0.005)], [w * ancho * 0.87, zHom - k(0.09)],
+    [w * 0.35, zCin + k(0.055)], [-w * 0.35, zCin + k(0.055)], [-w * ancho * 0.87, zHom - k(0.09)]], k(0.012), -pecho * 0.98);
+  const bateria = (ancho: number) => p.caja(m.segunda, w * 2 * ancho, k(0.03), k(0.13), [0, pecho * 1.0, (zCin + zHom) / 2]);
+  switch (d.torso) {
+    case 'escudo':
+      silueta(m.carcasa, 0.62, 1, pecho * 1.9, pecho * 0.95);
+      panelV(m.segunda, 0.92);
+      bateria(0.66);
+      if (d.c.acento) p.caja(m.acento, w * 0.6, k(0.004), k(0.008), [0, -pecho * 1.12, zHom - k(0.06)]);
+      break;
+    case 'estrecho':
+      // Figure 02: torso estrecho y alto, negro mate, con un panel liso al frente y la batería integrada.
+      silueta(m.carcasa, 0.52, 0.86, pecho * 1.8, pecho * 0.9);
+      perfilFrontal(p, m.segunda, [[-w * 0.5, zHom - k(0.02)], [w * 0.5, zHom - k(0.02)], [w * 0.42, zCin + k(0.05)], [-w * 0.42, zCin + k(0.05)]], k(0.01), -pecho * 0.92);
+      p.caja(m.acento, w * 0.5, k(0.003), k(0.004), [0, -pecho * 0.92 - k(0.011), zHom - k(0.03)]);
+      bateria(0.5);
+      break;
+    case 'caja':
+      // Digit: torso caja ancha, más alta que honda, con la «cara» de luces en lo alto del pecho.
+      p.caja(m.carcasa, w * 2.05, pecho * 2.1, zHom - zCin + k(0.04), [0, 0, (zCin + zHom) / 2 + k(0.01)]);
+      p.caja(m.segunda, w * 1.7, k(0.01), (zHom - zCin) * 0.55, [0, -pecho * 1.05 - k(0.005), zCin + (zHom - zCin) * 0.45]);
+      p.caja(m.visor, w * 1.2, k(0.006), k(0.05), [0, -pecho * 1.05 - k(0.003), zHom - k(0.02)]);
+      for (const s of [-1, 1]) p.cil(m.acento, k(0.011), k(0.004), [s * w * 0.32, -pecho * 1.05 - k(0.007), zHom - k(0.02)], 'y', 20);
+      break;
+    case 'compacto':
+      // Atlas eléctrico: tronco gris compacto y redondeado (torno), cintura giratoria a la vista.
+      p.torno(m.carcasa, [[w * 0.55, 0], [w * 0.78, k(0.06)], [w * 0.95, (zHom - zCin) * 0.62], [w * 0.88, zHom - zCin + k(0.01)], [w * 0.4, zHom - zCin + k(0.045)], [0, zHom - zCin + k(0.05)]],
+        [0, 0, zCin], 40);
+      p.cil(m.segunda, w * 0.62, k(0.03), [0, 0, zCin + k(0.005)], 'z', 36);
+      p.caja(m.segunda, w * 1.1, k(0.04), k(0.12), [0, w * 0.82, (zCin + zHom) / 2]);
+      break;
+    case 'delgado': {
+      // Unitree H1 / G1: torso estrecho, la estructura y los motores a la vista.
+      silueta(m.carcasa, 0.48, 0.82, pecho * 1.7, pecho * 0.85);
+      p.caja(m.segunda, w * 0.9, k(0.01), (zHom - zCin) * 0.6, [0, -pecho * 0.85 - k(0.005), zCin + (zHom - zCin) * 0.5]);
+      for (const s of [-1, 1]) p.barra(m.junta, [s * w * 0.55, -pecho * 0.86, zCin + k(0.02)], [s * w * 0.8, -pecho * 0.86, zHom - k(0.03)], k(0.006), 10);
+      p.cil(m.junta, w * 0.4, k(0.035), [0, 0, zCin + k(0.01)], 'z', 28);
+      break;
+    }
+    case 'acolchado':
+      // NEO: cuerpo de tela acolchada, redondo, con costuras horizontales (anillos).
+      p.torno(m.carcasa, [[w * 0.62, 0], [w * 0.8, k(0.05)], [w * 0.92, (zHom - zCin) * 0.6], [w * 0.86, zHom - zCin], [w * 0.45, zHom - zCin + k(0.04)], [0, zHom - zCin + k(0.045)]],
+        [0, 0, zCin], 40);
+      for (const t of [0.25, 0.5, 0.75]) p.add(m.segunda, new THREE.TorusGeometry(w * (0.8 + 0.12 * Math.sin(t * Math.PI)), k(0.004), 8, 40), [0, 0, zCin + (zHom - zCin) * t]);
+      break;
+    case 'ancho':
+      // Apollo: tronco ancho y redondeado, pecho blanco con el panel oscuro y la franja de color de Apptronik.
+      silueta(m.carcasa, 0.78, 1.06, pecho * 2.0, pecho * 1.0, 0.045);
+      perfilFrontal(p, m.segunda, [[-w * 0.72, zHom - k(0.02)], [w * 0.72, zHom - k(0.02)], [w * 0.6, zCin + k(0.06)], [-w * 0.6, zCin + k(0.06)]], k(0.01), -pecho * 1.01);
+      p.caja(m.acento, w * 1.3, k(0.004), k(0.012), [0, -pecho * 1.01 - k(0.011), zCin + k(0.045)]);
+      bateria(0.7);
+      break;
+  }
+};
 /** Mano colgando de la muñeca `w` (lado s), palma hacia el muslo (−s en x). */
 const mano = (p: Pieza, tipo: Manos, w: V3, s: number, k: (f: number) => number, m: Mats) => {
   const [x, y, z] = w;
@@ -275,10 +335,11 @@ const cabeza = (p: Pieza, d: Diseno, z0: number, alto: number, k: (f: number) =>
       break;
     }
     case 'digit': {
-      // Digit: cabeza ancha y baja con dos ojos de luz.
-      perfilFrontal(p, m.carcasa, [[-r * 1.15, z0 + alto * 0.2], [r * 1.15, z0 + alto * 0.2], [r * 1.2, z0 + alto * 0.65], [0, z0 + alto * 0.82], [-r * 1.2, z0 + alto * 0.65]], r * 1.5, r * 0.75);
-      perfilFrontal(p, m.visor, [[-r * 0.95, z0 + alto * 0.3], [r * 0.95, z0 + alto * 0.3], [r, z0 + alto * 0.62], [-r, z0 + alto * 0.62]], k(0.006), -r * 0.75);
-      for (const s of [-1, 1]) p.cil(m.acento, r * 0.17, k(0.004), [s * r * 0.45, -r * 0.75 - k(0.007), z0 + alto * 0.46], 'y', 24);
+      // Digit no tiene cabeza humana: sobre el torso, el soporte del sensor y el LiDAR giratorio (cilindro).
+      p.caja(m.segunda, r * 1.4, r * 1.1, alto * 0.25, [0, 0, z0 + alto * 0.12]);
+      p.cil(m.visor, r * 0.55, alto * 0.45, [0, 0, z0 + alto * 0.48], 'z', 32);
+      p.cil(m.carcasa, r * 0.6, alto * 0.1, [0, 0, z0 + alto * 0.76], 'z', 32);
+      p.cil(m.segunda, r * 0.45, alto * 0.2, [0, 0, z0 + alto * 0.9], 'z', 28);
       break;
     }
     case 'g1': {
@@ -319,8 +380,8 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Boston Dynamics, “Electric New Atlas” (17 Apr 2024): fully electric Atlas with a ring-light head and three-finger hands; no height or mass published. Height ≈1.5 m ESTIMATED (the hydraulic Atlas’s and press photos); ${EST_EN}`,
     url_fuente: 'https://bostondynamics.com/blog/electric-new-atlas/', ...sinFoto('Boston Dynamics'),
     sinonimos: ['atlas', 'boston dynamics', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.5, cabeza: 'atlas', manos: 'tres', grosor: 1.18, hombroX: 0.13, caderaX: 0.064, pecho: 0.075, cabezaAlto: 0.13,
-      c: {carcasa: '#C9CDD1', segunda: '#2C2F33', junta: '#55595F', visor: '#101214', acento: '#F4F1E6'}})},
+    crear: humanoide({H: 1.5, cabeza: 'atlas', torso: 'compacto', caderaZ: 0.47, brazo: 0.035, manos: 'tres', grosor: 1.28, hombroX: 0.13, caderaX: 0.064, pecho: 0.075, cabezaAlto: 0.13,
+      c: {carcasa: '#8F959B', segunda: '#34373B', junta: '#5D6268', visor: '#101214', acento: '#F4F1E6', rugCarcasa: 0.5}})},
   'figure-02': {nombre: 'Robot humanoide Figure 02', nombre_en: 'Figure 02 humanoid robot', tipo: 'tecnico', pais: 'USA',
     fabricante: 'Figure AI', masa: '70 kg', masa_en: '70 kg',
     metros: [0.55, 0.3, 1.68],
@@ -328,8 +389,8 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Figure AI, Figure 02 launch (6 Aug 2024): 5 ft 6 in (1.68 m) and 70 kg, 16-DoF hands, as reported by IoT World Today; ${EST_EN}`,
     url_fuente: 'https://www.iotworldtoday.com/robotics/humanoid-robot-startup-figure-ai-unveils-next-generation-robot', ...sinFoto('Figure AI'),
     sinonimos: ['figure', 'figure 02', 'figure ai', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.68, cabeza: 'figure', panel: true, manos: 'cinco', pecho: 0.068, cabezaAlto: 0.125,
-      c: {carcasa: '#2A2C2F', segunda: '#18191B', junta: '#7D828A', visor: '#050506', rugCarcasa: 0.55}})},
+    crear: humanoide({H: 1.68, cabeza: 'figure', torso: 'estrecho', hombroX: 0.108, caderaX: 0.05, grosor: 0.95, brazo: 0.027, manos: 'cinco', pecho: 0.068, cabezaAlto: 0.125,
+      c: {carcasa: '#1B1C1E', segunda: '#2B2D30', junta: '#8A8F96', visor: '#050506', rugCarcasa: 0.75}})},
   'agility-digit': {nombre: 'Robot humanoide Agility Robotics Digit', nombre_en: 'Agility Robotics Digit humanoid robot', tipo: 'tecnico', pais: 'USA',
     fabricante: 'Agility Robotics', masa: '≈65 kg', masa_en: '≈65 kg',
     metros: [0.55, 0.4, 1.75],
@@ -337,7 +398,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Agility Robotics, Digit spec sheet: 175 cm and ≈65 kg, 16 kg payload (as listed by humanoid.guide); bird-like legs bending backwards; ${EST_EN}`,
     url_fuente: 'https://humanoid.guide/product/digit/', ...sinFoto('Agility Robotics'),
     sinonimos: ['digit', 'agility', 'agility robotics', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.75, cabeza: 'digit', manos: 'pinza', inversas: true, hombroZ: 0.84, hombroX: 0.12, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.1,
+    crear: humanoide({H: 1.75, cabeza: 'digit', torso: 'caja', manos: 'pinza', inversas: true, hombroZ: 0.84, hombroX: 0.12, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.075,
       c: {carcasa: '#B9BDC2', segunda: '#43474D', junta: '#2A2D31', visor: '#0B0C0E', acento: '#6FE3FF'}})},
   'unitree-h1': {nombre: 'Robot humanoide Unitree H1', nombre_en: 'Unitree H1 humanoid robot', tipo: 'tecnico', pais: 'CHN',
     fabricante: 'Unitree Robotics', masa: '≈47 kg', masa_en: '≈47 kg',
@@ -346,7 +407,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Unitree, H1 spec sheet: ≈180 cm and ≈47 kg (unitree.com/h1); no hands as standard; ${EST_EN}`,
     url_fuente: 'https://www.unitree.com/h1/', ...sinFoto('Unitree'),
     sinonimos: ['h1', 'unitree', 'unitree h1', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.8, cabeza: 'h1', manos: 'muñon', grosor: 0.85, hombroX: 0.11, caderaX: 0.052, pecho: 0.055, cabezaAlto: 0.12,
+    crear: humanoide({H: 1.8, cabeza: 'h1', torso: 'delgado', caderaZ: 0.545, motores: 1.4, brazo: 0.024, manos: 'muñon', grosor: 0.8, hombroX: 0.11, caderaX: 0.052, pecho: 0.055, cabezaAlto: 0.12,
       c: {carcasa: '#1E1F22', segunda: '#2E3034', junta: '#A8ADB3', visor: '#08090A', rugCarcasa: 0.45}})},
   'unitree-g1': {nombre: 'Robot humanoide Unitree G1', nombre_en: 'Unitree G1 humanoid robot', tipo: 'tecnico', pais: 'CHN',
     fabricante: 'Unitree Robotics', masa: '≈35 kg (con batería)', masa_en: '≈35 kg (with battery)',
@@ -355,7 +416,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Unitree, G1 spec sheet: 1320 × 450 × 200 mm standing and ≈35 kg with battery (unitree.com/g1; another Unitree page gives 1270 mm); ${EST_EN}`,
     url_fuente: 'https://www.unitree.com/g1/', ...sinFoto('Unitree'),
     sinonimos: ['g1', 'unitree', 'unitree g1', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.32, cabeza: 'g1', manos: 'pinza', grosor: 1.05, hombroX: 0.125, caderaX: 0.06, pecho: 0.065, cabezaAlto: 0.14,
+    crear: humanoide({H: 1.32, cabeza: 'g1', torso: 'delgado', caderaZ: 0.47, motores: 1.3, manos: 'pinza', grosor: 1.0, hombroX: 0.125, caderaX: 0.06, pecho: 0.065, cabezaAlto: 0.14,
       c: {carcasa: '#A3A8AE', segunda: '#2B2D31', junta: '#5E636A', visor: '#E9ECEF', acento: '#7FD8FF'}})},
   '1x-neo': {nombre: 'Robot humanoide 1X NEO', nombre_en: '1X NEO humanoid robot', tipo: 'tecnico', pais: 'NOR',
     fabricante: '1X Technologies (Noruega / EE. UU.)', masa: '≈30 kg (66 lb)', masa_en: '≈30 kg (66 lb)',
@@ -364,7 +425,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `1X Technologies, NEO (October 2025 launch): 5 ft 6 in (1.68 m) and 66 lb (≈30 kg), with a soft knit suit (per IoT World Today and the 1x.tech sheet); ${EST_EN}`,
     url_fuente: 'https://iotworldtoday.com/robotics/lightweight-humanoid-robot-designed-to-automate-home-chores', ...sinFoto('1X'),
     sinonimos: ['neo', '1x', '1x neo', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.68, cabeza: 'neo', manos: 'cinco', grosor: 1.08, pecho: 0.065, cabezaAlto: 0.13,
+    crear: humanoide({H: 1.68, cabeza: 'neo', torso: 'acolchado', brazo: 0.035, manos: 'cinco', grosor: 1.2, pecho: 0.065, cabezaAlto: 0.13,
       c: {carcasa: '#CFC3B1', segunda: '#A99C89', junta: '#6B655C', visor: '#17181A', rugCarcasa: 0.9}})},
   'apptronik-apollo': {nombre: 'Robot humanoide Apptronik Apollo', nombre_en: 'Apptronik Apollo humanoid robot', tipo: 'tecnico', pais: 'USA',
     fabricante: 'Apptronik', masa: '≈73 kg (160 lb)', masa_en: '≈73 kg (160 lb)',
@@ -373,8 +434,8 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Apptronik, Apollo (unveiled 23 Aug 2023): 5 ft 8 in (1.73 m) and 160 lb (≈73 kg), 55 lb payload (per Engadget and AME); ${EST_EN}`,
     url_fuente: 'https://www.engadget.com/apptroniks-apollo-is-the-latest-humanoid-robot-to-beat-tesla-to-market-164246161.html', ...sinFoto('Apptronik'),
     sinonimos: ['apollo', 'apptronik', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.73, cabeza: 'apollo', panel: true, manos: 'cinco', grosor: 1.12, hombroX: 0.125, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.15,
-      c: {carcasa: '#F0F0EE', segunda: '#3A3E44', junta: '#62676E', visor: '#0C0D0F', acento: '#9BE8FF'}})},
+    crear: humanoide({H: 1.73, cabeza: 'apollo', torso: 'ancho', brazo: 0.033, manos: 'cinco', grosor: 1.15, hombroX: 0.125, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.15,
+      c: {carcasa: '#F0F0EE', segunda: '#3A3E44', junta: '#62676E', visor: '#0C0D0F', acento: '#2FB7C9'}})},
   'ubtech-walker-s': {nombre: 'Robot humanoide UBTECH Walker S1', nombre_en: 'UBTECH Walker S1 humanoid robot', tipo: 'tecnico', pais: 'CHN',
     fabricante: 'UBTECH Robotics', masa: '≈76 kg (estimado: las fichas de terceros dan 70–77 kg)', masa_en: '≈76 kg (estimate: third-party sheets give 70–77 kg)', estimado: true,
     metros: [0.6, 0.32, 1.72],
@@ -382,10 +443,10 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `UBTECH, Walker S1 (2024), industrial humanoid: ≈1.72 m and ≈76 kg per third-party sheets (aiwiki, moonlakeai), which differ by ±2 cm and ±7 kg: ESTIMATE; ${EST_EN}`,
     url_fuente: 'https://aiwiki.ai/wiki/ubtech_walker_s1', ...sinFoto('UBTECH'),
     sinonimos: ['walker', 'walker s', 'walker s1', 'ubtech', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.72, cabeza: 'walker', panel: true, manos: 'cinco', grosor: 1.1, hombroX: 0.122, caderaX: 0.058, pecho: 0.072, cabezaAlto: 0.135,
-      c: {carcasa: '#EEF0F2', segunda: '#25282C', junta: '#565B62', visor: '#0A0B0D', acento: '#3D86FF'}})},
+    crear: humanoide({H: 1.72, cabeza: 'walker', torso: 'escudo', manos: 'cinco', grosor: 1.1, hombroX: 0.122, caderaX: 0.058, pecho: 0.072, cabezaAlto: 0.135,
+      c: {carcasa: '#EEF0F2', segunda: '#1D3F7A', junta: '#565B62', visor: '#0A0B0D', acento: '#3D86FF'}})},
 };
 
 /** Tesla Optimus Gen 2 con el mismo esqueleto: 173 cm, pecho negro, cara negra brillante, manos de 5 dedos y dedos de los pies. */
-export const optimusGen2 = humanoide({H: 1.73, cabeza: 'optimus', panel: true, manos: 'cinco', dedosPie: true, hombroX: 0.118, caderaX: 0.055, pecho: 0.066, cabezaAlto: 0.125,
+export const optimusGen2 = humanoide({H: 1.73, cabeza: 'optimus', torso: 'escudo', brazo: 0.027, manos: 'cinco', dedosPie: true, hombroX: 0.118, caderaX: 0.055, pecho: 0.066, cabezaAlto: 0.125,
   c: {carcasa: '#ECEDEF', segunda: '#141517', junta: '#4A4E54', visor: '#060607', rugCarcasa: 0.22}});
