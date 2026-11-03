@@ -179,12 +179,12 @@ const ICONO_CAPA: Record<string, string> = {puertos: 'ancla', aeropuertos: 'avio
  * Bases militares: cada tipo con su silueta y su tinta (el disco), y la banderita del país que la opera en una esquina.
  * Las bases que Wikidata describe solo como «base militar» llevan la estrella de mando.
  */
-const TIPOS_BASE: Record<string, {icono: string; color: string; texto: string}> = {
-  aerea: {icono: 'avion', color: '#3F6F94', texto: 'Base aérea'},
-  naval: {icono: 'ancla', color: '#1F3F63', texto: 'Base naval'},
-  misiles: {icono: 'misil', color: '#A23B2C', texto: 'Base de misiles'},
-  terrestre: {icono: 'tanque', color: '#5E6B2F', texto: 'Base terrestre'},
-  general: {icono: 'mando', color: '#5B5750', texto: 'Base militar'},
+const TIPOS_BASE: Record<string, {icono: string; color: string; texto: string; en: string}> = {
+  aerea: {icono: 'avion', color: '#3F6F94', texto: 'Base aérea', en: 'Air base'},
+  naval: {icono: 'ancla', color: '#1F3F63', texto: 'Base naval', en: 'Naval base'},
+  misiles: {icono: 'misil', color: '#A23B2C', texto: 'Base de misiles', en: 'Missile base'},
+  terrestre: {icono: 'tanque', color: '#5E6B2F', texto: 'Base terrestre', en: 'Ground base'},
+  general: {icono: 'mando', color: '#5B5750', texto: 'Base militar', en: 'Military base'},
 };
 const esBases = (c: EntradaCatalogo) => c.id === 'bases-militares';
 
@@ -947,7 +947,14 @@ const NOMBRE_CLASE: Record<string, string> = {
   agricola: 'Agrícola', intensivo: 'Intensivo', bosque: 'Bosque', 'bosque-denso': 'Bosque denso', habitada: 'Habitada',
   densa: 'Densa', 'muy-densa': 'Muy densa',
 };
-const humanizar = (s: string) => {
+const NOMBRE_CLASE_EN: Record<string, string> = {
+  agricola: 'Agricultural', intensivo: 'Intensive', bosque: 'Forest', 'bosque-denso': 'Dense forest', habitada: 'Inhabited',
+  densa: 'Dense', 'muy-densa': 'Very dense',
+};
+/** Leyenda en el idioma del vídeo: unidades y conectores de los tramos («mm/año» → «mm/yr», «a» → «to»). */
+const UNIDAD_CAPA_EN: Record<string, string> = {temperatura: '°C', precipitacion: 'mm/yr'};
+const humanizar = (s: string, en = false) => {
+  if (en && NOMBRE_CLASE_EN[s]) return NOMBRE_CLASE_EN[s];
   if (NOMBRE_CLASE[s]) return NOMBRE_CLASE[s];
   const t = s.replace(/-/g, ' ').trim();
   return t ? t[0].toUpperCase() + t.slice(1) : t;
@@ -1011,7 +1018,7 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
     const rampa = rampaDe(e, c, 'calor', colorDeCapa(e, 'calor'));
-    return {titulo, filas: [], degradado: {colores: rampa.slice(0, 5), bajo: 'Baja', alto: 'Alta'}};
+    return {titulo, filas: [], degradado: {colores: rampa.slice(0, 5), bajo: p?.opciones?.idioma === 'en' ? 'Low' : 'Baja', alto: p?.opciones?.idioma === 'en' ? 'High' : 'Alta'}};
   }
   const {valor, categoria} = c.campos ?? {};
   const clases = new Map<number, string>();
@@ -1036,12 +1043,13 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
   // Con trama (solo en capas de una clase: en las de clases se ignora), la muestra lleva la trama.
   const trama = e.estilo?.trama && vals.length === 1 ? oscurecer(color, 0.08) : undefined;
   if (vals.length === 1) return {titulo: '', filas: [{color: colorEn(1), texto: titulo, trama}]};
-  const unidad = UNIDAD_CAPA[c.id];
+  const enL = p?.opciones?.idioma === 'en';
+  const unidad = (enL ? UNIDAD_CAPA_EN : UNIDAD_CAPA)[c.id];
   const filas = vals.map((v, i) => {
     const sig = vals[i + 1];
     const texto = unidad
-      ? i === 0 ? `< ${cifra(sig)} ${unidad}` : sig == null ? `> ${cifra(v)} ${unidad}` : `${cifra(v)} a ${cifra(sig)} ${unidad}`
-      : humanizar(clases.get(v) ?? String(v));
+      ? i === 0 ? `< ${cifra(sig)} ${unidad}` : sig == null ? `> ${cifra(v)} ${unidad}` : `${cifra(v)} ${enL ? 'to' : 'a'} ${cifra(sig)} ${unidad}`
+      : humanizar(clases.get(v) ?? String(v), enL);
     return {color: colorEn(i / (vals.length - 1)), texto, trama};
   });
   return {titulo, filas: filas.reverse()};
@@ -1068,14 +1076,14 @@ const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo
   if (forma === 'flujos') {
     const base = e.color ? aclarar(color, 0.18) : '#F4EBDD';
     const cats = new Set(datosListos.get(c.id)?.features.map((f) => String(f.properties?.[c.campos?.categoria ?? ''] ?? '')));
-    const filas: FilaLeyenda[] = [{tipo: 'flujo', color: base, texto: cats.size > 1 ? 'Ruta principal' : titulo, ancho: 4.2}];
-    if (cats.size > 1) filas.push({tipo: 'flujo', color: base, texto: 'Ruta secundaria', ancho: 1.6});
+    const filas: FilaLeyenda[] = [{tipo: 'flujo', color: base, texto: cats.size > 1 ? (p?.opciones?.idioma === 'en' ? 'Main route' : 'Ruta principal') : titulo, ancho: 4.2}];
+    if (cats.size > 1) filas.push({tipo: 'flujo', color: base, texto: p?.opciones?.idioma === 'en' ? 'Secondary route' : 'Ruta secundaria', ancho: 1.6});
     return {titulo: cats.size > 1 ? titulo : '', filas};
   }
   if (esBases(c)) {
     // Un símbolo por tipo de base que haya en la vista (con su tinta, o la pedida).
     const hay = new Set((preparadas.get(e.id)?.fc.features ?? []).map((f) => String(f.properties?.img ?? '').split('|')[1]));
-    const filas = Object.entries(TIPOS_BASE).filter(([k]) => hay.has(k)).map(([, t]) => ({tipo: 'icono' as const, color: e.color || t.color, texto: t.texto, icono: t.icono}));
+    const filas = Object.entries(TIPOS_BASE).filter(([k]) => hay.has(k)).map(([, t]) => ({tipo: 'icono' as const, color: e.color || t.color, texto: p?.opciones?.idioma === 'en' ? t.en : t.texto, icono: t.icono}));
     return filas.length ? {titulo: '', filas} : null;
   }
   const icono = ICONO_CAPA[c.id];
@@ -1604,10 +1612,12 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
       vista ? {zoom: vista.zoom, centro: vista.centro as LonLat, soloCapitales: p.opciones.soloHistoria !== false,
         sinCiudades: p.opciones.ciudades === false, atlas} : null);
     if (!prep) continue;
-    // Grupos con año (Ferrocarriles, Internet): ¿hay red de ESE año dentro del encuadre? Se mide sobre los datos, no
+    // ¿Hay algo de la capa (de ESE año, en Ferrocarriles e Internet) dentro del encuadre? Se mide sobre los datos, no
     // sobre lo ya pintado: con queryRenderedFeatures, tras añadir la colección o mover la cámara, la leyenda del mapa se
     // quedaba con la única red que llegó a pintarse en el cuadro anterior («Railways in 1900 · Great Britain» con 12 a la vista).
-    if (grupoAnio) enPantalla.set(e.id, tocaEncuadre(prep.fc, map));
+    // Igual en toda capa (no solo las de año): medido sobre los datos preparados y el encuadre, la leyenda no depende de
+    // que el mapa por software haya terminado de pintar (EE. UU. 1826–1911 se quedaba sin leyenda tras mover la cámara).
+    if (prep.fc.features.length) enPantalla.set(e.id, tocaEncuadre(prep.fc, map));
     if (fijados.get(e.id) !== prep.clave) {
       (map.getSource(`tm-${e.id}`) as GeoJSONSource | undefined)?.setData(prep.fc);
       if (forma === 'areas') (map.getSource(`tm-${e.id}-anim`) as GeoJSONSource | undefined)?.setData(prep.rotulos);

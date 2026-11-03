@@ -237,6 +237,43 @@ try {
     await pag.context().close();
   }
   reloj('chat comprobado');
+
+  // 5. Interfaz en inglés: cada capa del catálogo, añadida, sale en inglés en la pista, la leyenda y la línea de fuente del
+  // vídeo (antes: «FERROCARRILES DE EE. UU. 1826–1911», «… CITA DEL AUTOR» con la interfaz en inglés). Por tandas de 8
+  // (todas a la vez agotaban la memoria del mapa por software). Y un proyecto guardado en español sigue a la interfaz.
+  {
+    const pag = await abrir('en', 1440, 900);
+    if ((await pag.evaluate(() => window.eeProyecto().opciones.idioma)) !== 'en') fallos.push('EN: el vídeo de un proyecto nuevo no está en inglés');
+    const ES = /\b(de|del|los|las|por|año|años|red|redes|líneas|ríos|ciudades|ferrocarriles|carreteras|aeropuertos|puertos|bosques|cultivos|manglares|oleoductos|gasoductos|cables submarinos|rutas|bases militares|territorios|disputados|densidad|población|temperatura|precipitación|regiones|áreas|urbanas|cita del autor|dominio público|ruta|secundaria|aérea|terrestre|militar|misiles|baja|alta|agrícola|intensivo|bosque|habitada|densa|muy densa|\\d a \\d|abiertas|exactas|Gran Bretaña|EE\. UU\.|Alemania|Francia|Italia|España|Japón|Canadá|Resto del mundo|Alta velocidad|Telégrafo|fibra|hitos)\b/i;
+    const ids = cat.map((c) => c.id);
+    for (let i = 0; i < ids.length; i += 8) {
+      const tanda = ids.slice(i, i + 8);
+      for (const id of tanda) await pag.evaluate((x) => window.eeAnadirCapa(x), id);
+      let tx = null, antes = -1;
+      for (let k = 0; k < 40; k++) {
+        tx = await pag.evaluate(() => window.eeTextosCapas());
+        const n = tx.leyendas.filter(Boolean).length;
+        if (n === antes && k > 4) break;
+        antes = n;
+        await pag.waitForTimeout(700);
+      }
+      for (const [j, id] of tanda.entries()) {
+        const textos = [tx.pistas[j], ...(tx.leyendas[j] ?? [])];
+        for (const s of textos) { const m = String(s ?? '').match(ES); if (m) fallos.push(`EN · ${id}: español «${m[0]}» en «${s}»`); }
+      }
+      const mf = tx.fuente.match(ES);
+      if (mf) fallos.push(`EN · fuente del vídeo (${tanda.join(', ')}): español «${mf[0]}» en «${tx.fuente}»`);
+      await pag.evaluate(() => window.eeQuitarCapas());
+    }
+    reloj(`EN: ${ids.length} capas del catálogo comprobadas`);
+    // Cambiar a ES re-traduce las capas ya añadidas (pista y leyenda).
+    await pag.evaluate(() => window.eeAnadirCapa('ferrocarriles-eeuu-1826-1911'));
+    await pag.evaluate(() => document.querySelector('#b-idioma').click());
+    await pag.waitForTimeout(1500);
+    const es = await pag.evaluate(() => window.eeTextosCapas());
+    if (es.idioma !== 'es' || !/^Ferrocarriles de EE\. UU\./.test(es.pistas[0] ?? '')) fallos.push(`ES tras cambiar: idioma ${es.idioma}, pista «${es.pistas[0]}»`);
+    await pag.context().close();
+  }
 } catch (e) {
   fallos.push(`excepción: ${e?.stack ?? e}`);
 } finally {

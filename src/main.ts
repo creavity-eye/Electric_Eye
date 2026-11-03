@@ -39,6 +39,7 @@ import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-his
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {NOMBRE_CURVA, NOMBRE_ORDEN, NOMBRE_PRESET, normalizarAnim, PRESETS_ANIM, type AnimCapa, type CurvaAnim, type OrdenAnim, type PresetAnim} from './anim-capas';
 import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
+import {fuenteDeCapasEn, leyendaDe} from './tematicas';
 import {alLlegarDatos, capaEnPantalla, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
@@ -69,6 +70,8 @@ const proyectoNuevoUI = (): Proyecto => {
   return n;
 };
 let p: Proyecto = cargarGuardado() ?? proyectoNuevoUI();
+// Proyecto recuperado de este navegador: su vídeo sigue al idioma de la interfaz si nadie lo eligió (nombres: traducirCapas, al final).
+if (!p.opciones.idiomaElegido && p.opciones.idioma !== idiomaActual()) p.opciones.idioma = idiomaActual();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
@@ -1519,7 +1522,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
     textContent: faltan.length ? (en ? `Add all ${items.length} layers` : `Añadir las ${items.length} capas`) : (en ? 'All layers added' : 'Todas las capas añadidas')});
   todas.addEventListener('click', () => {
     // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
-    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: en ? c.nombre_en ?? c.nombre : c.nombre});
+    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0});
     // Los puntos amarillos de las ciudades de hoy (plantilla del atlas) no dicen nada de la red de 1835 o 1900 y se
     // confundían con estaciones: el mapa de ferrocarriles se pinta sin ellos (se vuelven a poner en Estilo → Ciudades).
     if (g.id === GRUPO_FERRO && p.opciones.ciudades) {
@@ -1538,7 +1541,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
 }
 
 function añadirCapa(c: EntradaCatalogo, extra: Partial<ElemCapa> = {}) {
-  const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
+  const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: p.opciones.idioma === 'en' ? c.nombre_en ?? c.nombre : c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
     estilo: {}, credito: creditoDe(c), credito_en: creditoDe(c, 'en'), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
   cambio(() => {
     p.elementos.push(e);
@@ -1915,6 +1918,8 @@ function renderOpciones() {
   s.append(el('option', {value: 'es', textContent: 'Español', selected: o.idioma === 'es'}), el('option', {value: 'en', textContent: 'English', selected: o.idioma === 'en'}));
   s.addEventListener('change', () => {
     o.idioma = s.value as 'es' | 'en';
+    o.idiomaElegido = true; // elegido a mano: deja de seguir al idioma de la interfaz
+    void traducirCapas(p);
     confirmar();
     recargarEstilo();
   });
@@ -2367,6 +2372,7 @@ inpBuscar.addEventListener('keydown', (e) => {
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
   if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
+  alinearIdiomaVideo(np);
   const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones) ||
     JSON.stringify(np.preset ?? null) !== JSON.stringify(p.preset ?? null) || escalaPuntos(np.ancho, np.alto) !== escalaPuntos(p.ancho, p.alto);
   p = np;
@@ -2405,11 +2411,46 @@ function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} 
 /** «Sin título» / «Untitled» es el nombre por defecto, no uno elegido: se enseña en el idioma de la interfaz. */
 const SIN_TITULO = new Set(['Sin título', 'Untitled', '']);
 const nombreVisible = (n: string) => (SIN_TITULO.has(n.trim()) ? (enIngles() ? 'Untitled' : 'Sin título') : n);
+/**
+ * Idioma del vídeo = idioma de la interfaz mientras nadie lo elija (Estilo → idioma, o Claude por MCP): con la interfaz
+ * en inglés, la leyenda, los nombres de país, la línea de fuente y las pistas de las capas salen en inglés (captura del
+ * usuario, 03-11: «FERROCARRILES DE EE. UU.», «ESTADOS UNIDOS», «CITA DEL AUTOR» con todo lo demás en inglés).
+ * Devuelve true si cambió.
+ */
+function alinearIdiomaVideo(q: Proyecto): boolean {
+  if (q.opciones.idiomaElegido || q.opciones.idioma === idiomaActual()) return false;
+  q.opciones.idioma = idiomaActual();
+  void traducirCapas(q);
+  return true;
+}
+/**
+ * Nombres de las capas temáticas (pistas de la línea de tiempo, lista de elementos) en el idioma del vídeo: solo los que
+ * siguen siendo el nombre del catálogo (uno puesto a mano no se toca).
+ */
+async function traducirCapas(q: Proyecto) {
+  if (!q.elementos.some((e) => e.tipo === 'capa')) return;
+  await cargarCatalogo();
+  const en = q.opciones.idioma === 'en';
+  let cambia = false;
+  for (const e of q.elementos) {
+    if (e.tipo !== 'capa') continue;
+    const c = entradaDe(e.capa);
+    if (!c) continue;
+    const es = c.nombre, ing = c.nombre_en ?? c.nombre;
+    if (e.nombre !== es && e.nombre !== ing) continue;
+    const nuevo = en ? ing : es;
+    if (e.nombre !== nuevo) { e.nombre = nuevo; cambia = true; }
+  }
+  if (cambia && q === p) { renderLista(); renderLinea(); aplicar(false); }
+}
+const etiquetaTema = () => ($('b-tema').dataset.etiqueta = enIngles() ? 'Light / dark theme' : 'Tema claro / oscuro');
+etiquetaTema();
 window.addEventListener('ee-idioma', () => {
-  // Proyecto aún vacío y sin nombre: su vídeo sigue al idioma de la interfaz (con contenido, no se toca: es del vídeo).
-  if (!p.elementos.length && !p.camara.length && SIN_TITULO.has(p.nombre.trim()) && p.opciones.idioma !== idiomaActual()) {
-    p.opciones.idioma = idiomaActual();
+  etiquetaTema();
+  if (alinearIdiomaVideo(p)) {
+    confirmar();
     recargarEstilo();
+    renderOpciones();
   }
   $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
   $('nombre').title = nombreVisible(p.nombre);
@@ -2793,6 +2834,7 @@ renderEstilos();
 renderOpciones();
 renderHerramientas();
 renderCapasDatos();
+void traducirCapas(p);
 renderLista();
 renderInspector();
 ajustarMarco();
@@ -3024,5 +3066,22 @@ Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, i
 (window as unknown as {eeTextosRender?: unknown}).eeTextosRender = {textoCalidad, textoTarjeta};
 (window as unknown as {eeMapa?: () => typeof map}).eeMapa = () => map;
 // Capas con algo en el encuadre (lo que enseña la leyenda del mapa): para las pruebas.
+// Para las pruebas de idioma: añadir una capa del catálogo como el panel, y los textos que el vídeo pinta de cada capa
+// (leyenda, pista y línea de fuente en el idioma del vídeo).
+(window as unknown as {eeAnadirCapa?: (id: string) => Promise<boolean>}).eeAnadirCapa = async (id) => {
+  const c = (await cargarCatalogo()).find((x) => x.id === id);
+  if (!c) return false;
+  añadirCapa(c, {desde: -0.05, revela: 0, fundido: 0});
+  return true;
+};
+(window as unknown as {eeQuitarCapas?: () => void}).eeQuitarCapas = () => {
+  for (const id of new Set(p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa').map((e) => e.capa))) quitarCapa(id);
+};
+(window as unknown as {eeTextosCapas?: () => unknown}).eeTextosCapas = () => ({
+  pistas: p.elementos.filter((e) => e.tipo === 'capa').map((e) => e.nombre),
+  leyendas: p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa').map((e) => { const l = leyendaDe(e, p); return l ? [l.titulo, ...l.filas.map((f) => f.texto)].filter(Boolean) : null; }),
+  fuente: p.opciones.idioma === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : p.fuente,
+  idioma: p.opciones.idioma,
+});
 (window as unknown as {eeCapasEnLeyenda?: () => string[]}).eeCapasEnLeyenda = () =>
   p.elementos.filter((e) => e.tipo === 'capa' && !e.oculto && capaEnPantalla(e.id)).map((e) => (e as ElemCapa).capa);

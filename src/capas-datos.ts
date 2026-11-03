@@ -78,7 +78,7 @@ export const aplicarPedido = async (ped: Pedido, ctx: CtxCapasDatos, idioma: Idi
   for (const c of capas) {
     if (enPieza(p, c.id)) continue;
     const extra: Partial<ElemCapa> = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}} : {};
-    ctx.añadir(c, {desde: Math.min(ctx.ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: idioma === 'en' ? c.nombre_en ?? c.nombre : c.nombre, ...extra});
+    ctx.añadir(c, {desde: Math.min(ctx.ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: p.opciones.idioma === 'en' ? c.nombre_en ?? c.nombre : c.nombre, ...extra});
   }
   if (col.campo) {
     const g = GRUPOS_ANIO[col.grupo!];
@@ -207,7 +207,7 @@ function filaCapa(c: EntradaCatalogo, ctx: CtxCapasDatos, en: boolean) {
     else {
       const t = ctx.tiempo();
       // En el segundo 0 entra ya visible (con revelado, en 0 s estaría a opacidad 0 y no se vería hasta reproducir).
-      ctx.añadir(c, t <= 0.05 ? {desde: -0.05, revela: 0, fundido: 0, nombre} : {nombre});
+      ctx.añadir(c, t <= 0.05 ? {desde: -0.05, revela: 0, fundido: 0} : {});
     }
     refrescar();
   });

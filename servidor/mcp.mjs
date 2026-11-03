@@ -856,7 +856,11 @@ const metrosEntre = (a, b) => {
   const r = Math.PI / 180;
   return Math.hypot((b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), (b[1] - a[1]) * r) * 6371008.8;
 };
-const cargar = (proyecto) => orden('cargar', {proyecto: apuntarIdioma(proyecto)});
+// Un proyecto hecho por Claude lleva el idioma del vídeo pedido: el editor no lo cambia al de la interfaz.
+const cargar = (proyecto) => {
+  if (proyecto?.opciones) proyecto.opciones.idiomaElegido = true;
+  return orden('cargar', {proyecto: apuntarIdioma(proyecto)});
+};
 const texto = (t0) => {
   const t = idiomaProyecto === 'en' ? mensajesEnIngles(t0) : t0;
   return {content: [{type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2)}]};
