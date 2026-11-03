@@ -1857,6 +1857,7 @@ function renderOpciones() {
     politicaEpoca,
     chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
+    chk('Piezas 3D destacadas (no a escala)', 'piezasNoAEscala', false),
     chk('Ciudades', 'ciudades'),
     chk('Plano de ciudad (calles OSM al acercarse)', 'ciudad'),
     chk('Ríos', 'rios'),

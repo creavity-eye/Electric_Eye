@@ -10,7 +10,8 @@ import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo'
 import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx} from './estilos';
 import {fijarDecorado} from './decorado';
 import {fijarMultitud} from './multitud';
-import {fijarModelos, liberarCara, modeloPara, tamanoDe, type Modelo3d} from './modelos3d';
+import {fijarModelos, largoUnidadM, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
+import {ESCALA_PIEZAS} from './escala-estado';
 import {fijarHitos} from './hitos3d';
 import {fijarArboles} from './arboles3d';
 import {fijarEdificios3d} from './ciudad-edificios3d';
@@ -675,8 +676,7 @@ const lienzo = (w: number, h: number, dibujar: (c: CanvasRenderingContext2D) => 
   lienzoCv(w, h, dibujar).getContext('2d')!.getImageData(0, 0, w, h);
 
 /** Eslora en km de un modelo 3D en movimiento (mide 70 px × tam × su tamaño relativo, como en modelos3d.ts). */
-const esloraKm = (modelo: string, tam: number, lat: number, zoom: number) =>
-  (70 * tam * tamanoDe(modelo) * 40075 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+const esloraKm = (modelo: string, tam: number, lat: number, zoom: number) => largoUnidadM(modelo, tam, lat, zoom) / 1000;
 
 /** Longitud en km de una polilínea. */
 const kmLinea = (linea: LonLat[]) => {
@@ -2341,6 +2341,8 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
 };
 
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {
+  // Escala real de las piezas 3D por defecto; «destacadas» (NO a escala) solo si el proyecto lo pide (docs/ESCALA-REAL.md).
+  ESCALA_PIEZAS.noAEscala = p.opciones?.piezasNoAEscala === true;
   if (!map.isStyleLoaded() && !map.getSource('mm-rutas')) return;
   const zonas: GeoJSON.Feature[] = [];
   const rutas: GeoJSON.Feature[] = [];

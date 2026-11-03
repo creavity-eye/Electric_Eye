@@ -655,6 +655,12 @@ export type OpcionesEstilo = {
   /** Unidades, fichas y peanas como piezas 3D de verdad (por defecto, sí). */
   modelos3d?: boolean;
   /**
+   * Piezas 3D «destacadas», NO a escala (~70 px en pantalla por tipo, como antes del 03-11). Por defecto, apagado: cada
+   * pieza mide en el mapa lo que dice su ficha en metros reales (src/escala-real.ts, docs/ESCALA-REAL.md). La interfaz lo
+   * marca «no a escala».
+   */
+  piezasNoAEscala?: boolean;
+  /**
    * Juego de letra de los rótulos de la pieza (textos y cartelas): 'clasica' (Tinos, la Times del atlas), 'editorial',
    * 'moderna' o 'tecnologia' (src/estilos.ts, TIPOGRAFIAS). Sin él, la del estilo.
    */

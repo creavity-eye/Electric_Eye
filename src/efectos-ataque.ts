@@ -14,6 +14,7 @@
 // - Intercepción: destello blanco con filo cian y chispas naranjas (los restos del atacante).
 // - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
 import * as THREE from 'three';
+import {ESCALA_PIEZAS} from './escala-estado';
 import {POS_SOL} from './estelas';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
   torreLanzamiento} from './modelos-nuevos';
@@ -615,6 +616,9 @@ export type OpcionesVuelo = {
   papel: 'ataque' | 'defensa';
   /** Largo del misil en unidades de mundo (el resto del efecto escala con él). */
   escala: number;
+  /** Largo real del proyectil (m, su ficha). Con él, el modelo se dibuja a escala real (docs/ESCALA-REAL.md) y solo el
+   * rastro, el resplandor y la estrella de la cabeza (el «icono» del misil) conservan su tamaño legible en pantalla. */
+  largoReal?: number;
   /** Fracción del vuelo a la que se corta (intercepción). 1 = llega al final. */
   fin?: number;
   /** Modelo de la cabeza (morro hacia +y). Por defecto, un cohete genérico. */
@@ -642,6 +646,11 @@ const coheteGenerico = () => {
   }
   return g;
 };
+
+/** Cohete genérico (Grad/Qassam simplificado): 3 m, estimado (Qassam-2 ≈ 1,8–2,3 m; Grad 9M22 2,87 m; ±50 %). */
+export const LARGO_COHETE_GENERICO = 3;
+/** Interceptor Tamir: ≈ 3 m de largo y 160 mm de diámetro (Rafael; Wikipedia «Iron Dome»), estimado ±10 %. */
+export const LARGO_TAMIR = 3;
 
 export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   const grupo = new THREE.Group();
@@ -677,6 +686,8 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   }
   const cabeza = new THREE.Group();
   const modelo = o.modelo ?? coheteGenerico();
+  // Largo real del proyectil (m): el pedido, el que trae el modelo (ficha del catálogo, Tamir) o el del cohete genérico.
+  const largoReal = o.largoReal ?? (modelo.userData.largoReal as number | undefined) ?? (o.modelo ? undefined : LARGO_COHETE_GENERICO);
   const escalaModelo = modelo.scale.clone();
   modelo.scale.multiplyScalar(e);
   cabeza.add(modelo);
@@ -723,9 +734,11 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
     // Tamaño en pantalla: el misil mide 30–42 px a cualquier zoom (con PANTALLA); si no, su largo de mundo.
     const upx = unidadesPorPx(grupo, p);
     const L = upx > 0 ? Math.min(Math.max(e, 30 * upx), 42 * upx) : e;
-    modelo.scale.copy(escalaModelo).multiplyScalar(L);
+    // Escala real: el cuerpo mide lo que su ficha; la llama, a su medida. El halo y la estrella siguen siendo el icono.
+    const Lm = largoReal !== undefined && !ESCALA_PIEZAS.noAEscala ? largoReal : L;
+    modelo.scale.copy(escalaModelo).multiplyScalar(Lm);
     const parpadeo = 0.85 + 0.15 * Math.sin(t * 57) * Math.sin(t * 31);
-    llama.fijar(t, L * 0.07, L * 0.9 * parpadeo, 1, 1);
+    llama.fijar(t, Lm * 0.07, Lm * 0.9 * parpadeo, 1, 1);
     tinte.fijar(new THREE.Vector3(0, -L * 0.1, 0), L * 1.9, 0.6);
     halo.fijar(new THREE.Vector3(0, -L * 0.05, 0), L * 2 * parpadeo, 1);
     estrella.fijar(new THREE.Vector3(0, -L * 0.02, 0), L * 2.2 * (0.9 + 0.1 * parpadeo), 1);
@@ -1171,7 +1184,8 @@ export type OpcionesCupula = {
 export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
   const grupo = new THREE.Group();
   const efectos: Efecto[] = [];
-  const ke = o.escalaPiezas;
+  // Escala real (docs/ESCALA-REAL.md): lanzadores y radar a 1 unidad por metro; «destacados» solo con piezasNoAEscala.
+  const ke = ESCALA_PIEZAS.noAEscala ? o.escalaPiezas : 1;
   const lanzadores: {boca: THREE.Vector3; dir: THREE.Vector3}[] = [];
   const despliegue: [number, number, number][] = [[-70, 30, 20], [50, 60, -15], [10, -60, 5]];
   for (const [x, y, rumbo] of despliegue) {
@@ -1195,7 +1209,7 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
   o.amenazas.forEach((a, i) => {
     const tr = trayectoriaBalistica(a.desde, a.hasta, a.apogeo);
     efectos.push(vueloMisil({trayectoria: tr, inicio: a.inicio, duracion: a.duracion, papel: 'ataque', escala: o.escalaMisil,
-      fin: a.intercepta ?? 1, bloque: o.bloque, vidaHumo: 5}));
+      fin: a.intercepta ?? 1, bloque: o.bloque, vidaHumo: 5, largoReal: LARGO_COHETE_GENERICO}));
     if (a.intercepta == null) {
       efectos.push(impacto(a.hasta, a.inicio + a.duracion, o.escalaMisil * 4));
       return;
@@ -1205,7 +1219,7 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
     const l = lanzadores[i % lanzadores.length];
     const t = tamir();
     efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(l.boca, l.dir, pEnc), inicio: tEnc - vi, duracion: vi,
-      papel: 'defensa', escala: o.escalaMisil * 0.8, modelo: wrap(t, 1 / 3), vidaHumo: 4}));
+      papel: 'defensa', escala: o.escalaMisil * 0.8, modelo: wrap(t, 1 / 3), vidaHumo: 4, largoReal: LARGO_TAMIR}));
     efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3));
   });
   for (const e of efectos) grupo.add(e.grupo);
@@ -1219,6 +1233,7 @@ export const modeloTamir = () => wrap(tamir(), 1 / 3);
 const wrap = (o: THREE.Object3D, k: number) => {
   const g = new THREE.Group();
   o.scale.setScalar(k);
+  g.userData.largoReal = 1 / k;
   // El Tamir tiene la tobera en y = 0: la cola queda en la cabeza de la estela, como el cohete genérico.
   g.add(o);
   return g;

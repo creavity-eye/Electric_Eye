@@ -145,6 +145,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Época: mapa político (estados en color)': 'Era: political map (states in colour)',
   'Desenfoque de movimiento (render ×3)': 'Motion blur (render ×3)',
   'Piezas en 3D (unidades, fichas, peanas)': '3D pieces (units, tokens, bases)',
+  'Piezas 3D destacadas (no a escala)': 'Enlarged 3D pieces (not to scale)',
   'Plano de ciudad (calles OSM al acercarse)': 'City map (OSM streets when zoomed in)',
   'Color: Crema (original)': 'Colour: Cream (original)',
   'Color: Pizarra': 'Colour: Slate',

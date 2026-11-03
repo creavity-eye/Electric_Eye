@@ -11,7 +11,7 @@
 // T+47 min y amerizaje en el Índico a T+1:05:30). La traza en el suelo sale de la gran circunferencia del rumbo de
 // salida más la rotación de la Tierra tras el SECO: desde Starbase hacia el este cruza el golfo, Florida, el Atlántico
 // y el sur de África y cae al oeste de Australia, como los vuelos de prueba. Los vehículos, la torre y la nube van
-// exagerados (×35 por defecto) con mínimos en píxeles para leerse en planos de 120 a 700 km; la traza, los hitos
+// a escala real por defecto (×35 con mínimos en píxeles solo con «piezas destacadas, no a escala») para leerse en planos de 120 a 700 km; la traza, los hitos
 // (Max-Q, MECO, separación, captura, SECO, reingreso, amerizaje) y la telemetría van en píxeles de pantalla.
 //
 // El reloj de la misión es comprimido: cada fase tiene un segundo de vídeo (planMision) y el tiempo real entre ellas
@@ -22,6 +22,7 @@ import {
   azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
 } from './efectos-ataque';
+import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarSeguimiento, type Seguido} from './camara';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
@@ -1275,7 +1276,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   /** Factor de lectura de un vehículo: ≥ 80 px la pila entera, hasta ×8. */
   // Con la cámara de seguimiento (primer plano a la altura del vehículo) no hay mínimos: el vehículo queda donde la
   // cámara lo busca (objetivoSeguido, al final del archivo, hace las mismas cuentas con factor 1).
-  const factor = (mpp: number) => (mpp > 0 && !PANTALLA.seguir ? THREE.MathUtils.clamp((80 * mpp) / (H_PILA * k), 1, 8) : 1);
+  // Mínimo legible en pantalla: solo con piezas «destacadas, no a escala» (docs/ESCALA-REAL.md); a escala real, 1.
+  const factor = (mpp: number) => (mpp > 0 && !PANTALLA.seguir && ESCALA_PIEZAS.noAEscala ? THREE.MathUtils.clamp((80 * mpp) / (H_PILA * k), 1, 8) : 1);
   /** Posición de la nave (base) en mundo para T, con la exageración del despegue. */
   const posNave = (T: number, mesa: number, extra: number, offNave: number, out: THREE.Vector3) => {
     naveSuelo(T, out).setZ(naveAlt(T) + (mesa + extra * gLift(T)) * (1 - suave(3700, 3905, T)));
@@ -1318,7 +1320,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const mppN = pxEn(pN);
     // Tras la separación la nave va sola: mínimo propio (≥ 72 px de alto), que entra poco a poco hasta el SECO para no
     // dar un salto de tamaño; en órbita, reingreso y amerizaje la nave se ve como nave, no como un punto.
-    const fpSola = mppN > 0 && !PANTALLA.seguir ? THREE.MathUtils.clamp((72 * mppN) / (ALTO_STARSHIP * k), 1, 40) : 1;
+    const fpSola = mppN > 0 && !PANTALLA.seguir && ESCALA_PIEZAS.noAEscala ? THREE.MathUtils.clamp((72 * mppN) / (ALTO_STARSHIP * k), 1, 40) : 1;
     const fpN = T < T_SEP ? fpPad : Math.max(factor(mppN), THREE.MathUtils.lerp(factor(mppN), fpSola, suave(T_SEP + 20, T_SECO, T)));
     const kN = k * fpN;
     const offNave = ALTO_SUPER_HEAVY * kN;
@@ -1926,7 +1928,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
 // ── Cámara de seguimiento ──────────────────────────────────────────────────────
 
-/** Exageración del lanzamiento (metros de mapa por metro de cohete); src/capa-ataques.ts la multiplica por el tamaño. */
+/** Exageración del lanzamiento (metros de mapa por metro de cohete) del modo «destacado, NO a escala» (opción
+ * piezasNoAEscala); por defecto la misión va a escala real, ×1 (docs/ESCALA-REAL.md). src/capa-ataques.ts la multiplica
+ * por el tamaño. */
 export const EXAGERACION_LANZAMIENTO = 35;
 
 /** Mercator de MapLibre (0–1) y vuelta. */
@@ -1958,7 +1962,7 @@ const tablaDe = (origen: LonLat, rumbo: number) => {
  */
 export const objetivoSeguido = (e: {origen: LonLat; destino: LonLat; desde: number; tamano?: number; fases?: FaseOpcion[] | null;
   regreso?: 'torre' | 'amerizaje'}, t: number, objetivo: ObjetivoSeguido): Seguido => {
-  const k = EXAGERACION_LANZAMIENTO * Math.max(0.2, e.tamano || 1);
+  const k = ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * Math.max(0.2, e.tamano || 1) : 1;
   const plan = planMision(e.fases);
   const s = t - e.desde;
   const T = relojMision(plan).T(s);

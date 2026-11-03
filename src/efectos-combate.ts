@@ -10,6 +10,7 @@
 // (escombros, chispas, llamas) solo se calculan si el impacto ocupa unos píxeles; de lejos queda el humo y el resplandor.
 // El humo y los escombros se dibujan sin mapa de sombras: son partículas.
 import * as THREE from 'three';
+import {ESCALA_PIEZAS} from './escala-estado';
 import {COMBATE, fuegoDe, type Golpe, parpadeoFuego} from './dano-ciudad';
 import {
   azar, clamp01, destello, type Efecto, impacto, intercepcion, lin, liberar, modeloTamir, PALETA_ATAQUE, particulas, suave, texBocanada,
@@ -253,7 +254,8 @@ export const salvaUrbana = (o: OpcionesSalva): Efecto => {
   const grupo = new THREE.Group();
   const efectos: Efecto[] = [];
   const patriot = o.sistema === 'patriot' && lanzadorPatriot() !== null;
-  const ke = patriot ? 2.2 : 3.4; // las piezas de la batería, exageradas para que se lean a escala de calle
+  // Piezas de la batería a escala real (docs/ESCALA-REAL.md); ×2,2–3,4 solo con piezas «destacadas, no a escala».
+  const ke = ESCALA_PIEZAS.noAEscala ? (patriot ? 2.2 : 3.4) : 1;
   const sep = 1.5;
   const lanzadores: {boca: THREE.Vector3; dir: THREE.Vector3}[] = [];
   const despliegue: [number, number, number][] = [[-70, 30, 20], [50, 60, -15], [10, -60, 5]];

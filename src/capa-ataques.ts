@@ -4,10 +4,10 @@
 // WebGL del mapa igual que aquella. Cada ataque se construye una vez en su marco local, en metros, anclado en su
 // origen; por fotograma solo se recoloca respecto al origen de la capa y se anima con el tiempo del proyecto.
 //
-// Escala: los vuelos van a escala real (alcance y apogeo en km); el humo y las piezas, exagerados en proporción al
-// alcance (≈2 % de él), para que se lean igual en un plano de país que en uno de región. En el lanzamiento de Starship
-// (src/mision-starship.ts) la trayectoria es la real y los vehículos, la torre y la nube se exageran ×35 (con mínimos
-// en píxeles): el cohete mide ~4 km en el mapa.
+// Escala (docs/ESCALA-REAL.md): los vuelos van a escala real (alcance y apogeo en km) y los proyectiles, lanzadores y la
+// misión Starship (vehículos y torre) también: miden lo que su ficha. El humo, el rastro y el resplandor de la cabeza
+// conservan un tamaño legible (son el «icono» del misil a escala de país). Solo con la opción «piezas destacadas, no a
+// escala» vuelven las exageraciones de antes (misil ≈ 6 % del alcance, Starship ×35 con mínimos en píxeles).
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
@@ -23,7 +23,9 @@ import {solCiudad} from './sol-ciudad';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
 import {EXAGERACION_LANZAMIENTO, misionStarship, rumboLanzamiento} from './mision-starship';
-import {crearPieza} from './modelos3d';
+import {crearPieza, modeloPara} from './modelos3d';
+import {piezaPorClave} from './catalogo3d';
+import {ESCALA_PIEZAS} from './escala-estado';
 import type {ElemAtaque, LonLat} from './proyecto';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
@@ -56,6 +58,9 @@ const proyectil = (e: ElemAtaque): THREE.Object3D | undefined => {
   g.scale.setScalar(1 / largo);
   const raiz = new THREE.Group();
   raiz.add(g);
+  // Largo de la ficha (m): con él, vueloMisil lo dibuja a escala real (docs/ESCALA-REAL.md).
+  const m = piezaPorClave(modeloPara(e.modelo))?.metros;
+  if (m) raiz.userData.largoReal = m[0];
   return raiz;
 };
 
@@ -307,7 +312,8 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
     case 'lanzamiento': {
       // Misión completa (src/mision-starship.ts): la traza sigue la Tierra real desde el origen con el rumbo al destino.
       const rumbo = rumboLanzamiento(e.origen, e.destino);
-      efectos.push(misionStarship({en: O, escala: EXAGERACION_LANZAMIENTO * tam, inicio, rumbo, fases: e.fases, regreso: e.regreso,
+      // Escala real por defecto (1 m de mapa por metro de cohete); ×35 solo con piezas «destacadas, no a escala».
+      efectos.push(misionStarship({en: O, escala: ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * tam : 1, inicio, rumbo, fases: e.fases, regreso: e.regreso,
         telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p)}));
       break;
     }

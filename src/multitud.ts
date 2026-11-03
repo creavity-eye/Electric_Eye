@@ -12,6 +12,7 @@ import {piezaPorClave} from './catalogo3d';
 import {desfaseZoom} from './camara';
 import type {Modelo3d} from './modelos3d';
 import {tamanoDe} from './modelos3d';
+import {ESCALA_PIEZAS} from './escala-estado';
 import {arcoFlecha, cupoMultitud, escalaUnidadesJuego, edadHumo, edadHumoCanon, esArtilleria, edadPolvo, HUMO_POR_DESCARGA, radioHumo, radioPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
   planMultitud, POLVO_POR_FORMACION, poseMultitud, type EstadoMultitud, type KitMultitud, type PlanMultitud} from './videojuego';
 
@@ -153,8 +154,11 @@ class CapaMultitud implements CustomLayerInterface {
       .map(({d, p}) => ({d, p, kit: p ? kitMultitud(d.modelo, p.tipo) : null})).filter((x) => x.kit && x.p);
     const cupo = cupoMultitud(conKit.length);
     const lista = conKit.map(({d, p, kit}, i) => {
-      const largo = (70 * d.tam * tamanoDe(d.modelo) * reduccion * formato) / mundo;
       const metros = p!.metros ?? [10, 10, 2];
+      // A escala real (docs/ESCALA-REAL.md): un largo de la pieza son sus metros de ficha en Mercator, como en la capa 3D.
+      const largo = p!.metros && !ESCALA_PIEZAS.noAEscala
+        ? metros[0] * MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0).meterInMercatorCoordinateUnits()
+        : (70 * d.tam * tamanoDe(d.modelo) * reduccion * formato) / mundo;
       const clave = `${d.modelo}|${i}|${cupo}`;
       let plan = this.planes.get(clave);
       if (!plan) this.planes.set(clave, plan = planMultitud(kit!, metros[0], metros[1], cupo, i + 1 + (d.semilla ?? 0) * 31));
@@ -274,7 +278,9 @@ class CapaMultitud implements CustomLayerInterface {
         const cota = this.map.getTerrain() ? this.map.queryTerrainElevation({lng: d.en[0], lat: d.en[1]}) ?? 0 : 0;
         const o = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, cota);
         const caja = this.map.getContainer();
-        const largo = (70 * d.tam * tamanoDe(d.modelo) * escalaUnidadesJuego(caja.clientWidth, caja.clientHeight)) / mundo;
+        const mts = piezaPorClave(d.modelo)?.metros;
+        const largo = mts && !ESCALA_PIEZAS.noAEscala ? mts[0] * o.meterInMercatorCoordinateUnits()
+          : (70 * d.tam * tamanoDe(d.modelo) * escalaUnidadesJuego(caja.clientWidth, caja.clientHeight)) / mundo;
         const col0 = new THREE.Color(d.color);
         let mejor: Formacion | null = null, dmin = Infinity;
         for (const g of forms) {

@@ -4,6 +4,7 @@
 // Si en public/modelos/lista.json hay modelos .glb (p. ej. de Kenney o Quaternius, CC0), se usan en su lugar.
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
+import {ajustarAFicha, ajusteDe, ESCALA_PIEZAS, MARCADOR_PX} from './escala-real';
 import * as THREE from 'three';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -77,6 +78,21 @@ export const modeloPara = (icono: string | undefined): string | null => {
 const avisados = new Set<string>();
 
 /** Tamaño relativo con que se ve un modelo en el mapa (1 ≈ 70 px de largo). */
+/** Metros reales por unidad del modelo (src/escala-real.ts); null si la pieza no tiene ficha con medidas. */
+const metrosPorUnidadDe = (modelo: string, g: THREE.Object3D) =>
+  (ajusteDe(modelo) ?? (piezaPorClave(modelo)?.metros ? ajustarAFicha(modelo, g) : null))?.metrosPorUnidad ?? null;
+/** Mayor medida de la ficha (m): decide si la pieza a escala real llega a verse o queda su marcador. */
+const mayorMetros = (modelo: string) => Math.max(...(piezaPorClave(modelo)?.metros ?? [0]));
+/**
+ * Largo con que se dibuja una unidad (m): el de su ficha a escala real o, con `piezasNoAEscala`, el «destacado» de antes
+ * (~70 px × tam a ese zoom, NO a escala). Lo usan la ruta (src/capas.ts: la línea acaba dos esloras detrás) y las
+ * multitudes de época (src/multitud.ts).
+ */
+export const largoUnidadM = (modelo: string, tam: number, lat: number, zoom: number) => {
+  const m = piezaPorClave(modelo)?.metros;
+  if (m && !ESCALA_PIEZAS.noAEscala) return m[0];
+  return (70 * tam * tamanoDe(modelo) * 40075e3 * Math.cos((lat * Math.PI) / 180)) / (512 * Math.pow(2, zoom));
+};
 export const tamanoDe = (modelo: string) => TAMANO_RELATIVO[modelo] ?? TAMANO_NUEVOS[modelo] ?? piezaPorClave(modelo)?.tam ?? 1;
 
 // ── Piezas ─────────────────────────────────────────────────────────────────────────
@@ -373,10 +389,23 @@ const clonar = (g: THREE.Group) => {
   }
   return c;
 };
+/**
+ * Escala real (src/escala-real.ts, docs/ESCALA-REAL.md): mide la pieza recién hecha contra su ficha y, si su ancho o su
+ * alto comparables se apartan más de un 2 %, la mete en un grupo con la corrección por eje. El userData sigue en la raíz.
+ */
+const corregirAFicha = (clave: string, g: THREE.Group): THREE.Group => {
+  const a = ajustarAFicha(clave, g);
+  if (!a || a.eje.every((x) => x === 1)) return g;
+  const interior = new THREE.Group();
+  interior.scale.set(...a.eje);
+  for (const h of [...g.children]) interior.add(h);
+  g.add(interior);
+  return g;
+};
 const plantilla = (k: string, crear: () => THREE.Group) => {
   let g = plantillas.get(k);
   if (!g) {
-    g = crear();
+    g = corregirAFicha(k.split('|')[0], crear());
     // Unidades de tierra: ruedas y orugas que giran (src/ruedas3d.ts), reconocidas antes de fundir por material.
     const tierra = claseMovimiento(k.split('|')[0])?.tipo === 'tierra';
     if (tierra) prepararRodaje(g);
@@ -1123,6 +1152,28 @@ class Capa3d implements CustomLayerInterface {
   }
 
   /** Quita de la escena las piezas de una clave y libera en la GPU sus geometrías, materiales y texturas. */
+  /** Marcadores planos de las piezas a escala real que a este zoom no llegan a unos píxeles (no se agranda la pieza). */
+  private marcas: THREE.Mesh[] = [];
+  private marca(c: MercatorCoordinate, o: MercatorCoordinate, mundo: number, color: string, op: number, n: number) {
+    let m = this.marcas[n];
+    if (!m) {
+      const borde = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({color: '#FFFFFF', transparent: true, depthTest: false}));
+      const punto = new THREE.Mesh(new THREE.CircleGeometry(0.36, 24), new THREE.MeshBasicMaterial({color, transparent: true, depthTest: false}));
+      punto.position.z = 0.01;
+      borde.add(punto);
+      borde.renderOrder = punto.renderOrder = 1e6;
+      this.marcas[n] = m = borde;
+      this.escena.add(m);
+    }
+    const punto = m.children[0] as THREE.Mesh;
+    (punto.material as THREE.MeshBasicMaterial).color.set(color);
+    (punto.material as THREE.MeshBasicMaterial).opacity = op;
+    (m.material as THREE.MeshBasicMaterial).opacity = op;
+    m.position.set(c.x - o.x, -(c.y - o.y), 0);
+    m.scale.setScalar((MARCADOR_PX * 1.4) / mundo);
+    m.visible = op > 0.01;
+  }
+
   private soltar(clave: string) {
     for (const i of this.cache.get(clave) ?? []) {
       this.escena.remove(i.raiz);
@@ -1272,6 +1323,8 @@ class Capa3d implements CustomLayerInterface {
     this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     const usados = new Map<string, number>();
+    let nMarcas = 0;
+    for (const m of this.marcas) m.visible = false;
     // Sombras de fichas: cada una un pelo más baja que la anterior (en orden de dibujo) y escribiendo profundidad con
     // LessDepth: donde se solapan, la segunda queda detrás de la primera y el suelo se oscurece una sola vez. Con todas a
     // la misma altura la igualdad de profundidad decidiría píxel a píxel (motas). El paso (1/2000 del alto de una ficha
@@ -1300,10 +1353,22 @@ class Capa3d implements CustomLayerInterface {
       const tierra = !pieza && hayBuques && alturaDe(d.modelo) === 0 && !esNaval(d.modelo) && piezaPorClave(d.modelo)?.familia !== 'monumento'
         ? 0.5 : 1;
       // Con suelo y techo (fichaPx): a zoom 4 la escala de mundo las dejaba en 5 px (un punto, sin hexágono que leer).
+      const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
+      // Escala real (src/escala-real.ts, docs/ESCALA-REAL.md): metros de la ficha → unidades de Mercator en su latitud,
+      // sin tamaño en pantalla, sin `tam`, sin reducir carros junto a buques. Si la pieza no llega a MARCADOR_PX, se ve su
+      // marcador plano (fundido entre MARCADOR_PX y el doble), nunca la pieza agrandada.
+      const mpu = !pieza && !ESCALA_PIEZAS.noAEscala ? metrosPorUnidadDe(d.modelo, i.modelo) : null;
       const largo = pieza
         ? (fichaPx(zRef) * d.tam) / (512 * Math.pow(2, zRef))
-        : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
-      const c = MercatorCoordinate.fromLngLat({lng: d.en[0], lat: d.en[1]}, 0);
+        : mpu !== null
+          ? mpu * c.meterInMercatorCoordinateUnits()
+          : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
+      if (mpu !== null) {
+        const px = mayorMetros(d.modelo) * c.meterInMercatorCoordinateUnits() * mundo;
+        const kMarca = Math.min(1, Math.max(0, (2 * MARCADOR_PX - px) / MARCADOR_PX));
+        if (kMarca > 0) this.marca(c, o, mundo, d.color, d.op * kMarca, nMarcas++);
+        if (px < MARCADOR_PX) continue;
+      }
       const altura = alturaDe(d.modelo);
       // Con relieve 3D (estilo videojuego, ×2) la pieza se apoya en el suelo del relieve: a cota 0 quedaba enterrada, el
       // anillo de selección no se veía y el carro salía lavado bajo la bruma del terreno (H fase 2, hoja de blindados).

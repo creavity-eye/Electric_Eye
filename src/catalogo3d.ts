@@ -607,6 +607,35 @@ let indice: Map<string, string> | null = null;
 /** Claves repetidas entre familias (la primera manda); el generador del servidor falla si hay alguna. */
 export const claveRepetidas: string[] = [];
 
+
+/**
+ * Medidas [largo, ancho, alto] (m) de las piezas que no traían ficha: sin ellas no se podían poner a escala real en el
+ * mapa (docs/ESCALA-REAL.md). Fuente de cada una (la misma en docs/ESCALA-REAL.md §3):
+ *  · Starship/Super Heavy: SpaceX (Starship Block 2: propulsor 71 m, nave 52,1 m, pila 123,1 m, Ø 9 m). Torre de
+ *    integración de Starbase ≈ 146 m (Wikipedia, «SpaceX Starbase»); la planta (torre + mesa + rampa), medida en el modelo
+ *    (estimada, ±15 %).
+ *  · Tamir: 3 m × 0,16 m (Rafael / Wikipedia, «Iron Dome»). Lanzador y radar de la Cúpula: estimados sobre fotografías
+ *    (±15 %; Rafael/IAI no publican medidas), como dice su constructor (src/modelos-nuevos.ts).
+ *  · Civiles (ciudad, energía): las medidas reales de la instalación de referencia con que se construyó cada modelo en
+ *    metros (comentario de su constructor en src/modelos-civiles-*.ts: Vestas V150, metanero Moss de 288 m, Falcon 9…);
+ *    las genéricas (skyline, hospital, campus, mina, aeropuerto, constelación) son «plausibles», no de un sitio concreto
+ *    (estimadas ±25 %). La constelación es ilustrativa: en órbita los satélites van a decenas de km.
+ */
+export const MEDIDAS_SIN_FICHA: Record<string, [number, number, number]> = {
+  skyline: [303.8, 220, 623.1], 'edificio-residencial': [80, 36, 53.1], hospital: [230, 170, 62.8], 'centro-datos': [400, 250, 36.3],
+  'fabrica-chips': [420, 301, 53.2], gigafabrica: [1160, 520, 36.3], 'campus-tecnologico': [752.3, 660, 21.3],
+  'satelite-internet': [13.1, 2.8, 0.4], 'satelite-gps': [19.2, 4.3, 3.3], constelacion: [73.8, 40.1, 3.4],
+  'estacion-terrena': [70, 50, 17.1], cohete: [34, 34, 76.7], 'cohete-aterrizado': [48, 48, 51.8], silos: [110, 80, 50.5],
+  tractor: [6.2, 3.1, 3.7], cosechadora: [11.4, 10.7, 4.5], mina: [2137.7, 1580.5, 279], 'camion-minero': [15.5, 10, 7.8],
+  aeropuerto: [420, 290, 93.5], represa: [800, 600, 249.2], 'central-nuclear': [425, 365, 270.5], 'central-termica': [445, 365, 266.6],
+  aerogenerador: [130.2, 40.1, 194.8], 'aerogenerador-marino': [191, 33.7, 271.7], 'parque-eolico-marino': [788.9, 284.5, 206.8],
+  'planta-solar': [405, 305, 13.5], refineria: [477.6, 385, 116.3], 'plataforma-petrolera': [126.9, 101.2, 105.1],
+  'terminal-gnl': [470, 432, 60.6], metanero: [288, 49, 52.4], 'tanques-esfericos': [145, 105, 21], oleoducto: [160, 14, 5.6],
+  gasoducto: [160.2, 155, 39.5], 'torre-alta-tension': [260.1, 34, 53.4], 'puente-atirantado': [1020, 56, 196.9],
+  'super-heavy': [9, 9, 71], starship: [9, 9, 52.1], 'starship-completo': [9, 9, 123.1], 'torre-lanzamiento': [90, 65.4, 146],
+  'cupula-lanzador': [9.5, 8.1, 1.3], 'cupula-radar': [8.8, 7.6, 5.9], tamir: [3, 0.16, 0.16],
+};
+
 const construir = () => {
   piezas = [];
   porClave = new Map();
@@ -618,6 +647,7 @@ const construir = () => {
         continue;
       }
       p.sinonimos = [...new Set([...p.sinonimos, ...(SINONIMOS[p.clave] ?? [])])];
+      if (!p.metros && MEDIDAS_SIN_FICHA[p.clave]) p.metros = MEDIDAS_SIN_FICHA[p.clave];
       if (NOTAS[p.clave]) p.nota = NOTAS[p.clave];
       if (p.nota && NOTAS_EN[p.clave]) p.nota_en = NOTAS_EN[p.clave];
       p.nombre_en = NOMBRES_EN[p.clave] ?? p.nombre_en ?? p.nombre;
