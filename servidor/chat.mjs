@@ -8,6 +8,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PUERTO} from './puente.mjs';
 import {estiloPedido} from './estilo-pedido.mjs';
+import {CATALOGO_ESTILOS, listaEstilosChat} from './catalogo-estilos.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
@@ -81,11 +82,9 @@ const INSTRUCCIONES = [
   'Letra según el tema (configurar_estilo({tipografia})): tecnología, chips, IA, ciberseguridad o economía digital →',
   '"tecnologia"; economía, comercio, energía o actualidad → "moderna"; política, sociedad o reportaje → "editorial";',
   'historia, guerras y épocas → "clasica" (la de siempre). Una por pieza.',
-  'Solo si piden otro aspecto de mapa (configurar_estilo({estilo})): «hipsometrico» (atlas clásico de relieve por altitud),',
-  '«tierra» (foto real de la Tierra, Blue Marble), «noche-dramatica» (relieve azulado y luces de las ciudades),',
-  '«coberturas» (bosques, cultivos, desiertos y hielo, ESA WorldCover) o «grabado» (lámina antigua en sepia). Los cinco',
-  'van sin fronteras: si la historia necesita una, resalta el país o usa una época. «videojuego» (mapa de estrategia en',
-  'tiempo real: relieve 3D exagerado, colores de juego, cámara a 52° y piezas 3D con luz de juego) cuando lo pidan. Para el',
+  `Estilos de mapa (configurar_estilo({estilo}); por defecto «atlas»; cámbialo solo si piden otro aspecto). Son ${CATALOGO_ESTILOS.length}: ${listaEstilosChat()}.`,
+  `Si preguntan qué estilos hay («¿qué estilos tienes?», «what styles do you have?»), enumera LOS ${CATALOGO_ESTILOS.length}, sin omitir ninguno, con el nombre en el idioma del usuario (el inglés tras la barra) y su uso en una línea.`,
+  'Los de «(sin fronteras)» van sin fronteras: si la historia necesita una, resalta el país o usa una época. «videojuego» lleva además piezas 3D con luz de juego. Para el',
   'choque de una batalla en ese estilo («órbita del choque», «cámara de juego», «clash orbit», «battle orbit»): plano',
   'orbita_choque de planos_de_camara con sujeto = las posiciones de las formaciones que chocan (encuadra solo los dos bandos).',
   'Antes de exportar_video llama a estimar_render. NUNCA pares a pedir permiso para renderizar: el encargo incluye el vídeo.',
@@ -184,6 +183,8 @@ const INSTRUCCIONES = [
   '"tamano" para igualar un caza a un portaaviones). Si una herramienta dice que un modelo no existe, elige una de las parecidas',
   'que propone; nunca lo dejes sin modelo.',
 ].join(' ');
+/** Para las pruebas (scripts/prueba-chat-estilos.mjs): el texto de sistema tal como lo recibe Claude. */
+export const textoSistemaChat = () => INSTRUCCIONES;
 
 // Plantillas de pedido (public/plantillas-chat.json): el editor las ofrece en el desplegable «Plantillas» y aquí se
 // añaden a las instrucciones como recetas, para que un pedido reconocible salga rápido y siempre igual.

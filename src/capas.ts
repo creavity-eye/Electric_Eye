@@ -17,7 +17,7 @@ import {fijarEdificios3d} from './ciudad-edificios3d';
 import {fijarVida} from './ciudad-vida3d';
 import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
-import {cajaCifra, MARGEN_VERTICAL} from './overlay';
+import {cajaCifra, MARGEN_VERTICAL, globoArriba} from './overlay';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
 import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
 import {aplicarCapaHistorica} from './capa-historica';
@@ -1072,7 +1072,7 @@ const zonaRotulos = (W: number, H: number) => {
  */
 const cifrasDelPlano = (p: Proyecto, t0: number, t1: number, W: number, H: number) =>
   p.elementos.filter((e): e is ElemCifra => e.tipo === 'cifra' && !e.oculto && e.desde < t1 && (e.hasta == null || e.hasta > t0))
-    .map((e) => cajaCifra(W, H, e)).filter((c): c is [number, number, number, number] => Boolean(c));
+    .map((e) => cajaCifra(W, H, e, globoArriba(p, W, H))).filter((c): c is [number, number, number, number] => Boolean(c));
 const solapan = (a: [number, number, number, number], b: [number, number, number, number], m = 0) =>
   a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
 /** Caja (lon/lat) de cada país, para descartar rápido en paisEn. */
@@ -2147,6 +2147,15 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
   // Obstáculos: paneles del overlay pintados en este segundo (fecha, leyenda, título, cifra) y las fichas de los pins.
   const obstaculos: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5)
     .map((x) => (x.frac ? [x.frac[0] * W, x.frac[1] * H, x.frac[2] * W, x.frac[3] * H] : x.caja));
+  // Tarjetas de cifra visibles en este segundo, medidas aquí y no solo las que el overlay registró: el overlay se pinta
+  // después del mapa y la anota con opacidad ≥ 0,6, así que un rótulo que entraba durante su fundido («700–2 200
+  // PRISIONEROS» bajo la cartela de bajas de Azincourt, QA fase 1) se colocaba como si no estuviera. Regla: ninguna nota
+  // del mapa bajo una cartela del overlay, en ningún momento de su vida en pantalla.
+  for (const e of p.elementos) {
+    if (e.tipo !== 'cifra' || e.oculto || t < e.desde - 0.1 || (e.hasta != null && t > e.hasta)) continue;
+    const c = cajaCifra(W, H, e, globoArriba(p, W, H));
+    if (c) obstaculos.push(c);
+  }
   const obstaculosPin: Caja[] = []; // puntos de los pins (no fichas): un texto que los rotula no choca con el suyo
   for (const f of pins) {
     const q = f.properties as {estilo?: string; op?: number; tam?: number};

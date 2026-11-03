@@ -19,17 +19,25 @@ export type Trabajo = {
 
 /** Una línea para el chat: con qué se renderizó. */
 export const textoTarjeta = (t: Trabajo) => !t.tarjeta ? ''
-  : `${t.gpu === false ? '🐢 Sin tarjeta gráfica (software): ' : '⚡ Tarjeta gráfica: '}${t.tarjeta.replace(/^ANGLE \((.*)\)$/, '$1')}` +
-    (t.codificador === 'hardware' ? ' · codificador por hardware' : '');
+  : `${t.gpu === false ? E('🐢 No graphics card (software): ', '🐢 Sin tarjeta gráfica (software): ') : E('⚡ Graphics card: ', '⚡ Tarjeta gráfica: ')}${t.tarjeta.replace(/^ANGLE \((.*)\)$/, '$1')}` +
+    (t.codificador === 'hardware' ? E(' · hardware encoder', ' · codificador por hardware') : '');
 
-/** Resumen del control de calidad en una línea. */
-export const textoCalidad = (c?: Trabajo['calidad']) => !c ? ''
-  : (c.saltos.length === 0 ? 'Control de calidad: sin saltos ✓'
-    : `Control de calidad: ${c.saltos.length} posible${c.saltos.length > 1 ? 's' : ''} salto${c.saltos.length > 1 ? 's' : ''} en ` +
-      c.saltos.map((x) => `${x.t.toFixed(1).replace('.', ',')} s`).join(', ')) +
-    (c.hervor ? ` · hervor ${String(c.hervor.mediana).replace('.', ',')} (p90 ${String(c.hervor.p90).replace('.', ',')})` : '') +
-    (c.reflejo?.length ? ` · ⚠️ REFLEJO: el mapa sale volteado en la parte de abajo en ${c.reflejo.length} punto${c.reflejo.length > 1 ? 's' : ''} ` +
-      `(desde ${c.reflejo[0].t.toFixed(1).replace('.', ',')} s). Es un fallo de dibujo del navegador: repite el render y avisa si sigue.` : '');
+/** Resumen del control de calidad en una línea (ES/EN según la interfaz; scripts/prueba-idioma.mjs lo comprueba). */
+export const textoCalidad = (c?: Trabajo['calidad']) => {
+  if (!c) return '';
+  const en = idiomaActual() === 'en', s = (n: number) => (n > 1 ? 's' : '');
+  const num = (x: number | string) => (en ? String(x) : String(x).replace('.', ','));
+  const seg = (t: number) => `${num(t.toFixed(1))} s`;
+  return (c.saltos.length === 0 ? E('Quality check: no jumps ✓', 'Control de calidad: sin saltos ✓')
+    : en ? `Quality check: ${c.saltos.length} possible jump${s(c.saltos.length)} at ` + c.saltos.map((x) => seg(x.t)).join(', ')
+      : `Control de calidad: ${c.saltos.length} posible${s(c.saltos.length)} salto${s(c.saltos.length)} en ` + c.saltos.map((x) => seg(x.t)).join(', ')) +
+    (c.hervor ? (en ? ` · shimmer ${num(c.hervor.mediana)} (p90 ${num(c.hervor.p90)})` : ` · hervor ${num(c.hervor.mediana)} (p90 ${num(c.hervor.p90)})`) : '') +
+    (c.reflejo?.length ? (en
+      ? ` · ⚠️ MIRROR: the map comes out flipped at the bottom at ${c.reflejo.length} point${s(c.reflejo.length)} (from ${seg(c.reflejo[0].t)}). ` +
+        'It is a browser drawing glitch: render again and report it if it persists.'
+      : ` · ⚠️ REFLEJO: el mapa sale volteado en la parte de abajo en ${c.reflejo.length} punto${s(c.reflejo.length)} ` +
+        `(desde ${seg(c.reflejo[0].t)}). Es un fallo de dibujo del navegador: repite el render y avisa si sigue.`) : '');
+};
 
 /** Para el chat y el conector: renderizando | listo | error (como la exportación de antes). */
 export const faseSimple = (f: string) => (f === 'listo' ? 'listo' : f === 'error' || f === 'cancelado' ? 'error' : 'renderizando');

@@ -617,3 +617,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 - Al comparar fotogramas «el mismo segundo en un mapa nuevo», la leyenda y los rótulos (regla 2 y 16) dependen del
   cuadro anterior: se compara con la misma secuencia previa, como el vídeo, que va de cuadro en cuadro.
 - Una red densa no lleva chispa en cada punta ni el halo de un cable: salen manchas redondas sueltas.
+
+## Órbita del choque sin cielo y cartelas sin solaparse (QA fase 1, 03-11)
+- A 68° la bruma y el cielo claros del estilo videojuego asomaban arriba como banda: cielo, horizonte y bruma van del
+  color del campo (src/estilos.ts). Regla: en estilos con cámara baja, lo lejano se funde con el suelo, nunca con un cielo claro.
+- Los rótulos del mapa esquivan las tarjetas de cifra midiéndolas en el propio segundo (también en su fundido), no solo
+  las que el overlay ya registró. En vertical la tarjeta de cifra se aparta del globo de situación de arriba (a lo
+  ancho; si no cabe, debajo): `globoArriba` en src/overlay.ts. Hojas: docs/img/videojuego-carga-qa*.jpg.
+- El chat no lleva listas escritas a mano de cosas del catálogo: los estilos salen de servidor/catalogo-estilos.mjs
+  (prueba-chat-estilos en la puerta). Los textos de la pastilla de render siguen el idioma (prueba-idioma).
