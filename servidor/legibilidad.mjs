@@ -58,6 +58,78 @@ const enCuadro = (p, pls, en, t) => {
   return Math.abs(q.x) <= W / 2 - mx && q.y >= -ALTO / 2 + my && q.y <= ALTO / 2 - my;
 };
 
+/**
+ * ¿Está el punto `en` en el encuadre seguro en el segundo t? En cuadro (enCuadro: en el reel, la franja B) y, en el atlas
+ * con profundidad de campo, dentro de la franja nítida (la misma que el revisor, servidor/mcp.mjs: del −30 % al +34 % del
+ * alto alrededor del centro óptico).
+ */
+export const enEncuadreSeguro = (p, pls, en, t) => {
+  if (!en || !pls.length) return true;
+  const pl = [...pls].reverse().find((q) => q[0].t <= t + 1e-6) ?? pls[0];
+  const v = vistaEnPlano(pl, t);
+  if (p.opciones?.globo && v.zoom < 3) return true;
+  const ancho = p.ancho ?? 1920, alto = p.alto ?? 1080;
+  const W = anchoRef(ancho, alto);
+  const dy = desfaseOptico(ancho, alto);
+  const q = proyectar(v, en, dy);
+  if (!q) return false;
+  // Franja desenfocada (lente del atlas): fuera de la franja nítida no se lee.
+  if (p.estilo === 'atlas' && (p.opciones?.desenfoque ?? 0.6) > 0.2 && (q.y - dy > 0.34 * ALTO || q.y - dy < -0.3 * ALTO)) return false;
+  if (esFormatoReel(ancho, alto)) {
+    // Reel: columna útil x 120–960 y franja B (y 470–1050 de 1920) más los 120 px que el motor de rótulos sube un rótulo
+    // para meterlo en ella (src/capas.ts, encajarRotulos); por debajo de 1050 está la leyenda.
+    const u = W / 1080;
+    return q.x >= (120 - 540) * u && q.x <= (960 - 540) * u && q.y >= (350 - 960) * u && q.y <= (1050 - 960) * u;
+  }
+  const mx = 0.04 * W, my = 0.04 * ALTO;
+  return Math.abs(q.x) <= W / 2 - mx && q.y >= -ALTO / 2 + my && q.y <= ALTO / 2 - my;
+};
+
+/** Piezas del mapa con punto que se cortan al cambiar de plano (rótulos, pins y columnas). */
+const DE_MAPA = new Set(['texto', 'pin', 'columna']);
+/** Fracción mínima de su tramo en un plano siguiente en la que el punto tiene que seguir en el encuadre seguro. */
+export const CRUCE_SEGURO = 0.8;
+
+/**
+ * Primer corte de cámara en el que un elemento del mapa que cruza de plano deja de estar en el encuadre seguro: el
+ * segundo del corte, o null si puede seguir (o no cruza). Regla general de los cruces (docs/APRENDIZAJES.md, regla 25):
+ * un rótulo que se alarga para dar tiempo a leerlo solo pasa al plano siguiente si su punto queda allí dentro del cuadro
+ * útil y fuera de la franja desenfocada; si no, se corta con el cambio de plano («Kinmen» y «Matsu» en el reel de Taiwán
+ * acababan fuera del cuadro del plano siguiente; «Cierre del norte», en la franja desenfocada).
+ */
+export const cruceInseguro = (e, p, ctx = null) => {
+  // Solo en el reel (9:16): en 16:9 el cuadro es ancho y las cadenas de valor ya encajan sus fichas por plano.
+  if (!e || e.oculto || !DE_MAPA.has(e.tipo) || !Array.isArray(e.en) || !esFormatoReel(p.ancho ?? 1920, p.alto ?? 1080)) return null;
+  const c = ctx ?? {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
+  if (!c.pls.length || c.tramos.length < 2) return null;
+  const dur = p.duracion ?? 60;
+  const desde = e.desde ?? 0, hasta = e.hasta ?? dur;
+  const f = e.fundido ?? FUNDIDO_LECTURA;
+  const propio = c.tramos.find((x) => desde >= x.desde - 1e-6 && desde < x.hasta - 1e-6) ?? c.tramos[0];
+  for (const tr of c.tramos) {
+    if (tr.desde < propio.hasta - 1e-6 || tr.desde >= hasta - f - 1e-6) continue;
+    const a = tr.desde, b = Math.min(hasta, tr.hasta);
+    let n = 0, bien = 0;
+    for (let t = a + 0.02; t <= b + 1e-9; t += PASO_LEGIBLE) { n++; if (enEncuadreSeguro(p, c.pls, e.en, t)) bien++; }
+    if (n && bien < CRUCE_SEGURO * n) return r2(tr.desde);
+  }
+  return null;
+};
+
+/** Corta en el cambio de plano todo cruce inseguro (cruceInseguro). Devuelve {elementos, cambios}. */
+export const cortarCrucesInseguros = (p, ctx = null) => {
+  const c = ctx ?? {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
+  const cambios = [];
+  const elementos = (p.elementos ?? []).map((e) => {
+    const corte = cruceInseguro(e, p, c);
+    if (corte == null) return e;
+    cambios.push({id: e.id ?? null, texto: textoDeLectura(e, p)?.texto ?? e.texto ?? e.nombre ?? e.tipo, antes: [e.desde ?? 0, e.hasta ?? null],
+      despues: [e.desde ?? 0, corte], cruce: true});
+    return {...e, hasta: corte};
+  });
+  return {elementos, cambios};
+};
+
 /** Textos que se juzgan: todo lo que se lee salvo la leyenda y la fecha (referencia fija, revisarLectura ya las mide). */
 const legibles = (p) => (p.elementos ?? []).flatMap((e) => {
   if (e.oculto) return [];
@@ -131,10 +203,15 @@ const cortos = (p) => {
  * fallos que antes); si rechaza, se prueba la entrada siguiente. Devuelve {elementos, cambios}.
  */
 export const ajustarLectura = (p, {aceptar = null} = {}) => {
-  const dur = p.duracion ?? 60;
   const ctx = {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
+  // Antes de nada, los cruces de plano que dejan el punto fuera del encuadre seguro se cortan en el corte (regla 25);
+  // lo que entonces no se deja leer se ajusta abajo (sin volver a cruzar mal).
+  const cruces = cortarCrucesInseguros(p, ctx);
+  p = {...p, elementos: cruces.elementos};
+  if (cruces.cambios.length) aceptar?.rebase?.(cruces.elementos);
+  const dur = p.duracion ?? 60;
   const malos = new Set([...cortos(p).map((x) => x.e), ...solapesTitulo(p).map((x) => x.rotulo)]);
-  const cambios = [];
+  const cambios = [...cruces.cambios];
   // Los cambios se acumulan: cada texto se ajusta viendo los ya ajustados.
   const actuales = [...(p.elementos ?? [])];
   const elementos = actuales.map((e, i) => {
@@ -179,6 +256,8 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
         const fin = Math.min(dur, tope == null ? d + 8 : d + tope + 2 * FUNDIDO_LECTURA);
         for (let h = r2(Math.max(d + nec + 2 * FUNDIDO_LECTURA, d === desde ? hasta : 0)); h <= fin + 1e-6; h = r2(h + 0.1)) {
           const x = {...e, desde: d, hasta: h, ...(fd !== e.fundido ? {fundido: fd} : {})};
+          // Un cruce al plano siguiente con el punto fuera del encuadre seguro no vale (alargar más tampoco).
+          if (cruceInseguro(x, p, ctx) != null) break;
           if (tiempoLegible(x, p, ctx).legible < nec - 0.05) continue;
           // Nunca bajo un título de pantalla: esta entrada no vale (se prueba la siguiente).
           if (x.en && solapesTitulo({...p, elementos: actuales.map((y) => (y === e ? x : y))}, x).length) break;
@@ -210,12 +289,15 @@ export const ajustarLectura = (p, {aceptar = null} = {}) => {
  */
 export const sinFallosNuevos = (revisar, p) => {
   let antes = new Set(revisar(p));
-  return (_x, elementos) => {
+  const aceptar = (_x, elementos) => {
     const ahora = revisar({...p, elementos});
-    if (!ahora.every((f) => antes.has(f) || /^Lectura: «.*» se lee /.test(f))) return false;
+    if (!ahora.every((f) => antes.has(f) || /^Lectura: «.*» (se lee |\(.*\) dura menos )/.test(f))) return false;
     antes = new Set(ahora);
     return true;
   };
+  // Nuevo listón tras un cambio que no se somete a examen (el corte de los cruces inseguros de ajustarLectura).
+  aceptar.rebase = (elementos) => { antes = new Set(revisar({...p, elementos})); };
+  return aceptar;
 };
 
 // ── Textos de pantalla que se pisan ─────────────────────────────────────────────────────────────────────────────────
@@ -434,4 +516,47 @@ export const separarTituloMapa = (p) => {
     cambios.push({id: m.id, texto: q.texto, antes, despues: [m.desde, m.hasta]});
   }
   return {elementos, cambios};
+};
+
+/**
+ * Rótulos del mapa que el revisor da por pisados (««A» y «B» se pisan en pantalla hacia el segundo T»): se separan en el
+ * tiempo. Se prueba, en orden, que el primero salga cuando entra el segundo, que el segundo entre cuando sale el primero
+ * y, si nada vale, retirar el que no es pieza (un rótulo pisado no se lee). Vale el cambio que quita el solape sin traer
+ * otro fallo (salvo de lectura, que se ajusta después). `revisar`: revisarProyecto del conector. Devuelve {elementos, cambios}.
+ */
+export const separarRotulosPisados = (p, revisar) => {
+  let els = [...(p.elementos ?? [])];
+  const cambios = [];
+  const lectura = (f) => /^Lectura: /.test(f);
+  for (let vuelta = 0; vuelta < 12; vuelta++) {
+    const antes = revisar({...p, elementos: els});
+    const m = antes.map((f) => f.match(/^«(.+)» y «(.+)» se pisan en pantalla hacia el segundo ([\d.]+)/)).find(Boolean);
+    if (!m) break;
+    const [, a, b, ts] = m, t = Number(ts);
+    const vivo = (n) => els.findIndex((e) => !e.oculto && (e.texto ?? e.nombre) === n && (e.desde ?? 0) <= t + 0.5 && (e.hasta ?? 1e9) >= t - 0.5);
+    const ia = vivo(a), ib = vivo(b);
+    if (ia < 0 || ib < 0) break;
+    const [i1, i2] = (els[ia].desde ?? 0) <= (els[ib].desde ?? 0) ? [ia, ib] : [ib, ia];
+    const e1 = els[i1], e2 = els[i2];
+    const d2 = e2.hasta - e2.desde;
+    const pruebas = [
+      [i1, {...e1, hasta: r2(e2.desde - 0.05)}],
+      [i2, {...e2, desde: r2(e1.hasta + 0.05), hasta: r2(e1.hasta + 0.05 + d2)}],
+      ...[[i2, e2], [i1, e1]].filter(([, e]) => e.tipo === 'texto').map(([i, e]) => [i, {...e, oculto: true}]),
+    ].filter(([, x]) => x.oculto || x.hasta > x.desde + 1);
+    const base = new Set(antes);
+    let hecho = false;
+    for (const [i, x] of pruebas) {
+      const prueba = els.map((y, k) => (k === i ? x : y));
+      const ahora = revisar({...p, elementos: prueba});
+      const sinLectura = (xs) => xs.filter((f) => !lectura(f)).length;
+      if (sinLectura(ahora) >= sinLectura(antes) || !ahora.every((f) => base.has(f) || lectura(f))) continue;
+      cambios.push({texto: x.texto ?? x.nombre, antes: [els[i].desde, els[i].hasta], despues: x.oculto ? null : [x.desde, x.hasta]});
+      els = prueba;
+      hecho = true;
+      break;
+    }
+    if (!hecho) break;
+  }
+  return {elementos: els, cambios};
 };
