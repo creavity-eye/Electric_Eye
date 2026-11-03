@@ -65,6 +65,8 @@ try {
     const id = `${j.clave}-${j.vista}-${j.formato}`;
     await pag.evaluate((c) => document.querySelector(`.od-item[data-clave="${c}"]`).click(), j.clave);
     await pag.waitForTimeout(2500);
+    // Con carga, los botones de vista tardan en salir: esperarlos antes de pulsar.
+    await pag.waitForSelector(`.od-vistas [data-vista="${j.vista}"]`, {timeout: 120000}).catch(() => {});
     await pag.$eval(`.od-vistas [data-vista="${j.vista}"]`, (b) => b.click()).catch(() => fallos.push(`${id}: sin vista ${j.vista}`));
     // Hasta que la figura está dibujada, Grabar dice por qué espera (aria-disabled): esperar a que se habilite.
     await pag.waitForSelector('.od-acciones .od-grabar:not([aria-disabled="true"])', {timeout: 600000});
