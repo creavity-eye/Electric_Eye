@@ -74,6 +74,8 @@ export type Diseno = {
   hombroZ?: number;
   /** Colores: carcasa, segunda carcasa (pecho, muslos), articulaciones, visor/cara y acento (luces). */
   c: {carcasa: string; segunda: string; junta: string; visor: string; acento?: string; rugCarcasa?: number};
+  /** Panel del pecho en V (Optimus, Figure, Apollo, Walker); sin él, torso liso (Atlas, H1, G1, Digit, NEO). */
+  panel?: boolean;
   /** Dedos de los pies articulados (Optimus Gen 2). */
   dedosPie?: boolean;
 };
@@ -188,7 +190,7 @@ export const humanoide = (d: Diseno) => () => {
       [w0 * 0.35, zHom + k(0.035)], [-w0 * 0.35, zHom + k(0.035)], [-w0 * 0.92, zHom + k(0.02)], [-w0 * 1.0, zHom - k(0.06)], [-w0 * 0.8, zCin + k(0.07)]], pecho * 1.9, pecho * 0.95);
     // Panel del pecho en V (el pecho negro de Optimus, el panel de Figure…): perfil frontal delgado delante.
     const w = ancho / 2;
-    perfilFrontal(p, d.cabeza === 'neo' ? carcasa : segunda, [[-w * 0.92, zHom - k(0.005)], [w * 0.92, zHom - k(0.005)], [w * 0.8, zHom - k(0.09)],
+    if (d.panel) perfilFrontal(p, segunda, [[-w * 0.92, zHom - k(0.005)], [w * 0.92, zHom - k(0.005)], [w * 0.8, zHom - k(0.09)],
       [w * 0.35, zCin + k(0.055)], [-w * 0.35, zCin + k(0.055)], [-w * 0.8, zHom - k(0.09)]], k(0.012), -pecho * 0.98);
     // Batería en la espalda.
     p.caja(segunda, ancho * 0.66, k(0.03), k(0.13), [0, pecho * 1.0, (zCin + zHom) / 2]);
@@ -326,7 +328,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Figure AI, Figure 02 launch (6 Aug 2024): 5 ft 6 in (1.68 m) and 70 kg, 16-DoF hands, as reported by IoT World Today; ${EST_EN}`,
     url_fuente: 'https://www.iotworldtoday.com/robotics/humanoid-robot-startup-figure-ai-unveils-next-generation-robot', ...sinFoto('Figure AI'),
     sinonimos: ['figure', 'figure 02', 'figure ai', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.68, cabeza: 'figure', manos: 'cinco', pecho: 0.068, cabezaAlto: 0.125,
+    crear: humanoide({H: 1.68, cabeza: 'figure', panel: true, manos: 'cinco', pecho: 0.068, cabezaAlto: 0.125,
       c: {carcasa: '#2A2C2F', segunda: '#18191B', junta: '#7D828A', visor: '#050506', rugCarcasa: 0.55}})},
   'agility-digit': {nombre: 'Robot humanoide Agility Robotics Digit', nombre_en: 'Agility Robotics Digit humanoid robot', tipo: 'tecnico', pais: 'USA',
     fabricante: 'Agility Robotics', masa: '≈65 kg', masa_en: '≈65 kg',
@@ -371,7 +373,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Apptronik, Apollo (unveiled 23 Aug 2023): 5 ft 8 in (1.73 m) and 160 lb (≈73 kg), 55 lb payload (per Engadget and AME); ${EST_EN}`,
     url_fuente: 'https://www.engadget.com/apptroniks-apollo-is-the-latest-humanoid-robot-to-beat-tesla-to-market-164246161.html', ...sinFoto('Apptronik'),
     sinonimos: ['apollo', 'apptronik', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.73, cabeza: 'apollo', manos: 'cinco', grosor: 1.12, hombroX: 0.125, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.15,
+    crear: humanoide({H: 1.73, cabeza: 'apollo', panel: true, manos: 'cinco', grosor: 1.12, hombroX: 0.125, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.15,
       c: {carcasa: '#F0F0EE', segunda: '#3A3E44', junta: '#62676E', visor: '#0C0D0F', acento: '#9BE8FF'}})},
   'ubtech-walker-s': {nombre: 'Robot humanoide UBTECH Walker S1', nombre_en: 'UBTECH Walker S1 humanoid robot', tipo: 'tecnico', pais: 'CHN',
     fabricante: 'UBTECH Robotics', masa: '≈76 kg (estimado: las fichas de terceros dan 70–77 kg)', masa_en: '≈76 kg (estimate: third-party sheets give 70–77 kg)', estimado: true,
@@ -380,10 +382,10 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `UBTECH, Walker S1 (2024), industrial humanoid: ≈1.72 m and ≈76 kg per third-party sheets (aiwiki, moonlakeai), which differ by ±2 cm and ±7 kg: ESTIMATE; ${EST_EN}`,
     url_fuente: 'https://aiwiki.ai/wiki/ubtech_walker_s1', ...sinFoto('UBTECH'),
     sinonimos: ['walker', 'walker s', 'walker s1', 'ubtech', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.72, cabeza: 'walker', manos: 'cinco', grosor: 1.1, hombroX: 0.122, caderaX: 0.058, pecho: 0.072, cabezaAlto: 0.135,
+    crear: humanoide({H: 1.72, cabeza: 'walker', panel: true, manos: 'cinco', grosor: 1.1, hombroX: 0.122, caderaX: 0.058, pecho: 0.072, cabezaAlto: 0.135,
       c: {carcasa: '#EEF0F2', segunda: '#25282C', junta: '#565B62', visor: '#0A0B0D', acento: '#3D86FF'}})},
 };
 
 /** Tesla Optimus Gen 2 con el mismo esqueleto: 173 cm, pecho negro, cara negra brillante, manos de 5 dedos y dedos de los pies. */
-export const optimusGen2 = humanoide({H: 1.73, cabeza: 'optimus', manos: 'cinco', dedosPie: true, hombroX: 0.118, caderaX: 0.055, pecho: 0.066, cabezaAlto: 0.125,
+export const optimusGen2 = humanoide({H: 1.73, cabeza: 'optimus', panel: true, manos: 'cinco', dedosPie: true, hombroX: 0.118, caderaX: 0.055, pecho: 0.066, cabezaAlto: 0.125,
   c: {carcasa: '#ECEDEF', segunda: '#141517', junta: '#4A4E54', visor: '#060607', rugCarcasa: 0.22}});
