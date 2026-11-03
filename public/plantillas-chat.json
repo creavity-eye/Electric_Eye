@@ -134,7 +134,7 @@
     ],
     "ejemplo": "Lanzamiento de Starship con reingreso: 66 s en 16:9 desde Starbase, con el Super Heavy volviendo a la torre y el amerizaje de la nave en el Índico. Título: STARSHIP. Revísalo y expórtalo.",
     "receta": [
-      "Un elemento lanzamiento {modelo: starship, origen: [-97.157, 25.997], regreso: torre, desde: 0.5} (todas las fases por defecto); duración del proyecto ≈ 66 s.",
+      "Un elemento lanzamiento {modelo: starship, origen: el sitio pedido (por defecto Starbase [-97.157, 25.997]; cualquier lugar vale, sin destino el conector elige el rumbo real y, si no es Starbase ni Cabo Cañaveral, la fuente dice «sitio hipotético»), regreso: torre, desde: 0.5} (todas las fases por defecto); duración del proyecto ≈ 66 s.",
       "Planos sobre lo que pasa: despegue en primer plano con la cámara de seguimiento (seguir_vehiculo starship, zoom 12–12,5, 45°: el cohete es el protagonista y llena media pantalla con su torre, su llama y su nube), Max-Q a ~130 km, separación a ~350 km con 40–45° de inclinación, regreso a la torre, órbita y un corte al Índico para reingreso y amerizaje; la posición de nave y propulsor sale de posicionMision.",
       "Rótulos cortos de cada fase (Max-Q, Separación, Captura en la torre, Reingreso, Amerizaje) y una cifra con fuente (≈ 121 m de altura, 33 motores Raptor); nada inventado."
     ],

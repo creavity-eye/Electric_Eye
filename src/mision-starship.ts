@@ -24,6 +24,7 @@ import {
 } from './efectos-ataque';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarSeguimiento, type Seguido} from './camara';
+import {sitioPlaca} from './placa-mision';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 
@@ -999,7 +1000,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     torre = torreLanzamiento();
     // Una llamada de dibujo por material (src/optimizar3d.ts); los palillos (userData.lado) siguen siendo pivotes.
     if (OPTIMIZAR_3D) optimizarPieza(torre, {lod: false});
-    torre.rotation.z = Math.PI; // al oeste de la pila: el cohete sube hacia el mar
+    // La torre, del lado opuesto al rumbo de ascenso (en Starbase, rumbo 97°: al oeste de la pila): el cohete se aleja
+    // de ella al inclinarse, desde cualquier sitio. El modelo la tiene en +x.
+    torre.rotation.z = Math.atan2(-Math.cos((rumbo * Math.PI) / 180), -Math.sin((rumbo * Math.PI) / 180));
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
   }
@@ -1281,7 +1284,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   // La nave, con su escudo de losetas (−y del modelo) de espaldas a la torre (que queda al oeste, −x): en la plataforma
   // el brazo de la nave se conecta por el lado de acero (sotavento), como en Starbase (fotos de SpaceX). Desde la cámara
   // se ve el contraste de media nave negra y media de acero.
-  const alabeoNave = new THREE.Quaternion().setFromAxisAngle(Z, Math.PI / 2);
+  // Losetas (−y del modelo) hacia el rumbo, de espaldas a la torre: giro β = π − rumbo (Starbase: ≈ π/2).
+  const alabeoNave = new THREE.Quaternion().setFromAxisAngle(Z, Math.PI - (rumbo * Math.PI) / 180);
   const v3 = new THREE.Vector3();
   const vA = new THREE.Vector3();
   const vB = new THREE.Vector3();
@@ -1807,18 +1811,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const x1 = Math.max(...pts.map((p) => p.q[0] + p.r));
       const y0 = Math.min(...pts.map((p) => p.q[1] - p.r));
       const y1 = Math.max(...pts.map((p) => p.q[1] + p.r));
-      const yc = THREE.MathUtils.clamp((y0 + y1) / 2 - Hh / 2, suelo, techo - Hh);
-      const xc = THREE.MathUtils.clamp((x0 + x1) / 2 - W / 2, -rx + m, rx - m - W);
-      const g = 26 * esc;
-      const lados: [number, number][] = [[x1 + g, yc], [x0 - g - W, yc]];
-      if (izquierda) lados.reverse();
-      const cand: [number, number][] = [...lados, [xc, y0 - g - Hh], [xc, y1 + g]];
-      const cabe = ([x, y]: [number, number]) => x >= -rx + m - 0.5 && x + W <= rx - m + 0.5 && y >= suelo - 0.5 && y + Hh <= techo + 0.5;
-      const libre = ([x, y]: [number, number]) => x + W <= x0 || x >= x1 || y + Hh <= y0 || y >= y1;
-      // Si nada cabe libre (pieza que llena el cuadro), el lado con más sitio, dentro del cuadro.
-      const [px0, py0] = cand.find((c) => cabe(c) && libre(c)) ?? (rx - x1 > x0 + rx ? lados[izquierda ? 1 : 0] : lados[izquierda ? 0 : 1]);
-      const px = THREE.MathUtils.clamp(px0, -rx + m, rx - m - W);
-      const py = THREE.MathUtils.clamp(py0, suelo, techo - Hh);
+      const [px, py] = sitioPlaca({x0, x1, y0, y1}, W, Hh, {rx, ry, m, suelo, techo, hueco: 26 * esc}, izquierda);
       tg.uDesp.value.set(px - a[0], py - a[1]);
     };
     if (tel && s > 0 && nave.visible) {
@@ -1833,7 +1826,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagNave.uDesp.value.set(26 * esc, 10 * esc);
       // Con la pila entera (antes de separar), la caja es la pila, y en la plataforma también la torre.
       const ejeN = Z.clone().applyQuaternion(nave.quaternion);
-      const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(-24 * kfp, 0, 145 * kfp * f)), r: 8 * kfp})) : [];
+      const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
       if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, torreCaja);
       else colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false);
     } else tagNave.fijar('nave', [''], nave.position, 0);
