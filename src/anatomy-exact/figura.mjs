@@ -469,7 +469,8 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     const c = centreOf.get(id);
     const level = pieces.length > 1 ? byHeight.indexOf(id) / (pieces.length - 1) : 0;
     const along = (c[1] - mid[1]) * 0.3;
-    const up = level * span[2] * 0.5;
+    // A tall, slender object (a humanoid, a rocket) rises less: half its height again would leave it small on the plate.
+    const up = level * span[2] * (span[2] > 1.8 * Math.max(span[0], span[1]) ? 0.22 : 0.5);
     const out = paired.has(id) ? Math.sign(x - mid[0]) * span[0] * 0.45 : 0;
     return [out, along, up];
   };
@@ -479,13 +480,13 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     const id = assemblyOf(prim);
     return reachOf(prim).map(bend.point).map((p) => add3(p, moveOf(id, xOf(prim))));
   });
-  // Tall objects (a humanoid, a vessel, a rocket) get a taller plate, up to 1000 × 700: on a 2:1 plate they filled
+  // Tall objects (a humanoid, a vessel, a rocket) get a taller plate, up to 1000 × 750: on a 2:1 plate they filled
   // under half its height. The aspect is that of the drawing (assembled and apart) seen from this azimuth.
   {
     const flat = [...restPoints, ...apartPoints].map((p) => k.iso(p, { origin: [0, 0], scale: 1, azimuth, elevation: k.ELEVATION }));
     const xs = flat.map(([x]) => x), ys = flat.map(([, y]) => y);
     const aspecto = (Math.max(...ys) - Math.min(...ys)) / Math.max(1e-6, Math.max(...xs) - Math.min(...xs));
-    height = Math.round(Math.min(width * 0.7, Math.max(height, width * aspecto * 0.62)));
+    height = Math.round(Math.min(width * 0.75, Math.max(height, width * aspecto * 0.8)));
   }
   const P0 = k.fitProjection([...restPoints, ...apartPoints], width, height, { pad: 18, azimuth });
   const plinth0 = plinthOf(prims, lo, hi, P0);
