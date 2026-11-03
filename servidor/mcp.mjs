@@ -783,7 +783,7 @@ const completarSinLectura = async (e, ctx) => {
       }
       const sistema = limpiar(String(e.sistema ?? 'cupula')).replace(/[^a-z]/g, '');
       if (urbano && modo === 'cupula' && !['cupula', 'patriot'].includes(sistema)) throw new Error('sistema: cupula (Cúpula de Hierro) o patriot (Patriot PAC-3).');
-      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? 'Misión Starship' : `Ataque (${modo})`), modo, origen, destino: dest,
+      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? (ctx.p.opciones?.idioma === 'en' ? 'Starship mission' : 'Misión Starship') : `Ataque (${modo})`), modo, origen, destino: dest,
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),

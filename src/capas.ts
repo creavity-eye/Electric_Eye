@@ -1,3 +1,4 @@
+import {fijarIdiomaMision} from './mision-starship';
 import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
 import {anotar, medir} from './perfil';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
@@ -2341,6 +2342,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
 };
 
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {
+  fijarIdiomaMision(p.opciones?.idioma);
   if (!map.isStyleLoaded() && !map.getSource('mm-rutas')) return;
   const zonas: GeoJSON.Feature[] = [];
   const rutas: GeoJSON.Feature[] = [];

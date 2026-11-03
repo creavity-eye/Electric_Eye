@@ -888,7 +888,28 @@ const reloj2 = (T: number) => {
   const p = (x: number) => String(x).padStart(2, '0');
   return `${T < 0 ? 'T−' : 'T+'}${h ? `${h}:${p(m)}` : p(m)}:${p(t % 60)}`;
 };
-const miles = (x: number) => Math.round(x).toLocaleString('es-ES').replace(/\./g, ' ');
+
+// ── Idioma del vídeo ────────────────────────────────────────────────────────────
+// Todo texto visible (telemetría y hitos) va en el idioma del vídeo (opciones.idioma); src/capas.ts lo fija en cada
+// fotograma. En el vídeo EN salían «STARSHIP · ENCENDIDO» (Starship desde Necoclí, 03-11).
+let idioma: 'es' | 'en' = 'es';
+export const fijarIdiomaMision = (x: 'es' | 'en' | undefined) => {
+  idioma = x === 'en' ? 'en' : 'es';
+};
+/** Rótulos de la misión en inglés (los que usa SpaceX en sus retransmisiones). */
+export const TEXTOS_MISION_EN: Record<string, string> = {
+  'ENCENDIDO': 'IGNITION', 'DESPEGUE': 'LIFTOFF', 'MAX-Q': 'MAX-Q', 'ASCENSO': 'ASCENT', 'SEPARACIÓN EN CALIENTE': 'HOT STAGING',
+  'ASCENSO DE LA NAVE': 'SHIP ASCENT', 'COSTA SUBORBITAL': 'SUBORBITAL COAST', 'REINGRESO': 'REENTRY', 'CAÍDA DE PANZA': 'BELLY FLOP',
+  'GIRO Y ENCENDIDO': 'FLIP AND BURN', 'AMERIZAJE': 'SPLASHDOWN', 'GIRO': 'FLIP', 'ENCENDIDO DE VUELTA': 'BOOSTBACK BURN',
+  'CAÍDA': 'DESCENT', 'ENCENDIDO DE ATERRIZAJE': 'LANDING BURN', 'CAPTURADO': 'CAUGHT', 'MECO': 'MECO', 'SECO': 'SECO',
+  'SEPARACIÓN': 'STAGE SEPARATION', 'CAPTURA EN LA TORRE': 'TOWER CATCH', 'AMERIZAJE DEL PROPULSOR': 'BOOSTER SPLASHDOWN',
+  'STARSHIP': 'STARSHIP', 'SUPER HEAVY': 'SUPER HEAVY',
+};
+const rotuloMision = (es: string) => (idioma === 'en' ? TEXTOS_MISION_EN[es] ?? es : es);
+const miles = (x: number) => (idioma === 'en' ? Math.round(x).toLocaleString('en-US')
+  : Math.round(x).toLocaleString('es-ES').replace(/\./g, ' '));
+/** Decimal con la coma (ES) o el punto (EN). */
+const dec1 = (x: number) => (idioma === 'en' ? x.toFixed(1) : x.toFixed(1).replace('.', ','));
 
 /**
  * Misión de Starship completa. Ver la cabecera del archivo; las fases inactivas no se pintan (sin 'separacion' la pila
@@ -1780,8 +1801,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const fase = T < 0 ? 'ENCENDIDO' : T < T_MAXQ - 8 ? 'DESPEGUE' : T < T_MAXQ + 12 && act.has('maxq') ? 'MAX-Q' : T < T_MECO ? 'ASCENSO'
         : T < T_SEP + 8 && sep ? 'SEPARACIÓN EN CALIENTE' : T < T_SECO ? 'ASCENSO DE LA NAVE' : T < T_REINGRESO ? 'COSTA SUBORBITAL'
           : T < 3700 ? 'REINGRESO' : T < T_GIRO + 5 ? 'CAÍDA DE PANZA' : T < T_AMERIZAJE ? 'GIRO Y ENCENDIDO' : 'AMERIZAJE';
-      const altTxt = altN < 10000 ? (altN / 1000).toFixed(1).replace('.', ',') : miles(altN / 1000);
-      tagNave.fijar('nave', [`${nombre} · ${fase}`, `${reloj2(T)} · ${miles(vN)} km/h · ${altTxt} km`],
+      const altTxt = altN < 10000 ? dec1(altN / 1000) : miles(altN / 1000);
+      tagNave.fijar('nave', [`${nombre} · ${rotuloMision(fase)}`, `${reloj2(T)} · ${miles(vN)} km/h · ${altTxt} km`],
         nave.position, enMision ? 1 : suave(0, 0.5, s));
       tagNave.uDesp.value.set(26 * esc, 10 * esc);
       colocar(tagNave, nave.position, Z.clone().applyQuaternion(nave.quaternion), ALTO_STARSHIP * kN, R_COHETE * kN, false);
@@ -1794,7 +1815,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const vB = T >= T_CAPTURA ? 0 : Math.round((Math.hypot(dB, dz) * 3600) / 10) * 10;
       const faseB = T < T_SEP + 9 ? 'GIRO' : T < 216 ? 'ENCENDIDO DE VUELTA' : T < 381 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
         : captura ? 'CAPTURADO' : 'AMERIZAJE';
-      tagBooster.fijar('propulsor', [`SUPER HEAVY · ${faseB}`, `${miles(vB)} km/h · ${altBk < 10 ? altBk.toFixed(1).replace('.', ',') : miles(altBk)} km`],
+      tagBooster.fijar('propulsor', [`SUPER HEAVY · ${rotuloMision(faseB)}`, `${miles(vB)} km/h · ${altBk < 10 ? dec1(altBk) : miles(altBk)} km`],
         booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))));
       tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 26 * esc, 10 * esc);
       colocar(tagBooster, booster.position, Z.clone().applyQuaternion(booster.quaternion), ALTO_SUPER_HEAVY * booster.scale.x,
@@ -1877,7 +1898,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const alt = h.propulsor ? 0 : naveAlt(h.T) / 1000;
         const v = h.propulsor ? 0 : naveVel(h.T);
         const sub = h.fase === 'amerizaje' || h.propulsor ? reloj2(h.T) : `${reloj2(h.T)} · ${miles(alt)} km`;
-        h.r.fijar('hito', [h.nombre, sub], g, op);
+        h.r.fijar('hito', [rotuloMision(h.nombre), sub], g, op);
         const p = aPx(g);
         if (!p) {
           h.r.fijar('hito', [''], g, 0);
