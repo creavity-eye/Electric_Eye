@@ -85,13 +85,15 @@ export const partirPlanosAmplios = (p: Proyecto, anchoCss: number) => {
     let hi = -Infinity;
     let tc: number | null = null;
     let zc = 0;
-    for (let t = amplio.desde; t <= amplio.hasta; t += 0.1) {
+    const pasos = Math.max(1, Math.ceil((amplio.hasta - amplio.desde) / 0.1));
+    for (let i = 0; i <= pasos; i++) {
+      const t = amplio.desde + (i * (amplio.hasta - amplio.desde)) / pasos;
       const z = zoomEn(p, t, anchoCss);
       if (z == null) continue;
       lo = Math.min(lo, z);
       hi = Math.max(hi, z);
       if (hi - lo > MAX_NIVELES_PLANO - MARGEN) {
-        tc = Math.max(amplio.desde + PLANO_MINIMO, t - 0.1);
+        tc = Math.max(amplio.desde + PLANO_MINIMO, t - (amplio.hasta - amplio.desde) / pasos);
         zc = z;
         break;
       }
