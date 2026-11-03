@@ -66,6 +66,15 @@ for (const f of transsib) {
 if (transsib.length && new Set(transsib.map((f) => f.properties.anio)).size < 5) fallos.push('Transiberiano: los tramos no llevan años distintos');
 for (const [tramo, a] of [['omsk-ob', 1895], ['kras-irk', 1897], ['graf-vlad', 1894], ['uri-boch', 1913]])
   if (transsib.length && transsib.find((f) => f.properties.tramo === tramo)?.properties.anio !== a) fallos.push(`Transiberiano ${tramo}: debería abrir en ${a}`);
+// Tanda 4 «huecos» (§11 quater): países nuevos, tramos con su año y nada de líneas largas con un solo año engañoso.
+for (const k of ['Reino Unido', 'China', 'Australia', 'Turquía', 'Irán', 'Tailandia']) if (!datos['ferro-abierta-mundo']?.some((f) => f.properties.pais === k)) fallos.push(`ferro-abierta-mundo: sin líneas de ${k}`);
+const tramo = (id, t) => datos[id]?.find((f) => f.properties.tramo === t)?.properties;
+for (const [id, t, a] of [['ferro-abierta-francia', 'sel-1', 1830], ['ferro-abierta-francia', 'sel-2', 1832], ['ferro-abierta-francia', 'sel-3', 1832],
+  ['ferro-abierta-mundo', 'tsarskoye', 1837], ['ferro-alta-velocidad', 'lgv-1981', 1981], ['ferro-alta-velocidad', 'lgv-1983', 1983]])
+  if (tramo(id, t)?.anio !== a) fallos.push(`${id}: tramo ${t} debería abrir en ${a} (da ${tramo(id, t)?.anio})`);
+if (anioDe('ferro-abierta-japon', 'Q99250') !== 1988) fallos.push('Seikan (Q99250) debería abrir en 1988');
+for (const q of ['Q803148', 'Q802972', 'Q802974', 'Q639128', 'Q559037', 'Q314958']) for (const c of cat) if (anioDe(c.id, q) != null) fallos.push(`${c.id}: ${q} es una línea construida durante décadas: no se dibuja con un solo año`);
+for (const c of cat) for (const f of datos[c.id] ?? []) if (/wikidata\.org/.test(f.properties.url_fuente ?? '') && !/Wikidata Q\d+/.test(f.properties.fuente)) fallos.push(`${c.id}: «${f.properties.nombre}» sin Q de Wikidata en la fuente`);
 // Años distintos abiertos hasta a (el mapa parte cada rasgo en piezas: se comparan los años, no el número de rasgos).
 // Los rasgos con `fin` (Canadá: año de abandono) se quitan desde ese año.
 const hastaN = (id, a) => new Set((datos[id] ?? []).filter((f) => f.properties.anio <= a && !(f.properties.fin != null && f.properties.fin <= a)).map((f) => f.properties.anio)).size;
