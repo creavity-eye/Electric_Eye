@@ -87,7 +87,7 @@ Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTL
 | `personajes-epocas-en` | Personajes, épocas y textos del render EN/ES + prueba de vídeo bilingüe | ✅ | afd3003e311f88d14 | 620767bc (vídeo EN/ES, fotos y años de Wikidata, URSS en 1945, clic de épocas sin bloqueo) |
 | `epocas-2026` | Épocas hasta 2026 y botón claro | ✅ | a20b4c98a534345fc | cf802b5f (mapa político del año, ocupados rayados, nombres en la parte visible; prueba-epocas) |
 | `mapas-historicos-editor` | P2 fase 1: capa histórica en el editor (globo y plano, navegable, cualquier época del Paleolítico a hoy —1750, 1800, 1945…—, precisa y con fuente; cambio de año por keyframe, chat/MCP, ES/EN) | ✅ | ae65324b13cdde6f9 | a84ecbe7 |
-| `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
+| `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | 🔍 | | rama `qa-fase1` (sin fusionar): 7 pestañas ES/EN sin errores de consola; reel 90 s, batalla videojuego con órbita del choque y grabación de Objetos revisados; 11 defectos corregidos (textos EN, puente, contraste AA, batalla EN por MCP); abiertos: lectura de rótulos entre cortes en la plantilla de 90 s, estimación sin GPU, banda clara en el horizonte a 68° |
 
 ## Fase 1.2 · Cadenas de valor (supply chains) — aprobada 27-10-2026
 Módulo «Cadenas de valor»: plantilla reutilizable (mapa + modo esquema), pestaña propia, chat/MCP `cadena_de_valor`, ES/EN,

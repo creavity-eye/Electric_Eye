@@ -2039,6 +2039,26 @@ servidor.registerTool('epoca', {
 
 // Batallas históricas por prompt (servidor/batallas.mjs, public/batallas/batallas.json): «crea la batalla de Zama», o una
 // nueva con sus datos («crea la batalla de Stalingrado»: el chat busca las cifras y las posiciones y las pasa en datos).
+// Copia en servidor de src/textos-video.ts (proyectoEnIngles): textos de pantalla al inglés con public/escenarios/textos-en.json.
+const CAMPOS_TEXTO_EN = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad', 'prefijo', 'sufijo', 'bando']);
+const MESES_EN = {ENE: 'JAN', ABR: 'APR', AGO: 'AUG', DIC: 'DEC'};
+let tablaTextosEn = null;
+const textosEnInglesProyecto = (p) => {
+  tablaTextosEn ??= JSON.parse(readFileSync(join(RAIZ, 'public', 'escenarios', 'textos-en.json'), 'utf8'));
+  const tr = (v) => tablaTextosEn[v] ?? v.replace(/\b(ENE|ABR|AGO|DIC)\b/g, (x) => MESES_EN[x]);
+  const recorrer = (o) => {
+    if (Array.isArray(o)) return o.forEach(recorrer);
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'narracion' || k === 'id' || k === 'opciones') continue;
+      if (typeof v === 'string' && CAMPOS_TEXTO_EN.has(k) && v.trim()) o[k] = tr(v);
+      else recorrer(v);
+    }
+  };
+  recorrer(p);
+  return p;
+};
+
 servidor.registerTool('batalla_historica', {
   title: 'Batalla histórica', description: 'Monta una batalla histórica completa de 28 s con la plantilla «Batalla histórica»: ' +
     'gancho con el mapa de la época y los bandos, contexto con la distancia desde una capital, despliegue con piezas 3D de ' +
@@ -2084,6 +2104,9 @@ servidor.registerTool('batalla_historica', {
   if (idioma) {
     const p = await proyectoActual();
     p.opciones = {...p.opciones, idioma};
+    // En inglés, los textos de pantalla por la tabla de escenarios, como al abrirla desde la pestaña Historia
+    // (src/textos-video.ts proyectoEnIngles). Antes solo cambiaba el mapa y el vídeo salía con «Victoria inglesa» (qa-fase1).
+    if (idioma === 'en') textosEnInglesProyecto(p);
     await cargar(p);
   }
   const p = await proyectoActual();
