@@ -1312,8 +1312,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.terreno3d) estilo.terrain = {source: 'dem-3d', exaggeration: o.exageracion};
   // Ciudad 3D con relieve: la bruma solo en el horizonte (con 0,8 lavaba la ciudad en primer plano).
   // Videojuego: cielo de día y bruma clara y corta en el horizonte (profundidad de mapa de estrategia).
-  if (id === 'videojuego' && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#7FB2E5', 'horizon-color': '#DCEBF5',
-    'fog-color': '#CFE2F0', 'fog-ground-blend': 0.88, 'horizon-fog-blend': 0.5, 'atmosphere-blend': 0});
+  // Cielo, horizonte y bruma del color del suelo (QA fase 1): en la órbita del choque (68°) asomaba arriba una banda
+  // clara de cielo y bruma azulada que se leía como un fallo; así lo lejano se funde con el campo y no hay franja.
+  if (id === 'videojuego' && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#7DA85A', 'horizon-color': '#7DA85A',
+    'fog-color': '#7DA85A', 'sky-horizon-blend': 1, 'fog-ground-blend': 0.9, 'horizon-fog-blend': 1, 'atmosphere-blend': 0});
   if (o.ciudad3d && estilo.sky) Object.assign(estilo.sky, {'fog-ground-blend': 0.96, 'horizon-fog-blend': 0.35});
   // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
   if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);

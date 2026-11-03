@@ -527,7 +527,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op <= 0) continue;
     if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
-    else pintarCifra(ctx, w, h, u, e, op, t);
+    else pintarCifra(ctx, w, h, u, e, op, t, globoArriba(p, w, h));
   }
 
   // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
@@ -1647,7 +1647,18 @@ const pintarSituacion = (ctx: CanvasRenderingContext2D, w: number, h: number, u:
 };
 
 /** Medidas de la tarjeta de una cifra (px del lienzo de salida). Las usa también capas.ts para no poner ahí un nombre. */
-const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra) => {
+/**
+ * Caja del globo de situación de arriba en vertical (px del cuadro), o null: la tarjeta de cifra va centrada a 0,2 del
+ * alto y el globo (0,16 del alto + su diámetro, a la derecha o la izquierda) le quedaba encima (QA fase 1, Azincourt
+ * 9:16). Se mira la pieza entera, no el segundo: así la tarjeta no salta. Regla: cartelas sin solaparse.
+ */
+export const globoArriba = (p: Proyecto, w: number, h: number): [number, number, number, number] | null => {
+  const g = h > w ? p.elementos.find((e) => e.tipo === 'situacion' && !e.oculto && e.posicion.startsWith('arriba')) : undefined;
+  if (!g || g.tipo !== 'situacion') return null;
+  const u = Math.min(w, h) / 1080, R = 120 * u, ext = R + 6 * u, cx = g.posicion.endsWith('derecha') ? w - 48 * u - R : 48 * u + R;
+  return [cx - ext, h * 0.16, cx + ext, h * 0.16 + 2 * R + 6 * u];
+};
+const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, globo: [number, number, number, number] | null = null) => {
   const vertical = h > w;
   const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
   const textoFinal = `${e.prefijo}${fmt.format(e.valor)}${e.sufijo}`;
@@ -1676,32 +1687,39 @@ const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const H = tam * 1.05 + (lineasEtq.length ? 46 * u + (lineasEtq.length - 1) * 34 * u : 0) + pad * 1.4;
   const margen = w * 0.06;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
-  const y = vertical ? h * 0.2 : h * 0.3;
-  return {tam, anchoNum, lineasEtq, pad, W, H, x, y};
+  let y = vertical ? h * 0.2 : h * 0.3;
+  let xx = x;
+  // Con el globo arriba: primero se aparta a lo ancho (pegada al otro lado); si no cabe, baja bajo el globo.
+  if (globo) {
+    const sep = 20 * u, pisa = (a: number) => a < globo[2] + sep && a + W > globo[0] - sep && y < globo[3] + sep && y + H > globo[1] - sep;
+    if (pisa(xx)) xx = globo[0] > w / 2 ? margen : w - W - margen;
+    if (pisa(xx)) { xx = x; y = globo[3] + sep; }
+  }
+  return {tam, anchoNum, lineasEtq, pad, W, H, x: xx, y};
 };
 let lienzoMedidas: CanvasRenderingContext2D | null = null;
 /**
  * Caja de la tarjeta de una cifra en un cuadro de w×h (las mismas unidades que w y h). capas.ts la reserva al elegir el
  * rótulo extra de un plano: IRÁN, en el plano del estrecho de Ormuz del reel de Irán, caía justo bajo «≈ 20 %».
  */
-export const cajaCifra = (w: number, h: number, e: ElemCifra): [number, number, number, number] | null => {
+export const cajaCifra = (w: number, h: number, e: ElemCifra, globo: [number, number, number, number] | null = null): [number, number, number, number] | null => {
   lienzoMedidas ??= document.createElement('canvas').getContext('2d');
   if (!lienzoMedidas) return null;
   // Se mide en un cuadro de 1080 de lado corto (la letra mínima del navegador no deforma la medida) y se escala.
   const k = Math.min(w, h) / 1080;
-  const g = geometriaCifra(lienzoMedidas, w / k, h / k, 1, e);
+  const g = geometriaCifra(lienzoMedidas, w / k, h / k, 1, e, globo && (globo.map((v) => v / k) as [number, number, number, number]));
   return [g.x * k, g.y * k, (g.x + g.W) * k, (g.y + g.H) * k];
 };
 
 /** Cifra grande que cuenta hasta su valor, sobre una tarjeta de papel. */
-const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number) => {
+const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number, globo: [number, number, number, number] | null = null) => {
   const k = suaveSalida(op);
   // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
   const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
   const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
-  const {tam, anchoNum, lineasEtq, pad, W, H, x, y} = geometriaCifra(ctx, w, h, u, e);
+  const {tam, anchoNum, lineasEtq, pad, W, H, x, y} = geometriaCifra(ctx, w, h, u, e, globo);
   ctx.save();
   // Como la leyenda y el título: lo que quede debajo va al informe y los vecinos y ciudades tapados no se pintan.
   if (op >= 0.6) rotulosBajo(w, [x, y, x + W, y + H], 'la cifra', t);
