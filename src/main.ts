@@ -27,7 +27,7 @@ import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
 import {iniciarAnatomia} from './anatomia';
-import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, notaSinGpu, seguirVideo, textoTiempo} from './encargos';
+import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, notaSinGpu, seguirVideo, textoCalidad, textoTarjeta, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
 import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
@@ -2959,4 +2959,6 @@ Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, i
 
 // Pruebas (scripts/prueba-barra.mjs): el proyecto en curso, para comprobar que los controles de la barra se aplican.
 (window as unknown as {eeProyecto?: () => Proyecto}).eeProyecto = () => p;
+// Textos de la pastilla de render (control de calidad, tarjeta): scripts/prueba-idioma.mjs comprueba que siguen el idioma.
+(window as unknown as {eeTextosRender?: unknown}).eeTextosRender = {textoCalidad, textoTarjeta};
 (window as unknown as {eeMapa?: () => typeof map}).eeMapa = () => map;
