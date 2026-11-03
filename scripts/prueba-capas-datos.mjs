@@ -164,7 +164,7 @@ try {
     if (anios.max > 1900) fallos.push(`EN: hay líneas posteriores a 1900 en el mapa (${anios.max})`);
     reloj(`EN: ${anios.n} tramos en el mapa en 1900`);
     // Mapa de 1900 con las líneas a la vista: Europa y el Atlántico Norte.
-    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.evaluate(() => { window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}); });
     await pag.waitForTimeout(3500);
     // Leyenda del mapa: resume la colección con TODAS las redes que hay en el encuadre (no solo la primera que se pintó).
     // Atlántico Norte en 1900: hay red de GB, EE. UU., Canadá, Francia, Alemania, Italia, España y Galitzia.
@@ -175,11 +175,11 @@ try {
     if (faltanLey.length) fallos.push(`leyenda del mapa en el Atlántico Norte (1900) sin: ${faltanLey.join(', ')} (tiene ${ley.join(', ')})`);
     if (ley.includes('ferro-abierta-japon')) fallos.push('leyenda del mapa: Japón fuera del encuadre y sigue en la leyenda');
     // Al mover la cámara a Japón, la leyenda cambia (se mide en cada parada de la cámara).
-    await pag.evaluate(() => window.eeMapa().jumpTo({center: [137, 37], zoom: 4.5}));
+    await pag.evaluate(() => { window.eeMapa().jumpTo({center: [137, 37], zoom: 4.5}); });
     let jp = [];
     for (let i = 0; i < 40; i++) { jp = await pag.evaluate(() => window.eeCapasEnLeyenda()); if (jp.includes('ferro-abierta-japon') && !jp.includes('ferro-eeuu')) break; await pag.waitForTimeout(500); }
     if (!jp.includes('ferro-abierta-japon') || jp.includes('ferro-eeuu')) fallos.push(`leyenda tras mover la cámara a Japón: ${jp.join(', ')}`);
-    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.evaluate(() => { window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}); });
     await pag.waitForTimeout(3500);
     await foto(pag, 'capas-datos-3-anadido-1900-en-1920');
     await pag.$eval('#cd-ferrocarriles', (a) => a.scrollIntoView({block: 'center'}));
@@ -226,7 +226,7 @@ try {
     const msg = await pag.evaluate(() => document.querySelector('.chat-msg.claude.local')?.innerText ?? '');
     if (!/Ferrocarriles 1800–2000/.test(msg) || !/1870/.test(msg) || !/Capas de datos/.test(msg) || !/sin llamar a Claude/.test(msg)) fallos.push(`chat: respuesta «${msg}»`);
     if (!(await pag.evaluate(() => document.querySelector('#cd-ferrocarriles')?.classList.contains('activa')))) fallos.push('chat: la tarjeta no queda marcada como añadida');
-    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.evaluate(() => { window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}); });
     await pag.waitForTimeout(3000);
     await foto(pag, 'capas-datos-5-chat-es-1440');
     await pag.fill('#chat-texto', 'quita los trenes');
