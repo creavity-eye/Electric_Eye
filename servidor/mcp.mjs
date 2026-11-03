@@ -18,6 +18,7 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
+import {proyectoEnIngles} from './textos-en.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -2039,23 +2040,12 @@ servidor.registerTool('epoca', {
 
 // Batallas históricas por prompt (servidor/batallas.mjs, public/batallas/batallas.json): «crea la batalla de Zama», o una
 // nueva con sus datos («crea la batalla de Stalingrado»: el chat busca las cifras y las posiciones y las pasa en datos).
-// Copia en servidor de src/textos-video.ts (proyectoEnIngles): textos de pantalla al inglés con public/escenarios/textos-en.json.
-const CAMPOS_TEXTO_EN = new Set(['texto', 'subtitulo', 'nombre', 'etiqueta', 'titulo', 'pie', 'conclusion', 'fuente', 'rotulo', 'unidad', 'prefijo', 'sufijo', 'bando']);
-const MESES_EN = {ENE: 'JAN', ABR: 'APR', AGO: 'AUG', DIC: 'DEC'};
-let tablaTextosEn = null;
+// Textos de pantalla al inglés con public/escenarios/textos-en.json (servidor/textos-en.mjs, la misma regla que src/textos-video.ts
+// más la traducción por trozos: fuentes «A · B», notas entre paréntesis). Aquí no se tocan las opciones.
 const textosEnInglesProyecto = (p) => {
-  tablaTextosEn ??= JSON.parse(readFileSync(join(RAIZ, 'public', 'escenarios', 'textos-en.json'), 'utf8'));
-  const tr = (v) => tablaTextosEn[v] ?? v.replace(/\b(ENE|ABR|AGO|DIC)\b/g, (x) => MESES_EN[x]);
-  const recorrer = (o) => {
-    if (Array.isArray(o)) return o.forEach(recorrer);
-    if (!o || typeof o !== 'object') return;
-    for (const [k, v] of Object.entries(o)) {
-      if (k === 'narracion' || k === 'id' || k === 'opciones') continue;
-      if (typeof v === 'string' && CAMPOS_TEXTO_EN.has(k) && v.trim()) o[k] = tr(v);
-      else recorrer(v);
-    }
-  };
-  recorrer(p);
+  const opciones = p.opciones;
+  proyectoEnIngles(p);
+  if (opciones === undefined) delete p.opciones; else p.opciones = opciones;
   return p;
 };
 

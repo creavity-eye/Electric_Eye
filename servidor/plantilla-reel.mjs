@@ -236,7 +236,7 @@ export const plantillaReel = (guion = {}) => {
         // entre paréntesis; sin cifra, un rótulo del mapa.
         const pl = abreP0 && planosPaso.length > 1 ? p1 : p0;
         const texto = conFuente(paso.cartela, 'Cartela');
-        const m = texto.match(/^(≈\s*|~\s*|\+\s*)?(\d[\d\s.]*(?:,\d+)?)\s*(%|km²|km|millones|mil)?\s*(.*)$/);
+        const m = texto.match(/^(≈\s*|~\s*|\+\s*)?(\d[\d\s.]*(?:,\d+)?)\s*(%|km²|km|millones|millions?|mil|thousand)?(?=\s|$)\s*(.*)$/);
         const corta = paso.cartela.fuente ? ` (${paso.cartela.fuente.replace(/,.*$/, '').trim()})` : '';
         if (m) {
           const valor = Number(m[2].replace(/[\s.]/g, '').replace(',', '.'));

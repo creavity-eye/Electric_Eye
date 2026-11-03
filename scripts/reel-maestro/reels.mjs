@@ -11,6 +11,7 @@ import {randomUUID} from 'node:crypto';
 import {plantillaReel} from '../../servidor/plantilla-reel.mjs';
 import {montarPlanos} from '../../servidor/direccion.mjs';
 import {GUIONES} from './guiones.mjs';
+import {proyectoEnIngles} from '../../servidor/textos-en.mjs';
 import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
 import {ajustarLectura, separarRotulosPisados, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
 
@@ -78,6 +79,9 @@ export const montarReel = async (g) => {
     if (e.tipo === 'fecha') p.elementos.push({id: uid(), nombre: 'Fecha', fundido: 0.4, oculto: false, ...e});
     else p.elementos.push(...[await completar(e, c)].flat());
   }
+  // Reel en inglés (guion con idioma 'en'): todo texto de pantalla al inglés, también lo que viene del escenario base
+  // (leyenda, fuente, notas de las cifras) y los nombres del mapa (opciones.idioma).
+  if (g.idioma === 'en') proyectoEnIngles(p);
   // Reglas de cámara del reel con los textos ya puestos: el centrado del sujeto (§7.1) cuenta también los rótulos, como
   // el revisor (antes se centraba sin ellos y 1 plano por reel quedaba fuera de x 540 ± 60 / y 760 ± 80).
   if (cine?.adaptarCamaraReel) {

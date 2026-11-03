@@ -13,6 +13,7 @@ import {GUIONES} from './reel-maestro/guiones.mjs';
 import {montarReel} from './reel-maestro/reels.mjs';
 import {plantillaReel} from '../servidor/plantilla-reel.mjs';
 import {traducirMensaje} from '../servidor/mensajes-en.mjs';
+import {textosEnEspanol} from '../servidor/textos-en.mjs';
 
 // Taiwán en inglés: los mismos pasos con los textos traducidos (nombres del mapa en inglés).
 const EN = {
@@ -64,6 +65,13 @@ for (const [nombre, g] of CASOS) {
   // GUARDAR=<carpeta>: deja cada proyecto para la hoja de fotogramas (scripts/reel-maestro/render.mjs fotos).
   if (process.env.GUARDAR) writeFileSync(`${process.env.GUARDAR}/${nombre.replace(/\W+/g, '-')}.json`, JSON.stringify(p));
   const en = revision.map(traducirMensaje);
+  // Reel en inglés: ningún texto de pantalla en español (leyenda, fuente, notas de las cifras, también los del escenario).
+  if (g.idioma === 'en') {
+    const es = textosEnEspanol({...p, nombre: undefined});
+    for (const x of es) console.log(`    ✗ en español (${x.campo}): «${x.texto}»`);
+    malos += es.length;
+    assert.equal(p.opciones?.idioma, 'en', `${nombre}: el mapa no está en inglés`);
+  }
   const fila = TIPOS.map(([tipo, es, ing]) => {
     const n = revision.filter((f) => es.test(f)).length;
     const nEn = en.filter((f) => ing.test(f) || es.test(f)).length;
@@ -73,7 +81,7 @@ for (const [nombre, g] of CASOS) {
   });
   console.log(`${nombre}: ${fila.join(' · ')} (otros avisos del revisor: ${revision.filter((f) => !TIPOS.some(([, es]) => es.test(f))).length})`);
 }
-assert.equal(malos, 0, `${malos} fallos de cruce o de estreno en los reels de 90 s`);
+assert.equal(malos, 0, `${malos} fallos de cruce, de estreno o de idioma en los reels de 90 s`);
 console.log('OK: 0 rótulos fuera de cuadro o desenfocados y 0 planos sin estreno.');
 // El conector (servidor/mcp.mjs) deja abiertos sus manejadores: se sale a mano, como reels.mjs.
 process.exit(0);
