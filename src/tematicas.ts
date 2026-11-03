@@ -29,6 +29,9 @@ export type EntradaCatalogo = {
   notas?: string;
   /** En inglés (encargo F, parte 3): lo que el editor enseña con la interfaz en inglés. */
   nombre_en?: string;
+  /** Nombre corto para leyendas compactas (Ferrocarriles 1800–2000): «Canadá», «Resto del mundo». */
+  corto?: string;
+  corto_en?: string;
   fuente_en?: string;
   licencia_en?: string;
   notas_en?: string;
@@ -56,7 +59,7 @@ export const MARCAS_FERRO = [1830, 1870, 1914, 1945, 2000];
 export const TINTA_FERRO: Record<string, string> = {
   'ferro-gb-troncales': '#8E2A1E', 'ferro-gb-1851': '#C2562F', 'ferro-eeuu': '#1F4E79', 'ferro-galitzia': '#2E7D4F', 'ferro-alta-velocidad': '#6A3D8F',
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
-  'ferro-abierta-mundo': '#8B2E2E', 'ferro-canada': '#A3243B',
+  'ferro-abierta-mundo': '#0E7C7B', 'ferro-canada': '#A3243B',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
   'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-arpanet-enlaces': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
@@ -65,22 +68,22 @@ export const TINTA_FERRO: Record<string, string> = {
  * Se enseñan en el panel, debajo de las capas, para que nadie crea que «no había trenes».
  */
 export const HUECOS_FERRO: {es: string; en: string}[] = [
-  {es: 'Gran Bretaña después de 1851 tramo a tramo: instantáneas 1861/1881 y red 1807–1994 (CAMPOP) de acceso restringido',
-    en: 'Great Britain after 1851 section by section: 1861/1881 snapshots and the 1807–1994 network (CAMPOP) are restricted access'},
-  {es: 'Europa continental tramo a tramo (salvo Galitzia): el SIG europeo de Lleida es de acceso restringido; España 1848–2023 no se pudo descargar',
-    en: 'Continental Europe section by section (except Galicia): the Lleida European GIS is restricted access; Spain 1848–2023 could not be downloaded'},
-  {es: 'Líneas pioneras desaparecidas o sin trazado en OSM: Saint-Étienne–Lyon 1832, Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turín–Génova 1853, Brennero 1867',
-    en: 'Pioneer lines gone or without an OSM route: Saint-Étienne–Lyon 1832, Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
+  {es: 'Gran Bretaña después de 1851 tramo a tramo: CAMPOP 1807–1994 y las instantáneas 1861/1881 son de acceso restringido; solo hay 40 líneas con el año de su primer tramo (Wikidata + OSM)',
+    en: 'Great Britain after 1851 section by section: CAMPOP 1807–1994 and the 1861/1881 snapshots are restricted access; only 40 lines with the year of their first section (Wikidata + OSM)'},
+  {es: 'Alemania y Francia 1827–1846 tramo a tramo: el SIG europeo de Lleida es de acceso restringido; solo líneas sueltas (Saint-Étienne–Lyon en 3 tramos, 1830–1832)',
+    en: 'Germany and France 1827–1846 section by section: the Lleida European GIS is restricted access; only single lines (Saint-Étienne–Lyon in 3 sections, 1830–1832)'},
+  {es: 'Líneas largas con un solo año en Wikidata para décadas de obras (París–Burdeos, París–Brest, Moret–Lyon, Berlín–Breslavia, Stuttgart–Ulm/Wurzburgo, Bagdad, Transmongoliano): no se dibujan',
+    en: 'Long lines with one Wikidata year for decades of building (Paris–Bordeaux, Paris–Brest, Moret–Lyon, Berlin–Breslau, Stuttgart–Ulm/Würzburg, Baghdad, Trans-Mongolian): not drawn'},
+  {es: 'Líneas pioneras desaparecidas o sin trazado en OSM: Núremberg–Fürth 1835, París–Saint-Germain 1837, Nápoles–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turín–Génova 1853, Brennero 1867',
+    en: 'Pioneer lines gone or without an OSM route: Nuremberg–Fürth 1835, Paris–Saint-Germain 1837, Naples–Portici 1839, Barcelona–Mataró 1848, Madrid–Aranjuez 1851, Turin–Genoa 1853, Brenner 1867'},
   {es: 'Resto de Europa (Bélgica, Países Bajos, Austria, Suiza, Escandinavia, Europa del Este…): sin datos todavía', en: 'Rest of Europe (Belgium, Netherlands, Austria, Switzerland, Scandinavia, Eastern Europe…): no data yet'},
   {es: 'EE. UU. de 1917 a 1963: ningún SIG libre fechado', en: 'United States 1917–1963: no free dated GIS'},
-  {es: 'Rusia, India, Argentina, Brasil, Chile y Sudáfrica: solo 29 líneas (las que Wikidata enlaza a OSM); faltan Tsarskoye Selo, F. C. Oeste de Buenos Aires 1857, Valparaíso–Santiago y la mayoría de la red',
-    en: 'Russia, India, Argentina, Brazil, Chile and South Africa: only 29 lines (those Wikidata links to OSM); missing Tsarskoye Selo, Buenos Aires Western Railway 1857, Valparaíso–Santiago and most of the network'},
+  {es: 'Rusia, India, Argentina, Brasil, Chile, China, Australia, Turquía, Irán y Sudeste asiático: solo las líneas que Wikidata fecha y OSM traza; falta la mayoría de la red',
+    en: 'Russia, India, Argentina, Brazil, Chile, China, Australia, Turkey, Iran and Southeast Asia: only lines Wikidata dates and OSM maps; most of the network is missing'},
   {es: 'Transiberiano: 12 tramos con su año; faltan Cheliábinsk–Omsk 1894 (trazado de entonces, por Kurgán, fuera del de hoy en OSM) e Irkutsk–Kultuk (la variante actual es de 1949, sin fecha verificada)',
     en: 'Trans-Siberian: 12 sections with their year; missing Chelyabinsk–Omsk 1894 (its route, via Kurgan, is not today\'s OSM route) and Irkutsk–Kultuk (today\'s line is the 1949 variant, date unverified)'},
-  {es: 'México y Egipto: Wikidata solo enlaza metros y trenes ligeros; faltan México–Veracruz y Alejandría–El Cairo (año sin verificar)',
-    en: 'Mexico and Egypt: Wikidata links only metros and light rail; missing Mexico City–Veracruz and Alexandria–Cairo (year unverified)'},
-  {es: 'China: ningún SIG libre fechado localizado', en: 'China: no free dated GIS found'},
-  {es: 'Resto de América Latina y África, y Australia: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa, and Australia: no free dated GIS with routes'},
+  {es: 'Egipto (Alejandría–El Cairo 1856) y Filipinas: ninguna línea con fecha y trazado en Wikidata/OSM', en: 'Egypt (Alexandria–Cairo 1856) and the Philippines: no line with a date and route in Wikidata/OSM'},
+  {es: 'Resto de América Latina y África: ningún SIG libre fechado con trazado', en: 'Rest of Latin America and Africa: no free dated GIS with routes'},
 ];
 // ── Internet 1850–2026 (mismo patrón: capas con un año común, `p.anioInternet`) ─────────────────────────────────────
 export const GRUPO_INTERNET = 'internet-1850-2026';
@@ -925,6 +928,8 @@ export type Leyenda = {
   filas: FilaLeyenda[];
   /** Mapa de calor: barra de degradado de la rampa, de lo bajo a lo alto. */
   degradado?: {colores: string[]; bajo: string; alto: string};
+  /** Grupo con año (Ferrocarriles): fila corta (solo el nombre); se pintan juntas en una rejilla compacta (overlay.ts). */
+  compacta?: {grupo: string; nota: string};
 };
 /**
  * Leyenda de una capa de áreas por clases (temperatura, lluvia, densidad…): color y texto de cada clase, de mayor a
@@ -960,9 +965,10 @@ export const leyendaDe = (e: ElemCapa, p?: Proyecto): Leyenda | null => {
         ? {tipo: 'circulo', color: tintaDe(e, c, 'puntos', p), radio: 4, texto: `${nom} · ${fuente}${en ? ' · year of first BBN map' : ' · año del primer mapa de BBN'}`}
         : {tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta, ancho: 2.8, texto: `${nom} · ${fuente}${en ? ' · schematic route' : ' · trazado esquemático'}`}]};
     }
-    return {titulo: tituloG, filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta,
-      // Sin el rango de años de la capa (confunde con el año del título) y con la fuente corta (la larga va al pie).
-      texto: `${/servicio en|service in/.test(titulo) ? titulo : titulo.replace(/:?\s*(red\s+|network\s+|trunk lines\s+|troncales\s+)?\d{4}(–\d{4})?$/i, (m) => /troncales|trunk/i.test(m) ? (en ? ': trunk lines' : ': troncales') : '').replace(/:\s*(líneas|lines)$/, '').trim()} · ${(en ? c.fuente_en ?? c.fuente : c.fuente).split(/[,(]/)[0].trim()}${abierta ? (en ? ' · line-level date, current route' : ' · fecha por línea, trazado actual') : ''}`, ancho: 2.8}]};
+    // Leyenda compacta: solo el nombre corto (catálogo «corto»); las fuentes y licencias van a la línea de créditos.
+    const corto = (en ? c.corto_en ?? c.corto : c.corto) ?? titulo.replace(/:.*$/, '').trim();
+    return {titulo: ga.titulo(anio, en), compacta: {grupo: ga.id, nota: en ? 'dashed: line-level date, current route' : 'discontinuo: fecha por línea, trazado actual'},
+      filas: [{tipo: 'linea', color: tintaDe(e, c, 'lineas', p), guion: abierta, ancho: 2.8, texto: corto}]};
   }
   if (forma === 'lineas' || forma === 'flujos' || forma === 'puntos') return leyendaTrazos(e, c, forma, titulo, p);
   if (forma === 'calor') {
@@ -1173,6 +1179,10 @@ const SOLO_LINEAS = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiL
 /** Ancho por zoom (×0,6 a z2, ×1 a z5, ×1,7 a z9): las líneas engordan algo al acercarse, sin pasarse. */
 const porZoom = (base: ExpressionSpecification | number): ExpressionSpecification =>
   ['interpolate', ['linear'], ['zoom'], 2, ['*', 0.6, base], 5, base, 9, ['*', 1.7, base]] as ExpressionSpecification;
+/** Grupos con año (ferrocarriles, Internet) en vista mundial: más grueso a zoom bajo, para que una línea suelta de China,
+ * Australia o Turquía se vea a zoom 1–2 (con porZoom se quedaba en 0,6 × y el guion crema la tapaba). */
+const porZoomMundo = (base: number): ExpressionSpecification =>
+  ['interpolate', ['linear'], ['zoom'], 0.5, base * 1.5, 2, base * 1.2, 5, base, 9, base * 1.7] as ExpressionSpecification;
 
 type Registro = {forma: FormaCapa; capas: string[]};
 const registros = new WeakMap<MapLibre, Map<string, Registro>>();
@@ -1578,7 +1588,9 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         const via = (c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual') && !flujo;
         const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
-        const ancho = porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
+        // Solo las capas «abiertas» (pocas líneas sueltas por país); las redes densas (EE. UU., Canadá) se harían una mancha.
+        const conAnio = Boolean(GRUPOS_ANIO[c.grupo]) && !flujo && c.trazo === 'discontinuo';
+        const ancho = conAnio ? porZoomMundo(g * 0.8) : porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
         // Trazo que crece desde el inicio de cada línea, con el borde de avance difuminado.
         const p1 = Math.min(1, prog);
         // Flujos sobre el mar: tinta crema clara si no se pide color (el azul marino no se leía sobre el verdiazul).
@@ -1615,7 +1627,8 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         if (discontinuo) {
           if (map.getLayer(`${src}-guion`) && map.getLayer(`${src}-guion`)!.minzoom !== 0) map.setLayerZoomRange(`${src}-guion`, 0, 24);
           pintar(map, `${src}-guion`, 'line-color', '#F3EADC');
-          pintar(map, `${src}-guion`, 'line-width', porZoom(g * 0.9));
+          // Guion crema más fino que la línea: el color de la capa se sigue leyendo a todo zoom.
+          pintar(map, `${src}-guion`, 'line-width', conAnio ? porZoomMundo(g * 0.3) : porZoom(g * 0.9));
           pintar(map, `${src}-guion`, 'line-dasharray', [1.6, 1.4]);
           pintar(map, `${src}-guion`, 'line-opacity', P != null ? ['*', op, ['coalesce', ['feature-state', 'on'], 1]] : op * p1 * p1);
         }

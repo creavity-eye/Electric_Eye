@@ -120,7 +120,7 @@ descarga automática se dice. Lo que no tiene las dos cosas es HUECO y no se dib
 | pekin-shanghai | 30-6-2011 | 356778 | govt.chinadaily.com.cn (Xinhua): «Since its opening on June 30, 2011», https://govt.chinadaily.com.cn/s/201907/02/WS5d1ab352498e5314096b6847/over-1b-trips-on-beijing-shanghai-high-speed-railway.html | 1 318 km de una vez |
 | tunel-base-gotardo | 1-6-2016 | 6283450 | AlpTransit Gotthard AG, folleto «Gottardo 2016»: entrega el 1-6-2016, servicio el 11-12-2016, https://www.alptransit-portal.ch/Storages/User/Meilensteine/Pin_051/Dokumente_051/Gottardo_2016_Booklet_RZ_GzD_0505_ENG_WEB.pdf | |
 
-**HUECO (no se dibuja el trazado)**: TGV Sud-Est (en 1981 solo abrió Saint-Florentin–Sathonay; la línea completa de 1983 no
+**Resuelto en §11 quater (dos tramos, 1981 y 1983).** Antes: HUECO, TGV Sud-Est (en 1981 solo abrió Saint-Florentin–Sathonay; la línea completa de 1983 no
 tiene fecha oficial leída) → solo extremos; KTX 2004 (abrieron dos tramos sueltos) → extremos; Pekín–Tianjin 2008 (el trazado
 de OSM incluye la prolongación de 2015) → extremos; Transiberiano y Canadian Pacific (sin trazado libre fechado) → punto;
 Seikan 1988 (ninguna página de JR Hokkaido/JRTT leída con la fecha) → ni punto. Aperturas de 2017–2026: ninguna con fecha
@@ -143,7 +143,7 @@ Cada hito lleva `fecha`, `fuente`, `url`, `verificacion` (leída en la página /
 | Transiberiano, puente de Jabárovsk | 5-10-1916 | RZD / Structurae | **no leída**; calendario sin aclarar |
 | Tōkaidō Shinkansen | 1-10-1964 | MLIT | leída |
 | TGV Sud-Est, primer servicio | 27-9-1981 | Groupe SNCF | vía buscador |
-| Túnel Seikan | HUECO | — | no verificada: **no se dibuja** |
+| Túnel Seikan | 13-3-1988 | Wikidata Q99250 P1619 | **resuelto en §11 quater** (capa ferro-abierta-japon) |
 | AVE Madrid–Sevilla | 21-4-1992 | FFE (Vía Libre) | leída |
 | Túnel del Canal | 6-5-1994 | Getlink | leída |
 | KTX Seúl–Daegu | 1-4-2004 | Korail | leída |
@@ -305,3 +305,84 @@ relación OSM 4224465 (P402 de Wikidata Q58767), cortada por el camino más cort
 No se dibujan (hueco visible en el panel): **Cheliábinsk–Omsk** (1894/1896): la relación OSM sigue el trazado actual por
 Ekaterimburgo–Tiumén y la estación de Cheliábinsk queda a 176 km de ella; **Irkutsk–Baikal–Kultuk**: el tramo de 1898–1900
 quedó bajo el embalse de Irkutsk y el de hoy es la variante de 1949, sin fecha leída en vivo.
+
+### 11 quater. Tanda 4 «huecos»: Europa 1827–1846, Reino Unido tras 1851, China, Australia, México, Turquía, Irán, Sudeste asiático y líneas pioneras (02-11-2026)
+
+Sin capas nuevas: los rasgos van a `ferro-abierta-francia`, `ferro-abierta-alemania`, `ferro-abierta-japon` (Seikan),
+`ferro-alta-velocidad` (LGV Sud-Est) y `ferro-abierta-mundo` (campo `pais`). Script: `scripts/ferrocarriles/preparar_huecos.py`
+(+ `ruta_vias.py`, `descargar_pasillo.py`); datos de trabajo en el scratchpad de la sesión (borrables).
+
+**Búsqueda de SIG fechados (02-11-2026)**: el SIG europeo de Martí-Henneberg (Lleida, 1825/1830–2010) no tiene descarga ni
+licencia pública (solo la ficha); el de Gran Bretaña 1807–1994 (CAMPOP, `engwalesscotlandrail_lines1807to1994`) sigue
+restringido «por copyright» a los equipos de Cambridge y Lleida; 1861/1881 solo para usuarios registrados del UK Data Service
+(licencia de usuario final, no libre). Abierto: solo España 1848–2023 (CC BY 4.0, ya citado). Por eso se sigue el método de §11:
+**fecha de Wikidata (CC0) o de una fuente citada + trazado actual de OSM (ODbL)**, sin inventar años.
+
+Dos vías de trazado:
+- **A) relación OSM** que Wikidata enlaza (P402), API `relation/<id>/full.json` (route_master: solo su primera ruta hija).
+- **B) camino más corto** por las vías OSM (`railway=rail|narrow_gauge|disused|preserved`, Overpass maps.mail.ru) entre las
+  estaciones terminales de Wikidata (P559 + P625), en un pasillo alrededor de la recta o de ciudades de paso (`via.json`:
+  Colmar/Mulhouse, Nîmes/Montpellier, Otumba/Apizaco/Orizaba…). Se rechaza si una estación queda a > 3 km de la vía, si no hay
+  conexión o si el camino supera 1,6 × la recta (1,8 con puntos de paso). Huecos de digitalización < 500 m se saltan en recta.
+
+Consulta SPARQL (en vivo, 02-11-2026), por país: `?l wdt:P17 wd:<país>; wdt:P1619 ?d; wdt:P402 ?osm` (A) y
+`?l wdt:P31/wdt:P279* wd:Q728937; wdt:P1619 ?d; wdt:P559 ?t. ?t wdt:P625 ?co` sin P402 (B). Filtros: tipos de línea
+ferroviaria; fuera metros, tranvías, metro ligero, funiculares, cremalleras turísticas, servicios y estaciones; ≤ 2000;
+Alemania y Francia solo ≤ 1846 (lo posterior ya estaba en §11). Mismas reglas de precisión: «año de apertura de la línea
+(primer tramo); trazado actual completo».
+
+| País | Líneas | Años | Líneas (Wikidata Q o tramo) |
+|---|---|---|---|
+| Alemania | 1 | 1840–1840 | Munich–Augsburg railway 1840 (Q326877) |
+| Argentina | 2 | 1857–1923 | F. C. Oeste de Buenos Aires (Once–Floresta) 1857 (oeste); Ramal Mendoza–Eugenio Bustos 1923 (mendoza) |
+| Australia | 15 | 1860–1996 | Tocumwal railway line 1860 (Q7494550); Picton–Mittagong loop railway line 1867 (Q7191115); Belair railway line 1883 (Q4881878); North Australia Railway 1887 (Q1997622); Inner Circle railway line 1888 (Q16927228); Midland railway line, Western Australia 1894 (Q22329520); Bankstown railway line 1895 (Q20026797); North Coast railway line 1905 (Q7054876); Canberra railway line 1914 (Q781353); Sedan railway line 1919 (Q19878827); Boggabilla railway line 1932 (Q4937573); Unanderra–Moss Vale railway line 1932 (Q7882278); Whyalla railway line 1972 (Q19630256); Dongara–Eneabba railway line 1976 (Q128031759); Brisbane–Gold Coast railway line 1996 (Q5578678) |
+| Birmania | 2 | 1942–1954 | Ferrocarril de Birmania 1942 (Q11718); Ferrocarril Circular de Rangún 1954 (Q8048613) |
+| Chile | 1 | 1863–1863 | Ferrocarril Valparaíso–Santiago 1863 (valpo) |
+| China | 20 | 1909–1997 | Beijing–Baotou Railway 1909 (Q836566); Kunming–Hekou Railway 1910 (Q29582844); Longhai Railway 1910 (Q634214); Guangzhou–Shenzhen railway 1911 (Q938748); Jijie-Gejiu Railway 1921 (Q11174151); Bei'an–Heihe railway 1935 (Q10904139); Yingtan–Xiamen Railway 1957 (Q5966243); Minhang-Wujing Railway 1960 (Q10919617); Sichuan–Guizhou Railway 1965 (Q11056223); Jiajing Railway 1966 (Q10924209); Lanzhou–Xinjiang Railway 1966 (Q837682); Jiayuguan Ring Railway 1968 (Q130302499); Caoba–Guanjiashan railway 1970 (Q15927693); Chengdu–Kunming railway 1970 (Q171748); Jinshan railway 1975 (Q3338133); Xiangyang–Chongqing Railway 1979 (Q8044186); Southern Xinjiang Railway 1984 (Q836548); Xuancheng–Hangzhou railway 1992 (Q6124483); Jining–Tongliao Railway 1995 (Q4505440); Nanning–Kunming Railway 1997 (Q6133508) |
+| Francia | 9 | 1827–1846 | Saint-Étienne to Andrézieux Railway 1827 (Q803142); Saint-Étienne–Lyon: Rive-de-Gier–Givors 1830 (sel-1); Saint-Étienne–Lyon: Givors–Lyon-Perrache 1832 (sel-2); Saint-Étienne–Lyon: Saint-Étienne–Rive-de-Gier 1832 (sel-3); Tarascon–Sète railway line 1839 (Q803311); ligne de Paris-Saint-Lazare à Versailles-Rive-Droite 1839 (Q3239779); Line from Invalides to Versailles-Rive-Gauche 1840 (Q3240097); Strasbourg–Basel railway 1840 (Q663526); Ligne de Pierrelaye à Creil 1846 (Q3239795) |
+| Francia (AV) | 2 | 1981–1983 | LGV Sud-Est: Saint-Florentin–Sathonay 1981 (lgv-1981); LGV Sud-Est: Combs-la-Ville/Lieusaint–Saint-Florentin 1983 (lgv-1983) |
+| Indonesia | 1 | 1944–1944 | Saketi–Bayah railway 1944 (Q5225773) |
+| Irán | 2 | 1958–1959 | Garmsar–Mashhad Railway 1958 (Q25379662); Tehran–Tabriz railway 1959 (Q16045802) |
+| Japón | 1 | 1988–1988 | Túnel Seikan 1988 (Q99250) |
+| México | 1 | 1873–1873 | Ferrocarril Mexicano (México–Veracruz) 1873 (mexicano) |
+| Reino Unido | 40 | 1835–1894 | Tyne Valley line 1835 (Q1983456); South Western Main Line 1838 (Q1135715); Severn Beach line 1840 (Q9335712); Línea Principal del Great Western 1841 (Q1415063); Hertford East Branch Line 1843 (Q5744695); Cumbrian Coast Line 1844 (Q1143766); Wherry Lines 1844 (Q7608228); Airedale line 1846 (Q4698668); Furness Line 1846 (Q1475064); Ipswich to Ely Line 1846 (Q16995078); Riviera Line 1846 (Q7338870); Varsity Line 1846 (Q7916153); Barton Line 1848 (Q4865655); Belfast–Bangor line 1848 (Q3743313); Belfast–Larne line 1848 (Q3743316); Braintree Branch Line 1848 (Q4955938); Crewe–Derby line 1848 (Q5184842); Harrogate Line 1848 (Q5666416); Coventry to Nuneaton Line 1850 (Q5179137); Cambridge Line 1851 (Q5025469); Coventry to Leamington Line 1851 (Q5179135); Tarka Line 1851 (Q1640388); East Suffolk Line 1854 (Q5329453); Mayflower Line 1854 (Q6797232); Manchester to Southport Line 1855 (Q6747592); Abbey Line 1858 (Q19883); Aldeburgh Branch Line 1859 (Q4713496); Avocet Line 1861 (Q4829130); Great Eastern Main Line 1862 (Q1502917); Bristol and Portishead Pier and Railway 1867 (Q917991); Hertford loop line 1871 (Q5744702); Penicuik Railway 1872 (Q7162874); Bittern Line 1874 (Q276629); Settle to Carlisle Line 1875 (Q803210); Felixstowe Branch Line 1877 (Q5442402); Rishworth Branch 1878 (Q7336092); Paisley Canal Line 1884 (Q7125176); New Guildford Line 1885 (Q7007887); Crouch Valley line 1889 (Q5189027); Hope Valley Line 1894 (Q5899582) |
+| Rusia | 1 | 1837–1837 | Ferrocarril de Tsárskoye Seló (San Petersburgo–Pávlovsk) 1837 (tsarskoye) |
+| Tailandia | 6 | 1896–1963 | Northeastern Line 1896 (Q6585979); Northern Line 1896 (Q13015462); Southern Line 1903 (Q6585966); Maeklong Railway 1905 (Q13015457); Eastern Line 1907 (Q15984114); Suphanburi Line 1963 (Q15614024) |
+| Turquía | 20 | 1865–1996 | İzmir–Afyonkarahisar railway 1865 (Q24088801); Izmir–Eğirdir railway 1866 (Q6102066); Istanbul–Ankara railway 1872 (Q15103266); Feneryolu–Fenerbahçe railway 1873 (Q110660972); Istanbul–Pythio railway 1873 (Q6088559); Manisa–Bandırma railway 1890 (Q25378778); Ortaklar–Söke railway 1890 (Q110677691); Mandıra–Kırklareli railway 1912 (Q60786200); Toprakkale–İskenderun railway 1912 (Q107550203); Şenyurt–Mardin railway 1918 (Q137923810); Irmak-Zonguldak railway 1931 (Q21171409); Samsun–Kalın railway 1932 (Q20470826); Afyonkarahisar–Karakuyu demiryolu 1936 (Q124061015); Bozanönü–Isparta railway 1936 (Q123688212); Gümüşgün–Burdur railway 1936 (Q110634009); Tavşanlı–Tunçbilek railway 1944 (Q124363569); Köprüağzı–Kahramanmaraş railway 1948 (Q137924085); Kütahya–Seyitömer railway 1962 (Q110663269); Pehlivanköy–Svilengrad railway 1971 (Q5338333); Menemen-Bergama railway 1996 (Q16250713) |
+| Vietnam | 1 | 1906–1906 | línea Hanoi–Lào Cai 1906 (Q10841015) |
+
+Fechas con fuente propia (no Wikidata):
+| Línea / tramo | Fecha | Fuente | Licencia |
+|---|---|---|---|
+| Saint-Étienne–Lyon: Rive-de-Gier–Givors | 28-6-1830 | Inventaire général du patrimoine culturel, Région Auvergne-Rhône-Alpes, dossier «voie ferrée», https://patrimoine.auvergnerhonealpes.fr/dossier/pdf/1b68ca6d-99e3-40f6-bea9-7b1ffa555d2d/voie-ferree.pdf («la section Rive-de-Gier - Givors est achevée le 28 juin 1830, Givors - Lyon Perrache le 3 avril 1832, Saint-Etienne - Rive-de-Gier le 1er octobre ; la voie est complètement terminée le 15 décembre 1832»; leído vía buscador) | dato (hecho) citado |
+| Saint-Étienne–Lyon: Givors–Lyon-Perrache | 3-4-1832 | ídem | ídem |
+| Saint-Étienne–Lyon: Saint-Étienne–Rive-de-Gier | 1-10-1832 | ídem (en.wikipedia da la apertura completa el 4-4-1833) | ídem |
+| LGV Sud-Est: Saint-Florentin–Sathonay | 22-9-1981 (servicio 27-9-1981) | Fern-Express 2/2015 «TGV», https://www.fern-express.de/wp/wp-content/uploads/2015/07/Heft-II-2015_FE_TGV_01.pdf; en.wikipedia «LGV Sud-Est» | dato citado |
+| LGV Sud-Est: Combs-la-Ville/Lieusaint–Saint-Florentin | 25-9-1983 (línea completa) | ídem (117 km; trazado: 121 km) | dato citado |
+| Túnel Seikan | 13-3-1988 | Wikidata Q99250 P1619 (resuelve el hueco de §6) | CC0 |
+
+Trazado de la LGV: relación OSM 270176 (P402 de Wikidata Q585219), cortada en el punto de la LGV más cercano a la estación de
+Saint-Florentin (a 3,0 km). Tsárskoye Seló: Wikidata Q148083 (1837; terminales Vítebsk Q1238406 y Pávlovsk Q4341790), 26 km.
+F. C. Oeste: Wikidata Q4985551 (1857); se dibuja Once–Floresta del Sarmiento (7 km); el tramo desde la estación del Parque (hoy
+Teatro Colón) desapareció. Valparaíso–Santiago: Q5860760 (14-9-1863), 185 km por Quillota y Llay-Llay (oficial ~187 km).
+Ferrocarril Mexicano: Q6825977 (1873), por Otumba, Apizaco y Orizaba; las Cumbres de Maltrata (Esperanza–Boca del Monte,
+~16 km) no tienen vía en OSM y quedan en blanco. Ramal Mendoza–Eugenio Bustos: Q28503212 (1923); su relación OSM 1687625 está
+borrada (HTTP 410) → camino más corto (152 km) entre Estación Mendoza (Q18417796) y Estación Eugenio Bustos (Q131294314).
+
+**No se dibujan (hueco, en el panel)**:
+- Líneas con un solo año en Wikidata para décadas de obras: París–Burdeos (Q802972, 1840), París–Brest (Q802974, 1840),
+  Moret–Lyon (Q3239712, 1828), Berlín–Breslavia (Q317129), Stuttgart–Ulm (Q314970), Stuttgart–Wurzburgo (Q314958),
+  Ferrocarril de Bagdad (Q639128, 1903), Transmongoliano (Q559037, 1947); y Saint-Étienne–Lyon entero (Q803148, 1830: se usa por tramos).
+- Sin trazado conectado en OSM o fuera del pasillo: Ligne de Sceaux, Berlín–Stettin (Overpass sin respuesta), Adana–Mersin,
+  Serviceton (Australia), Harbin–Suifenhe, Harbin–Manzhouli, Pekín–Kowloon, Transiraní (Q162835, 1938), Gaziemir–Seydiköy
+  (rodeo 1,65×), North Warwickshire y Ebbw Valley (relación OSM borrada).
+- Sin datos: Núremberg–Fürth 1835 (ya no hay vía), París–Saint-Germain 1837 (hoy RER A por otro trazado), Egipto
+  (Alejandría–El Cairo 1856: ni P1619 ni P402), Filipinas, Malasia (solo servicios y metro).
+- Gran Bretaña tras 1851: 40 líneas por línea entera (1835–1894); tramo a tramo sigue siendo imposible sin CAMPOP.
+- Fuentes no accesibles desde el entorno: Wikipedia (HTTP 429 / DNS bloqueado en fr.wikipedia), Overpass principal (sin
+  conexión; se usó el espejo maps.mail.ru, con muchos 504). Las fechas de Saint-Étienne–Lyon y la LGV se leyeron a través del buscador.
+
+Revisión visual (02-11-2026, 24 fotogramas 1835/1846/1860/1900/1950/2026 × ES/EN × 16:9/9:16, `scripts/ferrocarriles/capturar-anios.mjs`):
+leyenda compacta del grupo (solo nombre corto, catálogo `corto`/`corto_en`, en 1–3 columnas, ≈ 5 % del cuadro; fuentes y licencias
+solo en la línea de créditos), capas «abiertas» más gruesas a zoom mundial (`porZoomMundo`) y sin los puntos amarillos de las
+ciudades de hoy (plantilla del atlas): «Añadir las capas» del grupo apaga Estilo → Ciudades.
