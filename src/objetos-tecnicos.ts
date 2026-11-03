@@ -23,6 +23,8 @@ export type ObjetoTecnico = {
   masa?: string;
   masa_en?: string;
   estimado?: boolean;
+  /** Azimut de la Ilustración (grados; por defecto 33). */
+  azimut?: number;
   /** Pie de figura: atribución y avisos («esquemático»), ES / EN. */
   pie: string;
   pie_en: string;
@@ -208,7 +210,7 @@ export const OBJETOS_TECNICOS: Record<string, ObjetoTecnico> = Object.fromEntrie
     pie_en: 'Schematic: the internals are not public. Reference photo: “Latest Tesla Optimus Humanoid Robot”, Steve Jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).',
     sinonimos: ['optimus', 'tesla bot', 'humanoide', 'robot humanoide', 'humanoid robot'], crear: optimus},
   ...ROBOTS_HUMANOIDES,
-} as Record<string, ObjetoTecnico>).map(([k, v]) => [k, {...v, crear: nueva(v.crear)}]));
+} as Record<string, ObjetoTecnico>).map(([k, v]) => [k, {...v, ...(k === 'optimus-gen2' || k in ROBOTS_HUMANOIDES ? {azimut: 213} : {}), crear: nueva(v.crear)}]));
 
 /** Claves del tema «Robots humanoides» de la biblioteca de Objetos. */
 export const HUMANOIDES = new Set(['optimus-gen2', ...Object.keys(ROBOTS_HUMANOIDES)]);

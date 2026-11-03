@@ -480,13 +480,13 @@ export function buildFigure(rec, { width = 1000, height = 500, azimuth = 33, lab
     const id = assemblyOf(prim);
     return reachOf(prim).map(bend.point).map((p) => add3(p, moveOf(id, xOf(prim))));
   });
-  // Tall objects (a humanoid, a vessel, a rocket) get a taller plate, up to 1000 × 750: on a 2:1 plate they filled
+  // Tall objects (a humanoid, a vessel, a rocket) get a taller plate, up to 1000 × 660: on a 2:1 plate they filled
   // under half its height. The aspect is that of the drawing (assembled and apart) seen from this azimuth.
   {
     const flat = [...restPoints, ...apartPoints].map((p) => k.iso(p, { origin: [0, 0], scale: 1, azimuth, elevation: k.ELEVATION }));
     const xs = flat.map(([x]) => x), ys = flat.map(([, y]) => y);
     const aspecto = (Math.max(...ys) - Math.min(...ys)) / Math.max(1e-6, Math.max(...xs) - Math.min(...xs));
-    height = Math.round(Math.min(width * 0.75, Math.max(height, width * aspecto * 0.8)));
+    height = Math.round(Math.min(width * 0.66, Math.max(height, width * aspecto * 0.8)));
   }
   const P0 = k.fitProjection([...restPoints, ...apartPoints], width, height, { pad: 18, azimuth });
   const plinth0 = plinthOf(prims, lo, hi, P0);

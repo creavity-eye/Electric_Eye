@@ -3,10 +3,10 @@
 import {buildFigure} from './figura.mjs';
 import type {GrabacionAnat} from '../ferrocarriles-historicos';
 
-self.onmessage = (e: MessageEvent<{id: number; rec: GrabacionAnat; label: string}>) => {
-  const {id, rec, label} = e.data;
+self.onmessage = (e: MessageEvent<{id: number; rec: GrabacionAnat; label: string; azimuth?: number}>) => {
+  const {id, rec, label, azimuth} = e.data;
   try {
-    (self as unknown as Worker).postMessage({id, figura: buildFigure(rec, {label})});
+    (self as unknown as Worker).postMessage({id, figura: buildFigure(rec, {label, ...(azimuth === undefined ? {} : {azimuth})})});
   } catch (err) {
     (self as unknown as Worker).postMessage({id, error: String(err)});
   }

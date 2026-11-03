@@ -13,6 +13,8 @@ import {idiomaActual} from '../i18n';
 import {CATALOGO_EXACTO, grabarCatalogo, LARGO_REAL, piezaCatalogo} from './catalogo';
 import {NOMBRES_ES} from '../objetos3d';
 import {OBJETOS_TECNICOS} from '../objetos-tecnicos';
+/** Objects drawn facing −y (the humanoids) are seen from the front: the default azimuth shows their back. */
+const azimutDe = (clave: string): {azimuth?: number} => (OBJETOS_TECNICOS[clave]?.azimut === undefined ? {} : {azimuth: OBJETOS_TECNICOS[clave].azimut});
 
 /** Catalogue pieces (not railway) carry this prefix in the list: `cat:tanque`. */
 const CAT = 'cat:';
@@ -54,7 +56,7 @@ const anotar = (clave: string, f: Figure, donde: string) =>
 const figuraDe = (clave: string) => {
   let f = cache.get(clave);
   if (!f) {
-    f = buildFigure(grabar(clave), {label: fichaDe(clave).nombre_en});
+    f = buildFigure(grabar(clave), {label: fichaDe(clave).nombre_en, ...azimutDe(clave)});
     cache.set(clave, f);
     anotar(clave, f, 'main thread');
   }
@@ -111,7 +113,7 @@ export const prepararFiguraExacta = (clave: string): Promise<void> => {
       ko: () => resolver(), // montarFiguraExacta builds it on the page as before
     });
     try {
-      w.postMessage({id, rec, label: fichaDe(clave).nombre_en});
+      w.postMessage({id, rec, label: fichaDe(clave).nombre_en, ...azimutDe(clave)});
     } catch {
       pendientes.delete(id);
       resolver();
