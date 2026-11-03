@@ -497,7 +497,9 @@
     "url": "https://reshare.ukdataservice.ac.uk/852991/",
     "notas": "13 líneas con fecha de apertura completa al día.",
     "notas_en": "13 lines with full opening date.",
-    "subgrupo": "exactas"
+    "subgrupo": "exactas",
+    "corto": "Gran Bretaña: troncales",
+    "corto_en": "Great Britain: trunk lines"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -516,7 +518,9 @@
     "url": "https://reshare.ukdataservice.ac.uk/852991/",
     "notas": "Instantánea: aparece entera en 1851 (lo abierto entre 1825 y 1851). Las de 1861 y 1881 no son de acceso libre.",
     "notas_en": "Snapshot: appears whole in 1851 (opened 1825–1851). The 1861 and 1881 snapshots are not open access.",
-    "subgrupo": "exactas"
+    "subgrupo": "exactas",
+    "corto": "Gran Bretaña: red de 1851",
+    "corto_en": "Great Britain: 1851 network"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -535,7 +539,9 @@
     "url": "https://my.vanderbilt.edu/jeremyatack/data-downloads/",
     "notas": "Año exacto o «en servicio hacia» (tramos de 5 años, el último 1916). Después no hay fuente libre fechada.",
     "notas_en": "Exact year or “in service by” (5-year steps, last one 1916). No free dated source afterwards.",
-    "subgrupo": "exactas"
+    "subgrupo": "exactas",
+    "corto": "EE. UU.",
+    "corto_en": "United States"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -554,7 +560,9 @@
     "url": "https://data.mendeley.com/datasets/h2gzf2pggm/3",
     "notas": "127 tramos con su año de apertura (hoy Polonia, Chequia y Ucrania).",
     "notas_en": "127 sections with their opening year (now Poland, Czechia and Ukraine).",
-    "subgrupo": "exactas"
+    "subgrupo": "exactas",
+    "corto": "Galitzia y Silesia",
+    "corto_en": "Galicia and Silesia"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -574,7 +582,9 @@
     "url": "https://doi.org/10.5683/SP2/UCCFVQ",
     "notas": "1418 grupos de tramos de 284 compañías: año de construcción de cada tramo; los abandonados desaparecen en su año de abandono. LICENCIA NO COMERCIAL (CC BY-NC-SA 4.0): no usar en vídeos con fines comerciales sin permiso de la U. de Toronto; lo derivado se comparte con la misma licencia. Crédito: «Historical Canadian Railroads, U. of Toronto, doi:10.5683/SP2/UCCFVQ, CC BY-NC-SA 4.0»",
     "notas_en": "1418 groups of sections from 284 companies: construction year of each section; abandoned ones disappear in their abandonment year. NON-COMMERCIAL LICENCE (CC BY-NC-SA 4.0): do not use in commercial videos without the University of Toronto's permission; derivatives must be shared under the same licence. Credit: «Historical Canadian Railroads, U. of Toronto, doi:10.5683/SP2/UCCFVQ, CC BY-NC-SA 4.0»",
-    "subgrupo": "exactas"
+    "subgrupo": "exactas",
+    "corto": "Canadá",
+    "corto_en": "Canada"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -583,17 +593,19 @@
       "anio": "anio"
     },
     "id": "ferro-alta-velocidad",
-    "nombre": "Alta velocidad 1964–2000",
-    "nombre_en": "High-speed lines 1964–2000",
+    "nombre": "Alta velocidad 1964–1994",
+    "nombre_en": "High-speed lines 1964–1994",
     "archivo": "data/ferrocarriles/1800-2000/alta-velocidad-1964-2000.geojson",
     "fuente": "MLIT · FFE · Getlink · © OpenStreetMap contributors",
     "fuente_en": "MLIT · FFE · Getlink · © OpenStreetMap contributors",
     "licencia": "ODbL",
     "licencia_en": "ODbL",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "Solo líneas con fecha oficial leída.",
-    "notas_en": "Only lines with an official date that was read.",
-    "subgrupo": "exactas"
+    "notas": "Solo líneas con fecha oficial leída; la LGV Sud-Est en sus dos tramos (1981 y 1983).",
+    "notas_en": "Only lines with an official date read; the LGV Sud-Est in its two sections (1981 and 1983).",
+    "subgrupo": "exactas",
+    "corto": "Alta velocidad",
+    "corto_en": "High-speed"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -612,8 +624,10 @@
     "licencia": "ODbL · CC0",
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "395 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "395 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas": "396 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
+    "notas_en": "396 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines.",
+    "corto": "Japón",
+    "corto_en": "Japan"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -632,8 +646,10 @@
     "licencia": "ODbL · CC0",
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "253 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "253 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas": "254 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
+    "notas_en": "254 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines.",
+    "corto": "Alemania",
+    "corto_en": "Germany"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -644,16 +660,18 @@
       "anio": "anio"
     },
     "id": "ferro-abierta-francia",
-    "nombre": "Francia: líneas 1840–1999",
-    "nombre_en": "France: lines 1840–1999",
+    "nombre": "Francia: líneas 1827–1999",
+    "nombre_en": "France: lines 1827–1999",
     "archivo": "data/ferrocarriles/1800-2000/abiertas-francia.geojson",
     "fuente": "Wikidata · © OpenStreetMap contributors",
     "fuente_en": "Wikidata · © OpenStreetMap contributors",
     "licencia": "ODbL · CC0",
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "88 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "88 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas": "97 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual; Saint-Étienne–Lyon en 3 tramos con su año (1830–1832). No enseña líneas cerradas.",
+    "notas_en": "97 lines. Year of the whole line (its first section) on its current route; Saint-Étienne–Lyon in 3 sections with their year (1830–1832). Closed lines are not shown.",
+    "corto": "Francia",
+    "corto_en": "France"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -673,7 +691,9 @@
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
     "notas": "150 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "150 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas_en": "150 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines.",
+    "corto": "Italia",
+    "corto_en": "Italy"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -693,7 +713,9 @@
     "licencia_en": "ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
     "notas": "22 líneas. Año de la línea entera (su primer tramo) sobre su trazado actual: no enseña la apertura por etapas ni las líneas cerradas.",
-    "notas_en": "22 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines."
+    "notas_en": "22 lines. Year of the whole line (its first section) on today's route: no staged openings, no closed lines.",
+    "corto": "España",
+    "corto_en": "Spain"
   },
   {
     "grupo": "ferrocarriles-1800-2000",
@@ -704,16 +726,18 @@
       "anio": "anio"
     },
     "id": "ferro-abierta-mundo",
-    "nombre": "Rusia y Transiberiano por tramos, India, Argentina, Brasil, Chile y Sudáfrica: líneas 1851–1994",
-    "nombre_en": "Russia and the Trans-Siberian by section, India, Argentina, Brazil, Chile and South Africa: lines 1851–1994",
+    "nombre": "Resto del mundo por línea (Reino Unido, China, Australia, Turquía, Rusia…): 1835–1997",
+    "nombre_en": "Rest of the world by line (UK, China, Australia, Turkey, Russia…): 1835–1997",
     "archivo": "data/ferrocarriles/1800-2000/abiertas-mundo.geojson",
-    "fuente": "Wikipedia en ruso · Wikidata · © OpenStreetMap contributors",
-    "fuente_en": "Russian Wikipedia · Wikidata · © OpenStreetMap contributors",
+    "fuente": "Wikidata · Wikipedia en ruso · © OpenStreetMap contributors",
+    "fuente_en": "Wikidata · Russian Wikipedia · © OpenStreetMap contributors",
     "licencia": "CC BY-SA 4.0 · ODbL · CC0",
     "licencia_en": "CC BY-SA 4.0 · ODbL · CC0",
     "url": "https://www.openstreetmap.org/copyright",
-    "notas": "29 líneas (solo las que Wikidata enlaza a OSM; muy incompleto), año de la línea entera (su primer tramo) sobre su trazado actual; y el Transiberiano en 12 tramos, cada uno con su año de apertura (tabla de Wikipedia en ruso). No enseña las líneas cerradas.",
-    "notas_en": "29 lines (only those Wikidata links to OSM; very incomplete), year of the whole line (its first section) on today's route; plus the Trans-Siberian in 12 sections, each with its opening year (Russian Wikipedia table). Closed lines are not shown."
+    "notas": "141 líneas (Reino Unido 40, Turquía 20, China 20, Australia 15, Brasil 11, India 6, Argentina 6, Tailandia 6, Chile 5, Rusia 4, Birmania 2, Irán 2, México 1, Vietnam 1, Indonesia 1, Sudáfrica 1) más el Transiberiano en 12 tramos. Casi todas: año de la línea entera (su primer tramo) sobre su trazado actual; las pioneras (Tsárskoye Seló, F. C. Oeste, Valparaíso–Santiago) y el Transiberiano, por tramo. Muy incompleto: solo lo que Wikidata fecha y OSM traza. No enseña líneas cerradas.",
+    "notas_en": "141 lines (United Kingdom 40, Turkey 20, China 20, Australia 15, Brazil 11, India 6, Argentina 6, Thailand 6, Chile 5, Russia 4, Myanmar 2, Iran 2, Mexico 1, Vietnam 1, Indonesia 1, South Africa 1) plus the Trans-Siberian in 12 sections. Mostly: year of the whole line (its first section) on its current route; pioneer lines (Tsarskoye Selo, Buenos Aires Western, Valparaíso–Santiago) and the Trans-Siberian by section. Very incomplete: only what Wikidata dates and OSM maps. Closed lines are not shown.",
+    "corto": "Resto del mundo",
+    "corto_en": "Rest of the world"
   },
   {
     "grupo": "internet-1850-2026",
