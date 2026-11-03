@@ -32,9 +32,10 @@ for (const t of ['Estilo: videojuego', 'estilo: Videojuego (estrategia)', 'Estil
 const proyecto = leer('src/proyecto.ts'), estilos = leer('src/estilos.ts'), mcp = leer('servidor/mcp.mjs');
 ok(/EstiloId =[^;]*'videojuego'/.test(proyecto), 'EstiloId sin videojuego');
 ok(/videojuego: \{globo: false, relieve: true, terreno3d: true/.test(proyecto), 'OPCIONES_DE_ESTILO.videojuego sin relieve 3D');
-ok(/videojuego: 'Videojuego/.test(estilos) && /\n  videojuego: \{\n    espacio:/.test(estilos), 'estilos.ts sin nombre o paleta de videojuego');
+const catEst = leer('servidor/catalogo-estilos.mjs');
+ok(/id: 'videojuego', es: 'Videojuego/.test(catEst) && /\n  videojuego: \{\n    espacio:/.test(estilos), 'catálogo de estilos o estilos.ts sin nombre o paleta de videojuego');
 ok(/RAMPA_VIDEOJUEGO/.test(estilos) && /id === 'videojuego' \? RAMPA_VIDEOJUEGO/.test(estilos), 'estilos.ts sin rampa de juego');
-ok((mcp.match(/'grabado', 'videojuego'\]/g) ?? []).length === 3, 'servidor/mcp.mjs: falta videojuego en alguna lista de estilos');
+ok((mcp.match(/z\.enum\((IDS_ESTILO|ESTILOS)\)/g) ?? []).length === 3 && /import \{IDS_ESTILO\} from '\.\/catalogo-estilos\.mjs'/.test(mcp), 'servidor/mcp.mjs: alguna lista de estilos no sale del catálogo único');
 ok(/«videojuego»/.test(leer('servidor/chat.mjs')), 'el chat no ofrece el estilo videojuego');
 
 // 4. Acabado 3D: tabla con los dos acabados distintos y las piezas del mapa reciben el del estilo.
