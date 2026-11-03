@@ -381,7 +381,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     url_fuente: 'https://bostondynamics.com/blog/electric-new-atlas/', ...sinFoto('Boston Dynamics'),
     sinonimos: ['atlas', 'boston dynamics', 'humanoide', 'robot humanoide', 'humanoid robot'],
     crear: humanoide({H: 1.5, cabeza: 'atlas', torso: 'compacto', caderaZ: 0.47, brazo: 0.035, manos: 'tres', grosor: 1.28, hombroX: 0.13, caderaX: 0.064, pecho: 0.075, cabezaAlto: 0.13,
-      c: {carcasa: '#8F959B', segunda: '#34373B', junta: '#5D6268', visor: '#101214', acento: '#F4F1E6', rugCarcasa: 0.5}})},
+      c: {carcasa: '#6B7177', segunda: '#2E3134', junta: '#5D6268', visor: '#101214', acento: '#F4F1E6', rugCarcasa: 0.5}})},
   'figure-02': {nombre: 'Robot humanoide Figure 02', nombre_en: 'Figure 02 humanoid robot', tipo: 'tecnico', pais: 'USA',
     fabricante: 'Figure AI', masa: '70 kg', masa_en: '70 kg',
     metros: [0.55, 0.3, 1.68],
