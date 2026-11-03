@@ -86,6 +86,31 @@ const repartir = (n, k) => {
 };
 
 /**
+ * Lo que un paso puede estrenar, uno por plano (regla 26 de docs/APRENDIZAJES.md: cada plano estrena al menos un
+ * protagonista): el título, cada rótulo, la cartela, el aviso, la frase de cierre, la llamada y sus piezas (entran juntas
+ * con el primer plano). Un paso vacío cuenta 1 (su plano lo abre el corte).
+ */
+export const estrenosDePaso = (paso) => Math.max(1, (paso.titulo ? 1 : 0) + Math.min((paso.rotulos ?? []).length, TOPES.rotulosPorPaso) +
+  (paso.cartela ? 1 : 0) + (paso.aviso ? 1 : 0) + (paso.cierre ? 1 : 0) + (paso.cta ? 1 : 0) + ((paso.piezas ?? []).length ? 1 : 0));
+
+/**
+ * Reparto de los planos de un bloque entre sus pasos sin dejar planos sin estreno: ningún paso recibe más planos que
+ * cosas que estrenar; lo que sobra va a los pasos que aún tienen estrenos y, si no queda ninguno, el bloque monta menos
+ * planos (más largos: planos-cine los parte con cortes de ritmo, que siguen al mismo sujeto).
+ */
+const repartirConEstreno = (n, lista) => {
+  const r = repartir(n, lista.length);
+  const tope = lista.map(estrenosDePaso);
+  let sobra = 0;
+  r.forEach((x, i) => { if (x > tope[i]) { sobra += x - tope[i]; r[i] = tope[i]; } });
+  for (let i = 0; sobra > 0 && i < 4 * lista.length; i++) {
+    const j = i % lista.length;
+    if (r[j] < tope[j]) { r[j]++; sobra--; }
+  }
+  return r;
+};
+
+/**
  * Monta el reel. guion: {duracion (90), titulo?, pasos: {gancho, contexto, desarrollo, giro, consecuencia, cierre}}.
  * Cada bloque es un paso o una lista de pasos; un paso: {lugar | sujeto | centro, plano? (tipo de cine), titulo?,
  * subtitulo?, rotulos?: [{texto, lugar | en}], cartela?: {texto, fuente, lugar?}, aviso?: {texto, fuente}, cierre?, cta?,
@@ -117,7 +142,7 @@ export const plantillaReel = (guion = {}) => {
         lista = [{}];
       }
     }
-    const reparto = repartir(b.planos.length, lista.length);
+    const reparto = repartirConEstreno(b.planos.length, lista);
     const nPlanos = reparto.reduce((a, x) => a + x, 0);
     const dPlano = (b.hasta - b.desde) / nPlanos;
     if (dPlano < 2.5 - 1e-6) {
@@ -149,6 +174,9 @@ export const plantillaReel = (guion = {}) => {
       // Textos del paso. Los de pantalla (título, cartela, aviso, cierre) viven en un plano y no cruzan el corte; los
       // rótulos del mapa nombran un lugar y siguen todo el paso.
       const p0 = planosPaso[0], p1 = planosPaso[1] ?? planosPaso[0];
+      // El primer plano ya lo estrena el título, la frase de cierre o las piezas del paso (entran con el paso): la cartela y
+      // el aviso van a los planos siguientes (regla 26: cada plano estrena algo).
+      const abreP0 = !!(paso.titulo || paso.cierre || (paso.piezas ?? []).length);
       const enPlano = (pl, retraso, e, tipoLectura) => {
         const desde = r2(pl.desde + retraso);
         const fin = pl.desde + pl.duracion;
@@ -175,8 +203,19 @@ export const plantillaReel = (guion = {}) => {
       if ((paso.rotulos ?? []).length > TOPES.rotulosPorPaso) {
         avisos.push(`Paso ${iPaso + 1} de «${b.nombre}» con ${paso.rotulos.length} rótulos: ${TOPES.rotulosPorPaso} como mucho (§4).`);
       }
-      rotulos.forEach((r, i) => {
-        const desde = r2(p0.desde + 0.3 + 0.3 * i);
+      // Cada rótulo estrena un plano del paso que aún no estrena nada (regla 26); los que sobran, escalonados en el primero.
+      const ocupados = new Set([...(abreP0 ? [0] : []),
+        ...(paso.cartela ? [abreP0 && planosPaso.length > 1 ? 1 : 0] : []),
+        ...(paso.aviso ? [(paso.cartela || abreP0) && planosPaso.length > 1 ? planosPaso.length - 1 : 0] : []),
+        ...(paso.cta ? [planosPaso.length - 1] : [])]);
+      const libres = planosPaso.map((_, k) => k).filter((k) => !ocupados.has(k));
+      const enCuantos = new Map();
+      rotulos.forEach((r) => {
+        const k = libres.length ? libres.shift() : 0;
+        const pr = planosPaso[k];
+        const j = enCuantos.get(k) ?? 0;
+        enCuantos.set(k, j + 1);
+        const desde = r2(pr.desde + 0.3 + 0.3 * j);
         const quiere = duracionPropuesta('rotulo', r.texto);
         // Un rótulo dura lo que se lee y, si el paso sigue, hasta el final del paso sin pasar del máximo del rótulo.
         const hasta = r2(Math.min(finPaso, Math.max(desde + quiere, Math.min(finPaso, desde + 4 + 2 * FUNDIDO_LECTURA))));
@@ -192,7 +231,7 @@ export const plantillaReel = (guion = {}) => {
         // Con título en el primer plano y más de un plano, la cartela va al segundo (una idea por plano). Una cartela con
         // cifra («≈ 20 % del petróleo mundial») es una cifra de pantalla (caja de cartela, §4 de ESPEC) con la fuente corta
         // entre paréntesis; sin cifra, un rótulo del mapa.
-        const pl = paso.titulo && planosPaso.length > 1 ? p1 : p0;
+        const pl = abreP0 && planosPaso.length > 1 ? p1 : p0;
         const texto = conFuente(paso.cartela, 'Cartela');
         const m = texto.match(/^(≈\s*|~\s*|\+\s*)?(\d[\d\s.]*(?:,\d+)?)\s*(%|km²|km|millones|mil)?\s*(.*)$/);
         const corta = paso.cartela.fuente ? ` (${paso.cartela.fuente.replace(/,.*$/, '').trim()})` : '';
@@ -208,7 +247,7 @@ export const plantillaReel = (guion = {}) => {
         }
       }
       if (paso.aviso) {
-        const pl = paso.cartela && planosPaso.length > 1 ? planosPaso.at(-1) : p0;
+        const pl = (paso.cartela || abreP0) && planosPaso.length > 1 ? planosPaso.at(-1) : p0;
         elementos.push(enPlano(pl, 0.2, {tipo: 'titulo', texto: conFuente(paso.aviso, 'Aviso'), lectura: deTitulo ? 'aviso' : 'subtitulo'},
           deTitulo ? 'aviso' : 'subtitulo'));
       }

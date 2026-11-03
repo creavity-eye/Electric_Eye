@@ -103,6 +103,9 @@ const pasos = [
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).
   ['Grabación de Objetos: duración, fotogramas y llenado', 'node', ['scripts/prueba-grabacion-objetos.mjs', String(PUERTO_BASE + 30)]],
   ['Cámara de cine y reglas del reel', 'node', ['scripts/prueba-planos-cine.mjs']],
+  // Reel de 90 s (QA 03-11, reglas 25 y 26): Taiwán, Irán, Ucrania, Taiwán en inglés y uno con menos pasos que planos;
+  // ningún rótulo cruza a un plano donde su punto queda fuera del cuadro o desenfocado y ningún plano queda sin estreno.
+  ['Reel de 90 s: cruces de plano y estrenos', 'node', ['scripts/prueba-reel-90.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],

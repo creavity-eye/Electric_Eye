@@ -48,9 +48,11 @@ const piezas = (base, tramos) => tramos.flatMap((t) => (t.piezas ?? []).map((x) 
 /** Punto de una pieza (para centrar el plano en lo que estrena). */
 const puntoDe = (e) => e.en ?? e.centro ?? (e.puntos ? e.puntos[Math.floor(e.puntos.length / 2)] : null);
 
-let fallos = 0;
-for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) {
-  const g = GUIONES[clave];
+/**
+ * Monta un reel de 90 s con un guion (formato de scripts/reel-maestro/guiones.mjs) y lo revisa. Lo usan este script y la
+ * prueba scripts/prueba-reel-90.mjs. Devuelve {p, r, notas, avisos, revision}.
+ */
+export const montarReel = async (g) => {
   const base = JSON.parse(readFileSync(join(RAIZ, `public/escenarios/${g.base}.9x16.json`), 'utf8'));
   const r = plantillaReel(g);
   // El sujeto del plano es lo que estrena: sus piezas y rótulos. Si hay, el plano se centra en ellos (§7.1).
@@ -98,17 +100,37 @@ for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) 
   }
   const lect = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
   p.elementos = lect.elementos;
+  // Cortar un cruce inseguro (regla 25) cambia lo que sigue en cuadro en el plano siguiente: la zona resaltada vuelve a
+  // ser el sujeto y se reencuadra (regla 12), como corregirVidas del conector; con la cámara nueva, otra pasada de lectura.
+  if (cine?.acercarRegiones && lect.cambios.some((c) => c.cruce)) {
+    const camara = structuredClone(p.camara);
+    if (cine.acercarRegiones({...p, camara}, puntoPais)) {
+      p.camara = camara;
+      const l2 = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)});
+      p.elementos = l2.elementos;
+      lect.cambios.push(...l2.cambios);
+    }
+  }
   for (const c of vidas.cambios) notas.push(`vida: «${c.nombre}» ${c.antes.join('–')} → ${c.despues.map((x) => x.join('–')).join(', ')}`);
   for (const c of lect.cambios) notas.push(`lectura: «${c.texto}» ${c.antes.join('–')} → ${c.despues.join('–')}`);
   const revision = revisarProyecto(p);
-  const f = join(SALIDA, `${clave}.9x16.json`);
-  writeFileSync(f, `${JSON.stringify(p, null, 1)}\n`);
-  console.log(`\n== ${g.nombre}: ${r.planos.length} planos, ${p.camara.length} tomas, ${r.elementos.length} textos → ${f}`);
-  for (const x of r.guion) console.log(`  ${x}`);
-  if (r.avisos.length || r.revision.length) console.log(`  plantilla: ${[...r.avisos, ...r.revision].join('\n  ')}`);
-  if (notas.length) console.log(`  notas: ${notas.length}\n    ${notas.filter((x) => /^(vida|lectura):/.test(x)).join('\n    ')}`);
-  if (c.avisos.length) console.log(`  avisos al completar: ${c.avisos.join(' | ')}`);
-  console.log(revision.length ? `  REVISIÓN (${revision.length}):\n    ${revision.join('\n    ')}` : '  revisión: sin fallos');
-  fallos += revision.length;
+  return {p, r, notas, avisos: c.avisos, revision};
+};
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let fallos = 0;
+  for (const clave of process.argv[2] ? [process.argv[2]] : Object.keys(GUIONES)) {
+    const g = GUIONES[clave];
+    const {p, r, notas, avisos, revision} = await montarReel(g);
+    const f = join(SALIDA, `${clave}.9x16.json`);
+    writeFileSync(f, `${JSON.stringify(p, null, 1)}\n`);
+    console.log(`\n== ${g.nombre}: ${r.planos.length} planos, ${p.camara.length} tomas, ${r.elementos.length} textos → ${f}`);
+    for (const x of r.guion) console.log(`  ${x}`);
+    if (r.avisos.length || r.revision.length) console.log(`  plantilla: ${[...r.avisos, ...r.revision].join('\n  ')}`);
+    if (notas.length) console.log(`  notas: ${notas.length}\n    ${notas.filter((x) => /^(vida|lectura):/.test(x)).join('\n    ')}`);
+    if (avisos.length) console.log(`  avisos al completar: ${avisos.join(' | ')}`);
+    console.log(revision.length ? `  REVISIÓN (${revision.length}):\n    ${revision.join('\n    ')}` : '  revisión: sin fallos');
+    fallos += revision.length;
+  }
+  process.exit(fallos ? 1 : 0);
 }
-process.exit(fallos ? 1 : 0);
