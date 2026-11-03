@@ -33,6 +33,7 @@ import {aplicarLugar, buscarBatalla, formacionEjercito, leerBatallas, montarBata
 import {mensajesEnIngles} from './mensajes-en.mjs';
 import {cadenaAProyecto, ETAPAS, fuentesDe, validarCadena, VEHICULOS} from './cadenas.mjs';
 import {IDS_ESTILO} from './catalogo-estilos.mjs';
+import {coleccion as coleccionDatos, COLECCIONES, pedidoDeCapa, resumenPedido} from './capas-datos.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
   planosDe, repartir, rotuloDe, sitioLider, vistaAprox} from './direccion.mjs';
@@ -1793,6 +1794,67 @@ servidor.registerTool('anadir_capa', {
   return r;
 });
 
+
+// ── Capas de datos (servidor/capas-datos.mjs): una colección entera de un golpe, con su año ──────────────────────────────
+/**
+ * Pone (o quita) en `p` una colección de «Capas de datos» — todas las capas de su grupo del catálogo, visibles desde el
+ * segundo 0 (el año es lo que las revela) — y fija su año (`anioFerro`, `anioInternet`), fijo o avanzando en el vídeo.
+ * Igual que el botón «Añadir» de la barra izquierda del editor. Pura (no toca el editor): la prueba la llama sin puente.
+ */
+export const aplicarColeccion = async (p, {coleccion: id, anio, fin, quitar = false}) => {
+  const col = coleccionDatos(id);
+  if (!col) throw new Error(`No hay colección «${id}». Hay: ${COLECCIONES.map((c) => c.id).join(', ')}.`);
+  const cat = catalogoCapas();
+  const ids = col.grupo ? cat.filter((c) => c.grupo === col.grupo).map((c) => c.id) : (col.capas ?? []);
+  if (quitar) {
+    const fuera = p.elementos.filter((e) => e.tipo === 'capa' && ids.includes(e.capa));
+    p.elementos = p.elementos.filter((e) => !(e.tipo === 'capa' && ids.includes(e.capa)));
+    for (const e of fuera) if (e.credito && !p.elementos.some((x) => x.tipo === 'capa' && x.credito === e.credito))
+      p.fuente = String(p.fuente ?? '').split(' · ').filter((x) => x.trim() && x.trim() !== e.credito).join(' · ');
+    if (col.campo) delete p[col.campo];
+    return {coleccion: col.id, quitadas: fuera.map((e) => e.capa)};
+  }
+  const en = p.opciones?.idioma === 'en';
+  const faltan = ids.filter((c) => !p.elementos.some((e) => e.tipo === 'capa' && e.capa === c));
+  const ctx = {p, avisos: [], creditos: [], notas: []};
+  for (const c of faltan) {
+    const e = cat.find((x) => x.id === c);
+    const extra = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}} : {};
+    p.elementos.push(await completar({tipo: 'capa', capa: c, nombre: en ? e.nombre_en ?? e.nombre : e.nombre, desde: 0, revela: 0, fundido: 0, ...extra}, ctx));
+  }
+  anadirCreditos(p, ctx.creditos);
+  let r = {coleccion: col.id, anadidas: faltan, total: ids.length};
+  if (col.campo) {
+    const dentro = (a) => Math.min(col.max, Math.max(col.min, Math.round(a)));
+    const a0 = dentro(anio ?? p[col.campo]?.anio ?? col.anioInicial ?? col.max);
+    p[col.campo] = fin != null ? {anio: a0, fin: dentro(fin), t0: 0, t1: p.duracion} : {anio: a0};
+    r = {...r, anio: a0, ...(fin != null ? {fin: dentro(fin)} : {})};
+    // Los puntos de las ciudades de hoy se confundían con estaciones en un mapa de 1900 (como «Añadir las capas» del editor).
+    if (col.id === 'ferrocarriles' && p.opciones) p.opciones.ciudades = false;
+  }
+  return {...r, avisos: ctx.avisos};
+};
+
+servidor.registerTool('anadir_capas_de_datos', {
+  title: 'Añadir capas de datos (colección con año)', description: 'Pone en la pieza una colección entera de «Capas de datos» de un ' +
+    'golpe, como el botón «Añadir» de la barra izquierda del editor: ferrocarriles (12 capas, 1800–2000: GB, EE. UU., Canadá, ' +
+    'Europa, Japón, Transiberiano…), internet (telégrafo, ARPANET y fibra submarina 1850–2026) o rutas-comerciales (rutas ' +
+    'marítimas con flechas). anio = solo lo que estaba en servicio ese año; fin = el año avanza de anio a fin a lo largo del ' +
+    'vídeo. También acepta el pedido en palabras («añade los ferrocarriles de 1900», «railways 1870 to 1914»). quitar: true la ' +
+    'quita. Para capas sueltas o filtros, anadir_capa.',
+  inputSchema: {coleccion: z.enum(COLECCIONES.map((c) => c.id)).optional(), pedido: z.string().optional(),
+    anio: z.number().int().optional(), fin: z.number().int().optional(), quitar: z.boolean().optional()},
+}, async ({coleccion: id, pedido, anio, fin, quitar}) => {
+  const leido = pedido ? pedidoDeCapa(/^(?:anade|añade|add|quita|remove)\b/i.test(pedido) ? pedido : `añade ${pedido}`) : null;
+  const args = {coleccion: id ?? leido?.coleccion, anio: anio ?? leido?.anio, fin: fin ?? leido?.fin, quitar: quitar ?? leido?.accion === 'quitar'};
+  if (!args.coleccion) throw new Error(`No reconozco la colección en «${pedido ?? ''}». Hay: ${COLECCIONES.map((c) => c.id).join(', ')}.`);
+  const p = await proyectoActual();
+  const r = await aplicarColeccion(p, args);
+  await cargar(p);
+  const n = r.quitadas ? r.quitadas.length : r.total;
+  return texto({...r, hecho: resumenPedido({accion: r.quitadas ? 'quitar' : 'anadir', coleccion: r.coleccion, anio: r.anio, fin: r.fin}, n,
+    p.opciones?.idioma === 'en' ? 'en' : 'es').replace(/\*\*/g, ''), fuente: p.fuente});
+});
 
 // ── Rutas e infraestructura: zonas del mundo, cables submarinos, oleoductos, gasoductos y estrechos ─────────────────────
 /** Zonas marítimas y regiones de uso común, como caja [oeste, sur, este, norte] (para filtro.caja o la palabra «zona»). */

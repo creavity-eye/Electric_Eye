@@ -22,7 +22,9 @@ import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fi
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
-import {iniciarChat, verPestaña} from './chat';
+import {fijarAtajoChat, iniciarChat, verPestaña} from './chat';
+import {aplicarPedido, pintarCapasDatos, refrescar as refrescarCapasDatos, señalar as señalarCapasDatos, type CtxCapasDatos} from './capas-datos';
+import {pedidoDeCapa, resumenPedido} from '../servidor/capas-datos.mjs';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
@@ -591,6 +593,7 @@ const sincronizarRutas = () => $('b-rutas')?.classList.toggle('activo', p.elemen
 
 function renderLista() {
   sincronizarRutas();
+  refrescarCapasDatos();
   const ul = $('lista');
   ul.innerHTML = '';
   if (p.elementos.length === 0) {
@@ -1768,6 +1771,32 @@ $<HTMLInputElement>('f-preset').addEventListener('change', async (e) => {
 });
 
 // Panel «Capa histórica» (src/capa-historica.ts): se repinta con las opciones y al mover el cabezal entre planos.
+// Panel «Capas de datos» (src/capas-datos.ts): arriba en la barra izquierda; también lo usa el atajo del chat.
+const ctxCapasDatos: CtxCapasDatos = {
+  proyecto: () => p, tiempo: () => t, cambio, añadir: (c, extra) => añadirCapa(c, extra), quitar: (id) => quitarCapa(id),
+  abrirCatalogo: () => usarHerramienta('capas'), ajustarFps: (s) => ajustarFps(s),
+  sinCiudades: () => {
+    if (!p.opciones.ciudades) return;
+    p.opciones.ciudades = false;
+    recargarEstilo();
+  },
+};
+const renderCapasDatos = () => pintarCapasDatos($('capas-datos'), ctxCapasDatos, idiomaActual());
+window.addEventListener('ee-idioma', () => renderCapasDatos());
+// «Capa histórica» enlaza con «Capas de datos»: un solo sitio para las redes con año, sin dos paneles que se confundan.
+$('ir-capas-datos').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  señalarCapasDatos();
+  $('cd-buscar')?.focus();
+});
+// Chat: «añade los ferrocarriles de 1900», «show railways in 1870», «quita los trenes» se hacen aquí mismo, sin llamar a Claude.
+fijarAtajoChat(async (mensaje) => {
+  const ped = pedidoDeCapa(mensaje);
+  if (!ped) return null;
+  const n = await aplicarPedido(ped, ctxCapasDatos, idiomaActual());
+  señalarCapasDatos();
+  return resumenPedido(ped, n, idiomaActual());
+});
 function renderCapaHistorica() {
   pintarPanelCapa($('capa-historica'), {proyecto: () => p, tiempo: () => t, cambio, avisar,
     precargar: () => void Promise.all([precargarEpocas(p), precargarCapaHistorica(p)]).then(() => { aplicar(false); sincronizarEpoca(); })},
@@ -2355,9 +2384,17 @@ function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} 
   return p.estilo === 'atlas' && map.getPitch() < 1 && zoom >= 3 ? {pitch: INCLINACION_POR_DEFECTO} : {};
 }
 
+/** «Sin título» / «Untitled» es el nombre por defecto, no uno elegido: se enseña en el idioma de la interfaz. */
+const SIN_TITULO = new Set(['Sin título', 'Untitled', '']);
+const nombreVisible = (n: string) => (SIN_TITULO.has(n.trim()) ? (enIngles() ? 'Untitled' : 'Sin título') : n);
+window.addEventListener('ee-idioma', () => {
+  $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
+  $('nombre').title = nombreVisible(p.nombre);
+});
+
 function sincronizarCabecera() {
-  $<HTMLInputElement>('nombre').value = p.nombre;
-  $('nombre').title = p.nombre; // el campo puede ir recortado con «…»: el nombre entero, al pasar el ratón
+  $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
+  $('nombre').title = nombreVisible(p.nombre); // el campo puede ir recortado con «…»: el nombre entero, al pasar el ratón
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);
@@ -2518,7 +2555,7 @@ async function abrirTrabajos() {
     for (const tr of ts) {
       const fila = el('button', {className: 'trabajo' + (tr.id === p.id ? ' actual' : '')});
       fila.append(
-        el('strong', {textContent: tr.nombre || 'Sin título'}),
+        el('strong', {textContent: nombreVisible(tr.nombre ?? '')}),
         el('span', {textContent: `${tr.alto > tr.ancho ? 'Reel 9:16' : '16:9'} · ${tr.duracion} s · ${tr.elementos} elementos`}),
         el('time', {textContent: fechaHora(tr.actualizado), title: `Creado: ${fechaHora(tr.creado)}\nCarpeta: ${tr.carpeta}`}),
       );
@@ -2732,6 +2769,7 @@ sincronizarCabecera();
 renderEstilos();
 renderOpciones();
 renderHerramientas();
+renderCapasDatos();
 renderLista();
 renderInspector();
 ajustarMarco();
