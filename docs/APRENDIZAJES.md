@@ -626,3 +626,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   ancho; si no cabe, debajo): `globoArriba` en src/overlay.ts. Hojas: docs/img/videojuego-carga-qa*.jpg.
 - El chat no lleva listas escritas a mano de cosas del catálogo: los estilos salen de servidor/catalogo-estilos.mjs
   (prueba-chat-estilos en la puerta). Los textos de la pastilla de render siguen el idioma (prueba-idioma).
+
+## Encuadre de Objetos por la caja, no por la esfera (robots humanoides, 03-11)
+- Síntoma: un objeto esbelto (Optimus, 1,73 × 0,6 × 0,3 m) ocupaba ~30–60 % del alto en la vista 3D: la distancia salía
+  del radio de la esfera que envuelve la caja, con un margen fijo de 1,55.
+- Arreglo general (src/objetos3d.ts): la distancia se ajusta a las 8 esquinas de la caja vistas desde la elevación actual
+  en 8 rumbos (girar nunca corta) para llenar ~90 % de la franja libre; al despiezar, la cámara se aleja hasta la caja
+  despiezada y vuelve al montar, respetando el zoom del usuario. La grabación ya tenía su propio ajuste por vértices.
+- Piezas parecidas (humanoides): un esqueleto paramétrico con conjuntos fijos (src/robots-humanoides.ts) y, por pieza,
+  solo lo que la distingue; cifras del fabricante o marcadas «estimado» en la ficha (Fabricante, Peso).
