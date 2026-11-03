@@ -54,7 +54,7 @@ try {
   // Receta de la plantilla «starship»: despegue en primer plano con la cámara de seguimiento; Max-Q en mapa; separación,
   // regreso del propulsor (el plano 7 del caso real) y reingreso de cerca; un corte al Caribe para la órbita.
   await llamar('planos_de_camara', {planos: [
-    {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 0, duracion: 7, zoom: 12.3, inclinacion: 62, rumbo: -35},
+    {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 0, duracion: 7, zoom: 12.3, inclinacion: 56, rumbo: -20},
     {tipo: 'establecer', centro: [-76.75, 8.5], zoom: 8.2, desde: 7, duracion: 6},
     {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 13, duracion: 6, zoom: 11.9, inclinacion: 60, rumbo: 40},
     {tipo: 'seguir_vehiculo', objetivo: 'propulsor', desde: 19, duracion: 6, zoom: 11.8, inclinacion: 58, rumbo: 70},

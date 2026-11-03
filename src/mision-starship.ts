@@ -1278,6 +1278,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const q = new THREE.Quaternion();
   const q2 = new THREE.Quaternion();
   const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -0.8);
+  // La nave, con su escudo de losetas (−y del modelo) de espaldas a la torre (que queda al oeste, −x): en la plataforma
+  // el brazo de la nave se conecta por el lado de acero (sotavento), como en Starbase (fotos de SpaceX). Desde la cámara
+  // se ve el contraste de media nave negra y media de acero.
+  const alabeoNave = new THREE.Quaternion().setFromAxisAngle(Z, Math.PI / 2);
   const v3 = new THREE.Vector3();
   const vA = new THREE.Vector3();
   const vB = new THREE.Vector3();
@@ -1365,13 +1369,13 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       booster.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeo);
       booster.scale.setScalar(kN);
       nave.position.copy(pN).addScaledVector(dir, ALTO_SUPER_HEAVY * kN);
-      nave.quaternion.copy(booster.quaternion);
+      nave.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeoNave);
       if (!sep && T > 230) booster.visible = nave.visible = false;
       else booster.visible = true;
     } else {
       nave.position.copy(posNave(T, mesa, extra, offNave, v3));
       // Actitud de la nave: prógrada; en el reingreso, de panza (ángulo de ataque ~70°); giro final y vuelco.
-      if (T < T_REINGRESO - 40) nave.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeo);
+      if (T < T_REINGRESO - 40) nave.quaternion.copy(q.setFromUnitVectors(Z, dir)).multiply(alabeoNave);
       else {
         const gamma = Math.asin(THREE.MathUtils.clamp(-dir.z, -1, 1)); // bajo la horizontal
         const aoa = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(52, 90, suave(3450, 3800, T)));
@@ -1382,7 +1386,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const panza = rumboH.clone().multiplyScalar(Math.sin(cab)).addScaledVector(Z, -Math.cos(cab));
         cuerpo(morro, panza, q2);
         const ent = suave(T_REINGRESO - 40, T_REINGRESO + 20, T);
-        q.setFromUnitVectors(Z, dir).multiply(alabeo);
+        q.setFromUnitVectors(Z, dir).multiply(alabeoNave);
         nave.quaternion.copy(q).slerp(q2, ent);
         // Vuelco tras amerizar: se tumba sobre el agua.
         if (T > T_AMERIZAJE) {
