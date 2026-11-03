@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **662 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **670 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -37,7 +37,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Energía e infraestructura](#energía-e-infraestructura) | 16 |
 | [Transporte](#transporte) | 14 |
 | [Ciudad, tecnología y espacio](#ciudad-tecnología-y-espacio) | 19 |
-| [Objetos técnicos](#objetos-técnicos) | 3 |
+| [Objetos técnicos](#objetos-técnicos) | 11 |
 | [Espacio](#espacio) | 4 |
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
@@ -47,7 +47,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **662** |
+| **Total** | **670** |
 
 ## Aviones
 
@@ -708,13 +708,21 @@ Ciudad, industria tecnológica, satélites, campo y minería. 19 piezas.
 
 <p align="center"></p>
 
-Vasija de un PWR Westinghouse de 4 lazos, tarjeta GeForce RTX 2080 y robot humanoide Optimus, con su fuente y su foto de referencia (pestaña Objetos). 3 piezas.
+Vasija de un PWR Westinghouse de 4 lazos, tarjeta GeForce RTX 2080 y robot humanoide Optimus, con su fuente y su foto de referencia (pestaña Objetos). 11 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
 | Vasija de presión de un PWR (Westinghouse, 4 lazos) | `vasija-pwr` | Estados Unidos | — | 6,66 × 6,66 × 13,36 |
 | Tarjeta gráfica GeForce RTX 2080 (GPU TU104) | `gpu-rtx-2080` | Estados Unidos | — | 0,27 × 0,12 × 0,04 |
 | Robot humanoide Tesla Optimus (Gen 2) | `optimus-gen2` | Estados Unidos | — | 0,6 × 0,3 × 1,73 |
+| Robot humanoide Boston Dynamics Atlas (eléctrico, 2024) | `atlas-electrico` | Estados Unidos | — | 0,6 × 0,35 × 1,5 |
+| Robot humanoide Figure 02 | `figure-02` | Estados Unidos | — | 0,55 × 0,3 × 1,68 |
+| Robot humanoide Agility Robotics Digit | `agility-digit` | Estados Unidos | — | 0,55 × 0,4 × 1,75 |
+| Robot humanoide Unitree H1 | `unitree-h1` | China | — | 0,57 × 0,22 × 1,8 |
+| Robot humanoide Unitree G1 | `unitree-g1` | China | — | 0,45 × 0,2 × 1,32 |
+| Robot humanoide 1X NEO | `1x-neo` | Noruega | — | 0,5 × 0,28 × 1,68 |
+| Robot humanoide Apptronik Apollo | `apptronik-apollo` | Estados Unidos | — | 0,6 × 0,32 × 1,73 |
+| Robot humanoide UBTECH Walker S1 | `ubtech-walker-s` | China | — | 0,6 × 0,32 × 1,72 |
 
 ## Espacio
 
