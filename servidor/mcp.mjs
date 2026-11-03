@@ -18,7 +18,7 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
-import {proyectoEnIngles} from './textos-en.mjs';
+import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -471,8 +471,15 @@ const conLectura = (e, r, ctx) => {
     `${+(LECTURA[q.tipo].max + 0.4).toFixed(1)} s con fundidos); para otra duración pon "hasta".`);
   return r;
 };
-export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) =>
-  conLectura(e, await completarSinLectura(e, ctx), ctx);
+export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
+  const r = conLectura(e, await completarSinLectura(e, ctx), ctx);
+  // Proyecto en inglés: el nombre que pone el conector por defecto («Título», «Ruta»…) también (todo texto en el idioma
+  // del vídeo; Starship desde Necoclí, 03-11).
+  if (ctx.p?.opciones?.idioma === 'en' && e.nombre == null) {
+    for (const x of Array.isArray(r) ? r : [r]) if (typeof x?.nombre === 'string') x.nombre = textoEnIngles(x.nombre);
+  }
+  return r;
+};
 const completarSinLectura = async (e, ctx) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false, ...(e.cruza === true ? {cruza: true} : {}),
     // Cualquier elemento (ficha, pin, pieza, diana, ruta…) puede declarar a qué bando de la leyenda pertenece.

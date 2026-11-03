@@ -90,7 +90,8 @@ try {
   if (en) {
     const p = await pag.evaluate(() => window.mm.p);
     const {textosEnEspanol} = await import('../servidor/textos-en.mjs');
-    const quedan = textosEnEspanol(p);
+    // Los nombres propios (Necoclí) llevan tilde y no son español: fuera antes de mirar.
+    const quedan = textosEnEspanol(JSON.parse(JSON.stringify(p).replace(/Necoclí/g, 'Necocli')));
     console.log('textos en español:', quedan.length ? quedan : 'ninguno');
     if (quedan.length) codigo = 1;
   }
