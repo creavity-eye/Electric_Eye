@@ -401,6 +401,31 @@ type Preparada = {forma: FormaCapa; fc: FC; trazos: Trazo[]; clave: string; rotu
 type Plano = {zoom: number; centro: LonLat; soloCapitales?: boolean; sinCiudades?: boolean; atlas?: boolean};
 
 const preparadas = new Map<string, Preparada>();
+/** Caja [oeste, sur, este, norte] de cada rasgo (se calcula una vez por rasgo). */
+const cajaRasgo = new WeakMap<object, [number, number, number, number]>();
+const cajaRasgoDe = (f: GeoJSON.Feature): [number, number, number, number] => {
+  let k = cajaRasgo.get(f);
+  if (k) return k;
+  k = [180, 90, -180, -90];
+  const ver = (c: unknown): void => {
+    if (!Array.isArray(c)) return;
+    if (typeof c[0] === 'number') {
+      const [x, y] = c as number[];
+      k![0] = Math.min(k![0], x); k![1] = Math.min(k![1], y); k![2] = Math.max(k![2], x); k![3] = Math.max(k![3], y);
+    } else for (const h of c) ver(h);
+  };
+  ver((f.geometry as {coordinates?: unknown} | null)?.coordinates);
+  cajaRasgo.set(f, k);
+  return k;
+};
+/** ¿Algún rasgo de la colección cae dentro del encuadre actual del mapa? */
+const tocaEncuadre = (fc: FC, map: MapLibre) => {
+  const b = map.getBounds();
+  const [o, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+  if (e - o >= 360) return fc.features.some((f) => { const k = cajaRasgoDe(f); return k[3] >= s && k[1] <= n; });
+  const dentro = (k: number[], d: number) => k[2] + d >= o && k[0] + d <= e && k[3] >= s && k[1] <= n;
+  return fc.features.some((f) => { const k = cajaRasgoDe(f); return dentro(k, 0) || dentro(k, 360) || dentro(k, -360); });
+};
 
 const KM_GRADO = 111.2;
 const distKm = (a: LonLat, b: LonLat) => {
@@ -1579,6 +1604,10 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
       vista ? {zoom: vista.zoom, centro: vista.centro as LonLat, soloCapitales: p.opciones.soloHistoria !== false,
         sinCiudades: p.opciones.ciudades === false, atlas} : null);
     if (!prep) continue;
+    // Grupos con año (Ferrocarriles, Internet): ¿hay red de ESE año dentro del encuadre? Se mide sobre los datos, no
+    // sobre lo ya pintado: con queryRenderedFeatures, tras añadir la colección o mover la cámara, la leyenda del mapa se
+    // quedaba con la única red que llegó a pintarse en el cuadro anterior («Railways in 1900 · Great Britain» con 12 a la vista).
+    if (grupoAnio) enPantalla.set(e.id, tocaEncuadre(prep.fc, map));
     if (fijados.get(e.id) !== prep.clave) {
       (map.getSource(`tm-${e.id}`) as GeoJSONSource | undefined)?.setData(prep.fc);
       if (forma === 'areas') (map.getSource(`tm-${e.id}-anim`) as GeoJSONSource | undefined)?.setData(prep.rotulos);

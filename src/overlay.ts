@@ -724,10 +724,11 @@ const pintarLeyendaCompacta = (ctx: CanvasRenderingContext2D, w: number, h: numb
   const u = u0 * (esFormatoMovil(w, h) ? LETRA_MOVIL.leyenda / 15 : 1) * ajuste;
   const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
   const filas = leyendas.flatMap(({ley, op}) => ley.filas.map((f) => ({f, op})));
-  const titulo = leyendas[0].ley.titulo;
+  // Varias colecciones con año a la vez: un título por colección («Railways in 1900 · Network in 1990»).
+  const titulo = [...new Set(leyendas.map((l) => l.ley.titulo).filter(Boolean))].join(' · ');
   const nota = filas.some(({f}) => f.guion) ? leyendas[0].ley.compacta?.nota ?? '' : '';
   const n = filas.length;
-  const cols = n <= 3 ? 1 : vertical ? 2 : n > 8 ? 3 : 2;
+  const cols = n <= 3 ? 1 : 2; // como mucho 2 columnas: compacta y sin cruzar medio mapa
   const porCol = Math.ceil(n / cols);
   const pad = 12 * u, celda = 22 * u, muestra = 26 * u, hueco = 18 * u;
   const fFila = `600 ${Math.round(13 * u)}px ${INTER}`, fTit = `700 ${Math.round(13 * u)}px ${INTER}`, fNota = `500 ${Math.round(11 * u)}px ${INTER}`;

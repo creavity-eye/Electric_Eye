@@ -39,7 +39,7 @@ import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-his
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {NOMBRE_CURVA, NOMBRE_ORDEN, NOMBRE_PRESET, normalizarAnim, PRESETS_ANIM, type AnimCapa, type CurvaAnim, type OrdenAnim, type PresetAnim} from './anim-capas';
 import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
-import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
+import {alLlegarDatos, capaEnPantalla, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
 import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from './personajes-catalogo';
@@ -177,7 +177,12 @@ prepararCiudad3d(map); // fachadas de noche de la ciudad 3D (src/ciudad3d.ts)
 iniciarFluidez(map, document.getElementById('fluidez'), () => recargarEstilo());
 // La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
 const memoriaOverlay = new Map<string, string>();
-map.on('moveend', () => memoriaOverlay.clear());
+map.on('moveend', () => {
+  memoriaOverlay.clear();
+  // Leyenda de las capas: se vuelve a medir qué hay en el encuadre nuevo (sin esto, tras mover la cámara a mano quedaba
+  // la leyenda del encuadre anterior). Sin mover la cámara (aplicar(false)) y nunca mientras se reproduce.
+  if (!reproduciendo && p.elementos.some((e) => e.tipo === 'capa')) aplicar(false);
+});
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
 // MapLibre abre la atribución compacta al cargar cada estilo y tapaba el mapa (sobre todo en 9:16): plegada siempre;
@@ -3018,3 +3023,6 @@ Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, i
 // Textos de la pastilla de render (control de calidad, tarjeta): scripts/prueba-idioma.mjs comprueba que siguen el idioma.
 (window as unknown as {eeTextosRender?: unknown}).eeTextosRender = {textoCalidad, textoTarjeta};
 (window as unknown as {eeMapa?: () => typeof map}).eeMapa = () => map;
+// Capas con algo en el encuadre (lo que enseña la leyenda del mapa): para las pruebas.
+(window as unknown as {eeCapasEnLeyenda?: () => string[]}).eeCapasEnLeyenda = () =>
+  p.elementos.filter((e) => e.tipo === 'capa' && !e.oculto && capaEnPantalla(e.id)).map((e) => (e as ElemCapa).capa);

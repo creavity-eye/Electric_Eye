@@ -109,10 +109,10 @@ try {
   // Años de lo que hay de verdad en las fuentes del mapa de las capas de ferrocarril.
   const aniosMapa = (pag) => pag.evaluate(async () => {
     const p = window.eeProyecto(), m = window.eeMapa();
-    const r = [];
+    const r = {};
     for (const e of p.elementos.filter((x) => x.tipo === 'capa' && x.capa.startsWith('ferro-'))) {
       const d = await m.getSource(`tm-${e.id}`)?.getData?.();
-      for (const f of d?.features ?? []) if (f.properties?.anio != null) r.push(f.properties.anio);
+      for (const f of d?.features ?? []) if (f.properties?.anio != null) { r.n = (r.n ?? 0) + 1; r.max = Math.max(r.max ?? 0, f.properties.anio); }
     }
     return r;
   });
@@ -158,12 +158,27 @@ try {
     if (panel.boton !== 'Remove') fallos.push(`EN: el botón dice «${panel.boton}» tras añadir`);
     const es = panel.texto.match(/\b(Añadir|Quitar|Capas de datos|Vías abiertas|Animar|capas|Gran Bretaña|Alta velocidad|Resto del mundo|Fuentes|Buscar)\b/);
     if (es) fallos.push(`EN: queda español en «Data layers» («${es[0]}»)`);
-    let anios = [];
-    for (let i = 0; i < 60 && !anios.length; i++) { anios = await aniosMapa(pag); if (!anios.length) await pag.waitForTimeout(500); }
-    if (!anios.length) fallos.push('EN: ninguna línea de ferrocarril en el mapa en 1900');
-    if (anios.some((a) => a > 1900)) fallos.push(`EN: hay líneas posteriores a 1900 en el mapa (${Math.max(...anios)})`);
-    reloj(`EN: ${anios.length} tramos en el mapa en 1900`);
+    let anios = {};
+    for (let i = 0; i < 60 && !anios.n; i++) { anios = await aniosMapa(pag); if (!anios.n) await pag.waitForTimeout(500); }
+    if (!anios.n) fallos.push('EN: ninguna línea de ferrocarril en el mapa en 1900');
+    if (anios.max > 1900) fallos.push(`EN: hay líneas posteriores a 1900 en el mapa (${anios.max})`);
+    reloj(`EN: ${anios.n} tramos en el mapa en 1900`);
     // Mapa de 1900 con las líneas a la vista: Europa y el Atlántico Norte.
+    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.waitForTimeout(3500);
+    // Leyenda del mapa: resume la colección con TODAS las redes que hay en el encuadre (no solo la primera que se pintó).
+    // Atlántico Norte en 1900: hay red de GB, EE. UU., Canadá, Francia, Alemania, Italia, España y Galitzia.
+    const esperadas = ['ferro-gb-troncales', 'ferro-eeuu', 'ferro-canada', 'ferro-abierta-francia', 'ferro-abierta-alemania', 'ferro-abierta-espana', 'ferro-abierta-italia'];
+    let ley = [];
+    for (let i = 0; i < 40; i++) { ley = await pag.evaluate(() => window.eeCapasEnLeyenda()); if (esperadas.every((x) => ley.includes(x))) break; await pag.waitForTimeout(500); }
+    const faltanLey = esperadas.filter((x) => !ley.includes(x));
+    if (faltanLey.length) fallos.push(`leyenda del mapa en el Atlántico Norte (1900) sin: ${faltanLey.join(', ')} (tiene ${ley.join(', ')})`);
+    if (ley.includes('ferro-abierta-japon')) fallos.push('leyenda del mapa: Japón fuera del encuadre y sigue en la leyenda');
+    // Al mover la cámara a Japón, la leyenda cambia (se mide en cada parada de la cámara).
+    await pag.evaluate(() => window.eeMapa().jumpTo({center: [137, 37], zoom: 4.5}));
+    let jp = [];
+    for (let i = 0; i < 40; i++) { jp = await pag.evaluate(() => window.eeCapasEnLeyenda()); if (jp.includes('ferro-abierta-japon') && !jp.includes('ferro-eeuu')) break; await pag.waitForTimeout(500); }
+    if (!jp.includes('ferro-abierta-japon') || jp.includes('ferro-eeuu')) fallos.push(`leyenda tras mover la cámara a Japón: ${jp.join(', ')}`);
     await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
     await pag.waitForTimeout(3500);
     await foto(pag, 'capas-datos-3-anadido-1900-en-1920');
