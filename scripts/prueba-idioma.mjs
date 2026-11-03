@@ -66,12 +66,23 @@ try {
     const en = await textos();
     const malos = [...new Set(en.filter((t) => ESPAÑOL.test(t)))];
     if (malos.length) fallos.push(`${ancho}px: textos en español con la interfaz en inglés → ${malos.map((m) => `«${m.slice(0, 80)}»`).join(', ')}`);
+    // Pastilla del render (tooltip del control de calidad y de la tarjeta gráfica): con todos los avisos posibles.
+    const textosRender = () => pag.evaluate(() => {
+      const {textoCalidad, textoTarjeta} = window.eeTextosRender;
+      const c = {saltos: [{t: 3.2}, {t: 7.5}], hervor: {mediana: 0.4, p90: 1.2}, reflejo: [{t: 4.1, r: 0.9, eje: 1}]};
+      return [textoCalidad(c), textoCalidad({saltos: []}), textoTarjeta({tarjeta: 'ANGLE (X)', gpu: false, codificador: 'hardware'}),
+        textoTarjeta({tarjeta: 'X', gpu: true})];
+    });
+    const renderEn = await textosRender();
+    const renderMalos = renderEn.filter((t) => ESPAÑOL.test(t) || /calidad|salto|tarjeta|reflejo/i.test(t));
+    if (renderMalos.length) fallos.push(`${ancho}px: pastilla de render en español con «EN» → ${renderMalos.map((m) => `«${m.slice(0, 80)}»`).join(', ')}`);
     if (!en.includes('Save') || !en.includes('Export video')) fallos.push(`${ancho}px: faltan «Save» o «Export video» en inglés`);
     await abrir();
     const tras = await textos();
     if (!tras.includes('Save')) fallos.push(`${ancho}px: el inglés no sigue tras recargar (localStorage)`);
     await pulsar('#b-idioma');
     const vuelta = await textos();
+    if (!(await textosRender())[0].startsWith('Control de calidad')) fallos.push(`${ancho}px: «ES» no devuelve la pastilla de render al español`);
     if (!vuelta.includes('Guardar') || vuelta.includes('Save')) fallos.push(`${ancho}px: «ES» no devuelve los textos en español`);
     console.log(`${ancho}px: ${en.length} textos en inglés revisados, ${malos.length} en español`);
     await ctx.close();

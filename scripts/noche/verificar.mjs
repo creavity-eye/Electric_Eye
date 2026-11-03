@@ -31,6 +31,8 @@ const pasos = [
   // Indicador «Guardando en: …»: su franja no se cruza con nada en Escenarios, Historia y Editor (1280 y 1920).
   ['Indicador de salidas: no tapa nada', 'node', ['scripts/prueba-indicador-salidas.mjs', String(PUERTO_BASE + 13000)]],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
+  ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.

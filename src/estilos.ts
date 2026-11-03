@@ -6,6 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
+import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
 import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
@@ -231,23 +232,7 @@ export const PALETAS: Record<EstiloId, Paleta> = {
   },
 };
 
-export const NOMBRES_ESTILO: Record<EstiloId, string> = {
-  atlas: 'Atlas 3D (geopolítico)',
-  documental: 'Documental (papel)',
-  geopolitico: 'Geopolítico (relieve)',
-  realista: 'Realista (montañas)',
-  noche: 'Noche',
-  luces: 'Tierra de noche (luces)',
-  minimal: 'Minimal',
-  satelite: 'Satélite',
-  calles: 'Calles (OSM)',
-  hipsometrico: 'Hipsométrico clásico',
-  tierra: 'Tierra real (Blue Marble)',
-  'noche-dramatica': 'Noche dramática',
-  coberturas: 'Coberturas del suelo',
-  grabado: 'Grabado (papel antiguo)',
-  videojuego: 'Videojuego (estrategia)',
-};
+export const NOMBRES_ESTILO = Object.fromEntries(CATALOGO_ESTILOS.map((e) => [e.id, e.es])) as Record<EstiloId, string>; // servidor/catalogo-estilos.mjs
 
 /** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
 export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
