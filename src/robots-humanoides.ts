@@ -70,6 +70,8 @@ export type Diseno = {
   pecho?: number;
   grosor?: number;
   cabezaAlto?: number;
+  /** Altura de los hombros (fracción de H; Digit los lleva altos, casi sin cuello). */
+  hombroZ?: number;
   /** Colores: carcasa, segunda carcasa (pecho, muslos), articulaciones, visor/cara y acento (luces). */
   c: {carcasa: string; segunda: string; junta: string; visor: string; acento?: string; rugCarcasa?: number};
   /** Dedos de los pies articulados (Optimus Gen 2). */
@@ -98,11 +100,12 @@ export const humanoide = (d: Diseno) => () => {
   const zRod = k(0.285);
   const zCad = k(0.505);
   const zCin = k(0.6);
-  const zHom = k(0.795);
-  const zCodo = k(0.615);
+  const zHom = k(d.hombroZ ?? 0.815);
+  const zCodo = k(0.625);
   const zMun = k(0.47);
-  const zCuello = k(0.835);
   const altoCab = k(d.cabezaAlto ?? 0.13);
+  // La cabeza remata la altura publicada: su base, justo debajo.
+  const zCuello = H - altoCab;
 
   for (const s of [-1, 1]) {
     // ── Pierna: cadera → rodilla → tobillo, con las rodillas algo flexionadas (postura de equilibrio de estos robots).
@@ -159,7 +162,7 @@ export const humanoide = (d: Diseno) => () => {
       seg(p, carcasa, mezcla(hom, codo, 0.12), mezcla(hom, codo, 0.85), rBrazo, rBrazo * 0.85);
       seg(p, segunda, mezcla(codo, mun, 0.1), mezcla(codo, mun, 0.9), rBrazo * 0.88, rBrazo * 0.62);
       // Carcasa del hombro (cúpula sobre la articulación).
-      bola(p, carcasa, mas(hom, [s * k(0.006), 0, k(0.008)]), k(0.042) * gr);
+      bola(p, carcasa, mas(hom, [s * k(0.004), 0, k(0.004)]), k(0.033) * gr);
     });
     p.enParte('Actuators', () => {
       disco(p, junta, mas(hom, [-s * k(0.026), 0, 0]), k(0.034) * gr, k(0.022), 'x');
@@ -171,17 +174,18 @@ export const humanoide = (d: Diseno) => () => {
 
   // ── Pelvis y cintura.
   p.enParte('Hips', () => {
-    perfilFrontal(p, segunda, [[-cx - k(0.045), zCad + k(0.03)], [-cx * 0.4, zCad - k(0.045)], [cx * 0.4, zCad - k(0.045)], [cx + k(0.045), zCad + k(0.03)],
-      [cx + k(0.035), zCin], [-cx - k(0.035), zCin]], pecho * 1.15, pecho * 0.58);
+    perfilFrontal(p, segunda, [[-cx - k(0.028), zCad + k(0.035)], [-cx * 0.35, zCad - k(0.035)], [cx * 0.35, zCad - k(0.035)], [cx + k(0.028), zCad + k(0.035)],
+      [cx + k(0.03), zCin + k(0.01)], [-cx - k(0.03), zCin + k(0.01)]], pecho * 1.15, pecho * 0.58);
     seg(p, junta, [0, 0, zCin - k(0.01)], [0, 0, zCin + k(0.04)], k(0.05), k(0.05));
   });
 
   // ── Torso: perfil lateral (pecho que sale, espalda con la batería) extruido, y el panel del pecho.
   p.enParte('Torso and battery', () => {
-    const t = k(0.015);
     const ancho = 2 * hx - k(0.05);
-    perfilLateral(p, carcasa, [[-pecho * 0.75, zCin + t], [-pecho * 1.02, zCin + k(0.09)], [-pecho * 1.1, zHom - k(0.03)], [-pecho * 0.7, zHom + k(0.03)],
-      [pecho * 0.65, zHom + k(0.03)], [pecho * 1.05, zHom - k(0.04)], [pecho * 0.95, zCin + k(0.06)], [pecho * 0.7, zCin + t]], ancho);
+    const w0 = ancho / 2;
+    // Silueta frontal: hombros anchos, pecho, cintura estrecha; con fondo de pecho a espalda.
+    perfilFrontal(p, carcasa, [[-w0 * 0.62, zCin], [w0 * 0.62, zCin], [w0 * 0.8, zCin + k(0.07)], [w0 * 1.0, zHom - k(0.06)], [w0 * 0.92, zHom + k(0.02)],
+      [w0 * 0.35, zHom + k(0.035)], [-w0 * 0.35, zHom + k(0.035)], [-w0 * 0.92, zHom + k(0.02)], [-w0 * 1.0, zHom - k(0.06)], [-w0 * 0.8, zCin + k(0.07)]], pecho * 1.9, pecho * 0.95);
     // Panel del pecho en V (el pecho negro de Optimus, el panel de Figure…): perfil frontal delgado delante.
     const w = ancho / 2;
     perfilFrontal(p, d.cabeza === 'neo' ? carcasa : segunda, [[-w * 0.92, zHom - k(0.005)], [w * 0.92, zHom - k(0.005)], [w * 0.8, zHom - k(0.09)],
@@ -331,7 +335,7 @@ export const ROBOTS_HUMANOIDES: Record<string, ObjetoTecnico> = {
     fuente_en: `Agility Robotics, Digit spec sheet: 175 cm and ≈65 kg, 16 kg payload (as listed by humanoid.guide); bird-like legs bending backwards; ${EST_EN}`,
     url_fuente: 'https://humanoid.guide/product/digit/', ...sinFoto('Agility Robotics'),
     sinonimos: ['digit', 'agility', 'agility robotics', 'humanoide', 'robot humanoide', 'humanoid robot'],
-    crear: humanoide({H: 1.75, cabeza: 'digit', manos: 'pinza', inversas: true, hombroX: 0.12, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.1,
+    crear: humanoide({H: 1.75, cabeza: 'digit', manos: 'pinza', inversas: true, hombroZ: 0.84, hombroX: 0.12, caderaX: 0.06, pecho: 0.075, cabezaAlto: 0.1,
       c: {carcasa: '#B9BDC2', segunda: '#43474D', junta: '#2A2D31', visor: '#0B0C0E', acento: '#6FE3FF'}})},
   'unitree-h1': {nombre: 'Robot humanoide Unitree H1', nombre_en: 'Unitree H1 humanoid robot', tipo: 'tecnico', pais: 'CHN',
     fabricante: 'Unitree Robotics', masa: '≈47 kg', masa_en: '≈47 kg',
