@@ -274,7 +274,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       lista.append(d);
     }
     resumen.textContent = palabras.length
-      ? total ? L(`${total} objects match`, `${total} objetos coinciden`) : ''
+      ? total ? total === 1 ? L('1 object matches', '1 objeto coincide') : L(`${total} objects match`, `${total} objetos coinciden`) : ''
       : L(`${biblioteca.length} objects in ${TEMAS.length - 1} themes`, `${biblioteca.length} objetos en ${TEMAS.length - 1} temas`);
     if (palabras.length && !total) {
       const v = el('div', 'od-vacio');
@@ -497,7 +497,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
           if (m) aplicarEstiloKit(m);
         });
       } else {
-        sEst.append(new Option(L('Anatomy line', 'Línea Anatomy'), 'linea'));
+        sEst.append(new Option(L('Anatomy line', 'Línea Anatomía'), 'linea'));
         sEst.disabled = true;
         sEst.title = L('The illustration is always drawn in the Anatomy line', 'La ilustración se dibuja siempre en línea Anatomy');
       }

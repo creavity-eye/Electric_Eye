@@ -485,8 +485,12 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
   // La pestaña del editor se conecta desde 127.0.0.1:5174; otra web no puede colarse por el WebSocket.
   const wss = new WebSocketServer({server: servidor, path: '/ws',
     verifyClient: ({req}) => origenPermitido(req) && hostPermitido(req, PUERTO)});
+  // Pestañas conectadas, de la más antigua a la más nueva: si se cierra la última (otra pestaña abierta un momento,
+  // una prueba), manda la anterior que siga abierta; antes quedaba «el editor no está abierto» con el editor delante.
+  const abiertas = [];
   wss.on('connection', (ws) => {
     editor = ws;
+    abiertas.push(ws);
     ws.on('error', () => undefined);
     ws.on('message', (m) => {
       let msg;
@@ -502,7 +506,9 @@ export const iniciarPuente = () => new Promise((ok, mal) => {
       }
     });
     ws.on('close', () => {
-      if (editor === ws) editor = null;
+      const i = abiertas.indexOf(ws);
+      if (i >= 0) abiertas.splice(i, 1);
+      if (editor === ws) editor = abiertas.filter((x) => x.readyState === 1).at(-1) ?? null;
     });
   });
 

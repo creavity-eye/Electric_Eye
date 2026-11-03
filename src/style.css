@@ -7,7 +7,7 @@
   --hover: #EAE3D8;
   --borde: #E1D9CD;
   --texto: #2B2722;
-  --tenue: #8C8378;
+  --tenue: #6A6257; /* qa-fase1: #8C8378 daba 3,0–3,5:1 (WCAG AA pide 4,5:1 en texto pequeño) */
   --acento: #C0643A;
   --acento2: #A97A2B;
   --seleccion: #F6E6DC;
@@ -346,6 +346,8 @@ body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
 /* 9 · Chat: «Plantillas» entero; el rótulo «Chat con Claude» sobra (la pestaña ya dice «Claude») si no hay sitio. */
 .chat-acciones select { min-width: 108px; }
 @media (max-width: 1700px) { .chat-cab strong { display: none; } .chat-cab { justify-content: flex-end; } }
+/* qa-fase1: a 1600 px «Nueva» quedaba cortado por los dos desplegables; ahora bajan de línea en vez de salirse. */
+.chat-acciones { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 /* 10 · Inspector: la lista de piezas 3D en letra algo menor y sin pasarse del panel (el nombre entero en el title). */
 .selector-modelo .lista-modelos { width: 100%; max-width: 100%; font-size: 11.5px; box-sizing: border-box; }
 /* A 1280–1366 px no cabía «Exportar vídeo» con el nombre a 140 px: ahí el nombre cede (con «…» y el entero en el title). */

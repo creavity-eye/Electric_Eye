@@ -38,7 +38,7 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `frente-ucrania` | Frente de Ucrania: recuperar (DeepStateMap, decisión del usuario) y búsqueda exhaustiva de fuente libre | ✅ | | 752c477 + excepción aprobada por el usuario el 18-10 (DeepStateMap 17-10-2026; serie oficial libre de contraste; 23 fuentes documentadas) |
 | `monumentos-faltan` | Manila, Jartum, Dakar y Miami + revisar piezas con extruirG | ✅ | | eb86e74 (Rizal, Corinthia, Renacimiento Africano, Freedom Tower: 100/100 ciudades) |
 | `reel-camara` | Reglas de cámara del modo reel (§7 de REELS-ESPECIFICACION: sujeto centrado, un movimiento por plano) y revisión de los 18 escenarios 9:16 + miniaturas | ✅ | aa4e2af2d120f5d12 | SUBIDO f64a0e9 (planos de cine 9:16, centro y=760, 18 reels revisados, 36 miniaturas; HIMARS 1 de 2,1 s y rótulos lejanos → juez) |
-| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ⏳ | | puntos 1 y 3 en main; 2 = reel-camara; 4 (plantilla 90 s + 3 reels) en cuanto se fusione reel-camara; 5 (juez ≥ 9) después |
+| `reel-maestro` | Fase 1: reel narrativo de 90 s perfecto (cinematografía, tiempos de lectura, plantilla, juez de calidad) | ✅ | | puntos 1 y 3 en main; 2 = reel-camara; 4 (plantilla 90 s + 3 reels) en cuanto se fusione reel-camara; 5 (juez ≥ 9) después |
 | `pendientes-3d` | Todo lo pendiente en 3D + barrido de lo que falte | ✅ | a636fe8ca6c752212 | SUBIDO 3396514 |
 | `pendientes-3d-2` | Restos de pendientes-3d: escalón de batimetría y lentitud de Starship a gran altura, precisión de Cantón, rumbos, coste de ruedas, determinismo del impacto | ✅ | a800d1cbf46e3d903 | SUBIDO b98ae77 (Starship 179 km 886→69 s, hitos ±10–20 m, ruedas agrupadas, impacto determinista) |
 | `pendientes-3d-3` | Lo que quedó de pendientes-3d-2: escalón de batimetría a 156 km, giro de ruedas visible en captura, Torre de Limete 2D a 1674 m, orugas/ejes por encima del 10 % | ✅ | a800d1cbf46e3d903 | SUBIDO 16a7861 (escalón quitado, giro comprobado, Limete; ruedas +10–24 % frente a ruedas fijas: bajar más exige giro en sombreador, para decidir con el usuario) |
@@ -66,8 +66,8 @@ Orden = prioridad. `qa-catalogo` siempre la última.
 | `arreglos-menores` | Nombres cortados 9:16, tarjeta sobre el país, rótulos de barcos, ficha enorme a zoom 10, barra a 1920, editor lento tras la Demo | ✅ | | SUBIDO 81d97774 (5 de 6; editor lento tras la Demo → plano-detalle-4 punto 5) |
 | `texturas-pro-3` | Cerrar el plano de detalle (héroe, holograma, IR, Starship, plantilla Ficha técnica) + tarjeta de personaje sin tapar el país | ✅ | | SUBIDO ee358c4f (héroe 70 %, HUD IR; holograma, rayos X, Ficha técnica pendientes → plano-detalle-4) |
 | `plano-detalle-4` | Holograma, rayos X, Starship, plantilla «Ficha técnica» | ✅ | | SUBIDO 0e8685dc (Ficha técnica nota 10) |
-| `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ⏳ | | tras ejercitos-antiguos |
-| `batallas` | Plantilla «Batalla histórica»: parte 1 Cannas, parte 2 Gaugamela, Hastings, Waterloo | 🔄 | | parte 1 en marcha |
+| `modo-videojuego` | Aspecto de videojuego en el motor (luz, sombras, texturas, multitudes, animación, cámara) | ✅ | | d81a33a7 (multitudes por formación, órbita del choque a 68°) |
+| `batallas` | Plantilla «Batalla histórica»: parte 1 Cannas, parte 2 Gaugamela, Hastings, Waterloo | ✅ | | en main |
 
 Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jornada.md
 
@@ -87,7 +87,7 @@ Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTL
 | `personajes-epocas-en` | Personajes, épocas y textos del render EN/ES + prueba de vídeo bilingüe | ✅ | afd3003e311f88d14 | 620767bc (vídeo EN/ES, fotos y años de Wikidata, URSS en 1945, clic de épocas sin bloqueo) |
 | `epocas-2026` | Épocas hasta 2026 y botón claro | ✅ | a20b4c98a534345fc | cf802b5f (mapa político del año, ocupados rayados, nombres en la parte visible; prueba-epocas) |
 | `mapas-historicos-editor` | P2 fase 1: capa histórica en el editor (globo y plano, navegable, cualquier época del Paleolítico a hoy —1750, 1800, 1945…—, precisa y con fuente; cambio de año por keyframe, chat/MCP, ES/EN) | ✅ | ae65324b13cdde6f9 | a84ecbe7 |
-| `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | ⏳ | | tras las 3 anteriores |
+| `qa-fase1` | Recorrido completo EN/ES como el usuario, 3 vídeos reales revisados | 🔍 | | rama `qa-fase1` (sin fusionar): 7 pestañas ES/EN sin errores de consola; reel 90 s, batalla videojuego con órbita del choque y grabación de Objetos revisados; 11 defectos corregidos (textos EN, puente, contraste AA, batalla EN por MCP); abiertos: lectura de rótulos entre cortes en la plantilla de 90 s, estimación sin GPU, banda clara en el horizonte a 68° |
 
 ## Fase 1.2 · Cadenas de valor (supply chains) — aprobada 27-10-2026
 Módulo «Cadenas de valor»: plantilla reutilizable (mapa + modo esquema), pestaña propia, chat/MCP `cadena_de_valor`, ES/EN,
@@ -99,17 +99,17 @@ Módulo «Cadenas de valor»: plantilla reutilizable (mapa + modo esquema), pest
 | 1 | Semiconductores (TSMC) | Alta | 1–1,5 % | 🔄 piloto |
 | 2 | iPhone (Apple) | Alta | 1 % | 🔄 piloto |
 | 3 | Café | Alta | 0,7 % | 🔄 piloto |
-| 4 | Uranio | Alta | 0,7 % | ⏳ |
-| 5 | Minería | Alta | 0,7 % | ⏳ |
-| 6 | Commodities | Alta | 0,7 % | ⏳ |
-| 7 | NVIDIA | Alta | 1 % | ⏳ |
-| 8 | Broadcom | Alta | 1 % | ⏳ |
-| 9 | Meta (funcionamiento: centros de datos, cables) | Alta/media | 1 % | ⏳ |
-| 10 | Microsoft | Alta/media | 1 % | ⏳ |
-| 11 | Google | Alta/media | 1 % | ⏳ |
-| 12 | Starship (SpaceX) | Media | 1 % | ⏳ |
-| 13 | Ensamblaje de robots y vehículos Tesla | Media | 1 % | ⏳ |
-| 14 | Robot Optimus | Baja (pocos datos públicos; «estimado») | 0,7 % | ⏳ |
+| 4 | Uranio | Alta | 0,7 % | ✅ |
+| 5 | Minería | Alta | 0,7 % | ✅ |
+| 6 | Commodities | Alta | 0,7 % | ✅ |
+| 7 | NVIDIA | Alta | 1 % | ✅ |
+| 8 | Broadcom | Alta | 1 % | ✅ |
+| 9 | Meta (funcionamiento: centros de datos, cables) | Alta/media | 1 % | ✅ |
+| 10 | Microsoft | Alta/media | 1 % | ✅ |
+| 11 | Google | Alta/media | 1 % | ✅ |
+| 12 | Starship (SpaceX) | Media | 1 % | ✅ |
+| 13 | Ensamblaje de robots y vehículos Tesla | Media | 1 % | ✅ |
+| 14 | Robot Optimus | Baja (pocos datos públicos; «estimado») | 0,7 % | ✅ 59a3a3f5 (marcada «estimado») |
 | | **Total** | | **~16–19 %** | |
 
 ### Plan de gasto acordado (27-10): hasta 50 % del uso semanal
@@ -124,8 +124,8 @@ Módulo «Cadenas de valor»: plantilla reutilizable (mapa + modo esquema), pest
 | Rama | Tarea | % estimado | Estado |
 |---|---|---|---|
 | `ferrocarriles-1804-1846` | Ferrocarriles 1804–1846 (GB, EE. UU., Estados alemanes; contexto napoleónico y Congreso de Viena): locomotoras 3D fieles con fuente de museo, red por años, escenario ES/EN | ~4 % | 🔄 |
-| `ferrocarril-historia` | Mapa ferroviario del mundo desde 1825 hasta hoy, animado por años (datos libres por país + OpenStreetMap actual; huecos documentados, nunca inventados) | ~4–5 % | ⏳ tras la anterior |
-| `internet-historia` | Internet desde sus orígenes: cables telegráficos submarinos (1850–), ARPANET 1969, NSFNET, cables de fibra y centros de datos hasta hoy, con fuentes primarias | ~4 % | ⏳ |
+| `ferrocarril-historia` | Mapa ferroviario del mundo desde 1825 hasta hoy, animado por años (datos libres por país + OpenStreetMap actual; huecos documentados, nunca inventados) | ~4–5 % | 🔄 otro agente en la rama `ferro-huecos` |
+| `internet-historia` | Internet desde sus orígenes: cables telegráficos submarinos (1850–), ARPANET 1969, NSFNET, cables de fibra y centros de datos hasta hoy, con fuentes primarias | ~4 % | ✅ 2ea69221 |
 
 ### Calendario (hora Bogotá) — tope 50 % semanal hasta la renovación (dom 1-11, 16:00)
 | Día | Trabajo | Entrega | % acumulado aprox. |
