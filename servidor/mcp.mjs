@@ -1809,8 +1809,15 @@ export const aplicarColeccion = async (p, {coleccion: id, anio, fin, quitar = fa
   if (quitar) {
     const fuera = p.elementos.filter((e) => e.tipo === 'capa' && ids.includes(e.capa));
     p.elementos = p.elementos.filter((e) => !(e.tipo === 'capa' && ids.includes(e.capa)));
-    for (const e of fuera) if (e.credito && !p.elementos.some((x) => x.tipo === 'capa' && x.credito === e.credito))
-      p.fuente = String(p.fuente ?? '').split(' · ').filter((x) => x.trim() && x.trim() !== e.credito).join(' · ');
+    for (const e of fuera) {
+      if (!e.credito || p.elementos.some((x) => x.tipo === 'capa' && x.credito === e.credito)) continue;
+      // Un crédito puede llevar « · » dentro: se quita la secuencia entera de trozos (como restarCredito del editor).
+      const trozos = String(p.fuente ?? '').split(' · ').map((x) => x.trim()).filter(Boolean);
+      const pz = e.credito.split(' · ').map((x) => x.trim()).filter(Boolean);
+      const i = trozos.findIndex((_, j) => pz.length && pz.every((x, k) => trozos[j + k] === x));
+      if (i >= 0) trozos.splice(i, pz.length);
+      p.fuente = trozos.join(' · ');
+    }
     if (col.campo) delete p[col.campo];
     return {coleccion: col.id, quitadas: fuera.map((e) => e.capa)};
   }

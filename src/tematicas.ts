@@ -260,9 +260,22 @@ export const sumarCredito = (fuente: string, credito: string) => {
   if (trozos.some((x) => x.toLowerCase() === c.toLowerCase() || c.toLowerCase().startsWith(x.toLowerCase()))) return fuente;
   return [...trozos, c].join(' · ');
 };
-/** Quita un crédito de la línea de fuente (solo si está tal cual). */
-export const restarCredito = (fuente: string, credito: string) =>
-  fuente.split(' · ').map((x) => x.trim()).filter((x) => x && x !== credito.trim()).join(' · ');
+/**
+ * Quita un crédito de la línea de fuente (solo si está tal cual). Un crédito puede llevar « · » dentro («MLIT · FFE ·
+ * Getlink · © OpenStreetMap…»): se quita la secuencia entera de trozos, no solo los que coinciden sueltos.
+ */
+export const restarCredito = (fuente: string, credito: string) => {
+  const trozos = fuente.split(' · ').map((x) => x.trim()).filter(Boolean);
+  const pz = credito.split(' · ').map((x) => x.trim()).filter(Boolean);
+  if (!pz.length) return trozos.join(' · ');
+  for (let i = 0; i + pz.length <= trozos.length; i++) {
+    if (pz.every((x, k) => trozos[i + k] === x)) {
+      trozos.splice(i, pz.length);
+      break;
+    }
+  }
+  return trozos.join(' · ');
+};
 
 /** Nombre de cada forma de capa, para el editor. */
 export const NOMBRE_FORMA: Record<FormaCapa, string> = {

@@ -230,7 +230,7 @@ export function pintarCapasDatos(caja: HTMLElement, ctx: CtxCapasDatos, idioma: 
   const foco = caja.contains(document.activeElement) ? document.activeElement?.id : '';
   caja.innerHTML = '';
   const buscar = el('input', {type: 'search', id: 'cd-buscar', value: consulta, autocomplete: 'off',
-    placeholder: en ? 'Search: railways, internet, trade, rivers…' : 'Buscar: trenes, internet, comercio, ríos…'});
+    placeholder: en ? 'Search: railways, cables, rivers…' : 'Buscar: trenes, cables, ríos…'});
   buscar.setAttribute('aria-label', en ? 'Search data layers' : 'Buscar capas de datos');
   buscar.addEventListener('input', () => {
     consulta = buscar.value;
@@ -260,7 +260,7 @@ export function pintarCapasDatos(caja: HTMLElement, ctx: CtxCapasDatos, idioma: 
     if (sueltas.length) {
       const ul = el('ul', {className: 'cd-capas'});
       for (const c of sueltas) ul.append(filaCapa(c, ctx, en));
-      cuerpo.append(el('h4', {className: 'cd-tema', textContent: en ? 'Other layers' : 'Otras capas'}), ul);
+      cuerpo.append(el('h4', {className: 'cd-tema', textContent: en ? 'Other layers (no year control)' : 'Otras capas (sin control de año)'}), ul);
     }
     if (!cols.length && !sueltas.length) cuerpo.append(el('p', {className: 'cd-nota', textContent: en
       ? `Nothing for «${q}». Try railways, internet, cables, trade, rivers, cities, forests… or open the full catalogue.`

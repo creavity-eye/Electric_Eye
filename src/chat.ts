@@ -141,6 +141,7 @@ export const iniciarChat = () => {
       r.classList.add('local');
       r.append(Object.assign(document.createElement('small'), {className: 'chat-local',
         textContent: idiomaActual() === 'en' ? 'Done in the editor, without calling Claude.' : 'Hecho en el editor, sin llamar a Claude.'}));
+      lista.scrollTop = lista.scrollHeight;
       return;
     }
     ocupado = true;

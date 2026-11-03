@@ -10,7 +10,7 @@
 //    «quita los trenes» las quita.
 // Uso: node scripts/prueba-capas-datos.mjs [puerto] [--capturas]   (necesita `npm run build`: sirve dist/ con vite preview)
 //      --capturas guarda docs/img/capas-datos-*.jpg (ES/EN a 1280/1440/1920 y el flujo buscar → añadir → 1900 → leyenda).
-import {spawn} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {buscarColecciones, COLECCIONES, pedidoDeCapa, resumenPedido} from '../servidor/capas-datos.mjs';
@@ -57,18 +57,27 @@ const nFerro = cat.filter((x) => x.grupo === 'ferrocarriles-1800-2000').length;
 reloj(`pedidos y búsqueda: ${casos.length} casos`);
 
 // ── 2. MCP (sin puente: aplicarColeccion es pura) ─────────────────────────────────────────────────────────────────
-const {aplicarColeccion} = await import('../servidor/mcp.mjs');
-const pm = {duracion: 20, fuente: '', opciones: {ciudades: true}, elementos: [], camara: []};
-const r1 = await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1900});
-const ferroM = pm.elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('ferro-'));
-if (ferroM.length !== nFerro || r1.total !== nFerro) fallos.push(`MCP: ${ferroM.length} capas de ferrocarril de ${nFerro}`);
-if (pm.anioFerro?.anio !== 1900) fallos.push(`MCP: anioFerro ${JSON.stringify(pm.anioFerro)}`);
-if (!pm.fuente) fallos.push('MCP: sin crédito en la línea de fuente');
-if (pm.opciones.ciudades !== false) fallos.push('MCP: los puntos de ciudades de hoy siguen encendidos');
-await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1870, fin: 1914});
-if (pm.elementos.length !== nFerro || pm.anioFerro?.fin !== 1914 || pm.anioFerro?.anio !== 1870) fallos.push(`MCP: repetir duplica o no cambia el año (${pm.elementos.length}, ${JSON.stringify(pm.anioFerro)})`);
-await aplicarColeccion(pm, {coleccion: 'ferrocarriles', quitar: true});
-if (pm.elementos.length || pm.anioFerro || pm.fuente) fallos.push(`MCP: quitar deja ${pm.elementos.length} capas, año ${JSON.stringify(pm.anioFerro)}, fuente «${pm.fuente}»`);
+// En un proceso aparte: importar servidor/mcp.mjs arranca su servidor (stdio, puente) y en este proceso, con el navegador,
+// llenaba la memoria de Node (2 GB a los 4 min).
+const hijo = spawnSync(process.execPath, ['--input-type=module', '-e', `
+  const {aplicarColeccion} = await import(${JSON.stringify(new URL('../servidor/mcp.mjs', import.meta.url).href)});
+  const pm = {duracion: 20, fuente: '', opciones: {ciudades: true}, elementos: [], camara: []};
+  const r = [];
+  const foto = () => r.push({n: pm.elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('ferro-')).length, total: pm.elementos.length,
+    anio: pm.anioFerro ?? null, fuente: pm.fuente, ciudades: pm.opciones.ciudades});
+  foto(await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1900}));
+  await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1870, fin: 1914}); foto();
+  await aplicarColeccion(pm, {coleccion: 'ferrocarriles', quitar: true}); foto();
+  console.log('@@' + JSON.stringify(r));
+  process.exit(0);
+`], {encoding: 'utf8', input: '', timeout: 120000});
+const [m1, m2, m3] = JSON.parse(/@@(.*)/.exec(hijo.stdout ?? '')?.[1] ?? '[{},{},{}]');
+if (m1.n !== nFerro) fallos.push(`MCP: ${m1.n} capas de ferrocarril de ${nFerro} (${hijo.stderr?.slice(-300) ?? ''})`);
+if (m1.anio?.anio !== 1900) fallos.push(`MCP: anioFerro ${JSON.stringify(m1.anio)}`);
+if (!m1.fuente) fallos.push('MCP: sin crédito en la línea de fuente');
+if (m1.ciudades !== false) fallos.push('MCP: los puntos de ciudades de hoy siguen encendidos');
+if (m2.total !== nFerro || m2.anio?.fin !== 1914 || m2.anio?.anio !== 1870) fallos.push(`MCP: repetir duplica o no cambia el año (${m2.total}, ${JSON.stringify(m2.anio)})`);
+if (m3.total || m3.anio || m3.fuente) fallos.push(`MCP: quitar deja ${m3.total} capas, año ${JSON.stringify(m3.anio)}, fuente «${m3.fuente}»`);
 reloj('MCP comprobado');
 
 // ── 3 y 4. Editor ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -109,6 +118,7 @@ try {
   });
   const foto = async (pag, nombre) => {
     if (!CAPTURAS) return;
+    await pag.waitForSelector('#cargando.fuera', {state: 'attached', timeout: 70000}).catch(() => {});
     mkdirSync('docs/img', {recursive: true});
     await pag.screenshot({path: `docs/img/${nombre}.jpg`, type: 'jpeg', quality: 78, timeout: 120000});
     reloj(`captura docs/img/${nombre}.jpg`);
@@ -173,8 +183,15 @@ try {
   for (const [w, h, idioma] of [[1280, 720, 'es'], [1440, 900, 'es'], [1280, 800, 'en']]) {
     const pag = await abrir(idioma, w, h);
     const r = await pag.evaluate(() => ({abajo: document.querySelector('#cd-ferrocarriles .cd-fila').getBoundingClientRect().bottom, alto: innerHeight,
-      titulo: document.querySelector('#sec-capas-datos h3').textContent, nombre: document.querySelector('#nombre').value}));
+      titulo: document.querySelector('#sec-capas-datos h3').textContent, nombre: document.querySelector('#nombre').value,
+      // Nombre y botón de cada tarjeta sin pisarse (a 1280 px el nombre «Ferrocarriles» se metía bajo «+ Añadir»).
+      pisan: [...document.querySelectorAll('.cd-tarjeta')].filter((t) => {
+        const a = t.querySelector('.cd-texto b').getBoundingClientRect(), b = t.querySelector('.cd-fila > button').getBoundingClientRect();
+        const tx = document.createRange(); tx.selectNodeContents(t.querySelector('.cd-texto b')); const c = tx.getBoundingClientRect();
+        return c.right > b.left + 1 && c.bottom > b.top && c.top < b.bottom || a.right > t.getBoundingClientRect().right;
+      }).map((t) => t.id)}));
     if (!(r.abajo <= r.alto)) fallos.push(`${idioma.toUpperCase()} ${w}×${h}: ferrocarriles fuera de la vista (${r.abajo} > ${r.alto})`);
+    if (r.pisan.length) fallos.push(`${idioma.toUpperCase()} ${w}: el nombre pisa el botón en ${r.pisan.join(', ')}`);
     if (idioma === 'es' && (r.titulo !== 'Capas de datos' || r.nombre !== 'Sin título')) fallos.push(`ES ${w}: «${r.titulo}», «${r.nombre}»`);
     await foto(pag, `capas-datos-panel-${idioma}-${w}`);
     await pag.context().close();

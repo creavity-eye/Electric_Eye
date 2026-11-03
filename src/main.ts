@@ -55,7 +55,20 @@ import {
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
 const CLAVE = 'electric-eye:proyecto';
-let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
+/**
+ * Proyecto nuevo en el idioma de la interfaz: con la interfaz en inglés, «Untitled» y el vídeo en inglés (nombres del
+ * mapa, leyendas como «Railways in 1900»). Antes salía «Sin título» y la leyenda de una capa en español con todo lo
+ * demás en inglés (captura del usuario, 03-11).
+ */
+const proyectoNuevoUI = (): Proyecto => {
+  const n = proyectoNuevo();
+  if (idiomaActual() === 'en') {
+    n.nombre = 'Untitled';
+    n.opciones.idioma = 'en';
+  }
+  return n;
+};
+let p: Proyecto = cargarGuardado() ?? proyectoNuevoUI();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
@@ -2388,6 +2401,11 @@ function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} 
 const SIN_TITULO = new Set(['Sin título', 'Untitled', '']);
 const nombreVisible = (n: string) => (SIN_TITULO.has(n.trim()) ? (enIngles() ? 'Untitled' : 'Sin título') : n);
 window.addEventListener('ee-idioma', () => {
+  // Proyecto aún vacío y sin nombre: su vídeo sigue al idioma de la interfaz (con contenido, no se toca: es del vídeo).
+  if (!p.elementos.length && !p.camara.length && SIN_TITULO.has(p.nombre.trim()) && p.opciones.idioma !== idiomaActual()) {
+    p.opciones.idioma = idiomaActual();
+    recargarEstilo();
+  }
   $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
   $('nombre').title = nombreVisible(p.nombre);
 });
@@ -2516,17 +2534,17 @@ const guardarTrabajoYa = async () => {
 $('b-nuevo').addEventListener('click', async () => {
   // Un proyecto vacío no se guarda (no hay nada que perder).
   if (!p.elementos.length && !p.camara.length) {
-    if (confirm('¿Empezar un proyecto nuevo?')) cargarProyecto(proyectoNuevo());
+    if (confirm('¿Empezar un proyecto nuevo?')) cargarProyecto(proyectoNuevoUI());
     return;
   }
   // Se guarda antes de preguntar: así lo que dice el aviso es verdad. Sin servidor (o si el disco falla) no hay
   // «Trabajos»: se ofrece descargarlo para no perder nada.
   if (await guardarTrabajoYa()) {
-    if (confirm('¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».')) cargarProyecto(proyectoNuevo());
+    if (confirm('¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».')) cargarProyecto(proyectoNuevoUI());
   } else if (confirm('No pude guardar el proyecto actual en «Trabajos» (¿está abierta la ventana de Electric Eye?).\n\n' +
     'Aceptar: lo descargo como archivo .json y empiezo uno nuevo.\nCancelar: sigo con este.')) {
     $('b-guardar').click();
-    cargarProyecto(proyectoNuevo());
+    cargarProyecto(proyectoNuevoUI());
   }
 });
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
