@@ -8,6 +8,7 @@
 // pasos que planos (cada paso cubre varios planos: la plantilla tiene que repartir los estrenos o montar menos planos).
 // Sin navegador ni render. Uso: node scripts/prueba-reel-90.mjs
 import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
 import {GUIONES} from './reel-maestro/guiones.mjs';
 import {montarReel} from './reel-maestro/reels.mjs';
 import {plantillaReel} from '../servidor/plantilla-reel.mjs';
@@ -59,7 +60,9 @@ console.log('Plantilla: todos los planos estrenan algo.');
 // 2. El plan montado entero, con el revisor.
 let malos = 0;
 for (const [nombre, g] of CASOS) {
-  const {revision} = await montarReel(g);
+  const {p, revision} = await montarReel(g);
+  // GUARDAR=<carpeta>: deja cada proyecto para la hoja de fotogramas (scripts/reel-maestro/render.mjs fotos).
+  if (process.env.GUARDAR) writeFileSync(`${process.env.GUARDAR}/${nombre.replace(/\W+/g, '-')}.json`, JSON.stringify(p));
   const en = revision.map(traducirMensaje);
   const fila = TIPOS.map(([tipo, es, ing]) => {
     const n = revision.filter((f) => es.test(f)).length;
