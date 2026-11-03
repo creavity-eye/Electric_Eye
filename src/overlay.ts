@@ -619,7 +619,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       const area = x.cubre ? 1 : areaDe(x);
       return {...x, area, relevante: x.op > 0.5 && area >= 0.012};
     });
-    for (const {ley, op} of leyendas) for (const f of ley.filas) {
+    for (const {ley, op} of leyendas.filter((l) => !l.ley.compacta)) for (const f of ley.filas) {
       if (!cand.some((x) => x.texto === f.texto)) cand.push({texto: f.texto, color: f.color, op, area: 1, relevante: op > 0.5,
         tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
     }
@@ -629,9 +629,18 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     const graficoEnPantalla = p.elementos.some((e) => !e.oculto && e.tipo === 'grafico' &&
       visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) > 0);
     const caja = graficoEnPantalla ? null : pintarLeyendaReel(ctx, w, t, items);
+    // Grupos con año (Ferrocarriles): su rejilla compacta también en el reel (la leyenda viva no la enseñaba en un fotograma suelto).
+    const compactas = leyendas.filter((l) => l.ley.compacta);
+    if (compactas.length && !graficoEnPantalla) pintarLeyendaCompacta(ctx, w, h, u, p, t, compactas, opts, Boolean(caja));
     // Los rótulos del mapa se apartan de lo que ocupa la leyenda en este fotograma (nada si no hay).
     if (caja) rotulosBajo(w, caja, 'la leyenda', t);
-  } else if (leyendas.length) pintarLeyendas(ctx, w, h, u, p, t, leyendas, Boolean(p.marca?.imagen), opts);
+  } else if (leyendas.length) {
+    // Grupos con año (Ferrocarriles 1800–2000): una rejilla compacta con solo los nombres; el resto, el panel de siempre.
+    const compactas = leyendas.filter((l) => l.ley.compacta);
+    const otras = leyendas.filter((l) => !l.ley.compacta);
+    if (otras.length) pintarLeyendas(ctx, w, h, u, p, t, otras, Boolean(p.marca?.imagen), opts);
+    if (compactas.length) pintarLeyendaCompacta(ctx, w, h, u, p, t, compactas, opts, otras.length > 0);
+  }
 
   // Reel: la fuente va en su franja D (y 1206), sobre una placa (se lee sobre mar o papel claros).
   if (reel && p.fuente) {
@@ -704,6 +713,114 @@ export const fijarZonaSegura = (id?: string | null) => {
 // Leyendas de marca: panel de tinta translúcido y texto crema (igual que la leyenda de bandos y la gráfica).
 const PAPEL_LEYENDA = 'rgba(19,20,23,0.82)';
 const TINTA_LEYENDA = '#F3ECE0';
+
+/**
+ * Leyenda compacta de un grupo con año: título («Ferrocarriles en 1950»), nombres cortos en 2–3 columnas y una nota del
+ * trazo discontinuo. Las fuentes y licencias van solo a la línea de créditos. Objetivo: ≤ 20 % del cuadro en 16:9 y 9:16.
+ */
+const pintarLeyendaCompacta = (ctx: CanvasRenderingContext2D, w: number, h: number, u0: number, p: Proyecto, t: number,
+  leyendas: {ley: Leyenda; op: number}[], opts: ApoyoOverlay, otraLeyenda: boolean, ajuste = 1): void => {
+  const vertical = h > w;
+  const u = u0 * (esFormatoMovil(w, h) ? LETRA_MOVIL.leyenda / 15 : 1) * ajuste;
+  const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
+  const filas = leyendas.flatMap(({ley, op}) => ley.filas.map((f) => ({f, op})));
+  const titulo = leyendas[0].ley.titulo;
+  const nota = filas.some(({f}) => f.guion) ? leyendas[0].ley.compacta?.nota ?? '' : '';
+  const n = filas.length;
+  const cols = n <= 3 ? 1 : vertical ? 2 : n > 8 ? 3 : 2;
+  const porCol = Math.ceil(n / cols);
+  const pad = 12 * u, celda = 22 * u, muestra = 26 * u, hueco = 18 * u;
+  const fFila = `600 ${Math.round(13 * u)}px ${INTER}`, fTit = `700 ${Math.round(13 * u)}px ${INTER}`, fNota = `500 ${Math.round(11 * u)}px ${INTER}`;
+  ctx.save();
+  ctx.font = fFila;
+  ctx.letterSpacing = `${1 * u}px`;
+  // Ancho de cada columna por su texto más largo (con uno común, la tercera quedaba lejos de la segunda).
+  const anchos = Array.from({length: cols}, (_, k) => Math.max(0, ...filas.slice(k * porCol, (k + 1) * porCol)
+    .map(({f}) => muestra + 8 * u + ctx.measureText(f.texto.toUpperCase()).width)));
+  const xCol = anchos.map((_, k) => anchos.slice(0, k).reduce((a, b) => a + b + hueco, 0));
+  ctx.font = fTit;
+  ctx.letterSpacing = `${1.6 * u}px`;
+  const aTit = ctx.measureText(titulo.toUpperCase()).width;
+  ctx.font = fNota;
+  ctx.letterSpacing = '0px';
+  const aNota = nota ? ctx.measureText(nota).width : 0;
+  const ancho = pad * 2 + Math.max(anchos.reduce((a, b) => a + b, 0) + (cols - 1) * hueco, aTit, aNota);
+  const alto = pad * 2 + (titulo ? 20 * u : 0) + porCol * celda + (nota ? 18 * u : 0);
+  const mv = MARGEN_VERTICAL;
+  const disponible = vertical ? w - (mv.izquierda + mv.derecha) * u0 : w * 0.6;
+  if ((ancho > disponible || ancho * alto > 0.2 * w * h) && ajuste > 0.5) {
+    ctx.restore();
+    return pintarLeyendaCompacta(ctx, w, h, u0, p, t, leyendas, opts, otraLeyenda, ajuste * 0.9);
+  }
+  const m = 44 * u0;
+  const candidatas: [string, number, number][] = vertical
+    ? [['abajo-izq', mv.izquierda * u0, h - mv.abajo * u0 - 60 * u0 - alto], ['arriba-izq', mv.izquierda * u0, mv.arriba * u0]]
+    : [['abajo-izq', m, h - 70 * u0 - alto], ['abajo-der', w - m - ancho, h - 96 * u0 - alto], ['arriba-der', w - m - ancho, m], ['arriba-izq', m, m]];
+  // Si el panel de siempre ya ocupa una esquina (otras capas), esta va a la opuesta.
+  const lista = otraLeyenda ? candidatas.filter(([c]) => c !== (opts.memoria?.get('leyenda') ?? 'abajo-izq')) : candidatas;
+  let elegida = opts.memoria?.get('leyenda-compacta');
+  if (!elegida || !lista.some(([c]) => c === elegida)) {
+    elegida = lista[0][0];
+    if (opts.datosEn) {
+      let menos = Infinity;
+      for (const [c, x, y] of lista) {
+        const d = opts.datosEn(Math.max(0, x / w), Math.max(0, y / h), Math.min(1, (x + ancho) / w), Math.min(1, (y + alto) / h));
+        if (d < menos - 0.5) [menos, elegida] = [d, c];
+      }
+    }
+    opts.memoria?.set('leyenda-compacta', elegida);
+  }
+  const [, x, y] = lista.find(([c]) => c === elegida) ?? lista[0];
+  rotulosBajo(w, [x, y, x + ancho, y + alto], 'la leyenda', t);
+  ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op));
+  ctx.fillStyle = PAPEL_LEYENDA;
+  ctx.beginPath();
+  ctx.roundRect(x, y, ancho, alto, 6 * u);
+  ctx.fill();
+  ctx.textBaseline = 'middle';
+  let yy = y + pad;
+  if (titulo) {
+    ctx.font = fTit;
+    ctx.letterSpacing = `${1.6 * u}px`;
+    ctx.fillStyle = 'rgba(243,236,224,0.7)';
+    ctx.fillText(titulo.toUpperCase(), x + pad, yy + 8 * u);
+    yy += 20 * u;
+  }
+  ctx.font = fFila;
+  ctx.letterSpacing = `${1 * u}px`;
+  filas.forEach(({f, op}, i) => {
+    const cx = x + pad + xCol[Math.floor(i / porCol)];
+    const cy = yy + (i % porCol) * celda + celda / 2;
+    ctx.globalAlpha = op;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = f.color;
+    ctx.lineWidth = 4 * u;
+    ctx.beginPath();
+    ctx.moveTo(cx + 2 * u, cy);
+    ctx.lineTo(cx + muestra - 2 * u, cy);
+    ctx.stroke();
+    if (f.guion) {
+      ctx.strokeStyle = '#F3EADC';
+      ctx.lineWidth = 1.6 * u;
+      ctx.setLineDash([4 * u, 3 * u]);
+      ctx.beginPath();
+      ctx.moveTo(cx + 2 * u, cy);
+      ctx.lineTo(cx + muestra - 2 * u, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = TINTA_LEYENDA;
+    ctx.fillText(f.texto.toUpperCase(), cx + muestra + 8 * u, cy);
+  });
+  if (nota) {
+    ctx.globalAlpha = Math.max(...leyendas.map((l) => l.op)) * 0.75;
+    ctx.font = fNota;
+    ctx.letterSpacing = '0px';
+    ctx.fillStyle = TINTA_LEYENDA;
+    ctx.fillText(nota, x + pad, yy + porCol * celda + 9 * u);
+  }
+  ctx.restore();
+};
 
 const pintarLeyendas = (ctx: CanvasRenderingContext2D, w: number, h: number, u0: number, p: Proyecto, t: number,
   leyendas: {ley: Leyenda; op: number}[], hayLogo: boolean, opts: ApoyoOverlay, ajuste = 1): void => {

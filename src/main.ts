@@ -1499,6 +1499,12 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
   todas.addEventListener('click', () => {
     // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
     for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: en ? c.nombre_en ?? c.nombre : c.nombre});
+    // Los puntos amarillos de las ciudades de hoy (plantilla del atlas) no dicen nada de la red de 1835 o 1900 y se
+    // confundían con estaciones: el mapa de ferrocarriles se pinta sin ellos (se vuelven a poner en Estilo → Ciudades).
+    if (g.id === GRUPO_FERRO && p.opciones.ciudades) {
+      p.opciones.ciudades = false;
+      recargarEstilo();
+    }
     void renderCatalogo();
   });
   const huecos = el('details', {className: 'ferro-huecos', open: true});
