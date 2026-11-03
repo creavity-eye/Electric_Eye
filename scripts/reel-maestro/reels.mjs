@@ -12,7 +12,7 @@ import {plantillaReel} from '../../servidor/plantilla-reel.mjs';
 import {montarPlanos} from '../../servidor/direccion.mjs';
 import {GUIONES} from './guiones.mjs';
 import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
-import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
+import {ajustarLectura, separarRotulosPisados, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const {completar, revisarProyecto, puntoPais} = await import('../../servidor/mcp.mjs');
@@ -110,6 +110,13 @@ export const montarReel = async (g) => {
       p.elementos = l2.elementos;
       lect.cambios.push(...l2.cambios);
     }
+  }
+  // Rótulos que se pisan con otro (revisor): se separan en el tiempo; luego otra pasada de lectura por si alguno quedó corto.
+  const pis = separarRotulosPisados(p, revisarProyecto);
+  if (pis.cambios.length) {
+    p.elementos = pis.elementos;
+    p.elementos = ajustarLectura(p, {aceptar: sinFallosNuevos(revisarProyecto, p)}).elementos;
+    for (const c of pis.cambios) notas.push(`solape: «${c.texto}» ${c.antes.join('–')} → ${c.despues ? c.despues.join('–') : 'retirado'}`);
   }
   for (const c of vidas.cambios) notas.push(`vida: «${c.nombre}» ${c.antes.join('–')} → ${c.despues.map((x) => x.join('–')).join(', ')}`);
   for (const c of lect.cambios) notas.push(`lectura: «${c.texto}» ${c.antes.join('–')} → ${c.despues.join('–')}`);

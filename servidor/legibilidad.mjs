@@ -517,3 +517,46 @@ export const separarTituloMapa = (p) => {
   }
   return {elementos, cambios};
 };
+
+/**
+ * Rótulos del mapa que el revisor da por pisados (««A» y «B» se pisan en pantalla hacia el segundo T»): se separan en el
+ * tiempo. Se prueba, en orden, que el primero salga cuando entra el segundo, que el segundo entre cuando sale el primero
+ * y, si nada vale, retirar el que no es pieza (un rótulo pisado no se lee). Vale el cambio que quita el solape sin traer
+ * otro fallo (salvo de lectura, que se ajusta después). `revisar`: revisarProyecto del conector. Devuelve {elementos, cambios}.
+ */
+export const separarRotulosPisados = (p, revisar) => {
+  let els = [...(p.elementos ?? [])];
+  const cambios = [];
+  const lectura = (f) => /^Lectura: /.test(f);
+  for (let vuelta = 0; vuelta < 12; vuelta++) {
+    const antes = revisar({...p, elementos: els});
+    const m = antes.map((f) => f.match(/^«(.+)» y «(.+)» se pisan en pantalla hacia el segundo ([\d.]+)/)).find(Boolean);
+    if (!m) break;
+    const [, a, b, ts] = m, t = Number(ts);
+    const vivo = (n) => els.findIndex((e) => !e.oculto && (e.texto ?? e.nombre) === n && (e.desde ?? 0) <= t + 0.5 && (e.hasta ?? 1e9) >= t - 0.5);
+    const ia = vivo(a), ib = vivo(b);
+    if (ia < 0 || ib < 0) break;
+    const [i1, i2] = (els[ia].desde ?? 0) <= (els[ib].desde ?? 0) ? [ia, ib] : [ib, ia];
+    const e1 = els[i1], e2 = els[i2];
+    const d2 = e2.hasta - e2.desde;
+    const pruebas = [
+      [i1, {...e1, hasta: r2(e2.desde - 0.05)}],
+      [i2, {...e2, desde: r2(e1.hasta + 0.05), hasta: r2(e1.hasta + 0.05 + d2)}],
+      ...[[i2, e2], [i1, e1]].filter(([, e]) => e.tipo === 'texto').map(([i, e]) => [i, {...e, oculto: true}]),
+    ].filter(([, x]) => x.oculto || x.hasta > x.desde + 1);
+    const base = new Set(antes);
+    let hecho = false;
+    for (const [i, x] of pruebas) {
+      const prueba = els.map((y, k) => (k === i ? x : y));
+      const ahora = revisar({...p, elementos: prueba});
+      const sinLectura = (xs) => xs.filter((f) => !lectura(f)).length;
+      if (sinLectura(ahora) >= sinLectura(antes) || !ahora.every((f) => base.has(f) || lectura(f))) continue;
+      cambios.push({texto: x.texto ?? x.nombre, antes: [els[i].desde, els[i].hasta], despues: x.oculto ? null : [x.desde, x.hasta]});
+      els = prueba;
+      hecho = true;
+      break;
+    }
+    if (!hecho) break;
+  }
+  return {elementos: els, cambios};
+};
