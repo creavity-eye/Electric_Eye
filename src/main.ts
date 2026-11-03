@@ -1547,7 +1547,7 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
   const lista = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
   const controles: HTMLElement[] = [
     el('p', {className: 'ayuda', textContent: c ? `${c.nombre} · ${c.fuente} · ${c.licencia}${c.notas ? ` — ${c.notas}` : ''}`
-      : `La capa "${e.capa}" no está en el catálogo.`}),
+      : idiomaActual() === 'en' ? `Layer "${e.capa}" is not in the catalogue.` : `La capa "${e.capa}" no está en el catálogo.`}),
     cColor('Color', colorDeCapa(e, forma), (s) => (e.color = s)),
     cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
     fila(
