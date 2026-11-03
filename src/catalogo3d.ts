@@ -226,8 +226,8 @@ const ferro = (): Pieza3d[] => Object.entries(FERROCARRILES_HISTORICOS).map(([cl
 const tecnicos = (): Pieza3d[] => Object.entries(OBJETOS_TECNICOS).map(([clave, f]): Pieza3d => ({
   clave, nombre: f.nombre, nombre_en: f.nombre_en, familia: 'civil', tipo: f.tipo, grupo: 'Objetos técnicos', origen: f.pais, paises: [], metros: f.metros,
   tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
-  fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`,
-  fuente_en: `${f.fuente_en} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`, sinonimos: f.sinonimos, crear: () => f.crear()}));
+  fuente: f.referencia ? `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})` : f.fuente,
+  fuente_en: f.referencia ? `${f.fuente_en} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})` : f.fuente_en, sinonimos: f.sinonimos, crear: () => f.crear()}));
 
 // ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
 const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {

@@ -4,6 +4,7 @@
 // Cada cifra lleva su fuente en `fuente`; lo que es proporción sobre la foto de referencia lleva su ±%.
 import * as THREE from 'three';
 import {M, nueva, Pieza, type Referencia} from './ferrocarriles-historicos';
+import {optimusGen2, ROBOTS_HUMANOIDES} from './robots-humanoides';
 
 type V3 = [number, number, number];
 export type ObjetoTecnico = {
@@ -15,7 +16,13 @@ export type ObjetoTecnico = {
   fuente: string;
   fuente_en: string;
   url_fuente: string;
-  referencia: Referencia;
+  /** Foto de referencia en Commons (si la hay). */
+  referencia?: Referencia;
+  /** Fabricante y masa publicada (robots humanoides); `estimado` si alguna cifra no es pública. */
+  fabricante?: string;
+  masa?: string;
+  masa_en?: string;
+  estimado?: boolean;
   /** Pie de figura: atribución y avisos («esquemático»), ES / EN. */
   pie: string;
   pie_en: string;
@@ -163,51 +170,10 @@ const gpu = () => {
   return p.grupo(L, {tipo: 'tecnico'});
 };
 
-// ══ 3 · Tesla Optimus Gen 2 (esquemático) ═══════════════════════════════════════════════════════
-// 173 cm y manos de 11 GDL (Wikipedia, «Optimus (robot)»); 28 actuadores (Robotics 24/7, AI Day 2022). Proporciones sobre la
-// foto CC BY 2.0 de Steve Jurvetson, ±10 %. El interior no es público: esquemático.
-const optimus = () => {
-  const p = new Pieza();
-  const blanco = M.pintura('#E9EAEC', 0.35);
-  const negro = M.pintura('#1B1C1E', 0.3);
-  const gris = M.pintura('#7B8087', 0.4);
-  const bat = M.pintura('#3C6E9E', 0.5);
-  for (const s of [-1, 1]) {
-    p.enParte('Feet', () => p.caja(negro, 0.1, 0.24, 0.055, [s * 0.1, -0.03, 0.028]));
-    p.enParte('Legs', () => {
-      p.cil(blanco, 0.05, 0.37, [s * 0.1, 0, 0.29], 'z', 24, 0.062);
-      p.cil(blanco, 0.068, 0.36, [s * 0.1, 0, 0.71], 'z', 24, 0.08);
-    });
-    p.enParte('Arms', () => {
-      p.cil(blanco, 0.045, 0.26, [s * 0.255, 0, 1.25], 'z', 20, 0.05);
-      p.cil(blanco, 0.036, 0.22, [s * 0.255, 0, 0.98], 'z', 20, 0.042);
-    });
-    p.enParte('Hands', () => {
-      p.caja(negro, 0.03, 0.075, 0.09, [s * 0.255, 0, 0.8]);
-      for (let f = 0; f < 4; f++) p.barra(negro, [s * 0.255, -0.03 + f * 0.02, 0.755], [s * 0.255, -0.03 + f * 0.02, 0.68], 0.0075, 8);
-      p.barra(negro, [s * 0.255, -0.04, 0.79], [s * 0.255, -0.07, 0.74], 0.008, 8);
-    });
-    p.enParte('Actuators', () => {
-      p.cil(gris, 0.032, 0.07, [s * 0.1, 0, 0.08], 'x', 18); // tobillo
-      p.cil(gris, 0.05, 0.11, [s * 0.1, 0, 0.5], 'x', 20); // rodilla
-      p.cil(gris, 0.06, 0.1, [s * 0.1, 0, 0.91], 'x', 20); // cadera
-      p.cil(gris, 0.058, 0.09, [s * 0.235, 0, 1.4], 'x', 20); // hombro
-      p.cil(gris, 0.04, 0.08, [s * 0.255, 0, 1.11], 'x', 18); // codo
-      p.cil(gris, 0.03, 0.05, [s * 0.255, 0, 0.86], 'x', 16); // muñeca
-    });
-  }
-  p.enParte('Hips', () => p.caja(negro, 0.3, 0.17, 0.13, [0, 0, 0.97]));
-  p.enParte('Torso and battery', () => {
-    p.torno(blanco, [[0.15, 0], [0.17, 0.1], [0.2, 0.3], [0.19, 0.4], [0.12, 0.43], [0, 0.44]], [0, 0, 1.03], 32);
-    p.caja(bat, 0.24, 0.05, 0.26, [0, -0.13, 1.22]);
-  });
-  p.enParte('Neck', () => p.cil(gris, 0.035, 0.08, [0, 0, 1.5], 'z', 16));
-  p.enParte('Head', () => {
-    p.torno(blanco, [[0, 0], [0.07, 0.01], [0.095, 0.07], [0.1, 0.12], [0.085, 0.17], [0.05, 0.193], [0, 0.2]], [0, 0, 1.53], 32);
-    p.caja(negro, 0.14, 0.02, 0.07, [0, -0.09, 1.64]);
-  });
-  return p.grupo(1.73, {tipo: 'tecnico'});
-};
+// ══ 3 · Tesla Optimus Gen 2 ═════════════════════════════════════════════════════════════════
+// Con el esqueleto común de los humanoides (src/robots-humanoides.ts): 173 cm y 57 kg (Tesla), manos de 5 dedos y 11 GDL,
+// dedos de los pies articulados (Gen 2, dic. 2023). Proporciones sobre la foto CC BY 2.0 de Steve Jurvetson, ±10 %.
+const optimus = optimusGen2;
 
 const C = 'https://commons.wikimedia.org/wiki/';
 const ref = (archivo: string, commons: string, licencia: string, autor: string): Referencia => ({archivo: `docs/img/ref-objetos/${archivo}`, commons: C + commons, licencia, autor});
@@ -232,12 +198,17 @@ export const OBJETOS_TECNICOS: Record<string, ObjetoTecnico> = Object.fromEntrie
     pie_en: 'TU104 die reference photo: Fritzchens Fritz, CC0. Memory and VRM layout schematic.',
     sinonimos: ['gpu', 'rtx 2080', 'tarjeta grafica', 'nvidia', 'tu104', 'graphics card'], crear: gpu},
   'optimus-gen2': {nombre: 'Robot humanoide Tesla Optimus (Gen 2)', nombre_en: 'Tesla Optimus humanoid robot (Gen 2)', tipo: 'tecnico', pais: 'USA',
+    fabricante: 'Tesla', masa: '57 kg (cifra de Tesla: 125 lb; la Gen 2 se anunció 10 kg más ligera que la Gen 1)', masa_en: '57 kg (Tesla’s figure: 125 lb; Gen 2 was announced 10 kg lighter than Gen 1)',
     metros: [0.6, 0.3, 1.73],
-    fuente: 'Wikipedia «Optimus (robot)» (173 cm previstos; manos de 11 grados de libertad en la Gen 2, 2023); Robotics 24/7 sobre el AI Day 2022 de Tesla (28 actuadores; manos de 6 actuadores y 11 GDL). Proporciones sobre la foto de Steve Jurvetson (CC BY 2.0), ±10 %; el interior (batería, reparto de actuadores) no es público y es esquemático',
-    fuente_en: 'Wikipedia “Optimus (robot)” (173 cm planned; Gen 2 hands with 11 degrees of freedom, 2023); Robotics 24/7 on Tesla AI Day 2022 (28 actuators; hands with 6 actuators and 11 DoF). Proportions from Steve Jurvetson’s photo (CC BY 2.0), ±10 %; the internals (battery, actuator layout) are not public and are schematic',
+    fuente: 'Tesla, Tesla Bot (AI Day 2021): 5 ft 8 in (1,73 m) y 125 lb (57 kg); Tesla, vídeo «Optimus Gen 2» (12-12-2023): manos de 11 grados de libertad, dedos de los pies articulados, 10 kg menos; Wikipedia «Optimus (robot)»; Robotics 24/7 sobre el AI Day 2022 (28 actuadores). Proporciones sobre la foto de Steve Jurvetson (CC BY 2.0), ±10 %; el interior (batería, reparto de actuadores) no es público y es esquemático',
+    fuente_en: 'Tesla, Tesla Bot (AI Day 2021): 5 ft 8 in (1.73 m) and 125 lb (57 kg); Tesla, “Optimus Gen 2” video (12 Dec 2023): 11-DoF hands, articulated toes, 10 kg lighter; Wikipedia “Optimus (robot)”; Robotics 24/7 on AI Day 2022 (28 actuators). Proportions from Steve Jurvetson’s photo (CC BY 2.0), ±10 %; the internals (battery, actuator layout) are not public and are schematic',
     url_fuente: 'https://www.robotics247.com/article/tesla_shares_more_details_about_optimus_humanoid_robot/tesla',
     referencia: ref('tesla-optimus-jurvetson.jpg', 'File:Latest_Tesla_Optimus_Humanoid_Robot.jpg', 'CC BY 2.0', 'Steve Jurvetson'),
     pie: 'Esquemático: el interior no es público. Foto de referencia: «Latest Tesla Optimus Humanoid Robot», Steve Jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).',
     pie_en: 'Schematic: the internals are not public. Reference photo: “Latest Tesla Optimus Humanoid Robot”, Steve Jurvetson, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).',
     sinonimos: ['optimus', 'tesla bot', 'humanoide', 'robot humanoide', 'humanoid robot'], crear: optimus},
+  ...ROBOTS_HUMANOIDES,
 } as Record<string, ObjetoTecnico>).map(([k, v]) => [k, {...v, crear: nueva(v.crear)}]));
+
+/** Claves del tema «Robots humanoides» de la biblioteca de Objetos. */
+export const HUMANOIDES = new Set(['optimus-gen2', ...Object.keys(ROBOTS_HUMANOIDES)]);

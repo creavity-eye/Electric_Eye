@@ -664,7 +664,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     if (m || fer?.periodo) {
       const dl = el('dl', 'od-datos');
       const dato = (k: string, v: string) => dl.append(el('dt', '', k), el('dd', '', v));
-      if (m) dato(L('Real size (L × W × H)', 'Medidas reales (largo × ancho × alto)'), m.map(fmt).join(' × '));
+      if (tec?.fabricante) dato(L('Maker', 'Fabricante'), tec.fabricante);
+      if (m) dato(L('Real size (L × W × H)', 'Medidas reales (largo × ancho × alto)'), m.map(fmt).join(' × ') + (tec?.estimado ? L(' (partly estimated)', ' (en parte estimado)') : ''));
+      if (tec?.masa) dato(L('Mass', 'Peso'), en() ? tec.masa_en ?? tec.masa : tec.masa);
       if (fer?.periodo) dato(L('In service', 'En servicio'), `${fer.periodo[0]}${fer.periodo[1] === 9999 ? L('–today', '–hoy') : fer.periodo[1] !== fer.periodo[0] ? `–${fer.periodo[1]}` : ''}`);
       que.append(dl);
     }

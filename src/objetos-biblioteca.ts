@@ -3,6 +3,7 @@
 // the list of pieces that also have an «Anatomía exacta» figure (src/anatomy-exact/vista.ts PIEZAS_EXACTAS).
 // Nothing is described here: names, descriptions, sizes and sources come from the catalogue entries themselves.
 import {catalogo3d, type Pieza3d} from './catalogo3d';
+import {HUMANOIDES} from './objetos-tecnicos';
 
 export type Doble = {es: string; en: string};
 export type Tema = {id: string; nombre: Doble};
@@ -26,6 +27,7 @@ export const TEMAS: Tema[] = [
   {id: 'destacados', nombre: {es: 'Destacados', en: 'Featured'}},
   {id: 'energia', nombre: {es: 'Energía nuclear e infraestructura energética', en: 'Nuclear power and energy infrastructure'}},
   {id: 'tecnologia', nombre: {es: 'Semiconductores y tecnología', en: 'Semiconductors and technology'}},
+  {id: 'robots', nombre: {es: 'Robots humanoides', en: 'Humanoid robots'}},
   {id: 'espacio', nombre: {es: 'Espacio', en: 'Space'}},
   {id: 'tierra', nombre: {es: 'Defensa · tierra', en: 'Defence · land'}},
   {id: 'aire', nombre: {es: 'Defensa · aire', en: 'Defence · air'}},
@@ -58,6 +60,7 @@ const GRUPO_EN_FIJO: Record<string, string> = {'Ferrocarriles 1900–2026': 'Rai
 
 const temaDe = (p: Pieza3d): string => {
   if (p.clave === 'vasija-pwr') return 'energia';
+  if (HUMANOIDES.has(p.clave)) return 'robots';
   if (p.tipo === 'tecnico') return 'tecnologia';
   if (p.tipo === 'energia') return 'energia';
   if (p.tipo === 'espacio') return 'espacio';

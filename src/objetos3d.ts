@@ -423,13 +423,45 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   // Camera distance that fits the object in the frame. The Fig card's title and readout are fixed-size text (≈ 40 px
   // bands top and bottom): on a small preview (a phone, 358 × 202 px) they took a big share of the height and a tall
   // object (the PWR vessel) ran into the title. Only the free band between them counts, and narrow frames fit by width.
-  const distancia = () => {
+  // Tight fit (all objects): the assembled box, seen from the current elevation at 8 headings around it (so orbiting
+  // never cuts it), fills ~78 % of the free band; while taken apart the camera backs off to the exploded box. The old
+  // bounding-sphere fit left slender objects (a 1.73 m humanoid) at ~30–60 % of the height.
+  let cajaJunta = new THREE.Box3();
+  let cajaSuelta = new THREE.Box3();
+  const ajuste = (caja: THREE.Box3, elev: number) => {
     const alto = renderer.domElement.clientHeight || 450;
     const libre = lineal() ? Math.max(0.4, 1 - (2 * 40) / alto) : 1;
-    return (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / libre / Math.min(1, camara.aspect);
+    const tv = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * 0.78;
+    const th = tv * camara.aspect;
+    const c = orbita.target;
+    const esq = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).sub(c));
+    let d = 0;
+    for (let h = 0; h < 8; h++) {
+      const a = (h / 8) * Math.PI * 2 + Math.PI / 4;
+      const dir = new THREE.Vector3(Math.sin(a) * Math.cos(elev), Math.sin(elev), Math.cos(a) * Math.cos(elev));
+      const der = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      const arr = new THREE.Vector3().crossVectors(dir, der);
+      for (const q of esq) {
+        const w = q.dot(dir);
+        d = Math.max(d, w + Math.abs(q.dot(arr)) / (tv * libre), w + Math.abs(q.dot(der)) / th);
+      }
+    }
+    return d;
+  };
+  const distancia = () => {
+    if (cajaJunta.isEmpty()) {
+      const alto = renderer.domElement.clientHeight || 450;
+      const libre = lineal() ? Math.max(0.4, 1 - (2 * 40) / alto) : 1;
+      return (radio * 1.55) / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / libre / Math.min(1, camara.aspect);
+    }
+    const v = camara.position.clone().sub(orbita.target);
+    const elev = v.lengthSq() > 1e-9 && objeto ? Math.asin(THREE.MathUtils.clamp(v.normalize().y, -1, 1)) : Math.atan(0.82 / Math.SQRT2);
+    const t = ease(apart);
+    return ajuste(cajaJunta, elev) * (1 - t) + ajuste(cajaSuelta, elev) * t;
   };
   const encuadrar = () => {
     camara.fov = lineal() ? 9 : 35;
+    camara.position.copy(orbita.target).add(new THREE.Vector3(1, 0.82, 1).normalize());
     const d = distancia();
     camara.position.copy(orbita.target).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(d));
     camara.near = d / 50;
@@ -437,9 +469,19 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
     camara.updateProjectionMatrix();
   };
   const ponerApart = (v: number) => {
+    // Interactive view: the camera follows the parts out and back, keeping the user's own zoom (ratio to the fit).
+    const antes = guion || cajaJunta.isEmpty() ? 0 : distancia();
     apart = v;
     const k = ease(v) * 0.5;
     for (const p of partes) p.m.position.copy(p.base).addScaledVector(p.dir, k);
+    if (antes > 0) {
+      const dir = camara.position.clone().sub(orbita.target);
+      const ahora = distancia();
+      camara.position.copy(orbita.target).addScaledVector(dir, ahora / antes);
+      camara.near = Math.min(camara.near, (dir.length() * ahora) / antes / 50);
+      camara.far = Math.max(camara.far, ((dir.length() * ahora) / antes) * 4);
+      camara.updateProjectionMatrix();
+    }
     bApart.textContent = apart > 0.5 ? tx('montar') : tx('tomar');
     bApart.setAttribute('aria-pressed', String(apart > 0.5));
     dato();
@@ -500,6 +542,13 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
       }
     }
     orbita.target.copy(centro);
+    // Boxes for the fit: assembled, and with every part at its taken-apart place.
+    cajaJunta = caja.clone();
+    for (const p of partes) p.m.position.copy(p.base).addScaledVector(p.dir, 0.5);
+    g.updateMatrixWorld(true);
+    cajaSuelta = new THREE.Box3().setFromObject(g).union(caja);
+    for (const p of partes) p.m.position.copy(p.base);
+    g.updateMatrixWorld(true);
     if (!estado.dataset.fijo) estado.textContent = tx('destino').replace('{f}', `object-${clave}-${formato.value}.webm`);
     encuadrar();
     pintarChips();
