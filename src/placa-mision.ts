@@ -17,6 +17,10 @@ export const sitioPlaca = (caja: {x0: number; x1: number; y0: number; y1: number
   const cand: [number, number][] = [...lados, [xc, y0 - g - Hh], [xc, y1 + g]];
   const cabe = ([x, y]: [number, number]) => x >= -rx + m - 0.5 && x + W <= rx - m + 0.5 && y >= suelo - 0.5 && y + Hh <= techo + 0.5;
   const libre = ([x, y]: [number, number]) => x + W <= x0 || x >= x1 || y + Hh <= y0 || y >= y1;
-  const [px0, py0] = cand.find((c) => cabe(c) && libre(c)) ?? (rx - x1 > x0 + rx ? [x1 + g, yc] : [x0 - g - W, yc]);
-  return [lim(px0, -rx + m, rx - m - W), lim(py0, suelo, techo - Hh)];
+  const sujeto = (c: [number, number]): [number, number] => [lim(c[0], -rx + m, rx - m - W), lim(c[1], suelo, techo - Hh)];
+  const libreYa = cand.find((c) => cabe(c) && libre(c));
+  if (libreYa) return sujeto(libreYa);
+  // Nada cabe libre (pieza que llena el cuadro, 9:16): la posición dentro del cuadro que menos la tapa.
+  const tapa = ([x, y]: [number, number]) => Math.max(0, Math.min(x + W, x1) - Math.max(x, x0)) * Math.max(0, Math.min(y + Hh, y1) - Math.max(y, y0));
+  return cand.map(sujeto).sort((a, b) => tapa(a) - tapa(b))[0];
 };

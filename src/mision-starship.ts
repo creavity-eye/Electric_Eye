@@ -1776,15 +1776,18 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
      * sin bajar a la franja de abajo (16 %), que es la de los textos y rótulos del proyecto.
      */
     const colocar = (tg: ReturnType<typeof rotulo>, base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number, izquierda: boolean,
-      extra: {p: THREE.Vector3; r: number}[] = []) => {
+      extra: {p: THREE.Vector3; r: number}[] = [], ancla: THREE.Vector3 = base) => {
       if (!PANTALLA.activa || !tg.obj.visible) return;
-      const a = aPantalla(base);
+      // El desplazamiento de la placa es desde SU ancla (la de fijar), no desde la base de la caja: con la pila entera la
+      // caja empieza en el propulsor y la placa se ancla en la nave (a 6 s la placa salía 70 m de pila más arriba).
+      const a = aPantalla(ancla);
       if (!a) return;
       const W = tg.uTam.value.x;
       const Hh = tg.uTam.value.y;
       const rx = RESOLUCION.value.x / 2;
       const ry = RESOLUCION.value.y / 2;
-      const m = 24 * esc;
+      // Margen: en vertical, 6 % del ancho a cada lado (en las hojas 9:16 la placa se salía por la derecha con 24 px).
+      const m = ry > rx ? Math.max(24 * esc, 0.12 * rx) : 24 * esc;
       const suelo = -ry + 0.32 * ry; // franja de abajo: textos del proyecto
       // Techo: el 17 % de arriba queda libre (en vertical ahí va la línea de fuentes, a ≈ 13 % del alto).
       const techo = ry - Math.max(m, 0.34 * ry);
@@ -1827,7 +1830,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Con la pila entera (antes de separar), la caja es la pila, y en la plataforma también la torre.
       const ejeN = Z.clone().applyQuaternion(nave.quaternion);
       const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
-      if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, torreCaja);
+      if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, torreCaja, nave.position);
       else colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false);
     } else tagNave.fijar('nave', [''], nave.position, 0);
     if (tel && separado && booster.visible && act.has('regreso')) {

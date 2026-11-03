@@ -51,9 +51,9 @@ try {
   const PAD = S.en;
   const real = clave === 'starbase' || clave === 'cabo';
   await llamar('escribir_plan', {plan: en
-    ? 'Starship from Necoclí (66 s, hypothetical): 1. Liftoff close-up: the stack and its tower fill half the frame. 2. Max-Q over the Gulf of Urabá. 3. Hot staging up close. 4. Super Heavy back to the tower. 5. Ship to orbit over the Caribbean. 6. Reentry and splashdown.'
-    : 'Starship desde Necoclí (66 s, hipotético): 1. Despegue en primer plano: la pila y su torre llenan media pantalla. 2. Max-Q sobre el golfo de Urabá. 3. Separación en caliente de cerca. 4. Super Heavy vuelve a la torre. 5. La nave a órbita sobre el Caribe. 6. Reingreso y amerizaje.'});
-  await llamar('nuevo_proyecto', {nombre: en ? 'Starship from Necoclí' : 'Starship desde Necoclí', formato: '16:9', duracion: 66, idioma,
+    ? `Starship ${S.ing.toLowerCase()} (66 s): 1. Liftoff close-up: the stack and its tower fill half the frame. 2. Max-Q. 3. Hot staging up close. 4. Super Heavy back to the tower. 5. Ship to orbit. 6. Reentry and splashdown.`
+    : `Starship ${S.es.toLowerCase()} (66 s): 1. Despegue en primer plano: la pila y su torre llenan media pantalla. 2. Max-Q. 3. Separación en caliente de cerca. 4. Super Heavy vuelve a la torre. 5. La nave a órbita. 6. Reingreso y amerizaje.`});
+  await llamar('nuevo_proyecto', {nombre: `Starship · ${en ? S.ing : S.es}`, formato: '16:9', duracion: 66, idioma,
     fuente: en ? `SpaceX (Starship: 121 m, 9 m, 33 Raptor)${real ? '; FAA' : '; hypothetical site'}` : `SpaceX (Starship: 121 m, 9 m, 33 Raptor)${real ? '; FAA' : '; sitio hipotético'}`});
   await llamar('anadir_elementos', {elementos: [
     {tipo: 'lanzamiento', modelo: 'starship', origen: PAD, regreso: 'torre', desde: 0.5},
@@ -88,11 +88,13 @@ try {
   if (amplios.length) codigo = 1;
   console.log(consola.filter((x) => /planos\]/.test(x)).join('\n'));
   const tiempos = (process.env.TIEMPOS ?? '1.2,3.5,6,10,16,22,28,38,47').split(',').map(Number);
+  if (process.env.SONDA) await pag.evaluate(() => { globalThis.DEPURAR_PLACA = true; });
   const r = await llamar('hoja_de_contactos', {tiempos});
   const img = r.content.find((c) => c.type === 'image');
   const ruta = join(RAIZ, 'docs', 'img', `starship-necocli-${sufijo}.jpg`);
   writeFileSync(ruta, Buffer.from(img.data, 'base64'));
   console.log('hoja:', ruta);
+  if (process.env.SONDA) console.log(consola.filter((x) => /^placa/.test(x)).slice(-4).join('\n'));
   if (process.env.SONDA) console.log('sonda', await pag.evaluate(async () => {
     const m = await import('/src/efectos-ataque.ts');
     const c = document.querySelector('canvas.maplibregl-canvas');
