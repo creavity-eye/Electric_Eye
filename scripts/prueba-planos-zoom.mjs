@@ -114,6 +114,19 @@ try {
     {tipo: 'texto', texto: 'Misión de Starship'}]});
   const quedan = textosEnEspanol(pEn);
   ok(!quedan.length, `proyecto EN de Starship con español: ${quedan.map((x) => x.texto).join(', ')}`);
+
+  // 6. El cohete es protagonista: el revisor (revisar_proyecto) pide el despegue en primer plano, en ES y en EN.
+  const {revisarProyecto} = await import('../servidor/mcp.mjs');
+  const {mensajesEnIngles} = await import('../servidor/mensajes-en.mjs');
+  const lanz = {id: 'l', tipo: 'ataque', modo: 'lanzamiento', nombre: 'Misión Starship', origen: [-76.79, 8.445], destino: [-75, 13], desde: 0.5, duracion: 60};
+  const lejos = JSON.stringify(revisarProyecto({duracion: 66, opciones: {}, elementos: [lanz],
+    camara: [{t: 0, centro: [-76.8, 8.5], zoom: 9, rumbo: 0, inclinacion: 58}]}));
+  ok(/protagonista/.test(lejos), 'revisor: un despegue visto a zoom 9 no se marca');
+  const msg = JSON.parse(lejos.match(/"(«Misión Starship»: el cohete es el protagonista(?:[^"\\]|\\.)*)"/)?.[0] ?? '""');
+  ok(msg && !PARECE_ESPANOL.test(mensajesEnIngles(msg).replace(/«[^»]*»|planos_de_camara|seguir_vehiculo|objetivo/g, '')), 'revisor: el aviso del protagonista no tiene inglés');
+  const cerca = JSON.stringify(revisarProyecto({duracion: 66, opciones: {}, elementos: [lanz],
+    camara: [{t: 0, seguir: 'starship', centro: [0, 0], zoom: 12.3, rumbo: 0, inclinacion: 60}]}));
+  ok(!/protagonista/.test(cerca), 'revisor: un despegue con la cámara de seguimiento se marca igual');
 } finally {
   rmSync(dir, {recursive: true, force: true});
 }

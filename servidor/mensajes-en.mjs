@@ -45,6 +45,8 @@ const PATRONES = [
     () => 'The map uses OpenStreetMap streets: add «© OpenStreetMap contributors» to the source line (configurar_estilo({fuente})).'],
   [/^La cámara sigue a un vehículo \((.+)\) en (.+) s, pero no hay ningún lanzamiento \(o el "elemento" no existe\): añade el lanzamiento o quita "seguir"\.$/s,
     (_, a, b) => `The camera follows a vehicle (${a}) at ${b} s, but there is no launch (or the "elemento" does not exist): add the launch or remove "seguir".`],
+  [/^(«.*»): el cohete es el protagonista y en el despegue \(segundo ([\d.]+)\) se ve de lejos, como un palito: pon ese plano en primer plano con planos_de_camara seguir_vehiculo \(objetivo "starship", zoom 12–12,5, inclinación 60°\)\.$/s,
+    (_, n, t) => `${n}: the rocket is the protagonist and at liftoff (second ${t}) it is seen from far away, like a stick: make that shot a close-up with planos_de_camara seguir_vehiculo (objetivo "starship", zoom 12–12.5, pitch 60°).`],
   [/^(«.*»): columna sin valor y unidad: no se sabe qué mide\.$/s, (_, n) => `${n}: column without value and unit: it is not clear what it measures.`],
   [/^(«.*»): gráfico sin unidad \(pon "unidad" o la unidad entre paréntesis en el título, y "sufijo" para las cifras\)\.$/s,
     (_, n) => `${n}: chart without a unit (set "unidad" or the unit in brackets in the title, and "sufijo" for the figures).`],

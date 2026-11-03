@@ -938,6 +938,8 @@ const elemento = z.object({
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
+  'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 60°), nunca solo ' +
+  'en un plano de mapa de 100 km donde se ve como un palito. ' +
   'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
   'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
   'Textos (texto, titulo, pin con etiqueta, cifra): sin "hasta" duran lo que tardan en leerse según su tipo (rótulo, ' +
@@ -2979,6 +2981,18 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
           // Una cámara de seguimiento a la nave durante el reingreso también lo enseña.
           (k.seguir === 'starship' && k.t >= (e.desde ?? 0) + planMision(e.fases).en.reingreso - 3))) {
         fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
+      }
+      // El cohete es el protagonista: el despegue va en primer plano (cámara de seguimiento o zoom ≥ 11 sobre la
+      // plataforma). En un plano de mapa de 100 km el cohete de 121 m (×35) es un palito gris (Starship desde Necoclí, 03-11).
+      if (e.modo === 'lanzamiento' && Array.isArray(e.origen)) {
+        const tDesp = (e.desde ?? 0) + planMision(e.fases).en.despegue + 1;
+        const plano = planosDe(p.camara ?? []).find((pl, i, a) => pl[0].t <= tDesp && (a[i + 1]?.[0].t ?? Infinity) > tDesp);
+        const cerca = plano && (plano[0].seguir === 'starship' || plano.some((k) => !k.seguir && k.zoom >= 11 &&
+          Math.hypot(k.centro[0] - e.origen[0], k.centro[1] - e.origen[1]) < 0.05));
+        if (p.camara?.length && !cerca) {
+          fallos.push(`${n}: el cohete es el protagonista y en el despegue (segundo ${Math.round(tDesp * 10) / 10}) se ve de lejos, como un palito: pon ` +
+            'ese plano en primer plano con planos_de_camara seguir_vehiculo (objetivo "starship", zoom 12–12,5, inclinación 60°).');
+        }
       }
       if (Number.isFinite(p.duracion) && fin > p.duracion) {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);
