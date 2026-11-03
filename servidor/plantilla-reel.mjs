@@ -98,8 +98,10 @@ export const estrenosDePaso = (paso) => Math.max(1, (paso.titulo ? 1 : 0) + Math
  * cosas que estrenar; lo que sobra va a los pasos que aún tienen estrenos y, si no queda ninguno, el bloque monta menos
  * planos (más largos: planos-cine los parte con cortes de ritmo, que siguen al mismo sujeto).
  */
-const repartirConEstreno = (n, lista) => {
+const repartirConEstreno = (n, lista, dur) => {
   const r = repartir(n, lista.length);
+  // Nunca menos planos de los que caben en 4,5 s cada uno (§7.6): esos se quedan aunque repitan sujeto.
+  const minimo = Math.ceil(dur / 4.5 - 1e-6);
   const tope = lista.map(estrenosDePaso);
   let sobra = 0;
   r.forEach((x, i) => { if (x > tope[i]) { sobra += x - tope[i]; r[i] = tope[i]; } });
@@ -107,6 +109,7 @@ const repartirConEstreno = (n, lista) => {
     const j = i % lista.length;
     if (r[j] < tope[j]) { r[j]++; sobra--; }
   }
+  for (let j = 0; r.reduce((a, x) => a + x, 0) < minimo; j = (j + 1) % r.length) r[j]++;
   return r;
 };
 
@@ -142,7 +145,7 @@ export const plantillaReel = (guion = {}) => {
         lista = [{}];
       }
     }
-    const reparto = repartirConEstreno(b.planos.length, lista);
+    const reparto = repartirConEstreno(b.planos.length, lista, b.hasta - b.desde);
     const nPlanos = reparto.reduce((a, x) => a + x, 0);
     const dPlano = (b.hasta - b.desde) / nPlanos;
     if (dPlano < 2.5 - 1e-6) {
