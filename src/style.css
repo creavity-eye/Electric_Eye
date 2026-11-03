@@ -324,6 +324,8 @@ body { grid-template-columns: clamp(232px, 16vw, 290px) minmax(0, 1fr) clamp(268
   .barra .mini select { font-size: 12px; }
 }
 .menu-mas #b-tema::after { content: ' Tema claro / oscuro'; }
+/* El diccionario (src/i18n.ts) no llega a los textos de CSS: cada uno, también en inglés (prueba-idioma-total). */
+html:lang(en) .menu-mas #b-tema::after { content: ' Light / dark theme'; }
 
 /* Auditoría visual del 18-10, defectos 5 a 11 (interfaz a 1600, 1366 y 1280 px). */
 /* 5 · Nombres de estilo sin partir palabras: dos columnas y corte solo entre palabras (con guion si hace falta). */

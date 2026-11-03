@@ -1,0 +1,77 @@
+// Palabras-firma del español y del inglés para la red de seguridad del idioma (scripts/prueba-idioma-total.mjs).
+// Un texto visible con la interfaz (o el vídeo) en inglés no puede llevar ninguna firma del español, y al revés.
+// Las firmas son palabras que NO existen en el otro idioma (o casi nunca: «de», «con», «the», «with»), más las letras
+// propias del español (ñ, tildes, ¿¡). Los nombres propios que se escriben igual en los dos idiomas (lugares con tilde
+// que el inglés conserva, marcas, fuentes de datos, piezas del catálogo) van en las listas blancas y se quitan antes.
+
+/** Firmas del español: letras propias y palabras de uso común que no existen en inglés. */
+export const FIRMA_ES = new RegExp('[áéíóúñ¿¡]|\\b(' + [
+  // Palabras gramaticales.
+  'de', 'del', 'la', 'las', 'el', 'los', 'con', 'para', 'por', 'que', 'sin', 'una', 'uno', 'unos', 'unas', 'y', 'en', 'al', 'se', 'su', 'sus',
+  'es', 'son', 'muy', 'esta', 'este', 'estos', 'estas', 'cuando', 'donde', 'pero', 'hasta', 'desde', 'sobre', 'entre', 'cada', 'todo',
+  'todos', 'todas', 'nada', 'puede', 'hay', 'lo', 'le', 'les', 'ya', 'otro', 'otra', 'otros', 'mismo', 'misma', 'aquí', 'ahora',
+  // Interfaz y vídeo.
+  'mapa', 'mapas', 'ciudad', 'ciudades', 'frente', 'frentes', 'ruta', 'rutas', 'texto', 'textos', 'zona', 'zonas', 'capa', 'capas',
+  'fuente', 'fuentes', 'tema', 'claro', 'oscuro', 'guardar', 'abrir', 'nuevo', 'nueva', 'quitar', 'borrar', 'elegir', 'cargando',
+  'ficha', 'fichas', 'pieza', 'piezas', 'columna', 'columnas', 'cifra', 'cifras', 'leyenda', 'pista', 'pistas', 'escenarios',
+  'cadenas', 'objetos', 'trabajos', 'borrador', 'exportar', 'capturar', 'plantilla', 'plantillas', 'avance', 'cita', 'autor',
+  'ferrocarriles', 'ferrocarril', 'estados', 'unidos', 'reino', 'imperio', 'guerra', 'horas', 'semanas', 'meses', 'hoy', 'ayer',
+  'rojo', 'azul', 'verde', 'negro', 'blanco', 'gris', 'amarillo', 'naranja', 'morado', 'arriba', 'abajo', 'izquierda', 'derecha',
+  'centro', 'cerca', 'lejos', 'grande', 'grandes', 'pequeño', 'tamaño', 'duración', 'velocidad', 'opacidad', 'grosor', 'discontinua',
+  'flecha', 'forma', 'estilo', 'vista', 'previa', 'cámara', 'inclinación', 'rumbo', 'segura', 'formato', 'cuadrado',
+  'época', 'épocas', 'vídeo', 'vídeos', 'cola', 'listo', 'lista', 'listos', 'hecho', 'aviso', 'avisos', 'sí',
+  'buscar', 'busca', 'añade', 'añadir', 'pulsa', 'haz', 'clic', 'elige', 'pon', 'quita', 'cambia', 'cambiar', 'usar', 'ver',
+  'mostrar', 'ocultar', 'cerrar', 'cancelar', 'aceptar', 'volver', 'siguiente', 'anterior', 'empezar', 'proyecto', 'proyectos',
+  'título', 'subtítulo', 'nombre', 'personaje', 'líder', 'líderes', 'cargo', 'retrato', 'bandera', 'país', 'países', 'fronteras',
+].join('|') + ')\\b', 'i');
+
+/** Firmas del inglés de interfaz: palabras que no existen en español. */
+export const FIRMA_EN = new RegExp('\\b(' + [
+  'the', 'and', 'of', 'with', 'for', 'from', 'to', 'your', 'you', 'this', 'that', 'these', 'those', 'is', 'are', 'was', 'be', 'it',
+  'its', 'in', 'on', 'at', 'by', 'or', 'not', 'here', 'now', 'there', 'when', 'where', 'which', 'what', 'how',
+  'add', 'remove', 'delete', 'save', 'open', 'new', 'untitled', 'map', 'maps', 'country', 'countries', 'city', 'cities', 'layer',
+  'layers', 'source', 'sources', 'settings', 'search', 'loading', 'light', 'dark', 'theme', 'click', 'select', 'show', 'hide', 'none',
+  'all', 'more', 'less', 'frame', 'title', 'text', 'zone', 'route', 'routes', 'front', 'leader', 'export', 'import', 'history', 'chains',
+  'objects', 'scenarios', 'cities', 'jobs', 'draft', 'capture', 'template', 'templates', 'advance', 'quote', 'author', 'railways',
+  'railroads', 'united', 'states', 'kingdom', 'empire', 'war', 'hours', 'weeks', 'months', 'today', 'blue', 'green', 'black',
+  'white', 'grey', 'gray', 'yellow', 'orange', 'purple', 'top', 'bottom', 'left', 'right', 'size', 'speed', 'opacity', 'width',
+  'dashed', 'arrow', 'shape', 'style', 'colour', 'view', 'camera', 'tilt', 'bearing', 'safe', 'square', 'era', 'videos', 'queue',
+  'ready', 'done', 'warning', 'warnings', 'yes', 'find', 'press', 'choose', 'put', 'change', 'use', 'close', 'cancel', 'back', 'next',
+  'previous', 'start', 'project', 'projects', 'subtitle', 'name', 'character', 'leaders', 'portrait', 'flag', 'borders', 'piece',
+  'pieces', 'column', 'figure', 'legend', 'track', 'tracks', 'by', 'year', 'years', 'off',
+].join('|') + ')\\b', 'i');
+
+/**
+ * Nombres propios y términos que se escriben igual en español y en inglés (o que el inglés conserva con tilde).
+ * Se borran del texto antes de buscar firmas. Cada entrada, con el motivo si no es obvio.
+ */
+export const PROPIOS = [
+  // Marca, producto y herramientas.
+  /Electric Eye/g, /MacroWise/gi, /\bClaude\b/g, /\bMCP\b/g, /\bAPI\b/g, /\bPNG\b/g, /\bJSON\b/g, /\bGPU\b/g, /\bfps\b/g, /\bWebGL\b/g,
+  /YouTube/g, /TikTok/g, /Instagram/g, /\bShorts\b/g, /\bReels?\b/g, /\bRenders?\b/g, /\bEditor\b/g, /\bInspector\b/g, /\bPreset\b/g,
+  /\bKeyframe\b/gi, /\bzoom\b/gi, /\bAuto\b/g, /\bDemo\b/g, /\bPin\b/g, /\bMP4\b/g, /\bH\.264\b/g, /\bSRT\b/g, /\bVTT\b/g, /\bHUD\b/g,
+  // Fuentes de datos (se citan con su nombre original).
+  /Natural Earth/g, /historical-basemaps/g, /OpenStreetMap/g, /OpenFreeMap/g, /\bOSM\b/g, /Wikidata/g, /Wikimedia Commons/g, /Wikipedia/g,
+  /DeepStateMap/g, /ESA WorldCover/g, /Our World in Data/g, /World Bank/g, /UN Comtrade/g, /\bSIPRI\b/g, /\bIISS\b/g, /\bCSIS\b/g,
+  /Global Fishing Watch/g, /Marine ?Traffic/g, /Lloyd's List/g, /Reuters/g, /The Economist/g, /Britannica/g, /\bODbL\b/g, /CC BY(-SA)?( \d\.\d)?/g,
+  /\bGPL-3\.0\b/g, /\bOCHA\b/g, /Paul Benden/g, /\bUKDS\b/g, /Vanderbilt/g, /Statistical Review of World Energy/g, /Energy Institute/g,
+  // Topónimos que el inglés escribe igual (con tilde o con artículo español).
+  /São Paulo/g, /Bogotá/g, /Brasília/g, /Cúcuta/g, /Medellín/g, /Asunción/g, /Mazatlán/g, /Querétaro/g, /Mérida/g, /Córdoba/g, /Málaga/g,
+  /Cádiz/g, /León/g, /Perú/g, /Bab el-Mandeb/g, /El Salvador/g, /Los Angeles/g, /Las Vegas/g, /San Francisco/g, /San Diego/g, /Santa Cruz/g,
+  /Rio de Janeiro/g, /Ciudad Juárez/g, /La Paz/g, /La Habana/g, /Lwów/g, /Kraków/g, /Gdańsk/g, /Łódź/g, /Poznań/g, /Wrocław/g, /Zürich/g,
+  /Genève/g, /Montréal/g, /Québec/g, /Réunion/g, /Curaçao/g, /Tōkaidō/g, /Côte d'Ivoire/g, /Al-Ándalus|Al-Andalus/g, /Notre-Dame/g,
+  /Arc de Triomphe/g, /Charles de Gaulle/g, /Jet d'Eau/g, /Cristo Rei/g, /Juan Carlos/g, /Álvaro de Bazán/g, /Torre (Latinoamericana|Colpatria)/g,
+  /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,
+  // Etiquetas de idioma («ES · EN») y rutas de archivos del repo.
+  /\b(ES|EN)\b/g, /\b(public|docs|scripts|src|servidor)\/\S*/g,
+  // Medidas imperiales en una fuente («4 ft 8½ in»).
+  /\d[\d½¼¾.,]* ?(ft|in)\b/g,
+];
+
+/** Quita los nombres propios de un texto. */
+export const limpiarPropios = (t) => PROPIOS.reduce((s, re) => s.replace(re, ' '), String(t));
+
+/** ¿Lleva español un texto que debería estar en inglés? Devuelve la firma encontrada o null. */
+export const firmaEspanol = (t) => limpiarPropios(t).match(FIRMA_ES)?.[0] ?? null;
+/** ¿Lleva inglés un texto que debería estar en español? */
+export const firmaIngles = (t) => limpiarPropios(t).match(FIRMA_EN)?.[0] ?? null;
