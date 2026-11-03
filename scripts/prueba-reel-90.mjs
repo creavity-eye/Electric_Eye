@@ -75,3 +75,5 @@ for (const [nombre, g] of CASOS) {
 }
 assert.equal(malos, 0, `${malos} fallos de cruce o de estreno en los reels de 90 s`);
 console.log('OK: 0 rótulos fuera de cuadro o desenfocados y 0 planos sin estreno.');
+// El conector (servidor/mcp.mjs) deja abiertos sus manejadores: se sale a mano, como reels.mjs.
+process.exit(0);
