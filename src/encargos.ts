@@ -50,20 +50,30 @@ export const encargarVideo = async (p: Proyecto, anchoCss: number, vista: Vista 
   return (await r.json()) as Trabajo;
 };
 
-export interface Estimacion {segundos: number; texto: string; base: string; largo: boolean; sugerencias: {texto: string; segundos: number}[]}
+export interface Estimacion {segundos: number; texto: string; base: string; largo: boolean; sugerencias: {texto: string; segundos: number}[];
+  /** false = sin tarjeta gráfica (render por software, decenas de veces más lento); null = aún no se sabe. */
+  gpu?: boolean | null; tarjeta?: string | null; aviso_gpu?: string; avisos?: string[]}
 
 /** Cuánto tardará el render en este ordenador (medido en renders anteriores). null si el servidor no lo sabe. */
 export const estimarVideo = async (p: Proyecto, borrador = false): Promise<Estimacion | null> => {
   const r = await fetch('/api/render/estimar', {method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({proyecto: p, ...(borrador ? {borrador: true} : {})})}).catch(() => null);
+    body: JSON.stringify({proyecto: p, idioma: idiomaActual(), ...(borrador ? {borrador: true} : {})})}).catch(() => null);
   return r?.ok ? ((await r.json()) as Estimacion) : null;
 };
 
-/** Pregunta antes de lanzar un render largo (más de 15 min). true = adelante. */
+/**
+ * Pregunta antes de lanzar un render largo (más de 15 min) o sin tarjeta gráfica. true = adelante. Sin tarjeta, el aviso
+ * va primero y propone el borrador rápido: antes salía «≈ 7 min» y tardaba ~3 h (servidor/render.mjs, sondearGpu).
+ */
 export const confirmarDuracion = (e: Estimacion | null) =>
-  !e?.largo || window.confirm(`Este vídeo tardará ${e.texto} en renderizar (${e.base}).\n\n` +
-    (e.sugerencias.length ? `Para que tarde menos:\n${e.sugerencias.map((x) => `• ${x.texto}`).join('\n')}\n\n` : '') +
-    '¿Lanzarlo igualmente?');
+  !(e?.largo || e?.gpu === false) || window.confirm(
+    (e.aviso_gpu ? `⚠️ ${e.aviso_gpu}\n\n` : '') +
+    `${E('This video will take', 'Este vídeo tardará')} ${e.texto} ${E('to render', 'en renderizar')} (${e.base}).\n\n` +
+    (e.sugerencias.length ? `${E('To make it faster:', 'Para que tarde menos:')}\n${e.sugerencias.map((x) => `• ${x.texto}`).join('\n')}\n\n` : '') +
+    E('Start it anyway?', '¿Lanzarlo igualmente?'));
+
+/** «(sin tarjeta gráfica: irá lento)» para los avisos de encargo; vacío con tarjeta o si no se sabe. */
+export const notaSinGpu = (e?: Estimacion | null) => (e?.gpu === false ? E(' · no graphics card: software render, very slow', ' · sin tarjeta gráfica: render por software, muy lento') : '');
 
 export const estadoVideo = async (id?: string): Promise<Trabajo | null> => {
   const r = await fetch(`/api/render/estado${id ? `?id=${id}` : ''}`, {cache: 'no-store'});

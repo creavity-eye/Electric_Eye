@@ -294,6 +294,12 @@ export const iniciarGaleria = (o: Opciones) => {
         const total = (tiempos as number[]).reduce((s, x) => s + x, 0);
         calculando.textContent = `${duracionLarga(total)} en este ordenador`;
         calculando.className = 'gal-fuerte';
+        // Sin tarjeta gráfica (sonda del servidor) se dice aquí, antes de encargar: horas, no minutos.
+        const tj = await fetch('/api/render/tarjeta', {cache: 'no-store'}).then((r) => jsonDe<{gpu?: boolean | null}>(r)).catch(() => null);
+        if (yo === pedido && tj?.gpu === false) {
+          calculando.textContent += ' · 🐢 sin tarjeta gráfica (render por software, muy lento)';
+          calculando.className = 'gal-aviso';
+        }
       }
     };
     const nota = crear('p', 'gal-nota', 'Se hacen de uno en uno, en segundo plano: puedes seguir trabajando o cerrar la pestaña. El avance está en la pestaña Renders.');

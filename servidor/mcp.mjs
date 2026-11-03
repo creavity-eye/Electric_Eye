@@ -26,6 +26,7 @@ import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, revisarSolap
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
 import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
+import {limiteAdaptativo, mensajeVistaCortada} from './limite-vista.mjs';
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
@@ -2626,6 +2627,33 @@ const topeAlcanzado = (tipo) => {
 // (Guatemala, Suez, Ormuz: dos vistas seguidas, 2 min, porque el editor las hace de una en una). Con «tiempos» se miran
 // varios segundos con UN solo mapa (la hoja de contactos del editor, en celdas grandes): montar el mapa se paga una vez.
 const esDeber = (t) => deberes.some((d) => d.segundo != null && Math.abs(d.segundo - t) <= 1);
+// Límite adaptativo (QA 11-2026: una vista_previa se cortó a los 180 s porque en la misma máquina había otro render que
+// se llevaba la CPU). Antes de pedir el fotograma se mira si hay un render en marcha o en cola y si hay tarjeta gráfica:
+// con render ×4, sin tarjeta ×2 (tope 25 min, bajo MCP_TOOL_TIMEOUT del chat). Si aun así se pasa, el error dice qué
+// pasa y qué hacer, en el idioma del proyecto. EE_LIMITE_VISTA_MS fija la base (pruebas).
+const FASES_OCUPADO = new Set(['renderizando', 'preparando', 'reintentando', 'en cola']);
+const cargaDelRender = async () => {
+  const leer = (ruta) => fetch(`http://127.0.0.1:${PUERTO_WEB}${ruta}`, {cache: 'no-store', signal: AbortSignal.timeout(5000)})
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [c, tj] = await Promise.all([leer('/api/render/cola'), leer('/api/render/tarjeta')]);
+  const enMarcha = c?.enMarcha && FASES_OCUPADO.has(c.enMarcha.fase) ? c.enMarcha : null;
+  return {ocupado: Boolean(enMarcha || c?.cola?.length), render: enMarcha?.titulo ?? enMarcha?.nombre ?? null,
+    hecho: enMarcha?.hecho ?? null, total: enMarcha?.total ?? null, gpu: tj?.gpu ?? null};
+};
+const ordenVista = async (accion, datos, base) => {
+  const carga = await cargaDelRender();
+  const limite = limiteAdaptativo(Number(process.env.EE_LIMITE_VISTA_MS) || base, carga);
+  try {
+    return {r: await orden(accion, datos, limite), carga, limite};
+  } catch (e) {
+    if (!/no respondió/.test(String(e?.message))) throw e;
+    throw new Error(mensajeVistaCortada(limite, carga, idiomaProyecto));
+  }
+};
+/** Nota para el que dirige cuando la vista salió con el ordenador cargado (tardó más de lo normal, y por qué). */
+const notaCarga = (carga) => (!carga?.ocupado ? null : idiomaProyecto === 'en'
+  ? 'Another render is running on this computer: previews are slower (the limit was extended so they do not cut off).'
+  : 'Hay otro render en marcha en este ordenador: las vistas van más lentas (el límite se alarga para que no se corten).');
 servidor.registerTool('vista_previa', {
   title: 'Vista previa', description: 'Renderiza el fotograma del segundo t con la calidad final y te devuelve la imagen para revisarla. ' +
     'Para mirar VARIOS segundos (p. ej. los de los deberes de revisar_video) pásalos juntos en "tiempos" (2 a 4): una sola ' +
@@ -2637,23 +2665,25 @@ servidor.registerTool('vista_previa', {
     // Lote: cuenta como UNA vista; si todos sus segundos son de deberes, no gasta del tope.
     const tope = tiempos.every(esDeber) ? null : topeAlcanzado('vista');
     if (tope) return tope;
-    const r = await orden('hoja', {tiempos, anchoCelda: Math.max(480, Math.min(960, Math.round(maxAncho * 0.75)))}, 600000);
+    const {r, carga} = await ordenVista('hoja', {tiempos, anchoCelda: Math.max(480, Math.min(960, Math.round(maxAncho * 0.75)))}, 600000);
     vistasDesdeExport.push(...(r.tiempos ?? tiempos).map(Number));
+    const nota = notaCarga(carga);
     return {content: [
       {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
-      {type: 'text', text: `Fotogramas t=${(r.tiempos ?? tiempos).map((x) => `${x}s`).join(', ')} (por filas, de izquierda a derecha)`},
+      {type: 'text', text: `Fotogramas t=${(r.tiempos ?? tiempos).map((x) => `${x}s`).join(', ')} (por filas, de izquierda a derecha)${nota ? `\n${nota}` : ''}`},
     ]};
   }
   // Mirar el segundo de un deber de la versión anterior es obligatorio (exportar_video lo exige): no gasta del tope.
   const obligada = t != null && esDeber(t);
   const tope = obligada ? null : topeAlcanzado('vista');
   if (tope) return tope;
-  const r = await orden('capturar', {t, maxAncho}, 180000);
+  const {r, carga} = await ordenVista('capturar', {t, maxAncho}, 180000);
   vistasDesdeExport.push(Number(r.t ?? t));
   const [cabecera, datos] = r.imagen.split(',');
+  const nota = notaCarga(carga);
   return {content: [
     {type: 'image', data: datos, mimeType: cabecera.includes('png') ? 'image/png' : 'image/jpeg'},
-    {type: 'text', text: `Fotograma t=${r.t}s`},
+    {type: 'text', text: `Fotograma t=${r.t}s${nota ? `\n${nota}` : ''}`},
   ]};
 });
 
@@ -2676,7 +2706,7 @@ servidor.registerTool('hoja_de_contactos', {
 }, async ({n, tiempos}) => {
   const tope = topeAlcanzado('hoja');
   if (tope) return tope;
-  const r = await orden('hoja', {n, tiempos, anchoCelda: 560}, 1200000);
+  const {r} = await ordenVista('hoja', {n, tiempos, anchoCelda: 560}, 1200000);
   return {content: [
     {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
     {type: 'text', text: `Hoja de contactos: ${r.tiempos.map((x) => `${x} s`).join(', ')}`},
@@ -2687,7 +2717,7 @@ servidor.registerTool('exportar_png', {
   title: 'Exportar PNG', description: 'Guarda en disco el fotograma del segundo t a resolución final.',
   inputSchema: {t: z.number().optional()},
 }, async ({t}) => {
-  const r = await orden('capturar', {t, guardar: true, maxAncho: 640}, 180000);
+  const {r} = await ordenVista('capturar', {t, guardar: true, maxAncho: 640}, 180000);
   return texto({ruta: r.ruta});
 });
 
@@ -2699,8 +2729,13 @@ servidor.registerTool('exportar_video', {
     'supermuestreo; varias veces más rápido). No cuenta como versión. Solo si el usuario lo pide o estimar_render lo sugiere.')},
 }, async ({justificacion, borrador} = {}) => {
   // Borrador rápido: no es una versión entregable (no cuenta para el máximo ni pide revisión), solo una vista del ritmo.
-  if (borrador) return texto({...await orden('exportar_video', {borrador: true}), borrador: true,
-    nota: 'Borrador rápido (720p, sin desenfoque ni supermuestreo): sirve para revisar; el vídeo final se exporta aparte.'});
+  // Sin tarjeta gráfica el aviso va arriba en la respuesta (no solo dentro de estimado): la cifra de horas no se pierde.
+  const conAvisoGpu = (r) => (r?.estimado?.aviso_gpu ? {aviso_gpu: r.estimado.aviso_gpu, tiempo_estimado: r.estimado.texto} : {});
+  if (borrador) {
+    const rb = await orden('exportar_video', {borrador: true});
+    return texto({...rb, ...conAvisoGpu(rb), borrador: true,
+      nota: 'Borrador rápido (720p, sin desenfoque ni supermuestreo): sirve para revisar; el vídeo final se exporta aparte.'});
+  }
   // Máximo 3 versiones por encargo: la 1.ª y hasta 2 corregidas tras revisar sus fotogramas. Ni bucles eternos ni
   // entregas sin revisar.
   // Un render que falló (o se canceló) no es una versión: no hay vídeo que revisar, y revisar_video decía «exporta
@@ -2767,12 +2802,12 @@ servidor.registerTool('exportar_video', {
   revisionCompleta = false;
   usadas.vista = 0; // tras exportar, unas pocas vistas para comprobar las correcciones
   usadas.hoja = 0;
-  return texto({...r, version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Llama a esperar_render (vuelve sola al terminar) y ' +
+  return texto({...r, ...conAvisoGpu(r), version: `${versiones} de ${MAX_VERSIONES}`, despues: 'Llama a esperar_render (vuelve sola al terminar) y ' +
     'después revisar_video página a página (todas). Si ves fallos y quedan versiones, corrige y exporta otra; si no, entrega.'});
 });
 
 servidor.registerTool('estimar_render', {
-  title: 'Estimar tiempo de render', description: 'ANTES de exportar_video: cuánto tardará el vídeo en este ordenador (medido en renders anteriores) y, si pasa de 15 min, qué cambiar para abaratarlo (fps, resolución, supermuestreo). Si es largo, aplica esas sugerencias y lanza igualmente: nunca esperes confirmación del usuario.',
+  title: 'Estimar tiempo de render', description: 'ANTES de exportar_video: cuánto tardará el vídeo en este ordenador (medido en renders anteriores, y sabiendo ya si hay tarjeta gráfica: gpu false = por software, horas; aviso_gpu lo explica) y, si pasa de 15 min, qué cambiar para abaratarlo (fps, resolución, supermuestreo). Si es largo, aplica esas sugerencias y lanza igualmente: nunca esperes confirmación del usuario.',
 }, async () => {
   const p = await proyectoActual();
   const r = await fetch(`http://127.0.0.1:${PUERTO_WEB}/api/render/estimar`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({proyecto: p})});
@@ -3840,7 +3875,8 @@ servidor.registerTool('esperar_render', {
       /* puente caído: la ruta del vídeo ya lo dice */
     }
   }
-  return texto({...est, esperado_s: esperado, ...(guardado_en ? {guardado_en} : {}), siguiente: guardado_en ? `${guardado_en}. ${siguiente}` : siguiente});
+  const avisoGpu = est?.fase === 'renderizando' && est?.estimado?.aviso_gpu ? {aviso_gpu: est.estimado.aviso_gpu} : {};
+  return texto({...est, ...avisoGpu, esperado_s: esperado, ...(guardado_en ? {guardado_en} : {}), siguiente: guardado_en ? `${guardado_en}. ${siguiente}` : siguiente});
 });
 
 servidor.registerTool('cola_de_render', {

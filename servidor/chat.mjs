@@ -90,6 +90,8 @@ const INSTRUCCIONES = [
   'Antes de exportar_video llama a estimar_render. NUNCA pares a pedir permiso para renderizar: el encargo incluye el vídeo.',
   'Si tarda más de 15 min, aplica las sugerencias que no cambian el contenido (sin desenfoque de movimiento, supermuestreo ×1,',
   '30 fps), lanza y di en una línea cuánto tardará.',
+  'Si estimar_render trae gpu: false (aviso_gpu: este ordenador no tiene tarjeta gráfica y el render tarda horas), dilo al',
+  'usuario con la cifra de horas y lanza antes un borrador (exportar_video con borrador: true) para revisar.',
   'El render va en segundo plano: el usuario puede cerrar la pestaña.',
   'Recursos que debes conocer (detalles en guia_de_direccion): la galería de Escenarios (18 piezas en 16:9 y 9:16 en',
   'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); capa_historica para el mapa de un año o época por nombre',

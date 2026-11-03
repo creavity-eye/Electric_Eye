@@ -15,6 +15,7 @@ diagnostico-hervor.txt
 # Retratos descargados de Wikimedia (con su licencia en el .json de al lado): no se publican
 cache/
 .rendimiento.json
+.sonda-gpu.json
 
 # Capas temáticas: iniciar.mjs las sirve de public/data/tematicas (sin duplicar ~30 MB en dist/)
 dist/data/tematicas/

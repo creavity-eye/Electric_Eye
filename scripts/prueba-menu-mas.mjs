@@ -58,12 +58,13 @@ try {
     const pulsar = async (id) => {
       await pag.waitForTimeout(400);
       const enMenu = await pag.$eval(`#${id}`, (e) => !!e.closest('#menu-mas'));
-      if (enMenu && await pag.$eval('#menu-mas', (m) => m.hidden)) {
+      // Con la CPU cargada (puerta completa) el primer clic en «⋯ Más» puede perderse: se reintenta hasta que abre.
+      for (let k = 0; k < 4 && enMenu && await pag.$eval('#menu-mas', (m) => m.hidden); k++) {
         const b = await pag.$('#b-mas');
         const q = await b.boundingBox();
         await pag.mouse.move(q.x + q.width / 2, q.y + q.height / 2);
         await pag.mouse.down(); await pag.waitForTimeout(150); await pag.mouse.up();
-        await pag.waitForTimeout(250);
+        await pag.waitForTimeout(250 + 750 * k);
       }
       // Se mide y se comprueba que el botón sigue bajo el puntero justo antes de pulsar: si la barra se recolocó entre
       // medir y pulsar (carrera de la prueba con un cambio anterior, no del usuario), se vuelve a medir.
