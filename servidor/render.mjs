@@ -3,7 +3,7 @@
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {homedir} from 'node:os';
+import {homedir, hostname} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -102,7 +102,62 @@ const guardarRendimiento = (t) => {
     /* sin permiso de escritura: solo se pierde la medida */
   }
 };
-const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
+const fmtEn = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+
+// ── Sonda de la tarjeta gráfica (antes de encargar) ─────────────────────────────────────────────────────
+// Sin medidas propias, la estimación suponía tarjeta gráfica: decía «≈ 7 min» y sin tarjeta tardaba ~3 h (QA, 11-2026);
+// solo al abrir el navegador del render se corregía. Ahora, al arrancar el servidor, se abre UNA vez el mismo navegador
+// que usará el render (mismas opciones), se lee su renderizador WebGL (WEBGL_debug_renderer_info: SwiftShader, llvmpipe…
+// = software) y se cierra. Se guarda en disco por ordenador (7 días) y cada render real lo actualiza.
+// EE_GPU=0|1 lo fija a mano (pruebas); EE_SONDA_GPU=0 no abre navegador.
+const SONDA = join(dirname(fileURLToPath(import.meta.url)), '..', '.sonda-gpu.json');
+const SONDA_VALIDA_MS = 7 * 24 * 3600 * 1000;
+let sonda = null; // {gpu, tarjeta, fecha, maquina}
+let sondaEnCurso = null;
+const leerSonda = () => {
+  try {
+    const s = JSON.parse(readFileSync(SONDA, 'utf8'));
+    return s.maquina === `${process.platform}:${hostname()}` && Date.now() - Date.parse(s.fecha) < SONDA_VALIDA_MS ? s : null;
+  } catch {
+    return null;
+  }
+};
+const guardarSonda = (gpu, tarjeta) => {
+  sonda = {gpu: Boolean(gpu), tarjeta: String(tarjeta ?? 'desconocida'), fecha: new Date().toISOString(), maquina: `${process.platform}:${hostname()}`};
+  try {
+    writeFileSync(SONDA, JSON.stringify(sonda));
+  } catch {
+    /* sin permiso de escritura: vale la de memoria */
+  }
+};
+/** Lo que se sabe ahora de la tarjeta del render: {gpu, tarjeta} o null (aún sin sondear). */
+export const tarjetaConocida = () => {
+  if (process.env.EE_GPU === '0' || process.env.EE_GPU === '1') return {gpu: process.env.EE_GPU === '1', tarjeta: 'fijada con EE_GPU'};
+  return sonda ?? (sonda = leerSonda());
+};
+/** Sondea la tarjeta (una sola vez a la vez; con la caché válida no abre nada). Nunca falla: null si no hay navegador. */
+export const sondearGpu = ({forzar = false} = {}) => {
+  if (!forzar && tarjetaConocida()) return Promise.resolve(tarjetaConocida());
+  if (process.env.EE_SONDA_GPU === '0' || SIMULADO) return Promise.resolve(null);
+  sondaEnCurso ??= (async () => {
+    try {
+      const a = await abrirNavegador();
+      guardarSonda(a.gpu, a.tarjeta);
+      console.log(`  Tarjeta del render: ${a.tarjeta}${a.gpu ? '' : ' (SIN tarjeta gráfica: los vídeos irán por software, muy lentos)'}`);
+      await cerrarNavegador(a);
+      return sonda;
+    } catch (e) {
+      console.log(`  [render] No pude comprobar la tarjeta gráfica: ${String(e?.message ?? e).split('\n')[0]}`);
+      return null;
+    } finally {
+      sondaEnCurso = null;
+    }
+  })();
+  return sondaEnCurso;
+};
+/** Espera a la sonda en curso como mucho `ms` (la estimación de la interfaz no se queda colgada). */
+export const esperarSonda = (ms = 20000) => Promise.race([sondaEnCurso ?? Promise.resolve(null), esperarMs(ms)]).then(() => tarjetaConocida());
 
 /**
  * Cuánto tardará un proyecto en este ordenador, con qué base y, si es largo, qué abaratarlo.
@@ -125,7 +180,11 @@ const ajustesDePrueba = (p) => {
   return q;
 };
 
-export const estimarRender = (p0, {gpu: gpuSabida, borrador = false} = {}) => {
+export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {}) => {
+  const en = (idioma ?? p0?.opciones?.idioma) === 'en';
+  const T = (es, ing) => (en ? ing : es);
+  // La tarjeta: la que se pasa (render ya abierto), si no la de la sonda; las medidas viejas solo si no hay ninguna.
+  const gpuSabida = gpuPasada ?? tarjetaConocida()?.gpu ?? undefined;
   const p = ajustesDePrueba(borrador ? paraBorrador(p0) : p0);
   const medidas = leerRendimiento();
   // Medidas por vista (nuevas). Las antiguas (msPorMpx por fotograma, quizá con desenfoque ×3) solo si no hay otras.
@@ -153,30 +212,41 @@ export const estimarRender = (p0, {gpu: gpuSabida, borrador = false} = {}) => {
   const segundos = Math.round(calc(ancho, alto, fps, ss));
   const sugerencias = [];
   if (segundos > LIMITE_AVISO) {
-    if (vistas > 1) sugerencias.push({cambio: 'sin desenfoque de movimiento (×3 más rápido)', segundos: Math.round(calc(ancho, alto, fps, ss, 1))});
+    if (vistas > 1) sugerencias.push({cambio: T('sin desenfoque de movimiento (×3 más rápido)', 'no motion blur (×3 faster)'), segundos: Math.round(calc(ancho, alto, fps, ss, 1))});
     if (fps > 30) sugerencias.push({cambio: `${fps} → 30 fps`, segundos: Math.round(calc(ancho, alto, 30, ss))});
     if (alto > 1080) {
       const k = 1080 / alto;
       sugerencias.push({cambio: `${ancho}×${alto} → ${Math.round(ancho * k)}×1080`, segundos: Math.round(calc(ancho * k, 1080, fps, ss))});
     }
-    if (ss > 1) sugerencias.push({cambio: 'supermuestreo ×2 → ×1 (bordes algo menos finos)', segundos: Math.round(calc(ancho, alto, fps, 1))});
+    if (ss > 1) sugerencias.push({cambio: T('supermuestreo ×2 → ×1 (bordes algo menos finos)', 'supersampling ×2 → ×1 (slightly softer edges)'), segundos: Math.round(calc(ancho, alto, fps, 1))});
     if (!borrador) {
       const b = paraBorrador(p);
-      sugerencias.push({cambio: 'antes, un borrador rápido para revisarlo (720p, ≤ 30 fps, sin desenfoque ni supermuestreo)',
+      sugerencias.push({cambio: T('antes, un borrador rápido para revisarlo (720p, ≤ 30 fps, sin desenfoque ni supermuestreo)', 'first, a quick draft to review it (720p, ≤ 30 fps, no blur or supersampling)'),
         segundos: Math.round(calc(b.ancho, b.alto, b.fps, 1, 1))});
+      if (gpu === false) sugerencias.unshift(sugerencias.pop()); // sin tarjeta, lo primero que conviene es el borrador
     }
   }
   const base = mismas.length && medido != null
-    ? `medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})` +
-      (motorViejo ? '; con el motor anterior, más lento: probablemente tarde bastante menos' : '')
-    : gpu === false ? 'aproximado: este ordenador dibuja sin tarjeta gráfica (por software) y aún no hay medidas propias'
-      : 'aproximado: aún no hay renders medidos en este ordenador';
+    ? T(`medido en este ordenador (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})`,
+      `measured on this computer (${mismas.length} render${mismas.length > 1 ? 's' : ''}, ${ultima.tarjeta})`) +
+      (motorViejo ? T('; con el motor anterior, más lento: probablemente tarde bastante menos', '; with the previous, slower engine: it will probably take quite a bit less') : '')
+    : gpu === false ? T('aproximado: este ordenador dibuja sin tarjeta gráfica (por software) y aún no hay medidas propias',
+      'approximate: this computer draws without a graphics card (software) and has no measurements yet')
+      : gpu === true ? T('aproximado: con tarjeta gráfica, aún sin renders medidos en este ordenador', 'approximate: with a graphics card, no renders measured on this computer yet')
+        : T('aproximado: aún no hay renders medidos en este ordenador', 'approximate: no renders measured on this computer yet');
   const avisos = [];
-  if (gpu === false) avisos.push('Sin tarjeta gráfica: el render va por software y es muy lento (decenas de veces más). Si el PC tiene tarjeta, revisa los controladores.');
-  if (vistas > 1) avisos.push('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.');
-  if (borrador) avisos.push(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`);
-  return {segundos, texto: `≈ ${fmt(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
-    sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${fmt(x.segundos)}`}))};
+  const sinGpu = gpu === false ? T(`Sin tarjeta gráfica: el render va por software y es muy lento (decenas de veces más; este tarda ${`≈ ${fmt(segundos)}`}). ` +
+    (borrador ? 'Si el PC tiene tarjeta, revisa los controladores.' : 'Haz antes un borrador rápido para revisarlo, o renderiza en un PC con tarjeta.'),
+  `No graphics card: the render runs in software and is very slow (tens of times slower; this one takes ${`≈ ${fmtEn(segundos)}`}). ` +
+    (borrador ? 'If the PC has a graphics card, check its drivers.' : 'Make a quick draft first to review it, or render on a PC with a graphics card.')) : null;
+  if (sinGpu) avisos.push(sinGpu);
+  if (vistas > 1) avisos.push(T('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.', 'With motion blur every frame is drawn 3 times.'));
+  if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
+    `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur or supersampling. It is for review; the final video is rendered separately.`));
+  const F = en ? fmtEn : fmt;
+  return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
+    tarjeta: tarjetaConocida()?.tarjeta ?? null, ...(sinGpu ? {aviso_gpu: sinGpu} : {}),
+    sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${F(x.segundos)}`}))};
 };
 
 // ── Trabajos y cola ─────────────────────────────────────────────────────────────────────────────────────
@@ -374,6 +444,7 @@ const motorNavegador = async (t, ctl) => {
   const pag = abierto.pag;
   t.tarjeta = abierto.tarjeta;
   t.gpu = abierto.gpu;
+  guardarSonda(abierto.gpu, abierto.tarjeta); // la siguiente estimación ya sabe qué tarjeta hay
   console.log(`  Render con: ${abierto.tarjeta}${abierto.gpu ? '' : ' (sin tarjeta gráfica: irá lento)'}`);
   // Con la tarjeta ya conocida, la estimación se rehace (sin tarjeta, la cifra de antes no vale).
   if (t.estimado?.gpu !== abierto.gpu) t.estimado = estimarRender(t.proyecto, {gpu: abierto.gpu, borrador: Boolean(t.borrador)});

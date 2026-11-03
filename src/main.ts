@@ -27,7 +27,7 @@ import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
 import {iniciarAnatomia} from './anatomia';
-import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, seguirVideo, textoTiempo} from './encargos';
+import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, notaSinGpu, seguirVideo, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
 import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
@@ -2589,11 +2589,24 @@ $('b-borrador').addEventListener('click', async () => {
   try {
     const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara(), true);
     seguirVideo(job.id, avisar);
-    avisar(`Borrador encargado (${job.formato ?? '720p'}, tardará ${job.estimado?.texto ?? estimado?.texto ?? '?'}): se guarda en la carpeta de salidas con «borrador» en el nombre.`);
+    const dura = `${job.estimado?.texto ?? estimado?.texto ?? '?'}${notaSinGpu(job.estimado ?? estimado)}`;
+    avisar(enIngles() ? `Draft queued (${job.formato ?? '720p'}, it will take ${dura}): saved in the output folder with «borrador» in the name.`
+      : `Borrador encargado (${job.formato ?? '720p'}, tardará ${dura}): se guarda en la carpeta de salidas con «borrador» en el nombre.`);
   } catch {
     avisar('El borrador rápido necesita el servidor local (Iniciar Electric Eye). Usa «Exportar vídeo».');
   }
 });
+
+// Sin tarjeta gráfica se sabe antes de exportar (sonda del servidor, servidor/render.mjs): el botón lo dice a la vista
+// (🐢 y su explicación) y el borrador rápido se ofrece como lo primero. Nada que descubrir a las 3 horas.
+void fetch('/api/render/tarjeta', {cache: 'no-store'}).then((r) => (r.ok ? r.json() : null)).then((t: {gpu?: boolean | null} | null) => {
+  if (t?.gpu !== false) return;
+  const b = $('b-exportar');
+  b.classList.add('sin-gpu');
+  b.title = enIngles() ? 'No graphics card on this computer: the render runs in software and takes hours. Make a quick draft first.'
+    : 'Este ordenador no tiene tarjeta gráfica: el render va por software y tarda horas. Haz antes un borrador rápido.';
+  $('b-borrador').classList.add('recomendado');
+}).catch(() => undefined);
 
 $('b-exportar').addEventListener('click', async () => {
   if (reproduciendo) alternarPlay();
@@ -2606,7 +2619,9 @@ $('b-exportar').addEventListener('click', async () => {
   try {
     const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara());
     seguirVideo(job.id, avisar);
-    avisar(`Render encargado (tardará ${job.estimado?.texto ?? estimado?.texto ?? '?'}): se hace en segundo plano y se guarda solo en la carpeta de salidas.`);
+    const dura = `${job.estimado?.texto ?? estimado?.texto ?? '?'}${notaSinGpu(job.estimado ?? estimado)}`;
+    avisar(enIngles() ? `Render queued (it will take ${dura}): it runs in the background and is saved in the output folder.`
+      : `Render encargado (tardará ${dura}): se hace en segundo plano y se guarda solo en la carpeta de salidas.`);
     return;
   } catch {
     /* servidor antiguo o sin navegador: se exporta aquí, como antes */

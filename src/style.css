@@ -41,6 +41,9 @@ button {
 button:hover { background: var(--hover); border-color: var(--borde); }
 button.primario { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }
 button.primario:hover { filter: brightness(1.08); }
+/* Sin tarjeta gráfica (sonda del servidor): «Exportar» lleva 🐢 y el borrador rápido se marca como lo recomendado. */
+#b-exportar.sin-gpu::before { content: "🐢 "; }
+#b-borrador.recomendado { border-color: #e0a63a; box-shadow: inset 0 0 0 1px #e0a63a; }
 button.activo { border-color: var(--acento); color: var(--acento); background: var(--seleccion); }
 input, select {
   background: var(--campo); border: 1px solid var(--borde); border-radius: 6px; padding: 6px 8px; outline: none; min-width: 0;

@@ -6,7 +6,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
-import {cancelarRender, colaRender, encargarLote, encargarRender, estadoRender, estimarRender} from './render.mjs';
+import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
 import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -182,8 +182,13 @@ const atender = (req, res) => {
     return;
   }
   if (ruta === '/api/render/cola' && req.method === 'GET') return json(200, colaRender());
+  if (ruta === '/api/render/tarjeta') return void esperarSonda(20000).then((t) => json(200, t ?? tarjetaConocida() ?? {gpu: null, tarjeta: null}));
   if (ruta === '/api/render/estimar' && req.method === 'POST') {
-    void leer().then((d) => json(200, estimarRender(d.proyecto ?? d, {borrador: Boolean(d.proyecto && d.borrador)}))).catch(fallo);
+    // Si la sonda de la tarjeta aún está en marcha (recién arrancado), se espera un poco: la cifra sale bien a la primera.
+    void leer().then(async (d) => {
+      await esperarSonda(20000);
+      json(200, estimarRender(d.proyecto ?? d, {borrador: Boolean(d.proyecto && d.borrador), idioma: d.idioma}));
+    }).catch(fallo);
     return;
   }
   if (ruta === '/api/render/estado') return json(200, estadoRender(new URL(req.url, url).searchParams.get('id')) ?? {fase: 'ninguno'});
@@ -263,6 +268,8 @@ await new Promise((ok, mal) => {
   web.listen(PUERTO_WEB, '127.0.0.1', ok);
 });
 console.log(`\n  Electric Eye listo: ${url}`);
+// Tarjeta gráfica del render, comprobada ya (caché de 7 días): la primera estimación dice la verdad (servidor/render.mjs).
+void sondearGpu();
 abrirNavegador();
 console.log('  Deja esta ventana abierta. Si el navegador no se abrió, entra en esa dirección a mano.');
 const salud = await fetch(`http://127.0.0.1:${PUERTO}/salud`, {signal: AbortSignal.timeout(3000)}).then((r) => r.json(), () => null);
