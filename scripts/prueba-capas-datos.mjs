@@ -1,0 +1,218 @@
+// «Capas de datos» (barra izquierda del Editor, src/capas-datos.ts + servidor/capas-datos.mjs), sin gastar API:
+// 1) Pedidos del chat en ES/EN («añade los ferrocarriles de 1900», «show railways in 1870», «quita los trenes»), lo que
+//    NO es un pedido de capa (un vídeo) va a Claude, búsqueda «trenes/railways», y cada colección existe en el catálogo.
+// 2) MCP: aplicarColeccion (la de anadir_capas_de_datos) pone las 12 capas de ferrocarril con anioFerro 1900 y su
+//    crédito, y las quita.
+// 3) Editor con clics reales (EN, 1920×1080 y 1280×720): sección «Data layers» arriba y visible sin desplazar, título
+//    «Untitled», buscar «railways» → «+ Add» → 12 capas en el proyecto y en la lista, año 1900, leyenda de 12, líneas
+//    de 1900 en el mapa (ninguna posterior) y panel sin español.
+// 4) Chat (ES): «añade los ferrocarriles de 1870» → hecho en el editor SIN llamar a /api/chat, con el resumen a la vista;
+//    «quita los trenes» las quita.
+// Uso: node scripts/prueba-capas-datos.mjs [puerto] [--capturas]   (necesita `npm run build`: sirve dist/ con vite preview)
+//      --capturas guarda docs/img/capas-datos-*.jpg (ES/EN a 1280/1440/1920 y el flujo buscar → añadir → 1900 → leyenda).
+import {spawn} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+import {buscarColecciones, COLECCIONES, pedidoDeCapa, resumenPedido} from '../servidor/capas-datos.mjs';
+
+const PUERTO = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 5841);
+const CAPTURAS = process.argv.includes('--capturas');
+const T0 = Date.now();
+const reloj = (q) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${q}`);
+const fallos = [];
+const DIR = '.tmp/capas-datos';
+mkdirSync(DIR, {recursive: true});
+
+// ── 1. Pedidos y búsqueda ───────────────────────────────────────────────────────────────────────────────────────
+const casos = [
+  ['añade los ferrocarriles de 1900', {accion: 'anadir', coleccion: 'ferrocarriles', anio: 1900}],
+  ['Añade las rutas de trenes', {accion: 'anadir', coleccion: 'ferrocarriles'}],
+  ['add the railways in 1870', {accion: 'anadir', coleccion: 'ferrocarriles', anio: 1870}],
+  ['show railroads from 1850 to 1914', {accion: 'anadir', coleccion: 'ferrocarriles', anio: 1850, fin: 1914}],
+  ['pon internet de 1960 a 2026', {accion: 'anadir', coleccion: 'internet', anio: 1960, fin: 2026}],
+  ['muestra los cables submarinos', {accion: 'anadir', coleccion: 'internet'}],
+  ['add trade routes', {accion: 'anadir', coleccion: 'rutas-comerciales'}],
+  ['quita los trenes', {accion: 'quitar', coleccion: 'ferrocarriles'}],
+  ['remove the railways', {accion: 'quitar', coleccion: 'ferrocarriles'}],
+  ['haz un vídeo de los ferrocarriles de 1900 en Europa', null],
+  ['make a reel about railways in 1900', null],
+  ['añade a Napoleón en Waterloo', null],
+];
+for (const [m, esperado] of casos) {
+  const r = pedidoDeCapa(m);
+  if (JSON.stringify(r) !== JSON.stringify(esperado)) fallos.push(`pedido «${m}» → ${JSON.stringify(r)}, esperaba ${JSON.stringify(esperado)}`);
+}
+for (const q of ['trenes', 'tren', 'railways', 'railway', 'ferrocarril', 'Transiberiano']) if (buscarColecciones(q)[0]?.id !== 'ferrocarriles') fallos.push(`buscar «${q}» no da los ferrocarriles primero`);
+for (const q of ['internet', 'cables', 'telegraph']) if (buscarColecciones(q)[0]?.id !== 'internet') fallos.push(`buscar «${q}» no da internet primero`);
+const resEs = resumenPedido({accion: 'anadir', coleccion: 'ferrocarriles', anio: 1900}, 12, 'es');
+const resEn = resumenPedido({accion: 'anadir', coleccion: 'ferrocarriles', anio: 1900}, 12, 'en');
+if (!/Capas de datos/.test(resEs) || !/1900/.test(resEs)) fallos.push(`resumen ES: «${resEs}»`);
+if (!/Data layers/.test(resEn) || /\b(Añadido|capas|año)\b/.test(resEn)) fallos.push(`resumen EN con español: «${resEn}»`);
+const cat = JSON.parse(readFileSync('public/data/tematicas/catalogo.json', 'utf8'));
+for (const c of COLECCIONES) {
+  const n = c.grupo ? cat.filter((x) => x.grupo === c.grupo).length : (c.capas ?? []).filter((id) => cat.some((x) => x.id === id)).length;
+  if (!n) fallos.push(`colección ${c.id} sin capas en el catálogo`);
+}
+const nFerro = cat.filter((x) => x.grupo === 'ferrocarriles-1800-2000').length;
+reloj(`pedidos y búsqueda: ${casos.length} casos`);
+
+// ── 2. MCP (sin puente: aplicarColeccion es pura) ─────────────────────────────────────────────────────────────────
+const {aplicarColeccion} = await import('../servidor/mcp.mjs');
+const pm = {duracion: 20, fuente: '', opciones: {ciudades: true}, elementos: [], camara: []};
+const r1 = await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1900});
+const ferroM = pm.elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('ferro-'));
+if (ferroM.length !== nFerro || r1.total !== nFerro) fallos.push(`MCP: ${ferroM.length} capas de ferrocarril de ${nFerro}`);
+if (pm.anioFerro?.anio !== 1900) fallos.push(`MCP: anioFerro ${JSON.stringify(pm.anioFerro)}`);
+if (!pm.fuente) fallos.push('MCP: sin crédito en la línea de fuente');
+if (pm.opciones.ciudades !== false) fallos.push('MCP: los puntos de ciudades de hoy siguen encendidos');
+await aplicarColeccion(pm, {coleccion: 'ferrocarriles', anio: 1870, fin: 1914});
+if (pm.elementos.length !== nFerro || pm.anioFerro?.fin !== 1914 || pm.anioFerro?.anio !== 1870) fallos.push(`MCP: repetir duplica o no cambia el año (${pm.elementos.length}, ${JSON.stringify(pm.anioFerro)})`);
+await aplicarColeccion(pm, {coleccion: 'ferrocarriles', quitar: true});
+if (pm.elementos.length || pm.anioFerro || pm.fuente) fallos.push(`MCP: quitar deja ${pm.elementos.length} capas, año ${JSON.stringify(pm.anioFerro)}, fuente «${pm.fuente}»`);
+reloj('MCP comprobado');
+
+// ── 3 y 4. Editor ──────────────────────────────────────────────────────────────────────────────────────────────
+const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
+const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
+let nav;
+try {
+  for (let i = 0; i < 60; i++) {
+    if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
+  const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  let llamadasChat = 0;
+  const abrir = async (idioma, ancho, alto) => {
+    const ctx = await nav.newContext({viewport: {width: ancho, height: alto}});
+    await ctx.addInitScript((i) => { try { localStorage.setItem('electric-eye:idioma', i); localStorage.removeItem('electric-eye:proyecto'); } catch {} }, idioma);
+    const pag = await ctx.newPage();
+    await pag.routeWebSocket(/.*/, () => {});
+    await pag.route('**/api/chat**', (r) => { llamadasChat++; return r.fulfill({status: 500, body: 'no se debe llamar'}); });
+    await pag.goto(`http://127.0.0.1:${PUERTO}/?puente=5699`);
+    await pag.waitForFunction(() => typeof window.eeProyecto === 'function', null, {timeout: 120000});
+    if (await pag.$('[data-vista=editor]')) await pag.click('[data-vista=editor]');
+    await pag.waitForSelector('#cd-ferrocarriles', {timeout: 60000});
+    return pag;
+  };
+  const ferroEn = (pag) => pag.evaluate(() => window.eeProyecto().elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('ferro-')).length);
+  // Años de lo que hay de verdad en las fuentes del mapa de las capas de ferrocarril.
+  const aniosMapa = (pag) => pag.evaluate(async () => {
+    const p = window.eeProyecto(), m = window.eeMapa();
+    const r = [];
+    for (const e of p.elementos.filter((x) => x.tipo === 'capa' && x.capa.startsWith('ferro-'))) {
+      const d = await m.getSource(`tm-${e.id}`)?.getData?.();
+      for (const f of d?.features ?? []) if (f.properties?.anio != null) r.push(f.properties.anio);
+    }
+    return r;
+  });
+  const foto = async (pag, nombre) => {
+    if (!CAPTURAS) return;
+    mkdirSync('docs/img', {recursive: true});
+    await pag.screenshot({path: `docs/img/${nombre}.jpg`, type: 'jpeg', quality: 78, timeout: 120000});
+    reloj(`captura docs/img/${nombre}.jpg`);
+  };
+
+  // 3. Editor en inglés, 1920×1080: el flujo entero.
+  {
+    const pag = await abrir('en', 1920, 1080);
+    reloj('editor EN abierto');
+    const vista = await pag.evaluate(() => {
+      const s = document.querySelector('#sec-capas-datos'), r = document.querySelector('#cd-ferrocarriles').getBoundingClientRect();
+      return {titulo: s.querySelector('h3').textContent, abajo: r.bottom, alto: innerHeight, nombre: document.querySelector('#nombre').value,
+        buscar: document.querySelector('#cd-buscar').placeholder};
+    });
+    if (vista.titulo !== 'Data layers') fallos.push(`EN: título de la sección «${vista.titulo}»`);
+    if (!(vista.abajo <= vista.alto)) fallos.push(`EN 1920: la tarjeta de ferrocarriles no se ve sin desplazar (abajo ${vista.abajo} > ${vista.alto})`);
+    if (vista.nombre !== 'Untitled') fallos.push(`EN: el proyecto se llama «${vista.nombre}», no «Untitled»`);
+    if (/Buscar|trenes/.test(vista.buscar)) fallos.push(`EN: buscador en español («${vista.buscar}»)`);
+    await foto(pag, 'capas-datos-1-panel-en-1920');
+    await pag.fill('#cd-buscar', 'railways');
+    await pag.waitForTimeout(300);
+    const primera = await pag.$eval('.cd-cuerpo .cd-tarjeta', (a) => a.id);
+    if (primera !== 'cd-ferrocarriles') fallos.push(`EN: buscar «railways» da primero ${primera}`);
+    await foto(pag, 'capas-datos-2-buscar-en-1920');
+    await pag.click('#cd-ferrocarriles-boton');
+    await pag.waitForFunction(() => window.eeProyecto().anioFerro?.anio === 1900, null, {timeout: 60000});
+    const n = await ferroEn(pag);
+    if (n !== nFerro) fallos.push(`EN: «+ Add» puso ${n} capas de ${nFerro}`);
+    const panel = await pag.evaluate(() => ({
+      leyenda: document.querySelectorAll('#cd-ferrocarriles .cd-leyenda li').length, anio: document.querySelector('#cd-ferrocarriles-anio-valor')?.textContent,
+      lista: [...document.querySelectorAll('#lista li')].length, texto: document.querySelector('#sec-capas-datos').innerText,
+      boton: document.querySelector('#cd-ferrocarriles-boton').textContent,
+    }));
+    if (panel.leyenda !== nFerro) fallos.push(`EN: leyenda con ${panel.leyenda} entradas de ${nFerro}`);
+    if (panel.anio !== '1900') fallos.push(`EN: año del panel «${panel.anio}»`);
+    if (panel.lista < nFerro) fallos.push(`EN: la lista de elementos tiene ${panel.lista} (faltan las capas)`);
+    if (panel.boton !== 'Remove') fallos.push(`EN: el botón dice «${panel.boton}» tras añadir`);
+    const es = panel.texto.match(/\b(Añadir|Quitar|Capas de datos|Vías abiertas|Animar|capas|Gran Bretaña|Alta velocidad|Resto del mundo|Fuentes|Buscar)\b/);
+    if (es) fallos.push(`EN: queda español en «Data layers» («${es[0]}»)`);
+    let anios = [];
+    for (let i = 0; i < 60 && !anios.length; i++) { anios = await aniosMapa(pag); if (!anios.length) await pag.waitForTimeout(500); }
+    if (!anios.length) fallos.push('EN: ninguna línea de ferrocarril en el mapa en 1900');
+    if (anios.some((a) => a > 1900)) fallos.push(`EN: hay líneas posteriores a 1900 en el mapa (${Math.max(...anios)})`);
+    reloj(`EN: ${anios.length} tramos en el mapa en 1900`);
+    // Mapa de 1900 con las líneas a la vista: Europa y el Atlántico Norte.
+    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.waitForTimeout(3500);
+    await foto(pag, 'capas-datos-3-anadido-1900-en-1920');
+    await pag.$eval('#cd-ferrocarriles', (a) => a.scrollIntoView({block: 'center'}));
+    if (CAPTURAS) {
+      const r = await pag.$eval('#sec-capas-datos', (s) => { const b = s.getBoundingClientRect(); return {x: b.x, y: b.y, width: b.width, height: b.height}; });
+      await pag.screenshot({path: 'docs/img/capas-datos-4-leyenda-en.jpg', type: 'jpeg', quality: 85, clip: r});
+    }
+    // Tecla en el deslizador: el año del proyecto cambia.
+    await pag.focus('#cd-ferrocarriles-anio');
+    await pag.keyboard.press('ArrowRight');
+    await pag.waitForTimeout(200);
+    if ((await pag.evaluate(() => window.eeProyecto().anioFerro?.anio)) !== 1901) fallos.push('EN: flecha derecha en el deslizador no pasa a 1901');
+    await pag.context().close();
+  }
+  // 1280×720 (pantalla baja) y 1440: la sección se ve sin desplazar.
+  for (const [w, h, idioma] of [[1280, 720, 'es'], [1440, 900, 'es'], [1280, 800, 'en']]) {
+    const pag = await abrir(idioma, w, h);
+    const r = await pag.evaluate(() => ({abajo: document.querySelector('#cd-ferrocarriles .cd-fila').getBoundingClientRect().bottom, alto: innerHeight,
+      titulo: document.querySelector('#sec-capas-datos h3').textContent, nombre: document.querySelector('#nombre').value}));
+    if (!(r.abajo <= r.alto)) fallos.push(`${idioma.toUpperCase()} ${w}×${h}: ferrocarriles fuera de la vista (${r.abajo} > ${r.alto})`);
+    if (idioma === 'es' && (r.titulo !== 'Capas de datos' || r.nombre !== 'Sin título')) fallos.push(`ES ${w}: «${r.titulo}», «${r.nombre}»`);
+    await foto(pag, `capas-datos-panel-${idioma}-${w}`);
+    await pag.context().close();
+  }
+  reloj('tamaños comprobados');
+
+  // 4. Chat en español: el atajo hace el pedido sin llamar a Claude.
+  {
+    const pag = await abrir('es', 1440, 900);
+    await pag.click('#pest-claude');
+    await pag.fill('#chat-texto', 'añade los ferrocarriles de 1870');
+    await pag.click('#chat-enviar');
+    await pag.waitForFunction(() => window.eeProyecto().anioFerro?.anio === 1870, null, {timeout: 60000}).catch(() => {});
+    const n = await ferroEn(pag);
+    if (n !== nFerro) fallos.push(`chat: «añade los ferrocarriles de 1870» puso ${n} capas de ${nFerro}`);
+    if ((await pag.evaluate(() => window.eeProyecto().anioFerro?.anio)) !== 1870) fallos.push('chat: el año no quedó en 1870');
+    const msg = await pag.evaluate(() => document.querySelector('.chat-msg.claude.local')?.innerText ?? '');
+    if (!/Ferrocarriles 1800–2000/.test(msg) || !/1870/.test(msg) || !/Capas de datos/.test(msg) || !/sin llamar a Claude/.test(msg)) fallos.push(`chat: respuesta «${msg}»`);
+    if (!(await pag.evaluate(() => document.querySelector('#cd-ferrocarriles')?.classList.contains('activa')))) fallos.push('chat: la tarjeta no queda marcada como añadida');
+    await pag.evaluate(() => window.eeMapa().jumpTo({center: [-20, 46], zoom: 2.4, pitch: 0, bearing: 0}));
+    await pag.waitForTimeout(3000);
+    await foto(pag, 'capas-datos-5-chat-es-1440');
+    await pag.fill('#chat-texto', 'quita los trenes');
+    await pag.click('#chat-enviar');
+    await pag.waitForTimeout(800);
+    if ((await ferroEn(pag)) !== 0) fallos.push('chat: «quita los trenes» no las quitó');
+    if (llamadasChat) fallos.push(`chat: se llamó ${llamadasChat} vez/veces a /api/chat (gasta API)`);
+    await pag.context().close();
+  }
+  reloj('chat comprobado');
+} catch (e) {
+  fallos.push(`excepción: ${e?.stack ?? e}`);
+} finally {
+  await nav?.close().catch(() => {});
+}
+if (fallos.length) {
+  console.log(`FALLA (${fallos.length}):\n- ${fallos.join('\n- ')}`);
+  fin(1);
+}
+console.log('OK: capas de datos (panel, búsqueda, chat sin API y MCP)');
+fin(0);
