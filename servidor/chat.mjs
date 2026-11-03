@@ -119,7 +119,7 @@ const INSTRUCCIONES = [
   'origen, desde, fases, regreso} (fases por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso,',
   'amerizaje; cada una puede llevar su segundo con {fase, en}); regreso "torre" (captura) o "amerizaje". El cohete es el',
   'PROTAGONISTA (escala de pieza destacada, nunca un palito en un mapa): el primer plano del despegue es seguir_vehiculo',
-  '"starship" (zoom 12–12,5, 60°: la pila con su torre llena media pantalla, con la llama y la nube), luego separación a',
+  '"starship" (zoom 12–12,5, 45°: la pila con su torre llena media pantalla, con la llama y la nube), luego separación a',
   '~350 km con 40–45° de inclinación y un corte al Índico para reingreso y amerizaje. Para',
   'los primeros planos en el aire (separación en caliente, propulsor que vuelve, reingreso con plasma) usa la cámara de',
   'seguimiento: plano seguir_vehiculo de planos_de_camara con objetivo "starship" o "propulsor" (zoom 11,5–12,5, 55–65°):',

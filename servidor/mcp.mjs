@@ -945,7 +945,7 @@ const elemento = z.object({
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
-  'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 60°), nunca solo ' +
+  'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 45°), nunca solo ' +
   'en un plano de mapa de 100 km donde se ve como un palito. ' +
   'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
   'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
@@ -2998,7 +2998,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
           Math.hypot(k.centro[0] - e.origen[0], k.centro[1] - e.origen[1]) < 0.05));
         if (p.camara?.length && !cerca) {
           fallos.push(`${n}: el cohete es el protagonista y en el despegue (segundo ${Math.round(tDesp * 10) / 10}) se ve de lejos, como un palito: pon ` +
-            'ese plano en primer plano con planos_de_camara seguir_vehiculo (objetivo "starship", zoom 12–12,5, inclinación 60°).');
+            'ese plano en primer plano con planos_de_camara seguir_vehiculo (objetivo "starship", zoom 12–12,5, inclinación 45°).');
         }
       }
       if (Number.isFinite(p.duracion) && fin > p.duracion) {

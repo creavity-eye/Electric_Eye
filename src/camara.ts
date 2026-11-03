@@ -174,7 +174,9 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
   const k0 = planos[i][0];
   if (k0.seguir && elementos && resolutor) {
     const s = resolutor(k0.seguir, k0.elemento, elementos, t);
-    if (s) return {...v, centro: s.centro, elevacion: s.elevacion};
+    // Inclinación tope del seguimiento: la cámara mira a un punto en el aire y a más inclinación asomaba el borde del
+    // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
+    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, INCLINACION_SEGUIR)};
   }
   return v;
 };
@@ -196,6 +198,9 @@ const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertu
   const mezcla = (x?: number, y?: number) => (x == null ? y : y == null ? x : lerp(x, y, p));
   return {foco: mezcla(a.foco, b.foco), apertura: mezcla(a.apertura, b.apertura)};
 };
+
+/** Inclinación máxima de la cámara de seguimiento (medida en las hojas de Necoclí: a 56° asomaba el borde del mapa). */
+export const INCLINACION_SEGUIR = 48;
 
 /** La inclinación nunca deja ver el horizonte. */
 export const limitarInclinacion = (v: Vista): Vista =>

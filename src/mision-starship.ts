@@ -1345,7 +1345,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // dar un salto de tamaño; en órbita, reingreso y amerizaje la nave se ve como nave, no como un punto.
     const fpSola = mppN > 0 && !PANTALLA.seguir ? THREE.MathUtils.clamp((72 * mppN) / (ALTO_STARSHIP * k), 1, 40) : 1;
     const fpN = T < T_SEP ? fpPad : Math.max(factor(mppN), THREE.MathUtils.lerp(factor(mppN), fpSola, suave(T_SEP + 20, T_SECO, T)));
-    const kN = k * fpN;
+    // Cámara de seguimiento: la pieza seguida nunca baja de un tamaño legible (≥ 18 % del alto del cuadro). A 87 km de
+    // altura el propulsor se perdía en el 9:16 (Starship desde Necoclí, 22 s).
+    const legible = (alto: number, mpp: number) => (PANTALLA.seguir && mpp > 0 ? (0.18 * RESOLUCION.value.y * mpp) / alto : 0);
+    const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN));
     const offNave = ALTO_SUPER_HEAVY * kN;
     // Dirección de vuelo (de la base) y rumbo horizontal.
     const dT = T < 30 ? 0.4 : T < 600 ? 1 : 5;
@@ -1398,7 +1401,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = k * (T > 300 ? fpPad : factor(pxEn(booster.position)));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
       booster.scale.setScalar(Math.max(kB, 1e-6));
       const retraso = ALTO_SUPER_HEAVY * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
@@ -1768,7 +1771,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
      * a su silueta (caja en pantalla de la base y la punta, más el radio), no encima de él; y siempre dentro del cuadro,
      * sin bajar a la franja de abajo (16 %), que es la de los textos y rótulos del proyecto.
      */
-    const colocar = (tg: ReturnType<typeof rotulo>, base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number, izquierda: boolean) => {
+    const colocar = (tg: ReturnType<typeof rotulo>, base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number, izquierda: boolean,
+      extra: {p: THREE.Vector3; r: number}[] = []) => {
       if (!PANTALLA.activa || !tg.obj.visible) return;
       const a = aPantalla(base);
       if (!a) return;
@@ -1777,26 +1781,44 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const rx = RESOLUCION.value.x / 2;
       const ry = RESOLUCION.value.y / 2;
       const m = 24 * esc;
+      const suelo = -ry + 0.32 * ry; // franja de abajo: textos del proyecto
+      // Techo: el 17 % de arriba queda libre (en vertical ahí va la línea de fuentes, a ≈ 13 % del alto).
+      const techo = ry - Math.max(m, 0.34 * ry);
       // Vehículo fuera del cuadro: sin placa (una placa arrimada al borde de algo que no se ve confunde).
       if (Math.abs(a[0]) > rx || Math.abs(a[1]) > ry) {
         tg.obj.visible = false;
         return;
       }
-      if (PANTALLA.seguir) {
-        const pts = [0, 0.5, 1].map((f) => aPantalla(base.clone().addScaledVector(eje, largo * f))).filter((x): x is number[] => Boolean(x));
-        const mpp = Math.max(pxEn(base), 1e-9);
-        const rPx = radio / mpp;
-        const x0 = Math.min(...pts.map((p) => p[0])) - rPx;
-        const x1 = Math.max(...pts.map((p) => p[0])) + rPx;
-        const yc = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-        const der = x1 + 30 * esc;
-        const izq = x0 - 30 * esc - W;
-        const x = izquierda ? (izq > -rx + m ? izq : der) : der + W < rx - m ? der : izq;
-        tg.uDesp.value.set(x - a[0], yc - Hh / 2 - a[1]);
+      // Caja en pantalla de la pieza seguida (base, mitad y punta, más el radio; la torre si se da): la placa nunca la
+      // tapa, en ningún formato ni plano. Se prueba a un lado, al otro, debajo y encima; la primera que cabe en el cuadro
+      // sin cruzar la caja. Antes solo se hacía con la cámara de seguimiento y a los lados: en 9:16 no cabía y la placa
+      // se arrimaba encima del cohete (Starship desde Necoclí, 1,2–6 s).
+      const pts: {q: number[]; r: number}[] = [];
+      const mpp = Math.max(pxEn(base), 1e-9);
+      for (const f of [0, 0.5, 1]) {
+        const q = aPantalla(base.clone().addScaledVector(eje, largo * f));
+        if (q) pts.push({q, r: radio / mpp});
       }
-      // Dentro del cuadro y fuera de la franja de abajo.
-      const px = THREE.MathUtils.clamp(a[0] + tg.uDesp.value.x, -rx + m, rx - m - W);
-      const py = THREE.MathUtils.clamp(a[1] + tg.uDesp.value.y, -ry + 0.32 * ry, ry - m - Hh);
+      for (const x of extra) {
+        const q = aPantalla(x.p);
+        if (q) pts.push({q, r: x.r / mpp});
+      }
+      const x0 = Math.min(...pts.map((p) => p.q[0] - p.r));
+      const x1 = Math.max(...pts.map((p) => p.q[0] + p.r));
+      const y0 = Math.min(...pts.map((p) => p.q[1] - p.r));
+      const y1 = Math.max(...pts.map((p) => p.q[1] + p.r));
+      const yc = THREE.MathUtils.clamp((y0 + y1) / 2 - Hh / 2, suelo, techo - Hh);
+      const xc = THREE.MathUtils.clamp((x0 + x1) / 2 - W / 2, -rx + m, rx - m - W);
+      const g = 26 * esc;
+      const lados: [number, number][] = [[x1 + g, yc], [x0 - g - W, yc]];
+      if (izquierda) lados.reverse();
+      const cand: [number, number][] = [...lados, [xc, y0 - g - Hh], [xc, y1 + g]];
+      const cabe = ([x, y]: [number, number]) => x >= -rx + m - 0.5 && x + W <= rx - m + 0.5 && y >= suelo - 0.5 && y + Hh <= techo + 0.5;
+      const libre = ([x, y]: [number, number]) => x + W <= x0 || x >= x1 || y + Hh <= y0 || y >= y1;
+      // Si nada cabe libre (pieza que llena el cuadro), el lado con más sitio, dentro del cuadro.
+      const [px0, py0] = cand.find((c) => cabe(c) && libre(c)) ?? (rx - x1 > x0 + rx ? lados[izquierda ? 1 : 0] : lados[izquierda ? 0 : 1]);
+      const px = THREE.MathUtils.clamp(px0, -rx + m, rx - m - W);
+      const py = THREE.MathUtils.clamp(py0, suelo, techo - Hh);
       tg.uDesp.value.set(px - a[0], py - a[1]);
     };
     if (tel && s > 0 && nave.visible) {
@@ -1809,7 +1831,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagNave.fijar('nave', [`${nombre} · ${rotuloMision(fase)}`, `${reloj2(T)} · ${miles(vN)} km/h · ${altTxt} km`],
         nave.position, enMision ? 1 : suave(0, 0.5, s));
       tagNave.uDesp.value.set(26 * esc, 10 * esc);
-      colocar(tagNave, nave.position, Z.clone().applyQuaternion(nave.quaternion), ALTO_STARSHIP * kN, R_COHETE * kN, false);
+      // Con la pila entera (antes de separar), la caja es la pila, y en la plataforma también la torre.
+      const ejeN = Z.clone().applyQuaternion(nave.quaternion);
+      const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(-24 * kfp, 0, 145 * kfp * f)), r: 8 * kfp})) : [];
+      if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, torreCaja);
+      else colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false);
     } else tagNave.fijar('nave', [''], nave.position, 0);
     if (tel && separado && booster.visible && act.has('regreso')) {
       const TB = Math.min(T, T_CAPTURA);
