@@ -98,7 +98,8 @@ export const CRUCE_SEGURO = 0.8;
  * acababan fuera del cuadro del plano siguiente; «Cierre del norte», en la franja desenfocada).
  */
 export const cruceInseguro = (e, p, ctx = null) => {
-  if (!e || e.oculto || !DE_MAPA.has(e.tipo) || !Array.isArray(e.en)) return null;
+  // Solo en el reel (9:16): en 16:9 el cuadro es ancho y las cadenas de valor ya encajan sus fichas por plano.
+  if (!e || e.oculto || !DE_MAPA.has(e.tipo) || !Array.isArray(e.en) || !esFormatoReel(p.ancho ?? 1920, p.alto ?? 1080)) return null;
   const c = ctx ?? {tramos: tramosDePlanos(p), pls: planosDe(p.camara)};
   if (!c.pls.length || c.tramos.length < 2) return null;
   const dur = p.duracion ?? 60;
