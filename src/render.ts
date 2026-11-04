@@ -1,6 +1,7 @@
 // Página del render en segundo plano. La abre un navegador oculto (servidor/render.mjs): recibe el proyecto,
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
 import {medidasEnMapa} from './modelos3d';
+import {ULTIMO_ESPACIO} from './espacio/escena';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {ultimaMultitud} from './multitud';
 import type {Vista} from './camara';
@@ -42,6 +43,9 @@ window.eeFoto = async (p, anchoCss, t) => {
     r.readAsDataURL(b);
   });
 };
+
+/** Rótulos, leyenda y tamaños del último cuadro del viaje al espacio (scripts/prueba-espacio-base.mjs). */
+(window as unknown as {eeEspacio?: () => unknown}).eeEspacio = () => JSON.parse(JSON.stringify(ULTIMO_ESPACIO));
 
 /** Nombres apagados por un texto de la pieza desde la última llamada (regla 16; scripts/prueba-rotulos-estilos.mjs). */
 (window as unknown as {eeApagados?: unknown}).eeApagados = () => {

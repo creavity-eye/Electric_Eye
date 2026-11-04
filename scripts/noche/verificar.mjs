@@ -38,6 +38,9 @@ const pasos = [
   // Starship desde cualquier sitio: rumbo real (Starbase, Cabo Cañaveral, Tokio, Necoclí, Madrid interior), «sitio
   // hipotético» en la fuente, textos EN y placa de telemetría que no tapa la pieza ni la línea de fuentes.
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
+  // Viaje al espacio (docs/ESPACIO.md): efemérides contra JPL Horizons ±2 %, escala medida en píxeles ±2 %, transición del
+  // mapa al espacio sin fotogramas negros y rótulos/leyenda sin el otro idioma (ES y EN, 16:9 y 9:16). Necesita el build.
+  ['Viaje al espacio: posiciones, escala, transición e idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-base.mjs', String(PUERTO_BASE + 15500)]],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.

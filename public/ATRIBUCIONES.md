@@ -127,3 +127,14 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 - Líneas «abiertas» de Japón, Alemania, Francia, Italia y España: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fecha de apertura de Wikidata (CC0).
 - Líneas «abiertas» de Rusia, India, Argentina, Brasil, Chile y Sudáfrica (ferro-abierta-mundo): trazado © colaboradores de OpenStreetMap (ODbL 1.0); fecha de Wikidata (CC0); años de los tramos del Transiberiano de Wikipedia en ruso, «Транссибирская магистраль», tabla «Хронология строительства» (CC BY-SA 4.0); docs/ferrocarriles/FUENTES.md §11 ter.
 - Tanda «huecos» (ferro-abierta-mundo, -francia, -japon, -alta-velocidad; docs/ferrocarriles/FUENTES.md §11 quater): Reino Unido, China, Australia, Turquía, Irán, Tailandia, Birmania, Vietnam, Indonesia, México, Tsárskoye Seló, F. C. Oeste, Valparaíso–Santiago, Mendoza–Eugenio Bustos, Seikan, Saint-Étienne–Lyon y LGV Sud-Est: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fechas de Wikidata (CC0), del Inventaire général du patrimoine culturel (Región Auvergne-Rhône-Alpes) y de Fern-Express 2/2015. / "Gaps" batch: route © OpenStreetMap contributors (ODbL 1.0); dates from Wikidata (CC0), the Auvergne-Rhône-Alpes heritage inventory and Fern-Express 2/2015.
+
+## Viaje al espacio (`public/espacio/`, `docs/ESPACIO.md`)
+
+| Pieza | Origen | Autor | Licencia |
+|---|---|---|---|
+| `tierra-blue-marble-2048.jpg` | NASA Blue Marble, SVS 2915 | NASA Goddard Space Flight Center | NASA, sin copyright en EE. UU. (atribución) |
+| `luna-lroc-2048.jpg` | CGI Moon Kit, SVS 4720 (LRO LROC WAC) | NASA / GSFC / Arizona State University | NASA, sin copyright en EE. UU. (atribución) |
+| `marte-nasa-1440.jpg` | NASA 3D Resources, «Images and Textures/Mars» | NASA | NASA, sin copyright en EE. UU. (atribución) |
+| `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
+
+Texto para créditos: «Texturas: NASA (Blue Marble, LRO, NASA 3D Resources). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»

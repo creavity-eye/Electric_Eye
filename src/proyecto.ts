@@ -6,6 +6,8 @@ import {deltaZoomFormato, zonaSeguraDe} from './formatos';
 import {esFormatoReel, reencuadrar} from '../servidor/reencuadre.mjs';
 import {adaptarCamaraReel, REEL} from '../servidor/planos-cine.mjs';
 import type {FaseOpcion} from './mision-starship';
+import type {CamposEspacio} from './espacio/tipos';
+import {ESPACIO_POR_DEFECTO, normalizarEspacio} from './espacio/normalizar';
 import {INCLINACION_VIDEOJUEGO} from './videojuego';
 
 export type LonLat = [number, number];
@@ -590,7 +592,10 @@ export type ElemEsquema = Base & {
   fuente?: string;
 };
 
-export type Elemento = ElemEsquema | ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
+/** Viaje al espacio (src/espacio/, docs/ESPACIO.md): del mapa al globo y a las órbitas, la Luna y Marte, a escala real. */
+export type ElemEspacio = Base & CamposEspacio;
+
+export type Elemento = ElemEspacio | ElemEsquema | ElemPais | ElemRuta | ElemPin | ElemTexto | ElemZona | ElemTitulo | ElemTerritorio | ElemColumna | ElemRecorte | ElemGrafico
   | ElemFoco | ElemTrafico | ElemSituacion | ElemCifra | ElemApagon | ElemCapa
   | ElemEpoca | ElemFrente | ElemFecha | ElemLeyenda | ElemAtaque | ElemDetalle | ElemPersonaje;
 export type TipoElemento = Elemento['tipo'];
@@ -989,6 +994,7 @@ const DEFECTOS: {[T in TipoElemento]: Omit<Partial<Extract<Elemento, {tipo: T}>>
   ataque: {modo: 'balistico', color: '#C74227', duracion: 8, tamano: 1, fundido: 0.5},
   personaje: {persona: '', cargo: '', anios: '', lado: 'auto', fundido: 0.4},
   esquema: {titulo: '', pasos: [], ritmo: 2.2, color: '#38BDF8', fundido: 0.6},
+  espacio: {...ESPACIO_POR_DEFECTO},
   detalle: {pieza: 'f-15', color: '#C74227', modo: 'heroe', cielo: 'nubes', giro: 24, entrada: 1.4, salida: 1.2, fundido: 0},
 };
 
@@ -996,7 +1002,7 @@ const NOMBRE_POR_DEFECTO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa',
   epoca: 'Época', frente: 'Frente', fecha: 'Fecha', leyenda: 'Leyenda', ataque: 'Ataque', detalle: 'Plano de detalle', personaje: 'Personaje',
-  esquema: 'Esquema',
+  esquema: 'Esquema', espacio: 'Viaje al espacio',
 };
 
 const esLonLat = (v: unknown): v is LonLat => Array.isArray(v) && v.length >= 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]);
@@ -1039,6 +1045,7 @@ export const normalizarElemento = (e: Partial<Elemento> & {tipo?: string}): Elem
     if (!['nubes', 'atardecer', 'despejado'].includes(q.cielo as string)) q.cielo = 'nubes';
     if (q.en !== undefined && !esLonLat(q.en)) delete q.en;
   }
+  if (tipo === 'espacio') Object.assign(q, normalizarEspacio(q as Partial<CamposEspacio>));
   if (tipo === 'epoca' && !Number.isFinite(q.anio)) return null; // sin año no hay fronteras que pintar
   if (tipo === 'personaje' && (typeof q.persona !== 'string' || !q.persona.trim())) return null;
   if (tipo === 'personaje' && q.en !== undefined && !esLonLat(q.en)) delete q.en;
