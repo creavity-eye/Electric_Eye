@@ -62,8 +62,9 @@ const pasos = [
   ['Datos y mensajes del servidor en inglés', 'node', ['scripts/prueba-mensajes-en.mjs']],
   // Red de seguridad del idioma (todas las opciones): con la interfaz y el vídeo en EN, ningún texto visible en español, y
   // al revés: 7 pestañas, menús, diálogos, confirmaciones, un elemento de cada tipo con su inspector, vista previa y
-  // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~20 min).
-  ['Idioma total: ES y EN sin el otro idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31)]],
+  // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~9 min por idioma).
+  ['Idioma total EN: nada en español (y revisión estática)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=en']],
+  ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],

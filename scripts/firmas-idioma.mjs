@@ -71,6 +71,8 @@ export const PROPIOS = [
   /(?<=Properties: )\w+/g, /\((principal|secundaria)\)/g, /(?<=\| )red(?= \()/g, /«principal»/g,
   // Nombres propios en las notas de las capas temáticas (gasoductos, cables, ARPANET, disputas).
   /«[a-z0-9]+(?:-[a-z0-9]+)+»/g, /\b[\w.]+ Is\./g, /Historical Canadian Railroads/g,
+  // Título de página citado como fuente y direcciones web («deepstatemap.live/license-en.html»).
+  /nato\.int · Member countries/g, /\b[\w-]+(?:\.[\w-]+)+\/\S*/g,
   /Blue Stream/g, /Southern Cross/g, /\bFLAG\b/g, /Completion Report/g, /David Rumsey Map Collection/g, /NASA POWER Project/g,
   /Jammu and Kashmir/g, /West of Essequibo/g,
   /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,
@@ -129,7 +131,7 @@ try {
 } catch { /* */ }
 FUENTES_ES.sort((a, b) => b.length - a.length);
 // Un crédito citado literalmente entre comillas con © («© ESA WorldCover project 2021 / …») va tal cual lo pide la fuente.
-const CITA = /«©[^»]*»/g;
+const CITA = /«©[^»]*»|(?<=Crédito: )«[^»]*»/g;
 
 /** ¿Lleva inglés un texto que debería estar en español? */
-export const firmaIngles = (t) => sinIso(limpiarPropios(FUENTES_ES.reduce((s, f) => s.split(f).join(' '), String(t))).replace(CITA, ' ')).match(FIRMA_EN)?.[0] ?? null;
+export const firmaIngles = (t) => sinIso(limpiarPropios(FUENTES_ES.reduce((s, f) => s.split(f).join(' '), String(t)).replace(CITA, ' '))).match(FIRMA_EN)?.[0] ?? null;

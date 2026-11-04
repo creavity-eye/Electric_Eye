@@ -18,7 +18,8 @@ import {revisarEstatico} from './idioma-estatico.mjs';
 
 const PUERTO = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 5796);
 const URL_BASE = process.env.URL ?? `http://127.0.0.1:${PUERTO}`;
-const SOLO = process.env.SOLO_IDIOMA; // 'es' | 'en' para repetir uno
+// Un solo idioma (--solo=en | --solo=es, o SOLO_IDIOMA): la puerta corre los dos por separado (~9 min cada uno).
+const SOLO = process.argv.find((x) => x.startsWith('--solo='))?.slice(7) ?? process.env.SOLO_IDIOMA;
 // CAPTURAS=1: guarda una captura de cada pestaña y del editor con elementos en docs/img/idioma-<es|en>-<vista>.jpg.
 const CAPTURAS = Boolean(process.env.CAPTURAS);
 const servidor = process.env.URL ? null
@@ -312,7 +313,7 @@ try {
     await new Promise((r) => setTimeout(r, 500));
   }
   // Revisión estática primero (segundos): textos fijos de interfaz sin inglés.
-  const estaticos = revisarEstatico();
+  const estaticos = SOLO === 'es' ? [] : revisarEstatico(); // una vez (con el pase EN)
   for (const {texto, sitio} of estaticos) faltas.push(`código sin inglés: ${sitio} «${texto.slice(0, 120)}»`);
   console.log(`Revisión estática: ${estaticos.length} textos fijos de interfaz sin inglés`);
   nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
