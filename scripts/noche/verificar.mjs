@@ -129,6 +129,9 @@ const pasos = [
   // Escala real de las piezas 3D (docs/ESCALA-REAL.md): todo el catálogo en el mapa mide lo que su ficha (±2 %) a 26° y 60° N;
   // Ford/F-35, Starship/torre y Ford/Abrams en la misma escena; marcador (no agrandar) a zoom 5; «no a escala» solo si se pide.
   ['Escala real de las piezas 3D', 'node', ['scripts/prueba-escala-real.mjs', String(PUERTO_BASE + 14000)]],
+  // Estaciones espaciales (docs/ESTACIONES.md): el .glb oficial de NASA de la ISS mide 109 × 73 m ±2 %, sin espejo, con
+  // licencia, nombres ES/EN y puertos de acoplamiento en la ficha; Tiangong descartada (no comprobable ±2 %).
+  ['Estaciones espaciales: ISS de NASA ±2 %, licencia y puertos', 'node', ['scripts/prueba-estaciones.mjs']],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,
