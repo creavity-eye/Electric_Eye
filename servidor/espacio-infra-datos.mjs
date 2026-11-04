@@ -411,7 +411,7 @@ export const COHETES = [
 
 export const MOTIVOS_SIN_MODELO = {
   una: {es: 'una sola fuente para el alto o el diámetro', en: 'a single source for height or diameter'},
-  sinmedidas: {es: 'sin alto y diámetro publicados con fuente', en: 'no sourced height and diameter'},
+  sinmedidas: {es: 'alto y diámetro aún sin comprobar con una fuente', en: 'height and diameter not yet checked against a source'},
   desarrollo: {es: 'en desarrollo: medidas aún no definitivas', en: 'in development: dimensions not final'},
   variante: {es: 'el alto depende de la configuración', en: 'height depends on the configuration'},
   contradiccion: {es: 'las fuentes no coinciden', en: 'sources disagree'},
