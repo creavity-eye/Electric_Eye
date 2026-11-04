@@ -131,3 +131,13 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 ## Estaciones espaciales (`public/modelos/iss.glb`, `src/estaciones-espaciales.ts`)
 
 - Estación Espacial Internacional: modelo «International Space Station (ISS) (D) (IGOAL)» de NASA 3D Resources (Integrated Graphics, Operations and Analysis Laboratory, NASA JSC), https://github.com/nasa/NASA-3D-Resources (commit 11ebb4e). «Libres y sin copyright» según el README del repositorio (ficha del repositorio: NASA Open Source Agreement 1.3); se usa según las normas de medios de NASA (https://www.nasa.gov/nasa-brand-center/images-and-media): se cita «NASA», no implica respaldo de NASA y no lleva su logotipo. Convertido (pulgadas → metros sin el espejo del original, paneles a beta 0, malla simplificada, texturas WebP) con `scripts/estaciones/convertir-iss.mjs`. Foto de comparación: NASA iss072e316172 (23-10-2024, tripulación Crew-8), dominio público. / International Space Station: NASA 3D Resources model "International Space Station (ISS) (D) (IGOAL)" (NASA JSC IGOAL), "free and without copyright"; used under the NASA media guidelines, credited to NASA, no endorsement implied. Comparison photo: NASA iss072e316172, public domain.
+## Viaje al espacio (`public/espacio/`, `docs/ESPACIO.md`)
+
+| Pieza | Origen | Autor | Licencia |
+|---|---|---|---|
+| `tierra-blue-marble-2048.jpg` | NASA Blue Marble, SVS 2915 | NASA Goddard Space Flight Center | NASA, sin copyright en EE. UU. (atribución) |
+| `luna-lroc-2048.jpg` | CGI Moon Kit, SVS 4720 (LRO LROC WAC) | NASA / GSFC / Arizona State University | NASA, sin copyright en EE. UU. (atribución) |
+| `marte-nasa-1440.jpg` | NASA 3D Resources, «Images and Textures/Mars» | NASA | NASA, sin copyright en EE. UU. (atribución) |
+| `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
+
+Texto para créditos: «Texturas: NASA (Blue Marble, LRO, NASA 3D Resources). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»

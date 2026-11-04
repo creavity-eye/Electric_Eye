@@ -12,6 +12,11 @@ El código de Electric Eye es MIT (ver `LICENSE`). Lo que viene de fuera conserv
 | Tipografías Oswald e Inter | Google Fonts | SIL Open Font License | `public/fuentes/` |
 | Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond, Tinos, Source Serif 4, Inter, Space Grotesk) | Google Fonts | SIL Open Font License | `public/fonts/` |
 | Tinos Bold y Bold Italic (la Times de los rótulos del atlas) | [Tinos](https://github.com/googlefonts/tinos) vía npm `@fontsource/tinos` 5.3.0 | SIL Open Font License (`public/fonts/OFL-Tinos.txt`) | `public/fonts/` (glifos de `scripts/generar-glifos.py`) |
+| Tierra del viaje al espacio (Blue Marble) | NASA Goddard [Scientific Visualization Studio](https://svs.gsfc.nasa.gov/2915) | NASA, sin copyright en EE. UU.; atribución según las directrices de medios de la NASA | `public/espacio/tierra-blue-marble-2048.jpg` |
+| Luna (LRO LROC WAC, CGI Moon Kit) | NASA SVS [4720](https://svs.gsfc.nasa.gov/4720) | NASA, ídem | `public/espacio/luna-lroc-2048.jpg` |
+| Marte | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) | NASA, ídem | `public/espacio/marte-nasa-1440.jpg` |
+| Estrellas (9096, hasta mag. ~6,5) | Yale Bright Star Catalogue 5.ª ed. rev., copia [NASA HEASARC](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html) | Dominio público | `public/espacio/estrellas-bsc5.json` |
+| Efemérides (Sol, Luna, Marte, rotaciones IAU) | [astronomy-engine](https://github.com/cosinekitty/astronomy) 2.1.19 | MIT | dependencia npm (ver `docs/ESPACIO.md`) |
 | Motor de mapas | [MapLibre GL JS](https://maplibre.org) 6 | BSD-3-Clause | dependencia npm |
 | Motor 3D | [Three.js](https://threejs.org) | MIT | dependencia npm |
 | Codificación de vídeo | [Mediabunny](https://mediabunny.dev) | MPL-2.0 | dependencia npm |
