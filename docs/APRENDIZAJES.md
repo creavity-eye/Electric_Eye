@@ -626,3 +626,17 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   ancho; si no cabe, debajo): `globoArriba` en src/overlay.ts. Hojas: docs/img/videojuego-carga-qa*.jpg.
 - El chat no lleva listas escritas a mano de cosas del catálogo: los estilos salen de servidor/catalogo-estilos.mjs
   (prueba-chat-estilos en la puerta). Los textos de la pastilla de render siguen el idioma (prueba-idioma).
+
+## Escala real de las piezas 3D: nunca agrandar un modelo (03-11)
+
+- Petición del usuario: todo objeto grande y realista a escala real frente al mundo, ±2 %, para vídeos de calidad.
+  Síntoma: las unidades medían ~70 px en pantalla a cualquier zoom (un caza tan largo como un portaaviones; carros «a la
+  mitad» junto a buques), los misiles el 6 % del alcance (80 km), la Starship ×35 con mínimos en píxeles.
+- Regla (docs/ESCALA-REAL.md, src/escala-real.ts): ficha `metros` → `metrosPorUnidad` (medido en la pieza construida) ×
+  `meterInMercatorCoordinateUnits()` en su latitud. Lo que no llega a 9 px se ve como marcador plano; para leerlo,
+  ficha/icono o cámara. El modo exagerado existe solo con `opciones.piezasNoAEscala` («no a escala» en la interfaz).
+- Trampas: (1) no corregir a ciegas ancho/alto contra la ficha: cada fuente mide distinto (techo de torre o periscopios,
+  retrovisores, tren fuera, ala de geometría variable, misil erguido). Solo envergadura y manga se ajustan; lo demás se
+  informa. (2) Medir la pieza en su forma final: dos antenas a los lados de la torre suman el ancho de la torre si se mira
+  la extensión de vértices; se mide la unión de tramos de los triángulos por franja. (3) Nada de `Math.max(px, …)` en una
+  pieza: la prueba `scripts/prueba-escala-real.mjs` mide todo el catálogo en el mapa a 26° y 60° N.

@@ -49,8 +49,12 @@ export type Cuerpo = {
   altoAncho: number;
 };
 
-const visible = (o: THREE.Object3D) => {
-  for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible || x.userData?.lod === 'bajo') return false;
+const visible = (o: THREE.Object3D, raiz: THREE.Object3D) => {
+  // Solo dentro de la pieza: la capa la esconde entera cuando dibuja su marcador, y aun así se mide.
+  for (let x: THREE.Object3D | null = o; x && x !== raiz.parent; x = x.parent) {
+    // El detalle completo («alto») cuenta aunque a este zoom se vea el lejano; el lejano, nunca.
+    if ((x !== raiz && !x.visible && x.userData?.lod !== 'alto') || x.userData?.lod === 'bajo') return false;
+  }
   return true;
 };
 
@@ -58,6 +62,9 @@ const visible = (o: THREE.Object3D) => {
 export const medirCuerpo = (g: THREE.Object3D): Cuerpo => {
   const m0 = g.matrixWorld.clone();
   const [p0, r0, s0] = [g.position.clone(), g.quaternion.clone(), g.scale.clone()];
+  // Fuera de su padre (en la capa, la raíz escalada a Mercator): se mide en las unidades de la propia pieza.
+  const padre = g.parent;
+  g.parent = null;
   g.position.set(0, 0, 0);
   g.quaternion.identity();
   g.scale.set(1, 1, 1);
@@ -70,10 +77,11 @@ export const medirCuerpo = (g: THREE.Object3D): Cuerpo => {
   const mm = new THREE.Matrix4();
   g.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh || !visible(o)) return;
+    if (!m.isMesh || !visible(o, g)) return;
     const mats = ([] as THREE.Material[]).concat((m.material as THREE.Material | THREE.Material[]) ?? []);
     // Estelas, halos, humo, discos de rotor y agua: translúcidos, no son el cuerpo.
-    if (mats.length && mats.every((x) => x.transparent && (x.opacity < 0.6 || (x as THREE.MeshBasicMaterial).isMeshBasicMaterial))) return;
+    // Sin luz (MeshBasic): toberas encendidas, balizas, resplandores; no son casco.
+    if (mats.length && mats.every((x) => (x as THREE.MeshBasicMaterial).isMeshBasicMaterial || (x.transparent && x.opacity < 0.6))) return;
     if (o.userData?.sinCuerpo) return;
     const pos = m.geometry?.attributes?.position as THREE.BufferAttribute | undefined;
     if (!pos) return;
@@ -83,6 +91,19 @@ export const medirCuerpo = (g: THREE.Object3D): Cuerpo => {
     const n = inst ? inst.count : 1;
     const paso = Math.max(1, Math.floor((nTri * n) / 300000));
     const xs = new Float64Array(pos.count), zs = new Float64Array(pos.count);
+    // Rotores y palas que giran (helicópteros: `rotor`, eje z; aerogeneradores: `gira`, eje y): cuenta el disco que barren,
+    // no la posición de las palas en ese instante (la ficha da el diámetro del rotor).
+    let rot: THREE.Object3D | null = null;
+    for (let x: THREE.Object3D | null = o; x && x !== g; x = x.parent) if ((x.name === 'rotor' && x.userData.rotor) || x.userData.gira) { rot = x; break; }
+    if (rot && !inst) {
+      const eje = rot.userData.gira ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+      const aLocal = new THREE.Matrix4().copy(rot.matrixWorld).invert().multiply(o.matrixWorld);
+      const q = new THREE.Quaternion();
+      for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 2000))) {
+        const l = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(aLocal);
+        for (let a = 0; a < 24; a++) caja.expandByPoint(v.copy(l).applyQuaternion(q.setFromAxisAngle(eje, (a * Math.PI) / 12)).applyMatrix4(rot.matrixWorld));
+      }
+    }
     for (let k = 0; k < n; k++) {
       if (inst) inst.getMatrixAt(k, mi), mm.multiplyMatrices(o.matrixWorld, mi);
       else mm.copy(o.matrixWorld);
@@ -98,6 +119,7 @@ export const medirCuerpo = (g: THREE.Object3D): Cuerpo => {
       }
     }
   });
+  g.parent = padre;
   g.position.copy(p0);
   g.quaternion.copy(r0);
   g.scale.copy(s0);
@@ -199,3 +221,23 @@ export const ajustarAFicha = (clave: string, g: THREE.Object3D): Ajuste | null =
 
 /** Ajuste ya calculado de una clave (o null si no tiene ficha o aún no se construyó). */
 export const ajusteDe = (clave: string) => ajustes.get(clave) ?? null;
+
+const mpuPieza = new Map<string, number | null>();
+/**
+ * Metros por unidad medidos en la pieza tal como la pone la capa (la copia de la plantilla, con su detalle y lo que la
+ * fusión por material deja visible): la medida que manda de la ficha ÷ la del modelo. Una vez por clave.
+ */
+export const metrosPorUnidadPieza = (clave: string, g: THREE.Object3D): number | null => {
+  if (mpuPieza.has(clave)) return mpuPieza.get(clave)!;
+  const pz = piezaPorClave(clave);
+  let k: number | null = null;
+  if (pz?.metros) {
+    const md = medidasModelo(pz.tipo, medirCuerpo(g));
+    const F = fichaComparable(pz.tipo, pz.metros);
+    const p = CON_MORRO.has(pz.tipo) ? 0 : F.indexOf(Math.max(...F));
+    const M = [md.largo, md.ancho, md.alto];
+    if (M[p] > 0) k = F[p] / M[p];
+  }
+  mpuPieza.set(clave, k);
+  return k;
+};

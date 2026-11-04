@@ -4,7 +4,7 @@
 // Si en public/modelos/lista.json hay modelos .glb (p. ej. de Kenney o Quaternius, CC0), se usan en su lugar.
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
-import {ajustarAFicha, ajusteDe, ESCALA_PIEZAS, MARCADOR_PX} from './escala-real';
+import {ajustarAFicha, ESCALA_PIEZAS, metrosPorUnidadPieza, MARCADOR_PX, medidasModelo, medirCuerpo} from './escala-real';
 import * as THREE from 'three';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -78,9 +78,21 @@ export const modeloPara = (icono: string | undefined): string | null => {
 const avisados = new Set<string>();
 
 /** Tamaño relativo con que se ve un modelo en el mapa (1 ≈ 70 px de largo). */
+/** Piezas a escala real del último fotograma (prueba: scripts/prueba-escala-real.mjs, vía window.eeEscalaPiezas). */
+const registroEscala: {modelo: string; lat: number; escala: number; metroMerc: number; pieza: THREE.Object3D; marcador: boolean}[] = [];
+/**
+ * Medidas en el mapa (m) de cada pieza a escala real del último fotograma: caja del cuerpo de la pieza tal como está
+ * puesta × la escala de su raíz ÷ metros de Mercator en su latitud, frente a su ficha. `marcador`: no llegaba a
+ * MARCADOR_PX y se vio su marcador plano en su lugar.
+ */
+export const medidasEnMapa = () => registroEscala.map((r) => {
+  const pz = piezaPorClave(r.modelo)!;
+  const md = medidasModelo(pz.tipo, medirCuerpo(r.pieza));
+  const k = r.escala / r.metroMerc;
+  return {modelo: r.modelo, tipo: pz.tipo, lat: r.lat, ficha: pz.metros, mapa: [md.largo * k, md.ancho * k, md.alto * k], marcador: r.marcador};
+});
 /** Metros reales por unidad del modelo (src/escala-real.ts); null si la pieza no tiene ficha con medidas. */
-const metrosPorUnidadDe = (modelo: string, g: THREE.Object3D) =>
-  (ajusteDe(modelo) ?? (piezaPorClave(modelo)?.metros ? ajustarAFicha(modelo, g) : null))?.metrosPorUnidad ?? null;
+const metrosPorUnidadDe = (modelo: string, g: THREE.Object3D) => metrosPorUnidadPieza(modelo, g);
 /** Mayor medida de la ficha (m): decide si la pieza a escala real llega a verse o queda su marcador. */
 const mayorMetros = (modelo: string) => Math.max(...(piezaPorClave(modelo)?.metros ?? [0]));
 /**
@@ -405,13 +417,15 @@ const corregirAFicha = (clave: string, g: THREE.Group): THREE.Group => {
 const plantilla = (k: string, crear: () => THREE.Group) => {
   let g = plantillas.get(k);
   if (!g) {
-    g = corregirAFicha(k.split('|')[0], crear());
+    g = crear();
     // Unidades de tierra: ruedas y orugas que giran (src/ruedas3d.ts), reconocidas antes de fundir por material.
     const tierra = claseMovimiento(k.split('|')[0])?.tipo === 'tierra';
     if (tierra) prepararRodaje(g);
     if (OPTIMIZAR_3D) optimizarPieza(g);
     // Y los ejes iguales, en una malla instanciada por material (una llamada de dibujo para todos).
     if (tierra && OPTIMIZAR_3D) agruparEjes(g);
+    // Escala real: se mide la pieza ya fundida, tal como la dibuja la capa (docs/ESCALA-REAL.md).
+    g = corregirAFicha(k.split('|')[0], g);
     plantillas.set(k, g);
   }
   // El userData de la raíz va aparte: clone() lo pasaría por JSON (los Vector3 de boca y dirección del lanzador
@@ -1324,6 +1338,7 @@ class Capa3d implements CustomLayerInterface {
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     const usados = new Map<string, number>();
     let nMarcas = 0;
+    registroEscala.length = 0;
     for (const m of this.marcas) m.visible = false;
     // Sombras de fichas: cada una un pelo más baja que la anterior (en orden de dibujo) y escribiendo profundidad con
     // LessDepth: donde se solapan, la segunda queda detrás de la primera y el suelo se oscurece una sola vez. Con todas a
@@ -1363,6 +1378,8 @@ class Capa3d implements CustomLayerInterface {
         : mpu !== null
           ? mpu * c.meterInMercatorCoordinateUnits()
           : (70 * d.tam * tierra * tamanoDe(d.modelo) * reduccionGeneral) / mundo;
+      if (mpu !== null) registroEscala.push({modelo: d.modelo, lat: d.en[1], escala: largo, metroMerc: c.meterInMercatorCoordinateUnits(),
+        pieza: i.modelo, marcador: mayorMetros(d.modelo) * c.meterInMercatorCoordinateUnits() * mundo < MARCADOR_PX});
       if (mpu !== null) {
         const px = mayorMetros(d.modelo) * c.meterInMercatorCoordinateUnits() * mundo;
         const kMarca = Math.min(1, Math.max(0, (2 * MARCADOR_PX - px) / MARCADOR_PX));

@@ -1,5 +1,6 @@
 // Página del render en segundo plano. La abre un navegador oculto (servidor/render.mjs): recibe el proyecto,
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
+import {medidasEnMapa} from './modelos3d';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {ultimaMultitud} from './multitud';
 import type {Vista} from './camara';
@@ -58,6 +59,9 @@ window.eeFoto = async (p, anchoCss, t) => {
 
 /** Figuras, flechas y polvo de las multitudes del último fotograma, y ms de CPU en colocarlas (prueba-videojuego). */
 (window as unknown as {eeMultitud?: () => unknown}).eeMultitud = ultimaMultitud;
+
+/** Medidas en el mapa de las piezas 3D a escala real del último fotograma (scripts/prueba-escala-real.mjs). */
+(window as unknown as {eeEscalaPiezas?: () => unknown}).eeEscalaPiezas = medidasEnMapa;
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>

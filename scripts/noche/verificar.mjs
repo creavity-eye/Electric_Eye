@@ -111,6 +111,9 @@ const pasos = [
   ['Reel de 90 s: cruces de plano y estrenos', 'node', ['scripts/prueba-reel-90.mjs']],
   // Estilo videojuego (H, fase 1): cámara de estrategia, registro en editor/MCP/chat y acabado 3D de juego en las piezas.
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
+  // Escala real de las piezas 3D (docs/ESCALA-REAL.md): todo el catálogo en el mapa mide lo que su ficha (±2 %) a 26° y 60° N;
+  // Ford/F-35, Starship/torre y Ford/Abrams en la misma escena; marcador (no agrandar) a zoom 5; «no a escala» solo si se pide.
+  ['Escala real de las piezas 3D', 'node', ['scripts/prueba-escala-real.mjs', String(PUERTO_BASE + 14000)]],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,

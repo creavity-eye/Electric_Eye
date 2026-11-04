@@ -424,7 +424,7 @@ Misiles balísticos, de crucero e hipersónicos; vuelan por su ruta orientados a
 | DF-5C (misil intercontinental pesado) | `df-5c` | China | China | 33,2 × 4 × 4 |
 | YJ-21 (misil antibuque hipersónico) | `yj-21` | China | China | 9,14 × 1,12 × 1,12 |
 | KN-23 (misil balístico) | `kn-23` | Corea del Norte | Corea del Norte, Rusia | 7,62 × 1,29 × 1,29 |
-| Interceptor Tamir (Cúpula de Hierro) | `tamir` | Israel | Israel, Estados Unidos | — |
+| Interceptor Tamir (Cúpula de Hierro) | `tamir` | Israel | Israel, Estados Unidos | 3 × 0,16 × 0,16 |
 
 ## Defensa antiaérea
 
@@ -464,8 +464,8 @@ Lanzadores y radares de defensa antiaérea y antimisil. 32 piezas.
 | Poprad con misiles Piorun (defensa antiaérea)<br><sub>Piorun es el misil (también portátil); la pieza es el vehículo Poprad con cuatro Piorun.</sub> | `poprad` | Polonia | Polonia | 6,9 × 2,5 × 3,5 |
 | RBS 70 / RBS 70 NG (puesto de tiro antiaéreo) | `rbs-70` | Suecia | Suecia, Brasil, Canadá, Australia, Chequia, Finlandia, Letonia, Lituania, Noruega, Pakistán, Singapur, Tailandia, IRL, Ucrania, Indonesia, Emiratos Árabes Unidos | 1,83 × 1,5 × 1,6 |
 | Starstreak LML (lanzador antiaéreo ligero) | `starstreak` | Reino Unido | Indonesia, Reino Unido, Tailandia, Sudáfrica, Ucrania | 1,7 × 1,6 × 1,7 |
-| Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | — |
-| Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | — |
+| Cúpula de Hierro (lanzador) | `cupula-lanzador` | Israel | Israel, Estados Unidos | 9,5 × 8,1 × 1,3 |
+| Cúpula de Hierro (radar EL/M-2084) | `cupula-radar` | Israel | Israel, Estados Unidos | 8,8 × 7,6 × 5,9 |
 
 ## Ejércitos de época: Antigüedad
 
@@ -636,22 +636,22 @@ Centrales, renovables, petróleo y gas, redes y puentes. 16 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
-| Presa hidroeléctrica | `represa` | — | — | — |
-| Central nuclear | `central-nuclear` | — | — | — |
-| Central térmica de carbón | `central-termica` | — | — | — |
-| Aerogenerador | `aerogenerador` | — | — | — |
-| Aerogenerador marino | `aerogenerador-marino` | — | — | — |
-| Parque eólico marino | `parque-eolico-marino` | — | — | — |
-| Planta solar fotovoltaica | `planta-solar` | — | — | — |
-| Refinería | `refineria` | — | — | — |
-| Plataforma petrolera | `plataforma-petrolera` | — | — | — |
-| Terminal de GNL | `terminal-gnl` | — | — | — |
-| Metanero (GNL) | `metanero` | — | — | — |
-| Esferas de gas | `tanques-esfericos` | — | — | — |
-| Oleoducto | `oleoducto` | — | — | — |
-| Gasoducto (compresión) | `gasoducto` | — | — | — |
-| Línea de alta tensión | `torre-alta-tension` | — | — | — |
-| Puente atirantado | `puente-atirantado` | — | — | — |
+| Presa hidroeléctrica | `represa` | — | — | 800 × 600 × 249,2 |
+| Central nuclear | `central-nuclear` | — | — | 425 × 365 × 270,5 |
+| Central térmica de carbón | `central-termica` | — | — | 445 × 365 × 266,6 |
+| Aerogenerador | `aerogenerador` | — | — | 130,2 × 40,1 × 194,8 |
+| Aerogenerador marino | `aerogenerador-marino` | — | — | 191 × 33,7 × 271,7 |
+| Parque eólico marino | `parque-eolico-marino` | — | — | 788,9 × 284,5 × 206,8 |
+| Planta solar fotovoltaica | `planta-solar` | — | — | 405 × 305 × 13,5 |
+| Refinería | `refineria` | — | — | 477,6 × 385 × 116,3 |
+| Plataforma petrolera | `plataforma-petrolera` | — | — | 126,9 × 101,2 × 105,1 |
+| Terminal de GNL | `terminal-gnl` | — | — | 470 × 432 × 60,6 |
+| Metanero (GNL) | `metanero` | — | — | 288 × 49 × 52,4 |
+| Esferas de gas | `tanques-esfericos` | — | — | 145 × 105 × 21 |
+| Oleoducto | `oleoducto` | — | — | 160 × 14 × 5,6 |
+| Gasoducto (compresión) | `gasoducto` | — | — | 160,2 × 155 × 39,5 |
+| Línea de alta tensión | `torre-alta-tension` | — | — | 260,1 × 34 × 53,4 |
+| Puente atirantado | `puente-atirantado` | — | — | 1020 × 56 × 196,9 |
 
 ## Transporte
 
@@ -684,25 +684,25 @@ Ciudad, industria tecnológica, satélites, campo y minería. 19 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
-| Skyline urbano | `skyline` | — | — | — |
-| Edificio residencial | `edificio-residencial` | — | — | — |
-| Hospital | `hospital` | — | — | — |
-| Centro de datos | `centro-datos` | — | — | — |
-| Fábrica de chips | `fabrica-chips` | — | — | — |
-| Gigafábrica | `gigafabrica` | — | — | — |
-| Campus tecnológico | `campus-tecnologico` | — | — | — |
-| Satélite de internet | `satelite-internet` | — | — | — |
-| Satélite GPS | `satelite-gps` | — | — | — |
-| Constelación de satélites | `constelacion` | — | — | — |
-| Estación terrena | `estacion-terrena` | — | — | — |
-| Cohete reutilizable | `cohete` | — | — | — |
-| Primera etapa aterrizada | `cohete-aterrizado` | — | — | — |
-| Silos de grano | `silos` | — | — | — |
-| Tractor | `tractor` | — | — | — |
-| Cosechadora | `cosechadora` | — | — | — |
-| Mina a cielo abierto | `mina` | — | — | — |
-| Camión minero | `camion-minero` | — | — | — |
-| Aeropuerto | `aeropuerto` | — | — | — |
+| Skyline urbano | `skyline` | — | — | 303,8 × 220 × 623,1 |
+| Edificio residencial | `edificio-residencial` | — | — | 80 × 36 × 53,1 |
+| Hospital | `hospital` | — | — | 230 × 170 × 62,8 |
+| Centro de datos | `centro-datos` | — | — | 400 × 250 × 36,3 |
+| Fábrica de chips | `fabrica-chips` | — | — | 420 × 301 × 53,2 |
+| Gigafábrica | `gigafabrica` | — | — | 1160 × 520 × 36,3 |
+| Campus tecnológico | `campus-tecnologico` | — | — | 752,3 × 660 × 21,3 |
+| Satélite de internet | `satelite-internet` | — | — | 13,1 × 2,8 × 0,4 |
+| Satélite GPS | `satelite-gps` | — | — | 19,2 × 4,3 × 3,3 |
+| Constelación de satélites | `constelacion` | — | — | 73,8 × 40,1 × 3,4 |
+| Estación terrena | `estacion-terrena` | — | — | 70 × 50 × 17,1 |
+| Cohete reutilizable | `cohete` | — | — | 34 × 34 × 76,7 |
+| Primera etapa aterrizada | `cohete-aterrizado` | — | — | 48 × 48 × 51,8 |
+| Silos de grano | `silos` | — | — | 110 × 80 × 50,5 |
+| Tractor | `tractor` | — | — | 6,2 × 3,1 × 3,7 |
+| Cosechadora | `cosechadora` | — | — | 11,4 × 10,7 × 4,5 |
+| Mina a cielo abierto | `mina` | — | — | 2137,7 × 1580,5 × 279 |
+| Camión minero | `camion-minero` | — | — | 15,5 × 10 × 7,8 |
+| Aeropuerto | `aeropuerto` | — | — | 420 × 290 × 93,5 |
 
 ## Objetos técnicos
 
@@ -724,10 +724,10 @@ Starship y Super Heavy con su torre de lanzamiento. 4 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
-| Super Heavy (primera etapa) | `super-heavy` | Estados Unidos | Estados Unidos | — |
-| Starship (nave) | `starship` | Estados Unidos | Estados Unidos | — |
-| Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | — |
-| Torre de lanzamiento (Mechazilla) | `torre-lanzamiento` | Estados Unidos | Estados Unidos | — |
+| Super Heavy (primera etapa) | `super-heavy` | Estados Unidos | Estados Unidos | 9 × 9 × 71 |
+| Starship (nave) | `starship` | Estados Unidos | Estados Unidos | 9 × 9 × 52,1 |
+| Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | 9 × 9 × 123,1 |
+| Torre de lanzamiento (Mechazilla) | `torre-lanzamiento` | Estados Unidos | Estados Unidos | 90 × 65,4 × 146 |
 
 ## Kit urbano
 
