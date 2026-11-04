@@ -138,6 +138,53 @@ if (!args.includes('--sin-navegador')) {
       ok(rel(datos.distLuna, 380000) < 0.08, `distancia Tierra–Luna de la escena: ${Math.round(datos.distLuna)} km`);
     }
 
+    // Exactitud de las órbitas en píxeles: plano «globo», solo la ISS (amarilla), sin halo ni textos. Se buscan en la
+    // imagen los píxeles amarillos más alejados del centro de la Tierra y se comparan con la órbita de 400 km proyectada
+    // aquí con una cámara estenopeica propia (la pose que da la escena) y con el disco medido de la Tierra (±2 %).
+    if (!soloCapturas) {
+      const p = proyecto(1920, 1080, 'en', ['mapa', 'globo', 'orbitas'], ['iss']);
+      Object.assign(p.elementos[0], {rotulos: false, leyenda: false});
+      const t = 0.5 + 1.5 + 4 + 0.7;
+      await pag.evaluate(() => { window.eeEspacioSinHalo = true; });
+      const {url, datos} = await foto(p, t);
+      await pag.evaluate(() => { window.eeEspacioSinHalo = false; });
+      const k = 1920 / datos.ancho;
+      const c = datos.camara;
+      const esc = await pag.evaluate(async ([url, cx, cy]) => {
+        const im = new Image();
+        im.src = url;
+        await im.decode();
+        const cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        const x = cv.getContext('2d');
+        x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, cv.width, cv.height).data;
+        const s = cv.width / 1920;
+        let rmax = 0;
+        for (let y = 0; y < cv.height; y++) for (let i = 0; i < cv.width; i++) {
+          const o = (y * cv.width + i) * 4;
+          if (d[o] > 200 && d[o + 1] > 140 && d[o + 1] < 225 && d[o + 2] < 110) rmax = Math.max(rmax, Math.hypot(i - cx * s, y - cy * s));
+        }
+        return rmax / s;
+      }, [url, c.tierra.x * k, c.tierra.y * k]);
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const pdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+      const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const f = unit(sub(c.objetivo, c.pos)), r = unit(cruz(f, c.arriba)), up = cruz(r, f);
+      const proy = (v) => { const d = sub(v, c.pos); const z = pdot(d, f); return [c.principal.x + (c.focal * pdot(d, r)) / z, c.principal.y - (c.focal * pdot(d, up)) / z]; };
+      const ct = proy([0, 0, 0]);
+      let esperado = 0;
+      for (const v of D.trazaOrbita(D.ORBITAS.iss.elementos, 720)) { const q = proy(v); esperado = Math.max(esperado, Math.hypot(q[0] - ct[0], q[1] - ct[1])); }
+      esperado *= k;
+      const tierra = datos.tierraPx * k;
+      const alt = D.ORBITAS.iss.elementos.altitud / D.RADIO_TIERRA;
+      ok(Math.abs(alt - 0.063) < 0.001, `ISS: 400 km = ${(alt * 100).toFixed(2)} % del radio terrestre`);
+      ok(rel(esc, esperado) < 0.02, `exactitud: órbita de la ISS a ${esc.toFixed(1)} px del centro, esperado ${esperado.toFixed(1)} px (${(rel(esc, esperado) * 100).toFixed(2)} %)`);
+      ok(rel(esc / tierra, esperado / tierra) < 0.02 && esc / tierra < 1 + 1.2 * ((D.RADIO_TIERRA_ECUATORIAL + 400) / D.RADIO_TIERRA - 1) + 0.02,
+        `exactitud: la ISS sale ${((esc / tierra - 1) * 100).toFixed(1)} % del limbo (perspectiva desde ${Math.round(Math.hypot(...c.pos) - D.RADIO_TIERRA)} km; geometría: ${((esperado / tierra - 1) * 100).toFixed(1)} %)`);
+    }
+
     // Transición sin fotogramas negros: del mapa (t 0) al final, cada 0,25 s, en 16:9.
     if (!soloCapturas) {
       // A 640×360: para ver si un cuadro sale negro no hace falta el HD (y con swiftshader cada cuadro HD cuesta ~10 s).

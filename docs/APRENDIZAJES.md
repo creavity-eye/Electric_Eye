@@ -659,3 +659,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   que ninguna prueba provoca tampoco sale en español. Las plantillas `${…}` se prueban con el singular y la rama vacía.
 - Para traducir un texto dinámico, un patrón en `PATRONES`; dentro de un patrón, `traducirAlIngles` (no `traducirTexto`,
   que en español devuelve el original y rompe la revisión estática).
+- (espacio, pulido) `eoimages.gsfc.nasa.gov` (Visible Earth) corta la conexión desde el proxy; las mismas capas NASA
+  (Blue Marble NG, Black Marble, máscara de agua MODIS, VIIRS True Color de un día) salen de NASA GIBS por WMS
+  (`gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi`, 4096×4096 por petición: dos mitades para 8192×4096). Halo de
+  atmósfera con `BackSide`: la normal del fragmento es la de la cara trasera (el lado nocturno si el Sol está detrás de la
+  cámara); el color del limbo se calcula con el rayo de vista (punto de máxima aproximación), no con esa normal.

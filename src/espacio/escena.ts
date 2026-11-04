@@ -16,7 +16,7 @@ import type {Proyecto} from '../proyecto';
 import {fraccionCentroOptico} from '../../servidor/reencuadre.mjs';
 import {
   ALTURA_APARCAMIENTO, cifra, DIAS_TRANSFERENCIA_LUNA, DIAS_TRANSFERENCIA_MARTE, hohmann, type Idioma, MU_SOL, MU_TIERRA, NOMBRES_CUERPO,
-  ORBITAS, type IdOrbita, type ParadaEspacio, posicionOrbital, RADIO_LUNA, RADIO_MARTE, RADIO_SOL, RADIO_TIERRA, RADIO_TIERRA_ECUATORIAL,
+  ORBITAS, type IdOrbita, type ParadaEspacio, periodo, posicionOrbital, RADIO_LUNA, RADIO_MARTE, RADIO_SOL, RADIO_TIERRA, RADIO_TIERRA_ECUATORIAL,
   SEMIEJE_MARTE_UA, trazaOrbita, tx, UA, type ElementosOrbitales,
 } from './datos';
 import {efemerides, puntoSuperficie, tierraHelio, type Efemerides, type V3} from './efemerides';
@@ -156,7 +156,11 @@ export const camaraEspacial = (p: Proyecto | null, e0: Elem, t: number, aspecto:
 
 // ── Recursos (texturas y estrellas) ───────────────────────────────────────────
 
-const RUTAS = {tierra: '/espacio/tierra-blue-marble-2048.jpg', luna: '/espacio/luna-lroc-2048.jpg', marte: '/espacio/marte-nasa-1440.jpg'};
+// Tierra (scripts/espacio/texturas-tierra.py, capas de NASA GIBS): color Blue Marble NG 8192×4096; relieve (normal en
+// espacio tangente, SRTM/GMTED/ETOPO1 ×18); auxiliar R nubes reales de un día (VIIRS), G agua (brillo especular), B luces
+// nocturnas (Black Marble 2016).
+const RUTAS = {tierra: '/espacio/tierra-color-8192.webp', relieve: '/espacio/tierra-relieve-4096.webp', aux: '/espacio/tierra-aux-4096.webp',
+  luna: '/espacio/luna-lroc-2048.jpg', marte: '/espacio/marte-nasa-1440.jpg'};
 let texturas: Record<keyof typeof RUTAS, THREE.Texture> | null = null;
 let estrellas: Float32Array | null = null;
 let carga: Promise<void> | null = null;
@@ -171,15 +175,15 @@ export const precargarEspacio = (p?: Proyecto | null) => {
   if (p && !p.elementos.some((e) => e.tipo === 'espacio')) return Promise.resolve();
   if (carga) return carga;
   const cargador = new THREE.TextureLoader();
-  const tex = (url: string) => cargador.loadAsync(url).then((t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
+  const tex = (url: string, datos = false) => cargador.loadAsync(url).then((t) => {
+    t.colorSpace = datos ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     t.anisotropy = 8;
     return t;
   });
-  carga = Promise.all([tex(RUTAS.tierra), tex(RUTAS.luna), tex(RUTAS.marte),
+  carga = Promise.all([tex(RUTAS.tierra), tex(RUTAS.relieve, true), tex(RUTAS.aux, true), tex(RUTAS.luna), tex(RUTAS.marte),
     fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>)])
-    .then(([tierra, luna, marte, cat]) => {
-      texturas = {tierra, luna, marte};
+    .then(([tierra, relieve, aux, luna, marte, cat]) => {
+      texturas = {tierra, relieve, aux, luna, marte};
       estrellas = Float32Array.from(cat.datos, (v) => v / 100);
       escena = null; // se rehace con las texturas
       for (const f of avisos) f();
@@ -206,7 +210,8 @@ const VERT_CUERPO = /* glsl */ `
     #include <logdepthbuf_vertex>
   }`;
 const FRAG_CUERPO = /* glsl */ `
-  uniform sampler2D mapa; uniform vec3 solDir; uniform float atmosfera; uniform float brillo;
+  uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 solDir; uniform float atmosfera;
+  uniform float brillo; uniform float hayAux;
   varying vec3 vLocal; varying vec3 vNormal; varying vec3 vVista;
   #include <common>
   #include <logdepthbuf_pars_fragment>
@@ -224,14 +229,40 @@ const FRAG_CUERPO = /* glsl */ `
     float ndl = dot(n, solDir);
     vec3 col;
     if (atmosfera > 0.5) {
-      // Tierra: terminador suave (crepúsculo civil ~6°), tinte cálido en la franja y lado nocturno casi negro.
-      float dia = smoothstep(-0.1, 0.12, ndl);
-      float luz = mix(0.012, 1.0, dia) * (0.35 + 0.65 * clamp(ndl * 1.4 + 0.25, 0.0, 1.0));
-      col = base * luz * brillo;
-      float franja = exp(-pow((ndl + 0.05) / 0.05, 2.0));
-      col += vec3(0.55, 0.22, 0.05) * franja * 0.35;
-      float fres = pow(1.0 - max(dot(n, normalize(vVista)), 0.0), 3.0);
-      col += vec3(0.30, 0.55, 1.0) * fres * 0.65 * dia;
+      // Tierra. Relieve: normal del mapa en el marco local (este, norte, arriba) y de ahí al mundo.
+      vec3 arriba = vLocal;
+      vec3 este = normalize(vec3(-arriba.y, arriba.x, 0.0) + vec3(1e-6, 0.0, 0.0));
+      vec3 norte = cross(arriba, este);
+      vec2 uv = vec2(lonu, latv);
+      vec4 ax = hayAux > 0.5 ? textureGrad(aux, uv, dx, dy) : vec4(0.0);
+      vec3 nm = hayAux > 0.5 ? textureGrad(relieve, uv, dx, dy).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+      vec3 nLocal = normalize(este * nm.x + norte * nm.y + arriba * nm.z);
+      vec3 nr = normalize(mat3(modelMatrix) * nLocal);
+      float ndlR = dot(nr, solDir);
+      vec3 V = normalize(vVista);
+      // Día/noche: el terminador geométrico (ndl = 0) con el crepúsculo (~6°: sin 6° ≈ 0,1) a ambos lados.
+      float dia = smoothstep(-0.10, 0.10, ndl);
+      float difusa = clamp(ndlR * 0.9 + 0.1, 0.0, 1.0) * smoothstep(-0.06, 0.12, ndl);
+      float nubes = ax.r;
+      float agua = ax.g;
+      vec3 suelo = base * brillo * (0.02 + 1.05 * difusa);
+      // Océano: brillo especular del Sol (Blinn-Phong, estrecho + halo ancho), solo donde hay agua y sin nubes.
+      vec3 Hh = normalize(solDir + V);
+      float nh = max(dot(n, Hh), 0.0);
+      float espec = (pow(nh, 220.0) * 1.6 + pow(nh, 28.0) * 0.12) * agua * (1.0 - nubes) * smoothstep(0.0, 0.15, ndl);
+      suelo += vec3(1.0, 0.93, 0.80) * espec;
+      // Nubes reales del día: blancas con la luz del Sol, algo más suaves que el suelo en el borde.
+      float luzNube = clamp(ndl * 1.1 + 0.05, 0.0, 1.0);
+      col = mix(suelo, vec3(0.96, 0.97, 1.0) * (0.015 + luzNube), nubes * 0.88);
+      // Noche: luces de ciudad (Black Marble), cálidas, tapadas en parte por las nubes.
+      float luces = ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes);
+      col += vec3(1.0, 0.72, 0.38) * luces * 1.35;
+      // Crepúsculo: tinte cálido estrecho justo en el terminador del lado iluminado.
+      float franja = exp(-pow((ndl - 0.02) / 0.06, 2.0));
+      col += vec3(0.50, 0.20, 0.06) * franja * 0.22 * (0.4 + 0.6 * (1.0 - nubes));
+      // Dispersión de la atmósfera sobre el disco (azul hacia el borde, solo de día).
+      float fres = pow(1.0 - max(dot(n, V), 0.0), 2.5);
+      col = mix(col, vec3(0.32, 0.56, 1.0) * (0.25 + 0.75 * dia), fres * 0.55 * smoothstep(-0.15, 0.25, ndl));
     } else {
       float luz = smoothstep(-0.02, 0.06, ndl) * clamp(ndl, 0.0, 1.0);
       col = base * (0.006 + 1.15 * luz) * brillo;
@@ -241,29 +272,56 @@ const FRAG_CUERPO = /* glsl */ `
   }`;
 
 const VERT_ATM = /* glsl */ `
-  varying vec3 vNormal; varying vec3 vVista;
+  varying vec3 vMundo;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
-    vNormal = normalize(mat3(modelMatrix) * normal);
     vec4 mundo = modelMatrix * vec4(position, 1.0);
-    vVista = normalize(cameraPosition - mundo.xyz);
+    vMundo = mundo.xyz;
     gl_Position = projectionMatrix * viewMatrix * mundo;
     #include <logdepthbuf_vertex>
   }`;
+// Halo físico (simplificado): el rayo de vista atraviesa una capa de densidad exp(−h/H) entre R y Ra; en cada muestra,
+// la luz que llega depende de si ese punto ve el Sol (la sombra de la Tierra). Rayleigh azul donde el Sol está alto;
+// rojizo solo donde el Sol está en el horizonte de esa muestra (el limbo del terminador). Centro de la Tierra = origen.
 const FRAG_ATM = /* glsl */ `
-  uniform vec3 solDir;
-  varying vec3 vNormal; varying vec3 vVista;
+  uniform vec3 solDir; uniform float R; uniform float Ra; uniform float H;
+  varying vec3 vMundo;
   #include <common>
   #include <logdepthbuf_pars_fragment>
   void main() {
     #include <logdepthbuf_fragment>
-    vec3 n = normalize(vNormal);
-    float borde = 1.0 - abs(dot(n, normalize(vVista)));
-    float i = pow(borde, 5.0);
-    float luz = smoothstep(-0.25, 0.35, dot(n, solDir));
-    vec3 col = mix(vec3(1.0, 0.45, 0.2), vec3(0.35, 0.62, 1.0), smoothstep(-0.28, -0.02, dot(n, solDir)));
-    gl_FragColor = vec4(col * i * luz * mix(1.0, 1.6, smoothstep(-0.28, -0.02, dot(n, solDir))), 1.0);
+    vec3 o = cameraPosition;
+    vec3 v = normalize(vMundo - o);
+    float t = -dot(o, v);
+    vec3 c = o + v * t;
+    float d2 = dot(c, c);
+    if (d2 > Ra * Ra) discard;
+    float semi = sqrt(Ra * Ra - d2);
+    float t0 = max(t - semi, 0.0);
+    float t1 = t + semi;
+    if (d2 < R * R) t1 = t - sqrt(R * R - d2);
+    if (t1 <= t0) discard;
+    vec3 suma = vec3(0.0);
+    float prof = 0.0;
+    const int N = 12;
+    float paso = (t1 - t0) / float(N);
+    for (int k = 0; k < N; k++) {
+      vec3 p = o + v * (t0 + (float(k) + 0.5) * paso);
+      float r = length(p);
+      float rho = exp(-(r - R) / H);
+      float mu = dot(p / r, solDir);
+      float luz = smoothstep(-0.10, 0.06, mu);
+      vec3 tono = mix(vec3(1.0, 0.36, 0.10), vec3(0.30, 0.55, 1.0), smoothstep(-0.02, 0.22, mu));
+      suma += tono * rho * luz;
+      prof += rho;
+    }
+    // Normalizado al espesor de la capa: así la intensidad no depende de la escala en km.
+    vec3 col = suma * paso / H * 0.055;
+    // Un poco de dispersión hacia delante (contraluz) y saturación suave para no quemar el limbo.
+    float fase = 0.85 + 0.35 * pow(max(dot(v, solDir), 0.0), 4.0);
+    col = 1.0 - exp(-col * fase * 2.2);
+    gl_FragColor = vec4(col, 1.0);
   }`;
 
 const VERT_ESTRELLAS = /* glsl */ `
@@ -304,8 +362,14 @@ let lienzo: HTMLCanvasElement | null = null;
 
 const matCuerpo = (mapa: THREE.Texture | undefined, atmosfera: boolean, brillo = 1) => new THREE.ShaderMaterial({
   vertexShader: VERT_CUERPO, fragmentShader: FRAG_CUERPO,
-  uniforms: {mapa: {value: mapa ?? null}, solDir: {value: new THREE.Vector3(1, 0, 0)}, atmosfera: {value: atmosfera ? 1 : 0}, brillo: {value: brillo}},
+  uniforms: {mapa: {value: mapa ?? null}, solDir: {value: new THREE.Vector3(1, 0, 0)}, atmosfera: {value: atmosfera ? 1 : 0}, brillo: {value: brillo},
+    relieve: {value: (atmosfera && texturas?.relieve) || null}, aux: {value: (atmosfera && texturas?.aux) || null},
+    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}},
 });
+
+// Halo: la línea de Kármán está a 100 km (1,6 % del radio); la capa se dibuja hasta el 2 % con una altura de escala de
+// ~22 km (la real es ~8 km: a esa escala el halo mediría menos de un píxel en el plano del globo en 1080p).
+const ATM_RADIO = 1.02, ATM_ESCALA = 0.0035;
 
 const crearEscena = (): Escena => {
   const e = new THREE.Scene();
@@ -315,11 +379,11 @@ const crearEscena = (): Escena => {
   const matMarte = matCuerpo(texturas?.marte, false, 1.0);
   const tierra = new THREE.Mesh(geo, matTierra);
   tierra.scale.setScalar(RADIO_TIERRA);
-  const matAtm = new THREE.ShaderMaterial({vertexShader: VERT_ATM, fragmentShader: FRAG_ATM, uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}},
+  const matAtm = new THREE.ShaderMaterial({vertexShader: VERT_ATM, fragmentShader: FRAG_ATM,
+    uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}, R: {value: RADIO_TIERRA}, Ra: {value: RADIO_TIERRA * ATM_RADIO}, H: {value: RADIO_TIERRA * ATM_ESCALA}},
     side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), matAtm);
-  // Halo: la mesosfera llega a ~85 km y la línea de Kármán a 100 km; el brillo visible desde órbita, ~2,5 % del radio.
-  atm.scale.setScalar(RADIO_TIERRA * 1.025);
+  atm.scale.setScalar(RADIO_TIERRA * ATM_RADIO);
   const luna = new THREE.Mesh(geo, matLuna);
   luna.scale.setScalar(RADIO_LUNA);
   const marte = new THREE.Mesh(geo, matMarte);
@@ -342,9 +406,9 @@ const crearEscena = (): Escena => {
     // Brillo por magnitud (Pogson: ×2,512 por magnitud), comprimido para que las débiles se vean sin quemar las brillantes.
     const flujo = 10 ** (-0.4 * (mag - 1));
     const [r, g, b] = colorBV(est[i * 4 + 3]);
-    const k = Math.min(1.4, 0.18 + 0.75 * Math.sqrt(flujo));
+    const k = Math.min(1.5, 0.26 + 0.85 * Math.sqrt(flujo));
     col.set([r * k, g * k, b * k], i * 3);
-    tam[i] = Math.max(1.6, Math.min(7, 2.2 + 2.4 * Math.sqrt(flujo)));
+    tam[i] = Math.max(2.0, Math.min(8, 2.6 + 2.8 * Math.sqrt(flujo)));
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -378,7 +442,8 @@ const orientar = (m: THREE.Mesh, o: {x: V3; y: V3; z: V3}, centro: V3, radio: nu
 
 // ── Geometría de las órbitas (memoizada por fecha) ────────────────────────────
 
-type Traza = {id: string; puntos: V3[]; color: string; discontinua: boolean; nombre: string; rotulo: string; escala: number; punto: V3 | null; centro: V3};
+type Traza = {id: string; puntos: V3[]; color: string; discontinua: boolean; nombre: string; rotulo: string; escala: number; punto: V3 | null; centro: V3;
+  el?: ElementosOrbitales; satelites?: number};
 
 const memo = new Map<string, V3[]>();
 const memoizar = (clave: string, f: () => V3[]) => {
@@ -453,8 +518,10 @@ const SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 export type ResultadoEspacio = {opacidad: number; pose: PoseCamara; parada: string};
 /** Último cuadro pintado (para las pruebas: scripts/prueba-espacio-base.mjs). */
-export const ULTIMO_ESPACIO: {rotulos: {texto: string; x: number; y: number}[]; leyenda: string[]; tierraPx: number; lunaPx: number; distLuna: number;
-  ancho: number; alto: number} = {rotulos: [], leyenda: [], tierraPx: 0, lunaPx: 0, distLuna: 0, ancho: 0, alto: 0};
+export const ULTIMO_ESPACIO: {rotulos: {texto: string; x: number; y: number; pisa?: number}[]; leyenda: string[]; titulo?: string[]; tierraPx: number;
+  lunaPx: number; distLuna: number; ancho: number; alto: number; orbitasPx: Record<string, number>; pesos: Record<string, number>;
+  camara?: {pos: V3; objetivo: V3; arriba: V3; focal: number; principal: {x: number; y: number}; tierra: {x: number; y: number}}} =
+  {rotulos: [], leyenda: [], tierraPx: 0, lunaPx: 0, distLuna: 0, ancho: 0, alto: 0, orbitasPx: {}, pesos: {}};
 
 /** Opacidad del elemento en t: fundido de entrada y de salida (sobre el mapa). */
 const opacidadEn = (e: Elem, t: number, fin: number) => {
@@ -490,7 +557,7 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const r = asegurarRenderer(W, H);
   if (!escena) escena = crearEscena();
   const s = escena;
-  const {pose, ef} = camaraEspacial(p, e, t, W / H);
+  const {pose, ef, tramo} = camaraEspacial(p, e, t, W / H);
 
   // Cuerpos en su sitio y con su orientación de la fecha.
   orientar(s.tierra, ef.tierra, [0, 0, 0], RADIO_TIERRA);
@@ -542,7 +609,7 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.drawImage(lienzo!, 0, 0, w, h);
   ctx.restore();
 
-  pintarCapas2D(ctx, w, h, e, ef, t, op, idioma, pose);
+  pintarCapas2D(ctx, w, h, e, ef, t, op, idioma, pose, tramo);
   return op;
 };
 
@@ -570,7 +637,7 @@ const tapado = (o: V3, p: V3, c: V3, R: number) => {
 };
 
 const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: Elem, ef: Efemerides, t: number, op: number, idioma: Idioma,
-  pose: PoseCamara) => {
+  pose: PoseCamara, tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}) => {
   const cam = escena!.camara;
   const u = Math.min(w, h) / 1080;
   const ojo = pose.pos;
@@ -593,6 +660,14 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
   ULTIMO_ESPACIO.tierraPx = radioPx(RADIO_TIERRA, [0, 0, 0]);
   ULTIMO_ESPACIO.lunaPx = radioPx(RADIO_LUNA, ef.luna);
   ULTIMO_ESPACIO.distLuna = lon(ef.luna);
+  ULTIMO_ESPACIO.orbitasPx = {};
+  ULTIMO_ESPACIO.titulo = [];
+  {
+    const delante = uni(res(pose.objetivo, pose.pos));
+    const pp = proyectar(cam, sum(pose.pos, esc(delante, 1000)), w, h);
+    const pt = proyectar(cam, [0, 0, 0], w, h);
+    ULTIMO_ESPACIO.camara = pp && pt ? {pos: pose.pos, objetivo: pose.objetivo, arriba: pose.arriba, focal, principal: pp, tierra: pt} : undefined;
+  }
 
   // Trazas a dibujar: catálogo + objetos propios + órbitas de la Luna, la Tierra y Marte (contexto).
   const trazas: Traza[] = [];
@@ -608,13 +683,15 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
       trazas.push({id, puntos: tr.puntos, color: o.color, discontinua: true, nombre, rotulo, escala: SEMIEJE_MARTE_UA * UA, punto: tr.en(progreso(8)), centro: ef.sol});
     } else {
       const tr = trazaElementos(o.elementos, ef, ms, epoca);
-      trazas.push({id, puntos: tr.puntos, color: o.color, discontinua: false, nombre, rotulo, escala: lon(tr.puntos[0]), punto: tr.punto, centro: tr.centro});
+      // Satélites de muestra: 4 en la LEO y 3 en la GEO, repartidos; la ISS es uno (su punto).
+      trazas.push({id, puntos: tr.puntos, color: o.color, discontinua: false, nombre, rotulo, escala: lon(tr.puntos[0]), punto: tr.punto, centro: tr.centro,
+        el: o.elementos, satelites: id === 'leo' ? 4 : id === 'geo' ? 3 : 1});
     }
   }
   for (const ob of (e.objetos ?? []) as ObjetoOrbital[]) {
     const tr = trazaElementos(ob.elementos, ef, ms, epoca);
     trazas.push({id: ob.id, puntos: ob.traza === false ? [] : tr.puntos, color: ob.color ?? '#F472B6', discontinua: false, nombre: tx(ob.nombre, idioma),
-      rotulo: tx(ob.nombre, idioma), escala: lon(res(tr.puntos[0] ?? tr.punto, tr.centro)), punto: tr.punto, centro: tr.centro});
+      rotulo: tx(ob.nombre, idioma), escala: lon(res(tr.puntos[0] ?? tr.punto, tr.centro)), punto: tr.punto, centro: tr.centro, el: ob.elementos, satelites: 1});
   }
   const dia = Math.floor(epoca / 86400e3);
   const contexto: {puntos: V3[]; escala: number; centro: V3}[] = [
@@ -628,37 +705,104 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
   /** Opacidad de una órbita según su tamaño en pantalla: se apaga cuando es un punto o cuando llena el cuadro de sobra. */
   const pesoTamano = (escala: number, centro: V3) => {
     const rpx = tamPx(escala, centro);
-    return clamp01((rpx - 6 * u) / (30 * u)) * clamp01((Math.max(w, h) * 6 - rpx) / (Math.max(w, h) * 3));
+    // Una órbita que no cabe en el cuadro no se dibuja (se vería como una línea cortada): entra al alejarse la cámara.
+    const M = Math.max(w, h);
+    return clamp01((rpx - 6 * u) / (30 * u)) * clamp01((M * 0.78 - rpx) / (M * 0.2));
   };
 
-  const linea = (puntos: V3[], color: string, ancho: number, alfa: number, discontinua: boolean) => {
+  /** Puntos de las líneas ya pintadas (en píxeles): los rótulos los esquivan. */
+  const obstaculos: {x: number; y: number}[] = [];
+  const anotar = (a: {x: number; y: number}, b: {x: number; y: number}) => {
+    const n = Math.min(40, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (6 * u)));
+    for (let k = 0; k <= n; k++) obstaculos.push({x: a.x + ((b.x - a.x) * k) / Math.max(1, n), y: a.y + ((b.y - a.y) * k) / Math.max(1, n)});
+  };
+  /** Órbita: el tramo a la vista entero; el que pasa por detrás de la Tierra o la Luna, atenuado (no desaparece de golpe). */
+  const linea = (puntos: V3[], color: string, ancho: number, alfa: number, discontinua: boolean, obstaculo = true) => {
     if (alfa <= 0.01 || puntos.length < 2) return;
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = ancho;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.globalAlpha = alfa * op;
-    if (discontinua) ctx.setLineDash([10 * u, 8 * u]);
-    ctx.beginPath();
-    let abierto = false;
+    const tramos: [{x: number; y: number}, {x: number; y: number}, boolean][] = [];
+    let previo: {x: number; y: number; v: boolean} | null = null;
     for (const v of puntos) {
-      const q = visible(v) ? proyectar(cam, v, w, h) : null;
-      if (!q || Math.abs(q.x) > w * 4 || Math.abs(q.y) > h * 4) { abierto = false; continue; }
-      if (!abierto) ctx.moveTo(q.x, q.y);
-      else ctx.lineTo(q.x, q.y);
-      abierto = true;
+      const q = proyectar(cam, v, w, h);
+      if (!q || Math.abs(q.x) > w * 4 || Math.abs(q.y) > h * 4) { previo = null; continue; }
+      const vis = visible(v);
+      if (previo) tramos.push([previo, q, vis && previo.v]);
+      previo = {...q, v: vis};
     }
+    for (const delante of [false, true]) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = delante ? ancho : ancho * 0.7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = alfa * op * (delante ? 1 : 0.16);
+      if (discontinua || !delante) ctx.setLineDash(delante ? [10 * u, 8 * u] : [3 * u, 6 * u]);
+      ctx.beginPath();
+      let ultimo: {x: number; y: number} | null = null;
+      for (const [a, b, vis] of tramos) {
+        if (vis !== delante) { ultimo = null; continue; }
+        if (ultimo !== a) ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ultimo = b;
+        if (delante && obstaculo) anotar(a, b);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+  /** Satélite: punto con halo y una estela corta detrás (el último 4 % de su vuelta), si está a la vista. */
+  const satelite = (pos: V3, estela: V3[], color: string, alfa: number, grande: boolean) => {
+    if (!visible(pos)) return;
+    const q = proyectar(cam, pos, w, h);
+    if (!q) return;
+    ctx.save();
+    ctx.globalAlpha = op * alfa;
+    ctx.lineCap = 'round';
+    let antes: {x: number; y: number} | null = null;
+    estela.forEach((v, k) => {
+      const p2 = visible(v) ? proyectar(cam, v, w, h) : null;
+      if (p2 && antes) {
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = op * alfa * (k / estela.length) * 0.85;
+        ctx.lineWidth = (grande ? 4.5 : 3.2) * u * (0.4 + 0.6 * (k / estela.length));
+        ctx.beginPath();
+        ctx.moveTo(antes.x, antes.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      antes = p2;
+    });
+    ctx.globalAlpha = op * alfa;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = (grande ? 16 : 10) * u;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, (grande ? 5.5 : 3.6) * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2 * u;
     ctx.stroke();
     ctx.restore();
+    obstaculos.push(q);
   };
 
   for (const c of contexto) linea(c.puntos, '#94A3B8', 1.4 * u, 0.55 * pesoTamano(c.escala, c.centro), false);
   const etiquetas: {texto: string; x: number; y: number; color: string; peso: number; grande?: boolean; izq?: boolean}[] = [];
+  const pesos = new Map<string, number>();
   for (const tr of trazas) {
     const a = pesoTamano(tr.escala, tr.centro);
+    pesos.set(tr.id, a);
     linea(tr.puntos, tr.color, 2.6 * u, 0.95 * a, tr.discontinua);
-    if (tr.punto && a > 0.05 && visible(tr.punto)) {
+    if (a > 0.05 && tr.el) {
+      // Satélites en su órbita, a la velocidad real multiplicada por `velocidad` (la de la leyenda).
+      const P = periodo(tr.el) * 1000;
+      const conv = (v: V3) => (tr.el!.centro === 'sol' ? sum(ef.sol, ef.eclAEqj(v)) : v);
+      for (let k = 0; k < (tr.satelites ?? 1); k++) {
+        const t0 = ms + (k * P) / (tr.satelites ?? 1);
+        const estela = Array.from({length: 10}, (_, j) => conv(posicionOrbital(tr.el!, t0 - (P * 0.04 * (10 - j)) / 10, epoca)));
+        satelite(conv(posicionOrbital(tr.el, t0, epoca)), estela, tr.color, a, tr.id === 'iss' || k === 0);
+      }
+    } else if (tr.punto && a > 0.05 && visible(tr.punto)) {
       const q = proyectar(cam, tr.punto, w, h);
       if (q) {
         ctx.save();
@@ -672,6 +816,17 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
         ctx.restore();
       }
     }
+    // Comprobación de escala (scripts/prueba-espacio-base.mjs): radio máximo en píxeles de la órbita respecto al centro de
+    // la Tierra en pantalla.
+    const qc = proyectar(cam, [0, 0, 0], w, h);
+    if (qc) {
+      let rmax = 0;
+      for (const v of tr.puntos) {
+        const q = proyectar(cam, v, w, h);
+        if (q) rmax = Math.max(rmax, Math.hypot(q.x - qc.x, q.y - qc.y));
+      }
+      ULTIMO_ESPACIO.orbitasPx[tr.id] = rmax;
+    }
     // Rótulo: en una órbita grande, junto a su punto más bajo dentro del cuadro (se lee y no tapa el centro); en una
     // pequeña (menos de un 22 % del lado menor), a la derecha de su punto más a la derecha, fuera del dibujo.
     if (e.rotulos && a > 0.3) {
@@ -683,10 +838,11 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
         if (!q || q.x < w * 0.1 || q.x > w * 0.9 || q.y < h * 0.12 || q.y > h * 0.8) continue;
         if (!mejor || (pequena ? q.x > mejor.x : q.y > mejor.y)) mejor = q;
       }
-      if (mejor) etiquetas.push(pequena ? {texto: tr.rotulo, x: mejor.x + 14 * u, y: mejor.y, color: tr.color, peso: a, izq: true}
+      if (mejor) etiquetas.push(pequena ? {texto: tr.rotulo, x: mejor.x + 16 * u, y: mejor.y, color: tr.color, peso: a, izq: true}
         : {texto: tr.rotulo, x: mejor.x, y: mejor.y + 30 * u, color: tr.color, peso: a});
     }
   }
+  ULTIMO_ESPACIO.pesos = Object.fromEntries(pesos);
 
   // Cuerpos: el Sol con su brillo; marcas para los que miden menos de unos píxeles (a escala real son invisibles).
   const cuerpos: {id: keyof typeof NOMBRES_CUERPO; c: V3; R: number}[] = [
@@ -710,6 +866,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
   }
   const mostrarCuerpo = (id: string) => id === 'tierra' || id === 'sol' || (id === 'luna') || e.viaje.includes('marte') || e.orbitas.includes('transferencia-marte');
   let hayDiminutos = false;
+  const discos: {x: number; y: number; r: number}[] = [];
   for (const b of cuerpos) {
     if (!mostrarCuerpo(b.id)) continue;
     const q = proyectar(cam, b.c, w, h);
@@ -719,6 +876,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
     // A la escala de Marte la Luna cae encima de la Tierra: ni círculo ni rótulo (la Tierra ya lo dice).
     const qt = b.id === 'luna' ? proyectar(cam, [0, 0, 0], w, h) : null;
     if (qt && Math.hypot(qt.x - q.x, qt.y - q.y) < 40 * u) continue;
+    if (Number.isFinite(rpx)) discos.push({x: q.x, y: q.y, r: Math.max(rpx * 1.03, 9 * u)});
     if (rpx < 4 * u && b.id !== 'sol') {
       hayDiminutos = true;
       ctx.save();
@@ -730,107 +888,215 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
       ctx.stroke();
       ctx.restore();
     }
-    // La Tierra no se rotula mientras llena el cuadro (es el propio mapa).
-    if (!e.rotulos || (b.id === 'tierra' && rpx > Math.min(w, h) * 0.6)) continue;
+    // La Tierra no se rotula mientras llena el cuadro (es el propio mapa) ni en el globo, donde la dice el título.
+    if (!e.rotulos || (b.id === 'tierra' && rpx > Math.min(w, h) * 0.3)) continue;
     const dy = Math.max(rpx, 9 * u) + 26 * u;
     etiquetas.push({texto: tx(NOMBRES_CUERPO[b.id], idioma), x: q.x, y: q.y + (q.y - dy < h * 0.1 ? dy : -dy), color: '#F8FAFC', peso: 1, grande: true});
   }
 
-  // Rótulos: sin pisarse (el que cae encima de otro se baja un renglón) y dentro del cuadro.
+  // Título, leyenda y rótulos. Los rótulos esquivan el título, la leyenda, los discos de los cuerpos y las líneas ya
+  // pintadas: prueban posiciones alrededor de la suya y se quedan con la primera libre (o con la que menos pisa).
+  const tit = e.leyenda ? titulo(ctx, w, h, u, e, op, idioma, pose, tramo) : null;
+  const ley = e.leyenda ? leyenda(ctx, w, h, u, e, ef, op, idioma, hayDiminutos, pesos) : null;
+  const cajas: {x0: number; y0: number; x1: number; y1: number}[] = [];
+  if (tit) cajas.push(tit.caja);
+  if (ley) cajas.push(ley.caja);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const ley = e.leyenda ? leyenda(ctx, w, h, u, e, ef, op, idioma, hayDiminutos, pose) : null;
-  const cajas: {x0: number; y0: number; x1: number; y1: number}[] = ley ? [ley.caja] : [];
   for (const et of etiquetas) {
     const tam = (et.grande ? 30 : 22) * u;
     ctx.font = `${et.grande ? 700 : 600} ${tam}px ${SANS}`;
     const ancho = ctx.measureText(et.texto).width;
-    const x = Math.max(ancho / 2 + 24 * u, Math.min(w - ancho / 2 - 24 * u, et.izq ? et.x + ancho / 2 : et.x));
-    const choca = (y: number) => cajas.some((c) => x + ancho / 2 > c.x0 && x - ancho / 2 < c.x1 && y + tam / 2 > c.y0 && y - tam / 2 < c.y1)
-      || y - tam / 2 < 12 * u || y + tam / 2 > h - 12 * u;
-    let y = et.y;
-    for (let k = 1; k <= 24 && choca(y); k++) y = et.y + Math.ceil(k / 2) * tam * 1.3 * (k % 2 ? 1 : -1);
-    cajas.push({x0: x - ancho / 2, y0: y - tam / 2, x1: x + ancho / 2, y1: y + tam / 2});
+    const holgura = 7 * u;
+    const pisa = (x: number, y: number) => {
+      const x0 = x - ancho / 2 - holgura, x1 = x + ancho / 2 + holgura, y0 = y - tam / 2 - holgura, y1 = y + tam / 2 + holgura;
+      if (x0 < 20 * u || x1 > w - 20 * u || y0 < 12 * u || y1 > h - 12 * u) return 1e6;
+      let n = 0;
+      for (const c of cajas) if (x1 > c.x0 && x0 < c.x1 && y1 > c.y0 && y0 < c.y1) n += 1000;
+      for (const d of discos) {
+        const cx = Math.max(x0, Math.min(d.x, x1)), cy = Math.max(y0, Math.min(d.y, y1));
+        if (Math.hypot(cx - d.x, cy - d.y) < d.r) n += 500;
+      }
+      for (const p of obstaculos) if (p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) n++;
+      return n;
+    };
+    const x0 = et.izq ? et.x + ancho / 2 : et.x;
+    let mejor = {x: x0, y: et.y, n: Infinity};
+    busca: for (let k = 0; k <= 16; k++) {
+      const dy = Math.ceil(k / 2) * tam * 0.75 * (k % 2 ? 1 : -1);
+      for (const dx of [0, ancho * 0.35, -ancho * 0.35, ancho * 0.7, -ancho * 0.7]) {
+        const x = Math.max(ancho / 2 + 24 * u, Math.min(w - ancho / 2 - 24 * u, x0 + dx));
+        const n = pisa(x, et.y + dy);
+        if (n < mejor.n) mejor = {x, y: et.y + dy, n};
+        if (n === 0) break busca;
+      }
+    }
+    const {x, y} = mejor;
+    cajas.push({x0: x - ancho / 2 - 4 * u, y0: y - tam / 2 - 4 * u, x1: x + ancho / 2 + 4 * u, y1: y + tam / 2 + 4 * u});
     ctx.globalAlpha = op * et.peso;
-    ctx.lineWidth = 5 * u;
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 6 * u;
+    ctx.strokeStyle = 'rgba(2,6,14,0.9)';
     ctx.strokeText(et.texto, x, y);
     ctx.fillStyle = et.color;
     ctx.fillText(et.texto, x, y);
-    ULTIMO_ESPACIO.rotulos.push({texto: et.texto, x, y});
+    ULTIMO_ESPACIO.rotulos.push({texto: et.texto, x, y, pisa: mejor.n});
   }
   ctx.restore();
 
+  tit?.pintar();
   ley?.pintar();
 };
 
-/** Leyenda: mide su caja (los rótulos la esquivan) y devuelve cómo pintarla. */
+const TITULOS: Record<ParadaEspacio, {es: string; en: string}> = {
+  mapa: {es: 'La Tierra', en: 'The Earth'},
+  globo: {es: 'La Tierra', en: 'The Earth'},
+  orbitas: {es: 'Órbitas alrededor de la Tierra', en: 'Orbits around the Earth'},
+  luna: {es: 'La Tierra y la Luna', en: 'The Earth and the Moon'},
+  marte: {es: 'La Tierra y Marte', en: 'Earth and Mars'},
+};
+
+/**
+ * Título con jerarquía: antetítulo en versalitas (escala y fecha), título de la parada y una línea con la altura de la
+ * cámara y la escala del tiempo. Arriba a la izquierda en 16:9; centrado arriba en 9:16, donde llena el cielo vacío.
+ * Entre dos paradas el título se funde de una a otra.
+ */
+const titulo = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: Elem, op: number, idioma: Idioma, pose: PoseCamara,
+  tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}) => {
+  const vertical = h > w;
+  const fecha = new Date(Date.parse(e.fecha)).toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+  const ante = (idioma === 'en' ? `To real scale · ${fecha}` : `A escala real · ${fecha}`).toUpperCase();
+  const alt = Math.max(0, lon(pose.pos) - RADIO_TIERRA);
+  const altTxt = cifra(alt > 20000 ? Math.round(alt / 1000) * 1000 : Math.round(alt / 10) * 10, idioma);
+  const vel = e.velocidad;
+  const velTxt = vel === 1 ? (idioma === 'en' ? 'real time' : 'tiempo real')
+    : `${idioma === 'en' ? 'time' : 'tiempo'} ×${cifra(vel, idioma)} (1 s = ${vel >= 3600 ? `${cifra(Math.round(vel / 360) / 10, idioma, vel % 3600 ? 1 : 0)} h` : vel >= 60 ? `${cifra(Math.round(vel / 6) / 10, idioma, vel % 60 ? 1 : 0)} min` : `${vel} s`})`;
+  const sub = idioma === 'en' ? `Camera ${altTxt} km up · ${velTxt}` : `Cámara a ${altTxt} km · ${velTxt}`;
+  const parada = tramo.s < 0.5 ? tramo.a : tramo.b;
+  const fundido = tramo.a === tramo.b ? 1 : clamp01(Math.abs(tramo.s - 0.5) * 4);
+  const grande = tx(TITULOS[parada], idioma);
+  const tA = 15 * u, tT = (vertical ? 54 : 46) * u, tS = 19 * u;
+  const x = vertical ? w / 2 : 56 * u;
+  const y0 = vertical ? h * 0.07 : 52 * u;
+  ctx.save();
+  ctx.font = `700 ${tT}px ${SANS}`;
+  const ancho = Math.max(ctx.measureText(grande).width, (ctx.font = `500 ${tS}px ${SANS}`, ctx.measureText(sub).width),
+    (ctx.font = `600 ${tA}px ${SANS}`, ctx.measureText(ante).width + ante.length * 1.6 * u));
+  ctx.restore();
+  const alto = tA + 12 * u + tT + 12 * u + tS;
+  const caja = vertical ? {x0: x - ancho / 2 - 12 * u, y0: y0 - 12 * u, x1: x + ancho / 2 + 12 * u, y1: y0 + alto + 12 * u}
+    : {x0: x - 12 * u, y0: y0 - 12 * u, x1: x + ancho + 12 * u, y1: y0 + alto + 12 * u};
+  ULTIMO_ESPACIO.titulo = [ante, grande, sub];
+  const pintar = () => {
+    ctx.save();
+    ctx.textAlign = vertical ? 'center' : 'left';
+    ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 12 * u;
+    let y = y0;
+    ctx.globalAlpha = op;
+    ctx.font = `600 ${tA}px ${SANS}`;
+    (ctx as CanvasRenderingContext2D & {letterSpacing?: string}).letterSpacing = `${1.6 * u}px`;
+    ctx.fillStyle = '#93C5FD';
+    ctx.fillText(ante, x, y);
+    (ctx as CanvasRenderingContext2D & {letterSpacing?: string}).letterSpacing = '0px';
+    y += tA + 12 * u;
+    ctx.globalAlpha = op * fundido;
+    ctx.font = `700 ${tT}px ${SANS}`;
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(grande, x, y);
+    y += tT + 12 * u;
+    ctx.globalAlpha = op;
+    ctx.font = `500 ${tS}px ${SANS}`;
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillText(sub, x, y);
+    ctx.restore();
+  };
+  return {caja, pintar};
+};
+
+/**
+ * Leyenda editorial: una fila por órbita a la vista (muestra de línea + nombre), una raya fina y las notas en un cuerpo
+ * menor. Abajo a la izquierda en 16:9; en 9:16, centrada encima de la franja de interfaz de las redes (≥ 380/1920).
+ */
 const leyenda = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: Elem, ef: Efemerides, op: number, idioma: Idioma,
-  diminutos: boolean, pose: PoseCamara) => {
-  const filas: {color?: string; discontinua?: boolean; texto: string; nota?: boolean}[] = [];
-  for (const id of e.orbitas as IdOrbita[]) filas.push({color: ORBITAS[id].color, discontinua: ORBITAS[id].tipica, texto: tx(ORBITAS[id].rotulo, idioma)});
-  for (const ob of (e.objetos ?? []) as ObjetoOrbital[]) filas.push({color: ob.color ?? '#F472B6', texto: tx(ob.nombre, idioma)});
+  diminutos: boolean, pesos: Map<string, number>) => {
+  const filas: {color?: string; discontinua?: boolean; texto: string; nota?: boolean; peso: number}[] = [];
+  for (const id of e.orbitas as IdOrbita[]) {
+    const p = pesos.get(id) ?? 0;
+    if (p > 0.05) filas.push({color: ORBITAS[id].color, discontinua: ORBITAS[id].tipica, texto: tx(ORBITAS[id].rotulo, idioma), peso: p});
+  }
+  for (const ob of (e.objetos ?? []) as ObjetoOrbital[]) filas.push({color: ob.color ?? '#F472B6', texto: tx(ob.nombre, idioma), peso: pesos.get(ob.id) ?? 1});
   const fecha = new Date(Date.parse(e.fecha)).toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
   const dLuna = cifra(Math.round(lon(ef.luna) / 100) * 100, idioma);
-  const alt = Math.max(0, lon(pose.pos) - RADIO_TIERRA);
-  filas.push(
-    {texto: idioma === 'en' ? `Camera altitude: ${cifra(Math.round(alt), idioma)} km` : `Altura de la cámara: ${cifra(Math.round(alt), idioma)} km`, nota: true},
-    {texto: idioma === 'en' ? `Earth–Moon distance on ${fecha}: ${dLuna} km` : `Distancia Tierra–Luna el ${fecha}: ${dLuna} km`, nota: true},
-    {texto: idioma === 'en' ? 'Sizes and distances to real scale' : 'Tamaños y distancias a escala real', nota: true},
-  );
-  if (diminutos) filas.push({texto: idioma === 'en' ? 'Circle: body smaller than a pixel' : 'Círculo: cuerpo menor que un píxel', nota: true});
-  if (e.orbitas.some((id) => ORBITAS[id].tipica)) {
-    filas.push({texto: idioma === 'en'
+  const notas: string[] = [];
+  if (filas.some((f) => f.color && !f.discontinua)) notas.push(idioma === 'en' ? 'Dots: satellites moving along their orbit' : 'Puntos: satélites moviéndose en su órbita');
+  notas.push(idioma === 'en' ? `Earth–Moon distance on ${fecha}: ${dLuna} km` : `Distancia Tierra–Luna el ${fecha}: ${dLuna} km`);
+  if (diminutos) notas.push(idioma === 'en' ? 'Circle: body smaller than a pixel' : 'Círculo: cuerpo menor que un píxel');
+  if (filas.some((f) => f.discontinua)) {
+    notas.push(idioma === 'en'
       ? `Dashed: typical Hohmann transfer (Moon ≈ ${cifra(DIAS_TRANSFERENCIA_LUNA, 'en', 1)} d, Mars ≈ ${cifra(DIAS_TRANSFERENCIA_MARTE, 'en')} d)`
-      : `Discontinua: transferencia de Hohmann típica (Luna ≈ ${cifra(DIAS_TRANSFERENCIA_LUNA, 'es', 1)} d, Marte ≈ ${cifra(DIAS_TRANSFERENCIA_MARTE, 'es')} d)`, nota: true});
+      : `Discontinua: transferencia de Hohmann típica (Luna ≈ ${cifra(DIAS_TRANSFERENCIA_LUNA, 'es', 1)} d, Marte ≈ ${cifra(DIAS_TRANSFERENCIA_MARTE, 'es')} d)`);
   }
-  ULTIMO_ESPACIO.leyenda = filas.map((f) => f.texto);
-  // Caja segura: abajo a la izquierda en 16:9; en 9:16, encima de la franja de interfaz de las redes (≥ 380/1920 abajo).
+  const todas = [...filas.map((f) => ({...f, nota: false})), ...notas.map((texto) => ({texto, nota: true, peso: 1} as const))];
+  ULTIMO_ESPACIO.leyenda = [...(ULTIMO_ESPACIO.titulo ?? []), ...todas.map((f) => f.texto)];
   const vertical = h > w;
-  const tam = 19 * u, tamNota = 15.5 * u, sep = 8 * u, pad = 14 * u;
+  const tam = 20 * u, tamNota = 16 * u, sep = 10 * u, sepNota = 7 * u, pad = 20 * u, muestra = 30 * u, raya = 16 * u;
   ctx.save();
-  ctx.font = `600 ${tam}px ${SANS}`;
   let ancho = 0;
-  for (const f of filas) {
+  for (const f of todas) {
     ctx.font = `${f.nota ? 400 : 600} ${f.nota ? tamNota : tam}px ${SANS}`;
-    ancho = Math.max(ancho, ctx.measureText(f.texto).width + (f.nota ? 0 : 34 * u));
+    ancho = Math.max(ancho, ctx.measureText(f.texto).width + (f.nota ? 0 : muestra + 12 * u));
   }
-  const alto = filas.reduce((s, f) => s + (f.nota ? tamNota : tam) + sep, 0) - sep;
-  const x0 = vertical ? (w - ancho) / 2 - pad : 40 * u;
-  const y0 = vertical ? h - (380 / 1920) * h - alto - pad * 2 : h - 56 * u - alto - pad * 2;
   ctx.restore();
-  const caja = {x0: x0 - 6 * u, y0: y0 - 6 * u, x1: x0 + ancho + pad * 2 + 6 * u, y1: y0 + alto + pad * 2 + 6 * u};
+  const altoFilas = filas.reduce((s, _) => s + tam + sep, 0);
+  const altoNotas = notas.length * (tamNota + sepNota) - sepNota;
+  const alto = altoFilas + (filas.length ? raya : 0) + altoNotas;
+  const W = ancho + pad * 2, Hc = alto + pad * 2;
+  const x0 = vertical ? (w - W) / 2 : 56 * u;
+  const y0 = vertical ? h - (380 / 1920) * h - Hc : h - 56 * u - Hc;
+  const caja = {x0: x0 - 6 * u, y0: y0 - 6 * u, x1: x0 + W + 6 * u, y1: y0 + Hc + 6 * u};
   const pintar = () => {
     ctx.save();
     ctx.globalAlpha = op;
-    ctx.fillStyle = 'rgba(6,10,20,0.72)';
-    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(5,9,18,0.66)';
     ctx.beginPath();
-    ctx.roundRect(x0, y0, ancho + pad * 2, alto + pad * 2, 10 * u);
+    ctx.roundRect(x0, y0, W, Hc, 14 * u);
     ctx.fill();
-    ctx.stroke();
     let y = y0 + pad;
-    ctx.textBaseline = 'top';
+    ctx.textBaseline = 'middle';
     for (const f of filas) {
-      const t = f.nota ? tamNota : tam;
-      ctx.font = `${f.nota ? 400 : 600} ${t}px ${SANS}`;
-      let x = x0 + pad;
-      if (!f.nota && f.color) {
-        ctx.strokeStyle = f.color;
-        ctx.lineWidth = 3 * u;
-        ctx.setLineDash(f.discontinua ? [6 * u, 4 * u] : []);
-        ctx.beginPath();
-        ctx.moveTo(x, y + t / 2);
-        ctx.lineTo(x + 24 * u, y + t / 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        x += 34 * u;
-      }
-      ctx.fillStyle = f.nota ? 'rgba(203,213,225,0.92)' : '#F1F5F9';
-      ctx.fillText(f.texto, x, y);
-      y += t + sep;
+      ctx.globalAlpha = op * Math.max(0.35, Math.min(1, f.peso * 1.5));
+      ctx.strokeStyle = f.color!;
+      ctx.lineWidth = 3.5 * u;
+      ctx.lineCap = 'round';
+      ctx.setLineDash(f.discontinua ? [7 * u, 5 * u] : []);
+      ctx.beginPath();
+      ctx.moveTo(x0 + pad, y + tam / 2);
+      ctx.lineTo(x0 + pad + muestra, y + tam / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = `600 ${tam}px ${SANS}`;
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillText(f.texto, x0 + pad + muestra + 12 * u, y + tam / 2);
+      y += tam + sep;
+    }
+    ctx.globalAlpha = op;
+    if (filas.length) {
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.lineWidth = Math.max(1, u);
+      ctx.beginPath();
+      ctx.moveTo(x0 + pad, y + raya / 2 - sep / 2);
+      ctx.lineTo(x0 + W - pad, y + raya / 2 - sep / 2);
+      ctx.stroke();
+      y += raya - sep / 2;
+    }
+    ctx.font = `400 ${tamNota}px ${SANS}`;
+    ctx.fillStyle = 'rgba(203,213,225,0.95)';
+    for (const n of notas) {
+      ctx.fillText(n, x0 + pad, y + tamNota / 2);
+      y += tamNota + sepNota;
     }
     ctx.restore();
   };

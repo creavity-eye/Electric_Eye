@@ -94,7 +94,16 @@ Tipos: `CamposEspacio` y `ObjetoOrbital` en `src/espacio/tipos.ts` (el elemento 
   la diferencia (precesión, ~0,35° en 2026) no se ve.
 - La textura de Marte (NASA 3D Resources) no trae metadatos de georreferencia: se asume centrada en 0° de longitud como el
   resto; **sin verificar**. A escala real Marte mide menos de un píxel en las paradas donde aparece.
-- Sin luces de ciudades en el lado nocturno: la descarga de NASA Black Marble falló en esta sesión (pendiente).
+- Las **nubes** son las reales de un día fijo (20-10-2026, VIIRS); no cambian con la fecha de la escena. El relieve está
+  exagerado ×18 (a escala real no se vería desde órbita) y el halo de la atmósfera se dibuja con una altura de escala de
+  ~22 km (la real es ~8 km: a escala sería menor que un píxel en el globo en 1080p).
+- Los **satélites de muestra** (4 en LEO, 3 en GEO, la ISS) se mueven a su velocidad real multiplicada por `velocidad`
+  (lo indica el título: «tiempo ×600 (1 s = 10 min)»); su posición en la órbita es ilustrativa.
+- Las órbitas que no caben en el cuadro (GEO en el plano del globo) no se dibujan: entran al alejarse la cámara y la
+  leyenda solo lista las que están a la vista. El tramo que pasa por detrás de la Tierra se pinta atenuado y punteado.
+- Exactitud medida: la órbita de la ISS (400 km = 6,3 % del radio) se mide en píxeles en el plano del globo contra una
+  proyección independiente (±2 %). Que salga más del limbo que ese 6,3 % es perspectiva: la cámara está a ~48 000 km y el
+  limbo visible de la Tierra es más pequeño que su radio.
 - Tamaño del Sol y de los planetas a escala real; los cuerpos menores que unos píxeles llevan un círculo (lo dice la leyenda).
 
 ## Texturas y licencias
@@ -104,7 +113,9 @@ atribución y no usar sus logotipos):
 
 | Fichero | Origen |
 |---|---|
-| `public/espacio/tierra-blue-marble-2048.jpg` | NASA Blue Marble (NASA Goddard Scientific Visualization Studio, `svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-2048.png`) |
+| `public/espacio/tierra-color-8192.webp` | NASA Blue Marble NG (GIBS `BlueMarble_NextGeneration`), 8192×4096 |
+| `public/espacio/tierra-aux-4096.webp` | R nubes VIIRS 20-10-2026 (GIBS), G agua MODIS (GIBS), B luces Black Marble 2016 (GIBS `VIIRS_Black_Marble`) |
+| `public/espacio/tierra-relieve-4096.webp` | Normal del relieve de AWS Terrain Tiles z4 (SRTM/GMTED/ETOPO1). Se regeneran las tres con `scripts/espacio/texturas-tierra.py` |
 | `public/espacio/luna-lroc-2048.jpg` | NASA SVS «CGI Moon Kit» (LRO LROC WAC, `svs.gsfc.nasa.gov/4720`, `lroc_color_poles_2k.tif`) |
 | `public/espacio/marte-nasa-1440.jpg` | NASA 3D Resources (`github.com/nasa/NASA-3D-Resources`, «Images and Textures/Mars/Mars.jpg») |
 | `public/espacio/estrellas-bsc5.json` | Yale BSC5 vía NASA HEASARC (catálogo de dominio público) |
