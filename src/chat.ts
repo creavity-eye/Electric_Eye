@@ -48,6 +48,13 @@ export const verPestaña = (cual: 'inspector' | 'claude', recordar = false) => {
 };
 
 /** Idioma del vídeo que pide el chat (selector «Vídeo: ES/EN»): el que elija el usuario o, si no ha elegido, el de la interfaz. */
+/**
+ * Atajo local del chat: pedidos que el editor resuelve solo, sin llamar a Claude ni gastar API («añade los ferrocarriles
+ * de 1900» → src/capas-datos.ts). Devuelve la respuesta que se enseña, o null si el mensaje va a Claude.
+ */
+let atajo: ((mensaje: string) => Promise<string | null>) | null = null;
+export const fijarAtajoChat = (fn: typeof atajo) => (atajo = fn);
+
 let idiomaVideoElegido: 'es' | 'en' | null = null;
 export const idiomaVideo = (): 'es' | 'en' => idiomaVideoElegido ?? (idiomaActual() === 'en' ? 'en' : 'es');
 
@@ -126,6 +133,17 @@ export const iniciarChat = () => {
   const mandar = async () => {
     const mensaje = texto.value.trim();
     if (!mensaje || ocupado) return;
+    const local = atajo ? await atajo(mensaje).catch(() => null) : null;
+    if (local) {
+      texto.value = '';
+      añadir('yo', mensaje);
+      const r = añadir('claude', local);
+      r.classList.add('local');
+      r.append(Object.assign(document.createElement('small'), {className: 'chat-local',
+        textContent: idiomaActual() === 'en' ? 'Done in the editor, without calling Claude.' : 'Hecho en el editor, sin llamar a Claude.'}));
+      lista.scrollTop = lista.scrollHeight;
+      return;
+    }
     ocupado = true;
     document.body.dataset.chatOcupado = '1'; // no recargar la página mientras Claude trabaja
     // Mientras trabaja, el botón sirve para pararlo.

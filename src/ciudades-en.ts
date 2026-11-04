@@ -107,3 +107,12 @@ export const hitoEnIngles = (h: HitoCiudad) => HITOS_EN[h.nombre] ?? (h.clave3d 
 
 /** País de la ciudad en inglés. */
 export const paisEnIngles = (c: Ciudad) => (c.pais_nombre ? PAISES_EN[c.pais_nombre] ?? c.pais_nombre : c.pais);
+
+/** Aviso de coordenadas de las ciudades de China continental (datos en español, src/ciudades.json) en inglés. */
+export const avisoCoordenadasEn = (aviso?: string) => {
+  if (!aviso) return aviso;
+  const m = aviso.match(/^China continental: (\d+) de (\d+) hitos contrastados con OSM\/Wikidata \(WGS84\)(?:, (\d+) convertidos de GCJ-02)?; el resto, de memoria y posiblemente en GCJ-02 \(300–700 m de OSM\): incertidumbre (\d+) m\. Con teselas reales se ajustan solos a OSM \(src\/hitos-ajuste\.ts\)\.$/);
+  if (!m) return aviso;
+  return `Mainland China: ${m[1]} of ${m[2]} landmarks checked against OSM/Wikidata (WGS84)${m[3] ? `, ${m[3]} converted from GCJ-02` : ''}; ` +
+    `the rest from memory and possibly in GCJ-02 (300–700 m off OSM): ${m[4]} m uncertainty. With real tiles they snap to OSM on their own.`;
+};

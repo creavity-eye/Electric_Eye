@@ -9,8 +9,8 @@ import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
-// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 25;
+// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total.)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 32;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -60,6 +60,11 @@ const pasos = [
   ['Interfaz en inglés: barra y menú sin español', 'node', ['scripts/prueba-idioma.mjs', String(PUERTO_BASE + 7)]],
   // Datos en inglés (encargo F, parte 3): catálogo 3D, capas, escenarios y mensajes de revisar_proyecto.
   ['Datos y mensajes del servidor en inglés', 'node', ['scripts/prueba-mensajes-en.mjs']],
+  // Red de seguridad del idioma (todas las opciones): con la interfaz y el vídeo en EN, ningún texto visible en español, y
+  // al revés: 7 pestañas, menús, diálogos, confirmaciones, un elemento de cada tipo con su inspector, vista previa y
+  // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~9 min por idioma).
+  ['Idioma total EN: nada en español (y revisión estática)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=en']],
+  ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
@@ -100,6 +105,10 @@ const pasos = [
   ['Ferrocarriles 1800–2000: datos, año y ES/EN', 'node', ['scripts/prueba-ferro-1800-2000.mjs', String(PUERTO_BASE + 14)]],
   // Internet 1850–2026 (mismo patrón): telégrafo, ARPANET y fibra con año común, retiradas (`fin`), huecos y ES/EN.
   ['Internet 1850–2026: datos, año y ES/EN', 'node', ['scripts/prueba-internet-1850-2026.mjs', String(PUERTO_BASE + 28)]],
+  // «Capas de datos» (barra izquierda): pedidos del chat ES/EN, MCP anadir_capas_de_datos y, con clics reales, buscar
+  // «railways» → «+ Add» → 12 capas en 1900 con leyenda, sección visible sin desplazar a 1280/1440/1920, «Untitled» en
+  // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
+  ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,

@@ -62,6 +62,8 @@ export const iniciarCadenas = (o: Opciones) => {
     if (!c) return;
     const idioma = idiomaVideo ?? (en() ? 'en' : 'es');
     const {proyecto} = cadenaAProyecto(c, {formato: formato === '16x9' ? '16:9' : '9:16', idioma, modo});
+    // Idioma del vídeo elegido en la galería: el editor no lo cambia al de la interfaz.
+    if (proyecto && idiomaVideo) ((proyecto as {opciones?: {idiomaElegido?: boolean}}).opciones ??= {}).idiomaElegido = true;
     if (proyecto) o.abrirProyecto(proyecto as unknown as Proyecto, modo === 'esquema' ? 6 : MOMENTO_CADENA);
   };
 

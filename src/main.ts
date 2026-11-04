@@ -22,7 +22,9 @@ import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fi
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
-import {iniciarChat, verPestaña} from './chat';
+import {fijarAtajoChat, iniciarChat, verPestaña} from './chat';
+import {aplicarPedido, pintarCapasDatos, refrescar as refrescarCapasDatos, señalar as señalarCapasDatos, type CtxCapasDatos} from './capas-datos';
+import {pedidoDeCapa, resumenPedido} from '../servidor/capas-datos.mjs';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
@@ -30,14 +32,16 @@ import {iniciarAnatomia} from './anatomia';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, notaSinGpu, seguirVideo, textoCalidad, textoTarjeta, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
-import {iniciarIdioma, idiomaActual, t as tr} from './i18n';
+import {avisoCoordenadasEn, hitoEnIngles} from './ciudades-en';
+import {iniciarIdioma, idiomaActual, LOCALE_MAPLIBRE, t as tr} from './i18n';
 import {iniciarIndicadorSalidas} from './indicador-salidas';
 import {FAMILIAS_EN} from './catalogo3d-en';
 import {alLlegarPaleo, pintarPanelCapa, precargarCapaHistorica} from './capa-historica';
 import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} from './epocas';
 import {NOMBRE_CURVA, NOMBRE_ORDEN, NOMBRE_PRESET, normalizarAnim, PRESETS_ANIM, type AnimCapa, type CurvaAnim, type OrdenAnim, type PresetAnim} from './anim-capas';
 import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
-import {alLlegarDatos, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
+import {fuenteDeCapasEn, leyendaDe} from './tematicas';
+import {alLlegarDatos, capaEnPantalla, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
 import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from './personajes-catalogo';
@@ -53,7 +57,22 @@ import {
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
 const CLAVE = 'electric-eye:proyecto';
-let p: Proyecto = cargarGuardado() ?? proyectoNuevo();
+/**
+ * Proyecto nuevo en el idioma de la interfaz: con la interfaz en inglés, «Untitled» y el vídeo en inglés (nombres del
+ * mapa, leyendas como «Railways in 1900»). Antes salía «Sin título» y la leyenda de una capa en español con todo lo
+ * demás en inglés (captura del usuario, 03-11).
+ */
+const proyectoNuevoUI = (): Proyecto => {
+  const n = proyectoNuevo();
+  if (idiomaActual() === 'en') {
+    n.nombre = 'Untitled';
+    n.opciones.idioma = 'en';
+  }
+  return n;
+};
+let p: Proyecto = cargarGuardado() ?? proyectoNuevoUI();
+// Proyecto recuperado de este navegador: su vídeo sigue al idioma de la interfaz si nadie lo eligió (nombres: traducirCapas, al final).
+if (!p.opciones.idiomaElegido && p.opciones.idioma !== idiomaActual()) p.opciones.idioma = idiomaActual();
 let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
@@ -150,6 +169,7 @@ const map = new maplibregl.Map({
   attributionControl: false,
   canvasContextAttributes: {antialias: true, powerPreference: 'high-performance'},
   maxPitch: 80,
+  locale: LOCALE_MAPLIBRE, // controles en español; el diccionario los pasa al inglés (src/i18n.ts)
 });
 // Objetivo un poco más cerrado que el de MapLibre (36,87°), como el de CaspianReport: misma perspectiva que el render.
 map.setVerticalFieldOfView(CAMPO_VERTICAL);
@@ -162,7 +182,12 @@ prepararCiudad3d(map); // fachadas de noche de la ciudad 3D (src/ciudad3d.ts)
 iniciarFluidez(map, document.getElementById('fluidez'), () => recargarEstilo());
 // La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
 const memoriaOverlay = new Map<string, string>();
-map.on('moveend', () => memoriaOverlay.clear());
+map.on('moveend', () => {
+  memoriaOverlay.clear();
+  // Leyenda de las capas: se vuelve a medir qué hay en el encuadre nuevo (sin esto, tras mover la cámara a mano quedaba
+  // la leyenda del encuadre anterior). Sin mover la cámara (aplicar(false)) y nunca mientras se reproduce.
+  if (!reproduciendo && p.elementos.some((e) => e.tipo === 'capa')) aplicar(false);
+});
 map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'top-right');
 map.addControl(new maplibregl.AttributionControl({compact: true}), 'top-left');
 // MapLibre abre la atribución compacta al cargar cada estilo y tapaba el mapa (sobre todo en 9:16): plegada siempre;
@@ -591,6 +616,7 @@ const sincronizarRutas = () => $('b-rutas')?.classList.toggle('activo', p.elemen
 
 function renderLista() {
   sincronizarRutas();
+  refrescarCapasDatos();
   const ul = $('lista');
   ul.innerHTML = '';
   if (p.elementos.length === 0) {
@@ -706,6 +732,9 @@ const NOMBRE_FAMILIA: Record<string, string> = {militar: 'Militar', civil: 'Civi
 const sitioReal = (p: Pieza3d): [number, number] | undefined => p.en;
 /** Con la interfaz en inglés, los datos del catálogo van en inglés (nombre_en, grupo_en, descripcion_en: encargo F, parte 3). */
 const enIngles = () => idiomaActual() === 'en';
+/** Texto de un elemento nuevo (nombre y lo que sale en pantalla) en el idioma del VÍDEO: un título nuevo de un proyecto
+ *  en inglés dice «Title», no «Título» (prueba-idioma-total). */
+const V = (es: string, en: string) => (p.opciones.idioma === 'en' ? en : es);
 const nombrePieza = (p: Pieza3d) => (enIngles() ? p.nombre_en ?? p.nombre : p.nombre);
 const describirPieza = (p: Pieza3d) => enIngles() ? [
   p.nombre_en ?? p.nombre,
@@ -756,10 +785,14 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
       if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || nombrePieza(a).localeCompare(nombrePieza(b), idiomaActual()));
       for (const x of xs) {
         const ciudad = enIngles() ? x.ciudad_en ?? x.ciudad : x.ciudad;
-        og.append(el('option', {value: x.clave, selected: x.clave === actual,
+        const op = el('option', {value: x.clave, selected: x.clave === actual,
           textContent: `${nombrePieza(x)}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : ciudad ? ` — ${ciudad}` : ''}`,
           title: enIngles() ? `${x.nombre_en ?? x.nombre}${x.origen ? ` — ${x.origen}` : ''}${ciudad ? ` — ${ciudad}` : ''}. ${x.descripcion_en ?? ''}`
-            : `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+            : `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`});
+        // Designación o nombre propio de la pieza («Dark Eagle», «Bank of China Tower»): igual en los dos idiomas; lo
+        // que va entre paréntesis (el tipo) sí se traduce (prueba-idioma-total lo revisa sin el nombre propio).
+        op.dataset.propio = nombrePieza(x).replace(/ \([^)]*\)$/, '');
+        og.append(op);
       }
       lista.append(og);
     }
@@ -1306,7 +1339,7 @@ function renderInspector() {
 let consultaPersonaje = '';
 /** Tarjeta del personaje en el cabezal (herramienta «Personaje» y pestaña Historia). */
 async function anadirPersonaje(pers: FichaPersonaje) {
-  const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
+  const {e, aviso} = await tarjetaDe(pers, ajustarFps(t), null, p.opciones.idioma);
   if (e.credito) {
     p.fuente = sumarCredito(p.fuente, e.credito);
     $<HTMLInputElement>('fuente').value = p.fuente;
@@ -1498,7 +1531,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
     textContent: faltan.length ? (en ? `Add all ${items.length} layers` : `Añadir las ${items.length} capas`) : (en ? 'All layers added' : 'Todas las capas añadidas')});
   todas.addEventListener('click', () => {
     // Visibles ya en el instante actual (sin revelado): el año es lo que las revela, no un fundido.
-    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: en ? c.nombre_en ?? c.nombre : c.nombre});
+    for (const c of faltan) añadirCapa(c, {desde: Math.min(ajustarFps(t), -0.05), revela: 0, fundido: 0});
     // Los puntos amarillos de las ciudades de hoy (plantilla del atlas) no dicen nada de la red de 1835 o 1900 y se
     // confundían con estaciones: el mapa de ferrocarriles se pinta sin ellos (se vuelven a poner en Estilo → Ciudades).
     if (g.id === GRUPO_FERRO && p.opciones.ciudades) {
@@ -1517,7 +1550,7 @@ function bloqueAnio(g: GrupoAnio, items: EntradaCatalogo[]): HTMLElement {
 }
 
 function añadirCapa(c: EntradaCatalogo, extra: Partial<ElemCapa> = {}) {
-  const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
+  const e: ElemCapa = {id: uid(), tipo: 'capa', nombre: p.opciones.idioma === 'en' ? c.nombre_en ?? c.nombre : c.nombre, capa: c.id, color: '', opacidad: 1, revela: 2, direccion: 90,
     estilo: {}, credito: creditoDe(c), credito_en: creditoDe(c, 'en'), desde: ajustarFps(t), hasta: null, fundido: 0.6, ...extra};
   cambio(() => {
     p.elementos.push(e);
@@ -1546,8 +1579,15 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
   const filtro = () => (e.filtro ??= {});
   const lista = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
   const controles: HTMLElement[] = [
-    el('p', {className: 'ayuda', textContent: c ? `${c.nombre} · ${c.fuente} · ${c.licencia}${c.notas ? ` — ${c.notas}` : ''}`
-      : `La capa "${e.capa}" no está en el catálogo.`}),
+    // Ficha de la capa en el idioma de la interfaz (el catálogo trae nombre, fuente, licencia y notas en los dos).
+    (() => {
+      const en = enIngles();
+      const x = (k: 'nombre' | 'fuente' | 'licencia' | 'notas') => (en ? c?.[`${k}_en` as keyof EntradaCatalogo] as string | undefined : undefined) ?? c?.[k] ?? '';
+      const ficha = el('p', {className: 'ayuda', textContent: c ? `${x('nombre')} · ${x('fuente')} · ${x('licencia')}${x('notas') ? ` — ${x('notas')}` : ''}`
+        : en ? `The layer "${e.capa}" is not in the catalogue.` : `La capa "${e.capa}" no está en el catálogo.`});
+      ficha.setAttribute('data-no-traducir', '');
+      return ficha;
+    })(),
     cColor('Color', colorDeCapa(e, forma), (s) => (e.color = s)),
     cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
     fila(
@@ -1768,6 +1808,32 @@ $<HTMLInputElement>('f-preset').addEventListener('change', async (e) => {
 });
 
 // Panel «Capa histórica» (src/capa-historica.ts): se repinta con las opciones y al mover el cabezal entre planos.
+// Panel «Capas de datos» (src/capas-datos.ts): arriba en la barra izquierda; también lo usa el atajo del chat.
+const ctxCapasDatos: CtxCapasDatos = {
+  proyecto: () => p, tiempo: () => t, cambio, añadir: (c, extra) => añadirCapa(c, extra), quitar: (id) => quitarCapa(id),
+  abrirCatalogo: () => usarHerramienta('capas'), ajustarFps: (s) => ajustarFps(s),
+  sinCiudades: () => {
+    if (!p.opciones.ciudades) return;
+    p.opciones.ciudades = false;
+    recargarEstilo();
+  },
+};
+const renderCapasDatos = () => pintarCapasDatos($('capas-datos'), ctxCapasDatos, idiomaActual());
+window.addEventListener('ee-idioma', () => renderCapasDatos());
+// «Capa histórica» enlaza con «Capas de datos»: un solo sitio para las redes con año, sin dos paneles que se confundan.
+$('ir-capas-datos').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  señalarCapasDatos();
+  $('cd-buscar')?.focus();
+});
+// Chat: «añade los ferrocarriles de 1900», «show railways in 1870», «quita los trenes» se hacen aquí mismo, sin llamar a Claude.
+fijarAtajoChat(async (mensaje) => {
+  const ped = pedidoDeCapa(mensaje);
+  if (!ped) return null;
+  const n = await aplicarPedido(ped, ctxCapasDatos, idiomaActual());
+  señalarCapasDatos();
+  return resumenPedido(ped, n, idiomaActual());
+});
 function renderCapaHistorica() {
   pintarPanelCapa($('capa-historica'), {proyecto: () => p, tiempo: () => t, cambio, avisar,
     precargar: () => void Promise.all([precargarEpocas(p), precargarCapaHistorica(p)]).then(() => { aplicar(false); sincronizarEpoca(); })},
@@ -1864,11 +1930,15 @@ function renderOpciones() {
     chk('Mares', 'mares'),
     chk('Provincias', 'provincias'),
   );
-  const idioma = el('label');
-  const s = el('select');
-  s.append(el('option', {value: 'es', textContent: 'Español', selected: o.idioma === 'es'}), el('option', {value: 'en', textContent: 'English', selected: o.idioma === 'en'}));
+  // Idioma del vídeo (nombres del mapa, fuente, fechas): con su rótulo, que antes no tenía, y las opciones en el idioma
+  // de la interfaz («Spanish / English» en inglés, «Español / Inglés» en español).
+  const idioma = el('label', {className: 'campo', textContent: 'Idioma del vídeo'});
+  const s = el('select', {id: 'idioma-video'});
+  s.append(el('option', {value: 'es', textContent: 'Español', selected: o.idioma === 'es'}), el('option', {value: 'en', textContent: 'Inglés', selected: o.idioma === 'en'}));
   s.addEventListener('change', () => {
     o.idioma = s.value as 'es' | 'en';
+    o.idiomaElegido = true; // elegido a mano: deja de seguir al idioma de la interfaz
+    void traducirCapas(p);
     confirmar();
     recargarEstilo();
   });
@@ -1983,7 +2053,7 @@ function usarHerramienta(h: Herramienta) {
     return;
   }
   if (h === 'titulo') {
-    nuevo({tipo: 'titulo', nombre: 'Título', texto: 'Título', subtitulo: '', posicion: 'arriba', desde: ajustarFps(t), hasta: Math.min(p.duracion, ajustarFps(t + 3)), fundido: 0.4});
+    nuevo({tipo: 'titulo', nombre: V('Título', 'Title'), texto: V('Título', 'Title'), subtitulo: '', posicion: 'arriba', desde: ajustarFps(t), hasta: Math.min(p.duracion, ajustarFps(t + 3)), fundido: 0.4});
     return;
   }
   herramienta = h;
@@ -2090,32 +2160,32 @@ map.on('click', async (ev) => {
       borrador(map, puntosRuta);
       break;
     case 'pin': {
-      const ciudad = await ciudadCercana(en).catch(() => null); // sin índice, el pin se llama «Pin»
-      nuevo({tipo: 'pin', nombre: ciudad ?? 'Pin', en, texto: (ciudad ?? 'Lugar').toUpperCase(), color: acento(), estilo: 'pulso', etiqueta: 'papel', desde: t0, hasta: null, fundido: 0.3});
+      const ciudad = await ciudadCercana(en, 40, p.opciones.idioma).catch(() => null); // sin índice, el pin se llama «Pin»
+      nuevo({tipo: 'pin', nombre: ciudad ?? 'Pin', en, texto: (ciudad ?? V('Lugar', 'Place')).toLocaleUpperCase(p.opciones.idioma), color: acento(), estilo: 'pulso', etiqueta: 'papel', desde: t0, hasta: null, fundido: 0.3});
       break;
     }
     case 'texto':
-      nuevo({tipo: 'texto', nombre: 'Texto', en, texto: 'Texto', tamano: 26, color: paletaDe(p.estilo, p.preset).etiquetaPais, mayusculas: true, cursiva: false, espaciado: 0.2, desde: t0, hasta: null, fundido: 0.4});
+      nuevo({tipo: 'texto', nombre: V('Texto', 'Text'), en, texto: V('Texto', 'Text'), tamano: 26, color: paletaDe(p.estilo, p.preset).etiquetaPais, mayusculas: true, cursiva: false, espaciado: 0.2, desde: t0, hasta: null, fundido: 0.4});
       break;
     case 'zona':
-      nuevo({tipo: 'zona', nombre: 'Zona', en, radioKm: 150, color: acento(), discontinua: true, estilo: 'area', desde: t0, hasta: null, fundido: 0.5});
+      nuevo({tipo: 'zona', nombre: V('Zona', 'Zone'), en, radioKm: 150, color: acento(), discontinua: true, estilo: 'area', desde: t0, hasta: null, fundido: 0.5});
       break;
     case 'territorio': {
       const f = map.queryRenderedFeatures(ev.point, {layers: ['mm-pais-relleno']})[0];
       const iso = f?.properties?.iso as string | undefined;
       if (!iso) return avisar('Ahí no hay ningún país.');
       const nombre = (p.opciones.idioma === 'es' ? f.properties.nombre : f.properties.nombre_en) ?? iso;
-      nuevo({tipo: 'territorio', nombre: `Avance en ${nombre}`, iso, color: BANDOS.aliado, opacidad: 0.92, direccion: 0, avance: 3,
+      nuevo({tipo: 'territorio', nombre: V(`Avance en ${nombre}`, `Advance in ${nombre}`), iso, color: BANDOS.aliado, opacidad: 0.92, direccion: 0, avance: 3,
         hasta_fraccion: 1, desde: t0, hasta: null, fundido: 0.3});
       await asegurarRecursos();
       break;
     }
     case 'columna':
-      nuevo({tipo: 'columna', nombre: 'Columna', en, alturaKm: 120, radioKm: 25, color: acento(), forma: 'hexagono', texto: '',
+      nuevo({tipo: 'columna', nombre: V('Columna', 'Column'), en, alturaKm: 120, radioKm: 25, color: acento(), forma: 'hexagono', texto: '',
         crece: 1.2, desde: t0, hasta: null, fundido: 0.2});
       break;
     case 'ficha':
-      nuevo({tipo: 'pin', nombre: 'Ficha', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
+      nuevo({tipo: 'pin', nombre: V('Ficha', 'Token'), en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: '🪖',
         fondo: 'color', tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
     case 'personaje': {
@@ -2127,11 +2197,11 @@ map.on('click', async (ev) => {
       break;
     }
     case 'detalle':
-      nuevo({tipo: 'detalle', nombre: 'Plano de detalle', en, pieza: 'f-15', color: BANDOS.aliado, modo: 'heroe', cielo: 'nubes', giro: 24,
+      nuevo({tipo: 'detalle', nombre: V('Plano de detalle', 'Close-up'), en, pieza: 'f-15', color: BANDOS.aliado, modo: 'heroe', cielo: 'nubes', giro: 24,
         entrada: 1.4, salida: 1.2, desde: t0, hasta: Math.min(p.duracion, ajustarFps(t0 + 6)), fundido: 0});
       break;
     case 'pieza':
-      nuevo({tipo: 'pin', nombre: 'Pieza 3D', en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
+      nuevo({tipo: 'pin', nombre: V('Pieza 3D', '3D piece'), en, texto: '', color: BANDOS.aliado, estilo: 'ficha', etiqueta: 'ninguna', icono: 'avion',
         forma: 'unidad', rumbo: Math.round(((map.getBearing() % 360) + 360) % 360), tamano: 1, desde: t0, hasta: null, fundido: 0.2});
       break;
   }
@@ -2149,7 +2219,7 @@ function terminarRuta() {
   puntosRuta = [];
   borrador(map, []);
   if (pts.length < 2) return avisar('Una ruta necesita al menos dos puntos.');
-  nuevo({tipo: 'ruta', nombre: `Ruta ${p.elementos.filter((x) => x.tipo === 'ruta').length + 1}`, puntos: pts, color: acento(), grosor: 5, discontinua: false, flecha: true, forma: pts.length === 2 ? 'arco' : 'recta', trazo: 2, desde: ajustarFps(t), hasta: null, fundido: 0.2});
+  nuevo({tipo: 'ruta', nombre: `${V('Ruta', 'Route')} ${p.elementos.filter((x) => x.tipo === 'ruta').length + 1}`, puntos: pts, color: acento(), grosor: 5, discontinua: false, flecha: true, forma: pts.length === 2 ? 'arco' : 'recta', trazo: 2, desde: ajustarFps(t), hasta: null, fundido: 0.2});
 }
 
 /** Aviso de planos que abarcan más de 2 niveles de zoom (el final del plano saldría borroso en el vídeo). */
@@ -2227,14 +2297,27 @@ const marcarModo = (m: ModoCiudad) => {
 let catalogoCiudades: Ciudad[] = [];
 void cargarCiudades().then((cs) => {
   catalogoCiudades = cs;
-  for (const c of [...cs].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))) {
-    selCiudad.append(el('option', {value: c.id, textContent: c.nombre}));
-  }
+  pintarCiudades();
   sincronizarCiudad();
 }).catch(() => {
   selCiudad.disabled = true;
   $('ciudad-info').textContent = 'No pude cargar el catálogo de ciudades.';
 });
+/** Las 100 ciudades del desplegable, con su nombre en el idioma de la interfaz (se repinta al cambiarlo). */
+function pintarCiudades() {
+  const en = idiomaActual() === 'en';
+  const valor = selCiudad.value;
+  selCiudad.querySelectorAll('option[data-ciudad]').forEach((o) => o.remove());
+  const nombre = (c: Ciudad) => (en ? c.nombre_en || c.nombre : c.nombre);
+  for (const c of [...catalogoCiudades].sort((a, b) => nombre(a).localeCompare(nombre(b), en ? 'en' : 'es'))) {
+    const o = el('option', {value: c.id, textContent: nombre(c)});
+    o.dataset.ciudad = '';
+    o.setAttribute('data-no-traducir', ''); // nombres propios ya en su idioma: el diccionario no los toca
+    selCiudad.append(o);
+  }
+  selCiudad.value = valor;
+}
+window.addEventListener('ee-idioma', () => { if (catalogoCiudades.length) pintarCiudades(); });
 /**
  * Lleva el editor a la ciudad en el modo pedido: opciones del estilo (con la paleta de la ciudad y, si se pide, de
  * noche), atribución de OSM y vuelo al encuadre. La primera vez, guarda su miniatura para la pestaña Ciudades.
@@ -2273,9 +2356,14 @@ const mostrarCiudad = (c: Ciudad | null, modo: ModoCiudad) => {
     $('ciudad-info').textContent = '';
     return;
   }
-  const con3d = c.hitos.filter((h) => h.clave3d).map((h) => h.nombre);
-  $('ciudad-info').textContent = [textoPoblacion(c.poblacion), `Hitos: ${c.hitos.map((h) => h.nombre).join(', ')}`,
-    modo === '3d' && con3d.length ? `En el registro 3D: ${con3d.join(', ')}` : '', c.aviso_coordenadas ?? ''].filter(Boolean).join(' · ');
+  const en = enIngles();
+  const hito = (h: Ciudad['hitos'][number]) => (en ? hitoEnIngles(h) : h.nombre);
+  const con3d = c.hitos.filter((h) => h.clave3d).map(hito);
+  // Datos en el idioma de la interfaz; la línea se marca para que el diccionario no la toque (prueba-idioma-total).
+  $('ciudad-info').setAttribute('data-no-traducir', '');
+  $('ciudad-info').textContent = [textoPoblacion(c.poblacion, idiomaActual()), `${en ? 'Landmarks' : 'Hitos'}: ${c.hitos.map(hito).join(', ')}`,
+    modo === '3d' && con3d.length ? `${en ? 'In the 3D registry' : 'En el registro 3D'}: ${con3d.join(', ')}` : '',
+    (en ? avisoCoordenadasEn(c.aviso_coordenadas) : c.aviso_coordenadas) ?? ''].filter(Boolean).join(' · ');
 };
 /**
  * Pone el selector de ciudad de acuerdo con el proyecto cuando lo cambia otro (el chat con la herramienta ciudad(), abrir
@@ -2295,6 +2383,7 @@ const sincronizarCiudad = (pedido?: {id?: string; modo?: ModoCiudad}) => {
   }
   mostrarCiudad(c, modo);
 };
+window.addEventListener('ee-idioma', () => { if (selCiudad.value) mostrarCiudad(catalogoCiudades.find((x) => x.id === selCiudad.value) ?? null, modoCiudad); });
 selCiudad.addEventListener('change', async () => {
   const c = (await cargarCiudades()).find((x) => x.id === selCiudad.value);
   if (c) irACiudad(c, modoCiudad);
@@ -2321,6 +2410,7 @@ inpBuscar.addEventListener('keydown', (e) => {
 // ── Proyecto: nuevo, abrir, guardar, formato ──────────────────────────────────────
 function cargarProyecto(np: Proyecto, registrar = true) {
   if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
+  alinearIdiomaVideo(np);
   const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones) ||
     JSON.stringify(np.preset ?? null) !== JSON.stringify(p.preset ?? null) || escalaPuntos(np.ancho, np.alto) !== escalaPuntos(p.ancho, p.alto);
   p = np;
@@ -2356,9 +2446,57 @@ function inclinacionInicial(zoom = map.getZoom() - desfase()): {pitch?: number} 
   return p.estilo === 'atlas' && map.getPitch() < 1 && zoom >= 3 ? {pitch: INCLINACION_POR_DEFECTO} : {};
 }
 
+/** «Sin título» / «Untitled» es el nombre por defecto, no uno elegido: se enseña en el idioma de la interfaz. */
+const SIN_TITULO = new Set(['Sin título', 'Untitled', '']);
+const nombreVisible = (n: string) => (SIN_TITULO.has(n.trim()) ? (enIngles() ? 'Untitled' : 'Sin título') : n);
+/**
+ * Idioma del vídeo = idioma de la interfaz mientras nadie lo elija (Estilo → idioma, o Claude por MCP): con la interfaz
+ * en inglés, la leyenda, los nombres de país, la línea de fuente y las pistas de las capas salen en inglés (captura del
+ * usuario, 03-11: «FERROCARRILES DE EE. UU.», «ESTADOS UNIDOS», «CITA DEL AUTOR» con todo lo demás en inglés).
+ * Devuelve true si cambió.
+ */
+function alinearIdiomaVideo(q: Proyecto): boolean {
+  if (q.opciones.idiomaElegido || q.opciones.idioma === idiomaActual()) return false;
+  q.opciones.idioma = idiomaActual();
+  void traducirCapas(q);
+  return true;
+}
+/**
+ * Nombres de las capas temáticas (pistas de la línea de tiempo, lista de elementos) en el idioma del vídeo: solo los que
+ * siguen siendo el nombre del catálogo (uno puesto a mano no se toca).
+ */
+async function traducirCapas(q: Proyecto) {
+  if (!q.elementos.some((e) => e.tipo === 'capa')) return;
+  await cargarCatalogo();
+  const en = q.opciones.idioma === 'en';
+  let cambia = false;
+  for (const e of q.elementos) {
+    if (e.tipo !== 'capa') continue;
+    const c = entradaDe(e.capa);
+    if (!c) continue;
+    const es = c.nombre, ing = c.nombre_en ?? c.nombre;
+    if (e.nombre !== es && e.nombre !== ing) continue;
+    const nuevo = en ? ing : es;
+    if (e.nombre !== nuevo) { e.nombre = nuevo; cambia = true; }
+  }
+  if (cambia && q === p) { renderLista(); renderLinea(); aplicar(false); }
+}
+const etiquetaTema = () => ($('b-tema').dataset.etiqueta = enIngles() ? 'Light / dark theme' : 'Tema claro / oscuro');
+etiquetaTema();
+window.addEventListener('ee-idioma', () => {
+  etiquetaTema();
+  if (alinearIdiomaVideo(p)) {
+    confirmar();
+    recargarEstilo();
+    renderOpciones();
+  }
+  $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
+  $('nombre').title = nombreVisible(p.nombre);
+});
+
 function sincronizarCabecera() {
-  $<HTMLInputElement>('nombre').value = p.nombre;
-  $('nombre').title = p.nombre; // el campo puede ir recortado con «…»: el nombre entero, al pasar el ratón
+  $<HTMLInputElement>('nombre').value = nombreVisible(p.nombre);
+  $('nombre').title = nombreVisible(p.nombre); // el campo puede ir recortado con «…»: el nombre entero, al pasar el ratón
   $<HTMLInputElement>('duracion').value = String(p.duracion);
   $<HTMLInputElement>('fuente').value = p.fuente;
   $<HTMLSelectElement>('fps').value = String(p.fps);
@@ -2480,17 +2618,17 @@ const guardarTrabajoYa = async () => {
 $('b-nuevo').addEventListener('click', async () => {
   // Un proyecto vacío no se guarda (no hay nada que perder).
   if (!p.elementos.length && !p.camara.length) {
-    if (confirm('¿Empezar un proyecto nuevo?')) cargarProyecto(proyectoNuevo());
+    if (confirm(tr('¿Empezar un proyecto nuevo?'))) cargarProyecto(proyectoNuevoUI());
     return;
   }
   // Se guarda antes de preguntar: así lo que dice el aviso es verdad. Sin servidor (o si el disco falla) no hay
   // «Trabajos»: se ofrece descargarlo para no perder nada.
   if (await guardarTrabajoYa()) {
-    if (confirm('¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».')) cargarProyecto(proyectoNuevo());
-  } else if (confirm('No pude guardar el proyecto actual en «Trabajos» (¿está abierta la ventana de Electric Eye?).\n\n' +
-    'Aceptar: lo descargo como archivo .json y empiezo uno nuevo.\nCancelar: sigo con este.')) {
+    if (confirm(tr('¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».'))) cargarProyecto(proyectoNuevoUI());
+  } else if (confirm(tr('No pude guardar el proyecto actual en «Trabajos» (¿está abierta la ventana de Electric Eye?).') + '\n\n' +
+    tr('Aceptar: lo descargo como archivo .json y empiezo uno nuevo.') + '\n' + tr('Cancelar: sigo con este.'))) {
     $('b-guardar').click();
-    cargarProyecto(proyectoNuevo());
+    cargarProyecto(proyectoNuevoUI());
   }
 });
 $('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
@@ -2519,7 +2657,7 @@ async function abrirTrabajos() {
     for (const tr of ts) {
       const fila = el('button', {className: 'trabajo' + (tr.id === p.id ? ' actual' : '')});
       fila.append(
-        el('strong', {textContent: tr.nombre || 'Sin título'}),
+        el('strong', {textContent: nombreVisible(tr.nombre ?? '')}),
         el('span', {textContent: `${tr.alto > tr.ancho ? 'Reel 9:16' : '16:9'} · ${tr.duracion} s · ${tr.elementos} elementos`}),
         el('time', {textContent: fechaHora(tr.actualizado), title: `Creado: ${fechaHora(tr.creado)}\nCarpeta: ${tr.carpeta}`}),
       );
@@ -2576,7 +2714,8 @@ const progreso = (hecho: number, total: number, fase: string) => {
   if (fase === 'Renderizando' && !inicioFotogramas) inicioFotogramas = ahora;
   const ritmo = inicioFotogramas && hecho >= 3 ? (ahora - inicioFotogramas) / 1000 / hecho : null;
   $('modal-prog').style.width = `${(hecho / total) * 100}%`;
-  $('modal-texto').textContent = (fase === 'Renderizando' ? `${fase} · ${hecho}/${total} fotogramas · ` : `${fase}… · `) +
+  // La fase viene en español de src/exportar.ts: se traduce aquí (el texto entero no está en el diccionario).
+  $('modal-texto').textContent = (fase === 'Renderizando' ? `${tr(fase)} · ${hecho}/${total} ${tr('fotogramas')} · ` : `${tr(fase)}… · `) +
     textoTiempo((ahora - inicioExport) / 1000, ritmo && fase === 'Renderizando' ? ritmo * (total - hecho) : null);
 };
 $('modal-cancelar').addEventListener('click', () => {
@@ -2620,7 +2759,7 @@ $('b-exportar').addEventListener('click', async () => {
   await estiloCargando;
   // Lo normal: render en segundo plano (navegador oculto). Se puede seguir trabajando o cerrar la pestaña.
   const aviso = avisoPlanos();
-  if (aviso && !confirm(`${aviso}\n\n¿Exportar igualmente?`)) return;
+  if (aviso && !confirm(`${aviso.split('\n').map((x) => tr(x)).join('\n')}\n\n${tr('¿Exportar igualmente?')}`)) return;
   const estimado = await estimarVideo(p);
   if (!confirmarDuracion(estimado)) return;
   try {
@@ -2733,6 +2872,8 @@ sincronizarCabecera();
 renderEstilos();
 renderOpciones();
 renderHerramientas();
+renderCapasDatos();
+void traducirCapas(p);
 renderLista();
 renderInspector();
 ajustarMarco();
@@ -2963,3 +3104,23 @@ Object.assign(window, {mm: {map, get p() { return p; }, get t() { return t; }, i
 // Textos de la pastilla de render (control de calidad, tarjeta): scripts/prueba-idioma.mjs comprueba que siguen el idioma.
 (window as unknown as {eeTextosRender?: unknown}).eeTextosRender = {textoCalidad, textoTarjeta};
 (window as unknown as {eeMapa?: () => typeof map}).eeMapa = () => map;
+// Capas con algo en el encuadre (lo que enseña la leyenda del mapa): para las pruebas.
+// Para las pruebas de idioma: añadir una capa del catálogo como el panel, y los textos que el vídeo pinta de cada capa
+// (leyenda, pista y línea de fuente en el idioma del vídeo).
+(window as unknown as {eeAnadirCapa?: (id: string) => Promise<boolean>}).eeAnadirCapa = async (id) => {
+  const c = (await cargarCatalogo()).find((x) => x.id === id);
+  if (!c) return false;
+  añadirCapa(c, {desde: -0.05, revela: 0, fundido: 0});
+  return true;
+};
+(window as unknown as {eeQuitarCapas?: () => void}).eeQuitarCapas = () => {
+  for (const id of new Set(p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa').map((e) => e.capa))) quitarCapa(id);
+};
+(window as unknown as {eeTextosCapas?: () => unknown}).eeTextosCapas = () => ({
+  pistas: p.elementos.filter((e) => e.tipo === 'capa').map((e) => e.nombre),
+  leyendas: p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa').map((e) => { const l = leyendaDe(e, p); return l ? [l.titulo, ...l.filas.map((f) => f.texto)].filter(Boolean) : null; }),
+  fuente: p.opciones.idioma === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : p.fuente,
+  idioma: p.opciones.idioma,
+});
+(window as unknown as {eeCapasEnLeyenda?: () => string[]}).eeCapasEnLeyenda = () =>
+  p.elementos.filter((e) => e.tipo === 'capa' && !e.oculto && capaEnPantalla(e.id)).map((e) => (e as ElemCapa).capa);
