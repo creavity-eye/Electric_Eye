@@ -1,5 +1,6 @@
 import {pintarEsquema} from './esquema';
-import {pintarEspacio} from './vista-espacial';
+import {pintarOrbitaAcople} from './vista-espacial';
+import {pintarEspacio} from './espacio/escena';
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
@@ -390,7 +391,7 @@ const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   // Vista espacial de un lanzamiento con llegada a órbita (src/vista-espacial.ts): a cuadro completo, bajo los textos.
-  pintarEspacio(ctx, w, h, p, t);
+  pintarOrbitaAcople(ctx, w, h, p, t);
   pintarOverlayBase(ctx, w, h, p, t, opts);
   pintarSubtitulos(ctx, w, h, p, t);
 };
@@ -506,6 +507,9 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
+
+  // Viaje al espacio (src/espacio/escena.ts): sale del mapa con un fundido y lo tapa entero; títulos y fuente van encima.
+  pintarEspacio(ctx, w, h, p, t);
 
   // Esquema sin mapa (cadenas de valor, src/esquema.ts): tapa el mapa entero; títulos y fuente van encima.
   for (const e of p.elementos) {

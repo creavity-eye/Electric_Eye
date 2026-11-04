@@ -35,6 +35,7 @@ import {aplicarLugar, buscarBatalla, formacionEjercito, leerBatallas, montarBata
 import {mensajesEnIngles} from './mensajes-en.mjs';
 import {cadenaAProyecto, ETAPAS, fuentesDe, validarCadena, VEHICULOS} from './cadenas.mjs';
 import {IDS_ESTILO} from './catalogo-estilos.mjs';
+import {registrarEspacio} from './espacio.mjs';
 import {coleccion as coleccionDatos, COLECCIONES, pedidoDeCapa, resumenPedido} from './capas-datos.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -4158,5 +4159,8 @@ servidor.registerTool('abrir_proyecto', {
   return texto(nombre ? {...r, ...resumen(p), siguiente: 'Adapta la pieza al plan: cambia textos, cifras y planos que no encajen y ' +
     'borra lo que sobre (borrar_elementos); después revisar_proyecto.'} : r);
 });
+
+// Viaje al espacio (servidor/espacio.mjs, docs/ESPACIO.md): viaje_al_espacio, posicion_orbital, efemerides_espacio.
+registrarEspacio(servidor, {z, proyectoActual, cargar, texto, anadirCreditos});
 
 await servidor.connect(new StdioServerTransport());

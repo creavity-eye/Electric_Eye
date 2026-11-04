@@ -50,6 +50,7 @@ import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from '
 import {datosTarjeta, datosTarjetaEn, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {camaraEstrategia} from './videojuego';
+import {alCargarEspacio, duracionViaje, IDS_ORBITA, ORBITAS, PARADAS, NOMBRES_PARADA, precargarEspacio} from './espacio';
 import ARSENALES from '../servidor/datos/arsenales.json';
 import {filaArsenal, piezasArsenal} from '../servidor/arsenales-nucleo.mjs';
 import {
@@ -79,7 +80,7 @@ let t = 0;
 let reproduciendo = false;
 let sel: {tipo: 'kf' | 'el'; id: string} | null = null;
 type Herramienta = 'navegar' | 'pais' | 'territorio' | 'ficha' | 'pieza' | 'detalle' | 'columna' | 'ruta' | 'pin' | 'texto' | 'zona' | 'titulo' | 'capas'
-  | 'personaje';
+  | 'personaje' | 'espacio';
 let herramienta: Herramienta = 'navegar';
 let puntosRuta: LonLat[] = [];
 const historia: string[] = [];
@@ -383,6 +384,9 @@ const pedirLectura = () => {
   return creditoLeido;
 };
 
+alCargarEspacio(() => pintarPrevia());
+void precargarEspacio(p);
+
 function pintarPrevia() {
   aplicarOpticaPrevia(marco, p.opciones);
   // El desenfoque se repinta con el mapa: si cambia la óptica, se pide un fotograma.
@@ -453,12 +457,13 @@ const COLOR_TIPO: Record<TipoElemento, string> = {
   pais: '#8A5CF6', ruta: '#E0402B', pin: '#F59E0B', texto: '#10B981', zona: '#3B82F6', titulo: '#EC4899', territorio: '#5C844E', columna: '#7A5C3A',
   recorte: '#64748B', grafico: '#B45309', foco: '#1F2937', trafico: '#0E7490', situacion: '#475569', cifra: '#A16207', apagon: '#111827', capa: '#4F7EA0',
   epoca: '#8B6B3E', frente: '#B4533A', fecha: '#6B5B45', leyenda: '#5B6B7A', ataque: '#FF8A3D', detalle: '#0EA5B7', personaje: '#0F766E', esquema: '#38BDF8',
+  espacio: '#6366F1',
 };
 const NOMBRE_TIPO: Record<TipoElemento, string> = {
   pais: 'País', ruta: 'Ruta', pin: 'Pin', texto: 'Texto', zona: 'Zona', titulo: 'Título', territorio: 'Territorio', columna: 'Columna 3D',
   recorte: 'Recorte', grafico: 'Gráfico', foco: 'Foco', trafico: 'Tráfico', situacion: 'Situación', cifra: 'Cifra', apagon: 'Apagón', capa: 'Capa temática',
   epoca: 'Época', frente: 'Frente con datos', fecha: 'Rótulo de fecha', leyenda: 'Leyenda de bandos', ataque: 'Ataque 3D', detalle: 'Plano de detalle',
-  personaje: 'Personaje', esquema: 'Esquema (sin mapa)',
+  personaje: 'Personaje', esquema: 'Esquema (sin mapa)', espacio: 'Viaje al espacio',
 };
 
 function actualizarCabezal() {
@@ -1278,6 +1283,41 @@ function renderInspector() {
           ['arriba-derecha', 'Arriba a la derecha'], ['abajo-izquierda', 'Abajo a la izquierda']], (v) => (e.posicion = v)),
       );
       break;
+    case 'espacio': {
+      const marcar = <T extends string>(lista: T[], id: T, si: boolean, orden: readonly T[]) =>
+        orden.filter((x) => (x === id ? si : lista.includes(x)));
+      const paradas = el('div', {className: 'checks-espacio'});
+      for (const id of PARADAS) paradas.append(cCheck(NOMBRES_PARADA[id].es, e.viaje.includes(id), (b) => (e.viaje = marcar(e.viaje, id, b, PARADAS))));
+      const orbitas = el('div', {className: 'checks-espacio'});
+      for (const id of IDS_ORBITA) {
+        const c = cCheck(ORBITAS[id].rotulo.es, e.orbitas.includes(id), (b) => (e.orbitas = marcar(e.orbitas, id, b, IDS_ORBITA)));
+        c.style.borderLeft = `4px ${ORBITAS[id].tipica ? 'dashed' : 'solid'} ${ORBITAS[id].color}`;
+        c.style.paddingLeft = '6px';
+        orbitas.append(c);
+      }
+      const dur = duracionViaje(e);
+      ins.append(
+        cTexto('Fecha y hora (UTC)', e.fecha.replace('T', ' ').replace(/:00(\.000)?Z$/, ''), (s) => {
+          const f = Date.parse(s.trim().replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(s.trim()) ? '' : 'Z'));
+          if (!Number.isNaN(f)) e.fecha = new Date(f).toISOString();
+        }),
+        el('p', {className: 'ayuda', textContent: 'Fija dónde están el Sol, la Luna y Marte y la línea del día y la noche.'}),
+        el('h4', {textContent: 'Paradas de la cámara'}), paradas,
+        el('h4', {textContent: 'Órbitas'}), orbitas,
+        fila(cNum('Viaje entre paradas (s)', e.tramo, (n) => (e.tramo = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
+          cNum('Pausa en cada parada (s)', e.pausa, (n) => (e.pausa = Math.max(0, n)), {min: 0, paso: 0.5})),
+        cNum('Tiempo simulado (min por segundo)', e.velocidad / 60, (n) => (e.velocidad = Math.max(0, n) * 60), {min: 0, paso: 1}),
+        fila(cCheck('Rótulos', e.rotulos, (b) => (e.rotulos = b)), cCheck('Leyenda', e.leyenda, (b) => (e.leyenda = b))),
+        boton('Ajustar la duración al viaje', () => cambio(() => {
+          e.hasta = ajustarFps(e.desde + duracionViaje(e) + 1);
+          if (e.hasta > p.duracion) p.duracion = e.hasta;
+          $<HTMLInputElement>('duracion').value = String(p.duracion);
+        }, true)),
+        el('p', {className: 'ayuda', textContent: `El viaje completo dura ${dur.toFixed(1).replace('.', ',')} s. ` +
+          'Tamaños y distancias a escala real; las transferencias son trayectorias típicas. Fuentes en docs/ESPACIO.md.'}),
+      );
+      break;
+    }
     case 'esquema':
       ins.append(
         cTexto('Título', e.titulo, (s) => cambiarTexto(e, () => (e.titulo = s))),
@@ -2010,6 +2050,8 @@ const HERRAMIENTAS: [Herramienta, string, string, string][] = [
   ['titulo', '▭', 'Título', 'Añade un rótulo en pantalla (no se mueve con el mapa).'],
   ['personaje', '☻', 'Personaje', 'Busca un líder (1900–hoy): su tarjeta con retrato libre, cargo, años y bandera entra junto a su capital. ' +
     'Con una tarjeta elegida, haz clic en el mapa para anclarla en otro sitio.'],
+  ['espacio', '✦', 'Espacio', 'Viaje al espacio desde la vista actual: la cámara sube del mapa al globo y sigue a las órbitas, la Luna o Marte, ' +
+    'a escala real y con las posiciones de la fecha. Elige paradas y órbitas en el inspector.'],
   ['capas', '≋', 'Capas', 'Catálogo de capas temáticas (ríos, población, comercio, bosques, clima…): marca las que entran en la pieza.'],
 ];
 
@@ -2074,6 +2116,10 @@ function usarHerramienta(h: Herramienta) {
     renderBuscadorPersonajes();
     return;
   }
+  if (h === 'espacio') {
+    nuevoEspacio();
+    return;
+  }
   if (h === 'titulo') {
     nuevo({tipo: 'titulo', nombre: V('Título', 'Title'), texto: V('Título', 'Title'), subtitulo: '', posicion: 'arriba', desde: ajustarFps(t), hasta: Math.min(p.duracion, ajustarFps(t + 3)), fundido: 0.4});
     return;
@@ -2085,6 +2131,25 @@ function usarHerramienta(h: Herramienta) {
   if (h === 'ruta') map.doubleClickZoom.disable();
   else map.doubleClickZoom.enable();
   renderHerramientas();
+}
+
+/** Viaje al espacio desde el cabezal (src/espacio/, docs/ESPACIO.md): alarga la pieza si el viaje no cabe. */
+function nuevoEspacio() {
+  const desde = ajustarFps(t);
+  const base = {viaje: ['mapa', 'globo', 'orbitas', 'luna'] as typeof PARADAS, tramo: 4, pausa: 1.5};
+  const hasta = ajustarFps(desde + duracionViaje(base) + 1);
+  if (hasta > p.duracion) {
+    cambio(() => (p.duracion = hasta), true);
+    $<HTMLInputElement>('duracion').value = String(p.duracion);
+  }
+  const ahora = new Date();
+  ahora.setUTCMinutes(0, 0, 0);
+  // Sin tomas de cámara, el viaje sale de la vista actual (con tomas, de la cámara del proyecto en ese segundo).
+  const v = vistaActual();
+  nuevo({tipo: 'espacio', nombre: V('Viaje al espacio', 'Trip to space'), fecha: ahora.toISOString(), ...base, orbitas: ['leo', 'iss', 'geo', 'transferencia-luna'],
+    velocidad: 600, rotulos: true, leyenda: true, desde, hasta, fundido: 0.8,
+    ...(p.camara.length ? {} : {origen: v.centro, zoomOrigen: v.zoom})});
+  void precargarEspacio(p);
 }
 
 const acento = () => paletaDe(p.estilo, p.preset).acento;

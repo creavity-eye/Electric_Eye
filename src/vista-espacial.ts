@@ -5,7 +5,8 @@
 // pasadas con la misma orientación de cámara; lo lejano se señala con un marcador de pantalla, nunca se agranda.
 // La Tierra lleva las costas reales (public/data/paises-50m.geojson, Natural Earth) bajo la traza real del lanzamiento.
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
-// registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts).
+// registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
+// espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
 import * as THREE from 'three';
 import {
   DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -47,7 +48,7 @@ const colorTierra = (lat: number) => {
   if (a <= 12) return '#2F5A2E';
   return '#5F7444';
 };
-export const precargarEspacio = (p?: Proyecto) => {
+export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
   if (cargaTierra) return cargaTierra;
   cargaTierra = (async () => {
@@ -323,10 +324,10 @@ const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoOb
 };
 
 /** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
-export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
+export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
   const tr = tramoEspacial(p, t);
   if (!tr) return false;
-  if (!cargaTierra) void precargarEspacio();
+  if (!cargaTierra) void precargarOrbitaAcople();
   if (!R) montar();
   const {e, u, alfa} = tr;
   const en = p.opciones?.idioma === 'en';

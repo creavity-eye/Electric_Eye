@@ -12,6 +12,21 @@ const CLAVE = 'electric-eye:idioma';
 
 /** Español → inglés. Solo textos de interfaz (barra, menú «⋯ Más», paneles, inspector, galería, renders, avisos). */
 export const DICCIONARIO: Record<string, string> = {
+  // Viaje al espacio (src/espacio/, inspector del elemento «espacio»).
+  'Espacio': 'Space', 'Viaje al espacio': 'Trip to space',
+  'Viaje al espacio desde la vista actual: la cámara sube del mapa al globo y sigue a las órbitas, la Luna o Marte, a escala real y con las posiciones de la fecha. Elige paradas y órbitas en el inspector.':
+    'Trip to space from the current view: the camera rises from the map to the globe and on to the orbits, the Moon or Mars, to real scale and with the positions for the date. Choose stops and orbits in the inspector.',
+  'Fecha y hora (UTC)': 'Date and time (UTC)',
+  'Fija dónde están el Sol, la Luna y Marte y la línea del día y la noche.': 'Sets where the Sun, the Moon and Mars are, and the day–night line.',
+  'Paradas de la cámara': 'Camera stops', 'Órbitas': 'Orbits',
+  'Mapa (punto de partida)': 'Map (starting point)', 'Globo terrestre': 'Globe', 'Órbitas de la Tierra': 'Earth orbits',
+  'Tierra y Luna': 'Earth and Moon', 'Tierra y Marte': 'Earth and Mars',
+  'Órbita baja · por debajo de 2000 km': 'Low Earth orbit · below 2,000 km', 'ISS · ~400 km · 51,6°': 'ISS · ~400 km · 51.6°',
+  'Geoestacionaria · 35 786 km': 'Geostationary · 35,786 km', 'A la Luna · trayectoria típica · ~5 días': 'To the Moon · typical trajectory · ~5 days',
+  'A Marte · Hohmann, trayectoria típica · ~259 días': 'To Mars · Hohmann, typical trajectory · ~259 days',
+  'Viaje entre paradas (s)': 'Travel between stops (s)', 'Pausa en cada parada (s)': 'Pause at each stop (s)',
+  'Tiempo simulado (min por segundo)': 'Simulated time (min per second)', 'Rótulos': 'Labels',
+  'Ajustar la duración al viaje': 'Fit the duration to the trip',
   // Capas animadas (src/anim-capas.ts, inspector de una capa de líneas o puntos).
   'Animación de entrada': 'Entrance animation', 'Sin animación': 'No animation', 'Preset': 'Preset',
   'Empieza (s)': 'Starts (s)', 'Curva': 'Easing', 'Orden': 'Order',
@@ -602,6 +617,9 @@ const anioEn = (a: string) => a.replace(/(\d+) a\. C\./g, '$1 BC').replace(/(\d+
 
 /** Textos con cifras o nombres: [patrón en español, cómo se dice en inglés]. */
 const PATRONES: [RegExp, (...m: string[]) => string][] = [
+  // Inspector del viaje al espacio (src/main.ts, caso 'espacio').
+  [/^El viaje completo dura ([\d,]+) s\. Tamaños y distancias a escala real; las transferencias son trayectorias típicas\. Fuentes en docs\/ESPACIO\.md\.$/,
+    (_, d) => `The full trip lasts ${d.replace(',', '.')} s. Sizes and distances to real scale; the transfers are typical trajectories. Sources in docs/ESPACIO.md.`],
   // Avisos con datos (revisión estática, scripts/idioma-estatico.mjs).
   [/^No se pudo descargar el retrato de (.+?) \((.*)\): va con silueta\.$/, (_, n, e) => `Could not download the portrait of ${n} (${e}): it uses a silhouette.`],
   [/^(.+) no tiene retrato con licencia libre en Wikimedia Commons: va con silueta neutra\.$/, (_, n) => `${n} has no freely licensed portrait on Wikimedia Commons: it uses a neutral silhouette.`],
