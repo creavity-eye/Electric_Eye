@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+
 // Palabras-firma del español y del inglés para la red de seguridad del idioma (scripts/prueba-idioma-total.mjs).
 // Un texto visible con la interfaz (o el vídeo) en inglés no puede llevar ninguna firma del español, y al revés.
 // Las firmas son palabras que NO existen en el otro idioma (o casi nunca: «de», «con», «the», «with»), más las letras
@@ -5,7 +7,7 @@
 // que el inglés conserva, marcas, fuentes de datos, piezas del catálogo) van en las listas blancas y se quitan antes.
 
 /** Firmas del español: letras propias y palabras de uso común que no existen en inglés. */
-export const FIRMA_ES = new RegExp('[áéíóúñ¿¡]|\\b(' + [
+export const FIRMA_ES = new RegExp('[¿¡]|\\b(' + [
   // Palabras gramaticales.
   'de', 'del', 'la', 'las', 'el', 'los', 'con', 'para', 'por', 'que', 'sin', 'una', 'uno', 'unos', 'unas', 'y', 'en', 'al', 'se', 'su', 'sus',
   'es', 'son', 'muy', 'esta', 'este', 'estos', 'estas', 'cuando', 'donde', 'pero', 'hasta', 'desde', 'sobre', 'entre', 'cada', 'todo',
@@ -22,7 +24,7 @@ export const FIRMA_ES = new RegExp('[áéíóúñ¿¡]|\\b(' + [
   'época', 'épocas', 'vídeo', 'vídeos', 'cola', 'listo', 'lista', 'listos', 'hecho', 'aviso', 'avisos', 'sí',
   'buscar', 'busca', 'añade', 'añadir', 'pulsa', 'haz', 'clic', 'elige', 'pon', 'quita', 'cambia', 'cambiar', 'usar', 'ver',
   'mostrar', 'ocultar', 'cerrar', 'cancelar', 'aceptar', 'volver', 'siguiente', 'anterior', 'empezar', 'proyecto', 'proyectos',
-  'título', 'subtítulo', 'nombre', 'personaje', 'líder', 'líderes', 'cargo', 'retrato', 'bandera', 'país', 'países', 'fronteras',
+  'título', 'subtítulo', 'nombre', 'personaje', 'líder', 'líderes', 'retrato', 'bandera', 'país', 'países', 'fronteras',
 ].join('|') + ')\\b', 'i');
 
 /** Firmas del inglés de interfaz: palabras que no existen en español. */
@@ -61,17 +63,51 @@ export const PROPIOS = [
   /Rio de Janeiro/g, /Ciudad Juárez/g, /La Paz/g, /La Habana/g, /Lwów/g, /Kraków/g, /Gdańsk/g, /Łódź/g, /Poznań/g, /Wrocław/g, /Zürich/g,
   /Genève/g, /Montréal/g, /Québec/g, /Réunion/g, /Curaçao/g, /Tōkaidō/g, /Côte d'Ivoire/g, /Al-Ándalus|Al-Andalus/g, /Notre-Dame/g,
   /Arc de Triomphe/g, /Charles de Gaulle/g, /Jet d'Eau/g, /Cristo Rei/g, /Juan Carlos/g, /Álvaro de Bazán/g, /Torre (Latinoamericana|Colpatria)/g,
+  // Designaciones y nombres del catálogo 3D (Su-35, Al-Khalid, EL/M-2084, «Le Continent»).
+  /\bSu-\d+\w*/g, /\bAl[- ](?=[A-Z])/g, /\bEL\/M\b/g, /\bLe (?=[A-Z])/g, /\bLa (?=[A-Z][a-z]+ [A-Z])/g,
   /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,
   // Etiquetas de idioma («ES · EN») y rutas de archivos del repo.
-  /\b(ES|EN)\b/g, /\b(public|docs|scripts|src|servidor)\/\S*/g,
+  /\b(ES|EN)\b/g, /(?<![\p{L}])[XYZ](?![\p{L}])/gu, /\b(public|docs|scripts|src|servidor)\/\S*/g,
   // Medidas imperiales en una fuente («4 ft 8½ in»).
   /\d[\d½¼¾.,]* ?(ft|in)\b/g,
 ];
+
+/**
+ * Palabras españolas con tilde o eñe que usa la interfaz: las de los textos en español del diccionario y de la página
+ * (src/i18n.ts, src/main.ts, index.html). Una palabra con tilde en minúscula es español siempre («jerarquía»); con
+ * mayúscula puede ser un nombre propio que el inglés conserva («Mataró», «Saint-Étienne»), salvo si la interfaz la usa
+ * («Título», «Ríos», «México»: en inglés, «Title», «Rivers», «Mexico»).
+ */
+const LEXICO_ES = new Set();
+for (const f of ['src/i18n.ts', 'src/main.ts', 'index.html']) {
+  try { for (const [w] of readFileSync(f, 'utf8').matchAll(/[\p{L}]*[áéíóúñ][\p{L}]*/gu)) LEXICO_ES.add(w.toLowerCase()); } catch { /* fuera del repo */ }
+}
+// Y los nombres de países y ciudades en español que en inglés se escriben distinto («México» → «Mexico», «Japón» → «Japan»).
+for (const f of ['public/data/paises-etiquetas.geojson', 'public/data/ciudades.geojson']) {
+  try {
+    for (const {properties: p} of JSON.parse(readFileSync(f, 'utf8')).features) {
+      if (!p.nombre || !p.nombre_en || p.nombre === p.nombre_en) continue;
+      const en = new Set(p.nombre_en.toLowerCase().split(/[^\p{L}]+/u));
+      for (const [w] of p.nombre.matchAll(/[\p{L}]*[áéíóúñ][\p{L}]*/gu)) if (!en.has(w.toLowerCase())) LEXICO_ES.add(w.toLowerCase());
+    }
+  } catch { /* fuera del repo */ }
+}
+const TILDE = /[\p{L}]*[áéíóúñÁÉÍÓÚÑ][\p{L}]*/gu;
+/** Primera palabra con tilde que delata español: minúscula, o con mayúscula si la interfaz la usa. */
+const tildeEspanola = (t) => {
+  for (const [w] of t.matchAll(TILDE)) {
+    if (w[0] === w[0].toLowerCase() || LEXICO_ES.has(w.toLowerCase())) return w;
+  }
+  return null;
+};
 
 /** Quita los nombres propios de un texto. */
 export const limpiarPropios = (t) => PROPIOS.reduce((s, re) => s.replace(re, ' '), String(t));
 
 /** ¿Lleva español un texto que debería estar en inglés? Devuelve la firma encontrada o null. */
-export const firmaEspanol = (t) => limpiarPropios(t).match(FIRMA_ES)?.[0] ?? null;
+export const firmaEspanol = (t) => {
+  const x = limpiarPropios(t);
+  return x.match(FIRMA_ES)?.[0] ?? tildeEspanola(x);
+};
 /** ¿Lleva inglés un texto que debería estar en español? */
 export const firmaIngles = (t) => limpiarPropios(t).match(FIRMA_EN)?.[0] ?? null;

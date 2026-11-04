@@ -127,7 +127,11 @@ export const DICCIONARIO: Record<string, string> = {
   'No pude leer los trabajos (¿está el servidor de Electric Eye en marcha?).': 'I could not read the projects (is the Electric Eye server running?).',
   'desconocido (el servidor de render no responde)': 'unknown (the render server is not responding)',
   'Al abrir desde el icono, Electric Eye se actualiza solo desde GitHub.': 'When opened from the icon, Electric Eye updates itself from GitHub.',
-  '(vacía)': '(empty)', 'Pasos (texto; …)': 'Steps (text; …)', 'Ritmo (s por paso)': 'Pace (s per step)',
+  '(vacía)': '(empty)', 'Cargando mapa': 'Loading map', 'Cerrando archivo': 'Closing file', 'fotogramas': 'frames', 'Pasos (texto; …)': 'Steps (text; …)', 'Ritmo (s por paso)': 'Pace (s per step)',
+  // Tipos de elemento (NOMBRE_TIPO de src/main.ts y nombres por defecto de src/proyecto.ts).
+  'Gráfico': 'Chart', 'Tráfico': 'Traffic', 'Situación': 'Situation', 'Cifra': 'Figure', 'Apagón': 'Blackout',
+  'Capa temática': 'Thematic layer', 'Capa': 'Layer', 'Frente con datos': 'Front line with data', 'Rótulo de fecha': 'Date label',
+  'Leyenda de bandos': 'Sides legend', 'Plano de detalle': 'Close-up',
   // Planos con nombre (servidor/planos-cine.mjs, PLANOS_CINE).
   'Plano general': 'Wide shot', 'Plano medio': 'Medium shot', 'Cenital': 'Top-down', 'Órbita': 'Orbit', 'Cambio de foco': 'Rack focus',
   // Confirmaciones (confirm): no pasan por el DOM, se traducen con t() al llamarlas (prueba-idioma-total).
@@ -588,6 +592,8 @@ const anioEn = (a: string) => a.replace(/(\d+) a\. C\./g, '$1 BC').replace(/(\d+
 /** Textos con cifras o nombres: [patrón en español, cómo se dice en inglés]. */
 const PATRONES: [RegExp, (...m: string[]) => string][] = [
   // Avisos con datos (revisión estática, scripts/idioma-estatico.mjs).
+  [/^No se pudo descargar el retrato de (.+?) \((.*)\): va con silueta\.$/, (_, n, e) => `Could not download the portrait of ${n} (${e}): it uses a silhouette.`],
+  [/^(.+) no tiene retrato con licencia libre en Wikimedia Commons: va con silueta neutra\.$/, (_, n) => `${n} has no freely licensed portrait on Wikimedia Commons: it uses a neutral silhouette.`],
   [/^Llevar a su sitio real \((.*)\)$/, (_, c) => `Move to its real location (${c})`],
   // Plano con nombre aplicado: «Órbita de 2.0 a 6.0 s · notas» (notas de servidor/planos-cine.mjs, generarPlanoCine).
   [/^(.+?) de ([\d.]+) a ([\d.]+) s((?: · .*)?)$/, (_, n, a, b, notas) => `${traducirAlIngles(n)} from ${a} to ${b} s${notas ? ` · ${traducirAlIngles(notas.slice(3))}` : ''}`],

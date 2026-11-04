@@ -131,6 +131,7 @@ const anotar = (idioma, zona, lista, propios = []) => {
   return k;
 };
 const revisados = {es: 0, en: 0};
+const faltas = []; // lo que la prueba no pudo hacer (una herramienta que no está, un elemento que no se creó)
 
 const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
 const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -175,20 +176,31 @@ async function recorrerIdioma(idioma) {
   // Trabajos y confirmaciones (se responde «no»).
   await pag.evaluate(() => document.getElementById('b-trabajos')?.click());
   await pag.waitForTimeout(800);
-  await leer('Trabajos');
-  await pag.keyboard.press('Escape');
+  await leer('Trabajos', '#trabajos');
+  await pag.evaluate(() => document.getElementById('trabajos-cerrar')?.click());
+  await leer('ventana de exportación (oculta)', '#modal', {todo: true});
   // ── Un elemento de cada tipo, creado con su herramienta ──
   const mapa = await pag.$('#mapa').then((x) => x.boundingBox());
   const punto = (fx, fy) => [mapa.x + mapa.width * fx, mapa.y + mapa.height * fy];
   const herramienta = async (nombre) => {
-    await pag.$$eval('#herramientas button', (bs, n) => bs.find((b) => b.lastChild?.textContent?.trim() === n || b.textContent.includes(n))?.click(), nombre);
+    const ok = await pag.$$eval('#herramientas button', (bs, n) => { const b = bs.find((x) => x.lastChild?.textContent?.trim() === n); b?.click(); return Boolean(b); }, nombre);
+    if (!ok) faltas.push(`${idioma.toUpperCase()}: no encuentro la herramienta «${nombre}»`);
     await pag.waitForTimeout(300);
   };
   const clicMapa = async (fx, fy) => { const [x, y] = punto(fx, fy); await pag.mouse.click(x, y); await pag.waitForTimeout(700); };
   const T = (es, en) => (idioma === 'en' ? en : es);
   // Centro del mapa (20° E, 25° N, zoom 1,6): Libia/Chad; varios puntos para no pisar lo anterior.
-  await herramienta(T('País', 'Country')); await clicMapa(0.5, 0.5);
-  await herramienta(T('Frente', 'Front')); await clicMapa(0.56, 0.5);
+  // País y frente: hace falta un país bajo el clic (y el estilo cargado): se prueba en varios puntos hasta que entra.
+  const conPais = async (nombre, tipo, puntos) => {
+    for (const [fx, fy] of puntos) {
+      await herramienta(nombre);
+      await clicMapa(fx, fy);
+      if (await pag.evaluate((t) => window.eeProyecto().elementos.some((e) => e.tipo === t), tipo)) return;
+      await pag.waitForTimeout(1500);
+    }
+  };
+  await conPais(T('País', 'Country'), 'pais', [[0.5, 0.5], [0.55, 0.45], [0.6, 0.4], [0.45, 0.4], [0.7, 0.35]]);
+  await conPais(T('Frente', 'Front'), 'territorio', [[0.58, 0.48], [0.62, 0.42], [0.66, 0.38], [0.52, 0.38], [0.75, 0.33]]);
   await herramienta(T('Ficha', 'Token')); await clicMapa(0.45, 0.45);
   await herramienta(T('Pieza 3D', '3D piece')); await clicMapa(0.47, 0.55);
   await herramienta(T('Detalle', 'Close-up')); await clicMapa(0.52, 0.42);
@@ -213,8 +225,12 @@ async function recorrerIdioma(idioma) {
   await pag.evaluate(() => document.getElementById('b-rutas')?.click());
   await pag.waitForTimeout(2500);
   await herramienta(T('Navegar', 'Navigate'));
-  const tipos = await pag.evaluate(() => window.eeProyecto().elementos.map((e) => e.tipo + (e.estilo ? `/${e.estilo}` : '')));
+  const tipos = await pag.evaluate(() => window.eeProyecto().elementos.map((e) => e.tipo + (typeof e.estilo === 'string' ? `/${e.estilo}` : '')));
   console.log(`  ${idioma.toUpperCase()} elementos creados: ${tipos.join(', ')}`);
+  // Cada herramienta tiene que haber creado su elemento (si no, su inspector y su vídeo quedarían sin revisar).
+  for (const t of ['pais', 'territorio', 'pin/ficha', 'detalle', 'columna', 'pin/pulso', 'texto', 'zona', 'ruta', 'titulo', 'personaje', 'capa']) {
+    if (!tipos.some((x) => x.startsWith(t))) faltas.push(`${idioma.toUpperCase()}: no se creó ningún elemento «${t}»`);
+  }
   const k = await pag.$$eval('#lista li:not(.vacio)', (x) => x.length);
   for (let j = 0; j < k; j++) {
     await pag.$$eval('#lista li:not(.vacio)', (x, j) => x[j].click(), j);
@@ -235,6 +251,11 @@ async function recorrerIdioma(idioma) {
   revisados[idioma] += lienzo.length;
   console.log(`  ${idioma.toUpperCase()} vista previa (lienzo): ${lienzo.length} textos, ${anotar(idioma, 'vista previa (lienzo)', lienzo.map((t) => ({texto: t, sitio: 'overlay'})))} en el otro idioma`);
   ctx.__proyecto = await pag.evaluate(() => JSON.parse(JSON.stringify(window.eeProyecto())));
+  // Exportar sin servidor de render: el aviso de error y la ventana de exportación.
+  await pag.evaluate(() => document.getElementById('b-exportar')?.click());
+  await pag.waitForTimeout(4000);
+  await leer('exportar (sin servidor)', '#aviso, #modal');
+  await pag.evaluate(() => { for (const id of ['modal', 'trabajos']) { const m = document.getElementById(id); if (m) m.hidden = true; } });
   const mensajes = await pag.evaluate(() => { document.getElementById('b-nuevo')?.click(); return new Promise((r) => setTimeout(() => r(window.eeMensajes), 1500)); });
   anotar(idioma, 'confirm/alert', mensajes.map((m) => ({texto: m, sitio: 'diálogo'})));
   await ctx.close();
@@ -278,8 +299,9 @@ try {
     console.log(`\n── ${idioma.toUpperCase()}: ${m.size} textos en el otro idioma ──`);
     for (const [t, {firma, sitios}] of m) { total++; console.log(`«${t}» [${firma}] ← ${[...sitios].slice(0, 3).join(' | ')}`); }
   }
+  if (faltas.length) console.log(`\n── La prueba no pudo revisarlo todo ──\n- ${faltas.join('\n- ')}`);
   console.log(`\nRevisados: ${revisados.es} textos en ES, ${revisados.en} en EN; ${total} culpables.`);
-  if (total) fin(1);
+  if (total || faltas.length) fin(1);
   console.log('Idioma total: ningún texto en el otro idioma (ES y EN).');
   fin(0);
 } catch (e) {

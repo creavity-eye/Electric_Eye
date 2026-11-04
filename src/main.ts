@@ -1311,7 +1311,7 @@ function renderInspector() {
 let consultaPersonaje = '';
 /** Tarjeta del personaje en el cabezal (herramienta «Personaje» y pestaña Historia). */
 async function anadirPersonaje(pers: FichaPersonaje) {
-  const {e, aviso} = await tarjetaDe(pers, ajustarFps(t));
+  const {e, aviso} = await tarjetaDe(pers, ajustarFps(t), null, p.opciones.idioma);
   if (e.credito) {
     p.fuente = sumarCredito(p.fuente, e.credito);
     $<HTMLInputElement>('fuente').value = p.fuente;
@@ -2601,7 +2601,8 @@ const progreso = (hecho: number, total: number, fase: string) => {
   if (fase === 'Renderizando' && !inicioFotogramas) inicioFotogramas = ahora;
   const ritmo = inicioFotogramas && hecho >= 3 ? (ahora - inicioFotogramas) / 1000 / hecho : null;
   $('modal-prog').style.width = `${(hecho / total) * 100}%`;
-  $('modal-texto').textContent = (fase === 'Renderizando' ? `${fase} · ${hecho}/${total} fotogramas · ` : `${fase}… · `) +
+  // La fase viene en español de src/exportar.ts: se traduce aquí (el texto entero no está en el diccionario).
+  $('modal-texto').textContent = (fase === 'Renderizando' ? `${tr(fase)} · ${hecho}/${total} ${tr('fotogramas')} · ` : `${tr(fase)}… · `) +
     textoTiempo((ahora - inicioExport) / 1000, ritmo && fase === 'Renderizando' ? ritmo * (total - hecho) : null);
 };
 $('modal-cancelar').addEventListener('click', () => {

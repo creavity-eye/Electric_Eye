@@ -83,6 +83,10 @@ const CONTROL = new RegExp(String.raw`\b(?:cNum|cTexto|cSelect|cCheck|cColor|cRa
 // Opciones de un desplegable: ['valor', 'Rótulo'].
 const OPCION = new RegExp(String.raw`\[\s*'[\w-]*'\s*,\s*((?=['"\x60][A-ZÁÉÍÓÚÑ¿])${CADENA})\s*\]`, 'g');
 
+// Tablas de rótulos: const NOMBRE_TIPO = {pais: 'País', …} (sus valores se pintan en la interfaz).
+const TABLA = /\bconst (?:NOMBRE|NOMBRES|ETIQUETA|ETIQUETAS|TITULO|TITULOS|ROTULO|ROTULOS)\w*\b[^=\n]*=\s*\{([^}]*)\}/g;
+const VALOR_TABLA = /\w+\s*:\s*('(?:\\.|[^'\\\n])*')/g;
+
 /** Valor de una cadena del código: los literales tal cual, cada hueco (${x} o un nombre) como «1». */
 const valor = (cadena) => [...cadena.matchAll(new RegExp(TERMINO, 'g'))].map(([t]) => {
   if (!/^['"`]/.test(t)) return '1';
@@ -104,6 +108,14 @@ export function revisarEstatico() {
         const en = entero !== texto ? entero : texto.split('\n').map((x) => (x.trim() ? traducirAlIngles(x.trim()) : x)).join('\n');
         // En el inglés pueden quedar claves entre comillas («"nombre"») o en «…»: son literales del formato, no español.
         if (en === texto || firmaEspanol(en.replace(/"[^"]*"|«[^»]*»/g, ' '))) faltan.push({texto, sitio: `src/${f}:${codigo.slice(0, m.index).split('\n').length}`});
+      }
+    }
+    for (const t of codigo.matchAll(TABLA)) {
+      for (const v of t[1].matchAll(VALOR_TABLA)) {
+        const texto = valor(v[1]).trim();
+        if (texto && firmaEspanol(texto) && (traducirAlIngles(texto) === texto || firmaEspanol(traducirAlIngles(texto)))) {
+          faltan.push({texto, sitio: `src/${f}:${codigo.slice(0, t.index + v.index).split('\n').length}`});
+        }
       }
     }
   }
