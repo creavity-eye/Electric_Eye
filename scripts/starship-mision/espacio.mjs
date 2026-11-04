@@ -76,8 +76,8 @@ if (modo === 'fotos') {
   rmSync(dir, {recursive: true, force: true});
   mkdirSync(dir, {recursive: true});
   const ts = [];
-  for (let t = 2; t < 35; t += 3) ts.push(t);
-  for (let t = 35.2; t <= 65.6; t += 0.25) ts.push(+t.toFixed(3));
+  for (const t of [4, 20, 33]) ts.push(t);
+  for (let t = 35.2; t <= 65.6; t += 0.5) ts.push(+t.toFixed(3));
   let i = 0;
   for (const t of ts) {
     const d = await foto(t, 960);
@@ -86,7 +86,7 @@ if (modo === 'fotos') {
   }
   mkdirSync('docs/video', {recursive: true});
   const ruta = `docs/video/espacio-acople-${objetivo}-${idioma}.mp4`;
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '8', '-i', join(dir, 'f%04d.png'), '-vf', 'scale=1280:-2',
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '4', '-i', join(dir, 'f%04d.png'), '-vf', 'scale=1280:-2',
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', ruta]);
   rmSync(dir, {recursive: true, force: true});
   console.log(ruta);
