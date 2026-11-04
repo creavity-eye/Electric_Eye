@@ -65,10 +65,10 @@ La medida que manda queda exacta. Las otras dos se comparan con la ficha y **se 
 un grupo interior, una vez por plantilla, `corregirAFicha` en `src/modelos3d.ts`) **solo donde modelo y ficha miden lo
 mismo**:
 
-- **Envergadura de aviones y drones de ala fija** (punta a punta del ala, como la caja del modelo): 21 piezas corregidas
+- **Envergadura de aviones y drones de ala fija** (punta a punta del ala, como la caja del modelo): 22 piezas corregidas
   (JF-17 +12 %, Tejas +8 %, KC-46 +7 %, Su-35 +7 %, J-20 +6 %…).
 - **Manga de buques modernos y mercantes** (en portaaviones y anfibios, la cubierta de vuelo, que es lo que da su ficha):
-  24 piezas (Izumo −14 %, Kaga −14 %, Sa'ar 6 −13 %, Chakri Naruebet −12 %, Canberra −10 %, portaaviones genérico −9 %…).
+  22 piezas (Izumo −14 %, Kaga −14 %, Sa'ar 6 −13 %, Chakri Naruebet −12 %, Canberra −10 %, portaaviones genérico −9 %…).
 
 La tabla completa, antes/después, está en [ESCALA-REAL-INVENTARIO.md](ESCALA-REAL-INVENTARIO.md).
 

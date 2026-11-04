@@ -15,14 +15,14 @@ const unidad = (id, icono, en, rumbo, color = '#2E5C8A') => ({id, tipo: 'pin', n
 // Coordenadas: muelles de la Estación Naval de Norfolk, plataforma OLP-A de Starbase, rue de Rivoli (París) y pista
 // 03L/21R de Nellis (OSM). Rumbos alineados con el muelle, la calle y la pista.
 const ESCENAS = {
-  portaaviones: {centro: [-76.3307, 36.9605], zoom: 15.6, zoom916: 15.2, inclinacion: 50, rumbo: -20,
-    el: [unidad('a', 'ford', [-76.3307, 36.9605], 344), unidad('b', 'f-35', [-76.3297, 36.9592], 344)]},
-  starship: {centro: [-97.1572, 25.9969], zoom: 17.3, zoom916: 16.9, inclinacion: 62, rumbo: 30,
+  portaaviones: {centro: [-76.3268, 36.9639], zoom: 15.6, zoom916: 15.2, inclinacion: 50, rumbo: -20,
+    el: [unidad('a', 'ford', [-76.3263, 36.9644], 86), unidad('b', 'f-35', [-76.3257, 36.9635], 86)]},
+  starship: {centro: [-97.1572, 25.9969], zoom: 16.5, zoom916: 16.1, inclinacion: 58, rumbo: 30,
     el: [unidad('t', 'torre-lanzamiento', [-97.15739, 25.99694], 0), unidad('s', 'starship-completo', [-97.1569, 25.9966], 0)]},
-  tanque: {centro: [2.3376, 48.8607], zoom: 18.6, zoom916: 18.2, inclinacion: 55, rumbo: 30,
-    el: [unidad('m', 'm1-abrams', [2.3376, 48.8607], 300)]},
-  avion: {centro: [-115.0342, 36.2363], zoom: 17.6, zoom916: 17.2, inclinacion: 55, rumbo: 0,
-    el: [unidad('f', 'f-35', [-115.0342, 36.2363], 30)]},
+  tanque: {centro: [2.3376, 48.8629], zoom: 18.4, zoom916: 18.0, inclinacion: 55, rumbo: 25,
+    el: [unidad('m', 'm1-abrams', [2.3376, 48.8629], 295)]},
+  avion: {centro: [-115.0354, 36.2378], zoom: 17.2, zoom916: 16.8, inclinacion: 55, rumbo: 0,
+    el: [unidad('f', 'f-35', [-115.0354, 36.2378], 30)]},
 };
 const proyecto = (e, ancho, alto) => ({version: 1, id: 'escala-escena', nombre: 'Escala real', ancho, alto, fps: 30, duracion: 3, estilo: 'atlas',
   esquema: 2, opciones: {relieve: true, modelos3d: true, ciudades: false, mares: true, idioma: 'es', etiquetasPaises: false, ciudad3d: true, ciudad: true},
