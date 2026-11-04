@@ -65,6 +65,13 @@ export const PROPIOS = [
   /Arc de Triomphe/g, /Charles de Gaulle/g, /Jet d'Eau/g, /Cristo Rei/g, /Juan Carlos/g, /Álvaro de Bazán/g, /Torre (Latinoamericana|Colpatria)/g,
   // Designaciones y nombres del catálogo 3D (Su-35, Al-Khalid, EL/M-2084, «Le Continent»).
   /\bSu-\d+\w*/g, /\bAl[- ](?=[A-Z])/g, /\bEL\/M\b/g, /\bLe (?=[A-Z])/g, /\bLa (?=[A-Z][a-z]+ [A-Z])/g,
+  // Claves y valores de los datos citados como código en las notas de las capas («Properties: nombre, km», «importancia:»,
+  // «ruta = …», «categoria: principal | red (…)»): son nombres de campo, iguales en los dos idiomas.
+  /\b(importancia|nombre|tipo|categoria|minimo|nivel|anio|fin|pais|ruta|km2|dens|pob|osm)\b(?=\s*(?:[:=,|]|\)|\s1–5))/g,
+  /(?<=Properties: )\w+/g, /\((principal|secundaria)\)/g, /(?<=\| )red(?= \()/g, /«principal»/g,
+  // Nombres propios en las notas de las capas temáticas (gasoductos, cables, ARPANET, disputas).
+  /Blue Stream/g, /Southern Cross/g, /\bFLAG\b/g, /Completion Report/g, /David Rumsey Map Collection/g, /NASA POWER Project/g,
+  /Jammu and Kashmir/g, /West of Essequibo/g,
   /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,
   // Etiquetas de idioma («ES · EN») y rutas de archivos del repo.
   /\b(ES|EN)\b/g, /(?<![\p{L}])[XYZ](?![\p{L}])/gu, /\b(public|docs|scripts|src|servidor)\/\S*/g,
@@ -109,5 +116,19 @@ export const firmaEspanol = (t) => {
   const x = limpiarPropios(t);
   return x.match(FIRMA_ES)?.[0] ?? tildeEspanola(x);
 };
+// Códigos ISO-3 de país («ARE», «USA»): no son palabras.
+const ISO = new Set();
+try { for (const {properties: p} of JSON.parse(readFileSync('public/data/paises-etiquetas.geojson', 'utf8')).features) if (p.iso) ISO.add(p.iso); } catch { /* */ }
+const sinIso = (t) => t.replace(/\b[A-Z]{3}\b/g, (x) => (ISO.has(x) ? ' ' : x));
+// Fuentes de las capas temáticas (public/data/tematicas/catalogo.json): títulos de conjuntos de datos, nombres propios
+// en su idioma original («Historical GIS of U.S. Railroads»). En español se citan así; se quitan antes de mirar.
+const FUENTES_ES = [];
+try {
+  for (const c of JSON.parse(readFileSync('public/data/tematicas/catalogo.json', 'utf8'))) for (const k of ['fuente', 'licencia']) if (c[k]) FUENTES_ES.push(c[k]);
+} catch { /* */ }
+FUENTES_ES.sort((a, b) => b.length - a.length);
+// Un crédito citado literalmente entre comillas con © («© ESA WorldCover project 2021 / …») va tal cual lo pide la fuente.
+const CITA = /«©[^»]*»/g;
+
 /** ¿Lleva inglés un texto que debería estar en español? */
-export const firmaIngles = (t) => limpiarPropios(t).match(FIRMA_EN)?.[0] ?? null;
+export const firmaIngles = (t) => sinIso(limpiarPropios(FUENTES_ES.reduce((s, f) => s.split(f).join(' '), String(t))).replace(CITA, ' ')).match(FIRMA_EN)?.[0] ?? null;

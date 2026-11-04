@@ -9,15 +9,18 @@
 // desplegable, textos de CSS (::before/::after) y los mensajes de confirm/alert. Además, una revisión estática: cada
 // confirm/alert del código pasa por el traductor, y cada texto fijo de la interfaz en español tiene su inglés.
 // Firmas de cada idioma y nombres propios: scripts/firmas-idioma.mjs. Falla con la lista exacta de textos y su sitio.
-// Uso: node scripts/prueba-idioma-total.mjs [puerto]   (necesita `npm run build`; URL=http://… usa un servidor ya abierto)
+// Uso: node --experimental-strip-types --no-warnings scripts/prueba-idioma-total.mjs [puerto]   (necesita `npm run build`; URL=http://… usa un servidor ya abierto)
 import {spawn} from 'node:child_process';
-import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {existsSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {firmaEspanol, firmaIngles} from './firmas-idioma.mjs';
+import {revisarEstatico} from './idioma-estatico.mjs';
 
 const PUERTO = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 5796);
 const URL_BASE = process.env.URL ?? `http://127.0.0.1:${PUERTO}`;
 const SOLO = process.env.SOLO_IDIOMA; // 'es' | 'en' para repetir uno
+// CAPTURAS=1: guarda una captura de cada pestaña y del editor con elementos en docs/img/idioma-<es|en>-<vista>.jpg.
+const CAPTURAS = Boolean(process.env.CAPTURAS);
 const servidor = process.env.URL ? null
   : spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 let nav = null;
@@ -48,7 +51,7 @@ const RECOGER = () => {
       while ((n = w.nextNode())) {
         const p = n.parentElement;
         const v = n.nodeValue.trim();
-        if (!v || !p || p.closest('script,style,textarea,[data-propio]') || !visible(p)) continue;
+        if (!v || !p || p.closest('script,style,textarea') || !visible(p)) continue;
         out.push({texto: v, sitio: sitio(p)});
       }
       for (const e of [raiz, ...raiz.querySelectorAll('*')]) {
@@ -69,7 +72,8 @@ const RECOGER = () => {
         }
       }
     }
-    // Nombres propios marcados por quien los pinta (data-propio): se quitan de cualquier texto donde salgan.
+    // Nombres propios marcados por quien los pinta (data-propio="Teatro Colón"): se quitan de cualquier texto donde salgan
+    // (el resto del texto se revisa igual: «(main battle tank)» tras «Al-Khalid»).
     const propios = [...new Set([...document.querySelectorAll('[data-propio]')].map((e) => e.dataset.propio || e.textContent.trim()).filter(Boolean))];
     return {textos: out, propios};
   };
@@ -158,11 +162,13 @@ async function recorrerIdioma(idioma) {
     await pag.click(`[data-vista=${v}]`);
     await pag.waitForTimeout(v === 'editor' ? 4000 : 2500);
     await leer(`pestaña ${v}`);
+    if (CAPTURAS) await pag.screenshot({path: `docs/img/idioma-${idioma}-${v}.jpg`, type: 'jpeg', quality: 70});
   }
   // ── Editor: menús, diálogos y avisos ──
   await pag.click('#b-mas').catch(() => {});
   await pag.waitForTimeout(400);
   await leer('menú «⋯ Más»', '#menu-mas');
+  if (CAPTURAS) await pag.screenshot({path: `docs/img/idioma-${idioma}-menu-mas.jpg`, type: 'jpeg', quality: 70});
   await pag.evaluate(() => { const m = document.getElementById('menu-mas'); if (m) m.hidden = true; });
   // Idioma del vídeo = idioma de la prueba (lo que el usuario elige; que siga a la interfaz lo cubre prueba-capas-datos).
   await pag.evaluate((i) => { const s = document.getElementById('idioma-video'); if (s && s.value !== i) { s.value = i; s.dispatchEvent(new Event('change')); } }, idioma);
@@ -196,10 +202,10 @@ async function recorrerIdioma(idioma) {
       await herramienta(nombre);
       await clicMapa(fx, fy);
       if (await pag.evaluate((t) => window.eeProyecto().elementos.some((e) => e.tipo === t), tipo)) return;
-      await pag.waitForTimeout(1500);
+      await pag.waitForTimeout(2500);
     }
   };
-  await conPais(T('País', 'Country'), 'pais', [[0.5, 0.5], [0.55, 0.45], [0.6, 0.4], [0.45, 0.4], [0.7, 0.35]]);
+  await conPais(T('País', 'Country'), 'pais', [[0.5, 0.5], [0.55, 0.45], [0.6, 0.4], [0.45, 0.4], [0.7, 0.35], [0.5, 0.5], [0.4, 0.45]]);
   await conPais(T('Frente', 'Front'), 'territorio', [[0.58, 0.48], [0.62, 0.42], [0.66, 0.38], [0.52, 0.38], [0.75, 0.33]]);
   await herramienta(T('Ficha', 'Token')); await clicMapa(0.45, 0.45);
   await herramienta(T('Pieza 3D', '3D piece')); await clicMapa(0.47, 0.55);
@@ -237,6 +243,9 @@ async function recorrerIdioma(idioma) {
     await pag.waitForTimeout(400);
     const tipo = await pag.evaluate(() => document.getElementById('insp-titulo')?.textContent ?? '');
     await leer(`inspector ${j + 1} (${tipo})`, '#panel-inspector');
+    if (CAPTURAS && /Leader|Personaje|Route|Ruta|Front|Frente/.test(tipo)) {
+      await pag.screenshot({path: `docs/img/idioma-${idioma}-editor-${tipo.toLowerCase().replace(/\W+/g, '-')}.jpg`, type: 'jpeg', quality: 70});
+    }
   }
   await leer('lista de elementos y pistas', '#lista, #pistas, .linea, #hud');
   await leer('editor completo', 'body');
@@ -273,7 +282,9 @@ async function fotogramas(idioma, proyecto) {
   // El mapa del render se lee con eeMapaFotograma (lo llama eeFotos tras pintar cada fotograma, si existe).
   await pag.evaluate(() => { window.__mapa = []; window.eeMapaFotograma = (map) => { window.__mapa.push(...window.eeRotulos(map)); }; });
   const tiempos = [0.5, 2, 4, 6].filter((x) => x < proyecto.duracion);
-  await pag.evaluate(([pp, ts]) => window.eeFotos(pp, 960, ts, false), [proyecto, tiempos]);
+  const fotos = await pag.evaluate(([pp, ts]) => window.eeFotos(pp, 960, ts, false), [proyecto, tiempos]);
+  const ultima = fotos?.filter((f) => f?.url).at(-1);
+  if (CAPTURAS && ultima) writeFileSync(`docs/img/idioma-${idioma}-video.jpg`, Buffer.from(ultima.url.split(',')[1], 'base64'));
   const {lienzo, mapa} = await pag.evaluate(() => ({lienzo: [...window.__textos], mapa: window.__mapa}));
   const lista = [...lienzo.map((t) => ({texto: t, sitio: 'fotograma (overlay)'})), ...mapa];
   const unicos = [...new Map(lista.map((x) => [x.texto + x.sitio, x])).values()];
@@ -287,6 +298,10 @@ try {
     if (await fetch(`${URL_BASE}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }
+  // Revisión estática primero (segundos): textos fijos de interfaz sin inglés.
+  const estaticos = revisarEstatico();
+  for (const {texto, sitio} of estaticos) faltas.push(`código sin inglés: ${sitio} «${texto.slice(0, 120)}»`);
+  console.log(`Revisión estática: ${estaticos.length} textos fijos de interfaz sin inglés`);
   nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
   for (const idioma of SOLO ? [SOLO] : ['en', 'es']) {
     const proyecto = await recorrerIdioma(idioma);

@@ -761,10 +761,14 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
       if (!texto) xs.sort((a, b) => (a.origen ?? '').localeCompare(b.origen ?? '') || nombrePieza(a).localeCompare(nombrePieza(b), idiomaActual()));
       for (const x of xs) {
         const ciudad = enIngles() ? x.ciudad_en ?? x.ciudad : x.ciudad;
-        og.append(el('option', {value: x.clave, selected: x.clave === actual,
+        const op = el('option', {value: x.clave, selected: x.clave === actual,
           textContent: `${nombrePieza(x)}${x.origen && x.familia === 'militar' ? ` — ${x.origen}` : ciudad ? ` — ${ciudad}` : ''}`,
           title: enIngles() ? `${x.nombre_en ?? x.nombre}${x.origen ? ` — ${x.origen}` : ''}${ciudad ? ` — ${ciudad}` : ''}. ${x.descripcion_en ?? ''}`
-            : `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`}));
+            : `${x.nombre}${x.origen ? ` — ${x.origen}` : ''}${x.ciudad ? ` — ${x.ciudad}` : ''}`});
+        // Designación o nombre propio de la pieza («Dark Eagle», «Bank of China Tower»): igual en los dos idiomas; lo
+        // que va entre paréntesis (el tipo) sí se traduce (prueba-idioma-total lo revisa sin el nombre propio).
+        op.dataset.propio = nombrePieza(x).replace(/ \([^)]*\)$/, '');
+        og.append(op);
       }
       lista.append(og);
     }
@@ -1551,8 +1555,15 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
   const filtro = () => (e.filtro ??= {});
   const lista = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
   const controles: HTMLElement[] = [
-    el('p', {className: 'ayuda', textContent: c ? `${c.nombre} · ${c.fuente} · ${c.licencia}${c.notas ? ` — ${c.notas}` : ''}`
-      : `La capa "${e.capa}" no está en el catálogo.`}),
+    // Ficha de la capa en el idioma de la interfaz (el catálogo trae nombre, fuente, licencia y notas en los dos).
+    (() => {
+      const en = enIngles();
+      const x = (k: 'nombre' | 'fuente' | 'licencia' | 'notas') => (en ? c?.[`${k}_en` as keyof EntradaCatalogo] as string | undefined : undefined) ?? c?.[k] ?? '';
+      const ficha = el('p', {className: 'ayuda', textContent: c ? `${x('nombre')} · ${x('fuente')} · ${x('licencia')}${x('notas') ? ` — ${x('notas')}` : ''}`
+        : en ? `The layer "${e.capa}" is not in the catalogue.` : `La capa "${e.capa}" no está en el catálogo.`});
+      ficha.setAttribute('data-no-traducir', '');
+      return ficha;
+    })(),
     cColor('Color', colorDeCapa(e, forma), (s) => (e.color = s)),
     cRango('Opacidad', e.opacidad, (n) => (e.opacidad = n), 0, 1, 0.05),
     fila(
