@@ -158,6 +158,10 @@ export const DICCIONARIO: Record<string, string> = {
   'Estilo': 'Style',
   'Ajustes del estilo': 'Style settings',
   'Capa histórica': 'Historical layer',
+  'Capas de datos': 'Data layers', 'Capas de datos ↑': 'Data layers ↑',
+  'Un clic las pone en el mapa y en la línea de tiempo. O pídelo al chat: «añade los ferrocarriles de 1900».':
+    'One click puts them on the map and in the timeline. Or ask the chat: “add the railways in 1900”.',
+  'Fronteras y nombres de otra época. Trenes, cables y rutas con año:': 'Borders and names of another era. Railways, cables and routes by year:',
   'Importar estilo…': 'Import style…',
   'Herramientas': 'Tools',
   'Elementos': 'Elements',

@@ -36,7 +36,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "pob = POP_MAX (aglomeración). Ordenadas de mayor a menor. categoria: capital, capital-regional, ciudad.",
-    "notas_en": "pob = POP_MAX (urban agglomeration). Sorted from largest to smallest. categoria: capital, regional capital, city."
+    "notas_en": "pob = POP_MAX (urban agglomeration). Sorted from largest to smallest. categoria: capital, regional capital, city.",
+    "fuente_en": "Natural Earth 10m populated places"
   },
   {
     "id": "areas-urbanas",
@@ -53,7 +54,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "Huella urbana derivada de MODIS; km2 = superficie de la mancha.",
-    "notas_en": "Urban footprint derived from MODIS; km2 = area of the built-up patch."
+    "notas_en": "Urban footprint derived from MODIS; km2 = area of the built-up patch.",
+    "fuente_en": "Natural Earth 10m urban areas (MODIS 2002-2003)"
   },
   {
     "id": "densidad",
@@ -70,7 +72,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
     "notas": "Celdas de 0,4° con ≥1000 hab. pob = habitantes de la celda; dens = hab/km². Atribución: «GHS-POP R2023A, European Commission JRC».",
-    "notas_en": "Cells of 0.4° with ≥1,000 inhabitants. pob = inhabitants of the cell; dens = inhabitants/km². Attribution: «GHS-POP R2023A, European Commission JRC»."
+    "notas_en": "Cells of 0.4° with ≥1,000 inhabitants. pob = inhabitants of the cell; dens = inhabitants/km². Attribution: «GHS-POP R2023A, European Commission JRC».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "densidad-zonas",
@@ -88,7 +91,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/4326/30asec/2025/GHS_POP_E2025_GLOBE_R2023A_4326_30ss_V1_0.tif",
     "notas": "Polígonos anidados: ≥25, ≥100 y ≥300 hab/km² (nivel). Pintar de menor a mayor. Rejilla de 0,2° suavizada (≈ gaussiano de 0,4°) para contornos limpios.",
-    "notas_en": "Nested polygons: ≥25, ≥100 and ≥300 inhabitants/km² (nivel). Paint from lowest to highest. 0.2° grid smoothed (≈ 0.4° Gaussian) for clean contours."
+    "notas_en": "Nested polygons: ≥25, ≥100 and ≥300 inhabitants/km² (nivel). Paint from lowest to highest. 0.2° grid smoothed (≈ 0.4° Gaussian) for clean contours.",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "rutas-maritimas",
@@ -125,7 +129,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "importancia = 9 − scalerank (6 = grandes puertos mundiales). No trae tonelaje.",
-    "notas_en": "importancia = 9 − scalerank (6 = major world ports). No tonnage data."
+    "notas_en": "importancia = 9 − scalerank (6 = major world ports). No tonnage data.",
+    "fuente_en": "Natural Earth 10m ports"
   },
   {
     "id": "cultivos",
@@ -143,7 +148,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
     "notas": "Zonas donde el cultivo supera el 35 % (agricola) y el 65 % (intensivo) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
-    "notas_en": "Areas where cropland exceeds 35 % (agricultural) and 65 % (intensive) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas_en": "Areas where cropland exceeds 35 % (agricultural) and 65 % (intensive) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "bosques",
@@ -161,7 +167,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
     "notas": "Zonas donde la cubierta arbórea (incl. manglar) supera el 40 % (bosque) y el 70 % (bosque-denso) de la tierra. Polígonos anidados. Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
-    "notas_en": "Areas where tree cover (incl. mangrove) exceeds 40 % (forest) and 70 % (dense forest) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas_en": "Areas where tree cover (incl. mangrove) exceeds 40 % (forest) and 70 % (dense forest) of the land. Nested polygons. Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "manglares",
@@ -178,7 +185,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://esa-worldcover.org/",
     "notas": "Costas donde el manglar cubre más del 10 % de la tierra de la celda (0,1°). Crédito: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
-    "notas_en": "Coasts where mangrove covers more than 10 % of the land in the cell (0.1°). Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»."
+    "notas_en": "Coasts where mangrove covers more than 10 % of the land in the cell (0.1°). Credit: «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "regiones-fisicas",
@@ -196,7 +204,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "Contornos aproximados de rotulación (no límites científicos). Incluye la cuenca del Amazonas y del Congo, Sahara, Gobi, Tíbet…",
-    "notas_en": "Approximate labelling outlines (not scientific boundaries). Includes the Amazon and Congo basins, the Sahara, the Gobi, Tibet…"
+    "notas_en": "Approximate labelling outlines (not scientific boundaries). Includes the Amazon and Congo basins, the Sahara, the Gobi, Tibet…",
+    "fuente_en": "Natural Earth 10m geography regions"
   },
   {
     "id": "temperatura",
@@ -214,7 +223,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://power.larc.nasa.gov/",
     "notas": "Polígonos anidados: temperatura media anual a 2 m ≥ minimo (°C): −99 (todo), −20, −10, 0, 5, 10, 15, 20, 25. Pintar de menor a mayor. Incluye el océano. Crédito: «NASA POWER Project».",
-    "notas_en": "Nested polygons: mean annual temperature at 2 m ≥ minimo (°C): −99 (all), −20, −10, 0, 5, 10, 15, 20, 25. Paint from lowest to highest. Includes the ocean. Credit: «NASA POWER Project»."
+    "notas_en": "Nested polygons: mean annual temperature at 2 m ≥ minimo (°C): −99 (all), −20, −10, 0, 5, 10, 15, 20, 25. Paint from lowest to highest. Includes the ocean. Credit: «NASA POWER Project».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "precipitacion",
@@ -232,7 +242,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://power.larc.nasa.gov/",
     "notas": "Polígonos anidados: lluvia anual ≥ minimo (mm): 0 (todo), 250, 500, 1000, 2000, 3000. <250 mm = desértico. Incluye el océano. Crédito: «NASA POWER Project».",
-    "notas_en": "Nested polygons: annual rainfall ≥ minimo (mm): 0 (all), 250, 500, 1000, 2000, 3000. <250 mm = desert. Includes the ocean. Credit: «NASA POWER Project»."
+    "notas_en": "Nested polygons: annual rainfall ≥ minimo (mm): 0 (all), 250, 500, 1000, 2000, 3000. <250 mm = desert. Includes the ocean. Credit: «NASA POWER Project».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "carreteras",
@@ -250,7 +261,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "Autopistas y vías rápidas (principal) y carreteras secundarias de rango ≤7 (secundaria). ruta = nº de la vía si existe.",
-    "notas_en": "Motorways and expressways (principal) and secondary roads of rank ≤7 (secundaria). ruta = road number if any."
+    "notas_en": "Motorways and expressways (principal) and secondary roads of rank ≤7 (secundaria). ruta = road number if any.",
+    "fuente_en": "Natural Earth 10m roads"
   },
   {
     "id": "ferrocarriles",
@@ -268,7 +280,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "principal: categoría 1 de Natural Earth y las troncales de categoría 2 (scalerank ≤ 6); secundaria: el resto de la categoría 2. Se omiten ramales menores. Tramos contiguos unidos.",
-    "notas_en": "principal: Natural Earth category 1 and category 2 trunk lines (scalerank ≤ 6); secundaria: the rest of category 2. Minor branches omitted. Contiguous sections joined."
+    "notas_en": "principal: Natural Earth category 1 and category 2 trunk lines (scalerank ≤ 6); secundaria: the rest of category 2. Minor branches omitted. Contiguous sections joined.",
+    "fuente_en": "Natural Earth 10m railroads"
   },
   {
     "id": "aeropuertos",
@@ -287,7 +300,8 @@
     "licencia_en": "Public domain",
     "url": "https://github.com/nvkelso/natural-earth-vector",
     "notas": "categoria: mayor, mayor-militar, mediano, mediano-militar, militar, puerto-espacial.",
-    "notas_en": "categoria: major, major military, mid-sized, mid-sized military, military, spaceport."
+    "notas_en": "categoria: major, major military, mid-sized, mid-sized military, military, spaceport.",
+    "fuente_en": "Natural Earth 10m airports"
   },
   {
     "id": "cables-submarinos",
@@ -325,7 +339,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
     "notas": "categoria: principal (37: los que traen nombre en la propia fuente, ≥ 800 km) | red (1159: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0».",
-    "notas_en": "categoria: principal (37: those named in the source itself, ≥ 800 km) | red (1159: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate (a straight line across a sea, e.g. Blue Stream across the Black Sea) and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Nord Stream 1 and 2 are in the data although the pipes have been damaged since September 2022; do not say «operational» without another source. Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0»."
+    "notas_en": "categoria: principal (37: those named in the source itself, ≥ 800 km) | red (1159: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate (a straight line across a sea, e.g. Blue Stream across the Black Sea) and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Nord Stream 1 and 2 are in the data although the pipes have been damaged since September 2022; do not say «operational» without another source. Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "oleoductos",
@@ -344,7 +359,8 @@
     "licencia": "CC BY 4.0",
     "url": "https://github.com/GlobalEnergyMonitor/goit-ggit-pipeline-routes",
     "notas": "categoria: principal (21: los que traen nombre en la propia fuente, ≥ 800 km) | red (594: el resto ≥ 150 km; por defecto se pinta solo «principal»). Propiedades: nombre (solo cuando el propio trazado lo trae, de GEM u OpenStreetMap; no se deduce ninguno), proyecto (ID de GEM, P####), km (longitud medida sobre el trazado), importancia 1–5 por longitud. OJO: el repositorio trae solo la geometría, NO el estado ni la capacidad: incluye tramos operativos, en construcción, propuestos o cancelados. Algunos trazados son aproximados (una recta por un mar, p. ej. Blue Stream por el mar Negro) y varios llevan geometría de OpenStreetMap (ODbL, © colaboradores de OpenStreetMap). Nord Stream 1 y 2 están en el trazado aunque su tubería está dañada desde septiembre de 2022; no se dice «operativo» sin otra fuente. Crédito: «Oleoductos y gasoductos: Global Energy Monitor, CC BY 4.0».",
-    "notas_en": "categoria: principal (21: those named in the source itself, ≥ 800 km) | red (594: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0»."
+    "notas_en": "categoria: principal (21: those named in the source itself, ≥ 800 km) | red (594: the rest ≥ 150 km; by default only «principal» is painted). Properties: nombre (only when the route itself carries it, from GEM or OpenStreetMap; none is inferred), proyecto (GEM ID, P####), km (length measured along the route), importancia 1–5 by length. NOTE: the repository has geometry only, NOT status or capacity: it includes operating, under construction, proposed or cancelled sections. Some routes are approximate and several use OpenStreetMap geometry (ODbL, © OpenStreetMap contributors). Credit: «Oil and gas pipelines: Global Energy Monitor, CC BY 4.0».",
+    "licencia_en": "CC BY 4.0"
   },
   {
     "id": "estrechos",
@@ -383,7 +399,8 @@
     "licencia": "CC0 (Wikidata)",
     "url": "https://www.wikidata.org/wiki/Q245016",
     "notas": "1806 bases con ≥ 3 páginas de Wikipedia, sin fecha de cierre. categoria: aerea | naval | misiles | terrestre | general (Wikidata solo dice «base militar»). Propiedades: nombre, pais (ISO-3 donde está), operador (ISO-3 del país que la opera, SOLO si Wikidata declara P137; con varios, el primero distinto del anfitrión), operadores, operador_nombre, extranjera (1 si el operador no es el país donde está), desde (año de inicio si consta), enlaces, wikidata (QID) y url (ficha de Wikidata, que cita sus fuentes). INCERTIDUMBRE: es una selección por relevancia, NO un censo; 899 bases no traen operador en Wikidata y van sin bandera; las coordenadas son las de Wikidata (centro aproximado de la instalación, a veces de un cuartel o una pista); el estado «en servicio» solo significa que Wikidata no la da por cerrada. Crédito: «Bases militares: Wikidata (CC0)».",
-    "notas_en": "1,806 bases with ≥ 3 Wikipedia pages and no closing date. categoria: air | naval | missile | land | general (Wikidata only says «military base»). Properties: nombre, pais (ISO-3 where it is), operador (ISO-3 of the operating country, ONLY if Wikidata states P137), operadores, operador_nombre, extranjera (1 if the operator is not the host country), desde (start year if known), enlaces, wikidata (QID) and url. UNCERTAINTY: a selection by relevance, NOT a census; 899 bases have no operator in Wikidata and carry no flag; coordinates are Wikidata's (approximate centre of the installation); «in service» only means Wikidata does not list it as closed. Credit: «Military bases: Wikidata (CC0)»."
+    "notas_en": "1,806 bases with ≥ 3 Wikipedia pages and no closing date. categoria: air | naval | missile | land | general (Wikidata only says «military base»). Properties: nombre, pais (ISO-3 where it is), operador (ISO-3 of the operating country, ONLY if Wikidata states P137), operadores, operador_nombre, extranjera (1 if the operator is not the host country), desde (start year if known), enlaces, wikidata (QID) and url. UNCERTAINTY: a selection by relevance, NOT a census; 899 bases have no operator in Wikidata and carry no flag; coordinates are Wikidata's (approximate centre of the installation); «in service» only means Wikidata does not list it as closed. Credit: «Military bases: Wikidata (CC0)».",
+    "licencia_en": "CC0 (Wikidata)"
   },
   {
     "id": "disputados",

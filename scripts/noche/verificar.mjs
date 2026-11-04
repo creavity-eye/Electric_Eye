@@ -104,6 +104,10 @@ const pasos = [
   ['Ferrocarriles 1800–2000: datos, año y ES/EN', 'node', ['scripts/prueba-ferro-1800-2000.mjs', String(PUERTO_BASE + 14)]],
   // Internet 1850–2026 (mismo patrón): telégrafo, ARPANET y fibra con año común, retiradas (`fin`), huecos y ES/EN.
   ['Internet 1850–2026: datos, año y ES/EN', 'node', ['scripts/prueba-internet-1850-2026.mjs', String(PUERTO_BASE + 28)]],
+  // «Capas de datos» (barra izquierda): pedidos del chat ES/EN, MCP anadir_capas_de_datos y, con clics reales, buscar
+  // «railways» → «+ Add» → 12 capas en 1900 con leyenda, sección visible sin desplazar a 1280/1440/1920, «Untitled» en
+  // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
+  ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
