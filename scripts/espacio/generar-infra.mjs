@@ -149,7 +149,35 @@ export const generarInfra = (ll2) => {
   };
 };
 
+/**
+ * Silueta del mundo para el mapa del panel (SVG equirectangular, viewBox 0 0 360 150: de 90° N a 60° S): Natural Earth
+ * 1:50m (public/data/paises-50m.geojson, dominio público), simplificada a una rejilla de 0,5°.
+ */
+export const generarMundo = () => {
+  const g = JSON.parse(readFileSync(join(RAIZ, 'public', 'data', 'paises-50m.geojson'), 'utf8'));
+  const partes = [];
+  const anillo = (r) => {
+    const pts = [];
+    for (const [lon, lat] of r) {
+      const x = Math.round((lon + 180) * 2) / 2;
+      const y = Math.round((90 - Math.max(-60, lat)) * 2) / 2;
+      const u = pts[pts.length - 1];
+      if (!u || u[0] !== x || u[1] !== y) pts.push([x, y]);
+    }
+    if (pts.length < 5) return;
+    partes.push(`M${pts.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join('L')}Z`);
+  };
+  for (const f of g.features) {
+    const geo = f.geometry;
+    if (!geo) continue;
+    const polis = geo.type === 'Polygon' ? [geo.coordinates] : geo.type === 'MultiPolygon' ? geo.coordinates : [];
+    for (const poli of polis) anillo(poli[0]);
+  }
+  return {aviso: 'Generado por scripts/espacio/generar-infra.mjs.', fuente: 'Natural Earth 1:50m (dominio público)', viewBox: '0 0 360 150', d: partes.join('')};
+};
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  writeFileSync(join(dirname(SALIDA), 'mundo.json'), JSON.stringify(generarMundo()));
   const ll2 = process.argv.includes('--actualizar') ? await actualizar() : JSON.parse(readFileSync(INSTANTANEA, 'utf8'));
   const datos = generarInfra(ll2);
   mkdirSync(dirname(SALIDA), {recursive: true});

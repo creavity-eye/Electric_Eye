@@ -756,6 +756,13 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     pintarCentro();
   };
 
+  // Otra pestaña pide un objeto concreto (Cosmódromos → «Ver en Objetos»): antes de montar, es el inicial.
+  document.addEventListener('ee-objeto', (e) => {
+    const clave = String((e as CustomEvent).detail ?? '');
+    if (!clave) return;
+    if (!montado) sel = clave;
+    else elegirObjeto(clave);
+  });
   document.addEventListener('ee-vista', (e) => {
     if ((e as CustomEvent).detail === 'anatomia' && !montado) {
       montado = true;
