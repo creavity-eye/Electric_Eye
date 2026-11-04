@@ -162,3 +162,4 @@ if (fallos.length) {
   process.exit(1);
 }
 console.log('Infraestructura espacial: TODO BIEN');
+process.exit(0); // servidor/mcp.mjs deja abierta la entrada estándar del MCP
