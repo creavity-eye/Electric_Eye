@@ -32,6 +32,12 @@ const pasos = [
   // Indicador «Guardando en: …»: su franja no se cruza con nada en Escenarios, Historia y Editor (1280 y 1920).
   ['Indicador de salidas: no tapa nada', 'node', ['scripts/prueba-indicador-salidas.mjs', String(PUERTO_BASE + 13000)]],
   ['Sintaxis del chat', 'node', ['--check', 'servidor/chat.mjs']],
+  // Ningún plano de más de 2 niveles de zoom (director, seguimiento, galería) y misión de Starship sin español en un vídeo
+  // EN (src/planos-zoom.ts; caso Starship desde Necoclí, 03-11).
+  ['Planos ≤ 2 niveles de zoom y Starship en inglés', 'node', ['scripts/prueba-planos-zoom.mjs']],
+  // Starship desde cualquier sitio: rumbo real (Starbase, Cabo Cañaveral, Tokio, Necoclí, Madrid interior), «sitio
+  // hipotético» en la fuente, textos EN y placa de telemetría que no tapa la pieza ni la línea de fuentes.
+  ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.

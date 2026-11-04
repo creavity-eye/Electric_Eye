@@ -20,6 +20,7 @@ import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
 import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
+import {partirPlanosAmplios} from './planos-zoom';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
 import {planExportacion, zonaSeguraDe, ZONAS_SEGURAS} from './formatos';
 import {fijarAtajoChat, iniciarChat, verPestaña} from './chat';
@@ -2227,6 +2228,52 @@ const avisoPlanos = () => planosAmplios(p, anchoMarco()).map((x) =>
   `Plano ${x.plano} (${fmt(x.desde)}–${fmt(Math.min(p.duracion, x.hasta))}) va de zoom ${x.zMin.toFixed(1)} a ${x.zMax.toFixed(1)}: ` +
   'más de 2 niveles en un solo plano y el relieve del final sale borroso. Pon un corte (keyframe con «Corte») donde se acerca.').join('\n');
 
+/**
+ * Proyecto que genera el sistema (chat, MCP, plantillas, galería): los planos de más de 2 niveles de zoom se parten solos
+ * con un corte (src/planos-zoom.ts). El usuario nunca ve el aviso por algo que no hizo él.
+ */
+const arreglarPlanos = (np: Proyecto) => {
+  const hechos = partirPlanosAmplios(np, anchoMarco());
+  if (hechos.length) console.info('[planos] cortes automáticos por zoom:', hechos);
+  return np;
+};
+
+/**
+ * Diálogo propio (no el confirm del navegador) para un proyecto hecho a mano con planos de más de 2 niveles de zoom:
+ * «Arreglar automáticamente» añade los cortes, «Exportar así» sigue sin tocar nada, «Cancelar» vuelve al editor.
+ */
+const dialogoPlanosAmplios = (amplios: ReturnType<typeof planosAmplios>) => new Promise<'arreglar' | 'seguir' | 'cancelar'>((ok) => {
+  const en = enIngles();
+  const d = document.createElement('dialog');
+  d.className = 'dlg-planos';
+  d.setAttribute('aria-labelledby', 'dlg-planos-titulo');
+  const lista = amplios.map((x) => en
+    ? `Shot ${x.plano} (${fmt(x.desde)}–${fmt(Math.min(p.duracion, x.hasta))}): zoom ${x.zMin.toFixed(1)} → ${x.zMax.toFixed(1)}`
+    : `Plano ${x.plano} (${fmt(x.desde)}–${fmt(Math.min(p.duracion, x.hasta))}): zoom ${x.zMin.toFixed(1)} → ${x.zMax.toFixed(1)}`);
+  d.innerHTML = `<h2 id="dlg-planos-titulo"></h2><p class="dlg-texto"></p><ul></ul><p class="dlg-nota"></p><div class="botones"></div>`;
+  d.querySelector('h2')!.textContent = en ? 'The end of some shots would look blurry' : 'El final de algunos planos saldría borroso';
+  d.querySelector('.dlg-texto')!.textContent = en
+    ? 'Within one shot the camera zooms in more than 2 levels, and the terrain detail is set by the widest moment of the shot.'
+    : 'Dentro de un mismo plano la cámara se acerca más de 2 niveles, y el detalle del relieve se fija con el momento más abierto del plano.';
+  for (const l of lista) d.querySelector('ul')!.append(Object.assign(document.createElement('li'), {textContent: l}));
+  d.querySelector('.dlg-nota')!.textContent = en
+    ? 'Fix automatically adds a cut where the camera moves in. The movement stays the same; only the detail is refreshed at the cut.'
+    : '«Arreglar automáticamente» añade un corte donde se acerca. El movimiento no cambia; solo se renueva el detalle en el corte.';
+  const cerrar = (r: 'arreglar' | 'seguir' | 'cancelar') => { d.close(); d.remove(); ok(r); };
+  const b = (txt: string, r: 'arreglar' | 'seguir' | 'cancelar', clase = '') => {
+    const x = Object.assign(document.createElement('button'), {textContent: txt, type: 'button'});
+    if (clase) x.className = clase;
+    x.addEventListener('click', () => cerrar(r));
+    return x;
+  };
+  const arreglar = b(en ? 'Fix automatically: add cut' : 'Arreglar automáticamente: añadir corte', 'arreglar', 'primario');
+  d.querySelector('.botones')!.append(arreglar, b(en ? 'Export as is' : 'Exportar así', 'seguir'), b(en ? 'Cancel' : 'Cancelar', 'cancelar'));
+  d.addEventListener('cancel', (ev) => { ev.preventDefault(); cerrar('cancelar'); });
+  document.body.append(d);
+  d.showModal();
+  arreglar.focus();
+});
+
 // ── Keyframes ─────────────────────────────────────────────────────────────────────
 const vistaActualCamara = () => {
   const v = vistaActual();
@@ -2758,8 +2805,17 @@ $('b-exportar').addEventListener('click', async () => {
   if (reproduciendo) alternarPlay();
   await estiloCargando;
   // Lo normal: render en segundo plano (navegador oculto). Se puede seguir trabajando o cerrar la pestaña.
-  const aviso = avisoPlanos();
-  if (aviso && !confirm(`${aviso.split('\n').map((x) => tr(x)).join('\n')}\n\n${tr('¿Exportar igualmente?')}`)) return;
+  const amplios = planosAmplios(p, anchoMarco());
+  if (amplios.length) {
+    const r = await dialogoPlanosAmplios(amplios);
+    if (r === 'cancelar') return;
+    if (r === 'arreglar') {
+      let n = 0;
+      cambio(() => { n = partirPlanosAmplios(p, anchoMarco()).length; }, true);
+      avisar(enIngles() ? `${n} cut${n === 1 ? '' : 's'} added: every shot now stays within 2 zoom levels.`
+        : `${n} ${n === 1 ? 'corte añadido' : 'cortes añadidos'}: ningún plano pasa ya de 2 niveles de zoom.`);
+    }
+  }
   const estimado = await estimarVideo(p);
   if (!confirmarDuracion(estimado)) return;
   try {
@@ -2897,7 +2953,7 @@ confirmar();
 const galeria = iniciarGaleria({abrir: (np, momento) => {
   // cargarProyecto conserva el cabezal (acotado a la duración): fijarlo antes deja la vista en ese segundo.
   if (momento != null) t = momento;
-  cargarProyecto(np);
+  cargarProyecto(arreglarPlanos(np));
 }, avisar});
 // Pestaña Historia (src/historia.ts): solo interfaz; cada botón llama a la función del editor que ya hacía eso.
 iniciarHistoria({
@@ -2911,7 +2967,7 @@ iniciarHistoria({
   abrirProyecto: (datos, momento) => {
     // Con el cabezal en un segundo donde se ve la batalla (despliegue), no en el 0 (título aún sin entrar, mapa vacío).
     if (momento != null) t = momento;
-    cargarProyecto(normalizar(datos));
+    cargarProyecto(arreglarPlanos(normalizar(datos)));
     galeria.mostrar('editor');
   },
   anadirPersonaje,
@@ -2937,7 +2993,7 @@ iniciarAnatomia({abrirProyecto: (datos) => {
 iniciarCadenas({
   abrirProyecto: (datos, momento) => {
     if (momento != null) t = momento;
-    cargarProyecto(normalizar(datos));
+    cargarProyecto(arreglarPlanos(normalizar(datos)));
     galeria.mostrar('editor');
   },
   pedirAlChat: (texto) => {
@@ -2999,7 +3055,7 @@ iniciarPuente(async (accion, d) => {
       }
       // El chat cambió de ciudad (herramienta ciudad()): el selector del editor la enseña.
       ciudadPedida = (d.ciudad as {id?: string; modo?: ModoCiudad} | undefined) ?? null;
-      cargarProyecto(np);
+      cargarProyecto(arreglarPlanos(np));
       await estiloCargando;
       await asegurarRecursos();
       return {elementos: p.elementos.length, keyframes: p.camara.length};
@@ -3039,6 +3095,8 @@ iniciarPuente(async (accion, d) => {
           const otro = titulo && titulo !== p.nombre;
           return {...actual, fase: 'renderizando', ...(otro ? {encargado_este: false, aviso: `Ya se está renderizando «${titulo}»: este proyecto no se ha encargado. Espera a que termine (esperar_render) y vuelve a exportar, o cancela aquel.`} : {})};
         }
+        // El revisor del chat lo arregla solo: ningún plano de más de 2 niveles de zoom llega al render.
+        if (planosAmplios(p, anchoMarco()).length) cambio(() => { arreglarPlanos(p); }, true);
         const job = await encargarVideo(structuredClone(p), anchoMarco(), vistaActualCamara(), Boolean(d.borrador));
         seguirVideo(job.id, avisar);
         return {...job, fase: 'renderizando', nota: `Render en segundo plano (tardará ${job.estimado?.texto ?? '?'}, ${job.estimado?.base ?? ''}): el usuario puede cerrar o cambiar de pestaña.` +

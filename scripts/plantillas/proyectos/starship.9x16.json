@@ -63,15 +63,16 @@
     -97.157,
     25.997
    ],
-   "zoom": 8.75,
-   "rumbo": 10.13,
-   "inclinacion": 55,
-   "curva": "suave",
+   "zoom": 12.3,
+   "rumbo": -20,
+   "inclinacion": 45,
+   "curva": "lineal",
    "vuelo": false,
    "plano": "plano_general",
    "corte": true,
    "ritmo": true,
-   "id": "2e59fd2d"
+   "id": "2e59fd2d",
+   "seguir": "starship"
   },
   {
    "t": 4.99,
@@ -79,12 +80,13 @@
     -97.157,
     25.997
    ],
-   "zoom": 8.899,
-   "rumbo": 10.13,
-   "inclinacion": 55,
-   "curva": "suave",
+   "zoom": 12.35,
+   "rumbo": -15.02,
+   "inclinacion": 45,
+   "curva": "lineal",
    "vuelo": false,
-   "id": "422565a6"
+   "id": "422565a6",
+   "seguir": "starship"
   },
   {
    "t": 5,

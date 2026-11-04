@@ -18,7 +18,8 @@ import {z} from 'zod';
 import {desfaseOptico, esFormatoReel, fueraDeZona, puntosDe, reencuadrar} from './reencuadre.mjs';
 import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS_CINE} from './planos-cine.mjs';
 import {plantillaReel} from './plantilla-reel.mjs';
-import {proyectoEnIngles} from './textos-en.mjs';
+import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
+import {destinoGC, elegirRumbo} from './rumbo-lanzamiento.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -472,8 +473,15 @@ const conLectura = (e, r, ctx) => {
     `${+(LECTURA[q.tipo].max + 0.4).toFixed(1)} s con fundidos); para otra duración pon "hasta".`);
   return r;
 };
-export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) =>
-  conLectura(e, await completarSinLectura(e, ctx), ctx);
+export const completar = async (e, ctx = {p: {camara: [], estilo: 'atlas'}, avisos: [], creditos: [], notas: []}) => {
+  const r = conLectura(e, await completarSinLectura(e, ctx), ctx);
+  // Proyecto en inglés: el nombre que pone el conector por defecto («Título», «Ruta»…) también (todo texto en el idioma
+  // del vídeo; Starship desde Necoclí, 03-11).
+  if (ctx.p?.opciones?.idioma === 'en' && e.nombre == null) {
+    for (const x of Array.isArray(r) ? r : [r]) if (typeof x?.nombre === 'string') x.nombre = textoEnIngles(x.nombre);
+  }
+  return r;
+};
 const completarSinLectura = async (e, ctx) => {
   const base = {id: randomUUID().slice(0, 8), desde: e.desde ?? 0, hasta: e.hasta ?? null, oculto: false, ...(e.cruza === true ? {cruza: true} : {}),
     // Cualquier elemento (ficha, pin, pieza, diana, ruta…) puede declarar a qué bando de la leyenda pertenece.
@@ -765,11 +773,38 @@ const completarSinLectura = async (e, ctx) => {
       if (!MODOS.includes(modo)) throw new Error(`Modo de ataque desconocido: ${e.modo}. Usa ${MODOS.join(', ')}.`);
       const punto = (v, nombre) => (Array.isArray(v) ? v : v ? resolverLugar(v).centro : nombre);
       const destino = punto(e.destino ?? e.hasta_lugar ?? e.blanco ?? e.en ?? e.lugar, null);
-      const origen = punto(e.origen ?? e.desde_lugar ?? e.plataforma, modo === 'impacto' ? destino : null);
+      const crudoOrigen = e.origen ?? e.desde_lugar ?? e.plataforma;
+      let origen;
+      try {
+        origen = punto(crudoOrigen, modo === 'impacto' ? destino : null);
+      } catch (err) {
+        // Un lanzamiento puede salir de cualquier pueblo (Necoclí no está en el índice local): OpenStreetMap lo encuentra.
+        if (modo !== 'lanzamiento' || typeof crudoOrigen !== 'string') throw err;
+        origen = await geocodificar(crudoOrigen);
+        if (!origen) throw err;
+        ctx.notas?.push(`«${crudoOrigen}» geocodificado con OpenStreetMap (Nominatim): ${origen.join(', ')}.`);
+      }
       if (!destino && modo !== 'lanzamiento') throw new Error('Un ataque necesita "destino" (blanco: [lon, lat] o lugar).');
       if (!origen) throw new Error('Un ataque necesita "origen" (desde dónde sale: [lon, lat] o lugar).');
-      // Lanzamiento: el destino solo da el rumbo de salida; por defecto, el de los vuelos desde Starbase (~97°).
-      const dest = destino ?? [origen[0] + 1, origen[1] - 0.12];
+      // Lanzamiento desde cualquier sitio: el destino solo da el rumbo de salida. Sin destino (o con "rumbo" o
+      // "inclinacion"), el rumbo lo elige servidor/rumbo-lanzamiento.mjs con lógica real (este, inclinación pedida, sobre
+      // el mar o lo menos poblado); sitio real (Starbase, Cabo Cañaveral) o hipotético, con aviso si es interior.
+      let sitio = null;
+      if (modo === 'lanzamiento' && (!destino || e.rumbo != null || e.inclinacion != null)) {
+        const r = e.rumbo != null && Number.isFinite(Number(e.rumbo)) ? {rumbo: Number(e.rumbo), real: null, hipotetico: true, interior: false, notas: [], notas_en: []}
+          : elegirRumbo(origen, {enTierra: (x, y) => Boolean(enTierra(x, y)), ciudades: ciudadesConPoblacion(), inclinacion: e.inclinacion ?? null});
+        const en = ctx.p?.opciones?.idioma === 'en';
+        sitio = {rumbo: r.rumbo, real: r.real?.id ?? null, hipotetico: !r.real, ...(r.interior ? {interior: true} : {})};
+        ctx.notas?.push(...(en ? r.notas_en : r.notas), en
+          ? `Ascent heading ${r.rumbo}° from ${r.real ? r.real.nombre : 'a hypothetical site'}${r.real ? '' : ' (say «hypothetical site» in the source line)'}.`
+          : `Rumbo de ascenso ${r.rumbo}° desde ${r.real ? r.real.nombre : 'un sitio hipotético'}${r.real ? '' : ' (pon «sitio hipotético» en la fuente)'}.`);
+        if (r.interior) ctx.avisos?.push(en ? r.notas_en[r.notas_en.length - 1] : r.notas[r.notas.length - 1]);
+      } else if (modo === 'lanzamiento') {
+        const r = elegirRumbo(origen);
+        sitio = {real: r.real?.id ?? null, hipotetico: !r.real};
+      }
+      const dest = sitio?.rumbo != null ? destinoGC(origen, sitio.rumbo, 150).map((x) => Math.round(x * 1e5) / 1e5)
+        : destino ?? [origen[0] + 1, origen[1] - 0.12];
       const kmLon = 111.32 * Math.cos((origen[1] * Math.PI) / 180);
       const km = Math.hypot((dest[0] - origen[0]) * kmLon, (dest[1] - origen[1]) * 111.32);
       // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s). La misión
@@ -784,8 +819,9 @@ const completarSinLectura = async (e, ctx) => {
       }
       const sistema = limpiar(String(e.sistema ?? 'cupula')).replace(/[^a-z]/g, '');
       if (urbano && modo === 'cupula' && !['cupula', 'patriot'].includes(sistema)) throw new Error('sistema: cupula (Cúpula de Hierro) o patriot (Patriot PAC-3).');
-      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? 'Misión Starship' : `Ataque (${modo})`), modo, origen, destino: dest,
+      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? (ctx.p.opciones?.idioma === 'en' ? 'Starship mission' : 'Misión Starship') : `Ataque (${modo})`), modo, origen, destino: dest,
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
+        ...(sitio ? {sitio} : {}),
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
         ...(Array.isArray(e.paso) ? {paso: e.paso.map((q) => punto(q))} : {}),
         ...(e.defensa ? {defensa: punto(e.defensa)} : {}),
@@ -938,11 +974,15 @@ const elemento = z.object({
   'hacia donde sopla, 70 por defecto; radio: m de la explosión, 28 por defecto). Con modo cupula + ciudad es una salva de ' +
   'cantidad cohetes contra una batería (defensa) con varias intercepciones casi simultáneas y estelas cruzadas, y sistema ' +
   '"cupula" (Cúpula de Hierro, por defecto) o "patriot" (Patriot PAC-3); uno de cada cinco cae sobre la ciudad. ' +
-  'lanzamiento (misión de Starship completa, o ataque con modo lanzamiento): modelo "starship", origen (plataforma; Starbase ' +
-  '[-97.157, 25.997]), destino opcional (sólo el rumbo de salida; por defecto ~97°, el de los vuelos de prueba), desde, ' +
+  'lanzamiento (misión de Starship completa, o ataque con modo lanzamiento): modelo "starship", origen (plataforma: cualquier ' +
+  'lugar por nombre o [lon, lat]; Starbase [-97.157, 25.997] y Cabo Cañaveral LC-39A [-80.604, 28.608] son reales, el resto ' +
+  '«sitio hipotético» en la fuente), sin destino: el rumbo de ascenso lo elige el conector (este, sobre el mar o lo menos ' +
+  'poblado; en un sitio interior avisa); o rumbo (°) o inclinacion (° de la órbita) si los pide el usuario; desde, ' +
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
+  'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 45°), nunca solo ' +
+  'en un plano de mapa de 100 km donde se ve como un palito. ' +
   'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
   'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
   'Textos (texto, titulo, pin con etiqueta, cifra): sin "hasta" duran lo que tardan en leerse según su tipo (rótulo, ' +
@@ -1314,6 +1354,26 @@ const dentro = (x, y, anillo) => {
   return d;
 };
 const enTierra = (x, y) => tierra().find((t) => x >= t.caja[0] && x <= t.caja[2] && y >= t.caja[1] && y <= t.caja[3] && dentro(x, y, t.anillo));
+const geocodificados = new Map();
+/** Lugar por nombre en OpenStreetMap (Nominatim, 1 petición, 6 s): [lon, lat] o null. Solo lo que el índice local no tiene. */
+const geocodificar = async (q) => {
+  if (geocodificados.has(q)) return geocodificados.get(q);
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
+      {headers: {'User-Agent': 'ElectricEye/1.0 (editor local de mapas; david@macrowise.co)'}, signal: AbortSignal.timeout(6000)});
+    const j = r.ok ? await r.json() : [];
+    const c = j[0] ? [Math.round(Number(j[0].lon) * 1e5) / 1e5, Math.round(Number(j[0].lat) * 1e5) / 1e5] : null;
+    geocodificados.set(q, c);
+    return c;
+  } catch {
+    return null;
+  }
+};
+let ciudadesPob = null;
+/** Ciudades de Natural Earth con población: [[lon, lat, población]…] (rumbo de lanzamiento, servidor/rumbo-lanzamiento.mjs). */
+const ciudadesConPoblacion = () => (ciudadesPob ??= leer('ciudades.geojson').features
+  .filter((f) => f.geometry?.type === 'Point' && Number(f.properties?.pob) > 0)
+  .map((f) => [...f.geometry.coordinates, Number(f.properties.pob)]));
 
 // Capitales de Natural Earth por ISO-3 (para colocar la ficha de un líder). Las ciudades traen el país por su nombre
 // en inglés; si no casa, se busca en qué país cae el punto. Con varias capitales (Sudáfrica, Bolivia), la más poblada:
@@ -3052,6 +3112,22 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
           // Una cámara de seguimiento a la nave durante el reingreso también lo enseña.
           (k.seguir === 'starship' && k.t >= (e.desde ?? 0) + planMision(e.fases).en.reingreso - 3))) {
         fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
+      }
+      // Sitio que no es una plataforma real: la fuente lo dice (los datos del vehículo son reales; el sitio, no).
+      if (e.modo === 'lanzamiento' && e.sitio?.hipotetico && !/hipot[eé]tic|hypothetical/i.test(p.fuente ?? '')) {
+        fallos.push(`${n}: sale de un sitio que no es una plataforma real de Starship: añade «sitio hipotético» a la línea de fuente (configurar_estilo({fuente})).`);
+      }
+      // El cohete es el protagonista: el despegue va en primer plano (cámara de seguimiento o zoom ≥ 11 sobre la
+      // plataforma). En un plano de mapa de 100 km el cohete de 121 m (×35) es un palito gris (Starship desde Necoclí, 03-11).
+      if (e.modo === 'lanzamiento' && Array.isArray(e.origen)) {
+        const tDesp = (e.desde ?? 0) + planMision(e.fases).en.despegue + 1;
+        const plano = planosDe(p.camara ?? []).find((pl, i, a) => pl[0].t <= tDesp && (a[i + 1]?.[0].t ?? Infinity) > tDesp);
+        const cerca = plano && (plano[0].seguir === 'starship' || plano.some((k) => !k.seguir && k.zoom >= 11 &&
+          Math.hypot(k.centro[0] - e.origen[0], k.centro[1] - e.origen[1]) < 0.05));
+        if (p.camara?.length && !cerca) {
+          fallos.push(`${n}: el cohete es el protagonista y en el despegue (segundo ${Math.round(tDesp * 10) / 10}) se ve de lejos, como un palito: pon ` +
+            'ese plano en primer plano con planos_de_camara seguir_vehiculo (objetivo "starship", zoom 12–12,5, inclinación 45°).');
+        }
       }
       if (Number.isFinite(p.duracion) && fin > p.duracion) {
         fallos.push(`${n}: el ataque termina en ${fin.toFixed(1)} s y la pieza dura ${p.duracion} s: no se ve llegar (adelanta "desde" o acorta "duracion").`);

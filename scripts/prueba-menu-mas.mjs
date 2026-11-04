@@ -91,6 +91,11 @@ try {
     // Demo
     let s = await pulsar(IDS.demo);
     await pag.waitForFunction(() => window.eeProyecto().elementos.length > 0, null, {timeout: 30000, polling: 200}).catch(() => {});
+    // Con la CPU cargada (puerta completa) el clic en «Demo» puede perderse: un reintento, igual que haría una persona.
+    if (!(await pag.evaluate(() => window.eeProyecto().elementos.length > 0))) {
+      s = await pulsar(IDS.demo);
+      await pag.waitForFunction(() => window.eeProyecto().elementos.length > 0, null, {timeout: 45000, polling: 200}).catch(() => {});
+    }
     let p = await P(); anotar('Demo', s, p.n > 0, `${p.n} elementos, «${p.nombre}»`);
     const nombreDemo = p.nombre;
     // Cargar la demo deja el editor ocupado (mapa, teselas) hasta 15 s con la CPU cargada: el clic siguiente se atiende

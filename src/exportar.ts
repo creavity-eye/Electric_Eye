@@ -48,42 +48,8 @@ const conGpu = () => {
 /** Relieve nítido: teselas de 128 px (dos datos de elevación por px CSS en su nivel), igual en el editor y en el vídeo. */
 const TESELA_RELIEVE = 128;
 
-/** Zoom mínimo y máximo de la cámara entre dos segundos, muestreado (los vuelos y la deriva salen de las tomas). */
-const rangoZoom = (p: Proyecto, desde: number, hasta: number, anchoCss: number): [number, number] => {
-  let zMin = Infinity;
-  let zMax = -Infinity;
-  const pasos = Math.max(1, Math.ceil((hasta - desde) / 0.1));
-  for (let i = 0; i <= pasos; i++) {
-    const v = vistaEn(p.camara, desde + (i * (hasta - desde)) / pasos, anchoCss, p.elementos);
-    if (!v) continue;
-    // Con la cámara de seguimiento, el del suelo (que es lo que se tesela), no el del vehículo.
-    const z = zoomSuelo(v);
-    zMin = Math.min(zMin, z);
-    zMax = Math.max(zMax, z);
-  }
-  return [zMin, zMax];
-};
-
-/** Tramos de tiempo de cada plano: del corte (0 en el primero) hasta justo antes del siguiente corte o el final. */
-const tramosDePlanos = (p: Proyecto): [number, number][] => {
-  const planos = planosDe(p.camara);
-  const cortes = planos.slice(1).map((pl) => pl[0].t);
-  return planos.map((pl, i) => {
-    const desde = i === 0 ? Math.min(0, pl[0].t) : pl[0].t;
-    return [desde, Math.max(desde, i < cortes.length ? cortes[i] - 1e-3 : p.duracion)];
-  });
-};
-
-/**
- * Planos que abarcan más de 2 niveles de zoom. El relieve nítido se fija por plano con el zoom más abierto del plano
- * (fijarNivelDeDetalle): si dentro del mismo plano la cámara se acerca más de dos niveles, el final sale borroso
- * (costa-rango.png frente a costa-fijo.png en la auditoría). La solución es partir el plano con un corte.
- */
-export const planosAmplios = (p: Proyecto, anchoCss: number) =>
-  tramosDePlanos(p).map(([desde, hasta], i) => {
-    const [zMin, zMax] = rangoZoom(p, desde, hasta, anchoCss);
-    return {plano: i + 1, desde, hasta, zMin, zMax};
-  }).filter((x) => x.zMax - x.zMin > 2);
+import {rangoZoom, tramosDePlanos} from './planos-zoom';
+export {planosAmplios} from './planos-zoom';
 
 /**
  * Nivel de detalle fijo. Relieve, costas y terrazas del mar son teselas: al cruzar la cámara un zoom entero cambian

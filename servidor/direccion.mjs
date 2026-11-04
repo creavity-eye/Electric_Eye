@@ -427,8 +427,47 @@ export const montarPlanos = (planos, ctx, {previo = null, inicio = 0} = {}) => {
     notas.push(`Cortes con rumbo/zoom puestos solos (CaspianReport cambia 15–45° y ±0,5–1,5 en cada corte): ` +
       `${automaticos.join('; ')}. Dalos tú en el plano si quieres otros.`);
   }
-  const kfs = grupos.flat();
+  const kfs = partirZoomAmplio(grupos.flat(), notas);
   return {kfs, notas, exentos, fin: kfs.length ? Math.max(...kfs.map((k) => k.t)) : inicio};
+};
+
+/**
+ * Planos de más de 2 niveles de zoom: el relieve nítido se fija con el zoom más abierto del plano y el final saldría
+ * borroso (src/exportar.ts). Se parten con un corte donde la cámara se acerca (la vista de ese instante, interpolada),
+ * como pedía el aviso del editor que el usuario veía al exportar (Starship desde Necoclí, 03-11). Con margen (1,7) para
+ * la deriva que sigue a la última toma. Las tomas de seguimiento las parte el editor con el zoom del suelo
+ * (src/planos-zoom.ts), que depende de la altitud del vehículo. Devuelve las tomas (las mismas, más los cortes).
+ */
+export const LIMITE_NIVELES_PLANO = 1.7;
+export const partirZoomAmplio = (kfs, notas = []) => {
+  let todas = [...kfs].sort((a, b) => a.t - b.t);
+  for (let vuelta = 0; vuelta < 40; vuelta++) {
+    let nuevo = null;
+    for (const pl of planosDe(todas)) {
+      if (pl[0].seguir) continue;
+      let lo = pl[0].zoom;
+      let hi = pl[0].zoom;
+      for (let i = 1; i < pl.length && !nuevo; i++) {
+        const [a, b] = [pl[i - 1], pl[i]];
+        if (Math.max(hi, b.zoom) - Math.min(lo, b.zoom) <= LIMITE_NIVELES_PLANO || b.vuelo) {
+          lo = Math.min(lo, b.zoom);
+          hi = Math.max(hi, b.zoom);
+          continue;
+        }
+        const zObj = b.zoom > a.zoom ? lo + LIMITE_NIVELES_PLANO : hi - LIMITE_NIVELES_PLANO;
+        const tc = Math.max(pl[0].t + 0.6, a.t + ((zObj - a.zoom) / (b.zoom - a.zoom)) * (b.t - a.t));
+        if (tc > b.t - 0.3) continue;
+        nuevo = {...entre(a, b, tc), corte: true};
+        delete nuevo.plano;
+        notas.push(`Plano de ${r2(pl[0].t)} s: iba de zoom ${r2(lo)} a ${r2(b.zoom)} (más de 2 niveles, el final saldría borroso); ` +
+          `corte en ${nuevo.t} s donde se acerca.`);
+      }
+      if (nuevo) break;
+    }
+    if (!nuevo) break;
+    todas = [...todas, nuevo].sort((a, b) => a.t - b.t);
+  }
+  return todas;
 };
 
 /** Las tomas en planos (una toma con corte empieza un plano nuevo), en el orden del tiempo. */
