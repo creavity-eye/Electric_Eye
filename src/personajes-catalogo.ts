@@ -2,7 +2,7 @@
 // scripts/personajes/catalogo.mjs desde Wikidata y Wikimedia Commons) y la tarjeta que se añade al elegir uno. La misma
 // búsqueda y los mismos datos de tarjeta que el conector (servidor/personajes.mjs).
 
-import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
+import {buscarPersonajes, datosTarjeta, datosTarjetaEn, nombreEnIngles, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
 import type {ElemPersonaje, LonLat, Proyecto} from './proyecto';
 
 /** Nombre inglés por Q-id y por nombre español (tarjetas antiguas sin personaEn y el crédito «Foto de …» de la fuente). */
@@ -62,10 +62,12 @@ const comoDataUrl = async (url: string) => {
  * Tarjeta de un personaje del catálogo, anclada a la capital de su país (o a `en`). Sin retrato libre (o si la foto no
  * se descarga), silueta: `aviso` lo explica.
  */
-export const tarjetaDe = async (p: FichaPersonaje, desde: number, en?: LonLat | null):
+export const tarjetaDe = async (p: FichaPersonaje, desde: number, en?: LonLat | null, idioma: 'es' | 'en' = 'es'):
   Promise<{e: Omit<ElemPersonaje, 'id'>; aviso: string | null}> => {
   const c = await cargarPersonajes();
-  const d = datosTarjeta(p);
+  // En un vídeo en inglés, cargo, años y crédito se guardan ya en inglés (lo que enseña el inspector y lo que entra en la
+  // línea de fuente); el overlay los pinta igual (cargoEnIngles de un cargo inglés lo deja como está).
+  const d = idioma === 'en' ? datosTarjetaEn(p) : datosTarjeta(p);
   let imagen: string | undefined;
   let aviso: string | null = null;
   const url = urlRetrato(p, 500);
