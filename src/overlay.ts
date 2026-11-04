@@ -1,4 +1,5 @@
 import {pintarEsquema} from './esquema';
+import {pintarEspacio} from './espacio/escena';
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
@@ -503,6 +504,9 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
+
+  // Viaje al espacio (src/espacio/escena.ts): sale del mapa con un fundido y lo tapa entero; títulos y fuente van encima.
+  pintarEspacio(ctx, w, h, p, t);
 
   // Esquema sin mapa (cadenas de valor, src/esquema.ts): tapa el mapa entero; títulos y fuente van encima.
   for (const e of p.elementos) {
