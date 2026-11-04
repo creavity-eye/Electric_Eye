@@ -111,8 +111,9 @@ try {
     const lz = p.elementos.find((e) => e.modo === 'lanzamiento');
     if (!lz || lz.vehiculo !== 'ariane-6' || Math.abs(lz.origen[0] - -52.78684) > 1e-3) mal(`${idioma}: «Simular» no abrió el Ariane 6 desde ELA-4 (${JSON.stringify(lz?.vehiculo)})`);
     if (p.opciones?.idioma !== idioma) mal(`${idioma}: el lanzamiento se abrió en ${p.opciones?.idioma}`);
+    await pag.waitForFunction(() => window.mm?.map?.loaded?.() && !/Cargando|Loading/.test(document.body.innerText.slice(0, 20000).match(/(Cargando el atlas|Loading the atlas)/)?.[0] ?? ''), null, {timeout: 90000}).catch(() => {});
     await pag.evaluate(() => window.mm?.irA(3.2));
-    await pag.waitForTimeout(6000);
+    await pag.waitForTimeout(12000);
     await pag.screenshot({path: `${DIR}/lanzamiento-ariane6-16x9-${idioma}.png`});
     // Ver en Objetos
     await pag.click('#pestanas [data-vista=cosmodromos]');
