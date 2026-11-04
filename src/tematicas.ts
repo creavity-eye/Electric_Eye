@@ -1030,8 +1030,9 @@ const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo
   if (forma === 'flujos') {
     const base = e.color ? aclarar(color, 0.18) : '#F4EBDD';
     const cats = new Set(datosListos.get(c.id)?.features.map((f) => String(f.properties?.[c.campos?.categoria ?? ''] ?? '')));
-    const filas: FilaLeyenda[] = [{tipo: 'flujo', color: base, texto: cats.size > 1 ? 'Ruta principal' : titulo, ancho: 4.2}];
-    if (cats.size > 1) filas.push({tipo: 'flujo', color: base, texto: 'Ruta secundaria', ancho: 1.6});
+    const filas: FilaLeyenda[] = [{tipo: 'flujo', color: base, texto: cats.size > 1 ? (p?.opciones?.idioma === 'en' ? 'Main route' : 'Ruta principal') : titulo, ancho: 4.2}];
+    // En el idioma del vídeo (prueba-idioma-total: salía «RUTA PRINCIPAL» en un vídeo en inglés).
+    if (cats.size > 1) filas.push({tipo: 'flujo', color: base, texto: p?.opciones?.idioma === 'en' ? 'Secondary route' : 'Ruta secundaria', ancho: 1.6});
     return {titulo: cats.size > 1 ? titulo : '', filas};
   }
   if (esBases(c)) {

@@ -9,8 +9,8 @@ import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
-// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 25;
+// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total.)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 32;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -60,6 +60,10 @@ const pasos = [
   ['Interfaz en inglés: barra y menú sin español', 'node', ['scripts/prueba-idioma.mjs', String(PUERTO_BASE + 7)]],
   // Datos en inglés (encargo F, parte 3): catálogo 3D, capas, escenarios y mensajes de revisar_proyecto.
   ['Datos y mensajes del servidor en inglés', 'node', ['scripts/prueba-mensajes-en.mjs']],
+  // Red de seguridad del idioma (todas las opciones): con la interfaz y el vídeo en EN, ningún texto visible en español, y
+  // al revés: 7 pestañas, menús, diálogos, confirmaciones, un elemento de cada tipo con su inspector, vista previa y
+  // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~20 min).
+  ['Idioma total: ES y EN sin el otro idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31)]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],

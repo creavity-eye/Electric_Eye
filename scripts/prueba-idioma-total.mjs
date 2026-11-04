@@ -163,6 +163,19 @@ async function recorrerIdioma(idioma) {
     await pag.waitForTimeout(v === 'editor' ? 4000 : 2500);
     await leer(`pestaña ${v}`);
     if (CAPTURAS) await pag.screenshot({path: `docs/img/idioma-${idioma}-${v}.jpg`, type: 'jpeg', quality: 70});
+    // Ficha de un escenario de la galería (detalle con datos, idiomas, avisos y botones).
+    if (v === 'escenarios') {
+      await pag.click('.gal-tarjeta').catch(() => {});
+      await pag.waitForTimeout(1200);
+      await leer('ficha de un escenario', '.gal-detalle');
+      await pag.keyboard.press('Escape');
+    }
+    // Objetos: abrir el primero (panel de la pieza, controles y ficha).
+    if (v === 'anatomia') {
+      await pag.click('.od-item').catch(() => {});
+      await pag.waitForTimeout(3000);
+      await leer('objeto abierto', 'body');
+    }
   }
   // ── Editor: menús, diálogos y avisos ──
   await pag.click('#b-mas').catch(() => {});

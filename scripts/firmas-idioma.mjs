@@ -67,9 +67,10 @@ export const PROPIOS = [
   /\bSu-\d+\w*/g, /\bAl[- ](?=[A-Z])/g, /\bEL\/M\b/g, /\bLe (?=[A-Z])/g, /\bLa (?=[A-Z][a-z]+ [A-Z])/g,
   // Claves y valores de los datos citados como código en las notas de las capas («Properties: nombre, km», «importancia:»,
   // «ruta = …», «categoria: principal | red (…)»): son nombres de campo, iguales en los dos idiomas.
-  /\b(importancia|nombre|tipo|categoria|minimo|nivel|anio|fin|pais|ruta|km2|dens|pob|osm)\b(?=\s*(?:[:=,|]|\)|\s1–5))/g,
+  /\b(importancia|nombre|tipo|categoria|minimo|nivel|anio|fin|pais|ruta|km2|dens|pob|osm|proyecto|desde|operador|operadores|operador_nombre|extranjera|enlaces|nota|fuente_cifra)\b(?=\s*(?:[:=,|(]|\)|\s1–5))/g,
   /(?<=Properties: )\w+/g, /\((principal|secundaria)\)/g, /(?<=\| )red(?= \()/g, /«principal»/g,
   // Nombres propios en las notas de las capas temáticas (gasoductos, cables, ARPANET, disputas).
+  /«[a-z0-9]+(?:-[a-z0-9]+)+»/g, /\b[\w.]+ Is\./g, /Historical Canadian Railroads/g,
   /Blue Stream/g, /Southern Cross/g, /\bFLAG\b/g, /Completion Report/g, /David Rumsey Map Collection/g, /NASA POWER Project/g,
   /Jammu and Kashmir/g, /West of Essequibo/g,
   /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,
