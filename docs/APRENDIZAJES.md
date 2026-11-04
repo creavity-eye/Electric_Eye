@@ -626,3 +626,23 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   ancho; si no cabe, debajo): `globoArriba` en src/overlay.ts. Hojas: docs/img/videojuego-carga-qa*.jpg.
 - El chat no lleva listas escritas a mano de cosas del catálogo: los estilos salen de servidor/catalogo-estilos.mjs
   (prueba-chat-estilos en la puerta). Los textos de la pastilla de render siguen el idioma (prueba-idioma).
+
+## Idioma total: red de seguridad ES/EN (04-11)
+- Síntoma: con la interfaz en inglés seguían saliendo «Sin título», «Tema claro / oscuro», «Título»/«Texto» en los
+  elementos nuevos, la ciudad del desplegable en español, los controles de MapLibre en inglés con la interfaz en español,
+  confirmaciones en español… Cada prueba de idioma miraba una zona; lo demás quedaba sin mirar.
+- Causa: el diccionario de la interfaz solo traduce nodos de texto y atributos del DOM. No llega a: textos de CSS
+  (`::after`), `confirm()`/`alert()`, valores de `<input>`, controles de librerías (MapLibre trae su inglés), datos que
+  se pintan sin pasar por él (buscador, ciudades) ni a lo que el código CREA en el proyecto (nombre y texto de un
+  elemento nuevo: eso es contenido del vídeo y va en el idioma del vídeo).
+- Arreglo general: `scripts/prueba-idioma-total.mjs` (en la puerta) recorre todo con clics reales en ES y en EN, crea un
+  elemento de cada tipo con su herramienta, lee inspector, vista previa y fotogramas del render, y falla con el texto y su
+  sitio. Firmas por idioma en `scripts/firmas-idioma.mjs`: palabras que no existen en el otro idioma y, para las tildes,
+  un léxico (las palabras con tilde que usa la interfaz y los nombres de país/ciudad que cambian en inglés), así
+  «Saint-Étienne» o «Mataró» no saltan y «Ríos» o «México» sí. Los nombres propios que pinta el código llevan
+  `data-propio="…"` y se quitan antes de mirar (el resto del texto se revisa igual).
+- Revisión estática (`scripts/idioma-estatico.mjs`): cada `avisar()`, `confirm()`, `textContent:`, `title:`, rótulo de
+  control (`cNum('…')`) y tabla `NOMBRE_*` con español tiene que tener inglés en `src/i18n.ts`. Así el aviso de un error
+  que ninguna prueba provoca tampoco sale en español. Las plantillas `${…}` se prueban con el singular y la rama vacía.
+- Para traducir un texto dinámico, un patrón en `PATRONES`; dentro de un patrón, `traducirAlIngles` (no `traducirTexto`,
+  que en español devuelve el original y rompe la revisión estática).

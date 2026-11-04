@@ -99,6 +99,49 @@ export const DICCIONARIO: Record<string, string> = {
   '⋯ Más': '⋯ More',
   'Más acciones (las que no caben en la barra)': 'More actions (those that do not fit in the bar)',
   'Sin título': 'Untitled',
+  // Controles de MapLibre (LOCALE_MAPLIBRE, más abajo), con el texto original de MapLibre en inglés.
+  'Mapa': 'Map', 'Arrastra para girar el mapa; clic para volver al norte': 'Drag to rotate map, click to reset north',
+  'Mostrar u ocultar la atribución': 'Toggle attribution', 'Comentarios sobre el mapa': 'Map feedback', 'Pantalla completa': 'Enter fullscreen',
+  'Salir de pantalla completa': 'Exit fullscreen', 'Activar globo': 'Enable globe', 'Desactivar globo': 'Disable globe',
+  'Activar relieve': 'Enable terrain', 'Desactivar relieve': 'Disable terrain', 'Logo de MapLibre': 'MapLibre logo',
+  'Buscar mi ubicación': 'Find my location', 'Ubicación no disponible': 'Location not available',
+  'Ctrl + rueda para hacer zoom en el mapa': 'Use Ctrl + scroll to zoom the map', '⌘ + rueda para hacer zoom en el mapa': 'Use ⌘ + scroll to zoom the map',
+  'Dos dedos para mover el mapa': 'Use two fingers to move the map',
+  'Rutas comerciales': 'Trade routes',
+  'Datos de las ciudades: © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap (necesitan internet). Población: Natural Earth (aglomeración, ±25 %). Las miniaturas se guardan en este navegador la primera vez que abres cada ciudad.':
+    'City data: © OpenStreetMap contributors · OpenMapTiles · OpenFreeMap (internet needed). Population: Natural Earth (urban area, ±25 %). Thumbnails are stored in this browser the first time you open each city.',
+  // Textos que encontró la revisión estática (scripts/idioma-estatico.mjs): ayudas del inspector, Trabajos, versión.
+  'A escala de calle (zoom 15,5–17, ciudad 3D activa): el vuelo es la aproximación final, el impacto se ajusta al edificio más cercano al destino y deja hollín, fuego y humo persistente.':
+    'At street scale (zoom 15.5–17, 3D city on): the flight is the final approach, the impact snaps to the building closest to the target and leaves soot, fire and lingering smoke.',
+  'Fases (despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje) y sus segundos: desde el chat o el JSON («fases»). Por defecto, todas: unos 64 s.':
+    'Phases (despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje: liftoff, max-Q, separation, boostback, orbit, re-entry, splashdown) and their seconds: from the chat or the JSON («fases»). By default, all of them: about 64 s.',
+  'Origen, destino, defensa y apogeo se fijan desde el chat o el JSON del proyecto.': 'Origin, target, defence and apogee are set from the chat or the project JSON.',
+  'La cámara baja del mapa a la pieza a través de un velo de nubes y vuelve al terminar. Las texturas PBR (paneles, rugosidad, suciedad) se ven en este primer plano.':
+    'The camera drops from the map to the piece through a veil of clouds and comes back at the end. The PBR textures (panels, roughness, dirt) show in this close-up.',
+  'Diagrama de flujo a pantalla completa (sin mapa). Ilustraciones: oblea, litografia, grabado, deposicion, implante, corte, encapsulado, prueba, mineral, fabrica, barco, avion, montaje, tienda, cafeto, tostado, taza.':
+    'Full-screen flow diagram (no map). Illustrations (their keys): oblea (wafer), litografia (lithography), grabado (etching), deposicion (deposition), implante (implant), corte (dicing), encapsulado (packaging), prueba (test), mineral (ore), fabrica (factory), barco (ship), avion (plane), montaje (assembly), tienda (shop), cafeto (coffee plant), tostado (roasting), taza (cup).',
+  'No hay catálogo de capas (public/data/tematicas/catalogo.json).': 'There is no layer catalogue (public/data/tematicas/catalogo.json).',
+  'Marca una capa para añadirla desde el tiempo actual (se revela en 2 s). Su fuente y licencia pasan a la línea de fuente del vídeo. Haz clic en la capa en la lista para ajustar color, filtro y estilo.':
+    'Tick a layer to add it from the current time (it reveals over 2 s). Its source and licence go to the video\'s source line. Click the layer in the list to adjust colour, filter and style.',
+  'Letra: la del estilo': 'Font: the style\'s own', 'Cargando…': 'Loading…', 'Aún no hay trabajos guardados.': 'No saved projects yet.',
+  'No pude leer los trabajos (¿está el servidor de Electric Eye en marcha?).': 'I could not read the projects (is the Electric Eye server running?).',
+  'desconocido (el servidor de render no responde)': 'unknown (the render server is not responding)',
+  'Al abrir desde el icono, Electric Eye se actualiza solo desde GitHub.': 'When opened from the icon, Electric Eye updates itself from GitHub.',
+  '(vacía)': '(empty)', 'Cargando mapa': 'Loading map', 'Cerrando archivo': 'Closing file', 'fotogramas': 'frames', 'Pasos (texto; …)': 'Steps (text; …)', 'Ritmo (s por paso)': 'Pace (s per step)',
+  // Tipos de elemento (NOMBRE_TIPO de src/main.ts y nombres por defecto de src/proyecto.ts).
+  'Gráfico': 'Chart', 'Tráfico': 'Traffic', 'Situación': 'Situation', 'Cifra': 'Figure', 'Apagón': 'Blackout',
+  'Capa temática': 'Thematic layer', 'Capa': 'Layer', 'Frente con datos': 'Front line with data', 'Rótulo de fecha': 'Date label',
+  'Leyenda de bandos': 'Sides legend', 'Plano de detalle': 'Close-up',
+  // Planos con nombre (servidor/planos-cine.mjs, PLANOS_CINE).
+  'Plano general': 'Wide shot', 'Plano medio': 'Medium shot', 'Cenital': 'Top-down', 'Órbita': 'Orbit', 'Cambio de foco': 'Rack focus',
+  // Confirmaciones (confirm): no pasan por el DOM, se traducen con t() al llamarlas (prueba-idioma-total).
+  '¿Empezar un proyecto nuevo?': 'Start a new project?',
+  '¿Empezar un proyecto nuevo? El actual está guardado en «Trabajos».': 'Start a new project? The current one is saved in «Projects».',
+  'No pude guardar el proyecto actual en «Trabajos» (¿está abierta la ventana de Electric Eye?).':
+    'I could not save the current project in «Projects» (is the Electric Eye window open?).',
+  'Aceptar: lo descargo como archivo .json y empiezo uno nuevo.': 'OK: I download it as a .json file and start a new one.',
+  'Cancelar: sigo con este.': 'Cancel: I keep working on this one.',
+  '¿Exportar igualmente?': 'Export anyway?',
   // Panel izquierdo
   'Buscar lugar': 'Find a place',
   'País, ciudad, mar…': 'Country, city, sea…',
@@ -110,7 +153,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Ciudad 3D: edificios de OpenStreetMap con su altura y monumentos 3D (a escala de calle, zoom 15)':
     '3D city: OpenStreetMap buildings at their height and 3D landmarks (street scale, zoom 15)',
   'Vuela a una de las 100 ciudades del catálogo y enciende el plano de ciudad (2D) o la ciudad 3D. En «Buscar lugar» vale también «plano de París» o «Tokio en 3D»':
-    'Fly to one of the 100 catalogue cities and turn on the city map (2D) or the 3D city. «Find a place» also accepts «plano de París» or «Tokio en 3D»',
+    'Fly to one of the 100 catalogue cities and turn on the city map (2D) or the 3D city. «Find a place» also accepts «Paris city map» or «Tokyo in 3D»',
   'Ir a una ciudad…': 'Go to a city…',
   'Estilo': 'Style',
   'Ajustes del estilo': 'Style settings',
@@ -288,7 +331,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Chat con Claude': 'Chat with Claude',
   'Plantillas': 'Templates',
   'Plantillas de pedido': 'Request templates',
-  'Idioma del vídeo': 'Video language',
+  'Idioma del vídeo': 'Video language', 'Español': 'Spanish', 'Inglés': 'English',
   'Idioma de los textos del vídeo (independiente del idioma de la interfaz)': 'Language of the video texts (independent of the interface language)',
   'Vídeo: ES': 'Video: ES',
   'Vídeo: EN': 'Video: EN',
@@ -529,11 +572,56 @@ export const DICCIONARIO: Record<string, string> = {
   'Vista previa: tu proyecto no cambia hasta que pulses el botón.': 'Preview: your project does not change until you press the button.',
 };
 
+/**
+ * Textos de los controles de MapLibre (zoom, brújula, «Map» del lienzo): por defecto vienen en inglés; el mapa del
+ * editor se crea con estos en español y el diccionario los pasa al inglés como cualquier otro «title»/«aria-label».
+ */
+export const LOCALE_MAPLIBRE: Record<string, string> = {
+  'Map.Title': 'Mapa', 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar',
+  'NavigationControl.ResetBearing': 'Arrastra para girar el mapa; clic para volver al norte',
+  'AttributionControl.ToggleAttribution': 'Mostrar u ocultar la atribución', 'AttributionControl.MapFeedback': 'Comentarios sobre el mapa',
+  'FullscreenControl.Enter': 'Pantalla completa', 'FullscreenControl.Exit': 'Salir de pantalla completa',
+  'GlobeControl.Enable': 'Activar globo', 'GlobeControl.Disable': 'Desactivar globo',
+  'TerrainControl.Enable': 'Activar relieve', 'TerrainControl.Disable': 'Desactivar relieve',
+  'Marker.Title': 'Marcador', 'Popup.Close': 'Cerrar', 'LogoControl.Title': 'Logo de MapLibre',
+  'GeolocateControl.FindMyLocation': 'Buscar mi ubicación', 'GeolocateControl.LocationNotAvailable': 'Ubicación no disponible',
+  'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + rueda para hacer zoom en el mapa',
+  'CooperativeGesturesHandler.MacHelpText': '⌘ + rueda para hacer zoom en el mapa',
+  'CooperativeGesturesHandler.MobileHelpText': 'Dos dedos para mover el mapa',
+};
+
 /** «500 a. C.» → «500 BC», «100 d. C.» → «AD 100» (años dentro de textos con patrón). */
 const anioEn = (a: string) => a.replace(/(\d+) a\. C\./g, '$1 BC').replace(/(\d+) d\. C\./g, 'AD $1');
 
 /** Textos con cifras o nombres: [patrón en español, cómo se dice en inglés]. */
 const PATRONES: [RegExp, (...m: string[]) => string][] = [
+  // Avisos con datos (revisión estática, scripts/idioma-estatico.mjs).
+  [/^No se pudo descargar el retrato de (.+?) \((.*)\): va con silueta\.$/, (_, n, e) => `Could not download the portrait of ${n} (${e}): it uses a silhouette.`],
+  [/^(.+) no tiene retrato con licencia libre en Wikimedia Commons: va con silueta neutra\.$/, (_, n) => `${n} has no freely licensed portrait on Wikimedia Commons: it uses a neutral silhouette.`],
+  [/^Llevar a su sitio real \((.*)\)$/, (_, c) => `Move to its real location (${c})`],
+  // Plano con nombre aplicado: «Órbita de 2.0 a 6.0 s · notas» (notas de servidor/planos-cine.mjs, generarPlanoCine).
+  [/^(.+?) de ([\d.]+) a ([\d.]+) s((?: · .*)?)$/, (_, n, a, b, notas) => `${traducirAlIngles(n)} from ${a} to ${b} s${notas ? ` · ${traducirAlIngles(notas.slice(3))}` : ''}`],
+  [/^(\w+) en ([\d.]+) s: ([\d.]+) s de plano; en el reel van de 2,5 a 4 s \(§7\.6\)\. Pártelo o acórtalo\.(.*)$/,
+    (_, t, a, d, resto) => `${t} at ${a} s: ${d} s shot; in a reel they last 2.5 to 4 s (§7.6). Split or shorten it.${resto ? ` ${traducirAlIngles(resto.trim())}` : ''}`],
+  [/^(\w+) en ([\d.]+) s: inclinación (\d+)° → (\d+)° \(en el reel, como mucho 55°: §7\.9\)\.(.*)$/,
+    (_, t, a, i, m, resto) => `${t} at ${a} s: tilt ${i}° → ${m}° (in a reel, 55° at most: §7.9).${resto ? ` ${traducirAlIngles(resto.trim())}` : ''}`],
+  [/^(\w+) en ([\d.]+) s: ([\d.,]+) niveles en ([\d.]+) s pasan de 1,5× por segundo \(§7\.3\); lo dejo en ([\d.,]+)\.(.*)$/,
+    (_, t, a, n, d, m, resto) => `${t} at ${a} s: ${n} levels in ${d} s exceed 1.5× per second (§7.3); I set it to ${m}.${resto ? ` ${traducirAlIngles(resto.trim())}` : ''}`],
+  [/^(\w+) en ([\d.]+) s: paneo de ([\d.]+) px\/s → ([\d.,]+) \(pico ≤ 270 px\/s, §7\.4\)\.(.*)$/,
+    (_, t, a, v, m, resto) => `${t} at ${a} s: pan of ${v} px/s → ${m} (peak ≤ 270 px/s, §7.4).${resto ? ` ${traducirAlIngles(resto.trim())}` : ''}`],
+  [/^(\w+) en ([\d.]+) s: giro de ([\d.]+)°\/s → ([\d.,]+) \(pico ≤ ([\d.]+)°\/s\)\.(.*)$/,
+    (_, t, a, v, m, p, resto) => `${t} at ${a} s: turn of ${v}°/s → ${m} (peak ≤ ${p}°/s).${resto ? ` ${traducirAlIngles(resto.trim())}` : ''}`],
+  [/^Vídeo guardado: (.+)$/, (_, r) => `Video saved: ${r}`],
+  [/^(.+) en este ordenador$/, (_, d) => `${d} on this computer`],
+  [/^(\d+) vídeos? encargados?\. Puedes seguir el avance en Renders\.$/, (_, n) => `${n} video${n === '1' ? '' : 's'} ordered. You can follow the progress in Renders.`],
+  [/^(\d+) vídeos? no entr(?:ó|aron) en la cola: (.*)$/, (_, n, e) => `${n} video${n === '1' ? '' : 's'} did not get into the queue: ${e}`],
+  [/^(.+): entra en (.+) y se ve entero en (.+); el cabezal está ahí\.$/, (_, c, a, b) => `${c}: comes in at ${a} and is fully visible at ${b}; the playhead is there.`],
+  [/^Formato (\d+×\d+) · cámara reencuadrada: (\d+) planos? con su foco en cuadro(?:, inclinación ([+-]?\d+)°)?$/,
+    (_, f, n, i) => `Format ${f} · camera reframed: ${n} shot${n === '1' ? '' : 's'} with their focus in frame${i ? `, tilt ${i}°` : ''}`],
+  [/^Vídeo listo \((\w+), ([\d.]+) MB, (\d+) s\)$/, (_, c, m, t) => `Video ready (${c}, ${m} MB, ${t} s)`],
+  [/^Línea de fuente del vídeo: (.*)$/, (_, f) => `Video source line: ${f === '(vacía)' ? '(empty)' : f}`],
+  [/^Claude está exportando (\d+×\d+) · (\d+) fps$/, (_, f, n) => `Claude is exporting ${f} · ${n} fps`],
+  [/^v (.+) · ⚠️ hay versión nueva \((.+)\): cierra la ventana negra y abre el icono$/, (_, a, b) => `v ${a} · ⚠️ new version available (${b}): close the black window and open the icon`],
   [/^Escalonado \((\d+) %\)$/, (_, n) => `Stagger (${n} %)`],
   [/^(⚠ )?Lectura \((.+?), (\d+) palabras?\): mínimo ([\d,]+) s(?:, máximo ([\d,]+) s)?, más ([\d,]+) s de fundidos\. (?:Ahora: ([\d,]+) s\.|El texto (.*)\.)$/,
     (_, av, tipo, n, min, max, fun, ahora, mal) => {
@@ -555,7 +643,7 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^Filtro: categorías(?: \((.+)\))?$/, (_, c) => `Filter: categories${c ? ` (${c})` : ''}`],
   [/^Valor mínimo(?: \((.+)\))?$/, (_, c) => `Minimum value${c ? ` (${c === 'importancia' ? 'importance' : c})` : ''}`],
   [/^(.+?) · ([\d.]+(?: × [\d.]+)* m)(?: · origen (\w+))?(?: · usan: ([^·]+?))?( · pintura del país| · color del bando)?((?: · .*)?)$/,
-    (_, n, m, o, u, pint, resto) => `${traducirTexto(n)} · ${m}${o ? ` · origin ${o}` : ''}${u ? ` · used by: ${u}` : ''}${pint ? (pint.includes('país') ? ' · country paint' : ' · side colour') : ''}${resto ?? ''}`],
+    (_, n, m, o, u, pint, resto) => `${traducirAlIngles(n)} · ${m}${o ? ` · origin ${o}` : ''}${u ? ` · used by: ${u}` : ''}${pint ? (pint.includes('país') ? ' · country paint' : ' · side colour') : ''}${resto ?? ''}`],
   [/^Dirección del avance \((-?\d+)°\)$/, (_, g) => `Direction of advance (${g}°)`],
   [/^Pieza genérica «(.+)»\.$/, (_, x) => `Generic piece «${x}».`],
   [/^⚠ «(.+)» no es ninguna pieza del catálogo 3D: se ve la figura plana\.$/, (_, x) => `⚠ «${x}» is not a piece of the 3D catalogue: the flat figure is shown.`],
@@ -569,7 +657,7 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
     (_, a, b) => `From ${anioEn(a)} to ${b}. Up to 1994: historical-basemaps (GPL-3.0); 2000 to 2026: Natural Earth (public domain) with each year's changes. Between two snapshots the closest one is used. Occupied or disputed land (Crimea, occupied territories of Ukraine, Kosovo) is hatched, not shown as part of another country.`],
   [/^Entidad: (.+) · fronteras de (.+)$/, (_, x, a) => `Entity: ${x} · borders of ${anioEn(a)}`],
   [/^Fronteras de (.+?) \(hay de (.+?) a (.+?); la más cercana\)\. ?(.*)$/,
-    (_, a, b, c, resto) => `Borders of ${anioEn(a)} (available from ${anioEn(b)} to ${anioEn(c)}; the closest one).${resto ? ` ${traducirTexto(resto)}` : ''}`],
+    (_, a, b, c, resto) => `Borders of ${anioEn(a)} (available from ${anioEn(b)} to ${anioEn(c)}; the closest one).${resto ? ` ${traducirAlIngles(resto)}` : ''}`],
   [/^Plano (.+?) \((.+?)\) va de zoom ([\d.]+) a ([\d.]+): más de 2 niveles en un solo plano y el relieve del final sale borroso\. Pon un corte \(keyframe con «Corte»\) donde se acerca\.$/,
     (_, pl, t, a, b) => `Shot ${pl} (${t}) goes from zoom ${a} to ${b}: more than 2 levels in a single shot and the relief at the end comes out blurred. Put a cut (keyframe with «Cut») where it zooms in.`],
   [/^(.*) fps · Auto \(calidad\)$/, (_, f) => `${f} fps · Auto (quality)`],
@@ -577,8 +665,8 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^(.*) fps · Calidad$/, (_, f) => `${f} fps · Quality`],
   [/^(.*) fps · Rendimiento$/, (_, f) => `${f} fps · Performance`],
   [/^([\d—.,]+) fps · Auto$/, (_, f) => `${f} fps · Auto`],
-  [/^Fluidez de la vista previa: (.*?), p95 (\d+) ms por fotograma, (\d+) % de tirones · ([^]*?)\.\nClic: Auto → Calidad → Rendimiento\. Rendimiento baja las sombras y el detalle de la ciudad 3D solo en la vista previa; el vídeo sale siempre con todo\.$/,
-    (_, a, b, c, d) => `Preview smoothness: ${a}, p95 ${b} ms per frame, ${c} % stutter · ${d}.\nClick: Auto → Quality → Performance. Performance lowers shadows and 3D city detail in the preview only; the video always comes out with everything.`],
+  [/^Fluidez de la vista previa: (.*?), p95 (\d+) ms por fotograma, (\d+) % de tirones(?: · ([^]*?))?\.\nClic: Auto → Calidad → Rendimiento\. Rendimiento baja las sombras y el detalle de la ciudad 3D solo en la vista previa; el vídeo sale siempre con todo\.$/,
+    (_, a, b, c, d) => `Preview smoothness: ${a}, p95 ${b} ms per frame, ${c} % stutter${d ? ` · ${d}` : ''}.\nClick: Auto → Quality → Performance. Performance lowers shadows and 3D city detail in the preview only; the video always comes out with everything.`],
   [/^Renderizar todos · (\d+) vídeos?$/, (_, n) => `Render all · ${n} video${n === '1' ? '' : 's'}`],
   [/^Renderizar (\d+) vídeos?$/, (_, n) => `Render ${n} video${n === '1' ? '' : 's'}`],
   [/^Renderizar «(.*)»$/, (_, x) => `Render «${x}»`],
@@ -599,7 +687,7 @@ const PATRONES: [RegExp, (...m: string[]) => string][] = [
   [/^No pude abrir «(.*)»: (.*)$/, (_, x, e) => `I could not open «${x}»: ${e}`],
   [/^Solo entraron (\d+) de (\d+) vídeos: el servidor dejó de responder\.$/, (_, a, b) => `Only ${a} of ${b} videos went in: the server stopped responding.`],
   [/^⚠ Lectura \((\w+), (\d+) palabras?\): mínimo ([\d,]+) s, máximo ([\d,]+) s, más ([\d,]+) s de fundidos\. (.*)$/,
-    (_, tipo, n, a, b, c, resto) => `⚠ Reading (${DICCIONARIO[tipo[0].toUpperCase() + tipo.slice(1)]?.toLowerCase() ?? tipo}, ${n} word${n === '1' ? '' : 's'}): minimum ${a} s, maximum ${b} s, plus ${c} s of fades. ${traducirTexto(resto)}`],
+    (_, tipo, n, a, b, c, resto) => `⚠ Reading (${DICCIONARIO[tipo[0].toUpperCase() + tipo.slice(1)]?.toLowerCase() ?? tipo}, ${n} word${n === '1' ? '' : 's'}): minimum ${a} s, maximum ${b} s, plus ${c} s of fades. ${traducirAlIngles(resto)}`],
   [/^El texto dura menos de lo que tarda en leerse \(([\d,]+) s de ([\d,]+) s\)\.$/, (_, a, b) => `The text lasts less than it takes to read (${a} s of ${b} s).`],
   [/^Lectura \((\w+), (\d+) palabras?\): mínimo ([\d,]+) s, máximo ([\d,]+) s, más ([\d,]+) s de fundidos\. (.*)$/,
     (_, tipo, n, a, b, c, resto) => `Reading (${tipo}, ${n} word${n === '1' ? '' : 's'}): minimum ${a} s, maximum ${b} s, plus ${c} s of fades. ${resto}`],
@@ -626,7 +714,11 @@ export const idiomaActual = (): Idioma => idioma;
 
 /** Traduce un texto suelto (sin espacios de borde) al idioma actual; si no lo conoce, lo deja igual. */
 export function traducirTexto(es: string): string {
-  if (idioma === 'es') return es;
+  return idioma === 'es' ? es : traducirAlIngles(es);
+}
+
+/** El inglés de un texto de interfaz (diccionario o patrón), sea cual sea el idioma actual; si no lo conoce, igual. */
+export function traducirAlIngles(es: string): string {
   const d = DICCIONARIO[es];
   if (d !== undefined) return d;
   for (const [re, f] of PATRONES) {

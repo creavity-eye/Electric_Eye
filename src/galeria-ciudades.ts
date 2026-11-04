@@ -257,6 +257,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       const tiene = Boolean(h.clave3d && con3d.has(h.clave3d));
       const nombre = idiomaActual() === 'en' ? hitoEnIngles(h) : h.nombre;
       const chip = crear('span', `ciu-hito${tiene ? ' con-3d' : ''}`, nombre);
+      chip.dataset.propio = nombre; // nombre propio (Teatro Colón, The Shard): igual en los dos idiomas (prueba-idioma-total)
       chip.title = tiene ? (idiomaActual() === 'en' ? `${nombre}: 3D model at its real location` : `${nombre}: con modelo 3D en su sitio`) : nombre;
       if (tiene) chip.prepend(crear('b', '', '3D'));
       hitos.append(chip);
