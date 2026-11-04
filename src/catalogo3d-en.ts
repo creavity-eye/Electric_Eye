@@ -9,6 +9,7 @@ export const NOMBRES_EN: Record<string, string> = NOMBRES;
 
 /** Rótulos de grupo del selector (src/catalogo3d.ts, campo `grupo`). */
 export const GRUPOS_EN: Record<string, string> = {
+  'Espacio: cohetes y plataformas': 'Space: rockets and pads',
   'Defensa antiaérea': 'Air defence', 'Lanzadores de misiles': 'Missile launchers', Misiles: 'Missiles',
   'Blindados y carros': 'Armour and tanks', Buques: 'Warships', Submarinos: 'Submarines', Aviones: 'Aircraft',
   'Helicópteros': 'Helicopters', Drones: 'Drones', 'Ejércitos de época: Antigüedad': 'Historical armies: Antiquity',

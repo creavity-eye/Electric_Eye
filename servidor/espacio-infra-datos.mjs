@@ -207,7 +207,8 @@ export const COHETE_LL2 = [
 ];
 export const claveCohete = (nombreLL2) => COHETE_LL2.find(([re]) => re.test(nombreLL2))?.[1] ?? null;
 
-const LL2 = (alto, diam, extra = '') => ({es: `LL2: ${alto} m × ${diam} m${extra}`, en: `LL2: ${alto} m × ${diam} m${extra}`});
+const LL2 = (alto, diam, extra = '', extraEn = extra) => ({es: `LL2: ${String(alto).replace('.', ',')} m × ${String(diam).replace('.', ',')} m${extra}`,
+  en: `LL2: ${alto} m × ${diam} m${extraEn}`});
 
 /**
  * Cohetes. alto y diametro (m) con fuentes; `modelo` true = pieza 3D a escala (clave `cohete-<clave>` en el catálogo,
@@ -223,7 +224,7 @@ export const COHETES = [
     alto: 70, diametro: 3.7, fuentes: [FUENTE_WIKIDATA, LL2(70, 3.65)], modelo: true,
     forma: {tramos: [[37, 3.7, B], [5, 3.7, N], [13.8, 3.7, B]], ojiva: [13.2, 5.2, B], patas: true, rejillas: true}},
   {clave: 'falcon-heavy', es: 'Falcon Heavy', en: 'Falcon Heavy', pais: 'USA', estado: 'servicio', epocas: ['actual'], fabricante: 'SpaceX', primerVuelo: 2018,
-    alto: 70, diametro: 3.66, ancho: 12.2, fuentes: [FUENTE_WIKIDATA, LL2(70, 12.2, ' (ancho total)')], modelo: true,
+    alto: 70, diametro: 3.66, ancho: 12.2, fuentes: [FUENTE_WIKIDATA, LL2(70, 12.2, ' (ancho total)', ' (overall width)')], modelo: true,
     forma: {tramos: [[37, 3.66, B], [5, 3.66, N], [13.8, 3.66, B]], ojiva: [13.2, 5.2, B], acel: {n: 2, largo: 44.6, diam: 3.66, color: B, ojiva: 4.6, dist: 4.27}, rejillas: true}},
   {clave: 'vulcan', es: 'Vulcan Centaur', en: 'Vulcan Centaur', pais: 'USA', estado: 'servicio', epocas: ['actual'], fabricante: 'United Launch Alliance', primerVuelo: 2024,
     alto: 61.6, diametro: 5.4, fuentes: [FUENTE_WIKIDATA, LL2(61.6, 5.4, ' (VC2S)')], modelo: true,
@@ -275,7 +276,7 @@ export const COHETES = [
     alto: 50.34, diametro: 3.35, fuentes: [FUENTE_WIKIDATA, LL2(50.34, 3.35)], modelo: true,
     forma: {tramos: [[26.6, 3.35, CR], [12.4, 3.35, CR]], ojiva: [11.34, 4.2, B], acel: {n: 2, largo: 18.7, diam: 2.25, color: CR, ojiva: 2.5, dist: 2.9}}},
   {clave: 'cz-10', es: 'Larga Marcha 10 / 10A / 10B', en: 'Long March 10 / 10A / 10B', pais: 'CHN', estado: 'desarrollo', epocas: ['actual'], fabricante: 'CASC', primerVuelo: 2026,
-    alto: 92.5, diametro: 5, fuentes: [LL2(92.5, 5, ' (10); 10A 67,4 m; 10B 63 m')], modelo: false, motivo: 'desarrollo',
+    alto: 92.5, diametro: 5, fuentes: [LL2(92.5, 5, ' (10); 10A 67,4 m; 10B 63 m', ' (10); 10A 67.4 m; 10B 63 m')], modelo: false, motivo: 'desarrollo',
     nota: {es: 'Lanzador lunar tripulado. El 10B voló en julio de 2026 (LL2); el 10 y el 10A siguen en desarrollo.', en: 'Crewed lunar launcher. The 10B flew in July 2026 (LL2); the 10 and 10A remain in development.'}},
   {clave: 'cz-11', es: 'Larga Marcha 11', en: 'Long March 11', pais: 'CHN', estado: 'servicio', epocas: ['actual'], fabricante: 'CALT (CASC)', primerVuelo: 2015, alto: 20, diametro: 2, fuentes: [LL2(20, 2)], modelo: false, motivo: 'una'},
   {clave: 'cz-12', es: 'Larga Marcha 12 / 12A / 12B', en: 'Long March 12 / 12A / 12B', pais: 'CHN', estado: 'servicio', epocas: ['actual'], fabricante: 'CASC', primerVuelo: 2024,
@@ -305,9 +306,9 @@ export const COHETES = [
   {clave: 'proton-m', es: 'Protón-M', en: 'Proton-M', pais: 'RUS', estado: 'servicio', epocas: ['actual', 'guerra-fria'], fabricante: 'Jrúnichev', primerVuelo: 2001,
     alto: 53, diametro: 7.4, fuentes: [FUENTE_WIKIDATA, LL2(53, 7.4, ' (Briz-M)')], modelo: true,
     nota: {es: 'Diámetro total con los seis depósitos laterales (núcleo de 4,1 m). Se retira: últimas unidades.', en: 'Overall diameter with the six outer tanks (4.1 m core). Being retired: final units.'},
-    forma: {tramos: [[21.2, 4.1, B], [17.1, 4.1, B], [4.1, 4.1, B]], ojiva: [10.6, 4.35, B], acel: {n: 6, largo: 21.2, diam: 1.6, color: B, ojiva: 0, dist: 2.9}}},
+    forma: {tramos: [[21.2, 4.1, B], [17.1, 4.1, B], [4.1, 4.1, B]], ojiva: [10.6, 4.35, B], acel: {n: 6, largo: 21.2, diam: 1.6, color: B, ojiva: 0, dist: 2.9, cuerpo: true}}},
   {clave: 'angara', es: 'Angará A5 / 1.2', en: 'Angara A5 / 1.2', pais: 'RUS', estado: 'servicio', epocas: ['actual'], fabricante: 'Jrúnichev', primerVuelo: 2014,
-    alto: 55.4, diametro: 8.86, fuentes: [LL2(55.4, 8.86, ' (A5, ancho con los cuatro módulos)')], modelo: false, motivo: 'una'},
+    alto: 55.4, diametro: 8.86, fuentes: [LL2(55.4, 8.86, ' (A5, ancho con los cuatro módulos)', ' (A5, width with the four modules)')], modelo: false, motivo: 'una'},
   // ── Japón ──
   {clave: 'h3', es: 'H3', en: 'H3', pais: 'JPN', estado: 'servicio', epocas: ['actual'], fabricante: 'Mitsubishi Heavy Industries / JAXA', primerVuelo: 2023,
     alto: 63, diametro: 5.27, fuentes: [LL2(63, 5.27), {es: 'Wikidata (Q11222053): diámetro 5,2 m (−1,3 %)', en: 'Wikidata (Q11222053): 5.2 m diameter (−1.3 %)'}], modelo: false, motivo: 'una',

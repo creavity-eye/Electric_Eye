@@ -49,6 +49,7 @@ import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
 import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
+import {PIEZAS_INFRA} from './espacio-infra/cohetes3d';
 import {NOTAS_EN} from './notas-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
@@ -554,6 +555,12 @@ const NOTAS: Record<string, string> = {
 };
 
 // ── Registro de familias: UNA LÍNEA POR FAMILIA ──────────────────────────────────────
+/** Infraestructura espacial (src/espacio-infra/cohetes3d.ts): cohetes a escala real con fuente, plataforma y torre. */
+const infraEspacial = (): Pieza3d[] => Object.entries(PIEZAS_INFRA()).map(([clave, c]): Pieza3d => ({
+  clave, nombre: c.nombre, nombre_en: c.nombre_en, familia: 'civil', tipo: 'espacio', grupo: 'Espacio: cohetes y plataformas',
+  origen: c.origen, paises: c.origen ? [c.origen] : [], metros: c.metros, tam: tamPorMetros('civil', c.metros), vuela: false, naval: false,
+  altura: 0, pintura: false, fuente: c.fuente, fuente_en: c.fuente_en, sinonimos: c.sinonimos, crear: () => c.crear()}));
+
 const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
   armas(ARMAS_MISILES_PAISES, 'Misiles emblemáticos por país'),
@@ -584,6 +591,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   ferro(),
   tecnicos(),
   nuevos(),
+  infraEspacial(),
   genericas(),
 ];
 
