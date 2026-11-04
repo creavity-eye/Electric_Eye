@@ -348,10 +348,10 @@ export const COHETES = [
   {clave: 'vikram-1', es: 'Vikram-I', en: 'Vikram-I', pais: 'IND', estado: 'servicio', epocas: ['actual'], fabricante: 'Skyroot Aerospace', primerVuelo: 2026, alto: 20, diametro: 1.7, fuentes: [LL2(20, 1.7)], modelo: false, motivo: 'una'},
   {clave: 'gaganyaan-tv', es: 'Cohete de prueba de Gaganyaan (TV)', en: 'Gaganyaan test vehicle (TV)', pais: 'IND', estado: 'servicio', epocas: ['actual'], fabricante: 'ISRO', primerVuelo: 2023, alto: null, diametro: null, fuentes: [FUENTE_LL2], modelo: false, motivo: 'sinmedidas'},
   // ── Irán e Israel ──
-  {clave: 'simorgh', es: 'Simorgh', en: 'Simorgh', pais: 'IRN', estado: 'servicio', epocas: ['actual'], fabricante: 'Agencia Espacial Iraní', primerVuelo: 2017, alto: null, diametro: null, fuentes: [FUENTE_LL2], modelo: false, motivo: 'sinmedidas',
+  {clave: 'simorgh', es: 'Simorgh', en: 'Simorgh', pais: 'IRN', estado: 'servicio', epocas: ['actual'], fabricante: 'ISA (Iranian Space Agency)', primerVuelo: 2017, alto: null, diametro: null, fuentes: [FUENTE_LL2], modelo: false, motivo: 'sinmedidas',
     nota: {es: 'Sin lanzamientos en 2025–2026 según LL2: estado «sin confirmar».', en: 'No launches in 2025–2026 according to LL2: status "unconfirmed".'}},
   {clave: 'qaem-100', es: 'Qaem 100', en: 'Qaem 100', pais: 'IRN', estado: 'servicio', epocas: ['actual'], fabricante: 'IRGC', primerVuelo: 2023, alto: null, diametro: null, fuentes: [FUENTE_LL2], modelo: false, motivo: 'sinmedidas'},
-  {clave: 'safir', es: 'Safir-1B', en: 'Safir-1B', pais: 'IRN', estado: 'servicio', epocas: ['actual'], fabricante: 'Agencia Espacial Iraní', primerVuelo: 2008, alto: 22, diametro: 1.25, fuentes: [LL2(22, 1.25)], modelo: false, motivo: 'una'},
+  {clave: 'safir', es: 'Safir-1B', en: 'Safir-1B', pais: 'IRN', estado: 'servicio', epocas: ['actual'], fabricante: 'ISA (Iranian Space Agency)', primerVuelo: 2008, alto: 22, diametro: 1.25, fuentes: [LL2(22, 1.25)], modelo: false, motivo: 'una'},
   {clave: 'shavit', es: 'Shavit-2', en: 'Shavit-2', pais: 'ISR', estado: 'servicio', epocas: ['actual'], fabricante: 'IAI', primerVuelo: 1988, alto: null, diametro: null, fuentes: [FUENTE_LL2], modelo: false, motivo: 'sinmedidas'},
   // ── Australia ──
   {clave: 'eris', es: 'Eris', en: 'Eris', pais: 'AUS', estado: 'servicio', epocas: ['actual'], fabricante: 'Gilmour Space Technologies', primerVuelo: 2025,

@@ -1,0 +1,7791 @@
+{
+ "aviso": "Generado por scripts/espacio/generar-infra.mjs (no editar a mano). Docs: docs/INFRAESTRUCTURA-ESPACIAL.md.",
+ "consulta": "2026-11-04",
+ "anio": 2026,
+ "fuentes": {
+  "ll2": {
+   "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026). Plataformas, coordenadas y lanzamientos de 2025–2026.",
+   "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026). Pads, coordinates and 2025–2026 launches."
+  },
+  "wikidata": {
+   "es": "Wikidata (CC0): coordenadas de la Guerra Fría y medidas de cohetes.",
+   "en": "Wikidata (CC0): Cold War coordinates and rocket dimensions."
+  }
+ },
+ "naciones": {
+  "USA": {
+   "es": "Estados Unidos",
+   "en": "United States",
+   "iso": "USA"
+  },
+  "CHN": {
+   "es": "China",
+   "en": "China",
+   "iso": "CHN"
+  },
+  "RUS": {
+   "es": "Rusia",
+   "en": "Russia",
+   "iso": "RUS"
+  },
+  "SUN": {
+   "es": "Unión Soviética",
+   "en": "Soviet Union",
+   "iso": "RUS"
+  },
+  "JPN": {
+   "es": "Japón",
+   "en": "Japan",
+   "iso": "JPN"
+  },
+  "KOR": {
+   "es": "Corea del Sur",
+   "en": "South Korea",
+   "iso": "KOR"
+  },
+  "PRK": {
+   "es": "Corea del Norte",
+   "en": "North Korea",
+   "iso": "PRK"
+  },
+  "EUR": {
+   "es": "Europa (ESA y Francia)",
+   "en": "Europe (ESA and France)",
+   "iso": "FRA"
+  },
+  "IND": {
+   "es": "India",
+   "en": "India",
+   "iso": "IND"
+  },
+  "IRN": {
+   "es": "Irán",
+   "en": "Iran",
+   "iso": "IRN"
+  },
+  "ISR": {
+   "es": "Israel",
+   "en": "Israel",
+   "iso": "ISR"
+  },
+  "NZL": {
+   "es": "Nueva Zelanda (Rocket Lab)",
+   "en": "New Zealand (Rocket Lab)",
+   "iso": "NZL"
+  },
+  "AUS": {
+   "es": "Australia",
+   "en": "Australia",
+   "iso": "AUS"
+  },
+  "NOR": {
+   "es": "Noruega",
+   "en": "Norway",
+   "iso": "NOR"
+  },
+  "SWE": {
+   "es": "Suecia",
+   "en": "Sweden",
+   "iso": "SWE"
+  },
+  "GBR": {
+   "es": "Reino Unido",
+   "en": "United Kingdom",
+   "iso": "GBR"
+  },
+  "BRA": {
+   "es": "Brasil",
+   "en": "Brazil",
+   "iso": "BRA"
+  },
+  "OMN": {
+   "es": "Omán",
+   "en": "Oman",
+   "iso": "OMN"
+  }
+ },
+ "estados": {
+  "activa": {
+   "es": "Activa en 2026",
+   "en": "Active in 2026"
+  },
+  "activa-2025": {
+   "es": "Activa (último lanzamiento en 2025)",
+   "en": "Active (last launch in 2025)"
+  },
+  "preparacion": {
+   "es": "Con lanzamientos programados",
+   "en": "Launches scheduled"
+  },
+  "construccion": {
+   "es": "En construcción",
+   "en": "Under construction"
+  },
+  "espera": {
+   "es": "Sin lanzamientos en 2025–2026",
+   "en": "No launches in 2025–2026"
+  },
+  "inactiva": {
+   "es": "Inactiva",
+   "en": "Inactive"
+  }
+ },
+ "tipos": {
+  "plataforma": {
+   "es": "Plataforma de lanzamiento",
+   "en": "Launch pad"
+  },
+  "cosmodromo": {
+   "es": "Cosmódromo",
+   "en": "Spaceport"
+  },
+  "poligono": {
+   "es": "Polígono de pruebas",
+   "en": "Test range"
+  },
+  "silos": {
+   "es": "Campo de silos",
+   "en": "Silo field"
+  },
+  "museo": {
+   "es": "Silo museo",
+   "en": "Silo museum"
+  },
+  "radar": {
+   "es": "Radar o defensa antimisiles",
+   "en": "Radar or missile defence"
+  },
+  "mando": {
+   "es": "Centro de mando",
+   "en": "Command centre"
+  }
+ },
+ "puertos": [
+  {
+   "id": "cabo-canaveral",
+   "nombre": {
+    "es": "Estación de la Fuerza Espacial de Cabo Cañaveral",
+    "en": "Cape Canaveral Space Force Station"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "Fuerza Espacial de EE. UU. (Delta 45); SpaceX, ULA, Blue Origin",
+    "en": "US Space Force (Space Launch Delta 45); SpaceX, ULA, Blue Origin"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-80",
+     "ll2": 80,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 40 (SLC-40)",
+      "en": "Space Launch Complex 40"
+     },
+     "en": [
+      -80.57736,
+      28.56194
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 74,
+      "2026": 50
+     },
+     "ultimo": "2026-10-20",
+     "proximos": 3,
+     "siguiente": "2026-11-29",
+     "historico": {
+      "orbitales": 404,
+      "total": 404
+     },
+     "cohetes": [
+      "falcon-9"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Space_Launch_Complex_40"
+    },
+    {
+     "id": "ll2-29",
+     "ll2": 29,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 41 (SLC-41)",
+      "en": "Space Launch Complex 41"
+     },
+     "en": [
+      -80.58304,
+      28.58341
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 6,
+      "2026": 5
+     },
+     "ultimo": "2026-07-02",
+     "proximos": 6,
+     "siguiente": "2026-11-13",
+     "historico": {
+      "orbitales": 125,
+      "total": 125
+     },
+     "cohetes": [
+      "atlas-v",
+      "vulcan"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Space_Launch_Complex_41"
+    },
+    {
+     "id": "ll2-121",
+     "ll2": 121,
+     "nombre": {
+      "es": "Complejo de lanzamiento 36A (LC-36A)",
+      "en": "Launch Complex 36A"
+     },
+     "en": [
+      -80.54219,
+      28.47056
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 2,
+      "2026": 1
+     },
+     "ultimo": "2026-04-19",
+     "proximos": 3,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 71,
+      "total": 71
+     },
+     "cohetes": [
+      "new-glenn"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_36"
+    },
+    {
+     "id": "ll2-92",
+     "ll2": 92,
+     "nombre": {
+      "es": "Complejo de lanzamiento 16 (LC-16)",
+      "en": "Launch Complex 16"
+     },
+     "en": [
+      -80.5518,
+      28.50163
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 2,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [
+      "terran-r"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Launch_Complex_16"
+    },
+    {
+     "id": "ll2-38",
+     "ll2": 38,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 37B (SLC-37B)",
+      "en": "Space Launch Complex 37B"
+     },
+     "en": [
+      -80.56495,
+      28.5317
+     ],
+     "precision": "plataforma",
+     "estado": "construccion",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 40,
+      "total": 40
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "SLC-37: SpaceX la reconvierte para Starship (EIS de la Fuerza Espacial, 2025). Fecha de estreno sin confirmar.",
+      "en": "SLC-37: SpaceX is converting it for Starship (Space Force EIS, 2025). First launch date unconfirmed."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Space_Launch_Complex_37"
+    }
+   ],
+   "en": [
+    -80.56387,
+    28.52985
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 82,
+    "2026": 56
+   },
+   "proximos": 14,
+   "cohetes": [
+    "atlas-v",
+    "falcon-9",
+    "new-glenn",
+    "terran-r",
+    "vulcan"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "vandenberg",
+   "nombre": {
+    "es": "Base de la Fuerza Espacial Vandenberg",
+    "en": "Vandenberg Space Force Base"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "Fuerza Espacial de EE. UU. (Delta 30); SpaceX, Firefly, ULA",
+    "en": "US Space Force (Space Launch Delta 30); SpaceX, Firefly, ULA"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-16",
+     "ll2": 16,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 4E (SLC-4E)",
+      "en": "Space Launch Complex 4E"
+     },
+     "en": [
+      -120.611,
+      34.632
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 64,
+      "2026": 68
+     },
+     "ultimo": "2026-10-31",
+     "proximos": 25,
+     "siguiente": "2026-11-07",
+     "historico": {
+      "orbitales": 306,
+      "total": 306
+     },
+     "cohetes": [
+      "falcon-9"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4#SLC-4E"
+    },
+    {
+     "id": "ll2-39",
+     "ll2": 39,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 2W (SLC-2W)",
+      "en": "Space Launch Complex 2W"
+     },
+     "en": [
+      -120.6224,
+      34.7556
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-03-12",
+     "proximos": 3,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 99,
+      "total": 99
+     },
+     "cohetes": [
+      "firefly-alpha"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_2"
+    },
+    {
+     "id": "ll2-8",
+     "ll2": 8,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 8 (SLC-8)",
+      "en": "Space Launch Complex 8"
+     },
+     "en": [
+      -120.63245,
+      34.57635
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-04-07",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 10,
+      "total": 10
+     },
+     "cohetes": [
+      "minotaur-iv"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_8"
+    },
+    {
+     "id": "ll2-24",
+     "ll2": 24,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 3E (SLC-3E)",
+      "en": "Space Launch Complex 3E"
+     },
+     "en": [
+      -120.5895,
+      34.64
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 7,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 45,
+      "total": 48
+     },
+     "cohetes": [
+      "vulcan"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_3#SLC-3E"
+    },
+    {
+     "id": "ll2-253",
+     "ll2": 253,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 14 (SLC-14)",
+      "en": "Space Launch Complex 14"
+     },
+     "en": [
+      -120.57065,
+      34.561
+     ],
+     "precision": "plataforma",
+     "estado": "construccion",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "SLC-14: prevista para New Glenn (Blue Origin). Sin fecha confirmada.",
+      "en": "SLC-14: planned for New Glenn (Blue Origin). No confirmed date."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_14"
+    },
+    {
+     "id": "ll2-11",
+     "ll2": 11,
+     "nombre": {
+      "es": "Complejo de lanzamiento espacial 6 (SLC-6)",
+      "en": "Space Launch Complex 6"
+     },
+     "en": [
+      -120.6262,
+      34.5815
+     ],
+     "precision": "plataforma",
+     "estado": "construccion",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 14,
+      "total": 14
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "SLC-6: asignada a SpaceX para Falcon 9 y Falcon Heavy (Fuerza Espacial, 2025). Sin lanzamientos todavía.",
+      "en": "SLC-6: assigned to SpaceX for Falcon 9 and Falcon Heavy (Space Force, 2025). No launches yet."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_6"
+    }
+   ],
+   "en": [
+    -120.6087,
+    34.62441
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 66,
+    "2026": 70
+   },
+   "proximos": 35,
+   "cohetes": [
+    "falcon-9",
+    "firefly-alpha",
+    "minotaur-iv",
+    "vulcan"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "jiuquan",
+   "nombre": {
+    "es": "Centro de Lanzamiento de Satélites de Jiuquan",
+    "en": "Jiuquan Satellite Launch Center"
+   },
+   "pais": "CHN",
+   "operador": {
+    "es": "Ejército Popular de Liberación (Fuerza Aeroespacial); CASC y empresas privadas",
+    "en": "People's Liberation Army (Aerospace Force); CASC and private companies"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-22",
+     "ll2": 22,
+     "nombre": {
+      "es": "Área de lanzamiento 94 (SLS-2 / 603)",
+      "en": "Launch Area 94 (SLS-2 / 603)"
+     },
+     "en": [
+      100.29806,
+      40.96048
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 13,
+      "2026": 7
+     },
+     "ultimo": "2026-10-23",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 139,
+      "total": 139
+     },
+     "cohetes": [
+      "cz-2c",
+      "cz-2d",
+      "cz-4b",
+      "cz-4c"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Jiuquan_Launch_Area_4"
+    },
+    {
+     "id": "ll2-151",
+     "ll2": 151,
+     "nombre": {
+      "es": "Área de lanzamiento 130",
+      "en": "Launch Area 130"
+     },
+     "en": [
+      100.22514,
+      40.8182
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 5,
+      "2026": 5
+     },
+     "ultimo": "2026-09-20",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 16,
+      "total": 16
+     },
+     "cohetes": [
+      "kinetica"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Jiuquan_Satellite_Launch_Center"
+    },
+    {
+     "id": "ll2-9",
+     "ll2": 9,
+     "nombre": {
+      "es": "Área de lanzamiento 96A",
+      "en": "Launch Area 96A"
+     },
+     "en": [
+      100.24549,
+      40.91491
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 2,
+      "2026": 4
+     },
+     "ultimo": "2026-10-14",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 10,
+      "total": 10
+     },
+     "cohetes": [
+      "zhuque-2e"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/LandSpace"
+    },
+    {
+     "id": "ll2-21",
+     "ll2": 21,
+     "nombre": {
+      "es": "Área de lanzamiento 95A",
+      "en": "Launch Area 95A"
+     },
+     "en": [
+      100.34333,
+      40.96912
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 9,
+      "2026": 4
+     },
+     "ultimo": "2026-09-17",
+     "proximos": 1,
+     "siguiente": "2026-11-06",
+     "historico": {
+      "orbitales": 68,
+      "total": 68
+     },
+     "cohetes": [
+      "ceres",
+      "hyperbola",
+      "kuaizhou"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Jiuquan_Satellite_Launch_Center"
+    },
+    {
+     "id": "ll2-244",
+     "ll2": 244,
+     "nombre": {
+      "es": "Área de lanzamiento 140",
+      "en": "Launch Area 140"
+     },
+     "en": [
+      100.21939,
+      40.81748
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 2
+     },
+     "ultimo": "2026-11-03",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "kinetica"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/CAS_Space#Kinetica_2,_and_2H"
+    },
+    {
+     "id": "ll2-37",
+     "ll2": 37,
+     "nombre": {
+      "es": "Área de lanzamiento 91 (SLS-1 / 921, la de las Shenzhou)",
+      "en": "Launch Area 91 (SLS-1 / 921, the Shenzhou pad)"
+     },
+     "en": [
+      100.29094,
+      40.95789
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 2
+     },
+     "ultimo": "2026-05-24",
+     "proximos": 1,
+     "siguiente": "2026-11-25",
+     "historico": {
+      "orbitales": 29,
+      "total": 29
+     },
+     "cohetes": [
+      "cz-2f"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Jiuquan_Launch_Area_4"
+    },
+    {
+     "id": "ll2-246",
+     "ll2": 246,
+     "nombre": {
+      "es": "Plataforma del Pallas-1",
+      "en": "Pallas-1 pad"
+     },
+     "en": [
+      100.10721,
+      40.77596
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-09-01",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [
+      "pallas-1"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Pallas-1"
+    },
+    {
+     "id": "ll2-245",
+     "ll2": 245,
+     "nombre": {
+      "es": "Plataforma del Tianlong-3",
+      "en": "Tianlong-3 pad"
+     },
+     "en": [
+      100.13644,
+      40.8072
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-04-03",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [
+      "tianlong-3"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Tianlong-3"
+    },
+    {
+     "id": "ll2-243",
+     "ll2": 243,
+     "nombre": {
+      "es": "Área de lanzamiento 96B",
+      "en": "Launch Area 96B"
+     },
+     "en": [
+      100.25129,
+      40.92017
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-08-18",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "zhuque-3"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Zhuque-3"
+    },
+    {
+     "id": "ll2-247",
+     "ll2": 247,
+     "nombre": {
+      "es": "Plataforma de la serie Larga Marcha 12",
+      "en": "Long March 12 series pad"
+     },
+     "en": [
+      100.21729,
+      40.8916
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-06-01",
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "cz-12"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Long_March_12A"
+    }
+   ],
+   "en": [
+    100.23346,
+    40.8833
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 34,
+    "2026": 28
+   },
+   "proximos": 3,
+   "cohetes": [
+    "ceres",
+    "cz-12",
+    "cz-2c",
+    "cz-2d",
+    "cz-2f",
+    "cz-4b",
+    "cz-4c",
+    "hyperbola",
+    "kinetica",
+    "kuaizhou",
+    "pallas-1",
+    "tianlong-3",
+    "zhuque-2e",
+    "zhuque-3"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "wenchang",
+   "nombre": {
+    "es": "Base de Lanzamiento Espacial de Wenchang (Hainan)",
+    "en": "Wenchang Space Launch Site (Hainan)"
+   },
+   "pais": "CHN",
+   "operador": {
+    "es": "Ejército Popular de Liberación y CASC; plataformas comerciales de Hainan International Commercial Aerospace",
+    "en": "People's Liberation Army and CASC; commercial pads of Hainan International Commercial Aerospace"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-218",
+     "ll2": 218,
+     "nombre": {
+      "es": "Plataforma comercial 1",
+      "en": "Commercial LC-1"
+     },
+     "en": [
+      110.93075,
+      19.59728
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 6,
+      "2026": 9
+     },
+     "ultimo": "2026-10-25",
+     "proximos": 1,
+     "siguiente": "2026-11-20",
+     "historico": {
+      "orbitales": 15,
+      "total": 15
+     },
+     "cohetes": [
+      "cz-8"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Wenchang_Commercial_Space_Launch_Site"
+    },
+    {
+     "id": "ll2-219",
+     "ll2": 219,
+     "nombre": {
+      "es": "Plataforma comercial 2",
+      "en": "Commercial LC-2"
+     },
+     "en": [
+      110.93648,
+      19.59755
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 6
+     },
+     "ultimo": "2026-10-09",
+     "proximos": 3,
+     "siguiente": "2026-11-08",
+     "historico": {
+      "orbitales": 10,
+      "total": 10
+     },
+     "cohetes": [
+      "cz-10",
+      "cz-12",
+      "hyperbola"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Wenchang_Commercial_Space_Launch_Site"
+    },
+    {
+     "id": "ll2-176",
+     "ll2": 176,
+     "nombre": {
+      "es": "Complejo 201 (Larga Marcha 7 y 8)",
+      "en": "Complex 201 (Long March 7 and 8)"
+     },
+     "en": [
+      110.95536,
+      19.61845
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 8,
+      "2026": 5
+     },
+     "ultimo": "2026-08-10",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 33,
+      "total": 33
+     },
+     "cohetes": [
+      "cz-7",
+      "cz-8"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Wenchang_Spacecraft_Launch_Site"
+    },
+    {
+     "id": "ll2-175",
+     "ll2": 175,
+     "nombre": {
+      "es": "Complejo 101 (Larga Marcha 5)",
+      "en": "Complex 101 (Long March 5)"
+     },
+     "en": [
+      110.95101,
+      19.61433
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 1
+     },
+     "ultimo": "2026-06-11",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 18,
+      "total": 18
+     },
+     "cohetes": [
+      "cz-5"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Wenchang_Spacecraft_Launch_Site"
+    },
+    {
+     "id": "ll2-241",
+     "ll2": 241,
+     "nombre": {
+      "es": "Complejo 301 (Larga Marcha 10)",
+      "en": "Complex 301 (Long March 10)"
+     },
+     "en": [
+      110.94444,
+      19.61002
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [
+      "cz-10"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Wenchang_Space_Launch_Site"
+    }
+   ],
+   "en": [
+    110.94361,
+    19.60753
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 21,
+    "2026": 21
+   },
+   "proximos": 5,
+   "cohetes": [
+    "cz-10",
+    "cz-12",
+    "cz-5",
+    "cz-7",
+    "cz-8",
+    "hyperbola"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "mahia",
+   "nombre": {
+    "es": "Complejo de Lanzamiento 1 de Rocket Lab (península de Mahia)",
+    "en": "Rocket Lab Launch Complex 1 (Mahia Peninsula)"
+   },
+   "pais": "NZL",
+   "operador": {
+    "es": "Rocket Lab",
+    "en": "Rocket Lab"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-65",
+     "ll2": 65,
+     "nombre": {
+      "es": "Plataforma A (LC-1A)",
+      "en": "Pad A (LC-1A)"
+     },
+     "en": [
+      177.86447,
+      -39.26283
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 8,
+      "2026": 10
+     },
+     "ultimo": "2026-11-02",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 45,
+      "total": 45
+     },
+     "cohetes": [
+      "electron"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Rocket_Lab_Launch_Complex_1"
+    },
+    {
+     "id": "ll2-185",
+     "ll2": 185,
+     "nombre": {
+      "es": "Plataforma B (LC-1B)",
+      "en": "Pad B (LC-1B)"
+     },
+     "en": [
+      177.86447,
+      -39.26283
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 9,
+      "2026": 7
+     },
+     "ultimo": "2026-09-26",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 41,
+      "total": 41
+     },
+     "cohetes": [
+      "electron"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Rocket_Lab_Launch_Complex_1"
+    }
+   ],
+   "en": [
+    177.86447,
+    -39.26283
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 17,
+    "2026": 17
+   },
+   "proximos": 0,
+   "cohetes": [
+    "electron"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "kennedy",
+   "nombre": {
+    "es": "Centro Espacial Kennedy",
+    "en": "Kennedy Space Center"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "NASA; SpaceX (LC-39A)",
+    "en": "NASA; SpaceX (LC-39A)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-87",
+     "ll2": 87,
+     "nombre": {
+      "es": "Complejo de lanzamiento 39A (LC-39A)",
+      "en": "Launch Complex 39A"
+     },
+     "en": [
+      -80.60428,
+      28.60823
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 27,
+      "2026": 3
+     },
+     "ultimo": "2026-10-02",
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 223,
+      "total": 224
+     },
+     "cohetes": [
+      "falcon-9",
+      "falcon-heavy"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39#Launch_Pad_39A"
+    },
+    {
+     "id": "ll2-4",
+     "ll2": 4,
+     "nombre": {
+      "es": "Complejo de lanzamiento 39B (LC-39B)",
+      "en": "Launch Complex 39B"
+     },
+     "en": [
+      -80.62102,
+      28.62711
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-04-01",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 58,
+      "total": 59
+     },
+     "cohetes": [
+      "sls"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39#Launch_Pad_39B"
+    },
+    {
+     "id": "ll2-203",
+     "ll2": 203,
+     "nombre": {
+      "es": "LC-39A, plataforma de Starship",
+      "en": "LC-39A Starship pad"
+     },
+     "en": [
+      -80.60428,
+      28.60823
+     ],
+     "precision": "complejo",
+     "estado": "construccion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Plataforma de Starship en LC-39A (en construcción; NASA/FAA, EIS 2025).",
+      "en": "Starship pad at LC-39A (under construction; NASA/FAA EIS 2025)."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39A"
+    }
+   ],
+   "en": [
+    -80.60986,
+    28.61452
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 27,
+    "2026": 4
+   },
+   "proximos": 1,
+   "cohetes": [
+    "falcon-9",
+    "falcon-heavy",
+    "sls"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "taiyuan",
+   "nombre": {
+    "es": "Centro de Lanzamiento de Satélites de Taiyuan",
+    "en": "Taiyuan Satellite Launch Center"
+   },
+   "pais": "CHN",
+   "operador": {
+    "es": "Ejército Popular de Liberación (Fuerza Aeroespacial); CASC",
+    "en": "People's Liberation Army (Aerospace Force); CASC"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-200",
+     "ll2": 200,
+     "nombre": {
+      "es": "Complejo de lanzamiento 9A (LC-9A)",
+      "en": "Launch Complex 9A"
+     },
+     "en": [
+      111.5802,
+      38.8583
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 10,
+      "2026": 10
+     },
+     "ultimo": "2026-10-23",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 30,
+      "total": 30
+     },
+     "cohetes": [
+      "cz-6a"
+     ]
+    },
+    {
+     "id": "ll2-25",
+     "ll2": 25,
+     "nombre": {
+      "es": "Complejo de lanzamiento 9 (LC-9)",
+      "en": "Launch Complex 9"
+     },
+     "en": [
+      111.58957,
+      38.86313
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 3
+     },
+     "ultimo": "2026-09-19",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 80,
+      "total": 80
+     },
+     "cohetes": [
+      "cz-2c",
+      "cz-2d",
+      "cz-4b"
+     ]
+    },
+    {
+     "id": "ll2-113",
+     "ll2": 113,
+     "nombre": {
+      "es": "Complejo de lanzamiento 16 (LC-16)",
+      "en": "Launch Complex 16"
+     },
+     "en": [
+      111.58024,
+      38.86822
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-04-25",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 16,
+      "total": 16
+     },
+     "cohetes": [
+      "cz-6a"
+     ]
+    }
+   ],
+   "en": [
+    111.58334,
+    38.86322
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 12,
+    "2026": 14
+   },
+   "proximos": 0,
+   "cohetes": [
+    "cz-2c",
+    "cz-2d",
+    "cz-4b",
+    "cz-6a"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "xichang",
+   "nombre": {
+    "es": "Centro de Lanzamiento de Satélites de Xichang",
+    "en": "Xichang Satellite Launch Center"
+   },
+   "pais": "CHN",
+   "operador": {
+    "es": "Ejército Popular de Liberación (Fuerza Aeroespacial); CASC",
+    "en": "People's Liberation Army (Aerospace Force); CASC"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-66",
+     "ll2": 66,
+     "nombre": {
+      "es": "Complejo de lanzamiento 3 (LC-3/LA-1)",
+      "en": "Launch Complex 3 (LC-3/LA-1)"
+     },
+     "en": [
+      102.02901,
+      28.24706
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 9,
+      "2026": 3
+     },
+     "ultimo": "2026-05-30",
+     "proximos": 1,
+     "siguiente": "2026-11-05",
+     "historico": {
+      "orbitales": 108,
+      "total": 108
+     },
+     "cohetes": [
+      "cz-2c",
+      "cz-2d",
+      "cz-3b",
+      "cz-4c"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Xichang_Satellite_Launch_Center"
+    },
+    {
+     "id": "ll2-45",
+     "ll2": 45,
+     "nombre": {
+      "es": "Complejo de lanzamiento 2 (LC-2)",
+      "en": "Launch Complex 2 (LC-2)"
+     },
+     "en": [
+      102.02677,
+      28.2455
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 9,
+      "2026": 3
+     },
+     "ultimo": "2026-07-23",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 126,
+      "total": 126
+     },
+     "cohetes": [
+      "cz-3b"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Xichang_Satellite_Launch_Center"
+    },
+    {
+     "id": "ll2-157",
+     "ll2": 157,
+     "nombre": {
+      "es": "Plataforma móvil",
+      "en": "Mobile Launcher Pad"
+     },
+     "en": [
+      102.03294,
+      28.24277
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 0
+     },
+     "ultimo": "2025-07-31",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 8,
+      "total": 8
+     },
+     "cohetes": [
+      "kuaizhou"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Xichang_Satellite_Launch_Center"
+    }
+   ],
+   "en": [
+    102.02957,
+    28.24511
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 19,
+    "2026": 6
+   },
+   "proximos": 1,
+   "cohetes": [
+    "cz-2c",
+    "cz-2d",
+    "cz-3b",
+    "cz-4c",
+    "kuaizhou"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "plesetsk",
+   "nombre": {
+    "es": "Cosmódromo de Plesetsk",
+    "en": "Plesetsk Cosmodrome"
+   },
+   "pais": "RUS",
+   "operador": {
+    "es": "Fuerzas Aeroespaciales de Rusia",
+    "en": "Russian Aerospace Forces"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-85",
+     "ll2": 85,
+     "nombre": {
+      "es": "Sitio 43/4",
+      "en": "Site 43/4"
+     },
+     "en": [
+      40.4571,
+      62.92883
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 4
+     },
+     "ultimo": "2026-07-19",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 329,
+      "total": 329
+     },
+     "cohetes": [
+      "soyuz-2"
+     ]
+    },
+    {
+     "id": "ll2-36",
+     "ll2": 36,
+     "nombre": {
+      "es": "Sitio 43/3",
+      "en": "Site 43/3"
+     },
+     "en": [
+      40.45,
+      62.9273
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 2,
+      "2026": 3
+     },
+     "ultimo": "2026-09-17",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 234,
+      "total": 234
+     },
+     "cohetes": [
+      "soyuz-2"
+     ]
+    },
+    {
+     "id": "ll2-42",
+     "ll2": 42,
+     "nombre": {
+      "es": "Sitio 35/1 (Angara)",
+      "en": "Site 35/1 (Angara)"
+     },
+     "en": [
+      40.5749,
+      62.92732
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 1
+     },
+     "ultimo": "2026-04-23",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 12,
+      "total": 12
+     },
+     "cohetes": [
+      "angara"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Plesetsk_Cosmodrome_Site_35"
+    }
+   ],
+   "en": [
+    40.494,
+    62.92782
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 9,
+    "2026": 8
+   },
+   "proximos": 0,
+   "cohetes": [
+    "angara",
+    "soyuz-2"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "haiyang",
+   "nombre": {
+    "es": "Puerto Espacial Oriental de Haiyang (lanzamientos desde el mar)",
+    "en": "Haiyang Oriental Spaceport (sea launches)"
+   },
+   "pais": "CHN",
+   "operador": {
+    "es": "Provincia de Shandong y CASC; China Rocket, Galactic Energy, Orienspace",
+    "en": "Shandong Province and CASC; China Rocket, Galactic Energy, Orienspace"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-255",
+     "ll2": 255,
+     "nombre": {
+      "es": "Mar Amarillo (zona 5)",
+      "en": "Yellow Sea (zone 5)"
+     },
+     "en": [
+      123.7,
+      31.2
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 2
+     },
+     "ultimo": "2026-09-15",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "gravity"
+     ]
+    },
+    {
+     "id": "ll2-221",
+     "ll2": 221,
+     "nombre": {
+      "es": "Zona marina frente a Rizhao",
+      "en": "Rizhao offshore zone"
+     },
+     "en": [
+      119.59867,
+      35.39167
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 2
+     },
+     "ultimo": "2026-10-21",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 8,
+      "total": 8
+     },
+     "cohetes": [
+      "ceres",
+      "jielong-3"
+     ]
+    },
+    {
+     "id": "ll2-251",
+     "ll2": 251,
+     "nombre": {
+      "es": "Mar de la China Meridional (zona 3)",
+      "en": "South China Sea (zone 3)"
+     },
+     "en": [
+      112.11667,
+      21.36667
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 2
+     },
+     "ultimo": "2026-04-11",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "jielong-3"
+     ]
+    },
+    {
+     "id": "ll2-89",
+     "ll2": 89,
+     "nombre": {
+      "es": "Zona marina frente a Haiyang",
+      "en": "Haiyang offshore zone"
+     },
+     "en": [
+      121.19836,
+      36.63133
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 2
+     },
+     "ultimo": "2026-08-05",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 10,
+      "total": 10
+     },
+     "cohetes": [
+      "cz-11",
+      "gravity",
+      "jielong-3"
+     ]
+    },
+    {
+     "id": "ll2-252",
+     "ll2": 252,
+     "nombre": {
+      "es": "Plataforma terrestre 1",
+      "en": "Land Launch Pad 1"
+     },
+     "en": [
+      121.18833,
+      36.66431
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [
+      "nebula-1"
+     ]
+    }
+   ],
+   "en": [
+    119.56041,
+    32.2508
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 7,
+    "2026": 8
+   },
+   "proximos": 1,
+   "cohetes": [
+    "ceres",
+    "cz-11",
+    "gravity",
+    "jielong-3",
+    "nebula-1"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "kourou",
+   "nombre": {
+    "es": "Centro Espacial Guayanés (Kourou)",
+    "en": "Guiana Space Centre (Kourou)"
+   },
+   "pais": "EUR",
+   "operador": {
+    "es": "CNES y ESA; Arianespace",
+    "en": "CNES and ESA; Arianespace"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-67",
+     "ll2": 67,
+     "nombre": {
+      "es": "ELA-4 (Ariane 6)",
+      "en": "ELA-4 (Ariane 6)"
+     },
+     "en": [
+      -52.78684,
+      5.25632
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 4
+     },
+     "ultimo": "2026-08-27",
+     "proximos": 2,
+     "siguiente": "2026-11-23",
+     "historico": {
+      "orbitales": 9,
+      "total": 9
+     },
+     "cohetes": [
+      "ariane-6"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Guiana_Space_Centre"
+    },
+    {
+     "id": "ll2-34",
+     "ll2": 34,
+     "nombre": {
+      "es": "ELV (Vega-C)",
+      "en": "ELV (Vega-C)"
+     },
+     "en": [
+      -52.775,
+      5.236
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 2
+     },
+     "ultimo": "2026-09-15",
+     "proximos": 2,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 56,
+      "total": 56
+     },
+     "cohetes": [
+      "vega-c"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/ELA-1"
+    },
+    {
+     "id": "ll2-81",
+     "ll2": 81,
+     "nombre": {
+      "es": "ELS (Soyuz)",
+      "en": "ELS (Soyuz)"
+     },
+     "en": [
+      -52.8346,
+      5.3019
+     ],
+     "precision": "plataforma",
+     "estado": "inactiva",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 26,
+      "total": 26
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "ELS (Soyuz en Kourou): sin uso desde 2022, cuando se suspendió la cooperación con Rusia; la ocupará MaiaSpace (sin fecha confirmada).",
+      "en": "ELS (Soyuz at Kourou): unused since 2022, when cooperation with Russia was suspended; MaiaSpace will take it over (no confirmed date)."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Ensemble_de_Lancement_Soyouz"
+    }
+   ],
+   "en": [
+    -52.79881,
+    5.26474
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 7,
+    "2026": 6
+   },
+   "proximos": 4,
+   "cohetes": [
+    "ariane-6",
+    "vega-c"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "baikonur",
+   "nombre": {
+    "es": "Cosmódromo de Baikonur",
+    "en": "Baikonur Cosmodrome"
+   },
+   "pais": "RUS",
+   "operador": {
+    "es": "Roscosmos",
+    "en": "Roscosmos"
+   },
+   "territorio": {
+    "es": "Kazajistán (arrendado a Rusia hasta 2050)",
+    "en": "Kazakhstan (leased to Russia until 2050)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-20",
+     "ll2": 20,
+     "nombre": {
+      "es": "Sitio 31/6 (Soyuz: tripuladas y Progress)",
+      "en": "Site 31/6 (Soyuz: crewed and Progress)"
+     },
+     "en": [
+      63.564,
+      45.99603
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 6,
+      "2026": 4
+     },
+     "ultimo": "2026-09-16",
+     "proximos": 1,
+     "siguiente": "2026-11-24",
+     "historico": {
+      "orbitales": 430,
+      "total": 430
+     },
+     "cohetes": [
+      "soyuz-2"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_31"
+    },
+    {
+     "id": "ll2-2",
+     "ll2": 2,
+     "nombre": {
+      "es": "Sitio 45/1 (Soyuz-5, antes Zenit)",
+      "en": "Site 45/1 (Soyuz-5, formerly Zenit)"
+     },
+     "en": [
+      63.65301,
+      45.94349
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-04-30",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 46,
+      "total": 47
+     },
+     "cohetes": [
+      "soyuz-5"
+     ]
+    },
+    {
+     "id": "ll2-7",
+     "ll2": 7,
+     "nombre": {
+      "es": "Sitio 81/24 (Protón)",
+      "en": "Site 81/24 (Proton)"
+     },
+     "en": [
+      62.985,
+      46.071
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-02-12",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 93,
+      "total": 93
+     },
+     "cohetes": [
+      "proton-m"
+     ]
+    },
+    {
+     "id": "ll2-15",
+     "ll2": 15,
+     "nombre": {
+      "es": "Sitio 200/39 (Protón)",
+      "en": "Site 200/39 (Proton)"
+     },
+     "en": [
+      63.03209,
+      46.03998
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 167,
+      "total": 167
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Sitio 200/39: Protón-M. Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Site 200/39: Proton-M. No launches in 2025–2026 according to LL2."
+     }
+    }
+   ],
+   "en": [
+    63.30853,
+    46.01263
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 6,
+    "2026": 6
+   },
+   "proximos": 1,
+   "cohetes": [
+    "proton-m",
+    "soyuz-2",
+    "soyuz-5"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "corn-ranch",
+   "nombre": {
+    "es": "Corn Ranch (Van Horn, Texas)",
+    "en": "Corn Ranch (Van Horn, Texas)"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "Blue Origin (vuelos suborbitales)",
+    "en": "Blue Origin (suborbital flights)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-90",
+     "ll2": 90,
+     "nombre": {
+      "es": "Sitio suborbital del oeste de Texas",
+      "en": "West Texas Suborbital Launch Site"
+     },
+     "en": [
+      -104.75712,
+      31.42288
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 9,
+      "2026": 1
+     },
+     "ultimo": "2026-01-22",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 38
+     },
+     "cohetes": [
+      "new-shepard"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Corn_Ranch"
+    }
+   ],
+   "en": [
+    -104.75712,
+    31.42288
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 9,
+    "2026": 1
+   },
+   "proximos": 0,
+   "cohetes": [
+    "new-shepard"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "sriharikota",
+   "nombre": {
+    "es": "Centro Espacial Satish Dhawan (Sriharikota)",
+    "en": "Satish Dhawan Space Centre (Sriharikota)"
+   },
+   "pais": "IND",
+   "operador": {
+    "es": "ISRO",
+    "en": "ISRO"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-50",
+     "ll2": 50,
+     "nombre": {
+      "es": "Primera plataforma (FLP)",
+      "en": "First Launch Pad (FLP)"
+     },
+     "en": [
+      80.235,
+      13.733
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 2
+     },
+     "ultimo": "2026-07-18",
+     "proximos": 3,
+     "siguiente": "2026-11-30",
+     "historico": {
+      "orbitales": 63,
+      "total": 64
+     },
+     "cohetes": [
+      "gaganyaan-tv",
+      "pslv",
+      "sslv",
+      "vikram-1"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Satish_Dhawan_Space_Centre_First_Launch_Pad"
+    },
+    {
+     "id": "ll2-82",
+     "ll2": 82,
+     "nombre": {
+      "es": "Segunda plataforma (SLP)",
+      "en": "Second Launch Pad (SLP)"
+     },
+     "en": [
+      80.2304,
+      13.7199
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 2
+     },
+     "ultimo": "2026-10-30",
+     "proximos": 2,
+     "siguiente": "2026-11-30",
+     "historico": {
+      "orbitales": 33,
+      "total": 34
+     },
+     "cohetes": [
+      "gslv",
+      "lvm3"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Satish_Dhawan_Space_Centre_Second_Launch_Pad"
+    }
+   ],
+   "en": [
+    80.2327,
+    13.72645
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 5,
+    "2026": 4
+   },
+   "proximos": 5,
+   "cohetes": [
+    "gaganyaan-tv",
+    "gslv",
+    "lvm3",
+    "pslv",
+    "sslv",
+    "vikram-1"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "starbase",
+   "nombre": {
+    "es": "Starbase (Boca Chica, Texas)",
+    "en": "Starbase (Boca Chica, Texas)"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "SpaceX",
+    "en": "SpaceX"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-235",
+     "ll2": 235,
+     "nombre": {
+      "es": "Plataforma orbital 2 (OLP-2)",
+      "en": "Orbital Launch Pad 2 (OLP-2)"
+     },
+     "en": [
+      -97.15799,
+      25.99677
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 3
+     },
+     "ultimo": "2026-09-28",
+     "proximos": 1,
+     "siguiente": "2026-11-30",
+     "historico": {
+      "orbitales": 1,
+      "total": 3
+     },
+     "cohetes": [
+      "starship"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/SpaceX_Starbase#Launch_site_(Orbital_Launch_Mount_(Pad_1_and_2))"
+    },
+    {
+     "id": "ll2-188",
+     "ll2": 188,
+     "nombre": {
+      "es": "Plataforma orbital 1 (OLP-1)",
+      "en": "Orbital Launch Pad 1 (OLP-1)"
+     },
+     "en": [
+      -97.15442,
+      25.9962
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 5,
+      "2026": 0
+     },
+     "ultimo": "2025-10-13",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 11
+     },
+     "cohetes": [
+      "starship"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/SpaceX_Starbase#Launch_site_(Orbital_Launch_Mount_(Pad_1_and_2))"
+    }
+   ],
+   "en": [
+    -97.1562,
+    25.99649
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 5,
+    "2026": 3
+   },
+   "proximos": 1,
+   "cohetes": [
+    "starship"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "wallops",
+   "nombre": {
+    "es": "Instalación de Vuelo de Wallops (Puerto Espacial del Atlántico Medio)",
+    "en": "Wallops Flight Facility (Mid-Atlantic Regional Spaceport)"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "NASA y Virginia Spaceport Authority; Rocket Lab, Northrop Grumman",
+    "en": "NASA and Virginia Spaceport Authority; Rocket Lab, Northrop Grumman"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-79",
+     "ll2": 79,
+     "nombre": {
+      "es": "Complejo 2 de Rocket Lab (LA-0C)",
+      "en": "Rocket Lab Launch Complex 2 (LA-0C)"
+     },
+     "en": [
+      -75.48823,
+      37.83326
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 4,
+      "2026": 3
+     },
+     "ultimo": "2026-06-11",
+     "proximos": 3,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 5,
+      "total": 13
+     },
+     "cohetes": [
+      "electron"
+     ]
+    },
+    {
+     "id": "ll2-234",
+     "ll2": 234,
+     "nombre": {
+      "es": "Complejo 3 de Rocket Lab (LA-0D, Neutron)",
+      "en": "Rocket Lab Launch Complex 3 (LA-0D, Neutron)"
+     },
+     "en": [
+      -75.4899,
+      37.83217
+     ],
+     "precision": "plataforma",
+     "estado": "construccion",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "LC-3 de Rocket Lab para Neutron. Primer vuelo sin confirmar.",
+      "en": "Rocket Lab LC-3 for Neutron. First flight unconfirmed."
+     }
+    },
+    {
+     "id": "ll2-76",
+     "ll2": 76,
+     "nombre": {
+      "es": "Área de lanzamiento 0A (Antares)",
+      "en": "Launch Area 0A (Antares)"
+     },
+     "en": [
+      -75.4881,
+      37.8337
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 19,
+      "total": 19
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "LA-0A (Antares). Antares 230+ se retiró en 2023; Antares 330 sin fecha confirmada.",
+      "en": "LA-0A (Antares). Antares 230+ retired in 2023; Antares 330 has no confirmed date."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Mid-Atlantic_Regional_Spaceport_Launch_Pad_0#Pad_0A"
+    }
+   ],
+   "en": [
+    -75.48874,
+    37.83304
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 3
+   },
+   "proximos": 3,
+   "cohetes": [
+    "electron"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "tanegashima",
+   "nombre": {
+    "es": "Centro Espacial de Tanegashima",
+    "en": "Tanegashima Space Center"
+   },
+   "pais": "JPN",
+   "operador": {
+    "es": "JAXA; Mitsubishi Heavy Industries",
+    "en": "JAXA; Mitsubishi Heavy Industries"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-209",
+     "ll2": 209,
+     "nombre": {
+      "es": "Complejo Yoshinobu, plataforma 2 (H3)",
+      "en": "Yoshinobu Launch Complex, pad 2 (H3)"
+     },
+     "en": [
+      130.97564,
+      30.40094
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 3,
+      "2026": 3
+     },
+     "ultimo": "2026-10-19",
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 19,
+      "total": 19
+     },
+     "cohetes": [
+      "h3"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Yoshinobu_Launch_Complex"
+    },
+    {
+     "id": "ll2-41",
+     "ll2": 41,
+     "nombre": {
+      "es": "Complejo Yoshinobu, plataforma 1",
+      "en": "Yoshinobu Launch Complex, pad 1"
+     },
+     "en": [
+      130.97775,
+      30.40081
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 0
+     },
+     "ultimo": "2025-06-28",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 57,
+      "total": 57
+     },
+     "cohetes": [
+      "h-iia"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Yoshinobu_Launch_Complex"
+    }
+   ],
+   "en": [
+    130.9767,
+    30.40088
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 3
+   },
+   "proximos": 1,
+   "cohetes": [
+    "h-iia",
+    "h3"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "vostochny",
+   "nombre": {
+    "es": "Cosmódromo de Vostochni",
+    "en": "Vostochny Cosmodrome"
+   },
+   "pais": "RUS",
+   "operador": {
+    "es": "Roscosmos",
+    "en": "Roscosmos"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-83",
+     "ll2": 83,
+     "nombre": {
+      "es": "Sitio 1S (Soyuz-2)",
+      "en": "Site 1S (Soyuz-2)"
+     },
+     "en": [
+      128.33393,
+      51.8844
+     ],
+     "precision": "complejo",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 2,
+      "2026": 0
+     },
+     "ultimo": "2025-12-28",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 20,
+      "total": 20
+     },
+     "cohetes": [
+      "soyuz-2"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Vostochny_Cosmodrome"
+    },
+    {
+     "id": "ll2-108",
+     "ll2": 108,
+     "nombre": {
+      "es": "Sitio 1A (Angara)",
+      "en": "Site 1A (Angara)"
+     },
+     "en": [
+      128.33393,
+      51.8844
+     ],
+     "precision": "complejo",
+     "estado": "espera",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Sitio 1A: plataforma de Angara (estrenada en 2023). Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Site 1A: Angara pad (first used in 2023). No launches in 2025–2026 according to LL2."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Vostochny_Cosmodrome"
+    }
+   ],
+   "en": [
+    128.33393,
+    51.8844
+   ],
+   "estado": "activa-2025",
+   "lanzamientos": {
+    "2025": 2,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [
+    "soyuz-2"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "naro",
+   "nombre": {
+    "es": "Centro Espacial de Naro",
+    "en": "Naro Space Center"
+   },
+   "pais": "KOR",
+   "operador": {
+    "es": "KARI (Instituto Coreano de Investigación Aeroespacial)",
+    "en": "KARI (Korea Aerospace Research Institute)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-192",
+     "ll2": 192,
+     "nombre": {
+      "es": "Complejo LC-2 (Nuri)",
+      "en": "Launch Complex LC-2 (Nuri)"
+     },
+     "en": [
+      127.53507,
+      34.43187
+     ],
+     "precision": "complejo",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-10-07",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 5,
+      "total": 6
+     },
+     "cohetes": [
+      "nuri"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Naro_Space_Center"
+    }
+   ],
+   "en": [
+    127.53507,
+    34.43187
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "proximos": 0,
+   "cohetes": [
+    "nuri"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "andoya",
+   "nombre": {
+    "es": "Puerto Espacial de Andøya",
+    "en": "Andøya Spaceport"
+   },
+   "pais": "NOR",
+   "operador": {
+    "es": "Andøya Space; Isar Aerospace",
+    "en": "Andøya Space; Isar Aerospace"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-51",
+     "ll2": 51,
+     "nombre": {
+      "es": "Plataforma orbital",
+      "en": "Orbital launch pad"
+     },
+     "en": [
+      15.5895,
+      69.1084
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 1
+     },
+     "ultimo": "2026-09-05",
+     "proximos": 4,
+     "siguiente": "2026-11-26",
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [
+      "spectrum"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/And%C3%B8ya_Space"
+    }
+   ],
+   "en": [
+    15.5895,
+    69.1084
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "proximos": 4,
+   "cohetes": [
+    "spectrum"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "aire",
+   "nombre": {
+    "es": "Lanzamiento desde avión",
+    "en": "Air launch"
+   },
+   "pais": "USA",
+   "operador": {
+    "es": "Northrop Grumman (Pegasus XL)",
+    "en": "Northrop Grumman (Pegasus XL)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-59",
+     "ll2": 59,
+     "nombre": {
+      "es": "Atolón de Kwajalein (Pegasus XL desde el L-1011)",
+      "en": "Kwajalein Atoll (Pegasus XL from the L-1011)"
+     },
+     "en": [
+      167.73333,
+      8.71667
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-07-03",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 5,
+      "total": 5
+     },
+     "cohetes": [
+      "pegasus-xl"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Kwajalein_Atoll"
+    }
+   ],
+   "en": [
+    167.73333,
+    8.71667
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 1
+   },
+   "proximos": 0,
+   "cohetes": [
+    "pegasus-xl"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "alcantara",
+   "nombre": {
+    "es": "Centro de Lanzamiento de Alcântara",
+    "en": "Alcântara Launch Center"
+   },
+   "pais": "BRA",
+   "operador": {
+    "es": "Fuerza Aérea Brasileña; Innospace (Corea del Sur)",
+    "en": "Brazilian Air Force; Innospace (South Korea)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-240",
+     "ll2": 240,
+     "nombre": {
+      "es": "Plataforma HANBIT",
+      "en": "HANBIT pad"
+     },
+     "en": [
+      -44.36873,
+      -2.31698
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 0
+     },
+     "ultimo": "2025-12-23",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 1,
+      "total": 2
+     },
+     "cohetes": [
+      "hanbit-nano"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Alc%C3%A2ntara_Space_Center"
+    }
+   ],
+   "en": [
+    -44.36873,
+    -2.31698
+   ],
+   "estado": "activa-2025",
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [
+    "hanbit-nano"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "kii",
+   "nombre": {
+    "es": "Puerto Espacial de Kii",
+    "en": "Spaceport Kii"
+   },
+   "pais": "JPN",
+   "operador": {
+    "es": "Space One",
+    "en": "Space One"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-220",
+     "ll2": 220,
+     "nombre": {
+      "es": "Plataforma de Space One (KAIROS)",
+      "en": "Space One pad (KAIROS)"
+     },
+     "en": [
+      135.8895,
+      33.54422
+     ],
+     "precision": "plataforma",
+     "estado": "activa",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 1
+     },
+     "ultimo": "2026-03-05",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 3,
+      "total": 3
+     },
+     "cohetes": [
+      "kairos"
+     ]
+    }
+   ],
+   "en": [
+    135.8895,
+    33.54422
+   ],
+   "estado": "activa",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 1
+   },
+   "proximos": 0,
+   "cohetes": [
+    "kairos"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "bowen",
+   "nombre": {
+    "es": "Puerto Espacial Orbital de Bowen",
+    "en": "Bowen Orbital Spaceport"
+   },
+   "pais": "AUS",
+   "operador": {
+    "es": "Gilmour Space Technologies",
+    "en": "Gilmour Space Technologies"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-238",
+     "ll2": 238,
+     "nombre": {
+      "es": "Plataforma del Eris",
+      "en": "Eris pad"
+     },
+     "en": [
+      148.11296,
+      -19.95815
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 0
+     },
+     "ultimo": "2025-07-29",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [
+      "eris"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Gilmour_Space_Technologies#Bowen_Orbital_Spaceport_(BOS)"
+    }
+   ],
+   "en": [
+    148.11296,
+    -19.95815
+   ],
+   "estado": "activa-2025",
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [
+    "eris"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "palmachim",
+   "nombre": {
+    "es": "Base aérea de Palmajim",
+    "en": "Palmachim Airbase"
+   },
+   "pais": "ISR",
+   "operador": {
+    "es": "Fuerza Aérea de Israel; IAI",
+    "en": "Israeli Air Force; IAI"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-75",
+     "ll2": 75,
+     "nombre": {
+      "es": "Plataforma del Shavit",
+      "en": "Shavit pad"
+     },
+     "en": [
+      34.68028,
+      31.88444
+     ],
+     "precision": "plataforma",
+     "estado": "activa-2025",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 1,
+      "2026": 0
+     },
+     "ultimo": "2025-09-02",
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 13,
+      "total": 13
+     },
+     "cohetes": [
+      "shavit"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Palmachim_Airbase"
+    }
+   ],
+   "en": [
+    34.68028,
+    31.88444
+   ],
+   "estado": "activa-2025",
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [
+    "shavit"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "tonghae",
+   "nombre": {
+    "es": "Base de Lanzamiento de Satélites de Tonghae",
+    "en": "Tonghae Satellite Launching Ground"
+   },
+   "pais": "PRK",
+   "operador": {
+    "es": "NATA",
+    "en": "NATA"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-184",
+     "ll2": 184,
+     "nombre": {
+      "es": "Plataforma de satélites",
+      "en": "Satellite launch pad"
+     },
+     "en": [
+      129.6659,
+      40.8558
+     ],
+     "precision": "plataforma",
+     "estado": "inactiva",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 2,
+      "total": 2
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Tonghae: Unha-2 (2009) y Kwangmyongsong-1 (1998, según LL2). Sin uso orbital confirmado después.",
+      "en": "Tonghae: Unha-2 (2009) and Kwangmyongsong-1 (1998, according to LL2). No confirmed orbital use since."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Tonghae_Satellite_Launching_Ground"
+    }
+   ],
+   "en": [
+    129.6659,
+    40.8558
+   ],
+   "estado": "inactiva",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "shahrud",
+   "nombre": {
+    "es": "Polígono de Shahrud",
+    "en": "Shahrud test site"
+   },
+   "pais": "IRN",
+   "operador": {
+    "es": "Fuerza Aeroespacial de la Guardia Revolucionaria (IRGC)",
+    "en": "IRGC Aerospace Force"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-115",
+     "ll2": 115,
+     "nombre": {
+      "es": "Plataforma de lanzamiento (Qased, Qaem 100)",
+      "en": "Launch platform (Qased, Qaem 100)"
+     },
+     "en": [
+      55.33394,
+      36.2006
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 6,
+      "total": 6
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Shahrud: Qased y Qaem 100 (IRGC). Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Shahrud: Qased and Qaem 100 (IRGC). No launches in 2025–2026 according to LL2."
+     }
+    }
+   ],
+   "en": [
+    55.33394,
+    36.2006
+   ],
+   "estado": "espera",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "kulasekarapattinam",
+   "nombre": {
+    "es": "Puerto Espacial de Kulasekarapattinam",
+    "en": "Kulasekarapattinam Spaceport"
+   },
+   "pais": "IND",
+   "operador": {
+    "es": "ISRO",
+    "en": "ISRO"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-258",
+     "ll2": 258,
+     "nombre": {
+      "es": "Complejo del SSLV",
+      "en": "SSLV launch complex"
+     },
+     "en": [
+      78.01824,
+      8.35889
+     ],
+     "precision": "plataforma",
+     "estado": "construccion",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Segundo puerto de la ISRO, para el SSLV (en construcción; estreno sin confirmar).",
+      "en": "ISRO's second spaceport, for SSLV (under construction; first launch unconfirmed)."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/SSLV_Launch_Complex"
+    }
+   ],
+   "en": [
+    78.01824,
+    8.35889
+   ],
+   "estado": "construccion",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "esrange",
+   "nombre": {
+    "es": "Centro Espacial de Esrange",
+    "en": "Esrange Space Center"
+   },
+   "pais": "SWE",
+   "operador": {
+    "es": "SSC (Swedish Space Corporation)",
+    "en": "SSC (Swedish Space Corporation)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-239",
+     "ll2": 239,
+     "nombre": {
+      "es": "Complejo 3B (Themis)",
+      "en": "Launch Complex 3B (Themis)"
+     },
+     "en": [
+      21.165,
+      67.87737
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [
+      "themis"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/Esrange#Reusable_Rocket_Testing"
+    }
+   ],
+   "en": [
+    21.165,
+    67.87737
+   ],
+   "estado": "preparacion",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 1,
+   "cohetes": [
+    "themis"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "uchinoura",
+   "nombre": {
+    "es": "Centro Espacial de Uchinoura",
+    "en": "Uchinoura Space Center"
+   },
+   "pais": "JPN",
+   "operador": {
+    "es": "JAXA",
+    "en": "JAXA"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-47",
+     "ll2": 47,
+     "nombre": {
+      "es": "Centro Mu (Epsilon)",
+      "en": "Mu Center (Epsilon)"
+     },
+     "en": [
+      131.08213,
+      31.25098
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 36,
+      "total": 36
+     },
+     "cohetes": [
+      "epsilon-s"
+     ],
+     "nota": {
+      "es": "Centro Mu: Epsilon S (ensayos de motor fallidos en 2023 y 2024). Próximo vuelo sin confirmar.",
+      "en": "Mu Center: Epsilon S (failed motor tests in 2023 and 2024). Next flight unconfirmed."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Uchinoura_Space_Center"
+    }
+   ],
+   "en": [
+    131.08213,
+    31.25098
+   ],
+   "estado": "preparacion",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 1,
+   "cohetes": [
+    "epsilon-s"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "jeju-mar",
+   "nombre": {
+    "es": "Plataforma marina de la ADD (frente a Jeju)",
+    "en": "ADD offshore platform (off Jeju)"
+   },
+   "pais": "KOR",
+   "operador": {
+    "es": "ADD (Agencia de Desarrollo de Defensa)",
+    "en": "ADD (Agency for Defense Development)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-216",
+     "ll2": 216,
+     "nombre": {
+      "es": "Plataforma marina de la ADD",
+      "en": "ADD offshore platform"
+     },
+     "en": [
+      126.36667,
+      33.21667
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-11-30",
+     "historico": {
+      "orbitales": 1,
+      "total": 1
+     },
+     "cohetes": [
+      "add-sfs"
+     ]
+    }
+   ],
+   "en": [
+    126.36667,
+    33.21667
+   ],
+   "estado": "preparacion",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 1,
+   "cohetes": [
+    "add-sfs"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "sohae",
+   "nombre": {
+    "es": "Estación de Lanzamiento de Satélites de Sohae",
+    "en": "Sohae Satellite Launching Station"
+   },
+   "pais": "PRK",
+   "operador": {
+    "es": "NATA (Administración Nacional de Tecnología Aeroespacial)",
+    "en": "NATA (National Aerospace Technology Administration)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-208",
+     "ll2": 208,
+     "nombre": {
+      "es": "Plataforma nueva (Chollima-1)",
+      "en": "New pad (Chollima-1)"
+     },
+     "en": [
+      124.73664,
+      39.65286
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 4,
+      "total": 4
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Plataforma del Chollima-1 (3 intentos en 2023, satélite en órbita en noviembre de 2023; fallo en mayo de 2024). Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Chollima-1 pad (3 attempts in 2023, satellite in orbit in November 2023; failure in May 2024). No launches in 2025–2026 according to LL2."
+     }
+    },
+    {
+     "id": "ll2-74",
+     "ll2": 74,
+     "nombre": {
+      "es": "Plataforma del Unha",
+      "en": "Unha pad"
+     },
+     "en": [
+      124.70537,
+      39.66007
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 3,
+      "total": 3
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Plataforma del Unha-3 (2012 y 2016). Sin lanzamientos desde entonces según LL2.",
+      "en": "Unha-3 pad (2012 and 2016). No launches since then according to LL2."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Sohae_Satellite_Launching_Station"
+    }
+   ],
+   "en": [
+    124.72101,
+    39.65646
+   ],
+   "estado": "espera",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "etlaq",
+   "nombre": {
+    "es": "Puerto Espacial de Etlaq",
+    "en": "Etlaq Spaceport"
+   },
+   "pais": "OMN",
+   "operador": {
+    "es": "National Aerospace Services Company (NASCOM)",
+    "en": "National Aerospace Services Company (NASCOM)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-254",
+     "ll2": 254,
+     "nombre": {
+      "es": "Complejo de lanzamiento 3",
+      "en": "Launch Complex 3"
+     },
+     "en": [
+      56.822,
+      18.7862
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Etlaq: primer puerto espacial de Omán (vuelo suborbital de prueba en 2024). Sin lanzamiento orbital.",
+      "en": "Etlaq: Oman's first spaceport (suborbital test flight in 2024). No orbital launch."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Etlaq_Spaceport"
+    }
+   ],
+   "en": [
+    56.822,
+    18.7862
+   ],
+   "estado": "espera",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "semnan",
+   "nombre": {
+    "es": "Centro Espacial de Semnán (Imam Jomeini)",
+    "en": "Semnan Space Center (Imam Khomeini)"
+   },
+   "pais": "IRN",
+   "operador": {
+    "es": "Agencia Espacial Iraní (ISA)",
+    "en": "Iranian Space Agency (ISA)"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-58",
+     "ll2": 58,
+     "nombre": {
+      "es": "Plataforma del Safir",
+      "en": "Safir pad"
+     },
+     "en": [
+      53.92094,
+      35.23462
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 8,
+      "total": 8
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Plataforma del Safir. Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Safir pad. No launches in 2025–2026 according to LL2."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Semnan_Space_Center#Circular_launch_platform"
+    },
+    {
+     "id": "ll2-88",
+     "ll2": 88,
+     "nombre": {
+      "es": "Puerto espacial Imam Jomeini (Simorgh)",
+      "en": "Imam Khomeini Spaceport (Simorgh)"
+     },
+     "en": [
+      53.9505,
+      35.23701
+     ],
+     "precision": "plataforma",
+     "estado": "espera",
+     "confirmado": false,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 0,
+     "siguiente": null,
+     "historico": {
+      "orbitales": 7,
+      "total": 7
+     },
+     "cohetes": [],
+     "nota": {
+      "es": "Puerto espacial Imam Jomeini (Simorgh). Sin lanzamientos en 2025–2026 según LL2.",
+      "en": "Imam Khomeini Spaceport (Simorgh). No launches in 2025–2026 according to LL2."
+     },
+     "wiki": "https://en.wikipedia.org/wiki/Imam_Khomeini_Spaceport"
+    }
+   ],
+   "en": [
+    53.93572,
+    35.23582
+   ],
+   "estado": "espera",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 0,
+   "cohetes": [],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  },
+  {
+   "id": "saxavord",
+   "nombre": {
+    "es": "Puerto Espacial de SaxaVord (Shetland)",
+    "en": "SaxaVord Spaceport (Shetland)"
+   },
+   "pais": "GBR",
+   "operador": {
+    "es": "SaxaVord; Rocket Factory Augsburg",
+    "en": "SaxaVord; Rocket Factory Augsburg"
+   },
+   "epocas": [
+    "actual"
+   ],
+   "plataformas": [
+    {
+     "id": "ll2-205",
+     "ll2": 205,
+     "nombre": {
+      "es": "Plataforma Fredo (RFA One)",
+      "en": "Fredo pad (RFA One)"
+     },
+     "en": [
+      -0.7742,
+      60.8187
+     ],
+     "precision": "plataforma",
+     "estado": "preparacion",
+     "confirmado": true,
+     "lanzamientos": {
+      "2025": 0,
+      "2026": 0
+     },
+     "ultimo": null,
+     "proximos": 1,
+     "siguiente": "2026-12-31",
+     "historico": {
+      "orbitales": 0,
+      "total": 0
+     },
+     "cohetes": [
+      "rfa-one"
+     ],
+     "wiki": "https://en.wikipedia.org/wiki/SaxaVord_Spaceport"
+    }
+   ],
+   "en": [
+    -0.7742,
+    60.8187
+   ],
+   "estado": "preparacion",
+   "lanzamientos": {
+    "2025": 0,
+    "2026": 0
+   },
+   "proximos": 1,
+   "cohetes": [
+    "rfa-one"
+   ],
+   "fuente": {
+    "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+    "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+   }
+  }
+ ],
+ "cohetes": [
+  {
+   "clave": "falcon-9",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "SpaceX",
+   "primerVuelo": 2010,
+   "alto": 70,
+   "diametro": 3.7,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 70 m × 3,65 m",
+     "en": "LL2: 70 m × 3.65 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Falcon 9 Block 5",
+    "en": "Falcon 9 Block 5"
+   },
+   "lanzamientos": {
+    "2025": 165,
+    "2026": 118
+   },
+   "pieza": "cohete-falcon-9"
+  },
+  {
+   "clave": "falcon-heavy",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "SpaceX",
+   "primerVuelo": 2018,
+   "alto": 70,
+   "diametro": 3.66,
+   "ancho": 12.2,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 70 m × 12,2 m (ancho total)",
+     "en": "LL2: 70 m × 12.2 m (overall width)"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Falcon Heavy",
+    "en": "Falcon Heavy"
+   },
+   "lanzamientos": {
+    "2026": 3
+   },
+   "pieza": "cohete-falcon-heavy",
+   "aceleradores": 2
+  },
+  {
+   "clave": "vulcan",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "United Launch Alliance",
+   "primerVuelo": 2024,
+   "alto": 61.6,
+   "diametro": 5.4,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 61,6 m × 5,4 m (VC2S)",
+     "en": "LL2: 61.6 m × 5.4 m (VC2S)"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Vulcan Centaur",
+    "en": "Vulcan Centaur"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-vulcan",
+   "aceleradores": 2
+  },
+  {
+   "clave": "new-glenn",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Blue Origin",
+   "primerVuelo": 2025,
+   "alto": 98,
+   "diametro": 7,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 98 m × 7 m",
+     "en": "LL2: 98 m × 7 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "New Glenn",
+    "en": "New Glenn"
+   },
+   "lanzamientos": {
+    "2025": 2,
+    "2026": 1
+   },
+   "pieza": "cohete-new-glenn"
+  },
+  {
+   "clave": "sls",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "NASA (Boeing, Northrop Grumman)",
+   "primerVuelo": 2022,
+   "alto": 98,
+   "diametro": 8.4,
+   "fuentes": [
+    {
+     "es": "NASA, «Space Launch System» (98 m; etapa central de 8,4 m)",
+     "en": "NASA, \"Space Launch System\" (98 m; 8.4 m core stage)"
+    },
+    {
+     "es": "LL2: 98 m × 8,4 m",
+     "en": "LL2: 98 m × 8.4 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "SLS Block 1 (Sistema de Lanzamiento Espacial)",
+    "en": "SLS Block 1 (Space Launch System)"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": "cohete-sls",
+   "aceleradores": 2
+  },
+  {
+   "clave": "starship",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "SpaceX",
+   "primerVuelo": 2023,
+   "alto": 124.4,
+   "diametro": 9,
+   "fuentes": [
+    {
+     "es": "LL2: 124,4 m × 9 m (V3)",
+     "en": "LL2: 124.4 m × 9 m (V3)"
+    },
+    {
+     "es": "SpaceX: Block 2, 123,1 m (pieza 3D existente, a −1,0 %)",
+     "en": "SpaceX: Block 2, 123.1 m (existing 3D piece, −1.0 %)"
+    }
+   ],
+   "modelo": true,
+   "pieza": "starship-completo",
+   "nota": {
+    "es": "En vuelos de prueba (V3 en 2026); aún no opera en servicio regular.",
+    "en": "In test flights (V3 in 2026); not yet in regular service."
+   },
+   "nombre": {
+    "es": "Starship (Super Heavy + nave)",
+    "en": "Starship (Super Heavy + ship)"
+   },
+   "lanzamientos": {
+    "2025": 5,
+    "2026": 3
+   }
+  },
+  {
+   "clave": "electron",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Rocket Lab",
+   "primerVuelo": 2017,
+   "alto": 18,
+   "diametro": 1.2,
+   "fuentes": [
+    {
+     "es": "Rocket Lab, «Electron» (18 m; 1,2 m)",
+     "en": "Rocket Lab, \"Electron\" (18 m; 1.2 m)"
+    },
+    {
+     "es": "LL2: 18 m × 1,2 m",
+     "en": "LL2: 18 m × 1.2 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Electron",
+    "en": "Electron"
+   },
+   "lanzamientos": {
+    "2025": 21,
+    "2026": 20
+   },
+   "pieza": "cohete-electron"
+  },
+  {
+   "clave": "firefly-alpha",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Firefly Aerospace",
+   "primerVuelo": 2021,
+   "alto": 29.48,
+   "diametro": 1.8,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 29,6 m × 1,82 m",
+     "en": "LL2: 29.6 m × 1.82 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Firefly Alpha",
+    "en": "Firefly Alpha"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-firefly-alpha"
+  },
+  {
+   "clave": "minotaur-iv",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Northrop Grumman",
+   "primerVuelo": 2010,
+   "alto": 23.9,
+   "diametro": 2.35,
+   "fuentes": [
+    {
+     "es": "LL2: 23,9 m × 2,35 m",
+     "en": "LL2: 23.9 m × 2.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Minotaur IV",
+    "en": "Minotaur IV"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "atlas-v",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "United Launch Alliance",
+   "primerVuelo": 2002,
+   "alto": null,
+   "diametro": 3.81,
+   "fuentes": [
+    {
+     "es": "LL2: 58 m × 3,8 m (N22)",
+     "en": "LL2: 58 m × 3.8 m (N22)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "el alto depende de la configuración",
+    "en": "height depends on the configuration"
+   },
+   "nota": {
+    "es": "Últimas unidades (Amazon Kuiper, Starliner); se retira. El alto depende de la configuración (LL2 solo publica la N22).",
+    "en": "Final units (Amazon Kuiper, Starliner); being retired. Height depends on the configuration (LL2 only lists the N22)."
+   },
+   "nombre": {
+    "es": "Atlas V",
+    "en": "Atlas V"
+   },
+   "lanzamientos": {
+    "2025": 5,
+    "2026": 4
+   },
+   "pieza": null
+  },
+  {
+   "clave": "pegasus-xl",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Northrop Grumman",
+   "primerVuelo": 1994,
+   "alto": 17.6,
+   "diametro": 1.27,
+   "fuentes": [
+    {
+     "es": "LL2: 17,6 m × 1,27 m",
+     "en": "LL2: 17.6 m × 1.27 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Pegasus XL",
+    "en": "Pegasus XL"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "new-shepard",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Blue Origin",
+   "primerVuelo": 2015,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "New Shepard (suborbital)",
+    "en": "New Shepard (suborbital)"
+   },
+   "lanzamientos": {
+    "2025": 9,
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "terran-r",
+   "pais": "USA",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Relativity Space",
+   "primerVuelo": null,
+   "alto": 66,
+   "diametro": 5.5,
+   "fuentes": [
+    {
+     "es": "LL2: 66 m × 5,5 m",
+     "en": "LL2: 66 m × 5.5 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "Terran R",
+    "en": "Terran R"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "neutron",
+   "pais": "USA",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Rocket Lab",
+   "primerVuelo": null,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "Rocket Lab (primer vuelo sin confirmar)",
+     "en": "Rocket Lab (first flight unconfirmed)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "Neutron",
+    "en": "Neutron"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "cz-2c",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 1982,
+   "alto": 42,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 42 m × 3,35 m",
+     "en": "LL2: 42 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 2C",
+    "en": "Long March 2C"
+   },
+   "lanzamientos": {
+    "2025": 3,
+    "2026": 4
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-2d",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 1992,
+   "alto": 38.3,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 38,3 m × 3,35 m",
+     "en": "LL2: 38.3 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 2D",
+    "en": "Long March 2D"
+   },
+   "lanzamientos": {
+    "2025": 7,
+    "2026": 5
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-2f",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 1999,
+   "alto": 62,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 62 m × 3,35 m (2F/G)",
+     "en": "LL2: 62 m × 3.35 m (2F/G)"
+    },
+    {
+     "es": "CMSA (Agencia de Vuelos Tripulados de China): 58,3 m con torre de escape en 2F; 62 m en 2F/G",
+     "en": "CMSA (China Manned Space Agency): 58.3 m with escape tower for 2F; 62 m for 2F/G"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 2F (Shenzhou)",
+    "en": "Long March 2F (Shenzhou)"
+   },
+   "lanzamientos": {
+    "2025": 3,
+    "2026": 2
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-3b",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2007,
+   "alto": 56.3,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 56,3 m × 3,35 m",
+     "en": "LL2: 56.3 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 3B/E",
+    "en": "Long March 3B/E"
+   },
+   "lanzamientos": {
+    "2025": 15,
+    "2026": 3
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-4b",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 1999,
+   "alto": 44.1,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 44,1 m × 3,35 m",
+     "en": "LL2: 44.1 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 4B",
+    "en": "Long March 4B"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 3
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-4c",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2006,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Larga Marcha 4C",
+    "en": "Long March 4C"
+   },
+   "lanzamientos": {
+    "2025": 3,
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-5",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2016,
+   "alto": 57,
+   "diametro": 5,
+   "fuentes": [
+    {
+     "es": "LL2: 57 m × 5 m",
+     "en": "LL2: 57 m × 5 m"
+    },
+    {
+     "es": "Wikidata (Q787531): diámetro 5 m",
+     "en": "Wikidata (Q787531): 5 m diameter"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Larga Marcha 5",
+    "en": "Long March 5"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 1
+   },
+   "pieza": "cohete-cz-5",
+   "aceleradores": 4
+  },
+  {
+   "clave": "cz-6a",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "SAST (CASC)",
+   "primerVuelo": 2022,
+   "alto": 50,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 50 m × 3,35 m",
+     "en": "LL2: 50 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 6A",
+    "en": "Long March 6A"
+   },
+   "lanzamientos": {
+    "2025": 11,
+    "2026": 11
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-7",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2016,
+   "alto": 53.1,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 53,1 m × 3,35 m (7)",
+     "en": "LL2: 53.1 m × 3.35 m (7)"
+    },
+    {
+     "es": "Wikidata (Q3544124): diámetro 3,35 m",
+     "en": "Wikidata (Q3544124): 3.35 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nota": {
+    "es": "Solo el diámetro tiene dos fuentes; el alto, una.",
+    "en": "Only the diameter has two sources; the height, one."
+   },
+   "nombre": {
+    "es": "Larga Marcha 7 / 7A",
+    "en": "Long March 7 / 7A"
+   },
+   "lanzamientos": {
+    "2025": 7,
+    "2026": 5
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-8",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2020,
+   "alto": 50.34,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 50,34 m × 3,35 m",
+     "en": "LL2: 50.34 m × 3.35 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Larga Marcha 8 / 8A",
+    "en": "Long March 8 / 8A"
+   },
+   "lanzamientos": {
+    "2025": 7,
+    "2026": 9
+   },
+   "pieza": "cohete-cz-8",
+   "aceleradores": 2
+  },
+  {
+   "clave": "cz-10",
+   "pais": "CHN",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2026,
+   "alto": 92.5,
+   "diametro": 5,
+   "fuentes": [
+    {
+     "es": "LL2: 92,5 m × 5 m (10); 10A 67,4 m; 10B 63 m",
+     "en": "LL2: 92.5 m × 5 m (10); 10A 67.4 m; 10B 63 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nota": {
+    "es": "Lanzador lunar tripulado. El 10B voló en julio de 2026 (LL2); el 10 y el 10A siguen en desarrollo.",
+    "en": "Crewed lunar launcher. The 10B flew in July 2026 (LL2); the 10 and 10A remain in development."
+   },
+   "nombre": {
+    "es": "Larga Marcha 10 / 10A / 10B",
+    "en": "Long March 10 / 10A / 10B"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-11",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CALT (CASC)",
+   "primerVuelo": 2015,
+   "alto": 20,
+   "diametro": 2,
+   "fuentes": [
+    {
+     "es": "LL2: 20 m × 2 m",
+     "en": "LL2: 20 m × 2 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Larga Marcha 11",
+    "en": "Long March 11"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "cz-12",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CASC",
+   "primerVuelo": 2024,
+   "alto": 62,
+   "diametro": 3.8,
+   "fuentes": [
+    {
+     "es": "LL2: 62 m × 3,8 m (12)",
+     "en": "LL2: 62 m × 3.8 m (12)"
+    },
+    {
+     "es": "Wikidata (Q124675532): diámetro 3,8 m",
+     "en": "Wikidata (Q124675532): 3.8 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nota": {
+    "es": "Solo el diámetro tiene dos fuentes; el alto, una.",
+    "en": "Only the diameter has two sources; the height, one."
+   },
+   "nombre": {
+    "es": "Larga Marcha 12 / 12A / 12B",
+    "en": "Long March 12 / 12A / 12B"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 6
+   },
+   "pieza": null
+  },
+  {
+   "clave": "kuaizhou",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ExPace (CASIC)",
+   "primerVuelo": 2017,
+   "alto": 19.4,
+   "diametro": 1.4,
+   "fuentes": [
+    {
+     "es": "LL2: 19,4 m × 1,4 m (1A)",
+     "en": "LL2: 19.4 m × 1.4 m (1A)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Kuaizhou 1A / 11",
+    "en": "Kuaizhou 1A / 11"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 3
+   },
+   "pieza": null
+  },
+  {
+   "clave": "ceres",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Galactic Energy",
+   "primerVuelo": 2020,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Ceres-1 / Ceres-1S / Ceres-2",
+    "en": "Ceres-1 / Ceres-1S / Ceres-2"
+   },
+   "lanzamientos": {
+    "2025": 6,
+    "2026": 3
+   },
+   "pieza": null
+  },
+  {
+   "clave": "hyperbola",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "i-Space",
+   "primerVuelo": 2019,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "LL2 da 38 m para el Hyperbola-1; sin segunda fuente, queda sin confirmar.",
+    "en": "LL2 gives 38 m for Hyperbola-1; without a second source it stays unconfirmed."
+   },
+   "nombre": {
+    "es": "Hyperbola-1 / Hyperbola-3",
+    "en": "Hyperbola-1 / Hyperbola-3"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "kinetica",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "CAS Space",
+   "primerVuelo": 2022,
+   "alto": 30,
+   "diametro": 2.65,
+   "fuentes": [
+    {
+     "es": "LL2: 30 m × 2,65 m (1)",
+     "en": "LL2: 30 m × 2.65 m (1)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Kinetica-1 / Kinetica-2 (Lijian)",
+    "en": "Kinetica-1 / Kinetica-2 (Lijian)"
+   },
+   "lanzamientos": {
+    "2025": 5,
+    "2026": 7
+   },
+   "pieza": null
+  },
+  {
+   "clave": "zhuque-2e",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "LandSpace",
+   "primerVuelo": 2024,
+   "alto": 49.5,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 49,5 m × 3,35 m",
+     "en": "LL2: 49.5 m × 3.35 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Zhuque-2E",
+    "en": "Zhuque-2E"
+   },
+   "lanzamientos": {
+    "2025": 2,
+    "2026": 4
+   },
+   "pieza": "cohete-zhuque-2e"
+  },
+  {
+   "clave": "zhuque-3",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "LandSpace",
+   "primerVuelo": 2025,
+   "alto": 76.6,
+   "diametro": 4.5,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 76,6 m × 4,5 m",
+     "en": "LL2: 76.6 m × 4.5 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Zhuque-3",
+    "en": "Zhuque-3"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-zhuque-3"
+  },
+  {
+   "clave": "jielong-3",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "China Rocket (CALT)",
+   "primerVuelo": 2022,
+   "alto": 32,
+   "diametro": 2.64,
+   "fuentes": [
+    {
+     "es": "LL2: 32 m × 2,64 m",
+     "en": "LL2: 32 m × 2.64 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Jielong-3 (Smart Dragon 3)",
+    "en": "Jielong-3 (Smart Dragon 3)"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 4
+   },
+   "pieza": null
+  },
+  {
+   "clave": "gravity",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Orienspace",
+   "primerVuelo": 2024,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    },
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "las fuentes no coinciden",
+    "en": "sources disagree"
+   },
+   "nota": {
+    "es": "Wikidata da 2,94 m de alto (dato erróneo); sin medida fiable.",
+    "en": "Wikidata gives 2.94 m in height (erroneous); no reliable measurement."
+   },
+   "nombre": {
+    "es": "Gravity-1",
+    "en": "Gravity-1"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 2
+   },
+   "pieza": null
+  },
+  {
+   "clave": "tianlong-3",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Space Pioneer",
+   "primerVuelo": 2026,
+   "alto": 72,
+   "diametro": 3.8,
+   "fuentes": [
+    {
+     "es": "LL2: 72 m × 3,8 m",
+     "en": "LL2: 72 m × 3.8 m"
+    },
+    {
+     "es": "Wikidata (Q124715398): diámetro 3,8 m",
+     "en": "Wikidata (Q124715398): 3.8 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Tianlong-3",
+    "en": "Tianlong-3"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "pallas-1",
+   "pais": "CHN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Galactic Energy",
+   "primerVuelo": 2026,
+   "alto": 49.6,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 49,6 m × 3,35 m",
+     "en": "LL2: 49.6 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Pallas-1",
+    "en": "Pallas-1"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "nebula-1",
+   "pais": "CHN",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Deep Blue Aerospace",
+   "primerVuelo": null,
+   "alto": 35,
+   "diametro": 3.35,
+   "fuentes": [
+    {
+     "es": "LL2: 35 m × 3,35 m",
+     "en": "LL2: 35 m × 3.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "Nebula-1",
+    "en": "Nebula-1"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "soyuz-2",
+   "pais": "RUS",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "RKTs Progress",
+   "primerVuelo": 2004,
+   "alto": 46.3,
+   "diametro": 2.95,
+   "ancho": 10.3,
+   "fuentes": [
+    {
+     "es": "LL2: 46,3 m × 2,95 m",
+     "en": "LL2: 46.3 m × 2.95 m"
+    },
+    {
+     "es": "RKTs Progress: 46,3 m; envergadura con los cuatro laterales 10,3 m",
+     "en": "RKTs Progress: 46.3 m; span with the four strap-ons 10.3 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Soyuz-2 (2.1a / 2.1b)",
+    "en": "Soyuz-2 (2.1a / 2.1b)"
+   },
+   "lanzamientos": {
+    "2025": 13,
+    "2026": 11
+   },
+   "pieza": "cohete-soyuz-2",
+   "aceleradores": 4
+  },
+  {
+   "clave": "soyuz-5",
+   "pais": "RUS",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "RKK Energia",
+   "primerVuelo": 2026,
+   "alto": 65.258,
+   "diametro": 4.1,
+   "fuentes": [
+    {
+     "es": "LL2: 65,258 m × 4,1 m",
+     "en": "LL2: 65.258 m × 4.1 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nota": {
+    "es": "Primer vuelo en abril de 2026 según LL2.",
+    "en": "First flight in April 2026 according to LL2."
+   },
+   "nombre": {
+    "es": "Soyuz-5 (Irtysh)",
+    "en": "Soyuz-5 (Irtysh)"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "proton-m",
+   "pais": "RUS",
+   "estado": "servicio",
+   "epocas": [
+    "actual",
+    "guerra-fria"
+   ],
+   "fabricante": "Jrúnichev",
+   "primerVuelo": 2001,
+   "alto": 53,
+   "diametro": 7.4,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 53 m × 7,4 m (Briz-M)",
+     "en": "LL2: 53 m × 7.4 m (Briz-M)"
+    }
+   ],
+   "modelo": true,
+   "nota": {
+    "es": "Diámetro total con los seis depósitos laterales (núcleo de 4,1 m). Se retira: últimas unidades.",
+    "en": "Overall diameter with the six outer tanks (4.1 m core). Being retired: final units."
+   },
+   "nombre": {
+    "es": "Protón-M",
+    "en": "Proton-M"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": "cohete-proton-m",
+   "aceleradores": 6
+  },
+  {
+   "clave": "angara",
+   "pais": "RUS",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Jrúnichev",
+   "primerVuelo": 2014,
+   "alto": 55.4,
+   "diametro": 8.86,
+   "fuentes": [
+    {
+     "es": "LL2: 55,4 m × 8,86 m (A5, ancho con los cuatro módulos)",
+     "en": "LL2: 55.4 m × 8.86 m (A5, width with the four modules)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Angará A5 / 1.2",
+    "en": "Angara A5 / 1.2"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "h3",
+   "pais": "JPN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Mitsubishi Heavy Industries / JAXA",
+   "primerVuelo": 2023,
+   "alto": 63,
+   "diametro": 5.27,
+   "fuentes": [
+    {
+     "es": "LL2: 63 m × 5,27 m",
+     "en": "LL2: 63 m × 5.27 m"
+    },
+    {
+     "es": "Wikidata (Q11222053): diámetro 5,2 m (−1,3 %)",
+     "en": "Wikidata (Q11222053): 5.2 m diameter (−1.3 %)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nota": {
+    "es": "Alto según la carenadura (57–63 m): una sola fuente para 63 m.",
+    "en": "Height depends on the fairing (57–63 m): a single source for 63 m."
+   },
+   "nombre": {
+    "es": "H3",
+    "en": "H3"
+   },
+   "lanzamientos": {
+    "2025": 3,
+    "2026": 3
+   },
+   "pieza": null
+  },
+  {
+   "clave": "h-iia",
+   "pais": "JPN",
+   "estado": "retirado",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Mitsubishi Heavy Industries",
+   "primerVuelo": 2001,
+   "ultimoVuelo": 2025,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "retirado sin medidas con fuente",
+    "en": "retired, no sourced dimensions"
+   },
+   "nombre": {
+    "es": "H-IIA",
+    "en": "H-IIA"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "epsilon-s",
+   "pais": "JPN",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "JAXA / IHI Aerospace",
+   "primerVuelo": null,
+   "alto": 24.4,
+   "diametro": 2.5,
+   "fuentes": [
+    {
+     "es": "LL2: 24,4 m × 2,5 m",
+     "en": "LL2: 24.4 m × 2.5 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "Epsilon S",
+    "en": "Epsilon S"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "kairos",
+   "pais": "JPN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Space One",
+   "primerVuelo": 2024,
+   "alto": 18,
+   "diametro": 1.35,
+   "fuentes": [
+    {
+     "es": "LL2: 18 m × 1,35 m",
+     "en": "LL2: 18 m × 1.35 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "KAIROS",
+    "en": "KAIROS"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "nuri",
+   "pais": "KOR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "KARI / Hanwha Aerospace",
+   "primerVuelo": 2021,
+   "alto": 47.2,
+   "diametro": 3.5,
+   "fuentes": [
+    {
+     "es": "LL2: 47,2 m × 3,5 m",
+     "en": "LL2: 47.2 m × 3.5 m"
+    },
+    {
+     "es": "KARI, «KSLV-II Nuri» (47,2 m; 3,5 m)",
+     "en": "KARI, \"KSLV-II Nuri\" (47.2 m; 3.5 m)"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Nuri (KSLV-II)",
+    "en": "Nuri (KSLV-II)"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-nuri"
+  },
+  {
+   "clave": "hanbit-nano",
+   "pais": "KOR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Innospace",
+   "primerVuelo": 2025,
+   "alto": 21.8,
+   "diametro": 1.4,
+   "fuentes": [
+    {
+     "es": "LL2: 21,8 m × 1,4 m",
+     "en": "LL2: 21.8 m × 1.4 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "HANBIT-Nano",
+    "en": "HANBIT-Nano"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "add-sfs",
+   "pais": "KOR",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ADD",
+   "primerVuelo": null,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Cohete de combustible sólido de la ADD",
+    "en": "ADD solid-fuel space launch vehicle"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "chollima-1",
+   "pais": "PRK",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "NATA",
+   "primerVuelo": 2023,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Sin lanzamientos en 2025–2026 según LL2: estado «sin confirmar».",
+    "en": "No launches in 2025–2026 according to LL2: status \"unconfirmed\"."
+   },
+   "nombre": {
+    "es": "Chollima-1",
+    "en": "Chollima-1"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "unha-3",
+   "pais": "PRK",
+   "estado": "retirado",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "KCST",
+   "primerVuelo": 2012,
+   "ultimoVuelo": 2016,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Unha-3",
+    "en": "Unha-3"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "ariane-6",
+   "pais": "EUR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ArianeGroup",
+   "primerVuelo": 2024,
+   "alto": 63,
+   "diametro": 5.4,
+   "fuentes": [
+    {
+     "es": "LL2: 63 m × 5,4 m",
+     "en": "LL2: 63 m × 5.4 m"
+    },
+    {
+     "es": "Wikidata (Q15720682): 62 m (−1,6 %)",
+     "en": "Wikidata (Q15720682): 62 m (−1.6 %)"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Ariane 6 (62 / 64)",
+    "en": "Ariane 6 (62 / 64)"
+   },
+   "lanzamientos": {
+    "2025": 4,
+    "2026": 4
+   },
+   "pieza": "cohete-ariane-6",
+   "aceleradores": 2
+  },
+  {
+   "clave": "vega-c",
+   "pais": "EUR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Avio",
+   "primerVuelo": 2022,
+   "alto": 34.8,
+   "diametro": 3.4,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "ESA, «Vega-C» (34,8 m; P120C de 3,4 m). LL2 da 3,0 m",
+     "en": "ESA, \"Vega-C\" (34.8 m; 3.4 m P120C). LL2 gives 3.0 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Vega-C",
+    "en": "Vega-C"
+   },
+   "lanzamientos": {
+    "2025": 3,
+    "2026": 2
+   },
+   "pieza": "cohete-vega-c"
+  },
+  {
+   "clave": "spectrum",
+   "pais": "EUR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Isar Aerospace (Alemania)",
+   "primerVuelo": 2025,
+   "alto": 28,
+   "diametro": 2,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 28 m × 2 m",
+     "en": "LL2: 28 m × 2 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Spectrum",
+    "en": "Spectrum"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-spectrum"
+  },
+  {
+   "clave": "themis",
+   "pais": "EUR",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ArianeGroup",
+   "primerVuelo": null,
+   "alto": 28,
+   "diametro": 3.5,
+   "fuentes": [
+    {
+     "es": "LL2: 28 m × 3,5 m",
+     "en": "LL2: 28 m × 3.5 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "Themis (demostrador reutilizable)",
+    "en": "Themis (reusable demonstrator)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "rfa-one",
+   "pais": "EUR",
+   "estado": "desarrollo",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Rocket Factory Augsburg (Alemania)",
+   "primerVuelo": null,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "en desarrollo: medidas aún no definitivas",
+    "en": "in development: dimensions not final"
+   },
+   "nombre": {
+    "es": "RFA One",
+    "en": "RFA One"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "pslv",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ISRO",
+   "primerVuelo": 1993,
+   "alto": 44,
+   "diametro": 2.8,
+   "fuentes": [
+    {
+     "es": "LL2: 44 m × 2,8 m",
+     "en": "LL2: 44 m × 2.8 m"
+    },
+    {
+     "es": "ISRO, «PSLV» (44 m; 2,8 m)",
+     "en": "ISRO, \"PSLV\" (44 m; 2.8 m)"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "PSLV",
+    "en": "PSLV"
+   },
+   "lanzamientos": {
+    "2025": 1,
+    "2026": 1
+   },
+   "pieza": "cohete-pslv",
+   "aceleradores": 6
+  },
+  {
+   "clave": "gslv",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ISRO",
+   "primerVuelo": 2001,
+   "alto": 49,
+   "diametro": 2.8,
+   "fuentes": [
+    {
+     "es": "LL2: 49 m × 2,8 m",
+     "en": "LL2: 49 m × 2.8 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "GSLV Mk II",
+    "en": "GSLV Mk II"
+   },
+   "lanzamientos": {
+    "2025": 2,
+    "2026": 2
+   },
+   "pieza": null
+  },
+  {
+   "clave": "lvm3",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ISRO",
+   "primerVuelo": 2014,
+   "alto": 43.5,
+   "diametro": 4,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 43,4 m × 4 m",
+     "en": "LL2: 43.4 m × 4 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "LVM3 (GSLV Mk III)",
+    "en": "LVM3 (GSLV Mk III)"
+   },
+   "lanzamientos": {
+    "2025": 2
+   },
+   "pieza": "cohete-lvm3",
+   "aceleradores": 2
+  },
+  {
+   "clave": "sslv",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ISRO",
+   "primerVuelo": 2022,
+   "alto": 34,
+   "diametro": 2,
+   "fuentes": [
+    {
+     "es": "LL2: 34 m × 2 m",
+     "en": "LL2: 34 m × 2 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "SSLV",
+    "en": "SSLV"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "vikram-1",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Skyroot Aerospace",
+   "primerVuelo": 2026,
+   "alto": 20,
+   "diametro": 1.7,
+   "fuentes": [
+    {
+     "es": "LL2: 20 m × 1,7 m",
+     "en": "LL2: 20 m × 1.7 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Vikram-I",
+    "en": "Vikram-I"
+   },
+   "lanzamientos": {
+    "2026": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "gaganyaan-tv",
+   "pais": "IND",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "ISRO",
+   "primerVuelo": 2023,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Cohete de prueba de Gaganyaan (TV)",
+    "en": "Gaganyaan test vehicle (TV)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "simorgh",
+   "pais": "IRN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Agencia Espacial Iraní",
+   "primerVuelo": 2017,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Sin lanzamientos en 2025–2026 según LL2: estado «sin confirmar».",
+    "en": "No launches in 2025–2026 according to LL2: status \"unconfirmed\"."
+   },
+   "nombre": {
+    "es": "Simorgh",
+    "en": "Simorgh"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "qaem-100",
+   "pais": "IRN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "IRGC",
+   "primerVuelo": 2023,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Qaem 100",
+    "en": "Qaem 100"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "safir",
+   "pais": "IRN",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Agencia Espacial Iraní",
+   "primerVuelo": 2008,
+   "alto": 22,
+   "diametro": 1.25,
+   "fuentes": [
+    {
+     "es": "LL2: 22 m × 1,25 m",
+     "en": "LL2: 22 m × 1.25 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Safir-1B",
+    "en": "Safir-1B"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "shavit",
+   "pais": "ISR",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "IAI",
+   "primerVuelo": 1988,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, consulta del 04-11-2026)",
+     "en": "The Space Devs, Launch Library 2 (ll.thespacedevs.com, retrieved 4 Nov 2026)"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Shavit-2",
+    "en": "Shavit-2"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": null
+  },
+  {
+   "clave": "eris",
+   "pais": "AUS",
+   "estado": "servicio",
+   "epocas": [
+    "actual"
+   ],
+   "fabricante": "Gilmour Space Technologies",
+   "primerVuelo": 2025,
+   "alto": 25,
+   "diametro": 2,
+   "fuentes": [
+    {
+     "es": "Wikidata (CC0)",
+     "en": "Wikidata (CC0)"
+    },
+    {
+     "es": "LL2: 25 m × 2 m",
+     "en": "LL2: 25 m × 2 m"
+    }
+   ],
+   "modelo": true,
+   "nombre": {
+    "es": "Eris",
+    "en": "Eris"
+   },
+   "lanzamientos": {
+    "2025": 1
+   },
+   "pieza": "cohete-eris"
+  },
+  {
+   "clave": "r-7",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-1 (Koroliov)",
+   "primerVuelo": 1957,
+   "ultimoVuelo": 1968,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «R-7 Semyorka»",
+     "en": "Wikipedia, \"R-7 Semyorka\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Primer misil intercontinental y base de Sputnik, Vostok y Soyuz.",
+    "en": "First ICBM and the basis of Sputnik, Vostok and Soyuz."
+   },
+   "nombre": {
+    "es": "R-7 Semiorka (8K71)",
+    "en": "R-7 Semyorka (8K71)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "vostok",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-1",
+   "primerVuelo": 1958,
+   "ultimoVuelo": 1991,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «Vostok (rocket family)»",
+     "en": "Wikipedia, \"Vostok (rocket family)\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Lanzó a Gagarin (12-04-1961) desde el sitio 1/5 de Baikonur.",
+    "en": "Launched Gagarin (12 Apr 1961) from Baikonur Site 1/5."
+   },
+   "nombre": {
+    "es": "Vostok (8K72K)",
+    "en": "Vostok (8K72K)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "soyuz-11a511",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-1",
+   "primerVuelo": 1966,
+   "ultimoVuelo": 1976,
+   "alto": null,
+   "diametro": null,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «Soyuz (rocket)»",
+     "en": "Wikipedia, \"Soyuz (rocket)\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Soyuz (11A511)",
+    "en": "Soyuz (11A511)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "n1",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-1",
+   "primerVuelo": 1969,
+   "ultimoVuelo": 1972,
+   "alto": 105,
+   "diametro": 17,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q622762): 105 m; 17 m en la base",
+     "en": "Wikidata (Q622762): 105 m; 17 m at the base"
+    },
+    {
+     "es": "Wikipedia, «N1 (rocket)»: 105,3 m; 17 m",
+     "en": "Wikipedia, \"N1 (rocket)\": 105.3 m; 17 m"
+    }
+   ],
+   "modelo": true,
+   "nota": {
+    "es": "Cuatro lanzamientos, los cuatro fallidos (1969–1972), desde el sitio 110 de Baikonur.",
+    "en": "Four launches, all four failures (1969–1972), from Baikonur Site 110."
+   },
+   "nombre": {
+    "es": "N1 (cohete lunar)",
+    "en": "N1 (lunar rocket)"
+   },
+   "lanzamientos": {},
+   "pieza": "cohete-n1"
+  },
+  {
+   "clave": "proton-k",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-52 (Chelomei)",
+   "primerVuelo": 1967,
+   "ultimoVuelo": 2012,
+   "alto": null,
+   "diametro": 7.4,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «Proton-K»",
+     "en": "Wikipedia, \"Proton-K\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Protón-K (UR-500K)",
+    "en": "Proton-K (UR-500K)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "energia",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "NPO Energia",
+   "primerVuelo": 1987,
+   "ultimoVuelo": 1988,
+   "alto": 60,
+   "diametro": 7.7,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q731859): 60 m; 7,7 m",
+     "en": "Wikidata (Q731859): 60 m; 7.7 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "una sola fuente para el alto o el diámetro",
+    "en": "a single source for height or diameter"
+   },
+   "nombre": {
+    "es": "Energía (lanzador del Burán)",
+    "en": "Energia (Buran launcher)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "tsyklon-2",
+   "pais": "SUN",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Yuzhnoye",
+   "primerVuelo": 1969,
+   "ultimoVuelo": 2006,
+   "alto": 39.7,
+   "diametro": 3,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q367286): 39,7 m (también 35,5 m según variante); 3 m",
+     "en": "Wikidata (Q367286): 39.7 m (also 35.5 m depending on variant); 3 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "las fuentes no coinciden",
+    "en": "sources disagree"
+   },
+   "nombre": {
+    "es": "Tsiklón-2",
+    "en": "Tsyklon-2"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "r-36m",
+   "pais": "SUN",
+   "estado": "servicio",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Yuzhnoye",
+   "primerVuelo": 1973,
+   "alto": null,
+   "diametro": 3,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «R-36 (missile)»",
+     "en": "Wikipedia, \"R-36 (missile)\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Misil intercontinental pesado en silo (Dombarovski, Uzhur). En servicio en 2026 a la espera del Sarmat (sin confirmar).",
+    "en": "Heavy silo-based ICBM (Dombarovsky, Uzhur). In service in 2026 pending Sarmat (unconfirmed)."
+   },
+   "nombre": {
+    "es": "R-36M (SS-18 «Satán»)",
+    "en": "R-36M (SS-18 \"Satan\")"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "ur-100n",
+   "pais": "SUN",
+   "estado": "servicio",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "OKB-52",
+   "primerVuelo": 1973,
+   "alto": null,
+   "diametro": 2.5,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q1139500): diámetro 2,5 m",
+     "en": "Wikidata (Q1139500): 2.5 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "UR-100N (SS-19)",
+    "en": "UR-100N (SS-19)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "mercury-redstone",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Chrysler / NASA",
+   "primerVuelo": 1960,
+   "ultimoVuelo": 1961,
+   "alto": 25.41,
+   "diametro": 1.78,
+   "fuentes": [
+    {
+     "es": "NASA, «Mercury-Redstone» (NASA SP-4201): 25,41 m con la torre de escape; 1,78 m",
+     "en": "NASA, \"Mercury-Redstone\" (NASA SP-4201): 25.41 m with the escape tower; 1.78 m"
+    },
+    {
+     "es": "Wikipedia, «Mercury-Redstone Launch Vehicle»",
+     "en": "Wikipedia, \"Mercury-Redstone Launch Vehicle\""
+    }
+   ],
+   "modelo": true,
+   "nota": {
+    "es": "Lanzó a Alan Shepard (05-05-1961) desde el LC-5 de Cabo Cañaveral.",
+    "en": "Launched Alan Shepard (5 May 1961) from Cape Canaveral LC-5."
+   },
+   "nombre": {
+    "es": "Mercury-Redstone",
+    "en": "Mercury-Redstone"
+   },
+   "lanzamientos": {},
+   "pieza": "cohete-mercury-redstone"
+  },
+  {
+   "clave": "saturn-v",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "NASA (Boeing, North American, Douglas)",
+   "primerVuelo": 1967,
+   "ultimoVuelo": 1973,
+   "alto": 110.6,
+   "diametro": 10.1,
+   "fuentes": [
+    {
+     "es": "NASA, «Saturn V» (110,6 m; 10,1 m)",
+     "en": "NASA, \"Saturn V\" (110.6 m; 10.1 m)"
+    },
+    {
+     "es": "Wikidata (Q54363): 110,65 m; 10,06 m",
+     "en": "Wikidata (Q54363): 110.65 m; 10.06 m"
+    }
+   ],
+   "modelo": true,
+   "nota": {
+    "es": "Trece lanzamientos (1967–1973) desde los LC-39A y 39B del Centro Espacial Kennedy: Apolo 8 a 17 y Skylab.",
+    "en": "Thirteen launches (1967–1973) from Kennedy Space Center LC-39A and 39B: Apollo 8 to 17 and Skylab."
+   },
+   "nombre": {
+    "es": "Saturno V",
+    "en": "Saturn V"
+   },
+   "lanzamientos": {},
+   "pieza": "cohete-saturn-v"
+  },
+  {
+   "clave": "saturn-ib",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Chrysler / Douglas",
+   "primerVuelo": 1966,
+   "ultimoVuelo": 1975,
+   "alto": null,
+   "diametro": 6.6,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «Saturn IB»",
+     "en": "Wikipedia, \"Saturn IB\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Saturno IB",
+    "en": "Saturn IB"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "titan-ii-glv",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Martin",
+   "primerVuelo": 1964,
+   "ultimoVuelo": 1966,
+   "alto": null,
+   "diametro": 3.05,
+   "fuentes": [
+    {
+     "es": "Wikipedia, «Titan II GLV»",
+     "en": "Wikipedia, \"Titan II GLV\""
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "Titan II GLV (Gemini)",
+    "en": "Titan II GLV (Gemini)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "titan-ii",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Martin",
+   "primerVuelo": 1962,
+   "ultimoVuelo": 1987,
+   "alto": null,
+   "diametro": 3.05,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q1187405): diámetro 3,05 m",
+     "en": "Wikidata (Q1187405): 3.05 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nota": {
+    "es": "Silo 571-7 conservado como museo (Titan Missile Museum, Arizona).",
+    "en": "Silo 571-7 preserved as a museum (Titan Missile Museum, Arizona)."
+   },
+   "nombre": {
+    "es": "LGM-25C Titan II (misil intercontinental)",
+    "en": "LGM-25C Titan II (ICBM)"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "atlas-icbm",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Convair",
+   "primerVuelo": 1957,
+   "ultimoVuelo": 1965,
+   "alto": null,
+   "diametro": 3,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q7578232): diámetro 3 m",
+     "en": "Wikidata (Q7578232): 3 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "SM-65 Atlas",
+    "en": "SM-65 Atlas"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "minuteman-3",
+   "pais": "USA",
+   "estado": "servicio",
+   "epocas": [
+    "guerra-fria",
+    "actual"
+   ],
+   "fabricante": "Boeing",
+   "primerVuelo": 1968,
+   "alto": 18.5,
+   "diametro": 1.67,
+   "fuentes": [
+    {
+     "es": "Pieza 3D existente del catálogo (18,5 m × 1,67 m; USAF, ficha del LGM-30G)",
+     "en": "Existing catalogue 3D piece (18.5 m × 1.67 m; USAF LGM-30G fact sheet)"
+    },
+    {
+     "es": "Wikidata (Q861662): diámetro 1,7 m",
+     "en": "Wikidata (Q861662): 1.7 m diameter"
+    }
+   ],
+   "modelo": true,
+   "pieza": "minuteman-3",
+   "nota": {
+    "es": "Único misil intercontinental de EE. UU. en servicio en 2026 (Malmstrom, Minot, F. E. Warren); su sustituto, el Sentinel, está en desarrollo.",
+    "en": "The only US ICBM in service in 2026 (Malmstrom, Minot, F. E. Warren); its replacement, Sentinel, is in development."
+   },
+   "nombre": {
+    "es": "LGM-30G Minuteman III",
+    "en": "LGM-30G Minuteman III"
+   },
+   "lanzamientos": {}
+  },
+  {
+   "clave": "peacekeeper",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "Martin Marietta",
+   "primerVuelo": 1983,
+   "ultimoVuelo": 2005,
+   "alto": null,
+   "diametro": 2.34,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q907752): diámetro 2,34 m",
+     "en": "Wikidata (Q907752): 2.34 m diameter"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "alto y diámetro aún sin comprobar con una fuente",
+    "en": "height and diameter not yet checked against a source"
+   },
+   "nombre": {
+    "es": "LGM-118 Peacekeeper",
+    "en": "LGM-118 Peacekeeper"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  },
+  {
+   "clave": "space-shuttle",
+   "pais": "USA",
+   "estado": "retirado",
+   "epocas": [
+    "guerra-fria"
+   ],
+   "fabricante": "NASA (Rockwell, Martin Marietta, Thiokol)",
+   "primerVuelo": 1981,
+   "ultimoVuelo": 2011,
+   "alto": 56.1,
+   "diametro": 8.7,
+   "fuentes": [
+    {
+     "es": "Wikidata (Q48806): 56,1 m; 8,7 m",
+     "en": "Wikidata (Q48806): 56.1 m; 8.7 m"
+    }
+   ],
+   "modelo": false,
+   "motivo": {
+    "es": "forma no reducible a tramos de cohete",
+    "en": "shape not reducible to rocket stages"
+   },
+   "nota": {
+    "es": "El orbitador alado no se reduce a tramos de cohete: queda como ficha.",
+    "en": "The winged orbiter does not reduce to rocket stages: it stays as a fact sheet."
+   },
+   "nombre": {
+    "es": "Transbordador espacial",
+    "en": "Space Shuttle"
+   },
+   "lanzamientos": {},
+   "pieza": null
+  }
+ ],
+ "guerraFria": [
+  {
+   "id": "gf-baikonur-1-5",
+   "pais": "SUN",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1957,
+    2019
+   ],
+   "cohetes": [
+    "r-7",
+    "vostok",
+    "soyuz-11a511"
+   ],
+   "hecho": {
+    "es": "Sputnik 1 (1957) y Vostok 1 con Gagarin (1961).",
+    "en": "Sputnik 1 (1957) and Vostok 1 with Gagarin (1961)."
+   },
+   "nombre": {
+    "es": "Baikonur, sitio 1/5 («La salida de Gagarin»)",
+    "en": "Baikonur Site 1/5 (\"Gagarin's Start\")"
+   },
+   "en": [
+    63.342222,
+    45.920278
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q2580456 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q2580456 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q2580456"
+  },
+  {
+   "id": "gf-baikonur-110",
+   "pais": "SUN",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1969,
+    1988
+   ],
+   "cohetes": [
+    "n1",
+    "energia"
+   ],
+   "hecho": {
+    "es": "Los cuatro N1 lunares (1969–1972) y el único vuelo del Burán (1988).",
+    "en": "The four N1 lunar launches (1969–1972) and the only Buran flight (1988)."
+   },
+   "nombre": {
+    "es": "Baikonur, sitio 110 (N1 y Energía-Burán)",
+    "en": "Baikonur Site 110 (N1 and Energia-Buran)"
+   },
+   "en": [
+    63.3049,
+    45.9647
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q4843259 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q4843259 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q4843259"
+  },
+  {
+   "id": "gf-baikonur-81",
+   "pais": "SUN",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1965,
+    null
+   ],
+   "cohetes": [
+    "proton-k",
+    "proton-m"
+   ],
+   "hecho": {
+    "es": "Protón: estaciones Salyut y módulos de la Mir.",
+    "en": "Proton: Salyut stations and Mir modules."
+   },
+   "nombre": {
+    "es": "Baikonur, sitio 81 (Protón)",
+    "en": "Baikonur Site 81 (Proton)"
+   },
+   "en": [
+    62.984722,
+    46.070833
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q4843263 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q4843263 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q4843263"
+  },
+  {
+   "id": "gf-baikonur-200",
+   "pais": "SUN",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1977,
+    null
+   ],
+   "cohetes": [
+    "proton-k",
+    "proton-m"
+   ],
+   "hecho": {
+    "es": "Protón; módulo Zvezdá de la ISS (2000, sitio 81/23 según LL2).",
+    "en": "Proton; ISS Zvezda module (2000, Site 81/23 according to LL2)."
+   },
+   "nombre": {
+    "es": "Baikonur, sitio 200 (Protón)",
+    "en": "Baikonur Site 200 (Proton)"
+   },
+   "en": [
+    63.028889,
+    46.033611
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q4365460 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q4365460 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q4365460"
+  },
+  {
+   "id": "gf-plesetsk",
+   "pais": "SUN",
+   "tipo": "cosmodromo",
+   "precision": "instalacion",
+   "anos": [
+    1957,
+    null
+   ],
+   "cohetes": [
+    "r-7",
+    "vostok",
+    "tsyklon-2"
+   ],
+   "hecho": {
+    "es": "Base de misiles R-7 (1957–1959); el cosmódromo con más lanzamientos de la Guerra Fría.",
+    "en": "R-7 missile base (1957–1959); the spaceport with the most launches of the Cold War."
+   },
+   "nombre": {
+    "es": "Cosmódromo de Plesetsk",
+    "en": "Plesetsk Cosmodrome"
+   },
+   "en": [
+    40.516667,
+    62.916667
+   ],
+   "tipoNombre": {
+    "es": "Cosmódromo",
+    "en": "Spaceport"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q15778 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q15778 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q15778"
+  },
+  {
+   "id": "gf-kapustin-yar",
+   "pais": "SUN",
+   "tipo": "poligono",
+   "precision": "instalacion",
+   "anos": [
+    1946,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Primer polígono de misiles soviético: R-1 (copia de la V-2) en 1947.",
+    "en": "First Soviet missile range: R-1 (V-2 copy) in 1947."
+   },
+   "nombre": {
+    "es": "Kapustin Yar",
+    "en": "Kapustin Yar"
+   },
+   "en": [
+    46.2952,
+    48.5655
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q753201 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q753201 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q753201"
+  },
+  {
+   "id": "gf-dombarovski",
+   "pais": "SUN",
+   "tipo": "silos",
+   "precision": "instalacion",
+   "anos": [
+    1966,
+    null
+   ],
+   "cohetes": [
+    "r-36m"
+   ],
+   "hecho": {
+    "es": "División de misiles con silos de R-36M; hoy también lanza satélites con el Dnepr (LL2, sitio 370/13).",
+    "en": "Missile division with R-36M silos; it has also launched satellites with Dnepr (LL2, Site 370/13)."
+   },
+   "nombre": {
+    "es": "Dombarovski / Yasny (silos de R-36M)",
+    "en": "Dombarovsky / Yasny (R-36M silos)"
+   },
+   "en": [
+    59.840028,
+    51.093889
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Launch Library 2 (plataforma 183). Años: Wikipedia.",
+    "en": "Coordinates: Launch Library 2 (pad 183). Years: Wikipedia."
+   }
+  },
+  {
+   "id": "gf-uzhur",
+   "pais": "SUN",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1964,
+    null
+   ],
+   "cohetes": [
+    "r-36m"
+   ],
+   "hecho": {
+    "es": "División de misiles de las Fuerzas de Misiles Estratégicos (coordenada de la ciudad).",
+    "en": "Strategic Missile Forces division (town coordinate)."
+   },
+   "nombre": {
+    "es": "Uzhur (silos de R-36M)",
+    "en": "Uzhur (R-36M silos)"
+   },
+   "en": [
+    89.816667,
+    55.316667
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q196803 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q196803 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q196803"
+  },
+  {
+   "id": "gf-kartaly",
+   "pais": "SUN",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1964,
+    2005
+   ],
+   "cohetes": [
+    "r-36m"
+   ],
+   "hecho": {
+    "es": "División de misiles disuelta en 2005 (coordenada de la ciudad).",
+    "en": "Missile division disbanded in 2005 (town coordinate)."
+   },
+   "nombre": {
+    "es": "Kartaly (silos de R-36M)",
+    "en": "Kartaly (R-36M silos)"
+   },
+   "en": [
+    60.65,
+    53.05
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q145426 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q145426 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q145426"
+  },
+  {
+   "id": "gf-tatishchevo",
+   "pais": "SUN",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1961,
+    null
+   ],
+   "cohetes": [
+    "ur-100n"
+   ],
+   "hecho": {
+    "es": "División de misiles con UR-100N; hoy Topol-M (coordenada de la base aérea).",
+    "en": "Missile division with UR-100N; Topol-M today (air base coordinate)."
+   },
+   "nombre": {
+    "es": "Tatíshchevo (silos de UR-100N)",
+    "en": "Tatishchevo (UR-100N silos)"
+   },
+   "en": [
+    45.55,
+    51.6833
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q3540884 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q3540884 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q3540884"
+  },
+  {
+   "id": "gf-sary-shagan",
+   "pais": "SUN",
+   "tipo": "poligono",
+   "precision": "zona",
+   "anos": [
+    1956,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Polígono de misiles antibalísticos; primera intercepción de una cabeza de misil (1961).",
+    "en": "Anti-ballistic missile range; first interception of a missile warhead (1961)."
+   },
+   "nombre": {
+    "es": "Sary Shagán (defensa antimisiles)",
+    "en": "Sary Shagan (missile defence)"
+   },
+   "en": [
+    72.866667,
+    46.383333
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q782082 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q782082 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q782082"
+  },
+  {
+   "id": "gf-duga",
+   "pais": "SUN",
+   "tipo": "radar",
+   "precision": "instalacion",
+   "anos": [
+    1976,
+    1989
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Radar transhorizonte de alerta temprana contra misiles.",
+    "en": "Over-the-horizon early-warning radar against missiles."
+   },
+   "nombre": {
+    "es": "Radar Duga («Pájaro carpintero ruso», Chernóbil-2)",
+    "en": "Duga radar (\"Russian Woodpecker\", Chernobyl-2)"
+   },
+   "en": [
+    30.064722,
+    51.304444
+   ],
+   "tipoNombre": {
+    "es": "Radar o defensa antimisiles",
+    "en": "Radar or missile defence"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q902605 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q902605 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q902605"
+  },
+  {
+   "id": "gf-lc-5",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1956,
+    1967
+   ],
+   "cohetes": [
+    "mercury-redstone"
+   ],
+   "hecho": {
+    "es": "Alan Shepard, primer estadounidense en el espacio (05-05-1961).",
+    "en": "Alan Shepard, first American in space (5 May 1961)."
+   },
+   "nombre": {
+    "es": "Cabo Cañaveral, LC-5 (Mercury-Redstone)",
+    "en": "Cape Canaveral LC-5 (Mercury-Redstone)"
+   },
+   "en": [
+    -80.5733,
+    28.4394
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1034366 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1034366 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1034366"
+  },
+  {
+   "id": "gf-lc-14",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1957,
+    1966
+   ],
+   "cohetes": [
+    "atlas-icbm"
+   ],
+   "hecho": {
+    "es": "John Glenn, primera órbita estadounidense (20-02-1962).",
+    "en": "John Glenn, first American orbit (20 Feb 1962)."
+   },
+   "nombre": {
+    "es": "Cabo Cañaveral, LC-14 (Mercury-Atlas)",
+    "en": "Cape Canaveral LC-14 (Mercury-Atlas)"
+   },
+   "en": [
+    -80.546908,
+    28.491146
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1034312 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1034312 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1034312"
+  },
+  {
+   "id": "gf-lc-19",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1959,
+    1966
+   ],
+   "cohetes": [
+    "titan-ii-glv"
+   ],
+   "hecho": {
+    "es": "Las diez misiones tripuladas de Gemini (1965–1966).",
+    "en": "All ten crewed Gemini missions (1965–1966)."
+   },
+   "nombre": {
+    "es": "Cabo Cañaveral, LC-19 (Gemini-Titan)",
+    "en": "Cape Canaveral LC-19 (Gemini-Titan)"
+   },
+   "en": [
+    -80.554194,
+    28.506694
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1034317 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1034317 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1034317"
+  },
+  {
+   "id": "gf-lc-34",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1961,
+    1968
+   ],
+   "cohetes": [
+    "saturn-ib"
+   ],
+   "hecho": {
+    "es": "Incendio del Apolo 1 (1967) y Apolo 7 (1968).",
+    "en": "Apollo 1 fire (1967) and Apollo 7 (1968)."
+   },
+   "nombre": {
+    "es": "Cabo Cañaveral, LC-34 (Saturno I y IB)",
+    "en": "Cape Canaveral LC-34 (Saturn I and IB)"
+   },
+   "en": [
+    -80.561111,
+    28.521944
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1034347 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1034347 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1034347"
+  },
+  {
+   "id": "gf-lc-39a",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1967,
+    null
+   ],
+   "cohetes": [
+    "saturn-v",
+    "space-shuttle"
+   ],
+   "hecho": {
+    "es": "Apolo 11 (16-07-1969) y el primer vuelo del transbordador (1981). Hoy, SpaceX.",
+    "en": "Apollo 11 (16 Jul 1969) and the first Shuttle flight (1981). SpaceX today."
+   },
+   "nombre": {
+    "es": "Centro Espacial Kennedy, LC-39A",
+    "en": "Kennedy Space Center LC-39A"
+   },
+   "en": [
+    -80.604333,
+    28.608389
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q24256513 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q24256513 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q24256513"
+  },
+  {
+   "id": "gf-lc-39b",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1969,
+    null
+   ],
+   "cohetes": [
+    "saturn-v",
+    "saturn-ib",
+    "space-shuttle"
+   ],
+   "hecho": {
+    "es": "Apolo 10 (1969) y Skylab; hoy, el SLS de Artemis.",
+    "en": "Apollo 10 (1969) and Skylab; today, the Artemis SLS."
+   },
+   "nombre": {
+    "es": "Centro Espacial Kennedy, LC-39B",
+    "en": "Kennedy Space Center LC-39B"
+   },
+   "en": [
+    -80.620895,
+    28.627183
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q24256506 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q24256506 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q24256506"
+  },
+  {
+   "id": "gf-slc-6",
+   "pais": "USA",
+   "tipo": "plataforma",
+   "precision": "plataforma",
+   "anos": [
+    1966,
+    null
+   ],
+   "cohetes": [
+    "space-shuttle"
+   ],
+   "hecho": {
+    "es": "Construida para el MOL y para el transbordador militar; ninguno llegó a despegar de aquí.",
+    "en": "Built for the MOL and the military Shuttle; neither ever launched from here."
+   },
+   "nombre": {
+    "es": "Vandenberg, SLC-6 («Slick Six»)",
+    "en": "Vandenberg SLC-6 (\"Slick Six\")"
+   },
+   "en": [
+    -120.626063,
+    34.581436
+   ],
+   "tipoNombre": {
+    "es": "Plataforma de lanzamiento",
+    "en": "Launch pad"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q2510125 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q2510125 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q2510125"
+  },
+  {
+   "id": "gf-white-sands",
+   "pais": "USA",
+   "tipo": "poligono",
+   "precision": "instalacion",
+   "anos": [
+    1945,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "V-2 capturadas y WAC Corporal (1946–1952); dentro está Trinity (1945).",
+    "en": "Captured V-2s and WAC Corporal (1946–1952); Trinity (1945) lies within."
+   },
+   "nombre": {
+    "es": "Polígono de Misiles de White Sands",
+    "en": "White Sands Missile Range"
+   },
+   "en": [
+    -106.57,
+    32.5631
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1694811 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1694811 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1694811"
+  },
+  {
+   "id": "gf-wallops",
+   "pais": "USA",
+   "tipo": "poligono",
+   "precision": "instalacion",
+   "anos": [
+    1945,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Cohetes sonda de la NACA/NASA y el lanzador Scout (1960–1985).",
+    "en": "NACA/NASA sounding rockets and the Scout launcher (1960–1985)."
+   },
+   "nombre": {
+    "es": "Wallops (cohetes sonda y Scout)",
+    "en": "Wallops (sounding rockets and Scout)"
+   },
+   "en": [
+    -75.472139,
+    37.933109
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q182348 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q182348 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q182348"
+  },
+  {
+   "id": "gf-malmstrom",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1962,
+    null
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Primer escuadrón Minuteman operativo (crisis de los misiles de Cuba, 1962). Coordenada de la base.",
+    "en": "First operational Minuteman squadron (Cuban Missile Crisis, 1962). Base coordinate."
+   },
+   "nombre": {
+    "es": "Malmstrom (campo de silos Minuteman)",
+    "en": "Malmstrom (Minuteman silo field)"
+   },
+   "en": [
+    -111.20556,
+    47.50833
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q956022 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q956022 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q956022"
+  },
+  {
+   "id": "gf-minot",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1962,
+    null
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Ala de misiles 91; coordenada de la base.",
+    "en": "91st Missile Wing; base coordinate."
+   },
+   "nombre": {
+    "es": "Minot (campo de silos Minuteman)",
+    "en": "Minot (Minuteman silo field)"
+   },
+   "en": [
+    -101.357661,
+    48.415572
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1114128 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1114128 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1114128"
+  },
+  {
+   "id": "gf-warren",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1958,
+    null
+   ],
+   "cohetes": [
+    "minuteman-3",
+    "peacekeeper",
+    "atlas-icbm"
+   ],
+   "hecho": {
+    "es": "Atlas (1960), Minuteman y los 50 Peacekeeper (1986–2005). Coordenada de la base.",
+    "en": "Atlas (1960), Minuteman and the 50 Peacekeepers (1986–2005). Base coordinate."
+   },
+   "nombre": {
+    "es": "F. E. Warren (Minuteman y Peacekeeper)",
+    "en": "F. E. Warren (Minuteman and Peacekeeper)"
+   },
+   "en": [
+    -104.864722,
+    41.144167
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1956149 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1956149 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1956149"
+  },
+  {
+   "id": "gf-grand-forks",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1965,
+    1998
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Ala de misiles 321, desactivada en 1998. Coordenada de la base.",
+    "en": "321st Missile Wing, inactivated in 1998. Base coordinate."
+   },
+   "nombre": {
+    "es": "Grand Forks (silos Minuteman)",
+    "en": "Grand Forks (Minuteman silos)"
+   },
+   "en": [
+    -97.4011,
+    47.9639
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q2577056 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q2577056 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q2577056"
+  },
+  {
+   "id": "gf-whiteman",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1963,
+    1995
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Ala de misiles 351, desactivada en 1995. Coordenada de la base.",
+    "en": "351st Missile Wing, inactivated in 1995. Base coordinate."
+   },
+   "nombre": {
+    "es": "Whiteman (silos Minuteman)",
+    "en": "Whiteman (Minuteman silos)"
+   },
+   "en": [
+    -93.547864,
+    38.730306
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q1940767 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q1940767 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q1940767"
+  },
+  {
+   "id": "gf-ellsworth",
+   "pais": "USA",
+   "tipo": "silos",
+   "precision": "zona",
+   "anos": [
+    1962,
+    1994
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Ala de misiles 44, desactivada en 1994. Coordenada de la base.",
+    "en": "44th Missile Wing, inactivated in 1994. Base coordinate."
+   },
+   "nombre": {
+    "es": "Ellsworth (silos Minuteman)",
+    "en": "Ellsworth (Minuteman silos)"
+   },
+   "en": [
+    -103.103567,
+    44.145042
+   ],
+   "tipoNombre": {
+    "es": "Campo de silos",
+    "en": "Silo field"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q960480 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q960480 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q960480"
+  },
+  {
+   "id": "gf-minuteman-nhs",
+   "pais": "USA",
+   "tipo": "museo",
+   "precision": "instalacion",
+   "anos": [
+    1963,
+    1993
+   ],
+   "cohetes": [
+    "minuteman-3"
+   ],
+   "hecho": {
+    "es": "Silo Delta-09 y puesto de control Delta-01 conservados (museo desde 1999).",
+    "en": "Delta-09 silo and Delta-01 control facility preserved (museum since 1999)."
+   },
+   "nombre": {
+    "es": "Sitio Histórico Nacional del Misil Minuteman (Dakota del Sur)",
+    "en": "Minuteman Missile National Historic Site (South Dakota)"
+   },
+   "en": [
+    -102.161,
+    43.9311
+   ],
+   "tipoNombre": {
+    "es": "Silo museo",
+    "en": "Silo museum"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q3315665 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q3315665 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q3315665"
+  },
+  {
+   "id": "gf-titan-museum",
+   "pais": "USA",
+   "tipo": "museo",
+   "precision": "plataforma",
+   "anos": [
+    1963,
+    1982
+   ],
+   "cohetes": [
+    "titan-ii"
+   ],
+   "hecho": {
+    "es": "Único silo Titan II conservado con su misil (inerte).",
+    "en": "The only Titan II silo preserved with its (inert) missile."
+   },
+   "nombre": {
+    "es": "Museo del Misil Titan (silo 571-7, Arizona)",
+    "en": "Titan Missile Museum (silo 571-7, Arizona)"
+   },
+   "en": [
+    -110.999046,
+    31.903356
+   ],
+   "tipoNombre": {
+    "es": "Silo museo",
+    "en": "Silo museum"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q795302 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q795302 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q795302"
+  },
+  {
+   "id": "gf-safeguard",
+   "pais": "USA",
+   "tipo": "radar",
+   "precision": "instalacion",
+   "anos": [
+    1975,
+    1976
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Única defensa antimisiles de EE. UU. que llegó a operar (meses, 1975–1976).",
+    "en": "The only US missile defence that ever became operational (months, 1975–1976)."
+   },
+   "nombre": {
+    "es": "Complejo Safeguard Stanley R. Mickelsen",
+    "en": "Stanley R. Mickelsen Safeguard Complex"
+   },
+   "en": [
+    -98.3567,
+    48.5894
+   ],
+   "tipoNombre": {
+    "es": "Radar o defensa antimisiles",
+    "en": "Radar or missile defence"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q16900648 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q16900648 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q16900648"
+  },
+  {
+   "id": "gf-cheyenne",
+   "pais": "USA",
+   "tipo": "mando",
+   "precision": "instalacion",
+   "anos": [
+    1966,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Centro de alerta de misiles del NORAD, bajo la montaña.",
+    "en": "NORAD's missile-warning centre, inside the mountain."
+   },
+   "nombre": {
+    "es": "Complejo de Cheyenne Mountain (NORAD)",
+    "en": "Cheyenne Mountain Complex (NORAD)"
+   },
+   "en": [
+    -104.848444,
+    38.742475
+   ],
+   "tipoNombre": {
+    "es": "Centro de mando",
+    "en": "Command centre"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q21767547 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q21767547 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q21767547"
+  },
+  {
+   "id": "gf-kwajalein",
+   "pais": "USA",
+   "tipo": "poligono",
+   "precision": "zona",
+   "anos": [
+    1959,
+    null
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Blanco de las cabezas de misiles lanzados desde Vandenberg; Nike Zeus (1962).",
+    "en": "Target for warheads launched from Vandenberg; Nike Zeus (1962)."
+   },
+   "nombre": {
+    "es": "Atolón de Kwajalein (pruebas antimisiles)",
+    "en": "Kwajalein Atoll (missile defence tests)"
+   },
+   "en": [
+    167.733333,
+    8.716667
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q309172 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q309172 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q309172"
+  },
+  {
+   "id": "gf-johnston",
+   "pais": "USA",
+   "tipo": "poligono",
+   "precision": "zona",
+   "anos": [
+    1958,
+    1962
+   ],
+   "cohetes": [],
+   "hecho": {
+    "es": "Starfish Prime (1962): explosión nuclear a 400 km de altura lanzada con un Thor.",
+    "en": "Starfish Prime (1962): nuclear explosion at 400 km altitude launched on a Thor."
+   },
+   "nombre": {
+    "es": "Atolón Johnston (pruebas nucleares en el espacio)",
+    "en": "Johnston Atoll (nuclear tests in space)"
+   },
+   "en": [
+    -169.516667,
+    16.75
+   ],
+   "tipoNombre": {
+    "es": "Polígono de pruebas",
+    "en": "Test range"
+   },
+   "fuente": {
+    "es": "Coordenadas: Wikidata Q131008 (CC0). Años: Wikipedia.",
+    "en": "Coordinates: Wikidata Q131008 (CC0). Years: Wikipedia."
+   },
+   "wikidata": "Q131008"
+  }
+ ]
+}

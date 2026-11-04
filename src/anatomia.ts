@@ -770,6 +770,9 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       // first; the 3D viewer and the illustration module (both heavy on the main thread) start only once they are on
       // screen (or after 4 s), so the list never waits behind them. The «Illustration» badges are added in place.
       biblioteca = construirBiblioteca([]);
+      // Objeto pedido desde otra pestaña: su tema abierto para que se vea su fila.
+      const pedido = biblioteca.find((x) => x.clave === sel);
+      if (pedido) abiertos.add(pedido.tema);
       esperarVisor = true;
       pintar();
       // Two frames after the thumbnails are in, so they are painted before the viewer takes the main thread.
