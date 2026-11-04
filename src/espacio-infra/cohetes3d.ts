@@ -208,6 +208,8 @@ export const torreServicio = () => {
   K.caja(g, K.luz('#FF3B2E', 2), 0.4, 0.4, 0.4, 0, 0, alto + 5.6);
   return g;
 };
+/** Cota (m) de la mesa de la plataforma genérica: el cohete despega desde aquí (src/mision-starship.ts, altoMesa). */
+export const ALTO_MESA_PLATAFORMA = 11.4;
 export const METROS_PLATAFORMA: [number, number, number] = [120, 90, 60.4];
 export const METROS_TORRE: [number, number, number] = [23.5, 13, 80];
 

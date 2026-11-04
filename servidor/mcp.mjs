@@ -36,6 +36,7 @@ import {mensajesEnIngles} from './mensajes-en.mjs';
 import {cadenaAProyecto, ETAPAS, fuentesDe, validarCadena, VEHICULOS} from './cadenas.mjs';
 import {IDS_ESTILO} from './catalogo-estilos.mjs';
 import {registrarEspacio} from './espacio.mjs';
+import {plataformaCercana, registrarInfraEspacial, resolverVehiculo} from './espacio-infra.mjs';
 import {coleccion as coleccionDatos, COLECCIONES, pedidoDeCapa, resumenPedido} from './capas-datos.mjs';
 import {avisoPais, buscarModelos, exigirModelo, fichaCorta, parecidasA, PIEZAS, resolverModelo, resolverPaisCatalogo, resumenCatalogo} from './catalogo3d.mjs';
 import {anchoFichaPx, avisosCamara, BANDOS, CAMARA, colorDe, ESCALA_FICHA_GRANDE, hileraDeFichas, ICONOS_EMBLEMA, montarPlanos,
@@ -492,8 +493,10 @@ const completarSinLectura = async (e, ctx) => {
     ...(x.bandera ? {bandera: resolverIso(x.bandera).iso} : {})});
   // Misión de Starship como elemento propio: {tipo: 'lanzamiento', modelo: 'starship', origen, fases, regreso…}.
   if (e.tipo === 'lanzamiento') {
-    const {modelo: _m, ...resto} = e;
-    e = {...resto, tipo: 'ataque', modo: 'lanzamiento'};
+    const {modelo: m, ...resto} = e;
+    // Otro cohete (infraestructura espacial): modelo/cohete/vehiculo con la clave o el nombre (Falcon 9, Larga Marcha 5…).
+    const v = resto.vehiculo ?? resto.cohete ?? (m && !/^starship/i.test(String(m)) ? m : null);
+    e = {...resto, tipo: 'ataque', modo: 'lanzamiento', ...(v ? {vehiculo: v} : {})};
   }
   switch (e.tipo) {
     case 'pais': {
@@ -791,6 +794,9 @@ const completarSinLectura = async (e, ctx) => {
       // "inclinacion"), el rumbo lo elige servidor/rumbo-lanzamiento.mjs con lógica real (este, inclinación pedida, sobre
       // el mar o lo menos poblado); sitio real (Starbase, Cabo Cañaveral) o hipotético, con aviso si es interior.
       let sitio = null;
+      // Cohete de la misión: Starship por defecto; otro con modelo verificado (servidor/espacio-infra.mjs).
+      const vehiculo = modo === 'lanzamiento' && (e.vehiculo ?? e.cohete) ? resolverVehiculo(e.vehiculo ?? e.cohete) : null;
+      if (vehiculo && !e.fases) e.fases = ['despegue', 'maxq', 'separacion', 'orbita'];
       if (modo === 'lanzamiento' && (!destino || e.rumbo != null || e.inclinacion != null)) {
         const r = e.rumbo != null && Number.isFinite(Number(e.rumbo)) ? {rumbo: Number(e.rumbo), real: null, hipotetico: true, interior: false, notas: [], notas_en: []}
           : elegirRumbo(origen, {enTierra: (x, y) => Boolean(enTierra(x, y)), ciudades: ciudadesConPoblacion(), inclinacion: e.inclinacion ?? null});
@@ -803,6 +809,12 @@ const completarSinLectura = async (e, ctx) => {
       } else if (modo === 'lanzamiento') {
         const r = elegirRumbo(origen);
         sitio = {real: r.real?.id ?? null, hipotetico: !r.real};
+      }
+      // Plataforma real de cualquier nación (Launch Library 2): no es un sitio hipotético.
+      const padReal = modo === 'lanzamiento' ? plataformaCercana(origen) : null;
+      if (sitio && padReal) {
+        sitio = {...sitio, real: padReal.pad.id, hipotetico: false};
+        delete sitio.interior;
       }
       const dest = sitio?.rumbo != null ? destinoGC(origen, sitio.rumbo, 150).map((x) => Math.round(x * 1e5) / 1e5)
         : destino ?? [origen[0] + 1, origen[1] - 0.12];
@@ -820,7 +832,10 @@ const completarSinLectura = async (e, ctx) => {
       }
       const sistema = limpiar(String(e.sistema ?? 'cupula')).replace(/[^a-z]/g, '');
       if (urbano && modo === 'cupula' && !['cupula', 'patriot'].includes(sistema)) throw new Error('sistema: cupula (Cúpula de Hierro) o patriot (Patriot PAC-3).');
-      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? (ctx.p.opciones?.idioma === 'en' ? 'Starship mission' : 'Misión Starship') : `Ataque (${modo})`), modo, origen, destino: dest,
+      const enV = ctx.p.opciones?.idioma === 'en';
+      return {...base, tipo: 'ataque', nombre: e.nombre ?? (mision ? (vehiculo ? `${enV ? 'Launch' : 'Lanzamiento'}: ${enV ? vehiculo.nombre.en : vehiculo.nombre.es}`
+        : enV ? 'Starship mission' : 'Misión Starship') : `Ataque (${modo})`), modo, origen, destino: dest,
+        ...(vehiculo ? {vehiculo: vehiculo.clave} : {}),
         color: color(e.color ?? e.bando, BANDOS.bloque), duracion, tamano: e.tamano ?? 1, fundido: e.fundido ?? 0.5,
         ...(sitio ? {sitio} : {}),
         ...(e.apogeoKm != null ? {apogeoKm: Number(e.apogeoKm)} : {}),
@@ -4134,5 +4149,8 @@ servidor.registerTool('abrir_proyecto', {
 
 // Viaje al espacio (servidor/espacio.mjs, docs/ESPACIO.md): viaje_al_espacio, posicion_orbital, efemerides_espacio.
 registrarEspacio(servidor, {z, proyectoActual, cargar, texto, anadirCreditos});
+// Infraestructura espacial (servidor/espacio-infra.mjs, docs/INFRAESTRUCTURA-ESPACIAL.md): infraestructura_espacial,
+// ver_infraestructura, simular_lanzamiento_desde.
+registrarInfraEspacial(servidor, {z, proyectoActual, cargar, texto, anadirCreditos});
 
 await servidor.connect(new StdioServerTransport());

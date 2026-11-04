@@ -400,6 +400,8 @@ export type ElemAtaque = Base & {
   fases?: FaseOpcion[];
   /** Lanzamiento: el propulsor vuelve a la torre y lo capturan los palillos ('torre', por defecto) o amariza y estalla. */
   regreso?: 'torre' | 'amerizaje';
+  /** Lanzamiento con otro cohete (clave de servidor/espacio-infra-datos.mjs: falcon-9, cz-5, soyuz-2…); por defecto Starship. */
+  vehiculo?: string;
   /** Lanzamiento: velocidad, altitud y reloj de misión junto a los vehículos (por defecto, sí). */
   telemetria?: boolean;
   /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */
