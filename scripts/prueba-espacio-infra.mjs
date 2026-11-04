@@ -125,6 +125,37 @@ try {
   rmSync(dir, {recursive: true, force: true});
 }
 
+// 5. Proyectos (panel y MCP): «Simular lanzamiento», «Ver en el mapa» y sitios de la Guerra Fría, en 16:9 y 9:16, ES y EN,
+// sin avisos del revisor de la casa (lectura, planos del reel, cuadro, vida) y sin textos del otro idioma.
+{
+  const {revisarProyecto} = await import('../servidor/mcp.mjs');
+  const q = await import('../servidor/espacio-infra-proyecto.mjs');
+  let n = 0;
+  const textos = (p) => p.elementos.flatMap((e) => [e.texto, e.subtitulo, e.tipo === 'texto' || e.tipo === 'titulo' ? e.nombre : null]).filter(Boolean);
+  for (const formato of ['16:9', '9:16']) for (const idioma of ['es', 'en']) {
+    const proyectos = [
+      ...datos.puertos.flatMap((p) => [[`${p.id} lanzamiento`, q.proyectoLanzamiento(datos, p, p.plataformas[0], {idioma, formato}).proyecto],
+        [`${p.id} mapa`, q.proyectoPuerto(datos, p, {idioma, formato}).proyecto]]),
+      ...datos.guerraFria.map((s) => [s.id, q.proyectoSitioGuerraFria(datos, s, {idioma, formato}).proyecto]),
+    ];
+    for (const [nombre, p] of proyectos) {
+      n++;
+      for (const x of revisarProyecto(p)) mal(`${nombre} ${formato} ${idioma}: ${x.slice(0, 160)}`);
+      const [w, h] = formato === '9:16' ? [1080, 1920] : [1920, 1080];
+      if (p.ancho !== w || p.alto !== h || p.opciones.idioma !== idioma) mal(`${nombre} ${formato} ${idioma}: formato o idioma del proyecto`);
+      for (const t of textos(p)) {
+        const limpio = sinCitas(t).replace(PROPIOS, '').replace(/Launch Library 2|LL2|Space One|Rocket Lab/g, '');
+        if (idioma === 'en' ? ES.test(limpio) : EN.test(limpio)) mal(`${nombre} ${formato} ${idioma}: texto del otro idioma «${t}»`);
+      }
+    }
+  }
+  // Lanzamiento con otro cohete: el elemento lleva el vehículo con pieza, la plataforma real y no es «sitio hipotético».
+  const k = datos.puertos.find((p) => p.id === 'kourou');
+  const lz = q.proyectoLanzamiento(datos, k, k.plataformas[0], {}).proyecto.elementos.find((e) => e.modo === 'lanzamiento');
+  if (lz?.vehiculo !== 'ariane-6' || lz.sitio?.hipotetico !== false) mal('Kourou: el lanzamiento no lleva Ariane 6 desde la plataforma real');
+  console.log(`${n} proyectos revisados sin avisos (16:9 y 9:16, ES y EN).`);
+}
+
 console.log(`${datos.puertos.length} puertos, ${nPads} plataformas, ${datos.cohetes.length} cohetes, ${datos.guerraFria.length} sitios de la Guerra Fría; ${pares.length} textos ES/EN.`);
 if (fallos.length) {
   console.log(`FALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);

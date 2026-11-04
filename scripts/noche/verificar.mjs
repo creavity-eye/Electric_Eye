@@ -41,6 +41,12 @@ const pasos = [
   // Viaje al espacio (docs/ESPACIO.md): efemérides contra JPL Horizons ±2 %, escala medida en píxeles ±2 %, transición del
   // mapa al espacio sin fotogramas negros y rótulos/leyenda sin el otro idioma (ES y EN, 16:9 y 9:16). Necesita el build.
   ['Viaje al espacio: posiciones, escala, transición e idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-base.mjs', String(PUERTO_BASE + 15500)]],
+  // Infraestructura espacial (docs/INFRAESTRUCTURA-ESPACIAL.md): coordenadas válidas y con fuente, ES/EN sin mezcla, cohetes 3D
+  // a escala de su fuente (alto y diámetro ±2 %) y proyectos de lanzamiento/puerto/Guerra Fría sin avisos del revisor.
+  ['Infraestructura espacial: datos, fuentes, idiomas y escala', 'node', ['scripts/prueba-espacio-infra.mjs']],
+  // Pestaña Cosmódromos con clics reales: buscar, nación, Guerra Fría, «Simular lanzamiento» (Ariane 6 desde ELA-4), «Ver en
+  // Objetos», idioma de la pestaña y sin desplazamiento horizontal a 430 y 1280 px. Necesita el build.
+  ['Cosmódromos: panel, simular lanzamiento y Objetos', 'node', ['scripts/prueba-espacio-infra-panel.mjs', String(PUERTO_BASE + 15600)]],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
