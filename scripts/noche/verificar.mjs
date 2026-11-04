@@ -38,6 +38,8 @@ const pasos = [
   // Starship desde cualquier sitio: rumbo real (Starbase, Cabo Cañaveral, Tokio, Necoclí, Madrid interior), «sitio
   // hipotético» en la fuente, textos EN y placa de telemetría que no tapa la pieza ni la línea de fuentes.
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
+  // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
+  ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.

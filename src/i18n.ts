@@ -302,6 +302,12 @@ export const DICCIONARIO: Record<string, string> = {
   'Rótulo encima': 'Label on top', 'Rótulos (las N mayores)': 'Labels (the N largest)', 'Solo las N mayores (0 = todas)': 'Only the N largest (0 = all)',
   'Subtítulo': 'Subtitle', 'Tamaño': 'Size', 'Tamaño de la unidad': 'Unit size', 'Tarda (s)': 'Takes (s)', 'Tarjeta': 'Card', 'Telemetría': 'Telemetry',
   'Terminar aquí': 'End here', 'Texto (vacío = año de la época o fecha del frente)': 'Text (empty = era year or front date)', 'Tiempo (s)': 'Time (s)',
+  // Llegada a órbita y acoplamiento (src/main.ts, inspector del lanzamiento).
+  'Llegada a órbita': 'Arrival in orbit', 'No (reingreso y amerizaje)': 'No (re-entry and splashdown)',
+  'Acoplarse a una estación (concepto)': 'Dock with a station (concept)', 'Acoplarse a otra Starship (concepto)': 'Dock with another Starship (concept)',
+  'Carga (rótulo)': 'Cargo (label)', 'Tramo espacial (s)': 'Space segment (s)',
+  'Tras el SECO el vídeo pasa al espacio: Tierra curva con atmósfera, estrellas y Sol; inserción, faseo, aproximación, alineación, atraque y acoplados, a escala real y con la marca «Concepto».':
+    'After SECO the video cuts to space: curved Earth with atmosphere, stars and Sun; insertion, phasing, approach, alignment, docking and docked, at true scale and marked «Concept».',
   'Tiempo de trazo (s)': 'Draw time (s)', 'Tipo': 'Type', 'Traza e hitos': 'Track and milestones', 'Unidad': 'Unit', 'Usar vista actual': 'Use current view',
   'Vida (0–1, barra del estilo videojuego)': 'Health (0–1, video game style bar)', 'Viento (° desde el norte)': 'Wind (° from north)', 'Vuelo (s)': 'Flight (s)',
   'Vuelo: alejar a mitad de trayecto': 'Flight: zoom out halfway', 'Vuelta (s)': 'Return (s)', 'Zoom': 'Zoom', '…o imagen (retrato, logo)': '…or image (portrait, logo)',

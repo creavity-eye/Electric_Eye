@@ -1,4 +1,5 @@
 import {pintarEsquema} from './esquema';
+import {pintarEspacio} from './vista-espacial';
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
@@ -388,6 +389,8 @@ const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  // Vista espacial de un lanzamiento con llegada a órbita (src/vista-espacial.ts): a cuadro completo, bajo los textos.
+  pintarEspacio(ctx, w, h, p, t);
   pintarOverlayBase(ctx, w, h, p, t, opts);
   pintarSubtitulos(ctx, w, h, p, t);
 };
