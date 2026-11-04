@@ -66,8 +66,12 @@ const colocar = (escena: THREE.Object3D) => {
   const cz = (CAJA_ISS.min[2] + CAJA_ISS.max[2]) / 2;
   // Tras girar: x → x, y (cenit) → z, z (estribor) → −y.
   escena.position.set(-cx, cz, -CAJA_ISS.min[1]);
-  g.add(escena);
-  g.scale.setScalar(ESCALA_ISS);
+  // La escala va en un grupo interior: la capa 3D (y medirCuerpo) tocan la escala de la raíz; puesta en la raíz, la
+  // capa la pisaba en las medidas pero no al dibujar y la ISS salía 108 veces más pequeña (solo se veía su sombra).
+  const interior = new THREE.Group();
+  interior.scale.setScalar(ESCALA_ISS);
+  interior.add(escena);
+  g.add(interior);
   g.userData.estacion = 'iss';
   return g;
 };
@@ -81,7 +85,20 @@ export const precargarEstaciones = () => {
       const gltf = await l.loadAsync(new URL(ARCHIVO_ISS, document.baseURI).href);
       gltf.scene.traverse((o) => {
         const m = o as THREE.Mesh;
-        if (m.isMesh) m.castShadow = m.receiveShadow = false;
+        if (!m.isMesh) return;
+        m.castShadow = m.receiveShadow = false;
+        // El .glb va cuantizado (KHR_mesh_quantization: posiciones en int16 normalizado). La capa 3D funde las mallas por
+        // material y les aplica su matriz (src/optimizar3d.ts): sobre int16 normalizado eso recorta a [-1, 1] y la pieza
+        // dejaba de verse (solo quedaba su sombra). Se pasa todo a Float32 al cargar.
+        for (const [k, a] of Object.entries(m.geometry.attributes)) {
+          const b = a as THREE.BufferAttribute;
+          if (b.array instanceof Float32Array && !b.normalized && !(a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) continue;
+          const f = new Float32Array(b.count * b.itemSize);
+          for (let i = 0; i < b.count; i++) for (let c = 0; c < b.itemSize; c++) f[i * b.itemSize + c] = b.getComponent(i, c);
+          m.geometry.setAttribute(k, new THREE.BufferAttribute(f, b.itemSize));
+        }
+        m.geometry.computeBoundingBox();
+        m.geometry.computeBoundingSphere();
       });
       plantillaISS = colocar(gltf.scene);
       // Lo que se construyó antes de que llegara (visor de Objetos abierto al instante): se cambia la caja por el modelo.
@@ -107,9 +124,11 @@ const provisional = () => {
   const s = CAJA_ISS.max.map((v, i) => v - CAJA_ISS.min[i]);
   const caja = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[2], s[1]), new THREE.MeshStandardMaterial({color: '#C9CED4', wireframe: true}));
   caja.position.z = s[1] / 2;
+  const interior = new THREE.Group();
+  interior.scale.setScalar(ESCALA_ISS);
+  interior.add(caja);
   const g = new THREE.Group();
-  g.add(caja);
-  g.scale.setScalar(ESCALA_ISS);
+  g.add(interior);
   g.userData.provisional = true;
   provisionales.push(g);
   return g;

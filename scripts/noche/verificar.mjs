@@ -132,6 +132,8 @@ const pasos = [
   // Estaciones espaciales (docs/ESTACIONES.md): el .glb oficial de NASA de la ISS mide 109 × 73 m ±2 %, sin espejo, con
   // licencia, nombres ES/EN y puertos de acoplamiento en la ficha; Tiangong descartada (no comprobable ±2 %).
   ['Estaciones espaciales: ISS de NASA ±2 %, licencia y puertos', 'node', ['scripts/prueba-estaciones.mjs']],
+  // La ISS se VE en el mapa (píxeles del modelo en el centro, no solo su sombra ni su caja) y captura ISS + Starship.
+  ['Estaciones espaciales: la ISS se ve en el mapa', 'node', ['scripts/prueba-estaciones-visible.mjs', String(PUERTO_BASE + 14001)]],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,
