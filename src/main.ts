@@ -1,4 +1,3 @@
-import {planMision} from './mision-starship';
 import {coberturasEnMapa} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
@@ -1189,12 +1188,16 @@ function renderInspector() {
             }
             e.orbita = {...(e.orbita ?? {duracion: 30}), objetivo: v};
             e.fases = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita'];
-            e.duracion = Math.round((planMision(e.fases).en.orbita - 0.5 + e.orbita.duracion) * 10) / 10;
+            void import('./mision-starship').then(({planMision}) => {
+              e.duracion = Math.round((planMision(e.fases ?? null).en.orbita - 0.5 + (e.orbita?.duracion ?? 30)) * 10) / 10;
+            });
           }),
           ...(e.orbita ? [fila(cTexto('Carga (rótulo)', e.orbita.carga ?? '', (s) => cambiarTexto(e, () => (e.orbita!.carga = s || undefined))),
             cNum('Tramo espacial (s)', e.orbita.duracion, (n) => {
               e.orbita!.duracion = Math.min(90, Math.max(12, n));
-              e.duracion = Math.round((planMision(e.fases ?? null).en.orbita - 0.5 + e.orbita!.duracion) * 10) / 10;
+              void import('./mision-starship').then(({planMision}) => {
+                e.duracion = Math.round((planMision(e.fases ?? null).en.orbita - 0.5 + (e.orbita?.duracion ?? 30)) * 10) / 10;
+              });
             }, {min: 12, max: 90, paso: 1})),
           el('p', {className: 'ayuda', textContent: 'Tras el SECO el vídeo pasa al espacio: Tierra curva con atmósfera, estrellas y Sol; ' +
             'inserción, faseo, aproximación, alineación, atraque y acoplados, a escala real y con la marca «Concepto».'})] : []),
