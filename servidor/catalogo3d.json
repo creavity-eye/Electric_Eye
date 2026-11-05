@@ -20471,6 +20471,165 @@
    ]
   },
   {
+   "clave": "iss",
+   "nombre": "Estación Espacial Internacional (ISS)",
+   "nombre_en": "International Space Station (ISS)",
+   "familia": "civil",
+   "tipo": "estacion",
+   "grupo": "Estaciones espaciales",
+   "grupo_en": "Space stations",
+   "descripcion": "Pieza civil (estaciones espaciales); 109 × 73 × 30,5 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (space stations); 109 × 73 × 30.5 m (length × width × height).",
+   "paises": [],
+   "metros": [
+    109,
+    73,
+    30.5
+   ],
+   "tam": 1.33,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "fuente": "NASA, «International Space Station Facts and Figures» (2020): armadura de 109 m (357,5 ft) de punta a punta y alas de paneles de 73 m (239,4 ft); modelo oficial NASA 3D Resources «International Space Station (ISS) (D) (IGOAL)» (JSC IGOAL, github.com/nasa/NASA-3D-Resources, commit 11ebb4e), medido en el .glb: 108,3 × 73,4 m (−0,7 % y +0,6 %). Alto 30,5 m: medido en el modelo.",
+   "fuente_en": "NASA, \"International Space Station Facts and Figures\" (2020): 109 m (357.5 ft) truss length tip to tip and 73 m (239.4 ft) solar array wings; official NASA 3D Resources model \"International Space Station (ISS) (D) (IGOAL)\" (JSC IGOAL, github.com/nasa/NASA-3D-Resources, commit 11ebb4e), measured in the .glb: 108.3 × 73.4 m (−0.7 % and +0.6 %). Height 30.5 m: measured on the model.",
+   "licencia": "NASA 3D Resources: «libres y sin copyright» (README del repositorio; ficha: NASA Open Source Agreement 1.3). Uso según las normas de medios de NASA (nasa.gov/nasa-brand-center/images-and-media): se cita «NASA» como fuente y no implica respaldo de NASA; no lleva logotipos de NASA.",
+   "licencia_en": "NASA 3D Resources: \"free and without copyright\" (repository README; metadata: NASA Open Source Agreement 1.3). Used under the NASA media guidelines (nasa.gov/nasa-brand-center/images-and-media): credited to \"NASA\", no NASA endorsement implied; no NASA insignia.",
+   "puertos": [
+    {
+     "id": "ida-2",
+     "nombre": "IDA-2 (Harmony, delantero)",
+     "nombre_en": "IDA-2 (Harmony, forward)",
+     "modulo": "Harmony / PMA-2",
+     "p": [
+      16.29,
+      0.17,
+      16.55
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "sistema": "IDSS (International Docking System Standard)",
+     "usan": "Crew Dragon, Cargo Dragon, Starliner",
+     "usan_en": "Crew Dragon, Cargo Dragon, Starliner"
+    },
+    {
+     "id": "ida-3",
+     "nombre": "IDA-3 (Harmony, cenital)",
+     "nombre_en": "IDA-3 (Harmony, zenith)",
+     "modulo": "Harmony / PMA-3",
+     "p": [
+      11.68,
+      0.17,
+      22.5
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "sistema": "IDSS (International Docking System Standard)",
+     "usan": "Crew Dragon, Cargo Dragon, Starliner",
+     "usan_en": "Crew Dragon, Cargo Dragon, Starliner"
+    },
+    {
+     "id": "poisk",
+     "nombre": "Poisk (MRM-2, cenital)",
+     "nombre_en": "Poisk (MRM-2, zenith)",
+     "modulo": "Poisk",
+     "p": [
+      -29.98,
+      0.72,
+      25.99
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "sistema": "SSVP (sonda y cono ruso)",
+     "usan": "Soyuz, Progress",
+     "usan_en": "Soyuz, Progress"
+    },
+    {
+     "id": "rassvet",
+     "nombre": "Rassvet (MRM-1, nadir)",
+     "nombre_en": "Rassvet (MRM-1, nadir)",
+     "modulo": "Rassvet",
+     "p": [
+      -11.17,
+      -0.29,
+      10.88
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "sistema": "SSVP (sonda y cono ruso)",
+     "usan": "Soyuz, Progress",
+     "usan_en": "Soyuz, Progress"
+    },
+    {
+     "id": "zvezda-popa",
+     "nombre": "Zvezda (popa)",
+     "nombre_en": "Zvezda (aft)",
+     "modulo": "Zvezda",
+     "p": [
+      -35.68,
+      0.03,
+      18.12
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "sistema": "SSVP (sonda y cono ruso)",
+     "usan": "Progress (y reelevaciones de órbita)",
+     "usan_en": "Progress (and orbit reboosts)"
+    },
+    {
+     "id": "prichal-nadir",
+     "nombre": "Prichal (nadir)",
+     "nombre_en": "Prichal (nadir)",
+     "modulo": "Prichal",
+     "p": [
+      -23.73,
+      -0.01,
+      0.29
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "sistema": "SSVP (sonda y cono ruso)",
+     "usan": "Soyuz, Progress",
+     "usan_en": "Soyuz, Progress"
+    }
+   ],
+   "orbita": {
+    "inclinacionGrados": 51.64,
+    "altitudKm": [
+     370,
+     460
+    ],
+    "fuente": "NASA: órbita de 51,6° de inclinación a unos 400 km (varía con las reelevaciones)",
+    "fuente_en": "NASA: 51.6° inclination orbit at about 400 km (varies with reboosts)"
+   },
+   "sinonimos": [
+    "iss",
+    "estacion espacial internacional",
+    "international space station",
+    "estacion espacial",
+    "space station",
+    "eei"
+   ]
+  },
+  {
    "clave": "super-heavy",
    "nombre": "Super Heavy (primera etapa)",
    "nombre_en": "Super Heavy (first stage)",
@@ -21829,6 +21988,7 @@
   "vasijapwr": "vasija-pwr",
   "gpurtx2080": "gpu-rtx-2080",
   "optimusgen2": "optimus-gen2",
+  "iss": "iss",
   "superheavy": "super-heavy",
   "starship": "starship",
   "starshipcompleto": "starship-completo",
@@ -24192,6 +24352,12 @@
   "humanoide": "optimus-gen2",
   "robothumanoide": "optimus-gen2",
   "humanoidrobot": "optimus-gen2",
+  "estacionespacialinternacionaliss": "iss",
+  "estacionespacialinternacional": "iss",
+  "internationalspacestation": "iss",
+  "estacionespacial": "iss",
+  "spacestation": "iss",
+  "eei": "iss",
   "superheavyprimeraetapa": "super-heavy",
   "booster": "super-heavy",
   "starshipnave": "starship",
@@ -24906,6 +25072,7 @@
   "geforcertx2080graphicscard": "gpu-rtx-2080",
   "teslaoptimushumanoidrobotgen2": "optimus-gen2",
   "teslaoptimushumanoidrobot": "optimus-gen2",
+  "internationalspacestationiss": "iss",
   "superheavyfirststage": "super-heavy",
   "starshipship": "starship",
   "launchtowermechazilla": "torre-lanzamiento",

@@ -75,6 +75,8 @@ try {
       await pag.evaluate(async () => {
         window.__bib = await import('/src/objetos-biblioteca.ts');
         window.__mini = await import('/src/miniatura-objeto.ts');
+        // Modelos que llegan en .glb (la ISS de NASA): se esperan antes de dibujar, o saldría su caja provisional.
+        await (await import('/src/estaciones-espaciales.ts')).precargarEstaciones();
       });
       break;
     } catch (e) {

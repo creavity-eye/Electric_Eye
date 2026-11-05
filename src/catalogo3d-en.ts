@@ -20,7 +20,7 @@ export const GRUPOS_EN: Record<string, string> = {
   'Ciudad, tecnología y espacio': 'City, technology and space', 'Energía e infraestructura': 'Energy and infrastructure', Transporte: 'Transport',
   'Kit urbano': 'Urban kit', Espacio: 'Space', 'Genéricas (color del bando)': 'Generic (side colour)', 'Barcos mercantes': 'Merchant ships',
   'Ferrocarriles históricos 1804–1846': 'Historic railways 1804–1846', 'Ferrocarriles históricos 1846–1900': 'Historic railways 1846–1900',
-  'Ferrocarriles 1900–2026': 'Railways 1900–2026', 'Objetos técnicos': 'Technical objects',
+  'Ferrocarriles 1900–2026': 'Railways 1900–2026', 'Objetos técnicos': 'Technical objects', 'Estaciones espaciales': 'Space stations',
 };
 
 export const FAMILIAS_EN: Record<string, string> = {militar: 'Military', civil: 'Civil', monumento: 'Landmarks'};

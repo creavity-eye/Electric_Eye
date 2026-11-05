@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **662 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **663 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -38,6 +38,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Transporte](#transporte) | 14 |
 | [Ciudad, tecnología y espacio](#ciudad-tecnología-y-espacio) | 19 |
 | [Objetos técnicos](#objetos-técnicos) | 3 |
+| [Estaciones espaciales](#estaciones-espaciales) | 1 |
 | [Espacio](#espacio) | 4 |
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
@@ -47,7 +48,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **662** |
+| **Total** | **663** |
 
 ## Aviones
 
@@ -715,6 +716,16 @@ Vasija de un PWR Westinghouse de 4 lazos, tarjeta GeForce RTX 2080 y robot human
 | Vasija de presión de un PWR (Westinghouse, 4 lazos) | `vasija-pwr` | Estados Unidos | — | 6,66 × 6,66 × 13,36 |
 | Tarjeta gráfica GeForce RTX 2080 (GPU TU104) | `gpu-rtx-2080` | Estados Unidos | — | 0,27 × 0,12 × 0,04 |
 | Robot humanoide Tesla Optimus (Gen 2) | `optimus-gen2` | Estados Unidos | — | 0,6 × 0,3 × 1,73 |
+
+## Estaciones espaciales
+
+<p align="center"></p>
+
+Estación Espacial Internacional con el modelo oficial de NASA (IGOAL), medida contra NASA ±2 %, con licencia y puertos de acoplamiento (docs/ESTACIONES.md). 1 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Estación Espacial Internacional (ISS) | `iss` | — | — | 109 × 73 × 30,5 |
 
 ## Espacio
 
