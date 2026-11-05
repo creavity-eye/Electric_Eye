@@ -58,7 +58,7 @@ export const PROPIOS = [
   /Global Fishing Watch/g, /Marine ?Traffic/g, /Lloyd's List/g, /Reuters/g, /The Economist/g, /Britannica/g, /\bODbL\b/g, /CC BY(-SA)?( \d\.\d)?/g,
   /\bGPL-3\.0\b/g, /\bOCHA\b/g, /Paul Benden/g, /\bUKDS\b/g, /Vanderbilt/g, /Statistical Review of World Energy/g, /Energy Institute/g,
   // Topónimos que el inglés escribe igual (con tilde o con artículo español).
-  /São Paulo/g, /Bogotá/g, /Brasília/g, /Cúcuta/g, /Medellín/g, /Asunción/g, /Mazatlán/g, /Querétaro/g, /Mérida/g, /Córdoba/g, /Málaga/g,
+  /São Paulo/g, /Bogotá/g, /Brasília/g, /Cúcuta/g, /Medellín/g, /Necoclí/gi, /Asunción/g, /Mazatlán/g, /Querétaro/g, /Mérida/g, /Córdoba/g, /Málaga/g,
   /Cádiz/g, /León/g, /Perú/g, /Bab el-Mandeb/g, /El Salvador/g, /Los Angeles/g, /Las Vegas/g, /San Francisco/g, /San Diego/g, /Santa Cruz/g,
   /Rio de Janeiro/g, /Ciudad Juárez/g, /La Paz/g, /La Habana/g, /Lwów/g, /Kraków/g, /Gdańsk/g, /Łódź/g, /Poznań/g, /Wrocław/g, /Zürich/g,
   /Genève/g, /Montréal/g, /Québec/g, /Réunion/g, /Curaçao/g, /Tōkaidō/g, /Côte d'Ivoire/g, /Al-Ándalus|Al-Andalus/g, /Notre-Dame/g,
