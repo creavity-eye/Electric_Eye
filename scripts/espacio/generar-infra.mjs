@@ -8,7 +8,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {claveCohete, COHETES, ESTADOS, EXTRA, FUENTE_LL2, GUERRA_FRIA, LUGARES, MOTIVOS_SIN_MODELO, NACIONES, nombrePlataformaEs,
-  NOMBRES_PLATAFORMA, TIPOS_SITIO} from '../../servidor/espacio-infra-datos.mjs';
+  NOMBRES_PLATAFORMA, TIPOS_SITIO, VERIFICACION_GF} from '../../servidor/espacio-infra-datos.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const INSTANTANEA = join(RAIZ, 'scripts', 'espacio', 'll2-instantanea.json');
@@ -133,9 +133,10 @@ export const generarInfra = (ll2) => {
   })).map(({es: _e, en: _n, ...c}) => c);
 
   const guerraFria = GUERRA_FRIA.map(({en_, es, en, wd, ll2: idLl2, ...s}) => ({...s, nombre: {es, en}, en: en_, tipoNombre: TIPOS_SITIO[s.tipo],
-    fuente: wd ? {es: `Coordenadas: Wikidata ${wd} (CC0). Años: Wikipedia.`, en: `Coordinates: Wikidata ${wd} (CC0). Years: Wikipedia.`}
-      : {es: `Coordenadas: Launch Library 2 (plataforma ${idLl2}). Años: Wikipedia.`, en: `Coordinates: Launch Library 2 (pad ${idLl2}). Years: Wikipedia.`},
-    ...(wd ? {wikidata: wd} : {})}));
+    fuente: wd ? {es: `Coordenadas: Wikidata ${wd} (CC0). Años: ver verificación.`, en: `Coordinates: Wikidata ${wd} (CC0). Years: see verification.`}
+      : {es: `Coordenadas: Launch Library 2 (plataforma ${idLl2}). Años: ver verificación.`, en: `Coordinates: Launch Library 2 (pad ${idLl2}). Years: see verification.`},
+    ...(wd ? {wikidata: wd} : {}),
+    verificacion: (([estado, url, es, en]) => ({estado, url, nota: {es, en}}))(VERIFICACION_GF[s.id] ?? ['sin-verificar', null, 'sin fuente consultada', 'no source checked'])}));
 
   return {
     aviso: 'Generado por scripts/espacio/generar-infra.mjs (no editar a mano). Docs: docs/INFRAESTRUCTURA-ESPACIAL.md.',

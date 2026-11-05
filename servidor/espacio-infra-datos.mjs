@@ -433,7 +433,7 @@ export const GUERRA_FRIA = [
   {id: 'gf-baikonur-81', pais: 'SUN', tipo: 'plataforma', es: 'Baikonur, sitio 81 (Protón)', en: 'Baikonur Site 81 (Proton)', en_: [62.984722, 46.070833], wd: 'Q4843263', precision: 'plataforma',
     anos: [1965, null], cohetes: ['proton-k', 'proton-m'], hecho: {es: 'Protón: estaciones Salyut y módulos de la Mir.', en: 'Proton: Salyut stations and Mir modules.'}},
   {id: 'gf-baikonur-200', pais: 'SUN', tipo: 'plataforma', es: 'Baikonur, sitio 200 (Protón)', en: 'Baikonur Site 200 (Proton)', en_: [63.028889, 46.033611], wd: 'Q4365460', precision: 'plataforma',
-    anos: [1977, null], cohetes: ['proton-k', 'proton-m'], hecho: {es: 'Protón; módulo Zvezdá de la ISS (2000, sitio 81/23 según LL2).', en: 'Proton; ISS Zvezda module (2000, Site 81/23 according to LL2).'}},
+    anos: [1980, null], cohetes: ['proton-k', 'proton-m'], hecho: {es: 'Protón; módulo Zvezdá de la ISS (2000, sitio 81/23 según LL2).', en: 'Proton; ISS Zvezda module (2000, Site 81/23 according to LL2).'}},
   {id: 'gf-plesetsk', pais: 'SUN', tipo: 'cosmodromo', es: 'Cosmódromo de Plesetsk', en: 'Plesetsk Cosmodrome', en_: [40.516667, 62.916667], wd: 'Q15778', precision: 'instalacion',
     anos: [1957, null], cohetes: ['r-7', 'vostok', 'tsyklon-2'], hecho: {es: 'Base de misiles R-7 (1957–1959); el cosmódromo con más lanzamientos de la Guerra Fría.', en: 'R-7 missile base (1957–1959); the spaceport with the most launches of the Cold War.'}},
   {id: 'gf-kapustin-yar', pais: 'SUN', tipo: 'poligono', es: 'Kapustin Yar', en: 'Kapustin Yar', en_: [46.2952, 48.5655], wd: 'Q753201', precision: 'instalacion',
@@ -447,16 +447,16 @@ export const GUERRA_FRIA = [
   {id: 'gf-tatishchevo', pais: 'SUN', tipo: 'silos', es: 'Tatíshchevo (silos de UR-100N)', en: 'Tatishchevo (UR-100N silos)', en_: [45.55, 51.6833], wd: 'Q3540884', precision: 'zona',
     anos: [1961, null], cohetes: ['ur-100n'], hecho: {es: 'División de misiles con UR-100N; hoy Topol-M (coordenada de la base aérea).', en: 'Missile division with UR-100N; Topol-M today (air base coordinate).'}},
   {id: 'gf-sary-shagan', pais: 'SUN', tipo: 'poligono', es: 'Sary Shagán (defensa antimisiles)', en: 'Sary Shagan (missile defence)', en_: [72.866667, 46.383333], wd: 'Q782082', precision: 'zona',
-    anos: [1956, null], cohetes: [], hecho: {es: 'Polígono de misiles antibalísticos; primera intercepción de una cabeza de misil (1961).', en: 'Anti-ballistic missile range; first interception of a missile warhead (1961).'}},
+    anos: [1958, null], cohetes: [], hecho: {es: 'Polígono de misiles antibalísticos; primera intercepción de una cabeza de misil (1961).', en: 'Anti-ballistic missile range; first interception of a missile warhead (1961).'}},
   {id: 'gf-duga', pais: 'SUN', tipo: 'radar', es: 'Radar Duga («Pájaro carpintero ruso», Chernóbil-2)', en: 'Duga radar ("Russian Woodpecker", Chernobyl-2)', en_: [30.064722, 51.304444], wd: 'Q902605', precision: 'instalacion',
     anos: [1976, 1989], cohetes: [], hecho: {es: 'Radar transhorizonte de alerta temprana contra misiles.', en: 'Over-the-horizon early-warning radar against missiles.'}},
   // EE. UU.
   {id: 'gf-lc-5', pais: 'USA', tipo: 'plataforma', es: 'Cabo Cañaveral, LC-5 (Mercury-Redstone)', en: 'Cape Canaveral LC-5 (Mercury-Redstone)', en_: [-80.5733, 28.4394], wd: 'Q1034366', precision: 'plataforma',
-    anos: [1956, 1967], cohetes: ['mercury-redstone'], hecho: {es: 'Alan Shepard, primer estadounidense en el espacio (05-05-1961).', en: 'Alan Shepard, first American in space (5 May 1961).'}},
+    anos: [1955, 1967], cohetes: ['mercury-redstone'], hecho: {es: 'Alan Shepard, primer estadounidense en el espacio (05-05-1961).', en: 'Alan Shepard, first American in space (5 May 1961).'}},
   {id: 'gf-lc-14', pais: 'USA', tipo: 'plataforma', es: 'Cabo Cañaveral, LC-14 (Mercury-Atlas)', en: 'Cape Canaveral LC-14 (Mercury-Atlas)', en_: [-80.546908, 28.491146], wd: 'Q1034312', precision: 'plataforma',
     anos: [1957, 1966], cohetes: ['atlas-icbm'], hecho: {es: 'John Glenn, primera órbita estadounidense (20-02-1962).', en: 'John Glenn, first American orbit (20 Feb 1962).'}},
   {id: 'gf-lc-19', pais: 'USA', tipo: 'plataforma', es: 'Cabo Cañaveral, LC-19 (Gemini-Titan)', en: 'Cape Canaveral LC-19 (Gemini-Titan)', en_: [-80.554194, 28.506694], wd: 'Q1034317', precision: 'plataforma',
-    anos: [1959, 1966], cohetes: ['titan-ii-glv'], hecho: {es: 'Las diez misiones tripuladas de Gemini (1965–1966).', en: 'All ten crewed Gemini missions (1965–1966).'}},
+    anos: [1958, 1966], cohetes: ['titan-ii-glv'], hecho: {es: 'Las diez misiones tripuladas de Gemini (1965–1966).', en: 'All ten crewed Gemini missions (1965–1966).'}},
   {id: 'gf-lc-34', pais: 'USA', tipo: 'plataforma', es: 'Cabo Cañaveral, LC-34 (Saturno I y IB)', en: 'Cape Canaveral LC-34 (Saturn I and IB)', en_: [-80.561111, 28.521944], wd: 'Q1034347', precision: 'plataforma',
     anos: [1961, 1968], cohetes: ['saturn-ib'], hecho: {es: 'Incendio del Apolo 1 (1967) y Apolo 7 (1968).', en: 'Apollo 1 fire (1967) and Apollo 7 (1968).'}},
   {id: 'gf-lc-39a', pais: 'USA', tipo: 'plataforma', es: 'Centro Espacial Kennedy, LC-39A', en: 'Kennedy Space Center LC-39A', en_: [-80.604333, 28.608389], wd: 'Q24256513', precision: 'plataforma',
@@ -516,4 +516,48 @@ export const ESTADOS_COHETE = {
   servicio: {es: 'En servicio', en: 'In service'},
   desarrollo: {es: 'En desarrollo', en: 'In development'},
   retirado: {es: 'Retirado', en: 'Retired'},
+};
+
+/**
+ * Verificación de los años de cada sitio de la Guerra Fría (05-11-2026), con la consulta hecha de verdad:
+ * Wikidata SPARQL (P571 fundación, P729 entrada en servicio, P580 inicio) y Launch Library 2 (primer y último lanzamiento
+ * espacial de la plataforma). confirmado = todos los años cuadran; corregido = se cambió al dato de la fuente;
+ * parcial = el inicio cuadra y el final no se pudo comprobar; sin-verificar = ninguna fuente consultada lo confirma.
+ */
+const WD = (q) => `https://www.wikidata.org/wiki/${q}`;
+const LLP = (id) => `https://ll.thespacedevs.com/2.2.0/launch/?pad=${id}&ordering=net`;
+export const VERIFICACION_GF = {
+  'gf-baikonur-1-5': ['confirmado', LLP(32), 'LL2: primer lanzamiento 04-10-1957 (Sputnik 1), último 25-09-2019 (Soyuz MS-15)', 'LL2: first launch 4 Oct 1957 (Sputnik 1), last 25 Sep 2019 (Soyuz MS-15)'],
+  'gf-baikonur-110': ['sin-verificar', LLP(103), 'LL2 da el primer lanzamiento de 110/37 en 1971; 1969 (110/38) y 1988 sin comprobar', 'LL2 gives the first 110/37 launch in 1971; 1969 (110/38) and 1988 unchecked'],
+  'gf-baikonur-81': ['confirmado', LLP(31), 'LL2: primer lanzamiento 16-07-1965 (Protón 1)', 'LL2: first launch 16 Jul 1965 (Proton 1)'],
+  'gf-baikonur-200': ['corregido', LLP(15), 'LL2: primer lanzamiento 20-02-1980 (antes ponía 1977)', 'LL2: first launch 20 Feb 1980 (previously 1977)'],
+  'gf-plesetsk': ['confirmado', WD('Q15778'), 'Wikidata P571: 1957', 'Wikidata P571: 1957'],
+  'gf-kapustin-yar': ['confirmado', WD('Q753201'), 'Wikidata P571: 1946', 'Wikidata P571: 1946'],
+  'gf-dombarovski': ['sin-verificar', null, 'sin fuente consultada para 1966', 'no source checked for 1966'],
+  'gf-uzhur': ['sin-verificar', WD('Q196803'), 'Wikidata solo da la fundación de la ciudad (1760)', 'Wikidata only gives the town founding (1760)'],
+  'gf-kartaly': ['sin-verificar', WD('Q145426'), 'Wikidata solo da la fundación de la ciudad (1810)', 'Wikidata only gives the town founding (1810)'],
+  'gf-tatishchevo': ['sin-verificar', WD('Q3540884'), 'Wikidata sin fechas', 'Wikidata has no dates'],
+  'gf-sary-shagan': ['corregido', WD('Q782082'), 'Wikidata P580: 1958 (antes ponía 1956)', 'Wikidata P580: 1958 (previously 1956)'],
+  'gf-duga': ['parcial', WD('Q902605'), 'Wikidata P571: 1976; el cierre (1989) sin comprobar', 'Wikidata P571: 1976; closure (1989) unchecked'],
+  'gf-lc-5': ['corregido', WD('Q1034366'), 'Wikidata P571: 1955 (antes 1956); LL2: Mercury-Redstone 4 el 21-07-1961; 1967 sin comprobar', 'Wikidata P571: 1955 (previously 1956); LL2: Mercury-Redstone 4 on 21 Jul 1961; 1967 unchecked'],
+  'gf-lc-14': ['parcial', WD('Q1034312'), 'Wikidata P729: 1957; el final (1966) sin comprobar', 'Wikidata P729: 1957; the end (1966) unchecked'],
+  'gf-lc-19': ['corregido', WD('Q1034317'), 'Wikidata P571: 1958 (antes 1959); LL2: Gemini XII el 11-11-1966', 'Wikidata P571: 1958 (previously 1959); LL2: Gemini XII on 11 Nov 1966'],
+  'gf-lc-34': ['parcial', LLP(19), 'LL2: primer lanzamiento 27-10-1961 (Saturn SA-1); 1968 sin comprobar', 'LL2: first launch 27 Oct 1961 (Saturn SA-1); 1968 unchecked'],
+  'gf-lc-39a': ['confirmado', LLP(87), 'LL2: primer lanzamiento 09-11-1967 (Apolo 4)', 'LL2: first launch 9 Nov 1967 (Apollo 4)'],
+  'gf-lc-39b': ['confirmado', LLP(4), 'LL2: primer lanzamiento 18-05-1969 (Apolo 10)', 'LL2: first launch 18 May 1969 (Apollo 10)'],
+  'gf-slc-6': ['confirmado', WD('Q2510125'), 'Wikidata P571: 1966 (primer lanzamiento en 1995, LL2)', 'Wikidata P571: 1966 (first launch in 1995, LL2)'],
+  'gf-white-sands': ['sin-verificar', WD('Q1694811'), 'Wikidata P571 da 1948, no 1945: sin resolver', 'Wikidata P571 gives 1948, not 1945: unresolved'],
+  'gf-wallops': ['confirmado', WD('Q182348'), 'Wikidata P571: 1945', 'Wikidata P571: 1945'],
+  'gf-malmstrom': ['sin-verificar', WD('Q956022'), 'Wikidata sin fechas', 'Wikidata has no dates'],
+  'gf-minot': ['sin-verificar', WD('Q1114128'), 'Wikidata da la base (1957), no los silos (1962)', 'Wikidata gives the base (1957), not the silos (1962)'],
+  'gf-warren': ['sin-verificar', WD('Q1956149'), 'Wikidata sin fechas', 'Wikidata has no dates'],
+  'gf-grand-forks': ['sin-verificar', WD('Q2577056'), 'Wikidata da la base (1957), no los silos', 'Wikidata gives the base (1957), not the silos'],
+  'gf-whiteman': ['sin-verificar', WD('Q1940767'), 'Wikidata da la base (1942), no los silos', 'Wikidata gives the base (1942), not the silos'],
+  'gf-ellsworth': ['sin-verificar', WD('Q960480'), 'Wikidata da la base (1942), no los silos', 'Wikidata gives the base (1942), not the silos'],
+  'gf-minuteman-nhs': ['sin-verificar', WD('Q3315665'), 'Wikidata da el museo (1999), no el servicio', 'Wikidata gives the museum (1999), not the service years'],
+  'gf-titan-museum': ['parcial', WD('Q795302'), 'Wikidata P571: 1963; 1982 sin comprobar', 'Wikidata P571: 1963; 1982 unchecked'],
+  'gf-safeguard': ['parcial', WD('Q16900648'), 'Wikidata P571: 1975; 1976 sin comprobar', 'Wikidata P571: 1975; 1976 unchecked'],
+  'gf-cheyenne': ['confirmado', WD('Q21767547'), 'Wikidata P571: 08-02-1966', 'Wikidata P571: 8 Feb 1966'],
+  'gf-kwajalein': ['sin-verificar', WD('Q309172'), 'Wikidata sin fechas', 'Wikidata has no dates'],
+  'gf-johnston': ['sin-verificar', WD('Q131008'), 'Wikidata solo da 1858 (descubrimiento)', 'Wikidata only gives 1858 (discovery)'],
 };

@@ -18,7 +18,7 @@ type Cohete = {clave: string; nombre: Doble; pais: string; estado: string; epoca
   ultimoVuelo?: number; alto: number | null; diametro: number | null; fuentes: Doble[]; modelo: boolean; pieza: string | null; motivo?: Doble; nota?: Doble;
   lanzamientos: Record<string, number>};
 type Sitio = {id: string; pais: string; tipo: string; tipoNombre: Doble; nombre: Doble; en: [number, number]; precision: string; anos: [number, number | null];
-  cohetes: string[]; hecho: Doble; fuente: Doble};
+  cohetes: string[]; hecho: Doble; fuente: Doble; verificacion?: {estado: string; url: string | null; nota: Doble}};
 type Datos = {consulta: string; anio: number; fuentes: Record<string, Doble>; naciones: Record<string, Doble & {iso: string}>;
   estados: Record<string, Doble>; tipos: Record<string, Doble>; puertos: Puerto[]; cohetes: Cohete[]; guerraFria: Sitio[]};
 
@@ -307,7 +307,21 @@ export const iniciarInfraEspacial = (o: Opciones) => {
       else b.disabled = true;
       lista.append(b);
     }
-    d.append(cab, ...(cohetes.length ? [grupo(T('Cohetes y misiles', 'Rockets and missiles'), [lista])] : []), crear('p', 'ei-fuente', `${T('Fuente', 'Source')}: ${L(s.fuente)}`));
+    const v = s.verificacion;
+    const ESTV: Record<string, Doble> = {confirmado: {es: 'Años confirmados', en: 'Years confirmed'}, corregido: {es: 'Años corregidos con la fuente', en: 'Years corrected from the source'},
+      parcial: {es: 'Inicio confirmado; final sin verificar', en: 'Start confirmed; end unverified'}, 'sin-verificar': {es: 'Años sin verificar', en: 'Years unverified'}};
+    const pv = crear('p', 'ei-fuente');
+    if (v) {
+      pv.append(crear('strong', v.estado === 'sin-verificar' || v.estado === 'parcial' ? 'ei-sin' : '', L(ESTV[v.estado])), document.createTextNode(` · ${L(v.nota)}`));
+      if (v.url) {
+        const a = crear('a', '', T(' · ver fuente', ' · view source'));
+        a.href = v.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        pv.append(a);
+      }
+    }
+    d.append(cab, ...(cohetes.length ? [grupo(T('Cohetes y misiles', 'Rockets and missiles'), [lista])] : []), pv, crear('p', 'ei-fuente', `${T('Fuente', 'Source')}: ${L(s.fuente)}`));
     return d;
   };
 

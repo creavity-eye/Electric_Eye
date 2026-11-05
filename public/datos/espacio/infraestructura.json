@@ -6703,10 +6703,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q2580456 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q2580456 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q2580456 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q2580456 (CC0). Years: see verification."
    },
-   "wikidata": "Q2580456"
+   "wikidata": "Q2580456",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=32&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 04-10-1957 (Sputnik 1), último 25-09-2019 (Soyuz MS-15)",
+     "en": "LL2: first launch 4 Oct 1957 (Sputnik 1), last 25 Sep 2019 (Soyuz MS-15)"
+    }
+   }
   },
   {
    "id": "gf-baikonur-110",
@@ -6738,10 +6746,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q4843259 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q4843259 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q4843259 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q4843259 (CC0). Years: see verification."
    },
-   "wikidata": "Q4843259"
+   "wikidata": "Q4843259",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=103&ordering=net",
+    "nota": {
+     "es": "LL2 da el primer lanzamiento de 110/37 en 1971; 1969 (110/38) y 1988 sin comprobar",
+     "en": "LL2 gives the first 110/37 launch in 1971; 1969 (110/38) and 1988 unchecked"
+    }
+   }
   },
   {
    "id": "gf-baikonur-81",
@@ -6773,10 +6789,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q4843263 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q4843263 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q4843263 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q4843263 (CC0). Years: see verification."
    },
-   "wikidata": "Q4843263"
+   "wikidata": "Q4843263",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=31&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 16-07-1965 (Protón 1)",
+     "en": "LL2: first launch 16 Jul 1965 (Proton 1)"
+    }
+   }
   },
   {
    "id": "gf-baikonur-200",
@@ -6784,7 +6808,7 @@
    "tipo": "plataforma",
    "precision": "plataforma",
    "anos": [
-    1977,
+    1980,
     null
    ],
    "cohetes": [
@@ -6808,10 +6832,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q4365460 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q4365460 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q4365460 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q4365460 (CC0). Years: see verification."
    },
-   "wikidata": "Q4365460"
+   "wikidata": "Q4365460",
+   "verificacion": {
+    "estado": "corregido",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=15&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 20-02-1980 (antes ponía 1977)",
+     "en": "LL2: first launch 20 Feb 1980 (previously 1977)"
+    }
+   }
   },
   {
    "id": "gf-plesetsk",
@@ -6844,10 +6876,18 @@
     "en": "Spaceport"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q15778 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q15778 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q15778 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q15778 (CC0). Years: see verification."
    },
-   "wikidata": "Q15778"
+   "wikidata": "Q15778",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://www.wikidata.org/wiki/Q15778",
+    "nota": {
+     "es": "Wikidata P571: 1957",
+     "en": "Wikidata P571: 1957"
+    }
+   }
   },
   {
    "id": "gf-kapustin-yar",
@@ -6876,10 +6916,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q753201 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q753201 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q753201 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q753201 (CC0). Years: see verification."
    },
-   "wikidata": "Q753201"
+   "wikidata": "Q753201",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://www.wikidata.org/wiki/Q753201",
+    "nota": {
+     "es": "Wikidata P571: 1946",
+     "en": "Wikidata P571: 1946"
+    }
+   }
   },
   {
    "id": "gf-dombarovski",
@@ -6910,8 +6958,16 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Launch Library 2 (plataforma 183). Años: Wikipedia.",
-    "en": "Coordinates: Launch Library 2 (pad 183). Years: Wikipedia."
+    "es": "Coordenadas: Launch Library 2 (plataforma 183). Años: ver verificación.",
+    "en": "Coordinates: Launch Library 2 (pad 183). Years: see verification."
+   },
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": null,
+    "nota": {
+     "es": "sin fuente consultada para 1966",
+     "en": "no source checked for 1966"
+    }
    }
   },
   {
@@ -6943,10 +6999,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q196803 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q196803 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q196803 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q196803 (CC0). Years: see verification."
    },
-   "wikidata": "Q196803"
+   "wikidata": "Q196803",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q196803",
+    "nota": {
+     "es": "Wikidata solo da la fundación de la ciudad (1760)",
+     "en": "Wikidata only gives the town founding (1760)"
+    }
+   }
   },
   {
    "id": "gf-kartaly",
@@ -6977,10 +7041,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q145426 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q145426 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q145426 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q145426 (CC0). Years: see verification."
    },
-   "wikidata": "Q145426"
+   "wikidata": "Q145426",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q145426",
+    "nota": {
+     "es": "Wikidata solo da la fundación de la ciudad (1810)",
+     "en": "Wikidata only gives the town founding (1810)"
+    }
+   }
   },
   {
    "id": "gf-tatishchevo",
@@ -7011,10 +7083,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q3540884 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q3540884 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q3540884 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q3540884 (CC0). Years: see verification."
    },
-   "wikidata": "Q3540884"
+   "wikidata": "Q3540884",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q3540884",
+    "nota": {
+     "es": "Wikidata sin fechas",
+     "en": "Wikidata has no dates"
+    }
+   }
   },
   {
    "id": "gf-sary-shagan",
@@ -7022,7 +7102,7 @@
    "tipo": "poligono",
    "precision": "zona",
    "anos": [
-    1956,
+    1958,
     null
    ],
    "cohetes": [],
@@ -7043,10 +7123,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q782082 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q782082 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q782082 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q782082 (CC0). Years: see verification."
    },
-   "wikidata": "Q782082"
+   "wikidata": "Q782082",
+   "verificacion": {
+    "estado": "corregido",
+    "url": "https://www.wikidata.org/wiki/Q782082",
+    "nota": {
+     "es": "Wikidata P580: 1958 (antes ponía 1956)",
+     "en": "Wikidata P580: 1958 (previously 1956)"
+    }
+   }
   },
   {
    "id": "gf-duga",
@@ -7075,10 +7163,18 @@
     "en": "Radar or missile defence"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q902605 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q902605 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q902605 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q902605 (CC0). Years: see verification."
    },
-   "wikidata": "Q902605"
+   "wikidata": "Q902605",
+   "verificacion": {
+    "estado": "parcial",
+    "url": "https://www.wikidata.org/wiki/Q902605",
+    "nota": {
+     "es": "Wikidata P571: 1976; el cierre (1989) sin comprobar",
+     "en": "Wikidata P571: 1976; closure (1989) unchecked"
+    }
+   }
   },
   {
    "id": "gf-lc-5",
@@ -7086,7 +7182,7 @@
    "tipo": "plataforma",
    "precision": "plataforma",
    "anos": [
-    1956,
+    1955,
     1967
    ],
    "cohetes": [
@@ -7109,10 +7205,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1034366 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1034366 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1034366 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1034366 (CC0). Years: see verification."
    },
-   "wikidata": "Q1034366"
+   "wikidata": "Q1034366",
+   "verificacion": {
+    "estado": "corregido",
+    "url": "https://www.wikidata.org/wiki/Q1034366",
+    "nota": {
+     "es": "Wikidata P571: 1955 (antes 1956); LL2: Mercury-Redstone 4 el 21-07-1961; 1967 sin comprobar",
+     "en": "Wikidata P571: 1955 (previously 1956); LL2: Mercury-Redstone 4 on 21 Jul 1961; 1967 unchecked"
+    }
+   }
   },
   {
    "id": "gf-lc-14",
@@ -7143,10 +7247,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1034312 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1034312 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1034312 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1034312 (CC0). Years: see verification."
    },
-   "wikidata": "Q1034312"
+   "wikidata": "Q1034312",
+   "verificacion": {
+    "estado": "parcial",
+    "url": "https://www.wikidata.org/wiki/Q1034312",
+    "nota": {
+     "es": "Wikidata P729: 1957; el final (1966) sin comprobar",
+     "en": "Wikidata P729: 1957; the end (1966) unchecked"
+    }
+   }
   },
   {
    "id": "gf-lc-19",
@@ -7154,7 +7266,7 @@
    "tipo": "plataforma",
    "precision": "plataforma",
    "anos": [
-    1959,
+    1958,
     1966
    ],
    "cohetes": [
@@ -7177,10 +7289,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1034317 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1034317 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1034317 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1034317 (CC0). Years: see verification."
    },
-   "wikidata": "Q1034317"
+   "wikidata": "Q1034317",
+   "verificacion": {
+    "estado": "corregido",
+    "url": "https://www.wikidata.org/wiki/Q1034317",
+    "nota": {
+     "es": "Wikidata P571: 1958 (antes 1959); LL2: Gemini XII el 11-11-1966",
+     "en": "Wikidata P571: 1958 (previously 1959); LL2: Gemini XII on 11 Nov 1966"
+    }
+   }
   },
   {
    "id": "gf-lc-34",
@@ -7211,10 +7331,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1034347 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1034347 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1034347 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1034347 (CC0). Years: see verification."
    },
-   "wikidata": "Q1034347"
+   "wikidata": "Q1034347",
+   "verificacion": {
+    "estado": "parcial",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=19&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 27-10-1961 (Saturn SA-1); 1968 sin comprobar",
+     "en": "LL2: first launch 27 Oct 1961 (Saturn SA-1); 1968 unchecked"
+    }
+   }
   },
   {
    "id": "gf-lc-39a",
@@ -7246,10 +7374,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q24256513 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q24256513 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q24256513 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q24256513 (CC0). Years: see verification."
    },
-   "wikidata": "Q24256513"
+   "wikidata": "Q24256513",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=87&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 09-11-1967 (Apolo 4)",
+     "en": "LL2: first launch 9 Nov 1967 (Apollo 4)"
+    }
+   }
   },
   {
    "id": "gf-lc-39b",
@@ -7282,10 +7418,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q24256506 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q24256506 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q24256506 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q24256506 (CC0). Years: see verification."
    },
-   "wikidata": "Q24256506"
+   "wikidata": "Q24256506",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=4&ordering=net",
+    "nota": {
+     "es": "LL2: primer lanzamiento 18-05-1969 (Apolo 10)",
+     "en": "LL2: first launch 18 May 1969 (Apollo 10)"
+    }
+   }
   },
   {
    "id": "gf-slc-6",
@@ -7316,10 +7460,18 @@
     "en": "Launch pad"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q2510125 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q2510125 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q2510125 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q2510125 (CC0). Years: see verification."
    },
-   "wikidata": "Q2510125"
+   "wikidata": "Q2510125",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://www.wikidata.org/wiki/Q2510125",
+    "nota": {
+     "es": "Wikidata P571: 1966 (primer lanzamiento en 1995, LL2)",
+     "en": "Wikidata P571: 1966 (first launch in 1995, LL2)"
+    }
+   }
   },
   {
    "id": "gf-white-sands",
@@ -7348,10 +7500,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1694811 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1694811 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1694811 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1694811 (CC0). Years: see verification."
    },
-   "wikidata": "Q1694811"
+   "wikidata": "Q1694811",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q1694811",
+    "nota": {
+     "es": "Wikidata P571 da 1948, no 1945: sin resolver",
+     "en": "Wikidata P571 gives 1948, not 1945: unresolved"
+    }
+   }
   },
   {
    "id": "gf-wallops",
@@ -7380,10 +7540,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q182348 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q182348 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q182348 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q182348 (CC0). Years: see verification."
    },
-   "wikidata": "Q182348"
+   "wikidata": "Q182348",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://www.wikidata.org/wiki/Q182348",
+    "nota": {
+     "es": "Wikidata P571: 1945",
+     "en": "Wikidata P571: 1945"
+    }
+   }
   },
   {
    "id": "gf-malmstrom",
@@ -7414,10 +7582,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q956022 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q956022 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q956022 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q956022 (CC0). Years: see verification."
    },
-   "wikidata": "Q956022"
+   "wikidata": "Q956022",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q956022",
+    "nota": {
+     "es": "Wikidata sin fechas",
+     "en": "Wikidata has no dates"
+    }
+   }
   },
   {
    "id": "gf-minot",
@@ -7448,10 +7624,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1114128 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1114128 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1114128 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1114128 (CC0). Years: see verification."
    },
-   "wikidata": "Q1114128"
+   "wikidata": "Q1114128",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q1114128",
+    "nota": {
+     "es": "Wikidata da la base (1957), no los silos (1962)",
+     "en": "Wikidata gives the base (1957), not the silos (1962)"
+    }
+   }
   },
   {
    "id": "gf-warren",
@@ -7484,10 +7668,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1956149 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1956149 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1956149 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1956149 (CC0). Years: see verification."
    },
-   "wikidata": "Q1956149"
+   "wikidata": "Q1956149",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q1956149",
+    "nota": {
+     "es": "Wikidata sin fechas",
+     "en": "Wikidata has no dates"
+    }
+   }
   },
   {
    "id": "gf-grand-forks",
@@ -7518,10 +7710,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q2577056 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q2577056 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q2577056 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q2577056 (CC0). Years: see verification."
    },
-   "wikidata": "Q2577056"
+   "wikidata": "Q2577056",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q2577056",
+    "nota": {
+     "es": "Wikidata da la base (1957), no los silos",
+     "en": "Wikidata gives the base (1957), not the silos"
+    }
+   }
   },
   {
    "id": "gf-whiteman",
@@ -7552,10 +7752,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q1940767 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q1940767 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q1940767 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q1940767 (CC0). Years: see verification."
    },
-   "wikidata": "Q1940767"
+   "wikidata": "Q1940767",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q1940767",
+    "nota": {
+     "es": "Wikidata da la base (1942), no los silos",
+     "en": "Wikidata gives the base (1942), not the silos"
+    }
+   }
   },
   {
    "id": "gf-ellsworth",
@@ -7586,10 +7794,18 @@
     "en": "Silo field"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q960480 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q960480 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q960480 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q960480 (CC0). Years: see verification."
    },
-   "wikidata": "Q960480"
+   "wikidata": "Q960480",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q960480",
+    "nota": {
+     "es": "Wikidata da la base (1942), no los silos",
+     "en": "Wikidata gives the base (1942), not the silos"
+    }
+   }
   },
   {
    "id": "gf-minuteman-nhs",
@@ -7620,10 +7836,18 @@
     "en": "Silo museum"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q3315665 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q3315665 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q3315665 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q3315665 (CC0). Years: see verification."
    },
-   "wikidata": "Q3315665"
+   "wikidata": "Q3315665",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q3315665",
+    "nota": {
+     "es": "Wikidata da el museo (1999), no el servicio",
+     "en": "Wikidata gives the museum (1999), not the service years"
+    }
+   }
   },
   {
    "id": "gf-titan-museum",
@@ -7654,10 +7878,18 @@
     "en": "Silo museum"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q795302 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q795302 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q795302 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q795302 (CC0). Years: see verification."
    },
-   "wikidata": "Q795302"
+   "wikidata": "Q795302",
+   "verificacion": {
+    "estado": "parcial",
+    "url": "https://www.wikidata.org/wiki/Q795302",
+    "nota": {
+     "es": "Wikidata P571: 1963; 1982 sin comprobar",
+     "en": "Wikidata P571: 1963; 1982 unchecked"
+    }
+   }
   },
   {
    "id": "gf-safeguard",
@@ -7686,10 +7918,18 @@
     "en": "Radar or missile defence"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q16900648 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q16900648 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q16900648 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q16900648 (CC0). Years: see verification."
    },
-   "wikidata": "Q16900648"
+   "wikidata": "Q16900648",
+   "verificacion": {
+    "estado": "parcial",
+    "url": "https://www.wikidata.org/wiki/Q16900648",
+    "nota": {
+     "es": "Wikidata P571: 1975; 1976 sin comprobar",
+     "en": "Wikidata P571: 1975; 1976 unchecked"
+    }
+   }
   },
   {
    "id": "gf-cheyenne",
@@ -7718,10 +7958,18 @@
     "en": "Command centre"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q21767547 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q21767547 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q21767547 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q21767547 (CC0). Years: see verification."
    },
-   "wikidata": "Q21767547"
+   "wikidata": "Q21767547",
+   "verificacion": {
+    "estado": "confirmado",
+    "url": "https://www.wikidata.org/wiki/Q21767547",
+    "nota": {
+     "es": "Wikidata P571: 08-02-1966",
+     "en": "Wikidata P571: 8 Feb 1966"
+    }
+   }
   },
   {
    "id": "gf-kwajalein",
@@ -7750,10 +7998,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q309172 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q309172 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q309172 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q309172 (CC0). Years: see verification."
    },
-   "wikidata": "Q309172"
+   "wikidata": "Q309172",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q309172",
+    "nota": {
+     "es": "Wikidata sin fechas",
+     "en": "Wikidata has no dates"
+    }
+   }
   },
   {
    "id": "gf-johnston",
@@ -7782,10 +8038,18 @@
     "en": "Test range"
    },
    "fuente": {
-    "es": "Coordenadas: Wikidata Q131008 (CC0). Años: Wikipedia.",
-    "en": "Coordinates: Wikidata Q131008 (CC0). Years: Wikipedia."
+    "es": "Coordenadas: Wikidata Q131008 (CC0). Años: ver verificación.",
+    "en": "Coordinates: Wikidata Q131008 (CC0). Years: see verification."
    },
-   "wikidata": "Q131008"
+   "wikidata": "Q131008",
+   "verificacion": {
+    "estado": "sin-verificar",
+    "url": "https://www.wikidata.org/wiki/Q131008",
+    "nota": {
+     "es": "Wikidata solo da 1858 (descubrimiento)",
+     "en": "Wikidata only gives 1858 (discovery)"
+    }
+   }
   }
  ]
 }

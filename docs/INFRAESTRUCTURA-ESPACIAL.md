@@ -62,3 +62,11 @@ Desde cada plataforma (panel o `simular_lanzamiento_desde`): el cohete de la pla
 con pieza de su nación (y se avisa: «X sin modelo verificado»), o el que se elija. Rumbo típico con fuente donde la hay
 (Starbase 97°, Vandenberg y Kodiak 180°, Cabo, Kennedy y Kourou 90°); en el resto, el este ilustrativo. El perfil de la
 misión es el de Starship (tiempos, altitudes): la fuente del vídeo lo dice («perfil de misión simulado»).
+
+## Años de la Guerra Fría: verificación (05-11-2026)
+
+Cada sitio lleva `verificacion` {estado, url, nota} (panel: bajo el detalle, con enlace). Consultas reales: Wikidata SPARQL
+(P571, P729, P580) y Launch Library 2 (primer/último lanzamiento por plataforma). Resultado de los 33: **9 confirmados**,
+**4 corregidos** (Baikonur 200: 1977 → 1980; LC-19: 1959 → 1958; Sary Shagán: 1956 → 1958; LC-5: 1956 → 1955),
+**5 parciales** (inicio confirmado, final sin verificar: Duga, LC-14, LC-34, Titan 571-7, Safeguard) y **15 sin verificar**
+(campos de silos de ambos bloques, Baikonur 110, White Sands —Wikidata da 1948—, Minuteman NHS, Kwajalein, Johnston).

@@ -53,6 +53,8 @@ for (const s of datos.guerraFria) {
   if (!s.fuente?.es || !/Wikidata Q\d+|Launch Library 2/.test(s.fuente.es)) mal(`${s.id}: sin fuente de coordenadas`);
   if (!Array.isArray(s.anos) || !(s.anos[0] >= 1940 && s.anos[0] <= 1991)) mal(`${s.id}: años fuera de la Guerra Fría`);
   for (const c of s.cohetes) if (!claves.has(c)) mal(`${s.id}: cohete ${c} sin ficha`);
+  if (!['confirmado', 'corregido', 'parcial', 'sin-verificar'].includes(s.verificacion?.estado)) mal(`${s.id}: años sin estado de verificación`);
+  else if (s.verificacion.estado !== 'sin-verificar' && !/^https:\/\//.test(s.verificacion.url ?? '')) mal(`${s.id}: años verificados sin URL de la fuente`);
 }
 for (const c of datos.cohetes) {
   if (!c.fuentes?.length) mal(`${c.clave}: sin fuente`);
