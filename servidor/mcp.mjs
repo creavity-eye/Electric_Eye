@@ -1907,6 +1907,9 @@ export const aplicarColeccion = async (p, {coleccion: id, anio, fin, quitar = fa
     r = {...r, anio: a0, ...(fin != null ? {fin: dentro(fin)} : {})};
     // Los puntos de las ciudades de hoy se confundían con estaciones en un mapa de 1900 (como «Añadir las capas» del editor).
     if (col.id === 'ferrocarriles' && p.opciones) p.opciones.ciudades = false;
+    }
+    if (col.id === 'cables-submarinos' && p.opciones) {
+      p.opciones.ciudades = false;
   }
   return {...r, avisos: ctx.avisos};
 };

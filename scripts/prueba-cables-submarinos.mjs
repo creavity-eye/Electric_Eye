@@ -102,7 +102,7 @@ const hijo = spawnSync(process.execPath, ['--input-type=module', '-e', `
   const {ajustarCables} = await import(${JSON.stringify(new URL('../servidor/cables-submarinos.mjs', import.meta.url).href)});
   const pm = {duracion: 10, fuente: '', opciones: {ciudades: true}, elementos: [], camara: []};
   const r = [];
-  const foto = (x) => r.push({x, capas: pm.elementos.filter((e) => e.tipo === 'capa').map((e) => ({capa: e.capa, filtro: e.filtro, estilo: e.estilo, color: e.color})), fuente: pm.fuente});
+  const foto = (x) => r.push({x, ciudades: pm.opciones.ciudades, capas: pm.elementos.filter((e) => e.tipo === 'capa').map((e) => ({capa: e.capa, filtro: e.filtro, estilo: e.estilo, color: e.color})), fuente: pm.fuente});
   await aplicarColeccion(pm, {coleccion: 'cables-submarinos'});
   foto(ajustarCables(pm, {anio: 2005, amarres: ['Africa', 'ESP'], colorPor: 'anio', resaltar: ['SAT-3/WASC', 'No Existe 123']}));
   foto(ajustarCables(pm, {puntos: false, resaltar: []}));
@@ -117,6 +117,7 @@ if (lin?.filtro?.hasta !== 2005 || lin?.filtro?.amarres?.join() !== 'africa,esp'
 if (lin?.estilo?.resaltar?.join() !== 'SAT-3/WASC') fallos.push(`MCP resaltar: ${JSON.stringify(lin?.estilo)}`);
 if (!m1?.x?.avisos?.some((a) => /No Existe 123/.test(a))) fallos.push('MCP: sin aviso del cable inexistente');
 if (!(m1?.x?.cablesVisibles > 5)) fallos.push(`MCP: ${m1?.x?.cablesVisibles} cables visibles en África/ESP 2005`);
+if (m1?.ciudades !== false) fallos.push('MCP: capitales encendidas');
 if (!m1?.fuente?.includes(CREDITO)) fallos.push(`MCP: crédito «${m1?.fuente}»`);
 if (m2?.capas?.length !== 1 || m2?.capas?.[0]?.estilo?.resaltar) fallos.push('MCP: puntos:false o resaltar:[] no se aplican');
 if (m3?.capas?.length || m3?.fuente) fallos.push(`MCP quitar: ${JSON.stringify(m3)}`);
@@ -157,6 +158,7 @@ try {
   await pag.click('#cd-cables-submarinos-boton');
   await pag.waitForFunction(() => window.eeProyecto().elementos.filter((e) => e.tipo === 'capa' && e.capa.startsWith('cables-tg')).length === 2, null, {timeout: 60000});
   const p0 = await pag.evaluate(() => window.eeProyecto());
+  if (p0.opciones.ciudades !== false) fallos.push('editor: los puntos de ciudades/capitales siguen encendidos');
   if (!p0.fuente.includes(CREDITO)) fallos.push(`editor: crédito en la fuente «${p0.fuente}»`);
   // Lo que hay en la fuente del mapa de la capa de cables (nombres únicos), esperando a que llegue.
   const enMapa = (capa) => pag.evaluate(async (capa) => {

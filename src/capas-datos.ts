@@ -90,7 +90,7 @@ export const aplicarPedido = async (ped: Pedido, ctx: CtxCapasDatos, idioma: Idi
     ped.anio = a0;
     if (ped.fin != null) ped.fin = dentro(ped.fin);
   }
-  if (col.id === 'ferrocarriles') ctx.sinCiudades();
+  if (col.id === 'ferrocarriles' || col.id === 'cables-submarinos') ctx.sinCiudades();
   refrescar();
   return capas.length;
 };
