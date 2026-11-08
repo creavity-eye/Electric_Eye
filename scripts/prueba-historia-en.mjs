@@ -60,7 +60,11 @@ try {
   };
   const pulsar = async (pag, sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
-    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true}); }
+    try { await pag.click(sel, {timeout: 4000}); } catch {
+      // Si el primer intento ya pulsó (botón desactivado mientras carga, o vista cambiada), no se repite sobre un botón oculto.
+      if (await pag.$eval(sel, (b) => b.disabled || !b.checkVisibility()).catch(() => true)) return;
+      await pag.click(sel, {force: true});
+    }
   };
   const cambiarIdioma = (pag) => pag.$eval('#b-idioma', (b) => b.click()).then(() => pag.waitForTimeout(600));
   // Todo lo visible de la pestaña: nodos de texto, «title», «placeholder», «aria-label» y opciones de los desplegables.
