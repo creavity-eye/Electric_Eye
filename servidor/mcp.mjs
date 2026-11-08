@@ -432,7 +432,7 @@ const SINONIMOS_FASE = {'max-q': 'maxq', 'separacion en caliente': 'separacion',
   'propulsor': 'regreso', 'seco': 'orbita', 'nave': 'orbita', 'plasma': 'reingreso', 'aterrizaje': 'amerizaje', 'final': 'amerizaje',
   'flip': 'amerizaje', 'encendido': 'despegue', 'lanzamiento': 'despegue', 'ascenso': 'maxq'};
 /**
- * Llegada a órbita de un lanzamiento: {objetivo: 'estacion' | 'deposito' | id de estación registrada, carga, duracion,
+ * Llegada a órbita de un lanzamiento: {objetivo: 'iss' | 'estacion' | 'deposito' | id de estación registrada, carga, duracion,
  * altitudKm} (o solo el objetivo como texto, o true = estación). null si no se pide.
  */
 export const opcionesOrbita = (o) => {
@@ -441,7 +441,9 @@ export const opcionesOrbita = (o) => {
   const k = limpiar(String(x.objetivo ?? x.con ?? 'estacion')).replace(/[^a-z0-9 -]/g, '').trim();
   const SIN = {estacion: 'estacion', station: 'estacion', 'estacion generica': 'estacion', 'generic station': 'estacion',
     deposito: 'deposito', depot: 'deposito', starship: 'deposito', 'otra starship': 'deposito', propelente: 'deposito',
-    propellant: 'deposito', tanker: 'deposito', 'starship deposito': 'deposito', 'starship depot': 'deposito'};
+    propellant: 'deposito', tanker: 'deposito', 'starship deposito': 'deposito', 'starship depot': 'deposito',
+    iss: 'iss', 'estacion espacial internacional': 'iss', 'international space station': 'iss', 'estacion espacial': 'iss',
+    'space station': 'iss', eei: 'iss'};
   const objetivo = SIN[k] ?? (/^[a-z0-9-]{2,40}$/.test(k) ? k : 'estacion');
   const duracion = Number.isFinite(Number(x.duracion)) ? Math.min(90, Math.max(12, Number(x.duracion))) : 30;
   return {objetivo, duracion, ...(typeof x.carga === 'string' && x.carga.trim() ? {carga: x.carga.trim().slice(0, 60)} : {}),
@@ -1006,7 +1008,8 @@ const elemento = z.object({
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
-  'orbita (llegada a órbita y acoplamiento, CONCEPTO): {objetivo: "estacion" (genérica) o "deposito" (otra Starship, ' +
+  'orbita (llegada a órbita y acoplamiento, CONCEPTO): {objetivo: "iss" (la ISS real: modelo oficial de NASA, puerto IDA-2 ' +
+  'de Harmony, aproximación real R-bar → +V-bar con esperas a 220 y 20 m), "estacion" (genérica) o "deposito" (otra Starship, ' +
   'trasvase de propelente popa con popa), carga (rótulo corto, p. ej. «Carga desde Necoclí»), duracion (s del tramo espacial, ' +
   '30 por defecto), altitudKm (400)}: tras el SECO la vista pasa al espacio real (Tierra curva con atmósfera y costas reales, ' +
   'negro con estrellas, Sol) con inserción, faseo, aproximación (elipsoide 4 km, esfera de 200 m), alineación (20 m), atraque ' +
