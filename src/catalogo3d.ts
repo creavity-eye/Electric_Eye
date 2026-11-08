@@ -48,6 +48,7 @@ import {OBJETOS_TECNICOS} from './objetos-tecnicos';
 import {REALES, TAMANO_RELATIVO} from './modelos-reales';
 import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
+import {ESTACIONES, type Puerto} from './estaciones-espaciales';
 import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
 import {NOTAS_EN} from './notas-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
@@ -101,6 +102,12 @@ export type Pieza3d = {
   en?: [number, number];
   ciudad?: string;
   rumbo?: number;
+  /** Licencia del modelo cuando no es propio (p. ej. el de NASA de la ISS), en español y en inglés. */
+  licencia?: string;
+  licencia_en?: string;
+  /** Estaciones espaciales: puertos de acoplamiento reales (posición en el marco de la pieza, m) y órbita de referencia. */
+  puertos?: Puerto[];
+  orbita?: {inclinacionGrados: number; altitudKm: [number, number]; fuente: string; fuente_en: string};
   /** Aclaración que el chat debe conocer (p. ej. «Haj Qasem usa el modelo del Fateh-110»). */
   nota?: string;
   /** `nota` in English (src/notas-en.ts). */
@@ -228,6 +235,12 @@ const tecnicos = (): Pieza3d[] => Object.entries(OBJETOS_TECNICOS).map(([clave, 
   tam: tamPorMetros('civil', f.metros), vuela: false, naval: false, altura: 0, pintura: false,
   fuente: `${f.fuente} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`,
   fuente_en: `${f.fuente_en} · Ref.: ${f.referencia.commons} (${f.referencia.licencia}, ${f.referencia.autor})`, sinonimos: f.sinonimos, crear: () => f.crear()}));
+
+/** Estaciones espaciales (src/estaciones-espaciales.ts): modelo oficial, licencia, puertos y órbita. */
+const estaciones = (): Pieza3d[] => Object.entries(ESTACIONES).map(([clave, e]): Pieza3d => ({
+  clave, nombre: e.nombre, nombre_en: e.nombre_en, familia: 'civil', tipo: 'estacion', grupo: 'Estaciones espaciales', paises: [], metros: e.metros,
+  tam: tamPorMetros('civil', e.metros), vuela: false, naval: false, altura: 0, pintura: false, fuente: e.fuente, fuente_en: e.fuente_en,
+  licencia: e.licencia, licencia_en: e.licencia_en, puertos: e.puertos, orbita: e.orbita, sinonimos: e.sinonimos, crear: () => e.crear()}));
 
 // ── Piezas genéricas de siempre (color del bando) ────────────────────────────────────
 const GENERICAS: Record<string, {nombre: string; tipo: TipoArma | 'mercante'; origen?: string; metros?: [number, number, number]}> = {
@@ -583,6 +596,7 @@ const FAMILIAS = (): Pieza3d[][] => [
     metros: [Math.max(f.metros[0], f.metros[1]), Math.min(f.metros[0], f.metros[1]), f.metros[2]] as [number, number, number]}])), 'Kit urbano', {tipo: 'urbano'}),
   ferro(),
   tecnicos(),
+  estaciones(),
   nuevos(),
   genericas(),
 ];
@@ -786,5 +800,7 @@ export const fichaPlana = (p: Pieza3d) => ({
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
   ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}), ...(p.periodo ? {periodo: p.periodo, fuente: p.fuente, ...(p.fuente_en ? {fuente_en: p.fuente_en} : {})} : {}),
   ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),
-  ...(p.nota ? {nota: p.nota, ...(p.nota_en ? {nota_en: p.nota_en} : {})} : {}), sinonimos: p.sinonimos,
+  ...(p.nota ? {nota: p.nota, ...(p.nota_en ? {nota_en: p.nota_en} : {})} : {}),
+  ...(p.licencia ? {fuente: p.fuente, fuente_en: p.fuente_en, licencia: p.licencia, licencia_en: p.licencia_en} : {}),
+  ...(p.puertos ? {puertos: p.puertos, orbita: p.orbita} : {}), sinonimos: p.sinonimos,
 });

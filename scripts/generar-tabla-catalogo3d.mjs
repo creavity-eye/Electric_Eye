@@ -39,6 +39,7 @@ const FAMILIAS = [
   ['Transporte', ['civil-transporte.jpg'], 'Carretera, ferrocarril, aviación y puertos.'],
   ['Ciudad, tecnología y espacio', ['civil-ciudad.jpg'], 'Ciudad, industria tecnológica, satélites, campo y minería.'],
   ['Objetos técnicos', [], 'Vasija de un PWR Westinghouse de 4 lazos, tarjeta GeForce RTX 2080 y robot humanoide Optimus, con su fuente y su foto de referencia (pestaña Objetos).'],
+  ['Estaciones espaciales', [], 'Estación Espacial Internacional con el modelo oficial de NASA (IGOAL), medida contra NASA ±2 %, con licencia y puertos de acoplamiento (docs/ESTACIONES.md).'],
   ['Espacio', ['starship-mision-despegue.jpg', 'starship-mision-captura.jpg'], 'Starship y Super Heavy con su torre de lanzamiento.'],
   ['Kit urbano', ['kit-urbano.jpg'], 'Viviendas por región, calles, puentes, mobiliario, equipamientos y tráfico ligero para escenas a pie de calle.'],
   ['Monumentos de América y Europa', ['monumentos-america-europa.jpg'], 'En su posición real; se encienden con la ciudad 3D.'],
