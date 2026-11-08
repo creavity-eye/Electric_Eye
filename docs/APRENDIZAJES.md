@@ -659,3 +659,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   que ninguna prueba provoca tampoco sale en español. Las plantillas `${…}` se prueban con el singular y la rama vacía.
 - Para traducir un texto dinámico, un patrón en `PATRONES`; dentro de un patrón, `traducirAlIngles` (no `traducirTexto`,
   que en español devuelve el original y rompe la revisión estática).
+
+## Clic de prueba que repite sobre un botón ya pulsado (Historia, 08-11)
+- `pulsar` hacía `click({timeout: 4000})` y, si fallaba, un clic forzado. Con la máquina cargada el primer clic SÍ llegaba
+  («Abrir» se desactiva y la vista pasa al editor) pero Playwright agotaba la espera; el clic forzado caía sobre un botón
+  oculto/desactivado y la prueba fallaba con el proyecto ya abierto. Regla: antes de repetir un clic, mirar si el primero
+  hizo efecto (botón desactivado o ya no visible); las comprobaciones de después siguen siendo las que deciden.
