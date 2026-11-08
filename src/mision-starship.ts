@@ -1624,7 +1624,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const fuego = lin('#FF7E33');
     nube.fijar((i, b) => {
       const tipo = i < NN * 0.58 ? 0 : i < NN * 0.84 ? 1 : 2; // 0: anillo que rueda; 1: columna de vapor; 2: polvo
-      const nace = tipo === 1 ? plan.en.despegue + 0.2 + 6 * Math.pow(azar(i, 1), 1.2)
+      const nace = tipo === 1 ? plan.en.despegue + 1.6 + 6 * Math.pow(azar(i, 1), 1.2)
         : T_HUMO + Math.pow(azar(i, 1), 1.4) * (plan.en.despegue + 7);
       const e = s - nace;
       if (e <= 0) return;
@@ -1642,7 +1642,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         x = Math.cos(az) * r;
         y = Math.sin(az) * r;
         z = 6 + sube * Math.pow(fNube, 0.3);
-        tam = 16 + 6 * e + 22 * azar(i, 8) + r * 0.18;
+        // Las bocanadas recién nacidas, bajas y pequeñas: el humo brota alrededor de la mesa, no encima del chorro.
+        tam = (16 + 6 * e + 22 * azar(i, 8) + r * 0.18) * (0.5 + 0.5 * suave(0, 3, e));
       } else if (tipo === 1) {
         // Vapor que deja la columna al subir: en la vertical de la mesa hasta donde estaba la base al nacer.
         const hMax = Math.min(260, 30 + 70 * (nace - plan.en.despegue));
@@ -1680,7 +1681,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       let hueco = 1;
       if (engOn > 0.02 && z < bL.z + 10 * fpB && z > bL.z - largoL) {
         const bajoBase = Math.max(0, bL.z - z);
-        const rH = (11 + 0.22 * bajoBase) * fpB;
+        const rH = (18 + 0.3 * bajoBase) * fpB;
         const borde = Math.hypot(x - bL.x, y - bL.y) - 0.42 * (b.tam / k);
         // Fuera del hueco del todo a 1,4 radios; arriba de la tobera se cierra en 10 m y al final del chorro, también.
         const dentro = (1 - suave(rH * 0.4, rH * 1.4, borde)) * (1 - suave(0.75, 1, bajoBase / largoL));

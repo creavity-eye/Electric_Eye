@@ -168,7 +168,7 @@ type OpcionesCasco = {
   /** Hollín desde abajo hasta esta fracción de la altura. */
   hollin?: number;
   /** Banda de escarcha (fracciones de altura [desde, hasta]): los depósitos criogénicos llenos. */
-  escarcha?: [number, number];
+  escarcha?: [number, number][];
   /** Hollín en la punta superior (anillo de separación en caliente). */
   hollinArriba?: number;
 };
@@ -227,22 +227,26 @@ const casco = (clave: string, o: OpcionesCasco) => {
       }
     }
     // Escarcha: banda blanca mate de borde irregular, con chorreones verticales.
-    if (o.escarcha) {
-      const [a, b] = o.escarcha;
-      for (let x = 0; x < W; x += 3) {
-        const arriba = fila(b) + Math.sin(x * 0.07) * 10 + az(x, 6) * 14;
-        const abajo = fila(a) - Math.sin(x * 0.05 + 2) * 8 - az(x, 7) * 30;
-        if (tipo === 'color') c.fillStyle = `rgba(240,244,248,${0.45 + az(x, 8) * 0.35})`;
-        else if (tipo === 'orm') c.fillStyle = `rgba(255,225,15,${0.45 + az(x, 8) * 0.35})`;
-        else c.fillStyle = `rgb(${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)})`;
-        c.fillRect(x, arriba, 3, abajo - arriba);
+    // Escarcha OPACA: capa blanca mate (sin metal) sobre el acero en cada depósito lleno, con el nivel del líquido
+    // marcado arriba por un borde casi recto y algo de chorreón abajo; nunca deja ver el brillo del metal debajo.
+    for (const [a, b] of o.escarcha ?? []) {
+      for (let x = 0; x < W; x += 2) {
+        const arriba = fila(b) + Math.sin(x * 0.05) * 2 + az(x, 6) * 3;
+        const abajo = fila(a) - az(x, 7) * 14;
+        const v = Math.round(228 + az(x, 8) * 20);
+        if (tipo === 'color') c.fillStyle = `rgb(${v},${v + 3},${Math.min(255, v + 7)})`;
+        else if (tipo === 'orm') c.fillStyle = 'rgb(255,235,0)';
+        else c.fillStyle = `rgb(${150 + Math.round(az(x, 8) * 30)},${150 + Math.round(az(x, 8) * 30)},${150 + Math.round(az(x, 8) * 30)})`;
+        c.fillRect(x, arriba, 2, abajo - arriba);
       }
-      // Estrías horizontales: la escarcha se acumula en bandas sobre los refuerzos interiores del depósito.
       if (tipo === 'color') {
-        for (let y = fila(b); y < fila(a); y += 3) {
-          c.fillStyle = `rgba(${az(y, 13) < 0.5 ? '255,255,255' : '170,178,186'},${0.08 + az(y, 14) * 0.14})`;
-          c.fillRect(0, y, W, 1.5);
+        // Bandas tenues sobre los refuerzos interiores y la línea del nivel, algo más gris.
+        for (let y = fila(b); y < fila(a); y += 9) {
+          c.fillStyle = `rgba(190,198,206,${0.12 + az(y, 14) * 0.12})`;
+          c.fillRect(0, y, W, 2);
         }
+        c.fillStyle = 'rgba(150,158,166,0.6)';
+        c.fillRect(0, fila(b) - 1, W, 3);
       }
     }
     // Hollín: pardo oscuro desde abajo, con chorreones que suben.
@@ -446,8 +450,8 @@ export const superHeavy = () => {
 };
 const superHeavyModelo = () => {
   const g = new THREE.Group();
-  // 64 m de depósitos: escarcha en el de oxígeno (abajo) con los depósitos llenos, hollín sobre el faldón.
-  const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [0.05, 0.42], hollinArriba: 0.03});
+  // 64 m de depósitos: escarcha en el de oxígeno (abajo) y en el de metano (arriba) con los depósitos llenos, hollín sobre el faldón.
+  const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [[0.05, 0.42], [0.5, 0.74]], hollinArriba: 0.03});
   // Faldón de motores un pelo más oscuro (hollín del encendido), con sus largueros y el labio de abajo; cuerpo y
   // depósito. Abierto por abajo: desde debajo se ven las 33 toberas.
   const hollin = pintura(HOLLIN, 0.8);
@@ -737,6 +741,27 @@ export const torreLanzamiento = () => {
   // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa: doble chapa perforada
   // por la que el sistema de agua («deluge») inyecta agua contra la llama; anillo de tubería y bocas alrededor.
   K.cilindro(g, hormigon, 28, 28, 0.6, 0, 0, 0, 64);
+  // Explanada de la plataforma (Starbase, plataforma 2 de los V3): losa cuadrada de hormigón de ~150 m con juntas,
+  // trinchera de llamas que sale bajo la mesa hacia el lado contrario a la torre (−x) (muros de hormigón y fondo de acero
+  // ennegrecido), caminos de servicio de asfalto y vallado perimetral de malla.
+  const asfalto = K.std('#4B4C4E', 0.95);
+  const fondo = K.std('#2E2C2A', 0.85, 0.3);
+  K.caja(g, hormigon, 150, 150, 0.3, 0, 0, 0.0);
+  K.repetir(g, new THREE.BoxGeometry(150, 0.25, 0.05), K.std('#8E897F', 0.95),
+    Array.from({length: 14}, (_, i) => [0, -70 + i * 10.8, 0.31]).concat(Array.from({length: 14}, (_, i) => [-70 + i * 10.8, 0, 0.31, Math.PI / 2])));
+  K.caja(g, fondo, 50, 13, 0.35, -37, 0, 0.0);
+  for (const sy of [-1, 1]) K.cajaR(g, hormigon, 50, 2.2, 4.5, -37, sy * 7.6, 0);
+  K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
+  K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
+  const valla = K.std('#9A9EA2', 0.5, 0.6);
+  const postes: number[][] = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = -80 + i * 4;
+    postes.push([t, -80, 0], [t, 80, 0], [-80, t, 0], [80, t, 0]);
+  }
+  K.repetir(g, new THREE.CylinderGeometry(0.08, 0.08, 2.4, 5).rotateX(Math.PI / 2).translate(0, 0, 1.2), valla, postes);
+  for (const [x, y, w, l] of [[0, -80, 160, 0.06], [0, 80, 160, 0.06], [-80, 0, 0.06, 160], [80, 0, 0.06, 160]] as const)
+    K.caja(g, K.std('#B4B8BC', 0.6, 0.5), w, l, 0.1, x, y, 2.3);
   K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 10.5, 11, 1.6, 0, 0, 0.6, 48);
   K.repetir(g, new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6).rotateX(Math.PI / 2), K.std('#1E2022', 0.8, 0.2),
     Array.from({length: 120}, (_, k) => {
