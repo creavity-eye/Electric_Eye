@@ -22,6 +22,9 @@ import {
 import {efemerides, puntoSuperficie, tierraHelio, type Efemerides, type V3} from './efemerides';
 import type {CamposEspacio, ObjetoOrbital} from './tipos';
 import {normalizarEspacio} from './normalizar';
+import {pesoCapa, type IdCapa} from './capas';
+import {alCargarSatelites, anilloTeme, aplicar, cargarGrupo, CLASES, DESTACADOS, FUENTE_TLE, grupoCargado, GRUPOS, IDS_GRUPO, matrizTemeAEqj,
+  posicionesGrupo, teme, type ClaseSat, type IdGrupo, type Mat3} from './satelites';
 export {ESPACIO_POR_DEFECTO, normalizarEspacio} from './normalizar';
 
 type Elem = CamposEspacio & {id: string; desde: number; hasta: number | null; fundido: number; oculto?: boolean};
@@ -211,7 +214,7 @@ const VERT_CUERPO = /* glsl */ `
   }`;
 const FRAG_CUERPO = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 solDir; uniform float atmosfera;
-  uniform float brillo; uniform float hayAux;
+  uniform float brillo; uniform float hayAux; uniform float kNubes; uniform float kLuces; uniform float kDia;
   varying vec3 vLocal; varying vec3 vNormal; varying vec3 vVista;
   #include <common>
   #include <logdepthbuf_pars_fragment>
@@ -227,6 +230,8 @@ const FRAG_CUERPO = /* glsl */ `
     vec3 base = textureGrad(mapa, vec2(lonu, latv), dx, dy).rgb;
     vec3 n = normalize(vNormal);
     float ndl = dot(n, solDir);
+    // Capa «Día y noche» apagada: luz desde la cámara (todo el disco a la vista iluminado).
+    if (atmosfera > 0.5) ndl = mix(max(dot(n, normalize(vVista)), 0.0) * 0.85 + 0.15, ndl, kDia);
     vec3 col;
     if (atmosfera > 0.5) {
       // Tierra. Relieve: normal del mapa en el marco local (este, norte, arriba) y de ahí al mundo.
@@ -238,12 +243,12 @@ const FRAG_CUERPO = /* glsl */ `
       vec3 nm = hayAux > 0.5 ? textureGrad(relieve, uv, dx, dy).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
       vec3 nLocal = normalize(este * nm.x + norte * nm.y + arriba * nm.z);
       vec3 nr = normalize(mat3(modelMatrix) * nLocal);
-      float ndlR = dot(nr, solDir);
+      float ndlR = mix(max(dot(nr, normalize(vVista)), 0.0) * 0.85 + 0.15, dot(nr, solDir), kDia);
       vec3 V = normalize(vVista);
       // Día/noche: el terminador geométrico (ndl = 0) con el crepúsculo (~6°: sin 6° ≈ 0,1) a ambos lados.
       float dia = smoothstep(-0.10, 0.10, ndl);
       float difusa = clamp(ndlR * 0.9 + 0.1, 0.0, 1.0) * smoothstep(-0.06, 0.12, ndl);
-      float nubes = ax.r;
+      float nubes = ax.r * kNubes;
       float agua = ax.g;
       vec3 suelo = base * brillo * (0.02 + 1.05 * difusa);
       // Océano: brillo especular del Sol (Blinn-Phong, estrecho + halo ancho), solo donde hay agua y sin nubes.
@@ -255,7 +260,7 @@ const FRAG_CUERPO = /* glsl */ `
       float luzNube = clamp(ndl * 1.1 + 0.05, 0.0, 1.0);
       col = mix(suelo, vec3(0.96, 0.97, 1.0) * (0.015 + luzNube), nubes * 0.88);
       // Noche: luces de ciudad (Black Marble), cálidas, tapadas en parte por las nubes.
-      float luces = ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes);
+      float luces = ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes) * kLuces;
       col += vec3(1.0, 0.72, 0.38) * luces * 1.35;
       // Crepúsculo: tinte cálido estrecho justo en el terminador del lado iluminado.
       float franja = exp(-pow((ndl - 0.02) / 0.06, 2.0));
@@ -285,7 +290,7 @@ const VERT_ATM = /* glsl */ `
 // la luz que llega depende de si ese punto ve el Sol (la sombra de la Tierra). Rayleigh azul donde el Sol está alto;
 // rojizo solo donde el Sol está en el horizonte de esa muestra (el limbo del terminador). Centro de la Tierra = origen.
 const FRAG_ATM = /* glsl */ `
-  uniform vec3 solDir; uniform float R; uniform float Ra; uniform float H;
+  uniform vec3 solDir; uniform float R; uniform float Ra; uniform float H; uniform float k;
   varying vec3 vMundo;
   #include <common>
   #include <logdepthbuf_pars_fragment>
@@ -320,7 +325,7 @@ const FRAG_ATM = /* glsl */ `
     vec3 col = suma * paso / H * 0.055;
     // Un poco de dispersión hacia delante (contraluz) y saturación suave para no quemar el limbo.
     float fase = 0.85 + 0.35 * pow(max(dot(v, solDir), 0.0), 4.0);
-    col = 1.0 - exp(-col * fase * 2.2);
+    col = (1.0 - exp(-col * fase * 2.2)) * k;
     gl_FragColor = vec4(col, 1.0);
   }`;
 
@@ -333,11 +338,62 @@ const VERT_ESTRELLAS = /* glsl */ `
     gl_PointSize = tam * escala;
   }`;
 const FRAG_ESTRELLAS = /* glsl */ `
-  varying vec3 vColor;
+  varying vec3 vColor; uniform float k;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float a = smoothstep(1.0, 0.0, d);
-    gl_FragColor = vec4(vColor * a * a, 1.0);
+    gl_FragColor = vec4(vColor * a * a * k, 1.0);
+  }`;
+
+// Regiones orbitales (ESA, «Types of orbits»): LEO de 160 a 2000 km; MEO de navegación entre GLONASS (19 100 km) y
+// Galileo (23 222 km). Columna analítica: longitud del rayo dentro de cada cáscara (limbo más brillante, como un halo).
+// Van Allen (NASA, Van Allen Probes): interior ~640–9600 km, exterior ~13 500–58 000 km de altura, sobre las líneas de un
+// dipolo inclinado (polo geomagnético norte ≈ 80,8° N, 72,7° O; NOAA NCEI, IGRF-14 2025): L = r / cos² λ.
+const FRAG_REGIONES = /* glsl */ `
+  uniform float R; uniform float kRegiones; uniform float kVA; uniform vec3 eje;
+  varying vec3 vMundo;
+  #include <common>
+  #include <logdepthbuf_pars_fragment>
+  float tramo(vec3 o, vec3 v, float r, float tFin) {
+    float t = -dot(o, v); vec3 c = o + v * t; float d2 = dot(c, c);
+    if (d2 > r * r) return 0.0;
+    float s = sqrt(r * r - d2);
+    return max(0.0, min(t + s, tFin) - max(t - s, 0.0));
+  }
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec3 o = cameraPosition;
+    vec3 v = normalize(vMundo - o);
+    // El rayo se corta en la Tierra.
+    float tFin = 1e12;
+    { float t = -dot(o, v); vec3 c = o + v * t; float d2 = dot(c, c); if (d2 < R * R && t > 0.0) tFin = t - sqrt(R * R - d2); }
+    vec3 col = vec3(0.0);
+    if (kRegiones > 0.0) {
+      float leo = tramo(o, v, R + 2000.0, tFin) - tramo(o, v, R + 160.0, tFin);
+      float meo = tramo(o, v, R + 23222.0, tFin) - tramo(o, v, R + 19100.0, tFin);
+      col += vec3(0.49, 0.83, 0.99) * (1.0 - exp(-leo / 9000.0)) * 0.55 * kRegiones;
+      col += vec3(0.65, 0.71, 0.99) * (1.0 - exp(-meo / 26000.0)) * 0.42 * kRegiones;
+    }
+    if (kVA > 0.0) {
+      float t0 = max(0.0, -dot(o, v) - 11.0 * R), t1 = min(tFin, -dot(o, v) + 11.0 * R);
+      const int N = 72;
+      float paso = (t1 - t0) / float(N);
+      float ruido = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+      vec3 suma = vec3(0.0);
+      for (int k = 0; k < N; k++) {
+        vec3 p = o + v * (t0 + (float(k) + ruido) * paso);
+        float r = length(p) / R;
+        if (r < 1.0) continue;
+        float sl = dot(p, eje) / (r * R);
+        float L = r / max(1e-3, 1.0 - sl * sl);
+        float interior = exp(-pow((L - 1.75) / 0.42, 2.0));
+        float exterior = exp(-pow((L - 4.6) / 1.5, 2.0));
+        suma += vec3(1.0, 0.55, 0.22) * interior * 1.4 + vec3(0.25, 0.85, 0.95) * exterior * 0.75;
+      }
+      col += (1.0 - exp(-suma * paso / R * 0.22)) * kVA;
+    }
+    if (col.r + col.g + col.b < 1e-4) discard;
+    gl_FragColor = vec4(col, 1.0);
   }`;
 
 /** Color aproximado de una estrella por su índice B−V (Ballesteros 2012 → temperatura; luego a RGB). */
@@ -354,7 +410,8 @@ type Escena = {
   escena: THREE.Scene; cielo: THREE.Scene; camara: THREE.PerspectiveCamera; camCielo: THREE.PerspectiveCamera;
   tierra: THREE.Mesh; atm: THREE.Mesh; luna: THREE.Mesh; marte: THREE.Mesh; sol: THREE.Mesh;
   matTierra: THREE.ShaderMaterial; matLuna: THREE.ShaderMaterial; matMarte: THREE.ShaderMaterial; matAtm: THREE.ShaderMaterial;
-  matEstrellas: THREE.ShaderMaterial;
+  matEstrellas: THREE.ShaderMaterial; matRegiones: THREE.ShaderMaterial; regiones: THREE.Mesh;
+  puntos: Map<IdGrupo, THREE.Points>;
 };
 let escena: Escena | null = null;
 let renderer: THREE.WebGLRenderer | null = null;
@@ -364,7 +421,7 @@ const matCuerpo = (mapa: THREE.Texture | undefined, atmosfera: boolean, brillo =
   vertexShader: VERT_CUERPO, fragmentShader: FRAG_CUERPO,
   uniforms: {mapa: {value: mapa ?? null}, solDir: {value: new THREE.Vector3(1, 0, 0)}, atmosfera: {value: atmosfera ? 1 : 0}, brillo: {value: brillo},
     relieve: {value: (atmosfera && texturas?.relieve) || null}, aux: {value: (atmosfera && texturas?.aux) || null},
-    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}},
+    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}, kNubes: {value: 1}, kLuces: {value: 1}, kDia: {value: 1}},
 });
 
 // Halo: la línea de Kármán está a 100 km (1,6 % del radio); la capa se dibuja hasta el 2 % con una altura de escala de
@@ -380,7 +437,7 @@ const crearEscena = (): Escena => {
   const tierra = new THREE.Mesh(geo, matTierra);
   tierra.scale.setScalar(RADIO_TIERRA);
   const matAtm = new THREE.ShaderMaterial({vertexShader: VERT_ATM, fragmentShader: FRAG_ATM,
-    uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}, R: {value: RADIO_TIERRA}, Ra: {value: RADIO_TIERRA * ATM_RADIO}, H: {value: RADIO_TIERRA * ATM_ESCALA}},
+    uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}, R: {value: RADIO_TIERRA}, Ra: {value: RADIO_TIERRA * ATM_RADIO}, H: {value: RADIO_TIERRA * ATM_ESCALA}, k: {value: 1}},
     side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), matAtm);
   atm.scale.setScalar(RADIO_TIERRA * ATM_RADIO);
@@ -414,10 +471,20 @@ const crearEscena = (): Escena => {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setAttribute('tam', new THREE.BufferAttribute(tam, 1));
-  const matEstrellas = new THREE.ShaderMaterial({vertexShader: VERT_ESTRELLAS, fragmentShader: FRAG_ESTRELLAS, uniforms: {escala: {value: 1}},
+  const matEstrellas = new THREE.ShaderMaterial({vertexShader: VERT_ESTRELLAS, fragmentShader: FRAG_ESTRELLAS, uniforms: {escala: {value: 1}, k: {value: 1}},
     blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true});
   cielo.add(new THREE.Points(g, matEstrellas));
-  return {escena: e, cielo, camara, camCielo, tierra, atm, luna, marte, sol, matTierra, matLuna, matMarte, matAtm, matEstrellas};
+  // Regiones orbitales y cinturones de Van Allen: una esfera que integra en el rayo de vista (sin mallas por capa).
+  const matRegiones = new THREE.ShaderMaterial({vertexShader: VERT_ATM, fragmentShader: FRAG_REGIONES, side: THREE.BackSide,
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false,
+    uniforms: {R: {value: RADIO_TIERRA}, kRegiones: {value: 0}, kVA: {value: 0}, eje: {value: new THREE.Vector3(0, 0, 1)}}});
+  const regiones = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), matRegiones);
+  regiones.scale.setScalar(RADIO_TIERRA * 11);
+  regiones.frustumCulled = false;
+  regiones.renderOrder = 2;
+  e.add(regiones);
+  return {escena: e, cielo, camara, camCielo, tierra, atm, luna, marte, sol, matTierra, matLuna, matMarte, matAtm, matEstrellas, matRegiones, regiones,
+    puntos: new Map()};
 };
 
 const asegurarRenderer = (w: number, h: number) => {
@@ -520,7 +587,9 @@ export type ResultadoEspacio = {opacidad: number; pose: PoseCamara; parada: stri
 /** Último cuadro pintado (para las pruebas: scripts/prueba-espacio-base.mjs). */
 export const ULTIMO_ESPACIO: {rotulos: {texto: string; x: number; y: number; pisa?: number}[]; leyenda: string[]; titulo?: string[]; tierraPx: number;
   lunaPx: number; distLuna: number; ancho: number; alto: number; orbitasPx: Record<string, number>; pesos: Record<string, number>;
-  camara?: {pos: V3; objetivo: V3; arriba: V3; focal: number; principal: {x: number; y: number}; tierra: {x: number; y: number}}} =
+  camara?: {pos: V3; objetivo: V3; arriba: V3; focal: number; principal: {x: number; y: number}; tierra: {x: number; y: number}};
+  regiones?: string[]; satelites?: {grupos: Record<string, number>; destacados: {norad: number; nombre: string; eqj: V3; x: number | null; y: number | null;
+    visible: boolean; anilloKm: number}[]}} =
   {rotulos: [], leyenda: [], tierraPx: 0, lunaPx: 0, distLuna: 0, ancho: 0, alto: 0, orbitasPx: {}, pesos: {}};
 
 /** Opacidad del elemento en t: fundido de entrada y de salida (sobre el mapa). */
@@ -567,6 +636,19 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   orientar(s.luna, ef.orientLuna, ef.luna, RADIO_LUNA);
   orientar(s.marte, ef.orientMarte, ef.marte, RADIO_MARTE);
   s.sol.position.set(...ef.sol);
+  const local = t - e.desde;
+  const kc = (id: IdCapa) => pesoCapa(e.capas, id, local);
+  s.matTierra.uniforms.kNubes.value = kc('nubes');
+  s.matTierra.uniforms.kLuces.value = kc('luces');
+  s.matTierra.uniforms.kDia.value = kc('diaNoche');
+  s.matAtm.uniforms.k.value = kc('atmosfera');
+  s.luna.visible = kc('luna') > 0.01;
+  s.matLuna.uniforms.brillo.value = kc('luna');
+  s.matRegiones.uniforms.kRegiones.value = kc('capasOrbitales');
+  s.matRegiones.uniforms.kVA.value = kc('vanAllen');
+  s.regiones.visible = kc('capasOrbitales') + kc('vanAllen') > 0.001;
+  // Eje del dipolo: polo geomagnético norte ≈ 80,8° N, 72,7° O (NOAA NCEI, IGRF-14 2025).
+  (s.matRegiones.uniforms.eje.value as THREE.Vector3).set(...puntoSuperficie(ef.tierra, -72.7, 80.8, 1));
   const solDir = uni(ef.sol);
   for (const m of [s.matTierra, s.matAtm]) (m.uniforms.solDir.value as THREE.Vector3).set(...solDir);
   (s.matLuna.uniforms.solDir.value as THREE.Vector3).set(...uni(res(ef.sol, ef.luna)));
@@ -598,6 +680,9 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const altura = lon(pose.pos) - RADIO_TIERRA;
   const visEstrellas = clamp01((altura - 2000) / 6000);
   s.matEstrellas.uniforms.escala.value *= 0.4 + 0.6 * visEstrellas;
+  s.matEstrellas.uniforms.k.value = kc('estrellas');
+  const tierraPx = (RADIO_TIERRA / Math.sqrt(Math.max(1, lon(pose.pos) ** 2 - RADIO_TIERRA ** 2))) * (H / 2 / TAN_V);
+  const sat = actualizarSatelites(s, e, ef, fechaEn(e, t).getTime(), local, W, H, tierraPx);
   r.setClearColor(0x000000, 1);
   r.clear();
   if (visEstrellas > 0.01) r.render(s.cielo, s.camCielo);
@@ -609,8 +694,76 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.drawImage(lienzo!, 0, 0, w, h);
   ctx.restore();
 
-  pintarCapas2D(ctx, w, h, e, ef, t, op, idioma, pose, tramo);
+  pintarCapas2D(ctx, w, h, e, ef, t, op, idioma, pose, tramo, sat);
   return op;
+};
+
+// ── Satélites reales (3D: puntos por grupo con oclusión de la Tierra por profundidad) ──────────────────────────
+
+let sprite: THREE.Texture | null = null;
+const texturaPunto = () => {
+  if (sprite) return sprite;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.62, 'rgba(255,255,255,0.35)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  sprite = new THREE.CanvasTexture(c);
+  return sprite;
+};
+alCargarSatelites(() => { for (const f of avisos) f(); });
+
+type EstadoSat = {M: Mat3; ms: number; pesos: Map<IdGrupo, number>; cuenta: Map<IdGrupo, number>; escalaSat: number};
+
+/** Pone los puntos de cada grupo encendido en su sitio (SGP4) y devuelve lo que usan las capas 2D. */
+const actualizarSatelites = (s: Escena, e: Elem, ef: Efemerides, ms: number, local: number, W: number, H: number, tierraPx: number): EstadoSat => {
+  const M = matrizTemeAEqj(ms, ef.tierra);
+  const pesos = new Map<IdGrupo, number>(), cuenta = new Map<IdGrupo, number>();
+  const u = Math.min(W, H) / 1080;
+  // Con la Tierra en unos pocos píxeles (Luna, Marte) los satélites serían una mancha: se apagan.
+  const escalaSat = clamp01((tierraPx - 30 * u) / (60 * u));
+  for (const g of IDS_GRUPO) {
+    const k = pesoCapa(e.capas, `sat-${g}` as IdCapa, local) * escalaSat;
+    let obj = s.puntos.get(g);
+    if (k <= 0.001) { if (obj) obj.visible = false; continue; }
+    const d = grupoCargado(g);
+    if (!d) { void cargarGrupo(g); continue; }
+    const buf = posicionesGrupo(d, ms, M);
+    if (!obj || (obj.geometry.getAttribute('position') as THREE.BufferAttribute).count !== d.sats.length) {
+      if (obj) { s.escena.remove(obj); obj.geometry.dispose(); }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(d.sats.length * 3), 3));
+      const mat = new THREE.PointsMaterial({color: new THREE.Color(GRUPOS[g].color), map: texturaPunto(), transparent: true, depthWrite: false,
+        sizeAttenuation: false, alphaTest: 0.02});
+      obj = new THREE.Points(geo, mat);
+      obj.frustumCulled = false;
+      obj.renderOrder = 3;
+      s.escena.add(obj);
+      s.puntos.set(g, obj);
+    }
+    const at = obj.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const arr = at.array as Float32Array;
+    let n = 0;
+    for (let i = 0; i < buf.length; i += 3) {
+      // Sin posición (decaído): al centro de la Tierra, donde la profundidad lo esconde.
+      if (Number.isNaN(buf[i])) { arr[i] = arr[i + 1] = arr[i + 2] = 0; continue; }
+      arr[i] = buf[i]; arr[i + 1] = buf[i + 1]; arr[i + 2] = buf[i + 2];
+      n++;
+    }
+    at.needsUpdate = true;
+    const mat = obj.material as THREE.PointsMaterial;
+    mat.size = GRUPOS[g].punto * u * (0.75 + 0.25 * escalaSat);
+    mat.opacity = k;
+    obj.visible = true;
+    pesos.set(g, k);
+    cuenta.set(g, n);
+  }
+  return {M, ms, pesos, cuenta, escalaSat};
 };
 
 // ── Capas 2D: órbitas, puntos, rótulos, brillo del Sol y leyenda ─────────────
@@ -637,8 +790,13 @@ const tapado = (o: V3, p: V3, c: V3, R: number) => {
 };
 
 const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: Elem, ef: Efemerides, t: number, op: number, idioma: Idioma,
-  pose: PoseCamara, tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}) => {
+  pose: PoseCamara, tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}, sat: EstadoSat) => {
   const cam = escena!.camara;
+  const local = t - e.desde;
+  const kc = (id: IdCapa) => pesoCapa(e.capas, id, local);
+  const kEtiq = e.rotulos ? kc('etiquetas') : 0;
+  const kLey = e.leyenda ? kc('leyenda') : 0;
+  const kLuna = kc('luna');
   const u = Math.min(w, h) / 1080;
   const ojo = pose.pos;
   const focal = h / 2 / TAN_V;
@@ -652,7 +810,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
   const tamPx = (R: number, c: V3) => (R / Math.max(1, dist(c))) * focal;
   const ms = fechaEn(e, t).getTime();
   const epoca = Date.parse(e.fecha);
-  const oclusores: [V3, number][] = [[[0, 0, 0], RADIO_TIERRA], [ef.luna, RADIO_LUNA]];
+  const oclusores: [V3, number][] = kLuna > 0.01 ? [[[0, 0, 0], RADIO_TIERRA], [ef.luna, RADIO_LUNA]] : [[[0, 0, 0], RADIO_TIERRA]];
   const visible = (v: V3, salvo?: V3) => !oclusores.some(([c, R]) => c !== salvo && tapado(ojo, v, c, R));
   ULTIMO_ESPACIO.rotulos = [];
   ULTIMO_ESPACIO.ancho = w;
@@ -694,9 +852,9 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
       rotulo: tx(ob.nombre, idioma), escala: lon(res(tr.puntos[0] ?? tr.punto, tr.centro)), punto: tr.punto, centro: tr.centro, el: ob.elementos, satelites: 1});
   }
   const dia = Math.floor(epoca / 86400e3);
-  const contexto: {puntos: V3[]; escala: number; centro: V3}[] = [
+  const contexto: {puntos: V3[]; escala: number; centro: V3}[] = kLuna > 0.01 ? [
     {puntos: orbitaLuna(dia), escala: lon(ef.luna), centro: [0, 0, 0]},
-  ];
+  ] : [];
   if (e.viaje.includes('marte') || e.orbitas.includes('transferencia-marte')) {
     contexto.push({puntos: orbitaHelio('tierra', dia, ef.sol), escala: UA, centro: ef.sol},
       {puntos: orbitaHelio('marte', dia, ef.sol), escala: SEMIEJE_MARTE_UA * UA, centro: ef.sol});
@@ -786,8 +944,76 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
     obstaculos.push(q);
   };
 
-  for (const c of contexto) linea(c.puntos, '#94A3B8', 1.4 * u, 0.55 * pesoTamano(c.escala, c.centro), false);
+  for (const c of contexto) linea(c.puntos, '#94A3B8', 1.4 * u, 0.55 * kLuna * pesoTamano(c.escala, c.centro), false);
   const etiquetas: {texto: string; x: number; y: number; color: string; peso: number; grande?: boolean; izq?: boolean}[] = [];
+
+  // Regiones orbitales: el anillo GEO (35 786 km) y los nombres de las cáscaras en su limbo, a la derecha de la Tierra.
+  const kReg = kc('capasOrbitales'), kVA = kc('vanAllen');
+  ULTIMO_ESPACIO.regiones = [];
+  if (kReg > 0.01 || kVA > 0.01) {
+    const derecha = uni(cruz(res(pose.objetivo, pose.pos), pose.arriba));
+    const enLimbo = (r: number, sube = 0) => sum(esc(derecha, r), esc(uni(pose.arriba), sube * r));
+    const reg: {texto: string; r: number; color: string; k: number; sube: number}[] = [];
+    if (kReg > 0.01) {
+      if (!e.orbitas.includes('geo')) linea(trazaOrbita({a: 42164, i: 0}, 192), '#C084FC', 1.8 * u, 0.7 * kReg * pesoTamano(42164, [0, 0, 0]), false, false);
+      reg.push({texto: idioma === 'en' ? 'LEO · up to 2,000 km' : 'LEO · hasta 2000 km', r: RADIO_TIERRA + 2000, color: '#7DD3FC', k: kReg, sube: 0.18},
+        {texto: idioma === 'en' ? 'MEO · navigation 19,100–23,222 km' : 'MEO · navegación 19 100–23 222 km', r: RADIO_TIERRA + 23222, color: '#A5B4FC', k: kReg, sube: 0.12},
+        {texto: idioma === 'en' ? 'GEO · 35,786 km' : 'GEO · 35 786 km', r: 42164, color: '#C084FC', k: kReg, sube: 0.05});
+    }
+    if (kVA > 0.01) {
+      reg.push({texto: idioma === 'en' ? 'Inner Van Allen belt' : 'Cinturón de Van Allen interior', r: RADIO_TIERRA * 1.8, color: '#FDBA74', k: kVA, sube: -0.45},
+        {texto: idioma === 'en' ? 'Outer Van Allen belt' : 'Cinturón de Van Allen exterior', r: RADIO_TIERRA * 4.6, color: '#67E8F9', k: kVA, sube: -0.4});
+    }
+    for (const g of reg) {
+      const a = g.k * pesoTamano(g.r, [0, 0, 0]);
+      const q = proyectar(cam, enLimbo(g.r, g.sube), w, h);
+      ULTIMO_ESPACIO.regiones.push(g.texto);
+      if (q && a > 0.2 && kEtiq > 0.01) etiquetas.push({texto: g.texto, x: q.x + 12 * u, y: q.y, color: g.color, peso: a * kEtiq, izq: true});
+    }
+  }
+
+  // Satélites reales: anillos de los grupos pequeños (muestreados en TEME, girados con la matriz del cuadro: no derivan)
+  // y las estaciones con nombre, con su punto grande y su estela.
+  ULTIMO_ESPACIO.satelites = {grupos: Object.fromEntries(sat.cuenta), destacados: []};
+  for (const [g, k] of sat.pesos) {
+    const d = grupoCargado(g);
+    if (!d || !GRUPOS[g].anillos) continue;
+    for (const st of d.sats) {
+      if (g === 'estaciones' && !DESTACADOS[st.norad]) continue;
+      const anillo = anilloTeme(st, sat.ms).map((v) => aplicar(sat.M, v));
+      const grande = Boolean(DESTACADOS[st.norad]);
+      linea(anillo, GRUPOS[g].color, (grande ? 2.2 : 1.1) * u, (grande ? 0.9 : 0.32) * k * pesoTamano(lon(anillo[0] ?? [1, 0, 0]), [0, 0, 0]), false, grande);
+    }
+  }
+  for (const [g, k] of sat.pesos) {
+    const d = grupoCargado(g);
+    if (!d) continue;
+    for (const st of d.sats) {
+      const nombre = DESTACADOS[st.norad];
+      if (!nombre) continue;
+      const v = teme(st, sat.ms);
+      if (!v) continue;
+      const pos = aplicar(sat.M, v);
+      const P = st.periodoMin * 60e3;
+      const estela = Array.from({length: 12}, (_, j) => {
+        const w0 = teme(st, sat.ms - (P * 0.05 * (12 - j)) / 12);
+        return w0 ? aplicar(sat.M, w0) : pos;
+      });
+      satelite(pos, estela, GRUPOS[g].color, k, true);
+      const q = proyectar(cam, pos, w, h);
+      const vis = visible(pos);
+      // Anillo del mismo satélite: distancia mínima del punto a su órbita (prueba de deriva).
+      const anillo = anilloTeme(st, sat.ms).map((x) => aplicar(sat.M, x));
+      let dmin = Infinity;
+      for (let i = 1; i < anillo.length; i++) {
+        const a = anillo[i - 1], b = anillo[i], ab = res(b, a);
+        const s0 = clamp01(dot(res(pos, a), ab) / Math.max(1e-9, dot(ab, ab)));
+        dmin = Math.min(dmin, lon(res(pos, sum(a, esc(ab, s0)))));
+      }
+      ULTIMO_ESPACIO.satelites.destacados.push({norad: st.norad, nombre: tx(nombre, idioma), eqj: pos, x: q?.x ?? null, y: q?.y ?? null, visible: vis, anilloKm: dmin});
+      if (q && vis && kEtiq > 0.01 && sat.escalaSat > 0.3) etiquetas.push({texto: tx(nombre, idioma), x: q.x + 14 * u, y: q.y - 14 * u, color: GRUPOS[g].color, peso: k * kEtiq, izq: true});
+    }
+  }
   const pesos = new Map<string, number>();
   for (const tr of trazas) {
     const a = pesoTamano(tr.escala, tr.centro);
@@ -829,7 +1055,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
     }
     // Rótulo: en una órbita grande, junto a su punto más bajo dentro del cuadro (se lee y no tapa el centro); en una
     // pequeña (menos de un 22 % del lado menor), a la derecha de su punto más a la derecha, fuera del dibujo.
-    if (e.rotulos && a > 0.3) {
+    if (kEtiq > 0.01 && a > 0.3) {
       const pequena = tamPx(tr.escala, tr.centro) < Math.min(w, h) * 0.22;
       let mejor: {x: number; y: number} | null = null;
       for (const v of tr.puntos.length ? tr.puntos : tr.punto ? [tr.punto] : []) {
@@ -838,8 +1064,8 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
         if (!q || q.x < w * 0.1 || q.x > w * 0.9 || q.y < h * 0.12 || q.y > h * 0.8) continue;
         if (!mejor || (pequena ? q.x > mejor.x : q.y > mejor.y)) mejor = q;
       }
-      if (mejor) etiquetas.push(pequena ? {texto: tr.rotulo, x: mejor.x + 16 * u, y: mejor.y, color: tr.color, peso: a, izq: true}
-        : {texto: tr.rotulo, x: mejor.x, y: mejor.y + 30 * u, color: tr.color, peso: a});
+      if (mejor) etiquetas.push(pequena ? {texto: tr.rotulo, x: mejor.x + 16 * u, y: mejor.y, color: tr.color, peso: a * kEtiq, izq: true}
+        : {texto: tr.rotulo, x: mejor.x, y: mejor.y + 30 * u, color: tr.color, peso: a * kEtiq});
     }
   }
   ULTIMO_ESPACIO.pesos = Object.fromEntries(pesos);
@@ -864,7 +1090,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
     ctx.fillRect(qs.x - rs * 6 - 60 * u, qs.y - rs * 6 - 60 * u, (rs * 6 + 60 * u) * 2, (rs * 6 + 60 * u) * 2);
     ctx.restore();
   }
-  const mostrarCuerpo = (id: string) => id === 'tierra' || id === 'sol' || (id === 'luna') || e.viaje.includes('marte') || e.orbitas.includes('transferencia-marte');
+  const mostrarCuerpo = (id: string) => id === 'tierra' || id === 'sol' || (id === 'luna' && kLuna > 0.01) || e.viaje.includes('marte') || e.orbitas.includes('transferencia-marte');
   let hayDiminutos = false;
   const discos: {x: number; y: number; r: number}[] = [];
   for (const b of cuerpos) {
@@ -889,15 +1115,16 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
       ctx.restore();
     }
     // La Tierra no se rotula mientras llena el cuadro (es el propio mapa) ni en el globo, donde la dice el título.
-    if (!e.rotulos || (b.id === 'tierra' && rpx > Math.min(w, h) * 0.3)) continue;
+    if (kEtiq <= 0.01 || (b.id === 'tierra' && rpx > Math.min(w, h) * 0.3)) continue;
     const dy = Math.max(rpx, 9 * u) + 26 * u;
-    etiquetas.push({texto: tx(NOMBRES_CUERPO[b.id], idioma), x: q.x, y: q.y + (q.y - dy < h * 0.1 ? dy : -dy), color: '#F8FAFC', peso: 1, grande: true});
+    etiquetas.push({texto: tx(NOMBRES_CUERPO[b.id], idioma), x: q.x, y: q.y + (q.y - dy < h * 0.1 ? dy : -dy), color: '#F8FAFC',
+      peso: (b.id === 'luna' ? kLuna : 1) * kEtiq, grande: true});
   }
 
   // Título, leyenda y rótulos. Los rótulos esquivan el título, la leyenda, los discos de los cuerpos y las líneas ya
   // pintadas: prueban posiciones alrededor de la suya y se quedan con la primera libre (o con la que menos pisa).
-  const tit = e.leyenda ? titulo(ctx, w, h, u, e, op, idioma, pose, tramo) : null;
-  const ley = e.leyenda ? leyenda(ctx, w, h, u, e, ef, op, idioma, hayDiminutos, pesos) : null;
+  const tit = kLey > 0.01 ? titulo(ctx, w, h, u, e, op * kLey, idioma, pose, tramo, kc('reloj') > 0.5 ? fechaEn(e, t) : null) : null;
+  const ley = kLey > 0.01 ? leyenda(ctx, w, h, u, e, ef, op * kLey, idioma, hayDiminutos, pesos, sat, kReg, kVA) : null;
   const cajas: {x0: number; y0: number; x1: number; y1: number}[] = [];
   if (tit) cajas.push(tit.caja);
   if (ley) cajas.push(ley.caja);
@@ -963,10 +1190,12 @@ const TITULOS: Record<ParadaEspacio, {es: string; en: string}> = {
  * Entre dos paradas el título se funde de una a otra.
  */
 const titulo = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: Elem, op: number, idioma: Idioma, pose: PoseCamara,
-  tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}) => {
+  tramo: {a: ParadaEspacio; b: ParadaEspacio; s: number}, reloj: Date | null) => {
   const vertical = h > w;
-  const fecha = new Date(Date.parse(e.fecha)).toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
-  const ante = (idioma === 'en' ? `To real scale · ${fecha}` : `A escala real · ${fecha}`).toUpperCase();
+  const dSim = reloj ?? new Date(Date.parse(e.fecha));
+  const fecha = dSim.toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+  const hora = reloj ? ` · ${String(reloj.getUTCHours()).padStart(2, '0')}:${String(reloj.getUTCMinutes()).padStart(2, '0')} UTC` : '';
+  const ante = (idioma === 'en' ? `To real scale · ${fecha}${hora}` : `A escala real · ${fecha}${hora}`).toUpperCase();
   const alt = Math.max(0, lon(pose.pos) - RADIO_TIERRA);
   const altTxt = cifra(alt > 20000 ? Math.round(alt / 1000) * 1000 : Math.round(alt / 10) * 10, idioma);
   const vel = e.velocidad;
@@ -1021,16 +1250,30 @@ const titulo = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, 
  * menor. Abajo a la izquierda en 16:9; en 9:16, centrada encima de la franja de interfaz de las redes (≥ 380/1920).
  */
 const leyenda = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: Elem, ef: Efemerides, op: number, idioma: Idioma,
-  diminutos: boolean, pesos: Map<string, number>) => {
-  const filas: {color?: string; discontinua?: boolean; texto: string; nota?: boolean; peso: number}[] = [];
+  diminutos: boolean, pesos: Map<string, number>, sat: EstadoSat, kReg: number, kVA: number) => {
+  const filas: {color?: string; discontinua?: boolean; texto: string; nota?: boolean; peso: number; puntos?: string[]}[] = [];
   for (const id of e.orbitas as IdOrbita[]) {
     const p = pesos.get(id) ?? 0;
     if (p > 0.05) filas.push({color: ORBITAS[id].color, discontinua: ORBITAS[id].tipica, texto: tx(ORBITAS[id].rotulo, idioma), peso: p});
   }
   for (const ob of (e.objetos ?? []) as ObjetoOrbital[]) filas.push({color: ob.color ?? '#F472B6', texto: tx(ob.nombre, idioma), peso: pesos.get(ob.id) ?? 1});
+  // Leyenda viva de los satélites: una fila por clase con los grupos a la vista y cuántos hay de cada uno.
+  const porClase = new Map<ClaseSat, IdGrupo[]>();
+  for (const [g, k] of sat.pesos) if (k > 0.05 && (sat.cuenta.get(g) ?? 0) > 0) porClase.set(GRUPOS[g].clase, [...(porClase.get(GRUPOS[g].clase) ?? []), g]);
+  for (const [clase, gs] of porClase) {
+    const lista = gs.map((g) => `${gs.length > 1 || tx(GRUPOS[g].nombre, idioma) !== tx(CLASES[clase], idioma) ? tx(GRUPOS[g].nombre, idioma).replace(/ \(.*\)$/, '') + ' ' : ''}${cifra(sat.cuenta.get(g) ?? 0, idioma)}`);
+    filas.push({texto: `${tx(CLASES[clase], idioma)} · ${lista.join(' · ')}`, puntos: gs.map((g) => GRUPOS[g].color), peso: Math.max(...gs.map((g) => sat.pesos.get(g) ?? 0))});
+  }
+  if (kReg > 0.05) filas.push({texto: idioma === 'en' ? 'Orbital regions: LEO · MEO · GEO' : 'Regiones orbitales: LEO · MEO · GEO', puntos: ['#7DD3FC', '#A5B4FC', '#C084FC'], peso: kReg});
+  if (kVA > 0.05) filas.push({texto: idioma === 'en' ? 'Van Allen radiation belts' : 'Cinturones de radiación de Van Allen', puntos: ['#FDBA74', '#67E8F9'], peso: kVA});
   const fecha = new Date(Date.parse(e.fecha)).toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
   const dLuna = cifra(Math.round(lon(ef.luna) / 100) * 100, idioma);
   const notas: string[] = [];
+  if (porClase.size) {
+    const fechas = [...sat.pesos.keys()].map((g) => grupoCargado(g)?.descargado).filter(Boolean).sort() as string[];
+    const f = fechas.length ? new Date(fechas[fechas.length - 1]).toLocaleDateString(idioma === 'en' ? 'en-GB' : 'es-ES', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}) : '';
+    notas.push(idioma === 'en' ? `Satellites: ${FUENTE_TLE} · TLE of ${f} · SGP4` : `Satélites: ${FUENTE_TLE} · TLE del ${f} · SGP4`);
+  }
   if (filas.some((f) => f.color && !f.discontinua)) notas.push(idioma === 'en' ? 'Dots: satellites moving along their orbit' : 'Puntos: satélites moviéndose en su órbita');
   notas.push(idioma === 'en' ? `Earth–Moon distance on ${fecha}: ${dLuna} km` : `Distancia Tierra–Luna el ${fecha}: ${dLuna} km`);
   if (diminutos) notas.push(idioma === 'en' ? 'Circle: body smaller than a pixel' : 'Círculo: cuerpo menor que un píxel');
@@ -1068,6 +1311,20 @@ const leyenda = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number,
     ctx.textBaseline = 'middle';
     for (const f of filas) {
       ctx.globalAlpha = op * Math.max(0.35, Math.min(1, f.peso * 1.5));
+      if (f.puntos) {
+        const paso = Math.min(9 * u, muestra / f.puntos.length);
+        f.puntos.forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(x0 + pad + 5 * u + i * paso * (f.puntos!.length > 1 ? (muestra - 10 * u) / (paso * (f.puntos!.length - 1)) : 0), y + tam / 2, 4.5 * u, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.font = `600 ${tam}px ${SANS}`;
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillText(f.texto, x0 + pad + muestra + 12 * u, y + tam / 2);
+        y += tam + sep;
+        continue;
+      }
       ctx.strokeStyle = f.color!;
       ctx.lineWidth = 3.5 * u;
       ctx.lineCap = 'round';

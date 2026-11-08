@@ -30,6 +30,37 @@ Entre paradas la distancia cambia en escala logarítmica y el punto mirado avanz
 del cuadro); la dirección gira por el arco más corto. Todo es función del tiempo del proyecto: la vista previa y el vídeo
 dan el mismo fotograma.
 
+## Escena por capas y satélites reales
+
+Cada capa se enciende en el inspector (**Capas**, ES/EN) o por MCP (`viaje_al_espacio`, campo `capas`) y se anima en la
+línea de tiempo con su **Entra/Sale** (segundos desde el inicio del viaje, fundido de 0,6 s). Sin el campo `capas`
+(proyectos antiguos) se ve como antes, sin satélites reales. Código: `src/espacio/capas.ts` y `src/espacio/satelites.ts`.
+
+| Sección | Capas |
+|---|---|
+| Tierra | Día y noche (terminador de la fecha), nubes VIIRS, luces Black Marble, atmósfera |
+| Órbitas de referencia | LEO · MEO · GEO (cáscaras con brillo de limbo y anillo GEO), cinturones de Van Allen (opcional) |
+| Satélites reales | Estaciones (ISS, Tiangong con nombre, estela y órbita), Starlink (completo, ~10 600 puntos), OneWeb, GPS, Galileo, GLONASS, BeiDou (con sus órbitas), geoestacionarios, meteorológicos, científicos |
+| Cielo | Luna, estrellas |
+| Textos | Etiquetas, título y leyenda viva (una fila por clase con los grupos a la vista y su número), reloj de simulación (fecha y hora UTC simuladas en el antetítulo; velocidad = «Reloj: minutos simulados por segundo») |
+
+- **Datos**: TLE de **CelesTrak (celestrak.org), Dr. T.S. Kelso**, grupos GP `stations`, `starlink`, `oneweb`, `gps-ops`,
+  `galileo`, `glo-ops`, `beidou`, `geo`, `weather`, `science`. El servidor los sirve en `GET /api/espacio/tle?grupo=…`
+  con caché de 6 h (`servidor/datos/tle/`, CelesTrak pide no bajar más de cada ~2 h); sin conexión, la última copia, y si
+  no, la fechada del repositorio (`public/espacio/tle/*.json`, campo `descargado`). La leyenda cita la fuente y la fecha.
+- **Propagación**: SGP4 con `satellite.js` (MIT). TEME → ECEF con el GMST → EQJ con los ejes de la Tierra de la fecha.
+  Los anillos se muestrean en TEME y se giran con la matriz del cuadro: no derivan respecto al satélite (realineación GMST).
+- **Tierra**: desde el 08-11-2026 la orientación es la del ecuador y equinoccio de la fecha (precesión + nutación) girado
+  por el tiempo sidéreo aparente (astronomy-engine). El modelo IAU anterior (W = 190,147° + 360,9856235°·d) dejaba el
+  meridiano a 0,58° (~64 km en el ecuador) del real; lo detectó la prueba de la ISS.
+- **Regiones** (ESA, «Types of orbits»): LEO 160–2000 km; MEO de navegación 19 100 km (GLONASS) – 23 222 km (Galileo);
+  GEO 35 786 km. **Van Allen** (NASA, Van Allen Probes): interior ~640–9600 km, exterior ~13 500–58 000 km, sobre las
+  líneas de un dipolo inclinado (polo geomagnético norte ≈ 80,8° N, 72,7° O; NOAA NCEI, IGRF) — representación ilustrativa.
+- **Prueba**: `node --experimental-strip-types scripts/prueba-espacio-capas.mjs [puerto]` (en la puerta): ISS escena vs
+  SGP4 (< 0,05°), meridianos vs `ObserverVector`, altura e inclinación de la ISS, anillos a < 40 km del satélite a +0/+6/+24 h,
+  Starlink completo, GPS y GEO a su altura, capas animadas, textos ES/EN; en el navegador, la ISS en su píxel, capas que
+  cambian el cuadro y leyenda sin el otro idioma. Capturas: `docs/img/espacio/despues/` (antes: `docs/img/espacio/antes/`).
+
 ## API para otras ramas (lanzamiento, estaciones)
 
 Importa siempre desde `src/espacio/index.ts`.

@@ -25,3 +25,4 @@ dist/data/tematicas/
 
 # Enlace de node_modules en los worktrees (node_modules/ solo casa con directorios)
 /node_modules
+servidor/datos/tle/

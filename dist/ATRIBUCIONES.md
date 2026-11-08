@@ -135,9 +135,13 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 
 | Pieza | Origen | Autor | Licencia |
 |---|---|---|---|
-| `tierra-blue-marble-2048.jpg` | NASA Blue Marble, SVS 2915 | NASA Goddard Space Flight Center | NASA, sin copyright en EE. UU. (atribución) |
+| `tierra-color-8192.webp` | NASA Blue Marble: Next Generation (2004), capa `BlueMarble_NextGeneration` de NASA GIBS (WMS EPSG:4326) | NASA Earth Observatory / GSFC | NASA, sin copyright en EE. UU. (atribución) |
+| `tierra-aux-4096.webp` (R) | Nubes de un día real (20-10-2026): VIIRS Corrected Reflectance True Color de Suomi NPP y NOAA-20, NASA GIBS | NASA EOSDIS / LANCE | Ídem (datos EOSDIS sin restricciones, cita a la NASA) |
+| `tierra-aux-4096.webp` (G) | Máscara de agua MODIS (`MODIS_Terra_L3_Land_Water_Mask`, NASA GIBS), corregida con el Blue Marble en los hielos | NASA | Ídem |
+| `tierra-aux-4096.webp` (B) | Luces nocturnas NASA Black Marble 2016 (`VIIRS_Black_Marble`, NASA GIBS) | NASA Earth Observatory / Suomi NPP VIIRS | Ídem |
+| `tierra-relieve-4096.webp` | Relieve (normal ×18) de AWS Terrain Tiles, Terrarium z4 (SRTM, GMTED2010, ETOPO1) | Mapzen / Joerd (ver la sección del relieve) | Las del relieve fijo (libres, con atribución) |
 | `luna-lroc-2048.jpg` | CGI Moon Kit, SVS 4720 (LRO LROC WAC) | NASA / GSFC / Arizona State University | NASA, sin copyright en EE. UU. (atribución) |
 | `marte-nasa-1440.jpg` | NASA 3D Resources, «Images and Textures/Mars» | NASA | NASA, sin copyright en EE. UU. (atribución) |
 | `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
 
-Texto para créditos: «Texturas: NASA (Blue Marble, LRO, NASA 3D Resources). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»
+Texto para créditos: «Texturas: NASA (Blue Marble NG, Black Marble, VIIRS, MODIS vía GIBS; LRO; NASA 3D Resources). Relieve: SRTM/GMTED/ETOPO1 (AWS Terrain Tiles). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»
