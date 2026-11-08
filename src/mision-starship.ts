@@ -1437,6 +1437,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
     const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
     const empuje = suave(0, 1.0, s);
+    // Orden real del encendido: primero se ve el fuego (los 33 Raptor arrancan y llegan a empuje pleno en ~1 s) y
+    // DESPUÉS brota la nube de vapor del sistema de agua y el polvo; antes el humo nacía a 0,3 s y tapaba la llama.
+    const T_HUMO = 1.1;
     const mppB = Math.max(pxEn(booster.position), 0);
     const fpB = booster.scale.x / k;
     let opB = 0;
@@ -1586,7 +1589,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     nube.fijar((i, b) => {
       const tipo = i < NN * 0.58 ? 0 : i < NN * 0.84 ? 1 : 2; // 0: anillo que rueda; 1: columna de vapor; 2: polvo
       const nace = tipo === 1 ? plan.en.despegue + 0.2 + 6 * Math.pow(azar(i, 1), 1.2)
-        : 0.3 + Math.pow(azar(i, 1), 1.4) * (plan.en.despegue + 7);
+        : T_HUMO + Math.pow(azar(i, 1), 1.4) * (plan.en.despegue + 7);
       const e = s - nace;
       if (e <= 0) return;
       // Lóbulos: unas direcciones echan más nube que otras; y más hacia donde sopla el viento (noroeste).
