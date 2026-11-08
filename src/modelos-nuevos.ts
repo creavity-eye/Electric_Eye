@@ -135,10 +135,10 @@ export const entornoAcero = () => {
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#AFC4D8');
   g.addColorStop(0.4, '#E6EDF2');
-  g.addColorStop(0.5, '#FBFAF6');
-  g.addColorStop(0.53, '#DDD4C2');
-  g.addColorStop(0.75, '#BDB19C');
-  g.addColorStop(1, '#8E8472');
+  g.addColorStop(0.5, '#D9DAD6');
+  g.addColorStop(0.53, '#9C9384');
+  g.addColorStop(0.75, '#7E7464');
+  g.addColorStop(1, '#5C5446');
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
   // Ventanas de luz (dan los brillos verticales de un cilindro pulido) y una franja oscura (el contraste de la torre).
@@ -190,7 +190,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
   const hacer = (tipo: 'color' | 'orm' | 'relieve') => lienzo(`casco|${clave}|${tipo}`, W, H, (c) => {
     const fila = (v: number) => H - v * H; // v (0 abajo) → y del lienzo
     // Base.
-    c.fillStyle = tipo === 'color' ? '#D3D7DB' : tipo === 'orm' ? 'rgb(255,78,235)' : '#808080';
+    c.fillStyle = tipo === 'color' ? '#B9BEC3' : tipo === 'orm' ? 'rgb(255,78,235)' : '#808080';
     c.fillRect(0, 0, W, H);
     // Chapas: cada anillo, con 6 chapas a lo ancho (juntas verticales desfasadas entre anillos).
     for (let i = 0; i < o.anillos; i++) {
@@ -200,7 +200,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
       for (let k = 0; k < 6; k++) {
         const x0 = (desfase + (k * W) / 6) % W;
         const tono = az(i * 7 + k, 2);
-        if (tipo === 'color') c.fillStyle = `rgba(${tono < 0.5 ? '255,255,255' : '70,76,84'},${0.04 + az(i * 7 + k, 3) * 0.06})`;
+        if (tipo === 'color') c.fillStyle = `rgba(${tono < 0.5 ? '255,255,255' : '70,76,84'},${0.06 + az(i * 7 + k, 3) * 0.12})`;
         else if (tipo === 'orm') c.fillStyle = `rgba(255,${50 + Math.round(az(i * 7 + k, 3) * 40)},235,0.6)`;
         else c.fillStyle = 'rgba(128,128,128,0)';
         c.fillRect(x0, y0, W / 6, y1 - y0);
@@ -210,11 +210,12 @@ const casco = (clave: string, o: OpcionesCasco) => {
         c.fillRect(x0, y0, 1.5, y1 - y0);
       }
       // Cordón de soldadura circunferencial: línea oscura con brillo al lado (y en relieve).
-      c.fillStyle = tipo === 'color' ? 'rgba(70,74,80,0.55)' : tipo === 'orm' ? 'rgb(255,130,210)' : '#B4B4B4';
-      c.fillRect(0, y0 - 1, W, 2.5);
+      // Ancho (~6 px de 1024) para que el anillo siga leyéndose con el mipmap a distancia.
+      c.fillStyle = tipo === 'color' ? 'rgba(58,62,68,0.75)' : tipo === 'orm' ? 'rgb(255,150,190)' : '#B4B4B4';
+      c.fillRect(0, y0 - 3, W, 6);
       if (tipo === 'color') {
         c.fillStyle = 'rgba(255,255,255,0.35)';
-        c.fillRect(0, y0 + 1.5, W, 1);
+        c.fillRect(0, y0 + 3, W, 2);
       }
     }
     // Vetas verticales del pulido (sólo color y rugosidad).
@@ -302,7 +303,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
 const matCasco = (clave: string, o: OpcionesCasco) => {
   const t = casco(clave, o);
   return new THREE.MeshStandardMaterial({map: t.map, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1,
-    bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 1.25});
+    bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 0.95});
 };
 
 /**
@@ -424,12 +425,26 @@ export const MOTORES_SUPER_HEAVY: [number, number][] = [
 
 // ── Super Heavy ─────────────────────────────────────────────────────────────────
 
-export const ALTO_SUPER_HEAVY = 71;
+// Medidas de Starship V3 / Bloque 3 (2026): pila de 124,4 m y 9 m de diámetro; Super Heavy de 72,3 m (antes 71 m) y la
+// nave, con su anillo, 52,1 m. Fuente: SpaceX Starship (Wikipedia, tabla de bloques) y space.com «How SpaceX's new
+// Starship V3 differs». SpaceX no publica aún una ficha oficial con el alto de la nave V3 (algunas notas hablan de
+// 54–55 m): se mantiene 52,1 m, que cuadra con 124,4 − 72,3. Ver docs/starship-medidas.md.
+export const ALTO_SUPER_HEAVY = 72.3;
 export const ALTO_STARSHIP = 52.1;
+/** Alto con el que se modeló la geometría del propulsor (Bloque 2); se estira en z hasta ALTO_SUPER_HEAVY. */
+const ALTO_SH_MODELO = 71;
 const R = 4.5;
 
-/** Primera etapa Super Heavy (Bloque 2): 71 m × 9 m, 33 Raptor, 4 aletas de rejilla y anillo de separación en caliente. */
+/** Primera etapa Super Heavy (V3): 72,3 m × 9 m, 33 Raptor, 4 aletas de rejilla y anillo de separación en caliente. */
 export const superHeavy = () => {
+  const dentro = superHeavyModelo();
+  dentro.scale.z = ALTO_SUPER_HEAVY / ALTO_SH_MODELO;
+  const g = new THREE.Group();
+  g.add(dentro);
+  g.userData = dentro.userData;
+  return g;
+};
+const superHeavyModelo = () => {
   const g = new THREE.Group();
   // 64 m de depósitos: escarcha en el de oxígeno (abajo) con los depósitos llenos, hollín sobre el faldón.
   const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [0.05, 0.42], hollinArriba: 0.03});
@@ -573,7 +588,7 @@ export const starship = () => {
   return g;
 };
 
-/** Cohete completo apilado (Super Heavy + Starship): 123 m. */
+/** Cohete completo apilado (Super Heavy + Starship, V3): 124,4 m. */
 export const pilaStarship = () => {
   const g = new THREE.Group();
   const b = superHeavy();

@@ -646,7 +646,7 @@ export const MEDIDAS_SIN_FICHA: Record<string, [number, number, number]> = {
   'planta-solar': [405, 305, 13.5], refineria: [477.6, 385, 116.3], 'plataforma-petrolera': [126.9, 101.2, 105.1],
   'terminal-gnl': [470, 432, 60.6], metanero: [288, 49, 52.4], 'tanques-esfericos': [145, 105, 21], oleoducto: [160, 14, 5.6],
   gasoducto: [160.2, 155, 39.5], 'torre-alta-tension': [260.1, 34, 53.4], 'puente-atirantado': [1020, 56, 196.9],
-  'super-heavy': [9, 9, 71], starship: [9, 9, 52.1], 'starship-completo': [9, 9, 123.1], 'torre-lanzamiento': [90, 65.4, 146],
+  'super-heavy': [9, 9, 72.3], starship: [9, 9, 52.1], 'starship-completo': [9, 9, 124.4], 'torre-lanzamiento': [90, 65.4, 146],
   'cupula-lanzador': [9.5, 8.1, 1.3], 'cupula-radar': [8.8, 7.6, 5.9], tamir: [3, 0.16, 0.16],
 };
 

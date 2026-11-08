@@ -1076,7 +1076,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const d = new THREE.Vector3(Math.cos(a), Math.sin(a), -0.55).normalize();
       // El cono mira a −z: se gira −z hacia d.
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), d);
-      chorros.setMatrixAt(i, m.compose(new THREE.Vector3(Math.cos(a) * 4.5, Math.sin(a) * 4.5, 69), q, new THREE.Vector3(1, 1, 22)));
+      chorros.setMatrixAt(i, m.compose(new THREE.Vector3(Math.cos(a) * 4.5, Math.sin(a) * 4.5, 70.3), q, new THREE.Vector3(1, 1, 22)));
     }
   }
   chorros.frustumCulled = false;
@@ -1476,6 +1476,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Mínimos de lectura: ≥ 3,5 px de radio y ≥ 80 px de largo.
       rB = Math.max(4.6, (3.5 * mppB) / (k * fpB));
       largoB = Math.max(largoB, ((14 + 66 * alto) * mppB) / (k * fpB));
+      // Cerca del suelo el chorro choca con la mesa: la columna llega justo al deflector (si siguiera bajo tierra, el
+      // naranja y los diamantes quedarían enterrados y sólo se vería el núcleo blanco); el resto sale en abanico.
+      const sobreSuelo = booster.position.z / Math.max(booster.scale.x, 1e-9);
+      if (sobreSuelo < largoB) largoB = Math.max(28, sobreSuelo * 1.08);
     } else if (separado && act.has('regreso')) {
       const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
       const at = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
@@ -1493,7 +1497,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0));
     {
       const sobre = booster.position.z - mesa;
-      const opD = separado ? 0 : opB * (1 - suave(0, 60 * kfp, sobre));
+      const opD = separado ? 0 : opB * (1 - suave(20 * kfp, 140 * kfp, sobre));
       desvio.visible = opD > 0.02;
       desvio.scale.setScalar(kfp);
       const md = desvio.material as THREE.ShaderMaterial;
