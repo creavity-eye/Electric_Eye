@@ -392,7 +392,10 @@ void main() {
   vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.38, y));
   col = mix(col, uFrio, smoothstep(0.45, 1.0, y));
   float a = uOp * i * pow(vF, 0.85) * (1.0 - smoothstep(0.62, 1.0, y)) * smoothstep(0.0, uEntrada, y + 0.01);
-  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, min(1.0, a * 1.05)); // casi opaca donde arde: sobre el humo blanco la llama sigue naranja (antes se sumaba y salía blanca)
+  // Opaca sólo donde arde claro (sobre el humo blanco la llama sigue naranja); las capas tenues y rojizas apenas tapan
+  // el fondo: si no, a poco empuje el halo oscurecía lo de detrás (cono grisáceo en el encendido).
+  float lum = dot(col, vec3(0.3, 0.55, 0.15));
+  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, min(1.0, a * mix(0.3, 1.05, smoothstep(0.15, 0.7, lum))));
 }`;
 
 /** Estela de humo con grosor variable: se abre con la edad y con la altura, deriva con un viento que gira al subir. */
