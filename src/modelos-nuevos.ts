@@ -701,9 +701,42 @@ export const torreLanzamiento = () => {
     const pata = K.cajaR(g, m, 2.6, 2.6, ALTO_MESA - 4, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 0);
     pata.rotation.z = a;
   }
-  // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa.
+  // Tablero de la mesa (OLM de Starbase, ~20 m de alto): marco en cajón cuadrado de ~30 m con las esquinas achaflanadas
+  // que reparte la carga a las seis patas, faldón cónico («chine») sobre las mordazas, y el capó del brazo QD del
+  // propulsor (BQD) en el lado de la torre, con las mangueras de metano y oxígeno que bajan por una pata.
+  for (const [ax, ay, w, l] of [[0, -13.2, 30, 3.6], [0, 13.2, 30, 3.6], [-13.2, 0, 3.6, 23], [13.2, 0, 3.6, 23]] as const)
+    K.cajaR(g, claro, w, l, 4.6, ax, ay, ALTO_MESA - 4.6);
+  for (const [sx, sy] of esquinas) {
+    const ch = K.cajaR(g, claro, 6.4, 3.6, 4.6, sx * 11.6, sy * 11.6, ALTO_MESA - 4.6);
+    ch.rotation.z = sx * sy > 0 ? -Math.PI / 4 : Math.PI / 4;
+    // Riostras del tablero a la losa (las patas en V de la mesa real).
+    K.barra(g, m, V(sx * 12, sy * 12, ALTO_MESA - 4.6), V(sx * 6, sy * 6, 0.6), 0.55, 8);
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    K.barra(g, claro, V(Math.cos(a) * 9.4, Math.sin(a) * 9.4, ALTO_MESA - 2), V(Math.cos(a) * 13, Math.sin(a) * 13, ALTO_MESA - 2.3), 0.9, 8);
+  }
+  K.poner(g, new THREE.CylinderGeometry(5.0, 6.6, 1.6, 48, 1, true), claro, 0, 0, ALTO_MESA + 0.6).rotation.x = Math.PI / 2;
+  K.cajaR(g, claro, 5, 6.5, 4.2, 7.6, 0, ALTO_MESA);
+  for (const dy of [-1.4, 1.4]) K.barra(g, K.std('#2A2C2E', 0.6, 0.2), V(9.5, dy, ALTO_MESA + 1), V(cx - L / 2, dy, 4), 0.45, 8);
+  // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa: doble chapa perforada
+  // por la que el sistema de agua («deluge») inyecta agua contra la llama; anillo de tubería y bocas alrededor.
   K.cilindro(g, hormigon, 28, 28, 0.6, 0, 0, 0, 64);
-  K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 9, 9, 0.9, 0, 0, 0.6, 48);
+  K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 10.5, 11, 1.6, 0, 0, 0.6, 48);
+  K.repetir(g, new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6).rotateX(Math.PI / 2), K.std('#1E2022', 0.8, 0.2),
+    Array.from({length: 120}, (_, k) => {
+      const r = 1.5 + 8.5 * Math.sqrt(((k * 0.618) % 1));
+      const a = k * 2.39996;
+      return [Math.cos(a) * r, Math.sin(a) * r, 2.21, 0];
+    }));
+  K.poner(g, new THREE.TorusGeometry(11.6, 0.55, 8, 64), K.std('#7E8186', 0.4, 0.7), 0, 0, 1.2);
+  // Depósitos verticales del parque de propelente (GSE) al otro lado: chapa blanca con anillos.
+  for (let k = 0; k < 4; k++) {
+    const t = K.cilindro(g, K.std('#E4E2DC', 0.35, 0.3), 4, 4, 26, 52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 0, 32);
+    t.userData.gse = true;
+    K.poner(g, new THREE.SphereGeometry(4, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), K.std('#E4E2DC', 0.35, 0.3),
+      52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 26).rotation.x = Math.PI / 2;
+  }
   // Parque de depósitos al sur: cilindros tumbados con fondos abombados, sobre cunas.
   for (let k = 0; k < 4; k++) {
     const x = -30 + k * 9;
