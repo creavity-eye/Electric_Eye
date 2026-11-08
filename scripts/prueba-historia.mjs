@@ -45,7 +45,12 @@ try {
   // comprobación de «estable» de Playwright a veces no termina: entonces clic en las mismas coordenadas, sin esa espera.
   const pulsar = async (sel) => {
     await pag.$eval(sel, (b) => b.scrollIntoView({block: 'center'}));
-    try { await pag.click(sel, {timeout: 4000}); } catch { await pag.click(sel, {force: true}); }
+    try { await pag.click(sel, {timeout: 4000}); } catch {
+      // El primer intento a veces SÍ pulsa (el «Abrir» de una batalla se desactiva y la vista pasa al editor mientras
+      // Playwright aún espera): un segundo clic forzado caía sobre un botón oculto. Solo se repite si no hizo efecto.
+      if (await pag.$eval(sel, (b) => b.disabled || !b.checkVisibility()).catch(() => true)) return;
+      await pag.click(sel, {force: true});
+    }
   };
 
   // La pestaña se ve entera en la barra a 1280/1440/1920 px.
