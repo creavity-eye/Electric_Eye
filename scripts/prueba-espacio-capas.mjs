@@ -198,9 +198,15 @@ if (!args.includes('--sin-navegador')) {
     // La ISS en su píxel: sin textos, solo estaciones; el punto amarillo más cercano a la proyección de SGP4.
     {
       const base = Object.fromEntries(C.IDS_CAPA.map((id) => [id, {on: false}]));
-      const p = proyecto(1920, 1080, 'es', {...base, diaNoche: {on: true}, 'sat-estaciones': {on: true}});
-      const {url, datos} = await foto(p, 1);
-      const d = datos.satelites?.destacados?.find((x) => x.norad === 25544);
+      const p = proyecto(1920, 1080, 'es', {...base, diaNoche: {on: true}, 'sat-estaciones': {on: true}}, ['globo']);
+      p.duracion = p.elementos[0].hasta = 60;
+      // Se busca un instante con la ISS a la vista (1 s = 1 min simulado; media vuelta ≈ 46 min).
+      let url, datos, d;
+      for (const t of [1, 12, 24, 36, 48]) {
+        ({url, datos} = await foto(p, t));
+        d = datos.satelites?.destacados?.find((x) => x.norad === 25544);
+        if (d?.visible && d.x > 40 && d.x < datos.ancho - 40 && d.y > 40 && d.y < datos.alto - 40) break;
+      }
       ok(Boolean(d), 'la escena pinta la ISS con SGP4');
       if (d && d.visible && d.x != null) {
         const im = await pixeles(url);
@@ -211,7 +217,7 @@ if (!args.includes('--sin-navegador')) {
           if (im.d[o] > 235 && im.d[o + 1] > 235 && im.d[o + 2] > 235) mejor = Math.min(mejor, Math.hypot(x / k - d.x, y / k - d.y));
         }
         ok(mejor < 3, `ISS pintada a ${mejor.toFixed(2)} px de su posición SGP4 proyectada (${d.x.toFixed(0)}, ${d.y.toFixed(0)})`);
-      } else ok(true, 'ISS detrás de la Tierra en este instante (comprobada en datos)');
+      } else ok(false, 'la ISS no queda a la vista en 48 min simulados');
       ok(d && d.anilloKm < 40, `anillo de la ISS en el cuadro: ${d?.anilloKm.toFixed(1)} km del satélite`);
     }
     // Encender capas cambia el cuadro.

@@ -214,7 +214,7 @@ const VERT_CUERPO = /* glsl */ `
   }`;
 const FRAG_CUERPO = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 solDir; uniform float atmosfera;
-  uniform float brillo; uniform float hayAux; uniform float kNubes; uniform float kLuces; uniform float kDia;
+  uniform float brillo; uniform float hayAux; uniform float kNubes; uniform float kLuces; uniform float kDia; uniform mat3 modelo;
   varying vec3 vLocal; varying vec3 vNormal; varying vec3 vVista;
   #include <common>
   #include <logdepthbuf_pars_fragment>
@@ -242,7 +242,7 @@ const FRAG_CUERPO = /* glsl */ `
       vec4 ax = hayAux > 0.5 ? textureGrad(aux, uv, dx, dy) : vec4(0.0);
       vec3 nm = hayAux > 0.5 ? textureGrad(relieve, uv, dx, dy).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
       vec3 nLocal = normalize(este * nm.x + norte * nm.y + arriba * nm.z);
-      vec3 nr = normalize(mat3(modelMatrix) * nLocal);
+      vec3 nr = normalize(modelo * nLocal);
       float ndlR = mix(max(dot(nr, normalize(vVista)), 0.0) * 0.85 + 0.15, dot(nr, solDir), kDia);
       vec3 V = normalize(vVista);
       // Día/noche: el terminador geométrico (ndl = 0) con el crepúsculo (~6°: sin 6° ≈ 0,1) a ambos lados.
@@ -371,8 +371,9 @@ const FRAG_REGIONES = /* glsl */ `
     if (kRegiones > 0.0) {
       float leo = tramo(o, v, R + 2000.0, tFin) - tramo(o, v, R + 160.0, tFin);
       float meo = tramo(o, v, R + 23222.0, tFin) - tramo(o, v, R + 19100.0, tFin);
-      col += vec3(0.49, 0.83, 0.99) * (1.0 - exp(-leo / 9000.0)) * 0.55 * kRegiones;
-      col += vec3(0.65, 0.71, 0.99) * (1.0 - exp(-meo / 26000.0)) * 0.42 * kRegiones;
+      // Solo el limbo de cada cáscara brilla de verdad (cuerda larga); de frente queda un velo casi invisible.
+      col += vec3(0.49, 0.83, 0.99) * pow(1.0 - exp(-leo / 7000.0), 3.0) * 0.5 * kRegiones;
+      col += vec3(0.65, 0.71, 0.99) * pow(1.0 - exp(-meo / 30000.0), 3.0) * 0.4 * kRegiones;
     }
     if (kVA > 0.0) {
       float t0 = max(0.0, -dot(o, v) - 11.0 * R), t1 = min(tFin, -dot(o, v) + 11.0 * R);
@@ -421,7 +422,7 @@ const matCuerpo = (mapa: THREE.Texture | undefined, atmosfera: boolean, brillo =
   vertexShader: VERT_CUERPO, fragmentShader: FRAG_CUERPO,
   uniforms: {mapa: {value: mapa ?? null}, solDir: {value: new THREE.Vector3(1, 0, 0)}, atmosfera: {value: atmosfera ? 1 : 0}, brillo: {value: brillo},
     relieve: {value: (atmosfera && texturas?.relieve) || null}, aux: {value: (atmosfera && texturas?.aux) || null},
-    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}, kNubes: {value: 1}, kLuces: {value: 1}, kDia: {value: 1}},
+    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}, kNubes: {value: 1}, kLuces: {value: 1}, kDia: {value: 1}, modelo: {value: new THREE.Matrix3()}},
 });
 
 // Halo: la línea de Kármán está a 100 km (1,6 % del radio); la capa se dibuja hasta el 2 % con una altura de escala de
@@ -630,6 +631,9 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
 
   // Cuerpos en su sitio y con su orientación de la fecha.
   orientar(s.tierra, ef.tierra, [0, 0, 0], RADIO_TIERRA);
+  // Rotación de la Tierra para el relieve (un ShaderMaterial no tiene modelMatrix en el fragment shader).
+  (s.matTierra.uniforms.modelo.value as THREE.Matrix3).set(ef.tierra.x[0], ef.tierra.y[0], ef.tierra.z[0], ef.tierra.x[1], ef.tierra.y[1], ef.tierra.z[1],
+    ef.tierra.x[2], ef.tierra.y[2], ef.tierra.z[2]);
   s.atm.position.set(0, 0, 0);
   // Las pruebas miden el disco de la Tierra sin el halo (scripts/prueba-espacio-base.mjs).
   s.atm.visible = !(globalThis as {eeEspacioSinHalo?: boolean}).eeEspacioSinHalo;
@@ -957,7 +961,7 @@ const pintarCapas2D = (ctx: CanvasRenderingContext2D, w: number, h: number, e: E
     if (kReg > 0.01) {
       if (!e.orbitas.includes('geo')) linea(trazaOrbita({a: 42164, i: 0}, 192), '#C084FC', 1.8 * u, 0.7 * kReg * pesoTamano(42164, [0, 0, 0]), false, false);
       reg.push({texto: idioma === 'en' ? 'LEO · up to 2,000 km' : 'LEO · hasta 2000 km', r: RADIO_TIERRA + 2000, color: '#7DD3FC', k: kReg, sube: 0.18},
-        {texto: idioma === 'en' ? 'MEO · navigation 19,100–23,222 km' : 'MEO · navegación 19 100–23 222 km', r: RADIO_TIERRA + 23222, color: '#A5B4FC', k: kReg, sube: 0.12},
+        {texto: idioma === 'en' ? 'MEO · navigation 19,100–23,222 km' : 'MEO · navegación 19 100–23 222 km', r: RADIO_TIERRA + 23222, color: '#A5B4FC', k: kReg, sube: 0.42},
         {texto: idioma === 'en' ? 'GEO · 35,786 km' : 'GEO · 35 786 km', r: 42164, color: '#C084FC', k: kReg, sube: 0.05});
     }
     if (kVA > 0.01) {
@@ -1261,6 +1265,12 @@ const leyenda = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number,
   const porClase = new Map<ClaseSat, IdGrupo[]>();
   for (const [g, k] of sat.pesos) if (k > 0.05 && (sat.cuenta.get(g) ?? 0) > 0) porClase.set(GRUPOS[g].clase, [...(porClase.get(GRUPOS[g].clase) ?? []), g]);
   for (const [clase, gs] of porClase) {
+    // Estaciones: el grupo «stations» trae también módulos y naves atracadas; se nombran las estaciones, no se cuentan.
+    if (clase === 'tripuladas') {
+      const nombres = [...new Set((grupoCargado('estaciones')?.sats ?? []).filter((x) => DESTACADOS[x.norad] && x.norad !== 20580).map((x) => tx(DESTACADOS[x.norad], idioma)))];
+      filas.push({texto: `${tx(CLASES[clase], idioma)} · ${nombres.join(' · ')}`, puntos: [GRUPOS.estaciones.color], peso: sat.pesos.get('estaciones') ?? 0});
+      continue;
+    }
     const lista = gs.map((g) => `${gs.length > 1 || tx(GRUPOS[g].nombre, idioma) !== tx(CLASES[clase], idioma) ? tx(GRUPOS[g].nombre, idioma).replace(/ \(.*\)$/, '') + ' ' : ''}${cifra(sat.cuenta.get(g) ?? 0, idioma)}`);
     filas.push({texto: `${tx(CLASES[clase], idioma)} · ${lista.join(' · ')}`, puntos: gs.map((g) => GRUPOS[g].color), peso: Math.max(...gs.map((g) => sat.pesos.get(g) ?? 0))});
   }
