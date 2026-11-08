@@ -47,7 +47,9 @@ export const buscarEnCatalogo = async (consulta: string, anio?: number | null) =
 
 /** Foto del retrato como data URL (el proyecto se guarda entero, sin depender de la red al renderizar). */
 const comoDataUrl = async (url: string) => {
-  const r = await fetch(url);
+  // Con un plazo: sin red hacia Commons (o con un proxy que no responde) la petición se quedaba colgada y la tarjeta
+  // nunca llegaba al proyecto; a los 12 s va con silueta y su aviso.
+  const r = await fetch(url, {signal: AbortSignal.timeout(12000)});
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const b = await r.blob();
   return await new Promise<string>((ok, mal) => {

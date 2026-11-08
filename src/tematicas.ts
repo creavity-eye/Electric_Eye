@@ -10,6 +10,7 @@ import {densificar, vidaEnPlanos, visibilidad} from './geo';
 import {silueta} from './iconos';
 import {dibujarBandera, hayBandera} from './banderas';
 import {anioAnim, brilloPieza, pRetiro, normalizarAnim, progresoGlobal, progresoPieza, puestos, saltoPunto, tramoPieza, ventanaDe, type AnimCapa} from './anim-capas';
+import {COLOR_PLANIFICADO, colorLineasPorPieza, esResaltada, normalizarAmarre, RAMPA_ANIO_CABLES, tieneColorPorPieza} from './cables-submarinos';
 import {COLOR_CAPA, type ElemCapa, type FiltroCapa, type FormaCapa, type LonLat, type Proyecto} from './proyecto';
 
 // ── Catálogo ───────────────────────────────────────────────────────────────────────
@@ -21,7 +22,7 @@ export type EntradaCatalogo = {
   tipo: FormaCapa;
   archivo: string;
   /** `anio`: campo con el año de apertura (filtro.hasta deja solo lo abierto hasta ese año; ferrocarriles históricos). */
-  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string; fin?: string};
+  campos: {valor?: string; nombre?: string; categoria?: string; anio?: string; fin?: string; color?: string};
   // `fin`: año desde el que el rasgo ya no existe (cable retirado, nodo que deja la red); con filtro.hasta se oculta.
   fuente: string;
   licencia: string;
@@ -46,6 +47,7 @@ export const GRUPOS: [string, string][] = [
   ['agua', 'Agua'], ['poblacion', 'Población'], ['economia', 'Economía'], ['naturaleza', 'Naturaleza'], ['clima', 'Clima'],
   ['conflicto', 'Conflicto'], ['infraestructura', 'Infraestructura'], ['defensa', 'Defensa'],
   ['ferrocarriles-1800-2000', 'Ferrocarriles 1800–2000'], ['internet-1850-2026', 'Internet 1850–2026'],
+  ['cables-submarinos', 'Cables submarinos'],
 ];
 
 // ── Ferrocarriles 1800–2000 (capas superpuestas con un año común) ───────────────────────────────────────────────
@@ -61,6 +63,8 @@ export const TINTA_FERRO: Record<string, string> = {
   'ferro-abierta-japon': '#B5651D', 'ferro-abierta-alemania': '#4A4A4A', 'ferro-abierta-francia': '#2B5DA8', 'ferro-abierta-italia': '#3E8E5E', 'ferro-abierta-espana': '#B8860B',
   'ferro-abierta-mundo': '#0E7C7B', 'ferro-canada': '#A3243B',
   // Internet 1850–2026: cobre (telégrafo), carmín (ARPANET), azul petróleo (fibra).
+  // Cables submarinos (TeleGeography): amarres en blanco roto, que se leen sobre el mar y sobre la tierra.
+  'cables-tg-amarres': '#F4F1EA',
   'inet-telegrafo': '#7A3A12', 'inet-arpanet': '#B0283B', 'inet-arpanet-enlaces': '#B0283B', 'inet-fibra': '#08506E', 'inet-hitos': '#231E19',
 };
 /**
@@ -89,8 +93,8 @@ export const HUECOS_FERRO: {es: string; en: string}[] = [
 export const GRUPO_INTERNET = 'internet-1850-2026';
 /** Regiones, épocas y capas SIN fuente libre fechada: no se dibujan (docs/internet/FUENTES.md). */
 export const HUECOS_INTERNET: {es: string; en: string}[] = [
-  {es: 'Mapa de cables de TeleGeography: licencia CC BY-NC-SA (no comercial); no se usa. Fuera del Atlántico solo 11 cables troncales con amarres de Wikipedia',
-    en: 'TeleGeography cable map: CC BY-NC-SA licence (non-commercial); not used. Outside the Atlantic only 11 trunk cables with Wikipedia landings'},
+  {es: 'Fuera del Atlántico solo 11 cables troncales con amarres de Wikipedia (el mapa completo de hoy está en la capa «Cables submarinos», de uso no comercial)',
+    en: 'Outside the Atlantic only 11 trunk cables with Wikipedia landings (today’s full map is in the «Submarine cables» layer, non-commercial use only)'},
   {es: 'Fibra fuera del Atlántico: faltan cientos de cables (p. ej. SEA-ME-WE 6, sin fecha de servicio confirmada); el orden de los tramos entre amarres es esquemático',
     en: 'Fibre outside the Atlantic: hundreds of cables are missing (e.g. SEA-ME-WE 6, no confirmed service date); the order of segments between landings is schematic'},
   {es: 'TAT-9 a TAT-14, CANTAT-3, PTAT-1 y Havfrue: la fuente solo da estado o país, no el punto de amarre', en: 'TAT-9 to TAT-14, CANTAT-3, PTAT-1 and Havfrue: the source gives only state or country, not the landing point'},
@@ -211,7 +215,7 @@ const tintaDe = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, p?: Proyecto
 
 /** Capa de rótulos de región (nombre y sin valor, como las regiones físicas): se rotula, no se rellena. */
 // Las capas de los grupos con año (Internet 1850–2026) llevan nombre pero también leyenda; sus hitos (rótulos de año) no.
-const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.campos?.nombre) && !c.campos?.valor && !GRUPOS_ANIO[c.grupo]);
+const esDeRotulos = (c: EntradaCatalogo) => c.id === 'inet-hitos' || (Boolean(c.campos?.nombre) && !c.campos?.valor && !GRUPOS_ANIO[c.grupo] && !c.campos?.color);
 
 /**
  * Atribución corta para la línea de fuente del vídeo. Si las notas del catálogo dan un crédito literal («…»), ese;
@@ -660,7 +664,8 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
     if (f.operadores?.length && !f.operadores.some((o) => o.toUpperCase() === String(props.operador ?? '').toUpperCase())) continue;
     const val = campoValor != null && Number.isFinite(Number(props[campoValor])) ? Number(props[campoValor]) : 1;
     if (f.minimo != null && val < f.minimo) continue;
-    if (f.hasta != null && c.campos?.anio && !(Number(props[c.campos.anio]) <= f.hasta)) continue;
+    if (f.hasta != null && c.campos?.anio && (props[c.campos.anio] == null || !(Number(props[c.campos.anio]) <= f.hasta))) continue;
+    if (f.amarres?.length && !f.amarres.some((a) => ` ${String(props.amarre ?? '')} `.includes(` ${normalizarAmarre(a)} `))) continue;
     if (f.hasta != null && !f.conRetirados && c.campos?.fin && props[c.campos.fin] != null && Number(props[c.campos.fin]) <= f.hasta) continue;
     for (let p of piezas(orig)) {
       // Un flujo de origen a destino (dos puntos) se dibuja como un arco, no como una recta.
@@ -823,6 +828,9 @@ const preparar = (e: ElemCapa, c: EntradaCatalogo, fc: FC, forma: FormaCapa, geo
       ...(c.campos?.anio && p.properties?.[c.campos.anio] != null ? {anio: Number(p.properties[c.campos.anio])} : {}),
       ...(c.campos?.fin && p.properties?.[c.campos.fin] != null ? {fin: Number(p.properties[c.campos.fin])} : {}),
       ...(Number(p.properties?.rejilla) > 0 ? {rejilla: Number(p.properties!.rejilla)} : {}),
+      // Color por pieza (cables submarinos): su color, el del propietario, si está planificado y su id (resaltado).
+      ...(c.campos?.color ? {color: p.properties?.[c.campos.color], colorProp: p.properties?.colorProp, planificado: Number(p.properties?.planificado ?? 0),
+        id: p.properties?.id} : {}),
       ...(esBases(c) ? {img: imagenBase(String(p.properties?.categoria ?? 'general'), p.properties?.operador as string | undefined)} : {}),
     }};
   });
@@ -1065,9 +1073,48 @@ const redondo = (x: number) => {
 };
 const UNIDAD_BURBUJA: Record<string, string> = {pob: 'hab.'};
 
+/** Leyenda de los cables submarinos: rampa por año, el cable resaltado o una muestra; con el año del filtro si lo hay. */
+const leyendaCables = (e: ElemCapa, c: EntradaCatalogo, titulo: string, p?: Proyecto): Leyenda => {
+  const en = p?.opciones?.idioma === 'en';
+  const hasta = e.filtro?.hasta;
+  const tit = hasta != null ? (en ? `${titulo} in service by ${hasta}` : `${titulo} en servicio en ${hasta}`) : titulo;
+  const fc = datosListos.get(c.id);
+  const resaltar = (e.estilo?.resaltar ?? []).map((x) => String(x).toLowerCase());
+  if (resaltar.length && fc) {
+    const filas: FilaLeyenda[] = [];
+    for (const f of fc.features) {
+      const q = f.properties ?? {};
+      if (!resaltar.includes(String(q.id).toLowerCase()) && !resaltar.includes(String(q.nombre).toLowerCase())) continue;
+      const ya = filas.find((x) => x.texto.startsWith(String(q.nombre)));
+      // Un sistema puede venir en varios trazados (uno gris, en obras): la muestra toma el color de los demás.
+      if (ya) {
+        if (!e.color && ya.color === '#939597' && q.color !== '#939597') ya.color = String(q.color);
+        continue;
+      }
+      const color = e.color || (e.estilo?.colorPor === 'propietario' ? q.colorProp : q.color) || '#2477B3';
+      filas.push({tipo: 'linea', color, ancho: 4, texto: q.anio ? `${q.nombre} · ${q.anio}` : String(q.nombre)});
+    }
+    filas.push({tipo: 'linea', color: '#9AA3AD', ancho: 1.6, texto: en ? 'Other cables' : 'Resto de cables'});
+    return {titulo: tit, filas};
+  }
+  if (!e.color && e.estilo?.colorPor === 'anio') {
+    const [r0, r1, r2, r3, r4] = RAMPA_ANIO_CABLES;
+    return {titulo: tit, filas: [
+      {tipo: 'linea', color: r0[1], ancho: 3, texto: en ? 'Before 1995' : 'Antes de 1995'},
+      {tipo: 'linea', color: r1[1], ancho: 3, texto: '1995–2004'}, {tipo: 'linea', color: r2[1], ancho: 3, texto: '2005–2014'},
+      {tipo: 'linea', color: r3[1], ancho: 3, texto: '2015–2021'}, {tipo: 'linea', color: r4[1], ancho: 3, texto: en ? '2022 onwards' : 'Desde 2022'},
+      {tipo: 'linea', color: COLOR_PLANIFICADO, ancho: 3, texto: en ? 'Planned' : 'Planificado'},
+    ]};
+  }
+  const muestra = e.color || '#2477B3';
+  const como = e.color ? '' : e.estilo?.colorPor === 'propietario' ? (en ? ' · colour by owner' : ' · color por propietario') : (en ? ' · colour per cable' : ' · color de cada cable');
+  return {titulo: '', filas: [{tipo: 'linea', color: muestra, ancho: 3, texto: `${tit}${como}`}]};
+};
+
 /** Leyenda de líneas, flujos y puntos: una muestra del trazo, la ruta con flecha, dos burbujas de referencia o el símbolo. */
 const leyendaTrazos = (e: ElemCapa, c: EntradaCatalogo, forma: FormaCapa, titulo: string, p?: Proyecto): Leyenda | null => {
   const color = tintaDe(e, c, forma, p);
+  if (forma === 'lineas' && tieneColorPorPieza(c.campos)) return leyendaCables(e, c, titulo, p);
   if (forma === 'lineas') {
     const via = c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual';
     const infra = esViaTerrestre(c);
@@ -1638,11 +1685,16 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
         const flujo = forma === 'flujos';
         const infra = esViaTerrestre(c);
         const via = (c.id === 'ferrocarriles' || c.id === 'ferrocarriles-red-actual') && !flujo;
-        const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : 3.4);
+        // Cables submarinos (color por pieza): cientos de líneas finas, cada una con su color; la resaltada, más gruesa.
+        const porPieza = !flujo && tieneColorPorPieza(c.campos);
+        const resaltada = porPieza ? esResaltada(e) : null;
+        const g = est.grosor ?? (flujo ? 3.6 : via ? 1.7 : infra ? 1.3 : porPieza ? 1.15 : 3.4);
         // Ancho por valor con curva (v²): el río o la ruta principal destaca claramente sobre los secundarios.
         // Solo las capas «abiertas» (pocas líneas sueltas por país); las redes densas (EE. UU., Canadá) se harían una mancha.
         const conAnio = Boolean(GRUPOS_ANIO[c.grupo]) && !flujo && c.trazo === 'discontinuo';
-        const ancho = conAnio ? porZoomMundo(g * 0.8) : porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
+        const ancho = conAnio ? porZoomMundo(g * 0.8)
+          : porPieza ? porZoom((resaltada ? ['*', g, ['case', resaltada, 2.6, 0.8]] : g) as ExpressionSpecification)
+          : porZoom(['+', g * 0.22, ['*', g * 0.78, ['*', ['get', 'v'], ['get', 'v']]]] as ExpressionSpecification);
         // Trazo que crece desde el inicio de cada línea, con el borde de avance difuminado.
         const p1 = Math.min(1, prog);
         // Flujos sobre el mar: tinta crema clara si no se pide color (el azul marino no se leía sobre el verdiazul).
@@ -1654,14 +1706,19 @@ const aplicarTematicasEn = (map: MapLibre, p: Proyecto, t: number, geometrias: M
           : ['interpolate', ['linear'], ['line-progress'], 0, base, Math.max(1e-4, p1 - 0.02), base, p1 + 1e-4, conAlfa(base, 0)];
         // Ferrocarriles 1800–2000 ya revelados: color liso. Con miles de tramos, el degradado (una fila de textura por rasgo)
         // superaba el tamaño de textura y la red de EE. UU. de 1914 salía negra.
-        const liso = (Boolean(GRUPOS_ANIO[c.grupo]) && p1 >= 1) || P != null;
+        const liso = (Boolean(GRUPOS_ANIO[c.grupo]) && p1 >= 1) || P != null || porPieza;
         pintar(map, `${src}-linea`, 'line-gradient', liso ? undefined : gradiente);
         pintar(map, `${src}-linea`, 'line-width', ancho);
         if (P != null && A) {
           animarLineas(map, e, prep, A, P, base, g, op * opBase);
         } else {
-          if (liso) pintar(map, `${src}-linea`, 'line-color', base);
-          pintar(map, `${src}-linea`, 'line-opacity', op * opBase);
+          if (liso) pintar(map, `${src}-linea`, 'line-color', porPieza ? colorLineasPorPieza(e, c.campos.color!, base) : base);
+          if (porPieza && map.getLayer(`${src}-linea`)) {
+            const orden = (resaltada ? ['case', resaltada, 1, 0] : 0) as ExpressionSpecification | number;
+            if (JSON.stringify(map.getLayoutProperty(`${src}-linea`, 'line-sort-key') ?? 0) !== JSON.stringify(orden)) map.setLayoutProperty(`${src}-linea`, 'line-sort-key', orden);
+          }
+          // Cable resaltado: el resto se apaga a un 18 % (se sigue leyendo la red, pero manda el elegido).
+          pintar(map, `${src}-linea`, 'line-opacity', resaltada ? ['case', resaltada, op * prog, op * prog * 0.18] : op * opBase * (porPieza ? prog : 1));
           for (const l of ['brillo', 'rev-brillo', 'rev', 'chispa']) ver(map, `${src}-${l}`, false);
           if (fijados.get(`${e.id}|rev`) !== 'vacia') (map.getSource(`${src}-rev`) as GeoJSONSource | undefined)?.setData(VACIA);
           fijados.set(`${e.id}|rev`, 'vacia');

@@ -32,6 +32,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 const ICONOS: Record<Coleccion['icono'], string> = {
   tren: '<path d="M7 3 4 21M17 3l3 18M6 7h12M5.4 12h13.2M4.7 17h14.6"/>',
   red: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6.3 17 6.8M6.2 7.7l4.8 8.6M17.8 8.8 13 16.3"/>',
+  cable: '<path d="M2 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3 2-1 2-1"/><circle cx="3" cy="8" r="1.6"/><circle cx="21" cy="10" r="1.6"/><path d="M2 17h20" opacity=".5"/>',
   barco: '<path d="M3 14h18l-3 5H6zM12 4v10M12 5l6 7h-6"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1" opacity=".6"/>',
 };
 const icono = (col: Coleccion) => {
@@ -77,7 +78,8 @@ export const aplicarPedido = async (ped: Pedido, ctx: CtxCapasDatos, idioma: Idi
   const t = ctx.tiempo();
   for (const c of capas) {
     if (enPieza(p, c.id)) continue;
-    const extra: Partial<ElemCapa> = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}} : {};
+    const extra: Partial<ElemCapa> = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}}
+      : structuredClone((col.extra?.[c.id] ?? {}) as Partial<ElemCapa>);
     ctx.añadir(c, {desde: Math.min(ctx.ajustarFps(t), -0.05), revela: 0, fundido: 0, nombre: p.opciones.idioma === 'en' ? c.nombre_en ?? c.nombre : c.nombre, ...extra});
   }
   if (col.campo) {
@@ -88,7 +90,7 @@ export const aplicarPedido = async (ped: Pedido, ctx: CtxCapasDatos, idioma: Idi
     ped.anio = a0;
     if (ped.fin != null) ped.fin = dentro(ped.fin);
   }
-  if (col.id === 'ferrocarriles') ctx.sinCiudades();
+  if (col.id === 'ferrocarriles' || col.id === 'cables-submarinos') ctx.sinCiudades();
   refrescar();
   return capas.length;
 };
@@ -181,10 +183,14 @@ function tarjeta(col: Coleccion, ctx: CtxCapasDatos, en: boolean) {
     await aplicarPedido({accion: activa ? 'quitar' : 'anadir', coleccion: col.id}, ctx, en ? 'en' : 'es');
   });
   art.append(el('div', {className: 'cd-fila'}, icono(col), titulo, boton));
+  // Licencia no comercial (cables de TeleGeography): dicho en la tarjeta, añadida o no.
+  const nc = col.noComercial ? el('p', {className: 'cd-nota cd-nc', textContent: en ? col.noComercial.en : col.noComercial.es}) : null;
   if (!activa) {
     art.append(el('p', {className: 'cd-resumen', textContent: en ? col.resumen.en : col.resumen.es}));
+    if (nc) art.append(nc);
     return art;
   }
+  if (nc) art.append(nc);
   if (col.campo) art.append(controlAnio(col, ctx, en));
   art.append(leyenda(col, en));
   if (activas < total) art.append(el('p', {className: 'cd-nota', textContent: en ? `${activas} of ${total} layers in the piece.` : `${activas} de ${total} capas en la pieza.`}));

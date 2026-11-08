@@ -42,6 +42,7 @@ import {alLlegarEpocas, anioConDatos, ANIOS_EPOCA, precargarEpocas, textoAnio} f
 import {NOMBRE_CURVA, NOMBRE_ORDEN, NOMBRE_PRESET, normalizarAnim, PRESETS_ANIM, type AnimCapa, type CurvaAnim, type OrdenAnim, type PresetAnim} from './anim-capas';
 import {anioGrupoEn, GRUPO_FERRO, GRUPOS_ANIO, TINTA_FERRO, type GrupoAnio} from './tematicas';
 import {fuenteDeCapasEn, leyendaDe} from './tematicas';
+import {REGIONES_CABLES} from './cables-submarinos';
 import {alLlegarDatos, capaEnPantalla, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
 import {iniciarFluidez} from './fluidez';
@@ -1674,6 +1675,28 @@ function controlesCapa(e: ElemCapa): HTMLElement[] {
     ),
     cNum('Solo las N mayores (0 = todas)', e.filtro?.maximo ?? 0, (n) => (filtro().maximo = n > 0 ? Math.round(n) : undefined), {min: 0, paso: 1}),
   ];
+  // Cables submarinos (TeleGeography): color por cable / año / propietario, año de servicio, amarre y cable resaltado.
+  if (c?.grupo === 'cables-submarinos') {
+    controles.push(el('p', {className: 'ayuda', textContent: '© TeleGeography — submarinecablemap.com · CC BY-NC-SA 3.0 · Uso no comercial'}));
+    if (forma === 'lineas') {
+      controles.push(cSelect<string>('Color por', est.colorPor ?? 'cable', [['cable', 'Color de cada cable'], ['anio', 'Año de entrada en servicio'],
+        ['propietario', 'Propietario']], (v) => {
+        est.colorPor = v as typeof est.colorPor;
+        e.color = '';
+        queueMicrotask(renderInspector);
+      }));
+    }
+    controles.push(fila(
+      cNum('En servicio hasta (año, 0 = todos)', e.filtro?.hasta ?? 0, (n) => (filtro().hasta = n >= 1989 ? Math.round(n) : undefined), {min: 0, max: 2030, paso: 1}),
+      cTexto('Amarre: países (ISO-3) o regiones', (e.filtro?.amarres ?? []).join(', '), (s) => (filtro().amarres = lista(s).length ? lista(s) : undefined))));
+    const regiones = el('p', {className: 'ayuda', textContent: enIngles() ? `Regions: ${REGIONES_CABLES.map((r) => r.en).join(', ')}`
+      : `Regiones: ${REGIONES_CABLES.map((r) => r.es).join(', ')}`});
+    regiones.setAttribute('data-no-traducir', '');
+    controles.push(regiones);
+    if (forma === 'lineas') {
+      controles.push(cTexto('Resaltar cables (nombres, separados por comas)', (est.resaltar ?? []).join(', '), (s) => (est.resaltar = lista(s).length ? lista(s) : undefined)));
+    }
+  }
   if (forma === 'lineas' || forma === 'flujos') {
     controles.push(fila(cNum('Grosor', est.grosor ?? (forma === 'flujos' ? 3.6 : 3.4), (n) => (est.grosor = Math.max(0.3, n)), {min: 0.3, max: 20, paso: 0.1}),
       cNum('Ritmo (s)', est.ritmo ?? (forma === 'flujos' ? 1.4 : 2.2), (n) => (est.ritmo = Math.max(0.3, n)), {min: 0.3, paso: 0.1})));

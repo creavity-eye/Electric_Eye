@@ -116,6 +116,9 @@ const pasos = [
   ['Ferrocarriles 1800–2000: datos, año y ES/EN', 'node', ['scripts/prueba-ferro-1800-2000.mjs', String(PUERTO_BASE + 14)]],
   // Internet 1850–2026 (mismo patrón): telégrafo, ARPANET y fibra con año común, retiradas (`fin`), huecos y ES/EN.
   ['Internet 1850–2026: datos, año y ES/EN', 'node', ['scripts/prueba-internet-1850-2026.mjs', String(PUERTO_BASE + 28)]],
+  // Cables submarinos (TeleGeography, CC BY-NC-SA 3.0, uso no comercial aprobado el 08-11-2026): datos, licencia y atribución,
+  // filtros por año y amarre, color por cable/año/propietario, resaltado, MCP cables_submarinos, panel y render ES/EN.
+  ['Cables submarinos: datos, licencia, filtros, MCP y ES/EN', 'node', ['scripts/prueba-cables-submarinos.mjs', String(PUERTO_BASE + 27)]],
   // «Capas de datos» (barra izquierda): pedidos del chat ES/EN, MCP anadir_capas_de_datos y, con clics reales, buscar
   // «railways» → «+ Add» → 12 capas en 1900 con leyenda, sección visible sin desplazar a 1280/1440/1920, «Untitled» en
   // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
@@ -154,11 +157,14 @@ const pasos = [
     const excepcionOk = /uso decidido por el usuario el 17-10-2026.*deepstatemap\\.live\\/license-en\\.html/;
     let n = 0;
     const canadaOk = /UCCFVQ.*uso aprobado por el usuario el 31-10-2026|uso aprobado por el usuario el 31-10-2026.*UCCFVQ/;
+    // Tercera excepción: cables submarinos de TeleGeography (CC BY-NC-SA 3.0), pedidos expresamente por el usuario el 08-11-2026.
+    const teleOk = /TeleGeography.*uso aprobado por el usuario el 08-11-2026/;
+    const teleCat = (c) => /^cables-tg/.test(c.id) && /aprobado expresamente por el usuario el 08-11-2026/.test(c.licencia) && /no comercial/i.test(c.licencia);
     for (const f of ['public/data/tematicas/catalogo.json', 'public/ATRIBUCIONES.md']) {
       let txt = readFileSync(${JSON.stringify(raiz)} + '/' + f, 'utf8');
       // La capa ferro-canada (excepción aprobada) se quita del catálogo antes de buscar; en ATRIBUCIONES vale su línea documentada.
-      if (f.endsWith('.json')) txt = JSON.stringify(JSON.parse(txt).filter((c) => c.id !== 'ferro-canada'), null, 2);
-      else txt = txt.split('\\n').filter((l) => !canadaOk.test(l)).join('\\n');
+      if (f.endsWith('.json')) txt = JSON.stringify(JSON.parse(txt).filter((c) => c.id !== 'ferro-canada' && !teleCat(c)), null, 2);
+      else txt = txt.split('\\n').filter((l) => !canadaOk.test(l) && !teleOk.test(l)).join('\\n');
       txt.split('\\n').forEach((l, i) => { if (listaBlanca.test(l) && !excepcionOk.test(l)) { n++; console.log(f + ':' + (i + 1) + ' DeepStateMap sin la excepción documentada → ' + l.slice(0, 140)); } const m = l.match(malas); if (m) { n++; console.log(f + ':' + (i + 1) + ' «' + m[0] + '» → ' + l.slice(0, 140)); } });
     }
     console.log(n ? n + ' líneas con licencias NC/ND, «sin licencia» o fuentes restringidas' : 'licencias libres');

@@ -855,5 +855,45 @@
     "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
     "notas": "15 rótulos breves: el año de los cables y nodos clave, sobre su trazado. Aparecen con su cable.",
     "notas_en": "15 short labels: the year of key cables and nodes, on their route. They appear with their cable."
+  },
+  {
+    "id": "cables-tg",
+    "nombre": "Cables submarinos (TeleGeography)",
+    "nombre_en": "Submarine cables (TeleGeography)",
+    "tipo": "lineas",
+    "archivo": "datos/cables-submarinos/cables.geojson",
+    "campos": {
+      "nombre": "nombre",
+      "anio": "anio",
+      "color": "color"
+    },
+    "grupo": "cables-submarinos",
+    "fuente": "TeleGeography, Submarine Cable Map (submarinecablemap.com)",
+    "fuente_en": "TeleGeography, Submarine Cable Map (submarinecablemap.com)",
+    "licencia": "CC BY-NC-SA 3.0 (© TeleGeography; uso NO comercial, aprobado expresamente por el usuario el 08-11-2026)",
+    "licencia_en": "CC BY-NC-SA 3.0 (© TeleGeography; NON-commercial use only, expressly approved by the user on 08-11-2026)",
+    "url": "https://www.submarinecablemap.com/",
+    "notas": "712 trazados (694 sistemas) en servicio o planificados; los retirados no figuran. Propiedades: nombre, color (el de TeleGeography), anio (entrada en servicio, 1989–2030), planificado, km, propietarios, proveedores, paises (ISO-3), regiones. Filtros: filtro.hasta (año), filtro.amarres (países ISO-3 o regiones: europa, america-norte, caribe, america-sur, africa, oriente-medio, asia, oceania); estilo.colorPor (cable, anio, propietario) y estilo.resaltar (nombres o id). Trazados esquemáticos de TeleGeography. Uso NO comercial. Crédito: «© TeleGeography — submarinecablemap.com (CC BY-NC-SA 3.0)».",
+    "notas_en": "712 routes (694 systems) in service or planned; retired cables are not included. Each cable carries its name, TeleGeography colour, year ready for service (1989–2030), planned flag, length, owners, suppliers, landing countries (ISO-3) and regions. Filters: year in service, landing countries or regions (Europe, North America, Caribbean and Central America, South America, Africa, Middle East, Asia, Oceania); colour by cable, year or owner; highlight cables by name. Schematic TeleGeography routes. NON-commercial use only. Credit: «© TeleGeography — submarinecablemap.com (CC BY-NC-SA 3.0)»."
+  },
+  {
+    "id": "cables-tg-amarres",
+    "nombre": "Puntos de amarre de cables (TeleGeography)",
+    "nombre_en": "Cable landing points (TeleGeography)",
+    "tipo": "puntos",
+    "archivo": "datos/cables-submarinos/amarres.geojson",
+    "campos": {
+      "nombre": "nombre",
+      "valor": "cables",
+      "anio": "anio"
+    },
+    "grupo": "cables-submarinos",
+    "fuente": "TeleGeography, Submarine Cable Map (submarinecablemap.com)",
+    "fuente_en": "TeleGeography, Submarine Cable Map (submarinecablemap.com)",
+    "licencia": "CC BY-NC-SA 3.0 (© TeleGeography; uso NO comercial, aprobado expresamente por el usuario el 08-11-2026)",
+    "licencia_en": "CC BY-NC-SA 3.0 (© TeleGeography; NON-commercial use only, expressly approved by the user on 08-11-2026)",
+    "url": "https://www.submarinecablemap.com/",
+    "notas": "1899 puntos de amarre con al menos un cable. Propiedades: nombre (ciudad), pais (ISO-3), cables (nº de cables que amarran), anio (año del primer cable en servicio). Mismos filtros que la capa de cables. Uso NO comercial. Crédito: «© TeleGeography — submarinecablemap.com (CC BY-NC-SA 3.0)».",
+    "notas_en": "1,899 landing points with at least one cable: town, country (ISO-3), number of cables landing and year of the first cable in service. Same filters as the cable layer. NON-commercial use only. Credit: «© TeleGeography — submarinecablemap.com (CC BY-NC-SA 3.0)»."
   }
 ]
