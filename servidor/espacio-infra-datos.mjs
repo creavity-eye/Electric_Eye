@@ -221,8 +221,8 @@ const B = '#ECEEEF', N = '#22252A', G = '#9EA3A8', NAR = '#C9783A', CR = '#E6E1D
 export const COHETES = [
   // ── Estados Unidos ──
   {clave: 'falcon-9', es: 'Falcon 9 Block 5', en: 'Falcon 9 Block 5', pais: 'USA', estado: 'servicio', epocas: ['actual'], fabricante: 'SpaceX', primerVuelo: 2010,
-    alto: 70, diametro: 3.7, fuentes: [FUENTE_WIKIDATA, LL2(70, 3.65)], modelo: true,
-    forma: {tramos: [[37, 3.7, B], [5, 3.7, N], [13.8, 3.7, B]], ojiva: [13.2, 5.2, B], patas: true, rejillas: true}},
+    alto: 70, diametro: 3.66, fuentes: [FUENTE_WIKIDATA, LL2(70, 3.65), {es: 'SpaceX: 3,7 m de diámetro; cofia de 5,2 m', en: 'SpaceX: 3.7 m diameter; 5.2 m fairing'}], modelo: true,
+    forma: {tramos: [[37, 3.66, B], [5, 3.66, N], [13.8, 3.66, B]], ojiva: [13.2, 5.2, B], patas: true, rejillas: true}},
   {clave: 'falcon-heavy', es: 'Falcon Heavy', en: 'Falcon Heavy', pais: 'USA', estado: 'servicio', epocas: ['actual'], fabricante: 'SpaceX', primerVuelo: 2018,
     alto: 70, diametro: 3.66, ancho: 12.2, fuentes: [FUENTE_WIKIDATA, LL2(70, 12.2, ' (ancho total)', ' (overall width)')], modelo: true,
     forma: {tramos: [[37, 3.66, B], [5, 3.66, N], [13.8, 3.66, B]], ojiva: [13.2, 5.2, B], acel: {n: 2, largo: 44.6, diam: 3.66, color: B, ojiva: 4.6, dist: 4.27}, rejillas: true}},

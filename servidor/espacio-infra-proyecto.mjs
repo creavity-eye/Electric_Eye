@@ -168,7 +168,9 @@ export const proyectoLanzamiento = (datos, puerto, pad, {cohete: pedido = null, 
         'torre-servicio', '#C4472F', 0, 6.9, r.rumbo));
   }
   const proyecto = {version: 1, nombre: `${nombreCohete} · ${L(padCorto(pad))}`, ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30,
-    duracion: dur, estilo: 'atlas', opciones: opciones(idioma), ...(vertical ? {zonaSegura: 'estandar'} : {}), fuente, camara, elementos,
+    // Satélite (Sentinel-2 sin nubes): a zoom de plataforma el atlas sale beis en todas partes; la imagen real enseña la
+    // selva de Kurú, el matorral de Florida o la estepa de Baikonur tal como son.
+    duracion: dur, estilo: 'satelite', opciones: opciones(idioma), ...(vertical ? {zonaSegura: 'estandar'} : {}), fuente, camara, elementos,
     infraestructura: {puerto: puerto.id, plataforma: pad.id, cohete: cohete.clave}};
   const sg = {seguir: 'starship', inclinacion: 45};
   if (vertical) {

@@ -73,6 +73,18 @@ try {
     if ((await pag.$$eval('#cosmodromos .ei-kpi', (x) => x.length)) !== 4) mal(`${idioma}: faltan indicadores`);
     if ((await pag.$$eval('#cosmodromos .ei-punto', (x) => x.length)) !== datos.puertos.length) mal(`${idioma}: el mapa no tiene un punto por puerto`);
     if ((await pag.$$eval('#cosmodromos .ei-tabla tbody tr[data-cohete]', (x) => x.length)) < 50) mal(`${idioma}: la tabla de cohetes está corta`);
+    // Mapa de atlas: rótulos que no se pisan, grupos con número y enlace con la lista al pasar el ratón.
+    const mapa = async (cuando, nombres) => {
+      await pag.waitForTimeout(250);
+      const r = await pag.$$eval('#cosmodromos .ei-rotulo', (x) => x.map((t) => { const b = t.getBoundingClientRect(); return {t: t.textContent, b: [b.left, b.top, b.right, b.bottom]}; }));
+      if (r.length < 6) mal(`${idioma} ${cuando}: solo ${r.length} rótulos en el mapa`);
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const [a, b] = [r[i].b, r[j].b];
+        if (a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1) mal(`${idioma} ${cuando}: «${r[i].t}» pisa «${r[j].t}»`);
+      }
+      for (const n of nombres) if (!r.some((x) => x.t.includes(n))) mal(`${idioma} ${cuando}: falta el rótulo «${n}»`);
+    };
+    await mapa('actual', ['Vandenberg', 'Jiuquan', idioma === 'en' ? 'Kourou' : 'Kurú', 'Baikonur']);
     await comprobarIdioma(pag, idioma, '16:9');
     await pag.screenshot({path: `${DIR}/panel-16x9-${idioma}.png`});
     // Buscar
@@ -93,6 +105,17 @@ try {
     await pag.waitForTimeout(300);
     const gf = await pag.$$eval('#cosmodromos .ei-fila', (x) => x.length);
     if (gf !== datos.guerraFria.length) mal(`${idioma}: la Guerra Fría muestra ${gf} sitios, no ${datos.guerraFria.length}`);
+    await mapa('Guerra Fría', ['Baikonur', 'Plesetsk', 'Kapustin Yar', idioma === 'en' ? 'Cape Canaveral' : 'Cabo Cañaveral', 'Vandenberg', 'White Sands']);
+    if (!(await pag.$$eval('#cosmodromos .ei-grupo-mapa', (x) => x.length))) mal(`${idioma}: la Guerra Fría no agrupa los sitios amontonados`);
+    if ((await pag.$$eval('#cosmodromos .ei-tipo', (x) => x.length)) < 5) mal(`${idioma}: la leyenda de la Guerra Fría no va por tipo`);
+    await pag.hover('#cosmodromos .ei-fila[data-id="gf-plesetsk"]');
+    if (!(await pag.$('#cosmodromos .ei-punto.hover[data-id="gf-plesetsk"], #cosmodromos .ei-grupo-mapa.hover'))) mal(`${idioma}: pasar por la fila no resalta el sitio en el mapa`);
+    await pag.mouse.move(5, 5);
+    await pag.screenshot({path: `${DIR}/guerra-fria-mapa-16x9-${idioma}.png`});
+    await pag.click('#cosmodromos .ei-grupo-mapa');
+    await pag.waitForTimeout(300);
+    if (!(await pag.$('#cosmodromos .ei-ver-todo'))) mal(`${idioma}: un clic en un grupo no acerca el mapa`);
+    await pag.click('#cosmodromos .ei-ver-todo');
     await pag.click('#cosmodromos .ei-fila[data-id="gf-lc-39a"]');
     await pag.waitForTimeout(300);
     if (!(await pag.$eval('#ei-det-t', (h) => h.textContent)).includes('39A')) mal(`${idioma}: el detalle de LC-39A no sale`);

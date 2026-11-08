@@ -3934,7 +3934,7 @@
    "fabricante": "SpaceX",
    "primerVuelo": 2010,
    "alto": 70,
-   "diametro": 3.7,
+   "diametro": 3.66,
    "fuentes": [
     {
      "es": "Wikidata (CC0)",
@@ -3943,6 +3943,10 @@
     {
      "es": "LL2: 70 m × 3,65 m",
      "en": "LL2: 70 m × 3.65 m"
+    },
+    {
+     "es": "SpaceX: 3,7 m de diámetro; cofia de 5,2 m",
+     "en": "SpaceX: 3.7 m diameter; 5.2 m fairing"
     }
    ],
    "modelo": true,

@@ -224,12 +224,12 @@ const normalizar = (g: THREE.Group, tam: number) => {
 
 /** Grupo del catálogo («Espacio: cohetes y plataformas»): piezas separables con su ficha y su fuente. */
 export const PIEZAS_INFRA = (): Record<string, {nombre: string; nombre_en: string; crear: () => THREE.Group; metros: [number, number, number];
-  origen?: string; fuente: string; fuente_en: string; sinonimos: string[]; periodo?: [number, number]}> => {
+  origen?: string; diametro?: number; fuente: string; fuente_en: string; sinonimos: string[]; periodo?: [number, number]}> => {
   const out: ReturnType<typeof PIEZAS_INFRA> = {};
   for (const c of COHETES_CON_FORMA) {
     const metros = metrosCohete(c);
     out[`cohete-${c.clave}`] = {
-      nombre: c.es.includes('(') ? c.es : `${c.es} (cohete)`, nombre_en: c.en.includes('(') ? c.en : `${c.en} (rocket)`, metros, origen: c.pais === 'SUN' ? 'RUS' : c.pais === 'EUR' ? 'FRA' : c.pais,
+      nombre: c.es.includes('(') ? c.es : `${c.es} (cohete)`, nombre_en: c.en.includes('(') ? c.en : `${c.en} (rocket)`, metros, diametro: c.diametro!, origen: c.pais === 'SUN' ? 'RUS' : c.pais === 'EUR' ? 'FRA' : c.pais,
       crear: () => normalizar(construirCohete(c), Math.max(...metros)),
       fuente: c.fuentes.map((f) => f.es).join('; '), fuente_en: c.fuentes.map((f) => f.en).join('; '),
       sinonimos: [c.es, c.en, c.clave, c.clave.replace(/-/g, ' ')],

@@ -20843,8 +20843,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 5,2 × 5,2 × 70 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 5.2 × 5.2 × 70 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 3,66 m de diámetro y 70 m de alto (5,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 3.66 m in diameter and 70 m tall (5.2 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20854,6 +20854,7 @@
     5.2,
     70
    ],
+   "diametro": 3.66,
    "tam": 1.16,
    "vuela": false,
    "naval": false,
@@ -20873,8 +20874,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 12,2 × 5,2 × 70 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 12.2 × 5.2 × 70 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 3,66 m de diámetro y 70 m de alto (12,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 3.66 m in diameter and 70 m tall (12.2 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20884,6 +20885,7 @@
     5.2,
     70
    ],
+   "diametro": 3.66,
    "tam": 1.16,
    "vuela": false,
    "naval": false,
@@ -20903,8 +20905,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 8,7 × 5,4 × 61,6 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 8.7 × 5.4 × 61.6 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 5,4 m de diámetro y 61,6 m de alto (8,7 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 5.4 m in diameter and 61.6 m tall (8.7 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20914,6 +20916,7 @@
     5.42,
     61.6
    ],
+   "diametro": 5.4,
    "tam": 1.12,
    "vuela": false,
    "naval": false,
@@ -20932,8 +20935,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 7 × 7 × 98 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 7 × 7 × 98 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 7 m de diámetro y 98 m de alto (7 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 7 m in diameter and 98 m tall (7 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20943,6 +20946,7 @@
     7.03,
     98
    ],
+   "diametro": 7,
    "tam": 1.29,
    "vuela": false,
    "naval": false,
@@ -20962,8 +20966,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 16,9 × 8,4 × 98 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 16.9 × 8.4 × 98 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 8,4 m de diámetro y 98 m de alto (16,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 8.4 m in diameter and 98 m tall (16.9 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20973,6 +20977,7 @@
     8.43,
     98
    ],
+   "diametro": 8.4,
    "tam": 1.29,
    "vuela": false,
    "naval": false,
@@ -20992,8 +20997,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,2 × 1,2 × 18 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.2 × 1.2 × 18 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,2 m de diámetro y 18 m de alto (1,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.2 m in diameter and 18 m tall (1.2 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -21003,6 +21008,7 @@
     1.2,
     18
    ],
+   "diametro": 1.2,
    "tam": 0.78,
    "vuela": false,
    "naval": false,
@@ -21021,8 +21027,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 2 × 2 × 29,5 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 2 × 2 × 29.5 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,8 m de diámetro y 29,5 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.8 m in diameter and 29.5 m tall (2 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -21032,6 +21038,7 @@
     2,
     29.48
    ],
+   "diametro": 1.8,
    "tam": 0.9,
    "vuela": false,
    "naval": false,
@@ -21051,8 +21058,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 9,4 × 9,4 × 57 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from China; 9.4 × 9.4 × 57 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 5 m de diámetro y 57 m de alto (9,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 5 m in diameter and 57 m tall (9.4 m at its widest).",
    "origen": "CHN",
    "paises": [
     "CHN"
@@ -21062,6 +21069,7 @@
     9.36,
     57
    ],
+   "diametro": 5,
    "tam": 1.1,
    "vuela": false,
    "naval": false,
@@ -21082,8 +21090,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 8,1 × 4,2 × 50,3 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from China; 8.1 × 4.2 × 50.3 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 3,35 m de diámetro y 50,3 m de alto (8,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 3.35 m in diameter and 50.3 m tall (8.1 m at its widest).",
    "origen": "CHN",
    "paises": [
     "CHN"
@@ -21093,6 +21101,7 @@
     4.2,
     50.34
    ],
+   "diametro": 3.35,
    "tam": 1.06,
    "vuela": false,
    "naval": false,
@@ -21113,8 +21122,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 3,4 × 3,4 × 49,5 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from China; 3.4 × 3.4 × 49.5 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 3,35 m de diámetro y 49,5 m de alto (3,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 3.35 m in diameter and 49.5 m tall (3.4 m at its widest).",
    "origen": "CHN",
    "paises": [
     "CHN"
@@ -21124,6 +21133,7 @@
     3.36,
     49.5
    ],
+   "diametro": 3.35,
    "tam": 1.05,
    "vuela": false,
    "naval": false,
@@ -21143,8 +21153,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 5,2 × 5,2 × 76,6 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from China; 5.2 × 5.2 × 76.6 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 4,5 m de diámetro y 76,6 m de alto (5,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 4.5 m in diameter and 76.6 m tall (5.2 m at its widest).",
    "origen": "CHN",
    "paises": [
     "CHN"
@@ -21154,6 +21164,7 @@
     5.2,
     76.6
    ],
+   "diametro": 4.5,
    "tam": 1.2,
    "vuela": false,
    "naval": false,
@@ -21173,8 +21184,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 6,6 × 6,6 × 46,3 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 6.6 × 6.6 × 46.3 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 2,95 m de diámetro y 46,3 m de alto (6,6 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 2.95 m in diameter and 46.3 m tall (6.6 m at its widest).",
    "origen": "RUS",
    "paises": [
     "RUS"
@@ -21184,6 +21195,7 @@
     6.57,
     46.3
    ],
+   "diametro": 2.95,
    "tam": 1.03,
    "vuela": false,
    "naval": false,
@@ -21203,8 +21215,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 7,4 × 7,4 × 53 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 7.4 × 7.4 × 53 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 7,4 m de diámetro y 53 m de alto (7,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 7.4 m in diameter and 53 m tall (7.4 m at its widest).",
    "origen": "RUS",
    "paises": [
     "RUS"
@@ -21214,6 +21226,7 @@
     7.4,
     53
    ],
+   "diametro": 7.4,
    "tam": 1.07,
    "vuela": false,
    "naval": false,
@@ -21234,8 +21247,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Corea del Sur; 3,5 × 3,5 × 47,2 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from South Korea; 3.5 × 3.5 × 47.2 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Corea del Sur; 3,5 m de diámetro y 47,2 m de alto (3,5 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from South Korea; 3.5 m in diameter and 47.2 m tall (3.5 m at its widest).",
    "origen": "KOR",
    "paises": [
     "KOR"
@@ -21245,6 +21258,7 @@
     3.51,
     47.2
    ],
+   "diametro": 3.5,
    "tam": 1.04,
    "vuela": false,
    "naval": false,
@@ -21263,8 +21277,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 12,2 × 5,4 × 63 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from France; 12.2 × 5.4 × 63 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 5,4 m de diámetro y 63 m de alto (12,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 5.4 m in diameter and 63 m tall (12.2 m at its widest).",
    "origen": "FRA",
    "paises": [
     "FRA"
@@ -21274,6 +21288,7 @@
     5.42,
     63
    ],
+   "diametro": 5.4,
    "tam": 1.13,
    "vuela": false,
    "naval": false,
@@ -21293,8 +21308,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 3,4 × 3,4 × 34,8 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from France; 3.4 × 3.4 × 34.8 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 3,4 m de diámetro y 34,8 m de alto (3,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 3.4 m in diameter and 34.8 m tall (3.4 m at its widest).",
    "origen": "FRA",
    "paises": [
     "FRA"
@@ -21304,6 +21319,7 @@
     3.41,
     34.8
    ],
+   "diametro": 3.4,
    "tam": 0.94,
    "vuela": false,
    "naval": false,
@@ -21323,8 +21339,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 2 × 2 × 28 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from France; 2 × 2 × 28 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 2 m de diámetro y 28 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 2 m in diameter and 28 m tall (2 m at its widest).",
    "origen": "FRA",
    "paises": [
     "FRA"
@@ -21334,6 +21350,7 @@
     2.01,
     28
    ],
+   "diametro": 2,
    "tam": 0.88,
    "vuela": false,
    "naval": false,
@@ -21352,8 +21369,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 4,9 × 4,4 × 44 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from India; 4.9 × 4.4 × 44 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 2,8 m de diámetro y 44 m de alto (4,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from India; 2.8 m in diameter and 44 m tall (4.9 m at its widest).",
    "origen": "IND",
    "paises": [
     "IND"
@@ -21363,6 +21380,7 @@
     4.38,
     44
    ],
+   "diametro": 2.8,
    "tam": 1.01,
    "vuela": false,
    "naval": false,
@@ -21381,8 +21399,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 10,9 × 5 × 43,5 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from India; 10.9 × 5 × 43.5 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 4 m de diámetro y 43,5 m de alto (10,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from India; 4 m in diameter and 43.5 m tall (10.9 m at its widest).",
    "origen": "IND",
    "paises": [
     "IND"
@@ -21392,6 +21410,7 @@
     5,
     43.5
    ],
+   "diametro": 4,
    "tam": 1.01,
    "vuela": false,
    "naval": false,
@@ -21410,8 +21429,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Australia; 2 × 2 × 25 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from Australia; 2 × 2 × 25 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Australia; 2 m de diámetro y 25 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Australia; 2 m in diameter and 25 m tall (2 m at its widest).",
    "origen": "AUS",
    "paises": [
     "AUS"
@@ -21421,6 +21440,7 @@
     2.01,
     25
    ],
+   "diametro": 2,
    "tam": 0.86,
    "vuela": false,
    "naval": false,
@@ -21439,8 +21459,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 17,1 × 17,1 × 105 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 17.1 × 17.1 × 105 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 17 m de diámetro y 105 m de alto (17,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 17 m in diameter and 105 m tall (17.1 m at its widest).",
    "origen": "RUS",
    "paises": [
     "RUS"
@@ -21450,6 +21470,7 @@
     17.05,
     105
    ],
+   "diametro": 17,
    "tam": 1.32,
    "vuela": false,
    "naval": false,
@@ -21469,8 +21490,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,9 × 1,9 × 25,4 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.9 × 1.9 × 25.4 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,78 m de diámetro y 25,4 m de alto (1,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.78 m in diameter and 25.4 m tall (1.9 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -21480,6 +21501,7 @@
     1.89,
     25.41
    ],
+   "diametro": 1.78,
    "tam": 0.86,
    "vuela": false,
    "naval": false,
@@ -21499,8 +21521,8 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 10,1 × 10,1 × 110,6 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 10.1 × 10.1 × 110.6 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 10,1 m de diámetro y 110,6 m de alto (10,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 10.1 m in diameter and 110.6 m tall (10.1 m at its widest).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -21510,6 +21532,7 @@
     10.14,
     110.6
    ],
+   "diametro": 10.1,
    "tam": 1.34,
    "vuela": false,
    "naval": false,

@@ -76,7 +76,7 @@ const TIPOS: Record<string, [string, string]> = {
 };
 
 type DatosPieza = {clave: string; nombre: string; nombre_en?: string; grupo_en?: string; familia: string; tipo: string; grupo: string; origen?: string; paises: string[];
-  metros?: [number, number, number]; ciudad?: string; generica?: boolean; bando?: boolean; epoca?: string; pintura: boolean};
+  metros?: [number, number, number]; diametro?: number; ciudad?: string; generica?: boolean; bando?: boolean; epoca?: string; pintura: boolean};
 
 const num = (x: number, en: boolean) => {
   const s = String(+x.toFixed(x > 0 && x < 1 ? 2 : 1));
@@ -102,7 +102,9 @@ export function describirPieza3d(p: DatosPieza, en: boolean): string {
     partes.push(en ? `${ten}${pais ? ` from ${pais[1]}` : ''}` : `${tes}${pais ? ` de ${pais[0]}` : ''}`);
     const usan = p.paises.length;
     if (usan > 1) partes.push(en ? `in service with ${usan} countries` : `en servicio en ${usan} países`);
-    if (p.metros) partes.push(en ? `${p.metros.map((m) => num(m, en)).join(' × ')} m (length × width × height)`
+    if (p.metros && p.diametro) partes.push(en ? `${String(+p.diametro.toFixed(2))} m in diameter and ${num(p.metros[2], en)} m tall (${num(p.metros[0], en)} m at its widest)`
+      : `${String(+p.diametro.toFixed(2)).replace(".", ",")} m de diámetro y ${num(p.metros[2], en)} m de alto (${num(p.metros[0], en)} m en su parte más ancha)`);
+    else if (p.metros) partes.push(en ? `${p.metros.map((m) => num(m, en)).join(' × ')} m (length × width × height)`
       : `${p.metros.map((m) => num(m, en)).join(' × ')} m (largo × ancho × alto)`);
     if (p.pintura) partes.push(en ? 'paint changes with the country' : 'la pintura cambia con el país');
     else if (p.generica || p.bando) partes.push(en ? 'takes the colour of its side' : 'toma el color del bando');
