@@ -229,31 +229,44 @@ const casco = (clave: string, o: OpcionesCasco) => {
     // Escarcha: banda blanca mate de borde irregular, con chorreones verticales.
     // Escarcha OPACA: capa blanca mate (sin metal) sobre el acero en cada depósito lleno, con el nivel del líquido
     // marcado arriba por un borde casi recto y algo de chorreón abajo; nunca deja ver el brillo del metal debajo.
+    // Escarcha: ruido fractal de baja frecuencia (manchas grandes blancas y gris azuladas, mate y opacas) con parches
+    // donde asoma el acero, borde del nivel irregular; los cordones de soldadura se repintan encima (como en las fotos
+    // de un Super Heavy cargado: blanco escarchado a parches, con los anillos marcados).
+    const ruido = (x: number, y: number, p: number) => {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const fx = x - xi;
+      const fy = y - yi;
+      const h = (i: number, j: number) => az(((i % p) + p) % p + j * 131, 31);
+      const sx = fx * fx * (3 - 2 * fx);
+      const sy = fy * fy * (3 - 2 * fy);
+      return (h(xi, yi) * (1 - sx) + h(xi + 1, yi) * sx) * (1 - sy) + (h(xi, yi + 1) * (1 - sx) + h(xi + 1, yi + 1) * sx) * sy;
+    };
+    // Periódico en x (cada octava da la vuelta en un número entero de celdas): sin costura.
+    const fbm = (x: number, y: number) => 0.55 * ruido(x / 64, y / 64, W / 64) + 0.3 * ruido(x / 32, y / 32, W / 32) + 0.15 * ruido(x / 16, y / 16, W / 16);
     for (const [a, b] of o.escarcha ?? []) {
-      // Columnas de 2 px: borde de arriba irregular (el nivel con escarcha que trepa a trozos), chorreones abajo, y
-      // vetas verticales de hielo blanco a gris azulado; rugosidad máxima y sin metal (nada de brillo especular).
-      for (let x = 0; x < W; x += 2) {
-        const arriba = fila(b) + Math.sin(x * 0.05) * 3 + az(x, 6) * 9 - (az(x >> 4, 15) < 0.2 ? az(x, 16) * 22 : 0);
-        const abajo = fila(a) - az(x, 7) * 18 + (az(x >> 3, 17) < 0.25 ? az(x, 18) * 40 : 0);
-        const veta = az(x >> 1, 8);
-        const v = Math.round(216 + veta * 28);
-        if (tipo === 'color') c.fillStyle = `rgb(${v - 8},${v},${Math.min(255, v + 12)})`;
-        else if (tipo === 'orm') c.fillStyle = 'rgb(255,255,0)';
-        else c.fillStyle = `rgb(${135 + Math.round(veta * 30)},${135 + Math.round(veta * 30)},${135 + Math.round(veta * 30)})`;
-        c.fillRect(x, arriba, 2, abajo - arriba);
+      const y0 = Math.floor(fila(b));
+      const y1 = Math.ceil(fila(a));
+      for (let y = y0 - 24; y < y1 + 24; y += 2) {
+        for (let x = 0; x < W; x += 2) {
+          const n = fbm(x, y);
+          const borde = (y - y0) / 24 + (n - 0.5) * 1.6; // entra a trozos por el nivel de arriba
+          const bajo = (y1 - y) / 24 + (n - 0.5) * 1.6;
+          if (borde < 0 || bajo < 0 || n < 0.3) continue; // acero a la vista
+          const k = Math.min(1, (n - 0.3) / 0.35);
+          if (tipo === 'color') {
+            const v = Math.round(178 + k * 70);
+            c.fillStyle = `rgb(${v - 10},${v - 2},${Math.min(255, v + 10)})`;
+          } else if (tipo === 'orm') c.fillStyle = 'rgb(255,255,0)';
+          else c.fillStyle = `rgb(${120 + Math.round(k * 40)},${120 + Math.round(k * 40)},${120 + Math.round(k * 40)})`;
+          c.fillRect(x, y, 2, 2);
+        }
       }
-      if (tipo === 'color') {
-        // Manchas gris azuladas (hielo más fino donde asoma el acero) y bandas tenues sobre los refuerzos.
-        for (let k = 0; k < 220; k++) {
-          const x = az(k, 19) * W;
-          const y = fila(b) + az(k, 20) * (fila(a) - fila(b));
-          c.fillStyle = `rgba(${az(k, 21) < 0.5 ? '150,162,178' : '250,252,255'},${0.15 + az(k, 22) * 0.25})`;
-          c.fillRect(x, y, 2 + az(k, 23) * 6, 10 + az(k, 24) * 50);
-        }
-        for (let y = fila(b); y < fila(a); y += 9) {
-          c.fillStyle = `rgba(170,180,192,${0.1 + az(y, 14) * 0.12})`;
-          c.fillRect(0, y, W, 2);
-        }
+      if (tipo === 'color') for (let i = 0; i < o.anillos; i++) {
+        const yw = fila((i + 1) / o.anillos);
+        if (yw < y0 - 24 || yw > y1 + 24) continue;
+        c.fillStyle = 'rgba(120,128,138,0.7)';
+        c.fillRect(0, yw - 2, W, 4);
       }
     }
     // Hollín: pardo oscuro desde abajo, con chorreones que suben.
@@ -747,7 +760,6 @@ export const torreLanzamiento = () => {
   for (const dy of [-1.4, 1.4]) K.barra(g, K.std('#2A2C2E', 0.6, 0.2), V(9.5, dy, ALTO_MESA + 1), V(cx - L / 2, dy, 4), 0.45, 8);
   // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa: doble chapa perforada
   // por la que el sistema de agua («deluge») inyecta agua contra la llama; anillo de tubería y bocas alrededor.
-  K.cilindro(g, hormigon, 28, 28, 0.6, 0, 0, 0, 64);
   // Explanada de la plataforma (Starbase, plataforma 2 de los V3): losa cuadrada de hormigón de ~150 m con juntas,
   // trinchera de llamas que sale bajo la mesa hacia el lado contrario a la torre (−x) (muros de hormigón y fondo de acero
   // ennegrecido), caminos de servicio de asfalto y vallado perimetral de malla.
@@ -756,15 +768,38 @@ export const torreLanzamiento = () => {
   K.caja(g, K.std('#A9A398', 0.95), 150, 150, 0.3, 0, 0, 0.0);
   K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
     Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));
-  // Hormigón quemado alrededor de la mesa y hacia la trinchera: manchas oscuras superpuestas (una sola malla).
-  K.repetir(g, new THREE.CircleGeometry(1, 20), K.std('#7A7166', 1),
-    Array.from({length: 26}, (_, i) => {
-      const a = i * 2.4;
-      const r = 6 + (i % 7) * 4.5;
-      return [Math.cos(a) * r - (i % 3) * 6, Math.sin(a) * r * 0.8, 0.62 + i * 0.004, 0, 5 + (i % 5) * 2.4];
-    }));
-  K.caja(g, K.std('#151413', 0.9, 0.2), 50, 13, 0.4, -37, 0, 0.0);
-  for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 6, -37, sy * 7.6, 0);
+  // Hollín: gris negro difuminado en gradiente radial desde la mesa y una lengua hacia la trinchera, sin bordes.
+  const texHollin = lienzo('hollin-plataforma', 512, 512, (c, w, h) => {
+    const cx0 = w / 2;
+    const cy0 = h / 2;
+    const r = c.createRadialGradient(cx0, cy0, 0, cx0, cy0, w * 0.26);
+    r.addColorStop(0, 'rgba(20,19,18,1)');
+    r.addColorStop(0.35, 'rgba(30,29,28,0.85)');
+    r.addColorStop(0.7, 'rgba(45,43,41,0.4)');
+    r.addColorStop(1, 'rgba(50,48,46,0)');
+    c.fillStyle = r;
+    c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 40; k++) {
+      const x = cx0 - (k / 40) * w * 0.42;
+      const rr = w * (0.07 + 0.05 * (k / 40));
+      const g2 = c.createRadialGradient(x, cy0, 0, x, cy0, rr);
+      g2.addColorStop(0, `rgba(28,27,26,${0.5 * (1 - k / 48)})`);
+      g2.addColorStop(1, 'rgba(30,29,28,0)');
+      c.fillStyle = g2;
+      c.fillRect(x - rr, cy0 - rr, 2 * rr, 2 * rr);
+    }
+  });
+  const hollinMat = new THREE.MeshBasicMaterial({map: texHollin, transparent: true, depthWrite: false, polygonOffset: true,
+    polygonOffsetFactor: -2, polygonOffsetUnits: -4});
+  K.poner(g, new THREE.PlaneGeometry(150, 150), hollinMat, 0, 0, 0.7);
+  // Trinchera: fondo de acero ennegrecido en rampa (de 0,4 m bajo la mesa a 3 m en la boca), costillas
+  // transversales que dan escala y muros de 4 m: se ve el interior desde cualquier lado.
+  const rampa = K.caja(g, K.std('#2A2826', 0.9, 0.3), 52, 13, 0.5, -37, 0, 0.4);
+  rampa.rotation.y = Math.atan2(2.6, 52);
+  rampa.position.z = 1.7;
+  K.repetir(g, new THREE.BoxGeometry(0.5, 13, 0.35).translate(0, 0, 0.17), K.std('#4A4642', 0.85, 0.4),
+    Array.from({length: 10}, (_, i) => [-14 - i * 5, 0, 0.9 + (i * 5 + 3) * (2.6 / 52)]));
+  for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 4, -37, sy * 7.6, 0);
   K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
   K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
   const valla = K.std('#9A9EA2', 0.5, 0.6);
