@@ -20637,8 +20637,8 @@
    "tipo": "espacio",
    "grupo": "Espacio",
    "grupo_en": "Space",
-   "descripcion": "Pieza civil (espacio) de Estados Unidos; 9 × 9 × 71 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space) from the United States; 9 × 9 × 71 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio) de Estados Unidos; 9 × 9 × 72,3 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (space) from the United States; 9 × 9 × 72.3 m (length × width × height).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20646,7 +20646,7 @@
    "metros": [
     9,
     9,
-    71
+    72.3
    ],
    "tam": 1.2,
    "vuela": false,
@@ -20692,8 +20692,8 @@
    "tipo": "espacio",
    "grupo": "Espacio",
    "grupo_en": "Space",
-   "descripcion": "Pieza civil (espacio) de Estados Unidos; 9 × 9 × 123,1 m (largo × ancho × alto).",
-   "descripcion_en": "Civil piece (space) from the United States; 9 × 9 × 123.1 m (length × width × height).",
+   "descripcion": "Pieza civil (espacio) de Estados Unidos; 9 × 9 × 124,4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (space) from the United States; 9 × 9 × 124.4 m (length × width × height).",
    "origen": "USA",
    "paises": [
     "USA"
@@ -20701,7 +20701,7 @@
    "metros": [
     9,
     9,
-    123.1
+    124.4
    ],
    "tam": 1.6,
    "vuela": false,
