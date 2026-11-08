@@ -3998,6 +3998,10 @@
    ],
    "fabricante": "United Launch Alliance",
    "primerVuelo": 2024,
+   "nota": {
+    "es": "Vuelos en pausa desde marzo de 2026 tras otra anomalía de tobera de un acelerador (USSF-87, 12-02-2026) (estimado: fuentes secundarias, nov. 2026)",
+    "en": "Flights paused since March 2026 after another booster nozzle anomaly (USSF-87, 12 Feb 2026) (estimated: secondary sources, Nov 2026)"
+   },
    "alto": 61.6,
    "diametro": 5.4,
    "fuentes": [
@@ -4031,6 +4035,10 @@
    ],
    "fabricante": "Blue Origin",
    "primerVuelo": 2025,
+   "nota": {
+    "es": "NG-3 (19-04-2026) reutilizó la primera etapa pero dejó la carga en órbita errónea; explosión en prueba estática en LC-36 (28-05-2026) (estimado: fuentes secundarias, nov. 2026)",
+    "en": "NG-3 (19 Apr 2026) reflew the booster but left the payload in the wrong orbit; static-fire explosion at LC-36 (28 May 2026) (estimated: secondary sources, Nov 2026)"
+   },
    "alto": 98,
    "diametro": 7,
    "fuentes": [
@@ -4110,8 +4118,8 @@
    "modelo": true,
    "pieza": "starship-completo",
    "nota": {
-    "es": "En vuelos de prueba (V3 en 2026); aún no opera en servicio regular.",
-    "en": "In test flights (V3 in 2026); not yet in regular service."
+    "es": "En vuelos de prueba con la V3 en 2026; aún no opera en servicio regular. Recuento y fechas de 2026 estimados (fuentes secundarias, nov. 2026).",
+    "en": "In test flights with V3 in 2026; not yet in regular service. 2026 count and dates estimated (secondary sources, Nov 2026)."
    },
    "nombre": {
     "es": "Starship (Super Heavy + nave)",
@@ -4355,6 +4363,10 @@
    ],
    "fabricante": "Rocket Lab",
    "primerVuelo": null,
+   "nota": {
+    "es": "Aún sin volar; Rocket Lab apunta al cuarto trimestre de 2026 (estimado: fuentes secundarias, nov. 2026)",
+    "en": "Not yet flown; Rocket Lab targets Q4 2026 (estimated: secondary sources, Nov 2026)"
+   },
    "alto": null,
    "diametro": null,
    "fuentes": [
@@ -4987,6 +4999,10 @@
    ],
    "fabricante": "LandSpace",
    "primerVuelo": 2025,
+   "nota": {
+    "es": "Primer vuelo orbital en diciembre de 2025; recuperación de la primera etapa sin confirmar (estimado: fuentes secundarias, nov. 2026)",
+    "en": "First orbital flight in December 2025; first-stage recovery unconfirmed (estimated: secondary sources, Nov 2026)"
+   },
    "alto": 76.6,
    "diametro": 4.5,
    "fuentes": [
@@ -5342,8 +5358,8 @@
     "en": "a single source for height or diameter"
    },
    "nota": {
-    "es": "Alto según la carenadura (57–63 m): una sola fuente para 63 m.",
-    "en": "Height depends on the fairing (57–63 m): a single source for 63 m."
+    "es": "Alto según la carenadura (57–63 m): una sola fuente para 63 m. Fallo en diciembre de 2025 (F8, Michibiki 5); vuelta al vuelo en 2026 (estimado: fuentes secundarias, nov. 2026).",
+    "en": "Height depends on the fairing (57–63 m): a single source for 63 m. Failure in December 2025 (F8, Michibiki 5); return to flight in 2026 (estimated: secondary sources, Nov 2026)."
    },
    "nombre": {
     "es": "H3",
@@ -5611,6 +5627,10 @@
    ],
    "fabricante": "ArianeGroup",
    "primerVuelo": 2024,
+   "nota": {
+    "es": "En servicio; cadencia de 2026 sin confirmar con fuente oficial (estimado: fuentes secundarias, nov. 2026)",
+    "en": "In service; 2026 cadence not confirmed by an official source (estimated: secondary sources, Nov 2026)"
+   },
    "alto": 63,
    "diametro": 5.4,
    "fuentes": [
@@ -6751,11 +6771,11 @@
    },
    "wikidata": "Q4843259",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://ll.thespacedevs.com/2.2.0/launch/?pad=103&ordering=net",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_110",
     "nota": {
-     "es": "LL2 da el primer lanzamiento de 110/37 en 1971; 1969 (110/38) y 1988 sin comprobar",
-     "en": "LL2 gives the first 110/37 launch in 1971; 1969 (110/38) and 1988 unchecked"
+     "es": "N1 desde 110/38 el 21-02-1969; Energía-Burán desde 110/37 el 15-11-1988 (Wikipedia, RussianSpaceWeb)",
+     "en": "N1 from 110/38 on 21 Feb 1969; Energia-Buran from 110/37 on 15 Nov 1988 (Wikipedia, RussianSpaceWeb)"
     }
    }
   },
@@ -6935,7 +6955,7 @@
    "tipo": "silos",
    "precision": "instalacion",
    "anos": [
-    1966,
+    1964,
     null
    ],
    "cohetes": [
@@ -6962,11 +6982,11 @@
     "en": "Coordinates: Launch Library 2 (pad 183). Years: see verification."
    },
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": null,
+    "estado": "corregido",
+    "url": "https://en.wikipedia.org/wiki/13th_Red_Banner_Rocket_Division",
     "nota": {
-     "es": "sin fuente consultada para 1966",
-     "en": "no source checked for 1966"
+     "es": "Grupo operativo Dombarovski creado en mayo de 1964 (antes ponía 1966)",
+     "en": "Dombarovsky operational group formed May 1964 (previously 1966)"
     }
    }
   },
@@ -7004,11 +7024,11 @@
    },
    "wikidata": "Q196803",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q196803",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/62nd_Rocket_Division",
     "nota": {
-     "es": "Wikidata solo da la fundación de la ciudad (1760)",
-     "en": "Wikidata only gives the town founding (1760)"
+     "es": "Grupo operativo de Uzhur creado en mayo de 1964; 62.ª División en 1965",
+     "en": "Uzhur operational group formed May 1964; 62nd Division in 1965"
     }
    }
   },
@@ -7046,11 +7066,11 @@
    },
    "wikidata": "Q145426",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q145426",
+    "estado": "parcial",
+    "url": "https://en.wikipedia.org/wiki/31st_Rocket_Army",
     "nota": {
-     "es": "Wikidata solo da la fundación de la ciudad (1810)",
-     "en": "Wikidata only gives the town founding (1810)"
+     "es": "59.ª División disuelta en 2005; el inicio (1964) sin comprobar",
+     "en": "59th Division disbanded in 2005; start (1964) unchecked"
     }
    }
   },
@@ -7060,7 +7080,7 @@
    "tipo": "silos",
    "precision": "zona",
    "anos": [
-    1961,
+    1964,
     null
    ],
    "cohetes": [
@@ -7088,11 +7108,11 @@
    },
    "wikidata": "Q3540884",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q3540884",
+    "estado": "corregido",
+    "url": "https://en.wikipedia.org/wiki/60th_Rocket_Division",
     "nota": {
-     "es": "Wikidata sin fechas",
-     "en": "Wikidata has no dates"
+     "es": "60.ª División creada en 1961 en Birobidzhán y trasladada a Tatíshchevo en 1964 (antes ponía 1961)",
+     "en": "60th Division formed in 1961 at Birobidzhan, moved to Tatishchevo in 1964 (previously 1961)"
     }
    }
   },
@@ -7505,11 +7525,11 @@
    },
    "wikidata": "Q1694811",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q1694811",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/White_Sands_Missile_Range",
     "nota": {
-     "es": "Wikidata P571 da 1948, no 1945: sin resolver",
-     "en": "Wikidata P571 gives 1948, not 1945: unresolved"
+     "es": "White Sands Proving Ground activado el 09-07-1945 (aprobado 20-02-1945); 1948 es otra fecha de Wikidata",
+     "en": "White Sands Proving Ground activated 9 Jul 1945 (approved 20 Feb 1945); 1948 is another Wikidata date"
     }
    }
   },
@@ -7587,11 +7607,11 @@
    },
    "wikidata": "Q956022",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q956022",
+    "estado": "confirmado",
+    "url": "https://www.malmstrom.af.mil/About-Us/Fact-Sheets/Display/Article/346873/341st-missile-wing-history/",
     "nota": {
-     "es": "Wikidata sin fechas",
-     "en": "Wikidata has no dates"
+     "es": "Primer Minuteman en alerta el 26-10-1962 (crisis de Cuba)",
+     "en": "First Minuteman on alert 26 Oct 1962 (Cuban Missile Crisis)"
     }
    }
   },
@@ -7629,11 +7649,11 @@
    },
    "wikidata": "Q1114128",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q1114128",
+    "estado": "parcial",
+    "url": "https://en.wikipedia.org/wiki/List_of_missile_wings_of_the_United_States_Air_Force",
     "nota": {
-     "es": "Wikidata da la base (1957), no los silos (1962)",
-     "en": "Wikidata gives the base (1957), not the silos (1962)"
+     "es": "Unidad de misiles en Minot desde 1962; el Ala 91 la sustituye el 25-06-1968; escuadrones completos en 1964",
+     "en": "Missile unit at Minot from 1962; the 91st Wing replaced it on 25 Jun 1968; squadrons complete in 1964"
     }
    }
   },
@@ -7673,11 +7693,11 @@
    },
    "wikidata": "Q1956149",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q1956149",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/List_of_missile_wings_of_the_United_States_Air_Force",
     "nota": {
-     "es": "Wikidata sin fechas",
-     "en": "Wikidata has no dates"
+     "es": "706.ª Ala de Misiles Estratégicos (Atlas) activada el 23-02-1958",
+     "en": "706th Strategic Missile Wing (Atlas) activated 23 Feb 1958"
     }
    }
   },
@@ -7687,7 +7707,7 @@
    "tipo": "silos",
    "precision": "zona",
    "anos": [
-    1965,
+    1964,
     1998
    ],
    "cohetes": [
@@ -7715,11 +7735,11 @@
    },
    "wikidata": "Q2577056",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q2577056",
+    "estado": "corregido",
+    "url": "https://minutemanmissile.com/afbwing6.html",
     "nota": {
-     "es": "Wikidata da la base (1957), no los silos",
-     "en": "Wikidata gives the base (1957), not the silos"
+     "es": "Ala 321 activada en 1964 (antes 1965), desactivada el 30-09-1998",
+     "en": "321st Wing activated in 1964 (previously 1965), inactivated 30 Sep 1998"
     }
    }
   },
@@ -7757,11 +7777,11 @@
    },
    "wikidata": "Q1940767",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q1940767",
+    "estado": "parcial",
+    "url": "https://www.globalsecurity.org/wmd/agency/351mw.htm",
     "nota": {
-     "es": "Wikidata da la base (1942), no los silos",
-     "en": "Wikidata gives the base (1942), not the silos"
+     "es": "Ala 351 desactivada el 31-07-1995; 2.º escuadrón entregado el 25-05-1964; inicio 1963 sin fecha exacta",
+     "en": "351st Wing inactivated 31 Jul 1995; 2nd squadron handed over 25 May 1964; 1963 start without exact date"
     }
    }
   },
@@ -7799,11 +7819,11 @@
    },
    "wikidata": "Q960480",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q960480",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/44th_Missile_Wing",
     "nota": {
-     "es": "Wikidata da la base (1942), no los silos",
-     "en": "Wikidata gives the base (1942), not the silos"
+     "es": "Ala 44 activada en enero de 1962 (primero Titan I), desactivada el 04-07-1994",
+     "en": "44th Wing activated Jan 1962 (Titan I first), inactivated 4 Jul 1994"
     }
    }
   },
@@ -7841,11 +7861,11 @@
    },
    "wikidata": "Q3315665",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q3315665",
+    "estado": "confirmado",
+    "url": "https://www.nps.gov/places/delta-09.htm",
     "nota": {
-     "es": "Wikidata da el museo (1999), no el servicio",
-     "en": "Wikidata gives the museum (1999), not the service years"
+     "es": "NPS: Delta-01 y Delta-09 entregados al SAC el 01-11-1963, desactivados a principios de 1993",
+     "en": "NPS: Delta-01 and Delta-09 handed to SAC 1 Nov 1963, deactivated early 1993"
     }
    }
   },
@@ -8003,11 +8023,11 @@
    },
    "wikidata": "Q309172",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q309172",
+    "estado": "parcial",
+    "url": "https://www.themilitarystandard.com/missile/kwajalein.php",
     "nota": {
-     "es": "Wikidata sin fechas",
-     "en": "Wikidata has no dates"
+     "es": "Primer Nike Zeus desde Kwajalein en diciembre de 1961; 1959 (obras) sin fecha exacta",
+     "en": "First Nike Zeus from Kwajalein in Dec 1961; 1959 (construction) without exact date"
     }
    }
   },
@@ -8043,11 +8063,11 @@
    },
    "wikidata": "Q131008",
    "verificacion": {
-    "estado": "sin-verificar",
-    "url": "https://www.wikidata.org/wiki/Q131008",
+    "estado": "confirmado",
+    "url": "https://en.wikipedia.org/wiki/Hardtack_Teak",
     "nota": {
-     "es": "Wikidata solo da 1858 (descubrimiento)",
-     "en": "Wikidata only gives 1858 (discovery)"
+     "es": "Teak (Redstone) el 01-08-1958 UTC; Starfish Prime (Thor) el 09-07-1962",
+     "en": "Teak (Redstone) on 1 Aug 1958 UTC; Starfish Prime (Thor) on 9 Jul 1962"
     }
    }
   }
