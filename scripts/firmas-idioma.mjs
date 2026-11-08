@@ -75,6 +75,8 @@ export const PROPIOS = [
   /nato\.int · Member countries/g, /\b[\w-]+(?:\.[\w-]+)+\/\S*/g,
   // Citas de fuentes: título de página suelto y rutas de repositorio («cyterat/deepstate-map-data»).
   /\bMember countries\b/g, /\b[\w.]+\/[\w.]*-[\w.-]+\b/g,
+  // Cables submarinos (TeleGeography): nombre de la fuente y de su mapa.
+  /TeleGeography/g, /Submarine Cable Map/g, /submarinecablemap\.com/g,
   /Blue Stream/g, /Southern Cross/g, /\bFLAG\b/g, /Completion Report/g, /David Rumsey Map Collection/g, /NASA POWER Project/g,
   /Jammu and Kashmir/g, /West of Essequibo/g,
   /Gran Torre Santiago/g, /Parque Central/g, /Al-Kadhimiya/g, /\bde Gaulle\b/g, /\bThe General\b/g, /Blue Marble/g,

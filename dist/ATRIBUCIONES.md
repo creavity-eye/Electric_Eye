@@ -141,3 +141,7 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 | `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
 
 Texto para créditos: «Texturas: NASA (Blue Marble, LRO, NASA 3D Resources). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»
+
+## Cables submarinos (`public/datos/cables-submarinos/`, capas `cables-tg` y `cables-tg-amarres`)
+
+- Cables submarinos y puntos de amarre: © TeleGeography — submarinecablemap.com (Submarine Cable Map, https://www.submarinecablemap.com/), CC BY-NC-SA 3.0, uso aprobado por el usuario el 08-11-2026 (solo uso NO comercial; las adaptaciones, bajo la misma licencia). Ver `public/datos/cables-submarinos/README.md` y `docs/CABLES-SUBMARINOS.md`. / Submarine cables and landing points: © TeleGeography — submarinecablemap.com, CC BY-NC-SA 3.0, use approved by the user on 08-11-2026 (non-commercial use only; adaptations under the same licence).

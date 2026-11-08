@@ -97,7 +97,7 @@ const INSTRUCCIONES = [
   'public/escenarios/, ábrelas con abrir_proyecto para partir de ellas); capa_historica para el mapa de un año o época por nombre',
   '(«pon el mapa de 1815», «Paleolítico», «vídeo de Europa de 1914 a 1945» con cambios por año; di siempre qué instantánea se ve),',
   'epoca para fronteras de otro año con países pintados y',
-  'frente_con_datos para el frente de Ucrania con fechas reales (DeepStateMap, hasta el 17-10-2026); listar_capas y anadir_capa para datos reales; anadir_capas_de_datos({coleccion: ferrocarriles|internet|rutas-comerciales, anio, fin}) para una red histórica entera con su año (ferrocarriles 1800–2000, internet 1850–2026);',
+  'frente_con_datos para el frente de Ucrania con fechas reales (DeepStateMap, hasta el 17-10-2026); listar_capas y anadir_capa para datos reales; anadir_capas_de_datos({coleccion: ferrocarriles|internet|rutas-comerciales, anio, fin}) para una red histórica entera con su año (ferrocarriles 1800–2000, internet 1850–2026); cables_submarinos({anio, amarres, colorPor, resaltar}) para el mapa de cables submarinos de hoy (TeleGeography, 694 sistemas y sus amarres; uso NO comercial: dilo al usuario);',
   'animar_capa({id, animacion: {preset}}) para que una capa de líneas o puntos entre como en Johnny Harris o Caspian Report: «trazo» (una ruta o un cable que se dibuja), «crecimiento» (red que crece por año: ferrocarriles 1830–1914, cables, ARPANET), «encendido» (ejes largos primero con halo) o «pulso» (nodos que aparecen con onda);',
   'cables submarinos (OpenStreetMap, incompletos), oleoductos, gasoductos y estrechos clave: buscar_infraestructura da nombres y cifras de una zona («cables del mar Rojo»)',
   'y anadir_capa({capa, zona}) los dibuja; di siempre su fuente y que los ductos no traen estado (no los llames «operativos» sin otra fuente);',
@@ -293,7 +293,7 @@ const NOMBRES = {
   estado_exportacion: 'Comprobando la exportación', revisar_video: 'Revisando el vídeo fotograma a fotograma', revisar_proyecto: 'Revisando la claridad del proyecto', cola_de_render: 'Mirando la cola de render', guardar_proyecto: 'Guardando el proyecto',
   abrir_proyecto: 'Abriendo proyecto', hoja_de_contactos: 'Mirando la pieza entera', ver_encargo: 'Releyendo el encargo', ver_estado: 'Mirando el editor', carpeta_de_salida: 'Carpeta de salida',
   ficha_lider: 'Poniendo la ficha de un líder', ficha_emblema: 'Poniendo una ficha de emblema', hoja_lideres: 'Comprobando quién gobierna', buscar_personaje: 'Buscando un personaje', anadir_personaje: 'Poniendo la tarjeta de un personaje', medir: 'Midiendo distancias',
-  listar_capas: 'Mirando las capas de datos', buscar_infraestructura: 'Buscando cables, oleoductos y estrechos', buscar_bases: 'Buscando bases militares', anadir_capa: 'Añadiendo una capa de datos', anadir_capas_de_datos: 'Añadiendo capas de datos con su año', animar_capa: 'Animando la entrada de una capa', ciudad: 'Abriendo el plano de la ciudad',
+  listar_capas: 'Mirando las capas de datos', buscar_infraestructura: 'Buscando cables, oleoductos y estrechos', buscar_bases: 'Buscando bases militares', anadir_capa: 'Añadiendo una capa de datos', anadir_capas_de_datos: 'Añadiendo capas de datos con su año', cables_submarinos: 'Poniendo los cables submarinos', animar_capa: 'Animando la entrada de una capa', ciudad: 'Abriendo el plano de la ciudad',
 };
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
@@ -305,7 +305,7 @@ const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, expor
 const PIDE_RAPIDO = /modo\s+r[aá]pido|versi[oó]n\s+r[aá]pida|hazlo\s+r[aá]pido|(?:^|[\s(«"])r[aá]pido\s*(?:[,.)!»"]|por favor|$)|\bborrador\b|una\s+sola\s+versi[oó]n|\b1\s+versi[oó]n\b|sin\s+equipo/i;
 export const esModoRapido = (mensaje) => PIDE_RAPIDO.test(String(mensaje ?? ''));
 const MODIFICAN = new Set(['nuevo_proyecto', 'configurar_estilo', 'cambiar_formato', 'poner_camara', 'planos_de_camara', 'anadir_elementos',
-  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_personaje', 'anadir_capa', 'anadir_capas_de_datos', 'animar_capa', 'ciudad']);
+  'editar_elemento', 'borrar_elementos', 'abrir_proyecto', 'ficha_lider', 'ficha_emblema', 'anadir_personaje', 'anadir_capa', 'anadir_capas_de_datos', 'cables_submarinos', 'animar_capa', 'ciudad']);
 
 export const reiniciarChat = () => {
   matar(enCurso);

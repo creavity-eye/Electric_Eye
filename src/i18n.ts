@@ -304,6 +304,11 @@ export const DICCIONARIO: Record<string, string> = {
   'Crece en (s)': 'Grows in (s)', 'Cubre (%)': 'Covers (%)', 'Cursiva': 'Italic', 'Curva hacia aquí': 'Curve towards here', 'Cámara': 'Camera',
   'Dentado': 'Serrated', 'Desaparece (s)': 'Disappears (s)', 'Discontinua': 'Dashed', 'Duplicar': 'Duplicate', 'Duración de lectura': 'Reading time',
   'Empezar aquí': 'Start here', 'Espaciado': 'Spacing', 'Etiqueta': 'Label', 'Filete y años': 'Rule and years',
+  // Cables submarinos (inspector de las capas de TeleGeography).
+  '© TeleGeography — submarinecablemap.com · CC BY-NC-SA 3.0 · Uso no comercial': '© TeleGeography — submarinecablemap.com · CC BY-NC-SA 3.0 · Non-commercial use',
+  'Color por': 'Colour by', 'Color de cada cable': 'Each cable’s colour', 'Año de entrada en servicio': 'Year in service', 'Propietario': 'Owner',
+  'En servicio hasta (año, 0 = todos)': 'In service by (year, 0 = all)', 'Amarre: países (ISO-3) o regiones': 'Landing: countries (ISO-3) or regions',
+  'Resaltar cables (nombres, separados por comas)': 'Highlight cables (names, comma-separated)', 'Cables submarinos': 'Submarine cables',
   'Filtro: caja (O, S, E, N)': 'Filter: box (W, S, E, N)', 'Filtro: países (ISO-3, separados por comas)': 'Filter: countries (ISO-3, comma-separated)',
   'Flecha': 'Arrow', 'Flechas': 'Arrows', 'Fondo': 'Background', 'Forma': 'Shape', 'Fundido (s)': 'Fade (s)', 'Giro (°)': 'Rotation (°)',
   'Grosor': 'Thickness', 'Icono (silueta)': 'Icon (silhouette)', 'Inclinación': 'Tilt', 'Ir a la vista': 'Go to view', 'Latido': 'Heartbeat',
