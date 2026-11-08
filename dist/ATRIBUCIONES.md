@@ -128,6 +128,9 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 - Líneas «abiertas» de Rusia, India, Argentina, Brasil, Chile y Sudáfrica (ferro-abierta-mundo): trazado © colaboradores de OpenStreetMap (ODbL 1.0); fecha de Wikidata (CC0); años de los tramos del Transiberiano de Wikipedia en ruso, «Транссибирская магистраль», tabla «Хронология строительства» (CC BY-SA 4.0); docs/ferrocarriles/FUENTES.md §11 ter.
 - Tanda «huecos» (ferro-abierta-mundo, -francia, -japon, -alta-velocidad; docs/ferrocarriles/FUENTES.md §11 quater): Reino Unido, China, Australia, Turquía, Irán, Tailandia, Birmania, Vietnam, Indonesia, México, Tsárskoye Seló, F. C. Oeste, Valparaíso–Santiago, Mendoza–Eugenio Bustos, Seikan, Saint-Étienne–Lyon y LGV Sud-Est: trazado © colaboradores de OpenStreetMap (ODbL 1.0); fechas de Wikidata (CC0), del Inventaire général du patrimoine culturel (Región Auvergne-Rhône-Alpes) y de Fern-Express 2/2015. / "Gaps" batch: route © OpenStreetMap contributors (ODbL 1.0); dates from Wikidata (CC0), the Auvergne-Rhône-Alpes heritage inventory and Fern-Express 2/2015.
 
+## Estaciones espaciales (`public/modelos/iss.glb`, `src/estaciones-espaciales.ts`)
+
+- Estación Espacial Internacional: modelo «International Space Station (ISS) (D) (IGOAL)» de NASA 3D Resources (Integrated Graphics, Operations and Analysis Laboratory, NASA JSC), https://github.com/nasa/NASA-3D-Resources (commit 11ebb4e). «Libres y sin copyright» según el README del repositorio (ficha del repositorio: NASA Open Source Agreement 1.3); se usa según las normas de medios de NASA (https://www.nasa.gov/nasa-brand-center/images-and-media): se cita «NASA», no implica respaldo de NASA y no lleva su logotipo. Convertido (pulgadas → metros sin el espejo del original, paneles a beta 0, malla simplificada, texturas WebP) con `scripts/estaciones/convertir-iss.mjs`. Foto de comparación: NASA iss072e316172 (23-10-2024, tripulación Crew-8), dominio público. / International Space Station: NASA 3D Resources model "International Space Station (ISS) (D) (IGOAL)" (NASA JSC IGOAL), "free and without copyright"; used under the NASA media guidelines, credited to NASA, no endorsement implied. Comparison photo: NASA iss072e316172, public domain.
 ## Viaje al espacio (`public/espacio/`, `docs/ESPACIO.md`)
 
 | Pieza | Origen | Autor | Licencia |
@@ -138,3 +141,7 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 | `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
 
 Texto para créditos: «Texturas: NASA (Blue Marble, LRO, NASA 3D Resources). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»
+
+## Cables submarinos (`public/datos/cables-submarinos/`, capas `cables-tg` y `cables-tg-amarres`)
+
+- Cables submarinos y puntos de amarre: © TeleGeography — submarinecablemap.com (Submarine Cable Map, https://www.submarinecablemap.com/), CC BY-NC-SA 3.0, uso aprobado por el usuario el 08-11-2026 (solo uso NO comercial; las adaptaciones, bajo la misma licencia). Ver `public/datos/cables-submarinos/README.md` y `docs/CABLES-SUBMARINOS.md`. / Submarine cables and landing points: © TeleGeography — submarinecablemap.com, CC BY-NC-SA 3.0, use approved by the user on 08-11-2026 (non-commercial use only; adaptations under the same licence).

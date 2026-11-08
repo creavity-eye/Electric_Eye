@@ -639,6 +639,7 @@
  "vasija-pwr": "PWR reactor pressure vessel (Westinghouse 4-loop)",
  "gpu-rtx-2080": "GeForce RTX 2080 graphics card (TU104 GPU)",
  "optimus-gen2": "Tesla Optimus humanoid robot (Gen 2)",
+ "iss": "International Space Station (ISS)",
  "super-heavy": "Super Heavy (first stage)",
  "starship": "Starship (ship)",
  "starship-completo": "Starship + Super Heavy",

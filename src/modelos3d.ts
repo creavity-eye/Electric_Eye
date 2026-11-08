@@ -4,6 +4,7 @@
 // Si en public/modelos/lista.json hay modelos .glb (p. ej. de Kenney o Quaternius, CC0), se usan en su lugar.
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
+import {precargarEstaciones} from './estaciones-espaciales';
 import {ajustarAFicha, ESCALA_PIEZAS, metrosPorUnidadPieza, MARCADOR_PX, medidasModelo, medirCuerpo} from './escala-real';
 import * as THREE from 'three';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
@@ -555,6 +556,7 @@ let cargaExternos: Promise<void> | null = null;
 /** Carga los .glb de public/modelos/lista.json, si hay: {"tanque": {"archivo": "tanque.glb", "giro": 0}}. */
 export const precargarModelos = () => {
   cargaExternos ??= (async () => {
+    await precargarEstaciones();
     try {
       const base = new URL('modelos/', document.baseURI).href;
       const r = await fetch(base + 'lista.json');

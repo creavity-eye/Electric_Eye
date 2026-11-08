@@ -483,6 +483,8 @@ export type FiltroCapa = {
   hasta?: number;
   /** Interno (capas animadas por año): no quitar lo retirado antes de `hasta`; la animación lo apaga en su año. */
   conRetirados?: boolean;
+  /** Cables submarinos: países (ISO-3) o regiones (europa, africa, asia…) donde amarra la pieza (propiedad `amarre`). */
+  amarres?: string[];
 };
 
 /** Estilo de una capa temática. Cada forma usa lo suyo; lo que falta toma el valor por defecto de la forma. */
@@ -513,6 +515,10 @@ export type EstiloCapa = {
   rampa?: 'arena' | 'azul' | 'verde' | 'granate' | 'ambar' | 'termica' | 'lluvia';
   /** Áreas por clases: leyenda con el color de cada clase (por defecto, sí). */
   leyenda?: boolean;
+  /** Líneas con color propio por pieza (cables submarinos): 'cable' (el suyo), 'anio' (rampa por año) o 'propietario'. */
+  colorPor?: 'cable' | 'anio' | 'propietario';
+  /** Resaltar unas piezas (id o nombre, sin distinguir mayúsculas): el resto se apaga. */
+  resaltar?: string[];
 };
 
 /** Capa temática del catálogo (public/data/tematicas/catalogo.json): ríos, población, comercio, bosques… */
