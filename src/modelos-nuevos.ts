@@ -230,23 +230,30 @@ const casco = (clave: string, o: OpcionesCasco) => {
     // Escarcha OPACA: capa blanca mate (sin metal) sobre el acero en cada depósito lleno, con el nivel del líquido
     // marcado arriba por un borde casi recto y algo de chorreón abajo; nunca deja ver el brillo del metal debajo.
     for (const [a, b] of o.escarcha ?? []) {
+      // Columnas de 2 px: borde de arriba irregular (el nivel con escarcha que trepa a trozos), chorreones abajo, y
+      // vetas verticales de hielo blanco a gris azulado; rugosidad máxima y sin metal (nada de brillo especular).
       for (let x = 0; x < W; x += 2) {
-        const arriba = fila(b) + Math.sin(x * 0.05) * 2 + az(x, 6) * 3;
-        const abajo = fila(a) - az(x, 7) * 14;
-        const v = Math.round(228 + az(x, 8) * 20);
-        if (tipo === 'color') c.fillStyle = `rgb(${v},${v + 3},${Math.min(255, v + 7)})`;
-        else if (tipo === 'orm') c.fillStyle = 'rgb(255,235,0)';
-        else c.fillStyle = `rgb(${150 + Math.round(az(x, 8) * 30)},${150 + Math.round(az(x, 8) * 30)},${150 + Math.round(az(x, 8) * 30)})`;
+        const arriba = fila(b) + Math.sin(x * 0.05) * 3 + az(x, 6) * 9 - (az(x >> 4, 15) < 0.2 ? az(x, 16) * 22 : 0);
+        const abajo = fila(a) - az(x, 7) * 18 + (az(x >> 3, 17) < 0.25 ? az(x, 18) * 40 : 0);
+        const veta = az(x >> 1, 8);
+        const v = Math.round(216 + veta * 28);
+        if (tipo === 'color') c.fillStyle = `rgb(${v - 8},${v},${Math.min(255, v + 12)})`;
+        else if (tipo === 'orm') c.fillStyle = 'rgb(255,255,0)';
+        else c.fillStyle = `rgb(${135 + Math.round(veta * 30)},${135 + Math.round(veta * 30)},${135 + Math.round(veta * 30)})`;
         c.fillRect(x, arriba, 2, abajo - arriba);
       }
       if (tipo === 'color') {
-        // Bandas tenues sobre los refuerzos interiores y la línea del nivel, algo más gris.
+        // Manchas gris azuladas (hielo más fino donde asoma el acero) y bandas tenues sobre los refuerzos.
+        for (let k = 0; k < 220; k++) {
+          const x = az(k, 19) * W;
+          const y = fila(b) + az(k, 20) * (fila(a) - fila(b));
+          c.fillStyle = `rgba(${az(k, 21) < 0.5 ? '150,162,178' : '250,252,255'},${0.15 + az(k, 22) * 0.25})`;
+          c.fillRect(x, y, 2 + az(k, 23) * 6, 10 + az(k, 24) * 50);
+        }
         for (let y = fila(b); y < fila(a); y += 9) {
-          c.fillStyle = `rgba(190,198,206,${0.12 + az(y, 14) * 0.12})`;
+          c.fillStyle = `rgba(170,180,192,${0.1 + az(y, 14) * 0.12})`;
           c.fillRect(0, y, W, 2);
         }
-        c.fillStyle = 'rgba(150,158,166,0.6)';
-        c.fillRect(0, fila(b) - 1, W, 3);
       }
     }
     // Hollín: pardo oscuro desde abajo, con chorreones que suben.
@@ -746,11 +753,18 @@ export const torreLanzamiento = () => {
   // ennegrecido), caminos de servicio de asfalto y vallado perimetral de malla.
   const asfalto = K.std('#4B4C4E', 0.95);
   const fondo = K.std('#2E2C2A', 0.85, 0.3);
-  K.caja(g, hormigon, 150, 150, 0.3, 0, 0, 0.0);
-  K.repetir(g, new THREE.BoxGeometry(150, 0.25, 0.05), K.std('#8E897F', 0.95),
-    Array.from({length: 14}, (_, i) => [0, -70 + i * 10.8, 0.31]).concat(Array.from({length: 14}, (_, i) => [-70 + i * 10.8, 0, 0.31, Math.PI / 2])));
-  K.caja(g, fondo, 50, 13, 0.35, -37, 0, 0.0);
-  for (const sy of [-1, 1]) K.cajaR(g, hormigon, 50, 2.2, 4.5, -37, sy * 7.6, 0);
+  K.caja(g, K.std('#A9A398', 0.95), 150, 150, 0.3, 0, 0, 0.0);
+  K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
+    Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));
+  // Hormigón quemado alrededor de la mesa y hacia la trinchera: manchas oscuras superpuestas (una sola malla).
+  K.repetir(g, new THREE.CircleGeometry(1, 20), K.std('#7A7166', 1),
+    Array.from({length: 26}, (_, i) => {
+      const a = i * 2.4;
+      const r = 6 + (i % 7) * 4.5;
+      return [Math.cos(a) * r - (i % 3) * 6, Math.sin(a) * r * 0.8, 0.62 + i * 0.004, 0, 5 + (i % 5) * 2.4];
+    }));
+  K.caja(g, K.std('#151413', 0.9, 0.2), 50, 13, 0.4, -37, 0, 0.0);
+  for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 6, -37, sy * 7.6, 0);
   K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
   K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
   const valla = K.std('#9A9EA2', 0.5, 0.6);
