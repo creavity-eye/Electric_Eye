@@ -654,7 +654,7 @@ const nubeBB = (n: number, luz = false, relieve = 1) => {
 /** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
 const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C', halo: '#FF6A1E'}, diamantes = 0.9, entrada = 0.04) => {
   const g = new THREE.Group();
-  const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number}[] = [];
+  const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number; exp: number}[] = [];
   const def: [number, number, number, number, number, string, string, string, number, number][] = [
     // rBoca, rFin, largo, abre (cuánto le afecta la apertura), op, caliente, tibio, frío, diamantes, caída
     [1.6, 3.8, 1.25, 1.25, 0.45, colores.halo, colores.halo, '#B8340E', 0, 1.6],
@@ -672,7 +672,8 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
     m.frustumCulled = false;
     m.renderOrder = 4;
     g.add(m);
-    capas.push({m, mat, r: 1, largo, abre, op});
+    // A poco empuje (encendido) sólo se ve el núcleo en la tobera: halo y llama crecen con el cuadrado del empuje.
+    capas.push({m, mat, r: 1, largo, abre, op, exp: rBoca < 0.8 ? 1 : 2});
   }
   /** r: radio en la boca; largo; ancho: apertura con la altura; op: intensidad. */
   const fijar = (t: number, r: number, largo: number, ancho: number, op: number) => {
@@ -682,7 +683,7 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
       const k = 1 + (ancho - 1) * c.abre;
       c.m.scale.set(r * k, r * k, largo * c.largo);
       c.mat.uniforms.uT.value = t;
-      c.mat.uniforms.uOp.value = c.op * op;
+      c.mat.uniforms.uOp.value = c.op * Math.pow(op, c.exp);
       ojoLocal(c.m, c.mat.uniforms.uOjo);
     }
   };
@@ -1504,14 +1505,14 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       desvio.visible = opD > 0.02;
       desvio.scale.setScalar(kfp);
       const md = desvio.material as THREE.ShaderMaterial;
-      md.uniforms.uOp.value = opD * parp;
+      md.uniforms.uOp.value = opD * opD * parp;
       md.uniforms.uT.value = t;
       if (desvio.visible) ojoLocal(desvio, md.uniforms.uOjo);
     }
     // Las 33 llamas sólo cerca del suelo (despegue) y en primer plano.
     llamas.visible = !separado && opB > 0.02 && mppB * 30 < R_COHETE * k * fpB;
     matLlama.uniforms.uT.value = t;
-    matLlama.uniforms.uOp.value = opB * 0.9;
+    matLlama.uniforms.uOp.value = opB * opB * 0.9;
     if (llamas.visible) ojoLocal(llamas, matLlama.uniforms.uOjo);
     (disco.material as THREE.MeshBasicMaterial).opacity = opB;
     haloBase.fijar(new THREE.Vector3(0, 0, -6), Math.max(40, (34 * mppB) / (k * fpB)) * parp, 0.7 * opB);
