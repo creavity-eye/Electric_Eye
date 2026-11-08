@@ -26,6 +26,7 @@ import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, r
 import {ajustarLectura, revisarLegibilidad, revisarSolapesPantalla, revisarSolapesTitulo, sinFallosNuevos} from './legibilidad.mjs';
 import {duracionPropuesta, LECTURA, lecturaDe, revisarLectura, revisarPlanosTexto, textoDeLectura, TIPOS_LECTURA, tramosDePlanos} from './lectura.mjs';
 import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.mjs';
+import {ajustarCables, AVISO_NC, buscarCables, CREDITO_CABLES, REGIONES as REGIONES_CABLES} from './cables-submarinos.mjs';
 import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
 import {limiteAdaptativo, mensajeVistaCortada} from './limite-vista.mjs';
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
@@ -1836,12 +1837,14 @@ servidor.registerTool('anadir_capa', {
       operadores: z.array(z.string()).optional().describe('bases militares: países que las operan («EE. UU.», «Rusia»)'),
       caja: z.array(z.number()).length(4).optional(), minimo: z.number().optional(),
       maximo: z.number().int().optional().describe('solo las N de mayor valor (burbujas: 150 por defecto)'),
-      hasta: z.number().int().optional().describe('capas con año (ferrocarriles históricos): solo lo abierto hasta ese año')}).optional(),
+      hasta: z.number().int().optional().describe('capas con año (ferrocarriles históricos): solo lo abierto hasta ese año'),
+      amarres: z.array(z.string()).optional().describe('cables-tg: países ISO-3 o regiones donde amarra el cable')}).optional(),
     estilo: z.object({grosor: z.number().optional(), fluir: z.boolean().optional(), animacion: z.enum(['guiones', 'particulas']).optional(),
       flechas: z.boolean().optional(), ritmo: z.number().optional(), trama: z.boolean().optional(), borde: z.boolean().optional(),
       radio: z.number().optional(), pulso: z.boolean().optional(), rotulos: z.number().int().optional(),
       rampa: z.enum(['ambar', 'arena', 'azul', 'verde', 'granate', 'termica', 'lluvia']).optional(), leyenda: z.boolean().optional(),
-      alcance: z.number().optional()}).optional(),
+      alcance: z.number().optional(), colorPor: z.enum(['cable', 'anio', 'propietario']).optional().describe('cables-tg: color por cable, año o propietario'),
+      resaltar: z.array(z.string()).optional().describe('cables-tg: nombres de cable a resaltar')}).optional(),
     desde: z.number().default(0), hasta: z.number().nullable().optional(), fundido: z.number().optional(),
     revela: z.number().min(0).optional().describe('segundos del revelado (por defecto 2; 0 = de golpe)'),
     animacion: ANIM_CAPA.optional().describe('animación de entrada (líneas, flujos, puntos); ver animar_capa'),
@@ -1892,7 +1895,7 @@ export const aplicarColeccion = async (p, {coleccion: id, anio, fin, quitar = fa
   const ctx = {p, avisos: [], creditos: [], notas: []};
   for (const c of faltan) {
     const e = cat.find((x) => x.id === c);
-    const extra = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}} : {};
+    const extra = col.id === 'rutas-comerciales' ? {filtro: {categorias: ['principal', 'media']}, estilo: {flechas: true}} : structuredClone(col.extra?.[c] ?? {});
     p.elementos.push(await completar({tipo: 'capa', capa: c, nombre: en ? e.nombre_en ?? e.nombre : e.nombre, desde: 0, revela: 0, fundido: 0, ...extra}, ctx));
   }
   anadirCreditos(p, ctx.creditos);
@@ -1904,13 +1907,16 @@ export const aplicarColeccion = async (p, {coleccion: id, anio, fin, quitar = fa
     r = {...r, anio: a0, ...(fin != null ? {fin: dentro(fin)} : {})};
     // Los puntos de las ciudades de hoy se confundían con estaciones en un mapa de 1900 (como «Añadir las capas» del editor).
     if (col.id === 'ferrocarriles' && p.opciones) p.opciones.ciudades = false;
+    }
+    if (col.id === 'cables-submarinos' && p.opciones) {
+      p.opciones.ciudades = false;
   }
   return {...r, avisos: ctx.avisos};
 };
 
 servidor.registerTool('anadir_capas_de_datos', {
   title: 'Añadir capas de datos (colección con año)', description: 'Pone en la pieza una colección entera de «Capas de datos» de un ' +
-    'golpe, como el botón «Añadir» de la barra izquierda del editor: ferrocarriles (12 capas, 1800–2000: GB, EE. UU., Canadá, ' +
+    'golpe, como el botón «Añadir» de la barra izquierda del editor: cables-submarinos (TeleGeography, hoy; ver cables_submarinos), ferrocarriles (12 capas, 1800–2000: GB, EE. UU., Canadá, ' +
     'Europa, Japón, Transiberiano…), internet (telégrafo, ARPANET y fibra submarina 1850–2026) o rutas-comerciales (rutas ' +
     'marítimas con flechas). anio = solo lo que estaba en servicio ese año; fin = el año avanza de anio a fin a lo largo del ' +
     'vídeo. También acepta el pedido en palabras («añade los ferrocarriles de 1900», «railways 1870 to 1914»). quitar: true la ' +
@@ -1927,6 +1933,40 @@ servidor.registerTool('anadir_capas_de_datos', {
   const n = r.quitadas ? r.quitadas.length : r.total;
   return texto({...r, hecho: resumenPedido({accion: r.quitadas ? 'quitar' : 'anadir', coleccion: r.coleccion, anio: r.anio, fin: r.fin}, n,
     p.opciones?.idioma === 'en' ? 'en' : 'es').replace(/\*\*/g, ''), fuente: p.fuente});
+});
+
+// ── Cables submarinos (TeleGeography, CC BY-NC-SA 3.0, uso NO comercial aprobado por el usuario el 08-11-2026) ─────────────
+servidor.registerTool('cables_submarinos', {
+  title: 'Cables submarinos (TeleGeography)', description: 'Pone, ajusta o quita la capa «Cables submarinos» (Submarine Cable Map ' +
+    'de TeleGeography: 694 sistemas en servicio o planificados, con año de entrada en servicio 1989–2030, propietarios y 1899 ' +
+    'puntos de amarre). anio = solo los cables en servicio ese año; amarres = países ISO-3 o regiones (' +
+    Object.keys(REGIONES_CABLES).join(', ') + ') donde amarran; colorPor = cable (el color de TeleGeography), anio (rampa por año, ' +
+    'gris lo planificado) o propietario; resaltar = nombres de cable (los demás se apagan); puntos: false quita los amarres. ' +
+    'buscar = solo lista cables (nombre, propietario, país) sin tocar la pieza. Datos con licencia NO comercial: la atribución ' +
+    '«© TeleGeography — submarinecablemap.com» va sola a la línea de fuente; avisa al usuario de que el vídeo no puede usarse ' +
+    'con fines comerciales. Los cables retirados no están (para la historia 1850–2026 usa la colección internet).',
+  inputSchema: {
+    buscar: z.string().optional().describe('texto a buscar en nombre, propietarios o proveedores («Google», «2Africa», «MAREA»); no cambia la pieza'),
+    anio: z.number().int().min(1989).max(2030).nullable().optional().describe('solo los cables en servicio ese año (null = todos)'),
+    amarres: z.array(z.string()).optional().describe('países ISO-3 («ESP», «EGY») o regiones («europa», «Africa»…) donde amarra el cable'),
+    colorPor: z.enum(['cable', 'anio', 'propietario']).optional(),
+    resaltar: z.array(z.string()).optional().describe('nombres o id de cables a resaltar ([] = ninguno)'),
+    puntos: z.boolean().optional().describe('false: sin los puntos de amarre'),
+    quitar: z.boolean().optional(),
+  },
+}, async ({buscar, quitar, ...a}) => {
+  if (buscar != null) return texto(buscarCables({texto: buscar, amarres: a.amarres, hasta: a.anio ?? undefined}));
+  const p = await proyectoActual();
+  if (quitar) {
+    const r = await aplicarColeccion(p, {coleccion: 'cables-submarinos', quitar: true});
+    await cargar(p);
+    return texto(r);
+  }
+  const r0 = await aplicarColeccion(p, {coleccion: 'cables-submarinos'});
+  const r = ajustarCables(p, a);
+  await cargar(p);
+  const en = p.opciones?.idioma === 'en';
+  return texto({...r0, ...r, credito: CREDITO_CABLES, licencia: en ? AVISO_NC.en : AVISO_NC.es, fuente: p.fuente});
 });
 
 // ── Rutas e infraestructura: zonas del mundo, cables submarinos, oleoductos, gasoductos y estrechos ─────────────────────

@@ -665,3 +665,9 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   (`gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi`, 4096×4096 por petición: dos mitades para 8192×4096). Halo de
   atmósfera con `BackSide`: la normal del fragmento es la de la cara trasera (el lado nocturno si el Sol está detrás de la
   cámara); el color del limbo se calcula con el rayo de vista (punto de máxima aproximación), no con esa normal.
+
+## Clic de prueba que repite sobre un botón ya pulsado (Historia, 08-11)
+- `pulsar` hacía `click({timeout: 4000})` y, si fallaba, un clic forzado. Con la máquina cargada el primer clic SÍ llegaba
+  («Abrir» se desactiva y la vista pasa al editor) pero Playwright agotaba la espera; el clic forzado caía sobre un botón
+  oculto/desactivado y la prueba fallaba con el proyecto ya abierto. Regla: antes de repetir un clic, mirar si el primero
+  hizo efecto (botón desactivado o ya no visible); las comprobaciones de después siguen siendo las que deciden.

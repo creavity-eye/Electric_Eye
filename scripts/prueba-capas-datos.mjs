@@ -30,7 +30,7 @@ const casos = [
   ['add the railways in 1870', {accion: 'anadir', coleccion: 'ferrocarriles', anio: 1870}],
   ['show railroads from 1850 to 1914', {accion: 'anadir', coleccion: 'ferrocarriles', anio: 1850, fin: 1914}],
   ['pon internet de 1960 a 2026', {accion: 'anadir', coleccion: 'internet', anio: 1960, fin: 2026}],
-  ['muestra los cables submarinos', {accion: 'anadir', coleccion: 'internet'}],
+  ['muestra los cables submarinos', {accion: 'anadir', coleccion: 'cables-submarinos'}], ['muestra los telégrafos', {accion: 'anadir', coleccion: 'internet'}],
   ['add trade routes', {accion: 'anadir', coleccion: 'rutas-comerciales'}],
   ['quita los trenes', {accion: 'quitar', coleccion: 'ferrocarriles'}],
   ['remove the railways', {accion: 'quitar', coleccion: 'ferrocarriles'}],

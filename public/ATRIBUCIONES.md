@@ -144,4 +144,8 @@ reflejo de estudio es `RoomEnvironment` de Three.js (licencia MIT). Los interior
 | `marte-nasa-1440.jpg` | NASA 3D Resources, «Images and Textures/Mars» | NASA | NASA, sin copyright en EE. UU. (atribución) |
 | `estrellas-bsc5.json` | Yale Bright Star Catalogue 5.ª ed. rev. (Hoffleit y Warren 1991), NASA HEASARC | Yale University Observatory | Dominio público |
 
-Texto para créditos: «Texturas: NASA (Blue Marble NG, Black Marble, VIIRS, MODIS vía GIBS; LRO; NASA 3D Resources). Relieve: SRTM/GMTED/ETOPO1 (AWS Terrain Tiles). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT).»
+Texto para créditos: «Texturas: NASA (Blue Marble NG, Black Marble, VIIRS, MODIS vía GIBS; LRO; NASA 3D Resources). Relieve: SRTM/GMTED/ETOPO1 (AWS Terrain Tiles). Estrellas: Yale Bright Star Catalogue (NASA HEASARC). Efemérides: astronomy-engine (MIT). Satélites: TLE de CelesTrak (celestrak.org), Dr. T.S. Kelso; SGP4 (satellite.js, MIT).»
+
+## Cables submarinos (`public/datos/cables-submarinos/`, capas `cables-tg` y `cables-tg-amarres`)
+
+- Cables submarinos y puntos de amarre: © TeleGeography — submarinecablemap.com (Submarine Cable Map, https://www.submarinecablemap.com/), CC BY-NC-SA 3.0, uso aprobado por el usuario el 08-11-2026 (solo uso NO comercial; las adaptaciones, bajo la misma licencia). Ver `public/datos/cables-submarinos/README.md` y `docs/CABLES-SUBMARINOS.md`. / Submarine cables and landing points: © TeleGeography — submarinecablemap.com, CC BY-NC-SA 3.0, use approved by the user on 08-11-2026 (non-commercial use only; adaptations under the same licence).
