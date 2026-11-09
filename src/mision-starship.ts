@@ -1865,7 +1865,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
       // La nube del despegue y la columna de escape hasta la base del cohete tampoco se tapan (Ariane 6 en Kurú, 3 s:
       // la placa caía encima del humo). Solo el primer minuto, mientras la nube se ve junto a la plataforma.
-      const humoCaja = T < 60 ? [0, 0.35, 0.7].map((f) => ({p: new THREE.Vector3(0, 0, 30 * k).lerp(booster.position, f), r: (90 - 50 * f) * k})) : [];
+      const humoCaja = T < 60 ? [0, 0.35, 0.7, 1].map((f) => ({p: new THREE.Vector3(0, 0, 40 * k).lerp(booster.position, f), r: (130 - 60 * f) * k})) : [];
       if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, [...torreCaja, ...humoCaja], nave.position);
       else colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false);
     } else tagNave.fijar('nave', [''], nave.position, 0);
