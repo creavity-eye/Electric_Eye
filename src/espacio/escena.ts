@@ -221,6 +221,8 @@ const VERT_CUERPO = /* glsl */ `
 const FRAG_CUERPO = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 solDir; uniform float atmosfera;
   uniform float brillo; uniform float hayAux; uniform float kNubes; uniform float kLuces; uniform float kDia; uniform mat3 modelo;
+  // Peso de las nubes (capa «Nubes» × altura de la cámara).
+  float cobertura(float r, float k) { return r * k; }
   uniform float bruneton; uniform float hNubes;
   varying vec3 vLocal; varying vec3 vNormal; varying vec3 vVista;
   #include <common>
@@ -259,8 +261,8 @@ const FRAG_CUERPO = /* glsl */ `
       vec3 tang = solLocal - arriba * dot(arriba, solLocal);
       float cz = max(dot(arriba, solLocal), 0.12);
       vec2 desp = vec2(dot(tang, este) / max(cos(asin(clamp(arriba.z, -1.0, 1.0))), 0.05) / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-      float nubeSol = hayAux > 0.5 ? textureGrad(aux, uv + desp, dx, dy).r * kNubes : 0.0;
-      float nubes = ax.r * kNubes;
+      float nubeSol = hayAux > 0.5 ? cobertura(textureGrad(aux, uv + desp, dx, dy).r, kNubes) : 0.0;
+      float nubes = cobertura(ax.r, kNubes);
       float agua = ax.g;
       vec3 cieloIrr;
       vec3 solIrr = GetSunAndSkyIrradiance(P, nr, solDir, cieloIrr);
@@ -297,7 +299,7 @@ const FRAG_CUERPO = /* glsl */ `
       // Día/noche: el terminador geométrico (ndl = 0) con el crepúsculo (~6°: sin 6° ≈ 0,1) a ambos lados.
       float dia = smoothstep(-0.10, 0.10, ndl);
       float difusa = clamp(ndlR * 0.9 + 0.1, 0.0, 1.0) * smoothstep(-0.06, 0.12, ndl);
-      float nubes = ax.r * kNubes;
+      float nubes = cobertura(ax.r, kNubes);
       float agua = ax.g;
       vec3 suelo = base * brillo * (0.02 + 1.05 * difusa);
       // Océano: brillo especular del Sol (Blinn-Phong, estrecho + halo ancho), solo donde hay agua y sin nubes.
@@ -655,6 +657,8 @@ export const ULTIMO_ESPACIO: {rotulos: {texto: string; x: number; y: number; pis
     visible: boolean; anilloKm: number}[]}} =
   {rotulos: [], leyenda: [], tierraPx: 0, lunaPx: 0, distLuna: 0, ancho: 0, alto: 0, orbitasPx: {}, pesos: {}};
 
+const suave01 = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+
 /** Opacidad del elemento en t: fundido de entrada y de salida (sobre el mapa). */
 const opacidadEn = (e: Elem, t: number, fin: number) => {
   if (t < e.desde || t > fin) return 0;
@@ -681,7 +685,13 @@ export const espacioEn = (p: Proyecto, t: number) => {
 export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): number => {
   const e = espacioEn(p, t);
   if (!e) return 0;
-  const op = opacidadEn(e, t, e.hasta ?? p.duracion);
+  // Empalme con el mapa (09-11): a escala de mapa la Tierra 8K y sus nubes se veían borrosas y lavadas frente al mapa
+  // hiperreal. Si el viaje empieza en 'mapa', el mapa nítido manda durante la parada y el fundido ocurre al despegar
+  // (primer 22 % del primer tramo, cuando la cámara apenas ha subido y las dos imágenes aún casan).
+  const tr0 = tramoEn(e, t - e.desde);
+  const despegue = e.viaje[0] !== 'mapa' ? 1 : tr0.a === 0 && tr0.b === 0 && t - e.desde < e.pausa + 1e-6 ? 0
+    : tr0.a === 0 && tr0.b === 1 ? suave01(tr0.s / 0.22) : 1;
+  const op = opacidadEn(e, t, e.hasta ?? p.duracion) * despegue;
   if (op <= 0) return 0;
   if (!texturas) void precargarEspacio();
   const idioma: Idioma = p.opciones?.idioma === 'en' ? 'en' : 'es';
@@ -704,10 +714,8 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   s.sol.position.set(...ef.sol);
   const local = t - e.desde;
   const kc = (id: IdCapa) => pesoCapa(e.capas, id, local);
-  s.matTierra.uniforms.kNubes.value = kc('nubes');
   s.matTierra.uniforms.kLuces.value = kc('luces');
   s.matTierra.uniforms.kDia.value = kc('diaNoche');
-  s.matAtm.uniforms.k.value = kc('atmosfera');
   s.luna.visible = kc('luna') > 0.01;
   s.matLuna.uniforms.brillo.value = kc('luna');
   s.matRegiones.uniforms.kRegiones.value = kc('capasOrbitales');
@@ -745,6 +753,12 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Las estrellas se apagan cerca del suelo (de día no se ven; la atmósfera llena el cuadro).
   const altura = lon(pose.pos) - RADIO_TIERRA;
   const visEstrellas = clamp01((altura - 2000) / 6000);
+  // Nubes según la altura: el mapa no las tiene y de cerca la textura de nubes se ve borrosa; aparecen al subir (4000–12 000 km), donde la
+  // textura ya es nítida; a medio fundir de cerca parecían niebla gris.
+  s.matTierra.uniforms.kNubes.value = kc('nubes') * suave01((altura - 4000) / 8000);
+  // Halo exterior: visto desde dentro o muy cerca lavaba el cuadro con un velo azul; la luz del aire sobre el suelo ya la
+  // pone Bruneton en la Tierra. Entra al subir (2500–9000 km).
+  s.matAtm.uniforms.k.value = kc('atmosfera') * suave01((altura - 2500) / 6500);
   s.matEstrellas.uniforms.escala.value *= 0.4 + 0.6 * visEstrellas;
   s.matEstrellas.uniforms.k.value = kc('estrellas');
   const tierraPx = (RADIO_TIERRA / Math.sqrt(Math.max(1, lon(pose.pos) ** 2 - RADIO_TIERRA ** 2))) * (H / 2 / TAN_V);
