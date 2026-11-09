@@ -29,7 +29,7 @@ const casos = [['16x9-es', 1920, 1080, 'es', [35, 31], 4.6], ['9x16-en', 1080, 1
 // colisión la garantiza el estilo (ni allow-overlap ni ignore-placement en países, capitales y estrechos): si dos
 // chocaran, uno no se pintaría y faltaría aquí.
 const OBLIGADOS = {
-  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus'],
+  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus', 'Amán|Amman', 'Nicosia'],
   ormuz: ['IRN', 'ARE', 'OMN', 'Estrecho de Ormuz|Strait of Hormuz'],
   taiwan: ['TWN'],
 };
@@ -85,6 +85,8 @@ try {
         : rot.some((r) => new RegExp(`^(${o})$`).test(idioma === 'es' ? r.nombre : r.nombre_en));
       if (!ok) fallos.push(`${nombre}: falta el rótulo ${o}`);
     }
+    // Ningún rótulo con el punto fuera del cuadro ni pegado al borde (el nombre saldría cortado).
+    for (const r of rot) if (r.x < 0.03 || r.x > 0.97 || r.y < 0.02 || r.y > 0.98) fallos.push(`${nombre}: ${r.iso ?? r.nombre} pegado al borde (${r.x.toFixed(2)}, ${r.y.toFixed(2)})`);
     console.log(`  ${nombre} rótulos: ${[...new Set(rot.map((r) => r.iso ?? (idioma === 'es' ? r.nombre : r.nombre_en)))].join(', ')}`);
     if (a.hash !== b.hash) fallos.push(`${nombre}: el mismo fotograma da píxeles distintos (${a.hash} ≠ ${b.hash})`);
     const atlas = await foto(proyecto('atlas', w, h, idioma, centro, zoom));

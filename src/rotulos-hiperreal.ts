@@ -68,13 +68,18 @@ const aBorde = (x: number, y: number, p: Anillo[], k: number) => {
 
 // Rótulos pintados en el último fotograma (scripts/prueba-hiperreal.mjs): se apuntan al dibujar, porque al terminar la
 // foto el mapa ya no existe.
-type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | null};
+type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | null; x: number; y: number};
 let ultimos: Rotulo[] = [];
 const escuchando = new WeakSet<object>();
 const apuntar = (m: MapLibre) => {
   const capas = ['hiper-paises', 'hiper-estrechos', 'ciudades-texto-a', 'ciudades-texto-b'].filter((id) => m.getLayer(id));
-  ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => ({capa: f.layer.id, nombre: String(f.properties?.nombre ?? ''),
-    nombre_en: String(f.properties?.nombre_en ?? ''), iso: (f.properties?.iso as string | undefined) ?? null}));
+  const c = m.getContainer();
+  ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => {
+    const g = f.geometry as GeoJSON.Point;
+    const p = m.project(g.coordinates as [number, number]);
+    return {capa: f.layer.id, nombre: String(f.properties?.nombre ?? ''), nombre_en: String(f.properties?.nombre_en ?? ''),
+      iso: (f.properties?.iso as string | undefined) ?? null, x: p.x / c.clientWidth, y: p.y / c.clientHeight};
+  });
 };
 export const rotulosHiperreal = () => ultimos;
 
@@ -149,4 +154,31 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
       properties: {...pa.props, visible: Math.round(frac * 1e5) / 1e5, escala: Math.round(escala * 100) / 100}});
   }
   fuente.setData({type: 'FeatureCollection', features: puntos});
+};
+
+/**
+ * Ciudades y estrechos solo con el punto dentro de un margen de seguridad del cuadro (12 % a los lados, 8 % arriba y abajo): un
+ * nombre junto al borde salía cortado («Ciudad de Kuwait»). Se añade al filtro que la capa tenga (capitales de la
+ * historia, capas.ts), sin pisarlo. Llamar en cada fotograma, después de rotulosDeLaHistoria.
+ */
+const puestos = new WeakMap<object, Map<string, {base: unknown; puesto: unknown}>>();
+export const ciudadesDentroDelCuadro = (map: MapLibre) => {
+  const b = map.getBounds();
+  const [o, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+  const ix = (e - o) * 0.12;
+  const iy = (n - s) * 0.08;
+  const caja = {type: 'Polygon', coordinates: [[[o + ix, s + iy], [e - ix, s + iy], [e - ix, n - iy], [o + ix, n - iy], [o + ix, s + iy]]]};
+  let reg = puestos.get(map);
+  if (!reg) puestos.set(map, (reg = new Map()));
+  for (const id of ['ciudades-texto-a', 'ciudades-texto-b', 'hiper-estrechos']) {
+    if (!map.getLayer(id)) continue;
+    const actual = map.getFilter(id) ?? null;
+    const r = reg.get(id);
+    // Si el filtro no es el que pusimos, alguien lo cambió (capas.ts): esa es la nueva base.
+    const base = r && JSON.stringify(actual) === JSON.stringify(r.puesto) ? r.base : actual;
+    const puesto = ['all', ...(base ? [base] : []), ['within', caja]];
+    if (JSON.stringify(puesto) === JSON.stringify(actual)) continue;
+    map.setFilter(id, puesto as never);
+    reg.set(id, {base, puesto: map.getFilter(id) ?? puesto});
+  }
 };

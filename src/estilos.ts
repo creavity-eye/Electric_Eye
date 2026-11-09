@@ -524,10 +524,10 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
  */
 export const capasMarHiperreal = (): LayerSpecification[] => [
   // El mar de EOX no es foto: es un sombreado sintético de batimetría con escalones, costuras entre teselas de
-  // distinto nivel y manchas sueltas (Ormuz). Se tapa con un velo azul al 90 % y, encima, el degradado por
+  // distinto nivel y manchas sueltas (Ormuz). Se tapa con un velo azul opaco y, encima, el degradado por
   // profundidad muy suave (22 %): se lee la plataforma y el talud sin escalones marcados. La rama de agua (GEBCO
   // continuo + agua viva) sustituye esta función.
-  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#164C78', 'fill-antialias': false, 'fill-opacity': 0.9}},
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#164C78', 'fill-antialias': false, 'fill-opacity': 1}},
   {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {'fill-antialias': false, 'fill-opacity': 0.22,
     'fill-color': ['step', ['get', 'prof'], '#1F5C86', 200, '#174E78', 1000, '#12416A', 2000, '#0E365C', 3000, '#0B2D50',
       4000, '#092645', 5000, '#07203B', 6000, '#061A31'] as unknown as ExpressionSpecification}},
@@ -1151,11 +1151,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5,
           'text-opacity': BORDE_PAIS}});
   }
-  if (atlas) capas.push(...ciudades);
   if (id === 'hiperreal') {
-    // Países en el área visible (src/rotulos-hiperreal.ts) y estrechos clave (solo Hiperreal). Van ENCIMA de las
-    // ciudades en la lista: MapLibre coloca antes lo de abajo, así las capitales ganan el sitio y el nombre de país,
-    // que comparte la colisión, se aparta o no sale (IRAK ya no tapa a Bagdad).
+    // Países en el área visible (src/rotulos-hiperreal.ts) y estrechos clave (solo Hiperreal). Van DEBAJO de las
+    // ciudades: MapLibre coloca primero lo de arriba, así las capitales (Amán, Nicosia) ganan el sitio y el nombre de
+    // país, que comparte la colisión, se aparta o cede.
     capas.push({id: 'hiper-paises', type: 'symbol', source: 'hiper-etiquetas',
       filter: ['all', ['<', ['coalesce', ['get', 'min_label'], 5], 6], filtroSinOcultos(o)] as unknown as ExpressionSpecification,
       layout: {'text-field': ['upcase', nombreCorto(o)], 'text-font': FUENTE_TIMES, 'text-letter-spacing': 0.14,
@@ -1164,7 +1163,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           5, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 22, ['get', 'rank']]],
           8, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 30, ['*', 1.5, ['get', 'rank']]]]],
         // Si en su punto choca (ISRAEL junto a Amán), se pone al lado, sin tapar a nadie.
-        'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.4,
+        'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+        'text-radial-offset': 0.9,
         'text-max-width': 9, 'text-padding': 3, 'text-allow-overlap': false, 'text-ignore-placement': false,
         'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'visible'], 0]]} as unknown as SymbolLayerSpecification['layout'],
       paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6}});
@@ -1173,6 +1173,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 3} as unknown as SymbolLayerSpecification['layout'],
       paint: {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.6)', 'text-halo-width': 1.3, 'text-halo-blur': 0.6}});
   }
+  if (atlas) capas.push(...ciudades);
   if (id === 'hiperreal') {
     // Las ciudades van encima (se colocan primero) y los países, ya sin solaparse, se apartan de ellas (IRAK pisaba a
     // Bagdad). Tamaño de país contenido (el del atlas crece ×1,37 por nivel: a z6–7 IRÁN u OMÁN no cabían y no salía

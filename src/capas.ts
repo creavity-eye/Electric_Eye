@@ -26,7 +26,7 @@ import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 import {rodadoRuta} from './movimiento-unidades';
-import {actualizarPaisesHiperreal} from './rotulos-hiperreal';
+import {actualizarPaisesHiperreal, ciudadesDentroDelCuadro} from './rotulos-hiperreal';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -2725,6 +2725,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (map.getSource('mm-tramas')) medir('ae.fijar:mm-tramas', () => fijar(map, 'mm-tramas', fc(tramas)));
   if (map.getSource('mm-carriles')) medir('ae.fijar:mm-carriles', () => fijar(map, 'mm-carriles', fc(carriles)));
   medir('ae.rotulosDeLaHistoria', () => rotulosDeLaHistoria(map, p, t));
+  if (p.estilo === 'hiperreal') medir('ae.ciudadesDentro', () => ciudadesDentroDelCuadro(map));
   medir('ae.reservarCredito', () => reservarCredito(map, conCreditosEpocas(p)));
   // Capas temáticas del catálogo (ríos, población, comercio…): cada una con sus capas propias (src/tematicas.ts).
   medir('ae.aplicarTematicas', () => aplicarTematicas(map, p, t, geometrias));
