@@ -1126,7 +1126,9 @@ servidor.registerTool('configurar_estilo', {
     estilo: z.enum(IDS_ESTILO).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
-      'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
+      'con la misma estructura. Úsala para que cada pieza tenga color propio. acabado (solo atlas): "atlas" (por defecto) o ' +
+      '"hiperreal" (hyperreal: luz suiza del relieve, etalonaje de cine, grano por fotograma, aire en planos inclinados, ' +
+      'desenfoque suave en 9:16).'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
     tipografia: z.enum(['clasica', 'editorial', 'moderna', 'tecnologia']).optional().describe('Letra de los textos y ' +
       'cartelas de la pieza: "clasica" (Times del atlas: historia, guerras, Guerra Fría), "editorial" (serifa de revista: ' +
@@ -1662,15 +1664,17 @@ servidor.registerTool('plantilla_reel', {
     'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
     'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 30–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
-  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false)},
-}, async ({pasos, duracion, aplicar}) => {
-  const r = plantillaReel({pasos, duracion});
+  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false),
+    acabado: z.enum(['atlas', 'hiperreal']).optional().describe('Acabado del atlas: "hiperreal" (hyperreal) para el aspecto de cine.')},
+}, async ({pasos, duracion, aplicar, acabado}) => {
+  const r = plantillaReel({pasos, duracion, acabado});
   if (!aplicar) {
     return texto({guion: r.guion, planos: r.planos, elementos: r.elementos, ...(r.avisos.length ? {avisos: r.avisos} : {}),
       ...(r.revision.length ? {revision: r.revision} : {}), siguiente: 'planos_de_camara({planos}) y anadir_elementos({elementos}), ' +
         'o repite con aplicar: true.'});
   }
   const p = await proyectoActual();
+  if (r.opciones) Object.assign(p, {estilo: r.estilo, opciones: {...p.opciones, ...r.opciones}});
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), contextoCamara(p), {inicio: 0});
   p.camara = tomasDeEstilo(p, m.kfs).map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
   p.duracion = r.duracion;

@@ -23,15 +23,40 @@ export const NOMBRES_ESTILO = {
   grabado: ['grabado', 'papel antiguo', 'lamina antigua', 'grabado antiguo', 'sepia'],
 };
 
+/**
+ * Acabados de un estilo (hoy, solo del atlas): «Estilo: hiperreal» = atlas con opciones.acabado 'hiperreal' (luz suiza
+ * del relieve, etalonaje, grano por fotograma, aire y lente suave; docs/MAPA-HIPERREAL.md). ES y EN.
+ */
+export const NOMBRES_ACABADO = {
+  hiperreal: ['hiperreal', 'hiperrealista', 'atlas hiperreal', 'hiperreal atlas', 'hyperreal', 'hyper real', 'hyperrealistic',
+    'hyperreal atlas', 'atlas hyperreal'],
+};
+export const ESTILO_DE_ACABADO = {hiperreal: 'atlas'};
+
 const limpiar = (s) => sinAcentos(s).replace(/[()«»"'.,;]/g, ' ').replace(/[\s_-]+/g, ' ').trim();
 const TABLA = Object.entries(NOMBRES_ESTILO).flatMap(([id, ns]) => ns.map((n) => [limpiar(n), id]))
   .sort((a, b) => b[0].length - a[0].length); // el nombre más largo primero: «noche dramatica» antes que «noche»
 
+const TABLA_ACABADO = Object.entries(NOMBRES_ACABADO).flatMap(([id, ns]) => ns.map((n) => [limpiar(n), id]))
+  .sort((a, b) => b[0].length - a[0].length);
+const valorPedido = (texto) => {
+  const m = sinAcentos(texto).match(/(?:^|[\n.;(])\s*(?:estilo(?: de mapa)?|style|map style|acabado|finish)\s*[:=]\s*([^\n.;)]+)/);
+  return m ? limpiar(m[1]) : null;
+};
+/** Acabado pedido con «Estilo: hiperreal» / «Style: hyperreal» / «Acabado: hiperreal», o null. */
+export const acabadoPedido = (texto) => {
+  const v = valorPedido(texto);
+  if (!v) return null;
+  for (const [n, id] of TABLA_ACABADO) if (v === n || v.startsWith(`${n} `)) return id;
+  return null;
+};
+
 /** Id del estilo pedido con «Estilo: <nombre>» (o «estilo <nombre>» al principio de línea), o null. */
 export const estiloPedido = (texto) => {
-  const m = sinAcentos(texto).match(/(?:^|[\n.;(])\s*estilo(?: de mapa)?\s*[:=]\s*([^\n.;)]+)/);
-  if (!m) return null;
-  const v = limpiar(m[1]);
+  const ac = acabadoPedido(texto);
+  if (ac) return ESTILO_DE_ACABADO[ac];
+  const v = valorPedido(texto);
+  if (!v) return null;
   for (const [n, id] of TABLA) if (v === n || v.startsWith(`${n} `)) return id;
   return null;
 };
@@ -49,7 +74,18 @@ export const estiloDelEncargo = (mensajes) => {
  * opciones propias del estilo, OPCIONES_DE_ESTILO). */
 export const aplicarEstiloPedido = (proyecto, mensajes) => {
   const pedido = estiloDelEncargo(mensajes);
-  if (!pedido || !proyecto || proyecto.estilo === pedido) return false;
-  proyecto.estilo = pedido;
-  return true;
+  if (!pedido || !proyecto) return false;
+  let cambia = false;
+  if (proyecto.estilo !== pedido) {
+    proyecto.estilo = pedido;
+    cambia = true;
+  }
+  // Acabado del último mensaje que pidió estilo: «Estilo: hiperreal» lo pone; «Estilo: atlas» lo quita.
+  const ultimo = [...(mensajes ?? [])].reverse().find((m) => estiloPedido(m?.texto ?? m));
+  const acabado = acabadoPedido(ultimo?.texto ?? ultimo) ?? (pedido === 'atlas' ? 'atlas' : undefined);
+  if (acabado && (proyecto.opciones?.acabado ?? 'atlas') !== acabado) {
+    proyecto.opciones = {...proyecto.opciones, acabado};
+    cambia = true;
+  }
+  return cambia;
 };

@@ -475,6 +475,51 @@ const relieveAtlas = (): LayerSpecification => {
 };
 
 /**
+ * Acabado «Hiperreal» del atlas (docs/MAPA-HIPERREAL.md, paso 1): luz de relieve al estilo suizo (Imhof).
+ * - Tinte hipsométrico suave (color-relief): llanos casi intactos (el color de cada país manda), laderas ocres y cumbres
+ *   gris claro; transparente bajo 200 m para no ensuciar el resaltado de los países.
+ * - Oclusión ambiental (sky-view aproximado): 8 direcciones casi cenitales que solo oscurecen, en azul frío; los valles
+ *   y gargantas se cierran, las crestas no.
+ * - Luz principal multidireccional (noroeste fuerte + oeste y norte de relleno): ACLARA las laderas al sol en cálido
+ *   (luz de tarde) y oscurece en frío las de sombra. La luz va fija en el mapa: no cambia con el rumbo de la cámara.
+ * Todo es estático (sin tiempo): el mismo fotograma da los mismos píxeles.
+ */
+export const NOMBRES_ACABADO = {atlas: {es: 'Atlas', en: 'Atlas'}, hiperreal: {es: 'Hiperreal', en: 'Hyperreal'}} as const;
+export const esHiperreal = (id: EstiloId | undefined, o: Partial<OpcionesEstilo>) => id === 'atlas' && o.acabado === 'hiperreal';
+const relieveHiperreal = (): LayerSpecification[] => {
+  const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7)).toFixed(3);
+  const exagZoom = (k: number) => ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3) * k, 7.5, exag(7.5) * k,
+    9, exag(7.5) * 0.8 * k, 10, exag(7.5) * 0.7 * k] as unknown as ExpressionSpecification;
+  return [
+    {id: 'relieve-hipso', type: 'color-relief', source: 'dem-detalle', paint: {
+      'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+        150, 'rgba(214,196,150,0)', 400, 'rgba(206,186,138,0.20)', 900, 'rgba(190,160,112,0.32)',
+        1600, 'rgba(168,138,100,0.40)', 2600, 'rgba(160,146,128,0.42)', 3800, 'rgba(206,202,196,0.50)',
+        5000, 'rgba(244,244,246,0.70)'],
+      'color-relief-opacity': 1,
+    }} as unknown as LayerSpecification,
+    {id: 'relieve-ao', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-exaggeration': exagZoom(0.7),
+      'hillshade-illumination-direction': [0, 45, 90, 135, 180, 225, 270, 315],
+      'hillshade-illumination-altitude': [62, 62, 62, 62, 62, 62, 62, 62],
+      'hillshade-highlight-color': Array(8).fill('rgba(0,0,0,0)'),
+      'hillshade-shadow-color': Array(8).fill('rgba(44,40,50,0.26)'),
+      'hillshade-illumination-anchor': 'map',
+    }} as unknown as LayerSpecification,
+    {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-exaggeration': exagZoom(1.3),
+      'hillshade-illumination-direction': [315, 270, 350],
+      'hillshade-illumination-altitude': [38, 45, 50],
+      'hillshade-highlight-color': ['rgba(255,222,160,0.7)', 'rgba(255,238,210,0.2)', 'rgba(255,236,205,0.16)'],
+      'hillshade-shadow-color': ['rgba(50,42,44,0.85)', 'rgba(54,46,50,0.3)', 'rgba(54,46,50,0.24)'],
+      'hillshade-illumination-anchor': 'map',
+    }} as unknown as LayerSpecification,
+  ];
+};
+
+/**
  * Lagos del atlas: el agua multiplica el color de debajo por (0,81; 0,92; 0,97). Sobre la crema da #C6D1CB (el color
  * de lagos y plataforma) y dentro de un país resaltado, su color teñido: #B79061 en el naranja (medido #B69061) y
  * #538C57 en el verde (medido #548A58). MapLibre no mezcla por multiplicación, así que se calcula con el color y la
@@ -669,7 +714,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
           7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     }
-    if (id === 'atlas') capas.push(relieveAtlas());
+    if (id === 'atlas') capas.push(...(o.acabado === 'hiperreal' ? relieveHiperreal() : [relieveAtlas()]));
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
     else if (id === 'videojuego') {
       // Relieve de juego: sombras duras y frías, luces cálidas, el sol desde el noroeste como en los RTS.
@@ -1316,6 +1361,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // clara de cielo y bruma azulada que se leía como un fallo; así lo lejano se funde con el campo y no hay franja.
   if (id === 'videojuego' && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#7DA85A', 'horizon-color': '#7DA85A',
     'fog-color': '#7DA85A', 'sky-horizon-blend': 1, 'fog-ground-blend': 0.9, 'horizon-fog-blend': 1, 'atmosphere-blend': 0});
+  // Hiperreal: cielo y bruma de aire limpio (perspectiva aérea); con relieve 3D, MapLibre funde lo lejano en ella.
+  if (esHiperreal(id, o) && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#9DB8D2', 'horizon-color': '#E4E9EC',
+    'fog-color': '#D9E2E8', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0});
   if (o.ciudad3d && estilo.sky) Object.assign(estilo.sky, {'fog-ground-blend': 0.96, 'horizon-fog-blend': 0.35});
   // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
   if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);
