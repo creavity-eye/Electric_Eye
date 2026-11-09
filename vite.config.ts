@@ -26,6 +26,9 @@ export default defineConfig({
   // El worker de MapLibre 6 es un módulo ES.
   worker: {format: 'es'},
   define: {__COMPILACION__: JSON.stringify(COMPILACION)},
+  // En desarrollo, el preempaquetado de dependencias con el mismo objetivo que el build (satellite.js usa await de nivel
+  // superior: con el objetivo por defecto, `vite` sin build se caía al abrir render.html).
+  optimizeDeps: {esbuildOptions: {target: 'es2022'}},
   build: {
     target: 'es2022', chunkSizeWarningLimit: 2000,
     // Dos páginas: el editor y la del render en segundo plano (sin interfaz).

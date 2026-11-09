@@ -251,7 +251,7 @@ const FRAG_CUERPO = /* glsl */ `
       vec3 nm = hayAux > 0.5 ? textureGrad(relieve, uv, dx, dy).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
       vec3 nr = normalize(modelo * normalize(este * nm.x + norte * nm.y + arriba * nm.z));
       vec3 V = normalize(vVista);
-      vec3 P = n * ATMOSPHERE.bottom_radius;
+      vec3 P = n * (ATMOSPHERE.bottom_radius + 0.02);
       vec3 cam = cameraPosition * kAtm;
       // Sombra de las nubes en el suelo: la nube que hay entre el punto y el Sol, a hNubes de altura (proyección
       // sobre el plano tangente; en la Tierra de cine, la sombra cae al lado contrario del Sol).
