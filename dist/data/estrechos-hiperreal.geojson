@@ -96,6 +96,22 @@
     "rank": 2,
     "tipo": "strait"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     121.0,
+     21.0
+    ]
+   },
+   "properties": {
+    "nombre": "Estrecho de Luzón",
+    "nombre_en": "Luzon Strait",
+    "rank": 2,
+    "tipo": "strait"
+   }
   }
  ]
 }
