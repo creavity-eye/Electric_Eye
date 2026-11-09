@@ -502,7 +502,10 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     ctx.shadowBlur = 6 * s;
     const etq = `${q.obj} · ${distanciaTexto(q.d, q.en)}`;
     const tw = ctx.measureText(etq).width;
-    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), y - r - 12 * s);
+    // Encima del marcador; si ahí pisa el bloque de datos (líneas largas, como el corredor de la ISS), debajo.
+    const finDatos = top + (138 + Math.max(0, lineas.length - 1) * 38 + 16) * s;
+    const ye = y - r - 12 * s - 22 * s < finDatos ? y + r + 30 * s : y - r - 12 * s;
+    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), ye);
     ctx.shadowBlur = 0;
   }
 };
