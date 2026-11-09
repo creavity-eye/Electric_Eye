@@ -79,6 +79,8 @@ try {
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
 const RELIEVE = join(RAIZ, 'relieve');
+// Datos grandes fuera de git y de dist/ (scripts/preparar-gebco.py): batimetría GEBCO del estilo hiperreal (~200 MB).
+const GEBCO = join(process.env.EE_DATOS_GRANDES || join(RAIZ, 'datos-grandes'), 'gebco');
 const TEMATICAS = join(RAIZ, 'public', 'data', 'tematicas');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.log('  Falta la carpeta dist/ del editor. Compilando (solo esta vez)...');
@@ -231,6 +233,15 @@ const atender = (req, res) => {
       res.writeHead(200, {'Content-Type': tesela.endsWith('.png') ? 'image/png' : 'image/webp', 'Cache-Control': 'max-age=86400'});
       return enviar(tesela, res);
     }
+  }
+  // Batimetría GEBCO (estilo hiperreal). Sin teselas, 204: MapLibre lo toma como tesela vacía y se ve el mar de la imagen.
+  if (ruta.startsWith('/gebco/')) {
+    const tesela = normalize(join(GEBCO, ruta.slice('/gebco/'.length)));
+    if (tesela.startsWith(GEBCO + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
+      res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'});
+      return enviar(tesela, res);
+    }
+    return res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
   }
   // Capas temáticas (~30 MB): se sirven de public/, sin copia en dist/ dentro del repositorio.
   if (ruta.startsWith('/data/tematicas/')) {

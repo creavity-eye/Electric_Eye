@@ -35,6 +35,9 @@ export const CATALOGO_ESTILOS = [
   {id: 'videojuego', es: 'Videojuego (estrategia)', en: 'Video game (strategy)',
     dEs: 'mapa de estrategia en tiempo real: relieve 3D exagerado, colores de juego, cámara a 52°',
     dEn: 'real-time strategy map: exaggerated 3D relief, game colours, 52° camera'},
+  {id: 'hiperreal', es: 'Hiperreal (mar vivo)', en: 'Hyperreal (living sea)',
+    dEs: 'foto real de la Tierra con el fondo marino de GEBCO en degradado continuo y agua viva con reflejo del sol',
+    dEn: 'real photo of the Earth with GEBCO seafloor in a continuous gradient and living water with sun glint', imagen: true},
 ];
 
 export const IDS_ESTILO = CATALOGO_ESTILOS.map((e) => e.id);

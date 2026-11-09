@@ -610,7 +610,7 @@ export type Elemento = ElemEspacio | ElemEsquema | ElemPais | ElemRuta | ElemPin
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
-  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego';
+  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego' | 'hiperreal';
 
 export type OpcionesEstilo = {
   relieve: boolean;

@@ -131,6 +131,9 @@ const pasos = [
   // píxeles (mismo mapa y mapa nuevo), grano distinto entre fotogramas, ≠ atlas, atlas por defecto intacto; Taiwán EN.
   ['Acabado hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
   ['Acabado hiperreal: determinismo', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 32), '--rapida']],
+  // Agua viva del estilo hiperreal (src/agua-viva.ts): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua
+  // se mueve con t y en SwiftShader no pasa del doble del tiempo por fotograma del estilo 'tierra'.
+  ['Agua viva (hiperreal): determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).

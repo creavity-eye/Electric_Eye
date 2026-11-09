@@ -79,3 +79,20 @@ Cada rama lleva capturas antes y después (16:9 y 9:16, ES y EN) revisadas con c
   tonos, viñeta, grano con semilla = fotograma. Lente más suave (franja nítida ancha; en 9:16, del 17 % al 86 %).
 - Cielo y bruma de MapLibre propios del acabado (se notan con relieve 3D).
 - Prueba: `scripts/prueba-hiperreal.mjs` (en la puerta, `--rapida`); capturas en `docs/img/hiperreal-luz/`.
+## Hecho · rama `mapa-hiperreal-agua` (9-11-2026)
+
+- Estilo nuevo **`hiperreal`** («Hiperreal (mar vivo)» / «Hyperreal (living sea)»): imagen Blue Marble + mar GEBCO + agua viva. El atlas no cambia.
+- **Batimetría GEBCO_2025 continua**: `scripts/preparar-gebco.py` (rejilla de 15″ → teselas Terrarium z0–7, media por área, máscara de mar = `public/data/oceano.geojson`). ~680 MB **fuera de git y de dist/**: `datos-grandes/gebco/` (o `EE_DATOS_GRANDES`), servido en `/gebco/` por `servidor/iniciar.mjs` y vite; sin teselas responde 204 y se ve el mar de la imagen. Color por `color-relief` con rampa continua (`RAMPA_MAR_HIPERREAL`) y relieve submarino (`hillshade` con el sol del relieve, 315°).
+- **Agua viva** (`src/agua-viva.ts`): capa WebGL propia de MapLibre que reutiliza la textura GEBCO ya subida; dos normal maps procedurales con el flujo de dos fases de Water2, t = fotograma/fps (`fijarAgua` en `src/capas.ts`), octavas ancladas al mundo y movimiento que se apaga a escala continental, especular Blinn–Phong + Fresnel con el sol del relieve, espuma de orilla 0–8 m, plataforma translúcida.
+- **Prueba** `scripts/prueba-agua-viva.mjs` (en la puerta): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua se mueve, y en SwiftShader ≤ 2× el tiempo de `tierra` (medido: ×1,25).
+- Pendiente: GLO-90/30 por región para costas más finas a z ≥ 9 (GEBCO a z7 ≈ 1,2 km/px); preset y transición atlas ↔ hiperreal (rama de textura).
+
+### Preparar los datos en el PC del usuario
+
+Un solo comando: `npm run preparar-hiperreal` (`scripts/preparar-hiperreal.mjs`).
+
+- Descarga GEBCO_2025 de la URL oficial (BODC/CEDA, 7,5 GB) con progreso; si se corta, se relanza y sigue (Range).
+- Instala numpy, h5py y Pillow si faltan y genera las teselas z0–7 (también reanudable: mosaico por bandas y teselas atómicas).
+- Destino: `$EE_DATOS_GRANDES` o, por defecto, `datos-grandes/` dentro del repo (ignorada en git). Ocupa ~8,5 GB mientras trabaja y ~0,7 GB al final (`--borrar-crudo` borra el .nc).
+- Tiempo: 10–40 min de descarga (según la línea) y ~25 min de cálculo (4 núcleos).
+- Tierra = Natural Earth **y** GEBCO ≥ −10 m: los islotes que Natural Earth dibuja más grandes que la realidad ya no muestran el mar negro de la foto.
