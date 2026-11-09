@@ -5,7 +5,8 @@
 //     y de las órbitas en 16:9 y 9:16, ES y EN, en docs/img/espacio/atmosfera/.
 // Uso: node scripts/prueba-espacio-atmosfera.mjs [puerto] [--sin-navegador]   (necesita el build: npm run build)
 import {spawn} from 'node:child_process';
-import {existsSync, mkdirSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {CAPAS_NUEVAS} from '../servidor/espacio.mjs';
 
 const args = process.argv.slice(2);
 const PUERTO = Number(args.find((a) => /^\d+$/.test(a)) ?? 5898);
@@ -41,14 +42,16 @@ if (!args.includes('--sin-navegador')) {
       await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 240000});
       return pag;
     };
-    const fecha = '2026-06-21T12:00:00Z';
+    // Fecha dentro de la validez de los TLE (CelesTrak, ±3 días): así salen la ISS y los satélites de las capas.
+    const tle = JSON.parse(readFileSync('public/espacio/tle/estaciones.json', 'utf8'));
+    const fecha = new Date(Math.round(Date.parse(tle.descargado) / 3600e3) * 3600e3).toISOString();
     const proyecto = (ancho, alto, idioma, viaje) => ({
       version: 1, esquema: 2, id: 'prueba-atm', creado: fecha, nombre: 'Atmósfera', ancho, alto, fps: 30, duracion: 20,
       estilo: 'atlas', preset: null, marca: null, fuente: '',
       opciones: {relieve: false, terreno3d: false, globo: false, etiquetasPaises: false, ciudades: false, rios: false, mares: false, grano: 0, vineta: 0, desenfoque: 0, etalonaje: 0, idioma, idiomaElegido: true, ocultarRotulos: []},
       camara: [{id: 'a', t: 0, centro: [2, 20], zoom: 3, rumbo: 0, inclinacion: 0, curva: 'suave', vuelo: false}],
       elementos: [{id: 'esp', tipo: 'espacio', nombre: 'Espacio', desde: 0, hasta: 20, fundido: 0.01, fecha, viaje, orbitas: [],
-        tramo: 4, pausa: 3, velocidad: 60, rotulos: true, leyenda: true, origen: [-40, 20]}],
+        tramo: 4, pausa: 3, velocidad: 60, rotulos: true, leyenda: true, origen: [-40, 20], capas: {...CAPAS_NUEVAS}}],
     });
     const foto = async (pag, p, t) => {
       const ancho = p.ancho > p.alto ? 1280 : 540;

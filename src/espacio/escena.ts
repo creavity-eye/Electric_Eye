@@ -269,14 +269,15 @@ const FRAG_CUERPO = /* glsl */ `
       // Mar: brillo del Sol (Blinn-Phong) con la luz del Sol que atraviesa el aire, sin nubes encima.
       vec3 Hh = normalize(solDir + V);
       float nh = max(dot(n, Hh), 0.0);
-      float espec = (pow(nh, 220.0) * 1.6 + pow(nh, 28.0) * 0.12) * agua * (1.0 - nubes);
-      suelo += solIrrN * espec * 0.6;
+      // Reflejo del Sol con rugosidad de mar real (~0,2 rad de pendiente): núcleo pequeño y halo corto, no una mancha.
+      float espec = (pow(nh, 2500.0) * 1.0 + pow(nh, 320.0) * 0.035) * agua * (1.0 - nubes);
+      suelo += solIrrN * espec;
       // Nubes: difusoras blancas (albedo 0,9) con la misma luz que el suelo bajo ellas.
       vec3 nube = vec3(0.9) * (solIrrN + cieloIrr) * RECIPROCAL_PI;
       vec3 superficie = mix(suelo, nube, nubes * 0.88);
       // Noche: luces de ciudad (Black Marble), tapadas en parte por las nubes; se apagan con el día (luz del cielo).
       float dia = smoothstep(-0.10, 0.10, ndl);
-      superficie += vec3(1.0, 0.72, 0.38) * ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes) * kLuces * 0.012;
+      superficie += vec3(1.0, 0.72, 0.38) * ax.b * ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes) * kLuces * 0.06;
       // Perspectiva aérea: transmitancia y luz dispersada entre la cámara y el punto.
       vec3 trans;
       vec3 dispersa = GetSkyRadianceToPoint(cam, P, 0.0, solDir, trans);
@@ -353,7 +354,7 @@ const FRAG_ATM = /* glsl */ `
       if (dot(c, c) < R * R && t > 0.0) discard;
       vec3 trans;
       vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, solDir, trans);
-      gl_FragColor = vec4(tonoAtm(L) * k, 1.0);
+      gl_FragColor = vec4(tonoAtm(L * 0.7) * k, 1.0);
       return;
     }
     float t = -dot(o, v);

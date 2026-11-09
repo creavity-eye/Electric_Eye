@@ -83,8 +83,8 @@ export const uniformesAtmosfera = (tablas: TablasAtmosfera | null) => ({
   irradiance_texture: {value: tablas?.irradiancia ?? null},
   hayAtm: {value: tablas ? 1 : 0},
   kAtm: {value: K_ATM},
-  /** Exposición: la luminancia va relativa a la del Sol; ×10 deja el suelo de día en ~0,7 tras el tono. */
-  exposicion: {value: 10},
+  /** Exposición: luminancia relativa a la del Sol; ×2,6 deja el mar de día en azul profundo y las nubes sin quemar (Blue Marble). */
+  exposicion: {value: 2.6},
 });
 
 /** Cabecera GLSL: defines de tamaño, uniformes y las funciones de Bruneton (antes del main del shader). */
