@@ -17,6 +17,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {chromium} from 'playwright-core';
 import {cuadrosBlancos} from '../../servidor/cuadros-blancos.mjs';
+import {coordenadas, teselaHiperreal, tipoImagen} from '../../servidor/hiperreal-teselas.mjs';
 import {construirCasos, RAIZ} from './casos.mjs';
 import {detectarCaso, detectarFotograma, GRAVEDAD, medirFoto, UMBRAL} from './detectores.mjs';
 
@@ -30,6 +31,7 @@ const HOJAS = !args.includes('--sin-hojas');
 const FECHA = new Date().toISOString().slice(0, 10);
 const DIR_INFORME = join(RAIZ, opcion('informe', RAPIDA ? '.tmp/qa' : 'docs/qa'));
 const DIR_HOJAS = RAPIDA ? join(RAIZ, '.tmp/qa/hojas') : join(RAIZ, 'docs/img/qa', FECHA);
+const GEBCO = join(process.env.EE_DATOS_GRANDES || join(RAIZ, 'datos-grandes'), 'gebco');
 const TOPE_CASO = Number(opcion('tope', 900)) * 1000; // s por caso antes de darlo por colgado
 
 let casos = construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
@@ -130,6 +132,19 @@ const abrirPagina = async () => {
   const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
   await pag.routeWebSocket(/.*/, () => {});
   await pag.addInitScript(ganchos, [CIUDADES]);
+  // Lo que sirve servidor/iniciar.mjs y no vite preview: la textura del Hiperreal (caché de EOX, la pide si falta), la
+  // batimetría GEBCO y las capas temáticas. Sin esto el Hiperreal salía con la base de z5 escalada (borroso).
+  await pag.route(/\/(hiperreal|gebco)\/|\/data\/tematicas\//, async (ruta) => {
+    const p = new URL(ruta.request().url()).pathname;
+    if (p.startsWith('/hiperreal/')) {
+      const c = coordenadas(p.slice('/hiperreal/'.length));
+      const b = c ? await teselaHiperreal(...c).catch(() => null) : null;
+      return b ? ruta.fulfill({status: 200, contentType: tipoImagen(b), body: b}) : ruta.fulfill({status: 404, body: ''});
+    }
+    const f = p.startsWith('/gebco/') ? join(GEBCO, p.slice(7)) : join(RAIZ, 'public', p);
+    if (existsSync(f)) return ruta.fulfill({status: 200, body: readFileSync(f)});
+    return ruta.fulfill({status: p.startsWith('/gebco/') ? 204 : 404, body: ''});
+  });
   const errores = [];
   pag.on('pageerror', (e) => errores.push(`pageerror: ${String(e.stack ?? e).split('\n').slice(0, 3).join(' | ')}`));
   pag.on('console', (m) => {

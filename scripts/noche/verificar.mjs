@@ -87,6 +87,10 @@ const pasos = [
   // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~9 min por idioma).
   ['Idioma total EN: nada en español (y revisión estática)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=en']],
   ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
+  // Cazador de errores rápido (docs/qa/README.md): 6 proyectos reales (Starship desde Bogotá, sitios ES/EN en atlas e
+  // hiperreal, galería en inglés, plantilla 9:16) con sus detectores (ciudad ausente, textos cortados, idioma, negro…);
+  // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
+  ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)

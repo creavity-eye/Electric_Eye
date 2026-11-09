@@ -69,7 +69,8 @@ export const detectarFotograma = (caso, f) => {
     }
     // El atlas es claro a propósito (papel crema y agua gris verdosa): 0,27–0,3 en costas sin ciudad es el estilo; por
     // debajo de 0,25 ya no se lee nada.
-    if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
+    // Un plano de mar abierto (oscuro y liso: Honolulu a z 6,6) tampoco es «lavado»: lavado es claro y sin contraste.
+    if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 && m.media > 0.45 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
     else if (!SIN_COLOR.has(p.estilo) && m.sat < UMBRAL.saturacion && m.media > 0.25) add('LAVADO', 'baja', `color apagado (saturación media ${m.sat.toFixed(3)})`);
     for (const q of m.blancos ?? []) add('BLANCO', 'alta', `cuadro blanco macizo de ${q.ancho}×${q.alto} px en (${q.x}, ${q.y})`);
     if (zoom >= UMBRAL.ciudadZoom) {
