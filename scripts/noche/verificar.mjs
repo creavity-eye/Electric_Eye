@@ -122,6 +122,9 @@ const pasos = [
   // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
   ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
+  // Agua viva del estilo hiperreal (src/agua-viva.ts): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua
+  // se mueve con t y en SwiftShader no pasa del doble del tiempo por fotograma del estilo 'tierra'.
+  ['Agua viva (hiperreal): determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).

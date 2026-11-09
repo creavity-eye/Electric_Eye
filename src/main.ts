@@ -276,6 +276,7 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (id === 'noche-dramatica') a.push(ATRIBUCION.nocheDramatica, ATRIBUCION.terreno);
   if (id === 'coberturas') a.push(ATRIBUCION.coberturas, ATRIBUCION.terreno);
   if (id === 'grabado') a.push(ATRIBUCION.grabado);
+  if (id === 'hiperreal') a.push(ATRIBUCION.tierra, ATRIBUCION.gebco, ATRIBUCION.terreno);
   // Calles de OpenStreetMap (estilo calles, plano de ciudad 2D o ciudad 3D): una sola atribución aunque vayan juntos.
   if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
   else if (o.ciudad3d) a.push(ATRIBUCION_CIUDAD);

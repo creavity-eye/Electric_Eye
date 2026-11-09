@@ -69,3 +69,11 @@ Cada rama lleva capturas antes y después (16:9 y 9:16, ES y EN) revisadas con c
 - Licencia de HydroRIVERS.
 - Tamaño real de GLO-90.
 - Los procesos de Caspian Report, Vox, Bloomberg y Reuters son inferencia visual. Solo Johnny Harris y RealLifeLore tienen fuente: After Effects + GEOlayers.
+
+## Hecho · rama `mapa-hiperreal-agua` (9-11-2026)
+
+- Estilo nuevo **`hiperreal`** («Hiperreal (mar vivo)» / «Hyperreal (living sea)»): imagen Blue Marble + mar GEBCO + agua viva. El atlas no cambia.
+- **Batimetría GEBCO_2025 continua**: `scripts/preparar-gebco.py` (rejilla de 15″ → teselas Terrarium z0–7, media por área, máscara de mar = `public/data/oceano.geojson`). ~680 MB **fuera de git y de dist/**: `datos-grandes/gebco/` (o `EE_DATOS_GRANDES`), servido en `/gebco/` por `servidor/iniciar.mjs` y vite; sin teselas responde 204 y se ve el mar de la imagen. Color por `color-relief` con rampa continua (`RAMPA_MAR_HIPERREAL`) y relieve submarino (`hillshade` con el sol del relieve, 315°).
+- **Agua viva** (`src/agua-viva.ts`): capa WebGL propia de MapLibre que reutiliza la textura GEBCO ya subida; dos normal maps procedurales con el flujo de dos fases de Water2, t = fotograma/fps (`fijarAgua` en `src/capas.ts`), octavas ancladas al mundo y movimiento que se apaga a escala continental, especular Blinn–Phong + Fresnel con el sol del relieve, espuma de orilla 0–8 m, plataforma translúcida.
+- **Prueba** `scripts/prueba-agua-viva.mjs` (en la puerta): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua se mueve, y en SwiftShader ≤ 2× el tiempo de `tierra` (medido: ×1,25).
+- Pendiente: GLO-90/30 por región para costas más finas a z ≥ 9 (GEBCO a z7 ≈ 1,2 km/px); preset y transición atlas ↔ hiperreal (rama de textura).

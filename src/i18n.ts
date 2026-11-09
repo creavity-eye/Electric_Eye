@@ -195,6 +195,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Coberturas del suelo': 'Land cover',
   'Grabado (papel antiguo)': 'Engraving (old paper)',
   'Videojuego (estrategia)': 'Video game (strategy)',
+  'Hiperreal (mar vivo)': 'Hyperreal (living sea)',
   'Globo 3D': '3D globe',
   'Terreno 3D': '3D terrain',
   'Ciudad 3D (edificios OSM, desde z13)': '3D city (OSM buildings, from z13)',
@@ -272,6 +273,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Opacidad': 'Opacity',
   'Quitar logo': 'Remove logo',
   'Datos: Natural Earth · Relieve: Mapzen/Joerd, AWS Terrain Tiles': 'Data: Natural Earth · Relief: Mapzen/Joerd, AWS Terrain Tiles',
+  'Datos: Natural Earth · Imagen: NASA Blue Marble Next Generation (2004), NASA GIBS · Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público · Relieve: Mapzen/Joerd, AWS Terrain Tiles':
+    'Data: Natural Earth · Imagery: NASA Blue Marble Next Generation (2004), NASA GIBS · Bathymetry: GEBCO_2025 Grid (GEBCO Compilation Group 2025), public domain · Relief: Mapzen/Joerd, AWS Terrain Tiles',
   'Cómo se trabaja': 'How it works',
   '1. Busca un lugar o navega el mapa (arrastrar = mover, clic derecho + arrastrar = girar e inclinar).':
     '1. Find a place or navigate the map (drag = move, right-click + drag = rotate and tilt).',

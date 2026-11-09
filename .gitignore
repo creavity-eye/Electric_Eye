@@ -25,3 +25,7 @@ dist/data/tematicas/
 
 # Enlace de node_modules en los worktrees (node_modules/ solo casa con directorios)
 /node_modules
+
+# Datos grandes fuera de git (batimetría GEBCO del estilo hiperreal: scripts/preparar-gebco.py)
+/datos-grandes
+datos-grandes/

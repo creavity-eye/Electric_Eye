@@ -1069,7 +1069,7 @@ servidor.registerTool('nuevo_proyecto', {
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
-    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
+    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'hiperreal' ? ' · NASA Blue Marble · GEBCO_2025 Grid' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
     camara: [], elementos: [], ...(idioma ? {opciones: {idioma}} : {})};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -1089,7 +1089,8 @@ servidor.registerTool('configurar_estilo', {
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
     'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
     'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
-    'líneas de agua). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
+    'líneas de agua), hiperreal (foto Blue Marble con el fondo marino de GEBCO_2025 en degradado continuo, relieve submarino y agua ' +
+    'viva animada con reflejo del sol y espuma de costa, determinista por fotograma). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
     'cielo de día, cámara a 52° y piezas 3D con sol cálido, contraluz fuerte y tonos ACES).',
   inputSchema: {
     estilo: z.enum(IDS_ESTILO).optional(),

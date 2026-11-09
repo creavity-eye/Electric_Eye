@@ -6,6 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
+import {FUENTE_GEBCO, SOL} from './agua-viva';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
@@ -47,6 +48,7 @@ export const ATRIBUCION = {
   nocheDramatica: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS',
   coberturas: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
   grabado: 'Relieve grabado: AWS Terrain Tiles (Mapzen/Joerd) · costas: Natural Earth',
+  gebco: 'Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público',
 };
 
 /** Primera dirección del Black Marble que responde en este ordenador (o null sin conexión). */
@@ -222,6 +224,16 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['rgba(0,0,0,0)'],
     acento: '#FFB020',
   },
+  // Hiperreal: la foto de la Tierra (Blue Marble) con el mar de GEBCO en degradado continuo y el agua viva encima
+  // (src/agua-viva.ts). Rótulos blancos con halo oscuro, como 'tierra'.
+  hiperreal: {
+    espacio: '#02050A', oceano: '#06172E', tierra: '#4A5A3A', frontera: 'rgba(255,255,255,0.8)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(255,255,255,0.3)', rio: 'rgba(0,0,0,0)', lago: '#123A5C',
+    etiquetaPais: '#FFFFFF', haloPais: 'rgba(0,0,0,0.72)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#BFD8EA', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FF4A2E',
+  },
   calles: {
     espacio: '#E9E6DF', oceano: '#A0C8F0', tierra: '#F8F4F0', frontera: '#8C7FA6', costa: 'rgba(0,0,0,0)',
     provincia: 'rgba(140,127,166,0.4)', rio: 'rgba(0,0,0,0)', lago: 'rgba(0,0,0,0)',
@@ -235,7 +247,7 @@ export const PALETAS: Record<EstiloId, Paleta> = {
 export const NOMBRES_ESTILO = Object.fromEntries(CATALOGO_ESTILOS.map((e) => [e.id, e.es])) as Record<EstiloId, string>; // servidor/catalogo-estilos.mjs
 
 /** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
-export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
+export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'hiperreal'];
 const esImagen = (id: EstiloId) => ESTILOS_IMAGEN.includes(id);
 
 /** Paleta efectiva: la del estilo base con lo que sobrescriba el preset. */
@@ -500,6 +512,42 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
 ];
 
+/**
+ * Rampa continua del mar hiperreal (m → color), de la orilla a la fosa. Tonos de las fotos de satélite en color real y de
+ * los globos de Google Earth/NASA: turquesa lechoso en los bajos (arena y arrecife), cian verdoso en la plataforma,
+ * azul cobalto en el talud y azul noche en las llanuras abisales. Sin escalones: se interpola píxel a píxel.
+ * La transparencia de la plataforma deja ver los bajos reales de la imagen (Bahamas, golfo Pérsico, Mar de China).
+ */
+export const RAMPA_MAR_HIPERREAL: [number, string][] = [
+  [-11000, 'rgba(2,8,26,1)'], [-7000, 'rgba(3,13,38,1)'], [-5000, 'rgba(5,22,56,1)'], [-3500, 'rgba(7,32,72,1)'],
+  [-2200, 'rgba(10,44,90,1)'], [-1200, 'rgba(14,60,108,1)'], [-500, 'rgba(19,79,126,0.98)'], [-200, 'rgba(24,98,140,0.92)'],
+  [-100, 'rgba(30,114,148,0.84)'], [-50, 'rgba(38,128,152,0.74)'], [-25, 'rgba(52,143,156,0.64)'], [-10, 'rgba(78,163,163,0.56)'],
+  [-3, 'rgba(112,184,172,0.5)'], [-1, 'rgba(130,194,178,0.45)'], [0, 'rgba(130,194,178,0)'], [9000, 'rgba(130,194,178,0)'],
+];
+
+/** Mar del estilo hiperreal: la imagen, el color por profundidad (GEBCO) y el relieve del fondo marino. */
+const capasMarHiperreal = (): LayerSpecification[] => [
+  {id: 'imagen', type: 'raster', source: 'img-tierra', paint: {
+    'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.06, 'raster-saturation': 0.08}},
+  // Relieve fijo en gris encima de la tierra (como 'tierra'): el mar lo tapa el color de GEBCO.
+  {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
+    'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}},
+  {id: 'mar-profundidad', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+    'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+      ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+    'color-relief-opacity': 1}} as LayerSpecification,
+  // Relieve del fondo: cañones, dorsales y montes submarinos. La tierra de la tesela es plana (+2 m): no se sombrea.
+  {id: 'mar-relieve', type: 'hillshade', source: FUENTE_GEBCO, paint: {
+    'hillshade-method': 'combined',
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.35] as unknown as ExpressionSpecification,
+    'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
+    'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
+    'hillshade-accent-color': 'rgba(0,6,20,0.2)',
+    'hillshade-illumination-direction': SOL.acimut,
+    'hillshade-illumination-anchor': 'map',
+  }} as LayerSpecification,
+];
+
 /** Suelo real de una batalla bien formado (img y límites [oeste, sur, este, norte]). */
 export const sueloValido = (x: OpcionesEstilo['suelo']): x is NonNullable<OpcionesEstilo['suelo']> =>
   !!x && typeof x.img === 'string' && Array.isArray(x.limites) && x.limites.length === 4 && x.limites.every(Number.isFinite)
@@ -563,6 +611,8 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
+    } else if (id === 'hiperreal') {
+      capas.push(...capasMarHiperreal());
     } else if (id === 'coberturas') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
@@ -1228,6 +1278,12 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       const [w, s, e, n] = o.suelo.limites;
       sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
     }
+  }
+  if (id === 'hiperreal') {
+    // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
+    // teselas el servidor responde 204 y se ve el mar de la propia imagen.
+    sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
+      tileSize: 256, maxzoom: 7, attribution: ATRIBUCION.gebco};
   }
   if (id === 'satelite') {
     sources.sat = {type: 'raster', tiles: [FUENTES.satelite], tileSize: 256, maxzoom: 15, attribution: ATRIBUCION.satelite};
