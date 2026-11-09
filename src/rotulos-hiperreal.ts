@@ -1,0 +1,114 @@
+// Rótulos de país del estilo Hiperreal en el ÁREA VISIBLE (docs/MAPA-HIPERREAL.md). Los de Natural Earth van en un punto
+// fijo por país (su centroide): en un plano cerrado (Ormuz) el de IRÁN, OMÁN o EAU caía fuera del cuadro y no salía
+// ninguno. Aquí, para cada país con tierra en el cuadro, se busca el punto de su polígono RECORTADO al cuadro más
+// alejado de la costa y de los bordes (polo de inaccesibilidad aproximado en una rejilla), y se pinta ahí. Depende solo
+// de los límites de la vista: el mismo fotograma da el mismo punto (determinista).
+import type {Map as MapLibre, GeoJSONSource} from 'maplibre-gl';
+
+type Anillo = [number, number][];
+type Pais = {iso: string; props: Record<string, unknown>; caja: [number, number, number, number]; poligonos: Anillo[][]};
+
+let paises: Pais[] | null = null;
+let carga: Promise<void> | null = null;
+// Última vista calculada, por fuente: cada mapa (vista previa, render, foto de prueba) tiene la suya.
+const ultimaClave = new WeakMap<object, string>();
+
+const MAX_VERTICES = 600;
+const reducir = (a: Anillo): Anillo => {
+  const paso = Math.max(1, Math.ceil(a.length / MAX_VERTICES));
+  return paso === 1 ? a : a.filter((_, i) => i % paso === 0);
+};
+
+/** Carga los polígonos de los países (los mismos de la capa ne-paises). La espera el render (exportar.ts). */
+export const precargarPaisesHiperreal = () => {
+  carga ??= (async () => {
+    try {
+      const gj = await (await fetch(new URL('data/paises.geojson', document.baseURI).href)).json() as GeoJSON.FeatureCollection;
+      paises = [];
+      for (const f of gj.features) {
+        const g = f.geometry;
+        if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) continue;
+        const polis = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map((r) => reducir(r as Anillo)));
+        let [o, s, e, n] = [180, 90, -180, -90];
+        for (const p of polis) for (const [x, y] of p[0]) {
+          o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+        }
+        const props = f.properties ?? {};
+        if (typeof props.iso !== 'string') continue;
+        paises.push({iso: props.iso, props, caja: [o, s, e, n], poligonos: polis});
+      }
+    } catch {
+      paises = [];
+    }
+  })();
+  return carga;
+};
+
+const dentro = (x: number, y: number, r: Anillo) => {
+  let d = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i];
+    const [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+const enPoligono = (x: number, y: number, p: Anillo[]) => dentro(x, y, p[0]) && !p.slice(1).some((h) => dentro(x, y, h));
+/** Distancia (grados «planos», x corregida por la latitud) del punto al borde más cercano. */
+const aBorde = (x: number, y: number, p: Anillo[], k: number) => {
+  let m = Infinity;
+  for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const ax = r[j][0] * k, ay = r[j][1], bx = r[i][0] * k, by = r[i][1];
+    const dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((x * k - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    m = Math.min(m, Math.hypot(x * k - ax - t * dx, y - ay - t * dy));
+  }
+  return m;
+};
+
+/** Pone en la fuente 'hiper-etiquetas' un punto por país visible. Llamar en cada fotograma (solo recalcula si la vista cambia). */
+export const actualizarPaisesHiperreal = (map: MapLibre) => {
+  const fuente = map.getSource('hiper-etiquetas') as GeoJSONSource | undefined;
+  if (!fuente) return;
+  if (!paises) {
+    void precargarPaisesHiperreal();
+    return;
+  }
+  const b = map.getBounds();
+  const [o, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+  const clave = [o, s, e, n].map((v) => v.toFixed(3)).join(',');
+  if (ultimaClave.get(fuente) === clave) return;
+  ultimaClave.set(fuente, clave);
+  // Margen del 7 % del cuadro: un nombre pegado al borde se cortaría.
+  const mx = (e - o) * 0.07;
+  const my = (n - s) * 0.07;
+  const [vo, vs, ve, vn] = [o + mx, s + my, e - mx, n - my];
+  const k = Math.cos((((s + n) / 2) * Math.PI) / 180);
+  const N = 14;
+  const puntos: GeoJSON.Feature[] = [];
+  for (const pa of paises) {
+    const [po, ps, pe, pn] = pa.caja;
+    const [io, is, ie, in_] = [Math.max(vo, po), Math.max(vs, ps), Math.min(ve, pe), Math.min(vn, pn)];
+    if (io >= ie || is >= in_) continue;
+    let mejor: [number, number] | null = null;
+    let puntuacion = -1;
+    let dentroN = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = io + ((i + 0.5) / N) * (ie - io);
+      const y = is + ((j + 0.5) / N) * (in_ - is);
+      const p = pa.poligonos.find((pp) => enPoligono(x, y, pp));
+      if (!p) continue;
+      dentroN++;
+      const borde = Math.min(aBorde(x, y, p, k), (x - vo) * k, (ve - x) * k, y - vs, vn - y);
+      if (borde > puntuacion) {
+        puntuacion = borde;
+        mejor = [x, y];
+      }
+    }
+    // Lo que apenas asoma (una esquina de país) no se rotula.
+    if (!mejor || dentroN < 2 || puntuacion < (vn - vs) * 0.02) continue;
+    puntos.push({type: 'Feature', geometry: {type: 'Point', coordinates: mejor},
+      properties: {...pa.props, visible: Math.round(dentroN * (ie - io) * (in_ - is) * 1000) / 1000}});
+  }
+  fuente.setData({type: 'FeatureCollection', features: puntos});
+};

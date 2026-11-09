@@ -536,13 +536,13 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
 /**
  * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
  *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 60 %,
- *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,08 (ocre, no blanco).
+ *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,16 (Sáhara ocre, no blanco).
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
 const capasHiperreal = (): LayerSpecification[] => {
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.6, 'raster-brightness-min': 0.04, 'raster-contrast': 0.32, 'raster-saturation': 0.08} as const;
+  const foto = {...img, 'raster-brightness-max': 0.58, 'raster-brightness-min': 0.04, 'raster-contrast': 0.34, 'raster-saturation': 0.16} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
@@ -1150,6 +1150,23 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   }
   if (atlas) capas.push(...ciudades);
   if (id === 'hiperreal') {
+    // Países en el área visible (src/rotulos-hiperreal.ts) y estrechos clave (solo Hiperreal). Van ENCIMA de las
+    // ciudades en la lista: MapLibre coloca antes lo de abajo, así las capitales ganan el sitio y el nombre de país,
+    // que comparte la colisión, se aparta o no sale (IRAK ya no tapa a Bagdad).
+    capas.push({id: 'hiper-paises', type: 'symbol', source: 'hiper-etiquetas',
+      filter: ['all', ['<', ['coalesce', ['get', 'min_label'], 5], 6], filtroSinOcultos(o)] as unknown as ExpressionSpecification,
+      layout: {'text-field': ['upcase', nombreCorto(o)], 'text-font': FUENTE_TIMES, 'text-letter-spacing': 0.14,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['-', 15, ['get', 'rank']], 5, ['-', 22, ['get', 'rank']],
+          8, ['-', 30, ['*', 1.5, ['get', 'rank']]]],
+        'text-max-width': 9, 'text-padding': 3, 'text-allow-overlap': false, 'text-ignore-placement': false,
+        'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'visible'], 0]]} as unknown as SymbolLayerSpecification['layout'],
+      paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6}});
+    capas.push({id: 'hiper-estrechos', type: 'symbol', source: 'hiper-estrechos', minzoom: 3.5,
+      layout: {'text-field': nombre(o), 'text-font': FUENTE_SERIFA_CURSIVA, 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 13, 8, 20],
+        'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 3} as unknown as SymbolLayerSpecification['layout'],
+      paint: {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.6)', 'text-halo-width': 1.3, 'text-halo-blur': 0.6}});
+  }
+  if (id === 'hiperreal') {
     // Las ciudades van encima (se colocan primero) y los países, ya sin solaparse, se apartan de ellas (IRAK pisaba a
     // Bagdad). Tamaño de país contenido (el del atlas crece ×1,37 por nivel: a z6–7 IRÁN u OMÁN no cabían y no salía
     // ninguno). Países en crema a plena opacidad con halo oscuro (en gris al 56 % del atlas no se leían sobre la foto),
@@ -1160,7 +1177,14 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       const lay = (l.layout ?? {}) as Record<string, unknown>;
       const pais = l.id.startsWith('paises-etiquetas');
       // Nada se monta: ni las capitales (en el atlas siempre salen) pisan a un país ni al revés (IRAK y Bagdad).
-      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false});
+      // Las ciudades, con cuatro posiciones para el nombre: si una choca, prueba otra antes de apagarse.
+      // Capitales menores (Damasco, Amán, Nicosia: rango 2–3) desde z3,5 (en el atlas, desde 5).
+      if (l.id === 'ciudades-texto-b') (l as {minzoom?: number}).minzoom = 3.5;
+      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false,
+        'text-optional': true, 'text-variable-anchor-offset': ['top-right', [-0.15, 0.5], 'top-left', [0.15, 0.5],
+          'bottom-right', [-0.15, -0.5], 'bottom-left', [0.15, -0.5]]});
+      // Los rótulos de Natural Earth (un punto fijo por país) se apagan: los sustituye hiper-paises.
+      if (l.id.startsWith('paises-etiquetas')) lay.visibility = 'none';
       if (pais) Object.assign(lay, {'text-padding': 2, 'text-allow-overlap': false,
         'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['-', 15, ['get', 'rank']], 5, ['-', 22, ['get', 'rank']],
           8, ['-', 30, ['*', 1.5, ['get', 'rank']]]]});
@@ -1301,6 +1325,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal') Object.assign(sources, fuentesRelieve());
   // Hiperreal también: su mar por profundidad (capasMarHiperreal) usa el océano y las terrazas.
+  if (id === 'hiperreal') {
+    sources['hiper-etiquetas'] = {type: 'geojson', data: {type: 'FeatureCollection', features: []}};
+    sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
+  }
   if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};

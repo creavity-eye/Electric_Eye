@@ -26,6 +26,7 @@ import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 import {rodadoRuta} from './movimiento-unidades';
+import {actualizarPaisesHiperreal} from './rotulos-hiperreal';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -1007,7 +1008,9 @@ const cajaRotuloPlano = (en: LonLat, q: Record<string, unknown>, z: number, medi
  */
 /** Con cámara, la capa de vecinos no recoloca ni compite: cada nombre fijo en su punto (lo decide vecinosDelPlano). */
 const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
-  const fijar = (p.estilo === 'atlas' || p.estilo === 'hiperreal') && p.camara.length > 0;
+  // Hiperreal no fija nada: sus nombres de país (hiper-paises) y las capitales comparten la colisión y no se montan.
+  if (p.estilo === 'hiperreal') return;
+  const fijar = p.estilo === 'atlas' && p.camara.length > 0;
   // Ciudades con foco: las elige ciudadesDelPlano (capitales de la historia que caben todo el plano). Sin zoom mínimo
   // ni competencia por el sitio: si no, Belmopán aparecía de golpe al pasar el zoom 5 o al ganar una colisión.
   const foco = fijar && p.opciones.soloHistoria !== false;
@@ -1023,7 +1026,7 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
     // también con foco (la capital elegida para el plano aparecía de golpe al pasar el zoom 2,5). Solo en el atlas: los
     // demás estilos tienen otros mínimos (estilos.ts).
     const minimo = foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5;
-    if ((p.estilo === 'atlas' || p.estilo === 'hiperreal') && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
+    if (p.estilo === 'atlas' && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
   }
   // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables. Igual las
   // copias de una época (mm-epoca-N-rotulos-vecinos).
@@ -2696,6 +2699,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.avanzarReloj', () => avanzarReloj(map, p, t));
   // Antes que las ciudades: ellas miran dónde van este plano los nombres de la historia.
   medir('ae.fijarCapaVecinos', () => fijarCapaVecinos(map, p));
+  if (p.estilo === 'hiperreal') medir('ae.paisesHiperreal', () => actualizarPaisesHiperreal(map));
   medir('ae.rotulosExtra', () => rotulosExtra(map, p, t));
   medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
