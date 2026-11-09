@@ -64,8 +64,12 @@ try {
   for (const j of TRABAJOS) {
     const id = `${j.clave}-${j.vista}-${j.formato}`;
     await pag.evaluate((c) => document.querySelector(`.od-item[data-clave="${c}"]`).click(), j.clave);
-    await pag.waitForTimeout(2500);
-    await pag.$eval(`.od-vistas [data-vista="${j.vista}"]`, (b) => b.click()).catch(() => fallos.push(`${id}: sin vista ${j.vista}`));
+    // Sondeo (hasta 20 s) en vez de una espera fija: la ficha tarda más en montar sus vistas en máquinas cargadas.
+    // Que la lista marque ya esta pieza (no valen los botones de la ficha anterior) y su vista exista.
+    await pag.waitForFunction(([c, v]) => document.querySelector(`.od-item[data-clave="${c}"]`)?.getAttribute('aria-current') === 'true'
+      && !!document.querySelector(`.od-vistas [data-vista="${v}"]`), [j.clave, j.vista], {timeout: 20000, polling: 250})
+      .then(() => pag.$eval(`.od-vistas [data-vista="${j.vista}"]`, (b) => b.click()))
+      .catch(() => fallos.push(`${id}: sin vista ${j.vista}`));
     // Hasta que la figura está dibujada, Grabar dice por qué espera (aria-disabled): esperar a que se habilite.
     await pag.waitForSelector('.od-acciones .od-grabar:not([aria-disabled="true"])', {timeout: 600000});
     await pag.selectOption('.od-acciones .od-g-estilo select:nth-of-type(2)', j.formato);

@@ -1,4 +1,5 @@
 import {pintarEsquema} from './esquema';
+import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
 import {vidaEnPlanos, visibilidad} from './geo';
 import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
@@ -387,8 +388,22 @@ let tActual = 0;
 let idiomaVideo: 'es' | 'en' = 'es';
 const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 
+// Vista espacial de la llegada a órbita (src/vista-espacial.ts, con Three.js y modelos): se carga solo cuando un proyecto
+// la usa, para no frenar el arranque del editor ni de Objetos.
+let pintorOrbita: typeof pintarOrbitaAcople | null = null;
+let cargaOrbita: Promise<typeof import('./vista-espacial')> | null = null;
+export const conOrbita = (p: Proyecto) => p.elementos.some((e) => e.tipo === 'ataque' && Boolean((e as {orbita?: unknown}).orbita));
+export const cargarOrbitaAcople = () => (cargaOrbita ??= import('./vista-espacial').then((m) => {
+  pintorOrbita = m.pintarOrbitaAcople;
+  return m;
+}));
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  // Vista espacial de un lanzamiento con llegada a órbita (src/vista-espacial.ts): a cuadro completo, bajo los textos.
+  if (conOrbita(p)) {
+    if (pintorOrbita) pintorOrbita(ctx, w, h, p, t);
+    else void cargarOrbitaAcople();
+  }
   pintarOverlayBase(ctx, w, h, p, t, opts);
   pintarSubtitulos(ctx, w, h, p, t);
 };

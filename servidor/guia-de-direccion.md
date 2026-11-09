@@ -254,6 +254,14 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   Trayectoria y cifras reales aproximadas (vuelos 5 y 6); los vehículos van exagerados ×35. `fases`: por defecto todas
   (`despegue`, `maxq`, `separacion`, `regreso`, `orbita`, `reingreso`, `amerizaje`), en los segundos de vídeo 2,2 · 9 ·
   17 · 31 · 36 · 44 · 55 desde `desde` (fin ~64 s); `{"fase": "separacion", "en": 12}` mueve esa fase y las siguientes.
+- **Llegada a órbita y acoplamiento (CONCEPTO)**: `"orbita": {"objetivo": "estacion" | "deposito", "carga": "…",
+  "duracion": 30}` en el lanzamiento. Tras el SECO (fase `orbita`) el cuadro pasa a la vista espacial real: Tierra curva con
+  costas reales y atmósfera, negro con estrellas, Sol; fases de la NASA para visitar una estación (inserción, faseo,
+  aproximación por el elipsoide de 4 km y la esfera de exclusión de 200 m, alineación a 20 m, atraque a ~0,1 m/s,
+  acoplados) con la marca «CONCEPTO · perfil típico · escala real». `deposito` = dos Starship popa con popa (trasvase de
+  propelente, según SpaceX/NASA HLS). `iss` = la ISS real (modelo oficial de NASA) por el puerto IDA-2 de Harmony, el de
+  Dragon y Starliner, con la llegada real: por debajo (R-bar) al eje +V-bar, esperas a 220 y 20 m y cierre a ~0,1 m/s. Naves a escala real; lo lejano se señala con un marcador, nunca se agranda.
+  Fuente: «Perfil típico: SpaceX, NASA (encuentro con la ISS; HLS) e IDSS». Plantilla «carga-estacion».
   `destino` solo da el rumbo de salida (por defecto ~97°, el de Starbase). Planos: despegue y captura a ~130 km (zoom
   ~9, inclinación 55°); separación y regreso a ~350 km (zoom ~7,6, inclinación 40–45°: el vehículo está a 70–90 km de
   altura); órbita a ~700 km; y un corte al Índico para el reingreso y el amerizaje (desde Starbase, hacia [98, -19]).

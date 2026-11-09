@@ -736,9 +736,9 @@ Starship y Super Heavy con su torre de lanzamiento. 4 piezas.
 
 | Pieza | Clave | País de origen | Usuarios | Medidas (m) |
 |---|---|---|---|---|
-| Super Heavy (primera etapa) | `super-heavy` | Estados Unidos | Estados Unidos | 9 × 9 × 71 |
+| Super Heavy (primera etapa) | `super-heavy` | Estados Unidos | Estados Unidos | 9 × 9 × 72,3 |
 | Starship (nave) | `starship` | Estados Unidos | Estados Unidos | 9 × 9 × 52,1 |
-| Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | 9 × 9 × 123,1 |
+| Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | 9 × 9 × 124,4 |
 | Torre de lanzamiento (Mechazilla) | `torre-lanzamiento` | Estados Unidos | Estados Unidos | 90 × 65,4 × 146 |
 
 ## Espacio: cohetes y plataformas

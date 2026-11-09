@@ -402,6 +402,9 @@ export type ElemAtaque = Base & {
   regreso?: 'torre' | 'amerizaje';
   /** Lanzamiento con otro cohete (clave de servidor/espacio-infra-datos.mjs: falcon-9, cz-5, soyuz-2…); por defecto Starship. */
   vehiculo?: string;
+  /** Lanzamiento: llegada a órbita y acoplamiento (CONCEPTO) con una estación o con otra Starship, en la vista espacial
+   * (src/vista-espacial.ts, src/orbita-acople.ts). Sin reingreso ni amerizaje: la misión acaba acoplada. */
+  orbita?: import('./orbita-acople').OpcionesOrbita;
   /** Lanzamiento: velocidad, altitud y reloj de misión junto a los vehículos (por defecto, sí). */
   telemetria?: boolean;
   /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */

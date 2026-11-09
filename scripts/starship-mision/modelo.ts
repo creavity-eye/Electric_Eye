@@ -35,6 +35,9 @@ const PANELES: Panel[] = [
   {pieza: superHeavy, mira: [0, 0, 66], d: 30, az: 30, el: 18, tit: 'Aletas de rejilla y anillo', sub: 'celosía en cajón y anillo de separación en caliente con ventanas'},
   {pieza: torreLanzamiento, mira: [10, 0, 72], d: 260, az: -130, el: 10, tit: 'Torre de lanzamiento', sub: 'celosía, raíles del carro, cabrestantes y mesa'},
   {pieza: torreLanzamiento, mira: [8, 0, 98], d: 62, az: -150, el: 26, tit: 'Palillos', sub: 'raíles de captura, carros amortiguadores y cilindros hidráulicos'},
+  {pieza: torreLanzamiento, mira: [0, 0, 12], d: 70, az: -40, el: 16, tit: 'Mesa de lanzamiento', sub: 'tablero en cajón, faldón, 20 mordazas, capó BQD y deflector con agua'},
+  {pieza: torreLanzamiento, mira: [0, 0, 10], d: 330, az: -50, el: 32, tit: 'Explanada', sub: 'losa de hormigón, trinchera de llamas, caminos, vallado y depósitos'},
+  {pieza: superHeavy, mira: [0, 0, 36], d: 115, az: 20, el: 4, tit: 'Super Heavy cargado', sub: 'escarcha opaca en los depósitos de oxígeno y metano llenos'},
 ];
 
 const pintar = (p: Panel, x0: number, y0: number) => {

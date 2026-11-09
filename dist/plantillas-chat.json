@@ -153,6 +153,42 @@
     "ejemplo_vertical_en": "Starship launch with re-entry: 66 s in 9:16 (reel) from Starbase, with the Super Heavy returning to the tower and the ship splashing down in the Indian Ocean. Title: STARSHIP. Review it and export it."
   },
   {
+    "id": "carga-estacion",
+    "titulo": "Carga de Necoclí a la ISS",
+    "reconoce": [
+      "carga a la ISS",
+      "acoplarse a la ISS",
+      "Starship a la estación espacial",
+      "carga a la estación",
+      "acoplamiento con la estación",
+      "Starship llega al espacio",
+      "acoplarse a otra nave",
+      "trasvase de propelente",
+      "Starship en órbita"
+    ],
+    "ejemplo": "Carga de Necoclí a la ISS: Starship despega desde Necoclí, Antioquia, separa el Super Heavy, entra en órbita y se acopla a la Estación Espacial Internacional por el puerto IDA-2 de Harmony (concepto). 66 s en 16:9. Título: DE NECOCLÍ A LA ISS. Revísalo y expórtalo.",
+    "receta": [
+      "Un elemento lanzamiento {modelo: starship, origen: Necoclí [-76.79, 8.445] (o el sitio pedido; sin destino el conector elige el rumbo real y la fuente dice «sitio hipotético»), regreso: torre, desde: 0.5, orbita: {objetivo: iss (la ISS real: modelo oficial de NASA, puerto IDA-2 de Harmony, que usan Dragon y Starliner; o estacion para una genérica, o deposito para dos Starship con trasvase de propelente), carga: «Carga desde Necoclí», duracion: 30}}; duración del proyecto ≈ 66 s.",
+      "Planos: despegue en primer plano (seguir_vehiculo starship, zoom 12–12,5, 45°), separación y regreso del Super Heavy, y desde el SECO (≈ 35,5 s) la vista espacial sola: inserción, faseo, aproximación, alineación, atraque y acoplados (no hace falta cámara de mapa para ese tramo).",
+      "Con la ISS, la aproximación es la real de los vehículos visitantes: faseo por debajo, elipsoide de 4 km, paso por R-bar al eje +V-bar, espera a 220 m (esfera de exclusión de 200 m) y a 20 m, y contacto a ~0,1 m/s; la vista lo rotula (corredor, puerto y cierre).",
+      "Fuente: «Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético». La marca «CONCEPTO · perfil típico · escala real» la pone la vista espacial; nada de cifras inventadas."
+    ],
+    "campos": [
+      "Plataforma de lanzamiento",
+      "Con qué se acopla (ISS, estación genérica u otra Starship)",
+      "Rótulo de la carga"
+    ],
+    "gancho": "Gancho: la plataforma con el título en 0,2 s; el corte al espacio (Tierra curva, Sol) en el SECO es el segundo golpe; el acoplamiento cierra.",
+    "formatos": {
+      "16:9": "16:9: planos de 4–5 s en el lanzamiento; en el espacio, la vista espacial manda (rótulos de fase arriba a la izquierda, marca de concepto arriba a la derecha).",
+      "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16; la vista espacial se recompone sola (fase y marca arriba, bajo la zona de la app)."
+    },
+    "ejemplo_vertical": "Carga de Necoclí a la ISS: Starship despega desde Necoclí, Antioquia, separa el Super Heavy, entra en órbita y se acopla a la Estación Espacial Internacional por el puerto IDA-2 de Harmony (concepto). 66 s en 9:16 (reel). Título: DE NECOCLÍ A LA ISS. Revísalo y expórtalo.",
+    "titulo_en": "Cargo from Necoclí to the ISS",
+    "ejemplo_en": "Cargo from Necoclí to the ISS: Starship lifts off from Necoclí, Antioquia, stages the Super Heavy, reaches orbit and docks with the International Space Station at the Harmony IDA-2 port (concept). 66 s in 16:9. Title: FROM NECOCLÍ TO THE ISS. Review it and export it.",
+    "ejemplo_vertical_en": "Cargo from Necoclí to the ISS: Starship lifts off from Necoclí, Antioquia, stages the Super Heavy, reaches orbit and docks with the International Space Station at the Harmony IDA-2 port (concept). 66 s in 9:16 (reel). Title: FROM NECOCLÍ TO THE ISS. Review it and export it."
+  },
+  {
     "id": "reel-90",
     "titulo": "Reel narrativo de 90 s",
     "reconoce": [

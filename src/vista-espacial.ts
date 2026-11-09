@@ -1,0 +1,511 @@
+// Vista espacial de la misión de Starship cuando llega a órbita (CONCEPTO): la Tierra curva con su atmósfera, el negro
+// del espacio con estrellas, el Sol, y el encuentro y acoplamiento con otra nave por fases (src/orbita-acople.ts).
+// Se pinta a cuadro completo en el overlay (pintarOverlay: vista previa y vídeo, el mismo fotograma), con los textos
+// del proyecto (título, fuente) encima. Todo a escala real: la Tierra en km (radio 6371) y las naves en metros, en dos
+// pasadas con la misma orientación de cámara; lo lejano se señala con un marcador de pantalla, nunca se agranda.
+// La Tierra lleva las costas reales (public/data/paises-50m.geojson, Natural Earth) bajo la traza real del lanzamiento.
+// Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
+// registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
+// espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
+import * as THREE from 'three';
+import {
+  DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
+  objetivoAcople, type OpcionesOrbita, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
+} from './orbita-acople';
+import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
+import {starship} from './modelos-nuevos';
+import {ESTACIONES} from './estaciones-espaciales';
+import {PUERTO_ACOPLE_ISS} from './acople-iss';
+import type {ElemAtaque, Proyecto} from './proyecto';
+
+export {FUENTE_ACOPLE};
+
+type ElemOrbital = ElemAtaque & {orbita: OpcionesOrbita};
+
+/** Lanzamientos con llegada a órbita del proyecto. */
+const orbitales = (p: Proyecto) => p.elementos.filter((e): e is ElemOrbital => e.tipo === 'ataque' && e.modo === 'lanzamiento' &&
+  !e.oculto && Boolean((e as ElemOrbital).orbita));
+
+/** Tramo espacial activo en t: el elemento, su fracción u (0–1) y la opacidad del fundido de entrada. */
+export const tramoEspacial = (p: Proyecto, t: number) => {
+  for (const e of orbitales(p)) {
+    const s0 = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita);
+    const D = e.orbita.duracion || DURACION_ESPACIO;
+    if (t >= s0 && t <= s0 + D + 0.5) return {e, u: Math.min(1, (t - s0) / D), alfa: Math.min(1, (t - s0) / 1.2), s0, D};
+  }
+  return null;
+};
+
+// ── Textura de la Tierra (costas reales) ────────────────────────────────────────────────────────────────────────
+
+let texTierra: THREE.CanvasTexture | null = null;
+let cargaTierra: Promise<void> | null = null;
+const OCEANO = '#0B2C55';
+/** Color de tierra por latitud (tundra, bosque, desierto subtropical, selva ecuatorial): aproximado, sin nubes. */
+const colorTierra = (lat: number) => {
+  const a = Math.abs(lat);
+  if (a > 66) return '#D9E1E6';
+  if (a > 52) return '#556B4A';
+  if (a > 16 && a < 34) return '#A68D62';
+  if (a <= 12) return '#2F5A2E';
+  return '#5F7444';
+};
+export const precargarOrbitaAcople = (p?: Proyecto) => {
+  if (p && !orbitales(p).length) return Promise.resolve();
+  if (cargaTierra) return cargaTierra;
+  cargaTierra = (async () => {
+    const W = 4096;
+    const H = 2048;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const c = cv.getContext('2d')!;
+    c.fillStyle = OCEANO;
+    c.fillRect(0, 0, W, H);
+    try {
+      const gj = await (await fetch('/data/paises-50m.geojson')).json();
+      for (const f of gj.features ?? []) {
+        const g = f.geometry;
+        if (!g) continue;
+        const polis: number[][][][] = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+        for (const poli of polis) {
+          let latMedia = 0;
+          let n = 0;
+          c.beginPath();
+          for (const anillo of poli) {
+            anillo.forEach(([lon, lat], i) => {
+              const x = ((lon + 180) / 360) * W;
+              const y = ((90 - lat) / 180) * H;
+              if (i) c.lineTo(x, y);
+              else c.moveTo(x, y);
+              latMedia += lat;
+              n++;
+            });
+            c.closePath();
+          }
+          c.fillStyle = colorTierra(latMedia / Math.max(1, n));
+          c.fill('evenodd');
+        }
+      }
+    } catch (e) {
+      console.warn('[espacio] sin costas:', e);
+    }
+    texTierra = new THREE.CanvasTexture(cv);
+    texTierra.colorSpace = THREE.SRGBColorSpace;
+    texTierra.anisotropy = 4;
+  })();
+  return cargaTierra;
+};
+
+// ── Escena ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Dirección del Sol (mundo: +X sentido de la marcha, +Y hacia arriba, +Z a la izquierda de la marcha). */
+const SOL = new THREE.Vector3(-0.42, 0.5, -0.76).normalize();
+
+const MODELOS_OBJETIVO: Record<string, () => THREE.Object3D> = {};
+/** Punto de enganche: modelo 3D (en metros, puerto en el origen, cuerpo hacia −X) de un objetivo registrado. */
+export const registrarModeloObjetivo = (id: string, crear: () => THREE.Object3D) => {
+  MODELOS_OBJETIVO[id] = crear;
+};
+
+// ISS real (modelo oficial de NASA, src/estaciones-espaciales.ts): en metros, del marco de la pieza (x avance, y babor,
+// z cenit) al de la vista (X marcha, Y arriba), con el puerto IDA-2 en el origen y mirando a +X (src/acople-iss.ts).
+registrarModeloObjetivo('iss', () => {
+  const pieza = ESTACIONES.iss.crear(); // escala 1 = 108,29 m (la planta del catálogo)
+  const giro = new THREE.Group();
+  // No agranda: deshace la normalización del catálogo (planta = 1) para volver a metros reales (108,29 m de armadura).
+  const M = 108.29;
+  giro.scale.set(M, M, M);
+  giro.rotation.x = -Math.PI / 2; // z (cenit) → +Y; y (babor) → −Z
+  giro.add(pieza);
+  const [x, y, z] = PUERTO_ACOPLE_ISS.p;
+  giro.position.set(-x, -z, y);
+  const g = new THREE.Group();
+  g.add(giro);
+  return g;
+});
+
+/** Starship en metros con la proa hacia +X y la popa (motores) en x = 0. */
+const naveX = () => {
+  const s = starship();
+  const caja = new THREE.Box3().setFromObject(s);
+  const n = new THREE.Group();
+  // La pieza crece a lo largo de +Z (de los motores a la punta): se tumba hacia +X.
+  s.rotation.y = Math.PI / 2;
+  s.position.x = -caja.min.z;
+  n.add(s);
+  n.userData.largo = caja.max.z - caja.min.z;
+  return n;
+};
+
+/** Estación genérica (concepto): nodo con puerto, tres módulos presurizados, viga y cuatro alas solares; puerto en x = 0. */
+const estacionGenerica = () => {
+  const g = new THREE.Group();
+  const blanco = new THREE.MeshStandardMaterial({color: '#E6E4DE', roughness: 0.55, metalness: 0.15});
+  const manta = new THREE.MeshStandardMaterial({color: '#CDBB8E', roughness: 0.8, metalness: 0.1});
+  const viga = new THREE.MeshStandardMaterial({color: '#9EA2A6', roughness: 0.5, metalness: 0.6});
+  const panel = new THREE.MeshStandardMaterial({color: '#1C2D52', roughness: 0.35, metalness: 0.55, emissive: '#050A18'});
+  const radiador = new THREE.MeshStandardMaterial({color: '#F2F2F0', roughness: 0.4, metalness: 0.05});
+  const cil = (r: number, l: number, x0: number, m: THREE.Material) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 32), m);
+    c.rotation.z = Math.PI / 2;
+    c.position.x = x0 - l / 2;
+    g.add(c);
+  };
+  cil(0.9, 1.2, 0, viga); // adaptador de acoplamiento
+  cil(2.2, 6, -1.2, blanco); // nodo
+  cil(2.1, 11, -7.2, manta);
+  cil(2.1, 11, -18.2, blanco);
+  cil(2.1, 11, -29.2, manta);
+  cil(2.2, 5.8, -40.2, blanco);
+  const tr = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 72), viga);
+  tr.position.set(-24, 2.8, 0);
+  g.add(tr);
+  for (const z of [-27, 27]) {
+    for (const y of [1, -1]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(11, 17, 0.08), panel);
+      p.position.set(-24 + y * 6, 2.8, z);
+      g.add(p);
+    }
+  }
+  const rad = new THREE.Mesh(new THREE.BoxGeometry(3, 0.06, 13), radiador);
+  rad.position.set(-18, -3.5, 0);
+  rad.rotation.z = 0.2;
+  g.add(rad);
+  return g;
+};
+
+let R: THREE.WebGLRenderer | null = null;
+let escenaK: THREE.Scene;
+let escenaM: THREE.Scene;
+let camK: THREE.PerspectiveCamera;
+let camM: THREE.PerspectiveCamera;
+let tierra: THREE.Mesh;
+let matTierra: THREE.ShaderMaterial;
+let nave: THREE.Group;
+let objetivo: THREE.Object3D | null = null;
+let objetivoId = '';
+let lienzoGL: HTMLCanvasElement;
+
+const azar = (i: number) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const montar = () => {
+  lienzoGL = document.createElement('canvas');
+  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: false});
+  R.setPixelRatio(1);
+  R.autoClear = false;
+  R.outputColorSpace = THREE.SRGBColorSpace;
+  R.toneMapping = THREE.ACESFilmicToneMapping;
+  escenaK = new THREE.Scene();
+  escenaM = new THREE.Scene();
+  camK = new THREE.PerspectiveCamera(45, 16 / 9, 5, 60000);
+  camM = new THREE.PerspectiveCamera(45, 16 / 9, 0.5, 200000);
+  // Estrellas: campo ilustrativo (puntos tenues a gran distancia; la exposición de un cuadro iluminado apenas las capta).
+  const n = 2600;
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const z = azar(i) * 2 - 1;
+    const a = azar(i + 9e3) * Math.PI * 2;
+    const r = Math.sqrt(1 - z * z);
+    pos.set([r * Math.cos(a) * 50000, z * 50000, r * Math.sin(a) * 50000], i * 3);
+    const b = 0.35 + 0.65 * Math.pow(azar(i + 7e3), 6);
+    const tinte = azar(i + 5e3);
+    col.set([b * (tinte > 0.8 ? 1 : 0.85), b * 0.9, b * (tinte < 0.2 ? 0.75 : 1)], i * 3);
+  }
+  const gEst = new THREE.BufferGeometry();
+  gEst.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  gEst.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  escenaK.add(new THREE.Points(gEst, new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false})));
+  // Sol: disco y halo (aditivos) a 40 000 km en la dirección del Sol.
+  const cvSol = document.createElement('canvas');
+  cvSol.width = cvSol.height = 256;
+  const cs = cvSol.getContext('2d')!;
+  const gr = cs.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.07, 'rgba(255,252,240,1)');
+  gr.addColorStop(0.14, 'rgba(255,236,200,0.55)');
+  gr.addColorStop(0.4, 'rgba(255,214,160,0.12)');
+  gr.addColorStop(1, 'rgba(255,200,150,0)');
+  cs.fillStyle = gr;
+  cs.fillRect(0, 0, 256, 256);
+  const sol = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(cvSol), blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: false}));
+  sol.position.copy(SOL).multiplyScalar(40000);
+  sol.scale.setScalar(9000);
+  sol.renderOrder = -1;
+  escenaK.add(sol);
+  // Tierra: costas reales, día y noche con el Sol, brillo del mar y bruma azul hacia el limbo.
+  matTierra = new THREE.ShaderMaterial({
+    uniforms: {mapa: {value: null}, sol: {value: SOL.clone()}},
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+      void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D mapa; uniform vec3 sol; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+      void main(){ vec3 c = texture2D(mapa, vUv).rgb; vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vP);
+        float d = dot(n, sol); float dia = smoothstep(-0.12, 0.25, d);
+        float mar = step(c.b, 0.42) * step(c.r, 0.12);
+        vec3 h = normalize(sol + v); float brillo = pow(max(dot(n, h), 0.0), 60.0) * 0.25 * mar * dia;
+        vec3 luz = c * (0.04 + 1.05 * max(d, 0.0)) * dia + c * 0.015;
+        float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+        vec3 bruma = vec3(0.30, 0.50, 0.90) * fr * 0.55 * (0.15 + 0.85 * dia);
+        gl_FragColor = vec4(luz + brillo * vec3(1.0, 0.95, 0.85) + bruma, 1.0); }`,
+  });
+  tierra = new THREE.Mesh(new THREE.SphereGeometry(R_TIERRA_KM, 192, 96), matTierra);
+  escenaK.add(tierra);
+  // Atmósfera: capa de ~100 km vista por detrás (aditiva), más intensa en el limbo iluminado.
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(R_TIERRA_KM + 100, 128, 64), new THREE.ShaderMaterial({
+    uniforms: {sol: {value: SOL.clone()}},
+    vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(mat3(modelMatrix) * normal);
+      vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 sol; varying vec3 vN; varying vec3 vP;
+      void main(){ vec3 v = normalize(cameraPosition - vP); float k = 1.0 - abs(dot(normalize(vN), v));
+        float i = pow(k, 7.0) * 1.3; float dia = smoothstep(-0.25, 0.3, dot(normalize(vN), sol));
+        gl_FragColor = vec4(vec3(0.30, 0.58, 1.0) * i * (0.08 + dia), 1.0); }`,
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  tierra.add(atm);
+  // Naves (metros).
+  escenaM.add(new THREE.AmbientLight('#2A3550', 0.5));
+  const luz = new THREE.DirectionalLight('#FFF6E8', 3.2);
+  luz.position.copy(SOL).multiplyScalar(500);
+  escenaM.add(luz);
+  const tierraLuz = new THREE.DirectionalLight('#4A78B8', 0.55); // luz reflejada por la Tierra, desde abajo
+  tierraLuz.position.set(0, -500, 0);
+  escenaM.add(tierraLuz);
+  nave = naveX();
+  escenaM.add(nave);
+};
+
+const ponerObjetivo = (id: string) => {
+  if (objetivoId === id && objetivo) return;
+  if (objetivo) escenaM.remove(objetivo);
+  objetivoId = id;
+  const o = objetivoAcople(id);
+  if (MODELOS_OBJETIVO[id]) objetivo = MODELOS_OBJETIVO[id]();
+  else if (o.encara === 'popa') {
+    // Otra Starship popa con popa: su popa en el puerto (x = 0) y la proa hacia −X.
+    const s = naveX();
+    s.rotation.y = Math.PI;
+    objetivo = s;
+  } else objetivo = estacionGenerica();
+  escenaM.add(objetivo);
+};
+
+/** Orienta la Tierra para que el punto bajo la nave quede debajo (+Y) y el rumbo de la marcha hacia +X. */
+const orientarTierra = (lon: number, lat: number, rumbo: number) => {
+  const l = (lon * Math.PI) / 180;
+  const f = (lat * Math.PI) / 180;
+  const p = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
+  const este = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
+  const norte = new THREE.Vector3(-Math.sin(f) * Math.cos(l), Math.cos(f), Math.sin(f) * Math.sin(l));
+  const a = (rumbo * Math.PI) / 180;
+  const fw = norte.multiplyScalar(Math.cos(a)).add(este.multiplyScalar(Math.sin(a))).normalize();
+  // +Z del mundo queda a la izquierda de la marcha (X × Y): el tercer eje local es fw × p.
+  const m = new THREE.Matrix4().makeBasis(fw, p, new THREE.Vector3().crossVectors(fw, p)).transpose();
+  tierra.quaternion.setFromRotationMatrix(m);
+};
+
+const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
+const paso = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+/** Cámara (metros) de la vista de naves: posición y punto al que mira, más la inclinación hacia abajo (°). */
+const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) => {
+  const L = STARSHIP_M.largo;
+  const proa = objetivoAcople(objetivoId).encara === 'proa';
+  const centroNave = new THREE.Vector3(d + L / 2, radial, 0);
+  const vfov = aspecto < 1 ? 62 : 42;
+  const hfov = (2 * Math.atan(Math.tan((vfov * Math.PI) / 360) * aspecto) * 180) / Math.PI;
+  // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
+  const ins = {pos: new THREE.Vector3(L * 0.5 + 95, 28, 70).add(new THREE.Vector3(Math.sin(u * 4) * 8, 0, 0)), mira: new THREE.Vector3(L * 0.45, 4, 0), baja: 4};
+  // Persecución: detrás de la nave, mirando al objetivo (lejano: el marcador lo señala).
+  const per = {pos: centroNave.clone().add(aspecto < 1 ? new THREE.Vector3(L * 0.5 + 120, 30, 12) : new THREE.Vector3(L * 0.5 + 60, 22, 34)), mira: new THREE.Vector3(0, 0, 0), baja: 9};
+  // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave.
+  const x0 = -largoObj;
+  const x1 = d + L;
+  const medio = (x0 + x1) / 2;
+  const semi = (x1 - x0) / 2 + 12;
+  const dist = Math.max(semi / Math.tan((Math.min(hfov, vfov * 1.4) * Math.PI) / 360), 60) * 1.1;
+  const lat = {pos: new THREE.Vector3(medio + dist * 0.18, dist * 0.22, dist), mira: new THREE.Vector3(medio, 0, 0), baja: 6};
+  const kPer = paso(0.13, 0.2, u);
+  const kLat = paso(0.47, 0.55, u);
+  const a = kPer < 1 ? ins : per;
+  const b = kPer < 1 ? per : lat;
+  const k = kPer < 1 ? kPer : kLat;
+  void proa;
+  return {pos: a.pos.clone().lerp(b.pos, k), mira: a.mira.clone().lerp(b.mira, k), baja: mezclar(a.baja, b.baja, k), vfov};
+};
+
+/** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
+export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
+  const tr = tramoEspacial(p, t);
+  if (!tr) return false;
+  if (!cargaTierra) void precargarOrbitaAcople();
+  if (!R) montar();
+  const {e, u, alfa} = tr;
+  const en = p.opciones?.idioma === 'en';
+  const alt = e.orbita.altitudKm ?? 400;
+  const obj = objetivoAcople(e.orbita.objetivo);
+  ponerObjetivo(obj.id);
+  if (texTierra && matTierra.uniforms.mapa.value !== texTierra) matTierra.uniforms.mapa.value = texTierra;
+  const ancho = Math.round(w);
+  const alto = Math.round(h);
+  if (lienzoGL.width !== ancho || lienzoGL.height !== alto) R!.setSize(ancho, alto, false);
+  // Bajo la nave: la traza real del lanzamiento en el SECO, y la Tierra que gira ~4° por minuto de órbita (comprimido).
+  const plan = planMision(e.fases as FaseOpcion[] | undefined);
+  const rumbo = (Math.atan2(e.destino[0] - e.origen[0], e.destino[1] - e.origen[1]) * 180) / Math.PI;
+  const seco = posicionMision(e.origen, rumbo, plan.en.orbita, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave;
+  const avance = u * 40; // grados de arco recorridos en el tramo (ilustrativo del paso del tiempo)
+  orientarTierra(seco[0] + avance, seco[1], rumbo);
+  tierra.position.set(0, -(R_TIERRA_KM + alt), 0);
+  // Naves.
+  const {fase, k, indice} = faseAcople(u);
+  const {d, radial} = distanciaAcople(u);
+  const dVis = Number.isFinite(d) ? d : 1e6;
+  const proa = obj.encara === 'proa';
+  // La nave: con 'proa' su punta toca el puerto (proa hacia −X, cuerpo en [d, d + L]); con 'popa', su popa.
+  nave.rotation.set(0, proa ? Math.PI : 0, 0);
+  nave.position.set(proa ? dVis + STARSHIP_M.largo : dVis, radial, 0);
+  // En la inserción la nave va sola en el centro del plano.
+  if (fase === 'insercion') nave.position.set(proa ? STARSHIP_M.largo : 0, 0, 0);
+  objetivo!.visible = fase !== 'insercion';
+  const aspecto = w / h;
+  const c = camaraEn(u, fase === 'insercion' ? 0 : dVis, radial, aspecto, obj.largo);
+  for (const cam of [camM, camK]) {
+    cam.aspect = aspecto;
+    cam.fov = c.vfov;
+  }
+  camM.position.copy(c.pos);
+  camM.lookAt(c.mira);
+  camM.rotateX((-c.baja * Math.PI) / 180);
+  camM.updateProjectionMatrix();
+  camK.quaternion.copy(camM.quaternion);
+  camK.position.copy(c.pos).multiplyScalar(0.001);
+  camK.updateProjectionMatrix();
+  R!.setClearColor('#000000', 1);
+  R!.clear();
+  R!.render(escenaK, camK);
+  R!.clearDepth();
+  R!.render(escenaM, camM);
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  ctx.drawImage(lienzoGL, 0, 0, w, h);
+  pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
+    carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
+    eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
+    objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
+  ctx.restore();
+  return true;
+};
+
+const proyectar = (v: THREE.Vector3, w: number, h: number): [number, number] | null => {
+  const q = v.clone().project(camM);
+  if (q.z > 1 || Math.abs(q.x) > 1.2 || Math.abs(q.y) > 1.2) return null;
+  return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h];
+};
+
+const FUENTE_LETRA = '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+const cifra = (x: number, en: boolean, dec = 0) => x.toLocaleString(en ? 'en-US' : 'es-ES', {maximumFractionDigits: dec, minimumFractionDigits: dec});
+const distanciaTexto = (d: number, en: boolean) => (d >= 1000 ? `${cifra(d / 1000, en, d >= 10000 ? 0 : 1)} km` : `${cifra(d, en, d < 10 ? 1 : 0)} m`);
+
+type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; indice: number; d: number; alt: number; obj: string;
+  trasvase: string; carga?: string; concepto: boolean; objetivoPantalla: [number, number] | null;
+  /** Estaciones reales: puerto y corredor de llegada (src/acople-iss.ts). */
+  puerto?: string; eje?: string; cierre?: number};
+
+/** Rótulos de la vista espacial: fase (n/6) y su nota, datos de la fase, marca de concepto y marcador del objetivo. */
+const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: DatosHud) => {
+  const vertical = h > w;
+  const s = Math.min(w, h) / 1080;
+  // Zonas seguras: en 9:16 la interfaz de la app tapa arriba y abajo (src/overlay.ts, MARGEN_VERTICAL).
+  const mx = (vertical ? 56 : 72) * s;
+  const top = vertical ? h * (330 / 1920) : 64 * s; // en 9:16, bajo la línea de fuente
+  const tf = TEXTOS_FASE[q.fase];
+  ctx.textBaseline = 'alphabetic';
+  // Fase: «3/6 · APROXIMACIÓN» y la nota; barra de pasos.
+  ctx.font = `700 ${34 * s}px ${FUENTE_LETRA}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 8 * s;
+  const titulo = `${q.indice + 1}/6 · ${(q.en ? tf.en : tf.es).toUpperCase()}`;
+  ctx.fillText(titulo, mx, top + 34 * s);
+  ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
+  ctx.fillStyle = '#D6E2F0';
+  ctx.fillText(q.en ? tf.notaEn : tf.notaEs, mx, top + 70 * s);
+  ctx.shadowBlur = 0;
+  const anchoBarra = Math.min(w - 2 * mx, 420 * s);
+  for (let i = 0; i < 6; i++) {
+    const x = mx + (i * anchoBarra) / 6;
+    ctx.fillStyle = i < q.indice ? '#7FB2FF' : i === q.indice ? '#FFFFFF' : 'rgba(255,255,255,0.25)';
+    ctx.fillRect(x, top + 88 * s, anchoBarra / 6 - 6 * s, 5 * s);
+  }
+  // Datos de la fase.
+  const lineas: string[] = [];
+  const L = q.en ? 'en' : 'es';
+  if (q.fase === 'insercion') {
+    lineas.push(`${ROTULOS.altitud[L]} ${cifra(q.alt, q.en)} km · ${cifra(velocidadOrbital(q.alt), q.en, 2)} km/s`,
+      `${ROTULOS.vuelta[L]}: ${cifra(periodoOrbital(q.alt), q.en)} min`);
+  } else if (q.fase === 'acoplado') {
+    lineas.push(q.trasvase, ...(q.carga ? [q.carga] : []));
+  } else {
+    lineas.push(`${ROTULOS.distancia[L]}: ${distanciaTexto(q.d, q.en)}`);
+    if (q.fase === 'atraque') lineas.push(`${ROTULOS.cierre[L]}: ≈ ${cifra(q.cierre ?? 0.1, q.en, 1)} m/s`);
+    else if (q.fase === 'aproximacion' && q.d < DISTANCIA_HITO.aproximacion) lineas.push(ROTULOS.esfera[L]);
+    if (q.eje && (q.fase === 'faseo' || q.fase === 'aproximacion')) lineas.push(q.eje);
+    if (q.puerto && (q.fase === 'alineacion' || q.fase === 'atraque')) lineas.push(`${ROTULOS.puerto[L]}: ${q.puerto}`);
+  }
+  ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = 8 * s;
+  lineas.forEach((l, i) => ctx.fillText(l, mx, top + (138 + i * 38) * s));
+  ctx.shadowBlur = 0;
+  // Marca de concepto (siempre).
+  if (q.concepto) {
+    const marca = q.en ? MARCA_CONCEPTO.en : MARCA_CONCEPTO.es;
+    ctx.font = `700 ${21 * s}px ${FUENTE_LETRA}`;
+    const tw = ctx.measureText(marca).width;
+    const bx = vertical ? mx : w - mx - tw - 28 * s;
+    const by = vertical ? top + (138 + lineas.length * 38 + 12) * s : top;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.strokeStyle = '#FFB547';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw + 28 * s, 40 * s, 8 * s);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFB547';
+    ctx.fillText(marca, bx + 14 * s, by + 27 * s);
+  }
+  // Marcador del objetivo lejano (no se agranda: se señala).
+  if (q.objetivoPantalla) {
+    const [x, y] = q.objetivoPantalla;
+    const r = 22 * s;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2 * s;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ctx.beginPath();
+      ctx.moveTo(x + sx * r, y + sy * (r - 9 * s));
+      ctx.lineTo(x + sx * r, y + sy * r);
+      ctx.lineTo(x + sx * (r - 9 * s), y + sy * r);
+      ctx.stroke();
+    }
+    ctx.font = `600 ${22 * s}px ${FUENTE_LETRA}`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 6 * s;
+    const etq = `${q.obj} · ${distanciaTexto(q.d, q.en)}`;
+    const tw = ctx.measureText(etq).width;
+    // Encima del marcador; si ahí pisa el bloque de datos (líneas largas, como el corredor de la ISS), debajo.
+    const finDatos = top + (138 + Math.max(0, lineas.length - 1) * 38 + 16) * s;
+    const ye = y - r - 12 * s - 22 * s < finDatos ? y + r + 30 * s : y - r - 12 * s;
+    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), ye);
+    ctx.shadowBlur = 0;
+  }
+};
