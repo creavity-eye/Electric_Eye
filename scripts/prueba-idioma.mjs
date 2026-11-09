@@ -12,6 +12,7 @@ import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {ESPAÑOL} from './espanol.mjs';
+import {limpiarPropios} from './firmas-idioma.mjs';
 
 const PUERTO = Number(process.argv[2] ?? 5798);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
@@ -110,7 +111,7 @@ try {
     const plantillas = await pag.$$eval('#chat-plantillas option', (os) => os.slice(1).map((o) => [o.textContent, o.value]));
     if (!plantillas.some(([t]) => t === 'Attack by X on Y · 16:9')) fallos.push('parte 2: el desplegable de plantillas no está en inglés');
     // En el pedido, solo palabras (los nombres propios llevan tildes: Cúcuta, Lwów, Brasília; «Bab el-Mandeb» es un nombre).
-    const plantillasEs = plantillas.filter(([t, v]) => ESPAÑOL.test(t.replace(/\b[A-Z]\b/g, '')) || // X, Y, Z: huecos de la plantilla
+    const plantillasEs = plantillas.filter(([t, v]) => ESPAÑOL.test(limpiarPropios(t).replace(/\b[A-Z]\b/g, '')) /* topónimos con tilde (Necoclí): firmas-idioma.mjs */ || // X, Y, Z: huecos de la plantilla
       /\b(de|del|la|las|el|los|con|para|por|que|sin|una?|y)\b/.test(v.replace(/[«(][^»)]*[»)]/g, '').replace(/Bab el-Mandeb/g, '')));
     if (plantillasEs.length) fallos.push(`parte 2: plantillas en español → ${plantillasEs.slice(0, 3).map(([t]) => t).join(' | ')}`);
     await pag.click('#pest-claude');
