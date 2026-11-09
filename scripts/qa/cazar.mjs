@@ -67,7 +67,11 @@ const ganchos = ([ciudades]) => {
     for (const m of ['fillText', 'strokeText']) {
       const orig = proto[m];
       proto[m] = function (texto, ...resto) {
-        if (w.__grabar && String(texto).trim().length > 1) w.__textos.push(String(texto));
+        // Solo lo que se pinta en lienzos del tamaño del cuadro (overlay): las texturas de las piezas 3D (la bandera
+        // francesa con «Empereur Napoléon») llevan su texto real en su idioma.
+        const cv = this.canvas, pr = w.__p;
+        const cuadro = cv && pr && cv.width >= 400 && Math.abs(cv.width / cv.height - pr.ancho / pr.alto) < 0.03;
+        if (w.__grabar && cuadro && String(texto).trim().length > 1) w.__textos.push(String(texto));
         return orig.call(this, texto, ...resto);
       };
     }
