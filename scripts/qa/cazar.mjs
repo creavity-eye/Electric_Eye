@@ -1,0 +1,277 @@
+// Cazador de errores: busca fallos visibles en proyectos REALES antes de que los vea el usuario.
+// Abre el motor de render (render.html → window.eeFotos, el mismo que hace los vídeos) con Chromium por software, monta
+// cada caso de scripts/qa/casos.mjs (plantillas del chat, escenarios de la galería y una matriz de sitios del mundo en
+// ES/EN, 16:9/9:16 y dos estilos), saca 4–6 fotogramas y pasa los detectores de scripts/qa/detectores.mjs: fotograma
+// negro o vacío, textura plana, ciudad que no se ve donde hay población, textos cortados o solapados, texto del otro
+// idioma, elementos fuera de cuadro, colores lavados, cuadros blancos, errores de consola, lentitud y cuelgues.
+//
+// Uso (sirve dist/: `npm run build` antes si cambió src/):
+//   node scripts/qa/cazar.mjs --rapida            → selección de la puerta (< 10 min); sale con 1 si hay hallazgos altos
+//   node scripts/qa/cazar.mjs                     → completo (cada noche): ~180 proyectos, ~850 fotogramas
+//   node scripts/qa/cazar.mjs --solo=bogota       → solo los casos cuyo id casa con la expresión
+//   opciones: --puerto=N  --dist=carpeta (otra compilación)  --fotos=N  --sin-hojas  --informe=docs/qa
+// Escribe docs/qa/<fecha>-cazador[-rapida].md (+ .json) y las hojas de contactos en docs/img/qa/<fecha>/<caso>.jpg
+// (la rápida, en .tmp/qa/). Nunca deja vivos el Chromium ni el vite preview (los mata por su PID).
+import {spawn} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join, relative} from 'node:path';
+import {chromium} from 'playwright-core';
+import {cuadrosBlancos} from '../../servidor/cuadros-blancos.mjs';
+import {construirCasos, RAIZ} from './casos.mjs';
+import {detectarCaso, detectarFotograma, GRAVEDAD, medirFoto, UMBRAL} from './detectores.mjs';
+
+const args = process.argv.slice(2);
+const opcion = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const RAPIDA = args.includes('--rapida');
+const SOLO = opcion('solo', null);
+const PUERTO = Number(opcion('puerto', 6000 + (process.pid % 1000) * 7));
+const DIST = opcion('dist', null);
+const HOJAS = !args.includes('--sin-hojas');
+const FECHA = new Date().toISOString().slice(0, 10);
+const DIR_INFORME = join(RAIZ, opcion('informe', RAPIDA ? '.tmp/qa' : 'docs/qa'));
+const DIR_HOJAS = RAPIDA ? join(RAIZ, '.tmp/qa/hojas') : join(RAIZ, 'docs/img/qa', FECHA);
+const TOPE_CASO = Number(opcion('tope', 900)) * 1000; // s por caso antes de darlo por colgado
+
+let casos = construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
+if (SOLO) casos = casos.filter((c) => new RegExp(SOLO).test(c.id));
+if (!casos.length) { console.log('Ningún caso casa con --solo.'); process.exit(2); }
+mkdirSync(DIR_INFORME, {recursive: true});
+if (HOJAS) mkdirSync(DIR_HOJAS, {recursive: true});
+
+// Ciudades del catálogo con población (Natural Earth): se proyectan en cada fotograma para saber dónde DEBE verse ciudad.
+const CIUDADES = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.geojson'), 'utf8')).features
+  .filter((f) => f.properties.pob >= UMBRAL.ciudadPob)
+  .map((f) => ({nombre: f.properties.nombre, pob: f.properties.pob, c: f.geometry.coordinates}));
+
+const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1', ...(DIST ? ['--outDir', DIST] : [])],
+  {cwd: RAIZ, stdio: 'ignore', detached: true});
+let nav = null;
+const fin = (codigo) => {
+  try { process.kill(-srv.pid); } catch { /* ya cerrado */ }
+  process.exit(codigo);
+};
+for (const sen of ['SIGTERM', 'SIGINT']) process.on(sen, () => {
+  setTimeout(() => fin(1), 3000).unref();
+  void (nav?.close() ?? Promise.resolve()).catch(() => {}).finally(() => fin(1));
+});
+
+/** Ganchos de la página: textos que pinta el overlay y, en cada fotograma, lo que hay en el mapa. */
+const ganchos = ([ciudades]) => {
+  const w = window;
+  w.__textos = [];
+  w.__info = [];
+  w.__ciudades = ciudades;
+  for (const proto of [CanvasRenderingContext2D.prototype, OffscreenCanvasRenderingContext2D.prototype]) {
+    for (const m of ['fillText', 'strokeText']) {
+      const orig = proto[m];
+      proto[m] = function (texto, ...resto) {
+        if (w.__grabar && String(texto).trim().length > 1) w.__textos.push(String(texto));
+        return orig.call(this, texto, ...resto);
+      };
+    }
+  }
+  const campos = (expr) => {
+    const out = [];
+    const ver = (x) => { if (!Array.isArray(x)) return; if (x[0] === 'get' && typeof x[1] === 'string') out.push(x[1]); x.forEach(ver); };
+    ver(expr);
+    return out;
+  };
+  w.eeMapaFotograma = (map, t) => {
+    const cont = map.getContainer();
+    const W = cont.clientWidth, H = cont.clientHeight;
+    const info = {t, zoom: map.getZoom(), centro: map.getCenter().toArray(), W, H, textos: [...new Set(w.__textos.splice(0))], simbolos: [], ciudades: [], elementos: []};
+    try {
+      for (const l of map.getStyle().layers) {
+        if (l.type !== 'symbol' || map.getLayoutProperty(l.id, 'visibility') === 'none') continue;
+        const tf = map.getLayoutProperty(l.id, 'text-field');
+        if (!tf) continue;
+        const cs = typeof tf === 'string' ? [tf.replace(/[{}]/g, '')] : campos(tf);
+        let fs = [];
+        try { fs = map.queryRenderedFeatures({layers: [l.id]}); } catch { /* sin teselas */ }
+        for (const f of fs.slice(0, 200)) {
+          const k = cs.find((c) => f.properties?.[c] != null && String(f.properties[c]).trim());
+          if (!k || f.geometry?.type !== 'Point') continue;
+          const px = map.project(f.geometry.coordinates);
+          const ts = f.layer?.layout?.['text-size'];
+          info.simbolos.push({capa: l.id, texto: String(f.properties[k]), x: px.x, y: px.y, tam: typeof ts === 'number' ? ts : 14,
+            visible: Number(f.state?.tapada ?? 0) < 0.5});
+        }
+      }
+    } catch { /* estilo cambiando */ }
+    for (const c of w.__ciudades) {
+      const px = map.project(c.c);
+      if (px.x >= 0 && px.y >= 0 && px.x <= W && px.y <= H) info.ciudades.push({nombre: c.nombre, pob: c.pob, x: px.x / W, y: px.y / H});
+    }
+    for (const e of w.__p?.elementos ?? []) {
+      if (e.oculto || !Array.isArray(e.en) || !['texto', 'pin'].includes(e.tipo) || !String(e.texto ?? '').trim()) continue;
+      const fin = e.hasta ?? Infinity;
+      // Solo a media vida (sin el medio segundo de entrada y de salida): el fundido puede caer en el corte.
+      if (t < e.desde + 0.5 || t > fin - 0.5) continue;
+      const px = map.project(e.en);
+      info.elementos.push({tipo: e.tipo, texto: e.texto, x: px.x, y: px.y, dentro: px.x >= -2 && px.y >= -2 && px.x <= W + 2 && px.y <= H + 2});
+    }
+    w.__info.push(info);
+  };
+};
+
+const abrirPagina = async () => {
+  const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
+  await pag.routeWebSocket(/.*/, () => {});
+  await pag.addInitScript(ganchos, [CIUDADES]);
+  const errores = [];
+  pag.on('pageerror', (e) => errores.push(`pageerror: ${String(e.stack ?? e).split('\n').slice(0, 3).join(' | ')}`));
+  pag.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const txt = m.text(), url = m.location()?.url ?? '';
+    // Esperados sin el servidor de Electric Eye (la página de render sola): subidas, trabajos y marca propia.
+    if (/\/api\/|marca-propia|trabajos|retratos|WebSocket|ERR_CONNECTION_REFUSED/.test(txt + url)) return;
+    errores.push(`${txt.slice(0, 300)}${/Failed to load resource/.test(txt) ? ` ← ${url.slice(0, 160)}` : ''}`);
+  });
+  await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});
+  await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
+  return {pag, errores};
+};
+
+/** Hoja de contactos de un caso: los fotogramas en fila, con lo detectado marcado en rojo (cajas) y magenta (ciudades). */
+const hojaDe = (pag, fotos, titulo, hallazgos) => pag.evaluate(async ([fotos, titulo, hallazgos]) => {
+  const imgs = await Promise.all(fotos.map(async (f) => (f.url ? createImageBitmap(await (await fetch(f.url)).blob()) : null)));
+  const ref = imgs.find(Boolean);
+  const vertical = ref ? ref.height > ref.width : false;
+  const W = vertical ? 216 : 384, H = vertical ? 384 : 216;
+  const cab = 34, pie = 46, col = Math.min(fotos.length, vertical ? 6 : 3);
+  const filas = Math.ceil(fotos.length / col);
+  const c = new OffscreenCanvas(col * (W + 8) + 8, cab + filas * (H + pie));
+  const g = c.getContext('2d');
+  g.fillStyle = '#16161a'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#f2f2f2'; g.font = '600 15px sans-serif'; g.fillText(titulo.slice(0, 110), 8, 22);
+  for (const [i, f] of fotos.entries()) {
+    const x = 8 + (i % col) * (W + 8), y = cab + Math.floor(i / col) * (H + pie);
+    if (imgs[i]) g.drawImage(imgs[i], x, y, W, H);
+    else { g.fillStyle = '#400'; g.fillRect(x, y, W, H); }
+    const k = W / 1080;
+    const mios = hallazgos.filter((h) => h.t === f.t);
+    for (const h of mios) {
+      g.lineWidth = 2;
+      if (h.caja) { g.strokeStyle = '#ff2a2a'; g.strokeRect(x + h.caja[0] * k, y + h.caja[1] * k, (h.caja[2] - h.caja[0]) * k, (h.caja[3] - h.caja[1]) * k); }
+      if (h.marca) { g.strokeStyle = '#ff2aff'; g.beginPath(); g.arc(x + h.marca.x * W, y + h.marca.y * H, h.marca.r * Math.min(W, H) * 2, 0, 7); g.stroke(); }
+    }
+    g.fillStyle = mios.some((h) => h.gravedad === 'alta') ? '#ff6b6b' : mios.length ? '#ffc04d' : '#8fd18f';
+    g.font = '600 12px sans-serif';
+    g.fillText(`${f.t} s · z ${f.zoom != null ? f.zoom.toFixed(1) : '?'}${mios.length ? ` · ${[...new Set(mios.map((h) => h.codigo))].join(' ')}` : ' · ok'}`, x, y + H + 15);
+    g.fillStyle = '#bbb'; g.font = '11px sans-serif';
+    const txt = mios.map((h) => h.detalle).join(' · ');
+    g.fillText(txt.slice(0, Math.floor(W / 5.6)), x, y + H + 30);
+    if (txt.length > W / 5.6) g.fillText(txt.slice(Math.floor(W / 5.6), Math.floor(W / 2.8)), x, y + H + 43);
+  }
+  const b = await c.convertToBlob({type: 'image/jpeg', quality: 0.8});
+  const r = new FileReader();
+  return await new Promise((ok) => { r.onload = () => ok(r.result); r.readAsDataURL(b); });
+}, [fotos, titulo, hallazgos]);
+
+const resultados = [];
+const t00 = Date.now();
+try {
+  for (let i = 0; i < 120 && !(await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 500));
+  const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
+  const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  let {pag, errores} = await abrirPagina();
+  const fnBlancos = cuadrosBlancos.toString();
+  const fnMedir = medirFoto.toString();
+  console.log(`Cazador ${RAPIDA ? 'rápido' : 'completo'}: ${casos.length} casos, ${casos.reduce((a, c) => a + c.tiempos.length, 0)} fotogramas`);
+  for (const [n, caso] of casos.entries()) {
+    const p0 = caso.proyecto;
+    // A media resolución (960×540 / 540×960), como las miniaturas: misma composición, la mitad de tiempo.
+    const p = {...p0, ancho: Math.round(p0.ancho / 2), alto: Math.round(p0.alto / 2)};
+    const anchoCss = (540 * p.ancho) / p.alto;
+    errores.length = 0;
+    const t0 = Date.now();
+    let fotos = [], cuelgue = null;
+    try {
+      await pag.evaluate((pp) => { window.__p = pp; window.__info = []; window.__textos = []; window.__grabar = true; }, p0);
+      const tarea = pag.evaluate(([pp, a, ts]) => window.eeFotos(pp, a, ts, true), [p, anchoCss, caso.tiempos]);
+      const tope = new Promise((_, no) => setTimeout(() => no(new Error(`sin respuesta en ${TOPE_CASO / 1000} s`)), TOPE_CASO));
+      const r = await Promise.race([tarea, tope]);
+      const infos = await pag.evaluate(() => { window.__grabar = false; return window.__info; });
+      for (const [j, f] of r.entries()) {
+        const info = infos.find((x) => Math.abs(x.t - f.t) < 1e-6 && !x.usado) ?? infos[j];
+        if (info) info.usado = true;
+        const medidas = f.url ? await pag.evaluate(async ([url, ciu, fb, fm]) => new Function(`return (${fm})`)()(url, ciu, fb),
+          [f.url, info?.ciudades ?? [], fnBlancos, fnMedir]) : null;
+        fotos.push({t: f.t, url: f.url, cajas: f.cajas, info, medidas, zoom: info?.zoom});
+      }
+    } catch (e) {
+      cuelgue = String(e.message ?? e).split('\n')[0].slice(0, 200);
+      // La página puede haber quedado bloqueada: se abre otra para los casos siguientes.
+      await pag.close().catch(() => {});
+      ({pag, errores} = await abrirPagina());
+    }
+    const seg = (Date.now() - t0) / 1000;
+    const hallazgos = [
+      ...detectarCaso(caso, {errores: [...new Set(errores)], cuelgue, segundosPorFoto: seg / Math.max(1, caso.tiempos.length)}),
+      ...fotos.flatMap((f) => detectarFotograma(caso, f)),
+    ];
+    let hoja = null;
+    if (HOJAS && fotos.length) {
+      const url = await hojaDe(pag, fotos.map(({t, url, zoom}) => ({t, url, zoom})), `${caso.descripcion} · ${caso.id}`,
+        hallazgos.map(({t, caja, marca, codigo, gravedad, detalle}) => ({t, caja, marca, codigo, gravedad, detalle}))).catch(() => null);
+      if (url) {
+        hoja = join(DIR_HOJAS, `${caso.id}.jpg`);
+        writeFileSync(hoja, Buffer.from(url.split(',')[1], 'base64'));
+      }
+    }
+    const altos = hallazgos.filter((h) => h.gravedad === 'alta').length;
+    console.log(`${String(n + 1).padStart(3)}/${casos.length} ${altos ? 'MAL' : hallazgos.length ? 'ojo' : 'ok '} ${caso.id} · ${Math.round(seg)} s · ` +
+      `${hallazgos.length} hallazgos${hallazgos.length ? `: ${[...new Set(hallazgos.map((h) => h.codigo))].join(', ')}` : ''}`);
+    resultados.push({id: caso.id, grupo: caso.grupo, descripcion: caso.descripcion, idioma: caso.idioma, formato: `${p0.ancho}×${p0.alto}`,
+      estilo: p0.estilo, reproducir: caso.reproducir, tiempos: caso.tiempos, segundos: Math.round(seg), hoja: hoja && relative(RAIZ, hoja),
+      hallazgos, medidas: fotos.map((f) => ({t: f.t, zoom: f.zoom, ...(f.medidas ? {media: f.medidas.media, rango: f.medidas.rango, sat: f.medidas.sat,
+        bordes: f.medidas.bordes, celdasPlanas: f.medidas.celdasPlanas, ciudades: f.medidas.ciudades} : {})}))});
+  }
+  await nav.close();
+} catch (e) {
+  console.log(`El cazador no pudo terminar: ${String(e?.stack ?? e)}`);
+  resultados.push({id: '(cazador)', grupo: '-', descripcion: 'fallo del propio cazador', hallazgos: [{codigo: 'CUELGUE', gravedad: 'alta', t: null,
+    detalle: String(e?.message ?? e).slice(0, 200), sospechoso: 'scripts/qa/cazar.mjs'}]});
+}
+
+// ── Informe ─────────────────────────────────────────────────────────────────────────────────────────────────────
+const todos = resultados.flatMap((r) => r.hallazgos.map((h) => ({...h, caso: r.id, reproducir: r.reproducir, hoja: r.hoja})));
+// Agrupados por tipo y texto sin números (el mismo fallo en muchos casos es UN hallazgo con muchos casos).
+const clave = (h) => `${h.codigo}|${h.detalle.replace(/[\d.,]+/g, '#').replace(/«[^»]*»/g, '«…»')}`;
+const grupos = new Map();
+for (const h of todos) {
+  const k = clave(h);
+  if (!grupos.has(k)) grupos.set(k, {codigo: h.codigo, gravedad: h.gravedad, sospechoso: h.sospechoso, ejemplos: [], casos: new Set()});
+  const g = grupos.get(k);
+  g.casos.add(h.caso);
+  if (g.ejemplos.length < 4) g.ejemplos.push(h);
+}
+const lista = [...grupos.values()].sort((a, b) => GRAVEDAD[b.gravedad] - GRAVEDAD[a.gravedad] || b.casos.size - a.casos.size);
+const minutos = ((Date.now() - t00) / 60000).toFixed(1);
+const nAltos = todos.filter((h) => h.gravedad === 'alta').length;
+const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+let md = `# Cazador de errores · ${FECHA}${RAPIDA ? ' (rápida)' : ''}\n\n` +
+  `Generado por \`node scripts/qa/cazar.mjs${RAPIDA ? ' --rapida' : ''}${SOLO ? ` --solo=${SOLO}` : ''}\` en ${minutos} min: ` +
+  `${resultados.length} proyectos, ${resultados.reduce((a, r) => a + (r.tiempos?.length ?? 0), 0)} fotogramas, ` +
+  `${todos.length} hallazgos (${nAltos} de gravedad alta) en ${lista.length} grupos.\n\n` +
+  `Detectores y umbrales: \`scripts/qa/detectores.mjs\`. Cómo leerlo y cómo reproducir: \`docs/qa/README.md\`.\n\n` +
+  `## Hallazgos priorizados\n\n| # | Gravedad | Tipo | Hallazgo (ejemplo) | Casos | Cómo reproducirlo | Archivo sospechoso |\n|---|---|---|---|---|---|---|\n`;
+lista.forEach((g, i) => {
+  const e = g.ejemplos[0];
+  const casosTxt = [...g.casos].slice(0, 4).join(', ') + (g.casos.size > 4 ? ` y ${g.casos.size - 4} más` : '');
+  md += `| ${i + 1} | ${g.gravedad} | ${g.codigo} | ${esc(e.detalle)}${e.t != null ? ` (t = ${e.t} s)` : ''} | ${g.casos.size}: ${esc(casosTxt)} | ` +
+    `\`node scripts/qa/cazar.mjs --solo=${e.caso}\` · ${esc(e.reproducir)} | ${esc(g.sospechoso)} |\n`;
+});
+md += `\n## Proyectos\n\n| Proyecto | Formato | Idioma | Estilo | s | Hallazgos | Hoja |\n|---|---|---|---|---|---|---|\n`;
+for (const r of resultados) {
+  const cod = [...new Set(r.hallazgos.map((h) => h.codigo))].join(' ');
+  md += `| ${esc(r.descripcion)} | ${r.formato ?? ''} | ${r.idioma ?? ''} | ${r.estilo ?? ''} | ${r.segundos ?? ''} | ${r.hallazgos.length ? `${r.hallazgos.length} (${cod})` : 'ninguno'} | ` +
+    `${r.hoja ? `[hoja](${relative(DIR_INFORME, join(RAIZ, r.hoja))})` : '—'} |\n`;
+}
+const base = join(DIR_INFORME, `${FECHA}-cazador${RAPIDA ? '-rapida' : ''}${SOLO ? '-parcial' : ''}`);
+writeFileSync(`${base}.md`, md);
+writeFileSync(`${base}.json`, JSON.stringify({fecha: FECHA, rapida: RAPIDA, minutos: +minutos, resultados}, null, 1));
+console.log(`\n${todos.length} hallazgos (${nAltos} altos) en ${lista.length} grupos · ${minutos} min · informe: ${relative(RAIZ, base)}.md`);
+for (const g of lista.slice(0, 15)) console.log(`  [${g.gravedad}] ${g.codigo} ×${g.casos.size}: ${g.ejemplos[0].detalle}`);
+fin(nAltos ? 1 : 0);
