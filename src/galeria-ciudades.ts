@@ -242,6 +242,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     caja.addEventListener('click', () => o.abrir(c, c.nivel === 'plano' ? '2d' : '3d', false));
     const cuerpo = crear('div', 'gal-cuerpo');
     const titulo = crear('h3', '', nombreCiudad(c));
+    titulo.dataset.propio = nombreCiudad(c); // nombre propio (Kansas City, La Palma): no es texto de la interfaz (prueba-idioma-total)
     const pais = crear('div', 'ciu-pais');
     if (hayBandera(c.pais)) {
       const cv = crear('canvas', 'ciu-bandera');

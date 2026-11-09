@@ -101358,8 +101358,8 @@
   },
   {
    "id": "san-carlos-city",
-   "nombre": "San Carlos (City)",
-   "nombre_en": "San Carlos (City)",
+   "nombre": "San Carlos",
+   "nombre_en": "San Carlos",
    "pais": "NIC",
    "centro": [
     -84.7783,
@@ -107232,8 +107232,8 @@
   },
   {
    "id": "granada-ciudad",
-   "nombre": "Granada (Ciudad)",
-   "nombre_en": "Granada (City)",
+   "nombre": "Granada",
+   "nombre_en": "Granada",
    "pais": "NIC",
    "centro": [
     -85.9536,
@@ -107301,8 +107301,8 @@
   },
   {
    "id": "chinandega-city",
-   "nombre": "Chinandega (city)",
-   "nombre_en": "Chinandega (city)",
+   "nombre": "Chinandega",
+   "nombre_en": "Chinandega",
    "pais": "NIC",
    "centro": [
     -87.1347,
@@ -107405,8 +107405,8 @@
   },
   {
    "id": "jinotepe-ciudad",
-   "nombre": "Jinotepe (Ciudad)",
-   "nombre_en": "Jinotepe (City)",
+   "nombre": "Jinotepe",
+   "nombre_en": "Jinotepe",
    "pais": "NIC",
    "centro": [
     -86.1992,

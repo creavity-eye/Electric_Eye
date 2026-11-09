@@ -18,6 +18,8 @@ const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.32 * Math.cos((a[1] * Math.P
 const ids = new Set(base.map((c) => c.id));
 const nuevas = [];
 for (const c of latam) {
+  // Wikidata desambigua algunos municipios con «(city)» / «(City)»: no es parte del nombre.
+  for (const k of ['nombre', 'nombre_en']) if (typeof c[k] === 'string') c[k] = c[k].replace(/\s*\((city|ciudad)\)\s*$/i, '');
   if (base.some((x) => km(x.centro, c.centro) < 8 || ((x.nombre === c.nombre || x.nombre_en === c.nombre_en) && km(x.centro, c.centro) < 40))) continue;
   let id = c.id;
   if (ids.has(id)) id = `${id}-${c.pais.toLowerCase()}`;
