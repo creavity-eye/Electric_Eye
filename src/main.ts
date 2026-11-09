@@ -2587,7 +2587,9 @@ const sincronizarCiudad = (pedido?: {id?: string; modo?: ModoCiudad}) => {
   if (!catalogoCiudades.length) return;
   const modo: ModoCiudad = pedido?.modo ?? (p.opciones.ciudad3d ? '3d' : '2d');
   let c = pedido?.id ? catalogoCiudades.find((x) => x.id === pedido.id) ?? null : null;
-  if (!c && (p.opciones.ciudad || p.opciones.ciudad3d)) {
+  // El plano de ciudad va encendido por defecto (opcionesDeEstilo): el selector sigue a la ciudad a la vista aunque
+  // p.opciones.ciudad no esté puesto a mano.
+  if (!c && (opcionesDeEstilo(p).ciudad || p.opciones.ciudad3d)) {
     const v = vistaEn(p.camara, t, anchoMarco());
     const centro = v?.centro ?? [map.getCenter().lng, map.getCenter().lat];
     const km = (a: LonLat) => Math.hypot((a[0] - centro[0]) * 111.32 * Math.cos((centro[1] * Math.PI) / 180), (a[1] - centro[1]) * 110.57);

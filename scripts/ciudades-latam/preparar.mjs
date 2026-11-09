@@ -35,10 +35,10 @@ export const PAISES = [
 ];
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const sparql = async (q) => {
+const sparql = async (q, intentos = 6) => {
   const f = join(CACHE, createHash('sha1').update(q).digest('hex') + '.json');
   if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < intentos; i++) {
     const r = await fetch('https://query.wikidata.org/sparql', {method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json',
         'User-Agent': 'ElectricEye/1.0 (city catalog builder)'},
@@ -87,15 +87,27 @@ const consultas = {
     FILTER NOT EXISTS { ?c wdt:P576 [] }
     OPTIONAL { ?c rdfs:label ?es FILTER(LANG(?es)="es") } OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en)="en") } ${POB} }`])),
 };
+// Plan B por país: con VALUES ?tc la consulta agota a veces el minuto de Wikidata (Argentina: Rosario, Mar del Plata y La
+// Matanza se quedaban fuera; Brasil, 504). Sin el filtro de tipo responde en segundos; el tipo se filtra aquí (TIPOS_SET).
+const ligera = (p) => `SELECT ?c ?iso ?coord ?es ?en ?pob ?fecha ?tc WHERE { VALUES (?pais ?iso) { (wd:${p[1]} "${p[0]}") }
+    ?c wdt:P17 ?pais ; wdt:P1082 ?p0 . FILTER(?p0 >= 300000) ?c wdt:P625 ?coord ; wdt:P31 ?tc . FILTER NOT EXISTS { ?c wdt:P576 [] }
+    OPTIONAL { ?c rdfs:label ?es FILTER(LANG(?es)="es") } OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en)="en") } ${POB} }`;
+// Argentina va directa con la ligera (la otra no ha respondido nunca).
+consultas['grande-ARG'] = ligera(PAISES[0]);
+const TIPOS_SET = new Set([...TIPOS_CIUDAD.matchAll(/wd:(Q\d+)/g)].map((m) => m[1]).concat('Q129676344')); // + ciudad de Buenos Aires (provincia)
 
 const ciudades = new Map();
 const divisiones = new Set(); // QID de las divisiones de primer nivel: no son ciudades
 for (const [clave, q] of Object.entries(consultas)) {
   const tipo = clave.replace(/-[A-Z]{3}$/, '');
-  const filas = await sparql(q);
+  const p = PAISES.find((x) => clave === `grande-${x[0]}`);
+  // Si la consulta con tipos no está ya en caché, va directa la ligera (la otra suele agotar el minuto).
+  const enCache = existsSync(join(CACHE, createHash('sha1').update(q).digest('hex') + '.json'));
+  const filas = p && !enCache ? await sparql(ligera(p)) : await sparql(q);
   console.log(`${clave}: ${filas.length} filas`);
   for (const b of filas) {
     if (v(b, 'div')) divisiones.add(qid(v(b, 'div')));
+    if (v(b, 'tc') && !TIPOS_SET.has(qid(v(b, 'tc')))) continue;
     const id = qid(v(b, 'c'));
     const en = punto(v(b, 'coord'));
     if (!id || !en) continue;
@@ -162,7 +174,8 @@ const aspectoDe = (iso, [lon, lat]) => {
 // Errores de Wikidata comprobados a mano (población imposible para el lugar).
 const EXCLUIDAS = {Q1442359: 'Palermo (Huila): P1082 = 800 000, el censo del DANE da ~35 000',
   Q188011: 'Santo Domingo (Chile): P1082 = 1 029 110, el censo del INE da ~10 000',
-  Q5196734: 'Abasto (La Plata): la cifra es la del partido entero, no la de la localidad'};
+  Q5196734: 'Abasto (La Plata): la cifra es la del partido entero, no la de la localidad',
+  Q3112883: 'San Pedro (Buenos Aires): P1082 = 390 654, el censo del INDEC da ~65 000 en el partido'};
 const nuevas = [];
 const ids = new Set(existentes.map((c) => c.id));
 // Capitales primero (si un municipio grande y su ciudad cabecera coinciden, queda la ciudad con su título de capital:
@@ -177,8 +190,10 @@ for (const c of lista) {
   const [, , paisEs, paisEn] = paisDe[c.iso];
   // «Partido de Quilmes» → «Quilmes»; «Departamento Guaymallén» → «Guaymallén» (el municipio lleva el nombre de la ciudad).
   const limpio = (x) => x?.replace(/^(Partido de |Partido |Departamento de |Departamento |Municipio de |Municipio )/, '').replace(/ (Partido|Department|Municipality)$/, '');
-  const nombre = limpio(c.es ?? c.ing);
-  c.ing = limpio(c.ing);
+  // Partido que se conoce por su ciudad cabecera (la ciudad cae a < 3 km y se descarta como duplicada).
+  const CABECERA = {'General Pueyrredón': ['Mar del Plata', 'Mar del Plata']};
+  const nombre = CABECERA[limpio(c.es)]?.[0] ?? limpio(c.es ?? c.ing);
+  c.ing = CABECERA[limpio(c.es)]?.[1] ?? limpio(c.ing);
   let id = slug(nombre);
   if (ids.has(id)) id = `${id}-${c.iso.toLowerCase()}`;
   if (ids.has(id)) continue;

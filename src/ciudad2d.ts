@@ -324,9 +324,11 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
 };
 
 /** Capas de Natural Earth que a escala de ciudad sobran (costa y ríos toscos): se desvanecen al entrar el plano. */
-const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity'> = {
+const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-relief-opacity'> = {
   'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
   rios: 'line-opacity',
+  // Color por altitud del realista (verde → ocre): encima del suelo del plano pintaba la ciudad entera de verde (Madrid, 09-11).
+  altitud: 'color-relief-opacity',
 };
 
 /**

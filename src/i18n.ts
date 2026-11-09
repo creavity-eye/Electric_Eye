@@ -438,7 +438,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Capitales y grandes ciudades con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche; las marcadas «solo plano» tendrán 3D propio en una segunda fase.':
     'Capitals and large cities with their real OpenStreetMap map. Open them as a 2D map or in 3D, by day or by night; those marked “2D map only” will get their own 3D in a second phase.',
   'Solo plano': '2D map only',
-  'Solo plano 2D por ahora (300 000–999 999 hab.): su 3D propio llega en la segunda fase': '2D map only for now (300,000–999,999 people): its own 3D comes in the second phase',
+  'Solo plano 2D por ahora (menos de 1 millón de hab. y no capital nacional): su 3D propio llega en la segunda fase': '2D map only for now (under 1 million people and not a national capital): its own 3D comes in the second phase',
   'Población: Natural Earth (aglomeración, ±25 %). Las miniaturas se guardan en este navegador la primera vez que abres cada ciudad.':
     'Population: Natural Earth (urban area, ±25 %). Thumbnails are saved in this browser the first time you open each city.',
   // Inspector (parte 2): opciones de desplegables, etiquetas y avisos que faltaban

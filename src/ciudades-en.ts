@@ -102,8 +102,8 @@ export const HITOS_EN: Record<string, string> = {
 
 const en = (s: string) => HITOS_EN[s] ?? s;
 
-/** Nombre del monumento de una ciudad en inglés: el de la tabla, el del modelo 3D o el mismo. */
-export const hitoEnIngles = (h: HitoCiudad) => HITOS_EN[h.nombre] ?? (h.clave3d && NOMBRES_EN[h.clave3d]) ?? NOMBRES_EN[h.modelo] ?? en(h.nombre);
+/** Nombre del monumento de una ciudad en inglés: el de la tabla, el del modelo 3D, el de Wikidata (nombre_en) o el mismo. */
+export const hitoEnIngles = (h: HitoCiudad) => HITOS_EN[h.nombre] ?? (h.clave3d && NOMBRES_EN[h.clave3d]) ?? NOMBRES_EN[h.modelo] ?? h.nombre_en ?? en(h.nombre);
 
 /** País de la ciudad en inglés. */
 export const paisEnIngles = (c: Ciudad) => c.pais_nombre_en ?? (c.pais_nombre ? PAISES_EN[c.pais_nombre] ?? c.pais_nombre : c.pais);

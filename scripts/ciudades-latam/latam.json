@@ -1108,7 +1108,7 @@
   "wikidata": "Q41211"
  },
  {
-  "id": "san-jose",
+  "id": "san-jose-cri",
   "nombre": "San José",
   "nombre_en": "San José",
   "pais": "CRI",
@@ -3250,7 +3250,7 @@
   "wikidata": "Q4361"
  },
  {
-  "id": "valencia",
+  "id": "valencia-ven",
   "nombre": "Valencia",
   "nombre_en": "Valencia",
   "pais": "VEN",
@@ -3634,7 +3634,7 @@
   "wikidata": "Q125293"
  },
  {
-  "id": "cordoba",
+  "id": "cordoba-arg",
   "nombre": "Córdoba",
   "nombre_en": "Córdoba",
   "pais": "ARG",
@@ -14365,7 +14365,7 @@
   "wikidata": "Q334577"
  },
  {
-  "id": "san-luis",
+  "id": "san-luis-arg",
   "nombre": "San Luis",
   "nombre_en": "San Luis",
   "pais": "ARG",
@@ -15218,7 +15218,7 @@
   "wikidata": "Q733005"
  },
  {
-  "id": "florencia",
+  "id": "florencia-col",
   "nombre": "Florencia",
   "nombre_en": "Florencia",
   "pais": "COL",
@@ -28059,7 +28059,7 @@
   "wikidata": "Q130281"
  },
  {
-  "id": "filadelfia",
+  "id": "filadelfia-pry",
   "nombre": "Filadelfia",
   "nombre_en": "Filadelfia",
   "pais": "PRY",
@@ -30870,7 +30870,7 @@
   "wikidata": "Q1861566"
  },
  {
-  "id": "victoria",
+  "id": "victoria-grd",
   "nombre": "Victoria",
   "nombre_en": "Victoria",
   "pais": "GRD",
@@ -31361,7 +31361,7 @@
   "wikidata": "Q672197"
  },
  {
-  "id": "newcastle",
+  "id": "newcastle-kna",
   "nombre": "Newcastle",
   "nombre_en": "Newcastle",
   "pais": "KNA",
@@ -32792,7 +32792,7 @@
   "wikidata": "Q1771704"
  },
  {
-  "id": "freetown",
+  "id": "freetown-atg",
   "nombre": "Freetown",
   "nombre_en": "Freetown",
   "pais": "ATG",
@@ -33122,7 +33122,7 @@
   "wikidata": "Q2957578"
  },
  {
-  "id": "george-town",
+  "id": "george-town-bhs",
   "nombre": "George Town",
   "nombre_en": "George Town",
   "pais": "BHS",
@@ -34572,7 +34572,347 @@
   "wikidata": "Q137660829"
  },
  {
+  "id": "monterrey-mex",
+  "nombre": "Monterrey",
+  "nombre_en": "Monterrey",
+  "pais": "MEX",
+  "centro": [
+   -100.2839,
+   25.6269
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-tecnologico",
+    "nombre": "Estadio Tecnológico",
+    "nombre_en": "Tecnológico Stadium",
+    "en": [
+     -100.2864,
+     25.6522
+    ],
+    "inc_m": 100,
+    "wikidata": "Q1369652"
+   },
+   {
+    "modelo": "catedral-metropolitana-de-monterrey",
+    "nombre": "Catedral Metropolitana de Monterrey",
+    "nombre_en": "Monterrey Cathedral",
+    "en": [
+     -100.3096,
+     25.6657
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5758389"
+   },
+   {
+    "modelo": "macroplaza",
+    "nombre": "Macroplaza",
+    "nombre_en": "Macroplaza",
+    "en": [
+     -100.3097,
+     25.6686
+    ],
+    "inc_m": 100,
+    "wikidata": "Q2265926"
+   },
+   {
+    "modelo": "parque-fundidora",
+    "nombre": "Parque Fundidora",
+    "nombre_en": "Fundidora park",
+    "en": [
+     -100.2833,
+     25.6781
+    ],
+    "inc_m": 100,
+    "wikidata": "Q919965"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.2864,
+    25.6522
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Tecnológico"
+  },
+  "poblacion": {
+   "valor": 4520329,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "sin fecha en la fuente",
+   "anio": 0,
+   "margen": 0.1,
+   "incierta": true
+  },
+  "natural_earth": {
+   "nombre": "Monterrey",
+   "en": [
+    -100.332,
+    25.672
+   ],
+   "distancia_km": 6.94
+  },
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q6905368"
+ },
+ {
+  "id": "catemaco",
+  "nombre": "Catemaco",
+  "nombre_en": "Catemaco",
+  "pais": "MEX",
+  "centro": [
+   -95.01,
+   18.43
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -95.01,
+    18.43
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 3453456,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2015",
+   "anio": 2015,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q2382271"
+ },
+ {
+  "id": "ecatepec-de-morelos",
+  "nombre": "Ecatepec de Morelos",
+  "nombre_en": "Ecatepec de Morelos",
+  "pais": "MEX",
+  "centro": [
+   -99.04,
+   19.5667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-de-ecatepec",
+    "nombre": "Catedral de Ecatepec",
+    "nombre_en": "Cathedral of the Sacred Heart of Jesus",
+    "en": [
+     -99.0467,
+     19.5994
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5758464"
+   },
+   {
+    "modelo": "iglesia-de-san-cristobal-ecatepec",
+    "nombre": "iglesia de San Cristóbal (Ecatepec)",
+    "nombre_en": "Saint Christopher Church, Ecatepec de Morelos, Estado de México, México",
+    "en": [
+     -99.0474,
+     19.5996
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5910062"
+   },
+   {
+    "modelo": "museo-casa-de-morelos",
+    "nombre": "Museo Casa de Morelos",
+    "nombre_en": "Casa de Morelos, Ecatepec",
+    "en": [
+     -99.0357,
+     19.6004
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6033225"
+   },
+   {
+    "modelo": "museo-de-los-ramones",
+    "nombre": "Museo de los Ramones",
+    "nombre_en": "Museo de los Ramones",
+    "en": [
+     -99.0844,
+     19.5419
+    ],
+    "inc_m": 100,
+    "wikidata": "Q119522221"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.0467,
+    19.5994
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral de Ecatepec"
+  },
+  "poblacion": {
+   "valor": 1929926,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2022",
+   "anio": 2022,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q15121208"
+ },
+ {
   "id": "tijuana",
+  "nombre": "Tijuana",
+  "nombre_en": "Tijuana",
+  "pais": "MEX",
+  "centro": [
+   -116.8327,
+   32.383
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -116.8327,
+    32.383
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 1922523,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q2360428"
+ },
+ {
+  "id": "la-matanza",
+  "nombre": "La Matanza",
+  "nombre_en": "La Matanza",
+  "pais": "ARG",
+  "centro": [
+   -58.6333,
+   -34.7167
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-ciudad-de-libertad",
+    "nombre": "Estadio Ciudad de Libertad",
+    "nombre_en": "Estadio Ciudad de Libertad",
+    "en": [
+     -58.6869,
+     -34.6898
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5847860"
+   },
+   {
+    "modelo": "museo-de-la-basura",
+    "nombre": "Museo de la Basura",
+    "nombre_en": "Museo de la Basura",
+    "en": [
+     -58.6634,
+     -34.6768
+    ],
+    "inc_m": 100,
+    "wikidata": "Q28768394"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Argentina",
+  "pais_nombre_en": "Argentina",
+  "continente": "América Latina",
+  "aspecto": "europa",
+  "encuadre3d": {
+   "centro": [
+    -58.6869,
+    -34.6898
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Ciudad de Libertad"
+  },
+  "poblacion": {
+   "valor": 1841247,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2022",
+   "anio": 2022,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q1308616"
+ },
+ {
+  "id": "tijuana-mex",
   "nombre": "Tijuana",
   "nombre_en": "Tijuana",
   "pais": "MEX",
@@ -34666,6 +35006,128 @@
   "division": null,
   "con3d": true,
   "wikidata": "Q124739"
+ },
+ {
+  "id": "ecatepec-de-morelos-mex",
+  "nombre": "Ecatepec de Morelos",
+  "nombre_en": "Ecatepec de Morelos",
+  "pais": "MEX",
+  "centro": [
+   -99.0492,
+   19.5991
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-de-ecatepec",
+    "nombre": "Catedral de Ecatepec",
+    "nombre_en": "Cathedral of the Sacred Heart of Jesus",
+    "en": [
+     -99.0467,
+     19.5994
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5758464"
+   },
+   {
+    "modelo": "iglesia-de-san-cristobal-ecatepec",
+    "nombre": "iglesia de San Cristóbal (Ecatepec)",
+    "nombre_en": "Saint Christopher Church, Ecatepec de Morelos, Estado de México, México",
+    "en": [
+     -99.0474,
+     19.5996
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5910062"
+   },
+   {
+    "modelo": "museo-casa-de-morelos",
+    "nombre": "Museo Casa de Morelos",
+    "nombre_en": "Casa de Morelos, Ecatepec",
+    "en": [
+     -99.0357,
+     19.6004
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6033225"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.0467,
+    19.5994
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral de Ecatepec"
+  },
+  "poblacion": {
+   "valor": 1643623,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q8972"
+ },
+ {
+  "id": "santa-cruz-de-la-sierra-municipio",
+  "nombre": "Santa Cruz de la Sierra (municipio)",
+  "nombre_en": "Santa Cruz de la Sierra",
+  "pais": "BOL",
+  "centro": [
+   -63,
+   -17.8667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Bolivia",
+  "pais_nombre_en": "Bolivia",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -63,
+    -17.8667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 1610982,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2024",
+   "anio": 2024,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q1107974"
  },
  {
   "id": "leon-de-los-aldama",
@@ -34827,6 +35289,231 @@
   "wikidata": "Q26590"
  },
  {
+  "id": "zapopan",
+  "nombre": "Zapopan",
+  "nombre_en": "Zapopan",
+  "pais": "MEX",
+  "centro": [
+   -103.3847,
+   20.7273
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "basilica-de-zapopan",
+    "nombre": "basílica de Zapopan",
+    "nombre_en": "Basilica of Our Lady of Zapopan",
+    "en": [
+     -103.3923,
+     20.7213
+    ],
+    "inc_m": 100,
+    "wikidata": "Q4867367"
+   },
+   {
+    "modelo": "auditorio-telmex",
+    "nombre": "Auditorio Telmex",
+    "nombre_en": "Telmex Auditorium",
+    "en": [
+     -103.381,
+     20.7331
+    ],
+    "inc_m": 100,
+    "wikidata": "Q3302696"
+   },
+   {
+    "modelo": "estadio-telmex-de-atletismo",
+    "nombre": "Estadio Telmex de Atletismo",
+    "nombre_en": "Estadio Panamericano de Béisbol",
+    "en": [
+     -103.381,
+     20.7277
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5400500"
+   },
+   {
+    "modelo": "san-pedro-apostol-zapopan",
+    "nombre": "San Pedro Apóstol (Zapopan)",
+    "nombre_en": "Parroquia de San Pedro Apostol",
+    "en": [
+     -103.3908,
+     20.7219
+    ],
+    "inc_m": 100,
+    "wikidata": "Q109645996"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -103.3923,
+    20.7213
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "basílica de Zapopan"
+  },
+  "poblacion": {
+   "valor": 1476491,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Guadalajara",
+   "en": [
+    -103.332,
+    20.672
+   ],
+   "distancia_km": 8.22
+  },
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q2143868"
+ },
+ {
+  "id": "maracaibo-ven",
+  "nombre": "Maracaibo",
+  "nombre_en": "Maracaibo",
+  "pais": "VEN",
+  "centro": [
+   -71.6762,
+   10.6603
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "para-para-todos-de-maracaibo",
+    "nombre": "Para para Todos de Maracaibo",
+    "nombre_en": "Plaza de toros Monumental de Maracaibo",
+    "en": [
+     -71.6368,
+     10.6941
+    ],
+    "inc_m": 100,
+    "wikidata": "Q7203702"
+   },
+   {
+    "modelo": "parque-del-sol",
+    "nombre": "Parque del Sol",
+    "nombre_en": "Parque del Sol",
+    "en": [
+     -71.6447,
+     10.6722
+    ],
+    "inc_m": 100,
+    "wikidata": "Q31983151"
+   },
+   {
+    "modelo": "angel-de-amparo",
+    "nombre": "Ángel de Amparo",
+    "nombre_en": "Ángel de Amparo",
+    "en": [
+     -71.6517,
+     10.6621
+    ],
+    "inc_m": 100,
+    "wikidata": "Q17633242"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -71.6368,
+    10.6941
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Para para Todos de Maracaibo"
+  },
+  "poblacion": {
+   "valor": 1459448,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Maracaibo",
+   "en": [
+    -71.662,
+    10.732
+   ],
+   "distancia_km": 8.08
+  },
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q10324879"
+ },
+ {
+  "id": "juarez",
+  "nombre": "Juárez",
+  "nombre_en": "Juárez",
+  "pais": "MEX",
+  "centro": [
+   -106.5833,
+   31.45
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -106.5833,
+    31.45
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 1391180,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2015",
+   "anio": 2015,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q2557122"
+ },
+ {
   "id": "guarulhos",
   "nombre": "Guarulhos",
   "nombre_en": "Guarulhos",
@@ -34921,102 +35608,6 @@
   "division": null,
   "con3d": true,
   "wikidata": "Q184409"
- },
- {
-  "id": "zapopan",
-  "nombre": "Zapopan",
-  "nombre_en": "Zapopan",
-  "pais": "MEX",
-  "centro": [
-   -103.3911,
-   20.7208
-  ],
-  "zoom": 12.5,
-  "rumbo": 0,
-  "inclinacion": 55,
-  "hitos": [
-   {
-    "modelo": "basilica-de-zapopan",
-    "nombre": "basílica de Zapopan",
-    "nombre_en": "Basilica of Our Lady of Zapopan",
-    "en": [
-     -103.3923,
-     20.7213
-    ],
-    "inc_m": 100,
-    "wikidata": "Q4867367"
-   },
-   {
-    "modelo": "auditorio-telmex",
-    "nombre": "Auditorio Telmex",
-    "nombre_en": "Telmex Auditorium",
-    "en": [
-     -103.381,
-     20.7331
-    ],
-    "inc_m": 100,
-    "wikidata": "Q3302696"
-   },
-   {
-    "modelo": "estadio-telmex-de-atletismo",
-    "nombre": "Estadio Telmex de Atletismo",
-    "nombre_en": "Estadio Panamericano de Béisbol",
-    "en": [
-     -103.381,
-     20.7277
-    ],
-    "inc_m": 100,
-    "wikidata": "Q5400500"
-   },
-   {
-    "modelo": "san-pedro-apostol-zapopan",
-    "nombre": "San Pedro Apóstol (Zapopan)",
-    "nombre_en": "Parroquia de San Pedro Apostol",
-    "en": [
-     -103.3908,
-     20.7219
-    ],
-    "inc_m": 100,
-    "wikidata": "Q109645996"
-   }
-  ],
-  "rios": [],
-  "puentes": [],
-  "pais_nombre": "México",
-  "pais_nombre_en": "Mexico",
-  "continente": "América Latina",
-  "aspecto": "tropical",
-  "encuadre3d": {
-   "centro": [
-    -103.3923,
-    20.7213
-   ],
-   "zoom": 15,
-   "rumbo": 0,
-   "inclinacion": 60,
-   "foco": "basílica de Zapopan"
-  },
-  "poblacion": {
-   "valor": 1257547,
-   "ambito": "municipio o ciudad (Wikidata P1082)",
-   "fuente": "Wikidata P1082 (censo o estimación oficial)",
-   "periodo": "dato de 2020",
-   "anio": 2020,
-   "margen": 0.1,
-   "incierta": false
-  },
-  "natural_earth": {
-   "nombre": "Guadalajara",
-   "en": [
-    -103.332,
-    20.672
-   ],
-   "distancia_km": 8.19
-  },
-  "capital": null,
-  "division": null,
-  "con3d": true,
-  "wikidata": "Q147402"
  },
  {
   "id": "campinas",
@@ -35115,6 +35706,243 @@
   "wikidata": "Q171617"
  },
  {
+  "id": "nezahualcoyotl",
+  "nombre": "Nezahualcóyotl",
+  "nombre_en": "Nezahualcóyotl",
+  "pais": "MEX",
+  "centro": [
+   -99.025,
+   19.425
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-cabeza-de-juarez",
+    "nombre": "Museo Cabeza de Juárez",
+    "nombre_en": "Cabeza de Juárez",
+    "en": [
+     -99.039,
+     19.3827
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6033190"
+   },
+   {
+    "modelo": "alameda-oriente",
+    "nombre": "Alameda Oriente",
+    "nombre_en": "Alameda Oriente",
+    "en": [
+     -99.0545,
+     19.4363
+    ],
+    "inc_m": 100,
+    "wikidata": "Q20012761"
+   },
+   {
+    "modelo": "antimonumenta-de-ciudad-nezahualcoyotl",
+    "nombre": "Antimonumenta de Ciudad Nezahualcóyotl",
+    "nombre_en": "Antimonumenta",
+    "en": [
+     -99.0188,
+     19.4077
+    ],
+    "inc_m": 100,
+    "wikidata": "Q123245483"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.039,
+    19.3827
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Cabeza de Juárez"
+  },
+  "poblacion": {
+   "valor": 1110565,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "sin fecha en la fuente",
+   "anio": 0,
+   "margen": 0.1,
+   "incierta": true
+  },
+  "natural_earth": {
+   "nombre": "Nezahualcóyotl",
+   "en": [
+    -99.03,
+    19.41
+   ],
+   "distancia_km": 1.74
+  },
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q3313478"
+ },
+ {
+  "id": "mexicali-mex",
+  "nombre": "Mexicali",
+  "nombre_en": "Mexicali",
+  "pais": "MEX",
+  "centro": [
+   -115.2823,
+   32.1366
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-comunitario-juan-garcia-aldama",
+    "nombre": "Museo Comunitario Juan García Aldama",
+    "nombre_en": "Juan Garcia Aldama Community Museum",
+    "en": [
+     -115.273,
+     32.1255
+    ],
+    "inc_m": 100,
+    "wikidata": "Q115551122"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -115.273,
+    32.1255
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Comunitario Juan García Aldama"
+  },
+  "poblacion": {
+   "valor": 1049792,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q1477270"
+ },
+ {
+  "id": "rosario",
+  "nombre": "Rosario",
+  "nombre_en": "Rosario",
+  "pais": "ARG",
+  "centro": [
+   -60.6394,
+   -32.9575
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "basilica-catedral-de-nuestra-senora-del-rosario",
+    "nombre": "basílica catedral de Nuestra Señora del Rosario",
+    "nombre_en": "Cathedral Basilica of Our Lady of the Rosary",
+    "en": [
+     -60.6321,
+     -32.9476
+    ],
+    "inc_m": 100,
+    "wikidata": "Q2942275"
+   },
+   {
+    "modelo": "torre-aqualina",
+    "nombre": "Torre Aqualina",
+    "nombre_en": "Torre Aqualina",
+    "en": [
+     -60.6289,
+     -32.9509
+    ],
+    "inc_m": 100,
+    "wikidata": "Q7826945"
+   },
+   {
+    "modelo": "teatro-el-circulo",
+    "nombre": "Teatro El Círculo",
+    "nombre_en": "Teatro El Círculo",
+    "en": [
+     -60.635,
+     -32.9522
+    ],
+    "inc_m": 100,
+    "wikidata": "Q3827019"
+   },
+   {
+    "modelo": "parque-de-la-independencia",
+    "nombre": "Parque de la Independencia",
+    "nombre_en": "Independence Park",
+    "en": [
+     -60.6599,
+     -32.9588
+    ],
+    "inc_m": 100,
+    "wikidata": "Q1995093"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Argentina",
+  "pais_nombre_en": "Argentina",
+  "continente": "América Latina",
+  "aspecto": "europa",
+  "encuadre3d": {
+   "centro": [
+    -60.6321,
+    -32.9476
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "basílica catedral de Nuestra Señora del Rosario"
+  },
+  "poblacion": {
+   "valor": 1037710,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2022",
+   "anio": 2022,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Rosario",
+   "en": [
+    -60.668,
+    -32.949
+   ],
+   "distancia_km": 2.83
+  },
+  "capital": null,
+  "division": null,
+  "con3d": true,
+  "wikidata": "Q52535"
+ },
+ {
   "id": "cartagena-de-indias",
   "nombre": "Cartagena de Indias",
   "nombre_en": "Cartagena",
@@ -35211,6 +36039,57 @@
   "wikidata": "Q657461"
  },
  {
+  "id": "iribarren",
+  "nombre": "Iribarren",
+  "nombre_en": "Iribarren",
+  "pais": "VEN",
+  "centro": [
+   -69.3939,
+   10.1353
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -69.3939,
+    10.1353
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 996230,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Barquisimeto",
+   "en": [
+    -69.302,
+    10.052
+   ],
+   "distancia_km": 13.65
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2435584"
+ },
+ {
   "id": "sao-goncalo",
   "nombre": "São Gonçalo",
   "nombre_en": "São Gonçalo",
@@ -35260,6 +36139,101 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q83114"
+ },
+ {
+  "id": "hermosillo-mex",
+  "nombre": "Hermosillo",
+  "nombre_en": "Hermosillo",
+  "pais": "MEX",
+  "centro": [
+   -111.5,
+   29
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -111.5,
+    29
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 936263,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1142677"
+ },
+ {
+  "id": "benito-juarez",
+  "nombre": "Benito Juárez",
+  "nombre_en": "Benito Juárez",
+  "pais": "MEX",
+  "centro": [
+   -86.9167,
+   21.0667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -86.9167,
+    21.0667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 911503,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Cancún",
+   "en": [
+    -86.83,
+    21.17
+   ],
+   "distancia_km": 14.54
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2279198"
  },
  {
   "id": "cancun",
@@ -35326,6 +36300,57 @@
  },
  {
   "id": "el-alto",
+  "nombre": "El Alto",
+  "nombre_en": "El Alto",
+  "pais": "BOL",
+  "centro": [
+   -68.2,
+   -16.4167
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Bolivia",
+  "pais_nombre_en": "Bolivia",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -68.2,
+    -16.4167
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 885825,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2024",
+   "anio": 2024,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "La Paz",
+   "en": [
+    -68.152,
+    -16.496
+   ],
+   "distancia_km": 10.16
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q955745"
+ },
+ {
+  "id": "el-alto-bol",
   "nombre": "El Alto",
   "nombre_en": "El Alto",
   "pais": "BOL",
@@ -35421,6 +36446,95 @@
   "wikidata": "Q30996"
  },
  {
+  "id": "naucalpan-de-juarez",
+  "nombre": "Naucalpan de Juárez",
+  "nombre_en": "Naucalpan",
+  "pais": "MEX",
+  "centro": [
+   -99.29,
+   19.47
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "parque-naucalli",
+    "nombre": "Parque Naucalli",
+    "nombre_en": "Parque Naucalli",
+    "en": [
+     -99.24,
+     19.4925
+    ],
+    "inc_m": 100,
+    "wikidata": "Q3369994"
+   },
+   {
+    "modelo": "arena-naucalpan",
+    "nombre": "Arena Naucalpan",
+    "nombre_en": "Arena Naucalpan",
+    "en": [
+     -99.2378,
+     19.4753
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5703428"
+   },
+   {
+    "modelo": "acueducto-de-los-remedios",
+    "nombre": "Acueducto de los Remedios",
+    "nombre_en": "Acueducto de los Remedios",
+    "en": [
+     -99.2558,
+     19.4677
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5657073"
+   },
+   {
+    "modelo": "parroquia-de-santiago-apostol-naucalpan-de-juarez",
+    "nombre": "Parroquia de Santiago Apóstol, Naucalpan de Juárez",
+    "nombre_en": "Parroquia de Santiago Apóstol, Naucalpan de Juárez",
+    "en": [
+     -99.253,
+     19.4979
+    ],
+    "inc_m": 100,
+    "wikidata": "Q136410854"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.24,
+    19.4925
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Parque Naucalli"
+  },
+  "poblacion": {
+   "valor": 872320,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q219574"
+ },
+ {
   "id": "duque-de-caxias",
   "nombre": "Duque de Caxias",
   "nombre_en": "Duque de Caxias",
@@ -35482,6 +36596,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q193021"
+ },
+ {
+  "id": "culiacan-mex",
+  "nombre": "Culiacán",
+  "nombre_en": "Culiacán",
+  "pais": "MEX",
+  "centro": [
+   -107.4311,
+   24.6667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -107.4311,
+    24.6667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 858638,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2485095"
  },
  {
   "id": "nova-iguacu",
@@ -35676,6 +36834,94 @@
   "wikidata": "Q184403"
  },
  {
+  "id": "chihuahua-mex",
+  "nombre": "Chihuahua",
+  "nombre_en": "Chihuahua",
+  "pais": "MEX",
+  "centro": [
+   -106.25,
+   28.9667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -106.25,
+    28.9667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 819543,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2475171"
+ },
+ {
+  "id": "queretaro",
+  "nombre": "Querétaro",
+  "nombre_en": "Queretaro",
+  "pais": "MEX",
+  "centro": [
+   -100.45,
+   20.72
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -100.45,
+    20.72
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 801940,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2917451"
+ },
+ {
   "id": "soacha",
   "nombre": "Soacha",
   "nombre_en": "Soacha",
@@ -35855,6 +37101,80 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q191652"
+ },
+ {
+  "id": "naucalpan-de-juarez-mex",
+  "nombre": "Naucalpan de Juárez",
+  "nombre_en": "Naucalpan de Juárez",
+  "pais": "MEX",
+  "centro": [
+   -99.2337,
+   19.4786
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "parque-naucalli",
+    "nombre": "Parque Naucalli",
+    "nombre_en": "Parque Naucalli",
+    "en": [
+     -99.24,
+     19.4925
+    ],
+    "inc_m": 100,
+    "wikidata": "Q3369994"
+   },
+   {
+    "modelo": "arena-naucalpan",
+    "nombre": "Arena Naucalpan",
+    "nombre_en": "Arena Naucalpan",
+    "en": [
+     -99.2378,
+     19.4753
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5703428"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.24,
+    19.4925
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Parque Naucalli"
+  },
+  "poblacion": {
+   "valor": 776220,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Ciudad de México",
+   "en": [
+    -99.133,
+    19.444
+   ],
+   "distancia_km": 11.24
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2110515"
  },
  {
   "id": "sorocaba",
@@ -36208,6 +37528,101 @@
   "wikidata": "Q188892"
  },
  {
+  "id": "morelia-mex",
+  "nombre": "Morelia",
+  "nombre_en": "Morelia",
+  "pais": "MEX",
+  "centro": [
+   -101.2589,
+   19.6361
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -101.2589,
+    19.6361
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 729279,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "sin fecha en la fuente",
+   "anio": 0,
+   "margen": 0.1,
+   "incierta": true
+  },
+  "natural_earth": {
+   "nombre": "Morelia",
+   "en": [
+    -101.189,
+    19.733
+   ],
+   "distancia_km": 12.98
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q10972151"
+ },
+ {
+  "id": "tlajomulco-de-zuniga",
+  "nombre": "Tlajomulco de Zúñiga",
+  "nombre_en": "Tlajomulco de Zúñiga",
+  "pais": "MEX",
+  "centro": [
+   -103.4,
+   20.4833
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -103.4,
+    20.4833
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 727750,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q20249211"
+ },
+ {
   "id": "sao-jose-dos-campos",
   "nombre": "São José dos Campos",
   "nombre_en": "São José dos Campos",
@@ -36304,6 +37719,297 @@
   "wikidata": "Q191642"
  },
  {
+  "id": "saltillo-mex",
+  "nombre": "Saltillo",
+  "nombre_en": "Saltillo",
+  "pais": "MEX",
+  "centro": [
+   -101.1667,
+   25.0333
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -101.1667,
+    25.0333
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 725123,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q53078"
+ },
+ {
+  "id": "torreon",
+  "nombre": "Torreón",
+  "nombre_en": "Torreón",
+  "pais": "MEX",
+  "centro": [
+   -103.2667,
+   25.1667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -103.2667,
+    25.1667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 720848,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3238418"
+ },
+ {
+  "id": "caroni",
+  "nombre": "Caroní",
+  "nombre_en": "Caroní",
+  "pais": "VEN",
+  "centro": [
+   -62.7144,
+   8.25
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "parque-zoologico-loefling",
+    "nombre": "Parque zoológico Loefling",
+    "nombre_en": "Loefling Zoo",
+    "en": [
+     -62.7033,
+     8.2956
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6063244"
+   },
+   {
+    "modelo": "catedral-de-san-juan-pablo-ii",
+    "nombre": "Catedral de San Juan Pablo II",
+    "nombre_en": "St. John Paul II Cathedral, Ciudad Guayana",
+    "en": [
+     -62.7221,
+     8.2966
+    ],
+    "inc_m": 100,
+    "wikidata": "Q25414232"
+   },
+   {
+    "modelo": "hotel-plaza-meru",
+    "nombre": "Hotel Plaza Merú",
+    "nombre_en": "Hotel Plaza Merú",
+    "en": [
+     -62.7372,
+     8.295
+    ],
+    "inc_m": 100,
+    "wikidata": "Q137204810"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -62.7033,
+    8.2956
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Parque zoológico Loefling"
+  },
+  "poblacion": {
+   "valor": 706736,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2354199"
+ },
+ {
+  "id": "santa-maria-chimalhuacan",
+  "nombre": "Santa María Chimalhuacán",
+  "nombre_en": "Santa María Chimalhuacán",
+  "pais": "MEX",
+  "centro": [
+   -98.9542,
+   19.4375
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -98.9542,
+    19.4375
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 703215,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Nezahualcóyotl",
+   "en": [
+    -99.03,
+    19.41
+   ],
+   "distancia_km": 8.52
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q195769"
+ },
+ {
+  "id": "tlalnepantla-de-baz",
+  "nombre": "Tlalnepantla de Baz",
+  "nombre_en": "Tlalnepantla de Baz",
+  "pais": "MEX",
+  "centro": [
+   -99.1667,
+   19.54
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "cristo-rey",
+    "nombre": "Cristo Rey",
+    "nombre_en": "Christ the King",
+    "en": [
+     -99.1844,
+     19.5621
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5791678"
+   },
+   {
+    "modelo": "planetario-luis-enrique-erro",
+    "nombre": "Planetario Luis Enrique Erro",
+    "nombre_en": "Planetario Luis Enrique Erro",
+    "en": [
+     -99.1398,
+     19.4969
+    ],
+    "inc_m": 100,
+    "wikidata": "Q7201217"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.1844,
+    19.5621
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Cristo Rey"
+  },
+  "poblacion": {
+   "valor": 700734,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2015",
+   "anio": 2015,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Ciudad de México",
+   "en": [
+    -99.133,
+    19.444
+   ],
+   "distancia_km": 11.19
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q845307"
+ },
+ {
   "id": "reynosa",
   "nombre": "Reynosa",
   "nombre_en": "Reynosa",
@@ -36391,7 +38097,7 @@
  {
   "id": "lomas-de-zamora",
   "nombre": "Lomas de Zamora",
-  "nombre_en": "Lomas de Zamora Partido",
+  "nombre_en": "Lomas de Zamora",
   "pais": "ARG",
   "centro": [
    -58.4,
@@ -36467,7 +38173,7 @@
   "wikidata": "Q14638682"
  },
  {
-  "id": "torreon",
+  "id": "torreon-mex",
   "nombre": "Torreón",
   "nombre_en": "Torreón",
   "pais": "MEX",
@@ -36561,6 +38267,69 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q386991"
+ },
+ {
+  "id": "san-pedro-tlaquepaque",
+  "nombre": "San Pedro Tlaquepaque",
+  "nombre_en": "San Pedro Tlaquepaque",
+  "pais": "MEX",
+  "centro": [
+   -103.35,
+   20.5833
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "bosque-urbano-tlaquepaque",
+    "nombre": "Bosque Urbano Tlaquepaque",
+    "nombre_en": "Bosque Urbano Tlaquepaque",
+    "en": [
+     -103.3172,
+     20.6224
+    ],
+    "inc_m": 100,
+    "wikidata": "Q109310997"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -103.3172,
+    20.6224
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Bosque Urbano Tlaquepaque"
+  },
+  "poblacion": {
+   "valor": 687127,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Guadalajara",
+   "en": [
+    -103.332,
+    20.672
+   ],
+   "distancia_km": 9.99
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1846761"
  },
  {
   "id": "jaboatao-dos-guararapes",
@@ -36677,9 +38446,9 @@
   "wikidata": "Q767071"
  },
  {
-  "id": "general-pueyrredon",
-  "nombre": "General Pueyrredón",
-  "nombre_en": "General Pueyrredón Partido",
+  "id": "mar-del-plata",
+  "nombre": "Mar del Plata",
+  "nombre_en": "Mar del Plata",
   "pais": "ARG",
   "centro": [
    -57.5528,
@@ -37251,7 +39020,7 @@
  {
   "id": "quilmes",
   "nombre": "Quilmes",
-  "nombre_en": "Quilmes Partido",
+  "nombre_en": "Quilmes",
   "pais": "ARG",
   "centro": [
    -58.2667,
@@ -37434,6 +39203,117 @@
   "wikidata": "Q156819"
  },
  {
+  "id": "reynosa-mex",
+  "nombre": "Reynosa",
+  "nombre_en": "Reynosa",
+  "pais": "MEX",
+  "centro": [
+   -98.35,
+   25.8
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -98.35,
+    25.8
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 608891,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3849133"
+ },
+ {
+  "id": "sucre-ven",
+  "nombre": "Sucre",
+  "nombre_en": "Sucre",
+  "pais": "VEN",
+  "centro": [
+   -66.7608,
+   10.4719
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "plaza-sucre-del-centro-historico-de-petare",
+    "nombre": "Plaza Sucre Del Centro Histórico De Petare",
+    "nombre_en": "Plaza Sucre Del Centro Histórico De Petare",
+    "en": [
+     -66.8086,
+     10.4772
+    ],
+    "inc_m": 100,
+    "wikidata": "Q43009891"
+   },
+   {
+    "modelo": "mansion-borges",
+    "nombre": "Mansión Borges",
+    "nombre_en": "Mansión Borges",
+    "en": [
+     -66.7895,
+     10.4927
+    ],
+    "inc_m": 100,
+    "wikidata": "Q55344941"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -66.8086,
+    10.4772
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Plaza Sucre Del Centro Histórico De Petare"
+  },
+  "poblacion": {
+   "valor": 600351,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q400079"
+ },
+ {
   "id": "vitarte",
   "nombre": "Vitarte",
   "nombre_en": "Vitarte",
@@ -37584,7 +39464,7 @@
  {
   "id": "merlo",
   "nombre": "Merlo",
-  "nombre_en": "Merlo Partido",
+  "nombre_en": "Merlo",
   "pais": "ARG",
   "centro": [
    -58.7167,
@@ -37825,7 +39705,7 @@
  {
   "id": "moreno",
   "nombre": "Moreno",
-  "nombre_en": "Moreno Partido",
+  "nombre_en": "Moreno",
   "pais": "ARG",
   "centro": [
    -58.7833,
@@ -37877,6 +39757,69 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q2037611"
+ },
+ {
+  "id": "tonala",
+  "nombre": "Tonalá",
+  "nombre_en": "Tonalá",
+  "pais": "MEX",
+  "centro": [
+   -103.2167,
+   20.6167
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-nacional-de-la-ceramica-jorge-wilmot",
+    "nombre": "Museo Nacional de la Cerámica Jorge Wilmot",
+    "nombre_en": "Museo Nacional de la Cerámica Jorge Wilmot",
+    "en": [
+     -103.2431,
+     20.6266
+    ],
+    "inc_m": 100,
+    "wikidata": "Q136140474"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -103.2431,
+    20.6266
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Nacional de la Cerámica Jorge Wilmot"
+  },
+  "poblacion": {
+   "valor": 569913,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Guadalajara",
+   "en": [
+    -103.332,
+    20.672
+   ],
+   "distancia_km": 13.48
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2677554"
  },
  {
   "id": "puente-alto",
@@ -38230,6 +40173,145 @@
   "wikidata": "Q459711"
  },
  {
+  "id": "maturin-ven",
+  "nombre": "Maturín",
+  "nombre_en": "Maturín",
+  "pais": "VEN",
+  "centro": [
+   -62.9352,
+   9.5032
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -62.9352,
+    9.5032
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 542259,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3300002"
+ },
+ {
+  "id": "apodaca",
+  "nombre": "Apodaca",
+  "nombre_en": "Apodaca",
+  "pais": "MEX",
+  "centro": [
+   -100.1886,
+   25.7817
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.1886,
+    25.7817
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 536436,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1782406"
+ },
+ {
+  "id": "santo-domingo-norte",
+  "nombre": "Santo Domingo Norte",
+  "nombre_en": "Santo Domingo Norte",
+  "pais": "DOM",
+  "centro": [
+   -69.9,
+   18.55
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "República Dominicana",
+  "pais_nombre_en": "Dominican Republic",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -69.9,
+    18.55
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 529390,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Santo Domingo",
+   "en": [
+    -69.93,
+    18.471
+   ],
+   "distancia_km": 9.29
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3949487"
+ },
+ {
   "id": "mixco",
   "nombre": "Mixco",
   "nombre_en": "Mixco",
@@ -38335,6 +40417,209 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q1390081"
+ },
+ {
+  "id": "ciudad-lopez-mateos",
+  "nombre": "Ciudad López Mateos",
+  "nombre_en": "Ciudad López Mateos",
+  "pais": "MEX",
+  "centro": [
+   -99.2469,
+   19.5611
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-hacienda-de-santa-monica",
+    "nombre": "Museo Hacienda de Santa Mónica",
+    "nombre_en": "Museo Hacienda de Santa Mónica",
+    "en": [
+     -99.2315,
+     19.5288
+    ],
+    "inc_m": 100,
+    "wikidata": "Q24558704"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.2315,
+    19.5288
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Hacienda de Santa Mónica"
+  },
+  "poblacion": {
+   "valor": 523065,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1963483"
+ },
+ {
+  "id": "maipu",
+  "nombre": "Maipú",
+  "nombre_en": "Maipú",
+  "pais": "CHL",
+  "centro": [
+   -70.7667,
+   -33.5167
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-santiago-bueras",
+    "nombre": "Estadio Santiago Bueras",
+    "nombre_en": "Estadio Santiago Bueras",
+    "en": [
+     -70.7491,
+     -33.5075
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5400489"
+   },
+   {
+    "modelo": "plaza-de-armas-de-maipu",
+    "nombre": "Plaza de Armas de Maipú",
+    "nombre_en": "Plaza de Armas",
+    "en": [
+     -70.7563,
+     -33.5097
+    ],
+    "inc_m": 100,
+    "wikidata": "Q2836941"
+   },
+   {
+    "modelo": "gimnasio-boston-college",
+    "nombre": "Gimnasio Boston College",
+    "nombre_en": "Gimnasio Boston College",
+    "en": [
+     -70.7532,
+     -33.466
+    ],
+    "inc_m": 100,
+    "wikidata": "Q21014375"
+   },
+   {
+    "modelo": "iglesia-de-san-jose-benito-cottolengo",
+    "nombre": "Iglesia de San José Benito Cottolengo",
+    "nombre_en": "Iglesia de San José Benito Cottolengo",
+    "en": [
+     -70.7121,
+     -33.5027
+    ],
+    "inc_m": 100,
+    "wikidata": "Q110732079"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Chile",
+  "pais_nombre_en": "Chile",
+  "continente": "América Latina",
+  "aspecto": "mediterranea",
+  "encuadre3d": {
+   "centro": [
+    -70.7491,
+    -33.5075
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Santiago Bueras"
+  },
+  "poblacion": {
+   "valor": 521627,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2017",
+   "anio": 2017,
+   "margen": 0.1,
+   "incierta": true
+  },
+  "natural_earth": {
+   "nombre": "San Bernardo",
+   "en": [
+    -70.7,
+    -33.6
+   ],
+   "distancia_km": 11.09
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q16918"
+ },
+ {
+  "id": "celaya",
+  "nombre": "Celaya",
+  "nombre_en": "Celaya",
+  "pais": "MEX",
+  "centro": [
+   -100.75,
+   20.52
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -100.75,
+    20.52
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 521169,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Celaya",
+   "en": [
+    -100.8,
+    20.53
+   ],
+   "distancia_km": 5.33
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q668273"
  },
  {
   "id": "campos-dos-goytacazes",
@@ -38592,6 +40877,95 @@
   "wikidata": "Q178725"
  },
  {
+  "id": "cuautitlan-izcalli",
+  "nombre": "Cuautitlán Izcalli",
+  "nombre_en": "Cuautitlán Izcalli",
+  "pais": "MEX",
+  "centro": [
+   -99.216,
+   19.6439
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-hugo-sanchez-marquez",
+    "nombre": "Estadio Hugo Sánchez Márquez",
+    "nombre_en": "Estadio Hugo Sánchez Márquez",
+    "en": [
+     -99.225,
+     19.6481
+    ],
+    "inc_m": 100,
+    "wikidata": "Q25061126"
+   },
+   {
+    "modelo": "estadio-los-pinos",
+    "nombre": "Estadio Los Pinos",
+    "nombre_en": "Estadio Los Pinos",
+    "en": [
+     -99.1789,
+     19.6736
+    ],
+    "inc_m": 100,
+    "wikidata": "Q20024576"
+   },
+   {
+    "modelo": "parque-de-las-esculturas",
+    "nombre": "Parque de las Esculturas",
+    "nombre_en": "Parque de las Esculturas",
+    "en": [
+     -99.2062,
+     19.6569
+    ],
+    "inc_m": 100,
+    "wikidata": "Q120737980"
+   },
+   {
+    "modelo": "parque-espejo-de-los-lirios",
+    "nombre": "Parque Espejo de los Lirios",
+    "nombre_en": "Parque Espejo de los Lirios",
+    "en": [
+     -99.2201,
+     19.652
+    ],
+    "inc_m": 100,
+    "wikidata": "Q120972859"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.225,
+    19.6481
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Hugo Sánchez Márquez"
+  },
+  "poblacion": {
+   "valor": 515353,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1321216"
+ },
+ {
   "id": "carrefour",
   "nombre": "Carrefour",
   "nombre_en": "Carrefour",
@@ -38641,6 +41015,102 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q986207"
+ },
+ {
+  "id": "heroica-matamoros",
+  "nombre": "Heroica Matamoros",
+  "nombre_en": "Heroica Matamoros",
+  "pais": "MEX",
+  "centro": [
+   -97.5042,
+   25.85
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-de-la-inmaculada-concepcion",
+    "nombre": "Catedral de la Inmaculada Concepción",
+    "nombre_en": "Immaculate Conception Cathedral",
+    "en": [
+     -97.4958,
+     25.9019
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6004325"
+   },
+   {
+    "modelo": "fuerte-casamata",
+    "nombre": "Fuerte Casamata",
+    "nombre_en": "Fuerte Castamata",
+    "en": [
+     -97.4972,
+     25.8782
+    ],
+    "inc_m": 100,
+    "wikidata": "Q17266495"
+   },
+   {
+    "modelo": "museo-del-agrarismo-mexicano",
+    "nombre": "Museo del Agrarismo Mexicano",
+    "nombre_en": "Museo del Agrarismo Mexicano",
+    "en": [
+     -97.4544,
+     25.8474
+    ],
+    "inc_m": 100,
+    "wikidata": "Q24529758"
+   },
+   {
+    "modelo": "estadio-el-hogar",
+    "nombre": "Estadio El Hogar",
+    "nombre_en": "Estadio El Hogar",
+    "en": [
+     -97.4943,
+     25.8207
+    ],
+    "inc_m": 100,
+    "wikidata": "Q42957346"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -97.4958,
+    25.9019
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral de la Inmaculada Concepción"
+  },
+  "poblacion": {
+   "valor": 510739,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Heroica Matamoros",
+   "en": [
+    -97.5,
+    25.88
+   ],
+   "distancia_km": 3.34
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q738353"
  },
  {
   "id": "ananindeua",
@@ -38761,9 +41231,105 @@
   "wikidata": "Q192181"
  },
  {
+  "id": "san-salvador-este",
+  "nombre": "San Salvador Este",
+  "nombre_en": "Eastern San Salvador",
+  "pais": "SLV",
+  "centro": [
+   -89.1502,
+   13.7036
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-metropolitana-de-san-salvador",
+    "nombre": "Catedral Metropolitana de San Salvador",
+    "nombre_en": "Metropolitan Cathedral of San Salvador",
+    "en": [
+     -89.1911,
+     13.6986
+    ],
+    "inc_m": 100,
+    "wikidata": "Q2942929"
+   },
+   {
+    "modelo": "plaza-gerardo-barrios",
+    "nombre": "Plaza Gerardo Barrios",
+    "nombre_en": "Plaza Gerardo Barrios",
+    "en": [
+     -89.1912,
+     13.6976
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6079566"
+   },
+   {
+    "modelo": "fuente-luminosa",
+    "nombre": "Fuente Luminosa",
+    "nombre_en": "Monumento al Mar",
+    "en": [
+     -89.2038,
+     13.7107
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5413746"
+   },
+   {
+    "modelo": "museo-de-historia-natural-de-el-salvador",
+    "nombre": "Museo de Historia Natural de El Salvador",
+    "nombre_en": "Museo de Historia Natural de El Salvador",
+    "en": [
+     -89.1973,
+     13.6756
+    ],
+    "inc_m": 100,
+    "wikidata": "Q134986803"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "El Salvador",
+  "pais_nombre_en": "El Salvador",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -89.1911,
+    13.6986
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral Metropolitana de San Salvador"
+  },
+  "poblacion": {
+   "valor": 496761,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2024",
+   "anio": 2024,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "San Salvador",
+   "en": [
+    -89.216,
+    13.703
+   ],
+   "distancia_km": 7.12
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q125267772"
+ },
+ {
   "id": "florencio-varela",
   "nombre": "Florencio Varela",
-  "nombre_en": "Florencio Varela Partido",
+  "nombre_en": "Florencio Varela",
   "pais": "ARG",
   "centro": [
    -58.2833,
@@ -38888,6 +41454,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q1018584"
+ },
+ {
+  "id": "matamoros",
+  "nombre": "Matamoros",
+  "nombre_en": "Matamoros",
+  "pais": "MEX",
+  "centro": [
+   -97.5333,
+   25.55
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -97.5333,
+    25.55
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 489193,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2450458"
  },
  {
   "id": "caxias-do-sul",
@@ -39319,11 +41929,11 @@
    "foco": "Estadio Sportivo Barracas"
   },
   "poblacion": {
-   "valor": 459263,
+   "valor": 461267,
    "ambito": "municipio o ciudad (Wikidata P1082)",
    "fuente": "Wikidata P1082 (censo o estimación oficial)",
-   "periodo": "dato de 2010",
-   "anio": 2010,
+   "periodo": "dato de 2022",
+   "anio": 2022,
    "margen": 0.1,
    "incierta": false
   },
@@ -39338,12 +41948,107 @@
   "capital": null,
   "division": null,
   "con3d": false,
-  "wikidata": "Q1622565"
+  "wikidata": "Q730109"
+ },
+ {
+  "id": "ahome",
+  "nombre": "Ahome",
+  "nombre_en": "Ahome",
+  "pais": "MEX",
+  "centro": [
+   -109.05,
+   25.8333
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -109.05,
+    25.8333
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 459310,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Los Mochis",
+   "en": [
+    -109,
+    25.79
+   ],
+   "distancia_km": 6.93
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2015779"
+ },
+ {
+  "id": "general-escobedo",
+  "nombre": "General Escobedo",
+  "nombre_en": "General Escobedo",
+  "pais": "MEX",
+  "centro": [
+   -100.3267,
+   25.8083
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.3267,
+    25.8083
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 454967,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q778941"
  },
  {
   "id": "san-martin",
   "nombre": "San Martín",
-  "nombre_en": "San Martín Partido",
+  "nombre_en": "San Martín",
   "pais": "ARG",
   "centro": [
    -58.5167,
@@ -39417,7 +42122,7 @@
  {
   "id": "tigre",
   "nombre": "Tigre",
-  "nombre_en": "Tigre Partido",
+  "nombre_en": "Tigre",
   "pais": "ARG",
   "centro": [
    -58.5833,
@@ -39491,6 +42196,62 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q1906802"
+ },
+ {
+  "id": "san-francisco-ven",
+  "nombre": "San Francisco",
+  "nombre_en": "San Francisco",
+  "pais": "VEN",
+  "centro": [
+   -71.6936,
+   10.5461
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "parque-zoologico-metropolitano-del-zulia",
+    "nombre": "Parque zoológico metropolitano del Zulia",
+    "nombre_en": "Zulia Metropolitan Zoo",
+    "en": [
+     -71.6411,
+     10.5383
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6063249"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -71.6411,
+    10.5383
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Parque zoológico metropolitano del Zulia"
+  },
+  "poblacion": {
+   "valor": 446757,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2677085"
  },
  {
   "id": "campina-grande",
@@ -39578,7 +42339,51 @@
   "wikidata": "Q193016"
  },
  {
-  "id": "tonala",
+  "id": "ensenada",
+  "nombre": "Ensenada",
+  "nombre_en": "Ensenada",
+  "pais": "MEX",
+  "centro": [
+   -116.005,
+   31.519
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -116.005,
+    31.519
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 443807,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1548691"
+ },
+ {
+  "id": "tonala-mex",
   "nombre": "Tonalá",
   "nombre_en": "Tonalá",
   "pais": "MEX",
@@ -39872,6 +42677,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q651906"
+ },
+ {
+  "id": "cajeme",
+  "nombre": "Cajeme",
+  "nombre_en": "Cajeme",
+  "pais": "MEX",
+  "centro": [
+   -109.8333,
+   27.7167
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -109.8333,
+    27.7167
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 436484,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1430907"
  },
  {
   "id": "betim",
@@ -40191,6 +43040,50 @@
   "wikidata": "Q996581"
  },
  {
+  "id": "simon-bolivar",
+  "nombre": "Simón Bolívar",
+  "nombre_en": "Simón Bolívar",
+  "pais": "VEN",
+  "centro": [
+   -64.605,
+   10.0161
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -64.605,
+    10.0161
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 421424,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1998574"
+ },
+ {
   "id": "anapolis",
   "nombre": "Anápolis",
   "nombre_en": "Anápolis",
@@ -40337,6 +43230,131 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q842143"
+ },
+ {
+  "id": "san-nicolas-de-los-garza",
+  "nombre": "San Nicolás de los Garza",
+  "nombre_en": "San Nicolás de los Garza",
+  "pais": "MEX",
+  "centro": [
+   -100.2896,
+   25.7555
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-de-beisbol-monterrey",
+    "nombre": "Estadio de Béisbol Monterrey",
+    "nombre_en": "Estadio de Béisbol Monterrey",
+    "en": [
+     -100.3157,
+     25.7185
+    ],
+    "inc_m": 100,
+    "wikidata": "Q373282"
+   },
+   {
+    "modelo": "estadio-nuevo-leon-unido",
+    "nombre": "Estadio Nuevo León Unido",
+    "nombre_en": "Estadio Nuevo León Unido",
+    "en": [
+     -100.315,
+     25.7214
+    ],
+    "inc_m": 100,
+    "wikidata": "Q49359790"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.3157,
+    25.7185
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio de Béisbol Monterrey"
+  },
+  "poblacion": {
+   "valor": 412199,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Monterrey",
+   "en": [
+    -100.332,
+    25.672
+   ],
+   "distancia_km": 10.17
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q914055"
+ },
+ {
+  "id": "girardot",
+  "nombre": "Girardot",
+  "nombre_en": "Girardot",
+  "pais": "VEN",
+  "centro": [
+   -67.5839,
+   10.3519
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -67.5839,
+    10.3519
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 407109,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Maracay",
+   "en": [
+    -67.598,
+    10.249
+   ],
+   "distancia_km": 11.48
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2280536"
  },
  {
   "id": "veracruz",
@@ -40529,6 +43547,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q651891"
+ },
+ {
+  "id": "chalco",
+  "nombre": "Chalco",
+  "nombre_en": "Chalco",
+  "pais": "MEX",
+  "centro": [
+   -98.8333,
+   19.25
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -98.8333,
+    19.25
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 400057,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1646652"
  },
  {
   "id": "carapicuiba",
@@ -40746,6 +43808,50 @@
   "wikidata": "Q518431"
  },
  {
+  "id": "pilar-arg",
+  "nombre": "Pilar",
+  "nombre_en": "Pilar",
+  "pais": "ARG",
+  "centro": [
+   -58.9167,
+   -34.4667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Argentina",
+  "pais_nombre_en": "Argentina",
+  "continente": "América Latina",
+  "aspecto": "europa",
+  "encuadre3d": {
+   "centro": [
+    -58.9167,
+    -34.4667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 394754,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2022",
+   "anio": 2022,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2621913"
+ },
+ {
   "id": "bauru",
   "nombre": "Bauru",
   "nombre_en": "Bauru",
@@ -40842,6 +43948,50 @@
   "wikidata": "Q241645"
  },
  {
+  "id": "ojo-de-agua",
+  "nombre": "Ojo de Agua",
+  "nombre_en": "Ojo de Agua",
+  "pais": "MEX",
+  "centro": [
+   -99.01,
+   19.6803
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.01,
+    19.6803
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 386290,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1030019"
+ },
+ {
   "id": "blumenau",
   "nombre": "Blumenau",
   "nombre_en": "Blumenau",
@@ -40936,6 +44086,101 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q155557"
+ },
+ {
+  "id": "xico",
+  "nombre": "Xico",
+  "nombre_en": "Xico",
+  "pais": "MEX",
+  "centro": [
+   -98.9508,
+   19.2703
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -98.9508,
+    19.2703
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 384327,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1932224"
+ },
+ {
+  "id": "nuevo-laredo",
+  "nombre": "Nuevo Laredo",
+  "nombre_en": "Nuevo Laredo",
+  "pais": "MEX",
+  "centro": [
+   -99.675,
+   27.4667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -99.675,
+    27.4667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 384033,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Nuevo Laredo",
+   "en": [
+    -99.55,
+    27.5
+   ],
+   "distancia_km": 12.88
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2450312"
  },
  {
   "id": "itaquaquecetuba",
@@ -41066,6 +44311,80 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q817233"
+ },
+ {
+  "id": "celaya-mex",
+  "nombre": "Celaya",
+  "nombre_en": "Celaya",
+  "pais": "MEX",
+  "centro": [
+   -100.815,
+   20.5289
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-de-celaya",
+    "nombre": "Catedral de Celaya",
+    "nombre_en": "Immaculate Conception Cathedral, Celaya",
+    "en": [
+     -100.8117,
+     20.5224
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5758442"
+   },
+   {
+    "modelo": "museo-de-arte-de-celaya-octavio-ocampo",
+    "nombre": "Museo de Arte de Celaya Octavio Ocampo",
+    "nombre_en": "Museo de Arte de Celaya Octavio Ocampo",
+    "en": [
+     -100.8134,
+     20.5233
+    ],
+    "inc_m": 100,
+    "wikidata": "Q135564786"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -100.8117,
+    20.5224
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral de Celaya"
+  },
+  "poblacion": {
+   "valor": 378143,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Celaya",
+   "en": [
+    -100.8,
+    20.53
+   ],
+   "distancia_km": 1.57
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q580649"
  },
  {
   "id": "petion-ville",
@@ -41278,6 +44597,50 @@
   "wikidata": "Q242906"
  },
  {
+  "id": "ixtapaluca",
+  "nombre": "Ixtapaluca",
+  "nombre_en": "Ixtapaluca",
+  "pais": "MEX",
+  "centro": [
+   -98.8822,
+   19.3186
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -98.8822,
+    19.3186
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 368585,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1130484"
+ },
+ {
   "id": "praia-grande",
   "nombre": "Praia Grande",
   "nombre_en": "Praia Grande",
@@ -41457,6 +44820,91 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q205681"
+ },
+ {
+  "id": "la-florida",
+  "nombre": "La Florida",
+  "nombre_en": "La Florida",
+  "pais": "CHL",
+  "centro": [
+   -70.5667,
+   -33.55
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-bicentenario-de-la-florida",
+    "nombre": "Estadio Bicentenario de La Florida",
+    "nombre_en": "Estadio Bicentenario de La Florida",
+    "en": [
+     -70.5783,
+     -33.5408
+    ],
+    "inc_m": 100,
+    "wikidata": "Q683245"
+   },
+   {
+    "modelo": "parque-brasil",
+    "nombre": "Parque Brasil",
+    "nombre_en": "Parque Brasil",
+    "en": [
+     -70.6139,
+     -33.5195
+    ],
+    "inc_m": 100,
+    "wikidata": "Q16616142"
+   },
+   {
+    "modelo": "elvira-matte",
+    "nombre": "Elvira matte",
+    "nombre_en": "Elvira matte",
+    "en": [
+     -70.5764,
+     -33.5859
+    ],
+    "inc_m": 100,
+    "wikidata": "Q115212370"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Chile",
+  "pais_nombre_en": "Chile",
+  "continente": "América Latina",
+  "aspecto": "mediterranea",
+  "encuadre3d": {
+   "centro": [
+    -70.5783,
+    -33.5408
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Bicentenario de La Florida"
+  },
+  "poblacion": {
+   "valor": 366916,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2017",
+   "anio": 2017,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "San Bernardo",
+   "en": [
+    -70.7,
+    -33.6
+   ],
+   "distancia_km": 13.54
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q14460"
  },
  {
   "id": "franca",
@@ -41682,7 +45130,7 @@
  {
   "id": "tres-de-febrero",
   "nombre": "Tres de Febrero",
-  "nombre_en": "Tres de Febrero Partido",
+  "nombre_en": "Tres de Febrero",
   "pais": "ARG",
   "centro": [
    -58.565,
@@ -41774,6 +45222,57 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q2054829"
+ },
+ {
+  "id": "santo-domingo-oeste",
+  "nombre": "Santo Domingo Oeste",
+  "nombre_en": "Santo Domingo Oeste",
+  "pais": "DOM",
+  "centro": [
+   -70,
+   18.5
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "República Dominicana",
+  "pais_nombre_en": "Dominican Republic",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -70,
+    18.5
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 363321,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Santo Domingo",
+   "en": [
+    -69.93,
+    18.471
+   ],
+   "distancia_km": 8.06
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3949488"
  },
  {
   "id": "santarem",
@@ -42004,7 +45503,7 @@
  {
   "id": "berazategui",
   "nombre": "Berazategui",
-  "nombre_en": "Berazategui Partido",
+  "nombre_en": "Berazategui",
   "pais": "ARG",
   "centro": [
    -58.2131,
@@ -42187,6 +45686,113 @@
   "wikidata": "Q381733"
  },
  {
+  "id": "barinas-ven",
+  "nombre": "Barinas",
+  "nombre_en": "Barinas",
+  "pais": "VEN",
+  "centro": [
+   -70.042,
+   8.2659
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -70.042,
+    8.2659
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 353851,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2884525"
+ },
+ {
+  "id": "tapachula",
+  "nombre": "Tapachula",
+  "nombre_en": "Tapachula",
+  "pais": "MEX",
+  "centro": [
+   -92.3,
+   14.9333
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-arqueologico-del-soconusco",
+    "nombre": "Museo Arqueológico del Soconusco",
+    "nombre_en": "Museo Arqueológico del Soconusco",
+    "en": [
+     -92.2654,
+     14.9102
+    ],
+    "inc_m": 100,
+    "wikidata": "Q24556637"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -92.2654,
+    14.9102
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Arqueológico del Soconusco"
+  },
+  "poblacion": {
+   "valor": 353706,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Tapachula",
+   "en": [
+    -92.27,
+    14.9
+   ],
+   "distancia_km": 4.9
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q3444131"
+ },
+ {
   "id": "cabimas",
   "nombre": "Cabimas",
   "nombre_en": "Cabimas",
@@ -42261,9 +45867,53 @@
   "wikidata": "Q723588"
  },
  {
+  "id": "los-cabos",
+  "nombre": "Los Cabos",
+  "nombre_en": "Los Cabos",
+  "pais": "MEX",
+  "centro": [
+   -109.7667,
+   23.2667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -109.7667,
+    23.2667
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 351111,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q659516"
+ },
+ {
   "id": "malvinas-argentinas",
   "nombre": "Malvinas Argentinas",
-  "nombre_en": "Malvinas Argentinas Partido",
+  "nombre_en": "Malvinas Argentinas",
   "pais": "ARG",
   "centro": [
    -58.63,
@@ -42410,6 +46060,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q737689"
+ },
+ {
+  "id": "heres",
+  "nombre": "Heres",
+  "nombre_en": "Heres",
+  "pais": "VEN",
+  "centro": [
+   -63.6358,
+   7.9119
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Venezuela",
+  "pais_nombre_en": "Venezuela",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -63.6358,
+    7.9119
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 342280,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2011",
+   "anio": 2011,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2224320"
  },
  {
   "id": "esteban-echeverria",
@@ -42577,7 +46271,7 @@
  {
   "id": "bahia-blanca",
   "nombre": "Bahía Blanca",
-  "nombre_en": "Bahía Blanca Partido",
+  "nombre_en": "Bahía Blanca",
   "pais": "ARG",
   "centro": [
    -62.2667,
@@ -42767,6 +46461,50 @@
   "wikidata": "Q109188"
  },
  {
+  "id": "playa-del-carmen",
+  "nombre": "Playa del Carmen",
+  "nombre_en": "Playa del Carmen",
+  "pais": "MEX",
+  "centro": [
+   -87.4333,
+   20.5833
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -87.4333,
+    20.5833
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 333800,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q677463"
+ },
+ {
   "id": "barueri",
   "nombre": "Barueri",
   "nombre_en": "Barueri",
@@ -42954,7 +46692,7 @@
  {
   "id": "moron",
   "nombre": "Morón",
-  "nombre_en": "Morón Partido",
+  "nombre_en": "Morón",
   "pais": "ARG",
   "centro": [
    -58.6167,
@@ -43041,7 +46779,7 @@
   "wikidata": "Q2213772"
  },
  {
-  "id": "ensenada",
+  "id": "ensenada-mex",
   "nombre": "Ensenada",
   "nombre_en": "Ensenada",
   "pais": "MEX",
@@ -43180,7 +46918,7 @@
  {
   "id": "san-miguel-arg",
   "nombre": "San Miguel",
-  "nombre_en": "San Miguel Partido",
+  "nombre_en": "San Miguel",
   "pais": "ARG",
   "centro": [
    -58.7,
@@ -43236,7 +46974,7 @@
  {
   "id": "jose-c-paz",
   "nombre": "José C. Paz",
-  "nombre_en": "José C. Paz Partido",
+  "nombre_en": "José C. Paz",
   "pais": "ARG",
   "centro": [
    -58.78,
@@ -43276,6 +47014,50 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q2329785"
+ },
+ {
+  "id": "nicolas-romero",
+  "nombre": "Nicolás Romero",
+  "nombre_en": "Nicolás Romero",
+  "pais": "MEX",
+  "centro": [
+   -99.3068,
+   19.6366
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.3068,
+    19.6366
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 323545,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1962087"
  },
  {
   "id": "taubate",
@@ -43376,7 +47158,7 @@
  {
   "id": "guaymallen",
   "nombre": "Guaymallén",
-  "nombre_en": "Guaymallén Department",
+  "nombre_en": "Guaymallén",
   "pais": "ARG",
   "centro": [
    -68.7833,
@@ -43468,6 +47250,69 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q512660"
+ },
+ {
+  "id": "victoria-mex",
+  "nombre": "Victoria",
+  "nombre_en": "Victoria",
+  "pais": "MEX",
+  "centro": [
+   -99.1667,
+   23.6833
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-eugenio-alvizo-porras",
+    "nombre": "Estadio Eugenio Alvizo Porras",
+    "nombre_en": "Estadio Eugenio Alvizo Porras",
+    "en": [
+     -99.1506,
+     23.7181
+    ],
+    "inc_m": 100,
+    "wikidata": "Q138941749"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -99.1506,
+    23.7181
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Eugenio Alvizo Porras"
+  },
+  "poblacion": {
+   "valor": 321953,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2010",
+   "anio": 2010,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Ciudad Victoria",
+   "en": [
+    -99.13,
+    23.72
+   ],
+   "distancia_km": 5.52
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q7926884"
  },
  {
   "id": "camacari",
@@ -43581,6 +47426,120 @@
   "wikidata": "Q737670"
  },
  {
+  "id": "tehuacan",
+  "nombre": "Tehuacán",
+  "nombre_en": "Tehuacán",
+  "pais": "MEX",
+  "centro": [
+   -97.4661,
+   18.4299
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -97.4661,
+    18.4299
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 319375,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2015",
+   "anio": 2015,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Tehuacán",
+   "en": [
+    -97.38,
+    18.45
+   ],
+   "distancia_km": 9.36
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q7694928"
+ },
+ {
+  "id": "coatzacoalcos",
+  "nombre": "Coatzacoalcos",
+  "nombre_en": "Coatzacoalcos",
+  "pais": "MEX",
+  "centro": [
+   -94.3892,
+   18.125
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "catedral-de-coatzacoalcos",
+    "nombre": "Catedral de Coatzacoalcos",
+    "nombre_en": "Cathedral of Saint Joseph in Coatzacoalcos",
+    "en": [
+     -94.416,
+     18.1463
+    ],
+    "inc_m": 100,
+    "wikidata": "Q123720938"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -94.416,
+    18.1463
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Catedral de Coatzacoalcos"
+  },
+  "poblacion": {
+   "valor": 319187,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2015",
+   "anio": 2015,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Coatzacoalcos",
+   "en": [
+    -94.42,
+    18.12
+   ],
+   "distancia_km": 3.31
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q20270881"
+ },
+ {
   "id": "varzea-grande",
   "nombre": "Várzea Grande",
   "nombre_en": "Várzea Grande",
@@ -43675,6 +47634,146 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q983884"
+ },
+ {
+  "id": "soledad-de-graciano-sanchez",
+  "nombre": "Soledad de Graciano Sánchez",
+  "nombre_en": "Soledad de Graciano Sánchez",
+  "pais": "MEX",
+  "centro": [
+   -100.9408,
+   22.1831
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-leonora-carrington",
+    "nombre": "Museo Leonora Carrington",
+    "nombre_en": "Museo Leonora Carrington",
+    "en": [
+     -100.9729,
+     22.1385
+    ],
+    "inc_m": 100,
+    "wikidata": "Q66257728"
+   },
+   {
+    "modelo": "teatro-de-la-paz",
+    "nombre": "Teatro de la Paz",
+    "nombre_en": "Teatro de la Paz",
+    "en": [
+     -100.9743,
+     22.1514
+    ],
+    "inc_m": 100,
+    "wikidata": "Q2877988"
+   },
+   {
+    "modelo": "templo-de-san-agustin-san-luis-potosi",
+    "nombre": "Templo de San Agustín (San Luis Potosí)",
+    "nombre_en": "Templo de San Agustín, San Luis Potosí",
+    "en": [
+     -100.9742,
+     22.1494
+    ],
+    "inc_m": 100,
+    "wikidata": "Q24203801"
+   },
+   {
+    "modelo": "museo-federico-silva",
+    "nombre": "Museo Federico Silva",
+    "nombre_en": "Federico Silva Museum",
+    "en": [
+     -100.9744,
+     22.1531
+    ],
+    "inc_m": 100,
+    "wikidata": "Q25411212"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -100.9729,
+    22.1385
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Leonora Carrington"
+  },
+  "poblacion": {
+   "valor": 310192,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "San Luis Potosí",
+   "en": [
+    -101.002,
+    22.172
+   ],
+   "distancia_km": 6.43
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1962080"
+ },
+ {
+  "id": "ciudad-benito-juarez",
+  "nombre": "Ciudad Benito Juárez",
+  "nombre_en": "Ciudad Benito Juárez",
+  "pais": "MEX",
+  "centro": [
+   -100.0958,
+   25.6472
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.0958,
+    25.6472
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": null
+  },
+  "poblacion": {
+   "valor": 308285,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1827219"
  },
  {
   "id": "puerto-la-cruz",
@@ -43794,6 +47893,221 @@
   "division": null,
   "con3d": false,
   "wikidata": "Q1806100"
+ },
+ {
+  "id": "playa-del-carmen-mex",
+  "nombre": "Playa del Carmen",
+  "nombre_en": "Playa del Carmen",
+  "pais": "MEX",
+  "centro": [
+   -87.0755,
+   20.6281
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "estadio-mario-villanueva-madrid",
+    "nombre": "Estadio Mario Villanueva Madrid",
+    "nombre_en": "Estadio Unidad Deportiva",
+    "en": [
+     -87.0695,
+     20.6346
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5400517"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -87.0695,
+    20.6346
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Estadio Mario Villanueva Madrid"
+  },
+  "poblacion": {
+   "valor": 304942,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": null,
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q989988"
+ },
+ {
+  "id": "santa-catarina",
+  "nombre": "Santa Catarina",
+  "nombre_en": "Santa Catarina",
+  "pais": "MEX",
+  "centro": [
+   -100.4581,
+   25.6732
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "templo-de-san-vicente-de-paul",
+    "nombre": "Templo de San Vicente de Paúl",
+    "nombre_en": "Templo de San Vicente de Paúl",
+    "en": [
+     -100.426,
+     25.6707
+    ],
+    "inc_m": 100,
+    "wikidata": "Q136773166"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "México",
+  "pais_nombre_en": "Mexico",
+  "continente": "América Latina",
+  "aspecto": "arido",
+  "encuadre3d": {
+   "centro": [
+    -100.426,
+    25.6707
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Templo de San Vicente de Paúl"
+  },
+  "poblacion": {
+   "valor": 304052,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2020",
+   "anio": 2020,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Monterrey",
+   "en": [
+    -100.332,
+    25.672
+   ],
+   "distancia_km": 12.65
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q1798241"
+ },
+ {
+  "id": "canton-duran",
+  "nombre": "Cantón Durán",
+  "nombre_en": "Durán Canton",
+  "pais": "ECU",
+  "centro": [
+   -79.8333,
+   -2.1667
+  ],
+  "zoom": 12.5,
+  "rumbo": 0,
+  "inclinacion": 55,
+  "hitos": [
+   {
+    "modelo": "museo-luis-adolfo-noboa-naranjo",
+    "nombre": "Museo Luis Adolfo Noboa Naranjo",
+    "nombre_en": "Luis Adolfo Noboa Naranjo Museum",
+    "en": [
+     -79.8811,
+     -2.1908
+    ],
+    "inc_m": 100,
+    "wikidata": "Q6033487"
+   },
+   {
+    "modelo": "parque-historico-de-guayaquil",
+    "nombre": "Parque Histórico de Guayaquil",
+    "nombre_en": "Parque Histórico de Guayaquil",
+    "en": [
+     -79.8701,
+     -2.1452
+    ],
+    "inc_m": 100,
+    "wikidata": "Q21281924"
+   },
+   {
+    "modelo": "teatro-sanchez-aguilar",
+    "nombre": "Teatro Sánchez Aguilar",
+    "nombre_en": "Teatro Sánchez Aguilar",
+    "en": [
+     -79.8674,
+     -2.1423
+    ],
+    "inc_m": 100,
+    "wikidata": "Q18674421"
+   },
+   {
+    "modelo": "estadio-pablo-sandiford",
+    "nombre": "Estadio Pablo Sandiford",
+    "nombre_en": "Pablo Sandiford Stadium",
+    "en": [
+     -79.8403,
+     -2.1695
+    ],
+    "inc_m": 100,
+    "wikidata": "Q5848304"
+   }
+  ],
+  "rios": [],
+  "puentes": [],
+  "pais_nombre": "Ecuador",
+  "pais_nombre_en": "Ecuador",
+  "continente": "América Latina",
+  "aspecto": "tropical",
+  "encuadre3d": {
+   "centro": [
+    -79.8811,
+    -2.1908
+   ],
+   "zoom": 15,
+   "rumbo": 0,
+   "inclinacion": 60,
+   "foco": "Museo Luis Adolfo Noboa Naranjo"
+  },
+  "poblacion": {
+   "valor": 303910,
+   "ambito": "municipio o ciudad (Wikidata P1082)",
+   "fuente": "Wikidata P1082 (censo o estimación oficial)",
+   "periodo": "dato de 2022",
+   "anio": 2022,
+   "margen": 0.1,
+   "incierta": false
+  },
+  "natural_earth": {
+   "nombre": "Guayaquil",
+   "en": [
+    -79.922,
+    -2.218
+   ],
+   "distancia_km": 11.38
+  },
+  "capital": null,
+  "division": null,
+  "con3d": false,
+  "wikidata": "Q2051891"
  },
  {
   "id": "gomez-palacio",

@@ -127,7 +127,7 @@ export const PRECISION_REGISTRO: Record<string, PrecisionHito> = {
   'swfc': {"inc_m":30,"estado":"sustituido","fuente":"OSM way/10691100 (Q80852)","en":[121.50304,31.236577],"antes":[121.5025,31.2347],"movido_m":215},
   'taipei-101': {"inc_m":55,"estado":"confirmado","fuente":"Wikidata P625 (Q83101)"},
   'taj-mahal': {"inc_m":100,"estado":"sin-verificar"},
-  'teatro-nacional-lagos': {"inc_m":100,"estado":"sin-verificar"},
+  'teatro-nacional-lagos': {"inc_m":20,"fuente":"OSM way/217574079, Nominatim","estado":"confirmado"},
   'teatro-romano-amman': {"inc_m":100,"estado":"sin-verificar"},
   'templo-cielo': {"inc_m":100,"estado":"referencia-dudosa","fuente":"OSM way/24824550 (Q125445)"},
   'templo-san-sava': {"inc_m":100,"estado":"sin-verificar"},

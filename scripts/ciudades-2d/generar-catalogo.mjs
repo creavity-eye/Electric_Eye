@@ -83,6 +83,7 @@ const VERIFICADO_OSM = {
   'monumento-rizal': {inc_m: 25, fuente: 'OSM relation/18787903 (Q7339077), Nominatim'},
   'hotel-corinthia-jartum': {inc_m: 35, fuente: 'OSM node/6010786251, Nominatim'},
   'renacimiento-africano': {inc_m: 25, fuente: 'OSM way/164457299 (Q470763), Nominatim'},
+  'teatro-nacional-lagos': {inc_m: 20, fuente: 'OSM way/217574079, Nominatim'},
   'freedom-tower': {inc_m: 20, fuente: 'OSM way/290629021 (Q1453542), Nominatim'},
   // Corregidos en f8c7d79 con el contorno de OSM (nota de cada uno en src/hitos-registro.ts).
   'torre-canton': {inc_m: 10, fuente: 'OSM way/584204634, OpenFreeMap'},

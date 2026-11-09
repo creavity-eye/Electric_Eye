@@ -7,7 +7,7 @@
 //   2. plano de OpenStreetMap (capas 'plano-…') con calles, si hay internet (sin él solo se avisa: la mancha basta);
 //   3. el nombre de la ciudad pintado y sin apagar (feature-state 'tapada' < 0,5), en el idioma del vídeo;
 //   4. ningún nombre de ciudad pisa a otro.
-// Uso: node scripts/prueba-ciudades-siempre.mjs [puerto] [--capturas[=sufijo]] [--todo]
+// Uso: node scripts/prueba-ciudades-siempre.mjs [puerto] [--capturas[=sufijo]] [--todo | --extra] [--solo=id,id]
 //   --capturas guarda docs/img/ciudades-siempre/<sitio>-<formato>-<idioma>[-sufijo].jpg; --todo hace 16:9 y 9:16 en ES
 //   y EN de los cuatro sitios (sin él, la puerta rápida: Bogotá 16:9 ES y Medellín 9:16 EN).
 //   EE_RAIZ=<carpeta> renderiza otra copia del repo (capturas «antes» con origin/main).
@@ -33,10 +33,26 @@ const SITIOS = [
   {id: 'medellin', en: [-75.577, 6.3], es: 'Medellín', ing: 'Medellin', estilo: 'documental', zoom: 12, inc: 45},
   {id: 'tokio', en: [139.7671, 35.6812], es: 'Tokio', ing: 'Tokyo', estilo: 'noche', zoom: 11.5, inc: 45},
 ];
+// --extra: muestra del lote de Latinoamérica y ciudades del mundo que antes salían sin nada urbano a z12 (16:9, ES).
+const EXTRA = [
+  {id: 'medellin-latam', en: [-75.5636, 6.2518], es: 'Medellín', ing: 'Medellín', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'guadalajara', en: [-103.3496, 20.6767], es: 'Guadalajara', ing: 'Guadalajara', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'rosario', en: [-60.6505, -32.9468], es: 'Rosario', ing: 'Rosario', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'cochabamba', en: [-66.1568, -17.3895], es: 'Cochabamba', ing: 'Cochabamba', estilo: 'documental', zoom: 12, inc: 45},
+  {id: 'san-jose', en: [-84.0833, 9.9333], es: 'San José', ing: 'San José', estilo: 'realista', zoom: 12, inc: 45},
+  {id: 'puerto-principe', en: [-72.3388, 18.5425], es: 'Puerto Príncipe', ing: 'Port-au-Prince', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'lagos', en: [3.3958, 6.455], es: 'Lagos', ing: 'Lagos', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'el-cairo', en: [31.2357, 30.0444], es: 'El Cairo', ing: 'Cairo', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'londres', en: [-0.1276, 51.5072], es: 'Londres', ing: 'London', estilo: 'atlas', zoom: 12, inc: 45},
+  {id: 'dubai', en: [55.2708, 25.2048], es: 'Dubái', ing: 'Dubai', estilo: 'realista', zoom: 12, inc: 45},
+  {id: 'yakarta', en: [106.8456, -6.2088], es: 'Yakarta', ing: 'Jakarta', estilo: 'atlas', zoom: 12, inc: 45},
+];
 const FORMATOS = {'16x9': [1280, 720], '9x16': [720, 1280]};
-const casos = todo
+const soloIds = args.find((a) => a.startsWith('--solo='))?.split('=')[1].split(',');
+const casos0 = args.includes('--extra') ? EXTRA.map((s) => ({s, f: '16x9', idioma: 'es'})) : todo
   ? SITIOS.flatMap((s) => Object.keys(FORMATOS).flatMap((f) => ['es', 'en'].map((idioma) => ({s, f, idioma}))))
   : [{s: SITIOS[0], f: '16x9', idioma: 'es'}, {s: SITIOS[2], f: '9x16', idioma: 'en'}];
+const casos = soloIds ? casos0.filter((c) => soloIds.includes(c.s.id)) : casos0;
 
 const proyecto = ({s, f, idioma}) => {
   const [ancho, alto] = FORMATOS[f];

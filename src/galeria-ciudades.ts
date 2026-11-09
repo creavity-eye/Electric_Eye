@@ -271,9 +271,9 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     b3d.addEventListener('click', () => o.abrir(c, '3d', false));
     bNoche.addEventListener('click', () => o.abrir(c, '3d', true));
     if (c.nivel === 'plano') {
-      // 300 000–999 999 hab.: solo plano 2D por ahora (su 3D propio, en la segunda fase).
+      // Menos de 1 millón y no capital nacional: solo plano 2D por ahora (su 3D propio, en la segunda fase).
       const nota = crear('span', 'ciu-solo-plano', t('Solo plano'));
-      nota.title = t('Solo plano 2D por ahora (300 000–999 999 hab.): su 3D propio llega en la segunda fase');
+      nota.title = t('Solo plano 2D por ahora (menos de 1 millón de hab. y no capital nacional): su 3D propio llega en la segunda fase');
       acciones.append(b2d, nota);
       caja.title = `${t('Abrir')} ${nombreCiudad(c)}`;
     } else acciones.append(b2d, b3d, bNoche);
