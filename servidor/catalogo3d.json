@@ -21215,18 +21215,18 @@
    "tipo": "espacio",
    "grupo": "Espacio: cohetes y plataformas",
    "grupo_en": "Space: rockets and pads",
-   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 7,4 m de diámetro y 53 m de alto (7,4 m en su parte más ancha).",
-   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 7.4 m in diameter and 53 m tall (7.4 m at its widest).",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 4,1 m de diámetro y 53 m de alto (7,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 4.1 m in diameter and 53 m tall (7.4 m at its widest).",
    "origen": "RUS",
    "paises": [
     "RUS"
    ],
    "metros": [
     7.4,
-    7.4,
+    6.62,
     53
    ],
-   "diametro": 7.4,
+   "diametro": 4.1,
    "tam": 1.07,
    "vuela": false,
    "naval": false,

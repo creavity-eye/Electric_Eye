@@ -5277,21 +5277,21 @@
    "fabricante": "Jrúnichev",
    "primerVuelo": 2001,
    "alto": 53,
-   "diametro": 7.4,
+   "diametro": 4.1,
    "fuentes": [
     {
      "es": "Wikidata (CC0)",
      "en": "Wikidata (CC0)"
     },
     {
-     "es": "LL2: 53 m × 7,4 m (Briz-M)",
-     "en": "LL2: 53 m × 7.4 m (Briz-M)"
+     "es": "LL2: 53 m × 7,4 m (Briz-M; ancho total con los depósitos laterales)",
+     "en": "LL2: 53 m × 7.4 m (Briz-M; overall width with the outer tanks)"
     }
    ],
    "modelo": true,
    "nota": {
-    "es": "Diámetro total con los seis depósitos laterales (núcleo de 4,1 m). Se retira: últimas unidades.",
-    "en": "Overall diameter with the six outer tanks (4.1 m core). Being retired: final units."
+    "es": "Núcleo de 4,1 m; 7,4 m de ancho total con los seis depósitos laterales. Se retira: últimas unidades.",
+    "en": "4.1 m core; 7.4 m overall width with the six outer tanks. Being retired: final units."
    },
    "nombre": {
     "es": "Protón-M",

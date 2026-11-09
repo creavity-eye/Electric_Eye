@@ -304,9 +304,9 @@ export const COHETES = [
   {clave: 'soyuz-5', es: 'Soyuz-5 (Irtysh)', en: 'Soyuz-5 (Irtysh)', pais: 'RUS', estado: 'desarrollo', epocas: ['actual'], fabricante: 'RKK Energia', primerVuelo: 2026, alto: 65.258, diametro: 4.1, fuentes: [LL2(65.258, 4.1)], modelo: false, motivo: 'una',
     nota: {es: 'Primer vuelo en abril de 2026 según LL2.', en: 'First flight in April 2026 according to LL2.'}},
   {clave: 'proton-m', es: 'Protón-M', en: 'Proton-M', pais: 'RUS', estado: 'servicio', epocas: ['actual', 'guerra-fria'], fabricante: 'Jrúnichev', primerVuelo: 2001,
-    alto: 53, diametro: 7.4, fuentes: [FUENTE_WIKIDATA, LL2(53, 7.4, ' (Briz-M)')], modelo: true,
-    nota: {es: 'Diámetro total con los seis depósitos laterales (núcleo de 4,1 m). Se retira: últimas unidades.', en: 'Overall diameter with the six outer tanks (4.1 m core). Being retired: final units.'},
-    forma: {tramos: [[21.2, 4.1, B], [17.1, 4.1, B], [4.1, 4.1, B]], ojiva: [10.6, 4.35, B], acel: {n: 6, largo: 21.2, diam: 1.6, color: B, ojiva: 0, dist: 2.9, cuerpo: true}}},
+    alto: 53, diametro: 4.1, fuentes: [FUENTE_WIKIDATA, LL2(53, 7.4, ' (Briz-M; ancho total con los depósitos laterales)', ' (Briz-M; overall width with the outer tanks)')], modelo: true,
+    nota: {es: 'Núcleo de 4,1 m; 7,4 m de ancho total con los seis depósitos laterales. Se retira: últimas unidades.', en: '4.1 m core; 7.4 m overall width with the six outer tanks. Being retired: final units.'},
+    forma: {tramos: [[21.2, 4.1, B], [17.1, 4.1, B], [4.1, 4.1, B]], ojiva: [10.6, 4.35, B], acel: {n: 6, largo: 21.2, diam: 1.6, color: B, ojiva: 0, dist: 2.9}}},
   {clave: 'angara', es: 'Angará A5 / 1.2', en: 'Angara A5 / 1.2', pais: 'RUS', estado: 'servicio', epocas: ['actual'], fabricante: 'Jrúnichev', primerVuelo: 2014,
     alto: 55.4, diametro: 8.86, fuentes: [LL2(55.4, 8.86, ' (A5, ancho con los cuatro módulos)', ' (A5, width with the four modules)')], modelo: false, motivo: 'una'},
   // ── Japón ──

@@ -761,7 +761,7 @@ Cohetes a escala real con fuente (alto y diámetro ±2 %), plataforma y torre de
 | Zhuque-2E (cohete) | `cohete-zhuque-2e` | China | China | 3,36 × 3,36 × 49,5 |
 | Zhuque-3 (cohete) | `cohete-zhuque-3` | China | China | 5,2 × 5,2 × 76,6 |
 | Soyuz-2 (2.1a / 2.1b) | `cohete-soyuz-2` | Rusia | Rusia | 6,57 × 6,57 × 46,3 |
-| Protón-M (cohete) | `cohete-proton-m` | Rusia | Rusia | 7,4 × 7,4 × 53 |
+| Protón-M (cohete) | `cohete-proton-m` | Rusia | Rusia | 7,4 × 6,62 × 53 |
 | Nuri (KSLV-II) | `cohete-nuri` | Corea del Sur | Corea del Sur | 3,51 × 3,51 × 47,2 |
 | Ariane 6 (62 / 64) | `cohete-ariane-6` | Francia | Francia | 12,2 × 5,42 × 63 |
 | Vega-C (cohete) | `cohete-vega-c` | Francia | Francia | 3,41 × 3,41 × 34,8 |
