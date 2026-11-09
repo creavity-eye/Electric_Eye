@@ -524,13 +524,16 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
  */
 export const capasMarHiperreal = (): LayerSpecification[] => [
   // El mar de EOX no es foto: es un sombreado sintético de batimetría con escalones, costuras entre teselas de
-  // distinto nivel y manchas sueltas (Ormuz). Se tapa con un velo azul al 78 % y, encima, el degradado por
+  // distinto nivel y manchas sueltas (Ormuz). Se tapa con un velo azul al 90 % y, encima, el degradado por
   // profundidad muy suave (22 %): se lee la plataforma y el talud sin escalones marcados. La rama de agua (GEBCO
   // continuo + agua viva) sustituye esta función.
-  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#164C78', 'fill-antialias': false, 'fill-opacity': 0.78}},
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#164C78', 'fill-antialias': false, 'fill-opacity': 0.9}},
   {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {'fill-antialias': false, 'fill-opacity': 0.22,
     'fill-color': ['step', ['get', 'prof'], '#1F5C86', 200, '#174E78', 1000, '#12416A', 2000, '#0E365C', 3000, '#0B2D50',
       4000, '#092645', 5000, '#07203B', 6000, '#061A31'] as unknown as ExpressionSpecification}},
+  // Islotes de Natural Earth (< 60 km², scripts: public/data/islotes-hiperreal.geojson): el velo del mar los deja como
+  // agujeros por los que asomaba el agua oscura de EOX (un punto negro en Ormuz). Se pintan de tierra.
+  {id: 'mar-islotes', type: 'fill', source: 'hiper-islotes', paint: {'fill-color': '#B89C72', 'fill-antialias': false}},
 ];
 
 /**
@@ -1156,8 +1159,12 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     capas.push({id: 'hiper-paises', type: 'symbol', source: 'hiper-etiquetas',
       filter: ['all', ['<', ['coalesce', ['get', 'min_label'], 5], 6], filtroSinOcultos(o)] as unknown as ExpressionSpecification,
       layout: {'text-field': ['upcase', nombreCorto(o)], 'text-font': FUENTE_TIMES, 'text-letter-spacing': 0.14,
-        'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['-', 15, ['get', 'rank']], 5, ['-', 22, ['get', 'rank']],
-          8, ['-', 30, ['*', 1.5, ['get', 'rank']]]],
+        'text-size': ['interpolate', ['linear'], ['zoom'],
+          2, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 15, ['get', 'rank']]],
+          5, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 22, ['get', 'rank']]],
+          8, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 30, ['*', 1.5, ['get', 'rank']]]]],
+        // Si en su punto choca (ISRAEL junto a Amán), se pone al lado, sin tapar a nadie.
+        'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.4,
         'text-max-width': 9, 'text-padding': 3, 'text-allow-overlap': false, 'text-ignore-placement': false,
         'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'visible'], 0]]} as unknown as SymbolLayerSpecification['layout'],
       paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6}});
@@ -1328,6 +1335,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (id === 'hiperreal') {
     sources['hiper-etiquetas'] = {type: 'geojson', data: {type: 'FeatureCollection', features: []}};
     sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
+    sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
   }
   if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};

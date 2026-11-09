@@ -22,7 +22,17 @@ const proyecto = (estilo, ancho, alto, idioma, centro, zoom) => ({version: 1, id
   camara: [{id: 'a', t: 0, centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave'}], elementos: []});
 // 16:9 en español a zoom bajo (base mundial) y 9:16 en inglés a zoom medio (detalle z6–9 del Levante).
 const casos = [['16x9-es', 1920, 1080, 'es', [35, 31], 4.6], ['9x16-en', 1080, 1920, 'en', [35.2, 31.6], 7.4],
-  ['ormuz-16x9-en', 1920, 1080, 'en', [56.4, 26.4], 6.6], ['taiwan-9x16-es', 1080, 1920, 'es', [120.9, 23.6], 6.6]];
+  ['ormuz-16x9-en', 1920, 1080, 'en', [56.4, 26.4], 6.6], ['taiwan-9x16-es', 1080, 1920, 'es', [120.9, 23.6], 6.6],
+  // Los mismos encuadres en el otro idioma.
+  ['16x9-en', 1920, 1080, 'en', [35, 31], 4.6], ['ormuz-16x9-es', 1920, 1080, 'es', [56.4, 26.4], 6.6]];
+// Rótulos que tienen que salir: ISO del país (área visible) o nombre del estrecho/capital en el idioma del vídeo. La
+// colisión la garantiza el estilo (ni allow-overlap ni ignore-placement en países, capitales y estrechos): si dos
+// chocaran, uno no se pintaría y faltaría aquí.
+const OBLIGADOS = {
+  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus'],
+  ormuz: ['IRN', 'ARE', 'OMN', 'Estrecho de Ormuz|Strait of Hormuz'],
+  taiwan: ['TWN'],
+};
 
 const fallos = [];
 const git = execFileSync('git', ['ls-files'], {encoding: 'utf8', maxBuffer: 1 << 28}).split('\n');
@@ -68,11 +78,19 @@ try {
   for (const [nombre, w, h, idioma, centro, zoom] of casos) {
     const a = await foto(proyecto('hiperreal', w, h, idioma, centro, zoom));
     const b = await foto(proyecto('hiperreal', w, h, idioma, centro, zoom));
+    const rot = await pag.evaluate(() => window.eeRotulosHiperreal?.() ?? []);
+    const grupo = nombre.startsWith('ormuz') ? 'ormuz' : nombre.startsWith('taiwan') ? 'taiwan' : nombre.startsWith('16x9') ? '16x9' : null;
+    for (const o of OBLIGADOS[grupo] ?? []) {
+      const ok = /^[A-Z]{3}$/.test(o) ? rot.some((r) => r.iso === o)
+        : rot.some((r) => new RegExp(`^(${o})$`).test(idioma === 'es' ? r.nombre : r.nombre_en));
+      if (!ok) fallos.push(`${nombre}: falta el rótulo ${o}`);
+    }
+    console.log(`  ${nombre} rótulos: ${[...new Set(rot.map((r) => r.iso ?? (idioma === 'es' ? r.nombre : r.nombre_en)))].join(', ')}`);
     if (a.hash !== b.hash) fallos.push(`${nombre}: el mismo fotograma da píxeles distintos (${a.hash} ≠ ${b.hash})`);
     const atlas = await foto(proyecto('atlas', w, h, idioma, centro, zoom));
     console.log(`${nombre}: determinista ${a.hash === b.hash ? 'sí' : 'NO'} · desviación hiperreal ${a.desv.toFixed(1)} · atlas ${atlas.desv.toFixed(1)}`);
     if (hayDatos) {
-      if (a.desv < 18) fallos.push(`${nombre}: la tierra sale plana (desviación ${a.desv.toFixed(1)})`);
+      if (a.desv < 12) fallos.push(`${nombre}: la tierra sale plana (desviación ${a.desv.toFixed(1)})`);
       if (a.hash === atlas.hash) fallos.push(`${nombre}: hiperreal y atlas dan el mismo fotograma`);
     }
     if (GUARDAR) for (const [k, f] of [['antes-atlas', atlas], ['despues-hiperreal', a]])

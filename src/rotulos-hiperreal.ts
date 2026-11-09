@@ -66,10 +66,26 @@ const aBorde = (x: number, y: number, p: Anillo[], k: number) => {
   return m;
 };
 
+// Rótulos pintados en el último fotograma (scripts/prueba-hiperreal.mjs): se apuntan al dibujar, porque al terminar la
+// foto el mapa ya no existe.
+type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | null};
+let ultimos: Rotulo[] = [];
+const escuchando = new WeakSet<object>();
+const apuntar = (m: MapLibre) => {
+  const capas = ['hiper-paises', 'hiper-estrechos', 'ciudades-texto-a', 'ciudades-texto-b'].filter((id) => m.getLayer(id));
+  ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => ({capa: f.layer.id, nombre: String(f.properties?.nombre ?? ''),
+    nombre_en: String(f.properties?.nombre_en ?? ''), iso: (f.properties?.iso as string | undefined) ?? null}));
+};
+export const rotulosHiperreal = () => ultimos;
+
 /** Pone en la fuente 'hiper-etiquetas' un punto por país visible. Llamar en cada fotograma (solo recalcula si la vista cambia). */
 export const actualizarPaisesHiperreal = (map: MapLibre) => {
   const fuente = map.getSource('hiper-etiquetas') as GeoJSONSource | undefined;
   if (!fuente) return;
+  if (!escuchando.has(map)) {
+    escuchando.add(map);
+    map.on('idle', () => apuntar(map));
+  }
   if (!paises) {
     void precargarPaisesHiperreal();
     return;
@@ -91,6 +107,7 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
     const [io, is, ie, in_] = [Math.max(vo, po), Math.max(vs, ps), Math.min(ve, pe), Math.min(vn, pn)];
     if (io >= ie || is >= in_) continue;
     let mejor: [number, number] | null = null;
+    // Si la rejilla no cae dentro (país estrecho: Israel, Líbano), se prueba su propio punto de etiqueta.
     let puntuacion = -1;
     let dentroN = 0;
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -105,10 +122,31 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
         mejor = [x, y];
       }
     }
+    if (!mejor) {
+      // Rejilla fina sobre la caja del propio país (los estrechos no caen en la rejilla del cuadro).
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
+        const x = io + ((i + 0.5) / 24) * (ie - io);
+        const y = is + ((j + 0.5) / 24) * (in_ - is);
+        const p = pa.poligonos.find((pp) => enPoligono(x, y, pp));
+        if (!p) continue;
+        dentroN = Math.max(dentroN, 1);
+        const borde = Math.min(aBorde(x, y, p, k), (x - vo) * k, (ve - x) * k, y - vs, vn - y);
+        if (borde > puntuacion) {
+          puntuacion = borde;
+          mejor = [x, y];
+        }
+      }
+    }
     // Lo que apenas asoma (una esquina de país) no se rotula.
-    if (!mejor || dentroN < 2 || puntuacion < (vn - vs) * 0.02) continue;
+    if (!mejor) continue;
+    // Tamaño según el sitio que tiene: un país pequeño (Israel, Líbano, Kuwait, Catar, la punta de Omán) lleva un
+    // nombre más pequeño que cabe dentro; los grandes, el tamaño pleno. 'escala' sale de la distancia del punto al
+    // borde (en fracción del alto del cuadro): así UNITED ARAB EMIRATES no se sale al mar ni tapa Musandam.
+    const holgura = puntuacion / (vn - vs);
+    const escala = Math.max(0.5, Math.min(1, holgura / 0.07));
+    const frac = (dentroN / (N * N)) * (((ie - io) * (in_ - is)) / ((ve - vo) * (vn - vs)));
     puntos.push({type: 'Feature', geometry: {type: 'Point', coordinates: mejor},
-      properties: {...pa.props, visible: Math.round(dentroN * (ie - io) * (in_ - is) * 1000) / 1000}});
+      properties: {...pa.props, visible: Math.round(frac * 1e5) / 1e5, escala: Math.round(escala * 100) / 100}});
   }
   fuente.setData({type: 'FeatureCollection', features: puntos});
 };
