@@ -805,6 +805,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
   return capas;
 };
+/** Zonas de pantalla de los rótulos del estilo Hiperreal (src/rotulos-hiperreal.ts). */
+export const ZONAS_H = ['izq', 'cen', 'der'] as const;
+export const ZONAS_V = ['arr', 'med', 'aba'] as const;
 
 /** Anotaciones del proyecto: países resaltados (borde), zonas, rutas, pines y textos. */
 const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
@@ -1188,9 +1191,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       // Las ciudades, con cuatro posiciones para el nombre: si una choca, prueba otra antes de apagarse.
       // Capitales menores (Damasco, Amán, Nicosia: rango 2–3) desde z3,5 (en el atlas, desde 5).
       if (l.id === 'ciudades-texto-b') (l as {minzoom?: number}).minzoom = 3.5;
-      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false,
-        'text-optional': true, 'text-variable-anchor-offset': ['top-right', [-0.15, 0.5], 'top-left', [0.15, 0.5],
-          'bottom-right', [-0.15, -0.5], 'bottom-left', [0.15, -0.5]]});
+      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false, 'text-optional': true});
       // Los rótulos de Natural Earth (un punto fijo por país) se apagan: los sustituye hiper-paises.
       if (l.id.startsWith('paises-etiquetas')) lay.visibility = 'none';
       if (pais) Object.assign(lay, {'text-padding': 2, 'text-allow-overlap': false,
@@ -1199,6 +1200,37 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       if ('text-color' in pt) Object.assign(pt, {'text-color': l.id === 'mares' ? c.mar : pais ? c.etiquetaPais : c.ciudadTexto,
         'text-halo-color': c.haloPais, 'text-halo-width': pais ? 1.8 : 1.4, 'text-halo-blur': 0.6, ...(pais ? {'text-opacity': BORDE_PAIS} : {})});
     }
+  }
+  if (id === 'hiperreal') {
+    // Nombres siempre HACIA DENTRO del cuadro: cada capa de ciudades y la de estrechos se reparte en 9 copias por zona de
+    // la pantalla (izquierda/centro/derecha × arriba/medio/abajo; src/rotulos-hiperreal.ts les pone el filtro de su zona
+    // en cada fotograma). Cerca del borde derecho el texto va a la izquierda del punto, cerca del de abajo, encima…
+    // Así nada se corta y no hace falta esconder ciudades junto al borde (Taipéi, Ciudad de Kuwait).
+    const zonas: LayerSpecification[] = [];
+    for (const l of capas) {
+      if (!(l.id.startsWith('ciudades-texto') || l.id === 'hiper-estrechos')) {
+        zonas.push(l);
+        continue;
+      }
+      const d = l.id === 'hiper-estrechos' ? 0 : 0.15;
+      const v = l.id === 'hiper-estrechos' ? 0 : 0.5;
+      for (const h of ZONAS_H) for (const vv of ZONAS_V) {
+        const anclas: unknown[] = [];
+        const lados = h === 'izq' ? ['left'] : h === 'der' ? ['right'] : ['right', 'left'];
+        const alturas = vv === 'arr' ? ['top'] : vv === 'aba' ? ['bottom'] : ['top', 'bottom'];
+        for (const al of alturas) for (const la of lados) {
+          // 'top-left' = el texto cuelga a la derecha y debajo del punto.
+          anclas.push(`${al}-${la}`, [la === 'left' ? d : -d, al === 'top' ? v : -v]);
+        }
+        const lay = {...(l.layout ?? {}), 'text-variable-anchor-offset': anclas} as Record<string, unknown>;
+        delete lay['text-anchor'];
+        delete lay['text-offset'];
+        delete lay['text-variable-anchor'];
+        delete lay['text-radial-offset'];
+        zonas.push({...l, id: `${l.id}~${h}-${vv}`, layout: lay} as LayerSpecification);
+      }
+    }
+    return zonas;
   }
   return capas;
 };

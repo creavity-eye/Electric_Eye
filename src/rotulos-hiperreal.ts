@@ -72,7 +72,7 @@ type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | nu
 let ultimos: Rotulo[] = [];
 const escuchando = new WeakSet<object>();
 const apuntar = (m: MapLibre) => {
-  const capas = ['hiper-paises', 'hiper-estrechos', 'ciudades-texto-a', 'ciudades-texto-b'].filter((id) => m.getLayer(id));
+  const capas = m.getLayersOrder().filter((id) => /^(hiper-paises|hiper-estrechos|ciudades-texto)/.test(id));
   const c = m.getContainer();
   ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => {
     const g = f.geometry as GeoJSON.Point;
@@ -157,28 +157,37 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
 };
 
 /**
- * Ciudades y estrechos solo con el punto dentro de un margen de seguridad del cuadro (12 % a los lados, 8 % arriba y abajo): un
- * nombre junto al borde salía cortado («Ciudad de Kuwait»). Se añade al filtro que la capa tenga (capitales de la
- * historia, capas.ts), sin pisarlo. Llamar en cada fotograma, después de rotulosDeLaHistoria.
+ * Rótulos de ciudad y de estrecho hacia dentro del cuadro: cada capa tiene 9 copias por zona de pantalla (estilos.ts,
+ * capasEtiquetas); aquí se pone a cada copia el filtro de su zona (y, fuera del cuadro, nada). Junto al borde derecho el
+ * nombre va a la izquierda del punto; junto al de abajo, encima; etc. Se suma al filtro que la capa tenga (capitales de
+ * la historia, capas.ts) sin pisarlo. Llamar en cada fotograma, después de rotulosDeLaHistoria.
  */
 const puestos = new WeakMap<object, Map<string, {base: unknown; puesto: unknown}>>();
+const CORTE_H = {izq: [0, 0.3], cen: [0.3, 0.7], der: [0.7, 1]} as const;
+const CORTE_V = {arr: [0, 0.14], med: [0.14, 0.84], aba: [0.84, 1]} as const;
 export const ciudadesDentroDelCuadro = (map: MapLibre) => {
-  const b = map.getBounds();
-  const [o, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
-  const ix = (e - o) * 0.12;
-  const iy = (n - s) * 0.08;
-  const caja = {type: 'Polygon', coordinates: [[[o + ix, s + iy], [e - ix, s + iy], [e - ix, n - iy], [o + ix, n - iy], [o + ix, s + iy]]]};
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  if (!W || !H) return;
+  // Esquinas en lon/lat de un rectángulo de pantalla (sin inclinación: la vista hiperreal es cenital).
+  const rect = (x0: number, y0: number, x1: number, y1: number) => {
+    const a = map.unproject([x0 * W, y0 * H]);
+    const b = map.unproject([x1 * W, y1 * H]);
+    return {type: 'Polygon', coordinates: [[[a.lng, b.lat], [b.lng, b.lat], [b.lng, a.lat], [a.lng, a.lat], [a.lng, b.lat]]]};
+  };
   let reg = puestos.get(map);
   if (!reg) puestos.set(map, (reg = new Map()));
-  for (const id of ['ciudades-texto-a', 'ciudades-texto-b', 'hiper-estrechos']) {
-    if (!map.getLayer(id)) continue;
-    const actual = map.getFilter(id) ?? null;
-    const r = reg.get(id);
-    // Si el filtro no es el que pusimos, alguien lo cambió (capas.ts): esa es la nueva base.
+  for (const capa of map.getLayersOrder()) {
+    const m = /^(ciudades-texto-[a-z]|hiper-estrechos)~(izq|cen|der)-(arr|med|aba)$/.exec(capa);
+    if (!m) continue;
+    const [h, v] = [m[2] as keyof typeof CORTE_H, m[3] as keyof typeof CORTE_V];
+    const zona = rect(CORTE_H[h][0], CORTE_V[v][0], CORTE_H[h][1], CORTE_V[v][1]);
+    const actual = map.getFilter(capa) ?? null;
+    const r = reg.get(capa);
     const base = r && JSON.stringify(actual) === JSON.stringify(r.puesto) ? r.base : actual;
-    const puesto = ['all', ...(base ? [base] : []), ['within', caja]];
+    const puesto = ['all', ...(base ? [base] : []), ['within', zona]];
     if (JSON.stringify(puesto) === JSON.stringify(actual)) continue;
-    map.setFilter(id, puesto as never);
-    reg.set(id, {base, puesto: map.getFilter(id) ?? puesto});
+    map.setFilter(capa, puesto as never);
+    reg.set(capa, {base, puesto: map.getFilter(capa) ?? puesto});
   }
 };

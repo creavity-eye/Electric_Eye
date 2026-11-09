@@ -22,16 +22,16 @@ const proyecto = (estilo, ancho, alto, idioma, centro, zoom) => ({version: 1, id
   camara: [{id: 'a', t: 0, centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave'}], elementos: []});
 // 16:9 en español a zoom bajo (base mundial) y 9:16 en inglés a zoom medio (detalle z6–9 del Levante).
 const casos = [['16x9-es', 1920, 1080, 'es', [35, 31], 4.6], ['9x16-en', 1080, 1920, 'en', [35.2, 31.6], 7.4],
-  ['ormuz-16x9-en', 1920, 1080, 'en', [56.4, 26.4], 6.6], ['taiwan-9x16-es', 1080, 1920, 'es', [120.9, 23.6], 6.6],
+  ['ormuz-16x9-en', 1920, 1080, 'en', [56.4, 26.4], 6.6], ['taiwan-9x16-es', 1080, 1920, 'es', [120.6, 24.0], 6.3],
   // Los mismos encuadres en el otro idioma.
   ['16x9-en', 1920, 1080, 'en', [35, 31], 4.6], ['ormuz-16x9-es', 1920, 1080, 'es', [56.4, 26.4], 6.6]];
 // Rótulos que tienen que salir: ISO del país (área visible) o nombre del estrecho/capital en el idioma del vídeo. La
 // colisión la garantiza el estilo (ni allow-overlap ni ignore-placement en países, capitales y estrechos): si dos
 // chocaran, uno no se pintaría y faltaría aquí.
 const OBLIGADOS = {
-  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus', 'Amán|Amman', 'Nicosia'],
+  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus', 'Amán|Amman', 'Nicosia', 'Ciudad de Kuwait|Kuwait City'],
   ormuz: ['IRN', 'ARE', 'OMN', 'Estrecho de Ormuz|Strait of Hormuz'],
-  taiwan: ['TWN'],
+  taiwan: ['TWN', 'Taipéi|Taipei', 'Estrecho de Taiwán|Taiwan Strait'],
 };
 
 const fallos = [];
@@ -85,8 +85,14 @@ try {
         : rot.some((r) => new RegExp(`^(${o})$`).test(idioma === 'es' ? r.nombre : r.nombre_en));
       if (!ok) fallos.push(`${nombre}: falta el rótulo ${o}`);
     }
-    // Ningún rótulo con el punto fuera del cuadro ni pegado al borde (el nombre saldría cortado).
-    for (const r of rot) if (r.x < 0.03 || r.x > 0.97 || r.y < 0.02 || r.y > 0.98) fallos.push(`${nombre}: ${r.iso ?? r.nombre} pegado al borde (${r.x.toFixed(2)}, ${r.y.toFixed(2)})`);
+    // Ningún rótulo con el punto fuera del cuadro; junto al borde, el nombre va hacia dentro (capa de su zona, «~der-…»
+    // = texto a la izquierda del punto): una capa de zona que no corresponde a donde cae el punto sería un nombre cortado.
+    for (const r of rot) {
+      if (r.x < 0 || r.x > 1 || r.y < 0 || r.y > 1) fallos.push(`${nombre}: ${r.iso ?? r.nombre} fuera del cuadro (${r.x.toFixed(2)}, ${r.y.toFixed(2)})`);
+      const z = /~(izq|cen|der)-(arr|med|aba)$/.exec(r.capa);
+      if (z && ((r.x > 0.72 && z[1] !== 'der') || (r.x < 0.28 && z[1] !== 'izq') || (r.y > 0.86 && z[2] !== 'aba') || (r.y < 0.12 && z[2] !== 'arr')))
+        fallos.push(`${nombre}: ${r.nombre} junto al borde sin girar hacia dentro (${r.capa})`);
+    }
     console.log(`  ${nombre} rótulos: ${[...new Set(rot.map((r) => r.iso ?? (idioma === 'es' ? r.nombre : r.nombre_en)))].join(', ')}`);
     if (a.hash !== b.hash) fallos.push(`${nombre}: el mismo fotograma da píxeles distintos (${a.hash} ≠ ${b.hash})`);
     const atlas = await foto(proyecto('atlas', w, h, idioma, centro, zoom));
