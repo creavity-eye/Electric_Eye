@@ -55,7 +55,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Editor': 'Editor',
   'Renders': 'Renders',
   'Escenarios listos para abrir o renderizar': 'Ready-made scenarios to open or render',
-  'Las 100 ciudades del catálogo: plano 2D, 3D o 3D de noche': 'The 100 catalogue cities: 2D map, 3D or 3D at night',
+  'Las ciudades del catálogo: plano 2D, 3D o 3D de noche': 'The catalogue cities: 2D map, 3D or 3D at night',
   'Editor del mapa': 'Map editor',
   'Cola de vídeos': 'Video queue',
   'Nuevo': 'New',
@@ -435,8 +435,10 @@ export const DICCIONARIO: Record<string, string> = {
   'Ciudad 3D de noche: ventanas encendidas y alumbrado': '3D city at night: lit windows and street lights',
   'Edificios con su altura y monumentos 3D, a escala de calle': 'Buildings at their height and 3D landmarks, at street scale',
   'Plano de calles, ríos, parques y puentes de OpenStreetMap': 'OpenStreetMap map of streets, rivers, parks and bridges',
-  'Las 100 ciudades del catálogo con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche.':
-    'The 100 catalogue cities with their real OpenStreetMap map. Open them as a 2D map or in 3D, by day or by night.',
+  'Capitales y grandes ciudades con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche; las marcadas «solo plano» tendrán 3D propio en una segunda fase.':
+    'Capitals and large cities with their real OpenStreetMap map. Open them as a 2D map or in 3D, by day or by night; those marked “2D map only” will get their own 3D in a second phase.',
+  'Solo plano': '2D map only',
+  'Solo plano 2D por ahora (300 000–999 999 hab.): su 3D propio llega en la segunda fase': '2D map only for now (300,000–999,999 people): its own 3D comes in the second phase',
   'Población: Natural Earth (aglomeración, ±25 %). Las miniaturas se guardan en este navegador la primera vez que abres cada ciudad.':
     'Population: Natural Earth (urban area, ±25 %). Thumbnails are saved in this browser the first time you open each city.',
   // Inspector (parte 2): opciones de desplegables, etiquetas y avisos que faltaban

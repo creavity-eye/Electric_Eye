@@ -106,7 +106,7 @@ const en = (s: string) => HITOS_EN[s] ?? s;
 export const hitoEnIngles = (h: HitoCiudad) => HITOS_EN[h.nombre] ?? (h.clave3d && NOMBRES_EN[h.clave3d]) ?? NOMBRES_EN[h.modelo] ?? en(h.nombre);
 
 /** País de la ciudad en inglés. */
-export const paisEnIngles = (c: Ciudad) => (c.pais_nombre ? PAISES_EN[c.pais_nombre] ?? c.pais_nombre : c.pais);
+export const paisEnIngles = (c: Ciudad) => c.pais_nombre_en ?? (c.pais_nombre ? PAISES_EN[c.pais_nombre] ?? c.pais_nombre : c.pais);
 
 /** Aviso de coordenadas de las ciudades de China continental (datos en español, src/ciudades.json) en inglés. */
 export const avisoCoordenadasEn = (aviso?: string) => {
