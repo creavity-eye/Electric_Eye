@@ -144,10 +144,10 @@
    "id": "k8",
    "t": 22,
    "centro": [
-    43.6,
-    48.7
+    41.5,
+    47
    ],
-   "zoom": 5.4,
+   "zoom": 4.7,
    "rumbo": -20,
    "inclinacion": 58,
    "curva": "lineal",
@@ -158,10 +158,10 @@
    "id": "k9",
    "t": 27.99,
    "centro": [
-    43.6,
-    48.7
+    41.5,
+    47
    ],
-   "zoom": 5.58,
+   "zoom": 4.88,
    "rumbo": -15.81,
    "inclinacion": 58,
    "curva": "lineal",

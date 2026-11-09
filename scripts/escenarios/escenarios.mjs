@@ -623,7 +623,7 @@ export const ESCENARIOS = [
         locucion: 'En 1940, Francia cae en seis semanas.'},
       {tipo: 'establecer', dur: 6, centro: [30, 53], zoom: 4.3, rumbo: 10, cuenta: 'Barbarroja: 22 de junio de 1941.',
         locucion: 'En junio de 1941, Hitler ataca a la Unión Soviética con tres grupos de ejércitos.', v: {centro: [30, 52]}},
-      {tipo: 'orbita', dur: 6, centro: [43.6, 48.7], zoom: 5.4, rumbo: -20,  // a z 6,6 el cuadro entero caía dentro del relleno de la URSS (rojo plano, sin costa ni frontera: LAVADO del cazador 09-11); a z 5,4 entran el mar de Azov, el Caspio, el Don y el Volga
+      {tipo: 'orbita', dur: 6, centro: [41.5, 47.0], zoom: 4.7, rumbo: -20,  // a z 6,6 el cuadro entero caía dentro del relleno de la URSS (rojo plano, sin costa ni frontera: LAVADO del cazador 09-11); así entran el mar Negro, el de Azov, el Caspio y la frontera con Turquía e Irán
         velocidad: 0.7, cuenta: 'Stalingrado: el cerco (noviembre de 1942).',
         locucion: 'En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.'},
       {tipo: 'acercar', dur: 6, centro: [-0.7, 49.6], zoom: 7.0, hasta_centro: [-0.7, 49.45], zoom_final: 7.3, rumbo: 15,

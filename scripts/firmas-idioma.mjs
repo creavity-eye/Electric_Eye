@@ -117,8 +117,12 @@ const tildeEspanola = (t) => {
   return null;
 };
 
-/** Quita los nombres propios de un texto. */
-export const limpiarPropios = (t) => PROPIOS.reduce((s, re) => s.replace(re, ' '), String(t));
+/**
+ * Quita los nombres propios de un texto, también en mayúsculas: los rótulos del mapa y los títulos van en versalitas
+ * («LA PAZ» en un vídeo en inglés daba la firma «LA», cazador 09-11).
+ */
+const PROPIOS_MAY = PROPIOS.map((re) => new RegExp(re.source, re.flags.includes('i') ? re.flags : `${re.flags}i`));
+export const limpiarPropios = (t) => PROPIOS_MAY.reduce((s, re) => s.replace(re, ' '), String(t));
 
 /** ¿Lleva español un texto que debería estar en inglés? Devuelve la firma encontrada o null. */
 export const firmaEspanol = (t) => {
