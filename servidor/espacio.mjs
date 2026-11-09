@@ -3,6 +3,9 @@
 // fecha) y `posicion_orbital` / `efemerides_espacio` dan números con fuente para guiones y para otras ramas
 // (lanzamiento, estaciones). La escena se pinta en el navegador; aquí solo se arma el elemento y se calculan cifras.
 import {Body, GeoMoon, GeoVector} from 'astronomy-engine';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const UA = 149597870.7;
 const MU_TIERRA = 398600.4418;
@@ -12,10 +15,57 @@ export const ORBITAS = ['leo', 'iss', 'geo', 'transferencia-luna', 'transferenci
 /** Fuentes que el viaje añade a la línea de fuente del vídeo (cortas; las largas, en docs/ESPACIO.md). */
 const FUENTES = {
   es: ['Efemérides: astronomy-engine (VSOP87/IAU), comprobadas con JPL Horizons', 'Texturas: NASA (Blue Marble, LRO, Viking)',
-    'Estrellas: Yale Bright Star Catalogue (NASA HEASARC)', 'Órbitas: NASA, ESA'],
+    'Estrellas: Yale Bright Star Catalogue (NASA HEASARC)', 'Órbitas: NASA, ESA', 'Satélites: CelesTrak (celestrak.org), Dr. T.S. Kelso; SGP4 (satellite.js)'],
   en: ['Ephemerides: astronomy-engine (VSOP87/IAU), checked against JPL Horizons', 'Textures: NASA (Blue Marble, LRO, Viking)',
-    'Stars: Yale Bright Star Catalogue (NASA HEASARC)', 'Orbits: NASA, ESA'],
+    'Stars: Yale Bright Star Catalogue (NASA HEASARC)', 'Orbits: NASA, ESA', 'Satellites: CelesTrak (celestrak.org), Dr. T.S. Kelso; SGP4 (satellite.js)'],
 };
+/** Capas de un viaje nuevo: las mismas que CAPAS_NUEVAS de src/espacio/capas.ts (la prueba comprueba que casan). */
+export const CAPAS_NUEVAS = {
+  diaNoche: {on: true}, nubes: {on: true}, luces: {on: true}, atmosfera: {on: true}, estrellas: {on: true}, luna: {on: true},
+  capasOrbitales: {on: true}, vanAllen: {on: false}, 'sat-estaciones': {on: true}, 'sat-starlink': {on: true}, 'sat-oneweb': {on: false},
+  'sat-gps': {on: true}, 'sat-galileo': {on: true}, 'sat-glonass': {on: true}, 'sat-beidou': {on: true}, 'sat-geo': {on: true},
+  'sat-meteo': {on: false}, 'sat-ciencia': {on: false}, etiquetas: {on: true}, leyenda: {on: true}, reloj: {on: true},
+};
+
+// ── TLE de CelesTrak con caché fechada (GET /api/espacio/tle?grupo=…) ─────────────────────────────────────────────
+// CelesTrak pide no volver a bajar los GP más de cada ~2 h: caché de 6 h en servidor/datos/tle/; sin conexión se sirve
+// la última copia, y si no hay, la fechada del repositorio (public/espacio/tle/).
+export const GRUPOS_TLE = {estaciones: 'stations', starlink: 'starlink', oneweb: 'oneweb', gps: 'gps-ops', galileo: 'galileo', glonass: 'glo-ops',
+  beidou: 'beidou', geo: 'geo', meteo: 'weather', ciencia: 'science'};
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CACHE = join(RAIZ, 'servidor', 'datos', 'tle');
+const TTL = 6 * 3600e3;
+const enCurso = new Map();
+const bajar = async (celestrak) => {
+  for (const proto of ['https', 'http']) {
+    try {
+      const r = await fetch(`${proto}://celestrak.org/NORAD/elements/gp.php?GROUP=${celestrak}&FORMAT=tle`, {signal: AbortSignal.timeout(60000)});
+      const t = (await r.text()).replace(/\r/g, '').trim();
+      if (r.ok && /^1 \d/m.test(t)) return t;
+    } catch { /* se prueba el siguiente */ }
+  }
+  return null;
+};
+export const tleDe = async (grupo) => {
+  const c = GRUPOS_TLE[grupo];
+  if (!c) return null;
+  const archivo = join(CACHE, `${grupo}.json`);
+  const leer = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
+  const cache = existsSync(archivo) ? leer(archivo) : null;
+  if (cache && Date.now() - Date.parse(cache.descargado) < TTL) return cache;
+  if (!enCurso.has(grupo)) {
+    enCurso.set(grupo, bajar(c).then((tle) => {
+      if (!tle) return null;
+      const d = {grupo, celestrak: c, descargado: new Date().toISOString(), fuente: 'CelesTrak (celestrak.org), Dr. T.S. Kelso',
+        url: `https://celestrak.org/NORAD/elements/gp.php?GROUP=${c}&FORMAT=tle`, tle};
+      mkdirSync(CACHE, {recursive: true});
+      writeFileSync(archivo, JSON.stringify(d));
+      return d;
+    }).finally(() => enCurso.delete(grupo)));
+  }
+  return (await enCurso.get(grupo)) ?? cache ?? leer(join(RAIZ, 'public', 'espacio', 'tle', `${grupo}.json`));
+};
+
 const SEG = (v) => Math.hypot(v.x, v.y, v.z) * UA;
 
 /** Posición kepleriana (km, marco ecuatorial J2000 centrado en la Tierra). Misma fórmula que src/espacio/datos.ts. */
@@ -55,6 +105,10 @@ export const registrarEspacio = (servidor, {z, proyectoActual, cargar, texto, an
       velocidad: z.number().min(0).optional().describe('Segundos simulados por segundo de vídeo (600 = 10 min/s).'),
       origen: z.tuple([z.number(), z.number()]).optional().describe('[lon, lat] de partida (por defecto, el centro de la cámara).'),
       zoomOrigen: z.number().optional(),
+      capas: z.record(z.string(), z.union([z.boolean(), z.object({on: z.boolean(), entra: z.number().min(0).optional(), sale: z.number().min(0).optional()})]))
+        .optional().describe('Capas (por defecto todas las del viaje nuevo): diaNoche, nubes, luces, atmosfera, estrellas, luna, capasOrbitales ' +
+          '(LEO/MEO/GEO), vanAllen, sat-estaciones, sat-starlink, sat-oneweb, sat-gps, sat-galileo, sat-glonass, sat-beidou, sat-geo, sat-meteo, ' +
+          'sat-ciencia (satélites reales: TLE de CelesTrak + SGP4), etiquetas, leyenda, reloj. true/false o {on, entra, sale} en s desde el inicio.'),
       objetos: z.array(z.object({id: z.string(), nombre: z.object({es: z.string(), en: z.string()}), color: z.string().optional(), elementos})).optional(),
     },
   }, async (a) => {
@@ -71,7 +125,8 @@ export const registrarEspacio = (servidor, {z, proyectoActual, cargar, texto, an
     p.elementos.push({id, tipo: 'espacio', nombre: p.opciones?.idioma === 'en' ? 'Trip to space' : 'Viaje al espacio', desde, hasta, fundido: 0.8,
       fecha: a.fecha && !Number.isNaN(Date.parse(a.fecha)) ? new Date(Date.parse(a.fecha)).toISOString() : ahora.toISOString(), viaje,
       orbitas: a.orbitas ?? ['leo', 'iss', 'geo', 'transferencia-luna'], tramo, pausa, velocidad: a.velocidad ?? 600, rotulos: true, leyenda: true,
-      ...(a.origen ? {origen: a.origen} : {}), ...(a.zoomOrigen != null ? {zoomOrigen: a.zoomOrigen} : {}), ...(a.objetos ? {objetos: a.objetos} : {})});
+      ...(a.origen ? {origen: a.origen} : {}), ...(a.zoomOrigen != null ? {zoomOrigen: a.zoomOrigen} : {}), ...(a.objetos ? {objetos: a.objetos} : {}),
+      capas: Object.fromEntries(Object.entries({...CAPAS_NUEVAS, ...(a.capas ?? {})}).map(([k, v]) => [k, typeof v === 'boolean' ? {on: v} : v]))});
     anadirCreditos(p, FUENTES[p.opciones?.idioma === 'en' ? 'en' : 'es']);
     await cargar(p);
     return texto({id, desde, hasta, duracion_viaje: dur, paradas: viaje.map((x, i) => ({parada: x, llega: +(desde + i * (pausa + tramo)).toFixed(2)})),

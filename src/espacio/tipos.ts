@@ -1,6 +1,7 @@
 // Tipo del elemento «espacio» (src/proyecto.ts lo incluye en la unión de elementos). Aparte para que las otras ramas
 // del espacio (lanzamiento, estaciones) lo amplíen sin tocar proyecto.ts.
 import type {ElementosOrbitales, IdOrbita, ParadaEspacio, Texto} from './datos';
+import type {CapaEspacio, IdCapa} from './capas';
 
 /** Objeto cualquiera en órbita (satélite, estación, nave): lo pinta la escena con su punto, su traza y su rótulo. */
 export type ObjetoOrbital = {
@@ -31,6 +32,9 @@ export type CamposEspacio = {
   /** Punto de partida [lon, lat] y zoom de referencia del plano 'mapa'. Sin ellos, los de la cámara del proyecto en `desde`. */
   origen?: [number, number];
   zoomOrigen?: number;
+  /** Capas de la escena (src/espacio/capas.ts): Tierra, regiones orbitales, grupos de satélites reales, cielo y textos,
+   *  cada una con su entrada y salida. Sin el campo, las del viaje antiguo (sin satélites reales). */
+  capas?: Partial<Record<IdCapa, CapaEspacio>>;
   /** Objetos propios en órbita (API para otras ramas, docs/ESPACIO.md). */
   objetos?: ObjetoOrbital[];
 };

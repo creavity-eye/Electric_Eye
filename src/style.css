@@ -472,3 +472,9 @@ body { height: calc(100% - var(--franja-salidas)); }
   .cd-fila > button { flex: 1 0 calc(100% - 34px); margin-left: 34px; }
   .cd-resumen { margin-left: 0; }
 }
+
+/* Panel de capas del espacio (src/main.ts, caso 'espacio') */
+.capas-espacio h5 { margin: 10px 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tenue); }
+.capas-espacio .capa-tiempo { max-width: 74px; }
+.capas-espacio .capa-tiempo input { width: 100%; }
+.checks-espacio { display: flex; flex-direction: column; gap: 2px; }

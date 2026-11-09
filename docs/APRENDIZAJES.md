@@ -32,6 +32,7 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
 | 23 | Un efecto de imagen propio de un estilo (bloom, halo) se compone en 2D sobre el lienzo ya pintado y se activa por estilo y modo; no se mete en el renderer ni en materiales compartidos | Bloom del héroe/holograma de juego (H fase 2, 24-10) | scripts/prueba-videojuego.mjs (bloque 7) |
 | 25 | En el reel (9:16), un rótulo, pin o columna que se alarga para que dé tiempo a leerlo solo cruza al plano siguiente si su punto queda allí en el encuadre seguro (columna útil y franja B del reel, o el cuadro con margen en 16:9) y fuera de la franja desenfocada al menos el 80 % de ese tramo; si no, se corta con el cambio de plano y la lectura se resuelve dentro de su plano (servidor/legibilidad.mjs, cruceInseguro; prueba: scripts/prueba-reel-90.mjs) | Reel de Taiwán 90 s (QA 03-11): «Kinmen» y «Matsu» alargados al plano siguiente con el punto fuera del cuadro; «Cierre del norte» y «GNL de Yong-An» en la franja desenfocada |
 | 26 | Cada plano estrena al menos un protagonista: la plantilla de reel no da a un paso más planos que cosas que estrenar (título, rótulos, cartela, aviso, cierre, llamada, piezas), reparte cartela, aviso y rótulos en los planos libres y, si sobran planos, monta menos (nunca por encima de 4,5 s por plano) (servidor/plantilla-reel.mjs, repartirConEstreno) | QA 03-11: guiones con menos pasos que planos dejaban planos «sin estreno» |
+| 27 | Todo marco de referencia o posición calculada (Tierra, satélites, cuerpos) se contrasta en una prueba con otra ruta de cálculo independiente y una tolerancia física (p. ej. < 0,05°); un modelo «aproximado» no se da por bueno sin medir su error | Tierra del espacio girada 0,58° (modelo IAU sin precesión) frente a SGP4 (08-11) |
 
 ## Cómo se hacen cumplir
 
@@ -659,6 +660,11 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   que ninguna prueba provoca tampoco sale en español. Las plantillas `${…}` se prueban con el singular y la rama vacía.
 - Para traducir un texto dinámico, un patrón en `PATRONES`; dentro de un patrón, `traducirAlIngles` (no `traducirTexto`,
   que en español devuelve el original y rompe la revisión estática).
+- (espacio, pulido) `eoimages.gsfc.nasa.gov` (Visible Earth) corta la conexión desde el proxy; las mismas capas NASA
+  (Blue Marble NG, Black Marble, máscara de agua MODIS, VIIRS True Color de un día) salen de NASA GIBS por WMS
+  (`gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi`, 4096×4096 por petición: dos mitades para 8192×4096). Halo de
+  atmósfera con `BackSide`: la normal del fragmento es la de la cara trasera (el lado nocturno si el Sol está detrás de la
+  cámara); el color del limbo se calcula con el rayo de vista (punto de máxima aproximación), no con esa normal.
 
 ## Clic de prueba que repite sobre un botón ya pulsado (Historia, 08-11)
 - `pulsar` hacía `click({timeout: 4000})` y, si fallaba, un clic forzado. Con la máquina cargada el primer clic SÍ llegaba

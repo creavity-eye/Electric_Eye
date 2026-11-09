@@ -12,3 +12,8 @@ export {
   normalizarEspacio, pintarEspacio, poseParada, precargarEspacio, tramoEn, ULTIMO_ESPACIO, type PoseCamara,
 } from './escena';
 export type {CamposEspacio, ObjetoOrbital} from './tipos';
+export {CAPAS, CAPAS_NUEVAS, FUNDIDO_CAPA, IDS_CAPA, normalizarCapas, pesoCapa, SECCIONES, type CapaEspacio, type FichaCapa, type IdCapa} from './capas';
+export {
+  alCargarSatelites, anilloTeme, cargarGrupo, CLASES, DESTACADOS, FUENTE_TLE, grupoCargado, GRUPOS, IDS_GRUPO, leerTLE, matrizTemeAEqj, posicionesGrupo,
+  teme, type DatosGrupo, type GrupoSat, type IdGrupo, type Sat,
+} from './satelites';

@@ -4,7 +4,7 @@
 // Comprobado contra JPL Horizons en scripts/prueba-espacio-base.mjs (distancias ±2 %, direcciones < 0,5°).
 //
 // Marco de todo: ecuatorial J2000 (EQJ), centrado en la Tierra, en km. Eje Z = polo norte celeste J2000.
-import {AstroTime, Body, GeoMoon, GeoVector, HelioVector, RotateVector, Rotation_ECL_EQJ, RotationAxis, Vector} from 'astronomy-engine';
+import {AstroTime, Body, GeoMoon, GeoVector, HelioVector, MakeTime, RotateVector, Rotation_ECL_EQJ, Rotation_EQD_EQJ, RotationAxis, SiderealTime, Vector} from 'astronomy-engine';
 import {UA} from './datos';
 
 export type V3 = [number, number, number];
@@ -25,7 +25,17 @@ const cruz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0
  * ascendente del ecuador del cuerpo sobre el ecuador J2000 (que está en AR = α₀ + 90°).
  */
 export const orientacion = (cuerpo: 'tierra' | 'luna' | 'marte', fecha: Date): Orientacion => {
-  const ax = RotationAxis(cuerpo === 'tierra' ? Body.Earth : cuerpo === 'luna' ? Body.Moon : Body.Mars, fecha);
+  if (cuerpo === 'tierra') {
+    // Tierra: el modelo IAU (W = 190,147° + 360,9856235°·d) se desvía ~0,6° del meridiano real en 2026 (no lleva la
+    // precesión desde J2000). Se usa el ecuador y equinoccio de la fecha (precesión + nutación) girado por el tiempo
+    // sidéreo aparente de Greenwich (astronomy-engine): el mismo marco en que SGP4 da los satélites (scripts/prueba-espacio-capas.mjs).
+    const t = MakeTime(fecha);
+    const rot = Rotation_EQD_EQJ(t);
+    const g = (SiderealTime(t) * 15 * Math.PI) / 180;
+    const eje = (v: V3): V3 => { const r = RotateVector(rot, new Vector(v[0], v[1], v[2], t)); return norm([r.x, r.y, r.z]); };
+    return {x: eje([Math.cos(g), Math.sin(g), 0]), y: eje([-Math.sin(g), Math.cos(g), 0]), z: eje([0, 0, 1])};
+  }
+  const ax = RotationAxis(cuerpo === 'luna' ? Body.Moon : Body.Mars, fecha);
   const z = norm([ax.north.x, ax.north.y, ax.north.z]);
   const a = (ax.ra * 15 * Math.PI) / 180;
   const q: V3 = norm([-Math.sin(a), Math.cos(a), 0]);

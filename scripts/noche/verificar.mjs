@@ -49,6 +49,9 @@ const pasos = [
   // Pestaña Cosmódromos con clics reales: buscar, nación, Guerra Fría, «Simular lanzamiento» (Ariane 6 desde ELA-4), «Ver en
   // Objetos», idioma de la pestaña y sin desplazamiento horizontal a 430 y 1280 px. Necesita el build.
   ['Cosmódromos: panel, simular lanzamiento y Objetos', 'node', ['scripts/prueba-espacio-infra-panel.mjs', String(PUERTO_BASE + 15900)]],
+  // Capas del espacio (docs/ESPACIO.md): ISS por SGP4 contra astronomy-engine (< 0,05°) y en su píxel, anillos sin deriva,
+  // Starlink completo, capas que cambian el cuadro y leyenda viva sin el otro idioma.
+  ['Espacio por capas: satélites reales (CelesTrak + SGP4) y capas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-capas.mjs', String(PUERTO_BASE + 15600)]],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.

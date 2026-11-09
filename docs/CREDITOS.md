@@ -12,7 +12,8 @@ El código de Electric Eye es MIT (ver `LICENSE`). Lo que viene de fuera conserv
 | Tipografías Oswald e Inter | Google Fonts | SIL Open Font License | `public/fuentes/` |
 | Tipografías de rótulos (Noto Sans, Cinzel, EB Garamond, Tinos, Source Serif 4, Inter, Space Grotesk) | Google Fonts | SIL Open Font License | `public/fonts/` |
 | Tinos Bold y Bold Italic (la Times de los rótulos del atlas) | [Tinos](https://github.com/googlefonts/tinos) vía npm `@fontsource/tinos` 5.3.0 | SIL Open Font License (`public/fonts/OFL-Tinos.txt`) | `public/fonts/` (glifos de `scripts/generar-glifos.py`) |
-| Tierra del viaje al espacio (Blue Marble) | NASA Goddard [Scientific Visualization Studio](https://svs.gsfc.nasa.gov/2915) | NASA, sin copyright en EE. UU.; atribución según las directrices de medios de la NASA | `public/espacio/tierra-blue-marble-2048.jpg` |
+| Tierra del viaje al espacio (Blue Marble NG, Black Marble 2016, nubes VIIRS del 20-10-2026, máscara de agua MODIS) | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) | NASA, sin copyright en EE. UU.; atribución según las directrices de medios de la NASA | `public/espacio/tierra-color-8192.webp`, `tierra-aux-4096.webp` |
+| Relieve de la Tierra del viaje al espacio | AWS Terrain Tiles (SRTM, GMTED2010, ETOPO1) | Libre con atribución | `public/espacio/tierra-relieve-4096.webp` |
 | Luna (LRO LROC WAC, CGI Moon Kit) | NASA SVS [4720](https://svs.gsfc.nasa.gov/4720) | NASA, ídem | `public/espacio/luna-lroc-2048.jpg` |
 | Marte | [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) | NASA, ídem | `public/espacio/marte-nasa-1440.jpg` |
 | Estrellas (9096, hasta mag. ~6,5) | Yale Bright Star Catalogue 5.ª ed. rev., copia [NASA HEASARC](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html) | Dominio público | `public/espacio/estrellas-bsc5.json` |
