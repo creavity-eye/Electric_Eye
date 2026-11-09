@@ -189,8 +189,8 @@ export const PALETAS: Record<EstiloId, Paleta> = {
   hiperreal: {
     espacio: '#03060B', oceano: '#0E2C4A', tierra: '#4A5A3A', frontera: 'rgba(255,255,255,0.8)', costa: 'rgba(0,0,0,0)',
     provincia: 'rgba(255,255,255,0.3)', rio: 'rgba(0,0,0,0)', lago: '#123A5C',
-    etiquetaPais: '#FFFFFF', haloPais: 'rgba(0,0,0,0.72)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
-    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#A9C6E0', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
+    etiquetaPais: '#F6EEDD', haloPais: 'rgba(18,14,8,0.78)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#BCD6EC', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
     politico: ['rgba(0,0,0,0)'],
     acento: '#FF4A2E',
   },
@@ -338,11 +338,12 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.coberturas},
   'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.grabado},
-  // Hiperreal (scripts/hiperreal/preparar-textura.py, datos fuera del repositorio): EOX 2016 graduada con la LUT propia.
-  // Base mundial hasta z5 (se escala) y detalle z6–9 donde se ha preparado; lo que falta es transparente.
-  'img-hiperreal-base': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
+  // Hiperreal (servidor/hiperreal-teselas.mjs): EOX 2016 desde la caché local, que el servidor llena bajo demanda (o
+  // scripts/hiperreal/preparar-textura.py, sin red). Base mundial hasta z5 (se escala) y detalle z6–12; sin red y sin
+  // caché, la tesela de detalle sale transparente y debajo asoma la base.
+  'img-hiperreal-base': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.hiperreal},
-  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 6, maxzoom: 9,
+  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 6, maxzoom: 12,
     attribution: ATRIBUCION.hiperreal},
   'img-luces': {type: 'raster', tiles: [abs('relieve/luces-noche/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.nocheDramatica},
@@ -516,6 +517,44 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
 ];
 
+/**
+ * Mar del estilo Hiperreal. ENGANCHE para la rama de agua (GEBCO continuo + agua viva, docs/MAPA-HIPERREAL.md): esa
+ * rama sustituye esta función. Mientras, un degradado por profundidad con la batimetría que ya hay (terrazas de
+ * scripts/preparar-batimetria.py) al 55 % sobre el mar de la foto, que sale azul marino plano.
+ */
+export const capasMarHiperreal = (): LayerSpecification[] => marDegradado(['#1F5C86', 200, '#1A5079', 1000, '#15456C',
+  2000, '#113B60', 3000, '#0D3254', 4000, '#0A2947', 5000, '#08213B', 6000, '#061A30'], 0.55).map((c) => ({...c,
+  // De cerca la costa de Natural Earth (~5 km) no casa con la de la foto: el degradado se aparta.
+  paint: {...c.paint, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 8, 0.15]}} as LayerSpecification));
+
+/**
+ * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
+ *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 78 %,
+ *    contraste +0,22 (devuelve dunas y wadis), saturación −0,12.
+ *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
+ *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
+ */
+const capasHiperreal = (): LayerSpecification[] => {
+  const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
+  const foto = {...img, 'raster-brightness-max': 0.78, 'raster-contrast': 0.22, 'raster-saturation': -0.12} as const;
+  return [
+    {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
+    {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
+    ...capasMarHiperreal(),
+    {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
+    {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-illumination-direction': [270, 315, 0, 45],
+      'hillshade-illumination-altitude': [30, 35, 30, 25],
+      'hillshade-highlight-color': ['rgba(255,226,178,0.28)', 'rgba(255,232,190,0.45)', 'rgba(255,226,178,0.28)', 'rgba(255,236,200,0.18)'],
+      'hillshade-shadow-color': ['rgba(16,26,58,0.38)', 'rgba(14,22,52,0.6)', 'rgba(16,26,58,0.38)', 'rgba(20,30,62,0.25)'],
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.45, 6, 0.65, 9, 0.8] as unknown as ExpressionSpecification,
+      'hillshade-illumination-anchor': 'map',
+    } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
+  ];
+};
+
 /** Suelo real de una batalla bien formado (img y límites [oeste, sur, este, norte]). */
 export const sueloValido = (x: OpcionesEstilo['suelo']): x is NonNullable<OpcionesEstilo['suelo']> =>
   !!x && typeof x.img === 'string' && Array.isArray(x.limites) && x.limites.length === 4 && x.limites.every(Number.isFinite)
@@ -580,17 +619,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
     } else if (id === 'hiperreal') {
-      // Textura real (EOX 2016 + LUT): base mundial escalada y, encima, el detalle de z6–9 donde exista. Relieve fijo
-      // muy suave encima para que las cordilleras tengan volumen sin ensuciar la foto.
-      const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-      // Ajuste fino sobre la LUT: los desiertos de Sentinel-2 salían quemados y amarillos (revisión de capturas): techo
-      // de luces al 86 %, saturación −18 % y algo de contraste; el mar casi no cambia (ya es oscuro).
-      const foto = {...img, 'raster-brightness-max': 0.86, 'raster-saturation': -0.18, 'raster-contrast': 0.08} as const;
-      capas.push({id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}});
-      capas.push({id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
-        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}});
-      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img,
-        'raster-opacity': 0.3, 'raster-saturation': -1}});
+      capas.push(...capasHiperreal());
     } else if (id === 'coberturas') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
@@ -962,10 +991,12 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   if (id === 'calles') return capas;
   // Atlas: serifas y rótulos tumbados sobre el plano del mapa (se ven en perspectiva).
   const atlas = id === 'atlas';
-  const fPais = atlas ? FUENTE_TIMES : FUENTE_MEDIA;
-  const fCiudad = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
-  const fCapital = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
-  const fMar = atlas ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA;
+  // Hiperreal: la misma letra que el atlas (serifas; ciudades y mares en cursiva), en crema con halo oscuro sobre la foto.
+  const serif = atlas || id === 'hiperreal';
+  const fPais = serif ? FUENTE_TIMES : FUENTE_MEDIA;
+  const fCiudad = serif ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
+  const fCapital = serif ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
+  const fMar = serif ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA;
   const plano = atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {};
   if (o.mares) {
     capas.push({id: 'mares', type: 'symbol', source: 'ne-mares', minzoom: 1.5,
@@ -973,7 +1004,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       layout: {...plano, 'text-field': nombre(o), 'text-font': fMar, 'symbol-placement': 'point',
         'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 6, 17], 'text-letter-spacing': 0.15,
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
-      paint: {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
+      paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
+        : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
   }
   // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
   const ciudades: LayerSpecification[] = [];
@@ -1239,7 +1271,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const propio = preset && preset.base === id ? preset : null;
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : id === 'videojuego' ? RAMPA_VIDEOJUEGO : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
-  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas') Object.assign(sources, fuentesRelieve());
+  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal') Object.assign(sources, fuentesRelieve());
   if (id === 'tierra' || id === 'noche-dramatica') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};

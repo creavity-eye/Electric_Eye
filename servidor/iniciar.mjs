@@ -4,6 +4,7 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {coordenadas, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
@@ -78,7 +79,6 @@ try {
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
 const RELIEVE = join(RAIZ, 'relieve');
-const HIPERREAL = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
 const TEMATICAS = join(RAIZ, 'public', 'data', 'tematicas');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.log('  Falta la carpeta dist/ del editor. Compilando (solo esta vez)...');
@@ -228,15 +228,14 @@ const atender = (req, res) => {
       return enviar(tesela, res);
     }
   }
-  // Textura del estilo Hiperreal: fuera del repositorio ($EE_DATOS_GRANDES/hiperreal, scripts/hiperreal/preparar-textura.py).
-  // La que falta (fuera de las zonas preparadas), transparente: debajo asoma el nivel bajo.
+  // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
+  // (2016, CC BY 4.0) y se guarda. Sin red: transparente (debajo asoma el nivel bajo).
   if (ruta.startsWith('/hiperreal/')) {
-    const tesela = normalize(join(HIPERREAL, ruta.slice('/hiperreal/'.length)));
-    if (tesela.startsWith(HIPERREAL + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
-      res.writeHead(200, {'Content-Type': 'image/webp', 'Cache-Control': 'max-age=86400'});
-      return enviar(tesela, res);
-    }
-    res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(PNG_VACIO);
+    const c = coordenadas(ruta.slice('/hiperreal/'.length));
+    void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': tipoImagen(b), 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'}).end(PNG_VACIO);
+    });
     return;
   }
   // Capas temáticas (~30 MB): se sirven de public/, sin copia en dist/ dentro del repositorio.

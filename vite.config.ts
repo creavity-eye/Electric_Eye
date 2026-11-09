@@ -2,6 +2,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import type {IncomingMessage, ServerResponse} from 'node:http';
 import {join, normalize} from 'node:path';
 import {defineConfig} from 'vite';
+import {coordenadas, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 
 // Identificador de cada compilación: va dentro del editor y en dist/version.json. Si el servidor tiene una
 // compilación más nueva que la pestaña abierta, el editor se recarga solo (ver src/version.ts).
@@ -21,25 +22,14 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
   createReadStream(f).on('error', () => res.destroy()).pipe(res);
 };
 
-// Textura del estilo Hiperreal (scripts/hiperreal/preparar-textura.py): datos pesados FUERA del repositorio, en
-// $EE_DATOS_GRANDES/hiperreal. Tesela que falta: PNG transparente (debajo asoma el nivel bajo).
-const DATOS_HIPERREAL = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
+// Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio y descarga bajo demanda.
 const PNG_TRANSPARENTE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
-  let ruta = '';
-  try {
-    ruta = decodeURIComponent((req.url ?? '').split('?')[0]);
-  } catch {
-    ruta = '';
-  }
-  const f = normalize(join(DATOS_HIPERREAL, ruta));
-  if (ruta && f.startsWith(DATOS_HIPERREAL) && existsSync(f) && statSync(f).isFile()) {
-    res.setHeader('Content-Type', 'image/webp');
-    createReadStream(f).on('error', () => res.destroy()).pipe(res);
-    return;
-  }
-  res.setHeader('Content-Type', 'image/png');
-  res.end(PNG_TRANSPARENTE);
+  const c = coordenadas((req.url ?? '').split('?')[0]);
+  void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
+    res.setHeader('Content-Type', tipoImagen(b) ?? 'image/png');
+    res.end(b ?? PNG_TRANSPARENTE);
+  });
 };
 
 export default defineConfig({
