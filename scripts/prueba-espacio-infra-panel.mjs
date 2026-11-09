@@ -65,6 +65,26 @@ try {
     for (const l of malas) mal(`${donde} ${idioma}: texto del otro idioma «${l.slice(0, 120)}»`);
   };
 
+
+  /**
+   * Clic que espera su efecto (docs/APRENDIZAJES.md, «Clic de prueba que repite sobre un botón ya pulsado»): antes de
+   * repetir un clic se mira si el anterior hizo efecto; con la máquina cargada el primero puede llegar y Playwright agotar
+   * la espera igual (desplazamiento suave, repintado). Las comprobaciones de después siguen decidiendo.
+   */
+  const pulsarHasta = async (pag, sel, efecto, ms = 45000) => {
+    const fin = Date.now() + ms;
+    while (Date.now() < fin) {
+      if (await efecto().catch(() => false)) return true;
+      await pag.click(sel, {timeout: 5000}).catch(() => {});
+      const t = Date.now() + 5000;
+      while (Date.now() < t) {
+        if (await efecto().catch(() => false)) return true;
+        await pag.waitForTimeout(250);
+      }
+    }
+    return efecto().catch(() => false);
+  };
+
   for (const idioma of ['es', 'en']) {
     // ── 16:9 (1600 × 900) ──
     const {ctx, pag} = await abrir(idioma, {width: 1600, height: 900});
@@ -124,12 +144,11 @@ try {
     await pag.click('#ei-epoca-actual');
     await pag.waitForTimeout(300);
     // Simular lanzamiento en Kourou (ELA-4, Ariane 6)
-    await pag.click('#cosmodromos .ei-fila[data-id="kourou"]');
-    await pag.waitForTimeout(300);
     const fila = '#cosmodromos tr[data-pad="ll2-67"]';
+    if (!(await pulsarHasta(pag, '#cosmodromos .ei-fila[data-id="kourou"]', async () => Boolean(await pag.$(fila))))) mal(`${idioma}: elegir Kourou no muestra ELA-4`);
     if (await pag.$eval(`${fila} select`, (s) => s.value) !== 'ariane-6') mal(`${idioma}: ELA-4 no propone el Ariane 6`);
-    await pag.click(`${fila} [data-accion=simular]`);
-    await pag.waitForFunction(() => document.body.dataset.vista === 'editor', null, {timeout: 20000}).catch(() => {});
+    if (!(await pulsarHasta(pag, `${fila} [data-accion=simular]`, () => pag.evaluate(() => document.body.dataset.vista === 'editor' && window.eeProyecto?.()?.elementos?.some((e) => e.modo === 'lanzamiento')))))
+      mal(`${idioma}: «Simular lanzamiento» no abrió el editor`);
     const p = await pag.evaluate(() => window.eeProyecto());
     const lz = p.elementos.find((e) => e.modo === 'lanzamiento');
     if (!lz || lz.vehiculo !== 'ariane-6' || Math.abs(lz.origen[0] - -52.78684) > 1e-3) mal(`${idioma}: «Simular» no abrió el Ariane 6 desde ELA-4 (${JSON.stringify(lz?.vehiculo)})`);
