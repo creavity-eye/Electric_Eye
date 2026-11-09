@@ -2,7 +2,7 @@
 
 <!-- Generado por scripts/generar-tabla-catalogo3d.mjs desde servidor/catalogo3d.json: no editar a mano. -->
 
-Las **663 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
+Las **688 piezas 3D** de Electric Eye, una tabla por familia. Todas se construyen en el navegador
 (Three.js, sin archivos de modelo) a partir de las medidas públicas de cada clase. **Medidas** es largo × ancho × alto
 en metros (en los aviones, largo × envergadura × alto; en los monumentos, la planta y la altura). **Usuarios** son los
 países que la usan: al pedirla con un país, sale con su camuflaje, escarapelas y bandera (salvo las piezas sin marcas
@@ -40,6 +40,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Objetos técnicos](#objetos-técnicos) | 3 |
 | [Estaciones espaciales](#estaciones-espaciales) | 1 |
 | [Espacio](#espacio) | 4 |
+| [Espacio: cohetes y plataformas](#espacio-cohetes-y-plataformas) | 25 |
 | [Kit urbano](#kit-urbano) | 49 |
 | [Monumentos de América y Europa](#monumentos-de-américa-y-europa) | 33 |
 | [Monumentos de Asia, Oriente Medio, África y Oceanía](#monumentos-de-asia-oriente-medio-áfrica-y-oceanía) | 27 |
@@ -48,7 +49,7 @@ Eiffel»). Herramientas del MCP: `buscar_modelos_3d` y `anadir_elementos` (ver l
 | [Un icono por ciudad: Europa](#un-icono-por-ciudad-europa) | 21 |
 | [Un icono por ciudad: América y Oceanía](#un-icono-por-ciudad-américa-y-oceanía) | 15 |
 | [Un icono por ciudad: las que faltaban](#un-icono-por-ciudad-las-que-faltaban) | 4 |
-| **Total** | **663** |
+| **Total** | **688** |
 
 ## Aviones
 
@@ -518,7 +519,7 @@ Locomotoras, vagones, vías, puentes, viaductos, trincheras y estaciones de 1804
 | Planet (Stephenson, 1830) | `loco-planet-1830` | Reino Unido | Reino Unido | 4,4 × 1,9 × 3,7 |
 | John Bull (1831) | `loco-john-bull-1831` | Estados Unidos | Estados Unidos | 8,7 × 2 × 3,8 |
 | DeWitt Clinton (1831) | `loco-dewitt-clinton-1831` | Estados Unidos | Estados Unidos | 6,4 × 2 × 4,5 |
-| Best Friend of Charleston (1830) | `loco-best-friend-1830` | Estados Unidos | Estados Unidos | 4,5 × 1,8 × 4,1 |
+| Locomotora «Best Friend» de Charleston (1830) | `loco-best-friend-1830` | Estados Unidos | Estados Unidos | 4,5 × 1,8 × 4,1 |
 | Adler (Núremberg–Fürth, 1835) | `loco-adler-1835` | Alemania | Alemania | 7,62 × 1,9 × 3,9 |
 | Vagón de carbón «chaldron» (S&DR, 1825) | `vagon-chaldron-1825` | Reino Unido | Reino Unido | 2,7 × 1,45 × 2,2 |
 | Coche diligencia del Mohawk & Hudson (1831) | `coche-diligencia-mohawk-1831` | Estados Unidos | Estados Unidos | 3 × 1,6 × 2,2 |
@@ -739,6 +740,40 @@ Starship y Super Heavy con su torre de lanzamiento. 4 piezas.
 | Starship (nave) | `starship` | Estados Unidos | Estados Unidos | 9 × 9 × 52,1 |
 | Starship + Super Heavy | `starship-completo` | Estados Unidos | Estados Unidos | 9 × 9 × 124,4 |
 | Torre de lanzamiento (Mechazilla) | `torre-lanzamiento` | Estados Unidos | Estados Unidos | 90 × 65,4 × 146 |
+
+## Espacio: cohetes y plataformas
+
+<p align="center"></p>
+
+Cohetes a escala real con fuente (alto y diámetro ±2 %), plataforma y torre de servicio genéricas; ver docs/INFRAESTRUCTURA-ESPACIAL.md. 25 piezas.
+
+| Pieza | Clave | País de origen | Usuarios | Medidas (m) |
+|---|---|---|---|---|
+| Falcon 9 Block 5 (cohete) | `cohete-falcon-9` | Estados Unidos | Estados Unidos | 5,2 × 5,2 × 70 |
+| Falcon Heavy (cohete) | `cohete-falcon-heavy` | Estados Unidos | Estados Unidos | 12,2 × 5,2 × 70 |
+| Vulcan Centaur (cohete) | `cohete-vulcan` | Estados Unidos | Estados Unidos | 8,7 × 5,42 × 61,6 |
+| New Glenn (cohete) | `cohete-new-glenn` | Estados Unidos | Estados Unidos | 7,03 × 7,03 × 98 |
+| SLS Block 1 (Sistema de Lanzamiento Espacial) | `cohete-sls` | Estados Unidos | Estados Unidos | 16,91 × 8,43 × 98 |
+| Electron (cohete) | `cohete-electron` | Estados Unidos | Estados Unidos | 1,2 × 1,2 × 18 |
+| Firefly Alpha (cohete) | `cohete-firefly-alpha` | Estados Unidos | Estados Unidos | 2 × 2 × 29,48 |
+| Larga Marcha 5 (cohete) | `cohete-cz-5` | China | China | 9,36 × 9,36 × 57 |
+| Larga Marcha 8 / 8A (cohete) | `cohete-cz-8` | China | China | 8,05 × 4,2 × 50,34 |
+| Zhuque-2E (cohete) | `cohete-zhuque-2e` | China | China | 3,36 × 3,36 × 49,5 |
+| Zhuque-3 (cohete) | `cohete-zhuque-3` | China | China | 5,2 × 5,2 × 76,6 |
+| Soyuz-2 (2.1a / 2.1b) | `cohete-soyuz-2` | Rusia | Rusia | 6,57 × 6,57 × 46,3 |
+| Protón-M (cohete) | `cohete-proton-m` | Rusia | Rusia | 7,4 × 6,62 × 53 |
+| Nuri (KSLV-II) | `cohete-nuri` | Corea del Sur | Corea del Sur | 3,51 × 3,51 × 47,2 |
+| Ariane 6 (62 / 64) | `cohete-ariane-6` | Francia | Francia | 12,2 × 5,42 × 63 |
+| Vega-C (cohete) | `cohete-vega-c` | Francia | Francia | 3,41 × 3,41 × 34,8 |
+| Spectrum (cohete) | `cohete-spectrum` | Francia | Francia | 2,01 × 2,01 × 28 |
+| PSLV (cohete) | `cohete-pslv` | India | India | 4,9 × 4,38 × 44 |
+| LVM3 (GSLV Mk III) | `cohete-lvm3` | India | India | 10,9 × 5 × 43,5 |
+| Eris (cohete) | `cohete-eris` | Australia | Australia | 2,01 × 2,01 × 25 |
+| N1 (cohete lunar) | `cohete-n1` | Rusia | Rusia | 17,05 × 17,05 × 105 |
+| Mercury-Redstone (cohete) | `cohete-mercury-redstone` | Estados Unidos | Estados Unidos | 1,89 × 1,89 × 25,41 |
+| Saturno V (cohete) | `cohete-saturn-v` | Estados Unidos | Estados Unidos | 10,14 × 10,14 × 110,6 |
+| Plataforma de lanzamiento (genérica) | `plataforma-lanzamiento` | — | — | 120 × 90 × 60,4 |
+| Torre de servicio umbilical (genérica) | `torre-servicio` | — | — | 23,5 × 13 × 80 |
 
 ## Kit urbano
 

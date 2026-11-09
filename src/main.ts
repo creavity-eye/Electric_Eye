@@ -29,6 +29,7 @@ import {pedidoDeCapa, resumenPedido} from '../servidor/capas-datos.mjs';
 import {iniciarGaleria} from './galeria';
 import {iniciarHistoria} from './historia';
 import {iniciarCadenas} from './cadenas';
+import {iniciarInfraEspacial} from './espacio-infra/panel';
 import {iniciarAnatomia} from './anatomia';
 import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple, notaSinGpu, seguirVideo, textoCalidad, textoTarjeta, textoTiempo} from './encargos';
 import {vigilarVersion} from './version';
@@ -3168,6 +3169,28 @@ iniciarCadenas({
       caja.value = texto;
       caja.focus();
     }
+  },
+});
+// Pestaña Cosmódromos (src/espacio-infra/panel.ts): «Ver en el mapa» y «Simular lanzamiento» montan un proyecto normal;
+// «Ver en Objetos» abre la pieza 3D (cohete, plataforma o torre) en la pestaña Objetos.
+iniciarInfraEspacial({
+  abrirProyecto: (datos, momento) => {
+    if (momento != null) t = momento;
+    cargarProyecto(arreglarPlanos(normalizar(datos)));
+    galeria.mostrar('editor');
+  },
+  pedirAlChat: (texto) => {
+    galeria.mostrar('editor');
+    document.getElementById('pest-claude')?.click();
+    const caja = document.getElementById('chat-texto') as HTMLTextAreaElement | null;
+    if (caja) {
+      caja.value = texto;
+      caja.focus();
+    }
+  },
+  verObjeto: (clave) => {
+    document.dispatchEvent(new CustomEvent('ee-objeto', {detail: clave}));
+    galeria.mostrar('anatomia');
   },
 });
 // Pestaña Ciudades: cada tarjeta abre la ciudad en el editor como el selector de ciudad (irACiudad).

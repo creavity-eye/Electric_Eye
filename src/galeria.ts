@@ -18,7 +18,7 @@ import {EPOCAS, FILTROS_VACIOS, buscar, epocaDe, rangosResaltado, fichasDeBatall
   type Ficha, type Filtros, type Lengua, type Tema} from './galeria-catalogo';
 
 export type Formato = 'h' | 'v';
-export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'cadenas' | 'anatomia' | 'editor' | 'renders';
+export type Vista = 'escenarios' | 'ciudades' | 'historia' | 'cadenas' | 'cosmodromos' | 'anatomia' | 'editor' | 'renders';
 
 export interface Escenario {
   id: string; numero: number; titulo: string; subtitulo?: string; tesis: string; duracion: number;
@@ -158,6 +158,8 @@ export const iniciarGaleria = (o: Opciones) => {
     if (capaHistoria) capaHistoria.hidden = v !== 'historia';
     const capaCadenas = document.getElementById('cadenas');
     if (capaCadenas) capaCadenas.hidden = v !== 'cadenas';
+    const capaCosmodromos = document.getElementById('cosmodromos');
+    if (capaCosmodromos) capaCosmodromos.hidden = v !== 'cosmodromos';
     const capaAnatomia = document.getElementById('anatomia');
     if (capaAnatomia) capaAnatomia.hidden = v !== 'anatomia';
     for (const b of pestanas) b.setAttribute('aria-selected', String(b.dataset.vista === v));
@@ -1074,7 +1076,7 @@ export const iniciarGaleria = (o: Opciones) => {
   try {
     // Tras recargar la pestaña (F5 o versión nueva) se vuelve a la misma pestaña; al abrir la app, a la galería.
     const v = sessionStorage.getItem(CLAVE_VISTA);
-    if (v === 'editor' || v === 'renders' || v === 'escenarios' || v === 'ciudades' || v === 'historia' || v === 'cadenas' || v === 'anatomia') inicial = v;
+    if (v === 'editor' || v === 'renders' || v === 'escenarios' || v === 'ciudades' || v === 'historia' || v === 'cadenas' || v === 'cosmodromos' || v === 'anatomia') inicial = v;
   } catch {
     /* sin almacenamiento */
   }

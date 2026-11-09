@@ -2737,7 +2737,7 @@ export const FERROCARRILES_HISTORICOS: Record<string, PiezaFerro & {grupo: strin
     fuente_en: 'The Henry Ford (replica; 0-4-0, 4 ft 6 in wheels); tender (barrels, roof) and proportions measured on the reference photo, ±15 %',
     url_fuente: 'https://www.thehenryford.org/', referencia: ref('dewitt-clinton.jpg', 'File:1831 DeWitt Clinton locomotive at the Henry Ford Museum - October 2015.jpg', 'CC BY-SA 2.0', 'Terry Robinson'),
     sinonimos: ['dewitt clinton', 'de witt clinton']},
-  'loco-best-friend-1830': {nombre: 'Best Friend of Charleston (1830)', nombre_en: 'Best Friend of Charleston (1830)', periodo: [1830, 1831],
+  'loco-best-friend-1830': {nombre: 'Locomotora «Best Friend» de Charleston (1830)', nombre_en: 'Best Friend of Charleston (1830)', periodo: [1830, 1831],
     tipo: 'locomotora', pais: 'USA', metros: [4.5, 1.8, 4.1], crear: bestFriend,
     fuente: 'Alzado de A. Sinclair, «Development of the Locomotive Engine» (1907, dominio público); medido sobre la lámina',
     fuente_en: 'Elevation by A. Sinclair, “Development of the Locomotive Engine” (1907, public domain); measured on the plate',

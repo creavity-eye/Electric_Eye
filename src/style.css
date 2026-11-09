@@ -133,6 +133,8 @@ h3 { margin: 0 0 9px; font-size: 11px; text-transform: uppercase; letter-spacing
 .marco.con-guias .guias { display: block; }
 .hud { position: absolute; left: 12px; bottom: 10px; color: var(--tenue); font: 11px ui-monospace, Menlo, monospace; background: #0009; padding: 4px 8px; border-radius: 5px; pointer-events: none; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+/* La escala sube por encima de la línea de fuentes del vídeo (abajo del cuadro): antes se montaban (Kurú, 09-11). */
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale { margin-bottom: clamp(30px, 5.5vh, 64px); }
 .marco.cursor-cruz .maplibregl-canvas { cursor: crosshair; }
 
 .inspector { display: flex; flex-direction: column; gap: 9px; }

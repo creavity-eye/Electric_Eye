@@ -31,6 +31,10 @@
   body[data-vista="editor"] .barra .estado-claude { padding: 1px 5px; font-size: 10px; }
   body[data-vista="editor"] .barra .fluidez { font-size: 10px; padding-left: 4px; padding-right: 4px; }
 }
+/* Con «Cosmódromos» (09-11) a 1280–1366 px «Exportar vídeo» volvía a salirse: un paso más de compactación. */
+@media (max-width: 1366px) {
+  body[data-vista="editor"] .vistas button { padding: 2px 2px; font-size: 10px; letter-spacing: -.03em; }
+}
 
 /* Fuera del editor, la barra solo muestra marca, pestañas, avance del render y tema. */
 body:not([data-vista="editor"]) .barra > .grupo:not(.derecha),
