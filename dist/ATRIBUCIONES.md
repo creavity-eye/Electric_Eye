@@ -97,7 +97,7 @@ carpeta). Esto es una lectura de la licencia, no asesoramiento jurídico.
 
 Línea de fuente del vídeo (se añade sola cuando se usan): «Fronteras: historical-basemaps (GPL-3.0)» y «Frente: DeepStateMap (17-10-2026)» (uso decidido por el usuario el 17-10-2026; términos: deepstatemap.live/license-en.html) o, con la serie libre, «Frente: Min. Desarrollo de Ucrania (Perelik) y OCHA CC BY-IGO (16-07-2026)». Atribución completa recomendada para la descripción del vídeo: *Fronteras históricas: A. Ourednik, historical-basemaps (GPL-3.0). Territorio ocupado y línea de frente: DeepStateMap (deepstatemap.live), 17-10-2026. Datos: cyterat/deepstate-map-data (GPL-3.0).*
 
-## Estilos de imagen fija (Hipsométrico clásico, Tierra real, Noche dramática, Coberturas del suelo, Grabado)
+## Estilos de imagen fija (Hipsométrico clásico, Tierra real, Noche dramática, Coberturas del suelo, Grabado, Hiperreal)
 
 Teselas propias calculadas una vez (`relieve/<estilo>/`, `scripts/generar-teselas-estilos.py`, `scripts/generar-coberturas.py`,
 `scripts/generar-grabado.py`). Licencias comprobadas en la página oficial de cada fuente el **19-10-2026**.
@@ -109,6 +109,7 @@ Teselas propias calculadas una vez (`relieve/<estilo>/`, `scripts/generar-tesela
 | `noche-dramatica` | NASA Black Marble 2016 (VIIRS), capa `VIIRS_Black_Marble` de NASA GIBS | Igual que la anterior (CC0, cita a la NASA) — misma página |
 | `coberturas` | ESA WorldCover 10 m 2021 v200 (Zanaga D. et al., 2022, doi:10.5281/zenodo.7254221), bucket `esa-worldcover` de AWS | CC BY 4.0 — https://esa-worldcover.org/en/data-access. Crédito: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
 | `grabado` | Elevación AWS Terrain Tiles (Mapzen/Joerd: SRTM, GMTED, ETOPO1… ver la sección del relieve) y costas de Natural Earth | Las del relieve fijo (libres) y dominio público |
+| `hiperreal` | Imagen: la de `tierra` (NASA Blue Marble NG). Mar: **GEBCO_2025 Grid** (GEBCO Compilation Group, 2025; catálogo https://catalogue.ceda.ac.uk/uuid/05fba4c5b8fe4daea8ff751026daf438), rejilla de 15″ teselada en `datos-grandes/gebco` con `scripts/preparar-gebco.py` (fuera de git). Agua viva: shader propio (`src/agua-viva.ts`), técnica de three.js Water2/`webgl_water_flowmap` (MIT) reimplementada, normal maps procedurales propios | GEBCO: dominio público («public domain and may be used free of charge»; la copia de CEDA cita además la Open Government Licence v3, también libre con atribución), atribución sugerida «GEBCO_2025 Grid», no apto para navegación — https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use (comprobado el 9-11-2026). Blue Marble: CC0 (cita a la NASA) |
 
 ## Plano de detalle y texturas de primer plano (src/plano-detalle.ts)
 

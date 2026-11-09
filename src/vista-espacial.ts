@@ -17,6 +17,7 @@ import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
+import {cargarTierraReal, crearTierraReal, tierraRealLista} from './espacio/tierra-real';
 
 export {FUENTE_ACOPLE};
 
@@ -54,6 +55,7 @@ export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
   if (cargaTierra) return cargaTierra;
   cargaTierra = (async () => {
+    await cargarTierraReal();
     const W = 4096;
     const H = 2048;
     const cv = document.createElement('canvas');
@@ -176,12 +178,16 @@ const estacionGenerica = () => {
 };
 
 let R: THREE.WebGLRenderer | null = null;
+const sombras = (o: THREE.Object3D) => o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
 let escenaK: THREE.Scene;
 let escenaM: THREE.Scene;
 let camK: THREE.PerspectiveCamera;
 let camM: THREE.PerspectiveCamera;
 let tierra: THREE.Mesh;
 let matTierra: THREE.ShaderMaterial;
+let tierraReal: ReturnType<typeof crearTierraReal> | null = null;
+let estrellasMat: THREE.PointsMaterial;
+let luzSol: THREE.DirectionalLight;
 let nave: THREE.Group;
 let objetivo: THREE.Object3D | null = null;
 let objetivoId = '';
@@ -219,7 +225,8 @@ const montar = () => {
   const gEst = new THREE.BufferGeometry();
   gEst.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   gEst.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  escenaK.add(new THREE.Points(gEst, new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false})));
+  estrellasMat = new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false, transparent: true});
+  escenaK.add(new THREE.Points(gEst, estrellasMat));
   // Sol: disco y halo (aditivos) a 40 000 km en la dirección del Sol.
   const cvSol = document.createElement('canvas');
   cvSol.width = cvSol.height = 256;
@@ -269,14 +276,37 @@ const montar = () => {
   }));
   tierra.add(atm);
   // Naves (metros).
-  escenaM.add(new THREE.AmbientLight('#2A3550', 0.5));
-  const luz = new THREE.DirectionalLight('#FFF6E8', 3.2);
+  // Luz del Sol real (sin aire en medio: blanca, dura) con sombras propias entre las naves; apenas luz ambiente (en
+  // órbita no hay cielo que rellene) y el albedo de la Tierra desde abajo. Reflejos: un entorno de espacio negro con
+  // la Tierra azul abajo y el Sol (acero de Starship, paneles y mantas de la ISS).
+  R!.shadowMap.enabled = true;
+  R!.shadowMap.type = THREE.PCFShadowMap;
+  escenaM.add(new THREE.AmbientLight('#1A2233', 0.12));
+  const luz = new THREE.DirectionalLight('#FFF8EE', 4.2);
   luz.position.copy(SOL).multiplyScalar(500);
-  escenaM.add(luz);
-  const tierraLuz = new THREE.DirectionalLight('#4A78B8', 0.55); // luz reflejada por la Tierra, desde abajo
+  luz.castShadow = true;
+  luz.shadow.mapSize.set(4096, 4096);
+  luz.shadow.bias = -0.0004;
+  luz.shadow.normalBias = 0.05;
+  luzSol = luz;
+  escenaM.add(luz, luz.target);
+  {
+    const env = new THREE.Scene();
+    const cielo = new THREE.Mesh(new THREE.SphereGeometry(100, 64, 32), new THREE.ShaderMaterial({side: THREE.BackSide,
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 sol; varying vec3 vD; void main(){ float t = smoothstep(0.05, -0.35, vD.y); vec3 tierra = vec3(0.10, 0.20, 0.36) * t; float s = pow(max(dot(vD, sol), 0.0), 900.0) * 60.0; gl_FragColor = vec4(tierra + vec3(1.0, 0.97, 0.9) * s, 1.0); }',
+      uniforms: {sol: {value: SOL.clone()}}}));
+    env.add(cielo);
+    const pm = new THREE.PMREMGenerator(R!);
+    escenaM.environment = pm.fromScene(env, 0).texture;
+    escenaM.environmentIntensity = 0.9;
+    pm.dispose();
+  }
+  const tierraLuz = new THREE.DirectionalLight('#4A78B8', 0.45); // luz reflejada por la Tierra, desde abajo
   tierraLuz.position.set(0, -500, 0);
   escenaM.add(tierraLuz);
   nave = naveX();
+  sombras(nave);
   escenaM.add(nave);
 };
 
@@ -292,11 +322,12 @@ const ponerObjetivo = (id: string) => {
     s.rotation.y = Math.PI;
     objetivo = s;
   } else objetivo = estacionGenerica();
-  escenaM.add(objetivo);
+  sombras(objetivo!);
+  escenaM.add(objetivo!);
 };
 
 /** Orienta la Tierra para que el punto bajo la nave quede debajo (+Y) y el rumbo de la marcha hacia +X. */
-const orientarTierra = (lon: number, lat: number, rumbo: number) => {
+const orientarTierraEn = (malla: THREE.Object3D, lon: number, lat: number, rumbo: number) => {
   const l = (lon * Math.PI) / 180;
   const f = (lat * Math.PI) / 180;
   const p = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
@@ -306,7 +337,7 @@ const orientarTierra = (lon: number, lat: number, rumbo: number) => {
   const fw = norte.multiplyScalar(Math.cos(a)).add(este.multiplyScalar(Math.sin(a))).normalize();
   // +Z del mundo queda a la izquierda de la marcha (X × Y): el tercer eje local es fw × p.
   const m = new THREE.Matrix4().makeBasis(fw, p, new THREE.Vector3().crossVectors(fw, p)).transpose();
-  tierra.quaternion.setFromRotationMatrix(m);
+  malla.quaternion.setFromRotationMatrix(m);
 };
 
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -354,6 +385,13 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const obj = objetivoAcople(e.orbita.objetivo);
   ponerObjetivo(obj.id);
   if (texTierra && matTierra.uniforms.mapa.value !== texTierra) matTierra.uniforms.mapa.value = texTierra;
+  // Tierra real (Blue Marble, nubes con sombra, luces, Bruneton) en cuanto cargan sus texturas; la de costas, mientras.
+  if (!tierraReal && tierraRealLista()) {
+    tierraReal = crearTierraReal(R_TIERRA_KM);
+    tierra.visible = false;
+    escenaK.add(tierraReal.tierra);
+  }
+  const suelo = tierraReal ? tierraReal.tierra : tierra;
   const ancho = Math.round(w);
   const alto = Math.round(h);
   if (lienzoGL.width !== ancho || lienzoGL.height !== alto) R!.setSize(ancho, alto, false);
@@ -361,9 +399,13 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const plan = planMision(e.fases as FaseOpcion[] | undefined);
   const rumbo = (Math.atan2(e.destino[0] - e.origen[0], e.destino[1] - e.origen[1]) * 180) / Math.PI;
   const seco = posicionMision(e.origen, rumbo, plan.en.orbita, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave;
-  const avance = u * 40; // grados de arco recorridos en el tramo (ilustrativo del paso del tiempo)
-  orientarTierra(seco[0] + avance, seco[1], rumbo);
-  tierra.position.set(0, -(R_TIERRA_KM + alt), 0);
+  // La Tierra pasa bajo la órbita a la velocidad real (7,67 km/s a 400 km): ángulo = v·t / (R + h), con t el tiempo del
+  // vídeo desde la inserción (determinista por fotograma; el reloj de la misión no se comprime en este plano).
+  const avance = (((t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt)) * (180 / Math.PI);
+  for (const m of [tierra, suelo]) {
+    orientarTierraEn(m, seco[0] + avance, seco[1], rumbo);
+    m.position.set(0, -(R_TIERRA_KM + alt), 0);
+  }
   // Naves.
   const {fase, k, indice} = faseAcople(u);
   const {d, radial} = distanciaAcople(u);
@@ -388,6 +430,26 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   camK.quaternion.copy(camM.quaternion);
   camK.position.copy(c.pos).multiplyScalar(0.001);
   camK.updateProjectionMatrix();
+  tierraReal?.actualizar(SOL);
+  // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
+  const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
+  const solEnCuadro = fw.dot(SOL) > Math.cos(((c.vfov * Math.max(1, aspecto)) * Math.PI) / 360);
+  const abajo = Math.max(0, -fw.y);
+  estrellasMat.opacity = solEnCuadro ? 0 : Math.max(0, 0.55 - abajo * 1.6);
+  estrellasMat.visible = estrellasMat.opacity > 0.01;
+  // Sombras: la cámara de la luz abarca las dos naves.
+  const cajaN = new THREE.Box3().setFromObject(nave);
+  if (objetivo?.visible) cajaN.union(new THREE.Box3().setFromObject(objetivo));
+  const centroN = cajaN.getCenter(new THREE.Vector3());
+  const radioN = cajaN.getSize(new THREE.Vector3()).length() / 2 + 5;
+  luzSol.target.position.copy(centroN);
+  luzSol.position.copy(centroN).addScaledVector(SOL, radioN * 3);
+  const sc = luzSol.shadow.camera;
+  sc.left = sc.bottom = -radioN;
+  sc.right = sc.top = radioN;
+  sc.near = radioN;
+  sc.far = radioN * 5;
+  sc.updateProjectionMatrix();
   R!.setClearColor('#000000', 1);
   R!.clear();
   R!.render(escenaK, camK);
@@ -396,12 +458,48 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   ctx.save();
   ctx.globalAlpha = alfa;
   ctx.drawImage(lienzoGL, 0, 0, w, h);
+  destello(ctx, w, h);
   pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
     objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
   ctx.restore();
   return true;
+};
+
+/** Destello leve del Sol (objetivo de cámara real): estrella de 6 puntas tenue y tres fantasmas sobre la recta Sol–centro. */
+const destello = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+  const q = SOL.clone().multiplyScalar(40000).add(camK.position).project(camK);
+  if (q.z > 1 || Math.abs(q.x) > 1.05 || Math.abs(q.y) > 1.05) return;
+  const sx = ((q.x + 1) / 2) * w, sy = ((1 - q.y) / 2) * h;
+  const s = Math.min(w, h) / 1080;
+  const cx = w / 2, cy = h / 2;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + 0.26;
+    const g = ctx.createLinearGradient(sx, sy, sx + Math.cos(a) * 260 * s, sy + Math.sin(a) * 260 * s);
+    g.addColorStop(0, 'rgba(255,244,225,0.22)');
+    g.addColorStop(1, 'rgba(255,244,225,0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + Math.cos(a) * 260 * s, sy + Math.sin(a) * 260 * s);
+    ctx.stroke();
+  }
+  for (const [f, r, col] of [[0.55, 26, '120,170,255'], [1.25, 54, '255,190,120'], [1.7, 16, '170,255,210']] as [number, number, string][]) {
+    const x = sx + (cx - sx) * f, y = sy + (cy - sy) * f;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * s);
+    g.addColorStop(0, `rgba(${col},0.10)`);
+    g.addColorStop(0.7, `rgba(${col},0.05)`);
+    g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 };
 
 const proyectar = (v: THREE.Vector3, w: number, h: number): [number, number] | null => {

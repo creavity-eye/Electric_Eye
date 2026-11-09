@@ -25,11 +25,13 @@
     "traer-salidas": "node scripts/traer-salidas.mjs",
     "medir-3d": "node scripts/rendimiento-3d/medir.mjs",
     "prueba-historia-en-completa": "node scripts/prueba-historia-en.mjs 5798 --completa",
-    "prueba-video-idiomas-completa": "node --experimental-strip-types --no-warnings scripts/prueba-video-idiomas.mjs 5797 --completa"
+    "prueba-video-idiomas-completa": "node --experimental-strip-types --no-warnings scripts/prueba-video-idiomas.mjs 5797 --completa",
+    "preparar-hiperreal": "node scripts/preparar-hiperreal.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
+    "@takram/three-atmosphere": "0.19.1",
     "@types/three": "0.186.0",
     "astronomy-engine": "^2.1.19",
     "maplibre-gl": "6.13.0",

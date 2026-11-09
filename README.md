@@ -438,6 +438,18 @@ indicator turns green when the chat is connected. You need **Claude Code** signe
 `ANTHROPIC_API_KEY`. A graphics card speeds up rendering a lot. To use the tools from the Claude desktop app instead,
 register `servidor/mcp.mjs` as an MCP server ([docs/USO-AVANZADO.md](docs/USO-AVANZADO.md)).
 
+**Hyperreal style: seafloor data (optional, one command)**
+
+```bash
+npm run preparar-hiperreal            # add --borrar-crudo to delete the 7.5 GB source file when done
+```
+
+Downloads the official GEBCO_2025 grid (7.5 GB, public domain) and builds the bathymetry tiles the **Hyperreal**
+style uses (z0–7, ~0.7 GB). It shows progress and can be resumed: if it stops, run it again. Needs Python 3 (it installs
+numpy, h5py and Pillow if missing) and ~8.5 GB free while it runs. Time: 10–40 min download + ~25 min processing.
+Data go to `datos-grandes/` next to the code (ignored by git) or to the folder in `EE_DATOS_GRANDES`. Without them the
+style still works, with the photo's own sea. Spanish details in [docs/MAPA-HIPERREAL.md](docs/MAPA-HIPERREAL.md).
+
 ## Example prompts
 
 ```text

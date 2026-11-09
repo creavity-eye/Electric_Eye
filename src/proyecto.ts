@@ -612,7 +612,7 @@ export type Elemento = ElemEspacio | ElemEsquema | ElemPais | ElemRuta | ElemPin
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
-  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego';
+  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego' | 'hiperreal';
 
 export type OpcionesEstilo = {
   relieve: boolean;
@@ -635,6 +635,12 @@ export type OpcionesEstilo = {
   etalonaje: number;
   /** Atlas: juego de color de tierra y mar (misma estructura: relieve, terrazas, rótulos). Por defecto 'crema'. */
   paletaAtlas?: 'crema' | 'pizarra' | 'oliva' | 'terracota' | 'marfil';
+  /**
+   * Atlas: acabado. 'atlas' (por defecto) = el grabado plano de CaspianReport; 'hiperreal' = luz de relieve suiza (cálida
+   * y fría, oclusión, tinte hipsométrico), etalonaje con curva, viñeta, grano determinista por fotograma, perspectiva
+   * aérea en planos inclinados y desenfoque más suave en 9:16 (docs/MAPA-HIPERREAL.md, paso 1).
+   */
+  acabado?: 'atlas' | 'hiperreal';
   /** Desenfoque de movimiento de cine (3 vistas por fotograma; el render tarda el triple). */
   desenfoqueMovimiento?: boolean;
   /** Etalonaje de archivo para épocas antiguas: sepia suave y grano mínimo, sin perder nitidez (0–1; src/epocas.ts). */
@@ -845,6 +851,8 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
     vineta: 0.6, desenfoque: 0.3, etalonaje: 0},
   coberturas: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
     vineta: 0.35, desenfoque: 0.3, etalonaje: 0},
+  hiperreal: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
+    vineta: 0.45, desenfoque: 0.25, etalonaje: 0},
   grabado: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.3,
     vineta: 0.5, desenfoque: 0.2, etalonaje: 0},
 };
@@ -1126,7 +1134,12 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
 
 export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   const base = proyectoNuevo();
-  const estilo = p.estilo ?? base.estilo;
+  // Un solo «Hiperreal» (luz + agua + textura): el antiguo atlas con acabado hiperreal pasa al estilo hiperreal, y el estilo
+  // hiperreal lleva siempre su acabado (luz suiza, etalonaje y grano por fotograma de src/overlay.ts).
+  const acabadoViejo = p.estilo === 'atlas' && p.opciones?.acabado === 'hiperreal';
+  const estilo: EstiloId = acabadoViejo ? 'hiperreal' : p.estilo ?? base.estilo;
+  if (acabadoViejo || estilo === 'hiperreal') p = {...p, estilo, opciones: {...(p.opciones ?? {}), acabado: 'hiperreal'} as OpcionesEstilo};
+  else if (p.opciones?.acabado === 'hiperreal') p = {...p, opciones: {...p.opciones, acabado: 'atlas'} as OpcionesEstilo};
   const n = {
     ...base,
     ...p,

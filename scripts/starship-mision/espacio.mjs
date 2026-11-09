@@ -32,6 +32,7 @@ const nav = await chromium.launch({executablePath: process.env.CHROMIUM ?? '/opt
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
 const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
 pag.on('pageerror', (e) => console.log('error:', e.message));
+pag.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${m.type()}]`, m.text().slice(0, 1500)); });
 await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
 await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
 const foto = (t, ancho) => pag.evaluate(async ([pr, t, ancho]) => {

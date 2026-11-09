@@ -23,6 +23,7 @@ import {efemerides, puntoSuperficie, tierraHelio, type Efemerides, type V3} from
 import type {CamposEspacio, ObjetoOrbital} from './tipos';
 import {normalizarEspacio} from './normalizar';
 import {pesoCapa, type IdCapa} from './capas';
+import {cargarTablas, GLSL_ATMOSFERA, SUELO_KM, TECHO_KM, type TablasAtmosfera, uniformesAtmosfera} from './atmosfera';
 import {alCargarSatelites, anilloTeme, aplicar, cargarGrupo, CLASES, DESTACADOS, FUENTE_TLE, grupoCargado, GRUPOS, IDS_GRUPO, matrizTemeAEqj,
   posicionesGrupo, teme, type ClaseSat, type IdGrupo, type Mat3} from './satelites';
 export {ESPACIO_POR_DEFECTO, normalizarEspacio} from './normalizar';
@@ -165,6 +166,9 @@ export const camaraEspacial = (p: Proyecto | null, e0: Elem, t: number, aspecto:
 const RUTAS = {tierra: '/espacio/tierra-color-8192.webp', relieve: '/espacio/tierra-relieve-4096.webp', aux: '/espacio/tierra-aux-4096.webp',
   luna: '/espacio/luna-lroc-2048.jpg', marte: '/espacio/marte-nasa-1440.jpg'};
 let texturas: Record<keyof typeof RUTAS, THREE.Texture> | null = null;
+let tablasAtm: TablasAtmosfera | null = null;
+/** Bruneton si están sus tablas; `window.eeAtmosfera = 'clasica'` fuerza el halo de antes (capturas antes/después). */
+const usarBruneton = () => Boolean(tablasAtm) && (globalThis as {eeAtmosfera?: string}).eeAtmosfera !== 'clasica';
 let estrellas: Float32Array | null = null;
 let carga: Promise<void> | null = null;
 const avisos = new Set<() => void>();
@@ -184,9 +188,11 @@ export const precargarEspacio = (p?: Proyecto | null) => {
     return t;
   });
   carga = Promise.all([tex(RUTAS.tierra), tex(RUTAS.relieve, true), tex(RUTAS.aux, true), tex(RUTAS.luna), tex(RUTAS.marte),
-    fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>)])
-    .then(([tierra, relieve, aux, luna, marte, cat]) => {
+    fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>),
+    cargarTablas().catch((err) => { console.warn('Espacio: sin tablas de Bruneton (halo simple)', err); return null; })])
+    .then(([tierra, relieve, aux, luna, marte, cat, atm]) => {
       texturas = {tierra, relieve, aux, luna, marte};
+      tablasAtm = atm;
       estrellas = Float32Array.from(cat.datos, (v) => v / 100);
       escena = null; // se rehace con las texturas
       for (const f of avisos) f();
@@ -215,8 +221,12 @@ const VERT_CUERPO = /* glsl */ `
 const FRAG_CUERPO = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 solDir; uniform float atmosfera;
   uniform float brillo; uniform float hayAux; uniform float kNubes; uniform float kLuces; uniform float kDia; uniform mat3 modelo;
+  // Peso de las nubes (capa «Nubes» × altura de la cámara).
+  float cobertura(float r, float k) { return r * k; }
+  uniform float bruneton; uniform float hNubes;
   varying vec3 vLocal; varying vec3 vNormal; varying vec3 vVista;
   #include <common>
+  ${GLSL_ATMOSFERA}
   #include <logdepthbuf_pars_fragment>
   void main() {
     #include <logdepthbuf_fragment>
@@ -233,7 +243,48 @@ const FRAG_CUERPO = /* glsl */ `
     // Capa «Día y noche» apagada: luz desde la cámara (todo el disco a la vista iluminado).
     if (atmosfera > 0.5) ndl = mix(max(dot(n, normalize(vVista)), 0.0) * 0.85 + 0.15, ndl, kDia);
     vec3 col;
-    if (atmosfera > 0.5) {
+    if (atmosfera > 0.5 && bruneton > 0.5 && hayAtm > 0.5 && kDia > 0.999) {
+      // ── Bruneton: luz del Sol y del cielo que llega a cada punto, y el aire entre el punto y la cámara ──
+      vec3 arriba = vLocal;
+      vec3 este = normalize(vec3(-arriba.y, arriba.x, 0.0) + vec3(1e-6, 0.0, 0.0));
+      vec3 norte = cross(arriba, este);
+      vec2 uv = vec2(lonu, latv);
+      vec4 ax = hayAux > 0.5 ? textureGrad(aux, uv, dx, dy) : vec4(0.0);
+      vec3 nm = hayAux > 0.5 ? textureGrad(relieve, uv, dx, dy).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+      vec3 nr = normalize(modelo * normalize(este * nm.x + norte * nm.y + arriba * nm.z));
+      vec3 V = normalize(vVista);
+      vec3 P = n * (ATMOSPHERE.bottom_radius + 0.02);
+      vec3 cam = cameraPosition * kAtm;
+      // Sombra de las nubes en el suelo: la nube que hay entre el punto y el Sol, a hNubes de altura (proyección
+      // sobre el plano tangente; en la Tierra de cine, la sombra cae al lado contrario del Sol).
+      vec3 solLocal = transpose(modelo) * solDir;
+      vec3 tang = solLocal - arriba * dot(arriba, solLocal);
+      float cz = max(dot(arriba, solLocal), 0.12);
+      vec2 desp = vec2(dot(tang, este) / max(cos(asin(clamp(arriba.z, -1.0, 1.0))), 0.05) / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
+      float nubeSol = hayAux > 0.5 ? cobertura(textureGrad(aux, uv + desp, dx, dy).r, kNubes) : 0.0;
+      float nubes = cobertura(ax.r, kNubes);
+      float agua = ax.g;
+      vec3 cieloIrr;
+      vec3 solIrr = GetSunAndSkyIrradiance(P, nr, solDir, cieloIrr);
+      vec3 solIrrN = GetSunAndSkyIrradiance(P, n, solDir, cieloIrr);
+      vec3 suelo = base * brillo * (solIrr * (1.0 - 0.75 * nubeSol) + cieloIrr) * RECIPROCAL_PI;
+      // Mar: brillo del Sol (Blinn-Phong) con la luz del Sol que atraviesa el aire, sin nubes encima.
+      vec3 Hh = normalize(solDir + V);
+      float nh = max(dot(n, Hh), 0.0);
+      // Reflejo del Sol con rugosidad de mar real (~0,2 rad de pendiente): núcleo pequeño y halo corto, no una mancha.
+      float espec = (pow(nh, 2500.0) * 1.0 + pow(nh, 320.0) * 0.035) * agua * (1.0 - nubes);
+      suelo += solIrrN * espec;
+      // Nubes: difusoras blancas (albedo 0,9) con la misma luz que el suelo bajo ellas.
+      vec3 nube = vec3(0.9) * (solIrrN + cieloIrr) * RECIPROCAL_PI;
+      vec3 superficie = mix(suelo, nube, nubes * 0.88);
+      // Noche: luces de ciudad (Black Marble), tapadas en parte por las nubes; se apagan con el día (luz del cielo).
+      float dia = smoothstep(-0.10, 0.10, ndl);
+      superficie += vec3(1.0, 0.72, 0.38) * ax.b * ax.b * (1.0 - dia) * (1.0 - 0.65 * nubes) * kLuces * 0.06;
+      // Perspectiva aérea: transmitancia y luz dispersada entre la cámara y el punto.
+      vec3 trans;
+      vec3 dispersa = GetSkyRadianceToPoint(cam, P, 0.0, solDir, trans);
+      col = tonoAtm(superficie * trans + dispersa);
+    } else if (atmosfera > 0.5) {
       // Tierra. Relieve: normal del mapa en el marco local (este, norte, arriba) y de ahí al mundo.
       vec3 arriba = vLocal;
       vec3 este = normalize(vec3(-arriba.y, arriba.x, 0.0) + vec3(1e-6, 0.0, 0.0));
@@ -248,7 +299,7 @@ const FRAG_CUERPO = /* glsl */ `
       // Día/noche: el terminador geométrico (ndl = 0) con el crepúsculo (~6°: sin 6° ≈ 0,1) a ambos lados.
       float dia = smoothstep(-0.10, 0.10, ndl);
       float difusa = clamp(ndlR * 0.9 + 0.1, 0.0, 1.0) * smoothstep(-0.06, 0.12, ndl);
-      float nubes = ax.r * kNubes;
+      float nubes = cobertura(ax.r, kNubes);
       float agua = ax.g;
       vec3 suelo = base * brillo * (0.02 + 1.05 * difusa);
       // Océano: brillo especular del Sol (Blinn-Phong, estrecho + halo ancho), solo donde hay agua y sin nubes.
@@ -290,14 +341,24 @@ const VERT_ATM = /* glsl */ `
 // la luz que llega depende de si ese punto ve el Sol (la sombra de la Tierra). Rayleigh azul donde el Sol está alto;
 // rojizo solo donde el Sol está en el horizonte de esa muestra (el limbo del terminador). Centro de la Tierra = origen.
 const FRAG_ATM = /* glsl */ `
-  uniform vec3 solDir; uniform float R; uniform float Ra; uniform float H; uniform float k;
+  uniform vec3 solDir; uniform float R; uniform float Ra; uniform float H; uniform float k; uniform float bruneton;
   varying vec3 vMundo;
   #include <common>
+  ${GLSL_ATMOSFERA}
   #include <logdepthbuf_pars_fragment>
   void main() {
     #include <logdepthbuf_fragment>
     vec3 o = cameraPosition;
     vec3 v = normalize(vMundo - o);
+    if (bruneton > 0.5 && hayAtm > 0.5) {
+      // Bruneton: cielo a lo largo del rayo (el disco de la Tierra ya lleva su perspectiva aérea: aquí solo el limbo).
+      float t = -dot(o, v); vec3 c = o + v * t;
+      if (dot(c, c) < R * R && t > 0.0) discard;
+      vec3 trans;
+      vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, solDir, trans);
+      gl_FragColor = vec4(tonoAtm(L * 0.7) * k, 1.0);
+      return;
+    }
     float t = -dot(o, v);
     vec3 c = o + v * t;
     float d2 = dot(c, c);
@@ -422,7 +483,8 @@ const matCuerpo = (mapa: THREE.Texture | undefined, atmosfera: boolean, brillo =
   vertexShader: VERT_CUERPO, fragmentShader: FRAG_CUERPO,
   uniforms: {mapa: {value: mapa ?? null}, solDir: {value: new THREE.Vector3(1, 0, 0)}, atmosfera: {value: atmosfera ? 1 : 0}, brillo: {value: brillo},
     relieve: {value: (atmosfera && texturas?.relieve) || null}, aux: {value: (atmosfera && texturas?.aux) || null},
-    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}, kNubes: {value: 1}, kLuces: {value: 1}, kDia: {value: 1}, modelo: {value: new THREE.Matrix3()}},
+    hayAux: {value: atmosfera && texturas?.aux ? 1 : 0}, kNubes: {value: 1}, kLuces: {value: 1}, kDia: {value: 1}, modelo: {value: new THREE.Matrix3()},
+    bruneton: {value: atmosfera && usarBruneton() ? 1 : 0}, hNubes: {value: 6 / RADIO_TIERRA}, ...uniformesAtmosfera(atmosfera ? tablasAtm : null)},
 });
 
 // Halo: la línea de Kármán está a 100 km (1,6 % del radio); la capa se dibuja hasta el 2 % con una altura de escala de
@@ -438,10 +500,12 @@ const crearEscena = (): Escena => {
   const tierra = new THREE.Mesh(geo, matTierra);
   tierra.scale.setScalar(RADIO_TIERRA);
   const matAtm = new THREE.ShaderMaterial({vertexShader: VERT_ATM, fragmentShader: FRAG_ATM,
-    uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}, R: {value: RADIO_TIERRA}, Ra: {value: RADIO_TIERRA * ATM_RADIO}, H: {value: RADIO_TIERRA * ATM_ESCALA}, k: {value: 1}},
+    uniforms: {solDir: {value: new THREE.Vector3(1, 0, 0)}, R: {value: RADIO_TIERRA}, Ra: {value: RADIO_TIERRA * ATM_RADIO}, H: {value: RADIO_TIERRA * ATM_ESCALA}, k: {value: 1},
+      bruneton: {value: usarBruneton() ? 1 : 0}, ...uniformesAtmosfera(tablasAtm)},
     side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), matAtm);
-  atm.scale.setScalar(RADIO_TIERRA * ATM_RADIO);
+  // Con Bruneton, la cáscara es la real (techo a 60 km: 6420/6360 del suelo); sin las tablas, el halo de antes.
+  atm.scale.setScalar(usarBruneton() ? (RADIO_TIERRA * TECHO_KM) / SUELO_KM * 1.002 : RADIO_TIERRA * ATM_RADIO);
   const luna = new THREE.Mesh(geo, matLuna);
   luna.scale.setScalar(RADIO_LUNA);
   const marte = new THREE.Mesh(geo, matMarte);
@@ -593,6 +657,8 @@ export const ULTIMO_ESPACIO: {rotulos: {texto: string; x: number; y: number; pis
     visible: boolean; anilloKm: number}[]}} =
   {rotulos: [], leyenda: [], tierraPx: 0, lunaPx: 0, distLuna: 0, ancho: 0, alto: 0, orbitasPx: {}, pesos: {}};
 
+const suave01 = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+
 /** Opacidad del elemento en t: fundido de entrada y de salida (sobre el mapa). */
 const opacidadEn = (e: Elem, t: number, fin: number) => {
   if (t < e.desde || t > fin) return 0;
@@ -619,7 +685,13 @@ export const espacioEn = (p: Proyecto, t: number) => {
 export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): number => {
   const e = espacioEn(p, t);
   if (!e) return 0;
-  const op = opacidadEn(e, t, e.hasta ?? p.duracion);
+  // Empalme con el mapa (09-11): a escala de mapa la Tierra 8K y sus nubes se veían borrosas y lavadas frente al mapa
+  // hiperreal. Si el viaje empieza en 'mapa', el mapa nítido manda durante la parada y el fundido ocurre al despegar
+  // (primer 22 % del primer tramo, cuando la cámara apenas ha subido y las dos imágenes aún casan).
+  const tr0 = tramoEn(e, t - e.desde);
+  const despegue = e.viaje[0] !== 'mapa' ? 1 : tr0.a === 0 && tr0.b === 0 && t - e.desde < e.pausa + 1e-6 ? 0
+    : tr0.a === 0 && tr0.b === 1 ? suave01(tr0.s / 0.22) : 1;
+  const op = opacidadEn(e, t, e.hasta ?? p.duracion) * despegue;
   if (op <= 0) return 0;
   if (!texturas) void precargarEspacio();
   const idioma: Idioma = p.opciones?.idioma === 'en' ? 'en' : 'es';
@@ -642,10 +714,8 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   s.sol.position.set(...ef.sol);
   const local = t - e.desde;
   const kc = (id: IdCapa) => pesoCapa(e.capas, id, local);
-  s.matTierra.uniforms.kNubes.value = kc('nubes');
   s.matTierra.uniforms.kLuces.value = kc('luces');
   s.matTierra.uniforms.kDia.value = kc('diaNoche');
-  s.matAtm.uniforms.k.value = kc('atmosfera');
   s.luna.visible = kc('luna') > 0.01;
   s.matLuna.uniforms.brillo.value = kc('luna');
   s.matRegiones.uniforms.kRegiones.value = kc('capasOrbitales');
@@ -683,6 +753,12 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   // Las estrellas se apagan cerca del suelo (de día no se ven; la atmósfera llena el cuadro).
   const altura = lon(pose.pos) - RADIO_TIERRA;
   const visEstrellas = clamp01((altura - 2000) / 6000);
+  // Nubes según la altura: el mapa no las tiene y de cerca la textura de nubes se ve borrosa; aparecen al subir (4000–12 000 km), donde la
+  // textura ya es nítida; a medio fundir de cerca parecían niebla gris.
+  s.matTierra.uniforms.kNubes.value = kc('nubes') * suave01((altura - 4000) / 8000);
+  // Halo exterior: visto desde dentro o muy cerca lavaba el cuadro con un velo azul; la luz del aire sobre el suelo ya la
+  // pone Bruneton en la Tierra. Entra al subir (2500–9000 km).
+  s.matAtm.uniforms.k.value = kc('atmosfera') * suave01((altura - 2500) / 6500);
   s.matEstrellas.uniforms.escala.value *= 0.4 + 0.6 * visEstrellas;
   s.matEstrellas.uniforms.k.value = kc('estrellas');
   const tierraPx = (RADIO_TIERRA / Math.sqrt(Math.max(1, lon(pose.pos) ** 2 - RADIO_TIERRA ** 2))) * (H / 2 / TAN_V);
