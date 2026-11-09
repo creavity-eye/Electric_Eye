@@ -44,7 +44,7 @@ const VERT = /* glsl */ `
 
 const FRAG = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 sol; uniform vec3 centro;
-  uniform float radio; uniform float hNubes; uniform float hayTex;
+  uniform float radio; uniform float hNubes; uniform float hayTex; uniform mat3 giro;
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   #include <common>
   ${GLSL_ATMOSFERA}
@@ -54,7 +54,7 @@ const FRAG = /* glsl */ `
     // Marco local (polo en +Y): este y norte de la esfera de three.
     vec3 este = normalize(vec3(-arriba.z, 0.0, arriba.x) * -1.0 + vec3(0.0, 0.0, 1e-6));
     vec3 norte = normalize(cross(arriba, este));
-    mat3 m = mat3(modelMatrix);
+    mat3 m = giro;
     vec3 base = hayTex > 0.5 ? texture2D(mapa, vUv).rgb : vec3(0.03, 0.08, 0.16);
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
     vec3 nm = hayTex > 0.5 ? texture2D(relieve, vUv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
@@ -75,11 +75,11 @@ const FRAG = /* glsl */ `
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
     vec3 cieloN;
     vec3 solIrrN = GetSunAndSkyIrradiance(P, n, sol, cieloN);
-    vec3 suelo = base * (solIrr * (1.0 - 0.8 * nubeSol) + cieloIrr) * RECIPROCAL_PI;
+    vec3 suelo = base * (solIrr * (1.0 - 0.5 * nubeSol) + cieloIrr) * RECIPROCAL_PI;
     // Mar: reflejo del Sol (Blinn-Phong ancho + núcleo) con la luz que atraviesa el aire.
     vec3 H = normalize(sol + V);
     float nh = max(dot(n, H), 0.0);
-    suelo += solIrrN * (pow(nh, 400.0) * 3.0 + pow(nh, 40.0) * 0.18) * agua * (1.0 - nubes);
+    suelo += solIrrN * (pow(nh, 2500.0) * 1.2 + pow(nh, 220.0) * 0.03) * agua * (1.0 - nubes);
     vec3 nube = vec3(0.92) * (solIrrN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, nubes * 0.9);
     // Noche: luces de ciudad (Black Marble), cálidas, bajo las nubes; se apagan con el crepúsculo.
@@ -112,13 +112,16 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}}});
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}}});
   mat.uniforms.kAtm.value = SUELO_KM / radioKm;
+  // Exposición de cámara en órbita (suelo de día sin quemar: azul del mar y nubes blancas, como las fotos de la ISS).
+  mat.uniforms.exposicion.value = 3.2;
   const tierra = new THREE.Mesh(new THREE.SphereGeometry(radioKm, 256, 128), mat);
   const matL = new THREE.ShaderMaterial({
     vertexShader: 'varying vec3 vMundo; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vMundo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: FRAG_LIMBO, uniforms: comunes(), side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   matL.uniforms.kAtm.value = SUELO_KM / radioKm;
+  matL.uniforms.exposicion.value = 3.2;
   const limbo = new THREE.Mesh(new THREE.SphereGeometry((radioKm * TECHO_KM) / SUELO_KM, 192, 96), matL);
   tierra.add(limbo);
   const actualizar = (sol: THREE.Vector3) => {
@@ -127,6 +130,7 @@ export const crearTierraReal = (radioKm: number) => {
       m.uniforms.sol.value.copy(sol);
       m.uniforms.centro.value.setFromMatrixPosition(tierra.matrixWorld);
     }
+    mat.uniforms.giro.value.setFromMatrix4(new THREE.Matrix4().extractRotation(tierra.matrixWorld));
   };
   return {tierra, actualizar, conTexturas: Boolean(t)};
 };

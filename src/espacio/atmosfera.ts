@@ -112,5 +112,14 @@ export const GLSL_ATMOSFERA = /* glsl */ `
   ${runtime}
   uniform float hayAtm; uniform float kAtm; uniform float exposicion;
   // Tono: exponencial suave (sin quemar el limbo ni el brillo del mar), igual en la vista previa y en el render.
-  vec3 tonoAtm(vec3 L) { return 1.0 - exp(-L * exposicion); }
+  // Tono por luminancia (conserva el matiz: sin limbos rosas ni brillos naranjas al saturar) con un hombro que
+  // blanquea un poco lo muy brillante, como una cámara.
+  vec3 tonoAtm(vec3 L) {
+    // Balance de blancos de luz de día: la luz directa del Sol fuera del aire queda neutra (cámara en «sol»).
+    vec3 x = L * exposicion * vec3(0.90, 1.02, 1.06);
+    float Y = max(dot(x, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+    float Yt = 1.0 - exp(-Y);
+    vec3 c = x * (Yt / Y);
+    return mix(c, vec3(Yt), smoothstep(0.75, 1.0, Yt) * 0.6);
+  }
 `;

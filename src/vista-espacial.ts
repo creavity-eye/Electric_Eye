@@ -280,7 +280,7 @@ const montar = () => {
   // órbita no hay cielo que rellene) y el albedo de la Tierra desde abajo. Reflejos: un entorno de espacio negro con
   // la Tierra azul abajo y el Sol (acero de Starship, paneles y mantas de la ISS).
   R!.shadowMap.enabled = true;
-  R!.shadowMap.type = THREE.PCFSoftShadowMap;
+  R!.shadowMap.type = THREE.PCFShadowMap;
   escenaM.add(new THREE.AmbientLight('#1A2233', 0.12));
   const luz = new THREE.DirectionalLight('#FFF8EE', 4.2);
   luz.position.copy(SOL).multiplyScalar(500);
