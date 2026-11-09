@@ -69,3 +69,13 @@ Cada rama lleva capturas antes y después (16:9 y 9:16, ES y EN) revisadas con c
 - Licencia de HydroRIVERS.
 - Tamaño real de GLO-90.
 - Los procesos de Caspian Report, Vox, Bloomberg y Reuters son inferencia visual. Solo Johnny Harris y RealLifeLore tienen fuente: After Effects + GEOlayers.
+
+## Hecho · rama `mapa-hiperreal-luz` (paso 1)
+
+- Opción `opciones.acabado: 'hiperreal'` del atlas (por defecto, `'atlas'`, intacto). Selector «Acabado / Finish» en el editor.
+- Relieve (src/estilos.ts, `relieveHiperreal`): tinte hipsométrico suave (`color-relief`), oclusión tipo sky-view (8 luces
+  casi cenitales que solo oscurecen) y luz multidireccional cálida al sol / fría en sombra.
+- Etalonaje (src/overlay.ts, `etalonajeHiperreal`): perspectiva aérea según la inclinación, curva en S con separación de
+  tonos, viñeta, grano con semilla = fotograma. Lente más suave (franja nítida ancha; en 9:16, del 17 % al 86 %).
+- Cielo y bruma de MapLibre propios del acabado (se notan con relieve 3D).
+- Prueba: `scripts/prueba-hiperreal.mjs` (en la puerta, `--rapida`); capturas en `docs/img/hiperreal-luz/`.

@@ -9,8 +9,8 @@ import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
-// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 32;
+// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total; 32 → 33 el 09-11: +32, hiperreal.)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 33;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -122,6 +122,9 @@ const pasos = [
   // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
   ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
+  // Acabado «Hiperreal» (luz suiza, etalonaje, grano por fotograma, aire, lente suave 9:16): mismo fotograma = mismos
+  // píxeles (mismo mapa y mapa nuevo), grano distinto entre fotogramas, ≠ atlas, atlas por defecto intacto; Taiwán EN.
+  ['Acabado hiperreal: determinismo', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 32), '--rapida']],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).

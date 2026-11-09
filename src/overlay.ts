@@ -5,7 +5,7 @@ import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
-import {paletaDe} from './estilos';
+import {esHiperreal, paletaDe} from './estilos';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe, fuenteDeCapasEn} from './tematicas';
@@ -72,6 +72,20 @@ const LENTE_ATLAS: {sigma: number; paradas: Paradas}[] = [
   {sigma: 1, paradas: [[0, 1], [0.08, 1], [0.3, 0], [1, 0]]},
   {sigma: 1, paradas: [[0, 0], [0.62, 0], [0.92, 1], [1, 1]]},
 ];
+
+/**
+ * Lente del acabado hiperreal: la franja nítida ocupa casi todo el cuadro y solo el fondo lejano (arriba) y el borde de
+ * abajo se van, con un σ menor. En el atlas la V de CaspianReport desenfocaba casi medio reel (auditoría hiperreal,
+ * defecto 7) y parecía un fallo, no cine. En vertical, nítido del 17 % al 86 % del alto.
+ */
+const LENTE_HIPER_VERTICAL: {sigma: number; paradas: Paradas}[] = [
+  {sigma: 0.5, paradas: [[0, 0], [0.06, 0], [0.12, 1], [0.17, 1], [0.24, 0], [0.86, 0], [0.94, 1], [1, 1]]},
+  {sigma: 1, paradas: [[0, 1], [0.04, 1], [0.14, 0], [1, 0]]},
+];
+const LENTE_HIPER_APAISADO: {sigma: number; paradas: Paradas}[] = [
+  {sigma: 0.5, paradas: [[0, 0], [0.08, 0], [0.16, 1], [0.22, 1], [0.3, 0], [0.74, 0], [0.86, 1], [1, 1]]},
+  {sigma: 1, paradas: [[0, 1], [0.05, 1], [0.2, 0], [1, 0]]},
+];
 /**
  * σ de la lente del atlas en px de salida: con desenfoque 0,6 (el del estilo) da 1,62 px a 960 de ancho, lo medido
  * arriba en la referencia. La fórmula general d·h/110 daba el doble (2,9 px): arriba quedaba hecho papilla.
@@ -85,7 +99,7 @@ const sigmaAtlas = (d: number, h: number) => (d * h) / 200;
  * filo nítido arriba del todo.
  */
 const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: number, src: CanvasImageSource = ctx.canvas, serie = '',
-  foco = 0.5) => {
+  foco = 0.5, niveles = LENTE_ATLAS) => {
   const m = Math.ceil(3 * s);
   const W = w + 2 * m;
   const H = h + 2 * m;
@@ -102,7 +116,7 @@ const lenteAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, s: numb
   n.imageSmoothingEnabled = true;
   const tmp = lienzo(serie + 'capa', W, H);
   const t = tmp.getContext('2d')!;
-  for (const nivel of LENTE_ATLAS) {
+  for (const nivel of niveles) {
     t.save();
     t.globalCompositeOperation = 'copy';
     t.filter = `blur(${nivel.sigma * s}px)`;
@@ -154,7 +168,9 @@ const desplazarParadas = (paradas: Paradas, d: number): Paradas => {
  * donde cae la franja nítida; por defecto el centro óptico: 0,5, o 760/1920 en el reel) y `apertura` (multiplica el
  * desenfoque fuera de la franja; rack_focus). src/camara.ts las interpola entre tomas.
  */
-export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean; foco?: number; apertura?: number};
+export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean; foco?: number; apertura?: number;
+  /** Número de fotograma (t·fps): semilla del grano del acabado hiperreal. Sin él, 0. */
+  fotograma?: number};
 
 /** Desenfoque efectivo: el del estilo por la apertura del plano (un cambio de foco sin desenfoque en el estilo usa 0,6). */
 const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
@@ -190,8 +206,14 @@ const brumaCiudad = (ctx: CanvasRenderingContext2D, w: number, h: number, o: Opc
 };
 
 const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number, d: number, estilo?: EstiloId,
-  src: CanvasImageSource = ctx.canvas, serie = '', foco = fraccionCentroOptico(w, h)) => {
+  src: CanvasImageSource = ctx.canvas, serie = '', foco = fraccionCentroOptico(w, h), hiper = false) => {
   if (d <= 0) return;
+  if (estilo === 'atlas' && hiper) {
+    // σ más corto (en vertical, más aún) y franja nítida ancha: se ve el lugar entero, el desenfoque solo da escala.
+    lenteAtlas(ctx, w, h, sigmaAtlas(d, h) * (h > w ? 0.55 : 0.75), src, serie, foco,
+      h > w ? LENTE_HIPER_VERTICAL : LENTE_HIPER_APAISADO);
+    return;
+  }
   if (estilo === 'atlas') {
     lenteAtlas(ctx, w, h, sigmaAtlas(d, h), src, serie, foco);
     return;
@@ -216,6 +238,95 @@ const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number,
 };
 
 /**
+ * Etalonaje del acabado hiperreal, en una sola pasada por píxel sobre el mapa ya compuesto (debajo de rótulos y títulos,
+ * que quedan limpios). Todo depende solo del tamaño, la inclinación y el número de fotograma: determinista.
+ * 1. Perspectiva aérea: con la cámara inclinada lo lejano (arriba) se aclara, se desatura y se enfría hacia el aire.
+ * 2. Curva en S con separación de tonos (sombras algo frías, luces cálidas): negros firmes sin aplastar, más rango.
+ * 3. Viñeta suave y redonda, que solo baja la luz en las esquinas.
+ * 4. Grano de película: ruido de valor medio por píxel, semilla = fotograma, más fuerte en los medios tonos.
+ */
+const curvaHiper = (() => {
+  const s = (x: number, k: number) => { // curva S logística normalizada a [0, 1]
+    const f = (v: number) => 1 / (1 + Math.exp(-k * (v - 0.5)));
+    return (f(x) - f(0)) / (f(1) - f(0));
+  };
+  const t = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255;
+    const y = 0.8 * s(x ** 1.18, 7.5) + 0.2 * x ** 1.18; // medios algo más bajos: más densidad // contraste medio, sin quemar luces
+    const sombra = (1 - x) ** 2;
+    const luz = x * x;
+    t[0][i] = Math.round(255 * (y + 0.018 * luz - 0.012 * sombra));
+    t[1][i] = Math.round(255 * (y + 0.006 * luz - 0.002 * sombra));
+    t[2][i] = Math.round(255 * (y - 0.022 * luz + 0.02 * sombra));
+  }
+  return t;
+})();
+let vinetaHiper: {w: number; h: number; m: Float32Array} | null = null;
+const mascaraHiper = (w: number, h: number) => {
+  if (vinetaHiper && vinetaHiper.w === w && vinetaHiper.h === h) return vinetaHiper.m;
+  const m = new Float32Array(w * h);
+  const cx = w / 2;
+  const cy = h * 0.47;
+  const r = Math.hypot(w, h) / 2;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const d = Math.hypot(x - cx, y - cy) / r;
+      const q = Math.min(1, Math.max(0, (d - 0.55) / 0.5));
+      m[y * w + x] = 1 - 0.26 * q * q * (3 - 2 * q);
+    }
+  }
+  vinetaHiper = {w, h, m};
+  return m;
+};
+/** Ruido determinista por píxel y fotograma (hash entero, sin Math.random): [-1, 1]. */
+const ruidoPx = (x: number, y: number, f: number) => {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(f, 1103515245)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n ^= n >>> 16;
+  return ((n & 0xffff) / 32767.5) - 1;
+};
+export const etalonajeHiperreal = (ctx: CanvasRenderingContext2D, w: number, h: number, inclinacion: number, fotograma: number) => {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const [tr, tg, tb] = curvaHiper;
+  const vin = mascaraHiper(w, h);
+  const u = Math.min(w, h) / 1080;
+  const amp = 7.5 * Math.min(1.4, Math.max(0.7, u)); // grano en valores de 0–255
+  const aire = Math.min(1, Math.max(0, (inclinacion - 15) / 45)); // 0 en planta, 1 desde 60°
+  const f = Math.round(fotograma) | 0;
+  const [ar, ag, ab] = [214, 225, 234]; // aire limpio de tarde
+  for (let y = 0; y < h; y++) {
+    // Lejanía por fila: arriba del todo es el fondo del plano inclinado.
+    const lej = aire > 0 ? aire * Math.max(0, 1 - y / (h * 0.42)) ** 1.8 : 0;
+    const mezcla = 0.24 * lej;
+    const desat = 0.25 * lej;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      let r = d[i];
+      let g = d[i + 1];
+      let b = d[i + 2];
+      if (mezcla > 0) {
+        const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r += (l - r) * desat; g += (l - g) * desat; b += (l - b) * desat;
+        r += (ar - r) * mezcla; g += (ag - g) * mezcla; b += (ab - b) * mezcla;
+      }
+      { // un toque de saturación (×1,07) antes de la curva: el mar y los países ganan cuerpo
+        const l0 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = l0 + (r - l0) * 1.07; g = l0 + (g - l0) * 1.07; b = l0 + (b - l0) * 1.07;
+        r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
+      }
+      const v = vin[y * w + x];
+      r = tr[r | 0] * v; g = tg[g | 0] * v; b = tb[b | 0] * v;
+      const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      const n = ruidoPx(x, y, f) * amp * (0.45 + 2.2 * l * (1 - l));
+      d[i] = r + n; d[i + 1] = g + n; d[i + 2] = b + n;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+/**
  * Dibuja el mapa con la óptica del proyecto: etalonaje (saturación y contraste más bajos,
  * negros levantados en tono cálido) y desenfoque de profundidad arriba y, más suave, abajo.
  * La vista previa usa la misma profundidad de campo (pintarDesenfoquePrevia) y el etalonaje en CSS (aplicarOpticaPrevia).
@@ -232,9 +343,11 @@ export const componerMapa = (
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
   ctx.drawImage(fuente, 0, 0, w, h);
   ctx.restore();
+  const hiper = esHiperreal(estilo, o);
   profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
-    vista?.foco ?? fraccionCentroOptico(w, h));
+    vista?.foco ?? fraccionCentroOptico(w, h), hiper);
   brumaCiudad(ctx, w, h, o, vista, estilo);
+  if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -255,7 +368,8 @@ export const componerMapa = (
  */
 export const aplicarOpticaPrevia = (marco: HTMLElement, o: OpcionesEstilo) => {
   const e = o.etalonaje ?? 0;
-  const filtro = [e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : '', filtroArchivo(o)].filter(Boolean).join(' ');
+  const filtro = [e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : '', filtroArchivo(o),
+    o.acabado === 'hiperreal' ? 'contrast(1.1) saturate(1.06)' : ''].filter(Boolean).join(' ');
   marco.style.setProperty('--mm-filtro', filtro || 'none');
   marco.style.setProperty('--mm-lift', String(0.8 * e));
   marco.style.setProperty('--mm-calido', String(0.35 * e));
@@ -286,7 +400,7 @@ export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanva
   }
   const ctx = dof.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
-  profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-', vista?.foco ?? fraccionCentroOptico(w, h));
+  profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-', vista?.foco ?? fraccionCentroOptico(w, h), esHiperreal(estilo, o));
   brumaCiudad(ctx, w, h, o, vista, estilo);
 };
 
