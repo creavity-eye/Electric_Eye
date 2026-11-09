@@ -91,6 +91,10 @@ export type ObjetivoAcople = {
   /** Concepto (marca visible) o estación real con su fuente. */
   concepto: boolean;
   fuente?: {es: string; en: string};
+  /** Puerto real en el que se acopla (estaciones reales), con su nombre. */
+  puerto?: {id: string; es: string; en: string};
+  /** Corredor de llegada real (R-bar / V-bar) y cierre final (m/s), para los rótulos. */
+  aproximacion?: {eje: {es: string; en: string}; cierre: number};
 };
 
 /** Starship (nave): 52,1 m de alto y 9 m de diámetro (la misma pieza del catálogo, src/modelos-nuevos.ts). */
@@ -162,4 +166,5 @@ export const ROTULOS = {
   distancia: {es: 'Distancia', en: 'Distance'},
   cierre: {es: 'Cierre', en: 'Closing'},
   esfera: {es: 'Esfera de exclusión: 200 m', en: 'Keep-out sphere: 200 m'},
+  puerto: {es: 'Puerto', en: 'Port'},
 };
