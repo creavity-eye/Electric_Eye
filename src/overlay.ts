@@ -269,10 +269,9 @@ const mascaraHiper = (w: number, h: number) => {
   const m = new Float32Array(w * h);
   const cx = w / 2;
   const cy = h * 0.47;
-  const r = Math.hypot(w, h) / 2;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const d = Math.hypot(x - cx, y - cy) / r;
+      const d = Math.hypot((x - cx) / (w / 2), (y - cy) / (h / 2)) * 0.7071;
       const q = Math.min(1, Math.max(0, (d - 0.55) / 0.5));
       m[y * w + x] = 1 - 0.26 * q * q * (3 - 2 * q);
     }
@@ -328,7 +327,7 @@ void main() {
   float l0 = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = clamp(vec3(l0) + (c - vec3(l0)) * (1.08 - 0.5 * sat), 0.0, 255.0);
   vec2 ctr = vec2(tam.x * 0.5, tam.y * 0.47);
-  float d = length(px - ctr) / (length(tam) * 0.5);
+  float d = length((px - ctr) / (tam * 0.5)) * 0.7071; // elíptica: igual en las cuatro esquinas, en 16:9 y 9:16
   float q = clamp((d - 0.55) / 0.5, 0.0, 1.0);
   float v = 1.0 - 0.26 * q * q * (3.0 - 2.0 * q);
   vec3 i = floor(c);
@@ -727,7 +726,11 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 
   const atlas = p.estilo === 'atlas';
   // Viñeta
-  if (p.opciones.vineta > 0 && atlas) {
+  // Hiperreal: la viñeta va en el etalonaje (elíptica y uniforme); la máscara parda del atlas encima hacía manchas.
+  const hiperVineta = esHiperreal(p.estilo, p.opciones);
+  if (hiperVineta) {
+    // nada
+  } else if (p.opciones.vineta > 0 && atlas) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, p.opciones.vineta / 0.45); // la máscara está calibrada para vineta 0,45
     ctx.imageSmoothingEnabled = true;
@@ -1340,6 +1343,8 @@ const pintarMuestra = (ctx: CanvasRenderingContext2D, f: FilaLeyenda, x: number,
  * del lado corto) y la línea de fuente SIEMPRE abajo a la derecha, cursiva blanca con una sombra mínima (caja 724–944 ×
  * 501–516: «P» de 11 px de alto a 540, margen derecho 16 px). Abajo a la izquierda nunca va texto.
  */
+/** Caja [x, y, ancho, alto] de la placa de créditos del último fotograma hiperreal (scripts/prueba-hiperreal.mjs). */
+export let placaCreditos: [number, number, number, number] | null = null;
 const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, p: Proyecto,
   logo: HTMLImageElement | undefined, baseLogo: number, baseFuente: number, opts: ApoyoOverlay = {}) => {
   if (logo && p.marca) {
@@ -1350,6 +1355,7 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
     ctx.drawImage(logo, 44 * u, baseLogo - alto, ancho, alto);
     ctx.restore();
   }
+  placaCreditos = null;
   // En vertical, fuera de la columna de botones de la derecha.
   const derecha = (h > w ? MARGEN_VERTICAL.derecha : 32) * u;
   if (p.fuente) {
@@ -1401,9 +1407,23 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
       oscuro = luminanciaMedia(ctx, w - derecha - ancho, baseFuente - alto + 4 * u, ancho, alto) > 0.7 ? '1' : '0';
       opts.memoria?.set('credito', oscuro);
     }
+    const placa = esHiperreal(p.estilo, p.opciones);
+    if (placa) {
+      // Hiperreal: los créditos van en una placa oscura semitransparente, por encima de todo (sobre islas o relieve
+      // nítido la línea suelta no se leía: «RUTAS… ENDEN» sobre Penghu).
+      const anchoP = Math.min(w, Math.max(...lineas.map((l) => ctx.measureText(l).width)));
+      const altoP = (lineas.length - 1) * interlinea + tam;
+      const caja: [number, number, number, number] = [w - derecha - anchoP - 12 * u, baseFuente - altoP - 8 * u, anchoP + 24 * u, altoP + 16 * u];
+      ctx.fillStyle = 'rgba(20,19,18,0.66)';
+      ctx.beginPath();
+      ctx.roundRect(...caja, 5 * u);
+      ctx.fill();
+      placaCreditos = caja;
+      oscuro = '0';
+    }
     const tinta = oscuro === '1';
     ctx.fillStyle = tinta ? '#2B231C' : '#FFFFFF';
-    ctx.globalAlpha = tinta ? 0.62 : 0.72;
+    ctx.globalAlpha = tinta ? 0.62 : placa ? 0.92 : 0.72;
     // Sombra de 1 px muy suave: sobre tierra clara la cursiva blanca se perdía (no se nota sobre el mar).
     ctx.shadowColor = tinta ? 'rgba(255,248,236,0.5)' : 'rgba(30,20,10,0.45)';
     ctx.shadowBlur = 3 * u;

@@ -5,7 +5,7 @@ import {medidasEnMapa} from './modelos3d';
 import {ULTIMO_ESPACIO} from './espacio/escena';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {ultimaMultitud} from './multitud';
-import {etalonajeCPU, etalonajeHiperreal} from './overlay';
+import {etalonajeCPU, etalonajeHiperreal, placaCreditos} from './overlay';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
 import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
@@ -45,6 +45,9 @@ window.eeFoto = async (p, anchoCss, t) => {
     r.readAsDataURL(b);
   });
 };
+
+/** Placa de créditos del último fotograma hiperreal (scripts/prueba-hiperreal.mjs). */
+(window as unknown as {eePlacaCreditos?: unknown}).eePlacaCreditos = () => placaCreditos;
 
 /** ms por fotograma del etalonaje hiperreal en un lienzo w×h (scripts/prueba-hiperreal.mjs mide 1080×1920). */
 (window as unknown as {eeMedirEtalonaje?: unknown}).eeMedirEtalonaje = (w: number, h: number, n = 10, cpu = false) => {
