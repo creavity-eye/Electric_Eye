@@ -25,11 +25,12 @@ const sufijo = capt?.includes('=') ? `-${capt.split('=')[1]}` : '';
 const todo = args.includes('--todo');
 
 // Sitios: centro de la toma, nombre esperado (ES / EN, Natural Earth) y estilo. Bogotá lleva la misión de Starship
-// (elemento lanzamiento, origen en el centro del catálogo) como la plantilla del usuario.
+// (elemento lanzamiento) como la plantilla del usuario; el origen es el punto de «Bogotá» que resuelve el conector
+// (Natural Earth, servidor/mcp.mjs resolverLugar), y la cámara mira al cohete.
 const SITIOS = [
-  {id: 'bogota', en: [-74.072, 4.61], es: 'Bogotá', ing: 'Bogotá', estilo: 'atlas', zoom: 12, inc: 48, mision: true},
+  {id: 'bogota', en: [-74.085, 4.598], es: 'Bogotá', ing: 'Bogotá', estilo: 'atlas', zoom: 12, inc: 48, mision: true},
   {id: 'madrid', en: [-3.7038, 40.4168], es: 'Madrid', ing: 'Madrid', estilo: 'realista', zoom: 12, inc: 45},
-  {id: 'medellin', en: [-75.577, 6.25], es: 'Medellín', ing: 'Medellin', estilo: 'documental', zoom: 12, inc: 45},
+  {id: 'medellin', en: [-75.577, 6.3], es: 'Medellín', ing: 'Medellin', estilo: 'documental', zoom: 12, inc: 45},
   {id: 'tokio', en: [139.7671, 35.6812], es: 'Tokio', ing: 'Tokyo', estilo: 'noche', zoom: 11.5, inc: 45},
 ];
 const FORMATOS = {'16x9': [1280, 720], '9x16': [720, 1280]};
@@ -53,7 +54,7 @@ let vite = null, nav = null;
 const fallos = [];
 try {
   const {createServer} = await import('vite');
-  vite = await createServer({root: RAIZ, configFile: join(RAIZ, 'vite.config.ts'), logLevel: 'error',
+  vite = await createServer({root: RAIZ, configFile: join(RAIZ, 'vite.config.ts'), logLevel: 'error', optimizeDeps: {esbuildOptions: {target: 'es2022'}},
     server: {host: '127.0.0.1', port: PUERTO, strictPort: true, hmr: false, watch: null}});
   await vite.listen();
   const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
@@ -80,7 +81,11 @@ try {
           const ciudades = q((id) => id.startsWith('ciudades-texto-')).map((f) => ({
             nombre: f.properties.nombre, en: f.properties.nombre_en,
             tapada: Number(m.getFeatureState({source: 'ne-ciudades', id: f.id})?.tapada ?? 0)}));
-          mapa = {capas: capas.filter((id) => /^(urbano|plano-|ciudades-texto)/.test(id)), urbanoCentro,
+          // El plano de OSM también nombra la ciudad (capa de lugares): en los estilos que no son atlas su rótulo gana el
+          // sitio al de Natural Earth y es el mismo nombre.
+          const osm = q((id) => id.startsWith('plano-') && m.getLayer(id)?.type === 'symbol')
+            .map((f) => [f.properties.name, f.properties['name:es'], f.properties['name:en'], f.properties['name:latin']]).flat().filter(Boolean);
+          mapa = {osm, capas: capas.filter((id) => /^(urbano|plano-|ciudades-texto)/.test(id)), urbanoCentro,
             plano: q((id) => id.startsWith('plano-')).length, ciudades};
         };
         const [f] = await window.eeFotos(p, p.ancho, [0.3], true);
@@ -97,7 +102,10 @@ try {
       ver((r.mapa?.urbanoCentro ?? 0) > 0, `mancha urbana bajo el centro (${r.mapa?.urbanoCentro ?? 0} rasgos)`);
       if (hayRed) ver((r.mapa?.plano ?? 0) > 50, `plano de OpenStreetMap pintado (${r.mapa?.plano ?? 0} rasgos)`);
       else console.log(`· ${etiqueta}: sin internet, no se mira el plano de OSM`);
-      ver(vivos.some((c) => c.nombre === s.es), `nombre «${nombre}» a la vista (${vivos.map((c) => c.nombre).join(', ') || 'ninguno'})`);
+      const sinTilde = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const enOsm = (r.mapa?.osm ?? []).some((n) => [s.es, s.ing].map(sinTilde).includes(sinTilde(n)));
+      ver(vivos.some((c) => c.nombre === s.es) || enOsm,
+        `nombre «${nombre}» a la vista (${vivos.map((c) => c.nombre).join(', ') || 'ninguno'}; apagadas: ${(r.mapa?.ciudades ?? []).filter((c) => c.tapada >= 0.5).map((c) => c.nombre).join(', ') || '-'}${enOsm ? '; en el plano de OSM' : ''})`);
       if (capt) {
         const ruta = join(RAIZ, 'docs/img/ciudades-siempre', `${s.id}-${f}-${idioma}${sufijo}.jpg`);
         writeFileSync(ruta, Buffer.from(r.url.split(',')[1], 'base64'));

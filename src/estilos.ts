@@ -1212,13 +1212,15 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   const trama = mezclarHex(c.tierra, tinta, oscuro ? 0.4 : 0.42);
   const filo = mezclarHex(c.tierra, tinta, 0.5);
   const z = ZOOM_MANCHA;
-  const op = (max: number): ExpressionSpecification => (conPlano
-    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 12, max * 0.45]
+  // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
+  // en un tono que marca dónde acaba la ciudad.
+  const op = (max: number, fin = 0.4): ExpressionSpecification => (conPlano
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 11.5, max * fin]
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [
     {id: 'urbano-relleno', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-color': relleno, 'fill-opacity': op(0.75), 'fill-antialias': true}},
-    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8)}},
-    {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7),
+    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8, 0)}},
+    {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7, 0.5),
       'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.4] as unknown as ExpressionSpecification}},
   ] as LayerSpecification[];
 };

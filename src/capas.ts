@@ -1812,7 +1812,9 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
     const clave = activo ? 'capitales' : '*';
     if (reg.clave !== clave) {
       reg.clave = clave;
-      map.setFilter(l.id, (activo ? ['all', reg.orig ?? true, ['==', ['get', 'capital'], 1]] : reg.orig) as FilterSpecification);
+      // A escala urbana, también la ciudad del sitio aunque no sea capital (Medellín a z12 no salía, 09-11).
+      map.setFilter(l.id, (activo ? ['all', reg.orig ?? true, ['any', ['==', ['get', 'capital'], 1], ['>=', ['zoom'], ZOOM_URBANO]]]
+        : reg.orig) as FilterSpecification);
     }
   }
 };
@@ -1956,6 +1958,13 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
       const caja: [number, number, number, number] = atlas
         ? [s.x - ci.nombre.length * tam * 0.55 - 6, s.y - 6, s.x + 6, s.y + tam * 1.6]
         : [s.x - 6, s.y - tam * 0.75, s.x + tam * 0.6 + ci.nombre.length * tam * 0.58 + 4, s.y + tam * 0.75];
+      // Fuera del atlas el nombre tiene anclas variables: si a la derecha no cabe, MapLibre lo pone a la izquierda (Madrid
+      // al borde derecho de un 9:16 se apagaba entero, 09-11).
+      if (!atlas && caja[2] > W) {
+        const ancho = caja[2] - caja[0] - 12;
+        caja[0] = s.x - 6 - ancho;
+        caja[2] = s.x + 6;
+      }
       // Nombre cortado por el borde del cuadro («Jartu…» al filo): no se pinta.
       if (caja[0] < 0 || caja[2] > W || caja[3] > H) {
         nuevas.add(ci.id);

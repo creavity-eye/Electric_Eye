@@ -412,7 +412,11 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   const iTrazo = i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length;
   capas.splice(iTrazo, 0, ...capasCiudadTrazado(p));
   // Rótulos: tras la última anotación (pines), antes de los rótulos del atlas.
+  // Y siempre debajo de los nombres de ciudad del mapa base: fuera del atlas iban antes que los pines y los barrios de OSM
+  // les ganaban el sitio (Medellín a z12 sin su nombre, 09-11). La ciudad se nombra; sus barrios, alrededor.
   const iRot = idx('mm-pins-punto');
-  capas.splice(iRot >= 0 ? iRot + 1 : capas.length, 0, ...capasCiudadRotulos(p));
+  const iCiudad = capas.findIndex((l) => l.id.startsWith('ciudades-texto-'));
+  const iPon = iRot >= 0 ? iRot + 1 : capas.length;
+  capas.splice(iCiudad >= 0 ? Math.min(iCiudad, iPon) : iPon, 0, ...capasCiudadRotulos(p));
   return capas;
 };
