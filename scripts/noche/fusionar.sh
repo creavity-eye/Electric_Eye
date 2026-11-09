@@ -21,6 +21,8 @@ git merge -q --no-edit "$rama" || {
 }
 # Nada de node_modules ni de enlaces fuera del repo en el índice.
 if git ls-files -s | awk '$1=="120000"{print $4}' | grep -q .; then deshacer "la fusión trae enlaces simbólicos versionados: $(git ls-files -s | awk '$1=="120000"{print $4}' | tr '\n' ' ')"; fi
+# Si la fusión cambió las dependencias, se instalan antes de la puerta (09-11: satellite.js faltaba y tsc fallaba).
+if ! git diff --quiet "$antes" HEAD -- package-lock.json; then npm ci --no-audit --no-fund >/dev/null || deshacer "npm ci falló"; fi
 node scripts/generar-catalogo3d.mjs >/dev/null
 node scripts/generar-tabla-catalogo3d.mjs >/dev/null
 node scripts/noche/verificar.mjs || deshacer "la puerta de calidad no dio TODO BIEN"
