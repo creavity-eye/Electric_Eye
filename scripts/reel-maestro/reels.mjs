@@ -68,6 +68,7 @@ export const montarReel = async (g) => {
   // `fuente` del guion: la línea entera, ya corta (≤ 2 líneas a 30 px); si no, la del escenario más las del guion.
   p.fuente = g.fuente ?? [base.fuente, ...r.fuentes.filter((f) => !String(base.fuente ?? '').includes(f))].filter(Boolean).join(' · ');
   delete p.id;
+  if (r.opciones) Object.assign(p, {estilo: r.estilo, opciones: {...p.opciones, ...r.opciones}});
   // Cámara: los planos de la plantilla con el motor de planos de cine.
   const ctx = {atlas: (p.estilo ?? 'atlas') === 'atlas', vertical: true, anchoRef: 540, ancho: p.ancho, alto: p.alto};
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), ctx, {inicio: 0});

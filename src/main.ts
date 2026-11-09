@@ -18,7 +18,7 @@ import {buscarPiezas, catalogo3d, piezaPorClave, type Pieza3d} from './catalogo3
 import {aplicarElementos, borrador, olvidarEstado, precargarGeometrias, precargarImagenes, puntoRotuloPais, registrarImagenes} from './capas';
 import {ATRIBUCION_CIUDAD, prepararCiudad3d} from './ciudad3d';
 import {capturarMiniaturaCiudad, iniciarGaleriaCiudades} from './galeria-ciudades';
-import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
+import {admitePlanoCiudad, ATRIBUCION, BANDOS, construirEstilo, escalaPuntos, fijarDetalleRelieve, NOMBRES_ACABADO, NOMBRES_ESTILO, paletaDe, PALETAS, PALETAS_ATLAS, TIPOGRAFIAS} from './estilos';
 import {capturarHoja, capturarPNG, datosEnMapa, diagnosticar, focoEnMapa, presenciaEnMapa, rotulosEnMapa, exportarVideo, planosAmplios} from './exportar';
 import {partirPlanosAmplios} from './planos-zoom';
 import {aplicarOpticaPrevia, cargarFuentes, fijarZonaSegura, pintarDesenfoquePrevia, pintarOverlay} from './overlay';
@@ -278,6 +278,7 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (id === 'noche-dramatica') a.push(ATRIBUCION.nocheDramatica, ATRIBUCION.terreno);
   if (id === 'coberturas') a.push(ATRIBUCION.coberturas, ATRIBUCION.terreno);
   if (id === 'grabado') a.push(ATRIBUCION.grabado);
+  if (id === 'hiperreal') a.push(ATRIBUCION.hiperreal, ATRIBUCION.gebco, ATRIBUCION.terreno);
   // Calles de OpenStreetMap (estilo calles, plano de ciudad 2D o ciudad 3D): una sola atribución aunque vayan juntos.
   if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
   else if (o.ciudad3d) a.push(ATRIBUCION_CIUDAD);
@@ -2079,6 +2080,22 @@ function renderOpciones() {
     });
     juego.append(sj);
     c.append(juego);
+    // Acabado: el atlas de siempre o el hiperreal (luz suiza, etalonaje, grano por fotograma, aire en planos inclinados).
+    const acab = el('label');
+    const sa = el('select');
+    for (const [k, v] of Object.entries(NOMBRES_ACABADO)) {
+      sa.append(el('option', {value: k, textContent: `${p.opciones.idioma === 'en' ? 'Finish' : 'Acabado'}: ${p.opciones.idioma === 'en' ? v.en : v.es}`,
+        selected: (o.acabado ?? 'atlas') === k}));
+    }
+    sa.addEventListener('change', () => {
+      o.acabado = sa.value as OpcionesEstilo['acabado'];
+      // Un solo Hiperreal: el acabado hiperreal es el estilo hiperreal (textura, agua viva y luz).
+      if (o.acabado === 'hiperreal') p.estilo = 'hiperreal';
+      confirmar();
+      recargarEstilo();
+    });
+    acab.append(sa);
+    c.append(acab);
   }
   // Letra de los rótulos de la pieza (textos y cartelas): un juego por tema.
   const letra = el('label');

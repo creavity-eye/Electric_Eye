@@ -9,8 +9,8 @@ import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
-// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total.)
-const PUERTO_BASE = 6000 + (process.pid % 1000) * 32;
+// puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total; 32 → 33 el 09-11: +32, hiperreal.)
+const PUERTO_BASE = 6000 + (process.pid % 1000) * 33;
 
 const raiz = resolve(process.argv[2] ?? '.');
 const pasos = [
@@ -52,6 +52,8 @@ const pasos = [
   // Capas del espacio (docs/ESPACIO.md): ISS por SGP4 contra astronomy-engine (< 0,05°) y en su píxel, anillos sin deriva,
   // Starlink completo, capas que cambian el cuadro y leyenda viva sin el otro idioma.
   ['Espacio por capas: satélites reales (CelesTrak + SGP4) y capas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-capas.mjs', String(PUERTO_BASE + 15600)]],
+  // Atmósfera de Bruneton del globo (docs/MAPA-HIPERREAL.md): tablas, determinismo por fotograma y capturas antes/después.
+  ['Globo: atmósfera de Bruneton y determinismo', 'node', ['scripts/prueba-espacio-atmosfera.mjs', String(PUERTO_BASE + 15800)]],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
@@ -87,6 +89,9 @@ const pasos = [
   ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
+  // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)
+  // si están los datos ($EE_DATOS_GRANDES/hiperreal) y nada de la textura en git ni en dist/.
+  ['Hiperreal: determinismo y textura real', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 16)]],
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
   // Regla 16 en los 6 estilos: el nombre de época (ÁFRICA bajo «ROMA EN SU APOGEO») y la ciudad tapados por un texto se apagan.
   ['Nombres tapados por textos: los 6 estilos', 'node', ['scripts/prueba-rotulos-estilos.mjs', String(PUERTO_BASE + 5)]],
@@ -133,6 +138,11 @@ const pasos = [
   // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
   ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
+  // Hiperreal es UN estilo (textura EOX + agua viva GEBCO + luz y etalonaje): además de la textura (arriba), pedido por
+  // chat/MCP/plantillas ES/EN, luz y grano por fotograma deterministas, y el agua viva (determinismo y rendimiento).
+  ['Hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
+  ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
+  ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).

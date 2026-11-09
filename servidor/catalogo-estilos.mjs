@@ -32,6 +32,8 @@ export const CATALOGO_ESTILOS = [
     dEs: 'bosques, cultivos, desiertos y hielo (ESA WorldCover)', dEn: 'forests, crops, deserts and ice (ESA WorldCover)', imagen: true},
   {id: 'grabado', es: 'Grabado (papel antiguo)', en: 'Engraving (old paper)',
     dEs: 'lámina antigua en sepia', dEn: 'antique sepia plate', imagen: true},
+  {id: 'hiperreal', es: 'Hiperreal', en: 'Hyperreal',
+    dEs: 'foto real de satélite graduada (Sentinel-2 2016), fondo marino GEBCO con agua viva y luz de cine', dEn: 'graded real satellite photo (Sentinel-2 2016), GEBCO seafloor with living water and cinematic light', imagen: true},
   {id: 'videojuego', es: 'Videojuego (estrategia)', en: 'Video game (strategy)',
     dEs: 'mapa de estrategia en tiempo real: relieve 3D exagerado, colores de juego, cámara a 52°',
     dEn: 'real-time strategy map: exaggerated 3D relief, game colours, 52° camera'},

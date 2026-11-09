@@ -1,0 +1,386 @@
+// Agua viva del estilo «Hiperreal» (docs/MAPA-HIPERREAL.md, paso 2): capa WebGL propia de MapLibre (CustomLayerInterface)
+// encima del mar coloreado por GEBCO (capa 'mar-profundidad', color-relief). Técnica de three.js Water2 /
+// webgl_water_flowmap: dos normal maps que se desplazan a lo largo de un flujo en dos fases que se funden; aquí sin reloj
+// interno: el tiempo es SIEMPRE el del vídeo (fotograma/fps) que fija fijarAgua(map, t), así el mismo fotograma da los
+// mismos píxeles en el editor, en la vista previa y en el render.
+//
+// - Profundidad: la misma tesela GEBCO que ya subió la capa 'mar-profundidad' (tile.demTexture): sin una segunda copia.
+// - Escala coherente con el zoom: el dibujo de las olas se ancla al mundo en dos octavas que se funden según el zoom
+//   (no «nada» al acercar la cámara) y su movimiento y relieve se apagan a escala continental: desde el espacio el mar es
+//   un espejo en calma, no un time-lapse.
+// - Luz: el sol del relieve (acimut 315°, del noroeste, como hillshade-illumination-direction) a 38° de altura; reflejo
+//   especular Blinn–Phong (brillo ancho + destellos) y Fresnel del cielo según el ángulo de la cámara.
+// - Espuma suave en la orilla (0–14 m de profundidad) y casi transparente sobre la plataforma continental: deja ver los
+//   bajos de la imagen de debajo.
+// Normal maps propios (procedurales, deterministas, sin texturas de terceros).
+import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
+
+export const ID_AGUA = 'agua-viva';
+export const FUENTE_GEBCO = 'gebco';
+
+/** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
+export const SOL = {acimut: 315, altura: 38};
+
+const VERT = (prelude: string, define: string) => `#version 300 es
+${prelude}
+${define}
+precision highp float;
+in vec2 a_pos;
+uniform vec2 u_dimension;
+uniform vec4 u_org;      // origen del dibujo de las dos octavas (fract, en unidades de dibujo)
+uniform vec2 u_esc;      // tamaño de la tesela en unidades de dibujo de cada octava
+out vec2 v_dem;
+out vec4 v_uv;
+void main() {
+  gl_Position = projectTile(a_pos, a_pos);
+  vec2 t = clamp(a_pos / 8192.0, 0.0, 1.0);
+  // Igual que la capa color-relief de MapLibre (mismo muestreo de la tesela con borde).
+  float scale = (u_dimension.x - 4.0) / u_dimension.x;
+  v_dem = t * scale + 2.0 / u_dimension;
+  v_uv = vec4(u_org.xy + t * u_esc.x, u_org.zw + t * u_esc.y);
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 v_dem;
+in vec4 v_uv;
+uniform sampler2D u_image;
+uniform sampler2D u_n0;
+uniform sampler2D u_n1;
+uniform vec4 u_unpack;
+uniform vec2 u_dimension;
+uniform float u_t;
+uniform float u_mezcla;    // peso de la octava gruesa (0 = fina)
+uniform float u_vida;      // 0 a escala continental … 1 de cerca
+uniform vec3 u_sol;
+uniform vec3 u_cam;        // hacia la cámara, en el marco Mercator (x este, y sur, z arriba)
+uniform vec3 u_der;
+uniform vec3 u_arr;
+uniform vec2 u_tanfov;
+uniform vec2 u_res;
+uniform float u_opacidad;
+uniform float u_zoom;
+out vec4 fragColor;
+
+float alto(vec2 c) {
+  vec4 d = texture(u_image, c) * 255.0;
+  d.a = -1.0;
+  return dot(d, u_unpack);
+}
+
+// Water2: dos fases del mismo flujo que se funden (sin saltos al reiniciar el ciclo).
+vec3 olas(vec2 uv, float ciclo, vec2 flujo) {
+  float f0 = fract(u_t / ciclo);
+  float f1 = fract(u_t / ciclo + 0.5);
+  float w = abs(0.5 - f0) / 0.5;
+  vec3 a = texture(u_n0, uv + flujo * f0).xyz * 2.0 - 1.0;
+  vec3 b = texture(u_n0, uv + flujo * f1).xyz * 2.0 - 1.0;
+  vec3 c = texture(u_n1, uv * 1.7 + vec2(0.31, 0.17) - flujo.yx * 0.6 * f0).xyz * 2.0 - 1.0;
+  vec3 d = texture(u_n1, uv * 1.7 + vec2(0.31, 0.17) - flujo.yx * 0.6 * f1).xyz * 2.0 - 1.0;
+  return mix(a, b, w) + 0.6 * mix(c, d, w);
+}
+
+void main() {
+  float h = alto(v_dem);
+  float mar = smoothstep(0.6, -1.6, h);
+  if (mar <= 0.0) discard;
+  float prof = max(-h, 0.0);
+
+  // Dos octavas ancladas al mundo, fundidas según el zoom.
+  vec2 flujo = vec2(0.10, -0.06) * (0.12 + 0.88 * u_vida);
+  float ciclo = mix(10.0, 6.0, u_vida);
+  vec3 nf = olas(v_uv.xy, ciclo, flujo);
+  vec3 ng = olas(v_uv.zw, ciclo, flujo);
+  vec3 nn = mix(nf, ng, u_mezcla);
+  // Aguas someras: oleaje más corto y algo más marcado; mar abierto: más largo y suave.
+  float fuerza = mix(0.08, 0.34, u_vida) * mix(1.15, 1.0, smoothstep(5.0, 60.0, prof));
+  vec3 N = normalize(vec3(nn.xy * fuerza, 1.0));
+
+  // Dirección a la cámara en este píxel (cámara de perspectiva de MapLibre).
+  vec2 ndc = gl_FragCoord.xy / u_res * 2.0 - 1.0;
+  vec3 rayo = normalize(-u_cam + u_der * ndc.x * u_tanfov.x + u_arr * ndc.y * u_tanfov.y);
+  vec3 V = -rayo;
+  vec3 L = u_sol;
+  vec3 H = normalize(L + V);
+  float nh = max(dot(N, H), 0.0);
+  float nv = max(dot(N, V), 0.0);
+
+  // Reflejo del sol: lóbulo ancho (brillo del mar) + destellos finos (solo cuando las olas se ven).
+  vec3 colSol = vec3(1.0, 0.95, 0.84);
+  float esp = 0.09 * pow(nh, 80.0) + (0.22 * u_vida + 0.04) * pow(nh, 900.0);
+  // Fresnel (Schlick, agua n = 1,33) con el cielo de la bruma de mapa.
+  float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
+  vec3 cielo = vec3(0.70, 0.80, 0.88);
+  // Relieve de las olas: la cara a la sombra del sol, un pelo más oscura (refuerza la dirección de la luz).
+  float sombra = clamp(0.5 - 0.5 * dot(N.xy, L.xy) * 3.0, 0.0, 1.0) * 0.10 * (0.25 + 0.75 * u_vida);
+
+  // Espuma de orilla: banda somera con el dibujo de las olas (no una línea), solo de cerca.
+  float espumaZ = smoothstep(4.5, 7.5, u_zoom);
+  float banda = 1.0 - smoothstep(1.5, 8.0, prof);
+  float dibujo = smoothstep(0.15, 0.85, 0.5 + 0.5 * (nf.x * 0.7 + nf.y * 0.5));
+  float espuma = banda * banda * (0.35 + 0.65 * dibujo) * espumaZ * 0.35;
+
+  // Transparencia sobre la plataforma: menos capa de luz donde el agua es somera (deja ver el fondo de debajo).
+  float cubre = mix(0.55, 1.0, smoothstep(20.0, 200.0, prof));
+  vec3 suma = colSol * esp + cielo * F * 0.55 * cubre + vec3(0.93, 0.96, 0.97) * espuma;
+  float a = clamp(sombra * cubre + F * 0.45 * cubre + espuma, 0.0, 1.0);
+  fragColor = vec4(suma, a) * mar * u_opacidad;
+}`;
+
+/** Normal map tileable de 256² a partir de una suma de ondas con vectores enteros (se repite sin costuras). Determinista. */
+const normalMap = (semilla: number, ondas: number, kMax: number): Uint8Array => {
+  const T = 256;
+  let s = semilla >>> 0;
+  const azar = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const lista: [number, number, number, number][] = [];
+  for (let i = 0; i < ondas; i++) {
+    // Direcciones en torno al viento dominante (del noroeste), con dispersión: mar de viento, no rejilla.
+    const ang = -0.6 + (azar() - 0.5) * 2.2;
+    const k = 2 + Math.floor(Math.pow(azar(), 1.6) * kMax);
+    const kx = Math.round(Math.cos(ang) * k), ky = Math.round(Math.sin(ang) * k);
+    if (!kx && !ky) continue;
+    const amp = 1 / Math.pow(Math.hypot(kx, ky), 1.35);
+    lista.push([kx, ky, amp, azar() * Math.PI * 2]);
+  }
+  const dx = new Float32Array(T * T), dy = new Float32Array(T * T);
+  let max = 1e-6;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    let gx = 0, gy = 0;
+    for (const [kx, ky, a, f] of lista) {
+      const fase = (2 * Math.PI * (kx * x + ky * y)) / T + f;
+      // Cresta algo picuda (onda trocoidal aproximada): derivada de a·(sin + 0,25·sin 2θ).
+      const d = a * (Math.cos(fase) + 0.5 * Math.cos(2 * fase));
+      gx += d * kx;
+      gy += d * ky;
+    }
+    const i = y * T + x;
+    dx[i] = gx;
+    dy[i] = gy;
+    max = Math.max(max, Math.abs(gx), Math.abs(gy));
+  }
+  const px = new Uint8Array(T * T * 4);
+  for (let i = 0; i < T * T; i++) {
+    const nx = -dx[i] / max, ny = -dy[i] / max;
+    const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, nx * nx + ny * ny)));
+    px[i * 4] = Math.round((nx * 0.5 + 0.5) * 255);
+    px[i * 4 + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+    px[i * 4 + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+    px[i * 4 + 3] = 255;
+  }
+  return px;
+};
+
+/** Malla de tesela 0..8192 de 32×32 celdas (se curva bien en el globo). */
+const malla = () => {
+  const n = 32, v: number[] = [], i: number[] = [];
+  for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) v.push((x / n) * 8192, (y / n) * 8192);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const a = y * (n + 1) + x, b = a + 1, c = a + n + 1, d = c + 1;
+    i.push(a, c, b, b, c, d);
+  }
+  return {v: new Int16Array(v), i: new Uint16Array(i)};
+};
+
+type TeselaDem = {dem?: {stride: number; getUnpackVector(): number[]; data?: unknown}; demTexture?: {texture: WebGLTexture} | null};
+type GestorTeselas = {getVisibleCoordinates(): Array<{wrap: number; overscaledZ: number; canonical: {x: number; y: number; z: number}}>;
+  getTile(c: unknown): TeselaDem | undefined};
+
+/** Tamaño de pantalla (px CSS) de una repetición del dibujo de las olas. */
+const PX_DIBUJO = 300;
+
+export class CapaAgua implements CustomLayerInterface {
+  id = ID_AGUA;
+  type = 'custom' as const;
+  renderingMode = '2d' as const;
+  /** Tiempo del vídeo (s): solo cambia con fijarAgua. */
+  t = 0;
+  opacidad = 1;
+  private map?: MapLibre;
+  private progs = new Map<string, {p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>}>();
+  private vbo?: WebGLBuffer;
+  private ibo?: WebGLBuffer;
+  private nInd = 0;
+  private tex: WebGLTexture[] = [];
+
+  onAdd(map: MapLibre, gl: WebGL2RenderingContext) {
+    this.map = map;
+    const m = malla();
+    this.nInd = m.i.length;
+    this.vbo = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
+    this.ibo = gl.createBuffer()!;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW);
+    // Dos normal maps distintos (como Water_1_M_Normal y Water_2_M_Normal de three.js), con mipmaps: a zoom bajo se
+    // promedian a plano en vez de centellear.
+    for (const [semilla, ondas, kMax] of [[20251108, 48, 22], [77031, 40, 34]] as const) {
+      const t = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, normalMap(semilla, ondas, kMax));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      this.tex.push(t);
+    }
+  }
+
+  onRemove(_map: MapLibre, gl: WebGL2RenderingContext) {
+    for (const {p} of this.progs.values()) gl.deleteProgram(p);
+    this.progs.clear();
+    if (this.vbo) gl.deleteBuffer(this.vbo);
+    if (this.ibo) gl.deleteBuffer(this.ibo);
+    for (const t of this.tex) gl.deleteTexture(t);
+    this.tex = [];
+  }
+
+  private programa(gl: WebGL2RenderingContext, sd: CustomRenderMethodInput['shaderData']) {
+    const ya = this.progs.get(sd.variantName);
+    if (ya) return ya;
+    const sh = (tipo: number, src: string) => {
+      const s = gl.createShader(tipo)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`agua-viva: ${gl.getShaderInfoLog(s)}`);
+      return s;
+    };
+    const p = gl.createProgram()!;
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT(sd.vertexShaderPrelude, sd.define)));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.bindAttribLocation(p, 0, 'a_pos');
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`agua-viva: ${gl.getProgramInfoLog(p)}`);
+    const u: Record<string, WebGLUniformLocation | null> = {};
+    for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
+      'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_n0', 'u_n1',
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom']) {
+      u[n] = gl.getUniformLocation(p, n);
+    }
+    const r = {p, u};
+    this.progs.set(sd.variantName, r);
+    return r;
+  }
+
+  render(gl: WebGL2RenderingContext, o: CustomRenderMethodInput) {
+    const map = this.map;
+    const gestor = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_GEBCO];
+    if (!map || !gestor || this.opacidad <= 0) return;
+    const coords = gestor.getVisibleCoordinates().slice().sort((a, b) => a.overscaledZ - b.overscaledZ);
+    if (!coords.length) return;
+    const {p, u} = this.programa(gl, o.shaderData);
+    gl.useProgram(p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.STENCIL_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    const zoom = map.getZoom();
+    const vida = Math.min(1, Math.max(0, (zoom - 2.5) / 5));
+    // Octavas del dibujo en unidades Mercator (0..1 = el mundo): PX_DIBUJO px de pantalla a este zoom, entre dos potencias de 2.
+    const k = Math.log2(PX_DIBUJO / (512 * 2 ** zoom));
+    const k0 = Math.floor(k), mezcla = k - k0;
+    const s0 = 2 ** k0, s1 = 2 ** (k0 + 1);
+    // Cámara: hacia el ojo, derecha y arriba de la pantalla en el marco Mercator (x este, y sur, z arriba).
+    const b = (map.getBearing() * Math.PI) / 180, pt = (map.getPitch() * Math.PI) / 180;
+    const cam = [-Math.sin(b) * Math.sin(pt), Math.cos(b) * Math.sin(pt), Math.cos(pt)];
+    const der = [Math.cos(b), Math.sin(b), 0];
+    // arriba = der × (−cam)… escrito a mano: perpendicular a los dos, con z positiva.
+    const f = [-cam[0], -cam[1], -cam[2]];
+    const arr = [der[1] * f[2] - der[2] * f[1], der[2] * f[0] - der[0] * f[2], der[0] * f[1] - der[1] * f[0]];
+    const ar = arr[2] < 0 ? arr.map((x) => -x) : arr;
+    const can = gl.canvas as HTMLCanvasElement;
+    const tanY = Math.tan(o.fov / 2), tanX = tanY * (can.width / Math.max(1, can.height));
+    const az = (SOL.acimut * Math.PI) / 180, al = (SOL.altura * Math.PI) / 180;
+    // Acimut desde el norte en el sentido de las agujas; en Mercator el norte es −y.
+    const sol = [Math.sin(az) * Math.cos(al), -Math.cos(az) * Math.cos(al), Math.sin(al)];
+
+    gl.uniform1f(u.u_t, this.t);
+    gl.uniform1f(u.u_mezcla, mezcla);
+    gl.uniform1f(u.u_vida, vida);
+    gl.uniform3fv(u.u_sol, sol);
+    gl.uniform3fv(u.u_cam, cam);
+    gl.uniform3fv(u.u_der, der);
+    gl.uniform3fv(u.u_arr, ar);
+    gl.uniform2f(u.u_tanfov, tanX, tanY);
+    gl.uniform2f(u.u_res, can.width, can.height);
+    gl.uniform1f(u.u_opacidad, this.opacidad);
+    gl.uniform1f(u.u_zoom, zoom);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex[0]);
+    gl.uniform1i(u.u_n0, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex[1]);
+    gl.uniform1i(u.u_n1, 2);
+    gl.uniform1i(u.u_image, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo!);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.SHORT, false, 4, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo!);
+
+    let unpack: number[] | null = null;
+    for (const c of coords) {
+      const tile = gestor.getTile(c);
+      const tex = tile?.demTexture?.texture;
+      if (!tile?.dem || !tex) continue;
+      if (!unpack) {
+        unpack = tile.dem.getUnpackVector();
+        gl.uniform4fv(u.u_unpack, unpack);
+      }
+      const {x, y, z} = c.canonical;
+      const n = 2 ** z;
+      // Origen del dibujo en doble precisión (fract): sin pérdida de detalle a zoom alto.
+      const ox = (x / n + c.wrap), oy = y / n;
+      const fr = (v: number) => v - Math.floor(v);
+      gl.uniform4f(u.u_org, fr(ox / s0), fr(oy / s0), fr(ox / s1), fr(oy / s1));
+      gl.uniform2f(u.u_esc, 1 / n / s0, 1 / n / s1);
+      gl.uniform2f(u.u_dimension, tile.dem.stride, tile.dem.stride);
+      const pd = o.getProjectionData({tileID: {wrap: c.wrap, canonical: {x, y, z}}, applyGlobeMatrix: true}) as unknown as {
+        mainMatrix: Float32Array; tileMercatorCoords: number[]; clippingPlane: number[]; projectionTransition: number; fallbackMatrix: Float32Array};
+      gl.uniformMatrix4fv(u.u_projection_matrix, false, pd.mainMatrix);
+      gl.uniform4f(u.u_projection_tile_mercator_coords, ...(pd.tileMercatorCoords as [number, number, number, number]));
+      gl.uniform4f(u.u_projection_clipping_plane, ...(pd.clippingPlane as [number, number, number, number]));
+      gl.uniform1f(u.u_projection_transition, pd.projectionTransition);
+      gl.uniformMatrix4fv(u.u_projection_fallback_matrix, false, pd.fallbackMatrix);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      // Filtro lineal: Terrarium con B = 0 es lineal en R y G, así que interpolar los bytes es interpolar la altura.
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.drawElements(gl.TRIANGLES, this.nInd, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.disableVertexAttribArray(0);
+  }
+}
+
+const capas = new WeakMap<MapLibre, CapaAgua>();
+
+/**
+ * Pone (o quita) el agua viva y le da el tiempo del vídeo. Se llama en cada pasada de capas (src/capas.ts) con el t del
+ * fotograma: el agua no avanza sola. `antes`: id de la capa por debajo de la cual va (la primera de anotación).
+ */
+export const fijarAgua = (map: MapLibre, activa: boolean, t: number) => {
+  const hay = !!map.getLayer(ID_AGUA);
+  if (!activa || !map.getSource(FUENTE_GEBCO) || !map.getLayer('mar-profundidad')) {
+    if (hay) map.removeLayer(ID_AGUA);
+    return;
+  }
+  let capa = capas.get(map);
+  if (!capa) {
+    capa = new CapaAgua();
+    capas.set(map, capa);
+  }
+  if (!hay) {
+    // Justo encima del relieve del fondo marino (o del color del mar si no hay relieve).
+    const orden = map.getStyle().layers.map((l) => l.id);
+    const i = orden.indexOf(map.getLayer('mar-relieve') ? 'mar-relieve' : 'mar-profundidad');
+    map.addLayer(capa, orden[i + 1]);
+  }
+  if (capa.t !== t) {
+    capa.t = t;
+    map.triggerRepaint();
+  }
+};

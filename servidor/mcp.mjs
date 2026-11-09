@@ -1115,7 +1115,7 @@ servidor.registerTool('nuevo_proyecto', {
   const [ancho, alto] = FORMATOS[formato];
   // Línea de fuente corta, como la de la referencia; la lista completa de fuentes del relieve va en la descripción.
   const p = {version: 1, nombre, ancho, alto, fps, duracion, estilo,
-    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
+    fuente: fuente ?? `Natural Earth · AWS Terrain Tiles${estilo === 'calles' ? ` · ${CREDITO_OSM}` : ''}${estilo === 'tierra' ? ' · NASA Blue Marble' : estilo === 'hiperreal' ? ' · NASA Blue Marble · GEBCO_2025 Grid' : estilo === 'noche-dramatica' ? ' · NASA Black Marble' : estilo === 'coberturas' ? ' · ESA WorldCover 2021' : ''}`,
     camara: [], elementos: [], ...(idioma ? {opciones: {idioma}} : {})};
   const r = await cargar(p);
   // Las opciones del estilo las pone el editor al cargarlo (OPCIONES_DE_ESTILO); se piden de vuelta.
@@ -1135,13 +1135,16 @@ servidor.registerTool('configurar_estilo', {
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
     'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
     'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
-    'líneas de agua). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
+    'líneas de agua), hiperreal (foto real de satélite Sentinel-2 2016 de EOX graduada con una LUT propia, fondo marino de ' +
+    'GEBCO_2025 en degradado continuo con relieve submarino y agua viva con reflejo del sol y espuma de costa, determinista por ' +
+    'fotograma; para entrar en escena y dar lugar y escala). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
     'cielo de día, cámara a 52° y piezas 3D con sol cálido, contraluz fuerte y tonos ACES).',
   inputSchema: {
     estilo: z.enum(IDS_ESTILO).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
-      'con la misma estructura. Úsala para que cada pieza tenga color propio.'),
+      'con la misma estructura. Úsala para que cada pieza tenga color propio. El aspecto de cine es el estilo «hiperreal» ' +
+      '(no un acabado del atlas): acabado "hiperreal" con estilo atlas se convierte en el estilo hiperreal.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
     tipografia: z.enum(['clasica', 'editorial', 'moderna', 'tecnologia']).optional().describe('Letra de los textos y ' +
       'cartelas de la pieza: "clasica" (Times del atlas: historia, guerras, Guerra Fría), "editorial" (serifa de revista: ' +
@@ -1677,15 +1680,17 @@ servidor.registerTool('plantilla_reel', {
     'rumbo, factor, direccion, foco_inicio, foco_final)}. Los planos de un bloque se reparten entre sus pasos. aplicar: true ' +
     'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 30–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
-  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false)},
-}, async ({pasos, duracion, aplicar}) => {
-  const r = plantillaReel({pasos, duracion});
+  inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false),
+    acabado: z.enum(['atlas', 'hiperreal']).optional().describe('"hiperreal" (hyperreal): el reel sale en el estilo Hiperreal (textura real, agua viva y luz de cine).')},
+}, async ({pasos, duracion, aplicar, acabado}) => {
+  const r = plantillaReel({pasos, duracion, acabado});
   if (!aplicar) {
     return texto({guion: r.guion, planos: r.planos, elementos: r.elementos, ...(r.avisos.length ? {avisos: r.avisos} : {}),
       ...(r.revision.length ? {revision: r.revision} : {}), siguiente: 'planos_de_camara({planos}) y anadir_elementos({elementos}), ' +
         'o repite con aplicar: true.'});
   }
   const p = await proyectoActual();
+  if (r.opciones) Object.assign(p, {estilo: r.estilo, opciones: {...p.opciones, ...r.opciones}});
   const m = montarPlanos(r.planos.map(({n: _n, bloque: _b, ...x}) => x), contextoCamara(p), {inicio: 0});
   p.camara = tomasDeEstilo(p, m.kfs).map((k) => ({id: randomUUID().slice(0, 8), ...k})).sort((a, b) => a.t - b.t);
   p.duracion = r.duracion;

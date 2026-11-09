@@ -1,9 +1,11 @@
 // Página del render en segundo plano. La abre un navegador oculto (servidor/render.mjs): recibe el proyecto,
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
+import {rotulosHiperreal} from './rotulos-hiperreal';
 import {medidasEnMapa} from './modelos3d';
 import {ULTIMO_ESPACIO} from './espacio/escena';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {ultimaMultitud} from './multitud';
+import {etalonajeCPU, etalonajeHiperreal, placaCreditos} from './overlay';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
 import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
@@ -44,8 +46,39 @@ window.eeFoto = async (p, anchoCss, t) => {
   });
 };
 
+/** Placa de créditos del último fotograma hiperreal (scripts/prueba-hiperreal.mjs). */
+(window as unknown as {eePlacaCreditos?: unknown}).eePlacaCreditos = () => placaCreditos;
+
+/** ms por fotograma del etalonaje hiperreal en un lienzo w×h (scripts/prueba-hiperreal.mjs mide 1080×1920). */
+(window as unknown as {eeMedirEtalonaje?: unknown}).eeMedirEtalonaje = (w: number, h: number, n = 10, cpu = false) => {
+  const f = cpu ? etalonajeCPU : etalonajeHiperreal;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', {willReadFrequently: false})!;
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#E29D64');
+  g.addColorStop(1, '#4E8E9C');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  f(ctx, w, h, 58, 0); // calienta (máscara de viñeta, programa de la GPU)
+  ctx.getImageData(0, 0, 1, 1);
+  const ms: number[] = [];
+  for (let i = 1; i <= n; i++) {
+    const t0 = performance.now();
+    f(ctx, w, h, 58, i);
+    ctx.getImageData(0, 0, 1, 1); // espera a que acabe de verdad (la GPU va diferida)
+    ms.push(performance.now() - t0);
+  }
+  ms.sort((a, b) => a - b);
+  return {mediana: +ms[Math.floor(n / 2)].toFixed(1), min: +ms[0].toFixed(1), max: +ms[n - 1].toFixed(1)};
+};
+
 /** Rótulos, leyenda y tamaños del último cuadro del viaje al espacio (scripts/prueba-espacio-base.mjs). */
 (window as unknown as {eeEspacio?: () => unknown}).eeEspacio = () => JSON.parse(JSON.stringify(ULTIMO_ESPACIO));
+
+/** Rótulos del estilo Hiperreal en el último fotograma (scripts/prueba-hiperreal.mjs). */
+(window as unknown as {eeRotulosHiperreal?: unknown}).eeRotulosHiperreal = rotulosHiperreal;
 
 /** Nombres apagados por un texto de la pieza desde la última llamada (regla 16; scripts/prueba-rotulos-estilos.mjs). */
 (window as unknown as {eeApagados?: unknown}).eeApagados = () => {

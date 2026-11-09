@@ -6,6 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
+import {FUENTE_GEBCO, SOL} from './agua-viva';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
@@ -47,6 +48,8 @@ export const ATRIBUCION = {
   nocheDramatica: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS',
   coberturas: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
   grabado: 'Relieve grabado: AWS Terrain Tiles (Mapzen/Joerd) · costas: Natural Earth',
+  gebco: 'Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público',
+  hiperreal: 'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0',
 };
 
 /** Primera dirección del Black Marble que responde en este ordenador (o null sin conexión). */
@@ -184,6 +187,15 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['rgba(0,0,0,0)'],
     acento: '#FF4A2E',
   },
+  // Hiperreal: la paleta de Tierra real (la imagen trae tierra y mar).
+  hiperreal: {
+    espacio: '#03060B', oceano: '#0E2C4A', tierra: '#4A5A3A', frontera: 'rgba(255,255,255,0.8)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(255,255,255,0.3)', rio: 'rgba(0,0,0,0)', lago: '#123A5C',
+    etiquetaPais: '#F6EEDD', haloPais: 'rgba(18,14,8,0.78)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#BCD6EC', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FF4A2E',
+  },
   // Noche dramática: relieve gris azulado, mar casi negro con la batimetría apenas insinuada y las luces de la NASA.
   'noche-dramatica': {
     espacio: '#010204', oceano: '#04070C', tierra: '#232C38', frontera: 'rgba(150,170,200,0.45)', costa: 'rgba(0,0,0,0)',
@@ -235,7 +247,7 @@ export const PALETAS: Record<EstiloId, Paleta> = {
 export const NOMBRES_ESTILO = Object.fromEntries(CATALOGO_ESTILOS.map((e) => [e.id, e.es])) as Record<EstiloId, string>; // servidor/catalogo-estilos.mjs
 
 /** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
-export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
+export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'hiperreal'];
 const esImagen = (id: EstiloId) => ESTILOS_IMAGEN.includes(id);
 
 /** Paleta efectiva: la del estilo base con lo que sobrescriba el preset. */
@@ -328,6 +340,13 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.coberturas},
   'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.grabado},
+  // Hiperreal (servidor/hiperreal-teselas.mjs): EOX 2016 desde la caché local, que el servidor llena bajo demanda (o
+  // scripts/hiperreal/preparar-textura.py, sin red). Base mundial hasta z5 (se escala) y detalle z6–12; sin red y sin
+  // caché, la tesela de detalle sale transparente y debajo asoma la base.
+  'img-hiperreal-base': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, maxzoom: 5,
+    attribution: ATRIBUCION.hiperreal},
+  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 6, maxzoom: 12,
+    attribution: ATRIBUCION.hiperreal},
   'img-luces': {type: 'raster', tiles: [abs('relieve/luces-noche/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.nocheDramatica},
   // Una sola tesela para todo el mundo (z0, sobreescalada): los rótulos de país compiten por el sitio en el orden de
@@ -475,6 +494,51 @@ const relieveAtlas = (): LayerSpecification => {
 };
 
 /**
+ * Acabado «Hiperreal» del atlas (docs/MAPA-HIPERREAL.md, paso 1): luz de relieve al estilo suizo (Imhof).
+ * - Tinte hipsométrico suave (color-relief): llanos casi intactos (el color de cada país manda), laderas ocres y cumbres
+ *   gris claro; transparente bajo 200 m para no ensuciar el resaltado de los países.
+ * - Oclusión ambiental (sky-view aproximado): 8 direcciones casi cenitales que solo oscurecen, en azul frío; los valles
+ *   y gargantas se cierran, las crestas no.
+ * - Luz principal multidireccional (noroeste fuerte + oeste y norte de relleno): ACLARA las laderas al sol en cálido
+ *   (luz de tarde) y oscurece en frío las de sombra. La luz va fija en el mapa: no cambia con el rumbo de la cámara.
+ * Todo es estático (sin tiempo): el mismo fotograma da los mismos píxeles.
+ */
+export const NOMBRES_ACABADO = {atlas: {es: 'Atlas', en: 'Atlas'}, hiperreal: {es: 'Hiperreal', en: 'Hyperreal'}} as const;
+export const esHiperreal = (id: EstiloId | undefined, o: Partial<OpcionesEstilo>) => id === 'atlas' && o.acabado === 'hiperreal';
+const relieveHiperreal = (): LayerSpecification[] => {
+  const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7)).toFixed(3);
+  const exagZoom = (k: number) => ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3) * k, 7.5, exag(7.5) * k,
+    9, exag(7.5) * 0.8 * k, 10, exag(7.5) * 0.7 * k] as unknown as ExpressionSpecification;
+  return [
+    {id: 'relieve-hipso', type: 'color-relief', source: 'dem-detalle', paint: {
+      'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+        150, 'rgba(214,196,150,0)', 400, 'rgba(206,186,138,0.20)', 900, 'rgba(190,160,112,0.32)',
+        1600, 'rgba(168,138,100,0.40)', 2600, 'rgba(160,146,128,0.42)', 3800, 'rgba(206,202,196,0.50)',
+        5000, 'rgba(244,244,246,0.70)'],
+      'color-relief-opacity': 1,
+    }} as unknown as LayerSpecification,
+    {id: 'relieve-ao', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-exaggeration': exagZoom(0.45),
+      'hillshade-illumination-direction': [0, 45, 90, 135, 180, 225, 270, 315],
+      'hillshade-illumination-altitude': [62, 62, 62, 62, 62, 62, 62, 62],
+      'hillshade-highlight-color': Array(8).fill('rgba(0,0,0,0)'),
+      'hillshade-shadow-color': Array(8).fill('rgba(44,40,50,0.2)'),
+      'hillshade-illumination-anchor': 'map',
+    }} as unknown as LayerSpecification,
+    {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-exaggeration': exagZoom(1.15),
+      'hillshade-illumination-direction': [315, 270, 350],
+      'hillshade-illumination-altitude': [38, 45, 50],
+      'hillshade-highlight-color': ['rgba(255,222,160,0.7)', 'rgba(255,238,210,0.2)', 'rgba(255,236,205,0.16)'],
+      'hillshade-shadow-color': ['rgba(50,42,44,0.85)', 'rgba(54,46,50,0.3)', 'rgba(54,46,50,0.24)'],
+      'hillshade-illumination-anchor': 'map',
+    }} as unknown as LayerSpecification,
+  ];
+};
+
+/**
  * Lagos del atlas: el agua multiplica el color de debajo por (0,81; 0,92; 0,97). Sobre la crema da #C6D1CB (el color
  * de lagos y plataforma) y dentro de un país resaltado, su color teñido: #B79061 en el naranja (medido #B69061) y
  * #538C57 en el verde (medido #548A58). MapLibre no mezcla por multiplicación, así que se calcula con el color y la
@@ -499,6 +563,78 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
   {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
 ];
+
+/**
+ * Rampa continua del mar hiperreal (m → color), de la orilla a la fosa. Tonos de las fotos de satélite en color real y de
+ * los globos de Google Earth/NASA: turquesa lechoso en los bajos (arena y arrecife), cian verdoso en la plataforma,
+ * azul cobalto en el talud y azul noche en las llanuras abisales. Sin escalones: se interpola píxel a píxel.
+ * La transparencia de la plataforma deja ver los bajos reales de la imagen (Bahamas, golfo Pérsico, Mar de China).
+ */
+export const RAMPA_MAR_HIPERREAL: [number, string][] = [
+  [-11000, 'rgba(2,8,26,1)'], [-7000, 'rgba(3,13,38,1)'], [-5000, 'rgba(5,22,56,1)'], [-3500, 'rgba(7,32,72,1)'],
+  [-2200, 'rgba(10,44,90,1)'], [-1200, 'rgba(14,60,108,1)'], [-500, 'rgba(19,79,126,0.98)'], [-200, 'rgba(24,98,140,0.92)'],
+  [-100, 'rgba(30,114,148,0.84)'], [-50, 'rgba(38,128,152,0.74)'], [-25, 'rgba(52,143,156,0.64)'], [-10, 'rgba(78,163,163,0.56)'],
+  [-3, 'rgba(112,184,172,0.5)'], [-1, 'rgba(130,194,178,0.45)'], [0, 'rgba(130,194,178,0)'], [9000, 'rgba(130,194,178,0)'],
+];
+
+/**
+ * Mar del estilo Hiperreal (rama de agua): el mar de EOX es un sombreado sintético con escalones, así que se tapa con un
+ * velo liso (la costa exacta de los países) y encima va el color continuo por profundidad de GEBCO_2025, el relieve del
+ * fondo y, ya en src/agua-viva.ts, el agua viva. Sin teselas GEBCO (204) queda el velo: un mar azul liso, nunca escalones.
+ */
+export const capasMarHiperreal = (): LayerSpecification[] => [
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': 1}},
+  {id: 'mar-profundidad', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+    'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+      ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+    'color-relief-opacity': 1}} as LayerSpecification,
+  // Relieve del fondo: cañones, dorsales y montes submarinos. La tierra de la tesela es plana (+2 m): no se sombrea.
+  {id: 'mar-relieve', type: 'hillshade', source: FUENTE_GEBCO, paint: {
+    'hillshade-method': 'combined',
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.35] as unknown as ExpressionSpecification,
+    'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
+    'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
+    'hillshade-accent-color': 'rgba(0,6,20,0.2)',
+    'hillshade-illumination-direction': SOL.acimut,
+    'hillshade-illumination-anchor': 'map',
+  }} as LayerSpecification,
+  // Islotes de Natural Earth (< 60 km², scripts: public/data/islotes-hiperreal.geojson): el velo del mar los deja como
+  // agujeros por los que asomaba el agua oscura de EOX (un punto negro en Ormuz). Se pintan de tierra.
+  // A media opacidad y en tono tierra apagado: donde la foto trae la isla (Penghu) se sigue viendo, solo tapa el agua
+  // oscura de los islotes que EOX no resuelve; desaparece de cerca, donde la foto ya los dibuja.
+  {id: 'mar-islotes', type: 'fill', source: 'hiper-islotes', paint: {'fill-color': '#8A7A5A', 'fill-antialias': false,
+    'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 6.5, 0.35, 8, 0]}},
+];
+
+/**
+ * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
+ *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 60 %,
+ *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,16 (Sáhara ocre, no blanco). Negros levantados al 11 %: los
+ *    bosques oscuros (cordillera de Taiwán) se leían casi negros.
+ *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
+ *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
+ */
+const capasHiperreal = (): LayerSpecification[] => {
+  const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
+  const foto = {...img, 'raster-brightness-max': 0.58, 'raster-brightness-min': 0.11, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
+  return [
+    {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
+    {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
+    {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
+    {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
+      'hillshade-method': 'multidirectional',
+      'hillshade-illumination-direction': [270, 315, 0, 45],
+      'hillshade-illumination-altitude': [30, 35, 30, 25],
+      'hillshade-highlight-color': ['rgba(255,226,178,0.28)', 'rgba(255,232,190,0.45)', 'rgba(255,226,178,0.28)', 'rgba(255,236,200,0.18)'],
+      'hillshade-shadow-color': ['rgba(16,26,58,0.3)', 'rgba(14,22,52,0.48)', 'rgba(16,26,58,0.3)', 'rgba(20,30,62,0.2)'],
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.75, 5, 0.8, 7, 0.6, 9, 0.55] as unknown as ExpressionSpecification,
+      'hillshade-illumination-anchor': 'map',
+    } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
+    // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.
+    ...capasMarHiperreal(),
+  ];
+};
 
 /** Suelo real de una batalla bien formado (img y límites [oeste, sur, este, norte]). */
 export const sueloValido = (x: OpcionesEstilo['suelo']): x is NonNullable<OpcionesEstilo['suelo']> =>
@@ -563,6 +699,8 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
+    } else if (id === 'hiperreal') {
+      capas.push(...capasHiperreal());
     } else if (id === 'coberturas') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
@@ -669,7 +807,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
           7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     }
-    if (id === 'atlas') capas.push(relieveAtlas());
+    if (id === 'atlas') capas.push(...(o.acabado === 'hiperreal' ? relieveHiperreal() : [relieveAtlas()]));
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
     else if (id === 'videojuego') {
       // Relieve de juego: sombras duras y frías, luces cálidas, el sol desde el noroeste como en los RTS.
@@ -738,6 +876,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
   return capas;
 };
+/** Zonas de pantalla de los rótulos del estilo Hiperreal (src/rotulos-hiperreal.ts). */
+export const ZONAS_H = ['izq', 'cen', 'der'] as const;
+export const ZONAS_V = ['arr', 'med', 'aba'] as const;
 
 /** Anotaciones del proyecto: países resaltados (borde), zonas, rutas, pines y textos. */
 const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
@@ -933,11 +1074,15 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   const capas: LayerSpecification[] = [];
   if (id === 'calles') return capas;
   // Atlas: serifas y rótulos tumbados sobre el plano del mapa (se ven en perspectiva).
-  const atlas = id === 'atlas';
-  const fPais = atlas ? FUENTE_TIMES : FUENTE_MEDIA;
-  const fCiudad = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
-  const fCapital = atlas ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
-  const fMar = atlas ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA;
+  // Hiperreal usa la colocación del atlas (países de la historia y vecinos, capitales fijas); la pintura se adapta al
+  // final (crema con halo oscuro sobre la foto).
+  const atlas = id === 'atlas' || id === 'hiperreal';
+  // Hiperreal: la misma letra que el atlas (serifas; ciudades y mares en cursiva), en crema con halo oscuro sobre la foto.
+  const serif = atlas;
+  const fPais = serif ? FUENTE_TIMES : FUENTE_MEDIA;
+  const fCiudad = serif ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
+  const fCapital = serif ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
+  const fMar = serif ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA;
   const plano = atlas ? {'text-pitch-alignment': 'map', 'text-rotation-alignment': 'map'} as const : {};
   if (o.mares) {
     capas.push({id: 'mares', type: 'symbol', source: 'ne-mares', minzoom: 1.5,
@@ -945,7 +1090,9 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       layout: {...plano, 'text-field': nombre(o), 'text-font': fMar, 'symbol-placement': 'point',
         'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 6, 17], 'text-letter-spacing': 0.15,
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
-      paint: {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
+      ...(id === 'hiperreal' ? {filter: ['all', ['<=', ['coalesce', ['get', 'rank'], 9], 4], ['!=', ['get', 'nombre_en'], 'Luzon Strait']]} : {}),
+      paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
+        : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
   }
   // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
   const ciudades: LayerSpecification[] = [];
@@ -1079,7 +1226,84 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         : {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.4, 'text-halo-blur': 0.5,
           'text-opacity': BORDE_PAIS}});
   }
+  if (id === 'hiperreal') {
+    // Países en el área visible (src/rotulos-hiperreal.ts) y estrechos clave (solo Hiperreal). Van DEBAJO de las
+    // ciudades: MapLibre coloca primero lo de arriba, así las capitales (Amán, Nicosia) ganan el sitio y el nombre de
+    // país, que comparte la colisión, se aparta o cede.
+    capas.push({id: 'hiper-paises', type: 'symbol', source: 'hiper-etiquetas',
+      filter: ['all', ['<', ['coalesce', ['get', 'min_label'], 5], 6], filtroSinOcultos(o)] as unknown as ExpressionSpecification,
+      layout: {'text-field': ['upcase', nombreCorto(o)], 'text-font': FUENTE_TIMES, 'text-letter-spacing': 0.14,
+        'text-size': ['interpolate', ['linear'], ['zoom'],
+          2, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 15, ['get', 'rank']]],
+          5, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 22, ['get', 'rank']]],
+          8, ['*', ['coalesce', ['get', 'escala'], 1], ['-', 30, ['*', 1.5, ['get', 'rank']]]]],
+        // Si en su punto choca (ISRAEL junto a Amán), se pone al lado, sin tapar a nadie.
+        'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+        'text-radial-offset': 0.9,
+        'text-max-width': 9, 'text-padding': 3, 'text-allow-overlap': false, 'text-ignore-placement': false,
+        'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'visible'], 0]]} as unknown as SymbolLayerSpecification['layout'],
+      paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6}});
+    capas.push({id: 'hiper-estrechos', type: 'symbol', source: 'hiper-estrechos', minzoom: 3.5,
+      layout: {'text-field': nombre(o), 'text-font': FUENTE_SERIFA_CURSIVA, 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 13, 8, 20],
+        'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 3} as unknown as SymbolLayerSpecification['layout'],
+      paint: {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.6)', 'text-halo-width': 1.3, 'text-halo-blur': 0.6}});
+  }
   if (atlas) capas.push(...ciudades);
+  if (id === 'hiperreal') {
+    // Las ciudades van encima (se colocan primero) y los países, ya sin solaparse, se apartan de ellas (IRAK pisaba a
+    // Bagdad). Tamaño de país contenido (el del atlas crece ×1,37 por nivel: a z6–7 IRÁN u OMÁN no cabían y no salía
+    // ninguno). Países en crema a plena opacidad con halo oscuro (en gris al 56 % del atlas no se leían sobre la foto),
+    // margen de colisión menor y algo más pequeños para que entren todos los vecinos (SIRIA, JORDANIA, EGIPTO…).
+    for (const l of capas) {
+      if (l.type !== 'symbol' || !l.paint) continue;
+      const pt = l.paint as Record<string, unknown>;
+      const lay = (l.layout ?? {}) as Record<string, unknown>;
+      const pais = l.id.startsWith('paises-etiquetas');
+      // Nada se monta: ni las capitales (en el atlas siempre salen) pisan a un país ni al revés (IRAK y Bagdad).
+      // Las ciudades, con cuatro posiciones para el nombre: si una choca, prueba otra antes de apagarse.
+      // Capitales menores (Damasco, Amán, Nicosia: rango 2–3) desde z3,5 (en el atlas, desde 5).
+      if (l.id === 'ciudades-texto-b') (l as {minzoom?: number}).minzoom = 3.5;
+      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false, 'text-optional': true});
+      // Los rótulos de Natural Earth (un punto fijo por país) se apagan: los sustituye hiper-paises.
+      if (l.id.startsWith('paises-etiquetas')) lay.visibility = 'none';
+      if (pais) Object.assign(lay, {'text-padding': 2, 'text-allow-overlap': false,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['-', 15, ['get', 'rank']], 5, ['-', 22, ['get', 'rank']],
+          8, ['-', 30, ['*', 1.5, ['get', 'rank']]]]});
+      if ('text-color' in pt) Object.assign(pt, {'text-color': l.id === 'mares' ? c.mar : pais ? c.etiquetaPais : c.ciudadTexto,
+        'text-halo-color': c.haloPais, 'text-halo-width': pais ? 1.8 : 1.4, 'text-halo-blur': 0.6, ...(pais ? {'text-opacity': BORDE_PAIS} : {})});
+    }
+  }
+  if (id === 'hiperreal') {
+    // Nombres siempre HACIA DENTRO del cuadro: cada capa de ciudades y la de estrechos se reparte en 9 copias por zona de
+    // la pantalla (izquierda/centro/derecha × arriba/medio/abajo; src/rotulos-hiperreal.ts les pone el filtro de su zona
+    // en cada fotograma). Cerca del borde derecho el texto va a la izquierda del punto, cerca del de abajo, encima…
+    // Así nada se corta y no hace falta esconder ciudades junto al borde (Taipéi, Ciudad de Kuwait).
+    const zonas: LayerSpecification[] = [];
+    for (const l of capas) {
+      if (!(l.id.startsWith('ciudades-texto') || l.id === 'hiper-estrechos')) {
+        zonas.push(l);
+        continue;
+      }
+      const d = l.id === 'hiper-estrechos' ? 0 : 0.15;
+      const v = l.id === 'hiper-estrechos' ? 0 : 0.5;
+      for (const h of ZONAS_H) for (const vv of ZONAS_V) {
+        const anclas: unknown[] = [];
+        const lados = h === 'izq' ? ['left'] : h === 'der' ? ['right'] : ['right', 'left'];
+        const alturas = vv === 'arr' ? ['top'] : vv === 'aba' ? ['bottom'] : ['top', 'bottom'];
+        for (const al of alturas) for (const la of lados) {
+          // 'top-left' = el texto cuelga a la derecha y debajo del punto.
+          anclas.push(`${al}-${la}`, [la === 'left' ? d : -d, al === 'top' ? v : -v]);
+        }
+        const lay = {...(l.layout ?? {}), 'text-variable-anchor-offset': anclas} as Record<string, unknown>;
+        delete lay['text-anchor'];
+        delete lay['text-offset'];
+        delete lay['text-variable-anchor'];
+        delete lay['text-radial-offset'];
+        zonas.push({...l, id: `${l.id}~${h}-${vv}`, layout: lay} as LayerSpecification);
+      }
+    }
+    return zonas;
+  }
   return capas;
 };
 
@@ -1211,8 +1435,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const propio = preset && preset.base === id ? preset : null;
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : id === 'videojuego' ? RAMPA_VIDEOJUEGO : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
-  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas') Object.assign(sources, fuentesRelieve());
-  if (id === 'tierra' || id === 'noche-dramatica') {
+  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal') Object.assign(sources, fuentesRelieve());
+  // Hiperreal también: su mar por profundidad (capasMarHiperreal) usa el océano y las terrazas.
+  if (id === 'hiperreal') {
+    sources['hiper-etiquetas'] = {type: 'geojson', data: {type: 'FeatureCollection', features: []}};
+    sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
+    sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
+  }
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }
@@ -1228,6 +1458,12 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       const [w, s, e, n] = o.suelo.limites;
       sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
     }
+  }
+  if (id === 'hiperreal') {
+    // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
+    // teselas el servidor responde 204 y se ve el mar de la propia imagen.
+    sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
+      tileSize: 256, maxzoom: 7, attribution: ATRIBUCION.gebco};
   }
   if (id === 'satelite') {
     sources.sat = {type: 'raster', tiles: [FUENTES.satelite], tileSize: 256, maxzoom: 15, attribution: ATRIBUCION.satelite};
@@ -1316,6 +1552,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // clara de cielo y bruma azulada que se leía como un fallo; así lo lejano se funde con el campo y no hay franja.
   if (id === 'videojuego' && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#7DA85A', 'horizon-color': '#7DA85A',
     'fog-color': '#7DA85A', 'sky-horizon-blend': 1, 'fog-ground-blend': 0.9, 'horizon-fog-blend': 1, 'atmosphere-blend': 0});
+  // Hiperreal: cielo y bruma de aire limpio (perspectiva aérea); con relieve 3D, MapLibre funde lo lejano en ella.
+  if (esHiperreal(id, o) && estilo.sky) Object.assign(estilo.sky, {'sky-color': '#9DB8D2', 'horizon-color': '#E4E9EC',
+    'fog-color': '#D9E2E8', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0});
   if (o.ciudad3d && estilo.sky) Object.assign(estilo.sky, {'fog-ground-blend': 0.96, 'horizon-fog-blend': 0.35});
   // La luz de las extrusiones, la misma que la de las piezas 3D (solo con ciudad: las columnas siguen con la suya).
   if (o.ciudad3d) estilo.light = luzCiudad(nocheCiudad);
