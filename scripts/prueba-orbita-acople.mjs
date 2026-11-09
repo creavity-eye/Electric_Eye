@@ -74,6 +74,19 @@ try {
     trasvase: {es: 'Carga', en: 'Cargo'}, concepto: false});
   ok(O.objetivoAcople('iss-prueba').largo === 73 && O.objetivoAcople('desconocida').id === 'estacion', 'registro de objetivos');
 
+  // ISS real (src/acople-iss.ts): puerto IDA-2 medido en el modelo oficial, mirando hacia delante (+V-bar), carga por
+  // proa, sin interpenetración y textos en los dos idiomas.
+  await build({entryPoints: [join(raiz, 'src/acople-iss.ts')], bundle: true, format: 'esm', platform: 'node', outfile: join(dir, 'i.mjs'), logLevel: 'error'});
+  const I = await import(pathToFileURL(join(dir, 'i.mjs')).href);
+  const iss = I.objetivoAcople('iss');
+  ok(iss.id === 'iss' && iss.encara === 'proa' && iss.puerto?.id === 'ida-2', `ISS mal registrada: ${JSON.stringify(iss.puerto)}`);
+  ok(I.PUERTO_ACOPLE_ISS.dir.join() === '1,0,0' && /IDSS/.test(I.PUERTO_ACOPLE_ISS.sistema) && /Dragon/.test(I.PUERTO_ACOPLE_ISS.usan), 'IDA-2: no mira a +V-bar o no es IDSS de Dragon');
+  ok(Math.abs(iss.largo - 53) < 0.5 && iss.radio > 50, `ISS ${iss.largo} × ${iss.radio} m`);
+  ok(iss.aproximacion?.cierre === 0.1 && /V-bar/.test(iss.aproximacion.eje.en) && /R-bar/.test(iss.aproximacion.eje.es), 'aproximación ISS');
+  ok([0, 5, 20, 220].every((d) => I.solapeAcople(d, iss) === 0), 'la nave se mete en la ISS');
+  for (const t of [iss.trasvase.en, iss.puerto.en, iss.aproximacion.eje.en, iss.fuente.en]) ok(!PARECE_ESPANOL.test(t), `ISS EN con español: «${t}»`);
+  for (const t of [iss.trasvase.es, iss.aproximacion.eje.es]) ok(!firmaIngles(t.replace(/IDA-2|Harmony|R-bar|V-bar/g, '')), `ISS ES con inglés: «${t}»`);
+
   // ES/EN de los textos de la vista.
   const en = [...Object.values(O.TEXTOS_FASE).flatMap((t) => [t.en, t.notaEn]), O.MARCA_CONCEPTO.en, O.FUENTE_ACOPLE.en,
     ...Object.values(O.ROTULOS).map((r) => r.en), ...['estacion', 'deposito'].flatMap((id) => [O.objetivoAcople(id).nombre_en, O.objetivoAcople(id).trasvase.en])];
@@ -96,6 +109,7 @@ for (const idioma of ['es', 'en']) {
   ok(!fases.includes('reingreso') && !fases.includes('amerizaje') && fases.includes('orbita'), `${idioma}: fases ${fases}`);
   ok(Math.abs(e.duracion - (36 - 0.5 + 30)) < 0.11, `${idioma}: duración ${e.duracion}`);
 }
+ok(opcionesOrbita('ISS')?.objetivo === 'iss' && opcionesOrbita({objetivo: 'Estación Espacial Internacional'})?.objetivo === 'iss', 'sinónimos de la ISS');
 ok(opcionesOrbita('otra Starship')?.objetivo === 'deposito' && opcionesOrbita(true)?.objetivo === 'estacion' && opcionesOrbita(null) === null, 'sinónimos de objetivo');
 ok(opcionesOrbita({objetivo: 'tiangong', duracion: 500}).objetivo === 'tiangong' && opcionesOrbita({duracion: 500}).duracion === 90, 'objetivo registrado o duración acotada');
 

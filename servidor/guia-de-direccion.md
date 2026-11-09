@@ -259,7 +259,8 @@ registro de CaspianReport). Los valores de esta guía están medidos en 263 foto
   costas reales y atmósfera, negro con estrellas, Sol; fases de la NASA para visitar una estación (inserción, faseo,
   aproximación por el elipsoide de 4 km y la esfera de exclusión de 200 m, alineación a 20 m, atraque a ~0,1 m/s,
   acoplados) con la marca «CONCEPTO · perfil típico · escala real». `deposito` = dos Starship popa con popa (trasvase de
-  propelente, según SpaceX/NASA HLS). Naves a escala real; lo lejano se señala con un marcador, nunca se agranda.
+  propelente, según SpaceX/NASA HLS). `iss` = la ISS real (modelo oficial de NASA) por el puerto IDA-2 de Harmony, el de
+  Dragon y Starliner, con la llegada real: por debajo (R-bar) al eje +V-bar, esperas a 220 y 20 m y cierre a ~0,1 m/s. Naves a escala real; lo lejano se señala con un marcador, nunca se agranda.
   Fuente: «Perfil típico: SpaceX, NASA (encuentro con la ISS; HLS) e IDSS». Plantilla «carga-estacion».
   `destino` solo da el rumbo de salida (por defecto ~97°, el de Starbase). Planos: despegue y captura a ~130 km (zoom
   ~9, inclinación 55°); separación y regreso a ~350 km (zoom ~7,6, inclinación 40–45°: el vehículo está a 70–90 km de

@@ -2,8 +2,8 @@
 // desde Necoclí → estación genérica). Usa el motor real (render.html → eeFoto): el mismo fotograma que la vista previa
 // y el vídeo.
 // Uso: npx vite --port 5891 --strictPort (desde la raíz) y luego:
-//   node scripts/starship-mision/espacio.mjs fotos [es|en] [h|v] [estacion|deposito]   → docs/img/espacio-acople-<id>-<es|en>-<h|v>.jpg
-//   node scripts/starship-mision/espacio.mjs video [es|en] [estacion|deposito]          → docs/video/espacio-acople-<id>-<es|en>.mp4
+//   node scripts/starship-mision/espacio.mjs fotos [es|en] [h|v] [estacion|deposito|iss]   → docs/img/espacio-acople-<id>-<es|en>-<h|v>.jpg
+//   node scripts/starship-mision/espacio.mjs video [es|en] [estacion|deposito|iss]          → docs/video/espacio-acople-<id>-<es|en>.mp4
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -12,7 +12,7 @@ import {chromium} from 'playwright-core';
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5891';
 const [modo = 'fotos', idioma = 'es', arg3, arg4] = process.argv.slice(2);
 const formato = modo === 'fotos' ? (arg3 === 'v' ? 'v' : 'h') : 'h';
-const objetivo = (modo === 'fotos' ? arg4 : arg3) === 'deposito' ? 'deposito' : 'estacion';
+const objetivo = ['deposito', 'iss'].includes(modo === 'fotos' ? arg4 : arg3) ? (modo === 'fotos' ? arg4 : arg3) : 'estacion';
 const en = idioma === 'en';
 const [W, H] = formato === 'v' ? [1080, 1920] : [1920, 1080];
 const proyecto = {

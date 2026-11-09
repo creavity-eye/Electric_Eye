@@ -14,6 +14,8 @@ import {
 } from './orbita-acople';
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
 import {starship} from './modelos-nuevos';
+import {ESTACIONES} from './estaciones-espaciales';
+import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 
 export {FUENTE_ACOPLE};
@@ -105,6 +107,23 @@ const MODELOS_OBJETIVO: Record<string, () => THREE.Object3D> = {};
 export const registrarModeloObjetivo = (id: string, crear: () => THREE.Object3D) => {
   MODELOS_OBJETIVO[id] = crear;
 };
+
+// ISS real (modelo oficial de NASA, src/estaciones-espaciales.ts): en metros, del marco de la pieza (x avance, y babor,
+// z cenit) al de la vista (X marcha, Y arriba), con el puerto IDA-2 en el origen y mirando a +X (src/acople-iss.ts).
+registrarModeloObjetivo('iss', () => {
+  const pieza = ESTACIONES.iss.crear(); // escala 1 = 108,29 m (la planta del catálogo)
+  const giro = new THREE.Group();
+  // No agranda: deshace la normalización del catálogo (planta = 1) para volver a metros reales (108,29 m de armadura).
+  const M = 108.29;
+  giro.scale.set(M, M, M);
+  giro.rotation.x = -Math.PI / 2; // z (cenit) → +Y; y (babor) → −Z
+  giro.add(pieza);
+  const [x, y, z] = PUERTO_ACOPLE_ISS.p;
+  giro.position.set(-x, -z, y);
+  const g = new THREE.Group();
+  g.add(giro);
+  return g;
+});
 
 /** Starship en metros con la proa hacia +X y la popa (motores) en x = 0. */
 const naveX = () => {
@@ -378,7 +397,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   ctx.globalAlpha = alfa;
   ctx.drawImage(lienzoGL, 0, 0, w, h);
   pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
-    carga: e.orbita.carga, concepto: obj.concepto, objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
+    carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
+    eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
+    objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
   ctx.restore();
   return true;
 };
@@ -394,7 +415,9 @@ const cifra = (x: number, en: boolean, dec = 0) => x.toLocaleString(en ? 'en-US'
 const distanciaTexto = (d: number, en: boolean) => (d >= 1000 ? `${cifra(d / 1000, en, d >= 10000 ? 0 : 1)} km` : `${cifra(d, en, d < 10 ? 1 : 0)} m`);
 
 type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; indice: number; d: number; alt: number; obj: string;
-  trasvase: string; carga?: string; concepto: boolean; objetivoPantalla: [number, number] | null};
+  trasvase: string; carga?: string; concepto: boolean; objetivoPantalla: [number, number] | null;
+  /** Estaciones reales: puerto y corredor de llegada (src/acople-iss.ts). */
+  puerto?: string; eje?: string; cierre?: number};
 
 /** Rótulos de la vista espacial: fase (n/6) y su nota, datos de la fase, marca de concepto y marcador del objetivo. */
 const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: DatosHud) => {
@@ -432,8 +455,10 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     lineas.push(q.trasvase, ...(q.carga ? [q.carga] : []));
   } else {
     lineas.push(`${ROTULOS.distancia[L]}: ${distanciaTexto(q.d, q.en)}`);
-    if (q.fase === 'atraque') lineas.push(`${ROTULOS.cierre[L]}: ≈ ${cifra(0.1, q.en, 1)} m/s`);
+    if (q.fase === 'atraque') lineas.push(`${ROTULOS.cierre[L]}: ≈ ${cifra(q.cierre ?? 0.1, q.en, 1)} m/s`);
     else if (q.fase === 'aproximacion' && q.d < DISTANCIA_HITO.aproximacion) lineas.push(ROTULOS.esfera[L]);
+    if (q.eje && (q.fase === 'faseo' || q.fase === 'aproximacion')) lineas.push(q.eje);
+    if (q.puerto && (q.fase === 'alineacion' || q.fase === 'atraque')) lineas.push(`${ROTULOS.puerto[L]}: ${q.puerto}`);
   }
   ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
   ctx.fillStyle = '#FFFFFF';
@@ -477,7 +502,10 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     ctx.shadowBlur = 6 * s;
     const etq = `${q.obj} · ${distanciaTexto(q.d, q.en)}`;
     const tw = ctx.measureText(etq).width;
-    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), y - r - 12 * s);
+    // Encima del marcador; si ahí pisa el bloque de datos (líneas largas, como el corredor de la ISS), debajo.
+    const finDatos = top + (138 + Math.max(0, lineas.length - 1) * 38 + 16) * s;
+    const ye = y - r - 12 * s - 22 * s < finDatos ? y + r + 30 * s : y - r - 12 * s;
+    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), ye);
     ctx.shadowBlur = 0;
   }
 };
