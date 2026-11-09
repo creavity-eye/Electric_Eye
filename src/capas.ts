@@ -8,7 +8,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
-import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx} from './estilos';
+import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx, ZOOM_URBANO} from './estilos';
 import {fijarDecorado} from './decorado';
 import {fijarMultitud} from './multitud';
 import {fijarModelos, largoUnidadM, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
@@ -789,6 +789,31 @@ export const registrarImagenes = (map: MapLibre) => {
       c.fillRect(0, 0, 16, 16);
     }));
     if (id.startsWith('ficha|')) añadirFicha2d(map, id);
+    // Trama de manzanas de la mancha urbana (estilos.ts, capasMancha): bloques de casas irregulares separados por calles,
+    // en un azulejo de 64 px que se repite. Semilla fija: igual en cada fotograma y en cada render. 'mm-manzanas|color'.
+    if (id.startsWith('mm-manzanas|') && !map.hasImage(id)) {
+      const color = id.split('|')[1];
+      let semilla = 7;
+      const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+      map.addImage(id, lienzo(128, 128, (c) => {
+        c.fillStyle = color;
+        // Rejilla de calles algo torcida: manzanas de 10–20 px con su patio (huecos) y algún bloque partido.
+        for (let y = 2; y < 128; y += 16) {
+          for (let x = 2; x < 128; x += 16) {
+            if (azar() < 0.12) continue; // plaza o parque
+            const w = 9 + Math.floor(azar() * 4), h = 9 + Math.floor(azar() * 4);
+            c.globalAlpha = 0.55 + azar() * 0.45;
+            if (azar() < 0.35) {
+              c.fillRect(x, y, Math.floor(w / 2) - 1, h);
+              c.fillRect(x + Math.floor(w / 2) + 1, y, w - Math.floor(w / 2) - 1, h);
+            } else {
+              c.fillRect(x, y, w, h);
+              c.clearRect(x + 3, y + 3, Math.max(0, w - 6), Math.max(0, h - 6));
+            }
+          }
+        }
+      }), {pixelRatio: 2});
+    }
     // Punto de ciudad (estilos.ts): disco de 15 px de radio con filo por fuera, dibujado a 4× para que no se vea
     // pixelado cuando crece de cerca. 'mm-punto|relleno|filo|grosor'.
     if (id.startsWith('mm-punto|') && !map.hasImage(id)) {
@@ -1011,7 +1036,7 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
   // Ciudades con foco: las elige ciudadesDelPlano (capitales de la historia que caben todo el plano). Sin zoom mínimo
   // ni competencia por el sitio: si no, Belmopán aparecía de golpe al pasar el zoom 5 o al ganar una colisión.
   const foco = fijar && p.opciones.soloHistoria !== false;
-  for (const id of ['ciudades-texto-a', 'ciudades-texto-b']) {
+  for (const id of ['ciudades-texto-a', 'ciudades-texto-b', 'ciudades-texto-u']) {
     const solapa = foco || id === 'ciudades-texto-a';
     const capa = map.getLayer(id);
     if (!capa) continue;
@@ -1022,7 +1047,8 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
     // El zoom mínimo se mira aparte: la capa de capitales ('a') ya solapa de serie y, si no, se quedaba con su mínimo 2,5
     // también con foco (la capital elegida para el plano aparecía de golpe al pasar el zoom 2,5). Solo en el atlas: los
     // demás estilos tienen otros mínimos (estilos.ts).
-    const minimo = foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5;
+    // La de escala urbana ('u', ciudades medianas del sitio) no baja nunca de su zoom: a escala de país serían ruido.
+    const minimo = id === 'ciudades-texto-u' ? ZOOM_URBANO : foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5;
     if (p.estilo === 'atlas' && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
   }
   // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables. Igual las
@@ -1912,8 +1938,10 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   // Ciudades que se pintan en este cuadro, con su caja: luego ninguna pisa a otra (punto y nombre).
   const pintadas: {id: number; rank: number; capital: boolean; caja: [number, number, number, number]}[] = [];
   if (ciudadesBase.length) {
+    // A escala urbana el atlas también nombra las ciudades medianas (capa 'ciudades-texto-u', rango ≤ 7).
+    const rangoMax = zMapa >= ZOOM_URBANO ? 7 : 3;
     for (const ci of ciudadesBase) {
-      if (atlas && ci.rank > 3) continue;
+      if (atlas && ci.rank > rangoMax) continue;
       if (mision || (delPlano && !delPlano.has(ci.id)) ||
         (anclasHistoria && !anclasHistoria.some(([x, y]) => Math.abs(x - ci.en[0]) < 0.6 && Math.abs(y - ci.en[1]) < 0.6))) {
         nuevas.add(ci.id);
@@ -2002,7 +2030,13 @@ const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> =>
   // (sin geometría de hoy), ninguna: Viena, Praga o Minsk salían por toda Europa en un mapa de 1991 sin contar nada (los
   // lugares que importan los nombra la pieza con sus pines).
   const hayPaises = p.elementos.some((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio'));
-  const cands = (ciudadesBase ?? []).filter((ci) => ci.capital && (geos.length ? dentroDe(ci.en[0], ci.en[1]) : !hayPaises));
+  // A escala urbana (plano a z ≥ ZOOM_URBANO) la ciudad que se ve se nombra SIEMPRE, sea o no de un país de la historia y
+  // sea o no capital (rango ≤ 7): Bogotá desaparecía en el despegue de Starship desde Bogotá a z12 porque la misión no
+  // lleva países y ni la ciudad ni su capital entraban como candidatas (09-11). Sigue teniendo que caber todo el plano.
+  const zPlano = vistaEn(p.camara, (t0 + t1) / 2, W)?.zoom ?? 0;
+  const urbana = zPlano >= ZOOM_URBANO;
+  const cands = (ciudadesBase ?? []).filter((ci) => (urbana && ci.rank <= 7) ||
+    (ci.capital && (geos.length ? dentroDe(ci.en[0], ci.en[1]) : !hayPaises)));
   const ids = new Set<number>();
   const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
   // Los nombres de la historia de este plano (en su punto si es fijo, si no en su rótulo extra): la capital no se pinta

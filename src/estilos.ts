@@ -1006,9 +1006,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'icon-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]}} as unknown as LayerSpecification,
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
-    if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
+    // A escala urbana (z ≥ ZOOM_URBANO) también la ciudad del sitio aunque sea mediana (rango 4–7): Necoclí, Boca Chica…
+    if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3), ...capa('u', ZOOM_URBANO, 4, 7));
     // Los demás estilos, igual de contenidos: al acercarse, las ciudades pequeñas (Zhongli, Hsinchu…) tapaban el objetivo.
-    else ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5));
+    else ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5), ...capa('u', ZOOM_URBANO, 6, 8));
   }
   // Fuera del atlas los países van después: las capas de arriba se colocan primero y ganan las colisiones. En el atlas,
   // al revés: el punto y el nombre de la capital mandan y el rótulo de país se aparta (Riad ya no cae sobre SAUDITA).
@@ -1185,6 +1186,42 @@ export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.mi
 
 /** Estilos sobre los que se superpone el plano de ciudad ('calles' ya es OSM; el satélite lleva su foto). */
 export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'satelite';
+/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite) y las luces de noche. */
+export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces';
+/** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
+export const ZOOM_URBANO = 9;
+/** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
+export const ZOOM_MANCHA = 7.5;
+const rgbHex = (h: string) => /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null;
+/** Mezcla dos colores hex (k = 0 → a, 1 → b); si alguno no es hex, devuelve b. */
+const mezclarHex = (a: string, b: string, k: number) => {
+  const [x, y] = [rgbHex(a), rgbHex(b)];
+  if (!x || !y) return b;
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+/**
+ * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, una trama de
+ * manzanas (imagen 'mm-manzanas|color', capas.ts) y un filo fino. Con el plano de OSM encendido se aclara al llegar sus
+ * calles (z10,5–12) para no ensuciarlas; sin él (o sin internet) se queda.
+ */
+const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecification[] => {
+  const oscuro = ['noche', 'noche-dramatica'].includes(id) || (rgbHex(c.tierra) ?? [200]).reduce((a, b) => a + b, 0) / 3 < 90;
+  const tinta = oscuro ? '#E8D9B0' : (rgbHex(c.ciudadTexto) ? c.ciudadTexto : '#2B2420');
+  const relleno = mezclarHex(c.tierra, tinta, oscuro ? 0.22 : 0.2);
+  const trama = mezclarHex(c.tierra, tinta, oscuro ? 0.4 : 0.42);
+  const filo = mezclarHex(c.tierra, tinta, 0.5);
+  const z = ZOOM_MANCHA;
+  const op = (max: number): ExpressionSpecification => (conPlano
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 12, max * 0.45]
+    : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
+  return [
+    {id: 'urbano-relleno', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-color': relleno, 'fill-opacity': op(0.75), 'fill-antialias': true}},
+    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8)}},
+    {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7),
+      'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.4] as unknown as ExpressionSpecification}},
+  ] as LayerSpecification[];
+};
 /** Colores y letra del plano de ciudad: la tierra y el agua del juego activo, rótulos con la letra del estilo. */
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
   tierra: c.tierra,
@@ -1275,9 +1312,15 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     configurarEdificios({activo: false, noche: false});
   }
 
+  // ── Mancha urbana (Natural Earth 10m urban areas, dominio público) ─────────────────────────────────────────
+  // A escala urbana la ciudad se ve en cualquier estilo: su huella real con una trama de manzanas, de z7,5 en adelante,
+  // debajo del plano de OSM (que la afina con calles y edificios) y sin internet también. Ver opcionesDeEstilo.
+  const mancha = manchaUrbanaActiva(id, o);
+  if (mancha) sources['ne-urbano'] = {type: 'geojson', data: abs('data/tematicas/areas-urbanas.geojson'), tolerance: 0.2};
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
     ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
+    ...(mancha ? capasMancha(id, c, Boolean(o.ciudad && admitePlanoCiudad(id))) : []),
     ...capasCiudad,
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),

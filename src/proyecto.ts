@@ -718,9 +718,15 @@ export type OpcionesEstilo = {
   idiomaElegido?: boolean;
   /**
    * Plano de ciudad (src/ciudad2d.ts): al acercarse a zoom ~11, calles, agua, parques, edificios planos, puentes y
-   * nombres de OpenStreetMap con los colores del estilo. Necesita internet (teselas de OpenFreeMap).
+   * nombres de OpenStreetMap con los colores del estilo. Necesita internet (teselas de OpenFreeMap). Sin valor, automático
+   * (encendido salvo en mapas de época: opcionesDeEstilo); `false` lo apaga.
    */
   ciudad?: boolean;
+  /**
+   * Mancha urbana real (Natural Earth 10m urban areas, dominio público; public/data/tematicas/areas-urbanas.geojson) con su
+   * trama de manzanas, de z7,5 en adelante. Sin valor, automática como `ciudad`; también se ve sin internet.
+   */
+  manchaUrbana?: boolean;
 };
 
 /**
@@ -1142,4 +1148,31 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   // levantaba los negros. Solo una vez: si después alguien lo sube a mano, se respeta.
   if ((p.esquema ?? 1) < 2 && n.estilo === 'atlas' && n.opciones.etalonaje > 0) n.opciones.etalonaje = 0;
   return n;
+};
+
+/**
+ * Opciones con las que se construye el estilo del mapa (src/estilos.ts): las del proyecto y, si no dice nada del plano de
+ * ciudad, el plano de ciudad automático. A escala urbana la ciudad se ve SIEMPRE, en cualquier estilo y proyecto: la
+ * mancha urbana de Natural Earth desde z7,5 y el plano de OpenStreetMap (calles, agua, parques, edificios y nombres)
+ * desde z10,4. Antes el plano solo salía si se encendía a mano o desde la pestaña Ciudades, y una misión de Starship
+ * desde Bogotá a z12 enseñaba solo el relieve sepia, sin ciudad (09-11). No cuesta nada a escala de país: MapLibre no
+ * pide teselas de una capa por debajo de su minzoom. `ciudad: false` explícito lo apaga. Los mapas de época no lo
+ * llevan (las calles de hoy no van en 1815 ni en un campo de batalla con su suelo real).
+ */
+export const esMapaDeEpoca = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>) =>
+  p.epoca != null || Boolean(p.opciones.politicaEpoca || p.opciones.capaHistorica || p.opciones.suelo) ||
+  p.elementos.some((e) => e.tipo === 'epoca' && !e.oculto);
+export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>): OpcionesEstilo => {
+  const epoca = esMapaDeEpoca(p);
+  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, manchaUrbana: p.opciones.manchaUrbana ?? !epoca};
+};
+/**
+ * Línea de fuente con «© OpenStreetMap contributors» cuando el plano de ciudad automático (opcionesDeEstilo) llega a
+ * verse: alguna toma a z ≥ 10,4 (donde entra el plano) o una cámara de seguimiento (despegue a z12). ODbL pide la
+ * atribución en la imagen; con el plano encendido a mano ya la pone quien lo enciende.
+ */
+export const conCreditoCiudad = <P extends Pick<Proyecto, 'epoca' | 'opciones' | 'elementos' | 'camara' | 'fuente' | 'estilo'>>(p: P): P => {
+  if (p.opciones.ciudad !== undefined || p.estilo === 'calles' || p.estilo === 'satelite' || /openstreetmap/i.test(p.fuente ?? '')) return p;
+  if (!opcionesDeEstilo(p).ciudad || !p.camara.some((k) => k.seguir || k.zoom >= 10.4)) return p;
+  return {...p, fuente: [p.fuente, '© OpenStreetMap contributors'].filter(Boolean).join(' · ')};
 };

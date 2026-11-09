@@ -21,7 +21,7 @@ import {cargarOrbitaAcople, conOrbita} from './overlay';
 import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './overlay';
 import {planExportacion} from './formatos';
 import {esReflejo, medirReflejo} from './reflejo';
-import type {Proyecto} from './proyecto';
+import {opcionesDeEstilo, type Proyecto} from './proyecto';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 import {fijarPresupuestoTrozos} from './trozos';
 
@@ -306,7 +306,7 @@ class Renderizador {
       await prepararAjustesRender([...this.p.camara, ...(this.vistaFija ? [this.vistaFija] : [])]);
       this.ajustesCongelados = true;
     }
-    const estilo = await construirEstilo(this.p.estilo, this.p.opciones, this.p.preset, escalaPuntos(this.p.ancho, this.p.alto));
+    const estilo = await construirEstilo(this.p.estilo, opcionesDeEstilo(this.p), this.p.preset, escalaPuntos(this.p.ancho, this.p.alto));
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
     const q = new URLSearchParams(location.search);
