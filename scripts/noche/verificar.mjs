@@ -78,6 +78,9 @@ const pasos = [
   ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
+  // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)
+  // si están los datos ($EE_DATOS_GRANDES/hiperreal) y nada de la textura en git ni en dist/.
+  ['Hiperreal: determinismo y textura real', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 16)]],
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
   // Regla 16 en los 6 estilos: el nombre de época (ÁFRICA bajo «ROMA EN SU APOGEO») y la ciudad tapados por un texto se apagan.
   ['Nombres tapados por textos: los 6 estilos', 'node', ['scripts/prueba-rotulos-estilos.mjs', String(PUERTO_BASE + 5)]],

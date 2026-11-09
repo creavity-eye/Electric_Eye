@@ -1117,7 +1117,8 @@ servidor.registerTool('configurar_estilo', {
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
     'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
     'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
-    'líneas de agua). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
+    'líneas de agua), hiperreal (foto real de satélite Sentinel-2 2016 de EOX, graduada con una LUT propia: tierra y mar ' +
+    'reales sin colores planos, relieve suave encima; para entrar en escena y dar lugar y escala). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
     'cielo de día, cámara a 52° y piezas 3D con sol cálido, contraluz fuerte y tonos ACES).',
   inputSchema: {
     estilo: z.enum(IDS_ESTILO).optional(),

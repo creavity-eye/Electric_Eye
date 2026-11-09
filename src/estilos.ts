@@ -47,6 +47,7 @@ export const ATRIBUCION = {
   nocheDramatica: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS',
   coberturas: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
   grabado: 'Relieve grabado: AWS Terrain Tiles (Mapzen/Joerd) · costas: Natural Earth',
+  hiperreal: 'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0',
 };
 
 /** Primera dirección del Black Marble que responde en este ordenador (o null sin conexión). */
@@ -184,6 +185,15 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     politico: ['rgba(0,0,0,0)'],
     acento: '#FF4A2E',
   },
+  // Hiperreal: la paleta de Tierra real (la imagen trae tierra y mar).
+  hiperreal: {
+    espacio: '#03060B', oceano: '#0E2C4A', tierra: '#4A5A3A', frontera: 'rgba(255,255,255,0.8)', costa: 'rgba(0,0,0,0)',
+    provincia: 'rgba(255,255,255,0.3)', rio: 'rgba(0,0,0,0)', lago: '#123A5C',
+    etiquetaPais: '#FFFFFF', haloPais: 'rgba(0,0,0,0.72)', ciudad: '#FFFFFF', ciudadTexto: '#FFFFFF',
+    haloCiudad: 'rgba(0,0,0,0.75)', mar: '#A9C6E0', sombra: '#000000', luz: '#FFFFFF', intensidadRelieve: 0.3,
+    politico: ['rgba(0,0,0,0)'],
+    acento: '#FF4A2E',
+  },
   // Noche dramática: relieve gris azulado, mar casi negro con la batimetría apenas insinuada y las luces de la NASA.
   'noche-dramatica': {
     espacio: '#010204', oceano: '#04070C', tierra: '#232C38', frontera: 'rgba(150,170,200,0.45)', costa: 'rgba(0,0,0,0)',
@@ -235,7 +245,7 @@ export const PALETAS: Record<EstiloId, Paleta> = {
 export const NOMBRES_ESTILO = Object.fromEntries(CATALOGO_ESTILOS.map((e) => [e.id, e.es])) as Record<EstiloId, string>; // servidor/catalogo-estilos.mjs
 
 /** Estilos de imagen fija (relieve/<estilo>, scripts/generar-teselas-estilos.py y generar-coberturas/grabado.py): sin fronteras salvo que las pida un elemento. */
-export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado'];
+export const ESTILOS_IMAGEN: EstiloId[] = ['hipsometrico', 'tierra', 'noche-dramatica', 'coberturas', 'grabado', 'hiperreal'];
 const esImagen = (id: EstiloId) => ESTILOS_IMAGEN.includes(id);
 
 /** Paleta efectiva: la del estilo base con lo que sobrescriba el preset. */
@@ -328,6 +338,12 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.coberturas},
   'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.grabado},
+  // Hiperreal (scripts/hiperreal/preparar-textura.py, datos fuera del repositorio): EOX 2016 graduada con la LUT propia.
+  // Base mundial hasta z5 (se escala) y detalle z6–9 donde se ha preparado; lo que falta es transparente.
+  'img-hiperreal-base': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
+    attribution: ATRIBUCION.hiperreal},
+  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.webp'], tileSize: 256, minzoom: 6, maxzoom: 9,
+    attribution: ATRIBUCION.hiperreal},
   'img-luces': {type: 'raster', tiles: [abs('relieve/luces-noche/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.nocheDramatica},
   // Una sola tesela para todo el mundo (z0, sobreescalada): los rótulos de país compiten por el sitio en el orden de
@@ -563,6 +579,18 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
+    } else if (id === 'hiperreal') {
+      // Textura real (EOX 2016 + LUT): base mundial escalada y, encima, el detalle de z6–9 donde exista. Relieve fijo
+      // muy suave encima para que las cordilleras tengan volumen sin ensuciar la foto.
+      const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
+      // Ajuste fino sobre la LUT: los desiertos de Sentinel-2 salían quemados y amarillos (revisión de capturas): techo
+      // de luces al 86 %, saturación −18 % y algo de contraste; el mar casi no cambia (ya es oscuro).
+      const foto = {...img, 'raster-brightness-max': 0.86, 'raster-saturation': -0.18, 'raster-contrast': 0.08} as const;
+      capas.push({id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}});
+      capas.push({id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}});
+      capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img,
+        'raster-opacity': 0.3, 'raster-saturation': -1}});
     } else if (id === 'coberturas') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});

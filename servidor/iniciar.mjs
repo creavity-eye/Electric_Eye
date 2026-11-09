@@ -78,6 +78,7 @@ try {
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
 const RELIEVE = join(RAIZ, 'relieve');
+const HIPERREAL = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
 const TEMATICAS = join(RAIZ, 'public', 'data', 'tematicas');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.log('  Falta la carpeta dist/ del editor. Compilando (solo esta vez)...');
@@ -226,6 +227,17 @@ const atender = (req, res) => {
       res.writeHead(200, {'Content-Type': tesela.endsWith('.png') ? 'image/png' : 'image/webp', 'Cache-Control': 'max-age=86400'});
       return enviar(tesela, res);
     }
+  }
+  // Textura del estilo Hiperreal: fuera del repositorio ($EE_DATOS_GRANDES/hiperreal, scripts/hiperreal/preparar-textura.py).
+  // La que falta (fuera de las zonas preparadas), transparente: debajo asoma el nivel bajo.
+  if (ruta.startsWith('/hiperreal/')) {
+    const tesela = normalize(join(HIPERREAL, ruta.slice('/hiperreal/'.length)));
+    if (tesela.startsWith(HIPERREAL + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
+      res.writeHead(200, {'Content-Type': 'image/webp', 'Cache-Control': 'max-age=86400'});
+      return enviar(tesela, res);
+    }
+    res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(PNG_VACIO);
+    return;
   }
   // Capas temáticas (~30 MB): se sirven de public/, sin copia en dist/ dentro del repositorio.
   if (ruta.startsWith('/data/tematicas/')) {

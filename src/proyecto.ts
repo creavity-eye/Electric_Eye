@@ -610,7 +610,7 @@ export type Elemento = ElemEspacio | ElemEsquema | ElemPais | ElemRuta | ElemPin
 export type TipoElemento = Elemento['tipo'];
 
 export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'noche' | 'luces' | 'satelite' | 'calles' | 'minimal'
-  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego';
+  | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego' | 'hiperreal';
 
 export type OpcionesEstilo = {
   relieve: boolean;
@@ -837,6 +837,8 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
     vineta: 0.6, desenfoque: 0.3, etalonaje: 0},
   coberturas: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
     vineta: 0.35, desenfoque: 0.3, etalonaje: 0},
+  hiperreal: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
+    vineta: 0.45, desenfoque: 0.25, etalonaje: 0},
   grabado: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.3,
     vineta: 0.5, desenfoque: 0.2, etalonaje: 0},
 };

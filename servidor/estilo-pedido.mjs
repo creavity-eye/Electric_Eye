@@ -20,6 +20,7 @@ export const NOMBRES_ESTILO = {
   'noche-dramatica': ['noche dramatica', 'noche-dramatica', 'black marble'],
   coberturas: ['coberturas', 'coberturas del suelo', 'cobertura del suelo', 'worldcover', 'usos del suelo'],
   videojuego: ['videojuego', 'video juego', 'estilo videojuego', 'estrategia', 'estrategia en tiempo real', 'rts', 'juego'],
+  hiperreal: ['hiperreal', 'hiperrealista', 'hyperreal', 'fotorrealista', 'photoreal', 'cinematografico real'],
   grabado: ['grabado', 'papel antiguo', 'lamina antigua', 'grabado antiguo', 'sepia'],
 };
 

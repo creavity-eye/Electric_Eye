@@ -21,6 +21,27 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
   createReadStream(f).on('error', () => res.destroy()).pipe(res);
 };
 
+// Textura del estilo Hiperreal (scripts/hiperreal/preparar-textura.py): datos pesados FUERA del repositorio, en
+// $EE_DATOS_GRANDES/hiperreal. Tesela que falta: PNG transparente (debajo asoma el nivel bajo).
+const DATOS_HIPERREAL = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
+const PNG_TRANSPARENTE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
+  let ruta = '';
+  try {
+    ruta = decodeURIComponent((req.url ?? '').split('?')[0]);
+  } catch {
+    ruta = '';
+  }
+  const f = normalize(join(DATOS_HIPERREAL, ruta));
+  if (ruta && f.startsWith(DATOS_HIPERREAL) && existsSync(f) && statSync(f).isFile()) {
+    res.setHeader('Content-Type', 'image/webp');
+    createReadStream(f).on('error', () => res.destroy()).pipe(res);
+    return;
+  }
+  res.setHeader('Content-Type', 'image/png');
+  res.end(PNG_TRANSPARENTE);
+};
+
 export default defineConfig({
   base: './',
   // El worker de MapLibre 6 es un módulo ES.
@@ -37,9 +58,11 @@ export default defineConfig({
     name: 'relieve',
     configureServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
+      server.middlewares.use('/hiperreal', servirHiperreal);
     },
     configurePreviewServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
+      server.middlewares.use('/hiperreal', servirHiperreal);
     },
   }, {
     name: 'version',
