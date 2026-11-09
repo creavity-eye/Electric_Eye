@@ -1771,7 +1771,8 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   for (const id of map.getLayersOrder()) {
     const l = {id};
     if (l.id === 'mares') {
-      const vis = activo ? 'none' : 'visible';
+      // Hiperreal (dar lugar y escala) nombra siempre los mares: golfo Pérsico, golfo de Omán…
+      const vis = activo && p.estilo !== 'hiperreal' ? 'none' : 'visible';
       if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
       continue;
     }

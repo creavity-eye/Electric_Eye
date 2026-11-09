@@ -39,6 +39,8 @@ try {
   const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
   const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
   await pag.routeWebSocket(/.*/, () => {});
+  // Sin red de verdad: fuera de este servidor nada responde (el relieve de AWS fallaba a ratos y rompía el determinismo).
+  await pag.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   pag.on('console', (m) => m.type() === 'error' && console.log('consola:', m.text().slice(0, 200)));
   pag.on('requestfailed', (r) => console.log('falló:', r.url().slice(0, 120)));
   await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});

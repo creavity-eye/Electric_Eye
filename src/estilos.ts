@@ -522,22 +522,27 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
  * rama sustituye esta función. Mientras, un degradado por profundidad con la batimetría que ya hay (terrazas de
  * scripts/preparar-batimetria.py) al 85 % (60 % de cerca) sobre el mar de la foto y el relieve, que sale azul marino plano.
  */
-export const capasMarHiperreal = (): LayerSpecification[] => marDegradado(['#1F5C86', 200, '#1A5079', 1000, '#15456C',
-  2000, '#113B60', 3000, '#0D3254', 4000, '#0A2947', 5000, '#08213B', 6000, '#061A30'], 0.85).map((c) => ({...c,
-  // Tapa el sombreado del fondo marino; de cerca la costa de Natural Earth (~5 km) no casa con la de la foto y el
-  // degradado se aclara para que se vea la costa real.
-  paint: {...c.paint, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.85, 9, 0.6]}} as LayerSpecification));
+export const capasMarHiperreal = (): LayerSpecification[] => [
+  // El mar de EOX no es foto: es un sombreado sintético de batimetría con escalones, costuras entre teselas de
+  // distinto nivel y manchas sueltas (Ormuz). Se tapa con un velo azul al 78 % y, encima, el degradado por
+  // profundidad muy suave (22 %): se lee la plataforma y el talud sin escalones marcados. La rama de agua (GEBCO
+  // continuo + agua viva) sustituye esta función.
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#164C78', 'fill-antialias': false, 'fill-opacity': 0.78}},
+  {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {'fill-antialias': false, 'fill-opacity': 0.22,
+    'fill-color': ['step', ['get', 'prof'], '#1F5C86', 200, '#174E78', 1000, '#12416A', 2000, '#0E365C', 3000, '#0B2D50',
+      4000, '#092645', 5000, '#07203B', 6000, '#061A31'] as unknown as ExpressionSpecification}},
+];
 
 /**
  * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
- *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 70 %,
- *    contraste +0,3 (devuelve dunas y wadis), saturación −0,2.
+ *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 60 %,
+ *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,08 (ocre, no blanco).
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
 const capasHiperreal = (): LayerSpecification[] => {
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.03, 'raster-contrast': 0.3, 'raster-saturation': -0.2} as const;
+  const foto = {...img, 'raster-brightness-max': 0.6, 'raster-brightness-min': 0.04, 'raster-contrast': 0.32, 'raster-saturation': 0.08} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
@@ -1145,11 +1150,22 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   }
   if (atlas) capas.push(...ciudades);
   if (id === 'hiperreal') {
+    // Las ciudades van encima (se colocan primero) y los países, ya sin solaparse, se apartan de ellas (IRAK pisaba a
+    // Bagdad). Tamaño de país contenido (el del atlas crece ×1,37 por nivel: a z6–7 IRÁN u OMÁN no cabían y no salía
+    // ninguno). Países en crema a plena opacidad con halo oscuro (en gris al 56 % del atlas no se leían sobre la foto),
+    // margen de colisión menor y algo más pequeños para que entren todos los vecinos (SIRIA, JORDANIA, EGIPTO…).
     for (const l of capas) {
       if (l.type !== 'symbol' || !l.paint) continue;
       const pt = l.paint as Record<string, unknown>;
-      if ('text-color' in pt) Object.assign(pt, {'text-color': l.id === 'mares' ? c.mar : c.etiquetaPais, 'text-halo-color': c.haloPais,
-        'text-halo-width': 1.4, 'text-halo-blur': 0.6});
+      const lay = (l.layout ?? {}) as Record<string, unknown>;
+      const pais = l.id.startsWith('paises-etiquetas');
+      // Nada se monta: ni las capitales (en el atlas siempre salen) pisan a un país ni al revés (IRAK y Bagdad).
+      if (l.id.startsWith('ciudades-')) Object.assign(lay, {'text-allow-overlap': false, 'icon-allow-overlap': false});
+      if (pais) Object.assign(lay, {'text-padding': 2, 'text-allow-overlap': false,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['-', 15, ['get', 'rank']], 5, ['-', 22, ['get', 'rank']],
+          8, ['-', 30, ['*', 1.5, ['get', 'rank']]]]});
+      if ('text-color' in pt) Object.assign(pt, {'text-color': l.id === 'mares' ? c.mar : pais ? c.etiquetaPais : c.ciudadTexto,
+        'text-halo-color': c.haloPais, 'text-halo-width': pais ? 1.8 : 1.4, 'text-halo-blur': 0.6, ...(pais ? {'text-opacity': BORDE_PAIS} : {})});
     }
   }
   return capas;
