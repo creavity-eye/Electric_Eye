@@ -100,7 +100,19 @@ const ganchos = ([ciudades]) => {
     } catch { /* estilo cambiando */ }
     for (const c of w.__ciudades) {
       const px = map.project(c.c);
-      if (px.x >= 0 && px.y >= 0 && px.x <= W && px.y <= H) info.ciudades.push({nombre: c.nombre, pob: c.pob, x: px.x / W, y: px.y / H});
+      if (!(px.x >= 0 && px.y >= 0 && px.x <= W && px.y <= H)) continue;
+      // Lo urbano que pinta el mapa alrededor (calles, edificios, usos del suelo: capas plano-* y ee-ciudad-* de las
+      // teselas de OpenStreetMap). Sin nada, la ciudad no está aunque haya millones de habitantes.
+      let urbano = 0;
+      if (map.getZoom() >= 9) {
+        const r = 0.12 * Math.min(W, H);
+        try {
+          for (const f of map.queryRenderedFeatures([[px.x - r, px.y - r], [px.x + r, px.y + r]])) {
+            if (/^(plano|ee-ciudad)-/.test(f.layer.id) || /^(transportation|building|landuse)$/.test(f.sourceLayer ?? '')) urbano++;
+          }
+        } catch { /* sin teselas */ }
+      }
+      info.ciudades.push({nombre: c.nombre, pob: c.pob, x: px.x / W, y: px.y / H, urbano});
     }
     for (const e of w.__p?.elementos ?? []) {
       if (e.oculto || !Array.isArray(e.en) || !['texto', 'pin'].includes(e.tipo) || !String(e.texto ?? '').trim()) continue;

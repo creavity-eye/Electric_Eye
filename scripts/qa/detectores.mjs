@@ -32,7 +32,6 @@ export const UMBRAL = {
   planoCeldas: 0.8, // fracción de celdas 8×8 sin detalle para llamarlo plano
   ciudadZoom: 10.5, // a partir de este zoom una ciudad grande en cuadro tiene que verse como ciudad
   ciudadPob: 500000, // población mínima para exigirlo
-  ciudadBordes: 0.1, // densidad de bordes en la ventana de la ciudad por debajo: no se ve la ciudad
   rango: 0.3, // p98 − p2 de luminancia por debajo: contraste lavado
   saturacion: 0.045, // saturación media por debajo (estilos de color)
   margenCaja: 4, // px de 1080 que puede salirse una caja de texto
@@ -40,6 +39,7 @@ export const UMBRAL = {
   segundosFoto: 240, // segundos por fotograma (render por software) a partir de los que es lento
 };
 // Estilos que son grises o de papel a propósito: no cuentan como lavados por falta de color.
+const IMAGEN = new Set(['hiperreal', 'satelite', 'tierra']);
 const SIN_COLOR = new Set(['grabado', 'minimal', 'documental', 'noche', 'luces', 'noche-dramatica']);
 
 const corta = (a, b) => {
@@ -67,14 +67,20 @@ export const detectarFotograma = (caso, f) => {
     if (zoom >= UMBRAL.planoZoom && m.celdasPlanas > UMBRAL.planoCeldas) {
       add('PLANO', 'media', `textura plana a zoom ${zoom.toFixed(1)}: ${Math.round(m.celdasPlanas * 100)} % del cuadro sin detalle`);
     }
-    if (m.rango < UMBRAL.rango) add('LAVADO', 'media', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
+    // El atlas es claro a propósito (papel crema y agua gris verdosa): 0,27–0,3 en costas sin ciudad es el estilo; por
+    // debajo de 0,25 ya no se lee nada.
+    if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
     else if (!SIN_COLOR.has(p.estilo) && m.sat < UMBRAL.saturacion && m.media > 0.25) add('LAVADO', 'baja', `color apagado (saturación media ${m.sat.toFixed(3)})`);
     for (const q of m.blancos ?? []) add('BLANCO', 'alta', `cuadro blanco macizo de ${q.ancho}×${q.alto} px en (${q.x}, ${q.y})`);
     if (zoom >= UMBRAL.ciudadZoom) {
       for (const c of m.ciudades ?? []) {
-        if (c.pob < UMBRAL.ciudadPob || c.bordes >= UMBRAL.ciudadBordes) continue;
-        add('SIN_CIUDAD', 'alta', `${c.nombre} (${(c.pob / 1e6).toFixed(1)} M hab.) en cuadro a zoom ${zoom.toFixed(1)} sin textura urbana ` +
-          `(bordes ${c.bordes.toFixed(3)} < ${UMBRAL.ciudadBordes})`, {marca: {x: c.x, y: c.y, r: 0.08}});
+        // Estilos de imagen de satélite: la ciudad viene en la foto. En los demás, el mapa tiene que pintar lo urbano
+        // (calles, edificios, usos): se cuenta en el propio mapa (ganchos de cazar.mjs), no en los píxeles, porque el
+        // sombreado del relieve y los rótulos dan tanto «detalle» como una ciudad (calibrado: Bogotá a z 12,3 sin
+        // ciudad daba 0,49 de bordes por el relieve andino y el cohete).
+        if (c.pob < UMBRAL.ciudadPob || IMAGEN.has(p.estilo) || (c.urbano ?? 1) > 0) continue;
+        add('SIN_CIUDAD', 'alta', `${c.nombre} (${(c.pob / 1e6).toFixed(1)} M hab.) en cuadro a zoom ${zoom.toFixed(1)} sin nada urbano pintado ` +
+          `(0 calles, edificios o usos del suelo alrededor)`, {marca: {x: c.x, y: c.y, r: 0.08}});
       }
     }
   }

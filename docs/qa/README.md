@@ -29,13 +29,13 @@ Salida: `docs/qa/<fecha>-cazador.md` (+ `.json` con todas las medidas) y hojas e
 | Código | Qué mide | Gravedad |
 |---|---|---|
 | NEGRO / VACIO | luminancia media < 0,04 o desviación < 0,02 | alta |
-| SIN_CIUDAD | ciudad ≥ 500 000 hab. en cuadro a zoom ≥ 10,5 con densidad de bordes < 0,10 en su ventana | alta |
+| SIN_CIUDAD | ciudad ≥ 500 000 hab. en cuadro a zoom ≥ 10,5 y el mapa no pinta NADA urbano (calles, edificios, usos de OSM) a su alrededor; no aplica a estilos de imagen (hiperreal, satélite, tierra). Se cuenta en el mapa, no en píxeles: el relieve da tanto «detalle» como una ciudad | alta |
 | PLANO | zoom ≥ 9 y > 80 % de las celdas 8×8 sin detalle | media |
 | CORTADO | caja de texto del motor (eeTextosReel) fuera del cuadro > 4 px o recortada | alta |
 | SOLAPE / SOLAPE_MAPA | cajas que se pisan > 20 %; nombre del mapa visible bajo un texto de la pieza (regla 16) | media |
 | IDIOMA | firmas de `scripts/firmas-idioma.mjs` en textos del overlay y nombres de países/mares/épocas | alta |
 | FUERA | texto o pin vivo (a media vida) con su punto fuera del cuadro | media |
-| LAVADO | p98 − p2 < 0,3, o saturación < 0,045 en estilos de color | media/baja |
+| LAVADO | p98 − p2 < 0,3 (baja; < 0,25 media), o saturación < 0,045 en estilos de color | media/baja |
 | BLANCO | cuadro blanco macizo (`servidor/cuadros-blancos.mjs`, regla 18) | alta |
 | CONSOLA / CUELGUE / LENTO | errores de página, caso sin respuesta, > 240 s por fotograma | alta/alta/media |
 
