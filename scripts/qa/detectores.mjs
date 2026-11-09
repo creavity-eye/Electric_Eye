@@ -116,7 +116,8 @@ export const detectarFotograma = (caso, f) => {
       for (const c of cajas) {
         if (c.tipo === 'rotulo' || c.tipo === 'cartela') continue;
         const s = corta(rc, c.caja) / area(rc);
-        if (s > 0.5) add('SOLAPE_MAPA', 'media', `nombre del mapa «${recorta(r.texto, 30)}» bajo ${c.tipo} «${recorta(c.texto, 30)}»`, {caja: rc});
+        // Códigos de 3 letras (GEO, ARM) en sus capas cortas: casi siempre ya tapados por el fundido del título.
+        if (s > 0.5) add('SOLAPE_MAPA', r.texto.length <= 3 ? 'baja' : 'media', `nombre del mapa «${recorta(r.texto, 30)}» bajo ${c.tipo} «${recorta(c.texto, 30)}»`, {caja: rc});
       }
     }
     // Elementos con texto vivos en este segundo cuyo punto queda fuera del cuadro.
