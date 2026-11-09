@@ -25,7 +25,7 @@ if git ls-files -s | awk '$1=="120000"{print $4}' | grep -q .; then deshacer "la
 if ! git diff --quiet "$antes" HEAD -- package-lock.json; then npm ci --no-audit --no-fund >/dev/null || deshacer "npm ci falló"; fi
 node scripts/generar-catalogo3d.mjs >/dev/null
 node scripts/generar-tabla-catalogo3d.mjs >/dev/null
-node scripts/noche/verificar.mjs || deshacer "la puerta de calidad no dio TODO BIEN"
+node scripts/noche/verificar.mjs --desde "$antes" || deshacer "la puerta de calidad no dio TODO BIEN"
 git add -A dist servidor/catalogo3d.json docs/CATALOGO-3D.md
 git diff --cached --quiet || git commit -q -m "$mensaje$trailers"
 for espera in 0 2 4 8 16; do sleep "$espera"; git push -q origin main && { echo "SUBIDO: $(git log --oneline -1)"; exit 0; }; done

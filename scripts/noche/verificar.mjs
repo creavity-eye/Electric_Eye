@@ -4,6 +4,10 @@
 // servidor, teselas del mar y de las áreas bien trianguladas (scripts/comprobar-teselas.mjs) y la revisión automática
 // de todos los proyectos de la galería (revisarProyecto de servidor/mcp.mjs).
 // Sale con código 1 si algo falla e imprime qué y por qué.
+// Velocidad (09-11; antes ~2 h en serie): los 4 pasos base (tsc, build, catálogo, sintaxis) van en orden y el resto en
+// EE_PUERTA_HILOS carriles a la vez (2 por defecto; cada prueba con navegador tiene su puerto), las más largas primero
+// según los tiempos medidos (.tmp/puerta-tiempos.json). Con `--desde <ref>` (fusionar.sh pasa la main de antes) una prueba
+// con `solo` se omite si ningún archivo cambiado casa con su patrón; sin --desde corre todo.
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
@@ -12,7 +16,7 @@ import {resolve} from 'node:path';
 // puerto propio: si no, dos ejecuciones se pisan. (13 → 14 el 27-10 por cadenas de valor; 25 → 32 el 04-11: hasta +31, idioma total; 32 → 33 el 09-11: +32, hiperreal.)
 const PUERTO_BASE = 6000 + (process.pid % 1000) * 33;
 
-const raiz = resolve(process.argv[2] ?? '.');
+const raiz = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '.');
 const pasos = [
   ['Tipos (tsc)', 'npx', ['tsc', '--noEmit', '-p', '.']],
   ['Build de producción', 'npm', ['run', 'build']],
@@ -86,7 +90,7 @@ const pasos = [
   // al revés: 7 pestañas, menús, diálogos, confirmaciones, un elemento de cada tipo con su inspector, vista previa y
   // fotogramas del render (overlay y rótulos del mapa); más la revisión estática de los textos fijos (~9 min por idioma).
   ['Idioma total EN: nada en español (y revisión estática)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=en']],
-  ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
+  ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 26), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)
@@ -155,7 +159,8 @@ const pasos = [
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
   // Escala real de las piezas 3D (docs/ESCALA-REAL.md): todo el catálogo en el mapa mide lo que su ficha (±2 %) a 26° y 60° N;
   // Ford/F-35, Starship/torre y Ford/Abrams en la misma escena; marcador (no agrandar) a zoom 5; «no a escala» solo si se pide.
-  ['Escala real de las piezas 3D', 'node', ['scripts/prueba-escala-real.mjs', String(PUERTO_BASE + 14000)]],
+  ['Escala real de las piezas 3D', 'node', ['scripts/prueba-escala-real.mjs', String(PUERTO_BASE + 14000)],
+    {solo: /(3d|catalogo|objeto|pieza|modelo|escala|unidad|anatom|three|package-lock)/i}],
   // Estaciones espaciales (docs/ESTACIONES.md): el .glb oficial de NASA de la ISS mide 109 × 73 m ±2 %, sin espejo, con
   // licencia, nombres ES/EN y puertos de acoplamiento en la ficha; Tiangong descartada (no comprobable ±2 %).
   ['Estaciones espaciales: ISS de NASA ±2 %, licencia y puertos', 'node', ['scripts/prueba-estaciones.mjs']],
@@ -211,17 +216,48 @@ const pasos = [
     process.exit(malos ? 1 : 0);`]],
 ];
 
+const {spawn} = await import('node:child_process');
+const {existsSync, readFileSync, writeFileSync, mkdirSync} = await import('node:fs');
+const desdeI = process.argv.indexOf('--desde');
+const desde = desdeI > 0 ? process.argv[desdeI + 1] : null;
+const cambiados = desde ? spawnSync('git', ['diff', '--name-only', desde, 'HEAD'], {cwd: raiz, encoding: 'utf8'}).stdout.split('\n').filter(Boolean) : null;
+const HILOS = Math.max(1, Number(process.env.EE_PUERTA_HILOS ?? 2));
+const fTiempos = resolve(raiz, '.tmp/puerta-tiempos.json');
+const tiempos = existsSync(fTiempos) ? JSON.parse(readFileSync(fTiempos, 'utf8')) : {};
+const BASE = 4; // tsc, build, catálogo y sintaxis: el resto necesita el build hecho.
+
 let fallos = 0;
-for (const [nombre, cmd, args] of pasos) {
-  const t0 = Date.now();
-  const r = spawnSync(cmd, args, {cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60 * 60_000});
-  const ok = r.status === 0;
-  const s = ((Date.now() - t0) / 1000).toFixed(0);
+const informar = (nombre, ok, s, salida) => {
   console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)`);
-  if (!ok) {
-    fallos++;
-    console.log(((r.stdout ?? '') + (r.stderr ?? '')).trim().split('\n').slice(-25).map((l) => '      ' + l).join('\n'));
-  }
+  if (!ok) { fallos++; console.log(salida.trim().split('\n').slice(-25).map((l) => '      ' + l).join('\n')); }
+};
+const correr = (nombre, cmd, args) => new Promise((fin) => {
+  const t0 = Date.now();
+  let salida = '';
+  const h = spawn(cmd, args, {cwd: raiz, stdio: ['ignore', 'pipe', 'pipe']});
+  h.stdout.on('data', (d) => { salida += d; }); h.stderr.on('data', (d) => { salida += d; });
+  const reloj = setTimeout(() => { salida += '\n(tiempo agotado: 60 min)'; h.kill('SIGKILL'); }, 60 * 60_000);
+  h.on('close', (codigo) => {
+    clearTimeout(reloj);
+    const s = Math.round((Date.now() - t0) / 1000);
+    tiempos[nombre] = s;
+    informar(nombre, codigo === 0, s, salida);
+    fin();
+  });
+});
+for (const [nombre, cmd, args] of pasos.slice(0, BASE)) await correr(nombre, cmd, args);
+if (fallos) {
+  console.log(`\n${fallos} comprobación(es) fallida(s): NO subir.`);
+  process.exit(1);
 }
+const cola = pasos.slice(BASE).filter(([nombre, , , opc]) => {
+  if (!opc?.solo || !cambiados || cambiados.some((f) => opc.solo.test(f))) return true;
+  console.log(`omit  ${nombre} (sin cambios que la afecten desde ${desde.slice(0, 7)})`);
+  return false;
+}).sort((a, b) => (tiempos[b[0]] ?? 60) - (tiempos[a[0]] ?? 60));
+await Promise.all(Array.from({length: HILOS}, async () => {
+  for (let p = cola.shift(); p; p = cola.shift()) await correr(p[0], p[1], p[2]);
+}));
+try { mkdirSync(resolve(raiz, '.tmp'), {recursive: true}); writeFileSync(fTiempos, JSON.stringify(tiempos, null, 1)); } catch {}
 console.log(fallos ? `\n${fallos} comprobación(es) fallida(s): NO subir.` : '\nTODO BIEN');
 process.exit(fallos ? 1 : 0);
