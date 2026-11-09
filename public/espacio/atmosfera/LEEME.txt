@@ -1,0 +1,4 @@
+Tablas precalculadas de la atmósfera de Bruneton (transmitancia, dispersión combinada e irradiancia), Float16 RGBA.
+Origen: @takram/three-atmosphere 0.19.1 (assets/), licencia MIT, © Takram LLC / Shota Matsuda; modelo de
+E. Bruneton y F. Neyret, «Precomputed Atmospheric Scattering» (2008) y su implementación de referencia (BSD-3).
+Parámetros: AtmosphereParameters.DEFAULT (Tierra, radio 6360–6420 km). Uso en src/espacio/atmosfera.ts.
