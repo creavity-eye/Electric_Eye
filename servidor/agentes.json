@@ -9,7 +9,8 @@
       "mcp__electric-eye__ver_encargo",
       "mcp__electric-eye__hoja_lideres",
       "mcp__electric-eye__buscar_modelos_3d",
-      "mcp__electric-eye__efemerides_espacio"
+      "mcp__electric-eye__efemerides_espacio",
+      "mcp__electric-eye__infraestructura_espacial"
     ],
     "model": "inherit"
   },

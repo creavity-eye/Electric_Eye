@@ -19369,7 +19369,7 @@
   },
   {
    "clave": "loco-best-friend-1830",
-   "nombre": "Best Friend of Charleston (1830)",
+   "nombre": "Locomotora «Best Friend» de Charleston (1830)",
    "nombre_en": "Best Friend of Charleston (1830)",
    "familia": "civil",
    "tipo": "locomotora",
@@ -20836,6 +20836,772 @@
    ]
   },
   {
+   "clave": "cohete-falcon-9",
+   "nombre": "Falcon 9 Block 5 (cohete)",
+   "nombre_en": "Falcon 9 Block 5 (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 3,66 m de diámetro y 70 m de alto (5,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 3.66 m in diameter and 70 m tall (5.2 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    5.2,
+    5.2,
+    70
+   ],
+   "diametro": 3.66,
+   "tam": 1.16,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Falcon 9 Block 5",
+    "falcon-9",
+    "falcon 9"
+   ]
+  },
+  {
+   "clave": "cohete-falcon-heavy",
+   "nombre": "Falcon Heavy (cohete)",
+   "nombre_en": "Falcon Heavy (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 3,66 m de diámetro y 70 m de alto (12,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 3.66 m in diameter and 70 m tall (12.2 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    12.2,
+    5.2,
+    70
+   ],
+   "diametro": 3.66,
+   "tam": 1.16,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Falcon Heavy",
+    "falcon-heavy",
+    "falcon heavy"
+   ]
+  },
+  {
+   "clave": "cohete-vulcan",
+   "nombre": "Vulcan Centaur (cohete)",
+   "nombre_en": "Vulcan Centaur (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 5,4 m de diámetro y 61,6 m de alto (8,7 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 5.4 m in diameter and 61.6 m tall (8.7 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    8.7,
+    5.42,
+    61.6
+   ],
+   "diametro": 5.4,
+   "tam": 1.12,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Vulcan Centaur",
+    "vulcan"
+   ]
+  },
+  {
+   "clave": "cohete-new-glenn",
+   "nombre": "New Glenn (cohete)",
+   "nombre_en": "New Glenn (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 7 m de diámetro y 98 m de alto (7 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 7 m in diameter and 98 m tall (7 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    7.03,
+    7.03,
+    98
+   ],
+   "diametro": 7,
+   "tam": 1.29,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "New Glenn",
+    "new-glenn",
+    "new glenn"
+   ]
+  },
+  {
+   "clave": "cohete-sls",
+   "nombre": "SLS Block 1 (Sistema de Lanzamiento Espacial)",
+   "nombre_en": "SLS Block 1 (Space Launch System) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 8,4 m de diámetro y 98 m de alto (16,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 8.4 m in diameter and 98 m tall (16.9 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    16.91,
+    8.43,
+    98
+   ],
+   "diametro": 8.4,
+   "tam": 1.29,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "SLS Block 1 (Sistema de Lanzamiento Espacial)",
+    "SLS Block 1 (Space Launch System)",
+    "sls"
+   ]
+  },
+  {
+   "clave": "cohete-electron",
+   "nombre": "Electron (cohete)",
+   "nombre_en": "Electron (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,2 m de diámetro y 18 m de alto (1,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.2 m in diameter and 18 m tall (1.2 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    1.2,
+    1.2,
+    18
+   ],
+   "diametro": 1.2,
+   "tam": 0.78,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Electron",
+    "electron"
+   ]
+  },
+  {
+   "clave": "cohete-firefly-alpha",
+   "nombre": "Firefly Alpha (cohete)",
+   "nombre_en": "Firefly Alpha (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,8 m de diámetro y 29,5 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.8 m in diameter and 29.5 m tall (2 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    2,
+    2,
+    29.48
+   ],
+   "diametro": 1.8,
+   "tam": 0.9,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Firefly Alpha",
+    "firefly-alpha",
+    "firefly alpha"
+   ]
+  },
+  {
+   "clave": "cohete-cz-5",
+   "nombre": "Larga Marcha 5 (cohete)",
+   "nombre_en": "Long March 5 (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 5 m de diámetro y 57 m de alto (9,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 5 m in diameter and 57 m tall (9.4 m at its widest).",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    9.36,
+    9.36,
+    57
+   ],
+   "diametro": 5,
+   "tam": 1.1,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Larga Marcha 5",
+    "Long March 5",
+    "cz-5",
+    "cz 5"
+   ]
+  },
+  {
+   "clave": "cohete-cz-8",
+   "nombre": "Larga Marcha 8 / 8A (cohete)",
+   "nombre_en": "Long March 8 / 8A (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 3,35 m de diámetro y 50,3 m de alto (8,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 3.35 m in diameter and 50.3 m tall (8.1 m at its widest).",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    8.05,
+    4.2,
+    50.34
+   ],
+   "diametro": 3.35,
+   "tam": 1.06,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Larga Marcha 8 / 8A",
+    "Long March 8 / 8A",
+    "cz-8",
+    "cz 8"
+   ]
+  },
+  {
+   "clave": "cohete-zhuque-2e",
+   "nombre": "Zhuque-2E (cohete)",
+   "nombre_en": "Zhuque-2E (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 3,35 m de diámetro y 49,5 m de alto (3,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 3.35 m in diameter and 49.5 m tall (3.4 m at its widest).",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    3.36,
+    3.36,
+    49.5
+   ],
+   "diametro": 3.35,
+   "tam": 1.05,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Zhuque-2E",
+    "zhuque-2e",
+    "zhuque 2e"
+   ]
+  },
+  {
+   "clave": "cohete-zhuque-3",
+   "nombre": "Zhuque-3 (cohete)",
+   "nombre_en": "Zhuque-3 (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de China; 4,5 m de diámetro y 76,6 m de alto (5,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from China; 4.5 m in diameter and 76.6 m tall (5.2 m at its widest).",
+   "origen": "CHN",
+   "paises": [
+    "CHN"
+   ],
+   "metros": [
+    5.2,
+    5.2,
+    76.6
+   ],
+   "diametro": 4.5,
+   "tam": 1.2,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Zhuque-3",
+    "zhuque-3",
+    "zhuque 3"
+   ]
+  },
+  {
+   "clave": "cohete-soyuz-2",
+   "nombre": "Soyuz-2 (2.1a / 2.1b)",
+   "nombre_en": "Soyuz-2 (2.1a / 2.1b) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 2,95 m de diámetro y 46,3 m de alto (6,6 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 2.95 m in diameter and 46.3 m tall (6.6 m at its widest).",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    6.57,
+    6.57,
+    46.3
+   ],
+   "diametro": 2.95,
+   "tam": 1.03,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Soyuz-2 (2.1a / 2.1b)",
+    "soyuz-2",
+    "soyuz 2"
+   ]
+  },
+  {
+   "clave": "cohete-proton-m",
+   "nombre": "Protón-M (cohete)",
+   "nombre_en": "Proton-M (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 4,1 m de diámetro y 53 m de alto (7,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 4.1 m in diameter and 53 m tall (7.4 m at its widest).",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    7.4,
+    6.62,
+    53
+   ],
+   "diametro": 4.1,
+   "tam": 1.07,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Protón-M",
+    "Proton-M",
+    "proton-m",
+    "proton m"
+   ]
+  },
+  {
+   "clave": "cohete-nuri",
+   "nombre": "Nuri (KSLV-II)",
+   "nombre_en": "Nuri (KSLV-II) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Corea del Sur; 3,5 m de diámetro y 47,2 m de alto (3,5 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from South Korea; 3.5 m in diameter and 47.2 m tall (3.5 m at its widest).",
+   "origen": "KOR",
+   "paises": [
+    "KOR"
+   ],
+   "metros": [
+    3.51,
+    3.51,
+    47.2
+   ],
+   "diametro": 3.5,
+   "tam": 1.04,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Nuri (KSLV-II)",
+    "nuri"
+   ]
+  },
+  {
+   "clave": "cohete-ariane-6",
+   "nombre": "Ariane 6 (62 / 64)",
+   "nombre_en": "Ariane 6 (62 / 64) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 5,4 m de diámetro y 63 m de alto (12,2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 5.4 m in diameter and 63 m tall (12.2 m at its widest).",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    12.2,
+    5.42,
+    63
+   ],
+   "diametro": 5.4,
+   "tam": 1.13,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Ariane 6 (62 / 64)",
+    "ariane-6",
+    "ariane 6"
+   ]
+  },
+  {
+   "clave": "cohete-vega-c",
+   "nombre": "Vega-C (cohete)",
+   "nombre_en": "Vega-C (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 3,4 m de diámetro y 34,8 m de alto (3,4 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 3.4 m in diameter and 34.8 m tall (3.4 m at its widest).",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    3.41,
+    3.41,
+    34.8
+   ],
+   "diametro": 3.4,
+   "tam": 0.94,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Vega-C",
+    "vega-c",
+    "vega c"
+   ]
+  },
+  {
+   "clave": "cohete-spectrum",
+   "nombre": "Spectrum (cohete)",
+   "nombre_en": "Spectrum (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Francia; 2 m de diámetro y 28 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from France; 2 m in diameter and 28 m tall (2 m at its widest).",
+   "origen": "FRA",
+   "paises": [
+    "FRA"
+   ],
+   "metros": [
+    2.01,
+    2.01,
+    28
+   ],
+   "diametro": 2,
+   "tam": 0.88,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Spectrum",
+    "spectrum"
+   ]
+  },
+  {
+   "clave": "cohete-pslv",
+   "nombre": "PSLV (cohete)",
+   "nombre_en": "PSLV (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 2,8 m de diámetro y 44 m de alto (4,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from India; 2.8 m in diameter and 44 m tall (4.9 m at its widest).",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    4.9,
+    4.38,
+    44
+   ],
+   "diametro": 2.8,
+   "tam": 1.01,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "PSLV",
+    "pslv"
+   ]
+  },
+  {
+   "clave": "cohete-lvm3",
+   "nombre": "LVM3 (GSLV Mk III)",
+   "nombre_en": "LVM3 (GSLV Mk III) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de India; 4 m de diámetro y 43,5 m de alto (10,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from India; 4 m in diameter and 43.5 m tall (10.9 m at its widest).",
+   "origen": "IND",
+   "paises": [
+    "IND"
+   ],
+   "metros": [
+    10.9,
+    5,
+    43.5
+   ],
+   "diametro": 4,
+   "tam": 1.01,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "LVM3 (GSLV Mk III)",
+    "lvm3"
+   ]
+  },
+  {
+   "clave": "cohete-eris",
+   "nombre": "Eris (cohete)",
+   "nombre_en": "Eris (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Australia; 2 m de diámetro y 25 m de alto (2 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Australia; 2 m in diameter and 25 m tall (2 m at its widest).",
+   "origen": "AUS",
+   "paises": [
+    "AUS"
+   ],
+   "metros": [
+    2.01,
+    2.01,
+    25
+   ],
+   "diametro": 2,
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Eris",
+    "eris"
+   ]
+  },
+  {
+   "clave": "cohete-n1",
+   "nombre": "N1 (cohete lunar)",
+   "nombre_en": "N1 (lunar rocket) (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Rusia; 17 m de diámetro y 105 m de alto (17,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from Russia; 17 m in diameter and 105 m tall (17.1 m at its widest).",
+   "origen": "RUS",
+   "paises": [
+    "RUS"
+   ],
+   "metros": [
+    17.05,
+    17.05,
+    105
+   ],
+   "diametro": 17,
+   "tam": 1.32,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "N1 (cohete lunar)",
+    "N1 (lunar rocket)",
+    "n1"
+   ]
+  },
+  {
+   "clave": "cohete-mercury-redstone",
+   "nombre": "Mercury-Redstone (cohete)",
+   "nombre_en": "Mercury-Redstone (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 1,78 m de diámetro y 25,4 m de alto (1,9 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 1.78 m in diameter and 25.4 m tall (1.9 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    1.89,
+    1.89,
+    25.41
+   ],
+   "diametro": 1.78,
+   "tam": 0.86,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Mercury-Redstone",
+    "mercury-redstone",
+    "mercury redstone"
+   ]
+  },
+  {
+   "clave": "cohete-saturn-v",
+   "nombre": "Saturno V (cohete)",
+   "nombre_en": "Saturn V (rocket)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas) de Estados Unidos; 10,1 m de diámetro y 110,6 m de alto (10,1 m en su parte más ancha).",
+   "descripcion_en": "Civil piece (space: rockets and pads) from the United States; 10.1 m in diameter and 110.6 m tall (10.1 m at its widest).",
+   "origen": "USA",
+   "paises": [
+    "USA"
+   ],
+   "metros": [
+    10.14,
+    10.14,
+    110.6
+   ],
+   "diametro": 10.1,
+   "tam": 1.34,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "Saturno V",
+    "Saturn V",
+    "saturn-v",
+    "saturn v"
+   ]
+  },
+  {
+   "clave": "plataforma-lanzamiento",
+   "nombre": "Plataforma de lanzamiento (genérica)",
+   "nombre_en": "Launch pad (generic)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas); 120 × 90 × 60,4 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (space: rockets and pads); 120 × 90 × 60.4 m (length × width × height).",
+   "paises": [],
+   "metros": [
+    120,
+    90,
+    60.4
+   ],
+   "tam": 1.37,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "plataforma de lanzamiento",
+    "launch pad",
+    "rampa de lanzamiento",
+    "pad"
+   ]
+  },
+  {
+   "clave": "torre-servicio",
+   "nombre": "Torre de servicio umbilical (genérica)",
+   "nombre_en": "Umbilical service tower (generic)",
+   "familia": "civil",
+   "tipo": "espacio",
+   "grupo": "Espacio: cohetes y plataformas",
+   "grupo_en": "Space: rockets and pads",
+   "descripcion": "Pieza civil (espacio: cohetes y plataformas); 23,5 × 13 × 80 m (largo × ancho × alto).",
+   "descripcion_en": "Civil piece (space: rockets and pads); 23.5 × 13 × 80 m (length × width × height).",
+   "paises": [],
+   "metros": [
+    23.5,
+    13,
+    80
+   ],
+   "tam": 1.21,
+   "vuela": false,
+   "naval": false,
+   "altura": 0,
+   "pintura": false,
+   "sinonimos": [
+    "torre de servicio",
+    "torre umbilical",
+    "service tower",
+    "umbilical tower"
+   ]
+  },
+  {
    "clave": "portaaviones",
    "nombre": "Portaaviones (clase Nimitz)",
    "nombre_en": "Aircraft carrier (Nimitz class)",
@@ -21996,6 +22762,31 @@
   "cupulalanzador": "cupula-lanzador",
   "cupularadar": "cupula-radar",
   "tamir": "tamir",
+  "cohetefalcon9": "cohete-falcon-9",
+  "cohetefalconheavy": "cohete-falcon-heavy",
+  "cohetevulcan": "cohete-vulcan",
+  "cohetenewglenn": "cohete-new-glenn",
+  "cohetesls": "cohete-sls",
+  "coheteelectron": "cohete-electron",
+  "cohetefireflyalpha": "cohete-firefly-alpha",
+  "cohetecz5": "cohete-cz-5",
+  "cohetecz8": "cohete-cz-8",
+  "cohetezhuque2e": "cohete-zhuque-2e",
+  "cohetezhuque3": "cohete-zhuque-3",
+  "cohetesoyuz2": "cohete-soyuz-2",
+  "coheteprotonm": "cohete-proton-m",
+  "cohetenuri": "cohete-nuri",
+  "coheteariane6": "cohete-ariane-6",
+  "cohetevegac": "cohete-vega-c",
+  "cohetespectrum": "cohete-spectrum",
+  "cohetepslv": "cohete-pslv",
+  "cohetelvm3": "cohete-lvm3",
+  "coheteeris": "cohete-eris",
+  "coheten1": "cohete-n1",
+  "cohetemercuryredstone": "cohete-mercury-redstone",
+  "cohetesaturnv": "cohete-saturn-v",
+  "plataformalanzamiento": "plataforma-lanzamiento",
+  "torreservicio": "torre-servicio",
   "portaaviones": "portaaviones",
   "destructor": "destructor",
   "barco": "barco",
@@ -24225,7 +25016,8 @@
   "johnbull": "loco-john-bull-1831",
   "dewittclinton1831": "loco-dewitt-clinton-1831",
   "dewittclinton": "loco-dewitt-clinton-1831",
-  "bestfriendofcharleston1830": "loco-best-friend-1830",
+  "locomotorabestfrienddecharleston1830": "loco-best-friend-1830",
+  "locomotorabestfrienddecharleston": "loco-best-friend-1830",
   "bestfriendofcharleston": "loco-best-friend-1830",
   "bestfriend": "loco-best-friend-1830",
   "adlernurembergfurth1835": "loco-adler-1835",
@@ -24380,6 +25172,73 @@
   "interceptortamir": "tamir",
   "interceptor": "tamir",
   "tamirinterceptor": "tamir",
+  "falcon9block5cohete": "cohete-falcon-9",
+  "falcon9block5": "cohete-falcon-9",
+  "falcon9": "cohete-falcon-9",
+  "falconheavycohete": "cohete-falcon-heavy",
+  "falconheavy": "cohete-falcon-heavy",
+  "vulcancentaurcohete": "cohete-vulcan",
+  "vulcancentaur": "cohete-vulcan",
+  "vulcan": "cohete-vulcan",
+  "newglenncohete": "cohete-new-glenn",
+  "newglenn": "cohete-new-glenn",
+  "slsblock1sistemadelanzamientoespacial": "cohete-sls",
+  "slsblock1": "cohete-sls",
+  "slsblock1spacelaunchsystem": "cohete-sls",
+  "sls": "cohete-sls",
+  "electroncohete": "cohete-electron",
+  "electron": "cohete-electron",
+  "fireflyalphacohete": "cohete-firefly-alpha",
+  "fireflyalpha": "cohete-firefly-alpha",
+  "largamarcha5cohete": "cohete-cz-5",
+  "largamarcha5": "cohete-cz-5",
+  "longmarch5": "cohete-cz-5",
+  "cz5": "cohete-cz-5",
+  "largamarcha88acohete": "cohete-cz-8",
+  "largamarcha88a": "cohete-cz-8",
+  "longmarch88a": "cohete-cz-8",
+  "cz8": "cohete-cz-8",
+  "zhuque2ecohete": "cohete-zhuque-2e",
+  "zhuque2e": "cohete-zhuque-2e",
+  "zhuque3cohete": "cohete-zhuque-3",
+  "zhuque3": "cohete-zhuque-3",
+  "soyuz221a21b": "cohete-soyuz-2",
+  "soyuz2": "cohete-soyuz-2",
+  "protonmcohete": "cohete-proton-m",
+  "protonm": "cohete-proton-m",
+  "nurikslvii": "cohete-nuri",
+  "nuri": "cohete-nuri",
+  "ariane66264": "cohete-ariane-6",
+  "ariane6": "cohete-ariane-6",
+  "vegaccohete": "cohete-vega-c",
+  "vegac": "cohete-vega-c",
+  "spectrumcohete": "cohete-spectrum",
+  "spectrum": "cohete-spectrum",
+  "pslvcohete": "cohete-pslv",
+  "pslv": "cohete-pslv",
+  "lvm3gslvmkiii": "cohete-lvm3",
+  "lvm3": "cohete-lvm3",
+  "eriscohete": "cohete-eris",
+  "eris": "cohete-eris",
+  "n1cohetelunar": "cohete-n1",
+  "n1": "cohete-n1",
+  "n1lunarrocket": "cohete-n1",
+  "mercuryredstonecohete": "cohete-mercury-redstone",
+  "mercuryredstone": "cohete-mercury-redstone",
+  "saturnovcohete": "cohete-saturn-v",
+  "saturnov": "cohete-saturn-v",
+  "saturnv": "cohete-saturn-v",
+  "plataformadelanzamientogenerica": "plataforma-lanzamiento",
+  "plataformadelanzamiento": "plataforma-lanzamiento",
+  "launchpad": "plataforma-lanzamiento",
+  "rampadelanzamiento": "plataforma-lanzamiento",
+  "pad": "plataforma-lanzamiento",
+  "torredeservicioumbilicalgenerica": "torre-servicio",
+  "torredeservicioumbilical": "torre-servicio",
+  "torredeservicio": "torre-servicio",
+  "torreumbilical": "torre-servicio",
+  "servicetower": "torre-servicio",
+  "umbilicaltower": "torre-servicio",
   "portaavionesclasenimitz": "portaaviones",
   "nimitz": "portaaviones",
   "carrier": "portaaviones",
@@ -25029,6 +25888,7 @@
   "penydarrenlocomotivetrevithick1804": "loco-penydarren-1804",
   "penydarrenlocomotive": "loco-penydarren-1804",
   "stephensonsrocket1829": "loco-rocket-1829",
+  "bestfriendofcharleston1830": "loco-best-friend-1830",
   "chaldroncoalwagonsdr1825": "vagon-chaldron-1825",
   "chaldroncoalwagon": "vagon-chaldron-1825",
   "mohawkhudsonstagecoachcar1831": "coche-diligencia-mohawk-1831",
@@ -25080,6 +25940,32 @@
   "irondomelauncher": "cupula-lanzador",
   "irondomeelm2084radar": "cupula-radar",
   "tamirinterceptorirondome": "tamir",
+  "falcon9block5rocket": "cohete-falcon-9",
+  "falconheavyrocket": "cohete-falcon-heavy",
+  "vulcancentaurrocket": "cohete-vulcan",
+  "newglennrocket": "cohete-new-glenn",
+  "slsblock1spacelaunchsystemrocket": "cohete-sls",
+  "electronrocket": "cohete-electron",
+  "fireflyalpharocket": "cohete-firefly-alpha",
+  "longmarch5rocket": "cohete-cz-5",
+  "longmarch88arocket": "cohete-cz-8",
+  "zhuque2erocket": "cohete-zhuque-2e",
+  "zhuque3rocket": "cohete-zhuque-3",
+  "soyuz221a21brocket": "cohete-soyuz-2",
+  "protonmrocket": "cohete-proton-m",
+  "nurikslviirocket": "cohete-nuri",
+  "ariane66264rocket": "cohete-ariane-6",
+  "vegacrocket": "cohete-vega-c",
+  "spectrumrocket": "cohete-spectrum",
+  "pslvrocket": "cohete-pslv",
+  "lvm3gslvmkiiirocket": "cohete-lvm3",
+  "erisrocket": "cohete-eris",
+  "n1lunarrocketrocket": "cohete-n1",
+  "mercuryredstonerocket": "cohete-mercury-redstone",
+  "saturnvrocket": "cohete-saturn-v",
+  "launchpadgeneric": "plataforma-lanzamiento",
+  "umbilicalservicetowergeneric": "torre-servicio",
+  "umbilicalservicetower": "torre-servicio",
   "aircraftcarriernimitzclass": "portaaviones",
   "destroyerarleighburkeclass": "destructor",
   "genericwarshipdestroyer": "barco",

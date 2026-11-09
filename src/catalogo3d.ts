@@ -50,6 +50,7 @@ import {claveHito, HITOS} from './hitos-registro';
 import {KIT_URBANO} from './kit-urbano';
 import {ESTACIONES, type Puerto} from './estaciones-espaciales';
 import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
+import {PIEZAS_INFRA} from './espacio-infra/cohetes3d';
 import {NOTAS_EN} from './notas-en';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
@@ -64,6 +65,8 @@ export type Pieza3d = {
   /** Descripción corta en español y en inglés (src/catalogo3d-en.ts, describirPieza3d). */
   descripcion?: string;
   descripcion_en?: string;
+  /** Cohetes: diámetro del cuerpo (m); `metros` es la caja total (cofia, aletas, aceleradores, patas). */
+  diametro?: number;
   /** Grupo y ciudad en inglés. */
   grupo_en?: string;
   ciudad_en?: string;
@@ -567,6 +570,12 @@ const NOTAS: Record<string, string> = {
 };
 
 // ── Registro de familias: UNA LÍNEA POR FAMILIA ──────────────────────────────────────
+/** Infraestructura espacial (src/espacio-infra/cohetes3d.ts): cohetes a escala real con fuente, plataforma y torre. */
+const infraEspacial = (): Pieza3d[] => Object.entries(PIEZAS_INFRA()).map(([clave, c]): Pieza3d => ({
+  clave, nombre: c.nombre, nombre_en: c.nombre_en, familia: 'civil', tipo: 'espacio', grupo: 'Espacio: cohetes y plataformas',
+  origen: c.origen, paises: c.origen ? [c.origen] : [], metros: c.metros, tam: tamPorMetros('civil', c.metros), vuela: false, naval: false,
+  altura: 0, pintura: false, ...(c.diametro ? {diametro: c.diametro} : {}), fuente: c.fuente, fuente_en: c.fuente_en, sinonimos: c.sinonimos, crear: () => c.crear()}));
+
 const FAMILIAS = (): Pieza3d[][] => [
   armas(ARMAS_MISILES, 'Misiles y defensa antiaérea'),
   armas(ARMAS_MISILES_PAISES, 'Misiles emblemáticos por país'),
@@ -598,6 +607,7 @@ const FAMILIAS = (): Pieza3d[][] => [
   tecnicos(),
   estaciones(),
   nuevos(),
+  infraEspacial(),
   genericas(),
 ];
 
@@ -796,7 +806,7 @@ export const buscarPiezas = (f: FiltroPiezas = {}): Pieza3d[] => {
 export const fichaPlana = (p: Pieza3d) => ({
   clave: p.clave, nombre: p.nombre, ...(p.nombre_en ? {nombre_en: p.nombre_en} : {}), familia: p.familia, tipo: p.tipo, grupo: p.grupo,
   ...(p.grupo_en ? {grupo_en: p.grupo_en} : {}), ...(p.descripcion ? {descripcion: p.descripcion, descripcion_en: p.descripcion_en} : {}),
-  ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), tam: p.tam,
+  ...(p.origen ? {origen: p.origen} : {}), paises: p.paises, ...(p.metros ? {metros: p.metros} : {}), ...(p.diametro ? {diametro: p.diametro} : {}), tam: p.tam,
   vuela: p.vuela, naval: p.naval, altura: p.altura, pintura: p.pintura, ...(p.generica ? {generica: true} : {}),
   ...(p.bando ? {bando: true} : {}), ...(p.epoca ? {epoca: p.epoca} : {}), ...(p.periodo ? {periodo: p.periodo, fuente: p.fuente, ...(p.fuente_en ? {fuente_en: p.fuente_en} : {})} : {}),
   ...(p.en ? {en: p.en} : {}), ...(p.ciudad ? {ciudad: p.ciudad, ciudad_en: p.ciudad_en} : {}), ...(p.rumbo ? {rumbo: p.rumbo} : {}),

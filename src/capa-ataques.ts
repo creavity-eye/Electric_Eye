@@ -8,6 +8,7 @@
 // misión Starship (vehículos y torre) también: miden lo que su ficha. El humo, el rastro y el resplandor de la cabeza
 // conservan un tamaño legible (son el «icono» del misil a escala de país). Solo con la opción «piezas destacadas, no a
 // escala» vuelven las exageraciones de antes (misil ≈ 6 % del alcance, Starship ×35 con mínimos en píxeles).
+import {ALTO_MESA_PLATAFORMA, COHETES_CON_FORMA, construirCohete} from './espacio-infra/cohetes3d';
 import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
@@ -313,8 +314,12 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
       // Misión completa (src/mision-starship.ts): la traza sigue la Tierra real desde el origen con el rumbo al destino.
       const rumbo = rumboLanzamiento(e.origen, e.destino);
       // Escala real por defecto (1 m de mapa por metro de cohete); ×35 solo con piezas «destacadas, no a escala».
+      // Otro cohete (infraestructura espacial, src/espacio-infra/cohetes3d.ts): su modelo a escala real en la misma misión,
+      // sin la torre de captura de Starship (la plataforma y la torre de su puerto van como piezas aparte).
+      const cohete = e.vehiculo && e.vehiculo !== 'starship' ? COHETES_CON_FORMA.find((c) => c.clave === e.vehiculo) : undefined;
       efectos.push(misionStarship({en: O, escala: ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * tam : 1, inicio, rumbo, fases: e.fases, regreso: e.regreso,
-        telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p)}));
+        telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p),
+        ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA} : {})}));
       break;
     }
     case 'cupula': {
