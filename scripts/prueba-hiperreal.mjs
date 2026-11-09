@@ -99,6 +99,30 @@ try {
         guardar(`dif-${esc}-${fmt}-${idioma}-${acabado}`, otro.url);
       }
       hashes[acabado] = hash(a.url);
+      // Placa de créditos (16:9): encima de todo, oscura y sin nada que la tape (texto blanco fino aparte, ≥ 65 % oscuro).
+      if (acabado === 'hiperreal' && fmt === '16x9') {
+        const caja = await rp.evaluate(() => window.eePlacaCreditos());
+        if (!caja) fallos.push(`${como}: sin placa de créditos`);
+        else {
+          const oscuro = await rp.evaluate(async ([url, c]) => {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const k = img.width / (c.w ?? img.width);
+            const cv = document.createElement('canvas');
+            cv.width = img.width;
+            cv.height = img.height;
+            const g = cv.getContext('2d');
+            g.drawImage(img, 0, 0);
+            const [x, y, w, h] = c.caja.map((v) => Math.round(v * k));
+            const d = g.getImageData(x + 3, y + 3, w - 6, h - 6).data;
+            let n = 0;
+            for (let i = 0; i < d.length; i += 4) if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] < 90) n++;
+            return n / (d.length / 4);
+          }, [a.url, {caja, w: 1920}]);
+          if (oscuro < 0.65) fallos.push(`${como}: la placa de créditos tiene algo encima o no es oscura (${(oscuro * 100).toFixed(0)} % oscuro)`);
+        }
+      }
       if (acabado === 'hiperreal' && hash(antes.url) === hash(a.url)) fallos.push(`${como}: el grano no cambia entre fotogramas`);
       guardar(`${esc}-${fmt}-${idioma}-${acabado}`, a.url);
       console.log(`${como} ${acabado}: ${hash(a.url)}`);
