@@ -520,38 +520,40 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
 /**
  * Mar del estilo Hiperreal. ENGANCHE para la rama de agua (GEBCO continuo + agua viva, docs/MAPA-HIPERREAL.md): esa
  * rama sustituye esta función. Mientras, un degradado por profundidad con la batimetría que ya hay (terrazas de
- * scripts/preparar-batimetria.py) al 55 % sobre el mar de la foto, que sale azul marino plano.
+ * scripts/preparar-batimetria.py) al 85 % (60 % de cerca) sobre el mar de la foto y el relieve, que sale azul marino plano.
  */
 export const capasMarHiperreal = (): LayerSpecification[] => marDegradado(['#1F5C86', 200, '#1A5079', 1000, '#15456C',
-  2000, '#113B60', 3000, '#0D3254', 4000, '#0A2947', 5000, '#08213B', 6000, '#061A30'], 0.55).map((c) => ({...c,
-  // De cerca la costa de Natural Earth (~5 km) no casa con la de la foto: el degradado se aparta.
-  paint: {...c.paint, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 8, 0.15]}} as LayerSpecification));
+  2000, '#113B60', 3000, '#0D3254', 4000, '#0A2947', 5000, '#08213B', 6000, '#061A30'], 0.85).map((c) => ({...c,
+  // Tapa el sombreado del fondo marino; de cerca la costa de Natural Earth (~5 km) no casa con la de la foto y el
+  // degradado se aclara para que se vea la costa real.
+  paint: {...c.paint, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.85, 9, 0.6]}} as LayerSpecification));
 
 /**
  * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
- *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 78 %,
- *    contraste +0,22 (devuelve dunas y wadis), saturación −0,12.
+ *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 70 %,
+ *    contraste +0,3 (devuelve dunas y wadis), saturación −0,2.
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
 const capasHiperreal = (): LayerSpecification[] => {
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.78, 'raster-contrast': 0.22, 'raster-saturation': -0.12} as const;
+  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.03, 'raster-contrast': 0.3, 'raster-saturation': -0.2} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
-    ...capasMarHiperreal(),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
       'hillshade-method': 'multidirectional',
       'hillshade-illumination-direction': [270, 315, 0, 45],
       'hillshade-illumination-altitude': [30, 35, 30, 25],
       'hillshade-highlight-color': ['rgba(255,226,178,0.28)', 'rgba(255,232,190,0.45)', 'rgba(255,226,178,0.28)', 'rgba(255,236,200,0.18)'],
-      'hillshade-shadow-color': ['rgba(16,26,58,0.38)', 'rgba(14,22,52,0.6)', 'rgba(16,26,58,0.38)', 'rgba(20,30,62,0.25)'],
-      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.45, 6, 0.65, 9, 0.8] as unknown as ExpressionSpecification,
+      'hillshade-shadow-color': ['rgba(16,26,58,0.3)', 'rgba(14,22,52,0.48)', 'rgba(16,26,58,0.3)', 'rgba(20,30,62,0.2)'],
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.75, 5, 0.8, 7, 0.6, 9, 0.55] as unknown as ExpressionSpecification,
       'hillshade-illumination-anchor': 'map',
     } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
+    // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.
+    ...capasMarHiperreal(),
   ];
 };
 
@@ -990,9 +992,11 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
   const capas: LayerSpecification[] = [];
   if (id === 'calles') return capas;
   // Atlas: serifas y rótulos tumbados sobre el plano del mapa (se ven en perspectiva).
-  const atlas = id === 'atlas';
+  // Hiperreal usa la colocación del atlas (países de la historia y vecinos, capitales fijas); la pintura se adapta al
+  // final (crema con halo oscuro sobre la foto).
+  const atlas = id === 'atlas' || id === 'hiperreal';
   // Hiperreal: la misma letra que el atlas (serifas; ciudades y mares en cursiva), en crema con halo oscuro sobre la foto.
-  const serif = atlas || id === 'hiperreal';
+  const serif = atlas;
   const fPais = serif ? FUENTE_TIMES : FUENTE_MEDIA;
   const fCiudad = serif ? FUENTE_TIMES_CURSIVA : FUENTE_REGULAR;
   const fCapital = serif ? FUENTE_TIMES_CURSIVA : FUENTE_MEDIA;
@@ -1140,6 +1144,14 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           'text-opacity': BORDE_PAIS}});
   }
   if (atlas) capas.push(...ciudades);
+  if (id === 'hiperreal') {
+    for (const l of capas) {
+      if (l.type !== 'symbol' || !l.paint) continue;
+      const pt = l.paint as Record<string, unknown>;
+      if ('text-color' in pt) Object.assign(pt, {'text-color': l.id === 'mares' ? c.mar : c.etiquetaPais, 'text-halo-color': c.haloPais,
+        'text-halo-width': 1.4, 'text-halo-blur': 0.6});
+    }
+  }
   return capas;
 };
 
@@ -1272,7 +1284,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : id === 'videojuego' ? RAMPA_VIDEOJUEGO : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
   if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal') Object.assign(sources, fuentesRelieve());
-  if (id === 'tierra' || id === 'noche-dramatica') {
+  // Hiperreal también: su mar por profundidad (capasMarHiperreal) usa el océano y las terrazas.
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }

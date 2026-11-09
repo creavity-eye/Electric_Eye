@@ -1007,7 +1007,7 @@ const cajaRotuloPlano = (en: LonLat, q: Record<string, unknown>, z: number, medi
  */
 /** Con cámara, la capa de vecinos no recoloca ni compite: cada nombre fijo en su punto (lo decide vecinosDelPlano). */
 const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
-  const fijar = p.estilo === 'atlas' && p.camara.length > 0;
+  const fijar = (p.estilo === 'atlas' || p.estilo === 'hiperreal') && p.camara.length > 0;
   // Ciudades con foco: las elige ciudadesDelPlano (capitales de la historia que caben todo el plano). Sin zoom mínimo
   // ni competencia por el sitio: si no, Belmopán aparecía de golpe al pasar el zoom 5 o al ganar una colisión.
   const foco = fijar && p.opciones.soloHistoria !== false;
@@ -1023,7 +1023,7 @@ const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
     // también con foco (la capital elegida para el plano aparecía de golpe al pasar el zoom 2,5). Solo en el atlas: los
     // demás estilos tienen otros mínimos (estilos.ts).
     const minimo = foco ? 0 : id === 'ciudades-texto-a' ? 2.5 : 5;
-    if (p.estilo === 'atlas' && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
+    if ((p.estilo === 'atlas' || p.estilo === 'hiperreal') && capa.minzoom !== minimo) map.setLayerZoomRange(id, minimo, 24);
   }
   // Se mira la capa y no un recuerdo: al recargar el estilo la capa vuelve a nacer con sus anclas variables. Igual las
   // copias de una época (mm-epoca-N-rotulos-vecinos).
@@ -1203,7 +1203,7 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
 const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   // En todos los estilos (regla 16): fuera del atlas solo se mira si un texto o un panel de la pieza tapa el nombre.
   if (!map.getSource('ne-etiquetas') || !rotulosPais.size) return;
-  const atlas = p.estilo === 'atlas';
+  const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   const medida = atlas ? null : medidaRotuloPlano(map);
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
@@ -1726,9 +1726,10 @@ const azar = (n: number) => {
 const filtroOriginal = new WeakMap<object, {orig: unknown; clave: string}>();
 const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   const activo = p.opciones.soloHistoria !== false;
+  // Hiperreal (foto real) rotula como el atlas: historia y vecinos, con su misma letra.
   // En el atlas se rotulan también los vecinos (IRAQ, SYRIA, SAUDI ARABIA alrededor de la historia: f_0158, f_0160):
   // el filtro por países de la historia solo vale para los demás estilos.
-  const vecinos = p.estilo === 'atlas';
+  const vecinos = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   // El nombre entra cuando el país entra en la historia (su 'desde'), no desde el primer fotograma.
   const isos = [...new Set(p.elementos
     .filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') && t >= e.desde && (e.hasta == null || t < e.hasta))
@@ -1832,7 +1833,7 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
 };
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
-  const atlas = p.estilo === 'atlas';
+  const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   // Atlas: los textos van tumbados (escorzo de la cámara). Los demás estilos los ponen de pie (viewport): alto entero.
   const inclinacion = atlas ? Math.cos((map.getPitch() * Math.PI) / 180) : 1;
   const cajas: [number, number, number, number][] = [];
