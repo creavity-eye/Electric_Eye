@@ -68,13 +68,18 @@ const aBorde = (x: number, y: number, p: Anillo[], k: number) => {
 
 // Rótulos pintados en el último fotograma (scripts/prueba-hiperreal.mjs): se apuntan al dibujar, porque al terminar la
 // foto el mapa ya no existe.
-type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | null};
+type Rotulo = {capa: string; nombre: string; nombre_en: string; iso: string | null; x: number; y: number};
 let ultimos: Rotulo[] = [];
 const escuchando = new WeakSet<object>();
 const apuntar = (m: MapLibre) => {
-  const capas = ['hiper-paises', 'hiper-estrechos', 'ciudades-texto-a', 'ciudades-texto-b'].filter((id) => m.getLayer(id));
-  ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => ({capa: f.layer.id, nombre: String(f.properties?.nombre ?? ''),
-    nombre_en: String(f.properties?.nombre_en ?? ''), iso: (f.properties?.iso as string | undefined) ?? null}));
+  const capas = m.getLayersOrder().filter((id) => /^(hiper-paises|hiper-estrechos|ciudades-texto)/.test(id));
+  const c = m.getContainer();
+  ultimos = m.queryRenderedFeatures({layers: capas}).map((f) => {
+    const g = f.geometry as GeoJSON.Point;
+    const p = m.project(g.coordinates as [number, number]);
+    return {capa: f.layer.id, nombre: String(f.properties?.nombre ?? ''), nombre_en: String(f.properties?.nombre_en ?? ''),
+      iso: (f.properties?.iso as string | undefined) ?? null, x: p.x / c.clientWidth, y: p.y / c.clientHeight};
+  });
 };
 export const rotulosHiperreal = () => ultimos;
 
@@ -149,4 +154,40 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
       properties: {...pa.props, visible: Math.round(frac * 1e5) / 1e5, escala: Math.round(escala * 100) / 100}});
   }
   fuente.setData({type: 'FeatureCollection', features: puntos});
+};
+
+/**
+ * Rótulos de ciudad y de estrecho hacia dentro del cuadro: cada capa tiene 9 copias por zona de pantalla (estilos.ts,
+ * capasEtiquetas); aquí se pone a cada copia el filtro de su zona (y, fuera del cuadro, nada). Junto al borde derecho el
+ * nombre va a la izquierda del punto; junto al de abajo, encima; etc. Se suma al filtro que la capa tenga (capitales de
+ * la historia, capas.ts) sin pisarlo. Llamar en cada fotograma, después de rotulosDeLaHistoria.
+ */
+const puestos = new WeakMap<object, Map<string, {base: unknown; puesto: unknown}>>();
+const CORTE_H = {izq: [0, 0.3], cen: [0.3, 0.7], der: [0.7, 1]} as const;
+const CORTE_V = {arr: [0, 0.14], med: [0.14, 0.84], aba: [0.84, 1]} as const;
+export const ciudadesDentroDelCuadro = (map: MapLibre) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  if (!W || !H) return;
+  // Esquinas en lon/lat de un rectángulo de pantalla (sin inclinación: la vista hiperreal es cenital).
+  const rect = (x0: number, y0: number, x1: number, y1: number) => {
+    const a = map.unproject([x0 * W, y0 * H]);
+    const b = map.unproject([x1 * W, y1 * H]);
+    return {type: 'Polygon', coordinates: [[[a.lng, b.lat], [b.lng, b.lat], [b.lng, a.lat], [a.lng, a.lat], [a.lng, b.lat]]]};
+  };
+  let reg = puestos.get(map);
+  if (!reg) puestos.set(map, (reg = new Map()));
+  for (const capa of map.getLayersOrder()) {
+    const m = /^(ciudades-texto-[a-z]|hiper-estrechos)~(izq|cen|der)-(arr|med|aba)$/.exec(capa);
+    if (!m) continue;
+    const [h, v] = [m[2] as keyof typeof CORTE_H, m[3] as keyof typeof CORTE_V];
+    const zona = rect(CORTE_H[h][0], CORTE_V[v][0], CORTE_H[h][1], CORTE_V[v][1]);
+    const actual = map.getFilter(capa) ?? null;
+    const r = reg.get(capa);
+    const base = r && JSON.stringify(actual) === JSON.stringify(r.puesto) ? r.base : actual;
+    const puesto = ['all', ...(base ? [base] : []), ['within', zona]];
+    if (JSON.stringify(puesto) === JSON.stringify(actual)) continue;
+    map.setFilter(capa, puesto as never);
+    reg.set(capa, {base, puesto: map.getFilter(capa) ?? puesto});
+  }
 };
