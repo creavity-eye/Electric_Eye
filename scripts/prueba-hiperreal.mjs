@@ -53,7 +53,23 @@ try {
   const coste = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 12));
   const cpu = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 5, true));
   console.log(`Etalonaje 1080×1920: GPU mediana ${coste.mediana} ms (min ${coste.min}, max ${coste.max}); CPU ${cpu.mediana} ms`);
-  if (!CAPTURAS && coste.mediana > 30) fallos.push(`etalonaje 1080×1920: ${coste.mediana} ms por fotograma (> 30)`);
+  // Con tarjeta de verdad, tope fijo de 30 ms; con SwiftShader (CPU), menos del 5 % del fotograma completo medido.
+  const tarjeta = await rp.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    return String(gl ? gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '');
+  });
+  const software = /swiftshader|llvmpipe|software/i.test(tarjeta);
+  const pf = {...structuredClone(leer('bloqueo-taiwan', '9x16')), ancho: 1080, alto: 1920};
+  pf.opciones = {...pf.opciones, acabado: 'hiperreal'};
+  await rp.evaluate(([p]) => window.eeFotos(p, 540, [7.9]), [pf]); // calienta (teselas, letra)
+  const t0 = Date.now();
+  await rp.evaluate(([p]) => window.eeFotos(p, 540, [8]), [pf]);
+  const fotogramaMs = Date.now() - t0;
+  const pct = (100 * coste.mediana) / fotogramaMs;
+  console.log(`Tarjeta: ${tarjeta} · fotograma completo ${fotogramaMs} ms · etalonaje ${pct.toFixed(1)} %`);
+  if (!CAPTURAS && !software && coste.mediana > 30) fallos.push(`etalonaje 1080×1920: ${coste.mediana} ms por fotograma (> 30 con GPU)`);
+  if (!CAPTURAS && pct > 5) fallos.push(`etalonaje 1080×1920: ${pct.toFixed(1)} % del fotograma (> 5 %)`);
   for (const [esc] of ESCENAS) for (const [fmt, css] of FORMATOS) for (const idioma of RAPIDA ? ['en'] : ['es', 'en']) {
     await pagina();
     const base = leer(esc, fmt);
