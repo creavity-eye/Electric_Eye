@@ -174,6 +174,10 @@ const pasos = [
   // Earth, plano de OSM (con internet) y el nombre de la ciudad, en Bogotá (atlas, con la misión) y Medellín (fuera del
   // catálogo, 9:16, EN). Render real (render.html).
   ['Ciudades a escala urbana: mancha, plano y nombre', 'node', ['scripts/prueba-ciudades-siempre.mjs', String(PUERTO_BASE + 16100)]],
+  // Catálogo grande (~2000 ciudades): pestaña Ciudades, buscador, desplegable del editor y una ciudad nueva en 3D, con
+  // límites de tiempo (scripts/prueba-rendimiento-ciudades.mjs). Solo si cambian ciudades, la galería o el editor.
+  ['Rendimiento con el catálogo de ciudades', 'node', ['scripts/prueba-rendimiento-ciudades.mjs', String(PUERTO_BASE + 16300)],
+    {solo: /(ciudad|galeria|main\.ts|index\.html|i18n|package-lock)/i}],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,

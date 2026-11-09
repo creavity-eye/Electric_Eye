@@ -167,8 +167,8 @@ export const DICCIONARIO: Record<string, string> = {
     'City map: OpenStreetMap streets, rivers, parks, bridges and names in the style colours',
   'Ciudad 3D: edificios de OpenStreetMap con su altura y monumentos 3D (a escala de calle, zoom 15)':
     '3D city: OpenStreetMap buildings at their height and 3D landmarks (street scale, zoom 15)',
-  'Vuela a una de las 100 ciudades del catálogo y enciende el plano de ciudad (2D) o la ciudad 3D. En «Buscar lugar» vale también «plano de París» o «Tokio en 3D»':
-    'Fly to one of the 100 catalogue cities and turn on the city map (2D) or the 3D city. «Find a place» also accepts «Paris city map» or «Tokyo in 3D»',
+  'Vuela a una ciudad del catálogo y enciende el plano de ciudad (2D) o la ciudad 3D. En «Buscar lugar» vale también «plano de París» o «Tokio en 3D»':
+    'Fly to a catalogue city and turn on the city map (2D) or the 3D city. «Find a place» also accepts «Paris city map» or «Tokyo in 3D»',
   'Ir a una ciudad…': 'Go to a city…',
   'Estilo': 'Style',
   'Ajustes del estilo': 'Style settings',

@@ -2495,7 +2495,7 @@ inpBuscar.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') ($('resultados').firstElementChild as HTMLElement | null)?.click();
 });
 
-// ── Ciudad: catálogo de 100 ciudades (src/ciudades.ts) ──────────────────────────────
+// ── Ciudad: catálogo de ciudades (src/ciudades.ts) ──────────────────────────────
 // Elegir una vuela a su encuadre: en «Plano 2D» enciende el plano de ciudad (src/ciudad2d.ts) y apaga la 3D; en «3D»
 // enciende además la ciudad 3D (src/ciudad3d.ts: edificios y monumentos) y vuela a escala de calle. Al estilo 'calles'
 // y al satélite no se les superpone el plano 2D (ya llevan calles o foto); la 3D sí va sobre ellos.
@@ -2516,7 +2516,7 @@ void cargarCiudades().then((cs) => {
   selCiudad.disabled = true;
   $('ciudad-info').textContent = 'No pude cargar el catálogo de ciudades.';
 });
-/** Las 100 ciudades del desplegable, con su nombre en el idioma de la interfaz (se repinta al cambiarlo). */
+/** Las ciudades del desplegable, con su nombre en el idioma de la interfaz (se repinta al cambiarlo). */
 function pintarCiudades() {
   const en = idiomaActual() === 'en';
   const valor = selCiudad.value;

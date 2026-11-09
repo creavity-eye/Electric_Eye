@@ -1,7 +1,7 @@
 import type {LonLat} from './proyecto';
 
 /**
- * Catálogo de ~100 ciudades del mundo (public/data/ciudades.json, generado por scripts/ciudades-2d/generar-catalogo.mjs
+ * Catálogo de ciudades del mundo (public/data/ciudades.json, generado por scripts/ciudades-2d/generar-catalogo.mjs
  * a partir de scripts/ciudades-2d/datos.mjs): encuadre recomendado para el plano de ciudad (src/ciudad2d.ts), hitos con
  * su clave de modelo 3D, ríos y puentes principales, y población. Cada ciudad se abre de dos formas:
  *   · plano 2D (opción `ciudad`, src/ciudad2d.ts): calles, ríos, parques y nombres de OSM con los colores del atlas;

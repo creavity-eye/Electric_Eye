@@ -1,4 +1,4 @@
-// Pestaña «Ciudades»: galería del catálogo de 100 ciudades (public/data/ciudades.json, src/ciudades.ts).
+// Pestaña «Ciudades»: galería del catálogo de ciudades (public/data/ciudades.json, src/ciudades.ts).
 //
 // Cada tarjeta: nombre, país con su banderita (src/banderas.ts) y continente, población, monumentos (con una insignia
 // «3D» en los que tienen modelo: src/hitos3d.ts) y tres botones, «Plano 2D», «3D» y «3D de noche», que abren el editor
