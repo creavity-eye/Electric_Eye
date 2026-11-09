@@ -301,7 +301,9 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
         'symbol-spacing': 320, 'text-max-angle': 30},
       paint: {'text-color': k.tintaSuave, ...halo}},
     {id: 'plano-rotulo-barrio', type: 'symbol', source: S, 'source-layer': 'place', minzoom: 11.5, maxzoom: 16,
-      filter: clase('suburb', 'quarter', 'neighbourhood'),
+      // Sin rótulos administrativos con número («ZONA 3», «Comuna 10», «UPZ 85»): solo barrios con nombre propio.
+      filter: e(['all', clase('suburb', 'quarter', 'neighbourhood'),
+        ['!', ['any', ...'0123456789'.split('').map((d) => ['in', d, ['coalesce', ['get', 'name'], '']])]]]),
       layout: {'text-field': e(['upcase', n]), 'text-font': p.letra.serifa, 'text-letter-spacing': 0.18, 'text-max-width': 8,
         'text-size': e(['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'class'], 'suburb', 12 * esc, 10 * esc],
           15, ['match', ['get', 'class'], 'suburb', 16 * esc, 13 * esc]]),

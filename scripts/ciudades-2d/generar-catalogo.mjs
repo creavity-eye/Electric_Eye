@@ -231,6 +231,8 @@ const doc = {
   ciudades: salida,
 };
 writeFileSync(join(RAIZ, 'public/data/ciudades.json'), JSON.stringify(doc, null, 1) + '\n');
+// Y el lote de Latinoamérica (scripts/ciudades-latam/): no se pierde al regenerar las 100.
+await import('../ciudades-latam/integrar.mjs');
 escribirPrecision();
 escribirInforme();
 

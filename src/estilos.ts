@@ -1109,7 +1109,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     const radioIcono = 15;
     const tamIcono = (k: number) => ['interpolate', ['exponential', 1.42], ['zoom'],
       4, ['case', esCapital, RADIO_PUNTO[0] * k / radioIcono, RADIO_PUNTO[1] * k / radioIcono],
-      8, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono]];
+      8, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono],
+      // A escala urbana el punto se encoge (sobre el plano de calles un disco de 40 px era tosco, Bogotá a z12, 09-11).
+      9.5, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono],
+      11.5, ['case', esCapital, 0.4 * RADIO_PUNTO[2] * k / radioIcono, 0.4 * RADIO_PUNTO[3] * k / radioIcono]];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
       atlas
