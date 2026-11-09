@@ -1832,7 +1832,7 @@ function cargarCiudadesBase() {
     // ≤ 3: las demás se saltan en ciudadesTapadas).
     ciudadesBase = d.features.map((f, id) => ({id, en: (f.geometry as GeoJSON.Point).coordinates as [number, number],
       nombre: String(f.properties?.nombre ?? ''), capital: f.properties?.capital === 1, rank: Number(f.properties?.rank ?? 9)}))
-      .filter((c) => c.rank <= 5);
+      .filter((c) => c.rank <= 8); // 6–8: las medianas que salen a escala urbana (capa 'ciudades-texto-u')
   }).catch(() => undefined);
   return cargandoCiudades;
 }
@@ -1939,9 +1939,9 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   const pintadas: {id: number; rank: number; capital: boolean; caja: [number, number, number, number]}[] = [];
   if (ciudadesBase.length) {
     // A escala urbana el atlas también nombra las ciudades medianas (capa 'ciudades-texto-u', rango ≤ 7).
-    const rangoMax = zMapa >= ZOOM_URBANO ? 7 : 3;
+    const rangoMax = atlas ? (zMapa >= ZOOM_URBANO ? 7 : 3) : zMapa >= ZOOM_URBANO ? 8 : 5;
     for (const ci of ciudadesBase) {
-      if (atlas && ci.rank > rangoMax) continue;
+      if (ci.rank > rangoMax) continue;
       if (mision || (delPlano && !delPlano.has(ci.id)) ||
         (anclasHistoria && !anclasHistoria.some(([x, y]) => Math.abs(x - ci.en[0]) < 0.6 && Math.abs(y - ci.en[1]) < 0.6))) {
         nuevas.add(ci.id);
@@ -2035,7 +2035,7 @@ const ciudadesDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<number> =>
   // lleva países y ni la ciudad ni su capital entraban como candidatas (09-11). Sigue teniendo que caber todo el plano.
   const zPlano = vistaEn(p.camara, (t0 + t1) / 2, W)?.zoom ?? 0;
   const urbana = zPlano >= ZOOM_URBANO;
-  const cands = (ciudadesBase ?? []).filter((ci) => (urbana && ci.rank <= 7) ||
+  const cands = (ciudadesBase ?? []).filter((ci) => (urbana && ci.rank <= (p.estilo === 'atlas' ? 7 : 8)) ||
     (ci.capital && (geos.length ? dentroDe(ci.en[0], ci.en[1]) : !hayPaises)));
   const ids = new Set<number>();
   const tiempos = [t0 + 0.05, (t0 + t1) / 2, t1 - 0.05];
