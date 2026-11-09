@@ -67,8 +67,9 @@ try {
   rp.on('console', (m) => { if (m.type() === 'error' && /agua-viva/.test(m.text())) errores.push(m.text()); });
   await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
   await rp.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
-  const proyecto = (estilo, ancho, alto, cam, idioma = 'es') => ({...structuredClone(base), nombre: `agua-${estilo}`, estilo, preset: null,
+  const proyecto = (estilo, ancho, alto, cam, idioma = process.env.IDIOMA || 'es') => ({...structuredClone(base), nombre: `agua-${estilo}`, estilo, preset: null,
     ancho, alto, duracion: 6, elementos: [],
+    fuente: estilo === 'hiperreal' ? 'Natural Earth · NASA Blue Marble · GEBCO_2025 Grid' : base.fuente,
     opciones: {...base.opciones, idioma, ciudades: false, etiquetasPaises: true}, camara: toma(...cam)});
   const fotos = (p, css, ts) => rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, ts]);
 
@@ -102,7 +103,7 @@ try {
       const cam = fmt === '9x16' ? caso.v : caso.h;
       for (const [cual, estilo] of [['antes', 'tierra'], ['despues', 'hiperreal']]) {
         const [x] = await fotos(proyecto(estilo, ancho, alto, cam), css, [2]);
-        guardar(`${SALIDA}/${caso.nombre}-${fmt}-${cual}.jpg`, x.url);
+        guardar(`${SALIDA}/${caso.nombre}-${fmt}-${cual}${process.env.IDIOMA === 'en' ? '-en' : ''}.jpg`, x.url);
       }
       if (CLIP) {
         const dir = `${SALIDA}/clip-${caso.nombre}-${fmt}`;

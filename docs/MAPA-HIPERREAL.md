@@ -77,3 +77,13 @@ Cada rama lleva capturas antes y después (16:9 y 9:16, ES y EN) revisadas con c
 - **Agua viva** (`src/agua-viva.ts`): capa WebGL propia de MapLibre que reutiliza la textura GEBCO ya subida; dos normal maps procedurales con el flujo de dos fases de Water2, t = fotograma/fps (`fijarAgua` en `src/capas.ts`), octavas ancladas al mundo y movimiento que se apaga a escala continental, especular Blinn–Phong + Fresnel con el sol del relieve, espuma de orilla 0–8 m, plataforma translúcida.
 - **Prueba** `scripts/prueba-agua-viva.mjs` (en la puerta): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua se mueve, y en SwiftShader ≤ 2× el tiempo de `tierra` (medido: ×1,25).
 - Pendiente: GLO-90/30 por región para costas más finas a z ≥ 9 (GEBCO a z7 ≈ 1,2 km/px); preset y transición atlas ↔ hiperreal (rama de textura).
+
+### Preparar los datos en el PC del usuario
+
+Un solo comando: `npm run preparar-hiperreal` (`scripts/preparar-hiperreal.mjs`).
+
+- Descarga GEBCO_2025 de la URL oficial (BODC/CEDA, 7,5 GB) con progreso; si se corta, se relanza y sigue (Range).
+- Instala numpy, h5py y Pillow si faltan y genera las teselas z0–7 (también reanudable: mosaico por bandas y teselas atómicas).
+- Destino: `$EE_DATOS_GRANDES` o, por defecto, `datos-grandes/` dentro del repo (ignorada en git). Ocupa ~8,5 GB mientras trabaja y ~0,7 GB al final (`--borrar-crudo` borra el .nc).
+- Tiempo: 10–40 min de descarga (según la línea) y ~25 min de cálculo (4 núcleos).
+- Tierra = Natural Earth **y** GEBCO ≥ −10 m: los islotes que Natural Earth dibuja más grandes que la realidad ya no muestran el mar negro de la foto.

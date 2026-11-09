@@ -84,14 +84,17 @@ def mascara_banda(anillos, y0, alto):
 
 def mosaico():
     os.makedirs(DESTINO, exist_ok=True)
-    mm = np.memmap(TMP, np.int16, 'w+', shape=(N, N))
+    # Reanudable: el mosaico vive en disco y _mosaico.banda guarda la siguiente banda por hacer.
+    marca = TMP + '.banda'
+    hecho = int(open(marca).read()) if os.path.exists(marca) and os.path.exists(TMP) else 0
+    mm = np.memmap(TMP, np.int16, 'r+' if hecho else 'w+', shape=(N, N))
     with h5py.File(NC, 'r') as h:
         el = h['elevation']  # (lat, lon), lat de −90 a 90 en el centro de cada celda de 15″
         nlat, nlon = el.shape
         anillos = poligonos_mar()
         BANDA = 256
         bx = np.linspace(0, nlon, N + 1)  # bordes en columnas de GEBCO
-        for y0 in range(0, N, BANDA):
+        for y0 in range(hecho, N, BANDA):
             lats = np.array([lat_de_y(py) for py in range(y0, y0 + BANDA + 1)])
             filas = (lats + 90) / 180 * nlat  # bordes en filas de GEBCO (sube con la latitud)
             r0, r1 = int(max(0, math.floor(filas.min()))), int(min(nlat, math.ceil(filas.max()) + 1))
@@ -103,9 +106,15 @@ def mosaico():
             cum2 = np.concatenate([np.zeros((1, medias.shape[0])), np.cumsum(medias.T, 0)])
             banda = caja_1d(cum2, bx).T  # (BANDA, N)
             mar = mascara_banda(anillos, y0, BANDA)
-            banda = np.where(mar, np.minimum(banda, MAR_MIN), TIERRA)
+            # Tierra solo si Natural Earth Y GEBCO lo dicen (GEBCO ≥ −10 m): los islotes que Natural Earth dibuja más
+            # grandes que la realidad salían como manchas negras (el mar oscuro de la foto asomando). Ahí manda el mar.
+            tierra = (~mar) & (banda > -10)
+            banda = np.where(tierra, TIERRA, np.minimum(banda, MAR_MIN))
             mm[y0:y0 + BANDA] = np.clip(np.round(banda), -11000, 9000).astype(np.int16)
-            print(f'  z{ZMAX} banda {y0 // BANDA + 1}/{N // BANDA}', flush=True)
+            mm.flush()
+            with open(marca, 'w') as f:
+                f.write(str(y0 + BANDA))
+            print(f'  [1/2] mosaico z{ZMAX}: banda {y0 // BANDA + 1}/{N // BANDA} ({100 * (y0 + BANDA) // N} %)', flush=True)
     mm.flush()
     return mm
 
@@ -120,11 +129,20 @@ def guardar(z, arr):
             v = np.clip(np.round(t) + 32768, 0, 65535).astype(np.uint32)
             rgb = np.zeros((256, 256, 3), np.uint8)
             rgb[..., 0], rgb[..., 1] = v >> 8, v & 255
-            Image.fromarray(rgb, 'RGB').save(os.path.join(DESTINO, str(z), str(tx), f'{ty}.png'), optimize=True)
+            escribir(rgb, os.path.join(DESTINO, str(z), str(tx), f'{ty}.png'))
+
+
+def escribir(rgb, ruta):
+    # Escritura atómica (.tmp y renombrar): si se corta, la tesela a medias no queda como buena.
+    tmp = ruta + '.tmp'
+    Image.fromarray(rgb, 'RGB').save(tmp, format='PNG', optimize=True)
+    os.replace(tmp, ruta)
 
 
 def main():
-    mm = mosaico() if not os.path.exists(TMP) else np.memmap(TMP, np.int16, 'r', shape=(N, N))
+    marca = TMP + '.banda'
+    completo = os.path.exists(marca) and int(open(marca).read()) >= N
+    mm = np.memmap(TMP, np.int16, 'r', shape=(N, N)) if completo else mosaico()
     nivel = None
     for z in range(ZMAX, -1, -1):
         lado = 256 * 2 ** z
@@ -133,12 +151,14 @@ def main():
             for x0 in range(0, 2 ** z, 16):
                 franja = np.asarray(mm[:, x0 * 256:(x0 + 16) * 256], np.float32)
                 guardar_franja(z, franja, x0)
+                print(f'  [2/2] teselas z{z}: {100 * (x0 + 16) // 2 ** z} %', flush=True)
             nivel = np.asarray(mm, np.float32).reshape(lado // 2, 2, lado // 2, 2).mean((1, 3))
         else:
             guardar(z, nivel)
             nivel = nivel.reshape(lado // 2, 2, lado // 2, 2).mean((1, 3)) if z > 0 else None
         print(f'  z{z} listo', flush=True)
     os.remove(TMP)
+    os.remove(marca)
     with open(os.path.join(DESTINO, 'LEEME.txt'), 'w') as f:
         f.write('GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público.\n'
                 'Teselas Terrarium z0-7 generadas con scripts/preparar-gebco.py; mar = public/data/oceano.geojson. No apto para navegación.\n')
@@ -154,7 +174,7 @@ def guardar_franja(z, franja, x0):
             v = np.clip(np.round(t) + 32768, 0, 65535).astype(np.uint32)
             rgb = np.zeros((256, 256, 3), np.uint8)
             rgb[..., 0], rgb[..., 1] = v >> 8, v & 255
-            Image.fromarray(rgb, 'RGB').save(os.path.join(DESTINO, str(z), str(tx), f'{ty}.png'), optimize=True)
+            escribir(rgb, os.path.join(DESTINO, str(z), str(tx), f'{ty}.png'))
 
 
 if __name__ == '__main__':
