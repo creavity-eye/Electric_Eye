@@ -253,7 +253,7 @@ const curvaHiper = (() => {
   const t = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
   for (let i = 0; i < 256; i++) {
     const x = i / 255;
-    const y = 0.8 * s(x ** 1.18, 7.5) + 0.2 * x ** 1.18; // medios algo más bajos: más densidad // contraste medio, sin quemar luces
+    const y = 0.8 * s(x ** 1.12, 7.5) + 0.2 * x ** 1.12; // medios algo más bajos: más densidad // contraste medio, sin quemar luces
     const sombra = (1 - x) ** 2;
     const luz = x * x;
     t[0][i] = Math.round(255 * (y + 0.018 * luz - 0.012 * sombra));
@@ -286,7 +286,130 @@ const ruidoPx = (x: number, y: number, f: number) => {
   n ^= n >>> 16;
   return ((n & 0xffff) / 32767.5) - 1;
 };
+/**
+ * Etalonaje hiperreal en la GPU (WebGL2): la misma cuenta que etalonajeCPU en un sombreador de fragmentos (curva como
+ * textura de 256, viñeta, aire, vibrancia y grano por hash entero de píxel y fotograma). En el bucle por píxel de la CPU
+ * 1080×1920 costaba demasiado por fotograma; aquí es una pasada de textura. Si no hay WebGL2, la CPU.
+ */
+type GlEtal = {c: HTMLCanvasElement; gl: WebGL2RenderingContext; prog: WebGLProgram; tex: WebGLTexture; lut: WebGLTexture;
+  u: Record<string, WebGLUniformLocation | null>};
+let glEtal: GlEtal | null | undefined;
+const FRAG_ETAL = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D img;
+uniform sampler2D lut;
+uniform vec2 tam;
+uniform float aire;
+uniform int fot;
+uniform float amp;
+in vec2 uv;
+out vec4 col;
+float ruido(int x, int y, int f) {
+  uint n = uint(x) * 374761393u + uint(y) * 668265263u + uint(f) * 1103515245u;
+  n = (n ^ (n >> 13u)) * 1274126177u;
+  n ^= n >> 16u;
+  return float(n & 65535u) / 32767.5 - 1.0;
+}
+void main() {
+  vec2 px = vec2(gl_FragCoord.x - 0.5, tam.y - gl_FragCoord.y - 0.5); // y hacia abajo, como el lienzo 2D
+  vec3 c = texture(img, uv).rgb * 255.0;
+  float lej = aire > 0.0 ? aire * pow(max(0.0, 1.0 - px.y / (tam.y * 0.42)), 1.8) : 0.0;
+  float mezcla = 0.24 * lej;
+  if (mezcla > 0.0) {
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c += (vec3(l) - c) * (0.25 * lej);
+    c += (vec3(214.0, 225.0, 234.0) - c) * mezcla;
+  }
+  float mx = max(c.r, max(c.g, c.b));
+  float mn = min(c.r, min(c.g, c.b));
+  float sat = mx > 0.0 ? (mx - mn) / mx : 0.0;
+  float l0 = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = clamp(vec3(l0) + (c - vec3(l0)) * (1.08 - 0.5 * sat), 0.0, 255.0);
+  vec2 ctr = vec2(tam.x * 0.5, tam.y * 0.47);
+  float d = length(px - ctr) / (length(tam) * 0.5);
+  float q = clamp((d - 0.55) / 0.5, 0.0, 1.0);
+  float v = 1.0 - 0.26 * q * q * (3.0 - 2.0 * q);
+  vec3 i = floor(c);
+  c = vec3(texture(lut, vec2((i.r + 0.5) / 256.0, 0.5)).r, texture(lut, vec2((i.g + 0.5) / 256.0, 0.5)).g,
+    texture(lut, vec2((i.b + 0.5) / 256.0, 0.5)).b) * 255.0 * v;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722)) / 255.0;
+  c += ruido(int(px.x), int(px.y), fot) * amp * (0.45 + 2.2 * l * (1.0 - l));
+  col = vec4(clamp(c, 0.0, 255.0) / 255.0, 1.0);
+}`;
+const prepararGlEtal = (): GlEtal | null => {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false});
+    if (!gl) return null;
+    const sh = (t: number, src: string) => {
+      const x = gl.createShader(t)!;
+      gl.shaderSource(x, src);
+      gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? 'sombreador');
+      return x;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 p; out vec2 uv;
+void main() { uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }`));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG_ETAL));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'programa');
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const textura = () => {
+      const t = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const tex = textura();
+    const lut = textura();
+    const datos = new Uint8Array(256 * 4);
+    for (let i = 0; i < 256; i++) datos.set([curvaHiper[0][i], curvaHiper[1][i], curvaHiper[2][i], 255], i * 4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, datos);
+    const u = Object.fromEntries(['img', 'lut', 'tam', 'aire', 'fot', 'amp'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+    gl.uniform1i(u.img, 0);
+    gl.uniform1i(u.lut, 1);
+    return {c, gl, prog, tex, lut, u};
+  } catch (e) {
+    console.warn('[hiperreal] sin WebGL2: etalonaje en la CPU', e);
+    return null;
+  }
+};
 export const etalonajeHiperreal = (ctx: CanvasRenderingContext2D, w: number, h: number, inclinacion: number, fotograma: number) => {
+  if (glEtal === undefined) glEtal = prepararGlEtal();
+  if (!glEtal) return etalonajeCPU(ctx, w, h, inclinacion, fotograma);
+  const {c, gl, tex, lut, u} = glEtal;
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+  gl.viewport(0, 0, w, h);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, lut);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
+  gl.uniform2f(u.tam, w, h);
+  gl.uniform1f(u.aire, Math.min(1, Math.max(0, (inclinacion - 15) / 45)));
+  gl.uniform1i(u.fot, Math.round(fotograma) | 0);
+  gl.uniform1f(u.amp, 7.5 * Math.min(1.4, Math.max(0.7, Math.min(w, h) / 1080)));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  ctx.save();
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(c, 0, 0, w, h);
+  ctx.restore();
+};
+export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number, inclinacion: number, fotograma: number) => {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const [tr, tg, tb] = curvaHiper;
@@ -311,9 +434,14 @@ export const etalonajeHiperreal = (ctx: CanvasRenderingContext2D, w: number, h: 
         r += (l - r) * desat; g += (l - g) * desat; b += (l - b) * desat;
         r += (ar - r) * mezcla; g += (ag - g) * mezcla; b += (ab - b) * mezcla;
       }
-      { // un toque de saturación (×1,07) antes de la curva: el mar y los países ganan cuerpo
+      { // Vibrancia: los tonos apagados (mar, tierra) ganan algo de cuerpo y los ya saturados (el naranja o el azul de
+        // un bando) se desaturan lo que la curva en S les añade: siguen en el tono de la paleta del atlas.
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        const sat = mx > 0 ? (mx - mn) / mx : 0;
+        const k = 1.08 - 0.5 * sat;
         const l0 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        r = l0 + (r - l0) * 1.07; g = l0 + (g - l0) * 1.07; b = l0 + (b - l0) * 1.07;
+        r = l0 + (r - l0) * k; g = l0 + (g - l0) * k; b = l0 + (b - l0) * k;
         r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
       }
       const v = vin[y * w + x];
@@ -762,7 +890,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 
   // Reel: la fuente va en su franja D (y 1206), sobre una placa (se lee sobre mar o papel claros).
   if (reel && p.fuente) {
-    pintarFuenteReel(ctx, w, p.fuente);
+    pintarFuenteReel(ctx, w, p.fuente, esHiperreal(p.estilo, p.opciones));
     p = {...p, fuente: ''};
   }
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.
@@ -1453,7 +1581,7 @@ const pintarTituloReel = (
  * regla 4), blanca al 70 % con una sombra mínima. Solo los nombres que quepan entre x 120 y 780 (resumirFuente); la
  * lista completa queda en el proyecto.
  */
-const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string) => {
+const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string, placa = false) => {
   const s = w / 1080;
   const tam = LETRA_REEL.fuente * s;
   const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0) * s;
@@ -1468,11 +1596,21 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   // 14 px por encima de la cabecera: a 4 px, la placa del año (y 296) parecía montada sobre la línea (épocas, 20-10).
   const y = (REJILLA.fuente.y1 + 2) * s - tam * 1.25;
   ctx.textBaseline = 'top';
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = 3 * s;
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText(linea, x, y);
   const ancho = ctx.measureText(linea).width;
+  if (placa) {
+    // Hiperreal: el relieve nítido y con luz de arriba se comía la línea; va en una placa oscura como la del año.
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(22,20,18,0.62)';
+    ctx.beginPath();
+    ctx.roundRect(x - 10 * s, y - 6 * s, ancho + 20 * s, tam * 1.25 + 10 * s, 6 * s);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 3 * s;
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  }
+  ctx.fillText(linea, x, y);
   anotarTexto({tipo: 'fuente', texto: linea, caja: [x, y, x + ancho, y + tam * 1.25], px: LETRA_REEL.fuente}, w);
   ctx.restore();
 };

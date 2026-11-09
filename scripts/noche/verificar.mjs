@@ -124,6 +124,7 @@ const pasos = [
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
   // Acabado «Hiperreal» (luz suiza, etalonaje, grano por fotograma, aire, lente suave 9:16): mismo fotograma = mismos
   // píxeles (mismo mapa y mapa nuevo), grano distinto entre fotogramas, ≠ atlas, atlas por defecto intacto; Taiwán EN.
+  ['Acabado hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
   ['Acabado hiperreal: determinismo', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 32), '--rapida']],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,

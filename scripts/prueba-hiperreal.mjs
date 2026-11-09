@@ -48,6 +48,12 @@ try {
     await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
     await rp.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
   };
+  // Coste del etalonaje por fotograma en 1080×1920 (con SwiftShader, sin tarjeta): tope 30 ms.
+  await pagina();
+  const coste = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 12));
+  const cpu = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 5, true));
+  console.log(`Etalonaje 1080×1920: GPU mediana ${coste.mediana} ms (min ${coste.min}, max ${coste.max}); CPU ${cpu.mediana} ms`);
+  if (!CAPTURAS && coste.mediana > 30) fallos.push(`etalonaje 1080×1920: ${coste.mediana} ms por fotograma (> 30)`);
   for (const [esc] of ESCENAS) for (const [fmt, css] of FORMATOS) for (const idioma of RAPIDA ? ['en'] : ['es', 'en']) {
     await pagina();
     const base = leer(esc, fmt);
