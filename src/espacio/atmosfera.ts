@@ -120,11 +120,6 @@ export const GLSL_ATMOSFERA = /* glsl */ `
     float Y = max(dot(x, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
     float Yt = 1.0 - exp(-Y);
     vec3 c = x * (Yt / Y);
-    c = mix(c, vec3(Yt), smoothstep(0.75, 1.0, Yt) * 0.6);
-    // Limbo sin violeta: en los tonos de cielo (azul > verde) el rojo no puede superar al verde. El aire visto de canto
-    // es azul claro (fotos ISS/EPIC); el morado salía de la mezcla Rayleigh+Mie al pasar a RGB.
-    float cielo = smoothstep(0.0, 0.08, c.b - c.g);
-    c.r = mix(c.r, min(c.r, c.g * 0.82), cielo);
-    return c;
+    return mix(c, vec3(Yt), smoothstep(0.75, 1.0, Yt) * 0.6);
   }
 `;

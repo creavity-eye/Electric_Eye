@@ -179,3 +179,6 @@ def guardar_franja(z, franja, x0):
 
 if __name__ == '__main__':
     main()
+    # Depresiones de tierra bajo el nivel del mar (Qattara, Turfán…): a tierra, no a mar.
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'gebco-depresiones.py'), DESTINO], check=True)
