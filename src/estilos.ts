@@ -598,21 +598,25 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
     'hillshade-illumination-direction': SOL.acimut,
     'hillshade-illumination-anchor': 'map',
   }} as LayerSpecification,
-  // Islotes de Natural Earth (< 60 km², public/data/islotes-hiperreal.geojson): el velo los dejaba como agujeros por los
-  // que asomaba el agua oscura de la foto (puntos negros en Ormuz). Se pintan de tierra, encima del agua.
-  {id: 'mar-islotes', type: 'fill', source: 'hiper-islotes', paint: {'fill-color': '#B89C72', 'fill-antialias': false}},
+  // Islotes de Natural Earth (< 60 km², scripts: public/data/islotes-hiperreal.geojson): el velo del mar los deja como
+  // agujeros por los que asomaba el agua oscura de EOX (un punto negro en Ormuz). Se pintan de tierra.
+  // A media opacidad y en tono tierra apagado: donde la foto trae la isla (Penghu) se sigue viendo, solo tapa el agua
+  // oscura de los islotes que EOX no resuelve; desaparece de cerca, donde la foto ya los dibuja.
+  {id: 'mar-islotes', type: 'fill', source: 'hiper-islotes', paint: {'fill-color': '#8A7A5A', 'fill-antialias': false,
+    'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 6.5, 0.35, 8, 0]}},
 ];
 
 /**
  * Hiperreal: foto real (EOX 2016) con gradación de cine y relieve real encima.
  *  · Gradación: los desiertos de Sentinel-2 salían quemados (amarillo lavado sin dunas): techo de luces al 60 %,
- *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,16 (Sáhara ocre, no blanco).
+ *    contraste +0,32 (devuelve dunas y wadis) y saturación +0,16 (Sáhara ocre, no blanco). Negros levantados al 11 %: los
+ *    bosques oscuros (cordillera de Taiwán) se leían casi negros.
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
 const capasHiperreal = (): LayerSpecification[] => {
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.58, 'raster-brightness-min': 0.04, 'raster-contrast': 0.34, 'raster-saturation': 0.16} as const;
+  const foto = {...img, 'raster-brightness-max': 0.58, 'raster-brightness-min': 0.11, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
@@ -1086,6 +1090,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
       layout: {...plano, 'text-field': nombre(o), 'text-font': fMar, 'symbol-placement': 'point',
         'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 6, 17], 'text-letter-spacing': 0.15,
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
+      ...(id === 'hiperreal' ? {filter: ['all', ['<=', ['coalesce', ['get', 'rank'], 9], 4], ['!=', ['get', 'nombre_en'], 'Luzon Strait']]} : {}),
       paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
         : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
   }
