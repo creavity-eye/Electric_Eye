@@ -229,12 +229,13 @@ const atender = (req, res) => {
     }
   }
   // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
-  // (2016, CC BY 4.0) y se guarda. Sin red: transparente (debajo asoma el nivel bajo).
+  // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
   if (ruta.startsWith('/hiperreal/')) {
     const c = coordenadas(ruta.slice('/hiperreal/'.length));
     void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
       if (b) res.writeHead(200, {'Content-Type': tipoImagen(b), 'Cache-Control': 'max-age=86400'}).end(b);
-      else res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'no-cache'}).end(PNG_VACIO);
+      // 404 (no transparente): así MapLibre sigue enseñando la tesela padre escalada en vez de un hueco.
+      else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
     });
     return;
   }

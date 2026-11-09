@@ -23,12 +23,17 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
 };
 
 // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio y descarga bajo demanda.
-const PNG_TRANSPARENTE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
   const c = coordenadas((req.url ?? '').split('?')[0]);
   void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
-    res.setHeader('Content-Type', tipoImagen(b) ?? 'image/png');
-    res.end(b ?? PNG_TRANSPARENTE);
+    // Sin tesela: 404 (MapLibre escala la del nivel de arriba; una transparente dejaba un hueco).
+    if (!b) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    res.setHeader('Content-Type', tipoImagen(b) ?? 'image/jpeg');
+    res.end(b);
   });
 };
 
