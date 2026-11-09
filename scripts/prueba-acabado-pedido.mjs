@@ -11,22 +11,22 @@ const fallos = [];
 const igual = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) fallos.push(`${m}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`); };
 for (const t of ['Estilo: hiperreal', 'estilo: Hiperrealista', 'Style: hyperreal', 'Map style: hyperreal atlas', 'Acabado: hiperreal', 'Finish: hyperreal']) {
   igual(acabadoPedido(t), 'hiperreal', t);
-  igual(estiloPedido(t), 'atlas', `${t} (estilo)`);
+  igual(estiloPedido(t), 'hiperreal', `${t} (estilo)`);
 }
 igual(acabadoPedido('Estilo: realista'), null, 'realista no es hiperreal');
 igual(estiloPedido('Estilo: realista'), 'realista', 'realista');
 igual(acabadoPedido('Estilo: atlas'), null, 'atlas');
 const p = {estilo: 'tierra', opciones: {}};
 igual(aplicarEstiloPedido(p, ['Mapa de Ormuz. Estilo: hiperreal']), true, 'aplica');
-igual([p.estilo, p.opciones.acabado], ['atlas', 'hiperreal'], 'proyecto hiperreal');
+igual([p.estilo, p.opciones.acabado], ['hiperreal', 'hiperreal'], 'proyecto hiperreal (un solo estilo)');
 igual(aplicarEstiloPedido(p, ['Estilo: hiperreal', 'Mejor. Estilo: atlas']), true, 'vuelve al atlas');
 igual(p.opciones.acabado, 'atlas', 'acabado atlas');
 const sis = textoSistemaChat();
-for (const t of ['«hiperreal»', '«hyperreal»', 'acabado: "hiperreal"']) if (!sis.includes(t)) fallos.push(`el chat no nombra ${t}`);
+for (const t of ['«hiperreal»', '«hyperreal»', 'configurar_estilo({estilo: "hiperreal"})']) if (!sis.includes(t)) fallos.push(`el chat no nombra ${t}`);
 const mcp = readFileSync(new URL('../servidor/mcp.mjs', import.meta.url), 'utf8');
 for (const t of ['"hiperreal" (hyperreal', "acabado: z.enum(['atlas', 'hiperreal'])"]) if (!mcp.includes(t)) fallos.push(`el conector no tiene ${t}`);
 const r = plantillaReel({acabado: 'hiperreal', pasos: {gancho: {centro: [56, 26], titulo: 'Ormuz'}}});
-igual([r.estilo, r.opciones], ['atlas', {acabado: 'hiperreal'}], 'plantilla de reel');
+igual([r.estilo, r.opciones], ['hiperreal', {acabado: 'hiperreal'}], 'plantilla de reel');
 igual(plantillaReel({pasos: {gancho: {centro: [56, 26], titulo: 'Ormuz'}}}).opciones, undefined, 'plantilla sin acabado');
 const ed = readFileSync(new URL('../src/estilos.ts', import.meta.url), 'utf8');
 if (!/hiperreal: \{es: 'Hiperreal', en: 'Hyperreal'\}/.test(ed)) fallos.push('NOMBRES_ACABADO sin ES/EN');

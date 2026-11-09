@@ -277,7 +277,7 @@ const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
   if (id === 'noche-dramatica') a.push(ATRIBUCION.nocheDramatica, ATRIBUCION.terreno);
   if (id === 'coberturas') a.push(ATRIBUCION.coberturas, ATRIBUCION.terreno);
   if (id === 'grabado') a.push(ATRIBUCION.grabado);
-  if (id === 'hiperreal') a.push(ATRIBUCION.tierra, ATRIBUCION.gebco, ATRIBUCION.terreno);
+  if (id === 'hiperreal') a.push(ATRIBUCION.hiperreal, ATRIBUCION.gebco, ATRIBUCION.terreno);
   // Calles de OpenStreetMap (estilo calles, plano de ciudad 2D o ciudad 3D): una sola atribución aunque vayan juntos.
   if (id === 'calles' || (o.ciudad && admitePlanoCiudad(id))) a.push(ATRIBUCION.calles);
   else if (o.ciudad3d) a.push(ATRIBUCION_CIUDAD);
@@ -2088,6 +2088,8 @@ function renderOpciones() {
     }
     sa.addEventListener('change', () => {
       o.acabado = sa.value as OpcionesEstilo['acabado'];
+      // Un solo Hiperreal: el acabado hiperreal es el estilo hiperreal (textura, agua viva y luz).
+      if (o.acabado === 'hiperreal') p.estilo = 'hiperreal';
       confirmar();
       recargarEstilo();
     });

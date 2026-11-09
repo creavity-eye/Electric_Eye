@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electric Eye</title>
+  <link rel="icon" id="favicon" type="image/svg+xml" href="marca/logo.svg" />
+  <link rel="apple-touch-icon" href="marca/apple-touch-icon.png" />
+  <script type="module" crossorigin src="./assets/editor-D_BadNGD.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/exportar-BVZ_QnME.js">
+  <link rel="stylesheet" crossorigin href="./assets/exportar-RZO-t2LB.css">
+  <link rel="stylesheet" crossorigin href="./assets/editor-DRVL62Bu.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca"><img id="logo-marca" class="logo-img" src="marca/logo.svg" alt="" />Electric Eye <span id="estado-claude" class="estado-claude" title="Conexión con el chat de Claude">● Claude</span><span id="version" class="version" title="Versión del editor"></span><button id="fluidez" class="fluidez" type="button">— fps · Auto</button></div>
+    <nav id="pestanas" class="vistas" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-vista="escenarios" title="Escenarios listos para abrir o renderizar">Escenarios</button>
+      <button type="button" role="tab" data-vista="ciudades" title="Las 100 ciudades del catálogo: plano 2D, 3D o 3D de noche">Ciudades</button>
+      <button type="button" role="tab" data-vista="historia" title="Épocas, batallas, personajes, ejércitos de época y arsenales por país">Historia</button>
+      <button type="button" role="tab" data-vista="cadenas" title="Cadenas de valor: de las materias primas al cliente, con fuentes">Cadenas</button>
+      <button type="button" role="tab" data-vista="anatomia" title="Objetos: despieza cualquier objeto, míralo en rayos X y grábalo">Objetos</button>
+      <button type="button" role="tab" data-vista="editor" title="Editor del mapa">Editor</button>
+      <button type="button" role="tab" data-vista="renders" title="Cola de vídeos">Renders <span id="renders-cuenta" class="cuenta" hidden></span></button>
+    </nav>
+    <input id="nombre" class="nombre" spellcheck="false" />
+    <div class="grupo">
+      <button id="b-nuevo" title="Proyecto nuevo">Nuevo</button>
+      <button id="b-abrir" title="Abrir proyecto (.json)">Abrir</button>
+      <button id="b-guardar" title="Guardar proyecto (.json)">Guardar</button>
+      <button id="b-trabajos" title="Trabajos anteriores, con fecha y hora">Trabajos</button>
+      <button id="b-demo" title="Cargar el proyecto de ejemplo">Demo</button>
+      <input id="f-abrir" type="file" accept=".json,application/json" hidden />
+      <input id="f-preset" type="file" accept=".json,application/json" hidden />
+    </div>
+    <div class="grupo">
+      <div class="segmento" role="group" aria-label="Orientación">
+        <button id="b-horizontal" title="Horizontal 16:9 (YouTube)">▭ Horizontal</button>
+        <button id="b-reel" title="Vertical 9:16 (Reels, TikTok, Shorts)">▯ Reel</button>
+      </div>
+      <label id="l-formato" class="mini">Formato
+        <select id="formato" title="Formato y resolución del vídeo exportado">
+          <option value="1920x1080">16:9 · Full HD (1080p)</option>
+          <option value="3840x2160">16:9 · 4K (2160p)</option>
+          <option value="1080x1920">9:16 · Reel Full HD</option>
+          <option value="2160x3840">9:16 · Reel 4K</option>
+          <option value="1080x1350">4:5 · Feed de Instagram</option>
+          <option value="1080x1080">1:1 · Cuadrado</option>
+          <option value="1440x1080">4:3 · Inserto (TV)</option>
+        </select>
+      </label>
+      <label id="l-zona" class="mini" title="Márgenes del vídeo vertical que no deben llevar texto (los tapa la interfaz de Reels/TikTok/Shorts). Fuentes y estado de verificación en src/formatos.ts">Zona segura
+        <select id="zona-segura" title="Zona segura: márgenes sin texto que tapan los botones de la red social (vídeo vertical)"></select>
+      </label>
+      <label id="l-fps" class="mini">FPS
+        <select id="fps" title="Fotogramas por segundo"><option value="24">24 fps</option><option value="25">25 fps</option><option value="30" selected>30 fps</option><option value="50">50 fps</option><option value="60">60 fps</option></select>
+      </label>
+      <label id="l-epoca" class="mini" title="Fronteras de otro año (historical-basemaps, GPL-3.0; fronteras aproximadas). Antes de 1900 el mapa pasa al estilo grabado">Época
+        <select id="epoca-sel" title="Época: fronteras y nombres de ese año en toda la pieza"><option value="">Hoy</option></select>
+      </label>
+    </div>
+    <div id="render-estado" class="render-estado" hidden></div>
+    <div class="grupo derecha">
+      <button id="b-chat" class="chat-boton" title="Pídele el mapa a Claude por escrito (pestaña Claude del panel derecho)">💬 Chat</button>
+      <button id="b-idioma" type="button" class="idioma" title="Idioma de la interfaz: cambiar a inglés">EN</button>
+      <button id="b-tema" title="Cambiar entre tema claro y oscuro">◐</button>
+      <button id="b-png" title="Capturar el fotograma actual a resolución final">Capturar PNG</button>
+      <button id="b-borrador" title="Vídeo rápido para revisar antes del render final: 720p, 30 fps, sin desenfoque de movimiento ni supermuestreo">Borrador rápido</button>
+      <button id="b-exportar" class="primario" title="Renderizar vídeo">Exportar vídeo</button>
+    </div>
+  </header>
+
+  <aside class="lateral izq">
+    <section>
+      <h3>Buscar lugar</h3>
+      <input id="buscar" placeholder="País, ciudad, mar…" autocomplete="off" />
+      <ul id="resultados" class="resultados"></ul>
+    </section>
+    <section id="sec-capas-datos" class="capas-datos-sec" aria-labelledby="cd-titulo">
+      <h3 id="cd-titulo">Capas de datos</h3>
+      <p class="ayuda cd-intro">Un clic las pone en el mapa y en la línea de tiempo. O pídelo al chat: «añade los ferrocarriles de 1900».</p>
+      <div id="capas-datos" class="capas-datos"></div>
+    </section>
+    <section>
+      <h3>Ciudad</h3>
+      <div class="segmento ciudad-modo" role="group" aria-label="Plano 2D o ciudad 3D">
+        <button id="ciudad-2d" class="activo" title="Plano de ciudad: calles, ríos, parques, puentes y nombres de OpenStreetMap con los colores del estilo">Plano 2D</button>
+        <button id="ciudad-3d" title="Ciudad 3D: edificios de OpenStreetMap con su altura y monumentos 3D (a escala de calle, zoom 15)">3D</button>
+      </div>
+      <select id="ciudad-sel" title="Vuela a una de las 100 ciudades del catálogo y enciende el plano de ciudad (2D) o la ciudad 3D. En «Buscar lugar» vale también «plano de París» o «Tokio en 3D»">
+        <option value="">Ir a una ciudad…</option>
+      </select>
+      <p id="ciudad-info" class="ayuda"></p>
+    </section>
+    <section>
+      <h3>Estilo</h3>
+      <div id="estilos" class="estilos"></div>
+      <details class="plegable"><summary>Ajustes del estilo</summary>
+        <div id="opciones" class="opciones"></div>
+      </details>
+    </section>
+    <section id="sec-capa-historica">
+      <h3>Capa histórica</h3>
+      <p class="ayuda cd-relacion">Fronteras y nombres de otra época. Trenes, cables y rutas con año: <a href="#sec-capas-datos" id="ir-capas-datos">Capas de datos ↑</a></p>
+      <div id="capa-historica" class="capa-historica"></div>
+    </section>
+    <section>
+      <h3>Herramientas</h3>
+      <div id="herramientas" class="herramientas"></div>
+      <p id="ayuda-herramienta" class="ayuda"></p>
+    </section>
+    <section class="crece">
+      <h3>Elementos</h3>
+      <ul id="lista" class="lista"></ul>
+    </section>
+  </aside>
+
+  <main class="escenario" id="escenario">
+    <div class="marco" id="marco">
+      <div id="mapa"></div>
+      <canvas class="optica dof" id="dof"></canvas>
+      <div class="optica lift"></div>
+      <div class="optica calido"></div>
+      <canvas id="overlay"></canvas>
+      <div class="guias" id="guias"></div>
+      <div class="cargando" id="cargando" role="status">Cargando el atlas…</div>
+    </div>
+    <div class="hud" id="hud"></div>
+  </main>
+
+  <aside class="lateral der">
+    <!-- Columna derecha con dos pestañas: el inspector (edición a mano) y el chat con Claude. Al seleccionar un
+         elemento se ve el inspector; la pestaña elegida a mano se recuerda en este navegador. -->
+    <nav class="pestanas" role="tablist" aria-label="Panel derecho">
+      <button id="pest-inspector" role="tab" aria-controls="panel-inspector">Inspector</button>
+      <button id="pest-claude" role="tab" aria-controls="chat">💬 Claude</button>
+    </nav>
+    <div id="panel-inspector" class="panel-inspector" role="tabpanel">
+    <section class="crece">
+      <h3 id="insp-titulo">Inspector</h3>
+      <div id="inspector" class="inspector"></div>
+    </section>
+    <section>
+      <h3>Proyecto</h3>
+      <label class="campo">Fuente en pantalla<input id="fuente" /></label>
+      <label class="campo">Logo en pantalla (PNG con transparencia)<input id="f-logo" type="file" accept="image/*" /></label>
+      <div class="fila"><label class="campo">Opacidad<input id="logo-op" type="range" min="0" max="1" step="0.05" value="0.9" /></label>
+        <button id="b-quitar-logo">Quitar logo</button></div>
+      <p class="ayuda" id="atribucion"></p>
+    </section>
+    </div>
+    <section id="chat" class="chat" role="tabpanel" aria-label="Chat con Claude" hidden>
+      <header class="chat-cab">
+        <strong>Chat con Claude</strong>
+        <span class="chat-acciones">
+          <select id="chat-idioma-video" title="Idioma de los textos del vídeo (independiente del idioma de la interfaz)" aria-label="Idioma del vídeo"><option value="es">Vídeo: ES</option><option value="en">Vídeo: EN</option></select>
+          <select id="chat-plantillas" title="Rellena el chat con un pedido de ejemplo que puedes editar" aria-label="Plantillas de pedido"><option value="">Plantillas</option></select>
+          <button id="chat-nuevo" title="Empezar una conversación nueva">Nueva</button>
+        </span>
+      </header>
+      <div id="chat-mensajes" class="chat-mensajes">
+        <div class="chat-msg claude">Dime qué mapa quieres. Por ejemplo: <em>"Reel de 15 s sobre Taiwán: China en naranja, tres flotas rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Expórtalo."</em> Lo verás montarse aquí al lado.</div>
+        <div class="chat-sugerencias">
+          <button type="button" data-texto="Reel de 15 s sobre Taiwán: China en naranja, flechas de ataque desde la costa china, tres barcos rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Revísalo y expórtalo." data-texto-en="Taiwan reel, 15 s: China in orange, attack arrows from the Chinese coast, three ships surrounding the island and a red target over Taipei. Title: THE BLOCKADE. Review it and export it.">🚢 Bloqueo de Taiwán</button>
+          <button type="button" data-texto="Mapa horizontal de 20 s del frente en Ucrania: Rusia en naranja, el frente avanzando desde el este, fichas de tanques y soldados a ambos lados de la línea y título EL FRENTE. Revísalo y expórtalo." data-texto-en="20-second landscape map of the front line in Ukraine: Russia in orange, the front advancing from the east, tank and soldier tokens on both sides of the line and the title THE FRONT. Review it and export it.">⚔️ Frente en Ucrania</button>
+          <button type="button" data-texto="Reel de 15 s del estrecho de Ormuz: Irán en naranja, la ruta de los petroleros cruzando el estrecho y un objetivo rojo en el paso más estrecho. Título: LA LLAVE DEL PETRÓLEO. Revísalo y expórtalo." data-texto-en="15-second reel of the Strait of Hormuz: Iran in orange, the tanker route crossing the strait and a red target at the narrowest point. Title: THE OIL KEY. Review it and export it.">🛢️ Estrecho de Ormuz</button>
+          <button type="button" data-texto="Reel narrativo de 90 s sobre el estrecho de Ormuz con la plantilla de reel (plantilla_reel): gancho con la pregunta, contexto, desarrollo, giro, consecuencia y cierre; solo cifras con fuente. Revísalo y expórtalo." data-texto-en="90-second narrative reel about the Strait of Hormuz with the reel template (plantilla_reel): hook with the question, context, development, twist, consequence and close; only figures with a source. Review it and export it.">🎬 Reel de 90 s</button>
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-texto" rows="3" placeholder="Escribe lo que quieres… (Enter envía, Shift+Enter salta línea)"></textarea>
+        <button id="chat-enviar" class="primario" type="submit">Enviar</button>
+      </form>
+    </section>
+  </aside>
+
+  <footer class="linea">
+    <div class="controles">
+      <button id="b-inicio" title="Ir al inicio (Inicio)">⏮</button>
+      <button id="b-play" class="play" title="Reproducir / pausa (Espacio)">▶</button>
+      <span id="tiempo" class="tiempo">0:00.00</span>
+      <label class="mini">Duración (s)<input id="duracion" type="number" min="1" max="600" step="0.5" /></label>
+      <button id="b-kf" class="primario" title="Añadir keyframe de cámara con la vista actual (K)">◆ Keyframe</button>
+      <label class="mini chk"><input id="seguir" type="checkbox" checked /> Seguir cámara</label>
+      <span class="ayuda flex">Navega el mapa, pulsa <b>K</b> para fijar la cámara. Arrastra los rombos para mover keyframes.</span>
+    </div>
+    <div class="pistas" id="pistas">
+      <div class="regla" id="regla"></div>
+      <div class="filas" id="filas"></div>
+      <div class="cabezal" id="cabezal"></div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="caja">
+      <h2 id="modal-titulo">Exportando</h2>
+      <div class="barra-prog"><div id="modal-prog"></div></div>
+      <p id="modal-texto"></p>
+      <div class="acciones"><button id="modal-cancelar">Cancelar</button></div>
+    </div>
+  </div>
+  <div class="modal" id="trabajos" hidden>
+    <div class="caja caja-trabajos">
+      <h2>Trabajos anteriores</h2>
+      <p class="nota">Cada pieza se guarda sola, con su vídeo, en su carpeta de <code>D:\Electric Eye (Carpeta Madre)\Salidas</code> (una carpeta por mapa: vídeos «versión 1, 2…» y el proyecto). Pulsa una para abrirla.</p>
+      <div id="trabajos-lista" class="trabajos-lista"></div>
+      <div class="acciones"><button id="trabajos-cerrar">Cerrar</button></div>
+    </div>
+  </div>
+  <!-- Galería de escenarios y cola de renders (src/galeria.ts): tapan el editor sin desmontarlo. -->
+  <section id="galeria" class="capa-vista" aria-label="Escenarios"></section>
+  <section id="ciudades" class="capa-vista" aria-label="Ciudades" hidden></section>
+  <section id="historia" class="capa-vista" aria-label="Historia" hidden></section>
+  <section id="cadenas" class="capa-vista" aria-label="Cadenas" hidden></section>
+  <section id="anatomia" class="capa-vista" aria-label="Objetos" hidden></section>
+  <section id="renders" class="capa-vista" aria-label="Renders" hidden></section>
+  <div class="aviso" id="aviso"></div>
+</body>
+</html>

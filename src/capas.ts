@@ -27,6 +27,7 @@ import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
 import {rodadoRuta} from './movimiento-unidades';
+import {actualizarPaisesHiperreal} from './rotulos-hiperreal';
 
 // ── Imágenes subidas (retratos de fichas, logo) ────────────────────────────────────
 // Se decodifican una vez antes de pintar: MapLibre necesita la imagen ya lista.
@@ -1008,6 +1009,8 @@ const cajaRotuloPlano = (en: LonLat, q: Record<string, unknown>, z: number, medi
  */
 /** Con cámara, la capa de vecinos no recoloca ni compite: cada nombre fijo en su punto (lo decide vecinosDelPlano). */
 const fijarCapaVecinos = (map: MapLibre, p: Proyecto) => {
+  // Hiperreal no fija nada: sus nombres de país (hiper-paises) y las capitales comparten la colisión y no se montan.
+  if (p.estilo === 'hiperreal') return;
   const fijar = p.estilo === 'atlas' && p.camara.length > 0;
   // Ciudades con foco: las elige ciudadesDelPlano (capitales de la historia que caben todo el plano). Sin zoom mínimo
   // ni competencia por el sitio: si no, Belmopán aparecía de golpe al pasar el zoom 5 o al ganar una colisión.
@@ -1204,7 +1207,7 @@ const vecinosDelPlano = (map: MapLibre, p: Proyecto, t: number): Set<string> | n
 const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
   // En todos los estilos (regla 16): fuera del atlas solo se mira si un texto o un panel de la pieza tapa el nombre.
   if (!map.getSource('ne-etiquetas') || !rotulosPais.size) return;
-  const atlas = p.estilo === 'atlas';
+  const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   const medida = atlas ? null : medidaRotuloPlano(map);
   const cont = map.getContainer();
   const [W, H] = [cont.clientWidth, cont.clientHeight];
@@ -1727,9 +1730,10 @@ const azar = (n: number) => {
 const filtroOriginal = new WeakMap<object, {orig: unknown; clave: string}>();
 const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   const activo = p.opciones.soloHistoria !== false;
+  // Hiperreal (foto real) rotula como el atlas: historia y vecinos, con su misma letra.
   // En el atlas se rotulan también los vecinos (IRAQ, SYRIA, SAUDI ARABIA alrededor de la historia: f_0158, f_0160):
   // el filtro por países de la historia solo vale para los demás estilos.
-  const vecinos = p.estilo === 'atlas';
+  const vecinos = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   // El nombre entra cuando el país entra en la historia (su 'desde'), no desde el primer fotograma.
   const isos = [...new Set(p.elementos
     .filter((e) => !e.oculto && (e.tipo === 'pais' || e.tipo === 'territorio') && t >= e.desde && (e.hasta == null || t < e.hasta))
@@ -1771,7 +1775,8 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   for (const id of map.getLayersOrder()) {
     const l = {id};
     if (l.id === 'mares') {
-      const vis = activo ? 'none' : 'visible';
+      // Hiperreal (dar lugar y escala) nombra siempre los mares: golfo Pérsico, golfo de Omán…
+      const vis = activo && p.estilo !== 'hiperreal' ? 'none' : 'visible';
       if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
       continue;
     }
@@ -1833,7 +1838,7 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
 };
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
-  const atlas = p.estilo === 'atlas';
+  const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
   // Atlas: los textos van tumbados (escorzo de la cámara). Los demás estilos los ponen de pie (viewport): alto entero.
   const inclinacion = atlas ? Math.cos((map.getPitch() * Math.PI) / 180) : 1;
   const cajas: [number, number, number, number][] = [];
@@ -2695,6 +2700,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.avanzarReloj', () => avanzarReloj(map, p, t));
   // Antes que las ciudades: ellas miran dónde van este plano los nombres de la historia.
   medir('ae.fijarCapaVecinos', () => fijarCapaVecinos(map, p));
+  if (p.estilo === 'hiperreal') medir('ae.paisesHiperreal', () => actualizarPaisesHiperreal(map));
   medir('ae.rotulosExtra', () => rotulosExtra(map, p, t));
   medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));

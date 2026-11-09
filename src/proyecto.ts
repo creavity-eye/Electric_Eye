@@ -843,6 +843,8 @@ export const OPCIONES_DE_ESTILO: Partial<Record<EstiloId, Partial<OpcionesEstilo
     vineta: 0.6, desenfoque: 0.3, etalonaje: 0},
   coberturas: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
     vineta: 0.35, desenfoque: 0.3, etalonaje: 0},
+  hiperreal: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.08,
+    vineta: 0.45, desenfoque: 0.25, etalonaje: 0},
   grabado: {globo: false, relieve: false, rios: false, provincias: false, colorearPaises: false, grano: 0.3,
     vineta: 0.5, desenfoque: 0.2, etalonaje: 0},
 };
@@ -1124,7 +1126,12 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
 
 export const normalizar = (p: Partial<Proyecto>): Proyecto => {
   const base = proyectoNuevo();
-  const estilo = p.estilo ?? base.estilo;
+  // Un solo «Hiperreal» (luz + agua + textura): el antiguo atlas con acabado hiperreal pasa al estilo hiperreal, y el estilo
+  // hiperreal lleva siempre su acabado (luz suiza, etalonaje y grano por fotograma de src/overlay.ts).
+  const acabadoViejo = p.estilo === 'atlas' && p.opciones?.acabado === 'hiperreal';
+  const estilo: EstiloId = acabadoViejo ? 'hiperreal' : p.estilo ?? base.estilo;
+  if (acabadoViejo || estilo === 'hiperreal') p = {...p, estilo, opciones: {...(p.opciones ?? {}), acabado: 'hiperreal'} as OpcionesEstilo};
+  else if (p.opciones?.acabado === 'hiperreal') p = {...p, opciones: {...p.opciones, acabado: 'atlas'} as OpcionesEstilo};
   const n = {
     ...base,
     ...p,

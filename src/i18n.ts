@@ -195,7 +195,6 @@ export const DICCIONARIO: Record<string, string> = {
   'Coberturas del suelo': 'Land cover',
   'Grabado (papel antiguo)': 'Engraving (old paper)',
   'Videojuego (estrategia)': 'Video game (strategy)',
-  'Hiperreal (mar vivo)': 'Hyperreal (living sea)',
   'Globo 3D': '3D globe',
   'Terreno 3D': '3D terrain',
   'Ciudad 3D (edificios OSM, desde z13)': '3D city (OSM buildings, from z13)',

@@ -81,6 +81,9 @@ const pasos = [
   ['Idioma total ES: nada en inglés', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-total.mjs', String(PUERTO_BASE + 31), '--solo=es']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
+  // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)
+  // si están los datos ($EE_DATOS_GRANDES/hiperreal) y nada de la textura en git ni en dist/.
+  ['Hiperreal: determinismo y textura real', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 16)]],
   ['Extremos de ruta: punto, nunca cuadro blanco', 'node', ['scripts/prueba-cuadros-blancos.mjs', String(PUERTO_BASE + 4)]],
   // Regla 16 en los 6 estilos: el nombre de época (ÁFRICA bajo «ROMA EN SU APOGEO») y la ciudad tapados por un texto se apagan.
   ['Nombres tapados por textos: los 6 estilos', 'node', ['scripts/prueba-rotulos-estilos.mjs', String(PUERTO_BASE + 5)]],
@@ -127,13 +130,11 @@ const pasos = [
   // inglés y «añade los ferrocarriles de 1870» en el chat SIN llamar a /api/chat.
   ['Capas de datos: buscar, añadir, chat sin API y MCP', 'node', ['scripts/prueba-capas-datos.mjs', String(PUERTO_BASE + 15)]],
   // Capas animadas (trazo, crecimiento por año, encendido, pulso): progreso 0 → 1 y mismo fotograma = mismos píxeles, 16:9 y 9:16.
-  // Acabado «Hiperreal» (luz suiza, etalonaje, grano por fotograma, aire, lente suave 9:16): mismo fotograma = mismos
-  // píxeles (mismo mapa y mapa nuevo), grano distinto entre fotogramas, ≠ atlas, atlas por defecto intacto; Taiwán EN.
-  ['Acabado hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
-  ['Acabado hiperreal: determinismo', 'node', ['scripts/prueba-hiperreal.mjs', String(PUERTO_BASE + 32), '--rapida']],
-  // Agua viva del estilo hiperreal (src/agua-viva.ts): mismo fotograma = mismos píxeles (mismo mapa y mapa nuevo), el agua
-  // se mueve con t y en SwiftShader no pasa del doble del tiempo por fotograma del estilo 'tierra'.
-  ['Agua viva (hiperreal): determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
+  // Hiperreal es UN estilo (textura EOX + agua viva GEBCO + luz y etalonaje): además de la textura (arriba), pedido por
+  // chat/MCP/plantillas ES/EN, luz y grano por fotograma deterministas, y el agua viva (determinismo y rendimiento).
+  ['Hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
+  ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
+  ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
   // nada cortado, llenado ≥ 50 %, barra con tiempo restante y la Ilustración en < 1 min (lienzo en CPU: antes ~15 min).

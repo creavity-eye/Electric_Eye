@@ -18,6 +18,7 @@ import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './es
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
 import {cargarOrbitaAcople, conOrbita} from './overlay';
+import {precargarPaisesHiperreal} from './rotulos-hiperreal';
 import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './overlay';
 import {planExportacion} from './formatos';
 import {esReflejo, medirReflejo} from './reflejo';
@@ -298,7 +299,7 @@ class Renderizador {
   }
 
   async iniciar() {
-    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
+    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
       precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p)]); // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
     // Monumentos 3D ajustados a OSM (src/hitos-ajuste.ts): se resuelven ANTES del estilo y del primer fotograma y se
     // congelan hasta destruir(): la posición no cambia a mitad del vídeo.

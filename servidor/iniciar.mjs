@@ -5,6 +5,7 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {coordenadas, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
@@ -242,6 +243,17 @@ const atender = (req, res) => {
       return enviar(tesela, res);
     }
     return res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+  }
+  // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
+  // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
+  if (ruta.startsWith('/hiperreal/')) {
+    const c = coordenadas(ruta.slice('/hiperreal/'.length));
+    void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': tipoImagen(b), 'Cache-Control': 'max-age=86400'}).end(b);
+      // 404 (no transparente): así MapLibre sigue enseñando la tesela padre escalada en vez de un hueco.
+      else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
+    });
+    return;
   }
   // Capas temáticas (~30 MB): se sirven de public/, sin copia en dist/ dentro del repositorio.
   if (ruta.startsWith('/data/tematicas/')) {

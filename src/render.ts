@@ -1,5 +1,6 @@
 // Página del render en segundo plano. La abre un navegador oculto (servidor/render.mjs): recibe el proyecto,
 // lo renderiza fotograma a fotograma con el mismo motor que el editor y guarda el vídeo en la carpeta de salidas.
+import {rotulosHiperreal} from './rotulos-hiperreal';
 import {medidasEnMapa} from './modelos3d';
 import {ULTIMO_ESPACIO} from './espacio/escena';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -72,6 +73,9 @@ window.eeFoto = async (p, anchoCss, t) => {
 
 /** Rótulos, leyenda y tamaños del último cuadro del viaje al espacio (scripts/prueba-espacio-base.mjs). */
 (window as unknown as {eeEspacio?: () => unknown}).eeEspacio = () => JSON.parse(JSON.stringify(ULTIMO_ESPACIO));
+
+/** Rótulos del estilo Hiperreal en el último fotograma (scripts/prueba-hiperreal.mjs). */
+(window as unknown as {eeRotulosHiperreal?: unknown}).eeRotulosHiperreal = rotulosHiperreal;
 
 /** Nombres apagados por un texto de la pieza desde la última llamada (regla 16; scripts/prueba-rotulos-estilos.mjs). */
 (window as unknown as {eeApagados?: unknown}).eeApagados = () => {

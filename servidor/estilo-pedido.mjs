@@ -20,7 +20,7 @@ export const NOMBRES_ESTILO = {
   'noche-dramatica': ['noche dramatica', 'noche-dramatica', 'black marble'],
   coberturas: ['coberturas', 'coberturas del suelo', 'cobertura del suelo', 'worldcover', 'usos del suelo'],
   videojuego: ['videojuego', 'video juego', 'estilo videojuego', 'estrategia', 'estrategia en tiempo real', 'rts', 'juego'],
-  hiperreal: ['hiperreal', 'hiperrealista', 'hiper real', 'mar vivo', 'hyperreal', 'hyperrealistic'],
+  hiperreal: ['hiperreal', 'hiperrealista', 'hiper real', 'mar vivo', 'hyperreal', 'hyperrealistic', 'fotorrealista', 'photoreal', 'cinematografico real'],
   grabado: ['grabado', 'papel antiguo', 'lamina antigua', 'grabado antiguo', 'sepia'],
 };
 
@@ -32,7 +32,7 @@ export const NOMBRES_ACABADO = {
   hiperreal: ['hiperreal', 'hiperrealista', 'atlas hiperreal', 'hiperreal atlas', 'hyperreal', 'hyper real', 'hyperrealistic',
     'hyperreal atlas', 'atlas hyperreal'],
 };
-export const ESTILO_DE_ACABADO = {hiperreal: 'atlas'};
+export const ESTILO_DE_ACABADO = {hiperreal: 'hiperreal'};
 
 const limpiar = (s) => sinAcentos(s).replace(/[()«»"'.,;]/g, ' ').replace(/[\s_-]+/g, ' ').trim();
 const TABLA = Object.entries(NOMBRES_ESTILO).flatMap(([id, ns]) => ns.map((n) => [limpiar(n), id]))

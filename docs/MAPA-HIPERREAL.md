@@ -96,3 +96,12 @@ Un solo comando: `npm run preparar-hiperreal` (`scripts/preparar-hiperreal.mjs`)
 - Destino: `$EE_DATOS_GRANDES` o, por defecto, `datos-grandes/` dentro del repo (ignorada en git). Ocupa ~8,5 GB mientras trabaja y ~0,7 GB al final (`--borrar-crudo` borra el .nc).
 - Tiempo: 10–40 min de descarga (según la línea) y ~25 min de cálculo (4 núcleos).
 - Tierra = Natural Earth **y** GEBCO ≥ −10 m: los islotes que Natural Earth dibuja más grandes que la realidad ya no muestran el mar negro de la foto.
+
+## Unificación · rama `mapa-hiperreal-final` (9-11-2026)
+
+Un solo estilo **«Hiperreal / Hyperreal»** (`estilo: 'hiperreal'`) = textura EOX 2016 graduada (rama textura) + mar GEBCO continuo con agua viva (rama agua) + luz suiza, etalonaje y grano por fotograma (rama luz, `opciones.acabado: 'hiperreal'`, que ahora va siempre con el estilo).
+
+- `normalizar` (src/proyecto.ts): un proyecto viejo «atlas + acabado hiperreal» pasa al estilo hiperreal; el estilo hiperreal lleva siempre el acabado.
+- Chat, MCP, plantillas de reel y «Estilo: hiperreal» (servidor/estilo-pedido.mjs) dan el estilo hiperreal; un único nombre en el catálogo.
+- Mar sin capas duplicadas: el velo liso de la textura (tapa el mar sintético de EOX) → color GEBCO → relieve del fondo → agua viva → islotes de tierra.
+- Pruebas: `prueba-hiperreal.mjs` (textura), `prueba-hiperreal-luz.mjs` (luz y grano), `prueba-agua-viva.mjs` (agua) y `prueba-acabado-pedido.mjs` (pedido ES/EN).

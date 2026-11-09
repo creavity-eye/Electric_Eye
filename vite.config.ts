@@ -2,6 +2,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import type {IncomingMessage, ServerResponse} from 'node:http';
 import {join, normalize} from 'node:path';
 import {defineConfig} from 'vite';
+import {coordenadas, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 
 // Identificador de cada compilación: va dentro del editor y en dist/version.json. Si el servidor tiene una
 // compilación más nueva que la pestaña abierta, el editor se recarga solo (ver src/version.ts).
@@ -36,6 +37,21 @@ const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
   createReadStream(f).on('error', () => res.destroy()).pipe(res);
 };
 
+// Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio y descarga bajo demanda.
+const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
+  const c = coordenadas((req.url ?? '').split('?')[0]);
+  void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
+    // Sin tesela: 404 (MapLibre escala la del nivel de arriba; una transparente dejaba un hueco).
+    if (!b) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    res.setHeader('Content-Type', tipoImagen(b) ?? 'image/jpeg');
+    res.end(b);
+  });
+};
+
 export default defineConfig({
   base: './',
   // El worker de MapLibre 6 es un módulo ES.
@@ -53,10 +69,12 @@ export default defineConfig({
     configureServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
       server.middlewares.use('/gebco', servirGebco);
+      server.middlewares.use('/hiperreal', servirHiperreal);
     },
     configurePreviewServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
       server.middlewares.use('/gebco', servirGebco);
+      server.middlewares.use('/hiperreal', servirHiperreal);
     },
   }, {
     name: 'version',

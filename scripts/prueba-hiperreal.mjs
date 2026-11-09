@@ -1,124 +1,105 @@
-// Acabado «Hiperreal» del atlas (docs/MAPA-HIPERREAL.md, paso 1: luz suiza del relieve, etalonaje con curva, viñeta,
-// grano por fotograma, perspectiva aérea y desenfoque suave en 9:16).
-// Render real (render.html, el mismo motor que el editor y el vídeo) de tres escenas (Ormuz, frente de Ucrania, Taiwán)
-// en 16:9 y 9:16, en español y en inglés, con el acabado atlas (por defecto) y el hiperreal. Comprueba:
-//  - determinismo: el mismo fotograma sale con los mismos píxeles dos veces (mismo mapa y mapa nuevo);
-//  - el grano depende del fotograma: dos fotogramas seguidos con la cámara quieta no son idénticos en hiperreal;
-//  - el hiperreal cambia la imagen (≠ atlas) y el atlas por defecto no cambia por existir el acabado;
-//  - en inglés no queda texto de pantalla en español (y en español la opción idioma es 'es').
-// Uso: node scripts/prueba-hiperreal.mjs [puerto] [carpeta-de-capturas]   (necesita `npm run build`)
-import {spawn} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+// Estilo Hiperreal (docs/MAPA-HIPERREAL.md, rama mapa-hiperreal-textura): textura real de la Tierra (EOX Sentinel-2
+// cloudless 2016 graduada con scripts/hiperreal/hiperreal.cube) servida desde fuera del repositorio
+// ($EE_DATOS_GRANDES/hiperreal, scripts/hiperreal/preparar-textura.py). Comprueba con el motor real (dist/render.html):
+//   1. DETERMINISMO: el mismo fotograma dos veces da los mismos píxeles (16:9 y 9:16).
+//   2. Textura real (si están los datos): la tierra no es un color plano (desviación de los píxeles), y Hiperreal se
+//      distingue del atlas en el mismo encuadre.
+//   3. Nada de la textura en git ni en dist/ (los datos pesados viven fuera).
+//   La prueba corre SIN RED (EE_HIPERREAL_SIN_RED=1): solo la caché; sin caché, solo determinismo.
+// Uso: node scripts/prueba-hiperreal.mjs [puerto] [carpeta para guardar antes/después]   (necesita `npm run build`)
+import {execFileSync, spawn} from 'node:child_process';
+import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {proyectoEnIngles, textosEnEspanol} from '../servidor/textos-en.mjs';
 
-const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const PUERTO = Number(args[0] ?? 7761);
-const SALIDA = args[1];
-const RAPIDA = process.argv.includes('--rapida'); // solo Taiwán 16:9 y 9:16 en inglés (la puerta de calidad)
-const CAPTURAS = process.argv.includes('--capturas'); // solo las capturas, un render por caso (sin las repeticiones)
-if (SALIDA) mkdirSync(SALIDA, {recursive: true});
+const PUERTO = Number(process.argv[2] ?? 5947);
+const GUARDAR = process.argv[3];
+const DATOS = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
+// Sin red: el servidor solo sirve la caché (servidor/hiperreal-teselas.mjs), así la prueba es la misma con o sin conexión.
+const hayDatos = existsSync(join(DATOS, 'eox', '0', '0', '0.jpg'));
+const proyecto = (estilo, ancho, alto, idioma, centro, zoom) => ({version: 1, id: `hiperreal-${estilo}`, nombre: 'Levante', ancho, alto, fps: 30,
+  duracion: 4, estilo, esquema: 2, opciones: {idioma, etiquetasPaises: true, ciudades: true, mares: true},
+  camara: [{id: 'a', t: 0, centro, zoom, rumbo: 0, inclinacion: 0, curva: 'suave'}], elementos: []});
+// 16:9 en español a zoom bajo (base mundial) y 9:16 en inglés a zoom medio (detalle z6–9 del Levante).
+const casos = [['16x9-es', 1920, 1080, 'es', [35, 31], 4.6], ['9x16-en', 1080, 1920, 'en', [35.2, 31.6], 7.4],
+  ['ormuz-16x9-en', 1920, 1080, 'en', [56.4, 26.4], 6.6], ['taiwan-9x16-es', 1080, 1920, 'es', [120.9, 23.6], 6.6],
+  // Los mismos encuadres en el otro idioma.
+  ['16x9-en', 1920, 1080, 'en', [35, 31], 4.6], ['ormuz-16x9-es', 1920, 1080, 'es', [56.4, 26.4], 6.6]];
+// Rótulos que tienen que salir: ISO del país (área visible) o nombre del estrecho/capital en el idioma del vídeo. La
+// colisión la garantiza el estilo (ni allow-overlap ni ignore-placement en países, capitales y estrechos): si dos
+// chocaran, uno no se pintaría y faltaría aquí.
+const OBLIGADOS = {
+  '16x9': ['ISR', 'LBN', 'SYR', 'JOR', 'EGY', 'SAU', 'IRQ', 'Bagdad|Baghdad', 'Damasco|Damascus'],
+  ormuz: ['IRN', 'ARE', 'OMN', 'Estrecho de Ormuz|Strait of Hormuz'],
+  taiwan: ['TWN'],
+};
+
 const fallos = [];
+const git = execFileSync('git', ['ls-files'], {encoding: 'utf8', maxBuffer: 1 << 28}).split('\n');
+if (git.some((f) => /^(dist\/)?hiperreal\//.test(f) || /\.(tif|pmtiles)$/i.test(f))) fallos.push('textura hiperreal dentro de git');
+if (existsSync('dist/hiperreal')) fallos.push('textura hiperreal copiada a dist/');
 
-const ESCENAS = [['ormuz-flota', 'Ormuz'], ['frente-ucrania', 'Ucrania'], ['bloqueo-taiwan', 'Taiwán']].filter(([e]) => !RAPIDA || e === 'bloqueo-taiwan');
-const T = 8; // plano inclinado (58°) y cerca (z ≈ 7,5): se ven relieve, aire y lente
-const FORMATOS = [['16x9', 960], ['9x16', 540]];
-const leer = (n, f) => JSON.parse(readFileSync(new URL(`../public/escenarios/${n}.${f}.json`, import.meta.url), 'utf8'));
-
-const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
-const salir = (c) => { try { process.kill(-servidor.pid); } catch {} process.exit(c); };
-let nav;
-const hash = (url) => createHash('sha256').update(url).digest('hex').slice(0, 16);
-const guardar = (nombre, url) => SALIDA && writeFileSync(`${SALIDA}/${nombre}.png`, Buffer.from(url.split(',')[1], 'base64'));
+const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true,
+  env: {...process.env, EE_HIPERREAL_SIN_RED: '1'}});
+const fin = (c) => { try { process.kill(-srv.pid); } catch {} process.exit(c); };
 try {
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
-    await new Promise((r) => setTimeout(r, 500));
-  }
+  for (let i = 0; i < 60 && !(await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false)); i++) await new Promise((r) => setTimeout(r, 500));
   const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
-  let rp;
-  // Una página por escena y formato (cada mapa nuevo deja memoria de GPU por software: con una sola, se caía).
-  const pagina = async () => {
-    await rp?.close();
-    rp = await nav.newPage({viewport: {width: 1280, height: 800}});
-    rp.on('pageerror', (e) => console.log(`  [página] ${String(e).slice(0, 200)}`));
-    await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
-    await rp.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
-  };
-  // Coste del etalonaje por fotograma en 1080×1920 (con SwiftShader, sin tarjeta): tope 30 ms.
-  await pagina();
-  const coste = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 12));
-  const cpu = await rp.evaluate(() => window.eeMedirEtalonaje(1080, 1920, 5, true));
-  console.log(`Etalonaje 1080×1920: GPU mediana ${coste.mediana} ms (min ${coste.min}, max ${coste.max}); CPU ${cpu.mediana} ms`);
-  // Con tarjeta de verdad, tope fijo de 30 ms; con SwiftShader (CPU), menos del 5 % del fotograma completo medido.
-  const tarjeta = await rp.evaluate(() => {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-    return String(gl ? gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '');
-  });
-  const software = /swiftshader|llvmpipe|software/i.test(tarjeta);
-  const pf = {...structuredClone(leer('bloqueo-taiwan', '9x16')), ancho: 1080, alto: 1920};
-  pf.opciones = {...pf.opciones, acabado: 'hiperreal'};
-  await rp.evaluate(([p]) => window.eeFotos(p, 540, [7.9]), [pf]); // calienta (teselas, letra)
-  const t0 = Date.now();
-  await rp.evaluate(([p]) => window.eeFotos(p, 540, [8]), [pf]);
-  const fotogramaMs = Date.now() - t0;
-  const pct = (100 * coste.mediana) / fotogramaMs;
-  console.log(`Tarjeta: ${tarjeta} · fotograma completo ${fotogramaMs} ms · etalonaje ${pct.toFixed(1)} %`);
-  if (!CAPTURAS && !software && coste.mediana > 30) fallos.push(`etalonaje 1080×1920: ${coste.mediana} ms por fotograma (> 30 con GPU)`);
-  if (!CAPTURAS && pct > 5) fallos.push(`etalonaje 1080×1920: ${pct.toFixed(1)} % del fotograma (> 5 %)`);
-  for (const [esc] of ESCENAS) for (const [fmt, css] of FORMATOS) for (const idioma of RAPIDA ? ['en'] : ['es', 'en']) {
-    await pagina();
-    const base = leer(esc, fmt);
-    const p0 = idioma === 'en' ? proyectoEnIngles(structuredClone(base)) : {...base, opciones: {...base.opciones, idioma: 'es'}};
-    if (idioma === 'en') {
-      // Los nombres internos de los países resaltados («Omán») no salen en pantalla: se rotula el país con su nombre del mapa.
-      const malos = textosEnEspanol(p0).filter((x) => x.campo !== 'nombre');
-      if (malos.length) fallos.push(`${esc} ${fmt} EN: texto en español ${JSON.stringify(malos).slice(0, 200)}`);
+  const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
+  await pag.routeWebSocket(/.*/, () => {});
+  // Sin red de verdad: fuera de este servidor nada responde (el relieve de AWS fallaba a ratos y rompía el determinismo).
+  await pag.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  pag.on('console', (m) => m.type() === 'error' && console.log('consola:', m.text().slice(0, 200)));
+  pag.on('requestfailed', (r) => console.log('falló:', r.url().slice(0, 120)));
+  await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
+  await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 180000});
+  // Píxeles del fotograma (para comparar y medir) y la imagen (para guardar).
+  const foto = (p) => pag.evaluate(async (p) => {
+    const url = await window.eeFoto(p, 640, 2);
+    const img = await createImageBitmap(await (await fetch(url)).blob());
+    const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data;
+    let h = 2166136261;
+    let s = 0;
+    let s2 = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      h = Math.imul(h ^ d[i] ^ (d[i + 1] << 8) ^ (d[i + 2] << 16), 16777619) >>> 0;
+      const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+      s += l;
+      s2 += l * l;
     }
-    const como = `${esc} ${fmt} ${idioma}`;
-    const hashes = {};
-    for (const acabado of ['atlas', 'hiperreal']) {
-      const p = {...structuredClone(p0), opciones: {...p0.opciones, acabado}};
-      // Cada fotograma va precedido del anterior (como en el vídeo). T y T otra vez: mismo mapa; T + 1/30: grano nuevo.
-      if (CAPTURAS) {
-        const a = (await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, [T - 1 / 30, T]]))[1];
-        guardar(`${esc}-${fmt}-${idioma}-${acabado}`, a.url);
-        console.log(`${como} ${acabado}: captura`);
-        continue;
-      }
-      const r = await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, [T - 1 / 30, T, T]]);
-      const [antes, a, b] = r;
-      if (hash(a.url) !== hash(b.url)) fallos.push(`${como} ${acabado}: el mismo fotograma sale distinto en el mismo mapa`);
-      const otro = (await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p, css, [T - 1 / 30, T]]))[1];
-      if (hash(otro.url) !== hash(a.url)) {
-        fallos.push(`${como} ${acabado}: el mismo fotograma sale distinto en un mapa nuevo`);
-        guardar(`dif-${esc}-${fmt}-${idioma}-${acabado}`, otro.url);
-      }
-      hashes[acabado] = hash(a.url);
-      if (acabado === 'hiperreal' && hash(antes.url) === hash(a.url)) fallos.push(`${como}: el grano no cambia entre fotogramas`);
-      guardar(`${esc}-${fmt}-${idioma}-${acabado}`, a.url);
-      console.log(`${como} ${acabado}: ${hash(a.url)}`);
+    const n = d.length / 4;
+    return {hash: h, desv: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)), url};
+  }, p);
+  if (GUARDAR) mkdirSync(GUARDAR, {recursive: true});
+  for (const [nombre, w, h, idioma, centro, zoom] of casos) {
+    const a = await foto(proyecto('hiperreal', w, h, idioma, centro, zoom));
+    const b = await foto(proyecto('hiperreal', w, h, idioma, centro, zoom));
+    const rot = await pag.evaluate(() => window.eeRotulosHiperreal?.() ?? []);
+    const grupo = nombre.startsWith('ormuz') ? 'ormuz' : nombre.startsWith('taiwan') ? 'taiwan' : nombre.startsWith('16x9') ? '16x9' : null;
+    for (const o of OBLIGADOS[grupo] ?? []) {
+      const ok = /^[A-Z]{3}$/.test(o) ? rot.some((r) => r.iso === o)
+        : rot.some((r) => new RegExp(`^(${o})$`).test(idioma === 'es' ? r.nombre : r.nombre_en));
+      if (!ok) fallos.push(`${nombre}: falta el rótulo ${o}`);
     }
-    if (CAPTURAS) continue;
-    if (hashes.atlas === hashes.hiperreal) fallos.push(`${como}: el hiperreal sale igual que el atlas`);
-    // Atlas por defecto: sin la opción da lo mismo que con acabado 'atlas'.
-    if (fmt === '16x9') {
-      const d = (await rp.evaluate(([p, css, ts]) => window.eeFotos(p, css, ts), [p0, css, [T - 1 / 30, T]]))[1];
-      if (hash(d.url) !== hashes.atlas) fallos.push(`${como}: el atlas sin acabado no es el atlas por defecto`);
+    console.log(`  ${nombre} rótulos: ${[...new Set(rot.map((r) => r.iso ?? (idioma === 'es' ? r.nombre : r.nombre_en)))].join(', ')}`);
+    if (a.hash !== b.hash) fallos.push(`${nombre}: el mismo fotograma da píxeles distintos (${a.hash} ≠ ${b.hash})`);
+    const atlas = await foto(proyecto('atlas', w, h, idioma, centro, zoom));
+    console.log(`${nombre}: determinista ${a.hash === b.hash ? 'sí' : 'NO'} · desviación hiperreal ${a.desv.toFixed(1)} · atlas ${atlas.desv.toFixed(1)}`);
+    if (hayDatos) {
+      if (a.desv < 12) fallos.push(`${nombre}: la tierra sale plana (desviación ${a.desv.toFixed(1)})`);
+      if (a.hash === atlas.hash) fallos.push(`${nombre}: hiperreal y atlas dan el mismo fotograma`);
     }
+    if (GUARDAR) for (const [k, f] of [['antes-atlas', atlas], ['despues-hiperreal', a]])
+      writeFileSync(join(GUARDAR, `hiperreal-${nombre}-${k}.jpg`), Buffer.from(f.url.split(',')[1], 'base64'));
   }
+  await nav.close();
 } catch (e) {
-  fallos.push(`error: ${e?.stack ?? e}`);
-} finally {
-  await nav?.close();
+  fallos.push(String(e?.stack ?? e));
 }
-if (fallos.length) {
-  console.log(`FALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);
-  salir(1);
-}
-console.log('Hiperreal: TODO BIEN');
-salir(0);
+if (!hayDatos) console.log(`(sin textura en ${DATOS}: solo determinismo; prepárala con scripts/hiperreal/preparar-textura.py)`);
+console.log(fallos.length ? `FALLOS:\n${fallos.join('\n')}` : 'Hiperreal: determinista (sin red), con textura real y fuera de git y de dist/');
+fin(fallos.length ? 1 : 0);

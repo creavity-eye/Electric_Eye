@@ -1,0 +1,101 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     56.45,
+     26.45
+    ]
+   },
+   "properties": {
+    "nombre": "Estrecho de Ormuz",
+    "nombre_en": "Strait of Hormuz",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.4,
+     12.6
+    ]
+   },
+   "properties": {
+    "nombre": "Bab el-Mandeb",
+    "nombre_en": "Bab-el-Mandeb",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.3,
+     3.6
+    ]
+   },
+   "properties": {
+    "nombre": "Estrecho de Malaca",
+    "nombre_en": "Strait of Malacca",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     119.6,
+     24.4
+    ]
+   },
+   "properties": {
+    "nombre": "Estrecho de Taiwán",
+    "nombre_en": "Taiwan Strait",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.06,
+     41.12
+    ]
+   },
+   "properties": {
+    "nombre": "Bósforo",
+    "nombre_en": "Bosporus",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -5.6,
+     35.97
+    ]
+   },
+   "properties": {
+    "nombre": "Estrecho de Gibraltar",
+    "nombre_en": "Strait of Gibraltar",
+    "rank": 2,
+    "tipo": "strait"
+   }
+  }
+ ]
+}

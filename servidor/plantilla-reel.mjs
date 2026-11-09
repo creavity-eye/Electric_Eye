@@ -297,8 +297,8 @@ export const plantillaReel = (guion = {}) => {
     const n = elementos.filter((e) => e.tipo === 'texto' && e.desde <= t && e.hasta > t).length;
     if (n > TOPES.textosMapa) revision.push(`Plano ${x.n} (${x.desde} s): ${n} textos de mapa a la vez; ${TOPES.textosMapa} como mucho.`);
   }
-  // Acabado del guion ('hiperreal'): el reel sale en el atlas con ese acabado (docs/MAPA-HIPERREAL.md).
-  const acabado = guion.acabado === 'hiperreal' ? {estilo: 'atlas', opciones: {acabado: 'hiperreal'}} : {};
+  // Acabado del guion ('hiperreal'): el reel sale en el estilo Hiperreal (textura, agua viva y luz) (docs/MAPA-HIPERREAL.md).
+  const acabado = guion.acabado === 'hiperreal' ? {estilo: 'hiperreal', opciones: {acabado: 'hiperreal'}} : {};
   return {duracion, planos, elementos, tramos, narracion, fuentes: [...fuentes], guion: lineas, avisos: [...new Set(avisos)], revision,
     ...acabado};
 };

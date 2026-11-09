@@ -1120,16 +1120,16 @@ servidor.registerTool('configurar_estilo', {
     'tierra (foto Blue Marble de la NASA sin nubes, relieve suave y mar en degradado), noche-dramatica (relieve gris azulado, ' +
     'mar casi negro y luces nocturnas de la NASA), coberturas (bosque, cultivo, desierto, hielo… de ESA WorldCover con ' +
     'relieve y leyenda viva de lo que se ve), grabado (papel antiguo: relieve a normales en sepia, costa de buril y ' +
-    'líneas de agua), hiperreal (foto Blue Marble con el fondo marino de GEBCO_2025 en degradado continuo, relieve submarino y agua ' +
-    'viva animada con reflejo del sol y espuma de costa, determinista por fotograma). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
+    'líneas de agua), hiperreal (foto real de satélite Sentinel-2 2016 de EOX graduada con una LUT propia, fondo marino de ' +
+    'GEBCO_2025 en degradado continuo con relieve submarino y agua viva con reflejo del sol y espuma de costa, determinista por ' +
+    'fotograma; para entrar en escena y dar lugar y escala). videojuego: mapa de estrategia en tiempo real (relieve 3D exagerado, rampa de colores de juego, ' +
     'cielo de día, cámara a 52° y piezas 3D con sol cálido, contraluz fuerte y tonos ACES).',
   inputSchema: {
     estilo: z.enum(IDS_ESTILO).optional(),
     opciones: z.record(z.any()).optional().describe('Opciones del estilo. ocultarRotulos: string[] (ISO-3, entidad de época o ciudad). nombresEpoca: "todos" rotula cada entidad de la época (por defecto "limpio": protagonistas y vecinos). ' +
       'paletaAtlas (solo atlas): "crema" (la de CaspianReport), "pizarra", "oliva", "terracota" o "marfil": otra tierra y otro mar ' +
-      'con la misma estructura. Úsala para que cada pieza tenga color propio. acabado (solo atlas): "atlas" (por defecto) o ' +
-      '"hiperreal" (hyperreal: luz suiza del relieve, etalonaje de cine, grano por fotograma, aire en planos inclinados, ' +
-      'desenfoque suave en 9:16).'),
+      'con la misma estructura. Úsala para que cada pieza tenga color propio. El aspecto de cine es el estilo «hiperreal» ' +
+      '(no un acabado del atlas): acabado "hiperreal" con estilo atlas se convierte en el estilo hiperreal.'),
     duracion: z.number().optional(), fps: z.number().optional(), fuente: z.string().optional(),
     tipografia: z.enum(['clasica', 'editorial', 'moderna', 'tecnologia']).optional().describe('Letra de los textos y ' +
       'cartelas de la pieza: "clasica" (Times del atlas: historia, guerras, Guerra Fría), "editorial" (serifa de revista: ' +
@@ -1666,7 +1666,7 @@ servidor.registerTool('plantilla_reel', {
     'monta la cámara con planos_de_camara y añade los textos; si no, devuelve el guion para revisarlo. duracion: 30–120 s ' +
     '(90 por defecto; gancho y cierre fijos).',
   inputSchema: {pasos: z.record(z.string(), z.any()), duracion: z.number().min(30).max(120).default(90), aplicar: z.boolean().default(false),
-    acabado: z.enum(['atlas', 'hiperreal']).optional().describe('Acabado del atlas: "hiperreal" (hyperreal) para el aspecto de cine.')},
+    acabado: z.enum(['atlas', 'hiperreal']).optional().describe('"hiperreal" (hyperreal): el reel sale en el estilo Hiperreal (textura real, agua viva y luz de cine).')},
 }, async ({pasos, duracion, aplicar, acabado}) => {
   const r = plantillaReel({pasos, duracion, acabado});
   if (!aplicar) {

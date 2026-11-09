@@ -83,7 +83,7 @@ const INSTRUCCIONES = [
   '"tecnologia"; economía, comercio, energía o actualidad → "moderna"; política, sociedad o reportaje → "editorial";',
   'historia, guerras y épocas → "clasica" (la de siempre). Una por pieza.',
   `Estilos de mapa (configurar_estilo({estilo}); por defecto «atlas»; cámbialo solo si piden otro aspecto). Son ${CATALOGO_ESTILOS.length}: ${listaEstilosChat()}.`,
-  'Acabado del atlas (opciones.acabado): «atlas» por defecto (grabado plano de CaspianReport) o «hiperreal» / «hyperreal» (luz suiza del relieve cálida y fría, oclusión, tinte por altitud, etalonaje de cine, grano, aire en planos inclinados y desenfoque suave en 9:16). Úsalo si piden «hiperreal», «hyperreal», «cinematográfico» o «premium»: configurar_estilo({estilo: "atlas", opciones: {acabado: "hiperreal"}}).',
+  'Hiperreal: UN solo estilo «hiperreal» / «hyperreal» (foto real EOX graduada, fondo marino GEBCO con agua viva, luz suiza del relieve, etalonaje de cine, grano por fotograma, aire en planos inclinados y desenfoque suave en 9:16). Úsalo si piden «hiperreal», «hyperreal», «cinematográfico» o «premium»: configurar_estilo({estilo: "hiperreal"}). No existe un atlas con acabado hiperreal: es este estilo.',
   `Si preguntan qué estilos hay («¿qué estilos tienes?», «what styles do you have?»), enumera LOS ${CATALOGO_ESTILOS.length}, sin omitir ninguno, con el nombre en el idioma del usuario (el inglés tras la barra) y su uso en una línea.`,
   'Los de «(sin fronteras)» van sin fronteras: si la historia necesita una, resalta el país o usa una época. «videojuego» lleva además piezas 3D con luz de juego. Para el',
   'choque de una batalla en ese estilo («órbita del choque», «cámara de juego», «clash orbit», «battle orbit»): plano',
