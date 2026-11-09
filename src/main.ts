@@ -50,7 +50,8 @@ import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from '
 import {datosTarjeta, datosTarjetaEn, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
 import {camaraEstrategia} from './videojuego';
-import {alCargarEspacio, duracionViaje, IDS_ORBITA, ORBITAS, PARADAS, NOMBRES_PARADA, precargarEspacio} from './espacio';
+import {alCargarEspacio, CAPAS, CAPAS_NUEVAS, duracionViaje, IDS_CAPA, IDS_ORBITA, ORBITAS, PARADAS, NOMBRES_PARADA, pesoCapa, precargarEspacio, SECCIONES,
+  type CapaEspacio, type IdCapa} from './espacio';
 import ARSENALES from '../servidor/datos/arsenales.json';
 import {filaArsenal, piezasArsenal} from '../servidor/arsenales-nucleo.mjs';
 import {
@@ -1288,37 +1289,71 @@ function renderInspector() {
       );
       break;
     case 'espacio': {
+      const idi = p.opciones.idioma === 'en' ? 'en' : 'es';
       const marcar = <T extends string>(lista: T[], id: T, si: boolean, orden: readonly T[]) =>
         orden.filter((x) => (x === id ? si : lista.includes(x)));
       const paradas = el('div', {className: 'checks-espacio'});
-      for (const id of PARADAS) paradas.append(cCheck(NOMBRES_PARADA[id].es, e.viaje.includes(id), (b) => (e.viaje = marcar(e.viaje, id, b, PARADAS))));
+      for (const id of PARADAS) paradas.append(cCheck(NOMBRES_PARADA[id][idi], e.viaje.includes(id), (b) => (e.viaje = marcar(e.viaje, id, b, PARADAS))));
       const orbitas = el('div', {className: 'checks-espacio'});
       for (const id of IDS_ORBITA) {
-        const c = cCheck(ORBITAS[id].rotulo.es, e.orbitas.includes(id), (b) => (e.orbitas = marcar(e.orbitas, id, b, IDS_ORBITA)));
+        const c = cCheck(ORBITAS[id].rotulo[idi], e.orbitas.includes(id), (b) => (e.orbitas = marcar(e.orbitas, id, b, IDS_ORBITA)));
         c.style.borderLeft = `4px ${ORBITAS[id].tipica ? 'dashed' : 'solid'} ${ORBITAS[id].color}`;
         c.style.paddingLeft = '6px';
         orbitas.append(c);
       }
       const dur = duracionViaje(e);
+      // Panel de capas (ES/EN): cada capa se enciende y, si se quiere, entra y sale en su segundo (desde el inicio del viaje).
+      const capas = el('div', {className: 'capas-espacio'});
+      const asegurar = () => (e.capas ??= Object.fromEntries(IDS_CAPA.map((id) => [id, {on: pesoCapa(undefined, id, 0) > 0}])) as Partial<Record<IdCapa, CapaEspacio>>);
+      let seccion = '';
+      for (const c of CAPAS) {
+        if (c.seccion !== seccion) {
+          seccion = c.seccion;
+          capas.append(el('h5', {textContent: SECCIONES[c.seccion][idi]}));
+        }
+        const est = e.capas?.[c.id] ?? {on: pesoCapa(e.capas, c.id, 0) > 0};
+        const chk = cCheck(c.nombre[idi], est.on, (b) => {
+          asegurar()[c.id] = {...(e.capas![c.id] ?? {}), on: b};
+          if (c.id === 'etiquetas') e.rotulos = b;
+          if (c.id === 'leyenda') e.leyenda = b;
+        });
+        chk.title = c.ayuda[idi];
+        if (c.color) { chk.style.borderLeft = `4px solid ${c.color}`; chk.style.paddingLeft = '6px'; }
+        const tiempo = (clave: 'entra' | 'sale', etq: string) => {
+          const n = cNum(etq, est[clave] ?? (clave === 'entra' ? 0 : dur), (v) => {
+            const cc = asegurar()[c.id] ?? {on: true};
+            cc[clave] = Math.max(0, v);
+            asegurar()[c.id] = cc;
+          }, {min: 0, paso: 0.5});
+          n.classList.add('capa-tiempo');
+          return n;
+        };
+        capas.append(fila(chk, tiempo('entra', V('Entra (s)', 'In (s)')), tiempo('sale', V('Sale (s)', 'Out (s)'))));
+      }
       ins.append(
-        cTexto('Fecha y hora (UTC)', e.fecha.replace('T', ' ').replace(/:00(\.000)?Z$/, ''), (s) => {
+        cTexto(V('Fecha y hora (UTC)', 'Date and time (UTC)'), e.fecha.replace('T', ' ').replace(/:00(\.000)?Z$/, ''), (s) => {
           const f = Date.parse(s.trim().replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(s.trim()) ? '' : 'Z'));
           if (!Number.isNaN(f)) e.fecha = new Date(f).toISOString();
         }),
-        el('p', {className: 'ayuda', textContent: 'Fija dónde están el Sol, la Luna y Marte y la línea del día y la noche.'}),
-        el('h4', {textContent: 'Paradas de la cámara'}), paradas,
-        el('h4', {textContent: 'Órbitas'}), orbitas,
-        fila(cNum('Viaje entre paradas (s)', e.tramo, (n) => (e.tramo = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
-          cNum('Pausa en cada parada (s)', e.pausa, (n) => (e.pausa = Math.max(0, n)), {min: 0, paso: 0.5})),
-        cNum('Tiempo simulado (min por segundo)', e.velocidad / 60, (n) => (e.velocidad = Math.max(0, n) * 60), {min: 0, paso: 1}),
-        fila(cCheck('Rótulos', e.rotulos, (b) => (e.rotulos = b)), cCheck('Leyenda', e.leyenda, (b) => (e.leyenda = b))),
-        boton('Ajustar la duración al viaje', () => cambio(() => {
+        el('p', {className: 'ayuda', textContent: V('Fija dónde están el Sol, la Luna, Marte, los satélites y la línea del día y la noche.', 'Sets where the Sun, the Moon, Mars, the satellites and the day/night line are.')}),
+        el('h4', {textContent: V('Paradas de la cámara', 'Camera stops')}), paradas,
+        el('h4', {textContent: V('Órbitas', 'Orbits')}), orbitas,
+        el('h4', {textContent: V('Capas', 'Layers')}),
+        el('p', {className: 'ayuda', textContent: V('Cada capa se funde en 0,6 s al entrar y al salir (segundos desde el inicio del viaje). ' +
+          'Satélites: TLE de CelesTrak (celestrak.org), Dr. T.S. Kelso, propagados con SGP4 a la fecha y hora simuladas.',
+          'Each layer fades in 0.6 s on entry and exit (seconds from the start of the trip). Satellites: CelesTrak TLEs (celestrak.org), ' +
+          'Dr. T.S. Kelso, propagated with SGP4 to the simulated date and time.')}), capas,
+        fila(cNum(V('Viaje entre paradas (s)', 'Travel between stops (s)'), e.tramo, (n) => (e.tramo = Math.max(0.5, n)), {min: 0.5, paso: 0.5}),
+          cNum(V('Pausa en cada parada (s)', 'Hold at each stop (s)'), e.pausa, (n) => (e.pausa = Math.max(0, n)), {min: 0, paso: 0.5})),
+        cNum(V('Reloj: minutos simulados por segundo', 'Clock: simulated minutes per second'), e.velocidad / 60, (n) => (e.velocidad = Math.max(0, n) * 60), {min: 0, paso: 1}),
+        
+        boton(V('Ajustar la duración al viaje', 'Fit the duration to the trip'), () => cambio(() => {
           e.hasta = ajustarFps(e.desde + duracionViaje(e) + 1);
           if (e.hasta > p.duracion) p.duracion = e.hasta;
           $<HTMLInputElement>('duracion').value = String(p.duracion);
         }, true)),
-        el('p', {className: 'ayuda', textContent: `El viaje completo dura ${dur.toFixed(1).replace('.', ',')} s. ` +
-          'Tamaños y distancias a escala real; las transferencias son trayectorias típicas. Fuentes en docs/ESPACIO.md.'}),
+        el('p', {className: 'ayuda', textContent: V(`El viaje completo dura ${dur.toFixed(1).replace('.', ',')} s. Tamaños y distancias a escala real; las transferencias son trayectorias típicas. Fuentes en docs/ESPACIO.md.`,
+          `The full trip lasts ${dur.toFixed(1)} s. Sizes and distances to real scale; transfers are typical trajectories. Sources in docs/ESPACIO.md.`)}),
       );
       break;
     }
@@ -2173,7 +2208,7 @@ function nuevoEspacio() {
   // Sin tomas de cámara, el viaje sale de la vista actual (con tomas, de la cámara del proyecto en ese segundo).
   const v = vistaActual();
   nuevo({tipo: 'espacio', nombre: V('Viaje al espacio', 'Trip to space'), fecha: ahora.toISOString(), ...base, orbitas: ['leo', 'iss', 'geo', 'transferencia-luna'],
-    velocidad: 600, rotulos: true, leyenda: true, desde, hasta, fundido: 0.8,
+    velocidad: 600, rotulos: true, leyenda: true, desde, hasta, fundido: 0.8, capas: structuredClone(CAPAS_NUEVAS),
     ...(p.camara.length ? {} : {origen: v.centro, zoomOrigen: v.zoom})});
   void precargarEspacio(p);
 }

@@ -1,4 +1,5 @@
 // Arranca Electric Eye en local: el puente con Claude (5175) y el editor (5174), y abre el navegador.
+import {tleDe} from './espacio.mjs';
 import {execSync, spawn} from 'node:child_process';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -198,6 +199,10 @@ const atender = (req, res) => {
   }
   // Versión publicada en GitHub. Se lee con git (y la credencial guardada en el PC), no con raw.githubusercontent.com:
   // así funciona también con el repositorio privado. Sin red o sin credencial: {compilacion: null}, sin aviso.
+  if (ruta === '/api/espacio/tle' && req.method === 'GET') {
+    return void tleDe(new URL(req.url, url).searchParams.get('grupo') ?? '').then((d) => (d ? json(200, d) : json(404, {error: 'Grupo desconocido'})),
+      () => json(500, {error: 'Sin TLE'}));
+  }
   if (ruta === '/api/version-remota' && req.method === 'GET') return json(200, versionRemota());
   if (ruta === '/api/abrir-salidas' && req.method === 'POST') {
     // Abre la carpeta del último vídeo (la carpeta de su trabajo) o, si no hay, la de salidas.
