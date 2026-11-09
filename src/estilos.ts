@@ -1116,7 +1116,14 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
     const radioIcono = 15;
     const tamIcono = (k: number) => ['interpolate', ['exponential', 1.42], ['zoom'],
       4, ['case', esCapital, RADIO_PUNTO[0] * k / radioIcono, RADIO_PUNTO[1] * k / radioIcono],
-      8, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono]];
+      8, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono],
+      // A escala urbana el punto se encoge (sobre el plano de calles un disco de 40 px era tosco, Bogotá a z12, 09-11).
+      9.5, ['case', esCapital, RADIO_PUNTO[2] * k / radioIcono, RADIO_PUNTO[3] * k / radioIcono],
+      11.5, ['case', esCapital, 0.4 * RADIO_PUNTO[2] * k / radioIcono, 0.4 * RADIO_PUNTO[3] * k / radioIcono]];
+    // A escala de calle (z ≥ 12) el punto se apaga y queda el nombre: el punto de Natural Earth yerra cientos de metros y
+    // sobre el plano de OSM caía en el agua (Lagos, en la laguna) o en un barrio cualquiera (09-11).
+    const tapada: ExpressionSpecification = ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]];
+    const opacidadPunto = ['interpolate', ['linear'], ['zoom'], 11.4, tapada, 12, 0];
     // Cada tramo de importancia entra a su zoom; los rangos no se solapan (si no, se duplican).
     const capa = (sufijo: string, minzoom: number, minRank: number, maxRank: number): LayerSpecification[] => [
       atlas
@@ -1145,7 +1152,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             'text-ignore-placement': false, 'icon-ignore-placement': false},
           paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
             'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
-            'icon-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]}} as unknown as LayerSpecification
+            'icon-opacity': opacidadPunto}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
           filter: ['all', ['>=', ['get', 'rank'], minRank], ['<=', ['get', 'rank'], maxRank], filtroSinOcultos(o)],
           layout: {'text-field': ['coalesce', nombre(o), ['get', 'nombre_local']], 'text-font': ['case', esCapital, ['literal', fCapital], ['literal', fCiudad]],
@@ -1157,12 +1164,13 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           // Como en el atlas: bajo un rótulo de la pieza la ciudad se apaga, punto y nombre (feature-state 'tapada').
           paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1.4,
             'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
-            'icon-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]}} as unknown as LayerSpecification,
+            'icon-opacity': opacidadPunto}} as unknown as LayerSpecification,
     ];
     // El atlas es sobrio: solo capitales y grandes ciudades, como en la referencia.
-    if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3));
+    // A escala urbana (z ≥ ZOOM_URBANO) también la ciudad del sitio aunque sea mediana (rango 4–7): Necoclí, Boca Chica…
+    if (atlas) ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 5, 2, 3), ...capa('u', ZOOM_URBANO, 4, 7));
     // Los demás estilos, igual de contenidos: al acercarse, las ciudades pequeñas (Zhongli, Hsinchu…) tapaban el objetivo.
-    else ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5));
+    else ciudades.push(...capa('a', 2.5, 0, 1), ...capa('b', 4.5, 2, 3), ...capa('c', 7, 4, 5), ...capa('u', ZOOM_URBANO, 6, 8));
   }
   // Fuera del atlas los países van después: las capas de arriba se colocan primero y ganan las colisiones. En el atlas,
   // al revés: el punto y el nombre de la capital mandan y el rótulo de país se aparta (Riad ya no cae sobre SAUDITA).
@@ -1419,9 +1427,63 @@ export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.mi
 
 /** Estilos sobre los que se superpone el plano de ciudad ('calles' ya es OSM; el satélite lleva su foto). */
 export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'satelite';
+/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite) y las luces de noche. */
+export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces';
+/** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
+export const ZOOM_URBANO = 9;
+/** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
+export const ZOOM_MANCHA = 7.5;
+const rgbHex = (h: string) => /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null;
+/** Mezcla dos colores hex (k = 0 → a, 1 → b); si alguno no es hex, devuelve b. */
+const mezclarHex = (a: string, b: string, k: number) => {
+  const [x, y] = [rgbHex(a), rgbHex(b)];
+  if (!x || !y) return b;
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+/**
+ * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, una trama de
+ * manzanas (imagen 'mm-manzanas|color', capas.ts) y un filo fino. Con el plano de OSM encendido se aclara al llegar sus
+ * calles (z10,5–12) para no ensuciarlas; sin él (o sin internet) se queda.
+ */
+const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecification[] => {
+  const oscuro = ['noche', 'noche-dramatica'].includes(id) || (rgbHex(c.tierra) ?? [200]).reduce((a, b) => a + b, 0) / 3 < 90;
+  const tinta = oscuro ? '#E8D9B0' : (rgbHex(c.ciudadTexto) ? c.ciudadTexto : '#2B2420');
+  // Sobre el suelo urbano, no sobre el verde de vegetación del estilo (realista: la mancha de Madrid salía verde).
+  const suelo = sueloCiudad(c.tierra);
+  const relleno = mezclarHex(suelo, tinta, oscuro ? 0.22 : 0.2);
+  const trama = mezclarHex(suelo, tinta, oscuro ? 0.4 : 0.42);
+  const filo = mezclarHex(suelo, tinta, 0.5);
+  const z = ZOOM_MANCHA;
+  // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
+  // en un tono que marca dónde acaba la ciudad.
+  const op = (max: number, fin = 0.4): ExpressionSpecification => (conPlano
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 11.5, max * fin]
+    : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
+  return [
+    {id: 'urbano-relleno', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-color': relleno, 'fill-opacity': op(0.75), 'fill-antialias': true}},
+    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8, 0)}},
+    {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7, 0.5),
+      'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.4] as unknown as ExpressionSpecification}},
+  ] as LayerSpecification[];
+};
 /** Colores y letra del plano de ciudad: la tierra y el agua del juego activo, rótulos con la letra del estilo. */
+/**
+ * Suelo del plano de ciudad: la tierra del estilo, salvo si es verde de vegetación (realista, videojuego, tierra…): con
+ * ella una ciudad entera salía verde, como un parque (Madrid en realista, 09-11). Allí el suelo urbano es hormigón y
+ * asfalto claros (un gris cálido con un poco del tono del estilo) y el verde queda para parques y jardines de OSM.
+ */
+export const sueloCiudad = (tierra: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(tierra);
+  if (!m) return tierra;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  if (!(g > r + 8 && g > b + 8)) return tierra;
+  const base = [0xBD, 0xB5, 0xA6];
+  return '#' + [r, g, b].map((v, i) => Math.round(v * 0.2 + base[i] * 0.8).toString(16).padStart(2, '0')).join('');
+};
+
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
-  tierra: c.tierra,
+  tierra: sueloCiudad(c.tierra),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
@@ -1503,7 +1565,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     const ocultas = await prepararHitos({hitos3d: o.hitos3d, hitosFuera: o.hitosFuera, noche: nocheCiudad});
     // Edificios Three.js también con relieve 3D (se apoyan en el terreno: src/terreno-ciudad.ts); puentes en volumen si
     // hay vida de calle (la que los planta).
-    capasCiudad = capasCiudad3d({tierra: c.tierra, agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto,
+    capasCiudad = capasCiudad3d({tierra: sueloCiudad(c.tierra), agua: c.lago, noche: nocheCiudad, ocultas, aspecto: o.ciudadAspecto,
       edificios3d: true, puentes3d: o.vida3d !== false});
     // Árboles de parques y avenidas (src/arboles3d.ts), con la densidad y los verdes del aspecto de la ciudad.
     // Edificios Three.js a escala de calle (src/ciudad-edificios3d.ts): sombras reales, fachadas y cubiertas con forma.
@@ -1512,7 +1574,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       hora: o.ciudadHora, horaDorada: o.ciudadHoraDorada});
     configurarArboles({activo: o.arboles3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto, ...arbolesDeAspecto(o.ciudadAspecto)});
     // Vida de calle y suelo a escala de calle (src/ciudad-vida3d.ts): tráfico, calzada, agua, peatones…
-    configurarVida({activo: o.vida3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto ?? 'europa', tierra: c.tierra, agua: c.lago,
+    configurarVida({activo: o.vida3d !== false, noche: nocheCiudad, aspecto: o.ciudadAspecto ?? 'europa', tierra: sueloCiudad(c.tierra), agua: c.lago,
       trafico: true, movimiento: true, peatones: true});
   } else {
     await prepararHitos({hitos3d: false});
@@ -1521,9 +1583,15 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     configurarEdificios({activo: false, noche: false});
   }
 
+  // ── Mancha urbana (Natural Earth 10m urban areas, dominio público) ─────────────────────────────────────────
+  // A escala urbana la ciudad se ve en cualquier estilo: su huella real con una trama de manzanas, de z7,5 en adelante,
+  // debajo del plano de OSM (que la afina con calles y edificios) y sin internet también. Ver opcionesDeEstilo.
+  const mancha = manchaUrbanaActiva(id, o);
+  if (mancha) sources['ne-urbano'] = {type: 'geojson', data: abs('data/tematicas/areas-urbanas.geojson'), tolerance: 0.2};
   const capas = [
     ...capasCalles.filter((l) => l.type !== 'symbol'),
     ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
+    ...(mancha ? capasMancha(id, c, Boolean(o.ciudad && admitePlanoCiudad(id))) : []),
     ...capasCiudad,
     ...capasAnotacion(id, c),
     ...capasCalles.filter((l) => l.type === 'symbol'),

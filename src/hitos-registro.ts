@@ -336,8 +336,9 @@ export const HITOS: Record<string, Hito> = {
   'catedral-helsinki': {nombre: 'Catedral de Helsinki', ciudad: 'Helsinki', en: [24.9522, 60.1704], rumbo: 0, radio: 60, alto: 62,
     nota: 'posición la del catálogo de ciudades, ±60 m; escalinata al sur, a la plaza del Senado; altura a la cruz del modelo (la ficha cita 80 m)'},
   // ── Lagos ──
-  'teatro-nacional-lagos': {nombre: 'Teatro Nacional de Nigeria', ciudad: 'Lagos', en: [3.377, 6.476], rumbo: 0, radio: 100, alto: 31,
-    nota: 'posición la del catálogo de ciudades, ±200 m; planta circular: el rumbo no importa'},
+  'teatro-nacional-lagos': {nombre: 'Teatro Nacional de Nigeria', ciudad: 'Lagos', en: [3.369492, 6.476477], rumbo: 0, radio: 100, alto: 31,
+    nota: 'posición de OSM (way 217574079, amenity=theatre, Nominatim 09-11), ±20 m (antes la del catálogo de ciudades, a ~840 m al este, ' +
+      'en un descampado); planta circular: el rumbo no importa'},
   // ── Kinsasa ──
   'torre-limete': {nombre: 'Torre de Limete', ciudad: 'Kinsasa', en: [15.345467, -4.374384], rumbo: 0, radio: 30, alto: 210,
     nota: 'posición de OSM (way 57890331, man_made=tower, Place Échangeur), ±15 m (antes la del catálogo de ciudades, a ~1,7 km); ' +

@@ -487,7 +487,7 @@ export const CIUDADES = [
     H('museo-egipcio', 'Museo Egipcio', 31.2336, 30.0478),
   ], [R('Nilo', 31.2300, 30.0450)], [P('Puente Qasr al-Nil', 31.2297, 30.0434), P('Puente 6 de Octubre', 31.2300, 30.0530, 250)]),
   C('lagos', 'Lagos', 'Lagos', 'NGA', [3.3958, 6.4550], 12, 0, 55, [
-    H('teatro-nacional-lagos', 'Teatro Nacional', 3.3770, 6.4760, null, 200),
+    H('teatro-nacional-lagos', 'Teatro Nacional', 3.3695, 6.4765, null, 20),
     H('eko-atlantic', 'Eko Atlantic', 3.4100, 6.4100, null, 800),
     H('plaza-tafawa-balewa', 'Plaza Tafawa Balewa', 3.3990, 6.4500, null, 300),
   ], [R('Laguna de Lagos', 3.4000, 6.4700)], [P('Third Mainland Bridge', 3.4000, 6.5000, 800), P('Puente Carter', 3.3870, 6.4650, 400),

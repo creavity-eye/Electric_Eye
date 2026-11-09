@@ -15,7 +15,7 @@ import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
 import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
-import type {LonLat} from './proyecto';
+import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
 import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
@@ -707,6 +707,8 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   const entradasReel: EntradaReel[] = [];
   // Épocas: los créditos de fronteras históricas y frentes que la pieza usa van a la línea de fuente.
   p = conCreditosEpocas(p);
+  // Plano de ciudad automático a escala urbana: el crédito de OpenStreetMap (src/proyecto.ts, conCreditoCiudad).
+  p = conCreditoCiudad(p);
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
   const fuenteOriginal = p.fuente ?? '';
   if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : fuenteEnEspanol(p.fuente)};

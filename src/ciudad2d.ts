@@ -301,7 +301,9 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
         'symbol-spacing': 320, 'text-max-angle': 30},
       paint: {'text-color': k.tintaSuave, ...halo}},
     {id: 'plano-rotulo-barrio', type: 'symbol', source: S, 'source-layer': 'place', minzoom: 11.5, maxzoom: 16,
-      filter: clase('suburb', 'quarter', 'neighbourhood'),
+      // Sin rótulos administrativos con número («ZONA 3», «Comuna 10», «UPZ 85»): solo barrios con nombre propio.
+      filter: e(['all', clase('suburb', 'quarter', 'neighbourhood'),
+        ['!', ['any', ...'0123456789'.split('').map((d) => ['in', d, ['coalesce', ['get', 'name'], '']])]]]),
       layout: {'text-field': e(['upcase', n]), 'text-font': p.letra.serifa, 'text-letter-spacing': 0.18, 'text-max-width': 8,
         'text-size': e(['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'class'], 'suburb', 12 * esc, 10 * esc],
           15, ['match', ['get', 'class'], 'suburb', 16 * esc, 13 * esc]]),
@@ -322,9 +324,11 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
 };
 
 /** Capas de Natural Earth que a escala de ciudad sobran (costa y ríos toscos): se desvanecen al entrar el plano. */
-const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity'> = {
+const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-relief-opacity'> = {
   'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
   rios: 'line-opacity',
+  // Color por altitud del realista (verde → ocre): encima del suelo del plano pintaba la ciudad entera de verde (Madrid, 09-11).
+  altitud: 'color-relief-opacity',
 };
 
 /**
@@ -412,7 +416,11 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   const iTrazo = i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length;
   capas.splice(iTrazo, 0, ...capasCiudadTrazado(p));
   // Rótulos: tras la última anotación (pines), antes de los rótulos del atlas.
+  // Y siempre debajo de los nombres de ciudad del mapa base: fuera del atlas iban antes que los pines y los barrios de OSM
+  // les ganaban el sitio (Medellín a z12 sin su nombre, 09-11). La ciudad se nombra; sus barrios, alrededor.
   const iRot = idx('mm-pins-punto');
-  capas.splice(iRot >= 0 ? iRot + 1 : capas.length, 0, ...capasCiudadRotulos(p));
+  const iCiudad = capas.findIndex((l) => l.id.startsWith('ciudades-texto-'));
+  const iPon = iRot >= 0 ? iRot + 1 : capas.length;
+  capas.splice(iCiudad >= 0 ? Math.min(iCiudad, iPon) : iPon, 0, ...capasCiudadRotulos(p));
   return capas;
 };

@@ -170,6 +170,10 @@ const pasos = [
   ['Estaciones espaciales: ISS de NASA ±2 %, licencia y puertos', 'node', ['scripts/prueba-estaciones.mjs']],
   // La ISS se VE en el mapa (píxeles del modelo en el centro, no solo su sombra ni su caja) y captura ISS + Starship.
   ['Estaciones espaciales: la ISS se ve en el mapa', 'node', ['scripts/prueba-estaciones-visible.mjs', String(PUERTO_BASE + 14001)]],
+  // A escala urbana la ciudad se ve SIEMPRE (09-11: Starship desde Bogotá a z12 salía sin ciudad): mancha urbana de Natural
+  // Earth, plano de OSM (con internet) y el nombre de la ciudad, en Bogotá (atlas, con la misión) y Medellín (fuera del
+  // catálogo, 9:16, EN). Render real (render.html).
+  ['Ciudades a escala urbana: mancha, plano y nombre', 'node', ['scripts/prueba-ciudades-siempre.mjs', String(PUERTO_BASE + 16100)]],
   ['Formatos 4K/60 y zonas seguras', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-formatos.mjs']],
   // Regla del usuario (17-10): solo fuentes de uso libre. Falla si el catálogo o las atribuciones citan licencias NC, ND, «no comercial»
   // o «sin licencia», o series de TeleGeography (cuyos términos limitan el uso). Excepción explícita (lista blanca): DeepStateMap,

@@ -58,6 +58,7 @@ import {filaArsenal, piezasArsenal} from '../servidor/arsenales-nucleo.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
   normalizarToma, proyectoDemo, proyectoNuevo, type TipoElemento, uid,
+  opcionesDeEstilo,
 } from './proyecto';
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
@@ -242,7 +243,7 @@ const recargarEstilo = () => {
   velo(true);
   estiloCargando = (async () => {
     try {
-      const estilo = await construirEstilo(p.estilo, p.opciones, p.preset, escalaPuntos(p.ancho, p.alto));
+      const estilo = await construirEstilo(p.estilo, opcionesDeEstilo(p), p.preset, escalaPuntos(p.ancho, p.alto));
       if (n !== recargaN) return; // hay una recarga más nueva: esta ya no vale
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
@@ -265,7 +266,7 @@ const recargarEstilo = () => {
       }
     }
   })();
-  $('atribucion').textContent = atribucionDe(p.estilo, p.opciones);
+  $('atribucion').textContent = atribucionDe(p.estilo, opcionesDeEstilo(p));
 };
 
 const atribucionDe = (id: EstiloId, o: OpcionesEstilo) => {
@@ -1972,7 +1973,7 @@ function renderOpciones() {
   const o = p.opciones;
   const chk = (etq: string, k: keyof OpcionesEstilo, recarga = true) => {
     const l = el('label');
-    const i = el('input', {type: 'checkbox', checked: k === 'modelos3d' ? o[k] !== false : Boolean(o[k])});
+    const i = el('input', {type: 'checkbox', checked: k === 'modelos3d' ? o[k] !== false : k === 'ciudad' ? Boolean(opcionesDeEstilo(p).ciudad) : Boolean(o[k])});
     i.addEventListener('change', () => {
       (o as Record<string, unknown>)[k] = i.checked;
       // Ciudad 3D: los datos de OpenStreetMap piden su atribución en la línea de fuente del vídeo.
@@ -2573,7 +2574,7 @@ const mostrarCiudad = (c: Ciudad | null, modo: ModoCiudad) => {
   const con3d = c.hitos.filter((h) => h.clave3d).map(hito);
   // Datos en el idioma de la interfaz; la línea se marca para que el diccionario no la toque (prueba-idioma-total).
   $('ciudad-info').setAttribute('data-no-traducir', '');
-  $('ciudad-info').textContent = [textoPoblacion(c.poblacion, idiomaActual()), `${en ? 'Landmarks' : 'Hitos'}: ${c.hitos.map(hito).join(', ')}`,
+  $('ciudad-info').textContent = [textoPoblacion(c.poblacion, idiomaActual()), c.hitos.length ? `${en ? 'Landmarks' : 'Hitos'}: ${c.hitos.map(hito).join(', ')}` : '',
     modo === '3d' && con3d.length ? `${en ? 'In the 3D registry' : 'En el registro 3D'}: ${con3d.join(', ')}` : '',
     (en ? avisoCoordenadasEn(c.aviso_coordenadas) : c.aviso_coordenadas) ?? ''].filter(Boolean).join(' · ');
 };
@@ -2586,7 +2587,9 @@ const sincronizarCiudad = (pedido?: {id?: string; modo?: ModoCiudad}) => {
   if (!catalogoCiudades.length) return;
   const modo: ModoCiudad = pedido?.modo ?? (p.opciones.ciudad3d ? '3d' : '2d');
   let c = pedido?.id ? catalogoCiudades.find((x) => x.id === pedido.id) ?? null : null;
-  if (!c && (p.opciones.ciudad || p.opciones.ciudad3d)) {
+  // El plano de ciudad va encendido por defecto (opcionesDeEstilo): el selector sigue a la ciudad a la vista aunque
+  // p.opciones.ciudad no esté puesto a mano.
+  if (!c && (opcionesDeEstilo(p).ciudad || p.opciones.ciudad3d)) {
     const v = vistaEn(p.camara, t, anchoMarco());
     const centro = v?.centro ?? [map.getCenter().lng, map.getCenter().lat];
     const km = (a: LonLat) => Math.hypot((a[0] - centro[0]) * 111.32 * Math.cos((centro[1] * Math.PI) / 180), (a[1] - centro[1]) * 110.57);

@@ -46,3 +46,6 @@
 .ciu-pais { flex-wrap: wrap; row-gap: 2px; }
 .ciu-pais span { white-space: normal; overflow: visible; text-overflow: clip; }
 .ciu-hito { white-space: normal; overflow: visible; text-overflow: clip; height: auto; text-align: left; border-radius: 10px; }
+/* Capital nacional y ciudades de la segunda fase (solo plano 2D por ahora). */
+.ciu-capital { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--borde, #3a3f48); color: var(--tenue); }
+.ciu-solo-plano { align-self: center; font-size: 12px; color: var(--tenue); padding: 0 6px; }

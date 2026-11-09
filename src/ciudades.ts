@@ -17,6 +17,10 @@ export type HitoCiudad = {
   /** Clave del modelo 3D del hito (kebab-case: 'torre-eiffel', 'empire-state', 'capitolio', 'tokyo-skytree'…). */
   modelo: string;
   nombre: string;
+  /** Nombre en inglés (lote de Latinoamérica: etiqueta inglesa de Wikidata). */
+  nombre_en?: string;
+  /** QID de Wikidata del lugar (lote de Latinoamérica). */
+  wikidata?: string;
   en: LonLat;
   /** Altura real en metros (hasta la punta), si se conoce. */
   altura_m?: number;
@@ -65,6 +69,21 @@ export type Ciudad = {
   natural_earth?: {nombre: string; en: LonLat; distancia_km: number} | null;
   /** Encuadre a escala de calle para la ciudad 3D (zoom 15, 60°), sobre su monumento principal si lo hay. */
   encuadre3d?: {centro: LonLat; zoom: number; rumbo: number; inclinacion: number; foco: string | null};
+  /**
+   * Nivel de la ficha: «completa» (plano 2D, 3D y 3D de noche) o «plano» (solo plano 2D y rótulo a escala urbana; su 3D
+   * propio llega en la segunda fase). Las de Asia, África y Europa sacadas de Natural Earth (scripts/ciudades-2d/mundo.mjs)
+   * llevan `origen: 'natural-earth'` y no traen monumentos; `capital` marca las capitales nacionales.
+   */
+  nivel?: 'completa' | 'plano';
+  /** natural-earth: mundo.mjs; wikidata: lote de Latinoamérica (scripts/ciudades-latam/). */
+  origen?: 'natural-earth' | 'wikidata';
+  capital?: boolean;
+  /** Capital de una división de primer nivel (departamento, estado, provincia): lote de Latinoamérica. */
+  capital_regional?: boolean;
+  /** División de primer nivel de la que es capital (en español). */
+  division?: string | null;
+  /** Nombre del país en inglés (las de Natural Earth; las demás lo toman de PAISES_EN, src/ciudades-en.ts). */
+  pais_nombre_en?: string;
   /** Aviso sobre la fiabilidad de las coordenadas (China continental: posible GCJ-02). */
   aviso_coordenadas?: string;
 };

@@ -150,7 +150,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
   const contenedor = crear('div', 'gal-contenedor');
   const cabecera = crear('div', 'gal-cabecera');
   const textos = crear('div', 'gal-textos');
-  const sub = crear('p', 'gal-sub', 'Las 100 ciudades del catálogo con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche.');
+  const sub = crear('p', 'gal-sub', 'Capitales y grandes ciudades con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche; las marcadas «solo plano» tendrán 3D propio en una segunda fase.');
   textos.append(crear('h1', '', 'Ciudades'), sub);
   const lado = crear('div', 'gal-lado');
   const buscar = crear('input', 'ciu-buscar');
@@ -239,7 +239,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     const {caja, poner} = portada(c);
     portadas.set(c.id, poner);
     caja.title = `Abrir ${nombreCiudad(c)} en 3D`;
-    caja.addEventListener('click', () => o.abrir(c, '3d', false));
+    caja.addEventListener('click', () => o.abrir(c, c.nivel === 'plano' ? '2d' : '3d', false));
     const cuerpo = crear('div', 'gal-cuerpo');
     const titulo = crear('h3', '', nombreCiudad(c));
     const pais = crear('div', 'ciu-pais');
@@ -250,7 +250,8 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       if (g) dibujarBandera(g, c.pais, 16, 16, 13);
       pais.append(cv);
     }
-    pais.append(crear('span', '', idiomaActual() === 'en' ? paisEnIngles(c) : c.pais_nombre ?? c.pais), crear('span', 'ciu-continente', c.continente ?? ''));
+    pais.append(crear('span', '', idiomaActual() === 'en' ? paisEnIngles(c) : c.pais_nombre ?? c.pais), crear('span', 'ciu-continente', t(c.continente ?? '')));
+    if (c.capital) pais.append(crear('span', 'ciu-capital', t('Capital')));
     const pob = crear('p', 'ciu-poblacion', c.poblacion ? textoPoblacion(c.poblacion, idiomaActual()) : t('Población sin dato'));
     const hitos = crear('div', 'ciu-hitos');
     for (const h of c.hitos) {
@@ -269,7 +270,13 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     b2d.addEventListener('click', () => o.abrir(c, '2d', false));
     b3d.addEventListener('click', () => o.abrir(c, '3d', false));
     bNoche.addEventListener('click', () => o.abrir(c, '3d', true));
-    acciones.append(b2d, b3d, bNoche);
+    if (c.nivel === 'plano') {
+      // Menos de 1 millón y no capital nacional: solo plano 2D por ahora (su 3D propio, en la segunda fase).
+      const nota = crear('span', 'ciu-solo-plano', t('Solo plano'));
+      nota.title = t('Solo plano 2D por ahora (menos de 1 millón de hab. y no capital nacional): su 3D propio llega en la segunda fase');
+      acciones.append(b2d, nota);
+      caja.title = `${t('Abrir')} ${nombreCiudad(c)}`;
+    } else acciones.append(b2d, b3d, bNoche);
     cuerpo.append(titulo, pais, pob, hitos, acciones);
     art.append(caja, cuerpo);
     return art;

@@ -16,13 +16,18 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {CIUDADES} from './datos.mjs';
+import {CIUDADES as CIUDADES_A_MANO} from './datos.mjs';
+import {ciudadesMundo, PAISES_MUNDO} from './mundo.mjs';
 import {CORRESPONDENCIAS} from './referencias/correspondencias.mjs';
 import {contrastar, puntoReferencia} from './referencias/contrastar.mjs';
 import {metros} from './gcj02.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ne = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.geojson'), 'utf8')).features;
+// Las ~100 hechas a mano (datos.mjs) y las de Asia, África y Europa sacadas de Natural Earth (mundo.mjs: capitales y
+// ≥ 1 millón con ficha completa; 300 000–999 999 solo con plano 2D).
+const MUNDO = ciudadesMundo(join(RAIZ, 'public/data/ciudades.geojson'), CIUDADES_A_MANO);
+const CIUDADES = [...CIUDADES_A_MANO, ...MUNDO.ciudades];
 const REF = JSON.parse(readFileSync(join(RAIZ, 'scripts/ciudades-2d/referencias/wgs84.json'), 'utf8'));
 const limpiar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const km = (a, b) => {
@@ -78,6 +83,7 @@ const VERIFICADO_OSM = {
   'monumento-rizal': {inc_m: 25, fuente: 'OSM relation/18787903 (Q7339077), Nominatim'},
   'hotel-corinthia-jartum': {inc_m: 35, fuente: 'OSM node/6010786251, Nominatim'},
   'renacimiento-africano': {inc_m: 25, fuente: 'OSM way/164457299 (Q470763), Nominatim'},
+  'teatro-nacional-lagos': {inc_m: 20, fuente: 'OSM way/217574079, Nominatim'},
   'freedom-tower': {inc_m: 20, fuente: 'OSM way/290629021 (Q1453542), Nominatim'},
   // Corregidos en f8c7d79 con el contorno de OSM (nota de cada uno en src/hitos-registro.ts).
   'torre-canton': {inc_m: 10, fuente: 'OSM way/584204634, OpenFreeMap'},
@@ -147,7 +153,7 @@ const salida = CIUDADES.map((c0) => {
     .filter((f) => km(f.geometry.coordinates, c.centro) < 60)
     .sort((a, b) => b.properties.pob - a.properties.pob);
   const cerca = ne.filter((f) => km(f.geometry.coordinates, c.centro) < 30).sort((a, b) => b.properties.pob - a.properties.pob);
-  const f = porNombre[0] ?? cerca[0];
+  const f = c.origen ? ne.find((g) => g.geometry.coordinates[0] === c.origen.en[0] && g.geometry.coordinates[1] === c.origen.en[1] && g.properties.nombre_en === c.origen.nombre) : porNombre[0] ?? cerca[0];
   const d = f ? km(f.geometry.coordinates, c.centro) : null;
   if (!f) avisos.push(`${c.nombre}: sin punto de Natural Earth a menos de 30 km`);
   else if (d > 8) avisos.push(`${c.nombre}: centro a ${d.toFixed(1)} km del punto de Natural Earth (${f.properties.nombre_en})`);
@@ -162,7 +168,7 @@ const salida = CIUDADES.map((c0) => {
     const dp = km(p.en, c.centro);
     if (dp > 45) errores.push(`${c.nombre}: ${p.nombre} a ${dp.toFixed(0)} km del centro`);
   }
-  if (c.hitos.length < 3 || c.hitos.length > 6) errores.push(`${c.nombre}: ${c.hitos.length} hitos (3–6)`);
+  if (!c.origen && (c.hitos.length < 3 || c.hitos.length > 6)) errores.push(`${c.nombre}: ${c.hitos.length} hitos (3–6)`);
   filas.push([c.nombre, c.pais, f?.properties.nombre_en ?? '—', d == null ? '—' : d.toFixed(1), f?.properties.pob ?? '—', c.hitos.length]);
   // Contraste con la referencia WGS84 (OSM/Wikidata) de los hitos enlazados; en China continental, detección de GCJ-02.
   // Muchas coordenadas publicadas de China (mapas chinos, Google en China) van en GCJ-02, desplazadas unos 300–700 m de
@@ -199,11 +205,16 @@ const salida = CIUDADES.map((c0) => {
   // monumento que identifica la ciudad); si no, sobre el centro. Inclinación 60° (el rango de la ciudad 3D, 55–65°).
   const foco = hitos.find((h) => h.clave3d && km(h.en, c.centro) < 4);
   const encuadre3d = {centro: foco ? foco.en : c.centro, zoom: 15, rumbo: c.rumbo, inclinacion: 60, foco: foco?.nombre ?? null};
-  const pais = PAISES[c.pais];
+  const mundo = c.origen ? PAISES_MUNDO[c.origen.pais] : null;
+  const pais = mundo ? [mundo[1], c.continente_forzado, mundo[4]] : PAISES[c.pais];
   if (!pais) errores.push(`${c.nombre}: país ${c.pais} sin nombre ni continente en PAISES`);
+  const {continente_forzado: _cf, origen: _o, ...resto} = c;
   return {
-    ...c,
+    ...resto,
+    nivel: c.nivel ?? 'completa',
+    ...(c.origen ? {origen: 'natural-earth'} : {}),
     pais_nombre: pais?.[0] ?? c.pais,
+    ...(mundo ? {pais_nombre_en: mundo[2]} : {}),
     continente: pais?.[1] ?? 'Otros',
     aspecto: ASPECTO_CIUDAD[c.id] ?? pais?.[2] ?? 'europa',
     hitos,
@@ -226,11 +237,17 @@ const doc = {
       'scripts/ciudades-2d/referencias/ y docs/diagnosticos/coordenadas-ciudades.md). inc_m = incertidumbre estimada en metros.',
     poblacion: 'Natural Earth 10m populated places, POP_MAX (aglomeración urbana; estimaciones de la ONU de hacia 2010–2015). ' +
       'anio = año aproximado; margen = ±25 % (depende del límite de la aglomeración).',
+    mundo: 'Ciudades con origen «natural-earth» (Asia, África, Europa, Oriente Medio, EE. UU., Canadá y Oceanía, 09-11): centro, nombres y población de Natural Earth ' +
+      '10m populated places v5 (dominio público; POP_MAX = estimación de la ONU, World Urbanization Prospects, de hacia 2010–2015). ' +
+      'nivel «completa» = capital nacional o ≥ 1 000 000 hab. (plano 2D, 3D y 3D de noche); nivel «plano» = 300 000–999 999 hab. ' +
+      '(plano 2D y rótulo a escala urbana; 3D propio en una segunda fase). Sin monumentos: se añadirán con fuente. Ver scripts/ciudades-2d/mundo.mjs.',
     centro: 'Elegido para encuadrar el centro reconocible de la ciudad; distancia al punto de Natural Earth en natural_earth.distancia_km.',
   },
   ciudades: salida,
 };
 writeFileSync(join(RAIZ, 'public/data/ciudades.json'), JSON.stringify(doc, null, 1) + '\n');
+// Y el lote de Latinoamérica (scripts/ciudades-latam/): no se pierde al regenerar las 100.
+await import('../ciudades-latam/integrar.mjs');
 escribirPrecision();
 escribirInforme();
 
@@ -241,6 +258,8 @@ const dist = salida.filter((c) => c.natural_earth).map((c) => c.natural_earth.di
 console.log(`hitos con clave del registro 3D (src/hitos-registro.ts): ${salida.flatMap((c) => c.hitos).filter((h) => h.clave3d).length} ` +
   `en ${salida.filter((c) => c.hitos.some((h) => h.clave3d)).length} ciudades; encuadre 3D sobre un monumento: ${salida.filter((c) => c.encuadre3d.foco).length}`);
 console.log(`distancia centro↔Natural Earth: mediana ${dist[dist.length >> 1]} km, máx ${dist.at(-1)} km`);
+console.log(`mundo (Natural Earth): ${MUNDO.ciudades.length} nuevas · completas ${MUNDO.ciudades.filter((c) => c.nivel === 'completa').length} · solo plano ${MUNDO.ciudades.filter((c) => c.nivel === 'plano').length} · descartadas por cercanía ${MUNDO.descartes.length}`);
+if (process.argv.includes('--descartes')) for (const d of MUNDO.descartes) console.log('DESCARTE ' + d);
 if (process.argv.includes('--tabla')) for (const f of filas) console.log(f.join(' | '));
 for (const a of avisos) console.log('AVISO ' + a);
 for (const e of errores) console.log('ERROR ' + e);
