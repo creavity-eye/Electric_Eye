@@ -2574,7 +2574,7 @@ const mostrarCiudad = (c: Ciudad | null, modo: ModoCiudad) => {
   const con3d = c.hitos.filter((h) => h.clave3d).map(hito);
   // Datos en el idioma de la interfaz; la línea se marca para que el diccionario no la toque (prueba-idioma-total).
   $('ciudad-info').setAttribute('data-no-traducir', '');
-  $('ciudad-info').textContent = [textoPoblacion(c.poblacion, idiomaActual()), `${en ? 'Landmarks' : 'Hitos'}: ${c.hitos.map(hito).join(', ')}`,
+  $('ciudad-info').textContent = [textoPoblacion(c.poblacion, idiomaActual()), c.hitos.length ? `${en ? 'Landmarks' : 'Hitos'}: ${c.hitos.map(hito).join(', ')}` : '',
     modo === '3d' && con3d.length ? `${en ? 'In the 3D registry' : 'En el registro 3D'}: ${con3d.join(', ')}` : '',
     (en ? avisoCoordenadasEn(c.aviso_coordenadas) : c.aviso_coordenadas) ?? ''].filter(Boolean).join(' · ');
 };
