@@ -135,10 +135,10 @@ export const entornoAcero = () => {
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#AFC4D8');
   g.addColorStop(0.4, '#E6EDF2');
-  g.addColorStop(0.5, '#FBFAF6');
-  g.addColorStop(0.53, '#DDD4C2');
-  g.addColorStop(0.75, '#BDB19C');
-  g.addColorStop(1, '#8E8472');
+  g.addColorStop(0.5, '#D9DAD6');
+  g.addColorStop(0.53, '#9C9384');
+  g.addColorStop(0.75, '#7E7464');
+  g.addColorStop(1, '#5C5446');
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
   // Ventanas de luz (dan los brillos verticales de un cilindro pulido) y una franja oscura (el contraste de la torre).
@@ -168,7 +168,7 @@ type OpcionesCasco = {
   /** Hollín desde abajo hasta esta fracción de la altura. */
   hollin?: number;
   /** Banda de escarcha (fracciones de altura [desde, hasta]): los depósitos criogénicos llenos. */
-  escarcha?: [number, number];
+  escarcha?: [number, number][];
   /** Hollín en la punta superior (anillo de separación en caliente). */
   hollinArriba?: number;
 };
@@ -190,7 +190,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
   const hacer = (tipo: 'color' | 'orm' | 'relieve') => lienzo(`casco|${clave}|${tipo}`, W, H, (c) => {
     const fila = (v: number) => H - v * H; // v (0 abajo) → y del lienzo
     // Base.
-    c.fillStyle = tipo === 'color' ? '#D3D7DB' : tipo === 'orm' ? 'rgb(255,78,235)' : '#808080';
+    c.fillStyle = tipo === 'color' ? '#B9BEC3' : tipo === 'orm' ? 'rgb(255,78,235)' : '#808080';
     c.fillRect(0, 0, W, H);
     // Chapas: cada anillo, con 6 chapas a lo ancho (juntas verticales desfasadas entre anillos).
     for (let i = 0; i < o.anillos; i++) {
@@ -200,7 +200,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
       for (let k = 0; k < 6; k++) {
         const x0 = (desfase + (k * W) / 6) % W;
         const tono = az(i * 7 + k, 2);
-        if (tipo === 'color') c.fillStyle = `rgba(${tono < 0.5 ? '255,255,255' : '70,76,84'},${0.04 + az(i * 7 + k, 3) * 0.06})`;
+        if (tipo === 'color') c.fillStyle = `rgba(${tono < 0.5 ? '255,255,255' : '70,76,84'},${0.06 + az(i * 7 + k, 3) * 0.12})`;
         else if (tipo === 'orm') c.fillStyle = `rgba(255,${50 + Math.round(az(i * 7 + k, 3) * 40)},235,0.6)`;
         else c.fillStyle = 'rgba(128,128,128,0)';
         c.fillRect(x0, y0, W / 6, y1 - y0);
@@ -210,11 +210,12 @@ const casco = (clave: string, o: OpcionesCasco) => {
         c.fillRect(x0, y0, 1.5, y1 - y0);
       }
       // Cordón de soldadura circunferencial: línea oscura con brillo al lado (y en relieve).
-      c.fillStyle = tipo === 'color' ? 'rgba(70,74,80,0.55)' : tipo === 'orm' ? 'rgb(255,130,210)' : '#B4B4B4';
-      c.fillRect(0, y0 - 1, W, 2.5);
+      // Ancho (~6 px de 1024) para que el anillo siga leyéndose con el mipmap a distancia.
+      c.fillStyle = tipo === 'color' ? 'rgba(58,62,68,0.75)' : tipo === 'orm' ? 'rgb(255,150,190)' : '#B4B4B4';
+      c.fillRect(0, y0 - 3, W, 6);
       if (tipo === 'color') {
         c.fillStyle = 'rgba(255,255,255,0.35)';
-        c.fillRect(0, y0 + 1.5, W, 1);
+        c.fillRect(0, y0 + 3, W, 2);
       }
     }
     // Vetas verticales del pulido (sólo color y rugosidad).
@@ -226,22 +227,46 @@ const casco = (clave: string, o: OpcionesCasco) => {
       }
     }
     // Escarcha: banda blanca mate de borde irregular, con chorreones verticales.
-    if (o.escarcha) {
-      const [a, b] = o.escarcha;
-      for (let x = 0; x < W; x += 3) {
-        const arriba = fila(b) + Math.sin(x * 0.07) * 10 + az(x, 6) * 14;
-        const abajo = fila(a) - Math.sin(x * 0.05 + 2) * 8 - az(x, 7) * 30;
-        if (tipo === 'color') c.fillStyle = `rgba(240,244,248,${0.45 + az(x, 8) * 0.35})`;
-        else if (tipo === 'orm') c.fillStyle = `rgba(255,225,15,${0.45 + az(x, 8) * 0.35})`;
-        else c.fillStyle = `rgb(${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)},${140 + Math.round(az(x, 8) * 40)})`;
-        c.fillRect(x, arriba, 3, abajo - arriba);
-      }
-      // Estrías horizontales: la escarcha se acumula en bandas sobre los refuerzos interiores del depósito.
-      if (tipo === 'color') {
-        for (let y = fila(b); y < fila(a); y += 3) {
-          c.fillStyle = `rgba(${az(y, 13) < 0.5 ? '255,255,255' : '170,178,186'},${0.08 + az(y, 14) * 0.14})`;
-          c.fillRect(0, y, W, 1.5);
+    // Escarcha OPACA: capa blanca mate (sin metal) sobre el acero en cada depósito lleno, con el nivel del líquido
+    // marcado arriba por un borde casi recto y algo de chorreón abajo; nunca deja ver el brillo del metal debajo.
+    // Escarcha: ruido fractal de baja frecuencia (manchas grandes blancas y gris azuladas, mate y opacas) con parches
+    // donde asoma el acero, borde del nivel irregular; los cordones de soldadura se repintan encima (como en las fotos
+    // de un Super Heavy cargado: blanco escarchado a parches, con los anillos marcados).
+    const ruido = (x: number, y: number, p: number) => {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      const fx = x - xi;
+      const fy = y - yi;
+      const h = (i: number, j: number) => az(((i % p) + p) % p + j * 131, 31);
+      const sx = fx * fx * (3 - 2 * fx);
+      const sy = fy * fy * (3 - 2 * fy);
+      return (h(xi, yi) * (1 - sx) + h(xi + 1, yi) * sx) * (1 - sy) + (h(xi, yi + 1) * (1 - sx) + h(xi + 1, yi + 1) * sx) * sy;
+    };
+    // Periódico en x (cada octava da la vuelta en un número entero de celdas): sin costura.
+    const fbm = (x: number, y: number) => 0.55 * ruido(x / 64, y / 64, W / 64) + 0.3 * ruido(x / 32, y / 32, W / 32) + 0.15 * ruido(x / 16, y / 16, W / 16);
+    for (const [a, b] of o.escarcha ?? []) {
+      const y0 = Math.floor(fila(b));
+      const y1 = Math.ceil(fila(a));
+      for (let y = y0 - 24; y < y1 + 24; y += 2) {
+        for (let x = 0; x < W; x += 2) {
+          const n = fbm(x, y);
+          const borde = (y - y0) / 24 + (n - 0.5) * 1.6; // entra a trozos por el nivel de arriba
+          const bajo = (y1 - y) / 24 + (n - 0.5) * 1.6;
+          if (borde < 0 || bajo < 0 || n < 0.3) continue; // acero a la vista
+          const k = Math.min(1, (n - 0.3) / 0.35);
+          if (tipo === 'color') {
+            const v = Math.round(178 + k * 70);
+            c.fillStyle = `rgb(${v - 10},${v - 2},${Math.min(255, v + 10)})`;
+          } else if (tipo === 'orm') c.fillStyle = 'rgb(255,255,0)';
+          else c.fillStyle = `rgb(${120 + Math.round(k * 40)},${120 + Math.round(k * 40)},${120 + Math.round(k * 40)})`;
+          c.fillRect(x, y, 2, 2);
         }
+      }
+      if (tipo === 'color') for (let i = 0; i < o.anillos; i++) {
+        const yw = fila((i + 1) / o.anillos);
+        if (yw < y0 - 24 || yw > y1 + 24) continue;
+        c.fillStyle = 'rgba(120,128,138,0.7)';
+        c.fillRect(0, yw - 2, W, 4);
       }
     }
     // Hollín: pardo oscuro desde abajo, con chorreones que suben.
@@ -302,7 +327,7 @@ const casco = (clave: string, o: OpcionesCasco) => {
 const matCasco = (clave: string, o: OpcionesCasco) => {
   const t = casco(clave, o);
   return new THREE.MeshStandardMaterial({map: t.map, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1,
-    bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 1.25});
+    bumpMap: t.relieve, bumpScale: 0.8, envMap: entornoAcero(), envMapIntensity: 0.95});
 };
 
 /**
@@ -424,15 +449,29 @@ export const MOTORES_SUPER_HEAVY: [number, number][] = [
 
 // ── Super Heavy ─────────────────────────────────────────────────────────────────
 
-export const ALTO_SUPER_HEAVY = 71;
+// Medidas de Starship V3 / Bloque 3 (2026): pila de 124,4 m y 9 m de diámetro; Super Heavy de 72,3 m (antes 71 m) y la
+// nave, con su anillo, 52,1 m. Fuente: SpaceX Starship (Wikipedia, tabla de bloques) y space.com «How SpaceX's new
+// Starship V3 differs». SpaceX no publica aún una ficha oficial con el alto de la nave V3 (algunas notas hablan de
+// 54–55 m): se mantiene 52,1 m, que cuadra con 124,4 − 72,3. Ver docs/starship-medidas.md.
+export const ALTO_SUPER_HEAVY = 72.3;
 export const ALTO_STARSHIP = 52.1;
+/** Alto con el que se modeló la geometría del propulsor (Bloque 2); se estira en z hasta ALTO_SUPER_HEAVY. */
+const ALTO_SH_MODELO = 71;
 const R = 4.5;
 
-/** Primera etapa Super Heavy (Bloque 2): 71 m × 9 m, 33 Raptor, 4 aletas de rejilla y anillo de separación en caliente. */
+/** Primera etapa Super Heavy (V3): 72,3 m × 9 m, 33 Raptor, 4 aletas de rejilla y anillo de separación en caliente. */
 export const superHeavy = () => {
+  const dentro = superHeavyModelo();
+  dentro.scale.z = ALTO_SUPER_HEAVY / ALTO_SH_MODELO;
   const g = new THREE.Group();
-  // 64 m de depósitos: escarcha en el de oxígeno (abajo) con los depósitos llenos, hollín sobre el faldón.
-  const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [0.05, 0.42], hollinArriba: 0.03});
+  g.add(dentro);
+  g.userData = dentro.userData;
+  return g;
+};
+const superHeavyModelo = () => {
+  const g = new THREE.Group();
+  // 64 m de depósitos: escarcha en el de oxígeno (abajo) y en el de metano (arriba) con los depósitos llenos, hollín sobre el faldón.
+  const acero = matCasco('super-heavy', {anillos: 35, hollin: 0.1, escarcha: [[0.05, 0.42], [0.5, 0.74]], hollinArriba: 0.03});
   // Faldón de motores un pelo más oscuro (hollín del encendido), con sus largueros y el labio de abajo; cuerpo y
   // depósito. Abierto por abajo: desde debajo se ven las 33 toberas.
   const hollin = pintura(HOLLIN, 0.8);
@@ -573,7 +612,7 @@ export const starship = () => {
   return g;
 };
 
-/** Cohete completo apilado (Super Heavy + Starship): 123 m. */
+/** Cohete completo apilado (Super Heavy + Starship, V3): 124,4 m. */
 export const pilaStarship = () => {
   const g = new THREE.Group();
   const b = superHeavy();
@@ -701,9 +740,92 @@ export const torreLanzamiento = () => {
     const pata = K.cajaR(g, m, 2.6, 2.6, ALTO_MESA - 4, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 0);
     pata.rotation.z = a;
   }
-  // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa.
-  K.cilindro(g, hormigon, 28, 28, 0.6, 0, 0, 0, 64);
-  K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 9, 9, 0.9, 0, 0, 0.6, 48);
+  // Tablero de la mesa (OLM de Starbase, ~20 m de alto): marco en cajón cuadrado de ~30 m con las esquinas achaflanadas
+  // que reparte la carga a las seis patas, faldón cónico («chine») sobre las mordazas, y el capó del brazo QD del
+  // propulsor (BQD) en el lado de la torre, con las mangueras de metano y oxígeno que bajan por una pata.
+  for (const [ax, ay, w, l] of [[0, -13.2, 30, 3.6], [0, 13.2, 30, 3.6], [-13.2, 0, 3.6, 23], [13.2, 0, 3.6, 23]] as const)
+    K.cajaR(g, claro, w, l, 4.6, ax, ay, ALTO_MESA - 4.6);
+  for (const [sx, sy] of esquinas) {
+    const ch = K.cajaR(g, claro, 6.4, 3.6, 4.6, sx * 11.6, sy * 11.6, ALTO_MESA - 4.6);
+    ch.rotation.z = sx * sy > 0 ? -Math.PI / 4 : Math.PI / 4;
+    // Riostras del tablero a la losa (las patas en V de la mesa real).
+    K.barra(g, m, V(sx * 12, sy * 12, ALTO_MESA - 4.6), V(sx * 6, sy * 6, 0.6), 0.55, 8);
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    K.barra(g, claro, V(Math.cos(a) * 9.4, Math.sin(a) * 9.4, ALTO_MESA - 2), V(Math.cos(a) * 13, Math.sin(a) * 13, ALTO_MESA - 2.3), 0.9, 8);
+  }
+  K.poner(g, new THREE.CylinderGeometry(5.0, 6.6, 1.6, 48, 1, true), claro, 0, 0, ALTO_MESA + 0.6).rotation.x = Math.PI / 2;
+  K.cajaR(g, claro, 5, 6.5, 4.2, 7.6, 0, ALTO_MESA);
+  for (const dy of [-1.4, 1.4]) K.barra(g, K.std('#2A2C2E', 0.6, 0.2), V(9.5, dy, ALTO_MESA + 1), V(cx - L / 2, dy, 4), 0.45, 8);
+  // Losa de hormigón con sus juntas y la placa de acero refrigerada (deflector) bajo la mesa: doble chapa perforada
+  // por la que el sistema de agua («deluge») inyecta agua contra la llama; anillo de tubería y bocas alrededor.
+  // Explanada de la plataforma (Starbase, plataforma 2 de los V3): losa cuadrada de hormigón de ~150 m con juntas,
+  // trinchera de llamas que sale bajo la mesa hacia el lado contrario a la torre (−x) (muros de hormigón y fondo de acero
+  // ennegrecido), caminos de servicio de asfalto y vallado perimetral de malla.
+  const asfalto = K.std('#4B4C4E', 0.95);
+  const fondo = K.std('#2E2C2A', 0.85, 0.3);
+  K.caja(g, K.std('#A9A398', 0.95), 150, 150, 0.3, 0, 0, 0.0);
+  K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
+    Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));
+  // Hollín: gris negro difuminado en gradiente radial desde la mesa y una lengua hacia la trinchera, sin bordes.
+  const texHollin = lienzo('hollin-plataforma', 512, 512, (c, w, h) => {
+    const cx0 = w / 2;
+    const cy0 = h / 2;
+    const r = c.createRadialGradient(cx0, cy0, 0, cx0, cy0, w * 0.26);
+    r.addColorStop(0, 'rgba(20,19,18,1)');
+    r.addColorStop(0.35, 'rgba(30,29,28,0.85)');
+    r.addColorStop(0.7, 'rgba(45,43,41,0.4)');
+    r.addColorStop(1, 'rgba(50,48,46,0)');
+    c.fillStyle = r;
+    c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 40; k++) {
+      const x = cx0 - (k / 40) * w * 0.42;
+      const rr = w * (0.07 + 0.05 * (k / 40));
+      const g2 = c.createRadialGradient(x, cy0, 0, x, cy0, rr);
+      g2.addColorStop(0, `rgba(28,27,26,${0.5 * (1 - k / 48)})`);
+      g2.addColorStop(1, 'rgba(30,29,28,0)');
+      c.fillStyle = g2;
+      c.fillRect(x - rr, cy0 - rr, 2 * rr, 2 * rr);
+    }
+  });
+  const hollinMat = new THREE.MeshBasicMaterial({map: texHollin, transparent: true, depthWrite: false, polygonOffset: true,
+    polygonOffsetFactor: -2, polygonOffsetUnits: -4});
+  K.poner(g, new THREE.PlaneGeometry(150, 150), hollinMat, 0, 0, 0.7);
+  // Trinchera: fondo de acero ennegrecido en rampa (de 0,4 m bajo la mesa a 3 m en la boca), costillas
+  // transversales que dan escala y muros de 4 m: se ve el interior desde cualquier lado.
+  const rampa = K.caja(g, K.std('#2A2826', 0.9, 0.3), 52, 13, 0.5, -37, 0, 0.4);
+  rampa.rotation.y = Math.atan2(2.6, 52);
+  rampa.position.z = 1.7;
+  K.repetir(g, new THREE.BoxGeometry(0.5, 13, 0.35).translate(0, 0, 0.17), K.std('#4A4642', 0.85, 0.4),
+    Array.from({length: 10}, (_, i) => [-14 - i * 5, 0, 0.9 + (i * 5 + 3) * (2.6 / 52)]));
+  for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 4, -37, sy * 7.6, 0);
+  K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
+  K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
+  const valla = K.std('#9A9EA2', 0.5, 0.6);
+  const postes: number[][] = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = -80 + i * 4;
+    postes.push([t, -80, 0], [t, 80, 0], [-80, t, 0], [80, t, 0]);
+  }
+  K.repetir(g, new THREE.CylinderGeometry(0.08, 0.08, 2.4, 5).rotateX(Math.PI / 2).translate(0, 0, 1.2), valla, postes);
+  for (const [x, y, w, l] of [[0, -80, 160, 0.06], [0, 80, 160, 0.06], [-80, 0, 0.06, 160], [80, 0, 0.06, 160]] as const)
+    K.caja(g, K.std('#B4B8BC', 0.6, 0.5), w, l, 0.1, x, y, 2.3);
+  K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 10.5, 11, 1.6, 0, 0, 0.6, 48);
+  K.repetir(g, new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6).rotateX(Math.PI / 2), K.std('#1E2022', 0.8, 0.2),
+    Array.from({length: 120}, (_, k) => {
+      const r = 1.5 + 8.5 * Math.sqrt(((k * 0.618) % 1));
+      const a = k * 2.39996;
+      return [Math.cos(a) * r, Math.sin(a) * r, 2.21, 0];
+    }));
+  K.poner(g, new THREE.TorusGeometry(11.6, 0.55, 8, 64), K.std('#7E8186', 0.4, 0.7), 0, 0, 1.2);
+  // Depósitos verticales del parque de propelente (GSE) al otro lado: chapa blanca con anillos.
+  for (let k = 0; k < 4; k++) {
+    const t = K.cilindro(g, K.std('#E4E2DC', 0.35, 0.3), 4, 4, 26, 52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 0, 32);
+    t.userData.gse = true;
+    K.poner(g, new THREE.SphereGeometry(4, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), K.std('#E4E2DC', 0.35, 0.3),
+      52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 26).rotation.x = Math.PI / 2;
+  }
   // Parque de depósitos al sur: cilindros tumbados con fondos abombados, sobre cunas.
   for (let k = 0; k < 4; k++) {
     const x = -30 + k * 9;
