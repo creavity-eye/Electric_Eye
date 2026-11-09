@@ -400,6 +400,9 @@ export type ElemAtaque = Base & {
   fases?: FaseOpcion[];
   /** Lanzamiento: el propulsor vuelve a la torre y lo capturan los palillos ('torre', por defecto) o amariza y estalla. */
   regreso?: 'torre' | 'amerizaje';
+  /** Lanzamiento: llegada a órbita y acoplamiento (CONCEPTO) con una estación o con otra Starship, en la vista espacial
+   * (src/vista-espacial.ts, src/orbita-acople.ts). Sin reingreso ni amerizaje: la misión acaba acoplada. */
+  orbita?: import('./orbita-acople').OpcionesOrbita;
   /** Lanzamiento: velocidad, altitud y reloj de misión junto a los vehículos (por defecto, sí). */
   telemetria?: boolean;
   /** Lanzamiento: traza en el suelo punteada con los hitos (MECO, separación, SECO…) (por defecto, sí). */

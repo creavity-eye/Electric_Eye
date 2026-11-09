@@ -431,6 +431,22 @@ const COLA_MISION = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6
 const SINONIMOS_FASE = {'max-q': 'maxq', 'separacion en caliente': 'separacion', 'captura': 'regreso', 'boostback': 'regreso',
   'propulsor': 'regreso', 'seco': 'orbita', 'nave': 'orbita', 'plasma': 'reingreso', 'aterrizaje': 'amerizaje', 'final': 'amerizaje',
   'flip': 'amerizaje', 'encendido': 'despegue', 'lanzamiento': 'despegue', 'ascenso': 'maxq'};
+/**
+ * Llegada a órbita de un lanzamiento: {objetivo: 'estacion' | 'deposito' | id de estación registrada, carga, duracion,
+ * altitudKm} (o solo el objetivo como texto, o true = estación). null si no se pide.
+ */
+export const opcionesOrbita = (o) => {
+  if (o == null || o === false) return null;
+  const x = typeof o === 'object' ? o : {objetivo: o === true ? 'estacion' : o};
+  const k = limpiar(String(x.objetivo ?? x.con ?? 'estacion')).replace(/[^a-z0-9 -]/g, '').trim();
+  const SIN = {estacion: 'estacion', station: 'estacion', 'estacion generica': 'estacion', 'generic station': 'estacion',
+    deposito: 'deposito', depot: 'deposito', starship: 'deposito', 'otra starship': 'deposito', propelente: 'deposito',
+    propellant: 'deposito', tanker: 'deposito', 'starship deposito': 'deposito', 'starship depot': 'deposito'};
+  const objetivo = SIN[k] ?? (/^[a-z0-9-]{2,40}$/.test(k) ? k : 'estacion');
+  const duracion = Number.isFinite(Number(x.duracion)) ? Math.min(90, Math.max(12, Number(x.duracion))) : 30;
+  return {objetivo, duracion, ...(typeof x.carga === 'string' && x.carga.trim() ? {carga: x.carga.trim().slice(0, 60)} : {}),
+    ...(Number.isFinite(Number(x.altitudKm)) ? {altitudKm: Math.min(2000, Math.max(160, Number(x.altitudKm)))} : {})};
+};
 export const planMision = (fases) => {
   const norm = (x) => {
     const k = limpiar(String(x)).replace(/[^a-z -]/g, '').trim();
@@ -811,7 +827,14 @@ const completarSinLectura = async (e, ctx) => {
       const km = Math.hypot((dest[0] - origen[0]) * kmLon, (dest[1] - origen[1]) * 111.32);
       // Vuelo por defecto: más largo cuanto más lejos (un Qassam a 20 km, ~5 s; un balístico a 1.500 km, ~12 s). La misión
       // de Starship dura hasta el final de su última fase.
-      const mision = modo === 'lanzamiento' ? planMision(e.fases) : null;
+      // Llegada a órbita y acoplamiento (CONCEPTO, src/orbita-acople.ts): la misión acaba acoplada, sin reingreso.
+      const orbita = modo === 'lanzamiento' ? opcionesOrbita(e.orbita ?? e.acople) : null;
+      const fasesMision = orbita && !Array.isArray(e.fases) ? ['despegue', 'maxq', 'separacion', 'regreso', 'orbita'] : e.fases;
+      const mision = modo === 'lanzamiento' ? planMision(fasesMision) : null;
+      if (orbita) {
+        mision.fin = +(mision.en.orbita - 0.5 + orbita.duracion).toFixed(1);
+        mision.fases = mision.fases.filter((f) => !['reingreso', 'amerizaje'].includes(typeof f === 'string' ? f : f.fase));
+      }
       // Combate urbano (ciudad: true): el vuelo es solo la aproximación final sobre la ciudad (unos 7 s).
       const urbano = e.ciudad === true || e.urbano === true;
       const duracion = e.duracion ?? (mision ? mision.fin : modo === 'impacto' ? 2 : urbano ? 7 : Math.min(14, Math.max(4, 3 + km / 150)));
@@ -832,7 +855,7 @@ const completarSinLectura = async (e, ctx) => {
           ...(e.viento != null ? {viento: ((Number(e.viento) % 360) + 360) % 360} : {}),
           ...(modo === 'cupula' ? {sistema} : {})} : {}),
         ...(mision ? {fases: mision.fases, regreso: e.regreso === 'amerizaje' ? 'amerizaje' : 'torre',
-          telemetria: e.telemetria !== false, hitos: e.hitos !== false} : {}),
+          telemetria: e.telemetria !== false, hitos: e.hitos !== false, ...(orbita ? {orbita} : {})} : {}),
         ...(e.modelo && !mision ? proyectilDe(e, modo, ctx) : {})};
     }
     case 'personaje':
@@ -983,6 +1006,11 @@ const elemento = z.object({
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
+  'orbita (llegada a órbita y acoplamiento, CONCEPTO): {objetivo: "estacion" (genérica) o "deposito" (otra Starship, ' +
+  'trasvase de propelente popa con popa), carga (rótulo corto, p. ej. «Carga desde Necoclí»), duracion (s del tramo espacial, ' +
+  '30 por defecto), altitudKm (400)}: tras el SECO la vista pasa al espacio real (Tierra curva con atmósfera y costas reales, ' +
+  'negro con estrellas, Sol) con inserción, faseo, aproximación (elipsoide 4 km, esfera de 200 m), alineación (20 m), atraque ' +
+  '(~0,1 m/s) y acoplados, a escala real; sin reingreso ni amerizaje. ' +
   'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 45°), nunca solo ' +
   'en un plano de mapa de 100 km donde se ve como un palito. ' +
   'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +

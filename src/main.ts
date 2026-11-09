@@ -1178,6 +1178,30 @@ function renderInspector() {
             (v) => (e.regreso = v as 'torre' | 'amerizaje')),
           fila(cCheck('Telemetría', e.telemetria !== false, (b) => (e.telemetria = b)),
             cCheck('Traza e hitos', e.hitos !== false, (b) => (e.hitos = b))),
+          // Llegada a órbita y acoplamiento (concepto, src/vista-espacial.ts): sin reingreso; la misión acaba acoplada.
+          cSelect('Llegada a órbita', e.orbita?.objetivo ?? '', [['', 'No (reingreso y amerizaje)'],
+            ['estacion', 'Acoplarse a una estación (concepto)'], ['deposito', 'Acoplarse a otra Starship (concepto)']], (v) => {
+            if (!v) {
+              delete e.orbita;
+              e.fases = undefined;
+              e.duracion = 64;
+              return;
+            }
+            e.orbita = {...(e.orbita ?? {duracion: 30}), objetivo: v};
+            e.fases = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita'];
+            void import('./mision-starship').then(({planMision}) => {
+              e.duracion = Math.round((planMision(e.fases ?? null).en.orbita - 0.5 + (e.orbita?.duracion ?? 30)) * 10) / 10;
+            });
+          }),
+          ...(e.orbita ? [fila(cTexto('Carga (rótulo)', e.orbita.carga ?? '', (s) => cambiarTexto(e, () => (e.orbita!.carga = s || undefined))),
+            cNum('Tramo espacial (s)', e.orbita.duracion, (n) => {
+              e.orbita!.duracion = Math.min(90, Math.max(12, n));
+              void import('./mision-starship').then(({planMision}) => {
+                e.duracion = Math.round((planMision(e.fases ?? null).en.orbita - 0.5 + (e.orbita?.duracion ?? 30)) * 10) / 10;
+              });
+            }, {min: 12, max: 90, paso: 1})),
+          el('p', {className: 'ayuda', textContent: 'Tras el SECO el vídeo pasa al espacio: Tierra curva con atmósfera, estrellas y Sol; ' +
+            'inserción, faseo, aproximación, alineación, atraque y acoplados, a escala real y con la marca «Concepto».'})] : []),
           el('p', {className: 'ayuda', textContent: 'Fases (despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje) y sus ' +
             'segundos: desde el chat o el JSON («fases»). Por defecto, todas: unos 64 s.'}),
         ] : []),
