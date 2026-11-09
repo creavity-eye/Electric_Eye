@@ -147,7 +147,7 @@
     43.6,
     48.7
    ],
-   "zoom": 6.6,
+   "zoom": 5.4,
    "rumbo": -20,
    "inclinacion": 58,
    "curva": "lineal",
@@ -161,7 +161,7 @@
     43.6,
     48.7
    ],
-   "zoom": 6.78,
+   "zoom": 5.58,
    "rumbo": -15.81,
    "inclinacion": 58,
    "curva": "lineal",
@@ -1317,7 +1317,7 @@
   },
   {
    "id": "e00iz",
-   "desde": 22.4,
+   "desde": 22.1,
    "hasta": 28,
    "oculto": false,
    "tipo": "zona",
@@ -1336,7 +1336,7 @@
   },
   {
    "id": "e00j0",
-   "desde": 23,
+   "desde": 22.4,
    "hasta": 28,
    "oculto": false,
    "tipo": "ruta",
@@ -1368,7 +1368,7 @@
   },
   {
    "id": "e00j1",
-   "desde": 23.3,
+   "desde": 22.6,
    "hasta": 28,
    "oculto": false,
    "tipo": "ruta",
@@ -1400,7 +1400,7 @@
   },
   {
    "id": "e00j2",
-   "desde": 23.8,
+   "desde": 22.8,
    "hasta": 28,
    "oculto": false,
    "tipo": "texto",

@@ -623,7 +623,8 @@ export const ESCENARIOS = [
         locucion: 'En 1940, Francia cae en seis semanas.'},
       {tipo: 'establecer', dur: 6, centro: [30, 53], zoom: 4.3, rumbo: 10, cuenta: 'Barbarroja: 22 de junio de 1941.',
         locucion: 'En junio de 1941, Hitler ataca a la Unión Soviética con tres grupos de ejércitos.', v: {centro: [30, 52]}},
-      {tipo: 'orbita', dur: 6, centro: [43.6, 48.7], zoom: 6.6, rumbo: -20, velocidad: 0.7, cuenta: 'Stalingrado: el cerco (noviembre de 1942).',
+      {tipo: 'orbita', dur: 6, centro: [43.6, 48.7], zoom: 5.4, rumbo: -20,  // a z 6,6 el cuadro entero caía dentro del relleno de la URSS (rojo plano, sin costa ni frontera: LAVADO del cazador 09-11); a z 5,4 entran el mar de Azov, el Caspio, el Don y el Volga
+        velocidad: 0.7, cuenta: 'Stalingrado: el cerco (noviembre de 1942).',
         locucion: 'En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.'},
       {tipo: 'acercar', dur: 6, centro: [-0.7, 49.6], zoom: 7.0, hasta_centro: [-0.7, 49.45], zoom_final: 7.3, rumbo: 15,
         cuenta: 'Normandía, 6 de junio de 1944.', locucion: 'El 6 de junio de 1944, los aliados desembarcan en Normandía.'},
@@ -661,12 +662,12 @@ export const ESCENARIOS = [
       {tipo: 'ruta', puntos: [[21.6, 55.6], [24.5, 56.8], [28.3, 58.3], [30.3, 59.93]], estilo: 'ataque', anchoKm: 80, color: 'adversario', trazo: 3, desde: 17.2, hasta: 22},
       {tipo: 'ruta', puntos: [[23.7, 52.1], [27.6, 53.9], [32.0, 54.8], [36.2, 55.6]], estilo: 'ataque', anchoKm: 90, color: 'adversario', trazo: 3, desde: 17.5, hasta: 22},
       {tipo: 'ruta', puntos: [[23.0, 51.0], [26.2, 50.6], [30.3, 50.4]], estilo: 'ataque', anchoKm: 80, color: 'adversario', trazo: 3, desde: 17.8, hasta: 22},
-      {tipo: 'zona', en: [44.5, 48.71], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 22.4, hasta: 28},
+      {tipo: 'zona', en: [44.5, 48.71], estilo: 'area', radioKm: 45, trama: true, color: 'adversario', desde: 22.1, hasta: 28},
       // La tenaza de Stalingrado es soviética: de la familia roja, no el azul de los aliados occidentales. En rosa (esfera):
       // en carmesí no se distinguiría de la URSS, que llena el plano.
-      {tipo: 'ruta', puntos: [[42.7, 49.55], [43.2, 49.1], [43.55, 48.72]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 23.0, hasta: 28},
-      {tipo: 'ruta', puntos: [[44.6, 48.0], [44.0, 48.25], [43.6, 48.65]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 23.3, hasta: 28},
-      {tipo: 'texto', en: [43.4, 48.15], texto: 'Stalingrado · nov. 1942', tamano: 20, desde: 23.8, hasta: 28, v: {tamano: 13, texto: 'Stalingrado · 1942', en: [43.8, 49.4]}},  // en 44,2° E salía cortado por la derecha  // 16:9: al sur del cerco (al noreste caía en la franja borrosa)
+      {tipo: 'ruta', puntos: [[42.7, 49.55], [43.2, 49.1], [43.55, 48.72]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 22.4, hasta: 28},
+      {tipo: 'ruta', puntos: [[44.6, 48.0], [44.0, 48.25], [43.6, 48.65]], estilo: 'ataque', anchoKm: 40, color: 'comunista_esfera', trazo: 2.2, desde: 22.6, hasta: 28},
+      {tipo: 'texto', en: [43.4, 48.15], texto: 'Stalingrado · nov. 1942', tamano: 20, desde: 22.8, hasta: 28, v: {tamano: 13, texto: 'Stalingrado · 1942', en: [43.8, 49.4]}},  // en 44,2° E salía cortado por la derecha  // 16:9: al sur del cerco (al noreste caía en la franja borrosa)
       ...[[-1.17, 49.42], [-0.87, 49.37], [-0.57, 49.34], [-0.4, 49.33], [-0.28, 49.3]].map((en, i) => ({tipo: 'ruta', puntos: [[-0.9, 50.62], en],
         color: 'occidente_aliado', discontinua: true, forma: 'arco', trazo: 2.2, movil: 'barco', tamanoMovil: 0.8, desde: +(28.6 + i * 0.2).toFixed(2), hasta: 34})),
       ...[[-1.17, 49.39, 'USA'], [-0.87, 49.34, 'USA'], [-0.57, 49.31, 'GBR'], [-0.4, 49.3, 'CAN'], [-0.28, 49.27, 'GBR']].map(([lon, lat, b], i) => ({tipo: 'ficha',

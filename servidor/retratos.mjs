@@ -21,6 +21,7 @@ import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {autorCommons} from './personajes.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = resolve(process.env.EE_CACHE_RETRATOS ?? join(RAIZ, 'cache', 'retratos'));
@@ -340,7 +341,7 @@ const EXT = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'ima
 
 /** Línea de crédito lista para el rótulo final del vídeo. */
 export const atribucion = (d) =>
-  [d.autor ? `Foto: ${d.autor}` : 'Foto', d.licencia, 'vía Wikimedia Commons'].filter(Boolean).join(' · ');
+  [autorCommons(d.autor) ? `Foto: ${autorCommons(d.autor)}` : 'Foto', d.licencia, 'vía Wikimedia Commons'].filter(Boolean).join(' · ');
 
 /** Foto (con licencia y autor) de una persona por Q-id, en caché 30 días. */
 async function retratoDeQid(qid, {ancho = 960, idioma = 'es', refrescar = false} = {}) {

@@ -263,10 +263,10 @@
   {
    "t": 22,
    "centro": [
-    44.13301,
-    48.78456
+    44.07048,
+    48.8246
    ],
-   "zoom": 5.8,
+   "zoom": 4.6,
    "rumbo": -20,
    "inclinacion": 55,
    "curva": "suave",
@@ -278,10 +278,10 @@
   {
    "t": 24.99,
    "centro": [
-    44.13301,
-    48.78456
+    44.07048,
+    48.8246
    ],
-   "zoom": 5.8,
+   "zoom": 4.6,
    "rumbo": -14.02,
    "inclinacion": 55,
    "curva": "suave",
@@ -291,10 +291,10 @@
   {
    "t": 25,
    "centro": [
-    44.13301,
-    48.78456
+    44.07048,
+    48.8246
    ],
-   "zoom": 5.8,
+   "zoom": 4.6,
    "rumbo": 6,
    "inclinacion": 55,
    "curva": "suave",
@@ -307,10 +307,10 @@
   {
    "t": 27.99,
    "centro": [
-    44.13301,
-    48.78456
+    44.07048,
+    48.8246
    ],
-   "zoom": 5.8,
+   "zoom": 4.6,
    "rumbo": 11.98,
    "inclinacion": 55,
    "curva": "suave",
@@ -1185,8 +1185,8 @@
   },
   {
    "id": "e00k9",
-   "desde": 13,
-   "hasta": 17.1,
+   "desde": 13.05,
+   "hasta": 16.05,
    "oculto": false,
    "tipo": "texto",
    "nombre": "Francia de Vichy",
@@ -1200,7 +1200,7 @@
    "mayusculas": true,
    "cursiva": false,
    "espaciado": 0.2,
-   "fundido": 0.4
+   "fundido": 0.05
   },
   {
    "id": "e00ka",
@@ -1555,7 +1555,7 @@
   },
   {
    "id": "e00kl",
-   "desde": 22.4,
+   "desde": 22.1,
    "hasta": 28,
    "oculto": false,
    "tipo": "zona",
@@ -1574,7 +1574,7 @@
   },
   {
    "id": "e00km",
-   "desde": 23,
+   "desde": 22.4,
    "hasta": 28,
    "oculto": false,
    "tipo": "ruta",
@@ -1606,7 +1606,7 @@
   },
   {
    "id": "e00kn",
-   "desde": 23.3,
+   "desde": 22.6,
    "hasta": 28,
    "oculto": false,
    "tipo": "ruta",
@@ -1638,7 +1638,7 @@
   },
   {
    "id": "e00ko",
-   "desde": 23.8,
+   "desde": 22.8,
    "hasta": 28,
    "oculto": false,
    "tipo": "texto",

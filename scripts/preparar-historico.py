@@ -100,6 +100,9 @@ tierra = unary_union([shape(f['geometry']).buffer(0) for f in json.load(open('pu
 tierra = tierra.simplify(0.01, preserve_topology=True)
 COSTA = tierra.boundary
 
+# Nombres de la fuente que en inglés se leen como español/portugués: su exónimo inglés común (solo el campo 'en').
+EN_COMUN = {'Cabo Verde': 'Cape Verde'}
+
 def es(nombre):
     if not nombre:
         return ''
@@ -153,7 +156,7 @@ def construir(anio, feats, extra_lineas=None, internas=None):
     for clave, a, g in piezas:
         en = a['en']
         nombre = es(en)
-        props = {'id': clave, 'es': nombre, 'en': en or '', 'sujeto': es(a['sujeto']) if a['sujeto'] else '',
+        props = {'id': clave, 'es': nombre, 'en': EN_COMUN.get(en, en) or '', 'sujeto': es(a['sujeto']) if a['sujeto'] else '',
                  'area': area_km2(g)}
         if en in GRUPOS:
             props['grupo'] = GRUPOS[en]

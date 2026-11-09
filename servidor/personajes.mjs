@@ -85,9 +85,23 @@ export const aniosDeCargo = (p, cargo = null, pais = null) => {
   return `${tramos[0].d}–${u.h ?? 'hoy'} (${tramos.length} mandatos)`;
 };
 
+/**
+ * Autor de Commons listo para un crédito en cualquier idioma. Las fotos subidas desde Flickr llevan el autor como
+ * «Cuenta from Lugar» («Palácio do Planalto from Brasilia, Brasil»), a veces con «. cropped by X»: ese añadido en inglés
+ * no es el nombre del autor y mezclaba idiomas en un vídeo en español. Se queda la cuenta; los textos de relleno de
+ * Commons («This image has been extracted from another file») no son un autor y dan ''.
+ */
+export const autorCommons = (autor) => {
+  const s = String(autor ?? '').trim();
+  if (/^this (image|file) (has been|was) /i.test(s)) return '';
+  return s.replace(/\.?\s*cropped by .+$/i, '').replace(/\s+from\s+.+$/i, '').trim();
+};
 /** Línea de crédito de la foto para la línea de fuente: «Foto de Lula: Ricardo Stuckert/PR (CC BY 2.0), Wikimedia Commons». */
 export const creditoFoto = (p) => (p?.retrato
-  ? `Foto de ${p.nombre}: ${p.retrato.autor || 'autor en Wikimedia Commons'} (${licenciaEs(p.retrato.licencia)}), Wikimedia Commons` : '');
+  ? `Foto de ${p.nombre}: ${autorCommons(p.retrato.autor) || 'autor en Wikimedia Commons'} (${licenciaEs(p.retrato.licencia)}), Wikimedia Commons` : '');
+/** Créditos «Foto de N: autor (licencia)» ya guardados en una línea de fuente, con el autor limpio (autorCommons). */
+export const limpiarCreditosFoto = (fuente) => String(fuente ?? '').replace(/((?:Foto de|Photo of) [^:·]+?: )([^·]*?)( \([^()·]*\))/g,
+  (_m, a, autor, b) => `${a}${autorCommons(autor) || (a.startsWith('Photo') ? 'author on Wikimedia Commons' : 'autor en Wikimedia Commons')}${b}`);
 /** Licencia en español para la línea de fuente («Public domain» de Commons → «dominio público»; las CC no se traducen). */
 export function licenciaEs(l) { return /^public domain$/i.test(String(l ?? '').trim()) ? 'dominio público' : l; }
 
@@ -232,7 +246,7 @@ export const nombreEnIngles = (p) => NOMBRE_EN_CORTO[p?.qid] ?? p?.nombre_en ?? 
 
 /** Crédito de la foto en inglés: «Photo of Lula: Ricardo Stuckert/PR (CC BY 2.0), Wikimedia Commons». */
 export const creditoFotoEn = (p) => (p?.retrato
-  ? `Photo of ${nombreEnIngles(p)}: ${p.retrato.autor || 'author on Wikimedia Commons'} (${p.retrato.licencia}), Wikimedia Commons` : '');
+  ? `Photo of ${nombreEnIngles(p)}: ${autorCommons(p.retrato.autor) || 'author on Wikimedia Commons'} (${p.retrato.licencia}), Wikimedia Commons` : '');
 
 /** Datos de la tarjeta en inglés (los mismos que datosTarjeta, con persona, cargo, años y crédito en inglés). */
 export const datosTarjetaEn = (p, opciones = {}) => {

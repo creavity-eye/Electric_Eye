@@ -2,7 +2,7 @@
 // scripts/personajes/catalogo.mjs desde Wikidata y Wikimedia Commons) y la tarjeta que se añade al elegir uno. La misma
 // búsqueda y los mismos datos de tarjeta que el conector (servidor/personajes.mjs).
 
-import {buscarPersonajes, datosTarjeta, datosTarjetaEn, nombreEnIngles, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
+import {buscarPersonajes, datosTarjeta, limpiarCreditosFoto, datosTarjetaEn, nombreEnIngles, urlRetrato, type CatalogoPersonajes, type FichaPersonaje} from '../servidor/personajes.mjs';
 import type {ElemPersonaje, LonLat, Proyecto} from './proyecto';
 
 /** Nombre inglés por Q-id y por nombre español (tarjetas antiguas sin personaEn y el crédito «Foto de …» de la fuente). */
@@ -31,14 +31,14 @@ export const precargarPersonajes = async (p: Proyecto) => {
 };
 
 /** Línea de fuente en inglés: «Foto de Iósif Stalin: autor (licencia), Wikimedia Commons» → «Photo of Joseph Stalin: …». */
-export const fuenteEnIngles = (fuente: string) => fuente
+export const fuenteEnIngles = (fuente: string) => limpiarCreditosFoto(fuente)
   .replace(/Foto de ([^:·]+?):/g, (_m, n: string) => `Photo of ${enPorNombre.get(n.trim()) ?? n.trim()}:`)
   .replace(/autor en Wikimedia Commons/g, 'author on Wikimedia Commons')
   .replace(/foto propia/g, 'own photo')
   .replace(/\(dominio público\)/g, '(public domain)');
 
 /** Línea de fuente en español: proyectos guardados antes con la licencia de Commons en inglés («(Public domain)»). */
-export const fuenteEnEspanol = (fuente: string) => fuente.replace(/\(Public domain\)/gi, '(dominio público)');
+export const fuenteEnEspanol = (fuente: string) => limpiarCreditosFoto(fuente).replace(/\(Public domain\)/gi, '(dominio público)');
 
 export const buscarEnCatalogo = async (consulta: string, anio?: number | null) => {
   const c = await cargarPersonajes();

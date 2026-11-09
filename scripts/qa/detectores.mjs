@@ -34,6 +34,8 @@ export const UMBRAL = {
   ciudadPob: 500000, // población mínima para exigirlo
   rango: 0.3, // p98 − p2 de luminancia por debajo: contraste lavado
   saturacion: 0.045, // saturación media por debajo (estilos de color)
+  marAbierto: 0.85, // fracción del cuadro en tono de agua a partir de la que es mar abierto (liso legítimo)
+  rangoMonocromo: 0.45, // un cuadro sin color pero con este contraste es un monocromo buscado (vista térmica)
   margenCaja: 4, // px de 1080 que puede salirse una caja de texto
   solape: 0.2, // fracción de la caja menor que tapa otra
   segundosFoto: 240, // segundos por fotograma (render por software) a partir de los que es lento
@@ -70,8 +72,14 @@ export const detectarFotograma = (caso, f) => {
     // El atlas es claro a propósito (papel crema y agua gris verdosa): 0,27–0,3 en costas sin ciudad es el estilo; por
     // debajo de 0,25 ya no se lee nada.
     // Un plano de mar abierto (oscuro y liso: Honolulu a z 6,6) tampoco es «lavado»: lavado es claro y sin contraste.
-    if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 && m.media > 0.45 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
-    else if (!SIN_COLOR.has(p.estilo) && m.sat < UMBRAL.saturacion && m.media > 0.25) add('LAVADO', 'baja', `color apagado (saturación media ${m.sat.toFixed(3)})`);
+    // Mar abierto (≥ 85 % del cuadro en tono de agua: la recuperación de Starship en el golfo a z 8,7) es liso por
+    // naturaleza: no es lavado. Un relleno de país que llena el cuadro (la URSS roja a z 6,6) sí cuenta.
+    const marAbierto = (m.agua ?? 0) >= UMBRAL.marAbierto;
+    // Monocromo con contraste fuerte (vista térmica/FLIR en gris de la ficha técnica, p98 − p2 ≥ 0,45) es un efecto
+    // buscado; «color apagado» es poco color Y poco contraste.
+    const monocromoBuscado = m.rango >= UMBRAL.rangoMonocromo;
+    if (marAbierto) { /* mar abierto: liso legítimo */ } else if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 && m.media > 0.45 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
+    else if (!SIN_COLOR.has(p.estilo) && !monocromoBuscado && m.sat < UMBRAL.saturacion && m.media > 0.25) add('LAVADO', 'baja', `color apagado (saturación media ${m.sat.toFixed(3)})`);
     for (const q of m.blancos ?? []) add('BLANCO', 'alta', `cuadro blanco macizo de ${q.ancho}×${q.alto} px en (${q.x}, ${q.y})`);
     if (zoom >= UMBRAL.ciudadZoom) {
       for (const c of m.ciudades ?? []) {
@@ -163,7 +171,7 @@ export async function medirFoto(url, ciudades, fnBlancos) {
   c.drawImage(img, 0, 0, w, h);
   const d = c.getImageData(0, 0, w, h).data;
   const L = new Float32Array(w * h);
-  let suma = 0, suma2 = 0, sat = 0, negro = 0;
+  let suma = 0, suma2 = 0, sat = 0, negro = 0, agua = 0;
   const hist = new Uint32Array(256);
   for (let i = 0, k = 0; k < L.length; i += 4, k++) {
     const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
@@ -174,6 +182,8 @@ export async function medirFoto(url, ciudades, fnBlancos) {
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     sat += mx > 0 ? (mx - mn) / mx : 0;
     if (l < 0.03) negro++;
+    // Agua de mapa: tono azul/cian (azul por encima del rojo con algo de color). Un plano de mar abierto es liso a propósito.
+    if (b > r + 0.06 && mx - mn > 0.08) agua++;
     hist[Math.min(255, Math.round(l * 255))]++;
   }
   const n = L.length;
@@ -218,6 +228,6 @@ export async function medirFoto(url, ciudades, fnBlancos) {
     }
     return {...q, bordes: m ? b / m : 0};
   });
-  return {media, desv: Math.sqrt(Math.max(0, suma2 / n - media * media)), sat: sat / n, negro: negro / n, p2: pct(0.02), p98: pct(0.98),
+  return {media, desv: Math.sqrt(Math.max(0, suma2 / n - media * media)), sat: sat / n, agua: agua / n, negro: negro / n, p2: pct(0.02), p98: pct(0.98),
     rango: pct(0.98) - pct(0.02), bordes: bordes / n, celdasPlanas: planas / 64, ciudades: ciud, blancos, ancho: img.width, alto: img.height};
 }

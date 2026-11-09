@@ -35,7 +35,7 @@ Salida: `docs/qa/<fecha>-cazador.md` (+ `.json` con todas las medidas) y hojas e
 | SOLAPE / SOLAPE_MAPA | cajas que se pisan > 20 %; nombre del mapa visible bajo un texto de la pieza (regla 16) | media |
 | IDIOMA | firmas de `scripts/firmas-idioma.mjs` en textos del overlay y nombres de países/mares/épocas | alta |
 | FUERA | texto o pin vivo (a media vida) con su punto fuera del cuadro | media |
-| LAVADO | p98 − p2 < 0,3 (baja; < 0,25 media), o saturación < 0,045 en estilos de color | media/baja |
+| LAVADO | p98 − p2 < 0,3 (baja; < 0,25 media), o saturación < 0,045 en estilos de color con p98 − p2 < 0,45; no cuenta el mar abierto (≥ 85 % del cuadro en tono de agua) | media/baja |
 | BLANCO | cuadro blanco macizo (`servidor/cuadros-blancos.mjs`, regla 18) | alta |
 | CONSOLA / CUELGUE / LENTO | errores de página, caso sin respuesta, > 240 s por fotograma | alta/alta/media |
 

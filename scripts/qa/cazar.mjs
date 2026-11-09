@@ -100,7 +100,10 @@ const ganchos = ([ciudades]) => {
           const px = map.project(f.geometry.coordinates);
           const ts = f.layer?.layout?.['text-size'];
           info.simbolos.push({capa: l.id, texto: String(f.properties[k]), x: px.x, y: px.y, tam: typeof ts === 'number' ? ts : 14,
-            visible: Number(f.state?.tapada ?? 0) < 0.5});
+            // Dos estados apagan un nombre: 'tapada' (ciudades bajo un texto) y 'borde' (países y rótulos de época que se
+            // saldrían del cuadro o quedan bajo un texto, título o leyenda de la pieza: regla 16, capas.ts rotulosAlBorde).
+            // Sin mirar 'borde', «Lombardía» ya apagada bajo la leyenda contaba como SOLAPE_MAPA.
+            visible: Number(f.state?.tapada ?? 0) < 0.5 && Number(f.state?.borde ?? 1) >= 0.5});
         }
       }
     } catch { /* estilo cambiando */ }
@@ -256,7 +259,7 @@ try {
       `${hallazgos.length} hallazgos${hallazgos.length ? `: ${[...new Set(hallazgos.map((h) => h.codigo))].join(', ')}` : ''}`);
     resultados.push({id: caso.id, grupo: caso.grupo, descripcion: caso.descripcion, idioma: caso.idioma, formato: `${p0.ancho}×${p0.alto}`,
       estilo: p0.estilo, reproducir: caso.reproducir, tiempos: caso.tiempos, segundos: Math.round(seg), hoja: hoja && relative(RAIZ, hoja),
-      hallazgos, medidas: fotos.map((f) => ({t: f.t, zoom: f.zoom, ...(f.medidas ? {media: f.medidas.media, rango: f.medidas.rango, sat: f.medidas.sat,
+      hallazgos, medidas: fotos.map((f) => ({t: f.t, zoom: f.zoom, ...(f.medidas ? {media: f.medidas.media, rango: f.medidas.rango, sat: f.medidas.sat, agua: f.medidas.agua,
         bordes: f.medidas.bordes, celdasPlanas: f.medidas.celdasPlanas, ciudades: f.medidas.ciudades} : {})}))});
   }
   await nav.close();
