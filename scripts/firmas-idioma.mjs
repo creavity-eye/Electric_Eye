@@ -7,7 +7,9 @@ import {readFileSync} from 'node:fs';
 // que el inglés conserva, marcas, fuentes de datos, piezas del catálogo) van en las listas blancas y se quitan antes.
 
 /** Firmas del español: letras propias y palabras de uso común que no existen en inglés. */
-export const FIRMA_ES = new RegExp('[¿¡]|\\b(' + [
+// Límites de palabra con letras Unicode: con \b, «NAPOLÉON» (francés, en una bandera) daba la palabra inglesa «ON».
+const ANTES = '(?<![\\p{L}\\p{N}])', DESPUES = '(?![\\p{L}\\p{N}])';
+export const FIRMA_ES = new RegExp('[¿¡]|' + ANTES + '(' + [
   // Palabras gramaticales.
   'de', 'del', 'la', 'las', 'el', 'los', 'con', 'para', 'por', 'que', 'sin', 'una', 'uno', 'unos', 'unas', 'y', 'en', 'al', 'se', 'su', 'sus',
   'es', 'son', 'muy', 'esta', 'este', 'estos', 'estas', 'cuando', 'donde', 'pero', 'hasta', 'desde', 'sobre', 'entre', 'cada', 'todo',
@@ -25,10 +27,10 @@ export const FIRMA_ES = new RegExp('[¿¡]|\\b(' + [
   'buscar', 'busca', 'añade', 'añadir', 'pulsa', 'haz', 'clic', 'elige', 'pon', 'quita', 'cambia', 'cambiar', 'usar', 'ver',
   'mostrar', 'ocultar', 'cerrar', 'cancelar', 'aceptar', 'volver', 'siguiente', 'anterior', 'empezar', 'proyecto', 'proyectos',
   'título', 'subtítulo', 'nombre', 'personaje', 'líder', 'líderes', 'retrato', 'bandera', 'país', 'países', 'fronteras',
-].join('|') + ')\\b', 'i');
+].join('|') + ')' + DESPUES, 'iu');
 
 /** Firmas del inglés de interfaz: palabras que no existen en español. */
-export const FIRMA_EN = new RegExp('\\b(' + [
+export const FIRMA_EN = new RegExp(ANTES + '(' + [
   'the', 'and', 'of', 'with', 'for', 'from', 'to', 'your', 'you', 'this', 'that', 'these', 'those', 'is', 'are', 'was', 'be', 'it',
   'its', 'in', 'on', 'at', 'by', 'or', 'not', 'here', 'now', 'there', 'when', 'where', 'which', 'what', 'how',
   'add', 'remove', 'delete', 'save', 'open', 'new', 'untitled', 'map', 'maps', 'country', 'countries', 'city', 'cities', 'layer',
@@ -41,7 +43,7 @@ export const FIRMA_EN = new RegExp('\\b(' + [
   'ready', 'done', 'warning', 'warnings', 'yes', 'find', 'press', 'choose', 'put', 'change', 'use', 'close', 'cancel', 'back', 'next',
   'previous', 'start', 'project', 'projects', 'subtitle', 'name', 'character', 'leaders', 'portrait', 'flag', 'borders', 'piece',
   'pieces', 'column', 'figure', 'legend', 'track', 'tracks', 'by', 'year', 'years', 'off',
-].join('|') + ')\\b', 'i');
+].join('|') + ')' + DESPUES, 'iu');
 
 /**
  * Nombres propios y términos que se escriben igual en español y en inglés (o que el inglés conserva con tilde).
@@ -115,8 +117,12 @@ const tildeEspanola = (t) => {
   return null;
 };
 
-/** Quita los nombres propios de un texto. */
-export const limpiarPropios = (t) => PROPIOS.reduce((s, re) => s.replace(re, ' '), String(t));
+/**
+ * Quita los nombres propios de un texto, también en mayúsculas: los rótulos del mapa y los títulos van en versalitas
+ * («LA PAZ» en un vídeo en inglés daba la firma «LA», cazador 09-11).
+ */
+const PROPIOS_MAY = PROPIOS.map((re) => new RegExp(re.source, re.flags.includes('i') ? re.flags : `${re.flags}i`));
+export const limpiarPropios = (t) => PROPIOS_MAY.reduce((s, re) => s.replace(re, ' '), String(t));
 
 /** ¿Lleva español un texto que debería estar en inglés? Devuelve la firma encontrada o null. */
 export const firmaEspanol = (t) => {

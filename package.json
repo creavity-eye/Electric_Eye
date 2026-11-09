@@ -26,7 +26,9 @@
     "medir-3d": "node scripts/rendimiento-3d/medir.mjs",
     "prueba-historia-en-completa": "node scripts/prueba-historia-en.mjs 5798 --completa",
     "prueba-video-idiomas-completa": "node --experimental-strip-types --no-warnings scripts/prueba-video-idiomas.mjs 5797 --completa",
-    "preparar-hiperreal": "node scripts/preparar-hiperreal.mjs"
+    "preparar-hiperreal": "node scripts/preparar-hiperreal.mjs",
+    "cazar": "node scripts/qa/cazar.mjs",
+    "cazar-rapida": "node scripts/qa/cazar.mjs --rapida"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

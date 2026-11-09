@@ -484,8 +484,11 @@ const relieveAtlas = (): LayerSpecification => {
     'hillshade-method': 'igor',
     // De cerca (z ≥ 8) se suaviza: con la exageración que sigue creciendo, el relieve de los planos de buques, Bengala o
     // Birmania salía arrugado y con grano.
+    // Y sigue bajando a escala de ciudad (z 11–12, donde llegan las teselas de 30 m): en llanuras costeras (Lagos,
+    // Bengala) el ruido del modelo de elevación (copas de árboles, edificios, bandas del SRTM) salía como sierras que no
+    // existen; las montañas de verdad (Andes en Bogotá) tienen pendientes diez veces mayores y siguen marcadas.
     'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 7.5, exag(7.5), 9, exag(7.5) * 0.8,
-      10, exag(7.5) * 0.7],
+      10, exag(7.5) * 0.7, 11, exag(7.5) * 0.5, 12, exag(7.5) * 0.36],
     'hillshade-shadow-color': juegoAtlas.sombra,
     'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
     'hillshade-illumination-direction': 315,
@@ -582,16 +585,20 @@ export const RAMPA_MAR_HIPERREAL: [number, string][] = [
  * velo liso (la costa exacta de los países) y encima va el color continuo por profundidad de GEBCO_2025, el relieve del
  * fondo y, ya en src/agua-viva.ts, el agua viva. Sin teselas GEBCO (204) queda el velo: un mar azul liso, nunca escalones.
  */
+// A escala de ciudad (z ≥ 10) la costa de Natural Earth (1:10 millones) y las celdas de GEBCO (~450 m) son líneas rectas
+// que cortan la foto: en Dubái a z 12 una cuña azul tapaba la orilla y medio Deira (cazador de errores, 09-11). Ahí la
+// foto de EOX ya dibuja el agua real: velo, color y relieve del fondo se funden a 0 entre z 10 y 11,5.
+const VELO_MAR_ZOOM = ['interpolate', ['linear'], ['zoom'], 10, 1, 11.5, 0] as unknown as ExpressionSpecification;
 export const capasMarHiperreal = (): LayerSpecification[] => [
-  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': 1}},
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': VELO_MAR_ZOOM}},
   {id: 'mar-profundidad', type: 'color-relief', source: FUENTE_GEBCO, paint: {
     'color-relief-color': ['interpolate', ['linear'], ['elevation'],
       ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
-    'color-relief-opacity': 1}} as LayerSpecification,
+    'color-relief-opacity': VELO_MAR_ZOOM}} as LayerSpecification,
   // Relieve del fondo: cañones, dorsales y montes submarinos. La tierra de la tesela es plana (+2 m): no se sombrea.
   {id: 'mar-relieve', type: 'hillshade', source: FUENTE_GEBCO, paint: {
     'hillshade-method': 'combined',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.35] as unknown as ExpressionSpecification,
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.35, 10, 0.35, 11.5, 0] as unknown as ExpressionSpecification,
     'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
     'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
     'hillshade-accent-color': 'rgba(0,6,20,0.2)',
@@ -1242,7 +1249,10 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-radial-offset': 0.9,
         'text-max-width': 9, 'text-padding': 3, 'text-allow-overlap': false, 'text-ignore-placement': false,
         'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'visible'], 0]]} as unknown as SymbolLayerSpecification['layout'],
-      paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6}});
+      // A escala de ciudad (z ≥ 10) el nombre del país sobra y tapaba la ciudad («ESTADOS UNIDOS» partido sobre el puerto
+      // de Honolulu, «EAU» sobre Deira: cazador de errores, 09-11): se funde entre z 9,5 y 10,5.
+      paint: {'text-color': c.etiquetaPais, 'text-halo-color': c.haloPais, 'text-halo-width': 1.8, 'text-halo-blur': 0.6,
+        'text-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 1, 10.5, 0]}, maxzoom: 10.5} as SymbolLayerSpecification);
     capas.push({id: 'hiper-estrechos', type: 'symbol', source: 'hiper-estrechos', minzoom: 3.5,
       layout: {'text-field': nombre(o), 'text-font': FUENTE_SERIFA_CURSIVA, 'text-size': ['interpolate', ['linear'], ['zoom'], 4, 13, 8, 20],
         'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 3} as unknown as SymbolLayerSpecification['layout'],

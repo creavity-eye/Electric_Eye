@@ -11,6 +11,8 @@ export const buscarPersonajes: (lista: readonly FichaPersonaje[], consulta: stri
 export const cargoPrincipal: (p: FichaPersonaje, pais?: string | null, anio?: number | null) => {cargo: string; pais: string | null};
 export const aniosDeCargo: (p: FichaPersonaje, cargo?: string | null, pais?: string | null) => string;
 export const creditoFoto: (p: FichaPersonaje) => string;
+export const autorCommons: (autor: unknown) => string;
+export const limpiarCreditosFoto: (fuente: unknown) => string;
 export const urlRetrato: (p: FichaPersonaje, ancho?: number) => string | null;
 export const datosTarjeta: (p: FichaPersonaje, opciones?: {pais?: string | null; cargo?: string | null; anios?: string | null; anio?: number | null}) => {
   persona: string; qid: string; cargo: string; anios: string; pais: string | null; credito: string; retrato: RetratoPersonaje | null};

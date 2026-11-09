@@ -74,10 +74,14 @@ def iso(p):
 
 # Nombres comunes en español donde Natural Earth usa el oficial.
 NOMBRE_COMUN = {'TWN': 'Taiwán'}
+# Y en inglés: Natural Earth usa el nombre oficial en portugués («Cabo Verde»), que en un vídeo en inglés se lee como
+# español; el exónimo inglés común evita mezclar idiomas (APRENDIZAJES: textos en el idioma del proyecto).
+NOMBRE_COMUN_EN = {'CPV': 'Cape Verde'}
 
 PAISES = {'NAME': 'nombre_en', 'NAME_ES': 'nombre', 'MAPCOLOR7': 'mc7', 'MAPCOLOR9': 'mc9',
           'MIN_LABEL': 'min_label', 'LABELRANK': 'rank'}
-_extra_pais = lambda p: {'iso': iso(p), **({'nombre': NOMBRE_COMUN[iso(p)]} if iso(p) in NOMBRE_COMUN else {})}
+_extra_pais = lambda p: {'iso': iso(p), **({'nombre': NOMBRE_COMUN[iso(p)]} if iso(p) in NOMBRE_COMUN else {}),
+                         **({'nombre_en': NOMBRE_COMUN_EN[iso(p)]} if iso(p) in NOMBRE_COMUN_EN else {})}
 convertir('ne_10m_admin_0_countries', 'paises', PAISES, 3, extra=_extra_pais, recorte=True)
 convertir('ne_50m_admin_0_countries', 'paises-50m', PAISES, 3, extra=_extra_pais, recorte=True)
 
@@ -89,7 +93,7 @@ for f in d['features']:
     if p.get('LABEL_X') is None:
         continue
     pts.append({'type': 'Feature',
-                'properties': {'nombre': NOMBRE_COMUN.get(iso(p)) or p.get('NAME_ES') or p.get('NAME'), 'nombre_en': p.get('NAME'),
+                'properties': {'nombre': NOMBRE_COMUN.get(iso(p)) or p.get('NAME_ES') or p.get('NAME'), 'nombre_en': NOMBRE_COMUN_EN.get(iso(p)) or p.get('NAME'),
                                'iso': iso(p), 'min_label': p.get('MIN_LABEL', 3), 'rank': p.get('LABELRANK', 5)},
                 'geometry': {'type': 'Point', 'coordinates': [round(p['LABEL_X'], 3), round(p['LABEL_Y'], 3)]}})
 json.dump({'type': 'FeatureCollection', 'features': pts}, open(f'{OUT}/paises-etiquetas.geojson', 'w'),

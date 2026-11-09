@@ -170,12 +170,12 @@
     "locucion": "En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.",
     "camara": {
      "centro": [
-      43.6,
-      48.7
+      41.5,
+      47
      ],
      "zoom": [
-      6.6,
-      6.78
+      4.7,
+      4.88
      ],
      "rumbo": [
       -20,
@@ -186,10 +186,10 @@
     },
     "elementos": [
      "22.0 s · fecha: NOV 1942",
-     "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (comunista_esfera): ",
-     "23.3 s · ruta (comunista_esfera): ",
-     "23.8 s · texto: Stalingrado · nov. 1942"
+     "22.1 s · zona (adversario): ",
+     "22.4 s · ruta (comunista_esfera): ",
+     "22.6 s · ruta (comunista_esfera): ",
+     "22.8 s · texto: Stalingrado · nov. 1942"
     ]
    },
    {
@@ -419,12 +419,12 @@
     "locucion": "En Stalingrado, el Ejército Rojo cierra la tenaza sobre el Sexto Ejército.",
     "camara": {
      "centro": [
-      43.6,
-      48.7
+      41.5,
+      47
      ],
      "zoom": [
-      5.8,
-      5.8
+      3.9,
+      3.9
      ],
      "rumbo": [
       -20,
@@ -435,10 +435,10 @@
     },
     "elementos": [
      "22.0 s · fecha: NOV 1942",
-     "22.4 s · zona (adversario): ",
-     "23.0 s · ruta (comunista_esfera): ",
-     "23.3 s · ruta (comunista_esfera): ",
-     "23.8 s · texto: Stalingrado · 1942"
+     "22.1 s · zona (adversario): ",
+     "22.4 s · ruta (comunista_esfera): ",
+     "22.6 s · ruta (comunista_esfera): ",
+     "22.8 s · texto: Stalingrado · 1942"
     ]
    },
    {

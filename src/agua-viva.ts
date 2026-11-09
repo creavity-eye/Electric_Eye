@@ -306,7 +306,9 @@ export class CapaAgua implements CustomLayerInterface {
     gl.uniform3fv(u.u_arr, ar);
     gl.uniform2f(u.u_tanfov, tanX, tanY);
     gl.uniform2f(u.u_res, can.width, can.height);
-    gl.uniform1f(u.u_opacidad, this.opacidad);
+    // A escala de ciudad la máscara de GEBCO (~450 m) es más gruesa que la orilla de la foto: se funde a 0 entre z 10 y
+    // 11,5, como el velo del mar (src/estilos.ts, VELO_MAR_ZOOM).
+    gl.uniform1f(u.u_opacidad, this.opacidad * Math.min(1, Math.max(0, (11.5 - zoom) / 1.5)));
     gl.uniform1f(u.u_zoom, zoom);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.tex[0]);
