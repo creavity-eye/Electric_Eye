@@ -14,7 +14,10 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 3. **Sombras**: toda pieza 3D y relieve proyecta y recibe sombras coherentes con su luz.
 4. **Referentes siempre**: antes de construir, buscar referentes reales (vídeo, foto, documental, transmisión oficial),
    analizarlos fotograma a fotograma (`directives/referencias-video.md`) y aplicar lo aprendido. Sin referente, no se cierra.
-5. **Starship**: en TODO lanzamiento de Starship se ve el regreso del Super Heavy (fase 1): separación, boostback,
+5. **Cada input del usuario (vídeo, foto, captura) es material de trabajo, no adorno**: revisarlo a fondo (fotograma a
+   fotograma), entender sus variables (luz, cámara, materiales, ritmo, datos), operar con él, y HIPERMEJORAR el proceso:
+   lo aprendido se convierte en regla general, herramienta y prueba, y se aplica a TODO lo demás, no solo al caso.
+6. **Starship**: en TODO lanzamiento de Starship se ve el regreso del Super Heavy (fase 1): separación, boostback,
    reentrada, aterrizaje y captura en la torre (`directives/starship.md`).
 
 ## Arquitectura de 3 capas
@@ -34,6 +37,7 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 - **2026-11-10 — Lo que se ve en el PC del usuario manda:** las capturas en Chromium sin GPU dieron «bien», pero su render real salió con mapa plano y manchas. **Por qué importa:** cada entrega visual debe incluir una prueba que detecte zonas planas/manchas y un aviso visible si faltan datos (p. ej. `$EE_DATOS_GRANDES/hiperreal`), nunca un plano silencioso.
 - **2026-11-10 — Cuellos de botella:** con 4 CPU, dos puertas o un agente con Chromium junto a la puerta la vuelven 5× más lenta y dan «Target crashed». **Por qué importa:** una sola puerta a la vez, unir ramas en una sola fusión y repetir solas las pruebas caídas antes de culpar al código.
 - **2026-11-10 — Pruebas que fallan por carga:** Cadenas, Cosmódromos, Historia ES/EN y rendimiento de ciudades fallaron en la puerta y pasaron solas. **Por qué importa:** medir carga (`uptime`) antes de diagnosticar; los límites de tiempo deben ser holgados.
+- **2026-11-10 — Inputs del usuario:** los vídeos de referencia se entregan para operarlos y aprender, no para archivarlos. **Por qué importa:** con cada input: extraer fotogramas, analizar variables, comparar lado a lado con nuestro resultado, convertirlo en reglas+pruebas y aplicarlo a todos los dominios.
 <!-- Agrega nuevas entradas arriba de esta línea. -->
 
 ## Reglas del proyecto
