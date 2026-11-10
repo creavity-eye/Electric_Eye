@@ -345,7 +345,8 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   // caché, la tesela de detalle sale transparente y debajo asoma la base.
   'img-hiperreal-base': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, maxzoom: 5,
     attribution: ATRIBUCION.hiperreal},
-  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 6, maxzoom: 12,
+  // Hasta z14 (≈ 10 m/px, la resolución nativa de Sentinel-2): a z12 el despegue salía blando.
+  'img-hiperreal': {type: 'raster', tiles: [abs('hiperreal/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 6, maxzoom: 14,
     attribution: ATRIBUCION.hiperreal},
   'img-luces': {type: 'raster', tiles: [abs('relieve/luces-noche/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.nocheDramatica},
@@ -574,10 +575,13 @@ const marDegradado = (pasos: (string | number)[], op: number): LayerSpecificatio
  * La transparencia de la plataforma deja ver los bajos reales de la imagen (Bahamas, golfo Pérsico, Mar de China).
  */
 export const RAMPA_MAR_HIPERREAL: [number, string][] = [
-  [-11000, 'rgba(2,8,26,1)'], [-7000, 'rgba(3,13,38,1)'], [-5000, 'rgba(5,22,56,1)'], [-3500, 'rgba(7,32,72,1)'],
-  [-2200, 'rgba(10,44,90,1)'], [-1200, 'rgba(14,60,108,1)'], [-500, 'rgba(19,79,126,0.98)'], [-200, 'rgba(24,98,140,0.92)'],
-  [-100, 'rgba(30,114,148,0.84)'], [-50, 'rgba(38,128,152,0.74)'], [-25, 'rgba(52,143,156,0.64)'], [-10, 'rgba(78,163,163,0.56)'],
-  [-3, 'rgba(112,184,172,0.5)'], [-1, 'rgba(130,194,178,0.45)'], [0, 'rgba(130,194,178,0)'], [9000, 'rgba(130,194,178,0)'],
+  // Sólo el mar abierto lleva color sintético: en la plataforma (0 a −200 m) manda la propia foto de EOX, que ya trae la
+  // turbidez real (el golfo de Urabá es pardo verdoso, no turquesa); el color de GEBCO entra con la profundidad, sin
+  // escalones. Antes la rampa pintaba turquesa claro hasta la orilla y su borde de celdas de ~450 m dentaba la costa
+  // (referente EOX lado a lado, 10-11). Tonos del mar profundo de las fotos de EOX/Sentinel-2.
+  [-11000, 'rgba(6,14,32,1)'], [-7000, 'rgba(7,17,38,1)'], [-5000, 'rgba(9,22,46,1)'], [-3500, 'rgba(11,27,54,1)'],
+  [-2200, 'rgba(13,33,62,0.95)'], [-1200, 'rgba(15,38,68,0.8)'], [-600, 'rgba(17,42,72,0.55)'], [-250, 'rgba(18,45,74,0.2)'],
+  [-120, 'rgba(18,45,74,0)'], [9000, 'rgba(18,45,74,0)'],
 ];
 
 /**
@@ -590,7 +594,9 @@ export const RAMPA_MAR_HIPERREAL: [number, string][] = [
 // foto de EOX ya dibuja el agua real: velo, color y relieve del fondo se funden a 0 entre z 10 y 11,5.
 const VELO_MAR_ZOOM = ['interpolate', ['linear'], ['zoom'], 10, 1, 11.5, 0] as unknown as ExpressionSpecification;
 export const capasMarHiperreal = (): LayerSpecification[] => [
-  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': VELO_MAR_ZOOM}},
+  // Velo liso de antes: apagado (la costa la da la foto; sin batimetría, el servidor la baja de AWS). Se deja la capa
+  // porque otras piezas se ordenan respecto a ella.
+  {id: 'mar-encima', type: 'fill', source: 'ne-oceano', layout: {visibility: 'none'}, paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': VELO_MAR_ZOOM}},
   {id: 'mar-profundidad', type: 'color-relief', source: FUENTE_GEBCO, paint: {
     'color-relief-color': ['interpolate', ['linear'], ['elevation'],
       ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
@@ -598,7 +604,7 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
   // Relieve del fondo: cañones, dorsales y montes submarinos. La tierra de la tesela es plana (+2 m): no se sombrea.
   {id: 'mar-relieve', type: 'hillshade', source: FUENTE_GEBCO, paint: {
     'hillshade-method': 'combined',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.35, 10, 0.35, 11.5, 0] as unknown as ExpressionSpecification,
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.45, 7, 0.3, 9, 0.15, 10.5, 0] as unknown as ExpressionSpecification,
     'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
     'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
     'hillshade-accent-color': 'rgba(0,6,20,0.2)',
@@ -623,7 +629,7 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
  */
 const capasHiperreal = (): LayerSpecification[] => {
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.58, 'raster-brightness-min': 0.11, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
+  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
@@ -1427,9 +1433,15 @@ export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.mi
 
 /** Estilos sobre los que se superpone el plano de ciudad ('calles' ya es OSM; el satélite lleva su foto). */
 export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'satelite';
-/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite) y las luces de noche. */
+/**
+ * Estilos cuya base es una foto de satélite real (Hiperreal: EOX Sentinel-2): a escala urbana la ciudad ya está en la
+ * imagen. Nada de rellenos planos encima (mancha urbana, suelo y agua del plano de OSM): eran las «bachas» lisas que
+ * tapaban la foto en el despegue de Necoclí (10-11). scripts/prueba-hiperreal-bachas.mjs lo vigila.
+ */
+export const ESTILOS_FOTO: EstiloId[] = ['hiperreal'];
+/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto) y las luces de noche. */
 export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
-  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces';
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_FOTO.includes(id);
 /** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
 export const ZOOM_URBANO = 9;
 /** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
@@ -1483,7 +1495,9 @@ export const sueloCiudad = (tierra: string) => {
 };
 
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
-  tierra: sueloCiudad(c.tierra),
+  // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
+  tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
+  foto: ESTILOS_FOTO.includes(id),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',

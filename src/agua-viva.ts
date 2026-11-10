@@ -124,7 +124,10 @@ void main() {
   float cubre = mix(0.55, 1.0, smoothstep(20.0, 200.0, prof));
   vec3 suma = colSol * esp + cielo * F * 0.55 * cubre + vec3(0.93, 0.96, 0.97) * espuma;
   float a = clamp(sombra * cubre + F * 0.45 * cubre + espuma, 0.0, 1.0);
-  fragColor = vec4(suma, a) * mar * u_opacidad;
+  // Sólo mar abierto y sólo de cerca: sobre la plataforma manda la foto, y a escala de región las olas (invisibles desde
+  // cientos de km) dibujaban vetas blancas en diagonal (referente EOX, 10-11).
+  float abierto = smoothstep(120.0, 600.0, prof) * smoothstep(8.5, 10.0, u_zoom);
+  fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
 }`;
 
 /** Normal map tileable de 256² a partir de una suma de ondas con vectores enteros (se repite sin costuras). Determinista. */

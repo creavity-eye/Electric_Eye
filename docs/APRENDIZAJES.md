@@ -671,3 +671,12 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   («Abrir» se desactiva y la vista pasa al editor) pero Playwright agotaba la espera; el clic forzado caía sobre un botón
   oculto/desactivado y la prueba fallaba con el proyecto ya abierto. Regla: antes de repetir un clic, mirar si el primero
   hizo efecto (botón desactivado o ya no visible); las comprobaciones de después siguen siendo las que deciden.
+
+## Capas automáticas que tapan la foto del Hiperreal (Necoclí → ISS, 10-11)
+- El plano de ciudad automático (OSM) pintaba a z ≥ 10,4 un fondo de tierra opaco (el verde del Hiperreal pasado a gris
+  por `sueloCiudad`) y el agua de OSM en azul liso: el ascenso del Starship salía como un mapa vectorial beige y azul, sin
+  foto. Además, sin GEBCO local (7,5 GB, casi nunca en el PC del usuario) el mar era un velo liso, y la viñeta con
+  smoothstep dibujaba un anillo de Mach alrededor del centro. Regla: cualquier capa que se añada «para todos los estilos»
+  debe preguntar si el estilo es de foto (`ESTILOS_FOTO`) y no poner rellenos planos encima; toda fuente de datos del
+  estilo tiene reserva en línea (o aviso claro), nunca un color liso en silencio; las curvas de viñeta, C2 (smootherstep).
+  Prueba: `scripts/prueba-hiperreal-bachas.mjs` (zonas lisas a toda escala).

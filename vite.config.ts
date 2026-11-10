@@ -2,7 +2,8 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import type {IncomingMessage, ServerResponse} from 'node:http';
 import {join, normalize} from 'node:path';
 import {defineConfig} from 'vite';
-import {coordenadas, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
+import {teselaGebco} from './servidor/gebco-teselas.mjs';
+import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 
 // Identificador de cada compilación: va dentro del editor y en dist/version.json. Si el servidor tiene una
 // compilación más nueva que la pestaña abierta, el editor se recarga solo (ver src/version.ts).
@@ -24,21 +25,22 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
 
 // Batimetría GEBCO del estilo hiperreal (datos-grandes/gebco, fuera de git; scripts/preparar-gebco.py). Sin tesela: 204.
 const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
-  const base = join(process.env.EE_DATOS_GRANDES || join(__dirname, 'datos-grandes'), 'gebco');
-  let f = '';
-  try {
-    f = normalize(join(base, decodeURIComponent((req.url ?? '').split('?')[0])));
-  } catch { /* dirección mal codificada */ }
-  if (!f.startsWith(base) || !existsSync(f) || !statSync(f).isFile()) {
-    res.statusCode = 204;
-    return res.end();
-  }
-  res.setHeader('Content-Type', 'image/png');
-  createReadStream(f).on('error', () => res.destroy()).pipe(res);
+  // GEBCO local o, si falta, la batimetría de AWS bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
+  const m = /^\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec((req.url ?? '').split('?')[0]);
+  void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+    if (!b) { res.statusCode = 204; res.end(); return; }
+    res.setHeader('Content-Type', 'image/png');
+    res.end(b);
+  });
 };
 
 // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio y descarga bajo demanda.
 const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
+  if ((req.url ?? '').split('?')[0] === '/estado') {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(estadoHiperreal()));
+    return;
+  }
   const c = coordenadas((req.url ?? '').split('?')[0]);
   void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {
     // Sin tesela: 404 (MapLibre escala la del nivel de arriba; una transparente dejaba un hueco).

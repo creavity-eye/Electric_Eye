@@ -60,6 +60,12 @@ export type ParamsCiudad = {
   letra: {recta: string[]; media: string[]; cursiva: string[]; serifa: string[]};
   /** Escala de los rótulos (escalaPuntos: 1 en 16:9, menos en vertical). */
   esc?: number;
+  /**
+   * Estilo de foto (Hiperreal): la imagen de satélite ya trae suelo, agua, parques, calles y tejados. El plano no pinta
+   * nada opaco encima (su fondo de tierra tapaba la foto con un gris-beige plano y el agua de OSM con un azul liso: el
+   * despegue de Necoclí salía como un mapa vectorial, 10-11); solo pone los nombres de barrios, calles y ríos.
+   */
+  foto?: boolean;
 };
 
 /**
@@ -387,6 +393,7 @@ const relevar3d = (capas: LayerSpecification[]) => {
  */
 export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const idx = (id: string) => capas.findIndex((l) => l.id === id);
+  if (p.foto) return integrarRotulos(capas, p);
   for (const l of capas) {
     const prop = BASE_QUE_SE_VA[l.id];
     if (!prop) continue;
@@ -415,6 +422,10 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   const iFoco = idx('mm-foco');
   const iTrazo = i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length;
   capas.splice(iTrazo, 0, ...capasCiudadTrazado(p));
+  return integrarRotulos(capas, p);
+};
+const integrarRotulos = (capas: LayerSpecification[], p: ParamsCiudad) => {
+  const idx = (id: string) => capas.findIndex((l) => l.id === id);
   // Rótulos: tras la última anotación (pines), antes de los rótulos del atlas.
   // Y siempre debajo de los nombres de ciudad del mapa base: fuera del atlas iban antes que los pines y los barrios de OSM
   // les ganaban el sitio (Medellín a z12 sin su nombre, 09-11). La ciudad se nombra; sus barrios, alrededor.
