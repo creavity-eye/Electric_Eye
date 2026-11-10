@@ -1,0 +1,177 @@
+{
+  "id": "20261110-203139-necocli-iss",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-10T21:38:12Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 5,
+          "archivo": "navegador-t0005.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7561,
+            "contraste": 0.3288,
+            "rb": 1.0599,
+            "sat": 0.1241,
+            "sombra": 0.0079,
+            "quemado": 0.0001,
+            "rb_luces": 1.1738,
+            "rb_sombras": 1.147,
+            "dof": 1.7816
+          }
+        },
+        {
+          "t": 12,
+          "archivo": "navegador-t0012.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7357,
+            "contraste": 0.3905,
+            "rb": 0.9932,
+            "sat": 0.1478,
+            "sombra": 0.0124,
+            "quemado": 0.001,
+            "rb_luces": 1.1329,
+            "rb_sombras": 1.1443,
+            "dof": 0.6979
+          }
+        },
+        {
+          "t": 31,
+          "archivo": "navegador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7435,
+            "contraste": 0.3496,
+            "rb": 1.0202,
+            "sat": 0.1621,
+            "sombra": 0.0178,
+            "quemado": 0.0024,
+            "rb_luces": 1.1666,
+            "rb_sombras": 0.9562,
+            "dof": 1.8612
+          }
+        },
+        {
+          "t": 61,
+          "archivo": "navegador-t0061.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.1686,
+            "contraste": 0.5882,
+            "rb": 0.639,
+            "sat": 0.3606,
+            "sombra": 0.6119,
+            "quemado": 0.0019,
+            "rb_luces": 0.9887,
+            "rb_sombras": 1.0,
+            "dof": 3.3393
+          }
+        }
+      ],
+      "commit": "2dd4fe37c225b2f2620d5edacf387f0bd2918d15",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 82.1,
+      "s_por_fotograma": 20.52
+    },
+    {
+      "tipo": "blender",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 5,
+          "archivo": "blender-borrador-t0005.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.5991,
+            "contraste": 0.5325,
+            "rb": 1.2586,
+            "sat": 0.2555,
+            "sombra": 0.001,
+            "quemado": 0.0033,
+            "rb_luces": 1.1656,
+            "rb_sombras": 1.279,
+            "dof": 1.9369
+          }
+        },
+        {
+          "t": 12,
+          "archivo": "blender-borrador-t0012.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.4488,
+            "contraste": 0.3747,
+            "rb": 1.3638,
+            "sat": 0.3142,
+            "sombra": 0.0003,
+            "quemado": 0.0002,
+            "rb_luces": 1.5125,
+            "rb_sombras": 1.0525,
+            "dof": 2.6304
+          }
+        },
+        {
+          "t": 31,
+          "archivo": "blender-borrador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6743,
+            "contraste": 0.4583,
+            "rb": 1.2015,
+            "sat": 0.1884,
+            "sombra": 0.0022,
+            "quemado": 0.002,
+            "rb_luces": 1.1804,
+            "rb_sombras": 1.3205,
+            "dof": 0.9066
+          }
+        },
+        {
+          "t": 61,
+          "archivo": "blender-borrador-t0061.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.5119,
+            "contraste": 0.7718,
+            "rb": 1.1359,
+            "sat": 0.3983,
+            "sombra": 0.2802,
+            "quemado": 0.0,
+            "rb_luces": 1.1478,
+            "rb_sombras": 0.5369,
+            "dof": 0.5171
+          }
+        }
+      ],
+      "perfil": "borrador",
+      "commit": "aaa43c484b2a958ccfeb8d12edb25a892820b596",
+      "vram_pico_mb": 2369,
+      "s_total": 74.2,
+      "s_por_fotograma": 18.55
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T21:45:04Z",
+  "mb": 1.82
+}
