@@ -26,16 +26,21 @@ try {
   await pag.goto(`http://127.0.0.1:${puerto}/render.html`, {waitUntil: 'load', timeout: 300000});
   await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 300000});
   if (process.env.ANTES) await pag.evaluate(() => { window.eeSinAcabado = true; });
+  // SINLENTE=1: sin la lente de cine (src/lente-cine.ts), para la comparación antes/después (docs/img/salto-visual/).
+  if (process.env.SINLENTE) await pag.evaluate(() => { window.eeSinLente = true; });
   let i = 0;
   for (const c of casos) {
     const e = {id: 'det', nombre: 'Detalle', desde: 2, hasta: 9, fundido: 0, en: [35.0, 31.8], ...c.elemento};
-    const p = {...base, ancho: ancho, alto: Math.round((ancho * 9) / 16), elementos: [...base.elementos, e]};
+    const p = {...base, ancho: ancho, alto: process.env.VERTICAL ? Math.round((ancho * 16) / 9) : Math.round((ancho * 9) / 16), elementos: [...base.elementos, e]};
+    await pag.evaluate((x) => { window.eeLenteSin = x; }, c.sin ?? []);
     const t0 = Date.now();
     const url = await pag.evaluate(([p, a, t]) => window.eeFoto(p, a, t), [p, ancho, c.t]);
     const f = `${salida}-${i++}.png`;
     mkdirSync(dirname(f), {recursive: true});
     writeFileSync(f, Buffer.from(url.split(',')[1], 'base64'));
     if (process.env.DEPURAR) { const u2 = await pag.evaluate(() => window.eeLienzoDetalle?.toDataURL('image/png')); if (u2) writeFileSync(`${salida}-crudo.png`, Buffer.from(u2.split(',')[1], 'base64')); }
+    const lente = await pag.evaluate(() => window.eeLenteCine ?? null);
+    if (lente) console.log(`  lente: ${JSON.stringify(lente)}`);
     console.log(`✓ ${f} (${c.elemento.modo ?? 'heroe'} ${c.elemento.pieza ?? ''} t=${c.t}) ${Math.round((Date.now() - t0) / 1000)} s`);
   }
 } finally {

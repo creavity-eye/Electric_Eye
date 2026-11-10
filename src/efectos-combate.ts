@@ -179,6 +179,10 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
     }
     // Columna de humo: puffs que nacen en el hueco cada ~0,4 s, suben frenándose y se tuercen con el viento (más arriba, más
     // viento). Cada puff es una función de su índice y del tiempo; nacen menos densos al apagarse el fuego.
+    // El incendio ilumina la base de su columna de humo y el polvo cercano (naranja por debajo, más de noche).
+    const luzLlama = fuego * parp * (noche ? 4.5 : 2.2) + (s < 0.4 ? 6 * (1 - s / 0.4) : 0);
+    humo.fuego(V3(0, 0, alto), R * 2.2, luzLlama);
+    polvo.fuego(V3(0, 0, alto), R * 2.5, luzLlama * 0.6);
     humo.fijar((i, q) => {
       const nace = 0.25 + (i + 0.4 * azar(i, 1)) * (HUMO_EMISION / HUMO_N);
       const e = s - nace;

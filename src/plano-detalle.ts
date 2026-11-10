@@ -13,6 +13,8 @@
 // Se pinta en un WebGL propio, fuera del mapa, y se compone sobre él en la capa 2D (src/overlay.ts): la vista previa y el
 // render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
 import * as THREE from 'three';
+import {crearLenteCine, type LenteCine, PERFILES_LENTE} from './lente-cine';
+import {acabadoLenteMapa} from './lente-mapa';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {toCreasedNormals} from './fusion3d';
 import {crearPiezaDetalle} from './modelos3d';
@@ -892,6 +894,7 @@ let renderer: THREE.WebGLRenderer | null = null;
 let lienzo: HTMLCanvasElement | null = null;
 let entorno: THREE.Texture | null = null;
 const escenas = new Map<string, Escena>();
+const lentes = new WeakMap<THREE.Scene, LenteCine>();
 
 const texturaBrillo = (() => {
   let t: THREE.CanvasTexture | null = null;
@@ -1090,6 +1093,25 @@ const construir = (e: ElemDetalle): Escena | null => {
     contra.intensity = 0.25;
   }
   escena.add(luz, luz.target, cieloLuz, contra);
+  // Sol que proyecta sombras (lente de cine, src/lente-cine.ts): mapa de 2048 px ajustado a la pieza (largo 1), filtrado
+  // PCF con radio para la penumbra; la pieza se sombrea a sí misma (alas sobre fuselaje, torre sobre casco).
+  if (e.modo !== 'ir' && e.modo !== 'rayosx') {
+    luz.castShadow = true;
+    luz.shadow.mapSize.set(2048, 2048);
+    const sc = luz.shadow.camera as THREE.OrthographicCamera;
+    sc.left = sc.bottom = -1.6;
+    sc.right = sc.top = 1.6;
+    sc.near = 0.5;
+    sc.far = 30;
+    luz.shadow.bias = -0.0004;
+    luz.shadow.normalBias = 0.01;
+    luz.shadow.radius = 4;
+    luz.shadow.blurSamples = 12;
+    pieza.traverse((o) => {
+      const mm = o as THREE.Mesh;
+      if (mm.isMesh) mm.castShadow = mm.receiveShadow = true;
+    });
+  }
   // Rayos X: estudio oscuro con rejilla en el suelo (f_0313, f_0373): el fuselaje fantasma se lee sobre fondo oscuro.
   const estudio = e.modo === 'rayosx';
   const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), estudio ? fondoEstudio() : cielo(sol, e.cielo));
@@ -1147,6 +1169,16 @@ const construir = (e: ElemDetalle): Escena | null => {
       somb.rotation.x = -Math.PI / 2;
       somb.position.y = s.position.y + 0.002;
       escena.add(somb);
+    }
+    // Sombra proyectada por el sol bajo (larga, de penumbra suave) sobre el suelo: capa que solo oscurece donde cae la
+    // sombra de la pieza; el suelo pintado conserva su sombreador. La de contacto (arriba) sigue debajo.
+    if (!aereo && e.modo !== 'ir') {
+      const recibe = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({opacity: 0.62, color: '#1A2233'}));
+      recibe.rotation.x = -Math.PI / 2;
+      recibe.position.y = s.position.y + 0.003;
+      recibe.receiveShadow = true;
+      recibe.userData.sombraSol = true;
+      escena.add(recibe);
     }
   }
   // Holograma, rayos X e IR: geometría horneada con las coordenadas normalizadas de cada vértice.
@@ -1325,6 +1357,11 @@ const escenaDe = (e: ElemDetalle) => {
     // Pocas escenas en memoria: cada una lleva su pieza completa.
     if (escenas.size > 4) {
       const [vieja] = escenas.keys();
+      const sv = escenas.get(vieja);
+      if (sv) {
+        lentes.get(sv.escena)?.liberar(); // los objetivos de render de la lente (HDR, AO, bloom) no los suelta el GC
+        lentes.delete(sv.escena);
+      }
       escenas.delete(vieja);
     }
   }
@@ -1385,6 +1422,8 @@ const asegurarRenderer = (w: number, h: number) => {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
   }
   if (lienzo!.width !== w || lienzo!.height !== h) renderer.setSize(w, h, false);
   if (!entorno) {
@@ -1719,7 +1758,21 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       (s.aro.material as THREE.SpriteMaterial).opacity = enc;
     }
   }
-  r.render(s.escena, s.camara);
+  // Lente de cine (src/lente-cine.ts): AO, bloom físico, DOF al sujeto, etalonaje, viñeta, aberración y grano. ?sinLente
+  // (o window.eeSinLente) la apaga para la comparación antes/después (docs/img/salto-visual/).
+  // La lente 3D (bloom HDR + DOF) va por opción mientras no se valide con GPU real: en SwiftShader cambiaba el encuadre y
+  // apagaba el halo del sol (revisión 10-11, docs/img/salto-visual/). Se activa con opciones.lenteCine3d o window.eeLenteCine3d.
+  const lente3d = p.opciones?.lenteCine3d === true || Boolean((globalThis as unknown as {eeLenteCine3d?: boolean}).eeLenteCine3d);
+  if ((globalThis as unknown as {eeSinLente?: boolean}).eeSinLente || p.estilo === 'videojuego' || !lente3d) r.render(s.escena, s.camara);
+  else {
+    const perfil = e.modo === 'ir' ? PERFILES_LENTE.termico : e.modo === 'rayosx' || e.modo === 'holograma' ? PERFILES_LENTE.estudio
+      : s.aereo ? PERFILES_LENTE.tierra : PERFILES_LENTE.detalle;
+    let lente = lentes.get(s.escena);
+    if (!lente) lentes.set(s.escena, (lente = crearLenteCine(r, s.escena, s.camara, perfil)));
+    lente.fijarPerfil(perfil);
+    lente.pintar(t, s.camara.position.length());
+    (window as unknown as {eeLenteCine?: Record<string, number | boolean>}).eeLenteCine = lente.estado();
+  }
   (window as unknown as {eeLienzoDetalle?: HTMLCanvasElement}).eeLienzoDetalle = lienzo!;
   // Composición: la imagen 3D entra con la bajada (oculta tras el velo de nubes), y vuelve al mapa igual.
   const op = suave((bajada - 0.32) / 0.3);
@@ -1739,6 +1792,12 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     }
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
+    // Lente de cine 2D sobre el plano 3D (viñeta y grano de película; nada en térmico ni en el registro infografía).
+    if (!(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente && p.estilo !== 'videojuego' && e.modo === 'heroe') {
+      ctx.globalAlpha = op;
+      acabadoLenteMapa(ctx, w, h, {vineta: 0.2, grano: 0.012}, Math.round(t * (p.fps ?? 30)));
+      ctx.globalAlpha = 1;
+    }
   }
   // Estilo videojuego (H fase 2): bloom de juego en el héroe (sol, cielo y reflejos) y en el holograma (parte encendida,
   // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
