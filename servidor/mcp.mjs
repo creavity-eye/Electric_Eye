@@ -646,7 +646,10 @@ const completarSinLectura = async (e, ctx) => {
     case 'texto':
       return {...base, tipo: 'texto', nombre: e.nombre ?? 'Texto', en: coords(e), texto: e.texto ?? '', tamano: e.tamano ?? 26,
         color: e.color ?? '#3E362F', mayusculas: e.mayusculas ?? true, cursiva: e.cursiva ?? false, espaciado: e.espaciado ?? 0.2,
-        fundido: e.fundido ?? 0.4, ...(['rotulo', 'cartela', 'subtitulo', 'aviso'].includes(e.lectura) ? {lectura: e.lectura} : {})};
+        fundido: e.fundido ?? 0.4, ...(['rotulo', 'cartela', 'subtitulo', 'aviso'].includes(e.lectura) ? {lectura: e.lectura} : {}),
+        // Rótulo con línea guía en codo (regla 9): apunta a `en` o a la pieza `ancla` (id) y nunca la tapa.
+        ...(e.guia === 'codo' ? {guia: 'codo', ...(e.ancla ? {ancla: String(e.ancla)} : {}),
+          ...(Number(e.radioObjeto) > 0 ? {radioObjeto: Number(e.radioObjeto)} : {})} : {})};
     case 'zona':
       return {...base, tipo: 'zona', nombre: e.nombre ?? 'Zona', en: coords(e), radioKm: e.radioKm ?? 150,
         color: color(e.color, e.estilo === 'radar' ? '#3FD06A' : BANDOS.bloque), discontinua: e.discontinua ?? false,
@@ -670,7 +673,9 @@ const completarSinLectura = async (e, ctx) => {
       return {...base, tipo: 'cifra', nombre: e.nombre ?? e.etiqueta ?? 'Cifra', valor: Number(e.valor), prefijo: e.prefijo ?? '',
         sufijo: e.sufijo ?? '', etiqueta: e.etiqueta ?? '', decimales: e.decimales ?? 0,
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
-        color: color(e.color, BANDOS.bloque), fundido: e.fundido ?? 0.4}; // sin «hasta», su lectura de cartela (conLectura)
+        color: color(e.color, BANDOS.bloque), fundido: e.fundido ?? 0.4, // sin «hasta», su lectura de cartela (conLectura)
+        // Doble unidad automática según idioma (km/h · mph, km · mi, m · ft, t · lb): valor en la unidad métrica.
+        ...(UNIDADES_DOBLES.includes(e.unidad) ? {unidad: e.unidad, ...(Number.isFinite(Number(e.valorOtro)) && e.valorOtro != null ? {valorOtro: Number(e.valorOtro)} : {})} : {}), ...(e.fuente ? {fuente: String(e.fuente)} : {})};
     case 'trafico': {
       const modeloTrafico = (x, c) => {
         if (!x.modelo || x.modelo === 'mixto') return {modelo: 'mixto'};
@@ -696,7 +701,9 @@ const completarSinLectura = async (e, ctx) => {
       // Sin «hasta», dura lo que tarda en leerse (conLectura).
       return {...base, tipo: 'titulo', nombre: e.nombre ?? 'Título', texto: e.texto ?? '', subtitulo: e.subtitulo ?? '',
         posicion: e.posicion ?? 'arriba', fundido: e.fundido ?? 0.4,
-        ...(['titulo', 'subtitulo', 'aviso', 'cta'].includes(e.lectura) ? {lectura: e.lectura} : {})};
+        ...(['titulo', 'subtitulo', 'aviso', 'cta', 'paso'].includes(e.lectura) ? {lectura: e.lectura} : {}),
+        // Título de paso (directives/estilo-cine-realista.md, regla 10): «PASO n · texto»; numeración automática.
+        ...(e.lectura === 'paso' ? {etapa: e.etapa === 'fase' ? 'fase' : 'paso', ...(Number(e.numero) > 0 ? {numero: Math.round(Number(e.numero))} : {})} : {})};
     case 'recorte':
       return {...base, tipo: 'recorte', nombre: e.nombre ?? e.pie ?? 'Recorte', imagen: await imagenComoDataUrl(e), pie: e.pie ?? '',
         marco: ['crt', 'papel', 'limpio'].includes(e.marco) ? e.marco : 'crt',
@@ -983,10 +990,18 @@ export const vidaDe = (e) => {
   return {vida: Math.max(0, Math.min(1, v > 1 ? v / 100 : v))};
 };
 
+/** Unidades métricas con doble unidad automática (las mismas que UNIDADES de src/cine-graficos.ts; la prueba lo vigila). */
+export const UNIDADES_DOBLES = ['km/h', 'km/s', 'm/s', 'km', 'm', 't', 'kg', 'km²'];
+
 const elemento = z.object({
   tipo: z.enum(['pais', 'territorio', 'frente', 'ficha', 'hilera', 'lider', 'emblema', 'pin', 'ruta', 'texto', 'zona', 'titulo', 'columna',
     'recorte', 'grafico', 'foco', 'trafico', 'situacion', 'cifra', 'apagon', 'capa', 'leyenda', 'ataque', 'lanzamiento', 'modelo', 'detalle', 'personaje']),
 }).passthrough().describe('Elemento. Campos según tipo (ver guia_de_direccion). Lugares por nombre ("lugar") o [lon, lat] ("en"). ' +
+  'Gráficos de cine (referente AiTelly): titulo con lectura "paso" = título de paso «PASO n / STEP n» encima de texto ' +
+  '(etapa paso|fase, numeración automática por orden; texto con traducciones es/en); texto con guia "codo" = rótulo con ' +
+  'línea guía en codo y punto sobre el objeto (en, o ancla: id de la pieza/pin/columna; sigue a la cámara y nunca tapa el ' +
+  'objeto); cifra con unidad (km/h, km/s, m/s, km, m, t, kg, km²; valor en esa unidad) = doble unidad según idioma ' +
+  '(«27 000 km/h · ≈ 16 800 mph»), con fuente (o el sello de dato_con_fuente). ' +
   'Unidades (modelo/ficha unidad y ruta con movil): vida 0–1 (barra de vida del estilo videojuego; por defecto 1). ' +
   'detalle (plano de detalle: la cámara baja del mapa a una pieza 3D que llena el cuadro y vuelve; estilo AI Telly): pieza (clave ' +
   'del catálogo: f-15, f-16, m1-abrams, tomahawk, starship…), modo heroe (en vuelo sobre un mar de nubes con sol bajo y halo; en ' +
@@ -3185,7 +3200,7 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
       if (!e.conclusion) fallos.push(`${n}: gráfico sin "conclusion" (el titular debe decir qué concluir, p. ej. «La luz de Colombia es 70 % agua»).`);
       if (!e.fuente) fallos.push(`${n}: gráfico sin "fuente".`);
     }
-    if (e.tipo === 'cifra' && !e.sufijo && !e.etiqueta) fallos.push(`${n}: cifra sin unidad ni etiqueta.`);
+    if (e.tipo === 'cifra' && !e.sufijo && !e.unidad && !e.etiqueta) fallos.push(`${n}: cifra sin unidad ni etiqueta.`);
     if (e.tipo === 'ataque') {
       // Un ataque se cuenta en su segundo: si el vuelo se sale de la pieza no se ve llegar.
       const fin = (e.desde ?? 0) + (e.duracion ?? 0) + (e.modo === 'lanzamiento' ? 0 : 1);

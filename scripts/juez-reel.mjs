@@ -6,18 +6,23 @@
 //   BASE=http://127.0.0.1:5841 node scripts/juez-reel.mjs [--paso=0.2] [--salida=.tmp/juez] [frente-ucrania …]
 // Escribe <salida>/<id>.json y un resumen por consola. Umbrales: un rótulo debe verse >= 90 % de su tiempo útil
 // (su vida recortada a los cortes, como la pinta src/capas.ts, menos los fundidos) y quedar a <= 120 px de su punto de
-// media (§5.4: más de 40 px, con línea guía).
+// media (§5.4: más de 40 px, con línea guía). Ritmo: avisa de cada plano con más de --ritmo-max s (9) sin evento y de una
+// mediana de plano fuera de --ritmo-mediana (3-5 s) (servidor/ritmo-planos.mjs).
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import {planosDe} from '../servidor/reencuadre.mjs';
+import {eventosDe, medirRitmo, RITMO} from '../servidor/ritmo-planos.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.BASE ?? 'http://127.0.0.1:5174').replace(/\/$/, '');
 const args = process.argv.slice(2);
 const opcion = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const paso = Number(opcion('paso', '0.2'));
+// Ritmo (directives/estilo-cine-realista.md, regla 11): --ritmo-max=9 (s sin evento en un plano) y --ritmo-mediana=3-5.
+const ritmoMax = Number(opcion('ritmo-max', String(RITMO.maxSinEvento)));
+const ritmoMediana = opcion('ritmo-mediana', RITMO.mediana.join('-')).split('-').map(Number);
 const salida = join(RAIZ, opcion('salida', '.tmp/juez'));
 // --origen=dir: lee los proyectos de dir/escenarios/<id>.9x16.json (p. ej. una copia de antes de corregir).
 const origen = opcion('origen', null);
@@ -144,7 +149,10 @@ for (const e of lista) {
   });
   const fallos = rotulos.filter((r) => r.util_s > 0 && (r.fraccion < 0.9 || (r.desvio_medio ?? 0) > 120));
   malos += fallos.length;
-  writeFileSync(join(salida, `${e.id}.json`), JSON.stringify({id: e.id, paso, maxSimult, planos, rotulos, fallos}, null, 1));
+  const ritmo = medirRitmo(planos, eventosDe(p0), {maxSinEvento: ritmoMax, mediana: ritmoMediana});
+  writeFileSync(join(salida, `${e.id}.json`), JSON.stringify({id: e.id, paso, maxSimult, planos, rotulos, fallos, ritmo}, null, 1));
+  console.log(`${e.id}: ritmo · mediana de plano ${ritmo.mediana} s (objetivo ${ritmoMediana.join('–')} s), ${ritmo.avisos.length} aviso(s)`);
+  for (const a of ritmo.avisos) console.log(`   AVISO ritmo: ${a.es}`);
   console.log(`${e.id}: ${planos.length} planos (${planos.filter((x) => x.ritmo).length} de ritmo), máx. ${maxSimult} textos a la vez, ` +
     `${fallos.length} rótulo(s) con fallo`);
   for (const f of fallos) console.log(`   «${f.texto}» ${f.desde}–${f.hasta}s: visto ${f.visto_s}/${f.util_s}s, desvío medio ${f.desvio_medio} px (máx ${f.desvio_max})`);

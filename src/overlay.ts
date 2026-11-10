@@ -19,6 +19,7 @@ import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, es
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
+import {cabezaPaso, colocarGuia, dobleUnidad, esTituloPaso, formatoNumero, TITULO_PASO, type Caja, type Guia} from './cine-graficos';
 import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -948,9 +949,13 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Títulos
   for (const e of p.elementos) {
     if (e.tipo !== 'titulo' || e.oculto) continue;
-    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
-    if (op > 0) (reel ? pintarTituloReel : pintarTitulo)(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
+    const [iniT, finT] = vidaEnPlanos(e, cortesDe(p.camara));
+    const op = visibilidad(t, iniT, finT, e.fundido);
+    if (op > 0 && esTituloPaso(e)) pintarTituloPaso(ctx, w, h, e, op, t - iniT, p.elementos, pal.acento);
+    else if (op > 0) (reel ? pintarTituloReel : pintarTitulo)(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
+  // Rótulos con línea guía en codo: después de títulos y cifras, para esquivarlos.
+  pintarGuias(ctx, w, h, p, t, opts);
 
   // Leyenda de las capas temáticas (áreas, calor, burbujas, flujos, líneas, puertos): todas las visibles en un panel, en la esquina con
   // menos datos debajo (si el que llama sabe medirlo) y sin moverse después.
@@ -1578,6 +1583,201 @@ const luminanciaMedia = (ctx: CanvasRenderingContext2D, x: number, y: number, w:
   return n ? suma / n : 0;
 };
 
+/**
+ * Título de paso/fase (directives/estilo-cine-realista.md, regla 10; referente us-space-force, «STEP 1 / SURVEILLANCE»):
+ * «PASO n» en condensada negrita (~7 % del alto en 16:9) y el subtítulo en condensada fina (~3,5 %) debajo, centrados
+ * arriba, blancos con sombra suave y sin placa. Entra subiendo con una línea fina que se abre desde el centro; sale
+ * fundiéndose. Numeración automática (cine-graficos.ts, numeroPaso). En 9:16, dentro de la cabecera de la rejilla.
+ */
+const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e: ElemTitulo, op: number, s: number,
+  elementos: Proyecto['elementos'], acento: string) => {
+  const reel = esReel(w, h);
+  const k = w / 1080;
+  const vertical = h > w;
+  // 16:9: 7 % y 3,5 % del alto; 9:16: 96 y 44 px de 1080 (el 7 % de 1920 se salía de la caja segura).
+  const tamC = reel ? 96 * k : vertical ? 0.05 * h : TITULO_PASO.cabeza * h;
+  const tamS = reel ? 48 * k : vertical ? 0.028 * h : TITULO_PASO.sub * h;
+  const cabeza = cabezaPaso(e, elementos, idiomaVideo);
+  const sub = String(e.texto ?? '').toUpperCase();
+  const anchoMax = reel ? (REJILLA.caja.x1 - REJILLA.caja.x0) * k : w * 0.7;
+  const y0 = reel ? REJILLA.cabecera.y0 * k : vertical ? MARGEN_VERTICAL.arriba * Math.min(w, h) / 1080 + 0.02 * h : 0.075 * h;
+  const ent = suaveSalida(s / TITULO_PASO.entra);
+  const lin = suaveSalida((s - 0.1) / TITULO_PASO.linea);
+  const subE = suaveSalida((s - 0.18) / TITULO_PASO.entra);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${Math.round(tamC)}px ${TITULAR}`;
+  ctx.letterSpacing = `${0.02 * tamC}px`;
+  let fC = tamC;
+  while (ctx.measureText(cabeza).width > anchoMax && fC > tamC * 0.6) { fC -= 2 * k; ctx.font = `700 ${Math.round(fC)}px ${TITULAR}`; }
+  const anchoC = ctx.measureText(cabeza).width;
+  ctx.font = `400 ${Math.round(tamS)}px ${TITULAR}`;
+  ctx.letterSpacing = `${0.12 * tamS}px`;
+  let fS = tamS;
+  while (sub && ctx.measureText(sub).width > anchoMax && fS > tamS * 0.6) { fS -= 1 * k; ctx.font = `400 ${Math.round(fS)}px ${TITULAR}`; }
+  const anchoS = sub ? ctx.measureText(sub).width : 0;
+  const altoC = fC * 1.02;
+  const ySub = y0 + altoC + fS * 0.25;
+  const alto = ySub + (sub ? fS * 1.15 : 0) - y0;
+  const ancho = Math.max(anchoC, anchoS);
+  const caja: [number, number, number, number] = [w / 2 - ancho / 2, y0, w / 2 + ancho / 2, y0 + alto];
+  if (op > 0.5) rotulosBajo(w, caja, 'el título de paso', tActual);
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 14 * k;
+  ctx.shadowOffsetY = 3 * k;
+  ctx.fillStyle = '#FFFFFF';
+  // Cabeza: sube 0,4 alto de letra con recorte (aparece «desde la línea»).
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, y0 - 4 * k, w, altoC + 8 * k);
+  ctx.clip();
+  ctx.globalAlpha = op * ent;
+  ctx.font = `700 ${Math.round(fC)}px ${TITULAR}`;
+  ctx.letterSpacing = `${0.02 * fC}px`;
+  ctx.fillText(cabeza, w / 2, y0 + (1 - ent) * altoC * 0.6);
+  ctx.restore();
+  // Línea fina de acento entre cabeza y subtítulo, abriéndose desde el centro.
+  ctx.globalAlpha = op * 0.9;
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = acento;
+  const lw = ancho * 0.9 * lin;
+  ctx.fillRect(w / 2 - lw / 2, y0 + altoC + fS * 0.06, lw, Math.max(1, 2 * k));
+  if (sub) {
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 10 * k;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.globalAlpha = op * subE;
+    ctx.font = `400 ${Math.round(fS)}px ${TITULAR}`;
+    ctx.letterSpacing = `${0.12 * fS}px`;
+    ctx.fillText(sub, w / 2, ySub + (1 - subE) * fS * 0.4);
+  }
+  ctx.restore();
+  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: `${cabeza} · ${sub}`, caja, px: fC / k}, w);
+};
+
+/** Último cuadrante de cada rótulo con guía (no salta de lado al moverse la cámara). */
+const ladoGuia = new Map<string, [number, number]>();
+/** Rótulos con guía del último fotograma (pruebas: scripts/prueba-cine-graficos.mjs). */
+export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja; vehiculos: Caja[]})[] = [];
+
+/**
+ * Rótulos de cine con línea guía en codo (regla 9; referente: «BOUNTY HUNTER»): punto amarillo sobre el objeto, diagonal
+ * a 45° hasta el codo y horizontal bajo el texto en condensada cursiva blanca. Sigue al punto (proyectado en cada
+ * fotograma) y elige el cuadrante libre que no tapa la caja del objeto ni otro texto (cine-graficos.ts, colocarGuia).
+ * La línea se traza en 0,4 s y el texto aparece al acabar; sale con el fundido.
+ */
+const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number, opts: ApoyoOverlay) => {
+  guiasFotograma.length = 0;
+  if (!opts.proyectar) return;
+  const reel = esReel(w, h);
+  const k = w / 1080;
+  const u = Math.min(w, h) / 1080;
+  // Zona segura: 9:16 la franja del mapa de la rejilla; otros verticales, sin las bandas de la app; 16:9, el 90 % del
+  // título (5 % a los lados, 10 % arriba) y sin la banda de fuente y subtítulos de abajo.
+  const zona: Caja = reel ? [REJILLA.caja.x0 * k, REJILLA.mapa.y0 * k, REJILLA.caja.x1 * k, REJILLA.mapa.y1 * k]
+    : h > w ? [MARGEN_VERTICAL.izquierda * u, MARGEN_VERTICAL.arriba * u, w - MARGEN_VERTICAL.derecha * u, h - MARGEN_VERTICAL.abajo * u]
+    : [w * 0.05, h * 0.1, w * 0.95, h * 0.86];
+  const obst: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5 && x.frac)
+    .map((x) => [x.frac![0] * w, x.frac![1] * h, x.frac![2] * w, x.frac![3] * h] as Caja);
+  if (reel) obst.push([REJILLA.botones.x0 * k, REJILLA.botones.y0 * k, w, REJILLA.botones.y1 * k]);
+  // Placas de telemetría de una misión de Starship en vuelo (src/mision-starship.ts): el rótulo no las pisa.
+  const vehiculosCajas = new Set<Caja>();
+  const placas = (globalThis as {eePlacasMision?: Map<object, Caja>}).eePlacasMision;
+  if (placas && p.elementos.some((e) => e.tipo === 'ataque' && !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta))) {
+    for (const c of placas.values()) obst.push([c[0] * w, c[1] * h, c[2] * w, c[3] * h]);
+    // Y la caja viva de cada vehículo en vuelo: si el cohete sube sobre el rótulo, este se recoloca o no se pinta.
+    const veh = (globalThis as {eeVehiculosMision?: Map<object, Caja>}).eeVehiculosMision;
+    for (const c of veh?.values() ?? []) {
+      const b: Caja = [c[0] * w, c[1] * h, c[2] * w, c[3] * h];
+      vehiculosCajas.add(b);
+      obst.push(b);
+    }
+  }
+  for (const c of textosFotograma) obst.push(c.caja.map((v) => v * k) as Caja);
+  const obstVehiculos = obst.filter((c) => vehiculosCajas.has(c));
+  const porId = new Map(p.elementos.map((x) => [x.id, x]));
+  for (const e of p.elementos) {
+    if (e.oculto || e.tipo !== 'texto' || e.guia !== 'codo' || !String(e.texto ?? '').trim()) continue;
+    const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
+    const op = visibilidad(t, ini, fin, e.fundido);
+    if (op <= 0) continue;
+    const anc = e.ancla ? porId.get(e.ancla) as {en?: LonLat; tipo?: string; estilo?: string} | undefined : undefined;
+    const en = anc?.en ?? e.en;
+    const f = opts.proyectar(en);
+    if (!f || !Number.isFinite(f[0]) || !Number.isFinite(f[1]) || f[0] < 0 || f[0] > w || f[1] < 0 || f[1] > h) continue;
+    // Caja del objeto: una pieza 3D se levanta sobre su punto; un lugar es un punto con su marca.
+    const pieza = anc && (anc.estilo === 'modelo' || anc.estilo === 'ficha' || anc.tipo === 'columna' || anc.tipo === 'ataque');
+    const r = (e.radioObjeto ?? (pieza ? 70 : 28)) * u;
+    // Un cohete en la plataforma es una columna alta (≈ 3 radios sobre su base): el rótulo no la cruza.
+    const alto = anc?.tipo === 'ataque' ? 3 : 1.8;
+    let objeto: Caja = pieza ? [f[0] - r, f[1] - alto * r, f[0] + r, f[1] + 0.35 * r] : [f[0] - r, f[1] - r, f[0] + r, f[1] + r];
+    // Un vehículo en vuelo que toca el punto (la pila sobre la plataforma, el propulsor en la torre) es parte del objeto:
+    // la caja crece hasta cubrirlo y el rótulo se coloca fuera de ella (o no se pinta si no cabe).
+    for (const v of obstVehiculos) {
+      if (v[0] < objeto[2] && v[2] > objeto[0] && v[1] < objeto[3] && v[3] > objeto[1]) {
+        objeto = [Math.min(objeto[0], v[0]), Math.min(objeto[1], v[1]), Math.max(objeto[2], v[2]), Math.max(objeto[3], v[3])];
+      }
+    }
+    const texto = e.mayusculas === false ? e.texto : e.texto.toUpperCase();
+    const tam = reel ? LETRA_REEL.rotulo * k : Math.max(30 * u, 0.035 * h);
+    ctx.save();
+    ctx.font = `italic 500 ${Math.round(tam)}px ${TITULAR}`;
+    ctx.letterSpacing = `${0.04 * tam}px`;
+    const ancho = ctx.measureText(texto).width + 8 * u;
+    // Primero un sitio sin rótulos del mapa debajo; si no hay, basta con no tapar el objeto ni otro texto del overlay.
+    const g = colocarGuia(f, objeto, ancho, tam * 1.15, zona, obst, u, {preferido: ladoGuia.get(e.id),
+      libre: opts.rotulosEn ? (c) => !opts.rotulosEn!(c[0] / w, c[1] / h, c[2] / w, c[3] / h) : undefined})
+      ?? colocarGuia(f, objeto, ancho, tam * 1.15, zona, obst, u, {preferido: ladoGuia.get(e.id)});
+    if (!g) { ctx.restore(); continue; }
+    ladoGuia.set(e.id, g.lado);
+    obst.push(g.caja);
+    const s = t - ini;
+    const traza = Math.min(1, Math.max(0, s / 0.4));
+    const opTxt = Math.min(1, Math.max(0, (s - 0.3) / 0.25)) * op;
+    const lin = Math.max(1.5, 2 * u);
+    ctx.globalAlpha = op;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = lin;
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 4 * u;
+    // Diagonal (primer 45 % de la traza) y horizontal (el resto).
+    const d1 = Math.min(1, traza / 0.45), d2 = Math.max(0, (traza - 0.45) / 0.55);
+    ctx.beginPath();
+    ctx.moveTo(g.punto[0], g.punto[1]);
+    ctx.lineTo(g.punto[0] + (g.codo[0] - g.punto[0]) * d1, g.punto[1] + (g.codo[1] - g.punto[1]) * d1);
+    if (d2 > 0) ctx.lineTo(g.codo[0] + (g.fin[0] - g.codo[0]) * d2, g.codo[1]);
+    ctx.stroke();
+    // Punto en el extremo (amarillo, con aro blanco).
+    ctx.fillStyle = '#FFD23F';
+    ctx.beginPath();
+    ctx.arc(g.punto[0], g.punto[1], 5 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, 1.5 * u);
+    ctx.stroke();
+    if (opTxt > 0) {
+      ctx.globalAlpha = opTxt;
+      ctx.textBaseline = 'bottom';
+      ctx.textAlign = 'left';
+      // Halo oscuro: blanco sobre el crema del atlas no se leía (captura del 10-11).
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 6 * u;
+      ctx.strokeStyle = 'rgba(18,16,14,0.78)';
+      ctx.lineWidth = Math.max(2, 3.2 * u);
+      ctx.lineJoin = 'round';
+      ctx.strokeText(texto, g.caja[0] + 4 * u, g.caja[3]);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(texto, g.caja[0] + 4 * u, g.caja[3]);
+    }
+    ctx.restore();
+    if (opTxt > 0.3) anotarTexto({tipo: 'rotulo', texto: e.texto, caja: g.caja, px: tam / k,
+      desvio: +(Math.hypot((g.caja[0] + g.caja[2]) / 2 - f[0], (g.caja[1] + g.caja[3]) / 2 - f[1]) / k).toFixed(1)}, w);
+    guiasFotograma.push({...g, id: e.id, texto: e.texto, objeto, vehiculos: obstVehiculos.map((c) => [...c] as Caja)});
+  }
+};
+(globalThis as {eeGuias?: () => unknown}).eeGuias = () => guiasFotograma.map((x) => ({...x}));
+
+
 const pintarTitulo = (
   ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemTitulo, op: number, papel: boolean, acento: string,
 ) => {
@@ -2169,10 +2369,32 @@ export const globoArriba = (p: Proyecto, w: number, h: number): [number, number,
   const u = Math.min(w, h) / 1080, R = 120 * u, ext = R + 6 * u, cx = g.posicion.endsWith('derecha') ? w - 48 * u - R : 48 * u + R;
   return [cx - ext, h * 0.16, cx + ext, h * 0.16 + 2 * R + 6 * u];
 };
+/** Cifra con doble unidad (src/cine-graficos.ts): la principal según el idioma, en la cifra grande. */
+const textoCifra = (e: ElemCifra, v: number) => {
+  const d = e.unidad ? dobleUnidad(v, e.unidad, idiomaVideo, e.decimales, e.valorOtro != null ? e.valorOtro * v / (e.valor || 1) : undefined) : null;
+  if (d) {
+    const dec = d.principal.unidad === e.unidad ? e.decimales : Number.isInteger(d.principal.valor) ? 0 : 1;
+    return `${e.prefijo && !/\d/.test(e.prefijo) ? e.prefijo : ''}${formatoNumero(d.principal.valor, idiomaVideo, dec)} ${d.principal.unidad}`;
+  }
+  const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
+  return `${e.prefijo}${fmt.format(v)}${e.sufijo}`;
+};
+/** La otra medida de la doble unidad, ya con el valor final («≈ 16 800 MPH»), o null. */
+const segundaCifra = (e: ElemCifra) => {
+  const d = e.unidad ? dobleUnidad(e.valor, e.unidad, idiomaVideo, e.decimales, e.valorOtro) : null;
+  if (!d) return null;
+  const dec = d.secundaria.unidad === e.unidad ? e.decimales : Number.isInteger(d.secundaria.valor) ? 0 : 1;
+  return `≈\u00a0${formatoNumero(d.secundaria.valor, idiomaVideo, dec)}\u00a0${d.secundaria.unidad}`.toUpperCase();
+};
+/** Línea de fuente de la tarjeta: la del elemento o la del sello de dato_con_fuente. */
+const fuenteCifra = (e: ElemCifra) => {
+  const f = e.fuente ?? e.fuenteDato?.fuente;
+  return f ? `${idiomaVideo === 'en' ? 'Source' : 'Fuente'}: ${f}` : '';
+};
+
 const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, globo: [number, number, number, number] | null = null) => {
   const vertical = h > w;
-  const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
-  const textoFinal = `${e.prefijo}${fmt.format(e.valor)}${e.sufijo}`;
+  const textoFinal = textoCifra(e, e.valor);
   const tam = (vertical ? 120 : 104) * u;
   ctx.save();
   ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
@@ -2185,17 +2407,26 @@ const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
   const maxEtq = Math.max(anchoNum, w * (vertical ? 0.6 : 0.36));
   const lineasEtq: string[] = [];
   // Una cifra no se parte entre líneas («50 / 000–250 000» en Gaugamela): los grupos de miles y el «≈» van pegados.
+  // Doble unidad: la otra medida va como primera línea de la etiqueta («≈ 16 800 MPH»).
+  const otra = segundaCifra(e);
   const pegada = (e.etiqueta ?? '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/([≈~<>≥≤+]) (?=\d)/g, '$1\u00a0');
   for (const palabra of pegada.toUpperCase().split(/[ \t\n]+/).filter(Boolean)) {
     const ultima = lineasEtq[lineasEtq.length - 1];
     if (ultima && medir(`${ultima} ${palabra}`) <= maxEtq) lineasEtq[lineasEtq.length - 1] = `${ultima} ${palabra}`;
     else lineasEtq.push(palabra);
   }
+  if (otra) lineasEtq.unshift(otra); // línea propia, nunca pegada a la etiqueta
   const anchoEtq = lineasEtq.length ? Math.max(...lineasEtq.map(medir)) : 0;
   ctx.restore();
   const pad = 30 * u;
-  const W = Math.max(anchoNum, anchoEtq) + pad * 2;
-  const H = tam * 1.05 + (lineasEtq.length ? 46 * u + (lineasEtq.length - 1) * 34 * u : 0) + pad * 1.4;
+  let W = Math.max(anchoNum, anchoEtq) + pad * 2;
+  const fuente = fuenteCifra(e);
+  ctx.save();
+  ctx.font = `500 ${Math.round(18 * u)}px ${SANS}`;
+  const anchoFuente = fuente ? ctx.measureText(fuente).width : 0;
+  ctx.restore();
+  W = Math.max(W, Math.min(anchoFuente + pad * 2, w * 0.42));
+  const H = tam * 1.05 + (lineasEtq.length ? 46 * u + (lineasEtq.length - 1) * 34 * u : 0) + pad * 1.4 + (fuente ? 30 * u : 0);
   const margen = w * 0.06;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   let y = vertical ? h * 0.2 : h * 0.3;
@@ -2206,7 +2437,7 @@ const geometriaCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: 
     if (pisa(xx)) xx = globo[0] > w / 2 ? margen : w - W - margen;
     if (pisa(xx)) { xx = x; y = globo[3] + sep; }
   }
-  return {tam, anchoNum, lineasEtq, pad, W, H, x: xx, y};
+  return {tam, anchoNum, lineasEtq, pad, W, H, x: xx, y, fuente};
 };
 let lienzoMedidas: CanvasRenderingContext2D | null = null;
 /**
@@ -2228,9 +2459,8 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
-  const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
-  const texto = `${e.prefijo}${fmt.format(e.valor * avance)}${e.sufijo}`;
-  const {tam, anchoNum, lineasEtq, pad, W, H, x, y} = geometriaCifra(ctx, w, h, u, e, globo);
+  const texto = textoCifra(e, e.valor * avance);
+  const {tam, anchoNum, lineasEtq, pad, W, H, x, y, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
   ctx.save();
   // Como la leyenda y el título: lo que quede debajo va al informe y los vecinos y ciudades tapados no se pintan.
   if (op >= 0.6) rotulosBajo(w, [x, y, x + W, y + H], 'la cifra', t);
@@ -2249,13 +2479,19 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
   ctx.fillStyle = '#1F1A15';
   ctx.fillText(texto, x + pad + anchoNum, y + pad * 0.7);
-  if (e.etiqueta) {
+  if (lineasEtq.length) {
     ctx.textAlign = 'left';
     ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
     ctx.letterSpacing = `${3 * u}px`;
     ctx.fillStyle = '#4A4337';
     lineasEtq.forEach((l, i) => ctx.fillText(l, x + pad, y + pad * 0.7 + tam * 1.08 + i * 34 * u));
     ctx.letterSpacing = '0px';
+  }
+  if (fuente) {
+    ctx.textAlign = 'left';
+    ctx.font = `500 ${Math.round(18 * u)}px ${SANS}`;
+    ctx.fillStyle = '#6E6556';
+    ctx.fillText(fuente, x + pad, y + H - pad * 0.5 - 20 * u, W - 2 * pad);
   }
   ctx.restore();
 };
