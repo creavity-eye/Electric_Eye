@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "id": "mar-sin-bache-necocli",
+      "creado": "2026-11-10T00:00:00.000Z",
+      "nombre": "De Necoclí a la ISS",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 66,
+      "estilo": "atlas",
+      "opciones": {
+        "relieve": true,
+        "terreno3d": false,
+        "exageracion": 1.4,
+        "globo": false,
+        "etiquetasPaises": true,
+        "soloHistoria": true,
+        "modelos3d": true,
+        "ciudades": true,
+        "rios": false,
+        "provincias": false,
+        "mares": true,
+        "colorearPaises": false,
+        "grano": 0,
+        "vineta": 0.45,
+        "desenfoque": 0.6,
+        "etalonaje": 0,
+        "idioma": "es"
+      },
+      "fuente": "Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético",
+      "esquema": 2,
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            -76.662,
+            8.716
+          ],
+          "zoom": 11.59,
+          "rumbo": 7,
+          "inclinacion": 48,
+          "curva": "lineal",
+          "vuelo": false
+        }
+      ],
+      "elementos": [
+        {
+          "id": "cg-mision",
+          "desde": 0.5,
+          "hasta": null,
+          "oculto": false,
+          "tipo": "ataque",
+          "nombre": "Misión Starship",
+          "modo": "lanzamiento",
+          "origen": [
+            -76.79,
+            8.445
+          ],
+          "destino": [
+            -76.21173,
+            9.66715
+          ],
+          "color": "#DD2736",
+          "duracion": 65.5,
+          "tamano": 1,
+          "fundido": 0.5,
+          "sitio": {
+            "rumbo": 25,
+            "real": null,
+            "hipotetico": true
+          },
+          "fases": [
+            "despegue",
+            "maxq",
+            "separacion",
+            "regreso",
+            "orbita"
+          ],
+          "regreso": "torre",
+          "telemetria": true,
+          "hitos": true,
+          "orbita": {
+            "objetivo": "iss",
+            "duracion": 30,
+            "carga": "Carga desde Necoclí"
+          }
+        },
+        {
+          "id": "cg-titulo",
+          "tipo": "titulo",
+          "nombre": "Título",
+          "texto": "De Necoclí a la ISS",
+          "subtitulo": "Starship · concepto",
+          "traducciones": {
+            "es": {
+              "texto": "De Necoclí a la ISS",
+              "subtitulo": "Starship · concepto"
+            },
+            "en": {
+              "texto": "From Necoclí to the ISS",
+              "subtitulo": "Starship · concept"
+            }
+          },
+          "posicion": "arriba",
+          "lectura": "titulo",
+          "desde": 0.2,
+          "hasta": 4.6,
+          "fundido": 0.4,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-1",
+          "tipo": "titulo",
+          "nombre": "Paso: Despegue",
+          "texto": "Despegue",
+          "traducciones": {
+            "es": {
+              "texto": "Despegue"
+            },
+            "en": {
+              "texto": "Liftoff"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 5.1,
+          "hasta": 8.9,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-guia-plataforma",
+          "tipo": "texto",
+          "nombre": "Guía: Plataforma hipotética",
+          "en": [
+            -76.79,
+            8.445
+          ],
+          "texto": "Plataforma hipotética",
+          "traducciones": {
+            "es": {
+              "texto": "Plataforma hipotética"
+            },
+            "en": {
+              "texto": "Hypothetical pad"
+            }
+          },
+          "guia": "codo",
+          "tamano": 26,
+          "color": "#FFFFFF",
+          "mayusculas": true,
+          "cursiva": true,
+          "espaciado": 0.04,
+          "desde": 5.4,
+          "hasta": 9.3,
+          "fundido": 0.3,
+          "oculto": false,
+          "lectura": "rotulo",
+          "ancla": "cg-mision",
+          "radioObjeto": 60
+        },
+        {
+          "id": "cg-cifra-altura",
+          "tipo": "cifra",
+          "nombre": "Cifra: Altura de Starship",
+          "valor": 121,
+          "unidad": "m",
+          "prefijo": "",
+          "sufijo": "",
+          "etiqueta": "Altura de Starship",
+          "traducciones": {
+            "es": {
+              "etiqueta": "Altura de Starship"
+            },
+            "en": {
+              "etiqueta": "Starship height"
+            }
+          },
+          "decimales": 0,
+          "posicion": "derecha",
+          "crece": 1.2,
+          "color": "#E0A526",
+          "fuente": "SpaceX",
+          "desde": 9.6,
+          "hasta": 13.4,
+          "fundido": 0.4,
+          "oculto": false,
+          "lectura": "cartela"
+        },
+        {
+          "id": "cg-paso-2",
+          "tipo": "titulo",
+          "nombre": "Paso: Separación en caliente",
+          "texto": "Separación en caliente",
+          "traducciones": {
+            "es": {
+              "texto": "Separación en caliente"
+            },
+            "en": {
+              "texto": "Hot staging"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 13.6,
+          "hasta": 17.4,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-3",
+          "tipo": "titulo",
+          "nombre": "Paso: Regreso del propulsor",
+          "texto": "Regreso del propulsor",
+          "traducciones": {
+            "es": {
+              "texto": "Regreso del propulsor"
+            },
+            "en": {
+              "texto": "Booster return"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 17.6,
+          "hasta": 21.5,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-guia-torre",
+          "tipo": "texto",
+          "nombre": "Guía: Captura en la torre",
+          "en": [
+            -76.79,
+            8.445
+          ],
+          "texto": "Captura en la torre",
+          "traducciones": {
+            "es": {
+              "texto": "Captura en la torre"
+            },
+            "en": {
+              "texto": "Tower catch"
+            }
+          },
+          "guia": "codo",
+          "tamano": 26,
+          "color": "#FFFFFF",
+          "mayusculas": true,
+          "cursiva": true,
+          "espaciado": 0.04,
+          "desde": 30.3,
+          "hasta": 32.9,
+          "fundido": 0.3,
+          "oculto": false,
+          "lectura": "rotulo",
+          "ancla": "cg-mision",
+          "radioObjeto": 90
+        },
+        {
+          "id": "cg-paso-4",
+          "tipo": "titulo",
+          "nombre": "Paso: Órbita",
+          "texto": "Órbita",
+          "traducciones": {
+            "es": {
+              "texto": "Órbita"
+            },
+            "en": {
+              "texto": "Orbit"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 34.2,
+          "hasta": 37.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-cifra-orbital",
+          "tipo": "cifra",
+          "nombre": "Cifra: Velocidad orbital de la ISS",
+          "valor": 28000,
+          "unidad": "km/h",
+          "prefijo": "",
+          "sufijo": "",
+          "etiqueta": "Velocidad orbital de la ISS",
+          "traducciones": {
+            "es": {
+              "etiqueta": "Velocidad orbital de la ISS"
+            },
+            "en": {
+              "etiqueta": "ISS orbital speed"
+            }
+          },
+          "decimales": 0,
+          "posicion": "derecha",
+          "crece": 1.2,
+          "color": "#E0A526",
+          "fuente": "NASA",
+          "desde": 38.2,
+          "hasta": 42.4,
+          "fundido": 0.4,
+          "oculto": false,
+          "lectura": "cartela",
+          "valorOtro": 17500
+        },
+        {
+          "id": "cg-paso-5",
+          "tipo": "titulo",
+          "nombre": "Paso: Aproximación",
+          "texto": "Aproximación",
+          "traducciones": {
+            "es": {
+              "texto": "Aproximación"
+            },
+            "en": {
+              "texto": "Approach"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 47,
+          "hasta": 50.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-6",
+          "tipo": "titulo",
+          "nombre": "Paso: Acoplamiento",
+          "texto": "Acoplamiento",
+          "traducciones": {
+            "es": {
+              "texto": "Acoplamiento"
+            },
+            "en": {
+              "texto": "Docking"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 55,
+          "hasta": 58.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-cierre",
+          "tipo": "titulo",
+          "nombre": "Cierre",
+          "texto": "Carga entregada",
+          "traducciones": {
+            "es": {
+              "texto": "Carga entregada"
+            },
+            "en": {
+              "texto": "Cargo delivered"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "cta",
+          "desde": 61.5,
+          "hasta": 65.8,
+          "fundido": 0.4,
+          "oculto": false
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    13.67
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/mar-sin-bache",
+    "commit": "b83090a279e87e36138776bc2766c1f68c971799"
+  },
+  "id": "mar-sin-bache-despues-1",
+  "creada": "2026-11-10T22:06:35Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
