@@ -19,6 +19,8 @@ const PUERTO_BASE = 6000 + (process.pid % 1000) * 33;
 const raiz = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : '.');
 const pasos = [
   ['Tipos (tsc)', 'npx', ['tsc', '--noEmit', '-p', '.']],
+  // CLAUDE.md, AGENTS.md y GEMINI.md siempre idénticos (execution/sincronizar_instrucciones.py).
+  ['Instrucciones de agentes idénticas', 'python3', ['execution/sincronizar_instrucciones.py', '--comprobar']],
   ['Build de producción', 'npm', ['run', 'build']],
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
