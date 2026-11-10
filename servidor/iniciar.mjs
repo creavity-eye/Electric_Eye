@@ -9,6 +9,7 @@ import {teselaGebco} from './gebco-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
+import {encargarCine} from './render-cine.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
 import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
@@ -176,6 +177,11 @@ const atender = (req, res) => {
   const fallo = (e) => json(e?.codigo ?? 500, {error: String(e?.message ?? e)});
   if (ruta === '/api/render' && req.method === 'POST') {
     void leer().then((d) => (d.proyecto ? json(200, encargarRender(d)) : json(400, {error: 'Falta el proyecto'}))).catch(fallo);
+    return;
+  }
+  // Render cine (Blender): paquete de escena para el Blender del usuario (servidor/render-cine.mjs).
+  if (ruta === '/api/render/cine' && req.method === 'POST') {
+    void leer().then((d) => encargarCine(d)).then((r) => json(200, r)).catch(fallo);
     return;
   }
   // Cola de render: varios vídeos seguidos (p. ej. los escenarios en horizontal y vertical).

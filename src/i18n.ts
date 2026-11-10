@@ -107,6 +107,9 @@ export const DICCIONARIO: Record<string, string> = {
   'Capturar PNG': 'Capture PNG',
   'Capturar el fotograma actual a resolución final': 'Capture the current frame at final resolution',
   'Borrador rápido': 'Quick draft',
+  'Render cine (Blender)': 'Cinema render (Blender)',
+  'Paquete de escena para Blender (render fotorrealista en tu PC con GPU): terreno 3D, cielo físico, sol real, volumétricos':
+    'Blender scene package (photoreal render on your GPU PC): 3D terrain, physical sky, real sun, volumetrics',
   'Vídeo rápido para revisar antes del render final: 720p, 30 fps, sin desenfoque de movimiento ni supermuestreo':
     'Quick video to review before the final render: 720p, 30 fps, no motion blur or supersampling',
   'Exportar vídeo': 'Export video',

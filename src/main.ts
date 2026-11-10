@@ -3000,6 +3000,25 @@ $('b-borrador').addEventListener('click', async () => {
   }
 });
 
+// Render cine (Blender): el servidor genera el paquete de escena (execution/blender/exportar_escena.py) en
+// OUTPUTS/render-cine/<proyecto>/; el usuario lo renderiza con «Render cine.bat» en su Blender (GPU). No toca el render actual.
+$('b-cine').addEventListener('click', async () => {
+  if (reproduciendo) alternarPlay();
+  avisar(enIngles() ? 'Preparing the Blender scene package (3D terrain, satellite photo, sun, camera)…'
+    : 'Preparando el paquete de escena de Blender (terreno 3D, foto de satélite, sol, cámara)…');
+  try {
+    const r = await fetch('/api/render/cine', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({proyecto: structuredClone(p)})});
+    const d = await r.json() as {carpeta?: string; error?: string};
+    if (!r.ok || !d.carpeta) throw new Error(d.error ?? String(r.status));
+    avisar(enIngles() ? `Blender package ready in ${d.carpeta}: double-click «Render cine.bat» (GPU) or «Medir render.bat» to benchmark.`
+      : `Paquete de Blender listo en ${d.carpeta}: doble clic en «Render cine.bat» (GPU) o en «Medir render.bat» para medir.`);
+  } catch (e) {
+    avisar(enIngles() ? `The cinema render needs the local server and Python 3 (numpy, Pillow): ${String(e)}`
+      : `El render cine necesita el servidor local y Python 3 (numpy, Pillow): ${String(e)}`);
+  }
+});
+
 // Sin tarjeta gráfica se sabe antes de exportar (sonda del servidor, servidor/render.mjs): el botón lo dice a la vista
 // (🐢 y su explicación) y el borrador rápido se ofrece como lo primero. Nada que descubrir a las 3 horas.
 void fetch('/api/render/tarjeta', {cache: 'no-store'}).then((r) => (r.ok ? r.json() : null)).then((t: {gpu?: boolean | null} | null) => {
