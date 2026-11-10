@@ -6,7 +6,7 @@
 //  B) Nitidez: bajo la órbita hay tesela de detalle de NASA GIBS a ≤ 1,1 km por texel (color Blue Marble NG y nubes VIIRS
 //     del mismo día que la textura global), que cubre lo visible (≥ 30° × 20° delante de la marcha) y el sombreador la
 //     usa para el suelo, las nubes y su sombra. Con red (--red), descarga una tesela y mide la nitidez (gradiente medio).
-// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta>]
+// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>]
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 
@@ -74,12 +74,17 @@ if (process.argv.includes('--red')) {
 // A) Fotogramas de la subida.
 const i = process.argv.indexOf('--fotogramas');
 if (i > 0) {
-  const {default: sharp} = await import('sharp');
+  // Fotogramas PPM binarios (P6), sin dependencias: p. ej. las celdas de la hoja de la subida recortadas con
+  // python3 -I scripts/espacio-real/celdas.py docs/img/espacio-real/<hoja>.jpg .tmp/subida
   const dir = process.argv[i + 1];
-  const archivos = readdirSync(dir).filter((f) => /\.(png|jpg)$/.test(f)).sort();
+  const archivos = readdirSync(dir).filter((f) => /\.ppm$/.test(f)).sort();
   const medidas = [];
   for (const f of archivos) {
-    const {data, info} = await sharp(join(dir, f)).resize(160, 90).removeAlpha().raw().toBuffer({resolveWithObject: true});
+    const buf = readFileSync(join(dir, f));
+    const cab = buf.toString('latin1', 0, 64).match(/^P6\s+(\d+)\s+(\d+)\s+255\s/);
+    if (!cab) { mal(`${f}: no es PPM P6`); continue; }
+    const data = buf.subarray(cab[0].length);
+    const info = {width: Number(cab[1]), height: Number(cab[2])};
     let [r, gg, b, sat] = [0, 0, 0, 0];
     const n = info.width * info.height;
     for (let k = 0; k < data.length; k += 3) {
@@ -88,16 +93,24 @@ if (i > 0) {
     }
     medidas.push({f, r: r / n / 255, g: gg / n / 255, b: b / n / 255, sat: sat / n, l: (0.2126 * r + 0.7152 * gg + 0.0722 * b) / n / 255});
   }
+  // Fotogramas con su segundo (t-<segundo>.ppm): el color medio no cambia más de 0,6 por segundo (0,02 por fotograma a
+  // 30 fps; un fundido de 1,2 s sobre negro daba ~0,5 en 0,4 s). --cortes a,b: segundos de corte de plano, exentos.
+  const cortes = (process.argv[process.argv.indexOf('--cortes') + 1] ?? '').split(',').map(Number).filter(Number.isFinite);
+  const seg = (f) => Number(f.match(/t-([\d.]+)\.ppm/)?.[1]);
+  let peor = 0;
   for (let k = 1; k < medidas.length; k++) {
     const [a, b] = [medidas[k - 1], medidas[k]];
-    const d = Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b));
-    if (d > 0.06) mal(`salto de color ${d.toFixed(3)} entre ${a.f} y ${b.f}`);
+    const dt = seg(b.f) - seg(a.f);
+    if (!(dt > 0) || cortes.some((c) => c > seg(a.f) && c <= seg(b.f))) continue;
+    const v = Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b)) / dt;
+    peor = Math.max(peor, v);
+    if (v > 0.6) mal(`salto de color ${v.toFixed(2)}/s entre ${a.f} y ${b.f}`);
   }
   for (let k = 1; k < medidas.length - 1; k++) {
     const m = medidas[k];
     if (m.l < 0.12 && m.sat < 0.05 && medidas[k - 1].l > 0.3 && medidas[k + 1].l > 0.3) mal(`fotograma gris en ${m.f}`);
   }
-  console.log(`subida: ${medidas.length} fotogramas, salto máximo ${Math.max(0, ...medidas.slice(1).map((b, k) => Math.max(Math.abs(medidas[k].r - b.r), Math.abs(medidas[k].g - b.g), Math.abs(medidas[k].b - b.b)))).toFixed(3)}`);
+  console.log(`subida: ${medidas.length} fotogramas, cambio máximo ${peor.toFixed(2)} por segundo`);
 }
 console.log(fallos ? `${fallos} fallos` : 'Espacio real: subida continua y Tierra con detalle de ~1 km');
 process.exit(fallos ? 1 : 0);

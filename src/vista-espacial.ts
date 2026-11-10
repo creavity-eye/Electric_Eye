@@ -180,20 +180,21 @@ const naveX = () => {
   n.add(s);
   n.userData.largo = caja.max.z - caja.min.z;
   // Penacho de vacío de los 3 Raptor Vacuum (encendidos hasta el SECO): en el vacío el chorro se abre mucho y es tenue,
-  // con un núcleo blanco azulado a la salida de cada tobera y un cono ancho anaranjado que se desvanece (retransmisiones
+  // casi invisible: un núcleo blanco azulado a la salida de cada tobera y un velo violáceo tenue que se desvanece (retransmisiones
   // de SpaceX del IFT-5/6, cámara de popa de la nave). Popa en x = 0; el chorro va hacia −X. Intensidad: userData.fijar.
+  // Alfa = intensidad: en la pasada transparente de la subida el chorro no tapa (con alfa 1 salía un cono negro).
   const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: {k: {value: 0}, nucleo: {value: new THREE.Color('#DCE8FF')}, borde: {value: new THREE.Color('#FFB46A')}},
+    uniforms: {k: {value: 0}, nucleo: {value: new THREE.Color('#EEF4FF')}, borde: {value: new THREE.Color('#B9A6E8')}},
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float k; uniform vec3 nucleo; uniform vec3 borde; varying vec2 vUv;
-      void main(){ float a = pow(vUv.y, 2.2); vec3 c = mix(borde, nucleo, pow(vUv.y, 6.0));
-        gl_FragColor = vec4(c * a * k, 1.0); }`});
+      void main(){ float a = pow(vUv.y, 5.0); vec3 c = mix(borde, nucleo, pow(vUv.y, 6.0));
+        gl_FragColor = vec4(c, a * k); }`});
   const pen = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const ang = (i / 3) * Math.PI * 2 + Math.PI / 6;
-    const ancho = new THREE.Mesh(new THREE.ConeGeometry(26, 140, 32, 1, true), mat);
+    const ancho = new THREE.Mesh(new THREE.ConeGeometry(20, 90, 32, 1, true), mat);
     ancho.rotation.z = -Math.PI / 2;
-    ancho.position.set(-70, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+    ancho.position.set(-45, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
     pen.add(ancho);
     const fino = new THREE.Mesh(new THREE.ConeGeometry(3.2, 22, 20, 1, true), mat);
     fino.rotation.z = -Math.PI / 2;
@@ -203,7 +204,7 @@ const naveX = () => {
   pen.visible = false;
   n.add(pen);
   n.userData.fijarPenacho = (k: number) => {
-    mat.uniforms.k.value = k * 0.55;
+    mat.uniforms.k.value = k * 0.16;
     pen.visible = k > 0.01;
   };
   return n;
