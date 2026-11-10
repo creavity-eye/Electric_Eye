@@ -91,6 +91,20 @@ export const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s
 export const textoTiempo = (segundos: number, restante?: number | null) =>
   `⏱ ${reloj(segundos)}${restante != null ? ` · ${idiomaActual() === 'en' ? 'left' : 'quedan'} ~${reloj(restante)}` : ''}`;
 
+/**
+ * Pastilla larga si cabe entera; si no, la compacta (nunca un texto cortado a menos de un dato útil). Se mide con la
+ * larga puesta y se vuelve a decidir al cambiar el tamaño de la ventana.
+ */
+export const ajustarPastilla = (pastilla: HTMLElement) => {
+  const largo = pastilla.querySelector<HTMLElement>('.render-texto');
+  pastilla.classList.remove('compacta');
+  if (largo && largo.scrollWidth > largo.clientWidth + 1) pastilla.classList.add('compacta');
+};
+window.addEventListener('resize', () => {
+  const p = document.getElementById('render-estado');
+  if (p && !p.hidden && p.querySelector('.render-corto')) ajustarPastilla(p);
+});
+
 /** Sigue un trabajo hasta que termina: pinta la barra superior y avisa al chat (evento ee-exportacion). */
 export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
   const pastilla = document.getElementById('render-estado') as HTMLDivElement;
@@ -110,13 +124,19 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (!fin) {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
-      const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total} (${pct} %)`}` +
+      // Lo que más importa va delante (el porcentaje): con la barra apretada (1440 px) la pastilla se recorta a
+      // «🎬 R…» y no decía nada (10-11).
+      const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${pct} % · ${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total}`}` +
         ` · ${textoTiempo(t.segundos, t.restante)}`;
       // El texto va en su propio hueco, que se recorta con «…» si falta sitio (el completo queda en el título): la
       // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8).
       pastilla.title = texto;
-      pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span><span class="render-texto">${texto}</span>` +
+      // Versión compacta (solo el dato útil: «🎬 77 %», «🎬 ⏳» en cola) para cuando la barra no deja sitio: la larga
+      // recortada quedaba en «🎬 5…» (editor a 1440 px, 10-11). ajustarPastilla elige cuál se ve.
+      const corto = `🎬 ${t.fase === 'renderizando' || t.fase === 'cerrando' ? `${pct} %` : '⏳'}`;
+      pastilla.innerHTML = `<span class="render-barra" style="--p:${pct}%"></span><span class="render-texto">${texto}</span><span class="render-corto">${corto}</span>` +
         ` <button data-accion="cancelar" title="${E('Cancel the render', 'Cancelar el render')}">✕</button>`;
+      ajustarPastilla(pastilla);
       window.dispatchEvent(new CustomEvent('ee-render-progreso', {detail: {hecho: t.hecho, total: t.total, restante: t.restante}}));
       return void window.setTimeout(tic, 1000);
     }
@@ -128,7 +148,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} ${E('Done', 'Listo')} · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="${E('Open the video folder', 'Abrir la carpeta del vídeo')}">📂</button>` +
         ` <button data-accion="cerrar" title="${E('Hide', 'Ocultar')}">✕</button>`;
       ultimaRuta = t.ruta;
-      avisar(`Vídeo guardado: ${t.ruta}`);
+      avisar(`${E('Video saved', 'Vídeo guardado')}: ${t.ruta}`);
     } else {
       pastilla.className = 'render-estado error';
       const texto = `⚠️ ${t.fase === 'cancelado' ? E('Render cancelled', 'Render cancelado') : `${E('The render failed', 'El render falló')}: ${t.error ?? ''}`}`;

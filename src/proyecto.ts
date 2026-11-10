@@ -63,6 +63,36 @@ type Base = {
   cruza?: boolean;
   /** Fila de la leyenda a la que pertenece (ficha, pin, pieza, diana, ruta…): la leyenda viva la muestra mientras se ve. */
   bando?: string;
+  /** Textos del elemento en cada idioma (proyectos de ejemplo, plantillas): ver localizarProyecto. */
+  traducciones?: Traducciones;
+};
+
+/** Campos de texto que cambian con el idioma del vídeo. */
+export type CampoTraducible = 'nombre' | 'texto' | 'subtitulo';
+export type Traducciones = {es: Partial<Record<CampoTraducible, string>>; en: Partial<Record<CampoTraducible, string>>};
+
+/**
+ * Pone en el idioma pedido los textos que traen sus traducciones (`traducciones` del proyecto y de cada elemento). Solo
+ * cambia un campo si sigue diciendo lo que traía alguno de sus idiomas: lo que el usuario reescribió no se toca, y un
+ * proyecto guardado sin `traducciones` queda igual. Antes el proyecto Demo salía con «Avance en Irak», «Ficha 1»… con la
+ * interfaz en inglés (10-11). Devuelve true si cambió algo.
+ */
+export const localizarProyecto = (q: {nombre: string; traducciones?: Traducciones; elementos: object[]}, idioma: 'es' | 'en'): boolean => {
+  let cambia = false;
+  const aplicar = (o: Record<string, unknown> & {traducciones?: Traducciones}) => {
+    const tr = o.traducciones;
+    if (!tr) return;
+    for (const campo of Object.keys(tr[idioma] ?? {}) as CampoTraducible[]) {
+      const nuevo = tr[idioma][campo];
+      if (nuevo == null || o[campo] === nuevo) continue;
+      if (o[campo] !== tr.es?.[campo] && o[campo] !== tr.en?.[campo]) continue; // reescrito a mano
+      o[campo] = nuevo;
+      cambia = true;
+    }
+  };
+  aplicar(q as unknown as Record<string, unknown> & {traducciones?: Traducciones});
+  for (const e of q.elementos) aplicar(e as Record<string, unknown> & {traducciones?: Traducciones});
+  return cambia;
 };
 
 export type ElemPais = Base & {
@@ -767,6 +797,8 @@ export type Proyecto = {
   /** Fecha de creación (ISO). */
   creado?: string;
   nombre: string;
+  /** Nombre del proyecto en cada idioma (proyectos de ejemplo): ver localizarProyecto. */
+  traducciones?: Traducciones;
   ancho: number;
   alto: number;
   fps: number;
@@ -877,9 +909,10 @@ export const proyectoNuevo = (): Proyecto => ({
 });
 
 // Proyecto de muestra en estilo Atlas: Golfo Pérsico, país protagonista, frente, fichas y objetivos.
-export const proyectoDemo = (): Proyecto => {
+export const proyectoDemo = (idioma: 'es' | 'en' = 'es'): Proyecto => {
   const p = proyectoNuevo();
   p.nombre = 'Demo — El Golfo';
+  p.traducciones = {es: {nombre: 'Demo — El Golfo'}, en: {nombre: 'Demo — The Gulf'}};
   p.duracion = 14;
   // Inclinación fija dentro de cada plano, como CaspianReport (no hay grúa: < 0,5° de cambio en 21 planos medidos).
   p.camara = [
@@ -888,25 +921,29 @@ export const proyectoDemo = (): Proyecto => {
     {id: uid(), t: 14, centro: [55.6, 26.4], zoom: 5.7, rumbo: -10, inclinacion: 58, curva: 'suave', vuelo: false},
   ];
   p.elementos = [
-    {id: uid(), tipo: 'titulo', nombre: 'Título', texto: 'El estrecho de Ormuz', subtitulo: 'Por donde sale el petróleo del Golfo',
+    {id: uid(), tipo: 'titulo', nombre: 'Título', traducciones: {es: {nombre: 'Título', texto: 'El estrecho de Ormuz', subtitulo: 'Por donde sale el petróleo del Golfo'},
+      en: {nombre: 'Title', texto: 'The Strait of Hormuz', subtitulo: 'Where the Gulf\'s oil flows out'}},
+      texto: 'El estrecho de Ormuz', subtitulo: 'Por donde sale el petróleo del Golfo',
       posicion: 'arriba', desde: 0.4, hasta: 3.4, fundido: 0.4},
-    {id: uid(), tipo: 'pais', nombre: 'Irán', iso: 'IRN', color: '#CB8C5B', opacidad: 0.94, borde: true, pulso: false,
+    {id: uid(), tipo: 'pais', nombre: 'Irán', traducciones: {es: {nombre: 'Irán'}, en: {nombre: 'Iran'}}, iso: 'IRN', color: '#CB8C5B', opacidad: 0.94, borde: true, pulso: false,
       desde: 1.5, hasta: null, fundido: 0.8},
-    {id: uid(), tipo: 'territorio', nombre: 'Avance en Irak', iso: 'IRQ', color: '#5C844E', opacidad: 0.94, direccion: 330,
+    {id: uid(), tipo: 'territorio', nombre: 'Avance en Irak', traducciones: {es: {nombre: 'Avance en Irak'}, en: {nombre: 'Advance into Iraq'}}, iso: 'IRQ', color: '#5C844E', opacidad: 0.94, direccion: 330,
       avance: 4, hasta_fraccion: 0.6, desde: 4, hasta: null, fundido: 0.3},
-    {id: uid(), tipo: 'pin', nombre: 'Ficha 1', en: [47.9, 29.6], texto: '', color: '#5C844E', estilo: 'ficha', etiqueta: 'ninguna',
+    {id: uid(), tipo: 'pin', nombre: 'Ficha 1', traducciones: {es: {nombre: 'Ficha 1'}, en: {nombre: 'Counter 1'}}, en: [47.9, 29.6], texto: '', color: '#5C844E', estilo: 'ficha', etiqueta: 'ninguna',
       icono: '🪖', fondo: 'color', tamano: 1, desde: 5, hasta: null, fundido: 0.2},
-    {id: uid(), tipo: 'pin', nombre: 'Ficha 2', en: [49.2, 29.0], texto: '', color: '#5C844E', estilo: 'ficha', etiqueta: 'ninguna',
+    {id: uid(), tipo: 'pin', nombre: 'Ficha 2', traducciones: {es: {nombre: 'Ficha 2'}, en: {nombre: 'Counter 2'}}, en: [49.2, 29.0], texto: '', color: '#5C844E', estilo: 'ficha', etiqueta: 'ninguna',
       icono: '🪖', fondo: 'color', tamano: 1, desde: 5.4, hasta: null, fundido: 0.2},
-    {id: uid(), tipo: 'pin', nombre: 'Flota', en: [58.3, 24.6], texto: '', color: '#FFFFFF', estilo: 'ficha', etiqueta: 'ninguna',
+    {id: uid(), tipo: 'pin', nombre: 'Flota', traducciones: {es: {nombre: 'Flota'}, en: {nombre: 'Fleet'}}, en: [58.3, 24.6], texto: '', color: '#FFFFFF', estilo: 'ficha', etiqueta: 'ninguna',
       icono: '🚢', fondo: 'blanco', tamano: 1, desde: 7, hasta: null, fundido: 0.2},
-    {id: uid(), tipo: 'zona', nombre: 'Objetivo', en: [56.3, 26.6], radioKm: 45, color: '#C74227', discontinua: false, estilo: 'objetivo',
+    {id: uid(), tipo: 'zona', nombre: 'Objetivo', traducciones: {es: {nombre: 'Objetivo'}, en: {nombre: 'Target'}}, en: [56.3, 26.6], radioKm: 45, color: '#C74227', discontinua: false, estilo: 'objetivo',
       desde: 9, hasta: null, fundido: 0.4},
-    {id: uid(), tipo: 'zona', nombre: 'Radar', en: [51.5, 25.3], radioKm: 160, color: '#3FD06A', discontinua: false, estilo: 'radar',
+    {id: uid(), tipo: 'zona', nombre: 'Radar', traducciones: {es: {nombre: 'Radar'}, en: {nombre: 'Radar'}}, en: [51.5, 25.3], radioKm: 160, color: '#3FD06A', discontinua: false, estilo: 'radar',
       desde: 10, hasta: null, fundido: 0.5},
-    {id: uid(), tipo: 'ruta', nombre: 'Ruta de petroleros', puntos: [[50.2, 26.7], [54.5, 26.2], [56.4, 26.5], [57.5, 25.2], [60.5, 23]],
+    {id: uid(), tipo: 'ruta', nombre: 'Ruta de petroleros', traducciones: {es: {nombre: 'Ruta de petroleros'}, en: {nombre: 'Tanker route'}}, puntos: [[50.2, 26.7], [54.5, 26.2], [56.4, 26.5], [57.5, 25.2], [60.5, 23]],
       color: '#C74227', grosor: 4, discontinua: true, flecha: true, forma: 'recta', trazo: 3, desde: 8, hasta: null, fundido: 0.2},
   ];
+  localizarProyecto(p, idioma);
+  p.opciones.idioma = idioma;
   return p;
 };
 

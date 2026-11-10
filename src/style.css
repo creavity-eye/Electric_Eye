@@ -240,6 +240,10 @@ details.plegable[open] > summary::before { content: '▾ '; }
 /* Cede sitio antes que nada: el texto se recorta con «…» (completo en el título) y los botones quedan siempre. */
 .render-estado .render-texto { position: relative; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .render-estado button { flex: none; }
+/* Compacta (ajustarPastilla): sin sitio para la frase entera, solo «🎬 77 %», que nunca se recorta. */
+.render-estado .render-corto { display: none; flex: none; position: relative; }
+.render-estado.compacta .render-texto { display: none; }
+.render-estado.compacta .render-corto { display: inline; }
 .render-estado .render-barra { position: absolute; inset: 0; width: var(--p); background: color-mix(in srgb, var(--acento) 18%, transparent); z-index: -0; pointer-events: none; }
 .render-estado button { padding: 1px 7px; font-size: 11px; position: relative; }
 .render-estado.listo { border-color: #9CCB9F; background: #EEF7EE; color: #2E6B3A; }
@@ -357,6 +361,9 @@ body { grid-template-rows: 52px minmax(0, 1fr) clamp(170px, 30vh, 290px); }
 .chat-acciones { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 /* 10 · Inspector: la lista de piezas 3D en letra algo menor y sin pasarse del panel (el nombre entero en el title). */
 .selector-modelo .lista-modelos { width: 100%; max-width: 100%; font-size: 11.5px; box-sizing: border-box; }
+/* Nombres largos de pieza: una línea con «…» (el nombre entero va en el title de cada opción). */
+.selector-modelo .lista-modelos option { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selector-modelo .ayuda { overflow-wrap: anywhere; }
 /* A 1280–1366 px no cabía «Exportar vídeo» con el nombre a 140 px: ahí el nombre cede (con «…» y el entero en el title). */
 @media (max-width: 1366px) { .barra > .nombre { min-width: 80px; } .barra { gap: 4px; } }
 /* Herramientas: a 232 px de panel, cinco columnas cortaban «Pieza 3D» y «Zona». */
