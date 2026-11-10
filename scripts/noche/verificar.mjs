@@ -86,6 +86,9 @@ const pasos = [
   // Pulido UX del editor (ux-editor, 10-11): pestañas ≥ 12 px, lectura de cámara y barras de la línea de tiempo con
   // contraste AA, lista de elementos con teclado, línea de tiempo vacía explicada en ES/EN y orden del menú «⋯ Más».
   ['UX del editor: legibilidad, contraste y teclado', 'node', ['scripts/prueba-ux-editor.mjs', String(PUERTO_BASE + 16710)]],
+  // Cierre de la UX (10-11): Demo con nombres ES/EN (localizarProyecto), inspector «Unidad que viaja» sin «Ninguna»
+  // suelto y con «…», Exportar → Renders y hoja de render de escenarios sin mezclar idiomas.
+  ['UX final: Demo bilingüe, inspector de ruta y Renders ES/EN', 'node', ['scripts/prueba-ux-final.mjs', String(PUERTO_BASE + 16720)]],
   ['Menú «⋯ Más»: cada acción funciona', 'node', ['scripts/prueba-menu-mas.mjs', String(PUERTO_BASE + 3)]],
   // Interfaz en inglés (encargo F, src/i18n.ts): «EN» con clic real a 1280/1920 px; barra y menú «⋯ Más» sin textos en
   // español, idioma recordado tras recargar y «ES» que devuelve los originales (~100 s).
