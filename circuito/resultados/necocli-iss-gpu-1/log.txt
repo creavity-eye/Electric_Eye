@@ -1,0 +1,55 @@
+[16:45:13] == petición necocli-iss-gpu-1 ==
+[16:45:18] árbol 0 en 34baaf0ef3
+[16:45:18] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\navegador-1\proyecto.json --tiempos 5,12,31,61 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\navegador-1 --ancho 1920
+[16:45:53]   │ navegador: chrome
+[16:45:53]   │ node:internal/modules/run_main:111
+[16:45:53]   │     triggerUncaughtException(
+[16:45:53]   │     ^
+[16:45:53]   │ 
+[16:45:53]   │ page.goto: Timeout 30000ms exceeded.
+[16:45:53]   │ Call log:
+[16:45:53]   │ [2m  - navigating to "http://127.0.0.1:5391/render.html", waiting until "load"[22m
+[16:45:53]   │ 
+[16:45:53]   │     at C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\render_navegador.mjs:60:13 {
+[16:45:53]   │   log: [
+[16:45:53]   │     '  - navigating to "http://127.0.0.1:5391/render.html", waiting until "load"'
+[16:45:53]   │   ],
+[16:45:53]   │   name: 'TimeoutError'
+[16:45:53]   │ }
+[16:45:53]   │ 
+[16:45:53]   │ Node.js v26.13.0
+[16:45:54] navegador: ERROR render_navegador.mjs salió con 1
+[16:45:54] Traceback (most recent call last):
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 311, in procesar
+    archivos, renderer = motor_navegador(arbol, p, m, dir_, a.puerto, log, a.render_falso)
+                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 177, in motor_navegador
+    raise RuntimeError(f'render_navegador.mjs salió con {r.returncode}')
+RuntimeError: render_navegador.mjs salió con 1
+
+[16:45:59] árbol 1 en aaa43c484b
+[16:46:06]   │ {"ok": true, "errores": [], "camaras": 4, "sol": {"elevacion": 11.78774647069072, "azimut": 250.2019558464217}, "fecha_utc": "2026-11-10T21:50:09.600000+00:00", "parches": ["amplio", "medio", "detalle"]}
+[16:46:06]   │ C:\Users\tante\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\PIL\Image.py:1137: UserWarning: Palette images with Transparency expressed in bytes should be converted to RGBA images
+[16:46:06]   │   warnings.warn(
+[16:46:06] blender: C:\Program Files\Blender Foundation\Blender 5.2\blender.exe borrador
+[16:47:06]   │ 00:37.125  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender\f00150.png'
+[16:47:06]   │ [render-cine] perfil borrador Â· motor BLENDER_EEVEE
+[16:47:06]   │ [render-cine] dispositivo: OPTIX Â· muestras 256 Â· 1920x1080 @ 100 %
+[16:47:06]   │ [render-cine] bosque: 120000 Ã¡rboles instanciados
+[16:47:06]   │ [render-cine] f00150.png (t=5.00 s) en 11 s
+[16:47:06]   │ 00:42.750  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender\f00360.png'
+[16:47:06]   │ [render-cine] f00360.png (t=12.00 s) en 3 s
+[16:47:06]   │ 00:48.563  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender\f00930.png'
+[16:47:06]   │ [render-cine] f00930.png (t=31.00 s) en 3 s
+[16:47:06]   │ 00:53.453  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender\f01830.png'
+[16:47:06]   │ [render-cine] f01830.png (t=61.00 s) en 2 s
+[16:47:06]   │ [render-cine] vÃ­deo: C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender\blender.mp4
+[16:47:06]   │ [render-cine] listo: C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\blender
+[16:47:06]   │ Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+[16:47:06]   │ 
+[16:47:06]   │ Blender quit
+[16:47:06]   │ C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\paquete\escena_blender.py:255: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+[16:47:06]   │   mundo.use_nodes = True
+[16:47:06]   │ C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\necocli-iss-gpu-1\blender-2\paquete\escena_blender.py:61: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+[16:47:06]   │   m.use_nodes = True
+[16:47:08] blender-borrador: 4 fotogramas, 16.73 s/fotograma, VRAM pico 2369 MB

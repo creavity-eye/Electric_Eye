@@ -1,0 +1,106 @@
+{
+  "id": "necocli-iss-gpu-1",
+  "version": 1,
+  "estado": "parcial",
+  "inicio": "2026-11-10T21:45:13Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "error",
+      "fotogramas": [],
+      "commit": "34baaf0ef33d7b6977ce9c4316d2ba012e0b3dbd",
+      "vram_pico_mb": 0,
+      "error": "render_navegador.mjs salió con 1"
+    },
+    {
+      "tipo": "blender",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 5,
+          "archivo": "blender-borrador-t0005.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.5991,
+            "contraste": 0.5326,
+            "rb": 1.2586,
+            "sat": 0.2554,
+            "sombra": 0.001,
+            "quemado": 0.0033,
+            "rb_luces": 1.1656,
+            "rb_sombras": 1.2786,
+            "dof": 1.9426
+          }
+        },
+        {
+          "t": 12,
+          "archivo": "blender-borrador-t0012.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.4488,
+            "contraste": 0.375,
+            "rb": 1.3639,
+            "sat": 0.3142,
+            "sombra": 0.0003,
+            "quemado": 0.0002,
+            "rb_luces": 1.5127,
+            "rb_sombras": 1.0523,
+            "dof": 2.6293
+          }
+        },
+        {
+          "t": 31,
+          "archivo": "blender-borrador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6743,
+            "contraste": 0.4582,
+            "rb": 1.2015,
+            "sat": 0.1884,
+            "sombra": 0.0022,
+            "quemado": 0.002,
+            "rb_luces": 1.1806,
+            "rb_sombras": 1.3203,
+            "dof": 0.9035
+          }
+        },
+        {
+          "t": 61,
+          "archivo": "blender-borrador-t0061.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.5119,
+            "contraste": 0.7718,
+            "rb": 1.1359,
+            "sat": 0.3982,
+            "sombra": 0.2802,
+            "quemado": 0.0,
+            "rb_luces": 1.1478,
+            "rb_sombras": 0.5392,
+            "dof": 0.5157
+          }
+        }
+      ],
+      "perfil": "borrador",
+      "commit": "aaa43c484b2a958ccfeb8d12edb25a892820b596",
+      "vram_pico_mb": 2369,
+      "s_total": 66.9,
+      "s_por_fotograma": 16.73
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T21:47:08Z",
+  "mb": 1.16
+}
