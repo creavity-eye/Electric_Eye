@@ -7,6 +7,7 @@ import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, paletaDe} from './estilos';
+import {acabadoLenteMapa, acabadoMapaDe} from './lente-mapa';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -587,6 +588,9 @@ export const componerMapa = (
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
+  // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
+  if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
+    acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0);
 };
 
 /**

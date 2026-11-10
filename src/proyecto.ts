@@ -763,6 +763,8 @@ export type OpcionesEstilo = {
   solFecha?: string;
   /** Etalonaje de cine de los estilos de foto (src/overlay.ts, etalonajeFoto). Por defecto, sí; `false` deja la textura tal cual. */
   etalonajeFoto?: boolean;
+  /** Lente de cine en el mapa (viñeta y grano según el estilo; src/lente-cine.ts). Por defecto, sí. */
+  lenteCine?: boolean;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
   ciudadHoraDorada?: boolean;
   /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
