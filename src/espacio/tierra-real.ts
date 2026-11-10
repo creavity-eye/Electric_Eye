@@ -45,9 +45,25 @@ const VERT = /* glsl */ `
 const FRAG = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 sol; uniform vec3 centro;
   uniform float radio; uniform float hNubes; uniform float hayTex; uniform mat3 giro;
+  // Tesela de detalle (cargarDetalleTierra): Blue Marble NG a ~1 km y nubes VIIRS del mismo día a ~1 km en un
+  // rectángulo de la esfera (u0, v0, u1, v1), fundida con la global en su borde. A = dato válido (no hueco de pasada).
+  uniform sampler2D detMapa; uniform sampler2D detAux; uniform vec4 detRect; uniform float hayDet;
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   #include <common>
   ${GLSL_ATMOSFERA}
+  vec2 enDetalle(vec2 uv) { return (uv - detRect.xy) / (detRect.zw - detRect.xy); }
+  float pesoDetalle(vec2 q) {
+    if (hayDet < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
+    return smoothstep(0.0, 0.07, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  }
+  float nubesEn(vec2 uv) {
+    float g = texture2D(aux, uv).r;
+    vec2 q = enDetalle(uv);
+    float w = pesoDetalle(q);
+    if (w <= 0.0) return g;
+    vec4 d = texture2D(detAux, q);
+    return mix(g, d.r, w * d.a);
+  }
   void main() {
     vec3 n = normalize(vN);
     vec3 arriba = vLocal;
@@ -56,6 +72,8 @@ const FRAG = /* glsl */ `
     vec3 norte = normalize(cross(arriba, este));
     mat3 m = giro;
     vec3 base = hayTex > 0.5 ? texture2D(mapa, vUv).rgb : vec3(0.03, 0.08, 0.16);
+    float wDet = pesoDetalle(enDetalle(vUv));
+    if (wDet > 0.0) base = mix(base, texture2D(detMapa, enDetalle(vUv)).rgb, wDet);
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
     vec3 nm = hayTex > 0.5 ? texture2D(relieve, vUv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
     vec3 nr = normalize(m * normalize(este * nm.x + norte * nm.y + arriba * nm.z));
@@ -68,8 +86,8 @@ const FRAG = /* glsl */ `
     float cz = max(dot(arriba, solLocal), 0.12);
     float coslat = max(sqrt(1.0 - arriba.y * arriba.y), 0.05);
     vec2 desp = vec2(dot(tang, este) / coslat / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-    float nubeSol = hayTex > 0.5 ? texture2D(aux, vUv + desp).r : 0.0;
-    float nubes = ax.r;
+    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) : 0.0;
+    float nubes = hayTex > 0.5 ? nubesEn(vUv) : 0.0;
     float agua = ax.g;
     vec3 cieloIrr;
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
@@ -112,7 +130,8 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}}});
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()},
+      detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0}}});
   mat.uniforms.kAtm.value = SUELO_KM / radioKm;
   // Exposición de cámara en órbita (suelo de día sin quemar: azul del mar y nubes blancas, como las fotos de la ISS).
   mat.uniforms.exposicion.value = 3.2;
@@ -132,5 +151,128 @@ export const crearTierraReal = (radioKm: number) => {
     }
     mat.uniforms.giro.value.setFromMatrix4(new THREE.Matrix4().extractRotation(tierra.matrixWorld));
   };
-  return {tierra, actualizar, conTexturas: Boolean(t)};
+  /** Pone (o quita) la tesela de detalle de alta resolución bajo la órbita. */
+  const fijarDetalle = (d: DetalleTierra | null) => {
+    mat.uniforms.hayDet.value = d ? 1 : 0;
+    mat.uniforms.detMapa.value = d?.color ?? null;
+    mat.uniforms.detAux.value = d?.aux ?? null;
+    if (d) mat.uniforms.detRect.value.copy(d.rect);
+  };
+  return {tierra, actualizar, fijarDetalle, conTexturas: Boolean(t)};
+};
+
+// ── Tesela de detalle bajo la órbita (queja del 10-11: «la Tierra desde el espacio se ve borrosa») ──────────────────
+// La textura global (8192 px de color, 4096 de nubes) da ~5 km de color y ~10 km de nube por texel: a 400 km de altura
+// un píxel de vídeo 1080p cerca del nadir abarca ~1 km, así que el suelo y las nubes salían como manchas. Bajo la órbita
+// se carga un rectángulo de ~36° × 24° con las mismas capas oficiales de NASA GIBS (WMTS EPSG:4326, nivel 6, 512 px por
+// 4,5°: ~1 km por texel): color Blue Marble NG (500 m) y nubes reales VIIRS True Color del mismo día que la global
+// (20-10-2026, Suomi NPP; los huecos entre pasadas, con NOAA-20). La nube se saca con la fórmula de
+// scripts/espacio/texturas-tierra.py (blanca, poco saturada y más clara que el suelo). Dominio público (NASA, uso libre
+// con crédito: «NASA GIBS / Blue Marble NG; VIIRS (NASA/NOAA)»). Sin red, la vista sigue con la global (aviso en consola).
+export type DetalleTierra = {color: THREE.Texture; aux: THREE.Texture; rect: THREE.Vector4; lon: [number, number]; lat: [number, number]};
+export const GIBS_WMTS = 'https://gibs.earthdata.nasa.gov/wmts/epsg4326/best';
+export const FECHA_NUBES = '2026-10-20';
+export const NIVEL_DETALLE = 6;
+const LADO = 512;
+const detalles = new Map<string, Promise<DetalleTierra | null>>();
+/** Grados por tesela del nivel z (GIBS EPSG:4326: 2 × 1 teselas de 288° en el nivel 0, origen en (−180, 90)). */
+export const gradosTesela = (z: number) => 288 / 2 ** z;
+/** Teselas del rectángulo que cubre lo visible desde la órbita: centrado unos 7° por delante de la marcha. */
+export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVEL_DETALLE) => {
+  const g = gradosTesela(z);
+  const r = (rumbo * Math.PI) / 180;
+  const cLat = Math.max(-70, Math.min(70, lat + 7 * Math.cos(r)));
+  const cLon = lon + (7 * Math.sin(r)) / Math.max(0.3, Math.cos((cLat * Math.PI) / 180));
+  const c0 = Math.max(0, Math.floor((cLon - 18 + 180) / g));
+  const c1 = Math.min(Math.round(360 / g) - 1, Math.floor((cLon + 18 + 180) / g));
+  const f0 = Math.max(0, Math.floor((90 - (cLat + 12)) / g));
+  const f1 = Math.min(Math.round(180 / g) - 1, Math.floor((90 - (cLat - 12)) / g));
+  return {z, g, c0, c1, f0, f1, lon: [-180 + c0 * g, -180 + (c1 + 1) * g] as [number, number], lat: [90 - (f1 + 1) * g, 90 - f0 * g] as [number, number]};
+};
+const imagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
+  const im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = () => ok(im);
+  im.onerror = () => ok(null);
+  im.src = url;
+});
+const mosaico = async (capa: string, fecha: string, matriz: string, ext: string, t: ReturnType<typeof teselasDetalle>) => {
+  const W = (t.c1 - t.c0 + 1) * LADO;
+  const H = (t.f1 - t.f0 + 1) * LADO;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext('2d', {willReadFrequently: true})!;
+  let bien = 0;
+  const trabajos: Promise<void>[] = [];
+  for (let f = t.f0; f <= t.f1; f++) {
+    for (let col = t.c0; col <= t.c1; col++) {
+      trabajos.push(imagen(`${GIBS_WMTS}/${capa}/default/${fecha}/${matriz}/${t.z}/${f}/${col}.${ext}`).then((im) => {
+        if (!im) return;
+        c.drawImage(im, (col - t.c0) * LADO, (f - t.f0) * LADO, LADO, LADO);
+        bien++;
+      }));
+    }
+  }
+  await Promise.all(trabajos);
+  return {cv, c, W, H, completo: bien === trabajos.length};
+};
+/** Carga (una vez por zona) la tesela de detalle bajo [lon, lat] con rumbo de marcha (°). */
+export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number) => {
+  const t = teselasDetalle(lon, lat, rumbo);
+  const clave = `${t.z}/${t.c0}-${t.c1}/${t.f0}-${t.f1}`;
+  const ya = detalles.get(clave);
+  if (ya) return ya;
+  const p = (async (): Promise<DetalleTierra | null> => {
+    const [bm, snpp, noaa] = await Promise.all([
+      mosaico('BlueMarble_NextGeneration', 'default', '500m', 'jpeg', t),
+      mosaico('VIIRS_SNPP_CorrectedReflectance_TrueColor', FECHA_NUBES, '250m', 'jpg', t),
+      mosaico('VIIRS_NOAA20_CorrectedReflectance_TrueColor', FECHA_NUBES, '250m', 'jpg', t),
+    ]);
+    if (!bm.completo) {
+      console.warn('[órbita] sin la tesela de detalle (NASA GIBS no responde): sigue la Tierra global');
+      return null;
+    }
+    const {W, H} = bm;
+    const suelo = bm.c.getImageData(0, 0, W, H).data;
+    const a = snpp.c.getImageData(0, 0, W, H).data;
+    const b = noaa.c.getImageData(0, 0, W, H).data;
+    const cvA = document.createElement('canvas');
+    cvA.width = W;
+    cvA.height = H;
+    const cA = cvA.getContext('2d')!;
+    const out = cA.createImageData(W, H);
+    const o = out.data;
+    for (let i = 0; i < o.length; i += 4) {
+      // Nube del día (scripts/espacio/texturas-tierra.py): brillo mínimo de canal, poco saturado, sobre el suelo.
+      const huecoA = Math.max(a[i], a[i + 1], a[i + 2]) < 5;
+      const px = huecoA ? b : a;
+      const hueco = huecoA && Math.max(b[i], b[i + 1], b[i + 2]) < 5;
+      const mx = Math.max(px[i], px[i + 1], px[i + 2]) / 255;
+      const mn = Math.min(px[i], px[i + 1], px[i + 2]) / 255;
+      const m = mn * Math.min(1, Math.max(0, 1 - (mx - mn - 0.06) / 0.14));
+      const s = Math.min(suelo[i], suelo[i + 1], suelo[i + 2]) / 255;
+      const nube = Math.pow(Math.min(1, Math.max(0, (m - Math.max(s, 0.3) - 0.04) / 0.45)), 0.9);
+      o[i] = hueco ? 0 : Math.round(nube * 255);
+      o[i + 1] = 0;
+      o[i + 2] = 0;
+      o[i + 3] = hueco ? 0 : 255;
+    }
+    cA.putImageData(out, 0, 0);
+    const color = new THREE.CanvasTexture(bm.cv);
+    color.colorSpace = THREE.SRGBColorSpace;
+    color.anisotropy = 8;
+    // El canal A guarda «dato válido»: sin premultiplicar, para que el blanco de la nube no se apague en los huecos.
+    const aux = new THREE.CanvasTexture(cvA);
+    aux.colorSpace = THREE.NoColorSpace;
+    aux.premultiplyAlpha = false;
+    aux.anisotropy = 8;
+    const rect = new THREE.Vector4((t.lon[0] + 180) / 360, (t.lat[0] + 90) / 180, (t.lon[1] + 180) / 360, (t.lat[1] + 90) / 180);
+    return {color, aux, rect, lon: t.lon, lat: t.lat};
+  })().catch((e) => {
+    console.warn('[órbita] tesela de detalle:', e);
+    return null;
+  });
+  detalles.set(clave, p);
+  return p;
 };

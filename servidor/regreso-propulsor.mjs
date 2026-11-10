@@ -11,6 +11,8 @@ import {planosDe, vistaAprox} from './direccion.mjs';
 
 const limpiar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const r2 = (v) => Math.round(v * 100) / 100;
+/** Segundos de subida al espacio antes del SECO (src/orbita-acople.ts, PRELUDIO_ESPACIO): ahí ya manda la vista espacial. */
+export const PRELUDIO_ESPACIO = 3;
 
 /**
  * Fases de la misión de Starship (las mismas que src/mision-starship.ts, TIEMPOS_MISION): segundo de vídeo de cada
@@ -51,7 +53,7 @@ export const planMision = (fases) => {
 
 /**
  * Lanzamientos de Starship cuyo propulsor vuelve: los segundos de vídeo de la separación, la captura (o el amerizaje del
- * propulsor) y del corte al espacio. Otro cohete (vehiculo) no tiene regreso.
+ * propulsor) y de la subida al espacio (donde la vista espacial ya tapa el mapa). Otro cohete (vehiculo) no tiene regreso.
  */
 export const regresosDe = (p) => (p?.elementos ?? []).filter((e) => e && !e.oculto && e.tipo === 'ataque' && e.modo === 'lanzamiento' &&
   !e.vehiculo && Array.isArray(e.origen)).flatMap((e) => {
@@ -61,7 +63,7 @@ export const regresosDe = (p) => (p?.elementos ?? []).filter((e) => e && !e.ocul
   if (!act.has('separacion') || !act.has('regreso')) return [];
   const d = e.desde ?? 0;
   return [{e, torre: e.regreso !== 'amerizaje', sep: d + plan.en.separacion, captura: d + plan.en.regreso,
-    espacio: e.orbita ? d + plan.en.orbita - 0.5 : Infinity}];
+    espacio: e.orbita ? d + plan.en.orbita - 0.5 - PRELUDIO_ESPACIO : Infinity}];
 });
 
 const cerca = (a, b, grados) => Math.hypot(a[0] - b[0], a[1] - b[1]) < grados;
@@ -109,8 +111,8 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
       captura: [r.captura - 1.4, r.captura + 2.6, (a, b) => (r.torre
-        ? [toma(a, {centro: r.e.origen, zoom: 12.3, rumbo: rumbo0 - 35, inclinacion: 52, corte: true}),
-          toma(b, {centro: r.e.origen, zoom: 12.45, rumbo: rumbo0 - 26, inclinacion: 52})]
+        ? [toma(a, {centro: r.e.origen, zoom: 13.9, rumbo: rumbo0 - 35, inclinacion: 60, corte: true}),
+          toma(b, {centro: r.e.origen, zoom: 14.05, rumbo: rumbo0 - 26, inclinacion: 60})]
         : [toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
           toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
     };

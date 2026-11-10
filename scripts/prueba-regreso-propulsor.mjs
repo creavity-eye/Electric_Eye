@@ -9,7 +9,7 @@
 //  5) La receta de la plantilla del chat «carga-estacion» y la guía del conector piden el regreso del propulsor.
 // Uso: node scripts/prueba-regreso-propulsor.mjs
 import {readFileSync} from 'node:fs';
-import {momentosRegreso, planMision, regresoPropulsorVisible, regresosDe, veoPropulsor} from '../servidor/regreso-propulsor.mjs';
+import {momentosRegreso, planMision, PRELUDIO_ESPACIO, regresoPropulsorVisible, regresosDe, veoPropulsor} from '../servidor/regreso-propulsor.mjs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -97,6 +97,12 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
   const editor = Object.fromEntries(m[1].split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([k, v]) => [k, Number(v)]));
   const srv = planMision().en;
   for (const [k, v] of Object.entries(editor)) if (Math.abs(srv[k] - v) > 1e-9) mal(`planMision: ${k} ${srv[k]} en el servidor y ${v} en el editor`);
+}
+// La subida al espacio del editor dura lo mismo que la que reserva el servidor.
+{
+  const src = readFileSync(new URL('../src/orbita-acople.ts', import.meta.url), 'utf8');
+  const v = Number(src.match(/PRELUDIO_ESPACIO = ([\d.]+)/)?.[1]);
+  if (v !== PRELUDIO_ESPACIO) mal(`PRELUDIO_ESPACIO: ${v} en el editor y ${PRELUDIO_ESPACIO} en el servidor`);
 }
 // 5) Recetas.
 {
