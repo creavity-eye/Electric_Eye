@@ -155,6 +155,9 @@ const pasos = [
   // Hiperreal es UN estilo (textura EOX + agua viva GEBCO + luz y etalonaje): además de la textura (arriba), pedido por
   // chat/MCP/plantillas ES/EN, luz y grano por fotograma deterministas, y el agua viva (determinismo y rendimiento).
   ['Hiperreal: chat, MCP y plantillas (ES/EN)', 'node', ['scripts/prueba-acabado-pedido.mjs']],
+  // Hiperreal sin «bachas» (queja Necoclí → ISS, 10-11): ascenso, ciudad, región y continente, 16:9/9:16, ES/EN; ninguna
+  // zona grande de color liso (plano de OSM, mancha urbana, mar sin batimetría, anillo de la viñeta) sobre la foto.
+  ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],

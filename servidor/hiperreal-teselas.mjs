@@ -6,11 +6,10 @@
 // llena la misma caché de antemano (uso sin red). La gradación (techo de luces, contraste, saturación) va en el estilo.
 // Sin red o con EE_HIPERREAL_SIN_RED=1 (pruebas): solo la caché; lo que falta, null (el servidor responde transparente).
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
-import {homedir} from 'node:os';
+import {rutaDatosGrandes} from './datos-grandes.mjs';
 import {dirname, join} from 'node:path';
 
-const BASE = process.env.EE_DATOS_GRANDES
-  ?? (process.platform === 'linux' ? '/tmp/claude-0/datos-grandes' : join(homedir(), 'ElectricEye-datos'));
+const BASE = rutaDatosGrandes('hiperreal'); // servidor/datos-grandes.mjs: la misma búsqueda que la batimetría
 export const CARPETA_HIPERREAL = join(BASE, 'hiperreal', 'eox');
 const URL_EOX = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg';
 const MAX_ZOOM = 13;
@@ -37,6 +36,23 @@ export const coordenadas = (ruta) => {
   return z <= MAX_ZOOM && x < n && y < n ? [z, x, y] : null;
 };
 
+/** Teselas que no se pudieron traer (ni caché ni EOX tras los reintentos): las lee /hiperreal/estado. */
+const estado = {fallos: 0, ultimo: '', motivo: ''};
+let ultimoAviso = 0;
+const avisarFallo = (k, motivo) => {
+  estado.fallos++;
+  estado.ultimo = k;
+  estado.motivo = motivo;
+  // Aviso en la consola del servidor (como mucho uno cada 30 s): sin él, la foto salía incompleta sin que nadie lo supiera.
+  if (Date.now() - ultimoAviso > 30000) {
+    ultimoAviso = Date.now();
+    console.warn(`  [hiperreal] EOX no dio la tesela ${k} tras 3 intentos (${motivo}): ${estado.fallos} sin foto; se verá la del nivel de arriba. ` +
+      `Para trabajar sin red: python scripts/hiperreal/preparar-textura.py · EOX tile ${k} failed after 3 tries (${motivo}).`);
+  }
+};
+/** Estado de la textura (para /hiperreal/estado): teselas que faltan y el último motivo. */
+export const estadoHiperreal = () => ({...estado, carpeta: CARPETA_HIPERREAL, sinRed: process.env.EE_HIPERREAL_SIN_RED === '1'});
+
 /** JPEG de la tesela (caché o EOX), o null si no hay ni caché ni red. */
 export const teselaHiperreal = async (z, x, y) => {
   const f = join(CARPETA_HIPERREAL, String(z), String(x), `${y}.jpg`);
@@ -47,16 +63,27 @@ export const teselaHiperreal = async (z, x, y) => {
     pendientes.set(k, (async () => {
       await turno();
       try {
-        const r = await fetch(URL_EOX.replace('{z}', z).replace('{x}', x).replace('{y}', y),
-          {headers: {'User-Agent': 'ElectricEye (estilo Hiperreal; cache local)'}, signal: AbortSignal.timeout(15000)});
-        if (!r.ok) return null;
-        const b = Buffer.from(await r.arrayBuffer());
-        if (!tipoImagen(b)) return null; // JPEG o PNG (EOX sirve PNG en algunas teselas polares)
-        mkdirSync(dirname(f), {recursive: true});
-        writeFileSync(`${f}.tmp`, b);
-        renameSync(`${f}.tmp`, f);
-        return b;
-      } catch {
+        // Hasta 3 intentos (0, 1 y 3 s) ante fallo de red, 429 o 5xx: un corte breve o el límite de EOX no deben dejar
+        // la foto sin tesela. Lo que siga faltando se avisa (avisarFallo), nunca en silencio.
+        let motivo = '';
+        for (const espera of [0, 1000, 3000]) {
+          if (espera) await new Promise((ok) => setTimeout(ok, espera));
+          try {
+            const r = await fetch(URL_EOX.replace('{z}', z).replace('{x}', x).replace('{y}', y),
+              {headers: {'User-Agent': 'ElectricEye (estilo Hiperreal; cache local)'}, signal: AbortSignal.timeout(15000)});
+            if (r.status === 404) return null; // EOX no tiene esa tesela: no es un fallo
+            if (!r.ok) { motivo = `HTTP ${r.status}`; if (r.status === 429 || r.status >= 500) continue; break; }
+            const b = Buffer.from(await r.arrayBuffer());
+            if (!tipoImagen(b)) { motivo = 'respuesta que no es imagen'; continue; } // JPEG o PNG (EOX sirve PNG en algunas polares)
+            mkdirSync(dirname(f), {recursive: true});
+            writeFileSync(`${f}.tmp`, b);
+            renameSync(`${f}.tmp`, f);
+            return b;
+          } catch (e) {
+            motivo = String(e?.message ?? e).split('\n')[0];
+          }
+        }
+        avisarFallo(k, motivo);
         return null;
       } finally {
         libre();

@@ -245,6 +245,11 @@ const recargarEstilo = () => {
     try {
       const estilo = await construirEstilo(p.estilo, opcionesDeEstilo(p), p.preset, escalaPuntos(p.ancho, p.alto));
       if (n !== recargaN) return; // hay una recarga más nueva: esta ya no vale
+      // Hiperreal sin foto base (sin red ni caché, EOX caído): aviso en el editor, no un mapa liso en silencio.
+      if (p.estilo === 'hiperreal') void import('./hiperreal-fuente').then(async (m) => {
+        const aviso = m.avisoTexturaHiperreal(await m.teselasHiperrealQueFaltan(), p.opciones.idioma);
+        if (aviso) { console.error(aviso); avisar(aviso); }
+      });
       olvidarEstado(map);
       map.setStyle(estilo, {diff: false});
       await new Promise<void>((ok) => map.once('style.load', () => ok()));

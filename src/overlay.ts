@@ -272,8 +272,8 @@ const mascaraHiper = (w: number, h: number) => {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const d = Math.hypot((x - cx) / (w / 2), (y - cy) / (h / 2)) * 0.7071;
-      const q = Math.min(1, Math.max(0, (d - 0.55) / 0.5));
-      m[y * w + x] = 1 - 0.26 * q * q * (3 - 2 * q);
+      const q = Math.min(1, Math.max(0, (d - 0.3) / 0.8)); // smootherstep (C2): sin anillo de Mach (ver FRAG_ETAL)
+      m[y * w + x] = 1 - 0.26 * q * q * q * (q * (q * 6 - 15) + 10);
     }
   }
   vinetaHiper = {w, h, m};
@@ -328,8 +328,10 @@ void main() {
   c = clamp(vec3(l0) + (c - vec3(l0)) * (1.08 - 0.5 * sat), 0.0, 255.0);
   vec2 ctr = vec2(tam.x * 0.5, tam.y * 0.47);
   float d = length((px - ctr) / (tam * 0.5)) * 0.7071; // elíptica: igual en las cuatro esquinas, en 16:9 y 9:16
-  float q = clamp((d - 0.55) / 0.5, 0.0, 1.0);
-  float v = 1.0 - 0.26 * q * q * (3.0 - 2.0 * q);
+  // Curva C2 (smootherstep) y entrada ancha: con el smoothstep a partir de d = 0,55 la segunda derivada saltaba y el
+  // ojo veía una banda de Mach, un anillo alrededor del centro sobre los fondos lisos (Necoclí → ISS, 10-11).
+  float q = clamp((d - 0.3) / 0.8, 0.0, 1.0);
+  float v = 1.0 - 0.26 * q * q * q * (q * (q * 6.0 - 15.0) + 10.0);
   vec3 i = floor(c);
   c = vec3(texture(lut, vec2((i.r + 0.5) / 256.0, 0.5)).r, texture(lut, vec2((i.g + 0.5) / 256.0, 0.5)).g,
     texture(lut, vec2((i.b + 0.5) / 256.0, 0.5)).b) * 255.0 * v;

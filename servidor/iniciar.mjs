@@ -5,7 +5,8 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
-import {coordenadas, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
+import {teselaGebco} from './gebco-teselas.mjs';
+import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
@@ -80,8 +81,6 @@ try {
 // nada ni depender de Vite. Así arranca en un segundo y no hay cachés que se queden viejas.
 const DIST = join(RAIZ, 'dist');
 const RELIEVE = join(RAIZ, 'relieve');
-// Datos grandes fuera de git y de dist/ (scripts/preparar-gebco.py): batimetría GEBCO del estilo hiperreal (~200 MB).
-const GEBCO = join(process.env.EE_DATOS_GRANDES || join(RAIZ, 'datos-grandes'), 'gebco');
 const TEMATICAS = join(RAIZ, 'public', 'data', 'tematicas');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.log('  Falta la carpeta dist/ del editor. Compilando (solo esta vez)...');
@@ -235,17 +234,21 @@ const atender = (req, res) => {
       return enviar(tesela, res);
     }
   }
-  // Batimetría GEBCO (estilo hiperreal). Sin teselas, 204: MapLibre lo toma como tesela vacía y se ve el mar de la imagen.
+  // Batimetría del estilo hiperreal (servidor/gebco-teselas.mjs).
   if (ruta.startsWith('/gebco/')) {
-    const tesela = normalize(join(GEBCO, ruta.slice('/gebco/'.length)));
-    if (tesela.startsWith(GEBCO + sep) && existsSync(tesela) && statSync(tesela).isFile()) {
-      res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'});
-      return enviar(tesela, res);
-    }
-    return res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    // GEBCO local o, si falta, la batimetría de AWS bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
+    const m = /^\/gebco\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec(ruta);
+    void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    });
+    return;
   }
   // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
   // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
+  if (ruta === '/hiperreal/estado') {
+    return res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoHiperreal()));
+  }
   if (ruta.startsWith('/hiperreal/')) {
     const c = coordenadas(ruta.slice('/hiperreal/'.length));
     void (c ? teselaHiperreal(...c) : Promise.resolve(null)).then((b) => {

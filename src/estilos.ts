@@ -1427,9 +1427,15 @@ export const escalaPuntos = (ancho: number, alto: number) => Math.min(1, Math.mi
 
 /** Estilos sobre los que se superpone el plano de ciudad ('calles' ya es OSM; el satélite lleva su foto). */
 export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'satelite';
-/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite) y las luces de noche. */
+/**
+ * Estilos cuya base es una foto de satélite real (Hiperreal: EOX Sentinel-2): a escala urbana la ciudad ya está en la
+ * imagen. Nada de rellenos planos encima (mancha urbana, suelo y agua del plano de OSM): eran las «bachas» lisas que
+ * tapaban la foto en el despegue de Necoclí (10-11). scripts/prueba-hiperreal-bachas.mjs lo vigila.
+ */
+export const ESTILOS_FOTO: EstiloId[] = ['hiperreal'];
+/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto) y las luces de noche. */
 export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
-  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces';
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_FOTO.includes(id);
 /** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
 export const ZOOM_URBANO = 9;
 /** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
@@ -1483,7 +1489,9 @@ export const sueloCiudad = (tierra: string) => {
 };
 
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
-  tierra: sueloCiudad(c.tierra),
+  // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
+  tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
+  foto: ESTILOS_FOTO.includes(id),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
