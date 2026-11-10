@@ -21,7 +21,7 @@ import {plantillaReel} from './plantilla-reel.mjs';
 import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
 import {destinoGC, elegirRumbo} from './rumbo-lanzamiento.mjs';
 import {FASES_MISION, planMision, regresoPropulsorVisible} from './regreso-propulsor.mjs';
-import {ajustarSitio} from './sitio-tierra.mjs';
+import {ajustarSitio, prepararCotas} from './sitio-tierra.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -810,13 +810,15 @@ const completarSinLectura = async (e, ctx) => {
         delete sitio.interior;
       }
       // Sitio hipotético: la plataforma (huella ~500 × 300 m) entera en tierra y a ≥ 300 m de la costa (máscara de agua
-      // real, servidor/sitio-tierra.mjs); si no cabe, al punto de tierra más cercano que cumple («sitio hipotético ajustado»).
+      // real, servidor/sitio-tierra.mjs) y en terreno llano (pendiente media ≤ 3° con el DEM Terrarium); si no cabe, al punto
+      // más cercano que cumple («sitio hipotético ajustado»).
       if (sitio?.hipotetico && Array.isArray(origen)) {
-        const aj = ajustarSitio(origen);
+        const aj = ajustarSitio(origen, {cota: await prepararCotas(origen)});
         if (aj.ajustado) {
           const en = ctx.p?.opciones?.idioma === 'en';
-          ctx.notas?.push(en ? `Pad moved ${aj.movidoKm} km inland to [${aj.punto.join(', ')}] so it sits on solid ground ≥ 300 m from the coast: say «hypothetical site, adjusted» in the source line.`
-            : `Plataforma movida ${String(aj.movidoKm).replace('.', ',')} km tierra adentro, a [${aj.punto.join(', ')}], para que quede entera en tierra firme a ≥ 300 m de la costa: pon «sitio hipotético ajustado» en la fuente.`);
+          const g = aj.pendiente == null ? '' : en ? `, mean slope ${aj.pendiente}°` : `, pendiente media ${String(aj.pendiente).replace('.', ',')}°`;
+          ctx.notas?.push(en ? `Pad moved ${aj.movidoKm} km to [${aj.punto.join(', ')}] so it sits on flat, solid ground ≥ 300 m from the coast${g}: say «hypothetical site, adjusted» in the source line.`
+            : `Plataforma movida ${String(aj.movidoKm).replace('.', ',')} km, a [${aj.punto.join(', ')}], para que quede entera en tierra firme y llana a ≥ 300 m de la costa${g}: pon «sitio hipotético ajustado» en la fuente.`);
           origen = aj.punto;
           sitio = {...sitio, ajustado: true, movidoKm: aj.movidoKm};
         }

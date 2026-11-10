@@ -1747,6 +1747,7 @@
       31.2
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "activa",
      "confirmado": true,
      "lanzamientos": {
@@ -1776,6 +1777,7 @@
       35.39167
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "activa",
      "confirmado": true,
      "lanzamientos": {
@@ -1806,6 +1808,7 @@
       21.36667
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "activa",
      "confirmado": true,
      "lanzamientos": {
@@ -1835,6 +1838,7 @@
       36.63133
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "activa",
      "confirmado": true,
      "lanzamientos": {
@@ -2925,6 +2929,7 @@
       8.71667
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "activa",
      "confirmado": true,
      "lanzamientos": {
@@ -3567,6 +3572,7 @@
       33.21667
      ],
      "precision": "plataforma",
+     "marina": true,
      "estado": "preparacion",
      "confirmado": true,
      "lanzamientos": {

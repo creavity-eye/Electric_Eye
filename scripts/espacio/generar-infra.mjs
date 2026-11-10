@@ -43,6 +43,10 @@ const actualizar = async () => {
 };
 
 const r5 = (x) => Math.round(x * 1e5) / 1e5;
+// Lanzamiento marino o aéreo sobre el mar (plataformas flotantes del mar Amarillo y de la China Meridional, Pegasus XL
+// desde el L-1011 frente a Kwajalein, plataforma marina de la ADD coreana): su posición LL2 está en el agua de verdad;
+// la prueba de tierra firme (scripts/prueba-sitios-tierra.mjs) las excluye.
+const MARINAS = new Set([59, 89, 216, 221, 251, 255]);
 
 export const generarInfra = (ll2) => {
   const anioConsulta = Number(ll2.consulta.slice(0, 4));
@@ -91,6 +95,7 @@ export const generarInfra = (ll2) => {
     const pad = {
       id: `ll2-${p.id}`, ll2: p.id, nombre, en: [r5(p.lon), r5(p.lat)],
       precision: repetidas.get(`${p.lat},${p.lon}`) > 1 ? 'complejo' : 'plataforma',
+      ...(MARINAS.has(p.id) ? {marina: true} : {}),
       estado, confirmado: n25 + n26 > 0 || (u?.proximos ?? 0) > 0 ? true : extra?.confirmado ?? false,
       lanzamientos: {[anioConsulta - 1]: n25, [anioConsulta]: n26}, ultimo: u?.ultimo ?? null, proximos: u?.proximos ?? 0, siguiente: u?.siguiente ?? null,
       historico: {orbitales: p.orbitales, total: p.total},

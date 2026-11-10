@@ -13,6 +13,8 @@ import {destinoGC} from '../servidor/rumbo-lanzamiento.mjs';
 import {mensajesEnIngles} from '../servidor/mensajes-en.mjs';
 import {PARECE_ESPANOL} from '../servidor/textos-en.mjs';
 
+// Sin red: el DEM Terrarium solo se lee de la caché (servidor/sitio-tierra.mjs, prepararCotas).
+process.env.EE_SIN_RED = '1';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 let fallos = 0;
 let pruebas = 0;
