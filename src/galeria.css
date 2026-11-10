@@ -324,3 +324,6 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
   body:not([data-vista="editor"]) .barra::-webkit-scrollbar { display: none; }
   body:not([data-vista="editor"]) .barra > * { flex: none; }
 }
+
+/* Catálogo grande (~2000 ciudades): el navegador no maqueta ni pinta las tarjetas fuera de la vista. */
+.ciu-tarjeta { content-visibility: auto; contain-intrinsic-size: auto 340px; }

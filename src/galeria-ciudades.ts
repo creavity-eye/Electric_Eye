@@ -283,10 +283,22 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     return art;
   };
 
+  // Texto de búsqueda de cada ciudad (nombres, país, hitos en ES y EN), normalizado una sola vez: con ~2000 ciudades
+  // normalizarlo en cada tecla costaba segundos.
+  const pajares = new WeakMap<Ciudad, string>();
+  const pajar = (c: Ciudad) => {
+    let x = pajares.get(c);
+    if (x === undefined) {
+      x = sinAcentos([c.nombre, c.nombre_en, c.pais_nombre ?? '', paisEnIngles(c), c.pais, ...c.hitos.flatMap((h) => [h.nombre, hitoEnIngles(h)])].join('\n'));
+      pajares.set(c, x);
+    }
+    return x;
+  };
+  const TANDA = 120;
+  let turnoPintar = 0;
   const pintar = () => {
     const q = sinAcentos(texto.trim());
-    const lista = ciudades.filter((c) => (!continente || c.continente === continente) && (!q ||
-      [c.nombre, c.nombre_en, c.pais_nombre ?? '', paisEnIngles(c), c.pais, ...c.hitos.flatMap((h) => [h.nombre, hitoEnIngles(h)])].some((s) => sinAcentos(s).includes(q))));
+    const lista = ciudades.filter((c) => (!continente || c.continente === continente) && (!q || pajar(c).includes(q)));
     cuenta.textContent = `${lista.length} ${idiomaActual() === 'en' ? 'of' : 'de'} ${ciudades.length}`;
     portadas.clear();
     if (!lista.length) {
@@ -295,7 +307,20 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       rejilla.replaceChildren(vacio);
       return;
     }
-    rejilla.replaceChildren(...lista.map(tarjeta));
+    // Por tandas: las primeras 120 tarjetas ya y el resto en segundo plano, una tanda por cuadro (con ~2000 ciudades,
+    // construirlas todas de golpe a cada tecla o cambio de idioma bloqueaba la página segundos). Un repintado nuevo
+    // cancela las tandas pendientes del anterior.
+    const turno = ++turnoPintar;
+    rejilla.replaceChildren(...lista.slice(0, TANDA).map(tarjeta));
+    let hechas = Math.min(TANDA, lista.length);
+    const seguir = () => {
+      if (turno !== turnoPintar || hechas >= lista.length) return;
+      const mas = lista.slice(hechas, hechas + TANDA).map(tarjeta);
+      hechas += mas.length;
+      rejilla.append(...mas);
+      setTimeout(seguir, 0);
+    };
+    setTimeout(seguir, 0);
   };
   window.addEventListener('ee-idioma', () => { if (cargada) pintar(); });
   buscar.addEventListener('input', () => {
