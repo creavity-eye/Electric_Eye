@@ -530,6 +530,10 @@ function renderLinea() {
   }
   filas.append(fCam);
 
+  // Estado vacío: una línea de tiempo en blanco no decía qué hacer (ux-editor).
+  if (p.elementos.length === 0) {
+    filas.append(el('div', {className: 'pistas-vacio', textContent: 'Aquí aparecerá cada elemento con su barra de tiempo. Añade uno con una herramienta, una capa de datos o el chat.'}));
+  }
   // Una pista por elemento
   for (const e of p.elementos) {
     const f = el('div', {className: 'pista' + (sel?.tipo === 'el' && sel.id === e.id ? ' sel' : '')});
@@ -537,10 +541,13 @@ function renderLinea() {
     etq.addEventListener('click', () => seleccionar({tipo: 'el', id: e.id}));
     f.append(etq);
     const fin = e.hasta ?? p.duracion;
-    const b = el('div', {className: 'bloque', textContent: e.nombre});
+    const b = el('div', {className: 'bloque', textContent: e.nombre, title: e.nombre});
     b.style.left = `${xDe(e.desde)}px`;
     b.style.width = `${Math.max(6, xDe(fin) - xDe(e.desde))}px`;
-    b.style.background = colorElemento(e);
+    // Rótulo legible sobre cualquier color: un elemento blanco o amarillo dejaba su nombre en blanco sobre blanco (ux-editor).
+    const cb = coloresBarra(colorElemento(e));
+    b.style.background = cb.fondo;
+    b.style.color = cb.texto;
     const tir = el('div', {className: 'tirador'});
     b.append(tir);
     // Capa animada: su tramo de animación, rayado dentro del bloque (dónde empieza y acaba en la línea de tiempo).
@@ -625,6 +632,27 @@ function seleccionar(s: typeof sel) {
 /** El botón «⇄ Rutas comerciales» refleja el proyecto en curso (también al abrir uno de la galería que ya las trae). */
 const sincronizarRutas = () => $('b-rutas')?.classList.toggle('activo', p.elementos.some((e) => e.tipo === 'capa' && e.capa === 'rutas-maritimas'));
 
+/** Rótulo y fondo de una barra de la línea de tiempo con contraste AA (≥ 4,5:1) sobre cualquier color de elemento:
+ *  texto negro o blanco, el que más contraste dé; si ninguno llega (tonos medios: verde, rojo), el fondo se oscurece lo
+ *  justo hacia negro, sin cambiar de tono. Acepta #rgb, #rrggbb y rgb(). */
+function coloresBarra(color: string): {texto: string; fondo: string} {
+  let c: number[] | null = null;
+  const h = color.trim().match(/^#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/i);
+  const m = color.match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i);
+  if (h) {
+    const x = h[1].length === 3 ? h[1].split('').map((d) => d + d).join('') : h[1];
+    c = [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+  } else if (m) c = [m[1], m[2], m[3]].map(Number);
+  if (!c) return {texto: '#fff', fondo: color};
+  const lin = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = (k: number[]) => 0.2126 * lin(k[0]) + 0.7152 * lin(k[1]) + 0.0722 * lin(k[2]);
+  const l0 = L(c);
+  if ((l0 + 0.05) / 0.05 >= 4.5 && (l0 + 0.05) / 0.05 >= 1.05 / (l0 + 0.05)) return {texto: '#000', fondo: color};
+  let k = c;
+  for (let f = 1; f > 0 && 1.05 / (L(k) + 0.05) < 4.5; f -= 0.04) k = c.map((v) => Math.round(v * f));
+  return {texto: '#fff', fondo: `rgb(${k.join(', ')})`};
+}
+
 function renderLista() {
   sincronizarRutas();
   refrescarCapasDatos();
@@ -635,6 +663,11 @@ function renderLista() {
   }
   for (const e of [...p.elementos].reverse()) {
     const li = el('li', {className: sel?.tipo === 'el' && sel.id === e.id ? 'sel' : ''});
+    // Con teclado también (Tab hasta el elemento, Intro o Espacio lo selecciona): antes solo respondía al ratón.
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-pressed', String(sel?.tipo === 'el' && sel.id === e.id));
+    li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); li.click(); } });
     const chip = el('span', {className: 'chip'});
     chip.style.background = colorElemento(e);
     li.append(chip, el('span', {textContent: e.nombre}), el('span', {className: 'tipo', textContent: nombreTipo(e)}));

@@ -181,6 +181,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Herramientas': 'Tools',
   'Elementos': 'Elements',
   'Aún no hay elementos. Elige una herramienta y haz clic en el mapa.': 'No elements yet. Pick a tool and click on the map.',
+  'Aquí aparecerá cada elemento con su barra de tiempo. Añade uno con una herramienta, una capa de datos o el chat.': 'Each element will appear here with its time bar. Add one with a tool, a data layer or the chat.',
   'Atlas 3D (geopolítico)': '3D Atlas (geopolitical)',
   'Documental (papel)': 'Documentary (paper)',
   'Geopolítico (relieve)': 'Geopolitical (relief)',
