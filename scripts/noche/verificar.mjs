@@ -169,6 +169,9 @@ const pasos = [
   // Hiperreal sin «bachas» (queja Necoclí → ISS, 10-11): ascenso, ciudad, región y continente, 16:9/9:16, ES/EN; ninguna
   // zona grande de color liso (plano de OSM, mancha urbana, mar sin batimetría, anillo de la viñeta) sobre la foto.
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
+  // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
+  // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
+  ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],

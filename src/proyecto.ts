@@ -736,6 +736,14 @@ export type OpcionesEstilo = {
    * calle (src/ciudad-edificios3d.ts). Sin ella, sol de media tarde (suroeste, 38°).
    */
   ciudadHora?: number;
+  /**
+   * Latitud y fecha (ISO) del sol del mapa fotográfico (src/sol-mapa.ts): relieve sombreado y etalonaje de cine del estilo
+   * Hiperreal. Sin latitud, la del primer plano de cámara (opcionesDeEstilo); sin fecha, finales de mayo.
+   */
+  solLat?: number;
+  solFecha?: string;
+  /** Etalonaje de cine de los estilos de foto (src/overlay.ts, etalonajeFoto). Por defecto, sí; `false` deja la textura tal cual. */
+  etalonajeFoto?: boolean;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
   ciudadHoraDorada?: boolean;
   /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */
@@ -1212,9 +1220,11 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
 export const esMapaDeEpoca = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>) =>
   p.epoca != null || Boolean(p.opciones.politicaEpoca || p.opciones.capaHistorica || p.opciones.suelo) ||
   p.elementos.some((e) => e.tipo === 'epoca' && !e.oculto);
-export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>): OpcionesEstilo => {
+export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'> & Partial<Pick<Proyecto, 'camara'>>): OpcionesEstilo => {
   const epoca = esMapaDeEpoca(p);
-  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, manchaUrbana: p.opciones.manchaUrbana ?? !epoca};
+  const lat = p.camara?.[0]?.centro?.[1];
+  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
+    ...(p.opciones.solLat === undefined && Number.isFinite(lat) ? {solLat: lat} : {})};
 };
 /**
  * Línea de fuente con «© OpenStreetMap contributors» cuando el plano de ciudad automático (opcionesDeEstilo) llega a
