@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "proyecto": {
+    "ruta": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json"
+  },
+  "tiempos": [
+    5,
+    12,
+    31,
+    61
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    },
+    {
+      "tipo": "blender",
+      "perfil": "borrador",
+      "codigo": {
+        "rama": "wip/blender-cine"
+      },
+      "proyecto": "execution/blender/ejemplos/necocli-iss.json",
+      "opcional": true
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "wip/circuito-pc",
+    "commit": "34baaf0ef33d7b6977ce9c4316d2ba012e0b3dbd"
+  },
+  "id": "necocli-iss-gpu-1",
+  "creada": "2026-11-10T19:48:31Z",
+  "autor": "nube"
+}
