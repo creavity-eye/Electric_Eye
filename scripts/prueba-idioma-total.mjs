@@ -49,6 +49,8 @@ const RECOGER = () => {
     // quitan de los textos de ese bloque y no de los demás (con ~2000 ciudades, «David» o «Jammu» como propios globales
     // borraban palabras de textos ajenos y la prueba fallaba en falso).
     const local = (e, v) => {
+      // Un nombre propio ya marcado entero (data-propio: un monumento) se deja como está para que la lista global lo quite.
+      if (e?.closest('[data-propio]')) return v.trim();
       for (let x = e?.closest('[data-propio-local]'); x; x = x.parentElement?.closest('[data-propio-local]')) {
         for (const q of x.dataset.propioLocal.split('|').filter(Boolean).sort((a, b) => b.length - a.length)) v = v.split(q).join(' ');
       }
