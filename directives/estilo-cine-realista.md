@@ -22,10 +22,11 @@ de cada carpeta, sacados con `python3 execution/medir_estilo_video.py <slug> --t
 Situación medida hoy (comparaciones `referencias/videos/*/comparacion-*.jpg`): mapa hiperreal lum 0,21–0,23, **contraste 0,14–0,17**,
 R/B 0,73–0,78 → plano, oscuro y frío frente a 0,45–0,73 y R/B 1,16 del referente. Tanque 3D: R/B 0,93 vs 1,46. Órbita: ya en rango
 (lum 0,09, contraste 0,39, sombra 0,79) salvo saturación 0,31 vs 0,53.
-**11-11 (rama estilo-luz):** etalonaje de cine de los estilos de foto (`etalonajeFoto` en `src/overlay.ts`) y relieve con el
-sol real del lugar/fecha/hora (`src/sol-mapa.ts`): Necoclí/Urabá pasan a lum 0,39–0,40, contraste 0,53–0,58, R/B 1,03–1,07
-(luces 1,37–1,51, sombras 0,38–0,78), sat 0,31–0,38, 0 % quemado. Puerta: `scripts/prueba-perfil-luz.mjs`. Capturas:
-`docs/img/estilo-luz/`. El ΔE frente a EOX se mide sobre la textura base (`etalonajeFoto: false`).
+**11-11 (rama estilo-luz, 2.ª versión tras revisión):** la 1.ª cumplía los números (contraste 0,53) pero parecía filtro HDR.
+Ahora `etalonajeFoto` (`src/overlay.ts`) es una curva global suave con techo de contraste 0,48, agua casi intacta y suavizada,
+luces ≤ 0,91 sin virar a amarillo. Necoclí/Urabá: lum 0,30–0,32, contraste 0,41–0,43, R/B 0,96–1,00, ΔE frente a la textura
+base 11,5–15,0. Relieve con el sol real del lugar/fecha/hora (`src/sol-mapa.ts`). Puerta: `scripts/prueba-perfil-luz.mjs`
+(+ `execution/naturalidad_foto.py`). Capturas frente a la textura base y a las teselas EOX reales: `docs/img/estilo-luz/`.
 
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |

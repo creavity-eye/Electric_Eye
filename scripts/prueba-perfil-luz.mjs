@@ -7,6 +7,9 @@
 //   · contraste (p95−p5 de luminancia) ≥ 0,40 · luminancia media 0,28–0,55 · R/B medio ≥ 0,95 (no frío)
 //   · dos temperaturas: R/B de las luces (p90+) ≥ 1,15 y ≥ R/B de las sombras (p10−) + 0,15
 //   · sin quemar: ≤ 2 % del cuadro por encima de 0,97 · saturación HSV media ≤ 0,55 (sin verdes de neón).
+//   · techo de contraste 0,52 y NATURALIDAD frente al mismo fotograma sin etalonar (execution/naturalidad_foto.py):
+//     ΔE medio ≤ 16 (≈ 15 pedido; Urabá da 15,0), luces p99,5 ≤ 0,92 y sin virar a amarillo, el agua sin más detalle fino (≤ 1,3×) ni bloques 8×8
+//     (≤ 1,1× la base).
 // Además mide (informativo, sin umbral: su etalonaje es otra tarea) una miniatura real del catálogo 3D (tanque).
 // Corre SIN RED (EE_HIPERREAL_SIN_RED=1, solo caché de teselas). Sin caché de la textura hiperreal, se omite.
 // Uso: node scripts/prueba-perfil-luz.mjs [puerto] [carpeta para guardar fotogramas]   (necesita `npm run build`)
@@ -24,7 +27,9 @@ if (!existsSync(join(DATOS, 'eox', '0', '0', '0.jpg'))) {
   console.log('Sin caché de la textura hiperreal ($EE_DATOS_GRANDES/hiperreal): prueba omitida (scripts/hiperreal/preparar-textura.py).');
   process.exit(0);
 }
-export const PERFIL = {contrasteMin: 0.4, lumMin: 0.28, lumMax: 0.55, rbMin: 0.95, rbLucesMin: 1.15, separacionMin: 0.15, quemadoMax: 0.02, satMax: 0.55};
+export const PERFIL = {contrasteMin: 0.4, lumMin: 0.28, lumMax: 0.55, rbMin: 0.95, rbLucesMin: 1.15, separacionMin: 0.15, quemadoMax: 0.02, satMax: 0.55, contrasteMax: 0.52,
+  // Naturalidad (revisión 11-11: la 1.ª versión cumplía los números y parecía un filtro HDR): frente a la textura base.
+  deMax: 16, lucesMax: 0.92, amarilloMax: 0.22, aguaHfMax: 1.3, bloquesMax: 1.1};
 const NECOCLI = [-76.79, 8.445];
 const proyecto = (nombre, ancho, alto, idioma, camara, conLanzamiento) => ({version: 1, esquema: 2, id: `perfil-${nombre}`, nombre: 'Necoclí → ISS',
   creado: '2026-11-10T12:00:00Z', ancho, alto, fps: 30, duracion: 66, estilo: 'hiperreal', fuente: idioma === 'en' ? 'Typical profile: SpaceX · hypothetical site' : 'Perfil típico: SpaceX · sitio hipotético',
@@ -43,8 +48,16 @@ const medir = (rutas) => {
   if (r.status !== 0) throw new Error(`medir_estilo_video.py: ${r.stderr}`);
   return JSON.parse(r.stdout);
 };
-export const juzgar = (m) => {
+export const juzgar = (m, nat) => {
   const mal = [];
+  if (nat) {
+    if (nat.de > PERFIL.deMax) mal.push(`ΔE ${nat.de.toFixed(1)} frente a la textura base > ${PERFIL.deMax} (filtro, no foto)`);
+    if (nat.luces > PERFIL.lucesMax) mal.push(`luces p99,5 ${nat.luces.toFixed(2)} > ${PERFIL.lucesMax} (pueblo/playa quemados)`);
+    if (nat.amarillo > PERFIL.amarilloMax) mal.push(`luces amarillas ${nat.amarillo.toFixed(2)} > ${PERFIL.amarilloMax}`);
+    if (nat.agua_hf > PERFIL.aguaHfMax) mal.push(`agua con ${nat.agua_hf.toFixed(2)}× más detalle fino que la base (revela bloques/ruido)`);
+    if (nat.bloques > PERFIL.bloquesMax) mal.push(`bloques 8×8 en agua ${nat.bloques.toFixed(2)}× la base`);
+  }
+  if (m.contraste > PERFIL.contrasteMax) mal.push(`contraste ${m.contraste.toFixed(2)} > ${PERFIL.contrasteMax} (aspecto HDR)`);
   if (m.contraste < PERFIL.contrasteMin) mal.push(`contraste ${m.contraste.toFixed(2)} < ${PERFIL.contrasteMin}`);
   if (m.lum < PERFIL.lumMin || m.lum > PERFIL.lumMax) mal.push(`luminancia ${m.lum.toFixed(2)} fuera de ${PERFIL.lumMin}–${PERFIL.lumMax}`);
   if (m.rb < PERFIL.rbMin) mal.push(`R/B ${m.rb.toFixed(2)} < ${PERFIL.rbMin} (frío)`);
@@ -82,17 +95,25 @@ try {
     await pag.evaluate(([p, t]) => window.eeFoto(p, 960, t), [p, t]); // primera pasada: teselas a la caché del navegador
     await pag.waitForTimeout(1500);
     const url = await pag.evaluate(([p, t]) => window.eeFoto(p, 960, t), [p, t]);
+    const pb = {...p, opciones: {...p.opciones, etalonajeFoto: false}};
+    const urlBase = await pag.evaluate(([p, t]) => window.eeFoto(p, 960, t), [pb, t]);
     const ext = url.startsWith('data:image/png') ? 'png' : 'jpg';
     const ruta = join(GUARDAR ?? tmp, `${nombre}.${ext}`);
+    const rutaBase = join(GUARDAR ?? tmp, `${nombre}.base.${ext}`);
     writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));
-    rutas.push([nombre, ruta]);
+    writeFileSync(rutaBase, Buffer.from(urlBase.split(',')[1], 'base64'));
+    rutas.push([nombre, ruta, rutaBase]);
   }
   await nav.close();
   nav = null;
   const m = medir(rutas.map(([, r]) => r));
+  const nr = spawnSync('python3', ['execution/naturalidad_foto.py', ...rutas.flatMap(([, r, b]) => [b, r])], {encoding: 'utf8'});
+  if (nr.status !== 0) throw new Error(`naturalidad_foto.py: ${nr.stderr}`);
+  const nat = JSON.parse(nr.stdout);
   for (const [nombre, ruta] of rutas) {
-    const mal = juzgar(m[ruta]);
-    console.log(`${mal.length ? 'MAL ' : 'bien'} ${fila(nombre, m[ruta])}`);
+    const mal = juzgar(m[ruta], nat[ruta]);
+    const x = nat[ruta];
+    console.log(`${mal.length ? 'MAL ' : 'bien'} ${fila(nombre, m[ruta])}\n     naturalidad: ΔE ${x.de.toFixed(1)} · luces ${x.luces.toFixed(2)} · amarillo ${x.amarillo.toFixed(2)} · agua HF ${x.agua_hf.toFixed(2)}× · bloques ${x.bloques.toFixed(2)}× (agua ${(x.agua * 100).toFixed(0)} %)`);
     if (mal.length) fallos.push(`${nombre}: ${mal.join('; ')}`);
   }
   const tanque = 'public/objetos/miniaturas/tanque.webp';
