@@ -71,10 +71,63 @@ export const escribirPng = (w, h, rgb) => {
   for (let y = 0; y < h; y++) rgb.copy(raw, y * (w * 3 + 1) + 1, y * w * 3, (y + 1) * w * 3);
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), trozo('IHDR', ih), trozo('IDAT', deflateSync(raw)), trozo('IEND', Buffer.alloc(0))]);
 };
-/** Terrarium: tierra (≥ 0 m) a +2 m, el fondo marino intacto. */
-export const aplanarTierra = ({w, h, rgb}) => {
-  for (let i = 0; i < rgb.length; i += 3) {
-    if (rgb[i] * 256 + rgb[i + 1] + rgb[i + 2] / 256 - 32768 >= 0) { rgb[i] = 128; rgb[i + 1] = 2; rgb[i + 2] = 0; }
+// Máscara de mar real (public/data/oceano.geojson, Natural Earth, en celdas de 5°): la cota sola no basta, Qattara,
+// el mar Muerto o Turpan están bajo el nivel del mar y salían pintados de mar. Anillos con su caja, cargados una vez.
+let anillos = null;
+const cargarAnillos = () => {
+  if (anillos) return anillos;
+  anillos = [];
+  try {
+    const gj = JSON.parse(readFileSync(new URL('../public/data/oceano.geojson', import.meta.url), 'utf8'));
+    for (const f of gj.features) {
+      const g = f.geometry;
+      for (const pol of g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) {
+        for (const r of pol) {
+          let [o, s, e, n] = [180, 90, -180, -90];
+          for (const [x, y] of r) { o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+          anillos.push({r, caja: [o, s, e, n]});
+        }
+      }
+    }
+  } catch (e) {
+    console.warn(`  [hiperreal] Sin máscara de mar (${e.message}): las depresiones interiores pueden salir de mar.`);
+  }
+  return anillos;
+};
+/** Máscara (1 = mar) de la tesela z/x/y de w×h píxeles: relleno par-impar por filas. Null si no hay máscara. */
+export const mascaraMar = (z, x, y, w, h) => {
+  const A = cargarAnillos();
+  if (!A.length) return null;
+  const n = 2 ** z;
+  const lon = (px) => ((x + px / w) / n) * 360 - 180;
+  const lat = (py) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + py / h)) / n))) * 180) / Math.PI;
+  const [o, e, nn, ss] = [lon(0), lon(w), lat(0), lat(h)];
+  const cerca = A.filter(({caja: c}) => c[0] <= e && c[2] >= o && c[1] <= nn && c[3] >= ss);
+  const m = new Uint8Array(w * h);
+  for (let py = 0; py < h; py++) {
+    const la = lat(py + 0.5);
+    const xs = [];
+    for (const {r, caja} of cerca) {
+      if (la < caja[1] || la > caja[3]) continue;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [x1, y1] = r[i], [x2, y2] = r[j];
+        if ((y1 > la) !== (y2 > la)) xs.push(x1 + ((la - y1) * (x2 - x1)) / (y2 - y1));
+      }
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const a = Math.max(0, Math.ceil(((xs[k] + 180) / 360 * n - x) * w - 0.5));
+      const b = Math.min(w - 1, Math.floor(((xs[k + 1] + 180) / 360 * n - x) * w - 0.5));
+      for (let px = a; px <= b; px++) m[py * w + px] = 1;
+    }
+  }
+  return m;
+};
+/** Terrarium: tierra (≥ 0 m) y depresiones de tierra adentro (fuera de la máscara de mar) a +2 m; el fondo marino intacto. */
+export const aplanarTierra = ({w, h, rgb}, mascara = null) => {
+  for (let i = 0, p = 0; i < rgb.length; i += 3, p++) {
+    const tierra = rgb[i] * 256 + rgb[i + 1] + rgb[i + 2] / 256 - 32768 >= 0 || (mascara && !mascara[p]);
+    if (tierra) { rgb[i] = 128; rgb[i + 1] = 2; rgb[i + 2] = 0; }
   }
   return escribirPng(w, h, rgb);
 };
@@ -99,7 +152,7 @@ export const teselaGebco = async (z, x, y) => {
             if (!r.ok) { motivo = `HTTP ${r.status}`; continue; }
             const png = leerPng(Buffer.from(await r.arrayBuffer()));
             if (!png) { motivo = 'PNG inesperado'; continue; }
-            const b = aplanarTierra(png);
+            const b = aplanarTierra(png, mascaraMar(z, x, y, png.w, png.h));
             mkdirSync(dirname(f), {recursive: true});
             writeFileSync(`${f}.tmp`, b);
             renameSync(`${f}.tmp`, f);

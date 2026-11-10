@@ -75,6 +75,47 @@ try {
     console.log(`${ok ? 'bien' : 'MAL '} ${nombre}: liso ${(r.liso * 100).toFixed(1)} % · mayor mancha ${(r.mayor * 100).toFixed(1)} %`);
     if (!ok) fallos.push(`${nombre}: ${(r.liso * 100).toFixed(1)} % del cuadro liso, mancha de ${(r.mayor * 100).toFixed(1)} % (máx. ${MAX_LISO * 100} % y ${MAX_MANCHA * 100} %): colores planos sobre la foto`);
   }
+  // Color frente al referente (EOX Sentinel-2 cloudless, las mismas teselas que usa el estilo): media Lab del cuadro
+  // cenital frente a la media de las 5×5 teselas EOX del centro. ΔE76 < 10 en el mar somero, el mar abierto y la tierra:
+  // ni turquesa inventado, ni mar negro, ni verde apagado.
+  for (const [nombre, centro, z] of [['golfo-uraba (mar somero)', [-76.86, 8.33], 10], ['caribe (mar abierto)', [-77.4, 12.2], 7],
+    ['tierra (Urabá)', [-76.45, 7.9], 10]]) {
+    const p = proyecto(`de-${z}`, 1920, 1080, 'es', fija(centro, z), false);
+    p.opciones = {...p.opciones, etiquetasPaises: false, ciudades: false, rios: false, mares: false};
+    p.fuente = '';
+    await pag.evaluate(([p]) => window.eeFoto(p, 960, 2), [p]);
+    await pag.waitForTimeout(1500);
+    const r = await pag.evaluate(async ([p, centro, z]) => {
+      const lab = (r, g, b) => {
+        const f = (c) => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; };
+        const [R, G, B] = [f(r), f(g), f(b)];
+        const q = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+        const X = q((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047), Y = q(0.2126 * R + 0.7152 * G + 0.0722 * B), Zz = q((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+        return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Zz)];
+      };
+      const media = (d, w, h, x0, y0, x1, y1) => {
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        return lab(r / n, g / n, b / n);
+      };
+      const img = await createImageBitmap(await (await fetch(await window.eeFoto(p, 960, 2))).blob());
+      const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+      c.drawImage(img, 0, 0);
+      const W = img.width, H = img.height;
+      const nuestro = media(c.getImageData(0, 0, W, H).data, W, H, Math.round(W * 0.3), Math.round(H * 0.3), Math.round(W * 0.7), Math.round(H * 0.7));
+      const n = 2 ** z, fx = (centro[0] + 180) / 360 * n, fy = (1 - Math.asinh(Math.tan(centro[1] * Math.PI / 180)) / Math.PI) / 2 * n;
+      const m = new OffscreenCanvas(256, 256).getContext('2d');
+      const x0 = Math.floor(fx), y0 = Math.floor(fy);
+      const t = await createImageBitmap(await (await fetch(`hiperreal/${z}/${x0}/${y0}.jpg`)).blob());
+      m.drawImage(t, 0, 0);
+      const eox = media(m.getImageData(0, 0, 256, 256).data, 256, 256, 0, 0, 256, 256);
+      return {nuestro, eox, de: Math.hypot(nuestro[0] - eox[0], nuestro[1] - eox[1], nuestro[2] - eox[2])};
+    }, [p, centro, z]);
+    const ok = r.de < 10;
+    const f = (v) => v.map((x) => x.toFixed(0)).join('/');
+    console.log(`${ok ? 'bien' : 'MAL '} ΔE ${nombre}: ${r.de.toFixed(1)} (nuestro Lab ${f(r.nuestro)} · EOX ${f(r.eox)})`);
+    if (!ok) fallos.push(`ΔE ${nombre} = ${r.de.toFixed(1)} frente a EOX (máx. 10)`);
+  }
   await nav.close();
 } catch (e) {
   fallos.push(String(e?.stack ?? e));

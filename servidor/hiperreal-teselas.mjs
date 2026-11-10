@@ -12,7 +12,7 @@ import {dirname, join} from 'node:path';
 const BASE = rutaDatosGrandes('hiperreal'); // servidor/datos-grandes.mjs: la misma búsqueda que la batimetría
 export const CARPETA_HIPERREAL = join(BASE, 'hiperreal', 'eox');
 const URL_EOX = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg';
-const MAX_ZOOM = 13;
+const MAX_ZOOM = 14;
 const MAX_A_LA_VEZ = 4; // cortesía con EOX: nunca más de 4 descargas simultáneas
 let enCurso = 0;
 const cola = [];
