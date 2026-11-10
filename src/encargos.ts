@@ -110,7 +110,9 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
     if (!fin) {
       const pct = t.total ? Math.round((t.hecho / t.total) * 100) : 0;
       pastilla.className = 'render-estado';
-      const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total} (${pct} %)`}` +
+      // Lo que más importa va delante (el porcentaje): con la barra apretada (1440 px) la pastilla se recorta a
+      // «🎬 R…» y no decía nada (10-11).
+      const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${pct} % · ${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total}`}` +
         ` · ${textoTiempo(t.segundos, t.restante)}`;
       // El texto va en su propio hueco, que se recorta con «…» si falta sitio (el completo queda en el título): la
       // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8).
@@ -128,7 +130,7 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} ${E('Done', 'Listo')} · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="${E('Open the video folder', 'Abrir la carpeta del vídeo')}">📂</button>` +
         ` <button data-accion="cerrar" title="${E('Hide', 'Ocultar')}">✕</button>`;
       ultimaRuta = t.ruta;
-      avisar(`Vídeo guardado: ${t.ruta}`);
+      avisar(`${E('Video saved', 'Vídeo guardado')}: ${t.ruta}`);
     } else {
       pastilla.className = 'render-estado error';
       const texto = `⚠️ ${t.fase === 'cancelado' ? E('Render cancelled', 'Render cancelado') : `${E('The render failed', 'El render falló')}: ${t.error ?? ''}`}`;

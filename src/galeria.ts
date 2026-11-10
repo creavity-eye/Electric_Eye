@@ -54,6 +54,10 @@ const FASES: Record<string, string> = {
   'en cola': 'En cola', preparando: 'Preparando', renderizando: 'Renderizando', cerrando: 'Guardando',
   listo: 'Listo', error: 'Error', cancelado: 'Cancelado', rechazado: 'Rechazado', reintentando: 'Reintentando (corte de red)',
 };
+const FASES_EN: Record<string, string> = {
+  'en cola': 'Queued', preparando: 'Preparing', renderizando: 'Rendering', cerrando: 'Saving',
+  listo: 'Done', error: 'Error', cancelado: 'Cancelled', rechazado: 'Rejected', reintentando: 'Retrying (network drop)',
+};
 const TERMINADAS = new Set(['listo', 'error', 'cancelado', 'rechazado']);
 const CLAVE_VISTA = 'electric-eye:vista';
 const CLAVE_FORMATOS = 'electric-eye:formatos-escenarios';
@@ -269,48 +273,52 @@ export const iniciarGaleria = (o: Opciones) => {
     let elegidos = [...formatos];
     const todos = lista.length > 1;
     const resumen = crear('dl', 'gal-resumen');
-    const boton = botonDe('Renderizar', 'primario');
-    const cancelar = botonDe('Cancelar');
+    // Todo en el idioma de la interfaz (antes «Renderizar 2 vídeos», «Metraje», «calculando…» con la interfaz en inglés).
+    const boton = botonDe(T('Renderizar', 'Render'), 'primario');
+    const cancelar = botonDe(T('Cancelar', 'Cancel'));
     let pedido = 0;
     const actualizar = async () => {
       const n = lista.length * elegidos.length;
-      boton.textContent = `Renderizar ${plural(n, 'vídeo', 'vídeos')}`;
+      boton.textContent = en() ? `Render ${n} video${n === 1 ? '' : 's'}` : `Renderizar ${plural(n, 'vídeo', 'vídeos')}`;
       const metraje = lista.reduce((s, e) => s + e.duracion, 0) * elegidos.length;
       const fila = (dt: string, dd: string) => [crear('dt', '', dt), crear('dd', '', dd)];
-      const carpeta = todos ? 'Salidas\\Escenarios\\ (una carpeta por escenario)' : `Salidas\\${conBarrasWindows(carpetaDe(lista[0]))}`;
-      const calculando = crear('dd', 'gal-tenue', 'calculando…');
+      const carpeta = todos ? `Salidas\\Escenarios\\ ${T('(una carpeta por escenario)', '(one folder per scenario)')}` : `Salidas\\${conBarrasWindows(carpetaDe(lista[0]))}`;
+      const calculando = crear('dd', 'gal-tenue', T('calculando…', 'estimating…'));
+      const nombreFormato = (f: Formato) => (en() ? {h: 'Landscape', v: 'Vertical'}[f] : FORMATOS[f].nombre);
       resumen.replaceChildren(
-        ...fila('Vídeos', todos ? `${n} (${plural(lista.length, 'escenario', 'escenarios')} × ${elegidos.map((f) => FORMATOS[f].corto).join(' y ')})`
-          : elegidos.map((f) => `${FORMATOS[f].nombre} ${FORMATOS[f].medida}`).join(' + ')),
-        ...fila('Metraje', `${reloj(metraje)} en total · 30 fps`),
-        crear('dt', '', 'Tiempo estimado'), calculando,
-        ...fila('Se guarda en', carpeta),
+        ...fila(T('Vídeos', 'Videos'), todos ? `${n} (${en() ? `${lista.length} scenario${lista.length === 1 ? '' : 's'}` : plural(lista.length, 'escenario', 'escenarios')} × ${elegidos.map((f) => FORMATOS[f].corto).join(T(' y ', ' and '))})`
+          : elegidos.map((f) => `${nombreFormato(f)} ${FORMATOS[f].medida}`).join(' + ')),
+        ...fila(T('Metraje', 'Footage'), `${reloj(metraje)} ${T('en total', 'in total')} · 30 fps`),
+        crear('dt', '', T('Tiempo estimado', 'Estimated time')), calculando,
+        ...fila(T('Se guarda en', 'Saved in'), carpeta),
       );
       const yo = ++pedido;
       const tiempos = await Promise.all(lista.flatMap((e) => elegidos.map((f) => estimar(e, f))));
       if (yo !== pedido) return;
       if (tiempos.some((x) => x == null)) {
-        calculando.textContent = 'desconocido (el servidor de render no responde)';
+        calculando.textContent = T('desconocido (el servidor de render no responde)', 'unknown (the render server is not responding)');
         calculando.className = 'gal-aviso';
       } else {
         const total = (tiempos as number[]).reduce((s, x) => s + x, 0);
-        calculando.textContent = `${duracionLarga(total)} en este ordenador`;
+        calculando.textContent = `${duracionLarga(total)} ${T('en este ordenador', 'on this computer')}`;
         calculando.className = 'gal-fuerte';
         // Sin tarjeta gráfica (sonda del servidor) se dice aquí, antes de encargar: horas, no minutos.
         const tj = await fetch('/api/render/tarjeta', {cache: 'no-store'}).then((r) => jsonDe<{gpu?: boolean | null}>(r)).catch(() => null);
         if (yo === pedido && tj?.gpu === false) {
-          calculando.textContent += ' · 🐢 sin tarjeta gráfica (render por software, muy lento)';
+          calculando.textContent += T(' · 🐢 sin tarjeta gráfica (render por software, muy lento)', ' · 🐢 no graphics card (software render, very slow)');
           calculando.className = 'gal-aviso';
         }
       }
     };
-    const nota = crear('p', 'gal-nota', 'Se hacen de uno en uno, en segundo plano: puedes seguir trabajando o cerrar la pestaña. El avance está en la pestaña Renders.');
+    const nota = crear('p', 'gal-nota', T('Se hacen de uno en uno, en segundo plano: puedes seguir trabajando o cerrar la pestaña. El avance está en la pestaña Renders.',
+      'They are made one at a time, in the background: you can keep working or close the tab. Progress is in the Renders tab.'));
     const error = crear('p', 'gal-error');
     error.setAttribute('role', 'alert');
     error.hidden = true;
     const acciones = crear('div', 'gal-hoja-acciones');
     acciones.append(cancelar, boton);
-    const titulo = todos ? 'Renderizar todos los escenarios' : `Renderizar «${lista[0].titulo}»${lengua === 'en' ? ' (EN)' : ''}`;
+    const titulo = todos ? T('Renderizar todos los escenarios', 'Render all scenarios')
+      : en() ? `Render “${tituloDe(lista[0])}”` : `Renderizar «${lista[0].titulo}»${lengua === 'en' ? ' (EN)' : ''}`;
     abrirHoja(titulo, selectorFormatos(elegidos, (f) => {
       elegidos = f;
       void actualizar();
@@ -319,12 +327,12 @@ export const iniciarGaleria = (o: Opciones) => {
     cancelar.addEventListener('click', cerrarHoja);
     boton.addEventListener('click', async () => {
       boton.disabled = true;
-      boton.textContent = 'Encargando…';
+      boton.textContent = T('Encargando…', 'Queuing…');
       error.hidden = true;
       try {
         const n = await encargar(lista, elegidos, lengua);
         cerrarHoja();
-        o.avisar(`${plural(n, 'vídeo encargado', 'vídeos encargados')}. Puedes seguir el avance en Renders.`);
+        o.avisar(en() ? `${n} video${n === 1 ? '' : 's'} queued. You can follow the progress in Renders.` : `${plural(n, 'vídeo encargado', 'vídeos encargados')}. Puedes seguir el avance en Renders.`);
         mostrar('renders');
       } catch (err) {
         boton.disabled = false;
@@ -964,7 +972,7 @@ export const iniciarGaleria = (o: Opciones) => {
 
   const filaTrabajo = (t: TrabajoCola) => {
     const fila = crear('div', `ren-fila fase-${t.fase.replace(/\s+/g, '-')}`);
-    const nombre = t.archivo ?? t.titulo ?? t.nombre ?? 'Vídeo';
+    const nombre = t.archivo ?? t.titulo ?? t.nombre ?? T('Vídeo', 'Video');
     const info = crear('div', 'ren-info');
     info.append(crear('strong', '', nombre), crear('span', 'gal-tenue', [t.carpeta ? conBarrasWindows(t.carpeta) : '', t.formato ?? ''].filter(Boolean).join(' · ')));
     const pct = t.total ? Math.min(100, Math.round((t.hecho / t.total) * 100)) : 0;
@@ -973,19 +981,21 @@ export const iniciarGaleria = (o: Opciones) => {
     const relleno = crear('i');
     relleno.style.width = `${t.fase === 'listo' ? 100 : pct}%`;
     barra.append(relleno);
-    const fase = FASES[t.fase] ?? t.fase;
-    const detalle = t.fase === 'renderizando' ? `${fase} · ${t.hecho}/${t.total} fotogramas · ${pct} %`
-      : t.fase === 'listo' ? `${fase}${t.mb != null ? ` · ${String(t.mb).replace('.', ',')} MB` : ''}`
-        : t.fase === 'error' || t.fase === 'rechazado' ? `${fase}: ${t.error ?? 'sin detalle'}`
-          : t.fase === 'en cola' && t.posicion ? `${fase} · puesto ${t.posicion}` : fase;
+    // Todo en el idioma de la interfaz (antes «Renderizando · 328/420 fotogramas», «En cola · puesto 1» con la interfaz
+    // en inglés, 10-11).
+    const fase = (en() ? FASES_EN : FASES)[t.fase] ?? t.fase;
+    const detalle = t.fase === 'renderizando' ? `${fase} · ${t.hecho}/${t.total} ${T('fotogramas', 'frames')} · ${pct} %`
+      : t.fase === 'listo' ? `${fase}${t.mb != null ? ` · ${en() ? String(t.mb) : String(t.mb).replace('.', ',')} MB` : ''}`
+        : t.fase === 'error' || t.fase === 'rechazado' ? `${fase}: ${t.error ?? T('sin detalle', 'no details')}`
+          : t.fase === 'en cola' && t.posicion ? `${fase} · ${T('puesto', 'position')} ${t.posicion}` : fase;
     avance.append(barra, crear('span', 'ren-fase', detalle));
     const tiempo = crear('div', 'ren-tiempo');
-    if (t.fase === 'en cola') tiempo.textContent = t.empiezaEn != null ? `empieza en ${duracionLarga(t.empiezaEn)}` : 'esperando turno';
-    else if (TERMINADAS.has(t.fase)) tiempo.textContent = t.segundos ? `tardó ${reloj(t.segundos)}` : '';
-    else tiempo.textContent = `⏱ ${reloj(t.segundos ?? 0)}${t.restante != null ? ` · quedan ~${reloj(t.restante)}` : ''}`;
+    if (t.fase === 'en cola') tiempo.textContent = t.empiezaEn != null ? `${T('empieza en', 'starts in')} ${duracionLarga(t.empiezaEn)}` : T('esperando turno', 'waiting its turn');
+    else if (TERMINADAS.has(t.fase)) tiempo.textContent = t.segundos ? `${T('tardó', 'took')} ${reloj(t.segundos)}` : '';
+    else tiempo.textContent = `⏱ ${reloj(t.segundos ?? 0)}${t.restante != null ? ` · ${T('quedan', 'left')} ~${reloj(t.restante)}` : ''}`;
     const acciones = crear('div', 'ren-acciones');
     if (!TERMINADAS.has(t.fase)) {
-      const b = botonDe('Cancelar', '', 'Cancelar este vídeo');
+      const b = botonDe(T('Cancelar', 'Cancel'), '', T('Cancelar este vídeo', 'Cancel this video'));
       b.addEventListener('click', () => {
         b.disabled = true;
         void fetch('/api/render/cancelar', {method: 'POST', body: JSON.stringify({id: t.id})})
@@ -993,7 +1003,7 @@ export const iniciarGaleria = (o: Opciones) => {
       });
       acciones.append(b);
     } else if (t.fase === 'listo') {
-      const b = botonDe('Abrir carpeta', 'primario', t.ruta ?? '');
+      const b = botonDe(T('Abrir carpeta', 'Open folder'), 'primario', t.ruta ?? '');
       b.addEventListener('click', () => abrirCarpeta(t.ruta));
       acciones.append(b);
     }
@@ -1020,10 +1030,12 @@ export const iniciarGaleria = (o: Opciones) => {
     }
     const enCola = activos.filter((t) => t.fase === 'en cola').length;
     resumenRenders.textContent = activos.length
-      ? `${plural(activos.length - enCola, 'en marcha', 'en marcha')} · ${plural(enCola, 'en cola', 'en cola')}` +
-        (c.restanteTotal ? ` · todo terminado en ${duracionLarga(c.restanteTotal)}` : '') +
-        (c.modo === 'estado' ? ' · este servidor solo informa del último vídeo' : '')
-      : 'Se hacen de uno en uno, en segundo plano: puedes seguir trabajando o cerrar la pestaña.';
+      ? [activos.length - enCola ? `${activos.length - enCola} ${T('en marcha', 'running')}` : '', enCola ? `${enCola} ${T('en cola', 'queued')}` : '']
+        .filter(Boolean).join(' · ') + // sin «0 en cola»
+        (c.restanteTotal ? ` · ${T('todo terminado en', 'all done in')} ${duracionLarga(c.restanteTotal)}` : '') +
+        (c.modo === 'estado' ? T(' · este servidor solo informa del último vídeo', ' · this server only reports the last video') : '')
+      : T('Se hacen de uno en uno, en segundo plano: puedes seguir trabajando o cerrar la pestaña.',
+        'They are made one at a time, in the background: you can keep working or close the tab.');
     if (!c.trabajos.length) {
       const vacio = crear('div', 'gal-vacio');
       const ir = botonDe('Ver escenarios', 'primario');
@@ -1046,7 +1058,7 @@ export const iniciarGaleria = (o: Opciones) => {
       // Aviso cuando termina un vídeo de escenario (los del editor ya avisan en su pastilla de la barra).
       for (const t of c.trabajos) {
         const antes = fases.get(t.id);
-        if (t.carpeta && antes && !TERMINADAS.has(antes) && t.fase === 'listo') o.avisar(`Vídeo listo: ${t.archivo ?? t.titulo ?? t.nombre}`);
+        if (t.carpeta && antes && !TERMINADAS.has(antes) && t.fase === 'listo') o.avisar(`${T('Vídeo listo', 'Video ready')}: ${t.archivo ?? t.titulo ?? t.nombre}`);
         fases.set(t.id, t.fase);
       }
       ultimaCola = c;
