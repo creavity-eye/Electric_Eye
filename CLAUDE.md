@@ -1,5 +1,42 @@
-# Electric Eye · instrucciones para Claude
+# Electric Eye · instrucciones para agentes (CLAUDE.md = AGENTS.md = GEMINI.md)
 
+> Estos tres archivos son SIEMPRE idénticos. Edita CLAUDE.md y ejecuta `python3 execution/sincronizar_instrucciones.py`;
+> la puerta de calidad falla si difieren (`--comprobar`).
+
+## REGLA MADRE (nunca olvidarla)
+**Electric Eye es un simulador de la vida humana: en la Tierra, en el espacio y donde haga falta.** Todo lo que se construye
+(mapas, combates, guerras, ataques, hackeos, historias de individuos, de objetos, vidas de escritores, de ingenieros,
+cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cómo se ve el mundo.
+
+## Reglas duras de calidad visual (10-11)
+1. **Texturas reales**: fotografía/satélite/PBR con fuente; nunca colores planos, manchas ni bachas de color.
+2. **Luz (lux)**: iluminación física coherente (sol según fecha/hora/lugar, exposición, atmósfera); nada «de estudio» falso.
+3. **Sombras**: toda pieza 3D y relieve proyecta y recibe sombras coherentes con su luz.
+4. **Referentes siempre**: antes de construir, buscar referentes reales (vídeo, foto, documental, transmisión oficial),
+   analizarlos fotograma a fotograma (`directives/referencias-video.md`) y aplicar lo aprendido. Sin referente, no se cierra.
+5. **Starship**: en TODO lanzamiento de Starship se ve el regreso del Super Heavy (fase 1): separación, boostback,
+   reentrada, aterrizaje y captura en la torre (`directives/starship.md`).
+
+## Arquitectura de 3 capas
+- **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
+- **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
+- **Ejecución** (`execution/` en Python y `scripts/` en Node): herramientas deterministas, probadas, rápidas.
+  Antes de escribir un script, revisa si ya existe. Claves en `.env` (nunca en git). Intermedios en `.tmp/`.
+- Ciclo de auto-corrección: corrige → actualiza la herramienta → pruébala → actualiza la directiva → registra el aprendizaje.
+  Si algo gasta créditos de pago, consulta antes.
+
+## Aprendizajes del agente (mejora continua)
+> En cada ciclo (tarea terminada, error resuelto, patrón descubierto) y en cada cambio de un Markdown de instrucciones,
+> añade aquí un aprendizaje NO trivial, más reciente arriba: `- **AAAA-MM-DD — Tema:** qué. **Por qué importa:** cómo aplicarlo.`
+> Si supera ~25 entradas, consolida o promuévelas a `docs/APRENDIZAJES.md` (reglas largas de reels/mapas/chat) o a la directiva.
+
+### Registro de aprendizajes
+- **2026-11-10 — Lo que se ve en el PC del usuario manda:** las capturas en Chromium sin GPU dieron «bien», pero su render real salió con mapa plano y manchas. **Por qué importa:** cada entrega visual debe incluir una prueba que detecte zonas planas/manchas y un aviso visible si faltan datos (p. ej. `$EE_DATOS_GRANDES/hiperreal`), nunca un plano silencioso.
+- **2026-11-10 — Cuellos de botella:** con 4 CPU, dos puertas o un agente con Chromium junto a la puerta la vuelven 5× más lenta y dan «Target crashed». **Por qué importa:** una sola puerta a la vez, unir ramas en una sola fusión y repetir solas las pruebas caídas antes de culpar al código.
+- **2026-11-10 — Pruebas que fallan por carga:** Cadenas, Cosmódromos, Historia ES/EN y rendimiento de ciudades fallaron en la puerta y pasaron solas. **Por qué importa:** medir carga (`uptime`) antes de diagnosticar; los límites de tiempo deben ser holgados.
+<!-- Agrega nuevas entradas arriba de esta línea. -->
+
+## Reglas del proyecto
 - **Antes de cualquier cambio de reels, mapas o chat: leer y cumplir `docs/APRENDIZAJES.md`** (errores reales convertidos en reglas generales).
 
 - Cola de trabajo pendiente: `docs/noche/cola.md` (fuente de verdad). Encargos completos en `docs/noche/tareas/`.
