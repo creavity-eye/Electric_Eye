@@ -62,3 +62,6 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 - **Al añadir o cambiar una pieza 3D del catálogo** (`src/catalogo3d.ts`): `npm run miniaturas-objetos` (rehace solo las
   que faltan o cuya ficha cambió; arranca su propio Vite si no hay uno; `--todas` o claves sueltas si cambió la geometría)
   y subir `public/objetos/miniaturas/`. La puerta (`npm run prueba-miniaturas-objetos`) falla si falta alguna o está vacía.
+- Aprendizaje (10-11): en la nube no hay GPU; para juzgar efectos con GPU real (WebGL, Blender) pedir al PC del usuario con
+  `python3 execution/circuito/pedir.py crear … --esperar` (SOP `directives/circuito-pc.md`). Si el PC no responde, no esperar:
+  seguir y anotar «pendiente de GPU: <id>».

@@ -21,6 +21,8 @@ const pasos = [
   ['Tipos (tsc)', 'npx', ['tsc', '--noEmit', '-p', '.']],
   // CLAUDE.md, AGENTS.md y GEMINI.md siempre idénticos (execution/sincronizar_instrucciones.py).
   ['Instrucciones de agentes idénticas', 'python3', ['execution/sincronizar_instrucciones.py', '--comprobar']],
+  // Circuito de prueba en el PC: petición → resultado con repos git temporales y render falso (sin red ni GPU, ~2 s).
+  ['Circuito PC: protocolo petición → resultado', 'python3', ['scripts/prueba-circuito.py']],
   ['Build de producción', 'npm', ['run', 'build']],
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
