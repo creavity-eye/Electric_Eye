@@ -164,3 +164,12 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `estilo-luz` | Prueba de perfil de luz + etalonaje cálido y contrastado del hiperreal + relieve con sombras | 🔄 | sesión 10-11 | |
 | `cine-graficos` | Títulos de paso ES/EN, rótulos con línea guía en codo, cifras con doble unidad y fuente, ritmo de planos en el juez | ⏳ | | Se lanza en cuanto quede plaza (máx. 3 agentes) |
 | `cine-3d` | Sol físico y sombras largas en 3D, desenfoque de cámara, personas a escala, suciedad PBR en el catálogo | ⏳ | | Se decide tras la prueba de Blender (si Blender entra, se hace allí) |
+
+## Domingo 15-11, 16:00 (America/Bogota) · sesión de software de render (acordado con el usuario el 10-11)
+Regla del usuario: «si el problema es software, escribamos el mejor para este proyecto, que no dependa de mí; 100 % perfecto y útil».
+1. Diagnóstico: qué limita la calidad hoy (motor de render, datos, efectos, bucle de prueba) con medidas de `directives/estilo-cine-realista.md`.
+2. Proponer y decidir el motor definitivo (WebGPU propio, three.js + path tracing offline, Blender, o híbrido) con prueba lado a lado medida.
+3. Autonomía total: render y pruebas con GPU SIN depender del PC del usuario (GPU en la nube u otra vía), con el circuito del PC como respaldo.
+4. Las 7 mejoras visuales: etalonaje/lente · sombras suaves y AO · partículas volumétricas · nubes y bruma con rayos · desgaste PBR · ortofotos HD con licencia · WebGPU.
+5. Nuevos flujos propuestos al usuario (numerados), implementados y fusionados con la puerta.
+Texto para instalar el circuito en el PC: `directives/circuito-pc.md`.

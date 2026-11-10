@@ -41,3 +41,11 @@ Hecho = existe la rama de resultado en origin (el PC no guarda estado; reintenta
 ## Comprobación
 `python3 scripts/prueba-circuito.py` (en `scripts/noche/verificar.mjs`): repos git temporales, render falso, sin red
 ni GPU; valida petición → resultado, 9:16, límite de tamaño, errores reportados, no repetir y árbol del usuario intacto.
+
+## Texto para pegar en el Claude del PC (instalación)
+1. cd C:\electric-eye && git fetch origin && git worktree add C:\electric-eye-circuito origin/wip/circuito-pc (sin tocar C:\electric-eye).
+2. Comprobar python (py -3), node, git con push, Chrome o Edge, nvidia-smi y Blender.
+3. C:\electric-eye-circuito\execution\circuito\"Instalar circuito.bat" C:\electric-eye
+4. powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\ElectricEyeCircuito\codigo\ejecutor.ps1" -UnaVez
+5. Verificar la rama circuito/resultados/necocli-iss-gpu-1 y E:\ELECTRIC EYE MEJORA\OUTPUTS\circuito\ejecutor.log; corregir en execution/circuito/ y subir a wip/circuito-pc si hay errores.
+6. Dejar activa la tarea ElectricEyeCircuito (ejecutor.ps1 -Estado).
