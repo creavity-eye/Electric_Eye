@@ -83,7 +83,15 @@ try {
     if (!/Cancel/.test(boton)) fallos.push(`${id}: el botón no ofrece cancelar («${boton}»)`);
     const d = await dl;
     const f = `${DIR}/${id}.webm`;
-    await d.saveAs(f);
+    // Con la puerta en dos carriles Chromium a veces cancela la descarga del blob al guardarla («download.saveAs:
+    // canceled»): se copia desde su ruta temporal y, si tampoco está, es fallo.
+    await d.saveAs(f).catch(async (e) => {
+      const tmp = await d.path().catch(() => null);
+      if (!tmp) throw e;
+      const {copyFileSync} = await import('node:fs');
+      copyFileSync(tmp, f);
+      console.log(`  (${id}: saveAs cancelado; copiado desde la descarga temporal)`);
+    });
     const seg = (Date.now() - t0) / 1000;
     const m = medir(f);
     console.log(`${id}: ${seg.toFixed(0)} s de grabación · ${m.dur.toFixed(2)} s · ${m.n} fotogramas · oscuros ${m.oscuros} · tocan el borde ${m.toca} · llenado ${(m.llenado * 100).toFixed(0)} %`);
