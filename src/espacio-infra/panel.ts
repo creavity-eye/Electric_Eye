@@ -642,7 +642,7 @@ export const iniciarInfraEspacial = (o: Opciones) => {
     // Filtros
     const filtros = crear('div', 'ei-filtros');
     const lab = crear('label', 'ei-buscar');
-    const q = crear('input');
+    const q = crear('input', 'gal-buscar gal-buscar-compacto');
     q.type = 'search';
     q.id = 'ei-buscar';
     q.autocomplete = 'off';
@@ -690,7 +690,7 @@ export const iniciarInfraEspacial = (o: Opciones) => {
     }
     const cuenta = crear('p', 'ei-cuenta', T(`${filas.length} resultados`, `${filas.length} results`));
     cuenta.setAttribute('role', 'status');
-    if (!filas.length) lista.append(crear('p', 'ei-tenue', T('Nada con estos filtros. Borra la búsqueda o elige «Todas las naciones».', 'Nothing matches these filters. Clear the search or pick «All nations».')));
+    if (!filas.length) lista.append(crear('p', 'gal-vacio ei-vacio', T('Nada con estos filtros. Borra la búsqueda o elige «Todas las naciones».', 'Nothing matches these filters. Clear the search or pick «All nations».')));
     const columna = crear('div', 'ei-columna');
     columna.append(filtros, cuenta, lista);
     cuerpo.append(marco, columna);

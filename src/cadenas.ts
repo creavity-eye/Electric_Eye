@@ -68,6 +68,14 @@ export const iniciarCadenas = (o: Opciones) => {
   };
 
   let pintadoEn = '';
+  let consulta = '';
+  const sinAcentos = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /** Estado vacío o de carga común a todas las galerías (.gal-vacio de galeria.css). */
+  const vacio = (es: string, ing: string, cargando = false) => {
+    const v = crear('div', `gal-vacio${cargando ? ' gal-cargando' : ''}`);
+    v.append(crear('strong', '', T(es, ing)));
+    return v;
+  };
   const pintar = async () => {
     pintadoEn = idiomaActual();
     const cab = crear('div', 'gal-cabecera');
@@ -94,8 +102,20 @@ export const iniciarCadenas = (o: Opciones) => {
     controles.append(
       grupo(T('Formato', 'Format'), [['16x9', '▭ 16:9'], ['9x16', '▯ 9:16']], formato, (v) => (formato = v as Formato), 'formato'),
       grupo(T('Idioma del vídeo', 'Video language'), [['es', 'ES'], ['en', 'EN']], idiomaVideo ?? (en() ? 'en' : 'es'), (v) => (idiomaVideo = v as 'es' | 'en'), 'idioma'));
+    // Buscador común de las galerías (.gal-buscar compacto): filtra por título, subtítulo, etapas y países en ambos idiomas.
+    const buscar = crear('input', 'gal-buscar gal-buscar-compacto cad-buscar');
+    buscar.type = 'search';
+    buscar.autocomplete = 'off';
+    buscar.spellcheck = false;
+    buscar.value = consulta;
+    buscar.placeholder = T('Buscar cadena, etapa o país…', 'Search a chain, stage or country…');
+    buscar.setAttribute('aria-label', T('Buscar cadenas', 'Search chains'));
+    const cuenta = crear('span', 'gal-tenue cad-cuenta');
+    controles.prepend(buscar, cuenta);
     const rej = crear('div', 'gal-rejilla cad-rejilla');
     rej.id = 'cad-rejilla';
+    const sinNada = vacio('Ninguna cadena con esa búsqueda.', 'No chain matches that search.');
+    sinNada.hidden = true;
     const cadenas = (await Promise.all(ids.map(cargar))).filter((c): c is Cadena => Boolean(c));
     for (const c of cadenas) {
       const L = (d?: Partial<Doble>) => (d ? (en() ? d.en : d.es) ?? '' : '');
@@ -153,6 +173,9 @@ export const iniciarCadenas = (o: Opciones) => {
       if (v.problemas.length) cuerpo.append(crear('p', 'cad-aviso', v.problemas.map((p) => (en() ? p.en : p.es)).join(' · ')));
       cuerpo.prepend(crear('h3', '', L(c.titulo)), crear('p', 'gal-tesis', L(c.subtitulo)), etapas, datos, acc, fuentes);
       mini.addEventListener('click', () => bAbrir.click());
+      t.dataset.pajar = sinAcentos([c.titulo.es, c.titulo.en, c.subtitulo.es, c.subtitulo.en,
+        ...idsEtapas(c).flatMap((e) => [etapaDe(c, e).es, etapaDe(c, e).en]),
+        ...c.nodos.flatMap((nd) => [nd.pais?.es ?? '', nd.pais?.en ?? '', nd.pais?.iso ?? ''])].join(' '));
       t.append(mini, cuerpo);
       rej.append(t);
     }
@@ -162,6 +185,21 @@ export const iniciarCadenas = (o: Opciones) => {
     pedir.addEventListener('click', () => o.pedirAlChat(T('Crea la cadena de valor del uranio con cadena_de_valor (fuente de cada nodo y cifra)',
       'Create the uranium supply chain with cadena_de_valor (a source for every node and figure)')));
     otra.append(crear('span', '', T('¿Otra cadena? Es un JSON en public/cadenas/ o un pedido al chat. ', 'Another chain? It is a JSON in public/cadenas/ or a chat request. ')), pedir);
+    rej.append(sinNada);
+    const filtrar = () => {
+      consulta = buscar.value;
+      const q = sinAcentos(consulta.trim());
+      let n = 0;
+      for (const t of rej.querySelectorAll<HTMLElement>('.cad-tarjeta')) {
+        const ve = !q || (t.dataset.pajar ?? '').includes(q);
+        t.hidden = !ve;
+        if (ve) n++;
+      }
+      sinNada.hidden = n > 0;
+      cuenta.textContent = `${n} ${T('de', 'of')} ${cadenas.length}`;
+    };
+    buscar.addEventListener('input', filtrar);
+    filtrar();
     cont.replaceChildren(cab, controles, rej, otra);
     capa.dataset.listo = '1';
   };
@@ -169,10 +207,12 @@ export const iniciarCadenas = (o: Opciones) => {
   const montar = () => {
     if (montada) return;
     montada = true;
+    cont.replaceChildren(vacio('Cargando cadenas…', 'Loading supply chains…', true));
     void fetch(new URL('cadenas/indice.json', document.baseURI)).then((r) => r.json()).then((d: {cadenas: string[]}) => {
       ids = d.cadenas;
       return pintar();
-    }).catch(() => cont.replaceChildren(crear('p', 'gal-tenue', 'public/cadenas/indice.json?')));
+    }).catch(() => cont.replaceChildren(vacio('No pude cargar el catálogo de cadenas (public/cadenas/indice.json).',
+      'Could not load the supply-chain catalogue (public/cadenas/indice.json).')));
   };
   document.addEventListener('ee-vista', (e) => { if ((e as CustomEvent).detail === 'cadenas') montar(); });
   if (!capa.hidden) montar();
