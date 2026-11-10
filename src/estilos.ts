@@ -11,7 +11,7 @@ import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
-import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad} from './ciudad3d';
+import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad, sueloRecortado} from './ciudad3d';
 import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
@@ -1575,7 +1575,12 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       estiloCallesCache = (await r.json()) as StyleSpecification;
     }
     Object.assign(sources, estiloCallesCache.sources);
-    capasCalles = estiloCallesCache.layers;
+    // Su fondo es tierra opaca y el mar sale del agua de las teselas: sin tesela (lejos, con inclinación) quedaba un
+    // bloque beige de borde recto sobre el mar. Fondo de agua + tierra real ensanchada (sueloRecortado, 10-11).
+    const aguaCalles = estiloCallesCache.layers.find((l) => l.id === 'water' && l.type === 'fill') as {paint?: {'fill-color'?: unknown}} | undefined;
+    capasCalles = estiloCallesCache.layers.flatMap((l) => l.type !== 'background' ? [l]
+      : sueloRecortado('calles-', String((l.paint as {'background-color'?: unknown} | undefined)?.['background-color'] ?? '#F8F4F0'),
+        typeof aguaCalles?.paint?.['fill-color'] === 'string' ? aguaCalles.paint['fill-color'] : '#9ECAE1', 1, 0));
     // Las etiquetas de OpenFreeMap usan sus propias fuentes.
     glyphs = estiloCallesCache.glyphs ?? glyphs;
   }

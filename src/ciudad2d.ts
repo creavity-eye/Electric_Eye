@@ -18,7 +18,7 @@ import type {ExpressionSpecification, LayerSpecification} from 'maplibre-gl';
  * lleva rótulos). Así «Tokio en 3D» vuela del atlas al plano y del plano a los edificios sin saltos.
  * Esquema de campos: https://openmaptiles.org/schema/ (layers/<capa>/<capa>.yaml en GitHub).
  */
-import {ATRIBUCION_CIUDAD, FUENTE_CIUDAD, PREFIJO_CIUDAD as PREFIJO_3D} from './ciudad3d';
+import {ATRIBUCION_CIUDAD, FUENTE_CIUDAD, PREFIJO_CIUDAD as PREFIJO_3D, sueloRecortado} from './ciudad3d';
 
 export {ATRIBUCION_CIUDAD};
 /** Crédito corto para la línea de fuente del vídeo. */
@@ -154,9 +154,10 @@ const JERARQUIA = (k: ReturnType<typeof coloresCiudad>) => [
 export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   return [
-    // La tierra de Natural Earth es tosca a escala de calle (su costa yerra cientos de metros): aquí se tapa con un
-    // fondo de tierra y la costa la da el agua de OSM (capa 'water', con el mar incluido).
-    {id: 'plano-suelo', type: 'background', minzoom: Z0, paint: {'background-color': k.suelo, 'background-opacity': entrada()}},
+    // La tierra de Natural Earth es tosca a escala de calle (su costa yerra cientos de metros): el suelo del plano es esa
+    // tierra ensanchada sobre un mar del color del agua de OSM, y la costa exacta la da el agua de OSM (capa 'water').
+    // Nunca un fondo de tierra opaco: sin tesela tapaba el mar con un bloque de borde recto (Necoclí, 10-11).
+    ...sueloRecortado(PREFIJO_PLANO, k.suelo, k.agua, entrada(), Z0),
     {id: 'plano-usos', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: Z0,
       filter: clase('residential', 'commercial', 'retail', 'industrial', 'railway', 'garages', 'school', 'university',
         'college', 'hospital', 'stadium', 'cemetery', 'military', 'quarry'),

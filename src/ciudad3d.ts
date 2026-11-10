@@ -362,6 +362,34 @@ export const prepararCiudad3d = (map: MapLibre) => {
   if (map.isStyleLoaded()) poner();
 };
 
+/** Fuente de la tierra de Natural Earth (países, local y siempre presente en el estilo: src/estilos.ts fuentesBase). */
+export const FUENTE_TIERRA_NE = 'ne-paises';
+/** Margen (m) con que la tierra de Natural Earth se ensancha hacia el mar: cubre su error de costa (~cientos de m). */
+export const MARGEN_COSTA_M = 900;
+/**
+ * Suelo de ciudad RECORTADO por el mar (plano 2D y ciudad 3D). Antes era un fondo ('background') opaco de tierra con el
+ * mar de OSM encima: donde una tesela de OSM no estaba (aún sin cargar, o la fila lejana con inclinación) quedaba
+ * tierra beige sobre el mar con el borde RECTO de la tesela (Necoclí, z11,6 incl. 48°, 10-11). Ahora, de abajo arriba:
+ *   1. fondo de agua (el azul del plano): el mar es continuo y del mismo color que el agua de OSM;
+ *   2. la tierra real de Natural Earth, ensanchada MARGEN_COSTA_M hacia el mar (su costa yerra cientos de metros);
+ *   3. encima (en quien llama) el agua de OSM, que recorta la orilla exacta donde hay teselas.
+ * Sin tesela, la costa es la de Natural Earth con su margen: nunca un borde recto ni un bloque de tierra en el mar.
+ */
+export const sueloRecortado = (pre: string, suelo: string, agua: string, opacidad: E | number,
+  minzoom: number): LayerSpecification[] => {
+  const m = MARGEN_COSTA_M * 2 * PX_POR_M_Z0 * Math.cos((LAT_REF * Math.PI) / 180);
+  // Ancho de la línea en px = 2 · margen en m · px/m (a 0° de latitud: el margen se queda corto, nunca largo, en el resto).
+  const ancho: E = ['interpolate', ['exponential', 2], ['zoom'], 0, m, 16, m * 2 ** 16];
+  return [
+    {id: `${pre}mar`, type: 'background', minzoom, paint: {'background-color': agua, 'background-opacity': opacidad}},
+    {id: `${pre}suelo`, type: 'fill', source: FUENTE_TIERRA_NE, minzoom,
+      paint: {'fill-color': suelo, 'fill-opacity': opacidad, 'fill-antialias': false}},
+    {id: `${pre}suelo-margen`, type: 'line', source: FUENTE_TIERRA_NE, minzoom,
+      layout: {'line-join': 'round', 'line-cap': 'round'},
+      paint: {'line-color': suelo, 'line-width': ancho, 'line-opacity': opacidad}},
+  ] as LayerSpecification[];
+};
+
 // ── Capas ───────────────────────────────────────────────────────────────────────────
 type Capa = Record<string, unknown>;
 const fc = FUENTE_CIUDAD;
@@ -387,10 +415,8 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
   const relevo = Boolean(o.edificios3d);
   const maxRelevo = relevo ? {maxzoom: RELEVO_EDIFICIOS[1]} : {};
 
-  // Suelo de ciudad: un fondo que tapa el atlas a partir de z12. La costa de Natural Earth tiene cientos de metros de
-  // error a escala de calle; con el suelo tapado, la orilla la dibuja el agua de OSM (que trae también el océano).
-  capas.push({id: id('suelo'), type: 'background', minzoom: 11.5,
-    paint: {'background-color': c.suelo, 'background-opacity': fundido(11.5, 12.6)}});
+  // Suelo de ciudad desde z11,5, recortado por el mar (sueloRecortado): la orilla exacta la dibuja el agua de OSM.
+  capas.push(...(sueloRecortado(PREFIJO_CIUDAD, c.suelo, c.agua, fundido(11.5, 12.6), 11.5) as unknown as Capa[]));
   // Usos del suelo: apenas tintados (el barrio se lee sin ruido); cementerios y campos de deporte, en verde.
   capas.push({id: id('usos'), type: 'fill', source: fc, 'source-layer': 'landuse', minzoom: 11.5,
     filter: clase('residential', 'commercial', 'retail', 'industrial', 'railway', 'garages', 'cemetery', 'hospital',
