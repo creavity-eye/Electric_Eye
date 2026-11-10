@@ -183,6 +183,19 @@ map.setVerticalFieldOfView(CAMPO_VERTICAL);
 ampliarPlanoLejano(map); // cámara de seguimiento a gran altitud: suelo entero (src/plano-lejano.ts)
 // Sin alinear a píxel: al reproducir, el relieve iba a saltos de un píxel (hervor; ver src/movimiento.ts).
 pintarSiempreEnMovimiento(map);
+{
+  // Con otra pestaña delante (galería, Ciudades, Historia…) el mapa del editor queda tapado pero seguía pintando cada
+  // fotograma (agua, multitud, partículas…): en SwiftShader cada fotograma, o el enlace perezoso de un programa de
+  // rótulos, se comía 1–10 s del hilo principal y la pestaña Ciudades y el cambio de idioma salían lentos (10-11). Tapado,
+  // no se pide ningún fotograma; al volver al editor, uno.
+  let tapado = false;
+  const repintar = map.triggerRepaint.bind(map);
+  map.triggerRepaint = () => { if (!tapado) repintar(); };
+  document.addEventListener('ee-vista', (e) => {
+    tapado = (e as CustomEvent).detail !== 'editor';
+    if (!tapado) repintar();
+  });
+}
 registrarImagenes(map);
 prepararCiudad3d(map); // fachadas de noche de la ciudad 3D (src/ciudad3d.ts)
 // Medidor de fluidez y modo calidad / rendimiento de la vista previa (src/fluidez.ts); al cambiar el modo, la ciudad 3D replanta.
