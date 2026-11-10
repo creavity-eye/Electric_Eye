@@ -514,7 +514,8 @@
    "hasta": 42.4,
    "fundido": 0.4,
    "oculto": false,
-   "lectura": "cartela"
+   "lectura": "cartela",
+   "valorOtro": 17500
   },
   {
    "id": "cg-paso-5",

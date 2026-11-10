@@ -52,11 +52,20 @@ export const UNIDADES: Record<string, {otra: string; factor: number}> = {
 };
 export const UNIDADES_DOBLES = Object.keys(UNIDADES);
 
-/** Redondeo a 3 cifras significativas (la secundaria es orientativa: 27 000 km/h → 16 800 mph, no 16 777). */
-const sig3 = (v: number) => {
+/**
+ * Cifras significativas con que la fuente da el valor: «28 000» → 2, «1 450» → 3, «6,0» (1 decimal) → 2, «121» → 3.
+ * Mínimo 2 (con 1 cifra, «10 km/s», la conversión diría «20 000 mph»; el referente escribe 22,000 MPH).
+ */
+export const cifrasSignificativas = (valor: number, decimales = 0) => {
+  const t = Math.abs(valor).toFixed(Math.max(0, decimales)).replace('.', '').replace(/^0+/, '');
+  const sig = decimales > 0 ? t.length : t.replace(/0+$/, '').length;
+  return Math.max(2, sig || 1);
+};
+/** Redondea a n cifras significativas. */
+export const redondearSig = (v: number, n: number) => {
   if (!v) return 0;
-  const k = 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
-  return Math.round(v / k) * k;
+  const k = 10 ** (Math.floor(Math.log10(Math.abs(v))) - (n - 1));
+  return +(Math.round(v / k) * k).toFixed(Math.max(0, -Math.floor(Math.log10(k))));
 };
 
 /** Formato de número por idioma: 22 000 / 6,0 (es) y 22,000 / 6.0 (en). Espacio fino de miles en español (RAE). */
@@ -78,18 +87,17 @@ export type DobleUnidad = {principal: {valor: number; unidad: string}; secundari
  * («16,800 mph · 27,000 km/h»), como hace el referente para su público. `valor` siempre en la unidad métrica (la de la
  * fuente). La secundaria va a 3 cifras significativas. Sin unidad conocida, devuelve null.
  */
-export const dobleUnidad = (valor: number, unidad: string, idioma: Idioma, decimales = 0): DobleUnidad | null => {
+export const dobleUnidad = (valor: number, unidad: string, idioma: Idioma, decimales = 0, otro?: number): DobleUnidad | null => {
   const u = UNIDADES[unidad];
   if (!u || !Number.isFinite(valor)) return null;
   const metrica = {valor, unidad};
-  const imperial = {valor: sig3(valor * u.factor), unidad: u.otra};
+  // La otra medida: la de la fuente si la da (NASA: ≈ 17 500 mph); si no, la conversión exacta redondeada con la misma
+  // precisión que el valor de la fuente (no a 3 cifras a ciegas).
+  const imperial = {valor: otro != null && Number.isFinite(otro) ? otro : redondearSig(valor * u.factor, cifrasSignificativas(valor, decimales)), unidad: u.otra};
   const [principal, secundaria] = idioma === 'en' ? [imperial, metrica] : [metrica, imperial];
-  const dp = idioma === 'en' ? 0 : decimales;
-  const ds = idioma === 'en' ? decimales : 0;
+  const di = Number.isInteger(imperial.valor) ? 0 : 1;
   const f = (x: {valor: number; unidad: string}, d: number) => `${formatoNumero(x.valor, idioma, d)} ${x.unidad}`;
-  // La imperial a 3 cifras: decimales solo si es < 100 («6,0 m · 19,7 ft»).
-  const di = imperial.valor < 100 ? 1 : 0;
-  return {principal, secundaria, texto: `${f(principal, principal === imperial ? di : dp)} · ${f(secundaria, secundaria === imperial ? di : ds)}`};
+  return {principal, secundaria, texto: `${f(principal, principal === imperial ? di : decimales)} · ${f(secundaria, secundaria === imperial ? di : decimales)}`};
 };
 
 // ── Rótulo con línea guía en codo ────────────────────────────────────────────────────────────────────────────────────

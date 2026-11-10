@@ -674,7 +674,7 @@ const completarSinLectura = async (e, ctx) => {
         posicion: ['izquierda', 'derecha', 'centro'].includes(e.posicion) ? e.posicion : 'derecha', crece: e.crece ?? 1.5,
         color: color(e.color, BANDOS.bloque), fundido: e.fundido ?? 0.4, // sin «hasta», su lectura de cartela (conLectura)
         // Doble unidad automática según idioma (km/h · mph, km · mi, m · ft, t · lb): valor en la unidad métrica.
-        ...(UNIDADES_DOBLES.includes(e.unidad) ? {unidad: e.unidad} : {}), ...(e.fuente ? {fuente: String(e.fuente)} : {})};
+        ...(UNIDADES_DOBLES.includes(e.unidad) ? {unidad: e.unidad, ...(Number.isFinite(Number(e.valorOtro)) && e.valorOtro != null ? {valorOtro: Number(e.valorOtro)} : {})} : {}), ...(e.fuente ? {fuente: String(e.fuente)} : {})};
     case 'trafico': {
       const modeloTrafico = (x, c) => {
         if (!x.modelo || x.modelo === 'mixto') return {modelo: 'mixto'};

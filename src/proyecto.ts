@@ -401,6 +401,8 @@ export type ElemCifra = Base & {
   /** Unidad métrica del valor (km/h, km/s, km, m, t…): la cifra sale con doble unidad según el idioma
    * (src/cine-graficos.ts, dobleUnidad) y el prefijo/sufijo se ignoran. */
   unidad?: string;
+  /** La otra medida tal como la da la fuente (NASA: ≈ 17 500 mph junto a ≈ 28 000 km/h): manda sobre la conversión. */
+  valorOtro?: number;
   /** Fuente al pie de la tarjeta («SpaceX, 2025»); si falta, la del sello fuenteDato (dato_con_fuente). */
   fuente?: string;
   fuenteDato?: {fuente: string; url?: string};

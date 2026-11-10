@@ -1561,7 +1561,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
 /** Último cuadrante de cada rótulo con guía (no salta de lado al moverse la cámara). */
 const ladoGuia = new Map<string, [number, number]>();
 /** Rótulos con guía del último fotograma (pruebas: scripts/prueba-cine-graficos.mjs). */
-export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja})[] = [];
+export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja; vehiculos: Caja[]})[] = [];
 
 /**
  * Rótulos de cine con línea guía en codo (regla 9; referente: «BOUNTY HUNTER»): punto amarillo sobre el objeto, diagonal
@@ -1584,11 +1584,20 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     .map((x) => [x.frac![0] * w, x.frac![1] * h, x.frac![2] * w, x.frac![3] * h] as Caja);
   if (reel) obst.push([REJILLA.botones.x0 * k, REJILLA.botones.y0 * k, w, REJILLA.botones.y1 * k]);
   // Placas de telemetría de una misión de Starship en vuelo (src/mision-starship.ts): el rótulo no las pisa.
+  const vehiculosCajas = new Set<Caja>();
   const placas = (globalThis as {eePlacasMision?: Map<object, Caja>}).eePlacasMision;
   if (placas && p.elementos.some((e) => e.tipo === 'ataque' && !e.oculto && t >= e.desde && (e.hasta == null || t <= e.hasta))) {
     for (const c of placas.values()) obst.push([c[0] * w, c[1] * h, c[2] * w, c[3] * h]);
+    // Y la caja viva de cada vehículo en vuelo: si el cohete sube sobre el rótulo, este se recoloca o no se pinta.
+    const veh = (globalThis as {eeVehiculosMision?: Map<object, Caja>}).eeVehiculosMision;
+    for (const c of veh?.values() ?? []) {
+      const b: Caja = [c[0] * w, c[1] * h, c[2] * w, c[3] * h];
+      vehiculosCajas.add(b);
+      obst.push(b);
+    }
   }
   for (const c of textosFotograma) obst.push(c.caja.map((v) => v * k) as Caja);
+  const obstVehiculos = obst.filter((c) => vehiculosCajas.has(c));
   const porId = new Map(p.elementos.map((x) => [x.id, x]));
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'texto' || e.guia !== 'codo' || !String(e.texto ?? '').trim()) continue;
@@ -1604,7 +1613,14 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     const r = (e.radioObjeto ?? (pieza ? 70 : 28)) * u;
     // Un cohete en la plataforma es una columna alta (≈ 3 radios sobre su base): el rótulo no la cruza.
     const alto = anc?.tipo === 'ataque' ? 3 : 1.8;
-    const objeto: Caja = pieza ? [f[0] - r, f[1] - alto * r, f[0] + r, f[1] + 0.35 * r] : [f[0] - r, f[1] - r, f[0] + r, f[1] + r];
+    let objeto: Caja = pieza ? [f[0] - r, f[1] - alto * r, f[0] + r, f[1] + 0.35 * r] : [f[0] - r, f[1] - r, f[0] + r, f[1] + r];
+    // Un vehículo en vuelo que toca el punto (la pila sobre la plataforma, el propulsor en la torre) es parte del objeto:
+    // la caja crece hasta cubrirlo y el rótulo se coloca fuera de ella (o no se pinta si no cabe).
+    for (const v of obstVehiculos) {
+      if (v[0] < objeto[2] && v[2] > objeto[0] && v[1] < objeto[3] && v[3] > objeto[1]) {
+        objeto = [Math.min(objeto[0], v[0]), Math.min(objeto[1], v[1]), Math.max(objeto[2], v[2]), Math.max(objeto[3], v[3])];
+      }
+    }
     const texto = e.mayusculas === false ? e.texto : e.texto.toUpperCase();
     const tam = reel ? LETRA_REEL.rotulo * k : Math.max(30 * u, 0.035 * h);
     ctx.save();
@@ -1658,7 +1674,7 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     ctx.restore();
     if (opTxt > 0.3) anotarTexto({tipo: 'rotulo', texto: e.texto, caja: g.caja, px: tam / k,
       desvio: +(Math.hypot((g.caja[0] + g.caja[2]) / 2 - f[0], (g.caja[1] + g.caja[3]) / 2 - f[1]) / k).toFixed(1)}, w);
-    guiasFotograma.push({...g, id: e.id, texto: e.texto, objeto});
+    guiasFotograma.push({...g, id: e.id, texto: e.texto, objeto, vehiculos: obstVehiculos.map((c) => [...c] as Caja)});
   }
 };
 (globalThis as {eeGuias?: () => unknown}).eeGuias = () => guiasFotograma.map((x) => ({...x}));
@@ -2257,9 +2273,9 @@ export const globoArriba = (p: Proyecto, w: number, h: number): [number, number,
 };
 /** Cifra con doble unidad (src/cine-graficos.ts): la principal según el idioma, en la cifra grande. */
 const textoCifra = (e: ElemCifra, v: number) => {
-  const d = e.unidad ? dobleUnidad(v, e.unidad, idiomaVideo, e.decimales) : null;
+  const d = e.unidad ? dobleUnidad(v, e.unidad, idiomaVideo, e.decimales, e.valorOtro != null ? e.valorOtro * v / (e.valor || 1) : undefined) : null;
   if (d) {
-    const dec = d.principal.unidad === e.unidad ? e.decimales : d.principal.valor < 100 ? 1 : 0;
+    const dec = d.principal.unidad === e.unidad ? e.decimales : Number.isInteger(d.principal.valor) ? 0 : 1;
     return `${e.prefijo && !/\d/.test(e.prefijo) ? e.prefijo : ''}${formatoNumero(d.principal.valor, idiomaVideo, dec)} ${d.principal.unidad}`;
   }
   const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
@@ -2267,9 +2283,9 @@ const textoCifra = (e: ElemCifra, v: number) => {
 };
 /** La otra medida de la doble unidad, ya con el valor final («≈ 16 800 MPH»), o null. */
 const segundaCifra = (e: ElemCifra) => {
-  const d = e.unidad ? dobleUnidad(e.valor, e.unidad, idiomaVideo, e.decimales) : null;
+  const d = e.unidad ? dobleUnidad(e.valor, e.unidad, idiomaVideo, e.decimales, e.valorOtro) : null;
   if (!d) return null;
-  const dec = d.secundaria.unidad === e.unidad ? e.decimales : d.secundaria.valor < 100 ? 1 : 0;
+  const dec = d.secundaria.unidad === e.unidad ? e.decimales : Number.isInteger(d.secundaria.valor) ? 0 : 1;
   return `≈\u00a0${formatoNumero(d.secundaria.valor, idiomaVideo, dec)}\u00a0${d.secundaria.unidad}`.toUpperCase();
 };
 /** Línea de fuente de la tarjeta: la del elemento o la del sello de dato_con_fuente. */
