@@ -1,0 +1,15 @@
+{"nombre": "Starship desde Necoclí", "ancho": 1920, "alto": 1080, "fps": 30, "duracion": 66, "opciones": {"idioma": "es"},
+ "camara": [
+  {"id": "k0", "t": 0, "centro": [-76.79, 8.445], "zoom": 12.3, "rumbo": 0, "inclinacion": 55, "curva": "lineal", "vuelo": false},
+  {"id": "k1", "t": 4.5, "centro": [-76.79, 8.445], "zoom": 12.3, "rumbo": 10, "inclinacion": 55, "seguir": "starship", "curva": "lineal", "vuelo": false},
+  {"id": "k2", "t": 9, "centro": [-76.79, 8.445], "zoom": 12.0, "rumbo": 15, "inclinacion": 55, "seguir": "starship", "curva": "lineal", "vuelo": false},
+  {"id": "k3", "t": 16.5, "centro": [-76.79, 8.445], "zoom": 12.2, "rumbo": 15, "inclinacion": 55, "seguir": "propulsor", "curva": "lineal", "vuelo": false},
+  {"id": "k4", "t": 19.5, "centro": [-76.79, 8.445], "zoom": 12.3, "rumbo": 17, "inclinacion": 55, "seguir": "propulsor", "curva": "lineal", "vuelo": false},
+  {"id": "k5", "t": 26, "centro": [-76.79, 8.445], "zoom": 12.3, "rumbo": 18, "inclinacion": 55, "seguir": "propulsor", "curva": "lineal", "vuelo": false},
+  {"id": "k6", "t": 28, "centro": [-76.79, 8.445], "zoom": 12.3, "rumbo": 19, "inclinacion": 55, "seguir": "propulsor", "curva": "lineal", "vuelo": false},
+  {"id": "k7", "t": 30, "centro": [-76.79, 8.445], "zoom": 12.32, "rumbo": 19, "inclinacion": 55, "seguir": "propulsor", "curva": "lineal", "vuelo": false},
+  {"id": "k8", "t": 36, "centro": [-76.6, 8.5], "zoom": 9, "rumbo": 0, "inclinacion": 40, "curva": "lineal", "vuelo": false}
+ ],
+ "elementos": [
+  {"id": "mision", "tipo": "ataque", "modo": "lanzamiento", "origen": [-76.79, 8.445], "destino": [-60, 15], "desde": 0.5, "hasta": 65.5, "regreso": "torre", "sitio": {"rumbo": 20}}
+ ]}

@@ -72,13 +72,19 @@ const enT = (camara, t) => {
   const pl = planosDe(camara).filter((q) => q[0].t <= t + 1e-6).at(-1);
   return pl ? {pl, k: vistaAprox(camara, t)} : null;
 };
-/** ¿La cámara enseña el propulsor en t? Seguimiento del propulsor, o (para la captura) la torre de cerca. */
+/**
+ * Zoom mínimo con el que la captura se ve de verdad: torre (146 m) ≥ ~40 % del alto de un cuadro de 540 px CSS (0,68 m/px a z16,8 en el trópico). Queja del
+ * 10-11 («Starship desde Necoclí», editor): seguir al propulsor a z12,3 dejaba la captura como un puntito en el mapa.
+ */
+export const ZOOM_CAPTURA = 16.8;
+/** ¿La cámara enseña el propulsor en t? Seguimiento del propulsor, o (para la captura) la torre DE CERCA. */
 export const veoPropulsor = (camara, t, r, {torre = false} = {}) => {
   const x = enT(camara, t);
   if (!x) return false;
   const s = x.pl[0];
-  if (s.seguir === 'propulsor' && (!s.elemento || s.elemento === r.e.id)) return true;
-  return torre && !s.seguir && x.k.zoom >= 10.5 && cerca(x.k.centro, r.e.origen, 0.06);
+  const sigue = s.seguir === 'propulsor' && (!s.elemento || s.elemento === r.e.id);
+  if (!torre) return sigue;
+  return (sigue || (!s.seguir && cerca(x.k.centro, r.e.origen, 0.02))) && x.k.zoom >= ZOOM_CAPTURA;
 };
 
 /** Instantes que deben verse: encendido de vuelta, encendido de aterrizaje y la captura (o el amerizaje del propulsor). */
@@ -91,9 +97,9 @@ export const momentosRegreso = (r) => [
 /**
  * Si la cámara no enseña el regreso del propulsor, inserta los planos que faltan y devuelve la cámara de antes detrás
  * de cada uno (con corte). No toca una cámara vacía (el editor pone la suya) ni lo que ya se ve. Devuelve
- * {camara, notas}. nuevoId: generador de ids de toma.
+ * {camara, notas}. nuevoId: generador de ids de toma; solo: ['captura'] para revisar solo algunos momentos (el editor).
  */
-export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toString(36).slice(2, 10), en = false} = {}) => {
+export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toString(36).slice(2, 10), en = false, solo = null} = {}) => {
   let camara = [...(p?.camara ?? [])].sort((a, b) => a.t - b.t);
   const notas = [];
   if (!camara.length) return {camara, notas};
@@ -117,6 +123,7 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
           toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
     };
     for (const m of momentosRegreso(r)) {
+      if (solo && !solo.includes(m.id)) continue;
       if (veoPropulsor(camara, m.t, r, {torre: m.torre})) continue;
       let [a, b, hacer] = planes[m.id];
       b = Math.min(b, r.espacio - 0.3, fin);
