@@ -1,0 +1,27 @@
+{
+  "id": "captura-despues-1",
+  "version": 1,
+  "estado": "error",
+  "inicio": "2026-11-10T22:59:14Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "error",
+      "fotogramas": [],
+      "commit": "76305db64330bedd9516d346df10fdf6543eb675",
+      "vram_pico_mb": 0,
+      "error": "render_navegador.mjs salió con 1"
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T22:59:47Z",
+  "mb": 0.0
+}

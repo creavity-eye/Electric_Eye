@@ -1,0 +1,29 @@
+[17:59:14] == petición captura-despues-1 ==
+[17:59:16] árbol 0 en 76305db643
+[17:59:16] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\captura-despues-1\navegador-1\proyecto.json --tiempos 31 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\captura-despues-1\navegador-1 --ancho 1920
+[17:59:47]   │ navegador: chrome
+[17:59:47]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[17:59:47]   │ node:internal/modules/run_main:111
+[17:59:47]   │     triggerUncaughtException(
+[17:59:47]   │     ^
+[17:59:47]   │ 
+[17:59:47]   │ page.evaluate: TypeError: Cannot read properties of undefined (reading 'oceano')
+[17:59:47]   │     at capasBase (http://127.0.0.1:5391/src/estilos.ts:875:83)
+[17:59:47]   │     at construirEstilo (http://127.0.0.1:5391/src/estilos.ts:2136:8)
+[17:59:47]   │     at async Renderizador.iniciar (http://127.0.0.1:5391/src/exportar.ts:255:20)
+[17:59:47]   │     at async capturarVarios (http://127.0.0.1:5391/src/exportar.ts:541:5)
+[17:59:47]   │     at async <anonymous>:337:30
+[17:59:47]   │     at C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\render_navegador.mjs:68:27 {
+[17:59:47]   │   log: []
+[17:59:47]   │ }
+[17:59:47]   │ 
+[17:59:47]   │ Node.js v26.13.0
+[17:59:47] navegador: ERROR render_navegador.mjs salió con 1
+[17:59:47] Traceback (most recent call last):
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 311, in procesar
+    archivos, renderer = motor_navegador(arbol, p, m, dir_, a.puerto, log, a.render_falso)
+                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 177, in motor_navegador
+    raise RuntimeError(f'render_navegador.mjs salió con {r.returncode}')
+RuntimeError: render_navegador.mjs salió con 1
+
