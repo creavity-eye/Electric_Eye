@@ -41,8 +41,9 @@ for (const idioma of ['es', 'en']) {
     if (s.este) ok(Math.sin((r * Math.PI) / 180) > 0.5, `${s.n}: rumbo ${r}° no aprovecha la rotación (este)`);
     if (s.mar || s.este) ok(!e.sitio.interior, `${s.n}: costero marcado como interior`);
     if (s.interior) ok(e.sitio.interior && ctx.avisos.some((a) => /hipot|hypothetical/i.test(a)), `${s.n}: interior sin aviso`);
-    // El destino guardado da ese rumbo (la misión lo lee de origen → destino).
-    const d = destinoGC(s.en, r, 150);
+    // El destino guardado da ese rumbo (la misión lo lee de origen → destino)
+    // (desde el origen guardado: un sitio hipotético pegado al agua se mueve tierra adentro, servidor/sitio-tierra.mjs).
+    const d = destinoGC(e.origen, r, 150);
     ok(Math.hypot(d[0] - e.destino[0], d[1] - e.destino[1]) < 1e-3, `${s.n}: destino no sigue el rumbo`);
     if (idioma === 'en') {
       const txt = [...ctx.notas, ...ctx.avisos].join(' ').replace(/«[^»]*»|Starbase \([^)]*\)|Cabo Cañaveral \([^)]*\)/g, '');
