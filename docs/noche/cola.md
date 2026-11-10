@@ -153,3 +153,14 @@ Estilo de referencia: los mapas animados de batallas tipo «Kings and Generals»
 - Primer paso de la fase: estudiar a fondo los vídeos de Kings and Generals (análisis de estilo y estructura narrativa, sin copiar contenido) y escribir docs/estilo/batallas-estructura.md: contexto político → fuerzas y mandos → terreno → despliegue → fases del combate → desenlace y consecuencias; ritmo de cámara, escalas, iconografía de unidades, flechas de movimiento, choques y bajas. Esa estructura se vuelve la plantilla de todas las batallas.
 - Coste estimado: 8–12 % del uso semanal (plantilla + 1 batalla por época como piloto); se hace tras la fase 1.2, con el uso renovado.
 - Ferrocarriles: pendiente para la ronda de detalle de la semana del 2-11: Göltzschtal (pisos de arcos en volumen), Olive Mount (roca, no ladrillo), ténder de John Bull y DeWitt Clinton (con medidas de fuente).
+
+## Fase 3 · Cine realista (10-11, petición del usuario)
+Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-realista.md`. Regla madre: simulador de la vida humana.
+
+| Rama | Tarea | Estado | Agente | Nota |
+|---|---|---|---|---|
+| `blender-cine` | **Blender en el proceso**: Electric Eye dirige (datos, guion, cámara) y Blender renderiza el final en el PC del usuario (RTX 4050 6 GB). Perfil final EEVEE ≤3 s/fotograma (reel 60 s en ≤1,5 h), Cycles solo para planos héroe; `Medir render.bat`; paquete Starship «Necoclí → ISS» (10 s y completo) | 🔄 | sesión 10-11 | Decisión de adoptarlo: tras ver el fotograma lado a lado (referente · navegador · Blender) |
+| `espacio-real` | Captura cercana del Super Heavy en la torre, sin nave doble, sin tono salmón, ES y 9:16 | 🔄 | sesión 10-11 | |
+| `estilo-luz` | Prueba de perfil de luz + etalonaje cálido y contrastado del hiperreal + relieve con sombras | 🔄 | sesión 10-11 | |
+| `cine-graficos` | Títulos de paso ES/EN, rótulos con línea guía en codo, cifras con doble unidad y fuente, ritmo de planos en el juez | ⏳ | | Se lanza en cuanto quede plaza (máx. 3 agentes) |
+| `cine-3d` | Sol físico y sombras largas en 3D, desenfoque de cámara, personas a escala, suciedad PBR en el catálogo | ⏳ | | Se decide tras la prueba de Blender (si Blender entra, se hace allí) |
