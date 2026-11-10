@@ -1,0 +1,47 @@
+{
+  "id": "captura-despues-2",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-10T23:37:43Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 31,
+          "archivo": "navegador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.8139,
+            "contraste": 0.4545,
+            "rb": 1.1741,
+            "sat": 0.1503,
+            "sombra": 0.0129,
+            "quemado": 0.0003,
+            "rb_luces": 1.1721,
+            "rb_sombras": 1.1945,
+            "dof": 3.7209
+          }
+        }
+      ],
+      "commit": "76305db64330bedd9516d346df10fdf6543eb675",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 48.2,
+      "s_por_fotograma": 48.2
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T23:38:36Z",
+  "mb": 0.07
+}
