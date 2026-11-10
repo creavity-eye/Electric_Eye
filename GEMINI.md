@@ -57,6 +57,7 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 - Regla del usuario (23-10): al terminar CADA actividad, informar en tabla: Logramos · Obtuvimos · Resolvimos · Falta. Hoja de ruta en docs/ROADMAP.md (letras A…K).
 - Regla del usuario (27-10): todo lo que se haga va con el máximo detalle y texturas posible — atractivo, preciso y 100 % fiel a la realidad (fuentes). Nunca piezas planas o genéricas si se puede mejorar.
 - Regla del usuario (27-10): todo debe poder generarse en inglés y en español; todos los textos en ambos idiomas y las pruebas comprueban que no se mezclan.
+- Regla del usuario (10-11): al enumerar cambios, hallazgos o pendientes, numerarlos SIEMPRE (1, 2, 3…), para que el usuario elija por número.
 - Regla DURA del usuario (10-11): si un proceso es cuello de botella (puerta lenta, agente parado, recurso agotado), no esperar: diagnosticarlo y resolverlo en el acto (agentes, unir ramas en una sola puerta, liberar CPU/memoria/disco) y continuar sin pedir permiso.
 - **Al añadir o cambiar una pieza 3D del catálogo** (`src/catalogo3d.ts`): `npm run miniaturas-objetos` (rehace solo las
   que faltan o cuya ficha cambió; arranca su propio Vite si no hay uno; `--todas` o claves sueltas si cambió la geometría)
