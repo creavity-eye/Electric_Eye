@@ -103,6 +103,39 @@ try {
     // Exportar vídeo → Renders, en el idioma de la interfaz.
     await pag.click('#b-exportar');
     await pag.waitForTimeout(3000);
+    // Pastilla de render en el editor a 1280/1440/1920: la frase entera o la compacta, nunca un texto cortado.
+    for (const ancho of [1280, 1440, 1920]) {
+      await pag.setViewportSize({width: ancho, height: 900});
+      await pag.waitForTimeout(1200);
+      const pa = await pag.evaluate(() => {
+        const p = document.getElementById('render-estado');
+        if (!p || p.hidden) return null;
+        const largo = p.querySelector('.render-texto'), corto = p.querySelector('.render-corto');
+        const visible = (e) => e && getComputedStyle(e).display !== 'none';
+        const barra = document.querySelector('.barra')?.getBoundingClientRect();
+        const exp = document.getElementById('b-exportar').getBoundingClientRect();
+        return {largo: visible(largo) ? largo.textContent : '', cortado: visible(largo) && largo.scrollWidth > largo.clientWidth + 1,
+          corto: visible(corto) ? corto.textContent : '', exportarDentro: !barra || exp.right <= barra.right + 1};
+      });
+      if (!pa) { fallos.push(`${caso} ${ancho} px: no hay pastilla de render en el editor`); continue; }
+      if (pa.cortado) fallos.push(`${caso} ${ancho} px: pastilla de render cortada («${pa.largo}»)`);
+      if (!pa.largo && !/^🎬 (\d+ %|⏳)$/.test(pa.corto)) fallos.push(`${caso} ${ancho} px: pastilla compacta sin dato útil («${pa.corto}»)`);
+      if (!pa.exportarDentro) fallos.push(`${caso} ${ancho} px: «Exportar» fuera de la barra`);
+      console.log(`${caso} ${ancho} px: pastilla «${pa.largo || pa.corto}»`);
+    }
+    await pag.setViewportSize({width: 1440, height: 900});
+    // Exactamente una pestaña con aspecto de activa en cada vista, con el ratón encima de otra (antes el hover
+    // imitaba a la activa y, al cambiar el ancho de la barra entre vistas, parecían dos marcadas).
+    for (const vista of ['escenarios', 'editor', 'renders']) {
+      await pag.click(`[data-vista=${vista}]`);
+      await pag.hover('[data-vista=historia]');
+      await pag.waitForTimeout(500);
+      const marcadas = await pag.evaluate(() => [...document.querySelectorAll('#pestanas [data-vista]')].filter((b) => {
+        const cs = getComputedStyle(b);
+        return b.getAttribute('aria-selected') === 'true' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+      }).map((b) => b.dataset.vista));
+      if (marcadas.length !== 1 || marcadas[0] !== vista) fallos.push(`${caso} vista ${vista}: pestañas con aspecto de activas: ${marcadas.join(', ')}`);
+    }
     await pag.click('[data-vista=renders]');
     await pag.waitForFunction(() => document.querySelector('#renders .ren-fila'), null, {timeout: 30000}).catch(() => fallos.push(`${caso}: Exportar vídeo no llegó a la cola de Renders`));
     await pag.waitForTimeout(2500);

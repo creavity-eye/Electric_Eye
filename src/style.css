@@ -240,6 +240,10 @@ details.plegable[open] > summary::before { content: '▾ '; }
 /* Cede sitio antes que nada: el texto se recorta con «…» (completo en el título) y los botones quedan siempre. */
 .render-estado .render-texto { position: relative; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .render-estado button { flex: none; }
+/* Compacta (ajustarPastilla): sin sitio para la frase entera, solo «🎬 77 %», que nunca se recorta. */
+.render-estado .render-corto { display: none; flex: none; position: relative; }
+.render-estado.compacta .render-texto { display: none; }
+.render-estado.compacta .render-corto { display: inline; }
 .render-estado .render-barra { position: absolute; inset: 0; width: var(--p); background: color-mix(in srgb, var(--acento) 18%, transparent); z-index: -0; pointer-events: none; }
 .render-estado button { padding: 1px 7px; font-size: 11px; position: relative; }
 .render-estado.listo { border-color: #9CCB9F; background: #EEF7EE; color: #2E6B3A; }
