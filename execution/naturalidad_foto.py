@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Naturalidad de un fotograma etalonado frente al mismo fotograma sin etalonar (textura base).
+Uso: python3 execution/naturalidad_foto.py base.png etalonado.png [base2 etal2 ...]  -> JSON por par:
+ de: ΔE76 medio por píxel (640×360, desenfoque 2 px), luces: luminancia p99,5 del etalonado, amarillo: (R+G)/2−B medio
+ del 1 % más claro (0–1), agua_hf: energía de alta frecuencia (|laplaciano|) en agua etalonado/base, bloques: razón
+ bordes de rejilla 8×8 / interior en agua del etalonado dividida por la de la base (≈1 = no revela bloques)."""
+import json, sys
+import numpy as np
+from PIL import Image, ImageFilter
+
+def lab(a):
+    a = np.where(a > 0.04045, ((a + 0.055) / 1.055) ** 2.4, a / 12.92)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = a @ M.T / np.array([0.95047, 1, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+def arr(p, size=None, blur=0):
+    im = Image.open(p).convert('RGB')
+    if size: im = im.resize(size, Image.LANCZOS)
+    if blur: im = im.filter(ImageFilter.GaussianBlur(blur))
+    return np.asarray(im, dtype=np.float32) / 255
+
+def bloques(l, m):
+    dx = np.abs(np.diff(l, axis=1)); mm = m[:, 1:] & m[:, :-1]
+    borde = (np.arange(dx.shape[1]) % 8 == 7)[None, :] & mm
+    inter = (~(np.arange(dx.shape[1]) % 8 == 7))[None, :] & mm
+    return float(dx[borde].mean() / max(1e-6, dx[inter].mean())) if borde.sum() > 500 else 1.0
+
+def par(pb, pe):
+    b, e = arr(pb, (640, 360), 2), arr(pe, (640, 360), 2)
+    de = float(np.linalg.norm(lab(b) - lab(e), axis=-1).mean())
+    E, B = arr(pe), arr(pb)
+    le = E @ [0.2126, 0.7152, 0.0722]; lb = B @ [0.2126, 0.7152, 0.0722]
+    top = le >= np.percentile(le, 99)
+    amarillo = float(((E[..., 0] + E[..., 1]) / 2 - E[..., 2])[top].mean())
+    agua = (lb < 0.3) & (B[..., 2] >= B[..., 0]) & (B[..., 2] >= 0.9 * B[..., 1])
+    lap = lambda l: np.abs(-4 * l[1:-1, 1:-1] + l[:-2, 1:-1] + l[2:, 1:-1] + l[1:-1, :-2] + l[1:-1, 2:])
+    ma = agua[1:-1, 1:-1]
+    hf = float((lap(le)[ma].mean() + 1.5 / 255) / (lap(lb)[ma].mean() + 1.5 / 255))  # suelo de 1,5/255: el redondeo a 8 bits no cuenta if ma.sum() > 1000 else 1.0
+    bl = bloques(le, agua) / bloques(lb, agua) if agua.sum() > 1000 else 1.0
+    return dict(de=de, luces=float(np.percentile(le, 99.5)), amarillo=amarillo, agua_hf=hf, bloques=float(bl), agua=float(agua.mean()))
+
+a = sys.argv[1:]
+print(json.dumps({a[i + 1]: par(a[i], a[i + 1]) for i in range(0, len(a), 2)}))
