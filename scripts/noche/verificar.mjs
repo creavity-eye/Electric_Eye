@@ -44,6 +44,8 @@ const pasos = [
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
+  // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
+  ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   // Viaje al espacio (docs/ESPACIO.md): efemérides contra JPL Horizons ±2 %, escala medida en píxeles ±2 %, transición del
   // mapa al espacio sin fotogramas negros y rótulos/leyenda sin el otro idioma (ES y EN, 16:9 y 9:16). Necesita el build.
   ['Viaje al espacio: posiciones, escala, transición e idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-base.mjs', String(PUERTO_BASE + 15500)]],
