@@ -118,7 +118,7 @@ try {
     await pag.waitForTimeout(300);
     await pag.$eval('.chat-sugerencias button[data-texto-en]', (b) => b.click());
     const pedido = await pag.$eval('#chat-texto', (t) => t.value);
-    if (!/^Taiwan reel/.test(pedido)) fallos.push(`parte 2: la sugerencia del chat no rellena el pedido en inglés («${pedido.slice(0, 40)}»)`);
+    if (!/^15-second reel in 9:16 about Taiwan/.test(pedido)) fallos.push(`parte 2: la sugerencia del chat no rellena el pedido en inglés («${pedido.slice(0, 40)}»)`);
     // Escenario de la galería abierto en inglés, e inspector de cada elemento.
     // Dos escenarios con elementos distintos: 01 (mundo 2026: capas, rutas, fichas) y 03 (China contra EE. UU.: gráfico).
     let n = 0;
