@@ -153,13 +153,13 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
   const sub = crear('p', 'gal-sub', 'Capitales y grandes ciudades con su plano real de OpenStreetMap. Ábrelas en plano 2D o en 3D, de día o de noche; las marcadas «solo plano» tendrán 3D propio en una segunda fase.');
   textos.append(crear('h1', '', 'Ciudades'), sub);
   const lado = crear('div', 'gal-lado');
-  const buscar = crear('input', 'ciu-buscar');
+  const buscar = crear('input', 'gal-buscar gal-buscar-compacto ciu-buscar');
   buscar.type = 'search';
   buscar.placeholder = 'Buscar ciudad, país o monumento…';
   buscar.value = texto;
   buscar.setAttribute('aria-label', 'Buscar ciudad');
   const cuenta = crear('span', 'gal-tenue ciu-cuenta');
-  lado.append(cuenta, buscar);
+  lado.append(buscar, cuenta);
   cabecera.append(textos, lado);
   const filtros = crear('div', 'ciu-filtros');
   filtros.setAttribute('role', 'group');
@@ -305,7 +305,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     cuenta.textContent = `${lista.length} ${idiomaActual() === 'en' ? 'of' : 'de'} ${ciudades.length}`;
     portadas.clear();
     if (!lista.length) {
-      const vacio = crear('div', 'gal-vacio');
+      const vacio = crear('div', ciudades.length ? 'gal-vacio' : 'gal-vacio gal-cargando');
       vacio.append(crear('strong', '', ciudades.length ? 'Ninguna ciudad con ese filtro.' : 'Cargando ciudades…'));
       rejilla.replaceChildren(vacio);
       return;

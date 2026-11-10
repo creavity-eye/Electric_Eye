@@ -65,6 +65,12 @@ const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', texto 
   if (texto) n.textContent = texto;
   return n;
 };
+/** Estado vacío o de carga común a todas las galerías (.gal-vacio de galeria.css): misma caja punteada que Escenarios y Ciudades. */
+const vacioGaleria = (texto: string, cargando = false) => {
+  const v = crear('div', `gal-vacio${cargando ? ' gal-cargando' : ''}`);
+  v.append(crear('strong', '', texto));
+  return v;
+};
 const boton = (texto: string, clase = '', titulo = '') => {
   const b = crear('button', clase, texto);
   b.type = 'button';
@@ -424,7 +430,7 @@ export const iniciarHistoria = (o: Opciones) => {
     fmt.setAttribute('role', 'group');
     fmt.setAttribute('aria-label', 'Formato');
     const filtroBat = crear('div', 'his-fila');
-    const buscarBat = crear('input', 'his-buscar');
+    const buscarBat = crear('input', 'gal-buscar gal-buscar-compacto his-buscar');
     buscarBat.type = 'search';
     buscarBat.id = 'his-buscar-batalla';
     buscarBat.placeholder = 'Buscar batalla o bando…';
@@ -466,7 +472,7 @@ export const iniciarHistoria = (o: Opciones) => {
       const vistas = lista.filter((bt) => (!periodo || bt.periodo === periodo) &&
         (!q || norm([bt.ficha.es.nombre, bt.ficha.en.nombre, bt.ficha.es.bandos, bt.ficha.en.bandos, bt.ficha.es.anio, bt.ficha.en.anio].join(' ')).includes(q)));
       rejBat.dataset.total = String(vistas.length);
-      if (!vistas.length) return rejBat.replaceChildren(crear('p', 'gal-tenue', lista.length ? 'Ninguna batalla con ese filtro.' : 'Cargando batallas…'));
+      if (!vistas.length) return rejBat.replaceChildren(vacioGaleria(lista.length ? 'Ninguna batalla con ese filtro.' : 'Cargando batallas…', !lista.length));
       rejBat.replaceChildren(...vistas.map((bt) => {
         const d = en() ? bt.ficha.en : bt.ficha.es;
         const t = crear('article', 'gal-tarjeta his-batalla');
@@ -528,7 +534,7 @@ export const iniciarHistoria = (o: Opciones) => {
 
     // ── 3) Personajes ──────────────────────────────────────────────────────────
     const sPer = seccion('personajes', 'Personajes', 'Jefes de Estado y de Gobierno desde 1900 (Wikidata). Retratos solo con licencia libre de Wikimedia Commons; sin ella, silueta. Añade un año («Churchill 1942») para el cargo de entonces.');
-    const buscar = crear('input', 'his-buscar');
+    const buscar = crear('input', 'gal-buscar gal-buscar-compacto his-buscar');
     buscar.type = 'search';
     buscar.id = 'his-buscar-personaje';
     buscar.placeholder = 'Churchill, De Gaulle, Mao, Perón…';
@@ -546,7 +552,7 @@ export const iniciarHistoria = (o: Opciones) => {
       const mio = ++turnoP;
       const res = q.length >= 2 ? await buscarEnCatalogo(q, m ? Number(m[1]) : null) : [];
       if (mio !== turnoP) return;
-      if (q.length >= 2 && !res.length) return rejPer.replaceChildren(crear('p', 'gal-tenue', 'Nadie con ese nombre en el catálogo.'));
+      if (q.length >= 2 && !res.length) return rejPer.replaceChildren(vacioGaleria('Nadie con ese nombre en el catálogo.'));
       rejPer.replaceChildren(...res.map((f) => {
         const d = datosTarjeta(f);
         const t = crear('article', 'his-ficha');

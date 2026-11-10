@@ -185,7 +185,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
     h.id = 'od-titulo';
     const intro = el('p', 'od-intro', L('Pick an object to take it apart, isolate its assemblies and record it.', 'Elige un objeto para despiezarlo, aislar sus conjuntos y grabarlo.'));
     const lab = el('label', 'od-buscar');
-    const q = el('input');
+    const q = el('input', 'gal-buscar gal-buscar-compacto');
     q.type = 'search';
     q.autocomplete = 'off';
     q.value = consulta;
@@ -277,7 +277,7 @@ export const iniciarAnatomia = (o: {abrirProyecto?: (datos: Proyecto) => void} =
       ? total ? total === 1 ? L('1 object matches', '1 objeto coincide') : L(`${total} objects match`, `${total} objetos coinciden`) : ''
       : L(`${biblioteca.length} objects in ${TEMAS.length - 1} themes`, `${biblioteca.length} objetos en ${TEMAS.length - 1} temas`);
     if (palabras.length && !total) {
-      const v = el('div', 'od-vacio');
+      const v = el('div', 'gal-vacio od-vacio');
       v.append(el('p', '', L(`Nothing matches «${consulta.trim()}». Try another word: tank, reactor, locomotive…`, `Nada coincide con «${consulta.trim()}». Prueba otra palabra: tanque, reactor, locomotora…`)));
       const b = el('button', 'od-btn', L('Clear search', 'Borrar la búsqueda'));
       b.type = 'button';

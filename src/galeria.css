@@ -328,3 +328,19 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 
 /* Catálogo grande (~2000 ciudades): el navegador no maqueta ni pinta las tarjetas fuera de la vista. */
 .ciu-tarjeta { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+
+/* ── Piezas comunes de todas las galerías (UX 2, 10-11): Escenarios, Ciudades, Historia, Cadenas, Cosmódromos, Objetos.
+   Un solo buscador (lupa, radio, foco con el acento) y un solo estado vacío/de carga, con la versión compacta para los
+   buscadores que comparten fila con otros controles (Ciudades, batallas y personajes de Historia). */
+.gal-buscar.gal-buscar-compacto { flex: 0 1 420px; font-size: 14px; padding: 8px 12px 8px 36px; background-position: 12px 50%; border-radius: 10px; }
+.gal-vacio.gal-cargando strong { display: inline-flex; align-items: center; gap: 10px; color: var(--tenue); font-weight: 600; }
+.gal-vacio.gal-cargando strong::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--borde); border-top-color: var(--acento);
+  animation: gal-girar .8s linear infinite;
+}
+@keyframes gal-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gal-vacio.gal-cargando strong::before { animation: none; } }
+@media (max-width: 900px) { .gal-buscar.gal-buscar-compacto { flex-basis: 100%; width: 100%; } }
+/* Buscador compacto dentro de columnas estrechas (Cosmódromos, biblioteca de Objetos): ocupa todo el ancho. */
+.ei-buscar .gal-buscar-compacto, .od-buscar .gal-buscar-compacto { flex: none; width: 100%; min-height: 40px; box-sizing: border-box; }
+.gal-vacio.ei-vacio, .gal-vacio.od-vacio { padding: 18px 14px; font-size: 13px; color: var(--tenue); }

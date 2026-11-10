@@ -15,3 +15,6 @@
 .cad-fuentes li { margin: 2px 0; }
 .cad-aviso { font-size: 12px; color: #b4532a; }
 .cad-otra { margin-top: 18px; }
+.cad-controles { align-items: center; }
+.cad-cuenta { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; align-self: center; }
+.cad-tarjeta[hidden] { display: none; }

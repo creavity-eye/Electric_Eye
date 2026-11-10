@@ -137,7 +137,7 @@
 .od-desc { color: var(--texto); }
 .od-buscar { display: flex; flex-direction: column; gap: 4px; }
 .od-etq, .od-sec-t, .od-sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ana-tenue); margin: 0; }
-.od-buscar input { font: inherit; font-size: 16px; padding: 8px 12px; min-height: 44px; border-radius: 8px; border: 1px solid var(--ana-linea); background: var(--campo); color: inherit; box-sizing: border-box; width: 100%; }
+.od-buscar input { box-sizing: border-box; width: 100%; min-height: 44px; font-size: 16px; } /* aspecto: .gal-buscar (galeria.css) */
 .od-temas { display: flex; flex-direction: column; gap: 4px; }
 .od-tema { border-radius: 8px; }
 .od-tema summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 4px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; }
