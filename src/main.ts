@@ -57,7 +57,7 @@ import ARSENALES from '../servidor/datos/arsenales.json';
 import {filaArsenal, piezasArsenal} from '../servidor/arsenales-nucleo.mjs';
 import {
   cambiarFormato, type ElemCapa, type Elemento, type FormaCapa, type EstiloId, OPCIONES_DE_ESTILO, type Keyframe, type LonLat, normalizar, type OpcionesEstilo, type PresetEstilo, type Proyecto,
-  normalizarToma, proyectoDemo, proyectoNuevo, type TipoElemento, uid,
+  normalizarToma, proyectoDemo, proyectoNuevo, localizarProyecto, type TipoElemento, uid,
   opcionesDeEstilo,
 } from './proyecto';
 
@@ -809,9 +809,11 @@ const selectorModelo = (etq: string, valor: string | undefined, set: (clave: str
   const estado = el('p', {className: 'ayuda'});
   const actual = valor ? modeloPara(valor) : null;
   const pieza = piezaPorClave(actual);
-  estado.textContent = !valor ? (o.vacio ?? '') : pieza ? describirPieza(pieza)
+  // Sin pieza elegida no se escribe nada debajo: la lista ya dice «— Ninguna —» (antes salía un «Ninguna» suelto).
+  estado.textContent = !valor ? '' : pieza ? describirPieza(pieza)
     : actual ? `Pieza genérica «${actual}».` : `⚠ «${valor}» no es ninguna pieza del catálogo 3D: se ve la figura plana.`;
   if (valor && !actual) estado.classList.add('aviso-plano');
+  estado.hidden = !estado.textContent;
   const pintar = () => {
     lista.innerHTML = '';
     if (o.vacio) lista.append(el('option', {value: '', textContent: `— ${o.vacio} —`, selected: !actual}));
@@ -2704,7 +2706,7 @@ const nombreVisible = (n: string) => (SIN_TITULO.has(n.trim()) ? (enIngles() ? '
  * Devuelve true si cambió.
  */
 function alinearIdiomaVideo(q: Proyecto): boolean {
-  if (q.opciones.idiomaElegido || q.opciones.idioma === idiomaActual()) return false;
+  if (q.opciones.idiomaElegido || q.opciones.idioma === idiomaActual()) return localizarProyecto(q, q.opciones.idioma === 'en' ? 'en' : 'es');
   q.opciones.idioma = idiomaActual();
   void traducirCapas(q);
   return true;
@@ -2714,6 +2716,8 @@ function alinearIdiomaVideo(q: Proyecto): boolean {
  * siguen siendo el nombre del catálogo (uno puesto a mano no se toca).
  */
 async function traducirCapas(q: Proyecto) {
+  // Textos con sus traducciones (proyecto Demo, plantillas): nombre, título y subtítulo en el idioma del vídeo.
+  if (localizarProyecto(q, q.opciones.idioma === 'en' ? 'en' : 'es') && q === p) { sincronizarCabecera(); renderLista(); renderLinea(); aplicar(false); }
   if (!q.elementos.some((e) => e.tipo === 'capa')) return;
   await cargarCatalogo();
   const en = q.opciones.idioma === 'en';
@@ -2879,7 +2883,7 @@ $('b-nuevo').addEventListener('click', async () => {
     cargarProyecto(proyectoNuevoUI());
   }
 });
-$('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo()));
+$('b-demo').addEventListener('click', () => cargarProyecto(proyectoDemo(idiomaActual() === 'en' ? 'en' : 'es')));
 iniciarBarraMas();
 iniciarIdioma(); // interfaz ES/EN (src/i18n.ts): traduce lo visible y lo que se pinte después
 iniciarIndicadorSalidas(); // «Guardando en: …» fijo, con botón para abrir la carpeta (servidor/salidas.mjs)
@@ -3034,12 +3038,12 @@ $('b-exportar').addEventListener('click', async () => {
   inicioFotogramas = 0;
   modal.hidden = false;
   for (const a of planExportacion(p).avisos) avisar(a);
-  $('modal-titulo').textContent = `Exportando ${p.ancho}×${p.alto} · ${p.fps} fps`;
+  $('modal-titulo').textContent = `${enIngles() ? 'Exporting' : 'Exportando'} ${p.ancho}×${p.alto} · ${p.fps} fps`;
   const inicio = performance.now();
   try {
     const r = await exportarVideo(structuredClone(p), anchoMarco(), progreso, () => cancelar, vistaActualCamara());
     descargar(r.blob, `${slug(p.nombre)}.${r.extension.replace(/^\./, '')}`);
-    avisar(`Vídeo listo (${r.codec.toUpperCase()}, ${(r.blob.size / 1e6).toFixed(1)} MB, ${((performance.now() - inicio) / 1000).toFixed(0)} s)`);
+    avisar(`${enIngles() ? 'Video ready' : 'Vídeo listo'} (${r.codec.toUpperCase()}, ${(r.blob.size / 1e6).toFixed(1)} MB, ${((performance.now() - inicio) / 1000).toFixed(0)} s)`);
   } catch (e) {
     avisar((e as Error).message);
   } finally {
@@ -3049,11 +3053,11 @@ $('b-exportar').addEventListener('click', async () => {
 
 $('b-png').addEventListener('click', async () => {
   await estiloCargando;
-  avisar('Capturando…');
+  avisar(enIngles() ? 'Capturing…' : 'Capturando…');
   try {
     const b = await capturarPNG(structuredClone(p), t, anchoMarco(), vistaActualCamara());
     descargar(b, `${slug(p.nombre)}-${t.toFixed(2)}s.png`);
-    avisar(`PNG ${p.ancho}×${p.alto} listo`);
+    avisar(`PNG ${p.ancho}×${p.alto} ${enIngles() ? 'ready' : 'listo'}`);
   } catch (e) {
     avisar((e as Error).message);
   }
