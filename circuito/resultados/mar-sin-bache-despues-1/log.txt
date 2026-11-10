@@ -1,0 +1,7 @@
+[18:03:29] == petición mar-sin-bache-despues-1 ==
+[18:03:31] árbol 0 en b83090a279
+[18:03:31] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mar-sin-bache-despues-1\navegador-1\proyecto.json --tiempos 13.67 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mar-sin-bache-despues-1\navegador-1 --ancho 1920
+[18:04:21]   │ navegador: chrome
+[18:04:21]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[18:04:21]   │ 1 fotogramas en 47.7 s
+[18:04:22] navegador: 1 fotogramas, 50.3 s/fotograma, VRAM pico 0 MB

@@ -1,0 +1,47 @@
+{
+  "id": "mar-sin-bache-despues-1",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-10T23:03:29Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 13.67,
+          "archivo": "navegador-t0013.7.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7175,
+            "contraste": 0.3157,
+            "rb": 0.9203,
+            "sat": 0.1631,
+            "sombra": 0.0,
+            "quemado": 0.0,
+            "rb_luces": 1.1658,
+            "rb_sombras": 0.9084,
+            "dof": 0.0253
+          }
+        }
+      ],
+      "commit": "b83090a279e87e36138776bc2766c1f68c971799",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 50.3,
+      "s_por_fotograma": 50.3
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T23:04:22Z",
+  "mb": 0.07
+}
