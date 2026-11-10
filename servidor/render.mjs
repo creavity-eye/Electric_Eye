@@ -2,6 +2,7 @@
 // El servidor abre un navegador oculto (Edge o Chrome del ordenador, sin ventana), carga render.html y
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
+import {regresoPropulsorVisible} from './regreso-propulsor.mjs';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {homedir, hostname} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -677,6 +678,11 @@ export const encargarRender = ({proyecto: original, anchoCss, vista, carpeta, no
   if (problema) throw Object.assign(new Error(problema), {codigo: 400});
   // Borrador rápido (paraBorrador): mismo vídeo a 720p, ≤ 30 fps, sin desenfoque de movimiento ni supermuestreo.
   const borrador = Boolean(pedido);
+  // Captura del Super Heavy de cerca en todo vídeo de Starship (también lo que no pasa por el editor ni por `cargar`).
+  if (original?.camara?.length) {
+    const c = regresoPropulsorVisible(original, {en: original.opciones?.idioma === 'en', solo: ['captura']});
+    if (c.notas.length) original = {...original, camara: c.camara};
+  }
   const proyecto = borrador ? paraBorrador(original) : original;
   const hora = new Date().toTimeString().slice(0, 5).replace(':', '');
   if (!carpeta && escenario?.titulo) carpeta = `Escenarios/${String(escenario.n ?? '').padStart(2, '0')} ${escenario.titulo}`.replace('/ ', '/');

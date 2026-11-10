@@ -35,6 +35,7 @@ import {confirmarDuracion, encargarVideo, estadoVideo, estimarVideo, faseSimple,
 import {vigilarVersion} from './version';
 import {iniciarBarraMas} from './barra-mas';
 import {avisoCoordenadasEn, hitoEnIngles} from './ciudades-en';
+import {asegurarCaptura, huellaCapturas} from './captura-siempre';
 import {iniciarIdioma, idiomaActual, LOCALE_MAPLIBRE, t as tr} from './i18n';
 import {iniciarIndicadorSalidas} from './indicador-salidas';
 import {FAMILIAS_EN} from './catalogo3d-en';
@@ -685,8 +686,19 @@ function renderLista() {
 }
 
 // Constructores de campos del inspector
+// Captura del Super Heavy de cerca (src/captura-siempre.ts): al abrir, al exportar y cuando cambia una misión de Starship.
+let huellaCaptura = '';
+const revisarCaptura = (siempre = false) => {
+  const h = huellaCapturas(p);
+  if (!siempre && h === huellaCaptura) return false;
+  huellaCaptura = h;
+  const aviso = asegurarCaptura(p, idiomaActual() === 'en');
+  if (aviso) avisar(aviso);
+  return Boolean(aviso);
+};
 const cambio = (fn: () => void, recargar = false) => {
   fn();
+  if (revisarCaptura()) recargar = true;
   confirmar();
   if (recargar) {
     renderLista();
@@ -2666,6 +2678,9 @@ inpBuscar.addEventListener('keydown', (e) => {
 function cargarProyecto(np: Proyecto, registrar = true) {
   if (reproduciendo) alternarPlay(); // abrir otro proyecto (Demo, Abrir, Trabajos) no debe seguir reproduciendo
   alinearIdiomaVideo(np);
+  huellaCaptura = huellaCapturas(np);
+  const avisoCaptura = asegurarCaptura(np, idiomaActual() === 'en');
+  if (avisoCaptura) queueMicrotask(() => avisar(avisoCaptura));
   const estiloCambia = np.estilo !== p.estilo || JSON.stringify(np.opciones) !== JSON.stringify(p.opciones) ||
     JSON.stringify(np.preset ?? null) !== JSON.stringify(p.preset ?? null) || escalaPuntos(np.ancho, np.alto) !== escalaPuntos(p.ancho, p.alto);
   p = np;
@@ -3026,6 +3041,7 @@ $('b-exportar').addEventListener('click', async () => {
         : `${n} ${n === 1 ? 'corte añadido' : 'cortes añadidos'}: ningún plano pasa ya de 2 niveles de zoom.`);
     }
   }
+  if (revisarCaptura(true)) { renderLista(); renderLinea(); aplicar(false); }
   const estimado = await estimarVideo(p);
   if (!confirmarDuracion(estimado)) return;
   try {

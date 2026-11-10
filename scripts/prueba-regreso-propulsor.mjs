@@ -70,8 +70,8 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
     {id: 'a', t: 0, centro: o, zoom: 12.3, rumbo: 0, inclinacion: 45, seguir: 'starship'},
     {id: 'b', t: 18.5, centro: o, zoom: 11.8, rumbo: 70, inclinacion: 58, seguir: 'propulsor', corte: true},
     {id: 'c', t: 29.9, centro: o, zoom: 11.8, rumbo: 90, inclinacion: 58, seguir: 'propulsor'},
-    {id: 'd', t: 29.91, centro: o, zoom: 12.4, rumbo: 20, inclinacion: 52, corte: true},
-    {id: 'e', t: 35, centro: o, zoom: 12.5, rumbo: 30, inclinacion: 52},
+    {id: 'd', t: 29.91, centro: o, zoom: 17.2, rumbo: 20, inclinacion: 52, corte: true},
+    {id: 'e', t: 35, centro: o, zoom: 17.3, rumbo: 30, inclinacion: 52},
   ];
   const r = regresoPropulsorVisible(p);
   if (r.notas.length || r.camara.length !== p.camara.length) mal(`plan que ya enseña el regreso: lo cambió (${r.notas.join(' | ')})`);
