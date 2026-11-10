@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "id": "20261020033455-5pa8",
+ "creado": "2026-10-20T03:34:55.683Z",
+ "nombre": "La salva · gráficos de cine",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30,
+ "duracion": 15,
+ "estilo": "atlas",
+ "opciones": {
+  "relieve": true,
+  "terreno3d": false,
+  "exageracion": 1.4,
+  "globo": false,
+  "etiquetasPaises": true,
+  "soloHistoria": true,
+  "modelos3d": true,
+  "ciudades": true,
+  "rios": false,
+  "provincias": false,
+  "mares": true,
+  "colorearPaises": false,
+  "grano": 0,
+  "vineta": 0.45,
+  "desenfoque": 0.6,
+  "etalonaje": 0,
+  "idioma": "es"
+ },
+ "fuente": "Natural Earth · AWS Terrain Tiles · CSIS Missile Threat",
+ "esquema": 2,
+ "camara": [
+  {
+   "id": "efb53d6f",
+   "t": 0,
+   "centro": [
+    40.83974,
+    33.18216
+   ],
+   "zoom": 2.8,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "zoom_in"
+  },
+  {
+   "id": "6a58397f",
+   "t": 3.49,
+   "centro": [
+    40.83974,
+    33.18216
+   ],
+   "zoom": 3.324,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "7c785ad0",
+   "t": 3.5,
+   "centro": [
+    41.19996,
+    34.59988
+   ],
+   "zoom": 3.55,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_general",
+   "corte": true
+  },
+  {
+   "id": "411c5767",
+   "t": 6.49,
+   "centro": [
+    41.19996,
+    34.59988
+   ],
+   "zoom": 3.685,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "854b2050",
+   "t": 6.5,
+   "centro": [
+    43.4831,
+    33.9311
+   ],
+   "zoom": 4.15,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio",
+   "corte": true
+  },
+  {
+   "id": "10efc3a5",
+   "t": 8.99,
+   "centro": [
+    44.48105,
+    33.9311
+   ],
+   "zoom": 4.15,
+   "rumbo": 0,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "id": "f2f9c123",
+   "t": 9,
+   "centro": [
+    35.15875,
+    31.65936
+   ],
+   "zoom": 6.6,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "detalle",
+   "corte": true
+  },
+  {
+   "id": "53a8f5dd",
+   "t": 11.49,
+   "centro": [
+    35.15875,
+    31.65936
+   ],
+   "zoom": 6.713,
+   "rumbo": 25,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false
+  },
+  {
+   "t": 11.5,
+   "centro": [
+    34.94955,
+    31.54843
+   ],
+   "zoom": 5.953,
+   "rumbo": 35,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita",
+   "corte": true,
+   "id": "cb9fbf22"
+  },
+  {
+   "t": 15,
+   "centro": [
+    34.94955,
+    31.54843
+   ],
+   "zoom": 5.953,
+   "rumbo": 42,
+   "inclinacion": 55,
+   "curva": "suave",
+   "vuelo": false,
+   "id": "16a00a8a"
+  }
+ ],
+ "elementos": [
+  {
+   "id": "9c91e9e0",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "pais",
+   "nombre": "Irán",
+   "iso": "IRN",
+   "color": "#E29D64",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "a481d485",
+   "desde": 0,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Israel",
+   "tipo": "pais",
+   "nombre": "Israel",
+   "iso": "ISR",
+   "color": "#679759",
+   "opacidad": 1,
+   "borde": true,
+   "pulso": false,
+   "fundido": 0.6
+  },
+  {
+   "id": "810c8395",
+   "desde": 0.4,
+   "hasta": null,
+   "oculto": false,
+   "tipo": "leyenda",
+   "nombre": "Leyenda",
+   "fundido": 0.5
+  },
+  {
+   "id": "2b827fef",
+   "desde": 0.2,
+   "hasta": 3.45,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "La salva",
+   "subtitulo": "Irán contra Israel",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "titulo",
+   "cruza": true,
+   "traducciones": {
+    "es": {
+     "texto": "La salva",
+     "subtitulo": "Irán contra Israel"
+    },
+    "en": {
+     "texto": "The salvo",
+     "subtitulo": "Iran against Israel"
+    }
+   }
+  },
+  {
+   "id": "5e68af0b",
+   "desde": 3.55,
+   "hasta": 6.55,
+   "oculto": false,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    41.2,
+    34.6
+   ],
+   "texto": "≈ 1200 km",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.05,
+   "traducciones": {
+    "es": {
+     "texto": "≈ 1200 km"
+    },
+    "en": {
+     "texto": "≈ 1200 km"
+    }
+   }
+  },
+  {
+   "id": "0680d72f",
+   "desde": 0.4,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "ataque",
+   "nombre": "Kheibar Shekan",
+   "modo": "balistico",
+   "origen": [
+    47.07,
+    34.31
+   ],
+   "destino": [
+    34.78,
+    32.08
+   ],
+   "color": "#E29D64",
+   "duracion": 9,
+   "tamano": 1,
+   "fundido": 0.5,
+   "modelo": "kheibar-shekan",
+   "pais": "IRN"
+  },
+  {
+   "id": "ffe16ed6",
+   "desde": 6.5,
+   "hasta": 11.5,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "ruta",
+   "nombre": "Shahed-136",
+   "puntos": [
+    [
+     47.07,
+     34.31
+    ],
+    [
+     41,
+     33
+    ],
+    [
+     35.3,
+     31.9
+    ]
+   ],
+   "color": "#E29D64",
+   "grosor": 4,
+   "discontinua": true,
+   "flecha": true,
+   "forma": "recta",
+   "trazo": 6,
+   "fundido": 0.2,
+   "estilo": "linea",
+   "movil": "shahed",
+   "tamanoMovil": 1
+  },
+  {
+   "id": "ddbb899e",
+   "desde": 6.55,
+   "hasta": 9,
+   "oculto": true,
+   "tipo": "texto",
+   "nombre": "Texto",
+   "en": [
+    47.07,
+    34.9
+   ],
+   "texto": "Shahed-136",
+   "tamano": 26,
+   "color": "#3E362F",
+   "mayusculas": true,
+   "cursiva": false,
+   "espaciado": 0.2,
+   "fundido": 0.4
+  },
+  {
+   "id": "8ce33d4c",
+   "desde": 9,
+   "hasta": null,
+   "oculto": false,
+   "bando": "Irán",
+   "tipo": "ataque",
+   "nombre": "Salva contra la Cúpula",
+   "modo": "cupula",
+   "origen": [
+    35.6,
+    31.4
+   ],
+   "destino": [
+    34.78,
+    32.08
+   ],
+   "color": "#E29D64",
+   "duracion": 4,
+   "tamano": 1,
+   "fundido": 0.5,
+   "defensa": [
+    34.7,
+    31.85
+   ],
+   "cantidad": 4
+  },
+  {
+   "id": "ae0ac79c",
+   "desde": 9.05,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "Israel",
+   "tipo": "pin",
+   "nombre": "Cúpula de Hierro (lanzador)",
+   "en": [
+    34.66,
+    31.82
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cupula-lanzador",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60
+  },
+  {
+   "id": "0c778a5a",
+   "desde": 9.1,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "Israel",
+   "tipo": "pin",
+   "nombre": "Cúpula de Hierro (radar EL/M-2084)",
+   "en": [
+    34.83,
+    31.7
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "cupula-radar",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "rumbo": 60
+  },
+  {
+   "id": "7a754f5a",
+   "tipo": "texto",
+   "nombre": "Guía: Cúpula de Hierro",
+   "en": [
+    34.66,
+    31.82
+   ],
+   "texto": "Cúpula de Hierro",
+   "traducciones": {
+    "es": {
+     "texto": "Cúpula de Hierro"
+    },
+    "en": {
+     "texto": "Iron Dome"
+    }
+   },
+   "guia": "codo",
+   "tamano": 26,
+   "color": "#FFFFFF",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.04,
+   "desde": 9.15,
+   "hasta": 12.4,
+   "fundido": 0.3,
+   "oculto": false,
+   "lectura": "rotulo",
+   "ancla": "ae0ac79c"
+  },
+  {
+   "id": "ebf32d6f",
+   "desde": 11.55,
+   "hasta": 15,
+   "oculto": false,
+   "bando": "Israel",
+   "tipo": "pin",
+   "nombre": "Arrow 3 (lanzador)",
+   "en": [
+    34.95,
+    31.55
+   ],
+   "texto": "",
+   "color": "#679759",
+   "estilo": "ficha",
+   "etiqueta": "ninguna",
+   "icono": "arrow-3",
+   "fondo": "color",
+   "tamano": 1,
+   "fundido": 0.2,
+   "forma": "unidad",
+   "pais": "ISR",
+   "rumbo": 60
+  },
+  {
+   "id": "a375c0bb",
+   "desde": 11.6,
+   "hasta": 15,
+   "oculto": false,
+   "tipo": "titulo",
+   "nombre": "Título",
+   "texto": "Alcance: ≈ 4–70 km",
+   "subtitulo": "",
+   "posicion": "arriba",
+   "fundido": 0.4,
+   "lectura": "cta",
+   "traducciones": {
+    "es": {
+     "texto": "Alcance: ≈ 4–70 km",
+     "subtitulo": ""
+    },
+    "en": {
+     "texto": "Range: ≈ 4–70 km",
+     "subtitulo": ""
+    }
+   }
+  },
+  {
+   "id": "cg-paso-1",
+   "tipo": "titulo",
+   "nombre": "Paso: Misiles balísticos",
+   "texto": "Misiles balísticos",
+   "traducciones": {
+    "es": {
+     "texto": "Misiles balísticos"
+    },
+    "en": {
+     "texto": "Ballistic missiles"
+    }
+   },
+   "subtitulo": "",
+   "posicion": "arriba",
+   "lectura": "paso",
+   "etapa": "paso",
+   "desde": 3.55,
+   "hasta": 6.45,
+   "fundido": 0.35,
+   "oculto": false
+  },
+  {
+   "id": "cg-cifra-1",
+   "tipo": "cifra",
+   "nombre": "Cifra: Alcance del Kheibar Shekan",
+   "valor": 1450,
+   "unidad": "km",
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "Alcance del Kheibar Shekan",
+   "traducciones": {
+    "es": {
+     "etiqueta": "Alcance del Kheibar Shekan"
+    },
+    "en": {
+     "etiqueta": "Kheibar Shekan range"
+    }
+   },
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.2,
+   "color": "#E0A526",
+   "fuente": "CSIS Missile Threat",
+   "desde": 6.6,
+   "hasta": 8.95,
+   "fundido": 0.4,
+   "oculto": false,
+   "lectura": "cartela"
+  },
+  {
+   "id": "cg-paso-2",
+   "tipo": "titulo",
+   "nombre": "Paso: Interceptación",
+   "texto": "Interceptación",
+   "traducciones": {
+    "es": {
+     "texto": "Interceptación"
+    },
+    "en": {
+     "texto": "Interception"
+    }
+   },
+   "subtitulo": "",
+   "posicion": "arriba",
+   "lectura": "paso",
+   "etapa": "paso",
+   "desde": 9.05,
+   "hasta": 11.45,
+   "fundido": 0.35,
+   "oculto": false
+  },
+  {
+   "id": "cg-guia-arrow",
+   "tipo": "texto",
+   "nombre": "Guía: Arrow 3",
+   "en": [
+    34.95,
+    31.55
+   ],
+   "texto": "Arrow 3",
+   "traducciones": {
+    "es": {
+     "texto": "Arrow 3"
+    },
+    "en": {
+     "texto": "Arrow 3"
+    }
+   },
+   "guia": "codo",
+   "tamano": 26,
+   "color": "#FFFFFF",
+   "mayusculas": true,
+   "cursiva": true,
+   "espaciado": 0.04,
+   "desde": 11.65,
+   "hasta": 14.9,
+   "fundido": 0.3,
+   "oculto": false,
+   "lectura": "rotulo",
+   "ancla": "ebf32d6f"
+  }
+ ]
+}

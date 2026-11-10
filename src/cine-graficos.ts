@@ -1,0 +1,148 @@
+// Gráficos de cine (directives/estilo-cine-realista.md, reglas 9, 10 y 12; referente referencias/videos/us-space-force):
+// títulos de paso numerados («PASO 1 · VIGILANCIA» / «STEP 1 · SURVEILLANCE»), rótulos con línea guía en codo y punto
+// en el extremo, y cifras con doble unidad según el idioma. Funciones puras (sin DOM): las usan src/overlay.ts (pintado),
+// el conector (servidor/mcp.mjs) y las pruebas (scripts/prueba-cine-graficos.mjs, con --experimental-strip-types).
+
+export type Idioma = 'es' | 'en';
+export type Etapa = 'paso' | 'fase';
+
+/** Palabra del título de paso en cada idioma (el referente: «STEP 1», «PHASE 2»). */
+export const PALABRA_ETAPA: Record<Idioma, Record<Etapa, string>> = {
+  es: {paso: 'PASO', fase: 'FASE'},
+  en: {paso: 'STEP', fase: 'PHASE'},
+};
+
+/** Medidas del título de paso, en fracción del alto del cuadro (ficha del referente: 7 % y 3,5 %), y su animación (s). */
+export const TITULO_PASO = {cabeza: 0.075, sub: 0.04, entra: 0.45, sale: 0.35, linea: 0.5} as const;
+
+type TituloLike = {id: string; tipo: string; lectura?: string; etapa?: Etapa; numero?: number; desde: number; oculto?: boolean};
+
+/** ¿Es un título de paso/fase? */
+export const esTituloPaso = (e: {tipo: string; lectura?: string}) => e.tipo === 'titulo' && e.lectura === 'paso';
+
+/**
+ * Número automático de un título de paso: su orden (por `desde`) entre los títulos de paso visibles de la misma etapa;
+ * `numero` en el elemento manda. Así «PASO 1, 2, 3…» sigue la secuencia aunque se añadan o muevan pasos.
+ */
+export const numeroPaso = (e: TituloLike, elementos: readonly {tipo: string}[]): number => {
+  if (Number.isFinite(e.numero) && (e.numero as number) > 0) return Math.round(e.numero as number);
+  const etapa = e.etapa ?? 'paso';
+  const lista = (elementos as TituloLike[]).filter((x) => esTituloPaso(x) && !x.oculto && (x.etapa ?? 'paso') === etapa)
+    .sort((a, b) => a.desde - b.desde || a.id.localeCompare(b.id));
+  const i = lista.findIndex((x) => x.id === e.id);
+  return i < 0 ? 1 : i + 1;
+};
+
+/** Cabeza del título de paso: «PASO 2» / «STEP 2». */
+export const cabezaPaso = (e: TituloLike, elementos: readonly {tipo: string}[], idioma: Idioma) =>
+  `${PALABRA_ETAPA[idioma][e.etapa ?? 'paso']} ${numeroPaso(e, elementos)}`;
+
+// ── Cifras con doble unidad ──────────────────────────────────────────────────────────────────────────────────────────
+
+/** Unidad métrica → imperial (factor exacto: NIST SP 811). */
+export const UNIDADES: Record<string, {otra: string; factor: number}> = {
+  'km/h': {otra: 'mph', factor: 0.621371192},
+  'km/s': {otra: 'mph', factor: 2236.93629},
+  'm/s': {otra: 'ft/s', factor: 3.2808399},
+  km: {otra: 'mi', factor: 0.621371192},
+  m: {otra: 'ft', factor: 3.2808399},
+  t: {otra: 'lb', factor: 2204.62262},
+  kg: {otra: 'lb', factor: 2.20462262},
+  'km²': {otra: 'mi²', factor: 0.386102159},
+};
+export const UNIDADES_DOBLES = Object.keys(UNIDADES);
+
+/** Redondeo a 3 cifras significativas (la secundaria es orientativa: 27 000 km/h → 16 800 mph, no 16 777). */
+const sig3 = (v: number) => {
+  if (!v) return 0;
+  const k = 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+  return Math.round(v / k) * k;
+};
+
+/** Formato de número por idioma: 22 000 / 6,0 (es) y 22,000 / 6.0 (en). Espacio fino de miles en español (RAE). */
+export const formatoNumero = (v: number, idioma: Idioma, decimales = 0) => {
+  const s = new Intl.NumberFormat(idioma === 'en' ? 'en-US' : 'es-ES', {minimumFractionDigits: decimales, maximumFractionDigits: decimales,
+    useGrouping: true}).format(v);
+  // es-ES no agrupa los números de 4 cifras; la norma (RAE y SI) usa espacio duro para miles a partir de 10 000 y en
+  // tablas también de 1 000: aquí siempre, para que «1 600 km» y «16 000 km» se lean igual.
+  if (idioma === 'en') return s;
+  const [ent, dec] = s.split(',');
+  const limpio = ent.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return dec != null ? `${limpio},${dec}` : limpio;
+};
+
+export type DobleUnidad = {principal: {valor: number; unidad: string}; secundaria: {valor: number; unidad: string}; texto: string};
+
+/**
+ * Cifra con doble unidad: en español manda la métrica («27 000 km/h · 16 800 mph»), en inglés la imperial
+ * («16,800 mph · 27,000 km/h»), como hace el referente para su público. `valor` siempre en la unidad métrica (la de la
+ * fuente). La secundaria va a 3 cifras significativas. Sin unidad conocida, devuelve null.
+ */
+export const dobleUnidad = (valor: number, unidad: string, idioma: Idioma, decimales = 0): DobleUnidad | null => {
+  const u = UNIDADES[unidad];
+  if (!u || !Number.isFinite(valor)) return null;
+  const metrica = {valor, unidad};
+  const imperial = {valor: sig3(valor * u.factor), unidad: u.otra};
+  const [principal, secundaria] = idioma === 'en' ? [imperial, metrica] : [metrica, imperial];
+  const dp = idioma === 'en' ? 0 : decimales;
+  const ds = idioma === 'en' ? decimales : 0;
+  const f = (x: {valor: number; unidad: string}, d: number) => `${formatoNumero(x.valor, idioma, d)} ${x.unidad}`;
+  // La imperial a 3 cifras: decimales solo si es < 100 («6,0 m · 19,7 ft»).
+  const di = imperial.valor < 100 ? 1 : 0;
+  return {principal, secundaria, texto: `${f(principal, principal === imperial ? di : dp)} · ${f(secundaria, secundaria === imperial ? di : ds)}`};
+};
+
+// ── Rótulo con línea guía en codo ────────────────────────────────────────────────────────────────────────────────────
+
+export type Caja = [number, number, number, number];
+export type Guia = {
+  /** Caja del texto (px del lienzo). */
+  caja: Caja;
+  /** Punto del objeto (extremo con el punto), codo y extremo horizontal bajo el texto. */
+  punto: [number, number];
+  codo: [number, number];
+  fin: [number, number];
+  /** Cuadrante elegido: +1/−1 en x (derecha/izquierda) y en y (abajo/arriba). */
+  lado: [number, number];
+};
+
+const chocan = (a: Caja, b: Caja, m = 0) => a[0] < b[2] + m && a[2] + m > b[0] && a[1] < b[3] + m && a[3] + m > b[1];
+const dentroDe = (a: Caja, z: Caja) => a[0] >= z[0] && a[1] >= z[1] && a[2] <= z[2] && a[3] <= z[3];
+
+/**
+ * Coloca un rótulo con línea guía en codo (referente: «BOUNTY HUNTER»): del punto sobre el objeto sale una diagonal a
+ * 45° hasta el codo y una horizontal bajo el texto. Prueba los 4 cuadrantes y 3 largos de diagonal; gana el primero que
+ * cabe en la zona segura, no toca la caja del objeto (nunca tapa la pieza) ni los obstáculos (otros rótulos, título,
+ * cifras). Preferencia: arriba y hacia el lado del cuadro con más sitio. null si no cabe en ningún sitio.
+ */
+export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number, alto: number, zona: Caja,
+  obstaculos: readonly Caja[], u: number, opc: {preferido?: [number, number]; libre?: (c: Caja) => boolean} = {}): Guia | null => {
+  const cx = (zona[0] + zona[2]) / 2;
+  const ladosX = punto[0] <= cx ? [1, -1] : [-1, 1];
+  // Cuadrantes en orden: el del fotograma anterior primero (el rótulo no salta de lado mientras la cámara se mueve).
+  const cuadrantes: [number, number][] = [-1, 1].flatMap((ly) => ladosX.map((lx) => [lx, ly] as [number, number]));
+  if (opc.preferido) cuadrantes.sort((a, b) => Number(b[0] === opc.preferido![0] && b[1] === opc.preferido![1]) - Number(a[0] === opc.preferido![0] && a[1] === opc.preferido![1]));
+  const margen = 10 * u;
+  for (const largo of [70, 110, 160, 220, 320, 450, 600]) {
+    for (const [lx, ly] of cuadrantes) {
+      // La diagonal sale del borde de la caja del objeto en ese cuadrante (no del centro: así no lo cruza entero).
+      const bx = lx > 0 ? Math.max(punto[0], objeto[2]) : Math.min(punto[0], objeto[0]);
+      const by = ly < 0 ? Math.min(punto[1], objeto[1]) : Math.max(punto[1], objeto[3]);
+      const d = largo * u;
+      const codo: [number, number] = [bx + lx * d * 0.7, by + ly * d * 0.7];
+      // La horizontal sigue hacia fuera; si el texto no cabe (9:16 estrecho), vuelve por encima/debajo del objeto.
+      for (const hx of [lx, -lx]) {
+        const fin: [number, number] = [codo[0] + hx * ancho, codo[1]];
+        const x0 = Math.min(codo[0], fin[0]);
+        // Texto encima de la horizontal (sobre la línea, como el referente).
+        const caja: Caja = [x0, codo[1] - alto - 4 * u, x0 + ancho, codo[1] - 4 * u];
+        if (!dentroDe(caja, zona)) continue;
+        if (chocan(caja, objeto, margen)) continue;
+        if (obstaculos.some((o) => chocan(caja, o, margen))) continue;
+        if (opc.libre && !opc.libre(caja)) continue;
+        return {caja, punto, codo, fin, lado: [lx, ly]};
+      }
+    }
+  }
+  return null;
+};

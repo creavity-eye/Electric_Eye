@@ -100,6 +100,13 @@ window.eeFoto = async (p, anchoCss, t) => {
 /** Medidas en el mapa de las piezas 3D a escala real del último fotograma (scripts/prueba-escala-real.mjs). */
 (window as unknown as {eeEscalaPiezas?: () => unknown}).eeEscalaPiezas = medidasEnMapa;
 
+/** Como eeFotos, con las cajas de texto y los rótulos con guía en codo de cada fotograma (scripts/prueba-cine-graficos.mjs). */
+(window as unknown as {eeFotosCine?: unknown}).eeFotosCine = (p: Proyecto, anchoCss: number, tiempos: number[], conImagen = true) =>
+  capturarVarios(p, tiempos, anchoCss, conImagen, () => {
+    const g = globalThis as unknown as {eeTextosReel?: () => unknown; eeGuias?: () => unknown};
+    return {textos: g.eeTextosReel?.() ?? [], guias: g.eeGuias?.() ?? []};
+  });
+
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>
   capturarVarios(p, tiempos, anchoCss, conImagen, () => (window as unknown as {eeTextosReel?: () => unknown}).eeTextosReel?.() ?? null);

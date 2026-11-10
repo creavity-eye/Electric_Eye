@@ -1,0 +1,108 @@
+// Proyectos de muestra de los gráficos de cine (directives/estilo-cine-realista.md, reglas 9, 10 y 12): títulos de paso,
+// rótulos con línea guía en codo y cifras con doble unidad, aplicados a
+//   · la receta «Carga de Necoclí a la ISS» (public/plantillas-chat.json, carga-estacion), y
+//   · la plantilla de combate «ataque» (scripts/plantillas/proyectos/ataque.*).
+// Escribe scripts/cine-graficos/proyectos/<id>.<formato>[.antes].json (ES; las traducciones EN van en cada elemento:
+// la captura y la prueba los pasan a inglés con localizar()). «antes» = el mismo proyecto sin los gráficos nuevos.
+// Uso: node scripts/cine-graficos/generar-proyectos.mjs
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {completar} from '../../servidor/mcp.mjs';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SAL = join(RAIZ, 'scripts', 'cine-graficos', 'proyectos');
+mkdirSync(SAL, {recursive: true});
+const leer = (r) => JSON.parse(readFileSync(join(RAIZ, r), 'utf8'));
+const tr = (es, en, campo = 'texto') => ({[campo]: es, traducciones: {es: {[campo]: es}, en: {[campo]: en}}});
+const paso = (id, desde, hasta, es, en, etapa = 'paso') => ({id, tipo: 'titulo', nombre: `Paso: ${es}`, ...tr(es, en), subtitulo: '',
+  posicion: 'arriba', lectura: 'paso', etapa, desde, hasta, fundido: 0.35, oculto: false});
+const guia = (id, desde, hasta, en, es, enTxt, extra = {}) => ({id, tipo: 'texto', nombre: `Guía: ${es}`, en, ...tr(es, enTxt),
+  guia: 'codo', tamano: 26, color: '#FFFFFF', mayusculas: true, cursiva: true, espaciado: 0.04, desde, hasta, fundido: 0.3,
+  oculto: false, lectura: 'rotulo', ...extra});
+const cifra = (id, desde, hasta, valor, unidad, es, en, fuente, posicion = 'derecha') => ({id, tipo: 'cifra', nombre: `Cifra: ${es}`,
+  valor, unidad, prefijo: '', sufijo: '', ...tr(es, en, 'etiqueta'), decimales: 0, posicion, crece: 1.2, color: '#E0A526',
+  fuente, desde, hasta, fundido: 0.4, oculto: false, lectura: 'cartela'});
+const guardar = (nombre, p) => writeFileSync(join(SAL, `${nombre}.json`), `${JSON.stringify(p, null, 1)}\n`);
+
+// ── Plantilla de combate: «La salva» (Irán contra Israel) ────────────────────────────────────────────────────────────
+for (const f of ['16x9', '9x16']) {
+  const base = leer(`scripts/plantillas/proyectos/ataque.${f}.json`);
+  guardar(`ataque.${f}.antes`, base);
+  const p = structuredClone(base);
+  p.nombre = 'La salva · gráficos de cine';
+  const el = p.elementos;
+  const titulo = el.find((e) => e.id === '2b827fef');
+  titulo.hasta = 3.45; // deja sitio al PASO 1 en el plano siguiente (los dos van arriba al centro)
+  Object.assign(titulo, {traducciones: {es: {texto: 'La salva', subtitulo: 'Irán contra Israel'}, en: {texto: 'The salvo', subtitulo: 'Iran against Israel'}}});
+  // El rótulo plano «Cúpula de Hierro» pasa a rótulo con guía en codo apuntando al lanzador (pieza 3D).
+  const cupula = el.findIndex((e) => e.id === '7a754f5a');
+  el.splice(cupula, 1, guia('7a754f5a', 9.15, 12.4, [34.66, 31.82], 'Cúpula de Hierro', 'Iron Dome', {ancla: 'ae0ac79c'}));
+  const cta = el.find((e) => e.id === 'a375c0bb');
+  if (cta) cta.traducciones = {es: {texto: cta.texto, subtitulo: ''}, en: {texto: 'Range: ≈ 4–70 km', subtitulo: ''}};
+  const rango = el.find((e) => e.id === '5e68af0b');
+  if (rango) rango.traducciones = {es: {texto: rango.texto}, en: {texto: rango.texto}};
+  el.push(
+    paso('cg-paso-1', 3.55, 6.45, 'Misiles balísticos', 'Ballistic missiles'),
+    // Alcance del Kheibar Shekan: 1 450 km (CSIS Missile Threat, ficha «Kheibar Shekan», 2024).
+    cifra('cg-cifra-1', 6.6, 8.95, 1450, 'km', 'Alcance del Kheibar Shekan', 'Kheibar Shekan range', 'CSIS Missile Threat'),
+    paso('cg-paso-2', 9.05, 11.45, 'Interceptación', 'Interception'),
+    guia('cg-guia-arrow', 11.65, 14.9, [34.95, 31.55], 'Arrow 3', 'Arrow 3', {ancla: 'ebf32d6f'}),
+  );
+  p.fuente = `${p.fuente ?? ''}${p.fuente ? ' · ' : ''}CSIS Missile Threat`;
+  guardar(`ataque.${f}`, p);
+}
+
+// ── Receta «Carga de Necoclí a la ISS» ───────────────────────────────────────────────────────────────────────────────
+const ORIGEN = [-76.79, 8.445];
+for (const f of ['16x9', '9x16']) {
+  const vertical = f === '9x16';
+  const ctx = {p: {camara: [], estilo: 'atlas', opciones: {idioma: 'es'}}, avisos: [], creditos: [], notas: []};
+  const lanz = await completar({tipo: 'lanzamiento', modelo: 'starship', origen: ORIGEN, regreso: 'torre', desde: 0.5,
+    orbita: {objetivo: 'iss', carga: 'Carga desde Necoclí', duracion: 30}}, ctx);
+  lanz.id = 'cg-mision';
+  const dz = vertical ? -0.4 : 0;
+  const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
+  const camara = [
+    toma(0, {zoom: 12.3 + dz, seguir: 'starship', plano: 'seguir_vehiculo'}), toma(4.99, {zoom: 12.35 + dz, seguir: 'starship'}),
+    toma(5, {zoom: 10.6 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 55}), toma(9.49, {zoom: 10.4 + dz, seguir: 'starship', rumbo: 8, inclinacion: 55}),
+    toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
+    toma(13.5, {zoom: 8.2 + dz, seguir: 'starship', corte: true, rumbo: 14, inclinacion: 50}), toma(17.49, {zoom: 8 + dz, seguir: 'starship', rumbo: 11, inclinacion: 50}),
+    toma(17.5, {zoom: 8.6 + dz, seguir: 'propulsor', corte: true, rumbo: -12, inclinacion: 50}), toma(25.99, {zoom: 8.9 + dz, seguir: 'propulsor', rumbo: -15, inclinacion: 50}),
+    toma(26, {zoom: 10.8 + dz, seguir: 'propulsor', corte: true, rumbo: 20, inclinacion: 55}), toma(30.09, {zoom: 11.2 + dz, seguir: 'propulsor', rumbo: 18, inclinacion: 55}),
+    toma(30.1, {zoom: 12.3 + dz, corte: true, rumbo: -30, inclinacion: 55}), toma(33, {zoom: 12.4 + dz, rumbo: -26, inclinacion: 55}),
+    toma(66, {zoom: 12.4 + dz, rumbo: -26, inclinacion: 55}),
+  ];
+  const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
+    ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
+    opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
+      ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0, idioma: 'es'},
+    fuente: 'Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético',
+    esquema: 2, camara,
+    elementos: [lanz, {id: 'cg-titulo', tipo: 'titulo', nombre: 'Título', texto: 'De Necoclí a la ISS', subtitulo: 'Starship · concepto',
+      traducciones: {es: {texto: 'De Necoclí a la ISS', subtitulo: 'Starship · concepto'}, en: {texto: 'From Necoclí to the ISS', subtitulo: 'Starship · concept'}},
+      posicion: 'arriba', lectura: 'titulo', desde: 0.2, hasta: 4.6, fundido: 0.4, oculto: false}]};
+  guardar(`necocli-iss.${f}.antes`, base);
+  const p = structuredClone(base);
+  p.elementos.push(
+    paso('cg-paso-1', 5.1, 8.9, 'Despegue', 'Liftoff'),
+    guia('cg-guia-plataforma', 5.4, 9.3, ORIGEN, 'Plataforma hipotética', 'Hypothetical pad', {ancla: 'cg-mision', radioObjeto: 60}),
+    // Altura de Starship (Super Heavy + nave): 121,3 m (SpaceX, «Starship», 2025).
+    cifra('cg-cifra-altura', 9.6, 13.4, 121, 'm', 'Altura de Starship', 'Starship height', 'SpaceX', vertical ? 'centro' : 'derecha'),
+    paso('cg-paso-2', 13.6, 17.4, 'Separación en caliente', 'Hot staging'),
+    paso('cg-paso-3', 17.6, 21.5, 'Regreso del propulsor', 'Booster return'),
+    guia('cg-guia-torre', 30.3, 32.9, ORIGEN, 'Captura en la torre', 'Tower catch', {ancla: 'cg-mision', radioObjeto: 90}),
+    paso('cg-paso-4', 34.2, 37.8, 'Órbita', 'Orbit'),
+    // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
+    // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9; en 9:16, otro título de paso.
+    ...(vertical ? [paso('cg-paso-orbital', 41, 44.6, 'Encuentro', 'Rendezvous')]
+      : [cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA')]),
+    paso('cg-paso-5', 47, 50.8, 'Aproximación', 'Approach'),
+    paso('cg-paso-6', 55, 58.8, 'Acoplamiento', 'Docking'),
+    {id: 'cg-cierre', tipo: 'titulo', nombre: 'Cierre', ...tr('Carga entregada', 'Cargo delivered'), subtitulo: '', posicion: 'arriba',
+      lectura: 'cta', desde: 61.5, hasta: 65.8, fundido: 0.4, oculto: false},
+  );
+  guardar(`necocli-iss.${f}`, p);
+}
+console.log(`Proyectos en ${SAL}`);
+process.exit(0);

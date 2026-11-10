@@ -187,6 +187,13 @@ export type ElemTexto = Base & {
   /** Tipo de lectura (docs/REELS-CINE.md §6, servidor/lectura.mjs): rotulo, cartela, subtitulo o aviso. Sin él, rótulo,
    * o cartela si es una cifra con unidad. Fija su duración mínima y máxima en pantalla. */
   lectura?: 'rotulo' | 'cartela' | 'subtitulo' | 'aviso';
+  /** Rótulo de cine con línea guía en codo y punto en el extremo (src/cine-graficos.ts, colocarGuia): lo pinta el overlay
+   * sobre el punto `en` (o sobre la pieza `ancla`), sigue al objeto al mover la cámara y nunca tapa su caja. */
+  guia?: 'codo';
+  /** Id del elemento (pin/modelo, columna, zona…) al que apunta la guía: manda su `en` sobre el del texto. */
+  ancla?: string;
+  /** Radio en px de 1080 de la caja que protege el objeto (por defecto 28; 70 si apunta a una pieza 3D). */
+  radioObjeto?: number;
   tamano: number;
   color: string;
   mayusculas: boolean;
@@ -317,7 +324,11 @@ export type ElemTitulo = Base & {
   posicion: 'arriba' | 'abajo' | 'centro';
   /** Tipo de lectura (servidor/lectura.mjs): titulo, subtitulo, aviso o cta (cierre). Sin él, título, o cierre si llega a
    * los 2 últimos segundos del vídeo. */
-  lectura?: 'titulo' | 'subtitulo' | 'aviso' | 'cta';
+  lectura?: 'titulo' | 'subtitulo' | 'aviso' | 'cta' | 'paso';
+  /** Título de paso (lectura «paso», src/cine-graficos.ts): «PASO n» o «FASE n» encima y `texto` debajo. */
+  etapa?: 'paso' | 'fase';
+  /** Número fijo; sin él, el orden entre los títulos de paso de la misma etapa (numeración automática). */
+  numero?: number;
 };
 
 /** Recorte de archivo (foto) en un marco que entra sobre el mapa: televisor antiguo, papel o limpio. */
@@ -387,6 +398,12 @@ export type ElemCifra = Base & {
   /** Segundos que tarda en contar. */
   crece: number;
   color: string;
+  /** Unidad métrica del valor (km/h, km/s, km, m, t…): la cifra sale con doble unidad según el idioma
+   * (src/cine-graficos.ts, dobleUnidad) y el prefijo/sufijo se ignoran. */
+  unidad?: string;
+  /** Fuente al pie de la tarjeta («SpaceX, 2025»); si falta, la del sello fuenteDato (dato_con_fuente). */
+  fuente?: string;
+  fuenteDato?: {fuente: string; url?: string};
 };
 
 /**

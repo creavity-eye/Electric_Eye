@@ -77,6 +77,9 @@ const pasos = [
   ['Miniaturas de Objetos: todas y bien encuadradas', 'node', ['scripts/prueba-miniaturas-objetos.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
   // encontrable por su título ES y EN; búsquedas reales («ferrocarril», «railway», «1846», «iran» sin tilde).
+  // Gráficos de cine (directives/estilo-cine-realista.md, reglas 9–12): títulos de paso numerados ES/EN sin mezcla, doble
+  // unidad, línea guía en codo que apunta a su objeto sin taparlo y dentro de la zona segura (render real 16:9 y 9:16) y ritmo.
+  ['Gráficos de cine: pasos, guías, doble unidad y ritmo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-graficos.mjs', String(PUERTO_BASE + 16500)]],
   ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],

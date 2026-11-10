@@ -121,7 +121,7 @@ export const textoDeLectura = (e, p = {}) => {
       return {tipo: propio ?? (e.valor != null ? 'cartela' : 'rotulo'), texto};
     }
     case 'cifra':
-      return {tipo: propio ?? 'cartela', texto: `${e.prefijo ?? ''}${e.valor ?? ''}${e.sufijo ?? ''} ${e.etiqueta ?? ''}`.trim()};
+      return {tipo: propio ?? 'cartela', texto: `${e.prefijo ?? ''}${e.valor ?? ''}${e.unidad ? ` ${e.unidad}` : e.sufijo ?? ''} ${e.etiqueta ?? ''}`.trim()};
     case 'fecha': {
       const texto = String(e.texto ?? '').trim();
       return texto ? {tipo: 'fecha', texto} : null;

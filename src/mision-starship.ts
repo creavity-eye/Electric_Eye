@@ -32,6 +32,10 @@ import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 // ── Fases y reloj ───────────────────────────────────────────────────────────────
 
 export type FaseMision = 'despegue' | 'maxq' | 'separacion' | 'regreso' | 'orbita' | 'reingreso' | 'amerizaje';
+/** Placas de telemetría pintadas en el último fotograma, en fracciones 0–1 del cuadro [x0, y0, x1, y1]. */
+export const placasMision = new Map<object, [number, number, number, number]>();
+(globalThis as {eePlacasMision?: unknown}).eePlacasMision = placasMision;
+
 export const FASES_MISION: FaseMision[] = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
 /** Segundo de vídeo (desde el encendido) de cada fase por defecto: despegue, Max-Q, separación, captura del propulsor,
  * SECO, reingreso y giro final. Los mismos valores en servidor/mcp.mjs. */
@@ -1881,6 +1885,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Vehículo fuera del cuadro: sin placa (una placa arrimada al borde de algo que no se ve confunde).
       if (Math.abs(a[0]) > rx || Math.abs(a[1]) > ry) {
         tg.obj.visible = false;
+        placasMision.delete(tg);
         return;
       }
       // Caja en pantalla de la pieza seguida (base, mitad y punta, más el radio; la torre si se da): la placa nunca la
@@ -1903,6 +1908,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const y1 = Math.max(...pts.map((p) => p.q[1] + p.r));
       const [px, py] = sitioPlaca({x0, x1, y0, y1}, W, Hh, {rx, ry, m, suelo, techo, hueco: 26 * esc}, izquierda);
       tg.uDesp.value.set(px - a[0], py - a[1]);
+      // Caja de la placa en fracciones del cuadro (y hacia abajo): los rótulos con guía del overlay la esquivan
+      // (src/overlay.ts, pintarGuias; captura Necoclí 9:16 del 10-11, «PLATAFORMA» encima de la telemetría).
+      placasMision.set(tg, [(px + rx) / (2 * rx), (ry - py - Hh) / (2 * ry), (px + W + rx) / (2 * rx), (ry - py) / (2 * ry)]);
     };
     if (tel && s > 0 && nave.visible) {
       const nombre = o.nombreVehiculo ? o.nombreVehiculo[idioma].toUpperCase() : 'STARSHIP';

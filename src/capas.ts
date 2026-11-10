@@ -2565,6 +2565,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         break;
       }
       case 'texto': {
+        // Rótulo con línea guía en codo: lo pinta el overlay (src/overlay.ts, pintarGuias), no el motor de rótulos.
+        if (e.guia === 'codo') break;
         // Sobre un relleno oscuro o saturado (el naranja de Irán, el carmesí soviético, el azul de la OTAN) la tinta
         // parda no se leía (16-10): el texto pasa a blanco con halo de tinta. Sobre tierra o mar claros, como siempre.
         const claro = op > 0 && luminanciaHex(e.color) < 0.4 && fondoOscuro(map, e.en);
