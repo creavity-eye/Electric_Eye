@@ -236,13 +236,15 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
 
   const tarjeta = (c: Ciudad) => {
     const art = crear('article', 'gal-tarjeta ciu-tarjeta');
+    // Nombre de la ciudad y del país: nombres propios de esta tarjeta (Kansas City, La Palma, El Salvador), no texto de la
+    // interfaz; la prueba de idioma los quita solo de los textos de la tarjeta (prueba-idioma-total).
+    art.dataset.propioLocal = [nombreCiudad(c), c.nombre, c.nombre_en, c.pais_nombre ?? '', paisEnIngles(c)].filter(Boolean).join('|');
     const {caja, poner} = portada(c);
     portadas.set(c.id, poner);
     caja.title = `Abrir ${nombreCiudad(c)} en 3D`;
     caja.addEventListener('click', () => o.abrir(c, c.nivel === 'plano' ? '2d' : '3d', false));
     const cuerpo = crear('div', 'gal-cuerpo');
     const titulo = crear('h3', '', nombreCiudad(c));
-    titulo.dataset.propio = nombreCiudad(c); // nombre propio (Kansas City, La Palma): no es texto de la interfaz (prueba-idioma-total)
     const pais = crear('div', 'ciu-pais');
     if (hayBandera(c.pais)) {
       const cv = crear('canvas', 'ciu-bandera');

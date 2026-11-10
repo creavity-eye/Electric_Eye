@@ -45,6 +45,15 @@ const RECOGER = () => {
     };
     const visible = (e) => todo || (e.checkVisibility?.({checkOpacity: true, checkVisibilityCSS: true}) ?? true) &&
       (e.getClientRects().length > 0 || e.tagName === 'OPTION' || e.tagName === 'OPTGROUP');
+    // Nombres propios solo de su bloque (data-propio-local="Kansas City|El Salvador", p. ej. una tarjeta de ciudad): se
+    // quitan de los textos de ese bloque y no de los demás (con ~2000 ciudades, «David» o «Jammu» como propios globales
+    // borraban palabras de textos ajenos y la prueba fallaba en falso).
+    const local = (e, v) => {
+      for (let x = e?.closest('[data-propio-local]'); x; x = x.parentElement?.closest('[data-propio-local]')) {
+        for (const q of x.dataset.propioLocal.split('|').filter(Boolean).sort((a, b) => b.length - a.length)) v = v.split(q).join(' ');
+      }
+      return v.trim();
+    };
     for (const raiz of document.querySelectorAll(selector)) {
       if (!visible(raiz)) continue;
       const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
@@ -53,13 +62,15 @@ const RECOGER = () => {
         const p = n.parentElement;
         const v = n.nodeValue.trim();
         if (!v || !p || p.closest('script,style,textarea') || !visible(p)) continue;
-        out.push({texto: v, sitio: sitio(p)});
+        const vl = local(p, v);
+        if (vl) out.push({texto: vl, sitio: sitio(p)});
       }
       for (const e of [raiz, ...raiz.querySelectorAll('*')]) {
         if (e.closest('script,style') || !visible(e)) continue;
         for (const a of ['title', 'placeholder', 'aria-label', 'alt']) {
           const v = e.getAttribute(a)?.trim();
-          if (v) out.push({texto: v, sitio: `${sitio(e)} [${a}]`});
+          const vl = v && local(e, v);
+          if (vl) out.push({texto: vl, sitio: `${sitio(e)} [${a}]`});
         }
         if (e.tagName === 'OPTGROUP' && e.label) out.push({texto: e.label, sitio: `${sitio(e)} [label]`});
         if (e.tagName === 'INPUT' && /^(text|search|)$/.test(e.type) && e.value.trim()) out.push({texto: e.value.trim(), sitio: `${sitio(e)} [valor]`});

@@ -85,7 +85,7 @@ export const PAISES_MUNDO = {
   Algeria: ['DZA', 'Argelia', 'Algeria', F, 'mediterranea'], Angola: ['AGO', 'Angola', 'Angola', F, 'tropical'],
   Benin: ['BEN', 'Benín', 'Benin', F, 'tropical'], Botswana: ['BWA', 'Botsuana', 'Botswana', F, 'arido'],
   'Burkina Faso': ['BFA', 'Burkina Faso', 'Burkina Faso', F, 'arido'], Burundi: ['BDI', 'Burundi', 'Burundi', F, 'tropical'],
-  Cameroon: ['CMR', 'Camerún', 'Cameroon', F, 'tropical'], 'Cape Verde': ['CPV', 'Cabo Verde', 'Cabo Verde', F, 'tropical'],
+  Cameroon: ['CMR', 'Camerún', 'Cameroon', F, 'tropical'], 'Cape Verde': ['CPV', 'Cabo Verde', 'Cape Verde', F, 'tropical'],
   'Central African Republic': ['CAF', 'República Centroafricana', 'Central African Republic', F, 'tropical'], Chad: ['TCD', 'Chad', 'Chad', F, 'arido'],
   Comoros: ['COM', 'Comoras', 'Comoros', F, 'tropical'], 'Congo (Brazzaville)': ['COG', 'República del Congo', 'Republic of the Congo', F, 'tropical'],
   'Congo (Kinshasa)': ['COD', 'R. D. del Congo', 'DR Congo', F, 'tropical'], Djibouti: ['DJI', 'Yibuti', 'Djibouti', F, 'arido'],
