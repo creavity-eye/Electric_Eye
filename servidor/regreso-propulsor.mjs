@@ -111,8 +111,8 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
       captura: [r.captura - 1.4, r.captura + 2.6, (a, b) => (r.torre
-        ? [toma(a, {centro: r.e.origen, zoom: 13.9, rumbo: rumbo0 - 35, inclinacion: 60, corte: true}),
-          toma(b, {centro: r.e.origen, zoom: 14.05, rumbo: rumbo0 - 26, inclinacion: 60})]
+        ? [toma(a, {centro: r.e.origen, zoom: 12.6, rumbo: rumbo0 + 145, inclinacion: 62, seguir: 'propulsor', ...elemento, corte: true}),
+          toma(b, {centro: r.e.origen, zoom: 12.75, rumbo: rumbo0 + 154, inclinacion: 62, seguir: 'propulsor', ...elemento})]
         : [toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
           toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
     };

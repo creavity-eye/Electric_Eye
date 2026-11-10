@@ -64,12 +64,13 @@ try {
     {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 19, duracion: 8, zoom: 11.6, inclinacion: 60, rumbo: 70},
     {tipo: 'seguir_vehiculo', objetivo: 'starship', desde: 27, duracion: 9, zoom: 11.4, inclinacion: 55, rumbo: 90},
   ]});
+  if (process.env.FORMATO === '9:16') await llamar('cambiar_formato', {formato: '9:16'});
   const cam = await pag.evaluate(() => window.mm.p.camara.map((k) => `${k.t}${k.corte ? '|' : ''}:${k.seguir ?? `${k.zoom}`}`).join(' '));
   console.log('cámara:', cam);
   const grupos = (process.env.GRUPOS ?? 'regreso,subida,tierra').split(',');
-  if (grupos.includes('regreso')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.REGRESO ?? '12,18,20,23,27.5,29,30.5,32,33.4').split(',').map(Number)}), `${nombre}-regreso-${idioma}.jpg`);
-  if (grupos.includes('subida')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.SUBIDA ?? '33.6,34.2,34.8,35.2,35.5,35.8,36.2,36.8,38').split(',').map(Number)}), `${nombre}-subida-${idioma}.jpg`);
-  if (grupos.includes('tierra')) guardar(await llamar('vista_previa', {tiempos: [44, 61], maxAncho: 1280}), `${nombre}-tierra-${idioma}.jpg`);
+  if (grupos.includes('regreso')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.REGRESO ?? '12,18,20,23,27.5,29,30.5,32,33.4').split(',').map(Number)}), `${nombre}-regreso-${idioma}${process.env.FORMATO === '9:16' ? '-v' : ''}.jpg`);
+  if (grupos.includes('subida')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.SUBIDA ?? '33.6,34.2,34.8,35.2,35.5,35.8,36.2,36.8,38').split(',').map(Number)}), `${nombre}-subida-${idioma}${process.env.FORMATO === '9:16' ? '-v' : ''}.jpg`);
+  if (grupos.includes('tierra')) guardar(await llamar('vista_previa', {tiempos: [44, 61], maxAncho: 1280}), `${nombre}-tierra-${idioma}${process.env.FORMATO === '9:16' ? '-v' : ''}.jpg`);
 } catch (e) {
   console.error(e);
   codigo = 1;
