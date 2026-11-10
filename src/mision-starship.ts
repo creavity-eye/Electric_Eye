@@ -124,7 +124,10 @@ export const relojMision = (plan: PlanMision) => {
   const d = e.despegue;
   const crudo: [number, number][] = [
     [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 152], [e.separacion, T_SEP], [e.separacion + 2.5, 172],
-    [e.regreso - 3.5, 385], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
+    [e.regreso - 3.5, 385],
+    // Aproximación final a la torre más lenta (≈ 10×): el propulsor entra entre los palillos y estos se cierran a la vista
+    // (IFT-5: T+6:36 a ~300 m, T+6:45 entre los palillos, contacto T+6:50), dentro del plano de la captura (−1,4 s).
+    [e.regreso - 1.4, 396], [e.regreso - 0.6, 405], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
     [e.reingreso + 0.55 * (e.amerizaje - e.reingreso), 3300], [e.amerizaje, T_GIRO], [e.amerizaje + 2.2, 3900],
     [e.amerizaje + 4, T_AMERIZAJE], [e.amerizaje + 8, 3970],
   ];
@@ -905,6 +908,21 @@ const H_PILA = ALTO_SUPER_HEAVY + ALTO_STARSHIP;
 const R_COHETE = 4.5;
 /** Altura de la base del propulsor capturado (los palillos a 98 m lo toman bajo las aletas de rejilla). */
 const ALTO_CAPTURA = 37;
+/** Bocanadas del vapor de la captura: las primeras ~70 % las levanta el chorro; el resto, el venteo tras la captura. */
+const N_VAPOR_TORRE = 220;
+/**
+ * Palillos de la torre en la captura, con los tiempos del IFT-5 (13-10-2024): abiertos mientras el propulsor baja con el
+ * encendido de aterrizaje; empiezan a cerrarse cuando entra entre ellos (T+6:43) y se cierran del todo al contacto
+ * (T+6:50). Tras el contacto, el peso del propulsor asienta los palillos con un pequeño rebote amortiguado (segundos de
+ * vídeo `e` desde la captura). Devuelve el ángulo de apertura de cada palillo (rad): 0,3 abierto, 0,03 cerrado.
+ */
+export const aperturaPalillos = (T: number, e: number) => {
+  const cierre = suave(403, T_CAPTURA - 0.3, T);
+  const rebote = e > 0 ? 0.012 * Math.exp(-e / 0.35) * Math.sin(e * 16) : 0;
+  return THREE.MathUtils.lerp(0.3, 0.03, cierre) + rebote;
+};
+/** Asiento del propulsor sobre los palillos tras el contacto (m reales): los pasadores bajan hasta los raíles. */
+export const asientoCaptura = (e: number) => 1.4 * suave(0, 0.45, e);
 
 const reloj2 = (T: number) => {
   const t = Math.round(Math.abs(T));
@@ -1294,7 +1312,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const salpN = nubeBB(240);
   const bolaB = destello('#FF8A2A');
   const bolaN = destello('#FF8A2A');
-  for (const s of [salpB, salpN]) {
+  // ── Captura en la torre: vapor y polvo del encendido de aterrizaje sobre la plataforma y el vapor que queda tras la
+  // captura (IFT-5, 13-10-2024: el chorro de los 13 motores barre la mesa y, ya en los palillos, el propulsor ventea).
+  const vaporTorre = nubeBB(N_VAPOR_TORRE);
+  for (const s of [salpB, salpN, vaporTorre]) {
     s.malla.renderOrder = 2;
     grupo.add(s.malla);
   }
@@ -1482,7 +1503,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
       const liftB = THREE.MathUtils.lerp(mesa + extra, catchZ, suave(290, T_CAPTURA - 6, TB));
-      boosterSuelo(TB, booster.position).setZ(boosterAltR(TB) + liftB);
+      boosterSuelo(TB, booster.position).setZ(boosterAltR(TB) + liftB - (captura ? asientoCaptura(s - reloj.video(T_CAPTURA)) * kfp : 0));
       const dSep = posNave(T_SEP + 0.5, mesa, extra, 0, vA).sub(posNave(T_SEP - 0.5, mesa, extra, 0, vB)).normalize();
       booster.position.addScaledVector(dSep, -retraso);
       const haciaPad = rumboH.clone().multiplyScalar(-1);
@@ -1845,9 +1866,64 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       salpicar(salpN, bolaN, c, e0, 30 * kN, true, Math.max(mppNv, 0), espumaN);
     } else salpicar(salpN, bolaN, null, 0, 1, false, 0, espumaN);
 
-    // ── Palillos: abiertos; se cierran sobre el propulsor al capturarlo ──
-    const cierre = captura ? suave(T_CAPTURA - 8, T_CAPTURA - 1, T) : 0;
-    for (const b of brazos) b.rotation.z = -Math.PI / 2 - (b.userData.lado as number) * THREE.MathUtils.lerp(0.3, 0.03, cierre);
+    // ── Vapor de la captura ──
+    // El chorro del encendido de aterrizaje golpea la mesa cuando el propulsor baja de ~300 m: el vapor y el polvo
+    // brotan bajo él y ruedan hacia fuera; tras la captura quedan en el aire, suben y derivan con el viento, y el
+    // propulsor ventea por la sección de motores. Cada bocanada la ilumina el sol (sombreado del sistema) y, mientras
+    // arde el encendido, se tiñe del fuego según su distancia a las toberas.
+    {
+      const vC = reloj.video(T_CAPTURA);
+      const hayVapor = captura && T > 404 && mppPad <= 60;
+      const cV = hayVapor ? boosterSuelo(T_CAPTURA, new THREE.Vector3()) : null;
+      const fuego = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
+      const toberas = booster.position;
+      const viento = new THREE.Vector3(-0.8, 0.6, 0).normalize();
+      const nChorro = Math.floor(N_VAPOR_TORRE * 0.7);
+      vaporTorre.fijar((i, b) => {
+        if (!cV) return;
+        const chorro = i < nChorro;
+        // Nacimiento escalonado: el chorro desde que el propulsor baja de ~150 m (T+6:44) hasta que apaga los motores; el
+        // venteo, en los segundos de vídeo tras el contacto.
+        const Tn = 404 + 5.2 * (i / nChorro);
+        const nace = chorro ? reloj.video(Tn) : vC + 0.15 + 2.6 * azar(i, 141);
+        const e = s - nace;
+        if (e <= 0) return;
+        const az = azar(i, 142) * 6.28;
+        const m = kfp; // metros reales → grupo
+        if (chorro) {
+          // Bajo el propulsor en el instante en que nace (entra de lado entre los palillos).
+          const cB = boosterSuelo(Tn, vB).lerp(cV, 0.85);
+          const r = (6 + (55 + 40 * azar(i, 143)) * (1 - Math.exp(-e / 0.8))) * m;
+          b.p.set(cB.x + Math.cos(az) * r, cB.y + Math.sin(az) * r, (2 + 6 * azar(i, 144) + 9 * Math.sqrt(e)) * m)
+            .addScaledVector(viento, 2 * e * m);
+          b.tam = Math.max((9 + 7 * azar(i, 145) + 8 * e) * m, 5 * mppPad);
+          const g = 0.8 + 0.12 * azar(i, 146);
+          b.c.setRGB(g, g * 0.97, g * 0.93);
+          // Polvo de la explanada en las bocanadas más bajas y lejanas.
+          if (azar(i, 147) < 0.3) b.c.lerp(lin('#B9A58A'), 0.45);
+          b.a = 0.62 * suave(0, 0.18, e) * Math.exp(-e / 5);
+        } else {
+          // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
+          b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
+            .addScaledVector(viento, (3 + 6 * azar(i, 148)) * e * m);
+          b.tam = Math.max((6 + 8 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
+          const g = 0.88 + 0.08 * azar(i, 150);
+          b.c.setRGB(g, g, g * 0.97);
+          b.a = 0.6 * suave(0, 0.25, e) * Math.exp(-e / 2.6);
+        }
+        // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
+        if (fuego > 0) {
+          const d = b.p.distanceTo(toberas) / Math.max(m, 1e-9);
+          b.c.lerp(lin('#FFB070'), 0.75 * fuego * Math.exp(-d / 45));
+        }
+        b.rot = azar(i, 151) * 6.28;
+      }, solLocal);
+    }
+
+    // ── Palillos: abiertos; se cierran sobre el propulsor al capturarlo (tiempos del IFT-5) ──
+    const eCaptura = s - reloj.video(T_CAPTURA);
+    const abre = captura ? aperturaPalillos(T, eCaptura) : 0.3;
+    for (const b of brazos) b.rotation.z = -Math.PI / 2 - (b.userData.lado as number) * abre;
 
     // ── Marcadores de punto (a escala de continente) ──
     const pxNave = (H_PILA * kN) / Math.max(mppNv, 1e-9);
