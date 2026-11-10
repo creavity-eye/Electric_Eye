@@ -954,8 +954,9 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     if (op > 0 && esTituloPaso(e)) pintarTituloPaso(ctx, w, h, e, op, t - iniT, p.elementos, pal.acento);
     else if (op > 0) (reel ? pintarTituloReel : pintarTitulo)(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
   }
-  // Rótulos con línea guía en codo: después de títulos y cifras, para esquivarlos.
-  pintarGuias(ctx, w, h, p, t, opts);
+  // Rótulos con línea guía en codo: después de títulos y cifras, para esquivarlos. En 9:16, después de la leyenda viva
+  // (pueden bajar hasta el final de la caja segura y esquivan lo que ocupa la leyenda en este fotograma).
+  if (!reel) pintarGuias(ctx, w, h, p, t, opts);
 
   // Leyenda de las capas temáticas (áreas, calor, burbujas, flujos, líneas, puertos): todas las visibles en un panel, en la esquina con
   // menos datos debajo (si el que llama sabe medirlo) y sin moverse después.
@@ -1012,6 +1013,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     if (otras.length) pintarLeyendas(ctx, w, h, u, p, t, otras, Boolean(p.marca?.imagen), opts);
     if (compactas.length) pintarLeyendaCompacta(ctx, w, h, u, p, t, compactas, opts, otras.length > 0);
   }
+  if (reel) pintarGuias(ctx, w, h, p, t, opts);
 
   // Reel: la fuente va en su franja D (y 1206), sobre una placa (se lee sobre mar o papel claros).
   if (reel && p.fuente) {
@@ -1659,7 +1661,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
 /** Último cuadrante de cada rótulo con guía (no salta de lado al moverse la cámara). */
 const ladoGuia = new Map<string, [number, number]>();
 /** Rótulos con guía del último fotograma (pruebas: scripts/prueba-cine-graficos.mjs). */
-export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja; vehiculos: Caja[]})[] = [];
+export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja; vehiculos: Caja[]; evitar?: Caja[]})[] = [];
 
 /**
  * Rótulos de cine con línea guía en codo (regla 9; referente: «BOUNTY HUNTER»): punto amarillo sobre el objeto, diagonal
@@ -1673,9 +1675,11 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
   const reel = esReel(w, h);
   const k = w / 1080;
   const u = Math.min(w, h) / 1080;
-  // Zona segura: 9:16 la franja del mapa de la rejilla; otros verticales, sin las bandas de la app; 16:9, el 90 % del
+  // Zona segura: 9:16 la franja del mapa y la de la leyenda hasta el final de la caja segura (y 470–1248; la leyenda de
+  // este fotograma y la banda de botones son obstáculos), para que los rótulos de la plataforma y la torre de Necoclí
+  // quepan bajo el cohete y la telemetría; otros verticales, sin las bandas de la app; 16:9, el 90 % del
   // título (5 % a los lados, 10 % arriba) y sin la banda de fuente y subtítulos de abajo.
-  const zona: Caja = reel ? [REJILLA.caja.x0 * k, REJILLA.mapa.y0 * k, REJILLA.caja.x1 * k, REJILLA.mapa.y1 * k]
+  const zona: Caja = reel ? [REJILLA.caja.x0 * k, REJILLA.mapa.y0 * k, REJILLA.caja.x1 * k, REJILLA.caja.y1 * k]
     : h > w ? [MARGEN_VERTICAL.izquierda * u, MARGEN_VERTICAL.arriba * u, w - MARGEN_VERTICAL.derecha * u, h - MARGEN_VERTICAL.abajo * u]
     : [w * 0.05, h * 0.1, w * 0.95, h * 0.86];
   const obst: Caja[] = [...panelesOverlay.values()].filter((x) => Math.abs(x.t - t) < 0.5 && x.frac)
@@ -1724,13 +1728,31 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     ctx.save();
     ctx.font = `italic 500 ${Math.round(tam)}px ${TITULAR}`;
     ctx.letterSpacing = `${0.04 * tam}px`;
-    const ancho = ctx.measureText(texto).width + 8 * u;
     // Primero un sitio sin rótulos del mapa debajo; si no hay, basta con no tapar el objeto ni otro texto del overlay.
-    const g = colocarGuia(f, objeto, ancho, tam * 1.15, zona, obst, u, {preferido: ladoGuia.get(e.id),
-      libre: opts.rotulosEn ? (c) => !opts.rotulosEn!(c[0] / w, c[1] / h, c[2] / w, c[3] / h) : undefined})
-      ?? colocarGuia(f, objeto, ancho, tam * 1.15, zona, obst, u, {preferido: ladoGuia.get(e.id)});
+    // Si en una línea no cabe (9:16 estrecho: Necoclí, el cohete en medio y la telemetría debajo), en dos líneas
+    // equilibradas, más estrecho, junto al objeto.
+    const buscar = (ls: string[]) => {
+      const an = Math.max(...ls.map((x) => ctx.measureText(x).width)) + 8 * u, al = tam * 1.15 * ls.length;
+      return colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: ladoGuia.get(e.id),
+        libre: opts.rotulosEn ? (c) => !opts.rotulosEn!(c[0] / w, c[1] / h, c[2] / w, c[3] / h) : undefined})
+        ?? colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: ladoGuia.get(e.id)});
+    };
+    let lineas = [texto];
+    let g = buscar(lineas);
+    const palabras = texto.split(' ');
+    if (!g && palabras.length > 1) {
+      let mejor = 1;
+      for (let i = 1; i < palabras.length; i++) {
+        const dif = (a: number) => Math.abs(ctx.measureText(palabras.slice(0, a).join(' ')).width - ctx.measureText(palabras.slice(a).join(' ')).width);
+        if (dif(i) < dif(mejor)) mejor = i;
+      }
+      lineas = [palabras.slice(0, mejor).join(' '), palabras.slice(mejor).join(' ')];
+      g = buscar(lineas);
+    }
     if (!g) { ctx.restore(); continue; }
     ladoGuia.set(e.id, g.lado);
+    // Lo que esquivó (telemetría, leyenda, botones, otros textos): la prueba comprueba que no lo pisa.
+    const evitar = obst.map((c) => [...c] as Caja);
     obst.push(g.caja);
     const s = t - ini;
     const traza = Math.min(1, Math.max(0, s / 0.4));
@@ -1765,14 +1787,17 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
       ctx.strokeStyle = 'rgba(18,16,14,0.78)';
       ctx.lineWidth = Math.max(2, 3.2 * u);
       ctx.lineJoin = 'round';
-      ctx.strokeText(texto, g.caja[0] + 4 * u, g.caja[3]);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(texto, g.caja[0] + 4 * u, g.caja[3]);
+      lineas.forEach((x, i) => {
+        const y = g!.caja[3] - (lineas.length - 1 - i) * tam * 1.15;
+        ctx.strokeText(x, g!.caja[0] + 4 * u, y);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(x, g!.caja[0] + 4 * u, y);
+      });
     }
     ctx.restore();
     if (opTxt > 0.3) anotarTexto({tipo: 'rotulo', texto: e.texto, caja: g.caja, px: tam / k,
       desvio: +(Math.hypot((g.caja[0] + g.caja[2]) / 2 - f[0], (g.caja[1] + g.caja[3]) / 2 - f[1]) / k).toFixed(1)}, w);
-    guiasFotograma.push({...g, id: e.id, texto: e.texto, objeto, vehiculos: obstVehiculos.map((c) => [...c] as Caja)});
+    guiasFotograma.push({...g, id: e.id, texto: e.texto, objeto, evitar, vehiculos: obstVehiculos.map((c) => [...c] as Caja)});
   }
 };
 (globalThis as {eeGuias?: () => unknown}).eeGuias = () => guiasFotograma.map((x) => ({...x}));

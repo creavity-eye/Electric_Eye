@@ -16,7 +16,7 @@ import {spawn} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {cabezaPaso, colocarGuia, dobleUnidad, numeroPaso, PALABRA_ETAPA, UNIDADES} from '../src/cine-graficos.ts';
+import {cabezaPaso, colocarGuia, segmentoCruza, dobleUnidad, numeroPaso, PALABRA_ETAPA, UNIDADES} from '../src/cine-graficos.ts';
 import {eventosDe, medirRitmo} from '../servidor/ritmo-planos.mjs';
 import {planosDe} from '../servidor/reencuadre.mjs';
 
@@ -168,19 +168,26 @@ if (puerto) {
           const [x0, y0, x1, y1] = g.caja;
           ok(!(x0 < ox1 && x1 > ox0 && y0 < oy1 && y1 > oy0), `${n} t=${t}: «${g.texto}» tapa su objeto`);
           // Caja viva de los vehículos en vuelo (cohete que sube sobre el rótulo de la plataforma).
+          // Telemetría, leyenda viva, banda de botones y otros rótulos de este fotograma.
+          for (const v of g.evitar ?? []) ok(!segmentoCruza(g.codo, g.fin, v) && !segmentoCruza(g.punto, g.codo, v) || (g.punto[0] > v[0] && g.punto[0] < v[2] && g.punto[1] > v[1] && g.punto[1] < v[3]), `${n} t=${t}: la línea de «${g.texto}» cruza la telemetría, la leyenda u otro rótulo`);
+          for (const v of g.evitar ?? []) ok(!(x0 < v[2] - 0.5 && x1 > v[0] + 0.5 && y0 < v[3] - 0.5 && y1 > v[1] + 0.5), `${n} t=${t}: «${g.texto}» pisa la telemetría, la leyenda u otro rótulo`);
           for (const v of g.vehiculos ?? []) ok(!(x0 < v[2] && x1 > v[0] && y0 < v[3] && y1 > v[1]), `${n} t=${t}: «${g.texto}» pisa un vehículo en vuelo`);
           const k = 1080 / p.ancho;
           const cg = g.caja.map((v) => v * k);
           for (const c of textos.filter((x) => x.texto !== g.texto)) {
             ok(!(cg[0] < c.caja[2] && cg[2] > c.caja[0] && cg[1] < c.caja[3] && cg[3] > c.caja[1]), `${n} t=${t}: «${g.texto}» pisa «${c.texto}»`);
           }
-          if (vertical) ok(cg[0] >= 119 && cg[2] <= 961 && cg[1] >= 469 && cg[3] <= 1051, `${n} t=${t}: guía fuera de la franja del mapa (${cg.map(Math.round)})`);
+          if (vertical) ok(cg[0] >= 119 && cg[2] <= 961 && cg[1] >= 469 && cg[3] <= 1249, `${n} t=${t}: guía fuera de la caja segura (${cg.map(Math.round)})`);
         }
       }
       ok(pasos >= 2, `${n}: solo ${pasos} títulos de paso en cuadro`);
-      // Necoclí 9:16: el cohete en vuelo, la telemetría y el título de paso llenan la franja del mapa; el rótulo de la
-      // plataforma y el de la torre se ocultan antes que pisar el vehículo (comprobado arriba en cada fotograma).
-      if (!(id === 'necocli-iss' && vertical)) ok(guias >= 1, `${n}: ninguna guía en cuadro`);
+      // Todos, también Necoclí 9:16: allí los rótulos de la plataforma y la torre bajan hasta el final de la caja segura
+      // (y 1248) esquivando la leyenda, bajo el cohete y la telemetría.
+      ok(guias >= 1, `${n}: ninguna guía en cuadro`);
+      if (id === 'necocli-iss' && vertical) {
+        const tg = res.filter((r) => (r.cajas?.guias ?? []).length).map((r) => r.t);
+        ok(tg.some((t) => t < 10) && tg.some((t) => t > 30), `${n}: faltan las guías de la plataforma (≈7 s) o de la torre (≈32 s): ${tg}`);
+      }
     }
   } finally {
     await nav.close();

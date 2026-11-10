@@ -123,6 +123,16 @@ const dentroDe = (a: Caja, z: Caja) => a[0] >= z[0] && a[1] >= z[1] && a[2] <= z
  * cabe en la zona segura, no toca la caja del objeto (nunca tapa la pieza) ni los obstáculos (otros rótulos, título,
  * cifras). Preferencia: arriba y hacia el lado del cuadro con más sitio. null si no cabe en ningún sitio.
  */
+/** ¿El segmento a→b pasa por la caja o (muestreado cada ~4 px)? La línea guía no cruza placas ni textos. */
+export const segmentoCruza = (a: readonly [number, number], b: readonly [number, number], o: Caja) => {
+  const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
+  for (let i = 0; i <= n; i++) {
+    const x = a[0] + ((b[0] - a[0]) * i) / n, y = a[1] + ((b[1] - a[1]) * i) / n;
+    if (x > o[0] && x < o[2] && y > o[1] && y < o[3]) return true;
+  }
+  return false;
+};
+
 export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number, alto: number, zona: Caja,
   obstaculos: readonly Caja[], u: number, opc: {preferido?: [number, number]; libre?: (c: Caja) => boolean} = {}): Guia | null => {
   const cx = (zona[0] + zona[2]) / 2;
@@ -131,11 +141,15 @@ export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number
   const cuadrantes: [number, number][] = [-1, 1].flatMap((ly) => ladosX.map((lx) => [lx, ly] as [number, number]));
   if (opc.preferido) cuadrantes.sort((a, b) => Number(b[0] === opc.preferido![0] && b[1] === opc.preferido![1]) - Number(a[0] === opc.preferido![0] && a[1] === opc.preferido![1]));
   const margen = 10 * u;
-  for (const largo of [70, 110, 160, 220, 320, 450, 600]) {
+  const dentro = (q: readonly [number, number], o: Caja) => q[0] > o[0] && q[0] < o[2] && q[1] > o[1] && q[1] < o[3];
+  // Primero la diagonal desde el borde de la caja del objeto; si no cabe (9:16 estrecho, Necoclí: el cohete arriba y la
+  // telemetría abajo), desde el propio punto hacia un lado y arriba, por el hueco junto a la base del objeto.
+  for (const desdeBase of [false, true]) for (const largo of [70, 110, 160, 220, 320, 450, 600]) {
     for (const [lx, ly] of cuadrantes) {
+      if (desdeBase && ly > 0) continue;
       // La diagonal sale del borde de la caja del objeto en ese cuadrante (no del centro: así no lo cruza entero).
-      const bx = lx > 0 ? Math.max(punto[0], objeto[2]) : Math.min(punto[0], objeto[0]);
-      const by = ly < 0 ? Math.min(punto[1], objeto[1]) : Math.max(punto[1], objeto[3]);
+      const bx = desdeBase ? punto[0] : lx > 0 ? Math.max(punto[0], objeto[2]) : Math.min(punto[0], objeto[0]);
+      const by = desdeBase ? punto[1] : ly < 0 ? Math.min(punto[1], objeto[1]) : Math.max(punto[1], objeto[3]);
       const d = largo * u;
       const codo: [number, number] = [bx + lx * d * 0.7, by + ly * d * 0.7];
       // La horizontal sigue hacia fuera; si el texto no cabe (9:16 estrecho), vuelve por encima/debajo del objeto.
@@ -147,6 +161,9 @@ export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number
         if (!dentroDe(caja, zona)) continue;
         if (chocan(caja, objeto, margen)) continue;
         if (obstaculos.some((o) => chocan(caja, o, margen))) continue;
+        // Ni la diagonal ni la horizontal cruzan una placa, la leyenda u otro texto (Necoclí 9:16: la guía de la
+        // plataforma atravesaba la telemetría de la nave).
+        if (obstaculos.some((o) => !dentro(punto, o) && (segmentoCruza(punto, codo, o) || segmentoCruza(codo, fin, o)))) continue;
         if (opc.libre && !opc.libre(caja)) continue;
         return {caja, punto, codo, fin, lado: [lx, ly]};
       }
