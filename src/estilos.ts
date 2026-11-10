@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {FUENTE_GEBCO, SOL} from './agua-viva';
+import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
@@ -627,7 +628,9 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
-const capasHiperreal = (): LayerSpecification[] => {
+const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
+  const sol = solMapa(o);
+  const k = sol.calidez;
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
   const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
   return [
@@ -635,13 +638,19 @@ const capasHiperreal = (): LayerSpecification[] => {
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
+    // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
+    // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
+    // del lado contrario), con dos luces de relleno suaves a ±90° que conservan la lectura de las crestas. Luces
+    // cálidas, más cuanto más bajo está el sol; sombras neutras (el frío de las sombras lo pone el etalonaje de cine,
+    // src/overlay.ts etalonajeFoto: en azul aquí teñían el mar somero y lo alejaban de EOX, ΔE 10,2).
     {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
       'hillshade-method': 'multidirectional',
-      'hillshade-illumination-direction': [270, 315, 0, 45],
-      'hillshade-illumination-altitude': [30, 35, 30, 25],
-      'hillshade-highlight-color': ['rgba(255,226,178,0.28)', 'rgba(255,232,190,0.45)', 'rgba(255,226,178,0.28)', 'rgba(255,236,200,0.18)'],
-      'hillshade-shadow-color': ['rgba(16,26,58,0.3)', 'rgba(14,22,52,0.48)', 'rgba(16,26,58,0.3)', 'rgba(20,30,62,0.2)'],
-      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.75, 5, 0.8, 7, 0.6, 9, 0.55] as unknown as ExpressionSpecification,
+      'hillshade-illumination-direction': [sol.azimut, (sol.azimut + 90) % 360, (sol.azimut + 270) % 360].map(Math.round),
+      'hillshade-illumination-altitude': [Math.round(Math.max(8, sol.elevacion)), 40, 40],
+      'hillshade-highlight-color': [`rgba(255,${Math.round(226 - 22 * k)},${Math.round(178 - 40 * k)},${(0.46 + 0.12 * k).toFixed(2)})`,
+        'rgba(255,236,206,0.12)', 'rgba(255,236,206,0.12)'],
+      'hillshade-shadow-color': [`rgba(18,22,${Math.round(32 + 6 * k)},${(0.4 + 0.12 * k).toFixed(2)})`, 'rgba(18,22,34,0.1)', 'rgba(18,22,34,0.1)'],
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 5, 0.85, 7, 0.7, 9, 0.65, 12, 0.6] as unknown as ExpressionSpecification,
       'hillshade-illumination-anchor': 'map',
     } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
     // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.
@@ -713,7 +722,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
     } else if (id === 'hiperreal') {
-      capas.push(...capasHiperreal());
+      capas.push(...capasHiperreal(o));
     } else if (id === 'coberturas') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-coberturas', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});

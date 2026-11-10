@@ -78,10 +78,13 @@ try {
   // Color frente al referente (EOX Sentinel-2 cloudless, las mismas teselas que usa el estilo): media Lab del cuadro
   // cenital frente a la media de las 5×5 teselas EOX del centro. ΔE76 < 10 en el mar somero, el mar abierto y la tierra:
   // ni turquesa inventado, ni mar negro, ni verde apagado.
+  // Criterio explícito (11-11): el ΔE mide la TEXTURA BASE (fidelidad de la foto frente a EOX), con el etalonaje de cine
+  // apagado (`etalonajeFoto: false`). El etalonaje (src/overlay.ts, etalonajeFoto) es una capa cinematográfica posterior
+  // que calienta y contrasta a propósito (directives/estilo-cine-realista.md); lo vigila scripts/prueba-perfil-luz.mjs.
   for (const [nombre, centro, z] of [['golfo-uraba (mar somero)', [-76.86, 8.33], 10], ['caribe (mar abierto)', [-77.4, 12.2], 7],
     ['tierra (Urabá)', [-76.45, 7.9], 10]]) {
     const p = proyecto(`de-${z}`, 1920, 1080, 'es', fija(centro, z), false);
-    p.opciones = {...p.opciones, etiquetasPaises: false, ciudades: false, rios: false, mares: false};
+    p.opciones = {...p.opciones, etiquetasPaises: false, ciudades: false, rios: false, mares: false, etalonajeFoto: false};
     p.fuente = '';
     await pag.evaluate(([p]) => window.eeFoto(p, 960, 2), [p]);
     await pag.waitForTimeout(1500);
