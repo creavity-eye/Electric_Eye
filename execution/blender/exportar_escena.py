@@ -359,7 +359,7 @@ def exportar(proyecto, salida, tiempos=None, tramos=None, ancho=None, alto=None,
     else:
         fotogramas = [int(round(t * fps)) for t in tiempos]
     camaras = []
-    alcance = 3000.0
+    alcance = 60000.0  # el horizonte desde 300 m de altura está a ~62 km: siempre tierra real hasta allí
     for f in fotogramas:
         t = f / fps
         toma = toma_en(camara, t)
@@ -384,6 +384,11 @@ def exportar(proyecto, salida, tiempos=None, tramos=None, ancho=None, alto=None,
     lado_amplio = 2 * alcance
     z_a = zoom_para(lado_amplio, o[1], tex_max)
     parches.append(parche('amplio', loc, 0, 0, alcance, z_a, min(z_a, 11), terreno, red, malla))
+    # LOD: parche medio de 40 km (EOX z13–14) entre el amplio y el de detalle: el plano general no se ve borroso
+    if alcance > 30000:
+        r_med = 20000.0
+        z_m = zoom_para(2 * r_med, o[1], tex_max)
+        parches.append(parche('medio', loc, 0, 0, r_med, z_m, min(z_m, 13), terreno, red, malla))
     # parche de detalle alrededor de la plataforma (EOX z16, DEM z14): plano de torre y despegue
     cerca = min((c['distancia'] for c in camaras), default=5000)
     if cerca < 30000:

@@ -34,10 +34,7 @@ echo Paquete: %PAQ%
 echo Salida : %SALIDA%
 "%BL%" -b --factory-startup -noaudio -P "%PAQ%\escena_blender.py" -- "%PAQ%" --salida "%SALIDA%" %ARGS%
 if errorlevel 1 (echo El render falló. & pause & exit /b 1)
-where ffmpeg >nul 2>nul && (
-  ffmpeg -y -loglevel error -framerate 30 -pattern_type sequence -start_number 0 -i "%SALIDA%\f%%05d.png" -c:v libx264 -crf 16 -pix_fmt yuv420p "%SALIDA%\%NOMBRE%.mp4" 2>nul
-  if exist "%SALIDA%\%NOMBRE%.mp4" echo Vídeo: %SALIDA%\%NOMBRE%.mp4
-)
+rem El MP4 lo monta escena_blender.py con ffmpeg (si está en el PATH) a los fps del proyecto.
 echo Listo: %SALIDA%
 start "" "%SALIDA%"
 endlocal

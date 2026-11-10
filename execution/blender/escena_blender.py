@@ -23,7 +23,7 @@ R_TIERRA = 6371008.8
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     o = {'paquete': None, 'muestras': 256, 'cpu': False, 'tiempos': None, 'escala': 100, 'salida': None,
-         'nubes': True, 'volumen': True, 'blend': False, 'hilos': 0, 'perfil': 'final', 'informe': None, 'bruma_vol': False, 'solo': False}
+         'nubes': True, 'volumen': True, 'blend': False, 'hilos': 0, 'perfil': 'final', 'informe': None, 'bruma_vol': False, 'solo': False, 'arboles': 120000}
     i = 0
     while i < len(a):
         k = a[i]
@@ -37,6 +37,7 @@ def args():
         elif k == '--informe': o['informe'] = a[i + 1]; i += 1
         elif k == '--bruma-volumetrica': o['bruma_vol'] = True
         elif k == '--sin-nubes': o['nubes'] = False
+        elif k == '--arboles': o['arboles'] = int(a[i + 1]); i += 1
         elif k == '--sin-volumen': o['volumen'] = False
         elif k == '--guardar-blend': o['blend'] = True
         elif k == '--solo-construir': o['solo'] = True
@@ -271,13 +272,13 @@ for k, v in (('altitude', 0.0), ('air_density', 1.0), ('dust_density', 3.0), ('a
     if hasattr(cielo, k):
         setattr(cielo, k, v)
 fondo = wn.nodes.new('ShaderNodeBackground')
-fondo.inputs['Strength'].default_value = 0.24
+fondo.inputs['Strength'].default_value = 0.16
 wn.links.new(cielo.outputs['Color'], fondo.inputs['Color'])
 osal = wn.nodes.new('ShaderNodeOutputWorld')
 wn.links.new(fondo.outputs[0], osal.inputs['Surface'])
 
 sol_l = bpy.data.lights.new('Sol', 'SUN')
-sol_l.energy = 9.0
+sol_l.energy = 13.0
 if hasattr(sol_l, 'shadow_cascade_max_distance'):
     sol_l.shadow_cascade_max_distance = 4000.0
 sol_l.angle = math.radians(0.53)
@@ -351,7 +352,7 @@ def mat_terreno(p, borde_fundido):
     macro = ruido(nt, 1 / 90.0, 8.0)
     micro = ruido(nt, 1 / 3.0, 10.0, rug=0.7)
     mz = nodo(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='OVERLAY')
-    entrada(mz, 'Factor', 'Fac').default_value = 0.18
+    entrada(mz, 'Factor', 'Fac').default_value = 0.08
     un(nt, hs, 0, mz, 6)
     un(nt, macro, 'Fac', mz, 7)
     mz2 = nodo(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='OVERLAY')
@@ -394,7 +395,7 @@ def mat_terreno(p, borde_fundido):
     return m
 
 
-def perspectiva_aerea(nt, shader, distancia=38000.0, tope=0.88):
+def perspectiva_aerea(nt, shader, distancia=70000.0, tope=0.75):
     """Perspectiva aérea barata (Cycles y EEVEE): mezcla la superficie con el color de la bruma según la distancia a la
     cámara, 1 − exp(−d/L). Contraste a 5 km ≈ 88 % del de primer plano y ≈ 30 % a 45 km (regla 8 del estilo)."""
     cd = nt.nodes.new('ShaderNodeCameraData')
@@ -427,11 +428,102 @@ for p in E['terreno']:
     detalle = p['nombre'] != 'amplio'
     ob = objeto(f'Terreno {p["nombre"]}', me, mat_terreno(p, detalle))
     if detalle:
-        ob.location.z = 0.6
+        ob.location.z = 0.6 if p['nombre'] == 'detalle' else 0.3
     ALTURAS[p['nombre']] = (p, h)
 
 pd, hd = ALTURAS.get('detalle', ALTURAS['amplio'])
 SUELO = max(2.0, altura_en(pd, hd, 0, 0)) + (0.6 if 'detalle' in ALTURAS else 0)
+
+# ------------------------------------------------------------------ vegetación instanciada (bosque tropical real)
+# La foto de 10 m no da detalle a 500 m de cámara: donde Sentinel-2 ve bosque (verde oscuro), se plantan copas 3D
+# (8–22 m, instancias: memoria ≈ 1 malla) que dan textura, volumen y sombras largas. Fuera del radio, la foto basta.
+
+def bosque(n_max, radio=3500.0, despeje=230.0):
+    if 'detalle' not in ALTURAS or n_max <= 0:
+        return
+    p, h = ALTURAS['detalle']
+    img = bpy.data.images.load(str(PAQ / 'terreno' / 'detalle.jpg'))
+    w, hh = img.size
+    px = np.array(img.pixels[:], np.float32).reshape(hh, w, 4)[::-1, :, :3]  # fila 0 = norte
+    bpy.data.images.remove(img)
+    rng = np.random.default_rng(11)
+    r = p['radio']
+    cand = rng.uniform(-radio, radio, (n_max * 4, 2))
+    cand = cand[np.hypot(cand[:, 0], cand[:, 1]) < radio]
+    cand = cand[np.hypot(cand[:, 0] + 10, cand[:, 1]) > despeje]  # la explanada y la torre, despejadas
+    u = ((cand[:, 0] + r) / (2 * r) * (w - 1)).astype(int)
+    v = ((r - cand[:, 1]) / (2 * r) * (hh - 1)).astype(int)
+    c = px[v, u]
+    verde = (c[:, 1] > c[:, 0] * 1.05) & (c[:, 1] > c[:, 2] * 1.1) & (c.sum(1) < 0.9)
+    n = h.shape[0]
+    hu = ((cand[:, 0] + r) / (2 * r) * (n - 1)).astype(int)
+    hv = ((r - cand[:, 1]) / (2 * r) * (n - 1)).astype(int)
+    alt = h[hv, hu]
+    sel = verde & (alt > 1.5)
+    pts = cand[sel][:n_max]
+    z = alt[sel][:n_max] + 0.6 - (pts[:, 0] ** 2 + pts[:, 1] ** 2) / (2 * R_TIERRA)
+    me = bpy.data.meshes.new('Puntos bosque')
+    me.vertices.add(len(pts))
+    me.vertices.foreach_set('co', np.c_[pts, z].astype(np.float32).ravel())
+    puntos = objeto('Bosque', me)
+    # copa: icosfera aplastada e irregular + tronco
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0)
+    copa = bpy.context.active_object
+    copa.name = 'Árbol'
+    for vv in copa.data.vertices:
+        k = 1 + 0.18 * math.sin(vv.co.x * 7.1 + vv.co.y * 3.3) * math.cos(vv.co.z * 5.7)
+        vv.co = Vector((vv.co.x * k, vv.co.y * k, vv.co.z * 0.62 * k + 1.15))
+    m, nt = mat_nuevo('Copa tropical')
+    oi = nt.nodes.new('ShaderNodeObjectInfo')
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (0.020, 0.045, 0.012, 1)
+    ramp.color_ramp.elements[1].color = (0.075, 0.105, 0.030, 1)
+    un(nt, oi, 'Random', ramp, 'Fac')
+    hojas = ruido(nt, 1.6, 6.0)
+    mz = nodo(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY')
+    mz.inputs['Factor'].default_value = 0.5
+    un(nt, ramp, 'Color', mz, 6)
+    un(nt, hojas, 'Color', mz, 7)
+    pr = principled(nt, rough=0.75)
+    un(nt, mz, 2, pr, 'Base Color')
+    entrada(pr, 'Subsurface Weight').default_value = 0.0
+    b = nodo(nt, 'ShaderNodeBump', i_Strength=0.9)
+    un(nt, hojas, 'Fac', b, 'Height')
+    un(nt, b, 'Normal', pr, 'Normal')
+    salida_mat(nt, perspectiva_aerea(nt, pr))
+    copa.data.materials.append(m)
+    bpy.ops.object.shade_smooth()
+    # instancias con escala y giro aleatorios (Geometry Nodes)
+    gn = bpy.data.node_groups.new('Plantar', 'GeometryNodeTree')
+    gn.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    gn.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    gi = gn.nodes.new('NodeGroupInput')
+    go = gn.nodes.new('NodeGroupOutput')
+    iop = gn.nodes.new('GeometryNodeInstanceOnPoints')
+    oinf = gn.nodes.new('GeometryNodeObjectInfo')
+    oinf.inputs['Object'].default_value = copa
+    esc_r = gn.nodes.new('FunctionNodeRandomValue')
+    esc_r.data_type = 'FLOAT'
+    flt = [i for i in esc_r.inputs if i.type == 'VALUE' and i.name in ('Min', 'Max')]
+    flt[0].default_value = 4.0   # radio de copa 4–11 m
+    flt[1].default_value = 11.0
+    sal_f = next(o for o in esc_r.outputs if o.type == 'VALUE')
+    rot_r = gn.nodes.new('FunctionNodeRandomValue')
+    rot_r.data_type = 'FLOAT_VECTOR'
+    next(i for i in rot_r.inputs if i.type == 'VECTOR' and i.name == 'Max').default_value = (0.0, 0.0, 6.283)
+    gn.links.new(gi.outputs[0], iop.inputs['Points'])
+    gn.links.new(oinf.outputs['Geometry'], iop.inputs['Instance'])
+    gn.links.new(sal_f, iop.inputs['Scale'])
+    gn.links.new(next(o for o in rot_r.outputs if o.type == 'VECTOR'), iop.inputs['Rotation'])
+    gn.links.new(iop.outputs[0], go.inputs[0])
+    mod = puntos.modifiers.new('Plantar', 'NODES')
+    mod.node_group = gn
+    copa.hide_render = True
+    copa.location = (0, 0, -5000)
+    print(f'[render-cine] bosque: {len(pts)} árboles instanciados')
+
+
+bosque(OPC['arboles'])
 
 # ------------------------------------------------------------------ océano
 
@@ -674,8 +766,8 @@ def hormigon(nombre, oscuro=0.0):
     tc = nt.nodes.new('ShaderNodeTexCoord')
     nz = ruido(nt, 0.4, 12.0, rug=0.7)
     gr = nodo(nt, 'ShaderNodeTexBrick', i_Scale=0.08)
-    gr.inputs['Color1'].default_value = (0.55, 0.53, 0.50, 1)
-    gr.inputs['Color2'].default_value = (0.47, 0.46, 0.44, 1)
+    gr.inputs['Color1'].default_value = (0.30, 0.29, 0.27, 1)
+    gr.inputs['Color2'].default_value = (0.25, 0.245, 0.235, 1)
     gr.inputs['Mortar'].default_value = (0.2, 0.19, 0.18, 1)
     gr.inputs['Mortar Size'].default_value = 0.004
     un(nt, tc, 'Object', gr, 'Vector')
@@ -746,7 +838,7 @@ if LZ:
     m_los = losetas()
     z0 = SUELO
     # explanada (300 × 260 m) y zanja de llamas
-    caja('Explanada', 320, 280, 1.2, (0, 0, z0 - 0.4), m_horm)
+    caja('Explanada', 210, 170, 1.2, (-10, 0, z0 - 0.4), m_horm)
     caja('Foso', 40, 40, 0.6, (0, 0, z0 + 0.1), m_horm2)
     # mesa de lanzamiento (OLM): anillo a 20 m sobre 6 patas
     for k in range(6):
@@ -886,7 +978,7 @@ if LZ:
     un(nt, mr, 'Result', pv, 'Density')
     salida_mat(nt, None, pv)
     NUBES_VAPOR = []
-    for k, (dx, dy) in enumerate(((0, 0), (60, 25), (-45, 50), (30, -60), (-60, -35))):
+    for k, (dx, dy) in enumerate(((0, 0), (38, 16), (-30, 32), (20, -40), (-40, -22), (55, -10), (-8, 50))):
         bpy.ops.mesh.primitive_cube_add(size=2, location=(dx, dy, z0 + 15))
         v = bpy.context.active_object
         v.name = f'Vapor {k}'
@@ -958,13 +1050,13 @@ def estado(c):
         encendido = bool(c.get('motor_booster'))
         LLAMA[0].hide_render = not encendido
         LLAMA[1].data.energy = 6.0e6 if encendido else 0.0
-        largo = 60 + min(400, alt * 0.8)
-        LLAMA[0].scale = (1 + min(3, alt / 150), 1 + min(3, alt / 150), largo / 60)
+        largo = 45 + min(120, alt * 0.3)  # núcleo luminoso de la llama (el resto es gas transparente)
+        LLAMA[0].scale = (0.8, 0.8, largo / 60)
         LLAMA[0].location.z = -2 - largo / 2
         for v, dx, dy in NUBES_VAPOR:
             v.hide_render = not (0 < tau < 30)
             s = 25 + 11 * min(tau, 20)
-            v.scale = (s * 1.3, s * 1.3, s * 0.55)
+            v.scale = (s * 1.5, s * 1.5, s * 0.6)
             v.location = (dx * (1 + tau / 6), dy * (1 + tau / 6), SUELO + s * 0.4)
 
 
@@ -1065,4 +1157,14 @@ if OPC['informe'] and tiempos_f:
     with open(OPC['informe'], 'a', encoding='utf-8') as fh:
         fh.write(lin)
     print('[render-cine] ' + lin.strip())
+# MP4 (H.264, CRF 16) con ffmpeg si está instalado y los fotogramas son seguidos (también tramos: se numeran en orden)
+import shutil
+if shutil.which('ffmpeg') and len(camaras) > 1:
+    lista = SALIDA / 'fotogramas.txt'
+    lista.write_text(''.join(f"file 'f{c['fotograma']:05d}.png'\nduration {1 / E['fps']:.6f}\n" for c in camaras), encoding='utf-8')
+    mp4 = SALIDA / f"{SALIDA.name}.mp4"
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(lista), '-r', str(E['fps']),
+                    '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', str(mp4)])
+    if mp4.exists():
+        print('[render-cine] vídeo:', mp4)
 print('[render-cine] listo:', SALIDA)
