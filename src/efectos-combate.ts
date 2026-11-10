@@ -190,9 +190,13 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
       const subida = R * 22 * (1 - Math.exp(-e / 18));
       const cizalla = 1 + 0.9 * Math.min(1, subida / (R * 10));
       const deriva = vViento * e * cizalla;
-      const az = azar(i, 2) * Math.PI * 2, rr = R * 0.14 * Math.sqrt(azar(i, 3)) * (1 + e * 0.15);
-      q.p.set(Math.cos(az) * rr + wx * deriva, Math.sin(az) * rr + wy * deriva, alto + R * 0.2 + subida);
-      q.tam = (R * 1.1 + 4.6 * e * Math.sqrt(R / 28)) * (0.8 + 0.4 * azar(i, 4));
+      // Penacho turbulento (Morton-Taylor-Turner): arrastra aire y se abre en cono, radio ≈ 0,15 de la altura subida; no
+      // un tubo. Las bocanadas serpentean (remolinos grandes y lentos) y se agrupan en «coliflores» con su propia luz.
+      const az = azar(i, 2) * Math.PI * 2;
+      const rr = (R * 0.16 + 0.15 * subida) * Math.sqrt(azar(i, 3));
+      const serp = (R * 0.25 + 0.06 * subida) * Math.sin(e * 0.35 + nace * 0.9);
+      q.p.set(Math.cos(az) * rr + wx * deriva + wy * serp, Math.sin(az) * rr + wy * deriva - wx * serp, alto + R * 0.2 + subida);
+      q.tam = (R * 1.1 + 0.2 * subida + 2.4 * e * Math.sqrt(R / 28)) * (0.75 + 0.5 * azar(i, 4));
       // Humo de incendio: casi negro y opaco en la base, más gris y translúcido al subir. Cada bocanada tiene su tono (volumen
       // por superposición). El resplandor del fuego tiñe de naranja solo la parte baja y joven (de noche, más); nunca todo.
       const alto01 = suave(0, HUMO_VIDA, e);
