@@ -1901,15 +1901,17 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.97, g * 0.93);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.3) b.c.lerp(lin('#B9A58A'), 0.45);
-          b.a = 0.62 * suave(0, 0.18, e) * Math.exp(-e / 5);
+          b.a = 0.72 * suave(0, 0.18, e) * Math.exp(-e / 6);
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
           b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
             .addScaledVector(viento, (3 + 6 * azar(i, 148)) * e * m);
-          b.tam = Math.max((6 + 8 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
+          // Más denso y duradero (en 16:9 la cámara está más lejos y el venteo se quedaba en un velo): bocanadas más
+          // grandes y opacas, con un mínimo de tamaño en píxeles que mantiene la nube legible.
+          b.tam = Math.max((8 + 9 * e + 5 * azar(i, 149)) * m, 6.5 * mppPad);
           const g = 0.88 + 0.08 * azar(i, 150);
           b.c.setRGB(g, g, g * 0.97);
-          b.a = 0.6 * suave(0, 0.25, e) * Math.exp(-e / 2.6);
+          b.a = 0.82 * suave(0, 0.25, e) * Math.exp(-e / 4.2);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {

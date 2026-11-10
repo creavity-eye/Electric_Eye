@@ -795,6 +795,11 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
  * abre y se desvanece (1,2 s), chispas y cascotes en parábola, columna de humo que sube y huella oscura que se queda.
  * `escala` = radio final de la onda de choque.
  */
+/** Presupuesto de partículas de cada impacto (la prueba de partículas lo comprueba). */
+export const N_HUMO_IMPACTO = 90;
+export const N_POLVO_IMPACTO = 36;
+export const N_CASCOTES_IMPACTO = 30;
+
 export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efecto => {
   const grupo = new THREE.Group();
   // Radio de la onda: el de mundo, con un mínimo de 60 px para que el impacto se lea en un plano de país (zoom 4–6).
@@ -825,9 +830,13 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
   grupo.add(onda);
   // Bola de fuego (partículas aditivas) y humo (bocanadas).
   const fuego = particulas(40, texHalo(), true);
-  const humo = particulas(60, texBocanada(), false);
+  // Humo: la bola de fuego se convierte en humo negro que sube en hongo (empuje térmico) y deriva con el viento; onda de
+  // polvo pardo a ras de suelo; cascotes oscuros en parábola (gravedad real, 9,8 m/s² escalada al radio).
+  const humo = particulas(N_HUMO_IMPACTO, texBocanada(), false);
+  const polvo = particulas(N_POLVO_IMPACTO, texBocanada(), false);
+  const cascotes = particulas(N_CASCOTES_IMPACTO, texHalo(), false);
   const chispas = particulas(50, texHalo(), true);
-  grupo.add(humo.puntos, fuego.puntos, chispas.puntos);
+  grupo.add(polvo.puntos, humo.puntos, cascotes.puntos, fuego.puntos, chispas.puntos);
   (fuego.puntos.material as THREE.Material).depthTest = false;
   fuego.puntos.renderOrder = 2;
   luz.obj.renderOrder = 3;
@@ -859,17 +868,52 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
     });
     // La bola de fuego y las brasas iluminan su propio humo (naranja por debajo), que se apaga con la llama.
     humo.fuego(new THREE.Vector3(0, 0, escala * 0.1), escala * 0.45, 3.2 * Math.max(a, 0.35 * Math.exp(-s / 2.5)));
+    polvo.fuego(new THREE.Vector3(0, 0, escala * 0.1), escala * 0.6, 1.6 * a);
     humo.fijar((i, q) => {
-      const nace = 0.12 + azar(i, 1) * 0.5;
+      // Nacen dentro de la bola de fuego (0,1–0,7 s): las primeras, todavía incandescentes, pasan de naranja a negro.
+      const nace = 0.1 + azar(i, 1) * 0.6;
       const e = s - nace;
       if (e <= 0) return;
       const az = azar(i, 2) * Math.PI * 2;
-      const rr = escala * 0.12 * Math.sqrt(azar(i, 3)) * (1 + e * 0.5);
-      q.p.set(Math.cos(az) * rr + e * escala * 0.03, Math.sin(az) * rr, escala * (0.05 + e * (0.1 + 0.08 * azar(i, 4))));
-      q.tam = escala * (0.12 + 0.07 * e) * (0.8 + 0.4 * azar(i, 5));
-      const g = 0.35 + 0.2 * azar(i, 6);
+      // Hongo: el tallo sube y la cabeza se abre (más radio arriba); la cabeza se frena (τ = 2,2 s) y se ensancha.
+      const cabeza = azar(i, 3) > 0.35;
+      const sube = escala * (cabeza ? 0.9 + 0.5 * azar(i, 4) : 0.25 + 0.55 * azar(i, 4)) * (1 - Math.exp(-e / 2.2));
+      const rr = escala * (cabeza ? 0.18 + 0.32 * Math.sqrt(azar(i, 5)) * suave(0, 3, e) : 0.08 + 0.06 * azar(i, 5)) * (1 + e * 0.12);
+      // Deriva con el viento (más arriba, más deriva) y remolinos lentos que deshacen la forma.
+      const deriva = escala * 0.045 * e * (0.5 + sube / escala);
+      const remolino = escala * 0.05 * Math.sin(e * 0.9 + azar(i, 6) * 6.28);
+      q.p.set(Math.cos(az) * rr + deriva + remolino, Math.sin(az) * rr + remolino * 0.6, escala * 0.06 + sube);
+      q.tam = escala * (0.24 + 0.07 * e) * (0.7 + 0.6 * azar(i, 7));
+      // Lineal: casi negro (0,03) al nacer; gris pardo (0,16) al enfriarse y diluirse; la llama tiñe las jóvenes.
+      const g = (0.045 + 0.14 * suave(0.5, 9, e)) * (0.8 + 0.4 * azar(i, 8));
+      q.c.setRGB(g * 1.05, g, g * 0.92).lerp(cFuego, 0.85 * Math.exp(-e / 0.18));
+      q.a = 0.7 * suave(0, 0.2, e) * Math.exp(-e / 6);
+    });
+    polvo.fijar((i, q) => {
+      // Onda de polvo: sale con la onda de choque (v ≈ escala / 0,35 s), se frena por arrastre y se asienta.
+      const e = s - 0.03 - 0.12 * azar(i, 1);
+      if (e <= 0) return;
+      const az = (i + azar(i, 2) * 0.7) / N_POLVO_IMPACTO * Math.PI * 2;
+      const rr = escala * (0.15 + (0.75 + 0.4 * azar(i, 3)) * (1 - Math.exp(-e / 0.5)));
+      q.p.set(Math.cos(az) * rr + escala * 0.03 * e, Math.sin(az) * rr, escala * (0.03 + 0.05 * azar(i, 4) + 0.02 * e));
+      q.tam = escala * (0.3 + 0.1 * e) * (0.7 + 0.6 * azar(i, 5));
+      const g = 0.32 + 0.1 * azar(i, 6);
+      q.c.setRGB(g, g * 0.88, g * 0.7);
+      q.a = 0.38 * suave(0, 0.15, e) * Math.exp(-e / 3.5);
+    });
+    cascotes.fijar((i, q) => {
+      const az = azar(i, 11) * Math.PI * 2;
+      const el = 0.4 + azar(i, 12) * 1.0;
+      const v = escala * (0.9 + 1.3 * azar(i, 13));
+      const gr = escala * 3;
+      const vz = Math.sin(el) * v;
+      const tSuelo = (2 * vz) / gr;
+      const tt = Math.min(s, tSuelo);
+      q.p.set(Math.cos(az) * Math.cos(el) * v * tt, Math.sin(az) * Math.cos(el) * v * tt, Math.max(0, vz * tt - 0.5 * gr * tt * tt));
+      q.tam = escala * (0.025 + 0.025 * azar(i, 14));
+      const g = 0.05 + 0.06 * azar(i, 15);
       q.c.setRGB(g, g * 0.95, g * 0.9);
-      q.a = 0.75 * suave(0, 0.25, e) * Math.exp(-e / 3.5);
+      q.a = 0.95 * (1 - suave(4, 8, s));
     });
     chispas.fijar((i, q) => {
       const az = azar(i, 7) * Math.PI * 2;
@@ -945,6 +989,8 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
       q.c.copy(naranja);
       q.a = 0.9 * Math.exp(-s / 1.6) * suave(0.1, 0.3, s);
     });
+    // El destello ilumina la bocanada desde dentro (naranja en la cara que lo mira) y se apaga con él.
+    humo.fuego(new THREE.Vector3(), escala * 0.8, 3 * a + 0.6 * Math.exp(-s / 0.8));
     humo.fijar((i, q) => {
       const e = s - 0.08 - azar(i, 1) * 0.2;
       if (e <= 0) return;
@@ -955,9 +1001,10 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
       q.p.set(Math.cos(az) * Math.cos(el) * d + e * escala * 0.08, Math.sin(az) * Math.cos(el) * d,
         Math.sin(el) * d - e * escala * 0.05);
       q.tam = escala * (0.26 + 0.08 * e);
-      const g = 0.55 + 0.12 * azar(i, 3);
-      q.c.setRGB(g, g, g * 1.02);
-      q.a = 0.45 * suave(0, 0.2, e) * Math.exp(-e / 4);
+      // Humo de propulsante y explosivo: pardo oscuro al nacer, gris claro al diluirse; cae con los restos y deriva.
+      const g = (0.16 + 0.38 * suave(0.2, 5, e)) * (0.85 + 0.3 * azar(i, 3));
+      q.c.setRGB(g * 1.04, g, g * 0.94);
+      q.a = 0.6 * suave(0, 0.2, e) * Math.exp(-e / 5);
     });
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
@@ -1160,6 +1207,9 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
     }
     (estelaFuego.material as THREE.ShaderMaterial).uniforms.uOp.value = separado ? 0.5 : 0.8;
     // Nube: nace mientras el chorro toca el suelo (hasta ~ 6 s después del despegue).
+    // El chorro que golpea el deflector ilumina la nube desde la base (luz direccional por bocanada, con su relieve):
+    // la cara que mira a la mesa, naranja; se apaga al subir el cohete (≈ 150 m) y al separarse.
+    nube.fuego(new THREE.Vector3(0, 0, 8), 90 * fNube, 3.4 * enciende * parp * Math.exp(-alt / (150 * fp)));
     nube.fijar((i, p) => {
       const nace = 0.25 + Math.pow(azar(i, 1), 1.3) * (LANZAMIENTO.despegue + 6);
       const e = s - nace;
@@ -1168,7 +1218,10 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       const rMax = 70 + 150 * Math.pow(azar(i, 3), 0.7);
       const tauR = 1.8 + 2.4 * azar(i, 4);
       const r = (8 + rMax * (1 - Math.exp(-e / tauR))) * fNube;
-      const sube = ((2 + 5 * azar(i, 5)) * e + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3))) * Math.sqrt(fNube);
+      // Rueda hacia fuera: el frente del anillo (r cerca de su máximo) se levanta más que el interior (vórtice de la
+      // nube del sistema de agua, como en los vídeos de Boca Chica y del LC-39A).
+      const frente = suave(0.4, 1, r / ((8 + rMax) * fNube));
+      const sube = ((2 + 5 * azar(i, 5)) * e * (0.5 + 0.8 * frente) + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3))) * Math.sqrt(fNube);
       pos.set(Math.cos(az) * r, Math.sin(az) * r, 4 + sube + 6 * azar(i, 7));
       // Deriva con el viento del golfo (hacia el noroeste).
       pos.x -= 0.8 * e;
@@ -1179,7 +1232,7 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       p.c.setRGB(g, g * 0.985, g * 0.96);
       // Teñida de naranja por el chorro mientras está cerca y los motores están cerca del suelo.
       const tinte = enciende * Math.exp(-r / (60 * fNube)) * Math.exp(-alt / (150 * fp));
-      p.c.lerp(naranja, 0.7 * tinte);
+      p.c.lerp(naranja, 0.35 * tinte);
       p.a = 0.8 * suave(0, 0.4, e) * Math.exp(-e / 45);
     });
   };
