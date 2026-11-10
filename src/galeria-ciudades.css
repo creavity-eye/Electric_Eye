@@ -1,6 +1,6 @@
 /* Pestaña «Ciudades» (src/galeria-ciudades.ts): tarjetas con el mismo papel, bordes y chips que los escenarios
    (src/galeria.css), más la banderita, la población, los monumentos con insignia 3D y tres botones. */
-.ciu-buscar { width: 300px; max-width: 100%; }
+.gal-lado .gal-buscar.ciu-buscar { flex: none; width: 360px; }
 .ciu-cuenta { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ciu-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 18px; }
 .ciu-rejilla { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -39,7 +39,7 @@
 .ciu-noche { background: #1C2230; color: #F1E6CF; border-color: #1C2230; }
 .ciu-noche:hover { background: #283146; border-color: #283146; color: #FFF3DC; }
 .ciu-pie { margin: 22px 0 0; font-size: 12px; }
-@media (max-width: 900px) { .ciu-buscar { width: 100%; } }
+@media (max-width: 900px) { .gal-lado .gal-buscar.ciu-buscar { flex: 1 1 100%; width: 100%; } }
 /* Auditoría 18-10, defecto 11: a 1280 px «Emiratos Árabes Unidos», «Oriente Medio» y los monumentos 3D se cortaban por el
    borde de la tarjeta. Ahora pasan a la línea siguiente en vez de recortarse. */
 .ciu-pais { flex-wrap: wrap; row-gap: 2px; }

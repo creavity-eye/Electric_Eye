@@ -341,5 +341,5 @@ body:not([data-vista="editor"]) .barra > .grupo.derecha { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .gal-vacio.gal-cargando strong::before { animation: none; } }
 @media (max-width: 900px) { .gal-buscar.gal-buscar-compacto { flex-basis: 100%; width: 100%; } }
 /* Buscador compacto dentro de columnas estrechas (Cosmódromos, biblioteca de Objetos): ocupa todo el ancho. */
-.ei-buscar .gal-buscar-compacto, .od-buscar .gal-buscar-compacto { flex: none; width: 100%; min-height: 40px; }
+.ei-buscar .gal-buscar-compacto, .od-buscar .gal-buscar-compacto { flex: none; width: 100%; min-height: 40px; box-sizing: border-box; }
 .gal-vacio.ei-vacio, .gal-vacio.od-vacio { padding: 18px 14px; font-size: 13px; color: var(--tenue); }

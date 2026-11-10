@@ -159,7 +159,7 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
   buscar.value = texto;
   buscar.setAttribute('aria-label', 'Buscar ciudad');
   const cuenta = crear('span', 'gal-tenue ciu-cuenta');
-  lado.append(cuenta, buscar);
+  lado.append(buscar, cuenta);
   cabecera.append(textos, lado);
   const filtros = crear('div', 'ciu-filtros');
   filtros.setAttribute('role', 'group');
