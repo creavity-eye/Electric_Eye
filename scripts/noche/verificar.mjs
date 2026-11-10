@@ -60,6 +60,9 @@ const pasos = [
   ['Globo: atmósfera de Bruneton y determinismo', 'node', ['scripts/prueba-espacio-atmosfera.mjs', String(PUERTO_BASE + 15800)]],
   // «¿Qué estilos tienes?»: el texto de sistema lista todos los del catálogo (es/en), sin llamar a la API (< 1 s).
   ['Chat: lista completa de estilos', 'node', ['scripts/prueba-chat-estilos.mjs']],
+  // Flujos del chat (UX 3): aviso sin servidor en la primera apertura, sugerencias de los 3 flujos de referencia, error con
+  // «Reintentar», reintento y pasos/acciones/errores del servidor en ES y EN sin mezcla. Necesita el build.
+  ['Chat: flujos, sin servidor, reintento y ES/EN', 'node', ['scripts/prueba-chat-flujos.mjs', String(PUERTO_BASE + 16400)]],
   // Subtítulos (K): ≤ 42 caracteres, ≤ 2 líneas, ≥ 1 s, sin solapes, imán de cortes, inglés, .srt/.vtt y quemado del lote.
   ['Subtítulos .srt/.vtt y quemado', 'node', ['scripts/prueba-subtitulos.mjs']],
   // Plantillas de pedido (public/plantillas-chat.json): cada una completa, con su versión 16:9 y 9:16 y su hoja.

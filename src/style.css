@@ -249,6 +249,8 @@ details.plegable[open] > summary::before { content: '▾ '; }
 .chat-sugerencias { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; }
 .chat-sugerencias button { font-size: 12px; padding: 5px 10px; border-radius: 99px; background: var(--campo); }
 .chat-sugerencias button:hover { border-color: var(--acento); color: var(--acento); }
+.chat-reintentar { margin-top: 6px; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--campo); color: var(--texto, inherit); border: 1px solid currentColor; cursor: pointer; }
+.chat-reintentar:hover { border-color: var(--acento); color: var(--acento); }
 
 /* Trabajos anteriores */
 .caja-trabajos { width: min(560px, 92vw); }

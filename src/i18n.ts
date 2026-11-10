@@ -377,6 +377,7 @@ export const DICCIONARIO: Record<string, string> = {
   '"Reel de 15 s sobre Taiwán: China en naranja, tres flotas rodeando la isla y un objetivo rojo sobre Taipéi. Título: EL BLOQUEO. Expórtalo."':
     '"15-second reel about Taiwan: China in orange, three fleets surrounding the island and a red target over Taipei. Title: THE BLOCKADE. Export it."',
   '🚢 Bloqueo de Taiwán': '🚢 Taiwan blockade',
+  '🚢 Bloqueo de Taiwán · 9:16': '🚢 Taiwan blockade · 9:16', '🛰️ Ormuz hiperreal · 16:9': '🛰️ Hyperreal Hormuz · 16:9', '🚀 Necoclí → ISS': '🚀 Necoclí → ISS',
   '⚔️ Frente en Ucrania': '⚔️ Front line in Ukraine',
   '🛢️ Estrecho de Ormuz': '🛢️ Strait of Hormuz',
   '🎬 Reel de 90 s': '🎬 90-second reel',

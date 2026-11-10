@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {PUERTO} from './puente.mjs';
 import {acabadoPedido, estiloPedido} from './estilo-pedido.mjs';
 import {CATALOGO_ESTILOS, listaEstilosChat} from './catalogo-estilos.mjs';
+import {conIngles} from './chat-textos.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_MCP = join(tmpdir(), 'electric-eye', 'mcp.json');
@@ -232,7 +233,7 @@ const INSTRUCCIONES_ARCHIVO = join(dirname(CONFIG_MCP), 'instrucciones.txt');
 export const ENCARGO = join(dirname(CONFIG_MCP), 'encargo.json');
 // Equipo de agentes (servidor/agentes.json): cada uno con su papel y solo las herramientas que necesita.
 const AGENTES = join(RAIZ, 'servidor', 'agentes.json');
-const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
+export const ROLES = {guionista: '🎬 Guionista: escribiendo la escaleta', verificador: '🔍 Verificador: comprobando precisión',
   camarografo: '🎥 Camarógrafo: montando la cámara', 'control-calidad': '✅ Control de calidad: puntuando la pieza'};
 /** Escribe los archivos temporales que lee Claude Code. Se rehacen antes de cada pedido: Windows limpia la carpeta Temp
  *  con el servidor abierto y el chat fallaba con «Append system prompt file not found». */
@@ -273,7 +274,7 @@ const MAX_MS = (Number(process.env.EE_CHAT_MAX_MIN) || 120) * 60 * 1000;
 /** Escribe una línea al editor; si la pestaña ya se cerró, no pasa nada. */
 const linea = (res, datos) => {
   try {
-    if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(datos)}\n`);
+    if (!res.writableEnded && !res.destroyed) res.write(`${JSON.stringify(conIngles(datos))}\n`);
   } catch {
     /* pestaña cerrada */
   }
@@ -293,7 +294,7 @@ const matar = (hijo) => {
   } else hijo.kill();
 };
 
-const NOMBRES = {
+export const NOMBRES = {
   guia_de_direccion: 'Leyendo la guía', escribir_plan: 'Escribiendo el plan', buscar_lugar: 'Buscando lugares', nuevo_proyecto: 'Creando el proyecto',
   configurar_estilo: 'Ajustando el estilo', esperar_render: 'Esperando a que termine el render', cambiar_formato: 'Cambiando el formato', poner_camara: 'Moviendo la cámara', planos_de_camara: 'Montando los planos de cámara',
   anadir_elementos: 'Añadiendo elementos', editar_elemento: 'Editando', borrar_elementos: 'Borrando',
@@ -305,7 +306,7 @@ const NOMBRES = {
 };
 
 // Pasos del encargo que ve el usuario («Paso 2 de 5 · Montando el mapa»). Solo avanzan.
-const FASES = ['Escribiendo el plan', 'Montando el mapa', 'Revisando que todo se entienda', 'Renderizando el vídeo', 'Revisando el vídeo entero'];
+export const FASES = ['Escribiendo el plan', 'Montando el mapa', 'Revisando que todo se entienda', 'Renderizando el vídeo', 'Revisando el vídeo entero'];
 const FASE_DE = {escribir_plan: 1, revisar_proyecto: 3, estimar_render: 4, exportar_video: 4, estado_exportacion: 4, esperar_render: 4,
   revisar_video: 5};
 // «Modo rápido»: una versión, sin equipo. Solo con una petición explícita (no basta la palabra «rápido» suelta: «el rápido

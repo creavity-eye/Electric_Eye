@@ -13,6 +13,26 @@ import {reloj, textoTiempo} from './encargos';
 import {idiomaActual} from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+/** Texto en el idioma de la interfaz (los del chat se pintan al momento y no pasan por el diccionario de i18n). */
+const tx = (es: string, en: string) => (idiomaActual() === 'en' ? en : es);
+
+/**
+ * Por qué no se pudo hablar con el servidor, en palabras del usuario y con el paso siguiente (sin callejones sin salida:
+ * el mensaje lleva su botón «Reintentar»). `estado` = código HTTP; sin él, la petición ni llegó (servidor apagado o red).
+ * `aMitad` = la respuesta empezó y se cortó (se cerró la ventana del servidor o se reinició a mitad del encargo).
+ */
+export const mensajeSinServidor = (estado: number | null, aMitad = false, en = idiomaActual() === 'en'): string => {
+  const abrir = en ? 'Open «Iniciar Electric Eye», keep its window open and press «Try again».'
+    : 'Abre «Iniciar Electric Eye», deja su ventana abierta y pulsa «Reintentar».';
+  if (aMitad) return en ? `The connection to Electric Eye dropped halfway. What was done on the map stays. ${abrir}`
+    : `Se cortó la conexión con Electric Eye a mitad del encargo. Lo hecho en el mapa se queda. ${abrir}`;
+  if (estado === null) return en ? `Electric Eye is not responding: its server is not running on this computer. ${abrir}`
+    : `Electric Eye no responde: su servidor no está en marcha en este ordenador. ${abrir}`;
+  if (estado === 404) return en ? `This page has no chat server (it was opened without «Iniciar Electric Eye»). ${abrir}`
+    : `Esta página no tiene el servidor del chat (se abrió sin «Iniciar Electric Eye»). ${abrir}`;
+  return en ? `The chat server failed (error ${estado}). Press «Try again»; if it keeps failing, close the Electric Eye window and open it again.`
+    : `El servidor del chat falló (error ${estado}). Pulsa «Reintentar»; si sigue igual, cierra la ventana de Electric Eye y ábrela otra vez.`;
+};
 
 const CLAVE_PESTAÑA = 'ee-chat'; // '1' = Claude, '0' = Inspector (el nombre viene de cuando el chat era un panel aparte)
 const leerPreferencia = () => {
@@ -124,11 +144,67 @@ export const iniciarChat = () => {
     .catch(() => {
       plantillas.hidden = true;
     });
+  // Primera apertura sin servidor (página abierta a mano, ventana de Electric Eye cerrada): se avisa antes de escribir,
+  // no después de esperar a Claude, con cómo arrancarlo y un botón para volver a comprobar.
+  const servidorVivo = async () => {
+    try {
+      const r = await fetch('/api/render/estado', {cache: 'no-store'});
+      return r.ok && /json/.test(r.headers.get('content-type') ?? '');
+    } catch {
+      return false;
+    }
+  };
+  // Mientras falte, se vuelve a mirar sola cada 5 s: al abrir «Iniciar Electric Eye» el aviso pasa a «Conectado» sin tocar nada.
+  let reintentoAviso = 0;
+  const comprobarServidor = async () => {
+    window.clearTimeout(reintentoAviso);
+    const previo = lista.querySelector<HTMLDivElement>('[data-aviso="sin-servidor"]');
+    if (await servidorVivo()) {
+      if (previo) {
+        previo.dataset.aviso = 'conectado';
+        previo.className = 'chat-msg estado';
+        previo.textContent = tx('✓ Conectado con Electric Eye. Ya puedes escribir.', '✓ Connected to Electric Eye. You can write now.');
+      }
+      return;
+    }
+    // Arriba del todo: en la primera apertura las sugerencias lo empujarían fuera de la vista.
+    const d = previo ?? añadir('error', '');
+    if (!previo) lista.prepend(d);
+    d.dataset.aviso = 'sin-servidor';
+    d.textContent = mensajeSinServidor(null).replace(/«Reintentar»|«Try again»/, tx('«Comprobar»', '«Check again»'));
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chat-reintentar';
+    b.textContent = tx('↻ Comprobar', '↻ Check again');
+    b.addEventListener('click', () => void comprobarServidor());
+    d.append(document.createElement('br'), b);
+    reintentoAviso = window.setTimeout(() => void comprobarServidor(), 5000);
+  };
+  void comprobarServidor();
+
   $('chat-nuevo').addEventListener('click', async () => {
     await fetch('/api/chat/nuevo', {method: 'POST'}).catch(() => undefined);
     lista.replaceChildren();
-    añadir('claude', 'Conversación nueva. ¿Qué mapa hacemos?');
+    añadir('claude', tx('Conversación nueva. ¿Qué mapa hacemos?', 'New conversation. What map shall we make?'));
   });
+
+  /** Mensaje de error con su salida: «Reintentar» vuelve a mandar el mismo pedido (o lo deja en el cuadro si hay otro en marcha). */
+  const añadirError = (contenido: string, mensaje?: string) => {
+    const d = añadir('error', contenido);
+    if (mensaje) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chat-reintentar';
+      b.textContent = tx('↻ Reintentar', '↻ Try again');
+      b.addEventListener('click', () => {
+        texto.value = mensaje;
+        b.remove();
+        void mandar();
+      });
+      d.append(document.createElement('br'), b);
+    }
+    return d;
+  };
 
   const mandar = async () => {
     const mensaje = texto.value.trim();
@@ -147,7 +223,7 @@ export const iniciarChat = () => {
     ocupado = true;
     document.body.dataset.chatOcupado = '1'; // no recargar la página mientras Claude trabaja
     // Mientras trabaja, el botón sirve para pararlo.
-    enviar.textContent = 'Detener';
+    enviar.textContent = tx('Detener', 'Stop');
     enviar.classList.add('detener');
     texto.value = '';
     añadir('yo', mensaje);
@@ -155,6 +231,8 @@ export const iniciarChat = () => {
     const inicio = performance.now();
     let cambios = 0;
     let paso = '';
+    let empezado = false; // la respuesta llegó a empezar: un corte después es «a mitad», no «servidor apagado»
+    let estadoHttp: number | null = null;
     const pintarEstado = (fin = false) => {
       const t = reloj((performance.now() - inicio) / 1000);
       espera.textContent = fin
@@ -165,7 +243,13 @@ export const iniciarChat = () => {
     const tic = window.setInterval(() => pintarEstado(), 1000);
     try {
       const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensaje, idioma: idiomaActual(), idiomaVideo: idiomaVideo()})});
-      if (!r.ok || !r.body) throw new Error(r.status === 404 ? 'el servidor de chat no está en marcha en esta página' : `error ${r.status}`);
+      estadoHttp = r.status;
+      // Sin servidor, `vite preview` o un servidor ajeno devuelven la página (HTML) en vez del flujo del chat.
+      const tipo = r.headers.get('content-type') ?? '';
+      if (!r.ok || !r.body || /text\/html/.test(tipo)) throw new Error(String(r.ok ? 404 : r.status));
+      empezado = true;
+      const en = () => idiomaActual() === 'en';
+      const suTexto = (ev: {texto?: string; texto_en?: string}) => (en() && ev.texto_en ? ev.texto_en : ev.texto) ?? '';
       const lector = r.body.getReader();
       const dec = new TextDecoder();
       let resto = '';
@@ -177,39 +261,41 @@ export const iniciarChat = () => {
         resto = lineas.pop() ?? '';
         for (const l of lineas) {
           if (!l.trim()) continue;
-          let ev: {tipo: string; texto?: string; modifica?: boolean; n?: number; total?: number};
+          let ev: {tipo: string; texto?: string; texto_en?: string; modifica?: boolean; n?: number; total?: number};
           try {
             ev = JSON.parse(l);
           } catch {
             continue; // una línea mal formada (p. ej. un aviso suelto del servidor) no corta la conversación
           }
           if (ev.tipo === 'fase') {
-            paso = `Paso ${ev.n} de ${ev.total} · ${ev.texto}`;
+            paso = tx(`Paso ${ev.n} de ${ev.total} · ${suTexto(ev)}`, `Step ${ev.n} of ${ev.total} · ${suTexto(ev)}`);
             pintarEstado();
           } else if (ev.tipo === 'texto') añadir('claude', ev.texto ?? '');
           else if (ev.tipo === 'ocupado') {
             // Otro encargo seguía en marcha (p. ej. tras recargar la pestaña): se ve su avance aquí y el mensaje vuelve al cuadro.
-            añadir('estado', ev.texto ?? '');
+            añadir('estado', suTexto(ev));
             if (!texto.value) texto.value = mensaje;
           }
           else if (ev.tipo === 'accion') {
             if (ev.modifica) cambios++;
             // Acciones repetidas seguidas (comprobar la exportación…) se agrupan: "· Comprobando ×4".
             const previo = espera.previousElementSibling as HTMLDivElement | null;
-            if (previo && previo.dataset.accion === ev.texto) {
+            const accion = suTexto(ev);
+            if (previo && previo.dataset.accion === accion) {
               const n = Number(previo.dataset.n ?? 1) + 1;
               previo.dataset.n = String(n);
-              previo.textContent = `· ${ev.texto} ×${n}`;
+              previo.textContent = `· ${accion} ×${n}`;
             } else {
-              añadir('accion', `· ${ev.texto}`).dataset.accion = ev.texto;
+              añadir('accion', `· ${accion}`).dataset.accion = accion;
             }
             lista.appendChild(espera); // el contador siempre al final
           }
-          else if (ev.tipo === 'error') añadir('error', ev.texto ?? 'Error');
+          else if (ev.tipo === 'error') añadir('error', suTexto(ev) || 'Error');
         }
       }
     } catch (e) {
-      añadir('error', `No pude hablar con Electric Eye: ${(e as Error).message || 'el servidor no responde'}. Abre «Iniciar Electric Eye» y deja su ventana abierta.`);
+      const codigo = Number((e as Error).message);
+      añadirError(mensajeSinServidor(empezado ? null : Number.isFinite(codigo) && codigo > 0 ? codigo : estadoHttp && estadoHttp >= 400 ? estadoHttp : null, empezado), mensaje);
     } finally {
       window.clearInterval(tic);
       pintarEstado(true);
@@ -218,7 +304,7 @@ export const iniciarChat = () => {
       ocupado = false;
       delete document.body.dataset.chatOcupado;
       enviar.disabled = false;
-      enviar.textContent = 'Enviar';
+      enviar.textContent = tx('Enviar', 'Send');
       enviar.classList.remove('detener');
     }
   };
@@ -264,7 +350,7 @@ export const iniciarChat = () => {
     e.preventDefault();
     if (ocupado && (e as SubmitEvent).submitter === enviar) {
       enviar.disabled = true;
-      enviar.textContent = 'Deteniendo…';
+      enviar.textContent = tx('Deteniendo…', 'Stopping…');
       void fetch('/api/chat/detener', {method: 'POST'}).catch(() => undefined);
       return;
     }
