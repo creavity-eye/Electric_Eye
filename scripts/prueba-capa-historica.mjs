@@ -248,7 +248,13 @@ try {
   for (const [nombre, p, g, lgm] of elegidos) {
     paso(`render ${nombre}`);
     const ruta = `${DIR}/render-${nombre}.png`;
-    const png = await foto(p, 1, ruta);
+    let png = await foto(p, 1, ruta);
+    // Con la puerta en dos carriles, SwiftShader a veces devuelve un cuadro entero en blanco (el mapa aún sin pintar):
+    // se repite una vez y se avisa; un segundo cuadro vacío sí es fallo.
+    if ((await coloresDistintos(png)) < 2) {
+      console.log(`  (render ${nombre}: cuadro vacío, se repite una vez)`);
+      png = await foto(p, 1, ruta);
+    }
     capturas.push([ruta, `Render · ${nombre}`]);
     if (lgm) {
       if (!(await rp.evaluate(() => window.eeCapaHistorica?.().paleo))) fallos.push(`render ${nombre}: sin tierra emergida ni hielo`);

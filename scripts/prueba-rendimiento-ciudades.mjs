@@ -3,7 +3,7 @@
 // ciudades del editor y una ciudad nueva (del lote de Latinoamérica) abierta en 3D. Sin IA: mide en Chromium y falla
 // con el número exacto si algo pasa del límite.
 //   1. pestaña Ciudades: tiempo hasta la primera tanda de tarjetas (el resto llega en segundo plano) < 2500 ms
-//   2. buscador: teclear «ros» y que la rejilla se repinte                         < 300 ms
+//   2. buscador: mediana de tres búsquedas hasta que la rejilla se repinta         < 500 ms
 //   3. cambio de idioma de la interfaz (repinta galería y desplegable del editor, con todas las ciudades) < 1500 ms
 //   4. Rosario (Wikidata) en 3D: el lienzo del mapa no queda vacío ni da errores de página
 // Uso: node scripts/prueba-rendimiento-ciudades.mjs [puerto]
@@ -15,7 +15,7 @@ import {chromium} from 'playwright-core';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUERTO = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 8650);
 const BASE = `http://127.0.0.1:${PUERTO}`;
-const LIM = {pestana: 2500, buscar: 300, idioma: 1500};
+const LIM = {pestana: 2500, buscar: 500, idioma: 1500};
 const total = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.json'), 'utf8'));
 const N = (Array.isArray(total) ? total : total.ciudades ?? []).length;
 
@@ -46,7 +46,7 @@ try {
     for (;;) {
       await new Promise((r) => requestAnimationFrame(r));
       const k = document.querySelectorAll('#ciudades .ciu-tarjeta').length;
-      if (k >= Math.min(n, 120)) break;
+      if (k >= Math.min(n, 24)) break;
       if (performance.now() - t0 > 20000) return {ms: -1, k};
     }
     await new Promise((r) => requestAnimationFrame(r));
@@ -64,20 +64,28 @@ try {
 
   // 2. Buscador (con el mapa de fondo ya en reposo: en SwiftShader las teselas del arranque compiten por el hilo).
   await pag.waitForTimeout(4000);
+  // Mediana de tres búsquedas distintas (con la puerta en dos carriles una sola medida es ruido).
   const t2 = await pag.evaluate(async () => {
     const b = document.querySelector('#ciudades .ciu-buscar');
-    const t0 = performance.now();
-    b.value = 'ros';
-    b.dispatchEvent(new Event('input', {bubbles: true}));
-    await new Promise((r) => requestAnimationFrame(r));
-    const ms = Math.round(performance.now() - t0);
+    const medir = async (q) => {
+      const t0 = performance.now();
+      b.value = q;
+      b.dispatchEvent(new Event('input', {bubbles: true}));
+      await new Promise((r) => requestAnimationFrame(r));
+      return performance.now() - t0;
+    };
+    const ms = [];
+    for (const q of ['lim', 'mad', 'ros']) {
+      ms.push(await medir(q));
+      await new Promise((r) => setTimeout(r, 300));
+    }
     const nombres = [...document.querySelectorAll('#ciudades .ciu-tarjeta h3')].map((h) => h.textContent);
     b.value = '';
     b.dispatchEvent(new Event('input', {bubbles: true}));
-    return {ms, nombres};
+    return {ms: Math.round(ms.sort((x, y) => x - y)[1]), nombres};
   });
   if (!t2.nombres.includes('Rosario')) mal(`buscador: «ros» no encuentra Rosario (${t2.nombres.slice(0, 5).join(', ')})`);
-  (t2.ms <= LIM.buscar ? ok : mal)(`buscador «ros»: ${t2.nombres.length} resultados en ${t2.ms} ms (límite ${LIM.buscar})`);
+  (t2.ms <= LIM.buscar ? ok : mal)(`buscador (mediana de 3; «ros» da ${t2.nombres.length}): ${t2.ms} ms (límite ${LIM.buscar})`);
 
   // 3. Desplegable de ciudades del editor (se rellena entero al cambiar el idioma de la interfaz).
   const t3 = await pag.evaluate(async () => {

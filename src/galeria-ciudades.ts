@@ -296,7 +296,8 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
     }
     return x;
   };
-  const TANDA = 120;
+  // Primera tanda: lo que cabe en pantalla (respuesta inmediata al teclear); el resto, de 60 en 60 por cuadro.
+  const PRIMERA = 24, TANDA = 60;
   let turnoPintar = 0;
   const pintar = () => {
     const q = sinAcentos(texto.trim());
@@ -309,12 +310,12 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       rejilla.replaceChildren(vacio);
       return;
     }
-    // Por tandas: las primeras 120 tarjetas ya y el resto en segundo plano, una tanda por cuadro (con ~2000 ciudades,
+    // Por tandas: las que caben en pantalla ya y el resto en segundo plano, una tanda por cuadro (con ~2000 ciudades,
     // construirlas todas de golpe a cada tecla o cambio de idioma bloqueaba la página segundos). Un repintado nuevo
     // cancela las tandas pendientes del anterior.
     const turno = ++turnoPintar;
-    rejilla.replaceChildren(...lista.slice(0, TANDA).map(tarjeta));
-    let hechas = Math.min(TANDA, lista.length);
+    rejilla.replaceChildren(...lista.slice(0, PRIMERA).map(tarjeta));
+    let hechas = Math.min(PRIMERA, lista.length);
     const seguir = () => {
       if (turno !== turnoPintar || hechas >= lista.length) return;
       const mas = lista.slice(hechas, hechas + TANDA).map(tarjeta);
@@ -340,6 +341,10 @@ export const iniciarGaleriaCiudades = (o: Opciones) => {
       ciudades = [...cs].sort((a, b) => (b.poblacion?.valor ?? 0) - (a.poblacion?.valor ?? 0));
       pintarFiltros();
       pintar();
+      // El índice de búsqueda se prepara en segundo plano, para que la primera tecla no lo pague entera.
+      let i = 0;
+      const indexar = () => { for (const fin = Math.min(i + 200, ciudades.length); i < fin; i++) pajar(ciudades[i]); if (i < ciudades.length) setTimeout(indexar, 0); };
+      setTimeout(indexar, 0);
       // Las insignias 3D, cuando estén los módulos de monumentos (se cargan aparte).
       void cargarMonumentos().then(() => {
         con3d = new Set(hitosDisponibles());
