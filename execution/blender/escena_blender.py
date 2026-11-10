@@ -175,7 +175,7 @@ for look in ('AgX - Medium High Contrast', 'Medium High Contrast', 'AgX - Base C
         break
     except TypeError:
         continue
-vs.exposure = 0.0
+vs.exposure = 0.6
 
 dispositivo = 'CPU'
 if not OPC['cpu']:
@@ -306,7 +306,8 @@ def malla_terreno(p):
     ys = np.linspace(cy0 + r, cy0 - r, n)
     gx, gy = np.meshgrid(xs, ys)
     z = h.copy()
-    z[h <= 0.3] = np.minimum(h[h <= 0.3], -3.0) - 2.0  # el fondo marino bajo la lámina de agua
+    z[h <= 0.3] = np.minimum(h[h <= 0.3], -3.0) - 2.0
+    z[h > 0.3] = np.maximum(z[h > 0.3], 1.2)  # la tierra siempre por encima de la lámina (sin z-fighting en EEVEE)  # el fondo marino bajo la lámina de agua
     z += -(gx ** 2 + gy ** 2) / (2 * R_TIERRA)
     co = np.stack([gx, gy, z], -1).reshape(-1, 3).astype(np.float32)
     me = bpy.data.meshes.new(p['nombre'])
@@ -342,9 +343,9 @@ def mat_terreno(p, borde_fundido):
     un(nt, uvn, 0, tx, 'Vector')
     # Etalonaje de la foto: Sentinel-2 cloudless es un mosaico «sin sombras» (luz cenital media): más contraste local y
     # algo menos de saturación, para que el sol de la escena haga el modelado.
-    bc = nodo(nt, 'ShaderNodeBrightContrast', i_Bright=-0.02, i_Contrast=0.18)
+    bc = nodo(nt, 'ShaderNodeGamma', i_Gamma=1.08)  # (Brillo/Contraste es lineal: hundía el bosque a negro)
     un(nt, tx, 'Color', bc, 'Color')
-    hs = nodo(nt, 'ShaderNodeHueSaturation', i_Saturation=0.95, i_Value=1.35)
+    hs = nodo(nt, 'ShaderNodeHueSaturation', i_Saturation=1.0, i_Value=1.5)
     un(nt, bc, 0, hs, 'Color')
     # Detalle procedimental (macro y micro): variación de color a 40 m y a 3 m, para que de cerca no se vea el píxel de 10 m
     macro = ruido(nt, 1 / 90.0, 8.0)
@@ -491,7 +492,7 @@ R_MAR = max(pa['radio'] * 2.2, 300000.0)
 nmar = 241
 xs = np.linspace(-R_MAR, R_MAR, nmar)
 gx, gy = np.meshgrid(xs, xs[::-1])
-gz = -(gx ** 2 + gy ** 2) / (2 * R_TIERRA)
+gz = -(gx ** 2 + gy ** 2) / (2 * R_TIERRA) - 0.4
 verts = np.stack([gx, gy, gz], -1).reshape(-1, 3)
 caras = []
 for j in range(nmar - 1):
@@ -938,6 +939,9 @@ def estado(c):
     cam.rotation_euler = (mira - pos).to_track_quat('-Z', 'Y').to_euler()
     cam_d.angle = math.radians(c['fov_v'])
     dist = (mira - pos).length
+    # planos de recorte según el plano: el búfer de profundidad de EEVEE no da para 1 m–2000 km a la vez
+    cam_d.clip_start = max(1.0, min(2000.0, dist / 120))
+    cam_d.clip_end = max(4.0e5, dist * 12)
     cam_d.dof.use_dof = True
     cam_d.dof.focus_distance = dist
     # f/2,8 en detalle (fondo blando), f/8 en general (todo nítido, como el referente)
@@ -959,7 +963,7 @@ def estado(c):
         LLAMA[0].location.z = -2 - largo / 2
         for v, dx, dy in NUBES_VAPOR:
             v.hide_render = not (0 < tau < 30)
-            s = 30 + 22 * min(tau, 20)
+            s = 25 + 11 * min(tau, 20)
             v.scale = (s * 1.3, s * 1.3, s * 0.55)
             v.location = (dx * (1 + tau / 6), dy * (1 + tau / 6), SUELO + s * 0.4)
 

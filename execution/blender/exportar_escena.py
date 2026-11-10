@@ -198,6 +198,39 @@ def parche(nombre, loc, cx, cy, radio, z_foto, z_dem, carpeta, red, malla=640):
             'curvatura_borde_m': float(curvatura(radio, radio))}
 
 
+def ajustar_a_tierra(lon, lat, red=True, huella=250.0, margen=300.0):
+    """Plataforma en tierra firme con el DEM real (Terrarium z14, ~7 m): si a menos de huella+margen (550 m) del centro hay
+    agua (≤ 1 m), el centro se mueve al punto más cercano que deja 550 m de tierra alrededor. La máscara de Natural Earth
+    (servidor/sitio-tierra.mjs) es de ~110 m; esta afina a la costa real de la foto. Devuelve (lon, lat, movido_m)."""
+    z = 14
+    n = 2 ** z
+    mx, my = merc(lon, lat)
+    tx, ty = int(mx * n) - 1, int(my * n) - 1
+    h = mosaico('dem', z, tx, ty, 3, 3, red)
+    if h is None or not h.any():
+        return lon, lat, 0.0
+    mpp = CIRC * math.cos(math.radians(lat)) / (256 * n)
+    paso = 3
+    tierra = h[::paso, ::paso] > 1.0
+    r = int((huella + margen) / (mpp * paso))
+    ok = tierra.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy > r * r:
+                continue
+            ok &= np.roll(np.roll(tierra, dy, 0), dx, 1)
+    ok[:r], ok[-r:], ok[:, :r], ok[:, -r:] = False, False, False, False
+    cy0, cx0 = (my * n - ty) * 256 / paso, (mx * n - tx) * 256 / paso
+    if ok[int(cy0), int(cx0)]:
+        return lon, lat, 0.0
+    ys, xs = np.nonzero(ok)
+    if not len(ys):
+        return lon, lat, 0.0
+    i = int(np.argmin((ys - cy0) ** 2 + (xs - cx0) ** 2))
+    nlon, nlat = inv_merc((tx + xs[i] * paso / 256) / n, (ty + ys[i] * paso / 256) / n)
+    return nlon, nlat, float(math.hypot(ys[i] - cy0, xs[i] - cx0) * mpp * paso)
+
+
 def zoom_para(lado_m, lat, px_max):
     """Zoom de teselas (256 px) para que lado_m quepa en ≤ px_max píxeles."""
     for z in range(17, 3, -1):
@@ -296,6 +329,17 @@ def exportar(proyecto, salida, tiempos=None, tramos=None, ancho=None, alto=None,
         o = camara[0]['centro']
     else:
         raise SystemExit('El proyecto no tiene cámara ni lanzamiento: no hay lugar que renderizar.')
+    movido = 0.0
+    if lanz and not SINTETICO:
+        lon_a, lat_a, movido = ajustar_a_tierra(o[0], o[1], red)
+        if movido > 0:
+            print(f'  plataforma movida {movido:.0f} m tierra adentro: [{lon_a:.5f}, {lat_a:.5f}]', file=sys.stderr)
+            # la cámara se mueve con la plataforma (mismo encuadre relativo)
+            for k in camara:
+                if abs(k['centro'][0] - o[0]) < 0.05 and abs(k['centro'][1] - o[1]) < 0.05:
+                    k['centro'] = [k['centro'][0] + lon_a - o[0], k['centro'][1] + lat_a - o[1]]
+            lanz = {**lanz, 'origen': [lon_a, lat_a]}
+            o = [lon_a, lat_a]
     loc = Local(o[0], o[1])
     # fecha y hora: la del proyecto (`fecha`), la pedida, o la hora dorada de hoy en el lugar
     if fecha:
@@ -373,7 +417,7 @@ def exportar(proyecto, salida, tiempos=None, tramos=None, ancho=None, alto=None,
         'version': 1, 'generador': 'electric-eye/execution/blender/exportar_escena.py',
         'proyecto': proyecto.get('nombre', 'proyecto'), 'idioma': proyecto.get('idioma') or (proyecto.get('opciones') or {}).get('idioma', 'es'),
         'ancho': ancho, 'alto': alto, 'fps': fps, 'duracion': dur,
-        'origen': {'lon': o[0], 'lat': o[1]},
+        'origen': {'lon': o[0], 'lat': o[1], 'movido_a_tierra_m': movido},
         'fecha_utc': cuando.isoformat(), 'sol': {'elevacion': sol_elev, 'azimut': sol_az},
         'camaras': camaras, 'terreno': parches, 'elementos': elems,
         'lanzamiento': ({'modelo': lanz.get('modelo', 'starship'), 'pos': [0, 0], 'regreso': lanz.get('regreso'),
