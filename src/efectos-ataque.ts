@@ -245,11 +245,21 @@ uniform float uFoco;
 uniform float uVolumen;
 uniform vec4 uSol;
 uniform vec2 uRes;
+uniform vec4 uFuego;
 varying vec4 vC;
 varying vec3 vSol;
+varying vec4 vFuego;
 void main() {
   vC = aColor;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  // Luz de la propia llama (bola de fuego en uFuego.xyz, en el espacio del objeto; w = intensidad × radio): dirección en la
+  // vista y caída con la distancia (inversa del cuadrado suavizada al radio de la llama).
+  vFuego = vec4(0.0);
+  if (uFuego.w > 0.0) {
+    vec3 dF = (modelViewMatrix * vec4(uFuego.xyz, 1.0)).xyz - mv.xyz;
+    float dl = length(dF);
+    vFuego = vec4(dl > 0.0001 ? normalize(dF) : vec3(0.0, 0.0, 1.0), uFuego.w * uFuego.w / (uFuego.w * uFuego.w + dl * dl));
+  }
   gl_Position = projectionMatrix * mv;
   gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam * uFoco / max(gl_Position.w, 0.0001);
   vSol = vec3(0.0, 0.0, 1.0);
@@ -269,8 +279,11 @@ uniform sampler2D uMapa;
 uniform float uLuzPropia;
 uniform float uVolumen;
 uniform vec4 uSol;
+uniform vec3 uFuegoColor;
+uniform float uFuegoI;
 varying vec4 vC;
 varying vec3 vSol;
+varying vec4 vFuego;
 void main() {
   vec4 t = texture2D(uMapa, gl_PointCoord);
   float a = vC.a * t.a;
@@ -286,7 +299,21 @@ void main() {
     vec3 n = normalize(vec3(q * 0.9 - vec2(gx, gy) * 4.0, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.25));
     float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0);
     vec3 luz = mix(vec3(0.32, 0.35, 0.42), vec3(2.2, 2.05, 1.8), pow(dif, 1.3));
+    // Dispersión hacia delante (Henyey-Greenstein, g = 0,6): con el sol detrás del humo, el borde fino se enciende (filo
+    // plateado de las fotos); el núcleo denso no, porque la luz no lo atraviesa.
+    vec3 sl = normalize(vSol);
+    float g = 0.6, cosT = -sl.z;
+    float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosT, 1.5) * 0.08;
+    luz += vec3(1.9, 1.7, 1.4) * hg * (1.0 - t.a) * 1.6;
     c = mix(vC.rgb * 0.86, vC.rgb * luz, uSol.w);
+    // Luz de la llama: la cara del humo que mira al fuego se tiñe de naranja (R/B alto), con el mismo relieve de grumos.
+    if (vFuego.w > 0.0) {
+      vec3 fl = vFuego.xyz;
+      float dF = clamp((dot(n, fl) + 0.45) / 1.45, 0.0, 1.0);
+      c += vC.rgb * uFuegoColor * (uFuegoI * vFuego.w * (0.25 + 0.75 * dF));
+    }
+    // Densidad de Beer-Lambert: el núcleo se cierra (humo espeso, opaco) y el borde queda ralo, sin el halo lechoso.
+    a = 1.0 - exp(-a * 2.4);
   }
   vec3 srgb = linearToOutputTexel(vec4(c, 1.0)).rgb;
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
@@ -423,9 +450,17 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
     vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
     uniforms: {uFoco: FOCO_PARTICULAS, uMapa: {value: textura}, uLuzPropia: {value: luz ? 1 : 0}, uVolumen: {value: volumen ? 1 : 0},
-      uSol: SOL_PARTICULAS, uRes: RESOLUCION},
+      uSol: SOL_PARTICULAS, uRes: RESOLUCION, uFuego: {value: new THREE.Vector4()}, uFuegoColor: {value: new THREE.Color('#FF8A3A')},
+      uFuegoI: {value: 0}},
   });
   const puntos = new THREE.Points(geo, mat);
+  /** Ilumina el humo con la llama: centro (espacio del objeto), radio de alcance e intensidad (0 apaga). */
+  const fuego = (centro: THREE.Vector3 | null, radio: number, intensidad: number) => {
+    const u = mat.uniforms;
+    if (centro) u.uFuego.value.set(centro.x, centro.y, centro.z, intensidad > 0 ? radio : 0);
+    else u.uFuego.value.w = 0;
+    u.uFuegoI.value = Math.max(0, intensidad);
+  };
   puntos.frustumCulled = false;
   const q: Particula = {p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0};
   const fijar = (f: (i: number, q: Particula) => void) => {
@@ -442,7 +477,7 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
     }
     pos.needsUpdate = tam.needsUpdate = col.needsUpdate = true;
   };
-  return {puntos, fijar};
+  return {puntos, fijar, fuego};
 };
 
 /**
@@ -822,6 +857,8 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
       q.c.copy(cCaliente).lerp(cFuego, suave(0.05, 0.4, s));
       q.a = 0.9 * Math.exp(-s / (0.35 + 0.25 * azar(i, 5)));
     });
+    // La bola de fuego y las brasas iluminan su propio humo (naranja por debajo), que se apaga con la llama.
+    humo.fuego(new THREE.Vector3(0, 0, escala * 0.1), escala * 0.45, 3.2 * Math.max(a, 0.35 * Math.exp(-s / 2.5)));
     humo.fijar((i, q) => {
       const nace = 0.12 + azar(i, 1) * 0.5;
       const e = s - nace;
