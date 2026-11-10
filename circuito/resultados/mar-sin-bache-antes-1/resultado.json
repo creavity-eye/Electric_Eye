@@ -1,0 +1,27 @@
+{
+  "id": "mar-sin-bache-antes-1",
+  "version": 1,
+  "estado": "error",
+  "inicio": "2026-11-10T22:59:52Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "error",
+      "fotogramas": [],
+      "commit": "45334578a71d07fed6c62b2515827f2bf70c89cd",
+      "vram_pico_mb": 69,
+      "error": "render_navegador.mjs salió con 1"
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-10T23:03:24Z",
+  "mb": 0.0
+}
