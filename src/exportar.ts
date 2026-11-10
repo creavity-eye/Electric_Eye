@@ -13,7 +13,7 @@ import {precargarTematicas} from './tematicas';
 import {precargarCapaHistorica} from './capa-historica';
 import {epocasListas, precargarEpocas} from './epocas';
 import {precargarPersonajes} from './personajes-catalogo';
-import {precargarEspacio} from './espacio/escena';
+import {opacidadEspacio, precargarEspacio} from './espacio/escena';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
@@ -35,6 +35,19 @@ export type Progreso = (hecho: number, total: number, fase: string) => void;
  * escalado hasta la resolución de salida. Para cada fotograma: coloca la cámara,
  * actualiza capas, espera a que no falte ninguna tesela y compone el overlay.
  */
+/**
+ * Vacía los GeoJSON del mapa base (países, océano, batimetría, terrazas, lagos…; fuentes `ne-*`) cuando el fotograma no
+ * deja ver el mapa. MapLibre los parsea e indexa en su worker aunque estén tapados: ~1,6 GB de los ~2,1 GB del proceso
+ * de la página en un fotograma del globo, y como capturarPNG crea un mapa por foto, dos páginas de prueba a la vez
+ * llegaban al tope de memoria y el sistema mataba una («Target crashed» en scripts/prueba-espacio-atmosfera.mjs, 10-11).
+ * Con los datos vacíos la página se queda en ~0,5 GB y el fotograma sale idéntico (el mapa no se ve).
+ */
+const vaciarMapaBase = (estilo: maplibregl.StyleSpecification) => {
+  for (const [id, f] of Object.entries(estilo.sources)) {
+    if (f.type === 'geojson' && id.startsWith('ne-')) estilo.sources[id] = {...f, data: {type: 'FeatureCollection', features: []}};
+  }
+};
+
 /** ¿Dibuja una tarjeta gráfica de verdad (no SwiftShader ni llvmpipe, que son la CPU)? */
 const conGpu = () => {
   try {
@@ -267,6 +280,8 @@ class Renderizador {
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private ss = 1;
+  /** El fotograma no deja ver el mapa (lo tapa entero el viaje al espacio): el mapa base va sin datos (vaciarMapaBase). */
+  mapaTapado = false;
   /** Encuadre CSS del mapa: siempre el de referencia (540 px de alto), como el editor. */
   private anchoCss: number;
   private relieve: ReturnType<typeof fijarNivelDeDetalle> = null;
@@ -327,6 +342,7 @@ class Renderizador {
     // antes de dar 'idle'. Con tarjeta gráfica eran ~18 repintados y ≥ 300 ms de espera por fotograma (medido contando
     // los 'render' por fotograma con ?perfil=1). La imagen no cambia: se esperaba a 'idle', que ya era el valor final.
     estilo.transition = {duration: 0, delay: 0};
+    if (this.mapaTapado) vaciarMapaBase(estilo);
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -617,6 +633,7 @@ export const medirHervor = (v: number[]) => {
 
 export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vista: Vista | null = null): Promise<Blob> => {
   const r = new Renderizador(p, anchoCss, vista);
+  r.mapaTapado = opacidadEspacio(p, t) >= 1;
   try {
     await r.iniciar();
     await r.fotograma(t); // calentamiento: filtros de rótulos e imágenes listos
