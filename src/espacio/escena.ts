@@ -679,10 +679,10 @@ export const espacioEn = (p: Proyecto, t: number) => {
 };
 
 /**
- * Pinta la escena espacial sobre el lienzo 2D del overlay. Devuelve la opacidad con que tapa el mapa (0 si no hay
- * elemento espacio activo).
+ * Opacidad con que la escena espacial tapa el mapa en t (0 sin elemento espacio activo; 1, lo tapa entero: el
+ * renderer es opaco). La usa también capturarPNG para no cargar los datos del mapa base cuando no se ve.
  */
-export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): number => {
+export const opacidadEspacio = (p: Proyecto, t: number): number => {
   const e = espacioEn(p, t);
   if (!e) return 0;
   // Empalme con el mapa (09-11): a escala de mapa la Tierra 8K y sus nubes se veían borrosas y lavadas frente al mapa
@@ -691,7 +691,17 @@ export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const tr0 = tramoEn(e, t - e.desde);
   const despegue = e.viaje[0] !== 'mapa' ? 1 : tr0.a === 0 && tr0.b === 0 && t - e.desde < e.pausa + 1e-6 ? 0
     : tr0.a === 0 && tr0.b === 1 ? suave01(tr0.s / 0.22) : 1;
-  const op = opacidadEn(e, t, e.hasta ?? p.duracion) * despegue;
+  return opacidadEn(e, t, e.hasta ?? p.duracion) * despegue;
+};
+
+/**
+ * Pinta la escena espacial sobre el lienzo 2D del overlay. Devuelve la opacidad con que tapa el mapa (0 si no hay
+ * elemento espacio activo).
+ */
+export const pintarEspacio = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): number => {
+  const e = espacioEn(p, t);
+  if (!e) return 0;
+  const op = opacidadEspacio(p, t);
   if (op <= 0) return 0;
   if (!texturas) void precargarEspacio();
   const idioma: Idioma = p.opciones?.idioma === 'en' ? 'en' : 'es';
