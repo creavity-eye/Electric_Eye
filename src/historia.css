@@ -14,7 +14,7 @@
 .his-estado { margin: 6px 0 0; font-size: 12px; }
 .his-batallas { margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .his-mini-9x16 { aspect-ratio: 9 / 16; max-height: 420px; }
-.his-buscar { flex: 0 1 420px; min-width: 220px; padding: 8px 10px; }
+.his-buscar { min-width: 220px; }
 .his-personajes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
 .his-ficha { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px;
   background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; min-width: 0; }
