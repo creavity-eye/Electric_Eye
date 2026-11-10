@@ -6,7 +6,8 @@
 // salían todos los botones al menú para dejar sitio a dos selectores (20-10).
 // Zona segura y Formato (también una vez por proyecto; «▭ Horizontal / ▯ Reel» sigue en la barra) se pliegan antes que
 // los botones: a 1920 px ocupaban ~440 px y mandaban Abrir, Trabajos, Demo, Capturar PNG y Borrador rápido al menú (21-10).
-const ORDEN = ['l-epoca', 'l-fps', 'l-zona', 'l-formato', 'b-demo', 'b-trabajos', 'b-idioma', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo'];
+// La pastilla de fluidez (fps de la vista previa) es lo primero en plegarse: es informativa y robaba ancho a las pestañas (ux-editor).
+const ORDEN = ['fluidez', 'l-epoca', 'l-fps', 'l-zona', 'l-formato', 'b-demo', 'b-trabajos', 'b-idioma', 'b-tema', 'b-borrador', 'b-png', 'b-abrir', 'b-guardar', 'b-nuevo'];
 
 export function iniciarBarraMas(): void {
   const barra = document.querySelector<HTMLElement>('.barra');
@@ -103,7 +104,7 @@ export function iniciarBarraMas(): void {
     if (![...sitios.keys()].some((el) => el.parentElement === menu)) { boton.hidden = true; menu.hidden = true; }
     // Orden del menú: el de la barra (Nuevo, Abrir, Guardar…), no el de plegado.
     const enMenu = [...sitios.keys()].filter((el) => el.parentElement === menu);
-    const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-idioma', 'b-tema', 'l-formato', 'l-zona', 'l-fps'];
+    const ordenBarra = ['b-nuevo', 'b-abrir', 'b-guardar', 'b-trabajos', 'b-demo', 'b-png', 'b-borrador', 'b-idioma', 'b-tema', 'l-formato', 'l-zona', 'l-fps', 'l-epoca', 'fluidez'];
     enMenu.sort((a, b) => ordenBarra.indexOf(a.id) - ordenBarra.indexOf(b.id));
     if (enMenu.some((el, i) => menu.children[i] !== el)) enMenu.forEach((el) => menu.append(el));
   };

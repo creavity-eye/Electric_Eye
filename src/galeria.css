@@ -27,13 +27,14 @@
    por debajo de 1500 px las pestañas y el estado de Claude se compactan un paso más. */
 @media (max-width: 1500px) {
   body[data-vista="editor"] .vistas { gap: 0; padding: 1px; }
-  body[data-vista="editor"] .vistas button { padding: 3px 4px; font-size: 11px; letter-spacing: -.01em; }
+  body[data-vista="editor"] .vistas button { padding: 3px 5px; font-size: 12px; } /* ux-editor: 11 px y letra apretada no se leían; lo que no quepa va a «⋯ Más» */
   body[data-vista="editor"] .barra .estado-claude { padding: 1px 5px; font-size: 10px; }
   body[data-vista="editor"] .barra .fluidez { font-size: 10px; padding-left: 4px; padding-right: 4px; }
 }
 /* Con «Cosmódromos» (09-11) a 1280–1366 px «Exportar vídeo» volvía a salirse: un paso más de compactación. */
 @media (max-width: 1366px) {
-  body[data-vista="editor"] .vistas button { padding: 2px 2px; font-size: 10px; letter-spacing: -.03em; }
+  /* ux-editor (10-11): 10 px apretados no se leían; las pestañas se quedan en 12 px y la pastilla de fps pasa antes a «⋯ Más». */
+  body[data-vista="editor"] .vistas button { padding: 2px 4px; font-size: 12px; }
 }
 
 /* Fuera del editor, la barra solo muestra marca, pestañas, avance del render y tema. */
