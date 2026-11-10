@@ -765,6 +765,8 @@ export type OpcionesEstilo = {
   etalonajeFoto?: boolean;
   /** Lente de cine en el mapa (viñeta y grano según el estilo; src/lente-cine.ts). Por defecto, sí. */
   lenteCine?: boolean;
+  /** Lente 3D en GPU (bloom HDR y profundidad de campo) en los planos de detalle; por ahora a petición. */
+  lenteCine3d?: boolean;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
   ciudadHoraDorada?: boolean;
   /** Árboles 3D en parques y avenidas de la ciudad 3D (src/arboles3d.ts; por defecto, sí). */

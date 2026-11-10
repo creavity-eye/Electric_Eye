@@ -8,7 +8,7 @@ export type AcabadoMapa = {vineta: number; grano: number};
 const GRAFICOS = new Set(['atlas', 'minimal', 'calles', 'grabado', 'coberturas', 'videojuego', 'geopolitico', 'hipsometrico']);
 export const acabadoMapaDe = (estilo: string | undefined): AcabadoMapa =>
   !estilo || GRAFICOS.has(estilo) ? {vineta: 0.12, grano: 0} : estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica'
-    ? {vineta: 0.3, grano: 0.05} : {vineta: 0.22, grano: 0.04};
+    ? {vineta: 0.24, grano: 0.014} : {vineta: 0.18, grano: 0.012};
 
 let teselaGrano: HTMLCanvasElement | null = null;
 /** Tesela de grano 256² fija (semilla determinista): gris medio ± ruido de media cero, para fundir en «overlay». */
@@ -46,7 +46,7 @@ export const acabadoLenteMapa = (ctx: CanvasRenderingContext2D, w: number, h: nu
     const k = Math.max(1, Math.round(h / 1080)); // un grano ≈ 1 px a 1080p
     const ox = ((fotograma * 97) % 256), oy = ((fotograma * 61) % 256);
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = Math.min(1, a.grano * 6);
+    ctx.globalAlpha = Math.min(1, a.grano * 4);
     ctx.imageSmoothingEnabled = false;
     for (let y = -oy * k; y < h; y += 256 * k) for (let x = -ox * k; x < w; x += 256 * k) ctx.drawImage(t, x, y, 256 * k, 256 * k);
   }

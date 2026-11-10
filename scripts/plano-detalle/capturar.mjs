@@ -32,6 +32,7 @@ try {
   for (const c of casos) {
     const e = {id: 'det', nombre: 'Detalle', desde: 2, hasta: 9, fundido: 0, en: [35.0, 31.8], ...c.elemento};
     const p = {...base, ancho: ancho, alto: process.env.VERTICAL ? Math.round((ancho * 16) / 9) : Math.round((ancho * 9) / 16), elementos: [...base.elementos, e]};
+    await pag.evaluate((x) => { window.eeLenteSin = x; }, c.sin ?? []);
     const t0 = Date.now();
     const url = await pag.evaluate(([p, a, t]) => window.eeFoto(p, a, t), [p, ancho, c.t]);
     const f = `${salida}-${i++}.png`;

@@ -35,15 +35,15 @@ export type PerfilLente = {
 /** Perfiles por tipo de plano (directives/estilo-cine-realista.md). */
 export const PERFILES_LENTE: Record<'tierra' | 'detalle' | 'orbita' | 'termico' | 'estudio', PerfilLente> = {
   // Exterior con sol bajo: combates, bases, ciudades. AO marcada, bloom solo en llamas y sol, grano visible pero fino.
-  tierra: {ao: 1, bloom: 0.55, bloomRadio: 0.5, bloomUmbral: 1.0, apertura: 0.6, dofMax: 0.006, grano: 0.035, vineta: 0.28, aberracion: 0.9, dosTemperaturas: 0.55},
+  tierra: {ao: 0, bloom: 0.3, bloomRadio: 0.35, bloomUmbral: 2.2, apertura: 0.3, dofMax: 0.003, grano: 0.01, vineta: 0.22, aberracion: 0.9, dosTemperaturas: 0.55},
   // Plano de detalle de la pieza (85–100 mm, f/2): fondo desenfocado, sujeto nítido.
-  detalle: {ao: 1, bloom: 0.5, bloomRadio: 0.45, bloomUmbral: 1.0, apertura: 1.4, dofMax: 0.011, grano: 0.03, vineta: 0.3, aberracion: 0.8, dosTemperaturas: 0.5},
+  detalle: {ao: 0, bloom: 0.3, bloomRadio: 0.35, bloomUmbral: 2.2, apertura: 0.5, dofMax: 0.004, grano: 0.01, vineta: 0.22, aberracion: 0.8, dosTemperaturas: 0.5},
   // Órbita: sol duro, nada de AO (no hay suelo), bloom del sol y de la atmósfera, viñeta mínima.
-  orbita: {ao: 0, bloom: 0.7, bloomRadio: 0.6, bloomUmbral: 1.1, apertura: 0, dofMax: 0, grano: 0.025, vineta: 0.18, aberracion: 0.6, dosTemperaturas: 0.25},
+  orbita: {ao: 0, bloom: 0.45, bloomRadio: 0.5, bloomUmbral: 1.8, apertura: 0, dofMax: 0, grano: 0.008, vineta: 0.18, aberracion: 0.6, dosTemperaturas: 0.25},
   // Cámara térmica: sensor, sin etalonaje ni bokeh; el grano del sensor lo pinta su HUD.
   termico: {ao: 0, bloom: 0.25, bloomRadio: 0.3, bloomUmbral: 1.2, apertura: 0, dofMax: 0, grano: 0, vineta: 0.12, aberracion: 0, dosTemperaturas: 0},
   // Estudio de rayos X / holograma: registro infografía (regla 15), sin grano ni viraje de color.
-  estudio: {ao: 0.6, bloom: 0.45, bloomRadio: 0.4, bloomUmbral: 0.9, apertura: 0, dofMax: 0, grano: 0, vineta: 0.15, aberracion: 0, dosTemperaturas: 0},
+  estudio: {ao: 0, bloom: 0.45, bloomRadio: 0.4, bloomUmbral: 0.9, apertura: 0, dofMax: 0, grano: 0, vineta: 0.15, aberracion: 0, dosTemperaturas: 0},
 };
 
 /** Acabado de película: etalonaje en dos temperaturas, aberración, viñeta y grano (sobre la imagen ya en sRGB). */
@@ -131,7 +131,10 @@ export const crearLenteCine = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
   composer.addPass(bloom);
   composer.addPass(bokeh);
   composer.addPass(salida);
+  // El acabado de película en GPU queda montado pero apagado: en la revisión (docs/img/salto-visual/) apagaba el halo del
+  // sol y agrisaba el cielo. El grano y la viñeta los pone el acabado 2D común (src/lente-mapa.ts) sobre el cuadro final.
   composer.addPass(acabado);
+  acabado.enabled = false;
   let actual = perfil;
   let foco = 10;
   const fijarPerfil = (p: PerfilLente) => {
@@ -161,6 +164,11 @@ export const crearLenteCine = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
       u.aperture.value = actual.apertura * 0.0006 / Math.max(0.05, foco / 10);
       u.maxblur.value = actual.dofMax;
     }
+    // Diagnóstico: window.eeLenteSin = ['gtao', 'bloom', 'bokeh', 'acabado'] apaga pasos sueltos (comparación por efecto).
+    const sin = (globalThis as unknown as {eeLenteSin?: string[]}).eeLenteSin ?? [];
+    if (sin.includes('gtao')) gtao.enabled = false;
+    if (sin.includes('bloom')) bloom.enabled = false;
+    if (sin.includes('bokeh')) bokeh.enabled = false;
     acabado.uniforms.uRes.value.set(t2.x, t2.y);
     acabado.uniforms.uSemilla.value = Math.round(t * 600) % 9973 / 97.0;
     composer.render();

@@ -14,6 +14,7 @@
 // render dan el mismo fotograma (todo es función del tiempo del proyecto, sin azar).
 import * as THREE from 'three';
 import {crearLenteCine, type LenteCine, PERFILES_LENTE} from './lente-cine';
+import {acabadoLenteMapa} from './lente-mapa';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {toCreasedNormals} from './fusion3d';
 import {crearPiezaDetalle} from './modelos3d';
@@ -1759,7 +1760,10 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
   // Lente de cine (src/lente-cine.ts): AO, bloom físico, DOF al sujeto, etalonaje, viñeta, aberración y grano. ?sinLente
   // (o window.eeSinLente) la apaga para la comparación antes/después (docs/img/salto-visual/).
-  if ((globalThis as unknown as {eeSinLente?: boolean}).eeSinLente || p.estilo === 'videojuego') r.render(s.escena, s.camara);
+  // La lente 3D (bloom HDR + DOF) va por opción mientras no se valide con GPU real: en SwiftShader cambiaba el encuadre y
+  // apagaba el halo del sol (revisión 10-11, docs/img/salto-visual/). Se activa con opciones.lenteCine3d o window.eeLenteCine3d.
+  const lente3d = p.opciones?.lenteCine3d === true || Boolean((globalThis as unknown as {eeLenteCine3d?: boolean}).eeLenteCine3d);
+  if ((globalThis as unknown as {eeSinLente?: boolean}).eeSinLente || p.estilo === 'videojuego' || !lente3d) r.render(s.escena, s.camara);
   else {
     const perfil = e.modo === 'ir' ? PERFILES_LENTE.termico : e.modo === 'rayosx' || e.modo === 'holograma' ? PERFILES_LENTE.estudio
       : s.aereo ? PERFILES_LENTE.tierra : PERFILES_LENTE.detalle;
@@ -1788,6 +1792,12 @@ export const pintarDetalle = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     }
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
+    // Lente de cine 2D sobre el plano 3D (viñeta y grano de película; nada en térmico ni en el registro infografía).
+    if (!(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente && p.estilo !== 'videojuego' && e.modo === 'heroe') {
+      ctx.globalAlpha = op;
+      acabadoLenteMapa(ctx, w, h, {vineta: 0.2, grano: 0.012}, Math.round(t * (p.fps ?? 30)));
+      ctx.globalAlpha = 1;
+    }
   }
   // Estilo videojuego (H fase 2): bloom de juego en el héroe (sol, cielo y reflejos) y en el holograma (parte encendida,
   // contorno y rótulo 3D), y un halo de sol más generoso. El resto de estilos, como estaban.
