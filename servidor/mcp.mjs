@@ -21,6 +21,7 @@ import {plantillaReel} from './plantilla-reel.mjs';
 import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
 import {destinoGC, elegirRumbo} from './rumbo-lanzamiento.mjs';
 import {FASES_MISION, planMision, regresoPropulsorVisible} from './regreso-propulsor.mjs';
+import {ajustarSitio} from './sitio-tierra.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -800,6 +801,18 @@ const completarSinLectura = async (e, ctx) => {
       if (sitio && padReal) {
         sitio = {...sitio, real: padReal.pad.id, hipotetico: false};
         delete sitio.interior;
+      }
+      // Sitio hipotético: la plataforma (huella ~500 × 300 m) entera en tierra y a ≥ 300 m de la costa (máscara de agua
+      // real, servidor/sitio-tierra.mjs); si no cabe, al punto de tierra más cercano que cumple («sitio hipotético ajustado»).
+      if (sitio?.hipotetico && Array.isArray(origen)) {
+        const aj = ajustarSitio(origen);
+        if (aj.ajustado) {
+          const en = ctx.p?.opciones?.idioma === 'en';
+          ctx.notas?.push(en ? `Pad moved ${aj.movidoKm} km inland to [${aj.punto.join(', ')}] so it sits on solid ground ≥ 300 m from the coast: say «hypothetical site, adjusted» in the source line.`
+            : `Plataforma movida ${String(aj.movidoKm).replace('.', ',')} km tierra adentro, a [${aj.punto.join(', ')}], para que quede entera en tierra firme a ≥ 300 m de la costa: pon «sitio hipotético ajustado» en la fuente.`);
+          origen = aj.punto;
+          sitio = {...sitio, ajustado: true, movidoKm: aj.movidoKm};
+        }
       }
       const dest = sitio?.rumbo != null ? destinoGC(origen, sitio.rumbo, 150).map((x) => Math.round(x * 1e5) / 1e5)
         : destino ?? [origen[0] + 1, origen[1] - 0.12];
@@ -3183,6 +3196,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
       }
       // Sitio que no es una plataforma real: la fuente lo dice (los datos del vehículo son reales; el sitio, no).
+      if (e.modo === 'lanzamiento' && e.sitio?.ajustado && !/ajustad|adjusted/i.test(p.fuente ?? '')) {
+        fallos.push(`${n}: la plataforma hipotética se movió ${e.sitio.movidoKm} km para quedar en tierra firme: pon «sitio hipotético ajustado» en la línea de fuente.`);
+      }
       if (e.modo === 'lanzamiento' && e.sitio?.hipotetico && !/hipot[eé]tic|hypothetical/i.test(p.fuente ?? '')) {
         fallos.push(`${n}: sale de un sitio que no es una plataforma real de Starship: añade «sitio hipotético» a la línea de fuente (configurar_estilo({fuente})).`);
       }

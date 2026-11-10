@@ -898,8 +898,6 @@ const H_PILA = ALTO_SUPER_HEAVY + ALTO_STARSHIP;
 const R_COHETE = 4.5;
 /** Altura de la base del propulsor capturado (los palillos a 98 m lo toman bajo las aletas de rejilla). */
 const ALTO_CAPTURA = 37;
-/** Torre de lanzamiento de Starbase (Mechazilla) con el pararrayos: ~146 m (SpaceX, FAA PEA 2022). */
-const ALTO_TORRE_M = 146;
 
 const reloj2 = (T: number) => {
   const t = Math.round(Math.abs(T));
@@ -1397,13 +1395,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
     // Escalas: la plataforma, la nave y el propulsor, cada uno según los metros por píxel donde está.
     const mppPad = pxEn(v3.set(0, 0, 0));
-    // Plano de la captura (cámara de seguimiento sobre el propulsor que vuelve): la torre y el Super Heavy a la MISMA
-    // escala y grandes, la torre (~146 m con el pararrayos) en el 42 % del alto del cuadro, como el plano de la torre
-    // de la retransmisión del IFT-5 (13-10-2024). Entra poco a poco en el descenso (sin salto de tamaño).
-    const kCaptura = captura && PANTALLA.seguir && mppPad > 0
-      ? ((0.42 * RESOLUCION.value.y * mppPad) / ALTO_TORRE_M) * suave(T_CAPTURA - 40, T_CAPTURA - 12, T) : 0;
+    // Plano de la captura (cámara de seguimiento desde el corte de captura − 1,4 s, servidor/regreso-propulsor.mjs): la
+    // plataforma, la torre (~146 m) y el Super Heavy a escala REAL (factor 1) y la cámara cerca (zoom ~17,4), como el
+    // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
+    const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
     const fpPad = factor(mppPad);
-    const kfp = Math.max(k * fpPad, kCaptura);
+    const kfp = enCaptura ? 1 : k * fpPad;
     const mesa = (o.altoMesa ?? ALTO_MESA) * kfp;
     const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
     if (torre) torre.scale.setScalar(kfp);
@@ -1472,8 +1469,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)), kCaptura);
-      booster.scale.setScalar(Math.max(kB, 1e-6));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
+      const kBc = enCaptura ? kfp : kB;
+      booster.scale.setScalar(Math.max(kBc, 1e-6));
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
       const liftB = THREE.MathUtils.lerp(mesa + extra, catchZ, suave(290, T_CAPTURA - 6, TB));

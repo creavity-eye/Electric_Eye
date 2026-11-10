@@ -50,6 +50,8 @@ const pasos = [
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
   ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],
+  // Plataformas en tierra firme con margen a la costa (queja de la captura sobre el mar, 10-11).
+  ['Sitios de lanzamiento en tierra firme', 'node', ['scripts/prueba-sitios-tierra.mjs']],
   // Viaje al espacio (docs/ESPACIO.md): efemérides contra JPL Horizons ±2 %, escala medida en píxeles ±2 %, transición del
   // mapa al espacio sin fotogramas negros y rótulos/leyenda sin el otro idioma (ES y EN, 16:9 y 9:16). Necesita el build.
   ['Viaje al espacio: posiciones, escala, transición e idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-base.mjs', String(PUERTO_BASE + 15500)]],

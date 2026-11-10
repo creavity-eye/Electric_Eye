@@ -49,7 +49,7 @@ try {
   await llamar('escribir_plan', {plan: en
     ? 'Necoclí to the ISS (66 s): 1. Liftoff close-up. 2. Ascent following the ship. 3. Hot staging. 4. Ship climbs to orbit. 5. Rendezvous and docking at Harmony IDA-2.'
     : 'De Necoclí a la ISS (66 s): 1. Despegue en primer plano. 2. Ascenso con la nave. 3. Separación en caliente. 4. La nave sube a órbita. 5. Encuentro y acoplamiento en IDA-2 de Harmony.'});
-  await llamar('nuevo_proyecto', {nombre: 'Necoclí to the ISS', formato: '16:9', duracion: 66, idioma,
+  await llamar('nuevo_proyecto', {nombre: 'Necoclí to the ISS', formato: '16:9', duracion: 66, idioma, ...(process.env.ESTILO ? {estilo: process.env.ESTILO} : {}),
     fuente: en ? 'Typical profile: SpaceX (Starship test flights), NASA (ISS rendezvous and docking; HLS) and IDSS · hypothetical site'
       : 'Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético'});
   await llamar('anadir_elementos', {elementos: [
