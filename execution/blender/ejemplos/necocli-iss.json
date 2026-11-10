@@ -1,0 +1,129 @@
+{
+ "version": 1,
+ "nombre": "Carga de Necoclí a la ISS",
+ "idioma": "es",
+ "ancho": 1920,
+ "alto": 1080,
+ "fps": 30,
+ "duracion": 66,
+ "estilo": "hiperreal",
+ "opciones": {},
+ "fuente": "SpaceX (Starship: 121 m, 9 m, 33 Raptor); sitio hipotético",
+ "camara": [
+  {
+   "id": "torre",
+   "t": 0,
+   "centro": [
+    -76.79,
+    8.445
+   ],
+   "zoom": 17.9,
+   "rumbo": 75,
+   "inclinacion": 82,
+   "altura": 70,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "plano_medio"
+  },
+  {
+   "id": "despegue",
+   "t": 6,
+   "centro": [
+    -76.79,
+    8.445
+   ],
+   "zoom": 18.4,
+   "rumbo": 55,
+   "inclinacion": 84,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "seguir": "starship",
+   "plano": "detalle"
+  },
+  {
+   "id": "region",
+   "t": 18,
+   "centro": [
+    -76.7,
+    8.3
+   ],
+   "zoom": 10.6,
+   "rumbo": 165,
+   "inclinacion": 72,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "plano_general"
+  },
+  {
+   "id": "captura",
+   "t": 26,
+   "centro": [
+    -76.79,
+    8.445
+   ],
+   "zoom": 17.8,
+   "rumbo": 105,
+   "inclinacion": 84,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "seguir": "propulsor",
+   "plano": "detalle"
+  },
+  {
+   "id": "alto",
+   "t": 36,
+   "centro": [
+    -76.6,
+    8.6
+   ],
+   "zoom": 9.2,
+   "rumbo": 30,
+   "inclinacion": 76,
+   "curva": "suave",
+   "vuelo": false,
+   "corte": true,
+   "plano": "orbita"
+  },
+  {
+   "id": "alto2",
+   "t": 66,
+   "centro": [
+    -76.2,
+    9.2
+   ],
+   "zoom": 8.6,
+   "rumbo": 40,
+   "inclinacion": 78,
+   "curva": "suave",
+   "vuelo": false,
+   "plano": "orbita"
+  }
+ ],
+ "elementos": [
+  {
+   "id": "l1",
+   "tipo": "lanzamiento",
+   "modelo": "starship",
+   "origen": [
+    -76.79,
+    8.445
+   ],
+   "regreso": "torre",
+   "desde": 0.5,
+   "orbita": {
+    "objetivo": "iss",
+    "carga": "Carga desde Necoclí",
+    "duracion": 30
+   }
+  },
+  {
+   "id": "t1",
+   "tipo": "titulo",
+   "texto": "DE NECOCLÍ A LA ISS",
+   "desde": 0.3
+  }
+ ]
+}
