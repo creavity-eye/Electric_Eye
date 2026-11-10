@@ -1,0 +1,66 @@
+# Estilo de cine realista (objetivos medibles)
+**Fuentes.** `referencias/videos/videoplayback/ficha.md` (Starbase, un solo plano de 380 s, cielo cubierto) y
+`referencias/videos/us-space-force/ficha.md` (AiTelly, 84 cortes, hora dorada, órbita, infografía). Números de `medidas.json`
+de cada carpeta, sacados con `python3 execution/medir_estilo_video.py <slug> --tramos <json>` (también mide imágenes sueltas con `--imagenes`).
+**Para quién.** Electric Eye (mapas, espacio, catálogo 3D, reels) y el pipeline de Blender (rama `blender-cine`): cada fila es una especificación.
+
+## Métricas (definición única, la misma para referente, render web y Blender)
+- `lum`: luminancia Rec.709 media, 0–1. `contraste`: p95−p5 de luminancia. `R/B`: media R / media B (≈ temperatura; >1 cálido).
+- `sat`: saturación HSV media. `sombra`: fracción de píxeles con lum < 0,15. `nitidez c/b`: varianza del laplaciano en el centro / en las franjas superior e inferior (>1,3 = fondo desenfocado).
+- Ritmo: tiempos de corte por diferencia de fotogramas (`cortes-tiempos.json`).
+
+## Perfiles de luz objetivo (rango = p25–p75 del referente)
+| Perfil | lum | contraste | R/B | sat | sombra | Uso |
+|---|---|---|---|---|---|---|
+| Hora dorada / ocaso (tierra) | 0,30–0,45 | 0,45–0,70 | **1,25–1,60** (luces hasta 1,9) | 0,30–0,48 | 0,08–0,18 | combates, bases, guerras, vidas en exterior |
+| Día de desierto | 0,50–0,62 | 0,64–0,70 | 1,10–1,40 | 0,18–0,35 | 0,02–0,07 | tanques, ataques diurnos |
+| Cubierto neutro (fábrica, montaje) | 0,46–0,60 | 0,50–0,66 | 0,99–1,05 | 0,06–0,10 | 0,02–0,10 | historias de objetos, ingeniería |
+| Mar de día | 0,26–0,57 | 0,38–0,63 | 0,71–0,99 | 0,14–0,29 | 0,04–0,30 | buques, puertos |
+| Órbita (Tierra + sol duro) | 0,12–0,22 | 0,46–0,71 | 0,68–1,20 | 0,32–0,42 | 0,50–0,80 | espacio |
+| Infografía (estudio/plano azul) | 0,32–0,51 | 0,15–0,46 | **< 0,40** | > 0,65 | ≈ 0 | explicaciones; debe distinguirse del registro real |
+
+Situación medida hoy (comparaciones `referencias/videos/*/comparacion-*.jpg`): mapa hiperreal lum 0,21–0,23, **contraste 0,14–0,17**,
+R/B 0,73–0,78 → plano, oscuro y frío frente a 0,45–0,73 y R/B 1,16 del referente. Tanque 3D: R/B 0,93 vs 1,46. Órbita: ya en rango
+(lum 0,09, contraste 0,39, sombra 0,79) salvo saturación 0,31 vs 0,53.
+
+## Reglas
+| # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |
+|---|---|---|---|---|
+| 1 | **Sol físico bajo**: por defecto elevación 8–25° (hora dorada) según lugar/fecha/hora; sombras proyectadas ≥ 2× la altura del objeto; R/B y contraste dentro del perfil | `src/sol-ciudad.ts` (hoy fijo 218°/38°: pasar a efemérides), `src/espacio/efemerides.ts`, `src/plano-detalle.ts`, `src/ciudad-edificios3d.ts`; Blender: sol + cielo Nishita con elevación de la escena | nueva `prueba-perfil-luz.mjs` (usa `medir_estilo_video.py --imagenes` sobre fotogramas) + `prueba-hiperreal-luz.mjs` (dirección de sombra vs azimut) | combates, guerras, ataques, vidas |
+| 2 | **Etalonaje en dos temperaturas**: luces cálidas (R/B ≥ 1,3) y sombras frías (R/B ≤ 0,9) en el mismo cuadro | `src/plano-detalle.ts` (postproceso), `src/estilos.ts` (capa de color del mapa); Blender: curva/LUT en el compositor | `prueba-perfil-luz.mjs`: R/B en p90 vs p10 de luminancia | todos |
+| 3 | **Contraste mínimo 0,40** en todo fotograma real (el mapa hiperreal da 0,14) | `src/estilos.ts`, `servidor/hiperreal-teselas.mjs` (curva de teselas), `src/exportar.ts` | `prueba-hiperreal.mjs` + detector de zonas planas (regla 2026-11-10) | todos |
+| 4 | **Profundidad de campo**: generales nítidos; detalles y retratos con nitidez c/b ≥ 1,5; primer plano desenfocado en planos a ras de suelo | `src/proyecto.ts` (`rack_focus`, tilt-shift), `src/plano-detalle.ts`; Blender: cámara f/1,8–2,8, 50–100 mm en detalle | `prueba-planos-cine.mjs`: nitidez c/b por tipo de toma | objetos, vidas, combates |
+| 5 | **Escala humana en cuadro**: todo plano general/medio de base, fábrica o ciudad lleva ≥ 1 persona o vehículo de tamaño real (1,75 m) | `src/multitud.ts`, `src/personaje.ts`, `src/kit-vehiculos.ts`, `src/catalogo3d.ts` | nueva comprobación en `prueba-planos-cine.mjs`: escena con figura humana visible > 6 px de alto | combates, objetos, vidas |
+| 6 | **Materiales PBR con suciedad**: metal con churretes y manchas, hormigón con juntas y neumáticos, pintura con desgaste en cantos; varianza local > umbral en ≥ 90 % de la superficie | `acabadoPBR` en `src/plano-detalle.ts`, `src/modelos3d.ts`, `src/catalogo3d.ts`; Blender: AO + mapas de suciedad por curvatura | `prueba-miniaturas-objetos` + varianza local (detector de zonas planas) | objetos, combates |
+| 7 | **Sombra de contacto** bajo todo objeto apoyado o flotando cerca del suelo | `src/plano-detalle.ts`, `src/ciudad-edificios3d.ts`; Blender: AO/contact shadows | fotograma con y sin sombras: diferencia > 3 % en la caja del objeto | todos |
+| 8 | **Perspectiva aérea**: contraste a 5 km ≤ 60 % del de primer plano; niebla tintada al cielo | `src/estilos.ts` (fog), `src/espacio/atmosfera.ts`; Blender: volumen de mundo | nueva `prueba-niebla-distancia.mjs` | guerras, mapas |
+| 9 | **Callout con línea guía en codo**: texto condensado ~3,5 % del alto, línea 1–2 px horizontal + diagonal hasta un punto sobre la pieza, entra trazándose en 0,3–0,5 s, no tapa la pieza | `src/reel.ts` (`rotulosFotograma`), `src/plano-detalle.ts`, `src/capas.ts` | `prueba-rotulos-estilos.mjs` + `prueba-textos-legibles.mjs` (solape = 0, punto dentro de la caja de la pieza) | todos |
+| 10 | **Títulos de paso**: «PASO N / STEP N» + subtítulo, condensada negrita 7 % / 3,5 % del alto, 3–4 s, centrados arriba; numeración seguida | `src/reel.ts` (`LETRA_REEL.interTitulo`), `src/textos-video.ts`, `src/i18n.ts` | `prueba-subtitulos.mjs`, `prueba-idioma.mjs` (ES/EN sin mezclar), comprobación de secuencia 1..N | combates, ataques, hackeos |
+| 11 | **Ritmo**: mediana de plano 3–5 s en acción y 6–15 s en explicación; ≥ 1 cambio visual (corte, rótulo o pieza nueva) cada 6 s; un plano continuo solo si la cámara se mueve y entra un rótulo cada ≤ 17 s | `servidor/direccion.mjs`, `servidor/guia-de-direccion.md`, `src/proyecto.ts` (tomas) | `prueba-director.mjs`, `scripts/juez-reel.mjs` (duración media/mediana de toma) | todos |
+| 12 | **Cifras con doble unidad** y fuente: «10 km/s · 22 000 mph», «6,0 m · 20 ft»; la cifra se escribe mientras ocurre | `src/reel.ts`, `servidor/lectura.mjs`, `servidor/legibilidad.mjs` | `prueba-datos.mjs` (dato_con_fuente) + revisor de cifras | combates, objetos, espacio |
+| 13 | **Rayos X / sección** para enseñar el interior (silos, motores, depósitos), con aviso «diseño supuesto» si no hay fuente | `RAYOSX_JUEGO` en `src/plano-detalle.ts`, `src/objetos-tecnicos.ts` | `prueba-videojuego.mjs` + texto de incertidumbre presente | objetos, combates, hackeos |
+| 14 | **Montaje pieza a pieza** en plano continuo (las piezas entran volando con rótulo) | `src/objetos-tecnicos.ts`, `src/mision-starship.ts`, `src/catalogo3d.ts` | `prueba-planos-cine.mjs` (pieza nueva + rótulo cada ≤ 17 s) | historias de objetos |
+| 15 | **Registros separados**: la infografía (R/B < 0,4, sat > 0,65) nunca se mezcla en el mismo plano con el registro real | `src/tematicas.ts`, `src/estilos.ts` | `prueba-perfil-luz.mjs` (un perfil por toma) | hackeos, explicaciones |
+| 16 | **Transiciones continuas**: suelo↔órbita sin corte, *whip pan* con desenfoque de movimiento ≤ 0,3 s, *match cut* entre registros | `src/espacio/escena.ts`, `src/vista-espacial.ts`, `src/planos-zoom.ts`; Blender: motion blur 180° | `prueba-planos-zoom.mjs`, `prueba-espacio-atmosfera.mjs` | espacio, guerras |
+| 17 | **Explosiones y humo con luz**: bola de fuego que ilumina el entorno (R/B > 1,5 en el destello), humo negro volumétrico que tapa el sol | `src/efectos-ataque.ts`, `src/efectos-combate.ts`; Blender: Mantaflow / volumen | captura antes/después: subida de lum local > 0,2 | combates, ataques |
+| 18 | **HUD y retícula** solo como capa sobre imagen real o en registro infografía; corchetes que etiquetan blancos | `src/videojuego.ts`, `src/capa-ataques.ts` | `prueba-videojuego.mjs` | ataques, hackeos |
+
+## Especificación para Blender (`blender-cine`)
+Cámara: 24 mm generales a ras de suelo (0,2–1,7 m), 35–50 mm órbita, 85–100 mm detalle f/2; motion blur 180°. Luz: sol + cielo físico
+según lugar/fecha (perfil de la tabla), AO activado, volumen de mundo para perspectiva aérea. Materiales: PBR con mapas de suciedad
+por curvatura y oclusión. Etalonaje: comprobar cada render con `medir_estilo_video.py --imagenes` contra el perfil antes de entregar.
+
+## Tabla priorizada
+| Tarea | % del uso semanal estimado | Valor |
+|---|---|---|
+| `prueba-perfil-luz.mjs` sobre `medir_estilo_video.py` (perfiles de la tabla como umbrales) | 2 % | • convierte el estilo en puerta automática • sirve igual para web y Blender |
+| Contraste mínimo 0,40 y curva cálida en el mapa hiperreal (reglas 2–3) | 3 % | • corrige el «plano y oscuro» medido (0,14) • efecto inmediato en todos los reels |
+| Títulos de paso ES/EN (regla 10) | 3 % | • estructura clara en combates y hackeos • probado en dos idiomas |
+| Callouts con línea en codo (regla 9) | 4 % | • explica piezas sin tapar • reutilizable en mapa, 3D y espacio |
+| Cifras con doble unidad y fuente (regla 12) | 4 % | • fidelidad verificable • lectura internacional |
+| Ritmo medido en el juez de reels (regla 11) | 5 % | • evita planos muertos • mediana 3–5 s como el referente |
+| Sol físico por lugar/fecha y sombras largas (reglas 1, 7) | 8 % | • realismo de luz • sombras coherentes con el azimut |
+| Profundidad de campo y primer plano desenfocado (regla 4) | 8 % | • sensación de cámara real • jerarquía visual |
+| Escala humana en cuadro (regla 5) | 10 % | • tamaño comprensible • vida en bases, fábricas, ciudades |
+| Suciedad PBR en el catálogo 3D (regla 6) | 15 % | • acaba con piezas planas • miniaturas mejores |
+| Perfiles completos en Blender (luz, volumen, etalonaje) | 20 % | • calidad de referente en historias de objetos y combates |
