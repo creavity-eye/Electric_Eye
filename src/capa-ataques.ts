@@ -23,7 +23,8 @@ import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
-import {EXAGERACION_LANZAMIENTO, misionStarship, rumboLanzamiento} from './mision-starship';
+import {EXAGERACION_LANZAMIENTO, type FaseOpcion, misionStarship, planMision, rumboLanzamiento} from './mision-starship';
+import {inicioEspacio, PRELUDIO_ESPACIO} from './orbita-acople';
 import {crearPieza, modeloPara} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
 import {ESCALA_PIEZAS} from './escala-estado';
@@ -319,6 +320,8 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
       const cohete = e.vehiculo && e.vehiculo !== 'starship' ? COHETES_CON_FORMA.find((c) => c.clave === e.vehiculo) : undefined;
       efectos.push(misionStarship({en: O, escala: ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * tam : 1, inicio, rumbo, fases: e.fases, regreso: e.regreso,
         telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p),
+        // Con llegada a órbita, la nave del mapa cede a la de la vista espacial al empezar la subida (una sola nave en cuadro).
+        ...((e as {orbita?: unknown}).orbita ? {naveHasta: inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita) - PRELUDIO_ESPACIO} : {}),
         ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA} : {})}));
       break;
     }

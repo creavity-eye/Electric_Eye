@@ -40,7 +40,10 @@ try {
   await pag.goto(`http://127.0.0.1:${WEB}/index.html?puente=${PUENTE}`, {waitUntil: 'load', timeout: 300000});
   await pag.click('[data-vista="editor"]', {timeout: 600000});
   for (let i = 0; ; i++) {
-    try { await cliente.callTool({name: 'ver_estado', arguments: {}}); break; } catch (e) { if (i > 300) throw e; await pag.waitForTimeout(2000); }
+    const r = await cliente.callTool({name: 'ver_estado', arguments: {}}).catch(() => null);
+    if (r && !r.isError) break;
+    if (i > 300) throw new Error('el editor no abre');
+    await pag.waitForTimeout(2000);
   }
   const PAD = [-76.79, 8.445];
   await llamar('escribir_plan', {plan: en
@@ -64,7 +67,7 @@ try {
   const cam = await pag.evaluate(() => window.mm.p.camara.map((k) => `${k.t}${k.corte ? '|' : ''}:${k.seguir ?? `${k.zoom}`}`).join(' '));
   console.log('cámara:', cam);
   const grupos = (process.env.GRUPOS ?? 'regreso,subida,tierra').split(',');
-  if (grupos.includes('regreso')) guardar(await llamar('hoja_de_contactos', {tiempos: [12, 18, 20, 23, 27.5, 29, 30.5, 32, 33.4]}), `${nombre}-regreso-${idioma}.jpg`);
+  if (grupos.includes('regreso')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.REGRESO ?? '12,18,20,23,27.5,29,30.5,32,33.4').split(',').map(Number)}), `${nombre}-regreso-${idioma}.jpg`);
   if (grupos.includes('subida')) guardar(await llamar('hoja_de_contactos', {tiempos: (process.env.SUBIDA ?? '33.6,34.2,34.8,35.2,35.5,35.8,36.2,36.8,38').split(',').map(Number)}), `${nombre}-subida-${idioma}.jpg`);
   if (grupos.includes('tierra')) guardar(await llamar('vista_previa', {tiempos: [44, 61], maxAncho: 1280}), `${nombre}-tierra-${idioma}.jpg`);
 } catch (e) {

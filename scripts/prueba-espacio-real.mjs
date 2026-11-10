@@ -25,6 +25,9 @@ if (!/altIni \+ \(alt - altIni\)/.test(ve)) mal('la altitud de la vista no sube 
 if (!/rumboMapaEn\(p, sp\)/.test(ve)) mal('la subida no arranca con el rumbo de la cámara del mapa');
 if (!/if \(pre >= 1\) pintarHud/.test(ve)) mal('los rótulos de fase salen durante la subida');
 
+if (!/naveHasta: inicioEspacio/.test(leer('src/capa-ataques.ts')) || !/o\.naveHasta != null && s >= o\.naveHasta/.test(leer('src/mision-starship.ts'))) mal('en la subida se ven dos naves (la del mapa no cede a la 3D)');
+if (!/if \(alfa < 1\)[\s\S]{0,400}ctx\.globalAlpha = 1;/.test(ve)) mal('la nave 3D se funde con el mapa en la subida (debe ir entera)');
+if (!/fijarPenacho/.test(ve)) mal('la nave 3D sube sin penacho antes del SECO');
 // B) Tesela de detalle.
 const tr = leer('src/espacio/tierra-real.ts');
 const nivel = Number(tr.match(/NIVEL_DETALLE = (\d+)/)?.[1]);
@@ -37,6 +40,7 @@ for (const capa of ['BlueMarble_NextGeneration', 'VIIRS_SNPP_CorrectedReflectanc
   if (!tr.includes(`'${capa}'`)) mal(`falta la capa ${capa}`);
 }
 for (const uso of ['nubesEn(vUv + desp)', 'nubesEn(vUv)', 'texture2D(detMapa']) if (!tr.includes(uso)) mal(`el sombreador no usa el detalle en «${uso}»`);
+if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón con el Sol a 30°');
 if (!/fijarDetalle\(detallesListos/.test(ve)) mal('la vista espacial no pone la tesela de detalle');
 if (!/precargarDetalles\(p\)\]\)/.test(ve)) mal('la exportación no espera a la tesela de detalle');
 // Cobertura: misma cuenta que teselasDetalle (sin navegador).

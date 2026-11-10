@@ -105,7 +105,15 @@ const FRAG = /* glsl */ `
     sup += vec3(1.0, 0.70, 0.35) * ax.b * ax.b * (1.0 - dia) * (1.0 - 0.7 * nubes) * 0.02;
     vec3 trans;
     vec3 aire = GetSkyRadianceToPoint(cam, P, 0.0, sol, trans);
-    gl_FragColor = vec4(tonoAtm(sup * trans + aire), 1.0);
+    // Balance de blancos automático (como la cámara de la ISS): con el Sol a 30° la luz que llega al suelo cruza ~2 masas
+    // de aire y pierde azul; sin compensarla las nubes salían salmón (141, 124, 123 en vez de casi blancas). Se divide
+    // por el color de la luz (Sol + cielo) del punto bajo la cámara, normalizado a su luminancia.
+    vec3 bajo = normalize(cam) * (ATMOSPHERE.bottom_radius + 0.02);
+    vec3 cieloB;
+    vec3 luzB = GetSunAndSkyIrradiance(bajo, normalize(cam), sol, cieloB) + cieloB;
+    float lumB = max(dot(luzB, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+    vec3 wb = mix(vec3(1.0), lumB / max(luzB, vec3(1e-6)), 0.9);
+    gl_FragColor = vec4(tonoAtm((sup * trans + aire) * wb), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `

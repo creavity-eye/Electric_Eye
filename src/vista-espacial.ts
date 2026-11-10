@@ -179,6 +179,33 @@ const naveX = () => {
   s.position.x = -caja.min.z;
   n.add(s);
   n.userData.largo = caja.max.z - caja.min.z;
+  // Penacho de vacío de los 3 Raptor Vacuum (encendidos hasta el SECO): en el vacío el chorro se abre mucho y es tenue,
+  // con un núcleo blanco azulado a la salida de cada tobera y un cono ancho anaranjado que se desvanece (retransmisiones
+  // de SpaceX del IFT-5/6, cámara de popa de la nave). Popa en x = 0; el chorro va hacia −X. Intensidad: userData.fijar.
+  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: {k: {value: 0}, nucleo: {value: new THREE.Color('#DCE8FF')}, borde: {value: new THREE.Color('#FFB46A')}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float k; uniform vec3 nucleo; uniform vec3 borde; varying vec2 vUv;
+      void main(){ float a = pow(vUv.y, 2.2); vec3 c = mix(borde, nucleo, pow(vUv.y, 6.0));
+        gl_FragColor = vec4(c * a * k, 1.0); }`});
+  const pen = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const ang = (i / 3) * Math.PI * 2 + Math.PI / 6;
+    const ancho = new THREE.Mesh(new THREE.ConeGeometry(26, 140, 32, 1, true), mat);
+    ancho.rotation.z = -Math.PI / 2;
+    ancho.position.set(-70, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+    pen.add(ancho);
+    const fino = new THREE.Mesh(new THREE.ConeGeometry(3.2, 22, 20, 1, true), mat);
+    fino.rotation.z = -Math.PI / 2;
+    fino.position.set(-11, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+    pen.add(fino);
+  }
+  pen.visible = false;
+  n.add(pen);
+  n.userData.fijarPenacho = (k: number) => {
+    mat.uniforms.k.value = k * 0.55;
+    pen.visible = k > 0.01;
+  };
   return n;
 };
 
@@ -242,7 +269,7 @@ const azar = (i: number) => {
 
 const montar = () => {
   lienzoGL = document.createElement('canvas');
-  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: false});
+  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: true});
   R.setPixelRatio(1);
   R.autoClear = false;
   R.outputColorSpace = THREE.SRGBColorSpace;
@@ -464,6 +491,8 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // En la inserción la nave va sola en el centro del plano.
   if (fase === 'insercion') nave.position.set(proa ? STARSHIP_M.largo : 0, 0, 0);
   objetivo!.visible = fase !== 'insercion';
+  // Motores encendidos durante la subida; se apagan en el SECO (fin de la subida).
+  (nave.userData.fijarPenacho as ((k: number) => void) | undefined)?.(pre < 1 ? 1 - suave01((pre - 0.8) / 0.2) : 0);
   const aspecto = w / h;
   const c = camaraEn(u, fase === 'insercion' ? 0 : dVis, radial, aspecto, obj.largo);
   if (pre < 1) {
@@ -523,11 +552,23 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   R!.setClearColor('#000000', 1);
   R!.clear();
   R!.render(escenaK, camK);
-  R!.clearDepth();
-  R!.render(escenaM, camM);
   ctx.save();
-  ctx.globalAlpha = alfa;
-  ctx.drawImage(lienzoGL, 0, 0, w, h);
+  if (alfa < 1) {
+    // Fundido de la subida: solo la Tierra se funde con el mapa; la nave 3D va entera (la del mapa ya no se pinta,
+    // OpcionesMision.naveHasta): nunca dos naves a la vez.
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+    R!.setClearColor('#000000', 0);
+    R!.clear();
+    R!.render(escenaM, camM);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+  } else {
+    R!.clearDepth();
+    R!.render(escenaM, camM);
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+  }
   destello(ctx, w, h);
   if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,

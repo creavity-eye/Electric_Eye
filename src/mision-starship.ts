@@ -866,6 +866,9 @@ export type OpcionesMision = {
   rumbo?: number;
   /** Fases que se cuentan (todas por defecto) y, si se quiere, el segundo de vídeo de cada una. */
   fases?: FaseOpcion[] | null;
+  /** Segundo de vídeo (desde el encendido) en que la vista espacial toma la nave (subida al espacio, src/vista-espacial.ts):
+   *  desde ahí la nave del mapa no se pinta, para que nunca se vean dos naves a la vez. */
+  naveHasta?: number;
   /** Final del propulsor: capturado por la torre (por defecto) o amerizaje con explosión. */
   regreso?: 'torre' | 'amerizaje';
   /** Telemetría (velocidad, altitud, reloj de misión) junto a los vehículos. */
@@ -1423,7 +1426,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     rumboH.normalize();
 
     // ── Pila / nave ──
-    const naveViva = T < finNave && !(act.has('amerizaje') && s > reloj.video(T_AMERIZAJE) + 1.35);
+    const naveViva = T < finNave && !(act.has('amerizaje') && s > reloj.video(T_AMERIZAJE) + 1.35) && !(o.naveHasta != null && s >= o.naveHasta);
     nave.visible = naveViva;
     nave.scale.setScalar(kN);
     const enMision = (T > 0 ? 1 : 0);
