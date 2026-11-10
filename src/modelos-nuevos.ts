@@ -765,7 +765,59 @@ export const torreLanzamiento = () => {
   // ennegrecido), caminos de servicio de asfalto y vallado perimetral de malla.
   const asfalto = K.std('#4B4C4E', 0.95);
   const fondo = K.std('#2E2C2A', 0.85, 0.3);
-  K.caja(g, K.std('#A9A398', 0.95), 150, 150, 0.3, 0, 0, 0.0);
+  // Hormigón con textura (queja del 10-11: «losa gris flotante»): paños de 5 m con tono propio, manchas de agua y
+  // aceite, marcas de rodadas de las grúas y polvo de arena en los bordes; y un delantal de grava y tierra compactada
+  // de ~40 m que se funde con el suelo (sin borde recortado), como la explanada de Starbase vista desde el aire.
+  const azar = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const texHormigon = lienzo('hormigon-plataforma', 1024, 1024, (c, w, h) => {
+    c.fillStyle = '#ACA699';
+    c.fillRect(0, 0, w, h);
+    const paso = w / 30;
+    for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) {
+      const v = 160 + Math.round((azar(i * 31 + j) - 0.5) * 22);
+      c.fillStyle = `rgb(${v + 6},${v + 2},${v - 8})`;
+      c.fillRect(i * paso + 1, j * paso + 1, paso - 2, paso - 2);
+    }
+    for (let k = 0; k < 90; k++) {
+      const x = azar(k + 7) * w; const y = azar(k + 13) * h; const r = 8 + azar(k + 19) * 46;
+      const g2 = c.createRadialGradient(x, y, 0, x, y, r);
+      g2.addColorStop(0, `rgba(${azar(k) > 0.6 ? '70,64,56' : '120,112,98'},${0.12 + azar(k + 3) * 0.18})`);
+      g2.addColorStop(1, 'rgba(120,112,98,0)');
+      c.fillStyle = g2;
+      c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    c.strokeStyle = 'rgba(60,56,50,0.16)';
+    c.lineWidth = 6;
+    for (let k = 0; k < 7; k++) {
+      c.beginPath();
+      c.moveTo(azar(k + 41) * w, 0);
+      c.bezierCurveTo(azar(k + 43) * w, h * 0.35, azar(k + 47) * w, h * 0.65, azar(k + 53) * w, h);
+      c.stroke();
+    }
+    const borde = c.createRadialGradient(w / 2, h / 2, w * 0.38, w / 2, h / 2, w * 0.72);
+    borde.addColorStop(0, 'rgba(176,150,112,0)');
+    borde.addColorStop(1, 'rgba(176,150,112,0.45)');
+    c.fillStyle = borde;
+    c.fillRect(0, 0, w, h);
+  });
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, roughness: 0.95, metalness: 0});
+  K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
+  const texDelantal = lienzo('delantal-plataforma', 512, 512, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);
+    r.addColorStop(0, 'rgba(150,132,104,0.95)');
+    r.addColorStop(0.55, 'rgba(132,118,92,0.55)');
+    r.addColorStop(1, 'rgba(120,108,86,0)');
+    c.fillStyle = r;
+    c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 600; k++) {
+      c.fillStyle = `rgba(${azar(k) > 0.5 ? '96,88,72' : '180,164,136'},0.25)`;
+      const x = azar(k + 101) * w; const y = azar(k + 211) * h;
+      c.fillRect(x, y, 2, 2);
+    }
+  });
+  K.poner(g, new THREE.PlaneGeometry(230, 230), new THREE.MeshStandardMaterial({map: texDelantal, transparent: true,
+    depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), 0, 0, 0.02);
   K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
     Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));
   // Hollín: gris negro difuminado en gradiente radial desde la mesa y una lengua hacia la trinchera, sin bordes.

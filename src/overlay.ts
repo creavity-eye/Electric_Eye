@@ -6,7 +6,8 @@ import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
-import {esHiperreal, paletaDe} from './estilos';
+import {ESTILOS_FOTO, esHiperreal, paletaDe} from './estilos';
+import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe, fuenteDeCapasEn} from './tematicas';
@@ -171,7 +172,9 @@ const desplazarParadas = (paradas: Paradas, d: number): Paradas => {
  */
 export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean; foco?: number; apertura?: number;
   /** Número de fotograma (t·fps): semilla del grano del acabado hiperreal. Sin él, 0. */
-  fotograma?: number};
+  fotograma?: number;
+  /** Latitud del centro de la vista: el sol del etalonaje de cine de los estilos de foto (src/sol-mapa.ts). */
+  lat?: number};
 
 /** Desenfoque efectivo: el del estilo por la apertura del plano (un cambio de foco sin desenfoque en el estilo usa 0,6). */
 const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
@@ -457,6 +460,85 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
 };
 
 /**
+ * Etalonaje de cine de los estilos de foto (Hiperreal: textura EOX Sentinel-2), directives/estilo-cine-realista.md
+ * reglas 2–3. La foto de satélite sale plana, oscura y fría (medido el 10-11: contraste 0,14, lum 0,23, R/B 0,78; el
+ * referente 0,73 / 0,43 / 1,16). Es una capa cinematográfica POSTERIOR a la textura (la prueba de color frente a EOX,
+ * scripts/prueba-hiperreal-bachas.mjs, mide la textura base con `etalonajeFoto: false`). Una pasada por píxel con tres
+ * tablas de 256 (una por canal) calculadas de las estadísticas del propio cuadro (muestra de 192×108, determinista):
+ *  1. Balance de blancos hacia la luz del sol de la hora (R/B objetivo 1,02 + 0,30·calidez; sol bajo = más cálido).
+ *  2. Niveles: p1–p99,5 de luminancia → 0,06–0,97 con pie suave (ganancia ≤ 5), gamma para luminancia media ≈ 0,40 y hombro suave
+ *     arriba (nunca quema: techo 0,975).
+ *     Si aun así p95−p5 < 0,5, abre los tonos alrededor de 0,4 (×1,7 como mucho).
+ *  3. Dos temperaturas: luces más cálidas (R+, B−) y sombras frías (R−, B+), según la calidez del sol.
+ */
+let muestraFoto: HTMLCanvasElement | null = null;
+export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
+  const MW = 192, MH = 108;
+  muestraFoto ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
+  const mc = muestraFoto.getContext('2d', {willReadFrequently: true})!;
+  mc.imageSmoothingQuality = 'high';
+  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  const md = mc.getImageData(0, 0, MW, MH).data;
+  const n = MW * MH;
+  const lums = new Float32Array(n);
+  let sr = 0, sb = 0;
+  for (let i = 0; i < n; i++) {
+    const r = md[i * 4] / 255, g = md[i * 4 + 1] / 255, b = md[i * 4 + 2] / 255;
+    lums[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    sr += r; sb += b;
+  }
+  const orden = lums.slice().sort();
+  const lo = orden[Math.floor(n * 0.01)], hi = orden[Math.floor(n * 0.995)];
+  const k = sol.calidez;
+  // 1. Balance de blancos (ganancias acotadas: el mar sigue azul, solo deja de ser frío).
+  const rb0 = (sr + 1e-3) / (sb + 1e-3);
+  const q = Math.sqrt((1.02 + 0.3 * k) / rb0);
+  const gR = Math.min(1.15, Math.max(0.95, q)), gB = Math.min(1.05, Math.max(0.9, 1 / q));
+  // 2. Niveles, gamma y hombro.
+  const gan = Math.min(5, 0.91 / Math.max(0.05, hi - lo));
+  // Pie suave: lo más oscuro (mar abierto) baja a 0,06 en proporción, sin recortar a negro (salía negro y a manchas).
+  const nivel = (x: number) => (x < lo ? 0.06 * (x / Math.max(1e-3, lo)) : Math.min(1.2, (x - lo) * gan + 0.06));
+  let m = 0;
+  for (let i = 0; i < n; i += 3) m += nivel(lums[i]);
+  m /= Math.ceil(n / 3);
+  const gam = Math.min(1.3, Math.max(0.55, Math.log(0.4) / Math.log(Math.min(0.95, Math.max(0.05, m)))));
+  const hombro = (y: number) => (y < 0.8 ? y : 0.8 + 0.175 * (1 - Math.exp(-(y - 0.8) / 0.175)));
+  // Contraste mínimo (regla 3: p95−p5 ≥ 0,40): si la foto trae el grueso de los tonos apiñado (una costa con playa
+  // muy clara y el resto verde), se abre alrededor del gris medio hasta 0,5, con pie suave para no tapar el mar.
+  const base = (x: number) => nivel(x) ** gam;
+  const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
+  const abre = Math.min(1.7, Math.max(1, 0.5 / Math.max(0.05, c0)));
+  const pie = (y: number) => (y > 0.05 ? y : 0.05 * Math.exp((y - 0.05) / 0.05));
+  const tono = (x: number) => hombro(pie(0.4 + (base(x) - 0.4) * abre));
+  // Curva de tono sobre la LUMINANCIA (tabla de 1024): el color se escala con ella y no se estira canal a canal (eso
+  // saturaba los verdes hasta el neón y volvía verde el mar).
+  const TT = 1024;
+  const curva = new Float32Array(TT);
+  for (let i = 0; i < TT; i++) curva[i] = tono(i / (TT - 1));
+  // 3. Dos temperaturas (en fracción de la luminancia nueva) y saturación contenida.
+  const luz = [0.06 + 0.07 * k, 0.012 * k, -(0.06 + 0.07 * k)];
+  const sombra = [-0.05, -0.01, 0.08];
+  const SAT = 1;
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const fR = gR / 255, fB = gB / 255;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] * fR, g = d[i + 1] / 255, b = d[i + 2] * fB;
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
+    const kk = L > 1e-4 ? L2 / L : 0;
+    const wl = L2 > 0.45 ? Math.min(1, (L2 - 0.45) / 0.45) ** 1.5 : 0;
+    const ws = L2 < 0.35 ? ((0.35 - L2) / 0.35) ** 1.5 : 0;
+    const t = 255 * L2;
+    const R = (t + (r * kk * 255 - t) * SAT) + t * (luz[0] * wl + sombra[0] * ws);
+    const G = (t + (g * kk * 255 - t) * SAT) + t * (luz[1] * wl + sombra[1] * ws);
+    const B = (t + (b * kk * 255 - t) * SAT) + t * (luz[2] * wl + sombra[2] * ws);
+    d[i] = R > 248 ? 248 : R; d[i + 1] = G > 248 ? 248 : G; d[i + 2] = B > 248 ? 248 : B;
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+/**
  * Dibuja el mapa con la óptica del proyecto: etalonaje (saturación y contraste más bajos,
  * negros levantados en tono cálido) y desenfoque de profundidad arriba y, más suave, abajo.
  * La vista previa usa la misma profundidad de campo (pintarDesenfoquePrevia) y el etalonaje en CSS (aplicarOpticaPrevia).
@@ -478,6 +560,7 @@ export const componerMapa = (
     vista?.foco ?? fraccionCentroOptico(w, h), hiper);
   brumaCiudad(ctx, w, h, o, vista, estilo);
   if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat));
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';

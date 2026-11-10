@@ -2,7 +2,7 @@
 """Mide variables de fotografía en hojas de contacto (6x5, 1 fps) o imágenes sueltas.
 Uso: python3 execution/medir_estilo_video.py <slug> [--tramos tramos.json] [--imagenes a.jpg b.jpg ...]
 Por fotograma: luminancia media (0-1), contraste (p95-p5 de luminancia), R/B medio (temperatura aprox.: >1 cálido),
-saturación HSV media, fracción de sombra (lum < 0,15), nitidez centro/bordes (varianza del laplaciano;
+saturación HSV media, fracción de sombra (lum < 0,15), fracción quemada (lum > 0,97), R/B de luces (p90+) y de sombras (p10-), nitidez centro/bordes (varianza del laplaciano;
 >1,5 = profundidad de campo corta). Salida: referencias/videos/<slug>/medidas.json y resumen por tramo."""
 import json, sys, glob
 from pathlib import Path
@@ -25,7 +25,9 @@ def medir(im):
     vc, vb = lap_var(c), lap_var(borde)
     return dict(lum=float(lum.mean()), contraste=float(np.percentile(lum,95)-np.percentile(lum,5)),
                 rb=float((r.mean()+1e-3)/(b.mean()+1e-3)), sat=float(sat.mean()),
-                sombra=float((lum < 0.15).mean()), dof=float((vc+1e-6)/(vb+1e-6)))
+                sombra=float((lum < 0.15).mean()), quemado=float((lum > 0.97).mean()),
+                rb_luces=float((r[lum >= np.percentile(lum, 90)].mean()+1e-3)/(b[lum >= np.percentile(lum, 90)].mean()+1e-3)),
+                rb_sombras=float((r[lum <= np.percentile(lum, 10)].mean()+1e-3)/(b[lum <= np.percentile(lum, 10)].mean()+1e-3)), dof=float((vc+1e-6)/(vb+1e-6)))
 
 def fotogramas_hoja(p):
     im = Image.open(p); W, H = im.size; tw, th = W//6, H//5

@@ -151,6 +151,15 @@ export const DURACION_ESPACIO = 30;
 
 /** Segundo de vídeo (desde `desde` del elemento) en que empieza la vista espacial: el SECO (fase «orbita»). */
 export const inicioEspacio = (enOrbita: number) => enOrbita - 0.5;
+/**
+ * Subida al espacio (queja del 10-11: «el paso de la Tierra al espacio es una mierda»): la vista espacial empieza
+ * PRELUDIO_ESPACIO s antes del SECO con la cámara donde estaba la del mapa (detrás de la nave, mirando 35° hacia abajo y
+ * con el mismo rumbo), se funde con el mapa en DISOLVER_ESPACIO s mientras las dos miran al suelo (sin negro ni gris
+ * entre medias) y sube hasta el plano de la inserción mientras la Tierra se curva con su limbo azul. La misma cifra usa
+ * servidor/regreso-propulsor.mjs para que la captura del propulsor acabe antes.
+ */
+export const PRELUDIO_ESPACIO = 3;
+export const DISOLVER_ESPACIO = 2;
 
 /** Rótulo de la marca de concepto (siempre visible en la vista espacial). */
 export const MARCA_CONCEPTO = {es: 'CONCEPTO · perfil típico · escala real', en: 'CONCEPT · typical profile · true scale'};

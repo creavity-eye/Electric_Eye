@@ -9,7 +9,7 @@
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
 import * as THREE from 'three';
 import {
-  DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
+  DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
   objetivoAcople, type OpcionesOrbita, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
 } from './orbita-acople';
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
@@ -17,7 +17,7 @@ import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
-import {cargarTierraReal, crearTierraReal, tierraRealLista} from './espacio/tierra-real';
+import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
 
 export {FUENTE_ACOPLE};
 
@@ -27,14 +27,39 @@ type ElemOrbital = ElemAtaque & {orbita: OpcionesOrbita};
 const orbitales = (p: Proyecto) => p.elementos.filter((e): e is ElemOrbital => e.tipo === 'ataque' && e.modo === 'lanzamiento' &&
   !e.oculto && Boolean((e as ElemOrbital).orbita));
 
-/** Tramo espacial activo en t: el elemento, su fracción u (0–1) y la opacidad del fundido de entrada. */
+const suave01 = (x: number) => {
+  const k = Math.min(1, Math.max(0, x));
+  return k * k * (3 - 2 * k);
+};
+/**
+ * Tramo espacial activo en t: el elemento, su fracción u (0–1, desde el SECO), la opacidad sobre el mapa y `pre`, la
+ * fracción de la subida (0–1 en los PRELUDIO_ESPACIO s antes del SECO; 1 después). El fundido solo existe en la subida,
+ * mirando al suelo: nunca sobre el negro del espacio.
+ */
 export const tramoEspacial = (p: Proyecto, t: number) => {
   for (const e of orbitales(p)) {
     const s0 = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita);
     const D = e.orbita.duracion || DURACION_ESPACIO;
-    if (t >= s0 && t <= s0 + D + 0.5) return {e, u: Math.min(1, (t - s0) / D), alfa: Math.min(1, (t - s0) / 1.2), s0, D};
+    const sp = s0 - PRELUDIO_ESPACIO;
+    if (t >= sp && t <= s0 + D + 0.5) {
+      return {e, u: Math.min(1, Math.max(0, (t - s0) / D)), alfa: suave01((t - sp) / DISOLVER_ESPACIO), s0, D,
+        pre: Math.min(1, (t - sp) / PRELUDIO_ESPACIO)};
+    }
   }
   return null;
+};
+
+/** Rumbo de la cámara del mapa en t (interpolado dentro de su plano): la subida arranca con el mismo encuadre. */
+const rumboMapaEn = (p: Proyecto, t: number) => {
+  const cam = [...(p.camara ?? [])].sort((a, b) => a.t - b.t);
+  if (!cam.length) return null;
+  let i = cam.findIndex((k) => k.t > t);
+  if (i < 0) return {rumbo: cam[cam.length - 1].rumbo, inclinacion: cam[cam.length - 1].inclinacion};
+  if (i === 0 || cam[i].corte) return {rumbo: cam[Math.max(0, i - 1)].rumbo, inclinacion: cam[Math.max(0, i - 1)].inclinacion};
+  const [a, b] = [cam[i - 1], cam[i]];
+  const f = (t - a.t) / Math.max(1e-6, b.t - a.t);
+  const d = ((((b.rumbo - a.rumbo) % 360) + 540) % 360) - 180;
+  return {rumbo: a.rumbo + d * f, inclinacion: a.inclinacion + (b.inclinacion - a.inclinacion) * f};
 };
 
 // ── Textura de la Tierra (costas reales) ────────────────────────────────────────────────────────────────────────
@@ -51,9 +76,26 @@ const colorTierra = (lat: number) => {
   if (a <= 12) return '#2F5A2E';
   return '#5F7444';
 };
+/** Punto bajo la nave en el SECO (donde empieza la vista espacial) y rumbo de la marcha. */
+const bajoLaNave = (e: ElemOrbital) => {
+  const plan = planMision(e.fases as FaseOpcion[] | undefined);
+  const rumbo = (Math.atan2(e.destino[0] - e.origen[0], e.destino[1] - e.origen[1]) * 180) / Math.PI;
+  const seco = posicionMision(e.origen, rumbo, plan.en.orbita, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave;
+  return {seco, rumbo, plan};
+};
+/** Teselas de detalle (alta resolución) bajo la órbita de cada lanzamiento, ya cargadas. */
+const detallesListos = new Map<string, DetalleTierra | null>();
+const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
+const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
+  const k = claveDetalle(e);
+  if (detallesListos.has(k)) return;
+  const {seco, rumbo} = bajoLaNave(e);
+  detallesListos.set(k, await cargarDetalleTierra(seco[0], seco[1], rumbo));
+}));
 export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
-  if (cargaTierra) return cargaTierra;
+  if (cargaTierra) return Promise.all([cargaTierra, precargarDetalles(p)]).then(() => undefined);
+
   cargaTierra = (async () => {
     await cargarTierraReal();
     const W = 4096;
@@ -96,7 +138,7 @@ export const precargarOrbitaAcople = (p?: Proyecto) => {
     texTierra.colorSpace = THREE.SRGBColorSpace;
     texTierra.anisotropy = 4;
   })();
-  return cargaTierra;
+  return Promise.all([cargaTierra, precargarDetalles(p)]).then(() => undefined);
 };
 
 // ── Escena ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -137,6 +179,34 @@ const naveX = () => {
   s.position.x = -caja.min.z;
   n.add(s);
   n.userData.largo = caja.max.z - caja.min.z;
+  // Penacho de vacío de los 3 Raptor Vacuum (encendidos hasta el SECO): en el vacío el chorro se abre mucho y es tenue,
+  // casi invisible: un núcleo blanco azulado a la salida de cada tobera y un velo violáceo tenue que se desvanece (retransmisiones
+  // de SpaceX del IFT-5/6, cámara de popa de la nave). Popa en x = 0; el chorro va hacia −X. Intensidad: userData.fijar.
+  // Alfa = intensidad: en la pasada transparente de la subida el chorro no tapa (con alfa 1 salía un cono negro).
+  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: {k: {value: 0}, nucleo: {value: new THREE.Color('#EEF4FF')}, borde: {value: new THREE.Color('#B9A6E8')}},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float k; uniform vec3 nucleo; uniform vec3 borde; varying vec2 vUv;
+      void main(){ float a = pow(vUv.y, 5.0); vec3 c = mix(borde, nucleo, pow(vUv.y, 6.0));
+        gl_FragColor = vec4(c, a * k); }`});
+  const pen = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const ang = (i / 3) * Math.PI * 2 + Math.PI / 6;
+    const ancho = new THREE.Mesh(new THREE.ConeGeometry(20, 90, 32, 1, true), mat);
+    ancho.rotation.z = -Math.PI / 2;
+    ancho.position.set(-45, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+    pen.add(ancho);
+    const fino = new THREE.Mesh(new THREE.ConeGeometry(3.2, 22, 20, 1, true), mat);
+    fino.rotation.z = -Math.PI / 2;
+    fino.position.set(-11, Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+    pen.add(fino);
+  }
+  pen.visible = false;
+  n.add(pen);
+  n.userData.fijarPenacho = (k: number) => {
+    mat.uniforms.k.value = k * 0.16;
+    pen.visible = k > 0.01;
+  };
   return n;
 };
 
@@ -200,7 +270,7 @@ const azar = (i: number) => {
 
 const montar = () => {
   lienzoGL = document.createElement('canvas');
-  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: false});
+  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: true});
   R.setPixelRatio(1);
   R.autoClear = false;
   R.outputColorSpace = THREE.SRGBColorSpace;
@@ -379,7 +449,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   if (!tr) return false;
   if (!cargaTierra) void precargarOrbitaAcople();
   if (!R) montar();
-  const {e, u, alfa} = tr;
+  const {e, u, alfa, pre} = tr;
   const en = p.opciones?.idioma === 'en';
   const alt = e.orbita.altitudKm ?? 400;
   const obj = objetivoAcople(e.orbita.objetivo);
@@ -396,15 +466,20 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const alto = Math.round(h);
   if (lienzoGL.width !== ancho || lienzoGL.height !== alto) R!.setSize(ancho, alto, false);
   // Bajo la nave: la traza real del lanzamiento en el SECO, y la Tierra que gira ~4° por minuto de órbita (comprimido).
-  const plan = planMision(e.fases as FaseOpcion[] | undefined);
-  const rumbo = (Math.atan2(e.destino[0] - e.origen[0], e.destino[1] - e.origen[1]) * 180) / Math.PI;
-  const seco = posicionMision(e.origen, rumbo, plan.en.orbita, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave;
+  const {seco, rumbo} = bajoLaNave(e);
+  if (!detallesListos.has(claveDetalle(e))) void precargarDetalles(p);
+  tierraReal?.fijarDetalle(detallesListos.get(claveDetalle(e)) ?? null);
   // La Tierra pasa bajo la órbita a la velocidad real (7,67 km/s a 400 km): ángulo = v·t / (R + h), con t el tiempo del
   // vídeo desde la inserción (determinista por fotograma; el reloj de la misión no se comprime en este plano).
   const avance = (((t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt)) * (180 / Math.PI);
+  // Subida: la nave está a la altitud real de la misión al empezar (~160 km en el SECO) y la vista sube sin saltos hasta
+  // la órbita de la estación en los 4 s que siguen al SECO (la Tierra se aleja y se curva; el limbo aparece).
+  const sp = tr.s0 - PRELUDIO_ESPACIO;
+  const altIni = posicionMision(e.origen, rumbo, sp - e.desde, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave[2];
+  const altVista = altIni + (alt - altIni) * suave01((t - sp) / (PRELUDIO_ESPACIO + 4));
   for (const m of [tierra, suelo]) {
     orientarTierraEn(m, seco[0] + avance, seco[1], rumbo);
-    m.position.set(0, -(R_TIERRA_KM + alt), 0);
+    m.position.set(0, -(R_TIERRA_KM + altVista), 0);
   }
   // Naves.
   const {fase, k, indice} = faseAcople(u);
@@ -417,8 +492,33 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // En la inserción la nave va sola en el centro del plano.
   if (fase === 'insercion') nave.position.set(proa ? STARSHIP_M.largo : 0, 0, 0);
   objetivo!.visible = fase !== 'insercion';
+  // Motores encendidos durante la subida; se apagan en el SECO (fin de la subida).
+  (nave.userData.fijarPenacho as ((k: number) => void) | undefined)?.(pre < 1 ? 1 - suave01((pre - 0.8) / 0.2) : 0);
   const aspecto = w / h;
   const c = camaraEn(u, fase === 'insercion' ? 0 : dVis, radial, aspecto, obj.largo);
+  if (pre < 1) {
+    // Subida: de la cámara del mapa (detrás de la nave, 35° hacia abajo, su rumbo relativo a la marcha) a la de la
+    // inserción, en coordenadas esféricas alrededor del centro de la nave (sin cortes ni saltos de escala).
+    const L = STARSHIP_M.largo;
+    const M = new THREE.Vector3(L * 0.5, 0, 0);
+    const mapa = rumboMapaEn(p, sp);
+    const a = mapa ? ((rumbo - mapa.rumbo) * Math.PI) / 180 : 0;
+    const elev0 = mapa ? Math.max(20, Math.min(60, 90 - mapa.inclinacion)) * (Math.PI / 180) : 0.61;
+    const dir0 = proa ? new THREE.Vector3(-Math.cos(a), 0, -Math.sin(a)) : new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+    const az0 = Math.atan2(dir0.z, dir0.x);
+    const v1 = c.pos.clone().sub(M);
+    const dist1 = v1.length();
+    const elev1 = Math.asin(v1.y / dist1);
+    const az1 = Math.atan2(-v1.z, -v1.x);
+    const kk = suave01(pre);
+    const dAz = ((((az1 - az0) * 180) / Math.PI + 540) % 360 - 180) * (Math.PI / 180);
+    const az = az0 + dAz * kk;
+    const elev = elev0 + (elev1 - elev0) * kk;
+    const dist = 170 + (dist1 - 170) * kk;
+    c.pos.copy(M).add(new THREE.Vector3(-Math.cos(az) * Math.cos(elev), Math.sin(elev), -Math.sin(az) * Math.cos(elev)).multiplyScalar(dist));
+    c.mira.copy(M).lerp(c.mira, kk);
+    c.baja *= kk;
+  }
   for (const cam of [camM, camK]) {
     cam.aspect = aspecto;
     cam.fov = c.vfov;
@@ -453,13 +553,25 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   R!.setClearColor('#000000', 1);
   R!.clear();
   R!.render(escenaK, camK);
-  R!.clearDepth();
-  R!.render(escenaM, camM);
   ctx.save();
-  ctx.globalAlpha = alfa;
-  ctx.drawImage(lienzoGL, 0, 0, w, h);
+  if (alfa < 1) {
+    // Fundido de la subida: solo la Tierra se funde con el mapa; la nave 3D va entera (la del mapa ya no se pinta,
+    // OpcionesMision.naveHasta): nunca dos naves a la vez.
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+    R!.setClearColor('#000000', 0);
+    R!.clear();
+    R!.render(escenaM, camM);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+  } else {
+    R!.clearDepth();
+    R!.render(escenaM, camM);
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(lienzoGL, 0, 0, w, h);
+  }
   destello(ctx, w, h);
-  pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
+  if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
     objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});

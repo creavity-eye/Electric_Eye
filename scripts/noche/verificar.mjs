@@ -47,6 +47,12 @@ const pasos = [
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
+  // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
+  ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
+  // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
+  ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],
+  // Plataformas en tierra firme con margen a la costa (queja de la captura sobre el mar, 10-11).
+  ['Sitios de lanzamiento en tierra firme', 'node', ['scripts/prueba-sitios-tierra.mjs']],
   // Viaje al espacio (docs/ESPACIO.md): efemérides contra JPL Horizons ±2 %, escala medida en píxeles ±2 %, transición del
   // mapa al espacio sin fotogramas negros y rótulos/leyenda sin el otro idioma (ES y EN, 16:9 y 9:16). Necesita el build.
   ['Viaje al espacio: posiciones, escala, transición e idioma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-espacio-base.mjs', String(PUERTO_BASE + 15500)]],
@@ -164,6 +170,9 @@ const pasos = [
   // Hiperreal sin «bachas» (queja Necoclí → ISS, 10-11): ascenso, ciudad, región y continente, 16:9/9:16, ES/EN; ninguna
   // zona grande de color liso (plano de OSM, mancha urbana, mar sin batimetría, anillo de la viñeta) sobre la foto.
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
+  // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
+  // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
+  ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],

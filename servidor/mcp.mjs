@@ -20,6 +20,8 @@ import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS
 import {plantillaReel} from './plantilla-reel.mjs';
 import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
 import {destinoGC, elegirRumbo} from './rumbo-lanzamiento.mjs';
+import {FASES_MISION, planMision, regresoPropulsorVisible} from './regreso-propulsor.mjs';
+import {ajustarSitio} from './sitio-tierra.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
 import {elementosPersistentes, normalizar as normalizarNombre, objetosDeTexto, recortarVidas} from './vida-guion.mjs';
@@ -423,16 +425,6 @@ const movilDe = (e, ctx) => {
 };
 
 /**
- * Fases de la misión de Starship (las mismas que src/mision-starship.ts, TIEMPOS_MISION): segundo de vídeo de cada
- * una desde «desde». Se aceptan nombres sueltos o {fase, en}; una fase con «en» arrastra a las siguientes.
- */
-const FASES_MISION = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
-const TIEMPOS_MISION = {despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55};
-const COLA_MISION = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6, reingreso: 9, amerizaje: 9};
-const SINONIMOS_FASE = {'max-q': 'maxq', 'separacion en caliente': 'separacion', 'captura': 'regreso', 'boostback': 'regreso',
-  'propulsor': 'regreso', 'seco': 'orbita', 'nave': 'orbita', 'plasma': 'reingreso', 'aterrizaje': 'amerizaje', 'final': 'amerizaje',
-  'flip': 'amerizaje', 'encendido': 'despegue', 'lanzamiento': 'despegue', 'ascenso': 'maxq'};
-/**
  * Llegada a órbita de un lanzamiento: {objetivo: 'iss' | 'estacion' | 'deposito' | id de estación registrada, carga, duracion,
  * altitudKm} (o solo el objetivo como texto, o true = estación). null si no se pide.
  */
@@ -449,31 +441,6 @@ export const opcionesOrbita = (o) => {
   const duracion = Number.isFinite(Number(x.duracion)) ? Math.min(90, Math.max(12, Number(x.duracion))) : 30;
   return {objetivo, duracion, ...(typeof x.carga === 'string' && x.carga.trim() ? {carga: x.carga.trim().slice(0, 60)} : {}),
     ...(Number.isFinite(Number(x.altitudKm)) ? {altitudKm: Math.min(2000, Math.max(160, Number(x.altitudKm)))} : {})};
-};
-export const planMision = (fases) => {
-  const norm = (x) => {
-    const k = limpiar(String(x)).replace(/[^a-z -]/g, '').trim();
-    return FASES_MISION.includes(k.replace(/[ -]/g, '')) ? k.replace(/[ -]/g, '') : SINONIMOS_FASE[k] ?? null;
-  };
-  const lista = (Array.isArray(fases) && fases.length ? fases : FASES_MISION).map((f) => {
-    const fase = norm(typeof f === 'string' ? f : f?.fase);
-    if (!fase) throw new Error(`Fase de misión desconocida: ${JSON.stringify(f)}. Usa ${FASES_MISION.join(', ')}.`);
-    return typeof f === 'object' && Number.isFinite(Number(f.en)) ? {fase, en: Number(f.en)} : fase;
-  });
-  const activas = new Set(lista.map((f) => (typeof f === 'string' ? f : f.fase)));
-  activas.add('despegue');
-  const en = {};
-  let desfase = 0;
-  let previo = -Infinity;
-  for (const f of FASES_MISION) {
-    const dado = lista.find((x) => typeof x === 'object' && x.fase === f)?.en;
-    if (Number.isFinite(dado)) desfase = dado - TIEMPOS_MISION[f];
-    en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
-    if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
-    previo = en[f];
-  }
-  const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f));
-  return {fases: lista, en, fin: +(en[ultima] + COLA_MISION[ultima]).toFixed(1)};
 };
 
 /**
@@ -835,6 +802,18 @@ const completarSinLectura = async (e, ctx) => {
         sitio = {...sitio, real: padReal.pad.id, hipotetico: false};
         delete sitio.interior;
       }
+      // Sitio hipotético: la plataforma (huella ~500 × 300 m) entera en tierra y a ≥ 300 m de la costa (máscara de agua
+      // real, servidor/sitio-tierra.mjs); si no cabe, al punto de tierra más cercano que cumple («sitio hipotético ajustado»).
+      if (sitio?.hipotetico && Array.isArray(origen)) {
+        const aj = ajustarSitio(origen);
+        if (aj.ajustado) {
+          const en = ctx.p?.opciones?.idioma === 'en';
+          ctx.notas?.push(en ? `Pad moved ${aj.movidoKm} km inland to [${aj.punto.join(', ')}] so it sits on solid ground ≥ 300 m from the coast: say «hypothetical site, adjusted» in the source line.`
+            : `Plataforma movida ${String(aj.movidoKm).replace('.', ',')} km tierra adentro, a [${aj.punto.join(', ')}], para que quede entera en tierra firme a ≥ 300 m de la costa: pon «sitio hipotético ajustado» en la fuente.`);
+          origen = aj.punto;
+          sitio = {...sitio, ajustado: true, movidoKm: aj.movidoKm};
+        }
+      }
       const dest = sitio?.rumbo != null ? destinoGC(origen, sitio.rumbo, 150).map((x) => Math.round(x * 1e5) / 1e5)
         : destino ?? [origen[0] + 1, origen[1] - 0.12];
       const kmLon = 111.32 * Math.cos((origen[1] * Math.PI) / 180);
@@ -937,6 +916,15 @@ const metrosEntre = (a, b) => {
 // Un proyecto hecho por Claude lleva el idioma del vídeo pedido: el editor no lo cambia al de la interfaz.
 const cargar = (proyecto) => {
   if (proyecto?.opciones) proyecto.opciones.idiomaElegido = true;
+  // Todo lanzamiento de Starship enseña el regreso del Super Heavy (encendido de vuelta, aterrizaje y captura): si el
+  // plan de cámara lo dejaba fuera, se añaden sus planos (servidor/regreso-propulsor.mjs).
+  if (proyecto?.camara?.length) {
+    const r = regresoPropulsorVisible(proyecto, {nuevoId: () => randomUUID().slice(0, 8), en: proyecto.opciones?.idioma === 'en'});
+    if (r.notas.length) {
+      proyecto.camara = r.camara;
+      console.error(r.notas.join('\n'));
+    }
+  }
   return orden('cargar', {proyecto: apuntarIdioma(proyecto)});
 };
 const texto = (t0) => {
@@ -1022,6 +1010,8 @@ const elemento = z.object({
   'poblado; en un sitio interior avisa); o rumbo (°) o inclinacion (° de la órbita) si los pide el usuario; desde, ' +
   'fases (por defecto todas: despegue, maxq, separacion, regreso, orbita, reingreso, amerizaje; cada una puede ser {fase, en} ' +
   'con su segundo de vídeo desde "desde"), regreso "torre" (captura con los palillos) o "amerizaje" (en el golfo, con explosión), ' +
+  'el regreso del Super Heavy (encendido de vuelta, encendido de aterrizaje y captura con los palillos) se ve SIEMPRE: si ningún ' +
+  'plano lo enseña, el conector añade esos planos (seguimiento del propulsor y la torre de cerca) y vuelve a los tuyos; ' +
   'telemetria (velocidad, altitud y reloj T+, sí por defecto), hitos (traza punteada con MECO, separación, SECO…, sí). ' +
   'orbita (llegada a órbita y acoplamiento, CONCEPTO): {objetivo: "iss" (la ISS real: modelo oficial de NASA, puerto IDA-2 ' +
   'de Harmony, aproximación real R-bar → +V-bar con esperas a 220 y 20 m), "estacion" (genérica) o "deposito" (otra Starship, ' +
@@ -3206,6 +3196,9 @@ export const revisarProyecto = (p, ajustesHitos = null) => {
         fallos.push(`${n}: la misión llega al reingreso y al amerizaje (en el Índico si sale de Starbase) pero ningún plano va allí: pon un corte de cámara sobre el amerizaje o quita esas fases.`);
       }
       // Sitio que no es una plataforma real: la fuente lo dice (los datos del vehículo son reales; el sitio, no).
+      if (e.modo === 'lanzamiento' && e.sitio?.ajustado && !/ajustad|adjusted/i.test(p.fuente ?? '')) {
+        fallos.push(`${n}: la plataforma hipotética se movió ${e.sitio.movidoKm} km para quedar en tierra firme: pon «sitio hipotético ajustado» en la línea de fuente.`);
+      }
       if (e.modo === 'lanzamiento' && e.sitio?.hipotetico && !/hipot[eé]tic|hypothetical/i.test(p.fuente ?? '')) {
         fallos.push(`${n}: sale de un sitio que no es una plataforma real de Starship: añade «sitio hipotético» a la línea de fuente (configurar_estilo({fuente})).`);
       }

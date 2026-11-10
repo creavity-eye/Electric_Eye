@@ -866,6 +866,9 @@ export type OpcionesMision = {
   rumbo?: number;
   /** Fases que se cuentan (todas por defecto) y, si se quiere, el segundo de vídeo de cada una. */
   fases?: FaseOpcion[] | null;
+  /** Segundo de vídeo (desde el encendido) en que la vista espacial toma la nave (subida al espacio, src/vista-espacial.ts):
+   *  desde ahí la nave del mapa no se pinta, para que nunca se vean dos naves a la vez. */
+  naveHasta?: number;
   /** Final del propulsor: capturado por la torre (por defecto) o amerizaje con explosión. */
   regreso?: 'torre' | 'amerizaje';
   /** Telemetría (velocidad, altitud, reloj de misión) junto a los vehículos. */
@@ -1392,8 +1395,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
     // Escalas: la plataforma, la nave y el propulsor, cada uno según los metros por píxel donde está.
     const mppPad = pxEn(v3.set(0, 0, 0));
+    // Plano de la captura (cámara de seguimiento desde el corte de captura − 1,4 s, servidor/regreso-propulsor.mjs): la
+    // plataforma, la torre (~146 m) y el Super Heavy a escala REAL (factor 1) y la cámara cerca (zoom ~17,4), como el
+    // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
+    const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
     const fpPad = factor(mppPad);
-    const kfp = k * fpPad;
+    const kfp = enCaptura ? 1 : k * fpPad;
     const mesa = (o.altoMesa ?? ALTO_MESA) * kfp;
     const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
     if (torre) torre.scale.setScalar(kfp);
@@ -1423,7 +1430,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     rumboH.normalize();
 
     // ── Pila / nave ──
-    const naveViva = T < finNave && !(act.has('amerizaje') && s > reloj.video(T_AMERIZAJE) + 1.35);
+    const naveViva = T < finNave && !(act.has('amerizaje') && s > reloj.video(T_AMERIZAJE) + 1.35) && !(o.naveHasta != null && s >= o.naveHasta);
     nave.visible = naveViva;
     nave.scale.setScalar(kN);
     const enMision = (T > 0 ? 1 : 0);
@@ -1463,7 +1470,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
       const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
-      booster.scale.setScalar(Math.max(kB, 1e-6));
+      const kBc = enCaptura ? kfp : kB;
+      booster.scale.setScalar(Math.max(kBc, 1e-6));
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
       const liftB = THREE.MathUtils.lerp(mesa + extra, catchZ, suave(290, T_CAPTURA - 6, TB));
