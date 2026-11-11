@@ -1,0 +1,593 @@
+{
+  "version": 1,
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "id": "cg-necocli-iss-16x9",
+      "creado": "2026-11-10T00:00:00.000Z",
+      "nombre": "De Necoclí a la ISS",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 66,
+      "estilo": "atlas",
+      "opciones": {
+        "relieve": true,
+        "terreno3d": false,
+        "exageracion": 1.4,
+        "globo": false,
+        "etiquetasPaises": true,
+        "soloHistoria": true,
+        "modelos3d": true,
+        "ciudades": true,
+        "rios": false,
+        "provincias": false,
+        "mares": true,
+        "colorearPaises": false,
+        "grano": 0,
+        "vineta": 0.45,
+        "desenfoque": 0.2,
+        "etalonaje": 0,
+        "idioma": "es"
+      },
+      "fuente": "Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético",
+      "esquema": 2,
+      "camara": [
+        {
+          "id": "c0",
+          "t": 0,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -20,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 12.3,
+          "seguir": "starship",
+          "plano": "seguir_vehiculo"
+        },
+        {
+          "id": "c4_99",
+          "t": 4.99,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -20,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 12.35,
+          "seguir": "starship"
+        },
+        {
+          "id": "c5",
+          "t": 5,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 10,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 10.6,
+          "seguir": "starship",
+          "corte": true
+        },
+        {
+          "id": "c9_49",
+          "t": 9.49,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 8,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 10.4,
+          "seguir": "starship"
+        },
+        {
+          "id": "c9_5",
+          "t": 9.5,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -10,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 9.2,
+          "seguir": "starship",
+          "corte": true
+        },
+        {
+          "id": "c13_49",
+          "t": 13.49,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -12,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 9,
+          "seguir": "starship"
+        },
+        {
+          "id": "c13_5",
+          "t": 13.5,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 14,
+          "inclinacion": 50,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 8.2,
+          "seguir": "starship",
+          "corte": true
+        },
+        {
+          "id": "c17_49",
+          "t": 17.49,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 11,
+          "inclinacion": 50,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 8,
+          "seguir": "starship"
+        },
+        {
+          "id": "c17_5",
+          "t": 17.5,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -12,
+          "inclinacion": 50,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 8.6,
+          "seguir": "propulsor",
+          "corte": true
+        },
+        {
+          "id": "c25_99",
+          "t": 25.99,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -15,
+          "inclinacion": 50,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 8.9,
+          "seguir": "propulsor"
+        },
+        {
+          "id": "c26",
+          "t": 26,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 20,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 10.8,
+          "seguir": "propulsor",
+          "corte": true
+        },
+        {
+          "id": "c30_09",
+          "t": 30.09,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": 18,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 11.2,
+          "seguir": "propulsor"
+        },
+        {
+          "id": "c30_1",
+          "t": 30.1,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -30,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 12.3,
+          "corte": true
+        },
+        {
+          "id": "c33",
+          "t": 33,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -26,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 12.4
+        },
+        {
+          "id": "c66",
+          "t": 66,
+          "centro": [
+            -76.79,
+            8.445
+          ],
+          "rumbo": -26,
+          "inclinacion": 55,
+          "curva": "lineal",
+          "vuelo": false,
+          "zoom": 12.4
+        }
+      ],
+      "elementos": [
+        {
+          "id": "cg-mision",
+          "desde": 0.5,
+          "hasta": null,
+          "oculto": false,
+          "tipo": "ataque",
+          "nombre": "Misión Starship",
+          "modo": "lanzamiento",
+          "origen": [
+            -76.79,
+            8.445
+          ],
+          "destino": [
+            -76.21173,
+            9.66715
+          ],
+          "color": "#DD2736",
+          "duracion": 65.5,
+          "tamano": 1,
+          "fundido": 0.5,
+          "sitio": {
+            "rumbo": 25,
+            "real": null,
+            "hipotetico": true
+          },
+          "fases": [
+            "despegue",
+            "maxq",
+            "separacion",
+            "regreso",
+            "orbita"
+          ],
+          "regreso": "torre",
+          "telemetria": true,
+          "hitos": true,
+          "orbita": {
+            "objetivo": "iss",
+            "duracion": 30,
+            "carga": "Carga desde Necoclí"
+          }
+        },
+        {
+          "id": "cg-titulo",
+          "tipo": "titulo",
+          "nombre": "Título",
+          "texto": "De Necoclí a la ISS",
+          "subtitulo": "Starship · concepto",
+          "traducciones": {
+            "es": {
+              "texto": "De Necoclí a la ISS",
+              "subtitulo": "Starship · concepto"
+            },
+            "en": {
+              "texto": "From Necoclí to the ISS",
+              "subtitulo": "Starship · concept"
+            }
+          },
+          "posicion": "arriba",
+          "lectura": "titulo",
+          "desde": 0.2,
+          "hasta": 4.6,
+          "fundido": 0.4,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-1",
+          "tipo": "titulo",
+          "nombre": "Paso: Despegue",
+          "texto": "Despegue",
+          "traducciones": {
+            "es": {
+              "texto": "Despegue"
+            },
+            "en": {
+              "texto": "Liftoff"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 5.1,
+          "hasta": 8.9,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-guia-plataforma",
+          "tipo": "texto",
+          "nombre": "Guía: Plataforma hipotética",
+          "en": [
+            -76.79,
+            8.445
+          ],
+          "texto": "Plataforma hipotética",
+          "traducciones": {
+            "es": {
+              "texto": "Plataforma hipotética"
+            },
+            "en": {
+              "texto": "Hypothetical pad"
+            }
+          },
+          "guia": "codo",
+          "tamano": 26,
+          "color": "#FFFFFF",
+          "mayusculas": true,
+          "cursiva": true,
+          "espaciado": 0.04,
+          "desde": 5.4,
+          "hasta": 9.3,
+          "fundido": 0.3,
+          "oculto": false,
+          "lectura": "rotulo",
+          "ancla": "cg-mision",
+          "radioObjeto": 60
+        },
+        {
+          "id": "cg-cifra-altura",
+          "tipo": "cifra",
+          "nombre": "Cifra: Altura de Starship",
+          "valor": 121,
+          "unidad": "m",
+          "prefijo": "",
+          "sufijo": "",
+          "etiqueta": "Altura de Starship",
+          "traducciones": {
+            "es": {
+              "etiqueta": "Altura de Starship"
+            },
+            "en": {
+              "etiqueta": "Starship height"
+            }
+          },
+          "decimales": 0,
+          "posicion": "derecha",
+          "crece": 1.2,
+          "color": "#E0A526",
+          "fuente": "SpaceX",
+          "desde": 9.6,
+          "hasta": 13.4,
+          "fundido": 0.4,
+          "oculto": false,
+          "lectura": "cartela"
+        },
+        {
+          "id": "cg-paso-2",
+          "tipo": "titulo",
+          "nombre": "Paso: Separación en caliente",
+          "texto": "Separación en caliente",
+          "traducciones": {
+            "es": {
+              "texto": "Separación en caliente"
+            },
+            "en": {
+              "texto": "Hot staging"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 13.6,
+          "hasta": 17.4,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-3",
+          "tipo": "titulo",
+          "nombre": "Paso: Regreso del propulsor",
+          "texto": "Regreso del propulsor",
+          "traducciones": {
+            "es": {
+              "texto": "Regreso del propulsor"
+            },
+            "en": {
+              "texto": "Booster return"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 17.6,
+          "hasta": 21.5,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-4",
+          "tipo": "titulo",
+          "nombre": "Paso: Órbita",
+          "texto": "Órbita",
+          "traducciones": {
+            "es": {
+              "texto": "Órbita"
+            },
+            "en": {
+              "texto": "Orbit"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 34.2,
+          "hasta": 37.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-cifra-orbital",
+          "tipo": "cifra",
+          "nombre": "Cifra: Velocidad orbital de la ISS",
+          "valor": 28000,
+          "unidad": "km/h",
+          "prefijo": "",
+          "sufijo": "",
+          "etiqueta": "Velocidad orbital de la ISS",
+          "traducciones": {
+            "es": {
+              "etiqueta": "Velocidad orbital de la ISS"
+            },
+            "en": {
+              "etiqueta": "ISS orbital speed"
+            }
+          },
+          "decimales": 0,
+          "posicion": "derecha",
+          "crece": 1.2,
+          "color": "#E0A526",
+          "fuente": "NASA",
+          "desde": 38.2,
+          "hasta": 42.4,
+          "fundido": 0.4,
+          "oculto": false,
+          "lectura": "cartela",
+          "valorOtro": 17500
+        },
+        {
+          "id": "cg-paso-5",
+          "tipo": "titulo",
+          "nombre": "Paso: Aproximación",
+          "texto": "Aproximación",
+          "traducciones": {
+            "es": {
+              "texto": "Aproximación"
+            },
+            "en": {
+              "texto": "Approach"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 47,
+          "hasta": 50.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-paso-6",
+          "tipo": "titulo",
+          "nombre": "Paso: Acoplamiento",
+          "texto": "Acoplamiento",
+          "traducciones": {
+            "es": {
+              "texto": "Acoplamiento"
+            },
+            "en": {
+              "texto": "Docking"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "paso",
+          "etapa": "paso",
+          "desde": 55,
+          "hasta": 58.8,
+          "fundido": 0.35,
+          "oculto": false
+        },
+        {
+          "id": "cg-cierre",
+          "tipo": "titulo",
+          "nombre": "Cierre",
+          "texto": "Carga entregada",
+          "traducciones": {
+            "es": {
+              "texto": "Carga entregada"
+            },
+            "en": {
+              "texto": "Cargo delivered"
+            }
+          },
+          "subtitulo": "",
+          "posicion": "arriba",
+          "lectura": "cta",
+          "desde": 61.5,
+          "hasta": 65.8,
+          "fundido": 0.4,
+          "oculto": false
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    0,
+    4,
+    20,
+    31
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "wip/critico-starship",
+    "commit": "ef7ebef6ca4e5d36dfed890cb55f32424ffbbd15"
+  },
+  "id": "00-critico-despues-6-atlas",
+  "creada": "2026-11-11T16:35:14Z",
+  "autor": "nube"
+}
