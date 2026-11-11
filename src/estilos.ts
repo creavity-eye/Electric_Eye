@@ -405,7 +405,9 @@ export const tamanoTeselaDetalle = (_densidad?: number) => 128;
 
 // Rampa hipsométrica (m): fondo marino, costa, llanura, meseta, montaña, nieve.
 const RAMPA_ALTITUD: [number, string][] = [
-  [-8000, '#0A2238'], [-4000, '#123A5C'], [-1000, '#1F5680'], [-150, '#2F6E98'], [-1, '#4B8DB5'],
+  // Mar con los tonos de la foto en color real (Blue Marble NG / EOX Sentinel-2): fondo azul noche, talud cobalto y la
+  // plataforma verde petróleo apagada (golfo Pérsico, mar del Norte, Caribe somero), no el celeste brillante de antes.
+  [-8000, '#0A1D33'], [-4000, '#0F2D4C'], [-1000, '#173E60'], [-150, '#24546A'], [-40, '#2D6670'], [-1, '#3A7676'],
   [0, '#5E7F4C'], [150, '#6E8A55'], [500, '#8E9A62'], [1000, '#B3A673'], [1800, '#A88C66'],
   [2600, '#8B7460'], [3500, '#9C8F84'], [4600, '#ADA398'], [5300, '#D6D1CA'], [6200, '#FFFFFF'],
 ];

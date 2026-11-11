@@ -13,7 +13,7 @@ buildSync({entryPoints: ['src/tintas-mar.ts'], bundle: true, format: 'esm', plat
   loader: {'.png': 'empty', '.jpg': 'empty', '.css': 'empty', '.svg': 'empty', '.glsl': 'text'}});
 const {tintasMar, TINTAS_MAR} = await import(pathToFileURL(sal).href);
 // Mar de cada estilo: PALETAS de src/estilos.ts necesita Vite, así que se lee del fuente.
-const fuente = readFileSync('src/estilos.ts', 'utf8');
+const fuente = readFileSync(process.env.FUENTE ?? 'src/estilos.ts', 'utf8');
 const PALETAS = Object.fromEntries(TINTAS_MAR.map((id) => [id, {oceano: fuente.match(new RegExp(`\\n  '?${id}'?: \\{[\\s\\S]*?oceano: '(#[0-9A-Fa-f]{6})'`))?.[1]}]));
 for (const id of TINTAS_MAR) if (!PALETAS[id].oceano) { console.error(`${id}: sin color de mar en PALETAS`); process.exit(1); }
 rmSync(dir, {recursive: true, force: true});
@@ -29,5 +29,12 @@ for (const id of TINTAS_MAR) {
 }
 // Rejilla de cuadraditos (lámina de Taiwán, 11-11): ningún estilo puede rellenar con el azulejo de manzanas inventadas.
 if (/fill-pattern['"]?\s*:\s*`mm-manzanas/.test(fuente)) fallos.push('estilos.ts: vuelve la trama de manzanas inventadas (rejilla de cuadros)');
+// Realista: mar con tonos de foto en color real, no celeste brillante (golfo Pérsico, lámina mar-realista, 11-11).
+const rampa = fuente.match(/const RAMPA_ALTITUD[^=]*= \[([\s\S]*?)\n\];/)?.[1] ?? '';
+for (const [, m, col] of rampa.matchAll(/\[(-\d+), '(#[0-9A-Fa-f]{6})'\]/g)) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16));
+  if (lum(col) > 110 || b - r > 90) fallos.push(`realista ${m} m: ${col} es celeste falso (lum ${lum(col).toFixed(0)}, B−R ${b - r})`);
+}
+if (!rampa) fallos.push('no encuentro RAMPA_ALTITUD');
 if (fallos.length) { console.error(fallos.join('\n')); process.exit(1); }
 console.log(`Tintas del mar por profundidad: OK (${TINTAS_MAR.join(', ')})`);
