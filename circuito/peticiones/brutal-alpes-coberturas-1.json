@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "brutal-coberturas-alpes",
+      "nombre": "Alpes suizos",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "coberturas",
+      "fuente": "",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true,
+        "ciudadHoraDorada": true,
+        "solFecha": "2026-11-13",
+        "solLat": 46.55
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            7.9,
+            46.55
+          ],
+          "zoom": 10.6,
+          "rumbo": 160,
+          "inclinacion": 60,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/brutal-mapas",
+    "commit": "31febb806a0bf99d608e32f26864732faed2d269"
+  },
+  "id": "brutal-alpes-coberturas-1",
+  "creada": "2026-11-11T11:32:40Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
