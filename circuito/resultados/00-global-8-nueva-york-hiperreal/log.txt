@@ -1,0 +1,7 @@
+[14:06:34] == petición 00-global-8-nueva-york-hiperreal ==
+[14:06:38] árbol 0 en 98e8772fc3
+[14:06:38] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-8-nueva-york-hiperreal\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-8-nueva-york-hiperreal\navegador-1 --ancho 1920
+[14:07:58]   │ navegador: chrome
+[14:07:59]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[14:07:59]   │ 4 fotogramas en 77.2 s
+[14:08:01] navegador: 4 fotogramas, 20.4 s/fotograma, VRAM pico 0 MB
