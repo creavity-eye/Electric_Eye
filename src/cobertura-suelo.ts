@@ -61,7 +61,9 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
   const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
-    minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
+    // Gráficos hasta z17 como la foto: sobreescalada desde z15, la trama de cada clase se estiraba 4× y a z17 el suelo
+    // salía de un solo color (barrido global 11-11, Komodo y Járkov en atlas).
+    minzoom: Math.floor(a.desde), maxzoom: 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
   const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {

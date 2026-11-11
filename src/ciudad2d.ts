@@ -72,6 +72,8 @@ export type ParamsCiudad = {
    * junto a la plataforma). El mapa base (cobertura WorldCover, orilla, relieve) sigue debajo.
    */
   lanzamiento?: boolean;
+  /** El estilo lleva cobertura del suelo gráfica (src/cobertura-suelo.ts) debajo del plano. */
+  conCobertura?: boolean;
   /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
   fotoAlta?: boolean;
 };
@@ -177,8 +179,10 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         k.urbano]), 'fill-opacity': entrada()}},
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
+      // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
+      // translúcidos: opacos eran parcelas de color PLANO de kilómetros (barrido global 11-11, estepa de Járkov a z14–17).
       paint: {'fill-color': e(['match', ['get', 'class'], 'wood', k.bosque, 'sand', k.arena, 'farmland', mezcla(k.suelo, k.verde, 0.35), k.verde]),
-        'fill-opacity': entrada(0.9)}},
+        'fill-opacity': entrada(p.conCobertura ? 0.28 : 0.9)}},
     {id: 'plano-parques', type: 'fill', source: S, 'source-layer': 'park', minzoom: Z0,
       paint: {'fill-color': k.verde, 'fill-opacity': entrada(0.85)}},
     {id: 'plano-aeropuertos', type: 'fill', source: S, 'source-layer': 'aeroway', minzoom: Z0, filter: poligono,
@@ -461,8 +465,9 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
     const paint = (l as {paint?: Record<string, unknown>}).paint;
     if (!r || !paint) continue;
     paint[r[0]] = atenuarHasta(paint[r[0]] ?? (r[0] === 'raster-opacity' ? 1 : 0.5), r[1]);
-    // Y del todo fuera a escala de barrio: de cerca, el sombreado del modelo de elevación sale en manchas.
-    (l as {maxzoom?: number}).maxzoom = Math.min((l as {maxzoom?: number}).maxzoom ?? 24, ZOOM_CIUDAD + 1.5);
+    // Ya no se quita del todo a escala de barrio: fuera de la ciudad (islas, estepa, montaña a z17) el mapa quedaba
+    // como una lámina beige LISA, sin una sola ladera (barrido global 11-11, Komodo atlas z17: 75 % del cuadro liso).
+    // Atenuado (factor de arriba) basta para que no ensucie las calles.
   }
   // Suelo: antes del primer resaltado de país (o de las fronteras).
   const iSuelo = [idx('mm-pais-sombra'), idx('mm-pais-relleno'), idx('fronteras')].filter((i) => i >= 0)[0] ?? 0;
