@@ -14,6 +14,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {completar, opcionesOrbita} from '../servidor/mcp.mjs';
+import {planMision} from '../servidor/regreso-propulsor.mjs';
 import {PARECE_ESPANOL} from '../servidor/textos-en.mjs';
 import {firmaIngles} from './firmas-idioma.mjs';
 
@@ -107,7 +108,7 @@ for (const idioma of ['es', 'en']) {
   const fases = (e.fases ?? []).map((f) => (typeof f === 'string' ? f : f.fase));
   ok(e.orbita?.objetivo === 'estacion' && e.orbita.duracion === 30, `${idioma}: orbita mal ${JSON.stringify(e.orbita)}`);
   ok(!fases.includes('reingreso') && !fases.includes('amerizaje') && fases.includes('orbita'), `${idioma}: fases ${fases}`);
-  ok(Math.abs(e.duracion - (36 - 0.5 + 30)) < 0.11, `${idioma}: duración ${e.duracion}`);
+  ok(Math.abs(e.duracion - (planMision().en.orbita - 0.5 + 30)) < 0.11, `${idioma}: duración ${e.duracion}`);
 }
 ok(opcionesOrbita('ISS')?.objetivo === 'iss' && opcionesOrbita({objetivo: 'Estación Espacial Internacional'})?.objetivo === 'iss', 'sinónimos de la ISS');
 ok(opcionesOrbita('otra Starship')?.objetivo === 'deposito' && opcionesOrbita(true)?.objetivo === 'estacion' && opcionesOrbita(null) === null, 'sinónimos de objetivo');
