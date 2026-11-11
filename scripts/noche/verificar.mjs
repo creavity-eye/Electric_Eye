@@ -207,6 +207,8 @@ const pasos = [
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
   // Película de cine (src/lente-mapa.ts) y pulso de cámara (src/camara.ts) medidos contra el perfil hora dorada del referente
   // (R/B 1,25–1,6, contraste 0,45–0,70); la tarde sin viraje y el atlas intacto.
+  // Hora dorada sin teñir las piezas 3D (crítico 11-11 Necoclí): calor del sol 3D, sombras frías y película con máscara.
+  ['Hora dorada: acero y hormigón 3D grises, suelo dorado (Necoclí t=0, 4, 32)', 'node', ['scripts/prueba-dorada-piezas3d.mjs', String(PUERTO_BASE + 16005)]],
   ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],

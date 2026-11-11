@@ -627,7 +627,7 @@ export const componerMapa = (
   }
   // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
   const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
-  if (peli) peliculaMapa(ctx, w, h, peli);
+  if (peli) peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
   if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
     acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0);
