@@ -23,6 +23,7 @@ import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
+import {efectosVehiculoMision} from './efectos-lanzamiento';
 import {EXAGERACION_LANZAMIENTO, type FaseOpcion, misionStarship, planMision, rumboLanzamiento} from './mision-starship';
 import {inicioEspacio, PRELUDIO_ESPACIO} from './orbita-acople';
 import {crearPieza, modeloPara} from './modelos3d';
@@ -322,7 +323,15 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
         telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p),
         // Con llegada a órbita, la nave del mapa cede a la de la vista espacial al empezar la subida (una sola nave en cuadro).
         ...((e as {orbita?: unknown}).orbita ? {naveHasta: inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita) - PRELUDIO_ESPACIO} : {}),
-        ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA} : {})}));
+        ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA,
+          sinNubeSuelo: true} : {})}));
+      // Su despegue real (nube del sistema de agua por el foso, polvo, tiempos del vehículo) y, en Falcon, el aterrizaje
+      // del propulsor (src/efectos-lanzamiento.ts).
+      if (cohete) {
+        const plan = planMision(e.fases as FaseOpcion[] | undefined);
+        efectos.push(...efectosVehiculoMision({vehiculo: cohete.clave, en: O, escala: ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * tam : 1,
+          inicio, despegueEn: plan.en.despegue, regresoEn: plan.activas.has('regreso') ? plan.en.regreso : undefined, rumbo, regreso: e.regreso}));
+      }
       break;
     }
     case 'cupula': {

@@ -15,6 +15,7 @@ import {COMBATE, fuegoDe, type Golpe, parpadeoFuego} from './dano-ciudad';
 import {
   azar, clamp01, destello, type Efecto, impacto, intercepcion, lin, liberar, modeloTamir, PALETA_ATAQUE, particulas, suave, texBocanada,
   texHalo, trayectoriaInterceptor, unidadesPorPx, vueloMisil,
+  TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {lanzadorCupula, radarCupula} from './modelos-nuevos';
 import {crearPieza} from './modelos3d';
@@ -87,6 +88,7 @@ export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
   const p0 = V3();
 
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const s = t - g.t0;
     base.actualizar(t);
     grupo.visible = s > 0;
