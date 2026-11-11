@@ -38,6 +38,12 @@ export const placasMision = new Map<object, [number, number, number, number]>();
 /** Caja viva en pantalla de cada vehículo con placa (pila, nave o propulsor), mismas unidades: los rótulos no la pisan. */
 export const vehiculosMision = new Map<object, [number, number, number, number]>();
 (globalThis as {eeVehiculosMision?: unknown}).eeVehiculosMision = vehiculosMision;
+/**
+ * Estado del último fotograma de la misión (scripts/prueba-critico-starship-reel.mjs): alto en px de la torre y de la pila,
+ * y si el propulsor se pinta (crítico del 11-11: torre invisible junto a una pila agrandada; propulsor «a la nada»).
+ */
+export const estadoMision: {s?: number; torrePx?: number; pilaPx?: number; torre?: boolean; propulsor?: boolean; propulsorAltM?: number; propulsorDistM?: number; altoCuadro?: number} = {};
+(globalThis as {eeEstadoMision?: unknown}).eeEstadoMision = estadoMision;
 
 export const FASES_MISION: FaseMision[] = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
 /** Segundo de vídeo (desde el encendido) de cada fase por defecto: despegue, Max-Q, separación, captura del propulsor,
@@ -46,6 +52,8 @@ export const TIEMPOS_MISION: Record<FaseMision, number> = {
   despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55,
 };
 export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
+/** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s antes del preludio espacial (3 s) y su fundido. */
+export const MARGEN_CAPTURA = 7.5;
 
 /** Hitos reales (s desde el despegue) del perfil de vuelo. */
 const T_MAXQ = 62;
@@ -76,6 +84,10 @@ export const planMision = (fases?: FaseOpcion[] | null) => {
     en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
     // La captura necesita sitio tras la separación (vuelta, caída y encendido de aterrizaje).
     if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
+    // La captura se VE entera antes de que la vista espacial tape el mapa (crítico del 11-11, «Starship desde Necoclí»:
+    // la subida al espacio empezaba 1 s después de la captura y el Super Heavy «volvía a la nada»). Mismo margen que
+    // servidor/regreso-propulsor.mjs (MARGEN_CAPTURA): 4 s de captura + 3 s de preludio espacial + 0,5 s.
+    if (f === 'orbita' && activas.has('regreso') && activas.has('separacion')) en[f] = Math.max(en[f], en.regreso + MARGEN_CAPTURA);
     previo = en[f];
   }
   const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f))!;
@@ -164,12 +176,14 @@ const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780
 /** Velocidad sobre el suelo tras el SECO (km/s): crucero y frenado en el reingreso. */
 const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
-const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 402, 410];
-const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 0.35, 0]);
+const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 398, 402, 410];
+const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
 // Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
 // entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
-const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0.06, 0]);
-const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.3, 32]);
+// Crítico del 11-11 (PC, captura-despues-2): a 0,1 km de altura el propulsor seguía a ~60 m de la mesa y bajaba en el
+// vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+398 s).
+const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0, 0, 0]);
+const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.4, 32.1, 32]);
 
 const R_T = 6371;
 const OMEGA_GRADOS = 0.0041781; // rotación de la Tierra, °/s
@@ -1430,7 +1444,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
     const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
     const fpPad = factor(mppPad);
-    const kfp = enCaptura ? 1 : k * fpPad;
+    // La plataforma (torre Mechazilla + mesa) a la MISMA escala que la pila que despega de ella (crítico del 11-11, PC
+    // del usuario: con cámara de seguimiento la pila se agranda hasta el 18 % del cuadro y la torre se quedaba a escala
+    // real, ~19 px a z12,3: el cohete despegaba de un suelo vacío). Proporción real torre/pila siempre.
+    const legPad = PANTALLA.seguir && mppPad > 0 ? (0.18 * RESOLUCION.value.y * mppPad) / H_PILA : 0;
+    const kfp = enCaptura ? 1 : Math.max(k * fpPad, legPad);
     const mesa = (o.altoMesa ?? ALTO_MESA) * kfp;
     const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
     if (torre) torre.scale.setScalar(kfp);
@@ -1500,7 +1518,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
       const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
-      const kBc = enCaptura ? kfp : kB;
+      // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
+      const kBc = enCaptura || T > 300 ? kfp : kB;
       booster.scale.setScalar(Math.max(kBc, 1e-6));
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
@@ -1525,6 +1544,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const boosterVivo = act.has('regreso') ? !(regresoMar && s > reloj.video(T_CAPTURA) + 1.7) : T < 240;
       booster.visible = boosterVivo;
     }
+    Object.assign(estadoMision, {s, torre: Boolean(torre?.visible && grupo.visible), torrePx: torre && mppPad > 0 ? (146 * kfp) / mppPad : 0,
+      pilaPx: mppN > 0 ? (H_PILA * kN) / mppN : 0, propulsor: booster.visible, propulsorAltM: Math.max(0, boosterAltR(Math.min(T, T_CAPTURA))), propulsorDistM: separado ? boosterDR(T) * 1000 : 0,
+      altoCuadro: RESOLUCION.value.y});
 
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
@@ -2095,7 +2117,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const esc = RESOLUCION.value.y / 1080;
       for (const h of [...hitos].sort((a, b) => b.T - a.T)) {
         const sH = reloj.video(h.T);
-        const op = suave(0, 0.4, s - sH);
+        // Un hito se lee en su momento (~6 s) y se va: «MAX-Q T+01:02» seguía pegado al Super Heavy en el aterrizaje
+        // (crítico del 11-11). Con la cámara siguiendo un vehículo, ningún hito: tapaban el cohete.
+        const op = suave(0, 0.4, s - sH) * (1 - suave(6, 7, s - sH)) * (PANTALLA.seguir ? 0 : 1);
         if (op <= 0) {
           h.r.fijar('hito', [''], new THREE.Vector3(), 0);
           continue;

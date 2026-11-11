@@ -1245,13 +1245,20 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
  * pide teselas de una capa por debajo de su minzoom. `ciudad: false` explícito lo apaga. Los mapas de época no lo
  * llevan (las calles de hoy no van en 1815 ni en un campo de batalla con su suelo real).
  */
+/** ¿El proyecto lanza un cohete (misión de Starship u otro vehículo)? */
+export const esLanzamiento = (p: Pick<Proyecto, 'elementos'>) =>
+  p.elementos.some((e) => !e.oculto && e.tipo === 'ataque' && (e as {modo?: string}).modo === 'lanzamiento');
 export const esMapaDeEpoca = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>) =>
   p.epoca != null || Boolean(p.opciones.politicaEpoca || p.opciones.capaHistorica || p.opciones.suelo) ||
   p.elementos.some((e) => e.tipo === 'epoca' && !e.oculto);
 export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'> & Partial<Pick<Proyecto, 'camara'>>): OpcionesEstilo => {
   const epoca = esMapaDeEpoca(p);
   const lat = p.camara?.[0]?.centro?.[1];
-  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
+  // Lanzamientos (Starship…): sin plano de ciudad automático. Su suelo vectorial beige y los nombres de calle torcidos
+  // («Arboletes-Turbo», «Vía Aeropuerto») tapaban el terreno real de la plataforma (crítico del 11-11, PC del usuario).
+  // Queda el suelo del estilo con la cobertura real (ESA WorldCover) y el relieve. `ciudad: true` explícito lo vuelve a poner.
+  const lanzamiento = esLanzamiento(p);
+  return {...p.opciones, ciudad: p.opciones.ciudad ?? (!epoca && !lanzamiento), manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
     ...(p.opciones.solLat === undefined && Number.isFinite(lat) ? {solLat: lat} : {})};
 };
 /**

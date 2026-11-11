@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Detector de «baches» en fotogramas de reels (crítico del 11-11, «Starship desde Necoclí»): zonas grandes de color
+uniforme (mar azul plano, tierra beige plana) y BORDES RECTOS largos entre dos zonas planas (el corte diagonal de una
+tesela o de un relleno recortado). Regla 1 de CLAUDE.md: nunca colores planos ni manchas.
+
+Método (sin red, numpy + PIL):
+  1. Medias por bloques de 8 px de luminancia y croma (azul−rojo); se ignora la franja baja de la línea de fuentes.
+  2. Ventanas de 8×8 bloques (64 px) «lisas» si la desviación de sus medias es < UMBRAL (como scripts/hiperreal/bachas.mjs).
+  3. Fracción lisa del cuadro y mayor mancha lisa conexa.
+  4. Bordes rectos: bloques con salto fuerte de color cuyos dos lados son lisos; transformada de Hough sobre ellos; un
+     segmento recto de ≥ BORDE_MIN del lado corto del cuadro es un corte artificial (una costa real nunca es recta).
+Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--max-liso 0.35] [--max-mancha 0.25] [--max-borde 0.25]
+Sale con código 1 si algún fotograma no pasa. Calibrado con las capturas del usuario (img 32 y 34: borde recto ≈ 0,6–0,9
+del lado corto; mancha lisa ≈ 0,45–0,6) y con fotogramas sanos del atlas (borde 0; mancha < 0,2).
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+B = 8
+V = 8
+UMBRAL = 2.0
+
+
+def medir(ruta, umbral=UMBRAL):
+    im = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32)
+    h, w, _ = im.shape
+    hu = int(h * 0.9) // B * B
+    wu = w // B * B
+    im = im[:hu, :wu]
+    lum = 0.2126 * im[..., 0] + 0.7152 * im[..., 1] + 0.0722 * im[..., 2]
+    cro = im[..., 2] - im[..., 0]
+    bh, bw = hu // B, wu // B
+    L = lum.reshape(bh, B, bw, B).mean(axis=(1, 3))
+    C = cro.reshape(bh, B, bw, B).mean(axis=(1, 3))
+    # Desviación por ventana de V×V bloques (suma acumulada 2D).
+    def ventana(a):
+        s = np.lib.stride_tricks.sliding_window_view(a, (V, V))
+        return s.std(axis=(2, 3))
+    desv = ventana(L) + 0.5 * ventana(C)
+    liso = desv < umbral
+    frac = float(liso.mean()) if liso.size else 0.0
+    # Mayor mancha conexa (4 vecinos).
+    mayor = 0
+    visto = np.zeros_like(liso, dtype=bool)
+    vh, vw = liso.shape
+    for y0 in range(vh):
+        for x0 in range(vw):
+            if not liso[y0, x0] or visto[y0, x0]:
+                continue
+            pila = [(y0, x0)]
+            visto[y0, x0] = True
+            n = 0
+            while pila:
+                y, x = pila.pop()
+                n += 1
+                for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= yy < vh and 0 <= xx < vw and liso[yy, xx] and not visto[yy, xx]:
+                        visto[yy, xx] = True
+                        pila.append((yy, xx))
+            mayor = max(mayor, n)
+    mancha = mayor / max(1, liso.size)
+    # Mapa de bloques lisos (un bloque es liso si alguna ventana lisa lo cubre).
+    lisoB = np.zeros((bh, bw), dtype=bool)
+    for dy in range(V):
+        for dx in range(V):
+            lisoB[dy:dy + vh, dx:dx + vw] |= liso
+    # Bordes entre dos zonas lisas de color distinto: salto de color fuerte y lisos a ambos lados (a 2 bloques).
+    gx = np.zeros_like(L)
+    gy = np.zeros_like(L)
+    gx[:, 2:-2] = np.abs(L[:, 4:] - L[:, :-4]) + 0.5 * np.abs(C[:, 4:] - C[:, :-4])
+    gy[2:-2, :] = np.abs(L[4:, :] - L[:-4, :]) + 0.5 * np.abs(C[4:, :] - C[:-4, :])
+    ladoX = np.zeros_like(lisoB)
+    ladoY = np.zeros_like(lisoB)
+    ladoX[:, 2:-2] = lisoB[:, 4:] & lisoB[:, :-4]
+    ladoY[2:-2, :] = lisoB[4:, :] & lisoB[:-4, :]
+    borde = ((gx > 12) & ladoX) | ((gy > 12) & ladoY)
+    ys, xs = np.nonzero(borde)
+    recto = 0.0
+    if len(xs) > 10:
+        diag = int(np.hypot(bh, bw)) + 1
+        mejor = 0
+        for ang in np.deg2rad(np.arange(0, 180, 1.5)):
+            rho = np.round(xs * np.cos(ang) + ys * np.sin(ang)).astype(int) + diag
+            cuenta = np.bincount(rho, minlength=2 * diag + 1)
+            r = int(cuenta.argmax())
+            sel = rho == r
+            # Longitud del tramo contiguo más largo sobre la recta (huecos ≤ 3 bloques).
+            t = np.sort(-xs[sel] * np.sin(ang) + ys[sel] * np.cos(ang))
+            if len(t) < 2:
+                continue
+            largo = 1
+            inicio = t[0]
+            for a, b in zip(t[:-1], t[1:]):
+                if b - a > 3:
+                    inicio = b
+                largo = max(largo, b - inicio)
+            mejor = max(mejor, largo)
+        recto = float(mejor / min(bh, bw))
+    return {'liso': round(frac, 3), 'mancha': round(mancha, 3), 'borde_recto': round(recto, 3), 'ancho': w, 'alto': h}
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith('--')]
+    opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
+    lim = {'liso': float(opt.get('max-liso', 0.5)), 'mancha': float(opt.get('max-mancha', 0.35)), 'borde_recto': float(opt.get('max-borde', 0.25))}
+    fallos = 0
+    res = {}
+    for r in args:
+        m = medir(r)
+        malo = [k for k, v in lim.items() if m[k] > v]
+        m['bien'] = not malo
+        res[r] = m
+        if malo:
+            fallos += 1
+        if '--json' not in argv:
+            print(f"{'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']}"
+                  + (f"  ← {', '.join(malo)}" if malo else ''))
+    if '--json' in argv:
+        print(json.dumps(res, ensure_ascii=False))
+    return 1 if fallos else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

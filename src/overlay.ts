@@ -17,7 +17,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, colocarEnZonaSegura, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -750,6 +750,9 @@ export const cargarOrbitaAcople = () => (cargaOrbita ??= import('./vista-espacia
 }));
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  // Zonas seguras y cajas de texto del fotograma: se vacían ANTES de la vista espacial, que reserva su HUD primero.
+  zonasFotograma.length = 0;
+  textosFotograma.length = 0;
   // Vista espacial de un lanzamiento con llegada a órbita (src/vista-espacial.ts): a cuadro completo, bajo los textos.
   if (conOrbita(p)) {
     if (pintorOrbita) pintorOrbita(ctx, w, h, p, t);
@@ -811,7 +814,6 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   opts: ApoyoOverlay = {}) => {
   tActual = t;
   idiomaVideo = p.opciones?.idioma === 'en' ? 'en' : 'es';
-  textosFotograma.length = 0;
   const reel = esReel(w, h);
   // Reel: la leyenda de bandos (epocas.ts) y las de las capas se juntan en una sola, en el hueco fijo (src/reel.ts).
   const entradasReel: EntradaReel[] = [];
@@ -1611,7 +1613,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   const cabeza = cabezaPaso(e, elementos, idiomaVideo);
   const sub = String(e.texto ?? '').toUpperCase();
   const anchoMax = reel ? (REJILLA.caja.x1 - REJILLA.caja.x0) * k : w * 0.7;
-  const y0 = reel ? REJILLA.cabecera.y0 * k : vertical ? MARGEN_VERTICAL.arriba * Math.min(w, h) / 1080 + 0.02 * h : 0.075 * h;
+  const y0Pedido = reel ? REJILLA.cabecera.y0 * k : vertical ? MARGEN_VERTICAL.arriba * Math.min(w, h) / 1080 + 0.02 * h : 0.075 * h;
   const ent = suaveSalida(s / TITULO_PASO.entra);
   const lin = suaveSalida((s - 0.1) / TITULO_PASO.linea);
   const subE = suaveSalida((s - 0.18) / TITULO_PASO.entra);
@@ -1629,9 +1631,12 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   while (sub && ctx.measureText(sub).width > anchoMax && fS > tamS * 0.6) { fS -= 1 * k; ctx.font = `400 ${Math.round(fS)}px ${TITULAR}`; }
   const anchoS = sub ? ctx.measureText(sub).width : 0;
   const altoC = fC * 1.02;
-  const ySub = y0 + altoC + fS * 0.25;
-  const alto = ySub + (sub ? fS * 1.15 : 0) - y0;
+  const alto = altoC + fS * 0.25 + (sub ? fS * 1.15 : 0);
   const ancho = Math.max(anchoC, anchoS);
+  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h);
+  if (!sitio) { ctx.restore(); return; }
+  const y0 = sitio[1];
+  const ySub = y0 + altoC + fS * 0.25;
   const caja: [number, number, number, number] = [w / 2 - ancho / 2, y0, w / 2 + ancho / 2, y0 + alto];
   if (op > 0.5) rotulosBajo(w, caja, 'el título de paso', tActual);
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
@@ -1844,8 +1849,13 @@ const pintarTitulo = (
   const altoCaja = tam * 1.15 + (e.subtitulo ? tamSub * 1.6 : 0) + pad * 1.4;
   const x = (w - anchoCaja) / 2;
   const vertical = h > w;
-  const y = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
+  const y0 = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
     : e.posicion === 'abajo' ? h * (vertical ? 0.76 : 0.92) - altoCaja : (h - altoCaja) / 2;
+  // Zona segura: sin pisar el HUD de la vista espacial ni otro texto reservado; si no cabe, no se pinta.
+  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h);
+  if (!sitio) { ctx.restore(); return; }
+  const y = sitio[1];
+  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam / u}, w);
 
   ctx.translate(w / 2, y + altoCaja / 2 + (e.posicion === 'abajo' ? desliz : -desliz));
   if (papel) ctx.rotate((-1.2 * Math.PI) / 180);
@@ -1922,7 +1932,9 @@ const pintarTituloReel = (
   const altoCaja = inter * lineas.length + (e.subtitulo ? tamSub * 1.4 * s : 0) + pad * 1.2;
   const x = (w - anchoCaja) / 2;
   // Bajo la fecha (40 px en y 290, placa hasta ~y 352) con 20 px de aire.
-  const y = (REJILLA.cabecera.y0 + 82) * s;
+  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h);
+  if (!sitio) { ctx.restore(); return; }
+  const y = sitio[1];
   ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
   if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
   ctx.fillRect(x, y, anchoCaja, altoCaja);

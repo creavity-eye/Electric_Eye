@@ -20,6 +20,9 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 6. **Starship**: en TODO lanzamiento de Starship se ve el regreso del Super Heavy (fase 1): separación, boostback,
    reentrada, aterrizaje y captura en la torre (`directives/starship.md`).
 
+7. **CERO OMISIÓN**: todo error que rebaje calidad es crítico; se atiende y se resuelve con prueba (que fallaba antes y pasa
+   después, enganchada en la puerta). Sin lanzadera no hay Starship: torre y mesa en escena desde el encendido hasta la captura.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
@@ -34,6 +37,7 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 > Si supera ~25 entradas, consolida o promuévelas a `docs/APRENDIZAJES.md` (reglas largas de reels/mapas/chat) o a la directiva.
 
 ### Registro de aprendizajes
+- **2026-11-11 — Escalas de lectura compartidas:** si una pieza se agranda para leerse (cámara de seguimiento), todo lo que la acompaña (torre, mesa, propulsor al volver) usa EL MISMO factor; si no, el cohete despega de un suelo vacío. **Por qué importa:** nunca un `legible()` solo para el vehículo; textos con zonas seguras reservadas (`src/reel.ts`) y prueba de solapamiento.
 - **2026-11-10 — Referentes medidos, no a ojo:** AiTelly (hora dorada R/B 1,25–1,6, contraste 0,45–0,7, mediana de plano 4 s) frente a nuestro mapa hiperreal (contraste 0,14, R/B 0,75) mostró que «plano y frío» es medible. **Por qué importa:** todo referente se mide con `execution/medir_estilo_video.py` y sus perfiles (`directives/estilo-cine-realista.md`) son umbrales de prueba para web y Blender.
 - **2026-11-10 — Lo que se ve en el PC del usuario manda:** las capturas en Chromium sin GPU dieron «bien», pero su render real salió con mapa plano y manchas. **Por qué importa:** cada entrega visual debe incluir una prueba que detecte zonas planas/manchas y un aviso visible si faltan datos (p. ej. `$EE_DATOS_GRANDES/hiperreal`), nunca un plano silencioso.
 - **2026-11-10 — Cuellos de botella:** con 4 CPU, dos puertas o un agente con Chromium junto a la puerta la vuelven 5× más lenta y dan «Target crashed». **Por qué importa:** una sola puerta a la vez, unir ramas en una sola fusión y repetir solas las pruebas caídas antes de culpar al código.

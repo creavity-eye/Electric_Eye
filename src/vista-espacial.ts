@@ -7,6 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
+import {anotarTexto, type Caja, reservarZona} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -675,6 +676,18 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 8 * s;
   lineas.forEach((l, i) => ctx.fillText(l, mx, top + (138 + i * 38) * s));
+  // Zonas seguras (src/reel.ts): el bloque de fase y sus datos se reservan; los títulos del proyecto se apartan.
+  {
+    const anchoL = Math.max(0, ...lineas.map((l) => ctx.measureText(l).width));
+    ctx.font = `700 ${34 * s}px ${FUENTE_LETRA}`;
+    const anchoT = ctx.measureText(titulo).width;
+    ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
+    const anchoN = ctx.measureText(q.en ? tf.notaEn : tf.notaEs).width;
+    ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
+    const caja: Caja = [mx, top, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL), top + (138 + Math.max(0, lineas.length - 1) * 38 + 10) * s];
+    reservarZona('hud-espacio', caja, 2);
+    anotarTexto({tipo: 'cartela', texto: [titulo, ...lineas].join(' · '), caja, px: 28}, w);
+  }
   ctx.shadowBlur = 0;
   // Marca de concepto (siempre).
   if (q.concepto) {
@@ -692,6 +705,9 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     ctx.stroke();
     ctx.fillStyle = '#FFB547';
     ctx.fillText(marca, bx + 14 * s, by + 27 * s);
+    const cajaM: Caja = [bx, by, bx + tw + 28 * s, by + 40 * s];
+    reservarZona('hud-concepto', cajaM, 2);
+    anotarTexto({tipo: 'cartela', texto: marca, caja: cajaM, px: 21}, w);
   }
   // Marcador del objetivo lejano (no se agranda: se señala).
   if (q.objetivoPantalla) {
