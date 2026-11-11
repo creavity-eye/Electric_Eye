@@ -1707,13 +1707,15 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     }, solLocal);
 
     // ── Suelo y nube de lanzamiento ──
-    const fNube = mppPad > 0 ? THREE.MathUtils.clamp((75 * mppPad) / (220 * k), 1, 12) : 1;
+    // Mismo factor de lectura que pila, torre y mesa (escalas de lectura compartidas): con uno propio la nube crecía
+    // más que la torre y la tapaba (crítico 11-11, PC t=4: «bola blanca»).
+    const fNube = Math.max(1, fpB);
     const altPila = !separado ? Math.max(0, pN.z - mesa) / kfp : 1e6; // metros de cohete sobre la mesa
     suelo.scale.setScalar(Math.max(1, (60 * mppPad) / (110 * k)));
     (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-altPila / 260) * (s > 0 ? 1 : 0);
     suelo.visible = s > 0 && !separado;
     const naranja = lin('#FFA45C');
-    const luzCol = lin('#FFFDF8');
+    const luzCol = lin('#EEE6D6'); // vapor con polvo a la luz de la tarde: gris crema, no blanco puro
     const sombraCol = lin('#8C95A3');
     const polvo = lin('#B8A486');
     const engOn = !separado ? opB : 0;
@@ -1730,30 +1732,34 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const e = s - nace;
       if (e <= 0) return;
       // Lóbulos: unas direcciones echan más nube que otras; y más hacia donde sopla el viento (noroeste).
-      const az = azar(i, 2) * Math.PI * 2;
+      // Sistema de agua: ~45 % del anillo sale en chorro lateral por el foso (+y local, perpendicular a torre y rumbo).
+      const foso = tipo === 0 && azar(i, 20) < 0.45;
+      const az = foso ? Math.PI / 2 + (azar(i, 2) - 0.5) * (0.35 + 0.4 * clamp01(e / 8)) : azar(i, 2) * Math.PI * 2;
       const lobulo = 0.75 + 0.35 * Math.sin(az * 3 + 1.3) + 0.2 * Math.sin(az * 5 + 0.4) + 0.25 * Math.cos(az - 2.3);
       let x: number;
       let y: number;
       let z: number;
       let tam: number;
       if (tipo === 0) {
-        const rMax = (110 + 210 * Math.pow(azar(i, 3), 0.6)) * lobulo;
+        // Baja y ancha: rueda a ras de suelo; el frente se levanta poco en los primeros segundos (referente: SpaceX,
+        // vuelos de Starbase, T+0–10 s): la pila de 121 m y la torre de 146 m se leen por encima.
+        const rMax = foso ? 160 + 260 * Math.pow(azar(i, 3), 0.6) : (110 + 210 * Math.pow(azar(i, 3), 0.6)) * lobulo;
         const r = 10 + rMax * (1 - Math.exp(-e / (1.6 + 2.2 * azar(i, 4))));
-        const sube = (3 + 7 * azar(i, 5)) * e * (0.4 + r / rMax) + 30 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+        const sube = (0.8 + 2.2 * azar(i, 5)) * e * (0.3 + 0.8 * r / rMax) + 10 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
         x = Math.cos(az) * r;
         y = Math.sin(az) * r;
         z = 6 + sube * Math.pow(fNube, 0.3);
         // Las bocanadas recién nacidas, bajas y pequeñas: el humo brota alrededor de la mesa, no encima del chorro.
-        tam = (16 + 6 * e + 22 * azar(i, 8) + r * 0.18) * (0.5 + 0.5 * suave(0, 3, e));
+        tam = (9 + 3 * e + 13 * azar(i, 8) + r * 0.07) * (0.5 + 0.5 * suave(0, 3, e));
       } else if (tipo === 1) {
         // Vapor que deja la columna al subir: en la vertical de la mesa hasta donde estaba la base al nacer.
-        const hMax = Math.min(260, 30 + 70 * (nace - plan.en.despegue));
+        const hMax = Math.min(140, 20 + 40 * (nace - plan.en.despegue));
         const h = hMax * Math.pow(azar(i, 3), 2.2);
         const r = 8 + 26 * azar(i, 4) + 8 * e * (0.5 + azar(i, 5)) + h * 0.15;
         x = Math.cos(az) * r;
         y = Math.sin(az) * r;
         z = 18 + h + 2.5 * e;
-        tam = 30 + 6 * e + 22 * azar(i, 8) + h * 0.12;
+        tam = 14 + 4 * e + 12 * azar(i, 8) + h * 0.08;
       } else {
         const r = (200 + 160 * azar(i, 3)) * lobulo * (1 - Math.exp(-e / 3));
         x = Math.cos(az) * r;
@@ -1761,11 +1767,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         z = 4 + 6 * azar(i, 5) + 2 * e;
         tam = 30 + 8 * e + 20 * azar(i, 8);
       }
-      const drift = e * (0.6 + z / 120);
+      // Viento: rasga la nube a sotavento (cizalla con la altura y por bocanada), sin lóbulos redondos.
+      const drift = e * (0.6 + z / 60) * (0.6 + 1.2 * azar(i, 21));
       x = x * fNube - 1.4 * drift;
       y = y * fNube + 1.1 * drift;
       b.p.set(x, y, z);
-      b.tam = Math.max(Math.min(110, tam) * fNube * k, (20 + 12 * azar(i, 9)) * mppPad);
+      b.tam = Math.max(Math.min(60, tam) * fNube * k, (8 + 5 * azar(i, 9)) * mppPad);
       b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
       // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
       const nx = x / (240 * fNube);
@@ -1789,7 +1796,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         hueco = 1 - engOn * dentro;
         b.c.lerp(fuego, 0.45 * engOn * Math.exp(-Math.max(0, borde - rH) / (1.5 * rH)) * Math.exp(-altPila / 500));
       }
-      b.a = hueco * (tipo === 2 ? 0.55 : 0.85) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+      b.a = hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
     }, solLocal);
 
     // ── Estela ──
@@ -1927,8 +1934,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.p.set(cB.x + Math.cos(az) * r, cB.y + Math.sin(az) * r, (2 + 6 * azar(i, 144) + 9 * Math.sqrt(e)) * m)
             .addScaledVector(viento, 2 * e * m);
           b.tam = Math.max((9 + 7 * azar(i, 145) + 8 * e) * m, 5 * mppPad);
-          const g = 0.8 + 0.12 * azar(i, 146);
-          b.c.setRGB(g, g * 0.97, g * 0.93);
+          const g = 0.7 + 0.12 * azar(i, 146); // gris crema con polvo (crítico 11-11: blanco plano)
+          b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.3) b.c.lerp(lin('#B9A58A'), 0.45);
           b.a = 0.72 * suave(0, 0.18, e) * Math.exp(-e / 6);
@@ -1939,9 +1946,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           // Más denso y duradero (en 16:9 la cámara está más lejos y el venteo se quedaba en un velo): bocanadas más
           // grandes y opacas, con un mínimo de tamaño en píxeles que mantiene la nube legible.
           b.tam = Math.max((8 + 9 * e + 5 * azar(i, 149)) * m, 6.5 * mppPad);
-          const g = 0.88 + 0.08 * azar(i, 150);
-          b.c.setRGB(g, g, g * 0.97);
-          b.a = 0.82 * suave(0, 0.25, e) * Math.exp(-e / 4.2);
+          const g = 0.76 + 0.1 * azar(i, 150);
+          b.c.setRGB(g, g * 0.97, g * 0.91);
+          b.a = (0.55 + 0.3 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 4.2);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {

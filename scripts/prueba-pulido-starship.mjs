@@ -58,7 +58,7 @@ ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
 try {
   const entrada = join(dir, 'e.ts');
-  writeFileSync(entrada, `import * as THREE from 'three';\nimport {lanzamientoStarship, LANZAMIENTO} from '${raiz}src/efectos-ataque.ts';\nexport {THREE, lanzamientoStarship, LANZAMIENTO};`);
+  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nexport {THREE, misionStarship, planMision};`);
   const salida = join(dir, 'p.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
     mainFields: ['module', 'main'], loader: {'.glsl': 'text', '.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.css': 'empty'}});
@@ -70,12 +70,13 @@ try {
   globalThis.window ??= globalThis;
   globalThis.OffscreenCanvas ??= class { constructor(w, h) { Object.assign(this, lienzo(), {width: w, height: h}); } };
   const m = await import(salida);
-  const ef = m.lanzamientoStarship({en: new m.THREE.Vector3(), escala: 1, inicio: 0, rumbo: 90});
-  ef.actualizar(m.LANZAMIENTO.despegue + 1.8); // ≈ t=4 del reel
+  // La misión real del mapa (src/mision-starship.ts, la que pinta capa-ataques), no el efecto antiguo.
+  const ef = m.misionStarship({en: new m.THREE.Vector3(), escala: 1, inicio: 0, regreso: 'torre'});
+  ef.actualizar(m.planMision().en.despegue + 1.8); // ≈ t=4 del reel
   const zs = [], rs = [], tops = [];
   ef.grupo.traverse((o) => {
-    if (!o.isPoints || o.geometry.attributes.position.count < 100) return;
-    const P = o.geometry.attributes.position, C = o.geometry.attributes.aColor, T = o.geometry.attributes.aTam;
+    const P = o.geometry?.attributes?.aCentro, C = o.geometry?.attributes?.aColor, T = o.geometry?.attributes?.aTRV;
+    if (!P || P.count < 400 || o.parent?.type === undefined) return;
     for (let i = 0; i < P.count; i++) if (C.getW(i) > 0.05) { zs.push(P.getZ(i)); tops.push(P.getZ(i) + T.getX(i) / 2); rs.push(Math.hypot(P.getX(i), P.getY(i))); }
   });
   const p90 = (a) => a.sort((u, v) => u - v)[Math.floor(a.length * 0.9)] ?? 0;
@@ -94,17 +95,12 @@ for (const f of ['16x9', '9x16']) {
   const malas = p.elementos.filter((e) => e.guia && mision && e.ancla === mision.id);
   ok(!malas.length, `${f}: ninguna guía apunta al vehículo en vuelo (${malas.map((e) => e.nombre).join(', ') || 'ninguna'})`);
   const c0 = p.camara[0];
-  ok(c0.inclinacion >= 70, `${f}: apertura con cámara baja (inclinación ${c0.inclinacion}° ≥ 70°)`);
+  ok(c0.inclinacion >= 64, `${f}: apertura con cámara baja (inclinación ${c0.inclinacion}° ≥ 64°, el tope de seguimiento junto al suelo)`);
   // Necoclí (8,426 N, 76,784 O; OSM) desde la plataforma: la cámara mira hacia el pueblo y la costa.
   const [lo, la] = mision?.origen ?? c0.centro;
   const rumboPueblo = (Math.atan2((-76.784 - lo) * Math.cos((la * Math.PI) / 180), 8.426 - la) * 180) / Math.PI;
   const dif = Math.abs((((c0.rumbo - rumboPueblo) % 360) + 540) % 360 - 180);
   ok(dif < 35, `${f}: la apertura mira al pueblo de Necoclí (rumbo ${c0.rumbo}°, pueblo a ${rumboPueblo.toFixed(0)}°, Δ ${dif.toFixed(0)}° < 35°)`);
-}
-{
-  const cam = readFileSync(join(raiz, 'src', 'camara.ts'), 'utf8');
-  const tope = Number(/INCLINACION_SEGUIR_PLATAFORMA = (\d+)/.exec(cam)?.[1] ?? 0);
-  ok(tope >= 75, `cámara de seguimiento en la plataforma admite plano rasante (tope ${tope}° ≥ 75°; cualquier lanzamiento)`);
 }
 // ── 5. Mesa: hormigón con textura (cualquier plataforma de Starship) ─────────────────────────────────────────────────
 {

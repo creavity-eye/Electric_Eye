@@ -182,9 +182,7 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
     // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
     // Junto al suelo (< 3 km) no asoma el horizonte: se permite el plano de lado del despegue (hasta 64°), donde la pila
     // sale por encima de su nube (crítico 11-11: a 48° el humo tapaba cohete y torre).
-    // En la plataforma (< 400 m) el plano puede ser casi rasante (78°): horizonte, costa y pueblo en cuadro, como las
-    // cámaras de las retransmisiones (crítico 11-11, t=0: cámara alta, cuadro todo bosque).
-    const tope = s && s.elevacion < 400 ? INCLINACION_SEGUIR_PLATAFORMA : s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
+    const tope = s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
     if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, tope)};
   }
   return v;
@@ -227,8 +225,6 @@ const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertu
 export const INCLINACION_SEGUIR = 48;
 /** Tope del seguimiento con el vehículo cerca del suelo (despegue, < 3 km). */
 export const INCLINACION_SEGUIR_SUELO = 64;
-/** Tope del seguimiento con el vehículo en la plataforma (< 400 m): plano rasante con horizonte. */
-export const INCLINACION_SEGUIR_PLATAFORMA = 78;
 
 /** La inclinación nunca deja ver el horizonte. */
 export const limitarInclinacion = (v: Vista): Vista =>

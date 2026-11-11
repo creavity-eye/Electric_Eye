@@ -39,7 +39,7 @@
     8.445
    ],
    "rumbo": 175,
-   "inclinacion": 80,
+   "inclinacion": 64,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 16.5,
@@ -54,7 +54,7 @@
     8.445
    ],
    "rumbo": 168,
-   "inclinacion": 76,
+   "inclinacion": 64,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 15.2,

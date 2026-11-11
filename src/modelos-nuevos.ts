@@ -640,7 +640,9 @@ export const ALTO_MESA = 20;
 export const torreLanzamiento = () => {
   const g = new THREE.Group();
   // Acero pintado gris de la torre (con oclusión en los colores de vértice) y acero claro de los brazos.
-  const m = K.std('#5A5F64', 0.62, 0.45);
+  // Acero de la torre: gris con óxido y desgaste (Starbase), poco metálico: con la luz dorada el metal muy reflectante
+  // se leía marrón plano (crítico 11-11).
+  const m = new THREE.MeshStandardMaterial({color: '#7A7F84', roughness: 0.62, metalness: 0.22, map: K.texDesgaste()});
   const claro = K.std('#8A8F94', 0.5, 0.55);
   const hormigon = K.std('#B9B3A7', 0.95);
   const L = 12;
