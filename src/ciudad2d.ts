@@ -129,9 +129,14 @@ const e = (x: unknown) => x as ExpressionSpecification;
  * los glifos locales (public/fonts) solo cubren el latino, el griego y los signos; `name:latin` es la transcripción
  * que OpenMapTiles da siempre que hay nombre.
  */
+// `name_en` de OpenMapTiles cae al `name` local cuando no hay inglés, y en esta compilación `name:latin` viene vacío: en
+// Tokio salían rótulos en kanji (barrido global 11-11, «東京駅丸の内北口»). Solo se usa si su primer carácter es latino
+// (comparación de cadenas: < U+0370, antes del griego); si no, nada.
+const latino = (k: string) => ['case', ['<', ['coalesce', ['get', k], ''], '\u0370'], ['coalesce', ['get', k], ''], ''];
+const primero = (a: unknown[], b: unknown[], c: unknown[]) => ['case', ['!=', a, ''], a, ['!=', b, ''], b, c];
 const nombreOsm = (idioma: 'es' | 'en') => e(idioma === 'es'
-  ? ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name_en'], '']
-  : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], '']);
+  ? primero(latino('name:es'), latino('name:latin'), latino('name_en'))
+  : primero(latino('name:en'), latino('name_en'), latino('name:latin')));
 /** Aparece entre Z0 y ZOOM_CIUDAD (de 0 a `max`). */
 const entrada = (max = 1) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, max]);
 /** Ancho de línea en metros reales a partir de z, como en los planos impresos: se dobla en cada nivel de zoom. */
@@ -204,6 +209,10 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
       paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+    // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
+    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 11,
+      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
+      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 11, 0, 13, 0.45])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
@@ -392,7 +401,7 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
 /** Capas de Natural Earth que a escala de ciudad sobran (costa y ríos toscos): se desvanecen al entrar el plano. */
 const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-relief-opacity'> = {
   'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
-  rios: 'line-opacity',
+  rios: 'line-opacity', 'rios-mayores': 'line-opacity',
   // Color por altitud del realista (verde → ocre): encima del suelo del plano pintaba la ciudad entera de verde (Madrid, 09-11).
   altitud: 'color-relief-opacity',
 };

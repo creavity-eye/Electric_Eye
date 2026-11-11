@@ -897,6 +897,13 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
 
   if (esVectorPropio) {
+    // Atlas sin la capa de ríos: aun así los GRANDES (rango ≤ 3 de Natural Earth: Amazonas, Nilo, Misisipi, Danubio…)
+    // se ven, finos y del color del agua del atlas (barrido global 11-11: Manaos a z6 sin el Amazonas).
+    if (!o.rios && id === 'atlas') {
+      capas.push({id: 'rios-mayores', type: 'line', source: 'ne-rios', minzoom: 3.5, filter: ['<=', ['coalesce', ['get', 'rank'], 9], 3],
+        layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4.5, 0.85] as unknown as ExpressionSpecification,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 6, 1.4, 9, 2.4] as unknown as ExpressionSpecification}});
+    }
     if (o.rios && id !== 'satelite' && id !== 'tierra') {
       capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
@@ -1749,6 +1756,16 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
+
+  // Oleaje en el mar de los estilos gráficos (barrido global 11-11: Pacífico, Komodo y Marsella en atlas, mar LISO de
+  // z10 a z17, 75–95 % del cuadro sin un solo detalle). El rizado de la ciudad 3D (ee-agua-ondas, src/ciudad3d.ts) sobre
+  // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
+  if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
+    const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
+    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 7,
+      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+  }
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
