@@ -23,8 +23,17 @@ const fuente = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const mision = fuente('src/mision-starship.ts');
 
 // 1) Escala de la lanzadera
-if (!/const kfp = enCaptura \? 1 : Math\.max\(k \* fpPad, legPad\)/.test(mision)) mal('la torre/mesa no usa el factor legible de la pila (legPad)');
-if (!/kBc = enCaptura \|\| T > 300 \? kfp : kB/.test(mision)) mal('el propulsor bajando no usa la escala de la torre');
+// Regla madre: la plataforma SIEMPRE a escala real (nunca más grande que el pueblo); el cohete solo se agranda lejos del
+// suelo (> 1,5 km), donde no hay referencias de escala del terreno; el despegue se lee acercando la cámara (z ≥ 15).
+if (!/const kfp = enCaptura \? 1 : k \* fpPad;/.test(mision) || /legPad/.test(mision)) mal('la plataforma no está a escala real');
+if (!/lejosDelSuelo = \(altM: number\) => suave\(1500, 4000, altM\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
+{
+  const losa = /K\.caja\(g, matHormigon, (\d+), (\d+),/.exec(fuente('src/modelos-nuevos.ts'));
+  if (!losa || Math.max(+losa[1], +losa[2]) > 600) mal(`losa de ${losa?.[1]} m (> 600 m)`);
+  const c0 = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara.find((k) => k.id === 'c0');
+  if (!(c0?.zoom >= 15)) mal(`despegue a z${c0?.zoom}: la torre a escala real no se lee (≥ 15)`);
+  if (!/zoom 15–16, 45°/.test(fuente('public/plantillas-chat.json'))) mal('la receta sigue con el despegue a z12');
+}
 if (/torre\.scale\.setScalar\((?!kfp)/.test(mision)) mal('la torre se escala con otro factor que kfp');
 
 // 2) Margen captura → espacio
@@ -145,7 +154,8 @@ if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-su
 
 // 15) Plataforma integrada (talud de grava y carretera de acceso), cobertura con mezcla suave de clases, someras con oleaje,
 //     terrazas del atlas difuminadas, guías rectas
-if (!/const talud = /.test(mn) || !/asfaltoAcceso/.test(mn)) mal('la losa de la plataforma sin talud ni carretera de acceso');
+if (!/const talud = /.test(mn)) mal('la losa de la plataforma sin talud');
+if (/asfaltoAcceso/.test(mn)) mal('carretera de acceso inventada en la pieza (no sigue ninguna vía real)');
 if (!/sats\.set\(k, S\)/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura de foto con clases en escalera (sin mezcla suave)');
 if (!/0\.35 \* smoothstep\(2\.0, 15\.0, prof\)/.test(agua)) mal('someras sin capa de oleaje (bloques de la foto)');
 if (!/id: 'mar-atlas-continuo'/.test(fuente('src/estilos.ts')) || /mar-terrazas-suave/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos (o línea con costuras de tesela)');

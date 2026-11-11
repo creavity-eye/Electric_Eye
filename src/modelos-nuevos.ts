@@ -805,7 +805,6 @@ export const torreLanzamiento = () => {
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
   // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
   // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
-  // de acceso de asfalto con arcén que sale del lado de la torre (tierra adentro: el cohete se aleja de ella hacia el mar).
   const texGrava = lienzo('grava-plataforma', 256, 256, (c, w, h) => {
     c.fillStyle = '#7C7568'; c.fillRect(0, 0, w, h);
     for (let k = 0; k < 2600; k++) {
@@ -823,11 +822,9 @@ export const torreLanzamiento = () => {
   talud.position.z = -1.35;
   talud.receiveShadow = true;
   g.add(talud);
-  const asfaltoAcceso = K.std('#3B3A38', 0.92, 0);
-  // Sale por +y (la trinchera de llamas ocupa −x).
-  K.caja(g, asfaltoAcceso, 9, 420, 0.25, 0, 93 + 210, -0.05);
-  K.caja(g, new THREE.MeshStandardMaterial({map: texGrava, color: '#9A927F', roughness: 1}), 16, 420, 0.18, 0, 93 + 210, -0.12);
-  K.repetir(g, new THREE.BoxGeometry(5, 0.18, 0.02), K.std('#D8D3C2', 0.6), Array.from({length: 30}, (_, i) => [0, 100 + i * 14, 0.21, Math.PI / 2]));
+  // Sin carretera de acceso inventada: una vía recta de kilómetros por el bosque no es real (crítico 11-11). Si hace
+  // falta, se conecta a la vía real de OpenStreetMap más cercana en el proyecto, no en la pieza.
+
   const texDelantal = lienzo('delantal-plataforma', 512, 512, (c, w, h) => {
     c.clearRect(0, 0, w, h);
     const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);

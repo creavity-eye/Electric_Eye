@@ -41,7 +41,7 @@
    "inclinacion": 45,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 11.9,
+   "zoom": 15.2,
    "seguir": "starship",
    "plano": "seguir_vehiculo"
   },
@@ -56,7 +56,7 @@
    "inclinacion": 45,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 11.95,
+   "zoom": 14.8,
    "seguir": "starship"
   },
   {

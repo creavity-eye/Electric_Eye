@@ -1444,11 +1444,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
     const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
     const fpPad = factor(mppPad);
-    // La plataforma (torre Mechazilla + mesa) a la MISMA escala que la pila que despega de ella (crítico del 11-11, PC
-    // del usuario: con cámara de seguimiento la pila se agranda hasta el 18 % del cuadro y la torre se quedaba a escala
-    // real, ~19 px a z12,3: el cohete despegaba de un suelo vacío). Proporción real torre/pila siempre.
-    const legPad = PANTALLA.seguir && mppPad > 0 ? (0.18 * RESOLUCION.value.y * mppPad) / H_PILA : 0;
-    const kfp = enCaptura ? 1 : Math.max(k * fpPad, legPad);
+    // La plataforma (torre Mechazilla + mesa) SIEMPRE a escala real (regla madre: la losa nunca más grande que el pueblo;
+    // crítico 11-11, PC t=0). Para que se lea, la cámara del despegue se acerca (z15–16), no se agranda la infraestructura.
+    const kfp = enCaptura ? 1 : k * fpPad;
     const mesa = (o.altoMesa ?? ALTO_MESA) * kfp;
     const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
     if (torre) torre.scale.setScalar(kfp);
@@ -1463,8 +1461,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const fpN = T < T_SEP ? fpPad : Math.max(factor(mppN), THREE.MathUtils.lerp(factor(mppN), fpSola, suave(T_SEP + 20, T_SECO, T)));
     // Cámara de seguimiento: la pieza seguida nunca baja de un tamaño legible (≥ 18 % del alto del cuadro). A 87 km de
     // altura el propulsor se perdía en el 9:16 (Starship desde Necoclí, 22 s).
-    const legible = (alto: number, mpp: number) => (PANTALLA.seguir && mpp > 0 ? (0.18 * RESOLUCION.value.y * mpp) / alto : 0);
-    const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN));
+    // Solo cuando no hay referencias de escala del terreno: el factor entra entre 1,5 y 4 km de altura (en la plataforma y
+    // bajando a la torre, todo a escala real junto a la torre y el pueblo; crítico 11-11).
+    const lejosDelSuelo = (altM: number) => suave(1500, 4000, altM);
+    const legible = (alto: number, mpp: number, altM = 1e9) =>
+      (PANTALLA.seguir && mpp > 0 ? Math.max(k, (0.18 * RESOLUCION.value.y * mpp) / alto * lejosDelSuelo(altM) + k * (1 - lejosDelSuelo(altM))) : 0);
+    const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN, naveAlt(T)));
     const offNave = HI * kN;
     // Dirección de vuelo (de la base) y rumbo horizontal.
     const dT = T < 30 ? 0.4 : T < 600 ? 1 : 5;
@@ -1517,9 +1519,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA))));
       // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
-      const kBc = enCaptura || T > 300 ? kfp : kB;
+      const kBc = enCaptura ? kfp : kB; // bajando, kB ya vuelve a escala real por debajo de 1,5 km
       booster.scale.setScalar(Math.max(kBc, 1e-6));
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;

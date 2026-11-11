@@ -64,7 +64,7 @@ for (const f of ['16x9', '9x16']) {
   const dz = vertical ? -0.4 : 0;
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
-    toma(0, {zoom: 12.3 + dz, seguir: 'starship', plano: 'seguir_vehiculo'}), toma(4.99, {zoom: 12.35 + dz, seguir: 'starship'}),
+    toma(0, {zoom: 15.6 + dz, seguir: 'starship', plano: 'seguir_vehiculo'}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship'}),
     toma(5, {zoom: 10.6 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 55}), toma(9.49, {zoom: 10.4 + dz, seguir: 'starship', rumbo: 8, inclinacion: 55}),
     toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
     toma(13.5, {zoom: 8.2 + dz, seguir: 'starship', corte: true, rumbo: 14, inclinacion: 50}), toma(17.49, {zoom: 8 + dz, seguir: 'starship', rumbo: 11, inclinacion: 50}),
