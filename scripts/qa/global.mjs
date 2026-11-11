@@ -24,7 +24,7 @@ export const SITIOS_GLOBALES = [
 export const ESTILOS_GLOBALES = ['hiperreal', 'atlas', 'geopolitico'];
 export const ZOOMS_GLOBALES = [6, 10, 14, 17];
 /** Mitad de cada meseta de 3 s (2 s quieta + 1 s de paso). */
-export const TIEMPOS_GLOBALES = ZOOMS_GLOBALES.map((_, i) => i * 3 + 1);
+export const TIEMPOS_GLOBALES = process.env.EE_GLOBAL_T ? process.env.EE_GLOBAL_T.split(',').map(Number) : ZOOMS_GLOBALES.map((_, i) => i * 3 + 1);
 /** Selección rápida de la puerta: un caso por familia de fallo (selva plana, costa, ciudad, mar). */
 export const RAPIDOS_GLOBALES = ['selva-congo/hiperreal', 'marsella/atlas', 'nueva-york/geopolitico', 'pacifico/hiperreal'];
 
@@ -49,7 +49,9 @@ export const proyectoGlobal = (s, estilo, {idioma = 'es'} = {}) => {
     version: 1, id: `global-${id}-${estilo}`, nombre, ancho: 1920, alto: 1080, fps: 30, duracion: 12, estilo, esquema: 2,
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: false,
       modelos3d: true, ciudades: true, rios: true, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45,
-      desenfoque: 0.6, etalonaje: 0, idioma, ...OPCIONES_ESTILO[estilo]},
+      desenfoque: 0.6, etalonaje: 0, idioma, ...OPCIONES_ESTILO[estilo],
+      // Diagnóstico por capas: EE_GLOBAL_OPC='{"etalonajeFoto":false}' apaga piezas una a una.
+      ...(process.env.EE_GLOBAL_OPC ? JSON.parse(process.env.EE_GLOBAL_OPC) : {})},
     fuente: 'Natural Earth · OpenStreetMap',
     camara,
     elementos: [

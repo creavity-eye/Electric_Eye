@@ -133,11 +133,11 @@ def escalera(ruta, T=64):
 
 def nitidez(ruta):
     """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
-    arriba y abajo). Borrón de foto sobreescalada, mar liso o lámina beige: < 5 (calibrado con el barrido global 11-11:
-    sanos 9–36, z17 hiperreal sin relevo 2,9–4,8, atlas liso 0,1–2,2)."""
+    arriba y abajo), siempre a 960 de ancho (el cazador renderiza a 960×540 y el circuito a 1920×1080). Borrón de foto
+    sobreescalada, mar liso o lámina beige: < 6,5 (barrido global 11-11: sanos 7,6–36; z17 sin relevo ≤ 6; atlas liso
+    0,1–3). Normalizada por luminancia (escenas oscuras de hiperreal, Járkov z10: referencia 0,4, como mucho ×2,5)."""
     im = Image.open(ruta).convert('L')
     w, h = im.size
-    # Siempre a 960 de ancho: el cazador renderiza a 960×540 y el circuito a 1920×1080; mismos umbrales en los dos.
     a = np.asarray(im.resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32)
     H, W = a.shape
     c = a[int(H * .3):int(H * .75), int(W * .05):int(W * .95)]
@@ -145,8 +145,6 @@ def nitidez(ruta):
     T = 16
     hh, ww = l.shape
     bl = l[:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))
-    # Normalizada por luminancia (ronda 2: escenas oscuras de hiperreal, Járkov z10, salían «borrón» con el mismo detalle
-    # relativo): referencia a luminancia media 0,4; nunca se multiplica por más de 2,5.
     med_l = float(c.mean()) / 255
     return round(float(np.median(bl)) * min(2.5, 0.4 / max(0.16, med_l)), 2)
 

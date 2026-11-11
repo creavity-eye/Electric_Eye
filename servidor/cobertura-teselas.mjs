@@ -263,7 +263,9 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         if (!c || c === SIN_DATO) continue;
         const col = cols[c];
         // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
-        const f = 1 + 0.14 * p * (z >= 15 ? 2.4 : z >= 13 ? 1.5 : 1) * patron(c, gx, gy);
+        // La ciudad (clase 5) con su grano de tejados ×3: a z9–11, antes de las calles de OSM, Manhattan era una mancha
+        // salmón lisa (ronda 3, Nueva York geopolítico z10).
+        const f = 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
@@ -431,6 +433,15 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
           return m0 < 9 ? v + (muestra(t, uu, vv, m0 + 1) - v) * (mip - m0) : v;
         };
         d += w * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
+        // Segunda octava a 7× la escala (manchas de 100 m en vez de 15): a z15–17 la primera se promedia en su mip y el
+        // prado o la arena quedaban lisos (barrido global 11-11, Komodo y Járkov en atlas a z17). Mip propio, más fino.
+        const mip2 = Math.max(0, Math.min(9, Math.log2(mPx / (texel * 7))));
+        const m2 = Math.floor(mip2);
+        const fil2 = (uu, vv) => {
+          const v2 = muestra(t, uu, vv, m2);
+          return m2 < 9 ? v2 + (muestra(t, uu, vv, m2 + 1) - v2) * (mip2 - m2) : v2;
+        };
+        d += w * 0.42 * (fil2(u / 7 + 0.13, w2 / 7 + 0.71) + fil2(w2 / 7 * 0.93 + 0.29, -u / 7 * 0.93 + 0.47));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;

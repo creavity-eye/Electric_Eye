@@ -333,6 +333,73 @@ const ondasAgua = () => {
   return g.getImageData(0, 0, n, n);
 };
 
+/**
+ * Oleaje del mar abierto de los estilos gráficos (src/estilos.ts, mar-oleaje): trazos cortos y DENSOS de cresta clara y
+ * seno oscuro, con dirección dominante (el mar de fondo), sin costuras. El rizado de la ciudad (ondasAgua) era tan disperso
+ * que a 0,35 el mar seguía liso al 72 % (barrido global 11-11, Pacífico atlas z10–17).
+ */
+const oleajeMar = () => {
+  const n = 128;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d', {willReadFrequently: true})!;
+  const r = azar(9173);
+  g.lineCap = 'round';
+  for (let i = 0; i < 420; i++) {
+    const x = r() * n, y = r() * n, l = 5 + r() * 14, a = -0.25 + r() * 0.5;
+    const claro = r() < 0.55;
+    g.strokeStyle = claro ? `rgba(255,255,255,${0.2 + r() * 0.3})` : `rgba(10,40,60,${0.14 + r() * 0.18})`;
+    g.lineWidth = 0.7 + r() * 1.2;
+    for (const [dx, dy] of [[0, 0], [-n, 0], [n, 0], [0, -n], [0, n], [-n, -n], [n, n], [-n, n], [n, -n]]) {
+      g.beginPath();
+      g.moveTo(x + dx, y + dy);
+      g.quadraticCurveTo(x + dx + (l / 2) * Math.cos(a), y + dy - 1.5 + (l / 2) * Math.sin(a), x + dx + l * Math.cos(a), y + dy + l * Math.sin(a));
+      g.stroke();
+    }
+  }
+  return g.getImageData(0, 0, n, n);
+};
+
+/**
+ * Tejados para el relevo de la foto (src/ciudad2d.ts, plano-foto-edificios): mosaico de parcelas de tonos de cubierta
+ * reales (pizarra, zinc, teja, hormigón, grava, chapa) con grano fino. Como patrón en coordenadas del mundo, cada edificio
+ * toma una parte distinta: los tejados ya no salen todos del mismo color (las teselas apenas traen datos para un hash).
+ */
+const tejadosMosaico = () => {
+  // Tonos por parcela de 96 px (mayor que un edificio a z15–17) fundidos en suave (rejilla 4×4 que casa en los bordes,
+  // interpolación con suavizado): cada edificio toma casi un tono y no hay cortes rectos dentro de un tejado.
+  const n = 384, k = 4;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d', {willReadFrequently: true})!;
+  const r = azar(5521);
+  // Claros y medios (adobe, terraza, chapa, hormigón, teja, pizarra): con tonos oscuros, en un cuadro claro (desierto) el
+  // etalonaje los llevaba a NEGRO (revisión del coordinador, Tamanrasset z17).
+  const tonos = ['#C9B79C', '#B8A68A', '#D8CDB8', '#A89A86', '#8F4F3A', '#B5AFA4', '#7A746C', '#D2C3AA', '#A86A4E', '#6E6C6A']
+    .map((h) => [1, 3, 5].map((o) => parseInt(h.slice(o, o + 2), 16)));
+  const rej = Array.from({length: k * k}, () => tonos[Math.floor(r() * tonos.length)]);
+  const img = g.createImageData(n, n);
+  const suave = (t: number) => { const u = Math.min(1, Math.max(0, (t - 0.35) / 0.3)); return u * u * (3 - 2 * u); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const fx = (x / n) * k, fy = (y / n) * k;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy), tx = suave(fx - i0), ty = suave(fy - j0);
+    const c = (i: number, j: number) => rej[((j % k) * k) + (i % k)];
+    const o = (y * n + x) * 4;
+    for (let q = 0; q < 3; q++) {
+      const a0 = c(i0, j0)[q] * (1 - tx) + c(i0 + 1, j0)[q] * tx, a1 = c(i0, j0 + 1)[q] * (1 - tx) + c(i0 + 1, j0 + 1)[q] * tx;
+      img.data[o + q] = a0 * (1 - ty) + a1 * ty;
+    }
+    img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const d = g.getImageData(0, 0, n, n);
+  for (let k = 0; k < d.data.length; k += 4) {
+    const v = (r() - 0.5) * 18;
+    d.data[k] += v; d.data[k + 1] += v; d.data[k + 2] += v;
+  }
+  return d;
+};
+
 const preparados = new WeakSet<MapLibre>();
 /**
  * Pone en el mapa las imágenes de la ciudad (fachadas de noche). Se llama una vez por mapa, al crearlo: cada cambio de
@@ -354,6 +421,8 @@ export const prepararCiudad3d = (map: MapLibre) => {
       // Las texturas son fijas (semilla fija): se dibujan una vez por sesión, no en cada cambio de estilo (styledata).
       for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, texturaFija(v, () => fachadaNoche(v)), {pixelRatio: 2});
       if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', texturaFija('ee-agua-ondas', ondasAgua), {pixelRatio: 2});
+      if (!map.hasImage('ee-tejados')) map.addImage('ee-tejados', texturaFija('ee-tejados', tejadosMosaico), {pixelRatio: 1});
+      if (!map.hasImage('ee-mar-oleaje')) map.addImage('ee-mar-oleaje', texturaFija('ee-mar-oleaje', oleajeMar), {pixelRatio: 2});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
     }

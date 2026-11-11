@@ -55,13 +55,15 @@ const baches = (caso, fotos) => {
     return [f.t, r];
   });
   if (!rutas.length) return [];
-  const py = spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rutas.map((x) => x[1]), '--json'], {encoding: 'utf8'});
+  // Planos de continente (z < 9): la foto a esa escala es suave de verdad (2 km por píxel); allí el borrón empieza en 3.
+  const zoomDe = (t) => fotos.find((f) => f.t === t)?.zoom ?? 99;
+  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...extra], {encoding: 'utf8'}).stdout : '{}';
   let datos = {};
-  try { datos = JSON.parse(py.stdout); } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: `detector_bache.py no respondió: ${(py.stderr || '').slice(0, 160)}`, sospechoso: 'execution/detector_bache.py'}]; }
+  try { datos = {...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) < 9), ['--min-nitidez=3', '--max-rayas=9'])), ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 9), []))}; } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: 'detector_bache.py no respondió', sospechoso: 'execution/detector_bache.py'}]; }
   return rutas.flatMap(([t, r]) => {
     const d = datos[r];
     return d && !d.bien ? [{codigo: 'BACHE', gravedad: 'alta', t,
-      detalle: `mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto}`,
+      detalle: `mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto} · nitidez ${d.nitidez} · rayas ${d.rayas}`,
       sospechoso: 'src/hiperreal*.ts · servidor/costa-teselas.mjs · src/estilos*.ts'}] : [];
   });
 };

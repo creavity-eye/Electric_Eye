@@ -184,7 +184,7 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada()}},
+        k.urbano]), 'fill-opacity': entrada(p.conCobertura ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
       // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
@@ -218,9 +218,9 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
     // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
-    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 11,
+    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 11, 0, 13, 0.45])}},
+      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 0.6, 11.5, 0.7])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
@@ -328,11 +328,6 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
   const h = e(['coalesce', ['get', 'render_height'], 6]);
   // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
-  // Hash determinista de id y altura: los id de OSM en las teselas son pares (×10 + tipo) y con «id % 8» casi todos caían
-  // en 4 tonos que la luz igualaba (ronda 2 del barrido: Chamonix z17 en un solo beige). Paleta de tejados reales con más
-  // contraste: pizarra, zinc, teja, hormigón claro, grava, chapa.
-  const tejado = e(['match', ['%', ['+', ['*', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 7919], ['*', ['floor', h], 31]], 9],
-    0, '#5A5650', 1, '#8A8478', 2, '#3F3D3B', 3, '#8F4F3A', 4, '#B5AFA4', 5, '#6B5446', 6, '#9A9488', 7, '#4C5257', '#A86A4E']);
   return [
     {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
       layout: {'line-cap': 'round', 'line-join': 'round'},
@@ -340,7 +335,7 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
         'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
           18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
     {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
-      paint: {'fill-extrusion-color': tejado, 'fill-extrusion-opacity': fundido(0.92),
+      paint: {'fill-extrusion-pattern': 'ee-tejados', 'fill-extrusion-opacity': fundido(0.92),
         'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
         'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
         'fill-extrusion-vertical-gradient': true}},

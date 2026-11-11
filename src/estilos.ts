@@ -1762,17 +1762,20 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Oleaje en el mar de los estilos gráficos (barrido global 11-11: Pacífico, Komodo y Marsella en atlas, mar LISO de
   // z10 a z17, 75–95 % del cuadro sin un solo detalle). El rizado de la ciudad 3D (ee-agua-ondas, src/ciudad3d.ts) sobre
   // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
-  if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
-    const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
+  // En hiperreal también, más suave: el mar abierto de EOX es un azul liso (ronda 3, Pacífico hiperreal: 91 % sin detalle).
+  if (!['noche', 'luces', 'noche-dramatica'].includes(id)) {
+    const foto = ESTILOS_FOTO.includes(id);
+    const iMar = Math.max(...['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
     if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
-      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false,
+        'fill-opacity': (foto ? ['interpolate', ['linear'], ['zoom'], 5, 0, 7, 0.25, 10, 0.4, 14, 0.5]
+          : ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.35, 9, 0.6, 14, 0.75]) as unknown as ExpressionSpecification}});
   }
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
-  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 0.7} as OpcionesEstilo : o,
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
     c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
