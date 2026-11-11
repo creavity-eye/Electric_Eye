@@ -1937,7 +1937,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           const g = 0.7 + 0.12 * azar(i, 146); // gris crema con polvo (crítico 11-11: blanco plano)
           b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
-          if (azar(i, 147) < 0.3) b.c.lerp(lin('#B9A58A'), 0.45);
+          if (azar(i, 147) < 0.5) { b.c.lerp(lin('#B9A58A'), 0.5); b.p.z += 5 * e * m * azar(i, 152); } // polvo que se levanta en rachas
           b.a = 0.72 * suave(0, 0.18, e) * Math.exp(-e / 6);
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.

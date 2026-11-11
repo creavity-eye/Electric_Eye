@@ -21,6 +21,7 @@ import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
+import {entornoCielo} from './entorno-cielo';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
 import {efectosVehiculoMision} from './efectos-lanzamiento';
@@ -508,6 +509,13 @@ class CapaAtaques implements CustomLayerInterface {
       return;
     }
     this.fotograma++;
+    // Reflejos del cielo de la escena (src/entorno-cielo.ts): sol en la dirección de la luz de la capa, PMREM una vez.
+    if (!this.escena.environment) {
+      const d = POS_SOL.clone().normalize();
+      const az = (Math.atan2(d.x, d.y) * 180) / Math.PI, el = (Math.asin(d.z) * 180) / Math.PI;
+      this.escena.environment = entornoCielo(this.renderer, az, el);
+      this.escena.environmentIntensity = 0.55;
+    }
     // Marco común: el origen del primer ataque o, en un combate urbano, su blanco (medidas reales cerca de él).
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const o = MercatorCoordinate.fromLngLat({lng: ref(visibles[0].e)[0], lat: ref(visibles[0].e)[1]}, 0);

@@ -58,7 +58,7 @@ ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
 try {
   const entrada = join(dir, 'e.ts');
-  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nimport {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';\nexport {THREE, misionStarship, planMision, torreLanzamiento};`);
+  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nimport {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';\nimport {escenaCielo} from '${raiz}src/entorno-cielo.ts';\nexport {THREE, misionStarship, planMision, torreLanzamiento, escenaCielo};`);
   const salida = join(dir, 'p.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
     mainFields: ['module', 'main'], loader: {'.glsl': 'text', '.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.css': 'empty'}});
@@ -77,8 +77,18 @@ try {
     let mastiles = 0, depositos = 0;
     torre.traverse((o) => { if (!o.isMesh) return; const b = new m.THREE.Box3().setFromObject(o), t = b.getSize(new m.THREE.Vector3());
       if (t.z > 170 && t.x < 4 && t.y < 4) mastiles++; if (t.x > 6 && t.x < 9 && t.y > 6 && t.y < 9 && t.z > 15 && t.z < 30) depositos++; });
-    ok(mastiles >= 4, `plataforma: torres pararrayos (${mastiles} ≥ 4)`);
+    ok(mastiles === 0, `plataforma: sin postes gigantes que dominen el plano (${mastiles})`);
     ok(depositos >= 8, `plataforma: granja de tanques verticales (${depositos} ≥ 8)`);
+    // Celosía fina: barras delgadas (Ø ≤ 0,3 m) de la torre en número de trama densa, no cuatro cruces por tramo.
+    let finas = 0;
+    torre.traverse((o) => { if (!o.isMesh || !o.geometry) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (b.max.x - b.min.x <= 0.3 && Math.abs(b.max.y - b.min.y - 1) < 1e-3 && o.scale.y > 3) finas++; });
+    ok(finas >= 250, `torre: celosía fina (${finas} barras delgadas ≥ 250)`);
+  }
+  // Reflejos: cúpula de cielo con el sol donde toca (cualquier hora y lugar) y enganchada a la capa de las piezas.
+  {
+    const e = m.escenaCielo(90, 30), d = e.userData.dirSol;
+    ok(d && d.x > 0.8 && Math.abs(d.y) < 0.05 && Math.abs(d.z - 0.5) < 0.01, `entorno: sol al este a 30° en la cúpula (${d?.toArray().map((v) => v.toFixed(2))})`);
+    ok(/escena\.environment = entornoCielo\(/.test(readFileSync(join(raiz, 'src', 'capa-ataques.ts'), 'utf8')), 'entorno: la capa de las piezas 3D usa el cielo como mapa de entorno');
   }
   // La misión real del mapa (src/mision-starship.ts, la que pinta capa-ataques), no el efecto antiguo.
   const ef = m.misionStarship({en: new m.THREE.Vector3(), escala: 1, inicio: 0, regreso: 'torre'});

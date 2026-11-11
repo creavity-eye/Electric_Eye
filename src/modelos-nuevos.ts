@@ -665,6 +665,17 @@ export const torreLanzamiento = () => {
       viga.scale.set(Math.abs(d.x) > 1 ? 1 : 0.55, Math.abs(d.y) > 1 ? 1 : 0.55, 1);
       K.barra(g, m, a.clone().setZ(z + 0.7), b.clone().setZ(z + tramo), 0.22, 8);
       K.barra(g, m, b.clone().setZ(z + 0.7), a.clone().setZ(z + tramo), 0.22, 8);
+      // Celosía fina (Mechazilla de Starbase): montante horizontal a media altura y riostras secundarias en X en cada
+      // medio tramo, de tubo más delgado: de lejos se lee como trama densa y no como cuatro cruces de juguete.
+      if (z + tramo < alto - 1) {
+        const zm = z + tramo / 2;
+        K.barra(g, m, a.clone().setZ(zm), b.clone().setZ(zm), 0.14, 6);
+        const mid = a.clone().add(b).multiplyScalar(0.5);
+        for (const [z0, z1] of [[z + 0.7, zm], [zm, z + tramo]]) {
+          K.barra(g, m, a.clone().setZ(z0), mid.clone().setZ(z1), 0.1, 5);
+          K.barra(g, m, mid.clone().setZ(z0), b.clone().setZ(z1), 0.1, 5);
+        }
+      }
     }
     // Pasarela interior cada dos tramos.
     if ((z / tramo) % 2 === 0) K.caja(g, K.rejilla(), L - 1, L - 1, 0.15, cx, 0, z + 0.3);
@@ -912,8 +923,7 @@ export const torreLanzamiento = () => {
     K.caja(g, K.std('#B8BCC0', 0.4, 0.6), 0.8, 3.2, 3.2, 5.9, 0, zq + 1.2);
   }
   // Granja de tanques ampliada (Starbase «OLM tank farm» y LC-39A): fila de esferas/cilindros verticales de LOX, LCH4 y
-  // LN2, cilindros horizontales en cunas y un rack de tuberías aislado hasta la mesa; y torres pararrayos (catenaria) en
-  // las esquinas, como en todas las plataformas grandes (LC-39A, SLC-40, Starbase). Genérico: vale en cualquier sitio.
+  // LN2, cilindros horizontales en cunas y un rack de tuberías aislado hasta la mesa; Genérico: vale en cualquier sitio.
   for (let k = 0; k < 6; k++) {
     const x = 36 + (k % 3) * 9, y = 18 + Math.floor(k / 3) * 9;
     K.cilindro(g, chapa, 3.6, 3.6, 18 + (k % 2) * 6, x, y, 0, 28);
@@ -922,12 +932,8 @@ export const torreLanzamiento = () => {
   const tubo = K.std('#C9CCCF', 0.45, 0.4);
   for (const dy of [-1.2, 0, 1.2]) K.barra(g, tubo, V(48, 2 + dy, 3), V(12, 2 + dy, 3), 0.45, 8);
   for (let i = 0; i < 9; i++) K.caja(g, K.std('#6A6E72', 0.6, 0.4), 0.4, 4, 3, 14 + i * 4, 2, 0);
-  const pararrayos = K.std('#8C9094', 0.55, 0.45);
-  for (const [x, y] of [[-74, -74], [74, -74], [-74, 74], [74, 74]]) {
-    K.barra(g, pararrayos, V(x, y, 0), V(x, y, 180), 0.9, 8);
-    K.barra(g, pararrayos, V(x, y, 180), V(x, y, 192), 0.2, 4);
-  }
-  for (const [a, b] of [[[-74, -74], [74, -74]], [[-74, 74], [74, 74]]]) K.barra(g, K.std('#3A3C3E', 0.6, 0.6), V(a[0], a[1], 178), V(b[0], b[1], 178), 0.06, 4);
+  // Sin mástiles pararrayos: con el factor de lectura salían como postes gruesos de 180 m que dominaban el plano de
+  // captura (render local 11-11); la torre ya lleva su pararrayos en la corona.
   // brazos: los dos palillos (rotation.z = −π/2 − lado · apertura; 0,3 abiertos, ~0,02 cerrados sobre el propulsor).
   g.userData = {alto: 145, ancho: L, brazos, alturaBrazos: 98};
   return g;
