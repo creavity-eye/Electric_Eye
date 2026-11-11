@@ -1318,18 +1318,19 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       const frente = suave(0.45, 1, r / ((14 + rMax) * fNube));
       const sube = ((0.5 + 1.4 * azar(i, 5)) * e * (0.25 + 0.9 * frente) + 6 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 4))) * fNube;
       pos.set(Math.cos(az) * r, Math.sin(az) * r, 3 + sube + 3 * azar(i, 7) * fNube);
-      // Deriva con el viento del golfo (hacia el noroeste).
-      pos.x -= 0.8 * e;
-      pos.y += 0.6 * e;
+      // Viento: la nube se rasga y se tumba a sotavento (cizalla que crece con la altura y la edad), no lóbulos redondos.
+      const ciz = 1 + 0.25 * sube / Math.max(1, fNube);
+      pos.x -= (0.8 + 1.6 * azar(i, 13)) * e * ciz;
+      pos.y += (0.6 + 1.2 * azar(i, 14)) * e * ciz;
       p.p.copy(pos);
       p.tam = Math.max(Math.min(30, 6 + 2.5 * e + 8 * azar(i, 8)) * fNube, (5 + 3 * azar(i, 8)) * mpp) * k;
-      const g = 0.74 + 0.12 * azar(i, 9); // vapor con polvo y sombra propia: nunca blanco puro bajo el sol
-      p.c.setRGB(g, g * 0.985, g * 0.96);
+      const g = 0.7 + 0.12 * azar(i, 9); // vapor con polvo y sombra propia: gris crema, nunca blanco puro bajo el sol
+      p.c.setRGB(g, g * 0.97, g * 0.9);
       const tinte = enciende * Math.exp(-r / (60 * fNube)) * Math.exp(-alt / (150 * fp));
       p.c.lerp(naranja, 0.35 * tinte);
       // Junto a la mesa, más tenue: la base de la pila y las patas se ven a través del vapor.
       const cerca = suave(20 * fNube, 55 * fNube, r);
-      p.a = 0.78 * suave(0, 0.4, e) * Math.exp(-e / 40) * (0.35 + 0.65 * cerca);
+      p.a = 0.78 * suave(0, 0.4, e) * Math.exp(-e / 40) * (0.35 + 0.65 * cerca) * (0.45 + 0.55 * azar(i, 15)); // bordes rasgados
     });
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};

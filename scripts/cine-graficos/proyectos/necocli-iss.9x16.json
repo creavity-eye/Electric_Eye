@@ -23,7 +23,7 @@
   "colorearPaises": false,
   "grano": 0,
   "vineta": 0.45,
-  "desenfoque": 0.2,
+  "desenfoque": 0.05,
   "etalonaje": 0,
   "idioma": "es",
   "ciudadHoraDorada": true

@@ -314,9 +314,10 @@ const altura = (u, v, out) => { // copa más alta en (u, v): {h, nx, ny, nz} (h 
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
     const a = ci + di, b = cj + dj;
     const h1 = hash(a * 3 + 11, b * 7 + 5);
-    if (h1 < 0.07) continue; // claro natural del dosel
+    // Claros: más donde el bosque es secundario o abierto (densidad que varía a 60–200 m), nunca uniforme.
+    if (h1 < 0.06 + 0.16 * Math.max(0, fbm(a * CELDA / 140 + 9, b * CELDA / 140))) continue;
     const px = (a + 0.15 + 0.7 * hash(a, b + 91)) * CELDA, py = (b + 0.15 + 0.7 * hash(a + 37, b)) * CELDA;
-    const r = 3 + 8 * hash(a + 13, b + 29) ** 2.2; // la mayoría 3–6 m, algún emergente de 10 m
+    const r = 2.4 + 10.5 * hash(a + 13, b + 29) ** 2.6; // copas de 2,4 a 13 m: palmas, guarumos y emergentes // la mayoría 3–6 m, algún emergente de 10 m
     const dx = u - px, dy = v - py, q = (dx * dx + dy * dy) / (r * r);
     if (q >= 1) continue;
     const hz = r * 1.6 * (0.6 + 0.4 * h1) * Math.sqrt(1 - q) + r * 1.2; // cúpula sobre el tronco
@@ -342,15 +343,15 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
   if (h <= 0) luz = -0.85; // claro: sotobosque en sombra
   else {
     const lam = (N1.nx * sx * ce + N1.ny * sy * ce + N1.nz * se) / Math.hypot(N1.nx, N1.ny, N1.nz);
-    luz = 0.75 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.35 * N1.tono;
+    luz = 0.6 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
   }
   // Sombra proyectada: algo más alto entre el punto y el sol.
   const tg = se / ce;
   for (const paso of [2.5, 5, 9]) {
     const hs = altura(u + sx * paso, v + sy * paso, N2);
-    if (hs > h + paso * tg) { luz = Math.min(luz, -0.55 - 0.3 * (h <= 0)); break; }
+    if (hs > h + paso * tg) { luz = Math.min(luz, -0.4 - 0.25 * (h <= 0)); break; }
   }
-  const manchas = 0.28 * fbm(X / 160 + 40, Y / 160) + 0.14 * fbm(X / 45, Y / 45 + 21);
+  const manchas = 0.34 * fbm(X / 220 + 40, Y / 220) + 0.18 * fbm(X / 60, Y / 60 + 21);
   return Math.max(-1, Math.min(1, luz * 0.8 + manchas));
 };
 
