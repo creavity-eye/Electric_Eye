@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// Ciudades 3D «brutales» (11-11): Bogotá, Nueva York, Dubái y Kiev en 3D de día y de noche con el motor del vídeo
+// (render.html). Comprueba que las fachadas no son cajas lisas (textura medida: desviación local del brillo en la zona
+// de edificios), que de día hay sombras proyectadas (zonas oscuras coherentes) y que de noche hay ventanas encendidas
+// (píxeles cálidos brillantes sobre fondo oscuro). Con --capturas deja láminas en docs/img/brutal/ciudades-<id>[-<sufijo>].jpg.
+// Uso: node scripts/prueba-brutal-ciudades.mjs [puerto] [--capturas] [--sufijo=antes] [--solo=bogota,kiev]
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const PUERTO = Number(args.find((a) => /^\d+$/.test(a)) ?? 9041);
+const capt = args.includes('--capturas');
+const sufijo = args.find((a) => a.startsWith('--sufijo='))?.split('=')[1] ?? '';
+const solo = args.find((a) => a.startsWith('--solo='))?.split('=')[1].split(',');
+const CIUDADES = ['bogota', 'nueva-york', 'dubai', 'kiev'].filter((id) => !solo || solo.includes(id));
+const cat = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.json'), 'utf8')).ciudades;
+const fallos = [];
+const ver = (ok, txt) => { console.log(`${ok ? '✓' : '✗'} ${txt}`); if (!ok) fallos.push(txt); };
+const [ANCHO, ALTO] = [960, 540];
+
+// Métricas en el navegador sobre la imagen: textura (desviación local 4×4 del brillo, media), fracción oscura
+// (sombras) y fracción de píxeles cálidos brillantes (ventanas encendidas).
+const medir = async (pag, url) => pag.evaluate(async (url) => {
+  const im = new Image(); im.src = url; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+  const L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2];
+  let tex = 0, n = 0, osc = 0, calidos = 0, media = 0;
+  for (let y = Math.floor(H * 0.3); y < H - 4; y += 4) for (let xx = 0; xx < W - 4; xx += 4) {
+    let s = 0, s2 = 0;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = L[(y + j) * W + xx + i]; s += v; s2 += v * v; }
+    const m = s / 16; tex += Math.sqrt(Math.max(0, s2 / 16 - m * m)); n++;
+  }
+  for (let i = 0; i < W * H; i++) {
+    media += L[i];
+    if (L[i] < 60) osc++;
+    if (L[i] > 150 && d[i * 4] > d[i * 4 + 2] + 40) calidos++;
+  }
+  return {textura: tex / n, oscuro: osc / (W * H), calidos: calidos / (W * H), media: media / (W * H)};
+}, url);
+
+let vite = null, nav = null;
+try {
+  const {createServer} = await import('vite');
+  vite = await createServer({root: RAIZ, configFile: join(RAIZ, 'vite.config.ts'), logLevel: 'error', optimizeDeps: {esbuildOptions: {target: 'es2022'}},
+    server: {host: '127.0.0.1', port: PUERTO, strictPort: true, hmr: false, watch: null}});
+  await vite.listen();
+  const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
+  const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
+  if (capt) mkdirSync(join(RAIZ, 'docs/img/brutal'), {recursive: true});
+  for (const id of CIUDADES) {
+    const c = cat.find((x) => x.id === id);
+    if (!c?.encuadre3d) { ver(false, `${id}: sin encuadre 3D en el catálogo`); continue; }
+    const imgs = [];
+    for (const noche of [false, true]) {
+      const e = c.encuadre3d;
+      const p = {version: 1, id: `bc-${id}`, nombre: c.nombre, ancho: ANCHO, alto: ALTO, fps: 30, duracion: 3, estilo: 'atlas', esquema: 2,
+        opciones: {relieve: true, globo: false, modelos3d: true, ciudades: true, mares: true, etiquetasPaises: true, idioma: 'es', idiomaElegido: true,
+          ciudad: true, ciudad3d: true, ciudadAspecto: c.aspecto, ciudadNoche: noche},
+        fuente: '© OpenStreetMap contributors', elementos: [],
+        camara: [{id: 'a', t: 0, centro: e.centro, zoom: Math.max(e.zoom, 15.6), rumbo: e.rumbo, inclinacion: Math.max(e.inclinacion, 58), curva: 'suave', vuelo: false}]};
+      const pag = await nav.newPage({viewport: {width: 1100, height: 700}});
+      const t0 = Date.now();
+      try {
+        await pag.routeWebSocket(/.*/, () => {});
+        await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 240000});
+        await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 240000});
+        const url = await pag.evaluate(async (p) => (await window.eeFotos(p, p.ancho, [0.4], true))[0].url, p);
+        const m = await medir(pag, url);
+        const et = `${id} ${noche ? 'noche' : 'día'}`;
+        console.log(`· ${et}: textura ${m.textura.toFixed(2)}, oscuro ${(m.oscuro * 100).toFixed(1)} %, cálidos ${(m.calidos * 1000).toFixed(1)} ‰, media ${m.media.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+        if (!noche) ver(m.textura > 4, `${et}: fachadas y calles con textura, no cajas lisas (desviación local ${m.textura.toFixed(2)} > 4)`);
+        if (!noche) ver(m.oscuro > 0.01 && m.oscuro < 0.6, `${et}: sombras proyectadas presentes sin tapar la escena`);
+        if (noche) ver(m.calidos > 0.002, `${et}: ventanas y calles encendidas (${(m.calidos * 1000).toFixed(1)} ‰ de píxeles cálidos)`);
+        if (noche) ver(m.media < 110, `${et}: es de noche (brillo medio ${m.media.toFixed(0)})`);
+        imgs.push(url);
+      } catch (err) {
+        ver(false, `${id} ${noche ? 'noche' : 'día'}: ${err.message.split('\n')[0]}`);
+      } finally {
+        await pag.close().catch(() => {});
+      }
+    }
+    if (capt && imgs.length === 2) {
+      // Lámina: día arriba, noche abajo, con rótulo.
+      const pag = await nav.newPage({viewport: {width: ANCHO, height: ALTO * 2}});
+      const url = await pag.evaluate(async ([a, b, t]) => {
+        const c = document.createElement('canvas'); c.width = 960; c.height = 1080;
+        const x = c.getContext('2d');
+        for (const [i, u] of [a, b].entries()) { const im = new Image(); im.src = u; await im.decode(); x.drawImage(im, 0, i * 540, 960, 540); }
+        x.font = 'bold 22px sans-serif'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 960, 34); x.fillStyle = '#fff'; x.fillText(t, 12, 25);
+        return c.toDataURL('image/jpeg', 0.86);
+      }, [imgs[0], imgs[1], `${c.nombre} · día / noche${sufijo ? ' · ' + sufijo : ''}`]);
+      writeFileSync(join(RAIZ, 'docs/img/brutal', `ciudades-${id}${sufijo ? '-' + sufijo : ''}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+      await pag.close();
+    }
+  }
+} finally {
+  await nav?.close().catch(() => {});
+  await vite?.close().catch(() => {});
+}
+if (fallos.length) { console.log(`\n✗ ${fallos.length} fallo(s)`); process.exit(1); }
+console.log('\n✓ Ciudades 3D brutales: textura, sombras y noche en orden');
+process.exit(0);

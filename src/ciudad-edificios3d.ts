@@ -500,6 +500,13 @@ void superficie(vec3 V) {
   }
   // Oclusión ambiental horneada.
   gAlb *= vFac.w;
+  // Oclusión de contacto en la base de las fachadas (la calle y los vecinos tapan el cielo: ~25 % más oscuro a pie de
+  // calle, se desvanece en los primeros ~6 m, como en las fotos aéreas de referencia) y suciedad que sube del suelo.
+  if (cl <= 7 && abs(N.z) < 0.5) {
+    float pie = 1.0 - smoothstep(0.0, 6.0, z);
+    gAlb *= 1.0 - 0.25 * pie * pie;
+    gAlb *= 1.0 - 0.06 * smoothstep(0.45, 0.9, ruido(vec2(vFac.x * 0.6, z * 1.4) + sem)) * (1.0 - smoothstep(0.0, 2.5, z));
+  }
   dano(N);
 }
 `;
