@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "pelicula-antes",
+      "nombre": "Urabá hora dorada",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 10,
+      "estilo": "hiperreal",
+      "fuente": "Copernicus Sentinel-2 · EOX",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": false,
+        "ciudades": false,
+        "rios": true,
+        "mares": false,
+        "vineta": 0.3,
+        "acabado": "hiperreal",
+        "ciudadHoraDorada": true,
+        "pelicula": false
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            -76.62,
+            8.5
+          ],
+          "zoom": 9.6,
+          "rumbo": -15,
+          "inclinacion": 45,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    2
+  ],
+  "formato": "16:9",
+  "codigo": {
+    "rama": "wip/brutal-cine",
+    "commit": "b8dbbfb935890be5e1d3a98315de85a3435fd9c6"
+  },
+  "id": "brutal-cine-dorada-antes",
+  "creada": "2026-11-11T11:58:23Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
