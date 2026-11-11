@@ -23,8 +23,8 @@ export const pintarHormigonPlataforma = (N = 1024) => {
     const r = Math.hypot(x, y);
     // Base: hormigón gris cálido, tono propio por paño muy suave y árido fino a escala de píxel.
     const pi = Math.floor((x + LADO_LOSA / 2) / PANO), pj = Math.floor((y + LADO_LOSA / 2) / PANO);
-    let v = 158 + (h2(pi, pj) - 0.5) * 9 + fbm(x / 22, y / 22) * 10 + (h2(i * 7 + 1, j * 13 + 2) - 0.5) * 14 + ruido(x / 0.6, y / 0.6) * 5;
-    let cr = 1.03, cg = 1.0, cb = 0.93;
+    let v = 158 + (h2(pi, pj) - 0.5) * 4 + fbm(x / 22, y / 22) * 10 + (h2(i * 7 + 1, j * 13 + 2) - 0.5) * 14 + ruido(x / 0.6, y / 0.6) * 5;
+    let cr = 1.0, cg = 1.0, cb = 0.98;
     // Juntas serradas: líneas finas (≈ 1,5 cm, oscuras y con borde de suciedad), no ranuras de baldosa.
     const fx = ((x + LADO_LOSA / 2) % PANO) / PANO, fy = ((y + LADO_LOSA / 2) % PANO) / PANO;
     const dj = Math.min(fx, 1 - fx, fy, 1 - fy) * PANO; // m a la junta
@@ -59,7 +59,7 @@ export const pintarHormigonPlataforma = (N = 1024) => {
     if (pint && gasto > 0.35) { const a = Math.min(1, (gasto - 0.35) * 2.2) * (1 - 0.7 * Math.min(1, qn)); R0 += (pint[0] * (v / 160) - R0) * a; G0 += (pint[1] * (v / 160) - G0) * a; B0 += (pint[2] * (v / 160) - B0) * a; }
     // Polvo de arena hacia los bordes.
     const borde = Math.max(0, (Math.max(Math.abs(x), Math.abs(y)) - 58) / 17);
-    R0 += (176 - R0) * 0.35 * borde; G0 += (152 - G0) * 0.35 * borde; B0 += (114 - B0) * 0.35 * borde;
+    R0 += (150 - R0) * 0.2 * borde; G0 += (140 - G0) * 0.2 * borde; B0 += (120 - B0) * 0.2 * borde;
     out[o] = R0; out[o + 1] = G0; out[o + 2] = B0; out[o + 3] = 255;
   }
   return out;

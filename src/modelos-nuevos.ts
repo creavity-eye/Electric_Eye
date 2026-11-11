@@ -777,7 +777,7 @@ export const torreLanzamiento = () => {
   });
   texHormigon.anisotropy = 8;
   // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
-  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#B4AFA4', roughness: 0.95, metalness: 0});
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#ABABA6', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
   // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
   // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera

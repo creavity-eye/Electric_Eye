@@ -39,10 +39,10 @@
     8.445
    ],
    "rumbo": 175,
-   "inclinacion": 74,
+   "inclinacion": 80,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 16.1,
+   "zoom": 16.5,
    "seguir": "starship",
    "plano": "seguir_vehiculo"
   },
@@ -54,7 +54,7 @@
     8.445
    ],
    "rumbo": 168,
-   "inclinacion": 72,
+   "inclinacion": 76,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 15.2,

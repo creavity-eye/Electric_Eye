@@ -1322,8 +1322,8 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
       pos.x -= 0.8 * e;
       pos.y += 0.6 * e;
       p.p.copy(pos);
-      p.tam = Math.max(Math.min(48, 9 + 3.5 * e + 11 * azar(i, 8)) * fNube, (18 + 8 * azar(i, 8)) * mpp) * k;
-      const g = 0.84 + 0.1 * azar(i, 9);
+      p.tam = Math.max(Math.min(30, 6 + 2.5 * e + 8 * azar(i, 8)) * fNube, (10 + 6 * azar(i, 8)) * mpp) * k;
+      const g = 0.74 + 0.12 * azar(i, 9); // vapor con polvo y sombra propia: nunca blanco puro bajo el sol
       p.c.setRGB(g, g * 0.985, g * 0.96);
       const tinte = enciende * Math.exp(-r / (60 * fNube)) * Math.exp(-alt / (150 * fp));
       p.c.lerp(naranja, 0.35 * tinte);
