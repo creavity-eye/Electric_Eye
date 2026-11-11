@@ -53,6 +53,14 @@ for (const [nom, clase, lon, lat] of [['Sáhara (desierto)', 6, 5.0, 25.0], ['Gr
   ok(corr(a, b) > 0.99 || a.every((q) => q === 0), `${nom}: sin dosel de copas`);
 }
 ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
+// Ciudad: tejados poco saturados y variados encima de la foto (cualquier pueblo o ciudad), no manchas de un color.
+{
+  const [x, y] = tesela(-76.784, 8.426, 16);
+  const t = pintarFoto(new Uint8Array(SS * SS).fill(5), 16, x, y, {g: 0.55});
+  let sat = 0, n = 0; const tonos = new Set();
+  for (let o = 0; o < t.length; o += 4) { if (t[o + 3] < 60) continue; const mx = Math.max(t[o], t[o + 1], t[o + 2]), mn = Math.min(t[o], t[o + 1], t[o + 2]); sat += (mx - mn) / Math.max(1, mx); n++; tonos.add(Math.round(t[o] / 24) * 100 + Math.round(t[o + 2] / 24)); }
+  ok(n > 30000 && sat / n < 0.25 && tonos.size >= 12, `ciudad: tejados opacos variados y poco saturados (cubre ${n} px, saturación ${(sat / Math.max(1, n)).toFixed(2)}, ${tonos.size} tonos)`);
+}
 
 // ── 2. Nube del encendido ───────────────────────────────────────────────────────────────────────────────────────
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
@@ -137,6 +145,12 @@ for (const f of ['16x9', '9x16']) {
   const kf = (extra) => [{id: 'a', t: 0, centro: [0, 0], zoom: 15, rumbo: 0, inclinacion: 80, curva: 'lineal', vuelo: false, ...extra}];
   const con = C.vistaEn(kf({rasante: true}), 0, 960)?.inclinacion, sin = C.vistaEn(kf({}), 0, 960)?.inclinacion;
   ok(con >= 78 && sin <= C.INCLINACION_MAXIMA + 1e-6, `cámara: rasante solo por plano (con ${con?.toFixed(1)}°, sin ${sin?.toFixed(1)}°)`);
+}
+{
+  // Relleno de cielo frío en la capa de las piezas 3D: azul > rojo (el acero se lee gris en sombra a hora dorada).
+  const m2 = /HemisphereLight\('#([0-9A-F]{6})'/i.exec(readFileSync(join(raiz, 'src', 'capa-ataques.ts'), 'utf8'));
+  const [r, , b] = m2 ? [0, 2, 4].map((q) => parseInt(m2[1].slice(q, q + 2), 16)) : [255, 0, 0];
+  ok(b > r + 20, `luz: relleno de cielo frío en las piezas 3D (R ${r}, B ${b})`);
 }
 // ── 5. Mesa: hormigón con textura (cualquier plataforma de Starship) ─────────────────────────────────────────────────
 {
