@@ -95,6 +95,48 @@ void main() {
 }`,
 };
 
+/**
+ * Película final en GPU: la MISMA curva fílmica por canal que el mapa (curvaFilmica de src/lente-mapa.ts: pie 0,018,
+ * hombro 0,70 → 0,95, luces muy altas desaturadas) y halation rojo-ámbar (umbral 0,78, radio ≈ 0,9 % del alto, 12 tomas en
+ * dos anillos), para que el reel 3D y el mapa casen en el mismo montaje. uGR/uGB: balance de hora dorada (1 = neutro).
+ */
+export const PELICULA_GPU = {
+  name: 'PeliculaGPU',
+  uniforms: {tDiffuse: {value: null as THREE.Texture | null}, uRes: {value: new THREE.Vector2(1920, 1080)}, uHalation: {value: 0.2},
+    uGR: {value: 1}, uGB: {value: 1}},
+  vertexShader: ACABADO_PELICULA.vertexShader,
+  fragmentShader: /* glsl */ `
+uniform sampler2D tDiffuse;
+uniform vec2 uRes;
+uniform float uHalation, uGR, uGB;
+varying vec2 vUv;
+float filmica(float x) {
+  float y = x < 0.06 ? 0.018 + pow(x / 0.06, 1.6) * (0.06 - 0.018) : x;
+  if (y > 0.7) y = 0.7 + 0.25 * (1.0 - exp(-(y - 0.7) / 0.25));
+  return y;
+}
+float exceso(vec2 uv) { vec3 c = texture2D(tDiffuse, uv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return clamp((l - 0.78) / 0.17, 0.0, 1.0); }
+void main() {
+  vec3 c = texture2D(tDiffuse, vUv).rgb;
+  vec3 y = vec3(filmica(min(1.3, c.r * uGR)), filmica(c.g), filmica(c.b * uGB));
+  float L = dot(y, vec3(0.2126, 0.7152, 0.0722));
+  if (L > 200.0 / 255.0) y = mix(y, vec3(L), min(0.5, (L * 255.0 - 200.0) / 110.0));
+  if (uHalation > 0.0) {
+    float r = 0.009 * uRes.y;
+    float h = 0.0;
+    for (int i = 0; i < 12; i++) {
+      float a = float(i) * 0.5236;
+      float k = i < 6 ? 0.5 : 1.0;
+      h += exceso(vUv + vec2(cos(a), sin(a)) * r * k / uRes);
+    }
+    h /= 12.0;
+    vec3 tinte = vec3(1.0, 0.36, 0.15) * h * uHalation;
+    y = 1.0 - (1.0 - y) * (1.0 - tinte);
+  }
+  gl_FragColor = vec4(clamp(y, 0.0, 1.0), 1.0);
+}`,
+};
+
 export type LenteCine = {
   composer: EffectComposer;
   /** Pinta un fotograma: `t` es el tiempo del proyecto (grano determinista); `foco` la distancia al sujeto en unidades. */
@@ -135,6 +177,9 @@ export const crearLenteCine = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
   // sol y agrisaba el cielo. El grano y la viñeta los pone el acabado 2D común (src/lente-mapa.ts) sobre el cuadro final.
   composer.addPass(acabado);
   acabado.enabled = false;
+  // Película (misma curva y halation que el mapa): activa salvo en los registros de sensor e infografía (térmico, estudio).
+  const pelicula = new ShaderPass(PELICULA_GPU);
+  composer.addPass(pelicula);
   let actual = perfil;
   let foco = 10;
   const fijarPerfil = (p: PerfilLente) => {
@@ -151,6 +196,8 @@ export const crearLenteCine = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
     u.uVineta.value = p.vineta;
     u.uAberracion.value = p.aberracion;
     u.uTemp.value = p.dosTemperaturas;
+    pelicula.enabled = p.dosTemperaturas > 0;
+    pelicula.uniforms.uHalation.value = p === PERFILES_LENTE.orbita ? 0.12 : 0.2;
   };
   fijarPerfil(perfil);
   const pintar = (t: number, distanciaFoco: number) => {
@@ -170,11 +217,13 @@ export const crearLenteCine = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
     if (sin.includes('bloom')) bloom.enabled = false;
     if (sin.includes('bokeh')) bokeh.enabled = false;
     acabado.uniforms.uRes.value.set(t2.x, t2.y);
+    pelicula.uniforms.uRes.value.set(t2.x, t2.y);
+    if (sin.includes('pelicula')) pelicula.enabled = false;
     acabado.uniforms.uSemilla.value = Math.round(t * 600) % 9973 / 97.0;
     composer.render();
   };
   const estado = () => ({ao: gtao.enabled, bloom: bloom.enabled, dof: bokeh.enabled, grano: actual.grano, vineta: actual.vineta,
-    aberracion: actual.aberracion, dosTemperaturas: actual.dosTemperaturas, foco});
+    aberracion: actual.aberracion, dosTemperaturas: actual.dosTemperaturas, pelicula: pelicula.enabled, foco});
   const liberar = () => {
     composer.dispose();
     gtao.dispose();

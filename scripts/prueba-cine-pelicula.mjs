@@ -39,6 +39,15 @@ for (const tipo of ['mano', 'dron']) {
   if (!igual) fallos.push(`pulso ${tipo}: no determinista`);
 }
 
+// ── 1b. La lente 3D en GPU usa la misma curva que el mapa (reel 3D y mapa casan) ──
+{
+  const {readFileSync} = await import('node:fs');
+  const gl = readFileSync('src/lente-cine.ts', 'utf8'), ts = readFileSync('src/lente-mapa.ts', 'utf8');
+  const igual = ['0.018', '0.06', '1.6', '0.7', '0.78', '0.17'].every((c) => gl.includes(c) && ts.includes(c)) && gl.includes('composer.addPass(pelicula)');
+  console.log(`${igual ? 'bien' : 'MAL '} lente 3D en GPU con la misma curva fílmica y halation que el mapa`);
+  if (!igual) fallos.push('src/lente-cine.ts no lleva la película del mapa (PELICULA_GPU)');
+}
+
 // ── 2. Película medida en fotogramas reales ──
 const DATOS = join(process.env.EE_DATOS_GRANDES ?? '/tmp/claude-0/datos-grandes', 'hiperreal');
 const URABA = [-76.62, 8.5];
