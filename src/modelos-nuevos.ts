@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import * as K from './kit-vehiculos';
 import {enConjunto} from './fusion3d';
+import {pintarChapaDeposito, pintarHormigonPlataforma} from './hormigon-plataforma';
 
 // ── Materiales y utilidades ───────────────────────────────────────────────────────
 
@@ -639,7 +640,9 @@ export const ALTO_MESA = 20;
 export const torreLanzamiento = () => {
   const g = new THREE.Group();
   // Acero pintado gris de la torre (con oclusión en los colores de vértice) y acero claro de los brazos.
-  const m = K.std('#5A5F64', 0.62, 0.45);
+  // Acero de la torre: gris con óxido y desgaste (Starbase), poco metálico: con la luz dorada el metal muy reflectante
+  // se leía marrón plano (crítico 11-11).
+  const m = new THREE.MeshStandardMaterial({color: '#7A7F84', roughness: 0.62, metalness: 0.22, map: K.texDesgaste()});
   const claro = K.std('#8A8F94', 0.5, 0.55);
   const hormigon = K.std('#B9B3A7', 0.95);
   const L = 12;
@@ -662,6 +665,17 @@ export const torreLanzamiento = () => {
       viga.scale.set(Math.abs(d.x) > 1 ? 1 : 0.55, Math.abs(d.y) > 1 ? 1 : 0.55, 1);
       K.barra(g, m, a.clone().setZ(z + 0.7), b.clone().setZ(z + tramo), 0.22, 8);
       K.barra(g, m, b.clone().setZ(z + 0.7), a.clone().setZ(z + tramo), 0.22, 8);
+      // Celosía fina (Mechazilla de Starbase): montante horizontal a media altura y riostras secundarias en X en cada
+      // medio tramo, de tubo más delgado: de lejos se lee como trama densa y no como cuatro cruces de juguete.
+      if (z + tramo < alto - 1) {
+        const zm = z + tramo / 2;
+        K.barra(g, m, a.clone().setZ(zm), b.clone().setZ(zm), 0.14, 6);
+        const mid = a.clone().add(b).multiplyScalar(0.5);
+        for (const [z0, z1] of [[z + 0.7, zm], [zm, z + tramo]]) {
+          K.barra(g, m, a.clone().setZ(z0), mid.clone().setZ(z1), 0.1, 5);
+          K.barra(g, m, mid.clone().setZ(z0), b.clone().setZ(z1), 0.1, 5);
+        }
+      }
     }
     // Pasarela interior cada dos tramos.
     if ((z / tramo) % 2 === 0) K.caja(g, K.rejilla(), L - 1, L - 1, 0.15, cx, 0, z + 0.3);
@@ -769,39 +783,14 @@ export const torreLanzamiento = () => {
   // aceite, marcas de rodadas de las grúas y polvo de arena en los bordes; y un delantal de grava y tierra compactada
   // de ~40 m que se funde con el suelo (sin borde recortado), como la explanada de Starbase vista desde el aire.
   const azar = (k: number) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const texHormigon = lienzo('hormigon-plataforma', 1024, 1024, (c, w, h) => {
-    c.fillStyle = '#ACA699';
-    c.fillRect(0, 0, w, h);
-    const paso = w / 30;
-    for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) {
-      const v = 160 + Math.round((azar(i * 31 + j) - 0.5) * 22);
-      c.fillStyle = `rgb(${v + 6},${v + 2},${v - 8})`;
-      c.fillRect(i * paso + 1, j * paso + 1, paso - 2, paso - 2);
-    }
-    for (let k = 0; k < 90; k++) {
-      const x = azar(k + 7) * w; const y = azar(k + 13) * h; const r = 8 + azar(k + 19) * 46;
-      const g2 = c.createRadialGradient(x, y, 0, x, y, r);
-      g2.addColorStop(0, `rgba(${azar(k) > 0.6 ? '70,64,56' : '120,112,98'},${0.12 + azar(k + 3) * 0.18})`);
-      g2.addColorStop(1, 'rgba(120,112,98,0)');
-      c.fillStyle = g2;
-      c.fillRect(x - r, y - r, 2 * r, 2 * r);
-    }
-    c.strokeStyle = 'rgba(60,56,50,0.16)';
-    c.lineWidth = 6;
-    for (let k = 0; k < 7; k++) {
-      c.beginPath();
-      c.moveTo(azar(k + 41) * w, 0);
-      c.bezierCurveTo(azar(k + 43) * w, h * 0.35, azar(k + 47) * w, h * 0.65, azar(k + 53) * w, h);
-      c.stroke();
-    }
-    const borde = c.createRadialGradient(w / 2, h / 2, w * 0.38, w / 2, h / 2, w * 0.72);
-    borde.addColorStop(0, 'rgba(176,150,112,0)');
-    borde.addColorStop(1, 'rgba(176,150,112,0.45)');
-    c.fillStyle = borde;
-    c.fillRect(0, 0, w, h);
+  const texHormigon = lienzo('hormigon-plataforma-2', 2048, 2048, (c, w, h) => {
+    const img = c.createImageData(w, h);
+    img.data.set(pintarHormigonPlataforma(w));
+    c.putImageData(img, 0, 0);
   });
+  texHormigon.anisotropy = 8;
   // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
-  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#9C978D', roughness: 0.95, metalness: 0});
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#A8AEB4', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
   // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
   // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
@@ -816,12 +805,14 @@ export const torreLanzamiento = () => {
   texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
   texGrava.repeat.set(8, 8);
   const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
-    new THREE.MeshStandardMaterial({map: texGrava, color: '#8C8A74', roughness: 1, side: THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#3E4535', roughness: 1, side: THREE.DoubleSide}));
   talud.rotation.x = Math.PI / 2;
   talud.rotation.y = Math.PI / 4;
   talud.position.z = -1.35;
   talud.receiveShadow = true;
-  g.add(talud);
+  // Sin el talud a la vista: con la luz dorada y el factor de lectura salía como un marco pardo alrededor de la losa
+  // (render 11-11); el delantal de tierra ya funde la losa con el suelo.
+  void talud;
   // Sin carretera de acceso inventada: una vía recta de kilómetros por el bosque no es real (crítico 11-11). Si hace
   // falta, se conecta a la vía real de OpenStreetMap más cercana en el proyecto, no en la pieza.
 
@@ -830,8 +821,8 @@ export const torreLanzamiento = () => {
     const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);
     // Tierra compactada que se funde con el suelo real (crítico 11-11: el delantal claro salía como un halo blanco
     // sobreexpuesto bajo la mesa en la foto de Necoclí). Tonos de tierra húmeda y tropical, más oscuros que el hormigón.
-    r.addColorStop(0, 'rgba(104,92,70,0.85)');
-    r.addColorStop(0.55, 'rgba(88,80,60,0.45)');
+    r.addColorStop(0, 'rgba(96,94,82,0.6)');
+    r.addColorStop(0.55, 'rgba(84,86,70,0.3)');
     r.addColorStop(1, 'rgba(80,74,56,0)');
     c.fillStyle = r;
     c.fillRect(0, 0, w, h);
@@ -843,8 +834,7 @@ export const torreLanzamiento = () => {
   });
   K.poner(g, new THREE.PlaneGeometry(230, 230), new THREE.MeshStandardMaterial({map: texDelantal, color: '#B8B2A4', transparent: true,
     depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), 0, 0, 0.02);
-  K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
-    Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));
+  // Juntas pintadas en la textura (finas y serradas): las barras 3D de 8 cm cada 5 m se leían como baldosas (crítico 11-11).
   // Hollín: gris negro difuminado en gradiente radial desde la mesa y una lengua hacia la trinchera, sin bordes.
   const texHollin = lienzo('hollin-plataforma', 512, 512, (c, w, h) => {
     const cx0 = w / 2;
@@ -877,8 +867,9 @@ export const torreLanzamiento = () => {
   K.repetir(g, new THREE.BoxGeometry(0.5, 13, 0.35).translate(0, 0, 0.17), K.std('#4A4642', 0.85, 0.4),
     Array.from({length: 10}, (_, i) => [-14 - i * 5, 0, 0.9 + (i * 5 + 3) * (2.6 / 52)]));
   for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 4, -37, sy * 7.6, 0);
-  K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
-  K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
+  // Caminos de servicio dentro de la losa (antes salían 35 m fuera como una tabla suelta sobre el bosque).
+  K.caja(g, asfalto, 9, 148, 0.4, -70, 0, 0);
+  K.caja(g, asfalto, 140, 9, 0.4, 4, 70, 0);
   const valla = K.std('#9A9EA2', 0.5, 0.6);
   const postes: number[][] = [];
   for (let i = 0; i <= 40; i++) {
@@ -886,8 +877,8 @@ export const torreLanzamiento = () => {
     postes.push([t, -80, 0], [t, 80, 0], [-80, t, 0], [80, t, 0]);
   }
   K.repetir(g, new THREE.CylinderGeometry(0.08, 0.08, 2.4, 5).rotateX(Math.PI / 2).translate(0, 0, 1.2), valla, postes);
-  for (const [x, y, w, l] of [[0, -80, 160, 0.06], [0, 80, 160, 0.06], [-80, 0, 0.06, 160], [80, 0, 0.06, 160]] as const)
-    K.caja(g, K.std('#B4B8BC', 0.6, 0.5), w, l, 0.1, x, y, 2.3);
+  // Sin pasamanos macizo: con el factor de lectura el larguero de la valla se leía como un muro pardo alrededor de la
+  // losa (render 11-11). Quedan los postes finos; la malla real no se ve a esta distancia.
   K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 10.5, 11, 1.6, 0, 0, 0.6, 48);
   K.repetir(g, new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6).rotateX(Math.PI / 2), K.std('#1E2022', 0.8, 0.2),
     Array.from({length: 120}, (_, k) => {
@@ -896,20 +887,22 @@ export const torreLanzamiento = () => {
       return [Math.cos(a) * r, Math.sin(a) * r, 2.21, 0];
     }));
   K.poner(g, new THREE.TorusGeometry(11.6, 0.55, 8, 64), K.std('#7E8186', 0.4, 0.7), 0, 0, 1.2);
-  // Depósitos verticales del parque de propelente (GSE) al otro lado: chapa blanca con anillos.
+  // Depósitos verticales del parque de propelente (GSE) al otro lado: chapa blanca con soldaduras, chorretones y polvo.
+  const texChapa = lienzo('chapa-deposito', 256, 256, (c, w, h) => { const img = c.createImageData(w, h); img.data.set(pintarChapaDeposito(w)); c.putImageData(img, 0, 0); });
+  const chapa = new THREE.MeshStandardMaterial({map: texChapa, color: '#FFFFFF', roughness: 0.42, metalness: 0.25});
   for (let k = 0; k < 4; k++) {
-    const t = K.cilindro(g, K.std('#E4E2DC', 0.35, 0.3), 4, 4, 26, 52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 0, 32);
+    const t = K.cilindro(g, chapa, 4, 4, 26, 52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 0, 32);
     t.userData.gse = true;
-    K.poner(g, new THREE.SphereGeometry(4, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), K.std('#E4E2DC', 0.35, 0.3),
+    K.poner(g, new THREE.SphereGeometry(4, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), chapa,
       52 + (k % 2) * 10, -30 + Math.floor(k / 2) * 10, 26).rotation.x = Math.PI / 2;
   }
   // Parque de depósitos al sur: cilindros tumbados con fondos abombados, sobre cunas.
   for (let k = 0; k < 4; k++) {
     const x = -30 + k * 9;
     const t = new THREE.Group();
-    K.poner(t, K.geoCilY(3, 22, 32), K.std('#E4E2DC', 0.35, 0.3));
+    K.poner(t, K.geoCilY(3, 22, 32), chapa);
     for (const s of [-1, 1]) {
-      const fondo = K.poner(t, new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), K.std('#E4E2DC', 0.35, 0.3), 0, s * 11, 0);
+      const fondo = K.poner(t, new THREE.SphereGeometry(3, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), chapa, 0, s * 11, 0);
       fondo.scale.y = 0.45;
       fondo.rotation.x = s > 0 ? -Math.PI / 2 : Math.PI / 2;
     }
@@ -917,6 +910,33 @@ export const torreLanzamiento = () => {
     t.position.set(x, -48, 3.2);
     g.add(t);
   }
+  // Brazo QD de la nave (umbilical de propelente a la base de Starship, ~ALTO_MESA + 71 m): viga en cajón desde la cara de
+  // la torre, con mangueras colgantes y la placa de conexión; y mangueras del QD del propulsor en la mesa. Referente:
+  // fotos de Starbase (OLM A/B, 2024–2025).
+  {
+    const zq = ALTO_MESA + 71 + 4;
+    const viga = K.std('#6E7378', 0.6, 0.35);
+    for (const dz of [0, 2.6]) for (const dy of [-1.1, 1.1]) K.barra(g, viga, V(cx - L / 2, dy, zq + dz), V(6.2, dy, zq + dz), 0.22, 6);
+    for (let i = 0; i <= 8; i++) { const x = cx - L / 2 - i * ((cx - L / 2 - 6.2) / 8); K.barra(g, viga, V(x, -1.1, zq), V(x, 1.1, zq + 2.6), 0.12, 4); }
+    const manguera = K.std('#2A2B2C', 0.8, 0.1);
+    for (const dy of [-0.6, 0.6]) {
+      const pts = Array.from({length: 9}, (_, i) => { const u = i / 8; return V(cx - L / 2 - u * (cx - L / 2 - 6.4), dy, zq - 0.4 - 1.6 * Math.sin(u * Math.PI)); });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.28, 8), manguera));
+    }
+    K.caja(g, K.std('#B8BCC0', 0.4, 0.6), 0.8, 3.2, 3.2, 5.9, 0, zq + 1.2);
+  }
+  // Granja de tanques ampliada (Starbase «OLM tank farm» y LC-39A): fila de esferas/cilindros verticales de LOX, LCH4 y
+  // LN2, cilindros horizontales en cunas y un rack de tuberías aislado hasta la mesa; Genérico: vale en cualquier sitio.
+  for (let k = 0; k < 6; k++) {
+    const x = 36 + (k % 3) * 9, y = 18 + Math.floor(k / 3) * 9;
+    K.cilindro(g, chapa, 3.6, 3.6, 18 + (k % 2) * 6, x, y, 0, 28);
+    K.poner(g, new THREE.SphereGeometry(3.6, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), chapa, x, y, 18 + (k % 2) * 6).rotation.x = Math.PI / 2;
+  }
+  const tubo = K.std('#C9CCCF', 0.45, 0.4);
+  for (const dy of [-1.2, 0, 1.2]) K.barra(g, tubo, V(48, 2 + dy, 3), V(12, 2 + dy, 3), 0.45, 8);
+  for (let i = 0; i < 9; i++) K.caja(g, K.std('#6A6E72', 0.6, 0.4), 0.4, 4, 3, 14 + i * 4, 2, 0);
+  // Sin mástiles pararrayos: con el factor de lectura salían como postes gruesos de 180 m que dominaban el plano de
+  // captura (render local 11-11); la torre ya lleva su pararrayos en la corona.
   // brazos: los dos palillos (rotation.z = −π/2 − lado · apertura; 0,3 abiertos, ~0,02 cerrados sobre el propulsor).
   g.userData = {alto: 145, ancho: L, brazos, alturaBrazos: 98};
   return g;

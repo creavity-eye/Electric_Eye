@@ -304,7 +304,58 @@ const ruido = (u, v) => { // ruido de valor suave en [-1, 1]
   return ((a * (1 - s(fu)) + b * s(fu)) * (1 - s(fv)) + (c * (1 - s(fu)) + d * s(fu)) * s(fv)) * 2 - 1;
 };
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
+// ── Dosel de selva procedimental (sin textura repetida): copas de 3–11 m de radio sobre rejilla con jitter, girada y
+// deformada (sin ejes), cúpula iluminada desde el sol real (s=azimut,elevación), sombra proyectada en 3 pasos y claros
+// oscuros entre copas. Variación de especie por copa y manchas de 40–160 m de ruido fBm. Devuelve [-1, 1].
+const CELDA = 8.5;
+const altura = (u, v, out) => { // copa más alta en (u, v): {h, nx, ny, nz} (h = 0 si claro)
+  const ci = Math.floor(u / CELDA), cj = Math.floor(v / CELDA);
+  let best = 0, bnx = 0, bny = 0, bnz = 1, tono = 0;
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const a = ci + di, b = cj + dj;
+    const h1 = hash(a * 3 + 11, b * 7 + 5);
+    // Claros: más donde el bosque es secundario o abierto (densidad que varía a 60–200 m), nunca uniforme.
+    if (h1 < 0.06 + 0.16 * Math.max(0, fbm(a * CELDA / 140 + 9, b * CELDA / 140))) continue;
+    const px = (a + 0.15 + 0.7 * hash(a, b + 91)) * CELDA, py = (b + 0.15 + 0.7 * hash(a + 37, b)) * CELDA;
+    const r = 2.4 + 10.5 * hash(a + 13, b + 29) ** 2.6; // copas de 2,4 a 13 m: palmas, guarumos y emergentes // la mayoría 3–6 m, algún emergente de 10 m
+    const dx = u - px, dy = v - py, q = (dx * dx + dy * dy) / (r * r);
+    if (q >= 1) continue;
+    const hz = r * 1.6 * (0.6 + 0.4 * h1) * Math.sqrt(1 - q) + r * 1.2; // cúpula sobre el tronco
+    if (hz > best) { best = hz; const k = Math.sqrt(1 - q) + 1e-3; bnx = dx / r; bny = dy / r; bnz = k; tono = hash(a + 71, b + 3) - 0.5; }
+  }
+  out.nx = bnx; out.ny = bny; out.nz = bnz; out.tono = tono;
+  return best;
+};
+const fbm = (u, v) => 0.6 * ruido(u, v) + 0.3 * ruido(u * 2.13 + 7.1, v * 2.13 - 3.3) + 0.1 * ruido(u * 4.7 - 1.7, v * 4.7 + 9.2);
+const N1 = {}, N2 = {};
+export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
+  // Giro de 31° y deformación suave: la rejilla de copas no se alinea con ningún eje ni se repite.
+  const c = 0.857, s = 0.515;
+  let u = X * c - Y * s, v = X * s + Y * c;
+  u += 2.2 * ruido(X / 19 + 3, Y / 19); v += 2.2 * ruido(X / 19, Y / 19 + 8);
+  const h = altura(u, v, N1);
+  const az = (sol.az * Math.PI) / 180, el = (Math.max(4, sol.el) * Math.PI) / 180;
+  // Dirección al sol en coordenadas de tesela (x este, y SUR) llevada al dominio girado.
+  const sx0 = Math.sin(az), sy0 = -Math.cos(az);
+  const sx = sx0 * c - sy0 * s, sy = sx0 * s + sy0 * c;
+  const ce = Math.cos(el), se = Math.sin(el);
+  let luz;
+  if (h <= 0) luz = -0.85; // claro: sotobosque en sombra
+  else {
+    const lam = (N1.nx * sx * ce + N1.ny * sy * ce + N1.nz * se) / Math.hypot(N1.nx, N1.ny, N1.nz);
+    luz = 0.6 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+  }
+  // Sombra proyectada: algo más alto entre el punto y el sol.
+  const tg = se / ce;
+  for (const paso of [2.5, 5, 9]) {
+    const hs = altura(u + sx * paso, v + sy * paso, N2);
+    if (hs > h + paso * tg) { luz = Math.min(luz, -0.4 - 0.25 * (h <= 0)); break; }
+  }
+  const manchas = 0.34 * fbm(X / 220 + 40, Y / 220) + 0.18 * fbm(X / 60, Y / 60 + 21);
+  return Math.max(-1, Math.min(1, luz * 0.8 + manchas));
+};
+
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
@@ -341,15 +392,17 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
-      let d = 0;
+      let d = 0, wb = 0;
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
         const nom = TEX_CLASE[c];
         if (!nom) continue;
-        if (nom === 'copas') { // copas de ~7 m: ruido a tres escalas, se apaga cuando el píxel es mayor que una copa
-          const amp = Math.max(0, Math.min(1, (9 - mPx) / 6));
-          if (amp > 0) d += w * amp * (0.55 * ruido(X / 7, Y / 7) + 0.3 * ruido(X / 2.5 + 17, Y / 2.5) + 0.15 * ruido(X / 23 + 5, Y / 23)) * 0.7;
+        if (nom === 'copas') wb += w;
+        if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
+          const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
+          if (amp > 0) d += w * amp * dosel(X, Y, sol);
+          else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
         }
         const t = T[nom];
@@ -362,8 +415,11 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;
       // Luz blanca cálida o sombra fría con alfa: suma grano sin mover el tono medio de la foto.
-      if (d > 0) { out[o] = 255; out[o + 1] = 246; out[o + 2] = 228; out[o + 3] = d * 255; }
-      else { out[o] = 14; out[o + 1] = 18; out[o + 2] = 26; out[o + 3] = -d * 255; }
+      // En el dosel la luz es verde amarilla (hoja al sol) y la sombra verde muy oscura, no blanco/gris (eso era el
+      // «camuflaje» lavado del crítico 11-11).
+      const f = Math.min(1, wb);
+      if (d > 0) { out[o] = 255 - 70 * f; out[o + 1] = 246 - 18 * f; out[o + 2] = 228 - 128 * f; out[o + 3] = d * 255; }
+      else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }
     }
   }
   return out;
@@ -389,6 +445,7 @@ export const clasesEnPuntos = async (z, pts) => {
 const hex = (s) => /^[0-9a-f]{6}$/i.test(s ?? '') ? [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)) : undefined;
 const num = (s, d) => { const v = Number(s); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
 let VACIA = null;
+const solDe = (t) => { const [az, el] = String(t ?? '').split(',').map(Number); return Number.isFinite(az) && Number.isFinite(el) ? {az, el} : undefined; };
 
 /**
  * Orilla y aguas someras (crítico del 11-11, «Starship desde Necoclí»: franja BEIGE de bordes rectos a lo largo de toda la
@@ -462,7 +519,7 @@ export const teselaCobertura = async (ruta, q) => {
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
-    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5)});
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s'))});
   const agua = hex(q.get('a'));
   if (agua) {
     const n = 2 ** z;

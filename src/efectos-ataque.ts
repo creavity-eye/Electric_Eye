@@ -1224,7 +1224,9 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
     booster.scale.setScalar(fp);
     nave.scale.setScalar(fp);
     if (torre) torre.scale.setScalar(fp);
-    const fNube = mpp > 0 ? THREE.MathUtils.clamp((75 * mpp) / 220, 1, 12) : 1;
+    // Mismo factor de lectura que pila, torre y mesa (aprendizaje 11-11: escalas de lectura compartidas): con uno propio
+    // la nube crecía más que la torre y la tapaba (crítico 11-11, t=4).
+    const fNube = fp;
     const tau = s - LANZAMIENTO.despegue; // desde el despegue
     const empuje = suave(0, 1.2, s); // los motores suben a pleno empuje en ~1 s
     const separado = sep != null && tau >= sep;
@@ -1299,29 +1301,36 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
     // la cara que mira a la mesa, naranja; se apaga al subir el cohete (≈ 150 m) y al separarse.
     nube.fuego(new THREE.Vector3(0, 0, 8), 90 * fNube, 3.4 * enciende * parp * Math.exp(-alt / (150 * fp)));
     nube.fijar((i, p) => {
+      // Sistema de agua a escala real (crítico 11-11, t=4: la nube era una bola blanca que tapaba pila y torre). Referentes:
+      // retransmisiones de SpaceX (Starbase, vuelos 5–9) y LC-39A: el escape + agua sale a ras de suelo, ~55 % en un chorro
+      // lateral por el foso (+y local, perpendicular a torre y rumbo de ascenso) que se alarga 300–400 m, y el resto en lenguas
+      // radiales bajas entre las patas de la mesa; el vapor RUEDA (el frente se levanta en rodillo) pero en los primeros
+      // segundos no pasa de ~40–60 m de alto: la pila de 121 m y la torre de 146 m siguen leyéndose por encima.
       const nace = 0.25 + Math.pow(azar(i, 1), 1.3) * (LANZAMIENTO.despegue + 6);
       const e = s - nace;
       if (e <= 0) return;
-      const az = azar(i, 2) * Math.PI * 2;
-      const rMax = 70 + 150 * Math.pow(azar(i, 3), 0.7);
-      const tauR = 1.8 + 2.4 * azar(i, 4);
-      const r = (8 + rMax * (1 - Math.exp(-e / tauR))) * fNube;
-      // Rueda hacia fuera: el frente del anillo (r cerca de su máximo) se levanta más que el interior (vórtice de la
-      // nube del sistema de agua, como en los vídeos de Boca Chica y del LC-39A).
-      const frente = suave(0.4, 1, r / ((8 + rMax) * fNube));
-      const sube = ((2 + 5 * azar(i, 5)) * e * (0.5 + 0.8 * frente) + 18 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3))) * Math.sqrt(fNube);
-      pos.set(Math.cos(az) * r, Math.sin(az) * r, 4 + sube + 6 * azar(i, 7));
-      // Deriva con el viento del golfo (hacia el noroeste).
-      pos.x -= 0.8 * e;
-      pos.y += 0.6 * e;
+      const foso = azar(i, 11) < 0.55;
+      const az = foso ? Math.PI / 2 + (azar(i, 2) - 0.5) * (0.35 + 0.5 * clamp01(e / 8))
+        : (Math.floor(azar(i, 12) * 6) + 0.5 + (azar(i, 2) - 0.5) * 0.7) * (Math.PI / 3);
+      const rMax = foso ? 110 + 280 * Math.pow(azar(i, 3), 0.6) : 50 + 130 * Math.pow(azar(i, 3), 0.8);
+      const tauR = foso ? 2 + 2.5 * azar(i, 4) : 2.5 + 3 * azar(i, 4);
+      const r = (14 + rMax * (1 - Math.exp(-e / tauR))) * fNube;
+      const frente = suave(0.45, 1, r / ((14 + rMax) * fNube));
+      const sube = ((0.5 + 1.4 * azar(i, 5)) * e * (0.25 + 0.9 * frente) + 6 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 4))) * fNube;
+      pos.set(Math.cos(az) * r, Math.sin(az) * r, 3 + sube + 3 * azar(i, 7) * fNube);
+      // Viento: la nube se rasga y se tumba a sotavento (cizalla que crece con la altura y la edad), no lóbulos redondos.
+      const ciz = 1 + 0.25 * sube / Math.max(1, fNube);
+      pos.x -= (0.8 + 1.6 * azar(i, 13)) * e * ciz;
+      pos.y += (0.6 + 1.2 * azar(i, 14)) * e * ciz;
       p.p.copy(pos);
-      p.tam = Math.max(Math.min(70, 12 + 5 * e + 14 * azar(i, 8)) * fNube, (22 + 10 * azar(i, 8)) * mpp) * k;
-      const g = 0.86 + 0.1 * azar(i, 9);
-      p.c.setRGB(g, g * 0.985, g * 0.96);
-      // Teñida de naranja por el chorro mientras está cerca y los motores están cerca del suelo.
+      p.tam = Math.max(Math.min(30, 6 + 2.5 * e + 8 * azar(i, 8)) * fNube, (5 + 3 * azar(i, 8)) * mpp) * k;
+      const g = 0.7 + 0.12 * azar(i, 9); // vapor con polvo y sombra propia: gris crema, nunca blanco puro bajo el sol
+      p.c.setRGB(g, g * 0.97, g * 0.9);
       const tinte = enciende * Math.exp(-r / (60 * fNube)) * Math.exp(-alt / (150 * fp));
       p.c.lerp(naranja, 0.35 * tinte);
-      p.a = 0.8 * suave(0, 0.4, e) * Math.exp(-e / 45);
+      // Junto a la mesa, más tenue: la base de la pila y las patas se ven a través del vapor.
+      const cerca = suave(20 * fNube, 55 * fNube, r);
+      p.a = 0.78 * suave(0, 0.4, e) * Math.exp(-e / 40) * (0.35 + 0.65 * cerca) * (0.45 + 0.55 * azar(i, 15)); // bordes rasgados
     });
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};

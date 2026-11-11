@@ -23,9 +23,10 @@
   "colorearPaises": false,
   "grano": 0,
   "vineta": 0.45,
-  "desenfoque": 0.2,
+  "desenfoque": 0.05,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "ciudadHoraDorada": true
  },
  "fuente": "Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético",
  "esquema": 2,
@@ -37,13 +38,14 @@
     -76.787,
     8.445
    ],
-   "rumbo": -20,
-   "inclinacion": 62,
+   "rumbo": 175,
+   "inclinacion": 78,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 15.6,
+   "zoom": 16.5,
    "seguir": "starship",
-   "plano": "seguir_vehiculo"
+   "plano": "seguir_vehiculo",
+   "rasante": true
   },
   {
    "id": "c4_99",
@@ -52,8 +54,8 @@
     -76.787,
     8.445
    ],
-   "rumbo": -20,
-   "inclinacion": 62,
+   "rumbo": 168,
+   "inclinacion": 76,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 15.2,
@@ -331,37 +333,6 @@
    "hasta": 8.9,
    "fundido": 0.35,
    "oculto": false
-  },
-  {
-   "id": "cg-guia-plataforma",
-   "tipo": "texto",
-   "nombre": "Guía: Plataforma hipotética",
-   "en": [
-    -76.787,
-    8.445
-   ],
-   "texto": "Plataforma hipotética",
-   "traducciones": {
-    "es": {
-     "texto": "Plataforma hipotética"
-    },
-    "en": {
-     "texto": "Hypothetical pad"
-    }
-   },
-   "guia": "codo",
-   "tamano": 26,
-   "color": "#FFFFFF",
-   "mayusculas": true,
-   "cursiva": false,
-   "espaciado": 0.04,
-   "desde": 5.4,
-   "hasta": 9.3,
-   "fundido": 0.3,
-   "oculto": false,
-   "lectura": "rotulo",
-   "ancla": "cg-mision",
-   "radioObjeto": 60
   },
   {
    "id": "cg-cifra-altura",

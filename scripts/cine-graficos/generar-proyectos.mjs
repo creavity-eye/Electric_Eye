@@ -65,7 +65,9 @@ for (const f of ['16x9', '9x16']) {
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
     // Despegue de lado (62°): la pila sale por encima de su nube; antes (45°) el humo tapaba cohete y torre (crítico 11-11, t=4).
-    toma(0, {zoom: 15.6 + dz, seguir: 'starship', plano: 'seguir_vehiculo', inclinacion: 62}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', inclinacion: 62}),
+    // Apertura rasante (78°, Keyframe.rasante: cielo y horizonte del estilo) mirando al sur: pila y torre delante, el pueblo de Necoclí y la costa del golfo detrás, sol de hora
+    // dorada desde el oeste (crítico 11-11, t=0: cámara alta y cuadro todo bosque).
+    toma(0, {zoom: 16.5 + dz, seguir: 'starship', plano: 'seguir_vehiculo', rumbo: 175, inclinacion: 78, rasante: true}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', rumbo: 168, inclinacion: 76}),
     // Sigue cerca hasta ~2 km de altura (a escala real, a z10,6 el cohete era un punto: crítico 11-11, t=7).
     toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 58}), toma(9.49, {zoom: 13.6 + dz, seguir: 'starship', rumbo: 8, inclinacion: 56}),
     toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
@@ -78,7 +80,7 @@ for (const f of ['16x9', '9x16']) {
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
-      ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0, idioma: 'es'},
+      ciudadHoraDorada: true, ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.05, etalonaje: 0, idioma: 'es'},
     fuente: 'Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético',
     esquema: 2, camara,
     elementos: [lanz, {id: 'cg-titulo', tipo: 'titulo', nombre: 'Título', texto: 'De Necoclí a la ISS', subtitulo: 'Starship · concepto',
@@ -88,7 +90,8 @@ for (const f of ['16x9', '9x16']) {
   const p = structuredClone(base);
   p.elementos.push(
     paso('cg-paso-1', 5.1, 8.9, 'Despegue', 'Liftoff'),
-    guia('cg-guia-plataforma', 5.4, 9.3, ORIGEN, 'Plataforma hipotética', 'Hypothetical pad', {ancla: 'cg-mision', radioObjeto: 60}),
+    // Sin guía «Plataforma hipotética»: anclada a la misión apuntaba al penacho, no a la mesa (crítico 11-11, t=7); el
+    // carácter hipotético ya va en la línea de fuente.
     // Altura de Starship (Super Heavy + nave): 121,3 m (SpaceX, «Starship», 2025).
     cifra('cg-cifra-altura', 9.6, 13.4, 121, 'm', 'Altura de Starship', 'Starship height', 'SpaceX', vertical ? 'centro' : 'derecha'),
     paso('cg-paso-2', 13.6, 17.4, 'Separación en caliente', 'Hot staging'),

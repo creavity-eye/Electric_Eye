@@ -5,6 +5,7 @@
 // inserta tras la última capa de suelo (ANCLAS); lo que vaya encima (sombreado, agua, bruma) no necesita saber de ella.
 import type {ExpressionSpecification, LayerSpecification, SourceSpecification} from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo} from './proyecto';
+import {solMapa} from './sol-mapa';
 
 export const FUENTE_COBERTURA = 'cobertura-suelo';
 export const ATRIBUCION_COBERTURA = '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)';
@@ -59,7 +60,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   if (i < 0) return;
   // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
   // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}`;
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
