@@ -15,7 +15,7 @@ import {deflateSync, inflateSync} from 'node:zlib';
 import {leerPng} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 
-export const VERSION_LUZ = 8;
+export const VERSION_LUZ = 14;
 export const ZOOM_COPERNICUS = 10;
 export const ZOOM_MIN = 3;
 export const ZOOM_MAX = 14;
@@ -308,7 +308,7 @@ export const calcularLuz = (e, z, latCentro, az, el, {soloSombras = false} = {})
   const dx = Math.sin(azR), dy = -Math.cos(azR); // hacia el sol, en la rejilla (fila hacia el sur)
   const sombra = new Float32Array(N * N), luz = new Float32Array(N * N);
   let proyectada = 0;
-  const flatI = 0.55 * Math.sin(elD) + 0.2 * 0.7071 + 0.25;
+  const flatI = 0.58 * Math.sin(elD) + 0.17 * 0.7071 + 0.25;
   for (let py = 0; py < N; py++) {
     const gy = py + MARGEN;
     for (let px = 0; px < N; px++) {
@@ -356,17 +356,20 @@ export const calcularLuz = (e, z, latCentro, az, el, {soloSombras = false} = {})
         // La sombra proyectada solo donde la ladera mira al sol (las de espaldas ya las oscurece el sombreado del estilo):
         // así no se apila sombra sobre sombra ni se lava el contraste.
         const deCara = Math.min(1, directo / Math.max(0.15, s[2]));
-        const osc = 1 - (1 - 0.5 * sProy * deCara) * (1 - 0.3 * Math.min(1, Math.max(0, (0.9 - svf) / 0.3)));
+        // «Más brutal» (11-11): la sombra proyectada pesa 0,72 (antes 0,5) y la oclusión 0,42 (antes 0,3): crestas y
+        // valles con presencia; la oclusión solo en barrancos y fondos hondos (cielo < 0,8): las laderas abiertas y la nieve al sol no
+        // se apagan (con 0,92 toda ladera perdía ~9 % y el p95 de la nieve bajaba de 0,93 a 0,82).
+        const osc = 1 - (1 - 0.72 * sProy * deCara) * (1 - 0.4 * Math.min(1, Math.max(0, (0.8 - svf) / 0.25)));
         // Y la luz del sol en las caras al sol libres de sombra: sube las luces lo que la sombra baja (el contraste crece).
         // Solo lo que está MÁS iluminado que el llano (el llano no se aclara: subía la luminancia de todo el cuadro).
-        const lz = Math.max(0, (directo - s[2]) / (1 - s[2])) * (1 - sProy) * Math.min(1, svf / 0.9) * 0.9;
+        const lz = Math.min(1, 1.25 * Math.max(0, (directo - s[2]) / (1 - s[2]))) * (1 - sProy) * Math.min(1, svf / 0.9);
         if (osc > lz) sombra[j] = Math.min(1, osc); else luz[j] = Math.min(1, lz);
         continue;
       }
-      const I = 0.55 * directo * (1 - 0.72 * sProy) + 0.2 * relleno + 0.25 * svf;
+      const I = 0.58 * directo * (1 - 0.85 * sProy) + 0.17 * relleno + 0.25 * svf * svf;
       const r = I / flatI;
       if (r < 1) sombra[j] = Math.min(1, 1 - r);
-      else luz[j] = Math.min(1, (r - 1) * 0.6);
+      else luz[j] = Math.min(1, (r - 1) * 0.8);
     }
   }
   return {sombra, luz, proyectada: proyectada / (N * N), mpp, ex};
@@ -402,13 +405,15 @@ export const escribirPngRgba = (w, h, rgba) => {
  */
 export const coloresLuz = (el) => {
   const k = Math.min(1, Math.max(0, (40 - el) / 30));
-  return {sombra: [Math.round(44 - 6 * k), Math.round(42 - 4 * k), Math.round(52 + 8 * k)],
-    luz: [255, Math.round(240 - 22 * k), Math.round(214 - 46 * k)], alfaSombra: 0.82, alfaLuz: 0.5 + 0.15 * k};
+  // 11-11 «más brutal»: sombra mucho más oscura (antes 44,42,52 ≈ lum 0,17: sobre bosques de satélite más oscuros que
+  // ella los ACLARABA y subía el p5, lavando el cuadro) y luz cálida algo más tenue (casi blanca lavaba los verdes al sol; el p95 de la nieve lo repone nivelesFoto).
+  return {sombra: [Math.round(18 - 4 * k), Math.round(20 - 4 * k), Math.round(30 + 8 * k)],
+    luz: [255, Math.round(240 - 12 * k), Math.round(212 - 30 * k)], alfaSombra: 0.86, alfaLuz: 0.42 + 0.14 * k};
 };
 
 export const pintarLuz = ({sombra, luz}, el, modo = 'c') => {
   const c = coloresLuz(el);
-  if (modo === 's') c.sombra = [44, 44, 56]; // pardo oscuro, el del sombreado de los estilos (sin velo violeta)
+  if (modo === 's') c.sombra = [30, 30, 40]; // pardo oscuro, el del sombreado de los estilos (sin velo violeta); 11-11: más hondo
   const rgba = Buffer.alloc(N * N * 4);
   for (let j = 0; j < N * N; j++) {
     const o = 4 * j;

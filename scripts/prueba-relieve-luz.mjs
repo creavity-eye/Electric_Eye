@@ -10,7 +10,7 @@
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-relieve-luz.mjs
 import {readFileSync} from 'node:fs';
 import {calcularLuz, cuantizarSol, TESELA_VACIA, nombreCelda, rejillaElevacion, teselaLuz, pintarLuz, ZOOM_COPERNICUS} from '../servidor/relieve-luz.mjs';
-import {brumaA, distanciaFila, perfilBruma, tinteBruma} from '../src/perspectiva-aerea.ts';
+import {brumaA, contrasteRestante, distanciaFila, perfilBruma, tinteBruma} from '../src/perspectiva-aerea.ts';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 
 let fallos = 0;
@@ -71,16 +71,22 @@ else {
   const d = [0, 0.25, 0.5, 0.75, 1].map((y) => distanciaFila(y, 11, 60, 46, 540));
   for (let i = 1; i < d.length; i++) if (!(d[i - 1] > d[i])) mal(`distancia por fila no decrece hacia abajo: ${d.map((x) => x.toFixed(1)).join(', ')}`);
   const foto = perfilBruma('hiperreal');
-  const c5 = (1 - brumaA(5, foto)) / (1 - brumaA(0, foto));
-  if (!(c5 <= 0.85)) mal(`bruma de fondo: contraste a 5 km ${c5.toFixed(2)} > 0,85`);
+  const c5 = Math.max(contrasteRestante(5, foto, foto.frio), contrasteRestante(5, foto, foto.calido));
+  // Regla 8 completa (≤ 0,60) desde el 11-11: el umbral relajado a 0,85 se volvió a apretar con relieve más fuerte abajo.
+  if (!(c5 <= 0.6)) mal(`bruma de fondo: contraste a 5 km ${c5.toFixed(2)} > 0,60 (regla 8)`);
+  const cg = contrasteRestante(5, perfilBruma('atlas'));
+  if (!(cg < 1 && cg >= 0.85)) mal(`gráficos: velo al fondo ${cg.toFixed(2)} (debe dar algo de profundidad sin lavar: 0,85–1)`);
   const graf = perfilBruma('atlas');
   if (!(graf.techo < foto.techo)) mal('los gráficos deben llevar menos bruma que los de foto');
   const sol = {azimut: 250, elevacion: 10, calidez: 1};
   const [r1, , b1] = tinteBruma(foto, sol, 250), [r2, , b2] = tinteBruma(foto, sol, 70);
   if (!(r1 / b1 > 1.15 && r2 / b2 < 0.9)) mal(`tinte: de cara al sol R/B ${(r1 / b1).toFixed(2)}, de espaldas ${(r2 / b2).toFixed(2)}`);
   if (Number.isFinite(distanciaFila(0, 11, 85, 46, 540))) mal('con 85° el borde de arriba debe ser cielo');
+  if (!/globalCompositeOperation = 'screen'/.test(readFileSync(new URL('../src/perspectiva-aerea.ts', import.meta.url), 'utf8'))) mal('la bruma debe fundirse en modo pantalla (no apaga la nieve ni las luces)');
   const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
   if ((ov.match(/pintarPerspectivaAerea\(/g) ?? []).length < 2) mal('overlay.ts no pinta la perspectiva aérea en vídeo y vista previa');
+  // Satélite y Tierra: niveles de cámara (recta igual en los 3 canales) tras la bruma: el relieve no les baja el contraste.
+  if (!/pintarPerspectivaAerea\([^\n]*\);\n\s*if \(estilo === 'satelite' \|\| estilo === 'tierra'\) nivelesFoto\(/.test(ov)) mal('overlay.ts: nivelesFoto debe ir tras la bruma en Satélite y Tierra');
 }
 // 5) Estilos, rutas y créditos.
 {

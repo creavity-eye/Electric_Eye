@@ -471,7 +471,7 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  * base con `etalonajeFoto: false`). Debe seguir pareciendo una foto aérea bien expuesta, no un filtro HDR (revisión
  * 11-11 de la primera versión: verdes en bloque, mar con bloques JPEG, pueblo quemado a amarillo). Por eso:
  *  · Una sola curva GLOBAL suave sobre la luminancia (niveles p2–p99,5 con ganancia ≤ 2,6, gamma hacia lum 0,33 y S
- *    suave), con techo de contraste: p95−p5 nunca pasa de 0,48. Nada local ni ganancia canal a canal.
+ *    suave), con techo de contraste: p95−p5 nunca pasa de 0,58 (0,48 hasta el 11-11: con el relieve más fuerte la nieve quedaba gris rosada y el contraste bajaba de 0,55 a 0,52). Nada local ni ganancia canal a canal.
  *  · Agua (oscura, azul ≥ rojo y ≥ 0,9·verde): solo el 15 % del cambio y suavizado 3×3 para no revelar los
  *    bloques JPEG de la textura.
  *  · Luces: hombro desde 0,72 hasta 0,90 como mucho, y el calor de las luces se apaga por encima de 0,7 (la arena y los
@@ -479,6 +479,34 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  *  · Temperatura: balance suave hacia el sol de la hora (R/B objetivo 1,0 + 0,2·calidez, ganancias de −8 % a +10 %), luces algo
  *    cálidas y sombras algo frías. Saturación sin tocar.
  */
+/**
+ * Niveles de cámara para Satélite y Tierra (11-11, «más brutal»): las sombras del relieve encima de la foto oscurecen la
+ * nieve y los glaciares al sol bajo y la luz no puede pasar del blanco, así que el p95 bajaba (Alpes: contraste 0,87 →
+ * 0,79) aunque el relieve se leyera mejor. Como la exposición de una cámara: lleva p2 y p95 de la luminancia (muestra 320×180) a 0,025 y
+ * 0,98 (lo más claro, nieve al sol, llega al blanco como en la foto de antes) con una sola recta igual en los tres canales (sin
+ * curva, sin tocar el tono ni la saturación) y ganancia ≤ 1,25 (la viñeta y el acabado de lente de después bajan ~4 % el p95 medido). Nada local. Con p1/p99,5 no hacía nada (ya iba de 0 a 1).
+ */
+let muestraNiveles: HTMLCanvasElement | null = null;
+export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+  const MW = 320, MH = 180;
+  muestraNiveles ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
+  const mc = muestraNiveles.getContext('2d', {willReadFrequently: true})!;
+  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  const md = mc.getImageData(0, 0, MW, MH).data;
+  const n = MW * MH, lums = new Float32Array(n);
+  for (let i = 0; i < n; i++) lums[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
+  lums.sort();
+  const lo = lums[Math.floor(n * 0.02)], hi = lums[Math.floor(n * 0.95)];
+  const gan = Math.min(1.25, (0.98 - 0.025) / Math.max(0.05, hi - lo));
+  if (gan <= 1.01) return;
+  const off = 0.025 - lo * gan; // salida = entrada·gan + off (0–1)
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const T = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) T[v] = Math.round((v / 255 * gan + off) * 255);
+  for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; }
+  ctx.putImageData(img, 0, 0);
+};
 let muestraFoto: HTMLCanvasElement | null = null;
 export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
   const MW = 192, MH = 108;
@@ -509,9 +537,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const S = (y: number) => y + 0.35 * y * (1 - y) * (y - 0.4); // S suave alrededor del gris medio
   const hombro = (y: number) => (y < 0.72 ? y : 0.72 + 0.18 * (1 - Math.exp(-(y - 0.72) / 0.18)));
   const base = (x: number) => S(Math.min(1, nivel(x)) ** gam);
-  // Techo de contraste: si p95−p5 pasara de 0,48, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
+  // Techo de contraste: si p95−p5 pasara de 0,58, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
-  const cierra = c0 > 0.48 ? 0.48 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
+  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
   const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
   const TT = 1024;
   const curva = new Float32Array(TT);
@@ -580,6 +608,7 @@ export const componerMapa = (
     vista?.foco ?? fraccionCentroOptico(w, h), hiper);
   brumaCiudad(ctx, w, h, o, vista, estilo);
   pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat));
+  if (estilo === 'satelite' || estilo === 'tierra') nivelesFoto(ctx, w, h);
   if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
   if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat));
   if (e > 0) {

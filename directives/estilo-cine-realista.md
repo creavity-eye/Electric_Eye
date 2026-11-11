@@ -33,6 +33,13 @@ canal tipo AgX (pie 0,018, hombro 0,70→0,95, luces muy altas desaturadas), bal
 (R/B objetivo 1,0 + 0,52·k, agua protegida para que el mar no se embarre) y halation rojo-ámbar sobre lo que pasa de 0,78.
 Urabá a 12°: R/B 0,95 → 1,28, contraste 0,43 → 0,49; a 20° sin viraje; atlas intacto. Pulso de cámara opcional por plano
 (`Keyframe.pulso`: 'mano' ≤ 0,25°, 'dron' ≤ 0,14°, determinista). Puerta: `scripts/prueba-cine-pelicula.mjs`. Láminas: `docs/img/brutal/cine-*.jpg`.
+**11-11 (rama brutal-mapas, «quiero más brutal»):** relieve con más presencia (sombra proyectada 0,72, oclusión solo en
+barrancos con cielo < 0,8, opacidad +30 % en los 16 estilos, sombra honda 18/20/30: una sombra clara ACLARABA los bosques
+oscuros del satélite y subía el p5). Regla 8 de nuevo completa: la bruma se funde en modo **pantalla** (levanta las
+sombras lejanas, no apaga la nieve), V 4,5 km, techo 0,72 → contraste local a 5 km = 0,59 (`contrasteRestante`,
+`prueba-relieve-luz.mjs` exige ≤ 0,60; gráficos 0,85–1). Satélite/Tierra: `nivelesFoto` (una recta igual en los 3 canales,
+p2→0,025 y p95→0,98, ganancia ≤ 1,25) tras la bruma; Hiperreal: techo de contraste 0,58. Láminas y medidas:
+`docs/img/mapas-nivel/brutal-*` (`scripts/laminas-brutal.mjs`).
 
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |

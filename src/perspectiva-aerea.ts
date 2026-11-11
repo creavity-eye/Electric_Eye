@@ -5,8 +5,8 @@
 // (luz dispersada hacia delante) y frío de espaldas o en sombra (cielo azul), con la calidez del sol de src/sol-mapa.ts.
 // La distancia cuenta desde el 30 % superior del cuadro: primer plano y acción limpios; solo el fondo se funde (regla
 // del 11-11: el contraste del cuadro nunca baja respecto al de antes). Gráficos y noche: sin bruma (techo 0); su
-// profundidad la dan las sombras del relieve.
-// Estilos de foto: V = 6 km, techo 0,72 → a 5 km del primer plano el contraste queda al 59 % (regla 8). Gráficos: más limpio (V 20 km, techo 0,45),
+// profundidad la dan las sombras del relieve y un velo tenue.
+// Estilos de foto: V = 4,5 km, techo 0,62 → a 5 km del primer plano el contraste queda al 58 % (regla 8). Gráficos: más limpio (V 12 km, techo 0,22),
 // para ganar profundidad sin volverse foto. Noche: bruma azul oscura y tenue. Con poca inclinación (< 50°), nada (la bruma bajaba el contraste del cuadro: prueba-perfil-luz, 11-11).
 import type {EstiloId, OpcionesEstilo} from './proyecto';
 import type {SolMapa} from './sol-mapa';
@@ -30,10 +30,19 @@ const NOCHE = new Set(['noche', 'luces', 'noche-dramatica']);
 const FOTO = new Set(['hiperreal', 'satelite', 'tierra']);
 export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEstilo>): PerfilBruma => {
   if (estilo && NOCHE.has(estilo)) return {visibilidadKm: 40, techo: 0, zoomDesde: 6, frio: [16, 22, 38], calido: [30, 28, 40]};
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 6, techo: 0.3, zoomDesde: 5, frio: [168, 188, 212], calido: [236, 212, 182]};
-  return {visibilidadKm: 20, techo: 0, zoomDesde: 7, frio: [196, 206, 218], calido: [238, 222, 200]};
+  // 11-11 «más brutal»: la bruma se funde en modo PANTALLA (screen): levanta las sombras lejanas hacia el color del cielo
+  // pero no apaga la nieve ni las luces (con mezcla normal la nieve de los Alpes pasaba a gris y el contraste del satélite
+  // caía de 0,87 a 0,72). V 4,5 km, techo 0,72 y tinte claro → contraste local a 5 km = 59 % del primer plano (regla 8
+  // cumplida de nuevo; antes 0,83). Solo en el 45 % superior y desde la distancia del primer plano.
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [196, 214, 236], calido: [250, 228, 200]};
+  // Gráficos: velo de atlas muy tenue al fondo (profundidad sin volverse foto).
+  return {visibilidadKm: 12, techo: 0.22, zoomDesde: 7, frio: [200, 210, 222], calido: [238, 224, 204]};
 };
 
+/** Luminancia (0–1) de un color RGB 0–255 (Rec. 709). */
+const lumRGB = (c: readonly number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+/** Contraste local que queda a d km (1 = intacto): en modo pantalla, d(salida)/d(entrada) = 1 − α·color. */
+export const contrasteRestante = (dKm: number, perfil: PerfilBruma, tinte: readonly number[] = perfil.frio) => 1 - brumaA(dKm, perfil) * lumRGB(tinte);
 /** Fuerza de la bruma (0–1) a d km. */
 export const brumaA = (dKm: number, perfil: PerfilBruma) =>
   !Number.isFinite(dKm) ? perfil.techo : perfil.techo * (1 - Math.exp(-Math.max(0, dKm) / perfil.visibilidadKm));
@@ -68,6 +77,7 @@ export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number,
   }
   if (!alguna) return false;
   ctx.save();
+  ctx.globalCompositeOperation = 'screen';
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
