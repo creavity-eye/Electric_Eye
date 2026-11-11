@@ -1765,8 +1765,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
     const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
     if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
-      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.35, 9, 0.6, 14, 0.75] as unknown as ExpressionSpecification}});
   }
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
