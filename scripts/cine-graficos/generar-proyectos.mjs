@@ -54,7 +54,7 @@ for (const f of ['16x9', '9x16']) {
 }
 
 // ── Receta «Carga de Necoclí a la ISS» ───────────────────────────────────────────────────────────────────────────────
-const ORIGEN = [-76.79, 8.445];
+const ORIGEN = [-76.787, 8.445]; // ~330 m tierra adentro: la losa (150 m + talud) no pisa el golfo (crítico 11-11)
 for (const f of ['16x9', '9x16']) {
   const vertical = f === '9x16';
   const ctx = {p: {camara: [], estilo: 'atlas', opciones: {idioma: 'es'}}, avisos: [], creditos: [], notas: []};

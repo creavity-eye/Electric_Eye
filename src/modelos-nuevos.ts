@@ -817,7 +817,7 @@ export const torreLanzamiento = () => {
   texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
   texGrava.repeat.set(8, 8);
   const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
-    new THREE.MeshStandardMaterial({map: texGrava, color: '#A49C8C', roughness: 1, side: THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#8C8A74', roughness: 1, side: THREE.DoubleSide}));
   talud.rotation.x = Math.PI / 2;
   talud.rotation.y = Math.PI / 4;
   talud.position.z = -1.35;

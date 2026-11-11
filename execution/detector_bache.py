@@ -134,8 +134,11 @@ def escalera(ruta, T=64):
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
-    lim = {'liso': float(opt.get('max-liso', 0.5)), 'mancha': float(opt.get('max-mancha', 0.35)), 'borde_recto': float(opt.get('max-borde', 0.25)),
-           'pixelado': float(opt.get('max-pixelado', 5.0))}
+    lim = {'liso': float(opt.get('max-liso', 0.5)), 'mancha': float(opt.get('max-mancha', 0.35)), 'borde_recto': float(opt.get('max-borde', 0.25))}
+    # pixelado: solo informativo (las aristas de piezas 3D en diagonal y las carreteras dan escalones de antialias; no
+    # separa a ciegas una foto en bloques de un plano sano con plataforma). Se puede exigir con --max-pixelado=N.
+    if 'max-pixelado' in opt:
+        lim['pixelado'] = float(opt['max-pixelado'])
     fallos = 0
     res = {}
     for r in args:
