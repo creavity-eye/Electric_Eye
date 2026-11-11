@@ -321,17 +321,22 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   const J = JERARQUIA(coloresCiudad(p));
   const z0 = ZOOM_FIN_FOTO, z1 = ZOOM_FIN_FOTO + 1;
   const fundido = (max: number) => e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, max]);
-  const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#4B4A48', ['secondary', 'tertiary'], '#5A5855', '#6B6863']);
+  // Asfalto gastado y algo translúcido (ronda 2: en Tamanrasset las calles salían NEGRAS y pesadas sobre la arena; el
+  // asfalto real visto desde el aire es gris medio y toma polvo del suelo).
+  const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#6A6762', ['secondary', 'tertiary'], '#77736D', '#837E77']);
   const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
   // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
   const h = e(['coalesce', ['get', 'render_height'], 6]);
   // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
-  const tejado = e(['match', ['%', ['to-number', ['coalesce', ['id'], 0]], 8],
-    0, '#7E7A75', 1, '#948A80', 2, '#65625F', 3, '#8C5E4C', 4, '#A39D94', 5, '#57524C', 6, '#7A6A5C', '#6E6B68']);
+  // Hash determinista de id y altura: los id de OSM en las teselas son pares (×10 + tipo) y con «id % 8» casi todos caían
+  // en 4 tonos que la luz igualaba (ronda 2 del barrido: Chamonix z17 en un solo beige). Paleta de tejados reales con más
+  // contraste: pizarra, zinc, teja, hormigón claro, grava, chapa.
+  const tejado = e(['match', ['%', ['+', ['*', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 7919], ['*', ['floor', h], 31]], 9],
+    0, '#5A5650', 1, '#8A8478', 2, '#3F3D3B', 3, '#8F4F3A', 4, '#B5AFA4', 5, '#6B5446', 6, '#9A9488', 7, '#4C5257', '#A86A4E']);
   return [
     {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
       layout: {'line-cap': 'round', 'line-join': 'round'},
-      paint: {'line-color': asfalto, 'line-opacity': fundido(0.9),
+      paint: {'line-color': asfalto, 'line-opacity': fundido(0.62),
         'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
           18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
     {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,

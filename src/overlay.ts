@@ -525,7 +525,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     sr += r; sb += b;
   }
   const orden = lums.slice().sort();
-  const lo = orden[Math.floor(n * 0.02)], hi = orden[Math.floor(n * 0.995)];
+  // Punto negro como mucho a 0,1: en un cuadro muy claro (desierto) el 2 % más oscuro estaba a ~0,3 y todo lo que bajaba
+  // de ahí se aplastaba a NEGRO: el pin rojo, las calles y los rótulos (ronda 2 del barrido global, Tamanrasset).
+  const lo = Math.min(0.1, orden[Math.floor(n * 0.02)]), hi = orden[Math.floor(n * 0.995)];
   const k = sol.calidez;
   const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
   const gan = Math.min(2.6, 0.82 / Math.max(0.05, hi - lo));
@@ -573,7 +575,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const kk = L > 1e-4 ? L2 / L : 0;
       const wl = L2 > 0.35 ? Math.min(1, (L2 - 0.35) / 0.15) * Math.max(0, Math.min(1, (0.62 - L2) / 0.12)) : 0;
       // Luces altas (arena, tejados): un 35 % hacia el neutro, que no viren a amarillo.
-      const neu = L2 > 0.55 ? Math.min(1, (L2 - 0.55) / 0.15) * 0.35 : 0;
+      // Protección de tonos cálidos: la arena y la roca rojiza (R > 1,25·B) solo un 8 %: al 35 % el Sahara salía oliva.
+      const calido = r0 > 1.25 * b0 + 4;
+      const neu = L2 > 0.55 ? Math.min(1, (L2 - 0.55) / 0.15) * (calido ? 0.08 : 0.35) : 0;
       const ws = L2 < 0.3 ? (0.3 - L2) / 0.3 : 0;
       const t = 255 * L2;
       const R0 = r * kk * 255, G0 = g * kk * 255, B0 = b * kk * 255;

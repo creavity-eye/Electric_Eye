@@ -145,7 +145,10 @@ def nitidez(ruta):
     T = 16
     hh, ww = l.shape
     bl = l[:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))
-    return round(float(np.median(bl)), 2)
+    # Normalizada por luminancia (ronda 2: escenas oscuras de hiperreal, Járkov z10, salían «borrón» con el mismo detalle
+    # relativo): referencia a luminancia media 0,4; nunca se multiplica por más de 2,5.
+    med_l = float(c.mean()) / 255
+    return round(float(np.median(bl)) * min(2.5, 0.4 / max(0.16, med_l)), 2)
 
 
 def rayas(ruta):
@@ -179,8 +182,8 @@ def main(argv):
         lim['pixelado'] = float(opt['max-pixelado'])
     # Barrido global 11-11: el detector daba «OK» a borrones de z17, láminas lisas y grano rayado. Nitidez mínima 6
     # (sanos 9–36) y rayas máximo 4,6 (asimetría de ejes de la FFT; sanos 1–4,3 en atlas con relieve).
-    min_nitidez = float(opt.get('min-nitidez', 6))
-    max_rayas = float(opt.get('max-rayas', 4.6))
+    min_nitidez = float(opt.get('min-nitidez', 6.5))
+    max_rayas = float(opt.get('max-rayas', 5.0))
     fallos = 0
     res = {}
     for r in args:
@@ -191,7 +194,9 @@ def main(argv):
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v]
         if not m['espacio'] and m['nitidez'] < min_nitidez:
             malo.append('borron')
-        if not m['espacio'] and m['rayas'] > max_rayas:
+        # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
+        # cargan un eje de la FFT pero con mucho detalle).
+        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8:
             malo.append('rayas')
         m['bien'] = not malo
         res[r] = m
