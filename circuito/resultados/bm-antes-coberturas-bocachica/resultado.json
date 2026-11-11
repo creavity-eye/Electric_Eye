@@ -1,0 +1,47 @@
+{
+  "id": "bm-antes-coberturas-bocachica",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T14:21:14Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 1,
+          "archivo": "navegador-t0001.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.4283,
+            "contraste": 0.5425,
+            "rb": 1.035,
+            "sat": 0.429,
+            "sombra": 0.0016,
+            "quemado": 0.0,
+            "rb_luces": 1.4275,
+            "rb_sombras": 0.4667,
+            "dof": 1.1796
+          }
+        }
+      ],
+      "commit": "fcfa6f84cf7362dfaba4c7041c38bef7229d6b20",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 46.3,
+      "s_por_fotograma": 46.3
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T14:22:02Z",
+  "mb": 0.09
+}
