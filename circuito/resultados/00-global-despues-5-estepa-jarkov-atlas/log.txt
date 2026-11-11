@@ -1,0 +1,7 @@
+[14:23:51] == petición 00-global-despues-5-estepa-jarkov-atlas ==
+[14:23:52] árbol 0 en 0e621effa9
+[14:23:52] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-5-estepa-jarkov-atlas\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-5-estepa-jarkov-atlas\navegador-1 --ancho 1920
+[14:24:47]   │ navegador: chrome
+[14:24:47]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[14:24:47]   │ 4 fotogramas en 52.4 s
+[14:24:49] navegador: 4 fotogramas, 13.88 s/fotograma, VRAM pico 0 MB
