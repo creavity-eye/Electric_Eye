@@ -138,5 +138,10 @@ if (!/e\.modo === 'lanzamiento' && t <= e\.desde\) op = 1/.test(fuente('src/capa
 if (!/e\[\(y \+ MARGEN\) \* G \+ x \+ MARGEN\] <= 0\) \{ sombra/.test(fuente('servidor/relieve-luz.mjs'))) mal('la luz del relieve sigue sombreando el mar');
 for (const f of ['16x9', '9x16']) if (fuente(`scripts/cine-graficos/proyectos/necocli-iss.${f}.json`).includes('cg-guia-torre')) mal(`necocli-iss ${f}: guía flotante de la torre`);
 
+// 14) Plataforma integrada (sin halo blanco) y foto sin mosaico a z17
+const mn = fuente('src/modelos-nuevos.ts');
+if (!/rgba\(104,92,70,0\.85\)/.test(mn) || !/color: '#9C978D'/.test(mn)) mal('delantal/hormigón de la plataforma claros (halo blanco)');
+if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-suelo.ts'))) mal('cobertura de foto opaca a z17 (mosaico)');
+
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

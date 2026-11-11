@@ -27,7 +27,8 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas'},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
-  hiperreal: {modo: 'f', g: 0.55, op: 1, desde: 13},
+  // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
+  hiperreal: {modo: 'f', g: 0.55, op: 0.45, desde: 13},
   satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
   tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
 };
