@@ -1,0 +1,7 @@
+[11:27:25] == petición 00-critico-despues-5 ==
+[11:27:50] árbol 0 en d63471a3c0
+[11:27:50] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-critico-despues-5\navegador-1\proyecto.json --tiempos 0,4,10,31,32,33 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-critico-despues-5\navegador-1 --ancho 1920
+[11:29:07]   │ navegador: chrome
+[11:29:07]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:29:07]   │ 6 fotogramas en 62.9 s
+[11:29:10] navegador: 6 fotogramas, 12.95 s/fotograma, VRAM pico 0 MB
