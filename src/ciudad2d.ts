@@ -311,7 +311,7 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
 };
 
 /** Zoom en que la foto de satélite del estilo foto (EOX Sentinel-2, 10 m/px) deja de dar detalle propio. */
-export const ZOOM_FIN_FOTO = 14.4;
+export const ZOOM_FIN_FOTO = 13.4; // a z14 con inclinación la foto ya se emborrona (después del barrido, Chamonix z14)
 /**
  * Relevo de la foto a escala de calle (estilos foto sin imagen de alta resolución): asfalto de las calles y tejados de
  * OSM extruidos con su altura (luz y sombra del mapa), en tonos de tejado reales mezclados (zinc, teja, hormigón, grava)
@@ -325,8 +325,9 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
   // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
   const h = e(['coalesce', ['get', 'render_height'], 6]);
-  const tejado = e(['match', ['%', ['floor', ['*', h, 7]], 6],
-    0, '#8E8A84', 1, '#A0968B', 2, '#7A7774', 3, '#9C6E5A', 4, '#B3ADA4', '#6F6A63']);
+  // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
+  const tejado = e(['match', ['%', ['to-number', ['coalesce', ['id'], 0]], 8],
+    0, '#7E7A75', 1, '#948A80', 2, '#65625F', 3, '#8C5E4C', 4, '#A39D94', 5, '#57524C', 6, '#7A6A5C', '#6E6B68']);
   return [
     {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
       layout: {'line-cap': 'round', 'line-join': 'round'},
