@@ -46,6 +46,8 @@ export const TIEMPOS_MISION: Record<FaseMision, number> = {
   despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55,
 };
 export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
+/** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s antes del preludio espacial (3 s) y su fundido. */
+export const MARGEN_CAPTURA = 7.5;
 
 /** Hitos reales (s desde el despegue) del perfil de vuelo. */
 const T_MAXQ = 62;
@@ -76,6 +78,10 @@ export const planMision = (fases?: FaseOpcion[] | null) => {
     en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
     // La captura necesita sitio tras la separación (vuelta, caída y encendido de aterrizaje).
     if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
+    // La captura se VE entera antes de que la vista espacial tape el mapa (crítico del 11-11, «Starship desde Necoclí»:
+    // la subida al espacio empezaba 1 s después de la captura y el Super Heavy «volvía a la nada»). Mismo margen que
+    // servidor/regreso-propulsor.mjs (MARGEN_CAPTURA): 4 s de captura + 3 s de preludio espacial + 0,5 s.
+    if (f === 'orbita' && activas.has('regreso') && activas.has('separacion')) en[f] = Math.max(en[f], en.regreso + MARGEN_CAPTURA);
     previo = en[f];
   }
   const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f))!;
@@ -1430,7 +1436,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
     const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
     const fpPad = factor(mppPad);
-    const kfp = enCaptura ? 1 : k * fpPad;
+    // La plataforma (torre Mechazilla + mesa) a la MISMA escala que la pila que despega de ella (crítico del 11-11, PC
+    // del usuario: con cámara de seguimiento la pila se agranda hasta el 18 % del cuadro y la torre se quedaba a escala
+    // real, ~19 px a z12,3: el cohete despegaba de un suelo vacío). Proporción real torre/pila siempre.
+    const legPad = PANTALLA.seguir && mppPad > 0 ? (0.18 * RESOLUCION.value.y * mppPad) / H_PILA : 0;
+    const kfp = enCaptura ? 1 : Math.max(k * fpPad, legPad);
     const mesa = (o.altoMesa ?? ALTO_MESA) * kfp;
     const extra = H_PILA * kfp * 1.7 * (1 - 1 / kfp);
     if (torre) torre.scale.setScalar(kfp);
@@ -1500,7 +1510,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
       const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position)));
-      const kBc = enCaptura ? kfp : kB;
+      // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
+      const kBc = enCaptura || T > 300 ? kfp : kB;
       booster.scale.setScalar(Math.max(kBc, 1e-6));
       const retraso = HI * kB * 0.7 * suave(T_SEP, T_SEP + 6, T) * (1 - suave(185, 215, T));
       const catchZ = (captura ? ALTO_CAPTURA : 0) * kfp;
