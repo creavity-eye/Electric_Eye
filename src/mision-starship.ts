@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
+  TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
@@ -1410,6 +1411,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   };
 
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const s = t - o.inicio; // vídeo desde el encendido
     const T = reloj.T(s);
     grupo.visible = true;

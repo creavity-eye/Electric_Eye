@@ -176,6 +176,27 @@ export const texMotores = () => lienzo('motores-33', 256, (c, n) => {
 
 // ── Sombreadores ────────────────────────────────────────────────────────────────
 
+/**
+ * Ruido 3D de valor con fBm (4 octavas) para el humo: deshilacha los bordes, varía la densidad y hace evolucionar los grumos
+ * con el tiempo del proyecto (determinista: depende solo de la semilla de la bocanada y del segundo). Sin texturas.
+ */
+export const RUIDO_GLSL = /* glsl */ `
+float eeH3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float eeVn(vec3 x) {
+  vec3 i = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(eeH3(i), eeH3(i + vec3(1, 0, 0)), f.x), mix(eeH3(i + vec3(0, 1, 0)), eeH3(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(eeH3(i + vec3(0, 0, 1)), eeH3(i + vec3(1, 0, 1)), f.x), mix(eeH3(i + vec3(0, 1, 1)), eeH3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float eeFbm(vec3 p) {
+  float s = 0.0, a = 0.5;
+  for (int k = 0; k < 4; k++) { s += a * eeVn(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; }
+  return s / 0.9375;
+}`;
+
+/** Segundo del proyecto para el ruido del humo y de las estelas (lo fija cada efecto en actualizar). */
+export const TIEMPO_PARTICULAS = {value: 0};
+
 const ESTELA_VERT = /* glsl */ `
 attribute vec3 aRadial;
 attribute float aU;
@@ -191,7 +212,12 @@ varying float vEdad;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vNw;
+varying float vU;
+uniform float uT;
+uniform float uGrumos;
+${RUIDO_GLSL}
 void main() {
+  vU = aU;
   // Edad del humo en este punto: segundos desde que pasó la cabeza (el tiempo del vuelo va de 0 a 1 en uDur s).
   float edad = (uCabeza - aU) * uDur + uExtra;
   vEdad = edad;
@@ -200,7 +226,12 @@ void main() {
   // Radio mínimo en píxeles: a escala de mapa la estela se quedaba en una raya de medio píxel.
   vec4 centro = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   r = max(r, uMinPx * max(centro.w, 0.0) / uFoco);
-  vec3 p = position + aRadial * r + uViento * e;
+  // Turbulencia: el tubo ondula y se hincha a trozos (cizalla del viento), más cuanto más viejo; nunca una manguera lisa.
+  float w = smoothstep(0.0, 3.0, e) * min(uGrumos, 1.0);
+  vec3 sem = vec3(aU * uDur * 0.9, e * 0.12 + uT * 0.05, 0.0);
+  float hincha = 1.0 + w * 0.55 * (eeFbm(sem + aRadial * 0.8) - 0.5) * 2.0;
+  vec3 ondula = (vec3(eeVn(sem * 1.3 + 3.1), eeVn(sem * 1.3 + 7.7), eeVn(sem * 0.7 + 11.3)) - 0.5) * r * 1.4 * w;
+  vec3 p = position + aRadial * r * hincha + ondula + uViento * e;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aRadial);
   vV = normalize(-mv.xyz);
@@ -221,9 +252,20 @@ varying float vEdad;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vNw;
+varying float vU;
+uniform float uDur;
+uniform float uT;
+uniform float uGrumos;
+${RUIDO_GLSL}
 void main() {
   if (vEdad < 0.0) discard;
   float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001);
+  // Densidad variable: grumos a lo largo y alrededor del tubo que se deshacen con la edad (huecos y bordes deshilachados).
+  if (uGrumos > 0.0) {
+    float n = eeFbm(vec3(vU * uDur * 1.6, vNw.x * 1.7 + vNw.z, vNw.y * 1.7 + vEdad * 0.08 + uT * 0.03));
+    float umbral = mix(0.18, 0.5, smoothstep(0.0, uVida, vEdad));
+    a *= mix(1.0, smoothstep(umbral, umbral + 0.35, n) * 1.35, uGrumos);
+  }
   // Borde blando: el tubo se ve como humo (más denso en el centro de la vista), no como una manguera.
   float f = abs(dot(normalize(vN), normalize(vV)));
   a *= pow(f, uBorde);
@@ -241,6 +283,8 @@ void main() {
 const PART_VERT = /* glsl */ `
 attribute float aTam;
 attribute vec4 aColor;
+attribute float aSemilla;
+varying float vSem;
 uniform float uFoco;
 uniform float uVolumen;
 uniform vec4 uSol;
@@ -251,6 +295,7 @@ varying vec3 vSol;
 varying vec4 vFuego;
 void main() {
   vC = aColor;
+  vSem = aSemilla;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   // Luz de la propia llama (bola de fuego en uFuego.xyz, en el espacio del objeto; w = intensidad × radio): dirección en la
   // vista y caída con la distancia (inversa del cuadrado suavizada al radio de la llama).
@@ -284,6 +329,19 @@ uniform float uFuegoI;
 varying vec4 vC;
 varying vec3 vSol;
 varying vec4 vFuego;
+varying float vSem;
+uniform float uT;
+${RUIDO_GLSL}
+// Densidad de la bocanada en q ∈ [−1, 1]²: un volumen blando erosionado por ruido 3D deformado (bordes deshilachados, grumos
+// pequeños tipo coliflor como en las explosiones de referencia, docs: referencias/videos/us-space-force, 120–127 s).
+float eeDens(vec2 q, float z) {
+  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
+  // Ruido «hinchado» (1 − |2n − 1| invertido): lóbulos redondeados unidos por valles, no fibras.
+  float n = eeFbm(vec3((q + w) * 1.35, z));
+  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
+  n = mix(n, b, 0.35);
+  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
+}
 void main() {
   vec4 t = texture2D(uMapa, gl_PointCoord);
   float a = vC.a * t.a;
@@ -291,14 +349,27 @@ void main() {
   if (uVolumen > 0.5) {
     // Sombreado propio de cada bocanada (humo con volumen): normal de una esfera blanda más el relieve de los grumos de la
     // textura (gradiente de su alfa), luz de medio Lambert desde el sol de la escena; la cara en sombra, algo azulada (cielo).
-    vec2 q = gl_PointCoord * 2.0 - 1.0;
-    q.y = -q.y;
-    float e = 0.045;
-    float gx = texture2D(uMapa, gl_PointCoord + vec2(e, 0.0)).a - texture2D(uMapa, gl_PointCoord - vec2(e, 0.0)).a;
-    float gy = texture2D(uMapa, gl_PointCoord - vec2(0.0, e)).a - texture2D(uMapa, gl_PointCoord + vec2(0.0, e)).a;
-    vec3 n = normalize(vec3(q * 0.9 - vec2(gx, gy) * 4.0, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.25));
-    float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0);
-    vec3 luz = mix(vec3(0.32, 0.35, 0.42), vec3(2.2, 2.05, 1.8), pow(dif, 1.3));
+    vec2 q0 = gl_PointCoord * 2.0 - 1.0;
+    q0.y = -q0.y;
+    // Cada bocanada gira a su modo (semilla) y el ruido evoluciona despacio: nada de discos repetidos.
+    float ang = vSem * 6.2832 + uT * (vSem - 0.5) * 0.25;
+    mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+    vec2 q = rot * q0;
+    float z = vSem * 37.0 + uT * 0.11;
+    float d = eeDens(q, z);
+    if (d <= 0.002) discard;
+    // Relieve de los grumos (gradiente de la densidad) y autosombreado: densidad acumulada hacia el sol.
+    vec2 ls = rot * vSol.xy;
+    float e = 0.12;
+    float gx = eeDens(q + vec2(e, 0.0), z) - d;
+    float gy = eeDens(q + vec2(0.0, e), z) - d;
+    vec3 n = normalize(vec3(q * 0.8 - vec2(gx, gy) * 2.2, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.35));
+    n.xy = n.xy * rot;
+    float sombra = exp(-3.0 * eeDens(q + ls * 0.4, z));
+    float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0) * mix(1.0, sombra, 0.75);
+    vec3 luz = mix(vec3(0.22, 0.25, 0.32), vec3(2.6, 2.4, 2.05), pow(dif, 1.25));
+    t = vec4(1.0, 1.0, 1.0, d);
+    a = vC.a * d;
     // Dispersión hacia delante (Henyey-Greenstein, g = 0,6): con el sol detrás del humo, el borde fino se enciende (filo
     // plateado de las fotos); el núcleo denso no, porque la luz no lo atraviesa.
     vec3 sl = normalize(vSol);
@@ -410,11 +481,13 @@ const geoEstela = (f: (u: number) => THREE.Vector3, n = 180, lados = 9) => {
   return geo;
 };
 
-type OpcionesEstela = {
+export type OpcionesEstela = {
   color: string; colorViejo?: string; op: number; r0: number; crece: number; vida: number; entrada?: number;
   aditiva?: boolean; borde?: number; luz?: number; viento?: THREE.Vector3; dur: number;
   /** Radio mínimo en píxeles de pantalla. */
   minPx?: number;
+  /** Grumos de ruido en la densidad (0 = tubo liso; por defecto 1 en el humo y 0,4 en el fuego). */
+  grumos?: number;
 };
 const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
   vertexShader: ESTELA_VERT, fragmentShader: ESTELA_FRAG, transparent: true, depthWrite: false,
@@ -424,9 +497,16 @@ const matEstela = (o: OpcionesEstela) => new THREE.ShaderMaterial({
     uViento: {value: o.viento ?? new THREE.Vector3()}, uColor: {value: lin(o.color)},
     uColorViejo: {value: lin(o.colorViejo ?? o.color)}, uOp: {value: o.op}, uVida: {value: o.vida},
     uEntrada: {value: o.entrada ?? 0.0001}, uBorde: {value: o.borde ?? 1.2}, uLuz: {value: o.luz ?? 0},
-    uFoco: FOCO_PARTICULAS, uMinPx: {value: o.minPx ?? 0},
+    uFoco: FOCO_PARTICULAS, uMinPx: {value: o.minPx ?? 0}, uT: TIEMPO_PARTICULAS, uGrumos: {value: o.grumos ?? (o.aditiva ? 0.4 : 1)},
   },
 });
+
+/** Tubo de estela listo para añadir (src/efectos-lanzamiento.ts): trayectoria f(u) en tiempo de vuelo normalizado. */
+export const trazaEstela = (f: (u: number) => THREE.Vector3, o: OpcionesEstela) => {
+  const m = new THREE.Mesh(geoEstela(f, 240, 12), matEstela(o));
+  m.frustumCulled = false;
+  return m;
+};
 
 /** Sistema de partículas calculado en la CPU (pocos cientos): cada una es función de su índice y del tiempo. */
 type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number};
@@ -446,12 +526,13 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
   geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
   geo.setAttribute('aTam', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
   geo.setAttribute('aColor', new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4));
+  geo.setAttribute('aSemilla', new THREE.Float32BufferAttribute(Float32Array.from({length: n}, (_, i) => azar(i, 77)), 1));
   const mat = new THREE.ShaderMaterial({
     vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
     uniforms: {uFoco: FOCO_PARTICULAS, uMapa: {value: textura}, uLuzPropia: {value: luz ? 1 : 0}, uVolumen: {value: volumen ? 1 : 0},
       uSol: SOL_PARTICULAS, uRes: RESOLUCION, uFuego: {value: new THREE.Vector4()}, uFuegoColor: {value: new THREE.Color('#FF8A3A')},
-      uFuegoI: {value: 0}},
+      uFuegoI: {value: 0}, uT: TIEMPO_PARTICULAS},
   });
   const puntos = new THREE.Points(geo, mat);
   /** Ilumina el humo con la llama: centro (espacio del objeto), radio de alcance e intensidad (0 apaga). */
@@ -695,10 +776,10 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   const f = o.trayectoria;
   const geo = geoEstela(f, 200, 9);
   // Humo: se abre con la raíz de la edad y deriva con el viento; se borra en ~vida s.
-  const vida = o.vidaHumo ?? (o.papel === 'ataque' ? 4 : 3);
-  const humo = new THREE.Mesh(geo, matEstela({color: o.papel === 'ataque' ? '#E3D2BA' : '#F2FAFD', colorViejo: pal.humo,
-    op: o.papel === 'ataque' ? 0.5 : 0.55, r0: e * 0.05, crece: e * 0.16, vida, entrada: 0.15, borde: 1.6, luz: 1,
-    viento: o.viento, dur: o.duracion, minPx: 3}));
+  const vida = o.vidaHumo ?? (o.papel === 'ataque' ? 6 : 4.5);
+  const humo = new THREE.Mesh(geo, matEstela({color: o.papel === 'ataque' ? '#F4EEE4' : '#F7FBFD', colorViejo: pal.humo,
+    op: o.papel === 'ataque' ? 0.95 : 0.9, r0: e * 0.09, crece: e * 0.42, vida, entrada: 0.15, borde: 1.3, luz: 1,
+    viento: o.viento, dur: o.duracion, minPx: 7}));
   // Rastro caliente: luz propia, del blanco de la tobera al color del papel (el «trazo de fuego» de las fotos
   // nocturnas). Es lo que distingue a simple vista el atacante (naranja) del interceptor (cian). Todos los anchos
   // tienen un mínimo en píxeles de pantalla (radio): a escala de país el mundo se quedaba en rayas de medio píxel.
@@ -711,9 +792,9 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   // mapa, con un halo blando de color (~13 px) que se va apagando en unos segundos.
   const opArco = o.arco ?? 0.95;
   const arco = new THREE.Mesh(geo, matEstela({color: pal.linea, op: opArco, r0: e * 0.018, crece: 0,
-    vida: 1e6, borde: 0, dur: o.duracion, minPx: 1.8}));
+    vida: 1e6, borde: 0, dur: o.duracion, minPx: 1.8, grumos: 0}));
   const aura = new THREE.Mesh(geo, matEstela({color: pal.brillo, op: 0.32 * opArco, r0: e * 0.06, crece: 0,
-    vida: o.papel === 'ataque' ? 7 : 5, borde: 1.3, dur: o.duracion, minPx: 6.5}));
+    vida: o.papel === 'ataque' ? 7 : 5, borde: 1.3, dur: o.duracion, minPx: 6.5, grumos: 0}));
   arco.visible = aura.visible = opArco > 0;
   for (const m of [aura, arco, humo, resplandor, fuego]) {
     m.frustumCulled = false;
@@ -744,6 +825,7 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
   const q = new THREE.Quaternion();
   const Y = new THREE.Vector3(0, 1, 0);
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const u = (t - o.inicio) / o.duracion;
     grupo.visible = u > 0;
     if (u <= 0) return;
@@ -797,6 +879,8 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
  */
 /** Presupuesto de partículas de cada impacto (la prueba de partículas lo comprueba). */
 export const N_HUMO_IMPACTO = 90;
+/** Bocanadas del humo de la intercepción: un volumen lleno (no una cáscara de bolas) que se expande y deriva. */
+export const N_HUMO_INTERCEPCION = 80;
 export const N_POLVO_IMPACTO = 36;
 export const N_CASCOTES_IMPACTO = 30;
 
@@ -843,6 +927,7 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
   const cFuego = lin(pal.fuego);
   const cCaliente = lin(pal.destello);
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const s = t - inicio;
     grupo.visible = s > 0;
     if (s <= 0) return;
@@ -950,7 +1035,7 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
   const anilloColor = destello(pal.defensa.linea, texAnillo(), false, false);
   const tinte = destello(pal.defensa.brillo, texHalo(), false, false);
   grupo.add(tinte.obj, anilloColor.obj, filo.obj, luz.obj, anillo.obj);
-  const humo = particulas(36, texBocanada(), false);
+  const humo = particulas(N_HUMO_INTERCEPCION, texBocanada(), false);
   const chispas = particulas(90, texHalo(), true);
   const cascotes = particulas(14, texHalo(), true);
   grupo.add(humo.puntos, chispas.puntos, cascotes.puntos);
@@ -958,6 +1043,7 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
   const naranja = lin(pal.ataque.brillo);
   const cian = lin(pal.defensa.brillo);
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const s = t - inicio;
     grupo.visible = s > 0;
     if (s <= 0) return;
@@ -994,13 +1080,14 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
     humo.fijar((i, q) => {
       const e = s - 0.08 - azar(i, 1) * 0.2;
       if (e <= 0) return;
-      const k = (i + 0.5) / 36;
+      const k = (i + 0.5) / N_HUMO_INTERCEPCION;
       const el = Math.asin(1 - 2 * k);
       const az = i * 2.39996;
-      const d = escala * 0.55 * (1 - Math.exp(-e / 0.5)) * (0.6 + 0.4 * azar(i, 2));
-      q.p.set(Math.cos(az) * Math.cos(el) * d + e * escala * 0.08, Math.sin(az) * Math.cos(el) * d,
+      // Relleno del volumen (raíz cúbica) y expansión que sigue lenta tras el estallido (la nube no se queda quieta).
+      const d = escala * (0.55 * (1 - Math.exp(-e / 0.5)) + 0.05 * e) * Math.cbrt(0.15 + 0.85 * azar(i, 2));
+      q.p.set(Math.cos(az) * Math.cos(el) * d + e * escala * 0.1, Math.sin(az) * Math.cos(el) * d + e * escala * 0.03,
         Math.sin(el) * d - e * escala * 0.05);
-      q.tam = escala * (0.26 + 0.08 * e);
+      q.tam = escala * (0.34 + 0.12 * e) * (0.75 + 0.5 * azar(i, 4));
       // Humo de propulsante y explosivo: pardo oscuro al nacer, gris claro al diluirse; cae con los restos y deriva.
       const g = (0.16 + 0.38 * suave(0.2, 5, e)) * (0.85 + 0.3 * azar(i, 3));
       q.c.setRGB(g * 1.04, g, g * 0.94);
@@ -1128,6 +1215,7 @@ export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   // Alabeo: las losetas (barlovento) miran al suroeste, de modo que en un 3/4 se ven acero y losetas a la vez.
   const alabeo = new THREE.Quaternion().setFromAxisAngle(Z, -0.8);
   const actualizar = (t: number) => {
+    TIEMPO_PARTICULAS.value = t;
     const s = t - o.inicio; // desde el encendido
     grupo.visible = true;
     // Metros (del marco local, sin exagerar) por píxel en la plataforma; 0 sin PANTALLA (primer plano: sin mínimos).
