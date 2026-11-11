@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "id": "global-pacifico-hiperreal",
+      "nombre": "Océano Pacífico",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 12,
+      "estilo": "hiperreal",
+      "esquema": 2,
+      "opciones": {
+        "relieve": false,
+        "terreno3d": false,
+        "exageracion": 1.4,
+        "globo": false,
+        "etiquetasPaises": true,
+        "soloHistoria": false,
+        "modelos3d": true,
+        "ciudades": true,
+        "rios": false,
+        "provincias": false,
+        "mares": true,
+        "colorearPaises": false,
+        "grano": 0.08,
+        "vineta": 0.45,
+        "desenfoque": 0.25,
+        "etalonaje": 0,
+        "idioma": "es"
+      },
+      "fuente": "Natural Earth · OpenStreetMap",
+      "camara": [
+        {
+          "id": "k0a",
+          "t": 0,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 6,
+          "rumbo": 0,
+          "inclinacion": 0,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k0b",
+          "t": 2,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 6,
+          "rumbo": 0,
+          "inclinacion": 0,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k1a",
+          "t": 3,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 10,
+          "rumbo": 0,
+          "inclinacion": 25,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k1b",
+          "t": 5,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 10,
+          "rumbo": 0,
+          "inclinacion": 25,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k2a",
+          "t": 6,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 14,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k2b",
+          "t": 8,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 14,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k3a",
+          "t": 9,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 17,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k3b",
+          "t": 11,
+          "centro": [
+            -140,
+            -10
+          ],
+          "zoom": 17,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": [
+        {
+          "id": "p-pacifico",
+          "tipo": "pin",
+          "nombre": "Océano Pacífico",
+          "en": [
+            -140,
+            -10
+          ],
+          "texto": "OCÉANO PACÍFICO",
+          "color": "#C74227",
+          "estilo": "punto",
+          "etiqueta": "papel",
+          "desde": 0,
+          "hasta": null,
+          "fundido": 0
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    1,
+    4,
+    7,
+    10
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/calidad-global",
+    "commit": "0e621effa9ae18897791b12c725ee40469725768"
+  },
+  "id": "00-global-despues-12-pacifico-hiperreal",
+  "creada": "2026-11-11T18:25:19Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
