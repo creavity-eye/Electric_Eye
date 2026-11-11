@@ -27,5 +27,7 @@ for (const id of TINTAS_MAR) {
   for (let i = 2; i < cols.length; i++) if (lum(cols[i]) > lum(cols[i - 1]) + 0.01) fallos.push(`${id}: escalón ${i} más claro que el anterior`);
   if (lum(cols[0]) - lum(cols[7]) < 12) fallos.push(`${id}: degradado imperceptible (${cols[0]} → ${cols[7]})`);
 }
+// Rejilla de cuadraditos (lámina de Taiwán, 11-11): ningún estilo puede rellenar con el azulejo de manzanas inventadas.
+if (/fill-pattern['"]?\s*:\s*`mm-manzanas/.test(fuente)) fallos.push('estilos.ts: vuelve la trama de manzanas inventadas (rejilla de cuadros)');
 if (fallos.length) { console.error(fallos.join('\n')); process.exit(1); }
 console.log(`Tintas del mar por profundidad: OK (${TINTAS_MAR.join(', ')})`);

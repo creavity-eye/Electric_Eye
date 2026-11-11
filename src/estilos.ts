@@ -1468,8 +1468,8 @@ const mezclarHex = (a: string, b: string, k: number) => {
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
 };
 /**
- * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, una trama de
- * manzanas (imagen 'mm-manzanas|color', capas.ts) y un filo fino. Con el plano de OSM encendido se aclara al llegar sus
+ * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, y un filo fino
+ * (sin trama de manzanas inventadas). Con el plano de OSM encendido se aclara al llegar sus
  * calles (z10,5–12) para no ensuciarlas; sin él (o sin internet) se queda.
  */
 const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecification[] => {
@@ -1478,7 +1478,6 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   // Sobre el suelo urbano, no sobre el verde de vegetación del estilo (realista: la mancha de Madrid salía verde).
   const suelo = sueloCiudad(c.tierra);
   const relleno = mezclarHex(suelo, tinta, oscuro ? 0.22 : 0.2);
-  const trama = mezclarHex(suelo, tinta, oscuro ? 0.4 : 0.42);
   const filo = mezclarHex(suelo, tinta, 0.5);
   const z = ZOOM_MANCHA;
   // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
@@ -1488,7 +1487,9 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [
     {id: 'urbano-relleno', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-color': relleno, 'fill-opacity': op(0.75), 'fill-antialias': true}},
-    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8, 0)}},
+    // Sin trama de manzanas: era un azulejo de 64 px de cuadraditos inventados que, repetido, se leía como una rejilla
+    // de cuadros sobre las llanuras urbanas (Taiwán occidental, lámina de relieve 11-11). La ciudad real la pone el plano
+    // de OSM; de lejos basta el relleno y el filo.
     {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7, 0.5),
       'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.4] as unknown as ExpressionSpecification}},
   ] as LayerSpecification[];
