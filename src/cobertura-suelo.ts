@@ -58,3 +58,15 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), a.op] as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
 };
+
+/**
+ * Con plano de ciudad (src/ciudad2d.ts), su suelo opaco entra a z ~10,4 y tapaba la cobertura (atlas a z11–15 igual que
+ * sin ella): la cobertura se mueve justo encima de ese suelo y debajo de los usos de OSM (que la afinan en la ciudad).
+ */
+export const reubicarCobertura = (capas: LayerSpecification[]) => {
+  const i = capas.findIndex((c) => c.id === 'cobertura-suelo');
+  const j = capas.findIndex((c) => c.id === 'plano-usos');
+  if (i < 0 || j < 0 || i > j) return;
+  const [c] = capas.splice(i, 1);
+  capas.splice(j - 1, 0, c);
+};

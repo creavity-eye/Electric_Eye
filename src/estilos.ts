@@ -16,7 +16,7 @@ import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
-import {integrarCobertura} from './cobertura-suelo';
+import {integrarCobertura, reubicarCobertura} from './cobertura-suelo';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -1635,6 +1635,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (o.ciudad && admitePlanoCiudad(id)) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     integrarCiudad(capas, paramsCiudad(id, c, o, escPuntos));
+    reubicarCobertura(capas);
   }
   // ── fin del plano de ciudad ──────────────────────────────────────────────────────────────────────────────────
 
