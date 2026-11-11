@@ -80,6 +80,7 @@ for (const f of ['16x9', '9x16']) {
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
+      ciudadHoraDorada: true, // hora dorada: el calor lo pone el sol 3D y la película respeta las piezas (src/luz-piezas3d.ts)
       ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.05, etalonaje: 0, idioma: 'es'},
     fuente: 'Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético',
     esquema: 2, camara,

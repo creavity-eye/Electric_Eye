@@ -7,6 +7,7 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import {precargarEstaciones} from './estaciones-espaciales';
 import {ajustarAFicha, ESCALA_PIEZAS, metrosPorUnidadPieza, MARCADOR_PX, medidasModelo, medirCuerpo} from './escala-real';
 import * as THREE from 'three';
+import {calidezPiezas, kDorada, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -1507,7 +1508,19 @@ class Capa3d implements CustomLayerInterface {
       this.renderer.toneMappingExposure = a.exposicion;
       this.escena.environmentIntensity = a.entorno;
     }
+    // Hora dorada: el calor lo pone el sol 3D y el cielo enfría las sombras (src/luz-piezas3d.ts), no la película.
+    const k = kDorada(calidezPiezas());
+    if (k > 0) {
+      const luz = luzPiezas(calidezPiezas());
+      const sol = this.escena.getObjectByName('luz-sol') as THREE.DirectionalLight | undefined;
+      const cielo = this.escena.getObjectByName('luz-cielo') as THREE.HemisphereLight | undefined;
+      const base = new THREE.Color('#FFF1DE'); // el sol neutro de luzPiezas: se aplica solo el viraje relativo
+      sol?.color.multiply(new THREE.Color(luz.sol.r / base.r, luz.sol.g / base.g, luz.sol.b / base.b));
+      cielo?.color.lerp(luz.cielo, k);
+      this.escena.userData.aspecto3d = undefined; // vuelve a fijar el acabado en el próximo fotograma
+    }
     this.renderer.render(this.escena, this.camara);
+    marcarPiezas3d(this.renderer, this.escena, this.camara);
     // Deja el contexto en el estado de fábrica (caras, mezcla, profundidad, viewport, programa): MapLibre vuelve a
     // fijar el suyo tras la capa, pero así ningún estado de Three.js (FRONT_FACE, CULL_FACE…) se cuela al siguiente pase.
     this.renderer.resetState();
