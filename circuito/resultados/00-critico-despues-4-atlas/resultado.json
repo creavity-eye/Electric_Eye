@@ -1,0 +1,115 @@
+{
+  "id": "00-critico-despues-4-atlas",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T15:55:18Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 0,
+          "archivo": "navegador-t0000.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.758,
+            "contraste": 0.2809,
+            "rb": 1.0851,
+            "sat": 0.1302,
+            "sombra": 0.0,
+            "quemado": 0.0002,
+            "rb_luces": 1.2102,
+            "rb_sombras": 1.1609,
+            "dof": 1.2503
+          }
+        },
+        {
+          "t": 4,
+          "archivo": "navegador-t0004.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.72,
+            "contraste": 0.7096,
+            "rb": 1.0808,
+            "sat": 0.1328,
+            "sombra": 0.0522,
+            "quemado": 0.0078,
+            "rb_luces": 1.1818,
+            "rb_sombras": 1.1129,
+            "dof": 0.7612
+          }
+        },
+        {
+          "t": 20,
+          "archivo": "navegador-t0020.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6915,
+            "contraste": 0.3093,
+            "rb": 0.8755,
+            "sat": 0.1935,
+            "sombra": 0.0152,
+            "quemado": 0.005,
+            "rb_luces": 1.0276,
+            "rb_sombras": 0.823,
+            "dof": 0.5894
+          }
+        },
+        {
+          "t": 31,
+          "archivo": "navegador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6937,
+            "contraste": 0.5158,
+            "rb": 1.2182,
+            "sat": 0.1814,
+            "sombra": 0.0131,
+            "quemado": 0.0,
+            "rb_luces": 1.2239,
+            "rb_sombras": 1.131,
+            "dof": 3.4233
+          }
+        },
+        {
+          "t": 32,
+          "archivo": "navegador-t0032.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7063,
+            "contraste": 0.531,
+            "rb": 1.2017,
+            "sat": 0.1726,
+            "sombra": 0.0096,
+            "quemado": 0.0005,
+            "rb_luces": 1.1692,
+            "rb_sombras": 1.1339,
+            "dof": 5.3663
+          }
+        }
+      ],
+      "commit": "75545711b5f6c3fbd1ddca7200617a34767c7085",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 77.3,
+      "s_por_fotograma": 15.46
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T15:56:40Z",
+  "mb": 0.72
+}
