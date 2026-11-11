@@ -17,7 +17,7 @@ import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
-import {integrarCobertura, reubicarCobertura} from './cobertura-suelo';
+import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -1527,7 +1527,14 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   const z = ZOOM_MANCHA;
   // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
   // en un tono que marca dónde acaba la ciudad.
-  const op = (max: number, fin = 0.4): ExpressionSpecification => (conPlano
+  // Con cobertura del suelo gráfica (WorldCover 10 m: su clase «urbano» ya dibuja la ciudad con su forma real), la mancha
+  // de Natural Earth se va antes de verse tosca: a z10 eran polígonos grises de lados rectos sobre las montañas
+  // (barrido global 11-11, Chamonix y Cusco en atlas). Entra de lejos, donde la cobertura aún no está.
+  const cob = AJUSTES_COBERTURA[id];
+  const relevo = cob?.modo === 'g' && cob.desde <= 9 ? Math.max(z + 1.2, cob.desde + 1.3) : null;
+  const op = (max: number, fin = 0.4): ExpressionSpecification => (relevo != null
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, relevo, max, relevo + 0.8, 0]
+    : conPlano
     ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 11.5, max * fin]
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [

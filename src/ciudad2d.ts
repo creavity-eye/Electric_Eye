@@ -314,6 +314,13 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
 };
 
 /** Rótulos: ríos, parques, calles, barrios y lugares de interés. Van debajo de los rótulos y textos de la pieza. */
+/**
+ * Lugares de interés que se rotulan: rango alto, con nombre y sin accesos ni andenes (barrido global 11-11, Tokio z17:
+ * «Tokyo Station Yaesu South Gate» tres veces y «Marunouchi South Gate» dos: cada puerta de la estación es un POI).
+ */
+const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name'],
+  ['!', ['in', ['coalesce', ['get', 'subclass'], ''], ['literal', ['entrance', 'subway_entrance', 'train_station_entrance', 'platform', 'stop_position', 'bus_stop', 'halt']]]],
+  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]]]);
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const esc = p.esc ?? 1;
@@ -353,18 +360,20 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
       layout: {'text-field': e(['upcase', n]), 'text-font': p.letra.serifa, 'text-letter-spacing': 0.18, 'text-max-width': 8,
         'text-size': e(['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'class'], 'suburb', 12 * esc, 10 * esc],
           15, ['match', ['get', 'class'], 'suburb', 16 * esc, 13 * esc]]),
-        'symbol-sort-key': e(['match', ['get', 'class'], 'suburb', 0, 'quarter', 1, 2])},
+        'symbol-sort-key': e(['match', ['get', 'class'], 'suburb', 0, 'quarter', 1, 2]),
+        // Aire entre barrios (barrido global 11-11, Tokio z14: ~40 nombres de barrio en un cuadro, ilegible).
+        'text-padding': 14 * esc},
       paint: {'text-color': k.tintaSuave, 'text-opacity': 0.85, ...halo}},
     // Lugares de interés: solo los de rango alto (monumentos, museos, estaciones…), punto y nombre. Sin iconos: el
     // estilo no lleva sprite, y los monumentos con modelo 3D los pone la pieza.
     {id: 'plano-poi-punto', type: 'circle', source: S, 'source-layer': 'poi', minzoom: 14.5,
-      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      filter: POI_UTIL,
       paint: {'circle-radius': 2.6 * esc, 'circle-color': k.tinta, 'circle-stroke-color': k.halo, 'circle-stroke-width': 1,
         'circle-pitch-alignment': 'map'}},
     {id: 'plano-poi', type: 'symbol', source: S, 'source-layer': 'poi', minzoom: 14.5,
-      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      filter: POI_UTIL,
       layout: {'text-field': n, 'text-font': p.letra.media, 'text-size': 11 * esc, 'text-anchor': 'left', 'text-offset': [0.6, 0],
-        'text-max-width': 9, 'symbol-sort-key': e(['coalesce', ['get', 'rank'], 99])},
+        'text-max-width': 9, 'symbol-sort-key': e(['coalesce', ['get', 'rank'], 99]), 'text-padding': 18 * esc},
       paint: {'text-color': k.tinta, ...halo}},
   ];
 };
