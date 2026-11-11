@@ -54,6 +54,8 @@ const pasos = [
   ['Luz del relieve (Copernicus GLO-30, sombras del sol, cielo) y perspectiva aérea en todos los estilos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-relieve-luz.mjs']],
   ['Starship: captura en la torre de cerca en todo proyecto (editor incluido)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-captura-siempre.mjs']],
   ['Crítico Starship: torre a escala de la pila, captura visible, descenso vertical, zonas seguras de texto, agua sin lámina ni rejilla', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-critico-starship.mjs']],
+  // Tejados variados por región en foto y gráficos (z12–16), sin manchas de un color (crítico 11-11).
+  ['Tejados por región: teja, zinc, fibrocemento, azotea, adobe y pizarra, poco saturados', 'node', ['scripts/prueba-tejados-region.mjs']],
   ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
   ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).

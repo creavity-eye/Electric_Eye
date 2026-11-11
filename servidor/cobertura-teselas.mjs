@@ -9,6 +9,7 @@
 //       metros, con mip: donde la foto EOX (10 m) se queda blanda. Nunca cambia el tono medio (luz blanca/negra con alfa).
 //   /cobertura/estado  descargas y fallos.
 // Sin red o con EE_COBERTURA_SIN_RED=1: solo la caché; sin dato, tesela transparente (y aviso en /cobertura/estado).
+import {listaTejados, MATERIALES_TEJADO, tejadosRegion} from './tejados-region.mjs';
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -251,9 +252,29 @@ const patron = (k, gx, gy) => {
   }
 };
 
+
+// Tejados por región: servidor/tejados-region.mjs (lo comparte el mapa: src/ciudad2d.ts, edificios del relevo de la foto).
+/** Color de una cubierta: material elegido por su peso regional y brillo propio (sol, suciedad, edad) ±14 %. */
+const tejado = (lista, tx, ty) => {
+  const h = hash(tx * 7 + 3, ty * 13 + 1) * lista[lista.length - 1][0];
+  const col = (lista.find(([w]) => h <= w) ?? lista[lista.length - 1])[1];
+  const v = 0.86 + 0.28 * hash(tx + 11, ty + 17);
+  return [col[0] * v, col[1] * v, col[2] * v];
+};
+const lonDeX = (xf) => xf * 360 - 180;
+export {MATERIALES_TEJADO, tejadosRegion};
+
 export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
   const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
+  // Ciudad desde z12: mosaico de cubiertas de la región (~12 m; a z12–13, varios tejados por píxel se promedian) mezclado con el
+  // color de la clase: cartográfico, pero con la variedad de un pueblo real (nunca una mancha de un solo tono).
+  const n = 2 ** z;
+  const lista = z >= 12 ? listaTejados(lonDeX((x + 0.5) / n), latDeY((y + 0.5) / n)) : null;
+  const mPx = lista ? (40075016.686 * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n) : 1;
+  const mezcla = lista ? Math.min(0.55, 0.3 + 0.06 * (z - 12)) : 0;
+  const celda = lista ? Math.max(1, 12 / mPx) : 1; // píxeles por tejado
+  const muestras = lista ? Math.max(1, Math.min(4, Math.round(mPx / 12))) : 1;
   for (let j = 0; j < 256; j++) {
     for (let i = 0; i < 256; i++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -261,7 +282,17 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
       for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
         if (!c || c === SIN_DATO) continue;
-        const col = cols[c];
+        let col = cols[c];
+        if (c === 5 && lista) {
+          let tr = 0, tg = 0, tb = 0;
+          for (let s2 = 0; s2 < muestras * muestras; s2++) {
+            const u = gx + (s2 % muestras + 0.5) / muestras, v = gy + (Math.floor(s2 / muestras) + 0.5) / muestras;
+            const t = tejado(lista, Math.floor((u + 0.35 * celda * hash(Math.floor(v / celda), 3)) / celda), Math.floor(v / celda));
+            tr += t[0]; tg += t[1]; tb += t[2];
+          }
+          const q = muestras * muestras;
+          col = [col[0] + (tr / q - col[0]) * mezcla, col[1] + (tg / q - col[1]) * mezcla, col[2] + (tb / q - col[2]) * mezcla];
+        }
         // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
         const f = 1 + 0.14 * p * (z >= 15 ? 2.4 : z >= 13 ? 1.5 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
@@ -391,6 +422,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
     const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
     return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
   };
+  const listaT = listaTejados(lonDeX((x + 0.5) / n), latDeY((y + 0.5) / n));
   const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
   const mT = (C * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
@@ -440,11 +472,20 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       // Ciudad (clase 5): tejados de ~8–12 m con tono propio (zinc gris, fibrocemento claro, teja apagada, alguno azul)
       // que bajan la saturación de la foto de 10 m: de lejos el pueblo se leía como manchas naranjas (crítico 11-11).
       if (wu > 0.05) {
-        const tx = Math.floor((X + 3 * ruido(X / 9, Y / 9)) / 10), ty = Math.floor((Y + 3 * ruido(X / 9 + 5, Y / 9)) / 10);
-        const hh = hash(tx * 7 + 3, ty * 13 + 1), v = 120 + 95 * hash(tx + 11, ty + 17);
-        const roof = hh < 0.45 ? [v, v, v * 1.02] : hh < 0.7 ? [v * 1.05, v, v * 0.95] : hh < 0.9 ? [v * 1.0, v * 0.82, v * 0.72] : [v * 0.85, v * 0.92, v * 1.05];
+        // Cubiertas de ~10 m con los materiales de la región (tejadosRegion: teja, zinc, fibrocemento, azotea, adobe,
+        // pizarra…), en filas que siguen calles algo torcidas; a z ≤ 14 varios tejados por píxel se promedian (sin grano).
+        const lado = 10, mq = Math.max(1, Math.min(3, Math.round(mPx / lado)));
+        let r2 = 0, g2 = 0, b2 = 0;
+        for (let q2 = 0; q2 < mq * mq; q2++) {
+          const XX = X + ((q2 % mq) + 0.5) * mPx / mq, YY = Y + (Math.floor(q2 / mq) + 0.5) * mPx / mq;
+          const ty = Math.floor((YY + 3 * ruido(XX / 9 + 5, YY / 9)) / lado);
+          const tx = Math.floor((XX + 3 * ruido(XX / 9, YY / 9) + 4 * hash(ty, 5)) / lado);
+          const t = tejado(listaT, tx, ty);
+          r2 += t[0]; g2 += t[1]; b2 += t[2];
+        }
+        const nq = mq * mq;
         const o2 = (j * 256 + i) * 4;
-        out[o2] = roof[0]; out[o2 + 1] = roof[1]; out[o2 + 2] = roof[2]; out[o2 + 3] = Math.min(1, wu) * 150;
+        out[o2] = r2 / nq; out[o2 + 1] = g2 / nq; out[o2 + 2] = b2 / nq; out[o2 + 3] = Math.min(1, wu) * 150;
         continue;
       }
       const f = Math.min(1, wb);

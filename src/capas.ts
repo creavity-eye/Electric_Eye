@@ -1,3 +1,4 @@
+import {actualizarTejadosRegion} from './ciudad2d';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
 import {peliculaDe} from './lente-mapa';
 import {fijarIdiomaMision} from './mision-starship';
@@ -2808,6 +2809,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     medir('ae.fijarDecorado', () => fijarDecorado(map, p.estilo === 'videojuego', apartar));
   }
   if (p.estilo === 'videojuego' || map.getLayer('mm-multitud')) medir('ae.fijarMultitud', () => fijarMultitud(map, p.estilo === 'videojuego', modelos, t));
+  // Tejados de la región del encuadre en los edificios de la foto y de los planos (src/ciudad2d.ts).
+  {
+    const c = map.getCenter();
+    actualizarTejadosRegion(map, c.lng, c.lat);
+  }
   {
     // Hora dorada de las piezas 3D (src/luz-piezas3d.ts): sol cálido, cielo frío y máscara para la película del mapa.
     const sol = solMapa(p.opciones, map.getCenter().lat);
