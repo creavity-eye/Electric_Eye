@@ -1,0 +1,7 @@
+[11:12:59] == petición brutal-costa-necocli-1 ==
+[11:13:02] árbol 0 en ad4ae63b23
+[11:13:02] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\brutal-costa-necocli-1\navegador-1\proyecto.json --tiempos 2,3 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\brutal-costa-necocli-1\navegador-1 --ancho 1920
+[11:14:10]   │ navegador: chrome
+[11:14:11]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:14:11]   │ 2 fotogramas en 65.1 s
+[11:14:12] navegador: 2 fotogramas, 34.55 s/fotograma, VRAM pico 0 MB

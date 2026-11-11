@@ -1,0 +1,64 @@
+{
+  "id": "brutal-costa-necocli-1",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T16:12:59Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 2,
+          "archivo": "navegador-t0002.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3125,
+            "contraste": 0.5222,
+            "rb": 1.0266,
+            "sat": 0.3244,
+            "sombra": 0.1134,
+            "quemado": 0.0,
+            "rb_luces": 1.2956,
+            "rb_sombras": 0.6386,
+            "dof": 1.4426
+          }
+        },
+        {
+          "t": 3,
+          "archivo": "navegador-t0003.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3135,
+            "contraste": 0.5226,
+            "rb": 1.0311,
+            "sat": 0.3237,
+            "sombra": 0.112,
+            "quemado": 0.0,
+            "rb_luces": 1.3013,
+            "rb_sombras": 0.6402,
+            "dof": 1.4843
+          }
+        }
+      ],
+      "commit": "ad4ae63b235e100853e0775ec7f8a12479207385",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 69.1,
+      "s_por_fotograma": 34.55
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T16:14:12Z",
+  "mb": 0.55
+}
