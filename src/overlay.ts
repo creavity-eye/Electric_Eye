@@ -6,7 +6,7 @@ import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
-import {ESTILOS_FOTO, esHiperreal, paletaDe} from './estilos';
+import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe} from './lente-mapa';
 import {pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
@@ -810,6 +810,10 @@ export const pintarSubtitulos = (ctx: CanvasRenderingContext2D, w: number, h: nu
   ctx.restore();
 };
 
+/** Atribución de la imagen de alta resolución (Esri World Imagery; obligatoria en el vídeo). */
+export const CREDITO_IMAGEN_ALTA = {es: 'Imagen: Esri, Maxar, Earthstar Geographics y comunidad GIS',
+  en: 'Imagery: Esri, Maxar, Earthstar Geographics and the GIS User Community'};
+
 const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   tActual = t;
@@ -821,6 +825,11 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   p = conCreditosEpocas(p);
   // Plano de ciudad automático a escala urbana: el crédito de OpenStreetMap (src/proyecto.ts, conCreditoCiudad).
   p = conCreditoCiudad(p);
+  // Imagen de alta resolución (Esri World Imagery por defecto, servidor/imagen-alta.mjs): atribución obligatoria en el
+  // vídeo cuando algún plano llega a z ≥ 15 (donde entra). ES/EN sin mezclar.
+  if (hayImagenAlta() && p.estilo === 'hiperreal' && p.camara.some((k) => k.zoom >= 15) && !/Esri/.test(p.fuente ?? '')) {
+    p = {...p, fuente: [p.fuente, idiomaVideo === 'en' ? CREDITO_IMAGEN_ALTA.en : CREDITO_IMAGEN_ALTA.es].filter(Boolean).join(' · ')};
+  }
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
   const fuenteOriginal = p.fuente ?? '';
   if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : fuenteEnEspanol(p.fuente)};

@@ -172,14 +172,16 @@ if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cu
   if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
 }
 // 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
-if (configImagenAlta({}) !== null) mal('imagen alta activa sin configurar');
+if (configImagenAlta({})?.proveedor !== 'esri') mal('por defecto debe ser Esri World Imagery');
+if (configImagenAlta({EE_IMAGEN_ALTA: 'ninguno'}) !== null) mal('EE_IMAGEN_ALTA=ninguno no la apaga');
+if (!/Earthstar Geographics y comunidad GIS/.test(ov) || !/Earthstar Geographics and the GIS User Community/.test(ov)) mal('falta la atribución de Esri ES/EN en el vídeo');
 if (configImagenAlta({EE_IMAGEN_ALTA: 'mapbox'}) !== null) mal('mapbox sin clave no debe activarse');
 {
   const c = configImagenAlta({EE_IMAGEN_ALTA: 'url', EE_IMAGEN_ALTA_URL: 'https://x/{z}/{x}/{y}.jpg?k={clave}', EE_IMAGEN_ALTA_CLAVE: 'a b'});
   if (!c || urlTesela(c, 17, 1, 2) !== 'https://x/17/1/2.jpg?k=a%20b') mal('plantilla de URL de imagen alta mal resuelta');
 }
 if (!/^\.env$/m.test(fuente('.gitignore'))) mal('.env no está en .gitignore');
-if (!/source: 'img-alta', minzoom: 14\.2/.test(fuente('src/estilos.ts'))) mal('Hiperreal sin capa de imagen alta');
+if (!/source: 'img-alta', minzoom: 14\.8/.test(fuente('src/estilos.ts'))) mal('Hiperreal sin capa de imagen alta');
 
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

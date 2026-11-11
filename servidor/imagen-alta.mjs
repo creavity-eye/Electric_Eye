@@ -3,13 +3,14 @@
 //   EE_IMAGEN_ALTA=esri      (Esri World Imagery; uso sujeto a los términos de Esri/ArcGIS; EE_IMAGEN_ALTA_CLAVE opcional)
 //   EE_IMAGEN_ALTA=mapbox    (Mapbox Satellite; EE_IMAGEN_ALTA_CLAVE = token de Mapbox)
 //   EE_IMAGEN_ALTA=url       (EE_IMAGEN_ALTA_URL = plantilla con {z}/{x}/{y} y opcional {clave})
-// Sin configurar: 204 (sin contenido) y el mapa se queda con la foto EOX (z ≤ 14) + el detalle procedimental de WorldCover.
+// Por defecto Esri World Imagery (sin clave); EE_IMAGEN_ALTA=ninguno la apaga. Si falla la red o el proveedor: 204 y el
+// mapa se queda con la foto EOX (z ≤ 14) + el detalle procedimental de WorldCover. Uso comercial: directives/imagen-alta.md.
 // Caché en disco en $EE_DATOS_GRANDES/imagen-alta/<proveedor>/z/x/y (fuera del repositorio). Crédito: atribucionImagenAlta().
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 
 const PROVEEDORES = {
-  esri: {url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', credito: 'Imagen: Esri, Maxar, Earthstar Geographics'},
+  esri: {url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', credito: 'Imagen: Esri, Maxar, Earthstar Geographics y comunidad GIS'},
   mapbox: {url: 'https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}.jpg90?access_token={clave}', credito: 'Imagen: © Mapbox, © Maxar'},
 };
 /** Configuración leída del entorno (o de .env en la raíz, sin dependencias). */
@@ -23,8 +24,9 @@ export const configImagenAlta = (env = process.env) => {
     } catch { return {}; }
   };
   const e = {...leerEnv(), ...env};
-  const prov = String(e.EE_IMAGEN_ALTA ?? '').toLowerCase();
-  if (!prov) return null;
+  // Por defecto, Esri World Imagery (elegido por el usuario el 11-11). 'ninguno' la apaga.
+  const prov = String(e.EE_IMAGEN_ALTA ?? 'esri').toLowerCase();
+  if (!prov || prov === 'ninguno' || prov === 'no') return null;
   const base = prov === 'url' ? {url: e.EE_IMAGEN_ALTA_URL, credito: e.EE_IMAGEN_ALTA_CREDITO ?? 'Imagen de satélite'} : PROVEEDORES[prov];
   if (!base?.url) return null;
   if (base.url.includes('{clave}') && !e.EE_IMAGEN_ALTA_CLAVE) return null;

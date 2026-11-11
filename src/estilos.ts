@@ -639,6 +639,8 @@ export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecific
  */
 /** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
 let imagenAltaActiva = false;
+/** ¿El último estilo Hiperreal montó la imagen de alta resolución? (crédito obligatorio en la línea de fuente). */
+export const hayImagenAlta = () => imagenAltaActiva;
 const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
   const k = sol.calidez;
@@ -650,8 +652,8 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
     // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs: proveedor y clave en .env, la fuente la decide el
     // usuario). Sin configurar, el servidor responde 204 y queda la foto EOX con el detalle de WorldCover.
-    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.2, paint: {...foto,
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0, 15, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
+    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.8, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.6, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
     // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
