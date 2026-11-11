@@ -92,5 +92,26 @@ const ve = fuente('src/vista-espacial.ts');
 if (!/const texturasPanel = /.test(ve) || !/map: tp\?\.map/.test(ve) || !/roughnessMap: tp\?\.rough/.test(ve)) mal('paneles solares de la estación sin textura de células');
 if (!/map: tm,/.test(ve)) mal('manta térmica de la estación sin textura');
 
+// 9) Captura en primer plano en TODO render (Renderizador de src/exportar.ts) y propulsor ≥ 18 % del alto en el plano
+if (!/asegurarCaptura\(q\)/.test(fuente('src/exportar.ts'))) mal('el render (vídeo/fotogramas/PC) no asegura el plano de la captura');
+{
+  const p2 = structuredClone(proy);
+  asegurarCaptura(p2, false);
+  const [r2] = regresosDe(p2);
+  const k = p2.camara.filter((x) => x.t <= r2.captura + 0.4).at(-1);
+  const mpp = (40075016.7 * Math.cos(r2.e.origen[1] * Math.PI / 180)) / (512 * 2 ** k.zoom);
+  const frac = 71 / mpp / 540;
+  if (frac < 0.18) mal(`en la captura el Super Heavy mide ${Math.round(frac * 100)} % del alto (< 18 %)`);
+}
+// 10) Lanzamientos con foto real (Hiperreal) y desenfoque sutil; receta con la captura de cerca; sin trama urbana rosa
+if (!/ctx\.p\.estilo = 'hiperreal'/.test(fuente('servidor/mcp.mjs'))) mal('un lanzamiento no pasa a Hiperreal por defecto');
+if (!/zoom ≥ 17/.test(fuente('public/plantillas-chat.json'))) mal('la receta carga-estacion sigue con la captura a z12,3');
+for (const f of ['16x9', '9x16']) {
+  const q = JSON.parse(fuente(`scripts/cine-graficos/proyectos/necocli-iss.${f}.json`));
+  if (q.estilo !== 'hiperreal' || q.opciones.desenfoque > 0.2) mal(`necocli-iss ${f}: estilo ${q.estilo}, desenfoque ${q.opciones.desenfoque}`);
+}
+if (/gx % 5 === 0 \|\| gy % 5 === 0/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura con trama urbana cuadriculada');
+if (!/const opTraza = /.test(mision)) mal('la traza de la nave no se apaga en el regreso del propulsor');
+
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

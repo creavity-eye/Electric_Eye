@@ -7,7 +7,7 @@
  "alto": 1920,
  "fps": 30,
  "duracion": 66,
- "estilo": "atlas",
+ "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
   "terreno3d": false,
@@ -23,7 +23,7 @@
   "colorearPaises": false,
   "grano": 0,
   "vineta": 0.45,
-  "desenfoque": 0.6,
+  "desenfoque": 0.2,
   "etalonaje": 0,
   "idioma": "es"
  },

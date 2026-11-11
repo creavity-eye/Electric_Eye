@@ -2087,7 +2087,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           falta.push(trazaP[i]);
         }
       }
-      lineas.linea(hecho, 7, 4.2, ROJO, 0.95);
+      // La traza de la nave se apaga mientras el propulsor vuelve y es captado (crítico 11-11: cruzaba todo el plano de la captura).
+      const opTraza = 0.95 * (1 - 0.85 * suave(T_SEP + 60, T_SEP + 110, T) * (1 - suave(T_CAPTURA + 20, T_CAPTURA + 60, T)));
+      lineas.linea(hecho, 7, 3.2, ROJO, opTraza);
       // El propulsor de vuelta, en el aire: puntos ámbar.
       if (separado && act.has('regreso')) {
         const ruta: THREE.Vector3[] = [];

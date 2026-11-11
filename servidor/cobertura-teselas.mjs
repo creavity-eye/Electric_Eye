@@ -235,7 +235,7 @@ const patron = (k, gx, gy) => {
     case 4: return ((gx + gy) % 7 + 7) % 7 === 0 ? -0.8 : 0.1; // cultivos: rayado diagonal
     case 3: case 10: return hash(gx, gy) > 0.94 ? -0.7 : 0; // pastizal/tundra: motas sueltas
     case 2: { const cx = Math.floor(gx / 9), cy = Math.floor(gy / 9); return gx % 9 === Math.floor(hash(cx, cy) * 8) && gy % 9 === Math.floor(hash(cy, cx) * 8) ? -1 : 0; }
-    case 5: return gx % 5 === 0 || gy % 5 === 0 ? -0.7 : 0.1; // ciudad: trama de manzanas
+    case 5: return (hash(gx, gy) - 0.5) * 0.5 + (hash(gx >> 2, gy >> 2) - 0.5) * 0.4; // ciudad: grano de tejados (sin trama rosa cuadriculada, crítico 11-11)
     case 6: return (hash(gx, gy) - 0.5) * 0.9; // desierto: grano
     case 8: return gy % 5 === 0 && (gx + Math.floor(gy / 5) * 3) % 8 < 4 ? -0.9 : 0; // humedal: rayitas de marisma
     default: return 0;
