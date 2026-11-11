@@ -389,8 +389,10 @@ class CapaAtaques implements CustomLayerInterface {
 
   constructor() {
     // Misma luz que la capa de las unidades: cielo suave y sol fijo del sureste.
-    this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
-    const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
+    // Relleno de cielo frío (azulado) y suelo oscuro; el calor solo en el sol directo: con la hora dorada del etalonaje el
+    // acero, los tanques y la losa salían beige-rosados enteros (crítico 11-11); así el acero se lee gris en sombra.
+    this.escena.add(new THREE.HemisphereLight('#B9CCE4', '#4E5248', 1.35));
+    const sol = new THREE.DirectionalLight('#FFF1DE', 2.3);
     sol.position.copy(POS_SOL);
     this.escena.add(sol, sol.target);
   }

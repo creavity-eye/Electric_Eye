@@ -392,13 +392,14 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
-      let d = 0, wb = 0;
+      let d = 0, wb = 0, wu = 0;
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
         const nom = TEX_CLASE[c];
         if (!nom) continue;
         if (nom === 'copas') wb += w;
+        if (c === 5) wu += w;
         if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
           const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
           if (amp > 0) d += w * amp * dosel(X, Y, sol);
@@ -417,6 +418,16 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       // Luz blanca cálida o sombra fría con alfa: suma grano sin mover el tono medio de la foto.
       // En el dosel la luz es verde amarilla (hoja al sol) y la sombra verde muy oscura, no blanco/gris (eso era el
       // «camuflaje» lavado del crítico 11-11).
+      // Ciudad (clase 5): tejados de ~8–12 m con tono propio (zinc gris, fibrocemento claro, teja apagada, alguno azul)
+      // que bajan la saturación de la foto de 10 m: de lejos el pueblo se leía como manchas naranjas (crítico 11-11).
+      if (wu > 0.05) {
+        const tx = Math.floor((X + 3 * ruido(X / 9, Y / 9)) / 10), ty = Math.floor((Y + 3 * ruido(X / 9 + 5, Y / 9)) / 10);
+        const hh = hash(tx * 7 + 3, ty * 13 + 1), v = 120 + 95 * hash(tx + 11, ty + 17);
+        const roof = hh < 0.45 ? [v, v, v * 1.02] : hh < 0.7 ? [v * 1.05, v, v * 0.95] : hh < 0.9 ? [v * 1.0, v * 0.82, v * 0.72] : [v * 0.85, v * 0.92, v * 1.05];
+        const o2 = (j * 256 + i) * 4;
+        out[o2] = roof[0]; out[o2 + 1] = roof[1]; out[o2 + 2] = roof[2]; out[o2 + 3] = Math.min(1, wu) * 150;
+        continue;
+      }
       const f = Math.min(1, wb);
       if (d > 0) { out[o] = 255 - 70 * f; out[o + 1] = 246 - 18 * f; out[o + 2] = 228 - 128 * f; out[o + 3] = d * 255; }
       else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }

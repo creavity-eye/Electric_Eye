@@ -642,7 +642,7 @@ export const torreLanzamiento = () => {
   // Acero pintado gris de la torre (con oclusión en los colores de vértice) y acero claro de los brazos.
   // Acero de la torre: gris con óxido y desgaste (Starbase), poco metálico: con la luz dorada el metal muy reflectante
   // se leía marrón plano (crítico 11-11).
-  const m = new THREE.MeshStandardMaterial({color: '#7A7F84', roughness: 0.62, metalness: 0.22, map: K.texDesgaste()});
+  const m = new THREE.MeshStandardMaterial({color: '#6C7886', roughness: 0.62, metalness: 0.22, map: K.texDesgaste()});
   const claro = K.std('#8A8F94', 0.5, 0.55);
   const hormigon = K.std('#B9B3A7', 0.95);
   const L = 12;
@@ -790,7 +790,7 @@ export const torreLanzamiento = () => {
   });
   texHormigon.anisotropy = 8;
   // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
-  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#A8AEB4', roughness: 0.95, metalness: 0});
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#9AA6B4', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
   // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
   // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
