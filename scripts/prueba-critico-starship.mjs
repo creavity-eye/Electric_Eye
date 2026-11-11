@@ -148,7 +148,7 @@ if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-su
 if (!/const talud = /.test(mn) || !/asfaltoAcceso/.test(mn)) mal('la losa de la plataforma sin talud ni carretera de acceso');
 if (!/sats\.set\(k, S\)/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura de foto con clases en escalera (sin mezcla suave)');
 if (!/0\.35 \* smoothstep\(2\.0, 15\.0, prof\)/.test(agua)) mal('someras sin capa de oleaje (bloques de la foto)');
-if (!/id: 'mar-terrazas-suave'/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos');
+if (!/id: 'mar-atlas-continuo'/.test(fuente('src/estilos.ts')) || /mar-terrazas-suave/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos (o línea con costuras de tesela)');
 if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cursiva');
 
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }

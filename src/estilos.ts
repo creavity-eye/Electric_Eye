@@ -870,14 +870,15 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
-      // Borde de cada terraza difuminado (crítico 11-11, PC t=20: los escalones de Natural Earth se leían como cortes rectos
-      // poligonales a escala de región). Una línea ancha y desenfocada del color de la terraza funde el escalón, más ancha
-      // cuanto más cerca (en px de pantalla), sin perder la lectura del atlas clásico de lejos.
-      capas.push({id: 'mar-terrazas-suave', type: 'line', source: 'ne-terrazas', layout: {'line-join': 'round'}, paint: {
-        'line-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
-        'line-width': ['interpolate', ['exponential', 2], ['zoom'], 3, 2, 7, 18, 10, 60] as unknown as ExpressionSpecification,
-        'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 3, 2, 7, 18, 10, 60] as unknown as ExpressionSpecification,
-        'line-opacity': 0.7}});
+      // Mar continuo por profundidad (GEBCO) con los mismos colores del atlas, desde escala de región (crítico 11-11, PC
+      // t=20: los polígonos de terrazas de Natural Earth se leían como cortes rectos a z ≥ 6). De lejos, las terrazas
+      // clásicas; de cerca, el mismo degradado sin escalones. Sin teselas GEBCO (204) quedan las terrazas.
+      const pares: [number, string][] = [[0, terrazasActivas[0] as string]];
+      for (let k = 1; k + 1 < terrazasActivas.length; k += 2) pares.push([-(terrazasActivas[k] as number), terrazasActivas[k + 1] as string]);
+      capas.push({id: 'mar-atlas-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
+          ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1] as unknown as ExpressionSpecification}} as LayerSpecification);
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {
@@ -1615,7 +1616,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
     }
   }
-  if (id === 'hiperreal') {
+  if (id === 'hiperreal' || id === 'atlas') {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
