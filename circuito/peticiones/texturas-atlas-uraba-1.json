@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "texturas-atlas-uraba",
+      "nombre": "Golfo de Urabá",
+      "creado": "2026-11-11T00:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "atlas",
+      "fuente": "ESA WorldCover 2021",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            -76.73,
+            8.47
+          ],
+          "zoom": 10,
+          "rumbo": 0,
+          "inclinacion": 30,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "codigo": {
+    "rama": "wip/mapas-texturas"
+  },
+  "id": "texturas-atlas-uraba-1",
+  "creada": "2026-11-11T04:43:38Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
