@@ -779,7 +779,7 @@ export const torreLanzamiento = () => {
   });
   texHormigon.anisotropy = 8;
   // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
-  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#ABABA6', roughness: 0.95, metalness: 0});
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#A8AEB4', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
   // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
   // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
@@ -896,6 +896,23 @@ export const torreLanzamiento = () => {
     t.position.set(x, -48, 3.2);
     g.add(t);
   }
+  // Granja de tanques ampliada (Starbase «OLM tank farm» y LC-39A): fila de esferas/cilindros verticales de LOX, LCH4 y
+  // LN2, cilindros horizontales en cunas y un rack de tuberías aislado hasta la mesa; y torres pararrayos (catenaria) en
+  // las esquinas, como en todas las plataformas grandes (LC-39A, SLC-40, Starbase). Genérico: vale en cualquier sitio.
+  for (let k = 0; k < 6; k++) {
+    const x = 36 + (k % 3) * 9, y = 18 + Math.floor(k / 3) * 9;
+    K.cilindro(g, chapa, 3.6, 3.6, 18 + (k % 2) * 6, x, y, 0, 28);
+    K.poner(g, new THREE.SphereGeometry(3.6, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), chapa, x, y, 18 + (k % 2) * 6).rotation.x = Math.PI / 2;
+  }
+  const tubo = K.std('#C9CCCF', 0.45, 0.4);
+  for (const dy of [-1.2, 0, 1.2]) K.barra(g, tubo, V(48, 2 + dy, 3), V(12, 2 + dy, 3), 0.45, 8);
+  for (let i = 0; i < 9; i++) K.caja(g, K.std('#6A6E72', 0.6, 0.4), 0.4, 4, 3, 14 + i * 4, 2, 0);
+  const pararrayos = K.std('#8C9094', 0.55, 0.45);
+  for (const [x, y] of [[-74, -74], [74, -74], [-74, 74], [74, 74]]) {
+    K.barra(g, pararrayos, V(x, y, 0), V(x, y, 180), 0.9, 8);
+    K.barra(g, pararrayos, V(x, y, 180), V(x, y, 192), 0.2, 4);
+  }
+  for (const [a, b] of [[[-74, -74], [74, -74]], [[-74, 74], [74, 74]]]) K.barra(g, K.std('#3A3C3E', 0.6, 0.6), V(a[0], a[1], 178), V(b[0], b[1], 178), 0.06, 4);
   // brazos: los dos palillos (rotation.z = −π/2 − lado · apertura; 0,3 abiertos, ~0,02 cerrados sobre el propulsor).
   g.userData = {alto: 145, ancho: L, brazos, alturaBrazos: 98};
   return g;

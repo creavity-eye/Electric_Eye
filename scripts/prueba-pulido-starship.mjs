@@ -58,7 +58,7 @@ ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
 try {
   const entrada = join(dir, 'e.ts');
-  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nexport {THREE, misionStarship, planMision};`);
+  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nimport {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';\nexport {THREE, misionStarship, planMision, torreLanzamiento};`);
   const salida = join(dir, 'p.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
     mainFields: ['module', 'main'], loader: {'.glsl': 'text', '.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.css': 'empty'}});
@@ -70,6 +70,16 @@ try {
   globalThis.window ??= globalThis;
   globalThis.OffscreenCanvas ??= class { constructor(w, h) { Object.assign(this, lienzo(), {width: w, height: h}); } };
   const m = await import(salida);
+  // Plataforma completa (cualquier sitio): torres pararrayos y granja de tanques con varios depósitos.
+  {
+    const torre = m.torreLanzamiento();
+    torre.updateMatrixWorld(true);
+    let mastiles = 0, depositos = 0;
+    torre.traverse((o) => { if (!o.isMesh) return; const b = new m.THREE.Box3().setFromObject(o), t = b.getSize(new m.THREE.Vector3());
+      if (t.z > 170 && t.x < 4 && t.y < 4) mastiles++; if (t.x > 6 && t.x < 9 && t.y > 6 && t.y < 9 && t.z > 15 && t.z < 30) depositos++; });
+    ok(mastiles >= 4, `plataforma: torres pararrayos (${mastiles} ≥ 4)`);
+    ok(depositos >= 8, `plataforma: granja de tanques verticales (${depositos} ≥ 8)`);
+  }
   // La misión real del mapa (src/mision-starship.ts, la que pinta capa-ataques), no el efecto antiguo.
   const ef = m.misionStarship({en: new m.THREE.Vector3(), escala: 1, inicio: 0, regreso: 'torre'});
   ef.actualizar(m.planMision().en.despegue + 1.8); // ≈ t=4 del reel
