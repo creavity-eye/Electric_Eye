@@ -101,6 +101,11 @@ for (const f of ['16x9', '9x16']) {
   const dif = Math.abs((((c0.rumbo - rumboPueblo) % 360) + 540) % 360 - 180);
   ok(dif < 35, `${f}: la apertura mira al pueblo de Necoclí (rumbo ${c0.rumbo}°, pueblo a ${rumboPueblo.toFixed(0)}°, Δ ${dif.toFixed(0)}° < 35°)`);
 }
+{
+  const cam = readFileSync(join(raiz, 'src', 'camara.ts'), 'utf8');
+  const tope = Number(/INCLINACION_SEGUIR_PLATAFORMA = (\d+)/.exec(cam)?.[1] ?? 0);
+  ok(tope >= 75, `cámara de seguimiento en la plataforma admite plano rasante (tope ${tope}° ≥ 75°; cualquier lanzamiento)`);
+}
 // ── 5. Mesa: hormigón con textura (cualquier plataforma de Starship) ─────────────────────────────────────────────────
 {
   let H = null;

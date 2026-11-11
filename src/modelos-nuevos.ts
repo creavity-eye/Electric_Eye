@@ -792,7 +792,7 @@ export const torreLanzamiento = () => {
   texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
   texGrava.repeat.set(8, 8);
   const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
-    new THREE.MeshStandardMaterial({map: texGrava, color: '#8C8A74', roughness: 1, side: THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#9A9A94', roughness: 1, side: THREE.DoubleSide}));
   talud.rotation.x = Math.PI / 2;
   talud.rotation.y = Math.PI / 4;
   talud.position.z = -1.35;
@@ -806,8 +806,8 @@ export const torreLanzamiento = () => {
     const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);
     // Tierra compactada que se funde con el suelo real (crítico 11-11: el delantal claro salía como un halo blanco
     // sobreexpuesto bajo la mesa en la foto de Necoclí). Tonos de tierra húmeda y tropical, más oscuros que el hormigón.
-    r.addColorStop(0, 'rgba(104,92,70,0.85)');
-    r.addColorStop(0.55, 'rgba(88,80,60,0.45)');
+    r.addColorStop(0, 'rgba(96,94,82,0.6)');
+    r.addColorStop(0.55, 'rgba(84,86,70,0.3)');
     r.addColorStop(1, 'rgba(80,74,56,0)');
     c.fillStyle = r;
     c.fillRect(0, 0, w, h);
