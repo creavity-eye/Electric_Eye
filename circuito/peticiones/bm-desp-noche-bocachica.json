@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "b-noche-bocachica",
+      "nombre": "Boca Chica, Texas",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "noche",
+      "fuente": "",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true,
+        "ciudadHoraDorada": true,
+        "solFecha": "2026-11-13",
+        "solLat": 25.99
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            -97.18,
+            25.99
+          ],
+          "zoom": 11.6,
+          "rumbo": 90,
+          "inclinacion": 56,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/brutal-mapas",
+    "commit": "31febb806a0bf99d608e32f26864732faed2d269"
+  },
+  "id": "bm-desp-noche-bocachica",
+  "creada": "2026-11-11T11:39:18Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
