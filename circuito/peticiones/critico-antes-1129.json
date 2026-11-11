@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "proyecto": {
+    "ruta": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json"
+  },
+  "tiempos": [
+    0,
+    4,
+    10,
+    20,
+    28,
+    31,
+    40,
+    50,
+    62
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "main",
+    "commit": "1933dc3d891c68db6cf7cec93e3a8d5026f7d2c9"
+  },
+  "id": "critico-antes-1129",
+  "creada": "2026-11-11T11:29:09Z",
+  "autor": "nube"
+}
