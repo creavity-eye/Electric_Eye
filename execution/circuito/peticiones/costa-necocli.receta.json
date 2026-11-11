@@ -1,0 +1,10 @@
+{
+  "nombre": "costa-necocli",
+  "estilo": "hiperreal",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracion": 6,
+  "elementos": [],
+  "opciones": {"idioma": "es", "ciudades": false, "ciudadHora": 16.5},
+  "camara": [{"id": "k0", "t": 0, "centro": [-76.787, 8.428], "zoom": 14.2, "rumbo": 20, "inclinacion": 50, "curva": "suave", "vuelo": false}]
+}
