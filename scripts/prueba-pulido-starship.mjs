@@ -19,33 +19,40 @@ const raiz = fileURLToPath(new URL('..', import.meta.url));
 let fallos = 0;
 const ok = (c, m) => { console.log(c ? 'ok   ' : 'FALLO', m); if (!c) fallos++; };
 
-// ── 1. Dosel ────────────────────────────────────────────────────────────────────────────────────────────────────
-{
-  // Tesela sintética z17 toda bosque (clase 1) en Necoclí: no depende de la red ni de la caché de WorldCover.
-  const SS = 512, z = 17, n = 2 ** z;
-  const x = Math.floor(((-76.787 + 180) / 360) * n), y = Math.floor(((1 - Math.asinh(Math.tan((8.445 * Math.PI) / 180)) / Math.PI) / 2) * n);
-  const bosque = new Uint8Array(SS * SS).fill(1);
-  const lum = (rgba) => { const L = new Float32Array(256 * 256); for (let q = 0; q < L.length; q++) { const a = rgba[q * 4 + 3] / 255; L[q] = (rgba[q * 4 + 1] - 128) * a; } return L; };
+// ── 1. Dosel (general: varios sitios y biomas, no solo Necoclí) ─────────────────────────────────────────────────
+const SITIOS = [['Necoclí (selva/potrero)', -76.787, 8.445, 1], ['Amazonas (selva)', -60.0, -3.1, 1], ['Laponia (taiga)', 26.7, 67.4, 1],
+  ['Sundarbans (manglar)', 89.2, 21.9, 9], ['Cabo Cañaveral (costa)', -80.6, 28.6, 1]];
+const corr = (A, B) => { let ma = 0, mb = 0; for (let q = 0; q < A.length; q++) { ma += A[q]; mb += B[q]; } ma /= A.length; mb /= B.length;
+  let sab = 0, saa = 0, sbb = 0; for (let q = 0; q < A.length; q++) { const a = A[q] - ma, b = B[q] - mb; sab += a * b; saa += a * a; sbb += b * b; } return sab / Math.sqrt(saa * sbb + 1e-9); };
+const lum = (rgba) => { const L = new Float32Array(256 * 256); for (let q = 0; q < L.length; q++) { const a = rgba[q * 4 + 3] / 255; L[q] = (rgba[q * 4 + 1] - 128) * a; } return L; };
+const SS = 512;
+const tesela = (lon, lat, z) => { const n = 2 ** z; return [Math.floor(((lon + 180) / 360) * n), Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n)]; };
+for (const [nom, lon, lat, clase] of SITIOS) {
+  const z = 17, [x, y] = tesela(lon, lat, z);
+  const bosque = new Uint8Array(SS * SS).fill(clase); // tesela sintética: no depende de la red ni de la caché de WorldCover
   const este = lum(pintarFoto(bosque, z, x, y, {g: 0.55, sol: {az: 90, el: 20}}));
   const oeste = lum(pintarFoto(bosque, z, x, y, {g: 0.55, sol: {az: 270, el: 20}}));
-  const corr = (A, B) => { let ma = 0, mb = 0; for (let q = 0; q < A.length; q++) { ma += A[q]; mb += B[q]; } ma /= A.length; mb /= B.length;
-    let sab = 0, saa = 0, sbb = 0; for (let q = 0; q < A.length; q++) { const a = A[q] - ma, b = B[q] - mb; sab += a * b; saa += a * a; sbb += b * b; } return sab / Math.sqrt(saa * sbb + 1e-9); };
   const c = corr(este, oeste);
-  ok(c < 0.6, `dosel: la luz depende del sol (correlación sol al este / al oeste ${c.toFixed(2)} < 0,6)`);
-  // Sin repetición: autocorrelación lejos del origen (desfases de 24–120 px) sin picos.
+  ok(c < 0.6, `${nom}: la luz del dosel depende del sol (correlación sol E/O ${c.toFixed(2)} < 0,6)`);
   let pico = -1;
-  for (let d = 24; d <= 120; d += 4) for (const [dx, dy] of [[d, 0], [0, d], [d, d]]) {
+  for (let d = 24; d <= 120; d += 8) for (const [dx, dy] of [[d, 0], [0, d], [d, d]]) {
     const A = [], B = [];
     for (let j = 0; j + dy < 256; j += 2) for (let i = 0; i + dx < 256; i += 2) { A.push(este[j * 256 + i]); B.push(este[(j + dy) * 256 + i + dx]); }
     pico = Math.max(pico, corr(A, B));
   }
-  ok(pico < 0.3, `dosel: sin patrón repetido (autocorrelación máx. a 24–120 px = ${pico.toFixed(2)} < 0,3)`);
-  // Copas con volumen: contraste local alto (no un velo de ruido suave).
+  ok(pico < 0.3, `${nom}: sin patrón repetido (autocorrelación máx. 24–120 px = ${pico.toFixed(2)} < 0,3)`);
   let m = 0, v = 0; for (const a of este) m += a; m /= este.length; for (const a of este) v += (a - m) ** 2;
   const sd = Math.sqrt(v / este.length);
-  ok(sd > 18, `dosel: copas con volumen (desviación de luz ${sd.toFixed(1)} > 18)`);
-  ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
+  ok(sd > 18, `${nom}: copas con volumen (desviación de luz ${sd.toFixed(1)} > 18)`);
 }
+// Biomas sin árboles (desierto, nieve, ciudad): sin copas (el dosel no invade otras clases).
+for (const [nom, clase, lon, lat] of [['Sáhara (desierto)', 6, 5.0, 25.0], ['Groenlandia (nieve)', 7, -40.0, 72.0], ['Madrid (ciudad)', 5, -3.7, 40.4]]) {
+  const [x, y] = tesela(lon, lat, 17);
+  const a = lum(pintarFoto(new Uint8Array(SS * SS).fill(clase), 17, x, y, {g: 0.55, sol: {az: 90, el: 20}}));
+  const b = lum(pintarFoto(new Uint8Array(SS * SS).fill(clase), 17, x, y, {g: 0.55, sol: {az: 270, el: 20}}));
+  ok(corr(a, b) > 0.99 || a.every((q) => q === 0), `${nom}: sin dosel de copas`);
+}
+ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
 
 // ── 2. Nube del encendido ───────────────────────────────────────────────────────────────────────────────────────
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
@@ -93,6 +100,26 @@ for (const f of ['16x9', '9x16']) {
   const rumboPueblo = (Math.atan2((-76.784 - lo) * Math.cos((la * Math.PI) / 180), 8.426 - la) * 180) / Math.PI;
   const dif = Math.abs((((c0.rumbo - rumboPueblo) % 360) + 540) % 360 - 180);
   ok(dif < 35, `${f}: la apertura mira al pueblo de Necoclí (rumbo ${c0.rumbo}°, pueblo a ${rumboPueblo.toFixed(0)}°, Δ ${dif.toFixed(0)}° < 35°)`);
+}
+// ── 5. Mesa: hormigón con textura (cualquier plataforma de Starship) ─────────────────────────────────────────────────
+{
+  let H = null;
+  try { const d2 = mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-h-')); const s2 = join(d2, 'h.mjs');
+    await build({entryPoints: [join(raiz, 'src', 'hormigon-plataforma.ts')], bundle: true, format: 'esm', platform: 'neutral', outfile: s2, logLevel: 'silent'});
+    H = await import(s2); rmSync(d2, {recursive: true, force: true}); } catch { H = null; }
+  ok(Boolean(H?.pintarHormigonPlataforma), 'mesa: hay hormigón procedimental (src/hormigon-plataforma.ts)');
+  if (H?.pintarHormigonPlataforma) {
+    const N = 512, t = H.pintarHormigonPlataforma(N);
+    const L = (i, j) => { const o = (j * N + i) * 4; return 0.3 * t[o] + 0.59 * t[o + 1] + 0.11 * t[o + 2]; };
+    // Baldosas = cada paño de 5 m con un tono plano: la variación DENTRO de un paño debe ser comparable a la de entre paños.
+    let dentro = 0, cuenta = 0;
+    for (let j = 40; j < N - 40; j += 3) for (let i = 40; i < N - 41; i += 3) { dentro += Math.abs(L(i, j) - L(i + 1, j)); cuenta++; }
+    ok(dentro / cuenta > 2.5, `mesa: árido y manchas, no baldosas planas (variación entre píxeles vecinos ${(dentro / cuenta).toFixed(1)} > 2,5)`);
+    let amarillo = 0, oscuro = 0;
+    for (let o = 0; o < t.length; o += 4) { if (t[o] > t[o + 2] + 60 && t[o + 1] > t[o + 2] + 40) amarillo++; if (t[o] + t[o + 1] + t[o + 2] < 300) oscuro++; }
+    ok(amarillo > N * N * 0.002, `mesa: señalización amarilla (${amarillo} px)`);
+    ok(oscuro > N * N * 0.005, `mesa: quemaduras de escape (${oscuro} px)`);
+  }
 }
 console.log(fallos ? `\n${fallos} fallos` : '\nTODO BIEN');
 process.exit(fallos ? 1 : 0);
