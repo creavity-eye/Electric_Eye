@@ -16,6 +16,7 @@ import {MARGEN_CAPTURA as MARGEN_MJS, planMision as planMjs, regresosDe} from '.
 import {colocarEnZonaSegura, reservarZona, solapan, areaSegura, zonasFotograma} from '../src/reel.ts';
 import {asegurarCaptura} from '../src/captura-siempre.ts';
 import {pintarOrilla} from '../servidor/cobertura-teselas.mjs';
+import {configImagenAlta, urlTesela} from '../servidor/imagen-alta.mjs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -160,6 +161,24 @@ if (!/sats\.set\(k, S\)/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('co
 if (!/0\.35 \* smoothstep\(2\.0, 15\.0, prof\)/.test(agua)) mal('someras sin capa de oleaje (bloques de la foto)');
 if (!/id: 'mar-atlas-continuo'/.test(fuente('src/estilos.ts')) || /mar-terrazas-suave/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos (o línea con costuras de tesela)');
 if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cursiva');
+
+// 16) Despegue sin humo encima (62°), seguimiento cerca hasta ~2 km, oleaje desde z6,5
+{
+  const cam = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara;
+  const k = (id) => cam.find((x) => x.id === id);
+  if (!(k('c0').inclinacion >= 60)) mal(`despegue a ${k('c0').inclinacion}° (el humo tapa la pila)`);
+  if (!(k('c5').zoom >= 13 && k('c9_49').zoom >= 12)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
+  if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
+}
+// 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
+if (configImagenAlta({}) !== null) mal('imagen alta activa sin configurar');
+if (configImagenAlta({EE_IMAGEN_ALTA: 'mapbox'}) !== null) mal('mapbox sin clave no debe activarse');
+{
+  const c = configImagenAlta({EE_IMAGEN_ALTA: 'url', EE_IMAGEN_ALTA_URL: 'https://x/{z}/{x}/{y}.jpg?k={clave}', EE_IMAGEN_ALTA_CLAVE: 'a b'});
+  if (!c || urlTesela(c, 17, 1, 2) !== 'https://x/17/1/2.jpg?k=a%20b') mal('plantilla de URL de imagen alta mal resuelta');
+}
+if (!/^\.env$/m.test(fuente('.gitignore'))) mal('.env no está en .gitignore');
+if (!/source: 'img-alta', minzoom: 14\.2/.test(fuente('src/estilos.ts'))) mal('Hiperreal sin capa de imagen alta');
 
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

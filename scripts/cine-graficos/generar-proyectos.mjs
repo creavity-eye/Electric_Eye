@@ -64,8 +64,10 @@ for (const f of ['16x9', '9x16']) {
   const dz = vertical ? -0.4 : 0;
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
-    toma(0, {zoom: 15.6 + dz, seguir: 'starship', plano: 'seguir_vehiculo'}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship'}),
-    toma(5, {zoom: 10.6 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 55}), toma(9.49, {zoom: 10.4 + dz, seguir: 'starship', rumbo: 8, inclinacion: 55}),
+    // Despegue de lado (62°): la pila sale por encima de su nube; antes (45°) el humo tapaba cohete y torre (crítico 11-11, t=4).
+    toma(0, {zoom: 15.6 + dz, seguir: 'starship', plano: 'seguir_vehiculo', inclinacion: 62}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', inclinacion: 62}),
+    // Sigue cerca hasta ~2 km de altura (a escala real, a z10,6 el cohete era un punto: crítico 11-11, t=7).
+    toma(5, {zoom: 13.4 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 58}), toma(9.49, {zoom: 12.4 + dz, seguir: 'starship', rumbo: 8, inclinacion: 56}),
     toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
     toma(13.5, {zoom: 8.2 + dz, seguir: 'starship', corte: true, rumbo: 14, inclinacion: 50}), toma(17.49, {zoom: 8 + dz, seguir: 'starship', rumbo: 11, inclinacion: 50}),
     toma(17.5, {zoom: 8.6 + dz, seguir: 'propulsor', corte: true, rumbo: -12, inclinacion: 50}), toma(25.99, {zoom: 8.9 + dz, seguir: 'propulsor', rumbo: -15, inclinacion: 50}),

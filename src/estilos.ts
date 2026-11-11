@@ -637,6 +637,8 @@ export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecific
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
+/** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
+let imagenAltaActiva = false;
 const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
   const k = sol.calidez;
@@ -646,6 +648,10 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
+    // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs: proveedor y clave en .env, la fuente la decide el
+    // usuario). Sin configurar, el servidor responde 204 y queda la foto EOX con el detalle de WorldCover.
+    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.2, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.2, 0, 15, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
     // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
@@ -1615,6 +1621,18 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       const [w, s, e, n] = o.suelo.limites;
       sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
     }
+  }
+  if (id === 'hiperreal') {
+    imagenAltaActiva = false;
+    try {
+      const r = await fetch(abs('imagen-alta/estado'));
+      const e = r.ok ? await r.json() as {activa?: boolean; credito?: string} : {};
+      if (e.activa) {
+        imagenAltaActiva = true;
+        sources['img-alta'] = {type: 'raster', tiles: [abs('imagen-alta/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 13, maxzoom: 19,
+          attribution: e.credito ?? 'Imagen de satélite'};
+      }
+    } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
   }
   if (id === 'hiperreal' || id === 'atlas') {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las

@@ -7,6 +7,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
+import {servirImagenAlta} from './imagen-alta.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
 import {extname, join, normalize, sep} from 'node:path';
@@ -259,6 +260,8 @@ const atender = (req, res) => {
   // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
   // Cobertura del suelo (ESA WorldCover) pintada por estilo (servidor/cobertura-teselas.mjs).
   if (ruta.startsWith('/cobertura/')) return servirCobertura(req, res);
+  // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs): proveedor y clave en .env; sin configurar, 204.
+  if (ruta.startsWith('/imagen-alta/')) return void servirImagenAlta(req, res);
   if (ruta === '/hiperreal/estado') {
     return res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoHiperreal()));
   }

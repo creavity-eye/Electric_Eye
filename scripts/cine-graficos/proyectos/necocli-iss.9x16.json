@@ -38,7 +38,7 @@
     8.445
    ],
    "rumbo": -20,
-   "inclinacion": 45,
+   "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 15.2,
@@ -53,7 +53,7 @@
     8.445
    ],
    "rumbo": -20,
-   "inclinacion": 45,
+   "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 14.8,
@@ -67,10 +67,10 @@
     8.445
    ],
    "rumbo": 10,
-   "inclinacion": 55,
+   "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10.2,
+   "zoom": 13.0,
    "seguir": "starship",
    "corte": true
   },
@@ -82,10 +82,10 @@
     8.445
    ],
    "rumbo": 8,
-   "inclinacion": 55,
+   "inclinacion": 56,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10,
+   "zoom": 12.0,
    "seguir": "starship"
   },
   {
