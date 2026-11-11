@@ -1,0 +1,47 @@
+{
+  "id": "bm-antes-atlas-bocachica",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T14:15:59Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 1,
+          "archivo": "navegador-t0001.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7411,
+            "contraste": 0.1557,
+            "rb": 0.9857,
+            "sat": 0.1633,
+            "sombra": 0.0,
+            "quemado": 0.0,
+            "rb_luces": 1.1773,
+            "rb_sombras": 0.8258,
+            "dof": 0.4408
+          }
+        }
+      ],
+      "commit": "fcfa6f84cf7362dfaba4c7041c38bef7229d6b20",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 41.1,
+      "s_por_fotograma": 41.1
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T14:16:42Z",
+  "mb": 0.07
+}
