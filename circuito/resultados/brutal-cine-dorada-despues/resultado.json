@@ -1,0 +1,47 @@
+{
+  "id": "brutal-cine-dorada-despues",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T16:11:53Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 2,
+          "archivo": "navegador-t0002.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3065,
+            "contraste": 0.5053,
+            "rb": 1.2758,
+            "sat": 0.4393,
+            "sombra": 0.2239,
+            "quemado": 0.0,
+            "rb_luces": 1.6694,
+            "rb_sombras": 0.4442,
+            "dof": 3.7951
+          }
+        }
+      ],
+      "commit": "b8dbbfb935890be5e1d3a98315de85a3435fd9c6",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 55.6,
+      "s_por_fotograma": 55.6
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T16:12:53Z",
+  "mb": 0.4
+}
