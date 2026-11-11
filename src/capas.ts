@@ -1866,6 +1866,8 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
   if (r) r.hasta = Math.max(r.hasta, +t.toFixed(2));
   else registroBajoPanel.set(clave, {rotulo, panel, desde: +t.toFixed(2), hasta: +t.toFixed(2)});
 };
+/** Nombre para comparar: sin tildes, sin mayúsculas y sin signos (MARSELLA = «Marsella», BOGOTÁ = «Bogota»). */
+const normalizarNombre = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
   const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
@@ -1918,6 +1920,8 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
   const puntosPin = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05)
     .map((f) => { const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]); return [c.x, c.y] as const; });
+  // Y si una cartela lleva el mismo nombre (MARSELLA y «Marsella» a 1 km, z14), aunque los puntos no coincidan.
+  const nombresPin = new Set([...pins, ...textos].map((f) => normalizarNombre(String((f.properties as {texto?: string}).texto ?? ''))).filter(Boolean));
   // Para los paneles del overlay, solo los rótulos ya visibles (no en su fundido).
   const vis = cajas.map((_, i) => i).filter((i) => opacidades[i] >= 0.6);
   Object.assign(ultimasCajas, {cajas: vis.map((i) => cajas[i]), nombres: vis.map((i) => nombres[i]), ancho: W || 1});
@@ -1963,7 +1967,7 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
       // Un pin con cartela en el mismo sitio YA nombra la ciudad (barrido global 11-11: «Nuuk» del mapa base pegado a la
       // cartela «NUUK»; «Cuzco» junto a «CUSCO»): la del mapa base se apaga, nunca dos nombres para un punto.
-      if (puntosPin.some((q) => Math.hypot(q[0] - s.x, q[1] - s.y) < 34 * (H / 540))) {
+      if (puntosPin.some((q) => Math.hypot(q[0] - s.x, q[1] - s.y) < 34 * (H / 540)) || nombresPin.has(normalizarNombre(ci.nombre))) {
         nuevas.add(ci.id);
         continue;
       }
