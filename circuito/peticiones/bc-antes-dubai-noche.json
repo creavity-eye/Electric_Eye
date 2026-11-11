@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "id": "bc-dubai",
+      "nombre": "Dubái",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 3,
+      "estilo": "atlas",
+      "esquema": 2,
+      "opciones": {
+        "relieve": true,
+        "globo": false,
+        "modelos3d": true,
+        "ciudades": true,
+        "mares": true,
+        "etiquetasPaises": true,
+        "idioma": "es",
+        "idiomaElegido": true,
+        "ciudad": true,
+        "ciudad3d": true,
+        "ciudadAspecto": "arido",
+        "ciudadNoche": true
+      },
+      "fuente": "© OpenStreetMap contributors",
+      "elementos": [],
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            55.2744,
+            25.1972
+          ],
+          "zoom": 15.6,
+          "rumbo": 0,
+          "inclinacion": 60,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "codigo": {
+    "commit": "1933dc3d"
+  },
+  "id": "bc-antes-dubai-noche",
+  "creada": "2026-11-11T11:41:39Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
