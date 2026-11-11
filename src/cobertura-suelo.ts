@@ -24,7 +24,7 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
   minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
-  hipsometrico: {modo: 'g', k: 0.5, p: 0.5, op: 0.55, desde: 7, pal: 'atlas'},
+  hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas'},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   hiperreal: {modo: 'f', g: 0.55, op: 1, desde: 13},
