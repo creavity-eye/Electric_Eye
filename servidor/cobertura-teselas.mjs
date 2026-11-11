@@ -219,6 +219,9 @@ export const png = (rgba, w = 256, h = 256) => {
 /** Colores cartográficos por clase (mismos que la leyenda de src/coberturas.ts). */
 export const PALETA_CLASES = [null, [62, 107, 64], [151, 150, 92], [196, 190, 118], [226, 196, 120], [176, 64, 52],
   [232, 214, 182], [246, 249, 252], [102, 156, 150], [46, 112, 96], [170, 165, 140]];
+/** Atlas clásico: verdes y ocres claros (sin grises): para atlas, documental, geopolítico, minimal, hipsométrico. */
+export const PALETA_ATLAS = [null, [163, 196, 132], [204, 206, 152], [221, 222, 168], [238, 221, 164], [222, 186, 160],
+  [242, 230, 200], [250, 251, 252], [180, 212, 190], [150, 196, 150], [212, 208, 184]];
 const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Patrón sutil por clase en coordenadas globales de píxel (continuo entre teselas): factor multiplicativo de luz. */
 const patron = (k, gx, gy) => {
@@ -239,9 +242,9 @@ const patron = (k, gx, gy) => {
   }
 };
 
-export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5} = {}) => {
+export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
-  const cols = PALETA_CLASES.map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
+  const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
   for (let j = 0; j < 256; j++) {
     for (let i = 0; i < 256; i++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -352,7 +355,7 @@ export const teselaCobertura = async (ruta, q) => {
   const clases = await clasesTesela(z, x, y);
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
-    ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5)})
+    ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5)});
   return png(rgba);
 };

@@ -15,16 +15,16 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * solo grano de texturas aéreas CC0 donde la foto se queda blanda, z ≥ 13). `op`: opacidad de la capa; `desde`: zoom en
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
-type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number} | {modo: 'f'; g: number; op: number; desde: number};
+type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'} | {modo: 'f'; g: number; op: number; desde: number};
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
-  atlas: {modo: 'g', k: 0.2, p: 0.6, op: 0.8, desde: 8},
-  documental: {modo: 'g', k: 0.22, p: 0.8, op: 0.85, desde: 7},
-  geopolitico: {modo: 'g', k: 0.35, p: 0.6, op: 0.85, desde: 7},
+  atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
+  documental: {modo: 'g', k: 0.45, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
+  geopolitico: {modo: 'g', k: 0.55, p: 0.6, op: 0.85, desde: 7, pal: 'atlas'},
   realista: {modo: 'g', k: 0.5, p: 0.5, op: 0.6, desde: 7},
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
-  minimal: {modo: 'g', k: 0.15, p: 0.3, op: 0.8, desde: 8},
+  minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
-  hipsometrico: {modo: 'g', k: 0.35, p: 0.5, op: 0.55, desde: 7},
+  hipsometrico: {modo: 'g', k: 0.5, p: 0.5, op: 0.55, desde: 7, pal: 'atlas'},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   hiperreal: {modo: 'f', g: 0.55, op: 1, desde: 13},
@@ -50,7 +50,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   let i = -1;
   capas.forEach((c, j) => { if (ANCLAS.includes(c.id)) i = j; });
   if (i < 0) return;
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}` : `g=${a.g}`;
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}` : `g=${a.g}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
