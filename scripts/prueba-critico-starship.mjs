@@ -157,7 +157,9 @@ for (const f of ['16x9', '9x16']) if (fuente(`scripts/cine-graficos/proyectos/ne
 const mn = fuente('src/modelos-nuevos.ts');
 // Pulido 11-11: delantal de tierra gris verdosa (no parda) y hormigón neutro con textura de src/hormigon-plataforma.ts.
 if (!/rgba\(96,94,82,0\.6\)/.test(mn) || !/color: '#9AA6B4'/.test(mn)) mal('delantal/hormigón de la plataforma claros (halo blanco)');
-if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-suelo.ts'))) mal('cobertura de foto opaca a z17 (mosaico)');
+// La opacidad es lo que da mosaico; el grano (g) puede subir por nitidez (barrido global 11-11).
+{ const m = fuente('src/cobertura-suelo.ts').match(/hiperreal: \{modo: 'f', g: [\d.]+, op: ([\d.]+)/);
+  if (!m || Number(m[1]) > 0.45) mal('cobertura de foto opaca a z17 (mosaico)'); }
 
 // 15) Plataforma integrada (talud de grava y carretera de acceso), cobertura con mezcla suave de clases, someras con oleaje,
 //     terrazas del atlas difuminadas, guías rectas
