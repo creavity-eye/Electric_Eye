@@ -1,0 +1,7 @@
+[14:21:49] == petición 00-global-despues-3-selva-congo-hiperreal ==
+[14:21:50] árbol 0 en 0e621effa9
+[14:21:50] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-3-selva-congo-hiperreal\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-3-selva-congo-hiperreal\navegador-1 --ancho 1920
+[14:22:42]   │ navegador: chrome
+[14:22:42]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[14:22:42]   │ 4 fotogramas en 49.1 s
+[14:22:44] navegador: 4 fotogramas, 13.05 s/fotograma, VRAM pico 0 MB
