@@ -23,6 +23,11 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 7. **CERO OMISIÓN**: todo error que rebaje calidad es crítico; se atiende y se resuelve con prueba (que fallaba antes y pasa
    después, enganchada en la puerta). Sin lanzadera no hay Starship: torre y mesa en escena desde el encendido hasta la captura.
 
+8. **Resolver, no quejarse (regla dura del usuario, 11-11)**: ante un fallo (recurso caído, PC apagado, prueba roja, máquina
+   cargada) se busca en el acto la alternativa y se sigue: render local en SwiftShader si el PC no responde, otra fuente si
+   un dato falla, arreglo de raíz si una prueba falla. Al usuario se le informa de lo resuelto, nunca de lo que «no se pudo»
+   sin haber agotado alternativas. Prohibido esperar horas a un recurso: a los 15 min sin respuesta, plan B.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
