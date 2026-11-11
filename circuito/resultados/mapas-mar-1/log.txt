@@ -1,0 +1,27 @@
+[11:19:42] == petición mapas-mar-1 ==
+[11:19:46] árbol 0 en 34ff363dca
+[11:19:46] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\navegador-1\proyecto.json --tiempos 5,12 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\navegador-1 --ancho 1920
+[11:20:45]   │ navegador: chrome
+[11:20:45]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:20:45]   │ 2 fotogramas en 55.4 s
+[11:20:46] navegador: 2 fotogramas, 29.6 s/fotograma, VRAM pico 0 MB
+[11:20:50] árbol 1 en 93d733cc03
+[11:20:55]   │ {"ok": true, "errores": [], "camaras": 2, "sol": {"elevacion": 11.985302993551954, "azimut": 249.8675823064327}, "fecha_utc": "2026-11-11T21:49:09.600000+00:00", "parches": ["amplio", "medio", "detalle"]}
+[11:20:55] blender: C:\Program Files\Blender Foundation\Blender 5.2\blender.exe borrador
+[11:21:48]   │ 00:38.516  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\blender\f00150.png'
+[11:21:48]   │ [render-cine] perfil borrador · motor BLENDER_EEVEE
+[11:21:48]   │ [render-cine] dispositivo: OPTIX · muestras 256 · 1920x1080 @ 100 %
+[11:21:48]   │ [render-cine] bosque: 120000 árboles instanciados
+[11:21:48]   │ [render-cine] f00150.png (t=5.00 s) en 9 s
+[11:21:48]   │ 00:44.313  render           | Saved: 'C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\blender\f00360.png'
+[11:21:48]   │ [render-cine] f00360.png (t=12.00 s) en 3 s
+[11:21:48]   │ [render-cine] vídeo: C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\blender\blender.mp4
+[11:21:48]   │ [render-cine] listo: C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\blender
+[11:21:48]   │ Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+[11:21:48]   │ 
+[11:21:48]   │ Blender quit
+[11:21:48]   │ C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\paquete\escena_blender.py:255: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+[11:21:48]   │   mundo.use_nodes = True
+[11:21:48]   │ C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\mapas-mar-1\blender-2\paquete\escena_blender.py:61: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+[11:21:48]   │   m.use_nodes = True
+[11:21:49] blender-borrador: 2 fotogramas, 29.2 s/fotograma, VRAM pico 2300 MB

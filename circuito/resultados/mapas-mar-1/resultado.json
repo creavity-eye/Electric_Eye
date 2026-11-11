@@ -1,0 +1,109 @@
+{
+  "id": "mapas-mar-1",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T16:19:42Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 5,
+          "archivo": "navegador-t0005.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.733,
+            "contraste": 0.3079,
+            "rb": 1.0118,
+            "sat": 0.1062,
+            "sombra": 0.0082,
+            "quemado": 0.0001,
+            "rb_luces": 1.1067,
+            "rb_sombras": 1.1021,
+            "dof": 1.8811
+          }
+        },
+        {
+          "t": 12,
+          "archivo": "navegador-t0012.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7357,
+            "contraste": 0.3905,
+            "rb": 0.9932,
+            "sat": 0.1478,
+            "sombra": 0.0124,
+            "quemado": 0.001,
+            "rb_luces": 1.1329,
+            "rb_sombras": 1.1443,
+            "dof": 0.6979
+          }
+        }
+      ],
+      "commit": "34ff363dca47f17ad3dc3b04bbde583199df4d68",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 59.2,
+      "s_por_fotograma": 29.6
+    },
+    {
+      "tipo": "blender",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 5,
+          "archivo": "blender-borrador-t0005.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6002,
+            "contraste": 0.5368,
+            "rb": 1.2648,
+            "sat": 0.2581,
+            "sombra": 0.001,
+            "quemado": 0.0034,
+            "rb_luces": 1.1678,
+            "rb_sombras": 1.2702,
+            "dof": 1.903
+          }
+        },
+        {
+          "t": 12,
+          "archivo": "blender-borrador-t0012.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.4473,
+            "contraste": 0.3667,
+            "rb": 1.3672,
+            "sat": 0.3185,
+            "sombra": 0.0003,
+            "quemado": 0.0002,
+            "rb_luces": 1.5317,
+            "rb_sombras": 1.0469,
+            "dof": 2.544
+          }
+        }
+      ],
+      "perfil": "borrador",
+      "commit": "93d733cc0318ebe10c88427d812053091e935a87",
+      "vram_pico_mb": 2300,
+      "s_total": 58.4,
+      "s_por_fotograma": 29.2
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T16:21:49Z",
+  "mb": 1.08
+}
