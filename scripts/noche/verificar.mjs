@@ -181,6 +181,9 @@ const pasos = [
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
   // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
+  // Película de cine (src/lente-mapa.ts) y pulso de cámara (src/camara.ts) medidos contra el perfil hora dorada del referente
+  // (R/B 1,25–1,6, contraste 0,45–0,70); la tarde sin viraje y el atlas intacto.
+  ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],

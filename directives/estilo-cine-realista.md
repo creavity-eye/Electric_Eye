@@ -28,6 +28,12 @@ luces ≤ 0,91 sin virar a amarillo. Necoclí/Urabá: lum 0,30–0,32, contraste
 base 11,5–15,0. Relieve con el sol real del lugar/fecha/hora (`src/sol-mapa.ts`). Puerta: `scripts/prueba-perfil-luz.mjs`
 (+ `execution/naturalidad_foto.py`). Capturas frente a la textura base y a las teselas EOX reales: `docs/img/estilo-luz/`.
 
+**11-11 (rama brutal-cine):** película final en los estilos de foto (`peliculaMapa`, `src/lente-mapa.ts`): curva fílmica por
+canal tipo AgX (pie 0,018, hombro 0,70→0,95, luces muy altas desaturadas), balance de hora dorada solo con sol ≤ 16°
+(R/B objetivo 1,0 + 0,52·k, agua protegida para que el mar no se embarre) y halation rojo-ámbar sobre lo que pasa de 0,78.
+Urabá a 12°: R/B 0,95 → 1,28, contraste 0,43 → 0,49; a 20° sin viraje; atlas intacto. Pulso de cámara opcional por plano
+(`Keyframe.pulso`: 'mano' ≤ 0,25°, 'dron' ≤ 0,14°, determinista). Puerta: `scripts/prueba-cine-pelicula.mjs`. Láminas: `docs/img/brutal/cine-*.jpg`.
+
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |
 |---|---|---|---|---|

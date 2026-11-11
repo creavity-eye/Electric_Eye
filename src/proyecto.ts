@@ -24,6 +24,12 @@ export type Keyframe = {
   curva: Curva;
   /** Se aleja a mitad de trayecto y vuelve a acercarse, como un avión. */
   vuelo: boolean;
+  /**
+   * Pulso de cámara del plano (en su primera toma): 'mano' = cámara al hombro (temblor fino de 0,6–2,3 Hz), 'dron' =
+   * deriva lenta de un gimbal con viento (0,15–0,6 Hz). Determinista (suma de senos del tiempo del vídeo) y pequeño
+   * (≤ 0,3° de giro): da vida sin marear. src/camara.ts, pulsoCamara.
+   */
+  pulso?: 'mano' | 'dron';
   /** Corte de montaje: esta toma empieza un plano nuevo y la cámara salta a ella sin interpolar desde la anterior. */
   corte?: boolean;
   /**
@@ -770,6 +776,8 @@ export type OpcionesEstilo = {
   etalonajeFoto?: boolean;
   /** Lente de cine en el mapa (viñeta y grano según el estilo; src/lente-cine.ts). Por defecto, sí. */
   lenteCine?: boolean;
+  /** Película de cine en los estilos de foto (src/lente-mapa.ts: curva fílmica tipo AgX, hora dorada medida, halation). Por defecto, sí. */
+  pelicula?: boolean;
   /** Lente 3D en GPU (bloom HDR y profundidad de campo) en los planos de detalle; por ahora a petición. */
   lenteCine3d?: boolean;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
@@ -1202,6 +1210,7 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
     ...(Number.isFinite(k.foco) ? {foco: Math.min(0.95, Math.max(0.05, k.foco!))} : {foco: undefined}),
     ...(Number.isFinite(k.apertura) ? {apertura: Math.min(4, Math.max(1, k.apertura!))} : {apertura: undefined}),
     ...(typeof k.plano === 'string' && k.plano ? {plano: k.plano} : {plano: undefined}),
+    ...(k.pulso === 'mano' || k.pulso === 'dron' ? {pulso: k.pulso} : {pulso: undefined}),
   };
 };
 
