@@ -896,6 +896,21 @@ export const torreLanzamiento = () => {
     t.position.set(x, -48, 3.2);
     g.add(t);
   }
+  // Brazo QD de la nave (umbilical de propelente a la base de Starship, ~ALTO_MESA + 71 m): viga en cajón desde la cara de
+  // la torre, con mangueras colgantes y la placa de conexión; y mangueras del QD del propulsor en la mesa. Referente:
+  // fotos de Starbase (OLM A/B, 2024–2025).
+  {
+    const zq = ALTO_MESA + 71 + 4;
+    const viga = K.std('#6E7378', 0.6, 0.35);
+    for (const dz of [0, 2.6]) for (const dy of [-1.1, 1.1]) K.barra(g, viga, V(cx - L / 2, dy, zq + dz), V(6.2, dy, zq + dz), 0.22, 6);
+    for (let i = 0; i <= 8; i++) { const x = cx - L / 2 - i * ((cx - L / 2 - 6.2) / 8); K.barra(g, viga, V(x, -1.1, zq), V(x, 1.1, zq + 2.6), 0.12, 4); }
+    const manguera = K.std('#2A2B2C', 0.8, 0.1);
+    for (const dy of [-0.6, 0.6]) {
+      const pts = Array.from({length: 9}, (_, i) => { const u = i / 8; return V(cx - L / 2 - u * (cx - L / 2 - 6.4), dy, zq - 0.4 - 1.6 * Math.sin(u * Math.PI)); });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.28, 8), manguera));
+    }
+    K.caja(g, K.std('#B8BCC0', 0.4, 0.6), 0.8, 3.2, 3.2, 5.9, 0, zq + 1.2);
+  }
   // Granja de tanques ampliada (Starbase «OLM tank farm» y LC-39A): fila de esferas/cilindros verticales de LOX, LCH4 y
   // LN2, cilindros horizontales en cunas y un rack de tuberías aislado hasta la mesa; y torres pararrayos (catenaria) en
   // las esquinas, como en todas las plataformas grandes (LC-39A, SLC-40, Starbase). Genérico: vale en cualquier sitio.
