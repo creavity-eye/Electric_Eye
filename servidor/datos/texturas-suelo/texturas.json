@@ -1,0 +1,37 @@
+{
+ "aerial_grass_rock": {
+  "metros": 15.0,
+  "fuente": "https://polyhaven.com/a/aerial_grass_rock",
+  "licencia": "CC0"
+ },
+ "aerial_ground_rock": {
+  "metros": 20.0,
+  "fuente": "https://polyhaven.com/a/aerial_ground_rock",
+  "licencia": "CC0"
+ },
+ "dirt_aerial_02": {
+  "metros": 20.0,
+  "fuente": "https://polyhaven.com/a/dirt_aerial_02",
+  "licencia": "CC0"
+ },
+ "aerial_asphalt_01": {
+  "metros": 30.0,
+  "fuente": "https://polyhaven.com/a/aerial_asphalt_01",
+  "licencia": "CC0"
+ },
+ "aerial_sand": {
+  "metros": 15.0,
+  "fuente": "https://polyhaven.com/a/aerial_sand",
+  "licencia": "CC0"
+ },
+ "aerial_rocks_02": {
+  "metros": 50.0,
+  "fuente": "https://polyhaven.com/a/aerial_rocks_02",
+  "licencia": "CC0"
+ },
+ "aerial_mud_1": {
+  "metros": 8.0,
+  "fuente": "https://polyhaven.com/a/aerial_mud_1",
+  "licencia": "CC0"
+ }
+}

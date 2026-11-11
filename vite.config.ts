@@ -3,6 +3,7 @@ import type {IncomingMessage, ServerResponse} from 'node:http';
 import {join, normalize} from 'node:path';
 import {defineConfig} from 'vite';
 import {teselaGebco} from './servidor/gebco-teselas.mjs';
+import {servirCobertura} from './servidor/cobertura-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 
 // Identificador de cada compilación: va dentro del editor y en dist/version.json. Si el servidor tiene una
@@ -75,11 +76,13 @@ export default defineConfig({
       server.middlewares.use('/relieve', servirRelieve);
       server.middlewares.use('/gebco', servirGebco);
       server.middlewares.use('/hiperreal', servirHiperreal);
+      server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
     },
     configurePreviewServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
       server.middlewares.use('/gebco', servirGebco);
       server.middlewares.use('/hiperreal', servirHiperreal);
+      server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
     },
   }, {
     name: 'version',

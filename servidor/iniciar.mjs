@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
+import {servirCobertura} from './cobertura-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
@@ -246,6 +247,8 @@ const atender = (req, res) => {
   }
   // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
   // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
+  // Cobertura del suelo (ESA WorldCover) pintada por estilo (servidor/cobertura-teselas.mjs).
+  if (ruta.startsWith('/cobertura/')) return servirCobertura(req, res);
   if (ruta === '/hiperreal/estado') {
     return res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoHiperreal()));
   }

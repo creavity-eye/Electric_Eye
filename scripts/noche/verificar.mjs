@@ -175,6 +175,7 @@ const pasos = [
   // Mar sin bloque de tierra (queja «Starship desde Necoclí», atlas, 10-11): el suelo del plano/ciudad 3D/calles se
   // recorta con la tierra real y el fondo es agua; medidor de tierra sobre el mar con máscara de agua.
   ['Mar sin bloque de tierra (todos los estilos)', 'node', ['scripts/prueba-mar-sin-bache.mjs']],
+  ['Cobertura del suelo: teselas WorldCover deterministas y sin plano', 'node', ['scripts/prueba-cobertura-suelo.mjs']],
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
   // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.

@@ -1,0 +1,60 @@
+// Texturas del terreno según la cobertura real del suelo (ESA WorldCover 10 m, CC BY 4.0) en todos los estilos
+// (docs/noche/tareas/mapas-nivel.md, agente A). El servidor pinta la tesela (servidor/cobertura-teselas.mjs); aquí solo se
+// decide, por estilo, cuánto se nota y se inserta la capa justo encima del suelo del estilo (debajo del relieve, el mar,
+// las fronteras y los rótulos). Gancho para los agentes de relieve/luz y mar: la capa se llama `cobertura-suelo` y se
+// inserta tras la última capa de suelo (ANCLAS); lo que vaya encima (sombreado, agua, bruma) no necesita saber de ella.
+import type {ExpressionSpecification, LayerSpecification, SourceSpecification} from 'maplibre-gl';
+import type {EstiloId, OpcionesEstilo} from './proyecto';
+
+export const FUENTE_COBERTURA = 'cobertura-suelo';
+export const ATRIBUCION_COBERTURA = '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)';
+export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
+
+/**
+ * Por estilo: modo `g` (gráfico: paleta por clase mezclada con la tierra del estilo, fuerza k, patrón p) o `f` (foto:
+ * solo grano de texturas aéreas CC0 donde la foto se queda blanda, z ≥ 13). `op`: opacidad de la capa; `desde`: zoom en
+ * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
+ */
+type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number} | {modo: 'f'; g: number; op: number; desde: number};
+export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
+  atlas: {modo: 'g', k: 0.2, p: 0.6, op: 0.8, desde: 8},
+  documental: {modo: 'g', k: 0.22, p: 0.8, op: 0.85, desde: 7},
+  geopolitico: {modo: 'g', k: 0.35, p: 0.6, op: 0.85, desde: 7},
+  realista: {modo: 'g', k: 0.5, p: 0.5, op: 0.6, desde: 7},
+  videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
+  minimal: {modo: 'g', k: 0.15, p: 0.3, op: 0.8, desde: 8},
+  noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
+  hipsometrico: {modo: 'g', k: 0.35, p: 0.5, op: 0.55, desde: 7},
+  grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
+  coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
+  hiperreal: {modo: 'f', g: 0.55, op: 1, desde: 13},
+  satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
+  tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
+};
+
+/** Capas de suelo tras las que se inserta la cobertura (la última que exista). */
+const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite'];
+
+const hex6 = (c: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(c.trim());
+  if (m) return m[1].toLowerCase();
+  const r = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(c.trim());
+  return r ? r.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, '0')).join('') : 'eee4cd';
+};
+
+/** Activa la cobertura del suelo en el estilo (salvo `texturasSuelo: false`). Modifica `capas` y `fuentes`. */
+export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<string, SourceSpecification>, id: EstiloId,
+  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string) => {
+  const a = AJUSTES_COBERTURA[id];
+  if (!a || (o as {texturasSuelo?: boolean}).texturasSuelo === false) return;
+  let i = -1;
+  capas.forEach((c, j) => { if (ANCLAS.includes(c.id)) i = j; });
+  if (i < 0) return;
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}` : `g=${a.g}`;
+  fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
+    minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
+    attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+  capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), a.op] as unknown as ExpressionSpecification,
+    'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+};

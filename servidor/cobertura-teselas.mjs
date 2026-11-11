@@ -1,0 +1,372 @@
+// Texturas del terreno según la cobertura real del suelo (docs/noche/tareas/mapas-nivel.md, agente A).
+// Dato: ESA WorldCover 10 m v200 (2021, CC BY 4.0), leído BAJO DEMANDA de sus GeoTIFF optimizados (COG) en AWS con
+// peticiones de rango: solo los bloques de 1024 px que pide la zona, guardados en $EE_DATOS_GRANDES/worldcover (caché por
+// zona; servidor/datos-grandes.mjs). El servidor precalcula la tesela ya pintada; el editor solo la pinta (MapLibre raster).
+//   /cobertura/g/{z}/{x}/{y}.png?b=RRGGBB&k=0..1&p=0..1  estilos gráficos: paleta por clase mezclada con la tierra del
+//       estilo (b, fuerza k) + patrón cartográfico sutil (p): punteado de bosque, rayado de cultivo, grano de desierto…
+//   /cobertura/f/{z}/{x}/{y}.png?g=0..1                    estilos foto (z ≥ 13): solo GRANO de paso alto de texturas
+//       aéreas CC0 de Poly Haven (servidor/datos/texturas-suelo, scripts/cobertura/preparar-texturas.py) a su tamaño real en
+//       metros, con mip: donde la foto EOX (10 m) se queda blanda. Nunca cambia el tono medio (luz blanca/negra con alfa).
+//   /cobertura/estado  descargas y fallos.
+// Sin red o con EE_COBERTURA_SIN_RED=1: solo la caché; sin dato, tesela transparente (y aviso en /cobertura/estado).
+import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {deflateSync, inflateSync} from 'node:zlib';
+import {rutaDatosGrandes} from './datos-grandes.mjs';
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
+const URL_WC = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{t}_Map.tif';
+export const ZOOM_MIN = 6;
+export const ZOOM_MAX = 17;
+const SS = 512; // la clase se muestrea a 2× (512 por tesela): bordes suavizados al pintar a 256
+
+/** Clases de ESA WorldCover → índice de src/coberturas.ts (0 = agua o sin dato). */
+const CLASE = new Uint8Array(256);
+[[10, 1], [20, 2], [30, 3], [40, 4], [50, 5], [60, 6], [70, 7], [80, 0], [90, 8], [95, 9], [100, 10]].forEach(([v, k]) => (CLASE[v] = k));
+
+const estado = {descargas: 0, bytes: 0, fallos: 0, motivo: ''};
+export const estadoCobertura = () => ({...estado, carpeta: CARPETA_WORLDCOVER, sinRed: process.env.EE_COBERTURA_SIN_RED === '1'});
+const sinRed = () => process.env.EE_COBERTURA_SIN_RED === '1';
+
+// ── Lectura de los COG de WorldCover ─────────────────────────────────────────────────────────────────────────────
+let enCurso = 0;
+const cola = [];
+const turno = () => new Promise((ok) => (enCurso < 4 ? (enCurso++, ok()) : cola.push(ok)));
+const libre = () => { const s = cola.shift(); if (s) s(); else enCurso--; };
+const rango = async (url, a, b) => {
+  await turno();
+  try {
+    let motivo = '';
+    for (const espera of [0, 1000, 3000]) {
+      if (espera) await new Promise((ok) => setTimeout(ok, espera));
+      try {
+        const r = await fetch(url, {headers: {Range: `bytes=${a}-${b}`, 'User-Agent': 'ElectricEye (cobertura del suelo; cache local)'},
+          signal: AbortSignal.timeout(30000)});
+        if (r.status === 404 || r.status === 403) return 'no-existe'; // fuera de tierra: WorldCover no tiene archivo
+        if (r.status !== 206 && r.status !== 200) { motivo = `HTTP ${r.status}`; continue; }
+        const buf = Buffer.from(await r.arrayBuffer());
+        estado.descargas++;
+        estado.bytes += buf.length;
+        return buf;
+      } catch (e) { motivo = String(e?.message ?? e).split('\n')[0]; }
+    }
+    estado.fallos++;
+    estado.motivo = motivo;
+    return null;
+  } finally { libre(); }
+};
+
+/** Nombre del archivo de 3° × 3° que contiene (lon, lat): esquina suroeste, p. ej. N06W078. */
+export const nombreCelda = (lon, lat) => {
+  const la = Math.floor(lat / 3) * 3;
+  const lo = Math.floor(lon / 3) * 3;
+  return `${la < 0 ? 'S' : 'N'}${String(Math.abs(la)).padStart(2, '0')}${lo < 0 ? 'W' : 'E'}${String(Math.abs(lo)).padStart(3, '0')}`;
+};
+
+const leerU = (b, o, tipo, n) => {
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(tipo === 3 ? b.readUInt16LE(o + 2 * i) : tipo === 16 ? Number(b.readBigUInt64LE(o + 8 * i)) : b.readUInt32LE(o + 4 * i));
+  return out;
+};
+const TAM = {3: 2, 4: 4, 16: 8};
+/** Cabecera de un COG: por nivel {ancho, alto, bloque, offsets, bytes}. Se guarda en disco (JSON) para no volver a pedirla. */
+const cabeceras = new Map();
+const cabecera = (celda) => {
+  if (!cabeceras.has(celda)) cabeceras.set(celda, (async () => {
+    const f = join(CARPETA_WORLDCOVER, 'cab', `${celda}.json`);
+    if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
+    if (sinRed()) return null;
+    const url = URL_WC.replace('{t}', celda);
+    let b = await rango(url, 0, 131071);
+    if (b === 'no-existe') { guardar(f, JSON.stringify({mar: true})); return {mar: true}; }
+    if (!b) return null;
+    const extra = async (o, n) => { // valores fuera de los primeros 128 KB
+      if (o + n <= b.length) return b.subarray(o, o + n);
+      const r = await rango(url, o, o + n - 1);
+      return Buffer.isBuffer(r) ? r : null;
+    };
+    const niveles = [];
+    let ifd = b.readUInt32LE(4);
+    while (ifd && niveles.length < 8) {
+      const n = b.readUInt16LE(ifd);
+      const t = {};
+      for (let i = 0; i < n; i++) {
+        const e = ifd + 2 + 12 * i;
+        const tag = b.readUInt16LE(e), tipo = b.readUInt16LE(e + 2), cuenta = b.readUInt32LE(e + 4);
+        const tam = (TAM[tipo] ?? 1) * cuenta;
+        t[tag] = tam <= 4 ? leerU(b, e + 8, tipo, cuenta) : {tipo, cuenta, o: b.readUInt32LE(e + 8)};
+      }
+      const arr = async (v) => Array.isArray(v) ? v : leerU(await extra(v.o, TAM[v.tipo] * v.cuenta), 0, v.tipo, v.cuenta);
+      niveles.push({ancho: t[256][0], alto: t[257][0], bloque: t[322][0], comp: t[259][0], offsets: await arr(t[324]), bytes: await arr(t[325])});
+      ifd = b.readUInt32LE(ifd + 2 + 12 * n);
+    }
+    const cab = {niveles};
+    guardar(f, JSON.stringify(cab));
+    return cab;
+  })().catch((e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); cabeceras.delete(celda); return null; }));
+  return cabeceras.get(celda);
+};
+const guardar = (f, datos) => {
+  mkdirSync(dirname(f), {recursive: true});
+  writeFileSync(`${f}.tmp`, datos);
+  renameSync(`${f}.tmp`, f);
+};
+
+// Bloques ya descomprimidos (1 MB cada uno): los últimos 48 en memoria.
+const bloques = new Map();
+const bloque = (celda, nivel, i) => {
+  const k = `${celda}/${nivel}/${i}`;
+  if (bloques.has(k)) { const v = bloques.get(k); bloques.delete(k); bloques.set(k, v); return v; }
+  const p = (async () => {
+    const cab = await cabecera(celda);
+    if (!cab || cab.mar) return null;
+    const N = cab.niveles[nivel];
+    if (!N.bytes[i]) return null;
+    const f = join(CARPETA_WORLDCOVER, 'cog', celda, String(nivel), `${i}.bin`);
+    let crudo = existsSync(f) ? readFileSync(f) : null;
+    if (!crudo) {
+      if (sinRed()) return null;
+      const r = await rango(URL_WC.replace('{t}', celda), N.offsets[i], N.offsets[i] + N.bytes[i] - 1);
+      if (!Buffer.isBuffer(r)) return null;
+      guardar(f, r);
+      crudo = r;
+    }
+    return new Uint8Array(N.comp === 8 || N.comp === 32946 ? inflateSync(crudo) : crudo);
+  })().catch(() => null);
+  bloques.set(k, p);
+  if (bloques.size > 48) bloques.delete(bloques.keys().next().value);
+  return p;
+};
+
+const latDeY = (y) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+
+/**
+ * Clases de la tesela muestreadas a 512 × 512 (índices de src/coberturas.ts). Caché en disco por tesela. null si no hay
+ * dato (sin red y sin caché). Nivel del COG según la escala: el más fino que no se queda corto (submuestreo por punto).
+ */
+const clasesCache = new Map();
+export const clasesTesela = (z, x, y) => {
+  const k = `${z}/${x}/${y}`;
+  if (clasesCache.has(k)) return clasesCache.get(k);
+  const p = (async () => {
+    const f = join(CARPETA_WORLDCOVER, 'clases', String(z), String(x), `${y}.bin`);
+    if (existsSync(f)) return new Uint8Array(inflateSync(readFileSync(f)));
+    const n = 2 ** z;
+    const gradosPx = 360 / n / SS;
+    const nivel = Math.max(0, Math.min(6, Math.floor(Math.log2(gradosPx * 12000))));
+    const esc = 12000 / 2 ** nivel; // píxeles del nivel por grado
+    const lon = new Float64Array(SS), lat = new Float64Array(SS);
+    for (let i = 0; i < SS; i++) lon[i] = ((x + (i + 0.5) / SS) / n) * 360 - 180;
+    for (let j = 0; j < SS; j++) lat[j] = latDeY((y + (j + 0.5) / SS) / n);
+    // Bloques necesarios
+    const pedidos = new Map();
+    const llave = new Array(SS * SS);
+    for (let j = 0; j < SS; j++) {
+      for (let i = 0; i < SS; i++) {
+        const celda = nombreCelda(lon[i], lat[j]);
+        const lo0 = Math.floor(lon[i] / 3) * 3, la0 = Math.floor(lat[j] / 3) * 3;
+        const col = Math.floor((lon[i] - lo0) * esc), fila = Math.floor((la0 + 3 - lat[j]) * esc);
+        llave[j * SS + i] = [celda, col, fila];
+        if (!pedidos.has(celda)) pedidos.set(celda, null);
+      }
+    }
+    const cabs = new Map();
+    let faltan = false;
+    for (const c of pedidos.keys()) { const cab = await cabecera(c); if (!cab) faltan = true; cabs.set(c, cab); }
+    const out = new Uint8Array(SS * SS);
+    const cacheB = new Map();
+    for (let q = 0; q < out.length; q++) {
+      const [celda, col, fila] = llave[q];
+      const cab = cabs.get(celda);
+      if (!cab || cab.mar) continue;
+      const N = cab.niveles[nivel];
+      const c = Math.min(N.ancho - 1, col), r = Math.min(N.alto - 1, fila);
+      const porFila = Math.ceil(N.ancho / N.bloque);
+      const bi = Math.floor(r / N.bloque) * porFila + Math.floor(c / N.bloque);
+      const kb = `${celda}/${bi}`;
+      if (!cacheB.has(kb)) cacheB.set(kb, await bloque(celda, nivel, bi));
+      const B = cacheB.get(kb);
+      if (!B) { faltan = true; continue; }
+      out[q] = CLASE[B[(r % N.bloque) * N.bloque + (c % N.bloque)]];
+    }
+    if (!faltan) guardar(f, deflateSync(out));
+    return out;
+  })().finally(() => setTimeout(() => clasesCache.delete(k), 60000));
+  clasesCache.set(k, p);
+  return p;
+};
+
+// ── PNG ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
+const crc32 = (b) => { let c = -1; for (const v of b) c = CRC[(c ^ v) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+const trozo = (tipo, datos) => {
+  const t = Buffer.concat([Buffer.from(tipo), datos]);
+  const l = Buffer.alloc(4); l.writeUInt32BE(datos.length);
+  const c = Buffer.alloc(4); c.writeUInt32BE(crc32(t));
+  return Buffer.concat([l, t, c]);
+};
+export const png = (rgba, w = 256, h = 256) => {
+  const crudo = Buffer.alloc((w * 4 + 1) * h);
+  for (let j = 0; j < h; j++) Buffer.from(rgba.buffer, rgba.byteOffset + j * w * 4, w * 4).copy(crudo, j * (w * 4 + 1) + 1);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', ihdr), trozo('IDAT', deflateSync(crudo, {level: 6})), trozo('IEND', Buffer.alloc(0))]);
+};
+
+// ── Estilos gráficos: paleta por clase + patrón ──────────────────────────────────────────────────────────────────
+/** Colores cartográficos por clase (mismos que la leyenda de src/coberturas.ts). */
+export const PALETA_CLASES = [null, [62, 107, 64], [151, 150, 92], [196, 190, 118], [226, 196, 120], [176, 64, 52],
+  [232, 214, 182], [246, 249, 252], [102, 156, 150], [46, 112, 96], [170, 165, 140]];
+const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+/** Patrón sutil por clase en coordenadas globales de píxel (continuo entre teselas): factor multiplicativo de luz. */
+const patron = (k, gx, gy) => {
+  switch (k) {
+    case 1: case 9: { // bosque/manglar: punteado de copas en rejilla de 6 px con jitter
+      const cx = Math.floor(gx / 6), cy = Math.floor(gy / 6);
+      const px = cx * 6 + 1 + hash(cx, cy) * 4, py = cy * 6 + 1 + hash(cy, cx + 7) * 4;
+      const d = (gx + 0.5 - px) ** 2 + (gy + 0.5 - py) ** 2;
+      return d < 1.6 ? -1 : d < 3 ? -0.4 : 0.15;
+    }
+    case 4: return ((gx + gy) % 7 + 7) % 7 === 0 ? -0.8 : 0.1; // cultivos: rayado diagonal
+    case 3: case 10: return hash(gx, gy) > 0.94 ? -0.7 : 0; // pastizal/tundra: motas sueltas
+    case 2: { const cx = Math.floor(gx / 9), cy = Math.floor(gy / 9); return gx % 9 === Math.floor(hash(cx, cy) * 8) && gy % 9 === Math.floor(hash(cy, cx) * 8) ? -1 : 0; }
+    case 5: return gx % 5 === 0 || gy % 5 === 0 ? -0.7 : 0.1; // ciudad: trama de manzanas
+    case 6: return (hash(gx, gy) - 0.5) * 0.9; // desierto: grano
+    case 8: return gy % 5 === 0 && (gx + Math.floor(gy / 5) * 3) % 8 < 4 ? -0.9 : 0; // humedal: rayitas de marisma
+    default: return 0;
+  }
+};
+
+export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5} = {}) => {
+  const out = new Uint8Array(256 * 256 * 4);
+  const cols = PALETA_CLASES.map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
+  for (let j = 0; j < 256; j++) {
+    for (let i = 0; i < 256; i++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      const gx = x * 256 + i, gy = y * 256 + j;
+      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const c = clases[(2 * j + dj) * SS + 2 * i + di];
+        if (!c) continue;
+        const col = cols[c];
+        const f = 1 + 0.14 * p * patron(c, gx, gy);
+        r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
+      }
+      const o = (j * 256 + i) * 4;
+      if (!a) continue;
+      out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = (a / 4) * 255;
+    }
+  }
+  return out;
+};
+
+// ── Estilos foto: grano de texturas aéreas CC0 ───────────────────────────────────────────────────────────────────
+const CARPETA_TEX = join(AQUI, 'datos', 'texturas-suelo');
+let texturas = null;
+const cargarTexturas = () => {
+  if (texturas) return texturas;
+  const meta = JSON.parse(readFileSync(join(CARPETA_TEX, 'texturas.json'), 'utf8'));
+  texturas = {};
+  for (const [n, m] of Object.entries(meta)) {
+    const base = new Int8Array(inflateSync(readFileSync(join(CARPETA_TEX, `${n}.bin`))).buffer.slice(0));
+    // Pirámide de mips (promedio 2×2): el grano se apaga solo cuando un píxel de pantalla cubre varios del original.
+    const mips = [Float32Array.from(base, (v) => v / 100)];
+    for (let t = 512; t > 1; t /= 2) {
+      const a = mips.at(-1), h = t / 2, m = new Float32Array(h * h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < h; i++) m[j * h + i] = (a[2 * j * t + 2 * i] + a[2 * j * t + 2 * i + 1] + a[(2 * j + 1) * t + 2 * i] + a[(2 * j + 1) * t + 2 * i + 1]) / 4;
+      mips.push(m);
+    }
+    texturas[n] = {metros: m.metros, mips};
+  }
+  return texturas;
+};
+/** Textura por clase (null: sin grano, o grano procedural de copas para el bosque). */
+const TEX_CLASE = [null, 'copas', 'aerial_grass_rock', 'aerial_grass_rock', 'dirt_aerial_02', 'aerial_asphalt_01',
+  'aerial_sand', null, 'aerial_mud_1', 'copas', 'aerial_ground_rock'];
+const muestra = (t, u, v, mip) => { // u, v en repeticiones; bilineal con envoltura
+  const m = t.mips[mip], n = 512 >> mip;
+  const fx = (((u % 1) + 1) % 1) * n - 0.5, fy = (((v % 1) + 1) % 1) * n - 0.5;
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+  const g = (i, j) => m[((j + n) % n) * n + ((i + n) % n)];
+  return (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay;
+};
+const ruido = (u, v) => { // ruido de valor suave en [-1, 1]
+  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+  const s = (t) => t * t * (3 - 2 * t);
+  const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
+  return ((a * (1 - s(fu)) + b * s(fu)) * (1 - s(fv)) + (c * (1 - s(fu)) + d * s(fu)) * s(fv)) * 2 - 1;
+};
+
+export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
+  const T = cargarTexturas();
+  const out = new Uint8Array(256 * 256 * 4);
+  const n = 2 ** z;
+  const C = 40075016.686;
+  for (let j = 0; j < 256; j++) {
+    const lat = latDeY((y + (j + 0.5) / 256) / n);
+    const mPx = (C * Math.cos((lat * Math.PI) / 180)) / (256 * n); // metros de suelo por píxel
+    for (let i = 0; i < 256; i++) {
+      const X = (x * 256 + i) * mPx, Y = (y * 256 + j) * mPx;
+      let d = 0, a = 0;
+      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const c = clases[(2 * j + dj) * SS + 2 * i + di];
+        if (!c) continue;
+        a++;
+        const nom = TEX_CLASE[c];
+        if (!nom) continue;
+        if (nom === 'copas') { // copas de ~7 m: ruido a dos escalas, se apaga cuando el píxel es mayor que una copa
+          const amp = Math.max(0, Math.min(1, (9 - mPx) / 6));
+          if (amp > 0) d += amp * (0.7 * ruido(X / 7, Y / 7) + 0.3 * ruido(X / 2.5 + 17, Y / 2.5)) * 1.1;
+          continue;
+        }
+        const t = T[nom];
+        const texel = t.metros / 512;
+        const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
+        const m0 = Math.floor(mip);
+        const v = muestra(t, X / t.metros, Y / t.metros, m0);
+        d += m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v;
+      }
+      if (!a) continue;
+      d = Math.max(-1, Math.min(1, (d / 4) * g));
+      const o = (j * 256 + i) * 4;
+      // Luz blanca cálida o sombra fría con alfa: suma grano sin mover el tono medio de la foto.
+      if (d > 0) { out[o] = 255; out[o + 1] = 246; out[o + 2] = 228; out[o + 3] = d * 255; }
+      else { out[o] = 14; out[o + 1] = 18; out[o + 2] = 26; out[o + 3] = -d * 255; }
+    }
+  }
+  return out;
+};
+
+// ── Servicio ─────────────────────────────────────────────────────────────────────────────────────────────────────
+const hex = (s) => /^[0-9a-f]{6}$/i.test(s ?? '') ? [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)) : undefined;
+const num = (s, d) => { const v = Number(s); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
+let VACIA = null;
+
+/** Tesela pintada (PNG) o null. `ruta` = 'g/z/x/y.png' o 'f/z/x/y.png'; `q` = URLSearchParams. */
+export const teselaCobertura = async (ruta, q) => {
+  const m = /^\/?([gf])\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/.exec(ruta);
+  if (!m) return null;
+  const [modo, z, x, y] = [m[1], +m[2], +m[3], +m[4]];
+  if (z < ZOOM_MIN || z > ZOOM_MAX || x >= 2 ** z || y >= 2 ** z) return null;
+  const clases = await clasesTesela(z, x, y);
+  if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
+  const rgba = modo === 'g'
+    ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5)})
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5)});
+  return png(rgba);
+};
+
+/** Middleware (servidor/iniciar.mjs y vite.config.ts): /cobertura/... */
+export const servirCobertura = (req, res, url) => {
+  const u = new URL(url ?? req.url, 'http://x');
+  const ruta = u.pathname.replace(/^\/cobertura/, '');
+  if (ruta === '/estado') {
+    res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoCobertura()));
+    return;
+  }
+  teselaCobertura(ruta, u.searchParams).then((b) => {
+    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+    else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
+  }, (e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); res.writeHead(500).end(); });
+};
