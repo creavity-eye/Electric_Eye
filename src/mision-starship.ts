@@ -1750,7 +1750,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         y = Math.sin(az) * r;
         z = 6 + sube * Math.pow(fNube, 0.3);
         // Las bocanadas recién nacidas, bajas y pequeñas: el humo brota alrededor de la mesa, no encima del chorro.
-        tam = (9 + 3 * e + 13 * azar(i, 8) + r * 0.07) * (0.5 + 0.5 * suave(0, 3, e));
+        tam = (15 + 4 * e + 16 * azar(i, 8) + r * 0.1) * (0.5 + 0.5 * suave(0, 3, e));
       } else if (tipo === 1) {
         // Vapor que deja la columna al subir: en la vertical de la mesa hasta donde estaba la base al nacer.
         const hMax = Math.min(140, 20 + 40 * (nace - plan.en.despegue));
@@ -1772,7 +1772,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       x = x * fNube - 1.4 * drift;
       y = y * fNube + 1.1 * drift;
       b.p.set(x, y, z);
-      b.tam = Math.max(Math.min(60, tam) * fNube * k, (8 + 5 * azar(i, 9)) * mppPad);
+      b.tam = Math.max(Math.min(60, tam) * fNube * k, (13 + 6 * azar(i, 9)) * mppPad);
       b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
       // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
       const nx = x / (240 * fNube);
