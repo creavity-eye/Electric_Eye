@@ -1,0 +1,47 @@
+{
+  "id": "bm-desp-coberturas-ormuz",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T14:54:41Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 1,
+          "archivo": "navegador-t0001.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3626,
+            "contraste": 0.6596,
+            "rb": 0.8464,
+            "sat": 0.4292,
+            "sombra": 0.0147,
+            "quemado": 0.0003,
+            "rb_luces": 1.2509,
+            "rb_sombras": 0.4784,
+            "dof": 0.0639
+          }
+        }
+      ],
+      "commit": "31febb806a0bf99d608e32f26864732faed2d269",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 41.1,
+      "s_por_fotograma": 41.1
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T14:55:23Z",
+  "mb": 0.13
+}
