@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "proyecto": {
+    "ruta": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json"
+  },
+  "tiempos": [
+    0,
+    4,
+    10,
+    20,
+    28,
+    30.5,
+    31,
+    32,
+    33,
+    40,
+    50,
+    62
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "wip/critico-starship",
+    "commit": "75545711b5f6c3fbd1ddca7200617a34767c7085"
+  },
+  "id": "00-critico-despues-4",
+  "creada": "2026-11-11T15:05:22Z",
+  "autor": "nube"
+}
