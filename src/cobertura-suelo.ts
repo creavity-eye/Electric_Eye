@@ -42,15 +42,23 @@ const hex6 = (c: string) => {
   return r ? r.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, '0')).join('') : 'eee4cd';
 };
 
+/** Color de someras: el mar del estilo aclarado hacia el turquesa de un bajo arenoso (≈ 35 %). */
+export const someras = (mar: string) => {
+  const m = hex6(mar), t = [0x8e, 0xd3, 0xc7];
+  return [0, 2, 4].map((i, q) => Math.round(parseInt(m.slice(i, i + 2), 16) * 0.65 + t[q] * 0.35).toString(16).padStart(2, '0')).join('');
+};
+
 /** Activa la cobertura del suelo en el estilo (salvo `texturasSuelo: false`). Modifica `capas` y `fuentes`. */
 export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<string, SourceSpecification>, id: EstiloId,
-  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string) => {
+  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string, agua?: string) => {
   const a = AJUSTES_COBERTURA[id];
   if (!a || (o as {texturasSuelo?: boolean}).texturasSuelo === false) return;
   let i = -1;
   capas.forEach((c, j) => { if (ANCLAS.includes(c.id)) i = j; });
   if (i < 0) return;
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}` : `g=${a.g}`;
+  // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
+  // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};

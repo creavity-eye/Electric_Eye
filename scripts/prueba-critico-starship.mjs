@@ -15,6 +15,7 @@ import {readFileSync} from 'node:fs';
 import {MARGEN_CAPTURA as MARGEN_MJS, planMision as planMjs, regresosDe} from '../servidor/regreso-propulsor.mjs';
 import {colocarEnZonaSegura, reservarZona, solapan, areaSegura, zonasFotograma} from '../src/reel.ts';
 import {asegurarCaptura} from '../src/captura-siempre.ts';
+import {pintarOrilla} from '../servidor/cobertura-teselas.mjs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -115,6 +116,27 @@ if (!/const opTraza = /.test(mision)) mal('la traza de la nave no se apaga en el
 
 // 11) La lanzadera se ve desde t = 0 (antes del encendido)
 if (!/e\.modo === 'lanzamiento' && t <= e\.desde\) op = 1/.test(fuente('src/capas.ts'))) mal('la lanzadera no está en escena antes del encendido (t = 0)');
+
+// 12) Franja beige (causa raíz): el agua de WorldCover junto a la costa se pinta opaca (tapa el error de la costa de
+//     Natural Earth) y se funde mar adentro; sin costuras entre teselas (distancia con las vecinas).
+{
+  const SS = 512, z = 13, y = 3971; // ~Necoclí
+  const tes = (fn) => { const t = new Uint8Array(SS * SS); for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) t[j * SS + i] = fn(i, j); return t; };
+  const agua = tes(() => 0), tierraIzq = tes((i) => (i < 256 ? 1 : 0)), tierraTodo = tes(() => 1);
+  // Centro: agua; vecina oeste: tierra. A la izquierda del centro (junto a la costa) debe ser opaca; a la derecha, más clara.
+  const v = [tierraTodo, agua, agua, tierraTodo, agua, agua, tierraTodo, agua, agua];
+  const o = pintarOrilla(v, z, y, [142, 211, 199]);
+  const a = (i, j) => o[(j * 256 + i) * 4 + 3];
+  if (a(0, 128) < 240) mal(`orilla junto a la costa no opaca (alfa ${a(0, 128)})`);
+  if (!(a(255, 128) < a(0, 128))) mal('la orilla no se funde mar adentro');
+  // Costura: la columna 0 de este centro y la última de una tesela cuyo vecino este es este centro, misma distancia → mismo alfa.
+  const o2 = pintarOrilla([tierraIzq, agua, agua, tierraIzq, agua, agua, tierraIzq, agua, agua].map((t, k) => (k === 4 ? tierraIzq : t)), z, y, [142, 211, 199]);
+  if (o2[(128 * 256 + 130) * 4 + 3] < 240) mal('agua pegada a tierra en la misma tesela no opaca');
+}
+
+// 13) Mar sin manchas de sombra del relieve; sin rótulo flotante «Captura en la torre»
+if (!/e\[\(y \+ MARGEN\) \* G \+ x \+ MARGEN\] <= 0\) \{ sombra/.test(fuente('servidor/relieve-luz.mjs'))) mal('la luz del relieve sigue sombreando el mar');
+for (const f of ['16x9', '9x16']) if (fuente(`scripts/cine-graficos/proyectos/necocli-iss.${f}.json`).includes('cg-guia-torre')) mal(`necocli-iss ${f}: guía flotante de la torre`);
 
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

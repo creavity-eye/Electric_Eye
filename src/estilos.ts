@@ -1686,7 +1686,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   ];
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
-  integrarCobertura(capas, sources, id, o, c.tierra, abs);
+  integrarCobertura(capas, sources, id, o, c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {

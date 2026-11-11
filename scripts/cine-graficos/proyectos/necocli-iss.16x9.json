@@ -436,37 +436,6 @@
    "oculto": false
   },
   {
-   "id": "cg-guia-torre",
-   "tipo": "texto",
-   "nombre": "Guía: Captura en la torre",
-   "en": [
-    -76.79,
-    8.445
-   ],
-   "texto": "Captura en la torre",
-   "traducciones": {
-    "es": {
-     "texto": "Captura en la torre"
-    },
-    "en": {
-     "texto": "Tower catch"
-    }
-   },
-   "guia": "codo",
-   "tamano": 26,
-   "color": "#FFFFFF",
-   "mayusculas": true,
-   "cursiva": true,
-   "espaciado": 0.04,
-   "desde": 30.3,
-   "hasta": 32.9,
-   "fundido": 0.3,
-   "oculto": false,
-   "lectura": "rotulo",
-   "ancla": "cg-mision",
-   "radioObjeto": 90
-  },
-  {
    "id": "cg-paso-4",
    "tipo": "titulo",
    "nombre": "Paso: Órbita",

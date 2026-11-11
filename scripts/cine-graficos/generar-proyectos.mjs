@@ -91,7 +91,8 @@ for (const f of ['16x9', '9x16']) {
     cifra('cg-cifra-altura', 9.6, 13.4, 121, 'm', 'Altura de Starship', 'Starship height', 'SpaceX', vertical ? 'centro' : 'derecha'),
     paso('cg-paso-2', 13.6, 17.4, 'Separación en caliente', 'Hot staging'),
     paso('cg-paso-3', 17.6, 21.5, 'Regreso del propulsor', 'Booster return'),
-    guia('cg-guia-torre', 30.3, 32.9, ORIGEN, 'Captura en la torre', 'Tower catch', {ancla: 'cg-mision', radioObjeto: 90}),
+    // Sin guía «Captura en la torre»: la placa del propulsor («SUPER HEAVY · CAPTURADO») y el hito ya la nombran pegados al
+    // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
     paso('cg-paso-4', 34.2, 37.8, 'Órbita', 'Orbit'),
     // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
     // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9; en 9:16, otro título de paso.

@@ -20,6 +20,8 @@ export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcov
 const URL_WC = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{t}_Map.tif';
 export const ZOOM_MIN = 6;
 export const ZOOM_MAX = 17;
+/** Clase de «sin dato» (bloque o cabecera que no cargó): ni tierra ni agua, no se pinta. */
+const SIN_DATO = 255;
 const SS = 512; // la clase se muestrea a 2× (512 por tesela): bordes suavizados al pintar a 256
 
 /** Clases de ESA WorldCover → índice de src/coberturas.ts (0 = agua o sin dato). */
@@ -180,7 +182,8 @@ export const clasesTesela = (z, x, y) => {
     for (let q = 0; q < out.length; q++) {
       const [celda, col, fila] = llave[q];
       const cab = cabs.get(celda);
-      if (!cab || cab.mar) continue;
+      if (!cab) { out[q] = SIN_DATO; continue; }
+      if (cab.mar) continue; // celda de mar abierto (WorldCover no la cubre): agua
       const N = cab.niveles[nivel];
       const c = Math.min(N.ancho - 1, col), r = Math.min(N.alto - 1, fila);
       const porFila = Math.ceil(N.ancho / N.bloque);
@@ -188,7 +191,7 @@ export const clasesTesela = (z, x, y) => {
       const kb = `${celda}/${bi}`;
       if (!cacheB.has(kb)) cacheB.set(kb, await bloque(celda, nivel, bi));
       const B = cacheB.get(kb);
-      if (!B) { faltan = true; continue; }
+      if (!B) { faltan = true; out[q] = SIN_DATO; continue; }
       out[q] = CLASE[B[(r % N.bloque) * N.bloque + (c % N.bloque)]];
     }
     if (!faltan) guardar(f, deflateSync(out));
@@ -251,7 +254,7 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
       const gx = x * 256 + i, gy = y * 256 + j;
       for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
-        if (!c) continue;
+        if (!c || c === SIN_DATO) continue;
         const col = cols[c];
         const f = 1 + 0.14 * p * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
@@ -314,7 +317,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
       let d = 0, a = 0;
       for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
-        if (!c) continue;
+        if (!c || c === SIN_DATO) continue;
         a++;
         const nom = TEX_CLASE[c];
         if (!nom) continue;
@@ -362,6 +365,68 @@ const hex = (s) => /^[0-9a-f]{6}$/i.test(s ?? '') ? [0, 2, 4].map((i) => parseIn
 const num = (s, d) => { const v = Number(s); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
 let VACIA = null;
 
+/**
+ * Orilla y aguas someras (crítico del 11-11, «Starship desde Necoclí»: franja BEIGE de bordes rectos a lo largo de toda la
+ * costa). Causa raíz: la tierra del estilo es el polígono de Natural Earth (costa de ~1 km de error, tramos rectos) y la
+ * cobertura de WorldCover deja el agua transparente: donde NE dice tierra y WorldCover dice agua quedaba el beige liso de
+ * NE. Ahora el agua de WorldCover (10 m) junto a la costa se pinta OPACA con el color de someras del estilo hasta ~1,6 km
+ * mar adentro (más que el error de NE) y se funde a transparente después (el mar del estilo sigue mandando lejos), con una
+ * línea de espuma suave pegada a la orilla. La distancia a tierra se mide con las 8 teselas vecinas: sin costuras.
+ * `agua`: color de someras [r, g, b]. Devuelve RGBA 256×256 que se compone DEBAJO de la cobertura de tierra.
+ */
+const ANCHO_ORILLA_M = 1600;
+export const pintarOrilla = (vecinas, z, y, agua) => {
+  const n = 2 ** z;
+  const lat = latDeY((y + 0.5) / n);
+  const mPx = (40075016.7 * Math.cos((lat * Math.PI) / 180)) / (SS * n);
+  const out = new Uint8Array(256 * 256 * 4);
+  if (mPx > ANCHO_ORILLA_M / 3) return out; // a escala de país la franja no llega a 3 px: no hace falta
+  const M = Math.min(SS, Math.ceil((ANCHO_ORILLA_M * 1.2) / mPx)); // margen de vecinas que importa
+  const W = SS + 2 * M;
+  const INF = 1e9;
+  const d = new Float32Array(W * W).fill(INF);
+  const tierra = (c) => c > 0 && c !== SIN_DATO;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const gi = i - M + SS, gj = j - M + SS; // en la rejilla 3×3 de vecinas
+    const t = vecinas[Math.floor(gj / SS) * 3 + Math.floor(gi / SS)];
+    if (!t) continue;
+    if (tierra(t[(gj % SS) * SS + (gi % SS)])) d[j * W + i] = 0;
+  }
+  // Distancia de chaflán (3-4) en dos pasadas, en píxeles × 3.
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i; let v = d[k];
+    if (i > 0) v = Math.min(v, d[k - 1] + 3);
+    if (j > 0) { v = Math.min(v, d[k - W] + 3); if (i > 0) v = Math.min(v, d[k - W - 1] + 4); if (i < W - 1) v = Math.min(v, d[k - W + 1] + 4); }
+    d[k] = v;
+  }
+  for (let j = W - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+    const k = j * W + i; let v = d[k];
+    if (i < W - 1) v = Math.min(v, d[k + 1] + 3);
+    if (j < W - 1) { v = Math.min(v, d[k + W] + 3); if (i < W - 1) v = Math.min(v, d[k + W + 1] + 4); if (i > 0) v = Math.min(v, d[k + W - 1] + 4); }
+    d[k] = v;
+  }
+  const centro = vecinas[4];
+  const hondo = agua.map((v) => v * 0.78);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    let r = 0, g = 0, b = 0, a = 0;
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const ci = 2 * i + di, cj = 2 * j + dj;
+      const c = centro[cj * SS + ci];
+      if (c !== 0) continue; // solo agua conocida
+      const dm = (d[(cj + M) * W + ci + M] / 3) * mPx;
+      const f = Math.min(1, dm / ANCHO_ORILLA_M);
+      const op = 1 - f * f * (3 - 2 * f); // opaca en la orilla, transparente a 1,6 km
+      const espuma = Math.max(0, 1 - dm / Math.max(12, mPx * 1.5)) * 0.55;
+      const col = agua.map((v, q) => v + (hondo[q] - v) * f);
+      r += (col[0] + (250 - col[0]) * espuma) * op; g += (col[1] + (252 - col[1]) * espuma) * op; b += (col[2] + (250 - col[2]) * espuma) * op; a += op;
+    }
+    if (!a) continue;
+    const o = (j * 256 + i) * 4;
+    out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = (a / 4) * 255;
+  }
+  return out;
+};
+
 /** Tesela pintada (PNG) o null. `ruta` = 'g/z/x/y.png' o 'f/z/x/y.png'; `q` = URLSearchParams. */
 export const teselaCobertura = async (ruta, q) => {
   const m = /^\/?([gf])\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/.exec(ruta);
@@ -373,6 +438,23 @@ export const teselaCobertura = async (ruta, q) => {
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5)});
+  const agua = hex(q.get('a'));
+  if (agua) {
+    const n = 2 ** z;
+    const vecinas = await Promise.all([-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => {
+      const yy = y + dy, xx = (x + dx + n) % n;
+      return yy < 0 || yy >= n ? null : dx === 0 && dy === 0 ? clases : clasesTesela(z, xx, yy).catch(() => null);
+    })));
+    const ori = pintarOrilla(vecinas, z, y, agua);
+    // Orilla DEBAJO de la tierra de la cobertura (operador «sobre»: tierra encima).
+    for (let o = 0; o < rgba.length; o += 4) {
+      const at = rgba[o + 3] / 255, ao = ori[o + 3] / 255;
+      if (!ao) continue;
+      const a = at + ao * (1 - at);
+      for (let q2 = 0; q2 < 3; q2++) rgba[o + q2] = (rgba[o + q2] * at + ori[o + q2] * ao * (1 - at)) / a;
+      rgba[o + 3] = a * 255;
+    }
+  }
   return png(rgba);
 };
 

@@ -369,6 +369,12 @@ export const calcularLuz = (e, z, latCentro, az, el, {soloSombras = false} = {})
       else luz[j] = Math.min(1, (r - 1) * 0.6);
     }
   }
+  // Mar (elevación ≤ 0): ni sombra proyectada ni luz del relieve. Las sombras de los cerros de la costa caían sobre el agua
+  // como manchas oscuras a lo largo de toda la orilla (crítico del 11-11, PC del usuario, Necoclí t=4 y t=31): el agua refleja
+  // el cielo y no recibe la sombra como un suelo; su luz la pone la capa del mar.
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (e[(y + MARGEN) * G + x + MARGEN] <= 0) { sombra[y * N + x] = 0; luz[y * N + x] = 0; }
+  }
   return {sombra, luz, proyectada: proyectada / (N * N), mpp, ex};
 };
 
