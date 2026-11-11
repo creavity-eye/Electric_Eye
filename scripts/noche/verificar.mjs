@@ -183,6 +183,9 @@ const pasos = [
   ['Mar sin bloque de tierra (todos los estilos)', 'node', ['scripts/prueba-mar-sin-bache.mjs']],
   ['Cobertura del suelo: teselas WorldCover deterministas y sin plano', 'node', ['scripts/prueba-cobertura-suelo.mjs']],
   ['Tintas del mar por profundidad (estilos gráficos)', 'node', ['scripts/prueba-tintas-mar.mjs']],
+  // Costa viva z11–16 (src/costa-viva.ts): orilla real de OSM con distancia por tesela (sin bordes rectos ni costuras),
+  // exposición (sin rompientes en dársenas), espuma animada con el tiempo del vídeo, sol del mapa, arena mojada en foto.
+  ['Costa viva: espuma, someras→profundas, brillo y arena mojada (orilla real)', 'node', ['scripts/prueba-costa-viva.mjs']],
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
   // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.

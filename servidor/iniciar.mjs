@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
+import {teselaCosta} from './costa-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
@@ -253,6 +254,15 @@ const atender = (req, res) => {
       if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
       else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
     });
+    return;
+  }
+  // Distancia a la orilla real (OSM) de la costa viva (servidor/costa-teselas.mjs). Sin datos: 204.
+  if (ruta.startsWith('/costa/')) {
+    const m = /^\/costa\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
+    void (m ? teselaCosta(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    }, () => res.writeHead(204).end());
     return;
   }
   // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX

@@ -664,6 +664,8 @@ export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'no
   | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego' | 'hiperreal';
 
 export type OpcionesEstilo = {
+  /** Costa viva a escala de ciudad (src/costa-viva.ts); false la apaga (láminas «antes»). Por defecto, encendida. */
+  costaViva?: boolean;
   relieve: boolean;
   terreno3d: boolean;
   exageracion: number;
