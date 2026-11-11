@@ -1,0 +1,7 @@
+[09:18:28] == petición bm-antes-atlas-taiwan ==
+[09:18:30] árbol 0 en fcfa6f84cf
+[09:18:30] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-antes-atlas-taiwan\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-antes-atlas-taiwan\navegador-1 --ancho 1920
+[09:19:16]   │ navegador: chrome
+[09:19:16]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[09:19:16]   │ 1 fotogramas en 43.8 s
+[09:19:17] navegador: 1 fotogramas, 46.6 s/fotograma, VRAM pico 0 MB
