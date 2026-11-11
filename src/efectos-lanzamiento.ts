@@ -89,6 +89,11 @@ export type OpcionesDespegue = {
   foso?: number;
   /** Con la plataforma genérica. Por defecto, sí. */
   plataforma?: boolean;
+  /**
+   * Solo el suelo (nube del sistema de agua, polvo y resplandor): el cohete, su llama y su estela los pone otro efecto
+   * (la misión completa de src/mision-starship.ts con `vehiculo`), con el despegue a la vez.
+   */
+  soloSuelo?: boolean;
 };
 
 /** Segundos de vídeo que cubre el despegue (desde el encendido hasta que la estela se pierde). */
@@ -110,10 +115,11 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
   const local = new THREE.Group();
   local.scale.setScalar(k);
   grupo.add(local);
-  if (o.plataforma !== false) local.add(plataformaLanzamiento());
+  if (o.plataforma !== false && !o.soloSuelo) local.add(plataformaLanzamiento());
   const mesa = ALTO_MESA_PLATAFORMA;
   const cohete = construirCohete(datos);
   local.add(cohete);
+  if (o.soloSuelo) cohete.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.visible = false; });
   const radio = (datos.diametro ?? 3.7) / 2;
   const alto = datos.alto ?? 50;
   // Penachos: uno en el núcleo y uno por acelerador lateral (posiciones de la forma).
@@ -147,7 +153,11 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
   const estelaFuego = trazaEstela((u) => tray(u * FIN_DESPEGUE), {color: cal, colorViejo: tib, op: 0.7 * opL, r0: radio, crece: radio * 0.6,
     vida: 0.5, aditiva: true, borde: 0.8, dur: FIN_DESPEGUE, minPx: 1.2 / k});
   estelaHumo.renderOrder = 1;
-  local.add(estelaHumo, estelaFuego);
+  if (!o.soloSuelo) local.add(estelaHumo, estelaFuego);
+  // Resplandor a lo largo del chorro (la llama de queroseno ilumina el aire a su alrededor: en las fotos de Falcon 9 el
+  // penacho es ancho, amarillo-blanco y con halo, no un hilo).
+  const haloChorro = destello(tib);
+  cohete.add(haloChorro.obj);
   // Nube del sistema de agua y escape: 720 bocanadas; polvo: 160 granos bajos y pardos.
   const N = 720;
   const nube = particulas(N, texBocanada(), false);
@@ -172,13 +182,19 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
     const empuje = suave(0, d.ignicion * 0.6 + 0.4, s);
     const parp = 0.93 + 0.07 * Math.sin(t * 47) * Math.sin(t * 29);
     const largo0 = alto * (0.5 + 0.9 * suave(-1, 1.5, tau)) + Math.min(alto * 1.2, alt * 0.05);
+    // Apertura del chorro: al nivel del mar el escape de 9 Merlin se abre ~2× el diámetro de la etapa a poca distancia y
+    // sigue ensanchándose con la altura (menos presión fuera); referente: retransmisiones de SpaceX, T+5–15 s.
+    const ancho = 1.7 + Math.min(2.5, alt / 500);
     for (const {p, b} of llamas) {
       const sol = b.solido;
       // Los sólidos se encienden en T0 (despegue); los líquidos en el encendido.
       const on = sol ? suave(-0.2, 0.15, tau) : empuje;
-      p.fijar(t, Math.max(b.r, (2.5 * mpp) / fp), (sol ? largo0 * 1.3 : largo0) * parp, 1 + Math.min(2, alt / 1200), on * opL);
+      p.fijar(t, Math.max(b.r * 1.15, (3 * mpp) / fp), (sol ? largo0 * 1.3 : largo0) * parp, ancho, on * opL * (sol ? 1 : 1.25));
     }
-    halo.fijar(new THREE.Vector3(0, 0, -radio * 2), Math.max(radio * 14, 30 * mpp) * parp * k, 0.75 * empuje);
+    if (o.soloSuelo) for (const {p} of llamas) p.grupo.visible = false;
+    const vis = o.soloSuelo ? 0 : 1;
+    halo.fijar(new THREE.Vector3(0, 0, -radio * 2), Math.max(radio * 18, 34 * mpp) * parp * k, 0.85 * empuje * vis);
+    haloChorro.fijar(new THREE.Vector3(0, 0, -largo0 * 0.35), Math.max(largo0 * 0.9, 40 * mpp) * parp * k, 0.45 * empuje * opL * vis);
     (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-alt / 160);
     suelo.visible = s > 0;
     for (const m of [estelaHumo, estelaFuego]) {
@@ -227,12 +243,21 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
     polvo.fijar((i, p) => {
       const e = s - d.ignicion + 0.3 - azar(i, 1) * 1.5;
       if (e <= 0) return;
-      const az = azar(i, 2) * Math.PI * 2;
-      const r = (20 + (90 + 60 * azar(i, 3)) * escalaNube * (1 - Math.exp(-e / 1.6))) * fNube;
-      p.p.set(Math.cos(az) * r, Math.sin(az) * r, 1.5 + (1 + 2 * azar(i, 4)) * e * 0.6);
-      p.tam = Math.max((16 + 5 * e + 14 * azar(i, 5)) * fNube, 16 * mpp) * k;
-      p.c.copy(pardo);
-      p.a = 0.32 * suave(0, 0.4, e) * Math.exp(-e / 14);
+      // Rachas: el polvo no sale en anillo parejo. Los granos se agrupan en ~7 lenguas (ángulos con más densidad, según la
+      // forma del terraplén y los huecos entre edificios), algunas van mucho más lejos (chorros) y otras apenas salen.
+      const lengua = Math.floor(azar(i, 10) * 7);
+      const centro = azar(lengua, 11) * Math.PI * 2;
+      const enLengua = azar(i, 12) < 0.72;
+      const az = enLengua ? centro + (azar(i, 2) - 0.5) * (0.25 + 0.35 * azar(lengua, 13)) : azar(i, 2) * Math.PI * 2;
+      const alcance = enLengua ? 0.6 + 1.1 * azar(lengua, 14) : 0.35 + 0.5 * azar(i, 15);
+      const r = (16 + (90 + 70 * azar(i, 3)) * alcance * escalaNube * (1 - Math.exp(-e / (1.2 + 1.2 * azar(i, 16))))) * fNube;
+      // Remolinos: los granos del frente se levantan y se curvan con el viento.
+      const frente = suave(0.5, 1, r / ((16 + 160 * alcance * escalaNube) * fNube));
+      p.p.set(Math.cos(az) * r - 0.9 * e, Math.sin(az) * r + 0.5 * e, 1.5 + (0.6 + 1.6 * azar(i, 4)) * e * (0.3 + 0.6 * frente));
+      p.tam = Math.max((8 + 3 * e + 14 * azar(i, 5)) * (0.7 + 0.5 * alcance) * fNube, 14 * mpp) * k;
+      // Densidad desigual y tono variable (arena seca más clara, tierra húmeda del agua más oscura).
+      p.c.copy(pardo).multiplyScalar(0.8 + 0.3 * azar(i, 6));
+      p.a = (enLengua ? 0.3 : 0.12) * (0.5 + 0.5 * azar(i, 7)) * suave(0, 0.4, e) * Math.exp(-e / (10 + 8 * azar(lengua, 17)));
     });
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
@@ -343,3 +368,44 @@ export const aterrizajePropulsor = (o: OpcionesAterrizaje): Efecto => {
   return {grupo, actualizar, liberar: () => liberar(grupo)};
 };
 
+
+// ── Conexión con la misión del mapa (src/capa-ataques.ts) ──────────────────────────────────────────────────────────────
+
+export type OpcionesVehiculoMision = {
+  /** Clave del cohete (no Starship). */
+  vehiculo: string;
+  en: THREE.Vector3;
+  escala: number;
+  /** Segundo de vídeo del encendido de la misión. */
+  inicio: number;
+  /** Segundo de vídeo (desde el encendido) en que la misión despega y en que acaba el regreso del propulsor. */
+  despegueEn: number;
+  regresoEn?: number;
+  /** Rumbo del ascenso (grados desde el norte). */
+  rumbo: number;
+  /** 'amerizaje' en la misión = barcaza en el mar para Falcon; si no, zona de aterrizaje junto a la plataforma. */
+  regreso?: 'torre' | 'amerizaje';
+};
+
+/**
+ * Efectos propios de un cohete del catálogo en la misión del mapa: suelo de su despegue (deluge, polvo, resplandor) a la
+ * vez que el despegue de la misión, y, si es recuperable (Falcon), el aterrizaje de su propulsor (dos en Falcon Heavy:
+ * los laterales en LZ-1 y LZ-2) en zona de aterrizaje (~9 km al lado, como LZ-1 desde el SLC-40) o en barcaza (~600 km
+ * por el rumbo, como la ASDS en el Atlántico).
+ */
+export const efectosVehiculoMision = (o: OpcionesVehiculoMision): Efecto[] => {
+  const d = datosDespegue(o.vehiculo);
+  const out: Efecto[] = [despegueCohete({en: o.en, escala: o.escala, inicio: o.inicio + o.despegueEn - d.ignicion, vehiculo: o.vehiculo,
+    foso: o.rumbo + 180, soloSuelo: true})];
+  if (d.recuperable && o.regresoEn != null) {
+    const a = ((90 - o.rumbo) * Math.PI) / 180;
+    const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
+    const lado = new THREE.Vector3(-dir.y, dir.x, 0);
+    const barcaza = o.regreso === 'amerizaje';
+    const sitio = o.en.clone().addScaledVector(barcaza ? dir : lado, (barcaza ? 600000 : 9000) * o.escala);
+    const ini = o.inicio + o.regresoEn - ATERRIZAJE.duracion;
+    out.push(aterrizajePropulsor({en: sitio, escala: o.escala, inicio: ini, sitio: barcaza ? 'barcaza' : 'zona'}));
+    if (o.vehiculo === 'falcon-heavy' && !barcaza) out.push(aterrizajePropulsor({en: sitio, escala: o.escala, inicio: ini, sitio: 'zona', desfase: 300}));
+  }
+  return out;
+};

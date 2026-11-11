@@ -902,6 +902,8 @@ export type OpcionesMision = {
   vehiculo?: THREE.Group;
   /** Alto (m) de la mesa sobre la que despega (por defecto la de Starbase, 20 m). */
   altoMesa?: number;
+  /** Sin la nube y el resplandor del suelo de Starship: los pone el despegue propio del vehículo (src/efectos-lanzamiento.ts). */
+  sinNubeSuelo?: boolean;
   /** Nombre del vehículo en la telemetría, por idioma del vídeo (por defecto STARSHIP). */
   nombreVehiculo?: {es: string; en: string};
 };
@@ -1197,11 +1199,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(110, 48), new THREE.MeshBasicMaterial({map: texHalo(), color: lin('#FF9A4A'),
     blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
   suelo.position.z = 0.8;
-  local.add(suelo);
+  if (!o.sinNubeSuelo) local.add(suelo);
   const NN = 1400;
   const nube = nubeBB(NN);
   nube.malla.renderOrder = 1;
-  local.add(nube.malla);
+  if (!o.sinNubeSuelo) local.add(nube.malla);
   const solLocal = new THREE.Vector3(-0.5, 0.45, 1).normalize();
 
   // ── Estelas: tubos por la trayectoria real (se mueven con la exageración por uniformes) ──
