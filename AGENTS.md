@@ -28,9 +28,10 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
    un dato falla, arreglo de raíz si una prueba falla. Al usuario se le informa de lo resuelto, nunca de lo que «no se pudo»
    sin haber agotado alternativas. Prohibido esperar horas a un recurso: a los 15 min sin respuesta, plan B.
 
-9. **Subir siempre a main (regla del usuario, 11-11)**: toda mejora terminada sube a `main` en cuanto pasan `tsc`, el
-   build y sus pruebas propias, para que el usuario la vea y la use en GitHub; la puerta completa corre después y lo que
-   falle se arregla hacia delante en la siguiente subida. Nunca dejar mejoras horas en ramas `wip/*` sin subir.
+9. **Subir siempre a main, con control de calidad (regla del usuario, 11-11)**: toda mejora sube a `main` en cuanto pasa
+   su control de calidad: `tsc`, build, sus pruebas propias, el detector de baches y la revisión con Read de sus
+   fotogramas con juicio duro. Sin ese control no sube. La puerta completa corre después y lo que falle se arregla en la
+   siguiente subida. Nunca dejar mejoras aprobadas horas en ramas `wip/*` sin subir.
 
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
