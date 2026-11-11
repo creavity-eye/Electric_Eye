@@ -113,5 +113,8 @@ for (const f of ['16x9', '9x16']) {
 if (/gx % 5 === 0 \|\| gy % 5 === 0/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura con trama urbana cuadriculada');
 if (!/const opTraza = /.test(mision)) mal('la traza de la nave no se apaga en el regreso del propulsor');
 
+// 11) La lanzadera se ve desde t = 0 (antes del encendido)
+if (!/e\.modo === 'lanzamiento' && t <= e\.desde\) op = 1/.test(fuente('src/capas.ts'))) mal('la lanzadera no está en escena antes del encendido (t = 0)');
+
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

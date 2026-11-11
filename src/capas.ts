@@ -2427,7 +2427,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     // Un país que cambia de color: el viejo sigue entero hasta que el nuevo ha entrado del todo (geo.ts, relevoDe).
     const relevo = e.tipo === 'pais' && vida[1] != null ? relevoDe(e, p.elementos as Elemento[]) : undefined;
     if (relevo && vida[1] != null && !cortesVida.some((c) => Math.abs(c - (vida[1] as number)) < 0.15)) vida[1] += Math.max(0.0001, relevo.fundido);
+    // Lanzamiento: la lanzadera (torre y mesa con la pila) está en escena desde el primer fotograma, antes del encendido
+    // (crítico del 11-11: a t=0 el reel del PC no tenía torre; regla 7 de CLAUDE.md, sin lanzadera no hay Starship).
+    if (e.tipo === 'ataque' && e.modo === 'lanzamiento') vida[0] = Math.min(vida[0], 0);
     let op = esRelleno ? visibilidadConCortes(t, vida[0], vida[1], e.fundido, cortesVida) : visibilidad(t, vida[0], vida[1], e.fundido);
+    if (e.tipo === 'ataque' && e.modo === 'lanzamiento' && t <= e.desde) op = 1;
     if (opts.seleccion === e.id && op === 0) op = 0.25; // fantasma del elemento seleccionado fuera de su tiempo
     if (op <= 0) continue;
 
