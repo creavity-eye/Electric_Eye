@@ -513,7 +513,8 @@ class Renderizador {
     ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
-      {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat}));
+      {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat,
+        rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined}));
     sincronizar('gpu.componerMapa', lienzo);
     medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,
       proyectar: (ll) => {

@@ -8,6 +8,7 @@ import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe} from './lente-mapa';
+import {pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -176,7 +177,9 @@ export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean
   /** Número de fotograma (t·fps): semilla del grano del acabado hiperreal. Sin él, 0. */
   fotograma?: number;
   /** Latitud del centro de la vista: el sol del etalonaje de cine de los estilos de foto (src/sol-mapa.ts). */
-  lat?: number};
+  lat?: number;
+  /** Rumbo de la cámara (°) y alto del mapa en px CSS: la perspectiva aérea (src/perspectiva-aerea.ts). */
+  rumbo?: number; altoCss?: number};
 
 /** Desenfoque efectivo: el del estilo por la apertura del plano (un cambio de foco sin desenfoque en el estilo usa 0,6). */
 const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
@@ -576,6 +579,7 @@ export const componerMapa = (
   profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
     vista?.foco ?? fraccionCentroOptico(w, h), hiper);
   brumaCiudad(ctx, w, h, o, vista, estilo);
+  pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat));
   if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
   if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat));
   if (e > 0) {
@@ -619,7 +623,7 @@ const MAX_PX_DOF_PREVIA = 1.2e6;
 export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId,
   vista?: VistaOptica) => {
   const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista);
-  const bruma = Boolean(vista && (vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5 && vista.inclinacion > 52);
+  const bruma = Boolean(vista && (((vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5 && vista.inclinacion > 52) || vista.inclinacion >= 20));
   if ((d <= 0 && !bruma) || !fuente.width || !fuente.height) {
     if (dof.width) dof.width = 0; // libera la memoria y no tapa nada
     return;
@@ -635,6 +639,7 @@ export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanva
   ctx.clearRect(0, 0, w, h);
   profundidadDeCampo(ctx, w, h, d, estilo, fuente, 'previa-', vista?.foco ?? fraccionCentroOptico(w, h), esHiperreal(estilo, o));
   brumaCiudad(ctx, w, h, o, vista, estilo);
+  pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat));
 };
 
 /**

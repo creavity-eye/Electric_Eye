@@ -239,7 +239,8 @@ const dof = $<HTMLCanvasElement>('dof');
 let ultimaDof = ''; // óptica con la que se pintó (pintarPrevia pide fotograma si cambia)
 // Óptica del plano en el cabezal (rack_focus: foco y apertura de las tomas; src/camara.ts).
 let opticaPlano: {foco?: number; apertura?: number} = {};
-map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo, {zoom: map.getZoom(), inclinacion: map.getPitch(), ...opticaPlano}));
+map.on('render', () => pintarDesenfoquePrevia(dof, map.getCanvas(), p.opciones, p.estilo, {zoom: map.getZoom(), inclinacion: map.getPitch(), lat: map.getCenter().lat, rumbo: map.getBearing(),
+  altoCss: map.getContainer().clientHeight || undefined, ...opticaPlano}));
 
 let estiloCargando = Promise.resolve();
 // Número de la última recarga pedida: si llegan dos seguidas (dos casillas rápidas, o el estilo «luces», que espera a
