@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "b-hiperreal-donbas",
+      "nombre": "Donbás",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "hiperreal",
+      "fuente": "",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true,
+        "ciudadHoraDorada": true,
+        "solFecha": "2026-11-13",
+        "solLat": 48.1,
+        "acabado": "hiperreal"
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            37.8,
+            48.1
+          ],
+          "zoom": 10.6,
+          "rumbo": 120,
+          "inclinacion": 56,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "main",
+    "commit": "fcfa6f84"
+  },
+  "id": "bm-antes-hiperreal-donbas",
+  "creada": "2026-11-11T11:38:28Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
