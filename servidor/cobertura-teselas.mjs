@@ -262,7 +262,8 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
         if (!c || c === SIN_DATO) continue;
         const col = cols[c];
-        const f = 1 + 0.14 * p * patron(c, gx, gy);
+        // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
+        const f = 1 + 0.14 * p * (z >= 15 ? 2.4 : z >= 13 ? 1.5 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
