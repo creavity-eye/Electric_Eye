@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "proyecto": {
+    "ruta": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json"
+  },
+  "tiempos": [
+    0,
+    4,
+    7,
+    10,
+    20,
+    28,
+    31,
+    32,
+    33,
+    40,
+    62
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "wip/pulido-starship",
+    "commit": "920fac04d1ae5679c54d10ca4c92b2fadb56abb9"
+  },
+  "id": "00-a-pulido-9",
+  "creada": "2026-11-11T20:50:22Z",
+  "autor": "nube"
+}
