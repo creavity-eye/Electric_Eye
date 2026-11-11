@@ -10,6 +10,8 @@
 //  3. Brillo del sol sobre el agua con el sol del mapa (src/sol-mapa.ts) y la cámara real: reflejo ancho y destellos de
 //     ondas pequeñas.
 //  4. Arena mojada: franja oscura y algo fría en tierra junto a la orilla, más ancha y marcada en las playas (OSM sand).
+// Límite conocido: la orilla es la de OSM actual; si la foto (EOX 2016) muestra otra línea de agua (Boca Chica: ~10 px a
+// z13,6 por erosión y cambio de la playa), la espuma sigue a OSM. Pendiente: alinearla con el agua detectada en la foto.
 // Determinista: el mismo fotograma da los mismos píxeles (sin reloj interno ni azar).
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
 
@@ -88,7 +90,8 @@ void main() {
     if (u_foto > 0.5) {
       // Somera: algo más clara y turquesa (fondo de arena bajo poca agua); honda: más oscura y azul, sin cambiar de tono.
       // Solo en costa abierta (fondo de arena); en dársenas y junto a muelles la foto se queda como está, sin halo.
-      vec3 somera = mix(vec3(1.0), vec3(1.08, 1.13, 1.08), expo * smoothstep(0.0, 12.0, d));
+      // Rampa larga y suave con la distancia (sin manchas: la exposición solo modula, ya llega suavizada del servidor).
+      vec3 somera = mix(vec3(1.0), vec3(1.07, 1.11, 1.07), mix(0.5, 1.0, expo) * smoothstep(0.0, 25.0, d) * (1.0 - smoothstep(60.0, 700.0, d)));
       vec3 honda = vec3(0.70, 0.80, 0.92);
       vec3 agua = mix(somera, honda, smoothstep(0.0, 1.0, k));
       // Arena mojada: 0–(10…26) m tierra adentro, más ancha en playa; borde irregular (la resaca no llega igual).
@@ -140,6 +143,11 @@ void main() {
   float lengua = exp(-abs(d - vaiven - 1.0) / 1.6) * smoothstep(0.3, 0.6, fbm(v_q * 2.0, 4.0) + 0.2) * mar;
   float ver = smoothstep(2.0, 5.0, lam / pxm);
   float espuma = mix(media, max(max(cresta, 0.85 * lengua), 0.6 * media), ver);
+  // Estilos gráficos: la rompiente es un filete blanco legible (≥ 2,5 px) aunque la zona de surf mida 1–2 px.
+  if (u_foto < 0.5) {
+    float filete = (1.0 - smoothstep(max(surf * 0.5, 1.2 * pxm), max(surf, 2.5 * pxm), d)) * mar;
+    espuma = max(espuma, filete * (0.55 + 0.25 * jirones));
+  }
   espuma = clamp(espuma * expo, 0.0, 0.9);
   vec3 blanco = vec3(0.95, 0.97, 0.98);
   col = col * (1.0 - espuma) + blanco * espuma;

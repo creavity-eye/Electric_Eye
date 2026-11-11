@@ -68,6 +68,18 @@ ok(costura <= 1, `costura entre teselas vecinas: salto de ${costura} niveles en 
   ok(G(10, 2) > 0.85, `exposición del mar abierto junto a la orilla: ${G(10, 2).toFixed(2)} (≥ 0,85)`);
   ok(G(101 - t, 50) < 0.3, `exposición dentro del canal estrecho: ${G(101 - t, 50).toFixed(2)} (< 0,3: sin rompientes)`);
 }
+// Espigón: dique de 3 px de ancho que entra 60 px en el mar abierto; cara al mar expuesta, cara protegida (dársena
+// de 37×27 px cerrada detrás, solo abierta al sur del lienzo) baja.
+{
+  const m = new Uint8Array(L * L);
+  rellenar(m, [[[0, 0], [L, 0], [L, 120], [0, 120]]], 1, L, L);
+  const tierra = [[[60, 90], [140, 90], [140, 93], [60, 93]], [[60, 93], [63, 93], [63, 120], [60, 120]], [[100, 93], [103, 93], [103, 120], [100, 120]]];
+  const mm = m.slice(); rellenar(mm, tierra, 0, L, L);
+  const g = codificarTesela(mm, new Uint8Array(L * L), 16, 28000, L);
+  const G = (rx, ry) => g[((ry - t) * t + rx - t) * 3 + 1] / 255;
+  ok(G(100, 86) > 0.8, `cara del espigón al mar: exposición ${G(100, 86).toFixed(2)} (≥ 0,8)`);
+  ok(G(80, 100) < 0.6, `cara protegida del espigón: exposición ${G(80, 100).toFixed(2)} (< 0,6)`);
+}
 
 // ── 2. Capa ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const capa = readFileSync('src/costa-viva.ts', 'utf8');

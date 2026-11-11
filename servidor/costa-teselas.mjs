@@ -6,7 +6,9 @@
 //  3. Distancia euclídea exacta (Felzenszwalb–Huttenlocher) al mar y a la tierra → distancia con signo en metros.
 //  4. Se guarda la tesela central 512² en PNG: R = 128 + 127·signo·√(|d|/D) (D = 3 km; + mar, − tierra; resolución fina
 //     junto a la orilla y monótona, así el filtro lineal de la GPU interpola bien), G = 255 si hay costa de mar a < D en
-//     la tesela, B = playa (arena) 0–255. G = exposición al mar abierto (0–255): el máximo de la distancia a tierra en
+//     la tesela, B = playa (arena) 0–255. G = exposición al mar abierto (0–255): «fetch», el recorrido medio sobre agua
+//     sin cruzar tierra en 16 direcciones (hasta EXPOSICION_M), suavizado; la cara protegida de un espigón queda baja
+//     porque la tierra corta las direcciones hacia mar abierto. Antes: el máximo de la distancia a tierra en
 //     un radio de EXPOSICION_M, dividido por ese radio. En una dársena, un canal o un río mapeado como mar no pasa de
 //     unas decenas de metros (sin rompientes: muelles y espigones no tienen olas de playa); en costa abierta llega a 1.
 // Caché: $EE_DATOS_GRANDES/costa (PNG) y costa-pbf (teselas vectoriales). Sin red y sin caché: null → 204.
@@ -21,7 +23,7 @@ export const COSTA_Z = [10, 14];
 /** Distancia (m) a la que la codificación satura. */
 export const COSTA_D = 3000;
 /** Radio (m) de la exposición al mar abierto. */
-export const EXPOSICION_M = 300;
+export const EXPOSICION_M = 600;
 const TILEJSON = 'https://tiles.openfreemap.org/planet';
 // Se rasteriza al doble (512 px por tesela): la orilla sale sin escalones de 10 m a z14 y la tesela se sirve a 512².
 const T = 512, M = 3 * T;
@@ -137,6 +139,69 @@ export const maximoVentana = (g, w, h, r) => {
   return out;
 };
 
+/**
+ * Exposición (0..rpx) de cada píxel: el «fetch» medio sobre agua en 16 direcciones, hasta rpx, calculado a 1/4 de
+ * resolución y suavizado. En tierra, el mayor de sus vecinos de agua (la arena de una costa abierta también lo está).
+ */
+export const exposicion = (mar, lado, rpx) => {
+  const f = 4, n = Math.ceil(lado / f), R = Math.max(2, Math.ceil(rpx / f));
+  const m = new Uint8Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let c = 0;
+    for (let a = 0; a < f; a++) for (let b = 0; b < f; b++) c += mar[Math.min(lado - 1, y * f + a) * lado + Math.min(lado - 1, x * f + b)];
+    // Un solo píxel de tierra basta para cortar (un espigón de 3 px no puede desaparecer al reducir).
+    m[y * n + x] = c === f * f ? 1 : 0;
+  }
+  const e = new Float64Array(n * n);
+  const dirs = Array.from({length: 16}, (_, k) => [Math.cos((k * Math.PI) / 8), Math.sin((k * Math.PI) / 8)]);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!m[y * n + x]) continue;
+    let suma = 0;
+    for (const [dx, dy] of dirs) {
+      let s = 1;
+      for (; s <= R; s++) {
+        const qx = Math.round(x + dx * s), qy = Math.round(y + dy * s);
+        if (qx < 0 || qy < 0 || qx >= n || qy >= n) { s = R + 1; break; }   // fuera del lienzo: se supone abierto
+        if (!m[qy * n + qx]) break;
+      }
+      suma += Math.min(s - 1, R);
+    }
+    // Media de las 16 direcciones; una costa recta abierta ve ~la mitad de ellas libres (media ≥ 0,45) → 1; por debajo de 0,15 → 0. Un canal (2 de 16) o la cara
+    // protegida de un espigón (la tierra corta el abanico hacia mar abierto) se quedan bajos.
+    e[y * n + x] = Math.min(1, Math.max(0, (suma / (16 * R) - 0.15) / 0.3));
+  }
+  // Suavizado 5×5 solo entre celdas de agua (no cruza un espigón); luego la tierra toma el mayor de sus vecinos de agua.
+  const s2 = new Float64Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!m[y * n + x]) continue;
+    let a = 0, c = 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+      const qx = x + i, qy = y + j;
+      if (qx < 0 || qy < 0 || qx >= n || qy >= n || !m[qy * n + qx]) continue;
+      a += e[qy * n + qx]; c++;
+    }
+    s2[y * n + x] = a / c;
+  }
+  const t2 = maximoVentana(s2, n, n, 1);
+  for (let i = 0; i < n * n; i++) if (!m[i]) s2[i] = t2[i];
+  // Vuelta a resolución completa (bilineal), en unidades de rpx.
+  const out = new Float64Array(lado * lado);
+  for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) {
+    const gx = Math.min(n - 1.001, Math.max(0, (x + 0.5) / f - 0.5)), gy = Math.min(n - 1.001, Math.max(0, (y + 0.5) / f - 0.5));
+    const x0 = Math.floor(gx), y0 = Math.floor(gy), u = gx - x0, v = gy - y0;
+    // Bilineal solo entre celdas de la misma clase que el píxel (el agua tras un espigón no hereda la cara al mar).
+    const clase = mar[y * lado + x];
+    let a = 0, w = 0;
+    for (const [i, j, p] of [[x0, y0, (1 - u) * (1 - v)], [x0 + 1, y0, u * (1 - v)], [x0, y0 + 1, (1 - u) * v], [x0 + 1, y0 + 1, u * v]]) {
+      const k = Math.min(n - 1, j) * n + Math.min(n - 1, i);
+      const q = (m[k] === clase || (!clase && !m[k]) ? 1 : 1e-3) * p;
+      a += s2[k] * q; w += q;
+    }
+    out[y * lado + x] = rpx * (w > 0 ? a / w : 0);
+  }
+  return out;
+};
+
 /** Rasteriza mar y playa de las 3×3 teselas: {mar, playa, hayMar} o null si falta alguna. */
 const rasterizar = async (z, x, y) => {
   const mar = new Uint8Array(M * M), playa = new Uint8Array(M * M);
@@ -175,7 +240,7 @@ export const codificarTesela = (mar, playa, z, y, lado = M) => {
   let cerca = false;
   // Exposición: el máximo de la distancia a tierra (solo mar) en un radio de EXPOSICION_M.
   const rpx = Math.max(1, Math.round(EXPOSICION_M / mpx));
-  const abierto = maximoVentana(aTierra.map((v, i) => (mar[i] ? Math.min(v, rpx) : 0)), lado, lado, rpx);
+  const abierto = exposicion(mar, lado, rpx);
   for (let py = 0; py < t; py++) for (let px = 0; px < t; px++) {
     const i = (py + t) * lado + px + t, o = (py * t + px) * 3;
     // + en el mar (distancia a la tierra), − en tierra (distancia al mar); medio píxel: la orilla cae entre los dos.
@@ -203,7 +268,7 @@ export const codificarTesela = (mar, playa, z, y, lado = M) => {
 /** PNG de la tesela de costa z/x/y o null (sin red ni caché, o fuera de rango). */
 export const teselaCosta = async (z, x, y) => {
   if (!(z >= COSTA_Z[0] && z <= COSTA_Z[1] && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
-  const f = join(rutaDatosGrandes('costa'), 'costa', 'v3', String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('costa'), 'costa', 'v4', String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (!pendientes.has(k)) {
