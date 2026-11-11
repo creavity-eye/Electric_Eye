@@ -41,7 +41,7 @@ export const TIPOS: Record<string, Tipo> = {
   blindado: {panel: [1.6, 1.0], junta: 0.012, prof: 0.006, remache: [0.2, 0.014], sucio: 0.22, rug: 0.2, chorreo: 0.16, tinte: POLVO},
   defensa: {panel: [1.5, 1.0], junta: 0.01, prof: 0.005, remache: [0.18, 0.012], sucio: 0.18, rug: 0.18, chorreo: 0.12, tinte: POLVO},
   lanzador: {panel: [1.5, 1.0], junta: 0.01, prof: 0.005, remache: [0.18, 0.012], sucio: 0.18, rug: 0.18, chorreo: 0.12, tinte: POLVO},
-  buque: {panel: [2.8, 1.5], junta: 0.012, prof: 0.004, remache: [0, 0], sucio: 0.12, rug: 0.16, chorreo: 0.3, tinte: OXIDO},
+  buque: {panel: [2.8, 1.5], junta: 0.018, prof: 0.006, remache: [0, 0], sucio: 0.18, rug: 0.18, chorreo: 0.45, tinte: OXIDO},
   submarino: {panel: [1.0, 0.5], junta: 0.012, prof: 0.006, remache: [0, 0], sucio: 0.08, rug: 0.1, chorreo: 0.08, tinte: OXIDO},
 };
 
