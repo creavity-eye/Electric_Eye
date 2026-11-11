@@ -1,0 +1,7 @@
+[14:28:15] == petición 00-global-despues-9-marsella-atlas ==
+[14:28:16] árbol 0 en 0e621effa9
+[14:28:16] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-9-marsella-atlas\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-9-marsella-atlas\navegador-1 --ancho 1920
+[14:29:16]   │ navegador: chrome
+[14:29:16]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[14:29:16]   │ 4 fotogramas en 57.3 s
+[14:29:18] navegador: 4 fotogramas, 15.15 s/fotograma, VRAM pico 0 MB
