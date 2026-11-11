@@ -594,7 +594,7 @@ export const RAMPA_MAR_HIPERREAL: [number, string][] = [
 // que cortan la foto: en Dubái a z 12 una cuña azul tapaba la orilla y medio Deira (cazador de errores, 09-11). Ahí la
 // foto de EOX ya dibuja el agua real: velo, color y relieve del fondo se funden a 0 entre z 10 y 11,5.
 const VELO_MAR_ZOOM = ['interpolate', ['linear'], ['zoom'], 10, 1, 11.5, 0] as unknown as ExpressionSpecification;
-export const capasMarHiperreal = (): LayerSpecification[] => [
+export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecification[] => [
   // Velo liso de antes: apagado (la costa la da la foto; sin batimetría, el servidor la baja de AWS). Se deja la capa
   // porque otras piezas se ordenan respecto a ella.
   {id: 'mar-encima', type: 'fill', source: 'ne-oceano', layout: {visibility: 'none'}, paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': VELO_MAR_ZOOM}},
@@ -609,7 +609,7 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
     'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
     'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
     'hillshade-accent-color': 'rgba(0,6,20,0.2)',
-    'hillshade-illumination-direction': SOL.acimut,
+    'hillshade-illumination-direction': Math.round(acimutSol), // el mismo sol real que el reflejo del agua viva
     'hillshade-illumination-anchor': 'map',
   }} as LayerSpecification,
   // Islotes de Natural Earth (< 60 km², scripts: public/data/islotes-hiperreal.geojson): el velo del mar los deja como
@@ -654,7 +654,7 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
       'hillshade-illumination-anchor': 'map',
     } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
     // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.
-    ...capasMarHiperreal(),
+    ...capasMarHiperreal(sol.azimut),
   ];
 };
 
