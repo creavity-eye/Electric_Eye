@@ -3,6 +3,7 @@
 // partículas, que sea determinista (mismo t → mismos búferes) y que respete el presupuesto (partículas vivas y área
 // estimada de relleno por fotograma ≤ ~3 s de GPU en SwiftShader). Sin navegador: se empaqueta con esbuild y se simula
 // el lienzo 2D. Uso: node scripts/prueba-particulas.mjs
+import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 
@@ -17,9 +18,11 @@ try {
   const entrada = join(dir, 'entrada.ts');
   writeFileSync(entrada, `
     import * as THREE from 'three';
-    import {impacto, intercepcion, lanzamientoStarship, N_HUMO_IMPACTO} from '${raiz}src/efectos-ataque.ts';
+    import {impacto, intercepcion, lanzamientoStarship, N_HUMO_IMPACTO, vueloMisil, trayectoriaBalistica, RUIDO_GLSL} from '${raiz}src/efectos-ataque.ts';
+    import {despegueCohete, aterrizajePropulsor, DESPEGUE, alturaDespegue, alturaAterrizaje, ATERRIZAJE, efectosVehiculoMision} from '${raiz}src/efectos-lanzamiento.ts';
     import {impactoUrbano} from '${raiz}src/efectos-combate.ts';
-    export {THREE, impacto, intercepcion, lanzamientoStarship, impactoUrbano, N_HUMO_IMPACTO};`);
+    export {THREE, impacto, intercepcion, lanzamientoStarship, impactoUrbano, N_HUMO_IMPACTO, vueloMisil, trayectoriaBalistica, RUIDO_GLSL,
+      despegueCohete, aterrizajePropulsor, DESPEGUE, alturaDespegue, alturaAterrizaje, ATERRIZAJE, efectosVehiculoMision};`);
   const salida = join(dir, 'paquete.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
     mainFields: ['module', 'main'], loader: {'.glsl': 'text', '.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.css': 'empty'}});
@@ -56,6 +59,11 @@ try {
     ['intercepcion', () => m.intercepcion(V(0, 0, 3000), 0, 200), [0.2, 1.5, 5]],
     ['impacto urbano', () => m.impactoUrbano(golpe, V()), [0.3, 6, 25]],
     ['despegue', () => m.lanzamientoStarship({en: V(), escala: 1, inicio: 0}), [3, 8]],
+    ['Falcon 9', () => m.despegueCohete({en: V(), escala: 1, inicio: 0, vehiculo: 'falcon-9'}), [2, 6, 12]],
+    ['Falcon Heavy', () => m.despegueCohete({en: V(), escala: 1, inicio: 0, vehiculo: 'falcon-heavy'}), [8]],
+    ['Vulcan', () => m.despegueCohete({en: V(), escala: 1, inicio: 0, vehiculo: 'vulcan'}), [9]],
+    ['aterrizaje en zona', () => m.aterrizajePropulsor({en: V(), escala: 1, inicio: 0, sitio: 'zona'}), [24, 27]],
+    ['aterrizaje en barcaza', () => m.aterrizajePropulsor({en: V(), escala: 1, inicio: 0, sitio: 'barcaza'}), [25]],
   ];
   for (const [nombre, crear, ts] of casos) {
     let e1, e2;
@@ -73,6 +81,30 @@ try {
     e1.liberar(); e2.liberar();
   }
   ok(m.N_HUMO_IMPACTO <= 120, 'humo del impacto por encima del presupuesto');
+  // Humo sin «bolas»: el sombreador de las bocanadas y de las estelas lleva ruido 3D (fBm) y autosombreado.
+  const imp = m.impacto(V(), 0, 400);
+  const shaders = [];
+  imp.grupo.traverse((o) => { if (o.material?.fragmentShader) shaders.push(o.material.fragmentShader); });
+  ok(shaders.some((f) => f.includes('eeDens') && f.includes('sombra')), 'humo del impacto sin ruido volumétrico ni autosombreado');
+  const mis = m.vueloMisil({trayectoria: m.trayectoriaBalistica(V(), V(9000, 0, 0), 4000), inicio: 0, duracion: 10, papel: 'ataque', escala: 200});
+  const fs = [];
+  mis.grupo.traverse((o) => { if (o.material?.vertexShader) fs.push(o.material.vertexShader + o.material.fragmentShader); });
+  ok(fs.some((f) => f.includes('eeFbm') && f.includes('hincha')), 'estela del misil sin turbulencia (ruido 3D)');
+  // Tiempos reales: Falcon 9 a ~4,05 m/s² despega con T−3 s y supera la torre de 80 m hacia T+6–7 s; aterrizaje: 2 km en 26 s.
+  ok(Math.abs(m.DESPEGUE['falcon-9'].a0 - 4.05) < 0.05 && m.DESPEGUE['falcon-9'].ignicion === 3, 'Falcon 9: aceleración o encendido no reales');
+  const h7 = m.alturaDespegue(m.DESPEGUE['falcon-9'], 7);
+  ok(h7 > 80 && h7 < 140, `Falcon 9 a T+7 s a ${h7.toFixed(0)} m (esperado 80–140)`);
+  // Misión del mapa con otro cohete: su suelo de despegue y, en Falcon, el aterrizaje (dos en Falcon Heavy), conectados.
+  const base = {en: V(), escala: 1, inicio: 0, despegueEn: 2.2, regresoEn: 31, rumbo: 90};
+  const f9 = m.efectosVehiculoMision({...base, vehiculo: 'falcon-9'});
+  ok(f9.length === 2, `Falcon 9 en la misión: ${f9.length} efectos (esperado despegue + aterrizaje)`);
+  ok(m.efectosVehiculoMision({...base, vehiculo: 'falcon-heavy'}).length === 3, 'Falcon Heavy: faltan los dos aterrizajes laterales');
+  ok(m.efectosVehiculoMision({...base, vehiculo: 'vulcan'}).length === 1, 'Vulcan no es recuperable: solo el despegue');
+  f9[0].actualizar(2.5);
+  ok(medir(f9[0].grupo).vivas > 10, 'Falcon 9 en la misión: sin nube de despegue al soltar');
+  const capa = readFileSync(join(raiz, 'src/capa-ataques.ts'), 'utf8');
+  ok(/efectosVehiculoMision\(/.test(capa) && /sinNubeSuelo: true/.test(capa), 'capa-ataques no conecta el despegue/aterrizaje propio del vehículo');
+  ok(m.alturaAterrizaje(0) === m.ATERRIZAJE.altura && m.alturaAterrizaje(m.ATERRIZAJE.duracion) === 0, 'aterrizaje: no llega a 0 en el contacto');
 } finally {
   rmSync(dir, {recursive: true, force: true});
 }

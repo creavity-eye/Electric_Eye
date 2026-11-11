@@ -7,6 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
+import {anotarTexto, type Caja, reservarZona} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -210,13 +211,76 @@ const naveX = () => {
   return n;
 };
 
+/**
+ * Textura PBR procedural de ala solar (crítico del 11-11: paneles azules planos sin textura). Referencia: alas de la ISS
+ * (NASA, iss056e…): 82 módulos de células de silicio en mosaico, bandas de 2 × n células separadas por marcos claros,
+ * conductores plateados finos y reflejo con variación por célula. Devuelve color y rugosidad (metales: marcos y conductores).
+ */
+const texturasPanel = (() => {
+  let hecho: {map: THREE.CanvasTexture; rough: THREE.CanvasTexture} | null = null;
+  return () => {
+    if (hecho || typeof document === 'undefined') return hecho;
+    const N = 512, col = document.createElement('canvas'), rug = document.createElement('canvas');
+    col.width = col.height = rug.width = rug.height = N;
+    const c = col.getContext('2d')!, r = rug.getContext('2d')!;
+    c.fillStyle = '#C9B37A'; c.fillRect(0, 0, N, N); // marco (manta dorada de Kapton)
+    r.fillStyle = '#5A5A5A'; r.fillRect(0, 0, N, N);
+    const cx = 16, cy = 32, m = 3; // células por lado y separación en px
+    const w = (N - m * (cx + 1)) / cx, h = (N - m * (cy + 1)) / cy;
+    let sem = 7;
+    const azar = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+    for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
+      const x = m + i * (w + m), y = m + j * (h + m) + (j % 8 === 7 ? 1 : 0);
+      const v = 0.85 + 0.3 * azar();
+      c.fillStyle = `rgb(${Math.round(20 * v)},${Math.round(34 * v)},${Math.round(78 * v)})`;
+      c.fillRect(x, y, w, h);
+      c.fillStyle = 'rgba(200,205,215,0.55)'; // conductores (busbars)
+      c.fillRect(x + w * 0.32, y, 1, h);
+      c.fillRect(x + w * 0.68, y, 1, h);
+      const gr = Math.round(40 + 40 * azar());
+      r.fillStyle = `rgb(${gr},${gr},${gr})`;
+      r.fillRect(x, y, w, h);
+    }
+    const map = new THREE.CanvasTexture(col);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    const rough = new THREE.CanvasTexture(rug);
+    hecho = {map, rough};
+    return hecho;
+  };
+})();
+/** Manta térmica (MLI) acolchada: cuadrícula de costuras y arrugas suaves. */
+const texturaManta = () => {
+  if (typeof document === 'undefined') return null;
+  const N = 256, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#D8CBA4'; c.fillRect(0, 0, N, N);
+  let sem = 11;
+  const azar = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 220; k++) {
+    c.fillStyle = `rgba(${azar() > 0.5 ? '255,250,235' : '120,105,70'},${0.05 + 0.08 * azar()})`;
+    c.beginPath(); c.ellipse(azar() * N, azar() * N, 6 + 30 * azar(), 2 + 6 * azar(), azar() * Math.PI, 0, Math.PI * 2); c.fill();
+  }
+  c.strokeStyle = 'rgba(90,80,55,0.35)'; c.lineWidth = 1.5;
+  for (let i = 0; i <= N; i += 32) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, N); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(N, i); c.stroke(); }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 2);
+  return t;
+};
+
 /** Estación genérica (concepto): nodo con puerto, tres módulos presurizados, viga y cuatro alas solares; puerto en x = 0. */
 const estacionGenerica = () => {
   const g = new THREE.Group();
   const blanco = new THREE.MeshStandardMaterial({color: '#E6E4DE', roughness: 0.55, metalness: 0.15});
-  const manta = new THREE.MeshStandardMaterial({color: '#CDBB8E', roughness: 0.8, metalness: 0.1});
+  const tm = texturaManta();
+  const manta = new THREE.MeshStandardMaterial({color: tm ? '#FFFFFF' : '#CDBB8E', map: tm, roughness: 0.8, metalness: 0.1});
   const viga = new THREE.MeshStandardMaterial({color: '#9EA2A6', roughness: 0.5, metalness: 0.6});
-  const panel = new THREE.MeshStandardMaterial({color: '#1C2D52', roughness: 0.35, metalness: 0.55, emissive: '#050A18'});
+  const tp = texturasPanel();
+  const panel = new THREE.MeshStandardMaterial({color: tp ? '#FFFFFF' : '#1C2D52', map: tp?.map ?? null, roughnessMap: tp?.rough ?? null,
+    roughness: 0.55, metalness: 0.35, emissive: '#02040A'});
   const radiador = new THREE.MeshStandardMaterial({color: '#F2F2F0', roughness: 0.4, metalness: 0.05});
   const cil = (r: number, l: number, x0: number, m: THREE.Material) => {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 32), m);
@@ -675,6 +739,18 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 8 * s;
   lineas.forEach((l, i) => ctx.fillText(l, mx, top + (138 + i * 38) * s));
+  // Zonas seguras (src/reel.ts): el bloque de fase y sus datos se reservan; los títulos del proyecto se apartan.
+  {
+    const anchoL = Math.max(0, ...lineas.map((l) => ctx.measureText(l).width));
+    ctx.font = `700 ${34 * s}px ${FUENTE_LETRA}`;
+    const anchoT = ctx.measureText(titulo).width;
+    ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
+    const anchoN = ctx.measureText(q.en ? tf.notaEn : tf.notaEs).width;
+    ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
+    const caja: Caja = [mx, top, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL), top + (138 + Math.max(0, lineas.length - 1) * 38 + 10) * s];
+    reservarZona('hud-espacio', caja, 2);
+    anotarTexto({tipo: 'cartela', texto: [titulo, ...lineas].join(' · '), caja, px: 28}, w);
+  }
   ctx.shadowBlur = 0;
   // Marca de concepto (siempre).
   if (q.concepto) {
@@ -692,6 +768,9 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     ctx.stroke();
     ctx.fillStyle = '#FFB547';
     ctx.fillText(marca, bx + 14 * s, by + 27 * s);
+    const cajaM: Caja = [bx, by, bx + tw + 28 * s, by + 40 * s];
+    reservarZona('hud-concepto', cajaM, 2);
+    anotarTexto({tipo: 'cartela', texto: marca, caja: cajaM, px: 21}, w);
   }
   // Marcador del objetivo lejano (no se agranda: se señala).
   if (q.objetivoPantalla) {

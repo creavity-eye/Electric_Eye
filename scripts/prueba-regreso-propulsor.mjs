@@ -96,6 +96,9 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
   const m = src.match(/TIEMPOS_MISION: Record<FaseMision, number> = \{\s*([^}]*)\}/);
   const editor = Object.fromEntries(m[1].split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([k, v]) => [k, Number(v)]));
   const srv = planMision().en;
+  const margen = Number(src.match(/MARGEN_CAPTURA = ([\d.]+)/)[1]);
+  // La órbita se retrasa hasta ver la captura entera (MARGEN_CAPTURA), igual en los dos lados.
+  if ('orbita' in editor && 'regreso' in editor) editor.orbita = Math.max(editor.orbita, editor.regreso + margen);
   for (const [k, v] of Object.entries(editor)) if (Math.abs(srv[k] - v) > 1e-9) mal(`planMision: ${k} ${srv[k]} en el servidor y ${v} en el editor`);
 }
 // La subida al espacio del editor dura lo mismo que la que reserva el servidor.

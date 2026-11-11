@@ -168,17 +168,43 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
   if (planos.length === 0) return null;
   let i = 0;
   while (i + 1 < planos.length && t >= planos[i + 1][0].t) i++;
-  const v = {...limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx)), ...opticaEnPlano(planos[i], t)};
+  const k0 = planos[i][0];
+  // Plano rasante (Keyframe.rasante, por plano): hasta 80° con el cielo y la bruma del estilo en el horizonte. Solo
+  // se respeta a ras de suelo (punto seguido < 1,5 km) y en estilos con cielo (src/estilos.ts: Hiperreal); fuera, el
+  // tope de siempre (sin cielo asomaba el borde del mapa).
+  const rasante = Boolean(k0.rasante);
+  const v = {...limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx), rasante ? INCLINACION_RASANTE : INCLINACION_MAXIMA), ...opticaEnPlano(planos[i], t)};
   // Cámara de seguimiento: el plano entero mira al vehículo (centro y elevación), con el zoom, el rumbo y la
   // inclinación de sus tomas. Sin elementos (estimaciones de zoom) o sin el vehículo, se queda en las tomas.
-  const k0 = planos[i][0];
+  if (k0.pulso) {
+    const d = pulsoCamara(k0.pulso, Math.max(0, t - k0.t));
+    v.rumbo += d.rumbo; v.inclinacion = Math.max(0, v.inclinacion + d.inclinacion); v.zoom += d.zoom;
+  }
   if (k0.seguir && elementos && resolutor) {
     const s = resolutor(k0.seguir, k0.elemento, elementos, t);
     // Inclinación tope del seguimiento: la cámara mira a un punto en el aire y a más inclinación asomaba el borde del
     // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
-    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, INCLINACION_SEGUIR)};
+    // Junto al suelo (< 3 km) no asoma el horizonte: se permite el plano de lado del despegue (hasta 64°), donde la pila
+    // sale por encima de su nube (crítico 11-11: a 48° el humo tapaba cohete y torre).
+    const tope = s && rasante && s.elevacion < 1500 ? INCLINACION_RASANTE : s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
+    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, tope)};
   }
   return v;
+};
+
+/**
+ * Pulso de cámara (Keyframe.pulso): suma de senos de frecuencias inconmensurables (no se repite a la vista), determinista
+ * en el tiempo del vídeo. Amplitudes medidas a ojo en planos de dron y de hombro de documental: el dron deriva ≤ 0,15° a
+ * menos de 0,6 Hz (gimbal con viento) y el hombro tiembla ≤ 0,3° hasta 2,3 Hz. El zoom respira < 0,5 % (paso del operador).
+ * Entra en 0,8 s para no dar un tirón en el corte.
+ */
+export const pulsoCamara = (tipo: 'mano' | 'dron', t: number) => {
+  const s = (f: number, fase: number) => Math.sin(2 * Math.PI * f * t + fase);
+  const entra = Math.min(1, Math.max(0, t / 0.8));
+  if (tipo === 'dron') return {rumbo: entra * (0.09 * s(0.17, 0.4) + 0.05 * s(0.41, 2.1)), inclinacion: entra * (0.07 * s(0.23, 1.3) + 0.03 * s(0.57, 0.2)),
+    zoom: entra * 0.003 * s(0.13, 0.9)};
+  return {rumbo: entra * (0.16 * s(0.61, 0.3) + 0.07 * s(1.37, 1.9) + 0.03 * s(2.29, 4.1)),
+    inclinacion: entra * (0.12 * s(0.83, 2.2) + 0.05 * s(1.71, 0.7) + 0.02 * s(2.03, 3.3)), zoom: entra * 0.004 * s(0.47, 1.1)};
 };
 
 /**
@@ -201,10 +227,14 @@ const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertu
 
 /** Inclinación máxima de la cámara de seguimiento (medida en las hojas de Necoclí: a 56° asomaba el borde del mapa). */
 export const INCLINACION_SEGUIR = 48;
+/** Tope del seguimiento con el vehículo cerca del suelo (despegue, < 3 km). */
+export const INCLINACION_SEGUIR_SUELO = 64;
 
 /** La inclinación nunca deja ver el horizonte. */
-export const limitarInclinacion = (v: Vista): Vista =>
-  v.inclinacion > INCLINACION_MAXIMA ? {...v, inclinacion: INCLINACION_MAXIMA} : v;
+export const limitarInclinacion = (v: Vista, tope = INCLINACION_MAXIMA): Vista =>
+  v.inclinacion > tope ? {...v, inclinacion: tope} : v;
+/** Tope de un plano rasante a ras de suelo (cielo y horizonte en cuadro; el mapa usa maxPitch 80). */
+export const INCLINACION_RASANTE = 80;
 
 const vistaEnPlano = (kfs: Keyframe[], t: number, anchoPx: number): Vista => {
   const a0 = kfs[0];

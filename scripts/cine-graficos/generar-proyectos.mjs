@@ -18,7 +18,7 @@ const tr = (es, en, campo = 'texto') => ({[campo]: es, traducciones: {es: {[camp
 const paso = (id, desde, hasta, es, en, etapa = 'paso') => ({id, tipo: 'titulo', nombre: `Paso: ${es}`, ...tr(es, en), subtitulo: '',
   posicion: 'arriba', lectura: 'paso', etapa, desde, hasta, fundido: 0.35, oculto: false});
 const guia = (id, desde, hasta, en, es, enTxt, extra = {}) => ({id, tipo: 'texto', nombre: `Guía: ${es}`, en, ...tr(es, enTxt),
-  guia: 'codo', tamano: 26, color: '#FFFFFF', mayusculas: true, cursiva: true, espaciado: 0.04, desde, hasta, fundido: 0.3,
+  guia: 'codo', tamano: 26, color: '#FFFFFF', mayusculas: true, cursiva: false, espaciado: 0.04, desde, hasta, fundido: 0.3,
   oculto: false, lectura: 'rotulo', ...extra});
 const cifra = (id, desde, hasta, valor, unidad, es, en, fuente, posicion = 'derecha') => ({id, tipo: 'cifra', nombre: `Cifra: ${es}`,
   valor, unidad, prefijo: '', sufijo: '', ...tr(es, en, 'etiqueta'), decimales: 0, posicion, crece: 1.2, color: '#E0A526',
@@ -54,7 +54,7 @@ for (const f of ['16x9', '9x16']) {
 }
 
 // ── Receta «Carga de Necoclí a la ISS» ───────────────────────────────────────────────────────────────────────────────
-const ORIGEN = [-76.79, 8.445];
+const ORIGEN = [-76.787, 8.445]; // ~330 m tierra adentro: la losa (150 m + talud) no pisa el golfo (crítico 11-11)
 for (const f of ['16x9', '9x16']) {
   const vertical = f === '9x16';
   const ctx = {p: {camara: [], estilo: 'atlas', opciones: {idioma: 'es'}}, avisos: [], creditos: [], notas: []};
@@ -64,8 +64,12 @@ for (const f of ['16x9', '9x16']) {
   const dz = vertical ? -0.4 : 0;
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
-    toma(0, {zoom: 12.3 + dz, seguir: 'starship', plano: 'seguir_vehiculo'}), toma(4.99, {zoom: 12.35 + dz, seguir: 'starship'}),
-    toma(5, {zoom: 10.6 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 55}), toma(9.49, {zoom: 10.4 + dz, seguir: 'starship', rumbo: 8, inclinacion: 55}),
+    // Despegue de lado (62°): la pila sale por encima de su nube; antes (45°) el humo tapaba cohete y torre (crítico 11-11, t=4).
+    // Apertura rasante (78°, Keyframe.rasante: cielo y horizonte del estilo) mirando al sur: pila y torre delante, el pueblo de Necoclí y la costa del golfo detrás, sol de hora
+    // dorada desde el oeste (crítico 11-11, t=0: cámara alta y cuadro todo bosque).
+    toma(0, {zoom: 16.5 + dz, seguir: 'starship', plano: 'seguir_vehiculo', rumbo: 175, inclinacion: 78, rasante: true}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', rumbo: 168, inclinacion: 76}),
+    // Sigue cerca hasta ~2 km de altura (a escala real, a z10,6 el cohete era un punto: crítico 11-11, t=7).
+    toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 58}), toma(9.49, {zoom: 13.6 + dz, seguir: 'starship', rumbo: 8, inclinacion: 56}),
     toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
     toma(13.5, {zoom: 8.2 + dz, seguir: 'starship', corte: true, rumbo: 14, inclinacion: 50}), toma(17.49, {zoom: 8 + dz, seguir: 'starship', rumbo: 11, inclinacion: 50}),
     toma(17.5, {zoom: 8.6 + dz, seguir: 'propulsor', corte: true, rumbo: -12, inclinacion: 50}), toma(25.99, {zoom: 8.9 + dz, seguir: 'propulsor', rumbo: -15, inclinacion: 50}),
@@ -76,7 +80,7 @@ for (const f of ['16x9', '9x16']) {
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
-      ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0, idioma: 'es'},
+      ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.05, etalonaje: 0, idioma: 'es'},
     fuente: 'Perfil típico: SpaceX (vuelos de prueba de Starship), NASA (encuentro y acoplamiento con la ISS; HLS) e IDSS · sitio hipotético',
     esquema: 2, camara,
     elementos: [lanz, {id: 'cg-titulo', tipo: 'titulo', nombre: 'Título', texto: 'De Necoclí a la ISS', subtitulo: 'Starship · concepto',
@@ -86,12 +90,14 @@ for (const f of ['16x9', '9x16']) {
   const p = structuredClone(base);
   p.elementos.push(
     paso('cg-paso-1', 5.1, 8.9, 'Despegue', 'Liftoff'),
-    guia('cg-guia-plataforma', 5.4, 9.3, ORIGEN, 'Plataforma hipotética', 'Hypothetical pad', {ancla: 'cg-mision', radioObjeto: 60}),
+    // Sin guía «Plataforma hipotética»: anclada a la misión apuntaba al penacho, no a la mesa (crítico 11-11, t=7); el
+    // carácter hipotético ya va en la línea de fuente.
     // Altura de Starship (Super Heavy + nave): 121,3 m (SpaceX, «Starship», 2025).
     cifra('cg-cifra-altura', 9.6, 13.4, 121, 'm', 'Altura de Starship', 'Starship height', 'SpaceX', vertical ? 'centro' : 'derecha'),
     paso('cg-paso-2', 13.6, 17.4, 'Separación en caliente', 'Hot staging'),
     paso('cg-paso-3', 17.6, 21.5, 'Regreso del propulsor', 'Booster return'),
-    guia('cg-guia-torre', 30.3, 32.9, ORIGEN, 'Captura en la torre', 'Tower catch', {ancla: 'cg-mision', radioObjeto: 90}),
+    // Sin guía «Captura en la torre»: la placa del propulsor («SUPER HEAVY · CAPTURADO») y el hito ya la nombran pegados al
+    // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
     paso('cg-paso-4', 34.2, 37.8, 'Órbita', 'Orbit'),
     // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
     // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9; en 9:16, otro título de paso.

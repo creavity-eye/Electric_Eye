@@ -83,6 +83,44 @@ export const anotarTexto = (c: CajaTexto, w: number, lista = textosFotograma) =>
   lista.push({...c, caja: c.caja.map((v) => +(v * k).toFixed(1)) as CajaTexto['caja']});
 };
 
+/**
+ * Zonas seguras (crítico del 11-11, «Starship desde Necoclí», 1:02: el titular «EL PROPULSOR VUELVE SOLO…» tapaba el bloque
+ * «6/6 · ACOPLADOS» de la vista espacial y la marca «CONCEPTO»). Cada capa de texto RESERVA su caja (px del lienzo) en el
+ * fotograma antes de pintar; la siguiente pide sitio con colocarEnZonaSegura: si pisa una reserva se desplaza en vertical
+ * (primero hacia abajo, luego hacia arriba) dentro del área segura; si no cabe, no se pinta (la de más prioridad manda).
+ * Se vacía al empezar cada fotograma (overlay.ts, pintarOverlay). Prueba: scripts/prueba-zonas-seguras.mjs.
+ */
+export type Caja = [number, number, number, number];
+export type Reserva = {capa: string; caja: Caja; prioridad: number};
+export const zonasFotograma: Reserva[] = [];
+export const solapan = (a: Caja, b: Caja, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
+export const reservarZona = (capa: string, caja: Caja, prioridad = 1) => { zonasFotograma.push({capa, caja: [...caja] as Caja, prioridad}); };
+/** Área segura de un cuadro (px): 16:9 con 3 % a los lados y 4 % arriba/abajo; 9:16 deja la interfaz de la app (14 % / 22 %). */
+export const areaSegura = (w: number, h: number): Caja => (h > w ? [w * 0.05, h * 0.14, w * 0.95, h * 0.78] : [w * 0.03, h * 0.04, w * 0.97, h * 0.96]);
+/**
+ * Busca sitio para `caja` sin pisar las reservas de otras capas (con `margen` px de aire). Devuelve la caja final (ya
+ * reservada) o null si no cabe en el área segura: entonces la capa no se pinta.
+ */
+export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number, {prioridad = 1, margen = 8} = {}): Caja | null => {
+  const [, y0, , y1] = areaSegura(w, h);
+  const otras = zonasFotograma.filter((z) => z.capa !== capa);
+  const libre = (c: Caja) => !otras.some((z) => solapan(c, z.caja, margen));
+  const mover = (dy: number): Caja => [caja[0], caja[1] + dy, caja[2], caja[3] + dy];
+  let mejor: Caja | null = libre(caja) ? caja : null;
+  if (!mejor) {
+    // Candidatos: justo debajo o justo encima de cada reserva que choca, el más cercano al sitio pedido.
+    const cand: number[] = [];
+    for (const z of otras) { cand.push(z.caja[3] + margen - caja[1], z.caja[1] - margen - caja[3]); }
+    cand.sort((a, b) => Math.abs(a) - Math.abs(b));
+    for (const dy of cand) {
+      const c = mover(dy);
+      if (c[1] >= y0 - 1 && c[3] <= y1 + 1 && libre(c)) { mejor = c; break; }
+    }
+  }
+  if (mejor) reservarZona(capa, mejor, prioridad);
+  return mejor;
+};
+
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 /** Segundos que una entrada de la leyenda tarda en leerse (servidor/lectura.mjs, tipo «leyenda»: 0,5 s + palabras / 3,5, mínimo 2 s). */

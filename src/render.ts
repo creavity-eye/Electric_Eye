@@ -103,8 +103,8 @@ window.eeFoto = async (p, anchoCss, t) => {
 /** Como eeFotos, con las cajas de texto y los rótulos con guía en codo de cada fotograma (scripts/prueba-cine-graficos.mjs). */
 (window as unknown as {eeFotosCine?: unknown}).eeFotosCine = (p: Proyecto, anchoCss: number, tiempos: number[], conImagen = true) =>
   capturarVarios(p, tiempos, anchoCss, conImagen, () => {
-    const g = globalThis as unknown as {eeTextosReel?: () => unknown; eeGuias?: () => unknown};
-    return {textos: g.eeTextosReel?.() ?? [], guias: g.eeGuias?.() ?? []};
+    const g = globalThis as unknown as {eeTextosReel?: () => unknown; eeGuias?: () => unknown; eeEstadoMision?: object};
+    return {textos: g.eeTextosReel?.() ?? [], guias: g.eeGuias?.() ?? [], mision: g.eeEstadoMision ? {...g.eeEstadoMision} : null};
   });
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */

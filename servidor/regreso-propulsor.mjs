@@ -18,6 +18,8 @@ export const PRELUDIO_ESPACIO = 3;
  * Fases de la misión de Starship (las mismas que src/mision-starship.ts, TIEMPOS_MISION): segundo de vídeo de cada
  * una desde «desde». Se aceptan nombres sueltos o {fase, en}; una fase con «en» arrastra a las siguientes.
  */
+/** Segundos entre la captura del propulsor y el SECO (src/mision-starship.ts, MARGEN_CAPTURA). */
+export const MARGEN_CAPTURA = 7.5;
 export const FASES_MISION = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
 const TIEMPOS_MISION = {despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55};
 const COLA_MISION = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6, reingreso: 9, amerizaje: 9};
@@ -45,6 +47,8 @@ export const planMision = (fases) => {
     if (Number.isFinite(dado)) desfase = dado - TIEMPOS_MISION[f];
     en[f] = Math.max(f === 'despegue' ? 0.8 : previo + 1.5, TIEMPOS_MISION[f] + desfase);
     if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
+    // La captura se ve entera antes de la vista espacial (igual que src/mision-starship.ts, MARGEN_CAPTURA).
+    if (f === 'orbita' && activas.has('regreso') && activas.has('separacion')) en[f] = Math.max(en[f], en.regreso + MARGEN_CAPTURA);
     previo = en[f];
   }
   const ultima = [...FASES_MISION].reverse().find((f) => activas.has(f));

@@ -17,7 +17,7 @@ import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
-import {integrarCobertura, reubicarCobertura} from './cobertura-suelo';
+import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -368,6 +368,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-zonas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-rutas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}, lineMetrics: true},
   'mm-flechas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+  'mm-flechas3d': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-ataques': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-moviles': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-foco': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
@@ -637,6 +638,10 @@ export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecific
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
+/** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
+let imagenAltaActiva = false;
+/** ¿El último estilo Hiperreal montó la imagen de alta resolución? (crédito obligatorio en la línea de fuente). */
+export const hayImagenAlta = () => imagenAltaActiva;
 const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
   const k = sol.calidez;
@@ -646,6 +651,10 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
+    // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs: proveedor y clave en .env, la fuente la decide el
+    // usuario). Sin configurar, el servidor responde 204 y queda la foto EOX con el detalle de WorldCover.
+    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.8, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.6, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
     // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
@@ -870,6 +879,17 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
+      // Mar continuo por profundidad (GEBCO) con los mismos colores del atlas, desde escala de región (crítico 11-11, PC
+      // t=20: los polígonos de terrazas de Natural Earth se leían como cortes rectos a z ≥ 6). De lejos, las terrazas
+      // clásicas; de cerca, el mismo degradado sin escalones. Sin teselas GEBCO (204) quedan las terrazas.
+      const pares: [number, string][] = [[0, terrazasActivas[0] as string]];
+      for (let k = 1; k + 1 < terrazasActivas.length; k += 2) pares.push([-(terrazasActivas[k] as number), terrazasActivas[k + 1] as string]);
+      capas.push({id: 'mar-atlas-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
+          ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
+        // Y se va a escala de ciudad: GEBCO tiene celdas de ~450 m y a z14 su línea de 0 m dibujaba la costa en ESCALERA de
+        // 40 px (barrido global 11-11, Nuuk atlas); ahí la costa la dan el mar de Natural Earth y el agua de OSM.
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1, 10.5, 1, 12, 0] as unknown as ExpressionSpecification}} as LayerSpecification);
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {
@@ -879,6 +899,13 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
 
   if (esVectorPropio) {
+    // Atlas sin la capa de ríos: aun así los GRANDES (rango ≤ 3 de Natural Earth: Amazonas, Nilo, Misisipi, Danubio…)
+    // se ven, finos y del color del agua del atlas (barrido global 11-11: Manaos a z6 sin el Amazonas).
+    if (!o.rios && id === 'atlas') {
+      capas.push({id: 'rios-mayores', type: 'line', source: 'ne-rios', minzoom: 3.5, filter: ['<=', ['coalesce', ['get', 'rank'], 9], 3],
+        layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4.5, 0.85] as unknown as ExpressionSpecification,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 6, 1.4, 9, 2.4] as unknown as ExpressionSpecification}});
+    }
     if (o.rios && id !== 'satelite' && id !== 'tierra') {
       capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
@@ -951,11 +978,24 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'line-color': ['get', 'color'], 'line-width': ['*', ['get', 'grosor'], 3.5], 'line-blur': ['*', ['get', 'grosor'], 2.5],
     'line-opacity': ['*', 0.28, ['get', 'op']]}},
   {id: 'mm-rutas-sombra', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
-    'line-color': 'rgba(0,0,0,0.35)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': 3,
-    'line-opacity': ['get', 'op'], 'line-translate': [0, 2]}},
+    // Sombra proyectada del lado contrario al sol de las fotos de atlas (luz del noroeste): desplazada abajo-derecha,
+    // más ancha y difusa con el grosor, como una cinta levantada sobre el relieve.
+    'line-color': 'rgba(0,0,0,0.42)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': ['+', 2, ['*', ['get', 'grosor'], 0.5]],
+    'line-opacity': ['get', 'op'], 'line-translate': [2.5, 3.5], 'line-translate-anchor': 'viewport'}},
   {id: 'mm-rutas', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
     layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op']}},
+  // Filo de luz: cinta clara fina desplazada hacia el sol sobre la ruta continua (volumen de tubo, no trazo plano).
+  {id: 'mm-rutas-filo', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
+    layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+      'line-color': '#FFFFFF', 'line-width': ['*', ['get', 'grosor'], 0.3], 'line-blur': ['*', ['get', 'grosor'], 0.15],
+      'line-opacity': ['*', 0.35, ['get', 'op']], 'line-translate': [-0.6, -0.8], 'line-translate-anchor': 'viewport'}},
+  // Brillo de avance: la cabeza del trazo (último 18 %) se enciende hacia el blanco, como la punta de luz de las rutas
+  // de los documentales; con el trazo animado, el brillo viaja con la punta (line-progress se recalcula cada fotograma).
+  {id: 'mm-rutas-avance', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+    'line-width': ['*', ['get', 'grosor'], 1.6], 'line-blur': ['*', ['get', 'grosor'], 0.6], 'line-opacity': ['get', 'op'],
+    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(255,255,255,0)', 0.82, 'rgba(255,255,255,0)',
+      0.97, 'rgba(255,250,235,0.55)', 1, 'rgba(255,255,255,0.85)']}},
   {id: 'mm-rutas-disc', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 1],
     layout: {'line-cap': 'butt', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op'],
@@ -975,6 +1015,13 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'icon-image': ['get', 'img'], 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['*', 0.95, ['get', 'tam']], 'icon-allow-overlap': true,
     'icon-ignore-placement': true}, paint: {'icon-opacity': ['get', 'op']}},
+  // Cabeza de flecha 3D (src/capas.ts, cabezaFlecha3d): sombra difusa sobre el relieve y cuña extruida con canto.
+  {id: 'mm-flechas3d-sombra', type: 'fill', source: 'mm-flechas3d', paint: {
+    'fill-color': '#000000', 'fill-opacity': ['*', 0.3, ['get', 'op']], 'fill-translate': [3, 4], 'fill-translate-anchor': 'viewport',
+    'fill-antialias': true}},
+  {id: 'mm-flechas3d', type: 'fill-extrusion', source: 'mm-flechas3d', paint: {
+    'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'], 'fill-extrusion-base': 0,
+    'fill-extrusion-opacity': 0.97, 'fill-extrusion-vertical-gradient': true}},
   {id: 'mm-flechas', type: 'symbol', source: 'mm-flechas', layout: {
     'icon-image': 'mm-flecha', 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['/', ['get', 'grosor'], 7], 'icon-allow-overlap': true,
@@ -1015,7 +1062,9 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
 // 'duplicado': el país tiene en este plano un rótulo extra en su parte visible (capas.ts, rotulosExtra); el de su punto
 // de siempre se apaga para que no salgan dos (RUSIA dos veces en Irán vertical).
 export const BORDE_PAIS: ExpressionSpecification = ['*', ['coalesce', ['feature-state', 'borde'], 1],
-  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1]];
+  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1],
+  // 'tapado': pisa una cartela o un texto de la pieza (capas.ts, apagarPaisesTapados).
+  ['case', ['boolean', ['feature-state', 'tapado'], false], 0, 1]];
 /** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
 // Sobre un relleno oscuro (feature-state 'oscuro', capas.ts) el nombre va en crema casi opaco.
 export const OSCURO_PAIS: ExpressionSpecification = ['boolean', ['feature-state', 'oscuro'], false];
@@ -1123,7 +1172,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
       ...(id === 'hiperreal' ? {filter: ['all', ['<=', ['coalesce', ['get', 'rank'], 9], 4], ['!=', ['get', 'nombre_en'], 'Luzon Strait']]} : {}),
       paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
-        : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
+        // Legible sobre cualquier fondo (relieve, satélite): halo fino del papel, apenas visible sobre el mar liso.
+        : {'text-color': c.mar, 'text-halo-color': c.haloPais, 'text-halo-width': 0.8, 'text-halo-blur': 0.6}});
   }
   // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
   const ciudades: LayerSpecification[] = [];
@@ -1174,7 +1224,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             // Debajo de un rótulo de la pieza, la ciudad se apaga (feature-state 'tapada', medido en capas.ts).
             'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1, 'text-halo-blur': 0.6,
             'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
             'icon-opacity': opacidadPunto}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
@@ -1240,7 +1290,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           'symbol-sort-key': ['-', ['coalesce', ['get', 'min_label'], 5],
             ['*', 0.6, ['ln', ['/', ['max', 5, ['coalesce', ['get', 'holgura'], 200]], 100]]]],
           'text-field': rot.mayusculas === false ? nombreCorto(o) : ['upcase', nombreCorto(o)]},
-        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-width': 0}});
+        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-color': c.haloPais, 'text-halo-width': 1, 'text-halo-blur': 0.6}});
     }
     // Los de la historia (en el atlas; en los demás estilos, todos): siempre se pintan, a tamaño pleno, y apartan a los
     // vecinos. Un rótulo protagonista que se apaga y enciende al moverse la cámara se vería mucho en vídeo.
@@ -1486,7 +1536,14 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   const z = ZOOM_MANCHA;
   // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
   // en un tono que marca dónde acaba la ciudad.
-  const op = (max: number, fin = 0.4): ExpressionSpecification => (conPlano
+  // Con cobertura del suelo gráfica (WorldCover 10 m: su clase «urbano» ya dibuja la ciudad con su forma real), la mancha
+  // de Natural Earth se va antes de verse tosca: a z10 eran polígonos grises de lados rectos sobre las montañas
+  // (barrido global 11-11, Chamonix y Cusco en atlas). Entra de lejos, donde la cobertura aún no está.
+  const cob = AJUSTES_COBERTURA[id];
+  const relevo = cob?.modo === 'g' && cob.desde <= 9 ? Math.max(z + 1.2, cob.desde + 1.3) : null;
+  const op = (max: number, fin = 0.4): ExpressionSpecification => (relevo != null
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, relevo, max, relevo + 0.8, 0]
+    : conPlano
     ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 11.5, max * fin]
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [
@@ -1517,6 +1574,9 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),
+  fotoAlta: imagenAltaActiva,
+  conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
+  lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
@@ -1534,14 +1594,16 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
 // larga de la hora. Encima del suelo y del sombreado propio de cada estilo, debajo de fronteras, calles y rótulos.
 export const FUENTE_LUZ = 'luz-relieve';
 /** Opacidad de la capa por estilo: foto, moderada (la imagen ya trae su luz); noche, solo un poco; gráficos, plena. */
-export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.35, satelite: 0.3, tierra: 0.35, noche: 0.4, luces: 0.3,
-  'noche-dramatica': 0.35, minimal: 0.5, calles: 0.45, videojuego: 0.55, grabado: 0.5, documental: 0.5, atlas: 0.6,
-  geopolitico: 0.6, realista: 0.6, hipsometrico: 0.55, coberturas: 0.58};
+// «Más brutal» (11-11): ~+30 % de presencia del relieve en todos los estilos (crestas y valles que se leen, sombras
+// proyectadas del sol bajo visibles); el llano sigue transparente, así que no es un filtro: solo pesa donde hay relieve.
+export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.5, satelite: 0.45, tierra: 0.5, noche: 0.5, luces: 0.4,
+  'noche-dramatica': 0.45, minimal: 0.65, calles: 0.6, videojuego: 0.7, grabado: 0.65, documental: 0.68, atlas: 0.78,
+  geopolitico: 0.78, realista: 0.78, hipsometrico: 0.72, coberturas: 0.75};
 export const opacidadLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) =>
-  (esHiperreal(id, o) ? 0.35 : OPACIDAD_LUZ[id] ?? 0.6);
+  (esHiperreal(id, o) ? OPACIDAD_LUZ.hiperreal : OPACIDAD_LUZ[id] ?? 0.78);
 /** URL de las teselas de luz para el sol del mapa (cuantizado como el servidor: misma caché). */
 /** Estilos con sombreado propio: la capa solo añade sombras proyectadas y oclusión del cielo (sin doble sombreado). */
-export const SOLO_SOMBRAS_LUZ = new Set(['atlas', 'geopolitico', 'realista', 'hiperreal', 'documental', 'videojuego', 'coberturas', 'grabado']);
+export const SOLO_SOMBRAS_LUZ = new Set(['atlas', 'geopolitico', 'realista', 'hiperreal', 'satelite', 'tierra', 'documental', 'videojuego', 'coberturas', 'grabado']);
 export const modoLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) => (SOLO_SOMBRAS_LUZ.has(id) || esHiperreal(id, o) ? 's' : 'c');
 /**
  * Azimut de la luz propia del estilo cuando no es el sol: los gráficos sombrean desde el noroeste (315°,
@@ -1608,6 +1670,18 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     }
   }
   if (id === 'hiperreal') {
+    imagenAltaActiva = false;
+    try {
+      const r = await fetch(abs('imagen-alta/estado'));
+      const e = r.ok ? await r.json() as {activa?: boolean; credito?: string} : {};
+      if (e.activa) {
+        imagenAltaActiva = true;
+        sources['img-alta'] = {type: 'raster', tiles: [abs('imagen-alta/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 13, maxzoom: 19,
+          attribution: e.credito ?? 'Imagen de satélite'};
+      }
+    } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
+  }
+  if (id === 'hiperreal' || id === 'atlas') {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
@@ -1685,8 +1759,21 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
 
+  // Oleaje en el mar de los estilos gráficos (barrido global 11-11: Pacífico, Komodo y Marsella en atlas, mar LISO de
+  // z10 a z17, 75–95 % del cuadro sin un solo detalle). El rizado de la ciudad 3D (ee-agua-ondas, src/ciudad3d.ts) sobre
+  // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
+  if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
+    const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
+    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
+      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+  }
+
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
-  integrarCobertura(capas, sources, id, o, c.tierra, abs);
+  // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
+  // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 0.7} as OpcionesEstilo : o,
+    c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {

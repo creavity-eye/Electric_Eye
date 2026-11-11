@@ -1,3 +1,4 @@
+import {balanceBlanco} from './balance-blanco';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
@@ -6,8 +7,8 @@ import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
-import {ESTILOS_FOTO, esHiperreal, paletaDe} from './estilos';
-import {acabadoLenteMapa, acabadoMapaDe} from './lente-mapa';
+import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
+import {acabadoLenteMapa, acabadoMapaDe, peliculaDe, peliculaMapa} from './lente-mapa';
 import {pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
@@ -17,7 +18,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, colocarEnZonaSegura, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -471,7 +472,7 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  * base con `etalonajeFoto: false`). Debe seguir pareciendo una foto aérea bien expuesta, no un filtro HDR (revisión
  * 11-11 de la primera versión: verdes en bloque, mar con bloques JPEG, pueblo quemado a amarillo). Por eso:
  *  · Una sola curva GLOBAL suave sobre la luminancia (niveles p2–p99,5 con ganancia ≤ 2,6, gamma hacia lum 0,33 y S
- *    suave), con techo de contraste: p95−p5 nunca pasa de 0,48. Nada local ni ganancia canal a canal.
+ *    suave), con techo de contraste: p95−p5 nunca pasa de 0,58 (0,48 hasta el 11-11: con el relieve más fuerte la nieve quedaba gris rosada y el contraste bajaba de 0,55 a 0,52). Nada local ni ganancia canal a canal.
  *  · Agua (oscura, azul ≥ rojo y ≥ 0,9·verde): solo el 15 % del cambio y suavizado 3×3 para no revelar los
  *    bloques JPEG de la textura.
  *  · Luces: hombro desde 0,72 hasta 0,90 como mucho, y el calor de las luces se apaga por encima de 0,7 (la arena y los
@@ -479,6 +480,34 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  *  · Temperatura: balance suave hacia el sol de la hora (R/B objetivo 1,0 + 0,2·calidez, ganancias de −8 % a +10 %), luces algo
  *    cálidas y sombras algo frías. Saturación sin tocar.
  */
+/**
+ * Niveles de cámara para Satélite y Tierra (11-11, «más brutal»): las sombras del relieve encima de la foto oscurecen la
+ * nieve y los glaciares al sol bajo y la luz no puede pasar del blanco, así que el p95 bajaba (Alpes: contraste 0,87 →
+ * 0,79) aunque el relieve se leyera mejor. Como la exposición de una cámara: lleva p2 y p95 de la luminancia (muestra 320×180) a 0,025 y
+ * 0,98 (lo más claro, nieve al sol, llega al blanco como en la foto de antes) con una sola recta igual en los tres canales (sin
+ * curva, sin tocar el tono ni la saturación) y ganancia ≤ 1,25 (la viñeta y el acabado de lente de después bajan ~4 % el p95 medido). Nada local. Con p1/p99,5 no hacía nada (ya iba de 0 a 1).
+ */
+let muestraNiveles: HTMLCanvasElement | null = null;
+export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+  const MW = 320, MH = 180;
+  muestraNiveles ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
+  const mc = muestraNiveles.getContext('2d', {willReadFrequently: true})!;
+  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  const md = mc.getImageData(0, 0, MW, MH).data;
+  const n = MW * MH, lums = new Float32Array(n);
+  for (let i = 0; i < n; i++) lums[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
+  lums.sort();
+  const lo = lums[Math.floor(n * 0.02)], hi = lums[Math.floor(n * 0.95)];
+  const gan = Math.min(1.25, (0.98 - 0.025) / Math.max(0.05, hi - lo));
+  if (gan <= 1.01) return;
+  const off = 0.025 - lo * gan; // salida = entrada·gan + off (0–1)
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const T = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) T[v] = Math.round((v / 255 * gan + off) * 255);
+  for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; }
+  ctx.putImageData(img, 0, 0);
+};
 let muestraFoto: HTMLCanvasElement | null = null;
 export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
   const MW = 192, MH = 108;
@@ -496,10 +525,11 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     sr += r; sb += b;
   }
   const orden = lums.slice().sort();
-  const lo = orden[Math.floor(n * 0.02)], hi = orden[Math.floor(n * 0.995)];
+  // Punto negro como mucho a 0,1: en un cuadro muy claro (desierto) el 2 % más oscuro estaba a ~0,3 y todo lo que bajaba
+  // de ahí se aplastaba a NEGRO: el pin rojo, las calles y los rótulos (ronda 2 del barrido global, Tamanrasset).
+  const lo = Math.min(0.1, orden[Math.floor(n * 0.02)]), hi = orden[Math.floor(n * 0.995)];
   const k = sol.calidez;
-  const q = Math.sqrt((1.0 + 0.2 * k) / ((sr + 1e-3) / (sb + 1e-3)));
-  const gR = Math.min(1.1, Math.max(0.97, q)), gB = Math.min(1.03, Math.max(0.92, 1 / q));
+  const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
   const gan = Math.min(2.6, 0.82 / Math.max(0.05, hi - lo));
   const nivel = (x: number) => Math.max(0, (x - lo) * gan + 0.04 + (x < lo ? 0 : 0));
   let m = 0;
@@ -509,9 +539,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const S = (y: number) => y + 0.35 * y * (1 - y) * (y - 0.4); // S suave alrededor del gris medio
   const hombro = (y: number) => (y < 0.72 ? y : 0.72 + 0.18 * (1 - Math.exp(-(y - 0.72) / 0.18)));
   const base = (x: number) => S(Math.min(1, nivel(x)) ** gam);
-  // Techo de contraste: si p95−p5 pasara de 0,48, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
+  // Techo de contraste: si p95−p5 pasara de 0,58, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
-  const cierra = c0 > 0.48 ? 0.48 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
+  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
   const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
   const TT = 1024;
   const curva = new Float32Array(TT);
@@ -545,7 +575,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const kk = L > 1e-4 ? L2 / L : 0;
       const wl = L2 > 0.35 ? Math.min(1, (L2 - 0.35) / 0.15) * Math.max(0, Math.min(1, (0.62 - L2) / 0.12)) : 0;
       // Luces altas (arena, tejados): un 35 % hacia el neutro, que no viren a amarillo.
-      const neu = L2 > 0.55 ? Math.min(1, (L2 - 0.55) / 0.15) * 0.35 : 0;
+      // Protección de tonos cálidos: la arena y la roca rojiza (R > 1,25·B) solo un 8 %: al 35 % el Sahara salía oliva.
+      const calido = r0 > 1.25 * b0 + 4;
+      const neu = L2 > 0.55 ? Math.min(1, (L2 - 0.55) / 0.15) * (calido ? 0.08 : 0.35) : 0;
       const ws = L2 < 0.3 ? (0.3 - L2) / 0.3 : 0;
       const t = 255 * L2;
       const R0 = r * kk * 255, G0 = g * kk * 255, B0 = b * kk * 255;
@@ -580,6 +612,7 @@ export const componerMapa = (
     vista?.foco ?? fraccionCentroOptico(w, h), hiper);
   brumaCiudad(ctx, w, h, o, vista, estilo);
   pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat));
+  if (estilo === 'satelite' || estilo === 'tierra') nivelesFoto(ctx, w, h);
   if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
   if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat));
   if (e > 0) {
@@ -592,6 +625,9 @@ export const componerMapa = (
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
+  // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
+  const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
+  if (peli) peliculaMapa(ctx, w, h, peli);
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
   if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
     acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0);
@@ -750,6 +786,9 @@ export const cargarOrbitaAcople = () => (cargaOrbita ??= import('./vista-espacia
 }));
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
+  // Zonas seguras y cajas de texto del fotograma: se vacían ANTES de la vista espacial, que reserva su HUD primero.
+  zonasFotograma.length = 0;
+  textosFotograma.length = 0;
   // Vista espacial de un lanzamiento con llegada a órbita (src/vista-espacial.ts): a cuadro completo, bajo los textos.
   if (conOrbita(p)) {
     if (pintorOrbita) pintorOrbita(ctx, w, h, p, t);
@@ -807,11 +846,14 @@ export const pintarSubtitulos = (ctx: CanvasRenderingContext2D, w: number, h: nu
   ctx.restore();
 };
 
+/** Atribución de la imagen de alta resolución (Esri World Imagery; obligatoria en el vídeo). */
+export const CREDITO_IMAGEN_ALTA = {es: 'Imagen: Esri, Maxar, Earthstar Geographics y comunidad GIS',
+  en: 'Imagery: Esri, Maxar, Earthstar Geographics and the GIS User Community'};
+
 const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
   opts: ApoyoOverlay = {}) => {
   tActual = t;
   idiomaVideo = p.opciones?.idioma === 'en' ? 'en' : 'es';
-  textosFotograma.length = 0;
   const reel = esReel(w, h);
   // Reel: la leyenda de bandos (epocas.ts) y las de las capas se juntan en una sola, en el hueco fijo (src/reel.ts).
   const entradasReel: EntradaReel[] = [];
@@ -819,6 +861,11 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   p = conCreditosEpocas(p);
   // Plano de ciudad automático a escala urbana: el crédito de OpenStreetMap (src/proyecto.ts, conCreditoCiudad).
   p = conCreditoCiudad(p);
+  // Imagen de alta resolución (Esri World Imagery por defecto, servidor/imagen-alta.mjs): atribución obligatoria en el
+  // vídeo cuando algún plano llega a z ≥ 15 (donde entra). ES/EN sin mezclar.
+  if (hayImagenAlta() && p.estilo === 'hiperreal' && p.camara.some((k) => k.zoom >= 15) && !/Esri/.test(p.fuente ?? '')) {
+    p = {...p, fuente: [p.fuente, idiomaVideo === 'en' ? CREDITO_IMAGEN_ALTA.en : CREDITO_IMAGEN_ALTA.es].filter(Boolean).join(' · ')};
+  }
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
   const fuenteOriginal = p.fuente ?? '';
   if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : fuenteEnEspanol(p.fuente)};
@@ -1611,7 +1658,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   const cabeza = cabezaPaso(e, elementos, idiomaVideo);
   const sub = String(e.texto ?? '').toUpperCase();
   const anchoMax = reel ? (REJILLA.caja.x1 - REJILLA.caja.x0) * k : w * 0.7;
-  const y0 = reel ? REJILLA.cabecera.y0 * k : vertical ? MARGEN_VERTICAL.arriba * Math.min(w, h) / 1080 + 0.02 * h : 0.075 * h;
+  const y0Pedido = reel ? REJILLA.cabecera.y0 * k : vertical ? MARGEN_VERTICAL.arriba * Math.min(w, h) / 1080 + 0.02 * h : 0.075 * h;
   const ent = suaveSalida(s / TITULO_PASO.entra);
   const lin = suaveSalida((s - 0.1) / TITULO_PASO.linea);
   const subE = suaveSalida((s - 0.18) / TITULO_PASO.entra);
@@ -1629,9 +1676,12 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   while (sub && ctx.measureText(sub).width > anchoMax && fS > tamS * 0.6) { fS -= 1 * k; ctx.font = `400 ${Math.round(fS)}px ${TITULAR}`; }
   const anchoS = sub ? ctx.measureText(sub).width : 0;
   const altoC = fC * 1.02;
-  const ySub = y0 + altoC + fS * 0.25;
-  const alto = ySub + (sub ? fS * 1.15 : 0) - y0;
+  const alto = altoC + fS * 0.25 + (sub ? fS * 1.15 : 0);
   const ancho = Math.max(anchoC, anchoS);
+  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h);
+  if (!sitio) { ctx.restore(); return; }
+  const y0 = sitio[1];
+  const ySub = y0 + altoC + fS * 0.25;
   const caja: [number, number, number, number] = [w / 2 - ancho / 2, y0, w / 2 + ancho / 2, y0 + alto];
   if (op > 0.5) rotulosBajo(w, caja, 'el título de paso', tActual);
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
@@ -1735,7 +1785,8 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     const texto = e.mayusculas === false ? e.texto : e.texto.toUpperCase();
     const tam = reel ? LETRA_REEL.rotulo * k : Math.max(30 * u, 0.035 * h);
     ctx.save();
-    ctx.font = `italic 500 ${Math.round(tam)}px ${TITULAR}`;
+    // Estilo común de rótulos (recto); cursiva solo si el elemento la pide expresamente (crítico 11-11).
+    ctx.font = `${e.cursiva === true ? 'italic ' : ''}600 ${Math.round(tam)}px ${TITULAR}`;
     ctx.letterSpacing = `${0.04 * tam}px`;
     // Primero un sitio sin rótulos del mapa debajo; si no hay, basta con no tapar el objeto ni otro texto del overlay.
     // Si en una línea no cabe (9:16 estrecho: Necoclí, el cohete en medio y la telemetría debajo), en dos líneas
@@ -1844,8 +1895,13 @@ const pintarTitulo = (
   const altoCaja = tam * 1.15 + (e.subtitulo ? tamSub * 1.6 : 0) + pad * 1.4;
   const x = (w - anchoCaja) / 2;
   const vertical = h > w;
-  const y = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
+  const y0 = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
     : e.posicion === 'abajo' ? h * (vertical ? 0.76 : 0.92) - altoCaja : (h - altoCaja) / 2;
+  // Zona segura: sin pisar el HUD de la vista espacial ni otro texto reservado; si no cabe, no se pinta.
+  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h);
+  if (!sitio) { ctx.restore(); return; }
+  const y = sitio[1];
+  if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam / u}, w);
 
   ctx.translate(w / 2, y + altoCaja / 2 + (e.posicion === 'abajo' ? desliz : -desliz));
   if (papel) ctx.rotate((-1.2 * Math.PI) / 180);
@@ -1922,7 +1978,9 @@ const pintarTituloReel = (
   const altoCaja = inter * lineas.length + (e.subtitulo ? tamSub * 1.4 * s : 0) + pad * 1.2;
   const x = (w - anchoCaja) / 2;
   // Bajo la fecha (40 px en y 290, placa hasta ~y 352) con 20 px de aire.
-  const y = (REJILLA.cabecera.y0 + 82) * s;
+  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h);
+  if (!sitio) { ctx.restore(); return; }
+  const y = sitio[1];
   ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
   if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
   ctx.fillRect(x, y, anchoCaja, altoCaja);

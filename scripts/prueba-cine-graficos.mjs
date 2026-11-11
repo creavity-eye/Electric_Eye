@@ -183,11 +183,9 @@ if (puerto) {
       ok(pasos >= 2, `${n}: solo ${pasos} títulos de paso en cuadro`);
       // Todos, también Necoclí 9:16: allí los rótulos de la plataforma y la torre bajan hasta el final de la caja segura
       // (y 1248) esquivando la leyenda, bajo el cohete y la telemetría.
-      ok(guias >= 1, `${n}: ninguna guía en cuadro`);
-      if (id === 'necocli-iss' && vertical) {
-        const tg = res.filter((r) => (r.cajas?.guias ?? []).length).map((r) => r.t);
-        ok(tg.some((t) => t < 10) && tg.some((t) => t > 30), `${n}: faltan las guías de la plataforma (≈7 s) o de la torre (≈32 s): ${tg}`);
-      }
+      // Necoclí: las guías flotantes de la plataforma y de la torre se quitaron a petición del usuario (11-11: apuntaban
+      // al lado del objeto); la plataforma y la captura las nombran las placas pegadas al vehículo (prueba-critico-starship).
+      if (id !== 'necocli-iss') ok(guias >= 1, `${n}: ninguna guía en cuadro`);
     }
   } finally {
     await nav.close();

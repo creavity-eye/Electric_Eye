@@ -21,9 +21,17 @@ export type Keyframe = {
   zoom: number;
   rumbo: number; // bearing, grados
   inclinacion: number; // pitch, grados
+  /** Plano rasante (primera toma del plano): inclinación hasta 80° a ras de suelo con cielo y horizonte del estilo. */
+  rasante?: boolean;
   curva: Curva;
   /** Se aleja a mitad de trayecto y vuelve a acercarse, como un avión. */
   vuelo: boolean;
+  /**
+   * Pulso de cámara del plano (en su primera toma): 'mano' = cámara al hombro (temblor fino de 0,6–2,3 Hz), 'dron' =
+   * deriva lenta de un gimbal con viento (0,15–0,6 Hz). Determinista (suma de senos del tiempo del vídeo) y pequeño
+   * (≤ 0,3° de giro): da vida sin marear. src/camara.ts, pulsoCamara.
+   */
+  pulso?: 'mano' | 'dron';
   /** Corte de montaje: esta toma empieza un plano nuevo y la cámara salta a ella sin interpolar desde la anterior. */
   corte?: boolean;
   /**
@@ -664,6 +672,8 @@ export type EstiloId = 'atlas' | 'documental' | 'geopolitico' | 'realista' | 'no
   | 'hipsometrico' | 'tierra' | 'noche-dramatica' | 'coberturas' | 'grabado' | 'videojuego' | 'hiperreal';
 
 export type OpcionesEstilo = {
+  /** Costa viva a escala de ciudad (src/costa-viva.ts); false la apaga (láminas «antes»). Por defecto, encendida. */
+  costaViva?: boolean;
   relieve: boolean;
   terreno3d: boolean;
   exageracion: number;
@@ -770,6 +780,8 @@ export type OpcionesEstilo = {
   etalonajeFoto?: boolean;
   /** Lente de cine en el mapa (viñeta y grano según el estilo; src/lente-cine.ts). Por defecto, sí. */
   lenteCine?: boolean;
+  /** Película de cine en los estilos de foto (src/lente-mapa.ts: curva fílmica tipo AgX, hora dorada medida, halation). Por defecto, sí. */
+  pelicula?: boolean;
   /** Lente 3D en GPU (bloom HDR y profundidad de campo) en los planos de detalle; por ahora a petición. */
   lenteCine3d?: boolean;
   /** Ciudad 3D en «hora dorada»: sol bajo y cálido de última hora de la tarde, sombras largas. */
@@ -1202,6 +1214,7 @@ export const normalizarToma = (k: Partial<Keyframe>, estilo: EstiloId): Keyframe
     ...(Number.isFinite(k.foco) ? {foco: Math.min(0.95, Math.max(0.05, k.foco!))} : {foco: undefined}),
     ...(Number.isFinite(k.apertura) ? {apertura: Math.min(4, Math.max(1, k.apertura!))} : {apertura: undefined}),
     ...(typeof k.plano === 'string' && k.plano ? {plano: k.plano} : {plano: undefined}),
+    ...(k.pulso === 'mano' || k.pulso === 'dron' ? {pulso: k.pulso} : {pulso: undefined}),
   };
 };
 
@@ -1245,13 +1258,20 @@ export const normalizar = (p: Partial<Proyecto>): Proyecto => {
  * pide teselas de una capa por debajo de su minzoom. `ciudad: false` explícito lo apaga. Los mapas de época no lo
  * llevan (las calles de hoy no van en 1815 ni en un campo de batalla con su suelo real).
  */
+/** ¿El proyecto lanza un cohete (misión de Starship u otro vehículo)? */
+export const esLanzamiento = (p: Pick<Proyecto, 'elementos'>) =>
+  p.elementos.some((e) => !e.oculto && e.tipo === 'ataque' && (e as {modo?: string}).modo === 'lanzamiento');
 export const esMapaDeEpoca = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'>) =>
   p.epoca != null || Boolean(p.opciones.politicaEpoca || p.opciones.capaHistorica || p.opciones.suelo) ||
   p.elementos.some((e) => e.tipo === 'epoca' && !e.oculto);
 export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'> & Partial<Pick<Proyecto, 'camara'>>): OpcionesEstilo => {
   const epoca = esMapaDeEpoca(p);
   const lat = p.camara?.[0]?.centro?.[1];
-  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
+  // Lanzamientos (Starship…): el plano de ciudad sigue (una ciudad real en cuadro se ve urbana: cazador SIN_CIUDAD), pero
+  // sin suelo opaco ni rótulos de calle (src/ciudad2d.ts, `lanzamiento`): el beige plano y «Arboletes-Turbo» torcido
+  // tapaban el terreno real de la plataforma (crítico del 11-11, PC del usuario).
+  const lanzamiento = esLanzamiento(p);
+  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, ...(lanzamiento ? {planoLanzamiento: true} : {}), manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
     ...(p.opciones.solLat === undefined && Number.isFinite(lat) ? {solLat: lat} : {})};
 };
 /**
@@ -1261,6 +1281,7 @@ export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'eleme
  */
 export const conCreditoCiudad = <P extends Pick<Proyecto, 'epoca' | 'opciones' | 'elementos' | 'camara' | 'fuente' | 'estilo'>>(p: P): P => {
   if (p.opciones.ciudad !== undefined || p.estilo === 'calles' || p.estilo === 'satelite' || /openstreetmap/i.test(p.fuente ?? '')) return p;
-  if (!opcionesDeEstilo(p).ciudad || !p.camara.some((k) => k.seguir || k.zoom >= 10.4)) return p;
+  // 7,5: desde ahí entran los ríos y lagos de OSM (src/ciudad2d.ts, plano-agua-interior).
+  if (!opcionesDeEstilo(p).ciudad || !p.camara.some((k) => k.seguir || k.zoom >= 7.5)) return p;
   return {...p, fuente: [p.fuente, '© OpenStreetMap contributors'].filter(Boolean).join(' · ')};
 };

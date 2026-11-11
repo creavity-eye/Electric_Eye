@@ -21,8 +21,10 @@ import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
+import {entornoCielo} from './entorno-cielo';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
+import {efectosVehiculoMision} from './efectos-lanzamiento';
 import {EXAGERACION_LANZAMIENTO, type FaseOpcion, misionStarship, planMision, rumboLanzamiento} from './mision-starship';
 import {inicioEspacio, PRELUDIO_ESPACIO} from './orbita-acople';
 import {crearPieza, modeloPara} from './modelos3d';
@@ -322,7 +324,15 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
         telemetria: e.telemetria, hitos: e.hitos, origen: e.origen, aMundo: (p) => local(ancla, metro, p),
         // Con llegada a órbita, la nave del mapa cede a la de la vista espacial al empezar la subida (una sola nave en cuadro).
         ...((e as {orbita?: unknown}).orbita ? {naveHasta: inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita) - PRELUDIO_ESPACIO} : {}),
-        ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA} : {})}));
+        ...(cohete ? {vehiculo: construirCohete(cohete), nombreVehiculo: {es: cohete.es, en: cohete.en}, torre: false, altoMesa: ALTO_MESA_PLATAFORMA,
+          sinNubeSuelo: true} : {})}));
+      // Su despegue real (nube del sistema de agua por el foso, polvo, tiempos del vehículo) y, en Falcon, el aterrizaje
+      // del propulsor (src/efectos-lanzamiento.ts).
+      if (cohete) {
+        const plan = planMision(e.fases as FaseOpcion[] | undefined);
+        efectos.push(...efectosVehiculoMision({vehiculo: cohete.clave, en: O, escala: ESCALA_PIEZAS.noAEscala ? EXAGERACION_LANZAMIENTO * tam : 1,
+          inicio, despegueEn: plan.en.despegue, regresoEn: plan.activas.has('regreso') ? plan.en.regreso : undefined, rumbo, regreso: e.regreso}));
+      }
       break;
     }
     case 'cupula': {
@@ -379,8 +389,10 @@ class CapaAtaques implements CustomLayerInterface {
 
   constructor() {
     // Misma luz que la capa de las unidades: cielo suave y sol fijo del sureste.
-    this.escena.add(new THREE.HemisphereLight('#FFFFFF', '#A39C93', 1.7));
-    const sol = new THREE.DirectionalLight('#FFF8EE', 2.1);
+    // Relleno de cielo frío (azulado) y suelo oscuro; el calor solo en el sol directo: con la hora dorada del etalonaje el
+    // acero, los tanques y la losa salían beige-rosados enteros (crítico 11-11); así el acero se lee gris en sombra.
+    this.escena.add(new THREE.HemisphereLight('#B9CCE4', '#4E5248', 1.35));
+    const sol = new THREE.DirectionalLight('#FFF1DE', 2.3);
     sol.position.copy(POS_SOL);
     this.escena.add(sol, sol.target);
   }
@@ -499,6 +511,13 @@ class CapaAtaques implements CustomLayerInterface {
       return;
     }
     this.fotograma++;
+    // Reflejos del cielo de la escena (src/entorno-cielo.ts): sol en la dirección de la luz de la capa, PMREM una vez.
+    if (!this.escena.environment) {
+      const d = POS_SOL.clone().normalize();
+      const az = (Math.atan2(d.x, d.y) * 180) / Math.PI, el = (Math.asin(d.z) * 180) / Math.PI;
+      this.escena.environment = entornoCielo(this.renderer, az, el);
+      this.escena.environmentIntensity = 0.55;
+    }
     // Marco común: el origen del primer ataque o, en un combate urbano, su blanco (medidas reales cerca de él).
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const o = MercatorCoordinate.fromLngLat({lng: ref(visibles[0].e)[0], lat: ref(visibles[0].e)[1]}, 0);

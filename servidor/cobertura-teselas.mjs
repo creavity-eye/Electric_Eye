@@ -20,6 +20,8 @@ export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcov
 const URL_WC = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{t}_Map.tif';
 export const ZOOM_MIN = 6;
 export const ZOOM_MAX = 17;
+/** Clase de «sin dato» (bloque o cabecera que no cargó): ni tierra ni agua, no se pinta. */
+const SIN_DATO = 255;
 const SS = 512; // la clase se muestrea a 2× (512 por tesela): bordes suavizados al pintar a 256
 
 /** Clases de ESA WorldCover → índice de src/coberturas.ts (0 = agua o sin dato). */
@@ -39,11 +41,13 @@ const rango = async (url, a, b) => {
   await turno();
   try {
     let motivo = '';
-    for (const espera of [0, 1000, 3000]) {
+    // Más paciencia (barrido global 11-11: en el PC del usuario, Manaos y Járkov a z10 salían con media pantalla sin
+    // cobertura y un BORDE RECTO de tesela: la primera bajada de una zona nueva pasaba de 30 s con 4 a la vez).
+    for (const espera of [0, 1000, 3000, 8000]) {
       if (espera) await new Promise((ok) => setTimeout(ok, espera));
       try {
         const r = await fetch(url, {headers: {Range: `bytes=${a}-${b}`, 'User-Agent': 'ElectricEye (cobertura del suelo; cache local)'},
-          signal: AbortSignal.timeout(30000)});
+          signal: AbortSignal.timeout(60000)});
         if (r.status === 404 || r.status === 403) return 'no-existe'; // fuera de tierra: WorldCover no tiene archivo
         if (r.status !== 206 && r.status !== 200) { motivo = `HTTP ${r.status}`; continue; }
         const buf = Buffer.from(await r.arrayBuffer());
@@ -147,6 +151,9 @@ const latDeY = (y) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math
  * dato (sin red y sin caché). Nivel del COG según la escala: el más fino que no se queda corto (submuestreo por punto).
  */
 const clasesCache = new Map();
+/** Teselas a las que les faltó algún bloque (red): no se cachean en el navegador, para que la siguiente vez se completen. */
+const incompletas = new Set();
+export const teselaIncompleta = (z, x, y) => incompletas.has(`${z}/${x}/${y}`);
 export const clasesTesela = (z, x, y) => {
   const k = `${z}/${x}/${y}`;
   if (clasesCache.has(k)) return clasesCache.get(k);
@@ -180,7 +187,8 @@ export const clasesTesela = (z, x, y) => {
     for (let q = 0; q < out.length; q++) {
       const [celda, col, fila] = llave[q];
       const cab = cabs.get(celda);
-      if (!cab || cab.mar) continue;
+      if (!cab) { out[q] = SIN_DATO; continue; }
+      if (cab.mar) continue; // celda de mar abierto (WorldCover no la cubre): agua
       const N = cab.niveles[nivel];
       const c = Math.min(N.ancho - 1, col), r = Math.min(N.alto - 1, fila);
       const porFila = Math.ceil(N.ancho / N.bloque);
@@ -188,10 +196,11 @@ export const clasesTesela = (z, x, y) => {
       const kb = `${celda}/${bi}`;
       if (!cacheB.has(kb)) cacheB.set(kb, await bloque(celda, nivel, bi));
       const B = cacheB.get(kb);
-      if (!B) { faltan = true; continue; }
+      if (!B) { faltan = true; out[q] = SIN_DATO; continue; }
       out[q] = CLASE[B[(r % N.bloque) * N.bloque + (c % N.bloque)]];
     }
     if (!faltan) guardar(f, deflateSync(out));
+    else incompletas.add(k);
     return out;
   })().finally(() => setTimeout(() => clasesCache.delete(k), 60000));
   clasesCache.set(k, p);
@@ -235,7 +244,7 @@ const patron = (k, gx, gy) => {
     case 4: return ((gx + gy) % 7 + 7) % 7 === 0 ? -0.8 : 0.1; // cultivos: rayado diagonal
     case 3: case 10: return hash(gx, gy) > 0.94 ? -0.7 : 0; // pastizal/tundra: motas sueltas
     case 2: { const cx = Math.floor(gx / 9), cy = Math.floor(gy / 9); return gx % 9 === Math.floor(hash(cx, cy) * 8) && gy % 9 === Math.floor(hash(cy, cx) * 8) ? -1 : 0; }
-    case 5: return gx % 5 === 0 || gy % 5 === 0 ? -0.7 : 0.1; // ciudad: trama de manzanas
+    case 5: return (hash(gx, gy) - 0.5) * 0.5 + (hash(gx >> 2, gy >> 2) - 0.5) * 0.4; // ciudad: grano de tejados (sin trama rosa cuadriculada, crítico 11-11)
     case 6: return (hash(gx, gy) - 0.5) * 0.9; // desierto: grano
     case 8: return gy % 5 === 0 && (gx + Math.floor(gy / 5) * 3) % 8 < 4 ? -0.9 : 0; // humedal: rayitas de marisma
     default: return 0;
@@ -251,9 +260,10 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
       const gx = x * 256 + i, gy = y * 256 + j;
       for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
-        if (!c) continue;
+        if (!c || c === SIN_DATO) continue;
         const col = cols[c];
-        const f = 1 + 0.14 * p * patron(c, gx, gy);
+        // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
+        const f = 1 + 0.14 * p * (z >= 15 ? 2.4 : z >= 13 ? 1.5 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
@@ -301,41 +311,145 @@ const ruido = (u, v) => { // ruido de valor suave en [-1, 1]
   return ((a * (1 - s(fu)) + b * s(fu)) * (1 - s(fv)) + (c * (1 - s(fu)) + d * s(fu)) * s(fv)) * 2 - 1;
 };
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
+// ── Dosel de selva procedimental (sin textura repetida): copas de 3–11 m de radio sobre rejilla con jitter, girada y
+// deformada (sin ejes), cúpula iluminada desde el sol real (s=azimut,elevación), sombra proyectada en 3 pasos y claros
+// oscuros entre copas. Variación de especie por copa y manchas de 40–160 m de ruido fBm. Devuelve [-1, 1].
+const CELDA = 8.5;
+const altura = (u, v, out) => { // copa más alta en (u, v): {h, nx, ny, nz} (h = 0 si claro)
+  const ci = Math.floor(u / CELDA), cj = Math.floor(v / CELDA);
+  let best = 0, bnx = 0, bny = 0, bnz = 1, tono = 0;
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const a = ci + di, b = cj + dj;
+    const h1 = hash(a * 3 + 11, b * 7 + 5);
+    // Claros: más donde el bosque es secundario o abierto (densidad que varía a 60–200 m), nunca uniforme.
+    if (h1 < 0.06 + 0.16 * Math.max(0, fbm(a * CELDA / 140 + 9, b * CELDA / 140))) continue;
+    const px = (a + 0.15 + 0.7 * hash(a, b + 91)) * CELDA, py = (b + 0.15 + 0.7 * hash(a + 37, b)) * CELDA;
+    const r = 2.4 + 10.5 * hash(a + 13, b + 29) ** 2.6; // copas de 2,4 a 13 m: palmas, guarumos y emergentes // la mayoría 3–6 m, algún emergente de 10 m
+    const dx = u - px, dy = v - py, q = (dx * dx + dy * dy) / (r * r);
+    if (q >= 1) continue;
+    const hz = r * 1.6 * (0.6 + 0.4 * h1) * Math.sqrt(1 - q) + r * 1.2; // cúpula sobre el tronco
+    if (hz > best) { best = hz; const k = Math.sqrt(1 - q) + 1e-3; bnx = dx / r; bny = dy / r; bnz = k; tono = hash(a + 71, b + 3) - 0.5; }
+  }
+  out.nx = bnx; out.ny = bny; out.nz = bnz; out.tono = tono;
+  return best;
+};
+const fbm = (u, v) => 0.6 * ruido(u, v) + 0.3 * ruido(u * 2.13 + 7.1, v * 2.13 - 3.3) + 0.1 * ruido(u * 4.7 - 1.7, v * 4.7 + 9.2);
+const N1 = {}, N2 = {};
+export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
+  // Giro de 31° y deformación suave: la rejilla de copas no se alinea con ningún eje ni se repite.
+  const c = 0.857, s = 0.515;
+  let u = X * c - Y * s, v = X * s + Y * c;
+  u += 2.2 * ruido(X / 19 + 3, Y / 19); v += 2.2 * ruido(X / 19, Y / 19 + 8);
+  const h = altura(u, v, N1);
+  const az = (sol.az * Math.PI) / 180, el = (Math.max(4, sol.el) * Math.PI) / 180;
+  // Dirección al sol en coordenadas de tesela (x este, y SUR) llevada al dominio girado.
+  const sx0 = Math.sin(az), sy0 = -Math.cos(az);
+  const sx = sx0 * c - sy0 * s, sy = sx0 * s + sy0 * c;
+  const ce = Math.cos(el), se = Math.sin(el);
+  let luz;
+  if (h <= 0) luz = -0.85; // claro: sotobosque en sombra
+  else {
+    const lam = (N1.nx * sx * ce + N1.ny * sy * ce + N1.nz * se) / Math.hypot(N1.nx, N1.ny, N1.nz);
+    luz = 0.6 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+  }
+  // Sombra proyectada: algo más alto entre el punto y el sol.
+  const tg = se / ce;
+  for (const paso of [2.5, 5, 9]) {
+    const hs = altura(u + sx * paso, v + sy * paso, N2);
+    if (hs > h + paso * tg) { luz = Math.min(luz, -0.4 - 0.25 * (h <= 0)); break; }
+  }
+  const manchas = 0.34 * fbm(X / 220 + 40, Y / 220) + 0.18 * fbm(X / 60, Y / 60 + 21);
+  return Math.max(-1, Math.min(1, luz * 0.8 + manchas));
+};
+
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
   const C = 40075016.686;
+  // Mezcla SUAVE de clases (crítico 11-11, captura a z17): cada píxel de 10 m de WorldCover salía como un escalón recto
+  // (bordes «tipo Minecraft» entre bosque, pasto y cultivo). Ahora cada textura pesa la fracción de su clase en una ventana
+  // de ~15 m (tablas de áreas sumadas por clase): bordes fundidos, sin escalera, a cualquier zoom.
+  const mSS = (C * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (SS * n);
+  const R = Math.max(1, Math.min(48, Math.round(7.5 / mSS)));
+  const W1 = SS + 1;
+  const presentes = [...new Set(clases)].filter((c) => c && c !== SIN_DATO && TEX_CLASE[c] !== undefined);
+  const sats = new Map();
+  for (const k of [...presentes, -1]) {
+    const S = new Float32Array(W1 * W1);
+    for (let j = 0; j < SS; j++) {
+      let fila = 0;
+      for (let i = 0; i < SS; i++) {
+        const c = clases[j * SS + i];
+        fila += k === -1 ? (c && c !== SIN_DATO ? 1 : 0) : c === k ? 1 : 0;
+        S[(j + 1) * W1 + i + 1] = S[j * W1 + i + 1] + fila;
+      }
+    }
+    sats.set(k, S);
+  }
+  const caja = (S, ci, cj) => {
+    const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
+    return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+  };
+  const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mT = (C * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
     const lat = latDeY((y + (j + 0.5) / 256) / n);
     const mPx = (C * Math.cos((lat * Math.PI) / 180)) / (256 * n); // metros de suelo por píxel
     for (let i = 0; i < 256; i++) {
-      const X = (x * 256 + i) * mPx, Y = (y * 256 + j) * mPx;
-      let d = 0, a = 0;
-      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const c = clases[(2 * j + dj) * SS + 2 * i + di];
-        if (!c) continue;
-        a++;
+      // Coordenadas de la textura con escala FIJA por zona (la del antepasado z6, ~600 km): con mPx de cada fila, X ≈ 10⁶ m
+      // cambiaba de fase fila a fila y el grano salía en RAYAS horizontales (barrido global 11-11, Chamonix z17;
+      // scripts/prueba-grano-isotropo.mjs). El tamaño en metros sigue siendo el de la fila (mPx) para elegir el mip.
+      const X = (x * 256 + i) * mT, Y = (y * 256 + j) * mT;
+      const ci = 2 * i + 1, cj = 2 * j + 1;
+      const tierra = caja(sats.get(-1), ci, cj);
+      if (tierra <= 0.02) continue;
+      let d = 0, wb = 0, wu = 0;
+      for (const c of presentes) {
+        const w = caja(sats.get(c), ci, cj);
+        if (w <= 0.01) continue;
         const nom = TEX_CLASE[c];
         if (!nom) continue;
-        if (nom === 'copas') { // copas de ~7 m: ruido a dos escalas, se apaga cuando el píxel es mayor que una copa
-          const amp = Math.max(0, Math.min(1, (9 - mPx) / 6));
-          if (amp > 0) d += amp * (0.7 * ruido(X / 7, Y / 7) + 0.3 * ruido(X / 2.5 + 17, Y / 2.5)) * 1.1;
+        if (nom === 'copas') wb += w;
+        if (c === 5) wu += w;
+        if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
+          const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
+          if (amp > 0) d += w * amp * dosel(X, Y, sol);
+          else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
         }
         const t = T[nom];
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
-        const v = muestra(t, X / t.metros, Y / t.metros, m0);
-        d += m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v;
+        // Isótropo y sin periodo (barrido global 11-11, Chamonix a z17): una sola orientación de la textura repetida cada
+        // 30 m dejaba RAYAS horizontales en todo el casco (asfalto y barro tienen 3–9× más varianza entre filas que entre
+        // columnas). Se suman dos muestras giradas 90° y desplazadas (√½ conserva la amplitud): ni dirección ni retícula.
+        const u = X / t.metros, w2 = Y / t.metros;
+        const fil = (uu, vv) => {
+          const v = muestra(t, uu, vv, m0);
+          return m0 < 9 ? v + (muestra(t, uu, vv, m0 + 1) - v) * (mip - m0) : v;
+        };
+        d += w * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
       }
-      if (!a) continue;
-      d = Math.max(-1, Math.min(1, (d / 4) * g));
+      d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;
       // Luz blanca cálida o sombra fría con alfa: suma grano sin mover el tono medio de la foto.
-      if (d > 0) { out[o] = 255; out[o + 1] = 246; out[o + 2] = 228; out[o + 3] = d * 255; }
-      else { out[o] = 14; out[o + 1] = 18; out[o + 2] = 26; out[o + 3] = -d * 255; }
+      // En el dosel la luz es verde amarilla (hoja al sol) y la sombra verde muy oscura, no blanco/gris (eso era el
+      // «camuflaje» lavado del crítico 11-11).
+      // Ciudad (clase 5): tejados de ~8–12 m con tono propio (zinc gris, fibrocemento claro, teja apagada, alguno azul)
+      // que bajan la saturación de la foto de 10 m: de lejos el pueblo se leía como manchas naranjas (crítico 11-11).
+      if (wu > 0.05) {
+        const tx = Math.floor((X + 3 * ruido(X / 9, Y / 9)) / 10), ty = Math.floor((Y + 3 * ruido(X / 9 + 5, Y / 9)) / 10);
+        const hh = hash(tx * 7 + 3, ty * 13 + 1), v = 120 + 95 * hash(tx + 11, ty + 17);
+        const roof = hh < 0.45 ? [v, v, v * 1.02] : hh < 0.7 ? [v * 1.05, v, v * 0.95] : hh < 0.9 ? [v * 1.0, v * 0.82, v * 0.72] : [v * 0.85, v * 0.92, v * 1.05];
+        const o2 = (j * 256 + i) * 4;
+        out[o2] = roof[0]; out[o2 + 1] = roof[1]; out[o2 + 2] = roof[2]; out[o2 + 3] = Math.min(1, wu) * 150;
+        continue;
+      }
+      const f = Math.min(1, wb);
+      if (d > 0) { out[o] = 255 - 70 * f; out[o + 1] = 246 - 18 * f; out[o + 2] = 228 - 128 * f; out[o + 3] = d * 255; }
+      else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }
     }
   }
   return out;
@@ -361,6 +475,69 @@ export const clasesEnPuntos = async (z, pts) => {
 const hex = (s) => /^[0-9a-f]{6}$/i.test(s ?? '') ? [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)) : undefined;
 const num = (s, d) => { const v = Number(s); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
 let VACIA = null;
+const solDe = (t) => { const [az, el] = String(t ?? '').split(',').map(Number); return Number.isFinite(az) && Number.isFinite(el) ? {az, el} : undefined; };
+
+/**
+ * Orilla y aguas someras (crítico del 11-11, «Starship desde Necoclí»: franja BEIGE de bordes rectos a lo largo de toda la
+ * costa). Causa raíz: la tierra del estilo es el polígono de Natural Earth (costa de ~1 km de error, tramos rectos) y la
+ * cobertura de WorldCover deja el agua transparente: donde NE dice tierra y WorldCover dice agua quedaba el beige liso de
+ * NE. Ahora el agua de WorldCover (10 m) junto a la costa se pinta OPACA con el color de someras del estilo hasta ~1,6 km
+ * mar adentro (más que el error de NE) y se funde a transparente después (el mar del estilo sigue mandando lejos), con una
+ * línea de espuma suave pegada a la orilla. La distancia a tierra se mide con las 8 teselas vecinas: sin costuras.
+ * `agua`: color de someras [r, g, b]. Devuelve RGBA 256×256 que se compone DEBAJO de la cobertura de tierra.
+ */
+const ANCHO_ORILLA_M = 1600;
+export const pintarOrilla = (vecinas, z, y, agua) => {
+  const n = 2 ** z;
+  const lat = latDeY((y + 0.5) / n);
+  const mPx = (40075016.7 * Math.cos((lat * Math.PI) / 180)) / (SS * n);
+  const out = new Uint8Array(256 * 256 * 4);
+  if (mPx > ANCHO_ORILLA_M / 3) return out; // a escala de país la franja no llega a 3 px: no hace falta
+  const M = Math.min(SS, Math.ceil((ANCHO_ORILLA_M * 1.2) / mPx)); // margen de vecinas que importa
+  const W = SS + 2 * M;
+  const INF = 1e9;
+  const d = new Float32Array(W * W).fill(INF);
+  const tierra = (c) => c > 0 && c !== SIN_DATO;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const gi = i - M + SS, gj = j - M + SS; // en la rejilla 3×3 de vecinas
+    const t = vecinas[Math.floor(gj / SS) * 3 + Math.floor(gi / SS)];
+    if (!t) continue;
+    if (tierra(t[(gj % SS) * SS + (gi % SS)])) d[j * W + i] = 0;
+  }
+  // Distancia de chaflán (3-4) en dos pasadas, en píxeles × 3.
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i; let v = d[k];
+    if (i > 0) v = Math.min(v, d[k - 1] + 3);
+    if (j > 0) { v = Math.min(v, d[k - W] + 3); if (i > 0) v = Math.min(v, d[k - W - 1] + 4); if (i < W - 1) v = Math.min(v, d[k - W + 1] + 4); }
+    d[k] = v;
+  }
+  for (let j = W - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+    const k = j * W + i; let v = d[k];
+    if (i < W - 1) v = Math.min(v, d[k + 1] + 3);
+    if (j < W - 1) { v = Math.min(v, d[k + W] + 3); if (i < W - 1) v = Math.min(v, d[k + W + 1] + 4); if (i > 0) v = Math.min(v, d[k + W - 1] + 4); }
+    d[k] = v;
+  }
+  const centro = vecinas[4];
+  const hondo = agua.map((v) => v * 0.78);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    let r = 0, g = 0, b = 0, a = 0;
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const ci = 2 * i + di, cj = 2 * j + dj;
+      const c = centro[cj * SS + ci];
+      if (c !== 0) continue; // solo agua conocida
+      const dm = (d[(cj + M) * W + ci + M] / 3) * mPx;
+      const f = Math.min(1, dm / ANCHO_ORILLA_M);
+      const op = 1 - f * f * (3 - 2 * f); // opaca en la orilla, transparente a 1,6 km
+      const espuma = Math.max(0, 1 - dm / Math.max(12, mPx * 1.5)) * 0.55;
+      const col = agua.map((v, q) => v + (hondo[q] - v) * f);
+      r += (col[0] + (250 - col[0]) * espuma) * op; g += (col[1] + (252 - col[1]) * espuma) * op; b += (col[2] + (250 - col[2]) * espuma) * op; a += op;
+    }
+    if (!a) continue;
+    const o = (j * 256 + i) * 4;
+    out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = (a / 4) * 255;
+  }
+  return out;
+};
 
 /** Tesela pintada (PNG) o null. `ruta` = 'g/z/x/y.png' o 'f/z/x/y.png'; `q` = URLSearchParams. */
 export const teselaCobertura = async (ruta, q) => {
@@ -372,7 +549,24 @@ export const teselaCobertura = async (ruta, q) => {
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
-    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5)});
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s'))});
+  const agua = hex(q.get('a'));
+  if (agua) {
+    const n = 2 ** z;
+    const vecinas = await Promise.all([-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => {
+      const yy = y + dy, xx = (x + dx + n) % n;
+      return yy < 0 || yy >= n ? null : dx === 0 && dy === 0 ? clases : clasesTesela(z, xx, yy).catch(() => null);
+    })));
+    const ori = pintarOrilla(vecinas, z, y, agua);
+    // Orilla DEBAJO de la tierra de la cobertura (operador «sobre»: tierra encima).
+    for (let o = 0; o < rgba.length; o += 4) {
+      const at = rgba[o + 3] / 255, ao = ori[o + 3] / 255;
+      if (!ao) continue;
+      const a = at + ao * (1 - at);
+      for (let q2 = 0; q2 < 3; q2++) rgba[o + q2] = (rgba[o + q2] * at + ori[o + q2] * ao * (1 - at)) / a;
+      rgba[o + 3] = a * 255;
+    }
+  }
   return png(rgba);
 };
 
@@ -390,7 +584,9 @@ export const servirCobertura = (req, res, url) => {
     return;
   }
   teselaCobertura(ruta, u.searchParams).then((b) => {
-    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+    const m = /^\/?[gf]\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(ruta);
+    const parcial = m && teselaIncompleta(+m[1], +m[2], +m[3]);
+    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': parcial ? 'no-store' : 'max-age=86400'}).end(b);
     else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
   }, (e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); res.writeHead(500).end(); });
 };

@@ -7,7 +7,7 @@
  "alto": 1920,
  "fps": 30,
  "duracion": 66,
- "estilo": "atlas",
+ "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
   "terreno3d": false,
@@ -23,7 +23,7 @@
   "colorearPaises": false,
   "grano": 0,
   "vineta": 0.45,
-  "desenfoque": 0.6,
+  "desenfoque": 0.05,
   "etalonaje": 0,
   "idioma": "es"
  },
@@ -34,43 +34,44 @@
    "id": "c0",
    "t": 0,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
-   "rumbo": -20,
-   "inclinacion": 45,
+   "rumbo": 175,
+   "inclinacion": 78,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 11.9,
+   "zoom": 16.1,
    "seguir": "starship",
-   "plano": "seguir_vehiculo"
+   "plano": "seguir_vehiculo",
+   "rasante": true
   },
   {
    "id": "c4_99",
    "t": 4.99,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
-   "rumbo": -20,
-   "inclinacion": 45,
+   "rumbo": 168,
+   "inclinacion": 76,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 11.95,
+   "zoom": 14.8,
    "seguir": "starship"
   },
   {
    "id": "c5",
    "t": 5,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 10,
-   "inclinacion": 55,
+   "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10.2,
+   "zoom": 14.6,
    "seguir": "starship",
    "corte": true
   },
@@ -78,21 +79,21 @@
    "id": "c9_49",
    "t": 9.49,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 8,
-   "inclinacion": 55,
+   "inclinacion": 56,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10,
+   "zoom": 13.2,
    "seguir": "starship"
   },
   {
    "id": "c9_5",
    "t": 9.5,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -10,
@@ -107,7 +108,7 @@
    "id": "c13_49",
    "t": 13.49,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -12,
@@ -121,7 +122,7 @@
    "id": "c13_5",
    "t": 13.5,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 14,
@@ -136,7 +137,7 @@
    "id": "c17_49",
    "t": 17.49,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 11,
@@ -150,7 +151,7 @@
    "id": "c17_5",
    "t": 17.5,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -12,
@@ -165,7 +166,7 @@
    "id": "c25_99",
    "t": 25.99,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -15,
@@ -179,7 +180,7 @@
    "id": "c26",
    "t": 26,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 20,
@@ -194,7 +195,7 @@
    "id": "c30_09",
    "t": 30.09,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": 18,
@@ -208,7 +209,7 @@
    "id": "c30_1",
    "t": 30.1,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -30,
@@ -222,7 +223,7 @@
    "id": "c33",
    "t": 33,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -26,
@@ -235,7 +236,7 @@
    "id": "c66",
    "t": 66,
    "centro": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "rumbo": -26,
@@ -255,7 +256,7 @@
    "nombre": "Misión Starship",
    "modo": "lanzamiento",
    "origen": [
-    -76.79,
+    -76.787,
     8.445
    ],
    "destino": [
@@ -333,37 +334,6 @@
    "oculto": false
   },
   {
-   "id": "cg-guia-plataforma",
-   "tipo": "texto",
-   "nombre": "Guía: Plataforma hipotética",
-   "en": [
-    -76.79,
-    8.445
-   ],
-   "texto": "Plataforma hipotética",
-   "traducciones": {
-    "es": {
-     "texto": "Plataforma hipotética"
-    },
-    "en": {
-     "texto": "Hypothetical pad"
-    }
-   },
-   "guia": "codo",
-   "tamano": 26,
-   "color": "#FFFFFF",
-   "mayusculas": true,
-   "cursiva": true,
-   "espaciado": 0.04,
-   "desde": 5.4,
-   "hasta": 9.3,
-   "fundido": 0.3,
-   "oculto": false,
-   "lectura": "rotulo",
-   "ancla": "cg-mision",
-   "radioObjeto": 60
-  },
-  {
    "id": "cg-cifra-altura",
    "tipo": "cifra",
    "nombre": "Cifra: Altura de Starship",
@@ -434,37 +404,6 @@
    "hasta": 21.5,
    "fundido": 0.35,
    "oculto": false
-  },
-  {
-   "id": "cg-guia-torre",
-   "tipo": "texto",
-   "nombre": "Guía: Captura en la torre",
-   "en": [
-    -76.79,
-    8.445
-   ],
-   "texto": "Captura en la torre",
-   "traducciones": {
-    "es": {
-     "texto": "Captura en la torre"
-    },
-    "en": {
-     "texto": "Tower catch"
-    }
-   },
-   "guia": "codo",
-   "tamano": 26,
-   "color": "#FFFFFF",
-   "mayusculas": true,
-   "cursiva": true,
-   "espaciado": 0.04,
-   "desde": 30.3,
-   "hasta": 32.9,
-   "fundido": 0.3,
-   "oculto": false,
-   "lectura": "rotulo",
-   "ancla": "cg-mision",
-   "radioObjeto": 90
   },
   {
    "id": "cg-paso-4",

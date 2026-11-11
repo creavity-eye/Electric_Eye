@@ -68,16 +68,29 @@ float alto(vec2 c) {
   return dot(d, u_unpack);
 }
 
+// Ruido de valor (no periódico): rompe la rejilla de las normal maps que se repiten (crítico del 11-11, PC del usuario:
+// «baldosas» claras en cuadrícula sobre el mar a z~12). Deforma el dominio y modula la fuerza a escala de varias teselas.
+float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float rn(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), u.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) { return 0.5 * rn(p) + 0.3 * rn(p * 2.13 + 7.1) + 0.2 * rn(p * 4.37 + 3.3); }
+const mat2 GIRO = mat2(0.8, 0.6, -0.6, 0.8); // 36,87°: la segunda familia de olas no se alinea con la rejilla
 // Water2: dos fases del mismo flujo que se funden (sin saltos al reiniciar el ciclo).
-vec3 olas(vec2 uv, float ciclo, vec2 flujo) {
+vec3 olas(vec2 uv0, float ciclo, vec2 flujo) {
+  vec2 uv = uv0 + 0.45 * vec2(fbm(uv0 * 0.31), fbm(uv0 * 0.31 + 19.7)) - 0.225;
   float f0 = fract(u_t / ciclo);
   float f1 = fract(u_t / ciclo + 0.5);
   float w = abs(0.5 - f0) / 0.5;
   vec3 a = texture(u_n0, uv + flujo * f0).xyz * 2.0 - 1.0;
   vec3 b = texture(u_n0, uv + flujo * f1).xyz * 2.0 - 1.0;
-  vec3 c = texture(u_n1, uv * 1.7 + vec2(0.31, 0.17) - flujo.yx * 0.6 * f0).xyz * 2.0 - 1.0;
-  vec3 d = texture(u_n1, uv * 1.7 + vec2(0.31, 0.17) - flujo.yx * 0.6 * f1).xyz * 2.0 - 1.0;
-  return mix(a, b, w) + 0.6 * mix(c, d, w);
+  vec2 uv2 = GIRO * uv * 1.618 + vec2(0.31, 0.17);
+  vec3 c = texture(u_n1, uv2 - flujo.yx * 0.6 * f0).xyz * 2.0 - 1.0;
+  vec3 d = texture(u_n1, uv2 - flujo.yx * 0.6 * f1).xyz * 2.0 - 1.0;
+  float amp = 0.55 + 0.9 * fbm(uv0 * 0.17 + 5.0);
+  return (mix(a, b, w) + 0.6 * mix(c, d, w)) * amp;
 }
 
 void main() {
@@ -126,7 +139,9 @@ void main() {
   float a = clamp(sombra * cubre + F * 0.45 * cubre + espuma, 0.0, 1.0);
   // Sólo mar abierto y sólo de cerca: sobre la plataforma manda la foto, y a escala de región las olas (invisibles desde
   // cientos de km) dibujaban vetas blancas en diagonal (referente EOX, 10-11).
-  float abierto = smoothstep(120.0, 600.0, prof) * smoothstep(8.5, 10.0, u_zoom);
+  // En las someras, una capa tenue de oleaje y cielo (35 %): tapa los bloques de compresión de la foto en el agua lisa
+  // del golfo (crítico 11-11, PC t=0) sin esconder el fondo turbio real.
+  float abierto = max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)) * smoothstep(6.5, 8.0, u_zoom); // desde escala de región (golfo liso a z8–9, crítico 11-11)
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
 }`;
 
@@ -278,7 +293,11 @@ export class CapaAgua implements CustomLayerInterface {
     gl.useProgram(p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.disable(gl.DEPTH_TEST);
+    // Con prueba de profundidad: el agua (a nivel del mar) queda DETRÁS del relieve de la costa. Sin ella se pintaba encima
+    // del terreno y el mar se veía como una lámina elevada con borde azul grueso (crítico del 11-11, PC del usuario).
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(false);
     gl.disable(gl.STENCIL_TEST);
     gl.disable(gl.CULL_FACE);
 

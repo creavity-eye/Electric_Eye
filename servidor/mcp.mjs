@@ -483,6 +483,13 @@ const completarSinLectura = async (e, ctx) => {
     // Otro cohete (infraestructura espacial): modelo/cohete/vehiculo con la clave o el nombre (Falcon 9, Larga Marcha 5…).
     const v = resto.vehiculo ?? resto.cohete ?? (m && !/^starship/i.test(String(m)) ? m : null);
     e = {...resto, tipo: 'ataque', modo: 'lanzamiento', ...(v ? {vehiculo: v} : {})};
+    // Un lanzamiento se ve con la foto real del sitio (crítico del 11-11, Necoclí: el atlas/geopolítico pastel parecía un
+    // tablero de juego, con costa poligonal y trama urbana rosa). Si el estilo es el de por defecto, pasa a Hiperreal y el
+    // desenfoque de tilt-shift queda sutil. Un estilo elegido a propósito (otro que atlas) no se toca.
+    if (ctx.p && (ctx.p.estilo ?? 'atlas') === 'atlas') {
+      ctx.p.estilo = 'hiperreal';
+      if (ctx.p.opciones) ctx.p.opciones.desenfoque = Math.min(ctx.p.opciones.desenfoque ?? 0.2, 0.2);
+    }
   }
   switch (e.tipo) {
     case 'pais': {

@@ -275,6 +275,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Datos: Natural Earth · Relieve: Mapzen/Joerd, AWS Terrain Tiles': 'Data: Natural Earth · Relief: Mapzen/Joerd, AWS Terrain Tiles',
   'Datos: Natural Earth · Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0 · Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público · Relieve: Mapzen/Joerd, AWS Terrain Tiles':
     'Data: Natural Earth · Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0 · Bathymetry: GEBCO_2025 Grid (GEBCO Compilation Group 2025), public domain · Relief: Mapzen/Joerd, AWS Terrain Tiles',
+  'Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público':
+    'Bathymetry: GEBCO_2025 Grid (GEBCO Compilation Group 2025), public domain',
   'Cómo se trabaja': 'How it works',
   '1. Busca un lugar o navega el mapa (arrastrar = mover, clic derecho + arrastrar = girar e inclinar).':
     '1. Find a place or navigate the map (drag = move, right-click + drag = rotate and tilt).',

@@ -1,5 +1,6 @@
 import {fijarIdiomaMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
+import {fijarCosta} from './costa-viva';
 import {solMapa} from './sol-mapa';
 import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
 import {anotar, medir} from './perfil';
@@ -1865,6 +1866,8 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
   if (r) r.hasta = Math.max(r.hasta, +t.toFixed(2));
   else registroBajoPanel.set(clave, {rotulo, panel, desde: +t.toFixed(2), hasta: +t.toFixed(2)});
 };
+/** Nombre para comparar: sin tildes, sin mayúsculas y sin signos (MARSELLA = «Marsella», BOGOTÁ = «Bogota»). */
+const normalizarNombre = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
   const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
@@ -1915,6 +1918,10 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   }
   const nuevas = new Set<number>();
   const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
+  const puntosPin = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05)
+    .map((f) => { const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]); return [c.x, c.y] as const; });
+  // Y si una cartela lleva el mismo nombre (MARSELLA y «Marsella» a 1 km, z14), aunque los puntos no coincidan.
+  const nombresPin = new Set([...pins, ...textos].map((f) => normalizarNombre(String((f.properties as {texto?: string}).texto ?? ''))).filter(Boolean));
   // Para los paneles del overlay, solo los rótulos ya visibles (no en su fundido).
   const vis = cajas.map((_, i) => i).filter((i) => opacidades[i] >= 0.6);
   Object.assign(ultimasCajas, {cajas: vis.map((i) => cajas[i]), nombres: vis.map((i) => nombres[i]), ancho: W || 1});
@@ -1958,6 +1965,12 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
       }
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
+      // Un pin con cartela en el mismo sitio YA nombra la ciudad (barrido global 11-11: «Nuuk» del mapa base pegado a la
+      // cartela «NUUK»; «Cuzco» junto a «CUSCO»): la del mapa base se apaga, nunca dos nombres para un punto.
+      if (puntosPin.some((q) => Math.hypot(q[0] - s.x, q[1] - s.y) < 34 * (H / 540)) || nombresPin.has(normalizarNombre(ci.nombre))) {
+        nuevas.add(ci.id);
+        continue;
+      }
       // Punto y nombre. Atlas: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad). Los demás
       // estilos: a la derecha, a media altura, desfasado 0,6 em, de 11 px a z3 a 16 px a z8 («Roma» bajo «EL ASCENSO
       // OTOMANO» en el hipsométrico no se apagaba con la caja del atlas).
@@ -2170,6 +2183,28 @@ export const zonaUtilRotulos = (W: number, H: number): Caja => {
 };
 /** Cuerpo mínimo (px CSS del mapa) de un rótulo: en móvil, LETRA_MOVIL.rotulo sobre 1080 de ancho; en horizontal, 12. */
 export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H) ? (LETRA_MOVIL.rotulo / 1080) * W : 12);
+
+/**
+ * Nombres de país del mapa base que pisan una cartela o un texto de la pieza (barrido global 11-11: «RD DEL CONGO» bajo
+ * «SELVA DEL CONGO» a z10): se apagan (feature-state 'tapado', BORDE_PAIS en estilos.ts) mientras pisen. Un rótulo a
+ * opacidad 0 sigue colocado (MapLibre no lo quita de la colisión), así que la consulta es estable y no parpadea.
+ */
+const tapados = new WeakMap<MapLibre, Set<string>>();
+const CAPAS_PAIS = ['paises-etiquetas', 'paises-etiquetas-vecinos', 'mm-etiquetas-extra', 'mm-etiquetas-extra-v'];
+const apagarPaisesTapados = (map: MapLibre, cajas: [number, number, number, number][]) => {
+  const capas = CAPAS_PAIS.filter((c) => map.getLayer(c));
+  const nuevos = new Set<string>();
+  if (capas.length) for (const c of cajas) {
+    for (const f of map.queryRenderedFeatures([[c[0] - 4, c[1] - 4], [c[2] + 4, c[3] + 4]], {layers: capas})) {
+      if (f.source === 'ne-etiquetas' && f.id != null) nuevos.add(String(f.id));
+    }
+  }
+  const previos = tapados.get(map) ?? new Set<string>();
+  if (nuevos.size === previos.size && [...nuevos].every((x) => previos.has(x))) return;
+  for (const iso of previos) if (!nuevos.has(iso)) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: false});
+  for (const iso of nuevos) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: true});
+  tapados.set(map, nuevos);
+};
 
 /** Rótulos del reel descartados en el último fotograma (px CSS del mapa), con lo que estorbaba: window.eeDescartesReel. */
 export const descartesReel: {texto: string; ancla: [number, number]; w: number; h: number; zona: Caja; uR: number; obstaculos: Caja[]}[] = [];
@@ -2389,6 +2424,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       }
     }
   }
+  apagarPaisesTapados(map, puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)));
 };
 
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {
@@ -2399,6 +2435,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const zonas: GeoJSON.Feature[] = [];
   const rutas: GeoJSON.Feature[] = [];
   const flechas: GeoJSON.Feature[] = [];
+  const flechas3d: GeoJSON.Feature[] = [];
   const pins: GeoJSON.Feature[] = [];
   const textos: GeoJSON.Feature[] = [];
   // Fichas de columnas, para apartarlas en pantalla si se pisan (dos columnas cercanas: Guavio y Chivor, a 40 km).
@@ -2427,7 +2464,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     // Un país que cambia de color: el viejo sigue entero hasta que el nuevo ha entrado del todo (geo.ts, relevoDe).
     const relevo = e.tipo === 'pais' && vida[1] != null ? relevoDe(e, p.elementos as Elemento[]) : undefined;
     if (relevo && vida[1] != null && !cortesVida.some((c) => Math.abs(c - (vida[1] as number)) < 0.15)) vida[1] += Math.max(0.0001, relevo.fundido);
+    // Lanzamiento: la lanzadera (torre y mesa con la pila) está en escena desde el primer fotograma, antes del encendido
+    // (crítico del 11-11: a t=0 el reel del PC no tenía torre; regla 7 de CLAUDE.md, sin lanzadera no hay Starship).
+    if (e.tipo === 'ataque' && e.modo === 'lanzamiento') vida[0] = Math.min(vida[0], 0);
     let op = esRelleno ? visibilidadConCortes(t, vida[0], vida[1], e.fundido, cortesVida) : visibilidad(t, vida[0], vida[1], e.fundido);
+    if (e.tipo === 'ataque' && e.modo === 'lanzamiento' && t <= e.desde) op = 1;
     if (opts.seleccion === e.id && op === 0) op = 0.25; // fantasma del elemento seleccionado fuera de su tiempo
     if (op <= 0) continue;
 
@@ -2502,8 +2543,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           ? acortarKm(linea, 2 * esloraKm(modeloMovil, e.tamanoMovil ?? 1, linea[linea.length - 1][1], map.getZoom())) : linea;
         if (trazo.length >= 2) rutas.push({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: trazo}});
         if (e.flecha) {
-          flechas.push({type: 'Feature', properties: {...props, rumbo: rumboFinal(linea)},
+          const rumbo = rumboFinal(linea);
+          // La punta plana (icono) queda de respaldo invisible; la que se ve es la cabeza 3D (cabezaFlecha3d).
+          flechas.push({type: 'Feature', properties: {...props, op: RUTAS_PLANAS() ? op : 0, rumbo},
             geometry: {type: 'Point', coordinates: linea[linea.length - 1]}});
+          flechas3d.push(cabezaFlecha3d(linea[linea.length - 1] as [number, number], rumbo, e.grosor, map.getZoom(), e.color, op));
         }
         break;
       }
@@ -2737,6 +2781,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijar:mm-zonas', () => fijar(map, 'mm-zonas', fc(zonas)));
   medir('ae.fijar:mm-rutas', () => fijar(map, 'mm-rutas', fc(rutas)));
   medir('ae.fijar:mm-flechas', () => fijar(map, 'mm-flechas', fc(flechas)));
+  medir('ae.fijar:mm-flechas3d', () => fijar(map, 'mm-flechas3d', fc(RUTAS_PLANAS() ? [] : flechas3d)));
+  // Láminas antes/después (scripts/lamina-rutas.mjs): window.__rutasPlanas apaga el volumen nuevo.
+  for (const id of ['mm-rutas-filo', 'mm-rutas-avance']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', RUTAS_PLANAS() ? 'none' : 'visible');
   medir('ae.apartarFichas', () => apartarFichas(fichasColumna));
   const guias: GeoJSON.Feature[] = [];
   medir('ae.encajarRotulos', () => encajarRotulos(map, p, t, textos, pins, guias));
@@ -2767,6 +2814,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijarVida', () => fijarVida(map, t));
   // Agua viva del estilo hiperreal (src/agua-viva.ts): el oleaje avanza solo con el tiempo del vídeo.
   medir('ae.fijarAgua', () => fijarAgua(map, p.estilo === 'hiperreal', t, solMapa(p.opciones, map.getCenter().lat))); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
+  // Costa viva a escala de ciudad (src/costa-viva.ts): espuma, someras→profundas, brillo y arena mojada en todos los estilos.
+  medir('ae.fijarCosta', () => fijarCosta(map, p.opciones.costaViva !== false, t, p.estilo, solMapa(p.opciones, map.getCenter().lat)));
   medir('ae.fijarHitos', () => fijarHitos(map));
   medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
   if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));
@@ -2894,4 +2943,25 @@ export const borrador = (map: MapLibre, puntos: [number, number][]) => {
   const feats: GeoJSON.Feature[] = puntos.map((pt) => ({type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: pt}}));
   if (puntos.length > 1) feats.push({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: puntos}});
   fijar(map, 'mm-borrador', fc(feats));
+};
+
+/**
+ * Cabeza de flecha 3D de una ruta: punta en cuña con muesca trasera (no un triángulo plano), medida en píxeles del
+ * grosor de la ruta y pasada a metros al zoom actual, extruida con canto (fill-extrusion de mm-flechas3d): se ve en
+ * perspectiva al inclinar la cámara, recibe la luz del mapa y su sombra (mm-flechas3d-sombra) cae sobre el relieve.
+ */
+const RUTAS_PLANAS = () => Boolean((globalThis as {__rutasPlanas?: boolean}).__rutasPlanas);
+
+export const cabezaFlecha3d = (en: [number, number], rumbo: number, grosor: number, zoom: number, color: string, op: number): GeoJSON.Feature => {
+  const mpp = (40075016.686 * Math.cos((en[1] * Math.PI) / 180)) / (512 * 2 ** zoom); // metros por píxel
+  const L = grosor * 3.4 * mpp, W = grosor * 2.8 * mpp;
+  const r = (rumbo * Math.PI) / 180;
+  const fx = Math.sin(r), fy = Math.cos(r); // adelante (este, norte)
+  const px = fy, py = -fx; // derecha
+  const m2g = (dx: number, dy: number): [number, number] =>
+    [en[0] + dx / (111320 * Math.cos((en[1] * Math.PI) / 180)), en[1] + dy / 110540];
+  const pt = (a: number, b: number) => m2g(fx * a + px * b, fy * a + py * b);
+  const anillo = [pt(L * 0.55, 0), pt(-L * 0.45, W / 2), pt(-L * 0.22, 0), pt(-L * 0.45, -W / 2), pt(L * 0.55, 0)];
+  return {type: 'Feature', properties: {color: oscurecer(color, 0.05), op, altura: grosor * 0.9 * mpp},
+    geometry: {type: 'Polygon', coordinates: [anillo]}};
 };

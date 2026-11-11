@@ -48,8 +48,14 @@ const pasos = [
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
+  // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
+  // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
+  ['Efectos brutales: humo, estelas, despegues y aterrizajes', 'node', ['scripts/prueba-particulas.mjs']],
   ['Luz del relieve (Copernicus GLO-30, sombras del sol, cielo) y perspectiva aérea en todos los estilos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-relieve-luz.mjs']],
   ['Starship: captura en la torre de cerca en todo proyecto (editor incluido)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-captura-siempre.mjs']],
+  ['Crítico Starship: torre a escala de la pila, captura visible, descenso vertical, zonas seguras de texto, agua sin lámina ni rejilla', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-critico-starship.mjs']],
+  ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
+  ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
   ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],
   // Plataformas en tierra firme con margen a la costa (queja de la captura sobre el mar, 10-11).
@@ -79,6 +85,12 @@ const pasos = [
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
   // Miniaturas de la biblioteca de Objetos: una por pieza 3D del catálogo, en el índice, llena (≥ 60 % del lado) y centrada.
   ['Miniaturas de Objetos: todas y bien encuadradas', 'node', ['scripts/prueba-miniaturas-objetos.mjs']],
+  // Acabado PBR (src/acabado-pbr.ts): ninguna pieza militar plana (≥ 60 % de superficie con paneles/remaches/suciedad,
+  // ≥ 80 % PBR) y el sombreador compila en una foto real por tipo. Rutas con sombra proyectada, filo y brillo de avance.
+  ['Acabado PBR de las piezas militares', 'node', ['scripts/prueba-acabado-piezas.mjs', String(PUERTO_BASE + 31)],
+    {solo: /(3d|catalogo|acabado|armas|modelos|three|package-lock)/i}],
+  ['Rutas con volumen: sombra, filo, brillo de avance y cabeza 3D', 'node', ['scripts/prueba-rutas-acabado.mjs']],
+  ['Legibilidad de rótulos: halo en todo texto del mapa y contraste de leyenda', 'node', ['scripts/prueba-legibilidad-rotulos.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
   // encontrable por su título ES y EN; búsquedas reales («ferrocarril», «railway», «1846», «iran» sin tilde).
   // Gráficos de cine (directives/estilo-cine-realista.md, reglas 9–12): títulos de paso numerados ES/EN sin mezcla, doble
@@ -117,6 +129,15 @@ const pasos = [
   // hiperreal, galería en inglés, plantilla 9:16) con sus detectores (ciudad ausente, textos cortados, idioma, negro…);
   // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
   ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
+  // Barrido global (orden del 11-11: el nivel de Necoclí en TODOS los mapas): 4 de los 36 casos de scripts/qa/global.mjs
+  // (selva hiperreal, costa atlas, ciudad geopolítica, océano abierto) a zooms 6/10/14/17 con los detectores del cazador
+  // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
+  // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
+  ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
+  ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
+  ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
+  ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
+  ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)
@@ -178,9 +199,15 @@ const pasos = [
   ['Mar sin bloque de tierra (todos los estilos)', 'node', ['scripts/prueba-mar-sin-bache.mjs']],
   ['Cobertura del suelo: teselas WorldCover deterministas y sin plano', 'node', ['scripts/prueba-cobertura-suelo.mjs']],
   ['Tintas del mar por profundidad (estilos gráficos)', 'node', ['scripts/prueba-tintas-mar.mjs']],
+  // Costa viva z11–16 (src/costa-viva.ts): orilla real de OSM con distancia por tesela (sin bordes rectos ni costuras),
+  // exposición (sin rompientes en dársenas), espuma animada con el tiempo del vídeo, sol del mapa, arena mojada en foto.
+  ['Costa viva: espuma, someras→profundas, brillo y arena mojada (orilla real)', 'node', ['scripts/prueba-costa-viva.mjs']],
   ['Hiperreal: foto real sin bachas a toda escala', 'node', ['scripts/prueba-hiperreal-bachas.mjs', String(PUERTO_BASE + 16002)]],
   // Perfil de luz de cine (directives/estilo-cine-realista.md): contraste ≥ 0,40, luminancia 0,28–0,55, R/B ≥ 0,95,
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
+  // Película de cine (src/lente-mapa.ts) y pulso de cámara (src/camara.ts) medidos contra el perfil hora dorada del referente
+  // (R/B 1,25–1,6, contraste 0,45–0,70); la tarde sin viraje y el atlas intacto.
+  ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],

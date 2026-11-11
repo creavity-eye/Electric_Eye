@@ -23,7 +23,7 @@ const HOJAS = join(RAIZ, 'referencias', 'videos', 'us-space-force', 'hojas');
 const REF = {paso: ['hoja-005.jpg', 640, 540], guia: ['hoja-005.jpg', 1600, 540], cifra: ['hoja-017.jpg', 640, 0]};
 const CASOS = {
   ataque: [['paso', 4.9, 'PASO 1 · misiles'], ['cifra', 8.2, 'Cifra 1 450 km'], ['paso', 10.1, 'PASO 2 · interceptación'], ['guia', 11.2, 'Guía → Cúpula de Hierro'], ['guia', 13.4, 'Guía → Arrow 3']],
-  'necocli-iss': [['paso', 6.6, 'PASO 1 · despegue'], ['guia', 7.4, 'Guía → plataforma'], ['cifra', 12, 'Cifra 121 m'], ['paso', 15.3, 'PASO 2 · separación'], ['guia', 32, 'Guía → torre'], ['cifra', 41, 'Cifra 28 000 km/h'], ['paso', 57, 'PASO 6 · acoplamiento']],
+  'necocli-iss': [['paso', 6.6, 'PASO 1 · despegue'], ['guia', 7.4, 'Guía → plataforma'], ['cifra', 12, 'Cifra 121 m'], ['paso', 15.3, 'PASO 2 · separación'], ['cifra', 41, 'Cifra 28 000 km/h'], ['paso', 57, 'PASO 6 · acoplamiento']],
 };
 
 const vite = spawn('npx', ['vite', '--port', String(puerto), '--strictPort', '--host', '127.0.0.1'], {cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], detached: true});

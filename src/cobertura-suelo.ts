@@ -5,6 +5,7 @@
 // inserta tras la última capa de suelo (ANCLAS); lo que vaya encima (sombreado, agua, bruma) no necesita saber de ella.
 import type {ExpressionSpecification, LayerSpecification, SourceSpecification} from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo} from './proyecto';
+import {solMapa} from './sol-mapa';
 
 export const FUENTE_COBERTURA = 'cobertura-suelo';
 export const ATRIBUCION_COBERTURA = '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)';
@@ -27,7 +28,8 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas'},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
-  hiperreal: {modo: 'f', g: 0.55, op: 1, desde: 13},
+  // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
+  hiperreal: {modo: 'f', g: 0.55, op: 0.45, desde: 13},
   satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
   tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
 };
@@ -42,20 +44,31 @@ const hex6 = (c: string) => {
   return r ? r.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, '0')).join('') : 'eee4cd';
 };
 
+/** Color de someras: el mar del estilo aclarado hacia el turquesa de un bajo arenoso (≈ 35 %). */
+export const someras = (mar: string) => {
+  const m = hex6(mar), t = [0x8e, 0xd3, 0xc7];
+  return [0, 2, 4].map((i, q) => Math.round(parseInt(m.slice(i, i + 2), 16) * 0.65 + t[q] * 0.35).toString(16).padStart(2, '0')).join('');
+};
+
 /** Activa la cobertura del suelo en el estilo (salvo `texturasSuelo: false`). Modifica `capas` y `fuentes`. */
 export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<string, SourceSpecification>, id: EstiloId,
-  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string) => {
+  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string, agua?: string) => {
   const a = AJUSTES_COBERTURA[id];
   if (!a || (o as {texturasSuelo?: boolean}).texturasSuelo === false) return;
   let i = -1;
   capas.forEach((c, j) => { if (ANCLAS.includes(c.id)) i = j; });
   if (i < 0) return;
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}` : `g=${a.g}`;
+  // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
+  // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
-    minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
+    // Gráficos hasta z17 como la foto: sobreescalada desde z15, la trama de cada clase se estiraba 4× y a z17 el suelo
+    // salía de un solo color (barrido global 11-11, Komodo y Járkov en atlas).
+    minzoom: Math.floor(a.desde), maxzoom: 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+  const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
-    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), a.op] as unknown as ExpressionSpecification,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), opMax] as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
 };
 

@@ -6,7 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
+import {teselaCosta} from './costa-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
+import {servirImagenAlta} from './imagen-alta.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
 import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
 import {extname, join, normalize, sep} from 'node:path';
@@ -255,10 +257,21 @@ const atender = (req, res) => {
     });
     return;
   }
+  // Distancia a la orilla real (OSM) de la costa viva (servidor/costa-teselas.mjs). Sin datos: 204.
+  if (ruta.startsWith('/costa/')) {
+    const m = /^\/costa\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
+    void (m ? teselaCosta(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    }, () => res.writeHead(204).end());
+    return;
+  }
   // Textura del estilo Hiperreal (servidor/hiperreal-teselas.mjs): caché fuera del repositorio; lo que falta se pide a EOX
   // (2016, CC BY 4.0) y se guarda. Sin red: 404 y el mapa escala la tesela del nivel de arriba.
   // Cobertura del suelo (ESA WorldCover) pintada por estilo (servidor/cobertura-teselas.mjs).
   if (ruta.startsWith('/cobertura/')) return servirCobertura(req, res);
+  // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs): proveedor y clave en .env; sin configurar, 204.
+  if (ruta.startsWith('/imagen-alta/')) return void servirImagenAlta(req, res);
   if (ruta === '/hiperreal/estado') {
     return res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoHiperreal()));
   }
