@@ -1053,7 +1053,9 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
 // 'duplicado': el país tiene en este plano un rótulo extra en su parte visible (capas.ts, rotulosExtra); el de su punto
 // de siempre se apaga para que no salgan dos (RUSIA dos veces en Irán vertical).
 export const BORDE_PAIS: ExpressionSpecification = ['*', ['coalesce', ['feature-state', 'borde'], 1],
-  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1]];
+  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1],
+  // 'tapado': pisa una cartela o un texto de la pieza (capas.ts, apagarPaisesTapados).
+  ['case', ['boolean', ['feature-state', 'tapado'], false], 0, 1]];
 /** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
 // Sobre un relleno oscuro (feature-state 'oscuro', capas.ts) el nombre va en crema casi opaco.
 export const OSCURO_PAIS: ExpressionSpecification = ['boolean', ['feature-state', 'oscuro'], false];
@@ -1556,6 +1558,7 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),
+  fotoAlta: imagenAltaActiva,
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,

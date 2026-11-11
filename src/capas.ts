@@ -2172,6 +2172,28 @@ export const zonaUtilRotulos = (W: number, H: number): Caja => {
 /** Cuerpo mínimo (px CSS del mapa) de un rótulo: en móvil, LETRA_MOVIL.rotulo sobre 1080 de ancho; en horizontal, 12. */
 export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H) ? (LETRA_MOVIL.rotulo / 1080) * W : 12);
 
+/**
+ * Nombres de país del mapa base que pisan una cartela o un texto de la pieza (barrido global 11-11: «RD DEL CONGO» bajo
+ * «SELVA DEL CONGO» a z10): se apagan (feature-state 'tapado', BORDE_PAIS en estilos.ts) mientras pisen. Un rótulo a
+ * opacidad 0 sigue colocado (MapLibre no lo quita de la colisión), así que la consulta es estable y no parpadea.
+ */
+const tapados = new WeakMap<MapLibre, Set<string>>();
+const CAPAS_PAIS = ['paises-etiquetas', 'paises-etiquetas-vecinos', 'mm-etiquetas-extra', 'mm-etiquetas-extra-v'];
+const apagarPaisesTapados = (map: MapLibre, cajas: [number, number, number, number][]) => {
+  const capas = CAPAS_PAIS.filter((c) => map.getLayer(c));
+  const nuevos = new Set<string>();
+  if (capas.length) for (const c of cajas) {
+    for (const f of map.queryRenderedFeatures([[c[0] - 4, c[1] - 4], [c[2] + 4, c[3] + 4]], {layers: capas})) {
+      if (f.source === 'ne-etiquetas' && f.id != null) nuevos.add(String(f.id));
+    }
+  }
+  const previos = tapados.get(map) ?? new Set<string>();
+  if (nuevos.size === previos.size && [...nuevos].every((x) => previos.has(x))) return;
+  for (const iso of previos) if (!nuevos.has(iso)) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: false});
+  for (const iso of nuevos) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: true});
+  tapados.set(map, nuevos);
+};
+
 /** Rótulos del reel descartados en el último fotograma (px CSS del mapa), con lo que estorbaba: window.eeDescartesReel. */
 export const descartesReel: {texto: string; ancla: [number, number]; w: number; h: number; zona: Caja; uR: number; obstaculos: Caja[]}[] = [];
 (globalThis as unknown as {eeDescartesReel?: () => unknown}).eeDescartesReel = () => structuredClone(descartesReel);
@@ -2390,6 +2412,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       }
     }
   }
+  apagarPaisesTapados(map, puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)));
 };
 
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {

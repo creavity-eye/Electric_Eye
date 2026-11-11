@@ -333,11 +333,16 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
     const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
     return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
   };
+  const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mT = (C * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
     const lat = latDeY((y + (j + 0.5) / 256) / n);
     const mPx = (C * Math.cos((lat * Math.PI) / 180)) / (256 * n); // metros de suelo por píxel
     for (let i = 0; i < 256; i++) {
-      const X = (x * 256 + i) * mPx, Y = (y * 256 + j) * mPx;
+      // Coordenadas de la textura con escala FIJA por zona (la del antepasado z6, ~600 km): con mPx de cada fila, X ≈ 10⁶ m
+      // cambiaba de fase fila a fila y el grano salía en RAYAS horizontales (barrido global 11-11, Chamonix z17;
+      // scripts/prueba-grano-isotropo.mjs). El tamaño en metros sigue siendo el de la fila (mPx) para elegir el mip.
+      const X = (x * 256 + i) * mT, Y = (y * 256 + j) * mT;
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
@@ -356,8 +361,15 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
-        const v = muestra(t, X / t.metros, Y / t.metros, m0);
-        d += w * (m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v);
+        // Isótropo y sin periodo (barrido global 11-11, Chamonix a z17): una sola orientación de la textura repetida cada
+        // 30 m dejaba RAYAS horizontales en todo el casco (asfalto y barro tienen 3–9× más varianza entre filas que entre
+        // columnas). Se suman dos muestras giradas 90° y desplazadas (√½ conserva la amplitud): ni dirección ni retícula.
+        const u = X / t.metros, w2 = Y / t.metros;
+        const fil = (uu, vv) => {
+          const v = muestra(t, uu, vv, m0);
+          return m0 < 9 ? v + (muestra(t, uu, vv, m0 + 1) - v) * (mip - m0) : v;
+        };
+        d += w * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;

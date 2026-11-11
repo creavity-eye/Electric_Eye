@@ -72,6 +72,8 @@ export type ParamsCiudad = {
    * junto a la plataforma). El mapa base (cobertura WorldCover, orilla, relieve) sigue debajo.
    */
   lanzamiento?: boolean;
+  /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
+  fotoAlta?: boolean;
 };
 
 /**
@@ -280,6 +282,37 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   return capas;
 };
 
+/** Zoom en que la foto de satélite del estilo foto (EOX Sentinel-2, 10 m/px) deja de dar detalle propio. */
+export const ZOOM_FIN_FOTO = 14.4;
+/**
+ * Relevo de la foto a escala de calle (estilos foto sin imagen de alta resolución): asfalto de las calles y tejados de
+ * OSM extruidos con su altura (luz y sombra del mapa), en tonos de tejado reales mezclados (zinc, teja, hormigón, grava)
+ * y nunca un color plano único. Entra de ZOOM_FIN_FOTO a +1 sobre la foto que se emborrona.
+ */
+export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
+  const J = JERARQUIA(coloresCiudad(p));
+  const z0 = ZOOM_FIN_FOTO, z1 = ZOOM_FIN_FOTO + 1;
+  const fundido = (max: number) => e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, max]);
+  const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#4B4A48', ['secondary', 'tertiary'], '#5A5855', '#6B6863']);
+  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
+  // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
+  const h = e(['coalesce', ['get', 'render_height'], 6]);
+  const tejado = e(['match', ['%', ['floor', ['*', h, 7]], 6],
+    0, '#8E8A84', 1, '#A0968B', 2, '#7A7774', 3, '#9C6E5A', 4, '#B3ADA4', '#6F6A63']);
+  return [
+    {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
+      layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': asfalto, 'line-opacity': fundido(0.9),
+        'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
+          18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
+    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
+      paint: {'fill-extrusion-color': tejado, 'fill-extrusion-opacity': fundido(0.92),
+        'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
+        'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
+        'fill-extrusion-vertical-gradient': true}},
+  ];
+};
+
 /** Rótulos: ríos, parques, calles, barrios y lugares de interés. Van debajo de los rótulos y textos de la pieza. */
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
@@ -400,7 +433,13 @@ const relevar3d = (capas: LayerSpecification[]) => {
  */
 export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const idx = (id: string) => capas.findIndex((l) => l.id === id);
-  if (p.foto) return p.lanzamiento ? capas : integrarRotulos(capas, p);
+  if (p.foto) {
+    // Más allá de la resolución de la foto (Sentinel-2, 10 m: z14) la ciudad se volvía un borrón sin un solo edificio
+    // (barrido global 11-11, Chamonix y Tamanrasset a z17). Relevo: edificios y calles de OSM con aspecto de foto aérea.
+    const iFoco = idx('mm-foco');
+    if (!p.fotoAlta) capas.splice(iFoco >= 0 ? iFoco : capas.length, 0, ...capasRelevoFoto(p));
+    return p.lanzamiento ? capas : integrarRotulos(capas, p);
+  }
   if (!p.lanzamiento) for (const l of capas) {
     const prop = BASE_QUE_SE_VA[l.id];
     if (!prop) continue;
