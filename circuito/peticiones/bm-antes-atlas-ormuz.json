@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "b-atlas-ormuz",
+      "nombre": "Estrecho de Ormuz",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "atlas",
+      "fuente": "",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true,
+        "ciudadHoraDorada": true,
+        "solFecha": "2026-11-13",
+        "solLat": 26.6
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            56.3,
+            26.6
+          ],
+          "zoom": 9.2,
+          "rumbo": 20,
+          "inclinacion": 56,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "main",
+    "commit": "fcfa6f84"
+  },
+  "id": "bm-antes-atlas-ormuz",
+  "creada": "2026-11-11T11:35:23Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
