@@ -15,11 +15,12 @@ const PUERTO = Number(args.find((a) => /^\d+$/.test(a)) ?? 9041);
 const capt = args.includes('--capturas');
 const sufijo = args.find((a) => a.startsWith('--sufijo='))?.split('=')[1] ?? '';
 const solo = args.find((a) => a.startsWith('--solo='))?.split('=')[1].split(',');
-const CIUDADES = ['bogota', 'nueva-york', 'dubai', 'kiev'].filter((id) => !solo || solo.includes(id));
+// Por defecto solo Bogotá (la puerta debe tardar < 3 min en 4 CPU); --todas para las cuatro (láminas: mejor en el PC con GPU).
+const CIUDADES = (args.includes('--todas') || solo ? ['bogota', 'nueva-york', 'dubai', 'kiev'] : ['bogota']).filter((id) => !solo || solo.includes(id));
 const cat = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.json'), 'utf8')).ciudades;
 const fallos = [];
 const ver = (ok, txt) => { console.log(`${ok ? '✓' : '✗'} ${txt}`); if (!ok) fallos.push(txt); };
-const [ANCHO, ALTO] = [960, 540];
+const [ANCHO, ALTO] = capt ? [960, 540] : [640, 360];
 
 // Métricas en el navegador sobre la imagen: textura (desviación local 4×4 del brillo, media), fracción oscura
 // (sombras) y fracción de píxeles cálidos brillantes (ventanas encendidas).
@@ -90,7 +91,7 @@ try {
       // Lámina: día arriba, noche abajo, con rótulo.
       const pag = await nav.newPage({viewport: {width: ANCHO, height: ALTO * 2}});
       const url = await pag.evaluate(async ([a, b, t]) => {
-        const c = document.createElement('canvas'); c.width = 960; c.height = 1080;
+        const c = document.createElement('canvas'); c.width = 960; c.height = 1080; // lámina a 960 de ancho
         const x = c.getContext('2d');
         for (const [i, u] of [a, b].entries()) { const im = new Image(); im.src = u; await im.decode(); x.drawImage(im, 0, i * 540, 960, 540); }
         x.font = 'bold 22px sans-serif'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 960, 34); x.fillStyle = '#fff'; x.fillText(t, 12, 25);
