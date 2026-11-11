@@ -452,11 +452,17 @@ const plantilla = (k: string, crear: () => THREE.Group) => {
 for (const [nombre, f] of Object.entries(REALES)) {
   CONSTRUCTORES[nombre] = (m, d) => {
     const bando = d?.color ?? '#C74227';
-    return OPTIMIZAR_3D ? plantilla(`${nombre}|${bando}`, () => f({bando})) : f({bando});
+    // Las militares pasan por el catálogo: así llevan el acabado PBR (src/acabado-pbr.ts) como el arsenal por país.
+    const pz = piezaPorClave(nombre);
+    const hacer = () => (pz?.familia === 'militar' ? pz.crear(undefined, bando) : f({bando}));
+    return OPTIMIZAR_3D ? plantilla(`${nombre}|${bando}`, hacer) : hacer();
   };
 }
 // Piezas nuevas (src/modelos-nuevos.ts): Starship, Super Heavy, torre, lanzador y radar de la Cúpula de Hierro, Tamir.
-for (const [nombre, f] of Object.entries(NUEVOS)) CONSTRUCTORES[nombre] = () => (OPTIMIZAR_3D ? plantilla(nombre, () => f()) : f());
+for (const [nombre, f] of Object.entries(NUEVOS)) {
+  const hacer = () => (piezaPorClave(nombre)?.familia === 'militar' ? piezaPorClave(nombre)!.crear() : f());
+  CONSTRUCTORES[nombre] = () => (OPTIMIZAR_3D ? plantilla(nombre, hacer) : hacer());
+}
 // Todo el catálogo 3D (src/catalogo3d.ts): arsenal por país (con la pintura de d.pais), monumentos y piezas civiles.
 for (const p of catalogo3d()) {
   if (CONSTRUCTORES[p.clave]) continue;

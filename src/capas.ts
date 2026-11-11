@@ -2400,6 +2400,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   const zonas: GeoJSON.Feature[] = [];
   const rutas: GeoJSON.Feature[] = [];
   const flechas: GeoJSON.Feature[] = [];
+  const flechas3d: GeoJSON.Feature[] = [];
   const pins: GeoJSON.Feature[] = [];
   const textos: GeoJSON.Feature[] = [];
   // Fichas de columnas, para apartarlas en pantalla si se pisan (dos columnas cercanas: Guavio y Chivor, a 40 km).
@@ -2503,8 +2504,11 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
           ? acortarKm(linea, 2 * esloraKm(modeloMovil, e.tamanoMovil ?? 1, linea[linea.length - 1][1], map.getZoom())) : linea;
         if (trazo.length >= 2) rutas.push({type: 'Feature', properties: props, geometry: {type: 'LineString', coordinates: trazo}});
         if (e.flecha) {
-          flechas.push({type: 'Feature', properties: {...props, rumbo: rumboFinal(linea)},
+          const rumbo = rumboFinal(linea);
+          // La punta plana (icono) queda de respaldo invisible; la que se ve es la cabeza 3D (cabezaFlecha3d).
+          flechas.push({type: 'Feature', properties: {...props, op: RUTAS_PLANAS() ? op : 0, rumbo},
             geometry: {type: 'Point', coordinates: linea[linea.length - 1]}});
+          flechas3d.push(cabezaFlecha3d(linea[linea.length - 1] as [number, number], rumbo, e.grosor, map.getZoom(), e.color, op));
         }
         break;
       }
@@ -2738,6 +2742,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijar:mm-zonas', () => fijar(map, 'mm-zonas', fc(zonas)));
   medir('ae.fijar:mm-rutas', () => fijar(map, 'mm-rutas', fc(rutas)));
   medir('ae.fijar:mm-flechas', () => fijar(map, 'mm-flechas', fc(flechas)));
+  medir('ae.fijar:mm-flechas3d', () => fijar(map, 'mm-flechas3d', fc(RUTAS_PLANAS() ? [] : flechas3d)));
+  // Láminas antes/después (scripts/lamina-rutas.mjs): window.__rutasPlanas apaga el volumen nuevo.
+  for (const id of ['mm-rutas-filo', 'mm-rutas-avance']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', RUTAS_PLANAS() ? 'none' : 'visible');
   medir('ae.apartarFichas', () => apartarFichas(fichasColumna));
   const guias: GeoJSON.Feature[] = [];
   medir('ae.encajarRotulos', () => encajarRotulos(map, p, t, textos, pins, guias));
@@ -2897,4 +2904,25 @@ export const borrador = (map: MapLibre, puntos: [number, number][]) => {
   const feats: GeoJSON.Feature[] = puntos.map((pt) => ({type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: pt}}));
   if (puntos.length > 1) feats.push({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: puntos}});
   fijar(map, 'mm-borrador', fc(feats));
+};
+
+/**
+ * Cabeza de flecha 3D de una ruta: punta en cuña con muesca trasera (no un triángulo plano), medida en píxeles del
+ * grosor de la ruta y pasada a metros al zoom actual, extruida con canto (fill-extrusion de mm-flechas3d): se ve en
+ * perspectiva al inclinar la cámara, recibe la luz del mapa y su sombra (mm-flechas3d-sombra) cae sobre el relieve.
+ */
+const RUTAS_PLANAS = () => Boolean((globalThis as {__rutasPlanas?: boolean}).__rutasPlanas);
+
+export const cabezaFlecha3d = (en: [number, number], rumbo: number, grosor: number, zoom: number, color: string, op: number): GeoJSON.Feature => {
+  const mpp = (40075016.686 * Math.cos((en[1] * Math.PI) / 180)) / (512 * 2 ** zoom); // metros por píxel
+  const L = grosor * 3.4 * mpp, W = grosor * 2.8 * mpp;
+  const r = (rumbo * Math.PI) / 180;
+  const fx = Math.sin(r), fy = Math.cos(r); // adelante (este, norte)
+  const px = fy, py = -fx; // derecha
+  const m2g = (dx: number, dy: number): [number, number] =>
+    [en[0] + dx / (111320 * Math.cos((en[1] * Math.PI) / 180)), en[1] + dy / 110540];
+  const pt = (a: number, b: number) => m2g(fx * a + px * b, fy * a + py * b);
+  const anillo = [pt(L * 0.55, 0), pt(-L * 0.45, W / 2), pt(-L * 0.22, 0), pt(-L * 0.45, -W / 2), pt(L * 0.55, 0)];
+  return {type: 'Feature', properties: {color: oscurecer(color, 0.05), op, altura: grosor * 0.9 * mpp},
+    geometry: {type: 'Polygon', coordinates: [anillo]}};
 };

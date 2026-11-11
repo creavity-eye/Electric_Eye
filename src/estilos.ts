@@ -368,6 +368,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-zonas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-rutas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}, lineMetrics: true},
   'mm-flechas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+  'mm-flechas3d': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-ataques': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-moviles': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-foco': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
@@ -951,11 +952,24 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'line-color': ['get', 'color'], 'line-width': ['*', ['get', 'grosor'], 3.5], 'line-blur': ['*', ['get', 'grosor'], 2.5],
     'line-opacity': ['*', 0.28, ['get', 'op']]}},
   {id: 'mm-rutas-sombra', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
-    'line-color': 'rgba(0,0,0,0.35)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': 3,
-    'line-opacity': ['get', 'op'], 'line-translate': [0, 2]}},
+    // Sombra proyectada del lado contrario al sol de las fotos de atlas (luz del noroeste): desplazada abajo-derecha,
+    // más ancha y difusa con el grosor, como una cinta levantada sobre el relieve.
+    'line-color': 'rgba(0,0,0,0.42)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': ['+', 2, ['*', ['get', 'grosor'], 0.5]],
+    'line-opacity': ['get', 'op'], 'line-translate': [2.5, 3.5], 'line-translate-anchor': 'viewport'}},
   {id: 'mm-rutas', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
     layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op']}},
+  // Filo de luz: cinta clara fina desplazada hacia el sol sobre la ruta continua (volumen de tubo, no trazo plano).
+  {id: 'mm-rutas-filo', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
+    layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+      'line-color': '#FFFFFF', 'line-width': ['*', ['get', 'grosor'], 0.3], 'line-blur': ['*', ['get', 'grosor'], 0.15],
+      'line-opacity': ['*', 0.35, ['get', 'op']], 'line-translate': [-0.6, -0.8], 'line-translate-anchor': 'viewport'}},
+  // Brillo de avance: la cabeza del trazo (último 18 %) se enciende hacia el blanco, como la punta de luz de las rutas
+  // de los documentales; con el trazo animado, el brillo viaja con la punta (line-progress se recalcula cada fotograma).
+  {id: 'mm-rutas-avance', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+    'line-width': ['*', ['get', 'grosor'], 1.6], 'line-blur': ['*', ['get', 'grosor'], 0.6], 'line-opacity': ['get', 'op'],
+    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(255,255,255,0)', 0.82, 'rgba(255,255,255,0)',
+      0.97, 'rgba(255,250,235,0.55)', 1, 'rgba(255,255,255,0.85)']}},
   {id: 'mm-rutas-disc', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 1],
     layout: {'line-cap': 'butt', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op'],
@@ -975,6 +989,13 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'icon-image': ['get', 'img'], 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['*', 0.95, ['get', 'tam']], 'icon-allow-overlap': true,
     'icon-ignore-placement': true}, paint: {'icon-opacity': ['get', 'op']}},
+  // Cabeza de flecha 3D (src/capas.ts, cabezaFlecha3d): sombra difusa sobre el relieve y cuña extruida con canto.
+  {id: 'mm-flechas3d-sombra', type: 'fill', source: 'mm-flechas3d', paint: {
+    'fill-color': '#000000', 'fill-opacity': ['*', 0.3, ['get', 'op']], 'fill-translate': [3, 4], 'fill-translate-anchor': 'viewport',
+    'fill-antialias': true}},
+  {id: 'mm-flechas3d', type: 'fill-extrusion', source: 'mm-flechas3d', paint: {
+    'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'], 'fill-extrusion-base': 0,
+    'fill-extrusion-opacity': 0.97, 'fill-extrusion-vertical-gradient': true}},
   {id: 'mm-flechas', type: 'symbol', source: 'mm-flechas', layout: {
     'icon-image': 'mm-flecha', 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['/', ['get', 'grosor'], 7], 'icon-allow-overlap': true,
@@ -1123,7 +1144,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
       ...(id === 'hiperreal' ? {filter: ['all', ['<=', ['coalesce', ['get', 'rank'], 9], 4], ['!=', ['get', 'nombre_en'], 'Luzon Strait']]} : {}),
       paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
-        : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
+        // Legible sobre cualquier fondo (relieve, satélite): halo fino del papel, apenas visible sobre el mar liso.
+        : {'text-color': c.mar, 'text-halo-color': c.haloPais, 'text-halo-width': 0.8, 'text-halo-blur': 0.6}});
   }
   // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
   const ciudades: LayerSpecification[] = [];
@@ -1174,7 +1196,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             // Debajo de un rótulo de la pieza, la ciudad se apaga (feature-state 'tapada', medido en capas.ts).
             'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1, 'text-halo-blur': 0.6,
             'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
             'icon-opacity': opacidadPunto}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
@@ -1240,7 +1262,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           'symbol-sort-key': ['-', ['coalesce', ['get', 'min_label'], 5],
             ['*', 0.6, ['ln', ['/', ['max', 5, ['coalesce', ['get', 'holgura'], 200]], 100]]]],
           'text-field': rot.mayusculas === false ? nombreCorto(o) : ['upcase', nombreCorto(o)]},
-        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-width': 0}});
+        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-color': c.haloPais, 'text-halo-width': 1, 'text-halo-blur': 0.6}});
     }
     // Los de la historia (en el atlas; en los demás estilos, todos): siempre se pintan, a tamaño pleno, y apartan a los
     // vecinos. Un rótulo protagonista que se apaga y enciende al moverse la cámara se vería mucho en vídeo.
