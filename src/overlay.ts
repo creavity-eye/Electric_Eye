@@ -1740,7 +1740,8 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     const texto = e.mayusculas === false ? e.texto : e.texto.toUpperCase();
     const tam = reel ? LETRA_REEL.rotulo * k : Math.max(30 * u, 0.035 * h);
     ctx.save();
-    ctx.font = `italic 500 ${Math.round(tam)}px ${TITULAR}`;
+    // Estilo común de rótulos (recto); cursiva solo si el elemento la pide expresamente (crítico 11-11).
+    ctx.font = `${e.cursiva === true ? 'italic ' : ''}600 ${Math.round(tam)}px ${TITULAR}`;
     ctx.letterSpacing = `${0.04 * tam}px`;
     // Primero un sitio sin rótulos del mapa debajo; si no hay, basta con no tapar el objeto ni otro texto del overlay.
     // Si en una línea no cabe (9:16 estrecho: Necoclí, el cohete en medio y la telemetría debajo), en dos líneas

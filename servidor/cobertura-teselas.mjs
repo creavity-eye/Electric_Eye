@@ -309,21 +309,47 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
   const C = 40075016.686;
+  // Mezcla SUAVE de clases (crítico 11-11, captura a z17): cada píxel de 10 m de WorldCover salía como un escalón recto
+  // (bordes «tipo Minecraft» entre bosque, pasto y cultivo). Ahora cada textura pesa la fracción de su clase en una ventana
+  // de ~15 m (tablas de áreas sumadas por clase): bordes fundidos, sin escalera, a cualquier zoom.
+  const mSS = (C * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (SS * n);
+  const R = Math.max(1, Math.min(48, Math.round(7.5 / mSS)));
+  const W1 = SS + 1;
+  const presentes = [...new Set(clases)].filter((c) => c && c !== SIN_DATO && TEX_CLASE[c] !== undefined);
+  const sats = new Map();
+  for (const k of [...presentes, -1]) {
+    const S = new Float32Array(W1 * W1);
+    for (let j = 0; j < SS; j++) {
+      let fila = 0;
+      for (let i = 0; i < SS; i++) {
+        const c = clases[j * SS + i];
+        fila += k === -1 ? (c && c !== SIN_DATO ? 1 : 0) : c === k ? 1 : 0;
+        S[(j + 1) * W1 + i + 1] = S[j * W1 + i + 1] + fila;
+      }
+    }
+    sats.set(k, S);
+  }
+  const caja = (S, ci, cj) => {
+    const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
+    return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+  };
   for (let j = 0; j < 256; j++) {
     const lat = latDeY((y + (j + 0.5) / 256) / n);
     const mPx = (C * Math.cos((lat * Math.PI) / 180)) / (256 * n); // metros de suelo por píxel
     for (let i = 0; i < 256; i++) {
       const X = (x * 256 + i) * mPx, Y = (y * 256 + j) * mPx;
-      let d = 0, a = 0;
-      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const c = clases[(2 * j + dj) * SS + 2 * i + di];
-        if (!c || c === SIN_DATO) continue;
-        a++;
+      const ci = 2 * i + 1, cj = 2 * j + 1;
+      const tierra = caja(sats.get(-1), ci, cj);
+      if (tierra <= 0.02) continue;
+      let d = 0;
+      for (const c of presentes) {
+        const w = caja(sats.get(c), ci, cj);
+        if (w <= 0.01) continue;
         const nom = TEX_CLASE[c];
         if (!nom) continue;
-        if (nom === 'copas') { // copas de ~7 m: ruido a dos escalas, se apaga cuando el píxel es mayor que una copa
+        if (nom === 'copas') { // copas de ~7 m: ruido a tres escalas, se apaga cuando el píxel es mayor que una copa
           const amp = Math.max(0, Math.min(1, (9 - mPx) / 6));
-          if (amp > 0) d += amp * (0.7 * ruido(X / 7, Y / 7) + 0.3 * ruido(X / 2.5 + 17, Y / 2.5)) * 1.1;
+          if (amp > 0) d += w * amp * (0.55 * ruido(X / 7, Y / 7) + 0.3 * ruido(X / 2.5 + 17, Y / 2.5) + 0.15 * ruido(X / 23 + 5, Y / 23)) * 0.7;
           continue;
         }
         const t = T[nom];
@@ -331,10 +357,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
         const v = muestra(t, X / t.metros, Y / t.metros, m0);
-        d += m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v;
+        d += w * (m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v);
       }
-      if (!a) continue;
-      d = Math.max(-1, Math.min(1, (d / 4) * g));
+      d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;
       // Luz blanca cálida o sombra fría con alfa: suma grano sin mover el tono medio de la foto.
       if (d > 0) { out[o] = 255; out[o + 1] = 246; out[o + 2] = 228; out[o + 3] = d * 255; }

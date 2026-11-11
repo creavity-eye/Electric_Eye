@@ -143,5 +143,13 @@ const mn = fuente('src/modelos-nuevos.ts');
 if (!/rgba\(104,92,70,0\.85\)/.test(mn) || !/color: '#9C978D'/.test(mn)) mal('delantal/hormigón de la plataforma claros (halo blanco)');
 if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-suelo.ts'))) mal('cobertura de foto opaca a z17 (mosaico)');
 
+// 15) Plataforma integrada (talud de grava y carretera de acceso), cobertura con mezcla suave de clases, someras con oleaje,
+//     terrazas del atlas difuminadas, guías rectas
+if (!/const talud = /.test(mn) || !/asfaltoAcceso/.test(mn)) mal('la losa de la plataforma sin talud ni carretera de acceso');
+if (!/sats\.set\(k, S\)/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura de foto con clases en escalera (sin mezcla suave)');
+if (!/0\.35 \* smoothstep\(2\.0, 15\.0, prof\)/.test(agua)) mal('someras sin capa de oleaje (bloques de la foto)');
+if (!/id: 'mar-terrazas-suave'/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos');
+if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cursiva');
+
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

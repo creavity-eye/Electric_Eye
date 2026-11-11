@@ -870,6 +870,14 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
+      // Borde de cada terraza difuminado (crítico 11-11, PC t=20: los escalones de Natural Earth se leían como cortes rectos
+      // poligonales a escala de región). Una línea ancha y desenfocada del color de la terraza funde el escalón, más ancha
+      // cuanto más cerca (en px de pantalla), sin perder la lectura del atlas clásico de lejos.
+      capas.push({id: 'mar-terrazas-suave', type: 'line', source: 'ne-terrazas', layout: {'line-join': 'round'}, paint: {
+        'line-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
+        'line-width': ['interpolate', ['exponential', 2], ['zoom'], 3, 2, 7, 18, 10, 60] as unknown as ExpressionSpecification,
+        'line-blur': ['interpolate', ['exponential', 2], ['zoom'], 3, 2, 7, 18, 10, 60] as unknown as ExpressionSpecification,
+        'line-opacity': 0.7}});
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {

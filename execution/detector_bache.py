@@ -100,24 +100,54 @@ def medir(ruta, umbral=UMBRAL):
                 largo = max(largo, b - inicio)
             mejor = max(mejor, largo)
         recto = float(mejor / min(bh, bw))
-    return {'liso': round(frac, 3), 'mancha': round(mancha, 3), 'borde_recto': round(recto, 3), 'ancho': w, 'alto': h}
+    # Vista espacial (cielo negro + Tierra): el negro del espacio es liso por naturaleza, no un bache del mapa.
+    espacio = bool((lum < 18).mean() > 0.3)
+    return {'liso': round(frac, 3), 'mancha': round(mancha, 3), 'borde_recto': round(recto, 3), 'ancho': w, 'alto': h, 'espacio': espacio}
+
+
+def escalera(ruta, T=64):
+    """Pixelado: densidad (‰) de escalones axiales rectos (borde fuerte en un eje, nada en el otro, ≥ 6 px seguidos) en
+    teselas de 64 px sin estructuras densas (piezas 3D, texto). Calibrado: foto ampliada en bloques a z17 (captura PC del
+    11-11) 7–9 ‰; fotos sanas ≤ 0,3 ‰; planos con titular y placas ≤ 3,7 ‰."""
+    im = np.asarray(Image.open(ruta).convert('L'), dtype=np.float32)
+    im = im[:int(im.shape[0] * 0.9)]
+    gx = np.abs(np.diff(im, axis=1))[:-1, :]
+    gy = np.abs(np.diff(im, axis=0))[:, :-1]
+    vx = ((gx > 6) & (gy < 2)).astype(np.int32)
+    vy = ((gy > 6) & (gx < 2)).astype(np.int32)
+    k = 6
+    cx = np.cumsum(vx, 0); sx = np.zeros_like(vx); sx[k:] = (cx[k:] - cx[:-k]) >= k
+    cy = np.cumsum(vy, 1); sy = np.zeros_like(vy); sy[:, k:] = (cy[:, k:] - cy[:, :-k]) >= k
+    st = (sx + sy) > 0
+    ed = (gx > 6) | (gy > 6)
+    H, W = st.shape
+    tot = n = 0
+    for j in range(0, H - T, T):
+        for i in range(0, W - T, T):
+            if ed[j:j + T, i:i + T].mean() > 0.3:
+                continue
+            n += 1
+            tot += st[j:j + T, i:i + T].mean()
+    return round(tot / max(1, n) * 1000, 3)
 
 
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
-    lim = {'liso': float(opt.get('max-liso', 0.5)), 'mancha': float(opt.get('max-mancha', 0.35)), 'borde_recto': float(opt.get('max-borde', 0.25))}
+    lim = {'liso': float(opt.get('max-liso', 0.5)), 'mancha': float(opt.get('max-mancha', 0.35)), 'borde_recto': float(opt.get('max-borde', 0.25)),
+           'pixelado': float(opt.get('max-pixelado', 5.0))}
     fallos = 0
     res = {}
     for r in args:
         m = medir(r)
-        malo = [k for k, v in lim.items() if m[k] > v]
+        m['pixelado'] = escalera(r)
+        malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v]
         m['bien'] = not malo
         res[r] = m
         if malo:
             fallos += 1
         if '--json' not in argv:
-            print(f"{'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']}"
+            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']}"
                   + (f"  ← {', '.join(malo)}" if malo else ''))
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))

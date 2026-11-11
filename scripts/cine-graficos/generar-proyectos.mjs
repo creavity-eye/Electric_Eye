@@ -18,7 +18,7 @@ const tr = (es, en, campo = 'texto') => ({[campo]: es, traducciones: {es: {[camp
 const paso = (id, desde, hasta, es, en, etapa = 'paso') => ({id, tipo: 'titulo', nombre: `Paso: ${es}`, ...tr(es, en), subtitulo: '',
   posicion: 'arriba', lectura: 'paso', etapa, desde, hasta, fundido: 0.35, oculto: false});
 const guia = (id, desde, hasta, en, es, enTxt, extra = {}) => ({id, tipo: 'texto', nombre: `Guía: ${es}`, en, ...tr(es, enTxt),
-  guia: 'codo', tamano: 26, color: '#FFFFFF', mayusculas: true, cursiva: true, espaciado: 0.04, desde, hasta, fundido: 0.3,
+  guia: 'codo', tamano: 26, color: '#FFFFFF', mayusculas: true, cursiva: false, espaciado: 0.04, desde, hasta, fundido: 0.3,
   oculto: false, lectura: 'rotulo', ...extra});
 const cifra = (id, desde, hasta, valor, unidad, es, en, fuente, posicion = 'derecha') => ({id, tipo: 'cifra', nombre: `Cifra: ${es}`,
   valor, unidad, prefijo: '', sufijo: '', ...tr(es, en, 'etiqueta'), decimales: 0, posicion, crece: 1.2, color: '#E0A526',

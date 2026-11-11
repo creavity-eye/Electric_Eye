@@ -803,6 +803,31 @@ export const torreLanzamiento = () => {
   // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
   const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#9C978D', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
+  // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
+  // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
+  // de acceso de asfalto con arcén que sale del lado de la torre (tierra adentro: el cohete se aleja de ella hacia el mar).
+  const texGrava = lienzo('grava-plataforma', 256, 256, (c, w, h) => {
+    c.fillStyle = '#7C7568'; c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 2600; k++) {
+      const v = 90 + Math.floor(azar(k + 900) * 70);
+      c.fillStyle = `rgba(${v},${v - 6},${v - 16},0.6)`;
+      c.fillRect(azar(k + 1300) * w, azar(k + 1700) * h, 1 + azar(k + 2100) * 2, 1 + azar(k + 2500) * 2);
+    }
+  });
+  texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
+  texGrava.repeat.set(8, 8);
+  const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#A49C8C', roughness: 1, side: THREE.DoubleSide}));
+  talud.rotation.x = Math.PI / 2;
+  talud.rotation.y = Math.PI / 4;
+  talud.position.z = -1.35;
+  talud.receiveShadow = true;
+  g.add(talud);
+  const asfaltoAcceso = K.std('#3B3A38', 0.92, 0);
+  // Sale por +y (la trinchera de llamas ocupa −x).
+  K.caja(g, asfaltoAcceso, 9, 420, 0.25, 0, 93 + 210, -0.05);
+  K.caja(g, new THREE.MeshStandardMaterial({map: texGrava, color: '#9A927F', roughness: 1}), 16, 420, 0.18, 0, 93 + 210, -0.12);
+  K.repetir(g, new THREE.BoxGeometry(5, 0.18, 0.02), K.std('#D8D3C2', 0.6), Array.from({length: 30}, (_, i) => [0, 100 + i * 14, 0.21, Math.PI / 2]));
   const texDelantal = lienzo('delantal-plataforma', 512, 512, (c, w, h) => {
     c.clearRect(0, 0, w, h);
     const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);

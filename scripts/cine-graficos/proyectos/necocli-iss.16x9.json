@@ -353,7 +353,7 @@
    "tamano": 26,
    "color": "#FFFFFF",
    "mayusculas": true,
-   "cursiva": true,
+   "cursiva": false,
    "espaciado": 0.04,
    "desde": 5.4,
    "hasta": 9.3,

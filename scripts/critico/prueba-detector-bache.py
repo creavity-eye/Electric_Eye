@@ -6,8 +6,8 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 C = R / 'scripts' / 'critico' / 'calibracion'
 det = [sys.executable, str(R / 'execution' / 'detector_bache.py')]
-malo = [subprocess.run(det + [str(C / f)], capture_output=True).returncode for f in ('u32.jpg', 'u34.jpg')]
+malo = [subprocess.run(det + [str(C / f)], capture_output=True).returncode for f in ('u32.jpg', 'u34.jpg', 'pixelado-t31.jpg')]
 sano = subprocess.run(det + [str(C / 'sano-region.jpg')], capture_output=True).returncode
-if malo != [1, 1] or sano != 0:
-    print(f'MAL detector de baches: capturas planas {malo} (esperado [1, 1]), sano {sano} (esperado 0)'); sys.exit(1)
+if malo != [1, 1, 1] or sano != 0:
+    print(f'MAL detector de baches: capturas planas {malo} (esperado [1, 1, 1]), sano {sano} (esperado 0)'); sys.exit(1)
 print('detector de baches: BIEN')
