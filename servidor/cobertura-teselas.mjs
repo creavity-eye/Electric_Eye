@@ -296,7 +296,7 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
         // La ciudad (clase 5) con su grano de tejados ×3: a z9–11, antes de las calles de OSM, Manhattan era una mancha
         // salmón lisa (ronda 3, Nueva York geopolítico z10).
-        const f = 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 ? 3 : 1) * patron(c, gx, gy);
+        const f = 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
