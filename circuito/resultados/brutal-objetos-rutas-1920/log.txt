@@ -1,0 +1,7 @@
+[11:14:18] == petición brutal-objetos-rutas-1920 ==
+[11:14:19] árbol 0 en 5d116e6c0c
+[11:14:19] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\brutal-objetos-rutas-1920\navegador-1\proyecto.json --tiempos 6,15 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\brutal-objetos-rutas-1920\navegador-1 --ancho 1920
+[11:15:42]   │ navegador: chrome
+[11:15:42]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:15:42]   │ 2 fotogramas en 79.0 s
+[11:15:43] navegador: 2 fotogramas, 41.5 s/fotograma, VRAM pico 0 MB

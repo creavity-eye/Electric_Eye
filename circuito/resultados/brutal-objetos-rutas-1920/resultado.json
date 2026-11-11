@@ -1,0 +1,64 @@
+{
+  "id": "brutal-objetos-rutas-1920",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T16:14:18Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 6,
+          "archivo": "navegador-t0006.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7371,
+            "contraste": 0.3935,
+            "rb": 1.0934,
+            "sat": 0.1467,
+            "sombra": 0.0123,
+            "quemado": 0.0,
+            "rb_luces": 1.1722,
+            "rb_sombras": 1.2508,
+            "dof": 1.8881
+          }
+        },
+        {
+          "t": 15,
+          "archivo": "navegador-t0015.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6628,
+            "contraste": 0.4133,
+            "rb": 0.8495,
+            "sat": 0.2808,
+            "sombra": 0.0,
+            "quemado": 0.0,
+            "rb_luces": 1.1723,
+            "rb_sombras": 0.6786,
+            "dof": 2.3856
+          }
+        }
+      ],
+      "commit": "5d116e6c0cc4c9ce3b8c176a26c0484b6c66ff93",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 83.0,
+      "s_por_fotograma": 41.5
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T16:15:43Z",
+  "mb": 0.39
+}
