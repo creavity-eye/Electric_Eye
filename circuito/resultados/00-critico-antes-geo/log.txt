@@ -1,0 +1,7 @@
+[08:55:38] == petición 00-critico-antes-geo ==
+[08:55:41] árbol 0 en 1933dc3d89
+[08:55:41] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-critico-antes-geo\navegador-1\proyecto.json --tiempos 4,16,20,28,31,33,62 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-critico-antes-geo\navegador-1 --ancho 1920
+[08:56:51]   │ navegador: chrome
+[08:56:51]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[08:56:51]   │ 7 fotogramas en 66.6 s
+[08:56:55] navegador: 7 fotogramas, 10.03 s/fotograma, VRAM pico 0 MB
