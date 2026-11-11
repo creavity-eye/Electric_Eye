@@ -1,0 +1,7 @@
+[09:42:11] == petición bm-antes-satelite-ormuz ==
+[09:42:12] árbol 0 en fcfa6f84cf
+[09:42:12] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-antes-satelite-ormuz\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-antes-satelite-ormuz\navegador-1 --ancho 1920
+[09:42:49]   │ navegador: chrome
+[09:42:49]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[09:42:49]   │ 1 fotogramas en 34.3 s
+[09:42:50] navegador: 1 fotogramas, 37.7 s/fotograma, VRAM pico 0 MB
