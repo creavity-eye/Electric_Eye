@@ -1,0 +1,234 @@
+{
+  "id": "00-critico-despues-4",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T15:53:38Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 0,
+          "archivo": "navegador-t0000.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.2698,
+            "contraste": 0.4072,
+            "rb": 1.0065,
+            "sat": 0.3188,
+            "sombra": 0.0943,
+            "quemado": 0.0,
+            "rb_luces": 1.2656,
+            "rb_sombras": 0.7186,
+            "dof": 1.4533
+          }
+        },
+        {
+          "t": 4,
+          "archivo": "navegador-t0004.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.2682,
+            "contraste": 0.5158,
+            "rb": 1.0062,
+            "sat": 0.3196,
+            "sombra": 0.1378,
+            "quemado": 0.0075,
+            "rb_luces": 1.2152,
+            "rb_sombras": 0.7159,
+            "dof": 1.9692
+          }
+        },
+        {
+          "t": 10,
+          "archivo": "navegador-t0010.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.2886,
+            "contraste": 0.7367,
+            "rb": 0.8872,
+            "sat": 0.4046,
+            "sombra": 0.3331,
+            "quemado": 0.0002,
+            "rb_luces": 1.1658,
+            "rb_sombras": 0.4404,
+            "dof": 3.6231
+          }
+        },
+        {
+          "t": 20,
+          "archivo": "navegador-t0020.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.1752,
+            "contraste": 0.4759,
+            "rb": 0.6145,
+            "sat": 0.5844,
+            "sombra": 0.7336,
+            "quemado": 0.0045,
+            "rb_luces": 1.2488,
+            "rb_sombras": 0.28,
+            "dof": 1.1563
+          }
+        },
+        {
+          "t": 28,
+          "archivo": "navegador-t0028.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3009,
+            "contraste": 0.4727,
+            "rb": 0.9579,
+            "sat": 0.3922,
+            "sombra": 0.2352,
+            "quemado": 0.0,
+            "rb_luces": 1.1893,
+            "rb_sombras": 0.502,
+            "dof": 4.1142
+          }
+        },
+        {
+          "t": 30.5,
+          "archivo": "navegador-t0030.5.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3079,
+            "contraste": 0.4978,
+            "rb": 1.1489,
+            "sat": 0.2889,
+            "sombra": 0.0522,
+            "quemado": 0.0,
+            "rb_luces": 1.2437,
+            "rb_sombras": 0.9009,
+            "dof": 1.0593
+          }
+        },
+        {
+          "t": 31,
+          "archivo": "navegador-t0031.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.3047,
+            "contraste": 0.5076,
+            "rb": 1.1491,
+            "sat": 0.2862,
+            "sombra": 0.0774,
+            "quemado": 0.0,
+            "rb_luces": 1.238,
+            "rb_sombras": 0.925,
+            "dof": 1.0699
+          }
+        },
+        {
+          "t": 32,
+          "archivo": "navegador-t0032.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.2966,
+            "contraste": 0.5161,
+            "rb": 1.136,
+            "sat": 0.2835,
+            "sombra": 0.0535,
+            "quemado": 0.0,
+            "rb_luces": 1.1955,
+            "rb_sombras": 0.9345,
+            "dof": 1.8162
+          }
+        },
+        {
+          "t": 33,
+          "archivo": "navegador-t0033.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.2997,
+            "contraste": 0.5066,
+            "rb": 1.132,
+            "sat": 0.2768,
+            "sombra": 0.048,
+            "quemado": 0.0,
+            "rb_luces": 1.1672,
+            "rb_sombras": 0.932,
+            "dof": 1.6116
+          }
+        },
+        {
+          "t": 40,
+          "archivo": "navegador-t0040.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.1545,
+            "contraste": 0.9299,
+            "rb": 0.6212,
+            "sat": 0.3237,
+            "sombra": 0.7254,
+            "quemado": 0.0001,
+            "rb_luces": 1.0419,
+            "rb_sombras": 1.0,
+            "dof": 0.682
+          }
+        },
+        {
+          "t": 50,
+          "archivo": "navegador-t0050.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.0756,
+            "contraste": 0.426,
+            "rb": 0.8152,
+            "sat": 0.0981,
+            "sombra": 0.8174,
+            "quemado": 0.0044,
+            "rb_luces": 0.9611,
+            "rb_sombras": 1.0,
+            "dof": 0.7202
+          }
+        },
+        {
+          "t": 62,
+          "archivo": "navegador-t0062.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.1718,
+            "contraste": 0.6455,
+            "rb": 0.6494,
+            "sat": 0.3165,
+            "sombra": 0.6218,
+            "quemado": 0.0081,
+            "rb_luces": 0.9903,
+            "rb_sombras": 1.0,
+            "dof": 1.9781
+          }
+        }
+      ],
+      "commit": "75545711b5f6c3fbd1ddca7200617a34767c7085",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 79.9,
+      "s_por_fotograma": 6.66
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T15:55:09Z",
+  "mb": 2.89
+}
