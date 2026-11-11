@@ -192,7 +192,13 @@ const actualizar = () => {
   const guardados = guardarCambios('actualizar');
 
   // 4) Bajar la versión nueva (sin límite corto: cortar un pull a medias puede dejar el programa roto).
-  let r = git(['pull', '--ff-only'], {timeout: 15 * 60 * 1000, ver: true});
+  // Rama y destino explícitos: un «git pull» a secas falla con «Cannot fast-forward to multiple branches» si la
+  // configuración de la rama trae varios merge (pasó en el PC del usuario el 11-11) o si no está en la rama principal.
+  const actual = git(['rev-parse', '--abbrev-ref', 'HEAD']).salida;
+  if (actual !== RAMA) console.log(`  Estabas en la rama «${actual}»: actualizo «${RAMA}» y la dejo activa.`);
+  let r = git(['fetch', 'origin', `+refs/heads/${RAMA}:refs/remotes/origin/${RAMA}`], {timeout: 15 * 60 * 1000, ver: true});
+  if (r.ok && actual !== RAMA) r = git(['checkout', '-q', RAMA]);
+  if (r.ok) r = git(['merge', '--ff-only', `origin/${RAMA}`], {timeout: 5 * 60 * 1000});
   if (!r.ok && CORRUPCION.test(r.error)) {
     // Objetos rotos (p. ej. un pull cortado): GitHub cree que ya los tenemos y no los manda. --refetch baja todo.
     console.log('  Reintento descargando el repositorio completo (puede tardar unos minutos)...');
