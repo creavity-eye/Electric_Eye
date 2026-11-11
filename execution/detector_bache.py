@@ -178,9 +178,9 @@ def main(argv):
     if 'max-pixelado' in opt:
         lim['pixelado'] = float(opt['max-pixelado'])
     # Barrido global 11-11: el detector daba «OK» a borrones de z17, láminas lisas y grano rayado. Nitidez mínima 6
-    # (sanos 9–36) y rayas máximo 3,5 (asimetría de ejes de la FFT; sanos 1–2,7).
+    # (sanos 9–36) y rayas máximo 4,6 (asimetría de ejes de la FFT; sanos 1–4,3 en atlas con relieve).
     min_nitidez = float(opt.get('min-nitidez', 6))
-    max_rayas = float(opt.get('max-rayas', 3.5))
+    max_rayas = float(opt.get('max-rayas', 4.6))
     fallos = 0
     res = {}
     for r in args:

@@ -887,7 +887,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-atlas-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
         'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
           ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
-        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1] as unknown as ExpressionSpecification}} as LayerSpecification);
+        // Y se va a escala de ciudad: GEBCO tiene celdas de ~450 m y a z14 su línea de 0 m dibujaba la costa en ESCALERA de
+        // 40 px (barrido global 11-11, Nuuk atlas); ahí la costa la dan el mar de Natural Earth y el agua de OSM.
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1, 10.5, 1, 12, 0] as unknown as ExpressionSpecification}} as LayerSpecification);
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {
@@ -1762,9 +1764,9 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
   if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
     const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
-    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 7,
+    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
       paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
   }
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.

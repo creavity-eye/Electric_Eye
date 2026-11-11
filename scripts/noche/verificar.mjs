@@ -134,6 +134,7 @@ const pasos = [
   // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
   ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
+  ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
   ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).

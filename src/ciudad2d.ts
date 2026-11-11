@@ -142,7 +142,10 @@ const entrada = (max = 1) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM
 /** Ancho de línea en metros reales a partir de z, como en los planos impresos: se dobla en cada nivel de zoom. */
 const ancho = (pares: [number, number][]) => e(['interpolate', ['exponential', 1.6], ['zoom'], ...pares.flat()]);
 const clase = (...c: string[]) => e(['in', ['get', 'class'], ['literal', c]]);
-const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
+// Agua intermitente (uadis del Sahara, ramblas): no es un río azul (barrido global 11-11, «Oued Tamanrasset» pintado
+// como el Sena a z14). Se pinta como lecho seco.
+const intermitente = e(['==', ['to-number', ['coalesce', ['get', 'intermittent'], 0]], 1]);
+const sinTunel = e(['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['!', intermitente]]);
 const esPuente = e(['==', ['get', 'brunnel'], 'bridge']);
 const esTunel = e(['==', ['get', 'brunnel'], 'tunnel']);
 const linea = e(['==', ['geometry-type'], 'LineString']);
@@ -209,6 +212,11 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
       paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+    {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
+      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
+    {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
+      paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
+        'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
     // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
     {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 11,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),

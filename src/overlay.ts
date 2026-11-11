@@ -1,3 +1,4 @@
+import {balanceBlanco} from './balance-blanco';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
@@ -526,8 +527,7 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const orden = lums.slice().sort();
   const lo = orden[Math.floor(n * 0.02)], hi = orden[Math.floor(n * 0.995)];
   const k = sol.calidez;
-  const q = Math.sqrt((1.0 + 0.2 * k) / ((sr + 1e-3) / (sb + 1e-3)));
-  const gR = Math.min(1.1, Math.max(0.97, q)), gB = Math.min(1.03, Math.max(0.92, 1 / q));
+  const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
   const gan = Math.min(2.6, 0.82 / Math.max(0.05, hi - lo));
   const nivel = (x: number) => Math.max(0, (x - lo) * gan + 0.04 + (x < lo ? 0 : 0));
   let m = 0;
