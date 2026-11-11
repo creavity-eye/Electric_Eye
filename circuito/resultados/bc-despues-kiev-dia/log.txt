@@ -1,0 +1,7 @@
+[09:11:09] == petición bc-despues-kiev-dia ==
+[09:11:10] árbol 0 en 1961b53e5a
+[09:11:10] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bc-despues-kiev-dia\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bc-despues-kiev-dia\navegador-1 --ancho 1920
+[09:11:57]   │ navegador: chrome
+[09:11:57]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[09:11:57]   │ 1 fotogramas en 44.4 s
+[09:11:58] navegador: 1 fotogramas, 47.6 s/fotograma, VRAM pico 0 MB
