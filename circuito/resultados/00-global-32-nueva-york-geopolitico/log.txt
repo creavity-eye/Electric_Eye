@@ -1,0 +1,7 @@
+[13:53:14] == petición 00-global-32-nueva-york-geopolitico ==
+[13:53:19] árbol 0 en 98e8772fc3
+[13:53:19] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-32-nueva-york-geopolitico\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-32-nueva-york-geopolitico\navegador-1 --ancho 1920
+[13:54:34]   │ navegador: chrome
+[13:54:35]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[13:54:35]   │ 4 fotogramas en 70.0 s
+[13:54:37] navegador: 4 fotogramas, 18.93 s/fotograma, VRAM pico 0 MB
