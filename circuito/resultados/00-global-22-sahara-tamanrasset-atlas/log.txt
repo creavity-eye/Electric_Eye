@@ -1,0 +1,7 @@
+[13:32:54] == petición 00-global-22-sahara-tamanrasset-atlas ==
+[13:33:00] árbol 0 en 98e8772fc3
+[13:33:00] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-22-sahara-tamanrasset-atlas\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-22-sahara-tamanrasset-atlas\navegador-1 --ancho 1920
+[13:35:16]   │ navegador: chrome
+[13:35:16]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[13:35:16]   │ 4 fotogramas en 127.9 s
+[13:35:19] navegador: 4 fotogramas, 34.15 s/fotograma, VRAM pico 0 MB
