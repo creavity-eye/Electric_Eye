@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "nombre": "Relieve Alpes",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "atlas",
+      "opciones": {
+        "idioma": "es",
+        "relieve": true,
+        "solLat": 46.55,
+        "solFecha": "2026-11-13"
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            7.9,
+            46.55
+          ],
+          "zoom": 10.6,
+          "rumbo": 160,
+          "inclinacion": 58,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/mapas-relieve"
+  },
+  "id": "relieve-alpes-atlas-1",
+  "creada": "2026-11-11T06:39:53Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
