@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "ruta": "scripts/plantillas/proyectos/ruta-comercial.16x9.json"
+  },
+  "tiempos": [
+    6,
+    15
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/brutal-objetos",
+    "commit": "5d116e6c0cc4c9ce3b8c176a26c0484b6c66ff93"
+  },
+  "id": "brutal-objetos-rutas-1920",
+  "creada": "2026-11-11T11:43:18Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
