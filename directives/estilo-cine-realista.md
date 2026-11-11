@@ -28,6 +28,14 @@ luces ≤ 0,91 sin virar a amarillo. Necoclí/Urabá: lum 0,30–0,32, contraste
 base 11,5–15,0. Relieve con el sol real del lugar/fecha/hora (`src/sol-mapa.ts`). Puerta: `scripts/prueba-perfil-luz.mjs`
 (+ `execution/naturalidad_foto.py`). Capturas frente a la textura base y a las teselas EOX reales: `docs/img/estilo-luz/`.
 
+**11-11 (rama brutal-mapas, «quiero más brutal»):** relieve con más presencia (sombra proyectada 0,72, oclusión solo en
+barrancos con cielo < 0,8, opacidad +30 % en los 16 estilos, sombra honda 18/20/30: una sombra clara ACLARABA los bosques
+oscuros del satélite y subía el p5). Regla 8 de nuevo completa: la bruma se funde en modo **pantalla** (levanta las
+sombras lejanas, no apaga la nieve), V 4,5 km, techo 0,72 → contraste local a 5 km = 0,59 (`contrasteRestante`,
+`prueba-relieve-luz.mjs` exige ≤ 0,60; gráficos 0,85–1). Satélite/Tierra: `nivelesFoto` (una recta igual en los 3 canales,
+p2→0,025 y p95→0,98, ganancia ≤ 1,25) tras la bruma; Hiperreal: techo de contraste 0,58. Láminas y medidas:
+`docs/img/mapas-nivel/brutal-*` (`scripts/laminas-brutal.mjs`).
+
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |
 |---|---|---|---|---|
