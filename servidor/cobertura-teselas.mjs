@@ -41,11 +41,13 @@ const rango = async (url, a, b) => {
   await turno();
   try {
     let motivo = '';
-    for (const espera of [0, 1000, 3000]) {
+    // Más paciencia (barrido global 11-11: en el PC del usuario, Manaos y Járkov a z10 salían con media pantalla sin
+    // cobertura y un BORDE RECTO de tesela: la primera bajada de una zona nueva pasaba de 30 s con 4 a la vez).
+    for (const espera of [0, 1000, 3000, 8000]) {
       if (espera) await new Promise((ok) => setTimeout(ok, espera));
       try {
         const r = await fetch(url, {headers: {Range: `bytes=${a}-${b}`, 'User-Agent': 'ElectricEye (cobertura del suelo; cache local)'},
-          signal: AbortSignal.timeout(30000)});
+          signal: AbortSignal.timeout(60000)});
         if (r.status === 404 || r.status === 403) return 'no-existe'; // fuera de tierra: WorldCover no tiene archivo
         if (r.status !== 206 && r.status !== 200) { motivo = `HTTP ${r.status}`; continue; }
         const buf = Buffer.from(await r.arrayBuffer());
@@ -149,6 +151,9 @@ const latDeY = (y) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math
  * dato (sin red y sin caché). Nivel del COG según la escala: el más fino que no se queda corto (submuestreo por punto).
  */
 const clasesCache = new Map();
+/** Teselas a las que les faltó algún bloque (red): no se cachean en el navegador, para que la siguiente vez se completen. */
+const incompletas = new Set();
+export const teselaIncompleta = (z, x, y) => incompletas.has(`${z}/${x}/${y}`);
 export const clasesTesela = (z, x, y) => {
   const k = `${z}/${x}/${y}`;
   if (clasesCache.has(k)) return clasesCache.get(k);
@@ -195,6 +200,7 @@ export const clasesTesela = (z, x, y) => {
       out[q] = CLASE[B[(r % N.bloque) * N.bloque + (c % N.bloque)]];
     }
     if (!faltan) guardar(f, deflateSync(out));
+    else incompletas.add(k);
     return out;
   })().finally(() => setTimeout(() => clasesCache.delete(k), 60000));
   clasesCache.set(k, p);
@@ -509,7 +515,9 @@ export const servirCobertura = (req, res, url) => {
     return;
   }
   teselaCobertura(ruta, u.searchParams).then((b) => {
-    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+    const m = /^\/?[gf]\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(ruta);
+    const parcial = m && teselaIncompleta(+m[1], +m[2], +m[3]);
+    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': parcial ? 'no-store' : 'max-age=86400'}).end(b);
     else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
   }, (e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); res.writeHead(500).end(); });
 };

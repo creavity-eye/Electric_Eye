@@ -1279,6 +1279,7 @@ export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'eleme
  */
 export const conCreditoCiudad = <P extends Pick<Proyecto, 'epoca' | 'opciones' | 'elementos' | 'camara' | 'fuente' | 'estilo'>>(p: P): P => {
   if (p.opciones.ciudad !== undefined || p.estilo === 'calles' || p.estilo === 'satelite' || /openstreetmap/i.test(p.fuente ?? '')) return p;
-  if (!opcionesDeEstilo(p).ciudad || !p.camara.some((k) => k.seguir || k.zoom >= 10.4)) return p;
+  // 7,5: desde ahí entran los ríos y lagos de OSM (src/ciudad2d.ts, plano-agua-interior).
+  if (!opcionesDeEstilo(p).ciudad || !p.camara.some((k) => k.seguir || k.zoom >= 7.5)) return p;
   return {...p, fuente: [p.fuente, '© OpenStreetMap contributors'].filter(Boolean).join(' · ')};
 };

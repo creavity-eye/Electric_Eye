@@ -194,6 +194,13 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
 export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   return [
+    // Ríos anchos y lagos de OSM ANTES de la escala de ciudad: entre z8 y z10,4 la tierra de Natural Earth (que incluye
+    // los ríos) y la cobertura (agua = transparente) dejaban el Amazonas y el Negro en BEIGE con dos orillas azules
+    // (barrido global 11-11, Manaos atlas z10). Solo interiores: el mar sigue siendo el del estilo.
+    {id: 'plano-agua-interior', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
+      filter: e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['river', 'lake', 'pond']]]]),
+      paint: {'fill-color': k.agua, 'fill-antialias': true,
+        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1])}},
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
       paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
