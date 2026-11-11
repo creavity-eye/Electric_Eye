@@ -1,0 +1,47 @@
+{
+  "id": "texturas-atlas-uraba-1",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-11T16:23:39Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 1,
+          "archivo": "navegador-t0001.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7401,
+            "contraste": 0.3177,
+            "rb": 1.1048,
+            "sat": 0.1475,
+            "sombra": 0.0,
+            "quemado": 0.0,
+            "rb_luces": 1.1917,
+            "rb_sombras": 1.3344,
+            "dof": 1.4307
+          }
+        }
+      ],
+      "commit": "43f9f26d82aaab354334d3275ed8dd2c45f167b7",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 53.2,
+      "s_por_fotograma": 53.2
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-11T16:24:36Z",
+  "mb": 0.32
+}

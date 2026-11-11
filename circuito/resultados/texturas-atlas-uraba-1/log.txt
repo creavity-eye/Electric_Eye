@@ -1,0 +1,7 @@
+[11:23:39] == petición texturas-atlas-uraba-1 ==
+[11:23:43] árbol 0 en 43f9f26d82
+[11:23:43] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\texturas-atlas-uraba-1\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\texturas-atlas-uraba-1\navegador-1 --ancho 1920
+[11:24:35]   │ navegador: chrome
+[11:24:36]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:24:36]   │ 1 fotogramas en 49.6 s
+[11:24:36] navegador: 1 fotogramas, 53.2 s/fotograma, VRAM pico 0 MB
