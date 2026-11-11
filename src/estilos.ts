@@ -638,6 +638,10 @@ export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecific
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
+/** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
+let imagenAltaActiva = false;
+/** ¿El último estilo Hiperreal montó la imagen de alta resolución? (crédito obligatorio en la línea de fuente). */
+export const hayImagenAlta = () => imagenAltaActiva;
 const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
   const k = sol.calidez;
@@ -647,6 +651,10 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
+    // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs: proveedor y clave en .env, la fuente la decide el
+    // usuario). Sin configurar, el servidor responde 204 y queda la foto EOX con el detalle de WorldCover.
+    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.8, paint: {...foto,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.6, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
     // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
@@ -871,6 +879,15 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
         'fill-color': ['step', ['get', 'prof'], ...terrazasActivas] as unknown as ExpressionSpecification,
         'fill-antialias': true}});
+      // Mar continuo por profundidad (GEBCO) con los mismos colores del atlas, desde escala de región (crítico 11-11, PC
+      // t=20: los polígonos de terrazas de Natural Earth se leían como cortes rectos a z ≥ 6). De lejos, las terrazas
+      // clásicas; de cerca, el mismo degradado sin escalones. Sin teselas GEBCO (204) quedan las terrazas.
+      const pares: [number, string][] = [[0, terrazasActivas[0] as string]];
+      for (let k = 1; k + 1 < terrazasActivas.length; k += 2) pares.push([-(terrazasActivas[k] as number), terrazasActivas[k + 1] as string]);
+      capas.push({id: 'mar-atlas-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
+          ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1] as unknown as ExpressionSpecification}} as LayerSpecification);
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {
@@ -1539,6 +1556,7 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),
+  lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
@@ -1632,6 +1650,18 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     }
   }
   if (id === 'hiperreal') {
+    imagenAltaActiva = false;
+    try {
+      const r = await fetch(abs('imagen-alta/estado'));
+      const e = r.ok ? await r.json() as {activa?: boolean; credito?: string} : {};
+      if (e.activa) {
+        imagenAltaActiva = true;
+        sources['img-alta'] = {type: 'raster', tiles: [abs('imagen-alta/') + '{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 13, maxzoom: 19,
+          attribution: e.credito ?? 'Imagen de satélite'};
+      }
+    } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
+  }
+  if (id === 'hiperreal' || id === 'atlas') {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
@@ -1710,7 +1740,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   ];
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
-  integrarCobertura(capas, sources, id, o, c.tierra, abs);
+  // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
+  // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 0.7} as OpcionesEstilo : o,
+    c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {

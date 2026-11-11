@@ -800,14 +800,39 @@ export const torreLanzamiento = () => {
     c.fillStyle = borde;
     c.fillRect(0, 0, w, h);
   });
-  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, roughness: 0.95, metalness: 0});
+  // Hormigón envejecido (albedo ≈ 0,35, no 0,7): con el sol real de la foto no se quema a blanco.
+  const matHormigon = new THREE.MeshStandardMaterial({map: texHormigon, color: '#9C978D', roughness: 0.95, metalness: 0});
   K.caja(g, matHormigon, 150, 150, 0.3, 0, 0, 0.0);
+  // Integración con el terreno (crítico 11-11, PC t=0: losa cuadrada pegada al suelo, sin transición). Como en Starbase
+  // (fotos de LabPadre/NASASpaceflight): terraplén de grava compactada con talud 1:6 alrededor de la losa, y la carretera
+  const texGrava = lienzo('grava-plataforma', 256, 256, (c, w, h) => {
+    c.fillStyle = '#7C7568'; c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 2600; k++) {
+      const v = 90 + Math.floor(azar(k + 900) * 70);
+      c.fillStyle = `rgba(${v},${v - 6},${v - 16},0.6)`;
+      c.fillRect(azar(k + 1300) * w, azar(k + 1700) * h, 1 + azar(k + 2100) * 2, 1 + azar(k + 2500) * 2);
+    }
+  });
+  texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
+  texGrava.repeat.set(8, 8);
+  const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#8C8A74', roughness: 1, side: THREE.DoubleSide}));
+  talud.rotation.x = Math.PI / 2;
+  talud.rotation.y = Math.PI / 4;
+  talud.position.z = -1.35;
+  talud.receiveShadow = true;
+  g.add(talud);
+  // Sin carretera de acceso inventada: una vía recta de kilómetros por el bosque no es real (crítico 11-11). Si hace
+  // falta, se conecta a la vía real de OpenStreetMap más cercana en el proyecto, no en la pieza.
+
   const texDelantal = lienzo('delantal-plataforma', 512, 512, (c, w, h) => {
     c.clearRect(0, 0, w, h);
     const r = c.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.5);
-    r.addColorStop(0, 'rgba(150,132,104,0.95)');
-    r.addColorStop(0.55, 'rgba(132,118,92,0.55)');
-    r.addColorStop(1, 'rgba(120,108,86,0)');
+    // Tierra compactada que se funde con el suelo real (crítico 11-11: el delantal claro salía como un halo blanco
+    // sobreexpuesto bajo la mesa en la foto de Necoclí). Tonos de tierra húmeda y tropical, más oscuros que el hormigón.
+    r.addColorStop(0, 'rgba(104,92,70,0.85)');
+    r.addColorStop(0.55, 'rgba(88,80,60,0.45)');
+    r.addColorStop(1, 'rgba(80,74,56,0)');
     c.fillStyle = r;
     c.fillRect(0, 0, w, h);
     for (let k = 0; k < 600; k++) {
@@ -816,7 +841,7 @@ export const torreLanzamiento = () => {
       c.fillRect(x, y, 2, 2);
     }
   });
-  K.poner(g, new THREE.PlaneGeometry(230, 230), new THREE.MeshStandardMaterial({map: texDelantal, transparent: true,
+  K.poner(g, new THREE.PlaneGeometry(230, 230), new THREE.MeshStandardMaterial({map: texDelantal, color: '#B8B2A4', transparent: true,
     depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), 0, 0, 0.02);
   K.repetir(g, new THREE.BoxGeometry(150, 0.08, 0.03), K.std('#8A857B', 0.95),
     Array.from({length: 29}, (_, i) => [0, -70 + i * 5, 0.31]).concat(Array.from({length: 29}, (_, i) => [-70 + i * 5, 0, 0.31, Math.PI / 2])));

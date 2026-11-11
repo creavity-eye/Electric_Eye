@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 import {teselaGebco} from './servidor/gebco-teselas.mjs';
 import {teselaCosta} from './servidor/costa-teselas.mjs';
 import {servirCobertura} from './servidor/cobertura-teselas.mjs';
+import {servirImagenAlta} from './servidor/imagen-alta.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 import {rutaPedida, teselaLuz} from './servidor/relieve-luz.mjs';
 
@@ -102,6 +103,7 @@ export default defineConfig({
       server.middlewares.use('/costa', servirCosta);
       server.middlewares.use('/hiperreal', servirHiperreal);
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
+      server.middlewares.use('/imagen-alta', (req, res) => { void servirImagenAlta(req, res); });
       server.middlewares.use('/luz-relieve', servirLuzRelieve);
     },
     configurePreviewServer(server) {
@@ -110,6 +112,7 @@ export default defineConfig({
       server.middlewares.use('/costa', servirCosta);
       server.middlewares.use('/hiperreal', servirHiperreal);
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
+      server.middlewares.use('/imagen-alta', (req, res) => { void servirImagenAlta(req, res); });
       server.middlewares.use('/luz-relieve', servirLuzRelieve);
     },
   }, {

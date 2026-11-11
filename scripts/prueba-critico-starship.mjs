@@ -15,6 +15,8 @@ import {readFileSync} from 'node:fs';
 import {MARGEN_CAPTURA as MARGEN_MJS, planMision as planMjs, regresosDe} from '../servidor/regreso-propulsor.mjs';
 import {colocarEnZonaSegura, reservarZona, solapan, areaSegura, zonasFotograma} from '../src/reel.ts';
 import {asegurarCaptura} from '../src/captura-siempre.ts';
+import {pintarOrilla} from '../servidor/cobertura-teselas.mjs';
+import {configImagenAlta, urlTesela} from '../servidor/imagen-alta.mjs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -22,8 +24,17 @@ const fuente = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const mision = fuente('src/mision-starship.ts');
 
 // 1) Escala de la lanzadera
-if (!/const kfp = enCaptura \? 1 : Math\.max\(k \* fpPad, legPad\)/.test(mision)) mal('la torre/mesa no usa el factor legible de la pila (legPad)');
-if (!/kBc = enCaptura \|\| T > 300 \? kfp : kB/.test(mision)) mal('el propulsor bajando no usa la escala de la torre');
+// Regla madre: la plataforma SIEMPRE a escala real (nunca más grande que el pueblo); el cohete solo se agranda lejos del
+// suelo (> 1,5 km), donde no hay referencias de escala del terreno; el despegue se lee acercando la cámara (z ≥ 15).
+if (!/const kfp = enCaptura \? 1 : k \* fpPad;/.test(mision) || /legPad/.test(mision)) mal('la plataforma no está a escala real');
+if (!/lejosDelSuelo = \(altM: number\) => suave\(1500, 4000, altM\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
+{
+  const losa = /K\.caja\(g, matHormigon, (\d+), (\d+),/.exec(fuente('src/modelos-nuevos.ts'));
+  if (!losa || Math.max(+losa[1], +losa[2]) > 600) mal(`losa de ${losa?.[1]} m (> 600 m)`);
+  const c0 = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara.find((k) => k.id === 'c0');
+  if (!(c0?.zoom >= 15)) mal(`despegue a z${c0?.zoom}: la torre a escala real no se lee (≥ 15)`);
+  if (!/zoom 15–16, 45°/.test(fuente('public/plantillas-chat.json'))) mal('la receta sigue con el despegue a z12');
+}
 if (/torre\.scale\.setScalar\((?!kfp)/.test(mision)) mal('la torre se escala con otro factor que kfp');
 
 // 2) Margen captura → espacio
@@ -55,7 +66,12 @@ drT.forEach((t, i) => { if (altV[i] <= 1.2 && drV[i] * 1000 >= 20) mal(`a ${altV
 
 // 4) Sin plano de ciudad automático en lanzamientos
 const pr = fuente('src/proyecto.ts');
-if (!/ciudad: p\.opciones\.ciudad \?\? \(!epoca && !lanzamiento\)/.test(pr)) mal('los lanzamientos siguen con plano de ciudad automático');
+if (!/lanzamiento \? \{planoLanzamiento: true\}/.test(pr)) mal('los lanzamientos no piden el plano de ciudad sin suelo ni rótulos');
+{
+  const c2 = fuente('src/ciudad2d.ts');
+  if (!/return p\.lanzamiento \? capas : integrarRotulos\(capas, p\)/.test(c2) || !/p\.lanzamiento && String\(l\.id\)\.startsWith\(PREFIJO_PLANO\)/.test(c2))
+    mal('el plano de ciudad del lanzamiento sigue con suelo opaco o rótulos de calle');
+}
 
 // 5) Zonas seguras (caso de la captura 35 del usuario, 1920×1080 → 1584 de ancho en el vídeo; aquí 1920×1080)
 const W = 1920, H = 1080;
@@ -91,6 +107,92 @@ if (!/float fbm\(/.test(agua) || !/GIRO \* uv/.test(agua)) mal('el agua repite s
 const ve = fuente('src/vista-espacial.ts');
 if (!/const texturasPanel = /.test(ve) || !/map: tp\?\.map/.test(ve) || !/roughnessMap: tp\?\.rough/.test(ve)) mal('paneles solares de la estación sin textura de células');
 if (!/map: tm,/.test(ve)) mal('manta térmica de la estación sin textura');
+
+// 9) Captura en primer plano en TODO render (Renderizador de src/exportar.ts) y propulsor ≥ 18 % del alto en el plano
+if (!/asegurarCaptura\(q\)/.test(fuente('src/exportar.ts'))) mal('el render (vídeo/fotogramas/PC) no asegura el plano de la captura');
+{
+  const p2 = structuredClone(proy);
+  asegurarCaptura(p2, false);
+  const [r2] = regresosDe(p2);
+  const k = p2.camara.filter((x) => x.t <= r2.captura + 0.4).at(-1);
+  const mpp = (40075016.7 * Math.cos(r2.e.origen[1] * Math.PI / 180)) / (512 * 2 ** k.zoom);
+  const frac = 71 / mpp / 540;
+  if (frac < 0.18) mal(`en la captura el Super Heavy mide ${Math.round(frac * 100)} % del alto (< 18 %)`);
+}
+// 10) Lanzamientos con foto real (Hiperreal) y desenfoque sutil; receta con la captura de cerca; sin trama urbana rosa
+if (!/ctx\.p\.estilo = 'hiperreal'/.test(fuente('servidor/mcp.mjs'))) mal('un lanzamiento no pasa a Hiperreal por defecto');
+if (!/zoom ≥ 17/.test(fuente('public/plantillas-chat.json'))) mal('la receta carga-estacion sigue con la captura a z12,3');
+for (const f of ['16x9', '9x16']) {
+  const q = JSON.parse(fuente(`scripts/cine-graficos/proyectos/necocli-iss.${f}.json`));
+  if (q.estilo !== 'hiperreal' || q.opciones.desenfoque > 0.2) mal(`necocli-iss ${f}: estilo ${q.estilo}, desenfoque ${q.opciones.desenfoque}`);
+}
+if (/gx % 5 === 0 \|\| gy % 5 === 0/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura con trama urbana cuadriculada');
+if (!/const opTraza = /.test(mision)) mal('la traza de la nave no se apaga en el regreso del propulsor');
+
+// 11) La lanzadera se ve desde t = 0 (antes del encendido)
+if (!/e\.modo === 'lanzamiento' && t <= e\.desde\) op = 1/.test(fuente('src/capas.ts'))) mal('la lanzadera no está en escena antes del encendido (t = 0)');
+
+// 12) Franja beige (causa raíz): el agua de WorldCover junto a la costa se pinta opaca (tapa el error de la costa de
+//     Natural Earth) y se funde mar adentro; sin costuras entre teselas (distancia con las vecinas).
+{
+  const SS = 512, z = 13, y = 3971; // ~Necoclí
+  const tes = (fn) => { const t = new Uint8Array(SS * SS); for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) t[j * SS + i] = fn(i, j); return t; };
+  const agua = tes(() => 0), tierraIzq = tes((i) => (i < 256 ? 1 : 0)), tierraTodo = tes(() => 1);
+  // Centro: agua; vecina oeste: tierra. A la izquierda del centro (junto a la costa) debe ser opaca; a la derecha, más clara.
+  const v = [tierraTodo, agua, agua, tierraTodo, agua, agua, tierraTodo, agua, agua];
+  const o = pintarOrilla(v, z, y, [142, 211, 199]);
+  const a = (i, j) => o[(j * 256 + i) * 4 + 3];
+  if (a(0, 128) < 240) mal(`orilla junto a la costa no opaca (alfa ${a(0, 128)})`);
+  if (!(a(255, 128) < a(0, 128))) mal('la orilla no se funde mar adentro');
+  // Costura: la columna 0 de este centro y la última de una tesela cuyo vecino este es este centro, misma distancia → mismo alfa.
+  const o2 = pintarOrilla([tierraIzq, agua, agua, tierraIzq, agua, agua, tierraIzq, agua, agua].map((t, k) => (k === 4 ? tierraIzq : t)), z, y, [142, 211, 199]);
+  if (o2[(128 * 256 + 130) * 4 + 3] < 240) mal('agua pegada a tierra en la misma tesela no opaca');
+}
+
+// 13) Mar sin manchas de sombra del relieve; sin rótulo flotante «Captura en la torre»
+if (!/e\[\(y \+ MARGEN\) \* G \+ x \+ MARGEN\] <= 0\) \{ sombra/.test(fuente('servidor/relieve-luz.mjs'))) mal('la luz del relieve sigue sombreando el mar');
+for (const f of ['16x9', '9x16']) if (fuente(`scripts/cine-graficos/proyectos/necocli-iss.${f}.json`).includes('cg-guia-torre')) mal(`necocli-iss ${f}: guía flotante de la torre`);
+
+// 14) Plataforma integrada (sin halo blanco) y foto sin mosaico a z17
+const mn = fuente('src/modelos-nuevos.ts');
+if (!/rgba\(104,92,70,0\.85\)/.test(mn) || !/color: '#9C978D'/.test(mn)) mal('delantal/hormigón de la plataforma claros (halo blanco)');
+if (!/hiperreal: \{modo: 'f', g: 0\.55, op: 0\.45/.test(fuente('src/cobertura-suelo.ts'))) mal('cobertura de foto opaca a z17 (mosaico)');
+
+// 15) Plataforma integrada (talud de grava y carretera de acceso), cobertura con mezcla suave de clases, someras con oleaje,
+//     terrazas del atlas difuminadas, guías rectas
+if (!/const talud = /.test(mn)) mal('la losa de la plataforma sin talud');
+if (/asfaltoAcceso/.test(mn)) mal('carretera de acceso inventada en la pieza (no sigue ninguna vía real)');
+if (!/sats\.set\(k, S\)/.test(fuente('servidor/cobertura-teselas.mjs'))) mal('cobertura de foto con clases en escalera (sin mezcla suave)');
+if (!/0\.35 \* smoothstep\(2\.0, 15\.0, prof\)/.test(agua)) mal('someras sin capa de oleaje (bloques de la foto)');
+if (!/id: 'mar-atlas-continuo'/.test(fuente('src/estilos.ts')) || /mar-terrazas-suave/.test(fuente('src/estilos.ts'))) mal('terrazas del atlas con bordes rectos (o línea con costuras de tesela)');
+if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cursiva');
+
+// 16) Despegue sin humo encima (62°), seguimiento cerca hasta ~2 km, oleaje desde z6,5
+{
+  const cam = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara;
+  const k = (id) => cam.find((x) => x.id === id);
+  if (!(k('c0').inclinacion >= 60)) mal(`despegue a ${k('c0').inclinacion}° (el humo tapa la pila)`);
+  if (!(k('c5').zoom >= 14.5 && k('c9_49').zoom >= 13.5)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
+  if (!/INCLINACION_SEGUIR_SUELO = 64/.test(fuente('src/camara.ts'))) mal('el seguimiento junto al suelo sigue topado a 48° (humo encima de la pila)');
+  if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
+}
+// 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
+if (configImagenAlta({}) !== null) mal('sin ESRI_API_KEY la imagen de Esri no debe activarse (teselas públicas no valen para uso comercial)');
+{
+  const c = configImagenAlta({ESRI_API_KEY: 'k1'});
+  if (c?.proveedor !== 'esri' || !/^https:\/\/ibasemaps-api\.arcgis\.com\//.test(c.url) || !urlTesela(c, 17, 1, 2).includes('token=k1')) mal('Esri debe ir por el endpoint autenticado con la clave');
+}
+if (/server\.arcgisonline\.com/.test(fuente('servidor/imagen-alta.mjs'))) mal('endpoint público sin autenticar de Esri');
+if (!/Falta la clave de Esri/.test(fuente('src/main.ts'))) mal('el editor no avisa si falta la clave de Esri');
+if (configImagenAlta({EE_IMAGEN_ALTA: 'ninguno'}) !== null) mal('EE_IMAGEN_ALTA=ninguno no la apaga');
+if (!/Earthstar Geographics y comunidad GIS/.test(ov) || !/Earthstar Geographics and the GIS User Community/.test(ov)) mal('falta la atribución de Esri ES/EN en el vídeo');
+if (configImagenAlta({EE_IMAGEN_ALTA: 'mapbox'}) !== null) mal('mapbox sin clave no debe activarse');
+{
+  const c = configImagenAlta({EE_IMAGEN_ALTA: 'url', EE_IMAGEN_ALTA_URL: 'https://x/{z}/{x}/{y}.jpg?k={clave}', EE_IMAGEN_ALTA_CLAVE: 'a b'});
+  if (!c || urlTesela(c, 17, 1, 2) !== 'https://x/17/1/2.jpg?k=a%20b') mal('plantilla de URL de imagen alta mal resuelta');
+}
+if (!/^\.env$/m.test(fuente('.gitignore'))) mal('.env no está en .gitignore');
+if (!/source: 'img-alta', minzoom: 14\.8/.test(fuente('src/estilos.ts'))) mal('Hiperreal sin capa de imagen alta');
 
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');

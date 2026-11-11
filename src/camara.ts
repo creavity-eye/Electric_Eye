@@ -180,7 +180,10 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
     const s = resolutor(k0.seguir, k0.elemento, elementos, t);
     // Inclinación tope del seguimiento: la cámara mira a un punto en el aire y a más inclinación asomaba el borde del
     // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
-    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, INCLINACION_SEGUIR)};
+    // Junto al suelo (< 3 km) no asoma el horizonte: se permite el plano de lado del despegue (hasta 64°), donde la pila
+    // sale por encima de su nube (crítico 11-11: a 48° el humo tapaba cohete y torre).
+    const tope = s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
+    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, tope)};
   }
   return v;
 };
@@ -220,6 +223,8 @@ const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertu
 
 /** Inclinación máxima de la cámara de seguimiento (medida en las hojas de Necoclí: a 56° asomaba el borde del mapa). */
 export const INCLINACION_SEGUIR = 48;
+/** Tope del seguimiento con el vehículo cerca del suelo (despegue, < 3 km). */
+export const INCLINACION_SEGUIR_SUELO = 64;
 
 /** La inclinación nunca deja ver el horizonte. */
 export const limitarInclinacion = (v: Vista): Vista =>

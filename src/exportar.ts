@@ -24,6 +24,7 @@ import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './ove
 import {planExportacion} from './formatos';
 import {esReflejo, medirReflejo} from './reflejo';
 import {opcionesDeEstilo, type Proyecto} from './proyecto';
+import {asegurarCaptura} from './captura-siempre';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 import {fijarPresupuestoTrozos} from './trozos';
 
@@ -297,6 +298,12 @@ class Renderizador {
    * pinta el encuadre de referencia (960×540 en 16:9) y sube la densidad de píxeles hasta la resolución de salida.
    */
   constructor(private p: Proyecto, _anchoPedido: number, private vistaFija: Vista | null = null) {
+    // Captura del Super Heavy en primer plano en TODO render (vídeo, fotogramas, juez, circuito del PC), no solo al abrir
+    // en el editor: el reel del PC (crítico del 11-11, t=31) salía con la captura a z12,3, un punto invisible.
+    if (!vistaFija && p.camara?.length) {
+      const q = {...p, camara: p.camara.map((k) => ({...k}))};
+      if (asegurarCaptura(q)) { p = q; this.p = q; }
+    }
     this.anchoCss = anchoReferencia(p.ancho, p.alto);
     fijarZonaSegura(p.zonaSegura); // márgenes del vídeo vertical que eligió el proyecto
     const anchoCss = this.anchoCss;

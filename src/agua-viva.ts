@@ -139,7 +139,9 @@ void main() {
   float a = clamp(sombra * cubre + F * 0.45 * cubre + espuma, 0.0, 1.0);
   // Sólo mar abierto y sólo de cerca: sobre la plataforma manda la foto, y a escala de región las olas (invisibles desde
   // cientos de km) dibujaban vetas blancas en diagonal (referente EOX, 10-11).
-  float abierto = smoothstep(120.0, 600.0, prof) * smoothstep(8.5, 10.0, u_zoom);
+  // En las someras, una capa tenue de oleaje y cielo (35 %): tapa los bloques de compresión de la foto en el agua lisa
+  // del golfo (crítico 11-11, PC t=0) sin esconder el fondo turbio real.
+  float abierto = max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)) * smoothstep(6.5, 8.0, u_zoom); // desde escala de región (golfo liso a z8–9, crítico 11-11)
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
 }`;
 
