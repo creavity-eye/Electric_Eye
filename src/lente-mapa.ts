@@ -86,6 +86,68 @@ export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: num
   return {gR: Math.min(1.22, Math.max(1, q)), gB: Math.min(1, Math.max(0.8, 1 / q)), objetivo, k};
 };
 
+// Misma película en la GPU (WebGL2): leer 1920×1080 con getImageData costaba ~1,6 s por fotograma en SwiftShader
+// (prueba-agua-viva: hiperreal ×2,0 frente a tierra). Mismas curvas (LUT 256×1), misma protección del agua y del blanco.
+let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture} | null | false = null;
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D img, lut; out vec4 o;
+float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
+void main(){
+  vec4 t = texture(img, uv); vec3 c0 = floor(t.rgb*255.+.5);
+  float r = L(t.r,0), g = L(t.g,1), b = L(t.b,2);
+  if (c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
+    float a = min(.85, (c0.b - c0.r + 4.) / 24.);
+    r += (L(t.r,3) - r) * a; b += (L(t.b,3) - b) * a;
+  }
+  float Y = .2126*r + .7152*g + .0722*b;
+  if (Y > 200./255.) { float a = min(.5, (Y - 200./255.) / (110./255.)); r += (Y-r)*a; g += (Y-g)*a; b += (Y-b)*a; }
+  o = vec4(r, g, b, t.a);
+}`;
+const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
+  lB: Uint8ClampedArray, lN: Uint8ClampedArray): boolean => {
+  if (glPeli === false) return false;
+  if (!glPeli) {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true});
+    if (!gl) { glPeli = false; return false; }
+    const sh = (t: number, src: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pr = gl.createProgram()!;
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { glPeli = false; return false; }
+    gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = (u: number, filtro: number) => {
+      const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtro); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtro);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'lut'), 1);
+    glPeli = {c, gl, tx, lut};
+  }
+  const {c, gl, tx, lut} = glPeli;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  gl.viewport(0, 0, w, h);
+  const tabla = new Uint8Array(256 * 4);
+  for (let i = 0; i < 256; i++) { tabla[i * 4] = lR[i]; tabla[i * 4 + 1] = lG[i]; tabla[i * 4 + 2] = lB[i]; tabla[i * 4 + 3] = lN[i]; }
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lut);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, tabla);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (gl.getError() !== gl.NO_ERROR) { glPeli = false; return false; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.drawImage(c, 0, 0, w, h, 0, 0, w, h);
+  ctx.restore();
+  return true;
+};
+
 let muestraPeli: HTMLCanvasElement | null = null;
 let halo: HTMLCanvasElement | null = null;
 export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa) => {
@@ -108,24 +170,26 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
     lN[i] = lG[i];
     lB[i] = Math.round(255 * curvaFilmica(ct(x * gB)));
   }
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
-    let r = lR[r0], g = lG[g0], b = lB[b0];
-    // Agua (azul ≥ rojo, oscura): el mar no se vuelve barro; a la hora dorada sigue azul (revisión de la lámina 11-11).
-    if (b0 >= r0 && r0 + g0 + b0 < 330) {
-      const a = Math.min(0.85, (b0 - r0 + 4) / 24);
-      r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
+  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN)) {
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+      let r = lR[r0], g = lG[g0], b = lB[b0];
+      // Agua (azul ≥ rojo, oscura): el mar no se vuelve barro; a la hora dorada sigue azul (revisión de la lámina 11-11).
+      if (b0 >= r0 && r0 + g0 + b0 < 330) {
+        const a = Math.min(0.85, (b0 - r0 + 4) / 24);
+        r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
+      }
+      const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      if (L > 200) { // luces muy altas: desaturar hacia el blanco cálido del hombro (AgX)
+        const a = Math.min(0.5, (L - 200) / 110);
+        r += (L - r) * a; g += (L - g) * a; b += (L - b) * a;
+      }
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
     }
-    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    if (L > 200) { // luces muy altas: desaturar hacia el blanco cálido del hombro (AgX)
-      const a = Math.min(0.5, (L - 200) / 110);
-      r += (L - r) * a; g += (L - g) * a; b += (L - b) * a;
-    }
-    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    ctx.putImageData(img, 0, 0);
   }
-  ctx.putImageData(img, 0, 0);
   if (p.halation > 0) {
     // Halation a 1/6 de resolución: umbral 0,78, desenfoque y tinte rojo-ámbar.
     const hw = Math.max(2, Math.round(w / 6)), hh = Math.max(2, Math.round(h / 6));
