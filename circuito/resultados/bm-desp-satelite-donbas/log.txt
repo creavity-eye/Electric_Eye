@@ -1,0 +1,7 @@
+[11:01:40] == petición bm-desp-satelite-donbas ==
+[11:01:42] árbol 0 en 31febb806a
+[11:01:42] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-desp-satelite-donbas\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-desp-satelite-donbas\navegador-1 --ancho 1920
+[11:02:39]   │ navegador: chrome
+[11:02:39]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:02:39]   │ 1 fotogramas en 51.8 s
+[11:02:40] navegador: 1 fotogramas, 58.0 s/fotograma, VRAM pico 0 MB
