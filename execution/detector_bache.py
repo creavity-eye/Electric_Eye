@@ -25,7 +25,7 @@ V = 8
 UMBRAL = 2.0
 
 
-def medir(ruta, umbral=UMBRAL):
+def medir(ruta, umbral=UMBRAL, salto=12):
     im = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32)
     h, w, _ = im.shape
     hu = int(h * 0.9) // B * B
@@ -77,7 +77,7 @@ def medir(ruta, umbral=UMBRAL):
     ladoY = np.zeros_like(lisoB)
     ladoX[:, 2:-2] = lisoB[:, 4:] & lisoB[:, :-4]
     ladoY[2:-2, :] = lisoB[4:, :] & lisoB[:-4, :]
-    borde = ((gx > 12) & ladoX) | ((gy > 12) & ladoY)
+    borde = ((gx > salto) & ladoX) | ((gy > salto) & ladoY)
     ys, xs = np.nonzero(borde)
     recto = 0.0
     if len(xs) > 10:
@@ -131,6 +131,44 @@ def escalera(ruta, T=64):
     return round(tot / max(1, n) * 1000, 3)
 
 
+def nitidez(ruta):
+    """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
+    arriba y abajo). Borrón de foto sobreescalada, mar liso o lámina beige: < 5 (calibrado con el barrido global 11-11:
+    sanos 9–36, z17 hiperreal sin relevo 2,9–4,8, atlas liso 0,1–2,2)."""
+    im = Image.open(ruta).convert('L')
+    w, h = im.size
+    # Siempre a 960 de ancho: el cazador renderiza a 960×540 y el circuito a 1920×1080; mismos umbrales en los dos.
+    a = np.asarray(im.resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32)
+    H, W = a.shape
+    c = a[int(H * .3):int(H * .75), int(W * .05):int(W * .95)]
+    l = np.abs(c[1:-1, 1:-1] * 4 - c[:-2, 1:-1] - c[2:, 1:-1] - c[1:-1, :-2] - c[1:-1, 2:])
+    T = 16
+    hh, ww = l.shape
+    bl = l[:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))
+    return round(float(np.median(bl)), 2)
+
+
+def rayas(ruta):
+    """Rayas periódicas (grano con dirección): FFT 2D del paso alto en la banda central; energía en una franja estrecha
+    del eje vertical de frecuencias (rayas horizontales) o del horizontal, frente a la del anillo a esa misma frecuencia."""
+    im = Image.open(ruta).convert('L')
+    a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
+    H, W = a.shape
+    c = a[int(H * .3):int(H * .75), int(W * .2):int(W * .8)]
+    c = c - c.mean()
+    win = np.outer(np.hanning(c.shape[0]), np.hanning(c.shape[1]))
+    F = np.abs(np.fft.fftshift(np.fft.fft2(c * win))) ** 2
+    h, w = F.shape
+    fy, fx = np.meshgrid(np.fft.fftshift(np.fft.fftfreq(h)), np.fft.fftshift(np.fft.fftfreq(w)), indexing='ij')
+    r = np.hypot(fx, fy)
+    anillo = (r > 0.05) & (r < 0.3)
+    ejeV = anillo & (np.abs(fx) < 0.006)
+    ejeH = anillo & (np.abs(fy) < 0.006)
+    v, hz = F[ejeV].mean(), F[ejeH].mean()
+    # Asimetría: unas rayas de una sola dirección cargan un eje y no el otro (los rótulos y calles cargan los dos).
+    return round(float(max(v, hz) / max(min(v, hz), 1e-6)), 2)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
@@ -139,18 +177,28 @@ def main(argv):
     # separa a ciegas una foto en bloques de un plano sano con plataforma). Se puede exigir con --max-pixelado=N.
     if 'max-pixelado' in opt:
         lim['pixelado'] = float(opt['max-pixelado'])
+    # Barrido global 11-11: el detector daba «OK» a borrones de z17, láminas lisas y grano rayado. Nitidez mínima 6
+    # (sanos 9–36) y rayas máximo 3,5 (asimetría de ejes de la FFT; sanos 1–2,7).
+    min_nitidez = float(opt.get('min-nitidez', 6))
+    max_rayas = float(opt.get('max-rayas', 3.5))
     fallos = 0
     res = {}
     for r in args:
         m = medir(r)
         m['pixelado'] = escalera(r)
+        m['nitidez'] = nitidez(r)
+        m['rayas'] = rayas(r)
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v]
+        if not m['espacio'] and m['nitidez'] < min_nitidez:
+            malo.append('borron')
+        if not m['espacio'] and m['rayas'] > max_rayas:
+            malo.append('rayas')
         m['bien'] = not malo
         res[r] = m
         if malo:
             fallos += 1
         if '--json' not in argv:
-            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']}"
+            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']} · nitidez {m['nitidez']} · rayas {m['rayas']}"
                   + (f"  ← {', '.join(malo)}" if malo else ''))
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
