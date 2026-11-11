@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "esquema": 2,
+      "id": "b-atlas-bocachica",
+      "nombre": "Boca Chica, Texas",
+      "creado": "2026-11-11T12:00:00Z",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 4,
+      "estilo": "atlas",
+      "fuente": "",
+      "opciones": {
+        "idioma": "es",
+        "idiomaElegido": true,
+        "relieve": true,
+        "etiquetasPaises": true,
+        "ciudades": true,
+        "rios": true,
+        "mares": true,
+        "ciudadHoraDorada": true,
+        "solFecha": "2026-11-13",
+        "solLat": 25.99
+      },
+      "camara": [
+        {
+          "id": "a",
+          "t": 0,
+          "centro": [
+            -97.18,
+            25.99
+          ],
+          "zoom": 11.6,
+          "rumbo": 90,
+          "inclinacion": 56,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": []
+    }
+  },
+  "tiempos": [
+    1
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "main",
+    "commit": "fcfa6f84"
+  },
+  "id": "bm-antes-atlas-bocachica",
+  "creada": "2026-11-11T11:35:02Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
