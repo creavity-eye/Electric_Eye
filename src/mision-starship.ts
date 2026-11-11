@@ -166,7 +166,9 @@ const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
 const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 402, 410];
 const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 0.35, 0]);
-const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0.6, 0]);
+// Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
+// entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
+const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0.06, 0]);
 const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.3, 32]);
 
 const R_T = 6371;

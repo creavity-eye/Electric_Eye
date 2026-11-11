@@ -87,6 +87,21 @@ export const veoPropulsor = (camara, t, r, {torre = false} = {}) => {
   return (sigue || (!s.seguir && cerca(x.k.centro, r.e.origen, 0.02))) && x.k.zoom >= ZOOM_CAPTURA;
 };
 
+/**
+ * Centro del plano de la captura: la torre y el propulsor JUNTOS (fotograma del PC del 10-11, captura-despues-2: seguir al
+ * propulsor lo dejaba en el centro y la torre cortada en la esquina). Cámara fija sobre la torre, sin seguir: el centro se
+ * adelanta en el rumbo de la cámara para que la base de la torre quede a ~28 % del alto bajo el centro y por encima haya
+ * sitio para la torre (146 m) y el propulsor bajando hacia los palillos. Desplazamiento en suelo = px·m/px / cos(inclinación).
+ */
+export const centroCaptura = (origen, rumbo, inclinacion, zoom, {alto = 540, fraccion = 0.28} = {}) => {
+  const lat = origen[1] * Math.PI / 180;
+  const mpp = (40075016.7 * Math.cos(lat)) / (512 * 2 ** zoom);
+  const d = (fraccion * alto * mpp) / Math.cos(inclinacion * Math.PI / 180);
+  const b = rumbo * Math.PI / 180;
+  return [r6(origen[0] + (d * Math.sin(b)) / (111320 * Math.cos(lat))), r6(origen[1] + (d * Math.cos(b)) / 111320)];
+};
+const r6 = (v) => Math.round(v * 1e6) / 1e6;
+
 /** Instantes que deben verse: encendido de vuelta, encendido de aterrizaje y la captura (o el amerizaje del propulsor). */
 export const momentosRegreso = (r) => [
   {id: 'boostback', t: r.sep + 2.6},
@@ -117,8 +132,8 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
       captura: [r.captura - 1.4, r.captura + 2.6, (a, b) => (r.torre
-        ? [toma(a, {centro: r.e.origen, zoom: 17.4, rumbo: rumbo0 + 145, inclinacion: 64, seguir: 'propulsor', ...elemento, corte: true}),
-          toma(b, {centro: r.e.origen, zoom: 17.55, rumbo: rumbo0 + 154, inclinacion: 64, seguir: 'propulsor', ...elemento})]
+        ? [toma(a, {centro: centroCaptura(r.e.origen, rumbo0 + 145, 64, 17.0), zoom: 17.0, rumbo: rumbo0 + 145, inclinacion: 64, corte: true}),
+          toma(b, {centro: centroCaptura(r.e.origen, rumbo0 + 152, 64, 17.1), zoom: 17.1, rumbo: rumbo0 + 152, inclinacion: 64})]
         : [toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
           toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
     };

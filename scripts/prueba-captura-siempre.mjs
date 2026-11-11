@@ -33,6 +33,11 @@ for (const idioma of ['es', 'en']) {
     if (k.seguir !== 'propulsor' && Math.hypot(v.centro[0] - r.e.origen[0], v.centro[1] - r.e.origen[1]) > 0.02) mal(`${idioma} t=${t}: no encuadra la torre`);
     const f = fraccionTorre(v.zoom, r.e.origen[1]);
     if (f < 0.4) mal(`${idioma} t=${t}: torre ${Math.round(f * 100)} % del alto (< 40 %)`);
+    // Torre y propulsor JUNTOS (fotograma del PC, captura-despues-2): cámara fija sobre la torre, sin seguir al propulsor,
+    // y la base de la torre bajo el centro (centro adelantado 80–500 m) para que quepan torre y propulsor bajando.
+    if (k.seguir === 'propulsor') mal(`${idioma} t=${t}: la captura sigue al propulsor (la torre queda cortada)`);
+    const dm = Math.hypot((v.centro[0] - r.e.origen[0]) * 111320 * Math.cos(r.e.origen[1] * Math.PI / 180), (v.centro[1] - r.e.origen[1]) * 111320);
+    if (!(dm > 80 && dm < 500)) mal(`${idioma} t=${t}: centro a ${Math.round(dm)} m de la torre (esperado 80–500 m)`);
   }
   // Vuelve al plan del usuario: la toma de 36 s sigue ahí.
   if (!p.camara.some((k) => k.id === 'k8')) mal('se perdió la toma del usuario de 36 s');
@@ -40,6 +45,15 @@ for (const idioma of ['es', 'en']) {
   if (JSON.stringify(p.camara) === antes) mal('no cambió');
   const dos = JSON.stringify(p.camara);
   if (asegurarCaptura(p) !== null || JSON.stringify(p.camara) !== dos) mal('no es idempotente');
+}
+// El propulsor baja casi en vertical sobre la mesa al final (tabla REG_DR_TORRE de src/mision-starship.ts): a 350 m de
+// altura, a menos de ~150 m en horizontal, para que el plano fijo lo vea entrar entre los palillos.
+{
+  const m = readFileSync(new URL('../src/mision-starship.ts', import.meta.url), 'utf8');
+  const dr = m.match(/REG_DR_TORRE = curva\(REG_T, \[([^\]]+)\]/)?.[1].split(',').map(Number);
+  const alt = m.match(/REG_ALT = curva\(REG_T, \[([^\]]+)\]/)?.[1].split(',').map(Number);
+  if (!dr || !alt) mal('no encuentro las tablas del regreso');
+  else if (!(dr.at(-2) <= 0.15 && alt.at(-2) >= 0.2)) mal(`el propulsor llega en diagonal (${dr.at(-2)} km a ${alt.at(-2)} km de altura)`);
 }
 // 3) El usuario ya encuadra la captura: no se toca.
 {

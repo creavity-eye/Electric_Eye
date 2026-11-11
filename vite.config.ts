@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 import {teselaGebco} from './servidor/gebco-teselas.mjs';
 import {servirCobertura} from './servidor/cobertura-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
+import {rutaPedida, teselaLuz} from './servidor/relieve-luz.mjs';
 
 // Identificador de cada compilación: va dentro del editor y en dist/version.json. Si el servidor tiene una
 // compilación más nueva que la pestaña abierta, el editor se recarga solo (ver src/version.ts).
@@ -55,6 +56,18 @@ const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
   });
 };
 
+// Luz del relieve (servidor/relieve-luz.mjs): sombreado multidireccional, sombras proyectadas del sol real y oclusión
+// del cielo, calculados por tesela desde Copernicus GLO-30 (Terrarium de reserva) con caché. Siempre un PNG.
+const servirLuzRelieve = (req: IncomingMessage, res: ServerResponse) => {
+  const c = rutaPedida(req.url ?? '');
+  void (c ? teselaLuz(...c) : Promise.resolve(null)).then((b) => {
+    if (!b) { res.statusCode = 404; res.end(); return; }
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'max-age=86400');
+    res.end(b);
+  }, () => { res.statusCode = 500; res.end(); });
+};
+
 export default defineConfig({
   base: './',
   // El worker de MapLibre 6 es un módulo ES.
@@ -77,12 +90,14 @@ export default defineConfig({
       server.middlewares.use('/gebco', servirGebco);
       server.middlewares.use('/hiperreal', servirHiperreal);
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
+      server.middlewares.use('/luz-relieve', servirLuzRelieve);
     },
     configurePreviewServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
       server.middlewares.use('/gebco', servirGebco);
       server.middlewares.use('/hiperreal', servirHiperreal);
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
+      server.middlewares.use('/luz-relieve', servirLuzRelieve);
     },
   }, {
     name: 'version',

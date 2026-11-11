@@ -48,6 +48,7 @@ const pasos = [
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
+  ['Luz del relieve (Copernicus GLO-30, sombras del sol, cielo) y perspectiva aérea en todos los estilos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-relieve-luz.mjs']],
   ['Starship: captura en la torre de cerca en todo proyecto (editor incluido)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-captura-siempre.mjs']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
   ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],

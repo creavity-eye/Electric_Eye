@@ -51,6 +51,7 @@ export const ATRIBUCION = {
   nocheDramatica: 'Luces nocturnas: NASA Black Marble 2016 (VIIRS), NASA GIBS',
   coberturas: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)',
   grabado: 'Relieve grabado: AWS Terrain Tiles (Mapzen/Joerd) · costas: Natural Earth',
+  copernicus: 'Relieve: Copernicus GLO-30 DEM © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA · AWS Terrain Tiles',
   gebco: 'Batimetría: GEBCO_2025 Grid (GEBCO Compilation Group 2025), dominio público',
   hiperreal: 'Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0',
 };
@@ -1526,6 +1527,49 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   esc,
 });
 
+// ── Luz del relieve en TODOS los estilos (servidor/relieve-luz.mjs) ───────────────────────────────────────────────
+// Sombreado multidireccional + sombras proyectadas del sol real (src/sol-mapa.ts: lugar, fecha y hora) + oclusión del
+// cielo, precalculados por tesela en el servidor desde Copernicus GLO-30 (30 m; Terrarium de reserva). Sombra fría y luz
+// cálida con alfa (terreno llano transparente): los gráficos ganan profundidad sin volverse foto; los de foto, la sombra
+// larga de la hora. Encima del suelo y del sombreado propio de cada estilo, debajo de fronteras, calles y rótulos.
+export const FUENTE_LUZ = 'luz-relieve';
+/** Opacidad de la capa por estilo: foto, moderada (la imagen ya trae su luz); noche, solo un poco; gráficos, plena. */
+export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.35, satelite: 0.3, tierra: 0.35, noche: 0.4, luces: 0.3,
+  'noche-dramatica': 0.35, minimal: 0.5, calles: 0.45, videojuego: 0.55, grabado: 0.5, documental: 0.5, atlas: 0.6,
+  geopolitico: 0.6, realista: 0.6, hipsometrico: 0.55, coberturas: 0.58};
+export const opacidadLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) =>
+  (esHiperreal(id, o) ? 0.35 : OPACIDAD_LUZ[id] ?? 0.6);
+/** URL de las teselas de luz para el sol del mapa (cuantizado como el servidor: misma caché). */
+/** Estilos con sombreado propio: la capa solo añade sombras proyectadas y oclusión del cielo (sin doble sombreado). */
+export const SOLO_SOMBRAS_LUZ = new Set(['atlas', 'geopolitico', 'realista', 'hiperreal', 'documental', 'videojuego', 'coberturas', 'grabado']);
+export const modoLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) => (SOLO_SOMBRAS_LUZ.has(id) || esHiperreal(id, o) ? 's' : 'c');
+/**
+ * Azimut de la luz propia del estilo cuando no es el sol: los gráficos sombrean desde el noroeste (315°,
+ * convención cartográfica y referencia medida). Sus sombras proyectadas van con ESA luz (si no, la sombra caería sobre
+ * las caras que el sombreado del estilo ilumina y aclararía las oscuras: el contraste bajaba de 0,48 a 0,41).
+ */
+export const azimutPropio = (id: EstiloId, o: Partial<OpcionesEstilo>) =>
+  (['hiperreal', 'satelite', 'tierra'].includes(id) || esHiperreal(id, o) ? null : 315);
+export const urlLuzRelieve = (o: Partial<OpcionesEstilo>, base = '', modo = 'c', azFijo: number | null = null) => {
+  const sol = solMapa(o as OpcionesEstilo);
+  const az = ((Math.round((azFijo ?? sol.azimut) / 5) * 5) % 360 + 360) % 360;
+  const el = sol.elevacion < 20 ? Math.round(sol.elevacion) : Math.round(sol.elevacion / 5) * 5;
+  return `${base}luz-relieve/{z}/{x}/{y}.png?az=${az}&el=${el}&m=${modo}`;
+};
+export const capaLuzRelieve = (id: EstiloId, o: Partial<OpcionesEstilo>): LayerSpecification => ({
+  id: 'luz-relieve', type: 'raster', source: FUENTE_LUZ, minzoom: 3,
+  paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4, opacidadLuz(id, o), 15, opacidadLuz(id, o), 17, opacidadLuz(id, o) * 0.6] as unknown as ExpressionSpecification,
+    'raster-resampling': 'linear', 'raster-fade-duration': 0},
+});
+/** Dónde va: tras el último sombreado (o relleno de suelo) antes de la primera línea; si no, al final de la base. */
+export const indiceLuzRelieve = (capas: LayerSpecification[]) => {
+  const linea = capas.findIndex((l) => l.type === 'line' || l.type === 'symbol');
+  const tope = linea < 0 ? capas.length : linea;
+  let i = -1;
+  for (let k = 0; k < tope; k++) if (capas[k].type === 'hillshade' || capas[k].type === 'fill' || capas[k].type === 'raster' || capas[k].type === 'background') i = k;
+  return i + 1;
+};
+
 export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
   let c = paletaDe(id, preset);
   if (id === 'atlas') {
@@ -1625,9 +1669,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // debajo del plano de OSM (que la afina con calles y edificios) y sin internet también. Ver opcionesDeEstilo.
   const mancha = manchaUrbanaActiva(id, o);
   if (mancha) sources['ne-urbano'] = {type: 'geojson', data: abs('data/tematicas/areas-urbanas.geojson'), tolerance: 0.2};
+  const base = [...capasCalles.filter((l) => l.type !== 'symbol'), ...capasBase(id, c, o, rampa, Boolean(urlNasa))];
+  if (o.luzRelieve !== false) {
+    sources[FUENTE_LUZ] = {type: 'raster', tiles: [urlLuzRelieve(o, abs('./'), modoLuz(id, o), azimutPropio(id, o))], tileSize: 256, minzoom: 3, maxzoom: 14,
+      attribution: ATRIBUCION.copernicus};
+    base.splice(indiceLuzRelieve(base), 0, capaLuzRelieve(id, o));
+  }
   const capas = [
-    ...capasCalles.filter((l) => l.type !== 'symbol'),
-    ...capasBase(id, c, o, rampa, Boolean(urlNasa)),
+    ...base,
     ...(mancha ? capasMancha(id, c, Boolean(o.ciudad && admitePlanoCiudad(id))) : []),
     ...capasCiudad,
     ...capasAnotacion(id, c),

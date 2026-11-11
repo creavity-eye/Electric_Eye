@@ -8,6 +8,7 @@ import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
+import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
 import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
@@ -234,6 +235,15 @@ const atender = (req, res) => {
       res.writeHead(200, {'Content-Type': tesela.endsWith('.png') ? 'image/png' : 'image/webp', 'Cache-Control': 'max-age=86400'});
       return enviar(tesela, res);
     }
+  }
+  // Luz del relieve de todos los estilos (servidor/relieve-luz.mjs): Copernicus GLO-30 / Terrarium, sol real, caché.
+  if (ruta.startsWith('/luz-relieve/')) {
+    const c = rutaPedida(req.url);
+    void (c ? teselaLuz(...c) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
+    }, () => res.writeHead(500).end());
+    return;
   }
   // Batimetría del estilo hiperreal (servidor/gebco-teselas.mjs).
   if (ruta.startsWith('/gebco/')) {

@@ -761,6 +761,11 @@ export type OpcionesEstilo = {
    */
   solLat?: number;
   solFecha?: string;
+  /** Luz del relieve precalculada en el servidor (servidor/relieve-luz.mjs: Copernicus GLO-30, sombras proyectadas del
+   * sol real y oclusión del cielo) en todos los estilos. false la quita (por defecto, activa). */
+  luzRelieve?: boolean;
+  /** Perspectiva aérea (src/perspectiva-aerea.ts: bruma por distancia con la cámara inclinada). false la quita. */
+  perspectivaAerea?: boolean;
   /** Etalonaje de cine de los estilos de foto (src/overlay.ts, etalonajeFoto). Por defecto, sí; `false` deja la textura tal cual. */
   etalonajeFoto?: boolean;
   /** Lente de cine en el mapa (viñeta y grano según el estilo; src/lente-cine.ts). Por defecto, sí. */
