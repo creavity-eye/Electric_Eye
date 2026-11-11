@@ -1,4 +1,4 @@
-import {coberturasEnMapa, rejillaCoberturasLista} from './coberturas';
+import {coberturasEnMapa, coberturasFinasListas, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
 import './maplibre-worker';
@@ -507,6 +507,8 @@ class Renderizador {
     }
     this.rendersFotograma = 0;
     await medirAsync('esperarListo', () => this.esperarListo(t));
+    // Leyenda viva de Coberturas con WorldCover 10 m (src/coberturas.ts): se espera a que llegue la del encuadre.
+    if (this.p.estilo === 'coberturas') await coberturasFinasListas(this.map);
     sincronizar('gpu.mapa', this.map.getCanvas());
     anotar(`repintados/fotograma=${this.rendersFotograma}`, 0);
     const {ctx, lienzo} = this;

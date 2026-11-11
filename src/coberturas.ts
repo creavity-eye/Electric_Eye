@@ -49,7 +49,47 @@ export const rejillaCoberturasLista = () => new Promise<void>((ok) => {
  * Fracción de la TIERRA visible que ocupa cada clase (muestreo de 32 × 18 puntos del encuadre). Lo que no llega al 2 %
  * no entra en la leyenda: la leyenda viva solo nombra lo que se ve (docs/APRENDIZAJES.md, regla 2).
  */
+// Leyenda fina: las clases de ESA WorldCover 10 m en los mismos puntos, del servidor (servidor/cobertura-teselas.mjs,
+// /cobertura/fracciones). Mientras llega (o sin servidor), la rejilla de 1/4°. Se recuerda por encuadre.
+const finas = new Map<string, number[] | null>();
+const pedirFinas = (clave: string, z: number, pts: string) => {
+  if (finas.has(clave)) return finas.get(clave);
+  finas.set(clave, null);
+  if (finas.size > 200) finas.delete(finas.keys().next().value!);
+  fetch(new URL(`cobertura/fracciones?z=${z}&p=${pts}`, document.baseURI).href).then((r) => r.ok ? r.json() : null)
+    .then((v) => { if (Array.isArray(v)) finas.set(clave, v); }).catch(() => {});
+  return null;
+};
+/** Promesa que se cumple cuando la leyenda fina del encuadre ha llegado (o en 8 s): el render la espera. */
+export const coberturasFinasListas = (map: maplibregl.Map) => new Promise<void>((ok) => {
+  const t0 = Date.now();
+  const mirar = () => { coberturasEnMapa(map)(); const k = claveDe(map); (finas.get(k) || Date.now() - t0 > 8000) ? ok() : setTimeout(mirar, 100); };
+  mirar();
+});
+const puntosDe = (map: maplibregl.Map) => {
+  const c = map.getContainer();
+  const [W, H] = [c.clientWidth, c.clientHeight];
+  const pts: [number, number][] = [];
+  for (let j = 0; j < 18; j++) for (let i = 0; i < 32; i++) {
+    const ll = map.unproject([(i + 0.5) / 32 * W, (j + 0.5) / 18 * H]);
+    pts.push([ll.lng, ll.lat]);
+  }
+  return pts;
+};
+const claveDe = (map: maplibregl.Map) => puntosDe(map).filter((_, i) => i % 97 === 0).map(([a, b]) => `${a.toFixed(3)},${b.toFixed(3)}`).join(';');
 export const coberturasEnMapa = (map: maplibregl.Map) => (): Map<number, number> => {
+  if (map.getZoom() >= 6) {
+    const pts = puntosDe(map);
+    const fin = pedirFinas(claveDe(map), Math.round(map.getZoom()), pts.map(([a, b]) => `${a.toFixed(4)},${b.toFixed(4)}`).join(';'));
+    if (fin) {
+      const out = new Map<number, number>();
+      let tierra = 0;
+      for (const k of fin) if (k > 0) { tierra++; out.set(k, (out.get(k) ?? 0) + 1); }
+      // Umbral 1 %: con 10 m, la ciudad o el humedal ocupan poco pero se ven (y deben nombrarse).
+      for (const [k, n] of out) { if (n / tierra < 0.01 || n < 2) out.delete(k); else out.set(k, n / tierra); }
+      if (tierra) return out;
+    }
+  }
   cargarRejilla();
   const out = new Map<number, number>();
   if (!rejilla) return out;

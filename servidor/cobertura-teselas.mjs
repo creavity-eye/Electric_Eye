@@ -341,6 +341,22 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5} = {}) => {
   return out;
 };
 
+/** Clase WorldCover (índice de src/coberturas.ts, 0 agua; -1 sin dato) en cada punto, al zoom z (6–12). */
+export const clasesEnPuntos = async (z, pts) => {
+  z = Math.max(ZOOM_MIN, Math.min(12, Math.round(Number.isFinite(z) ? z : 8)));
+  const n = 2 ** z;
+  const out = [];
+  for (const par of pts.split(';').slice(0, 1200)) {
+    const [lon, lat] = par.split(',').map(Number);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 85) { out.push(-1); continue; }
+    const fx = ((lon + 180) / 360) * n, fy = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n;
+    const x = Math.min(n - 1, Math.floor(fx)), y = Math.min(n - 1, Math.floor(fy));
+    const c = await clasesTesela(z, x, y).catch(() => null);
+    out.push(c ? c[Math.min(SS - 1, Math.floor((fy - y) * SS)) * SS + Math.min(SS - 1, Math.floor((fx - x) * SS))] : -1);
+  }
+  return out;
+};
+
 // ── Servicio ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const hex = (s) => /^[0-9a-f]{6}$/i.test(s ?? '') ? [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)) : undefined;
 const num = (s, d) => { const v = Number(s); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
@@ -364,6 +380,11 @@ export const teselaCobertura = async (ruta, q) => {
 export const servirCobertura = (req, res, url) => {
   const u = new URL(url ?? req.url, 'http://x');
   const ruta = u.pathname.replace(/^\/cobertura/, '');
+  if (ruta === '/fracciones') { // leyenda viva: clase en cada punto (?z=&p=lon,lat;lon,lat…)
+    clasesEnPuntos(Number(u.searchParams.get('z')), u.searchParams.get('p') ?? '').then((c) => res.writeHead(200,
+      {'Content-Type': 'application/json', 'Cache-Control': 'max-age=3600'}).end(JSON.stringify(c)), () => res.writeHead(500).end());
+    return;
+  }
   if (ruta === '/estado') {
     res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoCobertura()));
     return;
