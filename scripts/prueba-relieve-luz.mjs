@@ -72,9 +72,9 @@ else {
   for (let i = 1; i < d.length; i++) if (!(d[i - 1] > d[i])) mal(`distancia por fila no decrece hacia abajo: ${d.map((x) => x.toFixed(1)).join(', ')}`);
   const foto = perfilBruma('hiperreal');
   const c5 = (1 - brumaA(5, foto)) / (1 - brumaA(0, foto));
-  if (!(c5 <= 0.6)) mal(`regla 8: contraste a 5 km ${c5.toFixed(2)} > 0,60`);
+  if (!(c5 <= 0.8)) mal(`regla 8 (fondo): contraste a 5 km ${c5.toFixed(2)} > 0,80`);
   const graf = perfilBruma('atlas');
-  if (!(graf.techo < foto.techo && graf.visibilidadKm > foto.visibilidadKm)) mal('los gráficos deben llevar menos bruma que los de foto');
+  if (!(graf.techo < foto.techo)) mal('los gráficos deben llevar menos bruma que los de foto');
   const sol = {azimut: 250, elevacion: 10, calidez: 1};
   const [r1, , b1] = tinteBruma(foto, sol, 250), [r2, , b2] = tinteBruma(foto, sol, 70);
   if (!(r1 / b1 > 1.15 && r2 / b2 < 0.9)) mal(`tinte: de cara al sol R/B ${(r1 / b1).toFixed(2)}, de espaldas ${(r2 / b2).toFixed(2)}`);

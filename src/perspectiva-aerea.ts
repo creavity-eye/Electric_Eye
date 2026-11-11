@@ -3,7 +3,9 @@
 // distancia distinta: se calcula esa distancia con la geometría de la cámara de MapLibre (campo vertical 36,87°, cámara a
 // 1,5 altos de pantalla del centro) y se funde con una bruma 1 − e^(−d/V). Tinte: cálido mirando hacia el sol bajo
 // (luz dispersada hacia delante) y frío de espaldas o en sombra (cielo azul), con la calidez del sol de src/sol-mapa.ts.
-// La distancia cuenta desde el primer plano (borde de abajo): lo cercano queda limpio y lo lejano se funde.
+// La distancia cuenta desde el 30 % superior del cuadro: primer plano y acción limpios; solo el fondo se funde (regla
+// del 11-11: el contraste del cuadro nunca baja respecto al de antes). Gráficos y noche: sin bruma (techo 0); su
+// profundidad la dan las sombras del relieve.
 // Estilos de foto: V = 6 km, techo 0,72 → a 5 km del primer plano el contraste queda al 59 % (regla 8). Gráficos: más limpio (V 20 km, techo 0,45),
 // para ganar profundidad sin volverse foto. Noche: bruma azul oscura y tenue. Sin inclinación (< 20°), nada.
 import type {EstiloId, OpcionesEstilo} from './proyecto';
@@ -27,9 +29,9 @@ export type PerfilBruma = {visibilidadKm: number; techo: number; /** Zoom desde 
 const NOCHE = new Set(['noche', 'luces', 'noche-dramatica']);
 const FOTO = new Set(['hiperreal', 'satelite', 'tierra']);
 export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEstilo>): PerfilBruma => {
-  if (estilo && NOCHE.has(estilo)) return {visibilidadKm: 40, techo: 0.35, zoomDesde: 6, frio: [16, 22, 38], calido: [30, 28, 40]};
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 6, techo: 0.72, zoomDesde: 5, frio: [168, 188, 212], calido: [236, 212, 182]};
-  return {visibilidadKm: 20, techo: 0.28, zoomDesde: 7, frio: [196, 206, 218], calido: [238, 222, 200]};
+  if (estilo && NOCHE.has(estilo)) return {visibilidadKm: 40, techo: 0, zoomDesde: 6, frio: [16, 22, 38], calido: [30, 28, 40]};
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 6, techo: 0.5, zoomDesde: 5, frio: [168, 188, 212], calido: [236, 212, 182]};
+  return {visibilidadKm: 20, techo: 0, zoomDesde: 7, frio: [196, 206, 218], calido: [238, 222, 200]};
 };
 
 /** Fuerza de la bruma (0–1) a d km. */
@@ -55,10 +57,12 @@ export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number,
   const [r, g, b] = tinteBruma(perfil, sol, v.rumbo ?? 0);
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   let alguna = false;
-  const d0 = distanciaFila(1, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h);
+  const d0 = distanciaFila(0.6, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h);
   for (let i = 0; i <= 16; i++) {
     const y = i / 16;
-    const a = entra * brumaA(distanciaFila(y, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h) - d0, perfil);
+    // Entrada suave (smoothstep) desde el 45 % del alto hacia arriba: sin escalón de bruma (lámina de Taiwán, 11-11).
+    const t = Math.min(1, Math.max(0, (0.45 - y) / 0.45));
+    const a = entra * t * t * (3 - 2 * t) * brumaA(distanciaFila(y, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h) - d0, perfil);
     if (a > 0.004) alguna = true;
     grad.addColorStop(y, `rgba(${r},${g},${b},${a.toFixed(4)})`);
   }

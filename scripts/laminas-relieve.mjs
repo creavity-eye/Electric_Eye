@@ -19,7 +19,7 @@ const ZONAS = [
 const proyecto = (estilo, z, luz) => ({version: 1, esquema: 2, id: `relieve-${estilo}-${z.id}`, nombre: 'Relieve', creado: '2026-11-11T12:00:00Z',
   ancho: 1280, alto: 720, fps: 30, duracion: 4, estilo,
   opciones: {idioma: 'es', idiomaElegido: true, relieve: true, etiquetasPaises: false, ciudades: false, rios: true, mares: false,
-    luzRelieve: luz, perspectivaAerea: luz, solLat: z.centro[1], solFecha: '2026-11-13', ...(estilo === 'hiperreal' ? {acabado: 'hiperreal'} : {})},
+    luzRelieve: luz, perspectivaAerea: luz && process.env.SIN_BRUMA !== '1', solLat: z.centro[1], solFecha: '2026-11-13', ...(estilo === 'hiperreal' ? {acabado: 'hiperreal'} : {})},
   camara: [{id: 'a', t: 0, centro: z.centro, zoom: z.zoom, rumbo: z.rumbo, inclinacion: z.inclinacion, curva: 'suave', vuelo: false}], elementos: []});
 
 const srv = spawn('npx', ['vite', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});

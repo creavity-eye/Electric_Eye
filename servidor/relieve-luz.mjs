@@ -15,7 +15,7 @@ import {deflateSync, inflateSync} from 'node:zlib';
 import {leerPng} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 
-export const VERSION_LUZ = 2;
+export const VERSION_LUZ = 6;
 export const ZOOM_COPERNICUS = 10;
 export const ZOOM_MIN = 3;
 export const ZOOM_MAX = 14;
@@ -284,7 +284,7 @@ const DIRS_CIELO = Array.from({length: 8}, (_, i) => [Math.sin((i * Math.PI) / 4
  * Luz de una rejilla de elevación: {sombra, luz} en [0,1] por píxel de la tesela (N×N) y la fracción de sombra
  * proyectada. Sol: azimut desde el norte (horario) y elevación en grados.
  */
-export const calcularLuz = (e, z, latCentro, az, el) => {
+export const calcularLuz = (e, z, latCentro, az, el, {soloSombras = false} = {}) => {
   const mpp = (40075016.686 * Math.cos((latCentro * Math.PI) / 180)) / (N * 2 ** z);
   const ex = exageracion(z);
   const E = (gx, gy) => e[gy * G + gx] * ex;
@@ -350,9 +350,20 @@ export const calcularLuz = (e, z, latCentro, az, el) => {
       }
       svf /= 8;
       void tanSol;
+      const j = py * N + px;
+      if (soloSombras) {
+        // Estilos con sombreado propio: solo lo que el suyo no tiene (sombra proyectada y oclusión del cielo); sin luces.
+        // La sombra proyectada solo donde la ladera mira al sol (las de espaldas ya las oscurece el sombreado del estilo):
+        // así no se apila sombra sobre sombra ni se lava el contraste.
+        const deCara = Math.min(1, directo / Math.max(0.15, s[2]));
+        const osc = 1 - (1 - 0.5 * sProy * deCara) * (1 - 0.3 * Math.min(1, Math.max(0, (0.9 - svf) / 0.3)));
+        // Y la luz del sol en las caras al sol libres de sombra: sube las luces lo que la sombra baja (el contraste crece).
+        const lz = Math.max(0, deCara - 0.55) * (1 - sProy) * Math.min(1, svf / 0.9) * 1.4;
+        if (osc > lz) sombra[j] = Math.min(1, osc); else luz[j] = Math.min(1, lz);
+        continue;
+      }
       const I = 0.55 * directo * (1 - 0.72 * sProy) + 0.2 * relleno + 0.25 * svf;
       const r = I / flatI;
-      const j = py * N + px;
       if (r < 1) sombra[j] = Math.min(1, 1 - r);
       else luz[j] = Math.min(1, (r - 1) * 0.6);
     }
@@ -394,8 +405,9 @@ export const coloresLuz = (el) => {
     luz: [255, Math.round(240 - 22 * k), Math.round(214 - 46 * k)], alfaSombra: 0.82, alfaLuz: 0.5 + 0.15 * k};
 };
 
-export const pintarLuz = ({sombra, luz}, el) => {
+export const pintarLuz = ({sombra, luz}, el, modo = 'c') => {
   const c = coloresLuz(el);
+  if (modo === 's') c.sombra = [52, 44, 46]; // pardo oscuro, el del sombreado de los estilos (sin velo violeta)
   const rgba = Buffer.alloc(N * N * 4);
   for (let j = 0; j < N * N; j++) {
     const o = 4 * j;
@@ -413,16 +425,17 @@ export const pintarLuz = ({sombra, luz}, el) => {
 const VACIA = escribirPngRgba(N, N, Buffer.alloc(N * N * 4));
 /** Tesela transparente (mar, llano a 0 m, fuera de zoom). */
 export const TESELA_VACIA = VACIA;
-export const rutaLuz = (z, x, y, az, el) => join(carpeta('luz-relieve'), `v${VERSION_LUZ}`, `a${az}e${el}`, String(z), String(x), `${y}.png`);
+export const rutaLuz = (z, x, y, az, el, modo = 'c') => join(carpeta('luz-relieve'), `v${VERSION_LUZ}`, `${modo}a${az}e${el}`, String(z), String(x), `${y}.png`);
 
 const pendientes = new Map();
 /** Tesela de luz del relieve (PNG RGBA de 256 px) para el sol (az, el). Siempre devuelve un PNG (transparente sin datos). */
-export const teselaLuz = async (z, x, y, azPedido, elPedido) => {
+export const teselaLuz = async (z, x, y, azPedido, elPedido, modo = 'c') => {
+  modo = modo === 's' ? 's' : 'c';
   if (!(Number.isInteger(z) && z >= 0 && z <= 22 && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
   if (z < ZOOM_MIN) return VACIA;
   if (z > ZOOM_MAX) return VACIA;
   const {az, el} = cuantizarSol(azPedido, elPedido);
-  const f = rutaLuz(z, x, y, az, el);
+  const f = rutaLuz(z, x, y, az, el, modo);
   if (existsSync(f)) return readFileSync(f);
   const k = f;
   if (!pendientes.has(k)) {
@@ -432,7 +445,7 @@ export const teselaLuz = async (z, x, y, azPedido, elPedido) => {
         if (!fuente) return VACIA; // sin datos: no se guarda (con red, se calculará la próxima vez)
         let max = 0;
         for (let i = 0; i < e.length; i++) if (e[i] > max) max = e[i];
-        const b = max < 1 ? VACIA : pintarLuz(calcularLuz(e, z, latCentro, az, el), el);
+        const b = max < 1 ? VACIA : pintarLuz(calcularLuz(e, z, latCentro, az, el, {soloSombras: modo === 's'}), el, modo);
         mkdirSync(dirname(f), {recursive: true});
         writeFileSync(`${f}.tmp`, b);
         renameSync(`${f}.tmp`, f);
@@ -451,5 +464,5 @@ export const rutaPedida = (url) => {
   const m = /^\/?(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/.exec(ruta.replace(/^\/luz-relieve/, ''));
   if (!m) return null;
   const p = new URLSearchParams(q);
-  return [+m[1], +m[2], +m[3], Number(p.get('az') ?? 225), Number(p.get('el') ?? 20)];
+  return [+m[1], +m[2], +m[3], Number(p.get('az') ?? 225), Number(p.get('el') ?? 20), p.get('m') === 's' ? 's' : 'c'];
 };
