@@ -79,6 +79,12 @@ try {
       if (t.z > 170 && t.x < 4 && t.y < 4) mastiles++; if (t.x > 6 && t.x < 9 && t.y > 6 && t.y < 9 && t.z > 15 && t.z < 30) depositos++; });
     ok(mastiles === 0, `plataforma: sin postes gigantes que dominen el plano (${mastiles})`);
     ok(depositos >= 8, `plataforma: granja de tanques verticales (${depositos} ≥ 8)`);
+    // Sin marco ni tablas fuera de la losa (talud y caminos salían como un borde pardo y una tabla suelta, render 11-11):
+    // nada macizo más allá de 80 m del eje salvo el delantal plano y los postes finos.
+    let fuera = 0;
+    torre.traverse((o) => { if (!o.isMesh || !o.visible || o.material?.transparent) return; const b = new m.THREE.Box3().setFromObject(o), t = b.getSize(new m.THREE.Vector3());
+      if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.y), Math.abs(b.max.y)) > 82 && Math.min(t.x, t.y) > 0.5) fuera++; });
+    ok(fuera === 0, `plataforma: nada macizo fuera de la losa (${fuera})`);
     // Celosía fina: barras delgadas (Ø ≤ 0,3 m) de la torre en número de trama densa, no cuatro cruces por tramo.
     let finas = 0;
     torre.traverse((o) => { if (!o.isMesh || !o.geometry) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (b.max.x - b.min.x <= 0.3 && Math.abs(b.max.y - b.min.y - 1) < 1e-3 && o.scale.y > 3) finas++; });

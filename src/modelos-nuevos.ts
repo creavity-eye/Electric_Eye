@@ -805,12 +805,14 @@ export const torreLanzamiento = () => {
   texGrava.wrapS = texGrava.wrapT = THREE.RepeatWrapping;
   texGrava.repeat.set(8, 8);
   const talud = new THREE.Mesh(new THREE.CylinderGeometry(150 / Math.SQRT2, 186 / Math.SQRT2, 3, 4, 1, true),
-    new THREE.MeshStandardMaterial({map: texGrava, color: '#9A9A94', roughness: 1, side: THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map: texGrava, color: '#3E4535', roughness: 1, side: THREE.DoubleSide}));
   talud.rotation.x = Math.PI / 2;
   talud.rotation.y = Math.PI / 4;
   talud.position.z = -1.35;
   talud.receiveShadow = true;
-  g.add(talud);
+  // Sin el talud a la vista: con la luz dorada y el factor de lectura salía como un marco pardo alrededor de la losa
+  // (render 11-11); el delantal de tierra ya funde la losa con el suelo.
+  void talud;
   // Sin carretera de acceso inventada: una vía recta de kilómetros por el bosque no es real (crítico 11-11). Si hace
   // falta, se conecta a la vía real de OpenStreetMap más cercana en el proyecto, no en la pieza.
 
@@ -865,8 +867,9 @@ export const torreLanzamiento = () => {
   K.repetir(g, new THREE.BoxGeometry(0.5, 13, 0.35).translate(0, 0, 0.17), K.std('#4A4642', 0.85, 0.4),
     Array.from({length: 10}, (_, i) => [-14 - i * 5, 0, 0.9 + (i * 5 + 3) * (2.6 / 52)]));
   for (const sy of [-1, 1]) K.cajaR(g, K.std('#8F897E', 0.95), 50, 2.2, 4, -37, sy * 7.6, 0);
-  K.caja(g, asfalto, 9, 220, 0.4, -72, 0, 0);
-  K.caja(g, asfalto, 140, 9, 0.4, 5, 70, 0);
+  // Caminos de servicio dentro de la losa (antes salían 35 m fuera como una tabla suelta sobre el bosque).
+  K.caja(g, asfalto, 9, 148, 0.4, -70, 0, 0);
+  K.caja(g, asfalto, 140, 9, 0.4, 4, 70, 0);
   const valla = K.std('#9A9EA2', 0.5, 0.6);
   const postes: number[][] = [];
   for (let i = 0; i <= 40; i++) {
@@ -874,8 +877,8 @@ export const torreLanzamiento = () => {
     postes.push([t, -80, 0], [t, 80, 0], [-80, t, 0], [80, t, 0]);
   }
   K.repetir(g, new THREE.CylinderGeometry(0.08, 0.08, 2.4, 5).rotateX(Math.PI / 2).translate(0, 0, 1.2), valla, postes);
-  for (const [x, y, w, l] of [[0, -80, 160, 0.06], [0, 80, 160, 0.06], [-80, 0, 0.06, 160], [80, 0, 0.06, 160]] as const)
-    K.caja(g, K.std('#B4B8BC', 0.6, 0.5), w, l, 0.1, x, y, 2.3);
+  // Sin pasamanos macizo: con el factor de lectura el larguero de la valla se leía como un muro pardo alrededor de la
+  // losa (render 11-11). Quedan los postes finos; la malla real no se ve a esta distancia.
   K.cilindro(g, K.std('#6A6E72', 0.45, 0.6), 10.5, 11, 1.6, 0, 0, 0.6, 48);
   K.repetir(g, new THREE.CylinderGeometry(0.22, 0.22, 0.12, 6).rotateX(Math.PI / 2), K.std('#1E2022', 0.8, 0.2),
     Array.from({length: 120}, (_, k) => {
