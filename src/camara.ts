@@ -168,10 +168,14 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
   if (planos.length === 0) return null;
   let i = 0;
   while (i + 1 < planos.length && t >= planos[i + 1][0].t) i++;
-  const v = {...limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx)), ...opticaEnPlano(planos[i], t)};
+  const k0 = planos[i][0];
+  // Plano rasante (Keyframe.rasante, por plano): hasta 80° con el cielo y la bruma del estilo en el horizonte. Solo
+  // se respeta a ras de suelo (punto seguido < 1,5 km) y en estilos con cielo (src/estilos.ts: Hiperreal); fuera, el
+  // tope de siempre (sin cielo asomaba el borde del mapa).
+  const rasante = Boolean(k0.rasante);
+  const v = {...limitarInclinacion(vistaEnPlano(planos[i], t, anchoPx), rasante ? INCLINACION_RASANTE : INCLINACION_MAXIMA), ...opticaEnPlano(planos[i], t)};
   // Cámara de seguimiento: el plano entero mira al vehículo (centro y elevación), con el zoom, el rumbo y la
   // inclinación de sus tomas. Sin elementos (estimaciones de zoom) o sin el vehículo, se queda en las tomas.
-  const k0 = planos[i][0];
   if (k0.pulso) {
     const d = pulsoCamara(k0.pulso, Math.max(0, t - k0.t));
     v.rumbo += d.rumbo; v.inclinacion = Math.max(0, v.inclinacion + d.inclinacion); v.zoom += d.zoom;
@@ -182,7 +186,7 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
     // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
     // Junto al suelo (< 3 km) no asoma el horizonte: se permite el plano de lado del despegue (hasta 64°), donde la pila
     // sale por encima de su nube (crítico 11-11: a 48° el humo tapaba cohete y torre).
-    const tope = s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
+    const tope = s && rasante && s.elevacion < 1500 ? INCLINACION_RASANTE : s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
     if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, tope)};
   }
   return v;
@@ -227,8 +231,10 @@ export const INCLINACION_SEGUIR = 48;
 export const INCLINACION_SEGUIR_SUELO = 64;
 
 /** La inclinación nunca deja ver el horizonte. */
-export const limitarInclinacion = (v: Vista): Vista =>
-  v.inclinacion > INCLINACION_MAXIMA ? {...v, inclinacion: INCLINACION_MAXIMA} : v;
+export const limitarInclinacion = (v: Vista, tope = INCLINACION_MAXIMA): Vista =>
+  v.inclinacion > tope ? {...v, inclinacion: tope} : v;
+/** Tope de un plano rasante a ras de suelo (cielo y horizonte en cuadro; el mapa usa maxPitch 80). */
+export const INCLINACION_RASANTE = 80;
 
 const vistaEnPlano = (kfs: Keyframe[], t: number, anchoPx: number): Vista => {
   const a0 = kfs[0];

@@ -21,6 +21,8 @@ export type Keyframe = {
   zoom: number;
   rumbo: number; // bearing, grados
   inclinacion: number; // pitch, grados
+  /** Plano rasante (primera toma del plano): inclinación hasta 80° a ras de suelo con cielo y horizonte del estilo. */
+  rasante?: boolean;
   curva: Curva;
   /** Se aleja a mitad de trayecto y vuelve a acercarse, como un avión. */
   vuelo: boolean;

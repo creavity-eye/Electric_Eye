@@ -65,9 +65,9 @@ for (const f of ['16x9', '9x16']) {
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
     // Despegue de lado (62°): la pila sale por encima de su nube; antes (45°) el humo tapaba cohete y torre (crítico 11-11, t=4).
-    // Apertura al tope del seguimiento junto al suelo (64°) mirando al sur: pila y torre delante, el pueblo de Necoclí y la costa del golfo detrás, sol de hora
+    // Apertura rasante (78°, Keyframe.rasante: cielo y horizonte del estilo) mirando al sur: pila y torre delante, el pueblo de Necoclí y la costa del golfo detrás, sol de hora
     // dorada desde el oeste (crítico 11-11, t=0: cámara alta y cuadro todo bosque).
-    toma(0, {zoom: 16.5 + dz, seguir: 'starship', plano: 'seguir_vehiculo', rumbo: 175, inclinacion: 64}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', rumbo: 168, inclinacion: 64}),
+    toma(0, {zoom: 16.5 + dz, seguir: 'starship', plano: 'seguir_vehiculo', rumbo: 175, inclinacion: 78, rasante: true}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', rumbo: 168, inclinacion: 76}),
     // Sigue cerca hasta ~2 km de altura (a escala real, a z10,6 el cohete era un punto: crítico 11-11, t=7).
     toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 58}), toma(9.49, {zoom: 13.6 + dz, seguir: 'starship', rumbo: 8, inclinacion: 56}),
     toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),

@@ -39,12 +39,13 @@
     8.445
    ],
    "rumbo": 175,
-   "inclinacion": 64,
+   "inclinacion": 78,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 16.5,
    "seguir": "starship",
-   "plano": "seguir_vehiculo"
+   "plano": "seguir_vehiculo",
+   "rasante": true
   },
   {
    "id": "c4_99",
@@ -54,7 +55,7 @@
     8.445
    ],
    "rumbo": 168,
-   "inclinacion": 64,
+   "inclinacion": 76,
    "curva": "lineal",
    "vuelo": false,
    "zoom": 15.2,

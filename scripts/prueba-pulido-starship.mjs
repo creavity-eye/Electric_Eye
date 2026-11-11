@@ -66,7 +66,7 @@ try {
     : k === 'getImageData' ? (x, y, w, h) => ({data: new Uint8ClampedArray(w * h * 4), width: w, height: h})
     : k === 'measureText' ? () => ({width: 10}) : k.startsWith?.('create') ? () => ({addColorStop() {}}) : () => {}, set: (o, k, v) => (o[k] = v, true)});
   const lienzo = () => ({width: 0, height: 0, style: {}, getContext: () => ctx, addEventListener() {}});
-  globalThis.document = {createElement: lienzo, createElementNS: lienzo};
+  globalThis.document = {createElement: lienzo, createElementNS: lienzo, documentElement: {style: {}}, addEventListener() {}};
   globalThis.window ??= globalThis;
   globalThis.OffscreenCanvas ??= class { constructor(w, h) { Object.assign(this, lienzo(), {width: w, height: h}); } };
   const m = await import(salida);
@@ -105,12 +105,22 @@ for (const f of ['16x9', '9x16']) {
   const malas = p.elementos.filter((e) => e.guia && mision && e.ancla === mision.id);
   ok(!malas.length, `${f}: ninguna guía apunta al vehículo en vuelo (${malas.map((e) => e.nombre).join(', ') || 'ninguna'})`);
   const c0 = p.camara[0];
-  ok(c0.inclinacion >= 64, `${f}: apertura con cámara baja (inclinación ${c0.inclinacion}° ≥ 64°, el tope de seguimiento junto al suelo)`);
+  ok(c0.rasante && c0.inclinacion >= 75, `${f}: apertura rasante (inclinación ${c0.inclinacion}° ≥ 75°, plano rasante)`);
+  ok(!c0.rasante || p.estilo === 'hiperreal', `${f}: el plano rasante solo con un estilo con cielo y bruma (${p.estilo})`);
   // Necoclí (8,426 N, 76,784 O; OSM) desde la plataforma: la cámara mira hacia el pueblo y la costa.
   const [lo, la] = mision?.origen ?? c0.centro;
   const rumboPueblo = (Math.atan2((-76.784 - lo) * Math.cos((la * Math.PI) / 180), 8.426 - la) * 180) / Math.PI;
   const dif = Math.abs((((c0.rumbo - rumboPueblo) % 360) + 540) % 360 - 180);
   ok(dif < 35, `${f}: la apertura mira al pueblo de Necoclí (rumbo ${c0.rumbo}°, pueblo a ${rumboPueblo.toFixed(0)}°, Δ ${dif.toFixed(0)}° < 35°)`);
+}
+// ── Cámara rasante por plano (general: cualquier proyecto) ────────────────────────────────────────────────────────
+{
+  const d3 = mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-c-')); const s3 = join(d3, 'c.mjs');
+  await build({entryPoints: [join(raiz, 'src', 'camara.ts')], bundle: true, format: 'esm', platform: 'neutral', outfile: s3, logLevel: 'silent', mainFields: ['module', 'main']});
+  const C = await import(s3); rmSync(d3, {recursive: true, force: true});
+  const kf = (extra) => [{id: 'a', t: 0, centro: [0, 0], zoom: 15, rumbo: 0, inclinacion: 80, curva: 'lineal', vuelo: false, ...extra}];
+  const con = C.vistaEn(kf({rasante: true}), 0, 960)?.inclinacion, sin = C.vistaEn(kf({}), 0, 960)?.inclinacion;
+  ok(con >= 78 && sin <= C.INCLINACION_MAXIMA + 1e-6, `cámara: rasante solo por plano (con ${con?.toFixed(1)}°, sin ${sin?.toFixed(1)}°)`);
 }
 // ── 5. Mesa: hormigón con textura (cualquier plataforma de Starship) ─────────────────────────────────────────────────
 {
