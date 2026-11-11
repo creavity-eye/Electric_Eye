@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "version": 1,
+      "id": "global-selva-congo-geopolitico",
+      "nombre": "Selva del Congo",
+      "ancho": 1920,
+      "alto": 1080,
+      "fps": 30,
+      "duracion": 12,
+      "estilo": "geopolitico",
+      "esquema": 2,
+      "opciones": {
+        "relieve": true,
+        "terreno3d": false,
+        "exageracion": 1.4,
+        "globo": false,
+        "etiquetasPaises": true,
+        "soloHistoria": false,
+        "modelos3d": true,
+        "ciudades": true,
+        "rios": true,
+        "provincias": false,
+        "mares": true,
+        "colorearPaises": false,
+        "grano": 0.15,
+        "vineta": 0.45,
+        "desenfoque": 0.3,
+        "etalonaje": 0,
+        "idioma": "es"
+      },
+      "fuente": "Natural Earth · OpenStreetMap",
+      "camara": [
+        {
+          "id": "k0a",
+          "t": 0,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 6,
+          "rumbo": 0,
+          "inclinacion": 0,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k0b",
+          "t": 2,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 6,
+          "rumbo": 0,
+          "inclinacion": 0,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k1a",
+          "t": 3,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 10,
+          "rumbo": 0,
+          "inclinacion": 25,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k1b",
+          "t": 5,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 10,
+          "rumbo": 0,
+          "inclinacion": 25,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k2a",
+          "t": 6,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 14,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k2b",
+          "t": 8,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 14,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "suave",
+          "vuelo": false
+        },
+        {
+          "id": "k3a",
+          "t": 9,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 17,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "lineal",
+          "vuelo": false
+        },
+        {
+          "id": "k3b",
+          "t": 11,
+          "centro": [
+            23.6,
+            0.2
+          ],
+          "zoom": 17,
+          "rumbo": 0,
+          "inclinacion": 45,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ],
+      "elementos": [
+        {
+          "id": "p-selva-co",
+          "tipo": "pin",
+          "nombre": "Selva del Congo",
+          "en": [
+            23.6,
+            0.2
+          ],
+          "texto": "SELVA DEL CONGO",
+          "color": "#C74227",
+          "estilo": "punto",
+          "etiqueta": "papel",
+          "desde": 0,
+          "hasta": null,
+          "fundido": 0
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    1,
+    4,
+    7,
+    10
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "codigo": {
+    "rama": "wip/calidad-global",
+    "commit": "98e8772fc3fb12379737056a6d32272d06cba94f"
+  },
+  "id": "00-global-35-selva-congo-geopolitico",
+  "creada": "2026-11-11T17:46:23Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
