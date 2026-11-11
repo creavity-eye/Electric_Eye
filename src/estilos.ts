@@ -1525,11 +1525,11 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
 // larga de la hora. Encima del suelo y del sombreado propio de cada estilo, debajo de fronteras, calles y rótulos.
 export const FUENTE_LUZ = 'luz-relieve';
 /** Opacidad de la capa por estilo: foto, moderada (la imagen ya trae su luz); noche, solo un poco; gráficos, plena. */
-export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.5, satelite: 0.3, tierra: 0.35, noche: 0.4, luces: 0.3,
+export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.35, satelite: 0.3, tierra: 0.35, noche: 0.4, luces: 0.3,
   'noche-dramatica': 0.35, minimal: 0.5, calles: 0.45, videojuego: 0.55, grabado: 0.5, documental: 0.5, atlas: 0.6,
   geopolitico: 0.6, realista: 0.6, hipsometrico: 0.55, coberturas: 0.58};
 export const opacidadLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) =>
-  (esHiperreal(id, o) ? 0.5 : OPACIDAD_LUZ[id] ?? 0.6);
+  (esHiperreal(id, o) ? 0.35 : OPACIDAD_LUZ[id] ?? 0.6);
 /** URL de las teselas de luz para el sol del mapa (cuantizado como el servidor: misma caché). */
 /** Estilos con sombreado propio: la capa solo añade sombras proyectadas y oclusión del cielo (sin doble sombreado). */
 export const SOLO_SOMBRAS_LUZ = new Set(['atlas', 'geopolitico', 'realista', 'hiperreal', 'documental', 'videojuego', 'coberturas', 'grabado']);

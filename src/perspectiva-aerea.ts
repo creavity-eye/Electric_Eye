@@ -7,7 +7,7 @@
 // del 11-11: el contraste del cuadro nunca baja respecto al de antes). Gráficos y noche: sin bruma (techo 0); su
 // profundidad la dan las sombras del relieve.
 // Estilos de foto: V = 6 km, techo 0,72 → a 5 km del primer plano el contraste queda al 59 % (regla 8). Gráficos: más limpio (V 20 km, techo 0,45),
-// para ganar profundidad sin volverse foto. Noche: bruma azul oscura y tenue. Sin inclinación (< 20°), nada.
+// para ganar profundidad sin volverse foto. Noche: bruma azul oscura y tenue. Con poca inclinación (< 50°), nada (la bruma bajaba el contraste del cuadro: prueba-perfil-luz, 11-11).
 import type {EstiloId, OpcionesEstilo} from './proyecto';
 import type {SolMapa} from './sol-mapa';
 
@@ -30,7 +30,7 @@ const NOCHE = new Set(['noche', 'luces', 'noche-dramatica']);
 const FOTO = new Set(['hiperreal', 'satelite', 'tierra']);
 export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEstilo>): PerfilBruma => {
   if (estilo && NOCHE.has(estilo)) return {visibilidadKm: 40, techo: 0, zoomDesde: 6, frio: [16, 22, 38], calido: [30, 28, 40]};
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 6, techo: 0.5, zoomDesde: 5, frio: [168, 188, 212], calido: [236, 212, 182]};
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 6, techo: 0.3, zoomDesde: 5, frio: [168, 188, 212], calido: [236, 212, 182]};
   return {visibilidadKm: 20, techo: 0, zoomDesde: 7, frio: [196, 206, 218], calido: [238, 222, 200]};
 };
 
@@ -50,9 +50,9 @@ export type VistaBruma = {zoom: number; inclinacion: number; lat?: number; rumbo
 /** Pinta la perspectiva aérea sobre ctx (después del mapa, antes del etalonaje). Devuelve true si pintó. */
 export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number, h: number, v: VistaBruma | undefined,
   estilo: EstiloId | undefined, o: Partial<OpcionesEstilo>, sol: SolMapa | null) => {
-  if (!v || v.inclinacion < 20 || o.perspectivaAerea === false) return false;
+  if (!v || v.inclinacion < 50 || o.perspectivaAerea === false) return false;
   const perfil = perfilBruma(estilo, o);
-  const entra = Math.min(1, (v.inclinacion - 20) / 15) * Math.min(1, Math.max(0, (v.zoom - perfil.zoomDesde) / 2));
+  const entra = Math.min(1, (v.inclinacion - 50) / 12) * Math.min(1, Math.max(0, (v.zoom - perfil.zoomDesde) / 2));
   if (entra <= 0) return false;
   const [r, g, b] = tinteBruma(perfil, sol, v.rumbo ?? 0);
   const grad = ctx.createLinearGradient(0, 0, 0, h);

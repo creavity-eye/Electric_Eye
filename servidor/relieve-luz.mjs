@@ -15,7 +15,7 @@ import {deflateSync, inflateSync} from 'node:zlib';
 import {leerPng} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 
-export const VERSION_LUZ = 6;
+export const VERSION_LUZ = 8;
 export const ZOOM_COPERNICUS = 10;
 export const ZOOM_MIN = 3;
 export const ZOOM_MAX = 14;
@@ -358,7 +358,8 @@ export const calcularLuz = (e, z, latCentro, az, el, {soloSombras = false} = {})
         const deCara = Math.min(1, directo / Math.max(0.15, s[2]));
         const osc = 1 - (1 - 0.5 * sProy * deCara) * (1 - 0.3 * Math.min(1, Math.max(0, (0.9 - svf) / 0.3)));
         // Y la luz del sol en las caras al sol libres de sombra: sube las luces lo que la sombra baja (el contraste crece).
-        const lz = Math.max(0, deCara - 0.55) * (1 - sProy) * Math.min(1, svf / 0.9) * 1.4;
+        // Solo lo que está MÁS iluminado que el llano (el llano no se aclara: subía la luminancia de todo el cuadro).
+        const lz = Math.max(0, (directo - s[2]) / (1 - s[2])) * (1 - sProy) * Math.min(1, svf / 0.9) * 0.9;
         if (osc > lz) sombra[j] = Math.min(1, osc); else luz[j] = Math.min(1, lz);
         continue;
       }
@@ -407,7 +408,7 @@ export const coloresLuz = (el) => {
 
 export const pintarLuz = ({sombra, luz}, el, modo = 'c') => {
   const c = coloresLuz(el);
-  if (modo === 's') c.sombra = [52, 44, 46]; // pardo oscuro, el del sombreado de los estilos (sin velo violeta)
+  if (modo === 's') c.sombra = [44, 44, 56]; // pardo oscuro, el del sombreado de los estilos (sin velo violeta)
   const rgba = Buffer.alloc(N * N * 4);
   for (let j = 0; j < N * N; j++) {
     const o = 4 * j;
