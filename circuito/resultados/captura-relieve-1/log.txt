@@ -1,0 +1,29 @@
+[11:15:49] == petición captura-relieve-1 ==
+[11:15:53] árbol 0 en 5d5d971134
+[11:15:53] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\captura-relieve-1\navegador-1\proyecto.json --tiempos 30.2,31,32 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\captura-relieve-1\navegador-1 --ancho 1920
+[11:16:37]   │ navegador: chrome
+[11:16:37]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[11:16:37]   │ node:internal/modules/run_main:111
+[11:16:37]   │     triggerUncaughtException(
+[11:16:37]   │     ^
+[11:16:37]   │ 
+[11:16:37]   │ page.evaluate: TypeError: Cannot read properties of undefined (reading 'oceano')
+[11:16:37]   │     at capasBase (http://127.0.0.1:5391/src/estilos.ts:876:83)
+[11:16:37]   │     at construirEstilo (http://127.0.0.1:5391/src/estilos.ts:2189:71)
+[11:16:37]   │     at async Renderizador.iniciar (http://127.0.0.1:5391/src/exportar.ts:255:20)
+[11:16:37]   │     at async capturarVarios (http://127.0.0.1:5391/src/exportar.ts:548:5)
+[11:16:37]   │     at async <anonymous>:337:30
+[11:16:37]   │     at C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\render_navegador.mjs:68:27 {
+[11:16:37]   │   log: []
+[11:16:37]   │ }
+[11:16:37]   │ 
+[11:16:37]   │ Node.js v26.13.0
+[11:16:37] navegador: ERROR render_navegador.mjs salió con 1
+[11:16:37] Traceback (most recent call last):
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 320, in procesar
+    archivos, renderer = motor_navegador(arbol, p, m, dir_, a.puerto, log, a.render_falso)
+                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tante\AppData\Local\ElectricEyeCircuito\codigo\ejecutor.py", line 186, in motor_navegador
+    raise RuntimeError(f'render_navegador.mjs salió con {pr.returncode}')
+RuntimeError: render_navegador.mjs salió con 1
+
