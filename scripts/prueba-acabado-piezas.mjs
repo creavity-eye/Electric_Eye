@@ -91,6 +91,6 @@ async function hacerLamina(pag) {
     return lienzo.toDataURL('image/jpeg', 0.9);
   }, piezas);
   mkdirSync(join(RAIZ, 'docs', 'img', 'brutal'), {recursive: true});
-  writeFileSync(join(RAIZ, 'docs', 'img', 'brutal', 'objetos-acabado.jpg'), Buffer.from(ok.split(',')[1], 'base64'));
+  writeFileSync(join(RAIZ, 'docs', 'img', 'brutal', process.env.LAMINA_NOMBRE ?? 'objetos-acabado.jpg'), Buffer.from(ok.split(',')[1], 'base64'));
   console.log('Lámina: docs/img/brutal/objetos-acabado.jpg');
 }

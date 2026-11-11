@@ -368,6 +368,7 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
   'mm-zonas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-rutas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}, lineMetrics: true},
   'mm-flechas': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
+  'mm-flechas3d': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-ataques': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-moviles': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
   'mm-foco': {type: 'geojson', data: {type: 'FeatureCollection', features: []}},
@@ -988,6 +989,13 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'icon-image': ['get', 'img'], 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['*', 0.95, ['get', 'tam']], 'icon-allow-overlap': true,
     'icon-ignore-placement': true}, paint: {'icon-opacity': ['get', 'op']}},
+  // Cabeza de flecha 3D (src/capas.ts, cabezaFlecha3d): sombra difusa sobre el relieve y cuña extruida con canto.
+  {id: 'mm-flechas3d-sombra', type: 'fill', source: 'mm-flechas3d', paint: {
+    'fill-color': '#000000', 'fill-opacity': ['*', 0.3, ['get', 'op']], 'fill-translate': [3, 4], 'fill-translate-anchor': 'viewport',
+    'fill-antialias': true}},
+  {id: 'mm-flechas3d', type: 'fill-extrusion', source: 'mm-flechas3d', paint: {
+    'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'altura'], 'fill-extrusion-base': 0,
+    'fill-extrusion-opacity': 0.97, 'fill-extrusion-vertical-gradient': true}},
   {id: 'mm-flechas', type: 'symbol', source: 'mm-flechas', layout: {
     'icon-image': 'mm-flecha', 'icon-rotate': ['get', 'rumbo'], 'icon-rotation-alignment': 'map',
     'icon-pitch-alignment': 'map', 'icon-size': ['/', ['get', 'grosor'], 7], 'icon-allow-overlap': true,
@@ -1136,7 +1144,8 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
         'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 9]},
       ...(id === 'hiperreal' ? {filter: ['all', ['<=', ['coalesce', ['get', 'rank'], 9], 4], ['!=', ['get', 'nombre_en'], 'Luzon Strait']]} : {}),
       paint: id === 'hiperreal' ? {'text-color': c.mar, 'text-halo-color': 'rgba(4,14,28,0.55)', 'text-halo-width': 1.2, 'text-halo-blur': 0.8}
-        : {'text-color': c.mar, 'text-halo-color': 'rgba(0,0,0,0)'}});
+        // Legible sobre cualquier fondo (relieve, satélite): halo fino del papel, apenas visible sobre el mar liso.
+        : {'text-color': c.mar, 'text-halo-color': c.haloPais, 'text-halo-width': 0.8, 'text-halo-blur': 0.6}});
   }
   // Ciudades en su propia lista: en el atlas van encima de los países (se colocan antes y les ganan el sitio).
   const ciudades: LayerSpecification[] = [];
@@ -1187,7 +1196,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
             // Debajo de un rótulo de la pieza, la ciudad se apaga (feature-state 'tapada', medido en capas.ts).
             'text-allow-overlap': maxRank <= 1, 'icon-allow-overlap': maxRank <= 1,
             'text-ignore-placement': false, 'icon-ignore-placement': false},
-          paint: {'text-color': c.ciudadTexto, 'text-halo-width': 0,
+          paint: {'text-color': c.ciudadTexto, 'text-halo-color': c.haloCiudad, 'text-halo-width': 1, 'text-halo-blur': 0.6,
             'text-opacity': ['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]],
             'icon-opacity': opacidadPunto}} as unknown as LayerSpecification
         : {id: `ciudades-texto-${sufijo}`, type: 'symbol', source: 'ne-ciudades', minzoom,
@@ -1253,7 +1262,7 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
           'symbol-sort-key': ['-', ['coalesce', ['get', 'min_label'], 5],
             ['*', 0.6, ['ln', ['/', ['max', 5, ['coalesce', ['get', 'holgura'], 200]], 100]]]],
           'text-field': rot.mayusculas === false ? nombreCorto(o) : ['upcase', nombreCorto(o)]},
-        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-width': 0}});
+        paint: {'text-color': c.etiquetaPais, 'text-opacity': opacidadPaisAtlas(), 'text-halo-color': c.haloPais, 'text-halo-width': 1, 'text-halo-blur': 0.6}});
     }
     // Los de la historia (en el atlas; en los demás estilos, todos): siempre se pintan, a tamaño pleno, y apartan a los
     // vecinos. Un rótulo protagonista que se apaga y enciende al moverse la cámara se vería mucho en vídeo.
