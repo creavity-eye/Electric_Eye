@@ -70,7 +70,7 @@
    "inclinacion": 58,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 13.4,
+   "zoom": 15.0,
    "seguir": "starship",
    "corte": true
   },
@@ -85,7 +85,7 @@
    "inclinacion": 56,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 12.4,
+   "zoom": 13.6,
    "seguir": "starship"
   },
   {

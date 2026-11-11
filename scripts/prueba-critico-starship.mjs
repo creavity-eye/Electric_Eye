@@ -167,7 +167,8 @@ if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cu
   const cam = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara;
   const k = (id) => cam.find((x) => x.id === id);
   if (!(k('c0').inclinacion >= 60)) mal(`despegue a ${k('c0').inclinacion}° (el humo tapa la pila)`);
-  if (!(k('c5').zoom >= 13 && k('c9_49').zoom >= 12)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
+  if (!(k('c5').zoom >= 14.5 && k('c9_49').zoom >= 13.5)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
+  if (!/INCLINACION_SEGUIR_SUELO = 64/.test(fuente('src/camara.ts'))) mal('el seguimiento junto al suelo sigue topado a 48° (humo encima de la pila)');
   if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
 }
 // 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
