@@ -52,3 +52,107 @@ export const acabadoLenteMapa = (ctx: CanvasRenderingContext2D, w: number, h: nu
   }
   ctx.restore();
 };
+
+// ── Película: curva fílmica tipo AgX, hora dorada medida y halation (directives/estilo-cine-realista.md, reglas 1–3) ──
+// Solo en los estilos de foto: los gráficos (atlas, minimal…) nunca reciben viraje ni curva (registro infografía, regla 15).
+// Referente medido (AiTelly, execution/medir_estilo_video.py): hora dorada R/B 1,25–1,6, contraste 0,45–0,70. Tres pasos
+// sobre el cuadro ya compuesto, deterministas y por tablas de 256 entradas (1080p ≈ 10 ms en CPU):
+//  1. Balance de hora dorada: solo con sol bajo (calidez ≥ 0,8 ⇔ elevación ≤ 16°), ganancias R/B hacia
+//     1,0 + 0,52·k (k = 0 a 16°, 1 a 10°) medidas en una miniatura; nunca más de +22 % en rojo ni −20 % en azul.
+//  2. Curva fílmica por canal (pie y hombro de negativo, como AgX): negros que no se aplastan (pie 0,018), hombro desde
+//     0,70 hacia 0,95 que redondea las luces en vez de recortarlas, y las luces muy altas pierden saturación (el blanco del
+//     sol no se vuelve naranja chillón).
+//  3. Halation: lo que pasa de 0,78 se desenfoca (radio ≈ 0,9 % del alto) y vuelve en rojo-ámbar con «screen», como la luz
+//     que rebota en la base de la película alrededor de reflejos y llamas.
+export type PeliculaMapa = {calidez: number; halation: number};
+export const ESTILOS_GRAFICOS = GRAFICOS;
+export const peliculaDe = (estilo: string | undefined, calidez: number): PeliculaMapa | null =>
+  !estilo || GRAFICOS.has(estilo) ? null : {calidez, halation: estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica' ? 0.32 : 0.2};
+
+/** Curva fílmica por canal (0–1 → 0–1): pie suave, lineal en los medios, hombro exponencial hasta 0,95. */
+export const curvaFilmica = (x: number) => {
+  const pie = 0.018, h0 = 0.7, techo = 0.95;
+  let y = x < 0.06 ? pie + (x / 0.06) ** 1.6 * (0.06 - pie) : x;
+  if (y > h0) y = h0 + (techo - h0) * (1 - Math.exp(-(y - h0) / (techo - h0)));
+  return y;
+};
+
+/** Ganancias R y B hacia la hora dorada a partir de las medias del cuadro (exportado para la prueba numérica). */
+export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: number) => {
+  const k = Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
+  if (k <= 0) return {gR: 1, gB: 1, objetivo: mediaR / Math.max(1e-3, mediaB), k: 0};
+  const objetivo = 1.0 + 0.52 * k; // algo por encima de 1,45: el agua protegida baja la media del cuadro
+  const q = Math.sqrt(objetivo / Math.max(0.2, mediaR / Math.max(1e-3, mediaB)));
+  return {gR: Math.min(1.22, Math.max(1, q)), gB: Math.min(1, Math.max(0.8, 1 / q)), objetivo, k};
+};
+
+let muestraPeli: HTMLCanvasElement | null = null;
+let halo: HTMLCanvasElement | null = null;
+export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa) => {
+  const MW = 160, MH = 90;
+  muestraPeli ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
+  const mc = muestraPeli.getContext('2d', {willReadFrequently: true})!;
+  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  const md = mc.getImageData(0, 0, MW, MH).data;
+  let sr = 0, sb = 0;
+  for (let i = 0; i < md.length; i += 4) { sr += md[i]; sb += md[i + 2]; }
+  const {gR, gB, k} = gananciasHoraDorada(sr, sb, p.calidez);
+  // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
+  const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));
+  const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
+  const lR = new Uint8ClampedArray(256), lG = new Uint8ClampedArray(256), lB = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255;
+    lR[i] = Math.round(255 * curvaFilmica(ct(Math.min(1.3, x * gR))));
+    lG[i] = Math.round(255 * curvaFilmica(ct(x)));
+    lN[i] = lG[i];
+    lB[i] = Math.round(255 * curvaFilmica(ct(x * gB)));
+  }
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+    let r = lR[r0], g = lG[g0], b = lB[b0];
+    // Agua (azul ≥ rojo, oscura): el mar no se vuelve barro; a la hora dorada sigue azul (revisión de la lámina 11-11).
+    if (b0 >= r0 && r0 + g0 + b0 < 330) {
+      const a = Math.min(0.85, (b0 - r0 + 4) / 24);
+      r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
+    }
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (L > 200) { // luces muy altas: desaturar hacia el blanco cálido del hombro (AgX)
+      const a = Math.min(0.5, (L - 200) / 110);
+      r += (L - r) * a; g += (L - g) * a; b += (L - b) * a;
+    }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (p.halation > 0) {
+    // Halation a 1/6 de resolución: umbral 0,78, desenfoque y tinte rojo-ámbar.
+    const hw = Math.max(2, Math.round(w / 6)), hh = Math.max(2, Math.round(h / 6));
+    halo ??= document.createElement('canvas');
+    if (halo.width !== hw || halo.height !== hh) { halo.width = hw; halo.height = hh; }
+    const hc = halo.getContext('2d', {willReadFrequently: true})!;
+    hc.filter = 'none';
+    hc.clearRect(0, 0, hw, hh);
+    hc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, hw, hh);
+    const hd = hc.getImageData(0, 0, hw, hh);
+    const q = hd.data;
+    let hay = 0;
+    for (let i = 0; i < q.length; i += 4) {
+      const L = (0.2126 * q[i] + 0.7152 * q[i + 1] + 0.0722 * q[i + 2]) / 255;
+      const e = L > 0.78 ? Math.min(1, (L - 0.78) / 0.17) : 0;
+      if (e > 0) hay++;
+      q[i] = 255 * e; q[i + 1] = 92 * e; q[i + 2] = 38 * e; q[i + 3] = 255;
+    }
+    if (hay > 0) {
+      hc.putImageData(hd, 0, 0);
+      ctx.save();
+      ctx.filter = `blur(${Math.max(1, Math.round(h * 0.009))}px)`;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = Math.min(1, p.halation);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(halo, 0, 0, hw, hh, 0, 0, w, h);
+      ctx.restore();
+    }
+  }
+};
