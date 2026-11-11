@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {FUENTE_GEBCO, SOL} from './agua-viva';
+import {TINTAS_MAR, tintasMar} from './tintas-mar';
 import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
@@ -445,6 +446,10 @@ const mezclar = (a: string, b: string, k: number) => {
   const [x, y] = [n(a), n(b)];
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 };
+/**
+ * Tintas por profundidad de un estilo gráfico a partir de su color de mar: plataforma aclarada (hacia blanco en mares
+ * claros, hacia el propio tono en mares oscuros), luego 7 escalones (200…6000 m) que se oscurecen con curva suave.
+ */
 const terrazasDe = (j: JuegoAtlas): (string | number)[] => {
   const prof = [200, 1000, 2000, 3000, 4000, 5000, 6000];
   // Curva suave: los primeros escalones cambian poco (como en la referencia) y el fondo se oscurece al final.
@@ -776,10 +781,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'color-relief-opacity': 1,
       }} as LayerSpecification);
     } else {
-      // Terrazas sutiles: cada escalón de profundidad oscurece un poco el color del mar del estilo.
-      capas.push({id: 'batimetria', type: 'fill', source: 'ne-batimetria', paint: {
-        'fill-color': '#000000', 'fill-antialias': false,
-        'fill-opacity': ['step', ['get', 'prof'], 0, 200, 0.04, 1000, 0.07, 2000, 0.1, 3000, 0.13, 4000, 0.16, 5000, 0.19, 6000, 0.22]}});
+      // Tintas planas por profundidad, como un atlas clásico (GEBCO vía data/terrazas.geojson, costa exacta de los
+      // países en data/oceano.geojson): la plataforma (< 200 m) un punto más clara que el mar del estilo y cada escalón
+      // más hondo un poco más oscuro. Antes era un velo negro sobre la batimetría tosca (~5 km) y sin antialias: dientes.
+      capas.push(...marDegradado(tintasMar(c.oceano), 1));
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra, 'fill-antialias': true}});
       if (o.colorearPaises) {
         const pal = c.politico;
@@ -1537,7 +1542,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
     sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
   }
-  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal' || TINTAS_MAR.includes(id)) {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }
