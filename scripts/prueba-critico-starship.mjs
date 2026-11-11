@@ -87,5 +87,10 @@ const agua = fuente('src/agua-viva.ts');
 if (!/gl\.enable\(gl\.DEPTH_TEST\)/.test(agua) || /gl\.disable\(gl\.DEPTH_TEST\)/.test(agua)) mal('el agua se pinta sin prueba de profundidad (lámina sobre la costa)');
 if (!/float fbm\(/.test(agua) || !/GIRO \* uv/.test(agua)) mal('el agua repite su rejilla (sin ruido no periódico ni giro)');
 
+// 8) Estación con paneles PBR (células) y manta térmica con textura, no azules planos
+const ve = fuente('src/vista-espacial.ts');
+if (!/const texturasPanel = /.test(ve) || !/map: tp\?\.map/.test(ve) || !/roughnessMap: tp\?\.rough/.test(ve)) mal('paneles solares de la estación sin textura de células');
+if (!/map: tm,/.test(ve)) mal('manta térmica de la estación sin textura');
+
 if (fallos) { console.error(`prueba-critico-starship: ${fallos} fallo(s)`); process.exit(1); }
 console.log('prueba-critico-starship: BIEN');
