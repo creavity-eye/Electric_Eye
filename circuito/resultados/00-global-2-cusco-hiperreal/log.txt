@@ -1,0 +1,7 @@
+[13:23:07] == petición 00-global-2-cusco-hiperreal ==
+[13:23:13] árbol 0 en 98e8772fc3
+[13:23:13] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-2-cusco-hiperreal\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-2-cusco-hiperreal\navegador-1 --ancho 1920
+[13:25:40]   │ navegador: chrome
+[13:25:40]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[13:25:40]   │ 4 fotogramas en 139.1 s
+[13:25:44] navegador: 4 fotogramas, 37.08 s/fotograma, VRAM pico 0 MB
