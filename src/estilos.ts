@@ -951,11 +951,24 @@ const capasAnotacion = (id: EstiloId, c: Paleta): LayerSpecification[] => [
     'line-color': ['get', 'color'], 'line-width': ['*', ['get', 'grosor'], 3.5], 'line-blur': ['*', ['get', 'grosor'], 2.5],
     'line-opacity': ['*', 0.28, ['get', 'op']]}},
   {id: 'mm-rutas-sombra', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
-    'line-color': 'rgba(0,0,0,0.35)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': 3,
-    'line-opacity': ['get', 'op'], 'line-translate': [0, 2]}},
+    // Sombra proyectada del lado contrario al sol de las fotos de atlas (luz del noroeste): desplazada abajo-derecha,
+    // más ancha y difusa con el grosor, como una cinta levantada sobre el relieve.
+    'line-color': 'rgba(0,0,0,0.42)', 'line-width': ['+', ['get', 'grosor'], 3], 'line-blur': ['+', 2, ['*', ['get', 'grosor'], 0.5]],
+    'line-opacity': ['get', 'op'], 'line-translate': [2.5, 3.5], 'line-translate-anchor': 'viewport'}},
   {id: 'mm-rutas', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
     layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op']}},
+  // Filo de luz: cinta clara fina desplazada hacia el sol sobre la ruta continua (volumen de tubo, no trazo plano).
+  {id: 'mm-rutas-filo', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 0],
+    layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+      'line-color': '#FFFFFF', 'line-width': ['*', ['get', 'grosor'], 0.3], 'line-blur': ['*', ['get', 'grosor'], 0.15],
+      'line-opacity': ['*', 0.35, ['get', 'op']], 'line-translate': [-0.6, -0.8], 'line-translate-anchor': 'viewport'}},
+  // Brillo de avance: la cabeza del trazo (último 18 %) se enciende hacia el blanco, como la punta de luz de las rutas
+  // de los documentales; con el trazo animado, el brillo viaja con la punta (line-progress se recalcula cada fotograma).
+  {id: 'mm-rutas-avance', type: 'line', source: 'mm-rutas', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {
+    'line-width': ['*', ['get', 'grosor'], 1.6], 'line-blur': ['*', ['get', 'grosor'], 0.6], 'line-opacity': ['get', 'op'],
+    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(255,255,255,0)', 0.82, 'rgba(255,255,255,0)',
+      0.97, 'rgba(255,250,235,0.55)', 1, 'rgba(255,255,255,0.85)']}},
   {id: 'mm-rutas-disc', type: 'line', source: 'mm-rutas', filter: ['==', ['get', 'disc'], 1],
     layout: {'line-cap': 'butt', 'line-join': 'round'}, paint: {
       'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'op'],

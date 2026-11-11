@@ -79,6 +79,11 @@ const pasos = [
   ['Plantillas de pedido', 'node', ['scripts/plantillas/comprobar-plantillas.mjs']],
   // Miniaturas de la biblioteca de Objetos: una por pieza 3D del catálogo, en el índice, llena (≥ 60 % del lado) y centrada.
   ['Miniaturas de Objetos: todas y bien encuadradas', 'node', ['scripts/prueba-miniaturas-objetos.mjs']],
+  // Acabado PBR (src/acabado-pbr.ts): ninguna pieza militar plana (≥ 60 % de superficie con paneles/remaches/suciedad,
+  // ≥ 80 % PBR) y el sombreador compila en una foto real por tipo. Rutas con sombra proyectada, filo y brillo de avance.
+  ['Acabado PBR de las piezas militares', 'node', ['scripts/prueba-acabado-piezas.mjs', String(PUERTO_BASE + 31)],
+    {solo: /(3d|catalogo|acabado|armas|modelos|three|package-lock)/i}],
+  ['Rutas con volumen: sombra, filo y brillo de avance', 'node', ['scripts/prueba-rutas-acabado.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
   // encontrable por su título ES y EN; búsquedas reales («ferrocarril», «railway», «1846», «iran» sin tilde).
   // Gráficos de cine (directives/estilo-cine-realista.md, reglas 9–12): títulos de paso numerados ES/EN sin mezcla, doble

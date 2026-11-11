@@ -52,6 +52,7 @@ import {ESTACIONES, type Puerto} from './estaciones-espaciales';
 import {CIUDADES_EN, describirPieza3d, GRUPOS_EN, NOMBRES_EN} from './catalogo3d-en';
 import {PIEZAS_INFRA} from './espacio-infra/cohetes3d';
 import {NOTAS_EN} from './notas-en';
+import {aplicarAcabadoPBR} from './acabado-pbr';
 // Familias que están terminando otros equipos: descomentar el import y su línea en FAMILIAS.
 
 export type TipoArma = 'avion' | 'helicoptero' | 'blindado' | 'buque' | 'submarino' | 'misil' | 'defensa' | 'lanzador' | 'dron';
@@ -189,7 +190,8 @@ const armas = (lista: Record<string, Arma>, _etiqueta: string): Pieza3d[] => Obj
   return {clave, nombre: a.nombre, familia: 'militar', tipo: a.tipo, grupo: GRUPO_ARMA[a.tipo] ?? a.tipo, origen: a.origen,
     paises: a.paises, metros: a.metros, tam: tamPorMetros(a.tipo, a.metros), vuela, naval: a.tipo === 'buque' || a.tipo === 'submarino',
     altura: vuela ? ALTURA_TIPO[a.tipo] ?? 0.55 : 0, pintura: a.pintura ?? true, sinonimos: a.sinonimos ?? [],
-    crear: (pais) => a.crear(pais ?? a.origen), ...(a.animar ? {animar: a.animar} : {})};
+    // Acabado de superficie (src/acabado-pbr.ts): paneles, remaches, suciedad, chorreones y luces de navegación reales.
+    crear: (pais) => aplicarAcabadoPBR(a.crear(pais ?? a.origen), a), ...(a.animar ? {animar: a.animar} : {})};
 });
 
 type Monumento = {nombre: string; ciudad: string; metros: [number, number, number]; crear: () => THREE.Group;
@@ -277,7 +279,7 @@ const genericas = (): Pieza3d[] => Object.entries(GENERICAS).map(([clave, g]): P
     grupo: g.tipo === 'mercante' ? 'Barcos mercantes' : 'Genéricas (color del bando)', origen: g.origen, paises: PAISES_GENERICAS[clave] ?? [],
     metros: g.metros, tam: TAMANO_RELATIVO[clave] ?? tamPorMetros(tipo, g.metros), vuela, naval: tipo === 'buque' || tipo === 'submarino',
     altura: clave === 'shahed' ? 0.5 : clave === 'dron-ala' ? 0.6 : ALTURA_TIPO[tipo] ?? 0, pintura: false, generica: true, sinonimos: [],
-    crear: (_pais, color) => f({bando: color ?? '#C74227'}),
+    crear: (_pais, color) => (g.tipo === 'mercante' ? f({bando: color ?? '#C74227'}) : aplicarAcabadoPBR(f({bando: color ?? '#C74227'}), {tipo, metros: g.metros})),
     // Rotores y hélices (pivotes «rotor» de src/modelos-reales.ts): giran en el mapa como los del arsenal.
     ...(tipo === 'helicoptero' || tipo === 'dron' ? {animar: animarRotores} : {})};
 }).filter((p) => REALES[p.clave]);
@@ -296,7 +298,7 @@ const nuevos = (): Pieza3d[] => Object.entries(NUEVOS).map(([clave, f]): Pieza3d
   const militar = tipo !== 'espacio';
   return {clave, nombre, familia: militar ? 'militar' : 'civil', tipo, grupo: militar ? GRUPO_ARMA[tipo] : 'Espacio',
     origen, paises: origen === 'ISR' ? ['ISR', 'USA'] : origen ? [origen] : [], tam: TAMANO_NUEVOS[clave] ?? 1,
-    vuela: false, naval: false, altura: 0, pintura: false, sinonimos: [], crear: () => f()};
+    vuela: false, naval: false, altura: 0, pintura: false, sinonimos: [], crear: () => (militar ? aplicarAcabadoPBR(f(), {tipo}) : f())};
 });
 
 // ── Posición real de los monumentos ─────────────────────────────────────────────────
