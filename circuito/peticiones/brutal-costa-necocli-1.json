@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    }
+  ],
+  "proyecto": {
+    "receta": {
+      "nombre": "costa-necocli",
+      "estilo": "hiperreal",
+      "ancho": 1920,
+      "alto": 1080,
+      "duracion": 6,
+      "elementos": [],
+      "opciones": {
+        "idioma": "es",
+        "ciudades": false,
+        "ciudadHora": 16.5
+      },
+      "camara": [
+        {
+          "id": "k0",
+          "t": 0,
+          "centro": [
+            -76.787,
+            8.428
+          ],
+          "zoom": 14.2,
+          "rumbo": 20,
+          "inclinacion": 50,
+          "curva": "suave",
+          "vuelo": false
+        }
+      ]
+    }
+  },
+  "tiempos": [
+    2,
+    3
+  ],
+  "formato": "16:9",
+  "codigo": {
+    "rama": "wip/brutal-costa"
+  },
+  "id": "brutal-costa-necocli-1",
+  "creada": "2026-11-11T11:17:05Z",
+  "autor": "nube",
+  "limite_mb": 10
+}
