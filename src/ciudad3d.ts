@@ -373,7 +373,9 @@ const tejadosMosaico = () => {
   cv.width = cv.height = n;
   const g = cv.getContext('2d', {willReadFrequently: true})!;
   const r = azar(5521);
-  const tonos = ['#5A5650', '#8A8478', '#3F3D3B', '#8F4F3A', '#B5AFA4', '#6B5446', '#9A9488', '#4C5257', '#A86A4E', '#77716A']
+  // Claros y medios (adobe, terraza, chapa, hormigón, teja, pizarra): con tonos oscuros, en un cuadro claro (desierto) el
+  // etalonaje los llevaba a NEGRO (revisión del coordinador, Tamanrasset z17).
+  const tonos = ['#C9B79C', '#B8A68A', '#D8CDB8', '#A89A86', '#8F4F3A', '#B5AFA4', '#7A746C', '#D2C3AA', '#A86A4E', '#6E6C6A']
     .map((h) => [1, 3, 5].map((o) => parseInt(h.slice(o, o + 2), 16)));
   const rej = Array.from({length: k * k}, () => tonos[Math.floor(r() * tonos.length)]);
   const img = g.createImageData(n, n);

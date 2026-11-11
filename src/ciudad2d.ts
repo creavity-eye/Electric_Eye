@@ -184,7 +184,7 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada()}},
+        k.urbano]), 'fill-opacity': entrada(p.conCobertura ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
       // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
@@ -218,9 +218,9 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
     // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
-    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 10.4,
+    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 10.4, 0, 11.5, 0.7])}},
+      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 0.6, 11.5, 0.7])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
