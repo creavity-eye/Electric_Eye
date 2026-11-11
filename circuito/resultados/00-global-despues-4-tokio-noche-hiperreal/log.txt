@@ -1,0 +1,7 @@
+[14:22:49] == petición 00-global-despues-4-tokio-noche-hiperreal ==
+[14:22:51] árbol 0 en 0e621effa9
+[14:22:51] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-4-tokio-noche-hiperreal\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-global-despues-4-tokio-noche-hiperreal\navegador-1 --ancho 1920
+[14:23:43]   │ navegador: chrome
+[14:23:43]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[14:23:43]   │ 4 fotogramas en 49.8 s
+[14:23:45] navegador: 4 fotogramas, 13.1 s/fotograma, VRAM pico 0 MB
