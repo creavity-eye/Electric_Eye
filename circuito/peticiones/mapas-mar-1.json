@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "proyecto": {
+    "ruta": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json"
+  },
+  "tiempos": [
+    5,
+    12
+  ],
+  "formato": "16:9",
+  "idioma": "es",
+  "motores": [
+    {
+      "tipo": "navegador",
+      "ancho": 1920
+    },
+    {
+      "tipo": "blender",
+      "perfil": "borrador",
+      "codigo": {
+        "rama": "wip/blender-cine"
+      },
+      "proyecto": "execution/blender/ejemplos/necocli-iss.json",
+      "opcional": true
+    }
+  ],
+  "metricas": [
+    "lum",
+    "contraste",
+    "rb",
+    "sat",
+    "sombra",
+    "quemado",
+    "rb_luces",
+    "rb_sombras",
+    "dof"
+  ],
+  "limite_mb": 10,
+  "codigo": {
+    "rama": "wip/mapas-mar",
+    "commit": "34ff363d"
+  },
+  "id": "mapas-mar-1",
+  "creada": "2026-11-11T04:45:29Z",
+  "autor": "nube"
+}
