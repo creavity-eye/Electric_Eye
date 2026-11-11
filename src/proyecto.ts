@@ -1254,11 +1254,11 @@ export const esMapaDeEpoca = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elemento
 export const opcionesDeEstilo = (p: Pick<Proyecto, 'epoca' | 'opciones' | 'elementos'> & Partial<Pick<Proyecto, 'camara'>>): OpcionesEstilo => {
   const epoca = esMapaDeEpoca(p);
   const lat = p.camara?.[0]?.centro?.[1];
-  // Lanzamientos (Starship…): sin plano de ciudad automático. Su suelo vectorial beige y los nombres de calle torcidos
-  // («Arboletes-Turbo», «Vía Aeropuerto») tapaban el terreno real de la plataforma (crítico del 11-11, PC del usuario).
-  // Queda el suelo del estilo con la cobertura real (ESA WorldCover) y el relieve. `ciudad: true` explícito lo vuelve a poner.
+  // Lanzamientos (Starship…): el plano de ciudad sigue (una ciudad real en cuadro se ve urbana: cazador SIN_CIUDAD), pero
+  // sin suelo opaco ni rótulos de calle (src/ciudad2d.ts, `lanzamiento`): el beige plano y «Arboletes-Turbo» torcido
+  // tapaban el terreno real de la plataforma (crítico del 11-11, PC del usuario).
   const lanzamiento = esLanzamiento(p);
-  return {...p.opciones, ciudad: p.opciones.ciudad ?? (!epoca && !lanzamiento), manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
+  return {...p.opciones, ciudad: p.opciones.ciudad ?? !epoca, ...(lanzamiento ? {planoLanzamiento: true} : {}), manchaUrbana: p.opciones.manchaUrbana ?? !epoca,
     ...(p.opciones.solLat === undefined && Number.isFinite(lat) ? {solLat: lat} : {})};
 };
 /**

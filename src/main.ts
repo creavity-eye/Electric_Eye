@@ -702,7 +702,19 @@ function renderLista() {
 // Constructores de campos del inspector
 // Captura del Super Heavy de cerca (src/captura-siempre.ts): al abrir, al exportar y cuando cambia una misión de Starship.
 let huellaCaptura = '';
+/** Aviso (una vez por sesión) si un proyecto Hiperreal se acerca a z ≥ 15 sin la clave de Esri (directives/imagen-alta.md). */
+let avisadoImagenAlta = false;
+const revisarImagenAlta = () => {
+  if (avisadoImagenAlta || p.estilo !== 'hiperreal' || !p.camara.some((k) => k.zoom >= 15)) return;
+  avisadoImagenAlta = true;
+  fetch('/imagen-alta/estado').then((r) => (r.ok ? r.json() : null)).then((e: {faltaClave?: boolean} | null) => {
+    if (e?.faltaClave) avisar(idiomaActual() === 'en'
+      ? 'No Esri key (ESRI_API_KEY in .env): close shots use the procedural ground detail'
+      : 'Falta la clave de Esri (ESRI_API_KEY en .env): los planos cercanos usan el detalle procedimental del suelo');
+  }).catch(() => { /* sin servidor */ });
+};
 const revisarCaptura = (siempre = false) => {
+  revisarImagenAlta();
   const h = huellaCapturas(p);
   if (!siempre && h === huellaCaptura) return false;
   huellaCaptura = h;

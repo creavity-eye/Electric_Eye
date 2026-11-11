@@ -3,10 +3,13 @@
 **Qué:** en los planos cercanos (despegue y captura de Starship, ciudad) el estilo Hiperreal monta una capa de imagen de
 alta resolución por encima de la foto EOX (que solo llega a z14). Entra suave entre z14,8 y z15,6.
 
-**Proveedor (decisión del usuario, 11-11): Esri World Imagery** por defecto, endpoint público de teselas de ArcGIS Online
-(`server.arcgisonline.com/.../World_Imagery/MapServer/tile/{z}/{y}/{x}`), sin clave.
+**Proveedor (decisión del usuario, 11-11): Esri World Imagery SOLO por el endpoint autenticado de ArcGIS Location
+Platform** (`ibasemaps-api.arcgis.com/.../World_Imagery/MapServer/tile/{z}/{y}/{x}?token=…`) con la clave `ESRI_API_KEY`
+en `.env`. Las teselas públicas sin autenticar NO valen para reels comerciales (licencia verificada): no se usan.
+- **Sin clave**: la capa no se monta y se usa el respaldo procedimental sobre ESA WorldCover; el editor avisa una vez
+  («Falta la clave de Esri…») en proyectos Hiperreal que llegan a z ≥ 15.
 - Configurable en `.env` (nunca en git; plantilla en `.env.ejemplo`): `EE_IMAGEN_ALTA=esri|mapbox|url|ninguno`,
-  `EE_IMAGEN_ALTA_CLAVE`, `EE_IMAGEN_ALTA_URL`, `EE_IMAGEN_ALTA_CREDITO`.
+  `ESRI_API_KEY`, `EE_IMAGEN_ALTA_CLAVE` (otros proveedores), `EE_IMAGEN_ALTA_URL`, `EE_IMAGEN_ALTA_CREDITO`.
 - Servidor: `servidor/imagen-alta.mjs` (`/imagen-alta/{z}/{x}/{y}.jpg`, `/imagen-alta/estado`). Caché en
   `$EE_DATOS_GRANDES/imagen-alta/<proveedor>/` (fuera del repositorio).
 - Sin red o si el proveedor falla: 204 y queda la foto EOX con el detalle procedimental de ESA WorldCover

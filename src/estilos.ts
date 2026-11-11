@@ -1534,6 +1534,7 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),
+  lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
@@ -1715,7 +1716,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   ];
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
-  integrarCobertura(capas, sources, id, o, c.tierra, abs, c.oceano);
+  // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
+  // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 0.7} as OpcionesEstilo : o,
+    c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {

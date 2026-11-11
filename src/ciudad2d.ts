@@ -66,6 +66,12 @@ export type ParamsCiudad = {
    * despegue de Necoclí salía como un mapa vectorial, 10-11); solo pone los nombres de barrios, calles y ríos.
    */
   foto?: boolean;
+  /**
+   * Reel de lanzamiento (crítico 11-11, Necoclí): la ciudad se ve urbana (usos, calles, edificios) pero sin suelo opaco
+   * (el beige plano con cortes rectos de tesela tapaba el terreno real) y sin rótulos de calle (torcidos y repetidos
+   * junto a la plataforma). El mapa base (cobertura WorldCover, orilla, relieve) sigue debajo.
+   */
+  lanzamiento?: boolean;
 };
 
 /**
@@ -394,8 +400,8 @@ const relevar3d = (capas: LayerSpecification[]) => {
  */
 export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const idx = (id: string) => capas.findIndex((l) => l.id === id);
-  if (p.foto) return integrarRotulos(capas, p);
-  for (const l of capas) {
+  if (p.foto) return p.lanzamiento ? capas : integrarRotulos(capas, p);
+  if (!p.lanzamiento) for (const l of capas) {
     const prop = BASE_QUE_SE_VA[l.id];
     if (!prop) continue;
     const paint = ((l as {paint?: Record<string, unknown>}).paint ??= {});
@@ -412,7 +418,8 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   }
   // Suelo: antes del primer resaltado de país (o de las fronteras).
   const iSuelo = [idx('mm-pais-sombra'), idx('mm-pais-relleno'), idx('fronteras')].filter((i) => i >= 0)[0] ?? 0;
-  capas.splice(iSuelo, 0, ...capasCiudadSuelo(p));
+  capas.splice(iSuelo, 0, ...capasCiudadSuelo(p).filter((l) => !(p.lanzamiento && String(l.id).startsWith(PREFIJO_PLANO) &&
+    /(mar|suelo|suelo-margen)$/.test(String(l.id).slice(PREFIJO_PLANO.length)))));
   // Agua: tras el último mar/lago de Natural Earth (o tras el relieve).
   const iAgua = Math.max(...['lagos-encima', 'mar-terrazas', 'mar-encima', 'lagos', 'relieve-detalle', 'relieve', 'mm-territorio'].map(idx)) + 1;
   capas.splice(iAgua, 0, ...capasCiudadAgua(p));
@@ -423,7 +430,7 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   const iFoco = idx('mm-foco');
   const iTrazo = i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length;
   capas.splice(iTrazo, 0, ...capasCiudadTrazado(p));
-  return integrarRotulos(capas, p);
+  return p.lanzamiento ? capas : integrarRotulos(capas, p);
 };
 const integrarRotulos = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const idx = (id: string) => capas.findIndex((l) => l.id === id);

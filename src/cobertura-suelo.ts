@@ -63,8 +63,9 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     minzoom: Math.floor(a.desde), maxzoom: a.modo === 'g' ? 15 : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+  const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
-    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), a.op] as unknown as ExpressionSpecification,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), opMax] as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
 };
 

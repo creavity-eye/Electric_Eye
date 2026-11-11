@@ -66,7 +66,12 @@ drT.forEach((t, i) => { if (altV[i] <= 1.2 && drV[i] * 1000 >= 20) mal(`a ${altV
 
 // 4) Sin plano de ciudad automático en lanzamientos
 const pr = fuente('src/proyecto.ts');
-if (!/ciudad: p\.opciones\.ciudad \?\? \(!epoca && !lanzamiento\)/.test(pr)) mal('los lanzamientos siguen con plano de ciudad automático');
+if (!/lanzamiento \? \{planoLanzamiento: true\}/.test(pr)) mal('los lanzamientos no piden el plano de ciudad sin suelo ni rótulos');
+{
+  const c2 = fuente('src/ciudad2d.ts');
+  if (!/return p\.lanzamiento \? capas : integrarRotulos\(capas, p\)/.test(c2) || !/p\.lanzamiento && String\(l\.id\)\.startsWith\(PREFIJO_PLANO\)/.test(c2))
+    mal('el plano de ciudad del lanzamiento sigue con suelo opaco o rótulos de calle');
+}
 
 // 5) Zonas seguras (caso de la captura 35 del usuario, 1920×1080 → 1584 de ancho en el vídeo; aquí 1920×1080)
 const W = 1920, H = 1080;
@@ -172,7 +177,13 @@ if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cu
   if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
 }
 // 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
-if (configImagenAlta({})?.proveedor !== 'esri') mal('por defecto debe ser Esri World Imagery');
+if (configImagenAlta({}) !== null) mal('sin ESRI_API_KEY la imagen de Esri no debe activarse (teselas públicas no valen para uso comercial)');
+{
+  const c = configImagenAlta({ESRI_API_KEY: 'k1'});
+  if (c?.proveedor !== 'esri' || !/^https:\/\/ibasemaps-api\.arcgis\.com\//.test(c.url) || !urlTesela(c, 17, 1, 2).includes('token=k1')) mal('Esri debe ir por el endpoint autenticado con la clave');
+}
+if (/server\.arcgisonline\.com/.test(fuente('servidor/imagen-alta.mjs'))) mal('endpoint público sin autenticar de Esri');
+if (!/Falta la clave de Esri/.test(fuente('src/main.ts'))) mal('el editor no avisa si falta la clave de Esri');
 if (configImagenAlta({EE_IMAGEN_ALTA: 'ninguno'}) !== null) mal('EE_IMAGEN_ALTA=ninguno no la apaga');
 if (!/Earthstar Geographics y comunidad GIS/.test(ov) || !/Earthstar Geographics and the GIS User Community/.test(ov)) mal('falta la atribución de Esri ES/EN en el vídeo');
 if (configImagenAlta({EE_IMAGEN_ALTA: 'mapbox'}) !== null) mal('mapbox sin clave no debe activarse');
