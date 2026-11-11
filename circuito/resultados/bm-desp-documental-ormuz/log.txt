@@ -1,0 +1,7 @@
+[09:59:43] == petición bm-desp-documental-ormuz ==
+[09:59:45] árbol 0 en 31febb806a
+[09:59:45] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-desp-documental-ormuz\navegador-1\proyecto.json --tiempos 1 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\bm-desp-documental-ormuz\navegador-1 --ancho 1920
+[10:00:32]   │ navegador: chrome
+[10:00:32]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[10:00:32]   │ 1 fotogramas en 44.0 s
+[10:00:33] navegador: 1 fotogramas, 47.9 s/fotograma, VRAM pico 0 MB
