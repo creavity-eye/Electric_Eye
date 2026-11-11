@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
 import {FUENTE_GEBCO, SOL} from './agua-viva';
+import {TINTAS_MAR, tintasMar} from './tintas-mar';
 import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
@@ -405,7 +406,9 @@ export const tamanoTeselaDetalle = (_densidad?: number) => 128;
 
 // Rampa hipsométrica (m): fondo marino, costa, llanura, meseta, montaña, nieve.
 const RAMPA_ALTITUD: [number, string][] = [
-  [-8000, '#0A2238'], [-4000, '#123A5C'], [-1000, '#1F5680'], [-150, '#2F6E98'], [-1, '#4B8DB5'],
+  // Mar con los tonos de la foto en color real (Blue Marble NG / EOX Sentinel-2): fondo azul noche, talud cobalto y la
+  // plataforma verde petróleo apagada (golfo Pérsico, mar del Norte, Caribe somero), no el celeste brillante de antes.
+  [-8000, '#0A1D33'], [-4000, '#0F2D4C'], [-1000, '#173E60'], [-150, '#24546A'], [-40, '#2D6670'], [-1, '#3A7676'],
   [0, '#5E7F4C'], [150, '#6E8A55'], [500, '#8E9A62'], [1000, '#B3A673'], [1800, '#A88C66'],
   [2600, '#8B7460'], [3500, '#9C8F84'], [4600, '#ADA398'], [5300, '#D6D1CA'], [6200, '#FFFFFF'],
 ];
@@ -446,6 +449,10 @@ const mezclar = (a: string, b: string, k: number) => {
   const [x, y] = [n(a), n(b)];
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 };
+/**
+ * Tintas por profundidad de un estilo gráfico a partir de su color de mar: plataforma aclarada (hacia blanco en mares
+ * claros, hacia el propio tono en mares oscuros), luego 7 escalones (200…6000 m) que se oscurecen con curva suave.
+ */
 const terrazasDe = (j: JuegoAtlas): (string | number)[] => {
   const prof = [200, 1000, 2000, 3000, 4000, 5000, 6000];
   // Curva suave: los primeros escalones cambian poco (como en la referencia) y el fondo se oscurece al final.
@@ -595,7 +602,7 @@ export const RAMPA_MAR_HIPERREAL: [number, string][] = [
 // que cortan la foto: en Dubái a z 12 una cuña azul tapaba la orilla y medio Deira (cazador de errores, 09-11). Ahí la
 // foto de EOX ya dibuja el agua real: velo, color y relieve del fondo se funden a 0 entre z 10 y 11,5.
 const VELO_MAR_ZOOM = ['interpolate', ['linear'], ['zoom'], 10, 1, 11.5, 0] as unknown as ExpressionSpecification;
-export const capasMarHiperreal = (): LayerSpecification[] => [
+export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecification[] => [
   // Velo liso de antes: apagado (la costa la da la foto; sin batimetría, el servidor la baja de AWS). Se deja la capa
   // porque otras piezas se ordenan respecto a ella.
   {id: 'mar-encima', type: 'fill', source: 'ne-oceano', layout: {visibility: 'none'}, paint: {'fill-color': '#1D6488', 'fill-antialias': false, 'fill-opacity': VELO_MAR_ZOOM}},
@@ -610,7 +617,7 @@ export const capasMarHiperreal = (): LayerSpecification[] => [
     'hillshade-shadow-color': 'rgba(0,6,20,0.55)',
     'hillshade-highlight-color': 'rgba(150,200,230,0.16)',
     'hillshade-accent-color': 'rgba(0,6,20,0.2)',
-    'hillshade-illumination-direction': SOL.acimut,
+    'hillshade-illumination-direction': Math.round(acimutSol), // el mismo sol real que el reflejo del agua viva
     'hillshade-illumination-anchor': 'map',
   }} as LayerSpecification,
   // Islotes de Natural Earth (< 60 km², scripts: public/data/islotes-hiperreal.geojson): el velo del mar los deja como
@@ -655,7 +662,7 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
       'hillshade-illumination-anchor': 'map',
     } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
     // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.
-    ...capasMarHiperreal(),
+    ...capasMarHiperreal(sol.azimut),
   ];
 };
 
@@ -777,10 +784,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'color-relief-opacity': 1,
       }} as LayerSpecification);
     } else {
-      // Terrazas sutiles: cada escalón de profundidad oscurece un poco el color del mar del estilo.
-      capas.push({id: 'batimetria', type: 'fill', source: 'ne-batimetria', paint: {
-        'fill-color': '#000000', 'fill-antialias': false,
-        'fill-opacity': ['step', ['get', 'prof'], 0, 200, 0.04, 1000, 0.07, 2000, 0.1, 3000, 0.13, 4000, 0.16, 5000, 0.19, 6000, 0.22]}});
+      // Tintas planas por profundidad, como un atlas clásico (GEBCO vía data/terrazas.geojson, costa exacta de los
+      // países en data/oceano.geojson): la plataforma (< 200 m) un punto más clara que el mar del estilo y cada escalón
+      // más hondo un poco más oscuro. Antes era un velo negro sobre la batimetría tosca (~5 km) y sin antialias: dientes.
+      capas.push(...marDegradado(tintasMar(c.oceano), 1));
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra, 'fill-antialias': true}});
       if (o.colorearPaises) {
         const pal = c.politico;
@@ -1464,8 +1471,8 @@ const mezclarHex = (a: string, b: string, k: number) => {
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
 };
 /**
- * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, una trama de
- * manzanas (imagen 'mm-manzanas|color', capas.ts) y un filo fino. Con el plano de OSM encendido se aclara al llegar sus
+ * Capas de la mancha urbana: relleno del color de la tierra oscurecido hacia la tinta de las ciudades, y un filo fino
+ * (sin trama de manzanas inventadas). Con el plano de OSM encendido se aclara al llegar sus
  * calles (z10,5–12) para no ensuciarlas; sin él (o sin internet) se queda.
  */
 const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecification[] => {
@@ -1474,7 +1481,6 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   // Sobre el suelo urbano, no sobre el verde de vegetación del estilo (realista: la mancha de Madrid salía verde).
   const suelo = sueloCiudad(c.tierra);
   const relleno = mezclarHex(suelo, tinta, oscuro ? 0.22 : 0.2);
-  const trama = mezclarHex(suelo, tinta, oscuro ? 0.4 : 0.42);
   const filo = mezclarHex(suelo, tinta, 0.5);
   const z = ZOOM_MANCHA;
   // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
@@ -1484,7 +1490,9 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [
     {id: 'urbano-relleno', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-color': relleno, 'fill-opacity': op(0.75), 'fill-antialias': true}},
-    {id: 'urbano-trama', type: 'fill', source: 'ne-urbano', minzoom: z, paint: {'fill-pattern': `mm-manzanas|${trama}`, 'fill-opacity': op(0.8, 0)}},
+    // Sin trama de manzanas: era un azulejo de 64 px de cuadraditos inventados que, repetido, se leía como una rejilla
+    // de cuadros sobre las llanuras urbanas (Taiwán occidental, lámina de relieve 11-11). La ciudad real la pone el plano
+    // de OSM; de lejos basta el relleno y el filo.
     {id: 'urbano-filo', type: 'line', source: 'ne-urbano', minzoom: z, paint: {'line-color': filo, 'line-opacity': op(0.7, 0.5),
       'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.4] as unknown as ExpressionSpecification}},
   ] as LayerSpecification[];
@@ -1538,7 +1546,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
     sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
   }
-  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal') {
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal' || TINTAS_MAR.includes(id)) {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }

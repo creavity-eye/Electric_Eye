@@ -1,5 +1,6 @@
 import {fijarIdiomaMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
+import {solMapa} from './sol-mapa';
 import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
 import {anotar, medir} from './perfil';
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
@@ -2765,7 +2766,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijarArboles', () => fijarArboles(map)); // antes que los monumentos: ellos van encima
   medir('ae.fijarVida', () => fijarVida(map, t));
   // Agua viva del estilo hiperreal (src/agua-viva.ts): el oleaje avanza solo con el tiempo del vídeo.
-  medir('ae.fijarAgua', () => fijarAgua(map, p.estilo === 'hiperreal', t)); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
+  medir('ae.fijarAgua', () => fijarAgua(map, p.estilo === 'hiperreal', t, solMapa(p.opciones, map.getCenter().lat))); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   medir('ae.fijarHitos', () => fijarHitos(map));
   medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
   if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));

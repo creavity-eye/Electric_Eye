@@ -197,6 +197,8 @@ export class CapaAgua implements CustomLayerInterface {
   renderingMode = '2d' as const;
   /** Tiempo del vídeo (s): solo cambia con fijarAgua. */
   t = 0;
+  /** Sol del mapa (azimut desde el norte y elevación, en grados): el reflejo especular sale de aquí. */
+  sol?: {azimut: number; elevacion: number};
   opacidad = 1;
   private map?: MapLibre;
   private progs = new Map<string, {p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>}>();
@@ -296,7 +298,8 @@ export class CapaAgua implements CustomLayerInterface {
     const ar = arr[2] < 0 ? arr.map((x) => -x) : arr;
     const can = gl.canvas as HTMLCanvasElement;
     const tanY = Math.tan(o.fov / 2), tanX = tanY * (can.width / Math.max(1, can.height));
-    const az = (SOL.acimut * Math.PI) / 180, al = (SOL.altura * Math.PI) / 180;
+    // Sol real del lugar, la fecha y la hora (src/sol-mapa.ts) si lo fijó fijarAgua; si no, el del relieve.
+    const az = ((this.sol?.azimut ?? SOL.acimut) * Math.PI) / 180, al = ((this.sol?.elevacion ?? SOL.altura) * Math.PI) / 180;
     // Acimut desde el norte en el sentido de las agujas; en Mercator el norte es −y.
     const sol = [Math.sin(az) * Math.cos(al), -Math.cos(az) * Math.cos(al), Math.sin(al)];
 
@@ -367,7 +370,7 @@ const capas = new WeakMap<MapLibre, CapaAgua>();
  * Pone (o quita) el agua viva y le da el tiempo del vídeo. Se llama en cada pasada de capas (src/capas.ts) con el t del
  * fotograma: el agua no avanza sola. `antes`: id de la capa por debajo de la cual va (la primera de anotación).
  */
-export const fijarAgua = (map: MapLibre, activa: boolean, t: number) => {
+export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}) => {
   const hay = !!map.getLayer(ID_AGUA);
   if (!activa || !map.getSource(FUENTE_GEBCO) || !map.getLayer('mar-profundidad')) {
     if (hay) map.removeLayer(ID_AGUA);
@@ -384,7 +387,9 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number) => {
     const i = orden.indexOf(map.getLayer('mar-relieve') ? 'mar-relieve' : 'mar-profundidad');
     map.addLayer(capa, orden[i + 1]);
   }
-  if (capa.t !== t) {
+  const cambiaSol = !!sol && (capa.sol?.azimut !== sol.azimut || capa.sol?.elevacion !== sol.elevacion);
+  if (sol) capa.sol = {azimut: sol.azimut, elevacion: sol.elevacion};
+  if (capa.t !== t || cambiaSol) {
     capa.t = t;
     map.triggerRepaint();
   }
