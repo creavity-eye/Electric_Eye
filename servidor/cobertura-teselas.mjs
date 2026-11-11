@@ -41,11 +41,13 @@ const rango = async (url, a, b) => {
   await turno();
   try {
     let motivo = '';
-    for (const espera of [0, 1000, 3000]) {
+    // Más paciencia (barrido global 11-11: en el PC del usuario, Manaos y Járkov a z10 salían con media pantalla sin
+    // cobertura y un BORDE RECTO de tesela: la primera bajada de una zona nueva pasaba de 30 s con 4 a la vez).
+    for (const espera of [0, 1000, 3000, 8000]) {
       if (espera) await new Promise((ok) => setTimeout(ok, espera));
       try {
         const r = await fetch(url, {headers: {Range: `bytes=${a}-${b}`, 'User-Agent': 'ElectricEye (cobertura del suelo; cache local)'},
-          signal: AbortSignal.timeout(30000)});
+          signal: AbortSignal.timeout(60000)});
         if (r.status === 404 || r.status === 403) return 'no-existe'; // fuera de tierra: WorldCover no tiene archivo
         if (r.status !== 206 && r.status !== 200) { motivo = `HTTP ${r.status}`; continue; }
         const buf = Buffer.from(await r.arrayBuffer());
@@ -149,6 +151,9 @@ const latDeY = (y) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math
  * dato (sin red y sin caché). Nivel del COG según la escala: el más fino que no se queda corto (submuestreo por punto).
  */
 const clasesCache = new Map();
+/** Teselas a las que les faltó algún bloque (red): no se cachean en el navegador, para que la siguiente vez se completen. */
+const incompletas = new Set();
+export const teselaIncompleta = (z, x, y) => incompletas.has(`${z}/${x}/${y}`);
 export const clasesTesela = (z, x, y) => {
   const k = `${z}/${x}/${y}`;
   if (clasesCache.has(k)) return clasesCache.get(k);
@@ -195,6 +200,7 @@ export const clasesTesela = (z, x, y) => {
       out[q] = CLASE[B[(r % N.bloque) * N.bloque + (c % N.bloque)]];
     }
     if (!faltan) guardar(f, deflateSync(out));
+    else incompletas.add(k);
     return out;
   })().finally(() => setTimeout(() => clasesCache.delete(k), 60000));
   clasesCache.set(k, p);
@@ -256,7 +262,8 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         const c = clases[(2 * j + dj) * SS + 2 * i + di];
         if (!c || c === SIN_DATO) continue;
         const col = cols[c];
-        const f = 1 + 0.14 * p * patron(c, gx, gy);
+        // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
+        const f = 1 + 0.14 * p * (z >= 15 ? 2.4 : z >= 13 ? 1.5 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
@@ -384,11 +391,16 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
     const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
     return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
   };
+  const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mT = (C * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
     const lat = latDeY((y + (j + 0.5) / 256) / n);
     const mPx = (C * Math.cos((lat * Math.PI) / 180)) / (256 * n); // metros de suelo por píxel
     for (let i = 0; i < 256; i++) {
-      const X = (x * 256 + i) * mPx, Y = (y * 256 + j) * mPx;
+      // Coordenadas de la textura con escala FIJA por zona (la del antepasado z6, ~600 km): con mPx de cada fila, X ≈ 10⁶ m
+      // cambiaba de fase fila a fila y el grano salía en RAYAS horizontales (barrido global 11-11, Chamonix z17;
+      // scripts/prueba-grano-isotropo.mjs). El tamaño en metros sigue siendo el de la fila (mPx) para elegir el mip.
+      const X = (x * 256 + i) * mT, Y = (y * 256 + j) * mT;
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
@@ -410,8 +422,15 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
-        const v = muestra(t, X / t.metros, Y / t.metros, m0);
-        d += w * (m0 < 9 ? v + (muestra(t, X / t.metros, Y / t.metros, m0 + 1) - v) * (mip - m0) : v);
+        // Isótropo y sin periodo (barrido global 11-11, Chamonix a z17): una sola orientación de la textura repetida cada
+        // 30 m dejaba RAYAS horizontales en todo el casco (asfalto y barro tienen 3–9× más varianza entre filas que entre
+        // columnas). Se suman dos muestras giradas 90° y desplazadas (√½ conserva la amplitud): ni dirección ni retícula.
+        const u = X / t.metros, w2 = Y / t.metros;
+        const fil = (uu, vv) => {
+          const v = muestra(t, uu, vv, m0);
+          return m0 < 9 ? v + (muestra(t, uu, vv, m0 + 1) - v) * (mip - m0) : v;
+        };
+        d += w * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;
@@ -565,7 +584,9 @@ export const servirCobertura = (req, res, url) => {
     return;
   }
   teselaCobertura(ruta, u.searchParams).then((b) => {
-    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+    const m = /^\/?[gf]\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(ruta);
+    const parcial = m && teselaIncompleta(+m[1], +m[2], +m[3]);
+    if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': parcial ? 'no-store' : 'max-age=86400'}).end(b);
     else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
   }, (e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); res.writeHead(500).end(); });
 };

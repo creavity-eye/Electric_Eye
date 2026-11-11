@@ -19,6 +19,9 @@ import {chromium} from 'playwright-core';
 import {cuadrosBlancos} from '../../servidor/cuadros-blancos.mjs';
 import {coordenadas, teselaHiperreal, tipoImagen} from '../../servidor/hiperreal-teselas.mjs';
 import {construirCasos, RAIZ} from './casos.mjs';
+import {casosGlobales, TIEMPOS_GLOBALES} from './global.mjs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 import {detectarCaso, detectarFotograma, GRAVEDAD, medirFoto, UMBRAL} from './detectores.mjs';
 
 const args = process.argv.slice(2);
@@ -34,7 +37,34 @@ const DIR_HOJAS = RAPIDA ? join(RAIZ, '.tmp/qa/hojas') : join(RAIZ, 'docs/img/qa
 const GEBCO = join(process.env.EE_DATOS_GRANDES || join(RAIZ, 'datos-grandes'), 'gebco');
 const TOPE_CASO = Number(opcion('tope', 900)) * 1000; // s por caso antes de darlo por colgado
 
-let casos = construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
+// --global: el barrido de biomas × estilos × zooms 6/10/14/17 (scripts/qa/global.mjs); con --rapida, 4 casos.
+const GLOBAL = args.includes('--global');
+let casos = GLOBAL
+  ? casosGlobales({rapida: RAPIDA}).map((c) => ({id: `global-${c.clave.replace('/', '-')}`, grupo: 'global',
+    descripcion: `Barrido global «${c.sitio[1]}» (${c.sitio[5]}, ${c.estilo})`, proyecto: c.proyecto, idioma: 'es',
+    tiempos: TIEMPOS_GLOBALES, reproducir: `proyectoGlobal(«${c.sitio[0]}», '${c.estilo}') en scripts/qa/global.mjs`}))
+  : construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
+
+/** Baches (execution/detector_bache.py): manchas de color plano y bordes rectos entre zonas planas, por fotograma. */
+const baches = (caso, fotos) => {
+  const dir = join(tmpdir(), `ee-bache-${process.pid}`);
+  mkdirSync(dir, {recursive: true});
+  const rutas = fotos.filter((f) => f.url).map((f) => {
+    const r = join(dir, `${caso.id}-${f.t}.jpg`);
+    writeFileSync(r, Buffer.from(f.url.split(',')[1], 'base64'));
+    return [f.t, r];
+  });
+  if (!rutas.length) return [];
+  const py = spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rutas.map((x) => x[1]), '--json'], {encoding: 'utf8'});
+  let datos = {};
+  try { datos = JSON.parse(py.stdout); } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: `detector_bache.py no respondió: ${(py.stderr || '').slice(0, 160)}`, sospechoso: 'execution/detector_bache.py'}]; }
+  return rutas.flatMap(([t, r]) => {
+    const d = datos[r];
+    return d && !d.bien ? [{codigo: 'BACHE', gravedad: 'alta', t,
+      detalle: `mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto}`,
+      sospechoso: 'src/hiperreal*.ts · servidor/costa-teselas.mjs · src/estilos*.ts'}] : [];
+  });
+};
 if (SOLO) casos = casos.filter((c) => new RegExp(SOLO).test(c.id));
 if (!casos.length) { console.log('Ningún caso casa con --solo.'); process.exit(2); }
 mkdirSync(DIR_INFORME, {recursive: true});
@@ -244,6 +274,7 @@ try {
     const hallazgos = [
       ...detectarCaso(caso, {errores: [...new Set(errores)], cuelgue, segundosPorFoto: seg / Math.max(1, caso.tiempos.length)}),
       ...fotos.flatMap((f) => detectarFotograma(caso, f)),
+      ...(GLOBAL ? baches(caso, fotos) : []),
     ];
     let hoja = null;
     if (HOJAS && fotos.length) {
@@ -303,7 +334,7 @@ for (const r of resultados) {
   md += `| ${esc(r.descripcion)} | ${r.formato ?? ''} | ${r.idioma ?? ''} | ${r.estilo ?? ''} | ${r.segundos ?? ''} | ${r.hallazgos.length ? `${r.hallazgos.length} (${cod})` : 'ninguno'} | ` +
     `${r.hoja ? `[hoja](${relative(DIR_INFORME, join(RAIZ, r.hoja))})` : '—'} |\n`;
 }
-const base = join(DIR_INFORME, `${FECHA}-cazador${RAPIDA ? '-rapida' : ''}${SOLO ? '-parcial' : ''}`);
+const base = join(DIR_INFORME, `${FECHA}-cazador${GLOBAL ? '-global' : ''}${RAPIDA ? '-rapida' : ''}${SOLO ? '-parcial' : ''}`);
 writeFileSync(`${base}.md`, md);
 writeFileSync(`${base}.json`, JSON.stringify({fecha: FECHA, rapida: RAPIDA, minutos: +minutos, resultados}, null, 1));
 console.log(`\n${todos.length} hallazgos (${nAltos} altos) en ${lista.length} grupos · ${minutos} min · informe: ${relative(RAIZ, base)}.md`);

@@ -17,7 +17,7 @@ import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
-import {integrarCobertura, reubicarCobertura} from './cobertura-suelo';
+import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -887,7 +887,9 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'mar-atlas-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
         'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
           ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
-        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1] as unknown as ExpressionSpecification}} as LayerSpecification);
+        // Y se va a escala de ciudad: GEBCO tiene celdas de ~450 m y a z14 su línea de 0 m dibujaba la costa en ESCALERA de
+        // 40 px (barrido global 11-11, Nuuk atlas); ahí la costa la dan el mar de Natural Earth y el agua de OSM.
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1, 10.5, 1, 12, 0] as unknown as ExpressionSpecification}} as LayerSpecification);
       // Los lagos, otra vez encima del mar (y de las capas temáticas de áreas, que van justo debajo de él): si no, la
       // lluvia de África tapaba el Victoria y el Tanganica salía como una mancha de «2000 a 3000 mm».
       if (esVectorPropio) {
@@ -897,6 +899,13 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
 
   if (esVectorPropio) {
+    // Atlas sin la capa de ríos: aun así los GRANDES (rango ≤ 3 de Natural Earth: Amazonas, Nilo, Misisipi, Danubio…)
+    // se ven, finos y del color del agua del atlas (barrido global 11-11: Manaos a z6 sin el Amazonas).
+    if (!o.rios && id === 'atlas') {
+      capas.push({id: 'rios-mayores', type: 'line', source: 'ne-rios', minzoom: 3.5, filter: ['<=', ['coalesce', ['get', 'rank'], 9], 3],
+        layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4.5, 0.85] as unknown as ExpressionSpecification,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 6, 1.4, 9, 2.4] as unknown as ExpressionSpecification}});
+    }
     if (o.rios && id !== 'satelite' && id !== 'tierra') {
       capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
@@ -1053,7 +1062,9 @@ const RADIO_PUNTO = [3.9, 2.6, 15.9, 10.5];
 // 'duplicado': el país tiene en este plano un rótulo extra en su parte visible (capas.ts, rotulosExtra); el de su punto
 // de siempre se apaga para que no salgan dos (RUSIA dos veces en Irán vertical).
 export const BORDE_PAIS: ExpressionSpecification = ['*', ['coalesce', ['feature-state', 'borde'], 1],
-  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1]];
+  ['case', ['boolean', ['feature-state', 'duplicado'], false], 0, 1],
+  // 'tapado': pisa una cartela o un texto de la pieza (capas.ts, apagarPaisesTapados).
+  ['case', ['boolean', ['feature-state', 'tapado'], false], 0, 1]];
 /** Opacidad de los rótulos de la historia del atlas (0,56; 0,8 sobre una capa de áreas), con su estado de borde. */
 // Sobre un relleno oscuro (feature-state 'oscuro', capas.ts) el nombre va en crema casi opaco.
 export const OSCURO_PAIS: ExpressionSpecification = ['boolean', ['feature-state', 'oscuro'], false];
@@ -1525,7 +1536,14 @@ const capasMancha = (id: EstiloId, c: Paleta, conPlano: boolean): LayerSpecifica
   const z = ZOOM_MANCHA;
   // Con el plano, la trama (manzanas de mentira) se va del todo al llegar las calles reales (z11,5) y el relleno se queda
   // en un tono que marca dónde acaba la ciudad.
-  const op = (max: number, fin = 0.4): ExpressionSpecification => (conPlano
+  // Con cobertura del suelo gráfica (WorldCover 10 m: su clase «urbano» ya dibuja la ciudad con su forma real), la mancha
+  // de Natural Earth se va antes de verse tosca: a z10 eran polígonos grises de lados rectos sobre las montañas
+  // (barrido global 11-11, Chamonix y Cusco en atlas). Entra de lejos, donde la cobertura aún no está.
+  const cob = AJUSTES_COBERTURA[id];
+  const relevo = cob?.modo === 'g' && cob.desde <= 9 ? Math.max(z + 1.2, cob.desde + 1.3) : null;
+  const op = (max: number, fin = 0.4): ExpressionSpecification => (relevo != null
+    ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, relevo, max, relevo + 0.8, 0]
+    : conPlano
     ? ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max, 10.5, max, 11.5, max * fin]
     : ['interpolate', ['linear'], ['zoom'], z, 0, z + 1, max]) as unknown as ExpressionSpecification;
   return [
@@ -1556,6 +1574,8 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),
+  fotoAlta: imagenAltaActiva,
+  conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
@@ -1738,6 +1758,16 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasEtiquetas(id, c, o, propio?.rotulos, escPuntos),
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
+
+  // Oleaje en el mar de los estilos gráficos (barrido global 11-11: Pacífico, Komodo y Marsella en atlas, mar LISO de
+  // z10 a z17, 75–95 % del cuadro sin un solo detalle). El rizado de la ciudad 3D (ee-agua-ondas, src/ciudad3d.ts) sobre
+  // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
+  if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
+    const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
+    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
+      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
+  }
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos

@@ -129,6 +129,15 @@ const pasos = [
   // hiperreal, galería en inglés, plantilla 9:16) con sus detectores (ciudad ausente, textos cortados, idioma, negro…);
   // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
   ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
+  // Barrido global (orden del 11-11: el nivel de Necoclí en TODOS los mapas): 4 de los 36 casos de scripts/qa/global.mjs
+  // (selva hiperreal, costa atlas, ciudad geopolítica, océano abierto) a zooms 6/10/14/17 con los detectores del cazador
+  // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
+  // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
+  ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
+  ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
+  ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
+  ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
+  ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)

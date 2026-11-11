@@ -72,6 +72,10 @@ export type ParamsCiudad = {
    * junto a la plataforma). El mapa base (cobertura WorldCover, orilla, relieve) sigue debajo.
    */
   lanzamiento?: boolean;
+  /** El estilo lleva cobertura del suelo gráfica (src/cobertura-suelo.ts) debajo del plano. */
+  conCobertura?: boolean;
+  /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
+  fotoAlta?: boolean;
 };
 
 /**
@@ -125,15 +129,23 @@ const e = (x: unknown) => x as ExpressionSpecification;
  * los glifos locales (public/fonts) solo cubren el latino, el griego y los signos; `name:latin` es la transcripción
  * que OpenMapTiles da siempre que hay nombre.
  */
+// `name_en` de OpenMapTiles cae al `name` local cuando no hay inglés, y en esta compilación `name:latin` viene vacío: en
+// Tokio salían rótulos en kanji (barrido global 11-11, «東京駅丸の内北口»). Solo se usa si su primer carácter es latino
+// (comparación de cadenas: < U+0370, antes del griego); si no, nada.
+const latino = (k: string) => ['case', ['<', ['coalesce', ['get', k], ''], '\u0370'], ['coalesce', ['get', k], ''], ''];
+const primero = (a: unknown[], b: unknown[], c: unknown[]) => ['case', ['!=', a, ''], a, ['!=', b, ''], b, c];
 const nombreOsm = (idioma: 'es' | 'en') => e(idioma === 'es'
-  ? ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name_en'], '']
-  : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], '']);
+  ? primero(latino('name:es'), latino('name:latin'), latino('name_en'))
+  : primero(latino('name:en'), latino('name_en'), latino('name:latin')));
 /** Aparece entre Z0 y ZOOM_CIUDAD (de 0 a `max`). */
 const entrada = (max = 1) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, max]);
 /** Ancho de línea en metros reales a partir de z, como en los planos impresos: se dobla en cada nivel de zoom. */
 const ancho = (pares: [number, number][]) => e(['interpolate', ['exponential', 1.6], ['zoom'], ...pares.flat()]);
 const clase = (...c: string[]) => e(['in', ['get', 'class'], ['literal', c]]);
-const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
+// Agua intermitente (uadis del Sahara, ramblas): no es un río azul (barrido global 11-11, «Oued Tamanrasset» pintado
+// como el Sena a z14). Se pinta como lecho seco.
+const intermitente = e(['==', ['to-number', ['coalesce', ['get', 'intermittent'], 0]], 1]);
+const sinTunel = e(['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['!', intermitente]]);
 const esPuente = e(['==', ['get', 'brunnel'], 'bridge']);
 const esTunel = e(['==', ['get', 'brunnel'], 'tunnel']);
 const linea = e(['==', ['geometry-type'], 'LineString']);
@@ -175,8 +187,10 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         k.urbano]), 'fill-opacity': entrada()}},
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
+      // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
+      // translúcidos: opacos eran parcelas de color PLANO de kilómetros (barrido global 11-11, estepa de Járkov a z14–17).
       paint: {'fill-color': e(['match', ['get', 'class'], 'wood', k.bosque, 'sand', k.arena, 'farmland', mezcla(k.suelo, k.verde, 0.35), k.verde]),
-        'fill-opacity': entrada(0.9)}},
+        'fill-opacity': entrada(p.conCobertura ? 0.28 : 0.9)}},
     {id: 'plano-parques', type: 'fill', source: S, 'source-layer': 'park', minzoom: Z0,
       paint: {'fill-color': k.verde, 'fill-opacity': entrada(0.85)}},
     {id: 'plano-aeropuertos', type: 'fill', source: S, 'source-layer': 'aeroway', minzoom: Z0, filter: poligono,
@@ -188,9 +202,25 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
 export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   return [
+    // Ríos anchos y lagos de OSM ANTES de la escala de ciudad: entre z8 y z10,4 la tierra de Natural Earth (que incluye
+    // los ríos) y la cobertura (agua = transparente) dejaban el Amazonas y el Negro en BEIGE con dos orillas azules
+    // (barrido global 11-11, Manaos atlas z10). Solo interiores: el mar sigue siendo el del estilo.
+    {id: 'plano-agua-interior', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
+      filter: e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['river', 'lake', 'pond']]]]),
+      paint: {'fill-color': k.agua, 'fill-antialias': true,
+        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1])}},
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
       paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+    {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
+      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
+    {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
+      paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
+        'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
+    // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
+    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 11,
+      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
+      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 11, 0, 13, 0.45])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
@@ -280,7 +310,51 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   return capas;
 };
 
+/** Zoom en que la foto de satélite del estilo foto (EOX Sentinel-2, 10 m/px) deja de dar detalle propio. */
+export const ZOOM_FIN_FOTO = 13.4; // a z14 con inclinación la foto ya se emborrona (después del barrido, Chamonix z14)
+/**
+ * Relevo de la foto a escala de calle (estilos foto sin imagen de alta resolución): asfalto de las calles y tejados de
+ * OSM extruidos con su altura (luz y sombra del mapa), en tonos de tejado reales mezclados (zinc, teja, hormigón, grava)
+ * y nunca un color plano único. Entra de ZOOM_FIN_FOTO a +1 sobre la foto que se emborrona.
+ */
+export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
+  const J = JERARQUIA(coloresCiudad(p));
+  const z0 = ZOOM_FIN_FOTO, z1 = ZOOM_FIN_FOTO + 1;
+  const fundido = (max: number) => e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, max]);
+  // Asfalto gastado y algo translúcido (ronda 2: en Tamanrasset las calles salían NEGRAS y pesadas sobre la arena; el
+  // asfalto real visto desde el aire es gris medio y toma polvo del suelo).
+  const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#6A6762', ['secondary', 'tertiary'], '#77736D', '#837E77']);
+  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
+  // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
+  const h = e(['coalesce', ['get', 'render_height'], 6]);
+  // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
+  // Hash determinista de id y altura: los id de OSM en las teselas son pares (×10 + tipo) y con «id % 8» casi todos caían
+  // en 4 tonos que la luz igualaba (ronda 2 del barrido: Chamonix z17 en un solo beige). Paleta de tejados reales con más
+  // contraste: pizarra, zinc, teja, hormigón claro, grava, chapa.
+  const tejado = e(['match', ['%', ['+', ['*', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 7919], ['*', ['floor', h], 31]], 9],
+    0, '#5A5650', 1, '#8A8478', 2, '#3F3D3B', 3, '#8F4F3A', 4, '#B5AFA4', 5, '#6B5446', 6, '#9A9488', 7, '#4C5257', '#A86A4E']);
+  return [
+    {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
+      layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': asfalto, 'line-opacity': fundido(0.62),
+        'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
+          18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
+    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
+      paint: {'fill-extrusion-color': tejado, 'fill-extrusion-opacity': fundido(0.92),
+        'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
+        'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
+        'fill-extrusion-vertical-gradient': true}},
+  ];
+};
+
 /** Rótulos: ríos, parques, calles, barrios y lugares de interés. Van debajo de los rótulos y textos de la pieza. */
+/**
+ * Lugares de interés que se rotulan: rango alto, con nombre y sin accesos ni andenes (barrido global 11-11, Tokio z17:
+ * «Tokyo Station Yaesu South Gate» tres veces y «Marunouchi South Gate» dos: cada puerta de la estación es un POI).
+ */
+const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name'],
+  ['!', ['in', ['coalesce', ['get', 'subclass'], ''], ['literal', ['entrance', 'subway_entrance', 'train_station_entrance', 'platform', 'stop_position', 'bus_stop', 'halt']]]],
+  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]]]);
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const esc = p.esc ?? 1;
@@ -320,18 +394,20 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
       layout: {'text-field': e(['upcase', n]), 'text-font': p.letra.serifa, 'text-letter-spacing': 0.18, 'text-max-width': 8,
         'text-size': e(['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'class'], 'suburb', 12 * esc, 10 * esc],
           15, ['match', ['get', 'class'], 'suburb', 16 * esc, 13 * esc]]),
-        'symbol-sort-key': e(['match', ['get', 'class'], 'suburb', 0, 'quarter', 1, 2])},
+        'symbol-sort-key': e(['match', ['get', 'class'], 'suburb', 0, 'quarter', 1, 2]),
+        // Aire entre barrios (barrido global 11-11, Tokio z14: ~40 nombres de barrio en un cuadro, ilegible).
+        'text-padding': 14 * esc},
       paint: {'text-color': k.tintaSuave, 'text-opacity': 0.85, ...halo}},
     // Lugares de interés: solo los de rango alto (monumentos, museos, estaciones…), punto y nombre. Sin iconos: el
     // estilo no lleva sprite, y los monumentos con modelo 3D los pone la pieza.
     {id: 'plano-poi-punto', type: 'circle', source: S, 'source-layer': 'poi', minzoom: 14.5,
-      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      filter: POI_UTIL,
       paint: {'circle-radius': 2.6 * esc, 'circle-color': k.tinta, 'circle-stroke-color': k.halo, 'circle-stroke-width': 1,
         'circle-pitch-alignment': 'map'}},
     {id: 'plano-poi', type: 'symbol', source: S, 'source-layer': 'poi', minzoom: 14.5,
-      filter: e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name']]),
+      filter: POI_UTIL,
       layout: {'text-field': n, 'text-font': p.letra.media, 'text-size': 11 * esc, 'text-anchor': 'left', 'text-offset': [0.6, 0],
-        'text-max-width': 9, 'symbol-sort-key': e(['coalesce', ['get', 'rank'], 99])},
+        'text-max-width': 9, 'symbol-sort-key': e(['coalesce', ['get', 'rank'], 99]), 'text-padding': 18 * esc},
       paint: {'text-color': k.tinta, ...halo}},
   ];
 };
@@ -339,7 +415,7 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
 /** Capas de Natural Earth que a escala de ciudad sobran (costa y ríos toscos): se desvanecen al entrar el plano. */
 const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-relief-opacity'> = {
   'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
-  rios: 'line-opacity',
+  rios: 'line-opacity', 'rios-mayores': 'line-opacity',
   // Color por altitud del realista (verde → ocre): encima del suelo del plano pintaba la ciudad entera de verde (Madrid, 09-11).
   altitud: 'color-relief-opacity',
 };
@@ -400,7 +476,13 @@ const relevar3d = (capas: LayerSpecification[]) => {
  */
 export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const idx = (id: string) => capas.findIndex((l) => l.id === id);
-  if (p.foto) return p.lanzamiento ? capas : integrarRotulos(capas, p);
+  if (p.foto) {
+    // Más allá de la resolución de la foto (Sentinel-2, 10 m: z14) la ciudad se volvía un borrón sin un solo edificio
+    // (barrido global 11-11, Chamonix y Tamanrasset a z17). Relevo: edificios y calles de OSM con aspecto de foto aérea.
+    const iFoco = idx('mm-foco');
+    if (!p.fotoAlta) capas.splice(iFoco >= 0 ? iFoco : capas.length, 0, ...capasRelevoFoto(p));
+    return p.lanzamiento ? capas : integrarRotulos(capas, p);
+  }
   if (!p.lanzamiento) for (const l of capas) {
     const prop = BASE_QUE_SE_VA[l.id];
     if (!prop) continue;
@@ -413,8 +495,9 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
     const paint = (l as {paint?: Record<string, unknown>}).paint;
     if (!r || !paint) continue;
     paint[r[0]] = atenuarHasta(paint[r[0]] ?? (r[0] === 'raster-opacity' ? 1 : 0.5), r[1]);
-    // Y del todo fuera a escala de barrio: de cerca, el sombreado del modelo de elevación sale en manchas.
-    (l as {maxzoom?: number}).maxzoom = Math.min((l as {maxzoom?: number}).maxzoom ?? 24, ZOOM_CIUDAD + 1.5);
+    // Ya no se quita del todo a escala de barrio: fuera de la ciudad (islas, estepa, montaña a z17) el mapa quedaba
+    // como una lámina beige LISA, sin una sola ladera (barrido global 11-11, Komodo atlas z17: 75 % del cuadro liso).
+    // Atenuado (factor de arriba) basta para que no ensucie las calles.
   }
   // Suelo: antes del primer resaltado de país (o de las fronteras).
   const iSuelo = [idx('mm-pais-sombra'), idx('mm-pais-relleno'), idx('fronteras')].filter((i) => i >= 0)[0] ?? 0;

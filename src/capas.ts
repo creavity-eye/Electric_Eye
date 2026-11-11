@@ -1866,6 +1866,8 @@ export const anotarBajoPanel = (rotulo: string, panel: string, t: number) => {
   if (r) r.hasta = Math.max(r.hasta, +t.toFixed(2));
   else registroBajoPanel.set(clave, {rotulo, panel, desde: +t.toFixed(2), hasta: +t.toFixed(2)});
 };
+/** Nombre para comparar: sin tildes, sin mayúsculas y sin signos (MARSELLA = «Marsella», BOGOTÁ = «Bogota»). */
+const normalizarNombre = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
   if (!map.getSource('ne-ciudades')) return;
   const atlas = (p.estilo === 'atlas' || p.estilo === 'hiperreal');
@@ -1916,6 +1918,10 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
   }
   const nuevas = new Set<number>();
   const {width: W, height: H} = map.getCanvas().getBoundingClientRect();
+  const puntosPin = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05)
+    .map((f) => { const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]); return [c.x, c.y] as const; });
+  // Y si una cartela lleva el mismo nombre (MARSELLA y «Marsella» a 1 km, z14), aunque los puntos no coincidan.
+  const nombresPin = new Set([...pins, ...textos].map((f) => normalizarNombre(String((f.properties as {texto?: string}).texto ?? ''))).filter(Boolean));
   // Para los paneles del overlay, solo los rótulos ya visibles (no en su fundido).
   const vis = cajas.map((_, i) => i).filter((i) => opacidades[i] >= 0.6);
   Object.assign(ultimasCajas, {cajas: vis.map((i) => cajas[i]), nombres: vis.map((i) => nombres[i]), ancho: W || 1});
@@ -1959,6 +1965,12 @@ const ciudadesTapadas = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], 
       }
       const s = map.project(ci.en);
       if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) continue; // fuera de cuadro no se apaga nada que importe
+      // Un pin con cartela en el mismo sitio YA nombra la ciudad (barrido global 11-11: «Nuuk» del mapa base pegado a la
+      // cartela «NUUK»; «Cuzco» junto a «CUSCO»): la del mapa base se apaga, nunca dos nombres para un punto.
+      if (puntosPin.some((q) => Math.hypot(q[0] - s.x, q[1] - s.y) < 34 * (H / 540)) || nombresPin.has(normalizarNombre(ci.nombre))) {
+        nuevas.add(ci.id);
+        continue;
+      }
       // Punto y nombre. Atlas: el nombre cuelga abajo a la izquierda del punto (estilos.ts, anclasCiudad). Los demás
       // estilos: a la derecha, a media altura, desfasado 0,6 em, de 11 px a z3 a 16 px a z8 («Roma» bajo «EL ASCENSO
       // OTOMANO» en el hipsométrico no se apagaba con la caja del atlas).
@@ -2171,6 +2183,28 @@ export const zonaUtilRotulos = (W: number, H: number): Caja => {
 };
 /** Cuerpo mínimo (px CSS del mapa) de un rótulo: en móvil, LETRA_MOVIL.rotulo sobre 1080 de ancho; en horizontal, 12. */
 export const cuerpoMinimoRotulo = (W: number, H: number) => (esFormatoMovil(W, H) ? (LETRA_MOVIL.rotulo / 1080) * W : 12);
+
+/**
+ * Nombres de país del mapa base que pisan una cartela o un texto de la pieza (barrido global 11-11: «RD DEL CONGO» bajo
+ * «SELVA DEL CONGO» a z10): se apagan (feature-state 'tapado', BORDE_PAIS en estilos.ts) mientras pisen. Un rótulo a
+ * opacidad 0 sigue colocado (MapLibre no lo quita de la colisión), así que la consulta es estable y no parpadea.
+ */
+const tapados = new WeakMap<MapLibre, Set<string>>();
+const CAPAS_PAIS = ['paises-etiquetas', 'paises-etiquetas-vecinos', 'mm-etiquetas-extra', 'mm-etiquetas-extra-v'];
+const apagarPaisesTapados = (map: MapLibre, cajas: [number, number, number, number][]) => {
+  const capas = CAPAS_PAIS.filter((c) => map.getLayer(c));
+  const nuevos = new Set<string>();
+  if (capas.length) for (const c of cajas) {
+    for (const f of map.queryRenderedFeatures([[c[0] - 4, c[1] - 4], [c[2] + 4, c[3] + 4]], {layers: capas})) {
+      if (f.source === 'ne-etiquetas' && f.id != null) nuevos.add(String(f.id));
+    }
+  }
+  const previos = tapados.get(map) ?? new Set<string>();
+  if (nuevos.size === previos.size && [...nuevos].every((x) => previos.has(x))) return;
+  for (const iso of previos) if (!nuevos.has(iso)) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: false});
+  for (const iso of nuevos) map.setFeatureState({source: 'ne-etiquetas', id: iso}, {tapado: true});
+  tapados.set(map, nuevos);
+};
 
 /** Rótulos del reel descartados en el último fotograma (px CSS del mapa), con lo que estorbaba: window.eeDescartesReel. */
 export const descartesReel: {texto: string; ancla: [number, number]; w: number; h: number; zona: Caja; uR: number; obstaculos: Caja[]}[] = [];
@@ -2390,6 +2424,7 @@ const encajarRotulos = (map: MapLibre, p: Proyecto, t: number, textos: GeoJSON.F
       }
     }
   }
+  apagarPaisesTapados(map, puestos.map((r) => cajaDe(r.x, r.y, r.w, r.h)));
 };
 
 export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {seleccion?: string | null} = {}) => {

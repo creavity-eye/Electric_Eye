@@ -132,6 +132,20 @@ export const aplanarTierra = ({w, h, rgb}, mascara = null) => {
   return escribirPng(w, h, rgb);
 };
 
+/** Cuarto de la tesela madre (z−1) ampliado al doble, como Terrarium PNG; null si tampoco hay madre. */
+const deMadre = async (z, x, y) => {
+  const buf = await teselaGebco(z - 1, x >> 1, y >> 1);
+  const m = buf && leerPng(buf);
+  if (!m) return null;
+  const {w, h, rgb} = m;
+  const out = Buffer.alloc(w * h * 3);
+  const ox = (x & 1) * (w >> 1), oy = (y & 1) * (h >> 1);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const s = ((oy + (j >> 1)) * w + ox + (i >> 1)) * 3, d = (j * w + i) * 3;
+    out[d] = rgb[s]; out[d + 1] = rgb[s + 1]; out[d + 2] = rgb[s + 2];
+  }
+  return escribirPng(w, h, out);
+};
 /** PNG Terrarium de la batimetría (GEBCO local, o AWS aplanada y guardada), o null. */
 export const teselaGebco = async (z, x, y) => {
   if (!(z >= 0 && z <= MAX_ZOOM && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
@@ -139,7 +153,7 @@ export const teselaGebco = async (z, x, y) => {
   if (existsSync(local)) return readFileSync(local);
   const f = join(rutaDatosGrandes('gebco-aws'), 'gebco-aws', String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
-  if (process.env.EE_HIPERREAL_SIN_RED === '1') return null;
+  if (process.env.EE_HIPERREAL_SIN_RED === '1') return z > 0 ? deMadre(z, x, y) : null;
   const k = `${z}/${x}/${y}`;
   if (!pendientes.has(k)) {
     pendientes.set(k, (async () => {
@@ -163,7 +177,9 @@ export const teselaGebco = async (z, x, y) => {
           ultimoAviso = Date.now();
           console.warn(`  [hiperreal] Sin batimetría para ${k} (${motivo}): ese mar saldrá liso. Con red se descarga sola; sin red: node scripts/preparar-hiperreal.mjs · No bathymetry for ${k}.`);
         }
-        return null;
+        // Sin la tesela, su hueco era un CUADRADO de lados rectos con otro mar (barrido global 11-11, Pacífico a z6 junto a
+        // las Marquesas): se rellena con la madre ampliada (misma batimetría, menos detalle), nunca transparente.
+        return z > 0 ? deMadre(z, x, y) : null;
       } finally {
         pendientes.delete(k);
       }
