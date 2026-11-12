@@ -458,6 +458,28 @@
    "valorOtro": 17500
   },
   {
+   "id": "cg-paso-orbital",
+   "tipo": "titulo",
+   "nombre": "Paso: Encuentro",
+   "texto": "Encuentro",
+   "traducciones": {
+    "es": {
+     "texto": "Encuentro"
+    },
+    "en": {
+     "texto": "Rendezvous"
+    }
+   },
+   "subtitulo": "",
+   "posicion": "arriba",
+   "lectura": "paso",
+   "etapa": "paso",
+   "desde": 42.6,
+   "hasta": 46.2,
+   "fundido": 0.35,
+   "oculto": false
+  },
+  {
    "id": "cg-paso-5",
    "tipo": "titulo",
    "nombre": "Paso: Aproximación",

@@ -108,6 +108,16 @@ for (const n of ['ataque.16x9', 'ataque.9x16', 'necocli-iss.16x9', 'necocli-iss.
   ok(r.mediana >= 2.5 && r.mediana <= 5, `${n}: mediana de plano ${r.mediana} s`);
 }
 
+// 4b. Los pasos coinciden entre formatos (12-11: en el mismo t = 48 s el 9:16 decía «STEP 6» y el 16:9 «STEP 5», porque
+// el 9:16 cambiaba la tarjeta de cifra orbital por un paso «Encuentro» que solo él tenía): mismo número, mismo texto y
+// mismo tramo para cada paso en 16:9 y 9:16, y numeración igual en cualquier instante.
+for (const base of ['ataque', 'necocli-iss']) {
+  const [h, v] = ['16x9', '9x16'].map((f) => JSON.parse(readFileSync(join(RAIZ, 'scripts', 'cine-graficos', 'proyectos', `${base}.${f}.json`), 'utf8')));
+  const pasos = (p) => p.elementos.filter((e) => e.tipo === 'titulo' && e.lectura === 'paso' && !e.oculto)
+    .map((e) => `${numeroPaso(e, p.elementos)}·${e.texto}·${e.desde}–${e.hasta}`).sort();
+  ok(pasos(h).join() === pasos(v).join(), `${base}: los pasos no coinciden entre 16:9 [${pasos(h).join(' | ')}] y 9:16 [${pasos(v).join(' | ')}]`);
+}
+
 // 5. Render real.
 const puerto = Number(process.argv[2]);
 if (puerto) {

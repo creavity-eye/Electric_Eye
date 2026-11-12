@@ -445,8 +445,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 41,
-   "hasta": 44.6,
+   "desde": 42.6,
+   "hasta": 46.2,
    "fundido": 0.35,
    "oculto": false
   },

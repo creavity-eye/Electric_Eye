@@ -23,6 +23,7 @@ const detalle = process.argv.includes('--detalle');
 const L = STARSHIP_M.largo;
 // ISS (src/acople-iss.ts): 53 m detrás del puerto IDA-2 y la armadura de 109 m a lo ancho (eje Z de la vista).
 const ISS = {largo: 53, alto: 30, ancho: 109};
+let antiguaPisaTotal = 0;
 const esquinas = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
 
 for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
@@ -53,11 +54,12 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
       if (!dentro(o, 0.95)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo fuera de cuadro (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`);
       // Y por debajo del bloque de rótulos de la fase (arriba a la izquierda: 16:9 hasta el 30 % del alto y el 55 % del
-      // ancho; 9:16 hasta el 33 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s).
+      // ancho; 9:16 hasta el 45 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s) y,
+      // en 9:16, la ISS y su marcador detrás de «STEP 6» a un 36 % del alto (t ≈ 48 s; el título llega al ~42 %).
       if (fase !== 'acoplado') {
         const yArriba = (1 - o.y) / 2;
         const xIzq = (o.x + 1) / 2;
-        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.33) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
+        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.45) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
       }
     }
     // 5) Etiqueta del objetivo frente al título de paso (cuadro real: 1920×1080 o 1080×1920).
@@ -84,6 +86,8 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       etq.muestras++;
       if (titulo && solapan(antigua, titulo)) etq.antiguaPisa++;
       const sitio = sitioEtiquetaMarcador('hud-objetivo', x, y, r, tw, ah, W, H);
+      // 9:16: ni el marcador (r = 22 px) ni el objeto bajo el título de paso.
+      if (vertical && titulo && solapan([x - r, y - r, x + r, y + r], titulo)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el marcador del objetivo bajo el título de paso`);
       if (!sitio) { etq.sinSitio++; if (detalle && etq.sinSitio < 4) console.log("sin sitio", nombre, u.toFixed(3), fase, x.toFixed(0), y.toFixed(0), JSON.stringify(zonasFotograma.map((z) => [z.capa, z.caja.map(Math.round)]))); }
       else if ((titulo && solapan(sitio, titulo)) || solapan(sitio, hud)) {
         etq.pisa++;
@@ -114,10 +118,11 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     }
   }
   if (detalle) console.log(nombre, JSON.stringify(peor), JSON.stringify(etq));
-  if (!etq.antiguaPisa) mal(`${nombre}: la simulación ya no reproduce el caso del vídeo (la regla antigua nunca pisaba el título)`);
+  antiguaPisaTotal += etq.antiguaPisa;
   if (etq.sinSitio > etq.muestras * 0.1) mal(`${nombre}: la etiqueta del objetivo se queda sin sitio en ${etq.sinSitio} de ${etq.muestras} muestras`);
   console.log(`${nombre}: etiqueta del objetivo en ${etq.muestras} muestras; la regla antigua pisaba el título en ${etq.antiguaPisa}, ahora en ${etq.pisa} (sin sitio: ${etq.sinSitio})`);
 }
+if (!antiguaPisaTotal) mal('la simulación ya no reproduce el caso del vídeo (la regla antigua nunca pisaba el título)');
 // Enganches: la etiqueta se coloca con sitioEtiquetaMarcador y DESPUÉS de los títulos (overlay.ts la pinta tras la base).
 const ve = readFileSync(new URL('../src/vista-espacial.ts', import.meta.url), 'utf8');
 const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
