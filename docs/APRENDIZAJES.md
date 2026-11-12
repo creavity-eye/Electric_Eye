@@ -693,3 +693,8 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   El tope de cabeceo del seguimiento pasa en rampa con la altura (`topeSeguimiento`), no a escalón en 3 km.
 - Prueba: `scripts/prueba-escala-cohete.mjs` (cámara y factor reales, 30 fps, 16:9 y 9:16; exige que la ventana
   antigua sí daba el salto) y el crítico de vídeo (`scripts/qa/critico-video.mjs`) en el tramo 0–40 s.
+- El render del PC venía de un plan del CHAT (otra escaleta, EN): arreglar solo el proyecto de muestra no basta. El motor
+  (servidor/regreso-propulsor.mjs) lo corrige en todo plan: `ascensoVisible` (seguimiento de la pila desde el despegue,
+  al cargar el proyecto del chat) y, con torre, encendido de aterrizaje + captura en UN plano que sigue al propulsor
+  (también en el editor y el render). Siguiendo al propulsor en la captura, z16,8–16,95: torre 40–46 % del alto, entera.
+  La nube de la captura, baja y breve (~2 s): en el IFT-5 los motores se apagan al quedar en los palillos.
