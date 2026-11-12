@@ -1085,7 +1085,8 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 
   // Reel: la fuente va en su franja D (y 1206), sobre una placa (se lee sobre mar o papel claros).
   if (reel && p.fuente) {
-    pintarFuenteReel(ctx, w, p.fuente, esHiperreal(p.estilo, p.opciones));
+    // Placa en TODOS los estilos: blanca al 70 % sobre el atlas claro no se leía (QA 12-11, Energía y Elecciones 9:16).
+    pintarFuenteReel(ctx, w, p.fuente, true);
     p = {...p, fuente: ''};
   }
   // Marca de agua (logo) abajo a la izquierda; con logo, la fuente pasa a la derecha.

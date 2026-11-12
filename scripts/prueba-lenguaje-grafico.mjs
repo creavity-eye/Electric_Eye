@@ -35,6 +35,15 @@ ok(/pintarCifra\(.*LG\.esEstiloPapel\(p\.estilo\)\)/.test(ov), 'cifra: el overla
 ok(/LG\.placa\(papel\)\.fondo/.test(ov.slice(ov.indexOf('const pintarTitulo = ('), ov.indexOf('const pintarFuenteReel'))), 'título y título de reel: la misma placa');
 ok(LG.esEstiloPapel('documental') && LG.esEstiloPapel('minimal') && !LG.esEstiloPapel('hiperreal') && !LG.esEstiloPapel('atlas'), 'papel solo en documental y minimal');
 
+// 2b. Cifras sin partir y rótulos en placa con la letra de las placas; línea de fuente del reel siempre en placa.
+const nb = (t) => LG.unirCifras(t).replace(/\u00A0/g, '_');
+ok(nb('NORD STREAM 2: ≈ 1560 KM') === 'NORD STREAM 2: ≈_1560_KM' && nb('Del 40 % al 8 %') === 'Del 40_% al 8_%' && nb('1 450 km') === '1_450_km'
+  && nb('Paso 2 de la guerra') === 'Paso 2 de la guerra', `cifras unidas a su signo y unidad (${nb('NORD STREAM 2: ≈ 1560 KM')})`);
+ok(/LG\.unirCifras\(/.test(readFileSync(join(raiz, 'src/capas.ts'), 'utf8')), 'rótulos del mapa: cifras sin partir');
+const est = readFileSync(join(raiz, 'src/estilos.ts'), 'utf8');
+ok(/placa \? FUENTE_PLACA :/.test(est) && /FUENTE_PLACA = \['Inter SemiBold'\]/.test(est), 'rótulos en placa con la Inter de las demás placas (no la Times)');
+ok(/pintarFuenteReel\(ctx, w, p\.fuente, true\)/.test(ov), 'línea de fuente del reel en placa en todos los estilos');
+
 // 3. Contraste de los tokens.
 const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);

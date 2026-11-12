@@ -2622,7 +2622,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
           // Espacio duro antes del «·»: al partir la línea, el punto se queda con la palabra de antes y no abre la
           // segunda («· 1979–1989» en un reel).
-          texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano,
+          texto: LG.unirCifras((e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·')), tamano: e.tamano,
           color: claro ? '#FFFFFF' : e.color, op,
           ...(sinPlacaEnVertical(e.texto, p) || e.lugar ? {sinPlaca: 1} : {}),
           ...(e.lugar ? {lugar: e.lugar} : {}),

@@ -27,3 +27,13 @@ export const placa = (papel: boolean, a = 0.88) => papel
 
 /** Estilos cuyo registro es papel (títulos y cifras en placa clara). */
 export const esEstiloPapel = (estilo: string | undefined) => estilo === 'documental' || estilo === 'minimal';
+
+/**
+ * Una cifra no se parte entre líneas (APRENDIZAJES, regla 21): «≈ 1560 KM» salía como «… ≈» / «1560 KM» en el 9:16 de
+ * Energía (QA 12-11). Espacio duro tras ≈ ~ < > ± y entre la cifra y su unidad («1560 km», «2,8 M», «40 %»), y dentro de
+ * los miles con espacio («1 450»).
+ */
+export const unirCifras = (t: string) => String(t)
+  .replace(/([≈~<>±≤≥]) (?=[\d\p{L}])/gu, '$1\u00A0')
+  .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0')
+  .replace(/(\d) (?=(?:%|‰|°|km\/h|km²|km|m²|m³|m|mm|cm|kg|t|mph|ft|mi|nmi|kt|MW|GW|TW|kW|GWh|TWh|Mt|bbl|USD|EUR|€|\$|M|mil|millones|millions?|billion|bn|k)(?![\p{L}\d]))/giu, '$1\u00A0');
