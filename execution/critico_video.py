@@ -76,6 +76,24 @@ def main(carpeta):
     fotos = meta['fotos']
     hallazgos = []
     med = [medir(d / f['archivo']) for f in fotos]
+    # Los rótulos blancos (títulos de paso, «CARGA ENTREGADA») no son el sujeto: su área clara entraba y salía y daba
+    # ESCALA falsos (t47–62 del reel espacial, medido por el agente de órbita 12-11). Se recalcula el área del sujeto
+    # sin las cajas de texto (con 6 px de margen).
+    for f, m in zip(fotos, med):
+        cajas = f.get('cajas', [])
+        if not cajas:
+            continue
+        im = np.asarray(Image.open(d / f['archivo']).convert('RGB'), dtype=np.float32) / 255
+        H, W = im.shape[:2]
+        k = W / 1080.0
+        fuera = np.ones((H, W), bool)
+        for c in cajas:
+            x0, y0, x1, y1 = [int(round(v * k)) for v in c['caja']]
+            fuera[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = False
+        l = gris(im)
+        r, g, b = im[..., 0], im[..., 1], im[..., 2]
+        suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
+        m['sujeto'] = float(suj.sum() / max(1, fuera.sum()))
     # Planos
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
     # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
