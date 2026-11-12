@@ -78,11 +78,11 @@ export const curvaFilmica = (x: number) => {
 };
 
 /** Ganancias R y B hacia la hora dorada a partir de las medias del cuadro (exportado para la prueba numérica). */
-export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: number, calor = 0.52) => {
+export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: number, calor = 0.52, base = 1) => {
   const k = Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
   if (k <= 0) return {gR: 1, gB: 1, objetivo: mediaR / Math.max(1e-3, mediaB), k: 0};
-  // Cuadro entero: algo por encima de 1,45 (el agua protegida baja la media); solo tierra: 1,4 (lutsPelicula).
-  const objetivo = 1.0 + calor * k;
+  // Cuadro entero: 1,0 + 0,52·k, algo por encima de 1,45 (el agua protegida baja la media); solo tierra: 1,2 + 0,2·k (lutsPelicula).
+  const objetivo = base + calor * k;
   const q = Math.sqrt(objetivo / Math.max(0.2, mediaR / Math.max(1e-3, mediaB)));
   return {gR: Math.min(1.22, Math.max(1, q)), gB: Math.min(1, Math.max(0.8, 1 / q)), objetivo, k};
 };
@@ -169,15 +169,15 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
   // entero quedaba fría y las ganancias se iban al tope (+22 % de rojo, −20 % de azul): las luces de la tierra salían a
   // R/B 1,6 (AI Telly, planos aéreos de paisaje: 1,24–1,48, mediana 1,31). Se mide sin el agua ni el cielo (azul ≥ rojo
   // y ≥ 0,9·verde, la misma definición del agua que el etalonaje; elegir «rojo > azul» sesgaba la media hacia lo cálido y la
-  // tierra se quedaba en R/B 1,03) y hacia 1,0 + 0,4·k (la tierra de AI Telly, 1,23–1,53, mediana 1,30; prueba-cine-pelicula
-  // ≥ 1,25). Con menos de un 15 % de tierra, el cuadro entero.
+  // tierra se quedaba en R/B 1,03) y hacia 1,2 + 0,2·k (la tierra de AI Telly, 1,23–1,53, mediana 1,30; prueba-cine-pelicula
+  // ≥ 1,25 con el sol a 12°, k ≈ 0,5: con 1,0 + 0,4·k se quedaba en 1,11). Con menos de un 15 % de tierra, el cuadro entero.
   let sr = 0, sb = 0, tr = 0, tb = 0, nt = 0;
   for (let i = 0; i < md.length; i += 4) {
     sr += md[i]; sb += md[i + 2];
     if (!(md[i + 2] >= md[i] && md[i + 2] >= 0.9 * md[i + 1])) { tr += md[i]; tb += md[i + 2]; nt++; }
   }
   const tierra = nt >= 0.15 * (md.length / 4);
-  const {gR, gB, k} = gananciasHoraDorada(tierra ? tr : sr, tierra ? tb : sb, p.calidez, tierra ? 0.4 : 0.52);
+  const {gR, gB, k} = gananciasHoraDorada(tierra ? tr : sr, tierra ? tb : sb, p.calidez, tierra ? 0.2 : 0.52, tierra ? 1.2 : 1);
   // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
   const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));
   const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
