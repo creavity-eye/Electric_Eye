@@ -44,7 +44,18 @@ def par(pb, pe):
     # se protege del viraje (sigue azul); con un 34 % de mar azul petróleo el R/B del cuadro entero bajaba de 0,95.
     t = ~agua
     rb_tierra = float((E[..., 0][t].mean() + 1e-3) / (E[..., 2][t].mean() + 1e-3)) if t.sum() > 1000 else None
-    return dict(de=de, luces=float(np.percentile(le, 99.5)), amarillo=amarillo, agua_hf=hf, bloques=float(bl), agua=float(agua.mean()), rb_tierra=rb_tierra)
+    # R/B de las LUCES de la tierra (p90+ de la luminancia sin el agua): con el mar del golfo cubierto por la capa de agua
+    # (12-11) el reflejo del cielo entraba en las luces del cuadro entero (Urabá 0,84) aunque la tierra siguiera cálida.
+    rb_luces_tierra = None
+    # El agua turbia (golfo de Urabá, parda en la foto base) no la ve la máscara de la base; tras la capa de agua viva
+    # sale azul. Para las luces de la tierra se quita también el agua del resultado (azul > rojo y < 0,5 de luz).
+    t = t & ~((le < 0.5) & (E[..., 2] > E[..., 0] + 0.02))
+    if t.sum() > 1000:
+        lt = le[t]
+        alto = lt >= np.percentile(lt, 90)
+        rb_luces_tierra = float((E[..., 0][t][alto].mean() + 1e-3) / (E[..., 2][t][alto].mean() + 1e-3))
+    return dict(de=de, luces=float(np.percentile(le, 99.5)), amarillo=amarillo, agua_hf=hf, bloques=float(bl), agua=float(agua.mean()),
+                rb_tierra=rb_tierra, rb_luces_tierra=rb_luces_tierra)
 
 a = sys.argv[1:]
 print(json.dumps({a[i + 1]: par(a[i], a[i + 1]) for i in range(0, len(a), 2)}))

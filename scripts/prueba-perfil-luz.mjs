@@ -67,8 +67,11 @@ export const juzgar = (m, nat) => {
   // 12-11, Urabá con 34 % de mar azul petróleo daba 0,93 en el cuadro entero y 1,10 en tierra). Sin máscara, el cuadro entero.
   const rbT = nat?.rb_tierra ?? m.rb;
   if (rbT < PERFIL.rbMin) mal.push(`R/B ${nat?.rb_tierra != null ? 'de la tierra ' : ''}${rbT.toFixed(2)} < ${PERFIL.rbMin} (frío)`);
-  if (m.rb_luces < PERFIL.rbLucesMin) mal.push(`R/B de luces ${m.rb_luces.toFixed(2)} < ${PERFIL.rbLucesMin}`);
-  if (m.rb_luces - m.rb_sombras < PERFIL.separacionMin) mal.push(`luces ${m.rb_luces.toFixed(2)} y sombras ${m.rb_sombras.toFixed(2)} sin dos temperaturas`);
+  // Luces medidas sobre TIERRA, igual que el R/B medio (12-11: el mar del golfo, cubierto por la capa de agua, refleja el
+  // cielo y en el cuadro entero las luces de Urabá daban 0,84 con la tierra en 1,05).
+  const rbL = nat?.rb_luces_tierra ?? m.rb_luces;
+  if (rbL < PERFIL.rbLucesMin) mal.push(`R/B de luces ${nat?.rb_luces_tierra != null ? 'de la tierra ' : ''}${rbL.toFixed(2)} < ${PERFIL.rbLucesMin}`);
+  if (rbL - m.rb_sombras < PERFIL.separacionMin) mal.push(`luces ${rbL.toFixed(2)} y sombras ${m.rb_sombras.toFixed(2)} sin dos temperaturas`);
   if (m.sat > PERFIL.satMax) mal.push(`saturación ${m.sat.toFixed(2)} > ${PERFIL.satMax} (colores de neón)`);
   if (m.quemado > PERFIL.quemadoMax) mal.push(`${(m.quemado * 100).toFixed(1)} % quemado`);
   return mal;
