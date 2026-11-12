@@ -5,7 +5,7 @@
 // final se unen SIN recodificar (se copian los paquetes H.264 con mediabunny en node: funciona igual en Windows, sin ffmpeg).
 // Aquí está lo que no depende del navegador: el reparto, cuántos tramos, el progreso monótono, combinar el control de
 // calidad de todas las piezas y unir los MP4. Pruebas: scripts/prueba-render-tramos.mjs.
-import {cpus, totalmem} from 'node:os';
+import {cpus, freemem, totalmem} from 'node:os';
 
 import {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor} from './calidad-video.mjs';
 
@@ -60,11 +60,14 @@ export const repartirTrabajadores = (piezas, n) => {
  * Sin tarjeta gráfica (SwiftShader) el dibujo ya usa todos los núcleos: una sola página. Nunca más que piezas.
  */
 export const tramosAutomaticos = ({total = Infinity, fps = 30, gpu = true, nucleos = cpus().length, memoriaGB = totalmem() / 2 ** 30,
+  libreGB = Number(process.env.EE_LIBRE_GB) || freemem() / 2 ** 30,
   forzado = process.env.EE_RENDER_TRAMOS} = {}) => {
   const piezas = Math.ceil((Number.isFinite(total) ? total : 1e6) / fotogramasPorHoja(fps)); // piezas de 2 s como mínimo
   if (forzado != null && forzado !== '' && Number(forzado) >= 1) return Math.max(1, Math.min(16, Math.floor(Number(forzado)), piezas));
   const porCpu = Math.max(1, Math.floor(nucleos / 2));
-  const porMemoria = Math.max(1, Math.floor(memoriaGB / 3));
+  // Con la memoria LIBRE al empezar (no la total: el usuario tiene Brave y más abiertos), 4 GB de reserva y ~3,5 GB por
+  // página (12-11: con la total salían 6 páginas y el PC se quedó sin memoria).
+  const porMemoria = Math.max(1, Math.min(Math.floor(memoriaGB / 3), Math.floor((libreGB - 4) / 3.5)));
   return Math.max(1, Math.min(gpu === false ? 1 : 6, porCpu, porMemoria, piezas));
 };
 

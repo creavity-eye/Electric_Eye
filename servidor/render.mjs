@@ -4,7 +4,7 @@
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
 import {regresoPropulsorVisible} from './regreso-propulsor.mjs';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {homedir, hostname, tmpdir} from 'node:os';
+import {freemem, homedir, hostname, tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -656,6 +656,24 @@ const motorTramos = async (t, ctl, nPedido) => {
   const avisar = () => ctl.progreso(progreso.mostrado, total, 'Renderizando');
   console.log(`  Render en paralelo: ${colas.length} página(s) · ${tr.piezas.length} piezas (${pendientes.length} por hacer) de ${total} fotogramas`);
   const trabajadores = [];
+  // Memoria (12-11, PC del usuario: 6 páginas con el mapa a 4K + Brave agotaron los 31 GB y el sistema mató el render):
+  // cada página nueva se abre solo con memoria libre de sobra y de una en una; si la memoria baja durante el render, la
+  // última página se retira y sus piezas pasan a las demás (nunca se tumba el PC). EE_LIBRE_GB fija la lectura (pruebas).
+  const memoriaBaja = SIMULADO && String(p.nombre ?? '').includes('[memoria-baja]'); // prueba: 3 GB libres simulados
+  const libreGB = () => (memoriaBaja ? 3 : process.env.EE_LIBRE_GB ? Number(process.env.EE_LIBRE_GB) : freemem() / 2 ** 30);
+  const MEM_ABRIR = Number(process.env.EE_RENDER_MEM_ABRIR_GB ?? 5), MEM_RETIRAR = Number(process.env.EE_RENDER_MEM_RETIRAR_GB ?? 2.5);
+  const MEM_CRITICA = Number(process.env.EE_RENDER_MEM_CRITICA_GB ?? 1.2);
+  const vivos = new Set();
+  const retirar = (w, motivo) => {
+    vivos.delete(w);
+    const otras = [...vivos].filter((v) => v !== w);
+    if (!otras.length) { vivos.add(w); return false; }
+    const destino = otras.reduce((a, b) => (colas[a].length <= colas[b].length ? a : b));
+    colas[destino].push(...colas[w].splice(0));
+    t.tramosActivos = vivos.size;
+    console.log(`  [render ${w + 1}] me retiro (${motivo}; ${libreGB().toFixed(1)} GB libres): mis piezas pasan a la página ${destino + 1}`);
+    return true;
+  };
   const recibir = (k, tipo, nombre, buf) => {
     const pz = tr.piezas[k];
     if (!pz) throw new Error(`Pieza ${k} desconocida`);
@@ -677,9 +695,10 @@ const motorTramos = async (t, ctl, nPedido) => {
   /** Roba la última pieza sin empezar de la cola que más fotogramas tiene por hacer. */
   const robar = () => {
     let mejor = null, max = 0;
-    for (const c of colas) {
+    for (const [i, c] of colas.entries()) {
       const resto = c.reduce((s, x) => s + x.hasta - x.desde, 0);
-      if (c.length > 1 && resto > max) { max = resto; mejor = c; }
+      // Una cola sin página viva (no se abrió por memoria o se retiró) se roba entera; la de una página viva, menos la última.
+      if ((c.length > 1 || (c.length && !vivos.has(i))) && resto > max) { max = resto; mejor = c; }
     }
     return mejor?.pop() ?? null;
   };
@@ -704,9 +723,12 @@ const motorTramos = async (t, ctl, nPedido) => {
       tw.fallo = e;
       void cerrarSesion();
     };
+    vivos.add(w);
+    let retirada = false;
     try {
       for (;;) {
         ctl.comprobar();
+        if (vivos.size > 1 && libreGB() < MEM_RETIRAR && retirar(w, 'poca memoria')) break;
         const pz = cola.shift() ?? robar();
         if (!pz) break;
         tw.pieza = pz;
@@ -745,6 +767,16 @@ const motorTramos = async (t, ctl, nPedido) => {
           avisar();
         } catch (e) {
           if (ctl.abortado || t.cancelado || e?.sinPiezas) throw e;
+          if (tw.retirarse) {
+            // Retirada por memoria crítica: la pieza vuelve a la cola sin contar como fallo y la hacen las demás.
+            progreso.fallar(pz.k);
+            cola.unshift(pz);
+            await cerrarSesion();
+            retirada = retirar(w, 'memoria crítica');
+            if (retirada) break;
+            tw.retirarse = false;
+            continue;
+          }
           const motivo = String((tw.fallo ?? e)?.message ?? e).split('\n')[0];
           pz.intentos++;
           progreso.fallar(pz.k);
@@ -759,11 +791,17 @@ const motorTramos = async (t, ctl, nPedido) => {
         }
       }
     } finally {
+      vivos.delete(w);
       await cerrarSesion();
     }
   };
   // Vigilante de cada página: sin latido en su margen, se cierra su navegador y su pieza se repite (las demás siguen).
   const vigilante = setInterval(() => {
+    // Memoria crítica: se retira la página viva más reciente (la pieza en curso pasa a otra, sin contar como fallo).
+    if (vivos.size > 1 && libreGB() < MEM_CRITICA) {
+      const tw = [...trabajadores].reverse().find((x) => vivos.has(x.w) && x.pieza && !x.retirarse);
+      if (tw) { tw.retirarse = true; tw.romper(new Error('memoria crítica')); }
+    }
     for (const tw of trabajadores) {
       if (tw.pieza && Date.now() - tw.latido > limitePagina(tw)) {
         tw.latido = Date.now();
@@ -788,11 +826,31 @@ const motorTramos = async (t, ctl, nPedido) => {
         // Sin tarjeta, SwiftShader ya usa todos los núcleos: una sola página (las colas de las demás pasan a la primera).
         for (const c of colas.slice(1)) colas[0].push(...c.splice(0));
       }
-      for (let w = 1; w < colas.length; w++) if (colas[w].length) promesas[w] = trabajador(w, colas[w]);
+      // De una en una y solo con memoria libre de sobra (abrir 5 navegadores a la vez disparaba la memoria).
+      for (let w = 1; w < colas.length; w++) {
+        if (!colas[w].length) continue;
+        if (libreGB() < MEM_ABRIR) {
+          // Sus piezas quedan sin dueño: las roban las páginas vivas (robar), nunca se pierden.
+          console.log(`  [render ${w + 1}] no abro más páginas: ${libreGB().toFixed(1)} GB libres < ${MEM_ABRIR} GB; sus piezas las hacen las demás`);
+          continue;
+        }
+        promesas[w] = trabajador(w, colas[w]);
+        await esperarMs(SIMULADO ? 50 : 8000);
+      }
     }
     const resultados = await Promise.allSettled(promesas.filter(Boolean));
     const mal = resultados.find((x) => x.status === 'rejected');
     if (mal) throw mal.reason;
+    // Piezas sin hacer (todas las páginas se retiraron a la vez): una página más las termina, nunca un vídeo a medias.
+    const sueltas = colas.flat();
+    if (sueltas.length) {
+      vivos.clear();
+      const ultima = colas.length;
+      colas.push(sueltas);
+      for (const c of colas.slice(0, -1)) c.splice(0);
+      await trabajador(ultima, colas[ultima]);
+    }
+    if (tr.piezas.some((pz) => !pz.resultado)) throw new Error('Quedaron piezas sin renderizar');
   } finally {
     clearInterval(vigilante);
   }

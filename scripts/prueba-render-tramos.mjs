@@ -50,12 +50,15 @@ await caso('piezas contiguas, sin huecos y con bordes en múltiplos de la hoja (
     assert.deepEqual(colas.flat().map((x) => x.k), pz.map((x) => x.k), 'cada página, un bloque contiguo y en orden');
   }
 });
-await caso('N automático: 8 en el PC del usuario (16 hilos, 31 GB, tarjeta), 1 sin tarjeta, EE_RENDER_TRAMOS manda', () => {
-  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, forzado: ''}), 6);
-  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 8, memoriaGB: 16, forzado: ''}), 4);
+await caso('N automático: 6 en el PC del usuario (16 hilos, 31 GB, tarjeta), 1 sin tarjeta, EE_RENDER_TRAMOS manda', () => {
+  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, libreGB: 26, forzado: ''}), 6);
+  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 8, memoriaGB: 16, libreGB: 20, forzado: ''}), 4);
+  // Con la memoria LIBRE (12-11: con Brave abierto, 6 páginas agotaron los 31 GB del PC del usuario): 12 GB libres → 2 páginas.
+  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, libreGB: 12, forzado: ''}), 2);
+  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, libreGB: 5, forzado: ''}), 1);
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: false, nucleos: 16, memoriaGB: 31, forzado: ''}), 1);
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, forzado: '3'}), 3);
-  assert.equal(tramosAutomaticos({total: 120, fps: 30, gpu: true, nucleos: 64, memoriaGB: 128, forzado: ''}), 2, 'nunca más que piezas de 2 s');
+  assert.equal(tramosAutomaticos({total: 120, fps: 30, gpu: true, nucleos: 64, memoriaGB: 128, libreGB: 100, forzado: ''}), 2, 'nunca más que piezas de 2 s');
 });
 await caso('progreso monótono: una pieza que falla a mitad no hace bajar la barra', () => {
   const pr = new ProgresoTramos(100);
@@ -149,6 +152,23 @@ const puertoLibre = () => new Promise((ok) => {
         assert.ok(vistos.length > 20, `pocas muestras de la barra (${vistos.length})`);
       });
     }
+    await caso('Poca memoria libre: no abre más páginas, sus piezas las hace la primera y el vídeo sale entero', async () => {
+      const r = await (await pedir('/api/render/lote', {proyectos: [{proyecto: proyecto('Pieza [memoria-baja]')}]})).json();
+      const id = r.trabajos[0].id;
+      const vistos = [];
+      let fin = null;
+      for (const t0 = Date.now(); Date.now() - t0 < 60000;) {
+        const t = await (await pedir(`/api/render/estado?id=${id}`)).json();
+        if (t.total > 1) vistos.push(Math.round((t.hecho / t.total) * 1000));
+        if (['listo', 'error', 'cancelado'].includes(t.fase)) { fin = t; break; }
+        await esperar(30);
+      }
+      assert.ok(fin, 'no terminó en 60 s');
+      assert.equal(fin.fase, 'listo', fin.error);
+      assert.equal(fin.hecho, 120);
+      for (let i = 1; i < vistos.length; i++) assert.ok(vistos[i] >= vistos[i - 1], 'la barra bajó');
+      assert.match(registro.join(''), /no abro más páginas/);
+    });
   } finally {
     srv.kill();
     await esperar(300);
