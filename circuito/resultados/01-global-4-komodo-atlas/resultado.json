@@ -1,0 +1,98 @@
+{
+  "id": "01-global-4-komodo-atlas",
+  "version": 1,
+  "estado": "ok",
+  "inicio": "2026-11-12T15:45:34Z",
+  "maquina": "Chuck_Shuldiner",
+  "sistema": "Windows 11",
+  "gpu": {
+    "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "vram_total_mb": 6141,
+    "driver": "610.60",
+    "vram_uso_inicial_mb": 0
+  },
+  "motores": [
+    {
+      "tipo": "navegador",
+      "estado": "ok",
+      "fotogramas": [
+        {
+          "t": 1,
+          "archivo": "navegador-t0001.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6563,
+            "contraste": 0.3095,
+            "rb": 0.7875,
+            "sat": 0.2555,
+            "sombra": 0.0006,
+            "quemado": 0.0091,
+            "rb_luces": 1.0151,
+            "rb_sombras": 0.6976,
+            "dof": 14.424
+          }
+        },
+        {
+          "t": 4,
+          "archivo": "navegador-t0004.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.7379,
+            "contraste": 0.279,
+            "rb": 0.949,
+            "sat": 0.1146,
+            "sombra": 0.0006,
+            "quemado": 0.0091,
+            "rb_luces": 0.9813,
+            "rb_sombras": 1.1188,
+            "dof": 10.6228
+          }
+        },
+        {
+          "t": 7,
+          "archivo": "navegador-t0007.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6542,
+            "contraste": 0.2922,
+            "rb": 1.2194,
+            "sat": 0.1824,
+            "sombra": 0.0006,
+            "quemado": 0.0091,
+            "rb_luces": 1.1776,
+            "rb_sombras": 1.2455,
+            "dof": 6.743
+          }
+        },
+        {
+          "t": 10,
+          "archivo": "navegador-t0010.0.jpg",
+          "ancho": 1920,
+          "alto": 1080,
+          "metricas": {
+            "lum": 0.6854,
+            "contraste": 0.2538,
+            "rb": 1.2202,
+            "sat": 0.1828,
+            "sombra": 0.0006,
+            "quemado": 0.0091,
+            "rb_luces": 1.1853,
+            "rb_sombras": 1.2747,
+            "dof": 7.9563
+          }
+        }
+      ],
+      "commit": "b076235403fdff2986c230802218d4d3a8e262c0",
+      "renderer_webgl": "ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vram_pico_mb": 0,
+      "s_total": 55.5,
+      "s_por_fotograma": 13.88
+    }
+  ],
+  "errores": [],
+  "fin": "2026-11-12T15:46:33Z",
+  "mb": 0.44
+}
