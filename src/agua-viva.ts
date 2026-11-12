@@ -104,7 +104,11 @@ void main() {
   float mar = smoothstep(0.6, -1.6, h);
   if (mar <= 0.0) discard;
   float prof = max(-h, 0.0);
-  float cerca = mix(1.0, smoothstep(25.0, 120.0, prof), u_ciudad);
+  // Lejos de la orilla (≥ 12–30 m de fondo, a cientos de metros de la costa incluso con la máscara gruesa de GEBCO) el agua
+  // cubre también a escala de ciudad hasta z15,5–17 (12-11, crítico t=27,5: el golfo de Urabá, de 20–50 m, quedaba con la
+  // foto cruda desde z11,5 y se veían los rectángulos de teselas de otro brillo). La orilla fina sigue con src/costa-viva.ts.
+  float lejosOrilla = smoothstep(12.0, 30.0, prof) * (1.0 - smoothstep(15.5, 17.0, u_zoom));
+  float cerca = mix(1.0, max(smoothstep(25.0, 120.0, prof), lejosOrilla), u_ciudad);
 
   if (u_carta > 0.5) {
     // Mar de atlas impreso (referentes: National Geographic / Times Atlas, láminas de batimetría): el color lo pone el
@@ -203,9 +207,9 @@ void main() {
   // Escala regional (z < 11): la foto del mar somero (golfo de Urabá, 20–60 m) no aporta detalle y sí costuras de
   // teselas con otro brillo (render del PC del usuario 12-11: rectángulos oscuros sobre el golfo de t10 a t24). Desde
   // ~8 m de fondo el cuerpo del agua cubre el 80 %; la orilla (< 6 m) sigue con la foto y la costa viva.
-  // Hasta z12,5 entero y hasta z14,5 en rampa (12-11, crítico de vídeo t=28: a z~12 el cuerpo cubría solo el ~40 % y
+  // Hasta z14,5 entero y hasta z16,5 en rampa (12-11, crítico de vídeo t=28: a z~12 el cuerpo cubría solo el ~40 % y
   // los rectángulos de teselas de otro brillo seguían sobre el golfo; Sentinel-2 da 10 m/px, nada que ganar a esa escala).
-  float regional = 1.0 - smoothstep(12.5, 14.5, u_zoom);
+  float regional = 1.0 - smoothstep(14.5, 16.5, u_zoom);
   aCuerpo = max(aCuerpo, 0.85 * smoothstep(6.0, 30.0, prof) * regional);
   // Relieve del oleaje visto desde arriba: con la cámara casi vertical el Fresnel es ~2 % y el cielo reflejado apenas
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
@@ -280,7 +284,21 @@ const malla = () => {
   return {v: new Int16Array(v), i: new Uint16Array(i)};
 };
 
-type TeselaDem = {dem?: {stride: number; getUnpackVector(): number[]; data?: unknown}; demTexture?: {texture: WebGLTexture} | null};
+type TeselaDem = {dem?: {stride: number; getUnpackVector(): number[]; getPixels?: () => unknown; data?: unknown}; demTexture?: {texture: WebGLTexture} | null};
+type TexturaMl = {texture: WebGLTexture; update(img: unknown, o: {premultiply: boolean}): void; bind(filtro: number, envoltura: number): void};
+type PintorMl = {context?: unknown; emptyTexture?: object; getTileTexture?(stride: number): TexturaMl | null | undefined};
+/** Sube la textura de profundidad de una tesela GEBCO con la clase Texture del propio pintor de MapLibre. */
+const subirDem = (map: unknown, gl: WebGL2RenderingContext, tile: TeselaDem) => {
+  const pintor = (map as {painter?: PintorMl}).painter;
+  const Textura = pintor?.emptyTexture?.constructor as (new (ctx: unknown, img: unknown, formato: number, o: {premultiply: boolean}) => TexturaMl) | undefined;
+  const px = tile.dem?.getPixels?.();
+  if (!pintor || !Textura || !px || !tile.dem) return;
+  const reciclada = pintor.getTileTexture?.(tile.dem.stride);
+  if (reciclada) reciclada.update(px, {premultiply: false});
+  const t = reciclada ?? new Textura(pintor.context, px, gl.RGBA, {premultiply: false});
+  t.bind(gl.LINEAR, gl.CLAMP_TO_EDGE);
+  tile.demTexture = t;
+};
 type GestorTeselas = {getVisibleCoordinates(): Array<{wrap: number; overscaledZ: number; canonical: {x: number; y: number; z: number}}>;
   getTile(c: unknown): TeselaDem | undefined};
 
@@ -437,6 +455,11 @@ export class CapaAgua implements CustomLayerInterface {
     let unpack: number[] | null = null;
     for (const c of coords) {
       const tile = gestor.getTile(c);
+      // La textura de profundidad la sube MapLibre solo al DIBUJAR 'mar-profundidad' o 'mar-relieve', y las dos se apagan
+      // desde z10,5–11,5 (opacidad 0): las teselas que cargaban a ese zoom se quedaban sin textura y el agua se saltaba
+      // su rectángulo entero (crítico 12-11, t=27,5: mosaico de bloques con y sin agua sobre el golfo de Urabá). Si
+      // falta, se sube aquí con las mismas piezas de MapLibre (Texture del pintor), igual que hace su terreno.
+      if (tile?.dem && !tile.demTexture) subirDem(map, gl, tile);
       const tex = tile?.demTexture?.texture;
       if (!tile?.dem || !tex) continue;
       if (!unpack) {

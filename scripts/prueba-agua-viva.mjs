@@ -20,6 +20,13 @@ const CLIP = process.argv.includes('--clip');
 if (SALIDA) mkdirSync(SALIDA, {recursive: true});
 const fallos = [];
 const avisos = [];
+// Teselas sin textura de profundidad (12-11, crítico t=27,5): 'mar-profundidad' y 'mar-relieve' se apagan desde z10,5–11,5 y
+// MapLibre ya no subía la textura de las teselas nuevas; el agua se saltaba esos rectángulos. El agua la sube ella misma.
+{
+  const {readFileSync} = await import('node:fs');
+  const av = readFileSync(new URL('../src/agua-viva.ts', import.meta.url), 'utf8');
+  if (!/if \(tile\?\.dem && !tile\.demTexture\) subirDem\(/.test(av)) fallos.push('agua-viva no sube la textura de profundidad que falta: el mar sale en rectángulos a z ≥ 11,5');
+}
 
 const GEBCO = join(process.env.EE_DATOS_GRANDES || 'datos-grandes', 'gebco', '7', '83', '54.png');
 const hayGebco = existsSync(GEBCO);
