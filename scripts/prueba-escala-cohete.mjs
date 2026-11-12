@@ -18,7 +18,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {regresoPropulsorVisible, regresosDe, ZOOM_CAPTURA} from '../servidor/regreso-propulsor.mjs';
+import {ascensoVisible, regresoPropulsorVisible, regresosDe, ZOOM_CAPTURA} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = join(RAIZ, '.tmp', 'prueba-escala-cohete');
@@ -46,8 +46,8 @@ const factorAntes = (alto, cuadroM, altM, k) => Math.max(k, ((0.18 * cuadroM) / 
 const LIM_MEDIO = Math.log(Math.SQRT2), LIM_FOTO = Math.log(1.06);
 
 // Plan como el que escribe el chat (render del PC del usuario, 12-11: otra escaleta, EN): despegue y nave, sin regreso.
-// El MOTOR (servidor/regreso-propulsor.mjs, también en el render y el editor) añade los planos del regreso: aquí se
-// exige a esos planos lo mismo (parte 3 y escala dentro de los planos del propulsor), no al plan del chat.
+// El MOTOR (servidor/regreso-propulsor.mjs: ascensoVisible y regresoPropulsorVisible) añade el seguimiento del despegue
+// y los planos del regreso: desde el despegue se exige la escala (parte 1) y el regreso (parte 3); los cortes del chat no.
 const planChat = (origen) => ({id: 'chat-necocli-en', duracion: 66, ancho: 1920, alto: 1080, opciones: {idioma: 'en'}, camara: [
   {id: 'a', t: 0, centro: origen, zoom: 12.3, rumbo: -20, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false},
   {id: 'b', t: 7, centro: origen, zoom: 12.4, rumbo: -10, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false},
@@ -58,7 +58,10 @@ const planChat = (origen) => ({id: 'chat-necocli-en', duracion: 66, ancho: 1920,
 const ENTRADAS = PROYECTOS.map((ruta) => ({quién: ruta.split('/').pop(), p: JSON.parse(readFileSync(ruta, 'utf8')), motor: false}));
 if (!rutas.length) {
   const p = planChat([-76.787, 8.445]);
-  p.camara = regresoPropulsorVisible(p, {nuevoId: (() => { let i = 0; return () => `m${i++}`; })(), en: true}).camara;
+  const nuevoId = (() => { let i = 0; return () => `m${i++}`; })();
+  p.camara = ascensoVisible(p, {nuevoId, en: true}).camara;
+  if (ascensoVisible(p, {nuevoId, en: true}).notas.length) mal('ascensoVisible no es idempotente');
+  p.camara = regresoPropulsorVisible(p, {nuevoId, en: true}).camara;
   ENTRADAS.push({quién: 'plan del chat + motor', p, motor: true});
 }
 
@@ -95,7 +98,7 @@ for (const {quién, p, motor} of ENTRADAS) {
   const paso = FPS / 2;
   for (let i = 1; i < muestras.length; i++) {
     const a = muestras[i - 1], b = muestras[i];
-    if (motor && (a.seguir !== 'propulsor' || b.seguir !== 'propulsor')) continue;
+    if (motor && a.t < 4.9) continue; // el primer plano es del chat; desde el despegue manda el motor
     if (a.idx === b.idx && a.f && b.f) {
       const d = Math.abs(Math.log(b.f / a.f));
       if (d > peor.foto) { peor.foto = d; peor.tf = b.t; }

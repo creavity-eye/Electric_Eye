@@ -197,3 +197,53 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
   }
   return {camara, notas};
 };
+
+/** Zoom mínimo del seguimiento del despegue: la pila (121 m) a escala real se lee (≥ 4 % del alto) sin agrandarla. */
+export const ZOOM_DESPEGUE = 14.5;
+/**
+ * Despegue y ascenso legibles en TODO lanzamiento de Starship (render del PC del usuario, 12-11, plan del chat: de ~4,5 a
+ * ~13 s una vista amplia de la costa con el cohete como un punto blanco y, a los 13 s, un corte a seguimiento donde
+ * aparecía de golpe agrandado ×60). Si entre el encendido y el Max-Q la cámara no sigue de cerca a la pila, se inserta UN
+ * plano que la sigue desde el despegue y se abre poco a poco (z15 → z12,6) mientras sube: el agrandamiento de lectura
+ * entra suave con la altura (src/mision-starship.ts, factorLectura) y el tamaño en pantalla lo da la cámara. Devuelve
+ * {camara, notas}; idempotente; no toca una cámara vacía.
+ */
+export const ascensoVisible = (p, {nuevoId = () => Math.random().toString(36).slice(2, 10), en = false} = {}) => {
+  let camara = [...(p?.camara ?? [])].sort((a, b) => a.t - b.t);
+  const notas = [];
+  if (!camara.length) return {camara, notas};
+  for (const e of (p?.elementos ?? []).filter((x) => x && !x.oculto && x.tipo === 'ataque' && x.modo === 'lanzamiento' && !x.vehiculo && Array.isArray(x.origen))) {
+    let plan;
+    try { plan = planMision(e.fases); } catch { continue; }
+    const d = e.desde ?? 0;
+    const t0 = d + plan.en.despegue;
+    const a = Math.max(0, r2(t0 + 2.3));
+    const b = r2(d + Math.min(plan.en.maxq + 4, plan.en.separacion - 1));
+    const sigue = (t) => {
+      const x = enT(camara, t);
+      return x && x.pl[0].seguir === 'starship' && (!x.pl[0].elemento || x.pl[0].elemento === e.id) && x.k.zoom >= 12.4;
+    };
+    const muestras = [t0 + 3, t0 + 5, d + plan.en.maxq];
+    const cerca = enT(camara, t0 + 3)?.k.zoom >= ZOOM_DESPEGUE - 0.6;
+    if (muestras.every(sigue) && cerca) continue;
+    const rumbo0 = Number.isFinite(e.sitio?.rumbo) ? e.sitio.rumbo : 97;
+    const elemento = e.id ? {elemento: e.id} : {};
+    const toma = (t, extra) => ({id: nuevoId(), t: r2(t), curva: 'suave', vuelo: false, centro: e.origen, seguir: 'starship', ...elemento, ...extra});
+    const nuevas = [toma(a, {zoom: 15.0, rumbo: rumbo0 + 105, inclinacion: 58, corte: true}),
+      toma(Math.min(b - 0.5, a + 2.6), {zoom: 14.3, rumbo: rumbo0 + 99, inclinacion: 48}),
+      toma(b, {zoom: 12.6, rumbo: rumbo0 + 87, inclinacion: 48})];
+    const antes = camara.filter((k) => k.t < a - 0.02);
+    const despues = camara.filter((k) => k.t > b + 0.02);
+    const cierre = antes.length ? {...vistaAprox(camara, a - 0.01), id: nuevoId(), t: r2(a - 0.01)} : null;
+    if (cierre) delete cierre.corte;
+    const vuelta = despues.length && despues[0].corte ? null : (() => {
+      const v = vistaAprox(camara, b + 0.01);
+      return v ? {...v, id: nuevoId(), t: r2(b + 0.01), corte: true} : null;
+    })();
+    camara = [...antes, ...(cierre && cierre.t > (antes.at(-1)?.t ?? -1) ? [cierre] : []), ...nuevas, ...(vuelta ? [vuelta] : []), ...despues]
+      .sort((x, y) => x.t - y.t);
+    notas.push(en ? `Starship liftoff and ascent were not followed up close: added a tracking shot ${a}–${b} s.`
+      : `El despegue y el ascenso de Starship no se seguían de cerca: plano de seguimiento añadido ${a}–${b} s.`);
+  }
+  return {camara, notas};
+};
