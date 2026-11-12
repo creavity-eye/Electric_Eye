@@ -338,7 +338,9 @@ def main(carpeta):
         if mm['tierra'] is not None and mm['tierra'] > MAR_TIERRA_LIT and mm['lum'] < MAR_LUM_MIN and mm['rb'] > MAR_TURBIO_RB:
             hallazgos.append(('alta', 'MAR', f['t'], f'agua turbia casi negra: luminancia mediana {mm["lum"]:.2f} (< {MAR_LUM_MIN}; Sentinel-2 del golfo '
                                                      f'0,24) con R/B {mm["rb"]:.2f} y la tierra iluminada a {mm["tierra"]:.2f}'))
-        if mm['recta'] > MAR_RECTA:
+        # Solo en planos de mapa de día (tierra iluminada) y con un salto de costura (≤ 0,2): en el espacio el limbo de la
+        # Tierra, los paneles de texto o una nube contra el mar dan escalones rectos de 0,26–0,28 que no son teselas.
+        if mm['recta'] > MAR_RECTA and mm['tierra'] is not None and mm['tierra'] > MAR_TIERRA_LIT and mm['salto'] <= 0.2:
             hallazgos.append(('alta', 'MAR', f['t'], f'bloque rectangular en el agua: borde recto de {mm["recta"]*100:.0f} % del cuadro con salto de luz '
                                                      f'{mm["salto"]:.2f} (costura de teselas de otro brillo)'))
     mediana = float(np.median(planos)) if planos else 0
