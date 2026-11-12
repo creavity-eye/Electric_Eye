@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Crítico de vídeo (execution/critico_video.py), criterio ESCALA (12-11): una nube clara que SALE del cuadro por abajo
+mientras el cohete sigue igual no es un salto de escala (falso ESCALA ×2,6 en t7,5 del reel Necoclí → ISS), y un cohete
+que crece ×3 en medio del cuadro sí lo es. Fotogramas sintéticos; uso en la puerta."""
+import json, subprocess, sys, tempfile
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+R = Path(__file__).resolve().parents[2]
+W, H = 384, 216
+
+
+def cuadro(ruta, cohete_h, nube_y):
+    im = Image.new('RGB', (W, H), (52, 78, 44))
+    d = ImageDraw.Draw(im)
+    # Suelo con algo de textura para que no sea VACIO.
+    rng = np.random.default_rng(1)
+    for _ in range(400):
+        x, y = rng.integers(0, W), rng.integers(0, H)
+        d.point((int(x), int(y)), fill=(70, 96, 58))
+    cx, cy = W // 2, H // 2
+    d.rectangle([cx - 4, cy - cohete_h // 2, cx + 4, cy + cohete_h // 2], fill=(240, 240, 238))
+    if nube_y is not None:
+        d.ellipse([cx - 60, nube_y - 25, cx + 60, nube_y + 25], fill=(236, 236, 232))
+    im.save(ruta)
+
+
+def informe(fotogramas):
+    with tempfile.TemporaryDirectory() as d:
+        fotos = []
+        for i, (h, ny) in enumerate(fotogramas):
+            nombre = f't{i:03d}.png'
+            cuadro(Path(d) / nombre, h, ny)
+            fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+        (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos, 'ancho': W, 'alto': H, 'anchoCajas': 1080}))
+        r = subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True, text=True)
+        if not (Path(d) / 'informe.md').exists(): print(r.stdout[-600:], r.stderr[-1200:])
+        return (Path(d) / 'informe.md').read_text()
+
+
+fallos = 0
+# 1) La nube sale por abajo (de entera a medio fuera y a fuera), el cohete igual: sin ESCALA.
+sale = informe([(40, 150), (40, 190), (40, 215), (40, None), (40, None)])
+if 'ESCALA' in sale:
+    fallos += 1; print('MAL: una nube que sale del cuadro se marca como salto de escala')
+# 2) El cohete crece ×3 en medio del cuadro (sin nube): ESCALA.
+crece = informe([(30, None), (30, None), (90, None), (90, None), (90, None)])
+if 'ESCALA' not in crece:
+    fallos += 1; print('MAL: un cohete que crece ×3 de golpe no se marca')
+# 3) Las dos cosas a la vez: la nube sale Y el cohete crece ×3: ESCALA (la nube no tapa el salto real).
+ambas = informe([(30, 180), (30, 200), (90, 215), (90, None), (90, None)])
+if 'ESCALA' not in ambas:
+    fallos += 1; print('MAL: con una nube saliendo, el salto real del cohete se pierde')
+print('crítico de vídeo (ESCALA con objetos que salen del cuadro): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
+sys.exit(1 if fallos else 0)

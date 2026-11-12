@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
-  TIEMPO_PARTICULAS,
+  RUIDO_GLSL, TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
@@ -374,9 +374,11 @@ varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
 varying float vVar;
+varying float vSem;
 void main() {
   vC = aColor;
   vVar = aTRV.z;
+  vSem = fract(aTRV.y * 0.15915 + aTRV.z * 0.37);
   vec4 c = projectionMatrix * modelViewMatrix * vec4(aCentro, 1.0);
   float px = aTRV.x * uFoco / max(c.w, 1e-6);
   float cs = cos(aTRV.y);
@@ -393,11 +395,50 @@ uniform sampler2D uMapa;
 uniform vec2 uSol;
 uniform float uLuzPropia;
 uniform float uRelieve;
+uniform float uVolumen;
+uniform float uT;
 varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
 varying float vVar;
+varying float vSem;
+${RUIDO_GLSL}
+// Densidad de la bocanada (el mismo volumen que particulas() de src/efectos-ataque.ts): blando, erosionado por ruido 3D
+// deformado e «hinchado» (lóbulos tipo coliflor), sin el disco de textura que en grupo se leía como mancha plana.
+float eeDens(vec2 q, float z) {
+  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
+  float n = eeFbm(vec3((q + w) * 1.35, z));
+  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
+  n = mix(n, b, 0.35);
+  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
+}
 void main() {
+  if (uVolumen > 0.5) {
+    // Volumen con autosombra hacia el sol (crítica del 12-11: la nube del despegue era una mancha blanca plana; en la
+    // retransmisión del IFT-5 el vapor tiene cara al sol clara, sombra azulada y grumos).
+    float ang = vSem * 6.2832 + uT * (vSem - 0.5) * 0.2;
+    mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+    vec2 q = rot * (clamp(vUv, 0.0, 1.0) * 2.0 - 1.0);
+    float z = vSem * 37.0 + uT * 0.09;
+    float d = eeDens(q, z);
+    float av = vC.a * d;
+    if (av < 0.003) discard;
+    vec3 sl = normalize(vec3(uSol, 0.7));
+    vec2 ls = rot * sl.xy;
+    float e = 0.12;
+    float gx = eeDens(q + vec2(e, 0.0), z) - d;
+    float gy = eeDens(q + vec2(0.0, e), z) - d;
+    vec3 n = normalize(vec3(q * 0.8 - vec2(gx, gy) * 2.2, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.35));
+    n.xy = n.xy * rot;
+    float sombra = exp(-3.0 * eeDens(q + ls * 0.4, z));
+    float dif = clamp((dot(n, sl) + 0.3) / 1.3, 0.0, 1.0) * mix(1.0, sombra, 0.75);
+    vec3 luz = mix(vec3(0.42, 0.46, 0.55), vec3(1.22, 1.15, 1.02), pow(dif, 1.2));
+    vec3 col = vC.rgb * luz;
+    float a = 1.0 - exp(-av * 2.4);
+    vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
+    gl_FragColor = vec4(srgb, a);
+    return;
+  }
   vec2 uv = (clamp(vUv, 0.0, 1.0) * 0.92 + 0.04 + vec2(mod(vVar, 2.0), floor(vVar / 2.0))) * 0.5;
   vec4 t = texture2D(uMapa, uv);
   float a = vC.a * t.a;
@@ -648,7 +689,7 @@ const ojoLocal = (o: THREE.Object3D, u: {value: THREE.Vector3}) => {
 
 /** Sistema de bocanadas instanciadas, ordenadas de lejos a cerca cada fotograma (el humo se superpone bien). */
 type Bocanada = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; rot: number; v: number};
-const nubeBB = (n: number, luz = false, relieve = 1) => {
+const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   const base = new THREE.PlaneGeometry(2, 2);
   const geo = new THREE.InstancedBufferGeometry();
   geo.index = base.index;
@@ -665,7 +706,7 @@ const nubeBB = (n: number, luz = false, relieve = 1) => {
     vertexShader: BB_VERT, fragmentShader: BB_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
     uniforms: {uFoco: FOCO_PARTICULAS, uRes: RESOLUCION, uMapa: {value: texAtlas()}, uSol, uLuzPropia: {value: luz ? 1 : 0},
-      uRelieve: {value: relieve}},
+      uRelieve: {value: relieve}, uVolumen: {value: volumen ? 1 : 0}, uT: TIEMPO_PARTICULAS},
   });
   const malla = new THREE.Mesh(geo, mat);
   malla.frustumCulled = false;
@@ -1265,7 +1306,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   suelo.position.z = 0.8;
   if (!o.sinNubeSuelo) local.add(suelo);
   const NN = 1400;
-  const nube = nubeBB(NN);
+  const nube = nubeBB(NN, false, 1, true); // volumen con ruido 3D (crítica del 12-11: mancha blanca plana)
   nube.malla.renderOrder = 1;
   if (!o.sinNubeSuelo) local.add(nube.malla);
   const solLocal = new THREE.Vector3(-0.5, 0.45, 1).normalize();

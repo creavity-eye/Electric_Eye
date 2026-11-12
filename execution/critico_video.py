@@ -69,8 +69,35 @@ def medir(ruta):
         if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
             borde += int(franja.sum())
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
-            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm,
+            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj,
             'contraste': contraste}
+
+
+def areas_sin_bordes(s0, s1):
+    """Áreas del sujeto en dos fotogramas sin lo que entra o sale del cuadro (12-11): la nube del despegue que sale por
+    abajo mientras la cámara sube con la pila daba ESCALA ×2,6 en t7,5 sin que el cohete cambiara. Se quitan, en los dos
+    fotogramas, las manchas que tocan el borde en cualquiera de ellos (y las que en el otro fotograma están junto a una de
+    esas, a ≤ 4 % del ancho: es la misma que se mueve). Lo que queda dentro (el cohete) se sigue comparando."""
+    from scipy import ndimage
+    h, w = s0.shape
+    r = max(3, int(0.04 * w))
+    est = np.ones((3, 3), bool)
+    def toca(s):
+        lab, n = ndimage.label(s, structure=est)
+        if not n:
+            return np.zeros_like(s)
+        ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        return np.isin(lab, list(ids)) if ids else np.zeros_like(s)
+    b0, b1 = toca(s0), toca(s1)
+    cerca = ndimage.binary_dilation(b0 | b1, iterations=r)
+    def quitar(s):
+        lab, n = ndimage.label(s, structure=est)
+        if not n:
+            return 0.0
+        ids = set(np.unique(lab[cerca & s])) - {0}
+        fuera = np.isin(lab, list(ids)) if ids else np.zeros_like(s)
+        return float((s & ~fuera).sum()) / float(h * w)
+    return quitar(s0), quitar(s1)
 
 
 def main(carpeta):
@@ -98,6 +125,7 @@ def main(carpeta):
         sp = (im.max(axis=2) - im.min(axis=2)) / np.maximum(im.max(axis=2), 1e-3)
         suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7) & (sp > 0.45)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
         m['sujeto'] = float(suj.sum() / max(1, fuera.sum()))
+        m['suj'] = suj
     # Planos
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
     # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
@@ -131,7 +159,9 @@ def main(carpeta):
         if m['penacho'] > PENACHO_MAX:
             hallazgos.append(('alta', 'ESCALA', t, f'penacho/llama en el {m["penacho"]*100:.0f} % del cuadro (> {PENACHO_MAX*100:.0f} %)'))
         if i and plano_de(t) == plano_de(fotos[i - 1]['t']):
-            a0, a1 = med[i - 1]['sujeto'], m['sujeto']
+            # Siempre sin lo que entra o sale por el borde: una nube que sale también podía TAPAR un salto real del
+            # cohete en el área total (prueba scripts/critico/prueba-critico-video.py, caso 3).
+            a0, a1 = areas_sin_bordes(med[i - 1]['suj'], m['suj'])
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:
