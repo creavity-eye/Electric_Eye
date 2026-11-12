@@ -3,6 +3,7 @@
 // (render.html). Comprueba que las fachadas no son cajas lisas (textura medida: desviación local del brillo en la zona
 // de edificios), que de día hay sombras proyectadas (zonas oscuras coherentes) y que de noche hay ventanas encendidas
 // (píxeles cálidos brillantes sobre fondo oscuro). Con --capturas deja láminas en docs/img/brutal/ciudades-<id>[-<sufijo>].jpg.
+// Umbrales medidos (11-11, SwiftShader 960×540): día textura 14–22, oscuro 5–7 %; noche cálidos 2,4–8,9 ‰, brillo 30–43.
 // Uso: node scripts/prueba-brutal-ciudades.mjs [puerto] [--capturas] [--sufijo=antes] [--solo=bogota,kiev]
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -76,10 +77,10 @@ try {
         const m = await medir(pag, url);
         const et = `${id} ${noche ? 'noche' : 'día'}`;
         console.log(`· ${et}: textura ${m.textura.toFixed(2)}, oscuro ${(m.oscuro * 100).toFixed(1)} %, cálidos ${(m.calidos * 1000).toFixed(1)} ‰, media ${m.media.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
-        if (!noche) ver(m.textura > 4, `${et}: fachadas y calles con textura, no cajas lisas (desviación local ${m.textura.toFixed(2)} > 4)`);
-        if (!noche) ver(m.oscuro > 0.01 && m.oscuro < 0.6, `${et}: sombras proyectadas presentes sin tapar la escena`);
-        if (noche) ver(m.calidos > 0.002, `${et}: ventanas y calles encendidas (${(m.calidos * 1000).toFixed(1)} ‰ de píxeles cálidos)`);
-        if (noche) ver(m.media < 110, `${et}: es de noche (brillo medio ${m.media.toFixed(0)})`);
+        if (!noche) ver(m.textura > 8, `${et}: fachadas y calles con textura, no cajas lisas (desviación local ${m.textura.toFixed(2)} > 8)`);
+        if (!noche) ver(m.oscuro > 0.02 && m.oscuro < 0.4, `${et}: sombras proyectadas presentes sin tapar la escena`);
+        if (noche) ver(m.calidos > 0.0015, `${et}: ventanas y calles encendidas (${(m.calidos * 1000).toFixed(1)} ‰ de píxeles cálidos)`);
+        if (noche) ver(m.media < 70, `${et}: es de noche (brillo medio ${m.media.toFixed(0)})`);
         imgs.push(url);
       } catch (err) {
         ver(false, `${id} ${noche ? 'noche' : 'día'}: ${err.message.split('\n')[0]}`);

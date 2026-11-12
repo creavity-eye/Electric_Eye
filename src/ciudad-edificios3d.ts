@@ -228,6 +228,9 @@ void fachada(int cl, vec3 V, vec3 N) {
   // Nivel de detalle: 1 cerca; 0 cuando el vano o la planta miden menos de ~3 px (se usa el tono medio).
   float lod = 1.0 - smoothstep(0.16, 0.42, max(du / vano, dz / fh));
   float lodF = 1.0 - smoothstep(0.05, 0.16, max(du / vano, dz / fh)); // detalle fino (marcos, barrotes)
+  // Plantas sin vanos: cuando los vanos ya no se resuelven pero las plantas sí (torres vistas de lejos), se conservan las
+  // bandas de ventana/antepecho por planta, como se ven en las fotos aéreas, en vez de un tono liso.
+  float lodZ = 1.0 - smoothstep(0.2, 0.5, dz / fh);
   float aaU = du / vano * 0.8 + 0.002, aaV = dz / fh * 0.8 + 0.002;
   vec3 muro = gAlb;
   vec3 R = reflect(-V, N);
@@ -340,7 +343,8 @@ void fachada(int cl, vec3 V, vec3 N) {
     // Vidrio: interior (cortinas, penumbra) + reflejo del cielo por Fresnel.
     float cort = step(0.55, fract(rv * 5.7));
     vec3 vidrio = mix(vidrioBase, vec3(0.55, 0.5, 0.42), cort * 0.35 * (1.0 - oficina));
-    float ventM = mix(ww * wh * (cl == 4 ? 1.0 : 0.95), vent, lod);
+    float ventLejos = mix(ww * wh * (cl == 4 ? 1.0 : 0.95), (cl == 4 ? mix(0.72, 1.0, wy) * 0.85 : ww * wy), lodZ);
+    float ventM = mix(ventLejos, vent, lod);
     float marcoM = mix(0.08, marco, lod) * lodF + marco * (1.0 - lodF) * 0.4 * lod;
     float persM = mix(cl == 2 ? ww * wh * 0.75 : 0.0, pers, lod);
     vec3 colMarco = cl == 4 ? vec3(0.32, 0.34, 0.36) : mix(muro, vec3(0.93, 0.92, 0.88), 0.55);
@@ -366,11 +370,15 @@ void fachada(int cl, vec3 V, vec3 N) {
       np.z += losa * lodF * 0.6;
     }
     // Noche: ventanas encendidas al azar (semilla fija).
-    float pEnc = oficina > 0.5 ? 0.55 : 0.42;
+    float pEnc = oficina > 0.5 ? 0.3 : 0.38; // fotos nocturnas: torres de oficinas ~30 % encendidas tras la jornada
     float enc = step(fract(rv * 17.3), pEnc);
-    float encM = mix(pEnc, enc, lod);
-    vec3 luz = luzVentana(rv, oficina);
-    emi += luz * ventM * (1.0 - cerrada * 0.85) * encM * uNoche * 1.7;
+    // De lejos, el promedio por tramos de 4 vanos en cada planta (oficinas encendidas o apagadas, que en las fotos nocturnas
+    // de Bogotá, Manhattan o Dubái se leen como bandas horizontales): variación que se resuelve, sin ruido ni torre lisa.
+    float rG = hs(vec2(floor(bi / 4.0) * 1.91 + sem, ft * 2.53 + sem * 0.37));
+    float encLejos = pEnc * smoothstep(0.35, 0.8, rG) * 1.8;
+    float encM = mix(mix(pEnc * 0.4, encLejos, lodZ * 0.5 + 0.5), enc, lod);
+    vec3 luz = mix(vec3(1.0, 0.74, 0.45) * 1.05, luzVentana(rv, oficina), lod);
+    emi += luz * ventM * (1.0 - cerrada * 0.85) * encM * uNoche * (cl == 4 ? 1.1 : 1.7);
   }
   // Luz de las farolas lavando el pie de las fachadas.
   emi += vec3(1.0, 0.68, 0.36) * uNoche * 0.11 * (1.0 - smoothstep(0.0, 7.0, z)) * gAlb;

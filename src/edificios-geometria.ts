@@ -164,7 +164,8 @@ const REGIONES: Record<AspectoEdificios, Region> = {
   },
   arido: {
     muros: ['#E7D3AE', '#DCC49B', '#EFE2C8', '#D6BB8E', '#F2EADB', '#CDB088'],
-    torres: ['#D9D4C8', '#C6C4BC', '#9FB2B6'],
+    // Torres del Golfo (Downtown Dubái, Doha, Riad): vidrio reflectante azul verdoso y plata, no beis (fotos aéreas del Burj Park).
+    torres: ['#7E97A3', '#9DAAAE', '#5F7D89', '#B5BCBE', '#86A0A0'],
     tejados: ['#CDBB98', '#D9C9A8'],
     azoteas: ['#DCCDB0', '#CFBF9F', '#E5D9C2'],
     fachada: CLASE.estuco, fachadaTorre: CLASE.cortina,
@@ -664,7 +665,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     if (torre && R.fachadaTorre === CLASE.cortina) {
       const t = s(15);
       if (ent.aspecto === 'norteamerica') clase = t < 0.55 ? CLASE.cortina : t < 0.85 ? CLASE.piedra : CLASE.hormigon;
-      else clase = t < 0.72 ? CLASE.cortina : CLASE.hormigon;
+      else clase = t < (ent.aspecto === 'arido' ? 0.86 : 0.72) ? CLASE.cortina : CLASE.hormigon;
     }
     if (!torre && ent.aspecto === 'norteamerica' && H > 36 && s(1) < 0.45) clase = CLASE.piedra; // edificios de caliza de preguerra
     if (!torre && ent.aspecto === 'europa' && s(1) < 0.35) clase = CLASE.estuco;
