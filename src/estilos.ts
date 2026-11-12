@@ -649,7 +649,9 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
   const k = sol.calidez;
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
-  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.26, 'raster-saturation': 0.16} as const;
+  // Sin saturación extra (+0,16 hasta el 12-11): la tierra de Urabá salía ácida, saturación mediana 0,34–0,40 frente a
+  // 0,22–0,33 de los planos aéreos de AI Telly (execution/critico_video.py, QUEMADO).
+  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.26} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
@@ -664,14 +666,20 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
     // del lado contrario), con dos luces de relleno suaves a ±90° que conservan la lectura de las crestas. Luces
     // cálidas, más cuanto más bajo está el sol; sombras neutras (el frío de las sombras lo pone el etalonaje de cine,
     // src/overlay.ts etalonajeFoto: en azul aquí teñían el mar somero y lo alejaban de EOX, ΔE 10,2).
+    // Contraste de foto, no de filtro de nitidez (12-11, «quemado»): con la luz a 8° y luces crema al 58 % las crestas de
+    // la serranía de Abibe salían en rayas crema/negro (paso-banda σ 0,078 frente a ≤ 0,062 en AI Telly). La luz del
+    // sombreado baja como mucho a 18° (las sombras largas las da la capa de sombras proyectadas, luz-relieve), las luces
+    // cálidas al 28–36 % (aclaran la ladera al sol sin volverla crema), las sombras al 32–42 % y la exageración a escala
+    // regional 0,55–0,5 (0,65–0,6). Más bajo (0,45–0,4 con la luz-relieve al 40 %) el paso-banda apenas bajaba (0,066 →
+    // 0,064) y el contraste de Urabá caía a 0,39 (prueba-perfil-luz ≥ 0,40): el detalle fino es de la foto, no del sombreado.
     {id: 'relieve-detalle', type: 'hillshade', source: 'dem-detalle', paint: {
       'hillshade-method': 'multidirectional',
       'hillshade-illumination-direction': [sol.azimut, (sol.azimut + 90) % 360, (sol.azimut + 270) % 360].map(Math.round),
-      'hillshade-illumination-altitude': [Math.round(Math.max(8, sol.elevacion)), 40, 40],
-      'hillshade-highlight-color': [`rgba(255,${Math.round(226 - 22 * k)},${Math.round(178 - 40 * k)},${(0.46 + 0.12 * k).toFixed(2)})`,
-        'rgba(255,236,206,0.12)', 'rgba(255,236,206,0.12)'],
-      'hillshade-shadow-color': [`rgba(18,22,${Math.round(32 + 6 * k)},${(0.4 + 0.12 * k).toFixed(2)})`, 'rgba(18,22,34,0.1)', 'rgba(18,22,34,0.1)'],
-      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 5, 0.85, 7, 0.7, 9, 0.65, 12, 0.6] as unknown as ExpressionSpecification,
+      'hillshade-illumination-altitude': [Math.round(Math.max(18, sol.elevacion)), 40, 40],
+      'hillshade-highlight-color': [`rgba(255,${Math.round(230 - 16 * k)},${Math.round(192 - 30 * k)},${(0.28 + 0.08 * k).toFixed(2)})`,
+        'rgba(255,236,206,0.1)', 'rgba(255,236,206,0.1)'],
+      'hillshade-shadow-color': [`rgba(18,22,${Math.round(32 + 6 * k)},${(0.32 + 0.1 * k).toFixed(2)})`, 'rgba(18,22,34,0.1)', 'rgba(18,22,34,0.1)'],
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 5, 0.85, 7, 0.65, 9, 0.55, 12, 0.5] as unknown as ExpressionSpecification,
       'hillshade-illumination-anchor': 'map',
     } as unknown as NonNullable<LayerSpecification['paint']>} as LayerSpecification,
     // El mar va ENCIMA del relieve: el DEM trae el fondo marino y su sombreado teñía el agua de violeta.

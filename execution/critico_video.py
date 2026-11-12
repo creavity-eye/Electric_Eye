@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Crítico de vídeo (regla dura 11): mide la carpeta que deja scripts/qa/critico-video.mjs (fotogramas + fotos.json) como
 lo vería un espectador, no fotograma a fotograma: cortes y duración de planos, cuadros vacíos, saltos de escala del
-sujeto dentro de un plano, penacho desmesurado y choques/saturación de texto. Escribe informe.md y hoja.jpg (hallazgos
+sujeto dentro de un plano, penacho desmesurado, choques/saturación de texto y tierra QUEMADA (color ácido, relieve en
+rayas, luces recortadas; medir_quemado frente a los planos aéreos de AI Telly). Escribe informe.md y hoja.jpg (hallazgos
 en rojo) en la carpeta. Sale con 1 si hay hallazgos altos.
 Umbrales (12-11): referentes AI Telly (docs/referencias/ANALISIS-AI-TELLY.md: plano mediano ~4 s, ≤ 2–3 bloques de
 texto) y transmisiones de SpaceX (el cohete crece en pantalla solo por la cámara, de forma continua)."""
@@ -32,10 +33,74 @@ MAR_TURBIO_RB = 0.55  # R/B del agua por encima: verde pardo turbio. El océano 
                       # (lámina regional sana del Caribe: lum 0,14, R/B 0,45; AI Telly 0,20, R/B 0,44): no es fallo.
 MAR_RECTA = 0.14      # borde recto (±10° de horizontal/vertical) dentro del agua más largo que esto del lado del cuadro
 MAR_SALTO = 0.025     # salto de luminancia mínimo a los dos lados de ese borde (costura de teselas de otro brillo)
+# QUEMADO (queja del usuario 12-11, t27–27,5 del reel Necoclí → ISS: «los colores, está quemado esto, muy quemado… que
+# siempre se vea cálido, armónico»): tierra amarillo-verde ácida, crestas en rayas claras/oscuras duras y el pueblo en
+# crema. Se mide SOLO la tierra (sin agua, cielo ni acero claro; medir_quemado) a 640×360 y se compara con los 11 planos
+# aéreos de paisaje de AI Telly con tierra (docs/referencias/ai-telly f_0011–0013, 0186–0187, 0206–0210, 0469):
+#   saturación mediana de la tierra 0,22–0,40 (mediana 0,27) · croma (máx−mín) mediana de los amarillo-verdes 0,055–0,19
+#   (mediana 0,082) · relieve: desviación del paso-banda de luminancia (σ 0,8 − σ 4 px) 0,023–0,060 (mediana 0,049)
+#   · luces recortadas en tierra (algún canal ≥ 250 y L > 0,85) ≤ 1,3 %.
+# Antes (main b2f1e05e, t8–31) el reel daba 0,34–0,40 · 0,13–0,19 · 0,056–0,075. Ninguna medida sola separa (la loma
+# dorada a contraluz de AI Telly, f_0469, tiene la croma 0,19; la selva, f_0186, la saturación 0,40), así que el índice es
+# la media de las tres razones frente a la mediana de AI Telly: AI Telly 0,83–1,14 y 1,39 en f_0469 (mediana 1,04); el
+# reel de antes 1,36–1,77 (t27: 1,77) y después del arreglo de color (wip/color-calido) 0,94–1,11. Un fotograma por encima
+# de 1,42 es alto; el vídeo entero, mediana por encima de 1,2.
+QUEMADO_REF = {'sat': 0.27, 'croma': 0.082, 'banda': 0.049}
+QUEMADO_INDICE = 1.42    # índice de un fotograma (AI Telly máx 1,39, f_0469)
+QUEMADO_VIDEO = 1.2      # mediana del índice en los fotogramas con tierra (AI Telly 1,05)
+# Relieve en rayas duras aunque el color esté bien. El paso-banda también sube con la densidad de detalle (un plano de
+# 100 km de serranía a 672 px, el del crítico, da 0,065–0,073 leyéndose natural a ojo, 12-11; los planos de AI Telly son
+# de pocos km: ≤ 0,060), así que solo, sin color quemado, es alto a partir de 0,085; por debajo pesa dentro del índice.
+QUEMADO_BANDA = 0.085
+QUEMADO_RECORTE = 0.02   # fracción de la tierra con luces recortadas (AI Telly máx 1,3 %)
+QUEMADO_TIERRA_MIN = 0.15  # con menos tierra en el cuadro (espacio, mar) no se juzga
 
 
 def gris(a):
     return a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def medir_quemado(im, fuera=None):
+    """Medidas de lo «quemado» en la TIERRA de un fotograma (PIL RGB). `fuera`: máscara (H×W) de lo que no se juzga
+    (cajas de texto). Devuelve None si hay poca tierra."""
+    from PIL import ImageFilter
+    W, H = 640, 360
+    a = np.asarray(im.convert('RGB').resize((W, H), Image.BILINEAR), dtype=np.float32) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = a.max(-1), a.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-3)
+    L = gris(a)
+    # Tierra: familia cálida o verde (rojo y verde ≥ azul: fuera el agua y el cielo), sin acero/nubes claras y neutras.
+    tierra = (r >= 0.95 * b) & (g >= 0.9 * b) & (L > 0.04) & ~((sat < 0.1) & (L > 0.45))
+    if fuera is not None:
+        tierra &= ~np.asarray(Image.fromarray(fuera.astype(np.uint8) * 255).resize((W, H), Image.NEAREST), bool)
+    if tierra.mean() < QUEMADO_TIERRA_MIN:
+        return None
+    tono = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
+    amar = tierra & (tono > 35) & (tono < 85) & (sat > 0.05)
+    li = Image.fromarray((np.clip(L, 0, 1) * 255).astype(np.uint8))
+    banda = (np.asarray(li.filter(ImageFilter.GaussianBlur(0.8)), np.float32) - np.asarray(li.filter(ImageFilter.GaussianBlur(4)), np.float32)) / 255
+    m = {'tierra': float(tierra.mean()), 'sat': float(np.median(sat[tierra])),
+         'croma': float(np.median((mx - mn)[amar])) if amar.sum() > 200 else QUEMADO_REF['croma'],
+         'banda': float(banda[tierra].std()),
+         'recorte': float(((mx >= 250 / 255) & (L > 0.85) & tierra).sum() / tierra.sum())}
+    m['indice'] = (m['sat'] / QUEMADO_REF['sat'] + m['croma'] / QUEMADO_REF['croma'] + m['banda'] / QUEMADO_REF['banda']) / 3
+    return m
+
+
+def hallazgos_quemado(m):
+    """Lista de textos de hallazgo (alto) para las medidas de medir_quemado."""
+    if m is None:
+        return []
+    h = []
+    if m['indice'] > QUEMADO_INDICE:
+        h.append(f'tierra sobreprocesada: índice {m["indice"]:.2f} > {QUEMADO_INDICE} (saturación {m["sat"]:.2f}, croma de amarillo-verdes '
+                 f'{m["croma"]:.2f}, relieve {m["banda"]:.3f}; AI Telly 0,27 · 0,082 · 0,049, índice ≤ 1,39)')
+    if m['banda'] > QUEMADO_BANDA:
+        h.append(f'relieve en rayas duras: paso-banda {m["banda"]:.3f} > {QUEMADO_BANDA} (AI Telly ≤ 0,060; detalle denso ≤ 0,075): filtro de nitidez, no foto')
+    if m['recorte'] > QUEMADO_RECORTE:
+        h.append(f'luces recortadas en el {m["recorte"]*100:.1f} % de la tierra (> {QUEMADO_RECORTE*100:.0f} %; AI Telly ≤ 1,3 %): tejados/arena reventados')
+    return h
 
 
 def medir(ruta):
@@ -77,9 +142,15 @@ def medir(ruta):
     borde = 0
     # Y que destaque de su franja (desviación > 0,12): el horizonte brumoso del atardecer (t0–t7) es claro pero
     # uniforme (0,07); la nave que se sale por arriba sobre el golfo (t23) da 0,17.
+    # Y que sea un objeto, no el horizonte: la bruma clara y los campos al sol del fondo de un plano inclinado (t26 del reel
+    # Necoclí, 12-11: manchas crema repartidas por el 36 % del ancho de la franja de arriba) no son algo que se sale; un
+    # cohete o una nave que se sale por arriba ocupa una parte estrecha (< 25 % del lado).
     for franja, lf in ((suj[:bh], l[:bh]), (suj[:, :bw], l[:, :bw]), (suj[:, -bw:], l[:, -bw:])):
         fr = float(franja.mean())
-        if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
+        eje = franja.any(axis=0) if franja.shape[0] < franja.shape[1] else franja.any(axis=1)
+        idx = np.nonzero(eje)[0]
+        ancho = (idx[-1] - idx[0] + 1) / eje.size if idx.size else 0
+        if 0.005 < fr < 0.35 and float(lf.std()) > 0.12 and ancho < 0.25:
             borde += int(franja.sum())
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
             'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj, 'suj_r': suj_r,
@@ -282,8 +353,24 @@ def main(carpeta):
         if dur < PLANO_MIN and i not in (0, len(planos) - 1):
             hallazgos.append(('alta', 'CORTE', cortes[i], f'plano de {dur:.1f} s (< {PLANO_MIN} s): corte seco sin tiempo de lectura'))
     plano_de = lambda t: max(i for i, c in enumerate(cortes[:-1]) if c <= t + 1e-6)
+    indices = []
     for i, (f, m) in enumerate(zip(fotos, med)):
         t = f['t']
+        # QUEMADO: solo la tierra, sin las cajas de texto (las placas oscuras y su tinta no son el paisaje).
+        im_q = Image.open(d / f['archivo']).convert('RGB')
+        fuera = None
+        if f.get('cajas'):
+            Wq, Hq = im_q.size
+            kq = Wq / 1080.0
+            fuera = np.zeros((Hq, Wq), bool)
+            for c in f['cajas']:
+                x0, y0, x1, y1 = [int(round(v * kq)) for v in c['caja']]
+                fuera[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = True
+        q = medir_quemado(im_q, fuera)
+        if q is not None:
+            indices.append(q['indice'])
+        for txt in hallazgos_quemado(q):
+            hallazgos.append(('alta', 'QUEMADO', t, txt))
         if m['sat'] > SAT_FOTO:
             hallazgos.append(('alta', 'COLOR', t, f'saturación media {m["sat"]:.2f} (> {SAT_FOTO}; AI Telly mediana 0,26): color quemado'))
         if m['contraste'] is not None and m['contraste'] < CONTRASTE_SUJETO:
@@ -347,6 +434,9 @@ def main(carpeta):
     sat_video = float(np.median([m['sat'] for m in med]))
     if sat_video > SAT_VIDEO:
         hallazgos.append(('alta', 'COLOR', fotos[0]['t'], f'saturación mediana del vídeo {sat_video:.2f} (> {SAT_VIDEO}, AI Telly p75): todo el vídeo saturado'))
+    if len(indices) >= 3 and float(np.median(indices)) > QUEMADO_VIDEO:
+        hallazgos.append(('alta', 'QUEMADO', fotos[0]['t'], f'índice de quemado mediano del vídeo {float(np.median(indices)):.2f} (> {QUEMADO_VIDEO}; '
+                          f'AI Telly 1,04): toda la tierra del vídeo sobreprocesada'))
     altos = [h for h in hallazgos if h[0] == 'alta']
     # Informe
     lin = [f'# Crítico de vídeo · {Path(meta["proyecto"]).name}', '',
@@ -384,4 +474,9 @@ def main(carpeta):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--medir':  # medidas QUEMADO de imágenes sueltas (referentes y láminas)
+        for ruta in sys.argv[2:]:
+            m = medir_quemado(Image.open(ruta))
+            print(Path(ruta).name, 'poca tierra' if m is None else ' '.join(f'{k}={v:.3f}' for k, v in m.items()), *hallazgos_quemado(m), sep=' | ')
+        sys.exit(0)
     sys.exit(main(sys.argv[1]))

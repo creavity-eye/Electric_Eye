@@ -261,7 +261,14 @@ void main() {
       if (cmx > 0.0) {
         float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
         float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
-        C = vec3(cl) + (C - vec3(cl)) * (1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0));
+        float ck = 1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
+        // Croma de la tierra (cromaTierra de src/overlay.ts).
+        float cs = (cmx - cmn) / cmx;
+        if (cs > 0.16) {
+          float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.78) / 0.12, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0);
+          ck *= 1.0 - cw * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
+        }
+        C = vec3(cl) + (C - vec3(cl)) * ck;
       }
       c = q8(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0);
     }

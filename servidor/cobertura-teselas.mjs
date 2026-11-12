@@ -681,8 +681,12 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
       const f = Math.min(1, wb);
       // Luz del dosel: verde oliva claro y poco saturado (hoja al sol a la luz de la tarde), con tinte por especie;
       // el amarillo limón saturado de antes (185, 228, 100) hacía brillar cada copa como una escama.
-      if (d > 0) { const tq = tonoCopa; out[o] = 255 - (92 - 60 * tq) * f; out[o + 1] = 246 - (52 - 20 * tq) * f; out[o + 2] = 228 - (122 + 30 * tq) * f; out[o + 3] = d * 255; }
-      else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }
+      // Contraste de foto (12-11, «quemado»): a plena alfa el dosel junto a la torre daba un paso-banda de 0,075 (escamas
+      // amarillas y huecos negros); los bosques vistos desde el aire en AI Telly, 0,032–0,043. Las copas al 70 % en los
+      // estilos de foto (el resto del grano y los estilos gráficos, igual).
+      const ka = grafico ? 1 : 1 - 0.3 * f;
+      if (d > 0) { const tq = tonoCopa; out[o] = 255 - (92 - 60 * tq) * f; out[o + 1] = 246 - (52 - 20 * tq) * f; out[o + 2] = 228 - (122 + 30 * tq) * f; out[o + 3] = d * ka * 255; }
+      else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * ka * 255; }
     }
   }
   return out;
