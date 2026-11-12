@@ -38,8 +38,8 @@ for (const idioma of ['es', 'en']) {
     if (t >= r.captura && f < 0.4) mal(`${idioma} t=${t}: torre ${Math.round(f * 100)} % del alto (< 40 %)`);
     // Torre y propulsor JUNTOS (fotograma del PC, captura-despues-2: siguiendo al propulsor de muy cerca la torre quedaba
     // cortada). Siguiendo al propulsor (centro a ~73 m de altura, en los palillos) la torre de 146 m cabe entera si no
-    // pasa del 46 % del alto; con cámara fija, la base de la torre bajo el centro (centro adelantado 80–500 m).
-    if (sigue && t >= r.captura && f > 0.46) mal(`${idioma} t=${t}: siguiendo al propulsor la torre ocupa ${Math.round(f * 100)} % del alto (se corta)`);
+    // pasa del 80 % del alto (con conTorre el centro va a media torre); con cámara fija, la base de la torre bajo el centro (centro adelantado 80–500 m).
+    if (sigue && t >= r.captura && f > 0.8) mal(`${idioma} t=${t}: siguiendo al propulsor la torre ocupa ${Math.round(f * 100)} % del alto (se corta)`);
     const dm = Math.hypot((v.centro[0] - r.e.origen[0]) * 111320 * Math.cos(r.e.origen[1] * Math.PI / 180), (v.centro[1] - r.e.origen[1]) * 111320);
     if (!sigue && !(dm > 80 && dm < 500)) mal(`${idioma} t=${t}: centro a ${Math.round(dm)} m de la torre (esperado 80–500 m)`);
   }

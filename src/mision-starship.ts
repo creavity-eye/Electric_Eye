@@ -45,7 +45,7 @@ export const vehiculosMision = new Map<object, [number, number, number, number]>
  * Estado del último fotograma de la misión (scripts/prueba-critico-starship-reel.mjs): alto en px de la torre y de la pila,
  * y si el propulsor se pinta (crítico del 11-11: torre invisible junto a una pila agrandada; propulsor «a la nada»).
  */
-export const estadoMision: {s?: number; torrePx?: number; pilaPx?: number; torre?: boolean; propulsor?: boolean; propulsorAltM?: number; propulsorDistM?: number; altoCuadro?: number} = {};
+export const estadoMision: {s?: number; torrePx?: number; pilaPx?: number; torre?: boolean; propulsor?: boolean; propulsorAltM?: number; propulsorDistM?: number; altoCuadro?: number; propulsorPx?: number; seguir?: boolean} = {};
 (globalThis as {eeEstadoMision?: unknown}).eeEstadoMision = estadoMision;
 
 export const FASES_MISION: FaseMision[] = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
@@ -1568,7 +1568,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA)), enLlegada ? 0 : 1));
+      // m/px medidos donde ESTÁ el propulsor en este fotograma (12-11: se medía en booster.position, que aún era la del
+      // fotograma anterior; a 2 fps, o tras un corte, el propulsor caía a 2–4 px en 24–25 s aunque debía leerse al 18 %).
+      const mppBahora = pxEn(boosterSuelo(TB, vA).setZ(boosterAltR(TB)));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(mppBahora)), legible(ALTO_SUPER_HEAVY, mppBahora, boosterAltR(Math.min(T, T_CAPTURA)), enLlegada ? 0 : 1));
       // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
       const kBc = enCaptura ? kfp : kB; // bajando, kB ya vuelve a escala real por debajo de 1,5 km
       booster.scale.setScalar(Math.max(kBc, 1e-6));
@@ -1597,7 +1600,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     }
     Object.assign(estadoMision, {s, torre: Boolean(torre?.visible && grupo.visible), torrePx: torre && mppPad > 0 ? (146 * kfp) / mppPad : 0,
       pilaPx: mppN > 0 ? (H_PILA * kN) / mppN : 0, propulsor: booster.visible, propulsorAltM: Math.max(0, boosterAltR(Math.min(T, T_CAPTURA))), propulsorDistM: separado ? boosterDR(T) * 1000 : 0,
-      altoCuadro: RESOLUCION.value.y});
+      altoCuadro: RESOLUCION.value.y,
+      // Alto en píxeles del propulsor (escala × 72 m / m por px donde está) y el seguimiento activo: lo mide la sonda de
+      // escala (12-11: en el vídeo el propulsor salía diminuto en 24–25 s y la prueba node decía 18 %).
+      propulsorPx: pxEn(booster.position) > 0 ? (ALTO_SUPER_HEAVY * booster.scale.x) / pxEn(booster.position) : 0, seguir: PANTALLA.seguir});
 
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
@@ -2178,7 +2184,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         lineas.linea(ruta, 8, 3.4, AMBAR, 0.9);
       }
       // Plomada de la nave al suelo: la altura se lee.
-      if (nave.visible && T > 3 && altN > 800) lineas.linea([nave.position.clone(), naveSuelo(T, new THREE.Vector3())], 9, 2.6, BLANCO, 0.75);
+      // Hasta ~15 km: más arriba (separación, 70 km) era una raya blanca que cruzaba el cuadro y acababa en un punto blanco
+      // suelto en el suelo (crítica del 12-11, t = 20 s), sin nada que leer.
+      if (nave.visible && T > 3 && altN > 800 && altN < 15000) lineas.linea([nave.position.clone(), naveSuelo(T, new THREE.Vector3())], 9, 2.6, BLANCO, 0.75 * (1 - suave(9000, 15000, altN)));
       // Lo que falta del vuelo, al final (si se acaban los puntos, que sea lo menos importante).
       lineas.linea(falta, 13, 3.2, CREMA, 0.8);
       // Hitos: anillo en el suelo y rótulo, de los más recientes a los más viejos, sin solaparse.
