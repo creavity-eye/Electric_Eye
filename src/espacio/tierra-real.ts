@@ -75,6 +75,8 @@ const FRAG = /* glsl */ `
   // Segunda tesela, más fina (nivel 7, ~0,5 km por texel, el máximo de Blue Marble NG en GIBS) bajo la nave: el suelo
   // cercano a 1080p (0,15–0,3 km por píxel a 400 km) salía blando con la de ~1 km.
   uniform sampler2D detMapa2; uniform sampler2D detAux2; uniform vec4 detRect2; uniform float hayDet2;
+  // Foto real VIIRS True Color del día (color con nubes de verdad) y su bandera (detAux.g: 1 = hay pasada).
+  uniform sampler2D detReal; uniform sampler2D detReal2;
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   // Oleaje de Cox y Munk con viento de 6 m/s; 1 km en u y v de la esfera; altura de cúmulo para el relieve de la nube.
   #define SIGMA2_OLEAJE ${SIGMA2_OLEAJE.toFixed(4)}
@@ -119,6 +121,18 @@ const FRAG = /* glsl */ `
     if (wDet > 0.0) base = mix(base, texture2D(detMapa, enDetalle(vUv)).rgb, wDet);
     float wDet2 = pesoDetalle2(enDetalle2(vUv));
     if (wDet2 > 0.0) base = mix(base, texture2D(detMapa2, enDetalle2(vUv)).rgb, wDet2);
+    // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
+    float foto = 0.0;
+    if (wDet > 0.0) {
+      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet;
+      base = mix(base, texture2D(detReal, enDetalle(vUv)).rgb, f1);
+      foto = f1;
+    }
+    if (wDet2 > 0.0) {
+      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2;
+      base = mix(base, texture2D(detReal2, enDetalle2(vUv)).rgb, f2);
+      foto = max(foto, f2);
+    }
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
     // Mar abierto: Blue Marble NG lo da casi negro y azul saturado (sRGB ~ 2, 5, 20); la reflectancia medida del océano
     // abierto es ~0,6 % en rojo, 1,2 % en verde y 2 % en azul (luz que sale del agua), que junto al cielo reflejado da el
@@ -148,7 +162,8 @@ const FRAG = /* glsl */ `
     // en sombra, su sombra en el mar, nubes finas que dejan ver el agua, mar con el cielo reflejado hacia el limbo y el
     // brillo ancho del Sol (sunglint) donde el mar hace de espejo. Medida: scripts/prueba-espacio-real.mjs (D).
     // Sombra de la nube en el suelo: casi toda la luz directa (cúmulo espeso ~85 %), no la mitad.
-    float sombraNube = 0.85 * smoothstep(0.05, 0.6, nubeSol);
+    // Con foto real la sombra de la nube ya está en la imagen: no se añade otra.
+    float sombraNube = 0.85 * smoothstep(0.05, 0.6, nubeSol) * (1.0 - foto);
     vec3 suelo = base * (solIrr * (1.0 - sombraNube) + cieloIrr) * RECIPROCAL_PI;
     // Mar como superficie de Fresnel (índice 1,33): refleja el cielo, poco mirando abajo (2 %) y mucho a ras (limbo).
     float nv = max(dot(n, V), 0.02);
@@ -175,7 +190,7 @@ const FRAG = /* glsl */ `
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
     float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 : 0.0;
-    float alfaN = smoothstep(0.02, 0.75, nubesSuaves);
+    float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
     // Noche: luces de ciudad (Black Marble), cálidas, bajo las nubes; se apagan con el crepúsculo.
@@ -230,7 +245,8 @@ export const crearTierraReal = (radioKm: number) => {
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
       hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
-      detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0}}});
+      detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
+      detReal: {value: null}, detReal2: {value: null}}});
   mat.uniforms.kAtm.value = SUELO_KM / radioKm;
   // Exposición de cámara en órbita (suelo de día sin quemar: azul del mar y nubes blancas, como las fotos de la ISS).
   mat.uniforms.exposicion.value = 3.2;
@@ -257,10 +273,12 @@ export const crearTierraReal = (radioKm: number) => {
     mat.uniforms.hayDet.value = d ? 1 : 0;
     mat.uniforms.detMapa.value = d?.color ?? null;
     mat.uniforms.detAux.value = d?.aux ?? null;
+    mat.uniforms.detReal.value = d?.real ?? null;
     if (d) mat.uniforms.detRect.value.copy(d.rect);
     mat.uniforms.hayDet2.value = fino ? 1 : 0;
     mat.uniforms.detMapa2.value = fino?.color ?? null;
     mat.uniforms.detAux2.value = fino?.aux ?? null;
+    mat.uniforms.detReal2.value = fino?.real ?? null;
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   return {tierra, actualizar, fijarDetalle, conTexturas: Boolean(t)};
@@ -274,7 +292,7 @@ export const crearTierraReal = (radioKm: number) => {
 // (20-10-2026, Suomi NPP; los huecos entre pasadas, con NOAA-20). La nube se saca con la fórmula de
 // scripts/espacio/texturas-tierra.py (blanca, poco saturada y más clara que el suelo). Dominio público (NASA, uso libre
 // con crédito: «NASA GIBS / Blue Marble NG; VIIRS (NASA/NOAA)»). Sin red, la vista sigue con la global (aviso en consola).
-export type DetalleTierra = {color: THREE.Texture; aux: THREE.Texture; rect: THREE.Vector4; lon: [number, number]; lat: [number, number]};
+export type DetalleTierra = {color: THREE.Texture; aux: THREE.Texture; real: THREE.Texture; rect: THREE.Vector4; lon: [number, number]; lat: [number, number]};
 export const GIBS_WMTS = 'https://gibs.earthdata.nasa.gov/wmts/epsg4326/best';
 export const FECHA_NUBES = '2026-10-20';
 export const NIVEL_DETALLE = 6;
@@ -351,6 +369,15 @@ export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fin
     const cA = cvA.getContext('2d')!;
     const out = cA.createImageData(W, H);
     const o = out.data;
+    // Foto real del día (12-11, «la Tierra desde el espacio sigue burda»): la VIIRS True Color ya trae las nubes con su
+    // forma, su relieve y su sombra, el mar con su color y la tierra natural, como las fotos de la ISS. Donde hay
+    // pasada del satélite manda la foto; en los huecos entre pasadas, Blue Marble con la nube extraída (lo de antes).
+    const cvR = document.createElement('canvas');
+    cvR.width = W;
+    cvR.height = H;
+    const cR = cvR.getContext('2d')!;
+    const real = cR.createImageData(W, H);
+    const rr = real.data;
     for (let i = 0; i < o.length; i += 4) {
       // Nube del día (scripts/espacio/texturas-tierra.py): brillo mínimo de canal, poco saturado, sobre el suelo.
       const huecoA = Math.max(a[i], a[i + 1], a[i + 2]) < 5;
@@ -362,11 +389,29 @@ export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fin
       const s = Math.min(suelo[i], suelo[i + 1], suelo[i + 2]) / 255;
       const nube = Math.pow(Math.min(1, Math.max(0, (m - Math.max(s, 0.3) - 0.04) / 0.45)), 0.9);
       o[i] = hueco ? 0 : Math.round(nube * 255);
-      o[i + 1] = 0;
+      o[i + 1] = hueco ? 0 : 255;
+      rr[i] = px[i];
+      rr[i + 1] = px[i + 1];
+      rr[i + 2] = px[i + 2];
+      rr[i + 3] = 255;
       o[i + 2] = 0;
       o[i + 3] = hueco ? 0 : 255;
     }
     cA.putImageData(out, 0, 0);
+    cR.putImageData(real, 0, 0);
+    // La bandera de foto (canal G) se funde ~8 texels en el borde de cada hueco: sin costura entre foto y Blue Marble.
+    const cvF = document.createElement('canvas');
+    cvF.width = W;
+    cvF.height = H;
+    const cF = cvF.getContext('2d')!;
+    cF.filter = 'blur(4px)';
+    cF.drawImage(cvA, 0, 0);
+    const borrosa = cF.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < o.length; i += 4) o[i + 1] = Math.min(o[i + 1], borrosa[i + 1]);
+    cA.putImageData(out, 0, 0);
+    const realTex = new THREE.CanvasTexture(cvR);
+    realTex.colorSpace = THREE.SRGBColorSpace;
+    realTex.anisotropy = 16;
     const color = new THREE.CanvasTexture(bm.cv);
     color.colorSpace = THREE.SRGBColorSpace;
     color.anisotropy = 8;
@@ -376,7 +421,7 @@ export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fin
     aux.premultiplyAlpha = false;
     aux.anisotropy = 8;
     const rect = new THREE.Vector4((t.lon[0] + 180) / 360, (t.lat[0] + 90) / 180, (t.lon[1] + 180) / 360, (t.lat[1] + 90) / 180);
-    return {color, aux, rect, lon: t.lon, lat: t.lat};
+    return {color, aux, real: realTex, rect, lon: t.lon, lat: t.lat};
   })().catch((e) => {
     console.warn('[órbita] tesela de detalle:', e);
     return null;
