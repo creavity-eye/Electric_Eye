@@ -25,7 +25,8 @@ export const distanciaFila = (yFrac: number, zoom: number, inclinacion: number, 
   return (H * Math.tan(ang)) / 1000;
 };
 
-export type PerfilBruma = {visibilidadKm: number; techo: number; /** Zoom desde el que entra (a escala de continente, menos). */ zoomDesde: number; frio: [number, number, number]; calido: [number, number, number]};
+export type PerfilBruma = {visibilidadKm: number; techo: number; /** Zoom desde el que entra (a escala de continente, menos). */ zoomDesde: number; frio: [number, number, number]; calido: [number, number, number];
+  /** Inclinación (°) desde la que entra y grados hasta tenerla entera (por defecto 50 y 12). */ inclinacionDesde?: [number, number]};
 const NOCHE = new Set(['noche', 'luces', 'noche-dramatica']);
 const FOTO = new Set(['hiperreal', 'satelite', 'tierra']);
 export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEstilo>): PerfilBruma => {
@@ -34,7 +35,10 @@ export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEsti
   // pero no apaga la nieve ni las luces (con mezcla normal la nieve de los Alpes pasaba a gris y el contraste del satélite
   // caía de 0,87 a 0,72). V 4,5 km, techo 0,72 y tinte claro → contraste local a 5 km = 59 % del primer plano (regla 8
   // cumplida de nuevo; antes 0,83). Solo en el 45 % superior y desde la distancia del primer plano.
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [196, 214, 236], calido: [250, 228, 200]};
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [196, 214, 236], calido: [244, 230, 210], inclinacionDesde: [30, 15]};
+  // Tinte cálido más blanco (12-11; R/B 1,16, el mínimo de prueba-relieve-luz): con [250, 228, 200] y la película de hora dorada encima, la bruma alta de Urabá salía
+  // como una franja de humo naranja y el mar del fondo, pardo; el aire lejano de los referentes (AI Telly f_0178, f_0013)
+  // es blanco azulado incluso a contraluz.
   // Gráficos: velo de atlas muy tenue al fondo (profundidad sin volverse foto).
   return {visibilidadKm: 12, techo: 0.22, zoomDesde: 7, frio: [200, 210, 222], calido: [238, 224, 204]};
 };
@@ -59,9 +63,14 @@ export type VistaBruma = {zoom: number; inclinacion: number; lat?: number; rumbo
 /** Degradado de la perspectiva aérea (color y 17 paradas de alfa en 0–1 del alto), o null si no hay bruma. */
 export const degradadoPerspectiva = (h: number, v: VistaBruma | undefined, estilo: EstiloId | undefined, o: Partial<OpcionesEstilo>,
   sol: SolMapa | null): {color: [number, number, number]; paradas: [number, number][]} | null => {
-  if (!v || v.inclinacion < 50 || o.perspectivaAerea === false) return null;
+  if (!v || o.perspectivaAerea === false) return null;
   const perfil = perfilBruma(estilo, o);
-  const entra = Math.min(1, (v.inclinacion - 50) / 12) * Math.min(1, Math.max(0, (v.zoom - perfil.zoomDesde) / 2));
+  // Desde qué inclinación entra: en los gráficos, 50° (la bruma bajaba su contraste); en los de foto, desde 30° y entera
+  // a 45° (12-11, brecha medida con AI Telly: en sus planos aéreos el tercio de arriba sale 0,15–0,44 más claro que el de
+  // abajo y el reel de Necoclí, a 50–58° y z8–13 con cientos de km de horizonte, daba −0,04: sin aire ninguno).
+  const [inc0, incR] = perfil.inclinacionDesde ?? [50, 12];
+  if (v.inclinacion < inc0) return null;
+  const entra = Math.min(1, (v.inclinacion - inc0) / incR) * Math.min(1, Math.max(0, (v.zoom - perfil.zoomDesde) / 2));
   if (entra <= 0) return null;
   const color = tinteBruma(perfil, sol, v.rumbo ?? 0);
   const paradas: [number, number][] = [];
