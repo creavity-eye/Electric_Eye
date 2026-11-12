@@ -188,6 +188,11 @@ for (const {quién, p, motor} of ENTRADAS) {
     mal('el factor de lectura del propulsor se mide en su posición del fotograma anterior (sale diminuto a 2 fps o tras un corte)');
   }
   if (!/propulsorPx:/.test(mision)) mal('estadoMision sin propulsorPx: la sonda de navegador no puede medir el propulsor');
+  // 5) El anillo de humo de la separación se mide donde está (12-11: con el mínimo en píxeles de la nave, a km de allí,
+  //    las 110 bocanadas eran un disco blanco plano al final de la estela en t = 19,5–20 s).
+  if (!/const mppAnillo = Math\.max\(pxEn\(pAnillo\), 0\)/.test(mision) || /\(9 \+ 4 \* azar\(i, 75\)\) \* Math\.max\(mppN, 0\)/.test(mision)) {
+    mal('el anillo de humo de la separación usa el mínimo en píxeles de la nave (disco blanco suelto lejos de ella)');
+  }
 }
 console.log(fallos ? `prueba-escala-cohete: ${fallos} fallos` : 'prueba-escala-cohete: OK');
 process.exit(fallos ? 1 : 0);
