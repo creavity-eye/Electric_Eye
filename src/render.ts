@@ -46,8 +46,9 @@ const enviarPieza = async (q: Record<string, string>, cuerpo: Blob) => {
   const r = await fetch(`/__ee-pieza?${new URLSearchParams(q)}`, {method: 'POST', body: cuerpo});
   if (!r.ok) throw new Error(`El servidor no recibió ${q.tipo} de la pieza ${q.k}`);
 };
-(window as unknown as {eeAbrirPiezas?: unknown}).eeAbrirPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null) => {
-  sesionPiezas = await abrirSesionPiezas(p, anchoCss, vista);
+(window as unknown as {eeAbrirPiezas?: unknown}).eeAbrirPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null,
+  codificador: 'auto' | 'software' = 'auto') => {
+  sesionPiezas = await abrirSesionPiezas(p, anchoCss, vista, codificador);
   return {tarjeta: sesionPiezas.tarjeta, codificador: sesionPiezas.codificador};
 };
 (window as unknown as {eePieza?: unknown}).eePieza = async (k: number, desde: number, hasta: number) => {

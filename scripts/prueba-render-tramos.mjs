@@ -228,7 +228,7 @@ if (!SIN_REAL) {
       }, 'piezas')));
       const t0 = Date.now();
       const res = await Promise.all(piezas.map(async (pz, w) => {
-        await pags[w].evaluate(([q]) => window.eeAbrirPiezas(q, 960, null), [p]);
+        await pags[w].evaluate(([q]) => window.eeAbrirPiezas(q, 960, null, 'software'), [p]);
         return pags[w].evaluate(([k, d, h]) => window.eePieza(k, d, h), [pz.k, pz.desde, pz.hasta]);
       }));
       console.log(`       ${((Date.now() - t0) / 1000).toFixed(0)} s · calentados ${res.map((r) => r.calentados).join(' + ')}`);

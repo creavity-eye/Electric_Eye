@@ -874,7 +874,14 @@ const nuevasHojas = (p: Proyecto) => {
 type Calidad = ReturnType<typeof combinarCalidad>;
 
 /** Códec y formato del vídeo: H.264 en MP4 si se puede (con el codificador de la tarjeta si lo hay), si no VP9 en WebM. */
-const elegirCodificador = async (p: Proyecto) => {
+/**
+ * `preferencia` (render en paralelo por piezas): 'software' hace que TODAS las páginas codifiquen igual (el codificador
+ * de la CPU): con varias a la vez, el de la tarjeta puede quedarse sin sesiones (las GeForce admiten pocas a la vez) y
+ * una pieza saldría con otro codificador y otra configuración, y las piezas no se podrían unir sin recodificar. Codificar
+ * es ~1 % del fotograma (perfil: 1–10 ms frente a segundos), así que no cuesta tiempo. Con el bitrate maestro, la calidad
+ * no se resiente.
+ */
+const elegirCodificador = async (p: Proyecto, preferencia: 'auto' | 'software' = 'auto') => {
   const {CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat, BufferTarget} = await import('mediabunny');
   let webm = false;
   let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
@@ -886,8 +893,12 @@ const elegirCodificador = async (p: Proyecto) => {
   const plan = planExportacion(p);
   for (const a of plan.avisos) console.warn('[exportar]', a);
   // Codificador de vídeo de la tarjeta gráfica (NVENC, Quick Sync, AMF…) si el navegador lo ofrece.
-  let aceleracion: 'prefer-hardware' | 'no-preference' = 'no-preference';
-  if (codec === 'avc' && typeof VideoEncoder !== 'undefined') {
+  let aceleracion: 'prefer-hardware' | 'prefer-software' | 'no-preference' = 'no-preference';
+  if (preferencia === 'software' && typeof VideoEncoder !== 'undefined') {
+    const prueba = await VideoEncoder.isConfigSupported({codec: codec === 'avc' ? plan.avc : codec === 'vp9' ? 'vp09.00.40.08' : codec,
+      width: p.ancho, height: p.alto, framerate: p.fps, hardwareAcceleration: 'prefer-software'}).catch(() => null);
+    if (prueba?.supported) aceleracion = 'prefer-software';
+  } else if (codec === 'avc' && typeof VideoEncoder !== 'undefined') {
     // Nivel según tamaño y fps: el 5.1 (avc1.640033) no llega a 4K/60 (hace falta el 5.2).
     const prueba = await VideoEncoder.isConfigSupported({codec: plan.avc, width: p.ancho, height: p.alto, framerate: p.fps,
       hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
@@ -907,7 +918,7 @@ const elegirCodificador = async (p: Proyecto) => {
         return new Blob([(output.target as BufferTarget).buffer!], {type: formato.mimeType});
       }};
   };
-  return {codec: c, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático', abrir};
+  return {codec: c, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : aceleracion === 'prefer-software' ? 'software' : 'automático', abrir};
 };
 
 /**
@@ -1088,7 +1099,7 @@ export type ResultadoPieza = {blob: Blob; extension: string; codec: string; codi
  * esquina de la leyenda, fotogramas anteriores del hervor) sea el de la página única. Desde el fotograma 0, como
  * exportarVideo: un fotograma 0 de calentamiento.
  */
-export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null = null) => {
+export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null = null, codificador: 'auto' | 'software' = 'auto') => {
   const r = new Renderizador(p, anchoCss, vista);
   r.videoFinal = true;
   try {
@@ -1097,7 +1108,7 @@ export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vi
     r.destruir();
     throw e;
   }
-  const cod = await elegirCodificador(p);
+  const cod = await elegirCodificador(p, codificador);
   const tarjeta = r.tarjeta();
   console.log(`[exportar] pieza · tarjeta: ${tarjeta} · codificador: ${cod.codificador}`);
   const cc = controlCalidad(p, r.cortes);

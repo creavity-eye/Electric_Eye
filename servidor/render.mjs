@@ -576,8 +576,16 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   alLatido();
   await pag.goto(urlRender(t), {waitUntil: 'load', timeout: 90000});
   alLatido();
-  await pag.waitForFunction(() => typeof window.eeAbrirPiezas === 'function', null, {timeout: 60000});
-  const info = await pag.evaluate(([p, ancho, vista]) => window.eeAbrirPiezas(p, ancho, vista), [t.proyecto, t.anchoCss, t.vista]);
+  await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
+  // Un dist/ compilado antes del render por piezas no las sabe hacer: se avisa para usar el motor de una página.
+  if (!(await pag.evaluate(() => typeof window.eeAbrirPiezas === 'function'))) {
+    await cerrarNavegador(lanzado ?? abierto);
+    throw Object.assign(new Error('La página del render no sabe hacer piezas (dist/ sin recompilar)'), {sinPiezas: true});
+  }
+  // Varias páginas: todas con el codificador de la CPU (mismo códec y configuración en todas las piezas, sin agotar las
+  // sesiones del de la tarjeta); una sola, como antes. EE_RENDER_CODIFICADOR=auto|software lo fija.
+  const cod = process.env.EE_RENDER_CODIFICADOR ?? ((t.tramos?.n ?? 1) > 1 ? 'software' : 'auto');
+  const info = await pag.evaluate(([p, ancho, vista, c]) => window.eeAbrirPiezas(p, ancho, vista, c), [t.proyecto, t.anchoCss, t.vista, cod]);
   alLatido();
   return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, codificador: info.codificador,
     pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => window.eePieza(k1, d, h), [k, desde, hasta]),
@@ -736,7 +744,7 @@ const motorTramos = async (t, ctl, nPedido) => {
           progreso.terminar(pz.k, pz.hasta - pz.desde);
           avisar();
         } catch (e) {
-          if (ctl.abortado || t.cancelado) throw e;
+          if (ctl.abortado || t.cancelado || e?.sinPiezas) throw e;
           const motivo = String((tw.fallo ?? e)?.message ?? e).split('\n')[0];
           pz.intentos++;
           progreso.fallar(pz.k);
@@ -770,10 +778,11 @@ const motorTramos = async (t, ctl, nPedido) => {
   try {
     // La primera página se abre sola: con ella se sabe si hay tarjeta gráfica (sin ella, menos páginas a la vez).
     const promesas = colas.map((c, w) => (w === 0 ? trabajador(0, c) : null));
-    promesas[0].catch(() => undefined);
+    let primeraFin = false;
+    promesas[0].catch(() => undefined).finally(() => (primeraFin = true));
     if (colas.length > 1) {
       const t0 = Date.now();
-      while (!t.tarjeta && Date.now() - t0 < 180000 && trabajadores[0] && !ctl.abortado) await esperarMs(200);
+      while (!t.tarjeta && !primeraFin && Date.now() - t0 < 180000 && !ctl.abortado) await esperarMs(200);
       ctl.comprobar();
       if (t.gpu === false && nPedido == null && !process.env.EE_RENDER_TRAMOS) {
         // Sin tarjeta, SwiftShader ya usa todos los núcleos: una sola página (las colas de las demás pasan a la primera).
@@ -849,7 +858,14 @@ const motor = (t, ctl) => {
   const forzado = process.env.EE_RENDER_TRAMOS;
   if (forzado === '0') return SIMULADO ? motorSimulado(t, ctl) : motorNavegador(t, ctl);
   if (SIMULADO) return forzado ? motorTramos(t, ctl, Number(forzado)) : motorSimulado(t, ctl);
-  return motorTramos(t, ctl, forzado ? Number(forzado) : null);
+  return motorTramos(t, ctl, forzado ? Number(forzado) : null).catch(async (e) => {
+    if (!e?.sinPiezas || ctl.abortado) throw e;
+    // dist/ antiguo: el vídeo de un tirón en una página, como antes (sin perder el render).
+    console.log('  [render] La página no sabe hacer piezas (dist/ antiguo): renderizo de un tirón en una página.');
+    limpiarTramos(t);
+    delete t.tramos;
+    return motorNavegador(t, ctl);
+  });
 };
 
 const ejecutar = async (t) => {
