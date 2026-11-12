@@ -96,11 +96,12 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     if (fase !== 'insercion') {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
       if (!dentro(o, 0.95)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo fuera de cuadro (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`);
-      // Cerca (< 3 km), el cuerpo del objetivo entero a la vista (≥ 75 % de su caja): en 9:16 la ISS salía cortada por el borde.
+      // Cerca (< 3 km), el cuerpo del objetivo entero a la vista (≥ 95 % de su caja; un recorte por el borde es un defecto visible): en
+      // 9:16 la ISS salía cortada por el borde derecho al pasar de la persecución a la pareja (t ≈ 56 s).
       if (d < 3000 && fase !== 'acoplado') {
         const caja = esquinas(-ISS.largo, 0, -ISS.alto / 2, ISS.alto / 2, -ISS.ancho / 2, ISS.ancho / 2).map(ndc);
         const fr = caja.filter((q) => dentro(q)).length / caja.length;
-        if (fr < 0.75) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
+        if (fr < 0.95) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
         // Y en 9:16 su CUERPO (caja proyectada) fuera de las cajas de texto, con 20 px de aire (12-11, t = 55,5 s: la ISS
         // cruzaba «PASO 7 · ACOPLAMIENTO»). En 16:9 la caja simulada del título cae más abajo que la real (allí el bloque
         // de datos es más estrecho que 760 px y no lo empuja): se revisa en la lámina.

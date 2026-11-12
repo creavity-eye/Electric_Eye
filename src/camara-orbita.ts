@@ -29,7 +29,7 @@ export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 export const PER_HORIZONTAL = {vfov: 72, baja: 12, lado: 40, atras: 45, alto: 60, costado: 25};
 /** Plano de inserción (nave sola): detrás, encima y al lado (m) y vista bajada (°). */
 export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12, lejosVertical: 1.15, vfovVertical: 104, bajaVertical: -12};
-export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, costado: 6, latDesde: 0.51, lado: 70};
+export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, costado: 6, latDesde: 0.52, lado: 70, curvaCampo: 2.2};
 
 /**
  * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
@@ -115,9 +115,12 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kDist);
   const mira = pivote.clone().add(a.mira.clone().sub(pa).lerp(b.mira.clone().sub(pb), kPiv));
   const vfovIns = vertical ? INSERCION.vfovVertical : INSERCION.vfov;
+  // 9:16, persecución → pareja: el campo se cierra (104° → 62°) más tarde que el giro (curva k^curvaCampo); cerrándolo a la
+  // par la ISS, aún a la derecha, salía recortada por el borde (12-11, t ≈ 56 s).
+  const kCampo = vertical && kPer >= 1 ? k ** PER_VERTICAL.curvaCampo : k;
   const vfovA = kPer < 1 ? vfovIns : vfovPer;
   const vfovB = kPer < 1 ? vfovPer : vfov;
-  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * k, centroNave};
+  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * kCampo, centroNave};
 };
 
 /** Cámara de three con ese plano (la misma orientación que usa la vista: lookAt y luego baja la vista). */
