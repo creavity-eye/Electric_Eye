@@ -45,9 +45,24 @@ const sv = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
 const factorAntes = (alto, cuadroM, altM, k) => Math.max(k, ((0.18 * cuadroM) / alto) * sv(1500, 4000, altM) + k * (1 - sv(1500, 4000, altM)));
 const LIM_MEDIO = Math.log(Math.SQRT2), LIM_FOTO = Math.log(1.06);
 
-for (const ruta of PROYECTOS) {
-  const p = JSON.parse(readFileSync(ruta, 'utf8'));
-  const quién = ruta.split('/').pop();
+// Plan como el que escribe el chat (render del PC del usuario, 12-11: otra escaleta, EN): despegue y nave, sin regreso.
+// El MOTOR (servidor/regreso-propulsor.mjs, también en el render y el editor) añade los planos del regreso: aquí se
+// exige a esos planos lo mismo (parte 3 y escala dentro de los planos del propulsor), no al plan del chat.
+const planChat = (origen) => ({id: 'chat-necocli-en', duracion: 66, ancho: 1920, alto: 1080, opciones: {idioma: 'en'}, camara: [
+  {id: 'a', t: 0, centro: origen, zoom: 12.3, rumbo: -20, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false},
+  {id: 'b', t: 7, centro: origen, zoom: 12.4, rumbo: -10, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false},
+  {id: 'e', t: 7.01, centro: origen, zoom: 11.9, rumbo: 40, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false, corte: true},
+  {id: 'f', t: 36, centro: origen, zoom: 11.9, rumbo: 80, inclinacion: 45, seguir: 'starship', curva: 'lineal', vuelo: false}],
+  elementos: [{id: 'lz', tipo: 'ataque', modo: 'lanzamiento', origen, destino: [origen[0] + 0.6, origen[1] + 1.2], desde: 0.5, regreso: 'torre',
+    sitio: {rumbo: 25}, orbita: {objetivo: 'iss', duracion: 30}}]});
+const ENTRADAS = PROYECTOS.map((ruta) => ({quién: ruta.split('/').pop(), p: JSON.parse(readFileSync(ruta, 'utf8')), motor: false}));
+if (!rutas.length) {
+  const p = planChat([-76.787, 8.445]);
+  p.camara = regresoPropulsorVisible(p, {nuevoId: (() => { let i = 0; return () => `m${i++}`; })(), en: true}).camara;
+  ENTRADAS.push({quién: 'plan del chat + motor', p, motor: true});
+}
+
+for (const {quién, p, motor} of ENTRADAS) {
   const [r] = regresosDe(p);
   if (!r) { mal(`${quién}: no hay lanzamiento de Starship con regreso`); continue; }
   const lz = r.e;
@@ -80,6 +95,7 @@ for (const ruta of PROYECTOS) {
   const paso = FPS / 2;
   for (let i = 1; i < muestras.length; i++) {
     const a = muestras[i - 1], b = muestras[i];
+    if (motor && (a.seguir !== 'propulsor' || b.seguir !== 'propulsor')) continue;
     if (a.idx === b.idx && a.f && b.f) {
       const d = Math.abs(Math.log(b.f / a.f));
       if (d > peor.foto) { peor.foto = d; peor.tf = b.t; }
@@ -96,10 +112,10 @@ for (const ruta of PROYECTOS) {
   }
   if (peor.medio > LIM_MEDIO) mal(`${quién}: el vehículo seguido cambia ×${Math.exp(peor.medio).toFixed(2)} de tamaño en 0,5 s (t ≈ ${peor.tm.toFixed(2)} s; límite ×1,41)`);
   if (peor.foto > LIM_FOTO) mal(`${quién}: salto de tamaño de ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} % en un fotograma (t ≈ ${peor.tf.toFixed(2)} s; límite 6 %)`);
-  if (!(peor.medioAntes > LIM_MEDIO)) mal(`${quién}: la ventana antigua del factor (1,5–4 km) ya no da el salto con esta cámara (×${Math.exp(peor.medioAntes).toFixed(2)}): la prueba no distinguiría el arreglo`);
+  if (!motor && !(peor.medioAntes > LIM_MEDIO)) mal(`${quién}: la ventana antigua del factor (1,5–4 km) ya no da el salto con esta cámara (×${Math.exp(peor.medioAntes).toFixed(2)}): la prueba no distinguiría el arreglo`);
   // 2) Cortes del tramo de lanzamiento.
   const kfs = [...p.camara].sort((a, b) => a.t - b.t);
-  const enTramo = [0, ...cortes].filter((c) => c < HASTA);
+  const enTramo = motor ? [] : [0, ...cortes].filter((c) => c < HASTA);
   for (let i = 0; i < enTramo.length; i++) {
     const fin = enTramo[i + 1] ?? cortes.find((c) => c > enTramo[i]) ?? p.duracion;
     if (Math.min(fin, HASTA) - enTramo[i] < 2.5 && fin < HASTA) mal(`${quién}: plano de ${(fin - enTramo[i]).toFixed(2)} s en ${enTramo[i]} s (mínimo 2,5 s)`);
@@ -112,14 +128,15 @@ for (const ruta of PROYECTOS) {
   // 3) Regreso del Super Heavy en cuadro.
   const tramo = muestras.filter((m) => m.t >= r.sep && m.t <= r.captura + 2);
   const conProp = tramo.filter((m) => m.seguir === 'propulsor');
-  if (conProp.length < 0.85 * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
+  // Con el plan del chat el motor solo añade el encendido de vuelta (3,6 s) y la llegada (≥ 6,5 s); entre medias la nave.
+  if (conProp.length < (motor ? 0.55 : 0.85) * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
   const chico = conProp.filter((m) => m.f < 0.06);
   if (chico.length) mal(`${quién}: el Super Heavy baja del 6 % del cuadro en ${chico.length} fotogramas (p. ej. ${chico[0].t.toFixed(2)} s: ${(100 * chico[0].f).toFixed(1)} %)`);
   if (cortes.some((c) => c > r.captura - 3.5 && c <= r.captura + 2)) mal(`${quién}: hay un corte entre el encendido de aterrizaje y la captura (${cortes.filter((c) => c > r.captura - 3.5 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
   const cap = muestras.find((m) => m.t >= r.captura);
   if (!cap || cap.v.zoom < ZOOM_CAPTURA || ALTO_TORRE / cap.cuadroM < 0.25) mal(`${quién}: en la captura (${r.captura} s) la torre no se ve de cerca (zoom ${cap?.v.zoom.toFixed(1)}, torre ${(100 * ALTO_TORRE / cap?.cuadroM).toFixed(0)} % del alto)`);
   const {notas} = regresoPropulsorVisible(p);
-  if (notas.length) mal(`${quién}: el plan necesita planos añadidos para ver el regreso: ${notas.join(' | ')}`);
+  if (!motor && notas.length) mal(`${quién}: el plan necesita planos añadidos para ver el regreso: ${notas.join(' | ')}`);
   console.log(`${quién}: escala ×${Math.exp(peor.medio).toFixed(2)}/0,5 s (antes ×${Math.exp(peor.medioAntes).toFixed(2)}), ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} %/fotograma; ` +
     `${enTramo.length} planos en 0–${HASTA} s; Super Heavy en cuadro ${Math.round((100 * conProp.length) / tramo.length)} % del regreso, mínimo ${(100 * Math.min(...conProp.map((m) => m.f))).toFixed(1)} % del alto`);
   if (detalle) for (const m of muestras.filter((_, i) => i % 15 === 0)) console.log(`  ${m.t.toFixed(1)} plano ${m.idx} ${m.seguir ?? '-'} z${m.v.zoom.toFixed(2)} incl ${m.v.inclinacion.toFixed(1)} alt ${(m.v.elevacion ?? 0).toFixed(0)} m tamaño ${m.f ? (100 * m.f).toFixed(1) : '-'} % (antes ${m.fAntes ? (100 * m.fAntes).toFixed(1) : '-'} %)`);

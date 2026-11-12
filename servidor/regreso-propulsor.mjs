@@ -133,19 +133,31 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
     const rumbo0 = Number.isFinite(r.e.sitio?.rumbo) ? r.e.sitio.rumbo : 97;
     const toma = (t, extra) => ({id: nuevoId(), t: r2(t), curva: 'lineal', vuelo: false, ...extra});
     // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
+    // Llegada a la torre en UN plano (crítica del 12-11 sobre el render del PC del usuario: el encendido de aterrizaje se
+    // seguía a z11,9, lejos de la plataforma, y luego un corte a la torre vacía donde el propulsor entraba en el último
+    // instante). Como en la retransmisión del IFT-5: la cámara sigue al Super Heavy desde el encendido de aterrizaje y se
+    // acerca (z13,3 → z16,9: torre y propulsor enteros) mientras el agrandamiento de lectura se apaga (src/mision-starship.ts, factorLectura), así no
+    // encoge en pantalla; la torre y la mesa entran por debajo y los palillos lo atrapan sin corte.
+    const llegada = (a, b) => [
+      toma(a, {centro: r.e.origen, zoom: 13.3, rumbo: rumbo0 + 105, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true, curva: 'suave'}),
+      toma(r.captura - 1.8, {centro: r.e.origen, zoom: 15.9, rumbo: rumbo0 + 120, inclinacion: 48, seguir: 'propulsor', ...elemento, curva: 'suave'}),
+      toma(r.captura - 0.1, {centro: r.e.origen, zoom: 16.9, rumbo: rumbo0 + 135, inclinacion: 60, seguir: 'propulsor', ...elemento, curva: 'suave'}),
+      toma(Math.max(b, r.captura + 0.5), {centro: r.e.origen, zoom: 16.95, rumbo: rumbo0 + 143, inclinacion: 62, seguir: 'propulsor', ...elemento, curva: 'suave'})];
+    // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
     const planes = {
       boostback: [r.sep + 1.2, r.sep + 4.8, (a, b) => [
-        toma(a, {centro: r.e.origen, zoom: 11.6, rumbo: rumbo0 + 80, inclinacion: 58, seguir: 'propulsor', ...elemento, corte: true}),
-        toma(b, {centro: r.e.origen, zoom: 11.7, rumbo: rumbo0 + 92, inclinacion: 58, seguir: 'propulsor', ...elemento})]],
-      aterrizaje: [r.captura - 4.6, r.captura - 1.4, (a, b) => [
+        toma(a, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 80, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true}),
+        toma(b, {centro: r.e.origen, zoom: 12.5, rumbo: rumbo0 + 92, inclinacion: 48, seguir: 'propulsor', ...elemento})]],
+      aterrizaje: r.torre ? [r.captura - 3.9, r.captura + 2.6, llegada] : [r.captura - 4.6, r.captura - 1.4, (a, b) => [
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
-      captura: [r.captura - 1.4, r.captura + 2.6, (a, b) => (r.torre
-        ? [toma(a, {centro: centroCaptura(r.e.origen, rumbo0 + 145, 64, 17.0), zoom: 17.0, rumbo: rumbo0 + 145, inclinacion: 64, corte: true}),
-          toma(b, {centro: centroCaptura(r.e.origen, rumbo0 + 152, 64, 17.1), zoom: 17.1, rumbo: rumbo0 + 152, inclinacion: 64})]
-        : [toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
-          toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
+      captura: r.torre ? [r.captura - 3.9, r.captura + 2.6, llegada] : [r.captura - 1.4, r.captura + 2.6, (a, b) => [
+        toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
+        toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
     };
+    // ¿Se veía la captura con la cámara original? (para anotar la que cubre el plano de llegada)
+    const mCap = momentosRegreso(r).find((x) => x.id === 'captura');
+    const capturaVista = veoPropulsor(camara, mCap.t, r, {torre: mCap.torre});
     for (const m of momentosRegreso(r)) {
       if (solo && !solo.includes(m.id)) continue;
       if (veoPropulsor(camara, m.t, r, {torre: m.torre})) continue;
@@ -154,7 +166,8 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       if (b - a < 1.5) continue;
       // Captura justo antes de la subida al espacio: sin vuelta al plano de antes (duraría un instante); la torre sigue en
       // cuadro y la vista espacial se funde sobre ella.
-      if (m.id === 'captura' && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + DISOLVER_ESPACIO + 0.2);
+      const conCaptura = m.id === 'captura' || (r.torre && m.id === 'aterrizaje');
+      if (conCaptura && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + DISOLVER_ESPACIO + 0.2);
       const nuevas = hacer(a, b);
       const antes = camara.filter((k) => k.t < a - 0.02);
       const despues = camara.filter((k) => k.t > b + 0.02);
@@ -172,6 +185,14 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       notas.push(en
         ? `Super Heavy return (${qué}) was off camera at ${r2(m.t)} s: added a shot ${r2(a)}–${r2(b)} s.`
         : `El regreso del Super Heavy (${qué}) quedaba fuera de cámara en ${r2(m.t)} s: plano añadido ${r2(a)}–${r2(b)} s.`);
+      // El plano de llegada también enseña la captura: si tampoco se veía, se anota (el bucle ya la verá en cámara).
+      const mc = momentosRegreso(r).find((x) => x.id === 'captura');
+      if (r.torre && m.id === 'aterrizaje' && !capturaVista && (!solo || solo.includes('captura'))) {
+        const q2 = en ? 'chopsticks catch at the tower' : 'captura con los palillos de la torre';
+        notas.push(en
+          ? `Super Heavy return (${q2}) was off camera at ${r2(mc.t)} s: added a shot ${r2(a)}–${r2(b)} s.`
+          : `El regreso del Super Heavy (${q2}) quedaba fuera de cámara en ${r2(mc.t)} s: plano añadido ${r2(a)}–${r2(b)} s.`);
+      }
     }
   }
   return {camara, notas};

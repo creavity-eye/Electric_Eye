@@ -1960,7 +1960,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // arde el encendido, se tiñe del fuego según su distancia a las toberas.
     {
       const vC = reloj.video(T_CAPTURA);
-      const hayVapor = captura && T > 404 && mppPad <= 60;
+      const hayVapor = captura && T > 409 && mppPad <= 60;
       const cV = hayVapor ? boosterSuelo(T_CAPTURA, new THREE.Vector3()) : null;
       const fuego = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       const toberas = booster.position;
@@ -1969,9 +1969,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       vaporTorre.fijar((i, b) => {
         if (!cV) return;
         const chorro = i < nChorro;
-        // Nacimiento escalonado: el chorro desde que el propulsor baja de ~150 m (T+6:44) hasta que apaga los motores; el
+        // Nacimiento escalonado: el chorro desde que el propulsor baja de ~150 m (~T+6:49) hasta que apaga los motores; el
         // venteo, en los segundos de vídeo tras el contacto.
-        const Tn = 404 + 5.2 * (i / nChorro);
+        const Tn = 409 + 5.2 * (i / nChorro);
         const nace = chorro ? reloj.video(Tn) : vC + 0.15 + 2.6 * azar(i, 141);
         const e = s - nace;
         if (e <= 0) return;
@@ -1980,7 +1980,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         if (chorro) {
           // Bajo el propulsor en el instante en que nace (entra de lado entre los palillos).
           const cB = boosterSuelo(Tn, vB).lerp(cV, 0.85);
-          const r = (6 + (55 + 40 * azar(i, 143)) * (1 - Math.exp(-e / 0.8))) * m;
+          // Render del PC del usuario (12-11): la nube tapaba la mesa 5 s. En la captura del IFT-5 apenas hay nube: los
+          // motores se apagan al quedar en los palillos; queda un velo bajo que se disipa en ~2 s.
+          const r = (6 + (26 + 20 * azar(i, 143)) * (1 - Math.exp(-e / 0.8))) * m;
           b.p.set(cB.x + Math.cos(az) * r, cB.y + Math.sin(az) * r, (2 + 6 * azar(i, 144) + 9 * Math.sqrt(e)) * m)
             .addScaledVector(viento, 2 * e * m);
           b.tam = Math.max((9 + 7 * azar(i, 145) + 8 * e) * m, 5 * mppPad);
@@ -1988,17 +1990,17 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.5) { b.c.lerp(lin('#B9A58A'), 0.5); b.p.z += 5 * e * m * azar(i, 152); } // polvo que se levanta en rachas
-          b.a = 0.72 * suave(0, 0.18, e) * Math.exp(-e / 6);
+          b.a = 0.5 * suave(0, 0.18, e) * Math.exp(-e / 2.2);
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
           b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
             .addScaledVector(viento, (3 + 6 * azar(i, 148)) * e * m);
           // Más denso y duradero (en 16:9 la cámara está más lejos y el venteo se quedaba en un velo): bocanadas más
           // grandes y opacas, con un mínimo de tamaño en píxeles que mantiene la nube legible.
-          b.tam = Math.max((8 + 9 * e + 5 * azar(i, 149)) * m, 6.5 * mppPad);
+          b.tam = Math.max((6 + 5 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
           const g = 0.76 + 0.1 * azar(i, 150);
           b.c.setRGB(g, g * 0.97, g * 0.91);
-          b.a = (0.55 + 0.3 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 4.2);
+          b.a = (0.25 + 0.15 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 2.2);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {

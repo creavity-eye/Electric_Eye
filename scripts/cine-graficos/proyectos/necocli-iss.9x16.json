@@ -231,7 +231,7 @@
    "inclinacion": 60,
    "curva": "suave",
    "vuelo": false,
-   "zoom": 16.8,
+   "zoom": 16.9,
    "seguir": "propulsor"
   },
   {
@@ -245,7 +245,7 @@
    "inclinacion": 62,
    "curva": "suave",
    "vuelo": false,
-   "zoom": 16.900000000000002,
+   "zoom": 16.95,
    "seguir": "propulsor"
   },
   {
@@ -259,7 +259,7 @@
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 16.900000000000002,
+   "zoom": 16.95,
    "seguir": "propulsor"
   }
  ],
