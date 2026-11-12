@@ -64,7 +64,7 @@ export const MARGEN_CAPTURA = 7.5;
  * 18 % del alto del cuadro. El peso entre los dos entra en escala LOGARÍTMICA de altura entre 1,5 y 30 km: monótono y
  * suave, sin el salto de ×8 en un segundo de la ventana anterior (1,5–4 km). Lo mide scripts/prueba-escala-cohete.mjs.
  */
-export const LECTURA_ALTURA: readonly [number, number] = [1500, 30000];
+export const LECTURA_ALTURA: readonly [number, number] = [1500, 45000];
 export const pesoLectura = (altM: number) =>
   suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
 /** Regla dura 7 (12-11): en los últimos 3 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
@@ -1756,6 +1756,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const dS = dSepGlobal();
     const ladoA = new THREE.Vector3().crossVectors(dS, Math.abs(dS.z) < 0.95 ? Z : new THREE.Vector3(1, 0, 0)).normalize();
     const ladoB = new THREE.Vector3().crossVectors(dS, ladoA).normalize();
+    // Mínimo en píxeles medido donde está el anillo (no en la nave): con la cámara siguiendo a un vehículo a km de allí, el
+    // mínimo de 9–13 px de la nave volvía las 110 bocanadas un disco blanco plano (crítica del 12-11, t = 19,5–20 s).
+    const mppAnillo = Math.max(pxEn(pAnillo), 0);
     humoSep.fijar((i, b) => {
       if (!sep) return;
       const e = sSep - 0.05 * azar(i, 71);
@@ -1764,10 +1767,13 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const r = (8 + (55 + 25 * azar(i, 73)) * (1 - Math.exp(-e / 1.1))) * kfp;
       b.p.copy(pAnillo).addScaledVector(ladoA, Math.cos(a) * r).addScaledVector(ladoB, Math.sin(a) * r)
         .addScaledVector(dS, (-6 - 10 * azar(i, 74)) * kfp * e);
-      b.tam = Math.max((14 + 10 * e + 8 * azar(i, 75)) * kfp, (9 + 4 * azar(i, 75)) * Math.max(mppN, 0));
+      const tamSep = (14 + 10 * e + 8 * azar(i, 75)) * kfp;
+      const pxSep = mppAnillo > 0 ? tamSep / mppAnillo : 1e9;
+      // Lejos (< 3 px) va a su tamaño real y se apaga; de cerca, mínimo de lectura.
+      b.tam = pxSep > 3 ? Math.max(tamSep, (9 + 4 * azar(i, 75)) * mppAnillo) : tamSep;
       const g = 0.78 + 0.16 * azar(i, 76);
       b.c.setRGB(g, g * 0.97, g * 0.94).lerp(lin('#FFB070'), 0.6 * Math.exp(-e / 0.5));
-      b.a = 0.7 * suave(0, 0.25, e) * Math.exp(-e / 5);
+      b.a = 0.7 * suave(0, 0.25, e) * Math.exp(-e / 2.5) * Math.min(1, pxSep / 3);
       b.rot = azar(i, 77) * 6.28;
     }, solLocal);
 
