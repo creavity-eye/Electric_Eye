@@ -1631,8 +1631,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const at = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       opB = Math.max(bb, at);
       rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
-      largoB = Math.max((at > bb ? 55 : 80) * parp, (50 * mppB) / (k * fpB));
-      anchoB = at > bb ? 1.1 : 2.4;
+      largoB = Math.max((at > bb ? 55 : 60) * parp, (50 * mppB) / (k * fpB));
+      anchoB = at > bb ? 1.1 : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
     } else if (separado) {
       const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
       opB = bb;
@@ -1671,8 +1671,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     let rN = 3.6;
     if (sep && T > T_SEP - 1.5 && T < T_SECO + 2) {
       opN = suave(T_SEP - 1.5, T_SEP - 0.5, T) * (1 - suave(T_SECO - 2, T_SECO + 1, T));
-      largoN = (50 + 70 * suave(T_SEP, T_SEP + 6, T)) * parp * (1 + altN / 120000);
-      anchoN = 1.6 + Math.min(3.4, altN / 30000);
+      // Crítica del 12-11 (PC del usuario, t ≈ 22–26 s): con el agrandamiento de lectura el penacho de la nave era un cono
+      // naranja de varios km sobre el golfo. En la retransmisión, tras el destello del anillo, los Raptor de la nave dan
+      // una llama corta y estrecha a esa altura: ≈ 1,5 veces la nave, poco abierta.
+      largoN = (40 + 35 * suave(T_SEP, T_SEP + 6, T)) * parp * (1 + altN / 300000);
+      anchoN = 1.3 + Math.min(1.2, altN / 80000);
     } else if (act.has('amerizaje') && T > T_GIRO) {
       opN = suave(T_GIRO + 6, T_GIRO + 12, T) * (1 - suave(T_AMERIZAJE - 1, T_AMERIZAJE + 0.5, T));
       largoN = 36 * parp;
