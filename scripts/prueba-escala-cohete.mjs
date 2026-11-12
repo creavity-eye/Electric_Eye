@@ -147,13 +147,13 @@ for (const {quién, p, motor} of ENTRADAS) {
   if (conProp.length < (motor ? 0.55 : 0.85) * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
   const chico = conProp.filter((m) => m.f < 0.06 && !m.conTorre);
   if (chico.length) mal(`${quién}: el Super Heavy baja del 6 % del cuadro en ${chico.length} fotogramas (p. ej. ${chico[0].t.toFixed(2)} s: ${(100 * chico[0].f).toFixed(1)} %)`);
-  if (cortes.some((c) => c > r.captura - 3 && c <= r.captura + 2)) mal(`${quién}: hay un corte en los 3 s antes de la captura (${cortes.filter((c) => c > r.captura - 3 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
+  if (cortes.some((c) => c > r.captura - 3.5 && c <= r.captura + 2)) mal(`${quién}: hay un corte en los 3,5 s antes de la captura (${cortes.filter((c) => c > r.captura - 3.5 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
   // Regla dura 7: torre y mesa en cuadro con el propulsor en los 3 s antes de la captura (proyección aproximada: eje de
   // la vista por el rumbo; en pantalla, x = lateral, y = profundidad·cos(incl) + altura·sen(incl); ≤ 45 % del semicuadro).
   const aspecto = p.ancho / p.alto;
   const lat0 = lz.origen[1], mx = 111320 * Math.cos((lat0 * Math.PI) / 180), my = 111320;
   let fuera = null;
-  for (const m of muestras.filter((x) => x.t >= r.captura - 3 && x.t <= r.captura)) {
+  for (const m of muestras.filter((x) => x.t >= r.captura - 3.5 && x.t <= r.captura)) {
     const rb = (m.v.rumbo * Math.PI) / 180, inc = (m.v.inclinacion * Math.PI) / 180;
     const H = m.cuadroM, W = H * aspecto;
     const en = (lon, lat, z) => {

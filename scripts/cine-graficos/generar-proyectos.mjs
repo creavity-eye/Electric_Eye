@@ -84,14 +84,17 @@ for (const f of ['16x9', '9x16']) {
     // Caída de vuelta a la plataforma y encendido de aterrizaje: el agrandamiento de lectura del propulsor se apaga
     // (pesoLlegada, T+6:23 → 6:32) mientras la cámara se acerca a él (z13,1 → z16): no encoge en pantalla.
     toma(24, {zoom: 12.7 + dz, seguir: 'propulsor', corte: true, rumbo: 160, inclinacion: 48}),
-    toma(28.49, {zoom: 13.2 + dz, seguir: 'propulsor', rumbo: 170, inclinacion: 48}),
-    // Llegada y captura en UN plano con la torre y la mesa en cuadro desde captura − 3 s (regla dura 7, crítica del
-    // 12-11): la cámara sigue al propulsor a medio camino de la torre (conTorre 0,5), mirando por la trayectoria de vuelta
-    // (rumbo 205°: el propulsor baja «hacia» la torre en el cuadro) y se acerca a ritmo constante (z12,4 → z16,85); el
-    // propulsor a escala real (LLEGADA_ANTES), leído por la llama del encendido de aterrizaje.
-    toma(28.5, {zoom: 12.4, seguir: 'propulsor', corte: true, conTorre: 0.5, rumbo: 205, inclinacion: 48}),
-    // Acaba en primer plano de la torre (≥ 45 % del alto, como el plano fijo de la torre del IFT-5).
-    toma(31.9, {zoom: 17.0, seguir: 'propulsor', rumbo: 210, inclinacion: 60}),
+    // Caída (modelo físico de arrastre, 12-11): de 32 km a 2,3 km en ~2 s de vídeo; la cámara se acerca con el propulsor
+    // mientras se apaga el agrandamiento de lectura, así no encoge en pantalla.
+    toma(26, {zoom: 13.0 + dz, seguir: 'propulsor', rumbo: 165, inclinacion: 48}),
+    toma(27.3, {zoom: 16.1 + dz, seguir: 'propulsor', rumbo: 168, inclinacion: 48}),
+    toma(27.99, {zoom: 16.5 + dz, seguir: 'propulsor', rumbo: 170, inclinacion: 48}),
+    // Llegada y captura en UN plano con la torre y la mesa en cuadro desde captura − 3,5 s (regla dura 7): seguimiento a
+    // medio camino de la torre (conTorre 0,5), mirando por la trayectoria de vuelta, acercándose a ritmo constante hasta
+    // el primer plano de la torre (≥ 45 % del alto, como el plano fijo de la torre del IFT-5).
+    toma(28, {zoom: 13.9, seguir: 'propulsor', corte: true, conTorre: 0.5, rumbo: 205, inclinacion: 48}),
+    toma(30.5, {zoom: 17.0, seguir: 'propulsor', rumbo: 209, inclinacion: 58}),
+    toma(31.9, {zoom: 17.05, seguir: 'propulsor', rumbo: 210, inclinacion: 60, curva: 'suave'}),
     toma(33.5, {zoom: 17.3, seguir: 'propulsor', rumbo: 213, inclinacion: 62, curva: 'suave'}),
     toma(37.9, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
     toma(66, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),

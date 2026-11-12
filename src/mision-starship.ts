@@ -67,11 +67,11 @@ export const MARGEN_CAPTURA = 7.5;
 export const LECTURA_ALTURA: readonly [number, number] = [1500, 45000];
 export const pesoLectura = (altM: number) =>
   suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
-/** Regla dura 7 (12-11): en los últimos 3 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
+/** Regla dura 7 (12-11): en los últimos 3,5 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
  *  (plano de llegada con `conTorre`, servidor/regreso-propulsor.mjs), y a su lado el propulsor va a escala REAL (72 m
  *  frente a 146 m), leído por la llama del encendido de aterrizaje. El agrandamiento de lectura se quita en el corte a
- *  ese plano (captura − 3 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
-export const LLEGADA_ANTES = 3;
+ *  ese plano (captura − 3,5 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
+export const LLEGADA_ANTES = 3.5;
 /** Fracción mínima del alto del cuadro que ocupa el vehículo seguido lejos del suelo. */
 export const FRACCION_LECTURA = 0.18;
 /** Factor de escala del vehículo: `alto` en metros, `altoCuadroM` = metros que abarca el alto del cuadro donde está. */
