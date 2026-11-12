@@ -200,6 +200,11 @@ void main() {
   // En mar profundo la foto no aporta nada (azul uniforme con rayas de detector de Sentinel-2, que se leían como líneas
   // horizontales a z14): el cuerpo del agua la cubre más.
   float aCuerpo = 0.62 * smoothstep(3.0, 40.0, prof) + 0.26 * smoothstep(300.0, 2500.0, prof);
+  // Escala regional (z < 11): la foto del mar somero (golfo de Urabá, 20–60 m) no aporta detalle y sí costuras de
+  // teselas con otro brillo (render del PC del usuario 12-11: rectángulos oscuros sobre el golfo de t10 a t24). Desde
+  // ~8 m de fondo el cuerpo del agua cubre el 80 %; la orilla (< 6 m) sigue con la foto y la costa viva.
+  float regional = 1.0 - smoothstep(10.5, 12.5, u_zoom);
+  aCuerpo = max(aCuerpo, 0.8 * smoothstep(6.0, 30.0, prof) * regional);
   // Relieve del oleaje visto desde arriba: con la cámara casi vertical el Fresnel es ~2 % y el cielo reflejado apenas
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
   // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
@@ -212,7 +217,8 @@ void main() {
   // cientos de km) dibujaban vetas blancas en diagonal (referente EOX, 10-11).
   // En las someras, una capa tenue de oleaje y cielo (35 %): tapa los bloques de compresión de la foto en el agua lisa
   // del golfo (crítico 11-11, PC t=0) sin esconder el fondo turbio real.
-  float abierto = max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)) * smoothstep(3.5, 5.0, u_zoom); // desde escala continental: el color del cuerpo del agua y la estela del sol se ven ya a z4–6 (crítico 12-11)
+  float abierto = max(max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)),
+                      0.9 * smoothstep(6.0, 30.0, prof) * regional) * smoothstep(3.5, 5.0, u_zoom); // desde escala continental: el color del cuerpo del agua y la estela del sol se ven ya a z4–6 (crítico 12-11)
   // A escala de ciudad, solo lejos de la orilla (≥ ~25–120 m de fondo): la costa fina la pone src/costa-viva.ts.
   abierto *= cerca;
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
