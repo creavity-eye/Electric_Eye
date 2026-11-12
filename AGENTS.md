@@ -47,6 +47,12 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
    crítico no basta; un hallazgo alto bloquea la subida. Si el usuario ve un defecto que el evaluador no vio, el evaluador
    se amplía con ese caso en la misma tanda.
 
+12. **Cada aprendizaje es ADN del proyecto (regla DURA del usuario, 12-11)**: todo aprendizaje que dé un mejor output
+   (un error del usuario, un defecto cazado, un umbral medido, un referente analizado) se aplica en la misma tanda y queda
+   como regla dura aquí + herramienta o comprobación en `execution/`/`scripts/` + prueba enganchada en la puerta que
+   falle si se olvida. Un aprendizaje solo escrito en el registro no cuenta: si no tiene prueba, no está aprendido.
+   Antes de cada tarea se releen estas reglas y el registro, y se aplican todas, no solo las del caso.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
