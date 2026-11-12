@@ -5,7 +5,7 @@ import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {inflateSync} from 'node:zlib';
 process.env.EE_COBERTURA_SIN_RED = '1';
-const {teselaCobertura, CARPETA_WORLDCOVER} = await import('../servidor/cobertura-teselas.mjs');
+const {teselaCobertura, CARPETA_WORLDCOVER} = await import(process.env.EE_MODULO_COBERTURA ?? '../servidor/cobertura-teselas.mjs');
 const T = [13, 2348, 3903]; // Necoclí, golfo de Urabá
 if (!existsSync(join(CARPETA_WORLDCOVER, 'clases', ...T.map(String)) + '.bin')) {
   console.log('Sin caché de WorldCover para Necoclí: prueba omitida (se llena sola al abrir el mapa con red).');
@@ -27,5 +27,26 @@ for (let i = 0; i < pg.length; i += 4) if (pg[i + 3] === 255) colores.add((pg[i]
 if (colores.size < 12) fallos.push(`tesela gráfica casi plana (${colores.size} colores)`);
 const pf = leer(await teselaCobertura(`f/${T[0] + 3}/${T[1] * 8 + 3}/${T[2] * 8 + 3}.png`, q).catch(() => null) ?? g1);
 console.log(`gráfica: ${colores.size} colores · foto: tesela leída (${pf.length / 4} px)`);
+// Boca Chica / Starbase en atlas a escala de calle (z17, se sobreescala a z18): marismas y llanos de marea (WorldCover 90
+// y 60) sin motas cian/azules (el Uint8Array daba la vuelta al pasar de 255) y sin bordes de píxel de 10 m en escalera.
+const BC = [17, 30162, 55728];
+if (existsSync(join(CARPETA_WORLDCOVER, 'clases', ...BC.map(String)) + '.bin')) {
+  const pb = leer(await teselaCobertura(`g/${BC.join('/')}.png`, new URLSearchParams('b=eee4cd&k=0.55&p=0.6&pal=atlas')));
+  let opacos = 0, azules = 0, rectas = 0, bordes = 0;
+  const lum = (o) => pb[o] * 0.3 + pb[o + 1] * 0.59 + pb[o + 2] * 0.11;
+  for (let o = 0; o < pb.length; o += 4) if (pb[o + 3] > 200) { opacos++; if (pb[o + 2] > pb[o] + 12 && pb[o + 2] > pb[o + 1] - 4) azules++; }
+  // Arista vertical recta: salto de color en el mismo x durante 8 filas seguidas (escalón del píxel de 10 m ≈ 9 px). Antes 12,2 %; después 5,7 % (lo que queda son los tejados de ~12 m, cuadrados a propósito).
+  const salto = (j, i) => pb[(j * 256 + i) * 4 + 3] > 200 && pb[(j * 256 + i + 1) * 4 + 3] > 200 && Math.abs(lum((j * 256 + i) * 4) - lum((j * 256 + i + 1) * 4)) > 9;
+  for (let j = 0; j < 248; j++) for (let i = 0; i < 255; i++) {
+    if (!salto(j, i)) continue;
+    bordes++;
+    let k = 1; while (k < 8 && salto(j + k, i)) k++;
+    if (k === 8) rectas++;
+  }
+  const fAz = azules / Math.max(1, opacos), fRe = rectas / Math.max(1, bordes);
+  console.log(`Boca Chica atlas z17: motas azules ${(100 * fAz).toFixed(2)} % · aristas rectas ${(100 * fRe).toFixed(1)} % de ${bordes}`);
+  if (fAz > 0.002) fallos.push(`Boca Chica: motas cian/azules sobre la marisma (${(100 * fAz).toFixed(2)} %)`);
+  if (fRe > 0.09) fallos.push(`Boca Chica: bordes de clase en escalera de 10 m (${(100 * fRe).toFixed(1)} % de aristas rectas)`);
+} else console.log('Sin caché de WorldCover para Boca Chica: comprobación omitida.');
 if (fallos.length) { console.log('MAL:', fallos.join('; ')); process.exit(1); }
 console.log('TODO BIEN cobertura del suelo');

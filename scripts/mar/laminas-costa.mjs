@@ -19,6 +19,8 @@ export const CASOS_COSTA = [
   {nombre: 'boca-chica', cam: [[-97.152, 25.99], 13.6, 45, 90]},
   {nombre: 'ormuz', cam: [[56.29, 27.165], 13.6, 45, 10]},
   {nombre: 'taiwan', cam: [[120.155, 23.0], 13.4, 45, -60]},
+  // Vieux Port (Marsella) a escala de calle: agua de dársena oscura como la ortofoto, pantalanes de la foto visibles (12-11).
+  {nombre: 'vieux-port', cam: [[5.3705, 43.2945], 16.2, 35, 0]},
 ];
 const ESTILOS = (process.env.ESTILOS ?? 'hiperreal,atlas').split(',');
 const guardar = (ruta, url) => writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));

@@ -55,12 +55,38 @@ function alfaPng(buf) {
       px[o + i] = v & 255; } }
   const out = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) out[i] = px[i * 4 + 3]; return out;
 }
-// 3. Agua de puerto a escala de calle en la costa viva (foto): cuerpo de agua propio en dársenas, no el borrón de la foto.
+// 3. Agua de puerto en la costa viva (foto), medida contra la ortofoto (QA 12-11: el Vieux Port salía más claro que el
+//    real). Se reproduce la composición del sombreador de src/costa-viva.ts con SUS constantes (leídas del código) sobre
+//    la foto EOX del puerto (≈ 31, 46, 49 a z15, medida) y se compara con el agua del Vieux Port en Esri z17 (≈ 19, 32, 33):
+//    a z15 y z17 la luminancia final debe quedar entre 0,6× y 1,35× la de la ortofoto.
 {
   const {readFileSync} = await import('node:fs');
   const cv = readFileSync(new URL('../src/costa-viva.ts', import.meta.url), 'utf8');
-  ok(/float cerca = smoothstep\(2\.4, 1\.2, pxm\) \* mar/.test(cv) && /vec3 cuerpo = vec3\(0\.137, 0\.243, 0\.275\)/.test(cv),
-    'costa viva: agua de dársena a z ≥ 16 (cuerpo y cielo reflejado), sin borrón de la foto');
+  const num = (re) => { const m = re.exec(cv); return m ? m.slice(1).map(Number) : null; };
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const cuerpo = num(/vec3 cuerpo = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/), cielo = num(/cielo = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\);\n\s*float at/);
+  const refl = num(/float refl = ([\d.]+) \+ ([\d.]+) \*/), atK = num(/float at = ([\d.]+) \* cerca/);
+  const cercaU = num(/float cerca = smoothstep\(([\d.]+), ([\d.]+), pxm\)/);
+  const oscura = num(/const vec3 DARSENA_OSCURA = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/);
+  const darU = num(/float darsena = .*smoothstep\(([\d.]+), ([\d.]+), pxm\);/);
+  ok(cuerpo && cielo && refl && atK && cercaU, 'costa viva: constantes del agua de dársena legibles');
+  if (cuerpo && cielo && refl && atK && cercaU) {
+    const foto = [31, 46, 49], orto = [19, 32, 33], lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    const d = 60, expo = 0.1; // centro de la dársena: a 60 m del muelle, abrigada
+    for (const [z, pxm] of [[15, 1.75], [17, 0.44]]) {
+      const k = 1 - Math.exp(-d / 420);
+      const somera = [1.07, 1.11, 1.07].map((v) => 1 + (v - 1) * (0.5 + 0.5 * expo) * ss(0, 25, d) * (1 - ss(40, 220, d)));
+      const honda = [0.7, 0.8, 0.92];
+      let f = somera.map((v, q) => v + (honda[q] - v) * ss(0, 1, k));
+      if (oscura && darU) { const w = (1 - ss(0.55, 0.95, expo)) * ss(1, 6, d) * ss(darU[0], darU[1], pxm); f = f.map((v, q) => v * (1 + (oscura[q] - 1) * w)); }
+      const cerca = ss(cercaU[0], cercaU[1], pxm) * ss(1, 6, d) * (1 - ss(0.55, 0.95, expo));
+      const at = atK[0] * cerca, r = refl[0] + refl[1] * 0.5;
+      const col = cuerpo.map((v, q) => (v + (cielo[q] - v) * r) * 255);
+      const fin = foto.map((v, q) => v * f[q] * (1 - at) + col[q] * at);
+      const razon = lum(fin) / lum(orto);
+      ok(razon < 1.35 && razon > 0.6, `Vieux Port z${z}: agua ${fin.map(Math.round).join(', ')} frente a la ortofoto ${orto.join(', ')} (×${razon.toFixed(2)}, entre 0,6 y 1,35)`);
+    }
+  }
 }
 console.log(fallos ? `${fallos} fallo(s)` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);

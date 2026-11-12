@@ -230,10 +230,12 @@ export const png = (rgba, w = 256, h = 256) => {
 // ── Estilos gráficos: paleta por clase + patrón ──────────────────────────────────────────────────────────────────
 /** Colores cartográficos por clase (mismos que la leyenda de src/coberturas.ts). */
 export const PALETA_CLASES = [null, [62, 107, 64], [151, 150, 92], [196, 190, 118], [226, 196, 120], [176, 64, 52],
-  [232, 214, 182], [246, 249, 252], [102, 156, 150], [46, 112, 96], [170, 165, 140]];
+  [232, 214, 182], [246, 249, 252], [128, 140, 108], [70, 104, 78], [170, 165, 140]];
 /** Atlas clásico: verdes y ocres claros (sin grises): para atlas, documental, geopolítico, minimal, hipsométrico. */
 export const PALETA_ATLAS = [null, [163, 196, 132], [204, 206, 152], [221, 222, 168], [238, 221, 164], [222, 186, 160],
-  [242, 230, 200], [250, 251, 252], [180, 212, 190], [150, 196, 150], [212, 208, 184]];
+  [242, 230, 200], [250, 251, 252], [196, 202, 166], [160, 182, 140], [212, 208, 184]];
+// Humedal y manglar en colores apagados de marisma (oliva y salvia, sin azul): antes cian [180, 212, 190] / [102, 156, 150]
+// y, a escala de calle, se leían como agua en cuadraditos sobre Boca Chica (referente: ortofoto NAIP de la laguna Madre).
 const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Patrón sutil por clase en coordenadas globales de píxel (continuo entre teselas): factor multiplicativo de luz. */
 const patron = (k, gx, gy) => {
@@ -249,7 +251,9 @@ const patron = (k, gx, gy) => {
     case 2: { const cx = Math.floor(gx / 9), cy = Math.floor(gy / 9); return gx % 9 === Math.floor(hash(cx, cy) * 8) && gy % 9 === Math.floor(hash(cy, cx) * 8) ? -1 : 0; }
     case 5: return (hash(gx, gy) - 0.5) * 0.5 + (hash(gx >> 2, gy >> 2) - 0.5) * 0.4; // ciudad: grano de tejados (sin trama rosa cuadriculada, crítico 11-11)
     case 6: return (hash(gx, gy) - 0.5) * 0.9; // desierto: grano
-    case 8: return gy % 5 === 0 && (gx + Math.floor(gy / 5) * 3) % 8 < 4 ? -0.9 : 0; // humedal: rayitas de marisma
+    // Humedal: matas de marisma y charcas someras en manchas sin periodo (ruido girado + grano); las rayitas en rejilla de
+    // 5 × 8 px de antes eran una trama repetida (detector de periodicidad) y parecían una teja de agua.
+    case 8: return 0.32 * ruido(gx / 7.3 + 0.37 * gy / 7.3, gy / 7.3 - 0.37 * gx / 7.3 + 5) + (hash(gx, gy) - 0.5) * 0.35;
     default: return 0;
   }
 };
@@ -279,6 +283,8 @@ const humedad = (X, Y) => {
   const r = (x, y, a, e) => { const c = Math.cos(a), s = Math.sin(a); return ruido((x * c - y * s) / e + 17, (x * s + y * c) / e - 4); };
   return 0.65 * r(X, Y, 0.65, 70) + 0.35 * r(X, Y, 1.24, 23);
 };
+/** Parcela del último `surcos()` (tipo de uso 0…1, tono propio y distancia a la linde en m): la usa pintarFoto para teñirla. */
+export const ULTIMO_SURCO = {tipo: 0, id: 0, borde: 0};
 export const surcos = (X, Y, mPx = 1, grafico = false) => {
   const COM = 3200;
   const ci = Math.floor(X / COM + 0.3 * ruido(Y / 2000, 3)), cj = Math.floor(Y / COM + 0.3 * ruido(X / 2000, 9));
@@ -297,7 +303,8 @@ export const surcos = (X, Y, mPx = 1, grafico = false) => {
   const borde = Math.min(da, db);
   const ver = (lam) => Math.max(0, Math.min(1, (lam / (2.2 * mPx)) - 0.4)); // 0 si el detalle mide < ~1 px
   let v = (id1 - 0.5) * 0.7; // tono propio de la parcela
-  const tipo = id2; // < 0,35 surcos marcados (tierra labrada) · < 0,75 cultivo en hileras · resto rastrojo/pasto
+  const tipo = id2;
+  ULTIMO_SURCO.tipo = tipo; ULTIMO_SURCO.id = id1; ULTIMO_SURCO.borde = borde; // < 0,35 surcos marcados (tierra labrada) · < 0,75 cultivo en hileras · resto rastrojo/pasto
   const sw = b - fila * ancho;
   // Estilos gráficos: parcela, lindes y humedad; sin surcos ni rodadas (en el atlas se leían como persiana, QA 12-11).
   if (grafico) {
@@ -342,12 +349,47 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
   // saltaba entre teselas y salían rayas (prueba-grano-isotropo).
   const n6g = 2 ** Math.min(6, z), y6g = Math.floor(y / 2 ** (z - Math.min(6, z)));
   const mTG = (40075016.686 * Math.cos((latDeY((y6g + 0.5) / n6g) * Math.PI) / 180)) / (256 * n);
+  // Bordes de clase SUAVES a escala de calle (Boca Chica en atlas a z18, 12-11): con el píxel de 10 m de WorldCover a más de
+  // ~2,5 px de pantalla, cada clase se leía como cuadraditos de bordes rectos. Como en pintarFoto, cada clase pesa su
+  // fracción en una ventana de ~8 m (tablas de áreas sumadas), y el centro de la ventana se deforma con ruido global
+  // (continuo entre teselas): bordes fundidos e irregulares, como la orilla de una marisma, nunca una escalera.
+  const suave = mPxG < 10 / 2.5;
+  const mSSg = mPxG / 2, W1 = SS + 1;
+  const Rg = Math.max(1, Math.min(48, Math.round(4 / mSSg)));
+  const satsG = new Map();
+  if (suave) {
+    for (const k of new Set(clases)) {
+      if (!k || k === SIN_DATO) continue;
+      const S = new Float32Array(W1 * W1);
+      for (let j = 0; j < SS; j++) {
+        let fila = 0;
+        for (let i = 0; i < SS; i++) { fila += clases[j * SS + i] === k ? 1 : 0; S[(j + 1) * W1 + i + 1] = S[j * W1 + i + 1] + fila; }
+      }
+      satsG.set(k, S);
+    }
+  }
+  const cajaG = (S, ci, cj) => {
+    const x0 = Math.max(0, Math.min(SS - 1, ci - Rg)), x1 = Math.max(x0 + 1, Math.min(SS, ci + Rg + 1));
+    const y0 = Math.max(0, Math.min(SS - 1, cj - Rg)), y1 = Math.max(y0 + 1, Math.min(SS, cj + Rg + 1));
+    return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+  };
+  const ancho = 10 / mSSg; // un píxel de WorldCover, en muestras
   for (let j = 0; j < 256; j++) {
     for (let i = 0; i < 256; i++) {
       let r = 0, g = 0, b = 0, a = 0;
       const gx = x * 256 + i, gy = y * 256 + j;
-      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const c = clases[(2 * j + dj) * SS + 2 * i + di];
+      let pesos = null;
+      if (suave) {
+        const X = (gx + 0.5) * mTG, Y = (gy + 0.5) * mTG;
+        const wx = 0.55 * ancho * (ruido(X / 17 + 3.1, Y / 17 - 7.7) + 0.5 * ruido(X / 6.5 - 1.3, Y / 6.5 + 2.9));
+        const wy = 0.55 * ancho * (ruido(X / 17 - 5.3, Y / 17 + 1.9) + 0.5 * ruido(X / 6.5 + 8.1, Y / 6.5 - 4.4));
+        const ci = Math.round(2 * i + 1 + wx), cj = Math.round(2 * j + 1 + wy);
+        pesos = [];
+        let tierra = 0;
+        for (const [k, S] of satsG) { const w = cajaG(S, ci, cj); if (w > 0.004) { pesos.push([k, w]); tierra += w; } }
+        if (tierra <= 0.02) continue;
+      }
+      for (const [c, wq] of pesos ?? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([di, dj]) => [clases[(2 * j + dj) * SS + 2 * i + di], 1])) {
         if (!c || c === SIN_DATO) continue;
         let col = cols[c];
         if (c === 5 && lista) {
@@ -367,11 +409,14 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         const f = c === 4 && z >= 15
           ? 1 + 0.16 * p * 1.2 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG, true)
           : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
-        r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
+        r += col[0] * f * wq; g += col[1] * f * wq; b += col[2] * f * wq; a += wq;
       }
       const o = (j * 256 + i) * 4;
       if (!a) continue;
-      out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = (a / 4) * 255;
+      // Sin saturar: el Uint8Array no recorta, da la vuelta (a 256 el rojo vuelve a 0): la arena clara con trama ×1,14
+      // salía en motas CIAN y azules sobre las marismas de Boca Chica (atlas z17–18, 12-11).
+      out[o] = Math.min(255, r / a); out[o + 1] = Math.min(255, g / a); out[o + 2] = Math.min(255, b / a);
+      out[o + 3] = Math.min(1, pesos ? a : a / 4) * 255;
     }
   }
   return out;
@@ -477,7 +522,7 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
 /** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
 export const ULTIMO_DOSEL = {tono: 0};
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
@@ -520,7 +565,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
-      let d = 0, wb = 0, wu = 0, tonoCopa = 0;
+      let d = 0, wb = 0, wu = 0, tonoCopa = 0, wc = 0, ampC = 0;
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
@@ -538,7 +583,10 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
           // La textura de tierra repetida pintaba una red de triángulos blancos sobre todos los campos a z13–17 (barrido
           // 12-11, estepa de Járkov): fuera. Entre z13 y z15 la foto de 10 m ya dibuja las parcelas reales; solo humedad.
           const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
-          d += w * (amp * 0.6 * surcos(X, Y, mPx) + (1 - amp) * 0.1 * humedad(X, Y));
+          // Grano sobre un estilo gráfico (atlas, ?gr=1): la misma parcela que pinta la paleta, sin surcos ni rodadas; con
+          // g = 2,2 los surcos de 0,75 m y las rodadas cada 24 m salían como franjas sobre todos los campos (QA 12-11, z17).
+          d += w * (amp * 0.6 * surcos(X, Y, mPx, grafico) + (1 - amp) * 0.1 * humedad(X, Y));
+          wc += w; ampC = amp;
           continue;
         }
         const t = T[nom];
@@ -586,6 +634,21 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         const nq = mq * mq;
         const o2 = (j * 256 + i) * 4;
         out[o2] = r2 / nq; out[o2 + 1] = g2 / nq; out[o2 + 2] = b2 / nq; out[o2 + 3] = Math.min(1, wu) * 150;
+        continue;
+      }
+      // Campos en los estilos foto (hiperreal): el grano solo aclaraba u oscurecía, y sobre la foto de 10 m de una estepa
+      // en barbecho todo era tierra parda lisa (QA 12-11, Járkov z17). Una ortofoto real muestra el mosaico de usos: cada
+      // parcela con su cultivo (verde de cereal o girasol), su rastrojo pajizo o su tierra labrada oscura. Tinte suave
+      // por parcela (alfa ≤ 0,3: la foto real manda), la linde en verde hierba, modulado por el grano de surcos.
+      if (!grafico && wc > 0.3 && wu <= 0.05 && ampC > 0) {
+        const tp = ULTIMO_SURCO.tipo, id = ULTIMO_SURCO.id;
+        const base = tp < 0.35 ? [92, 72, 54] : tp < 0.75 ? (id < 0.5 ? [96, 124, 58] : [128, 138, 66]) : [206, 186, 128];
+        const lind = ULTIMO_SURCO.borde < 3 ? 1 : 0;
+        const col = lind ? [70, 92, 52] : base;
+        const k = 1 + 0.9 * d;
+        const o = (j * 256 + i) * 4;
+        out[o] = Math.max(0, Math.min(255, col[0] * k)); out[o + 1] = Math.max(0, Math.min(255, col[1] * k)); out[o + 2] = Math.max(0, Math.min(255, col[2] * k));
+        out[o + 3] = Math.min(1, wc) * ampC * Math.min(1, (0.3 + 0.14 * id + 0.12 * lind) * g + 0.35 * Math.abs(d)) * 255;
         continue;
       }
       const f = Math.min(1, wb);
@@ -726,7 +789,7 @@ export const teselaCobertura = async (ruta, q) => {
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
-    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s'))});
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1'});
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {

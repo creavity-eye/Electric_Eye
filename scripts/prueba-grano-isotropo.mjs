@@ -1,7 +1,7 @@
 // Grano de suelo de los estilos foto sin rayas (barrido global 11-11, Chamonix hiperreal a z17: el asfalto repetido cada
 // 30 m pintaba rayas horizontales en todo el casco). Para cada clase con textura, tesela z17 llena de esa clase: la
 // varianza entre FILAS y entre COLUMNAS del grano debe ser parecida (ninguna dirección domina) y sin periodo marcado.
-import {pintarFoto} from '../servidor/cobertura-teselas.mjs';
+const {pintarFoto} = await import(process.env.EE_MODULO_COBERTURA ?? '../servidor/cobertura-teselas.mjs');
 
 const SS = 512;
 // Cultivo (4) a z ≥ 15 tiene dirección a propósito (surcos y rodadas de una parcela real, servidor/cobertura-teselas.mjs,
@@ -22,7 +22,7 @@ for (const c of clases) {
   console.log(`${ok ? 'BIEN' : 'MAL '} clase ${c}: filas ${de(filas).toFixed(2)} · columnas ${de(cols).toFixed(2)} · razón ${r.toFixed(2)} (máx. 2,2)`);
 }
 {
-  const {surcos} = await import('../servidor/cobertura-teselas.mjs');
+  const {surcos} = await import(process.env.EE_MODULO_COBERTURA ?? '../servidor/cobertura-teselas.mjs');
   // Dirección dominante (gradiente medio) de los surcos en 12 comarcas separadas 20 km.
   const angs = [];
   for (let q = 0; q < 12; q++) {
@@ -50,6 +50,45 @@ for (const c of clases) {
   const ok = s / n < 4;
   if (!ok) mal++;
   console.log(`${ok ? 'BIEN' : 'MAL '} cultivo z14: sin red de la textura repetida (grano a 1 px ${(s / n).toFixed(2)} < 4)`);
+}
+{
+  // Campos a z17 en ATLAS (QA 12-11): el grano de los estilos gráficos (g = 2,2, ?gr=1) llevaba los surcos y rodadas de la
+  // foto y salían franjas sobre cada parcela. Medida: energía de alta frecuencia (|Δ| entre vecinos del alfa con signo)
+  // dentro de la parcela, lejos de las lindes; debe ser la del ruido de humedad, no la de una persiana.
+  const t = pintarFoto(new Uint8Array(SS * SS).fill(4), 17, 78868, 44666, {g: 2.2, grafico: true});
+  const v = (i) => (t[i * 4] > 128 ? 1 : -1) * t[i * 4 + 3];
+  let s = 0, n = 0;
+  for (let j = 0; j < 255; j++) for (let i = 0; i < 255; i++) {
+    const a = v(j * 256 + i), dx = Math.abs(v(j * 256 + i + 1) - a), dy = Math.abs(v((j + 1) * 256 + i) - a);
+    if (dx > 60 || dy > 60) continue; // linde
+    s += dx + dy; n++;
+  }
+  const hf = s / Math.max(1, n);
+  const ok = hf < 3;
+  if (!ok) mal++;
+  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo atlas z17: sin franjas de surcos/rodadas (alta frecuencia ${hf.toFixed(2)} < 3)`);
+}
+{
+  // Campos a z17 en HIPERREAL (QA 12-11): sobre la foto de 10 m de un barbecho, todo era tierra parda lisa. Una ortofoto
+  // muestra el mosaico de usos: el grano debe teñir parcelas con color propio (verde de cultivo, paja de rastrojo, tierra
+  // labrada), no solo luz blanca/sombra gris. Se exigen ≥ 2 tintes de parcela distintos y ≥ 25 % del área teñida.
+  const tintes = new Map(); let teñidos = 0;
+  for (const [tx, ty] of [[78868, 44666], [78900, 44690], [79010, 44720], [78700, 44600]]) {
+    const t = pintarFoto(new Uint8Array(SS * SS).fill(4), 17, tx, ty, {g: 1});
+    for (let k = 0; k < 256 * 256; k++) {
+      const r = t[k * 4], g = t[k * 4 + 1], b = t[k * 4 + 2], a = t[k * 4 + 3];
+      if (a < 25) continue;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      if (sat < 30) continue; // luz blanca o sombra gris: no es un tinte de uso
+      teñidos++;
+      const clave = g > r + 15 ? 'verde' : r > b + 50 && r > 150 ? 'paja' : 'tierra';
+      tintes.set(clave, (tintes.get(clave) ?? 0) + 1);
+    }
+  }
+  const total = 4 * 256 * 256, varios = [...tintes.values()].filter((c) => c > total * 0.03).length;
+  const ok = varios >= 2 && teñidos / total > 0.25;
+  if (!ok) mal++;
+  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo hiperreal z17: parcelas con uso propio (${varios} tintes, ${(100 * teñidos / total).toFixed(0)} % teñido; mín. 2 y 25 %)`);
 }
 console.log(mal ? `${mal} clases con grano rayado` : 'TODO BIEN: grano isótropo');
 process.exit(mal ? 1 : 0);

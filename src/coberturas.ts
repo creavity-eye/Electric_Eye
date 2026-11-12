@@ -13,8 +13,8 @@ export const CLASES_COBERTURA: {nombre: string; nombre_en: string; color: string
   {nombre: 'Ciudad', nombre_en: 'Built-up', color: 'rgb(176,64,52)'},
   {nombre: 'Desierto y suelo desnudo', nombre_en: 'Desert and bare ground', color: 'rgb(232,214,182)'},
   {nombre: 'Nieve y hielo', nombre_en: 'Snow and ice', color: 'rgb(246,249,252)'},
-  {nombre: 'Humedal', nombre_en: 'Wetland', color: 'rgb(102,156,150)'},
-  {nombre: 'Manglar', nombre_en: 'Mangroves', color: 'rgb(46,112,96)'},
+  {nombre: 'Humedal', nombre_en: 'Wetland', color: 'rgb(128,140,108)'},
+  {nombre: 'Manglar', nombre_en: 'Mangroves', color: 'rgb(70,104,78)'},
   {nombre: 'Tundra (musgo y liquen)', nombre_en: 'Tundra (moss and lichen)', color: 'rgb(170,165,140)'},
 ];
 
