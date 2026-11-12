@@ -46,6 +46,10 @@ const pasos = [
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
+  // Encuadre de la vista espacial (revisión del reel Necoclí → ISS, 12-11): nave y objetivo siempre en cuadro, sin saltos de
+  // cámara y la pareja acoplada bajo los rótulos, 16:9 y 9:16 (src/camara-orbita.ts).
+  ['Espacio: carga, fuente y cifras en el idioma del vídeo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-orbita.mjs']],
+  ['Espacio: encuadre de la nave y la ISS sin cuadros vacíos ni saltos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-encuadre-orbita.mjs']],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
@@ -98,6 +102,10 @@ const pasos = [
   // Gráficos de cine (directives/estilo-cine-realista.md, reglas 9–12): títulos de paso numerados ES/EN sin mezcla, doble
   // unidad, línea guía en codo que apunta a su objeto sin taparlo y dentro de la zona segura (render real 16:9 y 9:16) y ritmo.
   ['Gráficos de cine: pasos, guías, doble unidad y ritmo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-graficos.mjs', String(PUERTO_BASE + 16500)]],
+  // Lenguaje gráfico único (src/lenguaje-grafico.ts): una tinta para todas las placas y la cifra en el registro del título.
+  // Mar de OSM a escala de ciudad: la tierra procedimental no tapa dársenas que WorldCover da por construidas (Vieux Port).
+  ['Mar de OSM sobre la cobertura a escala de ciudad', 'node', ['scripts/prueba-mar-osm-ciudad.mjs']],
+  ['Lenguaje gráfico: placas, cifra y contraste', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-lenguaje-grafico.mjs']],
   ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],
@@ -243,6 +251,8 @@ const pasos = [
   // Earth, plano de OSM (con internet) y el nombre de la ciudad, en Bogotá (atlas, con la misión) y Medellín (fuera del
   // catálogo, 9:16, EN). Render real (render.html).
   ['Ciudades a escala urbana: mancha, plano y nombre', 'node', ['scripts/prueba-ciudades-siempre.mjs', String(PUERTO_BASE + 16100)]],
+  // Ciudades 3D brutales (11-11): Bogotá, Nueva York, Dubái y Kiev con fachadas texturadas, sombras de día y ventanas de noche.
+  ['Ciudades 3D: textura, sombras y noche', 'node', ['scripts/prueba-brutal-ciudades.mjs', String(PUERTO_BASE + 16450)]],
   // Catálogo grande (~2000 ciudades): pestaña Ciudades, buscador, desplegable del editor y una ciudad nueva en 3D, con
   // límites de tiempo (scripts/prueba-rendimiento-ciudades.mjs). Solo si cambian ciudades, la galería o el editor.
   ['Rendimiento con el catálogo de ciudades', 'node', ['scripts/prueba-rendimiento-ciudades.mjs', String(PUERTO_BASE + 16300)],

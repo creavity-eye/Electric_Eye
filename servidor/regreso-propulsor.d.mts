@@ -1,4 +1,6 @@
 export const PRELUDIO_ESPACIO: number;
+export const DISOLVER_ESPACIO: number;
+export const HUECO_MINIMO_ESPACIO: number;
 export const ZOOM_CAPTURA: number;
 export const FASES_MISION: string[];
 export function planMision(fases?: unknown): {fases: unknown[]; en: Record<string, number>; fin: number};

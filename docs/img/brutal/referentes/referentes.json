@@ -1,0 +1,50 @@
+{
+ "nueva-york-dia": {
+  "titulo": "File:Empire State Building (aerial view).jpg",
+  "url": "https://commons.wikimedia.org/wiki/Empire_State_Building_%28aerial_view%29.jpg",
+  "licencia": "licencia libre de Commons (ver página)",
+  "autor": ""
+ },
+ "nueva-york-noche": {
+  "titulo": "File:New York City at night HDR.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:New_York_City_at_night_HDR.jpg",
+  "licencia": "CC BY-SA 2.0",
+  "autor": "Paulo Barcellos Jr."
+ },
+ "bogota-noche": {
+  "titulo": "File:Bogota city skyline at night seen from the Monseratte sanctuary.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Bogota_city_skyline_at_night_seen_from_the_Monseratte_sanctuary.png",
+  "licencia": "CC BY-SA 4.0",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mataytay2008&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mataytay2008 (page does not exist)\">Mataytay2008</a>"
+ },
+ "dubai-dia": {
+  "titulo": "File:Dubai from the air EY.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Dubai_from_the_air_EY.jpg",
+  "licencia": "CC BY-SA 4.0",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Slywire&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Slywire (page does not exist)\">Slywire</a>"
+ },
+ "kiev-noche": {
+  "titulo": "File:2017 - Київ - Місячний вечір на Замковій горі.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:2017_-_%D0%9A%D0%B8%D1%97%D0%B2_-_%D0%9C%D1%96%D1%81%D1%8F%D1%87%D0%BD%D0%B8%D0%B9_%D0%B2%D0%B5%D1%87%D1%96%D1%80_%D0%BD%D0%B0_%D0%97%D0%B0%D0%BC%D0%BA%D0%BE%D0%B2%D1%96%D0%B9_%D0%B3%D0%BE%D1%80%D1%96.jpg",
+  "licencia": "CC BY-SA 4.0",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Moahim\" title=\"User:Moahim\">Moahim</a>"
+ },
+ "bogota-dia": {
+  "titulo": "File:Pictures from Bogota Day Aerial.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pictures_from_Bogota_Day_Aerial.jpg",
+  "licencia": "CC BY 2.0",
+  "autor": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/21769199@N00\">Andrew Hyde</a>"
+ },
+ "dubai-noche": {
+  "titulo": "File:Night view of Dubai from the Burj Khalifa, April 2012 (31004629).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Night_view_of_Dubai_from_the_Burj_Khalifa,_April_2012_(31004629).jpg",
+  "licencia": "CC BY 3.0",
+  "autor": "<div class=\"fn value\">\n<a rel=\"nofollow\" class=\"external text\" href=\"https://500px.com/blessedOPTIMIST\">Khari Ascutia</a></div>"
+ },
+ "kiev-dia": {
+  "titulo": "File:Aerial view kyiv.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_kyiv.jpg",
+  "licencia": "CC BY-SA 3.0",
+  "autor": "(ver página de Commons; hallado con Openverse)"
+ }
+}

@@ -1,7 +1,8 @@
 import {actualizarTejadosRegion} from './ciudad2d';
+import * as LG from './lenguaje-grafico';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
 import {peliculaDe} from './lente-mapa';
-import {fijarIdiomaMision} from './mision-starship';
+import {fijarIdiomaMision, placasMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
 import {fijarCosta} from './costa-viva';
 import {solMapa} from './sol-mapa';
@@ -768,7 +769,7 @@ export const registrarImagenes = (map: MapLibre) => {
         c.shadowColor = 'rgba(0,0,0,0.35)';
         c.shadowBlur = 6;
         c.shadowOffsetY = 2;
-        c.fillStyle = 'rgba(19,20,23,0.9)';
+        c.fillStyle = LG.tinta(0.9);
         c.beginPath();
         c.roundRect(8, 6, 32, 32, 5);
         c.fill();
@@ -780,12 +781,12 @@ export const registrarImagenes = (map: MapLibre) => {
         c.shadowColor = 'rgba(0,0,0,0.4)';
         c.shadowBlur = 6;
         c.shadowOffsetY = 2;
-        c.fillStyle = 'rgba(22,19,16,0.88)';
+        c.fillStyle = LG.tinta(0.88);
         c.beginPath();
         c.roundRect(8, 6, 32, 32, 4);
         c.fill();
         c.shadowColor = 'transparent';
-        c.strokeStyle = 'rgba(247,241,230,0.35)';
+        c.strokeStyle = LG.FILO;
         c.lineWidth = 1;
         c.stroke();
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});
@@ -1312,6 +1313,10 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
         // Cualquier mordisco cuenta (con 6 px de aire, como los textos): la tarjeta de un personaje que tapaba un 15 % de
         // BRASIL dejaba «BRA…» asomando (Perfil de líder, 20-10); el 20 % de antes lo dejaba pasar.
         for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 6) > 0.03 * area) borde = 0;
+        // Ni bajo la placa de telemetría de la misión (src/mision-starship.ts): «[A» de COLOMBIA asomaba junto a
+        // «STARSHIP · ASCENSO» en el 9:16 de Necoclí (QA 12-11).
+        const cw = map.getContainer().clientWidth, ch = map.getContainer().clientHeight;
+        for (const f of placasMision.values()) if (solape([f[0] * cw, f[1] * ch, f[2] * cw, f[3] * ch], 6) > 0.03 * area) borde = 0;
       }
     }
     const k = `${fuente}|${iso}`;
@@ -2621,7 +2626,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
         textos.push({type: 'Feature', geometry: {type: 'Point', coordinates: e.en}, properties: {
           // Espacio duro antes del «·»: al partir la línea, el punto se queda con la palabra de antes y no abre la
           // segunda («· 1979–1989» en un reel).
-          texto: (e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·'), tamano: e.tamano,
+          texto: LG.unirCifras((e.mayusculas ? e.texto.toUpperCase() : e.texto).replace(/ ·/g, '\u00A0·')), tamano: e.tamano,
           color: claro ? '#FFFFFF' : e.color, op,
           ...(sinPlacaEnVertical(e.texto, p) || e.lugar ? {sinPlaca: 1} : {}),
           ...(e.lugar ? {lugar: e.lugar} : {}),

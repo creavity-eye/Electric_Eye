@@ -121,6 +121,8 @@ export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: numb
   return mejor;
 };
 
+import {CREMA, FILO, tinta} from './lenguaje-grafico';
+
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
 /** Segundos que una entrada de la leyenda tarda en leerse (servidor/lectura.mjs, tipo «leyenda»: 0,5 s + palabras / 3,5, mínimo 2 s). */
@@ -234,12 +236,12 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     ctx.shadowColor = 'rgba(0,0,0,0.45)';
     ctx.shadowBlur = 16 * s;
     ctx.shadowOffsetY = 4 * s;
-    ctx.fillStyle = 'rgba(17,19,23,0.84)';
+    ctx.fillStyle = tinta(0.84);
     ctx.beginPath();
     ctx.roundRect(x0, y0, ancho, alto, alto / 2);
     ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(243,236,224,0.22)';
+    ctx.strokeStyle = FILO;
     ctx.lineWidth = 1.2 * s;
     ctx.stroke();
     ctx.restore();
@@ -264,7 +266,7 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
       ctx.rect(xt, y0, Math.max(0, x0 + ancho - alto / 3 - xt), alto);
       ctx.clip();
       ctx.globalAlpha = texto;
-      ctx.fillStyle = '#F3ECE0';
+      ctx.fillStyle = CREMA;
       ctx.fillText(it.texto, mx + lado / 2 + sep - (1 - texto) * 18 * s, cy + 1.5 * s);
       ctx.restore();
     }

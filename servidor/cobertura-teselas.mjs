@@ -15,6 +15,8 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {deflateSync, inflateSync} from 'node:zlib';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
+import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
+import {leerPng} from './gebco-teselas.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
@@ -264,6 +266,51 @@ const tejado = (lista, tx, ty) => {
 const lonDeX = (xf) => xf * 360 - 180;
 export {MATERIALES_TEJADO, tejadosRegion};
 
+/**
+ * Tierras de cultivo a escala de calle (z ≥ 15), procedimental y con la geometría de un campo real (referente: ortofotos
+ * de la estepa de Járkov y de la Pampa, 0,5–1 m/px): parcelas rectangulares de 150–450 × 400–1200 m con una orientación
+ * por comarca (catastro de ~3 km), lindes oscuras de 2–4 m, surcos paralelos que se promedian bajo el píxel, «tramlines»
+ * (rodadas de tractor, dos huellas a 1,8 m cada 24 m) y bandas suaves de pasada de 12 m. Brillo propio por parcela
+ * (cultivo, rastrojo, barbecho). Antes: la textura de tierra repetida daba una red de celdas «de hoja» (barrido 12-11).
+ * Devuelve [-1, 1]. `mPx`: metros por píxel (lo más fino que no se resuelve se apaga en vez de hacer grano).
+ */
+export const surcos = (X, Y, mPx = 1) => {
+  const COM = 3200;
+  const ci = Math.floor(X / COM + 0.3 * ruido(Y / 2000, 3)), cj = Math.floor(Y / COM + 0.3 * ruido(X / 2000, 9));
+  const th = (hash(ci * 5 + 1, cj * 3 + 7) - 0.5) * 1.2 + (hash(ci, cj) < 0.5 ? 0 : Math.PI / 2);
+  const c = Math.cos(th), sn = Math.sin(th);
+  const a = X * c + Y * sn, b = -X * sn + Y * c; // a: a lo largo de los surcos; b: a lo ancho
+  const ancho = 150 + 300 * hash(ci + 3, cj + 11);
+  const fila = Math.floor(b / ancho);
+  const largo = 400 + 800 * hash(fila, ci * 7 + cj);
+  const desfase = hash(fila + 5, cj) * largo;
+  const col = Math.floor((a + desfase) / largo);
+  const id1 = hash(fila * 13 + 1, col * 7 + 3), id2 = hash(col * 11 + 5, fila * 3 + 9);
+  // Lindes: distancia al borde de la parcela (m).
+  const db = Math.min(b - fila * ancho, (fila + 1) * ancho - b);
+  const da = Math.min((a + desfase) - col * largo, (col + 1) * largo - (a + desfase));
+  const borde = Math.min(da, db);
+  const ver = (lam) => Math.max(0, Math.min(1, (lam / (2.2 * mPx)) - 0.4)); // 0 si el detalle mide < ~1 px
+  let v = (id1 - 0.5) * 0.7; // tono propio de la parcela
+  const tipo = id2; // < 0,35 surcos marcados (tierra labrada) · < 0,75 cultivo en hileras · resto rastrojo/pasto
+  const sw = b - fila * ancho;
+  v += (tipo < 0.35 ? 0.45 : tipo < 0.75 ? 0.22 : 0.06) * Math.cos((2 * Math.PI * sw) / 0.75) * ver(0.75);
+  // Bandas de pasada de 12 m (sembradora/segadora): ±, suaves.
+  v += (tipo < 0.75 ? 0.08 : 0.14) * Math.sin((2 * Math.PI * sw) / 12 + id1 * 6) * ver(12);
+  // Rodadas cada 24 m: dos huellas de 0,5 m separadas 1,8 m.
+  if (tipo >= 0.35 && tipo < 0.9) {
+    const q = ((sw + id2 * 24) % 24 + 24) % 24;
+    const h = Math.min(Math.abs(q - 11.1), Math.abs(q - 12.9));
+    v -= 0.45 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * ver(1.8);
+  }
+  // Variación de suelo dentro de la parcela (humedad, manchas de 30–80 m).
+  v += 0.22 * ruido(X / 45 + 17, Y / 45 - 4);
+  // Linde: franja de hierba/zanja de 2–4 m más oscura.
+  const lw = 2 + 2 * hash(fila, col);
+  if (borde < lw + mPx) v = v * 0.4 - 0.55 * Math.max(0, 1 - Math.max(0, borde - lw) / Math.max(mPx, 0.5));
+  return Math.max(-1, Math.min(1, v));
+};
+
 export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
   const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
@@ -275,6 +322,11 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
   const mezcla = lista ? Math.min(0.55, 0.3 + 0.06 * (z - 12)) : 0;
   const celda = lista ? Math.max(1, 12 / mPx) : 1; // píxeles por tejado
   const muestras = lista ? Math.max(1, Math.min(4, Math.round(mPx / 12))) : 1;
+  const mPxG = (40075016.686 * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n);
+  // Coordenadas con escala FIJA por zona (la del antepasado z6), como pintarFoto: con la escala de cada fila la fase
+  // saltaba entre teselas y salían rayas (prueba-grano-isotropo).
+  const n6g = 2 ** Math.min(6, z), y6g = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mTG = (40075016.686 * Math.cos((latDeY((y6g + 0.5) / n6g) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
     for (let i = 0; i < 256; i++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -296,7 +348,10 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
         // La ciudad (clase 5) con su grano de tejados ×3: a z9–11, antes de las calles de OSM, Manhattan era una mancha
         // salmón lisa (ronda 3, Nueva York geopolítico z10).
-        const f = 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
+        // Cultivo a escala de calle: la parcela real (surcos) en vez del rayado diagonal fijo en píxeles de pantalla.
+        const f = c === 4 && z >= 15
+          ? 1 + 0.16 * p * 2.4 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG)
+          : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
@@ -382,8 +437,17 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
   let luz;
   if (h <= 0) luz = -0.85; // claro: sotobosque en sombra
   else {
-    const lam = (N1.nx * sx * ce + N1.ny * sy * ce + N1.nz * se) / Math.hypot(N1.nx, N1.ny, N1.nz);
-    luz = 0.6 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+    // Copa en coliflor, no cúpula lisa: racimos de hojas de ~1–2 m inclinan la normal (una cúpula lisa por copa se leía
+    // como guijarros o escamas desde el dron; QA noche-imagen 12-11). Dos octavas giradas, más marcadas hacia el borde.
+    const borde = 1 - Math.min(1, N1.nz);
+    const gx = ruido(u / 1.6 + 17, v / 1.6) + 0.5 * ruido(u / 0.8 - 3, v / 0.8 + 41);
+    const gy = ruido(u / 1.6, v / 1.6 + 29) + 0.5 * ruido(u / 0.8 + 13, v / 0.8 - 7);
+    const k2 = 0.55 + 0.6 * borde;
+    const nx = N1.nx + k2 * gx, ny = N1.ny + k2 * gy, nz = N1.nz;
+    const lam = (nx * sx * ce + ny * sy * ce + nz * se) / Math.hypot(nx, ny, nz);
+    luz = 0.7 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+    // Hueco de sombra entre racimos dentro de la copa.
+    luz -= 0.22 * Math.max(0, -ruido(u / 1.1 + 5, v / 1.1 - 9) - 0.35);
   }
   // Sombra proyectada: algo más alto entre el punto y el sol.
   const tg = se / ce;
@@ -392,8 +456,11 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
     if (hs > h + paso * tg) { luz = Math.min(luz, -0.4 - 0.25 * (h <= 0)); break; }
   }
   const manchas = 0.34 * fbm(X / 220 + 40, Y / 220) + 0.18 * fbm(X / 60, Y / 60 + 21);
+  ULTIMO_DOSEL.tono = h > 0 ? N1.tono : 0;
   return Math.max(-1, Math.min(1, luz * 0.8 + manchas));
 };
+/** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
+export const ULTIMO_DOSEL = {tono: 0};
 
 export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
   const T = cargarTexturas();
@@ -438,7 +505,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
-      let d = 0, wb = 0, wu = 0;
+      let d = 0, wb = 0, wu = 0, tonoCopa = 0;
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
@@ -448,9 +515,14 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         if (c === 5) wu += w;
         if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
           const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
-          if (amp > 0) d += w * amp * dosel(X, Y, sol);
+          if (amp > 0) { d += w * amp * dosel(X, Y, sol); tonoCopa += w * amp * ULTIMO_DOSEL.tono; }
           else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
+        }
+        if (c === 4 && mPx < 4) { // cultivo a escala de calle: parcelas, surcos y rodadas (surcos)
+          const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
+          d += w * amp * 0.75 * surcos(X, Y, mPx);
+          if (amp >= 1) continue;
         }
         const t = T[nom];
         const texel = t.metros / 512;
@@ -500,7 +572,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         continue;
       }
       const f = Math.min(1, wb);
-      if (d > 0) { out[o] = 255 - 70 * f; out[o + 1] = 246 - 18 * f; out[o + 2] = 228 - 128 * f; out[o + 3] = d * 255; }
+      // Luz del dosel: verde oliva claro y poco saturado (hoja al sol a la luz de la tarde), con tinte por especie;
+      // el amarillo limón saturado de antes (185, 228, 100) hacía brillar cada copa como una escama.
+      if (d > 0) { const tq = tonoCopa; out[o] = 255 - (92 - 60 * tq) * f; out[o + 1] = 246 - (52 - 20 * tq) * f; out[o + 2] = 228 - (122 + 30 * tq) * f; out[o + 3] = d * 255; }
       else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }
     }
   }
@@ -591,6 +665,40 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
   return out;
 };
 
+/**
+ * A escala de ciudad el mar lo manda OpenStreetMap, no WorldCover: en puertos deportivos (el Vieux Port de Marsella, lleno
+ * de pantalanes y barcos) WorldCover marca «construido» la mitad de la dársena y los tejados procedimentales tapaban el
+ * agua (barrido global 12-11, Marsella hiperreal z17: medio puerto de tejados). Se borra la tierra pintada donde la
+ * distancia con signo al mar de OSM (servidor/costa-teselas.mjs, z10–14, mismo dato que la costa viva) dice mar, con un
+ * fundido de unos metros en la orilla. Sin tesela de costa (sin red), se deja como estaba.
+ */
+export const MAR_OSM_Z = 14;
+export const recortarMarOsm = async (rgba, z, x, y, costaPng = undefined) => {
+  const zc = Math.min(z, COSTA_Z[1]), d = 2 ** (z - zc), xc = Math.floor(x / d), yc = Math.floor(y / d);
+  const b = costaPng !== undefined ? costaPng : await teselaCosta(zc, xc, yc).catch(() => null);
+  const m = b && b.length ? leerPng(b) : null;
+  if (!m) return false;
+  const n = 2 ** z, C = 40075016.686;
+  const mPx = (C * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n);
+  const fundido = Math.max(3, 1.5 * mPx);
+  const muestra = (fx, fy) => { // bilineal sobre la tesela de costa (lado m.w)
+    const X = Math.max(0, Math.min(m.w - 1.001, fx * m.w - 0.5)), Y = Math.max(0, Math.min(m.h - 1.001, fy * m.h - 0.5));
+    const i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, R = (a, c) => m.rgb[(c * m.w + a) * 3];
+    return (R(i, j) * (1 - u) + R(i + 1, j) * u) * (1 - v) + (R(i, j + 1) * (1 - u) + R(i + 1, j + 1) * u) * v;
+  };
+  let tocados = 0;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const o = (j * 256 + i) * 4;
+    if (!rgba[o + 3]) continue;
+    const dm = decodificarDistancia(muestra(((x % d) + (i + 0.5) / 256) / d, ((y % d) + (j + 0.5) / 256) / d));
+    if (dm <= 0) continue;
+    const k = Math.max(0, 1 - dm / fundido);
+    rgba[o + 3] = Math.round(rgba[o + 3] * k);
+    tocados++;
+  }
+  return tocados;
+};
+
 /** Tesela pintada (PNG) o null. `ruta` = 'g/z/x/y.png' o 'f/z/x/y.png'; `q` = URLSearchParams. */
 export const teselaCobertura = async (ruta, q) => {
   const m = /^\/?([gf])\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/.exec(ruta);
@@ -602,6 +710,7 @@ export const teselaCobertura = async (ruta, q) => {
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s'))});
+  if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {
     const n = 2 ** z;

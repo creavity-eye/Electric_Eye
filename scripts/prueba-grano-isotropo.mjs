@@ -4,7 +4,9 @@
 import {pintarFoto} from '../servidor/cobertura-teselas.mjs';
 
 const SS = 512;
-const clases = [2, 4, 5, 6, 8, 10];
+// Cultivo (4) a z ≥ 15 tiene dirección a propósito (surcos y rodadas de una parcela real, servidor/cobertura-teselas.mjs,
+// surcos): se mide aparte que la orientación cambie de una comarca a otra (no todas las parcelas del mundo en la misma).
+const clases = [2, 5, 6, 8, 10];
 let mal = 0;
 for (const c of clases) {
   const out = pintarFoto(new Uint8Array(SS * SS).fill(c), 17, 68100, 46600, {g: 0.55});
@@ -18,6 +20,25 @@ for (const c of clases) {
   const ok = r < 2.2;
   if (!ok) mal++;
   console.log(`${ok ? 'BIEN' : 'MAL '} clase ${c}: filas ${de(filas).toFixed(2)} · columnas ${de(cols).toFixed(2)} · razón ${r.toFixed(2)} (máx. 2,2)`);
+}
+{
+  const {surcos} = await import('../servidor/cobertura-teselas.mjs');
+  // Dirección dominante (gradiente medio) de los surcos en 12 comarcas separadas 20 km.
+  const angs = [];
+  for (let q = 0; q < 12; q++) {
+    const X0 = 1e6 + q * 20000, Y0 = 2e6 + q * 13000;
+    let gxx = 0, gyy = 0, gxy = 0;
+    for (let j = 0; j < 60; j++) for (let i = 0; i < 60; i++) {
+      const X = X0 + i * 0.5, Y = Y0 + j * 0.5, f = surcos(X, Y, 0.3);
+      const dx = surcos(X + 0.1, Y, 0.3) - f, dy = surcos(X, Y + 0.1, 0.3) - f;
+      gxx += dx * dx; gyy += dy * dy; gxy += dx * dy;
+    }
+    angs.push((0.5 * Math.atan2(2 * gxy, gxx - gyy) * 180) / Math.PI);
+  }
+  const unicos = new Set(angs.map((a) => Math.round(((a % 180) + 180) % 180 / 10))).size;
+  const ok = unicos >= 5;
+  if (!ok) mal++;
+  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo: parcelas orientadas por comarca (${unicos} orientaciones distintas en 12 comarcas, mín. 5)`);
 }
 console.log(mal ? `${mal} clases con grano rayado` : 'TODO BIEN: grano isótropo');
 process.exit(mal ? 1 : 0);

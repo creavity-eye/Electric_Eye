@@ -100,6 +100,17 @@ export const dobleUnidad = (valor: number, unidad: string, idioma: Idioma, decim
   return {principal, secundaria, texto: `${f(principal, principal === imperial ? di : decimales)} · ${f(secundaria, secundaria === imperial ? di : decimales)}`};
 };
 
+/**
+ * Decimales de la cifra grande con doble unidad: los del valor FINAL (no los del valor que cuenta). Mientras la cifra
+ * crece, el valor imperial intermedio no es entero y salía con un decimal («17,327.7 mph»), más ancho que la tarjeta
+ * (reel Necoclí → ISS en inglés, 12-11, t = 39 s).
+ */
+export const decimalesCifra = (valorFinal: number, unidad: string, idioma: Idioma, decimales = 0, otro?: number) => {
+  const d = dobleUnidad(valorFinal, unidad, idioma, decimales, otro);
+  if (!d) return decimales;
+  return d.principal.unidad === unidad ? decimales : Number.isInteger(d.principal.valor) ? 0 : 1;
+};
+
 // ── Rótulo con línea guía en codo ────────────────────────────────────────────────────────────────────────────────────
 
 export type Caja = [number, number, number, number];

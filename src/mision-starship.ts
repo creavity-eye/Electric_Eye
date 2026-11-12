@@ -27,6 +27,7 @@ import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarSeguimiento, type Seguido} from './camara';
 import {sitioPlaca} from './placa-mision';
+import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 
@@ -447,6 +448,7 @@ varying float vAlt;
 varying vec3 vN;
 varying vec3 vP;
 varying float vRuido;
+varying float vCob;
 ${GLSL_RUIDO}
 void main() {
   float edad = uT - aT;
@@ -462,7 +464,12 @@ void main() {
   float r0 = (uR0 + uCrece * sqrt(e)) * (1.0 + h * uAbre) * (0.72 + 0.56 * n);
   float r = min(r0, uR0 * 14.0);
   vec4 cc = projectionMatrix * modelViewMatrix * vec4(c, 1.0);
-  r = max(r, uMinPx * max(cc.w, 0.0) / uFoco * (0.8 + 0.4 * n));
+  // Grosor mínimo en píxeles para que no parpadee, pero con la tinta que le toca: una estela real de 20–40 m vista desde
+  // cientos de km ocupa menos de un píxel; ensanchada a 10 px con alfa entero era un tubo blanco opaco cruzando el golfo
+  // (QA noche-imagen 12-11, t=20–26 s). Se conserva la «cantidad» de humo: alfa × ancho real / ancho pintado.
+  float rMin = uMinPx * max(cc.w, 0.0) / uFoco * (0.8 + 0.4 * n);
+  vCob = clamp(r / max(rMin, 1e-6), 0.0, 1.0);
+  r = max(r, rMin);
   vec3 p = c + aRadial * r;
   vN = aRadial;
   vP = p;
@@ -485,9 +492,10 @@ varying float vAlt;
 varying vec3 vN;
 varying vec3 vP;
 varying float vRuido;
+varying float vCob;
 void main() {
   if (vEdad < 0.0) discard;
-  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001);
+  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001) * mix(0.16, 1.0, vCob);
   // Se pierde en altura: densa en la troposfera, tenue por encima de ~40 km, nada por encima de ~170 km.
   a *= mix(1.0, mix(1.0, 0.3, smoothstep(30000.0, 100000.0, vAlt)) * (1.0 - smoothstep(140000.0, 175000.0, vAlt)), uAltura);
   vec3 n = normalize(vN);
@@ -788,6 +796,17 @@ const puntos = (n: number, anillo = false) => {
   return {obj, empezar, linea, poner, acabar};
 };
 
+/** Metros (de cohete) de la base de la pila sobre la mesa; separados, muy lejos. */
+const altPilaM = (z: number, mesa: number, kfp: number, separado: boolean) => (!separado ? Math.max(0, z - mesa) / kfp : 1e6);
+/**
+ * Factor de lectura de la nube del suelo: el de la pila mientras la pila está en ella (escalas de lectura compartidas,
+ * hasta ~300 m), y el de la plataforma después; nunca crece con el agrandamiento de la pila en vuelo.
+ */
+export const factorNubeSuelo = (fpPad: number, fpPila: number, altPila: number) => {
+  const k = Math.min(1, Math.max(0, (altPila - 150) / 300));
+  return Math.max(1, fpPila * (1 - k) + Math.min(fpPila, fpPad) * k);
+};
+
 /** Rótulo de texto en pantalla (canvas propio; se redibuja solo si cambia el texto o la escala). */
 type EstiloRotulo = 'hito' | 'nave' | 'propulsor';
 const FUENTE = '"Inter", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
@@ -852,12 +871,12 @@ const rotulo = () => {
     c.shadowColor = 'rgba(0,0,0,0.4)';
     c.shadowBlur = 6 * esc;
     c.shadowOffsetY = 2 * esc;
-    c.fillStyle = 'rgba(22,19,16,0.88)';
+    c.fillStyle = tinta(0.88);
     c.beginPath();
     c.roundRect(x0, y0, w0, h0, 4 * esc);
     c.fill();
     c.restore();
-    c.strokeStyle = 'rgba(247,241,230,0.35)';
+    c.strokeStyle = FILO;
     c.lineWidth = Math.max(1, esc);
     c.beginPath();
     c.roundRect(x0 + 0.5, y0 + 0.5, w0 - 1, h0 - 1, 4 * esc);
@@ -872,7 +891,7 @@ const rotulo = () => {
     c.fillText(lineas[0], x0 + barra + padX, y0 + padY);
     ctx2.letterSpacing = '0px';
     c.font = fSub;
-    c.fillStyle = '#F7F1E6';
+    c.fillStyle = CREMA;
     lineas.slice(1).forEach((l, i) => c.fillText(l, x0 + barra + padX, y0 + padY + tit * 1.2 + i * sub * 1.22));
     tex.needsUpdate = true;
     uTam.value.set(W, H);
@@ -1595,7 +1614,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       largoB = Math.max(80, (50 * mppB) / (k * fpB));
       anchoB = 2.4;
     }
-    pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0));
+    // Penacho en altura: se abre y se vuelve translúcido (aire enrarecido; retransmisiones de los IFT, T+1:30–2:40). Con la
+    // opacidad de la plataforma era una cuña naranja maciza de decenas de km sobre el golfo (QA 12-11, t=13–20 s).
+    const tenue = separado ? 1 : 1 - 0.4 * suave(12000, 45000, altB);
+    pBooster.fijar(t, rB, largoB, anchoB, opB * tenue * (booster.visible ? 1 : 0));
     {
       const sobre = booster.position.z - mesa;
       const opD = separado ? 0 : opB * (1 - suave(20 * kfp, 140 * kfp, sobre));
@@ -1709,8 +1731,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // ── Suelo y nube de lanzamiento ──
     // Mismo factor de lectura que pila, torre y mesa (escalas de lectura compartidas): con uno propio la nube crecía
     // más que la torre y la tapaba (crítico 11-11, PC t=4: «bola blanca»).
-    const fNube = Math.max(1, fpB);
-    const altPila = !separado ? Math.max(0, pN.z - mesa) / kfp : 1e6; // metros de cohete sobre la mesa
+    // La nube es del SUELO: lleva el factor de la plataforma (torre y mesa), no el de la pila en vuelo. Con la cámara de
+    // seguimiento la pila se agranda para leerse a 15–40 km de altura (legible()) y la nube crecía con ella hasta una
+    // tortita de ~40 km sobre el golfo (QA noche-imagen 12-11, t=10–13 s): una nube real de despegue mide ~1 km y se disipa.
+    const fNube = factorNubeSuelo(fpPad, fpB, altPilaM(pN.z, mesa, kfp, separado));
+    const altPila = altPilaM(pN.z, mesa, kfp, separado); // metros de cohete sobre la mesa
     suelo.scale.setScalar(Math.max(1, (60 * mppPad) / (110 * k)));
     (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-altPila / 260) * (s > 0 ? 1 : 0);
     suelo.visible = s > 0 && !separado;
@@ -1772,7 +1797,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       x = x * fNube - 1.4 * drift;
       y = y * fNube + 1.1 * drift;
       b.p.set(x, y, z);
-      b.tam = Math.max(Math.min(60, tam) * fNube * k, (13 + 6 * azar(i, 9)) * mppPad);
+      // Mínimo de 13–19 px por bocanada solo mientras la nube se resuelve en pantalla: de lejos (z ≤ 11) la nube real
+      // mide unos píxeles y se apaga en vez de quedarse como una mancha crema de decenas de km.
+      const tamReal = Math.min(60, tam) * fNube * k;
+      const pxReal = mppPad > 0 ? tamReal / mppPad : 1e9;
+      b.tam = pxReal > 3 ? Math.max(tamReal, (13 + 6 * azar(i, 9)) * mppPad) : tamReal;
+      const lejos = Math.min(1, pxReal / 3);
       b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
       // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
       const nx = x / (240 * fNube);
@@ -1796,7 +1826,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         hueco = 1 - engOn * dentro;
         b.c.lerp(fuego, 0.45 * engOn * Math.exp(-Math.max(0, borde - rH) / (1.5 * rH)) * Math.exp(-altPila / 500));
       }
-      b.a = hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+      b.a = lejos * hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
     }, solLocal);
 
     // ── Estela ──
@@ -2030,6 +2060,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       vehiculosMision.set(tg, [(x0 + rx) / (2 * rx), (ry - y1) / (2 * ry), (x1 + rx) / (2 * rx), (ry - y0) / (2 * ry)]);
       placasMision.set(tg, [(px + rx) / (2 * rx), (ry - py - Hh) / (2 * ry), (px + W + rx) / (2 * rx), (ry - py) / (2 * ry)]);
     };
+    // Las placas del mapa (hitos, propulsor) se van ANTES de que la vista espacial funda el mapa: en el fundido
+    // «SUPER HEAVY · CAPTURADO» y «CAPTURA EN LA TORRE» se transparentaban sobre la Tierra vista desde la órbita (12-11).
+    const antesDelEspacio = o.naveHasta != null ? 1 - suave(o.naveHasta - 0.8, o.naveHasta, s) : 1;
     if (tel && s > 0 && nave.visible) {
       const nombre = o.nombreVehiculo ? o.nombreVehiculo[idioma].toUpperCase() : 'STARSHIP';
       const vN = Math.round(naveVel(T) / 10) * 10;
@@ -2058,7 +2091,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const faseB = T < T_SEP + 9 ? 'GIRO' : T < 216 ? 'ENCENDIDO DE VUELTA' : T < 381 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
         : captura ? 'CAPTURADO' : 'AMERIZAJE';
       tagBooster.fijar('propulsor', [`${veh ? rotuloMision('PRIMERA ETAPA') : 'SUPER HEAVY'} · ${rotuloMision(faseB)}`, `${miles(vB)} km/h · ${altBk < 10 ? dec1(altBk) : miles(altBk)} km`],
-        booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))));
+        booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))) * antesDelEspacio);
       tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 26 * esc, 10 * esc);
       colocar(tagBooster, booster.position, Z.clone().applyQuaternion(booster.quaternion), ALTO_SUPER_HEAVY * booster.scale.x,
         R_COHETE * booster.scale.x, true);
@@ -2134,7 +2167,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const sH = reloj.video(h.T);
         // Un hito se lee en su momento (~6 s) y se va: «MAX-Q T+01:02» seguía pegado al Super Heavy en el aterrizaje
         // (crítico del 11-11). Con la cámara siguiendo un vehículo, ningún hito: tapaban el cohete.
-        const op = suave(0, 0.4, s - sH) * (1 - suave(6, 7, s - sH)) * (PANTALLA.seguir ? 0 : 1);
+        const op = suave(0, 0.4, s - sH) * (1 - suave(6, 7, s - sH)) * (PANTALLA.seguir ? 0 : 1) * antesDelEspacio;
         if (op <= 0) {
           h.r.fijar('hito', [''], new THREE.Vector3(), 0);
           continue;

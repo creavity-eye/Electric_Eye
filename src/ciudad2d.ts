@@ -135,9 +135,13 @@ const e = (x: unknown) => x as ExpressionSpecification;
 // (comparación de cadenas: < U+0370, antes del griego); si no, nada.
 const latino = (k: string) => ['case', ['<', ['coalesce', ['get', k], ''], '\u0370'], ['coalesce', ['get', k], ''], ''];
 const primero = (a: unknown[], b: unknown[], c: unknown[]) => ['case', ['!=', a, ''], a, ['!=', b, ''], b, c];
-const nombreOsm = (idioma: 'es' | 'en') => e(idioma === 'es'
-  ? primero(latino('name:es'), latino('name:latin'), latino('name_en'))
-  : primero(latino('name:en'), latino('name_en'), latino('name:latin')));
+/**
+ * Rótulos del plano de ciudad: el nombre propio local de OSM (en alfabeto latino), igual en español y en inglés. Con
+ * name:es primero, en Nueva York las estaciones salían traducidas («Calle 28», «Calle 34–Estación Penn») junto a las
+ * calles sin traducción («West 29th Street»): dos idiomas en el mismo cuadro (revisión 12-11). Los nombres propios de
+ * calles, barrios y monumentos se dejan como en el lugar; lo que la pieza escribe va en su idioma.
+ */
+const nombreLocal = () => e(primero(latino('name:latin'), latino('name_en'), latino('name')));
 /** Aparece entre Z0 y ZOOM_CIUDAD (de 0 a `max`). */
 const entrada = (max = 1) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, max]);
 /** Ancho de línea en metros reales a partir de z, como en los planos impresos: se dobla en cada nivel de zoom. */
@@ -338,20 +342,22 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   // asfalto real visto desde el aire es gris medio y toma polvo del suelo).
   const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#6A6762', ['secondary', 'tertiary'], '#77736D', '#837E77']);
   const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
-  // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
   const h = e(['coalesce', ['get', 'render_height'], 6]);
-  // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
+  const extruido = {'fill-extrusion-opacity': fundido(0.92),
+    'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
+    'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
+    'fill-extrusion-vertical-gradient': true};
   return [
     {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
       layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': asfalto, 'line-opacity': fundido(0.62),
         'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
           18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
+    // Tejados con el mosaico ee-tejados (src/ciudad3d.ts) anclado al mapa, nunca un color por rasgo: a z14–15 las teselas
+    // funden los edificios de una manzana o un barrio en un solo polígono (Sevilla z15: 13 rasgos en medio cuadro) y con
+    // un tono por rasgo el barrio entero salía de un solo color. Con el mosaico cada parcela cae en otro tono.
     {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
-      paint: {'fill-extrusion-pattern': 'ee-tejados', 'fill-extrusion-opacity': fundido(0.92),
-        'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
-        'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
-        'fill-extrusion-vertical-gradient': true}},
+      paint: {'fill-extrusion-pattern': 'ee-tejados', ...extruido}},
   ];
 };
 
@@ -384,11 +390,19 @@ const oscuroHex = (h: string) => { const v = parseInt(h.slice(1, 7), 16); return
  */
 const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name'],
   ['!', ['in', ['coalesce', ['get', 'subclass'], ''], ['literal', ['entrance', 'subway_entrance', 'train_station_entrance', 'platform', 'stop_position', 'bus_stop', 'halt']]]],
-  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]]]);
+  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]],
+  // Solo hitos (queja 12-11, Nueva York z16: «New York Hair Transplant Center», «One Medical», clínicas y peluquerías por
+  // todo el cuadro): monumentos, museos, templos, castillos, estadios, estaciones y universidades; nada de comercios,
+  // consultas, colegios ni bares, que en un mapa de ciudad desde el aire no se leen ni orientan.
+  // Revisión 12-11: ni universidades, ni teatros, ni estaciones de metro («CUNY Graduate Center», «Academia Estadounidense
+  // de Arte Dramático», «34th Street–Herald Square»): solo hitos de rango alto.
+  ['<=', ['coalesce', ['get', 'rank'], 99], 3],
+  ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['attraction', 'museum', 'castle', 'place_of_worship', 'stadium',
+    'monument', 'town_hall', 'zoo']]]]);
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const esc = p.esc ?? 1;
-  const n = nombreOsm(p.idioma);
+  const n = nombreLocal();
   const halo = {'text-halo-color': k.halo, 'text-halo-width': 1.4, 'text-halo-blur': 0.4};
   return [
     // Nombres de mares, lagos y bahías: punto en los lagos pequeños, a lo largo de la línea en los grandes.
@@ -407,17 +421,20 @@ export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
       layout: {'text-field': n, 'text-font': p.letra.cursiva, 'text-size': 12 * esc, 'text-max-width': 7,
         'symbol-placement': 'point'},
       paint: {'text-color': k.tintaVerde, ...halo}},
+    // Solo las vías principales (revisión 12-11, Nueva York oblicua a z15,6: ~25 nombres de calle tapaban la ciudad; en
+    // una vista de ciudad se leen 3–5 avenidas y los hitos), con mucho aire entre rótulos.
     {id: 'plano-rotulo-calle', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 13,
-      filter: clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'),
+      filter: clase('motorway', 'trunk', 'primary'),
       layout: {'text-field': n, 'symbol-placement': 'line', 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'viewport',
         'text-font': e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], ['literal', p.letra.media], ['literal', p.letra.recta]]),
         'text-size': e(['interpolate', ['linear'], ['zoom'],
           13, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 11 * esc, 10 * esc],
           17, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 15 * esc, 13 * esc]]),
         'symbol-sort-key': e(['match', ['get', 'class'], 'motorway', 0, 'trunk', 1, 'primary', 2, 'secondary', 3, 'tertiary', 4, 5]),
-        'symbol-spacing': 320, 'text-max-angle': 30},
+        'symbol-spacing': 900, 'text-max-angle': 30, 'text-padding': 40 * esc},
       paint: {'text-color': k.tintaSuave, ...halo}},
-    {id: 'plano-rotulo-barrio', type: 'symbol', source: S, 'source-layer': 'place', minzoom: 11.5, maxzoom: 16,
+    // Barrios hasta z15 (en la vista de calle sobran: «SAN DIEGO», «LA MACARENA» encima de los edificios 3D).
+    {id: 'plano-rotulo-barrio', type: 'symbol', source: S, 'source-layer': 'place', minzoom: 11.5, maxzoom: 15,
       // Sin rótulos administrativos con número («ZONA 3», «Comuna 10», «UPZ 85»): solo barrios con nombre propio.
       filter: e(['all', clase('suburb', 'quarter', 'neighbourhood'),
         ['!', ['any', ...'0123456789'.split('').map((d) => ['in', d, ['coalesce', ['get', 'name'], '']])]]]),

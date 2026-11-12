@@ -261,6 +261,9 @@ export const paletaDe = (id: EstiloId, preset?: PresetEstilo | null): Paleta =>
 const abs = (ruta: string) => new URL(ruta, document.baseURI).href;
 
 export const FUENTE_MEDIA = ['Noto Sans Medium'];
+/** Letra de los rótulos en placa (la de las demás placas del vídeo). */
+export const FUENTE_PLACA = ['Inter SemiBold'];
+export const FUENTE_PLACA_CURSIVA = ['Inter SemiBold Italic'];
 export const FUENTE_REGULAR = ['Noto Sans Regular'];
 export const FUENTE_CURSIVA = ['Noto Sans Italic'];
 // Serifas generadas con scripts/generar-glifos.py (Cinzel, EB Garamond y Tinos, OFL).
@@ -1402,8 +1405,11 @@ const capasEtiquetas = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rot: NonNull
 /** Etiquetas de pines y textos libres: siempre arriba del todo. */
 const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | null = null, placa = false): LayerSpecification[] => {
   // Letra de los rótulos: la del juego elegido o, si no hay, la del estilo (Times en el atlas, Garamond en el documental).
-  const recta = tipo?.recta ?? (atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA);
-  const cursiva = tipo?.cursiva ?? (atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA);
+  // Con placa (cartela oscura de cara a la cámara) el rótulo es un gráfico del vídeo, no un nombre del mapa: va en la letra
+  // de las demás placas (Inter de la telemetría, la leyenda y las cifras; src/lenguaje-grafico.ts). La Times dentro de la
+  // placa oscura mezclaba dos registros en el mismo plano (QA 12-11: «CORDILLERA DE LOS ANDES» junto a «UN PAÍS DE…»).
+  const recta = tipo?.recta ?? (placa ? FUENTE_PLACA : atlas ? FUENTE_TIMES : serifa ? FUENTE_SERIFA : FUENTE_MEDIA);
+  const cursiva = tipo?.cursiva ?? (placa ? FUENTE_PLACA_CURSIVA : atlas ? FUENTE_TIMES_CURSIVA : serifa ? FUENTE_SERIFA_CURSIVA : FUENTE_CURSIVA);
   const esc = tipo?.escala ?? 1;
   return [
   // Figuras 3D extruidas.

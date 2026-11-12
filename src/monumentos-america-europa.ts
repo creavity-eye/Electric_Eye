@@ -721,8 +721,9 @@ const warren = (color: string, metros: number, alto = 1) => mat(`war${color}|${m
 });
 const ventanas = (clave: string, o: OpcVentanas, modU: number, modV: number, rug = 0.3, metal = 0.25) => mat(`ven${clave}`, () => {
   const t = enMetros(texVentanas(clave, o), o.cols * modU, o.filas * modV);
-  return new THREE.MeshPhysicalMaterial({map: t, roughness: rug, metalness: metal, clearcoat: 0.5, clearcoatRoughness: 0.2,
-    vertexColors: true});
+  // userData.ventanas: fachada con vanos (src/hitos3d.ts le enciende las ventanas de noche).
+  return Object.assign(new THREE.MeshPhysicalMaterial({map: t, roughness: rug, metalness: metal, clearcoat: 0.5, clearcoatRoughness: 0.2,
+    vertexColors: true}), {userData: {ventanas: true}});
 });
 const vidrio = (color = '#6F8FA6', opacidad = 0.55) => mat(`vid${color}|${opacidad}`, () => new THREE.MeshPhysicalMaterial({color,
   roughness: 0.05, metalness: 0.3, transparent: true, opacity: opacidad, clearcoat: 1, envMapIntensity: 1.5, vertexColors: true,

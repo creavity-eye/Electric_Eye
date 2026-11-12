@@ -9,7 +9,7 @@
 //  5) La receta de la plantilla del chat «carga-estacion» y la guía del conector piden el regreso del propulsor.
 // Uso: node scripts/prueba-regreso-propulsor.mjs
 import {readFileSync} from 'node:fs';
-import {momentosRegreso, planMision, PRELUDIO_ESPACIO, regresoPropulsorVisible, regresosDe, veoPropulsor} from '../servidor/regreso-propulsor.mjs';
+import {DISOLVER_ESPACIO, HUECO_MINIMO_ESPACIO, momentosRegreso, planMision, PRELUDIO_ESPACIO, regresoPropulsorVisible, regresosDe, veoPropulsor} from '../servidor/regreso-propulsor.mjs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -53,9 +53,16 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
       const otro = idioma === 'en' ? /[áéíóúñ]|propulsor|plano/i : /\b(shot|booster|burn|added)\b/i;
       if (notas.some((n) => otro.test(n.replace(/Super Heavy/g, '')))) mal(`${quién}: notas en el otro idioma: ${notas.join(' | ')}`);
       comprobarOrden(camara, quién);
-      // El plan del chat vuelve: en 33 s (tras la captura) la cámara sigue a la nave como pedía el plan.
-      const tras = camara.filter((k) => k.t <= r.captura + 2.7).at(-1);
-      if (orbita && tras?.seguir !== 'starship') mal(`${quién}: tras la captura no vuelve el plan de antes (seguir ${tras?.seguir})`);
+      // Con la subida al espacio a menos de HUECO_MINIMO_ESPACIO s de la captura, la toma de la torre sigue hasta acabar el
+      // fundido: ningún corte entre la captura y el espacio (12-11: 1,4 s de plano general a z12 = fogonazo de mapa).
+      if (orbita) {
+        const cortes = camara.filter((k) => k.corte && k.t > r.captura && k.t < r.espacio + DISOLVER_ESPACIO);
+        if (r.espacio - (r.captura + 2.6) < HUECO_MINIMO_ESPACIO && cortes.length) {
+          mal(`${quién}: corte de plano en ${cortes.map((k) => k.t).join(', ')} s entre la captura y el fin del fundido al espacio`);
+        }
+        const enFundido = camara.filter((k) => k.t <= r.espacio + 1).at(-1);
+        if (!(enFundido?.zoom >= 16)) mal(`${quién}: durante el fundido al espacio el mapa no sigue en la torre (zoom ${enFundido?.zoom})`);
+      }
       const otra = regresoPropulsorVisible({...p, camara});
       if (otra.notas.length) mal(`${quién}: no es idempotente (${otra.notas.join(' | ')})`);
     }
@@ -106,6 +113,8 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
   const src = readFileSync(new URL('../src/orbita-acople.ts', import.meta.url), 'utf8');
   const v = Number(src.match(/PRELUDIO_ESPACIO = ([\d.]+)/)?.[1]);
   if (v !== PRELUDIO_ESPACIO) mal(`PRELUDIO_ESPACIO: ${v} en el editor y ${PRELUDIO_ESPACIO} en el servidor`);
+  const dis = Number(src.match(/DISOLVER_ESPACIO = ([\d.]+)/)?.[1]);
+  if (dis !== DISOLVER_ESPACIO) mal(`DISOLVER_ESPACIO: ${dis} en el editor y ${DISOLVER_ESPACIO} en el servidor`);
 }
 // 5) Recetas.
 {

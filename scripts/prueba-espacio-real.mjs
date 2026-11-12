@@ -26,7 +26,9 @@ if (!/rumboMapaEn\(p, sp\)/.test(ve)) mal('la subida no arranca con el rumbo de 
 if (!/if \(pre >= 1\) pintarHud/.test(ve)) mal('los rótulos de fase salen durante la subida');
 
 if (!/naveHasta: inicioEspacio/.test(leer('src/capa-ataques.ts')) || !/o\.naveHasta != null && s >= o\.naveHasta/.test(leer('src/mision-starship.ts'))) mal('en la subida se ven dos naves (la del mapa no cede a la 3D)');
-if (!/if \(alfa < 1\)[\s\S]{0,400}ctx\.globalAlpha = 1;/.test(ve)) mal('la nave 3D se funde con el mapa en la subida (debe ir entera)');
+if (!/if \(alfa < 1\)[\s\S]{0,700}ctx\.globalAlpha = mapaSigueNave\(p, tr\.s0 - PRELUDIO_ESPACIO\) \? 1 : alfa;/.test(ve)) {
+  mal('en la subida la nave 3D no va entera cuando el mapa la sigue, o no se funde cuando el mapa enseña otra cosa (posada sobre la torre)');
+}
 if (!/fijarPenacho/.test(ve)) mal('la nave 3D sube sin penacho antes del SECO');
 // B) Tesela de detalle.
 const tr = leer('src/espacio/tierra-real.ts');
@@ -41,7 +43,27 @@ for (const capa of ['BlueMarble_NextGeneration', 'VIIRS_SNPP_CorrectedReflectanc
 }
 for (const uso of ['nubesEn(vUv + desp)', 'nubesEn(vUv)', 'texture2D(detMapa']) if (!tr.includes(uso)) mal(`el sombreador no usa el detalle en «${uso}»`);
 if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón con el Sol a 30°');
-if (!/fijarDetalle\(detallesListos/.test(ve)) mal('la vista espacial no pone la tesela de detalle');
+// Revisión del 12-11 (reel Necoclí → ISS): limbo sin línea discontinua y bruma sin malva.
+{
+  const m = ve.match(/const SOL = new THREE\.Vector3\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)\.normalize\(\);/);
+  const sol = m ? m.slice(1).map(Number) : [0, 0, 0];
+  const elev = (Math.asin(sol[1] / Math.hypot(...sol)) * 180) / Math.PI;
+  if (!(elev >= 45)) mal(`Sol de la vista espacial a ${elev.toFixed(0)}° de elevación (< 45°): horizonte malva y oscuro, no el azul de las fotos de la ISS`);
+  const limbo = tr.slice(tr.indexOf('FRAG_LIMBO'));
+  const h = Number(tr.match(/holgura = \{value: radioKm \* \(1 - Math\.cos\(Math\.PI \/ (\d+)\) \*\* 2\) \* ([\d.]+)\}/)?.slice(1).reduce((a, b) => (1 - Math.cos(Math.PI / a) ** 2) * b * 6371));
+  const segs = Number(tr.match(/new THREE\.SphereGeometry\(radioKm, (\d+), \d+\), mat\)/)?.[1]);
+  const flecha = 6371 * (1 - Math.cos(Math.PI / segs) ** 2);
+  if (!/dot\(c, c\) < rd \* rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
+  if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
+}
+if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km y fina ≈0,5 km)');
+// Suelo cercano a 1080p (12-11, orden del usuario «subir el límite de resolución»): tesela fina al máximo de Blue Marble NG.
+{
+  const fino = Number(tr.match(/NIVEL_FINO = (\d+)/)?.[1]);
+  const km = ((288 / 2 ** fino) / 512) * 111.32;
+  if (!(km <= 0.55)) mal(`tesela fina a ${km.toFixed(2)} km por texel (≤ 0,55 km)`);
+  for (const u of ['texture2D(detMapa2', 'texture2D(detAux2']) if (!tr.includes(u)) mal(`el sombreador no usa la tesela fina («${u}»)`);
+}
 if (!/precargarDetalles\(p\)\]\)/.test(ve)) mal('la exportación no espera a la tesela de detalle');
 // Cobertura: misma cuenta que teselasDetalle (sin navegador).
 const g = 288 / 2 ** nivel;
@@ -53,7 +75,7 @@ for (const [lat, rumbo] of [[8, 20], [26, 97], [28, 60], [45, 90], [-30, 45]]) {
   const alto = (f1 - f0 + 1) * g;
   if (alto < 20) mal(`detalle de ${alto}° de alto en lat ${lat}`);
 }
-if (!/36° × 24°/.test(tr) || !/cLon \+ 18/.test(tr)) mal('la tesela de detalle no cubre ~36° × 24°');
+if (!/36° × 24°/.test(tr) || !/grueso: \{semiLon: 18, semiLat: 12, delante: 7\}/.test(tr)) mal('la tesela de detalle no cubre ~36° × 24°');
 
 // Con red: nitidez de una tesela real (nubes VIIRS sobre el Caribe) frente a la textura global.
 if (process.argv.includes('--red')) {
