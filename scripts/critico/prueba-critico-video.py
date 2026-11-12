@@ -51,5 +51,21 @@ if 'ESCALA' not in crece:
 ambas = informe([(30, 180), (30, 200), (90, 215), (90, None), (90, None)])
 if 'ESCALA' not in ambas:
     fallos += 1; print('MAL: con una nube saliendo, el salto real del cohete se pierde')
+# 4) Motas claras (tejados del pueblo) que desaparecen al moverse la cámara, cohete igual: sin ESCALA (t7,5, 12-11).
+def motas(ruta, n):
+    im = Image.open(ruta); d = ImageDraw.Draw(im); rng = np.random.default_rng(7)
+    for _ in range(n):
+        x, y = int(rng.integers(20, W - 20)), int(rng.integers(20, H - 20))
+        d.rectangle([x, y, x + 3, y + 3], fill=(245, 245, 240))
+    im.save(ruta)
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, n in enumerate([60, 60, 0, 0]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 60, None); motas(Path(d) / nombre, n)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: unas motas claras del fondo que desaparecen se marcan como salto de escala')
 print('crítico de vídeo (ESCALA con objetos que salen del cuadro): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
 sys.exit(1 if fallos else 0)

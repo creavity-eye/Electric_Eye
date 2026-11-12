@@ -1931,6 +1931,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       m.visible = T > 0.5;
     }
     (estelaFuego.material as THREE.ShaderMaterial).uniforms.uOp.value = T < T_SECO ? 0.85 * (T > T_MECO && T < T_SEP ? 0.3 : 1) : 0;
+    // La estela del ascenso se ha ensanchado ~1 km con el viento a T+6 min; vista desde la llegada (plano con la torre,
+    // t ≈ 28 s) era una cuña clara enorme que bajaba del cielo a la plataforma (crítica del 12-11). En la retransmisión
+    // del IFT-5 apenas queda un velo: se apaga mientras el propulsor vuelve.
+    (estelaHumo.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.86 * (1 - 0.9 * suave(320, 385, T));
 
     // ── Reingreso: plasma en la panza, halo, estela ionizada y franja luminosa ──
     const calor = act.has('reingreso') ? suave(2840, 2990, T) * (1 - suave(3380, 3640, T)) : 0;

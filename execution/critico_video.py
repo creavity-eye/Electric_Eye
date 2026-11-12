@@ -93,11 +93,17 @@ def areas_sin_bordes(s0, s1):
     def quitar(s):
         lab, n = ndimage.label(s, structure=est)
         if not n:
-            return 0.0
+            return []
         ids = set(np.unique(lab[cerca & s])) - {0}
-        fuera = np.isin(lab, list(ids)) if ids else np.zeros_like(s)
-        return float((s & ~fuera).sum()) / float(h * w)
-    return quitar(s0), quitar(s1)
+        tam = ndimage.sum(s, lab, range(1, n + 1))
+        return [float(tam[i - 1]) for i in range(1, n + 1) if i not in ids]
+    # Y sin motas: el sujeto son las manchas de ≥ 20 % de la mayor (en los dos fotogramas). Los tejados claros del pueblo
+    # que entran y salen al moverse la cámara (decenas de motas de 10–80 px frente a los ~600 px del cohete y su penacho)
+    # daban ESCALA ×2,7 en t7,5 (12-11).
+    c0, c1 = quitar(s0), quitar(s1)
+    mayor = max(c0 + c1 + [0.0])
+    umbral = 0.2 * mayor
+    return sum(c for c in c0 if c >= umbral) / float(h * w), sum(c for c in c1 if c >= umbral) / float(h * w)
 
 
 def main(carpeta):
@@ -142,6 +148,14 @@ def main(carpeta):
         hbase = float(np.median(hvec)) if hvec else 0
         if difs[i] > CORTE * 1.6 or (difs[i] > CORTE * 0.75 and difs[i] > 2.2 * base) or (hdif[i] > 0.2 and hdif[i] > 2.5 * hbase):
             cortes.append(fotos[i]['t'])
+    # Cortes del montaje que da el proyecto (critico-video.mjs, cortesProyecto): un corte entre planos de colores parecidos
+    # (la caída sobre el golfo → la llegada con la torre, t28, 12-11) no lo ve la diferencia de imagen y el cambio de plano
+    # se medía como un salto de escala dentro del mismo plano.
+    for tc in meta.get('cortesProyecto', []):
+        sig = next((f['t'] for f in fotos if f['t'] >= tc - 1e-6), None)
+        if sig is not None and sig not in cortes and sig > fotos[0]['t']:
+            cortes.append(sig)
+    cortes.sort()
     cortes.append(fotos[-1]['t'] + 1 / meta['fps'])
     planos = [round(cortes[i + 1] - cortes[i], 2) for i in range(len(cortes) - 1)]
     for i, dur in enumerate(planos):
