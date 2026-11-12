@@ -37,7 +37,22 @@ def medir(ruta):
     # Penacho/llama: cálido y claro (el penacho del render es crema anaranjado, no naranja puro: r−b ~0,2–0,5).
     penacho = (l > 0.55) & (r - b > 0.16) & (r > 0.7)
     claro = (l > 0.82) & (np.abs(r - b) < 0.12)
-    return {'peq': peq, 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()), 'sujeto': float((penacho | claro).mean())}
+    hist = np.histogramdd((np.asarray(im.resize((96, 54)), dtype=np.int32) // 64).reshape(-1, 3), bins=(4, 4, 4),
+                          range=((0, 4),) * 3)[0].ravel()
+    suj = penacho | claro
+    # Sujeto contra el borde (se sale del cuadro): píxeles de sujeto en la franja del 2 % de cada lado.
+    # Solo arriba y a los lados (abajo está el suelo: la base de la torre o la Tierra lo tocan con razón), y solo un
+    # OBJETO (0,5–35 % de la franja): un cielo claro o una nube que llena la franja es fondo, no algo que se sale.
+    bh, bw = max(2, h // 50), max(2, w // 50)
+    borde = 0
+    # Y que destaque de su franja (desviación > 0,12): el horizonte brumoso del atardecer (t0–t7) es claro pero
+    # uniforme (0,07); la nave que se sale por arriba sobre el golfo (t23) da 0,17.
+    for franja, lf in ((suj[:bh], l[:bh]), (suj[:, :bw], l[:, :bw]), (suj[:, -bw:], l[:, -bw:])):
+        fr = float(franja.mean())
+        if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
+            borde += int(franja.sum())
+    return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
+            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho}
 
 
 def main(carpeta):
@@ -50,12 +65,17 @@ def main(carpeta):
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
     # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
     difs = [0.0] + [float(np.abs(med[i]['peq'] - med[i - 1]['peq']).mean()) for i in range(1, len(fotos))]
+    # Cambio de color global (distancia de histogramas 4×4×4): un corte de la torre cercana a la vista aérea (t4→t5,
+    # 12-11) cambiaba poco la imagen media (0,135) pero mucho el color (0,30); un vuelo continuo da 0,02–0,10.
+    hdif = [0.0] + [float(np.abs(med[i]['hist'] - med[i - 1]['hist']).sum() / 2) for i in range(1, len(fotos))]
     cortes = [fotos[0]['t']]
     for i in range(1, len(fotos)):
         vec = [difs[j] for j in range(max(1, i - 2), min(len(difs), i + 3)) if j != i]
         base = float(np.median(vec)) if vec else 0
         fotos[i]['dif'] = round(difs[i], 3)
-        if difs[i] > CORTE * 1.6 or (difs[i] > CORTE * 0.75 and difs[i] > 2.2 * base):
+        hvec = [hdif[j] for j in range(max(1, i - 2), min(len(hdif), i + 3)) if j != i]
+        hbase = float(np.median(hvec)) if hvec else 0
+        if difs[i] > CORTE * 1.6 or (difs[i] > CORTE * 0.75 and difs[i] > 2.2 * base) or (hdif[i] > 0.2 and hdif[i] > 2.5 * hbase):
             cortes.append(fotos[i]['t'])
     cortes.append(fotos[-1]['t'] + 1 / meta['fps'])
     planos = [round(cortes[i + 1] - cortes[i], 2) for i in range(len(cortes) - 1)]
@@ -73,7 +93,18 @@ def main(carpeta):
             a0, a1 = med[i - 1]['sujeto'], m['sujeto']
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
+        if m['borde'] > 0.0015:
+            hallazgos.append(('alta', 'ENCUADRE', t, f'el sujeto toca el borde del cuadro ({m["borde"]*1e4:.0f}‰ del cuadro en la franja del borde): se sale de plano'))
         cajas = f.get('cajas', [])
+        # Texto sobre el penacho (no se lee): cajas en px de un cuadro de 1080 de ancho.
+        H, W = m['mascara'].shape
+        k = W / 1080.0
+        for c in cajas:
+            x0, y0, x1, y1 = [int(round(v * k)) for v in c['caja']]
+            x0, y0 = max(0, x0), max(0, y0)
+            zona = m['mascara'][y0:max(y0 + 1, y1), x0:max(x0 + 1, x1)]
+            if zona.size > 20 and zona.mean() > 0.3:
+                hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» sobre el penacho ({zona.mean()*100:.0f} % de la caja): no se lee'))
         if len(cajas) > TEXTOS_MAX:
             hallazgos.append(('media', 'TEXTO', t, f'{len(cajas)} bloques de texto a la vez (> {TEXTOS_MAX})'))
         for x in range(len(cajas)):
