@@ -1,0 +1,7 @@
+[10:44:24] == petición 01-global-12-komodo-atlas ==
+[10:44:30] árbol 0 en 82966552d6
+[10:44:30] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\01-global-12-komodo-atlas\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\01-global-12-komodo-atlas\navegador-1 --ancho 1920
+[10:45:25]   │ navegador: chrome
+[10:45:26]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[10:45:26]   │ 4 fotogramas en 51.9 s
+[10:45:27] navegador: 4 fotogramas, 13.93 s/fotograma, VRAM pico 0 MB
