@@ -39,12 +39,14 @@ const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-
 const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
 try {
-  const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
-  pag.on('pageerror', (e) => console.log('ERROR página:', e.message));
-  await pag.routeWebSocket(/.*/, () => {});
-  await pag.goto(`http://127.0.0.1:${puerto}/render.html`, {waitUntil: 'load'});
-  await pag.waitForFunction(() => typeof window.eeFotosCine === 'function', null, {timeout: 180000});
+  // Una página por variante: con varias seguidas en la misma, SwiftShader perdía el contexto WebGL (mapa congelado).
   for (const f of formatos) for (const idioma of idiomas) {
+    const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
+    pag.on('pageerror', (e) => console.log('ERROR página:', e.message));
+    pag.on('console', (m) => { if (/órbita|espacio|estaciones|GIBS|error|webgl|context/i.test(m.text()) || m.type() === 'error') console.log('consola:', m.text().slice(0, 200)); });
+    await pag.routeWebSocket(/.*/, () => {});
+    await pag.goto(`http://127.0.0.1:${puerto}/render.html`, {waitUntil: 'load'});
+    await pag.waitForFunction(() => typeof window.eeFotosCine === 'function', null, {timeout: 180000});
     const p = localizar(leer(`necocli-iss.${f}`), idioma);
     const q = {...p, ancho: p.ancho > p.alto ? 960 : 540, alto: p.ancho > p.alto ? 540 : 960};
     const t0 = Date.now();
@@ -87,6 +89,7 @@ try {
       return c.toDataURL('image/jpeg', 0.85);
     }, [fr, f === '9x16']);
     writeFileSync(join(SAL, `hoja-${f}-${idioma}.jpg`), Buffer.from(hoja.split(',')[1], 'base64'));
+    await pag.close();
     console.log(`${f} ${idioma}: ${fr.length} fotogramas en ${((Date.now() - t0) / 1000).toFixed(0)} s → ${dir}`);
   }
 } finally {

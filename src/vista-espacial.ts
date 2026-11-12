@@ -402,16 +402,12 @@ let tierra: THREE.Mesh;
 let matTierra: THREE.ShaderMaterial;
 let tierraReal: ReturnType<typeof crearTierraReal> | null = null;
 let estrellasMat: THREE.PointsMaterial;
+let cielo: THREE.Group;
 let luzSol: THREE.DirectionalLight;
 let nave: THREE.Group;
 let objetivo: THREE.Object3D | null = null;
 let objetivoId = '';
 let lienzoGL: HTMLCanvasElement;
-
-const azar = (i: number) => {
-  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
 
 const montar = () => {
   lienzoGL = document.createElement('canvas');
@@ -424,24 +420,32 @@ const montar = () => {
   escenaM = new THREE.Scene();
   camK = new THREE.PerspectiveCamera(45, 16 / 9, 5, 60000);
   camM = new THREE.PerspectiveCamera(45, 16 / 9, 0.5, 200000);
-  // Estrellas: campo ilustrativo (puntos tenues a gran distancia; la exposición de un cuadro iluminado apenas las capta).
-  const n = 2600;
-  const pos = new Float32Array(n * 3);
-  const col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const z = azar(i) * 2 - 1;
-    const a = azar(i + 9e3) * Math.PI * 2;
-    const r = Math.sqrt(1 - z * z);
-    pos.set([r * Math.cos(a) * 50000, z * 50000, r * Math.sin(a) * 50000], i * 3);
-    const b = 0.35 + 0.65 * Math.pow(azar(i + 7e3), 6);
-    const tinte = azar(i + 5e3);
-    col.set([b * (tinte > 0.8 ? 1 : 0.85), b * 0.9, b * (tinte < 0.2 ? 0.75 : 1)], i * 3);
-  }
-  const gEst = new THREE.BufferGeometry();
-  gEst.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  gEst.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // Estrellas reales: catálogo Yale BSC5 (9096 estrellas hasta magnitud ~6,5; public/espacio/estrellas-bsc5.json, el mismo
+  // del viaje al espacio), en su ascensión recta y declinación, giradas con la Tierra (marco ecuatorial: las constelaciones
+  // salen con su forma real sobre el limbo). Brillo por magnitud y color por índice B−V. Antes: 2600 puntos al azar.
   estrellasMat = new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false, transparent: true});
-  escenaK.add(new THREE.Points(gEst, estrellasMat));
+  cielo = new THREE.Group();
+  escenaK.add(cielo);
+  void fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>).then(({datos}) => {
+    const n = Math.floor(datos.length / 4);
+    const pos = new Float32Array(n * 3);
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const ra = (datos[i * 4] / 100) * (Math.PI / 180);
+      const de = (datos[i * 4 + 1] / 100) * (Math.PI / 180);
+      const mag = datos[i * 4 + 2] / 100;
+      const bv = datos[i * 4 + 3] / 100;
+      pos.set([Math.cos(de) * Math.cos(ra) * 50000, Math.sin(de) * 50000, -Math.cos(de) * Math.sin(ra) * 50000], i * 3);
+      const b = Math.min(1, 0.18 + 0.82 * Math.pow(10, -0.4 * (mag - 1)));
+      // B−V → tinte aproximado (azuladas < 0, blancas ~0,3–0,6, anaranjadas > 1).
+      const t = Math.min(1, Math.max(0, (bv + 0.3) / 1.9));
+      col.set([b * (0.75 + 0.25 * t), b * (0.82 + 0.1 * (1 - Math.abs(t - 0.4))), b * (1 - 0.45 * t)], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    cielo.add(new THREE.Points(g, estrellasMat));
+  }).catch((e) => console.warn('[órbita] sin catálogo de estrellas:', e));
   // Sol: disco y halo (aditivos) a 40 000 km en la dirección del Sol.
   const cvSol = document.createElement('canvas');
   cvSol.width = cvSol.height = 256;
@@ -600,6 +604,8 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     orientarTierraEn(m, seco[0] + avance, seco[1], rumbo);
     m.position.set(0, -(R_TIERRA_KM + altVista), 0);
   }
+  // El cielo gira con la Tierra (sin la hora sidérea: la vista no lleva fecha; el Sol también es de composición).
+  cielo.quaternion.copy(suelo.quaternion);
   // Naves.
   const {fase, k, indice} = faseAcople(u);
   const {d, radial} = distanciaAcople(u);
