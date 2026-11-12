@@ -672,7 +672,7 @@ export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: n
       await r.fotograma(t);
       // Pruebas (scripts/prueba-video-idiomas.mjs): mirar el mapa de cada fotograma (los rótulos que pinta MapLibre).
       (window as unknown as {eeMapaFotograma?: (m: unknown, t: number) => void}).eeMapaFotograma?.(r.mapa, t);
-      res.push({t, url: conImagen ? r.lienzo.toDataURL('image/jpeg', 0.85) : null, cajas: cajas()});
+      res.push({t, url: conImagen ? r.lienzo.toDataURL('image/jpeg', 0.95) : null, cajas: cajas()});
     }
     return res;
   } finally {
@@ -799,7 +799,7 @@ export const exportarVideo = async (
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
     await r.iniciar();
 
-    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, QUALITY_VERY_HIGH, WebMOutputFormat} =
+    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat} =
       await import('mediabunny');
     let formato: Mp4OutputFormat | WebMOutputFormat = new Mp4OutputFormat({fastStart: 'in-memory'});
     let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
@@ -820,7 +820,7 @@ export const exportarVideo = async (
         hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
       if (prueba?.supported) aceleracion = 'prefer-hardware';
     }
-    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate ?? QUALITY_VERY_HIGH, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
+    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
     const tarjeta = r.tarjeta();
     console.log(`[exportar] tarjeta: ${tarjeta} · codificador: ${aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'}`);
     output.addVideoTrack(fuente, {frameRate: p.fps});

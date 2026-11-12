@@ -75,8 +75,7 @@ const leerRendimiento = () => {
 export const ssMaxMemoria = (p, memoriaMB = 3000) => {
   if (!p?.ancho || !p?.alto) return 2;
   const px = p.ancho * p.alto, mpx = px / 1e6, fps = p.fps ?? 30, dur = p.duracion ?? 0;
-  const grande = px > 1920 * 1080 || fps > 30;
-  const bitrate = grande ? Math.min(80e6, Math.round(Math.max(8e6, px * fps * 0.1))) : Math.max(8e6, px * 30 * 0.1);
+  const bitrate = Math.round(Math.min(100e6, Math.max(20e6, px * fps * 0.35))); // = bitrateMaestro de src/formatos.ts
   const archivoMB = Math.round((bitrate * dur) / 8 / 1e6);
   const lienzos = mpx * 4 * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);
   return lienzos + archivoMB > memoriaMB ? 1 : 2;

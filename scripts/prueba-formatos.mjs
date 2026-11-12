@@ -28,8 +28,13 @@ const p4k60 = planExportacion({...base, ancho: 3840, alto: 2160, fps: 60});
 ok(p4k60.avc === 'avc1.640034', `4K/60 pide nivel 5.2, sale ${p4k60.avc}`);
 ok(planExportacion({...base, ancho: 3840, alto: 2160, fps: 30}).avc === 'avc1.640033', '4K/30 nivel 5.1');
 ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).avc === 'avc1.640028', '1080p/30 nivel 4.0');
-ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).bitrate === null, '1080p/30 mantiene el bitrate de la librería');
-ok(p4k60.bitrate > 40e6 && p4k60.bitrate <= 80e6, `bitrate 4K/60 ${p4k60.bitrate}`);
+// Máster al techo (12-11): bitrate siempre fijado; la «muy alta» de la librería (~11,6 Mbps en 1080p/30) daba bloques en
+// follaje, humo y mar. Reel 1080×1920/30 ≥ 20 Mbps; 4K/60 = 100 Mbps.
+const reel = planExportacion({...base, ancho: 1080, alto: 1920, fps: 30}).bitrate;
+ok(Number.isFinite(reel) && reel >= 20e6 && reel <= 25e6, `bitrate del reel 1080×1920/30 ${reel} (20–25 Mbps)`);
+ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).bitrate >= 20e6, '1080p/30 con bitrate de máster ≥ 20 Mbps');
+ok(p4k60.bitrate === 100e6, `bitrate 4K/60 ${p4k60.bitrate}`);
+ok(/bitrate: plan\.bitrate,/.test(readFileSync(new URL('../src/exportar.ts', import.meta.url), 'utf8')), 'el exportador usa el bitrate del plan, sin caer en la calidad de la librería');
 ok(planExportacion({...base, ancho: 3840, alto: 2160, fps: 60}, 500).ssMax === 1, 'con poca memoria el supermuestreo baja a ×1');
 // Estimación de render del servidor: mismo supermuestreo que el motor.
 const {ssMaxMemoria} = await import('../servidor/render.mjs');
