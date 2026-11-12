@@ -144,8 +144,11 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       // escala real (regla dura 7): seguimiento a medio camino de la torre (conTorre), mirando por la trayectoria de
       // vuelta, acercándose a ritmo constante hasta la captura; sin corte hasta que se funde la vista espacial.
       toma(r.captura - 3, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 180, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true, conTorre: 0.5}),
-      toma(r.captura + 0.4, {centro: r.e.origen, zoom: 16.85, rumbo: rumbo0 + 185, inclinacion: 60, seguir: 'propulsor', ...elemento}),
-      toma(Math.max(b, r.captura + 0.9), {centro: r.e.origen, zoom: 16.95, rumbo: rumbo0 + 189, inclinacion: 62, seguir: 'propulsor', ...elemento})];
+      // Acaba en primer plano de la torre (≥ 45 % del alto, como el plano fijo de la torre en la retransmisión del IFT-5):
+      // con conTorre el centro va a media torre y torre y propulsor capturado caben enteros.
+      toma(r.captura + 0.4, {centro: r.e.origen, zoom: 17.0, rumbo: rumbo0 + 185, inclinacion: 60, seguir: 'propulsor', ...elemento}),
+      toma(r.captura + 2, {centro: r.e.origen, zoom: 17.3, rumbo: rumbo0 + 188, inclinacion: 62, seguir: 'propulsor', ...elemento, curva: 'suave'}),
+      toma(Math.max(b, r.captura + 2.5), {centro: r.e.origen, zoom: 17.3, rumbo: rumbo0 + 189, inclinacion: 62, seguir: 'propulsor', ...elemento})];
     // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
     const planes = {
       boostback: [r.sep + 1.2, r.sep + 4.8, (a, b) => [

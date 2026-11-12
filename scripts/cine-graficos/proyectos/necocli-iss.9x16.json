@@ -218,7 +218,21 @@
    "inclinacion": 60,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 16.85,
+   "zoom": 17,
+   "seguir": "propulsor"
+  },
+  {
+   "id": "c33_5",
+   "t": 33.5,
+   "centro": [
+    -76.787,
+    8.445
+   ],
+   "rumbo": 213,
+   "inclinacion": 62,
+   "curva": "suave",
+   "vuelo": false,
+   "zoom": 17.3,
    "seguir": "propulsor"
   },
   {
@@ -232,7 +246,7 @@
    "inclinacion": 62,
    "curva": "suave",
    "vuelo": false,
-   "zoom": 16.95,
+   "zoom": 17.3,
    "seguir": "propulsor"
   },
   {
@@ -246,7 +260,7 @@
    "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 16.95,
+   "zoom": 17.3,
    "seguir": "propulsor"
   }
  ],

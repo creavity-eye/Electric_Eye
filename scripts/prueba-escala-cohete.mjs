@@ -166,6 +166,11 @@ for (const {quién, p, motor} of ENTRADAS) {
     if (!ok) { fuera = m; break; }
   }
   if (fuera) mal(`${quién}: en ${fuera.t.toFixed(2)} s (≤ 3 s antes de la captura) la torre, la mesa o el propulsor no están en cuadro (regla dura 7)`);
+  // La llegada acaba en primer plano de la torre (crítica del 12-11: terminaba con la torre al ~15 % del alto): ≥ 45 %
+  // desde captura + 1,5 s hasta el corte al espacio, en el mismo plano.
+  const fin45 = muestras.filter((m) => m.t >= r.captura + 1.5 && m.t <= Math.min(r.espacio, HASTA));
+  const abierto = fin45.find((m) => ALTO_TORRE / m.cuadroM < 0.45);
+  if (abierto) mal(`${quién}: tras la captura (${abierto.t.toFixed(2)} s) la torre ocupa ${Math.round((100 * ALTO_TORRE) / abierto.cuadroM)} % del alto (≥ 45 %)`);
   const cap = muestras.find((m) => m.t >= r.captura + 0.4);
   if (!cap || cap.v.zoom < ZOOM_CAPTURA || ALTO_TORRE / cap.cuadroM < 0.25) mal(`${quién}: en la captura (${r.captura} s) la torre no se ve de cerca (zoom ${cap?.v.zoom.toFixed(1)}, torre ${(100 * ALTO_TORRE / cap?.cuadroM).toFixed(0)} % del alto)`);
   const {notas} = regresoPropulsorVisible(p);
@@ -173,6 +178,16 @@ for (const {quién, p, motor} of ENTRADAS) {
   console.log(`${quién}: escala ×${Math.exp(peor.medio).toFixed(2)}/0,5 s (antes ×${Math.exp(peor.medioAntes).toFixed(2)}), ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} %/fotograma; ` +
     `${enTramo.length} planos en 0–${HASTA} s; Super Heavy en cuadro ${Math.round((100 * conProp.length) / tramo.length)} % del regreso, mínimo ${(100 * Math.min(...conProp.map((m) => m.f))).toFixed(1)} % del alto`);
   if (detalle) for (const m of muestras.filter((_, i) => i % 15 === 0)) console.log(`  ${m.t.toFixed(1)} plano ${m.idx} ${m.seguir ?? '-'} z${m.v.zoom.toFixed(2)} incl ${m.v.inclinacion.toFixed(1)} alt ${(m.v.elevacion ?? 0).toFixed(0)} m tamaño ${m.f ? (100 * m.f).toFixed(1) : '-'} % (antes ${m.fAntes ? (100 * m.fAntes).toFixed(1) : '-'} %)`);
+}
+// 4) Lo que la cuenta de arriba no ve (12-11: la prueba decía 18 % y el vídeo enseñaba el propulsor a 2–4 px en 24–25 s):
+//    el motor medía los m/px del propulsor en su posición del fotograma ANTERIOR (a 2 fps o tras un corte, a km de la
+//    actual). La escala debe medirse donde está en este fotograma. Sonda en navegador: estadoMision.propulsorPx.
+{
+  const mision = readFileSync(join(RAIZ, 'src/mision-starship.ts'), 'utf8');
+  if (!/const mppBahora = pxEn\(boosterSuelo\(TB, vA\)\.setZ\(boosterAltR\(TB\)\)\)/.test(mision) || /legible\(ALTO_SUPER_HEAVY, pxEn\(booster\.position\)/.test(mision)) {
+    mal('el factor de lectura del propulsor se mide en su posición del fotograma anterior (sale diminuto a 2 fps o tras un corte)');
+  }
+  if (!/propulsorPx:/.test(mision)) mal('estadoMision sin propulsorPx: la sonda de navegador no puede medir el propulsor');
 }
 console.log(fallos ? `prueba-escala-cohete: ${fallos} fallos` : 'prueba-escala-cohete: OK');
 process.exit(fallos ? 1 : 0);

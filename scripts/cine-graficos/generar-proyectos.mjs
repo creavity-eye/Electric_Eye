@@ -90,9 +90,11 @@ for (const f of ['16x9', '9x16']) {
     // (rumbo 205°: el propulsor baja «hacia» la torre en el cuadro) y se acerca a ritmo constante (z12,4 → z16,85); el
     // propulsor a escala real (LLEGADA_ANTES), leído por la llama del encendido de aterrizaje.
     toma(28.5, {zoom: 12.4, seguir: 'propulsor', corte: true, conTorre: 0.5, rumbo: 205, inclinacion: 48}),
-    toma(31.9, {zoom: 16.85, seguir: 'propulsor', rumbo: 210, inclinacion: 60}),
-    toma(37.9, {zoom: 16.95, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
-    toma(66, {zoom: 16.95, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
+    // Acaba en primer plano de la torre (≥ 45 % del alto, como el plano fijo de la torre del IFT-5).
+    toma(31.9, {zoom: 17.0, seguir: 'propulsor', rumbo: 210, inclinacion: 60}),
+    toma(33.5, {zoom: 17.3, seguir: 'propulsor', rumbo: 213, inclinacion: 62, curva: 'suave'}),
+    toma(37.9, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
+    toma(66, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
   ];
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
