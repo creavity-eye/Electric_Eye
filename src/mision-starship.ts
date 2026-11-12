@@ -193,7 +193,8 @@ export const relojMision = (plan: PlanMision) => {
 
 /** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
 const ASC_T = [0, 10, 30, 62, 100, 140, 161, 200, 260, 360, 450, 520];
-const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 66, 85, 113, 145, 160, 165]);
+// Separación a ~69 km (vuelo 5: Wikipedia «Starship flight test 5», «delivered to an altitude of 69 kilometers»).
+const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 69, 86, 113, 145, 160, 165]);
 const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
 /** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
 const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780, 3870, 3905, 3930],
@@ -202,7 +203,7 @@ const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780
 const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
 const REG_T = [161, 171, 186, 211, 237, 300, 362, 395, 403, 407, 415];
-const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
+const REG_ALT = curva(REG_T, [69, 74, 81, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
 // Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
 // entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
 // Crítico del 11-11 (PC, captura-despues-2): a 0,1 km de altura el propulsor seguía a ~60 m de la mesa y bajaba en el
