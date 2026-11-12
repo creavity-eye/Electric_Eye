@@ -119,8 +119,7 @@ export const bitrateMaestro = (px: number, fps: number) => Math.round(Math.min(1
 
 /**
  * Plan para un proyecto. `memoriaMB`: memoria que se le deja al render (por defecto 3000 MB, prudente para Chrome con
- * una pestaña oculta). A partir de 4K, o de 1080p a 60 fps, el bitrate se fija a mano (la calidad «muy alta» de la
- * librería se calcula por resolución y a 60 fps se queda corta de fluidez) y, si los lienzos no caben, el supermuestreo
+ * una pestaña oculta). El bitrate se fija siempre a mano (bitrateMaestro) y, si los lienzos no caben, el supermuestreo
  * baja a ×1.
  */
 export const planExportacion = (p: {ancho: number; alto: number; fps: number; duracion: number; opciones?: {desenfoqueMovimiento?: boolean}},

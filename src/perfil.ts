@@ -54,3 +54,11 @@ export const leerPerfil = () => {
 };
 
 if (activo) (window as unknown as {eePerfil?: typeof leerPerfil}).eePerfil = leerPerfil;
+
+/**
+ * ?renderClasico=1 (o globalThis.eeRenderClasico = true): la composición del render como antes del 12-11 (etalonaje de
+ * foto por la CPU, desenfoque de profundidad y halation sobre el cuadro entero). Solo para la prueba de render rápido
+ * (scripts/prueba-render-rapido.mjs), que exige la misma imagen y menos tiempo.
+ */
+export const renderClasico = () => (globalThis as unknown as {eeRenderClasico?: boolean}).eeRenderClasico === true ||
+  (typeof location !== 'undefined' && new URLSearchParams(location.search).get('renderClasico') === '1');

@@ -12,7 +12,7 @@ export const acabadoMapaDe = (estilo: string | undefined): AcabadoMapa =>
 
 let teselaGrano: HTMLCanvasElement | null = null;
 /** Tesela de grano 256² fija (semilla determinista): gris medio ± ruido de media cero, para fundir en «overlay». */
-const granoTesela = () => {
+export const granoTesela = () => {
   if (teselaGrano) return teselaGrano;
   const c = (teselaGrano = document.createElement('canvas'));
   c.width = c.height = 256;
@@ -157,18 +157,12 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
 };
 
 let muestraPeli: HTMLCanvasElement | null = null;
-let halo: HTMLCanvasElement | null = null;
-/**
- * `mascara3d`: el lienzo del mapa (MapLibre) con las piezas 3D marcadas en el alfa (src/luz-piezas3d.ts); allí la película
- * aplica solo la curva neutra (sin viraje dorado): el acero sigue gris y su calor viene del sol 3D.
- */
-export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa, mascara3d?: CanvasImageSource) => {
+/** Tablas de la película (R, G, B y la neutra del agua y de las piezas 3D) medidas en `src` (w×h). */
+export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: PeliculaMapa) => {
   const MW = 160, MH = 90;
-  const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
-  if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
   muestraPeli ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraPeli.getContext('2d', {willReadFrequently: true})!;
-  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
   let sr = 0, sb = 0;
   for (let i = 0; i < md.length; i += 4) { sr += md[i]; sb += md[i + 2]; }
@@ -184,6 +178,17 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
     lN[i] = lG[i];
     lB[i] = Math.round(255 * curvaFilmica(ct(x * gB)));
   }
+  return {lR, lG, lB, lN};
+};
+let halo: HTMLCanvasElement | null = null;
+/**
+ * `mascara3d`: el lienzo del mapa (MapLibre) con las piezas 3D marcadas en el alfa (src/luz-piezas3d.ts); allí la película
+ * aplica solo la curva neutra (sin viraje dorado): el acero sigue gris y su calor viene del sol 3D.
+ */
+export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa, mascara3d?: CanvasImageSource) => {
+  const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
+  if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
+  const {lR, lG, lB, lN} = lutsPelicula(ctx.canvas, w, h, p);
   if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d)) {
     const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;

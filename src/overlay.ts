@@ -1,3 +1,11 @@
+import {medir, perfilActivo, renderClasico} from './perfil';
+
+const medirPaso = <T>(clave: string, ctx: CanvasRenderingContext2D, f: () => T): T =>
+  medir(clave, () => {
+    const r = f();
+    if (perfilActivo) ctx.getImageData(0, 0, 1, 1);
+    return r;
+  });
 import {balanceBlanco} from './balance-blanco';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
@@ -8,8 +16,9 @@ import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
-import {acabadoLenteMapa, acabadoMapaDe, peliculaDe, peliculaMapa} from './lente-mapa';
-import {pintarPerspectivaAerea} from './perspectiva-aerea';
+import {acabadoLenteMapa, acabadoMapaDe, granoTesela, lutsPelicula, peliculaDe, peliculaMapa} from './lente-mapa';
+import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor-gl';
+import {degradadoPerspectiva, pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -232,17 +241,19 @@ const profundidadDeCampo = (ctx: CanvasRenderingContext2D, w: number, h: number,
   }
   const tmp = lienzo(serie + 'capa-simple', w, h);
   const t = tmp.getContext('2d')!;
+  // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
+  // El foco del plano (rack_focus) la desplaza.
+  const paradas = desplazarParadas([[0, 1], [0.12, 0.7], [0.26, 0], [0.86, 0], [1, 0.45]], foco - 0.5);
+  const sigma = (d * h) / 110;
   t.save();
   t.globalCompositeOperation = 'copy';
-  t.filter = `blur(${(d * h) / 110}px)`;
+  t.filter = `blur(${sigma}px)`;
   t.drawImage(src, 0, 0, w, h);
   t.restore();
   t.save();
   t.globalCompositeOperation = 'destination-in';
   const g = t.createLinearGradient(0, 0, 0, h);
-  // El fondo (arriba) se desenfoca, pero la franja de foco es ancha y la acción, en el tercio central, queda nítida.
-  // El foco del plano (rack_focus) la desplaza.
-  for (const [y, a] of desplazarParadas([[0, 1], [0.12, 0.7], [0.26, 0], [0.86, 0], [1, 0.45]], foco - 0.5)) g.addColorStop(y, `rgba(0,0,0,${a})`);
+  for (const [y, a] of paradas) g.addColorStop(y, `rgba(0,0,0,${a})`);
   t.fillStyle = g;
   t.fillRect(0, 0, w, h);
   t.restore();
@@ -490,33 +501,154 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  * curva, sin tocar el tono ni la saturación) y ganancia ≤ 1,25 (la viñeta y el acabado de lente de después bajan ~4 % el p95 medido). Nada local. Con p1/p99,5 no hacía nada (ya iba de 0 a 1).
  */
 let muestraNiveles: HTMLCanvasElement | null = null;
-export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+/** Tabla de niveles (la misma recta en los tres canales) medida en `src` (w×h), o null si no hace falta. */
+export const lutNiveles = (src: CanvasImageSource, w: number, h: number): Uint8ClampedArray | null => {
   const MW = 320, MH = 180;
   muestraNiveles ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraNiveles.getContext('2d', {willReadFrequently: true})!;
-  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
   const n = MW * MH, lums = new Float32Array(n);
   for (let i = 0; i < n; i++) lums[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
   lums.sort();
   const lo = lums[Math.floor(n * 0.02)], hi = lums[Math.floor(n * 0.95)];
   const gan = Math.min(1.25, (0.98 - 0.025) / Math.max(0.05, hi - lo));
-  if (gan <= 1.01) return;
+  if (gan <= 1.01) return null;
   const off = 0.025 - lo * gan; // salida = entrada·gan + off (0–1)
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
   const T = new Uint8ClampedArray(256);
   for (let v = 0; v < 256; v++) T[v] = Math.round((v / 255 * gan + off) * 255);
+  return T;
+};
+export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+  const T = lutNiveles(ctx.canvas, w, h);
+  if (!T) return;
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
   for (let i = 0; i < d.length; i += 4) { d[i] = T[d[i]]; d[i + 1] = T[d[i + 1]]; d[i + 2] = T[d[i + 2]]; }
   ctx.putImageData(img, 0, 0);
 };
+// Etalonaje de foto en la GPU (WebGL2). El bucle por píxel en la CPU, con getImageData/putImageData del cuadro entero,
+// costaba 147 ms por fotograma a 640×360 en SwiftShader (≈1,3 s a 1920×1080): era la etapa más cara de componerMapa
+// (perfil del reel «De Necoclí a la ISS», 12-11). Mismo cálculo, mismo orden y mismas constantes que la versión CPU.
+const FRAG_FOTO = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D img;
+uniform sampler2D curva;
+uniform ivec2 tam;
+uniform vec2 fRB;
+uniform vec3 luz;
+out vec4 o;
+vec3 px(ivec2 p) { return floor(texelFetch(img, p, 0).rgb * 255.0 + 0.5); }
+void main() {
+  ivec2 p = ivec2(int(gl_FragCoord.x), tam.y - 1 - int(gl_FragCoord.y));
+  vec4 t = texelFetch(img, p, 0);
+  vec3 c = floor(t.rgb * 255.0 + 0.5);
+  float r0 = c.r, g0 = c.g, b0 = c.b;
+  if (r0 > 140.0 && r0 > 2.2 * g0 && r0 > 2.2 * b0) { o = t; return; }
+  float L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255.0;
+  float agua = (L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.32 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
+  if (agua > 0.0 && p.x > 0 && p.y > 0 && p.x < tam.x - 1 && p.y < tam.y - 1) {
+    vec3 s = vec3(0.0);
+    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) s += px(p + ivec2(dx, dy));
+    r0 += (s.r / 9.0 - r0) * agua; g0 += (s.g / 9.0 - g0) * agua; b0 += (s.b / 9.0 - b0) * agua;
+  }
+  float gr = g0 / max(1.0, r0), rb = r0 / max(1.0, b0);
+  float wa = clamp((1.12 - gr) / 0.12, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
+  if (wa > 0.0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
+  float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
+  float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  float L2 = texelFetch(curva, ivec2(int(min(1023.0, floor(L * 1023.0 + 0.5))), 0), 0).r;
+  L2 = L2 + (L - L2) * 0.85 * agua;
+  float kk = L > 1e-4 ? L2 / L : 0.0;
+  float wl = L2 > 0.35 ? min(1.0, (L2 - 0.35) / 0.15) * max(0.0, min(1.0, (0.62 - L2) / 0.12)) : 0.0;
+  bool calido = r0 > 1.25 * b0 + 4.0;
+  float neu = L2 > 0.55 ? min(1.0, (L2 - 0.55) / 0.15) * (calido ? 0.08 : 0.35) : 0.0;
+  float ws = L2 < 0.3 ? (0.3 - L2) / 0.3 : 0.0;
+  float tt = 255.0 * L2;
+  vec3 C0 = vec3(r, g, b) * kk * 255.0;
+  vec3 C = C0 + (vec3(tt) - C0) * neu + tt * (luz * wl + vec3(-0.03, -0.005, 0.04) * ws);
+  o = vec4(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0, t.a);
+}`;
+type GlFoto = {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; cv: WebGLTexture; u: Record<string, WebGLUniformLocation | null>};
+let glFoto: GlFoto | null | false = null;
+const etalonajeFotoGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, curva: Float32Array, fR: number, fB: number,
+  luz: number[]): boolean => {
+  if (glFoto === false) return false;
+  if (!glFoto) {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, powerPreference: 'high-performance'});
+      if (!gl) throw new Error('sin WebGL2');
+      const sh = (tipo: number, src: string) => {
+        const x = gl.createShader(tipo)!;
+        gl.shaderSource(x, src);
+        gl.compileShader(x);
+        if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? 'sombreador');
+        return x;
+      };
+      const pr = gl.createProgram()!;
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG_FOTO));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) ?? 'programa');
+      gl.useProgram(pr);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const textura = (unidad: number) => {
+        const t = gl.createTexture()!;
+        gl.activeTexture(gl.TEXTURE0 + unidad);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+        return t;
+      };
+      const tx = textura(0), cv = textura(1);
+      const u = Object.fromEntries(['img', 'curva', 'tam', 'fRB', 'luz'].map((k) => [k, gl.getUniformLocation(pr, k)]));
+      gl.uniform1i(u.img, 0);
+      gl.uniform1i(u.curva, 1);
+      glFoto = {c, gl, tx, cv, u};
+    } catch (x) {
+      console.warn('[etalonajeFoto] sin GPU, por la CPU:', x);
+      glFoto = false;
+      return false;
+    }
+  }
+  const {c, gl, tx, cv, u} = glFoto;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  gl.viewport(0, 0, w, h);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, cv);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, curva.length, 1, 0, gl.RED, gl.FLOAT, curva);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
+  gl.uniform2i(u.tam, w, h);
+  gl.uniform2f(u.fRB, fR, fB);
+  gl.uniform3f(u.luz, luz[0], luz[1], luz[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (gl.getError() !== gl.NO_ERROR) { glFoto = false; return false; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.drawImage(c, 0, 0, w, h, 0, 0, w, h);
+  ctx.restore();
+  return true;
+};
+
 let muestraFoto: HTMLCanvasElement | null = null;
-export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
+/** Parámetros del etalonaje de foto medidos en `src` (w×h): curva de luminancia, balance R/B y tinte de las luces. */
+export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol: SolMapa) => {
   const MW = 192, MH = 108;
   muestraFoto ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraFoto.getContext('2d', {willReadFrequently: true})!;
   mc.imageSmoothingQuality = 'high';
-  mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
+  mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
   const n = MW * MH;
   const lums = new Float32Array(n);
@@ -549,12 +681,18 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   const curva = new Float32Array(TT);
   for (let i = 0; i < TT; i++) curva[i] = tono(i / (TT - 1));
   const luz = [0.05 + 0.05 * k, 0.008 * k, -(0.03 + 0.03 * k)];
+  return {curva, fR: gR / 255, fB: gB / 255, luz};
+};
+export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
+  const {curva, fR, fB, luz} = parametrosFoto(ctx.canvas, w, h, sol);
+  const TT = curva.length;
   const sombra = [-0.03, -0.005, 0.04];
+  // Lo de cada píxel, en la GPU (mismo cálculo; ver etalonajeFotoGPU). La CPU queda de respaldo y para la prueba de imagen.
+  if (!renderClasico() && etalonajeFotoGPU(ctx, w, h, curva, fR, fB, luz)) return;
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   // Suavizado 3×3 de la textura solo donde es agua (copia del original para leer vecinos).
   const src = new Uint8ClampedArray(d);
-  const fR = gR / 255, fB = gB / 255;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -603,6 +741,57 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.putImageData(img, 0, 0);
 };
 
+/** Lo mismo que hace la ruta clásica de componerMapa, como datos para el compositor de la GPU (src/compositor-gl.ts). */
+const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: EstiloId | undefined, vista: VistaOptica | undefined,
+  fuente: CanvasImageSource, hiper: boolean): PlanComposicion => {
+  const plan: PlanComposicion = {medir: perfilActivo ? medir : undefined};
+  const sol = solMapa(o, vista?.lat);
+  // Profundidad de campo (profundidadDeCampo / lenteAtlas).
+  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista);
+  const foco = vista?.foco ?? fraccionCentroOptico(w, h);
+  if (d > 0) {
+    if (estilo === 'atlas') {
+      const s = sigmaAtlas(d, h) * (hiper ? (h > w ? 0.55 : 0.75) : 1);
+      const niveles = hiper ? (h > w ? LENTE_HIPER_VERTICAL : LENTE_HIPER_APAISADO) : LENTE_ATLAS;
+      plan.dof = {bordeTransparente: false, niveles: niveles.map((n) => ({sigma: n.sigma * s, paradas: desplazarParadas(n.paradas, foco - 0.5)}))};
+    } else {
+      plan.dof = {bordeTransparente: true, niveles: [{sigma: (d * h) / 110,
+        paradas: desplazarParadas([[0, 1], [0.12, 0.7], [0.26, 0], [0.86, 0], [1, 0.45]], foco - 0.5)}]};
+    }
+  }
+  // Bruma de ciudad (brumaCiudad).
+  if (vista && (vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5) {
+    const fuerza = Math.min(1, Math.max(0, (vista.inclinacion - 52) / 22)) * Math.min(1, (vista.zoom - 12.5) / 1.2);
+    if (fuerza > 0) {
+      const noche = o.ciudadNoche ?? (estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica');
+      plan.bruma = {color: noche ? [14, 18, 28] : [232, 228, 220], alto: h * 0.3, paradas: [[0, 0.42 * fuerza], [0.45, 0.14 * fuerza], [1, 0]]};
+    }
+  }
+  plan.perspectiva = degradadoPerspectiva(h, vista, estilo, o, sol) ?? undefined;
+  if (estilo === 'satelite' || estilo === 'tierra') plan.niveles = lutNiveles;
+  if (hiper) {
+    const lut = new Uint8Array(256 * 4);
+    for (let i = 0; i < 256; i++) lut.set([curvaHiper[0][i], curvaHiper[1][i], curvaHiper[2][i], 255], i * 4);
+    plan.hiper = {lut, aire: Math.min(1, Math.max(0, ((vista?.inclinacion ?? 0) - 15) / 45)), fotograma: vista?.fotograma ?? 0,
+      amp: 7.5 * Math.min(1.4, Math.max(0.7, Math.min(w, h) / 1080))};
+  }
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) plan.foto = (src, ww, hh) => parametrosFoto(src, ww, hh, sol);
+  const e = o.etalonaje ?? 0;
+  if (e > 0) plan.sepia = e;
+  const sinLente = (globalThis as unknown as {eeSinLente?: boolean}).eeSinLente;
+  const peli = o.pelicula !== false && !sinLente ? peliculaDe(estilo, sol.calidez) : null;
+  if (peli) {
+    const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
+    g.eeDepurarMascara3d?.(fuente); // pruebas: scripts/prueba-dorada-piezas3d.mjs
+    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation};
+  }
+  if (o.lenteCine !== false && !sinLente) {
+    const a = acabadoMapaDe(estilo);
+    plan.lente = {vineta: a.vineta, grano: a.grano, fotograma: vista?.fotograma ?? 0, tesela: granoTesela()};
+  }
+  return plan;
+};
+
 /**
  * Dibuja el mapa con la óptica del proyecto: etalonaje (saturación y contraste más bajos,
  * negros levantados en tono cálido) y desenfoque de profundidad arriba y, más suave, abajo.
@@ -613,21 +802,28 @@ export const componerMapa = (
   vista?: VistaOptica,
 ) => {
   const e = o.etalonaje ?? 0;
+  // Perfil (?perfil=1): cada paso espera a que el lienzo termine, para que su coste no caiga en la lectura del siguiente.
+  const medir = <T>(clave: string, f: () => T): T => medirPaso(clave, ctx, f);
   ctx.save();
   // Épocas: etalonaje de archivo (sepia suave) encadenado al del estilo (src/epocas.ts).
   const filtro = [e > 0 ? `saturate(${1 - 0.18 * e}) contrast(${1 - 0.14 * e})` : '', filtroArchivo(o)].filter(Boolean).join(' ');
   ctx.filter = filtro || 'none';
   ctx.imageSmoothingQuality = 'high'; // el mapa puede venir al doble de resolución (supermuestreo)
-  ctx.drawImage(fuente, 0, 0, w, h);
+  medir('cm.dibujarMapa', () => ctx.drawImage(fuente, 0, 0, w, h));
   ctx.restore();
   const hiper = esHiperreal(estilo, o);
-  profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
-    vista?.foco ?? fraccionCentroOptico(w, h), hiper);
-  brumaCiudad(ctx, w, h, o, vista, estilo);
-  pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat));
-  if (estilo === 'satelite' || estilo === 'tierra') nivelesFoto(ctx, w, h);
-  if (hiper) etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0);
-  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat));
+  // Todo lo demás en un solo contexto WebGL2 (src/compositor-gl.ts): misma imagen, sin leer ni filtrar el cuadro entero
+  // en el lienzo 2D. ?renderClasico=1 (o sin WebGL2) sigue por la ruta de siempre, la de referencia de la prueba.
+  // EXPERIMENTAL (12-11): solo con ?compositorGL=1 o globalThis.eeCompositorGL. En SwiftShader a 1920×1080 aún tarda ×12 la
+  // ruta clásica y difiere hasta 19 niveles en píxeles sueltos (agua): no va por defecto hasta medirlo en una GPU real.
+  if (!renderClasico() && compositorGLPedido() && componerGL(ctx, w, h, planComposicion(o, w, h, estilo, vista, fuente, hiper))) return;
+  medir('cm.profundidad', () => profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
+    vista?.foco ?? fraccionCentroOptico(w, h), hiper));
+  medir('cm.bruma', () => brumaCiudad(ctx, w, h, o, vista, estilo));
+  medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
+  if (estilo === 'satelite' || estilo === 'tierra') medir('cm.niveles', () => nivelesFoto(ctx, w, h));
+  if (hiper) medir('cm.etalonajeHiperreal', () => etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0));
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat)));
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -640,10 +836,10 @@ export const componerMapa = (
   }
   // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
   const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
-  if (peli) peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
+  if (peli) medir('cm.pelicula', () => peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource)); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
   if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
-    acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0);
+    medir('cm.lente', () => acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0));
 };
 
 /**

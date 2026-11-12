@@ -56,15 +56,15 @@ export const tinteBruma = (perfil: PerfilBruma, sol: SolMapa | null, rumbo = 0):
 };
 
 export type VistaBruma = {zoom: number; inclinacion: number; lat?: number; rumbo?: number; /** Alto del mapa en px CSS (la escala de MapLibre). */ altoCss?: number};
-/** Pinta la perspectiva aérea sobre ctx (después del mapa, antes del etalonaje). Devuelve true si pintó. */
-export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number, h: number, v: VistaBruma | undefined,
-  estilo: EstiloId | undefined, o: Partial<OpcionesEstilo>, sol: SolMapa | null) => {
-  if (!v || v.inclinacion < 50 || o.perspectivaAerea === false) return false;
+/** Degradado de la perspectiva aérea (color y 17 paradas de alfa en 0–1 del alto), o null si no hay bruma. */
+export const degradadoPerspectiva = (h: number, v: VistaBruma | undefined, estilo: EstiloId | undefined, o: Partial<OpcionesEstilo>,
+  sol: SolMapa | null): {color: [number, number, number]; paradas: [number, number][]} | null => {
+  if (!v || v.inclinacion < 50 || o.perspectivaAerea === false) return null;
   const perfil = perfilBruma(estilo, o);
   const entra = Math.min(1, (v.inclinacion - 50) / 12) * Math.min(1, Math.max(0, (v.zoom - perfil.zoomDesde) / 2));
-  if (entra <= 0) return false;
-  const [r, g, b] = tinteBruma(perfil, sol, v.rumbo ?? 0);
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  if (entra <= 0) return null;
+  const color = tinteBruma(perfil, sol, v.rumbo ?? 0);
+  const paradas: [number, number][] = [];
   let alguna = false;
   const d0 = distanciaFila(0.6, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h);
   for (let i = 0; i <= 16; i++) {
@@ -73,9 +73,19 @@ export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number,
     const t = Math.min(1, Math.max(0, (0.45 - y) / 0.45));
     const a = entra * t * t * (3 - 2 * t) * brumaA(distanciaFila(y, v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? h) - d0, perfil);
     if (a > 0.004) alguna = true;
-    grad.addColorStop(y, `rgba(${r},${g},${b},${a.toFixed(4)})`);
+    paradas.push([y, +a.toFixed(4)]);
   }
-  if (!alguna) return false;
+  return alguna ? {color, paradas} : null;
+};
+
+/** Pinta la perspectiva aérea sobre ctx (después del mapa, antes del etalonaje). Devuelve true si pintó. */
+export const pintarPerspectivaAerea = (ctx: CanvasRenderingContext2D, w: number, h: number, v: VistaBruma | undefined,
+  estilo: EstiloId | undefined, o: Partial<OpcionesEstilo>, sol: SolMapa | null) => {
+  const d = degradadoPerspectiva(h, v, estilo, o, sol);
+  if (!d) return false;
+  const [r, g, b] = d.color;
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  for (const [y, a] of d.paradas) grad.addColorStop(y, `rgba(${r},${g},${b},${a.toFixed(4)})`);
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   ctx.fillStyle = grad;

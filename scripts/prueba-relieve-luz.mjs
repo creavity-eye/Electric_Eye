@@ -86,7 +86,10 @@ else {
   const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
   if ((ov.match(/pintarPerspectivaAerea\(/g) ?? []).length < 2) mal('overlay.ts no pinta la perspectiva aérea en vídeo y vista previa');
   // Satélite y Tierra: niveles de cámara (recta igual en los 3 canales) tras la bruma: el relieve no les baja el contraste.
-  if (!/pintarPerspectivaAerea\([^\n]*\);\n\s*if \(estilo === 'satelite' \|\| estilo === 'tierra'\) nivelesFoto\(/.test(ov)) mal('overlay.ts: nivelesFoto debe ir tras la bruma en Satélite y Tierra');
+  if (!/pintarPerspectivaAerea\([^\n]*\);\n\s*if \(estilo === 'satelite' \|\| estilo === 'tierra'\) (?:medir\('cm\.niveles', \(\) => )?nivelesFoto\(/.test(ov)) mal('overlay.ts: nivelesFoto debe ir tras la bruma en Satélite y Tierra');
+  // Ruta de la GPU (src/compositor-gl.ts): la perspectiva va en el pase base y los niveles se miden después de él.
+  const cgl = readFileSync(new URL('../src/compositor-gl.ts', import.meta.url), 'utf8');
+  if (!/E\.persp;\s*\n\s*if \(plan\.niveles\) \{\s*\n\s*correr\(/.test(cgl)) mal('compositor-gl.ts: los niveles deben medirse tras la bruma (pase base) en Satélite y Tierra');
 }
 // 5) Estilos, rutas y créditos.
 {
