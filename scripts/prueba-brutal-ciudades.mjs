@@ -92,7 +92,7 @@ try {
     const c = cat.find((x) => x.id === id);
     if (!c?.encuadre3d) { ver(false, `${id}: sin encuadre 3D en el catálogo`); continue; }
     const imgs = [];
-    for (const noche of [false, true]) {
+    for (const noche of args.includes('--noche') ? [true] : args.includes('--dia') ? [false] : [false, true]) {
       const e = c.encuadre3d;
       const p = {version: 1, id: `bc-${id}`, nombre: c.nombre, ancho: ANCHO, alto: ALTO, fps: 30, duracion: 3, estilo: 'atlas', esquema: 2,
         opciones: {relieve: true, globo: false, modelos3d: true, ciudades: true, mares: true, etiquetasPaises: true, idioma: 'es', idiomaElegido: true,
@@ -114,6 +114,7 @@ try {
         if (noche) ver(m.calidos > 0.0015, `${et}: ventanas y calles encendidas (${(m.calidos * 1000).toFixed(1)} ‰ de píxeles cálidos)`);
         if (noche) ver(m.media < 70, `${et}: es de noche (brillo medio ${m.media.toFixed(0)})`);
         imgs.push(url);
+        if (capt) writeFileSync(join(RAIZ, '.tmp', `bc-${id}-${noche ? 'noche' : 'dia'}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
       } catch (err) {
         ver(false, `${id} ${noche ? 'noche' : 'día'}: ${err.message.split('\n')[0]}`);
       } finally {
@@ -121,15 +122,32 @@ try {
       }
     }
     if (capt && imgs.length === 2) {
-      // Lámina: día arriba, noche abajo, con rótulo.
-      const pag = await nav.newPage({viewport: {width: ANCHO, height: ALTO * 2}});
-      const url = await pag.evaluate(async ([a, b, t]) => {
-        const c = document.createElement('canvas'); c.width = 960; c.height = 1080; // lámina a 960 de ancho
-        const x = c.getContext('2d');
-        for (const [i, u] of [a, b].entries()) { const im = new Image(); im.src = u; await im.decode(); x.drawImage(im, 0, i * 540, 960, 540); }
-        x.font = 'bold 22px sans-serif'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 960, 34); x.fillStyle = '#fff'; x.fillText(t, 12, 25);
+      // Lámina (regla 10): nuestro render a la izquierda y el referente real (foto de Commons, execution/referentes_ciudades.py)
+      // a la derecha; día arriba, noche abajo. El referente se recorta a 16:9 y lleva su crédito.
+      const refs = JSON.parse(existsSync(join(RAIZ, 'docs/img/brutal/referentes/referentes.json'))
+        ? readFileSync(join(RAIZ, 'docs/img/brutal/referentes/referentes.json'), 'utf8') : '{}');
+      const ref = (m) => {
+        const f = join(RAIZ, 'docs/img/brutal/referentes', `${id}-${m}.jpg`);
+        return existsSync(f) ? {url: 'data:image/jpeg;base64,' + readFileSync(f).toString('base64'), credito: `${refs[`${id}-${m}`]?.titulo ?? ''} · ${refs[`${id}-${m}`]?.licencia ?? ''}`} : null;
+      };
+      const pag = await nav.newPage({viewport: {width: 800, height: 600}});
+      const url = await pag.evaluate(async ([a, b, ra, rb, t]) => {
+        const c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+        const x = c.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, 1920, 1080);
+        const poner = async (u, dx, dy) => {
+          const im = new Image(); im.src = u; await im.decode();
+          const k = Math.max(960 / im.width, 540 / im.height), w = 960 / k, h = 540 / k;
+          x.drawImage(im, (im.width - w) / 2, (im.height - h) / 2, w, h, dx, dy, 960, 540);
+        };
+        const rot = (txt, dx, dy, tam = 22) => { x.font = `bold ${tam}px sans-serif`; const w = x.measureText(txt).width + 20;
+          x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(dx, dy, w, tam + 12); x.fillStyle = '#fff'; x.fillText(txt, dx + 10, dy + tam + 3); };
+        await poner(a, 0, 0); await poner(b, 0, 540);
+        for (const [r, dy] of [[ra, 0], [rb, 540]]) {
+          if (r) { await poner(r.url, 960, dy); rot(r.credito.slice(0, 90), 960, dy + 500, 14); } else rot('sin referente real', 1100, dy + 250);
+        }
+        rot(`${t} · Electric Eye`, 0, 0); rot('referente real (Wikimedia Commons)', 960, 0);
         return c.toDataURL('image/jpeg', 0.86);
-      }, [imgs[0], imgs[1], `${c.nombre} · día / noche${sufijo ? ' · ' + sufijo : ''}`]);
+      }, [imgs[0], imgs[1], ref('dia'), ref('noche'), `${c.nombre} · día / noche${sufijo ? ' · ' + sufijo : ''}`]);
       writeFileSync(join(RAIZ, 'docs/img/brutal', `ciudades-${id}${sufijo ? '-' + sufijo : ''}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
       await pag.close();
     }

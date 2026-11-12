@@ -153,7 +153,14 @@ class CapaHitos implements CustomLayerInterface {
     iluminar(this.escena, this.renderer!);
     this.luces = this.escena.children.filter((c) => !antes.has(c)) as THREE.Light[];
     // El reflejo de estudio (ponerEntorno, 0,45) alumbraba el monumento casi como de día: de noche, apenas.
-    this.escena.environmentIntensity = deNoche ? 0.05 : 0.45;
+    // En la ciudad el monumento se alumbra como sus vecinos (sol del mapa, cielo), no como una maqueta de estudio: con el
+    // contraluz de estudio (1,35) y el reflejo de entorno (0,45) sobre el vidrio con barniz, el Empire State o la torre de
+    // Bogotá salían como una columna blanca quemada (lámina docs/img/brutal/ciudades-nueva-york.jpg, 12-11).
+    this.escena.environmentIntensity = deNoche ? 0.0 : 0.12;
+    for (const l of this.luces) {
+      if (l.name === 'luz-contra') l.intensity *= 0.3;
+      if (l.name === 'luz-relleno') l.intensity *= 0.6;
+    }
     if (deNoche) {
       for (const l of this.luces) l.intensity *= 0.18;
       // Focos flojos: con 1,6 y 1,2 (y aún con 0,75 y 0,6) el monumento salía casi blanco, quemado contra la ciudad apagada.
@@ -232,7 +239,8 @@ class CapaHitos implements CustomLayerInterface {
       p.raiz.position.set(c.x - o.x, -(c.y - o.y), c.z);
       p.raiz.scale.set(m, m, m * crecer);
       p.raiz.visible = true;
-      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 0.5 : 0.45;
+      // Halo de los focos al pie: de noche, tenue; de día no hay focos que se vean.
+      (p.halo.material as THREE.MeshBasicMaterial).opacity = deNoche ? 0.3 : 0;
     }
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);

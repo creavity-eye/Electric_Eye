@@ -351,7 +351,12 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
  */
 const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has', 'name'],
   ['!', ['in', ['coalesce', ['get', 'subclass'], ''], ['literal', ['entrance', 'subway_entrance', 'train_station_entrance', 'platform', 'stop_position', 'bus_stop', 'halt']]]],
-  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]]]);
+  ['!', ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['entrance', 'bus']]]],
+  // Solo hitos (queja 12-11, Nueva York z16: «New York Hair Transplant Center», «One Medical», clínicas y peluquerías por
+  // todo el cuadro): monumentos, museos, templos, castillos, estadios, estaciones y universidades; nada de comercios,
+  // consultas, colegios ni bares, que en un mapa de ciudad desde el aire no se leen ni orientan.
+  ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['attraction', 'museum', 'castle', 'place_of_worship', 'stadium', 'railway',
+    'college', 'monument', 'town_hall', 'theatre', 'zoo', 'aerialway', 'harbor', 'ferry_terminal']]]]);
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const esc = p.esc ?? 1;

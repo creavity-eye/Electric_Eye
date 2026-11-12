@@ -370,15 +370,25 @@ void fachada(int cl, vec3 V, vec3 N) {
       np.z += losa * lodF * 0.6;
     }
     // Noche: ventanas encendidas al azar (semilla fija).
-    float pEnc = oficina > 0.5 ? 0.3 : 0.38; // fotos nocturnas: torres de oficinas ~30 % encendidas tras la jornada
+    // Fotos nocturnas de Manhattan, Bogotá o Dubái (a partir de las 21 h): ~15–25 % de ventanas encendidas, agrupadas por
+    // oficinas o pisos (tramos de 4 vanos × 2 plantas), cálidas en viviendas y mezcla cálida/fría en oficinas.
+    float pEnc = oficina > 0.5 ? 0.18 : 0.24;
+    // Nivel de detalle propio de la luz: ventana a ventana solo con celdas de ≥ 6–12 px; grupos con plantas de ≥ 5 px;
+    // más lejos, brillo medio (sin damero ni moiré).
+    float escN = max(du / vano, dz / fh);
+    float lodN = 1.0 - smoothstep(0.08, 0.18, escN);
+    float lodG = 1.0 - smoothstep(0.22, 0.5, dz / fh); // grupos de 2 plantas: con plantas de ≥ 2–4 px ya se resuelven
     float enc = step(fract(rv * 17.3), pEnc);
-    // De lejos, el promedio por tramos de 4 vanos en cada planta (oficinas encendidas o apagadas, que en las fotos nocturnas
-    // de Bogotá, Manhattan o Dubái se leen como bandas horizontales): variación que se resuelve, sin ruido ni torre lisa.
-    float rG = hs(vec2(floor(bi / 4.0) * 1.91 + sem, ft * 2.53 + sem * 0.37));
-    float encLejos = pEnc * smoothstep(0.35, 0.8, rG) * 1.8;
-    float encM = mix(mix(pEnc * 0.4, encLejos, lodZ * 0.5 + 0.5), enc, lod);
-    vec3 luz = mix(vec3(1.0, 0.74, 0.45) * 1.05, luzVentana(rv, oficina), lod);
-    emi += luz * ventM * (1.0 - cerrada * 0.85) * encM * uNoche * (cl == 4 ? 1.1 : 1.7);
+    float rG = hs(vec2(floor(bi / 4.0) * 1.91 + sem, floor(ft / 2.0) * 2.53 + sem * 0.37));
+    float grupo = step(1.0 - pEnc, rG);
+    // Dentro de un grupo encendido, no todas: 75 %.
+    float encM = mix(mix(pEnc * 0.6, grupo * 0.75 + pEnc * 0.1, lodG), enc * mix(1.0, grupo * 0.85 + 0.15, 0.7) * 1.8, lodN);
+    float fria = oficina * step(0.45, fract(rG * 7.7));
+    vec3 tonoG = mix(vec3(1.0, 0.72, 0.42), vec3(0.82, 0.88, 1.0), fria);
+    vec3 luz = mix(mix(mix(vec3(1.0, 0.76, 0.5), vec3(0.9, 0.87, 0.82), oficina * 0.4), tonoG, lodG), luzVentana(rv, oficina), lodN);
+    // Proporción real del vano: de lejos solo emite la superficie de ventana (no el muro), también en el muro cortina.
+    float areaLuz = mix(cl == 4 ? 0.5 : ww * wh, cl == 4 ? 0.5 * wy : ventM, lodN);
+    emi += luz * areaLuz * (1.0 - cerrada * 0.85) * encM * uNoche * 1.9;
   }
   // Luz de las farolas lavando el pie de las fachadas.
   emi += vec3(1.0, 0.68, 0.36) * uNoche * 0.11 * (1.0 - smoothstep(0.0, 7.0, z)) * gAlb;
@@ -860,7 +870,11 @@ class CapaEdificios implements CustomLayerInterface {
       const mc = MercatorCoordinate.fromLngLat({lng: o.en[0], lat: o.en[1]});
       return {x: (mc.x * n - canon.x) * tam, y: (1 - (mc.y * n - canon.y)) * tam, r: o.radio};
     }).filter((o) => o.x > -o.r - 50 && o.y > -o.r - 50 && o.x < tam + o.r + 50 && o.y < tam + o.r + 50);
-    return {edificios, tam, detalle, aspecto: aspecto(), ocultas};
+    // Europa del Este (Kiev, Minsk, Moscú, Járkov, Bucarest…): cubiertas de chapa pintada verde y gris, no teja.
+    const lon = ((canon.x + 0.5) / n) * 360 - 180;
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (canon.y + 0.5)) / n))) * 180) / Math.PI;
+    const chapaEste = aspecto() === 'europa' && lon > 22 && lon < 60 && lat > 43 && lat < 62;
+    return {edificios, tam, detalle, aspecto: aspecto(), ocultas, chapaEste};
   }
 
   /** Malla de Three.js de una tesela construida (en el worker o aquí). */
