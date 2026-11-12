@@ -45,6 +45,10 @@ for (const uso of ['nubesEn(vUv + desp)', 'nubesEn(vUv)', 'texture2D(detMapa']) 
 if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón con el Sol a 30°');
 // Revisión del 12-11 (reel Necoclí → ISS): limbo sin línea discontinua y bruma sin malva.
 {
+  const m = ve.match(/const SOL = new THREE\.Vector3\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)\.normalize\(\);/);
+  const sol = m ? m.slice(1).map(Number) : [0, 0, 0];
+  const elev = (Math.asin(sol[1] / Math.hypot(...sol)) * 180) / Math.PI;
+  if (!(elev >= 45)) mal(`Sol de la vista espacial a ${elev.toFixed(0)}° de elevación (< 45°): horizonte malva y oscuro, no el azul de las fotos de la ISS`);
   const limbo = tr.slice(tr.indexOf('FRAG_LIMBO'));
   const h = Number(tr.match(/holgura = \{value: radioKm \* \(1 - Math\.cos\(Math\.PI \/ (\d+)\) \*\* 2\) \* ([\d.]+)\}/)?.slice(1).reduce((a, b) => (1 - Math.cos(Math.PI / a) ** 2) * b * 6371));
   const segs = Number(tr.match(/new THREE\.SphereGeometry\(radioKm, (\d+), \d+\), mat\)/)?.[1]);

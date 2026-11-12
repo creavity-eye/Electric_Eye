@@ -152,7 +152,10 @@ export const precargarOrbitaAcople = (p?: Proyecto) => {
 // ── Escena ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Dirección del Sol (mundo: +X sentido de la marcha, +Y hacia arriba, +Z a la izquierda de la marcha). */
-const SOL = new THREE.Vector3(-0.42, 0.5, -0.76).normalize();
+// Sol alto (~53° sobre el horizonte bajo la nave), como en las fotos de día desde la ISS (iss056e201248): con 30° la
+// bruma del horizonte lejano salía malva y oscura (medido 12-11: (100, 84, 94) frente a (170, 213, 247) en la foto de la
+// NASA), porque allí el Sol ya estaba casi rasante. Prueba: scripts/prueba-espacio-real.mjs (elevación ≥ 45°).
+const SOL = new THREE.Vector3(-0.3, 0.8, -0.52).normalize();
 
 const MODELOS_OBJETIVO: Record<string, () => THREE.Object3D> = {};
 /** Punto de enganche: modelo 3D (en metros, puerto en el origen, cuerpo hacia −X) de un objetivo registrado. */
