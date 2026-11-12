@@ -10,6 +10,8 @@
 //     la etiqueta hacia t = 48 s en 16:9 y 9:16 EN): se simula el fotograma con las zonas seguras reales (src/reel.ts),
 //     HUD primero, título después y la etiqueta al final (sitioEtiquetaMarcador), y se exige que la regla antigua
 //     («encima, o debajo si pisa los datos») SÍ pisaba el título en algún punto: la prueba cubre el caso del vídeo.
+//  8) la nave mantiene su tamaño (16:9): ±25 % de la mediana del tramo y ≤ 6 % de cambio entre muestras; ≥ 8 % del
+//     ancho. En 9:16 se informa (AVISO) sin fallar: pendiente.
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
@@ -43,6 +45,7 @@ const textos16 = (() => {
 })();
 for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
   let previa = null;
+  const anchos = [];
   const peor = {nave: 1, tam: 1, giro: 0, salto: 0, techo: 1};
   const etq = {muestras: 0, antiguaPisa: 0, sinSitio: 0, pisa: 0};
   for (let i = 0; i <= 500; i++) {
@@ -63,6 +66,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     peor.nave = Math.min(peor.nave, dentro(centro) ? frac : 0);
     peor.tam = Math.min(peor.tam, largoPx);
     if (!dentro(centro) || frac < 0.7) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave fuera de cuadro (centro ${centro.x.toFixed(2)}, ${centro.y.toFixed(2)}; ${(frac * 100).toFixed(0)} % de su caja dentro)`);
+    anchos.push([u, fase, largoPx]);
     const minNave = aspecto > 1 ? 0.08 : 0.04;
     if (largoPx < minNave) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave mide ${(largoPx * 100).toFixed(1)} % del ancho (< ${minNave * 100} %)`);
     // 7) 16:9: la caja proyectada de la nave no se cruza con el título de paso ni con el bloque de datos (12-11, lámina
@@ -155,6 +159,25 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       if (aspecto < 1 && techo < 0.45) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja sube al ${(techo * 100).toFixed(0)} % de arriba (9:16, ≥ 45 %)`);
       if (aspecto > 1 && techo < 0.25) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja sube al ${(techo * 100).toFixed(0)} % de arriba (bajo los rótulos, ≥ 25 %)`);
     }
+  }
+  // 8) «El cohete debe mantener su tamaño» (usuario, 12-11): la nave salía al 18 % en la inserción, al 6 % en la
+  //    persecución gran angular y al 16 % acoplada (9:16: 39 % → 5 % → 17 %). Su ancho en pantalla no se aparta más de
+  //    ±25 % de la mediana del tramo y entre dos muestras (0,06 s) cambia ≤ 6 % (acercamiento suave, nunca a saltos).
+  {
+    const ws = anchos.map((a) => a[2]).sort((a, b) => a - b);
+    const med = ws[Math.floor(ws.length / 2)];
+    // 9:16: pendiente (la pareja tiene que caber en un cuadro estrecho: la nave va del 8 al 22 %); se informa, no falla.
+    const estricto = aspecto > 1;
+    const aviso = (m) => (estricto ? mal(m) : console.log('AVISO:', m));
+    let fuera = 0, salto = 0;
+    for (let i = 0; i < anchos.length; i++) {
+      const [u, fase, w] = anchos[i];
+      if (w < med * 0.75 || w > med * 1.25) { fuera++; if (fuera <= 3) aviso(`${nombre} u=${u.toFixed(3)} (${fase}): la nave mide ${(w * 100).toFixed(1)} % del ancho, fuera de ±25 % de su tamaño (${(med * 100).toFixed(1)} %)`); }
+      if (i && Math.abs(w / anchos[i - 1][2] - 1) > 0.06 && !(fase === 'faseo' && anchos[i - 1][1] === 'insercion')) { salto++; if (salto <= 3) aviso(`${nombre} u=${u.toFixed(3)} (${fase}): la nave cambia ${((w / anchos[i - 1][2] - 1) * 100).toFixed(0)} % de tamaño en 0,06 s`); }
+    }
+    if (fuera > 3) aviso(`${nombre}: la nave cambia de tamaño en ${fuera} muestras más`);
+    if (salto > 3) aviso(`${nombre}: la nave salta de tamaño en ${salto} muestras más`);
+    console.log(`${nombre}: la nave mide ${(ws[0] * 100).toFixed(1)}–${(ws[ws.length - 1] * 100).toFixed(1)} % del ancho (mediana ${(med * 100).toFixed(1)} %)`);
   }
   if (detalle) console.log(nombre, JSON.stringify(peor), JSON.stringify(etq));
   console.log(`${nombre}: la Tierra ocupa como mínimo el ${(peor.tierra * 100).toFixed(0)} % del alto`);

@@ -25,8 +25,8 @@ export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 // la mitad de abajo, contra la Tierra, y no bajo el título de paso (12-11, lámina t45,5: «PASO 5 · ENCUENTRO» la tapaba).
 export const PER_HORIZONTAL = {vfov: 72, baja: 12, lado: 40, atras: 45, alto: 60, costado: 25};
 /** Plano de inserción (nave sola): detrás, encima y al lado (m) y vista bajada (°). */
-export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12};
-export const PER_VERTICAL = {vfov: 84, baja: -8, mira: 0};
+export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12, lejosVertical: 2.4};
+export const PER_VERTICAL = {vfov: 84, baja: -8, mira: 0, atras: 40, alto: 14, costado: 6};
 
 /**
  * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
@@ -41,7 +41,9 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // Todos los planos se miden desde la nave: en el faseo la nave aparece a 50 km del objetivo y un plano anclado al
   // origen dejaba la cámara a 25 km de las dos naves a mitad del paso (12-11: cuadros negros, t = 44 s del reel).
   // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
-  const ins = {pos: centroNave.clone().add(new THREE.Vector3(INSERCION.atras + Math.sin(u * 4) * 8, INSERCION.alto, LADO * INSERCION.costado)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: INSERCION.baja};
+  // 9:16: el mismo plano más lejos (la nave salía al 39 % del ancho y en la persecución al 5 %: «el cohete debe mantener su tamaño»).
+  const fIns = vertical ? INSERCION.lejosVertical : 1;
+  const ins = {pos: centroNave.clone().add(new THREE.Vector3((INSERCION.atras + Math.sin(u * 4) * 8) * fIns, INSERCION.alto * fIns, LADO * INSERCION.costado * fIns)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: INSERCION.baja};
   // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
   // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro. En 9:16 mira más arriba
@@ -54,7 +56,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // horizonte está 19,8° por debajo de la horizontal y el objetivo lejano, en la horizontal: con 42° de campo no caben los
   // dos. La persecución abre el campo (gran angular, como las cámaras de a bordo) y baja la vista: el horizonte queda
   // por encima del 30 % de abajo y el objetivo sigue bajo los rótulos (scripts/prueba-encuadre-orbita.mjs, 6).
-  const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + PER_HORIZONTAL.atras, PER_HORIZONTAL.alto, LADO * PER_HORIZONTAL.costado)),
+  const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + PER_VERTICAL.atras, PER_VERTICAL.alto, LADO * PER_VERTICAL.costado) : new THREE.Vector3(L * 0.5 + PER_HORIZONTAL.atras, PER_HORIZONTAL.alto, LADO * PER_HORIZONTAL.costado)),
     mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? PER_VERTICAL.mira : 10, vertical ? 0 : -LADO * PER_HORIZONTAL.lado)), baja: vertical ? PER_VERTICAL.baja : PER_HORIZONTAL.baja};
   const vfovPer = vertical ? PER_VERTICAL.vfov : PER_HORIZONTAL.vfov;
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
@@ -99,7 +101,8 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const pb = kPer < 1 ? centroNave : pivoteLat;
   // Primero se aleja de la nave (distancia y giro) y luego desplaza el centro hacia la pareja: la nave nunca se sale.
   const kPiv = k * k;
-  const kDist = Math.sqrt(k);
+  // 16:9: distancia lineal (con la raíz la nave encogía un 32 % a mitad del paso a la pareja); 9:16: primero se aleja.
+  const kDist = vertical ? Math.sqrt(k) : k;
   const pivote = pa.clone().lerp(pb, kPiv);
   const oa = a.pos.clone().sub(pa);
   const ob = b.pos.clone().sub(pb);
