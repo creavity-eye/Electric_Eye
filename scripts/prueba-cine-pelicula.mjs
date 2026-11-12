@@ -102,8 +102,14 @@ if (!existsSync(join(DATOS, 'eox', '0', '0', '0.jpg'))) {
     const d = m.dorada, P = PERFIL_DORADA;
     // Mínimo sobre TIERRA (el agua se protege del viraje y sigue azul: con el mar de agua viva, azul petróleo, el cuadro
     // entero bajaba a 1,23 con la tierra en hora dorada; 12-11). Máximo sobre el cuadro entero: que el mar no se embarre.
-    const nt = spawnSync('python3', ['execution/naturalidad_foto.py', r.doradaSin, r.dorada], {encoding: 'utf8'});
-    const rbT = nt.status === 0 ? JSON.parse(nt.stdout)[r.dorada].rb_tierra ?? d.rb : d.rb;
+    // Y por DEBAJO de la perspectiva aérea (45 % superior): el aire lejano no es tierra. En los planos de hora dorada de AI
+    // Telly (us-space-force) el sexto de arriba da R/B 1,02–1,31 aunque el cuadro esté a 1,4–1,5, y prueba-relieve-luz
+    // limita el tinte del aire a ≤ 1,27; medida con la bruma, la tierra bajaba a 1,18 con el suelo de abajo a 1,27–1,32 (12-11).
+    const bajo = (f) => f.replace(/(\.\w+)$/, '-bajo$1');
+    spawnSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfor a,b in zip(sys.argv[1::2],sys.argv[2::2]):\n im=Image.open(a); w,h=im.size; im.crop((0,int(h*0.45),w,h)).save(b)',
+      r.doradaSin, bajo(r.doradaSin), r.dorada, bajo(r.dorada)]);
+    const nt = spawnSync('python3', ['execution/naturalidad_foto.py', bajo(r.doradaSin), bajo(r.dorada)], {encoding: 'utf8'});
+    const rbT = nt.status === 0 ? JSON.parse(nt.stdout)[bajo(r.dorada)].rb_tierra ?? d.rb : d.rb;
     console.log(`     dorada: R/B de la tierra ${rbT.toFixed(2)}`);
     if (rbT < P.rbMin) fallos.push(`hora dorada: R/B de la tierra ${rbT.toFixed(2)} < ${P.rbMin}`);
     if (d.rb > P.rbMax) fallos.push(`hora dorada: R/B ${d.rb.toFixed(2)} > ${P.rbMax} (el mar se embarra)`);

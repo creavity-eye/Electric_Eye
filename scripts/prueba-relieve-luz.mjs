@@ -5,7 +5,7 @@
 //     espaldas al sol más oscuras que las de cara, el llano/mar transparente (sin bachas), sol cuantizado.
 //  3) Terrarium de reserva por debajo de z10.
 //  4) Perspectiva aérea: distancia por fila creciente hacia arriba; regla 8 (contraste a 5 km del primer plano ≤ 60 % en
-//     los de foto); tinte cálido de cara al sol bajo y frío de espaldas; nada sin inclinación.
+//     los de foto); tinte del aire como AI Telly: con sol bajo R/B 1,08–1,27 (menos de espaldas), de día 0,85–0,96; nada sin inclinación.
 //  5) Todos los estilos del catálogo tienen opacidad de luz; ruta en el servidor y en Vite; créditos de Copernicus.
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-relieve-luz.mjs
 import {readFileSync} from 'node:fs';
@@ -80,7 +80,11 @@ else {
   if (!(graf.techo < foto.techo)) mal('los gráficos deben llevar menos bruma que los de foto');
   const sol = {azimut: 250, elevacion: 10, calidez: 1};
   const [r1, , b1] = tinteBruma(foto, sol, 250), [r2, , b2] = tinteBruma(foto, sol, 70);
-  if (!(r1 / b1 > 1.15 && r2 / b2 < 0.9)) mal(`tinte: de cara al sol R/B ${(r1 / b1).toFixed(2)}, de espaldas ${(r2 / b2).toFixed(2)}`);
+  // Tinte del aire medido en AI Telly (sexto superior, 12-11): con sol bajo (vídeo de hora dorada, 19 planos) R/B 1,06–1,27,
+  // mediana 1,23, nunca el 1,3–1,4 de la bruma melocotón; de día (vídeo del F-15, 17 planos) 0,85–0,96. De espaldas al sol, menos cálido.
+  if (!(r1 / b1 >= 1.08 && r1 / b1 <= 1.27 && r2 / b2 >= 1.0 && r2 / b2 < r1 / b1 - 0.05)) mal(`tinte con sol bajo: de cara al sol R/B ${(r1 / b1).toFixed(2)} (1,08–1,27), de espaldas ${(r2 / b2).toFixed(2)} (≥ 1,00 y menos que de cara)`);
+  const [r3, , b3] = tinteBruma(foto, {azimut: 250, elevacion: 45, calidez: 0}, 70);
+  if (!(r3 / b3 >= 0.85 && r3 / b3 <= 0.96)) mal(`tinte de día: R/B ${(r3 / b3).toFixed(2)} fuera de 0,85–0,96 (AI Telly)`);
   if (Number.isFinite(distanciaFila(0, 11, 85, 46, 540))) mal('con 85° el borde de arriba debe ser cielo');
   if (!/globalCompositeOperation = 'screen'/.test(readFileSync(new URL('../src/perspectiva-aerea.ts', import.meta.url), 'utf8'))) mal('la bruma debe fundirse en modo pantalla (no apaga la nieve ni las luces)');
   const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');

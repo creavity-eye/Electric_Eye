@@ -26,7 +26,8 @@ export const distanciaFila = (yFrac: number, zoom: number, inclinacion: number, 
 };
 
 export type PerfilBruma = {visibilidadKm: number; techo: number; /** Zoom desde el que entra (a escala de continente, menos). */ zoomDesde: number; frio: [number, number, number]; calido: [number, number, number];
-  /** Inclinación (°) desde la que entra y grados hasta tenerla entera (por defecto 50 y 12). */ inclinacionDesde?: [number, number]};
+  /** Inclinación (°) desde la que entra y grados hasta tenerla entera (por defecto 50 y 12). */ inclinacionDesde?: [number, number];
+  /** Parte del tinte cálido que lleva el aire de espaldas al sol con sol bajo (por defecto 0,15). */ calidoBase?: number};
 const NOCHE = new Set(['noche', 'luces', 'noche-dramatica']);
 const FOTO = new Set(['hiperreal', 'satelite', 'tierra']);
 export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEstilo>): PerfilBruma => {
@@ -35,13 +36,16 @@ export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEsti
   // pero no apaga la nieve ni las luces (con mezcla normal la nieve de los Alpes pasaba a gris y el contraste del satélite
   // caía de 0,87 a 0,72). V 4,5 km, techo 0,72 y tinte claro → contraste local a 5 km = 59 % del primer plano (regla 8
   // cumplida de nuevo; antes 0,83). Solo en el 45 % superior y desde la distancia del primer plano.
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [196, 214, 236], calido: [244, 230, 210], inclinacionDesde: [30, 15]};
-  // Tinte cálido más blanco (12-11; R/B 1,16, el mínimo de prueba-relieve-luz): con [250, 228, 200] y la película de hora dorada encima, la bruma alta de Urabá salía
-  // como una franja de humo naranja y el mar del fondo, pardo; el aire lejano de los referentes (AI Telly f_0178, f_0013)
-  // es blanco azulado incluso a contraluz.
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [200, 214, 228], calido: [244, 228, 200], inclinacionDesde: [30, 15], calidoBase: 0.6};
+  // Tinte del aire lejano medido en AI Telly (sexto superior de 17 planos aéreos, 12-11): de espaldas o de lado R/B
+  // 0,85–0,96 (blanco azulado) y de cara al sol 1,01–1,05; nunca melocotón. Con [250, 228, 200] y la película de hora dorada
+  // encima la bruma alta de Urabá salía naranja; ahora va tras la película (perspectivaTrasPelicula) con estos tintes.
   // Gráficos: velo de atlas muy tenue al fondo (profundidad sin volverse foto).
   return {visibilidadKm: 12, techo: 0.22, zoomDesde: 7, frio: [200, 210, 222], calido: [238, 224, 204]};
 };
+
+/** En los estilos de foto la bruma se pinta tras el etalonaje y la película (src/overlay.ts y src/compositor-gl.ts). */
+export const perspectivaTrasPelicula = (estilo?: EstiloId | string) => Boolean(estilo && FOTO.has(estilo));
 
 /** Luminancia (0–1) de un color RGB 0–255 (Rec. 709). */
 const lumRGB = (c: readonly number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
@@ -55,7 +59,10 @@ export const brumaA = (dKm: number, perfil: PerfilBruma) =>
 export const tinteBruma = (perfil: PerfilBruma, sol: SolMapa | null, rumbo = 0): [number, number, number] => {
   if (!sol) return perfil.frio;
   const frente = Math.max(0, Math.cos(((rumbo - sol.azimut) * Math.PI) / 180));
-  const k = Math.min(1, sol.calidez * (0.15 + 0.85 * frente));
+  // En los de foto el aire se calienta con la hora aunque se mire de espaldas al sol: en el vídeo de hora dorada de AI Telly
+  // (us-space-force, 19 planos con R/B 1,25–1,6) el sexto de arriba da R/B 1,06–1,27 (mediana 1,23) y nunca el 1,3–1,4 de
+  // la bruma melocotón; de día (vídeo del F-15) 0,85–0,96 y 1,01–1,05 de cara al sol.
+  const k = Math.min(1, sol.calidez * (perfil.calidoBase ?? 0.15) + sol.calidez * (1 - (perfil.calidoBase ?? 0.15)) * frente);
   return perfil.frio.map((v, i) => Math.round(v + (perfil.calido[i] - v) * k)) as [number, number, number];
 };
 
