@@ -27,7 +27,20 @@ def medir(im):
                 rb=float((r.mean()+1e-3)/(b.mean()+1e-3)), sat=float(sat.mean()),
                 sombra=float((lum < 0.15).mean()), quemado=float((lum > 0.97).mean()),
                 rb_luces=float((r[lum >= np.percentile(lum, 90)].mean()+1e-3)/(b[lum >= np.percentile(lum, 90)].mean()+1e-3)),
-                rb_sombras=float((r[lum <= np.percentile(lum, 10)].mean()+1e-3)/(b[lum <= np.percentile(lum, 10)].mean()+1e-3)), dof=float((vc+1e-6)/(vb+1e-6)))
+                rb_sombras=float((r[lum <= np.percentile(lum, 10)].mean()+1e-3)/(b[lum <= np.percentile(lum, 10)].mean()+1e-3)), dof=float((vc+1e-6)/(vb+1e-6)),
+                # Profundidad (perspectiva aérea): luminancia del tercio de arriba menos la del de abajo (AI Telly aéreo 0,15–0,44)
+                # y contraste local (desviación en bloques de 16 px) arriba / abajo (< 1 = el fondo se funde en el aire).
+                prof_lum=float(lum[:h//3].mean() - lum[-h//3:].mean()), prof_contraste=prof_c(lum),
+                # Saturación del 10 % más saturado (colores de neón, mar de tinta) y viñeta (esquinas / centro).
+                sat_p90=float(np.percentile(sat, 90)),
+                vineta=float(np.concatenate([lum[:h//8, :w//8].ravel(), lum[:h//8, -w//8:].ravel(), lum[-h//8:, :w//8].ravel(), lum[-h//8:, -w//8:].ravel()]).mean() / max(1e-4, lum[h//3:2*h//3, w//3:2*w//3].mean())))
+
+def prof_c(lum, B=16):
+    h, w = lum.shape
+    if h < 3*B: return 1.0
+    bl = lum[:h//B*B, :w//B*B].reshape(h//B, B, w//B, B).std(axis=(1, 3))
+    n = bl.shape[0]//3
+    return float(bl[:n].mean() / max(1e-4, bl[-n:].mean()))
 
 def fotogramas_hoja(p):
     im = Image.open(p); W, H = im.size; tw, th = W//6, H//5

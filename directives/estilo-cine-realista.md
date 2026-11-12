@@ -41,6 +41,23 @@ sombras lejanas, no apaga la nieve), V 4,5 km, techo 0,72 → contraste local a 
 p2→0,025 y p95→0,98, ganancia ≤ 1,25) tras la bruma; Hiperreal: techo de contraste 0,58. Láminas y medidas:
 `docs/img/mapas-nivel/brutal-*` (`scripts/laminas-brutal.mjs`).
 
+**12-11 (rama estilo-aitelly, «todavía varios grados lejos de AI Telly»):** medidos 20 fotogramas aéreos de AI Telly
+(`docs/referencias/ai-telly/` f_0013–15, 0166–0184, 0208–09, 0469–81, 0034, 0520) frente al ascenso de Necoclí (z8–13 a 50–58°).
+`medir_estilo_video.py` mide ahora también `prof_lum` (tercio de arriba − tercio de abajo), `prof_contraste`, `sat_p90` y `viñeta`.
+| Métrica | AI Telly aéreo p25–p75 | Necoclí antes (mediana) | Necoclí después |
+|---|---|---|---|
+| prof_lum (aire por distancia) | 0,15–0,44 | −0,04 | 0,34 |
+| local (desv. en bloques de 16 px) | 0,033–0,065 | 0,069 | 0,036 |
+| saturación media | 0,17–0,33 | 0,44 (golfo 0,72, p90 0,83) | 0,39 (golfo 0,41, p90 0,51) |
+| contraste p95−p5 | 0,60–0,72 | 0,51 | 0,59 |
+| lum | 0,39–0,63 | 0,28 | 0,32 |
+| R/B de luces | 0,96–1,03 | 1,43 | 1,41 (hora dorada por diseño: prueba-cine-pelicula) |
+Cambios: perspectiva aérea de los estilos de foto desde 30° (entera a 45°; antes desde 50°, así que a 50–58° casi no había
+aire con cientos de km de horizonte) con tinte cálido más blanco ([244, 230, 210], R/B 1,16; la bruma melocotón + película dorada daba humo naranja
+y mar pardo), y `cromaFoto` (`src/overlay.ts`, CPU y GPU): por encima de saturación 0,3 la croma de agua y verdes se
+comprime hacia el gris de su luminancia (×0,5 como mucho; el orden de canales no cambia y lo que domina el rojo no se toca).
+Puerta: `scripts/prueba-estilo-aitelly.mjs` (falla con `--carpeta=` sobre los fotogramas de antes). Pendiente: lum aún 0,32 (referente ≥ 0,39) y la bruma alta sigue melocotón a contraluz (AI Telly: blanco azulado; prueba-relieve-luz exige R/B ≥ 1,15 de cara al sol).
+
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |
 |---|---|---|---|---|

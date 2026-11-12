@@ -234,6 +234,8 @@ const pasos = [
   ['Hora dorada: acero y hormigón 3D grises, suelo dorado (Necoclí t=0, 4, 32)', 'node', ['scripts/prueba-dorada-piezas3d.mjs', String(PUERTO_BASE + 16005)]],
   ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
+  // Brechas medidas con AI Telly (12-11): perspectiva aérea en los planos altos y croma sin mar de tinta ni verde neón.
+  ['Estilo AI Telly: perspectiva aérea y croma en la parte terrestre de Necoclí → ISS', 'node', ['scripts/prueba-estilo-aitelly.mjs', String(PUERTO_BASE + 16007)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
   // Render rápido (12-11, Necoclí → ISS a ~1,5 s/fotograma): etalonaje de foto en GPU con la misma imagen (3 fotogramas),
   // codificación en paralelo y una sola lectura de control por fotograma.

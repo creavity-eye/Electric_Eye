@@ -539,6 +539,15 @@ uniform ivec2 tam;
 uniform vec2 fRB;
 uniform vec3 luz;
 out vec4 o;
+// Croma alta de agua y verdes (ver cromaFoto en TS): mismo cálculo.
+vec3 cromaFoto(vec3 C) {
+  float mx = max(C.r, max(C.g, C.b)), mn = min(C.r, min(C.g, C.b));
+  if (mx <= 0.0 || C.r >= max(C.g, C.b)) return C;
+  float q = clamp(((mx - mn) / mx - 0.3) / 0.45, 0.0, 1.0);
+  float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q);
+  float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
+  return vec3(l) + (C - vec3(l)) * k;
+}
 vec3 px(ivec2 p) { return floor(texelFetch(img, p, 0).rgb * 255.0 + 0.5); }
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), tam.y - 1 - int(gl_FragCoord.y));
@@ -568,6 +577,7 @@ void main() {
   float tt = 255.0 * L2;
   vec3 C0 = vec3(r, g, b) * kk * 255.0;
   vec3 C = C0 + (vec3(tt) - C0) * neu + tt * (luz * wl + vec3(-0.03, -0.005, 0.04) * ws);
+  C = cromaFoto(C);
   o = vec4(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0, t.a);
 }`;
 type GlFoto = {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; cv: WebGLTexture; u: Record<string, WebGLUniformLocation | null>};
@@ -683,6 +693,21 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   const luz = [0.05 + 0.05 * k, 0.008 * k, -(0.03 + 0.03 * k)];
   return {curva, fR: gR / 255, fB: gB / 255, luz};
 };
+/**
+ * Croma alta del agua y los verdes (12-11, brecha medida con AI Telly): sus planos aéreos dan saturación HSV 0,17–0,33 y el
+ * reel de Necoclí 0,37–0,61 (el golfo de Urabá a 0,72, azul de tinta, y la selva verde neón vista desde 100 km). Un
+ * paisaje visto a través de decenas de km de aire nunca llega a esa pureza. Por encima de saturación 0,3 se comprime
+ * hacia el gris de su misma luminancia (×0,5 como mucho desde 0,75; a 0,45 ×0,87, a 0,6 ×0,63). El orden de los canales no cambia
+ * (el agua sigue con azul ≥ rojo) y lo que domina el rojo (llamas, pins, arena, tejados) no se toca.
+ */
+export const cromaFoto = (R: number, G: number, B: number): [number, number, number] => {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  if (mx <= 0 || R >= Math.max(G, B)) return [R, G, B];
+  const q = Math.min(1, Math.max(0, ((mx - mn) / mx - 0.3) / 0.45));
+  const k = 1 - 0.5 * q * q * (3 - 2 * q);
+  const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  return [l + (R - l) * k, l + (G - l) * k, l + (B - l) * k];
+};
 export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
   const {curva, fR, fB, luz} = parametrosFoto(ctx.canvas, w, h, sol);
   const TT = curva.length;
@@ -738,7 +763,8 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const R = R0 + (t - R0) * neu + t * (luz[0] * wl + sombra[0] * ws);
       const G = G0 + (t - G0) * neu + t * (luz[1] * wl + sombra[1] * ws);
       const B = B0 + (t - B0) * neu + t * (luz[2] * wl + sombra[2] * ws);
-      d[i] = R > 232 ? 232 : R; d[i + 1] = G > 232 ? 232 : G; d[i + 2] = B > 232 ? 232 : B;
+      const [Rc, Gc, Bc] = cromaFoto(R, G, B);
+      d[i] = Rc > 232 ? 232 : Rc; d[i + 1] = Gc > 232 ? 232 : Gc; d[i + 2] = Bc > 232 ? 232 : Bc;
     }
   }
   ctx.putImageData(img, 0, 0);

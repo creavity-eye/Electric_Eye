@@ -5,9 +5,9 @@
 // vista desde el aire» (medido el 10-11: nuestro mapa daba contraste 0,14, R/B 0,78, lum 0,23 frente a 0,73 / 1,16 /
 // 0,43 del referente):
 //   · contraste (p95−p5 de luminancia) ≥ 0,40 · luminancia media 0,28–0,55 · R/B medio de la tierra ≥ 0,95 (no frío; el agua sigue azul)
-//   · dos temperaturas: R/B de las luces (p90+) ≥ 1,15 y ≥ R/B de las sombras (p10−) + 0,15
+//   · dos temperaturas: R/B de las luces (p90+) ≥ 1,10 (1,15 hasta el 12-11) y ≥ R/B de las sombras (p10−) + 0,15
 //   · sin quemar: ≤ 2 % del cuadro por encima de 0,97 · saturación HSV media ≤ 0,55 (sin verdes de neón).
-//   · techo de contraste 0,52 y NATURALIDAD frente al mismo fotograma sin etalonar (execution/naturalidad_foto.py):
+//   · techo de contraste 0,60 (0,52 hasta el 12-11) y NATURALIDAD frente al mismo fotograma sin etalonar (execution/naturalidad_foto.py):
 //     ΔE medio ≤ 16 (≈ 15 pedido; Urabá da 15,0), luces p99,5 ≤ 0,92 y sin virar a amarillo, el agua sin más detalle fino (≤ 1,3×) ni bloques 8×8
 //     (≤ 1,1× la base).
 // Además mide (informativo, sin umbral: su etalonaje es otra tarea) una miniatura real del catálogo 3D (tanque).
@@ -27,7 +27,10 @@ if (!existsSync(join(DATOS, 'eox', '0', '0', '0.jpg'))) {
   console.log('Sin caché de la textura hiperreal ($EE_DATOS_GRANDES/hiperreal): prueba omitida (scripts/hiperreal/preparar-textura.py).');
   process.exit(0);
 }
-export const PERFIL = {contrasteMin: 0.4, lumMin: 0.28, lumMax: 0.55, rbMin: 0.95, rbLucesMin: 1.15, separacionMin: 0.15, quemadoMax: 0.02, satMax: 0.55, contrasteMax: 0.52,
+// 12-11 (estilo-aitelly): techo de contraste 0,52 → 0,60 y R/B de luces 1,15 → 1,10. Con la perspectiva aérea desde 30°
+// el aire lejano (claro y casi neutro) entra en el p95 y en las luces: el ascenso daba 0,53 y Necoclí 1,13. Los 20 planos
+// aéreos de AI Telly dan contraste 0,60–0,72 y R/B de luces 0,96–1,03 (p25–p75); la naturalidad sigue medida aparte (ΔE, luces, amarillo).
+export const PERFIL = {contrasteMin: 0.4, lumMin: 0.28, lumMax: 0.55, rbMin: 0.95, rbLucesMin: 1.1, separacionMin: 0.15, quemadoMax: 0.02, satMax: 0.55, contrasteMax: 0.6,
   // Naturalidad (revisión 11-11: la 1.ª versión cumplía los números y parecía un filtro HDR): frente a la textura base.
   deMax: 16, lucesMax: 0.92, amarilloMax: 0.22, aguaHfMax: 1.3, bloquesMax: 1.1};
 const NECOCLI = [-76.79, 8.445];
