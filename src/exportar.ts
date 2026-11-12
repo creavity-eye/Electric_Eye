@@ -702,31 +702,10 @@ class Renderizador {
   }
 }
 
-/**
- * Saltos: fotogramas cuyo cambio supera 3 veces la mediana y un mínimo absoluto. Se agrupan los seguidos.
- * `ignorar`: índices de `cambios` que son un corte de montaje (el salto es intencionado y no cuenta).
- */
-export const analizarCambios = (cambios: number[], fps: number, ignorar: ReadonlySet<number> = new Set()) => {
-  const orden = cambios.filter((_, i) => !ignorar.has(i)).sort((a, b) => a - b);
-  const mediana = orden[Math.floor(orden.length / 2)] ?? 0;
-  const umbral = Math.max(mediana * 3, 6);
-  const saltos: {t: number; intensidad: number}[] = [];
-  cambios.forEach((v, i) => {
-    if (v <= umbral || ignorar.has(i)) return;
-    const t = +((i + 1) / fps).toFixed(2);
-    const ultimo = saltos.at(-1);
-    if (ultimo && t - ultimo.t < 0.5) ultimo.intensidad = Math.max(ultimo.intensidad, +(v / Math.max(mediana, 0.5)).toFixed(1));
-    else saltos.push({t, intensidad: +(v / Math.max(mediana, 0.5)).toFixed(1)});
-  });
-  return {movimientoMedio: +mediana.toFixed(2), saltos};
-};
-
-/** Hervor de la pieza: mediana y percentil 90 de la segunda diferencia por fotograma (0 = nada parpadea). */
-export const medirHervor = (v: number[]) => {
-  const o = [...v].sort((a, b) => a - b);
-  const q = (f: number) => +(o[Math.min(o.length - 1, Math.floor(o.length * f))] ?? 0).toFixed(3);
-  return {mediana: q(0.5), p90: q(0.9)};
-};
+// Control de calidad (saltos y hervor): la misma cuenta en la página y en el servidor al unir las piezas del render en
+// paralelo (servidor/calidad-video.mjs).
+import {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor, type ParteCalidad} from '../servidor/calidad-video.mjs';
+export {analizarCambios, medirHervor};
 
 export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vista: Vista | null = null): Promise<Blob> => {
   const r = new Renderizador(p, anchoCss, vista);
@@ -813,8 +792,8 @@ export type HojasRevision = {imagenes: Blob[]; porHoja: number; columnas: number
 const nuevasHojas = (p: Proyecto) => {
   const vertical = p.alto > p.ancho;
   const columnas = 10;
-  const filas = Math.max(1, Math.round((2 * p.fps) / columnas)); // ~2 s por hoja
-  const porHoja = columnas * filas;
+  const porHoja = fotogramasPorHoja(p.fps); // ~2 s por hoja (10 columnas); el render en paralelo corta las piezas en múltiplos
+  const filas = porHoja / columnas;
   const tw = vertical ? 108 : 192;
   const th = Math.round((tw * p.alto) / p.ancho);
   const cv = document.createElement('canvas');
@@ -878,77 +857,188 @@ const nuevasHojas = (p: Proyecto) => {
   };
 };
 
+type Calidad = ReturnType<typeof combinarCalidad>;
+
+/** Códec y formato del vídeo: H.264 en MP4 si se puede (con el codificador de la tarjeta si lo hay), si no VP9 en WebM. */
+const elegirCodificador = async (p: Proyecto) => {
+  const {CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat, BufferTarget} = await import('mediabunny');
+  let webm = false;
+  let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
+  if (!codec) {
+    webm = true;
+    codec = await getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], {width: p.ancho, height: p.alto});
+  }
+  if (!codec) throw new Error('Este navegador no puede codificar vídeo. Usa Chrome o Edge actualizados.');
+  const plan = planExportacion(p);
+  for (const a of plan.avisos) console.warn('[exportar]', a);
+  // Codificador de vídeo de la tarjeta gráfica (NVENC, Quick Sync, AMF…) si el navegador lo ofrece.
+  let aceleracion: 'prefer-hardware' | 'no-preference' = 'no-preference';
+  if (codec === 'avc' && typeof VideoEncoder !== 'undefined') {
+    // Nivel según tamaño y fps: el 5.1 (avc1.640033) no llega a 4K/60 (hace falta el 5.2).
+    const prueba = await VideoEncoder.isConfigSupported({codec: plan.avc, width: p.ancho, height: p.alto, framerate: p.fps,
+      hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
+    if (prueba?.supported) aceleracion = 'prefer-hardware';
+  }
+  const c = codec;
+  /** Un archivo nuevo que graba el lienzo (cada pieza del render en paralelo abre el suyo: empieza en fotograma clave). */
+  const abrir = async (lienzo: HTMLCanvasElement) => {
+    const formato: Mp4OutputFormat | WebMOutputFormat = webm ? new WebMOutputFormat() : new Mp4OutputFormat({fastStart: 'in-memory'});
+    const output = new Output({format: formato, target: new BufferTarget()});
+    const fuente = new CanvasSource(lienzo, {codec: c, bitrate: plan.bitrate, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
+    output.addVideoTrack(fuente, {frameRate: p.fps});
+    await output.start();
+    return {output, fuente, formato,
+      cerrar: async () => {
+        await output.finalize();
+        return new Blob([(output.target as BufferTarget).buffer!], {type: formato.mimeType});
+      }};
+  };
+  return {codec: c, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático', abrir};
+};
+
+/**
+ * Control de calidad por fotograma: cada fotograma se reduce a 64 px de ancho y se compara con el anterior (un cambio
+ * mucho mayor que lo normal = salto de cámara, parpadeo, tesela de golpe), el hervor (segunda diferencia a 540 px, en
+ * gris: lo que parpadea sin ser movimiento) y el reflejo (cada medio segundo). Los cortes de montaje no cuentan.
+ * `anotar = false` (calentamiento de una pieza del render en paralelo): solo deja el estado (fotogramas anteriores).
+ */
+const controlCalidad = (p: Proyecto, cortes: number[]) => {
+  const mini = document.createElement('canvas');
+  mini.width = 64;
+  mini.height = Math.max(1, Math.round((64 * p.alto) / p.ancho));
+  const mctx = mini.getContext('2d', {willReadFrequently: true})!;
+  const med = document.createElement('canvas');
+  med.width = 540;
+  med.height = Math.max(1, Math.round((540 * p.alto) / p.ancho));
+  const medCtx = med.getContext('2d', {willReadFrequently: true})!;
+  let previo: Uint8ClampedArray | null = null;
+  let g1: Float32Array | null = null;
+  let g2: Float32Array | null = null;
+  const planoDe = (tt: number) => planoEn(cortes, tt);
+  const esCorte = (i: number) => i > 0 && planoDe(i / p.fps) !== planoDe((i - 1) / p.fps);
+  const cadaReflejo = Math.max(1, Math.round(p.fps / 2));
+  const parte = {cambios: [] as [number, number, boolean][], hervores: [] as [number, number][], reflejos: [] as {t: number; r: number; eje: number}[]};
+  return {
+    parte,
+    medir(lienzo: HTMLCanvasElement, i: number, t: number, anotarlo = true) {
+      // Una sola lectura del cuadro grande (540 px, la del hervor); la miniatura de 64 px sale de ella, ya en la CPU, sin
+      // otra espera a la GPU por fotograma.
+      medCtx.drawImage(lienzo, 0, 0, med.width, med.height);
+      const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
+      mctx.drawImage(med, 0, 0, mini.width, mini.height);
+      const px = mctx.getImageData(0, 0, mini.width, mini.height).data;
+      if (previo && anotarlo) {
+        let suma = 0;
+        for (let k = 0; k < px.length; k += 4) suma += Math.abs(px[k] - previo[k]) + Math.abs(px[k + 1] - previo[k + 1]) + Math.abs(px[k + 2] - previo[k + 2]);
+        parte.cambios.push([i, suma / (px.length / 4) / 3, esCorte(i)]);
+      }
+      previo = px.slice();
+      const g = new Float32Array(med.width * med.height);
+      for (let k = 0, j = 0; k < dm.length; k += 4, j++) g[j] = 0.299 * dm[k] + 0.587 * dm[k + 1] + 0.114 * dm[k + 2];
+      // La segunda diferencia usa los fotogramas i−2, i−1 e i: si hay un corte entre ellos, no es hervor.
+      if (anotarlo && g1 && g2 && !esCorte(i) && !esCorte(i - 1)) {
+        let suma = 0;
+        for (let j = 0; j < g.length; j++) suma += Math.abs(g[j] - 2 * g1[j] + g2[j]);
+        parte.hervores.push([i, suma / g.length]);
+      }
+      if (anotarlo && i % cadaReflejo === 0) {
+        const m = medirReflejo(g, med.width, med.height);
+        if (esReflejo(m)) parte.reflejos.push({t: +t.toFixed(2), r: m.r, eje: m.eje});
+      }
+      g2 = g1;
+      g1 = g;
+    },
+    /** Lo anotado hasta aquí (con los registros de rótulos tapados) y vacía la cuenta para la pieza siguiente. */
+    tomar(): ParteCalidad {
+      const r = {...parte, tapadas: [...registroTapadas.values()].map((x) => ({...x})), bajoPanel: [...registroBajoPanel.values()].map((x) => ({...x}))};
+      parte.cambios = [];
+      parte.hervores = [];
+      parte.reflejos = [];
+      registroTapadas.clear();
+      registroBajoPanel.clear();
+      return r;
+    },
+  };
+};
+
+/**
+ * Dibuja los fotogramas [desde, hasta) y los graba en `fuente`: desenfoque de movimiento (si lo pide), control de
+ * calidad, hojas de contactos y codificación en paralelo con el dibujo del siguiente. Lo usan el vídeo de un tirón
+ * (exportarVideo) y cada pieza del render en paralelo (abrirSesionPiezas): el mismo bucle, la misma imagen.
+ */
+const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, hastaF: number, fuente: {add: (t: number, d: number) => Promise<void>},
+  cc: ReturnType<typeof controlCalidad>, hojas: ReturnType<typeof nuevasHojas>, alFotograma: (i: number) => void, cancelado: () => boolean,
+  alCancelar: () => Promise<void>) => {
+  const sub = p.opciones.desenfoqueMovimiento ? 3 : 1;
+  const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
+  const actx = acum?.getContext('2d');
+  let codificando: Promise<void> | null = null;
+  for (let i = desdeF; i < hastaF; i++) {
+    if (cancelado()) {
+      codificando?.catch(() => {});
+      await alCancelar();
+      throw new Error('Exportación cancelada');
+    }
+    const t = i / p.fps;
+    const a = performance.now();
+    if (sub > 1) {
+      // Desenfoque de movimiento: varias vistas dentro del tiempo de obturación (medio fotograma) promediadas,
+      // como la cámara de cine a 180°. Las vistas se quedan dentro del plano del fotograma.
+      const plano = planoEn(r.cortes, t);
+      const desde = plano > 0 ? r.cortes[plano - 1] : 0;
+      const hasta = plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity;
+      for (let k = 0; k < sub; k++) {
+        await r.fotograma(Math.min(hasta, Math.max(desde, t + ((k + 0.5) / sub - 0.5) * (0.5 / p.fps))));
+        actx!.globalAlpha = 1 / (k + 1);
+        actx!.drawImage(r.lienzo, 0, 0);
+      }
+      const lctx = r.lienzo.getContext('2d')!;
+      lctx.globalAlpha = 1;
+      lctx.drawImage(acum!, 0, 0);
+    } else {
+      await r.fotograma(t);
+    }
+    const a2 = performance.now();
+    anotar('fotogramaTotal', a2 - a);
+    cc.medir(r.lienzo, i, t);
+    const a3 = performance.now();
+    anotar('analisisCalidad', a3 - a2);
+    hojas.poner(r.lienzo, i, t);
+    const b = performance.now();
+    anotar('hojas', b - a3);
+    // Codificación en paralelo: el cuadro se captura ya (VideoSample copia el lienzo al llamar a add) y el codificador
+    // trabaja mientras se dibuja el siguiente; solo se espera a la entrega anterior (contrapresión del codificador).
+    if (codificando) await codificando;
+    codificando = fuente.add(t, 1 / p.fps);
+    anotar('codificar', performance.now() - b);
+    console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
+    alFotograma(i);
+    // Diagnóstico (scripts de rendimiento): comparar los fotogramas exactos antes y después de un cambio.
+    await (window as unknown as {eeCuadro?: (c: HTMLCanvasElement, i: number) => Promise<void>}).eeCuadro?.(r.lienzo, i);
+  }
+  if (codificando) await codificando;
+  await hojas.cerrar();
+};
+
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]; ciudadesTapadas: {ciudad: string; rotulo: string; desde: number; hasta: number}[]; rotulosBajoPanel: {rotulo: string; panel: string; desde: number; hasta: number}[]}; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: Calidad; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
   const r = new Renderizador(p, anchoCss, vista);
   r.videoFinal = true;
   try {
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
     await r.iniciar();
-
-    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat} =
-      await import('mediabunny');
-    let formato: Mp4OutputFormat | WebMOutputFormat = new Mp4OutputFormat({fastStart: 'in-memory'});
-    let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
-    if (!codec) {
-      formato = new WebMOutputFormat();
-      codec = await getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], {width: p.ancho, height: p.alto});
-    }
-    if (!codec) throw new Error('Este navegador no puede codificar vídeo. Usa Chrome o Edge actualizados.');
-
-    const plan = planExportacion(p);
-    for (const a of plan.avisos) console.warn('[exportar]', a);
-    const output = new Output({format: formato, target: new BufferTarget()});
-    // Codificador de vídeo de la tarjeta gráfica (NVENC, Quick Sync, AMF…) si el navegador lo ofrece.
-    let aceleracion: 'prefer-hardware' | 'no-preference' = 'no-preference';
-    if (codec === 'avc' && typeof VideoEncoder !== 'undefined') {
-      // Nivel según tamaño y fps: el 5.1 (avc1.640033) no llega a 4K/60 (hace falta el 5.2).
-      const prueba = await VideoEncoder.isConfigSupported({codec: plan.avc, width: p.ancho, height: p.alto, framerate: p.fps,
-        hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
-      if (prueba?.supported) aceleracion = 'prefer-hardware';
-    }
-    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
+    const cod = await elegirCodificador(p);
+    const archivo = await cod.abrir(r.lienzo);
     const tarjeta = r.tarjeta();
-    console.log(`[exportar] tarjeta: ${tarjeta} · codificador: ${aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'}`);
-    output.addVideoTrack(fuente, {frameRate: p.fps});
-    await output.start();
-
+    console.log(`[exportar] tarjeta: ${tarjeta} · codificador: ${cod.codificador}`);
     const total = Math.max(1, Math.round(p.duracion * p.fps));
     // Fotograma de calentamiento (se descarta): los filtros de rótulos y las imágenes se aplican en el primer
     // pase, y sin él el primer fotograma del vídeo salía con rótulos que no tocaban.
     await r.fotograma(0);
-    // Control de calidad: cada fotograma se reduce a 64 px de ancho y se compara con el anterior. Un cambio
-    // mucho mayor que lo normal (salto de cámara, parpadeo, tesela que aparece de golpe) queda anotado.
-    const mini = document.createElement('canvas');
-    mini.width = 64;
-    mini.height = Math.max(1, Math.round((64 * p.alto) / p.ancho));
-    const mctx = mini.getContext('2d', {willReadFrequently: true})!;
-    let previo: Uint8ClampedArray | null = null;
-    const sub = p.opciones.desenfoqueMovimiento ? 3 : 1;
-    const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
-    const actx = acum?.getContext('2d');
-    const cambios: number[] = [];
-    // Hervor: lo que parpadea de un fotograma a otro sin ser movimiento de cámara. Un movimiento suave cambia
-    // cada píxel de forma casi lineal en el tiempo (segunda diferencia ≈ 0); el grano que centellea no.
-    // Se mide a 540 px de ancho, en gris: |f(t+1) − 2·f(t) + f(t−1)| de media.
-    const med = document.createElement('canvas');
-    med.width = 540;
-    med.height = Math.max(1, Math.round((540 * p.alto) / p.ancho));
-    const medCtx = med.getContext('2d', {willReadFrequently: true})!;
-    let g1: Float32Array | null = null;
-    let g2: Float32Array | null = null;
-    const hervores: number[] = [];
-    // Reflejo: copia volteada del mapa en la parte de abajo del cuadro (reflejo.ts). Se mira cada medio segundo.
-    const reflejos: {t: number; r: number; eje: number}[] = [];
+    const cc = controlCalidad(p, r.cortes);
     registroTapadas.clear();
     registroBajoPanel.clear();
-    const cadaReflejo = Math.max(1, Math.round(p.fps / 2));
-    // Cortes de montaje: el fotograma del corte cambia por completo a propósito. No cuenta como salto ni como hervor,
-    // y el desenfoque de movimiento no mezcla vistas de los dos planos.
-    const planoDe = (tt: number) => planoEn(r.cortes, tt);
-    const esCorte = (i: number) => i > 0 && planoDe(i / p.fps) !== planoDe((i - 1) / p.fps);
-    const cortesEnCambios = new Set<number>();
     // Revisión automática: TODOS los fotogramas, en miniatura, en hojas de contacto (2 s por hoja: 10 × 6 a 30 fps)
     // con el número y el segundo de cada uno. El chat las mira enteras antes de entregar el vídeo (revisar_video).
     const hojas = nuevasHojas(p);
@@ -960,91 +1050,72 @@ export const exportarVideo = async (
     // simulada (400 ms, 3 Mb/s) el fotograma esperaba un 9 % menos pero el recorrido costó más de lo que ahorró en 2 s de vídeo.
     if (qf.get('precarga') === '1') await r.precargarTrayectoria(progreso, {desdeF, hastaF});
     if (desdeF > 0) await r.fotograma(desdeF / p.fps); // calienta el tramo como el fotograma 0
-    let codificando: Promise<void> | null = null;
-    for (let i = desdeF; i < hastaF; i++) {
-      if (cancelado()) {
-        codificando?.catch(() => {});
-        await output.cancel();
-        throw new Error('Exportación cancelada');
-      }
-      const t = i / p.fps;
-      const a = performance.now();
-      if (sub > 1) {
-        // Desenfoque de movimiento: varias vistas dentro del tiempo de obturación (medio fotograma) promediadas,
-        // como la cámara de cine a 180°. Las vistas se quedan dentro del plano del fotograma.
-        const plano = planoDe(t);
-        const desde = plano > 0 ? r.cortes[plano - 1] : 0;
-        const hasta = plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity;
-        for (let k = 0; k < sub; k++) {
-          await r.fotograma(Math.min(hasta, Math.max(desde, t + ((k + 0.5) / sub - 0.5) * (0.5 / p.fps))));
-          actx!.globalAlpha = 1 / (k + 1);
-          actx!.drawImage(r.lienzo, 0, 0);
-        }
-        const lctx = r.lienzo.getContext('2d')!;
-        lctx.globalAlpha = 1;
-        lctx.drawImage(acum!, 0, 0);
-      } else {
-        await r.fotograma(t);
-      }
-      const a2 = performance.now();
-      anotar('fotogramaTotal', a2 - a);
-      // Una sola lectura del cuadro grande (540 px, la del hervor); la miniatura de 64 px sale de ella, ya en la CPU, sin
-      // otra espera a la GPU por fotograma.
-      medCtx.drawImage(r.lienzo, 0, 0, med.width, med.height);
-      const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
-      mctx.drawImage(med, 0, 0, mini.width, mini.height);
-      const px = mctx.getImageData(0, 0, mini.width, mini.height).data;
-      if (previo) {
-        let suma = 0;
-        for (let k = 0; k < px.length; k += 4) suma += Math.abs(px[k] - previo[k]) + Math.abs(px[k + 1] - previo[k + 1]) + Math.abs(px[k + 2] - previo[k + 2]);
-        if (esCorte(i)) cortesEnCambios.add(cambios.length);
-        cambios.push(suma / (px.length / 4) / 3);
-      }
-      previo = px.slice();
-      const g = new Float32Array(med.width * med.height);
-      for (let k = 0, j = 0; k < dm.length; k += 4, j++) g[j] = 0.299 * dm[k] + 0.587 * dm[k + 1] + 0.114 * dm[k + 2];
-      // La segunda diferencia usa los fotogramas i−2, i−1 e i: si hay un corte entre ellos, no es hervor.
-      if (g1 && g2 && !esCorte(i) && !esCorte(i - 1)) {
-        let suma = 0;
-        for (let j = 0; j < g.length; j++) suma += Math.abs(g[j] - 2 * g1[j] + g2[j]);
-        hervores.push(suma / g.length);
-      }
-      if (i % cadaReflejo === 0) {
-        const m = medirReflejo(g, med.width, med.height);
-        if (esReflejo(m)) reflejos.push({t: +t.toFixed(2), r: m.r, eje: m.eje});
-      }
-      g2 = g1;
-      g1 = g;
-      const a3 = performance.now();
-      anotar('analisisCalidad', a3 - a2);
-      hojas.poner(r.lienzo, i, t);
-      const b = performance.now();
-      anotar('hojas', b - a3);
-      // Codificación en paralelo: el cuadro se captura ya (VideoSample copia el lienzo al llamar a add) y el codificador
-      // trabaja mientras se dibuja el siguiente; solo se espera a la entrega anterior (contrapresión del codificador).
-      if (codificando) await codificando;
-      codificando = fuente.add(t, 1 / p.fps);
-      anotar('codificar', performance.now() - b);
-      console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
-      progreso(i + 1, total, 'Renderizando');
-      // Diagnóstico (scripts de rendimiento): comparar los fotogramas exactos antes y después de un cambio.
-      await (window as unknown as {eeCuadro?: (c: HTMLCanvasElement, i: number) => Promise<void>}).eeCuadro?.(r.lienzo, i);
-    }
-    if (codificando) await codificando;
-    await hojas.cerrar();
+    await grabarFotogramas(r, p, desdeF, hastaF, archivo.fuente, cc, hojas, (i) => progreso(i + 1, total, 'Renderizando'), cancelado,
+      () => archivo.output.cancel());
     progreso(total, total, 'Cerrando archivo');
-    await output.finalize();
-    const buf = (output.target as BufferTarget).buffer!;
-    return {blob: new Blob([buf], {type: formato.mimeType}), extension: formato.fileExtension, codec,
-      calidad: {...analizarCambios(cambios, p.fps, cortesEnCambios), hervor: medirHervor(hervores), reflejo: reflejos,
-        // Ciudades del mapa base que un rótulo de la pieza dejó sin nombre (el rótulo debe moverse).
-        ciudadesTapadas: [...registroTapadas.values()].map((x) => ({...x, hasta: +x.hasta.toFixed(2)})),
-        // Rótulos de la pieza que quedaron bajo la leyenda o el título (hay que moverlos).
-        rotulosBajoPanel: [...registroBajoPanel.values()]}, tarjeta, codificador: aceleracion === 'prefer-hardware' ? 'hardware' : 'automático',
-      hojas: hojas.resultado()};
+    const blob = await archivo.cerrar();
+    return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, calidad: combinarCalidad([cc.tomar()], p.fps), tarjeta,
+      codificador: cod.codificador, hojas: hojas.resultado()};
   } finally {
     r.destruir();
   }
+};
+
+/** Resultado de una pieza del render en paralelo (el servidor une los vídeos y combina calidad y hojas). */
+export type ResultadoPieza = {blob: Blob; extension: string; codec: string; codificador: string; tarjeta: string; calidad: ParteCalidad;
+  hojas: HojasRevision; calentados: number};
+
+/**
+ * Render en paralelo por piezas (servidor/render.mjs, servidor/tramos.mjs): un solo mapa por página y una pieza
+ * [desde, hasta) tras otra, cada una en su propio archivo que empieza en fotograma clave. Si la pieza sigue a la
+ * anterior, el mapa, los rótulos y el control de calidad siguen como en el vídeo de un tirón. Si no (primera pieza de la
+ * página, pieza robada a otra página o reintento), se CALIENTA: se dibujan sin grabar los `calentar` fotogramas de antes
+ * (1 s), con su control de calidad, para que el estado que pasa de un fotograma a otro (sitio de los rótulos, fundidos,
+ * esquina de la leyenda, fotogramas anteriores del hervor) sea el de la página única. Desde el fotograma 0, como
+ * exportarVideo: un fotograma 0 de calentamiento.
+ */
+export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null = null) => {
+  const r = new Renderizador(p, anchoCss, vista);
+  r.videoFinal = true;
+  try {
+    await r.iniciar();
+  } catch (e) {
+    r.destruir();
+    throw e;
+  }
+  const cod = await elegirCodificador(p);
+  const tarjeta = r.tarjeta();
+  console.log(`[exportar] pieza · tarjeta: ${tarjeta} · codificador: ${cod.codificador}`);
+  const cc = controlCalidad(p, r.cortes);
+  let siguiente = -1;
+  return {
+    tarjeta, codificador: cod.codificador,
+    async pieza(desde: number, hasta: number, alFotograma: (hechos: number) => void, cancelado: () => boolean, calentar = Math.round(p.fps)): Promise<ResultadoPieza> {
+      let calentados = 0;
+      if (desde !== siguiente) {
+        siguiente = -1;
+        const s = Math.max(0, desde - calentar);
+        await r.fotograma(s / p.fps); // como el fotograma de calentamiento de exportarVideo
+        for (let i = s; i < desde; i++) {
+          if (cancelado()) throw new Error('Exportación cancelada');
+          await r.fotograma(i / p.fps);
+          cc.medir(r.lienzo, i, i / p.fps, false);
+          calentados++;
+          alFotograma(0); // latido: el servidor sabe que la página sigue viva mientras calienta
+        }
+      }
+      cc.tomar(); // lo del calentamiento (y de los registros de rótulos) no cuenta
+      const archivo = await cod.abrir(r.lienzo);
+      const hojas = nuevasHojas(p);
+      await grabarFotogramas(r, p, desde, hasta, archivo.fuente, cc, hojas, (i) => alFotograma(i - desde + 1), cancelado,
+        () => archivo.output.cancel());
+      const blob = await archivo.cerrar();
+      siguiente = hasta;
+      return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, codificador: cod.codificador, tarjeta,
+        calidad: cc.tomar(), hojas: hojas.resultado(), calentados};
+    },
+    cerrar: () => r.destruir(),
+  };
 };
 
 /** Diagnóstico: estado del mapa de exportación tras pintar el fotograma t. */

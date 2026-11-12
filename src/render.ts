@@ -8,7 +8,7 @@ import {ultimaMultitud} from './multitud';
 import {etalonajeCPU, etalonajeHiperreal, placaCreditos} from './overlay';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
-import {capturarPNG, capturarVarios, exportarVideo} from './exportar';
+import {abrirSesionPiezas, capturarPNG, capturarVarios, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {leerPerfil, perfilActivo} from './perfil';
@@ -34,6 +34,39 @@ window.eeRender = async (p, anchoCss, vista, nombre) => {
     fotogramas: {carpeta: 'Fotogramas', total: fotogramas.length}, calidad: r.calidad, tarjeta: r.tarjeta}, fotogramas)
     .catch((e) => console.warn('[render] revisión no guardada:', e));
   return {ruta, codec: r.codec, mb: +(r.blob.size / 1e6).toFixed(1), calidad: r.calidad, tarjeta: r.tarjeta, codificador: r.codificador};
+};
+
+/**
+ * Render en paralelo por piezas (servidor/render.mjs): el servidor abre varias páginas y le pide a cada una piezas
+ * [desde, hasta) del vídeo. Los archivos (vídeo de la pieza, hojas de contactos y fotogramas de revisión) se envían a
+ * /__ee-pieza, que intercepta el servidor (nunca llega a la red); él une los vídeos y guarda la revisión del vídeo entero.
+ */
+let sesionPiezas: Awaited<ReturnType<typeof abrirSesionPiezas>> | null = null;
+const enviarPieza = async (q: Record<string, string>, cuerpo: Blob) => {
+  const r = await fetch(`/__ee-pieza?${new URLSearchParams(q)}`, {method: 'POST', body: cuerpo});
+  if (!r.ok) throw new Error(`El servidor no recibió ${q.tipo} de la pieza ${q.k}`);
+};
+(window as unknown as {eeAbrirPiezas?: unknown}).eeAbrirPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null) => {
+  sesionPiezas = await abrirSesionPiezas(p, anchoCss, vista);
+  return {tarjeta: sesionPiezas.tarjeta, codificador: sesionPiezas.codificador};
+};
+(window as unknown as {eePieza?: unknown}).eePieza = async (k: number, desde: number, hasta: number) => {
+  if (!sesionPiezas) throw new Error('Sesión de piezas sin abrir');
+  const g = window as unknown as {eeProgresoPieza?: (k: number, h: number) => void};
+  const r = await sesionPiezas.pieza(desde, hasta, (h) => g.eeProgresoPieza?.(k, h), () => Boolean(window.eeCancelar));
+  const K = String(k);
+  await enviarPieza({k: K, tipo: 'video', nombre: `pieza.${r.extension}`}, r.blob);
+  for (const [j, b] of r.hojas.imagenes.entries()) await enviarPieza({k: K, tipo: 'hoja', nombre: String(j)}, b);
+  for (let i = 0; i < r.hojas.fotogramas.length; i += 8) {
+    await Promise.all(r.hojas.fotogramas.slice(i, i + 8).map((f) => enviarPieza({k: K, tipo: 'fotograma', nombre: f.nombre}, f.blob)));
+  }
+  return {codec: r.codec, codificador: r.codificador, tarjeta: r.tarjeta, extension: r.extension, calidad: r.calidad,
+    calentados: r.calentados, hojas: {porHoja: r.hojas.porHoja, columnas: r.hojas.columnas, fps: r.hojas.fps, imagenes: r.hojas.imagenes.length,
+      fotogramas: r.hojas.fotogramas.length}};
+};
+(window as unknown as {eeCerrarPiezas?: unknown}).eeCerrarPiezas = () => {
+  sesionPiezas?.cerrar();
+  sesionPiezas = null;
 };
 
 /** Fotograma suelto (pruebas y revisión): devuelve la imagen como data URL. */

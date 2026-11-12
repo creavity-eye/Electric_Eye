@@ -240,6 +240,9 @@ const pasos = [
   // Render rápido (12-11, Necoclí → ISS a ~1,5 s/fotograma): etalonaje de foto en GPU con la misma imagen (3 fotogramas),
   // codificación en paralelo y una sola lectura de control por fotograma.
   ['Render rápido: misma imagen, sin lecturas de más y codificación en paralelo', 'node', ['scripts/prueba-render-rapido.mjs', String(PUERTO_BASE + 16006)]],
+  // Render en paralelo por piezas (12-11, reel de 2055 fotogramas a 0,34 f/s y barra que volvía atrás): reparto, N automático,
+  // reintento de una sola pieza con la barra monótona (servidor simulado) y 2 páginas = 1 página fotograma a fotograma.
+  ['Render en paralelo por piezas: misma imagen, reintento de una pieza y barra que nunca baja', 'node', ['scripts/prueba-render-tramos.mjs', String(PUERTO_BASE + 16011)]],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,
