@@ -50,6 +50,8 @@ def medir(ruta):
     hist = np.histogramdd((np.asarray(im.resize((96, 54)), dtype=np.int32) // 64).reshape(-1, 3), bins=(4, 4, 4),
                           range=((0, 4),) * 3)[0].ravel()
     suj = penacho | claro
+    # Máscara holgada (umbrales de luz 0,08 más bajos): un sujeto que solo se oscurece un poco no «encoge».
+    suj_r = ((l > 0.47) & (r - b > 0.16) & (r > 0.62) & (sat_px > 0.45)) | ((l > 0.74) & (np.abs(r - b) < 0.12))
     contraste = None
     if suj.mean() > 0.0004:
         from PIL import ImageFilter
@@ -69,7 +71,7 @@ def medir(ruta):
         if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
             borde += int(franja.sum())
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
-            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj,
+            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj, 'suj_r': suj_r,
             'contraste': contraste}
 
 
@@ -132,6 +134,7 @@ def main(carpeta):
         suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7) & (sp > 0.45)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
         m['sujeto'] = float(suj.sum() / max(1, fuera.sum()))
         m['suj'] = suj
+        m['suj_r'] = ((((l > 0.47) & (r - b > 0.16) & (r > 0.62) & (sp > 0.45)) | ((l > 0.74) & (np.abs(r - b) < 0.12))) & fuera)
     # Planos
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
     # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
@@ -176,6 +179,15 @@ def main(carpeta):
             # Siempre sin lo que entra o sale por el borde: una nube que sale también podía TAPAR un salto real del
             # cohete en el área total (prueba scripts/critico/prueba-critico-video.py, caso 3).
             a0, a1 = areas_sin_bordes(med[i - 1]['suj'], m['suj'])
+            # Umbral de luz con holgura para el que encoge (12-11, 9:16 t33,5: la nube de la captura se aclaraba un poco y
+            # sus píxeles cruzaban lum 0,82: ×6,2 «de área» con la imagen casi igual). Un salto real sigue siéndolo
+            # aunque al menor se le cuente con la máscara holgada.
+            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+                r0, r1 = areas_sin_bordes(med[i - 1]['suj_r'], m['suj_r'])
+                if a0 < a1:
+                    a0 = max(a0, r0)
+                else:
+                    a1 = max(a1, r1)
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:

@@ -67,5 +67,16 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
     if 'ESCALA' in (Path(d) / 'informe.md').read_text():
         fallos += 1; print('MAL: unas motas claras del fondo que desaparecen se marcan como salto de escala')
+# 5) Una nube blanca que solo se oscurece un poco (lum 0,88 → 0,81), mismo tamaño: sin ESCALA (9:16 t33,5, 12-11).
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, g in enumerate([225, 225, 207, 207]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 60, None)
+        im = Image.open(Path(d) / nombre); ImageDraw.Draw(im).ellipse([60, 130, 100, 160], fill=(g, g, g - 3)); im.save(Path(d) / nombre)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: una nube que solo se oscurece un poco se marca como salto de escala')
 print('crítico de vídeo (ESCALA con objetos que salen del cuadro): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
 sys.exit(1 if fallos else 0)
