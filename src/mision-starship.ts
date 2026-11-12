@@ -1657,7 +1657,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
     const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
-    const empuje = suave(0, 1.0, s);
+    // Arranque escalonado de los 33 Raptor (~2 s hasta empuje pleno, antes del despegue en +2,2 s): el fogonazo de la
+    // mesa crecía ×2,8 en 0,5 s (crítico de vídeo 9:16, t1,5, 12-11).
+    const empuje = suave(0, 2.0, s);
     // Orden real del encendido: primero se ve el fuego (los 33 Raptor arrancan y llegan a empuje pleno en ~1 s) y
     // DESPUÉS brota la nube de vapor del sistema de agua y el polvo; antes el humo nacía a 0,3 s y tapaba la llama.
     const T_HUMO = 1.1;
@@ -2064,7 +2066,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.5) { b.c.lerp(lin('#B9A58A'), 0.5); b.p.z += 5 * e * m * azar(i, 152); } // polvo que se levanta en rachas
-          b.a = 0.5 * suave(0, 0.18, e) * Math.exp(-e / 2.2);
+          b.a = 0.36 * suave(0, 0.18, e) * Math.exp(-e / 3.5); // tenue y sin caer de golpe (crítico 9:16, t33,5: ×4,7 en 0,5 s)
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
           b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
@@ -2074,7 +2076,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.tam = Math.max((6 + 5 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
           const g = 0.76 + 0.1 * azar(i, 150);
           b.c.setRGB(g, g * 0.97, g * 0.91);
-          b.a = (0.25 + 0.15 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 2.2);
+          b.a = (0.18 + 0.1 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 3.5);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {
