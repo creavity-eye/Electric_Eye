@@ -17,6 +17,8 @@ export type PlanComposicion = {
   bruma?: {color: [number, number, number]; alto: number; paradas: Paradas};
   /** Perspectiva aérea: degradado en pantalla (screen) sobre todo el alto. */
   perspectiva?: {color: [number, number, number]; paradas: Paradas};
+  /** La perspectiva va después de la película (estilos de foto; src/perspectiva-aerea.ts, perspectivaTrasPelicula). */
+  perspectivaTras?: boolean;
   /** Niveles de cámara (Satélite, Tierra): tabla medida en el cuadro hasta aquí. */
   niveles?: (src: CanvasImageSource, w: number, h: number) => Uint8ClampedArray | null;
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
@@ -113,6 +115,7 @@ ${PIXEL}
 uniform int nNiv;
 uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
+uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
 uniform vec2 fRB; uniform vec3 luzF;
 uniform float sepia1, sepia2;
@@ -181,7 +184,7 @@ void main() {
     float a = grad(y / brumaAlto, 3);
     c = q8(c + (brumaCol - c) * a);
   }
-  if ((etapas & ${E.persp}) != 0) {
+  if ((etapas & ${E.persp}) != 0 && perspTras == 0) {
     float a = grad(y / float(tam.y), 4);
     c = q8(c + a * perspCol * (1.0 - c));
   }
@@ -226,6 +229,8 @@ void main() {
     if (!(r0 > 140.0 && r0 > 2.2 * g0 && r0 > 2.2 * b0)) {
       float L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255.0;
       float agua = (L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.32 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
+      // Agua somera clara (aguaSomera de src/overlay.ts).
+      if (b0 >= r0 + 12.0 && g0 >= r0 + 12.0 && L0 < 0.6) agua = max(agua, min(1.0, (min(b0, g0) - r0 - 12.0) / 16.0) * min(1.0, (0.6 - L0) / 0.1));
       if (agua > 0.0 && p.x > 0 && p.y > 0 && p.x < tam.x - 1 && p.y < tam.y - 1) {
         vec3 s = vec3(0.0);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) s += px255(p + ivec2(dx, dy));
@@ -251,6 +256,13 @@ void main() {
       float tt = 255.0 * L2;
       vec3 C0 = vec3(r, g, b) * kk * 255.0;
       vec3 C = C0 + (vec3(tt) - C0) * neu + tt * (luzF * wl + vec3(-0.03, -0.005, 0.04) * ws);
+      // Croma alta de agua y verdes (cromaFoto de src/overlay.ts).
+      float cmx = max(C.r, max(C.g, C.b)), cmn = min(C.r, min(C.g, C.b));
+      if (cmx > 0.0 && C.r < max(C.g, C.b)) {
+        float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
+        float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
+        C = vec3(cl) + (C - vec3(cl)) * (1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq));
+      }
       c = q8(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0);
     }
   }
@@ -276,6 +288,10 @@ void main() {
   if ((etapas & ${E.halo}) != 0) {
     vec3 h = texture(halo, uv).rgb * halation;
     c = q8(c + h * (1.0 - c));
+  }
+  if ((etapas & ${E.persp}) != 0 && perspTras == 1) {
+    float a = grad(y / float(tam.y), 4);
+    c = q8(c + a * perspCol * (1.0 - c));
   }
   if ((etapas & ${E.vineta}) != 0) {
     float d = length(vec2(p) + 0.5 - vec2(tam) * 0.5);
@@ -523,6 +539,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     if (plan.perspectiva) {
       gl.uniform3f(uber.u('perspCol'), ...(plan.perspectiva.color.map((v) => v / 255) as [number, number, number]));
     }
+    gl.uniform1i(uber.u('perspTras'), plan.perspectivaTras ? 1 : 0);
     if (plan.hiper) {
       ligar(gl, 5, subirTabla(g, 'lutHip', plan.hiper.lut));
       gl.uniform1f(uber.u('aire'), plan.hiper.aire);
@@ -569,7 +586,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     };
     if (dof) pendiente |= E.dof;
     if (plan.bruma) pendiente |= E.bruma;
-    if (plan.perspectiva) pendiente |= E.persp;
+    if (plan.perspectiva && !plan.perspectivaTras) pendiente |= E.persp;
     if (plan.niveles) {
       correr('cm.gl.base');
       const tabla = medir('cm.gl.medirNiveles', () => plan.niveles!(alLienzo(g, actual), w, h));
@@ -635,6 +652,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
         pendiente |= E.halo;
       }
     }
+    if (plan.perspectiva && plan.perspectivaTras) pendiente |= E.persp;
     if (lente) pendiente |= E.vineta | (lente.grano > 0 ? E.grano : 0);
     correr('cm.gl.final', true);
     if (gl.getError() !== gl.NO_ERROR) throw new Error('error de WebGL');

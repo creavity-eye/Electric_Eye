@@ -18,7 +18,7 @@ import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe, granoTesela, lutsPelicula, peliculaDe, peliculaMapa} from './lente-mapa';
 import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor-gl';
-import {degradadoPerspectiva, pintarPerspectivaAerea} from './perspectiva-aerea';
+import {degradadoPerspectiva, perspectivaTrasPelicula, pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -548,6 +548,10 @@ vec3 cromaFoto(vec3 C) {
   float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
   return vec3(l) + (C - vec3(l)) * k;
 }
+// Agua somera clara (ver aguaSomera en TS): mismo cálculo.
+float aguaSomera(float r0, float g0, float b0, float L0) {
+  return (b0 >= r0 + 12.0 && g0 >= r0 + 12.0 && L0 < 0.6) ? min(1.0, (min(b0, g0) - r0 - 12.0) / 16.0) * min(1.0, (0.6 - L0) / 0.1) : 0.0;
+}
 vec3 px(ivec2 p) { return floor(texelFetch(img, p, 0).rgb * 255.0 + 0.5); }
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), tam.y - 1 - int(gl_FragCoord.y));
@@ -557,6 +561,7 @@ void main() {
   if (r0 > 140.0 && r0 > 2.2 * g0 && r0 > 2.2 * b0) { o = t; return; }
   float L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255.0;
   float agua = (L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.32 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
+  agua = max(agua, aguaSomera(r0, g0, b0, L0));
   if (agua > 0.0 && p.x > 0 && p.y > 0 && p.x < tam.x - 1 && p.y < tam.y - 1) {
     vec3 s = vec3(0.0);
     for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) s += px(p + ivec2(dx, dy));
@@ -660,14 +665,22 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   mc.imageSmoothingQuality = 'high';
   mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
-  const n = MW * MH;
-  const lums = new Float32Array(n);
-  let sr = 0, sb = 0;
+  let n = MW * MH;
+  const todas = new Float32Array(n);
+  let sr = 0, sb = 0, nt = 0;
   for (let i = 0; i < n; i++) {
     const r = md[i * 4] / 255, g = md[i * 4 + 1] / 255, b = md[i * 4 + 2] / 255;
-    lums[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     sr += r; sb += b;
+    // La curva se mide sin el agua somera clara (aguaSomera, que el etalonaje casi no toca): con el golfo turquesa en el
+    // p95 la tierra de Urabá quedaba sin abrir (contraste 0,38 tras protegerla).
+    if (aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
   }
+  const lums = nt >= n * 0.2 ? todas.subarray(0, nt) : (() => {
+    for (let i = 0; i < n; i++) todas[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
+    return todas;
+  })();
+  n = lums.length;
   const orden = lums.slice().sort();
   // Punto negro como mucho a 0,1: en un cuadro muy claro (desierto) el 2 % más oscuro estaba a ~0,3 y todo lo que bajaba
   // de ahí se aplastaba a NEGRO: el pin rojo, las calles y los rótulos (ronda 2 del barrido global, Tamanrasset).
@@ -693,6 +706,15 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   const luz = [0.05 + 0.05 * k, 0.008 * k, -(0.03 + 0.03 * k)];
   return {curva, fR: gR / 255, fB: gB / 255, luz};
 };
+/**
+ * Agua somera clara (12-11, 2.ª vuelta): la capa de agua viva cubre a escala regional el mar de 6–30 m (src/agua-viva.ts)
+ * con un turquesa claro (L 0,3–0,55) que la protección del agua de arriba (solo agua oscura, L < 0,32) no reconocía: la
+ * curva lo levantaba como si fuera tierra y el golfo de Urabá salía turquesa fosforito, el más claro del cuadro (las luces
+ * de prueba-perfil-luz bajaban de R/B 1,20 a 0,84; bisección: commit 80931b27). Cian claro = el rojo es el canal más bajo
+ * con 12 niveles de margen frente al verde y al azul: la selva (azul < rojo), la arena y los tejados no entran.
+ */
+export const aguaSomera = (r0: number, g0: number, b0: number, L0: number) =>
+  b0 >= r0 + 12 && g0 >= r0 + 12 && L0 < 0.6 ? Math.min(1, (Math.min(b0, g0) - r0 - 12) / 16) * Math.min(1, (0.6 - L0) / 0.1) : 0;
 /**
  * Croma alta del agua y los verdes (12-11, brecha medida con AI Telly): sus planos aéreos dan saturación HSV 0,17–0,33 y el
  * reel de Necoclí 0,37–0,61 (el golfo de Urabá a 0,72, azul de tinta, y la selva verde neón vista desde 100 km). Un
@@ -727,7 +749,7 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       // sobre el desierto, cuyo punto negro estaba alto).
       if (r0 > 140 && r0 > 2.2 * g0 && r0 > 2.2 * b0) continue;
       // Agua: oscura, azul ≥ rojo y azul ≥ 0,9·verde (mar abierto y golfo turbio; la selva tiene azul < 0,8·verde).
-      const agua = L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0;
+      const agua = Math.max(L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0, aguaSomera(r0, g0, b0, L0));
       if (agua > 0 && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
         let sr2 = 0, sg2 = 0, sb2 = 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -797,6 +819,7 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
     }
   }
   plan.perspectiva = degradadoPerspectiva(h, vista, estilo, o, sol) ?? undefined;
+  plan.perspectivaTras = perspectivaTrasPelicula(estilo);
   if (estilo === 'satelite' || estilo === 'tierra') plan.niveles = lutNiveles;
   if (hiper) {
     const lut = new Uint8Array(256 * 4);
@@ -849,7 +872,11 @@ export const componerMapa = (
   medir('cm.profundidad', () => profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
     vista?.foco ?? fraccionCentroOptico(w, h), hiper));
   medir('cm.bruma', () => brumaCiudad(ctx, w, h, o, vista, estilo));
-  medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
+  // Perspectiva aérea: en los estilos de foto va DESPUÉS del etalonaje y la película (perspectivaTrasPelicula): el aire
+  // lejano no lo calienta la hora dorada. Antes del etalonaje, su ganancia R/B (hasta ×1,5) volvía la bruma blanca
+  // azulada en una franja melocotón a contraluz (12-11); en AI Telly el aire lejano da R/B 0,85–0,96 y 1,01–1,05 de cara al sol.
+  const perspTras = perspectivaTrasPelicula(estilo);
+  if (!perspTras) medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
   if (estilo === 'satelite' || estilo === 'tierra') medir('cm.niveles', () => nivelesFoto(ctx, w, h));
   if (hiper) medir('cm.etalonajeHiperreal', () => etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0));
   if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat)));
@@ -866,6 +893,7 @@ export const componerMapa = (
   // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
   const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
   if (peli) medir('cm.pelicula', () => peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource)); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
+  if (perspTras) medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
   if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
     medir('cm.lente', () => acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0));

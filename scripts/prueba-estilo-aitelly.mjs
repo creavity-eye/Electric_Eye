@@ -6,6 +6,8 @@
 // Antes (main 2a4b3927): prof_lum mediana −0,04 (sin aire a cientos de km de horizonte), saturación 0,44 (golfo a 0,72,
 // p90 0,80), lum 0,28. Umbrales (mediana de los planos aéreos): prof_lum ≥ 0,08, saturación ≤ 0,40, ningún plano con
 // saturación > 0,55 ni p90 > 0,78; y lo que no se puede romper: el agua sigue azul (en los planos de mar, B ≥ R), contraste ≥ 0,40.
+// Aire lejano (sexto superior, 12-11, 2.ª vuelta): R/B ≤ 1,08. AI Telly 0,85–0,96 (de cara al sol 1,01–1,05); la bruma con
+// la película dorada encima daba una franja melocotón (1,2–1,4).
 // Uso: node scripts/prueba-estilo-aitelly.mjs [puerto]           (necesita `npm run build`; Chromium con flock en la puerta)
 //      node scripts/prueba-estilo-aitelly.mjs --carpeta=<dir>    (juzga PNG ya renderizados, p. ej. los de antes)
 //      GUARDAR=<dir> node scripts/prueba-estilo-aitelly.mjs     (deja los fotogramas en <dir> para las láminas)
@@ -21,7 +23,7 @@ const PUERTO = Number(args.find((a) => !a.startsWith('--')) ?? 5963);
 const PROYECTO = 'scripts/cine-graficos/proyectos/necocli-iss.16x9.json';
 // Planos aéreos de la parte terrestre (ascenso, separación, regreso del propulsor): z8–13 a 50–58° de inclinación.
 const TIEMPOS = [8.5, 12.5, 16.5, 20.5, 24.5, 28.5];
-export const UMBRAL = {profLumMin: 0.08, satMedianaMax: 0.4, satMax: 0.55, satP90Max: 0.78, contrasteMin: 0.4};
+export const UMBRAL = {profLumMin: 0.08, satMedianaMax: 0.4, satMax: 0.55, satP90Max: 0.78, contrasteMin: 0.4, aireRBMax: 1.08};
 
 const mediana = (v) => { const s = [...v].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
 export const juzgar = (medidas) => {
@@ -34,6 +36,8 @@ export const juzgar = (medidas) => {
   for (const [n, m] of Object.entries(medidas)) {
     if (m.sat > UMBRAL.satMax) mal.push(`${n}: saturación ${m.sat.toFixed(2)} > ${UMBRAL.satMax} (mar de tinta / verde neón)`);
     if (m.sat_p90 > UMBRAL.satP90Max) mal.push(`${n}: saturación p90 ${m.sat_p90.toFixed(2)} > ${UMBRAL.satP90Max}`);
+    // Solo en planos con aire de verdad (prof_lum ≥ 0,12): en un picado sin horizonte arriba hay tierra al sol, cálida.
+    if (m.aire_rb != null && m.prof_lum >= 0.12 && m.aire_rb > UMBRAL.aireRBMax) mal.push(`${n}: aire lejano (sexto de arriba) R/B ${m.aire_rb.toFixed(2)} > ${UMBRAL.aireRBMax}: bruma melocotón (AI Telly 0,85–0,96; de cara al sol 1,01–1,05)`);
     if (m.agua_rb != null && m.agua_rb > 1) mal.push(`${n}: el agua ya no es azul (R/B del agua ${m.agua_rb.toFixed(2)} > 1)`);
   }
   return {mal, resumen: {prof_lum: pl, sat: sm, contraste: cm, lum: mediana(fs.map((m) => m.lum))}};
@@ -48,7 +52,11 @@ for p in sys.argv[1:]:
     a = np.asarray(Image.open(p).convert('RGB').resize((480, 270)), dtype=np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = (b > r + 6) & (b >= 0.85 * g) & ((0.2126*r + 0.7152*g + 0.0722*b) < 150)
-    o[p] = float((r[m].mean() + 1) / (b[m].mean() + 1)) if m.mean() > 0.15 else None
+    t = a[: a.shape[0] // 6]  # sexto superior: el aire lejano
+    mx, mn = t.max(-1), t.min(-1)
+    st = float(np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0).mean())
+    # Solo si arriba hay aire (velo poco saturado, < 0,25): en un plano picado sin horizonte el sexto de arriba es tierra.
+    o[p] = [float((r[m].mean() + 1) / (b[m].mean() + 1)) if m.mean() > 0.15 else None, float((t[..., 0].mean() + 1) / (t[..., 2].mean() + 1)) if st < 0.25 else None]
 print(json.dumps(o))`, ...rutas], {encoding: 'utf8'});
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout);
@@ -57,7 +65,7 @@ const medir = (rutas) => {
   const r = spawnSync('python3', ['execution/medir_estilo_video.py', '-', '--imagenes', ...rutas], {encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`medir_estilo_video.py: ${r.stderr}`);
   const m = JSON.parse(r.stdout), agua = aguaRB(rutas);
-  return Object.fromEntries(rutas.map((p) => [p.split('/').pop(), {...m[p], agua_rb: agua[p]}]));
+  return Object.fromEntries(rutas.map((p) => [p.split('/').pop(), {...m[p], agua_rb: agua[p][0], aire_rb: agua[p][1]}]));
 };
 
 let rutas, srv = null, nav, tmp = null, codigo = 1;
@@ -85,7 +93,7 @@ try {
   }
   if (rutas.length < TIEMPOS.length) throw new Error(`solo ${rutas.length} de ${TIEMPOS.length} fotogramas`);
   const m = medir(rutas);
-  for (const [n, x] of Object.entries(m)) console.log(`${n}  lum ${x.lum.toFixed(2)} · contraste ${x.contraste.toFixed(2)} · sat ${x.sat.toFixed(2)} (p90 ${x.sat_p90.toFixed(2)}) · prof_lum ${x.prof_lum.toFixed(2)} · R/B ${x.rb.toFixed(2)} · agua R/B ${x.agua_rb?.toFixed(2) ?? '—'}`);
+  for (const [n, x] of Object.entries(m)) console.log(`${n}  lum ${x.lum.toFixed(2)} · contraste ${x.contraste.toFixed(2)} · sat ${x.sat.toFixed(2)} (p90 ${x.sat_p90.toFixed(2)}) · prof_lum ${x.prof_lum.toFixed(2)} · R/B ${x.rb.toFixed(2)} · agua R/B ${x.agua_rb?.toFixed(2) ?? '—'} · aire R/B ${x.aire_rb?.toFixed(2) ?? '—'}`);
   const {mal, resumen} = juzgar(m);
   console.log(`mediana: prof_lum ${resumen.prof_lum.toFixed(2)} · sat ${resumen.sat.toFixed(2)} · contraste ${resumen.contraste.toFixed(2)} · lum ${resumen.lum.toFixed(2)}`);
   if (mal.length) console.log('FALLOS:\n- ' + mal.join('\n- '));

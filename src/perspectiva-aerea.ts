@@ -35,13 +35,16 @@ export const perfilBruma = (estilo?: EstiloId | string, o?: Partial<OpcionesEsti
   // pero no apaga la nieve ni las luces (con mezcla normal la nieve de los Alpes pasaba a gris y el contraste del satélite
   // caía de 0,87 a 0,72). V 4,5 km, techo 0,72 y tinte claro → contraste local a 5 km = 59 % del primer plano (regla 8
   // cumplida de nuevo; antes 0,83). Solo en el 45 % superior y desde la distancia del primer plano.
-  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [196, 214, 236], calido: [244, 230, 210], inclinacionDesde: [30, 15]};
-  // Tinte cálido más blanco (12-11; R/B 1,16, el mínimo de prueba-relieve-luz): con [250, 228, 200] y la película de hora dorada encima, la bruma alta de Urabá salía
-  // como una franja de humo naranja y el mar del fondo, pardo; el aire lejano de los referentes (AI Telly f_0178, f_0013)
-  // es blanco azulado incluso a contraluz.
+  if ((estilo && FOTO.has(estilo)) || o?.acabado === 'hiperreal') return {visibilidadKm: 4.5, techo: 0.72, zoomDesde: 5, frio: [200, 214, 228], calido: [234, 230, 224], inclinacionDesde: [30, 15]};
+  // Tinte del aire lejano medido en AI Telly (sexto superior de 17 planos aéreos, 12-11): de espaldas o de lado R/B
+  // 0,85–0,96 (blanco azulado) y de cara al sol 1,01–1,05; nunca melocotón. Con [250, 228, 200] y la película de hora dorada
+  // encima la bruma alta de Urabá salía naranja; ahora va tras la película (perspectivaTrasPelicula) con estos tintes.
   // Gráficos: velo de atlas muy tenue al fondo (profundidad sin volverse foto).
   return {visibilidadKm: 12, techo: 0.22, zoomDesde: 7, frio: [200, 210, 222], calido: [238, 224, 204]};
 };
+
+/** En los estilos de foto la bruma se pinta tras el etalonaje y la película (src/overlay.ts y src/compositor-gl.ts). */
+export const perspectivaTrasPelicula = (estilo?: EstiloId | string) => Boolean(estilo && FOTO.has(estilo));
 
 /** Luminancia (0–1) de un color RGB 0–255 (Rec. 709). */
 const lumRGB = (c: readonly number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;

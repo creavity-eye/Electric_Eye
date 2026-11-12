@@ -56,7 +56,15 @@ Cambios: perspectiva aérea de los estilos de foto desde 30° (entera a 45°; an
 aire con cientos de km de horizonte) con tinte cálido más blanco ([244, 230, 210], R/B 1,16; la bruma melocotón + película dorada daba humo naranja
 y mar pardo), y `cromaFoto` (`src/overlay.ts`, CPU y GPU): por encima de saturación 0,3 la croma de agua y verdes se
 comprime hacia el gris de su luminancia (×0,5 como mucho; el orden de canales no cambia y lo que domina el rojo no se toca).
-Puerta: `scripts/prueba-estilo-aitelly.mjs` (falla con `--carpeta=` sobre los fotogramas de antes). Pendiente: lum aún 0,32 (referente ≥ 0,39) y la bruma alta sigue melocotón a contraluz (AI Telly: blanco azulado; prueba-relieve-luz exige R/B ≥ 1,15 de cara al sol).
+Puerta: `scripts/prueba-estilo-aitelly.mjs` (falla con `--carpeta=` sobre los fotogramas de antes). Pendiente: lum aún 0,32 (referente ≥ 0,39).
+**12-11, 2.ª vuelta:** (a) el aire lejano de AI Telly (sexto superior de 17 planos aéreos) da R/B 0,85–0,96 y de cara al sol
+1,01–1,05; nuestra bruma, pintada ANTES del etalonaje y de la película dorada (ganancia R/B hasta ×1,5), salía melocotón
+(1,2–1,4). En los estilos de foto la perspectiva va ahora DESPUÉS de la película (`perspectivaTrasPelicula`, ruta clásica y
+compositor GL) con tintes frío [200, 214, 228] (0,88) y cálido [234, 230, 224] (1,04); prueba-relieve-luz pide 1,00–1,10 de
+cara al sol y < 0,92 de espaldas, y prueba-estilo-aitelly aire R/B ≤ 1,08. (b) Urabá en rojo en prueba-perfil-luz (luces
+0,84): bisección → 80931b27 (la capa de agua viva cubre el mar de 6–30 m con turquesa claro, L 0,3–0,55) y la protección
+del agua del etalonaje solo reconocía agua oscura (L < 0,32): la curva levantaba el golfo como tierra. `aguaSomera`
+(`src/overlay.ts`, también en el compositor GL) protege el cian claro (rojo el canal más bajo con 12 niveles de margen).
 
 ## Reglas
 | # | Regla medible | Módulo que la implementa | Prueba que la mide | Dominios |
