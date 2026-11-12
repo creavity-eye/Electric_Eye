@@ -27,6 +27,7 @@ import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarSeguimiento, type Seguido} from './camara';
 import {sitioPlaca} from './placa-mision';
+import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 
@@ -852,12 +853,12 @@ const rotulo = () => {
     c.shadowColor = 'rgba(0,0,0,0.4)';
     c.shadowBlur = 6 * esc;
     c.shadowOffsetY = 2 * esc;
-    c.fillStyle = 'rgba(22,19,16,0.88)';
+    c.fillStyle = tinta(0.88);
     c.beginPath();
     c.roundRect(x0, y0, w0, h0, 4 * esc);
     c.fill();
     c.restore();
-    c.strokeStyle = 'rgba(247,241,230,0.35)';
+    c.strokeStyle = FILO;
     c.lineWidth = Math.max(1, esc);
     c.beginPath();
     c.roundRect(x0 + 0.5, y0 + 0.5, w0 - 1, h0 - 1, 4 * esc);
@@ -872,7 +873,7 @@ const rotulo = () => {
     c.fillText(lineas[0], x0 + barra + padX, y0 + padY);
     ctx2.letterSpacing = '0px';
     c.font = fSub;
-    c.fillStyle = '#F7F1E6';
+    c.fillStyle = CREMA;
     lineas.slice(1).forEach((l, i) => c.fillText(l, x0 + barra + padX, y0 + padY + tit * 1.2 + i * sub * 1.22));
     tex.needsUpdate = true;
     uTam.value.set(W, H);

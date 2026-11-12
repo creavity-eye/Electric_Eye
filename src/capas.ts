@@ -1,4 +1,5 @@
 import {actualizarTejadosRegion} from './ciudad2d';
+import * as LG from './lenguaje-grafico';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
 import {peliculaDe} from './lente-mapa';
 import {fijarIdiomaMision} from './mision-starship';
@@ -768,7 +769,7 @@ export const registrarImagenes = (map: MapLibre) => {
         c.shadowColor = 'rgba(0,0,0,0.35)';
         c.shadowBlur = 6;
         c.shadowOffsetY = 2;
-        c.fillStyle = 'rgba(19,20,23,0.9)';
+        c.fillStyle = LG.tinta(0.9);
         c.beginPath();
         c.roundRect(8, 6, 32, 32, 5);
         c.fill();
@@ -780,12 +781,12 @@ export const registrarImagenes = (map: MapLibre) => {
         c.shadowColor = 'rgba(0,0,0,0.4)';
         c.shadowBlur = 6;
         c.shadowOffsetY = 2;
-        c.fillStyle = 'rgba(22,19,16,0.88)';
+        c.fillStyle = LG.tinta(0.88);
         c.beginPath();
         c.roundRect(8, 6, 32, 32, 4);
         c.fill();
         c.shadowColor = 'transparent';
-        c.strokeStyle = 'rgba(247,241,230,0.35)';
+        c.strokeStyle = LG.FILO;
         c.lineWidth = 1;
         c.stroke();
       }), {pixelRatio: 2, stretchX: [[16, 32]], stretchY: [[14, 30]], content: [12, 10, 36, 34]});

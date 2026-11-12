@@ -24,6 +24,7 @@ import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, Est
 import {pintarPersonaje} from './personaje';
 import {cabezaPaso, colocarGuia, dobleUnidad, esTituloPaso, formatoNumero, TITULO_PASO, type Caja, type Guia} from './cine-graficos';
 import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
+import * as LG from './lenguaje-grafico';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
 // La misma función pinta la vista previa y cada fotograma exportado.
@@ -961,7 +962,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op <= 0) continue;
     if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
-    else pintarCifra(ctx, w, h, u, e, op, t, globoArriba(p, w, h));
+    else pintarCifra(ctx, w, h, u, e, op, t, globoArriba(p, w, h), LG.esEstiloPapel(p.estilo));
   }
 
   // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
@@ -1151,8 +1152,8 @@ export const fijarZonaSegura = (id?: string | null) => {
 // Leyenda de atlas: papel opaco, esquinas rectas, filete de 1 px y sin sombra; títulos en versalitas de la Times del
 // atlas (Tinos), como una cartela impresa y no como una tarjeta de interfaz.
 // Leyendas de marca: panel de tinta translúcido y texto crema (igual que la leyenda de bandos y la gráfica).
-const PAPEL_LEYENDA = 'rgba(19,20,23,0.82)';
-const TINTA_LEYENDA = '#F3ECE0';
+const PAPEL_LEYENDA = LG.tinta(0.82);
+const TINTA_LEYENDA = LG.CREMA;
 
 /**
  * Leyenda compacta de un grupo con año: título («Ferrocarriles en 1950»), nombres cortos en 2–3 columnas y una nota del
@@ -1590,7 +1591,7 @@ const pintarCreditosAtlas = (ctx: CanvasRenderingContext2D, w: number, h: number
       const anchoP = Math.min(w, Math.max(...lineas.map((l) => ctx.measureText(l).width)));
       const altoP = (lineas.length - 1) * interlinea + tam;
       const caja: [number, number, number, number] = [w - derecha - anchoP - 12 * u, baseFuente - altoP - 8 * u, anchoP + 24 * u, altoP + 16 * u];
-      ctx.fillStyle = 'rgba(20,19,18,0.66)';
+      ctx.fillStyle = LG.tinta(0.66);
       ctx.beginPath();
       ctx.roundRect(...caja, 5 * u);
       ctx.fill();
@@ -1855,7 +1856,7 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
       // Halo oscuro: blanco sobre el crema del atlas no se leía (captura del 10-11).
       ctx.shadowColor = 'rgba(0,0,0,0.85)';
       ctx.shadowBlur = 6 * u;
-      ctx.strokeStyle = 'rgba(18,16,14,0.78)';
+      ctx.strokeStyle = LG.tinta(0.78);
       ctx.lineWidth = Math.max(2, 3.2 * u);
       ctx.lineJoin = 'round';
       lineas.forEach((x, i) => {
@@ -1921,25 +1922,25 @@ const pintarTitulo = (
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
   ctx.shadowBlur = 22 * u;
   ctx.shadowOffsetY = 8 * u;
-  ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
+  ctx.fillStyle = LG.placa(papel).fondo;
   if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
   ctx.fillRect(x, y, anchoCaja, altoCaja);
   ctx.shadowColor = 'transparent';
 
-  ctx.fillStyle = papel ? '#1A1A17' : '#FFFFFF';
+  ctx.fillStyle = papel ? LG.TINTA_PAPEL : '#FFFFFF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   // Barra de acento bajo la caja, en el color de la pieza (como los rótulos de documental).
   ctx.fillStyle = acento;
   ctx.fillRect(x, y + altoCaja - 6 * u, anchoCaja, 6 * u);
-  ctx.fillStyle = papel ? '#1A1A17' : '#FFFFFF';
+  ctx.fillStyle = papel ? LG.TINTA_PAPEL : '#FFFFFF';
   ctx.font = `600 ${tam}px ${TITULAR}`;
   ctx.letterSpacing = `${3 * u}px`;
   ctx.fillText(texto, w / 2, y + pad * 0.7);
   if (e.subtitulo) {
     ctx.font = `500 ${tamSub}px ${SANS}`;
     ctx.letterSpacing = '0px';
-    ctx.fillStyle = papel ? '#4A4337' : 'rgba(255,255,255,0.8)';
+    ctx.fillStyle = LG.placa(papel).texto2;
     ctx.fillText(e.subtitulo, w / 2, y + pad * 0.7 + tam * 1.2);
   }
   ctx.restore();
@@ -1992,12 +1993,12 @@ const pintarTituloReel = (
   const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h);
   if (!sitio) { ctx.restore(); return; }
   const y = sitio[1];
-  ctx.fillStyle = papel ? '#FFFDF6' : 'rgba(12,16,22,0.88)';
+  ctx.fillStyle = LG.placa(papel).fondo;
   if (op > 0.5) rotulosBajo(w, [x, y, x + anchoCaja, y + altoCaja], 'el título', tActual);
   ctx.fillRect(x, y, anchoCaja, altoCaja);
   ctx.fillStyle = acento;
   ctx.fillRect(x, y + altoCaja - 6 * s, anchoCaja, 6 * s);
-  ctx.fillStyle = papel ? '#1A1A17' : '#FFFFFF';
+  ctx.fillStyle = papel ? LG.TINTA_PAPEL : '#FFFFFF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.font = `600 ${tam * s}px ${TITULAR}`;
@@ -2006,7 +2007,7 @@ const pintarTituloReel = (
   if (e.subtitulo) {
     ctx.font = `500 ${tamSub * s}px ${SANS}`;
     ctx.letterSpacing = '0px';
-    ctx.fillStyle = papel ? '#4A4337' : 'rgba(255,255,255,0.85)';
+    ctx.fillStyle = LG.placa(papel).texto2;
     // Sin cortes: si no cabe, la letra baja lo justo (mínimo 36).
     const a = ctx.measureText(e.subtitulo).width;
     if (a > anchoMax) ctx.font = `500 ${Math.max(36, tamSub * anchoMax / a) * s}px ${SANS}`;
@@ -2040,7 +2041,7 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   if (placa) {
     // Hiperreal: el relieve nítido y con luz de arriba se comía la línea; va en una placa oscura como la del año.
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(22,20,18,0.62)';
+    ctx.fillStyle = LG.tinta(0.62);
     ctx.beginPath();
     ctx.roundRect(x - 10 * s, y - 6 * s, ancho + 20 * s, tam * 1.25 + 10 * s, 6 * s);
     ctx.fill();
@@ -2154,7 +2155,7 @@ const pintarRecorte = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
       // Rótulo oscuro bajo la imagen.
       const tw = Math.min(W, ctx.measureText(e.pie).width + 28 * u);
       const yy = H + (e.marco === 'crt' ? 40 : 14) * u;
-      ctx.fillStyle = 'rgba(12,16,22,0.88)';
+      ctx.fillStyle = LG.tinta();
       ctx.fillRect(0, yy, tw, 40 * u);
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'left';
@@ -2217,7 +2218,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   const margen = w * 0.045;
   const x = vertical ? (w - W) / 2 : e.posicion === 'izquierda' ? margen : e.posicion === 'derecha' ? w - W - margen : (w - W) / 2;
   const y = vertical ? h * 0.38 : Math.max(h * 0.12, (h - H) / 2 - h * 0.03);
-  const crema = '#F3ECE0';
+  const crema = LG.CREMA;
   const fmt = new Intl.NumberFormat(LOCALE(), {maximumFractionDigits: 1, useGrouping: 'always'} as Intl.NumberFormatOptions);
   const cifra = (v: number) => `${e.prefijo ?? ''}${fmt.format(v)}`;
   ctx.save();
@@ -2230,7 +2231,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   ctx.shadowColor = 'rgba(0,0,0,0.45)';
   ctx.shadowBlur = 30 * u;
   ctx.shadowOffsetY = 12 * u;
-  ctx.fillStyle = 'rgba(19,20,23,0.94)';
+  ctx.fillStyle = LG.tinta(0.94);
   ctx.beginPath();
   ctx.roundRect(x, y, W, H, 6 * u);
   ctx.fill();
@@ -2247,7 +2248,7 @@ const pintarGrafico = (ctx: CanvasRenderingContext2D, w: number, h: number, u: n
   ctx.globalAlpha = Math.min(1, op * 1.6) * k1;
   ctx.font = `600 ${Math.round(16 * u * s1)}px ${SANS}`;
   ctx.letterSpacing = `${2.8 * u}px`;
-  ctx.fillStyle = '#D2B98C';
+  ctx.fillStyle = LG.ORO;
   ctx.fillText(queMide.toUpperCase(), x + pad, cy, W - 2 * pad);
   ctx.letterSpacing = '0px';
   cy += 28 * u * s1;
@@ -2557,7 +2558,10 @@ export const cajaCifra = (w: number, h: number, e: ElemCifra, globo: [number, nu
 };
 
 /** Cifra grande que cuenta hasta su valor, sobre una tarjeta de papel. */
-const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number, globo: [number, number, number, number] | null = null) => {
+const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: number, e: ElemCifra, op: number, t: number, globo: [number, number, number, number] | null = null, papel = false) => {
+  // Mismo registro que el título y la leyenda (src/lenguaje-grafico.ts): placa de tinta con letra crema sobre la imagen;
+  // papel solo en los estilos de papel. La tarjeta blanca sobre la foto rompía el lenguaje del reel (QA 12-11).
+  const pl = LG.placa(papel, 0.9);
   const k = suaveSalida(op);
   // Cuenta con frenada fuerte al final (exponencial): rápido al principio y se asienta en el valor.
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
@@ -2572,28 +2576,31 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
   ctx.shadowBlur = 26 * u;
   ctx.shadowOffsetY = 10 * u;
-  ctx.fillStyle = 'rgba(251,247,238,0.96)';
+  ctx.fillStyle = pl.fondo;
   ctx.fillRect(x, y, W, H);
   ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = pl.filo;
+  ctx.lineWidth = Math.max(1, u);
+  ctx.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
   ctx.fillStyle = e.color;
   ctx.fillRect(x, y, 8 * u, H);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
   ctx.font = `600 ${Math.round(tam)}px ${TITULAR}`;
-  ctx.fillStyle = '#1F1A15';
+  ctx.fillStyle = papel ? pl.texto : '#FFFFFF';
   ctx.fillText(texto, x + pad + anchoNum, y + pad * 0.7);
   if (lineasEtq.length) {
     ctx.textAlign = 'left';
     ctx.font = `500 ${Math.round(26 * u)}px ${SANS}`;
     ctx.letterSpacing = `${3 * u}px`;
-    ctx.fillStyle = '#4A4337';
+    ctx.fillStyle = papel ? pl.texto2 : LG.ORO;
     lineasEtq.forEach((l, i) => ctx.fillText(l, x + pad, y + pad * 0.7 + tam * 1.08 + i * 34 * u));
     ctx.letterSpacing = '0px';
   }
   if (fuente) {
     ctx.textAlign = 'left';
     ctx.font = `500 ${Math.round(18 * u)}px ${SANS}`;
-    ctx.fillStyle = '#6E6556';
+    ctx.fillStyle = papel ? '#6E6556' : 'rgba(243,236,224,0.55)';
     ctx.fillText(fuente, x + pad, y + H - pad * 0.5 - 20 * u, W - 2 * pad);
   }
   ctx.restore();
@@ -2625,7 +2632,7 @@ const pintarLeyendaCoberturas = (ctx: CanvasRenderingContext2D, u: number, vis: 
       if (libre(yy)) { y = yy; break; }
     }
   }
-  ctx.fillStyle = 'rgba(22,26,30,0.72)';
+  ctx.fillStyle = LG.tinta(0.72);
   ctx.beginPath();
   ctx.roundRect(x, y, W, H, 10 * u);
   ctx.fill();
