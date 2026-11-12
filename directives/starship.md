@@ -8,3 +8,7 @@ En TODO lanzamiento de Starship (plantillas, chat, viaje al espacio, cualquier h
 Fuentes: retransmisiones oficiales de SpaceX de los vuelos de prueba con captura (IFT-5, 13-10-2024, en adelante).
 Tiempos «~» = perfil típico; marcarlo en pantalla.
 **Prueba**: todo plan con Starship debe contener las fases 2–3 con la torre en cuadro; si falta, la puerta falla.
+**Montaje (crítica del 12-11, «Necoclí → ISS»)**: el encendido de aterrizaje y la captura van en UN plano que sigue al
+propulsor y se acerca mientras se apaga el agrandamiento de lectura (torre y mesa entran por debajo, sin corte); cortes en
+acción con giro de 25–75° y planos ≥ 2,5 s; el agrandamiento de lectura entra en escala logarítmica de altura (1,5–30 km),
+nunca de golpe. Prueba: `scripts/prueba-escala-cohete.mjs` (mide el tamaño en pantalla fotograma a fotograma).

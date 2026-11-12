@@ -186,8 +186,9 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
     // mapa con el cielo arriba (Starship desde Necoclí, 6 s a 56°). Ver INCLINACION_SEGUIR.
     // Junto al suelo (< 3 km) no asoma el horizonte: se permite el plano de lado del despegue (hasta 64°), donde la pila
     // sale por encima de su nube (crítico 11-11: a 48° el humo tapaba cohete y torre).
-    const tope = s && rasante && s.elevacion < 1500 ? INCLINACION_RASANTE : s && s.elevacion < 3000 ? INCLINACION_SEGUIR_SUELO : INCLINACION_SEGUIR;
-    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, tope)};
+    // 12-11: el tope cambiaba de golpe (64° → 48° al cruzar 3 km): un cabeceo seco de la cámara en mitad del plano.
+    // Ahora pasa en rampa con la altura (topeSeguimiento).
+    if (s) return {...v, centro: s.centro, elevacion: s.elevacion, inclinacion: Math.min(v.inclinacion, topeSeguimiento(s.elevacion, rasante))};
   }
   return v;
 };
@@ -223,6 +224,17 @@ const opticaEnPlano = (kfs: Keyframe[], t: number): Pick<Vista, 'foco' | 'apertu
   const p = (CURVAS[b.curva] ?? CURVAS.suave)((t - a.t) / Math.max(1e-6, b.t - a.t));
   const mezcla = (x?: number, y?: number) => (x == null ? y : y == null ? x : lerp(x, y, p));
   return {foco: mezcla(a.foco, b.foco), apertura: mezcla(a.apertura, b.apertura)};
+};
+
+/** Tope de inclinación del seguimiento según la altura del punto seguido (m): rasante hasta 1 km y 80°, de lado hasta
+ *  2 km (64°) y 48° desde 4 km, con rampas suaves entre medias (sin cabeceos secos dentro de un plano). */
+export const topeSeguimiento = (elevacion: number, rasante = false) => {
+  const r = (a: number, b: number, x: number) => {
+    const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  const base = INCLINACION_SEGUIR_SUELO + (INCLINACION_SEGUIR - INCLINACION_SEGUIR_SUELO) * r(2000, 4000, elevacion);
+  return rasante ? INCLINACION_RASANTE + (base - INCLINACION_RASANTE) * r(1000, 2000, elevacion) : base;
 };
 
 /** Inclinación máxima de la cámara de seguimiento (medida en las hojas de Necoclí: a 56° asomaba el borde del mapa). */

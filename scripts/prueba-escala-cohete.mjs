@@ -1,0 +1,128 @@
+// Escala y montaje del lanzamiento de Starship (crítica del usuario, 12-11, vídeo «De Necoclí a la ISS» en su PC):
+//  «el cohete crece de pronto, sin sentido cinematográfico», «cortes feos de edición» y «no se ve la llegada del cohete a
+//  la tierra» (regla dura 6). Sin navegador: la cámara real (src/camara.ts, vistaEn con el seguimiento de la misión) y el
+//  factor de lectura real (src/mision-starship.ts, factorLectura) recorren el tramo 0–38 s fotograma a fotograma (30 fps)
+//  en 16:9 y 9:16, y se exige:
+//   1) ESCALA: el tamaño en pantalla del vehículo seguido (alto × factor / metros del alto del cuadro) no cambia más de
+//      ×1,41 en 0,5 s dentro de un plano (área ×2: el crítico de vídeo marca ×2,5 entre fotogramas a 2 fps) ni da saltos
+//      de fotograma a fotograma (≤ 6 %); y la ventana ANTIGUA del factor (1,5–4 km) SÍ los daba con esta misma cámara.
+//   2) CORTES (AI Telly / transmisión de SpaceX): planos ≥ 2,5 s; en cada corte la cámara gira 25–75° (sin salto de eje
+//      ni corte de salto) y el zoom no salta más de 1,5 niveles (antes 13,6 → 9,2 en t = 9,5 s: lectura ×21 de golpe);
+//      el cabeceo no da saltos dentro de un plano (≤ 1° por fotograma).
+//   3) REGRESO (regla 6): de la separación a la captura + 2 s la cámara sigue al Super Heavy ≥ 85 % del tiempo, con él
+//      ≥ 6 % del alto del cuadro; el encendido de aterrizaje y la captura van en UN plano (sin corte desde captura − 3,5 s)
+//      y en la captura la torre (146 m) ocupa ≥ 25 % del alto (zoom ≥ ZOOM_CAPTURA) y el plan no necesita planos añadidos
+//      (servidor/regreso-propulsor.mjs).
+// Uso: node scripts/prueba-escala-cohete.mjs [proyecto.json …] [--detalle]
+import {execFileSync} from 'node:child_process';
+import {mkdirSync, readFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {regresoPropulsorVisible, regresosDe, ZOOM_CAPTURA} from '../servidor/regreso-propulsor.mjs';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TMP = join(RAIZ, '.tmp', 'prueba-escala-cohete');
+mkdirSync(TMP, {recursive: true});
+// src/mision-starship.ts importa sin extensión: se empaqueta con esbuild (three fuera) para usar el código real.
+const entrada = join(TMP, 'entrada.ts');
+const salida = join(TMP, 'modulo.mjs');
+const {writeFileSync} = await import('node:fs');
+writeFileSync(entrada, `export {factorLectura, planMision, relojMision} from '${join(RAIZ, 'src/mision-starship.ts')}';
+export {vistaEn, cortesDe, anchoReferencia} from '${join(RAIZ, 'src/camara.ts')}';
+export {ALTO_STARSHIP, ALTO_SUPER_HEAVY} from '${join(RAIZ, 'src/modelos-nuevos.ts')}';\n`);
+execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`, '--external:three', '--log-level=error']);
+const M = await import(pathToFileURL(salida).href);
+
+let fallos = 0;
+const mal = (m) => { fallos++; console.error('MAL:', m); };
+const detalle = process.argv.includes('--detalle');
+const rutas = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const PROYECTOS = rutas.length ? rutas : ['16x9', '9x16'].map((f) => join(RAIZ, `scripts/cine-graficos/proyectos/necocli-iss.${f}.json`));
+const FPS = 30, HASTA = 38, ALTO_TORRE = 146;
+const mpp = (z, lat) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
+// Factor de lectura de ANTES (ventana 1,5–4 km lineal en altura), para comprobar que la prueba lo caza.
+const sv = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const factorAntes = (alto, cuadroM, altM, k) => Math.max(k, ((0.18 * cuadroM) / alto) * sv(1500, 4000, altM) + k * (1 - sv(1500, 4000, altM)));
+const LIM_MEDIO = Math.log(Math.SQRT2), LIM_FOTO = Math.log(1.06);
+
+for (const ruta of PROYECTOS) {
+  const p = JSON.parse(readFileSync(ruta, 'utf8'));
+  const quién = ruta.split('/').pop();
+  const [r] = regresosDe(p);
+  if (!r) { mal(`${quién}: no hay lanzamiento de Starship con regreso`); continue; }
+  const lz = r.e;
+  const reloj = M.relojMision(M.planMision(lz.fases));
+  const ancho = M.anchoReferencia(p.ancho, p.alto);
+  const cortes = M.cortesDe(p.camara);
+  const plano = (t) => cortes.filter((c) => c <= t + 1e-9).length;
+  const muestras = [];
+  for (let i = 0; i <= HASTA * FPS; i++) {
+    const t = i / FPS;
+    const v = M.vistaEn(p.camara, t, ancho, p.elementos);
+    const k0 = [...p.camara].sort((a, b) => a.t - b.t).filter((k) => k.t <= t + 1e-9).at(-1);
+    const idx = plano(t);
+    const inicio = [0, ...cortes][idx];
+    const seguir = p.camara.filter((k) => Math.abs(k.t - inicio) < 1e-9)[0]?.seguir ?? k0?.seguir;
+    const s = t - lz.desde;
+    const T = reloj.T(s);
+    const separado = s >= M.planMision(lz.fases).en.separacion;
+    const cuadroM = 540 * mpp(v.zoom, v.centro[1]);
+    let alto = null;
+    if (seguir === 'starship') alto = separado ? M.ALTO_STARSHIP : M.ALTO_SUPER_HEAVY + M.ALTO_STARSHIP;
+    if (seguir === 'propulsor') alto = M.ALTO_SUPER_HEAVY;
+    const altM = v.elevacion ?? 0;
+    const f = alto ? (alto * M.factorLectura(alto, cuadroM, altM, 1)) / cuadroM : null;
+    const fAntes = alto ? (alto * factorAntes(alto, cuadroM, altM, 1)) / cuadroM : null;
+    muestras.push({t, T, idx, seguir, v, f, fAntes, cuadroM});
+  }
+  // 1) Escala dentro de cada plano.
+  const peor = {medio: 0, foto: 0, medioAntes: 0, tm: 0, tf: 0};
+  const paso = FPS / 2;
+  for (let i = 1; i < muestras.length; i++) {
+    const a = muestras[i - 1], b = muestras[i];
+    if (a.idx === b.idx && a.f && b.f) {
+      const d = Math.abs(Math.log(b.f / a.f));
+      if (d > peor.foto) { peor.foto = d; peor.tf = b.t; }
+    }
+    if (i >= paso) {
+      const c = muestras[i - paso];
+      if (c.idx === b.idx && c.f && b.f) {
+        const d = Math.abs(Math.log(b.f / c.f));
+        if (d > peor.medio) { peor.medio = d; peor.tm = b.t; }
+        peor.medioAntes = Math.max(peor.medioAntes, Math.abs(Math.log(b.fAntes / c.fAntes)));
+      }
+    }
+    if (a.idx === b.idx && Math.abs(b.v.inclinacion - a.v.inclinacion) > 1) mal(`${quién}: cabeceo seco dentro del plano en ${b.t.toFixed(2)} s (${a.v.inclinacion.toFixed(1)}° → ${b.v.inclinacion.toFixed(1)}°)`);
+  }
+  if (peor.medio > LIM_MEDIO) mal(`${quién}: el vehículo seguido cambia ×${Math.exp(peor.medio).toFixed(2)} de tamaño en 0,5 s (t ≈ ${peor.tm.toFixed(2)} s; límite ×1,41)`);
+  if (peor.foto > LIM_FOTO) mal(`${quién}: salto de tamaño de ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} % en un fotograma (t ≈ ${peor.tf.toFixed(2)} s; límite 6 %)`);
+  if (!(peor.medioAntes > LIM_MEDIO)) mal(`${quién}: la ventana antigua del factor (1,5–4 km) ya no da el salto con esta cámara (×${Math.exp(peor.medioAntes).toFixed(2)}): la prueba no distinguiría el arreglo`);
+  // 2) Cortes del tramo de lanzamiento.
+  const kfs = [...p.camara].sort((a, b) => a.t - b.t);
+  const enTramo = [0, ...cortes].filter((c) => c < HASTA);
+  for (let i = 0; i < enTramo.length; i++) {
+    const fin = enTramo[i + 1] ?? cortes.find((c) => c > enTramo[i]) ?? p.duracion;
+    if (Math.min(fin, HASTA) - enTramo[i] < 2.5 && fin < HASTA) mal(`${quién}: plano de ${(fin - enTramo[i]).toFixed(2)} s en ${enTramo[i]} s (mínimo 2,5 s)`);
+    if (i === 0) continue;
+    const antes = kfs.filter((k) => k.t < enTramo[i]).at(-1), despues = kfs.find((k) => Math.abs(k.t - enTramo[i]) < 1e-9);
+    const giro = Math.abs((((despues.rumbo - antes.rumbo) % 360) + 540) % 360 - 180);
+    if (giro < 25 || giro > 75) mal(`${quién}: corte en ${enTramo[i]} s con giro de ${giro.toFixed(0)}° (25–75°: ni corte de salto ni salto de eje)`);
+    if (Math.abs(despues.zoom - antes.zoom) > 1.5) mal(`${quién}: corte en ${enTramo[i]} s con salto de zoom ${antes.zoom} → ${despues.zoom} (> 1,5 niveles)`);
+  }
+  // 3) Regreso del Super Heavy en cuadro.
+  const tramo = muestras.filter((m) => m.t >= r.sep && m.t <= r.captura + 2);
+  const conProp = tramo.filter((m) => m.seguir === 'propulsor');
+  if (conProp.length < 0.85 * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
+  const chico = conProp.filter((m) => m.f < 0.06);
+  if (chico.length) mal(`${quién}: el Super Heavy baja del 6 % del cuadro en ${chico.length} fotogramas (p. ej. ${chico[0].t.toFixed(2)} s: ${(100 * chico[0].f).toFixed(1)} %)`);
+  if (cortes.some((c) => c > r.captura - 3.5 && c <= r.captura + 2)) mal(`${quién}: hay un corte entre el encendido de aterrizaje y la captura (${cortes.filter((c) => c > r.captura - 3.5 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
+  const cap = muestras.find((m) => m.t >= r.captura);
+  if (!cap || cap.v.zoom < ZOOM_CAPTURA || ALTO_TORRE / cap.cuadroM < 0.25) mal(`${quién}: en la captura (${r.captura} s) la torre no se ve de cerca (zoom ${cap?.v.zoom.toFixed(1)}, torre ${(100 * ALTO_TORRE / cap?.cuadroM).toFixed(0)} % del alto)`);
+  const {notas} = regresoPropulsorVisible(p);
+  if (notas.length) mal(`${quién}: el plan necesita planos añadidos para ver el regreso: ${notas.join(' | ')}`);
+  console.log(`${quién}: escala ×${Math.exp(peor.medio).toFixed(2)}/0,5 s (antes ×${Math.exp(peor.medioAntes).toFixed(2)}), ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} %/fotograma; ` +
+    `${enTramo.length} planos en 0–${HASTA} s; Super Heavy en cuadro ${Math.round((100 * conProp.length) / tramo.length)} % del regreso, mínimo ${(100 * Math.min(...conProp.map((m) => m.f))).toFixed(1)} % del alto`);
+  if (detalle) for (const m of muestras.filter((_, i) => i % 15 === 0)) console.log(`  ${m.t.toFixed(1)} plano ${m.idx} ${m.seguir ?? '-'} z${m.v.zoom.toFixed(2)} incl ${m.v.inclinacion.toFixed(1)} alt ${(m.v.elevacion ?? 0).toFixed(0)} m tamaño ${m.f ? (100 * m.f).toFixed(1) : '-'} % (antes ${m.fAntes ? (100 * m.fAntes).toFixed(1) : '-'} %)`);
+}
+console.log(fallos ? `prueba-escala-cohete: ${fallos} fallos` : 'prueba-escala-cohete: OK');
+process.exit(fallos ? 1 : 0);

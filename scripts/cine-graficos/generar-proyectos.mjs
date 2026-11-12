@@ -64,18 +64,34 @@ for (const f of ['16x9', '9x16']) {
   const dz = vertical ? -0.4 : 0;
   const toma = (t, extra) => ({id: `c${String(t).replace('.', '_')}`, t, centro: ORIGEN, rumbo: -20, inclinacion: 45, curva: 'lineal', vuelo: false, ...extra});
   const camara = [
-    // Despegue de lado (62°): la pila sale por encima de su nube; antes (45°) el humo tapaba cohete y torre (crítico 11-11, t=4).
     // Apertura rasante (78°, Keyframe.rasante: cielo y horizonte del estilo) mirando al sur: pila y torre delante, el pueblo de Necoclí y la costa del golfo detrás, sol de hora
     // dorada desde el oeste (crítico 11-11, t=0: cámara alta y cuadro todo bosque).
     toma(0, {zoom: 16.5 + dz, seguir: 'starship', plano: 'seguir_vehiculo', rumbo: 175, inclinacion: 78, rasante: true}), toma(4.99, {zoom: 15.2 + dz, seguir: 'starship', rumbo: 168, inclinacion: 76}),
-    // Sigue cerca hasta ~2 km de altura (a escala real, a z10,6 el cohete era un punto: crítico 11-11, t=7).
-    toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 10, inclinacion: 58}), toma(9.49, {zoom: 13.6 + dz, seguir: 'starship', rumbo: 8, inclinacion: 56}),
-    toma(9.5, {zoom: 9.2 + dz, seguir: 'starship', corte: true, rumbo: -10, inclinacion: 55}), toma(13.49, {zoom: 9 + dz, seguir: 'starship', rumbo: -12, inclinacion: 55}),
-    toma(13.5, {zoom: 8.2 + dz, seguir: 'starship', corte: true, rumbo: 14, inclinacion: 50}), toma(17.49, {zoom: 8 + dz, seguir: 'starship', rumbo: 11, inclinacion: 50}),
-    toma(17.5, {zoom: 8.6 + dz, seguir: 'propulsor', corte: true, rumbo: -12, inclinacion: 50}), toma(25.99, {zoom: 8.9 + dz, seguir: 'propulsor', rumbo: -15, inclinacion: 50}),
-    toma(26, {zoom: 10.8 + dz, seguir: 'propulsor', corte: true, rumbo: 20, inclinacion: 55}), toma(30.09, {zoom: 11.2 + dz, seguir: 'propulsor', rumbo: 18, inclinacion: 55}),
-    toma(30.1, {zoom: 12.3 + dz, corte: true, rumbo: -30, inclinacion: 55}), toma(33, {zoom: 12.4 + dz, rumbo: -26, inclinacion: 55}),
-    toma(66, {zoom: 12.4 + dz, rumbo: -26, inclinacion: 55}),
+    // Crítica del usuario (12-11, «el cohete crece de pronto» y «cortes feos»): como en las transmisiones de SpaceX, cada
+    // corte cae en una acción (la pila deja la torre, la separación, el propulsor da la vuelta, el encendido de aterrizaje),
+    // gira la cámara 30–60° sin cruzar el eje (antes saltaba 158° en t = 5 s) y ningún plano cambia la escala de golpe
+    // (antes, en t = 9,5 s, del z13,6 al z9,2: el agrandamiento de lectura ×21 de un fotograma a otro). Dentro de cada
+    // plano la cámara se aleja o se acerca de forma continua (curva «suave») y el tamaño en pantalla lo da ella:
+    // scripts/prueba-escala-cohete.mjs mide el tamaño del vehículo seguido fotograma a fotograma.
+    // Ascenso: un solo plano de seguimiento que se abre mientras la pila sube (de 15 a 12,6), cabeceo a 48° antes de 2 km.
+    toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 130, inclinacion: 58, curva: 'suave'}),
+    toma(7.6, {zoom: 14.3 + dz, seguir: 'starship', rumbo: 124, inclinacion: 48, curva: 'suave'}),
+    toma(13.49, {zoom: 12.6 + dz, seguir: 'starship', rumbo: 112, inclinacion: 48, curva: 'suave'}),
+    // Hacia la separación en caliente (corte en acción, 38° de giro).
+    toma(13.5, {zoom: 12.5 + dz, seguir: 'starship', corte: true, rumbo: 75, inclinacion: 48}), toma(17.49, {zoom: 12.3 + dz, seguir: 'starship', rumbo: 68, inclinacion: 48}),
+    // Separación: corte al Super Heavy, que gira y enciende la vuelta (boostback).
+    toma(17.5, {zoom: 12.4 + dz, seguir: 'propulsor', corte: true, rumbo: 30, inclinacion: 48}), toma(23.99, {zoom: 12.6 + dz, seguir: 'propulsor', rumbo: 15, inclinacion: 48}),
+    // Caída de vuelta a la plataforma.
+    toma(24, {zoom: 12.7 + dz, seguir: 'propulsor', corte: true, rumbo: 75, inclinacion: 48}), toma(27.59, {zoom: 13.1 + dz, seguir: 'propulsor', rumbo: 90, inclinacion: 48}),
+    // Llegada y captura en UN plano continuo (regla dura 6, crítica del 12-11: «no se ve la llegada del cohete a la
+    // tierra»): desde el encendido de aterrizaje (~5 km) la cámara baja con el propulsor y se acerca a medida que el
+    // agrandamiento de lectura se apaga (de z13,3 a z17,2), así el Super Heavy no encoge en pantalla; la torre y la mesa
+    // entran por debajo y los palillos lo atrapan dentro del mismo plano, que sigue hasta que se funde la vista espacial.
+    toma(27.6, {zoom: 13.3 + dz, seguir: 'propulsor', corte: true, rumbo: 130, inclinacion: 48, curva: 'suave'}),
+    toma(29.7, {zoom: 15.9 + dz, seguir: 'propulsor', rumbo: 145, inclinacion: 48, curva: 'suave'}),
+    toma(31.4, {zoom: 17.2 + dz, seguir: 'propulsor', rumbo: 160, inclinacion: 60, curva: 'suave'}),
+    toma(37.9, {zoom: 17.3 + dz, seguir: 'propulsor', rumbo: 168, inclinacion: 62, curva: 'suave'}),
+    toma(66, {zoom: 17.3 + dz, seguir: 'propulsor', rumbo: 168, inclinacion: 62}),
   ];
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
@@ -99,7 +115,9 @@ for (const f of ['16x9', '9x16']) {
     paso('cg-paso-3', 17.6, 21.5, 'Regreso del propulsor', 'Booster return'),
     // Sin guía «Captura en la torre»: la placa del propulsor («SUPER HEAVY · CAPTURADO») y el hito ya la nombran pegados al
     // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
-    paso('cg-paso-4', 34.2, 37.8, 'Órbita', 'Orbit'),
+    // «Órbita» entra cuando la vista espacial ya tapó el mapa (12-11: a 34,2 s salía sobre la torre con el propulsor recién
+    // capturado; el plano de la captura sigue hasta ~37,7 s).
+    paso('cg-paso-4', 37.8, 41.4, 'Órbita', 'Orbit'),
     // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
     // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9.
     // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.

@@ -57,6 +57,23 @@ export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
 /** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s antes del preludio espacial (3 s) y su fundido. */
 export const MARGEN_CAPTURA = 7.5;
 
+/**
+ * Lectura de la cámara de seguimiento (regla del 12-11, «el cohete crece de pronto, sin sentido cinematográfico»): a
+ * ras de suelo (< 1,5 km) todo va a escala real junto a la torre y el pueblo; arriba, el vehículo seguido no baja del
+ * 18 % del alto del cuadro. El peso entre los dos entra en escala LOGARÍTMICA de altura entre 1,5 y 30 km: monótono y
+ * suave, sin el salto de ×8 en un segundo de la ventana anterior (1,5–4 km). Lo mide scripts/prueba-escala-cohete.mjs.
+ */
+export const LECTURA_ALTURA: readonly [number, number] = [1500, 30000];
+export const pesoLectura = (altM: number) =>
+  suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
+/** Fracción mínima del alto del cuadro que ocupa el vehículo seguido lejos del suelo. */
+export const FRACCION_LECTURA = 0.18;
+/** Factor de escala del vehículo: `alto` en metros, `altoCuadroM` = metros que abarca el alto del cuadro donde está. */
+export const factorLectura = (alto: number, altoCuadroM: number, altM: number, k: number) => {
+  const w = pesoLectura(altM);
+  return Math.max(k, ((FRACCION_LECTURA * altoCuadroM) / alto) * w + k * (1 - w));
+};
+
 /** Hitos reales (s desde el despegue) del perfil de vuelo. */
 const T_MAXQ = 62;
 const T_MECO = 161;
@@ -1486,9 +1503,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // altura el propulsor se perdía en el 9:16 (Starship desde Necoclí, 22 s).
     // Solo cuando no hay referencias de escala del terreno: el factor entra entre 1,5 y 4 km de altura (en la plataforma y
     // bajando a la torre, todo a escala real junto a la torre y el pueblo; crítico 11-11).
-    const lejosDelSuelo = (altM: number) => suave(1500, 4000, altM);
+    // 12-11 («el cohete crece de pronto»): la ventana era 1,5–4 km de altura, que el reloj del vídeo recorre en ~1 s, y
+    // la pila pasaba de ×1 a ×8 en ese segundo sin motivo de cámara. Ahora entra en escala logarítmica de 1,5 a 30 km
+    // (~5 s de vídeo en el ascenso y ~3 s en la bajada del propulsor), monótona con la altura (factorLectura).
     const legible = (alto: number, mpp: number, altM = 1e9) =>
-      (PANTALLA.seguir && mpp > 0 ? Math.max(k, (0.18 * RESOLUCION.value.y * mpp) / alto * lejosDelSuelo(altM) + k * (1 - lejosDelSuelo(altM))) : 0);
+      (PANTALLA.seguir && mpp > 0 ? factorLectura(alto, RESOLUCION.value.y * mpp, altM, k) : 0);
     const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN, naveAlt(T)));
     const offNave = HI * kN;
     // Dirección de vuelo (de la base) y rumbo horizontal.
