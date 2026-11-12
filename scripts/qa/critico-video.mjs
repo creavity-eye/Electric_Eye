@@ -56,7 +56,9 @@ try {
     }
     process.stdout.write(`  ${Math.min(i + 12, ts.length)}/${ts.length} fotogramas\r`);
   }
-  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, fotos}, null, 1));
+  // Cortes del montaje (tomas con «corte»): el crítico los suma a los que ve por diferencia de imagen.
+  const cortesProyecto = (p0.camara ?? []).filter((k) => k.corte && k.t > DESDE && k.t <= HASTA).map((k) => k.t);
+  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, cortesProyecto, fotos}, null, 1));
   const r = spawnSync('python3', [join(RAIZ, 'execution/critico_video.py'), SAL], {stdio: 'inherit'});
   codigo = r.status ?? 1;
 } catch (e) {

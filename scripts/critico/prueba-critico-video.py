@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Crítico de vídeo (execution/critico_video.py), criterio ESCALA (12-11): una nube clara que SALE del cuadro por abajo
+mientras el cohete sigue igual no es un salto de escala (falso ESCALA ×2,6 en t7,5 del reel Necoclí → ISS), y un cohete
+que crece ×3 en medio del cuadro sí lo es. Fotogramas sintéticos; uso en la puerta."""
+import json, subprocess, sys, tempfile
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+R = Path(__file__).resolve().parents[2]
+W, H = 384, 216
+
+
+def cuadro(ruta, cohete_h, nube_y):
+    im = Image.new('RGB', (W, H), (52, 78, 44))
+    d = ImageDraw.Draw(im)
+    # Suelo con algo de textura para que no sea VACIO.
+    rng = np.random.default_rng(1)
+    for _ in range(400):
+        x, y = rng.integers(0, W), rng.integers(0, H)
+        d.point((int(x), int(y)), fill=(70, 96, 58))
+    cx, cy = W // 2, H // 2
+    d.rectangle([cx - 4, cy - cohete_h // 2, cx + 4, cy + cohete_h // 2], fill=(240, 240, 238))
+    if nube_y is not None:
+        d.ellipse([cx - 60, nube_y - 25, cx + 60, nube_y + 25], fill=(236, 236, 232))
+    im.save(ruta)
+
+
+def informe(fotogramas):
+    with tempfile.TemporaryDirectory() as d:
+        fotos = []
+        for i, (h, ny) in enumerate(fotogramas):
+            nombre = f't{i:03d}.png'
+            cuadro(Path(d) / nombre, h, ny)
+            fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+        (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos, 'ancho': W, 'alto': H, 'anchoCajas': 1080}))
+        r = subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True, text=True)
+        if not (Path(d) / 'informe.md').exists(): print(r.stdout[-600:], r.stderr[-1200:])
+        return (Path(d) / 'informe.md').read_text()
+
+
+fallos = 0
+# 1) La nube sale por abajo (de entera a medio fuera y a fuera), el cohete igual: sin ESCALA.
+sale = informe([(40, 150), (40, 190), (40, 215), (40, None), (40, None)])
+if 'ESCALA' in sale:
+    fallos += 1; print('MAL: una nube que sale del cuadro se marca como salto de escala')
+# 2) El cohete crece ×3 en medio del cuadro (sin nube): ESCALA.
+crece = informe([(30, None), (30, None), (90, None), (90, None), (90, None)])
+if 'ESCALA' not in crece:
+    fallos += 1; print('MAL: un cohete que crece ×3 de golpe no se marca')
+# 3) Las dos cosas a la vez: la nube sale Y el cohete crece ×3: ESCALA (la nube no tapa el salto real).
+ambas = informe([(30, 180), (30, 200), (90, 215), (90, None), (90, None)])
+if 'ESCALA' not in ambas:
+    fallos += 1; print('MAL: con una nube saliendo, el salto real del cohete se pierde')
+# 4) Motas claras (tejados del pueblo) que desaparecen al moverse la cámara, cohete igual: sin ESCALA (t7,5, 12-11).
+def motas(ruta, n):
+    im = Image.open(ruta); d = ImageDraw.Draw(im); rng = np.random.default_rng(7)
+    for _ in range(n):
+        x, y = int(rng.integers(20, W - 20)), int(rng.integers(20, H - 20))
+        d.rectangle([x, y, x + 3, y + 3], fill=(245, 245, 240))
+    im.save(ruta)
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, n in enumerate([60, 60, 0, 0]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 60, None); motas(Path(d) / nombre, n)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: unas motas claras del fondo que desaparecen se marcan como salto de escala')
+# 5) Una nube blanca que solo se oscurece un poco (lum 0,88 → 0,81), mismo tamaño: sin ESCALA (9:16 t33,5, 12-11).
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, g in enumerate([225, 225, 207, 207]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 60, None)
+        im = Image.open(Path(d) / nombre); ImageDraw.Draw(im).ellipse([60, 130, 100, 160], fill=(g, g, g - 3)); im.save(Path(d) / nombre)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: una nube que solo se oscurece un poco se marca como salto de escala')
+print('crítico de vídeo (ESCALA con objetos que salen del cuadro): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
+sys.exit(1 if fallos else 0)

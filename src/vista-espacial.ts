@@ -648,7 +648,10 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     const dAz = ((((az1 - az0) * 180) / Math.PI + 540) % 360 - 180) * (Math.PI / 180);
     const az = az0 + dAz * kk;
     const elev = elev0 + (elev1 - elev0) * kk;
-    const dist = 170 + (dist1 - 170) * kk;
+    // 12-11 (crítica, t = 36–38 s): empezaba a 170 m y se acercaba a la distancia de la inserción: la nave salía diminuta
+    // y crecía de golpe. El mapa ya acaba en la torre (no hay nave que casar en tamaño): la nave entra a su tamaño de la
+    // inserción con un acercamiento leve (12 %).
+    const dist = dist1 * (1.12 - 0.12 * kk);
     c.pos.copy(M).add(new THREE.Vector3(-Math.cos(az) * Math.cos(elev), Math.sin(elev), -Math.sin(az) * Math.cos(elev)).multiplyScalar(dist));
     c.mira.copy(M).lerp(c.mira, kk);
     c.baja *= kk;

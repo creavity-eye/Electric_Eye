@@ -28,7 +28,7 @@ const mision = fuente('src/mision-starship.ts');
 // suelo (> 1,5 km), donde no hay referencias de escala del terreno; el despegue se lee acercando la cámara (z ≥ 15).
 if (!/const kfp = enCaptura \? 1 : k \* fpPad;/.test(mision) || /legPad/.test(mision)) mal('la plataforma no está a escala real');
 // 12-11: la ventana pasa a escala logarítmica 1,5–30 km (antes 1,5–4 km: ×8 en un segundo); junto al suelo sigue sin actuar.
-if (!/LECTURA_ALTURA: readonly \[number, number\] = \[1500, 30000\]/.test(mision) || !/factorLectura\(alto, RESOLUCION\.value\.y \* mpp, altM, k, peso\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
+if (!/LECTURA_ALTURA: readonly \[number, number\] = \[1500, 45000\]/.test(mision) || !/factorLectura\(alto, RESOLUCION\.value\.y \* mpp, altM, k, peso\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
 {
   const losa = /K\.caja\(g, matHormigon, (\d+), (\d+),/.exec(fuente('src/modelos-nuevos.ts'));
   if (!losa || Math.max(+losa[1], +losa[2]) > 600) mal(`losa de ${losa?.[1]} m (> 600 m)`);
@@ -63,7 +63,12 @@ else {
 const drT = /const REG_T = \[([^\]]+)\]/.exec(mision)[1].split(',').map(Number);
 const drV = /const REG_DR_TORRE = curva\(REG_T, \[([^\]]+)\]\)/.exec(mision)[1].split(',').map(Number);
 const altV = /const REG_ALT = curva\(REG_T, \[([^\]]+)\]\)/.exec(mision)[1].split(',').map(Number);
-drT.forEach((t, i) => { if (altV[i] <= 1.2 && drV[i] * 1000 >= 20) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 20 m)`); });
+// Con el modelo físico de arrastre (12-11) el desvío final acaba a ~0,95 km a 50 m de la torre (maniobra de desvío real):
+// los últimos 500 m, verticales sobre la mesa (< 20 m); por debajo de 1,2 km, a menos de 100 m.
+drT.forEach((t, i) => {
+  if (altV[i] <= 0.5 && drV[i] * 1000 >= 20) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 20 m)`);
+  if (altV[i] <= 1.2 && drV[i] * 1000 >= 100) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 100 m)`);
+});
 
 // 4) Sin plano de ciudad automático en lanzamientos
 const pr = fuente('src/proyecto.ts');

@@ -50,6 +50,8 @@ def medir(ruta):
     hist = np.histogramdd((np.asarray(im.resize((96, 54)), dtype=np.int32) // 64).reshape(-1, 3), bins=(4, 4, 4),
                           range=((0, 4),) * 3)[0].ravel()
     suj = penacho | claro
+    # Máscara holgada (umbrales de luz 0,08 más bajos): un sujeto que solo se oscurece un poco no «encoge».
+    suj_r = ((l > 0.47) & (r - b > 0.16) & (r > 0.62) & (sat_px > 0.45)) | ((l > 0.74) & (np.abs(r - b) < 0.12))
     contraste = None
     if suj.mean() > 0.0004:
         from PIL import ImageFilter
@@ -69,8 +71,41 @@ def medir(ruta):
         if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
             borde += int(franja.sum())
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
-            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm,
+            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj, 'suj_r': suj_r,
             'contraste': contraste}
+
+
+def areas_sin_bordes(s0, s1):
+    """Áreas del sujeto en dos fotogramas sin lo que entra o sale del cuadro (12-11): la nube del despegue que sale por
+    abajo mientras la cámara sube con la pila daba ESCALA ×2,6 en t7,5 sin que el cohete cambiara. Se quitan, en los dos
+    fotogramas, las manchas que tocan el borde en cualquiera de ellos (y las que en el otro fotograma están junto a una de
+    esas, a ≤ 4 % del ancho: es la misma que se mueve). Lo que queda dentro (el cohete) se sigue comparando."""
+    from scipy import ndimage
+    h, w = s0.shape
+    r = max(3, int(0.04 * w))
+    est = np.ones((3, 3), bool)
+    def toca(s):
+        lab, n = ndimage.label(s, structure=est)
+        if not n:
+            return np.zeros_like(s)
+        ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        return np.isin(lab, list(ids)) if ids else np.zeros_like(s)
+    b0, b1 = toca(s0), toca(s1)
+    cerca = ndimage.binary_dilation(b0 | b1, iterations=r)
+    def quitar(s):
+        lab, n = ndimage.label(s, structure=est)
+        if not n:
+            return []
+        ids = set(np.unique(lab[cerca & s])) - {0}
+        tam = ndimage.sum(s, lab, range(1, n + 1))
+        return [float(tam[i - 1]) for i in range(1, n + 1) if i not in ids]
+    # Y sin motas: el sujeto son las manchas de ≥ 20 % de la mayor (en los dos fotogramas). Los tejados claros del pueblo
+    # que entran y salen al moverse la cámara (decenas de motas de 10–80 px frente a los ~600 px del cohete y su penacho)
+    # daban ESCALA ×2,7 en t7,5 (12-11).
+    c0, c1 = quitar(s0), quitar(s1)
+    mayor = max(c0 + c1 + [0.0])
+    umbral = 0.2 * mayor
+    return sum(c for c in c0 if c >= umbral) / float(h * w), sum(c for c in c1 if c >= umbral) / float(h * w)
 
 
 def main(carpeta):
@@ -98,6 +133,8 @@ def main(carpeta):
         sp = (im.max(axis=2) - im.min(axis=2)) / np.maximum(im.max(axis=2), 1e-3)
         suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7) & (sp > 0.45)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
         m['sujeto'] = float(suj.sum() / max(1, fuera.sum()))
+        m['suj'] = suj
+        m['suj_r'] = ((((l > 0.47) & (r - b > 0.16) & (r > 0.62) & (sp > 0.45)) | ((l > 0.74) & (np.abs(r - b) < 0.12))) & fuera)
     # Planos
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
     # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
@@ -114,6 +151,14 @@ def main(carpeta):
         hbase = float(np.median(hvec)) if hvec else 0
         if difs[i] > CORTE * 1.6 or (difs[i] > CORTE * 0.75 and difs[i] > 2.2 * base) or (hdif[i] > 0.2 and hdif[i] > 2.5 * hbase):
             cortes.append(fotos[i]['t'])
+    # Cortes del montaje que da el proyecto (critico-video.mjs, cortesProyecto): un corte entre planos de colores parecidos
+    # (la caída sobre el golfo → la llegada con la torre, t28, 12-11) no lo ve la diferencia de imagen y el cambio de plano
+    # se medía como un salto de escala dentro del mismo plano.
+    for tc in meta.get('cortesProyecto', []):
+        sig = next((f['t'] for f in fotos if f['t'] >= tc - 1e-6), None)
+        if sig is not None and sig not in cortes and sig > fotos[0]['t']:
+            cortes.append(sig)
+    cortes.sort()
     cortes.append(fotos[-1]['t'] + 1 / meta['fps'])
     planos = [round(cortes[i + 1] - cortes[i], 2) for i in range(len(cortes) - 1)]
     for i, dur in enumerate(planos):
@@ -131,7 +176,18 @@ def main(carpeta):
         if m['penacho'] > PENACHO_MAX:
             hallazgos.append(('alta', 'ESCALA', t, f'penacho/llama en el {m["penacho"]*100:.0f} % del cuadro (> {PENACHO_MAX*100:.0f} %)'))
         if i and plano_de(t) == plano_de(fotos[i - 1]['t']):
-            a0, a1 = med[i - 1]['sujeto'], m['sujeto']
+            # Siempre sin lo que entra o sale por el borde: una nube que sale también podía TAPAR un salto real del
+            # cohete en el área total (prueba scripts/critico/prueba-critico-video.py, caso 3).
+            a0, a1 = areas_sin_bordes(med[i - 1]['suj'], m['suj'])
+            # Umbral de luz con holgura para el que encoge (12-11, 9:16 t33,5: la nube de la captura se aclaraba un poco y
+            # sus píxeles cruzaban lum 0,82: ×6,2 «de área» con la imagen casi igual). Un salto real sigue siéndolo
+            # aunque al menor se le cuente con la máscara holgada.
+            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+                r0, r1 = areas_sin_bordes(med[i - 1]['suj_r'], m['suj_r'])
+                if a0 < a1:
+                    a0 = max(a0, r0)
+                else:
+                    a1 = max(a1, r1)
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:

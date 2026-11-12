@@ -203,8 +203,10 @@ void main() {
   // Escala regional (z < 11): la foto del mar somero (golfo de Urabá, 20–60 m) no aporta detalle y sí costuras de
   // teselas con otro brillo (render del PC del usuario 12-11: rectángulos oscuros sobre el golfo de t10 a t24). Desde
   // ~8 m de fondo el cuerpo del agua cubre el 80 %; la orilla (< 6 m) sigue con la foto y la costa viva.
-  float regional = 1.0 - smoothstep(10.5, 12.5, u_zoom);
-  aCuerpo = max(aCuerpo, 0.8 * smoothstep(6.0, 30.0, prof) * regional);
+  // Hasta z12,5 entero y hasta z14,5 en rampa (12-11, crítico de vídeo t=28: a z~12 el cuerpo cubría solo el ~40 % y
+  // los rectángulos de teselas de otro brillo seguían sobre el golfo; Sentinel-2 da 10 m/px, nada que ganar a esa escala).
+  float regional = 1.0 - smoothstep(12.5, 14.5, u_zoom);
+  aCuerpo = max(aCuerpo, 0.85 * smoothstep(6.0, 30.0, prof) * regional);
   // Relieve del oleaje visto desde arriba: con la cámara casi vertical el Fresnel es ~2 % y el cielo reflejado apenas
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
   // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
