@@ -217,6 +217,9 @@ const pasos = [
   // recorta con la tierra real y el fondo es agua; medidor de tierra sobre el mar con máscara de agua.
   ['Mar sin bloque de tierra (todos los estilos)', 'node', ['scripts/prueba-mar-sin-bache.mjs']],
   ['Cobertura del suelo: teselas WorldCover deterministas y sin plano', 'node', ['scripts/prueba-cobertura-suelo.mjs']],
+  // Escala de calle en estilos gráficos (crítico 12-11, ISS sobre Boca Chica en atlas): sin píxeles cian/azul por vuelta de
+  // 8 bits, sin rejilla de 10 m y sin malla en el grano; 10 estilos × marisma, desierto, hielo, selva y ciudad.
+  ['Cobertura gráfica a escala de calle: sin cian/azul, rejilla de 10 m ni malla en el grano', 'node', ['scripts/prueba-cobertura-saturados.mjs']],
   ['Tintas del mar por profundidad (estilos gráficos)', 'node', ['scripts/prueba-tintas-mar.mjs']],
   // Costa viva z11–16 (src/costa-viva.ts): orilla real de OSM con distancia por tesela (sin bordes rectos ni costuras),
   // exposición (sin rompientes en dársenas), espuma animada con el tiempo del vídeo, sol del mapa, arena mojada en foto.
