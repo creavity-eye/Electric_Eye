@@ -32,6 +32,7 @@ import {crearPieza, modeloPara} from './modelos3d';
 import {piezaPorClave} from './catalogo3d';
 import {ESCALA_PIEZAS} from './escala-estado';
 import type {ElemAtaque, LonLat} from './proyecto';
+import {anotar, medir} from './perfil';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
@@ -430,7 +431,7 @@ class CapaAtaques implements CustomLayerInterface {
    * al día cuando éstos se pintan, y su capa va antes que la de los ataques.
    */
   obtener(d: Ataque3d): Construido | null {
-    const clave = claveDe(d.e);
+    const clave = medir('ataques.clave', () => claveDe(d.e));
     let h = this.hechos.get(clave);
     // Con relieve: si desde que se construyó llegó un DEM más fino y alguna cota leída cambió (> 0,5 m), se rehace.
     if (h && h.efecto && d.e.modo !== 'lanzamiento' && h.relieve !== hayTerreno(this.map)) {
@@ -447,6 +448,17 @@ class CapaAtaques implements CustomLayerInterface {
       }
     }
     if (h) return h;
+    anotar('ataques.construir', 0);
+    const a0 = performance.now();
+    try {
+      return this.construirNuevo(d, clave);
+    } finally {
+      anotar('ataques.construirMs', performance.now() - a0);
+    }
+  }
+
+  private construirNuevo(d: Ataque3d, clave: string): Construido | null {
+    let h: Construido | undefined;
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const r = ref(d.e);
     const ancla = MercatorCoordinate.fromLngLat({lng: r[0], lat: r[1]}, 0);
