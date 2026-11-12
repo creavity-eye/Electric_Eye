@@ -29,7 +29,7 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
-  hiperreal: {modo: 'f', g: 0.55, op: 0.45, desde: 13},
+  hiperreal: {modo: 'f', g: 1, op: 0.45, desde: 13}, // g 0,8: a z17 la arena y el prado salían borrosos (borrón del detector)
   satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
   tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
 };
@@ -70,6 +70,16 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
     'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), opMax] as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+  // Estilos gráficos a escala de calle: encima de la paleta, el GRANO de las texturas aéreas reales (el mismo de los
+  // estilos foto, isótropo): sin él una isla de bosque o un campo a z15–17 era una lámina lisa aunque llevase trama
+  // (barrido global 11-11, Komodo y Marsella en atlas, nitidez < 3).
+  if (a.modo === 'g') {
+    fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2'], tileSize: 256,
+      minzoom: 13, maxzoom: 17, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+    capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13.5, paint: {
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 15, 0.9] as unknown as ExpressionSpecification,
+      'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+  }
 };
 
 /**
@@ -82,4 +92,11 @@ export const reubicarCobertura = (capas: LayerSpecification[]) => {
   if (i < 0 || j < 0 || i > j) return;
   const [c] = capas.splice(i, 1);
   capas.splice(j - 1, 0, c);
+  // El grano va ENCIMA de los usos y parques del plano (si no, el suelo opaco del plano lo tapaba en la ciudad).
+  const g = capas.findIndex((x) => x.id === 'cobertura-grano');
+  if (g >= 0) {
+    const [cg] = capas.splice(g, 1);
+    const ult = Math.max(...['plano-usos', 'plano-cobertura', 'plano-parques', 'plano-aeropuertos'].map((id) => capas.findIndex((x) => x.id === id)));
+    capas.splice(ult + 1, 0, cg);
+  }
 };

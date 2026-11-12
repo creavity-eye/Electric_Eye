@@ -11,7 +11,7 @@ let r: THREE.WebGLRenderer | null = null;
 let escena: THREE.Scene;
 let cam: THREE.OrthographicCamera;
 const preparar = () => {
-  r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+  r = new THREE.WebGLRenderer({powerPreference: 'high-performance', antialias: true, alpha: true, preserveDrawingBuffer: true});
   escena = new THREE.Scene();
   escena.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 2.6));
   const sol = new THREE.DirectionalLight(0xffffff, 2.2);

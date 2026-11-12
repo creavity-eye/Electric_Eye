@@ -1759,20 +1759,14 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     ...capasTextoProyecto(id === 'atlas' || id === 'documental', id === 'atlas', tipografiaDe(o), id === 'atlas' && o.textosPlaca !== false),
   ];
 
-  // Oleaje en el mar de los estilos gráficos (barrido global 11-11: Pacífico, Komodo y Marsella en atlas, mar LISO de
-  // z10 a z17, 75–95 % del cuadro sin un solo detalle). El rizado de la ciudad 3D (ee-agua-ondas, src/ciudad3d.ts) sobre
-  // el mar de Natural Earth, entrando a escala de región; la batimetría sigue mandando en el color.
-  if (!ESTILOS_FOTO.includes(id) && !['noche', 'luces', 'noche-dramatica'].includes(id)) {
-    const iMar = Math.max(...['mar-atlas-continuo', 'mar-terrazas', 'mar-encima'].map((m) => capas.findIndex((l) => l.id === m)));
-    if (iMar >= 0 && sources['ne-oceano']) capas.splice(iMar + 1, 0, {id: 'mar-oleaje', type: 'fill', source: 'ne-oceano', minzoom: 5,
-      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 6, 0.25, 9, 0.35, 14, 0.5] as unknown as ExpressionSpecification}});
-  }
+  // Sin trama sobre el mar (crítico 12-11, «parece un videojuego de los 90»): el antiguo relleno repetido ee-mar-oleaje
+  // dibujaba baldosas. Estilos gráficos: degradado batimétrico limpio (GEBCO); hiperreal: agua procedural en GPU
+  // (src/agua-viva.ts). Prueba: execution/detector_bache.py (periodicidad) en scripts/noche/verificar.mjs.
 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
-  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 0.7} as OpcionesEstilo : o,
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
     c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────

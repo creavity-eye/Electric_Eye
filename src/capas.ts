@@ -1,3 +1,6 @@
+import {actualizarTejadosRegion} from './ciudad2d';
+import {fijarSolPiezas, kDorada} from './luz-piezas3d';
+import {peliculaDe} from './lente-mapa';
 import {fijarIdiomaMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
 import {fijarCosta} from './costa-viva';
@@ -2806,6 +2809,16 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     medir('ae.fijarDecorado', () => fijarDecorado(map, p.estilo === 'videojuego', apartar));
   }
   if (p.estilo === 'videojuego' || map.getLayer('mm-multitud')) medir('ae.fijarMultitud', () => fijarMultitud(map, p.estilo === 'videojuego', modelos, t));
+  // Tejados de la región del encuadre en los edificios de la foto y de los planos (src/ciudad2d.ts).
+  {
+    const c = map.getCenter();
+    actualizarTejadosRegion(map, c.lng, c.lat);
+  }
+  {
+    // Hora dorada de las piezas 3D (src/luz-piezas3d.ts): sol cálido, cielo frío y máscara para la película del mapa.
+    const sol = solMapa(p.opciones, map.getCenter().lat);
+    fijarSolPiezas(sol, p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez) && kDorada(sol.calidez) > 0);
+  }
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
   // Monumentos 3D de la ciudad real (solo si el estilo lleva ciudad 3D; src/hitos3d.ts).
@@ -2813,7 +2826,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijarArboles', () => fijarArboles(map)); // antes que los monumentos: ellos van encima
   medir('ae.fijarVida', () => fijarVida(map, t));
   // Agua viva del estilo hiperreal (src/agua-viva.ts): el oleaje avanza solo con el tiempo del vídeo.
-  medir('ae.fijarAgua', () => fijarAgua(map, p.estilo === 'hiperreal', t, solMapa(p.opciones, map.getCenter().lat))); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
+  // Hiperreal: agua fotorrealista; estilos gráficos: mar de cartografía (isobatas y tono de imprenta). Sin trama repetida.
+  medir('ae.fijarAgua', () => fijarAgua(map, !['noche', 'luces', 'noche-dramatica'].includes(p.estilo), t, solMapa(p.opciones, map.getCenter().lat),
+    p.estilo !== 'hiperreal' && p.estilo !== 'satelite')); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   // Costa viva a escala de ciudad (src/costa-viva.ts): espuma, someras→profundas, brillo y arena mojada en todos los estilos.
   medir('ae.fijarCosta', () => fijarCosta(map, p.opciones.costaViva !== false, t, p.estilo, solMapa(p.opciones, map.getCenter().lat)));
   medir('ae.fijarHitos', () => fijarHitos(map));

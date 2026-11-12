@@ -16,6 +16,7 @@
   "etiquetasPaises": true,
   "soloHistoria": true,
   "modelos3d": true,
+  "ciudadHoraDorada": true,
   "ciudades": true,
   "rios": false,
   "provincias": false,

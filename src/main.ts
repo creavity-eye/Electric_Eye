@@ -1,3 +1,4 @@
+import {avisarGpu} from './aviso-gpu';
 import {coberturasEnMapa} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
@@ -47,7 +48,7 @@ import {fuenteDeCapasEn, leyendaDe} from './tematicas';
 import {REGIONES_CABLES} from './cables-submarinos';
 import {alLlegarDatos, capaEnPantalla, cargarCatalogo, colorDeCapa, creditoDe, entradaDe, type EntradaCatalogo, GRUPOS, NOMBRE_FORMA, precargarTematicas, restarCredito, sumarCredito} from './tematicas';
 import {iniciarPuente, subirArchivo, URL_SERVIDOR} from './puente';
-import {iniciarFluidez} from './fluidez';
+import {iniciarFluidez, FLUIDEZ} from './fluidez';
 import {buscarEnCatalogo, fuenteEnIngles, precargarPersonajes, tarjetaDe} from './personajes-catalogo';
 import {datosTarjeta, datosTarjetaEn, type FichaPersonaje} from '../servidor/personajes.mjs';
 import {duracionPropuesta, FUNDIDO_LECTURA, LECTURA, lecturaDe, textoDeLectura} from '../servidor/lectura.mjs';
@@ -200,6 +201,7 @@ registrarImagenes(map);
 prepararCiudad3d(map); // fachadas de noche de la ciudad 3D (src/ciudad3d.ts)
 // Medidor de fluidez y modo calidad / rendimiento de la vista previa (src/fluidez.ts); al cambiar el modo, la ciudad 3D replanta.
 iniciarFluidez(map, document.getElementById('fluidez'), () => recargarEstilo());
+avisarGpu(FLUIDEZ.gpu);
 // La esquina de la leyenda se vuelve a elegir cuando la cámara se para (como en el vídeo, no salta mientras se mueve).
 const memoriaOverlay = new Map<string, string>();
 map.on('moveend', () => {

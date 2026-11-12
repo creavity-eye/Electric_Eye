@@ -27,10 +27,12 @@ ${define}
 precision highp float;
 in vec2 a_pos;
 uniform vec2 u_dimension;
+uniform vec3 u_mundo;    // origen de la tesela y su tamaño en Mercator × 1024 (variación de color a escala geográfica)
 uniform vec4 u_org;      // origen del dibujo de las dos octavas (fract, en unidades de dibujo)
 uniform vec2 u_esc;      // tamaño de la tesela en unidades de dibujo de cada octava
 out vec2 v_dem;
 out vec4 v_uv;
+out vec2 v_m;
 void main() {
   gl_Position = projectTile(a_pos, a_pos);
   vec2 t = clamp(a_pos / 8192.0, 0.0, 1.0);
@@ -38,12 +40,14 @@ void main() {
   float scale = (u_dimension.x - 4.0) / u_dimension.x;
   v_dem = t * scale + 2.0 / u_dimension;
   v_uv = vec4(u_org.xy + t * u_esc.x, u_org.zw + t * u_esc.y);
+  v_m = u_mundo.xy + t * u_mundo.z;
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 v_dem;
 in vec4 v_uv;
+in vec2 v_m;
 uniform sampler2D u_image;
 uniform sampler2D u_n0;
 uniform sampler2D u_n1;
@@ -60,6 +64,8 @@ uniform vec2 u_tanfov;
 uniform vec2 u_res;
 uniform float u_opacidad;
 uniform float u_zoom;
+uniform float u_carta;   // 1 = mar de cartografía (estilos gráficos): isobatas finas y tono de imprenta, sin olas
+uniform float u_ciudad;  // 0 hasta z10 … 1 desde z11,5: solo mar hondo (la máscara GEBCO es gruesa en la orilla)
 out vec4 fragColor;
 
 float alto(vec2 c) {
@@ -98,6 +104,35 @@ void main() {
   float mar = smoothstep(0.6, -1.6, h);
   if (mar <= 0.0) discard;
   float prof = max(-h, 0.0);
+  float cerca = mix(1.0, smoothstep(25.0, 120.0, prof), u_ciudad);
+
+  if (u_carta > 0.5) {
+    // Mar de atlas impreso (referentes: National Geographic / Times Atlas, láminas de batimetría): el color lo pone el
+    // degradado GEBCO de debajo; aquí solo isobatas finas (200, 1000 y cada 1000 m) y un moteado de tinta muy suave,
+    // ancho y NO periódico (ruido de valor girado y anclado al mundo), más el grano del papel. Ni olas ni trama.
+    float lin = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float paso = i == 0 ? 1000.0 : i == 1 ? 200.0 : 50.0;
+      float f = prof / paso;
+      float d = abs(fract(f - 0.5) - 0.5) / max(fwidth(f), 1e-5);
+      float peso = i == 0 ? 0.30 : i == 1 ? 0.20 * (1.0 - smoothstep(150.0, 400.0, prof)) : 0.12 * (1.0 - smoothstep(40.0, 160.0, prof));
+      // Isobata que se apiña (talud muy empinado a este zoom): se apaga antes de volverse una mancha de rayas.
+      peso *= 1.0 - smoothstep(0.08, 0.35, fwidth(f));
+      lin = max(lin, (1.0 - smoothstep(0.35, 1.1, d)) * peso * step(paso * 0.5, prof));
+    }
+    vec2 w0 = mix(v_uv.xy, v_uv.zw, u_mezcla);
+    float mot = fbm(GIRO * w0 * 0.9 + 3.1) - 0.5;
+    // Nube del papel a media escala (dos octavas giradas y a escalas no conmensurables: sin rejilla) + grano por píxel.
+    float nube = fbm(mat2(0.6, -0.8, 0.8, 0.6) * w0 * 6.37 + 11.3) - 0.5;
+    float grano = hsh(floor(gl_FragCoord.xy)) - 0.5;
+    float tono = mot * 0.06 + nube * 0.03 + grano * 0.02;
+    vec4 tinta = vec4(vec3(0.08, 0.20, 0.30) * lin, lin);
+    vec4 luz = tono > 0.0 ? vec4(vec3(0.98, 0.98, 0.95) * tono, tono) : vec4(0.0, 0.0, 0.0, -tono);
+    // A escala de ciudad la máscara de GEBCO (~450 m) no casa con el muelle: su borde dibujaba una franja con lóbulos
+    // junto al Vieux-Port (crítico 12-11). Ahí el mar de carta es la tinta lisa del plano, como en un atlas impreso.
+    fragColor = (tinta + luz * (1.0 - lin)) * mar * u_opacidad * (1.0 - u_ciudad);
+    return;
+  }
 
   // Dos octavas ancladas al mundo, fundidas según el zoom.
   vec2 flujo = vec2(0.10, -0.06) * (0.12 + 0.88 * u_vida);
@@ -106,7 +141,7 @@ void main() {
   vec3 ng = olas(v_uv.zw, ciclo, flujo);
   vec3 nn = mix(nf, ng, u_mezcla);
   // Aguas someras: oleaje más corto y algo más marcado; mar abierto: más largo y suave.
-  float fuerza = mix(0.08, 0.34, u_vida) * mix(1.15, 1.0, smoothstep(5.0, 60.0, prof));
+  float fuerza = mix(0.08, 0.34, u_vida) * (1.0 + 0.6 * u_ciudad) * mix(1.15, 1.0, smoothstep(5.0, 60.0, prof));
   vec3 N = normalize(vec3(nn.xy * fuerza, 1.0));
 
   // Dirección a la cámara en este píxel (cámara de perspectiva de MapLibre).
@@ -121,9 +156,20 @@ void main() {
   // Reflejo del sol: lóbulo ancho (brillo del mar) + destellos finos (solo cuando las olas se ven).
   vec3 colSol = vec3(1.0, 0.95, 0.84);
   float esp = 0.09 * pow(nh, 80.0) + (0.22 * u_vida + 0.04) * pow(nh, 900.0);
+  // Estela del sol (sunglint de satélite): lóbulo ancho con la rugosidad de las olas que no se resuelven en pantalla
+  // (Cox–Munk: pendiente cuadrática media ~0,02–0,04 con viento moderado). De lejos es una mancha de brillo amplia y
+  // difusa; de cerca se rompe en destellos (el término fino de arriba). Solo con el sol sobre el horizonte.
+  float s2 = mix(0.06, 0.025, u_vida);
+  float ct = max(nh, 1e-3);
+  float tan2 = (1.0 - ct * ct) / (ct * ct);
+  float glint = exp(-tan2 / s2) / (3.14159 * s2 * ct * ct * ct * ct) * step(0.0, L.z);
+  esp += 0.035 * glint;
   // Fresnel (Schlick, agua n = 1,33) con el cielo de la bruma de mapa.
   float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
-  vec3 cielo = vec3(0.70, 0.80, 0.88);
+  // Cielo reflejado con su degradado (horizonte claro, cenit más azul): la pendiente de cada ola cambia lo que refleja,
+  // y eso es lo que dibuja el oleaje en una foto aérea (referentes: fotos aéreas de mar abierto, NOAA / USGS).
+  vec3 R = reflect(rayo, N);
+  vec3 cielo = mix(vec3(0.80, 0.86, 0.92), vec3(0.30, 0.45, 0.66), smoothstep(0.0, 0.9, R.z));
   // Relieve de las olas: la cara a la sombra del sol, un pelo más oscura (refuerza la dirección de la luz).
   float sombra = clamp(0.5 - 0.5 * dot(N.xy, L.xy) * 3.0, 0.0, 1.0) * 0.10 * (0.25 + 0.75 * u_vida);
 
@@ -135,13 +181,24 @@ void main() {
 
   // Transparencia sobre la plataforma: menos capa de luz donde el agua es somera (deja ver el fondo de debajo).
   float cubre = mix(0.55, 1.0, smoothstep(20.0, 200.0, prof));
-  vec3 suma = colSol * esp + cielo * F * 0.55 * cubre + vec3(0.93, 0.96, 0.97) * espuma;
-  float a = clamp(sombra * cubre + F * 0.45 * cubre + espuma, 0.0, 1.0);
+  // Cuerpo del agua (luz que sale del mar, no reflejada): turquesa en someras → azul petróleo de mar abierto
+  // (referente: foto de mar abierto, RGB medio ≈ 19,68,97; Sentinel-2 en océano 15–30, 45–70, 70–100) con variación de
+  // gran escala (remolinos, plancton, viento: ~10–60 km) anclada a la geografía, que es lo que se ve de lejos en satélite.
+  float gran = fbm(v_m * 26.0) - 0.5;
+  float med = fbm(GIRO * v_m * 110.0 + 4.7) - 0.5;
+  vec3 hondo = vec3(0.065, 0.255, 0.37) * (1.0 + 0.32 * gran + 0.12 * med) + vec3(-0.01, 0.02, 0.0) * gran;
+  vec3 somero = vec3(0.12, 0.50, 0.55);
+  vec3 cuerpo = mix(somero, hondo, smoothstep(8.0, 160.0, prof));
+  float aCuerpo = 0.62 * smoothstep(3.0, 40.0, prof);
+  vec3 suma = cuerpo * aCuerpo * (1.0 - F) + colSol * esp + cielo * F * 0.8 * cubre + vec3(0.93, 0.96, 0.97) * espuma;
+  float a = clamp(aCuerpo * (1.0 - F) + sombra * cubre + F * 0.7 * cubre + espuma, 0.0, 1.0);
   // Sólo mar abierto y sólo de cerca: sobre la plataforma manda la foto, y a escala de región las olas (invisibles desde
   // cientos de km) dibujaban vetas blancas en diagonal (referente EOX, 10-11).
   // En las someras, una capa tenue de oleaje y cielo (35 %): tapa los bloques de compresión de la foto en el agua lisa
   // del golfo (crítico 11-11, PC t=0) sin esconder el fondo turbio real.
-  float abierto = max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)) * smoothstep(6.5, 8.0, u_zoom); // desde escala de región (golfo liso a z8–9, crítico 11-11)
+  float abierto = max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)) * smoothstep(3.5, 5.0, u_zoom); // desde escala continental: el color del cuerpo del agua y la estela del sol se ven ya a z4–6 (crítico 12-11)
+  // A escala de ciudad, solo lejos de la orilla (≥ ~25–120 m de fondo): la costa fina la pone src/costa-viva.ts.
+  abierto *= cerca;
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
 }`;
 
@@ -215,6 +272,8 @@ export class CapaAgua implements CustomLayerInterface {
   /** Sol del mapa (azimut desde el norte y elevación, en grados): el reflejo especular sale de aquí. */
   sol?: {azimut: number; elevacion: number};
   opacidad = 1;
+  /** Mar de cartografía (estilos gráficos) en vez de agua fotorrealista. */
+  carta = false;
   private map?: MapLibre;
   private progs = new Map<string, {p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>}>();
   private vbo?: WebGLBuffer;
@@ -275,7 +334,7 @@ export class CapaAgua implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_n0', 'u_n1',
-      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom']) {
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo']) {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
@@ -333,7 +392,10 @@ export class CapaAgua implements CustomLayerInterface {
     gl.uniform2f(u.u_res, can.width, can.height);
     // A escala de ciudad la máscara de GEBCO (~450 m) es más gruesa que la orilla de la foto: se funde a 0 entre z 10 y
     // 11,5, como el velo del mar (src/estilos.ts, VELO_MAR_ZOOM).
-    gl.uniform1f(u.u_opacidad, this.opacidad * Math.min(1, Math.max(0, (11.5 - zoom) / 1.5)));
+    // Mar hondo sí sigue de cerca (crítico 12-11: sin él, el mar abierto a z14–17 era un azul liso o una trama repetida).
+    gl.uniform1f(u.u_opacidad, this.opacidad);
+    gl.uniform1f(u.u_carta, this.carta ? 1 : 0);
+    gl.uniform1f(u.u_ciudad, Math.min(1, Math.max(0, (zoom - 10) / 1.5)));
     gl.uniform1f(u.u_zoom, zoom);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.tex[0]);
@@ -364,6 +426,7 @@ export class CapaAgua implements CustomLayerInterface {
       const fr = (v: number) => v - Math.floor(v);
       gl.uniform4f(u.u_org, fr(ox / s0), fr(oy / s0), fr(ox / s1), fr(oy / s1));
       gl.uniform2f(u.u_esc, 1 / n / s0, 1 / n / s1);
+      gl.uniform3f(u.u_mundo, (x / n) * 1024, (y / n) * 1024, 1024 / n);
       gl.uniform2f(u.u_dimension, tile.dem.stride, tile.dem.stride);
       const pd = o.getProjectionData({tileID: {wrap: c.wrap, canonical: {x, y, z}}, applyGlobeMatrix: true}) as unknown as {
         mainMatrix: Float32Array; tileMercatorCoords: number[]; clippingPlane: number[]; projectionTransition: number; fallbackMatrix: Float32Array};
@@ -389,9 +452,10 @@ const capas = new WeakMap<MapLibre, CapaAgua>();
  * Pone (o quita) el agua viva y le da el tiempo del vídeo. Se llama en cada pasada de capas (src/capas.ts) con el t del
  * fotograma: el agua no avanza sola. `antes`: id de la capa por debajo de la cual va (la primera de anotación).
  */
-export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}) => {
+export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}, carta = false): void => {
   const hay = !!map.getLayer(ID_AGUA);
-  if (!activa || !map.getSource(FUENTE_GEBCO) || !map.getLayer('mar-profundidad')) {
+  const base = ['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo'].filter((id) => map.getLayer(id));
+  if (!activa || !map.getSource(FUENTE_GEBCO) || !base.length) {
     if (hay) map.removeLayer(ID_AGUA);
     return;
   }
@@ -403,12 +467,22 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
   if (!hay) {
     // Justo encima del relieve del fondo marino (o del color del mar si no hay relieve).
     const orden = map.getStyle().layers.map((l) => l.id);
-    const i = orden.indexOf(map.getLayer('mar-relieve') ? 'mar-relieve' : 'mar-profundidad');
+    // Carta: también encima del agua de OSM del plano de ciudad (si no, a z14–17 el mar volvía a ser un color plano).
+    const bajo = carta ? [...base, 'plano-agua', 'plano-agua-seca'] : base;
+    const i = Math.max(...bajo.map((id) => orden.indexOf(id)));
     map.addLayer(capa, orden[i + 1]);
   }
   const cambiaSol = !!sol && (capa.sol?.azimut !== sol.azimut || capa.sol?.elevacion !== sol.elevacion);
   if (sol) capa.sol = {azimut: sol.azimut, elevacion: sol.elevacion};
-  if (capa.t !== t || cambiaSol) {
+  const cambiaModo = capa.carta !== carta;
+  if (hay && cambiaModo) {
+    // Cambio de estilo en caliente: se recoloca (la carta va por encima del agua del plano).
+    map.removeLayer(ID_AGUA);
+    capa.carta = carta;
+    return fijarAgua(map, activa, t, sol, carta);
+  }
+  capa.carta = carta;
+  if (capa.t !== t || cambiaSol || cambiaModo) {
     capa.t = t;
     map.triggerRepaint();
   }

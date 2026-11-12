@@ -21,6 +21,7 @@ import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
+import {calidezPiezas, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
 import {entornoCielo} from './entorno-cielo';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
@@ -387,14 +388,16 @@ class CapaAtaques implements CustomLayerInterface {
   datos: Ataque3d[] = [];
   tiempo = 0;
 
+  private cielo = new THREE.HemisphereLight('#B9CCE4', '#4E5248', 1.35);
+  private sol = new THREE.DirectionalLight('#FFF1DE', 2.3);
   constructor() {
     // Misma luz que la capa de las unidades: cielo suave y sol fijo del sureste.
     // Relleno de cielo frío (azulado) y suelo oscuro; el calor solo en el sol directo: con la hora dorada del etalonaje el
     // acero, los tanques y la losa salían beige-rosados enteros (crítico 11-11); así el acero se lee gris en sombra.
-    this.escena.add(new THREE.HemisphereLight('#B9CCE4', '#4E5248', 1.35));
-    const sol = new THREE.DirectionalLight('#FFF1DE', 2.3);
-    sol.position.copy(POS_SOL);
-    this.escena.add(sol, sol.target);
+    // Con el sol bajo (src/luz-piezas3d.ts) el sol se calienta y el cielo se enfría en render().
+    this.escena.add(this.cielo);
+    this.sol.position.copy(POS_SOL);
+    this.escena.add(this.sol, this.sol.target);
   }
 
   onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
@@ -564,8 +567,12 @@ class CapaAtaques implements CustomLayerInterface {
     }
     PANTALLA.activa = false;
     PANTALLA.seguir = false;
+    const luz = luzPiezas(calidezPiezas());
+    this.sol.color.copy(luz.sol); this.sol.intensity = luz.intSol;
+    this.cielo.color.copy(luz.cielo); this.cielo.groundColor.copy(luz.suelo); this.cielo.intensity = luz.intCielo;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
+    marcarPiezas3d(this.renderer, this.escena, this.camara);
     this.renderer.resetState();
   }
 

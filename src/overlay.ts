@@ -558,6 +558,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const i = (y * w + x) * 4;
       let r0 = src[i], g0 = src[i + 1], b0 = src[i + 2];
       const L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255;
+      // Rojo de señal (pins, flechas, marcas: R > 2,2·G y > 2,2·B) no es terreno: sin curva ni viraje (el pin salía negro
+      // sobre el desierto, cuyo punto negro estaba alto).
+      if (r0 > 140 && r0 > 2.2 * g0 && r0 > 2.2 * b0) continue;
       // Agua: oscura, azul ≥ rojo y azul ≥ 0,9·verde (mar abierto y golfo turbio; la selva tiene azul < 0,8·verde).
       const agua = L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0;
       if (agua > 0 && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
@@ -568,6 +571,14 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
         }
         r0 += (sr2 / 9 - r0) * agua; g0 += (sg2 / 9 - g0) * agua; b0 += (sb2 / 9 - b0) * agua;
       }
+      // Arena: EOX 2016 da el Sahara crema-amarillo (G/R 0,96 medido en Tamanrasset z6; un desierto real visto desde el
+      // aire va de 0,80 a 0,88: ocre). En píxeles claros y cálidos de la familia amarilla (R ≥ G, R > 1,25·B) el verde baja
+      // hacia 0,87·R; la vegetación (G > R), el agua y los grises no se tocan (barrido global 11-11).
+      // Pesos suaves (con umbrales duros salían motas verdes donde G apenas pasaba de R): familia amarilla hasta G/R 1,12,
+      // cálido desde R/B 1,15, claro desde L 0,3.
+      const gr = g0 / Math.max(1, r0), rb = r0 / Math.max(1, b0);
+      const wa = Math.min(1, Math.max(0, (1.12 - gr) / 0.12)) * Math.min(1, Math.max(0, (rb - 1.15) / 0.2)) * Math.min(1, Math.max(0, (L0 - 0.3) / 0.15));
+      if (wa > 0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
       const r = r0 * fR, g = g0 / 255, b = b0 * fB;
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       let L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
@@ -627,7 +638,7 @@ export const componerMapa = (
   }
   // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
   const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
-  if (peli) peliculaMapa(ctx, w, h, peli);
+  if (peli) peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.
   if (o.lenteCine !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente)
     acabadoLenteMapa(ctx, w, h, acabadoMapaDe(estilo), vista?.fotograma ?? 0);

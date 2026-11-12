@@ -333,6 +333,46 @@ const ondasAgua = () => {
   return g.getImageData(0, 0, n, n);
 };
 
+/**
+ * Tejados para el relevo de la foto (src/ciudad2d.ts, plano-foto-edificios): mosaico de parcelas de tonos de cubierta
+ * reales (pizarra, zinc, teja, hormigón, grava, chapa) con grano fino. Como patrón en coordenadas del mundo, cada edificio
+ * toma una parte distinta: los tejados ya no salen todos del mismo color (las teselas apenas traen datos para un hash).
+ */
+const tejadosMosaico = () => {
+  // Tonos por parcela de 96 px (mayor que un edificio a z15–17) fundidos en suave (rejilla 4×4 que casa en los bordes,
+  // interpolación con suavizado): cada edificio toma casi un tono y no hay cortes rectos dentro de un tejado.
+  const n = 384, k = 4;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d', {willReadFrequently: true})!;
+  const r = azar(5521);
+  // Claros y medios (adobe, terraza, chapa, hormigón, teja, pizarra): con tonos oscuros, en un cuadro claro (desierto) el
+  // etalonaje los llevaba a NEGRO (revisión del coordinador, Tamanrasset z17).
+  const tonos = ['#C9B79C', '#B8A68A', '#D8CDB8', '#A89A86', '#8F4F3A', '#B5AFA4', '#7A746C', '#D2C3AA', '#A86A4E', '#6E6C6A']
+    .map((h) => [1, 3, 5].map((o) => parseInt(h.slice(o, o + 2), 16)));
+  const rej = Array.from({length: k * k}, () => tonos[Math.floor(r() * tonos.length)]);
+  const img = g.createImageData(n, n);
+  const suave = (t: number) => { const u = Math.min(1, Math.max(0, (t - 0.35) / 0.3)); return u * u * (3 - 2 * u); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const fx = (x / n) * k, fy = (y / n) * k;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy), tx = suave(fx - i0), ty = suave(fy - j0);
+    const c = (i: number, j: number) => rej[((j % k) * k) + (i % k)];
+    const o = (y * n + x) * 4;
+    for (let q = 0; q < 3; q++) {
+      const a0 = c(i0, j0)[q] * (1 - tx) + c(i0 + 1, j0)[q] * tx, a1 = c(i0, j0 + 1)[q] * (1 - tx) + c(i0 + 1, j0 + 1)[q] * tx;
+      img.data[o + q] = a0 * (1 - ty) + a1 * ty;
+    }
+    img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const d = g.getImageData(0, 0, n, n);
+  for (let k = 0; k < d.data.length; k += 4) {
+    const v = (r() - 0.5) * 18;
+    d.data[k] += v; d.data[k + 1] += v; d.data[k + 2] += v;
+  }
+  return d;
+};
+
 const preparados = new WeakSet<MapLibre>();
 /**
  * Pone en el mapa las imágenes de la ciudad (fachadas de noche). Se llama una vez por mapa, al crearlo: cada cambio de
@@ -401,6 +441,7 @@ export const prepararCiudad3d = (map: MapLibre) => {
       for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, texturaFija(v, () => fachadaNoche(v)), {pixelRatio: 2});
       if (!map.hasImage('ee-tejados')) map.addImage('ee-tejados', texturaFija('ee-tejados', tejadosAire), {pixelRatio: 2});
       if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', texturaFija('ee-agua-ondas', ondasAgua), {pixelRatio: 2});
+      if (!map.hasImage('ee-tejados')) map.addImage('ee-tejados', texturaFija('ee-tejados', tejadosMosaico), {pixelRatio: 1});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
     }

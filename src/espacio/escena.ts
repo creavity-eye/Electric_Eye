@@ -555,7 +555,7 @@ const crearEscena = (): Escena => {
 const asegurarRenderer = (w: number, h: number) => {
   if (!renderer) {
     lienzo = document.createElement('canvas');
-    renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true, alpha: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true});
+    renderer = new THREE.WebGLRenderer({powerPreference: 'high-performance', canvas: lienzo, antialias: true, alpha: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true});
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.autoClear = false;
   }

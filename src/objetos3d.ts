@@ -316,7 +316,7 @@ export const montarVisor3d = (raiz: HTMLElement, externo = false): Visor3d => {
   let clave = '';
 
   // ── Scene ──
-  const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+  const renderer = new THREE.WebGLRenderer({powerPreference: 'high-performance', antialias: true, preserveDrawingBuffer: true});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   lienzo.prepend(renderer.domElement);
   const escena = new THREE.Scene();

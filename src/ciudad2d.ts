@@ -18,6 +18,7 @@ import type {ExpressionSpecification, LayerSpecification} from 'maplibre-gl';
  * lleva rótulos). Así «Tokio en 3D» vuela del atlas al plano y del plano a los edificios sin saltos.
  * Esquema de campos: https://openmaptiles.org/schema/ (layers/<capa>/<capa>.yaml en GitHub).
  */
+import {paletaTejadosHex} from '../servidor/tejados-region.mjs';
 import {ATRIBUCION_CIUDAD, FUENTE_CIUDAD, PREFIJO_CIUDAD as PREFIJO_3D, sueloRecortado} from './ciudad3d';
 
 export {ATRIBUCION_CIUDAD};
@@ -184,7 +185,7 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada()}},
+        k.urbano]), 'fill-opacity': entrada(p.conCobertura ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
       // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
@@ -217,10 +218,6 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
-    // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
-    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 11,
-      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-pattern': 'ee-agua-ondas', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 11, 0, 13, 0.45])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
@@ -236,6 +233,22 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
 };
 
 /**
+ * Hash determinista por edificio (id de OSM y altura) en 0–11. Antes «id % 8» con el id ×10 de OpenMapTiles: barrios
+ * enteros en el mismo tono (Sevilla z15, crítico 11-11: manzanas blancas, naranjas y grises en bloque). Se reduce el id
+ * módulo un primo antes de mezclar (los id de 11 cifras perdían bits al multiplicar) y se suma la altura.
+ */
+export const HASH_EDIFICIO = e(['%', ['+', ['*', ['%', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 99991], 7919],
+  ['*', ['floor', ['coalesce', ['get', 'render_height'], 6]], 131]], 12]);
+/** Tejados del relevo de la foto (12 casillas de servidor/tejados-region.mjs, la mezcla de la región del encuadre). */
+export const colorTejadosFoto = (paleta: string[]) => e(['match', HASH_EDIFICIO, ...paleta.slice(0, 11).flatMap((c, i) => [i, c]), paleta[11]]);
+/**
+ * Edificios planos de los estilos gráficos: el color del plano con un 30 % del tejado de la región (variedad de pueblo
+ * real, poco saturada); de noche u oscuro, el tono único del plano.
+ */
+export const colorEdificios2d = (base: string, paleta: string[] | null) =>
+  paleta ? e(['match', HASH_EDIFICIO, ...paleta.slice(0, 11).flatMap((c, i) => [i, mezcla(base, c, 0.3)]), mezcla(base, paleta[11], 0.3)]) : base;
+
+/**
  * Trazado: pistas, edificios planos, vías de tren y calles con borde (túneles debajo, puentes encima con su
  * propio filo oscuro). Va encima del relieve y de las fronteras, debajo de las anotaciones de la pieza.
  */
@@ -246,8 +259,8 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-pistas', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, filter: e(['all', linea, clase('runway', 'taxiway')]),
       paint: {'line-color': k.pista, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 11,
         ['match', ['get', 'class'], 'runway', 2, 0.5], 17, ['match', ['get', 'class'], 'runway', 70, 18]])}},
-    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5,
-      paint: {'fill-color': k.edificio, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
+    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5, metadata: {'ee:base': k.edificio},
+      paint: {'fill-color': colorEdificios2d(k.edificio, k.oscuro ? null : paletaTejadosHex(-5, 40)), 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
         'fill-outline-color': k.edificioBorde}},
   ];
   // Túneles: solo el borde discontinuo y un relleno pálido (se adivinan, no compiten con la calle de arriba).
@@ -343,6 +356,28 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
       paint: {'fill-extrusion-pattern': 'ee-tejados', ...extruido}},
   ];
 };
+
+/**
+ * Tejados de la región del encuadre (servidor/tejados-region.mjs) en los edificios de la foto y de los planos gráficos:
+ * teja en el Mediterráneo, azoteas y adobe en el Magreb, zinc y fibrocemento en el trópico, pizarra en el norte…
+ * Llamar en cada fotograma: solo cambia la pintura cuando el encuadre pasa a otra región (sin coste si no).
+ */
+let regionTejados = '';
+export const actualizarTejadosRegion = (map: import('maplibre-gl').Map, lon: number, lat: number) => {
+  const paleta = paletaTejadosHex(lon, lat);
+  const clave = paleta.join('');
+  const foto = map.getLayer('plano-foto-edificios'), plano = map.getLayer(CAPA_EDIFICIOS_2D);
+  if (!foto && !plano) return;
+  if (clave === regionTejados && (map as unknown as {__tejados?: string}).__tejados === clave) return;
+  regionTejados = clave;
+  (map as unknown as {__tejados?: string}).__tejados = clave;
+  if (foto) map.setPaintProperty('plano-foto-edificios', 'fill-extrusion-color', colorTejadosFoto(paleta) as never);
+  if (plano) {
+    const base = (plano as {metadata?: Record<string, unknown>}).metadata?.['ee:base'];
+    if (typeof base === 'string' && !base.startsWith('rgba') && base.startsWith('#')) map.setPaintProperty(CAPA_EDIFICIOS_2D, 'fill-color', colorEdificios2d(base, oscuroHex(base) ? null : paleta) as never);
+  }
+};
+const oscuroHex = (h: string) => { const v = parseInt(h.slice(1, 7), 16); return ((v >> 16) * 0.2126 + ((v >> 8) & 255) * 0.7152 + (v & 255) * 0.0722) < 90; };
 
 /** Rótulos: ríos, parques, calles, barrios y lugares de interés. Van debajo de los rótulos y textos de la pieza. */
 /**

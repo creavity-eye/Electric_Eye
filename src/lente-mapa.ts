@@ -88,16 +88,19 @@ export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: num
 
 // Misma película en la GPU (WebGL2): leer 1920×1080 con getImageData costaba ~1,6 s por fotograma en SwiftShader
 // (prueba-agua-viva: hiperreal ×2,0 frente a tierra). Mismas curvas (LUT 256×1), misma protección del agua y del blanco.
-let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture} | null | false = null;
+let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null} | null | false = null;
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 uv; uniform sampler2D img, lut; out vec4 o;
+precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara; out vec4 o;
 float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
 void main(){
   vec4 t = texture(img, uv); vec3 c0 = floor(t.rgb*255.+.5);
   float r = L(t.r,0), g = L(t.g,1), b = L(t.b,2);
-  if (c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
+  // Piezas 3D (alfa 254 en el lienzo del mapa, src/luz-piezas3d.ts): curva neutra, sin viraje; su calor es el del sol 3D.
+  float p3 = hayMascara * clamp((1. - texture(mascara, uv).a) * 255. * 1.5 - .2, 0., 1.);
+  if (p3 > 0.) { r += (L(t.r,3) - r) * p3; g += (L(t.g,3) - g) * p3; b += (L(t.b,3) - b) * p3; }
+  if (p3 < 1. && c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
     float a = min(.85, (c0.b - c0.r + 4.) / 24.);
     r += (L(t.r,3) - r) * a; b += (L(t.b,3) - b) * a;
   }
@@ -106,11 +109,11 @@ void main(){
   o = vec4(r, g, b, t.a);
 }`;
 const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
-  lB: Uint8ClampedArray, lN: Uint8ClampedArray): boolean => {
+  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource): boolean => {
   if (glPeli === false) return false;
   if (!glPeli) {
     const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true});
+    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
     if (!gl) { glPeli = false; return false; }
     const sh = (t: number, src: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); return x; };
     const pr = gl.createProgram()!;
@@ -126,19 +129,24 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
-    const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST);
+    const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST), mx = tex(2, gl.LINEAR);
     gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'lut'), 1);
-    glPeli = {c, gl, tx, lut};
+    gl.uniform1i(gl.getUniformLocation(pr, 'mascara'), 2);
+    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara')};
   }
-  const {c, gl, tx, lut} = glPeli;
+  const {c, gl, tx, lut, mx, uM} = glPeli;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   gl.viewport(0, 0, w, h);
   const tabla = new Uint8Array(256 * 4);
   for (let i = 0; i < 256; i++) { tabla[i * 4] = lR[i]; tabla[i * 4 + 1] = lG[i]; tabla[i * 4 + 2] = lB[i]; tabla[i * 4 + 3] = lN[i]; }
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lut);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, tabla);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, mx);
+  if (mascara) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mascara as TexImageSource);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  gl.uniform1f(uM, mascara ? 1 : 0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (gl.getError() !== gl.NO_ERROR) { glPeli = false; return false; }
@@ -150,8 +158,14 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
 
 let muestraPeli: HTMLCanvasElement | null = null;
 let halo: HTMLCanvasElement | null = null;
-export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa) => {
+/**
+ * `mascara3d`: el lienzo del mapa (MapLibre) con las piezas 3D marcadas en el alfa (src/luz-piezas3d.ts); allí la película
+ * aplica solo la curva neutra (sin viraje dorado): el acero sigue gris y su calor viene del sol 3D.
+ */
+export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa, mascara3d?: CanvasImageSource) => {
   const MW = 160, MH = 90;
+  const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
+  if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
   muestraPeli ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraPeli.getContext('2d', {willReadFrequently: true})!;
   mc.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, MW, MH);
@@ -170,12 +184,20 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
     lN[i] = lG[i];
     lB[i] = Math.round(255 * curvaFilmica(ct(x * gB)));
   }
-  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN)) {
+  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d)) {
     const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
+    let ma: Uint8ClampedArray | null = null;
+    if (mascara3d) {
+      const mc2 = Object.assign(document.createElement('canvas'), {width: w, height: h}).getContext('2d', {willReadFrequently: true})!;
+      mc2.globalCompositeOperation = 'copy';
+      mc2.drawImage(mascara3d, 0, 0, w, h);
+      ma = mc2.getImageData(0, 0, w, h).data;
+    }
     for (let i = 0; i < d.length; i += 4) {
       const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
       let r = lR[r0], g = lG[g0], b = lB[b0];
+      if (ma && ma[i + 3] < 255 && ma[i + 3] > 250) { r = lN[r0]; g = lN[g0]; b = lN[b0]; }
       // Agua (azul ≥ rojo, oscura): el mar no se vuelve barro; a la hora dorada sigue azul (revisión de la lámina 11-11).
       if (b0 >= r0 && r0 + g0 + b0 < 330) {
         const a = Math.min(0.85, (b0 - r0 + 4) / 24);

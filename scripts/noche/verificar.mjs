@@ -54,6 +54,8 @@ const pasos = [
   ['Luz del relieve (Copernicus GLO-30, sombras del sol, cielo) y perspectiva aérea en todos los estilos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-relieve-luz.mjs']],
   ['Starship: captura en la torre de cerca en todo proyecto (editor incluido)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-captura-siempre.mjs']],
   ['Crítico Starship: torre a escala de la pila, captura visible, descenso vertical, zonas seguras de texto, agua sin lámina ni rejilla', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-critico-starship.mjs']],
+  // Tejados variados por región en foto y gráficos (z12–16), sin manchas de un color (crítico 11-11).
+  ['Tejados por región: teja, zinc, fibrocemento, azotea, adobe y pizarra, poco saturados', 'node', ['scripts/prueba-tejados-region.mjs']],
   ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
   ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
@@ -128,6 +130,7 @@ const pasos = [
   // Cazador de errores rápido (docs/qa/README.md): 6 proyectos reales (Starship desde Bogotá, sitios ES/EN en atlas e
   // hiperreal, galería en inglés, plantilla 9:16) con sus detectores (ciudad ausente, textos cortados, idioma, negro…);
   // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
+  ['Aviso de tarjeta gráfica (GPU integrada o CPU) ES/EN', 'node', ['scripts/prueba-aviso-gpu.mjs']],
   ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
   // Barrido global (orden del 11-11: el nivel de Necoclí en TODOS los mapas): 4 de los 36 casos de scripts/qa/global.mjs
   // (selva hiperreal, costa atlas, ciudad geopolítica, océano abierto) a zooms 6/10/14/17 con los detectores del cazador
@@ -207,6 +210,8 @@ const pasos = [
   // dos temperaturas y sin quemar, medido con execution/medir_estilo_video.py sobre fotogramas reales del Hiperreal.
   // Película de cine (src/lente-mapa.ts) y pulso de cámara (src/camara.ts) medidos contra el perfil hora dorada del referente
   // (R/B 1,25–1,6, contraste 0,45–0,70); la tarde sin viraje y el atlas intacto.
+  // Hora dorada sin teñir las piezas 3D (crítico 11-11 Necoclí): calor del sol 3D, sombras frías y película con máscara.
+  ['Hora dorada: acero y hormigón 3D grises, suelo dorado (Necoclí t=0, 4, 32)', 'node', ['scripts/prueba-dorada-piezas3d.mjs', String(PUERTO_BASE + 16005)]],
   ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],

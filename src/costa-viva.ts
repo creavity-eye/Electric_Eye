@@ -120,6 +120,9 @@ void main() {
     float l = dot(u_mar, vec3(0.2126, 0.7152, 0.0722));
     vec3 claro = mix(u_mar, vec3(l) + vec3(-0.06, 0.05, 0.03), 0.35) + 0.16 * (1.0 - l * 0.6);
     float at = (1.0 - smoothstep(0.0, 1.0, k)) * 0.75 * mar;
+    // Junto a muelles y dentro de dársenas (poca exposición al mar abierto) no hay fondo de arena somero: sin franja
+    // clara pegada al muelle (crítico 12-11, Marsella atlas z17, Vieux-Port).
+    at *= mix(0.15, 1.0, expo);
     col = claro * at; alfa = at;
   }
 
