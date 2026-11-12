@@ -63,7 +63,12 @@ else {
 const drT = /const REG_T = \[([^\]]+)\]/.exec(mision)[1].split(',').map(Number);
 const drV = /const REG_DR_TORRE = curva\(REG_T, \[([^\]]+)\]\)/.exec(mision)[1].split(',').map(Number);
 const altV = /const REG_ALT = curva\(REG_T, \[([^\]]+)\]\)/.exec(mision)[1].split(',').map(Number);
-drT.forEach((t, i) => { if (altV[i] <= 1.2 && drV[i] * 1000 >= 20) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 20 m)`); });
+// Con el modelo físico de arrastre (12-11) el desvío final acaba a ~0,95 km a 50 m de la torre (maniobra de desvío real):
+// los últimos 500 m, verticales sobre la mesa (< 20 m); por debajo de 1,2 km, a menos de 100 m.
+drT.forEach((t, i) => {
+  if (altV[i] <= 0.5 && drV[i] * 1000 >= 20) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 20 m)`);
+  if (altV[i] <= 1.2 && drV[i] * 1000 >= 100) mal(`a ${altV[i]} km de altura el propulsor está a ${drV[i] * 1000} m de la torre (≥ 100 m)`);
+});
 
 // 4) Sin plano de ciudad automático en lanzamientos
 const pr = fuente('src/proyecto.ts');
