@@ -46,6 +46,7 @@ lanzó a las 08:54 UTC; su resultado está al final.
 | Compositor WebGL2 por defecto: medirlo en la RTX 4050 (en SwiftShader es ×12 más lento) | 1 % | • Render más rápido en el PC del usuario |
 | Misma cámara mal puesta en piezas 3D, árboles, decorado y multitudes (ya se arregló en monumentos) | 2 % | • Sin conos blancos en ninguna pieza |
 | Prueba de ciudades en la puerta: tarda 4–5 min, el objetivo es < 3 | 1 % | • Puerta más rápida |
+| Mar abierto liso sin GEBCO (Pacífico z10–17) y bache leve en NY/Marsella a z17 | 2 % | • Océano con oleaje aunque falten los datos de profundidad |
 
 ## No verificado aquí (solo en el PC del usuario)
 
@@ -74,3 +75,17 @@ La revisión completa (`verificar.mjs`, unas 90 pruebas) arrancó a las 08:54 UT
 A las 09:30 llevaba 7 pruebas y todas pasaban: tsc, instrucciones idénticas, build, catálogo 3D, capas animadas,
 satélites reales y menú «⋯ Más». En SwiftShader de 4 núcleos tarda entre 2 y 3 horas, así que este informe se sube antes y
 su resultado final se añadirá aquí al terminar. Lo que falle se arregla en la siguiente subida (Regla 9).
+
+## Resultado final de la revisión completa (10:45 UTC)
+
+Terminó con 102 pruebas bien y 6 fallos. Cinco se arreglaron y se subieron en `ff8d8b67`. Cada uno se comprobó: la prueba
+fallaba antes y pasa después.
+
+| Prueba | Causa | Arreglo |
+|---|---|---|
+| Perfil de luz de cine | La rama de la puerta hizo más cálidas las luces solo en la CPU; la GPU seguía con la fórmula vieja (Urabá: luces R/B 1,13) | Misma fórmula en los dos sombreadores GPU → R/B 1,20 |
+| Render rápido | Esa misma diferencia entre GPU y CPU (media 1,1/255) | Imagen idéntica a la ruta clásica (0/255) |
+| Crítico Starship | `src/reel.ts` importaba `lenguaje-grafico` sin extensión y node no lo cargaba; además la prueba esperaba el oleaje a z6,5, pero ya entra a z3,5 | Import con `.ts`; la prueba acepta el oleaje más temprano |
+| Legibilidad de rótulos | La prueba buscaba el color de la leyenda en `overlay.ts`; ahora está en `lenguaje-grafico.ts` | La prueba lee el color nuevo; contraste ≥ 7:1 |
+| Agua viva | El servidor de la prueba tardó más de 30 s en arrancar con la máquina cargada | Espera de hasta 2 min, con un mensaje claro si no arranca |
+| **Barrido global (pendiente)** | Océano Pacífico hiperreal liso de z10 a z17: aquí no están las teselas GEBCO, la profundidad sale 0 y el mar queda sin oleaje ni cuerpo. Nueva York geopolítico a z17 y Marsella atlas: «bache» leve | Pendiente: dar oleaje al mar abierto aunque falte GEBCO y revisar NY y Marsella a z17 |
