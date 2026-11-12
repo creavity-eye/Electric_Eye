@@ -99,6 +99,8 @@ const pasos = [
   // unidad, línea guía en codo que apunta a su objeto sin taparlo y dentro de la zona segura (render real 16:9 y 9:16) y ritmo.
   ['Gráficos de cine: pasos, guías, doble unidad y ritmo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-graficos.mjs', String(PUERTO_BASE + 16500)]],
   // Lenguaje gráfico único (src/lenguaje-grafico.ts): una tinta para todas las placas y la cifra en el registro del título.
+  // Mar de OSM a escala de ciudad: la tierra procedimental no tapa dársenas que WorldCover da por construidas (Vieux Port).
+  ['Mar de OSM sobre la cobertura a escala de ciudad', 'node', ['scripts/prueba-mar-osm-ciudad.mjs']],
   ['Lenguaje gráfico: placas, cifra y contraste', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-lenguaje-grafico.mjs']],
   ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.

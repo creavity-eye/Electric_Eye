@@ -15,6 +15,8 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {deflateSync, inflateSync} from 'node:zlib';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
+import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
+import {leerPng} from './gebco-teselas.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
@@ -605,6 +607,40 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
   return out;
 };
 
+/**
+ * A escala de ciudad el mar lo manda OpenStreetMap, no WorldCover: en puertos deportivos (el Vieux Port de Marsella, lleno
+ * de pantalanes y barcos) WorldCover marca «construido» la mitad de la dársena y los tejados procedimentales tapaban el
+ * agua (barrido global 12-11, Marsella hiperreal z17: medio puerto de tejados). Se borra la tierra pintada donde la
+ * distancia con signo al mar de OSM (servidor/costa-teselas.mjs, z10–14, mismo dato que la costa viva) dice mar, con un
+ * fundido de unos metros en la orilla. Sin tesela de costa (sin red), se deja como estaba.
+ */
+export const MAR_OSM_Z = 14;
+export const recortarMarOsm = async (rgba, z, x, y, costaPng = undefined) => {
+  const zc = Math.min(z, COSTA_Z[1]), d = 2 ** (z - zc), xc = Math.floor(x / d), yc = Math.floor(y / d);
+  const b = costaPng !== undefined ? costaPng : await teselaCosta(zc, xc, yc).catch(() => null);
+  const m = b && b.length ? leerPng(b) : null;
+  if (!m) return false;
+  const n = 2 ** z, C = 40075016.686;
+  const mPx = (C * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n);
+  const fundido = Math.max(3, 1.5 * mPx);
+  const muestra = (fx, fy) => { // bilineal sobre la tesela de costa (lado m.w)
+    const X = Math.max(0, Math.min(m.w - 1.001, fx * m.w - 0.5)), Y = Math.max(0, Math.min(m.h - 1.001, fy * m.h - 0.5));
+    const i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, R = (a, c) => m.rgb[(c * m.w + a) * 3];
+    return (R(i, j) * (1 - u) + R(i + 1, j) * u) * (1 - v) + (R(i, j + 1) * (1 - u) + R(i + 1, j + 1) * u) * v;
+  };
+  let tocados = 0;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const o = (j * 256 + i) * 4;
+    if (!rgba[o + 3]) continue;
+    const dm = decodificarDistancia(muestra(((x % d) + (i + 0.5) / 256) / d, ((y % d) + (j + 0.5) / 256) / d));
+    if (dm <= 0) continue;
+    const k = Math.max(0, 1 - dm / fundido);
+    rgba[o + 3] = Math.round(rgba[o + 3] * k);
+    tocados++;
+  }
+  return tocados;
+};
+
 /** Tesela pintada (PNG) o null. `ruta` = 'g/z/x/y.png' o 'f/z/x/y.png'; `q` = URLSearchParams. */
 export const teselaCobertura = async (ruta, q) => {
   const m = /^\/?([gf])\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/.exec(ruta);
@@ -616,6 +652,7 @@ export const teselaCobertura = async (ruta, q) => {
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s'))});
+  if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {
     const n = 2 ** z;
