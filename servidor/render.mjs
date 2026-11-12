@@ -3,13 +3,14 @@
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
 import {regresoPropulsorVisible} from './regreso-propulsor.mjs';
-import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {homedir, hostname} from 'node:os';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {freemem, homedir, hostname, tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 import {subtitularProyecto} from './subtitulos.mjs';
+import {combinarCalidad, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
 // EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
 const ajustes = new URLSearchParams();
@@ -92,17 +93,19 @@ const guardarRendimiento = (t) => {
   if (SIMULADO || !t.inicioFotogramas || !t.hecho || !t.medida) return;
   const {ancho, alto, fps, vistas} = t.medida;
   const ss = ssPrevisto(t.gpu, t.borrador, t.proyecto);
-  const msFotograma = (t.fin - t.inicioFotogramas) / Math.max(1, t.hecho - 1); // el primero termina al marcar el inicio
+  const msFotograma = (t.fin - t.inicioFotogramas) / Math.max(1, t.hecho - (t.hechoInicio ?? 1)); // el primero termina al marcar el inicio
   const mpx = (ancho * alto * ss * ss) / 1e6;
   const r = {fecha: new Date().toISOString(), tarjeta: t.tarjeta, gpu: !!t.gpu, ancho, alto, fps, ss, vistas, fotogramas: t.hecho,
     msPorMpxVista: +(msFotograma / vistas / mpx).toFixed(2), arranqueS: Math.round((t.inicioFotogramas - t.inicio) / 1000),
-    motor: MOTOR, ...(t.borrador ? {borrador: true} : {})};
+    motor: MOTOR, ...(t.tramos ? {paginas: t.tramosActivos ?? t.tramos.n} : {}), ...(t.borrador ? {borrador: true} : {})};
   try {
     writeFileSync(RENDIMIENTO, JSON.stringify([...leerRendimiento(), r].slice(-30), null, 1));
   } catch {
     /* sin permiso de escritura: solo se pierde la medida */
   }
 };
+/** Páginas «eficaces» de N a la vez (render en paralelo por piezas): la primera entera y cada otra al 70 %. */
+const eficaces = (n) => 1 + 0.7 * (Math.max(1, n) - 1);
 const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const fmtEn = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
 
@@ -203,8 +206,14 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   const gpu = gpuSabida ?? (ultima ? ultima.gpu : null);
   // Si se sabe que ahora no hay tarjeta pero las medidas son de una con tarjeta (o al revés), no sirven.
   const mismas = usables.filter((m) => m.tarjeta === ultima?.tarjeta && (gpuSabida == null || m.gpu === gpuSabida)).slice(-5);
-  const medido = mediana(mismas.map((m) => m.msPorMpxVista ?? m.msPorMpx));
-  const msPorMpx = medido ?? (gpu === false ? MS_MPX_SOFTWARE : MS_MPX_GPU);
+  // Con piezas en paralelo, la medida guardada es de todas las páginas a la vez: se pasa a «una página» y se divide por
+  // las páginas de este render con una eficiencia prudente (comparten tarjeta, CPU y disco): N páginas ≈ 1 + 0,7·(N − 1).
+  // (las mismas que usará motor(): 1 con el motor de antes o con el render simulado sin EE_RENDER_TRAMOS)
+  const paginas = process.env.EE_RENDER_TRAMOS === '0' || (SIMULADO && !process.env.EE_RENDER_TRAMOS) ? 1
+    : tramosAutomaticos({total: Math.round((p?.duracion ?? 0) * (p?.fps ?? 30)), fps: p?.fps ?? 30, gpu: gpuSabida ?? (ultima ? ultima.gpu : true)});
+  const medido0 = mediana(mismas.map((m) => (m.msPorMpxVista ?? m.msPorMpx) * eficaces(m.paginas ?? 1)));
+  const medido = medido0 == null ? null : medido0 / eficaces(paginas);
+  const msPorMpx = medido ?? (gpu === false ? MS_MPX_SOFTWARE : MS_MPX_GPU / eficaces(paginas));
   const arranque = mediana(mismas.map((m) => m.arranqueS)) ?? (gpu === false ? 120 : 40);
   const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
   const vistas = vistasPorFotograma(p);
@@ -245,7 +254,7 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento, profundidad de campo ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
     `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur, depth of field or supersampling. It is for review; the final video is rendered separately.`));
   const F = en ? fmtEn : fmt;
-  return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
+  return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador, paginas,
     tarjeta: tarjetaConocida()?.tarjeta ?? null, ...(sinGpu ? {aviso_gpu: sinGpu} : {}),
     sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${F(x.segundos)}`}))};
 };
@@ -271,7 +280,8 @@ const limiteSinProgreso = (t) => {
   if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
   const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
   const m = mediana(t.duraciones ?? []);
-  return Math.max(base, m ? 4 * m : 0);
+  // Por piezas en paralelo cada página tiene su vigilante (y repite solo su pieza): el del trabajo entero, con más margen.
+  return Math.max(base, m ? 4 * m : 0) * (t.tramos ? 3 : 1);
 };
 // La página espera hasta 30 s por fotograma a que lleguen las teselas (src/exportar.ts) y avisa si se agota (red caída):
 // con 3 fotogramas seguidos así el vídeo saldría a medias, así que se para.
@@ -408,10 +418,13 @@ const abrirNavegador = async (abortado = () => false, abierto = () => undefined)
 
 const publico = (t) => {
   // Sin el proyecto entero ni el control interno: la respuesta debe ser ligera.
-  const {cancelar: _c, proyecto: _p, medida: _m, control: _k, duraciones: _d, ultimoLatido: _u, ultimoFotograma: _f, agotados: _a, ...resto} = t;
+  const {cancelar: _c, proyecto: _p, medida: _m, control: _k, duraciones: _d, ultimoLatido: _u, ultimoFotograma: _f, agotados: _a,
+    tramos: _t, progresoTramos: _pt, intentosSimulados: _is, hechoInicio: _hi, ...resto} = t;
   // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
   // (inicioFotogramas se marca al terminar el primer fotograma: desde ahí van hecho − 1.)
-  const ritmo = t.inicioFotogramas && t.hecho >= 3 ? (Date.now() - t.inicioFotogramas) / 1000 / (t.hecho - 1) : null;
+  // Con piezas en paralelo, hecho es la suma de todas: el ritmo agregado (fotogramas por segundo de todas a la vez).
+  const desdeInicio = t.inicioFotogramas ? t.hecho - (t.hechoInicio ?? 1) : 0;
+  const ritmo = t.inicioFotogramas && desdeInicio >= 2 ? (Date.now() - t.inicioFotogramas) / 1000 / desdeInicio : null;
   const enCola = t.fase === 'en cola';
   const restante = t.fin ? null : enCola ? t.estimado?.segundos ?? null
     : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
@@ -526,7 +539,392 @@ const motorSimulado = async (t, ctl) => {
   return {ruta: (await r.json()).ruta, codec: 'simulado', mb: 0, calidad: null, codificador: 'simulado'};
 };
 
-const motor = SIMULADO ? motorSimulado : motorNavegador;
+// ── Render en paralelo por piezas (servidor/tramos.mjs) ─────────────────────────────────────────────────────
+// N páginas, cada una en su navegador (su propio proceso de GPU: una página que se cuelga o se queda sin memoria no tumba
+// a las demás), dibujan a la vez piezas contiguas del vídeo. Cada página sigue de una pieza a la siguiente sin
+// recalentar; la que acaba antes roba piezas del final de la que más tiene. Si una página falla o se cuelga, se cierra su
+// navegador y se repite SOLO su pieza (en un navegador nuevo, calentando el segundo anterior); lo ya hecho se queda en
+// disco, también si falla el trabajo entero y se reintenta. El progreso es la suma de todas y nunca baja.
+/** Veces que se repite una misma pieza antes de dar el render por fallido. */
+const REINTENTOS_PIEZA = 3;
+
+/** Una página de render que dibuja piezas (navegador real). `recibir(k, tipo, nombre, buffer)` guarda lo que envía. */
+const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatido, alFallo}) => {
+  let lanzado = null;
+  const abierto = await abrirNavegador(() => ctl.abortado, (l) => {
+    lanzado = l;
+    alLatido();
+    ctl.alCerrar(() => cerrarNavegador(l));
+  });
+  const pag = abierto.pag;
+  pag.on('console', (m) => {
+    if (m.type() === 'error') console.log(`  [render ${w + 1}] ${m.text().slice(0, 200)}`);
+  });
+  pag.on('crash', () => alFallo(new Error('La página del render se cerró de golpe (falta de memoria o de la tarjeta gráfica).')));
+  await pag.exposeFunction('eeProgresoPieza', (k, h) => alProgreso(k, h));
+  await pag.exposeFunction('eeTeselasAgotadas', () => (t.agotadoAhora = true));
+  // Lo que envía la página (vídeo de la pieza, hojas y fotogramas de revisión) se queda aquí: nunca sale a la red.
+  await pag.route((u) => u.pathname === '/__ee-pieza', async (ruta) => {
+    const u = new URL(ruta.request().url());
+    try {
+      recibir(Number(u.searchParams.get('k')), u.searchParams.get('tipo'), u.searchParams.get('nombre') ?? '', ruta.request().postDataBuffer() ?? Buffer.alloc(0));
+      await ruta.fulfill({status: 200, contentType: 'application/json', body: '{"ok":true}'});
+    } catch (e) {
+      await ruta.fulfill({status: 500, body: String(e?.message ?? e)});
+    }
+  });
+  alLatido();
+  await pag.goto(urlRender(t), {waitUntil: 'load', timeout: 90000});
+  alLatido();
+  await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
+  // Un dist/ compilado antes del render por piezas no las sabe hacer: se avisa para usar el motor de una página.
+  if (!(await pag.evaluate(() => typeof window.eeAbrirPiezas === 'function'))) {
+    await cerrarNavegador(lanzado ?? abierto);
+    throw Object.assign(new Error('La página del render no sabe hacer piezas (dist/ sin recompilar)'), {sinPiezas: true});
+  }
+  // Varias páginas: todas con el codificador de la CPU (mismo códec y configuración en todas las piezas, sin agotar las
+  // sesiones del de la tarjeta); una sola, como antes. EE_RENDER_CODIFICADOR=auto|software lo fija.
+  const cod = process.env.EE_RENDER_CODIFICADOR ?? ((t.tramos?.n ?? 1) > 1 ? 'software' : 'auto');
+  const info = await pag.evaluate(([p, ancho, vista, c]) => window.eeAbrirPiezas(p, ancho, vista, c), [t.proyecto, t.anchoCss, t.vista, cod]);
+  alLatido();
+  return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, codificador: info.codificador,
+    pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => window.eePieza(k1, d, h), [k, desde, hasta]),
+    cancelar: () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined),
+    cerrar: () => cerrarNavegador(lanzado ?? abierto)};
+};
+
+/**
+ * Página simulada (EE_RENDER_SIMULADO con EE_RENDER_TRAMOS ≥ 2; scripts/prueba-render-tramos.mjs): mismos pasos y
+ * reintentos sin navegador. «[fallar-pieza]» en el nombre hace fallar la segunda pieza a mitad en su primer intento;
+ * «[colgar-pieza]» la cuelga (el vigilante de la página la corta).
+ */
+const abrirTrabajadorSimulado = async (t, ctl, w, {alProgreso, alLatido}) => {
+  const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  await esperar(Number(process.env.EE_RENDER_SIMULADO_PREPARAR ?? 300));
+  alLatido();
+  let cerrado = false, cancelado = false;
+  const intentos = (t.intentosSimulados ??= new Map());
+  return {tarjeta: 'simulada', gpu: true, codificador: 'simulado',
+    pieza: async (k, desde, hasta) => {
+      const n = (intentos.get(k) ?? 0) + 1;
+      intentos.set(k, n);
+      const nombre = String(t.proyecto?.nombre);
+      for (let i = desde; i < hasta; i++) {
+        if (cerrado) throw new Error('Navegador cerrado');
+        if (cancelado) throw new Error('Exportación cancelada');
+        if (k === 1 && n === 1 && i === Math.floor((desde + hasta) / 2)) {
+          if (nombre.includes('[fallar-pieza]')) throw new Error('Pieza fallida (simulado)');
+          if (nombre.includes('[colgar-pieza]')) await new Promise((ok) => { const r = setInterval(() => cerrado && (clearInterval(r), ok()), 50); });
+          if (cerrado) throw new Error('Navegador cerrado');
+        }
+        await esperar(SIMULADO);
+        alProgreso(k, i - desde + 1);
+      }
+      return {codec: 'simulado', codificador: 'simulado', tarjeta: 'simulada', extension: 'mp4', calentados: 0,
+        calidad: {cambios: [], hervores: [], reflejos: [], tapadas: [], bajoPanel: []}, hojas: {porHoja: 60, columnas: 10, fps: 30, imagenes: 0, fotogramas: 0}};
+    },
+    cancelar: async () => void (cancelado = true),
+    cerrar: async () => void (cerrado = true)};
+};
+
+/** Sube un archivo al puente como lo haría la página (subirArchivo / subirRevision de src/puente.ts). */
+const subirAlPuente = async (ruta, q, cuerpo) => {
+  const r = await fetch(`http://127.0.0.1:${PUERTO_PUENTE}${ruta}?${new URLSearchParams(q)}`, {method: 'POST', body: cuerpo});
+  if (!r.ok) throw new Error(`El servidor local no pudo guardar (${r.status})`);
+  return r.json();
+};
+
+const motorTramos = async (t, ctl, nPedido) => {
+  t.proyecto = ajustesDePrueba(t.proyecto);
+  const p = t.proyecto;
+  const fps = p.fps ?? 30;
+  const total = Math.max(1, Math.round(p.duracion * fps));
+  t.medida = {ancho: p.ancho, alto: p.alto, fps, vistas: vistasPorFotograma(p)};
+  t.total = total;
+  // Lo hecho en un intento anterior del trabajo se conserva (t.tramos viaja en el reintento): solo faltan las demás piezas.
+  if (!t.tramos) {
+    const n0 = nPedido ?? tramosAutomaticos({total, fps, gpu: tarjetaConocida()?.gpu});
+    const piezas = repartirPiezas(total, fps, segundosPieza(total, fps, n0)).map((x) => ({...x, intentos: 0, archivo: null, resultado: null}));
+    t.tramos = {n: n0, piezas, dir: SIMULADO ? null : mkdtempSync(join(tmpdir(), `ee-render-${t.id}-`)), hojas: new Map(), fotogramas: new Map()};
+  }
+  const tr = t.tramos;
+  const progreso = t.progresoTramos ??= new ProgresoTramos(total);
+  for (const pz of tr.piezas) if (pz.resultado) progreso.terminar(pz.k, pz.hasta - pz.desde);
+  const pendientes = tr.piezas.filter((pz) => !pz.resultado);
+  const colas = repartirTrabajadores(pendientes, tr.n);
+  t.tramosActivos = colas.length;
+  const avisar = () => ctl.progreso(progreso.mostrado, total, 'Renderizando');
+  console.log(`  Render en paralelo: ${colas.length} página(s) · ${tr.piezas.length} piezas (${pendientes.length} por hacer) de ${total} fotogramas`);
+  const trabajadores = [];
+  // Memoria (12-11, PC del usuario: 6 páginas con el mapa a 4K + Brave agotaron los 31 GB y el sistema mató el render):
+  // cada página nueva se abre solo con memoria libre de sobra y de una en una; si la memoria baja durante el render, la
+  // última página se retira y sus piezas pasan a las demás (nunca se tumba el PC). EE_LIBRE_GB fija la lectura (pruebas).
+  const memoriaBaja = SIMULADO && String(p.nombre ?? '').includes('[memoria-baja]'); // prueba: 3 GB libres simulados
+  const libreGB = () => (memoriaBaja ? 3 : process.env.EE_LIBRE_GB ? Number(process.env.EE_LIBRE_GB) : freemem() / 2 ** 30);
+  const MEM_ABRIR = Number(process.env.EE_RENDER_MEM_ABRIR_GB ?? 5), MEM_RETIRAR = Number(process.env.EE_RENDER_MEM_RETIRAR_GB ?? 2.5);
+  const MEM_CRITICA = Number(process.env.EE_RENDER_MEM_CRITICA_GB ?? 1.2);
+  const vivos = new Set();
+  const retirar = (w, motivo) => {
+    vivos.delete(w);
+    const otras = [...vivos].filter((v) => v !== w);
+    if (!otras.length) { vivos.add(w); return false; }
+    const destino = otras.reduce((a, b) => (colas[a].length <= colas[b].length ? a : b));
+    colas[destino].push(...colas[w].splice(0));
+    t.tramosActivos = vivos.size;
+    console.log(`  [render ${w + 1}] me retiro (${motivo}; ${libreGB().toFixed(1)} GB libres): mis piezas pasan a la página ${destino + 1}`);
+    return true;
+  };
+  const recibir = (k, tipo, nombre, buf) => {
+    const pz = tr.piezas[k];
+    if (!pz) throw new Error(`Pieza ${k} desconocida`);
+    if (tipo === 'video') {
+      pz.archivoPendiente = join(tr.dir, `pieza-${String(k).padStart(3, '0')}${/\.webm$/.test(nombre) ? '.webm' : '.mp4'}`);
+      writeFileSync(pz.archivoPendiente, buf);
+    } else if (tipo === 'hoja') {
+      const f = join(tr.dir, `hoja-${k}-${nombre}.jpg`);
+      writeFileSync(f, buf);
+      tr.hojas.set(`${k}:${nombre}`, f);
+    } else if (tipo === 'fotograma') {
+      mkdirSync(join(tr.dir, 'fotogramas'), {recursive: true});
+      const limpio = nombre.replace(/[^\w.\- ]+/g, '_');
+      writeFileSync(join(tr.dir, 'fotogramas', limpio), buf);
+      tr.fotogramas.set(limpio, join(tr.dir, 'fotogramas', limpio));
+    }
+  };
+  const abrir = SIMULADO ? abrirTrabajadorSimulado : abrirTrabajadorNavegador;
+  /** Roba la última pieza sin empezar de la cola que más fotogramas tiene por hacer. */
+  const robar = () => {
+    let mejor = null, max = 0;
+    for (const [i, c] of colas.entries()) {
+      const resto = c.reduce((s, x) => s + x.hasta - x.desde, 0);
+      // Una cola sin página viva (no se abrió por memoria o se retiró) se roba entera; la de una página viva, menos la última.
+      if ((c.length > 1 || (c.length && !vivos.has(i))) && resto > max) { max = resto; mejor = c; }
+    }
+    return mejor?.pop() ?? null;
+  };
+  const limitePagina = (tw) => {
+    if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
+    const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
+    const m = mediana(tw.duraciones);
+    return Math.max(base, m ? 4 * m : 0);
+  };
+  const trabajador = async (w, cola) => {
+    const tw = {w, latido: Date.now(), duraciones: [], ultimo: 0, sesion: null, pieza: null, fallo: null};
+    trabajadores.push(tw);
+    const latido = () => { tw.latido = Date.now(); ctl.latido(); };
+    const cerrarSesion = async () => {
+      const s = tw.sesion;
+      tw.sesion = null;
+      if (s) await Promise.race([s.cerrar().catch(() => undefined), esperarMs(20000)]);
+    };
+    tw.romper = (e) => {
+      // Página colgada o rota: se cierra su navegador; la llamada en curso falla y la pieza se repite.
+      if (tw.fallo) return;
+      tw.fallo = e;
+      void cerrarSesion();
+    };
+    vivos.add(w);
+    let retirada = false;
+    try {
+      for (;;) {
+        ctl.comprobar();
+        if (vivos.size > 1 && libreGB() < MEM_RETIRAR && retirar(w, 'poca memoria')) break;
+        const pz = cola.shift() ?? robar();
+        if (!pz) break;
+        tw.pieza = pz;
+        try {
+          tw.fallo = null;
+          if (!tw.sesion) {
+            latido();
+            tw.sesion = await abrir(t, ctl, w, {recibir, alLatido: latido, alFallo: (e) => tw.romper(e),
+              alProgreso: (k, h) => {
+                latido();
+                if (k !== tw.pieza?.k) return;
+                if (h > tw.hechos) {
+                  const ahora = Date.now();
+                  if (tw.ultimo) tw.duraciones.push((ahora - tw.ultimo) / (h - tw.hechos));
+                  if (tw.duraciones.length > 30) tw.duraciones.shift();
+                  tw.ultimo = ahora;
+                  tw.hechos = h;
+                }
+                progreso.pieza(k, h);
+                avisar();
+              }});
+            if (!t.tarjeta || tw.sesion.gpu) {
+              t.tarjeta = tw.sesion.tarjeta;
+              t.gpu = tw.sesion.gpu;
+            }
+            ctl.comprobar();
+          }
+          tw.hechos = 0;
+          tw.ultimo = 0;
+          const r = await tw.sesion.pieza(pz.k, pz.desde, pz.hasta);
+          if (tw.fallo) throw tw.fallo;
+          pz.resultado = r;
+          pz.archivo = pz.archivoPendiente ?? null;
+          t.codificador = r.codificador;
+          progreso.terminar(pz.k, pz.hasta - pz.desde);
+          avisar();
+        } catch (e) {
+          if (ctl.abortado || t.cancelado || e?.sinPiezas) throw e;
+          if (tw.retirarse) {
+            // Retirada por memoria crítica: la pieza vuelve a la cola sin contar como fallo y la hacen las demás.
+            progreso.fallar(pz.k);
+            cola.unshift(pz);
+            await cerrarSesion();
+            retirada = retirar(w, 'memoria crítica');
+            if (retirada) break;
+            tw.retirarse = false;
+            continue;
+          }
+          const motivo = String((tw.fallo ?? e)?.message ?? e).split('\n')[0];
+          pz.intentos++;
+          progreso.fallar(pz.k);
+          await cerrarSesion();
+          if (pz.intentos > REINTENTOS_PIEZA) throw new Error(`La pieza ${(pz.desde / fps).toFixed(1)}–${(pz.hasta / fps).toFixed(1)} s falló ${pz.intentos} veces: ${motivo}`);
+          console.log(`  [render ${w + 1}] pieza ${pz.k} (${(pz.desde / fps).toFixed(1)}–${(pz.hasta / fps).toFixed(1)} s) falló (${motivo}); la repito (${pz.intentos}/${REINTENTOS_PIEZA})`);
+          t.aviso = t.avisoPiezas = `Pieza ${(pz.desde / fps).toFixed(0)}–${(pz.hasta / fps).toFixed(0)} s repetida tras: ${motivo}`;
+          cola.unshift(pz);
+          await esperarMs(Math.min(PAUSA_REINTENTO_MS, 5000));
+        } finally {
+          tw.pieza = null;
+        }
+      }
+    } finally {
+      vivos.delete(w);
+      await cerrarSesion();
+    }
+  };
+  // Vigilante de cada página: sin latido en su margen, se cierra su navegador y su pieza se repite (las demás siguen).
+  const vigilante = setInterval(() => {
+    // Memoria crítica: se retira la página viva más reciente (la pieza en curso pasa a otra, sin contar como fallo).
+    if (vivos.size > 1 && libreGB() < MEM_CRITICA) {
+      const tw = [...trabajadores].reverse().find((x) => vivos.has(x.w) && x.pieza && !x.retirarse);
+      if (tw) { tw.retirarse = true; tw.romper(new Error('memoria crítica')); }
+    }
+    for (const tw of trabajadores) {
+      if (tw.pieza && Date.now() - tw.latido > limitePagina(tw)) {
+        tw.latido = Date.now();
+        tw.romper(new Error(`la página ${tw.w + 1} no avanzó en ${Math.round(limitePagina(tw) / 1000)} s (colgada)`));
+      }
+    }
+  }, 1000);
+  vigilante.unref?.();
+  t.cancelar = async () => {
+    for (const tw of trabajadores) await tw.sesion?.cancelar();
+  };
+  try {
+    // La primera página se abre sola: con ella se sabe si hay tarjeta gráfica (sin ella, menos páginas a la vez).
+    const promesas = colas.map((c, w) => (w === 0 ? trabajador(0, c) : null));
+    let primeraFin = false;
+    promesas[0].catch(() => undefined).finally(() => (primeraFin = true));
+    if (colas.length > 1) {
+      const t0 = Date.now();
+      while (!t.tarjeta && !primeraFin && Date.now() - t0 < 180000 && !ctl.abortado) await esperarMs(200);
+      ctl.comprobar();
+      if (t.gpu === false && nPedido == null && !process.env.EE_RENDER_TRAMOS) {
+        // Sin tarjeta, SwiftShader ya usa todos los núcleos: una sola página (las colas de las demás pasan a la primera).
+        for (const c of colas.slice(1)) colas[0].push(...c.splice(0));
+      }
+      // De una en una y solo con memoria libre de sobra (abrir 5 navegadores a la vez disparaba la memoria).
+      for (let w = 1; w < colas.length; w++) {
+        if (!colas[w].length) continue;
+        if (libreGB() < MEM_ABRIR) {
+          // Sus piezas quedan sin dueño: las roban las páginas vivas (robar), nunca se pierden.
+          console.log(`  [render ${w + 1}] no abro más páginas: ${libreGB().toFixed(1)} GB libres < ${MEM_ABRIR} GB; sus piezas las hacen las demás`);
+          continue;
+        }
+        promesas[w] = trabajador(w, colas[w]);
+        await esperarMs(SIMULADO ? 50 : 8000);
+      }
+    }
+    const resultados = await Promise.allSettled(promesas.filter(Boolean));
+    const mal = resultados.find((x) => x.status === 'rejected');
+    if (mal) throw mal.reason;
+    // Piezas sin hacer (todas las páginas se retiraron a la vez): una página más las termina, nunca un vídeo a medias.
+    const sueltas = colas.flat();
+    if (sueltas.length) {
+      vivos.clear();
+      const ultima = colas.length;
+      colas.push(sueltas);
+      for (const c of colas.slice(0, -1)) c.splice(0);
+      await trabajador(ultima, colas[ultima]);
+    }
+    if (tr.piezas.some((pz) => !pz.resultado)) throw new Error('Quedaron piezas sin renderizar');
+  } finally {
+    clearInterval(vigilante);
+  }
+  ctl.progreso(total, total, 'Cerrando archivo');
+  // Control de calidad y revisión del vídeo entero, como si lo hubiera hecho una sola página.
+  const calidad = combinarCalidad(tr.piezas.map((pz) => pz.resultado.calidad), fps);
+  const hojas0 = tr.piezas[0].resultado.hojas;
+  if (SIMULADO) {
+    const r = await subirAlPuente('/guardar', {nombre: `${t.nombre}.webm`, ...(destinoFijo(t) ?? {})}, Buffer.from('vídeo simulado'));
+    return {ruta: r.ruta, codec: 'simulado', mb: 0, calidad, codificador: 'simulado'};
+  }
+  const unido = await unirPiezas(await Promise.all(tr.piezas.map(async (pz) => ({desde: pz.desde, hasta: pz.hasta,
+    buffer: readFileSync(pz.archivo)}))), fps);
+  if (unido.fotogramas !== total) throw new Error(`El vídeo unido tiene ${unido.fotogramas} fotogramas en vez de ${total}`);
+  const q = {nombre: `${t.nombre}.${unido.extension}`};
+  if (p.id) Object.assign(q, {trabajo: p.id, titulo: p.nombre ?? '', ...(p.creado ? {creado: p.creado} : {})});
+  if (t.borrador) q.tipo = 'borrador';
+  const fijo = destinoFijo(t);
+  if (fijo) {
+    delete q.trabajo;
+    Object.assign(q, fijo);
+  }
+  const {ruta} = await subirAlPuente('/guardar', q, unido.buffer);
+  try {
+    // Hojas con el número que tendrían con una sola página (las piezas empiezan en múltiplos de una hoja).
+    let archivosHojas = 0;
+    for (const pz of tr.piezas) {
+      for (let j = 0; j < pz.resultado.hojas.imagenes; j++) {
+        const f = tr.hojas.get(`${pz.k}:${j}`);
+        if (!f) continue;
+        const n = pz.desde / pz.resultado.hojas.porHoja + j;
+        await subirAlPuente('/revision', {video: ruta, archivo: `hoja ${String(n + 1).padStart(2, '0')}.jpg`}, readFileSync(f));
+        archivosHojas++;
+      }
+    }
+    const nombres = [...tr.fotogramas.keys()].sort();
+    for (let i = 0; i < nombres.length; i += 8) {
+      await Promise.all(nombres.slice(i, i + 8).map((nm) => subirAlPuente('/revision', {video: ruta, archivo: nm, sub: 'Fotogramas'}, readFileSync(tr.fotogramas.get(nm)))));
+    }
+    const informe = {video: ruta, proyecto: p.nombre, formato: `${p.ancho}×${p.alto}`, duracion: p.duracion,
+      hojas: {porHoja: hojas0.porHoja, columnas: hojas0.columnas, fps: hojas0.fps, total, archivos: archivosHojas, segundosPorHoja: hojas0.porHoja / hojas0.fps},
+      fotogramas: {carpeta: 'Fotogramas', total: nombres.length}, calidad, tarjeta: t.tarjeta,
+      tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length}};
+    await subirAlPuente('/revision', {video: ruta, archivo: 'informe.json'}, Buffer.from(JSON.stringify(informe, null, 1)));
+  } catch (e) {
+    console.warn(`  [render] revisión no guardada: ${e?.message ?? e}`);
+  }
+  return {ruta, codec: unido.codec, mb: +(unido.buffer.length / 1e6).toFixed(1), calidad, tarjeta: t.tarjeta, codificador: t.codificador};
+};
+
+/** Borra las piezas en disco de un trabajo terminado (o que ya no se va a reintentar). */
+const limpiarTramos = (t) => {
+  if (t.tramos?.dir) rmSync(t.tramos.dir, {recursive: true, force: true});
+  if (t.tramos) t.tramos.dir = null;
+};
+
+/**
+ * Motor de cada trabajo. EE_RENDER_TRAMOS=0: como antes (una página, el vídeo de un tirón). Si no, por piezas en
+ * paralelo (con 1 página también: así un fallo solo repite una pieza). Con el render simulado (pruebas), por piezas
+ * solo si se pide EE_RENDER_TRAMOS ≥ 1.
+ */
+const motor = (t, ctl) => {
+  const forzado = process.env.EE_RENDER_TRAMOS;
+  if (forzado === '0') return SIMULADO ? motorSimulado(t, ctl) : motorNavegador(t, ctl);
+  if (SIMULADO) return forzado ? motorTramos(t, ctl, Number(forzado)) : motorSimulado(t, ctl);
+  return motorTramos(t, ctl, forzado ? Number(forzado) : null).catch(async (e) => {
+    if (!e?.sinPiezas || ctl.abortado) throw e;
+    // dist/ antiguo: el vídeo de un tirón en una página, como antes (sin perder el render).
+    console.log('  [render] La página no sabe hacer piezas (dist/ antiguo): renderizo de un tirón en una página.');
+    limpiarTramos(t);
+    delete t.tramos;
+    return motorNavegador(t, ctl);
+  });
+};
 
 const ejecutar = async (t) => {
   enMarcha = t;
@@ -559,7 +957,10 @@ const ejecutar = async (t) => {
       const ahora = Date.now();
       t.ultimoLatido = ahora;
       if (fase === 'Renderizando') {
-        if (!t.inicioFotogramas) t.inicioFotogramas = ahora;
+        if (!t.inicioFotogramas) {
+          t.inicioFotogramas = ahora;
+          t.hechoInicio = Math.max(t.hecho ?? 0, hecho); // el ritmo se mide desde aquí (reintentos que ya traen hecho)
+        }
         else if (hecho > (t.hecho ?? 0) && t.ultimoFotograma) {
           // ¿Este fotograma agotó la espera de teselas? Lo avisa la página (eeTeselasAgotadas) cuando su espera de 30 s se
           // acaba sin teselas. Antes se deducía del tiempo (≥ 30 s más que la mediana) y, sin tarjeta gráfica, un plano
@@ -576,10 +977,14 @@ const ejecutar = async (t) => {
         }
         t.ultimoFotograma = ahora;
       }
-      t.hecho = hecho;
-      t.total = total;
+      // La barra NUNCA retrocede: solo los fotogramas cuentan (no «Cargando mapa» ni «Precargando teselas», que traían
+      // su propio hecho/total) y nunca bajan (un reintento del trabajo entero o de una pieza sigue desde lo mostrado).
+      if (fase === 'Renderizando' || fase === 'Cerrando archivo') {
+        t.total = total;
+        t.hecho = Math.min(total, Math.max(t.hecho ?? 0, hecho));
+      }
       // En la ventana negra: avance cada 10 %.
-      const decena = total ? Math.floor((hecho / total) * 10) : 0;
+      const decena = t.total ? Math.floor((t.hecho / t.total) * 10) : 0;
       if (fase === 'Renderizando' && decena > (t.ultimaDecena ?? 0)) {
         t.ultimaDecena = decena;
         const p = publico(t);
@@ -608,8 +1013,9 @@ const ejecutar = async (t) => {
     t.fin = Date.now();
     // Si salió en un reintento, se dice (la galería y la pastilla lo enseñan) junto al aviso del puente, si lo hay.
     t.aviso = [t.reintentos ? `Hecho en el reintento ${t.reintentos} de ${REINTENTOS} (falló antes por un corte)` : null,
-      await avisoDelPuente()].filter(Boolean).join(' · ') || null;
+      t.avisoPiezas ?? null, await avisoDelPuente()].filter(Boolean).join(' · ') || null;
     guardarRendimiento(t);
+    limpiarTramos(t);
     console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s (estimado: ${t.estimado?.texto ?? '?'}): ${r.ruta}`);
     if (t.aviso) console.log(`  ⚠ ${t.aviso}`);
   } catch (e) {
@@ -620,14 +1026,15 @@ const ejecutar = async (t) => {
     // hasta REINTENTOS veces, tras una pausa creciente. Lo cancelado por el usuario no se reintenta.
     if (!t.cancelado && (t.reintentos ?? 0) < REINTENTOS && t.proyecto) {
       t.reintentos = (t.reintentos ?? 0) + 1;
-      const otro = {...t, fase: 'en cola', hecho: 0, error: null, aviso: `Reintento ${t.reintentos} de ${REINTENTOS} tras: ${t.error}`,
+      // Sin volver a 0: la barra no retrocede, y con piezas (t.tramos) solo se rehacen las que faltan.
+      const otro = {...t, fase: 'en cola', error: null, aviso: `Reintento ${t.reintentos} de ${REINTENTOS} tras: ${t.error}`,
         proyecto: t.proyecto, inicio: undefined, fin: undefined, ultimoFotograma: undefined, inicioFotogramas: undefined,
-        agotadoAhora: false, cancelar: undefined};
+        agotadoAhora: false, cancelar: undefined, hechoInicio: undefined, duraciones: []};
       t.fase = 'reintentando';
       const pausa = PAUSA_REINTENTO_MS * t.reintentos;
       console.log(`  Reintento ${t.reintentos}/${REINTENTOS} en ${Math.round(pausa / 1000)} s`);
       setTimeout(() => { reemplazar(t, otro); cola.unshift(otro); siguiente(); }, pausa);
-    }
+    } else limpiarTramos(t);
   } finally {
     // Pase lo que pase, la cola se libera y sigue con el siguiente.
     clearInterval(vigilante);

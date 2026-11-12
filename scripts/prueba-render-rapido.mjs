@@ -39,7 +39,10 @@ const fallos = [];
   const src = readFileSync(join(RAIZ, 'src/exportar.ts'), 'utf8');
   const bucle = src.slice(src.indexOf('for (let i = desdeF; i < hastaF; i++)'), src.indexOf('await hojas.cerrar()'));
   const paralelo = /codificando = fuente\.add\(/.test(bucle) && !/await fuente\.add\(/.test(bucle) && /if \(codificando\) await codificando;\s*await hojas\.cerrar/.test(src);
-  const lecturas = (bucle.match(/(medCtx|mctx)\.drawImage\(r\.lienzo/g) ?? []).length;
+  // El control de calidad vive en controlCalidad (lo comparten el vídeo de un tirón y las piezas del render en paralelo):
+  // el bucle lo llama una vez por fotograma y él lee el lienzo una sola vez.
+  const control = src.slice(src.indexOf('const controlCalidad = '), src.indexOf('const grabarFotogramas = '));
+  const lecturas = (bucle.match(/cc\.medir\(r\.lienzo/g) ?? []).length === 1 ? (control.match(/(medCtx|mctx)\.drawImage\(lienzo/g) ?? []).length : 0;
   console.log(`${paralelo ? 'bien' : 'MAL '} codificación en paralelo con el dibujo del siguiente fotograma`);
   console.log(`${lecturas === 1 ? 'bien' : 'MAL '} control de calidad: ${lecturas} lectura(s) del lienzo por fotograma (debe ser 1)`);
   if (!paralelo) fallos.push('src/exportar.ts: el bucle vuelve a esperar a fuente.add en cada fotograma (codificación en serie)');
