@@ -334,33 +334,6 @@ const ondasAgua = () => {
 };
 
 /**
- * Oleaje del mar abierto de los estilos gráficos (src/estilos.ts, mar-oleaje): trazos cortos y DENSOS de cresta clara y
- * seno oscuro, con dirección dominante (el mar de fondo), sin costuras. El rizado de la ciudad (ondasAgua) era tan disperso
- * que a 0,35 el mar seguía liso al 72 % (barrido global 11-11, Pacífico atlas z10–17).
- */
-const oleajeMar = () => {
-  const n = 128;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = n;
-  const g = cv.getContext('2d', {willReadFrequently: true})!;
-  const r = azar(9173);
-  g.lineCap = 'round';
-  for (let i = 0; i < 420; i++) {
-    const x = r() * n, y = r() * n, l = 5 + r() * 14, a = -0.25 + r() * 0.5;
-    const claro = r() < 0.55;
-    g.strokeStyle = claro ? `rgba(255,255,255,${0.2 + r() * 0.3})` : `rgba(10,40,60,${0.14 + r() * 0.18})`;
-    g.lineWidth = 0.7 + r() * 1.2;
-    for (const [dx, dy] of [[0, 0], [-n, 0], [n, 0], [0, -n], [0, n], [-n, -n], [n, n], [-n, n], [n, -n]]) {
-      g.beginPath();
-      g.moveTo(x + dx, y + dy);
-      g.quadraticCurveTo(x + dx + (l / 2) * Math.cos(a), y + dy - 1.5 + (l / 2) * Math.sin(a), x + dx + l * Math.cos(a), y + dy + l * Math.sin(a));
-      g.stroke();
-    }
-  }
-  return g.getImageData(0, 0, n, n);
-};
-
-/**
  * Tejados para el relevo de la foto (src/ciudad2d.ts, plano-foto-edificios): mosaico de parcelas de tonos de cubierta
  * reales (pizarra, zinc, teja, hormigón, grava, chapa) con grano fino. Como patrón en coordenadas del mundo, cada edificio
  * toma una parte distinta: los tejados ya no salen todos del mismo color (las teselas apenas traen datos para un hash).
@@ -422,7 +395,6 @@ export const prepararCiudad3d = (map: MapLibre) => {
       for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, texturaFija(v, () => fachadaNoche(v)), {pixelRatio: 2});
       if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', texturaFija('ee-agua-ondas', ondasAgua), {pixelRatio: 2});
       if (!map.hasImage('ee-tejados')) map.addImage('ee-tejados', texturaFija('ee-tejados', tejadosMosaico), {pixelRatio: 1});
-      if (!map.hasImage('ee-mar-oleaje')) map.addImage('ee-mar-oleaje', texturaFija('ee-mar-oleaje', oleajeMar), {pixelRatio: 2});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
     }
