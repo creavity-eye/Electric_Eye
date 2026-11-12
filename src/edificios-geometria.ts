@@ -34,6 +34,8 @@ export type EntradaTesela = {
   aspecto: AspectoEdificios;
   /** Zonas ocultas (monumentos 3D) en metros locales de la tesela. */
   ocultas: {x: number; y: number; r: number}[];
+  /** Europa del Este: cubiertas de chapa pintada (verde, gris, algo de rojo óxido) en vez de teja (Kiev, Minsk, Moscú). */
+  chapaEste?: boolean;
 };
 
 /**
@@ -164,7 +166,8 @@ const REGIONES: Record<AspectoEdificios, Region> = {
   },
   arido: {
     muros: ['#E7D3AE', '#DCC49B', '#EFE2C8', '#D6BB8E', '#F2EADB', '#CDB088'],
-    torres: ['#D9D4C8', '#C6C4BC', '#9FB2B6'],
+    // Torres del Golfo (Downtown Dubái, Doha, Riad): vidrio reflectante azul verdoso y plata, no beis (fotos aéreas del Burj Park).
+    torres: ['#7E97A3', '#9DAAAE', '#5F7D89', '#B5BCBE', '#86A0A0'],
     tejados: ['#CDBB98', '#D9C9A8'],
     azoteas: ['#DCCDB0', '#CFBF9F', '#E5D9C2'],
     fachada: CLASE.estuco, fachadaTorre: CLASE.cortina,
@@ -664,7 +667,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     if (torre && R.fachadaTorre === CLASE.cortina) {
       const t = s(15);
       if (ent.aspecto === 'norteamerica') clase = t < 0.55 ? CLASE.cortina : t < 0.85 ? CLASE.piedra : CLASE.hormigon;
-      else clase = t < 0.72 ? CLASE.cortina : CLASE.hormigon;
+      else clase = t < (ent.aspecto === 'arido' ? 0.86 : 0.72) ? CLASE.cortina : CLASE.hormigon;
     }
     if (!torre && ent.aspecto === 'norteamerica' && H > 36 && s(1) < 0.45) clase = CLASE.piedra; // edificios de caliza de preguerra
     if (!torre && ent.aspecto === 'europa' && s(1) < 0.35) clase = CLASE.estuco;
@@ -701,7 +704,9 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     if (nVert > 120) tipo = 'plana';
     // Región de tejados: si ni los faldones ni la caja orientada salen, la azotea lleva el color y el dibujo de la teja.
     const tejaPlana = ent.detalle && !torre && !naves && (R.cubierta === 'teja' || R.cubierta === 'mixta') && quiere !== 'plana';
-    let colTejado = escalar(colorDe(R.tejados, s(10)), 0.84 + s(11) * 0.26);
+    // Chapa de Kiev o Minsk (ortofotos y fotos aéreas del centro: verde cobre apagado, gris zinc y algún rojo óxido).
+    const tejadosEste = ['#5D7766', '#6C8574', '#7A8285', '#686F72', '#879093', '#55705F', '#8A5A48'];
+    let colTejado = escalar(colorDe(ent.chapaEste ? tejadosEste : R.tejados, s(10)), 0.84 + s(11) * 0.26);
     // Tejas viejas: algunas cubiertas más pardas y apagadas (líquenes, tejas recuperadas).
     if ((R.cubierta === 'teja' || R.cubierta === 'mixta') && s(16) < 0.22) colTejado = mezclar(colTejado, [118, 96, 80], 0.35);
     const colAzotea = escalar(colorDe(R.azoteas, s(10)), 0.92 + s(11) * 0.14);
@@ -912,9 +917,9 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
     }
     if (caja) {
       m.color = colTejado;
-      emitirTejadoCaja(m, ed.anillos, caja, alero, tipo === 'pizarra' ? CLASE.pizarra : CLASE.teja, colTejado, escalar(muro, 0.97));
+      emitirTejadoCaja(m, ed.anillos, caja, alero, tipo === 'pizarra' || ent.chapaEste ? CLASE.pizarra : CLASE.teja, colTejado, escalar(muro, 0.97));
     } else if (des && tipo !== 'plana') {
-      const claseFaldon = tipo === 'mansarda' ? CLASE.mansarda : tipo === 'pizarra' ? CLASE.pizarra : CLASE.teja;
+      const claseFaldon = tipo === 'mansarda' ? CLASE.mansarda : tipo === 'pizarra' || ent.chapaEste ? CLASE.pizarra : CLASE.teja;
       m.color = colTejado;
       // Faldones: entre cada arista y su desplazada; las de peso 0 quedan verticales (hastial o medianera).
       let uR = (s(13) * 50) | 0;
@@ -1009,7 +1014,7 @@ export const construirTesela = (ent: EntradaTesela): SalidaTesela => {
       }
       const tapa = p ? p.map(({q}) => q.flatMap(([a, b]) => (a === b ? [a] : [a, b]))) : ed.anillos;
       const tri = triangular(tapa);
-      m.clase = tejaPlana ? CLASE.teja : CLASE.azotea;
+      m.clase = tejaPlana ? (ent.chapaEste ? CLASE.pizarra : CLASE.teja) : CLASE.azotea;
       m.color = tejaPlana ? colTejado : colAzotea;
       const plano = tapa.flat();
       const i0 = m.nv;

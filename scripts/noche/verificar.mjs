@@ -249,6 +249,8 @@ const pasos = [
   // Earth, plano de OSM (con internet) y el nombre de la ciudad, en Bogotá (atlas, con la misión) y Medellín (fuera del
   // catálogo, 9:16, EN). Render real (render.html).
   ['Ciudades a escala urbana: mancha, plano y nombre', 'node', ['scripts/prueba-ciudades-siempre.mjs', String(PUERTO_BASE + 16100)]],
+  // Ciudades 3D brutales (11-11): Bogotá, Nueva York, Dubái y Kiev con fachadas texturadas, sombras de día y ventanas de noche.
+  ['Ciudades 3D: textura, sombras y noche', 'node', ['scripts/prueba-brutal-ciudades.mjs', String(PUERTO_BASE + 16450)]],
   // Catálogo grande (~2000 ciudades): pestaña Ciudades, buscador, desplegable del editor y una ciudad nueva en 3D, con
   // límites de tiempo (scripts/prueba-rendimiento-ciudades.mjs). Solo si cambian ciudades, la galería o el editor.
   ['Rendimiento con el catálogo de ciudades', 'node', ['scripts/prueba-rendimiento-ciudades.mjs', String(PUERTO_BASE + 16300)],
