@@ -80,6 +80,7 @@ const FRAG = /* glsl */ `
   #define SIGMA2_OLEAJE ${SIGMA2_OLEAJE.toFixed(4)}
   const vec2 KM_UV = vec2(${(1 / 40075).toExponential(4)}, ${(1 / 20004).toExponential(4)});
   #define ALTO_NUBE_KM ${ALTO_NUBE_KM.toFixed(1)}
+  #define MAR_ABIERTO vec3(0.018, 0.034, 0.050)
   #include <common>
   ${GLSL_ATMOSFERA}
   ${GLSL_LIMBO_DIURNO}
@@ -119,6 +120,10 @@ const FRAG = /* glsl */ `
     float wDet2 = pesoDetalle2(enDetalle2(vUv));
     if (wDet2 > 0.0) base = mix(base, texture2D(detMapa2, enDetalle2(vUv)).rgb, wDet2);
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
+    // Mar abierto: Blue Marble NG lo da casi negro y azul saturado (sRGB ~ 2, 5, 20); la reflectancia medida del océano
+    // abierto es ~0,6 % en rojo, 1,2 % en verde y 2 % en azul (luz que sale del agua), que junto al cielo reflejado da el
+    // azul profundo pero legible de las fotos de la ISS (12-11: B/R del mar 4,3 → objetivo ≤ 3).
+    base = mix(base, base * 0.7 + MAR_ABIERTO, ax.g);
     vec3 nm = hayTex > 0.5 ? texture2D(relieve, vUv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
     vec3 nr = normalize(m * normalize(este * nm.x + norte * nm.y + arriba * nm.z));
     vec3 P = n * (ATMOSPHERE.bottom_radius + 0.02);
@@ -167,7 +172,10 @@ const FRAG = /* glsl */ `
     vec3 nNube = normalize(m * normalize(arriba - (este * gx + norte * gy) * ALTO_NUBE_KM));
     float relN = clamp(0.30 + 0.70 * max(dot(nNube, sol), 0.0) / max(mu0, 0.12), 0.25, 1.35);
     // Opacidad: la nube fina deja ver el mar (borde suave); la espesa tapa y es más blanca (albedo 0,55 → 0,9).
-    float alfaN = smoothstep(0.02, 0.7, nubes);
+    // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
+    // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
+    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 : 0.0;
+    float alfaN = smoothstep(0.02, 0.75, nubesSuaves);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
     // Noche: luces de ciudad (Black Marble), cálidas, bajo las nubes; se apagan con el crepúsculo.

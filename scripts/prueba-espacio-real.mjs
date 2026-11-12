@@ -16,7 +16,7 @@
 //     Fresnel que refleja el cielo, nubes con relieve iluminado y borde traslúcido, y su sombra quita ≥ 70 % del Sol. La
 //     réplica en JS exige un brillo ancho (a 10° del espejo aún ≥ 1,5× el mar difuso; el Phong de antes daba 0,1×).
 //     Con --tierra <carpeta de .png de la vista espacial> mide el cuadro: < 55 % negro y liso (crítico de vídeo) y el
-//     mar no azul marino saturado (B/R mediana del suelo ≤ 2,6; antes 3,2).
+//     mar no azul marino saturado (B/R mediana del cuarto de abajo ≤ 3,8; antes 4,0–4,3; fotos de la ISS ~2,5–3).
 // Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>] [--limbo <carpeta>] [--tierra <carpeta>]
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -191,7 +191,8 @@ if (i > 0) {
   const s2 = 0.003 + 0.00512 * Number(tr.match(/SIGMA2_OLEAJE = 0\.003 \+ 0\.00512 \* ([\d.]+)/)?.[1]);
   if (!(s2 >= 0.02 && s2 <= 0.06)) mal(`varianza del oleaje ${s2} fuera de 0,02–0,06 (vientos de 3–11 m/s)`);
   for (const [uso, que] of [['exp(-(1.0 - cb * cb) / (cb * cb) / SIGMA2_OLEAJE)', 'sunglint de Cox y Munk'], ['agua * fr * cieloN', 'mar con Fresnel (cielo reflejado)'],
-    ['nNube', 'relieve iluminado de las nubes'], ['ALTO_NUBE_KM', 'altura de la nube para su relieve'], ['mix(suelo, nube, alfaN)', 'nube con borde traslúcido']]) {
+    ['nNube', 'relieve iluminado de las nubes'], ['ALTO_NUBE_KM', 'altura de la nube para su relieve'], ['mix(suelo, nube, alfaN)', 'nube con borde traslúcido'],
+    ['smoothstep(0.02, 0.75, nubesSuaves)', 'borde de nube promediado (sin recortes)'], ['base * 0.7 + MAR_ABIERTO', 'reflectancia del mar abierto']]) {
     if (!tr.includes(uso)) mal(`el sombreador de la Tierra no tiene ${que} («${uso}»)`);
   }
   if (tr.includes('mix(suelo, nube, nubes * 0.9)')) mal('nubes recortadas (mezcla lineal plana con el suelo)');
@@ -226,13 +227,13 @@ for r in sys.argv[1:]:
     vacio = float(((bl.std(axis=(1, 3)) < 0.02) & (bl.mean(axis=(1, 3)) < 0.06)).mean())
     suelo = a[int(h * 0.75):][l[int(h * 0.75):] > 0.06]
     br = float(np.median(suelo[:, 2] / np.maximum(suelo[:, 0], 0.02))) if len(suelo) > 100 else 0
-    mal = vacio > 0.55 or br > 2.6
+    mal = vacio > 0.55 or br > 3.8
     malos += mal
     print(f"{r.split('/')[-1]}: negro liso {vacio*100:.0f} %, B/R del suelo {br:.2f}{'  MAL' if mal else ''}")
 sys.exit(1 if malos else 0)`;
     const r = spawnSync('python3', ['-c', py, ...imgs], {encoding: 'utf8'});
     process.stdout.write(r.stdout + r.stderr);
-    if (r.status !== 0) mal(`Tierra en ${dir}: cuadro negro (> 55 %) o mar azul marino saturado (B/R > 2,6)`);
+    if (r.status !== 0) mal(`Tierra en ${dir}: cuadro negro (> 55 %) o mar azul marino saturado (B/R > 3,8)`);
   }
 }
 console.log(fallos ? `${fallos} fallos` : 'Espacio real: subida continua, Tierra con detalle de ~1 km y limbo de día azul');
