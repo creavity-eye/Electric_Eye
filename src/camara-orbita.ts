@@ -36,10 +36,12 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, LADO * 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 4};
   // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
   // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
-  // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro.
+  // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro. En 9:16 mira más arriba
+  // (56 m sobre la nave): la ISS y su marcador quedaban a un 36 % del alto, detrás del título «STEP 6» (12-11, t ≈ 48 s);
+  // ahora bajan por debajo del 45 %, fuera de las zonas de texto (HUD, marca de concepto y título de paso).
   const delante = Math.min(Math.max(d, 0) * 0.5, 150);
   const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + 64, 18, LADO * 30)),
-    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 12 : 10, 0)), baja: 0};
+    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 56 : 10, 0)), baja: 0};
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
   // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
   // caja de la pareja (con el ancho del objetivo: la armadura de la ISS mide 109 m hacia la cámara) y la vista se inclina

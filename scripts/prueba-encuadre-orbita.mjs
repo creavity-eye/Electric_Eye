@@ -5,11 +5,17 @@
 //  1) la nave en cuadro (centro dentro y ≥ 70 % de su caja) y de un tamaño legible (≥ 4 % del ancho);
 //  2) el objetivo (o su marcador) dentro del cuadro desde el faseo;
 //  3) sin saltos: la dirección de la vista gira < 2,5° y la distancia a la nave cambia < 12 % entre muestras;
-//  4) acoplados (u ≥ 0,86) las dos naves enteras en cuadro y por debajo del bloque de rótulos (16:9: 25 % de arriba).
+//  4) acoplados (u ≥ 0,86) las dos naves enteras en cuadro y por debajo del bloque de rótulos (16:9: 25 % de arriba);
+//  5) la etiqueta del objetivo («ISS · 50 km») no pisa el título de paso ni el bloque de datos (12-11: «STEP 5/6» tapaba
+//     la etiqueta hacia t = 48 s en 16:9 y 9:16 EN): se simula el fotograma con las zonas seguras reales (src/reel.ts),
+//     HUD primero, título después y la etiqueta al final (sitioEtiquetaMarcador), y se exige que la regla antigua
+//     («encima, o debajo si pisa los datos») SÍ pisaba el título en algún punto: la prueba cubre el caso del vídeo.
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
 import {camaraOrbita, camaraThree} from '../src/camara-orbita.ts';
 import {distanciaAcople, faseAcople, STARSHIP_M} from '../src/orbita-acople.ts';
+import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
+import {readFileSync} from 'node:fs';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -17,11 +23,13 @@ const detalle = process.argv.includes('--detalle');
 const L = STARSHIP_M.largo;
 // ISS (src/acople-iss.ts): 53 m detrás del puerto IDA-2 y la armadura de 109 m a lo ancho (eje Z de la vista).
 const ISS = {largo: 53, alto: 30, ancho: 109};
+let antiguaPisaTotal = 0;
 const esquinas = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
 
 for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
   let previa = null;
   const peor = {nave: 1, tam: 1, giro: 0, salto: 0, techo: 1};
+  const etq = {muestras: 0, antiguaPisa: 0, sinSitio: 0, pisa: 0};
   for (let i = 0; i <= 500; i++) {
     const u = i / 500;
     const {fase} = faseAcople(u);
@@ -46,11 +54,44 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
       if (!dentro(o, 0.95)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo fuera de cuadro (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`);
       // Y por debajo del bloque de rótulos de la fase (arriba a la izquierda: 16:9 hasta el 30 % del alto y el 55 % del
-      // ancho; 9:16 hasta el 33 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s).
+      // ancho; 9:16 hasta el 45 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s) y,
+      // en 9:16, la ISS y su marcador detrás de «STEP 6» a un 36 % del alto (t ≈ 48 s; el título llega al ~42 %).
       if (fase !== 'acoplado') {
         const yArriba = (1 - o.y) / 2;
         const xIzq = (o.x + 1) / 2;
-        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.33) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
+        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.45) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
+      }
+    }
+    // 5) Etiqueta del objetivo frente al título de paso (cuadro real: 1920×1080 o 1080×1920).
+    if (fase !== 'insercion' && d > 260) {
+      const W = aspecto > 1 ? 1920 : 1080, H = aspecto > 1 ? 1080 : 1920, s = Math.min(W, H) / 1080, k = W / 1080;
+      const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
+      const x = ((o.x + 1) / 2) * W, y = ((1 - o.y) / 2) * H;
+      zonasFotograma.length = 0;
+      // HUD (src/vista-espacial.ts, pintarHud): bloque de fase con 3 líneas de datos (la del corredor de la ISS, larga).
+      const vertical = H > W, mx = (vertical ? 56 : 72) * s, top = vertical ? H * (330 / 1920) : 64 * s;
+      const hud = [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
+      reservarZona('hud-espacio', hud, 2);
+      // Título de paso (src/overlay.ts, pintarTituloPaso): «STEP 5/6» / «APPROACH», centrado arriba; se aparta del HUD.
+      const reel = esReel(W, H);
+      const tamC = reel ? 96 * k : 0.075 * H, tamS = reel ? 48 * k : 0.04 * H, y0 = reel ? REJILLA.cabecera.y0 * k : 0.075 * H;
+      const ancho = Math.max(4 * tamC, 5 * tamS), alto = tamC * 1.02 + tamS * 1.4;
+      const titulo = colocarEnZonaSegura('titulo-paso', [W / 2 - ancho / 2, y0, W / 2 + ancho / 2, y0 + alto], W, H);
+      // Etiqueta: 22 px de 1080, «ISS · 50.0 km».
+      const r = 22 * s, tw = 0.56 * 22 * s * 'ISS · 50.0 km'.length, ah = 26 * s;
+      const finDatos = top + (138 + 2 * 38 + 16) * s;
+      const ye = y - r - 12 * s - 22 * s < finDatos ? y + r + 30 * s : y - r - 12 * s;
+      const xa = Math.min(Math.max(x - tw / 2, mx), W - mx - tw);
+      const antigua = [xa, ye - 20 * s, xa + tw, ye + 6 * s];
+      etq.muestras++;
+      if (titulo && solapan(antigua, titulo)) etq.antiguaPisa++;
+      const sitio = sitioEtiquetaMarcador('hud-objetivo', x, y, r, tw, ah, W, H);
+      // 9:16: ni el marcador (r = 22 px) ni el objeto bajo el título de paso.
+      if (vertical && titulo && solapan([x - r, y - r, x + r, y + r], titulo)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el marcador del objetivo bajo el título de paso`);
+      if (!sitio) { etq.sinSitio++; if (detalle && etq.sinSitio < 4) console.log("sin sitio", nombre, u.toFixed(3), fase, x.toFixed(0), y.toFixed(0), JSON.stringify(zonasFotograma.map((z) => [z.capa, z.caja.map(Math.round)]))); }
+      else if ((titulo && solapan(sitio, titulo)) || solapan(sitio, hud)) {
+        etq.pisa++;
+        mal(`${nombre} u=${u.toFixed(3)} (${fase}): la etiqueta del objetivo pisa el título o los datos`);
       }
     }
     // 3) Continuidad.
@@ -76,8 +117,17 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       if (aspecto > 1 && techo < 0.25) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja sube al ${(techo * 100).toFixed(0)} % de arriba (bajo los rótulos, ≥ 25 %)`);
     }
   }
-  if (detalle) console.log(nombre, JSON.stringify(peor));
+  if (detalle) console.log(nombre, JSON.stringify(peor), JSON.stringify(etq));
+  antiguaPisaTotal += etq.antiguaPisa;
+  if (etq.sinSitio > etq.muestras * 0.1) mal(`${nombre}: la etiqueta del objetivo se queda sin sitio en ${etq.sinSitio} de ${etq.muestras} muestras`);
+  console.log(`${nombre}: etiqueta del objetivo en ${etq.muestras} muestras; la regla antigua pisaba el título en ${etq.antiguaPisa}, ahora en ${etq.pisa} (sin sitio: ${etq.sinSitio})`);
 }
+if (!antiguaPisaTotal) mal('la simulación ya no reproduce el caso del vídeo (la regla antigua nunca pisaba el título)');
+// Enganches: la etiqueta se coloca con sitioEtiquetaMarcador y DESPUÉS de los títulos (overlay.ts la pinta tras la base).
+const ve = readFileSync(new URL('../src/vista-espacial.ts', import.meta.url), 'utf8');
+const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
+if (!/sitioEtiquetaMarcador\('hud-objetivo'/.test(ve)) mal('la vista espacial no coloca la etiqueta del objetivo en zona segura');
+if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pintorEtiqueta\?\.\(ctx\)/.test(ov)) mal('overlay.ts no pinta la etiqueta del objetivo después de los títulos');
 if (fallos) {
   console.error(`prueba-encuadre-orbita: ${fallos} fallo(s)`);
   process.exit(1);

@@ -101,10 +101,12 @@ for (const f of ['16x9', '9x16']) {
     // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
     paso('cg-paso-4', 34.2, 37.8, 'Órbita', 'Orbit'),
     // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
-    // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9; en 9:16, otro título de paso.
-    ...(vertical ? [paso('cg-paso-orbital', 41, 44.6, 'Encuentro', 'Rendezvous')]
-      // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.
-      : [{...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500}]),
+    // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9.
+    // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.
+    ...(vertical ? [] : [{...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500}]),
+    // El paso «Encuentro» va en LOS DOS formatos y tras la cifra: solo en 9:16 corría la cuenta (en t = 48 s el 9:16 decía
+    // «STEP 6» y el 16:9 «STEP 5», 12-11). Prueba: scripts/prueba-cine-graficos.mjs (4b).
+    paso('cg-paso-orbital', 42.6, 46.2, 'Encuentro', 'Rendezvous'),
     paso('cg-paso-5', 47, 50.8, 'Aproximación', 'Approach'),
     paso('cg-paso-6', 55, 58.8, 'Acoplamiento', 'Docking'),
     {id: 'cg-cierre', tipo: 'titulo', nombre: 'Cierre', ...tr('Carga entregada', 'Cargo delivered'), subtitulo: '', posicion: 'arriba',

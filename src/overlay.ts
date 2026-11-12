@@ -990,10 +990,12 @@ const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 // Vista espacial de la llegada a órbita (src/vista-espacial.ts, con Three.js y modelos): se carga solo cuando un proyecto
 // la usa, para no frenar el arranque del editor ni de Objetos.
 let pintorOrbita: typeof pintarOrbitaAcople | null = null;
+let pintorEtiqueta: ((ctx: CanvasRenderingContext2D) => void) | null = null;
 let cargaOrbita: Promise<typeof import('./vista-espacial')> | null = null;
 export const conOrbita = (p: Proyecto) => p.elementos.some((e) => e.tipo === 'ataque' && Boolean((e as {orbita?: unknown}).orbita));
 export const cargarOrbitaAcople = () => (cargaOrbita ??= import('./vista-espacial').then((m) => {
   pintorOrbita = m.pintarOrbitaAcople;
+  pintorEtiqueta = m.pintarEtiquetaObjetivo;
   return m;
 }));
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
@@ -1007,6 +1009,8 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
     else void cargarOrbitaAcople();
   }
   pintarOverlayBase(ctx, w, h, p, t, opts);
+  // La etiqueta del objetivo de la vista espacial, después de los títulos: se aparta de ellos (src/reel.ts, zonas seguras).
+  if (conOrbita(p)) pintorEtiqueta?.(ctx);
   pintarSubtitulos(ctx, w, h, p, t);
 };
 
