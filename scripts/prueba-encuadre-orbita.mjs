@@ -45,6 +45,13 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     if (fase !== 'insercion') {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
       if (!dentro(o, 0.95)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo fuera de cuadro (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`);
+      // Y por debajo del bloque de rótulos de la fase (arriba a la izquierda: 16:9 hasta el 30 % del alto y el 55 % del
+      // ancho; 9:16 hasta el 33 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s).
+      if (fase !== 'acoplado') {
+        const yArriba = (1 - o.y) / 2;
+        const xIzq = (o.x + 1) / 2;
+        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.33) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
+      }
     }
     // 3) Continuidad.
     const dir = c.mira.clone().sub(c.pos).normalize();
@@ -64,6 +71,8 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       if (!todo.every((q) => dentro(q, 1.02))) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja no cabe entera`);
       const techo = (1 - Math.max(...todo.map((q) => q.y))) / 2; // fracción desde arriba del punto más alto
       peor.techo = Math.min(peor.techo, techo);
+      // 9:16: bajo el bloque de fase y el título del paso (hasta ~45 % del alto; t = 62 s el título pisaba las alas).
+      if (aspecto < 1 && techo < 0.45) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja sube al ${(techo * 100).toFixed(0)} % de arriba (9:16, ≥ 45 %)`);
       if (aspecto > 1 && techo < 0.25) mal(`${nombre} u=${u.toFixed(3)}: acoplados, la pareja sube al ${(techo * 100).toFixed(0)} % de arriba (bajo los rótulos, ≥ 25 %)`);
     }
   }

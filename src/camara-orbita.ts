@@ -39,7 +39,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro.
   const delante = Math.min(Math.max(d, 0) * 0.5, 150);
   const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + 64, 18, LADO * 30)),
-    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 6 : 4, 0)), baja: 7};
+    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 12 : 10, 0)), baja: 0};
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
   // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
   // caja de la pareja (con el ancho del objetivo: la armadura de la ISS mide 109 m hacia la cámara) y la vista se inclina
@@ -51,7 +51,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const pivoteLat = new THREE.Vector3(medio, 0, 0);
   const dirLat = new THREE.Vector3(0.18, 0.42, LADO).normalize();
   // Centro vertical deseado de la pareja en NDC (16:9: algo por debajo del centro; 9:16: en el centro, entre rótulos).
-  const yMeta = vertical ? -0.05 : -0.22;
+  const yMeta = vertical ? -0.2 : -0.22;
   const sonda = new THREE.PerspectiveCamera(vfov, aspecto, 0.5, 200000);
   let dist = Math.max((x1 - x0) / 2, 60) * 2;
   let alza = 0;

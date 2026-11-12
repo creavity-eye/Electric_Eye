@@ -168,6 +168,25 @@ export const FUENTE_ACOPLE = {
   en: 'Typical profile: SpaceX (Starship test flights), NASA (ISS rendezvous and docking; HLS) and IDSS',
 };
 
+/**
+ * Textos de la misión orbital que el chat y la plantilla «carga-estacion» escriben en español (la carga, «Carga desde
+ * Necoclí», y la línea de fuente con FUENTE_ACOPLE y «sitio hipotético»), en el idioma del vídeo. En el reel en inglés
+ * salían «Carga desde Necoclí» y «PERFIL TÍPICO: SPACEX (VUELOS DE PRUEBA…) · SITIO HIPOTÉTICO» (12-11).
+ */
+export const textoOrbitaEnIdioma = (texto: string, en: boolean) => {
+  if (!texto) return texto;
+  if (en) {
+    return texto.split(FUENTE_ACOPLE.es).join(FUENTE_ACOPLE.en)
+      .replace(/sitio hipotético ajustado/gi, 'hypothetical site, adjusted')
+      .replace(/sitio hipotético/gi, 'hypothetical site')
+      .replace(/^Carga (?:desde|de) (.+)$/i, 'Cargo from $1');
+  }
+  return texto.split(FUENTE_ACOPLE.en).join(FUENTE_ACOPLE.es)
+    .replace(/hypothetical site, adjusted/gi, 'sitio hipotético ajustado')
+    .replace(/hypothetical site/gi, 'sitio hipotético')
+    .replace(/^Cargo from (.+)$/i, 'Carga desde $1');
+};
+
 /** Rótulos de datos de la vista espacial (src/vista-espacial.ts), en los dos idiomas. */
 export const ROTULOS = {
   altitud: {es: 'Altitud', en: 'Altitude'},

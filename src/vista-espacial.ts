@@ -11,7 +11,7 @@ import {anotarTexto, type Caja, reservarZona} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
-  objetivoAcople, type OpcionesOrbita, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
+  objetivoAcople, type OpcionesOrbita, textoOrbitaEnIdioma, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
 } from './orbita-acople';
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
 import {starship} from './modelos-nuevos';
@@ -711,7 +711,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // vez que el título «PASO 5»: dos cuentas distintas en el mismo cuadro, 12-11).
   const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
   if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, conPasos, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
-    carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
+    carga: e.orbita.carga ? textoOrbitaEnIdioma(e.orbita.carga, en) : undefined, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
     objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
   ctx.restore();

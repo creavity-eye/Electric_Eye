@@ -22,7 +22,8 @@ import {anotarTexto, avanzarLeyenda, colocarEnZonaSegura, zonasFotograma, type C
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
-import {cabezaPaso, colocarGuia, dobleUnidad, esTituloPaso, formatoNumero, TITULO_PASO, type Caja, type Guia} from './cine-graficos';
+import {cabezaPaso, colocarGuia, decimalesCifra, dobleUnidad, esTituloPaso, formatoNumero, TITULO_PASO, type Caja, type Guia} from './cine-graficos';
+import {textoOrbitaEnIdioma} from './orbita-acople';
 import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
 
 // Capa 2D encima del mapa: títulos, fuente, grano de película y viñeta.
@@ -880,6 +881,8 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.
   const fuenteOriginal = p.fuente ?? '';
   if (p.fuente) p = {...p, fuente: idiomaVideo === 'en' ? fuenteEnIngles(fuenteDeCapasEn(p.fuente, p.elementos)) : fuenteEnEspanol(p.fuente)};
+  // Misión orbital (src/orbita-acople.ts): la fuente del perfil típico y «sitio hipotético» en el idioma del vídeo.
+  if (p.fuente && conOrbita(p)) p = {...p, fuente: textoOrbitaEnIdioma(p.fuente, idiomaVideo === 'en')};
   const pal = paletaDe(p.estilo, p.preset);
   altoLienzo = h;
   const u = Math.min(w, h) / 1080; // unidad relativa: escala con el lado corto (vale para 16:9 y 9:16)
@@ -2476,7 +2479,7 @@ export const globoArriba = (p: Proyecto, w: number, h: number): [number, number,
 const textoCifra = (e: ElemCifra, v: number) => {
   const d = e.unidad ? dobleUnidad(v, e.unidad, idiomaVideo, e.decimales, e.valorOtro != null ? e.valorOtro * v / (e.valor || 1) : undefined) : null;
   if (d) {
-    const dec = d.principal.unidad === e.unidad ? e.decimales : Number.isInteger(d.principal.valor) ? 0 : 1;
+    const dec = decimalesCifra(e.valor, e.unidad!, idiomaVideo, e.decimales, e.valorOtro);
     return `${e.prefijo && !/\d/.test(e.prefijo) ? e.prefijo : ''}${formatoNumero(d.principal.valor, idiomaVideo, dec)} ${d.principal.unidad}`;
   }
   const fmt = new Intl.NumberFormat(LOCALE(), {minimumFractionDigits: e.decimales, maximumFractionDigits: e.decimales});
