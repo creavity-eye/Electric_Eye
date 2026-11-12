@@ -794,16 +794,21 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 8 * s;
   const titulo = `${q.conPasos ? '' : `${q.indice + 1}/6 · `}${(q.en ? tf.en : tf.es).toUpperCase()}`;
-  ctx.fillText(titulo, mx, top + 34 * s);
+  // 9:16 compacto (12-11, t ≈ 55 s: el título «PASO 7 · ACOPLAMIENTO» quedaba tan bajo que la ISS lo cruzaba): con pasos
+  // del proyecto el título de fase no se repite (ya lo dice «PASO n») y la marca de concepto va como una línea más del
+  // panel, no como recuadro debajo. El bloque se acorta ~120 px y el título de paso sube con él (zonas seguras).
+  const compacto = vertical && q.conPasos;
+  const dy = compacto ? -40 : 0;
+  if (!compacto) ctx.fillText(titulo, mx, top + 34 * s);
   ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
   ctx.fillStyle = '#D6E2F0';
-  ctx.fillText(q.en ? tf.notaEn : tf.notaEs, mx, top + 70 * s);
+  ctx.fillText(q.en ? tf.notaEn : tf.notaEs, mx, top + (70 + dy) * s);
   ctx.shadowBlur = 0;
   const anchoBarra = Math.min(w - 2 * mx, 420 * s);
   for (let i = 0; i < 6; i++) {
     const x = mx + (i * anchoBarra) / 6;
     ctx.fillStyle = i < q.indice ? '#7FB2FF' : i === q.indice ? '#FFFFFF' : 'rgba(255,255,255,0.25)';
-    ctx.fillRect(x, top + 88 * s, anchoBarra / 6 - 6 * s, 5 * s);
+    ctx.fillRect(x, top + (88 + dy) * s, anchoBarra / 6 - 6 * s, 5 * s);
   }
   // Datos de la fase.
   const lineas: string[] = [];
@@ -824,23 +829,34 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 8 * s;
-  lineas.forEach((l, i) => ctx.fillText(l, mx, top + (138 + i * 38) * s));
+  lineas.forEach((l, i) => ctx.fillText(l, mx, top + (138 + dy + i * 38) * s));
+  const marca = q.concepto ? (q.en ? MARCA_CONCEPTO.en : MARCA_CONCEPTO.es) : '';
+  // Compacto: la marca de concepto, en ámbar, como última línea del panel.
+  const filas = lineas.length + (compacto && marca ? 1 : 0);
+  if (compacto && marca) {
+    ctx.font = `700 ${22 * s}px ${FUENTE_LETRA}`;
+    ctx.fillStyle = '#FFB547';
+    ctx.fillText(marca, mx, top + (138 + dy + lineas.length * 38 - 4) * s);
+  }
   // Zonas seguras (src/reel.ts): el bloque de fase y sus datos se reservan; los títulos del proyecto se apartan.
   {
+    ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
     const anchoL = Math.max(0, ...lineas.map((l) => ctx.measureText(l).width));
+    ctx.font = `700 ${22 * s}px ${FUENTE_LETRA}`;
+    const anchoM = compacto && marca ? ctx.measureText(marca).width : 0;
     ctx.font = `700 ${34 * s}px ${FUENTE_LETRA}`;
-    const anchoT = ctx.measureText(titulo).width;
+    const anchoT = compacto ? 0 : ctx.measureText(titulo).width;
     ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
     const anchoN = ctx.measureText(q.en ? tf.notaEn : tf.notaEs).width;
     ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
-    const caja: Caja = [mx, top, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL), top + (138 + Math.max(0, lineas.length - 1) * 38 + 10) * s];
+    const caja: Caja = [mx, top + (compacto ? 8 : 0) * s, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL, anchoM),
+      top + (138 + dy + Math.max(0, filas - 1) * 38 + 10) * s];
     reservarZona('hud-espacio', caja, 2);
-    anotarTexto({tipo: 'cartela', texto: [titulo, ...lineas].join(' · '), caja, px: 28}, w);
+    anotarTexto({tipo: 'cartela', texto: [...(compacto ? [] : [titulo]), ...lineas, ...(compacto && marca ? [marca] : [])].join(' · '), caja, px: 28}, w);
   }
   ctx.shadowBlur = 0;
-  // Marca de concepto (siempre).
-  if (q.concepto) {
-    const marca = q.en ? MARCA_CONCEPTO.en : MARCA_CONCEPTO.es;
+  // Marca de concepto (siempre): recuadro bajo el panel (9:16 sin pasos) o arriba a la derecha (16:9).
+  if (q.concepto && !compacto) {
     ctx.font = `700 ${21 * s}px ${FUENTE_LETRA}`;
     const tw = ctx.measureText(marca).width;
     const bx = vertical ? mx : w - mx - tw - 28 * s;

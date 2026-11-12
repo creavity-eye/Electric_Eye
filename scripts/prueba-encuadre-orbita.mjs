@@ -30,23 +30,26 @@ let antiguaPisaTotal = 0;
 const esquinas = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
 
 // Zonas de texto del fotograma (las mismas que en 5): bloque de datos del HUD y título de paso, 16:9 y 9:16.
-const zonasTexto = (W, H) => {
+const zonasTexto = (W, H, datos = 3) => {
   const vertical = H > W, s = Math.min(W, H) / 1080, k = W / 1080;
   zonasFotograma.length = 0;
   const mx = (vertical ? 56 : 72) * s, top = vertical ? H * (330 / 1920) : 64 * s;
-  const hud = [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
+  // 9:16 compacto (src/vista-espacial.ts, pintarHud con pasos): sin título de fase y con la marca de concepto como cuarta
+  // línea del panel (antes, recuadro aparte debajo que empujaba el título de paso ~80 px más abajo).
+  const hud = vertical ? [mx, top + 8 * s, mx + 760 * s, top + (98 + datos * 38 + 10) * s] : [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
   reservarZona('hud-espacio', hud, 2);
   const reel = esReel(W, H);
   const tamC = reel ? 96 * k : 0.075 * H, tamS = reel ? 48 * k : 0.04 * H, y0 = reel ? REJILLA.cabecera.y0 * k : 0.075 * H;
   const ancho = Math.max(4 * tamC, 5 * tamS), alto = tamC * 1.02 + tamS * 1.4;
   const titulo = colocarEnZonaSegura('titulo-paso', [W / 2 - ancho / 2, y0, W / 2 + ancho / 2, y0 + alto], W, H);
   zonasFotograma.length = 0;
-  // 9:16: en el fotograma real (render de 12-11, t = 45,5 s) la marca de concepto va bajo el bloque de datos y empuja el
-  // título de paso hasta y ≈ 614–778 px (x 394–686): se une a la caja simulada, con 20 px de aire.
-  if (vertical && titulo) return {hud, titulo: [Math.min(titulo[0], 394) - 20, Math.min(titulo[1], 614) - 20, Math.max(titulo[2], 686) + 20, Math.max(titulo[3], 778) + 20]};
   return {hud, titulo};
 };
 const textos = {'16:9': zonasTexto(1920, 1080), '9:16': zonasTexto(1080, 1920)};
+// 9:16: el bloque compacto crece con las líneas de datos de cada fase (src/vista-espacial.ts, pintarHud): alineación
+// «Distancia» y «Puerto» (2), atraque 3, aproximación cerca 3 (distancia, esfera, eje).
+const DATOS_FASE = {faseo: 2, aproximacion: 3, alineacion: 2, atraque: 3, acoplado: 2};
+const textos916 = Object.fromEntries(Object.entries(DATOS_FASE).map(([f, n]) => [f, zonasTexto(1080, 1920, n)]));
 // 9:16: el marcador del objetivo (r = 22 px) no pisa el bloque de datos ni el título de paso (zonas reales, no una franja).
 const marcadorBajoTexto = (o) => {
   const x = ((o.x + 1) / 2) * 1080, y = ((1 - o.y) / 2) * 1920, m = [x - 22, y - 22, x + 22, y + 22];
@@ -98,6 +101,19 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
         const caja = esquinas(-ISS.largo, 0, -ISS.alto / 2, ISS.alto / 2, -ISS.ancho / 2, ISS.ancho / 2).map(ndc);
         const fr = caja.filter((q) => dentro(q)).length / caja.length;
         if (fr < 0.75) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
+        // Y en 9:16 su CUERPO (caja proyectada) fuera de las cajas de texto, con 20 px de aire (12-11, t = 55,5 s: la ISS
+        // cruzaba «PASO 7 · ACOPLAMIENTO»). En 16:9 la caja simulada del título cae más abajo que la real (allí el bloque
+        // de datos es más estrecho que 760 px y no lo empuja): se revisa en la lámina.
+        if (aspecto < 1) {
+        const W = aspecto > 1 ? 1920 : 1080, H = aspecto > 1 ? 1080 : 1920;
+        const pi = caja.filter((q) => q.z < 1).map((q) => [((q.x + 1) / 2) * W, ((1 - q.y) / 2) * H]);
+        const cj = [Math.min(...pi.map((v) => v[0])), Math.min(...pi.map((v) => v[1])), Math.max(...pi.map((v) => v[0])), Math.max(...pi.map((v) => v[1]))];
+        const holgada = (z) => z && [z[0] - 20, z[1] - 20, z[2] + 20, z[3] + 20];
+        const tz = textos916[fase] ?? textos[nombre];
+        for (const [zona, que] of [[holgada(tz.titulo), 'el título de paso'], [holgada(tz.hud), 'el bloque de datos']]) {
+          if (zona && solapan(cj, zona)) { peor.issTexto = (peor.issTexto ?? 0) + 1; if (peor.issTexto <= 5) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el cuerpo del objetivo cruza ${que} ([${cj.map(Math.round)}])`); }
+        }
+        }
       }
       // Y por debajo del bloque de rótulos de la fase (arriba a la izquierda: 16:9 hasta el 30 % del alto y el 55 % del
       // ancho; 9:16 hasta el 45 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s) y,
@@ -194,6 +210,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     if (salto > 3) aviso(`${nombre}: la nave salta de tamaño en ${salto} muestras más`);
     console.log(`${nombre}: la nave mide ${(ws[0] * 100).toFixed(1)}–${(ws[ws.length - 1] * 100).toFixed(1)} % del ancho (mediana ${(med * 100).toFixed(1)} %)`);
   }
+  if ((peor.issTexto ?? 0) > 5) mal(`${nombre}: el cuerpo del objetivo cruza los textos en ${peor.issTexto} muestras`);
   if (detalle) console.log(nombre, JSON.stringify(peor), JSON.stringify(etq));
   console.log(`${nombre}: la Tierra ocupa como mínimo el ${(peor.tierra * 100).toFixed(0)} % del alto`);
   antiguaPisaTotal += etq.antiguaPisa;
@@ -205,6 +222,7 @@ if (!antiguaPisaTotal) mal('la simulación ya no reproduce el caso del vídeo (l
 const ve = readFileSync(new URL('../src/vista-espacial.ts', import.meta.url), 'utf8');
 const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
 if (!/sitioEtiquetaMarcador\('hud-objetivo'/.test(ve)) mal('la vista espacial no coloca la etiqueta del objetivo en zona segura');
+if (!/const compacto = vertical && q\.conPasos/.test(ve) || !/if \(q\.concepto && !compacto\)/.test(ve)) mal('9:16: el bloque de datos espacial no es compacto (título de fase repetido o marca de concepto en recuadro aparte): el título de paso baja y la ISS lo cruza');
 if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pintorEtiqueta\?\.\(ctx\)/.test(ov)) mal('overlay.ts no pinta la etiqueta del objetivo después de los títulos');
 if (fallos) {
   console.error(`prueba-encuadre-orbita: ${fallos} fallo(s)`);

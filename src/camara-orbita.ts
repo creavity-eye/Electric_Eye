@@ -29,7 +29,7 @@ export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 export const PER_HORIZONTAL = {vfov: 72, baja: 12, lado: 40, atras: 45, alto: 60, costado: 25};
 /** Plano de inserción (nave sola): detrás, encima y al lado (m) y vista bajada (°). */
 export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12, lejosVertical: 1.15, vfovVertical: 104, bajaVertical: -12};
-export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, costado: 6, latDesde: 0.52, lado: 70};
+export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, costado: 6, latDesde: 0.51, lado: 70};
 
 /**
  * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
@@ -72,8 +72,8 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const caja = [x0, x1].flatMap((x) => [-radioObj * 0.6, radioObj * 0.6].flatMap((y) => [-radioObj, radioObj].map((z) => new THREE.Vector3(x, y, z))));
   const pivoteLat = new THREE.Vector3(medio, 0, 0);
   const dirLat = new THREE.Vector3(0.18, 0.42, LADO).normalize();
-  // Centro vertical deseado de la pareja en NDC (16:9: algo por debajo del centro; 9:16: en el centro, entre rótulos).
-  const yMeta = vertical ? -0.2 : -0.22;
+  // Centro vertical deseado de la pareja en NDC (16:9 y 9:16 algo por debajo del centro; en 9:16 la ISS bajo el título).
+  const yMeta = vertical ? -0.24 : -0.22;
   const sonda = new THREE.PerspectiveCamera(vfov, aspecto, 0.5, 200000);
   let dist = Math.max((x1 - x0) / 2, 60) * 2;
   let alza = 0;
