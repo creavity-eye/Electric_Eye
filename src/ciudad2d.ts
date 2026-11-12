@@ -218,10 +218,6 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
-    // Rizado del agua (ee-agua-ondas de src/ciudad3d.ts): el agua de OSM ya no es un azul liso a z14–17 (barrido 11-11).
-    {id: 'plano-agua-ondas', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
-      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-pattern': 'ee-mar-oleaje', 'fill-antialias': false, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 0.6, 11.5, 0.7])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),

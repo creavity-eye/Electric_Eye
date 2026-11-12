@@ -9,7 +9,8 @@ Método (sin red, numpy + PIL):
   3. Fracción lisa del cuadro y mayor mancha lisa conexa.
   4. Bordes rectos: bloques con salto fuerte de color cuyos dos lados son lisos; transformada de Hough sobre ellos; un
      segmento recto de ≥ BORDE_MIN del lado corto del cuadro es un corte artificial (una costa real nunca es recta).
-Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--max-liso 0.35] [--max-mancha 0.25] [--max-borde 0.25]
+Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
+Trama: autocorrelación por teselas de todo el cuadro (periodicidad(); crítico 12-11, mar de baldosas).
 Sale con código 1 si algún fotograma no pasa. Calibrado con las capturas del usuario (img 32 y 34: borde recto ≈ 0,6–0,9
 del lado corto; mancha lisa ≈ 0,45–0,6) y con fotogramas sanos del atlas (borde 0; mancha < 0,2).
 """
@@ -170,6 +171,54 @@ def rayas(ruta):
     return round(float(max(v, hz) / max(min(v, hz), 1e-6)), 2)
 
 
+def periodicidad(ruta, T=192):
+    """Trama repetida (crítico 12-11, mar «de videojuego de los 90»: un relleno de baldosas): autocorrelación del paso
+    alto en teselas de T px de TODO el cuadro (a 960 de ancho). Un dibujo que se repite da un pico secundario alto a la
+    distancia del periodo; el oleaje, el relieve y las ciudades reales decaen sin picos. Se devuelve el pico secundario
+    (desplazamiento ≥ 10 px) en la mediana de las teselas con textura (las lisas no cuentan). Calibrado (prominencia del pico): mar
+    con ee-mar-oleaje 0,39–0,77; fotos y planos sanos ≤ 0,18; agua procedural nueva ≤ 0,25."""
+    im = Image.open(ruta).convert('L')
+    a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
+    a = a[:int(a.shape[0] * 0.9)]
+    # Paso alto: resta una media de 9 px (quita viñeta y degradados).
+    k = 9
+    c = np.cumsum(np.cumsum(np.pad(a, ((k, k), (k, k)), mode='edge'), 0), 1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    m = (c[2 * k + 1:, 2 * k + 1:] - c[:-2 * k - 1, 2 * k + 1:] - c[2 * k + 1:, :-2 * k - 1] + c[:-2 * k - 1, :-2 * k - 1]) / (2 * k + 1) ** 2
+    hp = a - m[:a.shape[0], :a.shape[1]]
+    H, W = hp.shape
+    yy, xx = np.meshgrid(np.arange(T) - T // 2, np.arange(T) - T // 2, indexing='ij')
+    lejos = (np.hypot(yy, xx) >= 10) & (np.hypot(yy, xx) <= T // 3)
+    picos = []
+    total = 0
+    for j in range(0, H - T + 1, T // 2):
+        for i in range(0, W - T + 1, T // 2):
+            t = hp[j:j + T, i:i + T]
+            t = t - t.mean()
+            total += 1
+            if t.std() < 2.0:
+                continue
+            F = np.fft.fft2(t)
+            ac = np.fft.fftshift(np.real(np.fft.ifft2(np.abs(F) ** 2)))
+            ac /= max(ac[T // 2, T // 2], 1e-6)
+            # Prominencia: un relieve suave o un oleaje alargado también correlan a 10 px (decaen poco a poco); una trama
+            # da un pico que SUBE otra vez tras un valle. Se mide cada máximo candidato contra el mínimo del rayo que lo
+            # une al centro.
+            cand = np.argsort(np.where(lejos, ac, -9.0).ravel())[-6:]
+            mejor = 0.0
+            for k in cand:
+                py, px = divmod(int(k), T)
+                dy, dx = py - T // 2, px - T // 2
+                f = np.linspace(0.15, 0.95, 24)
+                valle = ac[(T // 2 + np.round(dy * f)).astype(int), (T // 2 + np.round(dx * f)).astype(int)].min()
+                mejor = max(mejor, float(ac[py, px] - valle))
+            picos.append(mejor)
+    # Un cuadro casi liso (un rótulo sobre el mar) no tiene trama que medir: eso lo juzgan liso/mancha/nitidez.
+    if len(picos) < max(4, 0.25 * total):
+        return 0.0
+    return round(float(np.median(picos)), 3)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
@@ -182,6 +231,7 @@ def main(argv):
     # (sanos 9–36) y rayas máximo 4,6 (asimetría de ejes de la FFT; sanos 1–4,3 en atlas con relieve).
     min_nitidez = float(opt.get('min-nitidez', 6.5))
     max_rayas = float(opt.get('max-rayas', 5.0))
+    max_trama = float(opt.get('max-trama', 0.3))
     fallos = 0
     res = {}
     for r in args:
@@ -189,6 +239,7 @@ def main(argv):
         m['pixelado'] = escalera(r)
         m['nitidez'] = nitidez(r)
         m['rayas'] = rayas(r)
+        m['trama'] = periodicidad(r)
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v]
         if not m['espacio'] and m['nitidez'] < min_nitidez:
             malo.append('borron')
@@ -196,12 +247,15 @@ def main(argv):
         # cargan un eje de la FFT pero con mucho detalle).
         if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8:
             malo.append('rayas')
+        # Trama repetida en cualquier parte del cuadro (mar, tierra, cielo): siempre es un fallo (regla 1).
+        if m['trama'] > max_trama:
+            malo.append('trama')
         m['bien'] = not malo
         res[r] = m
         if malo:
             fallos += 1
         if '--json' not in argv:
-            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']} · nitidez {m['nitidez']} · rayas {m['rayas']}"
+            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']} · nitidez {m['nitidez']} · rayas {m['rayas']} · trama {m['trama']}"
                   + (f"  ← {', '.join(malo)}" if malo else ''))
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))

@@ -2826,7 +2826,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   medir('ae.fijarArboles', () => fijarArboles(map)); // antes que los monumentos: ellos van encima
   medir('ae.fijarVida', () => fijarVida(map, t));
   // Agua viva del estilo hiperreal (src/agua-viva.ts): el oleaje avanza solo con el tiempo del vídeo.
-  medir('ae.fijarAgua', () => fijarAgua(map, p.estilo === 'hiperreal', t, solMapa(p.opciones, map.getCenter().lat))); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
+  // Hiperreal: agua fotorrealista; estilos gráficos: mar de cartografía (isobatas y tono de imprenta). Sin trama repetida.
+  medir('ae.fijarAgua', () => fijarAgua(map, !['noche', 'luces', 'noche-dramatica'].includes(p.estilo), t, solMapa(p.opciones, map.getCenter().lat),
+    p.estilo !== 'hiperreal' && p.estilo !== 'satelite')); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   // Costa viva a escala de ciudad (src/costa-viva.ts): espuma, someras→profundas, brillo y arena mojada en todos los estilos.
   medir('ae.fijarCosta', () => fijarCosta(map, p.opciones.costaViva !== false, t, p.estilo, solMapa(p.opciones, map.getCenter().lat)));
   medir('ae.fijarHitos', () => fijarHitos(map));
