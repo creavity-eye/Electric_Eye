@@ -18,6 +18,7 @@ import {join, relative} from 'node:path';
 import {chromium} from 'playwright-core';
 import {cuadrosBlancos} from '../../servidor/cuadros-blancos.mjs';
 import {coordenadas, teselaHiperreal, tipoImagen} from '../../servidor/hiperreal-teselas.mjs';
+import {teselaGebco} from '../../servidor/gebco-teselas.mjs';
 import {construirCasos, RAIZ} from './casos.mjs';
 import {casosGlobales, TIEMPOS_GLOBALES} from './global.mjs';
 import {spawnSync} from 'node:child_process';
@@ -182,7 +183,15 @@ const abrirPagina = async () => {
       const b = c ? await teselaHiperreal(...c).catch(() => null) : null;
       return b ? ruta.fulfill({status: 200, contentType: tipoImagen(b), body: b}) : ruta.fulfill({status: 404, body: ''});
     }
-    const f = p.startsWith('/gebco/') ? join(GEBCO, p.slice(7)) : join(RAIZ, 'public', p);
+    // Batimetría con la MISMA función que servidor/iniciar.mjs (GEBCO local, Terrarium de AWS guardada o la madre).
+    // Hasta el 12-11 se leía solo <repo>/datos-grandes/gebco: en las copias de trabajo no existe, el mar del Hiperreal
+    // salía sin agua viva (profundidad 0) y el barrido daba «PLANO» por un fallo de la prueba, no del producto.
+    if (p.startsWith('/gebco/')) {
+      const m = p.match(/^\/gebco\/(\d+)\/(\d+)\/(\d+)\.png$/);
+      const b = m ? await teselaGebco(+m[1], +m[2], +m[3]).catch(() => null) : null;
+      return b ? ruta.fulfill({status: 200, contentType: 'image/png', body: b}) : ruta.fulfill({status: 204, body: ''});
+    }
+    const f = join(RAIZ, 'public', p);
     if (existsSync(f)) return ruta.fulfill({status: 200, body: readFileSync(f)});
     return ruta.fulfill({status: p.startsWith('/gebco/') ? 204 : 404, body: ''});
   });

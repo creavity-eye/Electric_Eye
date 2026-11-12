@@ -66,7 +66,9 @@ export const detectarFotograma = (caso, f) => {
   if (m) {
     if (m.media < UMBRAL.negro || m.negro > 0.92) add('NEGRO', 'alta', `fotograma negro (luminancia media ${m.media.toFixed(3)})`);
     else if (m.desv < UMBRAL.vacio) add('VACIO', 'alta', `fotograma de un solo color (desviación ${m.desv.toFixed(3)})`);
-    if (zoom >= UMBRAL.planoZoom && m.celdasPlanas > UMBRAL.planoCeldas) {
+    // Mar abierto: el oleaje real es suave en celdas de 8×8 (Pacífico hiperreal 12-11); el mar azul liso de verdad lo
+    // sigue cazando BACHE (liso/mancha de execution/detector_bache.py), que no lo exime.
+    if (zoom >= UMBRAL.planoZoom && m.celdasPlanas > UMBRAL.planoCeldas && (m.agua ?? 0) < UMBRAL.marAbierto) {
       add('PLANO', 'media', `textura plana a zoom ${zoom.toFixed(1)}: ${Math.round(m.celdasPlanas * 100)} % del cuadro sin detalle`);
     }
     // El atlas es claro a propósito (papel crema y agua gris verdosa): 0,27–0,3 en costas sin ciudad es el estilo; por

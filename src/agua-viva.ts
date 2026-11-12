@@ -186,10 +186,26 @@ void main() {
   // gran escala (remolinos, plancton, viento: ~10–60 km) anclada a la geografía, que es lo que se ve de lejos en satélite.
   float gran = fbm(v_m * 26.0) - 0.5;
   float med = fbm(GIRO * v_m * 110.0 + 4.7) - 0.5;
-  vec3 hondo = vec3(0.065, 0.255, 0.37) * (1.0 + 0.32 * gran + 0.12 * med) + vec3(-0.01, 0.02, 0.0) * gran;
+  // Mesoescala (12-11, barrido global: Pacífico hiperreal liso al 83 % a z10–17). En Sentinel-2 / Esri el mar abierto a
+  // 10–150 m por píxel no es un azul plano: remolinos y manchas de plancton de 5–40 km y vetas de viento («slicks») de
+  // 1–5 km, alargadas con el viento. v_m va en Mercator × 1024 (1 unidad ≈ 39 km en el ecuador). Ruido de valor, no
+  // periódico: nada de trama repetida.
+  float meso = fbm(v_m * 1.3 + 2.1) - 0.5;
+  vec2 vv = mat2(0.94, 0.34, -0.34, 0.94) * v_m; // vetas giradas ~20° hacia el viento del noroeste
+  float veta = fbm(vec2(vv.x * 6.0, vv.y * 22.0) + 8.3) - 0.5;
+  float hondoVar = 0.32 * gran + 0.12 * med + 0.22 * meso + 0.16 * veta * smoothstep(7.0, 10.0, u_zoom) * (1.0 - smoothstep(12.0, 14.0, u_zoom));
+  vec3 hondo = vec3(0.065, 0.255, 0.37) * (1.0 + hondoVar) + vec3(-0.01, 0.02, 0.0) * (gran + meso);
   vec3 somero = vec3(0.12, 0.50, 0.55);
   vec3 cuerpo = mix(somero, hondo, smoothstep(8.0, 160.0, prof));
-  float aCuerpo = 0.62 * smoothstep(3.0, 40.0, prof);
+  // En mar profundo la foto no aporta nada (azul uniforme con rayas de detector de Sentinel-2, que se leían como líneas
+  // horizontales a z14): el cuerpo del agua la cubre más.
+  float aCuerpo = 0.62 * smoothstep(3.0, 40.0, prof) + 0.26 * smoothstep(300.0, 2500.0, prof);
+  // Relieve del oleaje visto desde arriba: con la cámara casi vertical el Fresnel es ~2 % y el cielo reflejado apenas
+  // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
+  // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
+  // el sol. Solo cuando las olas tienen tamaño real en pantalla (z ≥ 11; a z10 una ola de 300 px serían 45 km).
+  float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.9, -0.10, 0.10) * smoothstep(10.5, 13.0, u_zoom);
+  cuerpo *= 1.0 + relieve;
   vec3 suma = cuerpo * aCuerpo * (1.0 - F) + colSol * esp + cielo * F * 0.8 * cubre + vec3(0.93, 0.96, 0.97) * espuma;
   float a = clamp(aCuerpo * (1.0 - F) + sombra * cubre + F * 0.7 * cubre + espuma, 0.0, 1.0);
   // Sólo mar abierto y sólo de cerca: sobre la plataforma manda la foto, y a escala de región las olas (invisibles desde

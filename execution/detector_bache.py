@@ -227,6 +227,17 @@ def mar_carta(ruta):
     return round(float(((a[..., 2] - a[..., 0] > 0.047) & (lum > 0.45)).mean()), 3)
 
 
+def mar_abierto(ruta):
+    """Fracción del cuadro que es mar abierto de foto: azul oscuro (azul > rojo + 0,06, luz < 0,45). Con la cámara
+    inclinada la perspectiva aplasta en vertical cualquier textura (rayas de la FFT 6–7) y el oleaje real es suave
+    (nitidez ~3): en una foto aérea de océano abierto pasa igual (12-11, Pacífico hiperreal). Exime de borrón y rayas,
+    nunca de liso, mancha ni trama: el mar azul plano de antes (malo-liso-pacifico-z10) sigue cayendo."""
+    a = np.asarray(Image.open(ruta).convert('RGB').resize((480, 270)), dtype=np.float32) / 255
+    a = a[:int(a.shape[0] * 0.9)]
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    return round(float(((a[..., 2] - a[..., 0] > 0.06) & (lum < 0.45)).mean()), 3)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
@@ -254,11 +265,13 @@ def main(argv):
         m['mar_carta'] = mar_carta(r) if '--carta' in argv else 0.0
         exento = {'liso', 'mancha'} if m['mar_carta'] > 0.3 else set()
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
-        if not m['espacio'] and m['nitidez'] < min_nitidez and not exento:
+        m['mar_abierto'] = mar_abierto(r)
+        oceano = m['mar_abierto'] > 0.85 and not malo
+        if not m['espacio'] and m['nitidez'] < min_nitidez and not exento and not oceano:
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
         # cargan un eje de la FFT pero con mucho detalle).
-        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8 and m['mar_carta'] <= 0.6:
+        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8 and m['mar_carta'] <= 0.6 and not oceano:
             malo.append('rayas')
         # Trama repetida en cualquier parte del cuadro (mar, tierra, cielo): siempre es un fallo (regla 1).
         if m['trama'] > max_trama:
