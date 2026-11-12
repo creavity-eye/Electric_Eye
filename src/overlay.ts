@@ -488,7 +488,7 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  *    suave), con techo de contraste: p95−p5 nunca pasa de 0,58 (0,48 hasta el 11-11: con el relieve más fuerte la nieve quedaba gris rosada y el contraste bajaba de 0,55 a 0,52). Nada local ni ganancia canal a canal.
  *  · Agua (oscura, azul ≥ rojo y ≥ 0,9·verde): solo el 15 % del cambio y suavizado 3×3 para no revelar los
  *    bloques JPEG de la textura.
- *  · Luces: hombro desde 0,72 hasta 0,90 como mucho, y el calor de las luces se apaga entre 0,62 y 0,82 (la arena y los
+ *  · Luces: hombro desde 0,62 hasta 0,88 como mucho (0,72–0,90 hasta el 12-11), y el calor de las luces se apaga entre 0,62 y 0,82 (la arena y los
  *    tejados no viran a amarillo).
  *  · Temperatura: balance suave hacia el sol de la hora (R/B objetivo 1,0 + 0,2·calidez, ganancias de −8 % a +10 %), luces algo
  *    cálidas y sombras algo frías. Saturación sin tocar.
@@ -546,6 +546,12 @@ vec3 cromaFoto(vec3 C) {
   float q = clamp(((mx - mn) / mx - 0.3) / 0.45, 0.0, 1.0);
   float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
   float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
+  // Croma de la tierra (ver cromaTierra en TS): mismo cálculo.
+  float s = (mx - mn) / mx;
+  if (s > 0.16) {
+    float w = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.78) / 0.12, 0.0, 1.0) * clamp((0.85 - l / 255.0) / 0.12, 0.0, 1.0);
+    k *= 1.0 - w * (1.0 - (0.16 + (s - 0.16) * 0.45) / s);
+  }
   return vec3(l) + (C - vec3(l)) * k;
 }
 // Agua somera clara (ver aguaSomera en TS): mismo cálculo.
@@ -694,8 +700,14 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   m /= Math.ceil(n / 3);
   const gam = Math.min(1.15, Math.max(0.6, Math.log(0.33) / Math.log(Math.min(0.9, Math.max(0.08, m)))));
   const S = (y: number) => y + 0.35 * y * (1 - y) * (y - 0.4); // S suave alrededor del gris medio
-  const hombro = (y: number) => (y < 0.72 ? y : 0.72 + 0.18 * (1 - Math.exp(-(y - 0.72) / 0.18)));
-  const base = (x: number) => S(Math.min(1, nivel(x)) ** gam);
+  // Hombro largo (12-11, «el pueblo reventado a crema»): desde 0,72 con techo 0,90 los tejados y la arena de Necoclí se
+  // apilaban en 0,84–0,86 sin textura. Desde 0,62 y más lento (techo 0,88) lo claro conserva la pendiente: 0,9 → 0,79,
+  // 1,1 → 0,84 (antes 0,83 y 0,86), como el rolloff de una película.
+  const hombro = (y: number) => (y < 0.62 ? y : 0.62 + 0.26 * (1 - Math.exp(-(y - 0.62) / 0.26)));
+  // Sin techo en 1 antes del hombro (12-11): todo lo que pasaba del p99,5 (los tejados y la arena de un pueblo que ocupa
+  // más del 0,5 % del cuadro) se aplastaba en el mismo valor y el pueblo salía en una meseta crema sin textura. Hasta 1,4
+  // (la S sigue creciente) y el hombro largo lo redondea.
+  const base = (x: number) => S(Math.min(1.4, nivel(x)) ** gam);
   // Techo de contraste: si p95−p5 pasara de 0,58, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
   const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
@@ -728,9 +740,26 @@ export const cromaFoto = (R: number, G: number, B: number): [number, number, num
   const q = Math.min(1, Math.max(0, ((mx - mn) / mx - 0.3) / 0.45));
   // Entra en rampa según cuánto le saca el verde o el azul al rojo (0–8 niveles): con un corte seco en R = máx(G, B) la
   // CPU y la GPU caían a lados distintos por redondeo (hasta 29 niveles en ocres, prueba-render-rapido f0030).
-  const k = 1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8));
   const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  const k = (1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8))) * cromaTierra(R, G, B, l);
   return [l + (R - l) * k, l + (G - l) * k, l + (B - l) * k];
+};
+/**
+ * Croma de la tierra (12-11, queja del usuario «está quemado… que siempre se vea cálido, armónico»): la tierra verde y
+ * amarilla del reel salía ácida (saturación mediana 0,34–0,40 y croma de los amarillo-verdes 0,13–0,19) frente a los planos
+ * aéreos de AI Telly (0,22–0,33 y 0,06–0,10; execution/critico_video.py, QUEMADO). Por encima de saturación 0,16 se
+ * comprime ×0,45 (0,38 → 0,26; 0,5 → 0,31): el verde sigue verde, no gris. Solo en la familia verde-amarilla (rojo ≥ azul
+ * y verde ≥ 0,78·rojo: ni el agua, ni las llamas naranjas, ni los pins, ni la roca rojiza) y no en las luces muy altas
+ * (≥ 0,85: el núcleo blanco-amarillo del penacho). Todo en rampas: la CPU y la GPU (FRAG_FOTO y src/compositor-gl.ts)
+ * caen al mismo lado aunque redondeen distinto. Devuelve el factor sobre la croma (C − l).
+ */
+export const cromaTierra = (R: number, G: number, B: number, l: number) => {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  const s = mx > 0 ? (mx - mn) / mx : 0;
+  if (s <= 0.16) return 1;
+  const w = Math.min(1, Math.max(0, (R - B) / 8)) * Math.min(1, Math.max(0, (G / Math.max(1, R) - 0.78) / 0.12))
+    * Math.min(1, Math.max(0, (0.85 - l / 255) / 0.12));
+  return 1 - w * (1 - (0.16 + (s - 0.16) * 0.45) / s);
 };
 export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
   const {curva, fR, fB, luz} = parametrosFoto(ctx.canvas, w, h, sol);

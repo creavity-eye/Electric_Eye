@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Crítico de vídeo (execution/critico_video.py), criterio ESCALA (12-11): una nube clara que SALE del cuadro por abajo
 mientras el cohete sigue igual no es un salto de escala (falso ESCALA ×2,6 en t7,5 del reel Necoclí → ISS), y un cohete
-que crece ×3 en medio del cuadro sí lo es. Fotogramas sintéticos; uso en la puerta."""
+que crece ×3 en medio del cuadro sí lo es. Fotogramas sintéticos; uso en la puerta.
+Y QUEMADO (12-11): el fotograma t27 de antes se marca, el de después y los referentes de AI Telly no."""
 import json, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
@@ -78,5 +79,40 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
     if 'ESCALA' in (Path(d) / 'informe.md').read_text():
         fallos += 1; print('MAL: una nube que solo se oscurece un poco se marca como salto de escala')
-print('crítico de vídeo (ESCALA con objetos que salen del cuadro): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
+# 5b) ENCUADRE (12-11, t26): manchas claras del horizonte repartidas por la franja de arriba no se «salen del cuadro»;
+# un cohete claro que toca el borde de arriba, sí.
+def encuadre(dibujo):
+    with tempfile.TemporaryDirectory() as d:
+        fotos = []
+        for i in range(3):
+            nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 40, None)
+            im = Image.open(Path(d) / nombre); dibujo(ImageDraw.Draw(im)); im.save(Path(d) / nombre)
+            fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+        (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+        subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+        return 'ENCUADRE' in (Path(d) / 'informe.md').read_text()
+def bruma(dr):
+    for x in range(70, 300, 23):
+        dr.rectangle([x, 0, x + 9, 6], fill=(222, 220, 205))
+if encuadre(bruma):
+    fallos += 1; print('MAL: manchas claras del horizonte en la franja de arriba se marcan como ENCUADRE')
+if not encuadre(lambda dr: dr.rectangle([172, 0, 212, 50], fill=(240, 240, 238))):
+    fallos += 1; print('MAL: un cohete que se sale por arriba no se marca ENCUADRE')
+# 6) QUEMADO (queja del usuario 12-11, t27 del reel Necoclí → ISS: «está quemado, muy quemado»): el fotograma de main
+# b2f1e05e se marca; el mismo fotograma tras el arreglo de color (wip/color-calido) no; y ningún plano aéreo de paisaje de
+# AI Telly (los referentes con los que se midieron los umbrales) se marca.
+sys.path.insert(0, str(R / 'execution'))
+from critico_video import medir_quemado, hallazgos_quemado  # noqa: E402
+CAL = R / 'scripts' / 'critico' / 'calibracion'
+antes = medir_quemado(Image.open(CAL / 'quemado-antes-t27.jpg'))
+despues = medir_quemado(Image.open(CAL / 'quemado-despues-t27.jpg'))
+if not hallazgos_quemado(antes):
+    fallos += 1; print(f'MAL: el fotograma quemado de antes (t27) no se marca: {antes}')
+if hallazgos_quemado(despues):
+    fallos += 1; print(f'MAL: el fotograma arreglado (t27) se marca QUEMADO: {hallazgos_quemado(despues)}')
+for n in (11, 12, 13, 186, 187, 206, 207, 208, 209, 210, 469):
+    h = hallazgos_quemado(medir_quemado(Image.open(R / 'docs' / 'referencias' / 'ai-telly' / f'f_{n:04d}.jpg')))
+    if h:
+        fallos += 1; print(f'MAL: el referente AI Telly f_{n:04d} se marca QUEMADO: {h}')
+print('crítico de vídeo (ESCALA con objetos que salen del cuadro; QUEMADO): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
 sys.exit(1 if fallos else 0)
