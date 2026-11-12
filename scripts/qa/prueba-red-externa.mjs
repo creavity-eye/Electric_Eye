@@ -8,6 +8,8 @@ const S3 = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/2676/1750
 const casos = [
   ['Failed to load resource: net::ERR_EMPTY_RESPONSE', S3, true],
   ['Failed to load resource: net::ERR_TIMED_OUT', 'https://tile.openstreetmap.org/3/1/2.png', true],
+  ['Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH', 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/2/1/2.png', true],
+  ['Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH', 'http://127.0.0.1:6123/data/x.json', false],
   ['Failed to load resource: net::ERR_EMPTY_RESPONSE', 'http://127.0.0.1:6123/hiperreal/3/1/2.jpg', false],
   ['Failed to load resource: net::ERR_CONNECTION_RESET', 'http://localhost:5174/data/x.json', false],
   ['Failed to load resource: the server responded with a status of 404 (Not Found)', S3, false],
