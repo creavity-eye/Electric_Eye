@@ -1,0 +1,17 @@
+[10:28:46] == petición 00-a-pulido-10 ==
+[10:28:51] árbol 0 en 654e8eee34
+[10:28:51] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-a-pulido-10\navegador-1\proyecto.json --tiempos 0,4,7,10,20,28,31,32,33,40,62 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-a-pulido-10\navegador-1 --ancho 1920
+[10:30:38]   │ navegador: chrome
+[10:30:38]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ [consola] Failed to load resource: net::ERR_NETWORK_CHANGED
+[10:30:38]   │ 11 fotogramas en 100.0 s
+[10:30:43] navegador: 11 fotogramas, 9.78 s/fotograma, VRAM pico 16 MB
