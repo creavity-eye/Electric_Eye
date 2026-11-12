@@ -26,7 +26,9 @@ if (!/rumboMapaEn\(p, sp\)/.test(ve)) mal('la subida no arranca con el rumbo de 
 if (!/if \(pre >= 1\) pintarHud/.test(ve)) mal('los rótulos de fase salen durante la subida');
 
 if (!/naveHasta: inicioEspacio/.test(leer('src/capa-ataques.ts')) || !/o\.naveHasta != null && s >= o\.naveHasta/.test(leer('src/mision-starship.ts'))) mal('en la subida se ven dos naves (la del mapa no cede a la 3D)');
-if (!/if \(alfa < 1\)[\s\S]{0,400}ctx\.globalAlpha = 1;/.test(ve)) mal('la nave 3D se funde con el mapa en la subida (debe ir entera)');
+if (!/if \(alfa < 1\)[\s\S]{0,700}ctx\.globalAlpha = mapaSigueNave\(p, tr\.s0 - PRELUDIO_ESPACIO\) \? 1 : alfa;/.test(ve)) {
+  mal('en la subida la nave 3D no va entera cuando el mapa la sigue, o no se funde cuando el mapa enseña otra cosa (posada sobre la torre)');
+}
 if (!/fijarPenacho/.test(ve)) mal('la nave 3D sube sin penacho antes del SECO');
 // B) Tesela de detalle.
 const tr = leer('src/espacio/tierra-real.ts');

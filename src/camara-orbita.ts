@@ -9,6 +9,14 @@ const paso = (a: number, b: number, x: number) => {
   return k * k * (3 - 2 * k);
 };
 
+/**
+ * Lado de la marcha desde el que filma la cámara (signo de Z). El Sol de la vista (src/vista-espacial.ts, SOL) está hacia
+ * −Z: con la cámara en +Z todo salía a contraluz (alas de la ISS gris verdoso oscuro, módulos negros; 12-11). Con el Sol
+ * a la espalda, como en las fotos de la NASA de las llegadas y salidas de naves (iss056e201248, iss073e0422191), las alas
+ * enseñan sus células azul oscuro con brillo y los módulos su manta blanca.
+ */
+export const LADO = -1;
+
 /** Campo de visión vertical (°) del plano espacial según el formato. */
 export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 
@@ -25,12 +33,12 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // Todos los planos se miden desde la nave: en el faseo la nave aparece a 50 km del objetivo y un plano anclado al
   // origen dejaba la cámara a 25 km de las dos naves a mitad del paso (12-11: cuadros negros, t = 44 s del reel).
   // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
-  const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 4};
+  const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, LADO * 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 4};
   // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
   // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro.
   const delante = Math.min(Math.max(d, 0) * 0.5, 150);
-  const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, 14) : new THREE.Vector3(L * 0.5 + 64, 18, 30)),
+  const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + 64, 18, LADO * 30)),
     mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 6 : 4, 0)), baja: 7};
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
   // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
@@ -41,7 +49,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const medio = (x0 + x1) / 2;
   const caja = [x0, x1].flatMap((x) => [-radioObj * 0.6, radioObj * 0.6].flatMap((y) => [-radioObj, radioObj].map((z) => new THREE.Vector3(x, y, z))));
   const pivoteLat = new THREE.Vector3(medio, 0, 0);
-  const dirLat = new THREE.Vector3(0.18, 0.42, 1).normalize();
+  const dirLat = new THREE.Vector3(0.18, 0.42, LADO).normalize();
   // Centro vertical deseado de la pareja en NDC (16:9: algo por debajo del centro; 9:16: en el centro, entre rótulos).
   const yMeta = vertical ? -0.05 : -0.22;
   const sonda = new THREE.PerspectiveCamera(vfov, aspecto, 0.5, 200000);

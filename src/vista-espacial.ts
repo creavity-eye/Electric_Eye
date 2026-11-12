@@ -16,7 +16,7 @@ import {
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraOrbita, camaraThree} from './camara-orbita';
+import {camaraOrbita, camaraThree, LADO} from './camara-orbita';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
@@ -49,6 +49,12 @@ export const tramoEspacial = (p: Proyecto, t: number) => {
     }
   }
   return null;
+};
+
+/** ¿La toma del mapa vigente en t sigue a la nave (Keyframe.seguir 'starship')? */
+const mapaSigueNave = (p: Proyecto, t: number) => {
+  const k = [...(p.camara ?? [])].sort((a, b) => a.t - b.t).filter((x) => x.t <= t).at(-1);
+  return k?.seguir === 'starship';
 };
 
 /** Rumbo de la cámara del mapa en t (interpolado dentro de su plano): la subida arranca con el mismo encuadre. */
@@ -241,6 +247,9 @@ export const orientarAlasAlSol = (raiz: THREE.Object3D, sol: THREE.Vector3) => {
   raiz.updateMatrixWorld(true);
   return n ? suma / n : 0;
 };
+
+/** Alabeo de la nave sobre su eje en la vista espacial (rad). */
+export const ALABEO_NAVE = (70 * Math.PI) / 180;
 
 /** Starship en metros con la proa hacia +X y la popa (motores) en x = 0. */
 const naveX = () => {
@@ -597,7 +606,10 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const dVis = Number.isFinite(d) ? d : 1e6;
   const proa = obj.encara === 'proa';
   // La nave: con 'proa' su punta toca el puerto (proa hacia −X, cuerpo en [d, d + L]); con 'popa', su popa.
-  nave.rotation.set(0, proa ? Math.PI : 0, 0);
+  // Alabeo de 70° sobre su eje: el escudo de losetas negras (panza, −Y del modelo) mira hacia el lado de la cámara (LADO) y se
+  // ve la frontera acero/losetas que identifica a Starship (retransmisiones de SpaceX, IFT-5/6). Con la panza hacia la
+  // Tierra, desde arriba solo se veía el acero (12-11). No cambia el acople: el giro es sobre el eje de atraque.
+  nave.rotation.set(-LADO * ALABEO_NAVE, proa ? Math.PI : 0, 0);
   nave.position.set(proa ? dVis + STARSHIP_M.largo : dVis, radial, 0);
   // En la inserción la nave va sola en el centro del plano.
   if (fase === 'insercion') nave.position.set(proa ? STARSHIP_M.largo : 0, 0, 0);
@@ -666,14 +678,16 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   R!.render(escenaK, camK);
   ctx.save();
   if (alfa < 1) {
-    // Fundido de la subida: solo la Tierra se funde con el mapa; la nave 3D va entera (la del mapa ya no se pinta,
-    // OpcionesMision.naveHasta): nunca dos naves a la vez.
+    // Fundido de la subida: la Tierra se funde con el mapa; la nave del mapa ya no se pinta (OpcionesMision.naveHasta):
+    // nunca dos naves a la vez.
     ctx.globalAlpha = alfa;
     ctx.drawImage(lienzoGL, 0, 0, w, h);
     R!.setClearColor('#000000', 0);
     R!.clear();
     R!.render(escenaM, camM);
-    ctx.globalAlpha = 1;
+    // Con el mapa siguiendo a la nave, la 3D la releva entera. Si el mapa enseña otra cosa (la captura del Super Heavy en la
+    // torre se mantiene hasta el fundido), la nave entra fundida con la Tierra: entera salía posada sobre la torre (12-11).
+    ctx.globalAlpha = mapaSigueNave(p, tr.s0 - PRELUDIO_ESPACIO) ? 1 : alfa;
     ctx.drawImage(lienzoGL, 0, 0, w, h);
   } else {
     R!.clearDepth();
