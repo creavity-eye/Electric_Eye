@@ -40,5 +40,16 @@ for (const c of clases) {
   if (!ok) mal++;
   console.log(`${ok ? 'BIEN' : 'MAL '} cultivo: parcelas orientadas por comarca (${unicos} orientaciones distintas en 12 comarcas, mín. 5)`);
 }
+{
+  // Sin «red de triángulos» sobre los cultivos a z14 (barrido 12-11, estepa de Járkov): la foto de 10 m ya dibuja las
+  // parcelas; el grano a 1 px (diferencia media entre vecinos del alfa con signo) era 10,4 con la textura de tierra.
+  const t = pintarFoto(new Uint8Array(SS * SS).fill(4), 14, 9858, 5592, {g: 0.55});
+  const v = (i) => (t[i * 4] > 128 ? 1 : -1) * t[i * 4 + 3];
+  let s = 0, n = 0;
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 255; i++) { s += Math.abs(v(j * 256 + i + 1) - v(j * 256 + i)); n++; }
+  const ok = s / n < 4;
+  if (!ok) mal++;
+  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo z14: sin red de la textura repetida (grano a 1 px ${(s / n).toFixed(2)} < 4)`);
+}
 console.log(mal ? `${mal} clases con grano rayado` : 'TODO BIEN: grano isótropo');
 process.exit(mal ? 1 : 0);

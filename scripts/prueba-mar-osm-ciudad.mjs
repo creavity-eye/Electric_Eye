@@ -55,5 +55,12 @@ function alfaPng(buf) {
       px[o + i] = v & 255; } }
   const out = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) out[i] = px[i * 4 + 3]; return out;
 }
+// 3. Agua de puerto a escala de calle en la costa viva (foto): cuerpo de agua propio en dársenas, no el borrón de la foto.
+{
+  const {readFileSync} = await import('node:fs');
+  const cv = readFileSync(new URL('../src/costa-viva.ts', import.meta.url), 'utf8');
+  ok(/float cerca = smoothstep\(2\.4, 1\.2, pxm\) \* mar/.test(cv) && /vec3 cuerpo = vec3\(0\.137, 0\.243, 0\.275\)/.test(cv),
+    'costa viva: agua de dársena a z ≥ 16 (cuerpo y cielo reflejado), sin borrón de la foto');
+}
 console.log(fallos ? `${fallos} fallo(s)` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
