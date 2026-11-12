@@ -113,11 +113,14 @@ const FRAG = /* glsl */ `
     vec3 luzB = GetSunAndSkyIrradiance(bajo, normalize(cam), sol, cieloB) + cieloB;
     float lumB = max(dot(luzB, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
     vec3 wb = mix(vec3(1.0), lumB / max(luzB, vec3(1e-6)), 0.9);
-    gl_FragColor = vec4(tonoAtm((sup * trans + aire) * wb), 1.0);
+    // El balance se aplica a la luz reflejada por el suelo y las nubes, no al aire que se interpone: aplicado también al
+    // aire, la bruma del borde salía malva (rojo subido, azul bajado) junto al limbo azul (que no lleva balance), una
+    // franja violácea que no tiene ninguna foto de la ISS (iss056e201248: bruma azul clara continua hasta el limbo; 12-11).
+    gl_FragColor = vec4(tonoAtm(sup * trans * wb + aire), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
-  uniform vec3 sol; uniform vec3 centro; uniform float radio;
+  uniform vec3 sol; uniform vec3 centro; uniform float radio; uniform float holgura;
   varying vec3 vMundo;
   #include <common>
   ${GLSL_ATMOSFERA}
@@ -125,7 +128,11 @@ const FRAG_LIMBO = /* glsl */ `
     vec3 o = cameraPosition - centro;
     vec3 v = normalize(vMundo - cameraPosition);
     float t = -dot(o, v); vec3 c = o + v * t;
-    if (dot(c, c) < radio * radio && t > 0.0) discard;
+    // La esfera de la Tierra es un poliedro: entre vértices su borde queda hasta ~1 km por DENTRO de la esfera exacta.
+    // Descartar con el radio exacto dejaba ahí una ranura negra a trozos sobre el limbo (línea discontinua, 12-11). Se
+    // descarta solo dentro de radio − holgura; donde la malla sí está, la prueba de profundidad ya oculta el limbo.
+    float rd = radio - holgura;
+    if (dot(c, c) < rd * rd && t > 0.0) discard;
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
     gl_FragColor = vec4(tonoAtm(L), 1.0);
@@ -149,6 +156,8 @@ export const crearTierraReal = (radioKm: number) => {
     fragmentShader: FRAG_LIMBO, uniforms: comunes(), side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   matL.uniforms.kAtm.value = SUELO_KM / radioKm;
   matL.uniforms.exposicion.value = 3.2;
+  // Flecha máxima de una cara de la esfera de 256 × 128 respecto a la esfera exacta (≈ 0,96 km), con margen.
+  (matL.uniforms as Record<string, THREE.IUniform>).holgura = {value: radioKm * (1 - Math.cos(Math.PI / 256) ** 2) * 1.6};
   const limbo = new THREE.Mesh(new THREE.SphereGeometry((radioKm * TECHO_KM) / SUELO_KM, 192, 96), matL);
   tierra.add(limbo);
   const actualizar = (sol: THREE.Vector3) => {

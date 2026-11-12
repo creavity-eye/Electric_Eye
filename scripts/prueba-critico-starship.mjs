@@ -53,7 +53,7 @@ else {
   const p = structuredClone(proy);
   p.camara = p.camara.map((k) => ({...k, zoom: Math.min(k.zoom, 12.3)}));
   asegurarCaptura(p, false);
-  const tomas = p.camara.filter((k) => k.t >= r.captura - 1.5 && k.t <= r.captura + 3 && k.zoom >= 16.8);
+  const tomas = p.camara.filter((k) => k.t >= r.captura - 1.5 && k.t <= Math.max(r.captura + 3, r.espacio + 3) && k.zoom >= 16.8);
   const dur = tomas.length ? Math.max(...tomas.map((k) => k.t)) - Math.min(...tomas.map((k) => k.t)) : 0;
   if (dur < 3.5) mal(`plano de la captura de ${dur.toFixed(2)} s (< 3,5 s)`);
 }

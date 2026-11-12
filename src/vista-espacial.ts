@@ -16,6 +16,7 @@ import {
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
+import {camaraOrbita, camaraThree} from './camara-orbita';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
@@ -169,6 +170,77 @@ registrarModeloObjetivo('iss', () => {
   g.add(giro);
   return g;
 });
+
+/**
+ * Alas solares de la ISS hacia el Sol (crítico del 12-11: con las juntas a 0° las alas se veían de canto, tiras color
+ * crema sin células). En la estación real las juntas rotatorias alfa (SARJ, giran todo el tramo exterior P4–P6 / S4–S6
+ * alrededor de la armadura) y beta (BGA, cada ala alrededor de su mástil) siguen al Sol en cada órbita (NASA, «ISS Solar
+ * Arrays»; fotos iss056e201248 y s134e011106: las ocho alas de cara, cobrizas por detrás y azul oscuro por delante). El
+ * modelo oficial de NASA trae esas juntas como nodos (PORT/STBD_ALPHA_ROT, *_BETA_ROT_*): se busca el ángulo de cada
+ * una que pone la normal de su ala más de cara al Sol (pasos de 2°, determinista). Devuelve el coseno medio logrado.
+ */
+export const orientarAlasAlSol = (raiz: THREE.Object3D, sol: THREE.Vector3) => {
+  raiz.updateMatrixWorld(true);
+  const alfas: THREE.Object3D[] = [];
+  raiz.traverse((o) => { if (/^(PORT|STBD)_ALPHA_ROT$/.test(o.name)) alfas.push(o); });
+  const ejes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+  let suma = 0;
+  let n = 0;
+  const mundo = (o: THREE.Object3D) => o.getWorldQuaternion(new THREE.Quaternion());
+  for (const A of alfas) {
+    // Por ala: su junta beta, su giro respecto a la junta alfa (no cambia al girar alfa) y los ejes de su ala.
+    const qA = mundo(A).invert();
+    const betas: {B: THREE.Object3D; base: THREE.Quaternion; camino: THREE.Quaternion; mastil: THREE.Vector3; normal: THREE.Vector3}[] = [];
+    A.traverse((o) => {
+      if (!/_BETA_ROT_/.test(o.name)) return;
+      // Ejes del ala en el marco de su junta: el más largo es el mástil (eje beta) y el más corto, la normal.
+      const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+      const caja = new THREE.Box3();
+      o.traverse((m) => {
+        const malla = m as THREE.Mesh;
+        if (!malla.isMesh) return;
+        malla.geometry.computeBoundingBox();
+        caja.union(malla.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, malla.matrixWorld)));
+      });
+      if (caja.isEmpty()) return;
+      const t = caja.getSize(new THREE.Vector3()).toArray();
+      const orden = [0, 1, 2].sort((a, b) => t[a] - t[b]);
+      betas.push({B: o, base: o.quaternion.clone(), camino: qA.clone().multiply(mundo(o.parent!)), mastil: ejes[orden[2]].clone(),
+        normal: ejes[orden[0]].clone()});
+    });
+    if (!betas.length) continue;
+    const padreA = mundo(A.parent!);
+    const baseA = A.quaternion.clone();
+    const giroA = (a: number) => baseA.clone().multiply(new THREE.Quaternion().setFromAxisAngle(ejes[2], a));
+    const giroB = (b: (typeof betas)[number], beta: number) => b.base.clone().multiply(new THREE.Quaternion().setFromAxisAngle(b.mastil, beta));
+    const cosAla = (qa: THREE.Quaternion, b: (typeof betas)[number], beta: number) =>
+      Math.abs(b.normal.clone().applyQuaternion(padreA.clone().multiply(qa).multiply(b.camino).multiply(giroB(b, beta))).dot(sol));
+    const PASO = Math.PI / 90;
+    const mejorBeta = (qa: THREE.Quaternion, b: (typeof betas)[number]) => {
+      let mejor = [0, -1];
+      for (let k = 0; k < 180; k++) {
+        const c = cosAla(qa, b, k * PASO);
+        if (c > mejor[1]) mejor = [k * PASO, c];
+      }
+      return mejor;
+    };
+    let mejorA = [0, -1];
+    for (let k = 0; k < 180; k++) {
+      const qa = giroA(k * PASO);
+      const c = betas.reduce((s, b) => s + mejorBeta(qa, b)[1], 0) / betas.length;
+      if (c > mejorA[1]) mejorA = [k * PASO, c];
+    }
+    A.quaternion.copy(giroA(mejorA[0]));
+    for (const b of betas) {
+      const [beta, c] = mejorBeta(A.quaternion, b);
+      b.B.quaternion.copy(giroB(b, beta));
+      suma += c;
+      n++;
+    }
+  }
+  raiz.updateMatrixWorld(true);
+  return n ? suma / n : 0;
+};
 
 /** Starship en metros con la proa hacia +X y la popa (motores) en x = 0. */
 const naveX = () => {
@@ -474,38 +546,9 @@ const orientarTierraEn = (malla: THREE.Object3D, lon: number, lat: number, rumbo
   malla.quaternion.setFromRotationMatrix(m);
 };
 
-const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
-const paso = (a: number, b: number, x: number) => {
-  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
-
-/** Cámara (metros) de la vista de naves: posición y punto al que mira, más la inclinación hacia abajo (°). */
-const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) => {
-  const L = STARSHIP_M.largo;
-  const proa = objetivoAcople(objetivoId).encara === 'proa';
-  const centroNave = new THREE.Vector3(d + L / 2, radial, 0);
-  const vfov = aspecto < 1 ? 62 : 42;
-  const hfov = (2 * Math.atan(Math.tan((vfov * Math.PI) / 360) * aspecto) * 180) / Math.PI;
-  // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
-  const ins = {pos: new THREE.Vector3(L * 0.5 + 95, 28, 70).add(new THREE.Vector3(Math.sin(u * 4) * 8, 0, 0)), mira: new THREE.Vector3(L * 0.45, 4, 0), baja: 4};
-  // Persecución: detrás de la nave, mirando al objetivo (lejano: el marcador lo señala).
-  const per = {pos: centroNave.clone().add(aspecto < 1 ? new THREE.Vector3(L * 0.5 + 120, 30, 12) : new THREE.Vector3(L * 0.5 + 60, 22, 34)), mira: new THREE.Vector3(0, 0, 0), baja: 9};
-  // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave.
-  const x0 = -largoObj;
-  const x1 = d + L;
-  const medio = (x0 + x1) / 2;
-  const semi = (x1 - x0) / 2 + 12;
-  const dist = Math.max(semi / Math.tan((Math.min(hfov, vfov * 1.4) * Math.PI) / 360), 60) * 1.1;
-  const lat = {pos: new THREE.Vector3(medio + dist * 0.18, dist * 0.22, dist), mira: new THREE.Vector3(medio, 0, 0), baja: 6};
-  const kPer = paso(0.13, 0.2, u);
-  const kLat = paso(0.47, 0.55, u);
-  const a = kPer < 1 ? ins : per;
-  const b = kPer < 1 ? per : lat;
-  const k = kPer < 1 ? kPer : kLat;
-  void proa;
-  return {pos: a.pos.clone().lerp(b.pos, k), mira: a.mira.clone().lerp(b.mira, k), baja: mezclar(a.baja, b.baja, k), vfov};
-};
+/** Cámara (metros) de la vista de naves: src/camara-orbita.ts (pura, probada en node). */
+const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) =>
+  camaraOrbita(u, d, radial, aspecto, largoObj, STARSHIP_M.largo, objetivoAcople(objetivoId).radio);
 
 /** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
 export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
@@ -518,6 +561,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const alt = e.orbita.altitudKm ?? 400;
   const obj = objetivoAcople(e.orbita.objetivo);
   ponerObjetivo(obj.id);
+  // Alas solares de cara al Sol (estaciones reales con juntas en el modelo). Mientras el .glb no ha llegado el objetivo es
+  // una caja provisional sin juntas: se reintenta en cada cuadro hasta orientarlas una vez.
+  if (objetivo && !objetivo.userData.alasAlSol && orientarAlasAlSol(objetivo, SOL) > 0) objetivo.userData.alasAlSol = true;
   if (texTierra && matTierra.uniforms.mapa.value !== texTierra) matTierra.uniforms.mapa.value = texTierra;
   // Tierra real (Blue Marble, nubes con sombra, luces, Bruneton) en cuanto cargan sus texturas; la de costas, mientras.
   if (!tierraReal && tierraRealLista()) {
@@ -587,12 +633,13 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     cam.aspect = aspecto;
     cam.fov = c.vfov;
   }
-  camM.position.copy(c.pos);
-  camM.lookAt(c.mira);
-  camM.rotateX((-c.baja * Math.PI) / 180);
-  camM.updateProjectionMatrix();
+  camaraThree(c, aspecto, camM);
   camK.quaternion.copy(camM.quaternion);
-  camK.position.copy(c.pos).multiplyScalar(0.001);
+  // La Tierra se ve desde la nave: al pasar de la inserción (nave en el origen) al faseo (nave a 50 km del objetivo) la
+  // cámara salta 50 km con ella y el suelo, a 400 km, daba un tirón de ~7°. Lo que se mueve la cámara alrededor de las
+  // naves (cientos de metros) no cambia la Tierra a la vista.
+  const centroVista = new THREE.Vector3((fase === 'insercion' ? 0 : dVis) + STARSHIP_M.largo / 2, fase === 'insercion' ? 0 : radial, 0);
+  camK.position.copy(c.pos).sub(centroVista).multiplyScalar(0.001);
   camK.updateProjectionMatrix();
   tierraReal?.actualizar(SOL);
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
@@ -635,7 +682,10 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     ctx.drawImage(lienzoGL, 0, 0, w, h);
   }
   destello(ctx, w, h);
-  if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
+  // Con pasos propios del proyecto («PASO 5 · Aproximación», lectura 'paso') el HUD no numera sus fases (decía «3/6» a la
+  // vez que el título «PASO 5»: dos cuentas distintas en el mismo cuadro, 12-11).
+  const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
+  if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, conPasos, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
     objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
@@ -689,6 +739,8 @@ const cifra = (x: number, en: boolean, dec = 0) => x.toLocaleString(en ? 'en-US'
 const distanciaTexto = (d: number, en: boolean) => (d >= 1000 ? `${cifra(d / 1000, en, d >= 10000 ? 0 : 1)} km` : `${cifra(d, en, d < 10 ? 1 : 0)} m`);
 
 type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; indice: number; d: number; alt: number; obj: string;
+  /** El proyecto lleva sus propios títulos de paso: el HUD no antepone «n/6». */
+  conPasos?: boolean;
   trasvase: string; carga?: string; concepto: boolean; objetivoPantalla: [number, number] | null;
   /** Estaciones reales: puerto y corredor de llegada (src/acople-iss.ts). */
   puerto?: string; eje?: string; cierre?: number};
@@ -707,7 +759,7 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 8 * s;
-  const titulo = `${q.indice + 1}/6 · ${(q.en ? tf.en : tf.es).toUpperCase()}`;
+  const titulo = `${q.conPasos ? '' : `${q.indice + 1}/6 · `}${(q.en ? tf.en : tf.es).toUpperCase()}`;
   ctx.fillText(titulo, mx, top + 34 * s);
   ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
   ctx.fillStyle = '#D6E2F0';
