@@ -129,6 +129,16 @@ void main() {
   // Rampa corta (8–18 m): los factores de cobertura se multiplican (cuerpo × abierto × cerca) y con rampas largas el
   // golfo de 18–25 m quedaba al ~25 % y la foto oscura salía como una mancha casi negra en el canal (v2, 12-11).
   float lejosOrilla = smoothstep(8.0, 18.0, prof);
+  // Plataforma ancha y somera (12-11, golfo de Urabá: 5–9 m de fondo a 2–5 km de Necoclí): a más de ~1,5–2 km de la tierra
+  // de GEBCO (ninguna muestra en un anillo de 1,6 celdas es tierra) el agua cubre ya desde 1–3 m de fondo; junto a la
+  // costa, donde la celda de ~1,2 km no casa con la orilla, sigue la rampa honda y manda el velo de src/costa-viva.ts.
+  vec2 dpx = 1.6 / u_dimension;
+  float tierraCerca = max(max(max(alto(v_dem + vec2(dpx.x, 0.0)), alto(v_dem - vec2(dpx.x, 0.0))),
+                              max(alto(v_dem + vec2(0.0, dpx.y)), alto(v_dem - vec2(0.0, dpx.y)))),
+                          max(max(alto(v_dem + dpx * 0.7071), alto(v_dem - dpx * 0.7071)),
+                              max(alto(v_dem + vec2(dpx.x, -dpx.y) * 0.7071), alto(v_dem + vec2(-dpx.x, dpx.y) * 0.7071))));
+  float lejosTierra = smoothstep(0.5, -1.5, tierraCerca);
+  lejosOrilla = max(lejosOrilla, lejosTierra * smoothstep(1.0, 3.0, prof));
   float cerca = mix(1.0, max(smoothstep(25.0, 120.0, prof), lejosOrilla), u_ciudad);
 
   if (u_carta > 0.5) {
@@ -259,7 +269,7 @@ void main() {
   // los rectángulos de teselas de otro brillo seguían sobre el golfo; Sentinel-2 da 10 m/px, nada que ganar a esa escala).
   // Ya sin rampa con el zoom (12-11, 3.ª vuelta): a z15,5–17 el golfo volvía a la foto oscura (ver lejosOrilla).
   float regional = 1.0;
-  aCuerpo = max(aCuerpo, 0.85 * smoothstep(6.0, 18.0, prof) * regional);
+  aCuerpo = max(aCuerpo, 0.85 * max(smoothstep(6.0, 18.0, prof), lejosTierra * smoothstep(1.0, 3.0, prof)) * regional);
   // Relieve del oleaje visto desde arriba: con la cámara casi vertical el Fresnel es ~2 % y el cielo reflejado apenas
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
   // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
@@ -273,7 +283,7 @@ void main() {
   // En las someras, una capa tenue de oleaje y cielo (35 %): tapa los bloques de compresión de la foto en el agua lisa
   // del golfo (crítico 11-11, PC t=0) sin esconder el fondo turbio real.
   float abierto = max(max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)),
-                      0.9 * smoothstep(6.0, 18.0, prof) * regional) * smoothstep(3.5, 5.0, u_zoom); // desde escala continental: el color del cuerpo del agua y la estela del sol se ven ya a z4–6 (crítico 12-11)
+                      0.9 * max(smoothstep(6.0, 18.0, prof), lejosTierra * smoothstep(1.0, 3.0, prof)) * regional) * smoothstep(3.5, 5.0, u_zoom); // desde escala continental: el color del cuerpo del agua y la estela del sol se ven ya a z4–6 (crítico 12-11)
   // A escala de ciudad, solo lejos de la orilla (≥ ~25–120 m de fondo): la costa fina la pone src/costa-viva.ts.
   abierto *= cerca;
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;

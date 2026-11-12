@@ -159,9 +159,9 @@ void main() {
     // Agua somera de costa abierta (12-11, reel Necoclí t = 27–28,5 s): entre la orilla y donde empieza el agua viva
     // (≥ 10–26 m de fondo, a 1–3 km) quedaba la foto de 10 m sobreescalada, en bloques de compresión y casi negra tras el
     // etalonaje. Velo del agua costera turbia (Sentinel-2 del golfo de Urabá: 45, 66, 67; pluma del Atrato junto a la
-    // orilla, más verde parda) al 65 %: la foto sigue dando sus manchas reales, sin bloques. Se apaga antes de los 3 km
-    // (donde la tesela de costa deja de dibujarse) para no marcar su borde.
-    float abiertaC = mar * smoothstep(0.55, 0.95, expo) * smoothstep(2.0, 60.0, d) * (1.0 - smoothstep(2000.0, 2800.0, d));
+    // orilla, más verde parda) al 65 %: la foto sigue dando sus manchas reales, sin bloques. Se apaga entre 2,5 y 2,95 km
+    // (a 3 km la tesela de costa deja de dibujarse) para no marcar su borde; más allá cubre el agua viva.
+    float abiertaC = mar * smoothstep(0.55, 0.95, expo) * smoothstep(2.0, 60.0, d) * (1.0 - smoothstep(2500.0, 2950.0, d));
     // Sin ruido propio: v_q se repite cada 4096 m y un ruido de celdas ≠ 8 m dejaría costura en el borde de cada tesela.
     // Cian (rojo ≥ 28 niveles bajo verde y azul): el etalonaje la protege igual que al agua viva (ver agua-viva.ts).
     vec3 turbia = mix(vec3(0.235, 0.365, 0.345), vec3(0.200, 0.360, 0.390), smoothstep(150.0, 1500.0, d));
