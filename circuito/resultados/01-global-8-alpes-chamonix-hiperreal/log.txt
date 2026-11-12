@@ -1,0 +1,7 @@
+[10:49:55] == petición 01-global-8-alpes-chamonix-hiperreal ==
+[10:50:01] árbol 0 en 82966552d6
+[10:50:01] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\01-global-8-alpes-chamonix-hiperreal\navegador-1\proyecto.json --tiempos 1,4,7,10 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\01-global-8-alpes-chamonix-hiperreal\navegador-1 --ancho 1920
+[10:50:55]   │ navegador: chrome
+[10:50:55]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[10:50:55]   │ 4 fotogramas en 51.1 s
+[10:50:58] navegador: 4 fotogramas, 13.8 s/fotograma, VRAM pico 0 MB
