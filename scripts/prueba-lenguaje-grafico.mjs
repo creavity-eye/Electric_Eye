@@ -44,6 +44,8 @@ const est = readFileSync(join(raiz, 'src/estilos.ts'), 'utf8');
 ok(/placa \? FUENTE_PLACA :/.test(est) && /FUENTE_PLACA = \['Inter SemiBold'\]/.test(est), 'rótulos en placa con la Inter de las demás placas (no la Times)');
 ok(/pintarFuenteReel\(ctx, w, p\.fuente, true\)/.test(ov), 'línea de fuente del reel en placa en todos los estilos');
 
+ok(/for \(const f of placasMision\.values\(\)\) if \(solape\(/.test(readFileSync(join(raiz, 'src/capas.ts'), 'utf8')), 'nombres de país apagados bajo la placa de telemetría de la misión');
+
 // 3. Contraste de los tokens.
 const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);

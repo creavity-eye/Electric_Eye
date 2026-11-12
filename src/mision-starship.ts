@@ -1614,7 +1614,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       largoB = Math.max(80, (50 * mppB) / (k * fpB));
       anchoB = 2.4;
     }
-    pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0));
+    // Penacho en altura: se abre y se vuelve translúcido (aire enrarecido; retransmisiones de los IFT, T+1:30–2:40). Con la
+    // opacidad de la plataforma era una cuña naranja maciza de decenas de km sobre el golfo (QA 12-11, t=13–20 s).
+    const tenue = separado ? 1 : 1 - 0.4 * suave(12000, 45000, altB);
+    pBooster.fijar(t, rB, largoB, anchoB, opB * tenue * (booster.visible ? 1 : 0));
     {
       const sobre = booster.position.z - mesa;
       const opD = separado ? 0 : opB * (1 - suave(20 * kfp, 140 * kfp, sobre));

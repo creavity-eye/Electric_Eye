@@ -2,7 +2,7 @@ import {actualizarTejadosRegion} from './ciudad2d';
 import * as LG from './lenguaje-grafico';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
 import {peliculaDe} from './lente-mapa';
-import {fijarIdiomaMision} from './mision-starship';
+import {fijarIdiomaMision, placasMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
 import {fijarCosta} from './costa-viva';
 import {solMapa} from './sol-mapa';
@@ -1313,6 +1313,10 @@ const rotulosAlBorde = (map: MapLibre, p: Proyecto, t: number) => {
         // Cualquier mordisco cuenta (con 6 px de aire, como los textos): la tarjeta de un personaje que tapaba un 15 % de
         // BRASIL dejaba «BRA…» asomando (Perfil de líder, 20-10); el 20 % de antes lo dejaba pasar.
         for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5 && solape(caja, 6) > 0.03 * area) borde = 0;
+        // Ni bajo la placa de telemetría de la misión (src/mision-starship.ts): «[A» de COLOMBIA asomaba junto a
+        // «STARSHIP · ASCENSO» en el 9:16 de Necoclí (QA 12-11).
+        const cw = map.getContainer().clientWidth, ch = map.getContainer().clientHeight;
+        for (const f of placasMision.values()) if (solape([f[0] * cw, f[1] * ch, f[2] * cw, f[3] * ch], 6) > 0.03 * area) borde = 0;
       }
     }
     const k = `${fuente}|${iso}`;
