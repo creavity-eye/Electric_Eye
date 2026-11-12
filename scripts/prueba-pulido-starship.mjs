@@ -53,6 +53,17 @@ for (const [nom, clase, lon, lat] of [['Sáhara (desierto)', 6, 5.0, 25.0], ['Gr
   ok(corr(a, b) > 0.99 || a.every((q) => q === 0), `${nom}: sin dosel de copas`);
 }
 ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
+// Copas en coliflor (racimos de hojas de 1–2 m), no cúpulas lisas: variación a 0,5 m relativa a la desviación total.
+// Cúpulas lisas daban 0,14 (se leían como guijarros desde el dron, QA 12-11); racimos ≥ 0,22.
+{
+  let s1 = 0, n = 0, m = 0, m2 = 0;
+  for (let j = 0; j < 300; j++) for (let i = 0; i < 300; i++) {
+    const X = 1000 + i * 0.5, Y = 2000 + j * 0.5, a = dosel(X, Y, {az: 250, el: 20}), b = dosel(X + 0.5, Y, {az: 250, el: 20});
+    s1 += Math.abs(b - a); m += a; m2 += a * a; n++;
+  }
+  const r = s1 / n / Math.sqrt(m2 / n - (m / n) ** 2);
+  ok(r >= 0.22, `dosel: copas con racimos de hojas, no cúpulas lisas (rugosidad fina ${r.toFixed(2)} ≥ 0,22)`);
+}
 // Ciudad: tejados poco saturados y variados encima de la foto (cualquier pueblo o ciudad), no manchas de un color.
 {
   const [x, y] = tesela(-76.784, 8.426, 16);
@@ -66,7 +77,7 @@ ok(Math.abs(dosel(10, 10) - dosel(10, 10)) === 0, 'dosel: determinista');
 const dir = (mkdirSync(join(raiz, '.tmp'), {recursive: true}), mkdtempSync(join(raiz, '.tmp', 'prueba-pulido-')));
 try {
   const entrada = join(dir, 'e.ts');
-  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision} from '${raiz}src/mision-starship.ts';\nimport {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';\nimport {escenaCielo} from '${raiz}src/entorno-cielo.ts';\nexport {THREE, misionStarship, planMision, torreLanzamiento, escenaCielo};`);
+  writeFileSync(entrada, `import * as THREE from 'three';\nimport {misionStarship, planMision, factorNubeSuelo} from '${raiz}src/mision-starship.ts';\nimport {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';\nimport {escenaCielo} from '${raiz}src/entorno-cielo.ts';\nexport {THREE, misionStarship, planMision, factorNubeSuelo, torreLanzamiento, escenaCielo};`);
   const salida = join(dir, 'p.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
     mainFields: ['module', 'main'], loader: {'.glsl': 'text', '.png': 'empty', '.jpg': 'empty', '.svg': 'empty', '.css': 'empty'}});
@@ -120,6 +131,13 @@ try {
   const t90 = p90(tops);
   ok(t90 < 45, `nube: su techo deja ver la pila de 121 m y la torre (p90 del techo ${t90.toFixed(0)} m < 45 m)`);
   ok(r90 > 6 * z90, `nube: se extiende en horizontal (p90 radio ${r90.toFixed(0)} m > 6 × altura)`);
+  // La nube es del suelo: con la pila agrandada para leerse en vuelo (×60 a 15 km) no crece con ella (QA 12-11: tortita
+  // crema de ~40 km sobre el golfo a t=10–20 s); en la mesa sigue el factor compartido de la pila.
+  ok(typeof m.factorNubeSuelo === 'function' && m.factorNubeSuelo(1, 60, 15000) <= 1.001 && m.factorNubeSuelo(2.5, 2.5, 20) === 2.5
+    && m.factorNubeSuelo(1, 3, 0) === 3, 'nube: factor de la plataforma en vuelo, el de la pila sobre la mesa');
+  const fuenteM = readFileSync(join(raiz, 'src', 'mision-starship.ts'), 'utf8');
+  ok(/vCob = clamp\(r \/ max\(rMin/.test(fuenteM) && /mix\(0\.16, 1\.0, vCob\)/.test(fuenteM), 'estela: ensanchada al mínimo en píxeles, con el alfa de su ancho real (sin tubo blanco opaco)');
+  ok(/pxReal > 3 \?/.test(fuenteM), 'nube: de lejos se apaga en vez de mantener bocanadas de 13 px');
 } finally { rmSync(dir, {recursive: true, force: true}); }
 
 // ── 3 y 4. Proyecto ─────────────────────────────────────────────────────────────────────────────────────────────

@@ -448,6 +448,7 @@ varying float vAlt;
 varying vec3 vN;
 varying vec3 vP;
 varying float vRuido;
+varying float vCob;
 ${GLSL_RUIDO}
 void main() {
   float edad = uT - aT;
@@ -463,7 +464,12 @@ void main() {
   float r0 = (uR0 + uCrece * sqrt(e)) * (1.0 + h * uAbre) * (0.72 + 0.56 * n);
   float r = min(r0, uR0 * 14.0);
   vec4 cc = projectionMatrix * modelViewMatrix * vec4(c, 1.0);
-  r = max(r, uMinPx * max(cc.w, 0.0) / uFoco * (0.8 + 0.4 * n));
+  // Grosor mínimo en píxeles para que no parpadee, pero con la tinta que le toca: una estela real de 20–40 m vista desde
+  // cientos de km ocupa menos de un píxel; ensanchada a 10 px con alfa entero era un tubo blanco opaco cruzando el golfo
+  // (QA noche-imagen 12-11, t=20–26 s). Se conserva la «cantidad» de humo: alfa × ancho real / ancho pintado.
+  float rMin = uMinPx * max(cc.w, 0.0) / uFoco * (0.8 + 0.4 * n);
+  vCob = clamp(r / max(rMin, 1e-6), 0.0, 1.0);
+  r = max(r, rMin);
   vec3 p = c + aRadial * r;
   vN = aRadial;
   vP = p;
@@ -486,9 +492,10 @@ varying float vAlt;
 varying vec3 vN;
 varying vec3 vP;
 varying float vRuido;
+varying float vCob;
 void main() {
   if (vEdad < 0.0) discard;
-  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001);
+  float a = uOp * exp(-vEdad / uVida) * smoothstep(0.0, uEntrada, vEdad + 0.0001) * mix(0.16, 1.0, vCob);
   // Se pierde en altura: densa en la troposfera, tenue por encima de ~40 km, nada por encima de ~170 km.
   a *= mix(1.0, mix(1.0, 0.3, smoothstep(30000.0, 100000.0, vAlt)) * (1.0 - smoothstep(140000.0, 175000.0, vAlt)), uAltura);
   vec3 n = normalize(vN);
@@ -787,6 +794,17 @@ const puntos = (n: number, anillo = false) => {
     geo.setDrawRange(0, n);
   };
   return {obj, empezar, linea, poner, acabar};
+};
+
+/** Metros (de cohete) de la base de la pila sobre la mesa; separados, muy lejos. */
+const altPilaM = (z: number, mesa: number, kfp: number, separado: boolean) => (!separado ? Math.max(0, z - mesa) / kfp : 1e6);
+/**
+ * Factor de lectura de la nube del suelo: el de la pila mientras la pila está en ella (escalas de lectura compartidas,
+ * hasta ~300 m), y el de la plataforma después; nunca crece con el agrandamiento de la pila en vuelo.
+ */
+export const factorNubeSuelo = (fpPad: number, fpPila: number, altPila: number) => {
+  const k = Math.min(1, Math.max(0, (altPila - 150) / 300));
+  return Math.max(1, fpPila * (1 - k) + Math.min(fpPila, fpPad) * k);
 };
 
 /** Rótulo de texto en pantalla (canvas propio; se redibuja solo si cambia el texto o la escala). */
@@ -1710,8 +1728,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // ── Suelo y nube de lanzamiento ──
     // Mismo factor de lectura que pila, torre y mesa (escalas de lectura compartidas): con uno propio la nube crecía
     // más que la torre y la tapaba (crítico 11-11, PC t=4: «bola blanca»).
-    const fNube = Math.max(1, fpB);
-    const altPila = !separado ? Math.max(0, pN.z - mesa) / kfp : 1e6; // metros de cohete sobre la mesa
+    // La nube es del SUELO: lleva el factor de la plataforma (torre y mesa), no el de la pila en vuelo. Con la cámara de
+    // seguimiento la pila se agranda para leerse a 15–40 km de altura (legible()) y la nube crecía con ella hasta una
+    // tortita de ~40 km sobre el golfo (QA noche-imagen 12-11, t=10–13 s): una nube real de despegue mide ~1 km y se disipa.
+    const fNube = factorNubeSuelo(fpPad, fpB, altPilaM(pN.z, mesa, kfp, separado));
+    const altPila = altPilaM(pN.z, mesa, kfp, separado); // metros de cohete sobre la mesa
     suelo.scale.setScalar(Math.max(1, (60 * mppPad) / (110 * k)));
     (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-altPila / 260) * (s > 0 ? 1 : 0);
     suelo.visible = s > 0 && !separado;
@@ -1773,7 +1794,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       x = x * fNube - 1.4 * drift;
       y = y * fNube + 1.1 * drift;
       b.p.set(x, y, z);
-      b.tam = Math.max(Math.min(60, tam) * fNube * k, (13 + 6 * azar(i, 9)) * mppPad);
+      // Mínimo de 13–19 px por bocanada solo mientras la nube se resuelve en pantalla: de lejos (z ≤ 11) la nube real
+      // mide unos píxeles y se apaga en vez de quedarse como una mancha crema de decenas de km.
+      const tamReal = Math.min(60, tam) * fNube * k;
+      const pxReal = mppPad > 0 ? tamReal / mppPad : 1e9;
+      b.tam = pxReal > 3 ? Math.max(tamReal, (13 + 6 * azar(i, 9)) * mppPad) : tamReal;
+      const lejos = Math.min(1, pxReal / 3);
       b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
       // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
       const nx = x / (240 * fNube);
@@ -1797,7 +1823,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         hueco = 1 - engOn * dentro;
         b.c.lerp(fuego, 0.45 * engOn * Math.exp(-Math.max(0, borde - rH) / (1.5 * rH)) * Math.exp(-altPila / 500));
       }
-      b.a = hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+      b.a = lejos * hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
     }, solLocal);
 
     // ── Estela ──

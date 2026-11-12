@@ -382,8 +382,17 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
   let luz;
   if (h <= 0) luz = -0.85; // claro: sotobosque en sombra
   else {
-    const lam = (N1.nx * sx * ce + N1.ny * sy * ce + N1.nz * se) / Math.hypot(N1.nx, N1.ny, N1.nz);
-    luz = 0.6 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+    // Copa en coliflor, no cúpula lisa: racimos de hojas de ~1–2 m inclinan la normal (una cúpula lisa por copa se leía
+    // como guijarros o escamas desde el dron; QA noche-imagen 12-11). Dos octavas giradas, más marcadas hacia el borde.
+    const borde = 1 - Math.min(1, N1.nz);
+    const gx = ruido(u / 1.6 + 17, v / 1.6) + 0.5 * ruido(u / 0.8 - 3, v / 0.8 + 41);
+    const gy = ruido(u / 1.6, v / 1.6 + 29) + 0.5 * ruido(u / 0.8 + 13, v / 0.8 - 7);
+    const k2 = 0.55 + 0.6 * borde;
+    const nx = N1.nx + k2 * gx, ny = N1.ny + k2 * gy, nz = N1.nz;
+    const lam = (nx * sx * ce + ny * sy * ce + nz * se) / Math.hypot(nx, ny, nz);
+    luz = 0.7 * (Math.max(-0.2, lam) - 0.45) / 0.55 + 0.55 * N1.tono; // especies: tono propio por copa
+    // Hueco de sombra entre racimos dentro de la copa.
+    luz -= 0.22 * Math.max(0, -ruido(u / 1.1 + 5, v / 1.1 - 9) - 0.35);
   }
   // Sombra proyectada: algo más alto entre el punto y el sol.
   const tg = se / ce;
@@ -392,8 +401,11 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
     if (hs > h + paso * tg) { luz = Math.min(luz, -0.4 - 0.25 * (h <= 0)); break; }
   }
   const manchas = 0.34 * fbm(X / 220 + 40, Y / 220) + 0.18 * fbm(X / 60, Y / 60 + 21);
+  ULTIMO_DOSEL.tono = h > 0 ? N1.tono : 0;
   return Math.max(-1, Math.min(1, luz * 0.8 + manchas));
 };
+/** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
+export const ULTIMO_DOSEL = {tono: 0};
 
 export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
   const T = cargarTexturas();
@@ -438,7 +450,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
       const ci = 2 * i + 1, cj = 2 * j + 1;
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
-      let d = 0, wb = 0, wu = 0;
+      let d = 0, wb = 0, wu = 0, tonoCopa = 0;
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
@@ -448,7 +460,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         if (c === 5) wu += w;
         if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
           const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
-          if (amp > 0) d += w * amp * dosel(X, Y, sol);
+          if (amp > 0) { d += w * amp * dosel(X, Y, sol); tonoCopa += w * amp * ULTIMO_DOSEL.tono; }
           else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
         }
@@ -500,7 +512,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
         continue;
       }
       const f = Math.min(1, wb);
-      if (d > 0) { out[o] = 255 - 70 * f; out[o + 1] = 246 - 18 * f; out[o + 2] = 228 - 128 * f; out[o + 3] = d * 255; }
+      // Luz del dosel: verde oliva claro y poco saturado (hoja al sol a la luz de la tarde), con tinte por especie;
+      // el amarillo limón saturado de antes (185, 228, 100) hacía brillar cada copa como una escama.
+      if (d > 0) { const tq = tonoCopa; out[o] = 255 - (92 - 60 * tq) * f; out[o + 1] = 246 - (52 - 20 * tq) * f; out[o + 2] = 228 - (122 + 30 * tq) * f; out[o + 3] = d * 255; }
       else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * 255; }
     }
   }
