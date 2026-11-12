@@ -92,13 +92,14 @@ const bajoLaNave = (e: ElemOrbital) => {
   return {seco, rumbo, plan};
 };
 /** Teselas de detalle (alta resolución) bajo la órbita de cada lanzamiento, ya cargadas. */
-const detallesListos = new Map<string, DetalleTierra | null>();
+const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: DetalleTierra | null}>();
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
 const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
   const k = claveDetalle(e);
   if (detallesListos.has(k)) return;
   const {seco, rumbo} = bajoLaNave(e);
-  detallesListos.set(k, await cargarDetalleTierra(seco[0], seco[1], rumbo));
+  const [grueso, fino] = await Promise.all([cargarDetalleTierra(seco[0], seco[1], rumbo), cargarDetalleTierra(seco[0], seco[1], rumbo, true)]);
+  detallesListos.set(k, {grueso, fino});
 }));
 export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
@@ -594,7 +595,8 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Bajo la nave: la traza real del lanzamiento en el SECO, y la Tierra que gira ~4° por minuto de órbita (comprimido).
   const {seco, rumbo} = bajoLaNave(e);
   if (!detallesListos.has(claveDetalle(e))) void precargarDetalles(p);
-  tierraReal?.fijarDetalle(detallesListos.get(claveDetalle(e)) ?? null);
+  const det = detallesListos.get(claveDetalle(e));
+  tierraReal?.fijarDetalle(det?.grueso ?? null, det?.fino ?? null);
   // La Tierra pasa bajo la órbita a la velocidad real (7,67 km/s a 400 km): ángulo = v·t / (R + h), con t el tiempo del
   // vídeo desde la inserción (determinista por fotograma; el reloj de la misión no se comprime en este plano).
   const avance = (((t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt)) * (180 / Math.PI);

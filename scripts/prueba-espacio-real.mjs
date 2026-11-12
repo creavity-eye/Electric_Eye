@@ -56,7 +56,14 @@ if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón co
   if (!/dot\(c, c\) < rd \* rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
   if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
 }
-if (!/fijarDetalle\(detallesListos/.test(ve)) mal('la vista espacial no pone la tesela de detalle');
+if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km y fina ≈0,5 km)');
+// Suelo cercano a 1080p (12-11, orden del usuario «subir el límite de resolución»): tesela fina al máximo de Blue Marble NG.
+{
+  const fino = Number(tr.match(/NIVEL_FINO = (\d+)/)?.[1]);
+  const km = ((288 / 2 ** fino) / 512) * 111.32;
+  if (!(km <= 0.55)) mal(`tesela fina a ${km.toFixed(2)} km por texel (≤ 0,55 km)`);
+  for (const u of ['texture2D(detMapa2', 'texture2D(detAux2']) if (!tr.includes(u)) mal(`el sombreador no usa la tesela fina («${u}»)`);
+}
 if (!/precargarDetalles\(p\)\]\)/.test(ve)) mal('la exportación no espera a la tesela de detalle');
 // Cobertura: misma cuenta que teselasDetalle (sin navegador).
 const g = 288 / 2 ** nivel;
@@ -68,7 +75,7 @@ for (const [lat, rumbo] of [[8, 20], [26, 97], [28, 60], [45, 90], [-30, 45]]) {
   const alto = (f1 - f0 + 1) * g;
   if (alto < 20) mal(`detalle de ${alto}° de alto en lat ${lat}`);
 }
-if (!/36° × 24°/.test(tr) || !/cLon \+ 18/.test(tr)) mal('la tesela de detalle no cubre ~36° × 24°');
+if (!/36° × 24°/.test(tr) || !/grueso: \{semiLon: 18, semiLat: 12, delante: 7\}/.test(tr)) mal('la tesela de detalle no cubre ~36° × 24°');
 
 // Con red: nitidez de una tesela real (nubes VIIRS sobre el Caribe) frente a la textura global.
 if (process.argv.includes('--red')) {
