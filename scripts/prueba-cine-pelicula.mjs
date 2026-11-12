@@ -100,7 +100,13 @@ if (!existsSync(join(DATOS, 'eox', '0', '0', '0.jpg'))) {
     const fila = (n, x) => `${n.padEnd(22)} lum ${x.lum.toFixed(2)} · contraste ${x.contraste.toFixed(2)} · R/B ${x.rb.toFixed(2)} (luces ${x.rb_luces.toFixed(2)}, sombras ${x.rb_sombras.toFixed(2)}) · sat ${x.sat.toFixed(2)} · quemado ${(x.quemado * 100).toFixed(1)} %`;
     for (const k of Object.keys(m)) console.log(`     ${fila(k, m[k])}`);
     const d = m.dorada, P = PERFIL_DORADA;
-    if (d.rb < P.rbMin || d.rb > P.rbMax) fallos.push(`hora dorada: R/B ${d.rb.toFixed(2)} fuera de ${P.rbMin}–${P.rbMax}`);
+    // Mínimo sobre TIERRA (el agua se protege del viraje y sigue azul: con el mar de agua viva, azul petróleo, el cuadro
+    // entero bajaba a 1,23 con la tierra en hora dorada; 12-11). Máximo sobre el cuadro entero: que el mar no se embarre.
+    const nt = spawnSync('python3', ['execution/naturalidad_foto.py', r.doradaSin, r.dorada], {encoding: 'utf8'});
+    const rbT = nt.status === 0 ? JSON.parse(nt.stdout)[r.dorada].rb_tierra ?? d.rb : d.rb;
+    console.log(`     dorada: R/B de la tierra ${rbT.toFixed(2)}`);
+    if (rbT < P.rbMin) fallos.push(`hora dorada: R/B de la tierra ${rbT.toFixed(2)} < ${P.rbMin}`);
+    if (d.rb > P.rbMax) fallos.push(`hora dorada: R/B ${d.rb.toFixed(2)} > ${P.rbMax} (el mar se embarra)`);
     if (d.contraste < P.contrasteMin || d.contraste > P.contrasteMax) fallos.push(`hora dorada: contraste ${d.contraste.toFixed(2)} fuera de ${P.contrasteMin}–${P.contrasteMax}`);
     if (d.quemado > P.quemadoMax) fallos.push(`hora dorada: ${(d.quemado * 100).toFixed(1)} % quemado`);
     if (d.rb_luces <= d.rb_sombras) fallos.push('hora dorada: luces no más cálidas que las sombras');
