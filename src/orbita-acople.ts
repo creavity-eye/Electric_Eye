@@ -159,7 +159,9 @@ export const inicioEspacio = (enOrbita: number) => enOrbita - 0.5;
  * servidor/regreso-propulsor.mjs para que la captura del propulsor acabe antes.
  */
 export const PRELUDIO_ESPACIO = 3;
-export const DISOLVER_ESPACIO = 2;
+// 12-11 (render del PC del usuario): el fundido encadenado de 2 s dejaba la torre fantasma sobre la Tierra. Ahora es un
+// corte casi limpio (0,3 s, ≤ 0,4 s pedido): la torre con el propulsor capturado → la nave subiendo en el espacio.
+export const DISOLVER_ESPACIO = 0.3;
 
 /** Rótulo de la marca de concepto (siempre visible en la vista espacial). */
 export const MARCA_CONCEPTO = {es: 'CONCEPTO · perfil típico · escala real', en: 'CONCEPT · typical profile · true scale'};

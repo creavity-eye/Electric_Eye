@@ -14,7 +14,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 /** Segundos de subida al espacio antes del SECO (src/orbita-acople.ts, PRELUDIO_ESPACIO): ahí ya manda la vista espacial. */
 export const PRELUDIO_ESPACIO = 3;
 /** Segundos del fundido del mapa a la vista espacial (src/orbita-acople.ts, DISOLVER_ESPACIO). */
-export const DISOLVER_ESPACIO = 2;
+export const DISOLVER_ESPACIO = 0.3;
 /** Si tras la captura quedan menos de estos segundos de mapa antes de la subida al espacio, la toma de la captura sigue
  *  hasta el final del fundido (12-11: volvía 1,4 s el plano general a z12 y luego se fundía: un fogonazo de mapa). */
 export const HUECO_MINIMO_ESPACIO = 2.5;
@@ -170,7 +170,7 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       // Captura justo antes de la subida al espacio: sin vuelta al plano de antes (duraría un instante); la torre sigue en
       // cuadro y la vista espacial se funde sobre ella.
       const conCaptura = m.id === 'captura' || (r.torre && m.id === 'aterrizaje');
-      if (conCaptura && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + DISOLVER_ESPACIO + 0.2);
+      if (conCaptura && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + Math.max(DISOLVER_ESPACIO, 1) + 0.2);
       const nuevas = hacer(a, b);
       const antes = camara.filter((k) => k.t < a - 0.02);
       const despues = camara.filter((k) => k.t > b + 0.02);
