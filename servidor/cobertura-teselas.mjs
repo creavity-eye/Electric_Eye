@@ -274,7 +274,12 @@ export {MATERIALES_TEJADO, tejadosRegion};
  * (cultivo, rastrojo, barbecho). Antes: la textura de tierra repetida daba una red de celdas «de hoja» (barrido 12-11).
  * Devuelve [-1, 1]. `mPx`: metros por píxel (lo más fino que no se resuelve se apaga en vez de hacer grano).
  */
-export const surcos = (X, Y, mPx = 1) => {
+/** Mancha de humedad del suelo (−1…1): dos octavas de ruido en ejes girados 37° y 71° (sin filas alineadas). */
+const humedad = (X, Y) => {
+  const r = (x, y, a, e) => { const c = Math.cos(a), s = Math.sin(a); return ruido((x * c - y * s) / e + 17, (x * s + y * c) / e - 4); };
+  return 0.65 * r(X, Y, 0.65, 70) + 0.35 * r(X, Y, 1.24, 23);
+};
+export const surcos = (X, Y, mPx = 1, grafico = false) => {
   const COM = 3200;
   const ci = Math.floor(X / COM + 0.3 * ruido(Y / 2000, 3)), cj = Math.floor(Y / COM + 0.3 * ruido(X / 2000, 9));
   const th = (hash(ci * 5 + 1, cj * 3 + 7) - 0.5) * 1.2 + (hash(ci, cj) < 0.5 ? 0 : Math.PI / 2);
@@ -294,6 +299,13 @@ export const surcos = (X, Y, mPx = 1) => {
   let v = (id1 - 0.5) * 0.7; // tono propio de la parcela
   const tipo = id2; // < 0,35 surcos marcados (tierra labrada) · < 0,75 cultivo en hileras · resto rastrojo/pasto
   const sw = b - fila * ancho;
+  // Estilos gráficos: parcela, lindes y humedad; sin surcos ni rodadas (en el atlas se leían como persiana, QA 12-11).
+  if (grafico) {
+    v += humedad(X, Y) * 0.14;
+    const lw0 = 2 + 2 * hash(fila, col);
+    if (borde < lw0 + mPx) v = v * 0.4 - 0.55 * Math.max(0, 1 - Math.max(0, borde - lw0) / Math.max(mPx, 0.5));
+    return Math.max(-1, Math.min(1, v));
+  }
   v += (tipo < 0.35 ? 0.45 : tipo < 0.75 ? 0.22 : 0.06) * Math.cos((2 * Math.PI * sw) / 0.75) * ver(0.75);
   // Bandas de pasada de 12 m (sembradora/segadora): ±, suaves.
   v += (tipo < 0.75 ? 0.03 : 0.05) * Math.sin((2 * Math.PI * sw) / 12 + id1 * 6) * ver(12);
@@ -301,10 +313,13 @@ export const surcos = (X, Y, mPx = 1) => {
   if (tipo >= 0.35 && tipo < 0.9) {
     const q = ((sw + id2 * 24) % 24 + 24) % 24;
     const h = Math.min(Math.abs(q - 11.1), Math.abs(q - 12.9));
-    v -= 0.45 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * ver(1.8);
+    // Huella fina y rota (no continua): con 0,45 y el desenfoque de campo se leía como persiana (QA 12-11, Járkov z17).
+    v -= 0.22 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * ver(1.8) * (0.55 + 0.45 * ruido(X / 30 + 3, Y / 30 + 1));
   }
   // Variación de suelo dentro de la parcela (humedad, manchas de 30–80 m).
-  v += 0.22 * ruido(X / 45 + 17, Y / 45 - 4);
+  // Humedad del suelo: ruido girado y con dos octavas. El de valor en ejes se alineaba en filas y, en perspectiva y con
+  // desenfoque, salía como franjas paralelas sobre toda la parcela (QA 12-11, Járkov z17).
+  v += humedad(X, Y) * 0.14;
   // Linde: franja de hierba/zanja de 2–4 m más oscura.
   const lw = 2 + 2 * hash(fila, col);
   if (borde < lw + mPx) v = v * 0.4 - 0.55 * Math.max(0, 1 - Math.max(0, borde - lw) / Math.max(mPx, 0.5));
@@ -350,7 +365,7 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // salmón lisa (ronda 3, Nueva York geopolítico z10).
         // Cultivo a escala de calle: la parcela real (surcos) en vez del rayado diagonal fijo en píxeles de pantalla.
         const f = c === 4 && z >= 15
-          ? 1 + 0.16 * p * 1.2 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG)
+          ? 1 + 0.16 * p * 1.2 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG, true)
           : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
@@ -523,7 +538,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
           // La textura de tierra repetida pintaba una red de triángulos blancos sobre todos los campos a z13–17 (barrido
           // 12-11, estepa de Járkov): fuera. Entre z13 y z15 la foto de 10 m ya dibuja las parcelas reales; solo humedad.
           const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
-          d += w * (amp * 0.6 * surcos(X, Y, mPx) + (1 - amp) * 0.12 * ruido(X / 45 + 17, Y / 45 - 4));
+          d += w * (amp * 0.6 * surcos(X, Y, mPx) + (1 - amp) * 0.1 * humedad(X, Y));
           continue;
         }
         const t = T[nom];
