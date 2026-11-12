@@ -51,7 +51,7 @@ await caso('piezas contiguas, sin huecos y con bordes en múltiplos de la hoja (
   }
 });
 await caso('N automático: 8 en el PC del usuario (16 hilos, 31 GB, tarjeta), 1 sin tarjeta, EE_RENDER_TRAMOS manda', () => {
-  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, forzado: ''}), 8);
+  assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, forzado: ''}), 6);
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 8, memoriaGB: 16, forzado: ''}), 4);
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: false, nucleos: 16, memoriaGB: 31, forzado: ''}), 1);
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, forzado: '3'}), 3);

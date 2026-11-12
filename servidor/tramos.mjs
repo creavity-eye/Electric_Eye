@@ -53,9 +53,10 @@ export const repartirTrabajadores = (piezas, n) => {
 
 /**
  * Cuántas páginas a la vez. EE_RENDER_TRAMOS lo fija (1 = como antes: una sola página, el vídeo de un tirón). Si no:
- * la mitad de los hilos de la CPU (cada página usa también hilos del navegador y del proceso de GPU), como mucho 8, y
+ * la mitad de los hilos de la CPU (cada página usa también hilos del navegador y del proceso de GPU), como mucho 6 (cada
+ * página lleva su mapa a 4K en la GPU: 8 podían agotar los 6 GB de VRAM de una RTX 4050 portátil; sin medir aún), y
  * lo que quepa en memoria (~3 GB por página con el mapa a 4K por el supermuestreo y sus teselas). En el PC del usuario
- * (Ryzen 7 7840HS, 16 hilos, 31 GB, RTX 4050 Laptop) salen 8.
+ * (Ryzen 7 7840HS, 16 hilos, 31 GB, RTX 4050 Laptop) salen 6; EE_RENDER_TRAMOS=8 si la GPU aguanta.
  * Sin tarjeta gráfica (SwiftShader) el dibujo ya usa todos los núcleos: una sola página. Nunca más que piezas.
  */
 export const tramosAutomaticos = ({total = Infinity, fps = 30, gpu = true, nucleos = cpus().length, memoriaGB = totalmem() / 2 ** 30,
@@ -64,7 +65,7 @@ export const tramosAutomaticos = ({total = Infinity, fps = 30, gpu = true, nucle
   if (forzado != null && forzado !== '' && Number(forzado) >= 1) return Math.max(1, Math.min(16, Math.floor(Number(forzado)), piezas));
   const porCpu = Math.max(1, Math.floor(nucleos / 2));
   const porMemoria = Math.max(1, Math.floor(memoriaGB / 3));
-  return Math.max(1, Math.min(gpu === false ? 1 : 8, porCpu, porMemoria, piezas));
+  return Math.max(1, Math.min(gpu === false ? 1 : 6, porCpu, porMemoria, piezas));
 };
 
 /**
