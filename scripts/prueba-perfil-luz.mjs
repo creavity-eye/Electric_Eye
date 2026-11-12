@@ -4,7 +4,7 @@
 // definición de métricas que se usó con los vídeos de referencia). Umbrales del perfil «día / hora dorada sobre tierra
 // vista desde el aire» (medido el 10-11: nuestro mapa daba contraste 0,14, R/B 0,78, lum 0,23 frente a 0,73 / 1,16 /
 // 0,43 del referente):
-//   · contraste (p95−p5 de luminancia) ≥ 0,40 · luminancia media 0,28–0,55 · R/B medio ≥ 0,95 (no frío)
+//   · contraste (p95−p5 de luminancia) ≥ 0,40 · luminancia media 0,28–0,55 · R/B medio de la tierra ≥ 0,95 (no frío; el agua sigue azul)
 //   · dos temperaturas: R/B de las luces (p90+) ≥ 1,15 y ≥ R/B de las sombras (p10−) + 0,15
 //   · sin quemar: ≤ 2 % del cuadro por encima de 0,97 · saturación HSV media ≤ 0,55 (sin verdes de neón).
 //   · techo de contraste 0,52 y NATURALIDAD frente al mismo fotograma sin etalonar (execution/naturalidad_foto.py):
@@ -60,7 +60,10 @@ export const juzgar = (m, nat) => {
   if (m.contraste > PERFIL.contrasteMax) mal.push(`contraste ${m.contraste.toFixed(2)} > ${PERFIL.contrasteMax} (aspecto HDR)`);
   if (m.contraste < PERFIL.contrasteMin) mal.push(`contraste ${m.contraste.toFixed(2)} < ${PERFIL.contrasteMin}`);
   if (m.lum < PERFIL.lumMin || m.lum > PERFIL.lumMax) mal.push(`luminancia ${m.lum.toFixed(2)} fuera de ${PERFIL.lumMin}–${PERFIL.lumMax}`);
-  if (m.rb < PERFIL.rbMin) mal.push(`R/B ${m.rb.toFixed(2)} < ${PERFIL.rbMin} (frío)`);
+  // R/B medio sobre TIERRA (el perfil es «sobre tierra vista desde el aire»; el agua se protege del viraje y sigue azul:
+  // 12-11, Urabá con 34 % de mar azul petróleo daba 0,93 en el cuadro entero y 1,10 en tierra). Sin máscara, el cuadro entero.
+  const rbT = nat?.rb_tierra ?? m.rb;
+  if (rbT < PERFIL.rbMin) mal.push(`R/B ${nat?.rb_tierra != null ? 'de la tierra ' : ''}${rbT.toFixed(2)} < ${PERFIL.rbMin} (frío)`);
   if (m.rb_luces < PERFIL.rbLucesMin) mal.push(`R/B de luces ${m.rb_luces.toFixed(2)} < ${PERFIL.rbLucesMin}`);
   if (m.rb_luces - m.rb_sombras < PERFIL.separacionMin) mal.push(`luces ${m.rb_luces.toFixed(2)} y sombras ${m.rb_sombras.toFixed(2)} sin dos temperaturas`);
   if (m.sat > PERFIL.satMax) mal.push(`saturación ${m.sat.toFixed(2)} > ${PERFIL.satMax} (colores de neón)`);
@@ -113,7 +116,7 @@ try {
   for (const [nombre, ruta] of rutas) {
     const mal = juzgar(m[ruta], nat[ruta]);
     const x = nat[ruta];
-    console.log(`${mal.length ? 'MAL ' : 'bien'} ${fila(nombre, m[ruta])}\n     naturalidad: ΔE ${x.de.toFixed(1)} · luces ${x.luces.toFixed(2)} · amarillo ${x.amarillo.toFixed(2)} · agua HF ${x.agua_hf.toFixed(2)}× · bloques ${x.bloques.toFixed(2)}× (agua ${(x.agua * 100).toFixed(0)} %)`);
+    console.log(`${mal.length ? 'MAL ' : 'bien'} ${fila(nombre, m[ruta])}\n     naturalidad: R/B tierra ${x.rb_tierra?.toFixed(2) ?? '—'} · ΔE ${x.de.toFixed(1)} · luces ${x.luces.toFixed(2)} · amarillo ${x.amarillo.toFixed(2)} · agua HF ${x.agua_hf.toFixed(2)}× · bloques ${x.bloques.toFixed(2)}× (agua ${(x.agua * 100).toFixed(0)} %)`);
     if (mal.length) fallos.push(`${nombre}: ${mal.join('; ')}`);
   }
   const tanque = 'public/objetos/miniaturas/tanque.webp';

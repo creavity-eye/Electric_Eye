@@ -475,7 +475,7 @@ export const etalonajeCPU = (ctx: CanvasRenderingContext2D, w: number, h: number
  *    suave), con techo de contraste: p95−p5 nunca pasa de 0,58 (0,48 hasta el 11-11: con el relieve más fuerte la nieve quedaba gris rosada y el contraste bajaba de 0,55 a 0,52). Nada local ni ganancia canal a canal.
  *  · Agua (oscura, azul ≥ rojo y ≥ 0,9·verde): solo el 15 % del cambio y suavizado 3×3 para no revelar los
  *    bloques JPEG de la textura.
- *  · Luces: hombro desde 0,72 hasta 0,90 como mucho, y el calor de las luces se apaga por encima de 0,7 (la arena y los
+ *  · Luces: hombro desde 0,72 hasta 0,90 como mucho, y el calor de las luces se apaga entre 0,62 y 0,82 (la arena y los
  *    tejados no viran a amarillo).
  *  · Temperatura: balance suave hacia el sol de la hora (R/B objetivo 1,0 + 0,2·calidez, ganancias de −8 % a +10 %), luces algo
  *    cálidas y sombras algo frías. Saturación sin tocar.
@@ -584,7 +584,10 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       let L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
       L2 = L2 + (L - L2) * 0.85 * agua; // en el agua, casi sin cambio: la textura no da para más
       const kk = L > 1e-4 ? L2 / L : 0;
-      const wl = L2 > 0.35 ? Math.min(1, (L2 - 0.35) / 0.15) * Math.max(0, Math.min(1, (0.62 - L2) / 0.12)) : 0;
+      // Calor de las luces hasta 0,82 (antes se apagaba en 0,74): con el mar de agua viva (azul petróleo y cabrilleo, 12-11)
+      // las luces de Urabá quedaban en R/B 1,13 (perfil ≥ 1,15; referente de hora dorada 1,25–1,6). Por encima de 0,82
+      // (el 1 % más claro: arena, tejados) sigue sin viraje, así no vira a amarillo.
+      const wl = L2 > 0.35 ? Math.min(1, (L2 - 0.35) / 0.15) * Math.max(0, Math.min(1, (0.82 - L2) / 0.2)) : 0;
       // Luces altas (arena, tejados): un 35 % hacia el neutro, que no viren a amarillo.
       // Protección de tonos cálidos: la arena y la roca rojiza (R > 1,25·B) solo un 8 %: al 35 % el Sahara salía oliva.
       const calido = r0 > 1.25 * b0 + 4;
