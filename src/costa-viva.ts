@@ -156,19 +156,8 @@ void main() {
     vec3 cuerpo = vec3(0.07, 0.125, 0.13), cielo = vec3(0.66, 0.72, 0.78);
     float at = 0.6 * cerca;
     col = mix(cuerpo, cielo, refl) * at; alfa = at;
-    // Agua somera de costa abierta (12-11, reel Necoclí t = 27–28,5 s): entre la orilla y donde empieza el agua viva
-    // (≥ 10–26 m de fondo, a 1–3 km) quedaba la foto de 10 m sobreescalada, en bloques de compresión y casi negra tras el
-    // etalonaje. Velo del agua costera turbia (Sentinel-2 del golfo de Urabá: 45, 66, 67; pluma del Atrato junto a la
-    // orilla, más verde parda) al 65 %: la foto sigue dando sus manchas reales, sin bloques. Se apaga entre 2,5 y 2,95 km
-    // (a 3 km la tesela de costa deja de dibujarse) para no marcar su borde; más allá cubre el agua viva.
-    float abiertaC = mar * smoothstep(0.55, 0.95, expo) * smoothstep(2.0, 60.0, d) * (1.0 - smoothstep(2500.0, 2950.0, d));
-    // Sin ruido propio: v_q se repite cada 4096 m y un ruido de celdas ≠ 8 m dejaría costura en el borde de cada tesela.
-    // Cian (rojo ≥ 28 niveles bajo verde y azul): el etalonaje la protege igual que al agua viva (ver agua-viva.ts).
-    vec3 turbia = mix(vec3(0.235, 0.365, 0.345), vec3(0.200, 0.360, 0.390), smoothstep(150.0, 1500.0, d));
-    turbia *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), u_calidez);
-    float aT = 0.65 * abiertaC;
-    col = col * (1.0 - aT) + turbia * aT;
-    alfa = alfa + aT * (1.0 - alfa);
+    // (12-11, 2.ª vuelta) El agua de costa abierta la pinta ya src/agua-viva.ts por estas mismas teselas (pase de costa,
+    // desde la orilla): sin velo aparte, que dejaba un borde visible donde empezaba el oleaje.
   }
 
   // Espuma de rompiente. Referente: playas del Caribe y del golfo vistas en satélite a 0,5–10 m/px (franja blanca rota,

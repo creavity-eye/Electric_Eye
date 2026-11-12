@@ -1,3 +1,4 @@
+import {colorAguaListo} from './agua-viva';
 import {coberturasEnMapa, coberturasFinasListas, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
 import {ampliarPlanoLejano} from './plano-lejano';
@@ -637,6 +638,8 @@ class Renderizador {
 
   private async esperarListo(t?: number) {
     const m = this.map;
+    // Color del agua por región (src/agua-viva.ts): una imagen propia que MapLibre no cuenta como tesela pendiente.
+    if (this.p.estilo === 'hiperreal' || this.p.estilo === 'satelite') await colorAguaListo();
     const t0 = performance.now();
     const limite = t0 + 30000; // red caída o tesela que no llega: no bloquear para siempre
     // Las fronteras de una época no esperan a un reloj fijo: se espera a que estén (epocasListas), con un tope alto solo
