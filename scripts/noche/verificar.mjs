@@ -215,6 +215,9 @@ const pasos = [
   ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   ['Hiperreal: luz, etalonaje y grano deterministas', 'node', ['scripts/prueba-hiperreal-luz.mjs', String(PUERTO_BASE + 16001), '--rapida']],
+  // Render rápido (12-11, Necoclí → ISS a ~1,5 s/fotograma): etalonaje de foto en GPU con la misma imagen (3 fotogramas),
+  // codificación en paralelo y una sola lectura de control por fotograma.
+  ['Render rápido: misma imagen, sin lecturas de más y codificación en paralelo', 'node', ['scripts/prueba-render-rapido.mjs', String(PUERTO_BASE + 16006)]],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,

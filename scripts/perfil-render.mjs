@@ -6,7 +6,7 @@
 // También cuenta los repintados del mapa por fotograma y lo que quedaba pendiente en cada uno.
 //   node scripts/perfil-render.mjs proyecto.json [desdeF] [hastaF] [carpetaCuadros]
 // Variables: EE_BASE (http://127.0.0.1:5174), ANCHO (lado largo de salida, p. ej. 640), Q (parámetros extra de la
-// página, p. ej. "ss=2" o "dibujarSiempre=1"), EE_NAVEGADOR (ruta del navegador). Con carpetaCuadros guarda cada
+// página, p. ej. "ss=2", "dibujarSiempre=1" o "precarga=0"), EE_NAVEGADOR (ruta del navegador), RED=latencia_ms,kbps (red lenta). Con carpetaCuadros guarda cada
 // fotograma en PNG (para comparar píxel a píxel dos versiones del motor).
 import {chromium} from 'playwright-core';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -44,6 +44,14 @@ try {
     });
   }
   await pag.waitForFunction(() => typeof window.eePerfilVideo === 'function', null, {timeout: 60000});
+  // RED=latencia_ms,kbps: red lenta simulada (tras cargar la página: solo las teselas y datos del render) (p. ej. RED=400,2000 para datos por el móvil).
+  if (process.env.RED) {
+    const [lat, kbps] = process.env.RED.split(',').map(Number);
+    const cdp = await pag.context().newCDPSession(pag);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', {offline: false, latency: lat, downloadThroughput: (kbps * 1000) / 8,
+      uploadThroughput: (kbps * 1000) / 8});
+  }
   const r = await pag.evaluate(([p]) => window.eePerfilVideo(p, 960), [p]);
   const n = Math.max(1, Number(hastaF) - Number(desdeF) - 1);
   console.log(`Total ${(r.total / 1000).toFixed(1)} s · hasta el primer fotograma ${(r.primero / 1000).toFixed(1)} s · ` +

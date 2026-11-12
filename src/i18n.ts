@@ -142,7 +142,7 @@ export const DICCIONARIO: Record<string, string> = {
   'No pude leer los trabajos (¿está el servidor de Electric Eye en marcha?).': 'I could not read the projects (is the Electric Eye server running?).',
   'desconocido (el servidor de render no responde)': 'unknown (the render server is not responding)',
   'Al abrir desde el icono, Electric Eye se actualiza solo desde GitHub.': 'When opened from the icon, Electric Eye updates itself from GitHub.',
-  '(vacía)': '(empty)', 'Cargando mapa': 'Loading map', 'Cerrando archivo': 'Closing file', 'fotogramas': 'frames', 'Pasos (texto; …)': 'Steps (text; …)', 'Ritmo (s por paso)': 'Pace (s per step)',
+  '(vacía)': '(empty)', 'Cargando mapa': 'Loading map', 'Precargando teselas': 'Preloading tiles', 'Cerrando archivo': 'Closing file', 'fotogramas': 'frames', 'Pasos (texto; …)': 'Steps (text; …)', 'Ritmo (s por paso)': 'Pace (s per step)',
   // Tipos de elemento (NOMBRE_TIPO de src/main.ts y nombres por defecto de src/proyecto.ts).
   'Gráfico': 'Chart', 'Tráfico': 'Traffic', 'Situación': 'Situation', 'Cifra': 'Figure', 'Apagón': 'Blackout',
   'Capa temática': 'Thematic layer', 'Capa': 'Layer', 'Frente con datos': 'Front line with data', 'Rótulo de fecha': 'Date label',

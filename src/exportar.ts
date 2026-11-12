@@ -291,6 +291,9 @@ class Renderizador {
   readonly cortes: number[];
   /** Perfil: repintados del mapa en el fotograma en curso. */
   private rendersFotograma = 0;
+  /** Mientras se recorre la trayectoria (precargarTrayectoria): direcciones de las teselas que pide el mapa. */
+  private teselasPedidas: Set<string> | null = null;
+  private soloPedir = false;
 
   /**
    * `_anchoPedido` se ignora: antes era el ancho del marco del editor, que depende de la ventana, y con un marco de
@@ -362,6 +365,11 @@ class Renderizador {
       maxCanvasSize: [8192, 8192],
       // Sin esto MapLibre recorta en silencio a 60° (un render a 62° salía idéntico al de 60° en el 99,6 % de los px).
       maxPitch: 80,
+      // Sin cambiar la petición: solo apunta las teselas que el mapa pide mientras se recorre la trayectoria.
+      transformRequest: (url, tipo) => {
+        if (this.teselasPedidas && tipo === 'Tile') this.teselasPedidas.add(url);
+        return {url};
+      },
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
     // Cámara de seguimiento a gran altitud: que el suelo del fondo no se recorte (src/plano-lejano.ts).
@@ -423,6 +431,8 @@ class Renderizador {
       if (!pintor || pintor.__eeListo) return;
       const original = pintor.render.bind(pintor);
       pintor.render = (...a: unknown[]) => {
+        // Recorrido de precarga: el mapa ya eligió y pidió sus teselas (antes de pintar); no se dibuja nada.
+        if (this.soloPedir) return;
         prepararImagenes(this.map);
         const listo = this.map.loaded() && this.map.areTilesLoaded() && !m._sourcesDirty && !m._styleDirty && !m._placementDirty &&
           !m.style?.hasTransitions?.();
@@ -484,6 +494,79 @@ class Renderizador {
         if (this.map.getLayer(capa)) this.map.setLayoutProperty(capa, 'visibility', id === fuente ? 'visible' : 'none');
       }
     }
+  }
+
+  /**
+   * Precarga de toda la trayectoria de cámara antes del primer fotograma (con internet lento, por el móvil, cada fotograma
+   * esperaba a la red: las teselas nuevas del borde llegaban de una en una, con la latencia entera cada vez). Recorre la
+   * cámara del vídeo cada `paso` fotogramas SIN dibujar (dibujarSoloListo aplaza el dibujo mientras falten teselas): en
+   * cada posición MapLibre elige él mismo las teselas (las mismas que pedirá el fotograma) y aquí se apuntan. Luego se
+   * descargan todas en paralelo (`hilos` a la vez) a la caché del navegador y del servidor local; los fotogramas las
+   * encuentran ya en casa. No cambia la imagen: solo adelanta descargas. Tope de tiempo: el render sigue igual si la red cae.
+   */
+  async precargarTrayectoria(progreso?: Progreso, {desdeF = 0, hastaF = Infinity, paso = 5, hilos = 8, topeMs = 240000} = {}) {
+    const total = Math.min(hastaF, Math.max(1, Math.round(this.p.duracion * this.p.fps)));
+    const fija = this.vistaFija ? limitarInclinacion(this.vistaFija) : null;
+    const desfase = desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho);
+    const urls = new Set<string>();
+    const fuente0 = this.fuenteRelieve;
+    const a0 = performance.now();
+    this.teselasPedidas = urls;
+    this.soloPedir = true;
+    try {
+      for (let i = desdeF; i < total; i += paso) {
+        const t = i / this.p.fps;
+        const v = vistaEn(this.p.camara, t, this.anchoCss, this.p.elementos) ?? fija;
+        if (!v) continue;
+        const fuente = this.fuenteDelPlano(t);
+        if (fuente !== null && fuente !== this.fuenteRelieve) {
+          this.verRelieve(fuente);
+          this.fuenteRelieve = fuente;
+        }
+        ponerVista(this.map, v, desfase);
+        await new Promise<void>((ok) => {
+          const reloj = window.setTimeout(ok, 2000);
+          this.map.once('render', () => { window.clearTimeout(reloj); ok(); });
+          this.map.triggerRepaint();
+        });
+      }
+    } finally {
+      this.teselasPedidas = null;
+      this.soloPedir = false;
+      if (this.relieve && fuente0 !== this.fuenteRelieve) {
+        this.verRelieve(fuente0);
+        this.fuenteRelieve = fuente0;
+      }
+    }
+    anotar('precarga.recorrido', performance.now() - a0);
+    const lista = [...urls].filter((u) => /^(https?:|\/)/.test(u));
+    const hosts = new Map<string, number>();
+    for (const u of lista) { const h = new URL(u, location.href).host; hosts.set(h, (hosts.get(h) ?? 0) + 1); }
+    for (const [h, n] of hosts) anotar(`precarga.teselas:${h}=${n}`, 0);
+    const limite = performance.now() + topeMs;
+    let hechas = 0;
+    const trabajar = async () => {
+      for (;;) {
+        const u = lista.pop();
+        if (!u || performance.now() > limite) return;
+        const ctl = new AbortController();
+        const reloj = window.setTimeout(() => ctl.abort(), 30000);
+        try {
+          const r = await fetch(u, {signal: ctl.signal});
+          await r.arrayBuffer();
+        } catch {
+          // una tesela que falla aquí la vuelve a pedir el fotograma: nada que hacer
+        } finally {
+          window.clearTimeout(reloj);
+        }
+        progreso?.(++hechas, urls.size, 'Precargando teselas');
+      }
+    };
+    const a = performance.now();
+    await Promise.all(Array.from({length: hilos}, trabajar));
+    anotar('precargaTrayectoria', performance.now() - a);
+    console.log(`[exportar] precarga de la trayectoria: ${urls.size} teselas en ${((performance.now() - a) / 1000).toFixed(1)} s`);
+    return urls.size;
   }
 
   async fotograma(t: number) {
@@ -868,9 +951,14 @@ export const exportarVideo = async (
     const qf = new URLSearchParams(location.search);
     const desdeF = Math.max(0, Number(qf.get('desdeF')) || 0);
     const hastaF = Math.min(total, Number(qf.get('hastaF')) || total);
+    // Teselas de toda la trayectoria (del tramo a renderizar) antes de empezar, solo con ?precarga=1: medido con red lenta
+    // simulada (400 ms, 3 Mb/s) el fotograma esperaba un 9 % menos pero el recorrido costó más de lo que ahorró en 2 s de vídeo.
+    if (qf.get('precarga') === '1') await r.precargarTrayectoria(progreso, {desdeF, hastaF});
     if (desdeF > 0) await r.fotograma(desdeF / p.fps); // calienta el tramo como el fotograma 0
+    let codificando: Promise<void> | null = null;
     for (let i = desdeF; i < hastaF; i++) {
       if (cancelado()) {
+        codificando?.catch(() => {});
         await output.cancel();
         throw new Error('Exportación cancelada');
       }
@@ -895,7 +983,11 @@ export const exportarVideo = async (
       }
       const a2 = performance.now();
       anotar('fotogramaTotal', a2 - a);
-      mctx.drawImage(r.lienzo, 0, 0, mini.width, mini.height);
+      // Una sola lectura del cuadro grande (540 px, la del hervor); la miniatura de 64 px sale de ella, ya en la CPU, sin
+      // otra espera a la GPU por fotograma.
+      medCtx.drawImage(r.lienzo, 0, 0, med.width, med.height);
+      const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
+      mctx.drawImage(med, 0, 0, mini.width, mini.height);
       const px = mctx.getImageData(0, 0, mini.width, mini.height).data;
       if (previo) {
         let suma = 0;
@@ -904,8 +996,6 @@ export const exportarVideo = async (
         cambios.push(suma / (px.length / 4) / 3);
       }
       previo = px.slice();
-      medCtx.drawImage(r.lienzo, 0, 0, med.width, med.height);
-      const dm = medCtx.getImageData(0, 0, med.width, med.height).data;
       const g = new Float32Array(med.width * med.height);
       for (let k = 0, j = 0; k < dm.length; k += 4, j++) g[j] = 0.299 * dm[k] + 0.587 * dm[k + 1] + 0.114 * dm[k + 2];
       // La segunda diferencia usa los fotogramas i−2, i−1 e i: si hay un corte entre ellos, no es hervor.
@@ -925,13 +1015,17 @@ export const exportarVideo = async (
       hojas.poner(r.lienzo, i, t);
       const b = performance.now();
       anotar('hojas', b - a3);
-      await fuente.add(t, 1 / p.fps);
+      // Codificación en paralelo: el cuadro se captura ya (VideoSample copia el lienzo al llamar a add) y el codificador
+      // trabaja mientras se dibuja el siguiente; solo se espera a la entrega anterior (contrapresión del codificador).
+      if (codificando) await codificando;
+      codificando = fuente.add(t, 1 / p.fps);
       anotar('codificar', performance.now() - b);
       console.debug(`[exportar] f${i} render ${(b - a).toFixed(0)} ms · codificar ${(performance.now() - b).toFixed(0)} ms`);
       progreso(i + 1, total, 'Renderizando');
       // Diagnóstico (scripts de rendimiento): comparar los fotogramas exactos antes y después de un cambio.
       await (window as unknown as {eeCuadro?: (c: HTMLCanvasElement, i: number) => Promise<void>}).eeCuadro?.(r.lienzo, i);
     }
+    if (codificando) await codificando;
     await hojas.cerrar();
     progreso(total, total, 'Cerrando archivo');
     await output.finalize();
