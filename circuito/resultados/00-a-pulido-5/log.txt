@@ -1,0 +1,7 @@
+[10:30:52] == petición 00-a-pulido-5 ==
+[10:30:56] árbol 0 en 4c7808c472
+[10:30:56] navegador: --raiz C:\Users\tante\AppData\Local\ElectricEyeCircuito\arbol-0 --proyecto C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-a-pulido-5\navegador-1\proyecto.json --tiempos 0,4,7,10,20,28,31,32,33,40,62 --formato 16:9 --idioma es --puerto 5391 --salida C:\Users\tante\AppData\Local\ElectricEyeCircuito\tmp\00-a-pulido-5\navegador-1 --ancho 1920
+[10:32:32]   │ navegador: chrome
+[10:32:33]   │ WebGL: ANGLE (AMD, AMD Radeon(TM) 780M (0x000015BF) Direct3D11 vs_5_0 ps_5_0, D3D11)
+[10:32:33]   │ 11 fotogramas en 93.1 s
+[10:32:37] navegador: 11 fotogramas, 8.79 s/fotograma, VRAM pico 7 MB
