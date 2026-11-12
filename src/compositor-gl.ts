@@ -685,3 +685,7 @@ const exactoPedido = () => (globalThis as unknown as {eeCompositorExacto?: boole
 
 /** Pruebas: el compositor está activo (WebGL2 disponible y sin fallos). */
 export const compositorGLActivo = () => est !== false;
+
+/** El compositor de la GPU va solo si se pide (?compositorGL=1 o globalThis.eeCompositorGL = true): aún experimental. */
+export const compositorGLPedido = () => (globalThis as unknown as {eeCompositorGL?: boolean}).eeCompositorGL === true ||
+  (typeof location !== 'undefined' && new URLSearchParams(location.search).get('compositorGL') === '1');

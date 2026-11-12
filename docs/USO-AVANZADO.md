@@ -92,18 +92,18 @@ avisa en la ventana negra, en `/salud` y al chat (`carpeta_de_salida`). Cuando D
 
 ### Calidad y velocidad del render (12-11)
 
-- **Composición en la GPU, una sola pasada WebGL2** (`src/compositor-gl.ts`): profundidad de campo, bruma, perspectiva
+- **Composición en la GPU, una sola pasada WebGL2 (EXPERIMENTAL, solo con `?compositorGL=1`)** (`src/compositor-gl.ts`): profundidad de campo, bruma, perspectiva
   aérea, niveles, etalonajes, película, halation, viñeta y grano corren en sombreadores sobre el cuadro, que sube una vez
-  a la tarjeta y baja una vez. Antes cada etapa leía o filtraba el cuadro entero en el lienzo 2D (`blur()`,
-  `getImageData`/`putImageData`): en una tarjeta real eso eran esperas de la GPU a la CPU en cada etapa.
+  a la tarjeta y baja una vez. Medido en SwiftShader (12-11): a 960×540 da la misma imagen (diferencia media ≤ 0,45/255)
+  pero a 1920×1080 tardó ×12 la ruta del lienzo 2D y su modo de calidad (coma flotante y tramado) dio un error de WebGL,
+  así que NO va por defecto hasta medirlo en una GPU real.
   `?renderClasico=1` vuelve a la ruta de antes (referencia de `npm`/`node scripts/prueba-render-rapido.mjs`).
 - **Calidad al techo en el vídeo final**: supermuestreo ×2 siempre (también sin tarjeta; solo lo baja el tope de memoria
-  a 4K largo), anisotropía máxima y filtrado trilineal en toda textura con mipmaps (`src/filtrado.ts`), composición en
-  coma flotante con tablas interpoladas y tramado de ±1 nivel al final (sin bandas en cielo y mar) y bitrate de 0,35 bits
+  a 4K largo), anisotropía máxima y filtrado trilineal en toda textura con mipmaps (`src/filtrado.ts`) y bitrate de 0,35 bits
   por píxel (1080p/30 ≈ 22 Mbps, 4K/60 = 160 Mbps; `bitrateAlto` en `src/formatos.ts`).
 - **Borrador rápido** (botón «Borrador rápido»): 720p, ≤ 30 fps, sin desenfoque de movimiento, sin profundidad de campo
   y sin supermuestreo. Es solo para revisar ritmo y encuadre; el vídeo final no cambia.
-- Medir: `node scripts/perfil-render.mjs proyecto.json 0 30` con `?perfil=1` lista cada etapa (`cm.gl.*`).
+- Medir: `node scripts/perfil-render.mjs proyecto.json 0 30` con `?perfil=1` lista cada etapa (`cm.*`; con `compositorGL=1`, `cm.gl.*`).
 
 La API solo acepta peticiones del propio editor (`127.0.0.1:5174` y `localhost:5174`) o de programas locales sin
 origen; otra web abierta en el navegador recibe un 403. Para `npm run dev` añade su origen con

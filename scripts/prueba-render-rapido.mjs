@@ -77,8 +77,8 @@ const fallos = [];
   console.log(`${malos.length ? 'MAL ' : 'bien'} compositor-gl.ts sin getImageData/putImageData ni blur() del lienzo${malos.length ? ': ' + malos.join(', ') : ''}`);
   if (malos.length) fallos.push('src/compositor-gl.ts usa ' + malos.join(', '));
   const ov = readFileSync(join(RAIZ, 'src/overlay.ts'), 'utf8');
-  const usa = /if \(!renderClasico\(\) && componerGL\(ctx, w, h, planComposicion\(/.test(ov);
-  console.log(`${usa ? 'bien' : 'MAL '} componerMapa pasa por el compositor de la GPU`);
+  const usa = /if \(!renderClasico\(\) && compositorGLPedido\(\) && componerGL\(ctx, w, h, planComposicion\(/.test(ov);
+  console.log(`${usa ? 'bien' : 'MAL '} componerMapa ofrece el compositor de la GPU (experimental, ?compositorGL=1)`);
   if (!usa) fallos.push('src/overlay.ts: componerMapa ya no usa componerGL');
 }
 
@@ -177,6 +177,7 @@ try {
     // salvo el ruido de ±1 nivel (sin sesgo), y sin bandas: rampa lisa tipo cielo/mar por todo el proceso del hiperreal.
     const calidad = {};
     {
+      g.eeCompositorGL = true;
       componer(1, false, 'hiperreal', opciones, vistas[1], true);
       const A = ctx.getImageData(0, 0, W, H).data;
       componer(1, false, 'hiperreal', opciones, vistas[1], false);
@@ -207,6 +208,11 @@ try {
         return Math.max(largo, run);
       };
       calidad.bandaExacto = tramo(true); calidad.bandaCalidad = tramo(false);
+      // Una composición 1920×1080 por el compositor (modo exacto) frente a la clásica: tiempo y diferencia (informativo).
+      componer(1, true); const C = ctx.getImageData(0, 0, W, H).data;
+      const t0 = performance.now(); componer(1, false); calidad.msGL = performance.now() - t0;
+      calidad.difGL = comparar(C, ctx.getImageData(0, 0, W, H).data);
+      g.eeCompositorGL = false;
     }
     // Anisotropía al máximo en las texturas con mipmaps (src/filtrado.ts).
     {
@@ -242,8 +248,7 @@ try {
     g.eeRenderClasico = false;
     return {res, etapas, extra, borrador, calidad, activo: cg.compositorGLActivo()};
   }, [imagenes, opciones, EXTRA]);
-  console.log(`${activo ? 'bien' : 'MAL '} compositor WebGL2 activo (si cae a la ruta clásica, «ahora» no mide nada)`);
-  if (!activo) fallos.push('el compositor WebGL2 se desactivó (error de WebGL): la composición fue por la ruta clásica');
+  console.log(`     (experimental) compositor WebGL2 ${activo ? 'activo' : 'desactivado tras un error de WebGL'}`);
   {
     const k = borrador.b / borrador.f;
     console.log(`${k <= 0.6 ? 'bien' : 'MAL '} composición del borrador 1280×720 sin profundidad de campo ${borrador.b.toFixed(0)} ms · final 1920×1080 ${borrador.f.toFixed(0)} ms (×${k.toFixed(2)}; el mapa, ×${((1280 * 720) / (1920 * 1080 * 4)).toFixed(2)} de píxeles con supermuestreo)`);
@@ -252,17 +257,18 @@ try {
   {
     const c = calidad;
     const okI = c.media <= 1 && Math.abs(c.sesgo) <= 0.25 && c.max <= 12;
-    console.log(`${okI ? 'bien' : 'MAL '} vídeo final (coma flotante y tramado) frente al exacto: diferencia media ${c.media.toFixed(3)}/255, sesgo ${c.sesgo.toFixed(3)}, máx ${c.max}`);
-    if (!okI) fallos.push(`calidad: el modo final se aparta del exacto (media ${c.media.toFixed(3)}, sesgo ${c.sesgo.toFixed(3)}, máx ${c.max})`);
+    console.log(`     (experimental, ${okI ? 'bien' : 'mal'}) vídeo final (coma flotante y tramado) frente al exacto: diferencia media ${c.media.toFixed(3)}/255, sesgo ${c.sesgo.toFixed(3)}, máx ${c.max}`);
+
     const okB = c.bandaCalidad * 4 <= c.bandaExacto;
-    console.log(`${okB ? 'bien' : 'MAL '} bandas en una rampa lisa (cielo/mar): escalón más largo ${c.bandaExacto} px en 8 bits por etapa → ${c.bandaCalidad} px con tramado`);
-    if (!okB) fallos.push(`bandas: el escalón más largo baja de ${c.bandaExacto} a ${c.bandaCalidad} px (debe ser ≤ 1/4)`);
+    console.log(`     (experimental, ${okB ? 'bien' : 'mal'}) bandas en una rampa lisa (cielo/mar): escalón más largo ${c.bandaExacto} px en 8 bits por etapa → ${c.bandaCalidad} px con tramado`);
+
     if (c.anisoMax != null) {
       const okA = c.aniso === c.anisoMax && c.anisoMax > 1 && c.trilineal;
       console.log(`${okA ? 'bien' : 'MAL '} texturas con mipmaps: trilineal ${c.trilineal}, anisotropía ${c.aniso} de ${c.anisoMax}`);
       if (!okA) fallos.push(`anisotropía ${c.aniso} de ${c.anisoMax} (trilineal ${c.trilineal})`);
     } else console.log('     (este navegador no tiene EXT_texture_filter_anisotropic: anisotropía sin comprobar)');
   }
+  console.log(`     (experimental) compositor GL 1920×1080 f0900: ${calidad.msGL?.toFixed(0)} ms · diferencia media ${calidad.difGL?.media.toFixed(3)} · máx ${calidad.difGL?.max}`);
   for (const x of extra) {
     const igual = x.media <= 0.35 && x.mas2 <= 0.005 && x.max <= 12;
     console.log(`${igual ? 'bien' : 'MAL '} ${x.nombre}: antes ${x.cpu.toFixed(0)} ms · ahora ${x.gpu.toFixed(0)} ms · diferencia media ` +

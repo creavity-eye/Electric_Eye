@@ -17,7 +17,7 @@ import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe, granoTesela, lutsPelicula, peliculaDe, peliculaMapa} from './lente-mapa';
-import {componerGL, type PlanComposicion} from './compositor-gl';
+import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor-gl';
 import {degradadoPerspectiva, pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
@@ -812,7 +812,9 @@ export const componerMapa = (
   const hiper = esHiperreal(estilo, o);
   // Todo lo demás en un solo contexto WebGL2 (src/compositor-gl.ts): misma imagen, sin leer ni filtrar el cuadro entero
   // en el lienzo 2D. ?renderClasico=1 (o sin WebGL2) sigue por la ruta de siempre, la de referencia de la prueba.
-  if (!renderClasico() && componerGL(ctx, w, h, planComposicion(o, w, h, estilo, vista, fuente, hiper))) return;
+  // EXPERIMENTAL (12-11): solo con ?compositorGL=1 o globalThis.eeCompositorGL. En SwiftShader a 1920×1080 aún tarda ×12 la
+  // ruta clásica y difiere hasta 19 niveles en píxeles sueltos (agua): no va por defecto hasta medirlo en una GPU real.
+  if (!renderClasico() && compositorGLPedido() && componerGL(ctx, w, h, planComposicion(o, w, h, estilo, vista, fuente, hiper))) return;
   medir('cm.profundidad', () => profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
     vista?.foco ?? fraccionCentroOptico(w, h), hiper));
   medir('cm.bruma', () => brumaCiudad(ctx, w, h, o, vista, estilo));
