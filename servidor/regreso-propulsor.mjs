@@ -1,7 +1,7 @@
 // Regreso del Super Heavy en TODO lanzamiento de Starship (queja del usuario, 10-11: «en todos y cada uno de los
 // lanzamientos de Starship debemos ver el regreso de la fase 1»). La misión ya lo pinta (src/mision-starship.ts:
 // encendido de vuelta, caída, encendido de aterrizaje y captura con los palillos de la torre), con tiempos de los vuelos
-// 5 y 6 (IFT-5, 13-10-2024: separación T+2:44, boostback T+2:47–3:40, encendido de aterrizaje ~T+6:24, captura ~T+6:50).
+// 5 y 6 (IFT-5, 13-10-2024: separación en caliente T+2:41, boostback ~T+2:44–3:37, encendido de aterrizaje ~T+6:29, captura ~T+6:55; NASASpaceFlight y Everyday Astronaut).
 // Pero que se VEA dependía del plan de cámara que escribía el chat: en «Necoclí → ISS» la cámara seguía a la nave y el
 // propulsor volvía fuera de cuadro. Aquí, de forma general para el chat, el conector y las plantillas:
 //  - planMision: fases y segundo de vídeo de cada una (antes dentro de servidor/mcp.mjs; aquí se prueba sin servidor).

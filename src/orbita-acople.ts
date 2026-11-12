@@ -3,7 +3,7 @@
 //
 // PERFIL TÍPICO, no telemetría de un vuelo concreto:
 //  · Ascenso, separación en caliente y SECO: los de src/mision-starship.ts (vuelos de prueba 5 y 6 de SpaceX, oct.–nov. de
-//    2024: Max-Q T+1:02, MECO T+2:41, separación T+2:45, SECO ~T+8:40). Esos vuelos fueron suborbitales; aquí el SECO se
+//    2024: Max-Q T+1:02, MECO T+2:36, separación en caliente T+2:41, SECO ~T+8:40). Esos vuelos fueron suborbitales; aquí el SECO se
 //    toma como inserción en una órbita baja (perfil típico de una misión orbital de Starship, sin vuelo publicado aún).
 //  · Encuentro y acoplamiento: fases de la NASA para los vehículos que visitan la Estación Espacial Internacional —
 //    maniobras de faseo, elipsoide de aproximación (4 × 2 × 2 km), esfera de exclusión (200 m de radio), puntos de espera

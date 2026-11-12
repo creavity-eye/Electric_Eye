@@ -7,7 +7,8 @@
 // final (giro, encendido de aterrizaje, amerizaje con salpicadura y explosión al volcar).
 //
 // Escala de mapa: la trayectoria es la real (perfil aproximado de los vuelos 5 y 6, octubre y noviembre de 2024: Max-Q
-// a T+1:02, MECO a T+2:41 y ~64 km, separación a T+2:45, captura a T+6:50, SECO a T+8:40 a ~26 800 km/h, reingreso a
+// a T+1:02, MECO a T+2:36 y ~63 km, separación en caliente a T+2:41, captura a ~T+6:55 (vuelo 5: NASASpaceFlight y
+// Everyday Astronaut, 12-11), SECO a T+8:40 a ~26 800 km/h, reingreso a
 // T+47 min y amerizaje en el Índico a T+1:05:30). La traza en el suelo sale de la gran circunferencia del rumbo de
 // salida más la rotación de la Tierra tras el SECO: desde Starbase hacia el este cruza el golfo, Florida, el Atlántico
 // y el sur de África y cae al oeste de Australia, como los vuelos de prueba. Los vehículos, la torre y la nube van
@@ -76,9 +77,9 @@ export const factorLectura = (alto: number, altoCuadroM: number, altM: number, k
 
 /** Hitos reales (s desde el despegue) del perfil de vuelo. */
 const T_MAXQ = 62;
-const T_MECO = 161;
-const T_SEP = 165;
-const T_CAPTURA = 410;
+const T_MECO = 156;
+const T_SEP = 161;
+const T_CAPTURA = 415;
 const T_SECO = 520;
 const T_REINGRESO = 2820;
 const T_GIRO = 3870;
@@ -154,11 +155,11 @@ export const relojMision = (plan: PlanMision) => {
   const e = plan.en;
   const d = e.despegue;
   const crudo: [number, number][] = [
-    [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 152], [e.separacion, T_SEP], [e.separacion + 2.5, 172],
-    [e.regreso - 3.5, 385],
+    [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 148], [e.separacion, T_SEP], [e.separacion + 2.5, 168],
+    [e.regreso - 3.5, 390],
     // Aproximación final a la torre más lenta (≈ 10×): el propulsor entra entre los palillos y estos se cierran a la vista
-    // (IFT-5: T+6:36 a ~300 m, T+6:45 entre los palillos, contacto T+6:50), dentro del plano de la captura (−1,4 s).
-    [e.regreso - 1.4, 396], [e.regreso - 0.6, 405], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
+    // (IFT-5: T+6:41 a ~300 m, T+6:50 entre los palillos, contacto ~T+6:55), dentro del plano de la captura (−1,4 s).
+    [e.regreso - 1.4, 401], [e.regreso - 0.6, 410], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
     [e.reingreso + 0.55 * (e.amerizaje - e.reingreso), 3300], [e.amerizaje, T_GIRO], [e.amerizaje + 2.2, 3900],
     [e.amerizaje + 4, T_AMERIZAJE], [e.amerizaje + 8, 3970],
   ];
@@ -186,7 +187,7 @@ export const relojMision = (plan: PlanMision) => {
 // ── Perfil de vuelo (aproximado, de la telemetría pública de los vuelos 5 y 6) ──────────────────────────────────
 
 /** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
-const ASC_T = [0, 10, 30, 62, 100, 140, 165, 200, 260, 360, 450, 520];
+const ASC_T = [0, 10, 30, 62, 100, 140, 161, 200, 260, 360, 450, 520];
 const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 66, 85, 113, 145, 160, 165]);
 const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
 /** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
@@ -195,12 +196,12 @@ const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780
 /** Velocidad sobre el suelo tras el SECO (km/s): crucero y frenado en el reingreso. */
 const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
-const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 398, 402, 410];
+const REG_T = [161, 171, 186, 211, 237, 300, 362, 395, 403, 407, 415];
 const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
 // Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
 // entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
 // Crítico del 11-11 (PC, captura-despues-2): a 0,1 km de altura el propulsor seguía a ~60 m de la mesa y bajaba en el
-// vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+398 s).
+// vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+403 s).
 const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0, 0, 0]);
 const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.4, 32.1, 32]);
 
@@ -968,11 +969,11 @@ const N_VAPOR_TORRE = 220;
 /**
  * Palillos de la torre en la captura, con los tiempos del IFT-5 (13-10-2024): abiertos mientras el propulsor baja con el
  * encendido de aterrizaje; empiezan a cerrarse cuando entra entre ellos (T+6:43) y se cierran del todo al contacto
- * (T+6:50). Tras el contacto, el peso del propulsor asienta los palillos con un pequeño rebote amortiguado (segundos de
+ * (~T+6:55). Tras el contacto, el peso del propulsor asienta los palillos con un pequeño rebote amortiguado (segundos de
  * vídeo `e` desde la captura). Devuelve el ángulo de apertura de cada palillo (rad): 0,3 abierto, 0,03 cerrado.
  */
 export const aperturaPalillos = (T: number, e: number) => {
-  const cierre = suave(403, T_CAPTURA - 0.3, T);
+  const cierre = suave(408, T_CAPTURA - 0.3, T);
   const rebote = e > 0 ? 0.012 * Math.exp(-e / 0.35) * Math.sin(e * 16) : 0;
   return THREE.MathUtils.lerp(0.3, 0.03, cierre) + rebote;
 };
