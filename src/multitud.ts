@@ -15,6 +15,7 @@ import {tamanoDe} from './modelos3d';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {arcoFlecha, cupoMultitud, escalaUnidadesJuego, edadHumo, edadHumoCanon, esArtilleria, edadPolvo, HUMO_POR_DESCARGA, radioHumo, radioPolvo, estadoMultitud, faseFlecha, FLECHAS_VOLEA, kitMultitud, MAX_MULTITUD,
   planMultitud, POLVO_POR_FORMACION, poseMultitud, type EstadoMultitud, type KitMultitud, type PlanMultitud} from './videojuego';
+import {situarCamara} from './camara-capa3d';
 
 /** Por debajo de este zoom no hay multitud (a escala de región las figuras serían polvo de píxeles). */
 export const ZOOM_MULTITUD = 9.5;
@@ -324,8 +325,9 @@ class CapaMultitud implements CustomLayerInterface {
     const c = this.map.getCenter();
     const o = MercatorCoordinate.fromLngLat(c, 0);
     if (!this.componer(o)) return;
-    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
-      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    // Cámara real (src/camara-capa3d.ts): ojo del sombreador en su sitio, no en el origen local de la capa.
+    situarCamara(this.camara, new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1))), 'multitud');
     this.renderer.resetState();
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.render(this.escena, this.camara);

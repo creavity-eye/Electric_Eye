@@ -28,6 +28,7 @@ import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
 import {reloj, toca} from './trozos';
 import {enRendimiento} from './fluidez';
+import {situarCamara} from './camara-capa3d';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -758,15 +759,17 @@ class CapaArboles implements CustomLayerInterface {
     const o = MercatorCoordinate.fromLngLat({lng: this.origen.lng, lat: this.origen.lat}, 0);
     // El giro de la y (norte en metros, sur en Mercator) va en la escala de la raíz y no en la proyección: así Three.js
     // sabe que el modelo está espejado y no descarta las caras de delante (antes se veía el revés de las copas).
-    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+    const total = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0));
+    // Cámara real (src/camara-capa3d.ts): ojo del sombreador en su sitio para el brillo de hojas y troncos.
+    situarCamara(this.camara, total, 'arboles');
     // Brotan como los edificios (src/ciudad3d.ts), de ZOOM_MIN a ZOOM_MIN + 0,8.
     const crecer = Math.min(1, Math.max(0.05, (z - ZOOM_MIN) / 0.8));
     const k = o.meterInMercatorCoordinateUnits();
     this.raiz.scale.set(k, -k, k * crecer);
     this.raiz.updateMatrix();
     // Sin optimizar (?r3d=0), como antes: todas las copas de cerca, también las que no se ven (se reparten una vez).
-    this.repartir(OPTIMIZAR_3D ? this.camara.projectionMatrix.clone().multiply(this.raiz.matrix) : new THREE.Matrix4(),
+    this.repartir(OPTIMIZAR_3D ? total.clone().multiply(this.raiz.matrix) : new THREE.Matrix4(),
       gl.drawingBufferWidth, gl.drawingBufferHeight);
     this.alcorques.visible = z >= 15.5;
     this.renderer.resetState();
