@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Crítico de vídeo (regla dura 11): mide la carpeta que deja scripts/qa/critico-video.mjs (fotogramas + fotos.json) como
+lo vería un espectador, no fotograma a fotograma: cortes y duración de planos, cuadros vacíos, saltos de escala del
+sujeto dentro de un plano, penacho desmesurado y choques/saturación de texto. Escribe informe.md y hoja.jpg (hallazgos
+en rojo) en la carpeta. Sale con 1 si hay hallazgos altos.
+Umbrales (12-11): referentes AI Telly (docs/referencias/ANALISIS-AI-TELLY.md: plano mediano ~4 s, ≤ 2–3 bloques de
+texto) y transmisiones de SpaceX (el cohete crece en pantalla solo por la cámara, de forma continua)."""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+
+CORTE = 0.16          # diferencia media (0–1) entre fotogramas a 64×36 por encima de la cual hay cambio de plano
+PLANO_MIN = 1.5       # s: un plano más corto es un corte feo (salto)
+VACIO = 0.55          # fracción del cuadro negra y lisa
+SALTO_ESCALA = 2.5    # × de área del sujeto brillante entre dos fotogramas del mismo plano
+PENACHO_MAX = 0.22    # fracción del cuadro con penacho/llama
+TEXTOS_MAX = 4        # bloques de texto a la vez
+
+
+def gris(a):
+    return a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def medir(ruta):
+    im = Image.open(ruta).convert('RGB')
+    a = np.asarray(im, dtype=np.float32) / 255
+    l = gris(a)
+    peq = np.asarray(im.resize((64, 36), Image.BILINEAR).convert('L'), dtype=np.float32) / 255
+    # Negro y liso: luminancia < 0,06 y sin detalle local (desviación en bloques de 8 px < 0,02).
+    h, w = l.shape
+    hb, wb = h // 8, w // 8
+    bl = l[:hb * 8, :wb * 8].reshape(hb, 8, wb, 8)
+    liso = (bl.std(axis=(1, 3)) < 0.02) & (bl.mean(axis=(1, 3)) < 0.06)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # Penacho/llama: naranja-amarillo saturado y brillante. Sujeto claro: casi blanco (cuerpo del cohete, humo cercano).
+    # Penacho/llama: cálido y claro (el penacho del render es crema anaranjado, no naranja puro: r−b ~0,2–0,5).
+    penacho = (l > 0.55) & (r - b > 0.16) & (r > 0.7)
+    claro = (l > 0.82) & (np.abs(r - b) < 0.12)
+    return {'peq': peq, 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()), 'sujeto': float((penacho | claro).mean())}
+
+
+def main(carpeta):
+    d = Path(carpeta)
+    meta = json.loads((d / 'fotos.json').read_text())
+    fotos = meta['fotos']
+    hallazgos = []
+    med = [medir(d / f['archivo']) for f in fotos]
+    # Planos
+    # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
+    # diferencia > CORTE·0,75 y > 2,2× la mediana de las 4 diferencias de alrededor (o > CORTE·1,6 sin más).
+    difs = [0.0] + [float(np.abs(med[i]['peq'] - med[i - 1]['peq']).mean()) for i in range(1, len(fotos))]
+    cortes = [fotos[0]['t']]
+    for i in range(1, len(fotos)):
+        vec = [difs[j] for j in range(max(1, i - 2), min(len(difs), i + 3)) if j != i]
+        base = float(np.median(vec)) if vec else 0
+        fotos[i]['dif'] = round(difs[i], 3)
+        if difs[i] > CORTE * 1.6 or (difs[i] > CORTE * 0.75 and difs[i] > 2.2 * base):
+            cortes.append(fotos[i]['t'])
+    cortes.append(fotos[-1]['t'] + 1 / meta['fps'])
+    planos = [round(cortes[i + 1] - cortes[i], 2) for i in range(len(cortes) - 1)]
+    for i, dur in enumerate(planos):
+        if dur < PLANO_MIN and i not in (0, len(planos) - 1):
+            hallazgos.append(('alta', 'CORTE', cortes[i], f'plano de {dur:.1f} s (< {PLANO_MIN} s): corte seco sin tiempo de lectura'))
+    plano_de = lambda t: max(i for i, c in enumerate(cortes[:-1]) if c <= t + 1e-6)
+    for i, (f, m) in enumerate(zip(fotos, med)):
+        t = f['t']
+        if m['vacio'] > VACIO:
+            hallazgos.append(('alta', 'VACIO', t, f'{m["vacio"]*100:.0f} % del cuadro negro y liso: no hay nada que ver'))
+        if m['penacho'] > PENACHO_MAX:
+            hallazgos.append(('alta', 'ESCALA', t, f'penacho/llama en el {m["penacho"]*100:.0f} % del cuadro (> {PENACHO_MAX*100:.0f} %)'))
+        if i and plano_de(t) == plano_de(fotos[i - 1]['t']):
+            a0, a1 = med[i - 1]['sujeto'], m['sujeto']
+            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+                hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
+        cajas = f.get('cajas', [])
+        if len(cajas) > TEXTOS_MAX:
+            hallazgos.append(('media', 'TEXTO', t, f'{len(cajas)} bloques de texto a la vez (> {TEXTOS_MAX})'))
+        for x in range(len(cajas)):
+            for y in range(x + 1, len(cajas)):
+                A, B = cajas[x]['caja'], cajas[y]['caja']
+                ix = min(A[2], B[2]) - max(A[0], B[0]); iy = min(A[3], B[3]) - max(A[1], B[1])
+                if ix > 2 and iy > 2:
+                    hallazgos.append(('alta', 'TEXTO', t, f'«{cajas[x]["texto"]}» pisa «{cajas[y]["texto"]}»'))
+    mediana = float(np.median(planos)) if planos else 0
+    altos = [h for h in hallazgos if h[0] == 'alta']
+    # Informe
+    lin = [f'# Crítico de vídeo · {Path(meta["proyecto"]).name}', '',
+           f'{len(fotos)} fotogramas a {meta["fps"]} fps · {len(planos)} planos · plano mediano {mediana:.1f} s (AI Telly ~4 s) · '
+           f'{len(altos)} hallazgos altos, {len(hallazgos) - len(altos)} medios', '',
+           '| t (s) | Gravedad | Tipo | Hallazgo |', '|---|---|---|---|']
+    lin += [f'| {t:.1f} | {g} | {k} | {txt} |' for g, k, t, txt in sorted(hallazgos, key=lambda h: h[2])]
+    (d / 'informe.md').write_text('\n'.join(lin) + '\n')
+    # Hoja
+    W, H = 240, round(240 * meta['alto'] / meta['ancho'])
+    cols = 8
+    filas = (len(fotos) + cols - 1) // cols
+    hoja = Image.new('RGB', (W * cols, (H + 14) * filas), (20, 20, 22))
+    malos = {}
+    for g, k, t, txt in hallazgos:
+        malos.setdefault(round(t, 2), []).append(k)
+    for i, f in enumerate(fotos):
+        im = Image.open(d / f['archivo']).convert('RGB').resize((W, H))
+        x, y = (i % cols) * W, (i // cols) * (H + 14)
+        hoja.paste(im, (x, y))
+        dr = ImageDraw.Draw(hoja)
+        ks = malos.get(round(f['t'], 2), [])
+        if ks:
+            dr.rectangle([x, y, x + W - 1, y + H - 1], outline=(230, 40, 40), width=3)
+        if round(f['t'], 2) in [round(c, 2) for c in cortes[1:-1]]:
+            dr.rectangle([x, y, x + 4, y + H], fill=(255, 210, 0))
+        dr.text((x + 4, y + H + 1), f"{f['t']:.1f}s {' '.join(sorted(set(ks)))}", fill=(255, 120, 120) if ks else (200, 200, 200))
+    hoja.save(d / 'hoja.jpg', quality=85)
+    print('\n'.join(lin[:3]))
+    for g, k, t, txt in sorted(hallazgos, key=lambda h: h[2])[:40]:
+        print(f'  [{g}] {k} t={t:.1f}: {txt}')
+    print(f'Informe: {d / "informe.md"} · hoja: {d / "hoja.jpg"}')
+    print('Crítico de vídeo: TODO BIEN' if not altos else f'Crítico de vídeo: {len(altos)} hallazgos altos')
+    return 1 if altos else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1]))

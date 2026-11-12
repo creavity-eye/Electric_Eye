@@ -38,6 +38,15 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
    solo contra la versión anterior. Pregunta obligatoria: «¿esto pasaría por una imagen real o profesional?». Si no, no
    sube. El detector incluye periodicidad (trama repetida), borrón, rayas y bache; un «ok» del detector no basta.
 
+11. **Evaluador más duro que el autor (regla DURA del usuario, 12-11; error del coordinador: dio por bueno un reel con
+   el cohete que crecía de golpe, cortes secos, el regreso del propulsor ilegible y planos negros en el espacio)**: ningún
+   vídeo se aprueba mirando fotogramas sueltos. Se revisa ENTERO como lo ve el espectador con
+   `node scripts/qa/critico-video.mjs <proyecto.json> --fps=1` (cortes y planos < 1,5 s, cuadros vacíos, saltos de escala
+   del sujeto dentro del plano, penacho desmesurado, textos que se pisan o saturan) y después a ojo, plano a plano, contra
+   AI Telly / Caspian Report / la transmisión real, con la lista de defectos escrita ANTES de decir «bien». Un «ok» del
+   crítico no basta; un hallazgo alto bloquea la subida. Si el usuario ve un defecto que el evaluador no vio, el evaluador
+   se amplía con ese caso en la misma tanda.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
@@ -52,6 +61,7 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 > Si supera ~25 entradas, consolida o promuévelas a `docs/APRENDIZAJES.md` (reglas largas de reels/mapas/chat) o a la directiva.
 
 ### Registro de aprendizajes
+- **2026-11-12 — El vídeo se juzga entero, no por fotogramas:** el barrido de fotogramas sueltos (cazar) y las láminas aprobaron un reel que el usuario vio malo al instante en su PC: el tamaño del cohete saltaba entre planos, el corte del golfo a la torre era seco, el propulsor volvía como un punto y de 43 a 53 s el cuadro era negro. **Por qué importa:** todo reel pasa por `scripts/qa/critico-video.mjs` (a 1 fps como mínimo; mide planos, vacío, escala y texto con `execution/critico_video.py`) antes de enseñarse, y cada defecto que el usuario encuentre se convierte en una medida nueva del crítico.
 - **2026-11-12 — Rótulos que siguen a la escena van después de los títulos:** la etiqueta «ISS · 50 km» se pintaba con el HUD, ANTES de los títulos, sin reservar sitio, y «STEP 5» caía encima (16:9 y 9:16); y el limbo diurno salía salmón porque la bruma rasante de Bruneton enrojece con el Sol alto. **Por qué importa:** todo rótulo pegado a un objeto móvil se coloca al final del fotograma con `sitioEtiquetaMarcador` (`src/reel.ts`: encima/debajo/lados sin pisar reservas), así el título no salta; y el aire de día se corrige con `limboDiurno` (azul con el Sol alto, naranja solo al terminador) y se mide con `execution/medir_limbo.py` (B/R ≥ 1,2).
 - **2026-11-12 — Un Uint8Array no recorta, da la vuelta:** las motas cian/azules de las marismas de Boca Chica en atlas eran arena clara ×1,14 que pasaba de 255 y volvía a 0 en el rojo; y los bordes de clase de 10 m salían en escalera a z17–18. **Por qué importa:** toda escritura de color a `Uint8Array` va con `Math.min(255, …)` (o `Uint8ClampedArray`); toda clase/máscara más gruesa que ~2,5 px de pantalla se pinta por fracción en ventana con centro deformado por ruido global (sin escalones ni costuras), y los colores de agua se miden contra la ortofoto (Vieux Port ≈ 19, 32, 33), no a ojo.
 - **2026-11-12 — Una carga fallida no se guarda para siempre:** la ISS salió con 0 % de píxeles en la puerta cargada porque `precargarEstaciones` guardaba la promesa de un .glb que falló una vez; sola pasaba. Y ojo: `git stash` es COMPARTIDO entre worktrees (un `stash pop` saca el de otro agente). **Por qué importa:** toda descarga de un recurso pesado (modelos, teselas) reintenta y olvida el fallo; la prueba simula el corte (`page.route` → `abort`) en vez de esperar a que la carga lo provoque; en worktrees, nunca `git stash`.
