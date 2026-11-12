@@ -396,7 +396,7 @@ const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has'
   // consultas, colegios ni bares, que en un mapa de ciudad desde el aire no se leen ni orientan.
   // Revisión 12-11: ni universidades, ni teatros, ni estaciones de metro («CUNY Graduate Center», «Academia Estadounidense
   // de Arte Dramático», «34th Street–Herald Square»): solo hitos de rango alto.
-  ['<=', ['coalesce', ['get', 'rank'], 99], 6],
+  ['<=', ['coalesce', ['get', 'rank'], 99], 3],
   ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['attraction', 'museum', 'castle', 'place_of_worship', 'stadium',
     'monument', 'town_hall', 'zoo']]]]);
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
