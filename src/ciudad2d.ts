@@ -333,17 +333,23 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   // contraste: pizarra, zinc, teja, hormigón claro, grava, chapa.
   const tejado = e(['match', ['%', ['+', ['*', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 7919], ['*', ['floor', h], 31]], 9],
     0, '#5A5650', 1, '#8A8478', 2, '#3F3D3B', 3, '#8F4F3A', 4, '#B5AFA4', 5, '#6B5446', 6, '#9A9488', 7, '#4C5257', '#A86A4E']);
+  const conId = e(['!=', ['to-number', ['coalesce', ['id'], 0]], 0]);
+  const extruido = {'fill-extrusion-opacity': fundido(0.92),
+    'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
+    'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
+    'fill-extrusion-vertical-gradient': true};
   return [
     {id: 'plano-foto-calles', type: 'line', source: S, 'source-layer': 'transportation', minzoom: z0, filter: suelo,
       layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': asfalto, 'line-opacity': fundido(0.62),
         'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
           18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
-    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
-      paint: {'fill-extrusion-color': tejado, 'fill-extrusion-opacity': fundido(0.92),
-        'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
-        'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
-        'fill-extrusion-vertical-gradient': true}},
+    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0, filter: conId,
+      paint: {'fill-extrusion-color': tejado, ...extruido}},
+    // Sin id en la tesela (Sevilla z15: todo el barrio de un solo tono): mosaico de tejados anclado al mapa (ee-tejados,
+    // src/ciudad3d.ts), que da un tono distinto a cada edificio según dónde cae.
+    {id: 'plano-foto-edificios-sin-id', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0, filter: ['!', conId],
+      paint: {'fill-extrusion-pattern': 'ee-tejados', ...extruido}},
   ];
 };
 

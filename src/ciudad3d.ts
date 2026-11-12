@@ -346,6 +346,41 @@ const texturaFija = (id: string, crear: () => ImageData) => {
   if (!d) texturas.set(id, (d = crear()));
   return d;
 };
+/**
+ * Tejados vistos desde el aire (relevo de la foto, src/ciudad2d.ts capasRelevoFoto) para los edificios SIN id en la tesela
+ * (Sevilla a z15 salía de un solo color: sin id, el hash daba siempre el mismo tono). Mosaico de 128 px anclado al mapa,
+ * en parcelas de 10–22 px con los tonos de tejado reales de la paleta (teja, pizarra, zinc, hormigón, grava), grano fino
+ * y un lado algo más claro (faldón al sol): cada edificio cae en otro trozo y sale de otro tono.
+ */
+export const TEJADOS_PALETA = ['#5A5650', '#8A8478', '#3F3D3B', '#8F4F3A', '#B5AFA4', '#6B5446', '#9A9488', '#4C5257', '#A86A4E'];
+const tejadosAire = () => {
+  const n = 128;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d', {willReadFrequently: true})!;
+  const r = azar(9173);
+  for (let y = 0; y < n;) {
+    const alto = 10 + Math.floor(r() * 13);
+    const h = Math.min(alto, n - y);
+    for (let x = 0; x < n;) {
+      const ancho = Math.min(10 + Math.floor(r() * 13), n - x);
+      const c = TEJADOS_PALETA[Math.floor(r() * TEJADOS_PALETA.length)];
+      g.fillStyle = c;
+      g.fillRect(x, y, ancho, h);
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      g.fillRect(x, y, Math.ceil(ancho / 2), h);
+      x += ancho;
+    }
+    y += h;
+  }
+  const d = g.getImageData(0, 0, n, n);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const k = (r() - 0.5) * 16;
+    d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k;
+  }
+  return d;
+};
+
 export const prepararCiudad3d = (map: MapLibre) => {
   if (preparados.has(map)) return;
   preparados.add(map);
@@ -353,6 +388,7 @@ export const prepararCiudad3d = (map: MapLibre) => {
     try {
       // Las texturas son fijas (semilla fija): se dibujan una vez por sesión, no en cada cambio de estilo (styledata).
       for (const v of VENTANAS) if (!map.hasImage(v)) map.addImage(v, texturaFija(v, () => fachadaNoche(v)), {pixelRatio: 2});
+      if (!map.hasImage('ee-tejados')) map.addImage('ee-tejados', texturaFija('ee-tejados', tejadosAire), {pixelRatio: 2});
       if (!map.hasImage('ee-agua-ondas')) map.addImage('ee-agua-ondas', texturaFija('ee-agua-ondas', ondasAgua), {pixelRatio: 2});
     } catch {
       /* estilo aún sin cargar: llegará otro 'styledata' */
