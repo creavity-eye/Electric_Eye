@@ -16,6 +16,11 @@ VACIO = 0.55          # fracción del cuadro negra y lisa
 SALTO_ESCALA = 2.5    # × de área del sujeto brillante entre dos fotogramas del mismo plano
 PENACHO_MAX = 0.22    # fracción del cuadro con penacho/llama
 TEXTOS_MAX = 4        # bloques de texto a la vez
+# Color (crítico del usuario 12-11: «se ve quemada, ultrabrillante, no se distingue el cohete»): saturación media HSV
+# (max−min)/max; 551 fotogramas de AI Telly: mediana 0,257, p75 0,401, p90 0,577. El reel de main daba mediana 0,458.
+SAT_FOTO = 0.55       # un fotograma por encima: color quemado
+SAT_VIDEO = 0.40      # mediana del vídeo por encima: todo el vídeo saturado
+CONTRASTE_SUJETO = 0.10  # diferencia de luminancia del cohete/penacho con su entorno inmediato
 
 
 def gris(a):
@@ -37,9 +42,18 @@ def medir(ruta):
     # Penacho/llama: cálido y claro (el penacho del render es crema anaranjado, no naranja puro: r−b ~0,2–0,5).
     penacho = (l > 0.55) & (r - b > 0.16) & (r > 0.7)
     claro = (l > 0.82) & (np.abs(r - b) < 0.12)
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    satm = float(((mx - mn) / np.maximum(mx, 1e-3)).mean())
     hist = np.histogramdd((np.asarray(im.resize((96, 54)), dtype=np.int32) // 64).reshape(-1, 3), bins=(4, 4, 4),
                           range=((0, 4),) * 3)[0].ravel()
     suj = penacho | claro
+    contraste = None
+    if suj.mean() > 0.0004:
+        from PIL import ImageFilter
+        m8 = Image.fromarray((suj * 255).astype(np.uint8))
+        anillo = (np.asarray(m8.filter(ImageFilter.MaxFilter(13))) > 0) & ~suj
+        if anillo.sum() > 50:
+            contraste = float(abs(l[suj].mean() - l[anillo].mean()))
     # Sujeto contra el borde (se sale del cuadro): píxeles de sujeto en la franja del 2 % de cada lado.
     # Solo arriba y a los lados (abajo está el suelo: la base de la torre o la Tierra lo tocan con razón), y solo un
     # OBJETO (0,5–35 % de la franja): un cielo claro o una nube que llena la franja es fondo, no algo que se sale.
@@ -52,7 +66,8 @@ def medir(ruta):
         if 0.005 < fr < 0.35 and float(lf.std()) > 0.12:
             borde += int(franja.sum())
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
-            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho}
+            'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm,
+            'contraste': contraste}
 
 
 def main(carpeta):
@@ -85,6 +100,10 @@ def main(carpeta):
     plano_de = lambda t: max(i for i, c in enumerate(cortes[:-1]) if c <= t + 1e-6)
     for i, (f, m) in enumerate(zip(fotos, med)):
         t = f['t']
+        if m['sat'] > SAT_FOTO:
+            hallazgos.append(('alta', 'COLOR', t, f'saturación media {m["sat"]:.2f} (> {SAT_FOTO}; AI Telly mediana 0,26): color quemado'))
+        if m['contraste'] is not None and m['contraste'] < CONTRASTE_SUJETO:
+            hallazgos.append(('alta', 'SUJETO', t, f'el cohete/penacho apenas se separa del fondo (Δluz {m["contraste"]:.2f} < {CONTRASTE_SUJETO}): no se distingue'))
         if m['vacio'] > VACIO:
             hallazgos.append(('alta', 'VACIO', t, f'{m["vacio"]*100:.0f} % del cuadro negro y liso: no hay nada que ver'))
         if m['penacho'] > PENACHO_MAX:
@@ -114,6 +133,9 @@ def main(carpeta):
                 if ix > 2 and iy > 2:
                     hallazgos.append(('alta', 'TEXTO', t, f'«{cajas[x]["texto"]}» pisa «{cajas[y]["texto"]}»'))
     mediana = float(np.median(planos)) if planos else 0
+    sat_video = float(np.median([m['sat'] for m in med]))
+    if sat_video > SAT_VIDEO:
+        hallazgos.append(('alta', 'COLOR', fotos[0]['t'], f'saturación mediana del vídeo {sat_video:.2f} (> {SAT_VIDEO}, AI Telly p75): todo el vídeo saturado'))
     altos = [h for h in hallazgos if h[0] == 'alta']
     # Informe
     lin = [f'# Crítico de vídeo · {Path(meta["proyecto"]).name}', '',
