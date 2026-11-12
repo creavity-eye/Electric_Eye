@@ -121,6 +121,32 @@ export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: numb
   return mejor;
 };
 
+/**
+ * Sitio para la etiqueta de un marcador que se mueve con la escena (vista espacial: «ISS · 50 km» junto a su marcador
+ * de radio r en (x, y)). Prueba encima, debajo, a la derecha y a la izquierda del marcador, en ese orden, y se queda con
+ * el primero que no pisa ninguna reserva del fotograma (títulos, HUD) y cabe en el área segura; lo reserva y lo devuelve.
+ * Si el marcador queda bajo un título (ninguno de los cuatro cabe), la etiqueta baja o sube lo justo para salir de él
+ * (colocarEnZonaSegura); si ni así cabe devuelve null (la etiqueta no se pinta; el marcador sí). Se llama DESPUÉS de los títulos, para
+ * que el título no salte siguiendo al marcador (12-11: «STEP 5/6» pisaba «ISS · 50 km» hacia t = 48 s, 16:9 y 9:16).
+ * Prueba: scripts/prueba-encuadre-orbita.mjs.
+ */
+export const sitioEtiquetaMarcador = (capa: string, x: number, y: number, r: number, ancho: number, alto: number, w: number, h: number,
+  {margen = 8, hueco = 12} = {}): Caja | null => {
+  const [ax0, ay0, ax1, ay1] = areaSegura(w, h);
+  const xc = Math.min(Math.max(x - ancho / 2, ax0), ax1 - ancho);
+  const cand: Caja[] = [
+    [xc, y - r - hueco - alto, xc + ancho, y - r - hueco],
+    [xc, y + r + hueco, xc + ancho, y + r + hueco + alto],
+    [x + r + hueco, y - alto / 2, x + r + hueco + ancho, y + alto / 2],
+    [x - r - hueco - ancho, y - alto / 2, x - r - hueco, y + alto / 2],
+  ];
+  const otras = zonasFotograma.filter((z) => z.capa !== capa);
+  const dentro = (c: Caja) => c[0] >= ax0 - 1 && c[2] <= ax1 + 1 && c[1] >= ay0 - 1 && c[3] <= ay1 + 1;
+  const sitio = cand.find((c) => dentro(c) && !otras.some((z) => solapan(c, z.caja, margen))) ?? null;
+  if (sitio) { reservarZona(capa, sitio, 2); return sitio; }
+  return colocarEnZonaSegura(capa, cand[1], w, h, {prioridad: 2, margen});
+};
+
 // Con extensión: scripts/prueba-critico-starship.mjs carga este módulo en node, sin Vite (12-11).
 import {CREMA, FILO, tinta} from './lenguaje-grafico.ts';
 

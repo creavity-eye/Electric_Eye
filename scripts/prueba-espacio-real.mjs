@@ -6,7 +6,11 @@
 //  B) Nitidez: bajo la órbita hay tesela de detalle de NASA GIBS a ≤ 1,1 km por texel (color Blue Marble NG y nubes VIIRS
 //     del mismo día que la textura global), que cubre lo visible (≥ 30° × 20° delante de la marcha) y el sombreador la
 //     usa para el suelo, las nubes y su sombra. Con red (--red), descarga una tesela y mide la nitidez (gradiente medio).
-// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>]
+//  C) Limbo de día azul (12-11, t = 48 s del reel Necoclí → ISS: limbo y bruma del horizonte salmón, R 113 G 81 B 96):
+//     el limbo y la bruma pasan por limboDiurno (azul con el Sol alto, naranja solo junto al terminador), y su réplica en
+//     JS da azul de día, deja el naranja rasante y no tiñe el blanco. Con --limbo <carpeta de .jpg/.png de la vista
+//     espacial> mide el tono real con execution/medir_limbo.py (B/R ≥ 1,2; antes 0,84–1,02, después 1,30–1,72).
+// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>] [--limbo <carpeta>]
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 
@@ -134,5 +138,45 @@ if (i > 0) {
   }
   console.log(`subida: ${medidas.length} fotogramas, cambio máximo ${peor.toFixed(2)} por segundo`);
 }
-console.log(fallos ? `${fallos} fallos` : 'Espacio real: subida continua y Tierra con detalle de ~1 km');
+// C) Limbo de día azul.
+{
+  const tr = leer('src/espacio/tierra-real.ts');
+  const n = (tr.match(/\$\{GLSL_LIMBO_DIURNO\}/g) ?? []).length;
+  if (n < 2) mal('el limbo y el suelo no incluyen limboDiurno (limbo salmón de día)');
+  if (!/tonoAtm\(limboDiurno\(L, dot\(normalize\(c\), sol\), 1\.0\)\)/.test(tr)) mal('el limbo no corrige su tono con la altura del Sol en el punto tangente');
+  if (!/limboDiurno\(sup \* trans \* wb \+ aire, dot\(n, sol\)/.test(tr)) mal('la bruma del horizonte no corrige su tono (salmón)');
+  // Réplica de limboDiurno (GLSL) para medir el tono como sale de la cámara (tonoAtm sin la curva).
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const BAL = [0.9, 1.02, 1.06];
+  const limbo = (L, mu, peso = 1) => {
+    const dia = sm(0.03, 0.22, mu) * peso;
+    const q = L.map((v, i) => v * BAL[i]);
+    const rojez = sm(1.0, 1.18, q[0] / Math.max(q[2], 1e-6));
+    let az = [0.55, 0.75, 1.0].map((v, i) => v / BAL[i]);
+    const k = lum(L) / lum(az);
+    az = az.map((v) => v * k);
+    return L.map((v, i) => v + (az[i] - v) * dia * rojez);
+  };
+  const camara = (c) => c.map((v, i) => v * BAL[i]);
+  const salmon = [113, 81, 96].map((v, i) => v / BAL[i]); // el píxel del vídeo, deshecho el balance
+  const dia = camara(limbo(salmon, 0.5));
+  if (!(dia[2] / dia[0] >= 1.2)) mal(`limbo de día: B/R ${(dia[2] / dia[0]).toFixed(2)} (< 1,2, sigue salmón)`);
+  const rasante = camara(limbo(salmon, 0.0));
+  if (Math.abs(rasante[0] - 113) > 0.5) mal('el limbo pierde su naranja junto al terminador');
+  const blanco = [200, 200, 200].map((v, i) => v / BAL[i]);
+  const b2 = camara(limbo(blanco, 0.6));
+  if (Math.abs(b2[2] / b2[0] - 1) > 0.02) mal('limboDiurno tiñe de azul el blanco neutro (nubes)');
+  const j = process.argv.indexOf('--limbo');
+  if (j > 0) {
+    const {spawnSync} = await import('node:child_process');
+    const dir = process.argv[j + 1];
+    const imgs = readdirSync(dir).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => join(dir, f));
+    const r = spawnSync('python3', ['execution/medir_limbo.py', ...imgs, '--min', '1.2'], {encoding: 'utf8'});
+    process.stdout.write(r.stdout);
+    if (r.status !== 0) mal(`limbo salmón en los fotogramas de ${dir} (B/R < 1,2)`);
+  }
+  console.log(`limbo: de día B/R ${(dia[2] / dia[0]).toFixed(2)}, junto al terminador conserva el naranja, blanco sin teñir`);
+}
+console.log(fallos ? `${fallos} fallos` : 'Espacio real: subida continua, Tierra con detalle de ~1 km y limbo de día azul');
 process.exit(fallos ? 1 : 0);

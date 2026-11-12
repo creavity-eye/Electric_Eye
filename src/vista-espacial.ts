@@ -7,7 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
-import {anotarTexto, type Caja, reservarZona} from './reel';
+import {anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -569,6 +569,7 @@ const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoOb
 
 /** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
 export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
+  etiquetaPendiente = null;
   const tr = tramoEspacial(p, t);
   if (!tr) return false;
   if (!cargaTierra) void precargarOrbitaAcople();
@@ -770,6 +771,14 @@ type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; in
   /** Estaciones reales: puerto y corredor de llegada (src/acople-iss.ts). */
   puerto?: string; eje?: string; cierre?: number};
 
+/** Etiqueta del marcador del objetivo, pendiente de pintar después de los títulos (overlay.ts, pintarOverlay). */
+let etiquetaPendiente: ((ctx: CanvasRenderingContext2D) => void) | null = null;
+export const pintarEtiquetaObjetivo = (ctx: CanvasRenderingContext2D) => {
+  const f = etiquetaPendiente;
+  etiquetaPendiente = null;
+  f?.(ctx);
+};
+
 /** Rótulos de la vista espacial: fase (n/6) y su nota, datos de la fase, marca de concepto y marcador del objetivo. */
 const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: DatosHud) => {
   const vertical = h > w;
@@ -862,16 +871,24 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
       ctx.lineTo(x + sx * (r - 9 * s), y + sy * r);
       ctx.stroke();
     }
-    ctx.font = `600 ${22 * s}px ${FUENTE_LETRA}`;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = 'rgba(0,0,0,0.7)';
-    ctx.shadowBlur = 6 * s;
+    // La etiqueta («ISS · 50 km») se coloca DESPUÉS de los títulos del proyecto (overlay.ts llama a pintarEtiquetaObjetivo
+    // tras pintarOverlayBase): con su sitio en zona segura no pisa «PASO 5» ni el bloque de datos, y el título no salta
+    // siguiendo al marcador (12-11, t ≈ 48 s en 16:9 y 9:16 EN).
     const etq = `${q.obj} · ${distanciaTexto(q.d, q.en)}`;
-    const tw = ctx.measureText(etq).width;
-    // Encima del marcador; si ahí pisa el bloque de datos (líneas largas, como el corredor de la ISS), debajo.
-    const finDatos = top + (138 + Math.max(0, lineas.length - 1) * 38 + 16) * s;
-    const ye = y - r - 12 * s - 22 * s < finDatos ? y + r + 30 * s : y - r - 12 * s;
-    ctx.fillText(etq, Math.min(Math.max(x - tw / 2, mx), w - mx - tw), ye);
+    etiquetaPendiente = (c) => {
+      c.save();
+      c.font = `600 ${22 * s}px ${FUENTE_LETRA}`;
+      const tw = c.measureText(etq).width;
+      const sitio = sitioEtiquetaMarcador('hud-objetivo', x, y, r, tw, 26 * s, w, h);
+      if (sitio) {
+        c.textBaseline = 'alphabetic';
+        c.fillStyle = '#FFFFFF';
+        c.shadowColor = 'rgba(0,0,0,0.7)';
+        c.shadowBlur = 6 * s;
+        c.fillText(etq, sitio[0], sitio[3] - 5 * s);
+      }
+      c.restore();
+    };
     ctx.shadowBlur = 0;
   }
 };

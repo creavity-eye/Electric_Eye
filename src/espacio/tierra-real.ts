@@ -42,6 +42,25 @@ const VERT = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 
+// Limbo de día azul (12-11, reel Necoclí → ISS): con el Sol alto el limbo y la bruma del horizonte salían salmón
+// (R 113, G 81, B 96 en t = 48 s). En las fotos de la NASA desde la ISS (iss056e201248, iss043e093593) el limbo del lado
+// de día es una banda azul (Rayleigh) y el naranja/rojo solo aparece cerca del terminador (Sol rasante en el punto
+// tangente). Se conserva la luminancia y se lleva el color hacia el azul del limbo según la altura del Sol `mu` en ese
+// punto: rasante (mu < 0,03) queda el color físico (naranja), de día (mu > 0,22) azul. `peso` limita la corrección al
+// aire (bruma) y deja el suelo despejado como está. Medida: execution/medir_limbo.py (B/R ≥ 1,2).
+const GLSL_LIMBO_DIURNO = /* glsl */ `
+  vec3 limboDiurno(vec3 L, float mu, float peso) {
+    float dia = smoothstep(0.03, 0.22, mu) * peso;
+    // El tono se juzga como sale de la cámara (tonoAtm aplica el balance (0,90, 1,02, 1,06)): blanco neutro no se toca,
+    // solo lo que vira a rojo (salmón, rosa).
+    vec3 q = L * vec3(0.90, 1.02, 1.06);
+    float rojez = smoothstep(1.0, 1.18, q.r / max(q.b, 1e-6));
+    float Y = dot(L, vec3(0.2126, 0.7152, 0.0722));
+    vec3 azul = vec3(0.55, 0.75, 1.0) / vec3(0.90, 1.02, 1.06);
+    azul *= Y / dot(azul, vec3(0.2126, 0.7152, 0.0722));
+    return mix(L, azul, dia * rojez);
+  }`;
+
 const FRAG = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 sol; uniform vec3 centro;
   uniform float radio; uniform float hNubes; uniform float hayTex; uniform mat3 giro;
@@ -54,6 +73,7 @@ const FRAG = /* glsl */ `
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   #include <common>
   ${GLSL_ATMOSFERA}
+  ${GLSL_LIMBO_DIURNO}
   vec2 enDetalle(vec2 uv) { return (uv - detRect.xy) / (detRect.zw - detRect.xy); }
   vec2 enDetalle2(vec2 uv) { return (uv - detRect2.xy) / (detRect2.zw - detRect2.xy); }
   float pesoDetalle2(vec2 q) {
@@ -131,7 +151,10 @@ const FRAG = /* glsl */ `
     // El balance se aplica a la luz reflejada por el suelo y las nubes, no al aire que se interpone: aplicado también al
     // aire, la bruma del borde salía malva (rojo subido, azul bajado) junto al limbo azul (que no lleva balance), una
     // franja violácea que no tiene ninguna foto de la ISS (iss056e201248: bruma azul clara continua hasta el limbo; 12-11).
-    gl_FragColor = vec4(tonoAtm(sup * trans * wb + aire), 1.0);
+    // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
+    float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
+    vec3 color = limboDiurno(sup * trans * wb + aire, dot(n, sol), smoothstep(0.15, 0.6, pesoAire));
+    gl_FragColor = vec4(tonoAtm(color), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
@@ -139,6 +162,7 @@ const FRAG_LIMBO = /* glsl */ `
   varying vec3 vMundo;
   #include <common>
   ${GLSL_ATMOSFERA}
+  ${GLSL_LIMBO_DIURNO}
   void main() {
     vec3 o = cameraPosition - centro;
     vec3 v = normalize(vMundo - cameraPosition);
@@ -150,7 +174,8 @@ const FRAG_LIMBO = /* glsl */ `
     if (dot(c, c) < rd * rd && t > 0.0) discard;
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
-    gl_FragColor = vec4(tonoAtm(L), 1.0);
+    // Altura del Sol en el punto tangente (el más bajo del rayo): de día limbo azul, naranja solo junto al terminador.
+    gl_FragColor = vec4(tonoAtm(limboDiurno(L, dot(normalize(c), sol), 1.0)), 1.0);
   }`;
 
 /** Tierra (esfera de radio km) y su atmósfera; `actualizar` pone el Sol y el centro de cada fotograma. */
