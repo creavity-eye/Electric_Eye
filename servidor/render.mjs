@@ -50,14 +50,14 @@ const MS_MPX_SOFTWARE = 8000;
 const MOTOR = 2;
 /**
  * Borrador rápido: para revisar la pieza antes del render final. 720 px de lado corto, como mucho 30 fps, sin desenfoque
- * de movimiento (×3 vistas por fotograma) y sin supermuestreo (×4 píxeles con tarjeta gráfica). Misma composición y
- * mismos tiempos que el final: solo pierde nitidez. En un 16:9 1080p con desenfoque son ~36 veces menos píxeles dibujados.
+ * de movimiento (×3 vistas por fotograma), sin supermuestreo (×4 píxeles con tarjeta gráfica) y sin profundidad de campo (el
+ * desenfoque por alto del cuadro; 12-11). Misma composición y mismos tiempos que el final: solo pierde nitidez y el foco. En un 16:9 1080p con desenfoque son ~36 veces menos píxeles dibujados.
  */
 export const paraBorrador = (p) => {
   if (!p || typeof p !== 'object') return p;
   const k = Math.min(1, 720 / Math.min(Number(p.ancho) || 720, Number(p.alto) || 720));
   return {...p, ancho: Math.round((p.ancho * k) / 2) * 2, alto: Math.round((p.alto * k) / 2) * 2,
-    fps: Math.min(30, Number(p.fps) || 30), opciones: {...(p.opciones ?? {}), desenfoqueMovimiento: false}};
+    fps: Math.min(30, Number(p.fps) || 30), opciones: {...(p.opciones ?? {}), desenfoqueMovimiento: false, desenfoque: 0}};
 };
 const leerRendimiento = () => {
   try {
@@ -75,13 +75,13 @@ const leerRendimiento = () => {
 export const ssMaxMemoria = (p, memoriaMB = 3000) => {
   if (!p?.ancho || !p?.alto) return 2;
   const px = p.ancho * p.alto, mpx = px / 1e6, fps = p.fps ?? 30, dur = p.duracion ?? 0;
-  const grande = px > 1920 * 1080 || fps > 30;
-  const bitrate = grande ? Math.min(80e6, Math.round(Math.max(8e6, px * fps * 0.1))) : Math.max(8e6, px * 30 * 0.1);
+  const bitrate = Math.min(160e6, Math.round(Math.max(8e6, px * fps * 0.35))); // bitrateAlto de src/formatos.ts
   const archivoMB = Math.round((bitrate * dur) / 8 / 1e6);
   const lienzos = mpx * 4 * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);
   return lienzos + archivoMB > memoriaMB ? 1 : 2;
 };
-const ssPrevisto = (gpu, borrador = false, p = null) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || (gpu === false ? 1 : ssMaxMemoria(p)));
+// Vídeo final: ×2 también sin tarjeta gráfica (12-11, src/exportar.ts videoFinal); el borrador, ×1.
+const ssPrevisto = (gpu, borrador = false, p = null) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || ssMaxMemoria(p));
 /** Vistas que se dibujan por fotograma: 3 con desenfoque de movimiento (submuestreo), 1 sin él. */
 const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 3 : 1);
 const mediana = (xs) => {
@@ -222,7 +222,7 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
     if (ss > 1) sugerencias.push({cambio: T('supermuestreo ×2 → ×1 (bordes algo menos finos)', 'supersampling ×2 → ×1 (slightly softer edges)'), segundos: Math.round(calc(ancho, alto, fps, 1))});
     if (!borrador) {
       const b = paraBorrador(p);
-      sugerencias.push({cambio: T('antes, un borrador rápido para revisarlo (720p, ≤ 30 fps, sin desenfoque ni supermuestreo)', 'first, a quick draft to review it (720p, ≤ 30 fps, no blur or supersampling)'),
+      sugerencias.push({cambio: T('antes, un borrador rápido para revisarlo (720p, ≤ 30 fps, sin desenfoques ni supermuestreo)', 'first, a quick draft to review it (720p, ≤ 30 fps, no blur, depth of field or supersampling)'),
         segundos: Math.round(calc(b.ancho, b.alto, b.fps, 1, 1))});
       if (gpu === false) sugerencias.unshift(sugerencias.pop()); // sin tarjeta, lo primero que conviene es el borrador
     }
@@ -242,8 +242,8 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
     (borrador ? 'If the PC has a graphics card, check its drivers.' : 'Make a quick draft first to review it, or render on a PC with a graphics card.')) : null;
   if (sinGpu) avisos.push(sinGpu);
   if (vistas > 1) avisos.push(T('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.', 'With motion blur every frame is drawn 3 times.'));
-  if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
-    `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur or supersampling. It is for review; the final video is rendered separately.`));
+  if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento, profundidad de campo ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
+    `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur, depth of field or supersampling. It is for review; the final video is rendered separately.`));
   const F = en ? fmtEn : fmt;
   return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
     tarjeta: tarjetaConocida()?.tarjeta ?? null, ...(sinGpu ? {aviso_gpu: sinGpu} : {}),

@@ -93,7 +93,7 @@ export type PlanExportacion = {
   /** Códec AVC con nivel suficiente para el tamaño y los fps (el 5.1 no llega a 4K/60). */
   avc: string;
   /** Bits por segundo del vídeo (null: el predeterminado de la librería, para 1080p). */
-  bitrate: number | null;
+  bitrate: number;
   /** Supermuestreo recomendado como tope (2 = el mapa a doble resolución). */
   ssMax: 1 | 2;
   /** MB de lienzo en memoria (mapa supermuestreado + lienzos de composición y de desenfoque). */
@@ -114,10 +114,12 @@ const nivelAvc = (a: number, h: number, fps: number) => {
   return `avc1.6400${n[0]}`;
 };
 
+/** Bitrate del vídeo final: 0,35 bits por píxel y fotograma, entre 8 y 160 Mbps (copia en servidor/render.mjs). */
+export const bitrateAlto = (px: number, fps: number) => Math.min(160e6, Math.round(Math.max(8e6, px * fps * 0.35)));
+
 /**
  * Plan para un proyecto. `memoriaMB`: memoria que se le deja al render (por defecto 3000 MB, prudente para Chrome con
- * una pestaña oculta). A partir de 4K, o de 1080p a 60 fps, el bitrate se fija a mano (la calidad «muy alta» de la
- * librería se calcula por resolución y a 60 fps se queda corta de fluidez) y, si los lienzos no caben, el supermuestreo
+ * una pestaña oculta). El bitrate se fija siempre a mano (bitrateAlto) y, si los lienzos no caben, el supermuestreo
  * baja a ×1.
  */
 export const planExportacion = (p: {ancho: number; alto: number; fps: number; duracion: number; opciones?: {desenfoqueMovimiento?: boolean}},
@@ -125,11 +127,12 @@ export const planExportacion = (p: {ancho: number; alto: number; fps: number; du
   const px = p.ancho * p.alto;
   const mpx = px / 1e6;
   const avisos: string[] = [];
-  // Bitrate: ~0,1 bits por píxel y fotograma (4K/60 ≈ 50 Mbps; 1080p/60 ≈ 12 Mbps), con tope de 80 Mbps (YouTube/Reels
-  // recomiendan 35–68 Mbps para 4K/60 y recodifican de todos modos).
-  const grande = px > 1920 * 1080 || p.fps > 30;
-  const bitrate = grande ? Math.min(80e6, Math.round(Math.max(8e6, px * p.fps * 0.1))) : null;
-  const archivoMB = Math.round(((bitrate ?? Math.max(8e6, px * 30 * 0.1)) * p.duracion) / 8 / 1e6);
+  // Bitrate alto SIEMPRE (12-11, «calidad al techo»): 0,35 bits por píxel y fotograma, entre 8 y 160 Mbps. 1080p/30 ≈
+  // 22 Mbps, 1080p/60 ≈ 44, 4K/30 ≈ 87, 4K/60 = 160 (antes: 1080p/30 con la calidad «muy alta» de la librería, ≈ 11,6 Mbps
+  // en H.264, y 0,1 bpp con tope de 80 Mbps en 4K/60). Dentro del máximo del nivel AVC que se pide (High: 4.0 → 31 Mbps,
+  // 4.2 → 62, 5.1/5.2 → 300). Las texturas finas del satélite y el grano dejan de emborronarse en el codificador.
+  const bitrate = bitrateAlto(px, p.fps);
+  const archivoMB = Math.round((bitrate * p.duracion) / 8 / 1e6);
   // Lienzos: mapa a ss× por lado + lienzo de composición + acumulador del desenfoque (si lo hay) + lienzo de revisión.
   // El mapa pesa ×3 (color con antialias, profundidad/stencil y copia por preserveDrawingBuffer); el resto, RGBA.
   const lienzos = (ss: number) => mpx * ss * ss * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);

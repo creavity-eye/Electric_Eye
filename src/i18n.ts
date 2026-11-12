@@ -107,8 +107,8 @@ export const DICCIONARIO: Record<string, string> = {
   'Capturar PNG': 'Capture PNG',
   'Capturar el fotograma actual a resolución final': 'Capture the current frame at final resolution',
   'Borrador rápido': 'Quick draft',
-  'Vídeo rápido para revisar antes del render final: 720p, 30 fps, sin desenfoque de movimiento ni supermuestreo':
-    'Quick video to review before the final render: 720p, 30 fps, no motion blur or supersampling',
+  'Vídeo rápido para revisar antes del render final: 720p, 30 fps, sin desenfoque de movimiento, profundidad de campo ni supermuestreo':
+    'Quick video to review before the final render: 720p, 30 fps, no motion blur, depth of field or supersampling',
   'Exportar vídeo': 'Export video',
   'Renderizar vídeo': 'Render video',
   '⋯ Más': '⋯ More',

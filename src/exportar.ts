@@ -294,6 +294,8 @@ class Renderizador {
   /** Mientras se recorre la trayectoria (precargarTrayectoria): direcciones de las teselas que pide el mapa. */
   private teselasPedidas: Set<string> | null = null;
   private soloPedir = false;
+  /** Vídeo final (exportarVideo): supermuestreo ×2 aunque no haya tarjeta gráfica. */
+  videoFinal = false;
 
   /**
    * `_anchoPedido` se ignora: antes era el ancho del marco del editor, que depende de la ventana, y con un marco de
@@ -341,11 +343,13 @@ class Renderizador {
     const estilo = await construirEstilo(this.p.estilo, opcionesDeEstilo(this.p), this.p.preset, escalaPuntos(this.p.ancho, this.p.alto));
     // Supermuestreo: con tarjeta gráfica el mapa se dibuja al doble de resolución y se reduce al componer.
     // Así el detalle fino (relieve, costas) no centellea al moverse la cámara. Sin GPU costaría 4 veces más.
+    // Vídeo final (12-11, «calidad al techo»): ×2 SIEMPRE, también sin tarjeta gráfica (antes bajaba a ×1 por software);
+    // solo el borrador rápido (?ss=1, servidor/render.mjs) y el tope de memoria lo bajan. Capturas y pruebas, como antes.
     const q = new URLSearchParams(location.search);
     const forzado = q.get('antes') === '1' ? 1 : Number(q.get('ss'));
     // A 4K el tope de memoria (planExportacion) puede bajar el supermuestreo a ×1 para que no se agote la memoria.
     const tope = planExportacion(this.p).ssMax;
-    this.ss = forzado === 1 || forzado === 2 ? forzado : conGpu() ? tope : 1;
+    this.ss = forzado === 1 || forzado === 2 ? forzado : this.videoFinal || conGpu() ? tope : 1;
     if (q.get('antes') !== '1') this.relieve = fijarNivelDeDetalle(estilo, this.p, this.anchoCss, this.vistaFija);
     // Sin transiciones de pintura. MapLibre anima 300 ms (de reloj, no del vídeo) cada setPaintProperty: fundidos de
     // épocas y capas temáticas cambian opacidades en cada fotograma, y el mapa seguía repintando hasta acabar la transición
@@ -878,11 +882,12 @@ export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
 ): Promise<{blob: Blob; extension: string; codec: string; calidad: ReturnType<typeof analizarCambios> & {hervor: ReturnType<typeof medirHervor>; reflejo: {t: number; r: number; eje: number}[]; ciudadesTapadas: {ciudad: string; rotulo: string; desde: number; hasta: number}[]; rotulosBajoPanel: {rotulo: string; panel: string; desde: number; hasta: number}[]}; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
   const r = new Renderizador(p, anchoCss, vista);
+  r.videoFinal = true;
   try {
     progreso(0, 1, 'Cargando mapa'); // main.ts muestra esta fase sin contar fotogramas
     await r.iniciar();
 
-    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, QUALITY_VERY_HIGH, WebMOutputFormat} =
+    const {BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat} =
       await import('mediabunny');
     let formato: Mp4OutputFormat | WebMOutputFormat = new Mp4OutputFormat({fastStart: 'in-memory'});
     let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
@@ -903,7 +908,7 @@ export const exportarVideo = async (
         hardwareAcceleration: 'prefer-hardware'}).catch(() => null);
       if (prueba?.supported) aceleracion = 'prefer-hardware';
     }
-    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate ?? QUALITY_VERY_HIGH, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
+    const fuente = new CanvasSource(r.lienzo, {codec, bitrate: plan.bitrate, keyFrameInterval: 2, hardwareAcceleration: aceleracion});
     const tarjeta = r.tarjeta();
     console.log(`[exportar] tarjeta: ${tarjeta} · codificador: ${aceleracion === 'prefer-hardware' ? 'hardware' : 'automático'}`);
     output.addVideoTrack(fuente, {frameRate: p.fps});

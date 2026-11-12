@@ -28,8 +28,10 @@ const p4k60 = planExportacion({...base, ancho: 3840, alto: 2160, fps: 60});
 ok(p4k60.avc === 'avc1.640034', `4K/60 pide nivel 5.2, sale ${p4k60.avc}`);
 ok(planExportacion({...base, ancho: 3840, alto: 2160, fps: 30}).avc === 'avc1.640033', '4K/30 nivel 5.1');
 ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).avc === 'avc1.640028', '1080p/30 nivel 4.0');
-ok(planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).bitrate === null, '1080p/30 mantiene el bitrate de la librería');
-ok(p4k60.bitrate > 40e6 && p4k60.bitrate <= 80e6, `bitrate 4K/60 ${p4k60.bitrate}`);
+// Bitrate alto (12-11): 1080p/30 ≥ 20 Mbps (antes, la calidad «muy alta» de la librería: ≈ 11,6 Mbps), 4K/60 = 160 Mbps.
+const b1080 = planExportacion({...base, ancho: 1920, alto: 1080, fps: 30}).bitrate;
+ok(b1080 >= 20e6 && b1080 <= 31e6, `bitrate 1080p/30 ${b1080} (≥ 20 Mbps y dentro del nivel 4.0)`);
+ok(p4k60.bitrate === 160e6, `bitrate 4K/60 ${p4k60.bitrate}`);
 ok(planExportacion({...base, ancho: 3840, alto: 2160, fps: 60}, 500).ssMax === 1, 'con poca memoria el supermuestreo baja a ×1');
 // Estimación de render del servidor: mismo supermuestreo que el motor.
 const {ssMaxMemoria} = await import('../servidor/render.mjs');
