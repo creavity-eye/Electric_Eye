@@ -542,9 +542,9 @@ out vec4 o;
 // Croma alta de agua y verdes (ver cromaFoto en TS): mismo cálculo.
 vec3 cromaFoto(vec3 C) {
   float mx = max(C.r, max(C.g, C.b)), mn = min(C.r, min(C.g, C.b));
-  if (mx <= 0.0 || C.r >= max(C.g, C.b)) return C;
+  if (mx <= 0.0) return C;
   float q = clamp(((mx - mn) / mx - 0.3) / 0.45, 0.0, 1.0);
-  float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q);
+  float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
   float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
   return vec3(l) + (C - vec3(l)) * k;
 }
@@ -724,9 +724,11 @@ export const aguaSomera = (r0: number, g0: number, b0: number, L0: number) =>
  */
 export const cromaFoto = (R: number, G: number, B: number): [number, number, number] => {
   const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
-  if (mx <= 0 || R >= Math.max(G, B)) return [R, G, B];
+  if (mx <= 0) return [R, G, B];
   const q = Math.min(1, Math.max(0, ((mx - mn) / mx - 0.3) / 0.45));
-  const k = 1 - 0.5 * q * q * (3 - 2 * q);
+  // Entra en rampa según cuánto le saca el verde o el azul al rojo (0–8 niveles): con un corte seco en R = máx(G, B) la
+  // CPU y la GPU caían a lados distintos por redondeo (hasta 29 niveles en ocres, prueba-render-rapido f0030).
+  const k = 1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8));
   const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
   return [l + (R - l) * k, l + (G - l) * k, l + (B - l) * k];
 };

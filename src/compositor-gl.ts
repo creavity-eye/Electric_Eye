@@ -258,10 +258,10 @@ void main() {
       vec3 C = C0 + (vec3(tt) - C0) * neu + tt * (luzF * wl + vec3(-0.03, -0.005, 0.04) * ws);
       // Croma alta de agua y verdes (cromaFoto de src/overlay.ts).
       float cmx = max(C.r, max(C.g, C.b)), cmn = min(C.r, min(C.g, C.b));
-      if (cmx > 0.0 && C.r < max(C.g, C.b)) {
+      if (cmx > 0.0) {
         float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
         float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
-        C = vec3(cl) + (C - vec3(cl)) * (1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq));
+        C = vec3(cl) + (C - vec3(cl)) * (1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0));
       }
       c = q8(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0);
     }
