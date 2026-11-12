@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
-  TIEMPO_PARTICULAS,
+  RUIDO_GLSL, TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
@@ -64,14 +64,14 @@ export const MARGEN_CAPTURA = 7.5;
  * 18 % del alto del cuadro. El peso entre los dos entra en escala LOGARÍTMICA de altura entre 1,5 y 30 km: monótono y
  * suave, sin el salto de ×8 en un segundo de la ventana anterior (1,5–4 km). Lo mide scripts/prueba-escala-cohete.mjs.
  */
-export const LECTURA_ALTURA: readonly [number, number] = [1500, 30000];
+export const LECTURA_ALTURA: readonly [number, number] = [1500, 45000];
 export const pesoLectura = (altM: number) =>
   suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
-/** Regla dura 7 (12-11): en los últimos 3 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
+/** Regla dura 7 (12-11): en los últimos 3,5 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
  *  (plano de llegada con `conTorre`, servidor/regreso-propulsor.mjs), y a su lado el propulsor va a escala REAL (72 m
  *  frente a 146 m), leído por la llama del encendido de aterrizaje. El agrandamiento de lectura se quita en el corte a
- *  ese plano (captura − 3 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
-export const LLEGADA_ANTES = 3;
+ *  ese plano (captura − 3,5 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
+export const LLEGADA_ANTES = 3.5;
 /** Fracción mínima del alto del cuadro que ocupa el vehículo seguido lejos del suelo. */
 export const FRACCION_LECTURA = 0.18;
 /** Factor de escala del vehículo: `alto` en metros, `altoCuadroM` = metros que abarca el alto del cuadro donde está. */
@@ -193,7 +193,8 @@ export const relojMision = (plan: PlanMision) => {
 
 /** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
 const ASC_T = [0, 10, 30, 62, 100, 140, 161, 200, 260, 360, 450, 520];
-const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 66, 85, 113, 145, 160, 165]);
+// Separación a ~69 km (vuelo 5: Wikipedia «Starship flight test 5», «delivered to an altitude of 69 kilometers»).
+const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 69, 86, 113, 145, 160, 165]);
 const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
 /** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
 const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780, 3870, 3905, 3930],
@@ -201,14 +202,21 @@ const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780
 /** Velocidad sobre el suelo tras el SECO (km/s): crucero y frenado en el reingreso. */
 const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
-const REG_T = [161, 171, 186, 211, 237, 300, 362, 395, 403, 407, 415];
-const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
+// Caída tras el encendido de vuelta (12-11): modelo físico, no a ojo. Desde el apogeo (92 km a T+3:57) se integra la
+// caída con arrastre (densidad exponencial, H = 8,5 km; coeficiente balístico ajustado para que el encendido de aterrizaje
+// empiece en T+6:30, como en el vuelo 5 según Wikipedia «Starship flight test 5»: encendido T+06:30, captura T+06:54).
+// Sale: pico de ~4400 km/h hacia 35 km, frenado en el aire denso y ~1150 km/h (≈ Mach 1) a 2,2 km al encender, que
+// casa con la velocidad del encendido citada de la retransmisión (≈ 1200 km/h; foro de NASASpaceFlight, no oficial).
+// El encendido frena fuerte con 13 motores (~300 m en T+6:41) y baja despacio con 3 hasta los palillos.
+// Antes la tabla daba 3880 km/h a 9 km rotulado «encendido de aterrizaje» y aceleraba en horizontal tras el apogeo.
+const REG_T = [161, 171, 186, 211, 237, 250, 262, 275, 290, 300, 315, 330, 345, 355, 362, 370, 376, 382, 386, 390, 395, 401, 404, 415];
+const REG_ALT = curva(REG_T, [69, 74, 81, 89, 92, 91.17, 88.93, 84.92, 78.22, 72.53, 62.17, 49.64, 35.15, 24.91, 18.13, 11.61, 7.88, 5.03, 3.51, 2.2, 0.95, 0.3, 0.21, 0]);
 // Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
 // entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
 // Crítico del 11-11 (PC, captura-despues-2): a 0,1 km de altura el propulsor seguía a ~60 m de la mesa y bajaba en el
 // vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+403 s).
-const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0, 0, 0]);
-const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.4, 32.1, 32]);
+const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 87.56, 78.84, 69.4, 58.51, 51.25, 40.37, 29.53, 18.87, 12.21, 8.14, 4.54, 2.67, 1.38, 0.77, 0.3, 0.05, 0, 0, 0]);
+const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 91.57, 85.65, 79.22, 71.81, 66.88, 59.48, 52.13, 44.9, 40.38, 37.62, 35.18, 33.91, 33.03, 32.62, 32.2, 32.03, 32, 32, 32]);
 
 const R_T = 6371;
 const OMEGA_GRADOS = 0.0041781; // rotación de la Tierra, °/s
@@ -366,9 +374,11 @@ varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
 varying float vVar;
+varying float vSem;
 void main() {
   vC = aColor;
   vVar = aTRV.z;
+  vSem = fract(aTRV.y * 0.15915 + aTRV.z * 0.37);
   vec4 c = projectionMatrix * modelViewMatrix * vec4(aCentro, 1.0);
   float px = aTRV.x * uFoco / max(c.w, 1e-6);
   float cs = cos(aTRV.y);
@@ -385,11 +395,50 @@ uniform sampler2D uMapa;
 uniform vec2 uSol;
 uniform float uLuzPropia;
 uniform float uRelieve;
+uniform float uVolumen;
+uniform float uT;
 varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
 varying float vVar;
+varying float vSem;
+${RUIDO_GLSL}
+// Densidad de la bocanada (el mismo volumen que particulas() de src/efectos-ataque.ts): blando, erosionado por ruido 3D
+// deformado e «hinchado» (lóbulos tipo coliflor), sin el disco de textura que en grupo se leía como mancha plana.
+float eeDens(vec2 q, float z) {
+  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
+  float n = eeFbm(vec3((q + w) * 1.35, z));
+  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
+  n = mix(n, b, 0.35);
+  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
+}
 void main() {
+  if (uVolumen > 0.5) {
+    // Volumen con autosombra hacia el sol (crítica del 12-11: la nube del despegue era una mancha blanca plana; en la
+    // retransmisión del IFT-5 el vapor tiene cara al sol clara, sombra azulada y grumos).
+    float ang = vSem * 6.2832 + uT * (vSem - 0.5) * 0.2;
+    mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+    vec2 q = rot * (clamp(vUv, 0.0, 1.0) * 2.0 - 1.0);
+    float z = vSem * 37.0 + uT * 0.09;
+    float d = eeDens(q, z);
+    float av = vC.a * d;
+    if (av < 0.003) discard;
+    vec3 sl = normalize(vec3(uSol, 0.7));
+    vec2 ls = rot * sl.xy;
+    float e = 0.12;
+    float gx = eeDens(q + vec2(e, 0.0), z) - d;
+    float gy = eeDens(q + vec2(0.0, e), z) - d;
+    vec3 n = normalize(vec3(q * 0.8 - vec2(gx, gy) * 2.2, sqrt(max(0.0, 1.0 - dot(q, q))) + 0.35));
+    n.xy = n.xy * rot;
+    float sombra = exp(-3.0 * eeDens(q + ls * 0.4, z));
+    float dif = clamp((dot(n, sl) + 0.3) / 1.3, 0.0, 1.0) * mix(1.0, sombra, 0.75);
+    vec3 luz = mix(vec3(0.42, 0.46, 0.55), vec3(1.22, 1.15, 1.02), pow(dif, 1.2));
+    vec3 col = vC.rgb * luz;
+    float a = 1.0 - exp(-av * 2.4);
+    vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
+    gl_FragColor = vec4(srgb, a);
+    return;
+  }
   vec2 uv = (clamp(vUv, 0.0, 1.0) * 0.92 + 0.04 + vec2(mod(vVar, 2.0), floor(vVar / 2.0))) * 0.5;
   vec4 t = texture2D(uMapa, uv);
   float a = vC.a * t.a;
@@ -640,7 +689,7 @@ const ojoLocal = (o: THREE.Object3D, u: {value: THREE.Vector3}) => {
 
 /** Sistema de bocanadas instanciadas, ordenadas de lejos a cerca cada fotograma (el humo se superpone bien). */
 type Bocanada = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; rot: number; v: number};
-const nubeBB = (n: number, luz = false, relieve = 1) => {
+const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   const base = new THREE.PlaneGeometry(2, 2);
   const geo = new THREE.InstancedBufferGeometry();
   geo.index = base.index;
@@ -657,7 +706,7 @@ const nubeBB = (n: number, luz = false, relieve = 1) => {
     vertexShader: BB_VERT, fragmentShader: BB_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
     uniforms: {uFoco: FOCO_PARTICULAS, uRes: RESOLUCION, uMapa: {value: texAtlas()}, uSol, uLuzPropia: {value: luz ? 1 : 0},
-      uRelieve: {value: relieve}},
+      uRelieve: {value: relieve}, uVolumen: {value: volumen ? 1 : 0}, uT: TIEMPO_PARTICULAS},
   });
   const malla = new THREE.Mesh(geo, mat);
   malla.frustumCulled = false;
@@ -1257,7 +1306,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   suelo.position.z = 0.8;
   if (!o.sinNubeSuelo) local.add(suelo);
   const NN = 1400;
-  const nube = nubeBB(NN);
+  const nube = nubeBB(NN, false, 1, true); // volumen con ruido 3D (crítica del 12-11: mancha blanca plana)
   nube.malla.renderOrder = 1;
   if (!o.sinNubeSuelo) local.add(nube.malla);
   const solLocal = new THREE.Vector3(-0.5, 0.45, 1).normalize();
@@ -1587,7 +1636,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const qBB = new THREE.Quaternion().setFromUnitVectors(Z, bb).multiply(alabeo);
       const qCae = new THREE.Quaternion().setFromUnitVectors(Z, Z.clone().addScaledVector(haciaPad, -0.12).normalize()).multiply(alabeo);
       booster.quaternion.copy(qSep).slerp(qBB, suave(T_SEP + 1.5, T_SEP + 10, T));
-      booster.quaternion.slerp(qCae, suave(216, 255, T));
+      booster.quaternion.slerp(qCae, suave(221, 255, T));
       const qVertical = new THREE.Quaternion().copy(alabeo);
       booster.quaternion.slerp(qVertical, suave(380, 400, T));
       if (regresoMar && T > T_CAPTURA) {
@@ -1608,7 +1657,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
     const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
-    const empuje = suave(0, 1.0, s);
+    // Arranque escalonado de los 33 Raptor (~2 s hasta empuje pleno, antes del despegue en +2,2 s): el fogonazo de la
+    // mesa crecía ×2,8 en 0,5 s (crítico de vídeo 9:16, t1,5, 12-11).
+    const empuje = suave(0, 2.0, s);
     // Orden real del encendido: primero se ve el fuego (los 33 Raptor arrancan y llegan a empuje pleno en ~1 s) y
     // DESPUÉS brota la nube de vapor del sistema de agua y el polvo; antes el humo nacía a 0,3 s y tapaba la llama.
     const T_HUMO = 1.1;
@@ -1633,14 +1684,14 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const sobreSuelo = booster.position.z / Math.max(booster.scale.x, 1e-9);
       if (sobreSuelo < largoB) largoB = Math.max(28, sobreSuelo * 1.08);
     } else if (separado && act.has('regreso')) {
-      const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
-      const at = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
+      const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
+      const at = suave(390, 393, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       opB = Math.max(bb, at);
       rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
       largoB = Math.max((at > bb ? 55 : 60) * parp, (50 * mppB) / (k * fpB));
       anchoB = at > bb ? 1.1 : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
     } else if (separado) {
-      const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
+      const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
       opB = bb;
       rB = Math.max(3.2, (3 * mppB) / (k * fpB));
       largoB = Math.max(80, (50 * mppB) / (k * fpB));
@@ -1748,6 +1799,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     const dS = dSepGlobal();
     const ladoA = new THREE.Vector3().crossVectors(dS, Math.abs(dS.z) < 0.95 ? Z : new THREE.Vector3(1, 0, 0)).normalize();
     const ladoB = new THREE.Vector3().crossVectors(dS, ladoA).normalize();
+    // Mínimo en píxeles medido donde está el anillo (no en la nave): con la cámara siguiendo a un vehículo a km de allí, el
+    // mínimo de 9–13 px de la nave volvía las 110 bocanadas un disco blanco plano (crítica del 12-11, t = 19,5–20 s).
+    const mppAnillo = Math.max(pxEn(pAnillo), 0);
     humoSep.fijar((i, b) => {
       if (!sep) return;
       const e = sSep - 0.05 * azar(i, 71);
@@ -1756,10 +1810,13 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const r = (8 + (55 + 25 * azar(i, 73)) * (1 - Math.exp(-e / 1.1))) * kfp;
       b.p.copy(pAnillo).addScaledVector(ladoA, Math.cos(a) * r).addScaledVector(ladoB, Math.sin(a) * r)
         .addScaledVector(dS, (-6 - 10 * azar(i, 74)) * kfp * e);
-      b.tam = Math.max((14 + 10 * e + 8 * azar(i, 75)) * kfp, (9 + 4 * azar(i, 75)) * Math.max(mppN, 0));
+      const tamSep = (14 + 10 * e + 8 * azar(i, 75)) * kfp;
+      const pxSep = mppAnillo > 0 ? tamSep / mppAnillo : 1e9;
+      // Lejos (< 3 px) va a su tamaño real y se apaga; de cerca, mínimo de lectura.
+      b.tam = pxSep > 3 ? Math.max(tamSep, (9 + 4 * azar(i, 75)) * mppAnillo) : tamSep;
       const g = 0.78 + 0.16 * azar(i, 76);
       b.c.setRGB(g, g * 0.97, g * 0.94).lerp(lin('#FFB070'), 0.6 * Math.exp(-e / 0.5));
-      b.a = 0.7 * suave(0, 0.25, e) * Math.exp(-e / 5);
+      b.a = 0.7 * suave(0, 0.25, e) * Math.exp(-e / 2.5) * Math.min(1, pxSep / 3);
       b.rot = azar(i, 77) * 6.28;
     }, solLocal);
 
@@ -1876,6 +1933,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       m.visible = T > 0.5;
     }
     (estelaFuego.material as THREE.ShaderMaterial).uniforms.uOp.value = T < T_SECO ? 0.85 * (T > T_MECO && T < T_SEP ? 0.3 : 1) : 0;
+    // La estela del ascenso se ha ensanchado ~1 km con el viento a T+6 min; vista desde la llegada (plano con la torre,
+    // t ≈ 28 s) era una cuña clara enorme que bajaba del cielo a la plataforma (crítica del 12-11). En la retransmisión
+    // del IFT-5 apenas queda un velo: se apaga mientras el propulsor vuelve.
+    (estelaHumo.material as THREE.ShaderMaterial).uniforms.uOp.value = 0.86 * (1 - 0.9 * suave(320, 385, T));
 
     // ── Reingreso: plasma en la panza, halo, estela ionizada y franja luminosa ──
     const calor = act.has('reingreso') ? suave(2840, 2990, T) * (1 - suave(3380, 3640, T)) : 0;
@@ -1977,7 +2038,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const vC = reloj.video(T_CAPTURA);
       const hayVapor = captura && T > 409 && mppPad <= 60;
       const cV = hayVapor ? boosterSuelo(T_CAPTURA, new THREE.Vector3()) : null;
-      const fuego = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
+      const fuego = suave(390, 393, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       const toberas = booster.position;
       const viento = new THREE.Vector3(-0.8, 0.6, 0).normalize();
       const nChorro = Math.floor(N_VAPOR_TORRE * 0.7);
@@ -2005,7 +2066,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.5) { b.c.lerp(lin('#B9A58A'), 0.5); b.p.z += 5 * e * m * azar(i, 152); } // polvo que se levanta en rachas
-          b.a = 0.5 * suave(0, 0.18, e) * Math.exp(-e / 2.2);
+          b.a = 0.36 * suave(0, 0.18, e) * Math.exp(-e / 3.5); // tenue y sin caer de golpe (crítico 9:16, t33,5: ×4,7 en 0,5 s)
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
           b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
@@ -2015,7 +2076,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.tam = Math.max((6 + 5 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
           const g = 0.76 + 0.1 * azar(i, 150);
           b.c.setRGB(g, g * 0.97, g * 0.91);
-          b.a = (0.25 + 0.15 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 2.2);
+          b.a = (0.18 + 0.1 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 3.5);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {
@@ -2125,7 +2186,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const dB = (boosterDR(TB + 0.5) - boosterDR(TB - 0.5));
       const dz = (boosterAltR(TB + 0.5) - boosterAltR(TB - 0.5)) / 1000;
       const vB = T >= T_CAPTURA ? 0 : Math.round((Math.hypot(dB, dz) * 3600) / 10) * 10;
-      const faseB = T < T_SEP + 9 ? 'GIRO' : T < 216 ? 'ENCENDIDO DE VUELTA' : T < 381 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
+      const faseB = T < 165 ? 'GIRO' : T < 221 ? 'ENCENDIDO DE VUELTA' : T < 390 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
         : captura ? 'CAPTURADO' : 'AMERIZAJE';
       tagBooster.fijar('propulsor', [`${veh ? rotuloMision('PRIMERA ETAPA') : 'SUPER HEAVY'} · ${rotuloMision(faseB)}`, `${miles(vB)} km/h · ${altBk < 10 ? dec1(altBk) : miles(altBk)} km`],
         booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))) * antesDelEspacio);
@@ -2381,7 +2442,7 @@ export const objetivoSeguido = (e: {origen: LonLat; destino: LonLat; desde: numb
     const bb = haciaPad.clone().multiplyScalar(Math.cos(0.25)).addScaledVector(Z, Math.sin(0.25)).normalize();
     const cae = Z.clone().addScaledVector(haciaPad, -0.12).normalize();
     const eje = dSep.clone().lerp(bb, suave(T_SEP + 1.5, T_SEP + 10, T)).normalize()
-      .lerp(cae, suave(216, 255, T)).normalize().lerp(Z, suave(380, 400, T)).normalize();
+      .lerp(cae, suave(221, 255, T)).normalize().lerp(Z, suave(380, 400, T)).normalize();
     c = base.addScaledVector(eje, (ALTO_SUPER_HEAVY / 2) * k);
   }
   const lat = latDe(y0 - c.y / M);

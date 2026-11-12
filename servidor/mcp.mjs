@@ -1051,7 +1051,7 @@ const elemento = z.object({
   '(~0,1 m/s) y acoplados, a escala real; sin reingreso ni amerizaje. ' +
   'El cohete es el protagonista: el despegue va en primer plano (seguir_vehiculo "starship", zoom 12–12,5, 45°), nunca solo ' +
   'en un plano de mapa de 100 km donde se ve como un palito. ' +
-  'Primeros planos a la altura del vehículo (separación a ~67 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
+  'Primeros planos a la altura del vehículo (separación a ~69 km, reingreso a ~74 km): plano seguir_vehiculo en ' +
   'planos_de_camara (objetivo "starship" o "propulsor", zoom 11,5–12,5) o toma con seguir en poner_camara. ' +
   'Textos (texto, titulo, pin con etiqueta, cifra): sin "hasta" duran lo que tardan en leerse según su tipo (rótulo, ' +
   'cartela, título, cierre; tabla en guia_de_direccion, «Tiempo de lectura»); "lectura" (rotulo|cartela|subtitulo|aviso en ' +

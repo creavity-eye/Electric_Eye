@@ -147,13 +147,13 @@ for (const {quién, p, motor} of ENTRADAS) {
   if (conProp.length < (motor ? 0.55 : 0.85) * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
   const chico = conProp.filter((m) => m.f < 0.06 && !m.conTorre);
   if (chico.length) mal(`${quién}: el Super Heavy baja del 6 % del cuadro en ${chico.length} fotogramas (p. ej. ${chico[0].t.toFixed(2)} s: ${(100 * chico[0].f).toFixed(1)} %)`);
-  if (cortes.some((c) => c > r.captura - 3 && c <= r.captura + 2)) mal(`${quién}: hay un corte en los 3 s antes de la captura (${cortes.filter((c) => c > r.captura - 3 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
+  if (cortes.some((c) => c > r.captura - 3.5 && c <= r.captura + 2)) mal(`${quién}: hay un corte en los 3,5 s antes de la captura (${cortes.filter((c) => c > r.captura - 3.5 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
   // Regla dura 7: torre y mesa en cuadro con el propulsor en los 3 s antes de la captura (proyección aproximada: eje de
   // la vista por el rumbo; en pantalla, x = lateral, y = profundidad·cos(incl) + altura·sen(incl); ≤ 45 % del semicuadro).
   const aspecto = p.ancho / p.alto;
   const lat0 = lz.origen[1], mx = 111320 * Math.cos((lat0 * Math.PI) / 180), my = 111320;
   let fuera = null;
-  for (const m of muestras.filter((x) => x.t >= r.captura - 3 && x.t <= r.captura)) {
+  for (const m of muestras.filter((x) => x.t >= r.captura - 3.5 && x.t <= r.captura)) {
     const rb = (m.v.rumbo * Math.PI) / 180, inc = (m.v.inclinacion * Math.PI) / 180;
     const H = m.cuadroM, W = H * aspecto;
     const en = (lon, lat, z) => {
@@ -188,6 +188,15 @@ for (const {quién, p, motor} of ENTRADAS) {
     mal('el factor de lectura del propulsor se mide en su posición del fotograma anterior (sale diminuto a 2 fps o tras un corte)');
   }
   if (!/propulsorPx:/.test(mision)) mal('estadoMision sin propulsorPx: la sonda de navegador no puede medir el propulsor');
+  // 6) Entrada a la vista espacial (12-11, t = 36–38 s): la cámara de la subida empezaba a 170 m y se acercaba a la de la
+  //    inserción: la nave salía diminuta y crecía. Ahora entra a la distancia de la inserción (acercamiento ≤ 12 %).
+  const vista = readFileSync(join(RAIZ, 'src/vista-espacial.ts'), 'utf8');
+  if (/const dist = 170 \+/.test(vista) || !/const dist = dist1 \* \(1\.12 - 0\.12 \* kk\)/.test(vista)) mal('la vista espacial entra con la nave diminuta y luego grande (cámara de la subida a 170 m)');
+  // 5) El anillo de humo de la separación se mide donde está (12-11: con el mínimo en píxeles de la nave, a km de allí,
+  //    las 110 bocanadas eran un disco blanco plano al final de la estela en t = 19,5–20 s).
+  if (!/const mppAnillo = Math\.max\(pxEn\(pAnillo\), 0\)/.test(mision) || /\(9 \+ 4 \* azar\(i, 75\)\) \* Math\.max\(mppN, 0\)/.test(mision)) {
+    mal('el anillo de humo de la separación usa el mínimo en píxeles de la nave (disco blanco suelto lejos de ella)');
+  }
 }
 console.log(fallos ? `prueba-escala-cohete: ${fallos} fallos` : 'prueba-escala-cohete: OK');
 process.exit(fallos ? 1 : 0);
