@@ -27,7 +27,8 @@ const mision = fuente('src/mision-starship.ts');
 // Regla madre: la plataforma SIEMPRE a escala real (nunca más grande que el pueblo); el cohete solo se agranda lejos del
 // suelo (> 1,5 km), donde no hay referencias de escala del terreno; el despegue se lee acercando la cámara (z ≥ 15).
 if (!/const kfp = enCaptura \? 1 : k \* fpPad;/.test(mision) || /legPad/.test(mision)) mal('la plataforma no está a escala real');
-if (!/lejosDelSuelo = \(altM: number\) => suave\(1500, 4000, altM\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
+// 12-11: la ventana pasa a escala logarítmica 1,5–30 km (antes 1,5–4 km: ×8 en un segundo); junto al suelo sigue sin actuar.
+if (!/LECTURA_ALTURA: readonly \[number, number\] = \[1500, 30000\]/.test(mision) || !/factorLectura\(alto, RESOLUCION\.value\.y \* mpp, altM, k, peso\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
 {
   const losa = /K\.caja\(g, matHormigon, (\d+), (\d+),/.exec(fuente('src/modelos-nuevos.ts'));
   if (!losa || Math.max(+losa[1], +losa[2]) > 600) mal(`losa de ${losa?.[1]} m (> 600 m)`);
@@ -175,7 +176,8 @@ if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cu
   const cam = JSON.parse(fuente('scripts/cine-graficos/proyectos/necocli-iss.16x9.json')).camara;
   const k = (id) => cam.find((x) => x.id === id);
   if (!(k('c0').inclinacion >= 60)) mal(`despegue a ${k('c0').inclinacion}° (el humo tapa la pila)`);
-  if (!(k('c5').zoom >= 14.5 && k('c9_49').zoom >= 13.5)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
+  // 12-11: el ascenso es un solo plano que se abre poco a poco (c5 → c7_6 → c13_49); cerca hasta ~3 km de altura.
+  if (!(k('c5').zoom >= 14.5 && k('c7_6').zoom >= 14)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c7_6')?.zoom}: el cohete es un punto`);
   if (!/INCLINACION_SEGUIR_SUELO = 64/.test(fuente('src/camara.ts'))) mal('el seguimiento junto al suelo sigue topado a 48° (humo encima de la pila)');
   // El oleaje del mar abierto entra por zoom; desde c93ef04a empieza a z3,5–5 (antes 6,5–8): vale cualquier entrada
   // que empiece a z ≤ 6,5 y esté entera a z ≤ 8.

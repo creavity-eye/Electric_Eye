@@ -7,7 +7,8 @@
 // final (giro, encendido de aterrizaje, amerizaje con salpicadura y explosión al volcar).
 //
 // Escala de mapa: la trayectoria es la real (perfil aproximado de los vuelos 5 y 6, octubre y noviembre de 2024: Max-Q
-// a T+1:02, MECO a T+2:41 y ~64 km, separación a T+2:45, captura a T+6:50, SECO a T+8:40 a ~26 800 km/h, reingreso a
+// a T+1:02, MECO a T+2:36 y ~63 km, separación en caliente a T+2:41, captura a ~T+6:55 (vuelo 5: NASASpaceFlight y
+// Everyday Astronaut, 12-11), SECO a T+8:40 a ~26 800 km/h, reingreso a
 // T+47 min y amerizaje en el Índico a T+1:05:30). La traza en el suelo sale de la gran circunferencia del rumbo de
 // salida más la rotación de la Tierra tras el SECO: desde Starbase hacia el este cruza el golfo, Florida, el Atlántico
 // y el sur de África y cae al oeste de Australia, como los vuelos de prueba. Los vehículos, la torre y la nube van
@@ -57,11 +58,33 @@ export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
 /** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s antes del preludio espacial (3 s) y su fundido. */
 export const MARGEN_CAPTURA = 7.5;
 
+/**
+ * Lectura de la cámara de seguimiento (regla del 12-11, «el cohete crece de pronto, sin sentido cinematográfico»): a
+ * ras de suelo (< 1,5 km) todo va a escala real junto a la torre y el pueblo; arriba, el vehículo seguido no baja del
+ * 18 % del alto del cuadro. El peso entre los dos entra en escala LOGARÍTMICA de altura entre 1,5 y 30 km: monótono y
+ * suave, sin el salto de ×8 en un segundo de la ventana anterior (1,5–4 km). Lo mide scripts/prueba-escala-cohete.mjs.
+ */
+export const LECTURA_ALTURA: readonly [number, number] = [1500, 30000];
+export const pesoLectura = (altM: number) =>
+  suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
+/** Regla dura 7 (12-11): en los últimos 3 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
+ *  (plano de llegada con `conTorre`, servidor/regreso-propulsor.mjs), y a su lado el propulsor va a escala REAL (72 m
+ *  frente a 146 m), leído por la llama del encendido de aterrizaje. El agrandamiento de lectura se quita en el corte a
+ *  ese plano (captura − 3 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
+export const LLEGADA_ANTES = 3;
+/** Fracción mínima del alto del cuadro que ocupa el vehículo seguido lejos del suelo. */
+export const FRACCION_LECTURA = 0.18;
+/** Factor de escala del vehículo: `alto` en metros, `altoCuadroM` = metros que abarca el alto del cuadro donde está. */
+export const factorLectura = (alto: number, altoCuadroM: number, altM: number, k: number, peso = 1) => {
+  const w = pesoLectura(altM) * peso;
+  return Math.max(k, ((FRACCION_LECTURA * altoCuadroM) / alto) * w + k * (1 - w));
+};
+
 /** Hitos reales (s desde el despegue) del perfil de vuelo. */
 const T_MAXQ = 62;
-const T_MECO = 161;
-const T_SEP = 165;
-const T_CAPTURA = 410;
+const T_MECO = 156;
+const T_SEP = 161;
+const T_CAPTURA = 415;
 const T_SECO = 520;
 const T_REINGRESO = 2820;
 const T_GIRO = 3870;
@@ -137,11 +160,11 @@ export const relojMision = (plan: PlanMision) => {
   const e = plan.en;
   const d = e.despegue;
   const crudo: [number, number][] = [
-    [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 152], [e.separacion, T_SEP], [e.separacion + 2.5, 172],
-    [e.regreso - 3.5, 385],
+    [0, -d], [d, 0], [d + 3, 9], [e.maxq, T_MAXQ], [e.separacion - 1.2, 148], [e.separacion, T_SEP], [e.separacion + 2.5, 168],
+    [e.regreso - 3.5, 390],
     // Aproximación final a la torre más lenta (≈ 10×): el propulsor entra entre los palillos y estos se cierran a la vista
-    // (IFT-5: T+6:36 a ~300 m, T+6:45 entre los palillos, contacto T+6:50), dentro del plano de la captura (−1,4 s).
-    [e.regreso - 1.4, 396], [e.regreso - 0.6, 405], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
+    // (IFT-5: T+6:41 a ~300 m, T+6:50 entre los palillos, contacto ~T+6:55), dentro del plano de la captura (−1,4 s).
+    [e.regreso - 1.4, 401], [e.regreso - 0.6, 410], [e.regreso, T_CAPTURA], [e.orbita, T_SECO], [e.reingreso, T_REINGRESO],
     [e.reingreso + 0.55 * (e.amerizaje - e.reingreso), 3300], [e.amerizaje, T_GIRO], [e.amerizaje + 2.2, 3900],
     [e.amerizaje + 4, T_AMERIZAJE], [e.amerizaje + 8, 3970],
   ];
@@ -169,7 +192,7 @@ export const relojMision = (plan: PlanMision) => {
 // ── Perfil de vuelo (aproximado, de la telemetría pública de los vuelos 5 y 6) ──────────────────────────────────
 
 /** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
-const ASC_T = [0, 10, 30, 62, 100, 140, 165, 200, 260, 360, 450, 520];
+const ASC_T = [0, 10, 30, 62, 100, 140, 161, 200, 260, 360, 450, 520];
 const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 66, 85, 113, 145, 160, 165]);
 const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
 /** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
@@ -178,12 +201,12 @@ const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780
 /** Velocidad sobre el suelo tras el SECO (km/s): crucero y frenado en el reingreso. */
 const VEL_POST = curva([520, 2900, 3050, 3250, 3450, 3650, 3800, 3880, 3930], [7.45, 7.45, 7.0, 5.2, 2.6, 0.8, 0.15, 0.07, 0]);
 /** Regreso del propulsor: distancia (km) y altitud (km), a la torre o al mar (~32 km de la costa). */
-const REG_T = [165, 175, 190, 215, 240, 300, 360, 390, 398, 402, 410];
+const REG_T = [161, 171, 186, 211, 237, 300, 362, 395, 403, 407, 415];
 const REG_ALT = curva(REG_T, [66, 72, 80, 89, 92, 74, 34, 5.5, 1.2, 0.35, 0]);
 // Últimos ~400 m casi en vertical sobre la mesa (IFT-5: el desvío desde el mar acaba antes; el propulsor baja recto
 // entre los palillos), así el plano fijo de la captura enseña la torre y el propulsor bajando hacia los brazos.
 // Crítico del 11-11 (PC, captura-despues-2): a 0,1 km de altura el propulsor seguía a ~60 m de la mesa y bajaba en el
-// vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+398 s).
+// vacío junto a la torre; ahora los últimos ~1,2 km son verticales sobre la mesa (desvío 0 desde T+403 s).
 const REG_DR_TORRE = curva(REG_T, [84, 93, 99, 101, 97, 72, 30, 6, 0, 0, 0]);
 const REG_DR_MAR = curva(REG_T, [84, 93, 99, 101, 98, 80, 48, 35, 32.4, 32.1, 32]);
 
@@ -951,11 +974,11 @@ const N_VAPOR_TORRE = 220;
 /**
  * Palillos de la torre en la captura, con los tiempos del IFT-5 (13-10-2024): abiertos mientras el propulsor baja con el
  * encendido de aterrizaje; empiezan a cerrarse cuando entra entre ellos (T+6:43) y se cierran del todo al contacto
- * (T+6:50). Tras el contacto, el peso del propulsor asienta los palillos con un pequeño rebote amortiguado (segundos de
+ * (~T+6:55). Tras el contacto, el peso del propulsor asienta los palillos con un pequeño rebote amortiguado (segundos de
  * vídeo `e` desde la captura). Devuelve el ángulo de apertura de cada palillo (rad): 0,3 abierto, 0,03 cerrado.
  */
 export const aperturaPalillos = (T: number, e: number) => {
-  const cierre = suave(403, T_CAPTURA - 0.3, T);
+  const cierre = suave(408, T_CAPTURA - 0.3, T);
   const rebote = e > 0 ? 0.012 * Math.exp(-e / 0.35) * Math.sin(e * 16) : 0;
   return THREE.MathUtils.lerp(0.3, 0.03, cierre) + rebote;
 };
@@ -1466,6 +1489,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // plataforma, la torre (~146 m) y el Super Heavy a escala REAL (factor 1) y la cámara cerca (zoom ~17,4), como el
     // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
     const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
+    const enLlegada = captura && PANTALLA.seguir && s >= plan.en.regreso - LLEGADA_ANTES;
     const fpPad = factor(mppPad);
     // La plataforma (torre Mechazilla + mesa) SIEMPRE a escala real (regla madre: la losa nunca más grande que el pueblo;
     // crítico 11-11, PC t=0). Para que se lea, la cámara del despegue se acerca (z15–16), no se agranda la infraestructura.
@@ -1486,9 +1510,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // altura el propulsor se perdía en el 9:16 (Starship desde Necoclí, 22 s).
     // Solo cuando no hay referencias de escala del terreno: el factor entra entre 1,5 y 4 km de altura (en la plataforma y
     // bajando a la torre, todo a escala real junto a la torre y el pueblo; crítico 11-11).
-    const lejosDelSuelo = (altM: number) => suave(1500, 4000, altM);
-    const legible = (alto: number, mpp: number, altM = 1e9) =>
-      (PANTALLA.seguir && mpp > 0 ? Math.max(k, (0.18 * RESOLUCION.value.y * mpp) / alto * lejosDelSuelo(altM) + k * (1 - lejosDelSuelo(altM))) : 0);
+    // 12-11 («el cohete crece de pronto»): la ventana era 1,5–4 km de altura, que el reloj del vídeo recorre en ~1 s, y
+    // la pila pasaba de ×1 a ×8 en ese segundo sin motivo de cámara. Ahora entra en escala logarítmica de 1,5 a 30 km
+    // (~5 s de vídeo en el ascenso y ~3 s en la bajada del propulsor), monótona con la altura (factorLectura).
+    const legible = (alto: number, mpp: number, altM = 1e9, peso = 1) =>
+      (PANTALLA.seguir && mpp > 0 ? factorLectura(alto, RESOLUCION.value.y * mpp, altM, k, peso) : 0);
     const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN, naveAlt(T)));
     const offNave = HI * kN;
     // Dirección de vuelo (de la base) y rumbo horizontal.
@@ -1542,7 +1568,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA))));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA)), enLlegada ? 0 : 1));
       // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
       const kBc = enCaptura ? kfp : kB; // bajando, kB ya vuelve a escala real por debajo de 1,5 km
       booster.scale.setScalar(Math.max(kBc, 1e-6));
@@ -1605,8 +1631,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const at = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       opB = Math.max(bb, at);
       rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
-      largoB = Math.max((at > bb ? 55 : 80) * parp, (50 * mppB) / (k * fpB));
-      anchoB = at > bb ? 1.1 : 2.4;
+      largoB = Math.max((at > bb ? 55 : 60) * parp, (50 * mppB) / (k * fpB));
+      anchoB = at > bb ? 1.1 : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
     } else if (separado) {
       const bb = suave(T_SEP + 9, T_SEP + 11, T) * (1 - suave(212, 216, T));
       opB = bb;
@@ -1645,8 +1671,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     let rN = 3.6;
     if (sep && T > T_SEP - 1.5 && T < T_SECO + 2) {
       opN = suave(T_SEP - 1.5, T_SEP - 0.5, T) * (1 - suave(T_SECO - 2, T_SECO + 1, T));
-      largoN = (50 + 70 * suave(T_SEP, T_SEP + 6, T)) * parp * (1 + altN / 120000);
-      anchoN = 1.6 + Math.min(3.4, altN / 30000);
+      // Crítica del 12-11 (PC del usuario, t ≈ 22–26 s): con el agrandamiento de lectura el penacho de la nave era un cono
+      // naranja de varios km sobre el golfo. En la retransmisión, tras el destello del anillo, los Raptor de la nave dan
+      // una llama corta y estrecha a esa altura: ≈ 1,5 veces la nave, poco abierta.
+      largoN = (40 + 35 * suave(T_SEP, T_SEP + 6, T)) * parp * (1 + altN / 300000);
+      anchoN = 1.3 + Math.min(1.2, altN / 80000);
     } else if (act.has('amerizaje') && T > T_GIRO) {
       opN = suave(T_GIRO + 6, T_GIRO + 12, T) * (1 - suave(T_AMERIZAJE - 1, T_AMERIZAJE + 0.5, T));
       largoN = 36 * parp;
@@ -1940,7 +1969,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // arde el encendido, se tiñe del fuego según su distancia a las toberas.
     {
       const vC = reloj.video(T_CAPTURA);
-      const hayVapor = captura && T > 404 && mppPad <= 60;
+      const hayVapor = captura && T > 409 && mppPad <= 60;
       const cV = hayVapor ? boosterSuelo(T_CAPTURA, new THREE.Vector3()) : null;
       const fuego = suave(381, 384, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       const toberas = booster.position;
@@ -1949,9 +1978,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       vaporTorre.fijar((i, b) => {
         if (!cV) return;
         const chorro = i < nChorro;
-        // Nacimiento escalonado: el chorro desde que el propulsor baja de ~150 m (T+6:44) hasta que apaga los motores; el
+        // Nacimiento escalonado: el chorro desde que el propulsor baja de ~150 m (~T+6:49) hasta que apaga los motores; el
         // venteo, en los segundos de vídeo tras el contacto.
-        const Tn = 404 + 5.2 * (i / nChorro);
+        const Tn = 409 + 5.2 * (i / nChorro);
         const nace = chorro ? reloj.video(Tn) : vC + 0.15 + 2.6 * azar(i, 141);
         const e = s - nace;
         if (e <= 0) return;
@@ -1960,7 +1989,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         if (chorro) {
           // Bajo el propulsor en el instante en que nace (entra de lado entre los palillos).
           const cB = boosterSuelo(Tn, vB).lerp(cV, 0.85);
-          const r = (6 + (55 + 40 * azar(i, 143)) * (1 - Math.exp(-e / 0.8))) * m;
+          // Render del PC del usuario (12-11): la nube tapaba la mesa 5 s. En la captura del IFT-5 apenas hay nube: los
+          // motores se apagan al quedar en los palillos; queda un velo bajo que se disipa en ~2 s.
+          const r = (6 + (26 + 20 * azar(i, 143)) * (1 - Math.exp(-e / 0.8))) * m;
           b.p.set(cB.x + Math.cos(az) * r, cB.y + Math.sin(az) * r, (2 + 6 * azar(i, 144) + 9 * Math.sqrt(e)) * m)
             .addScaledVector(viento, 2 * e * m);
           b.tam = Math.max((9 + 7 * azar(i, 145) + 8 * e) * m, 5 * mppPad);
@@ -1968,17 +1999,17 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.96, g * 0.88);
           // Polvo de la explanada en las bocanadas más bajas y lejanas.
           if (azar(i, 147) < 0.5) { b.c.lerp(lin('#B9A58A'), 0.5); b.p.z += 5 * e * m * azar(i, 152); } // polvo que se levanta en rachas
-          b.a = 0.72 * suave(0, 0.18, e) * Math.exp(-e / 6);
+          b.a = 0.5 * suave(0, 0.18, e) * Math.exp(-e / 2.2);
         } else {
           // Venteo de la sección de motores (a la altura de los palillos) que sube y deriva.
           b.p.set(cV.x + Math.cos(az) * 3 * m, cV.y + Math.sin(az) * 3 * m, (ALTO_CAPTURA - 4 + 10 * e) * m)
             .addScaledVector(viento, (3 + 6 * azar(i, 148)) * e * m);
           // Más denso y duradero (en 16:9 la cámara está más lejos y el venteo se quedaba en un velo): bocanadas más
           // grandes y opacas, con un mínimo de tamaño en píxeles que mantiene la nube legible.
-          b.tam = Math.max((8 + 9 * e + 5 * azar(i, 149)) * m, 6.5 * mppPad);
+          b.tam = Math.max((6 + 5 * e + 4 * azar(i, 149)) * m, 4 * mppPad);
           const g = 0.76 + 0.1 * azar(i, 150);
           b.c.setRGB(g, g * 0.97, g * 0.91);
-          b.a = (0.55 + 0.3 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 4.2);
+          b.a = (0.25 + 0.15 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 2.2);
         }
         // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
         if (fuego > 0) {

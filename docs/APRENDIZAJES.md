@@ -680,3 +680,21 @@ cumplir la verificación automática cuando es posible. Cada error nuevo que se�
   debe preguntar si el estilo es de foto (`ESTILOS_FOTO`) y no poner rellenos planos encima; toda fuente de datos del
   estilo tiene reserva en línea (o aviso claro), nunca un color liso en silencio; las curvas de viñeta, C2 (smootherstep).
   Prueba: `scripts/prueba-hiperreal-bachas.mjs` (zonas lisas a toda escala).
+
+## El cohete «crece de pronto» y la llegada no se ve (12-11)
+- Síntoma (vídeo «De Necoclí a la ISS» en el PC del usuario): la pila pasaba de pequeña a una aguja enorme en ~1 s, un
+  corte a z9,2 la hacía ×21 frente al golfo, el Super Heavy volvía como un punto y el corte a la torre llegaba con él ya
+  capturado. Causas: (1) el factor de lectura entraba entre 1,5 y 4 km de altura, que el reloj del vídeo recorre en ~1 s
+  (×8 en un segundo); (2) cortes con salto de 4,4 niveles de zoom y giros de 158° (salto de eje); (3) el encendido de
+  aterrizaje se seguía a z11 (el factor ya apagado bajo 1,5 km: 1 % del cuadro) y la captura era otro plano.
+- Regla: el tamaño en pantalla lo da la cámara. Dentro de un plano, ≤ ×1,41 en 0,5 s; el factor entra en escala
+  logarítmica de altura (1,5–30 km, `factorLectura`); en la bajada del propulsor la cámara se acerca (z13 → z17) a la vez
+  que el factor se apaga, y la captura sigue en el mismo plano. Cortes en acción, giro 25–75°, salto de zoom ≤ 1,5.
+  El tope de cabeceo del seguimiento pasa en rampa con la altura (`topeSeguimiento`), no a escalón en 3 km.
+- Prueba: `scripts/prueba-escala-cohete.mjs` (cámara y factor reales, 30 fps, 16:9 y 9:16; exige que la ventana
+  antigua sí daba el salto) y el crítico de vídeo (`scripts/qa/critico-video.mjs`) en el tramo 0–40 s.
+- El render del PC venía de un plan del CHAT (otra escaleta, EN): arreglar solo el proyecto de muestra no basta. El motor
+  (servidor/regreso-propulsor.mjs) lo corrige en todo plan: `ascensoVisible` (seguimiento de la pila desde el despegue,
+  al cargar el proyecto del chat) y, con torre, encendido de aterrizaje + captura en UN plano que sigue al propulsor
+  (también en el editor y el render). Siguiendo al propulsor en la captura, z16,8–16,95: torre 40–46 % del alto, entera.
+  La nube de la captura, baja y breve (~2 s): en el IFT-5 los motores se apagan al quedar en los palillos.

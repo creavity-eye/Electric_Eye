@@ -1,7 +1,7 @@
 // Regreso del Super Heavy en TODO lanzamiento de Starship (queja del usuario, 10-11: «en todos y cada uno de los
 // lanzamientos de Starship debemos ver el regreso de la fase 1»). La misión ya lo pinta (src/mision-starship.ts:
 // encendido de vuelta, caída, encendido de aterrizaje y captura con los palillos de la torre), con tiempos de los vuelos
-// 5 y 6 (IFT-5, 13-10-2024: separación T+2:44, boostback T+2:47–3:40, encendido de aterrizaje ~T+6:24, captura ~T+6:50).
+// 5 y 6 (IFT-5, 13-10-2024: separación en caliente T+2:41, boostback ~T+2:44–3:37, encendido de aterrizaje ~T+6:29, captura ~T+6:55; NASASpaceFlight y Everyday Astronaut).
 // Pero que se VEA dependía del plan de cámara que escribía el chat: en «Necoclí → ISS» la cámara seguía a la nave y el
 // propulsor volvía fuera de cuadro. Aquí, de forma general para el chat, el conector y las plantillas:
 //  - planMision: fases y segundo de vídeo de cada una (antes dentro de servidor/mcp.mjs; aquí se prueba sin servidor).
@@ -14,7 +14,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 /** Segundos de subida al espacio antes del SECO (src/orbita-acople.ts, PRELUDIO_ESPACIO): ahí ya manda la vista espacial. */
 export const PRELUDIO_ESPACIO = 3;
 /** Segundos del fundido del mapa a la vista espacial (src/orbita-acople.ts, DISOLVER_ESPACIO). */
-export const DISOLVER_ESPACIO = 2;
+export const DISOLVER_ESPACIO = 0.3;
 /** Si tras la captura quedan menos de estos segundos de mapa antes de la subida al espacio, la toma de la captura sigue
  *  hasta el final del fundido (12-11: volvía 1,4 s el plano general a z12 y luego se fundía: un fogonazo de mapa). */
 export const HUECO_MINIMO_ESPACIO = 2.5;
@@ -132,20 +132,35 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
     const elemento = r.e.id ? {elemento: r.e.id} : {};
     const rumbo0 = Number.isFinite(r.e.sitio?.rumbo) ? r.e.sitio.rumbo : 97;
     const toma = (t, extra) => ({id: nuevoId(), t: r2(t), curva: 'lineal', vuelo: false, ...extra});
+    // Llegada a la torre en UN plano (crítica del 12-11 sobre el render del PC del usuario: el encendido de aterrizaje se
+    // seguía a z11,9, lejos de la plataforma, y luego un corte a la torre vacía donde el propulsor entraba en el último
+    // instante; y el coordinador, regla dura 7: torre y mesa en cuadro antes de la captura). Dos planos: la caída siguiendo
+    // al propulsor y, desde captura − 3 s, la llegada con la torre en cuadro hasta la captura, sin corte.
+    const llegada = (a, b) => [
+      // Caída y encendido de aterrizaje siguiendo al propulsor (con su agrandamiento de lectura)…
+      toma(a, {centro: r.e.origen, zoom: 12.7, rumbo: rumbo0 + 135, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true}),
+      toma(r.captura - 3.01, {centro: r.e.origen, zoom: 13.2, rumbo: rumbo0 + 145, inclinacion: 48, seguir: 'propulsor', ...elemento}),
+      // …y desde captura − 3 s (LLEGADA_ANTES en src/mision-starship.ts) la torre y la mesa en cuadro con el propulsor a
+      // escala real (regla dura 7): seguimiento a medio camino de la torre (conTorre), mirando por la trayectoria de
+      // vuelta, acercándose a ritmo constante hasta la captura; sin corte hasta que se funde la vista espacial.
+      toma(r.captura - 3, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 180, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true, conTorre: 0.5}),
+      toma(r.captura + 0.4, {centro: r.e.origen, zoom: 16.85, rumbo: rumbo0 + 185, inclinacion: 60, seguir: 'propulsor', ...elemento}),
+      toma(Math.max(b, r.captura + 0.9), {centro: r.e.origen, zoom: 16.95, rumbo: rumbo0 + 189, inclinacion: 62, seguir: 'propulsor', ...elemento})];
     // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
     const planes = {
       boostback: [r.sep + 1.2, r.sep + 4.8, (a, b) => [
-        toma(a, {centro: r.e.origen, zoom: 11.6, rumbo: rumbo0 + 80, inclinacion: 58, seguir: 'propulsor', ...elemento, corte: true}),
-        toma(b, {centro: r.e.origen, zoom: 11.7, rumbo: rumbo0 + 92, inclinacion: 58, seguir: 'propulsor', ...elemento})]],
-      aterrizaje: [r.captura - 4.6, r.captura - 1.4, (a, b) => [
+        toma(a, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 80, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true}),
+        toma(b, {centro: r.e.origen, zoom: 12.5, rumbo: rumbo0 + 92, inclinacion: 48, seguir: 'propulsor', ...elemento})]],
+      aterrizaje: r.torre ? [r.captura - 4.6, r.captura + 2.6, llegada] : [r.captura - 4.6, r.captura - 1.4, (a, b) => [
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
-      captura: [r.captura - 1.4, r.captura + 2.6, (a, b) => (r.torre
-        ? [toma(a, {centro: centroCaptura(r.e.origen, rumbo0 + 145, 64, 17.0), zoom: 17.0, rumbo: rumbo0 + 145, inclinacion: 64, corte: true}),
-          toma(b, {centro: centroCaptura(r.e.origen, rumbo0 + 152, 64, 17.1), zoom: 17.1, rumbo: rumbo0 + 152, inclinacion: 64})]
-        : [toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
-          toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})])],
+      captura: r.torre ? [r.captura - 4.6, r.captura + 2.6, llegada] : [r.captura - 1.4, r.captura + 2.6, (a, b) => [
+        toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
+        toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
     };
+    // ¿Se veía la captura con la cámara original? (para anotar la que cubre el plano de llegada)
+    const mCap = momentosRegreso(r).find((x) => x.id === 'captura');
+    const capturaVista = veoPropulsor(camara, mCap.t, r, {torre: mCap.torre});
     for (const m of momentosRegreso(r)) {
       if (solo && !solo.includes(m.id)) continue;
       if (veoPropulsor(camara, m.t, r, {torre: m.torre})) continue;
@@ -154,7 +169,8 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       if (b - a < 1.5) continue;
       // Captura justo antes de la subida al espacio: sin vuelta al plano de antes (duraría un instante); la torre sigue en
       // cuadro y la vista espacial se funde sobre ella.
-      if (m.id === 'captura' && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + DISOLVER_ESPACIO + 0.2);
+      const conCaptura = m.id === 'captura' || (r.torre && m.id === 'aterrizaje');
+      if (conCaptura && Number.isFinite(r.espacio) && r.espacio - b < HUECO_MINIMO_ESPACIO) b = Math.min(fin, r.espacio + Math.max(DISOLVER_ESPACIO, 1) + 0.2);
       const nuevas = hacer(a, b);
       const antes = camara.filter((k) => k.t < a - 0.02);
       const despues = camara.filter((k) => k.t > b + 0.02);
@@ -172,7 +188,65 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
       notas.push(en
         ? `Super Heavy return (${qué}) was off camera at ${r2(m.t)} s: added a shot ${r2(a)}–${r2(b)} s.`
         : `El regreso del Super Heavy (${qué}) quedaba fuera de cámara en ${r2(m.t)} s: plano añadido ${r2(a)}–${r2(b)} s.`);
+      // El plano de llegada también enseña la captura: si tampoco se veía, se anota (el bucle ya la verá en cámara).
+      const mc = momentosRegreso(r).find((x) => x.id === 'captura');
+      if (r.torre && m.id === 'aterrizaje' && !capturaVista && (!solo || solo.includes('captura'))) {
+        const q2 = en ? 'chopsticks catch at the tower' : 'captura con los palillos de la torre';
+        notas.push(en
+          ? `Super Heavy return (${q2}) was off camera at ${r2(mc.t)} s: added a shot ${r2(a)}–${r2(b)} s.`
+          : `El regreso del Super Heavy (${q2}) quedaba fuera de cámara en ${r2(mc.t)} s: plano añadido ${r2(a)}–${r2(b)} s.`);
+      }
     }
+  }
+  return {camara, notas};
+};
+
+/** Zoom mínimo del seguimiento del despegue: la pila (121 m) a escala real se lee (≥ 4 % del alto) sin agrandarla. */
+export const ZOOM_DESPEGUE = 14.5;
+/**
+ * Despegue y ascenso legibles en TODO lanzamiento de Starship (render del PC del usuario, 12-11, plan del chat: de ~4,5 a
+ * ~13 s una vista amplia de la costa con el cohete como un punto blanco y, a los 13 s, un corte a seguimiento donde
+ * aparecía de golpe agrandado ×60). Si entre el encendido y el Max-Q la cámara no sigue de cerca a la pila, se inserta UN
+ * plano que la sigue desde el despegue y se abre poco a poco (z15 → z12,6) mientras sube: el agrandamiento de lectura
+ * entra suave con la altura (src/mision-starship.ts, factorLectura) y el tamaño en pantalla lo da la cámara. Devuelve
+ * {camara, notas}; idempotente; no toca una cámara vacía.
+ */
+export const ascensoVisible = (p, {nuevoId = () => Math.random().toString(36).slice(2, 10), en = false} = {}) => {
+  let camara = [...(p?.camara ?? [])].sort((a, b) => a.t - b.t);
+  const notas = [];
+  if (!camara.length) return {camara, notas};
+  for (const e of (p?.elementos ?? []).filter((x) => x && !x.oculto && x.tipo === 'ataque' && x.modo === 'lanzamiento' && !x.vehiculo && Array.isArray(x.origen))) {
+    let plan;
+    try { plan = planMision(e.fases); } catch { continue; }
+    const d = e.desde ?? 0;
+    const t0 = d + plan.en.despegue;
+    const a = Math.max(0, r2(t0 + 2.3));
+    const b = r2(d + Math.min(plan.en.maxq + 4, plan.en.separacion - 1));
+    const sigue = (t) => {
+      const x = enT(camara, t);
+      return x && x.pl[0].seguir === 'starship' && (!x.pl[0].elemento || x.pl[0].elemento === e.id) && x.k.zoom >= 12.4;
+    };
+    const muestras = [t0 + 3, t0 + 5, d + plan.en.maxq];
+    const cerca = enT(camara, t0 + 3)?.k.zoom >= ZOOM_DESPEGUE - 0.6;
+    if (muestras.every(sigue) && cerca) continue;
+    const rumbo0 = Number.isFinite(e.sitio?.rumbo) ? e.sitio.rumbo : 97;
+    const elemento = e.id ? {elemento: e.id} : {};
+    const toma = (t, extra) => ({id: nuevoId(), t: r2(t), curva: 'suave', vuelo: false, centro: e.origen, seguir: 'starship', ...elemento, ...extra});
+    const nuevas = [toma(a, {zoom: 15.0, rumbo: rumbo0 + 105, inclinacion: 58, corte: true}),
+      toma(Math.min(b - 0.5, a + 2.6), {zoom: 14.3, rumbo: rumbo0 + 99, inclinacion: 48}),
+      toma(b, {zoom: 12.6, rumbo: rumbo0 + 87, inclinacion: 48})];
+    const antes = camara.filter((k) => k.t < a - 0.02);
+    const despues = camara.filter((k) => k.t > b + 0.02);
+    const cierre = antes.length ? {...vistaAprox(camara, a - 0.01), id: nuevoId(), t: r2(a - 0.01)} : null;
+    if (cierre) delete cierre.corte;
+    const vuelta = despues.length && despues[0].corte ? null : (() => {
+      const v = vistaAprox(camara, b + 0.01);
+      return v ? {...v, id: nuevoId(), t: r2(b + 0.01), corte: true} : null;
+    })();
+    camara = [...antes, ...(cierre && cierre.t > (antes.at(-1)?.t ?? -1) ? [cierre] : []), ...nuevas, ...(vuelta ? [vuelta] : []), ...despues]
+      .sort((x, y) => x.t - y.t);
+    notas.push(en ? `Starship liftoff and ascent were not followed up close: added a tracking shot ${a}–${b} s.`
+      : `El despegue y el ascenso de Starship no se seguían de cerca: plano de seguimiento añadido ${a}–${b} s.`);
   }
   return {camara, notas};
 };

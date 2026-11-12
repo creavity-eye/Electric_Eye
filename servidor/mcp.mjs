@@ -20,7 +20,7 @@ import {acercarRegiones, adaptarCamaraReel, avisosReel, PLANOS_CINE, REEL, TIPOS
 import {plantillaReel} from './plantilla-reel.mjs';
 import {proyectoEnIngles, textoEnIngles} from './textos-en.mjs';
 import {destinoGC, elegirRumbo} from './rumbo-lanzamiento.mjs';
-import {FASES_MISION, planMision, regresoPropulsorVisible} from './regreso-propulsor.mjs';
+import {ascensoVisible, FASES_MISION, planMision, regresoPropulsorVisible} from './regreso-propulsor.mjs';
 import {ajustarSitio, prepararCotas} from './sitio-tierra.mjs';
 import {buscarPersonajes, datosTarjeta, nombreEnIngles, urlRetrato} from './personajes.mjs';
 import {imagenComoDataUrl as fotoCommonsDataUrl} from './retratos.mjs';
@@ -935,6 +935,12 @@ const cargar = (proyecto) => {
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (encendido de vuelta, aterrizaje y captura): si el
   // plan de cámara lo dejaba fuera, se añaden sus planos (servidor/regreso-propulsor.mjs).
   if (proyecto?.camara?.length) {
+    // Y el despegue se sigue de cerca en un plano que se abre al subir (render del PC del usuario, 12-11).
+    const asc = ascensoVisible(proyecto, {nuevoId: () => randomUUID().slice(0, 8), en: proyecto.opciones?.idioma === 'en'});
+    if (asc.notas.length) {
+      proyecto.camara = asc.camara;
+      console.error(asc.notas.join('\n'));
+    }
     const r = regresoPropulsorVisible(proyecto, {nuevoId: () => randomUUID().slice(0, 8), en: proyecto.opciones?.idioma === 'en'});
     if (r.notas.length) {
       proyecto.camara = r.camara;

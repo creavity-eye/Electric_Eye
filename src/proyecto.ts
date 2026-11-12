@@ -23,6 +23,12 @@ export type Keyframe = {
   inclinacion: number; // pitch, grados
   /** Plano rasante (primera toma del plano): inclinación hasta 80° a ras de suelo con cielo y horizonte del estilo. */
   rasante?: boolean;
+  /**
+   * Seguimiento con la plataforma en cuadro (primera toma del plano, 0–1; regla dura 7, 12-11): el centro de la vista se
+   * desplaza esa fracción del vehículo seguido hacia la torre de lanzamiento (a media altura de la torre), para que
+   * propulsor y torre se vean juntos mientras baja (src/camara.ts).
+   */
+  conTorre?: number;
   curva: Curva;
   /** Se aleja a mitad de trayecto y vuelve a acercarse, como un avión. */
   vuelo: boolean;

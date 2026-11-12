@@ -58,7 +58,7 @@
    "inclinacion": 76,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 14.8,
+   "zoom": 14.799999999999999,
    "seguir": "starship"
   },
   {
@@ -68,42 +68,27 @@
     -76.787,
     8.445
    ],
-   "rumbo": 10,
+   "rumbo": 130,
    "inclinacion": 58,
-   "curva": "lineal",
+   "curva": "suave",
    "vuelo": false,
    "zoom": 14.6,
    "seguir": "starship",
    "corte": true
   },
   {
-   "id": "c9_49",
-   "t": 9.49,
+   "id": "c7_6",
+   "t": 7.6,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": 8,
-   "inclinacion": 56,
-   "curva": "lineal",
+   "rumbo": 124,
+   "inclinacion": 48,
+   "curva": "suave",
    "vuelo": false,
-   "zoom": 13.2,
+   "zoom": 13.9,
    "seguir": "starship"
-  },
-  {
-   "id": "c9_5",
-   "t": 9.5,
-   "centro": [
-    -76.787,
-    8.445
-   ],
-   "rumbo": -10,
-   "inclinacion": 55,
-   "curva": "lineal",
-   "vuelo": false,
-   "zoom": 8.799999999999999,
-   "seguir": "starship",
-   "corte": true
   },
   {
    "id": "c13_49",
@@ -112,11 +97,11 @@
     -76.787,
     8.445
    ],
-   "rumbo": -12,
-   "inclinacion": 55,
-   "curva": "lineal",
+   "rumbo": 112,
+   "inclinacion": 48,
+   "curva": "suave",
    "vuelo": false,
-   "zoom": 8.6,
+   "zoom": 12.2,
    "seguir": "starship"
   },
   {
@@ -126,11 +111,11 @@
     -76.787,
     8.445
    ],
-   "rumbo": 14,
-   "inclinacion": 50,
+   "rumbo": 75,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 7.799999999999999,
+   "zoom": 12.1,
    "seguir": "starship",
    "corte": true
   },
@@ -141,11 +126,11 @@
     -76.787,
     8.445
    ],
-   "rumbo": 11,
-   "inclinacion": 50,
+   "rumbo": 68,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 7.6,
+   "zoom": 11.9,
    "seguir": "starship"
   },
   {
@@ -155,83 +140,100 @@
     -76.787,
     8.445
    ],
-   "rumbo": -12,
-   "inclinacion": 50,
+   "rumbo": 110,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 8.2,
+   "zoom": 12,
    "seguir": "propulsor",
    "corte": true
   },
   {
-   "id": "c25_99",
-   "t": 25.99,
+   "id": "c23_99",
+   "t": 23.99,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": -15,
-   "inclinacion": 50,
+   "rumbo": 120,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 8.5,
+   "zoom": 12.2,
    "seguir": "propulsor"
   },
   {
-   "id": "c26",
-   "t": 26,
+   "id": "c24",
+   "t": 24,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": 20,
-   "inclinacion": 55,
+   "rumbo": 160,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10.4,
+   "zoom": 12.299999999999999,
    "seguir": "propulsor",
    "corte": true
   },
   {
-   "id": "c30_09",
-   "t": 30.09,
+   "id": "c28_49",
+   "t": 28.49,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": 18,
-   "inclinacion": 55,
+   "rumbo": 170,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 10.799999999999999,
+   "zoom": 12.799999999999999,
    "seguir": "propulsor"
   },
   {
-   "id": "c30_1",
-   "t": 30.1,
+   "id": "c28_5",
+   "t": 28.5,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": -30,
-   "inclinacion": 55,
+   "rumbo": 205,
+   "inclinacion": 48,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 11.9,
-   "corte": true
+   "zoom": 12.4,
+   "seguir": "propulsor",
+   "corte": true,
+   "conTorre": 0.5
   },
   {
-   "id": "c33",
-   "t": 33,
+   "id": "c31_9",
+   "t": 31.9,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": -26,
-   "inclinacion": 55,
+   "rumbo": 210,
+   "inclinacion": 60,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 12
+   "zoom": 16.85,
+   "seguir": "propulsor"
+  },
+  {
+   "id": "c37_9",
+   "t": 37.9,
+   "centro": [
+    -76.787,
+    8.445
+   ],
+   "rumbo": 214,
+   "inclinacion": 62,
+   "curva": "suave",
+   "vuelo": false,
+   "zoom": 16.95,
+   "seguir": "propulsor"
   },
   {
    "id": "c66",
@@ -240,11 +242,12 @@
     -76.787,
     8.445
    ],
-   "rumbo": -26,
-   "inclinacion": 55,
+   "rumbo": 214,
+   "inclinacion": 62,
    "curva": "lineal",
    "vuelo": false,
-   "zoom": 12
+   "zoom": 16.95,
+   "seguir": "propulsor"
   }
  ],
  "elementos": [
@@ -423,8 +426,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 34.2,
-   "hasta": 37.8,
+   "desde": 37.8,
+   "hasta": 41.4,
    "fundido": 0.35,
    "oculto": false
   },
