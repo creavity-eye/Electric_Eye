@@ -27,6 +27,20 @@ const ISS = {largo: 53, alto: 30, ancho: 109};
 let antiguaPisaTotal = 0;
 const esquinas = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
 
+// Zonas de texto del fotograma 16:9 (las mismas que en 5): bloque de datos del HUD y título de paso.
+const textos16 = (() => {
+  const W = 1920, H = 1080, s = 1, k = W / 1080;
+  zonasFotograma.length = 0;
+  const mx = 72 * s, top = 64 * s;
+  const hud = [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
+  reservarZona('hud-espacio', hud, 2);
+  const reel = esReel(W, H);
+  const tamC = reel ? 96 * k : 0.075 * H, tamS = reel ? 48 * k : 0.04 * H, y0 = reel ? REJILLA.cabecera.y0 * k : 0.075 * H;
+  const ancho = Math.max(4 * tamC, 5 * tamS), alto = tamC * 1.02 + tamS * 1.4;
+  const titulo = colocarEnZonaSegura('titulo-paso', [W / 2 - ancho / 2, y0, W / 2 + ancho / 2, y0 + alto], W, H);
+  zonasFotograma.length = 0;
+  return {hud, titulo};
+})();
 for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
   let previa = null;
   const peor = {nave: 1, tam: 1, giro: 0, salto: 0, techo: 1};
@@ -49,7 +63,17 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     peor.nave = Math.min(peor.nave, dentro(centro) ? frac : 0);
     peor.tam = Math.min(peor.tam, largoPx);
     if (!dentro(centro) || frac < 0.7) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave fuera de cuadro (centro ${centro.x.toFixed(2)}, ${centro.y.toFixed(2)}; ${(frac * 100).toFixed(0)} % de su caja dentro)`);
-    if (largoPx < 0.04) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave mide ${(largoPx * 100).toFixed(1)} % del ancho (< 4 %)`);
+    const minNave = aspecto > 1 ? 0.08 : 0.04;
+    if (largoPx < minNave) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave mide ${(largoPx * 100).toFixed(1)} % del ancho (< ${minNave * 100} %)`);
+    // 7) 16:9: la caja proyectada de la nave no se cruza con el título de paso ni con el bloque de datos (12-11, lámina
+    //    t45,5: con el gran angular la nave quedaba pequeña y justo bajo «PASO 5 · ENCUENTRO»).
+    if (aspecto > 1) {
+      const px = nave.map((q) => [((q.x + 1) / 2) * 1920, ((1 - q.y) / 2) * 1080]);
+      const caja = [Math.min(...px.map((v) => v[0])), Math.min(...px.map((v) => v[1])), Math.max(...px.map((v) => v[0])), Math.max(...px.map((v) => v[1]))];
+      for (const [zona, que] of [[textos16.titulo, 'el título de paso'], [textos16.hud, 'el bloque de datos']]) {
+        if (zona && solapan(caja, zona)) { peor.pisaTexto = (peor.pisaTexto ?? 0) + 1; mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave queda bajo ${que}`); }
+      }
+    }
     // 2) Objetivo (o su marcador, que se pinta en su centro aparente) a la vista desde el faseo.
     if (fase !== 'insercion') {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
