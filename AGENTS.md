@@ -33,6 +33,11 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
    fotogramas con juicio duro. Sin ese control no sube. La puerta completa corre después y lo que falle se arregla en la
    siguiente subida. Nunca dejar mejoras aprobadas horas en ramas `wip/*` sin subir.
 
+10. **Juez absoluto, no relativo (11-11, error del coordinador: aprobó un mar de trama repetida «porque era mejor que el
+   liso»)**: cada fotograma se juzga lado a lado contra un referente REAL (foto, satélite, atlas impreso o vídeo), nunca
+   solo contra la versión anterior. Pregunta obligatoria: «¿esto pasaría por una imagen real o profesional?». Si no, no
+   sube. El detector incluye periodicidad (trama repetida), borrón, rayas y bache; un «ok» del detector no basta.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
