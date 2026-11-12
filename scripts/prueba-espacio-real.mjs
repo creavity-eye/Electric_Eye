@@ -41,6 +41,15 @@ for (const capa of ['BlueMarble_NextGeneration', 'VIIRS_SNPP_CorrectedReflectanc
 }
 for (const uso of ['nubesEn(vUv + desp)', 'nubesEn(vUv)', 'texture2D(detMapa']) if (!tr.includes(uso)) mal(`el sombreador no usa el detalle en «${uso}»`);
 if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón con el Sol a 30°');
+// Revisión del 12-11 (reel Necoclí → ISS): limbo sin línea discontinua y bruma sin malva.
+{
+  const limbo = tr.slice(tr.indexOf('FRAG_LIMBO'));
+  const h = Number(tr.match(/holgura = \{value: radioKm \* \(1 - Math\.cos\(Math\.PI \/ (\d+)\) \*\* 2\) \* ([\d.]+)\}/)?.slice(1).reduce((a, b) => (1 - Math.cos(Math.PI / a) ** 2) * b * 6371));
+  const segs = Number(tr.match(/new THREE\.SphereGeometry\(radioKm, (\d+), \d+\), mat\)/)?.[1]);
+  const flecha = 6371 * (1 - Math.cos(Math.PI / segs) ** 2);
+  if (!/dot\(c, c\) < rd \* rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
+  if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
+}
 if (!/fijarDetalle\(detallesListos/.test(ve)) mal('la vista espacial no pone la tesela de detalle');
 if (!/precargarDetalles\(p\)\]\)/.test(ve)) mal('la exportación no espera a la tesela de detalle');
 // Cobertura: misma cuenta que teselasDetalle (sin navegador).
