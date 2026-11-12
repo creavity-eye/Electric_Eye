@@ -333,6 +333,14 @@ export const surcos = (X, Y, mPx = 1, grafico = false) => {
   return Math.max(-1, Math.min(1, v));
 };
 
+/**
+ * Trama a escala de calle (z ≥ 15) en METROS, no en píxeles de pantalla: el grano por píxel (hash) del suelo desnudo y las
+ * motas del pasto, sobreescalados ×4 a z19, se leían como sal y pimienta en bloques (crítico 12-11, Boca Chica atlas).
+ * Todo detalle ≥ 3 m (≥ 3 px a z17). Devuelve ~[-1, 1].
+ */
+const TRAMA_CALLE = [];
+TRAMA_CALLE[6] = (X, Y) => humedad(X * 1.7, Y * 1.7) * 0.7 + ruido(X / 3.3 + 3, Y / 3.3) * 0.25; // arena, llanura mareal
+TRAMA_CALLE[3] = TRAMA_CALLE[10] = (X, Y) => humedad(X, Y) * 0.6 - 0.9 * Math.max(0, ruido(X / 3.4, Y / 3.4 + 9) - 0.35); // matas
 export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
   const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
@@ -381,8 +389,10 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
       let pesos = null;
       if (suave) {
         const X = (gx + 0.5) * mTG, Y = (gy + 0.5) * mTG;
-        const wx = 0.55 * ancho * (ruido(X / 17 + 3.1, Y / 17 - 7.7) + 0.5 * ruido(X / 6.5 - 1.3, Y / 6.5 + 2.9));
-        const wy = 0.55 * ancho * (ruido(X / 17 - 5.3, Y / 17 + 1.9) + 0.5 * ruido(X / 6.5 + 8.1, Y / 6.5 - 4.4));
+        // Tercera octava fina (±2 m en ondas de 3 m, 12-11): con solo las dos primeras el borde fundido seguía recto a lo
+        // largo de cada píxel de 10 m (48–61 % del borde en tramos rectos en Boca Chica y Doñana, prueba-cobertura-saturados).
+        const wx = 0.55 * ancho * (ruido(X / 17 + 3.1, Y / 17 - 7.7) + 0.5 * ruido(X / 6.5 - 1.3, Y / 6.5 + 2.9)) + (2 / mSSg) * ruido(X / 3.1 + 4.2, Y / 3.1 - 0.7);
+        const wy = 0.55 * ancho * (ruido(X / 17 - 5.3, Y / 17 + 1.9) + 0.5 * ruido(X / 6.5 + 8.1, Y / 6.5 - 4.4)) + (2 / mSSg) * ruido(X / 3.1 - 6.6, Y / 3.1 + 3.3);
         const ci = Math.round(2 * i + 1 + wx), cj = Math.round(2 * j + 1 + wy);
         pesos = [];
         let tierra = 0;
@@ -395,7 +405,14 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         if (c === 5 && lista) {
           let tr = 0, tg = 0, tb = 0;
           for (let s2 = 0; s2 < muestras * muestras; s2++) {
-            const u = gx + (s2 % muestras + 0.5) / muestras, v = gy + (Math.floor(s2 / muestras) + 0.5) / muestras;
+            let u = gx + (s2 % muestras + 0.5) / muestras, v = gy + (Math.floor(s2 / muestras) + 0.5) / muestras;
+            // A escala de calle, manzanas que siguen calles algo torcidas (±3–4,5 m, como pintarFoto): la cuadrícula recta
+            // de 12 m se leía como «Minecraft» junto a Starbase (crítico 12-11, atlas z18).
+            if (z >= 15) {
+              const XM = (gx + 0.5) * mTG, YM = (gy + 0.5) * mTG;
+              u += (3 * ruido(XM / 9 + 5, YM / 9) + 1.5 * ruido(XM / 31, YM / 31 - 3)) / mPx;
+              v += (3 * ruido(XM / 9, YM / 9 + 7) + 1.5 * ruido(XM / 31 + 8, YM / 31)) / mPx;
+            }
             const t = tejado(lista, Math.floor((u + 0.35 * celda * hash(Math.floor(v / celda), 3)) / celda), Math.floor(v / celda));
             tr += t[0]; tg += t[1]; tb += t[2];
           }
@@ -408,7 +425,8 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // Cultivo a escala de calle: la parcela real (surcos) en vez del rayado diagonal fijo en píxeles de pantalla.
         const f = c === 4 && z >= 15
           ? 1 + 0.16 * p * 1.2 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG, true)
-          : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
+          : z >= 15 && TRAMA_CALLE[c] ? 1 + 0.22 * p * TRAMA_CALLE[c]((gx + 0.5) * mTG, (gy + 0.5) * mTG)
+            : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f * wq; g += col[1] * f * wq; b += col[2] * f * wq; a += wq;
       }
       const o = (j * 256 + i) * 4;
@@ -443,8 +461,11 @@ const cargarTexturas = () => {
   return texturas;
 };
 /** Textura por clase (null: sin grano, o grano procedural de copas para el bosque). */
+// Humedal: `aerial_ground_rock` (manchas sin dirección). `aerial_mud_1` tiene trazos rectos (rodadas) y, sumada a su copia
+// girada 90° (grano isótropo), tejía una cuadrícula de tela sobre toda la marisma (crítico 12-11, Boca Chica atlas z17);
+// `dirt_aerial_02` trae una red de diagonales. Prueba: scripts/prueba-cobertura-saturados.mjs (malla del grano).
 const TEX_CLASE = [null, 'copas', 'aerial_grass_rock', 'aerial_grass_rock', 'dirt_aerial_02', 'aerial_asphalt_01',
-  'aerial_sand', null, 'aerial_mud_1', 'copas', 'aerial_ground_rock'];
+  'aerial_sand', null, 'aerial_ground_rock', 'copas', 'aerial_ground_rock'];
 const muestra = (t, u, v, mip) => { // u, v en repeticiones; bilineal con envoltura
   const m = t.mips[mip], n = 512 >> mip;
   const fx = (((u % 1) + 1) % 1) * n - 0.5, fy = (((v % 1) + 1) % 1) * n - 0.5;
@@ -572,7 +593,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
         const nom = TEX_CLASE[c];
         if (!nom) continue;
         if (nom === 'copas') wb += w;
-        if (c === 5) wu += w;
+        // En el grano de los estilos gráficos (gr=1) sin tejados procedimentales: los edificios los pone OSM y los cuadros
+        // salmón y grises de 10 m a alfa 0,6 se leían como «Minecraft» junto a Starbase (crítico 12-11, atlas z18).
+        if (c === 5 && !grafico) wu += w;
         if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
           const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
           if (amp > 0) { d += w * amp * dosel(X, Y, sol); tonoCopa += w * amp * ULTIMO_DOSEL.tono; }
@@ -601,7 +624,11 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
           const v = muestra(t, uu, vv, m0);
           return m0 < 9 ? v + (muestra(t, uu, vv, m0 + 1) - v) * (mip - m0) : v;
         };
-        d += w * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
+        // Periodo en pantalla: por debajo de ~48 px la textura repetida es un mip de pocos téxeles cada pocos píxeles y se
+        // lee como MALLA (crítico 12-11, Boca Chica atlas z17: pasto de 15 m = 14 px). Esa octava se apaga y su peso pasa a
+        // la segunda (7× mayor), que sí tiene grano a esa escala (prueba-cobertura-saturados, malla del grano).
+        const w1 = Math.max(0, Math.min(1, (t.metros / mPx - 16) / 32));
+        if (w1 > 0) d += w * w1 * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
         // Segunda octava a 7× la escala (manchas de 100 m en vez de 15): a z15–17 la primera se promedia en su mip y el
         // prado o la arena quedaban lisos (barrido global 11-11, Komodo y Járkov en atlas a z17). Mip propio, más fino.
         const mip2 = Math.max(0, Math.min(9, Math.log2(mPx / (texel * 7))));
@@ -610,7 +637,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
           const v2 = muestra(t, uu, vv, m2);
           return m2 < 9 ? v2 + (muestra(t, uu, vv, m2 + 1) - v2) * (mip2 - m2) : v2;
         };
-        d += w * 0.42 * (fil2(u / 7 + 0.13, w2 / 7 + 0.71) + fil2(w2 / 7 * 0.93 + 0.29, -u / 7 * 0.93 + 0.47));
+        d += w * (0.42 + 0.3 * (1 - w1)) * (fil2(u / 7 + 0.13, w2 / 7 + 0.71) + fil2(w2 / 7 * 0.93 + 0.29, -u / 7 * 0.93 + 0.47));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;
@@ -697,7 +724,7 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
   const n = 2 ** z;
   const lat = latDeY((y + 0.5) / n);
   const mPx = (40075016.7 * Math.cos((lat * Math.PI) / 180)) / (SS * n);
-  const out = new Uint8Array(256 * 256 * 4);
+  const out = new Uint8ClampedArray(256 * 256 * 4); // satura, no da la vuelta (motas cian del 12-11)
   if (mPx > ANCHO_ORILLA_M / 3) return out; // a escala de país la franja no llega a 3 px: no hace falta
   const M = Math.min(SS, Math.ceil((ANCHO_ORILLA_M * 1.2) / mPx)); // margen de vecinas que importa
   const W = SS + 2 * M;

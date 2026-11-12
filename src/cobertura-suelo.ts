@@ -68,7 +68,11 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
   const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
-    'raster-opacity': ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + (a.modo === 'g' ? 1.3 : 0.5), opMax] as unknown as ExpressionSpecification,
+    // Gráficos a escala de calle (z ≥ 16): la clase de 10 m cede ante la tierra del estilo (×0,7 a z19), como un plano
+    // impreso; las teselas ya llegan fundidas y sin rejilla (servidor/cobertura-teselas.mjs, crítico 12-11 Boca Chica).
+    'raster-opacity': (a.modo === 'g'
+      ? ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 1.3, opMax, 16, opMax, 19, opMax * 0.7]
+      : ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 0.5, opMax]) as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
   // Estilos gráficos a escala de calle: encima de la paleta, el GRANO de las texturas aéreas reales (el mismo de los
   // estilos foto, isótropo): sin él una isla de bosque o un campo a z15–17 era una lámina lisa aunque llevase trama
