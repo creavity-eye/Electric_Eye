@@ -296,7 +296,7 @@ export const surcos = (X, Y, mPx = 1) => {
   const sw = b - fila * ancho;
   v += (tipo < 0.35 ? 0.45 : tipo < 0.75 ? 0.22 : 0.06) * Math.cos((2 * Math.PI * sw) / 0.75) * ver(0.75);
   // Bandas de pasada de 12 m (sembradora/segadora): ±, suaves.
-  v += (tipo < 0.75 ? 0.08 : 0.14) * Math.sin((2 * Math.PI * sw) / 12 + id1 * 6) * ver(12);
+  v += (tipo < 0.75 ? 0.03 : 0.05) * Math.sin((2 * Math.PI * sw) / 12 + id1 * 6) * ver(12);
   // Rodadas cada 24 m: dos huellas de 0,5 m separadas 1,8 m.
   if (tipo >= 0.35 && tipo < 0.9) {
     const q = ((sw + id2 * 24) % 24 + 24) % 24;
@@ -350,7 +350,7 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // salmón lisa (ronda 3, Nueva York geopolítico z10).
         // Cultivo a escala de calle: la parcela real (surcos) en vez del rayado diagonal fijo en píxeles de pantalla.
         const f = c === 4 && z >= 15
-          ? 1 + 0.16 * p * 2.4 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG)
+          ? 1 + 0.16 * p * 1.2 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG)
           : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
@@ -519,10 +519,12 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
           else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
         }
-        if (c === 4 && mPx < 4) { // cultivo a escala de calle: parcelas, surcos y rodadas (surcos)
+        if (c === 4) { // cultivo: a escala de calle, parcelas, surcos y rodadas (surcos); de más lejos, solo la foto
+          // La textura de tierra repetida pintaba una red de triángulos blancos sobre todos los campos a z13–17 (barrido
+          // 12-11, estepa de Járkov): fuera. Entre z13 y z15 la foto de 10 m ya dibuja las parcelas reales; solo humedad.
           const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
-          d += w * amp * 0.75 * surcos(X, Y, mPx);
-          if (amp >= 1) continue;
+          d += w * (amp * 0.6 * surcos(X, Y, mPx) + (1 - amp) * 0.12 * ruido(X / 45 + 17, Y / 45 - 4));
+          continue;
         }
         const t = T[nom];
         const texel = t.metros / 512;

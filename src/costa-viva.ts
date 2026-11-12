@@ -128,6 +128,17 @@ void main() {
     // clara pegada al muelle (crítico 12-11, Marsella atlas z17, Vieux-Port).
     at *= mix(0.15, 1.0, expo);
     col = claro * at; alfa = at;
+  } else {
+    // Agua de dársena y de puerto a escala de calle (z ≥ 16): la foto de 10 m sobreescalada no tiene agua sino un borrón
+    // gris con manchas (barrido 12-11, Vieux Port z17). Cuerpo verde azulado de puerto (ortofotos IGN del Vieux Port,
+    // RGB medio ≈ 35, 62, 70) con el cielo reflejado según la pendiente de las olas cortas de 2–5 m; en mar abierto manda
+    // src/agua-viva.ts y aquí solo se funde junto a la orilla.
+    float cerca = smoothstep(2.4, 1.2, pxm) * mar * smoothstep(1.0, 6.0, d) * mix(1.0, 0.0, smoothstep(0.55, 0.95, expo));
+    float r1 = fbm(v_q + vec2(u_t * 0.7, u_t * 0.25), 3.0), r2 = fbm(v_q * 1.7 - vec2(u_t * 0.5, 0.0), 3.0);
+    float refl = 0.06 + 0.16 * smoothstep(0.3, 0.8, r1 * 0.6 + r2 * 0.4);
+    vec3 cuerpo = vec3(0.137, 0.243, 0.275), cielo = vec3(0.66, 0.72, 0.78);
+    float at = 0.9 * cerca;
+    col = mix(cuerpo, cielo, refl) * at; alfa = at;
   }
 
   // Espuma de rompiente. Referente: playas del Caribe y del golfo vistas en satélite a 0,5–10 m/px (franja blanca rota,
