@@ -10,6 +10,7 @@
 //     la etiqueta hacia t = 48 s en 16:9 y 9:16 EN): se simula el fotograma con las zonas seguras reales (src/reel.ts),
 //     HUD primero, título después y la etiqueta al final (sitioEtiquetaMarcador), y se exige que la regla antigua
 //     («encima, o debajo si pisa los datos») SÍ pisaba el título en algún punto: la prueba cubre el caso del vídeo.
+//  6) la Tierra ocupa ≥ 45 % del alto en 16:9 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
 import {camaraOrbita, camaraThree} from '../src/camara-orbita.ts';
@@ -94,6 +95,20 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
         mal(`${nombre} u=${u.toFixed(3)} (${fase}): la etiqueta del objetivo pisa el título o los datos`);
       }
     }
+    // 6) La Tierra en la parte de abajo (12-11: de 43 a 50,5 s del reel la persecución miraba al negro y la Tierra era una
+    //    franja del 8 %; en las retransmisiones de SpaceX y en la cámara HDEV de la ISS llena la parte de abajo). Se mide
+    //    dónde cae el horizonte (19,8° bajo la horizontal desde 400 km) en la columna central: 16:9 ≥ 45 % del alto; 9:16 ≥ 24 % (antes 11 %: la ISS debe quedar bajo los rótulos, que llegan al 45 %).
+    {
+      const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      fw.y = 0;
+      fw.normalize();
+      const dip = Math.acos(6371 / 6771);
+      const hz = cam.position.clone().addScaledVector(fw.multiplyScalar(Math.cos(dip)).add(new THREE.Vector3(0, -Math.sin(dip), 0)), 1e6).project(cam);
+      const fracTierra = (hz.y + 1) / 2;
+      peor.tierra = Math.min(peor.tierra ?? 1, fracTierra);
+      const minimo = aspecto > 1 ? 0.45 : 0.24;
+      if (fracTierra < minimo) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la Tierra ocupa ${(fracTierra * 100).toFixed(0)} % del alto (≥ ${minimo * 100} %): cuadro negro`);
+    }
     // 3) Continuidad.
     const dir = c.mira.clone().sub(c.pos).normalize();
     const dist = c.pos.distanceTo(c.centroNave);
@@ -118,6 +133,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     }
   }
   if (detalle) console.log(nombre, JSON.stringify(peor), JSON.stringify(etq));
+  console.log(`${nombre}: la Tierra ocupa como mínimo el ${(peor.tierra * 100).toFixed(0)} % del alto`);
   antiguaPisaTotal += etq.antiguaPisa;
   if (etq.sinSitio > etq.muestras * 0.1) mal(`${nombre}: la etiqueta del objetivo se queda sin sitio en ${etq.sinSitio} de ${etq.muestras} muestras`);
   console.log(`${nombre}: etiqueta del objetivo en ${etq.muestras} muestras; la regla antigua pisaba el título en ${etq.antiguaPisa}, ahora en ${etq.pisa} (sin sitio: ${etq.sinSitio})`);

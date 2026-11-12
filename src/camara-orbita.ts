@@ -20,6 +20,10 @@ export const LADO = -1;
 /** Campo de visión vertical (°) del plano espacial según el formato. */
 export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 
+/** Plano de persecución: campo vertical (°), vista bajada (°) y altura del punto de mira (m, solo 9:16). */
+export const PER_HORIZONTAL = {vfov: 72, baja: 18, lado: 40};
+export const PER_VERTICAL = {vfov: 84, baja: -8, mira: 0};
+
 /**
  * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
  * d: distancia (m) entre puertos (0 en la inserción, cuando la nave va sola), radial: desfase vertical de la nave (m),
@@ -33,15 +37,22 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // Todos los planos se miden desde la nave: en el faseo la nave aparece a 50 km del objetivo y un plano anclado al
   // origen dejaba la cámara a 25 km de las dos naves a mitad del paso (12-11: cuadros negros, t = 44 s del reel).
   // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
-  const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, LADO * 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 4};
+  const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, LADO * 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 9};
   // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
   // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro. En 9:16 mira más arriba
   // (56 m sobre la nave): la ISS y su marcador quedaban a un 36 % del alto, detrás del título «STEP 6» (12-11, t ≈ 48 s);
   // ahora bajan por debajo del 45 %, fuera de las zonas de texto (HUD, marca de concepto y título de paso).
   const delante = Math.min(Math.max(d, 0) * 0.5, 150);
+  //
+  // La Tierra en la mitad de abajo (12-11, revisión del reel: de 43 a 50,5 s el cuadro era negro con la nave flotando; en
+  // las retransmisiones de SpaceX y en la cámara HDEV de la ISS la Tierra llena la parte de abajo). Desde 400 km el
+  // horizonte está 19,8° por debajo de la horizontal y el objetivo lejano, en la horizontal: con 42° de campo no caben los
+  // dos. La persecución abre el campo (gran angular, como las cámaras de a bordo) y baja la vista: el horizonte queda
+  // por encima del 30 % de abajo y el objetivo sigue bajo los rótulos (scripts/prueba-encuadre-orbita.mjs, 6).
   const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + 64, 18, LADO * 30)),
-    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 56 : 10, 0)), baja: 0};
+    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? PER_VERTICAL.mira : 10, vertical ? 0 : -LADO * PER_HORIZONTAL.lado)), baja: vertical ? PER_VERTICAL.baja : PER_HORIZONTAL.baja};
+  const vfovPer = vertical ? PER_VERTICAL.vfov : PER_HORIZONTAL.vfov;
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
   // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
   // caja de la pareja (con el ancho del objetivo: la armadura de la ISS mide 109 m hacia la cámara) y la vista se inclina
@@ -93,7 +104,9 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
   const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kDist);
   const mira = pivote.clone().add(a.mira.clone().sub(pa).lerp(b.mira.clone().sub(pb), kPiv));
-  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov, centroNave};
+  const vfovA = kPer < 1 ? vfov : vfovPer;
+  const vfovB = kPer < 1 ? vfovPer : vfov;
+  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * k, centroNave};
 };
 
 /** Cámara de three con ese plano (la misma orientación que usa la vista: lookAt y luego baja la vista). */

@@ -10,7 +10,14 @@
 //     el limbo y la bruma pasan por limboDiurno (azul con el Sol alto, naranja solo junto al terminador), y su réplica en
 //     JS da azul de día, deja el naranja rasante y no tiñe el blanco. Con --limbo <carpeta de .jpg/.png de la vista
 //     espacial> mide el tono real con execution/medir_limbo.py (B/R ≥ 1,2; antes 0,84–1,02, después 1,30–1,72).
-// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>] [--limbo <carpeta>]
+//  D) Tierra «burda» (12-11, reel Necoclí → ISS, 38–65 s: mar azul marino plano R 23 G 36 B 73, nubes recortadas en
+//     blanco sin volumen ni sombra, ni rastro del brillo del Sol). Referente: fotos de la ISS (eol.jsc.nasa.gov) y la
+//     cámara HDEV. El sombreador lleva sunglint de Cox y Munk (pendientes del oleaje con varianza 0,02–0,06), mar con
+//     Fresnel que refleja el cielo, nubes con relieve iluminado y borde traslúcido, y su sombra quita ≥ 70 % del Sol. La
+//     réplica en JS exige un brillo ancho (a 10° del espejo aún ≥ 1,5× el mar difuso; el Phong de antes daba 0,1×).
+//     Con --tierra <carpeta de .png de la vista espacial> mide el cuadro: < 55 % negro y liso (crítico de vídeo) y el
+//     mar no azul marino saturado (B/R mediana del suelo ≤ 2,6; antes 3,2).
+// Uso: node scripts/prueba-espacio-real.mjs [--red] [--fotogramas <carpeta con .ppm>] [--limbo <carpeta>] [--tierra <carpeta>]
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 
@@ -177,6 +184,56 @@ if (i > 0) {
     if (r.status !== 0) mal(`limbo salmón en los fotogramas de ${dir} (B/R < 1,2)`);
   }
   console.log(`limbo: de día B/R ${(dia[2] / dia[0]).toFixed(2)}, junto al terminador conserva el naranja, blanco sin teñir`);
+}
+// D) Tierra con mar, nubes y brillo del Sol como en las fotos de la ISS.
+{
+  if (/pow\(nh, 2500\.0\)/.test(tr)) mal('vuelve el brillo del Sol de Phong (un punto): el sunglint real es ancho (Cox y Munk)');
+  const s2 = 0.003 + 0.00512 * Number(tr.match(/SIGMA2_OLEAJE = 0\.003 \+ 0\.00512 \* ([\d.]+)/)?.[1]);
+  if (!(s2 >= 0.02 && s2 <= 0.06)) mal(`varianza del oleaje ${s2} fuera de 0,02–0,06 (vientos de 3–11 m/s)`);
+  for (const [uso, que] of [['exp(-(1.0 - cb * cb) / (cb * cb) / SIGMA2_OLEAJE)', 'sunglint de Cox y Munk'], ['agua * fr * cieloN', 'mar con Fresnel (cielo reflejado)'],
+    ['nNube', 'relieve iluminado de las nubes'], ['ALTO_NUBE_KM', 'altura de la nube para su relieve'], ['mix(suelo, nube, alfaN)', 'nube con borde traslúcido']]) {
+    if (!tr.includes(uso)) mal(`el sombreador de la Tierra no tiene ${que} («${uso}»)`);
+  }
+  if (tr.includes('mix(suelo, nube, nubes * 0.9)')) mal('nubes recortadas (mezcla lineal plana con el suelo)');
+  const sombra = Number(tr.match(/float sombraNube = ([\d.]+) \*/)?.[1]);
+  if (!(sombra >= 0.7)) mal(`la sombra de la nube quita ${sombra} del Sol (< 0,7): no se ve en el mar`);
+  // Réplica: Sol a 53° de altura, mirada casi vertical; β = inclinación del semivector respecto a la normal del mar.
+  // Mar difuso: albedo 0,03 (agua abierta), con la irradiancia μ0; el brillo, con la del Sol de frente (E⊥ = 1).
+  const mu0 = Math.sin((53 * Math.PI) / 180), nv = 0.95, difuso = (0.03 * mu0) / Math.PI;
+  const glint = (b) => {
+    const cb = Math.cos((b * Math.PI) / 180);
+    const p = Math.exp(-(1 - cb * cb) / (cb * cb) / s2) / (Math.PI * s2);
+    return (0.02 * p) / (4 * nv * cb ** 4);
+  };
+  const antiguo = (b) => (Math.cos((b * Math.PI) / 180) ** 2500 * 1.2 + Math.cos((b * Math.PI) / 180) ** 220 * 0.03) * mu0; // × irradiancia horizontal
+  const r10 = glint(10) / difuso, r0 = glint(0) / difuso;
+  if (!(r10 >= 1.5)) mal(`sunglint estrecho: a 10° del espejo ${r10.toFixed(2)}× el mar difuso (< 1,5×)`);
+  if (!(r0 <= 60)) mal(`sunglint quemado: ${r0.toFixed(0)}× el mar difuso en el espejo (> 60×)`);
+  console.log(`sunglint: ${r0.toFixed(1)}× el mar en el espejo, ${r10.toFixed(1)}× a 10° (el Phong de antes: ${(antiguo(10) / difuso).toFixed(2)}×)`);
+  const j = process.argv.indexOf('--tierra');
+  if (j > 0) {
+    const {spawnSync} = await import('node:child_process');
+    const dir = process.argv[j + 1];
+    const imgs = readdirSync(dir).filter((f) => /\.png$/i.test(f)).sort().map((f) => join(dir, f));
+    const py = `
+import sys, numpy as np
+from PIL import Image
+malos = 0
+for r in sys.argv[1:]:
+    a = np.asarray(Image.open(r).convert('RGB'), dtype=np.float32) / 255
+    l = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    h, w = l.shape; bl = l[:h // 8 * 8, :w // 8 * 8].reshape(h // 8, 8, w // 8, 8)
+    vacio = float(((bl.std(axis=(1, 3)) < 0.02) & (bl.mean(axis=(1, 3)) < 0.06)).mean())
+    suelo = a[int(h * 0.75):][l[int(h * 0.75):] > 0.06]
+    br = float(np.median(suelo[:, 2] / np.maximum(suelo[:, 0], 0.02))) if len(suelo) > 100 else 0
+    mal = vacio > 0.55 or br > 2.6
+    malos += mal
+    print(f"{r.split('/')[-1]}: negro liso {vacio*100:.0f} %, B/R del suelo {br:.2f}{'  MAL' if mal else ''}")
+sys.exit(1 if malos else 0)`;
+    const r = spawnSync('python3', ['-c', py, ...imgs], {encoding: 'utf8'});
+    process.stdout.write(r.stdout + r.stderr);
+    if (r.status !== 0) mal(`Tierra en ${dir}: cuadro negro (> 55 %) o mar azul marino saturado (B/R > 2,6)`);
+  }
 }
 console.log(fallos ? `${fallos} fallos` : 'Espacio real: subida continua, Tierra con detalle de ~1 km y limbo de día azul');
 process.exit(fallos ? 1 : 0);
