@@ -21,6 +21,7 @@ const CIUDADES = (args.includes('--todas') || solo ? ['bogota', 'nueva-york', 'd
 const cat = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.json'), 'utf8')).ciudades;
 const fallos = [];
 const ver = (ok, txt) => { console.log(`${ok ? '✓' : '✗'} ${txt}`); if (!ok) fallos.push(txt); };
+const LIMITE_DOMINANTE = 0.25;
 const [ANCHO, ALTO] = capt ? [960, 540] : [640, 360];
 
 // Métricas en el navegador sobre la imagen: textura (desviación local 4×4 del brillo, media), fracción oscura
@@ -56,6 +57,37 @@ try {
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
   if (capt) mkdirSync(join(RAIZ, 'docs/img/brutal'), {recursive: true});
+  if (!solo || solo.includes('sevilla')) {
+    // Sevilla en Hiperreal a z15 (queja 12-11: barrios de un solo color en la foto): tonos de tejado distintos medidos
+    // como la fracción del centro del cuadro que ocupa el color cuantizado (8 niveles por canal) más frecuente.
+    const p = {version: 1, id: 'bc-sevilla', nombre: 'Sevilla', ancho: ANCHO, alto: ALTO, fps: 30, duracion: 3, estilo: 'hiperreal', esquema: 2,
+      opciones: {relieve: true, globo: false, modelos3d: true, ciudades: true, mares: true, etiquetasPaises: true, idioma: 'es', idiomaElegido: true, ciudad: true},
+      fuente: '© OpenStreetMap contributors', elementos: [],
+      camara: [{id: 'a', t: 0, centro: [-5.9845, 37.392], zoom: 15, rumbo: 0, inclinacion: 45, curva: 'suave', vuelo: false}]};
+    const pag = await nav.newPage({viewport: {width: 1100, height: 700}});
+    try {
+      await pag.routeWebSocket(/.*/, () => {});
+      await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 240000});
+      await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 240000});
+      const url = await pag.evaluate(async (p) => (await window.eeFotos(p, p.ancho, [0.4], true))[0].url, p);
+      const tonos = await pag.evaluate(async (url) => {
+        const im = new Image(); im.src = url; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const d = x.getImageData(c.width * 0.2, c.height * 0.3, c.width * 0.6, c.height * 0.6).data;
+        const h = new Map(); const n = d.length / 4;
+        for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5); h.set(k, (h.get(k) ?? 0) + 1); }
+        return Math.max(...h.values()) / n;
+      }, url);
+      console.log(`· sevilla hiperreal z15: color dominante ${(tonos * 100).toFixed(1)} % del centro`);
+      ver(tonos < LIMITE_DOMINANTE, `sevilla hiperreal z15: ningún tono de tejado domina el barrio (${(tonos * 100).toFixed(1)} % < ${LIMITE_DOMINANTE * 100} %)`);
+      if (capt) writeFileSync(join(RAIZ, 'docs/img/brutal', `ciudades-sevilla-foto${sufijo ? '-' + sufijo : ''}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+    } catch (err) {
+      ver(false, `sevilla hiperreal: ${err.message.split('\n')[0]}`);
+    } finally {
+      await pag.close().catch(() => {});
+    }
+  }
   for (const id of CIUDADES) {
     const c = cat.find((x) => x.id === id);
     if (!c?.encuadre3d) { ver(false, `${id}: sin encuadre 3D en el catálogo`); continue; }

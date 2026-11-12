@@ -352,30 +352,41 @@ const texturaFija = (id: string, crear: () => ImageData) => {
  * en parcelas de 10–22 px con los tonos de tejado reales de la paleta (teja, pizarra, zinc, hormigón, grava), grano fino
  * y un lado algo más claro (faldón al sol): cada edificio cae en otro trozo y sale de otro tono.
  */
-export const TEJADOS_PALETA = ['#5A5650', '#8A8478', '#3F3D3B', '#8F4F3A', '#B5AFA4', '#6B5446', '#9A9488', '#4C5257', '#A86A4E'];
+// Pesos medidos a ojo sobre ortofotos de ciudades del sur de Europa y Latinoamérica (PNOA de Sevilla, Bogotá): ~45 %
+// azoteas claras (cal, hormigón, tela), ~35 % teja árabe, ~20 % chapa, pizarra o grava; contraste bajo entre vecinos.
+export const TEJADOS_PALETA: [string, number][] = [['#CFC8BB', 0.17], ['#BDB5A6', 0.14], ['#D9D3C7', 0.09], ['#C3B9A4', 0.05],
+  ['#A8644B', 0.13], ['#B67A5D', 0.12], ['#9A5A44', 0.1], ['#8E8A82', 0.08], ['#77736C', 0.06], ['#9F978A', 0.06]];
 const tejadosAire = () => {
   const n = 128;
   const cv = document.createElement('canvas');
   cv.width = cv.height = n;
   const g = cv.getContext('2d', {willReadFrequently: true})!;
   const r = azar(9173);
+  const tono = () => {
+    let x = r();
+    for (const [c, w] of TEJADOS_PALETA) if ((x -= w) <= 0) return c;
+    return TEJADOS_PALETA[0][0];
+  };
+  // Hileras de parcelas de fondo variable (como las manzanas: fachadas estrechas y fondos largos), con medianeras finas.
   for (let y = 0; y < n;) {
-    const alto = 10 + Math.floor(r() * 13);
-    const h = Math.min(alto, n - y);
+    const h = Math.min(8 + Math.floor(r() * 12), n - y);
     for (let x = 0; x < n;) {
-      const ancho = Math.min(10 + Math.floor(r() * 13), n - x);
-      const c = TEJADOS_PALETA[Math.floor(r() * TEJADOS_PALETA.length)];
-      g.fillStyle = c;
+      const ancho = Math.min(6 + Math.floor(r() * 22), n - x);
+      g.fillStyle = tono();
       g.fillRect(x, y, ancho, h);
-      g.fillStyle = 'rgba(255,255,255,0.07)';
-      g.fillRect(x, y, Math.ceil(ancho / 2), h);
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      g.fillRect(x, y, ancho, Math.ceil(h / 2)); // faldón al sol
+      g.fillStyle = 'rgba(40,32,26,0.16)';
+      g.fillRect(x, y, 1, h); // medianera
       x += ancho;
     }
+    g.fillStyle = 'rgba(40,32,26,0.12)';
+    g.fillRect(0, y, n, 1);
     y += h;
   }
   const d = g.getImageData(0, 0, n, n);
   for (let i = 0; i < d.data.length; i += 4) {
-    const k = (r() - 0.5) * 16;
+    const k = (r() - 0.5) * 12;
     d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k;
   }
   return d;

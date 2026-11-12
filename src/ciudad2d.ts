@@ -325,15 +325,7 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   // asfalto real visto desde el aire es gris medio y toma polvo del suelo).
   const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#6A6762', ['secondary', 'tertiary'], '#77736D', '#837E77']);
   const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
-  // Tono de tejado por edificio (determinista: altura y área en el dato), sin bandas de un solo color.
   const h = e(['coalesce', ['get', 'render_height'], 6]);
-  // Por id del edificio (la altura casi siempre es la misma: con ella salían todos del mismo beige, Chamonix z17).
-  // Hash determinista de id y altura: los id de OSM en las teselas son pares (×10 + tipo) y con «id % 8» casi todos caían
-  // en 4 tonos que la luz igualaba (ronda 2 del barrido: Chamonix z17 en un solo beige). Paleta de tejados reales con más
-  // contraste: pizarra, zinc, teja, hormigón claro, grava, chapa.
-  const tejado = e(['match', ['%', ['+', ['*', ['floor', ['/', ['to-number', ['coalesce', ['id'], 0]], 10]], 7919], ['*', ['floor', h], 31]], 9],
-    0, '#5A5650', 1, '#8A8478', 2, '#3F3D3B', 3, '#8F4F3A', 4, '#B5AFA4', 5, '#6B5446', 6, '#9A9488', 7, '#4C5257', '#A86A4E']);
-  const conId = e(['!=', ['to-number', ['coalesce', ['id'], 0]], 0]);
   const extruido = {'fill-extrusion-opacity': fundido(0.92),
     'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
     'fill-extrusion-base': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, ['coalesce', ['get', 'render_min_height'], 0]]),
@@ -344,11 +336,10 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
       paint: {'line-color': asfalto, 'line-opacity': fundido(0.62),
         'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3.5, ['secondary', 'tertiary'], 2.5, 1.4],
           18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 34, ['secondary', 'tertiary'], 24, 14]])}},
-    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0, filter: conId,
-      paint: {'fill-extrusion-color': tejado, ...extruido}},
-    // Sin id en la tesela (Sevilla z15: todo el barrio de un solo tono): mosaico de tejados anclado al mapa (ee-tejados,
-    // src/ciudad3d.ts), que da un tono distinto a cada edificio según dónde cae.
-    {id: 'plano-foto-edificios-sin-id', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0, filter: ['!', conId],
+    // Tejados con el mosaico ee-tejados (src/ciudad3d.ts) anclado al mapa, nunca un color por rasgo: a z14–15 las teselas
+    // funden los edificios de una manzana o un barrio en un solo polígono (Sevilla z15: 13 rasgos en medio cuadro) y con
+    // un tono por rasgo el barrio entero salía de un solo color. Con el mosaico cada parcela cae en otro tono.
+    {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
       paint: {'fill-extrusion-pattern': 'ee-tejados', ...extruido}},
   ];
 };
