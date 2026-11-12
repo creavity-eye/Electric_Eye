@@ -57,7 +57,9 @@ const baches = (caso, fotos) => {
   if (!rutas.length) return [];
   // Planos de continente (z < 9): la foto a esa escala es suave de verdad (2 km por píxel); allí el borrón empieza en 3.
   const zoomDe = (t) => fotos.find((f) => f.t === t)?.zoom ?? 99;
-  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...extra], {encoding: 'utf8'}).stdout : '{}';
+  // Estilos de carta: el mar liso de un atlas impreso no es un bache (decisión 12-11); hiperreal y satélite sí lo miden.
+  const carta = !['hiperreal', 'satelite'].includes(caso.proyecto?.estilo) ? ['--carta'] : [];
+  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra], {encoding: 'utf8'}).stdout : '{}';
   let datos = {};
   try { datos = {...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) < 9), ['--min-nitidez=3', '--max-rayas=9'])), ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 9), []))}; } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: 'detector_bache.py no respondió', sospechoso: 'execution/detector_bache.py'}]; }
   return rutas.flatMap(([t, r]) => {

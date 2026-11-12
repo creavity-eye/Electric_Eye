@@ -33,6 +33,11 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
    fotogramas con juicio duro. Sin ese control no sube. La puerta completa corre después y lo que falle se arregla en la
    siguiente subida. Nunca dejar mejoras aprobadas horas en ramas `wip/*` sin subir.
 
+10. **Juez absoluto, no relativo (11-11, error del coordinador: aprobó un mar de trama repetida «porque era mejor que el
+   liso»)**: cada fotograma se juzga lado a lado contra un referente REAL (foto, satélite, atlas impreso o vídeo), nunca
+   solo contra la versión anterior. Pregunta obligatoria: «¿esto pasaría por una imagen real o profesional?». Si no, no
+   sube. El detector incluye periodicidad (trama repetida), borrón, rayas y bache; un «ok» del detector no basta.
+
 ## Arquitectura de 3 capas
 - **Directivas** (`directives/`): SOPs en Markdown: qué hacer, entradas, herramientas, salidas, casos extremos.
 - **Orquestación** (el agente): lee directivas, llama herramientas en orden, maneja errores, actualiza directivas.
@@ -47,6 +52,7 @@ cualquier vida humana) debe sentirse REAL: verificable con fuentes y fiel a cóm
 > Si supera ~25 entradas, consolida o promuévelas a `docs/APRENDIZAJES.md` (reglas largas de reels/mapas/chat) o a la directiva.
 
 ### Registro de aprendizajes
+- **2026-11-12 — Nunca un relleno repetido sobre el mar:** el `fill-pattern` ee-mar-oleaje se leía como baldosas «de videojuego de los 90»; el agua va en GPU (`src/agua-viva.ts`: hiperreal con cielo reflejado según la pendiente de cada ola, estilos gráficos en modo carta con isobatas GEBCO y papel no periódico). **Por qué importa:** `execution/detector_bache.py` mide ahora la trama (prominencia de la autocorrelación) en TODO el cuadro y la puerta la calibra con `malo-trama-*`; un mar plano no se arregla con trama sino con datos (batimetría) o luz.
 - **2026-11-11 — Suelo cercano sin camuflaje:** el respaldo sin imagen alta usaba ruido de valor o una textura repetida para el bosque y desde un dron se leía como camuflaje. Lo que lo vuelve real es geometría con luz: copas como cúpulas sobre una rejilla girada y deformada, iluminadas con el sol real (`s=azimut,elevación` en la tesela), con sombra proyectada y claros oscuros (`dosel()` en `servidor/cobertura-teselas.mjs`). **Por qué importa:** todo detalle procedimental de superficie se prueba en varios biomas por su respuesta al sol y por no repetirse (`scripts/prueba-pulido-starship.mjs`), no con una foto de un solo sitio.
 - **2026-11-11 — Barrido global (12 biomas × 3 estilos × z6–17):** el detector de baches dio «OK» a fotogramas malos (borrón a z17, rayas, polígonos grises, ríos beige); los fallos reales eran de causa general: coordenadas de textura con escala por fila (rayas), relieve apagado a escala de calle (láminas lisas), cobertura sobreescalada y usos OSM opacos (color plano), mancha de Natural Earth tosca a z10, foto sin relevo pasado su resolución. **Por qué importa:** revisar SIEMPRE a ojo además del detector; toda capa se prueba en selva, desierto, polo, océano y ciudad, no solo en Necoclí (`scripts/qa/global.mjs`, `cazar.mjs --global`).
 - **2026-11-11 — Escalas de lectura compartidas:** si una pieza se agranda para leerse (cámara de seguimiento), todo lo que la acompaña (torre, mesa, propulsor al volver) usa EL MISMO factor; si no, el cohete despega de un suelo vacío. **Por qué importa:** nunca un `legible()` solo para el vehículo; textos con zonas seguras reservadas (`src/reel.ts`) y prueba de solapamiento.
