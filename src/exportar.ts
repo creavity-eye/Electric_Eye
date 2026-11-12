@@ -378,6 +378,20 @@ class Renderizador {
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
     // Cámara de seguimiento a gran altitud: que el suelo del fondo no se recorte (src/plano-lejano.ts).
     ampliarPlanoLejano(this.map);
+    if (perfilActivo) {
+      // Perfil: CPU del repintado de MapLibre (estilo, teselas, colocación de rótulos, capas a medida), para separar en
+      // esperarListo el trabajo de la espera (red, trabajadores).
+      const m = this.map as unknown as {_render: (...a: unknown[]) => unknown};
+      const original = m._render.bind(this.map);
+      m._render = (...a: unknown[]) => {
+        const a0 = performance.now();
+        try {
+          return original(...a);
+        } finally {
+          anotar('mapa._render', performance.now() - a0);
+        }
+      };
+    }
     if (perfilActivo) this.map.on('render', () => {
       // Perfil (solo con ?perfil=1): repintados del mapa y por qué sigue repintando (lo que queda pendiente tras cada uno).
       anotar('renders', 0);

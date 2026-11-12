@@ -173,8 +173,22 @@ if (!SIN_REAL) {
     args: ['--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
       ...(linux ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])]});
   const URL_RENDER = `http://127.0.0.1:${PUERTO}/render.html?ss=1`;
-  const pagina = async (recibir) => {
+  // Cuadros tal cual salen del motor (antes del codificador): la prueba de determinismo va sobre ellos; el vídeo
+  // codificado añade el ruido propio de cada codificador (una pieza empieza con su propio control de tasa).
+  const cuadros = {una: new Map(), piezas: new Map()};
+  const pagina = async (recibir, tag) => {
     const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
+    if (tag) {
+      await pag.exposeFunction('eeGuardarCuadro', (i, b64) => cuadros[tag].set(i, Buffer.from(b64, 'base64')));
+      await pag.addInitScript(() => {
+        window.eeCuadro = async (c, i) => {
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          let s = '';
+          for (let k = 0; k < d.length; k += 0x8000) s += String.fromCharCode(...d.subarray(k, k + 0x8000));
+          await window.eeGuardarCuadro(i, btoa(s));
+        };
+      });
+    }
     pag.on('console', (m) => m.type() === 'error' && console.log('    [página]', m.text().slice(0, 160)));
     await pag.route((u) => ['/guardar', '/revision', '/__ee-pieza'].includes(u.pathname), async (ruta) => {
       const u = new URL(ruta.request().url());
@@ -195,7 +209,7 @@ if (!SIN_REAL) {
   try {
     let unaSola = null, calidadUna = null;
     await caso('una sola página (eeRender, el vídeo de un tirón)', async () => {
-      const pag = await pagina((u, b) => { if (u.pathname === '/guardar') unaSola = b; });
+      const pag = await pagina((u, b) => { if (u.pathname === '/guardar') unaSola = b; }, 'una');
       const t0 = Date.now();
       const r = await pag.evaluate(([q]) => window.eeRender(q, 960, null, 'una'), [p]);
       calidadUna = r.calidad;
@@ -211,7 +225,7 @@ if (!SIN_REAL) {
       const recibido = new Map();
       const pags = await Promise.all([0, 1].map(() => pagina((u, b) => {
         if (u.pathname === '/__ee-pieza' && u.searchParams.get('tipo') === 'video') recibido.set(Number(u.searchParams.get('k')), b);
-      })));
+      }, 'piezas')));
       const t0 = Date.now();
       const res = await Promise.all(piezas.map(async (pz, w) => {
         await pags[w].evaluate(([q]) => window.eeAbrirPiezas(q, 960, null), [p]);
@@ -225,7 +239,25 @@ if (!SIN_REAL) {
       for (const x of pags) await x.close();
       assert.equal(unido.fotogramas, total);
     });
-    await caso('mismo número de fotogramas y duración, misma imagen (media ≤ 0,5/255 por fotograma) y mismo control de calidad', async () => {
+    const difMedia = (a, b) => {
+      let s = 0, n = 0;
+      for (let k = 0; k < a.length; k++) {
+        if ((k & 3) === 3) continue; // alfa
+        s += Math.abs(a[k] - b[k]);
+        n++;
+      }
+      return s / n;
+    };
+    await caso('misma imagen del motor fotograma a fotograma (media ≤ 0,5/255), también en el borde de pieza tras calentar', async () => {
+      const total = Math.round(p.duracion * p.fps);
+      assert.equal(cuadros.una.size, total, `cuadros de una página: ${cuadros.una.size}`);
+      assert.equal(cuadros.piezas.size, total, `cuadros por piezas: ${cuadros.piezas.size}`);
+      const m = Array.from({length: total}, (_, i) => difMedia(cuadros.una.get(i), cuadros.piezas.get(i)));
+      const peor = Math.max(...m);
+      console.log(`       motor: máx ${peor.toFixed(3)}/255 (fotograma ${m.indexOf(peor)}); borde de pieza (20): ${m[20].toFixed(3)}; ${m.map((x) => x.toFixed(2)).join(' ')}`);
+      assert.ok(peor <= 0.5, `fotograma ${m.indexOf(peor)} difiere ${peor.toFixed(2)}/255 antes de codificar`);
+    });
+    await caso('vídeo unido: mismo número de fotogramas y duración, ruido de codificación como el de una página y mismo control de calidad', async () => {
       assert.ok(unaSola && unido, 'falta un vídeo');
       const a = join(TMP, 'una.mp4'), b = join(TMP, `piezas.${unido.extension}`);
       writeFileSync(a, unaSola);
@@ -236,17 +268,18 @@ if (!SIN_REAL) {
       assert.equal(fb.length, total, 'piezas unidas');
       const da = duracionDe(a), db = duracionDe(b);
       assert.ok(Math.abs(da - db) < 0.5 / p.fps && Math.abs(db - p.duracion) < 1 / p.fps, `duración ${da} s frente a ${db} s`);
-      let peor = 0, iPeor = -1;
-      const medias = [];
-      for (let i = 0; i < total; i++) {
+      // Error de codificación de cada vídeo frente a los cuadros del motor (RGB del decodificador frente a RGBA del lienzo).
+      const errorCodec = (dec, src) => {
         let s = 0;
-        for (let k = 0; k < fa[i].length; k++) s += Math.abs(fa[i][k] - fb[i][k]);
-        const m = s / fa[i].length;
-        medias.push(m);
-        if (m > peor) { peor = m; iPeor = i; }
-      }
-      console.log(`       diferencia media por fotograma: máx ${peor.toFixed(3)}/255 (fotograma ${iPeor}), en el borde de pieza (20) ${medias[20].toFixed(3)}, media ${(medias.reduce((x, y) => x + y, 0) / total).toFixed(3)}`);
-      assert.ok(peor <= 0.5, `fotograma ${iPeor} difiere ${peor.toFixed(2)}/255`);
+        for (let k = 0, j = 0; k < dec.length; k += 3, j += 4) s += Math.abs(dec[k] - src[j]) + Math.abs(dec[k + 1] - src[j + 1]) + Math.abs(dec[k + 2] - src[j + 2]);
+        return s / dec.length;
+      };
+      const ea = fa.map((f, i) => errorCodec(f, cuadros.una.get(i))), eb = fb.map((f, i) => errorCodec(f, cuadros.piezas.get(i)));
+      const media = (xs) => xs.reduce((x, y) => x + y, 0) / xs.length;
+      console.log(`       error de codificación frente al motor: una página ${media(ea).toFixed(2)}/255 (máx ${Math.max(...ea).toFixed(2)}), piezas ${media(eb).toFixed(2)}/255 (máx ${Math.max(...eb).toFixed(2)}; borde ${eb[20].toFixed(2)})`);
+      // Las piezas no pueden codificar peor que el vídeo de un tirón (cada una abre con fotograma clave): ≤ 1,15× su error.
+      assert.ok(media(eb) <= media(ea) * 1.15 + 0.05, `las piezas codifican peor: ${media(eb).toFixed(2)} frente a ${media(ea).toFixed(2)}`);
+      assert.ok(Math.max(...eb) <= Math.max(...ea) * 1.25 + 0.2, `algún fotograma de las piezas codifica mucho peor (máx ${Math.max(...eb).toFixed(2)} frente a ${Math.max(...ea).toFixed(2)})`);
       assert.deepEqual(calidadPiezas.saltos, calidadUna.saltos);
       assert.ok(Math.abs(calidadPiezas.hervor.mediana - calidadUna.hervor.mediana) <= 0.05, `hervor ${JSON.stringify(calidadPiezas.hervor)} frente a ${JSON.stringify(calidadUna.hervor)}`);
     });

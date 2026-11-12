@@ -104,6 +104,8 @@ const guardarRendimiento = (t) => {
     /* sin permiso de escritura: solo se pierde la medida */
   }
 };
+/** Páginas «eficaces» de N a la vez (render en paralelo por piezas): la primera entera y cada otra al 70 %. */
+const eficaces = (n) => 1 + 0.7 * (Math.max(1, n) - 1);
 const fmt = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const fmtEn = (s) => (s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
 
@@ -204,8 +206,14 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   const gpu = gpuSabida ?? (ultima ? ultima.gpu : null);
   // Si se sabe que ahora no hay tarjeta pero las medidas son de una con tarjeta (o al revés), no sirven.
   const mismas = usables.filter((m) => m.tarjeta === ultima?.tarjeta && (gpuSabida == null || m.gpu === gpuSabida)).slice(-5);
-  const medido = mediana(mismas.map((m) => m.msPorMpxVista ?? m.msPorMpx));
-  const msPorMpx = medido ?? (gpu === false ? MS_MPX_SOFTWARE : MS_MPX_GPU);
+  // Con piezas en paralelo, la medida guardada es de todas las páginas a la vez: se pasa a «una página» y se divide por
+  // las páginas de este render con una eficiencia prudente (comparten tarjeta, CPU y disco): N páginas ≈ 1 + 0,7·(N − 1).
+  // (las mismas que usará motor(): 1 con el motor de antes o con el render simulado sin EE_RENDER_TRAMOS)
+  const paginas = process.env.EE_RENDER_TRAMOS === '0' || (SIMULADO && !process.env.EE_RENDER_TRAMOS) ? 1
+    : tramosAutomaticos({total: Math.round((p?.duracion ?? 0) * (p?.fps ?? 30)), fps: p?.fps ?? 30, gpu: gpuSabida ?? (ultima ? ultima.gpu : true)});
+  const medido0 = mediana(mismas.map((m) => (m.msPorMpxVista ?? m.msPorMpx) * eficaces(m.paginas ?? 1)));
+  const medido = medido0 == null ? null : medido0 / eficaces(paginas);
+  const msPorMpx = medido ?? (gpu === false ? MS_MPX_SOFTWARE : MS_MPX_GPU / eficaces(paginas));
   const arranque = mediana(mismas.map((m) => m.arranqueS)) ?? (gpu === false ? 120 : 40);
   const ancho = p?.ancho ?? 1920, alto = p?.alto ?? 1080, fps = p?.fps ?? 30, dur = p?.duracion ?? 0;
   const vistas = vistasPorFotograma(p);
@@ -246,7 +254,7 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento, profundidad de campo ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
     `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur, depth of field or supersampling. It is for review; the final video is rendered separately.`));
   const F = en ? fmtEn : fmt;
-  return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador,
+  return {segundos, texto: `≈ ${F(segundos)}`, base, largo: segundos > LIMITE_AVISO, gpu, vistas, avisos, borrador, paginas,
     tarjeta: tarjetaConocida()?.tarjeta ?? null, ...(sinGpu ? {aviso_gpu: sinGpu} : {}),
     sugerencias: sugerencias.map((x) => ({...x, texto: `${x.cambio}: ≈ ${F(x.segundos)}`}))};
 };
