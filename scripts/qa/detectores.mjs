@@ -144,6 +144,14 @@ export const detectarFotograma = (caso, f) => {
   return out;
 };
 
+/**
+ * Corte de red pasajero contra un servidor EXTERNO (teselas de S3, OSM…): no es un fallo de la app (MapLibre sigue con la
+ * tesela madre). Lo de 127.0.0.1/localhost (nuestro servidor) y las respuestas HTTP con código (404, 500) sí cuentan.
+ */
+export const esCorteRedExterna = (txt, url) =>
+  /net::ERR_(EMPTY_RESPONSE|TIMED_OUT|CONNECTION_RESET|CONNECTION_CLOSED|NETWORK_CHANGED|INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|TUNNEL_CONNECTION_FAILED|PROXY_CONNECTION_FAILED)\b/.test(txt)
+  && /^https?:\/\//.test(url) && !/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/)/.test(url);
+
 /** Hallazgos del caso entero: errores de consola, tiempos. */
 export const detectarCaso = (caso, r) => {
   const out = [];

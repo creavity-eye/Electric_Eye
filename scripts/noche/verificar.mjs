@@ -132,6 +132,8 @@ const pasos = [
   // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
   ['Aviso de tarjeta gráfica (GPU integrada o CPU) ES/EN', 'node', ['scripts/prueba-aviso-gpu.mjs']],
   ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
+  // Un corte de red pasajero de un servidor EXTERNO (S3 de Terrarium, 12-11) es un aviso, no un error de la app.
+  ['Cazador: cortes de red externos no son errores de la app', 'node', ['scripts/qa/prueba-red-externa.mjs']],
   // Barrido global (orden del 11-11: el nivel de Necoclí en TODOS los mapas): 4 de los 36 casos de scripts/qa/global.mjs
   // (selva hiperreal, costa atlas, ciudad geopolítica, océano abierto) a zooms 6/10/14/17 con los detectores del cazador
   // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
