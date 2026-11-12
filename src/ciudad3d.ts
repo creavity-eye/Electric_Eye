@@ -595,7 +595,7 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
       filter: ['all', esLinea, clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), noTunel],
       layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': '#FFD58C', 'line-width': anchoVia(0.55), 'line-blur': anchoVia(0.35),
-        'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.75, ['secondary', 'tertiary'], 0.55, 0.3]}});
+        'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.95, ['secondary', 'tertiary'], 0.7, 0.35]}});
   }
   // Vías de tren y metro en superficie: balasto y carril con traviesas.
   const tren: E = ['all', esLinea, clase('rail', 'transit'), noTunel];

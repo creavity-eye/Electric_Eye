@@ -16,6 +16,7 @@ import {FUENTE_CIUDAD, PREFIJO_CIUDAD, type ZonaOculta} from './ciudad3d';
 import {claveHito, HITOS, normalHito as normal} from './hitos-registro';
 // Posición ajustada a OSM en tiempo de ejecución (src/hitos-ajuste.ts): la del registro si no hay ajuste.
 import {posicionHito, vigilarAjustes} from './hitos-ajuste';
+import {solCiudad} from './sol-ciudad';
 
 // El registro (posición, rumbo, altura y huella de cada monumento, alias y claveHito) vive en src/hitos-registro.ts,
 // sin dependencias de mapa ni de Three.js: lo comparten esta capa, el catálogo 3D (src/catalogo3d.ts) y el servidor.
@@ -183,12 +184,14 @@ const crearMaterialNoche = (clave: string) => {
         float mask = mix(ww * wh, tramo(cu, -ww * 0.5, ww * 0.5, du / vano + 0.002) * tramo(cv, 0.22, 0.22 + wh, dz / fh + 0.002), lod);
         float rv = hs(vec2(bi * 1.37 + uSem, ft * 3.11 + uSem * 0.7));
         float rP = hs(vec2(floor(bi / 10.0) * 0.77 + uSem, ft * 1.17));
-        float on = step(rP, 0.3);
-        float encI = step(fract(rv * 17.3), mix(0.07, 0.86, on));
-        float encM = mix(mix((0.3 * 0.86 + 0.7 * 0.07) * 0.45, mix(0.07, 0.86, on), lodP), encI, lodN);
+        float on = step(rP, 0.16);
+        float encI = step(fract(rv * 17.3), mix(0.05, 0.7, on));
+        float encM = mix(mix((0.16 * 0.7 + 0.84 * 0.05) * 0.45, mix(0.05, 0.7, on), lodP), encI, lodN);
         vec3 tono = mix(vec3(1.0, 0.76, 0.48), vec3(0.88, 0.9, 1.0), step(0.55, fract(rv * 7.7)));
         float realce = mix(1.0, 1.0 / max(ww * wh, 0.2), (1.0 - lod) * lodN * 0.55);
-        vec3 c = tono * mask * realce * encM * 2.0 * (1.0 - uLed);
+        // Monumento visto de cerca: menos plantas enteras encendidas que una torre de oficinas (fuste del Empire State en
+        // la foto de noche: oscuro con ventanas sueltas).
+        vec3 c = tono * mask * realce * encM * 1.1 * (1.0 - uLed);
         // Franjas de focos o de LED (en metros de altura).
         for (int i = 0; i < 4; i++) {
           float k = tramo(z, uFr[i].x, uFr[i].y, 1.5) * uFr[i].z;
@@ -283,8 +286,10 @@ class CapaHitos implements CustomLayerInterface {
     if (deNoche) {
       for (const l of this.luces) l.intensity *= 0.18;
       // Focos flojos: con 1,6 y 1,2 (y aún con 0,75 y 0,6) el monumento salía casi blanco, quemado contra la ciudad apagada.
-      const focos = new THREE.HemisphereLight('#1B2236', '#FFB466', 0.5);
-      const foco = new THREE.DirectionalLight('#FFC27A', 0.45);
+      // Con 0,5 y 0,45 (y las ventanas de noche encima) el fuste del Empire State salía amarillo entero: en la foto de
+      // noche el fuste es oscuro con ventanas y solo la corona va bañada por focos (NOCHE_HITOS).
+      const focos = new THREE.HemisphereLight('#1B2236', '#FFB466', 0.2);
+      const foco = new THREE.DirectionalLight('#FFC27A', 0.16);
       foco.position.set(0.3, -0.4, -0.25); // desde abajo: monumentos iluminados con focos al pie
       this.escena.add(focos, foco, foco.target);
       this.luces.push(focos, foco);
@@ -404,6 +409,24 @@ class CapaHitos implements CustomLayerInterface {
         if (deNoche) {
           p.raiz.updateMatrixWorld(true);
           p.matNoche.uniforms.uAMetros.value.makeScale(p.escala, p.escala, p.escala).multiply(p.giro.matrixWorld.clone().invert());
+        }
+      }
+    }
+    // De día, el sol del monumento es el de la ciudad (src/sol-ciudad.ts, el que fija la capa de edificios con la hora
+    // y la latitud), con su fuerza y su cielo: con el sol fijo de las piezas el Empire State quedaba a contraluz, gris
+    // oscuro entre vecinos de caliza al sol (lámina NY 12-11).
+    if (!deNoche) {
+      const a = (solCiudad.azimut * Math.PI) / 180, e = (solCiudad.elevacion * Math.PI) / 180;
+      for (const l of this.luces) {
+        if (l.name === 'luz-sol') {
+          l.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
+          l.color.set('#FFF4E5');
+          l.intensity = 2.75;
+        } else if (l.name === 'luz-cielo') {
+          const h = l as THREE.HemisphereLight;
+          h.color.set('#DCE6F5');
+          h.groundColor.set('#CDC2AE');
+          h.intensity = 1.1;
         }
       }
     }
