@@ -67,11 +67,16 @@ export const MARGEN_CAPTURA = 7.5;
 export const LECTURA_ALTURA: readonly [number, number] = [1500, 30000];
 export const pesoLectura = (altM: number) =>
   suave(Math.log(LECTURA_ALTURA[0]), Math.log(LECTURA_ALTURA[1]), Math.log(Math.max(1, altM)));
+/** Regla dura 7 (12-11): en los últimos 3 s antes de la captura la torre y la mesa están en cuadro junto al propulsor
+ *  (plano de llegada con `conTorre`, servidor/regreso-propulsor.mjs), y a su lado el propulsor va a escala REAL (72 m
+ *  frente a 146 m), leído por la llama del encendido de aterrizaje. El agrandamiento de lectura se quita en el corte a
+ *  ese plano (captura − 3 s), como ya se hacía con la plataforma en el plano de la captura (enCaptura). */
+export const LLEGADA_ANTES = 3;
 /** Fracción mínima del alto del cuadro que ocupa el vehículo seguido lejos del suelo. */
 export const FRACCION_LECTURA = 0.18;
 /** Factor de escala del vehículo: `alto` en metros, `altoCuadroM` = metros que abarca el alto del cuadro donde está. */
-export const factorLectura = (alto: number, altoCuadroM: number, altM: number, k: number) => {
-  const w = pesoLectura(altM);
+export const factorLectura = (alto: number, altoCuadroM: number, altM: number, k: number, peso = 1) => {
+  const w = pesoLectura(altM) * peso;
   return Math.max(k, ((FRACCION_LECTURA * altoCuadroM) / alto) * w + k * (1 - w));
 };
 
@@ -1484,6 +1489,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // plataforma, la torre (~146 m) y el Super Heavy a escala REAL (factor 1) y la cámara cerca (zoom ~17,4), como el
     // plano de la torre de la retransmisión del IFT-5 (13-10-2024). Exagerados (×35) la explanada medía km y pisaba el mar.
     const enCaptura = captura && PANTALLA.seguir && s >= plan.en.regreso - 1.45;
+    const enLlegada = captura && PANTALLA.seguir && s >= plan.en.regreso - LLEGADA_ANTES;
     const fpPad = factor(mppPad);
     // La plataforma (torre Mechazilla + mesa) SIEMPRE a escala real (regla madre: la losa nunca más grande que el pueblo;
     // crítico 11-11, PC t=0). Para que se lea, la cámara del despegue se acerca (z15–16), no se agranda la infraestructura.
@@ -1507,8 +1513,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // 12-11 («el cohete crece de pronto»): la ventana era 1,5–4 km de altura, que el reloj del vídeo recorre en ~1 s, y
     // la pila pasaba de ×1 a ×8 en ese segundo sin motivo de cámara. Ahora entra en escala logarítmica de 1,5 a 30 km
     // (~5 s de vídeo en el ascenso y ~3 s en la bajada del propulsor), monótona con la altura (factorLectura).
-    const legible = (alto: number, mpp: number, altM = 1e9) =>
-      (PANTALLA.seguir && mpp > 0 ? factorLectura(alto, RESOLUCION.value.y * mpp, altM, k) : 0);
+    const legible = (alto: number, mpp: number, altM = 1e9, peso = 1) =>
+      (PANTALLA.seguir && mpp > 0 ? factorLectura(alto, RESOLUCION.value.y * mpp, altM, k, peso) : 0);
     const kN = Math.max(k * fpN, legible(T < T_SEP ? ALTO_SUPER_HEAVY + ALTO_STARSHIP : ALTO_STARSHIP, mppN, naveAlt(T)));
     const offNave = HI * kN;
     // Dirección de vuelo (de la base) y rumbo horizontal.
@@ -1562,7 +1568,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Propulsor: inercia, giro de vuelta (morro hacia la plataforma), caída de cola y captura o amerizaje.
       const TB = Math.min(T, T_CAPTURA);
-      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA))));
+      const kB = Math.max(k * (T > 300 ? fpPad : factor(pxEn(booster.position))), legible(ALTO_SUPER_HEAVY, pxEn(booster.position), boosterAltR(Math.min(T, T_CAPTURA)), enLlegada ? 0 : 1));
       // Bajando hacia la torre, el propulsor a la escala de la torre (proporción real 71 m / 146 m, palillos a su altura).
       const kBc = enCaptura ? kfp : kB; // bajando, kB ya vuelve a escala real por debajo de 1,5 km
       booster.scale.setScalar(Math.max(kBc, 1e-6));

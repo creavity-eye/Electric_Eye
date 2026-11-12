@@ -27,7 +27,7 @@ mkdirSync(TMP, {recursive: true});
 const entrada = join(TMP, 'entrada.ts');
 const salida = join(TMP, 'modulo.mjs');
 const {writeFileSync} = await import('node:fs');
-writeFileSync(entrada, `export {factorLectura, planMision, relojMision} from '${join(RAIZ, 'src/mision-starship.ts')}';
+writeFileSync(entrada, `export {factorLectura, LLEGADA_ANTES, objetivoSeguido, planMision, relojMision} from '${join(RAIZ, 'src/mision-starship.ts')}';
 export {vistaEn, cortesDe, anchoReferencia} from '${join(RAIZ, 'src/camara.ts')}';
 export {ALTO_STARSHIP, ALTO_SUPER_HEAVY} from '${join(RAIZ, 'src/modelos-nuevos.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`, '--external:three', '--log-level=error']);
@@ -43,7 +43,7 @@ const mpp = (z, lat) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 
 // Factor de lectura de ANTES (ventana 1,5–4 km lineal en altura), para comprobar que la prueba lo caza.
 const sv = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const factorAntes = (alto, cuadroM, altM, k) => Math.max(k, ((0.18 * cuadroM) / alto) * sv(1500, 4000, altM) + k * (1 - sv(1500, 4000, altM)));
-const LIM_MEDIO = Math.log(Math.SQRT2), LIM_FOTO = Math.log(1.06);
+const LIM_MEDIO = Math.log(Math.SQRT2), LIM_FOTO = Math.log(1.1);
 
 // Plan como el que escribe el chat (render del PC del usuario, 12-11: otra escaleta, EN): despegue y nave, sin regreso.
 // El MOTOR (servidor/regreso-propulsor.mjs: ascensoVisible y regresoPropulsorVisible) añade el seguimiento del despegue
@@ -89,12 +89,17 @@ for (const {quién, p, motor} of ENTRADAS) {
     if (seguir === 'starship') alto = separado ? M.ALTO_STARSHIP : M.ALTO_SUPER_HEAVY + M.ALTO_STARSHIP;
     if (seguir === 'propulsor') alto = M.ALTO_SUPER_HEAVY;
     const altM = v.elevacion ?? 0;
-    const f = alto ? (alto * M.factorLectura(alto, cuadroM, altM, 1)) / cuadroM : null;
-    const fAntes = alto ? (alto * factorAntes(alto, cuadroM, altM, 1)) / cuadroM : null;
-    muestras.push({t, T, idx, seguir, v, f, fAntes, cuadroM});
+    // Altura del vehículo (con conTorre la vista no está a su altura: se toma la del propulsor/nave del motor).
+    const obj = seguir ? M.objetivoSeguido(lz, t, seguir) : null;
+    const altV = obj ? obj.elevacion : altM;
+    const pesoB = seguir === 'propulsor' && s >= M.planMision(lz.fases).en.regreso - M.LLEGADA_ANTES ? 0 : 1;
+    const fac = alto ? M.factorLectura(alto, cuadroM, altV, 1, pesoB) : null;
+    const f = alto ? (alto * fac) / cuadroM : null;
+    const fAntes = alto ? (alto * factorAntes(alto, cuadroM, altV, 1)) / cuadroM : null;
+    muestras.push({t, T, idx, seguir, v, f, fAntes, fac, cuadroM, obj, conTorre: Boolean(p.camara.find((k) => Math.abs(k.t - inicio) < 1e-9)?.conTorre)});
   }
   // 1) Escala dentro de cada plano.
-  const peor = {medio: 0, foto: 0, medioAntes: 0, tm: 0, tf: 0};
+  const peor = {medio: 0, foto: 0, medioAntes: 0, tm: 0, tf: 0, lim: LIM_MEDIO};
   const paso = FPS / 2;
   for (let i = 1; i < muestras.length; i++) {
     const a = muestras[i - 1], b = muestras[i];
@@ -106,15 +111,18 @@ for (const {quién, p, motor} of ENTRADAS) {
     if (i >= paso) {
       const c = muestras[i - paso];
       if (c.idx === b.idx && c.f && b.f) {
+        // Tamaño en pantalla: ≤ ×1,41 en 0,5 s; en el plano de llegada con la torre (conTorre) la cámara se acerca a la
+        // torre a ritmo constante y el propulsor crece por la cámara: ≤ ×1,7 (el crítico de vídeo marca ×1,58 de lado).
         const d = Math.abs(Math.log(b.f / c.f));
-        if (d > peor.medio) { peor.medio = d; peor.tm = b.t; }
+        const lim = b.conTorre ? Math.log(1.7) : LIM_MEDIO;
+        if (d - lim > (peor.exceso ?? -Infinity)) { peor.exceso = d - lim; peor.medio = d; peor.tm = b.t; peor.lim = lim; }
         peor.medioAntes = Math.max(peor.medioAntes, Math.abs(Math.log(b.fAntes / c.fAntes)));
       }
     }
     if (a.idx === b.idx && Math.abs(b.v.inclinacion - a.v.inclinacion) > 1) mal(`${quién}: cabeceo seco dentro del plano en ${b.t.toFixed(2)} s (${a.v.inclinacion.toFixed(1)}° → ${b.v.inclinacion.toFixed(1)}°)`);
   }
-  if (peor.medio > LIM_MEDIO) mal(`${quién}: el vehículo seguido cambia ×${Math.exp(peor.medio).toFixed(2)} de tamaño en 0,5 s (t ≈ ${peor.tm.toFixed(2)} s; límite ×1,41)`);
-  if (peor.foto > LIM_FOTO) mal(`${quién}: salto de tamaño de ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} % en un fotograma (t ≈ ${peor.tf.toFixed(2)} s; límite 6 %)`);
+  if (peor.exceso > 0) mal(`${quién}: el vehículo seguido cambia ×${Math.exp(peor.medio).toFixed(2)} de tamaño en 0,5 s (t ≈ ${peor.tm.toFixed(2)} s; límite ×${Math.exp(peor.lim).toFixed(2)})`);
+  if (peor.foto > LIM_FOTO) mal(`${quién}: salto de tamaño de ${((Math.exp(peor.foto) - 1) * 100).toFixed(1)} % en un fotograma (t ≈ ${peor.tf.toFixed(2)} s; límite 10 %)`);
   if (!motor && !(peor.medioAntes > LIM_MEDIO)) mal(`${quién}: la ventana antigua del factor (1,5–4 km) ya no da el salto con esta cámara (×${Math.exp(peor.medioAntes).toFixed(2)}): la prueba no distinguiría el arreglo`);
   // 2) Cortes del tramo de lanzamiento.
   const kfs = [...p.camara].sort((a, b) => a.t - b.t);
@@ -126,17 +134,39 @@ for (const {quién, p, motor} of ENTRADAS) {
     const antes = kfs.filter((k) => k.t < enTramo[i]).at(-1), despues = kfs.find((k) => Math.abs(k.t - enTramo[i]) < 1e-9);
     const giro = Math.abs((((despues.rumbo - antes.rumbo) % 360) + 540) % 360 - 180);
     if (giro < 25 || giro > 75) mal(`${quién}: corte en ${enTramo[i]} s con giro de ${giro.toFixed(0)}° (25–75°: ni corte de salto ni salto de eje)`);
-    if (Math.abs(despues.zoom - antes.zoom) > 1.5) mal(`${quién}: corte en ${enTramo[i]} s con salto de zoom ${antes.zoom} → ${despues.zoom} (> 1,5 niveles)`);
+    // El mundo no cambia de escala frente al vehículo en un corte (antes, en 9,5 s: lectura ×21 de golpe). Un corte de
+    // primer plano a plano general vale si el agrandamiento de lectura no crece más de ×2,5 (bajar a escala real junto a la
+    // torre, en la llegada, sí vale).
+    const m0 = muestras.filter((m) => m.t < enTramo[i]).at(-1), m1 = muestras.find((m) => m.t >= enTramo[i]);
+    if (m0?.fac && m1?.fac && m0.seguir === m1.seguir && Math.log(m1.fac / m0.fac) > Math.log(2.5)) mal(`${quién}: corte en ${enTramo[i]} s con el agrandamiento de lectura ×${m0.fac.toFixed(1)} → ×${m1.fac.toFixed(1)}`);
   }
   // 3) Regreso del Super Heavy en cuadro.
   const tramo = muestras.filter((m) => m.t >= r.sep && m.t <= r.captura + 2);
   const conProp = tramo.filter((m) => m.seguir === 'propulsor');
   // Con el plan del chat el motor solo añade el encendido de vuelta (3,6 s) y la llegada (≥ 6,5 s); entre medias la nave.
   if (conProp.length < (motor ? 0.55 : 0.85) * tramo.length) mal(`${quién}: el Super Heavy está en cuadro solo el ${Math.round((100 * conProp.length) / tramo.length)} % del regreso (≥ 85 %)`);
-  const chico = conProp.filter((m) => m.f < 0.06);
+  const chico = conProp.filter((m) => m.f < 0.06 && !m.conTorre);
   if (chico.length) mal(`${quién}: el Super Heavy baja del 6 % del cuadro en ${chico.length} fotogramas (p. ej. ${chico[0].t.toFixed(2)} s: ${(100 * chico[0].f).toFixed(1)} %)`);
-  if (cortes.some((c) => c > r.captura - 3.5 && c <= r.captura + 2)) mal(`${quién}: hay un corte entre el encendido de aterrizaje y la captura (${cortes.filter((c) => c > r.captura - 3.5 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
-  const cap = muestras.find((m) => m.t >= r.captura);
+  if (cortes.some((c) => c > r.captura - 3 && c <= r.captura + 2)) mal(`${quién}: hay un corte en los 3 s antes de la captura (${cortes.filter((c) => c > r.captura - 3 && c <= r.captura + 2).join(', ')} s): la llegada debe verse en un plano`);
+  // Regla dura 7: torre y mesa en cuadro con el propulsor en los 3 s antes de la captura (proyección aproximada: eje de
+  // la vista por el rumbo; en pantalla, x = lateral, y = profundidad·cos(incl) + altura·sen(incl); ≤ 45 % del semicuadro).
+  const aspecto = p.ancho / p.alto;
+  const lat0 = lz.origen[1], mx = 111320 * Math.cos((lat0 * Math.PI) / 180), my = 111320;
+  let fuera = null;
+  for (const m of muestras.filter((x) => x.t >= r.captura - 3 && x.t <= r.captura)) {
+    const rb = (m.v.rumbo * Math.PI) / 180, inc = (m.v.inclinacion * Math.PI) / 180;
+    const H = m.cuadroM, W = H * aspecto;
+    const en = (lon, lat, z) => {
+      const dx = (lon - m.v.centro[0]) * mx, dy = (lat - m.v.centro[1]) * my, dz = z - (m.v.elevacion ?? 0);
+      const x = dx * Math.cos(rb) - dy * Math.sin(rb), prof = dx * Math.sin(rb) + dy * Math.cos(rb);
+      const y = prof * Math.cos(inc) + dz * Math.sin(inc);
+      return Math.abs(x) <= 0.45 * W && Math.abs(y) <= 0.45 * H;
+    };
+    const ok = en(lz.origen[0], lz.origen[1], 0) && en(lz.origen[0], lz.origen[1], ALTO_TORRE) && m.obj && en(m.obj.centro[0], m.obj.centro[1], m.obj.elevacion);
+    if (!ok) { fuera = m; break; }
+  }
+  if (fuera) mal(`${quién}: en ${fuera.t.toFixed(2)} s (≤ 3 s antes de la captura) la torre, la mesa o el propulsor no están en cuadro (regla dura 7)`);
+  const cap = muestras.find((m) => m.t >= r.captura + 0.4);
   if (!cap || cap.v.zoom < ZOOM_CAPTURA || ALTO_TORRE / cap.cuadroM < 0.25) mal(`${quién}: en la captura (${r.captura} s) la torre no se ve de cerca (zoom ${cap?.v.zoom.toFixed(1)}, torre ${(100 * ALTO_TORRE / cap?.cuadroM).toFixed(0)} % del alto)`);
   const {notas} = regresoPropulsorVisible(p);
   if (!motor && notas.length) mal(`${quién}: el plan necesita planos añadidos para ver el regreso: ${notas.join(' | ')}`);

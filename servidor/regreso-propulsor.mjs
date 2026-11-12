@@ -132,26 +132,29 @@ export const regresoPropulsorVisible = (p, {nuevoId = () => Math.random().toStri
     const elemento = r.e.id ? {elemento: r.e.id} : {};
     const rumbo0 = Number.isFinite(r.e.sitio?.rumbo) ? r.e.sitio.rumbo : 97;
     const toma = (t, extra) => ({id: nuevoId(), t: r2(t), curva: 'lineal', vuelo: false, ...extra});
-    // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
     // Llegada a la torre en UN plano (crítica del 12-11 sobre el render del PC del usuario: el encendido de aterrizaje se
     // seguía a z11,9, lejos de la plataforma, y luego un corte a la torre vacía donde el propulsor entraba en el último
-    // instante). Como en la retransmisión del IFT-5: la cámara sigue al Super Heavy desde el encendido de aterrizaje y se
-    // acerca (z13,3 → z16,9: torre y propulsor enteros) mientras el agrandamiento de lectura se apaga (src/mision-starship.ts, factorLectura), así no
-    // encoge en pantalla; la torre y la mesa entran por debajo y los palillos lo atrapan sin corte.
+    // instante; y el coordinador, regla dura 7: torre y mesa en cuadro antes de la captura). Dos planos: la caída siguiendo
+    // al propulsor y, desde captura − 3 s, la llegada con la torre en cuadro hasta la captura, sin corte.
     const llegada = (a, b) => [
-      toma(a, {centro: r.e.origen, zoom: 13.3, rumbo: rumbo0 + 105, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true, curva: 'suave'}),
-      toma(r.captura - 1.8, {centro: r.e.origen, zoom: 15.9, rumbo: rumbo0 + 120, inclinacion: 48, seguir: 'propulsor', ...elemento, curva: 'suave'}),
-      toma(r.captura - 0.1, {centro: r.e.origen, zoom: 16.9, rumbo: rumbo0 + 135, inclinacion: 60, seguir: 'propulsor', ...elemento, curva: 'suave'}),
-      toma(Math.max(b, r.captura + 0.5), {centro: r.e.origen, zoom: 16.95, rumbo: rumbo0 + 143, inclinacion: 62, seguir: 'propulsor', ...elemento, curva: 'suave'})];
+      // Caída y encendido de aterrizaje siguiendo al propulsor (con su agrandamiento de lectura)…
+      toma(a, {centro: r.e.origen, zoom: 12.7, rumbo: rumbo0 + 135, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true}),
+      toma(r.captura - 3.01, {centro: r.e.origen, zoom: 13.2, rumbo: rumbo0 + 145, inclinacion: 48, seguir: 'propulsor', ...elemento}),
+      // …y desde captura − 3 s (LLEGADA_ANTES en src/mision-starship.ts) la torre y la mesa en cuadro con el propulsor a
+      // escala real (regla dura 7): seguimiento a medio camino de la torre (conTorre), mirando por la trayectoria de
+      // vuelta, acercándose a ritmo constante hasta la captura; sin corte hasta que se funde la vista espacial.
+      toma(r.captura - 3, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 180, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true, conTorre: 0.5}),
+      toma(r.captura + 0.4, {centro: r.e.origen, zoom: 16.85, rumbo: rumbo0 + 185, inclinacion: 60, seguir: 'propulsor', ...elemento}),
+      toma(Math.max(b, r.captura + 0.9), {centro: r.e.origen, zoom: 16.95, rumbo: rumbo0 + 189, inclinacion: 62, seguir: 'propulsor', ...elemento})];
     // Rumbos de cámara: el propulsor visto de lado (rumbo de la marcha ± 70–90°) y la torre de tres cuartos.
     const planes = {
       boostback: [r.sep + 1.2, r.sep + 4.8, (a, b) => [
         toma(a, {centro: r.e.origen, zoom: 12.4, rumbo: rumbo0 + 80, inclinacion: 48, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.5, rumbo: rumbo0 + 92, inclinacion: 48, seguir: 'propulsor', ...elemento})]],
-      aterrizaje: r.torre ? [r.captura - 3.9, r.captura + 2.6, llegada] : [r.captura - 4.6, r.captura - 1.4, (a, b) => [
+      aterrizaje: r.torre ? [r.captura - 4.6, r.captura + 2.6, llegada] : [r.captura - 4.6, r.captura - 1.4, (a, b) => [
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 70, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 12.0, rumbo: rumbo0 - 60, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
-      captura: r.torre ? [r.captura - 3.9, r.captura + 2.6, llegada] : [r.captura - 1.4, r.captura + 2.6, (a, b) => [
+      captura: r.torre ? [r.captura - 4.6, r.captura + 2.6, llegada] : [r.captura - 1.4, r.captura + 2.6, (a, b) => [
         toma(a, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 50, inclinacion: 55, seguir: 'propulsor', ...elemento, corte: true}),
         toma(b, {centro: r.e.origen, zoom: 11.9, rumbo: rumbo0 - 44, inclinacion: 55, seguir: 'propulsor', ...elemento})]],
     };

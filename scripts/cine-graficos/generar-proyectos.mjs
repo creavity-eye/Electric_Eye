@@ -80,18 +80,19 @@ for (const f of ['16x9', '9x16']) {
     // Hacia la separación en caliente (corte en acción, 38° de giro).
     toma(13.5, {zoom: 12.5 + dz, seguir: 'starship', corte: true, rumbo: 75, inclinacion: 48}), toma(17.49, {zoom: 12.3 + dz, seguir: 'starship', rumbo: 68, inclinacion: 48}),
     // Separación: corte al Super Heavy, que gira y enciende la vuelta (boostback).
-    toma(17.5, {zoom: 12.4 + dz, seguir: 'propulsor', corte: true, rumbo: 30, inclinacion: 48}), toma(23.99, {zoom: 12.6 + dz, seguir: 'propulsor', rumbo: 15, inclinacion: 48}),
-    // Caída de vuelta a la plataforma.
-    toma(24, {zoom: 12.7 + dz, seguir: 'propulsor', corte: true, rumbo: 75, inclinacion: 48}), toma(27.59, {zoom: 13.1 + dz, seguir: 'propulsor', rumbo: 90, inclinacion: 48}),
-    // Llegada y captura en UN plano continuo (regla dura 6, crítica del 12-11: «no se ve la llegada del cohete a la
-    // tierra»): desde el encendido de aterrizaje (~5 km) la cámara baja con el propulsor y se acerca a medida que el
-    // agrandamiento de lectura se apaga (de z13,3 a z16,9, torre y propulsor enteros), así el Super Heavy no encoge en pantalla; la torre y la mesa
-    // entran por debajo y los palillos lo atrapan dentro del mismo plano, que sigue hasta que se funde la vista espacial.
-    toma(27.6, {zoom: 13.3 + dz, seguir: 'propulsor', corte: true, rumbo: 130, inclinacion: 48, curva: 'suave'}),
-    toma(29.7, {zoom: 15.9 + dz, seguir: 'propulsor', rumbo: 145, inclinacion: 48, curva: 'suave'}),
-    toma(31.4, {zoom: 16.9 /* sin dz: torre ≥ ZOOM_CAPTURA también en 9:16 */, seguir: 'propulsor', rumbo: 160, inclinacion: 60, curva: 'suave'}),
-    toma(37.9, {zoom: 16.95, seguir: 'propulsor', rumbo: 168, inclinacion: 62, curva: 'suave'}),
-    toma(66, {zoom: 16.95, seguir: 'propulsor', rumbo: 168, inclinacion: 62}),
+    toma(17.5, {zoom: 12.4 + dz, seguir: 'propulsor', corte: true, rumbo: 110, inclinacion: 48}), toma(23.99, {zoom: 12.6 + dz, seguir: 'propulsor', rumbo: 120, inclinacion: 48}),
+    // Caída de vuelta a la plataforma y encendido de aterrizaje: el agrandamiento de lectura del propulsor se apaga
+    // (pesoLlegada, T+6:23 → 6:32) mientras la cámara se acerca a él (z13,1 → z16): no encoge en pantalla.
+    toma(24, {zoom: 12.7 + dz, seguir: 'propulsor', corte: true, rumbo: 160, inclinacion: 48}),
+    toma(28.49, {zoom: 13.2 + dz, seguir: 'propulsor', rumbo: 170, inclinacion: 48}),
+    // Llegada y captura en UN plano con la torre y la mesa en cuadro desde captura − 3 s (regla dura 7, crítica del
+    // 12-11): la cámara sigue al propulsor a medio camino de la torre (conTorre 0,5), mirando por la trayectoria de vuelta
+    // (rumbo 205°: el propulsor baja «hacia» la torre en el cuadro) y se acerca a ritmo constante (z12,4 → z16,85); el
+    // propulsor a escala real (LLEGADA_ANTES), leído por la llama del encendido de aterrizaje.
+    toma(28.5, {zoom: 12.4, seguir: 'propulsor', corte: true, conTorre: 0.5, rumbo: 205, inclinacion: 48}),
+    toma(31.9, {zoom: 16.85, seguir: 'propulsor', rumbo: 210, inclinacion: 60}),
+    toma(37.9, {zoom: 16.95, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
+    toma(66, {zoom: 16.95, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
   ];
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
     ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',

@@ -28,7 +28,7 @@ const mision = fuente('src/mision-starship.ts');
 // suelo (> 1,5 km), donde no hay referencias de escala del terreno; el despegue se lee acercando la cámara (z ≥ 15).
 if (!/const kfp = enCaptura \? 1 : k \* fpPad;/.test(mision) || /legPad/.test(mision)) mal('la plataforma no está a escala real');
 // 12-11: la ventana pasa a escala logarítmica 1,5–30 km (antes 1,5–4 km: ×8 en un segundo); junto al suelo sigue sin actuar.
-if (!/LECTURA_ALTURA: readonly \[number, number\] = \[1500, 30000\]/.test(mision) || !/factorLectura\(alto, RESOLUCION\.value\.y \* mpp, altM, k\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
+if (!/LECTURA_ALTURA: readonly \[number, number\] = \[1500, 30000\]/.test(mision) || !/factorLectura\(alto, RESOLUCION\.value\.y \* mpp, altM, k, peso\)/.test(mision)) mal('el factor de lectura del cohete actúa junto al suelo');
 {
   const losa = /K\.caja\(g, matHormigon, (\d+), (\d+),/.exec(fuente('src/modelos-nuevos.ts'));
   if (!losa || Math.max(+losa[1], +losa[2]) > 600) mal(`losa de ${losa?.[1]} m (> 600 m)`);

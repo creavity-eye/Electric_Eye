@@ -30,9 +30,9 @@ for (const idioma of ['es', 'en']) {
     const v = vistaAprox(p.camara, t);
     const k = p.camara.filter((x) => x.t <= t).at(-1);
     // 12-11 (render del PC: encendido de aterrizaje lejos y corte a la torre vacía): la llegada es UN plano que sigue al
-    // propulsor y se acerca; antes de la captura basta z ≥ 15,5 (el propulsor aún baja), desde ella la torre de cerca.
+    // propulsor y se acerca; antes de la captura basta z ≥ 14,5 (el propulsor aún baja, con la torre en cuadro), desde ella la torre de cerca.
     const sigue = k.seguir === 'propulsor';
-    if (!(v.zoom >= (sigue && t < r.captura ? 15.5 : ZOOM_CAPTURA))) mal(`${idioma} t=${t}: zoom ${v.zoom} < ${ZOOM_CAPTURA}`);
+    if (!(v.zoom >= (sigue && t < r.captura ? 14.5 : ZOOM_CAPTURA))) mal(`${idioma} t=${t}: zoom ${v.zoom} < ${ZOOM_CAPTURA}`);
     if (k.seguir !== 'propulsor' && Math.hypot(v.centro[0] - r.e.origen[0], v.centro[1] - r.e.origen[1]) > 0.02) mal(`${idioma} t=${t}: no encuadra la torre`);
     const f = fraccionTorre(v.zoom, r.e.origen[1]);
     if (t >= r.captura && f < 0.4) mal(`${idioma} t=${t}: torre ${Math.round(f * 100)} % del alto (< 40 %)`);
