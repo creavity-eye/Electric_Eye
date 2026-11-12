@@ -177,7 +177,10 @@ if (!/e\.cursiva === true \? 'italic ' : ''/.test(ov)) mal('guías siempre en cu
   if (!(k('c0').inclinacion >= 60)) mal(`despegue a ${k('c0').inclinacion}° (el humo tapa la pila)`);
   if (!(k('c5').zoom >= 14.5 && k('c9_49').zoom >= 13.5)) mal(`ascenso bajo a z${k('c5').zoom}/${k('c9_49').zoom}: el cohete es un punto`);
   if (!/INCLINACION_SEGUIR_SUELO = 64/.test(fuente('src/camara.ts'))) mal('el seguimiento junto al suelo sigue topado a 48° (humo encima de la pila)');
-  if (!/smoothstep\(6\.5, 8\.0, u_zoom\)/.test(agua)) mal('el oleaje no llega a escala de región (golfo liso)');
+  // El oleaje del mar abierto entra por zoom; desde c93ef04a empieza a z3,5–5 (antes 6,5–8): vale cualquier entrada
+  // que empiece a z ≤ 6,5 y esté entera a z ≤ 8.
+  const oleaje = agua.match(/float abierto = [^;]*smoothstep\(([\d.]+), ([\d.]+), u_zoom\)/);
+  if (!oleaje || !(Number(oleaje[1]) <= 6.5 && Number(oleaje[2]) <= 8)) mal('el oleaje no llega a escala de región (golfo liso)');
 }
 // 17) Imagen de alta resolución configurable por .env: sin configurar o sin clave, inactiva; la clave nunca en git
 if (configImagenAlta({}) !== null) mal('sin ESRI_API_KEY la imagen de Esri no debe activarse (teselas públicas no valen para uso comercial)');

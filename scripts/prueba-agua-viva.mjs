@@ -40,10 +40,14 @@ const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--s
 const salir = (c) => { try { process.kill(-servidor.pid); } catch {} process.exit(c); };
 let nav;
 try {
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
-    await new Promise((r) => setTimeout(r, 500));
+  // Hasta 2 min: con la puerta cargada (carga 9 en 4 CPU) `npx vite preview` tardó más de 30 s y el fetch siguiente
+  // daba «fetch failed» sin decir por qué (12-11).
+  let listo = false;
+  for (let i = 0; i < 240 && !listo; i++) {
+    listo = await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false);
+    if (!listo) await new Promise((r) => setTimeout(r, 500));
   }
+  if (!listo) throw new Error(`vite preview no respondió en 2 min en el puerto ${PUERTO}`);
   // Teselas: una de mar responde PNG y una que no existe, 204 (tesela vacía, sin error en el mapa).
   const vacia = await fetch(`http://127.0.0.1:${PUERTO}/gebco/9/0/0.png`);
   if (vacia.status !== 204) fallos.push(`/gebco/ sin tesela debería dar 204 y da ${vacia.status}`);

@@ -10,8 +10,12 @@ for (const m of est.matchAll(/paint: \{'text-color'[^}]*\}/g)) {
   if (/'text-halo-color': 'rgba\(0,0,0,0\)'/.test(t)) fallos.push(`halo transparente: ${t.slice(0, 90)}`);
 }
 const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
-const rgba = ov.match(/PAPEL_LEYENDA = 'rgba\((\d+),(\d+),(\d+),([\d.]+)\)'/).slice(1).map(Number);
-const tinta = ov.match(/TINTA_LEYENDA = '#(\w{6})'/)[1].match(/../g).map((h) => parseInt(h, 16));
+// Desde el 12-11 la leyenda toma su placa y su letra de src/lenguaje-grafico.ts (una tinta para todas las placas).
+const LG = await import(new URL('../src/lenguaje-grafico.ts', import.meta.url).href);
+const alfaPapel = Number(ov.match(/PAPEL_LEYENDA = LG\.tinta\(([\d.]+)\)/)?.[1]);
+if (!(alfaPapel > 0) || !/TINTA_LEYENDA = LG\.CREMA;/.test(ov)) throw new Error('la leyenda ya no usa LG.tinta()/LG.CREMA: actualizar la prueba');
+const rgba = [LG.TINTA.r, LG.TINTA.g, LG.TINTA.b, alfaPapel];
+const tinta = LG.CREMA.slice(1).match(/../g).map((h) => parseInt(h, 16));
 const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
 for (const fondo of [[255, 255, 255], [0, 0, 0]]) {
   const mezcla = rgba.slice(0, 3).map((v, i) => v * rgba[3] + fondo[i] * (1 - rgba[3]));

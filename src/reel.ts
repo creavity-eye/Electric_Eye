@@ -121,7 +121,8 @@ export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: numb
   return mejor;
 };
 
-import {CREMA, FILO, tinta} from './lenguaje-grafico';
+// Con extensión: scripts/prueba-critico-starship.mjs carga este módulo en node, sin Vite (12-11).
+import {CREMA, FILO, tinta} from './lenguaje-grafico.ts';
 
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
