@@ -110,6 +110,7 @@ const pasos = [
   // Mar de OSM a escala de ciudad: la tierra procedimental no tapa dársenas que WorldCover da por construidas (Vieux Port).
   ['Mar de OSM sobre la cobertura a escala de ciudad', 'node', ['scripts/prueba-mar-osm-ciudad.mjs']],
   ['Lenguaje gráfico: placas, cifra y contraste', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-lenguaje-grafico.mjs']],
+  ['Crédito corto del reel: fuentes separadas, sin espacios sueltos ES/EN', 'node', ['scripts/prueba-resumir-fuente.mjs']],
   ['Galería temática: temas y búsqueda', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-galeria-temas.mjs']],
   // Mar y áreas sin caras planas: la triangulación de MapLibre (geojson-vt + earcut) cuadra en todas las teselas z0–z5.
   ['Teselas del mar y de las áreas', 'node', ['--max-old-space-size=4000', 'scripts/comprobar-teselas.mjs']],

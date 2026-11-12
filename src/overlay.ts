@@ -2270,9 +2270,13 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
  */
 export const resumirFuente = (fuente: string, cabe: (t: string) => boolean, idioma: 'es' | 'en' = 'es') => {
   const en = idioma === 'en';
+  // Una entrada puede listar varias («SpaceX (…), NASA (…) e IDSS»): sin los paréntesis quedaba «SpaceX , NASA  and IDSS»
+  // (reel Necoclí → ISS, 9:16, 12-11). Se separa por comas y por «y/e/and» y se limpian los espacios.
   const nombres = fuente.split(/\s*·\s*/)
-    .map((t) => t.replace(/\([^)]*\)/g, '').replace(/^[^:]*:\s*/, '').trim())
-    .filter((t) => t && !/esquema|medido|aprox|diagram|measured/i.test(t))
+    .map((t) => t.replace(/\([^)]*\)/g, '').replace(/^[^:]*:\s*/, ''))
+    .flatMap((t) => t.split(/\s*,\s*|\s+(?:y|e|and)\s+/))
+    .map((t) => t.replace(/\s+/g, ' ').trim())
+    .filter((t) => t && !/esquema|medido|aprox|diagram|measured|hipot[eé]tic|hypothetical/i.test(t))
     .filter((t, i, a) => a.indexOf(t) === i);
   for (let n = nombres.length; n > 0; n--) {
     const t = `${en ? 'Sources' : 'Fuentes'}: ${nombres.slice(0, n).join(', ')}${n < nombres.length ? (en ? ' and others' : ' y otras') : ''}`;
