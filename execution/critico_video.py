@@ -40,7 +40,10 @@ def medir(ruta):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     # Penacho/llama: naranja-amarillo saturado y brillante. Sujeto claro: casi blanco (cuerpo del cohete, humo cercano).
     # Penacho/llama: cálido y claro (el penacho del render es crema anaranjado, no naranja puro: r−b ~0,2–0,5).
-    penacho = (l > 0.55) & (r - b > 0.16) & (r > 0.7)
+    # y saturado (> 0,45): la bruma cálida del horizonte (melocotón, saturación 0,29–0,43 medida en t15) no es llama (falsos TEXTO sobre
+    # «penacho» en t14–21, 12-11).
+    sat_px = (a.max(axis=2) - a.min(axis=2)) / np.maximum(a.max(axis=2), 1e-3)
+    penacho = (l > 0.55) & (r - b > 0.16) & (r > 0.7) & (sat_px > 0.45)
     claro = (l > 0.82) & (np.abs(r - b) < 0.12)
     mx, mn = a.max(axis=2), a.min(axis=2)
     satm = float(((mx - mn) / np.maximum(mx, 1e-3)).mean())
@@ -92,7 +95,8 @@ def main(carpeta):
             fuera[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = False
         l = gris(im)
         r, g, b = im[..., 0], im[..., 1], im[..., 2]
-        suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
+        sp = (im.max(axis=2) - im.min(axis=2)) / np.maximum(im.max(axis=2), 1e-3)
+        suj = (((l > 0.55) & (r - b > 0.16) & (r > 0.7) & (sp > 0.45)) | ((l > 0.82) & (np.abs(r - b) < 0.12))) & fuera
         m['sujeto'] = float(suj.sum() / max(1, fuera.sum()))
     # Planos
     # Un vuelo de cámara continuo cambia mucho la imagen en cada paso; un corte cambia MÁS que sus vecinos. Corte =
