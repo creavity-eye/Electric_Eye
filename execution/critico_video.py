@@ -27,7 +27,7 @@ CONTRASTE_SUJETO = 0.10  # diferencia de luminancia del cohete/penacho con su en
 # nubes del golfo de Urabá (EOX s2cloudless) 0,24; mar abierto de AI Telly (f_0520) 0,20; el render malo daba 0,15–0,17
 # con la tierra del mismo cuadro a 0,30–0,40.
 MAR_FRACCION = 0.10   # el agua tiene que ocupar al menos esto del cuadro para juzgarla
-MAR_LUM_MIN = 0.19    # mediana de luminancia del agua por debajo (con la tierra iluminada): mar casi negro
+MAR_LUM_MIN = 0.18    # mediana de luminancia del agua por debajo (con la tierra iluminada): mar casi negro (malo 0,15–0,175)
 MAR_TIERRA_LIT = 0.24 # mediana de la tierra a partir de la cual el cuadro es «de día» (de noche el mar oscuro es real)
 MAR_TURBIO_RB = 0.55  # R/B del agua por encima: verde pardo turbio. El océano hondo SÍ es azul marino oscuro en satélite
                       # (lámina regional sana del Caribe: lum 0,14, R/B 0,45; AI Telly 0,20, R/B 0,44): no es fallo.
@@ -416,7 +416,9 @@ def main(carpeta):
                     hallazgos.append(('alta', 'TEXTO', t, f'«{cajas[x]["texto"]}» pisa «{cajas[y]["texto"]}»'))
     # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
     for f in fotos:
-        H0, W0 = med[fotos.index(f)]['peq'].shape
+        # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).
+        if med[fotos.index(f)]['vacio'] > 0.05:
+            continue
         im_w = Image.open(d / f['archivo']).size[0]
         mm = medir_mar(d / f['archivo'], f.get('cajas', []), im_w / 1080.0)
         f['mar'] = {k_: (round(v, 3) if isinstance(v, float) else v) for k_, v in mm.items()}

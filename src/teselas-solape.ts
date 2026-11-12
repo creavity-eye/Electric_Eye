@@ -7,7 +7,7 @@
 type Coord = {wrap: number; overscaledZ: number; canonical: {x: number; y: number; z: number}};
 
 /** Máximo de recortes por tesela que admite el sombreador (uniform vec4[MAX_RECORTES]). */
-export const MAX_RECORTES = 16;
+export const MAX_RECORTES = 64;
 
 /**
  * Para cada coordenada, los rectángulos (u0, v0, u1, v1 en 0..1 de su tesela) que cubren otras teselas dibujadas de

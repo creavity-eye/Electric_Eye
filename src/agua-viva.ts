@@ -286,12 +286,14 @@ void main() {
     vec3 reg = texture(u_colorAgua, v_m / 1024.0).rgb;
     // La foto de satélite es luz de mediodía al nadir y apagada por la atmósfera: el agua vista en oblicuo con cielo de
     // tarde es algo más saturada y no baja tanto en el mar hondo (AI Telly, mar abierto: lum 0,20). Saturación ×1,35 y
-    // luz 0,12 + 0,6·L (Urabá 0,25 → 0,27; Mediterráneo 0,14 → 0,20; Pacífico 0,10 → 0,18), mismo tono.
+    // luz 0,15 + 0,5·L (Urabá 0,25 → 0,275; Mediterráneo 0,14 → 0,22; Pacífico 0,10 → 0,20), mismo tono.
     float lr = dot(reg, vec3(0.2126, 0.7152, 0.0722));
     reg = max(vec3(lr) + (reg - lr) * 1.35, 0.0);
-    reg *= (0.12 + 0.6 * lr) / max(lr, 1e-3);
+    reg *= (0.15 + 0.5 * lr) / max(lr, 1e-3);
     cuerpo = reg * (1.0 + 0.30 * gran + 0.15 * med + 0.10 * meso);
     cuerpo = mix(cuerpo, cuerpo * vec3(1.05, 1.02, 0.95), 0.2 * pluma);
+    // El océano hondo, algo más oscuro que la plataforma (contraste del plano regional: prueba-perfil-luz ≥ 0,40).
+    cuerpo *= mix(1.0, 0.88, smoothstep(150.0, 1500.0, prof));
   }
   // Vetas de viento («slicks» y zarpazos, 0,2–1 km, alargadas con el viento): lo que da textura al mar a z12–16 en una
   // foto aérea cuando las olas aún no se resuelven. Ruido anclado al mundo y no periódico (sin trama).
@@ -411,6 +413,12 @@ type Coord = {wrap: number; overscaledZ: number; canonical: {x: number; y: numbe
 type GestorTeselas = {getVisibleCoordinates(): Coord[]; getTile(c: unknown): TeselaDem | undefined};
 /** Fuente de la distancia a la orilla de OSM (la añade src/costa-viva.ts; aquí sin importarla para no crear un ciclo). */
 const FUENTE_COSTA_AGUA = 'costa';
+/**
+ * Las mismas teselas de distancia a la orilla, solo a z10–11 (pocas, rápidas y casi siempre en caché): red bajo el pase
+ * de costa. Una tesela z14 que no llegaba a tiempo dejaba un rectángulo de foto oscura (crítico 12-11, t = 27 s).
+ */
+const FUENTE_COSTA_BAJA = 'costa-baja';
+const ID_COSTA_BAJA = 'costa-baja-datos';
 
 /**
  * Color del agua por región (public/data/agua-color.jpg, execution/preparar_agua_color.py): la foto Sentinel-2 de EOX a
@@ -670,10 +678,11 @@ export class CapaAgua implements CustomLayerInterface {
 
     const diag = (globalThis as unknown as {eeAguaDiag?: {activo?: boolean; teselas?: unknown[]; modo?: number}}).eeAguaDiag;
     if (diag) diag.teselas = [];
-    // Pase GEBCO.
-    if (wCosta < 1) {
+    // Pase GEBCO: siempre, también debajo del de costa (12-11, crítico t17: una tesela de costa que no llegó a tiempo
+    // dejaba un rectángulo de foto oscura). Donde hay costa, esta lo tapa casi entero (cuerpo al 88 %, mismo color).
+    {
       gl.uniform1f(u.u_modoCosta, 0);
-      gl.uniform1f(u.u_opacidad, this.opacidad * (1 - wCosta));
+      gl.uniform1f(u.u_opacidad, this.opacidad);
       const recortes = recortesTeselas(coords);
       for (const [ci, c] of coords.entries()) {
         gl.uniform4f(u.u_diag, diag?.activo ? 1 : 0, ci * 0.37, diag?.modo ?? 0, 0);
@@ -687,10 +696,17 @@ export class CapaAgua implements CustomLayerInterface {
     if (wCosta > 0 && gestorCosta) {
       gl.uniform1f(u.u_modoCosta, 1);
       gl.uniform1f(u.u_opacidad, this.opacidad * wCosta);
-      const cc = gestorCosta.getVisibleCoordinates().slice().sort((a, b) => a.overscaledZ - b.overscaledZ);
-      const recortes = recortesTeselas(cc);
-      for (const [ci, c] of cc.entries()) {
-        const texC = (gestorCosta.getTile(c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture;
+      const gestorBaja = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_BAJA];
+      const finas = gestorCosta.getVisibleCoordinates().map((c) => ({c, g: gestorCosta}));
+      // Red z10–11: solo donde ninguna tesela fina es ella misma o su antepasada (si no, se pintaría dos veces).
+      const bajas = (gestorBaja?.getVisibleCoordinates() ?? []).filter((b) => !finas.some(({c}) => {
+        const k = b.canonical.z - c.canonical.z;
+        return k >= 0 && c.wrap === b.wrap && b.canonical.x >> k === c.canonical.x && b.canonical.y >> k === c.canonical.y;
+      })).map((c) => ({c, g: gestorBaja!}));
+      const todas = [...bajas, ...finas].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
+      const recortes = recortesTeselas(todas.map((t) => t.c));
+      for (const [ci, {c, g: gC}] of todas.entries()) {
+        const texC = (gC.getTile(c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture;
         if (!texC) continue;
         // La tesela GEBCO (z ≤ 7) que la contiene.
         const {x, y, z} = c.canonical;
@@ -740,6 +756,15 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
     capas.set(map, capa);
     // Color del agua por región: al llegar, se repinta (y el render lo espera en src/exportar.ts).
     if (!carta) void colorAgua.cargar().then(() => map.triggerRepaint());
+  }
+  // Red de distancia a la orilla a z10–11 para el pase de costa (solo agua fotográfica).
+  if (!carta && !map.getSource(FUENTE_COSTA_BAJA)) {
+    map.addSource(FUENTE_COSTA_BAJA, {type: 'raster', tiles: [new URL('costa/', document.baseURI).href + '{z}/{x}/{y}.png'],
+      tileSize: 256, minzoom: 10, maxzoom: 11});
+  }
+  if (!carta && map.getSource(FUENTE_COSTA_BAJA) && !map.getLayer(ID_COSTA_BAJA)) {
+    const primera = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+    map.addLayer({id: ID_COSTA_BAJA, type: 'raster', source: FUENTE_COSTA_BAJA, minzoom: 10, paint: {'raster-opacity': 0}}, primera);
   }
   if (!hay) {
     // Justo encima del relieve del fondo marino (o del color del mar si no hay relieve).

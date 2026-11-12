@@ -680,7 +680,11 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
     sr += r; sb += b;
     // La curva se mide sin el agua somera clara (aguaSomera, que el etalonaje casi no toca): con el golfo turquesa en el
     // p95 la tierra de Urabá quedaba sin abrir (contraste 0,38 tras protegerla).
-    if (aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
+    // Ni el agua oscura (12-11, mar: con el color del agua por región el golfo ya no es cian y entraba en la curva, que
+    // estiraba el contraste de la tierra hasta QUEMADO 1,45 en t27): la misma regla de agua del etalonaje de abajo.
+    const r0 = md[i * 4], g0 = md[i * 4 + 1], b0 = md[i * 4 + 2];
+    const oscura = L < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0;
+    if (Math.max(oscura, aguaSomera(r0, g0, b0, L)) < 0.5) todas[nt++] = L;
   }
   const lums = nt >= n * 0.2 ? todas.subarray(0, nt) : (() => {
     for (let i = 0; i < n; i++) todas[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
