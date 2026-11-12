@@ -1,0 +1,107 @@
+// Cámara de la vista espacial (src/vista-espacial.ts) en metros: sin estado ni más dependencias que three, para probarla
+// en node (scripts/prueba-encuadre-orbita.mjs: la nave siempre en cuadro, el objetivo a la vista, sin saltos ni cuadros
+// vacíos y la pareja acoplada bajo los rótulos). Marco: +X sentido de la marcha, +Y arriba, objetivo con su puerto en el
+// origen y el cuerpo hacia −X; la nave llega desde +X (su centro en d + L/2).
+import * as THREE from 'three';
+
+const paso = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+/**
+ * Lado de la marcha desde el que filma la cámara (signo de Z). El Sol de la vista (src/vista-espacial.ts, SOL) está hacia
+ * −Z: con la cámara en +Z todo salía a contraluz (alas de la ISS gris verdoso oscuro, módulos negros; 12-11). Con el Sol
+ * a la espalda, como en las fotos de la NASA de las llegadas y salidas de naves (iss056e201248, iss073e0422191), las alas
+ * enseñan sus células azul oscuro con brillo y los módulos su manta blanca.
+ */
+export const LADO = -1;
+
+/** Campo de visión vertical (°) del plano espacial según el formato. */
+export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
+
+/**
+ * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
+ * d: distancia (m) entre puertos (0 en la inserción, cuando la nave va sola), radial: desfase vertical de la nave (m),
+ * largoObj: extensión del objetivo detrás del puerto (m), L: largo de la nave (m), radioObj: envolvente del objetivo
+ * alrededor del eje (m; paneles incluidos).
+ */
+export const camaraOrbita = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj = 20) => {
+  const centroNave = new THREE.Vector3(d + L / 2, radial, 0);
+  const vfov = vfovOrbita(aspecto);
+  const vertical = aspecto < 1;
+  // Todos los planos se miden desde la nave: en el faseo la nave aparece a 50 km del objetivo y un plano anclado al
+  // origen dejaba la cámara a 25 km de las dos naves a mitad del paso (12-11: cuadros negros, t = 44 s del reel).
+  // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
+  const ins = {pos: centroNave.clone().add(new THREE.Vector3(95 + Math.sin(u * 4) * 8, 28, LADO * 70)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: 4};
+  // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
+  // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
+  // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro.
+  const delante = Math.min(Math.max(d, 0) * 0.5, 150);
+  const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + 110, 26, LADO * 14) : new THREE.Vector3(L * 0.5 + 64, 18, LADO * 30)),
+    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? 12 : 10, 0)), baja: 0};
+  // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
+  // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
+  // caja de la pareja (con el ancho del objetivo: la armadura de la ISS mide 109 m hacia la cámara) y la vista se inclina
+  // para dejarla en la parte de abajo, libre de los rótulos (que van sobre el negro del espacio).
+  const x0 = -largoObj;
+  const x1 = d + L;
+  const medio = (x0 + x1) / 2;
+  const caja = [x0, x1].flatMap((x) => [-radioObj * 0.6, radioObj * 0.6].flatMap((y) => [-radioObj, radioObj].map((z) => new THREE.Vector3(x, y, z))));
+  const pivoteLat = new THREE.Vector3(medio, 0, 0);
+  const dirLat = new THREE.Vector3(0.18, 0.42, LADO).normalize();
+  // Centro vertical deseado de la pareja en NDC (16:9: algo por debajo del centro; 9:16: en el centro, entre rótulos).
+  const yMeta = vertical ? -0.2 : -0.22;
+  const sonda = new THREE.PerspectiveCamera(vfov, aspecto, 0.5, 200000);
+  let dist = Math.max((x1 - x0) / 2, 60) * 2;
+  let alza = 0;
+  for (let i = 0; i < 24; i++) {
+    sonda.position.copy(pivoteLat).addScaledVector(dirLat, dist);
+    sonda.lookAt(pivoteLat.clone().add(new THREE.Vector3(0, alza, 0)));
+    sonda.updateMatrixWorld(true);
+    const q = caja.map((v) => v.clone().project(sonda));
+    const xm = Math.max(...q.map((v) => Math.abs(v.x)));
+    const ys = q.map((v) => v.y);
+    const alto = Math.max(...ys) - Math.min(...ys);
+    // Que quepa con aire: ancho ≤ 0,86 y alto ≤ 0,62 del cuadro (NDC 2 = cuadro entero).
+    const f = Math.max(xm / 0.86, alto / 1.24);
+    dist *= Math.min(1.6, Math.max(0.7, f));
+    // Sube el punto de mira lo que haga falta para que el centro de la pareja caiga en yMeta.
+    alza += (((Math.max(...ys) + Math.min(...ys)) / 2 - yMeta) * dist * Math.tan((vfov * Math.PI) / 360)) * 0.8;
+  }
+  const lat = {pos: pivoteLat.clone().addScaledVector(dirLat, dist), mira: pivoteLat.clone().add(new THREE.Vector3(0, alza, 0)), baja: 0};
+  const kPer = paso(0.1, 0.165, u);
+  const kLat = paso(0.45, 0.57, u);
+  const a = kPer < 1 ? ins : per;
+  const b = kPer < 1 ? per : lat;
+  const k = kPer < 1 ? kPer : kLat;
+  // Paso de un plano a otro alrededor de un pivote que va de la nave a la pareja: la dirección gira (slerp) y la distancia
+  // cambia en escala logarítmica. Con una recta entre las dos posiciones la cámara cruzaba por delante de la nave y la
+  // dejaba fuera de cuadro (12-11, 52–55 s del reel).
+  const pa = centroNave;
+  const pb = kPer < 1 ? centroNave : pivoteLat;
+  // Primero se aleja de la nave (distancia y giro) y luego desplaza el centro hacia la pareja: la nave nunca se sale.
+  const kPiv = k * k;
+  const kDist = Math.sqrt(k);
+  const pivote = pa.clone().lerp(pb, kPiv);
+  const oa = a.pos.clone().sub(pa);
+  const ob = b.pos.clone().sub(pb);
+  const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
+  const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
+  const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
+  const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kDist);
+  const mira = pivote.clone().add(a.mira.clone().sub(pa).lerp(b.mira.clone().sub(pb), kPiv));
+  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov, centroNave};
+};
+
+/** Cámara de three con ese plano (la misma orientación que usa la vista: lookAt y luego baja la vista). */
+export const camaraThree = (c: ReturnType<typeof camaraOrbita>, aspecto: number, cam = new THREE.PerspectiveCamera(45, 16 / 9, 0.5, 200000)) => {
+  cam.aspect = aspecto;
+  cam.fov = c.vfov;
+  cam.position.copy(c.pos);
+  cam.lookAt(c.mira);
+  cam.rotateX((-c.baja * Math.PI) / 180);
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  return cam;
+};

@@ -48,10 +48,18 @@ const FRAG = /* glsl */ `
   // Tesela de detalle (cargarDetalleTierra): Blue Marble NG a ~1 km y nubes VIIRS del mismo día a ~1 km en un
   // rectángulo de la esfera (u0, v0, u1, v1), fundida con la global en su borde. A = dato válido (no hueco de pasada).
   uniform sampler2D detMapa; uniform sampler2D detAux; uniform vec4 detRect; uniform float hayDet;
+  // Segunda tesela, más fina (nivel 7, ~0,5 km por texel, el máximo de Blue Marble NG en GIBS) bajo la nave: el suelo
+  // cercano a 1080p (0,15–0,3 km por píxel a 400 km) salía blando con la de ~1 km.
+  uniform sampler2D detMapa2; uniform sampler2D detAux2; uniform vec4 detRect2; uniform float hayDet2;
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   #include <common>
   ${GLSL_ATMOSFERA}
   vec2 enDetalle(vec2 uv) { return (uv - detRect.xy) / (detRect.zw - detRect.xy); }
+  vec2 enDetalle2(vec2 uv) { return (uv - detRect2.xy) / (detRect2.zw - detRect2.xy); }
+  float pesoDetalle2(vec2 q) {
+    if (hayDet2 < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
+    return smoothstep(0.0, 0.12, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  }
   float pesoDetalle(vec2 q) {
     if (hayDet < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
     return smoothstep(0.0, 0.07, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
@@ -62,7 +70,12 @@ const FRAG = /* glsl */ `
     float w = pesoDetalle(q);
     if (w <= 0.0) return g;
     vec4 d = texture2D(detAux, q);
-    return mix(g, d.r, w * d.a);
+    float r = mix(g, d.r, w * d.a);
+    vec2 q2 = enDetalle2(uv);
+    float w2 = pesoDetalle2(q2);
+    if (w2 <= 0.0) return r;
+    vec4 d2 = texture2D(detAux2, q2);
+    return mix(r, d2.r, w2 * d2.a);
   }
   void main() {
     vec3 n = normalize(vN);
@@ -74,6 +87,8 @@ const FRAG = /* glsl */ `
     vec3 base = hayTex > 0.5 ? texture2D(mapa, vUv).rgb : vec3(0.03, 0.08, 0.16);
     float wDet = pesoDetalle(enDetalle(vUv));
     if (wDet > 0.0) base = mix(base, texture2D(detMapa, enDetalle(vUv)).rgb, wDet);
+    float wDet2 = pesoDetalle2(enDetalle2(vUv));
+    if (wDet2 > 0.0) base = mix(base, texture2D(detMapa2, enDetalle2(vUv)).rgb, wDet2);
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
     vec3 nm = hayTex > 0.5 ? texture2D(relieve, vUv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
     vec3 nr = normalize(m * normalize(este * nm.x + norte * nm.y + arriba * nm.z));
@@ -113,11 +128,14 @@ const FRAG = /* glsl */ `
     vec3 luzB = GetSunAndSkyIrradiance(bajo, normalize(cam), sol, cieloB) + cieloB;
     float lumB = max(dot(luzB, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
     vec3 wb = mix(vec3(1.0), lumB / max(luzB, vec3(1e-6)), 0.9);
-    gl_FragColor = vec4(tonoAtm((sup * trans + aire) * wb), 1.0);
+    // El balance se aplica a la luz reflejada por el suelo y las nubes, no al aire que se interpone: aplicado también al
+    // aire, la bruma del borde salía malva (rojo subido, azul bajado) junto al limbo azul (que no lleva balance), una
+    // franja violácea que no tiene ninguna foto de la ISS (iss056e201248: bruma azul clara continua hasta el limbo; 12-11).
+    gl_FragColor = vec4(tonoAtm(sup * trans * wb + aire), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
-  uniform vec3 sol; uniform vec3 centro; uniform float radio;
+  uniform vec3 sol; uniform vec3 centro; uniform float radio; uniform float holgura;
   varying vec3 vMundo;
   #include <common>
   ${GLSL_ATMOSFERA}
@@ -125,7 +143,11 @@ const FRAG_LIMBO = /* glsl */ `
     vec3 o = cameraPosition - centro;
     vec3 v = normalize(vMundo - cameraPosition);
     float t = -dot(o, v); vec3 c = o + v * t;
-    if (dot(c, c) < radio * radio && t > 0.0) discard;
+    // La esfera de la Tierra es un poliedro: entre vértices su borde queda hasta ~1 km por DENTRO de la esfera exacta.
+    // Descartar con el radio exacto dejaba ahí una ranura negra a trozos sobre el limbo (línea discontinua, 12-11). Se
+    // descarta solo dentro de radio − holgura; donde la malla sí está, la prueba de profundidad ya oculta el limbo.
+    float rd = radio - holgura;
+    if (dot(c, c) < rd * rd && t > 0.0) discard;
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
     gl_FragColor = vec4(tonoAtm(L), 1.0);
@@ -139,7 +161,8 @@ export const crearTierraReal = (radioKm: number) => {
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
       hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()},
-      detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0}}});
+      detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
+      detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0}}});
   mat.uniforms.kAtm.value = SUELO_KM / radioKm;
   // Exposición de cámara en órbita (suelo de día sin quemar: azul del mar y nubes blancas, como las fotos de la ISS).
   mat.uniforms.exposicion.value = 3.2;
@@ -149,6 +172,8 @@ export const crearTierraReal = (radioKm: number) => {
     fragmentShader: FRAG_LIMBO, uniforms: comunes(), side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false});
   matL.uniforms.kAtm.value = SUELO_KM / radioKm;
   matL.uniforms.exposicion.value = 3.2;
+  // Flecha máxima de una cara de la esfera de 256 × 128 respecto a la esfera exacta (≈ 0,96 km), con margen.
+  (matL.uniforms as Record<string, THREE.IUniform>).holgura = {value: radioKm * (1 - Math.cos(Math.PI / 256) ** 2) * 1.6};
   const limbo = new THREE.Mesh(new THREE.SphereGeometry((radioKm * TECHO_KM) / SUELO_KM, 192, 96), matL);
   tierra.add(limbo);
   const actualizar = (sol: THREE.Vector3) => {
@@ -160,11 +185,15 @@ export const crearTierraReal = (radioKm: number) => {
     mat.uniforms.giro.value.setFromMatrix4(new THREE.Matrix4().extractRotation(tierra.matrixWorld));
   };
   /** Pone (o quita) la tesela de detalle de alta resolución bajo la órbita. */
-  const fijarDetalle = (d: DetalleTierra | null) => {
+  const fijarDetalle = (d: DetalleTierra | null, fino: DetalleTierra | null = null) => {
     mat.uniforms.hayDet.value = d ? 1 : 0;
     mat.uniforms.detMapa.value = d?.color ?? null;
     mat.uniforms.detAux.value = d?.aux ?? null;
     if (d) mat.uniforms.detRect.value.copy(d.rect);
+    mat.uniforms.hayDet2.value = fino ? 1 : 0;
+    mat.uniforms.detMapa2.value = fino?.color ?? null;
+    mat.uniforms.detAux2.value = fino?.aux ?? null;
+    if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   return {tierra, actualizar, fijarDetalle, conTexturas: Boolean(t)};
 };
@@ -186,15 +215,18 @@ const detalles = new Map<string, Promise<DetalleTierra | null>>();
 /** Grados por tesela del nivel z (GIBS EPSG:4326: 2 × 1 teselas de 288° en el nivel 0, origen en (−180, 90)). */
 export const gradosTesela = (z: number) => 288 / 2 ** z;
 /** Teselas del rectángulo que cubre lo visible desde la órbita: centrado unos 7° por delante de la marcha. */
-export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVEL_DETALLE) => {
+export const NIVEL_FINO = 7;
+/** Medio ancho (lon, lat) y avance (°) de cada tesela: la de ~1 km cubre lo visible; la fina, el suelo cercano. */
+export const ZONA_DETALLE = {grueso: {semiLon: 18, semiLat: 12, delante: 7}, fino: {semiLon: 9, semiLat: 6, delante: 3}};
+export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVEL_DETALLE, zona = ZONA_DETALLE.grueso) => {
   const g = gradosTesela(z);
   const r = (rumbo * Math.PI) / 180;
-  const cLat = Math.max(-70, Math.min(70, lat + 7 * Math.cos(r)));
-  const cLon = lon + (7 * Math.sin(r)) / Math.max(0.3, Math.cos((cLat * Math.PI) / 180));
-  const c0 = Math.max(0, Math.floor((cLon - 18 + 180) / g));
-  const c1 = Math.min(Math.round(360 / g) - 1, Math.floor((cLon + 18 + 180) / g));
-  const f0 = Math.max(0, Math.floor((90 - (cLat + 12)) / g));
-  const f1 = Math.min(Math.round(180 / g) - 1, Math.floor((90 - (cLat - 12)) / g));
+  const cLat = Math.max(-70, Math.min(70, lat + zona.delante * Math.cos(r)));
+  const cLon = lon + (zona.delante * Math.sin(r)) / Math.max(0.3, Math.cos((cLat * Math.PI) / 180));
+  const c0 = Math.max(0, Math.floor((cLon - zona.semiLon + 180) / g));
+  const c1 = Math.min(Math.round(360 / g) - 1, Math.floor((cLon + zona.semiLon + 180) / g));
+  const f0 = Math.max(0, Math.floor((90 - (cLat + zona.semiLat)) / g));
+  const f1 = Math.min(Math.round(180 / g) - 1, Math.floor((90 - (cLat - zona.semiLat)) / g));
   return {z, g, c0, c1, f0, f1, lon: [-180 + c0 * g, -180 + (c1 + 1) * g] as [number, number], lat: [90 - (f1 + 1) * g, 90 - f0 * g] as [number, number]};
 };
 const imagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
@@ -226,8 +258,8 @@ const mosaico = async (capa: string, fecha: string, matriz: string, ext: string,
   return {cv, c, W, H, completo: bien === trabajos.length};
 };
 /** Carga (una vez por zona) la tesela de detalle bajo [lon, lat] con rumbo de marcha (°). */
-export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number) => {
-  const t = teselasDetalle(lon, lat, rumbo);
+export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fino = false) => {
+  const t = fino ? teselasDetalle(lon, lat, rumbo, NIVEL_FINO, ZONA_DETALLE.fino) : teselasDetalle(lon, lat, rumbo);
   const clave = `${t.z}/${t.c0}-${t.c1}/${t.f0}-${t.f1}`;
   const ya = detalles.get(clave);
   if (ya) return ya;

@@ -2060,6 +2060,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       vehiculosMision.set(tg, [(x0 + rx) / (2 * rx), (ry - y1) / (2 * ry), (x1 + rx) / (2 * rx), (ry - y0) / (2 * ry)]);
       placasMision.set(tg, [(px + rx) / (2 * rx), (ry - py - Hh) / (2 * ry), (px + W + rx) / (2 * rx), (ry - py) / (2 * ry)]);
     };
+    // Las placas del mapa (hitos, propulsor) se van ANTES de que la vista espacial funda el mapa: en el fundido
+    // «SUPER HEAVY · CAPTURADO» y «CAPTURA EN LA TORRE» se transparentaban sobre la Tierra vista desde la órbita (12-11).
+    const antesDelEspacio = o.naveHasta != null ? 1 - suave(o.naveHasta - 0.8, o.naveHasta, s) : 1;
     if (tel && s > 0 && nave.visible) {
       const nombre = o.nombreVehiculo ? o.nombreVehiculo[idioma].toUpperCase() : 'STARSHIP';
       const vN = Math.round(naveVel(T) / 10) * 10;
@@ -2088,7 +2091,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const faseB = T < T_SEP + 9 ? 'GIRO' : T < 216 ? 'ENCENDIDO DE VUELTA' : T < 381 ? 'CAÍDA' : T < T_CAPTURA ? 'ENCENDIDO DE ATERRIZAJE'
         : captura ? 'CAPTURADO' : 'AMERIZAJE';
       tagBooster.fijar('propulsor', [`${veh ? rotuloMision('PRIMERA ETAPA') : 'SUPER HEAVY'} · ${rotuloMision(faseB)}`, `${miles(vB)} km/h · ${altBk < 10 ? dec1(altBk) : miles(altBk)} km`],
-        booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))));
+        booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))) * antesDelEspacio);
       tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 26 * esc, 10 * esc);
       colocar(tagBooster, booster.position, Z.clone().applyQuaternion(booster.quaternion), ALTO_SUPER_HEAVY * booster.scale.x,
         R_COHETE * booster.scale.x, true);
@@ -2164,7 +2167,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const sH = reloj.video(h.T);
         // Un hito se lee en su momento (~6 s) y se va: «MAX-Q T+01:02» seguía pegado al Super Heavy en el aterrizaje
         // (crítico del 11-11). Con la cámara siguiendo un vehículo, ningún hito: tapaban el cohete.
-        const op = suave(0, 0.4, s - sH) * (1 - suave(6, 7, s - sH)) * (PANTALLA.seguir ? 0 : 1);
+        const op = suave(0, 0.4, s - sH) * (1 - suave(6, 7, s - sH)) * (PANTALLA.seguir ? 0 : 1) * antesDelEspacio;
         if (op <= 0) {
           h.r.fijar('hito', [''], new THREE.Vector3(), 0);
           continue;
