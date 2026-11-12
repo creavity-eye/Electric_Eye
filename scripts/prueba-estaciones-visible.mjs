@@ -31,13 +31,17 @@ try {
   const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});
-  const foto = async (p) => {
+  // `cortarGlb`: la primera descarga del .glb de la ISS se corta (como con la máquina cargada en la puerta del 12-11: 0 %
+  // de píxeles del modelo): la ISS debe salir igual, por el reintento de src/estaciones-espaciales.ts.
+  const foto = async (p, cortarGlb = false) => {
     const pag = await nav.newPage({viewport: {width: 1280, height: 800}});
     try {
       await pag.routeWebSocket(/.*/, () => {});
+      let cortes = 0;
+      if (cortarGlb) await pag.route(/\/modelos\/iss\.glb/, (r) => (cortes++ ? r.continue() : r.abort('connectionreset')));
       await pag.goto(`${BASE}/render.html`, {waitUntil: 'load'});
       await pag.waitForFunction(() => typeof window.eeFoto === 'function', null, {timeout: 240000});
-      return await pag.evaluate(async (p) => {
+      const r = await pag.evaluate(async (p) => {
         const url = await window.eeFoto(p, 1280, 1);
         const img = new Image();
         img.src = url;
@@ -51,13 +55,15 @@ try {
         const d = c.getImageData(x0, y0, L, L).data;
         return {url, rgb: Array.from(d)};
       }, p);
+      if (cortarGlb && !cortes) fallos.push('la prueba no llegó a cortar la descarga del .glb');
+      return r;
     } finally {
       await pag.close().catch(() => {});
     }
   };
   // Cenital, zoom que deja la ISS (109 m) en ~600 px: el cuadro central de 200 px cae dentro de la estación.
   const cam = {centro: EN, zoom: 19.3, rumbo: 0, inclinacion: 0};
-  const con = await foto(proyecto(cam, [u('iss', EN, 0)]));
+  const con = await foto(proyecto(cam, [u('iss', EN, 0)]), true);
   const sin = await foto(proyecto(cam, []));
   // Una sombra solo oscurece el fondo (mismo color × k, k ≤ 1); el modelo pone colores propios (blanco de los módulos,
   // dorado de los paneles) o aclara. Se cuentan los píxeles que una sombra no explica.

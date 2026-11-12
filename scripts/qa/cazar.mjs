@@ -22,7 +22,7 @@ import {construirCasos, RAIZ} from './casos.mjs';
 import {casosGlobales, TIEMPOS_GLOBALES} from './global.mjs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
-import {detectarCaso, detectarFotograma, GRAVEDAD, medirFoto, UMBRAL} from './detectores.mjs';
+import {detectarCaso, detectarFotograma, esCorteRedExterna, GRAVEDAD, medirFoto, UMBRAL} from './detectores.mjs';
 
 const args = process.argv.slice(2);
 const opcion = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -193,6 +193,13 @@ const abrirPagina = async () => {
     const txt = m.text(), url = m.location()?.url ?? '';
     // Esperados sin el servidor de Electric Eye (la página de render sola): subidas, trabajos y marca propia.
     if (/\/api\/|marca-propia|trabajos|retratos|WebSocket|ERR_CONNECTION_REFUSED/.test(txt + url)) return;
+    // Corte de red pasajero de un servidor de teselas EXTERNO (12-11: S3 de Terrarium devolvió ERR_EMPTY_RESPONSE en una
+    // pasada y 200 al repetir): no es un error de la app, MapLibre sigue con la tesela madre. Se avisa, no se cuenta.
+    // Un 404/500 o cualquier fallo de 127.0.0.1 (nuestro servidor) sí sigue contando.
+    if (esCorteRedExterna(txt, url)) {
+      console.log(`  (aviso) red externa: ${txt.slice(0, 80)} ← ${url.slice(0, 120)}`);
+      return;
+    }
     errores.push(`${txt.slice(0, 300)}${/Failed to load resource/.test(txt) ? ` ← ${url.slice(0, 160)}` : ''}`);
   });
   await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});

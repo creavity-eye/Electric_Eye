@@ -3,7 +3,8 @@
 Uso: python3 execution/naturalidad_foto.py base.png etalonado.png [base2 etal2 ...]  -> JSON por par:
  de: ΔE76 medio por píxel (640×360, desenfoque 2 px), luces: luminancia p99,5 del etalonado, amarillo: (R+G)/2−B medio
  del 1 % más claro (0–1), agua_hf: energía de alta frecuencia (|laplaciano|) en agua etalonado/base, bloques: razón
- bordes de rejilla 8×8 / interior en agua del etalonado dividida por la de la base (≈1 = no revela bloques)."""
+ bordes de rejilla 8×8 / interior en agua del etalonado dividida por la de la base (≈1 = no revela bloques),
+ rb_tierra: R/B medio del etalonado fuera del agua de la base."""
 import json, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -39,7 +40,11 @@ def par(pb, pe):
     ma = agua[1:-1, 1:-1]
     hf = float((lap(le)[ma].mean() + 1.5 / 255) / (lap(lb)[ma].mean() + 1.5 / 255))  # suelo de 1,5/255: el redondeo a 8 bits no cuenta if ma.sum() > 1000 else 1.0
     bl = bloques(le, agua) / bloques(lb, agua) if agua.sum() > 1000 else 1.0
-    return dict(de=de, luces=float(np.percentile(le, 99.5)), amarillo=amarillo, agua_hf=hf, bloques=float(bl), agua=float(agua.mean()))
+    # R/B medio de la TIERRA (sin el agua de la base): el perfil de luz es «sobre tierra vista desde el aire» y el agua
+    # se protege del viraje (sigue azul); con un 34 % de mar azul petróleo el R/B del cuadro entero bajaba de 0,95.
+    t = ~agua
+    rb_tierra = float((E[..., 0][t].mean() + 1e-3) / (E[..., 2][t].mean() + 1e-3)) if t.sum() > 1000 else None
+    return dict(de=de, luces=float(np.percentile(le, 99.5)), amarillo=amarillo, agua_hf=hf, bloques=float(bl), agua=float(agua.mean()), rb_tierra=rb_tierra)
 
 a = sys.argv[1:]
 print(json.dumps({a[i + 1]: par(a[i], a[i + 1]) for i in range(0, len(a), 2)}))

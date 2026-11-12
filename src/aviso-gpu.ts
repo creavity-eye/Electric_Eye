@@ -31,7 +31,9 @@ export const avisarGpu = (nombre: string) => {
   caja.id = 'aviso-gpu';
   caja.setAttribute('role', 'alert');
   caja.setAttribute('data-no-traducir', '');
-  caja.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9999;max-width:760px;' +
+  // z-index 60: por DEBAJO del menú «⋯ Más» (70) y de los diálogos; a 9999 tapaba Demo, Abrir y Nuevo a 1280 px y la
+  // pulsación caía en el aviso (prueba-menu-mas, 12-11). El menú abierto queda encima del aviso.
+  caja.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;max-width:760px;' +
     'background:#3a1d12;color:#ffd9c7;border:1px solid #ff6a3d;border-radius:8px;padding:10px 40px 10px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0008';
   const texto = document.createElement('span');
   const cerrar = document.createElement('button');

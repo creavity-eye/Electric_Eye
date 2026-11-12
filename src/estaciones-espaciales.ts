@@ -57,6 +57,8 @@ const ESCALA_ISS = 1 / 108.29; // la dimensión mayor en planta (la armadura con
 const ARCHIVO_ISS = 'modelos/iss.glb';
 let plantillaISS: THREE.Group | null = null;
 let cargaISS: Promise<void> | null = null;
+/** Esperas (ms) entre intentos de descarga del .glb de la ISS. */
+const REINTENTOS_ISS = [500, 2000, 5000];
 
 /** Gira el glTF (y arriba) al marco del mapa (z arriba), centra la planta y apoya la base en z = 0. */
 const colocar = (escena: THREE.Object3D) => {
@@ -82,7 +84,18 @@ export const precargarEstaciones = () => {
     try {
       const l = new GLTFLoader();
       l.setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await l.loadAsync(new URL(ARCHIVO_ISS, document.baseURI).href);
+      // Reintentos (puerta del 12-11: con la máquina cargada la descarga de 13,6 MB falló una vez y la ISS no salió en
+      // ningún fotograma, 0 % de píxeles del modelo): un fallo pasajero no puede dejarla fuera de todo el vídeo.
+      let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>> | null = null;
+      for (let intento = 0; !gltf; intento++) {
+        try {
+          gltf = await l.loadAsync(new URL(ARCHIVO_ISS, document.baseURI).href);
+        } catch (e) {
+          if (intento >= REINTENTOS_ISS.length) throw e;
+          console.warn(`[estaciones] reintento ${intento + 1} de ${ARCHIVO_ISS}`, e);
+          await new Promise((r) => setTimeout(r, REINTENTOS_ISS[intento]));
+        }
+      }
       gltf.scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
@@ -110,6 +123,7 @@ export const precargarEstaciones = () => {
       provisionales.length = 0;
     } catch (e) {
       console.warn('[estaciones] no pude cargar', ARCHIVO_ISS, e);
+      cargaISS = null; // la próxima precarga (otro fotograma, otro render) lo vuelve a intentar
     }
   })();
   return cargaISS;
