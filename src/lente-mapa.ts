@@ -113,7 +113,7 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
   if (glPeli === false) return false;
   if (!glPeli) {
     const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true});
+    const gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
     if (!gl) { glPeli = false; return false; }
     const sh = (t: number, src: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); return x; };
     const pr = gl.createProgram()!;

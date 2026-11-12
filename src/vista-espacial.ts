@@ -334,7 +334,7 @@ const azar = (i: number) => {
 
 const montar = () => {
   lienzoGL = document.createElement('canvas');
-  R = new THREE.WebGLRenderer({canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: true});
+  R = new THREE.WebGLRenderer({powerPreference: 'high-performance', canvas: lienzoGL, antialias: true, preserveDrawingBuffer: true, alpha: true});
   R.setPixelRatio(1);
   R.autoClear = false;
   R.outputColorSpace = THREE.SRGBColorSpace;

@@ -130,6 +130,7 @@ const pasos = [
   // Cazador de errores rápido (docs/qa/README.md): 6 proyectos reales (Starship desde Bogotá, sitios ES/EN en atlas e
   // hiperreal, galería en inglés, plantilla 9:16) con sus detectores (ciudad ausente, textos cortados, idioma, negro…);
   // falla ante cualquier hallazgo de gravedad alta (~2 min). La completa es `npm run cazar`, cada noche.
+  ['Aviso de tarjeta gráfica (GPU integrada o CPU) ES/EN', 'node', ['scripts/prueba-aviso-gpu.mjs']],
   ['Cazador de errores (rápido)', 'node', ['scripts/qa/cazar.mjs', '--rapida', `--puerto=${PUERTO_BASE + 16200}`]],
   // Barrido global (orden del 11-11: el nivel de Necoclí en TODOS los mapas): 4 de los 36 casos de scripts/qa/global.mjs
   // (selva hiperreal, costa atlas, ciudad geopolítica, océano abierto) a zooms 6/10/14/17 con los detectores del cazador

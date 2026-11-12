@@ -1418,7 +1418,7 @@ const poseCamara = (s: Escena, e: ElemDetalle, avance: number, bajada: number, a
 const asegurarRenderer = (w: number, h: number) => {
   if (!renderer) {
     lienzo = document.createElement('canvas');
-    renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true, alpha: false, preserveDrawingBuffer: true});
+    renderer = new THREE.WebGLRenderer({powerPreference: 'high-performance', canvas: lienzo, antialias: true, alpha: false, preserveDrawingBuffer: true});
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
