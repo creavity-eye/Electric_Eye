@@ -1,15 +1,15 @@
 {
  "nueva-york-dia": {
-  "titulo": "File:Aerial View of New York City - Empire State.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_New_York_City_-_Empire_State.jpg",
-  "licencia": "CC BY-SA 4.0",
-  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ashley98lee&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ashley98lee (page does not exist)\">Ashley98lee</a>"
+  "titulo": "File:Empire State Building (aerial view).jpg",
+  "url": "https://commons.wikimedia.org/wiki/Empire_State_Building_%28aerial_view%29.jpg",
+  "licencia": "licencia libre de Commons (ver página)",
+  "autor": ""
  },
  "nueva-york-noche": {
   "titulo": "File:New York City at night HDR.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:New_York_City_at_night_HDR.jpg",
   "licencia": "CC BY-SA 2.0",
-  "autor": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/paulobar/\">Paulo Barcellos Jr.</a>"
+  "autor": "Paulo Barcellos Jr."
  },
  "bogota-noche": {
   "titulo": "File:Bogota city skyline at night seen from the Monseratte sanctuary.png",
@@ -40,5 +40,11 @@
   "url": "https://commons.wikimedia.org/wiki/File:Night_view_of_Dubai_from_the_Burj_Khalifa,_April_2012_(31004629).jpg",
   "licencia": "CC BY 3.0",
   "autor": "<div class=\"fn value\">\n<a rel=\"nofollow\" class=\"external text\" href=\"https://500px.com/blessedOPTIMIST\">Khari Ascutia</a></div>"
+ },
+ "kiev-dia": {
+  "titulo": "File:Aerial view kyiv.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_kyiv.jpg",
+  "licencia": "CC BY-SA 3.0",
+  "autor": "(ver página de Commons; hallado con Openverse)"
  }
 }

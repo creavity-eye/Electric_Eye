@@ -226,8 +226,10 @@ void fachada(int cl, vec3 V, vec3 N) {
   float sem = vInfo.y;
   float du = max(fwidth(u), 1e-4), dz = max(fwidth(z), 1e-4);
   // Nivel de detalle: 1 cerca; 0 cuando el vano o la planta miden menos de ~3 px (se usa el tono medio).
-  float lod = 1.0 - smoothstep(0.16, 0.42, max(du / vano, dz / fh));
-  float lodF = 1.0 - smoothstep(0.05, 0.16, max(du / vano, dz / fh)); // detalle fino (marcos, barrotes)
+  // Calidad al máximo (12-11): el vano se dibuja con su forma hasta celdas de ~2 px (antes ~3–6 px) y el detalle fino
+  // hasta ~5 px; el antialias de tramo() y el promedio de abajo evitan el centelleo.
+  float lod = 1.0 - smoothstep(0.25, 0.55, max(du / vano, dz / fh));
+  float lodF = 1.0 - smoothstep(0.08, 0.22, max(du / vano, dz / fh)); // detalle fino (marcos, barrotes)
   // Plantas sin vanos: cuando los vanos ya no se resuelven pero las plantas sí (torres vistas de lejos), se conservan las
   // bandas de ventana/antepecho por planta, como se ven en las fotos aéreas, en vez de un tono liso.
   float lodZ = 1.0 - smoothstep(0.2, 0.5, dz / fh);
@@ -343,7 +345,12 @@ void fachada(int cl, vec3 V, vec3 N) {
     // Vidrio: interior (cortinas, penumbra) + reflejo del cielo por Fresnel.
     float cort = step(0.55, fract(rv * 5.7));
     vec3 vidrio = mix(vidrioBase, vec3(0.55, 0.5, 0.42), cort * 0.35 * (1.0 - oficina));
-    float ventLejos = mix(ww * wh * (cl == 4 ? 1.0 : 0.95), (cl == 4 ? mix(0.72, 1.0, wy) * 0.85 : ww * wy), lodZ);
+    // Cada eje se resuelve por su cuenta: de lejos, mirando oblicuo, las columnas de ventanas (machones) o las bandas de
+    // planta siguen leyéndose aunque el otro eje ya no (torres lejanas de la foto aérea del Empire State: rayas
+    // verticales claras y oscuras, no un tono liso).
+    float lodU = 1.0 - smoothstep(0.2, 0.5, du / vano);
+    float ventLejos = cl == 4 ? mix(ww * wh, mix(0.72, 1.0, wy) * 0.85, lodZ)
+      : mix(ww, wx, lodU) * mix(wh, wy, lodZ) * mix(0.95, 1.0, max(lodU, lodZ));
     float ventM = mix(ventLejos, vent, lod);
     float marcoM = mix(0.08, marco, lod) * lodF + marco * (1.0 - lodF) * 0.4 * lod;
     float persM = mix(cl == 2 ? ww * wh * 0.75 : 0.0, pers, lod);
@@ -353,7 +360,13 @@ void fachada(int cl, vec3 V, vec3 N) {
     alb = mix(alb, colPers, persM);
     rug = mix(rug, 0.08, ventM * (1.0 - cerrada));
     // Reflejo: más en el muro cortina; el reflejo del vidrio no depende de la sombra (es el cielo).
-    float kRef = cl == 4 ? 1.0 : 0.6;
+    // Cada vidrio refleja distinto (inclinación de la hoja, persiana bajada, vidrio abierto): en la foto aérea, aun de
+    // lejos, la fachada es un salpicado de vanos claros y oscuros; con un reflejo igual en todos, una caja lisa.
+    float kRef = (cl == 4 ? 0.8 + 0.4 * fract(rv * 9.13) : 0.6 * (0.45 + 1.1 * fract(rv * 9.13)));
+    if (cl != 4) {
+      float bajada = step(0.8, fract(rv * 4.37)) * (1.0 - cerrada);
+      alb = mix(alb, vec3(0.78, 0.74, 0.66), ventM * bajada * 0.85);
+    }
     vec3 refl = cieloRef(R);
     if (cl == 4) refl *= mix(vec3(1.0), muro * 1.25, 0.45); // el vidrio tintado tiñe lo que refleja
     // Muro cortina: más cielo cuanto más alto (refleja menos ciudad y más cielo) y Fresnel.
@@ -372,26 +385,41 @@ void fachada(int cl, vec3 V, vec3 N) {
     // Noche: ventanas encendidas al azar (semilla fija).
     // Fotos nocturnas de Manhattan, Bogotá o Dubái (a partir de las 21 h): ~15–25 % de ventanas encendidas, agrupadas por
     // oficinas o pisos (tramos de 4 vanos × 2 plantas), cálidas en viviendas y mezcla cálida/fría en oficinas.
-    float pEnc = oficina > 0.5 ? 0.18 : 0.24;
-    // Nivel de detalle propio de la luz: ventana a ventana solo con celdas de ≥ 6–12 px; grupos con plantas de ≥ 5 px;
-    // más lejos, brillo medio (sin damero ni moiré).
-    float escN = max(du / vano, dz / fh);
-    float lodN = 1.0 - smoothstep(0.08, 0.18, escN);
-    float lodG = 1.0 - smoothstep(0.22, 0.5, dz / fh); // grupos de 2 plantas: con plantas de ≥ 2–4 px ya se resuelven
-    float enc = step(fract(rv * 17.3), pEnc);
-    float rG = hs(vec2(floor(bi / 4.0) * 1.91 + sem, floor(ft / 2.0) * 2.53 + sem * 0.37));
-    float grupo = step(1.0 - pEnc, rG);
-    // Dentro de un grupo encendido, no todas: 75 %.
-    float encM = mix(mix(pEnc * 0.6, grupo * 0.75 + pEnc * 0.1, lodG), enc * mix(1.0, grupo * 0.85 + 0.15, 0.7) * 1.8, lodN);
-    float fria = oficina * step(0.45, fract(rG * 7.7));
-    vec3 tonoG = mix(vec3(1.0, 0.72, 0.42), vec3(0.82, 0.88, 1.0), fria);
-    vec3 luz = mix(mix(mix(vec3(1.0, 0.76, 0.5), vec3(0.9, 0.87, 0.82), oficina * 0.4), tonoG, lodG), luzVentana(rv, oficina), lodN);
+    // Lámina 12-11 (NY noche contra la foto de Commons): con el encendido por grupos de 4 vanos × 2 plantas y el
+    // «ventana a ventana» solo con celdas de ≥ 6 px, a 960×540 la ciudad salía en bloques rectangulares. En la foto se
+    // ven puntos sueltos y numerosos: aquí cada ventana decide sola hasta celdas de ~2 px; por debajo, tramos de planta
+    // (rayas horizontales, como las oficinas lejanas de la foto) y solo con plantas de menos de ~1,3 px, el brillo medio.
+    // Oficinas: plantas enteras encendidas (limpieza, turnos) entre muchas apagadas con alguna suelta; viviendas: pisos
+    // de 3 vanos con casi todo encendido entre muchas ventanas sueltas.
+    float escU = du / vano, escZ = dz / fh;
+    // Ventana a ventana hasta celdas de ~1 px (cada celda es un punto encendido o apagado, como el grano de las fotos);
+    // tramos de planta con plantas de ≥ ~0,7 px; por debajo, brillo medio atenuado. Con la media en cuanto la celda
+    // bajaba de 2 px, las torres lejanas de Dubái o Bogotá salían de noche como columnas grises encendidas (la luz
+    // media repartida por todo el muro, 0,15 lineal ≈ gris 110 en pantalla).
+    float lodN = 1.0 - smoothstep(0.85, 1.5, max(escU, escZ));
+    float lodP = 1.0 - smoothstep(1.0, 1.8, escZ);
+    float rP = hs(vec2(floor(bi / 10.0) * 0.77 + sem * 1.3, ft * 1.17 + sem));
+    float rA = hs(vec2(floor(bi / 3.0) * 1.91 + sem, ft * 2.53 + sem * 0.37));
+    float tramoOn = oficina > 0.5 ? step(rP, 0.3) : step(rA, 0.34);
+    float pDentro = oficina > 0.5 ? 0.86 : 0.62, pFuera = oficina > 0.5 ? 0.07 : 0.12;
+    float media = oficina > 0.5 ? 0.3 * pDentro + 0.7 * pFuera : 0.34 * pDentro + 0.66 * pFuera;
+    float encI = step(fract(rv * 17.3), mix(pFuera, pDentro, tramoOn));
+    float encT = mix(pFuera, pDentro, oficina > 0.5 ? step(rP, 0.3) : step(hs(vec2(floor(bi / 6.0) + sem, ft * 1.7)), 0.34));
+    float encM = mix(mix(media * 0.45, encT, lodP), encI, lodN);
+    float fria = oficina * step(0.5, fract(rP * 7.7));
+    vec3 tonoT = mix(vec3(1.0, 0.74, 0.44), vec3(0.86, 0.9, 1.0), fria);
+    vec3 luz = mix(mix(mix(vec3(1.0, 0.78, 0.52), vec3(0.95, 0.88, 0.78), oficina * 0.4), tonoT, lodP), luzVentana(rv, oficina), lodN);
     // Proporción real del vano: de lejos solo emite la superficie de ventana (no el muro), también en el muro cortina.
-    float areaLuz = mix(cl == 4 ? 0.5 : ww * wh, cl == 4 ? 0.5 * wy : ventM, lodN);
-    emi += luz * areaLuz * (1.0 - cerrada * 0.85) * encM * uNoche * 1.9;
+    float areaLuz = mix(cl == 4 ? 0.5 : ww * wh, cl == 4 ? 0.5 * wy : ventM, lod);
+    // Por debajo del píxel la ventana encendida se reparte en su celda: se compensa para que el punto siga leyéndose
+    // como en la foto (un vano encendido satura el sensor aunque mida medio píxel).
+    float realce = mix(1.0, 1.0 / max(areaLuz, 0.2), (1.0 - lod) * lodN * 0.55);
+    emi += luz * areaLuz * realce * (1.0 - cerrada * 0.85) * encM * uNoche * 2.3;
   }
   // Luz de las farolas lavando el pie de las fachadas.
-  emi += vec3(1.0, 0.68, 0.36) * uNoche * 0.11 * (1.0 - smoothstep(0.0, 7.0, z)) * gAlb;
+  // En la foto de noche de Manhattan las farolas y los escaparates doran las primeras plantas (hasta ~5 plantas); más
+  // arriba la fachada solo recibe el resplandor anaranjado del cielo de ciudad (casi negro).
+  emi += vec3(1.0, 0.66, 0.34) * uNoche * (0.42 * exp(-z / 6.0) + 0.05 * (1.0 - smoothstep(6.0, 22.0, z))) * gAlb;
   gAlb = alb; gRug = rug; gEmi += emi; gNp += np;
 }
 
@@ -567,7 +595,9 @@ const crearMaterial = () => {
         {
           float dist = length(vViewPosition);
           float kn = smoothstep(uNieblaD.x, uNieblaD.y, dist);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * 0.85);
+          // Bruma de distancia: de día, a lo sumo un 55 % (la foto aérea del Empire State conserva el dibujo de las torres
+          // del fondo bajo la calima); de noche, la oscuridad tapa más.
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uNiebla, kn * mix(0.55, 0.85, uNoche));
         }`);
   };
   mat.customProgramCacheKey = () => 'ee-edificios-v10';
@@ -1105,14 +1135,18 @@ class CapaEdificios implements CustomLayerInterface {
     const noche = config.noche;
     uniformes.uNoche.value = noche ? 1 : 0;
     uniformes.uDorada.value = sol.dorada;
-    uniformes.uCenit.value.copy(noche ? new THREE.Color('#141B2C') : sol.cenit);
-    uniformes.uHorizonte.value.copy(noche ? new THREE.Color('#2A3045') : sol.horizonte);
+    // Cielo de noche que reflejan los vidrios: el de ciudad, con el resplandor pardo-anaranjado del alumbrado en el
+    // horizonte (fotos de Manhattan, Dubái y Kiev), no un azul de luna.
+    uniformes.uCenit.value.copy(noche ? new THREE.Color('#121218') : sol.cenit);
+    uniformes.uHorizonte.value.copy(noche ? new THREE.Color('#3A2C24') : sol.horizonte);
     uniformes.uSueloRef.value.copy(noche ? new THREE.Color('#0B0C10') : new THREE.Color('#5F584C'));
-    this.hemi.color.copy(noche ? new THREE.Color('#2E3B5C') : sol.cielo);
-    this.hemi.groundColor.copy(noche ? new THREE.Color('#15120F') : sol.suelo);
-    this.hemi.intensity = noche ? 0.5 : sol.hemi;
-    this.sol.color.copy(noche ? new THREE.Color('#9FB2D9') : sol.color);
-    this.sol.intensity = noche ? 0.18 : sol.intensidad;
+    // Noche de ciudad (fotos de Manhattan, Bogotá, Dubái): el muro es casi negro con un tinte pardo del resplandor de
+    // sodio/LED que sube de las calles; con el cielo azul luna (#2E3B5C × 0,5) las manzanas salían azul marino.
+    this.hemi.color.copy(noche ? new THREE.Color('#2A2A31') : sol.cielo);
+    this.hemi.groundColor.copy(noche ? new THREE.Color('#4A3220') : sol.suelo);
+    this.hemi.intensity = noche ? 0.42 : sol.hemi;
+    this.sol.color.copy(noche ? new THREE.Color('#8FA0C0') : sol.color);
+    this.sol.intensity = noche ? 0.1 : sol.intensidad;
     this.sol.castShadow = !noche;
     // Bruma: la del cielo del estilo (fog-color), para que los edificios lejanos se fundan como el suelo de MapLibre.
     const niebla = (this.map.getSky() as Record<string, unknown> | undefined)?.['fog-color'];
@@ -1137,7 +1171,7 @@ class CapaEdificios implements CustomLayerInterface {
     this.veloSol.scale.copy(this.planoSombra.scale);
     if (!noche && sol.dorada > 0) uniformes.uNiebla.value.lerp(new THREE.Color('#F2CDA0'), sol.dorada * 0.55);
     // De noche la bruma es la oscuridad: con la del estilo (clara) los edificios lejanos salían encendidos.
-    if (noche) uniformes.uNiebla.value.set('#0D121D');
+    if (noche) uniformes.uNiebla.value.set('#14110F');
 
     // Pintar con el contexto de MapLibre: viewport del búfer de dibujo, sin borrar.
     const rango = gl.getParameter(gl.DEPTH_RANGE) as Float32Array | null;
@@ -1326,7 +1360,7 @@ class CapaEdificios implements CustomLayerInterface {
     this.planoSombra.updateMatrixWorld();
     const kNiebla = this.map.getPitch() > 40 ? 1 : 0;
     const dMax = Math.max(...suelo.map((p) => p.distanceTo(cam)));
-    uniformes.uNieblaD.value.set(dMax * 0.5, dMax * (kNiebla ? 1.05 : 2));
+    uniformes.uNieblaD.value.set(dMax * 0.62, dMax * (kNiebla ? 1.15 : 2));
   }
 }
 

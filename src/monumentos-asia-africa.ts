@@ -594,9 +594,10 @@ export const std = (color: string, rug = 0.8, metal = 0, tile?: P2) => mat(`s${c
   () => new THREE.MeshStandardMaterial({color, roughness: rug, metalness: metal, vertexColors: true}), tile);
 
 /** Vidrio de fachada: tesela de muro cortina, barniz y reflejos (con mapa de entorno, si la escena lo tiene). */
-export const vidrio = (f: Muro, tinte = '#FFFFFF', rug = 0.18, metal = 0.45) => mat(`v${f.clave}|${tinte}`, () => new THREE.MeshPhysicalMaterial({
+// userData.ventanas: fachada con vanos (src/hitos3d.ts le enciende las ventanas de noche).
+export const vidrio = (f: Muro, tinte = '#FFFFFF', rug = 0.18, metal = 0.45) => mat(`v${f.clave}|${tinte}`, () => Object.assign(new THREE.MeshPhysicalMaterial({
   color: tinte, map: texMuro(f), roughness: rug, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 1.3,
-  vertexColors: true}), [f.cols * f.modU, f.filas * f.modV]);
+  vertexColors: true}), {userData: {ventanas: true}}), [f.cols * f.modU, f.filas * f.modV]);
 
 export const acero = (color = '#C9CED3', rug = 0.32) => mat(`ac${color}|${rug}`, () => new THREE.MeshStandardMaterial({color, roughness: rug,
   metalness: 0.85, vertexColors: true}));

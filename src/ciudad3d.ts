@@ -588,7 +588,14 @@ export const capasCiudad3d = (o: OpcionesCiudad = {}): LayerSpecification[] => {
       filter: ['all', esLinea, clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), noTunel],
       layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': '#FFB25A', 'line-width': anchoVia(1.6), 'line-blur': anchoVia(1.2),
-        'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.55, ['secondary', 'tertiary'], 0.4, 0.22]}});
+        'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.8, ['secondary', 'tertiary'], 0.65, 0.42]}});
+    // Núcleo de la calzada: faros, pilotos y el charco de cada farola (en la foto de noche de Manhattan las avenidas
+    // son cintas amarillo-anaranjadas casi saturadas, más claras que cualquier fachada).
+    capas.push({id: id('alumbrado-nucleo'), type: 'line', source: fc, 'source-layer': 'transportation', minzoom: 13,
+      filter: ['all', esLinea, clase('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'), noTunel],
+      layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': '#FFD58C', 'line-width': anchoVia(0.55), 'line-blur': anchoVia(0.35),
+        'line-opacity': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.75, ['secondary', 'tertiary'], 0.55, 0.3]}});
   }
   // Vías de tren y metro en superficie: balasto y carril con traviesas.
   const tren: E = ['all', esLinea, clase('rail', 'transit'), noTunel];
