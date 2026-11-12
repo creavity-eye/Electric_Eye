@@ -103,6 +103,10 @@ void main() {
       moj *= smoothstep(1.5, 4.0, ancho / pxm);
       vec3 mojada = vec3(0.74, 0.75, 0.79);
       f = mix(vec3(1.0), agua, mar) * mix(vec3(1.0), mojada, moj);
+      // Rizo del agua a escala de dársena y de calle (2–6 m): la foto de 10 m sobreescalada a z16–17 era un borrón liso
+      // dentro del puerto (barrido global 12-11, Vieux Port). Solo donde el rizo mide ≥ ~2 px en pantalla (si no, grano).
+      float rizo = fbm(v_q + vec2(u_t * 0.7, u_t * 0.25), 2.6) - 0.5 + 0.6 * (fbm(v_q * 1.9 - vec2(u_t * 0.4, 0.0), 2.6) - 0.5);
+      f *= 1.0 + 0.16 * rizo * mar * smoothstep(1.0, 2.5, 2.6 / pxm);
     }
     float a = min(1.0, min(f.r, min(f.g, f.b)));
     vec3 src = f - a;

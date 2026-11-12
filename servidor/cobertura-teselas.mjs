@@ -266,6 +266,51 @@ const tejado = (lista, tx, ty) => {
 const lonDeX = (xf) => xf * 360 - 180;
 export {MATERIALES_TEJADO, tejadosRegion};
 
+/**
+ * Tierras de cultivo a escala de calle (z ≥ 15), procedimental y con la geometría de un campo real (referente: ortofotos
+ * de la estepa de Járkov y de la Pampa, 0,5–1 m/px): parcelas rectangulares de 150–450 × 400–1200 m con una orientación
+ * por comarca (catastro de ~3 km), lindes oscuras de 2–4 m, surcos paralelos que se promedian bajo el píxel, «tramlines»
+ * (rodadas de tractor, dos huellas a 1,8 m cada 24 m) y bandas suaves de pasada de 12 m. Brillo propio por parcela
+ * (cultivo, rastrojo, barbecho). Antes: la textura de tierra repetida daba una red de celdas «de hoja» (barrido 12-11).
+ * Devuelve [-1, 1]. `mPx`: metros por píxel (lo más fino que no se resuelve se apaga en vez de hacer grano).
+ */
+export const surcos = (X, Y, mPx = 1) => {
+  const COM = 3200;
+  const ci = Math.floor(X / COM + 0.3 * ruido(Y / 2000, 3)), cj = Math.floor(Y / COM + 0.3 * ruido(X / 2000, 9));
+  const th = (hash(ci * 5 + 1, cj * 3 + 7) - 0.5) * 1.2 + (hash(ci, cj) < 0.5 ? 0 : Math.PI / 2);
+  const c = Math.cos(th), sn = Math.sin(th);
+  const a = X * c + Y * sn, b = -X * sn + Y * c; // a: a lo largo de los surcos; b: a lo ancho
+  const ancho = 150 + 300 * hash(ci + 3, cj + 11);
+  const fila = Math.floor(b / ancho);
+  const largo = 400 + 800 * hash(fila, ci * 7 + cj);
+  const desfase = hash(fila + 5, cj) * largo;
+  const col = Math.floor((a + desfase) / largo);
+  const id1 = hash(fila * 13 + 1, col * 7 + 3), id2 = hash(col * 11 + 5, fila * 3 + 9);
+  // Lindes: distancia al borde de la parcela (m).
+  const db = Math.min(b - fila * ancho, (fila + 1) * ancho - b);
+  const da = Math.min((a + desfase) - col * largo, (col + 1) * largo - (a + desfase));
+  const borde = Math.min(da, db);
+  const ver = (lam) => Math.max(0, Math.min(1, (lam / (2.2 * mPx)) - 0.4)); // 0 si el detalle mide < ~1 px
+  let v = (id1 - 0.5) * 0.7; // tono propio de la parcela
+  const tipo = id2; // < 0,35 surcos marcados (tierra labrada) · < 0,75 cultivo en hileras · resto rastrojo/pasto
+  const sw = b - fila * ancho;
+  v += (tipo < 0.35 ? 0.45 : tipo < 0.75 ? 0.22 : 0.06) * Math.cos((2 * Math.PI * sw) / 0.75) * ver(0.75);
+  // Bandas de pasada de 12 m (sembradora/segadora): ±, suaves.
+  v += (tipo < 0.75 ? 0.08 : 0.14) * Math.sin((2 * Math.PI * sw) / 12 + id1 * 6) * ver(12);
+  // Rodadas cada 24 m: dos huellas de 0,5 m separadas 1,8 m.
+  if (tipo >= 0.35 && tipo < 0.9) {
+    const q = ((sw + id2 * 24) % 24 + 24) % 24;
+    const h = Math.min(Math.abs(q - 11.1), Math.abs(q - 12.9));
+    v -= 0.45 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * ver(1.8);
+  }
+  // Variación de suelo dentro de la parcela (humedad, manchas de 30–80 m).
+  v += 0.22 * ruido(X / 45 + 17, Y / 45 - 4);
+  // Linde: franja de hierba/zanja de 2–4 m más oscura.
+  const lw = 2 + 2 * hash(fila, col);
+  if (borde < lw + mPx) v = v * 0.4 - 0.55 * Math.max(0, 1 - Math.max(0, borde - lw) / Math.max(mPx, 0.5));
+  return Math.max(-1, Math.min(1, v));
+};
+
 export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
   const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
@@ -277,6 +322,11 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
   const mezcla = lista ? Math.min(0.55, 0.3 + 0.06 * (z - 12)) : 0;
   const celda = lista ? Math.max(1, 12 / mPx) : 1; // píxeles por tejado
   const muestras = lista ? Math.max(1, Math.min(4, Math.round(mPx / 12))) : 1;
+  const mPxG = (40075016.686 * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n);
+  // Coordenadas con escala FIJA por zona (la del antepasado z6), como pintarFoto: con la escala de cada fila la fase
+  // saltaba entre teselas y salían rayas (prueba-grano-isotropo).
+  const n6g = 2 ** Math.min(6, z), y6g = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mTG = (40075016.686 * Math.cos((latDeY((y6g + 0.5) / n6g) * Math.PI) / 180)) / (256 * n);
   for (let j = 0; j < 256; j++) {
     for (let i = 0; i < 256; i++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -298,7 +348,10 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
         // A escala de calle (z ≥ 15) la trama pesa más: si no, una isla de bosque a z17 era una lámina lisa (barrido 11-11, Komodo).
         // La ciudad (clase 5) con su grano de tejados ×3: a z9–11, antes de las calles de OSM, Manhattan era una mancha
         // salmón lisa (ronda 3, Nueva York geopolítico z10).
-        const f = 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
+        // Cultivo a escala de calle: la parcela real (surcos) en vez del rayado diagonal fijo en píxeles de pantalla.
+        const f = c === 4 && z >= 15
+          ? 1 + 0.16 * p * 2.4 * surcos((gx + 0.5) * mTG, (gy + 0.5) * mTG, mPxG)
+          : 1 + 0.14 * p * (z >= 15 ? 3.6 : z >= 13 ? 1.6 : 1) * (c === 5 && z < 13 ? 3 : 1) * patron(c, gx, gy);
         r += col[0] * f; g += col[1] * f; b += col[2] * f; a++;
       }
       const o = (j * 256 + i) * 4;
@@ -465,6 +518,11 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol} = {}) => {
           if (amp > 0) { d += w * amp * dosel(X, Y, sol); tonoCopa += w * amp * ULTIMO_DOSEL.tono; }
           else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
+        }
+        if (c === 4 && mPx < 4) { // cultivo a escala de calle: parcelas, surcos y rodadas (surcos)
+          const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
+          d += w * amp * 0.75 * surcos(X, Y, mPx);
+          if (amp >= 1) continue;
         }
         const t = T[nom];
         const texel = t.metros / 512;
