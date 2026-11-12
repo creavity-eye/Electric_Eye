@@ -10,9 +10,9 @@
 //     la etiqueta hacia t = 48 s en 16:9 y 9:16 EN): se simula el fotograma con las zonas seguras reales (src/reel.ts),
 //     HUD primero, título después y la etiqueta al final (sitioEtiquetaMarcador), y se exige que la regla antigua
 //     («encima, o debajo si pisa los datos») SÍ pisaba el título en algún punto: la prueba cubre el caso del vídeo.
-//  8) la nave mantiene su tamaño (16:9): ±25 % de la mediana del tramo y ≤ 6 % de cambio entre muestras; ≥ 8 % del
-//     ancho. En 9:16 se informa (AVISO) sin fallar: pendiente.
-//  6) la Tierra ocupa ≥ 45 % del alto en 16:9 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
+//  8) la nave mantiene su tamaño: ±25 % de la mediana del tramo y ≤ 6 % de cambio entre muestras; ≥ 8 % del ancho en
+//     16:9 y ≥ 14 % en 9:16 (antes 39 % → 5 % → 17 %). La nave y el marcador del objetivo, fuera de los rótulos.
+//  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
 import {camaraOrbita, camaraThree} from '../src/camara-orbita.ts';
@@ -29,11 +29,11 @@ const ISS = {largo: 53, alto: 30, ancho: 109};
 let antiguaPisaTotal = 0;
 const esquinas = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
 
-// Zonas de texto del fotograma 16:9 (las mismas que en 5): bloque de datos del HUD y título de paso.
-const textos16 = (() => {
-  const W = 1920, H = 1080, s = 1, k = W / 1080;
+// Zonas de texto del fotograma (las mismas que en 5): bloque de datos del HUD y título de paso, 16:9 y 9:16.
+const zonasTexto = (W, H) => {
+  const vertical = H > W, s = Math.min(W, H) / 1080, k = W / 1080;
   zonasFotograma.length = 0;
-  const mx = 72 * s, top = 64 * s;
+  const mx = (vertical ? 56 : 72) * s, top = vertical ? H * (330 / 1920) : 64 * s;
   const hud = [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
   reservarZona('hud-espacio', hud, 2);
   const reel = esReel(W, H);
@@ -41,8 +41,18 @@ const textos16 = (() => {
   const ancho = Math.max(4 * tamC, 5 * tamS), alto = tamC * 1.02 + tamS * 1.4;
   const titulo = colocarEnZonaSegura('titulo-paso', [W / 2 - ancho / 2, y0, W / 2 + ancho / 2, y0 + alto], W, H);
   zonasFotograma.length = 0;
+  // 9:16: en el fotograma real (render de 12-11, t = 45,5 s) la marca de concepto va bajo el bloque de datos y empuja el
+  // título de paso hasta y ≈ 614–778 px (x 394–686): se une a la caja simulada, con 20 px de aire.
+  if (vertical && titulo) return {hud, titulo: [Math.min(titulo[0], 394) - 20, Math.min(titulo[1], 614) - 20, Math.max(titulo[2], 686) + 20, Math.max(titulo[3], 778) + 20]};
   return {hud, titulo};
-})();
+};
+const textos = {'16:9': zonasTexto(1920, 1080), '9:16': zonasTexto(1080, 1920)};
+// 9:16: el marcador del objetivo (r = 22 px) no pisa el bloque de datos ni el título de paso (zonas reales, no una franja).
+const marcadorBajoTexto = (o) => {
+  const x = ((o.x + 1) / 2) * 1080, y = ((1 - o.y) / 2) * 1920, m = [x - 22, y - 22, x + 22, y + 22];
+  return solapan(m, textos['9:16'].hud) || (textos['9:16'].titulo && solapan(m, textos['9:16'].titulo));
+};
+console.log('zonas de texto', JSON.stringify(textos));
 for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
   let previa = null;
   const anchos = [];
@@ -67,14 +77,15 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     peor.tam = Math.min(peor.tam, largoPx);
     if (!dentro(centro) || frac < 0.7) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave fuera de cuadro (centro ${centro.x.toFixed(2)}, ${centro.y.toFixed(2)}; ${(frac * 100).toFixed(0)} % de su caja dentro)`);
     anchos.push([u, fase, largoPx]);
-    const minNave = aspecto > 1 ? 0.08 : 0.04;
+    const minNave = aspecto > 1 ? 0.08 : 0.14;
     if (largoPx < minNave) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave mide ${(largoPx * 100).toFixed(1)} % del ancho (< ${minNave * 100} %)`);
-    // 7) 16:9: la caja proyectada de la nave no se cruza con el título de paso ni con el bloque de datos (12-11, lámina
-    //    t45,5: con el gran angular la nave quedaba pequeña y justo bajo «PASO 5 · ENCUENTRO»).
-    if (aspecto > 1) {
-      const px = nave.map((q) => [((q.x + 1) / 2) * 1920, ((1 - q.y) / 2) * 1080]);
+    // 7) La caja proyectada de la nave no se cruza con el título de paso ni con el bloque de datos (12-11, lámina t45,5:
+    //    con el gran angular la nave quedaba pequeña y justo bajo «PASO 5 · ENCUENTRO»). 16:9 y 9:16.
+    {
+      const W = aspecto > 1 ? 1920 : 1080, H = aspecto > 1 ? 1080 : 1920;
+      const px = nave.map((q) => [((q.x + 1) / 2) * W, ((1 - q.y) / 2) * H]);
       const caja = [Math.min(...px.map((v) => v[0])), Math.min(...px.map((v) => v[1])), Math.max(...px.map((v) => v[0])), Math.max(...px.map((v) => v[1]))];
-      for (const [zona, que] of [[textos16.titulo, 'el título de paso'], [textos16.hud, 'el bloque de datos']]) {
+      for (const [zona, que] of [[textos[nombre].titulo, 'el título de paso'], [textos[nombre].hud, 'el bloque de datos']]) {
         if (zona && solapan(caja, zona)) { peor.pisaTexto = (peor.pisaTexto ?? 0) + 1; mal(`${nombre} u=${u.toFixed(3)} (${fase}): la nave queda bajo ${que}`); }
       }
     }
@@ -82,13 +93,19 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     if (fase !== 'insercion') {
       const o = ndc(new THREE.Vector3(-ISS.largo / 3, 0, 0));
       if (!dentro(o, 0.95)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo fuera de cuadro (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`);
+      // Cerca (< 3 km), el cuerpo del objetivo entero a la vista (≥ 75 % de su caja): en 9:16 la ISS salía cortada por el borde.
+      if (d < 3000 && fase !== 'acoplado') {
+        const caja = esquinas(-ISS.largo, 0, -ISS.alto / 2, ISS.alto / 2, -ISS.ancho / 2, ISS.ancho / 2).map(ndc);
+        const fr = caja.filter((q) => dentro(q)).length / caja.length;
+        if (fr < 0.75) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
+      }
       // Y por debajo del bloque de rótulos de la fase (arriba a la izquierda: 16:9 hasta el 30 % del alto y el 55 % del
       // ancho; 9:16 hasta el 45 %): en el reel la ISS quedaba detrás de «Llegada por debajo (R-bar)…» (12-11, t = 53 s) y,
       // en 9:16, la ISS y su marcador detrás de «STEP 6» a un 36 % del alto (t ≈ 48 s; el título llega al ~42 %).
       if (fase !== 'acoplado') {
         const yArriba = (1 - o.y) / 2;
         const xIzq = (o.x + 1) / 2;
-        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : yArriba < 0.45) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
+        if (aspecto > 1 ? yArriba < 0.3 && xIzq < 0.55 : marcadorBajoTexto(o)) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo bajo los rótulos (x ${(xIzq * 100).toFixed(0)} %, y ${(yArriba * 100).toFixed(0)} %)`);
       }
     }
     // 5) Etiqueta del objetivo frente al título de paso (cuadro real: 1920×1080 o 1080×1920).
@@ -125,7 +142,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     }
     // 6) La Tierra en la parte de abajo (12-11: de 43 a 50,5 s del reel la persecución miraba al negro y la Tierra era una
     //    franja del 8 %; en las retransmisiones de SpaceX y en la cámara HDEV de la ISS llena la parte de abajo). Se mide
-    //    dónde cae el horizonte (19,8° bajo la horizontal desde 400 km) en la columna central: 16:9 ≥ 45 % del alto; 9:16 ≥ 24 % (antes 11 %: la ISS debe quedar bajo los rótulos, que llegan al 45 %).
+    //    dónde cae el horizonte (19,8° bajo la horizontal desde 400 km) en la columna central: 16:9 ≥ 45 % del alto; 9:16 ≥ 40 % (antes 11 %: gran angular de 104° y la ISS a la derecha, fuera de los rótulos).
     {
       const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
       fw.y = 0;
@@ -134,7 +151,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       const hz = cam.position.clone().addScaledVector(fw.multiplyScalar(Math.cos(dip)).add(new THREE.Vector3(0, -Math.sin(dip), 0)), 1e6).project(cam);
       const fracTierra = (hz.y + 1) / 2;
       peor.tierra = Math.min(peor.tierra ?? 1, fracTierra);
-      const minimo = aspecto > 1 ? 0.45 : 0.24;
+      const minimo = aspecto > 1 ? 0.45 : 0.4;
       if (fracTierra < minimo) mal(`${nombre} u=${u.toFixed(3)} (${fase}): la Tierra ocupa ${(fracTierra * 100).toFixed(0)} % del alto (≥ ${minimo * 100} %): cuadro negro`);
     }
     // 3) Continuidad.
@@ -166,9 +183,7 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
   {
     const ws = anchos.map((a) => a[2]).sort((a, b) => a - b);
     const med = ws[Math.floor(ws.length / 2)];
-    // 9:16: pendiente (la pareja tiene que caber en un cuadro estrecho: la nave va del 8 al 22 %); se informa, no falla.
-    const estricto = aspecto > 1;
-    const aviso = (m) => (estricto ? mal(m) : console.log('AVISO:', m));
+    const aviso = mal;
     let fuera = 0, salto = 0;
     for (let i = 0; i < anchos.length; i++) {
       const [u, fase, w] = anchos[i];

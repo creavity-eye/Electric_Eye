@@ -20,13 +20,16 @@ export const LADO = -1;
 /** Campo de visión vertical (°) del plano espacial según el formato. */
 export const vfovOrbita = (aspecto: number) => (aspecto < 1 ? 62 : 42);
 
-/** Plano de persecución: campo vertical (°), vista bajada (°) y altura del punto de mira (m, solo 9:16). */
+/** Plano de persecución: campo vertical (°), vista bajada (°) y altura del punto de mira (m, solo 9:16). 9:16 (12-11): gran
+ * angular de 104° (68° en horizontal), la nave al 15–21 % del ancho sobre la Tierra (≥ 45 % del alto) y la ISS desplazada
+ * a la derecha (lado, m en el punto de mira, menos cuanto más cerca) para que no pise el bloque de datos ni el título de
+ * paso; el plano de la pareja empieza en latDesde. Medido en scripts/prueba-encuadre-orbita.mjs (6, 7 y 8). */
 // 16:9: la cámara va detrás (atras m), encima (alto m) y al lado (costado m) de la nave: alta para que la nave quede en
 // la mitad de abajo, contra la Tierra, y no bajo el título de paso (12-11, lámina t45,5: «PASO 5 · ENCUENTRO» la tapaba).
 export const PER_HORIZONTAL = {vfov: 72, baja: 12, lado: 40, atras: 45, alto: 60, costado: 25};
 /** Plano de inserción (nave sola): detrás, encima y al lado (m) y vista bajada (°). */
-export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12, lejosVertical: 2.4};
-export const PER_VERTICAL = {vfov: 84, baja: -8, mira: 0, atras: 40, alto: 14, costado: 6};
+export const INSERCION = {vfov: 72, atras: 60, alto: 55, costado: 45, baja: -12, lejosVertical: 1.15, vfovVertical: 104, bajaVertical: -12};
+export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, costado: 6, latDesde: 0.52, lado: 70};
 
 /**
  * Cámara en la fracción u del tramo espacial: posición, punto al que mira y cuánto baja la vista (°).
@@ -43,7 +46,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // Inserción: plano de tres cuartos de la nave sola, con el Sol en el cuadro y la Tierra debajo.
   // 9:16: el mismo plano más lejos (la nave salía al 39 % del ancho y en la persecución al 5 %: «el cohete debe mantener su tamaño»).
   const fIns = vertical ? INSERCION.lejosVertical : 1;
-  const ins = {pos: centroNave.clone().add(new THREE.Vector3((INSERCION.atras + Math.sin(u * 4) * 8) * fIns, INSERCION.alto * fIns, LADO * INSERCION.costado * fIns)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: INSERCION.baja};
+  const ins = {pos: centroNave.clone().add(new THREE.Vector3((INSERCION.atras + Math.sin(u * 4) * 8) * fIns, INSERCION.alto * fIns, LADO * INSERCION.costado * fIns)), mira: centroNave.clone().add(new THREE.Vector3(-L * 0.05, 4, 0)), baja: vertical ? INSERCION.bajaVertical : INSERCION.baja};
   // Persecución (referentes: cámaras de popa de las retransmisiones de SpaceX; llegadas de Dragon vistas desde la ISS):
   // detrás de la nave, por encima y a un lado, mirando por delante de su proa hacia el objetivo. La nave queda en el tercio
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro. En 9:16 mira más arriba
@@ -57,7 +60,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // dos. La persecución abre el campo (gran angular, como las cámaras de a bordo) y baja la vista: el horizonte queda
   // por encima del 30 % de abajo y el objetivo sigue bajo los rótulos (scripts/prueba-encuadre-orbita.mjs, 6).
   const per = {pos: centroNave.clone().add(vertical ? new THREE.Vector3(L * 0.5 + PER_VERTICAL.atras, PER_VERTICAL.alto, LADO * PER_VERTICAL.costado) : new THREE.Vector3(L * 0.5 + PER_HORIZONTAL.atras, PER_HORIZONTAL.alto, LADO * PER_HORIZONTAL.costado)),
-    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? PER_VERTICAL.mira : 10, vertical ? 0 : -LADO * PER_HORIZONTAL.lado)), baja: vertical ? PER_VERTICAL.baja : PER_HORIZONTAL.baja};
+    mira: centroNave.clone().add(new THREE.Vector3(-delante - 20, vertical ? PER_VERTICAL.mira : 10, -LADO * (vertical ? PER_VERTICAL.lado * Math.min(1, (delante + 20) / 170) : PER_HORIZONTAL.lado))), baja: vertical ? PER_VERTICAL.baja : PER_HORIZONTAL.baja};
   const vfovPer = vertical ? PER_VERTICAL.vfov : PER_HORIZONTAL.vfov;
   // Lateral: los dos cuerpos enteros, del extremo del objetivo a la proa de la nave, desde arriba y con la Tierra de fondo
   // (fotos de la NASA de las llegadas a la ISS, p. ej. iss073e0422191). La distancia se ajusta midiendo en pantalla la
@@ -90,7 +93,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   }
   const lat = {pos: pivoteLat.clone().addScaledVector(dirLat, dist), mira: pivoteLat.clone().add(new THREE.Vector3(0, alza, 0)), baja: 0};
   const kPer = paso(0.1, 0.165, u);
-  const kLat = paso(0.45, 0.57, u);
+  const kLat = vertical ? paso(PER_VERTICAL.latDesde, PER_VERTICAL.latDesde + 0.12, u) : paso(0.45, 0.57, u);
   const a = kPer < 1 ? ins : per;
   const b = kPer < 1 ? per : lat;
   const k = kPer < 1 ? kPer : kLat;
@@ -101,8 +104,8 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const pb = kPer < 1 ? centroNave : pivoteLat;
   // Primero se aleja de la nave (distancia y giro) y luego desplaza el centro hacia la pareja: la nave nunca se sale.
   const kPiv = k * k;
-  // 16:9: distancia lineal (con la raíz la nave encogía un 32 % a mitad del paso a la pareja); 9:16: primero se aleja.
-  const kDist = vertical ? Math.sqrt(k) : k;
+  // Distancia lineal: con la raíz la nave encogía un 32 % a mitad del paso a la pareja («el cohete debe mantener su tamaño»).
+  const kDist = k;
   const pivote = pa.clone().lerp(pb, kPiv);
   const oa = a.pos.clone().sub(pa);
   const ob = b.pos.clone().sub(pb);
@@ -111,7 +114,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
   const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kDist);
   const mira = pivote.clone().add(a.mira.clone().sub(pa).lerp(b.mira.clone().sub(pb), kPiv));
-  const vfovIns = vertical ? vfov : INSERCION.vfov;
+  const vfovIns = vertical ? INSERCION.vfovVertical : INSERCION.vfov;
   const vfovA = kPer < 1 ? vfovIns : vfovPer;
   const vfovB = kPer < 1 ? vfovPer : vfov;
   return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * k, centroNave};
