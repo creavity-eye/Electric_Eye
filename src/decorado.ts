@@ -8,6 +8,7 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {coberturaEn, indiceCobertura, MAX_DECORADO, sembrarDecorado, ZOOM_DECORADO, type IndiceCobertura,
   type PiezaDecorado} from './videojuego';
+import {situarCamara} from './camara-capa3d';
 
 /** Cobertura real del suelo (núcleos urbanos y bosque, datos libres locales): se carga una vez, al primer decorado. */
 let cobertura: IndiceCobertura | null = null;
@@ -158,8 +159,9 @@ class CapaDecorado implements CustomLayerInterface {
     this.sembrar();
     if (!this.sembradas) return;
     const o = this.origen;
-    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
-      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    // Cámara real (src/camara-capa3d.ts): ojo del sombreador en su sitio, no en el origen local de la capa.
+    situarCamara(this.camara, new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1))), 'decorado');
     this.renderer.resetState();
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.render(this.escena, this.camara);

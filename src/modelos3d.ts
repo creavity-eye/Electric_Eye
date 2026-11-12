@@ -19,6 +19,7 @@ import {animarEstela, crearEstela, crearSombra, POS_SOL, ponerSombra, siluetaSom
 import {animarMovimiento, crearMovimiento, type Movimiento} from './movimiento-unidades';
 import {agruparEjes, prepararRodaje} from './ruedas3d';
 import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
+import {situarCamara} from './camara-capa3d';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -1135,6 +1136,8 @@ class Capa3d implements CustomLayerInterface {
   private map!: MapLibre;
   private renderer!: THREE.WebGLRenderer;
   private camara = new THREE.Camera();
+  /** Proyección × vista de MapLibre con el origen local de la capa (lo que antes iba entero en projectionMatrix). */
+  private total = new THREE.Matrix4();
   private escena = new THREE.Scene();
   private cache = new Map<string, Instancia[]>(); // varias piezas iguales (un convoy) = varias instancias
   datos: Modelo3d[] = [];
@@ -1317,7 +1320,7 @@ class Capa3d implements CustomLayerInterface {
     const p = i.raiz.position;
     const z = i.giro.position.z * largo;
     const v = new THREE.Vector4();
-    const m = this.camara.projectionMatrix;
+    const m = this.total;
     const pantalla = (x: number, y: number) => {
       v.set(x, y, z, 1).applyMatrix4(m);
       return [(v.x / v.w) * ancho * 0.5, (v.y / v.w) * alto * 0.5];
@@ -1343,8 +1346,11 @@ class Capa3d implements CustomLayerInterface {
     // no perder precisión, y la y se invierte en la proyección: el modelo tiene el norte hacia +y y Mercator hacia −y;
     // como la matriz de MapLibre ya invierte otra vez, las caras quedan bien orientadas sin que Three.js las gire.
     const o = MercatorCoordinate.fromLngLat({lng: visibles[0].en[0], lat: visibles[0].en[1]}, 0);
-    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+    // Cámara real (src/camara-capa3d.ts): el ojo del sombreador en su sitio, no en el pie de la primera pieza; si no, el
+    // barniz, el especular y el Fresnel se calculan con una dirección de vista falsa (columna negra con cono blanco).
+    this.total.fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    situarCamara(this.camara, this.total, 'modelos');
     const usados = new Map<string, number>();
     let nMarcas = 0;
     registroEscala.length = 0;

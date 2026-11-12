@@ -95,6 +95,10 @@ const pasos = [
   // ≥ 80 % PBR) y el sombreador compila en una foto real por tipo. Rutas con sombra proyectada, filo y brillo de avance.
   ['Acabado PBR de las piezas militares', 'node', ['scripts/prueba-acabado-piezas.mjs', String(PUERTO_BASE + 31)],
     {solo: /(3d|catalogo|acabado|armas|modelos|three|package-lock)/i}],
+  // Cámara real en las capas Three.js (src/camara-capa3d.ts): ojo del sombreador en su sitio en modelos, árboles,
+  // decorado y multitud (antes, vista en la identidad: brillo blanco de sol en un carro a la sombra).
+  ['Cámara real en las capas 3D (modelos, árboles, decorado, multitud)', 'node', ['scripts/prueba-camara-capas3d.mjs', String(PUERTO_BASE + 16730)],
+    {solo: /(3d|camara|arboles|decorado|multitud|modelos|three|package-lock)/i}],
   ['Rutas con volumen: sombra, filo, brillo de avance y cabeza 3D', 'node', ['scripts/prueba-rutas-acabado.mjs']],
   ['Legibilidad de rótulos: halo en todo texto del mapa y contraste de leyenda', 'node', ['scripts/prueba-legibilidad-rotulos.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
