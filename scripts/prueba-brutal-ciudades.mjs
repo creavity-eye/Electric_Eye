@@ -24,7 +24,7 @@ const ver = (ok, txt) => { console.log(`${ok ? '✓' : '✗'} ${txt}`); if (!ok)
 const LIMITE_DOMINANTE = 0.25;
 // Ciudades cuyo encuadre centra un monumento 3D (Empire State, Torre Colpatria).
 const CON_HITO = ['nueva-york', 'bogota'];
-const PUNTOS_MIN = 10000, LEJANA_MIN = 6;
+const PUNTOS_MIN = 10000, LEJANA_MIN = 6, MAX_ROTULOS = 8;
 const [ANCHO, ALTO] = capt ? [960, 540] : [640, 360];
 
 // Métricas en el navegador sobre la imagen: textura (desviación local 4×4 del brillo, media), fracción oscura
@@ -152,13 +152,30 @@ try {
       const e = c.encuadre3d;
       const p = {version: 1, id: `bc-${id}`, nombre: c.nombre, ancho: ANCHO, alto: ALTO, fps: 30, duracion: 3, estilo: 'atlas', esquema: 2,
         opciones: {relieve: true, globo: false, modelos3d: true, ciudades: true, mares: true, etiquetasPaises: true, idioma: 'es', idiomaElegido: true,
-          ciudad: true, ciudad3d: true, ciudadAspecto: c.aspecto, ciudadNoche: noche},
+          ciudad: true, ciudad3d: true, ciudadAspecto: c.aspecto, ciudadNoche: noche,
+          // Media tarde (16:30 solar): sol de costado y sombras largas por las calles, como en las fotos aéreas de día.
+          ciudadHora: noche ? undefined : 16.5},
         fuente: '© OpenStreetMap contributors', elementos: [],
         camara: [{id: 'a', t: 0, centro: e.centro, zoom: Math.max(e.zoom, 15.6), rumbo: e.rumbo, inclinacion: Math.max(e.inclinacion, 58), curva: 'suave', vuelo: false}]};
       const pag = pagina;
       const t0 = Date.now();
       try {
-        await pag.evaluate(() => { window.eeOjoHitos = null; });
+        await pag.evaluate(() => {
+          window.eeOjoHitos = null;
+          // Rótulos del plano de ciudad pintados en el fotograma: texto que muestra cada uno según su text-field (si el
+          // primer campo es name:es, el nombre traducido cuando lo hay) y si ese texto es una traducción.
+          window.eeMapaFotograma = (m) => {
+            const vistos = m.queryRenderedFeatures().filter((f) => f.layer.type === 'symbol' && /^plano-(rotulo|poi)/.test(f.layer.id));
+            window.eeRotulosCiudad = vistos.map((f) => {
+              const campo = JSON.stringify(m.getLayoutProperty(f.layer.id, 'text-field') ?? '');
+              const local = f.properties['name:latin'] ?? f.properties.name_en ?? f.properties.name ?? '';
+              const es = f.properties['name:es'];
+              const usaEs = campo.indexOf('"name:es"') >= 0 && campo.indexOf('"name:es"') < Math.max(0, campo.indexOf('"name:latin"'));
+              const texto = usaEs && es ? es : local;
+              return {capa: f.layer.id, texto, traducido: Boolean(usaEs && es && es !== local)};
+            });
+          };
+        });
         const url = await pag.evaluate(async (p) => (await window.eeFotos(p, p.ancho, [0.4], true))[0].url, p);
         const m = await medir(pag, url);
         const et = `${id} ${noche ? 'noche' : 'día'}`;
@@ -174,6 +191,14 @@ try {
         if (!noche) ver(m.texturaLejana > LEJANA_MIN, `${et}: torres lejanas con ventanas (desviación ${m.texturaLejana.toFixed(1)} > ${LEJANA_MIN})`);
         // Monumentos alumbrados con la cámara real (no un cono blanco quemado): el ojo del sombreador sobre el suelo.
         const ojo = await pag.evaluate(() => window.eeOjoHitos ?? null);
+        // Un solo idioma en los rótulos del plano (revisión 12-11: «Calle 28» junto a «West 29th Street») y pocos
+        // rótulos en la vista oblicua de ciudad (≤ 8: 3–5 vías principales y los hitos).
+        const rot = await pag.evaluate(() => window.eeRotulosCiudad ?? []);
+        const unicos = [...new Map(rot.map((r) => [r.texto, r])).values()];
+        const trad = unicos.filter((r) => r.traducido), sinTrad = unicos.filter((r) => !r.traducido);
+        console.log(`  rótulos (${unicos.length}): ${unicos.map((r) => r.texto + (r.traducido ? '*' : '')).join(' · ')}`);
+        ver(!(trad.length && sinTrad.length), `${et}: rótulos del plano en un solo idioma (${trad.length} traducidos, ${sinTrad.length} locales)`);
+        ver(unicos.length <= MAX_ROTULOS, `${et}: pocos rótulos sobre la ciudad 3D (${unicos.length} ≤ ${MAX_ROTULOS})`);
         if (CON_HITO.includes(id)) ver(Boolean(ojo && ojo[2] > 0), `${et}: el sombreado del monumento usa la cámara real (ojo ${ojo ? (ojo[2] > 0 ? 'sobre el suelo' : 'a ras del pie') : 'sin fijar'})`);
         imgs.push(url);
         if (capt) writeFileSync(join(RAIZ, '.tmp', `bc-${id}-${noche ? 'noche' : 'dia'}${sufijo ? '-' + sufijo : ''}.jpg`), Buffer.from(url.split(',')[1], 'base64'));

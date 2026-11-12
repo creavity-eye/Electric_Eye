@@ -118,10 +118,12 @@ const solDe = (lat: number): Sol => {
     intensidad: 2.75 + k * 0.6,
     cielo: new THREE.Color('#DCE6F5').lerp(new THREE.Color('#A9B3DE'), k),
     suelo: new THREE.Color('#CDC2AE').lerp(new THREE.Color('#B48C72'), k),
-    hemi: 1.35 - k * 0.1,
+    // Cara en sombra ~40 % de la soleada (foto aérea del Empire State: cañones y caras norte oscuros); con 1,35 la luz
+    // del cielo igualaba las caras y la ciudad parecía de estudio (revisión 12-11).
+    hemi: 0.95 - k * 0.1,
     horizonte: new THREE.Color('#E9EEF2').lerp(new THREE.Color('#F6C995'), k),
     cenit: new THREE.Color('#7FA3CF').lerp(new THREE.Color('#5E6E9E'), k),
-    sombra: 0.78 + k * 0.06,
+    sombra: 0.88 + k * 0.05,
     dorada: k,
     // Multiplicador de la sombra en el suelo: azulado (la luz del cielo) y algo violeta con el sol bajo.
     tinteSombra: new THREE.Color('#4F5C7E').lerp(new THREE.Color('#5A4A78'), k),
@@ -398,23 +400,28 @@ void fachada(int cl, vec3 V, vec3 N) {
     // media repartida por todo el muro, 0,15 lineal ≈ gris 110 en pantalla).
     float lodN = 1.0 - smoothstep(0.85, 1.5, max(escU, escZ));
     float lodP = 1.0 - smoothstep(1.0, 1.8, escZ);
-    float rP = hs(vec2(floor(bi / 10.0) * 0.77 + sem * 1.3, ft * 1.17 + sem));
+    // Revisión 12-11: con ventanas sueltas al azar la noche se leía como ruido de puntos blancos. En la foto se encienden
+    // y apagan plantas o pisos enteros (oficinas: tramos de 16 vanos de una planta; viviendas: pisos de 3 vanos) y cada
+    // tramo tiene su temperatura de color (cálida 2700 K, neutra 3500 K, fría 4500–5000 K en oficinas), sin saturar.
+    float rP = hs(vec2(floor(bi / 16.0) * 0.77 + sem * 1.3, ft * 1.17 + sem));
     float rA = hs(vec2(floor(bi / 3.0) * 1.91 + sem, ft * 2.53 + sem * 0.37));
-    float tramoOn = oficina > 0.5 ? step(rP, 0.3) : step(rA, 0.34);
-    float pDentro = oficina > 0.5 ? 0.86 : 0.62, pFuera = oficina > 0.5 ? 0.07 : 0.12;
-    float media = oficina > 0.5 ? 0.3 * pDentro + 0.7 * pFuera : 0.34 * pDentro + 0.66 * pFuera;
+    float rB = oficina > 0.5 ? rP : rA; // el bloque al que pertenece la ventana
+    float tramoOn = step(rB, oficina > 0.5 ? 0.3 : 0.3);
+    float pDentro = oficina > 0.5 ? 0.92 : 0.8, pFuera = oficina > 0.5 ? 0.03 : 0.05;
+    float media = 0.3 * pDentro + 0.7 * pFuera;
     float encI = step(fract(rv * 17.3), mix(pFuera, pDentro, tramoOn));
-    float encT = mix(pFuera, pDentro, oficina > 0.5 ? step(rP, 0.3) : step(hs(vec2(floor(bi / 6.0) + sem, ft * 1.7)), 0.34));
+    float encT = mix(pFuera, pDentro, step(oficina > 0.5 ? rP : hs(vec2(floor(bi / 6.0) + sem, ft * 1.7)), 0.3));
     float encM = mix(mix(media * 0.45, encT, lodP), encI, lodN);
-    float fria = oficina * step(0.5, fract(rP * 7.7));
-    vec3 tonoT = mix(vec3(1.0, 0.74, 0.44), vec3(0.86, 0.9, 1.0), fria);
-    vec3 luz = mix(mix(mix(vec3(1.0, 0.78, 0.52), vec3(0.95, 0.88, 0.78), oficina * 0.4), tonoT, lodP), luzVentana(rv, oficina), lodN);
+    float tc = fract(rB * 7.7 + rv * 0.15 * (1.0 - oficina));
+    vec3 calida = vec3(1.0, 0.66, 0.34), neutra = vec3(1.0, 0.82, 0.58), fria = vec3(0.8, 0.88, 1.0);
+    vec3 luz = tc < (oficina > 0.5 ? 0.25 : 0.55) ? calida : tc < (oficina > 0.5 ? 0.55 : 0.88) ? neutra : fria;
+    luz *= 0.75 + 0.25 * fract(rB * 13.7);
     // Proporción real del vano: de lejos solo emite la superficie de ventana (no el muro), también en el muro cortina.
     float areaLuz = mix(cl == 4 ? 0.5 : ww * wh, cl == 4 ? 0.5 * wy : ventM, lod);
-    // Por debajo del píxel la ventana encendida se reparte en su celda: se compensa para que el punto siga leyéndose
-    // como en la foto (un vano encendido satura el sensor aunque mida medio píxel).
-    float realce = mix(1.0, 1.0 / max(areaLuz, 0.2), (1.0 - lod) * lodN * 0.55);
-    emi += luz * areaLuz * realce * (1.0 - cerrada * 0.85) * encM * uNoche * 2.3;
+    // Por debajo del píxel la ventana encendida se reparte en su celda: se compensa (con tope) para que el punto siga
+    // leyéndose como en la foto sin quemarse en blanco.
+    float realce = mix(1.0, 1.0 / max(areaLuz, 0.3), (1.0 - lod) * lodN * 0.45);
+    emi += luz * areaLuz * realce * (1.0 - cerrada * 0.85) * encM * uNoche * 1.8;
   }
   // Luz de las farolas lavando el pie de las fachadas.
   // En la foto de noche de Manhattan las farolas y los escaparates doran las primeras plantas (hasta ~5 plantas); más
@@ -1360,7 +1367,8 @@ class CapaEdificios implements CustomLayerInterface {
     this.planoSombra.updateMatrixWorld();
     const kNiebla = this.map.getPitch() > 40 ? 1 : 0;
     const dMax = Math.max(...suelo.map((p) => p.distanceTo(cam)));
-    uniformes.uNieblaD.value.set(dMax * 0.62, dMax * (kNiebla ? 1.15 : 2));
+    // Bruma desde el 45 % de la distancia del suelo visible: la foto se aclara y desatura hacia el fondo.
+    uniformes.uNieblaD.value.set(dMax * 0.45, dMax * (kNiebla ? 1.15 : 2));
   }
 }
 
