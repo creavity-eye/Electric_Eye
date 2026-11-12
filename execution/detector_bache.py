@@ -219,6 +219,14 @@ def periodicidad(ruta, T=192):
     return round(float(np.median(picos)), 3)
 
 
+def mar_carta(ruta):
+    """Fracción del cuadro que es mar de carta: tinta azul/turquesa clara y poco saturada (azul > rojo + 12, luz > 0,45)."""
+    a = np.asarray(Image.open(ruta).convert('RGB').resize((480, 270)), dtype=np.float32) / 255
+    a = a[:int(a.shape[0] * 0.9)]
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    return round(float(((a[..., 2] - a[..., 0] > 0.047) & (lum > 0.45)).mean()), 3)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
@@ -240,12 +248,17 @@ def main(argv):
         m['nitidez'] = nitidez(r)
         m['rayas'] = rayas(r)
         m['trama'] = periodicidad(r)
-        malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v]
-        if not m['espacio'] and m['nitidez'] < min_nitidez:
+        # Estilos de carta (--carta: atlas, documental, gráficos): el mar es una tinta lisa como en un atlas impreso
+        # (decisión 12-11, referente: relieve del Mediterráneo de la CIA). Se mide la fracción de mar (azul claro) y, si
+        # domina, liso/mancha/borrón no cuentan; la trama, el borde recto y las rayas siguen contando.
+        m['mar_carta'] = mar_carta(r) if '--carta' in argv else 0.0
+        exento = {'liso', 'mancha'} if m['mar_carta'] > 0.3 else set()
+        malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
+        if not m['espacio'] and m['nitidez'] < min_nitidez and not exento:
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
         # cargan un eje de la FFT pero con mucho detalle).
-        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8:
+        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8 and m['mar_carta'] <= 0.6:
             malo.append('rayas')
         # Trama repetida en cualquier parte del cuadro (mar, tierra, cielo): siempre es un fallo (regla 1).
         if m['trama'] > max_trama:
