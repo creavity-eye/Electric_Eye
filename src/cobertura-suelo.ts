@@ -74,7 +74,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   // estilos foto, isótropo): sin él una isla de bosque o un campo a z15–17 era una lámina lisa aunque llevase trama
   // (barrido global 11-11, Komodo y Marsella en atlas, nitidez < 3).
   if (a.modo === 'g') {
-    fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2'], tileSize: 256,
+    fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2&gr=1'], tileSize: 256,
       minzoom: 13, maxzoom: 17, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
     capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13.5, paint: {
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 15, 0.9] as unknown as ExpressionSpecification,

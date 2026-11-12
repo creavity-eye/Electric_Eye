@@ -40,6 +40,8 @@ void main() {
 
 const FRAG = `#version 300 es
 precision highp float;
+// Factor que oscurece la foto en dársenas (scripts/prueba-mar-osm-ciudad.mjs lo lee de aquí y lo mide contra la ortofoto).
+const vec3 DARSENA_OSCURA = vec3(0.68, 0.70, 0.70);
 in vec2 v_uv;
 in vec2 v_q;
 uniform sampler2D u_costa;
@@ -103,6 +105,11 @@ void main() {
       moj *= smoothstep(1.5, 4.0, ancho / pxm);
       vec3 mojada = vec3(0.74, 0.75, 0.79);
       f = mix(vec3(1.0), agua, mar) * mix(vec3(1.0), mojada, moj);
+      // Dársenas y puertos a escala de ciudad (z ≥ ~13,5): el agua abrigada de un puerto es casi negra y verde azulada en
+      // las ortofotos (Vieux Port, Esri z17: RGB medio ≈ 19, 32, 33; EOX 10 m ≈ 31, 46, 49) y aquí salía más clara que la
+      // real. Se oscurece la FOTO (multiplicar), no se tapa: los pantalanes y los barcos de la foto siguen leyéndose.
+      float darsena = mar * (1.0 - smoothstep(0.55, 0.95, expo)) * smoothstep(1.0, 6.0, d) * smoothstep(12.0, 4.0, pxm);
+      f *= mix(vec3(1.0), DARSENA_OSCURA, darsena);
       // Rizo del agua a escala de dársena y de calle (2–6 m): la foto de 10 m sobreescalada a z16–17 era un borrón liso
       // dentro del puerto (barrido global 12-11, Vieux Port). Solo donde el rizo mide ≥ ~2 px en pantalla (si no, grano).
       float rizo = fbm(v_q + vec2(u_t * 0.7, u_t * 0.25), 2.6) - 0.5 + 0.6 * (fbm(v_q * 1.9 - vec2(u_t * 0.4, 0.0), 2.6) - 0.5);
@@ -135,9 +142,11 @@ void main() {
     // src/agua-viva.ts y aquí solo se funde junto a la orilla.
     float cerca = smoothstep(2.4, 1.2, pxm) * mar * smoothstep(1.0, 6.0, d) * mix(1.0, 0.0, smoothstep(0.55, 0.95, expo));
     float r1 = fbm(v_q + vec2(u_t * 0.7, u_t * 0.25), 3.0), r2 = fbm(v_q * 1.7 - vec2(u_t * 0.5, 0.0), 3.0);
-    float refl = 0.06 + 0.16 * smoothstep(0.3, 0.8, r1 * 0.6 + r2 * 0.4);
-    vec3 cuerpo = vec3(0.137, 0.243, 0.275), cielo = vec3(0.66, 0.72, 0.78);
-    float at = 0.9 * cerca;
+    // Cuerpo y cielo medidos contra la ortofoto (Esri z17 del Vieux Port, 12-11): antes cuerpo 35, 62, 70 + 6–22 % de
+    // cielo con alfa 0,9 daba ≈ 54, 77, 87, el doble de claro que el puerto real, y borraba pantalanes y barcos.
+    float refl = 0.03 + 0.07 * smoothstep(0.3, 0.8, r1 * 0.6 + r2 * 0.4);
+    vec3 cuerpo = vec3(0.07, 0.125, 0.13), cielo = vec3(0.66, 0.72, 0.78);
+    float at = 0.6 * cerca;
     col = mix(cuerpo, cielo, refl) * at; alfa = at;
   }
 
