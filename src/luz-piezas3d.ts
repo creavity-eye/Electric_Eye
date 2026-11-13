@@ -8,15 +8,29 @@
 //  2. Cada capa 3D marca sus píxeles en el ALFA del lienzo del mapa (254 en vez de 255) con un segundo pase solo de alfa
 //     (`marcarPiezas3d`), y la película usa ese alfa como máscara: en la pieza, curva fílmica neutra sin viraje.
 import * as THREE from 'three';
-import type {SolMapa} from './sol-mapa';
+import {type SolMapa, solMapa} from './sol-mapa';
+import type {OpcionesEstilo} from './proyecto';
 
+type OpcionesSol = Pick<OpcionesEstilo, 'ciudadHora' | 'ciudadHoraDorada' | 'solLat' | 'solFecha'>;
 /** Estado del sol de las piezas (lo fija src/capas.ts con las opciones del proyecto antes de pintar el fotograma). */
-const estado = {calidez: 0, marcar: false};
-export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean) => {
+const estado: {calidez: number; marcar: boolean; opciones: OpcionesSol | null; foto: boolean} = {calidez: 0, marcar: false, opciones: null, foto: false};
+/**
+ * `opciones` (hora, fecha) y `foto` (estilo de foto de satélite): con ellos las piezas toman el sol REAL del lugar
+ * (solEnLugar), el mismo que sombrea el relieve de la foto; sin ellos, el sol fijo de las fichas (src/estelas.ts).
+ */
+export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean, opciones: OpcionesSol | null = null, foto = false) => {
   estado.calidez = sol ? sol.calidez : 0;
   estado.marcar = marcar;
+  estado.opciones = opciones;
+  estado.foto = foto;
 };
 export const calidezPiezas = () => estado.calidez;
+/**
+ * Sol real (azimut, elevación) en una latitud, con la hora y la fecha del proyecto; null si el estilo no es de foto (allí
+ * manda el sol fijo de las fichas). Por la latitud del SITIO, no la del centro de la vista: si no, las sombras de una
+ * plataforma cambiarían al mover la cámara.
+ */
+export const solEnLugar = (lat: number): SolMapa | null => (estado.foto && estado.opciones ? solMapa(estado.opciones, lat) : null);
 
 /** Alfa con que se marcan los píxeles de las piezas 3D en el lienzo del mapa (el resto queda a 1). */
 export const ALFA_MARCA = 254 / 255;
@@ -79,7 +93,10 @@ export const marcarPiezas3d = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
     const x = Array.isArray(m) ? m[0] : m;
     const propio = !!(x as THREE.ShaderMaterial).isShaderMaterial;
     const malla = (o as THREE.Mesh).isMesh && !propio && x.visible && x.colorWrite !== false;
-    const marca = !malla ? null : !x.transparent ? matMarca : marcaRecortada(x);
+    // Suelo pintado como la foto (claro desbrozado de la plataforma, src/plataforma-terreno.ts): sin marca, la película
+    // lo trata como al suelo de satélite que lo rodea (si no, el claro salía frío junto a la selva dorada).
+    const suelo = o.userData.suelo === true;
+    const marca = !malla || suelo ? null : !x.transparent ? matMarca : marcaRecortada(x);
     if (marca) { cambios.push([o as THREE.Mesh, m]); (o as THREE.Mesh).material = marca; } else if (!x.transparent) ocultos.push(o);
   });
   for (const o of ocultos) o.visible = false;
