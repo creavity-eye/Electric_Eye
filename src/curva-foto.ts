@@ -44,6 +44,7 @@ export const medidaFoto = (md: ArrayLike<number>, n: number) => {
 
 /** Tope de la gamma de exposición (1,15 hasta el 13-11; ver curvaFoto). */
 export const GAMMA_TOPE = 1.3;
+export const CIERRA_TOPE = 1.65;
 /**
  * Curva de luminancia (tabla de 1024) medida sobre las luminancias de la tierra `lums`; devuelve también `gam` (la gamma
  * aplicada) y `tono` (la curva como función). `tope`: solo para la prueba (el valor de antes debe fallar).
@@ -79,7 +80,7 @@ export const curvaFoto = (lums: Float32Array, tope = GAMMA_TOPE) => {
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
   // Abre hasta 0,5 (0,46 hasta el 13-11): con la tierra sin croma de más ni luces crema del sombreado, Urabá bajaba de 0,43 a
   // 0,40 de contraste (prueba-perfil-luz); el contraste vuelve por la curva global, no por el relieve.
-  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.5 / Math.max(0.05, c0)));
+  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(CIERRA_TOPE, Math.max(1, 0.5 / Math.max(0.05, c0)));
   const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
   const TT = 1024;
   const curva = new Float32Array(TT);
