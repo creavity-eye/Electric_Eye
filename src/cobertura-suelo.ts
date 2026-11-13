@@ -64,7 +64,10 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     // Gráficos hasta z17 como la foto: sobreescalada desde z15, la trama de cada clase se estiraba 4× y a z17 el suelo
     // salía de un solo color (barrido global 11-11, Komodo y Járkov en atlas).
-    minzoom: Math.floor(a.desde), maxzoom: 17,
+    // Foto: teselas desde z12 aunque la capa entre a z13 (su opacidad va con el zoom de la CÁMARA): en un plano oblicuo
+    // (reel Necoclí → ISS, t0–4, zoom 16,5 e inclinación 78°) lo lejano se pide a z12 y sin tesela el casco del fondo
+    // quedaba en la foto de 10 m, una franja crema (13-11). El tejido urbano empieza en z12 (servidor/pueblo-teselas.mjs).
+    minzoom: a.modo === 'f' ? Math.min(12, Math.floor(a.desde)) : Math.floor(a.desde), maxzoom: 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
   const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
