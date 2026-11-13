@@ -128,8 +128,17 @@ const FRAG = /* glsl */ `
     if (hayDet < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
     return smoothstep(0.0, 0.07, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
   }
+  // Nubes globales (4096 × 2048, ~10 km por texel) donde se verían ampliadas más de ~6× (13-11, velo gris del relevo t39):
+  // a 290 km un píxel abarca ~0,5 km y la nube global era un manto liso; sin la tesela fina (VIIRS ~0,5 km) no se pintan
+  // (el mapa del relevo tampoco tiene nubes). rigorNubes: 1 en la subida, 0 en la órbita (allí manda el acabado calibrado).
+  uniform float rigorNubes;
+  // Peso de la bruma (perspectiva aérea de Bruneton) sobre el suelo (13-11): en el relevo entra con la del mapa (≈ la mitad:
+  // a 290 km y 40° de inclinación el suelo del mapa se lee nítido) y sube a la física en el vuelo hacia la nave; con la
+  // entera desde el primer cuadro el suelo era un velo lavanda (t38,5–39, detalle 0,01–0,03 frente a 0,10 del mapa).
+  uniform float aireRelevo;
+  float vistaNubeGlobal = 1.0;
   float nubesEn(vec2 uv) {
-    float g = texture2D(aux, uv).r;
+    float g = texture2D(aux, uv).r * vistaNubeGlobal;
     vec2 q = enDetalle(uv);
     float w = pesoDetalle(q);
     if (w <= 0.0) return g;
@@ -148,6 +157,8 @@ const FRAG = /* glsl */ `
     return mix(r, d3.r, w3 * d3.a);
   }
   void main() {
+    float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
+    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
     vec3 n = normalize(vN);
     vec3 arriba = vLocal;
     // Marco local (polo en +Y): este y norte de la esfera de three.
@@ -256,7 +267,7 @@ const FRAG = /* glsl */ `
     // franja violácea que no tiene ninguna foto de la ISS (iss056e201248: bruma azul clara continua hasta el limbo; 12-11).
     // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
-    vec3 color = limboDiurno(sup * trans * wb + aire, dot(n, sol), smoothstep(0.15, 0.6, pesoAire));
+    vec3 color = limboDiurno(sup * mix(vec3(1.0), trans, aireRelevo) * wb + aire * aireRelevo, dot(n, sol), smoothstep(0.15, 0.6, pesoAire) * aireRelevo);
     gl_FragColor = vec4(acabadoCamara(tonoAtm(color)), 1.0);
     if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
@@ -295,7 +306,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, depura: {value: 0},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -350,8 +361,10 @@ export const crearTierraReal = (radioKm: number) => {
   };
   ajustar({});
   /** Cuánto se ven las nubes del día y la foto VIIRS (0–1): el relevo del mapa en la subida las hace entrar. */
-  const fijarNubes = (k: number) => {
+  const fijarNubes = (k: number, rigor = 0, aire = 1) => {
+    mat.uniforms.aireRelevo.value = Math.min(1, Math.max(0, aire));
     mat.uniforms.nubesVis.value = Math.min(1, Math.max(0, k));
+    mat.uniforms.rigorNubes.value = Math.min(1, Math.max(0, rigor));
   };
   return {tierra, actualizar, fijarDetalle, ajustar, fijarNubes, conTexturas: Boolean(t)};
 };

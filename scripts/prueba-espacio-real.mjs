@@ -152,7 +152,8 @@ if (i > 0) {
   const n = (tr.match(/\$\{GLSL_LIMBO_DIURNO\}/g) ?? []).length;
   if (n < 2) mal('el limbo y el suelo no incluyen limboDiurno (limbo salmón de día)');
   if (!/tonoAtm\(limboCian\(limboDiurno\(L, dot\(normalize\(c\), sol\), 1\.0\), dot\(normalize\(c\), sol\)\)\)/.test(tr) || !/smoothstep\(1\.45, 1\.05, q\.g/.test(tr)) mal('el limbo no corrige su tono con la altura del Sol en el punto tangente');
-  if (!/limboDiurno\(sup \* trans \* wb \+ aire, dot\(n, sol\)/.test(tr)) mal('la bruma del horizonte no corrige su tono (salmón)');
+  // 13-11: la bruma entra en el relevo con el peso aireRelevo (1 en la órbita); el tono se corrige igual.
+  if (!/limboDiurno\(sup \* (trans|mix\(vec3\(1\.0\), trans, aireRelevo\)) \* wb \+ aire( \* aireRelevo)?, dot\(n, sol\)/.test(tr)) mal('la bruma del horizonte no corrige su tono (salmón)');
   // Réplica de limboDiurno (GLSL) para medir el tono como sale de la cámara (tonoAtm sin la curva).
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];

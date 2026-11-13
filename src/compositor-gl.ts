@@ -239,7 +239,7 @@ void main() {
       float gr = g0 / max(1.0, r0), rb = r0 / max(1.0, b0);
       float wa = clamp((1.02 - gr) / 0.1, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
       if (wa > 0.0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
-      float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
+      float r = r0 * mix(fRB.x, 1.0 / 255.0, agua), g = g0 / 255.0, b = b0 * mix(fRB.y, 1.0 / 255.0, agua); // el agua sin viraje (etalonajeFoto)
       float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       float L2;
       if (exacto) L2 = texelFetch(curvaFoto, ivec2(int(min(1023.0, floor(L * 1023.0 + 0.5))), 0), 0).r;

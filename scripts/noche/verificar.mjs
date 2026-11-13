@@ -54,6 +54,7 @@ const pasos = [
   // cámara y la pareja acoplada bajo los rótulos, 16:9 y 9:16 (src/camara-orbita.ts).
   ['Espacio: carga, fuente y cifras en el idioma del vídeo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-orbita.mjs']],
   ['Espacio: encuadre de la nave y la ISS sin cuadros vacíos ni saltos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-encuadre-orbita.mjs']],
+  ['Relevo mapa → órbita: Sol del mapa en la vista espacial, sin velo gris ni saltos de luz (fotogramas de calibración)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-sol-relevo.mjs', '--calibracion']],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],

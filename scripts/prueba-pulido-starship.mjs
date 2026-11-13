@@ -43,7 +43,12 @@ for (const [nom, lon, lat, clase] of SITIOS) {
   ok(pico < 0.3, `${nom}: sin patrón repetido (autocorrelación máx. 24–120 px = ${pico.toFixed(2)} < 0,3)`);
   let m = 0, v = 0; for (const a of este) m += a; m /= este.length; for (const a of este) v += (a - m) ** 2;
   const sd = Math.sqrt(v / este.length);
-  ok(sd > 18, `${nom}: copas con volumen (desviación de luz ${sd.toFixed(1)} > 18)`);
+  // Umbral (13-11): el 18 se fijó con el dosel a plena alfa (desviación 21,3 en Necoclí). Desde el «quemado» (54c4e4edf,
+  // 12-11) las copas van al 70 % en los estilos de foto porque a plena alfa el paso-banda junto a la torre era 0,075
+  // frente a 0,032–0,043 de los bosques aéreos de AI Telly: la medida pondera por la alfa, así que bajó exactamente ×0,70
+  // (21,3 → 14,9) sin que la forma de las copas cambiara (correlación E/O y rugosidad fina iguales). El volumen exige
+  // ≥ 18 × 0,70 = 12,6 y el techo 18 vigila que no vuelvan las escamas amarillas de plena alfa.
+  ok(sd > 12.6 && sd < 18, `${nom}: copas con volumen sin escamas (desviación de luz ${sd.toFixed(1)} en 12,6–18; plena alfa daba 21,3)`);
 }
 // Biomas sin árboles (desierto, nieve, ciudad): sin copas (el dosel no invade otras clases).
 for (const [nom, clase, lon, lat] of [['Sáhara (desierto)', 6, 5.0, 25.0], ['Groenlandia (nieve)', 7, -40.0, 72.0], ['Madrid (ciudad)', 5, -3.7, 40.4]]) {

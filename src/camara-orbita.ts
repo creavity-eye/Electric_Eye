@@ -267,3 +267,56 @@ export const orientarTierraEn = (malla: THREE.Object3D, lon: number, lat: number
   malla.quaternion.setFromRotationMatrix(m);
 };
 
+
+/**
+ * Sol del mapa en la Tierra de la vista espacial (13-11): el sol que sombrea el relieve de la foto en el sitio (azimut desde
+ * el norte y elevación, src/luz-piezas3d.ts solEnLugar) llevado a las coordenadas de la malla de la Tierra (las de
+ * orientarTierraEn). Fijo a la Tierra, como el Sol real en minutos: al girar la Tierra bajo la nave, su elevación local
+ * cambia como en el vuelo. En el relevo coincide con el del mapa: el reflejo y las sombras no saltan.
+ */
+export const solMapaEnTierra = (lon: number, lat: number, azimut: number, elevacion: number) => {
+  const l = (lon * Math.PI) / 180, f = (lat * Math.PI) / 180;
+  const arriba = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
+  const este = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
+  const norte = new THREE.Vector3(-Math.sin(f) * Math.cos(l), Math.cos(f), Math.sin(f) * Math.sin(l));
+  const a = (azimut * Math.PI) / 180, e = (elevacion * Math.PI) / 180;
+  return arriba.multiplyScalar(Math.sin(e)).add(norte.multiplyScalar(Math.cos(e) * Math.cos(a))).add(este.multiplyScalar(Math.cos(e) * Math.sin(a))).normalize();
+};
+
+/**
+ * Dirección del Sol de la vista espacial en t (mundo de la vista): el del mapa (fijo a la Tierra) en la subida y la
+ * inserción, y el Sol de composición de la órbita (alto, como en las fotos de día de la ISS) desde el faseo, cuando el
+ * reloj de la misión salta horas. El paso es una rotación suave (slerp) entre el SECO (s0) y el faseo (s0 + faseo).
+ */
+export const solDeLaVista = (t: number, s0: number, faseo: number, solTierra: THREE.Vector3 | null, tierra: THREE.Quaternion,
+  composicion: THREE.Vector3) => {
+  if (!solTierra) return composicion.clone();
+  const mapa = solTierra.clone().applyQuaternion(tierra);
+  const k = Math.min(1, Math.max(0, (t - s0) / Math.max(1e-3, faseo)));
+  const kk = k * k * (3 - 2 * k);
+  if (kk <= 0) return mapa;
+  if (kk >= 1) return composicion.clone();
+  const q = new THREE.Quaternion().setFromUnitVectors(mapa, composicion);
+  return mapa.applyQuaternion(new THREE.Quaternion().slerp(q, kk)).normalize();
+};
+
+/**
+ * Exposición automática de la cámara según el Sol en el suelo que mira (13-11): con el Sol del mapa en el relevo (hora
+ * dorada, ~11° en Necoclí) la Tierra recibe ~4× menos luz que con el Sol de composición (53°) y una cámara real abre el
+ * diafragma; sin esto la Tierra del relevo salía casi negra junto al mapa. Irradiancia del suelo ≈ μ·e^(−τ/μ) + cielo
+ * (τ = 0,21: espesor óptico de la atmósfera limpia a 550 nm; cielo ≈ 0,06 del Sol cenital). Compensa en potencia 0,75
+ * (la luz baja se sigue leyendo más tenue y dorada, como en las fotos de la ISS al atardecer) y nunca más de ×4.
+ * `mu` es el coseno del ángulo cenital del Sol en el punto mirado; `muRef` el del Sol de composición bajo la nave.
+ */
+export const gananciaExposicionSol = (mu: number, muRef: number) => {
+  const irr = (m: number) => Math.max(m, 0.02) * Math.exp(-0.21 / Math.max(m, 0.05)) + 0.06;
+  return Math.min(4, Math.max(1, (irr(muRef) / irr(mu)) ** 0.75));
+};
+
+/** Coseno del ángulo cenital del Sol en el punto de la Tierra que mira la cámara (o bajo ella si mira al cielo). */
+export const muSolMirado = (pos: THREE.Vector3, dir: THREE.Vector3, centro: THREE.Vector3, radio: number, sol: THREE.Vector3) => {
+  const oc = pos.clone().sub(centro);
+  const b = oc.dot(dir), c = oc.lengthSq() - radio * radio, disc = b * b - c;
+  const punto = disc > 0 && -b - Math.sqrt(disc) > 0 ? pos.clone().addScaledVector(dir, -b - Math.sqrt(disc)) : pos.clone();
+  return punto.sub(centro).normalize().dot(sol);
+};

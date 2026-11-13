@@ -93,7 +93,8 @@ def mar(nombre):
 antes = mar('mar-antes-t27.jpg')
 if 'casi negra' not in antes or 'bloque rectangular' not in antes:
     fallos += 1; print('MAL: el golfo casi negro con un rectángulo de teselas (reel t27, antes) no da los dos MAR')
-for sano in ('mar-despues-t27.jpg', 'mar-referente-s2.jpg', 'sano-region.jpg'):
+# mar-relevo-t38: relevo de la órbita (13-11), Caribe hondo azul marino (R/B 0,41–0,45) con el mar lejano en bruma (0,9).
+for sano in ('mar-despues-t27.jpg', 'mar-referente-s2.jpg', 'sano-region.jpg', 'mar-relevo-t38.jpg'):
     if (CAL / sano).exists() and '| MAR |' in mar(sano):
         fallos += 1; print(f'MAL: {sano} (agua sana) da MAR')
 # 5b) ENCUADRE (12-11, t26): manchas claras del horizonte repartidas por la franja de arriba no se «salen del cuadro»;
