@@ -677,14 +677,14 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   for (let i = 0; i < n; i++) {
     const r = md[i * 4] / 255, g = md[i * 4 + 1] / 255, b = md[i * 4 + 2] / 255;
     const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    sr += r; sb += b;
+    // Balance medido sin el agua (12-11, mar): el golfo verde azulado a L 0,25 (color de la foto por región) bajaba el R/B
+    // del cuadro y el balance calentaba al tope (×1,1 / ×0,92) también la tierra: QUEMADO 1,54 en t27 frente a 1,34 con el
+    // agua casi negra de antes, que apenas pesaba en la suma. Misma regla de agua que el etalonaje de abajo.
+    const aguaB = L < 0.32 && md[i * 4 + 2] >= md[i * 4] && md[i * 4 + 2] >= 0.9 * md[i * 4 + 1];
+    if (!aguaB && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) { sr += r; sb += b; }
     // La curva se mide sin el agua somera clara (aguaSomera, que el etalonaje casi no toca): con el golfo turquesa en el
     // p95 la tierra de Urabá quedaba sin abrir (contraste 0,38 tras protegerla).
-    // Ni el agua oscura (12-11, mar: con el color del agua por región el golfo ya no es cian y entraba en la curva, que
-    // estiraba el contraste de la tierra hasta QUEMADO 1,45 en t27): la misma regla de agua del etalonaje de abajo.
-    const r0 = md[i * 4], g0 = md[i * 4 + 1], b0 = md[i * 4 + 2];
-    const oscura = L < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0;
-    if (Math.max(oscura, aguaSomera(r0, g0, b0, L)) < 0.5) todas[nt++] = L;
+    if (aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
   }
   const lums = nt >= n * 0.2 ? todas.subarray(0, nt) : (() => {
     for (let i = 0; i < n; i++) todas[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
