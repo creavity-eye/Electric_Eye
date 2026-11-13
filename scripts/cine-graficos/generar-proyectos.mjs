@@ -97,10 +97,11 @@ for (const f of ['16x9', '9x16']) {
     toma(31.9, {zoom: 17.05, seguir: 'propulsor', rumbo: 210, inclinacion: 60, curva: 'suave'}),
     toma(33.5, {zoom: 17.3, seguir: 'propulsor', rumbo: 213, inclinacion: 62, curva: 'suave'}),
     toma(37.9, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
-    toma(66, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
+    // 13-11: +7,5 s para la subida al espacio (el mapa se aleja de la torre y la vista 3D vuela a la nave hasta el SECO).
+    toma(73.5, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
   ];
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
-    ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
+    ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 73.5, estilo: 'atlas',
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
       ciudadHoraDorada: true, // hora dorada: el calor lo pone el sol 3D y la película respeta las piezas (src/luz-piezas3d.ts)
       ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.05, etalonaje: 0, idioma: 'es'},
@@ -123,18 +124,19 @@ for (const f of ['16x9', '9x16']) {
     // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
     // «Órbita» entra cuando la vista espacial ya tapó el mapa (12-11: a 34,2 s salía sobre la torre con el propulsor recién
     // capturado; el plano de la captura sigue hasta ~37,7 s).
-    paso('cg-paso-4', 37.8, 41.4, 'Órbita', 'Orbit'),
-    // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
+    // 13-11: el paso 4 cubre la subida al espacio (relevo del mapa a los 38 s, vuelo a la nave y SECO a los 46 s).
+    paso('cg-paso-4', 38.9, 42.8, 'Ascenso a la órbita', 'Climb to orbit'),
+    // Velocidad orbital: UNA cifra en todo el vídeo (auditoría del 13-11: «28 000 km/h ≈ 17 500 MPH» de la NASA, redondeada,
+    // junto a «7,67 km/s» del panel = 27 612 km/h): la circular a 400 km, √(GM/r) = 7,67 km/s ≈ 27 600 km/h.
     // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9.
-    // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.
-    ...(vertical ? [] : [{...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500}]),
+    ...(vertical ? [] : [cifra('cg-cifra-orbital', 45.7, 49.9, 27600, 'km/h', 'Velocidad orbital a 400 km', 'Orbital speed at 400 km', 'NASA · v = √(GM/r) a 400 km (7,67 km/s)')]),
     // El paso «Encuentro» va en LOS DOS formatos y tras la cifra: solo en 9:16 corría la cuenta (en t = 48 s el 9:16 decía
     // «STEP 6» y el 16:9 «STEP 5», 12-11). Prueba: scripts/prueba-cine-graficos.mjs (4b).
-    paso('cg-paso-orbital', 42.6, 46.2, 'Encuentro', 'Rendezvous'),
-    paso('cg-paso-5', 47, 50.8, 'Aproximación', 'Approach'),
-    paso('cg-paso-6', 55, 58.8, 'Acoplamiento', 'Docking'),
+    paso('cg-paso-orbital', 50.1, 53.7, 'Encuentro', 'Rendezvous'),
+    paso('cg-paso-5', 54.5, 58.3, 'Aproximación', 'Approach'),
+    paso('cg-paso-6', 62.5, 66.3, 'Acoplamiento', 'Docking'),
     {id: 'cg-cierre', tipo: 'titulo', nombre: 'Cierre', ...tr('Carga entregada', 'Cargo delivered'), subtitulo: '', posicion: 'arriba',
-      lectura: 'cta', desde: 61.5, hasta: 65.8, fundido: 0.4, oculto: false},
+      lectura: 'cta', desde: 69, hasta: 73.3, fundido: 0.4, oculto: false},
   );
   guardar(`necocli-iss.${f}`, p);
 }
