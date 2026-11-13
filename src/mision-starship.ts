@@ -25,6 +25,7 @@ import {
   RUIDO_GLSL, TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
+import {LLAMA_FRAG, LLAMA_VERT, luzLlama, parpadeoLlama, texBrilloLlama} from './llama-incandescente';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarAjusteVista, registrarSeguimiento, type Seguido} from './camara';
 import {DISOLVER_ESPACIO, INCLINACION_RELEVO, inicioEspacio, PRELUDIO_ESPACIO, SUBIDA_MAPA, ZOOM_RELEVO} from './orbita-acople';
@@ -545,50 +546,9 @@ void main() {
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
 
-/** Llama (cono de z = 0 a z = −1), instanciable: núcleo, llama, halo, chorros del anillo, estela ionizada. */
-const FLAMA_VERT = /* glsl */ `
-uniform vec3 uOjo;
-varying float vY;
-varying float vF;
-varying vec2 vUv;
-void main() {
-  vec4 p = vec4(position, 1.0);
-  vec3 nr = normal;
-  #ifdef USE_INSTANCING
-  p = instanceMatrix * p;
-  nr = mat3(instanceMatrix) * normal;
-  #endif
-  vY = -position.z;
-  vUv = uv;
-  vF = abs(dot(normalize(nr), normalize(uOjo - p.xyz)));
-  gl_Position = projectionMatrix * modelViewMatrix * p;
-}`;
-const FLAMA_FRAG = /* glsl */ `
-uniform float uT;
-uniform float uOp;
-uniform float uDiamantes;
-uniform float uCaida;
-uniform float uEntrada; // tramo del arranque en que la llama se enciende (la estela ionizada, más largo: sin aro)
-uniform vec3 uCaliente;
-uniform vec3 uTibio;
-uniform vec3 uFrio;
-varying float vY;
-varying float vF;
-varying vec2 vUv;
-void main() {
-  float y = clamp(vY, 0.0, 1.0);
-  float onda = 0.84 + 0.16 * sin(y * 34.0 - uT * 41.0 + vUv.x * 18.0) * sin(y * 13.0 - uT * 23.0 + vUv.x * 6.28);
-  float i = exp(-uCaida * y) * onda;
-  // Diamantes de choque: anillos brillantes y nítidos que se apagan lejos de la tobera.
-  i += uDiamantes * pow(abs(sin(y * 30.0)), 14.0) * (1.0 - smoothstep(0.0, 0.42, y));
-  vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.38, y));
-  col = mix(col, uFrio, smoothstep(0.45, 1.0, y));
-  float a = uOp * i * pow(vF, 0.85) * (1.0 - smoothstep(0.62, 1.0, y)) * smoothstep(0.0, uEntrada, y + 0.01);
-  // Opaca sólo donde arde claro (sobre el humo blanco la llama sigue naranja); las capas tenues y rojizas apenas tapan
-  // el fondo: si no, a poco empuje el halo oscurecía lo de detrás (cono grisáceo en el encendido).
-  float lum = dot(col, vec3(0.3, 0.55, 0.15));
-  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, min(1.0, a * mix(0.3, 1.05, smoothstep(0.15, 0.7, lum))));
-}`;
+/** Llama (cono de z = 0 a z = −1), instanciable: src/llama-incandescente.ts (turbulencia, temperatura, borde deshilachado). */
+const FLAMA_VERT = LLAMA_VERT;
+const FLAMA_FRAG = LLAMA_FRAG;
 
 /** Estela de humo con grosor variable: se abre con la edad y con la altura, deriva con un viento que gira al subir. */
 const ESTELA_VERT = /* glsl */ `
@@ -853,18 +813,24 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
 /** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
 const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C', halo: '#FF6A1E'}, diamantes = 0.9, entrada = 0.04) => {
   const g = new THREE.Group();
-  const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number; exp: number}[] = [];
+  const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number; exp: number; base: THREE.Color[]}[] = [];
   const def: [number, number, number, number, number, string, string, string, number, number][] = [
     // rBoca, rFin, largo, abre (cuánto le afecta la apertura), op, caliente, tibio, frío, diamantes, caída
-    [1.6, 3.8, 1.25, 1.25, 0.45, colores.halo, colores.halo, '#B8340E', 0, 1.6],
-    [1, 2.3, 1, 1, 0.95, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 1.7],
-    [0.66, 1.0, 0.34, 0.4, 1, colores.nucleo, colores.llama, colores.tibio, diamantes, 2.2],
+    [1.6, 3.8, 1.25, 1.25, 0.28, colores.halo, colores.halo, '#B8340E', 0, 1.6],
+    // Núcleo: en las fotos (IFT-5) el chorro satura a blanco en la primera mitad de la llama, no en un hilo junto a la
+    // tobera (telemetría: núcleo casi blanco 0,6–0,99 del primer 30 % con cielo limpio; el de antes, 0,0–0,15).
+    [1, 2.3, 1, 1, 0.95, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 1.5],
+    [0.78, 1.25, 0.55, 0.45, 1, colores.nucleo, colores.nucleo, colores.llama, diamantes, 1.3],
   ];
   for (const [rBoca, rFin, largo, abre, op, cal, tib, fri, dia, caida] of def) {
-    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 28, 20, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    // 48 tramos a lo largo: la silueta la deforma la turbulencia (con 20 se veían los quiebros de la malla).
+    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 32, 48, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    // El núcleo es un chorro casi recto junto a la tobera (temblor 0,03–0,04 en el despegue del IFT-5); la llama y el
+    // halo se deshilachan (0,05–0,09 en el aterrizaje).
+    const ruga = rBoca < 0.8 ? 0.55 : rBoca < 1.2 ? 0.85 : 1.1;
     const mat = new THREE.ShaderMaterial({
       vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ, side: THREE.DoubleSide,
-      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uEntrada: {value: entrada}, uCaida: {value: caida}, uCaliente: {value: lin(cal)},
+      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uEntrada: {value: entrada}, uCaida: {value: caida}, uRuga: {value: ruga}, uCaliente: {value: lin(cal)},
         uTibio: {value: lin(tib)}, uFrio: {value: lin(fri)}, uOjo: {value: new THREE.Vector3()}},
     });
     const m = new THREE.Mesh(geo, mat);
@@ -872,17 +838,27 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
     m.renderOrder = 4;
     g.add(m);
     // A poco empuje (encendido) sólo se ve el núcleo en la tobera: halo y llama crecen con el cuadrado del empuje.
-    capas.push({m, mat, r: 1, largo, abre, op, exp: rBoca < 0.8 ? 1 : 2});
+    capas.push({m, mat, r: 1, largo, abre, op, exp: rBoca < 0.8 ? 1 : 2, base: [lin(cal), lin(tib), lin(fri)]});
   }
+  // En altura (aire enrarecido) el penacho de metano y oxígeno se ve rosado y translúcido, con el núcleo blanco en las
+  // toberas (IFT-3 desde Isla Blanca e IFT-5, referencias/llamas/: emisión medida ≈ (150, 90, 80) sobre el cielo).
+  const rosa = [lin('#FFF1EC'), lin('#F6A893'), lin('#C9707F')];
   /** r: radio en la boca; largo; ancho: apertura con la altura; op: intensidad. */
-  const fijar = (t: number, r: number, largo: number, ancho: number, op: number) => {
+  /** tenue: transparencia del cuerpo y del halo con la altura (aire enrarecido); el núcleo en la tobera sigue saturado
+   *  (IFT-3 e IFT-5 a gran altura: punto blanco con estrella en las toberas aunque el penacho sea translúcido). */
+  const fijar = (t: number, r: number, largo: number, ancho: number, op: number, altura = 0, tenue = 1) => {
     g.visible = op > 0.01;
     if (!g.visible) return;
-    for (const c of capas) {
+    for (const [i, c] of capas.entries()) {
+      // El núcleo (última capa) sigue blanco; cuerpo y halo viran al rosa con la altura.
+      const f = i === capas.length - 1 ? altura * 0.4 : altura;
+      c.mat.uniforms.uCaliente.value.copy(c.base[0]).lerp(rosa[0], f);
+      c.mat.uniforms.uTibio.value.copy(c.base[1]).lerp(rosa[1], f);
+      c.mat.uniforms.uFrio.value.copy(c.base[2]).lerp(rosa[2], f);
       const k = 1 + (ancho - 1) * c.abre;
       c.m.scale.set(r * k, r * k, largo * c.largo);
       c.mat.uniforms.uT.value = t;
-      c.mat.uniforms.uOp.value = c.op * Math.pow(op, c.exp);
+      c.mat.uniforms.uOp.value = c.op * Math.pow(op, c.exp) * (i === capas.length - 1 ? 1 : tenue);
       ojoLocal(c.m, c.mat.uniforms.uOjo);
     }
   };
@@ -1282,6 +1258,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const pila = pilaStarship();
   const booster = pila.userData.booster as THREE.Group;
   const nave = pila.userData.nave as THREE.Group;
+  // Rol de cada vehículo (los bancos de prueba los buscan sin depender de su alto: scripts/llamas-banco).
+  booster.userData.rol = 'propulsor';
+  nave.userData.rol = 'nave';
   pila.remove(booster, nave);
   if (OPTIMIZAR_3D) for (const v of [booster, nave]) optimizarPieza(v, {lod: false});
   // Otro cohete (infraestructura espacial): se apagan las mallas de Starship y se cuelgan sus dos etapas en los mismos
@@ -1301,15 +1280,18 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   }
   nave.position.set(0, 0, 0);
   grupo.add(booster, nave);
-  const pBooster = columna();
+  // Al nivel del mar la columna de 33 Raptor sale casi blanca en las fotos (sobreexpuesta), con sólo un filo amarillo-
+  // naranja (IFT-5, «Liftoff» de Jurvetson); con la paleta naranja de antes, a escala de vídeo el blanco del núcleo se
+  // mezclaba con el halo y quedaba un palito naranja (núcleo 0,00 en todos los fotogramas del reel).
+  const pBooster = columna({nucleo: '#FFFFFF', llama: '#FFF2D8', tibio: '#FFC274', halo: '#FF8A3A'});
   booster.add(pBooster.grupo);
   const pNave = columna({nucleo: '#F6F9FF', llama: '#FFF0C8', tibio: '#FFB25C', halo: '#FF7A2A'}, 0.7);
   pNave.grupo.position.z = -1.2;
   nave.add(pNave.grupo);
   // 33 llamas individuales que se funden en la columna (sólo se distinguen en primer plano).
-  const geoLlama = new THREE.CylinderGeometry(0.5, 0.95, 1, 12, 8, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+  const geoLlama = new THREE.CylinderGeometry(0.5, 0.95, 1, 12, 24, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
   const matLlama = new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false,
-    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 1}, uDiamantes: {value: 1.1}, uEntrada: {value: 0.04}, uCaida: {value: 2.6},
+    ...MEZCLA_LUZ, side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 1}, uDiamantes: {value: 1.1}, uEntrada: {value: 0.04}, uCaida: {value: 2.6}, uRuga: {value: 0.5},
       uCaliente: {value: lin('#EEF5FF')}, uTibio: {value: lin('#FFE3A6')}, uFrio: {value: lin('#FF9A3C')}, uOjo: {value: new THREE.Vector3()}}});
   const llamas = new THREE.InstancedMesh(geoLlama, matLlama, 33);
   {
@@ -1324,9 +1306,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   // Llama desviada en la plataforma: con la pila sobre la mesa, el chorro de los 33 Raptor choca con la placa de acero
   // refrigerada (agua del «deluge») y sale a ras de suelo en abanico, una bola anaranjada más ancha que la mesa (como
   // en los IFT). Doce conos horizontales radiales; se apaga cuando el propulsor sube ~60 m.
-  const desvio = new THREE.InstancedMesh(new THREE.CylinderGeometry(2.2, 7.5, 1, 12, 8, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
+  const desvio = new THREE.InstancedMesh(new THREE.CylinderGeometry(2.2, 7.5, 1, 16, 24, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
     new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ,
-      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uEntrada: {value: 0.02}, uCaida: {value: 1.4},
+      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uEntrada: {value: 0.02}, uCaida: {value: 1.4}, uRuga: {value: 1.2},
         uCaliente: {value: lin('#FFF1C8')}, uTibio: {value: lin('#FF9A3C')}, uFrio: {value: lin('#D9541C')}, uOjo: {value: new THREE.Vector3()}}}), 12);
   {
     const m = new THREE.Matrix4();
@@ -1347,14 +1329,20 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   disco.position.z = -0.05;
   disco.scale.set(kR, kR, 1);
   booster.add(disco);
-  const haloBase = destello('#FFC37A');
+  // Luces de las llamas del propulsor y de la nave (src/llama-incandescente.ts).
+  const luzB = luzLlama('#FFB070');
+  const luzN = luzLlama('#FFC48A');
+  grupo.add(luzB.luz, luzN.luz);
+  const _escala = new THREE.Vector3();
+  const escalaMundo = () => (grupo.updateWorldMatrix(true, false), _escala.setFromMatrixScale(grupo.matrixWorld).x);
+  const haloBase = destello('#FFC37A', texBrilloLlama());
   booster.add(haloBase.obj);
-  const haloNave = destello('#FFD9A0');
+  const haloNave = destello('#FFD9A0', texBrilloLlama());
   nave.add(haloNave.obj);
   // Chorros por las rejillas del anillo de separación en caliente (12, radiales, hacia fuera y atrás).
   const chorros = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.7, 2.2, 1, 10, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5),
     new THREE.ShaderMaterial({vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ,
-      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uEntrada: {value: 0.04}, uCaida: {value: 2},
+      side: THREE.DoubleSide, uniforms: {uT: {value: 0}, uOp: {value: 0}, uDiamantes: {value: 0}, uEntrada: {value: 0.04}, uCaida: {value: 2}, uRuga: {value: 1.0},
         uCaliente: {value: lin('#FFF4DA')}, uTibio: {value: lin('#FF9A3C')}, uFrio: {value: lin('#E2541A')}, uOjo: {value: new THREE.Vector3()}}}), 12);
   {
     const m = new THREE.Matrix4();
@@ -1794,7 +1782,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
-    const parp = 0.94 + 0.06 * Math.sin(t * 47) * Math.sin(t * 29);
+    // Parpadeo de banda ancha (src/llama-incandescente.ts): antes dos senos (47 y 29 rad/s), un temblor regular.
+    const parpLuz = parpadeoLlama(t);
+    const parp = 1 + 0.3 * (parpLuz - 1);
     // Arranque escalonado de los 33 Raptor (~2 s hasta empuje pleno, antes del despegue en +2,2 s): el fogonazo de la
     // mesa crecía ×2,8 en 0,5 s (crítico de vídeo 9:16, t1,5, 12-11).
     const empuje = suave(0, 2.0, s);
@@ -1825,9 +1815,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
       const at = suave(390, 393, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       opB = Math.max(bb, at);
-      rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
-      largoB = Math.max((at > bb ? 55 : 60) * parp, (50 * mppB) / (k * fpB));
-      anchoB = at > bb ? 1.1 : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
+      // Encendido de aterrizaje: 13 Raptor hasta ~T+6:41 y luego 3 (IFT-5). En las fotos de Jurvetson la llama de los 13
+      // es un bulbo blanco más ancho que el propulsor (≈ 1,3 diámetros) y ~4 diámetros de largo; con 3, más estrecha.
+      const trece = 1 - suave(399, 403, T);
+      rB = Math.max(at > bb ? 2.8 + 1.8 * trece : 3.2, (3 * mppB) / (k * fpB));
+      largoB = Math.max((at > bb ? 42 + 10 * trece : 60) * parp, (50 * mppB) / (k * fpB));
+      anchoB = at > bb ? 1.25 + 0.3 * trece : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
     } else if (separado) {
       const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
       opB = bb;
@@ -1838,7 +1831,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // Penacho en altura: se abre y se vuelve translúcido (aire enrarecido; retransmisiones de los IFT, T+1:30–2:40). Con la
     // opacidad de la plataforma era una cuña naranja maciza de decenas de km sobre el golfo (QA 12-11, t=13–20 s).
     const tenue = separado ? 1 : 1 - 0.4 * suave(12000, 45000, altB);
-    pBooster.fijar(t, rB, largoB, anchoB, opB * tenue * (booster.visible ? 1 : 0));
+    pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0), separado ? 0 : suave(2500, 20000, altB), tenue);
     {
       const sobre = booster.position.z - mesa;
       const opD = separado ? 0 : opB * (1 - suave(20 * kfp, 140 * kfp, sobre));
@@ -1856,6 +1849,15 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     if (llamas.visible) ojoLocal(llamas, matLlama.uniforms.uOjo);
     (disco.material as THREE.MeshBasicMaterial).opacity = opB;
     haloBase.fijar(new THREE.Vector3(0, 0, -6), Math.max(40, (34 * mppB) / (k * fpB)) * parp, 0.7 * opB);
+    // La llama alumbra: luz cálida a un cuarto del chorro, con alcance de ~2,5 largos de llama (humo, nube, torre, mesa y
+    // el propio propulsor se tiñen y parpadean con ella; IFT-5: la nube de vapor naranja junto a la columna).
+    {
+      const largoMundo = largoB * booster.scale.x * escalaMundo();
+      if (opB > 0.02 && booster.visible && largoMundo > 0) {
+        const pos = booster.position.clone().addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(booster.quaternion), largoB * booster.scale.x * 0.25);
+        luzB.fijar(pos, largoMundo * 2.5, 3.2 * opB * parpLuz);
+      } else luzB.fijar(null, 0, 0);
+    }
 
     // Nave: separación en caliente (enciende 1,5 s antes de soltar), hasta el SECO; luego el encendido de aterrizaje.
     const altN = naveAlt(T);
@@ -1879,8 +1881,15 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     }
     rN = Math.max(rN, (3 * mppNv) / kN);
     largoN = Math.max(largoN, (46 * mppNv) / kN);
-    pNave.fijar(t, rN, largoN, anchoN, opN * (nave.visible ? 1 : 0));
+    pNave.fijar(t, rN, largoN, anchoN, opN * (nave.visible ? 1 : 0), suave(20000, 60000, altN));
     haloNave.fijar(new THREE.Vector3(0, 0, -5), Math.max(30, (26 * mppNv) / kN), 0.75 * opN);
+    {
+      const largoMundo = largoN * nave.scale.x * escalaMundo();
+      if (opN > 0.02 && nave.visible && largoMundo > 0) {
+        const pos = nave.position.clone().addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(nave.quaternion), largoN * nave.scale.x * 0.25);
+        luzN.fijar(pos, largoMundo * 2.5, 2.4 * opN * parpadeoLlama(t, 7));
+      } else luzN.fijar(null, 0, 0);
+    }
     // Chorros del anillo (sólo con la nave aún encima).
     const opCh = sep ? suave(T_SEP - 1.5, T_SEP - 0.9, T) * (1 - suave(T_SEP - 0.1, T_SEP + 0.6, T)) : 0;
     chorros.visible = opCh > 0.01;
@@ -2044,8 +2053,14 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       if (tipo === 2) b.c.lerp(polvo, 0.55);
       // Fuego del chorro reflejado en la base de la nube.
       const d = Math.hypot(x, y, z);
-      const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180);
-      b.c.lerp(naranja, 0.75 * brillo);
+      // La llama es una fuente de luz: la nube junto a ella no sólo cambia de tono, se ENCIENDE (suma luz y pasa del
+      // blanco del sol; IFT-5, «Liftoff» y «Ignition» de Jurvetson: vapor amarillo-naranja más claro que el lado al sol)
+      // y parpadea con la llama.
+      const brillo = 1.5 * engOn * Math.exp(-d / (110 * fNube)) * Math.exp(-altPila / 300) * parpLuz;
+      b.c.lerp(naranja, 0.6 * Math.min(1, brillo));
+      b.c.r += 1.0 * 0.9 * brillo;
+      b.c.g += 0.62 * 0.9 * brillo;
+      b.c.b += 0.28 * 0.9 * brillo;
       let hueco = 1;
       if (engOn > 0.02 && z < bL.z + 10 * fpB && z > bL.z - largoL) {
         const bajoBase = Math.max(0, bL.z - z);
