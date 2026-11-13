@@ -76,8 +76,9 @@ def main(carpeta):
                    'texto': f"llama sin núcleo incandescente casi blanco en {len(sin_nucleo)} fotograma(s) "
                             f"(t = {', '.join(f'{x:g}' for x in sin_nucleo[:6])}): en las fotos reales el chorro satura a blanco "
                             "junto a la tobera"
-                            + (f" (el cuadro no pasa de {max(techo) * 255:.0f}/255: la curva fílmica de src/lente-mapa.ts lleva el 1,0 a "
-                               "0,875 y ninguna luz puede salir blanca)" if techo and max(techo) < 0.93 else '')})
+                            + (f" (el cuadro no pasa de {max(techo) * 255:.0f}/255: la llama no llega a la película como emisión; "
+                               "su sombreador debe escribir la marca EMISION_MARCA (alfa 250, src/luz-piezas3d.ts) para que el hombro "
+                               "de emisión de src/lente-mapa.ts la lleve a blanco)" if techo and max(techo) < 0.93 else '')})
     return {'hallazgos': hz}
 
 
