@@ -197,6 +197,7 @@ type GestorDiag = {_sourceLoaded?: boolean; _paused?: boolean; used?: boolean; g
  * relieve); sin cámara de seguimiento, nada cambia.
  */
 const nivelSueloCobertura = (map: maplibregl.Map, v: Vista) => {
+  // Con el suelo del rayo central (con el del borde de abajo, t27,5 daba lo mismo y t7,6 pedía 78 teselas en vez de 26).
   const d = v.elevacion ? Math.max(0, Math.floor(v.zoom - zoomSuelo({...v, inclinacion: Math.max(0, v.inclinacion - CAMPO_VERTICAL / 2)}) - 0.5)) : 0;
   // Por debajo de ~60° de inclinación MapLibre pide TODO el cuadro a un solo nivel (el del zoom de la vista y el tamaño de
   // tesela de la fuente): se baja ese nivel declarando la tesela 2^d veces más grande (la imagen y su URL no cambian).

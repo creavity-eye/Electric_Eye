@@ -49,13 +49,16 @@ try {
     const ult = fotos[fotos.length - 1];
     const f = `${SAL}/${nombre}.png`;
     if (ult?.url) writeFileSync(f, Buffer.from(ult.url.split(',')[1], 'base64'));
-    // Todas las esperas, también la del fotograma de calentamiento (el primero de la lista se pinta dos veces): es la fría.
+    // Todas las esperas, también la del fotograma de calentamiento (el primero de la lista se pinta dos veces).
     const esperas = e.esperas ?? [];
-    const peor = Math.max(...esperas.map((x) => x[1]));
+    // El primero es el frío (estilo, fuentes y teselas desde cero; en SwiftShader 10–21 s): < 30 s, el plazo sin progreso.
+    // Los siguientes, < 20 s.
+    const fria = esperas[0]?.[1] ?? 0;
+    const peor = Math.max(0, ...esperas.slice(1).map((x) => x[1]));
     const agotadas = esperas.filter((x) => x[2]).length;
     const c = e.costa ?? {}, cob = e['cobertura-suelo'] ?? {};
     const cargadas = c.estados?.loaded ?? 0, pend = Object.entries(c.estados ?? {}).filter(([k]) => k !== 'loaded' && k !== 'errored').reduce((a, [, n]) => a + n, 0);
-    ok(peor < 20000 && !agotadas, `${nombre}: espera de «listo» ${(peor / 1000).toFixed(1)} s (< 20 s), ${agotadas} agotadas`);
+    ok(fria < 30000 && peor < 20000 && !agotadas, `${nombre}: espera de «listo» ${(fria / 1000).toFixed(1)} s el fotograma frío (< 30 s) y ${(peor / 1000).toFixed(1)} s los demás (< 20 s), ${agotadas} agotadas`);
     ok(costa > 0 && cargadas > 0 && !pend, `${nombre}: orilla pedida (${costa} peticiones /costa) y cargada (${cargadas} teselas, ${pend} pendientes)`);
     ok((cob.visibles ?? 1e9) <= 200, `${nombre}: cobertura con ${cob.visibles} teselas (≤ 200; la cámara de seguimiento pedía 843)`);
     return {f, e};
