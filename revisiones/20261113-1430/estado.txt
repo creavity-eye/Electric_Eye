@@ -1,16 +1,15 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 13/11/2026, 14:51:10
+Actualizado: 13/11/2026, 14:53:22
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
-Avance: 288 de 2280 fotogramas (12 %) · piezas 0 de 8 terminadas
-Páginas (1): p1 pieza 1/8 dibujando 281/300
+Avance: 294 de 2280 fotogramas (12 %) · piezas 0 de 8 terminadas
+Páginas (1): p1 pieza 1/8 dibujando 294/300
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,21 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 6,9 GB
-Tiempo: 19 min 17 s transcurridos · quedan ~2 h 39 min (medido) · fin previsto 17:30
+Velocidad: 0,08 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 6,7 GB
+Tiempo: 21 min 29 s transcurridos · quedan ~6 h 37 min (medido) · fin previsto 21:30
 Previsión: banco de la página 1: 1,90 fotogramas/s → ~17 min 30 s con 1 página
-ATENCIÓN: sin fotogramas nuevos desde hace 6 min 56 s (a los 10 min se corta y se reintenta desde lo guardado)
 Último aviso: Reintento 1 de 2 tras: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
 Último error: 14:43:59 · 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
 
-Qué hacer: espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.
+Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
