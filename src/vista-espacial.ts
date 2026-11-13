@@ -76,8 +76,9 @@ const ADAPTA_RELEVO = 2.2;
  * `relieve`: opacidad de la luz del relieve del mapa en la tesela del relevo (la del mapa: OPACIDAD_LUZ.hiperreal);
  * `brillo`: destello del Sol en el mar en el relevo (sube a 1 con las nubes; con 1 y la exposición del relevo, QUEMADO).
  * `negro`: punto negro de los niveles de cámara en el relevo (quita la neblina; baja a 0 al llegar a la nave).
+ * `nubesDesde`/`nubesEn`: segundos tras el relevo en que empiezan las nubes del día y duración de su entrada.
  */
-const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0};
+const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0, nubesDesde: 1.0, nubesEn: 1.0};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -88,8 +89,6 @@ const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: 
  * elevación no baja de 35°.
  */
 const ELEVACION_MIN_RELEVO = 35;
-/** Nubes del día en la subida: segundos tras el relevo en que empiezan y duración de su entrada (llenas en ~t40). */
-const NUBES_ENTRADA = [1.0, 1.0] as const;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
 const ZONA_ORIGEN = {semiLon: 5, semiLat: 4, delante: 0};
 const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
@@ -788,15 +787,15 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
   }
   tierraReal?.actualizar(solVista);
-  // Relevo del mapa: el mapa no lleva nubes; las del día entran tras el giro (NUBES_ENTRADA) (sin corte a blanco).
+  // Relevo del mapa: el mapa no lleva nubes; las del día entran tras el giro (RELEVO_LUZ_BASE.nubesDesde) (sin corte a blanco).
   // En la subida, sin la nube global ampliada más de ~6× (velo gris liso en t39 sin la tesela fina); en la órbita, como siempre.
   // La bruma sobre el suelo entra con la del mapa (RELEVO_LUZ_BASE.aire) y llega a la física al acabar el vuelo hacia la nave.
   // Nubes del día (13-11, velo de t38,5–39): a ~290 km mirando el suelo, la foto VIIRS de un día nuboso a media opacidad
   // era un velo beige. No se pueden atar a la altura: la cámara de la subida BAJA de ~290 km (la del mapa) a la altura de la nave (~165 km): la altura no sirve de reloj.
-  // Las nubes entran cuando la cámara ya ha girado por tierra y empieza a mirar al mar de la traza (NUBES_ENTRADA).
+  // Las nubes entran cuando la cámara ya ha girado por tierra y empieza a mirar al mar de la traza (RELEVO_LUZ_BASE.nubesDesde).
   const altCamara = camK.position.distanceTo(new THREE.Vector3().setFromMatrixPosition(suelo.matrixWorld)) - R_TIERRA_KM;
   (globalThis as {eeAlturaCamara?: number}).eeAlturaCamara = altCamara;
-  const nubesSubida = t < tr.s0 ? suave01((t - sp - NUBES_ENTRADA[0]) / NUBES_ENTRADA[1]) : 1;
+  const nubesSubida = t < tr.s0 ? suave01((t - sp - relevoLuz().nubesDesde) / relevoLuz().nubesEn) : 1;
   const aireRel = relevoLuz().aire;
   tierraReal?.fijarNubes(nubesSubida, 1 - suave01((t - tr.s0) / ENLACE_INSERCION),
     aireRel + (1 - aireRel) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)),
