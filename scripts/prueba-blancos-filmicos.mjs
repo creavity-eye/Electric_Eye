@@ -85,6 +85,9 @@ ok(pesoGLSL.test(lm) && pesoGLSL.test(cg) && rampaGLSL.test(lm) && rampaGLSL.tes
   'peso de emisión, rampa de luminancia y exposición iguales en FS y en el compositor GPU');
 ok(/pesoEmision\(ma\[i \+ 3\]\)/.test(lm) && /emisionFilmica\(r0 \/ 255, g0 \/ 255, b0 \/ 255\)/.test(lm), 'la ruta de CPU usa emisionFilmica y pesoEmision');
 ok(/#ifdef EMISION_MARCA[\s\S]*250\.0 \/ 255\.0/.test(ll), 'el sombreador de la llama escribe la marca de emisión (alfa 250) en su pase de marca');
+const ea = readFileSync(join(RAIZ, 'src/efectos-ataque.ts'), 'utf8');
+ok((ea.match(/#ifdef EMISION_MARCA/g) ?? []).length >= 2 && /uLuzPropia && !\(s\.uniforms\.uLuzPropia\.value > 0\.5\)\) return null/.test(lp),
+  'fuego y explosiones (partículas y estelas con luz propia) también marcan su emisión; el humo no');
 ok(/ALFA_EMISION = 250 \/ 255/.test(lp) && /MinEquation/.test(lp) && /AdditiveBlending\) ocultos\.push/.test(lp),
   'el pase de marca usa mezcla MIN para la emisión y deja fuera lo aditivo (los halos no borran la marca del núcleo)');
 ok(/fijarSolPiezas\([^;]*peli\)/.test(ca), 'con película la emisión se marca siempre, no solo a la hora dorada (src/capas.ts)');

@@ -53,6 +53,8 @@ const emisoras = new WeakMap<THREE.ShaderMaterial, THREE.ShaderMaterial>();
 const marcaEmision = (x: THREE.Material) => {
   const s = x as THREE.ShaderMaterial;
   if (!s.isShaderMaterial || !s.fragmentShader?.includes('EMISION_MARCA')) return null;
+  // Partículas y estelas: solo las de luz propia (fuego, explosión) emiten; el humo tapa con su propio material.
+  if (s.uniforms?.uLuzPropia && !(s.uniforms.uLuzPropia.value > 0.5)) return null;
   let m = emisoras.get(s);
   if (!m) {
     m = new THREE.ShaderMaterial({vertexShader: s.vertexShader, fragmentShader: s.fragmentShader, uniforms: s.uniforms,
