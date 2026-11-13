@@ -532,6 +532,7 @@ export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number)
 // (perfil del reel «De Necoclí a la ISS», 12-11). Mismo cálculo, mismo orden y mismas constantes que la versión CPU.
 const FRAG_FOTO = `#version 300 es
 precision highp float;
+#define OCRE 0.4 // OCRE_TIERRA
 precision highp int;
 uniform sampler2D img;
 uniform sampler2D curva;
@@ -546,13 +547,14 @@ vec3 cromaFoto(vec3 C) {
   float q = clamp(((mx - mn) / mx - 0.3) / 0.45, 0.0, 1.0);
   float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
   float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
-  // Croma de la tierra (ver cromaTierra en TS): mismo cálculo.
+  // Croma y tono de la tierra (ver cromaTierra, pesoTierra y OCRE_TIERRA en TS): mismo cálculo.
   float s = (mx - mn) / mx;
-  if (s > 0.16) {
-    float w = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.78) / 0.12, 0.0, 1.0) * clamp((0.85 - l / 255.0) / 0.12, 0.0, 1.0);
-    k *= 1.0 - w * (1.0 - (0.16 + (s - 0.16) * 0.45) / s);
-  }
-  return vec3(l) + (C - vec3(l)) * k;
+  float w = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.5) / 0.15, 0.0, 1.0) * clamp((0.85 - l / 255.0) / 0.12, 0.0, 1.0)
+    * (1.0 - clamp((C.r - 170.0) / 30.0, 0.0, 1.0) * clamp((s - 0.4) / 0.15, 0.0, 1.0));
+  if (s > 0.16) k *= 1.0 - w * (1.0 - (0.16 + (s - 0.16) * 0.45) / s);
+  vec3 D = vec3(l) + (C - vec3(l)) * k;
+  float t = OCRE * w * max(0.0, D.g - D.r);
+  return vec3(D.r + t, D.g - 0.297 * t, D.b);
 }
 // Agua somera clara (ver aguaSomera en TS): mismo cálculo.
 float aguaSomera(float r0, float g0, float b0, float L0) {
@@ -566,7 +568,7 @@ void main() {
   float r0 = c.r, g0 = c.g, b0 = c.b;
   if (r0 > 140.0 && r0 > 2.2 * g0 && r0 > 2.2 * b0) { o = t; return; }
   float L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255.0;
-  float agua = (L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.32 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
+  float agua = (L0 < 0.36 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.36 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
   agua = max(agua, aguaSomera(r0, g0, b0, L0));
   if (agua > 0.0 && p.x > 0 && p.y > 0 && p.x < tam.x - 1 && p.y < tam.y - 1) {
     vec3 s = vec3(0.0);
@@ -579,7 +581,7 @@ void main() {
   float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
   float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   float L2 = texelFetch(curva, ivec2(int(min(1023.0, floor(L * 1023.0 + 0.5))), 0), 0).r;
-  L2 = L2 + (L - L2) * 0.85 * agua;
+  L2 = L2 + (L - L2) * 0.93 * agua;
   float kk = L > 1e-4 ? L2 / L : 0.0;
   float wl = L2 > 0.35 ? min(1.0, (L2 - 0.35) / 0.15) * max(0.0, min(1.0, (0.82 - L2) / 0.2)) : 0.0;
   bool calido = r0 > 1.25 * b0 + 4.0;
@@ -700,9 +702,9 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   m /= Math.ceil(n / 3);
   const gam = Math.min(1.15, Math.max(0.6, Math.log(0.33) / Math.log(Math.min(0.9, Math.max(0.08, m)))));
   const S = (y: number) => y + 0.35 * y * (1 - y) * (y - 0.4); // S suave alrededor del gris medio
-  // Hombro largo (12-11, «el pueblo reventado a crema»): desde 0,72 con techo 0,90 los tejados y la arena de Necoclí se
-  // apilaban en 0,84–0,86 sin textura. Desde 0,62 y más lento (techo 0,88) lo claro conserva la pendiente: 0,9 → 0,79,
-  // 1,1 → 0,84 (antes 0,83 y 0,86), como el rolloff de una película.
+  // Hombro largo (12-11): desde 0,72 con techo 0,90 los tejados, la arena y los campos claros se apilaban en 0,84–0,86 sin
+  // textura (y en 9:16 los campos crema cruzaban el umbral de «sujeto claro» del crítico, ESCALA t33–34). Desde 0,62 y más
+  // lento (techo 0,88): 0,9 → 0,79 y 1,1 → 0,84 (antes 0,83 y 0,86), como el rolloff de una película.
   const hombro = (y: number) => (y < 0.62 ? y : 0.62 + 0.26 * (1 - Math.exp(-(y - 0.62) / 0.26)));
   // Sin techo en 1 antes del hombro (12-11): todo lo que pasaba del p99,5 (los tejados y la arena de un pueblo que ocupa
   // más del 0,5 % del cuadro) se aplastaba en el mismo valor y el pueblo salía en una meseta crema sin textura. Hasta 1,4
@@ -710,7 +712,9 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   const base = (x: number) => S(Math.min(1.4, nivel(x)) ** gam);
   // Techo de contraste: si p95−p5 pasara de 0,58, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
-  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.46 / Math.max(0.05, c0))); // y abre algo si se queda corto
+  // Abre hasta 0,5 (0,46 hasta el 13-11): con la tierra sin croma de más ni luces crema del sombreado, Urabá bajaba de 0,43 a
+  // 0,40 de contraste (prueba-perfil-luz); el contraste vuelve por la curva global, no por el relieve.
+  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.5 / Math.max(0.05, c0)));
   const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
   const TT = 1024;
   const curva = new Float32Array(TT);
@@ -742,24 +746,39 @@ export const cromaFoto = (R: number, G: number, B: number): [number, number, num
   // CPU y la GPU caían a lados distintos por redondeo (hasta 29 niveles en ocres, prueba-render-rapido f0030).
   const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
   const k = (1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8))) * cromaTierra(R, G, B, l);
-  return [l + (R - l) * k, l + (G - l) * k, l + (B - l) * k];
+  const r = l + (R - l) * k, g = l + (G - l) * k;
+  const t = OCRE_TIERRA * pesoTierra(R, G, B, l) * Math.max(0, g - r);
+  return [r + t, g - 0.297 * t, l + (B - l) * k];
+};
+/**
+ * Tono ocre de la tierra (12-11, 2.ª vuelta): calentar con la película subía la saturación (índice QUEMADO 1,42) y sin ella
+ * la tierra quedaba fría (R/B 1,14 < 1,25). AI Telly es más ocre que verde (G/R de la tierra 0,91; el reel 1,0–1,05):
+ * en la familia verde-amarilla el rojo sube hacia el verde (el 40 % de la diferencia; con el 80 % Urabá se volvía sabana seca) y el verde baja lo que mantiene la
+ * luminancia (−0,297·t). La saturación (máx − mín)/máx casi no cambia y el R/B sube: calor sin croma.
+ */
+export const OCRE_TIERRA = 0.4;
+/** Peso de la familia verde-amarilla de la tierra (rojo ≥ azul, verde ≥ 0,78·rojo, luz < 0,85), en rampas. */
+// Desde G/R 0,5 (los ocres y pardos de la tierra también: con el corte en 0,78 la tierra ocre seguía a saturación 0,30–0,34)
+// y sin las llamas: lo rojo-naranja muy claro y saturado (R > 170 y saturación > 0,4: el penacho, capa 3D en el mismo lienzo).
+export const pesoTierra = (R: number, G: number, B: number, l: number) => {
+  const mx = Math.max(R, G, B), s = mx > 0 ? (mx - Math.min(R, G, B)) / mx : 0;
+  return Math.min(1, Math.max(0, (R - B) / 8)) * Math.min(1, Math.max(0, (G / Math.max(1, R) - 0.5) / 0.15))
+    * Math.min(1, Math.max(0, (0.85 - l / 255) / 0.12))
+    * (1 - Math.min(1, Math.max(0, (R - 170) / 30)) * Math.min(1, Math.max(0, (s - 0.4) / 0.15)));
 };
 /**
  * Croma de la tierra (12-11, queja del usuario «está quemado… que siempre se vea cálido, armónico»): la tierra verde y
  * amarilla del reel salía ácida (saturación mediana 0,34–0,40 y croma de los amarillo-verdes 0,13–0,19) frente a los planos
  * aéreos de AI Telly (0,22–0,33 y 0,06–0,10; execution/critico_video.py, QUEMADO). Por encima de saturación 0,16 se
- * comprime ×0,45 (0,38 → 0,26; 0,5 → 0,31): el verde sigue verde, no gris. Solo en la familia verde-amarilla (rojo ≥ azul
- * y verde ≥ 0,78·rojo: ni el agua, ni las llamas naranjas, ni los pins, ni la roca rojiza) y no en las luces muy altas
- * (≥ 0,85: el núcleo blanco-amarillo del penacho). Todo en rampas: la CPU y la GPU (FRAG_FOTO y src/compositor-gl.ts)
+ * comprime ×0,45 (0,38 → 0,26; 0,5 → 0,31): el verde sigue verde, no gris. Solo en la tierra (pesoTierra: rojo ≥ azul,
+ * verde ≥ 0,5·rojo, sin las llamas ni las luces ≥ 0,85). Todo en rampas: la CPU y la GPU (FRAG_FOTO y src/compositor-gl.ts)
  * caen al mismo lado aunque redondeen distinto. Devuelve el factor sobre la croma (C − l).
  */
 export const cromaTierra = (R: number, G: number, B: number, l: number) => {
   const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
   const s = mx > 0 ? (mx - mn) / mx : 0;
   if (s <= 0.16) return 1;
-  const w = Math.min(1, Math.max(0, (R - B) / 8)) * Math.min(1, Math.max(0, (G / Math.max(1, R) - 0.78) / 0.12))
-    * Math.min(1, Math.max(0, (0.85 - l / 255) / 0.12));
-  return 1 - w * (1 - (0.16 + (s - 0.16) * 0.45) / s);
+  return 1 - pesoTierra(R, G, B, l) * (1 - (0.16 + (s - 0.16) * 0.45) / s);
 };
 export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
   const {curva, fR, fB, luz} = parametrosFoto(ctx.canvas, w, h, sol);
@@ -779,8 +798,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       // Rojo de señal (pins, flechas, marcas: R > 2,2·G y > 2,2·B) no es terreno: sin curva ni viraje (el pin salía negro
       // sobre el desierto, cuyo punto negro estaba alto).
       if (r0 > 140 && r0 > 2.2 * g0 && r0 > 2.2 * b0) continue;
-      // Agua: oscura, azul ≥ rojo y azul ≥ 0,9·verde (mar abierto y golfo turbio; la selva tiene azul < 0,8·verde).
-      const agua = Math.max(L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.32 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0, aguaSomera(r0, g0, b0, L0));
+      // Agua: oscura (< 0,36; 0,32 hasta el 13-11: con la foto menos recortada el agua de Urabá pasaba del umbral, recibía
+      // la curva entera y salía con 1,37× el detalle fino de la base), azul ≥ rojo y azul ≥ 0,9·verde (la selva < 0,8·verde).
+      const agua = Math.max(L0 < 0.36 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.36 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0, aguaSomera(r0, g0, b0, L0));
       if (agua > 0 && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
         let sr2 = 0, sg2 = 0, sb2 = 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -800,7 +820,9 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const r = r0 * fR, g = g0 / 255, b = b0 * fB;
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       let L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
-      L2 = L2 + (L - L2) * 0.85 * agua; // en el agua, casi sin cambio: la textura no da para más
+      // En el agua, casi sin cambio (7 % de la curva; 15 % hasta el 13-11: con la foto menos recortada, raster-contrast 0,18, la
+      // curva abría más y el agua de Urabá salía con 1,37× el detalle fino de la base, prueba-perfil-luz ≤ 1,3).
+      L2 = L2 + (L - L2) * 0.93 * agua;
       const kk = L > 1e-4 ? L2 / L : 0;
       // Calor de las luces hasta 0,82 (antes se apagaba en 0,74): con el mar de agua viva (azul petróleo y cabrilleo, 12-11)
       // las luces de Urabá quedaban en R/B 1,13 (perfil ≥ 1,15; referente de hora dorada 1,25–1,6). Por encima de 0,82

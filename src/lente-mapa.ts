@@ -77,6 +77,25 @@ export const curvaFilmica = (x: number) => {
   return y;
 };
 
+/**
+ * Croma de la tierra DESPUÉS del calor (12-11, 2.ª vuelta del «quemado»): las ganancias de hora dorada suben la saturación
+ * de la tierra (índice QUEMADO 1,15–1,37 con la tierra a R/B 1,4). Con el calor ya puesto, por encima de saturación 0,2 se
+ * comprime ×0,45 hacia la luminancia del píxel, solo en la tierra (rojo ≥ azul), sin las llamas (rojo > 170/255 y
+ * saturación > 0,4) ni las luces > 0,85. Valores 0–1. Misma cuenta en el sombreador (FS) y en src/compositor-gl.ts.
+ */
+export const SAT_TIERRA_PELI = 0.2, PEND_TIERRA_PELI = 0.5;
+export const tierraPelicula = (r: number, g: number, b: number): [number, number, number] => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const sx = mx > 0 ? (mx - mn) / mx : 0;
+  if (sx <= SAT_TIERRA_PELI) return [r, g, b];
+  const Y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const w = Math.min(1, Math.max(0, (r - b) * 255 / 8)) * (1 - Math.min(1, Math.max(0, (r * 255 - 170) / 30)) * Math.min(1, Math.max(0, (sx - 0.4) / 0.15)))
+    * Math.min(1, Math.max(0, (0.85 - Y) / 0.12));
+  // Los amarillo-verdes más que los ocres (QUEMADO mide su croma: 0,13 frente a 0,08 de AI Telly; el ocre lleva el R/B).
+  const pend = PEND_TIERRA_PELI - 0.12 * Math.min(1, Math.max(0, (g / Math.max(1e-3, r) - 0.75) / 0.2));
+  const k = 1 - w * (1 - (SAT_TIERRA_PELI + (sx - SAT_TIERRA_PELI) * pend) / sx);
+  return [Y + (r - Y) * k, Y + (g - Y) * k, Y + (b - Y) * k];
+};
 /** Ganancias R y B hacia la hora dorada a partir de las medias del cuadro (exportado para la prueba numérica). */
 export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: number, calor = 0.52, base = 1) => {
   const k = Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
@@ -106,6 +125,15 @@ void main(){
     r += (L(t.r,3) - r) * a; b += (L(t.b,3) - b) * a;
   }
   float Y = .2126*r + .7152*g + .0722*b;
+  { // croma de la tierra tras el calor (tierraPelicula en TS); las piezas 3D no
+    float mx = max(r, max(g, b)), sx = mx > 0. ? (mx - min(r, min(g, b))) / mx : 0.;
+    if (sx > .2) {
+      float w = (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
+      float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
+      float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
+      r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
+    }
+  }
   if (Y > 200./255.) { float a = min(.5, (Y - 200./255.) / (110./255.)); r += (Y-r)*a; g += (Y-g)*a; b += (Y-b)*a; }
   o = vec4(r, g, b, t.a);
 }`;
@@ -165,21 +193,50 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
   const mc = muestraPeli.getContext('2d', {willReadFrequently: true})!;
   mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
-  // Medias de la TIERRA (12-11, «quemado… amarillo ácido»): con el golfo de Urabá en medio cuadro, la media del cuadro
-  // entero quedaba fría y las ganancias se iban al tope (+22 % de rojo, −20 % de azul): las luces de la tierra salían a
-  // R/B 1,6 (AI Telly, planos aéreos de paisaje: 1,24–1,48, mediana 1,31). Se mide sin el agua ni el cielo (azul ≥ rojo
-  // y ≥ 0,9·verde, la misma definición del agua que el etalonaje; elegir «rojo > azul» sesgaba la media hacia lo cálido y la
-  // tierra se quedaba en R/B 1,03) y hacia 1,2 + 0,2·k (la tierra de AI Telly, 1,23–1,53, mediana 1,30; prueba-cine-pelicula
-  // ≥ 1,25 con el sol a 12°, k ≈ 0,5: con 1,0 + 0,4·k se quedaba en 1,11). Con menos de un 15 % de tierra, el cuadro entero.
-  let sr = 0, sb = 0, tr = 0, tb = 0, nt = 0;
+  // Hora dorada medida en la TIERRA y DESPUÉS de la curva (12-11, «quemado… amarillo ácido»). Con el golfo de Urabá en
+  // medio cuadro la media del cuadro entero quedaba fría y las ganancias se iban al tope (+22 % de rojo, −20 % de azul):
+  // las luces de la tierra salían a R/B 1,6 (AI Telly, planos aéreos de paisaje: 1,24–1,48, mediana 1,31). Medida solo en
+  // la tierra pero ANTES de la curva, el hombro fílmico (que comprime más el rojo alto que el azul) y la bruma de después
+  // dejaban la tierra en R/B 1,11–1,14 (prueba-cine-pelicula ≥ 1,25). Ahora se buscan las ganancias (bisección) que llevan
+  // la tierra de la muestra, ya con la curva, a 1,3 + 0,12·k. Tierra = todo menos el agua (oscura, < 0,32, con azul ≥ rojo
+  // y ≥ 0,9·verde: la definición del etalonaje y de naturalidad_foto.py; quitando también lo claro azulado la muestra salía
+  // 0,13 más cálida que la imagen y las ganancias se quedaban cortas). Con menos de un 15 % de tierra, el cuadro entero como antes.
+  let sr = 0, sb = 0;
+  const tR: number[] = [], tG: number[] = [], tB: number[] = [], tA: number[] = [];
+  // Solo por debajo del 45 % del alto: arriba, en un plano inclinado, está el aire lejano (bruma), no el color de la tierra
+  // (la misma franja que mide prueba-cine-pelicula; con la bruma clara en la muestra la tierra se quedaba en R/B 1,16).
   for (let i = 0; i < md.length; i += 4) {
     sr += md[i]; sb += md[i + 2];
-    if (!(md[i + 2] >= md[i] && md[i + 2] >= 0.9 * md[i + 1])) { tr += md[i]; tb += md[i + 2]; nt++; }
+    if ((i >> 2) >= MW * Math.round(MH * 0.45) && !(0.2126 * md[i] + 0.7152 * md[i + 1] + 0.0722 * md[i + 2] < 0.32 * 255 && md[i + 2] >= md[i] && md[i + 2] >= 0.9 * md[i + 1])) {
+      tR.push(md[i] / 255); tG.push(md[i + 1] / 255); tB.push(md[i + 2] / 255);
+      // Lo que la película protege como agua (azul ≥ rojo y oscuro: también las sombras hondas del dosel, que así quedan
+      // frías, como con la luz del cielo) no se calienta: se cuenta igual que lo hará la película.
+      tA.push(md[i + 2] >= md[i] && md[i] + md[i + 1] + md[i + 2] < 330 ? Math.min(0.85, (md[i + 2] - md[i] + 4) / 24) : 0);
+    }
   }
-  const tierra = nt >= 0.15 * (md.length / 4);
-  const {gR, gB, k} = gananciasHoraDorada(tierra ? tr : sr, tierra ? tb : sb, p.calidez, tierra ? 0.2 : 0.52, tierra ? 1.2 : 1);
+  const tierra = tR.length >= 0.15 * 0.55 * (md.length / 4);
+  let {gR, gB, k} = gananciasHoraDorada(sr, sb, p.calidez);
   // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
   const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));
+  if (tierra && k > 0) {
+    const objetivo = 1.3 + 0.12 * k;
+    const rb = (q: number) => {
+      const a = Math.min(1.3, Math.max(1, q)), c = Math.min(1, Math.max(0.75, 1 / q));
+      let r = 0, b = 0;
+      for (let j = 0; j < tR.length; j++) {
+        const rN = curvaFilmica(ct(tR[j])), bN = curvaFilmica(ct(tB[j]));
+        const [rr, , bb] = tierraPelicula(curvaFilmica(ct(Math.min(1.3, tR[j] * a))) * (1 - tA[j]) + rN * tA[j], curvaFilmica(ct(tG[j])),
+          curvaFilmica(ct(tB[j] * c)) * (1 - tA[j]) + bN * tA[j]);
+        r += rr; b += bb;
+      }
+      return r / Math.max(1e-6, b);
+    };
+    let lo = 1, hi = 1.6;
+    if (rb(lo) >= objetivo) hi = 1;
+    else for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; if (rb(m) < objetivo) lo = m; else hi = m; }
+    gR = Math.min(1.3, Math.max(1, hi)); gB = Math.min(1, Math.max(0.75, 1 / hi));
+  }
+  (globalThis as unknown as {eePelicula?: unknown}).eePelicula = {gR, gB, k, tierra, n: tR.length}; // diagnóstico
   const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
   const lR = new Uint8ClampedArray(256), lG = new Uint8ClampedArray(256), lB = new Uint8ClampedArray(256);
   for (let i = 0; i < 256; i++) {
@@ -223,6 +280,7 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
         const a = Math.min(0.85, (b0 - r0 + 4) / 24);
         r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
       }
+      if (!(ma && ma[i + 3] < 255 && ma[i + 3] > 250)) [r, g, b] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255) as [number, number, number];
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       if (L > 200) { // luces muy altas: desaturar hacia el blanco cálido del hombro (AgX)
         const a = Math.min(0.5, (L - 200) / 110);

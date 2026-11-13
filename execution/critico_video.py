@@ -49,6 +49,24 @@ def gris(a):
     return a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 
+def rotulos_sin_caja(m, l):
+    """Máscara de las letras de rótulos (blanco puro sobre placa oscura) dentro de la máscara de sujeto `m`, o None."""
+    from scipy import ndimage
+    blanco = m & (l >= 0.96)
+    if not blanco.any():
+        return None
+    lab, n = ndimage.label(m, structure=np.ones((3, 3), bool))
+    fuera = np.zeros_like(m)
+    for i in range(1, n + 1):
+        c = lab == i
+        if l[c].mean() < 0.96:
+            continue
+        anillo = ndimage.binary_dilation(c, iterations=3) & ~c & ~m
+        if anillo.any() and l[anillo].mean() < 0.3:
+            fuera |= c
+    return fuera if fuera.any() else None
+
+
 def medir_quemado(im, fuera=None):
     """Medidas de lo «quemado» en la TIERRA de un fotograma (PIL RGB). `fuera`: máscara (H×W) de lo que no se juzga
     (cajas de texto). Devuelve None si hay poca tierra."""
@@ -117,6 +135,13 @@ def medir(ruta):
     suj = penacho | claro
     # Máscara holgada (umbrales de luz 0,08 más bajos): un sujeto que solo se oscurece un poco no «encoge».
     suj_r = ((l > 0.47) & (r - b > 0.16) & (r > 0.62) & (sat_px > 0.45)) | ((l > 0.74) & (np.abs(r - b) < 0.12))
+    # Rótulos sin caja: la ficha «109 m · altura de Starship» (t10 del reel Necoclí, 13-11) no llega en `cajas` y sus cifras
+    # blancas (0,99) daban ESCALA ×2,8. Letras = blanco puro (luz ≥ 0,96) sobre una placa oscura (anillo < 0,3); el cohete
+    # (≈ 0,88) y las nubes no son blanco puro y están sobre la tierra.
+    for m_ in (suj, suj_r):
+        texto = rotulos_sin_caja(m_, l)
+        if texto is not None:
+            m_ &= ~texto
     contraste = None
     if suj.mean() > 0.0004:
         from PIL import ImageFilter
@@ -134,7 +159,11 @@ def medir(ruta):
     # Y que sea un objeto, no el horizonte: la bruma clara y los campos al sol del fondo de un plano inclinado (t26 del reel
     # Necoclí, 12-11: manchas crema repartidas por el 36 % del ancho de la franja de arriba) no son algo que se sale; un
     # cohete o una nave que se sale por arriba ocupa una parte estrecha (< 25 % del lado).
-    for franja, lf in ((suj[:bh], l[:bh]), (suj[:, :bw], l[:, :bw]), (suj[:, -bw:], l[:, -bw:])):
+    # Y que sea el CUERPO (claro), no solo la estela: el penacho de la etapa de arriba que entra por el borde mientras la
+    # cámara sigue al propulsor (9:16 t20, 13-11: 0,0015 en main, 0,0017 con la tierra menos saturada) es una estela cortada
+    # por el cuadro, como en las transmisiones de SpaceX; un cohete que se sale lleva su cuerpo claro al borde.
+    cuerpo = suj & ~penacho
+    for franja, lf in ((cuerpo[:bh], l[:bh]), (cuerpo[:, :bw], l[:, :bw]), (cuerpo[:, -bw:], l[:, -bw:])):
         fr = float(franja.mean())
         eje = franja.any(axis=0) if franja.shape[0] < franja.shape[1] else franja.any(axis=1)
         idx = np.nonzero(eje)[0]
@@ -275,6 +304,12 @@ def main(carpeta):
                     a0 = max(a0, r0)
                 else:
                     a1 = max(a1, r1)
+            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+                # Si el cuerpo claro sigue igual y solo cambia el penacho, es un encendido o un apagado de motores (9:16 t17,
+                # 13-11: fin del encendido de vuelta, penacho de 3375 px a 0 con el propulsor igual), no un salto de escala.
+                c0, c1 = areas_sin_bordes(med[i - 1]['suj'] & ~med[i - 1]['mascara'], m['suj'] & ~m['mascara'])
+                if min(c0, c1) > 0.0005 and max(c0, c1) / min(c0, c1) < 1.6:
+                    a0 = a1 = 1.0
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:
