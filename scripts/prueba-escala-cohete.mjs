@@ -29,7 +29,9 @@ const salida = join(TMP, 'modulo.mjs');
 const {writeFileSync} = await import('node:fs');
 writeFileSync(entrada, `export {factorLectura, LLEGADA_ANTES, objetivoSeguido, planMision, relojMision} from '${join(RAIZ, 'src/mision-starship.ts')}';
 export {vistaEn, cortesDe, anchoReferencia} from '${join(RAIZ, 'src/camara.ts')}';
-export {ALTO_STARSHIP, ALTO_SUPER_HEAVY} from '${join(RAIZ, 'src/modelos-nuevos.ts')}';\n`);
+export {ALTO_STARSHIP, ALTO_SUPER_HEAVY} from '${join(RAIZ, 'src/modelos-nuevos.ts')}';
+export {tramoSubidaMapa} from '${join(RAIZ, 'src/mision-starship.ts')}';
+export {ZOOM_RELEVO, INCLINACION_RELEVO, SUBIDA_MAPA} from '${join(RAIZ, 'src/orbita-acople.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`, '--external:three', '--log-level=error']);
 const M = await import(pathToFileURL(salida).href);
 
@@ -38,7 +40,7 @@ const mal = (m) => { fallos++; console.error('MAL:', m); };
 const detalle = process.argv.includes('--detalle');
 const rutas = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const PROYECTOS = rutas.length ? rutas : ['16x9', '9x16'].map((f) => join(RAIZ, `scripts/cine-graficos/proyectos/necocli-iss.${f}.json`));
-const FPS = 30, HASTA = 38, ALTO_TORRE = 146;
+const FPS = 30, HASTA = 38.5, ALTO_TORRE = 146;
 const mpp = (z, lat) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
 // Factor de lectura de ANTES (ventana 1,5–4 km lineal en altura), para comprobar que la prueba lo caza.
 const sv = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -96,7 +98,9 @@ for (const {quién, p, motor} of ENTRADAS) {
     const fac = alto ? M.factorLectura(alto, cuadroM, altV, 1, pesoB) : null;
     const f = alto ? (alto * fac) / cuadroM : null;
     const fAntes = alto ? (alto * factorAntes(alto, cuadroM, altV, 1)) / cuadroM : null;
-    muestras.push({t, T, idx, seguir, v, f, fAntes, fac, cuadroM, obj, conTorre: Boolean(p.camara.find((k) => Math.abs(k.t - inicio) < 1e-9)?.conTorre)});
+    // Subida del mapa antes de la vista espacial (13-11): la cámara se aleja a propósito; se mide aparte (7).
+    const subida = M.tramoSubidaMapa(p.elementos, t);
+    muestras.push({t, T, idx, seguir, v, f, fAntes, fac, cuadroM, obj, subida, conTorre: Boolean(p.camara.find((k) => Math.abs(k.t - inicio) < 1e-9)?.conTorre)});
   }
   // 1) Escala dentro de cada plano.
   const peor = {medio: 0, foto: 0, medioAntes: 0, tm: 0, tf: 0, lim: LIM_MEDIO};
@@ -104,6 +108,7 @@ for (const {quién, p, motor} of ENTRADAS) {
   for (let i = 1; i < muestras.length; i++) {
     const a = muestras[i - 1], b = muestras[i];
     if (motor && a.t < 4.9) continue; // el primer plano es del chat; desde el despegue manda el motor
+    if (a.subida || b.subida || muestras[Math.max(0, i - paso)].subida) continue;
     if (a.idx === b.idx && a.f && b.f) {
       const d = Math.abs(Math.log(b.f / a.f));
       if (d > peor.foto) { peor.foto = d; peor.tf = b.t; }
@@ -168,7 +173,26 @@ for (const {quién, p, motor} of ENTRADAS) {
   if (fuera) mal(`${quién}: en ${fuera.t.toFixed(2)} s (≤ 3 s antes de la captura) la torre, la mesa o el propulsor no están en cuadro (regla dura 7)`);
   // La llegada acaba en primer plano de la torre (crítica del 12-11: terminaba con la torre al ~15 % del alto): ≥ 45 %
   // desde captura + 1,5 s hasta el corte al espacio, en el mismo plano.
-  const fin45 = muestras.filter((m) => m.t >= r.captura + 1.5 && m.t <= Math.min(r.espacio, HASTA));
+  const fin45 = muestras.filter((m) => m.t >= r.captura + 1.5 && m.t <= Math.min(r.espacio, HASTA) && !m.subida);
+  // 7) Subida del mapa (13-11, «corte seco Tierra → órbita»): en los SUBIDA_MAPA s antes del relevo la cámara se aleja de
+  //    la torre sin cortes: zoom que solo baja, ≤ 0,35 niveles por fotograma, mismo centro y rumbo, y llega al relevo con
+  //    ZOOM_RELEVO e INCLINACION_RELEVO (la vista espacial arranca con esa misma cámara: prueba-encuadre-orbita, 9).
+  {
+    const sub = muestras.filter((m) => m.subida);
+    if (!sub.length) mal(`${quién}: no hay subida del mapa antes de la vista espacial`);
+    for (let i = 1; i < sub.length; i++) {
+      const a = sub[i - 1], b = sub[i];
+      if (b.v.zoom > a.v.zoom + 1e-6) mal(`${quién}: en la subida del mapa el zoom sube en ${b.t.toFixed(2)} s`);
+      if (a.v.zoom - b.v.zoom > 0.35) mal(`${quién}: la subida del mapa salta ${(a.v.zoom - b.v.zoom).toFixed(2)} niveles en un fotograma (${b.t.toFixed(2)} s)`);
+      if (Math.abs(((b.v.rumbo - a.v.rumbo + 540) % 360) - 180) > 0.5) mal(`${quién}: la subida del mapa gira en ${b.t.toFixed(2)} s`);
+      if (a.idx !== b.idx) mal(`${quién}: corte dentro de la subida del mapa (${b.t.toFixed(2)} s)`);
+    }
+    const fin = sub.filter((m) => m.subida.k >= 1)[0];
+    if (sub.length && (!fin || Math.abs(fin.v.zoom - M.ZOOM_RELEVO) > 0.01 || Math.abs(fin.v.inclinacion - Math.min(M.INCLINACION_RELEVO, fin.v.inclinacion + 1)) > 0.5)) {
+      mal(`${quién}: la subida del mapa no llega al relevo (zoom ${fin?.v.zoom.toFixed(2)}, ${M.ZOOM_RELEVO} pedido)`);
+    }
+    if (sub.length && sub[0].v.zoom < 15) mal(`${quién}: la subida del mapa no arranca en la torre (zoom ${sub[0].v.zoom.toFixed(1)})`);
+  }
   const abierto = fin45.find((m) => ALTO_TORRE / m.cuadroM < 0.45);
   if (abierto) mal(`${quién}: tras la captura (${abierto.t.toFixed(2)} s) la torre ocupa ${Math.round((100 * ALTO_TORRE) / abierto.cuadroM)} % del alto (≥ 45 %)`);
   const cap = muestras.find((m) => m.t >= r.captura + 0.4);
@@ -191,7 +215,9 @@ for (const {quién, p, motor} of ENTRADAS) {
   // 6) Entrada a la vista espacial (12-11, t = 36–38 s): la cámara de la subida empezaba a 170 m y se acercaba a la de la
   //    inserción: la nave salía diminuta y crecía. Ahora entra a la distancia de la inserción (acercamiento ≤ 12 %).
   const vista = readFileSync(join(RAIZ, 'src/vista-espacial.ts'), 'utf8');
-  if (/const dist = 170 \+/.test(vista) || !/const dist = dist1 \* \(1\.12 - 0\.12 \* kk\)/.test(vista)) mal('la vista espacial entra con la nave diminuta y luego grande (cámara de la subida a 170 m)');
+  // 13-11: la subida 3D arranca con la cámara del mapa en el relevo (vistaEn en ese segundo) y vuela a la nave con
+  //    pivote en ella (src/camara-orbita.ts, camaraSubida; continuidad medida en prueba-encuadre-orbita, 9).
+  if (!/camaraSubida\(t, tr\.s0, vm \? camaraDelMapa\(vm\) : null/.test(vista) || !/vistaEn\(p\.camara, sp,/.test(vista)) mal('la vista espacial no arranca con la cámara del mapa en el relevo (corte seco Tierra → órbita)');
   // 5) El anillo de humo de la separación se mide donde está (12-11: con el mínimo en píxeles de la nave, a km de allí,
   //    las 110 bocanadas eran un disco blanco plano al final de la estela en t = 19,5–20 s).
   if (!/const mppAnillo = Math\.max\(pxEn\(pAnillo\), 0\)/.test(mision) || /\(9 \+ 4 \* azar\(i, 75\)\) \* Math\.max\(mppN, 0\)/.test(mision)) {

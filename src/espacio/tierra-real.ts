@@ -49,16 +49,35 @@ const VERT = /* glsl */ `
 // punto: rasante (mu < 0,03) queda el color físico (naranja), de día (mu > 0,22) azul. `peso` limita la corrección al
 // aire (bruma) y deja el suelo despejado como está. Medida: execution/medir_limbo.py (B/R ≥ 1,2).
 const GLSL_LIMBO_DIURNO = /* glsl */ `
+  uniform vec4 acabado;
   vec3 limboDiurno(vec3 L, float mu, float peso) {
     float dia = smoothstep(0.03, 0.22, mu) * peso;
     // El tono se juzga como sale de la cámara (tonoAtm aplica el balance (0,90, 1,02, 1,06)): blanco neutro no se toca,
-    // solo lo que vira a rojo (salmón, rosa).
+    // solo lo que vira a rojo (salmón, rosa) o a LAVANDA (13-11, auditoría: limbo (80, 75, 142) con G/R 0,94 frente al
+    // cian de la NASA (87, 152, 234), G/R 1,75; medido con execution/medir_tierra_orbital.py en iss-limbo y canadarm:
+    // G/R 1,4–1,85 y B/R 1,75–2,75 en el pico de la banda).
     vec3 q = L * vec3(0.90, 1.02, 1.06);
     float rojez = smoothstep(1.0, 1.18, q.r / max(q.b, 1e-6));
     float Y = dot(L, vec3(0.2126, 0.7152, 0.0722));
     vec3 azul = vec3(0.55, 0.75, 1.0) / vec3(0.90, 1.02, 1.06);
     azul *= Y / dot(azul, vec3(0.2126, 0.7152, 0.0722));
     return mix(L, azul, dia * rojez);
+  }
+  // Solo la banda del limbo (no la bruma sobre el suelo: sobre las nubes salían manchas cian, 13-11): de lavanda al cian.
+  vec3 limboCian(vec3 L, float mu) {
+    vec3 q = L * vec3(0.90, 1.02, 1.06);
+    float lavanda = smoothstep(1.45, 1.05, q.g / max(q.r, 1e-6)) * smoothstep(1.1, 1.4, q.b / max(q.r, 1e-6));
+    float Y = dot(L, vec3(0.2126, 0.7152, 0.0722));
+    // Cian del limbo de las fotos de la ISS (sRGB 87, 152, 234 → lineal 0,095, 0,314, 0,82), antes del balance.
+    vec3 cian = vec3(0.095, 0.314, 0.82) / vec3(0.90, 1.02, 1.06);
+    cian *= Y / dot(cian, vec3(0.2126, 0.7152, 0.0722));
+    return mix(L, cian, smoothstep(0.03, 0.22, mu) * lavanda);
+  }
+  // Acabado de cámara de la Tierra vista desde la órbita (13-11): balance (rgb) y saturación (w) tras el tono, medidos
+  // contra las fotos de la NASA desde la ISS (disco R/B 0,63–0,80, saturación 0,20–0,38; antes 0,41 y 0,63).
+  vec3 acabadoCamara(vec3 c) {
+    float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return max(mix(vec3(Y), c, acabado.w) * acabado.xyz, 0.0);
   }`;
 
 /** Varianza de pendientes del oleaje (Cox y Munk 1954: 0,003 + 0,00512 · viento en m/s; 6 m/s, viento típico del mar). */
@@ -69,6 +88,11 @@ export const ALTO_NUBE_KM = 2;
 const FRAG = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 sol; uniform vec3 centro;
   uniform float radio; uniform float hNubes; uniform float hayTex; uniform mat3 giro;
+  // Nubes del día y foto VIIRS (0–1): en el relevo del mapa (subida, 13-11) entran desde 0, porque el mapa enseña el
+  // suelo sin nubes; con ellas de golpe, el fundido era un corte a un manto blanco (crítico: CORTE t = 39 s).
+  uniform float nubesVis;
+  // Depuración (0 = normal): 1 = color base, 2 = suelo iluminado sin aire, 3 = solo el aire (pruebas de calibración).
+  uniform float depura;
   // Tesela de detalle (cargarDetalleTierra): Blue Marble NG a ~1 km y nubes VIIRS del mismo día a ~1 km en un
   // rectángulo de la esfera (u0, v0, u1, v1), fundida con la global en su borde. A = dato válido (no hueco de pasada).
   uniform sampler2D detMapa; uniform sampler2D detAux; uniform vec4 detRect; uniform float hayDet;
@@ -77,6 +101,9 @@ const FRAG = /* glsl */ `
   uniform sampler2D detMapa2; uniform sampler2D detAux2; uniform vec4 detRect2; uniform float hayDet2;
   // Foto real VIIRS True Color del día (color con nubes de verdad) y su bandera (detAux.g: 1 = hay pasada).
   uniform sampler2D detReal; uniform sampler2D detReal2;
+  // Tercera tesela fina (13-11): bajo la plataforma de lanzamiento, donde la vista espacial releva al mapa en la subida
+  // (sin ella, a 290 km sobre Necoclí la nube global de ~10 km por texel era un velo gris liso).
+  uniform sampler2D detMapa3; uniform sampler2D detAux3; uniform sampler2D detReal3; uniform vec4 detRect3; uniform float hayDet3;
   varying vec2 vUv; varying vec3 vLocal; varying vec3 vMundo; varying vec3 vN;
   // Oleaje de Cox y Munk con viento de 6 m/s; 1 km en u y v de la esfera; altura de cúmulo para el relieve de la nube.
   #define SIGMA2_OLEAJE ${SIGMA2_OLEAJE.toFixed(4)}
@@ -88,6 +115,11 @@ const FRAG = /* glsl */ `
   ${GLSL_LIMBO_DIURNO}
   vec2 enDetalle(vec2 uv) { return (uv - detRect.xy) / (detRect.zw - detRect.xy); }
   vec2 enDetalle2(vec2 uv) { return (uv - detRect2.xy) / (detRect2.zw - detRect2.xy); }
+  vec2 enDetalle3(vec2 uv) { return (uv - detRect3.xy) / (detRect3.zw - detRect3.xy); }
+  float pesoDetalle3(vec2 q) {
+    if (hayDet3 < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
+    return smoothstep(0.0, 0.12, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  }
   float pesoDetalle2(vec2 q) {
     if (hayDet2 < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
     return smoothstep(0.0, 0.12, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
@@ -105,9 +137,15 @@ const FRAG = /* glsl */ `
     float r = mix(g, d.r, w * d.a);
     vec2 q2 = enDetalle2(uv);
     float w2 = pesoDetalle2(q2);
-    if (w2 <= 0.0) return r;
-    vec4 d2 = texture2D(detAux2, q2);
-    return mix(r, d2.r, w2 * d2.a);
+    if (w2 > 0.0) {
+      vec4 d2 = texture2D(detAux2, q2);
+      r = mix(r, d2.r, w2 * d2.a);
+    }
+    vec2 q3 = enDetalle3(uv);
+    float w3 = pesoDetalle3(q3);
+    if (w3 <= 0.0) return r;
+    vec4 d3 = texture2D(detAux3, q3);
+    return mix(r, d3.r, w3 * d3.a);
   }
   void main() {
     vec3 n = normalize(vN);
@@ -121,17 +159,24 @@ const FRAG = /* glsl */ `
     if (wDet > 0.0) base = mix(base, texture2D(detMapa, enDetalle(vUv)).rgb, wDet);
     float wDet2 = pesoDetalle2(enDetalle2(vUv));
     if (wDet2 > 0.0) base = mix(base, texture2D(detMapa2, enDetalle2(vUv)).rgb, wDet2);
+    float wDet3 = pesoDetalle3(enDetalle3(vUv));
+    if (wDet3 > 0.0) base = mix(base, texture2D(detMapa3, enDetalle3(vUv)).rgb, wDet3);
     // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
     float foto = 0.0;
     if (wDet > 0.0) {
-      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet;
+      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet * nubesVis;
       base = mix(base, texture2D(detReal, enDetalle(vUv)).rgb, f1);
       foto = f1;
     }
     if (wDet2 > 0.0) {
-      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2;
+      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2 * nubesVis;
       base = mix(base, texture2D(detReal2, enDetalle2(vUv)).rgb, f2);
       foto = max(foto, f2);
+    }
+    if (wDet3 > 0.0) {
+      float f3 = texture2D(detAux3, enDetalle3(vUv)).g * wDet3 * nubesVis;
+      base = mix(base, texture2D(detReal3, enDetalle3(vUv)).rgb, f3);
+      foto = max(foto, f3);
     }
     vec4 ax = hayTex > 0.5 ? texture2D(aux, vUv) : vec4(0.0, 1.0, 0.0, 0.0);
     // Mar abierto: Blue Marble NG lo da casi negro y azul saturado (sRGB ~ 2, 5, 20); la reflectancia medida del océano
@@ -149,8 +194,8 @@ const FRAG = /* glsl */ `
     float cz = max(dot(arriba, solLocal), 0.12);
     float coslat = max(sqrt(1.0 - arriba.y * arriba.y), 0.05);
     vec2 desp = vec2(dot(tang, este) / coslat / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) : 0.0;
-    float nubes = hayTex > 0.5 ? nubesEn(vUv) : 0.0;
+    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) * nubesVis : 0.0;
+    float nubes = hayTex > 0.5 ? nubesEn(vUv) * nubesVis : 0.0;
     float agua = ax.g;
     vec3 cieloIrr;
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
@@ -189,7 +234,7 @@ const FRAG = /* glsl */ `
     // Opacidad: la nube fina deja ver el mar (borde suave); la espesa tapa y es más blanca (albedo 0,55 → 0,9).
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
-    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 : 0.0;
+    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 * nubesVis : 0.0;
     float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
@@ -212,7 +257,8 @@ const FRAG = /* glsl */ `
     // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = limboDiurno(sup * trans * wb + aire, dot(n, sol), smoothstep(0.15, 0.6, pesoAire));
-    gl_FragColor = vec4(tonoAtm(color), 1.0);
+    gl_FragColor = vec4(acabadoCamara(tonoAtm(color)), 1.0);
+    if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
@@ -233,20 +279,27 @@ const FRAG_LIMBO = /* glsl */ `
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
     // Altura del Sol en el punto tangente (el más bajo del rayo): de día limbo azul, naranja solo junto al terminador.
-    gl_FragColor = vec4(tonoAtm(limboDiurno(L, dot(normalize(c), sol), 1.0)), 1.0);
+    gl_FragColor = vec4(acabadoCamara(tonoAtm(limboCian(limboDiurno(L, dot(normalize(c), sol), 1.0), dot(normalize(c), sol)))), 1.0);
   }`;
 
 /** Tierra (esfera de radio km) y su atmósfera; `actualizar` pone el Sol y el centro de cada fotograma. */
+/**
+ * Acabado de la cámara en órbita (13-11): exposición, balance de blancos y saturación tras el tono de la atmósfera,
+ * calibrados con execution/medir_tierra_orbital.py contra las fotos de la NASA desde la ISS (scripts/qa/calibracion-juez/nasa).
+ */
+export const ACABADO_ORBITA = {exposicion: 4.4, balance: [1.08, 1, 0.92] as [number, number, number], saturacion: 0.55};
 export const crearTierraReal = (radioKm: number) => {
   const t = lista;
   const comunes = () => ({sol: {value: new THREE.Vector3(1, 0, 0)}, centro: {value: new THREE.Vector3()}, radio: {value: radioKm},
+    acabado: {value: new THREE.Vector4(ACABADO_ORBITA.balance[0], ACABADO_ORBITA.balance[1], ACABADO_ORBITA.balance[2], ACABADO_ORBITA.saturacion)},
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
-      detReal: {value: null}, detReal2: {value: null}}});
+      detReal: {value: null}, detReal2: {value: null},
+      detMapa3: {value: null}, detAux3: {value: null}, detReal3: {value: null}, detRect3: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet3: {value: 0}}});
   mat.uniforms.kAtm.value = SUELO_KM / radioKm;
   // Exposición de cámara en órbita (suelo de día sin quemar: azul del mar y nubes blancas, como las fotos de la ISS).
   mat.uniforms.exposicion.value = 3.2;
@@ -269,7 +322,12 @@ export const crearTierraReal = (radioKm: number) => {
     mat.uniforms.giro.value.setFromMatrix4(new THREE.Matrix4().extractRotation(tierra.matrixWorld));
   };
   /** Pone (o quita) la tesela de detalle de alta resolución bajo la órbita. */
-  const fijarDetalle = (d: DetalleTierra | null, fino: DetalleTierra | null = null) => {
+  const fijarDetalle = (d: DetalleTierra | null, fino: DetalleTierra | null = null, origen: DetalleTierra | null = null) => {
+    mat.uniforms.hayDet3.value = origen ? 1 : 0;
+    mat.uniforms.detMapa3.value = origen?.color ?? null;
+    mat.uniforms.detAux3.value = origen?.aux ?? null;
+    mat.uniforms.detReal3.value = origen?.real ?? null;
+    if (origen) mat.uniforms.detRect3.value.copy(origen.rect);
     mat.uniforms.hayDet.value = d ? 1 : 0;
     mat.uniforms.detMapa.value = d?.color ?? null;
     mat.uniforms.detAux.value = d?.aux ?? null;
@@ -281,7 +339,21 @@ export const crearTierraReal = (radioKm: number) => {
     mat.uniforms.detReal2.value = fino?.real ?? null;
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
-  return {tierra, actualizar, fijarDetalle, conTexturas: Boolean(t)};
+  /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number}) => {
+    const x = {...ACABADO_ORBITA, ...a};
+    mat.uniforms.depura.value = a.depura ?? 0;
+    for (const m of [mat, matL]) {
+      m.uniforms.exposicion.value = x.exposicion;
+      m.uniforms.acabado.value.set(x.balance[0], x.balance[1], x.balance[2], x.saturacion);
+    }
+  };
+  ajustar({});
+  /** Cuánto se ven las nubes del día y la foto VIIRS (0–1): el relevo del mapa en la subida las hace entrar. */
+  const fijarNubes = (k: number) => {
+    mat.uniforms.nubesVis.value = Math.min(1, Math.max(0, k));
+  };
+  return {tierra, actualizar, fijarDetalle, ajustar, fijarNubes, conTexturas: Boolean(t)};
 };
 
 // ── Tesela de detalle bajo la órbita (queja del 10-11: «la Tierra desde el espacio se ve borrosa») ──────────────────
@@ -344,8 +416,9 @@ const mosaico = async (capa: string, fecha: string, matriz: string, ext: string,
   return {cv, c, W, H, completo: bien === trabajos.length};
 };
 /** Carga (una vez por zona) la tesela de detalle bajo [lon, lat] con rumbo de marcha (°). */
-export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fino = false) => {
-  const t = fino ? teselasDetalle(lon, lat, rumbo, NIVEL_FINO, ZONA_DETALLE.fino) : teselasDetalle(lon, lat, rumbo);
+export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fino = false, zonaFina: Partial<typeof ZONA_DETALLE.fino> = {}) => {
+  const zona = fino ? {...ZONA_DETALLE.fino, ...zonaFina} : ZONA_DETALLE.grueso;
+  const t = fino ? teselasDetalle(lon, lat, rumbo, NIVEL_FINO, zona) : teselasDetalle(lon, lat, rumbo);
   const clave = `${t.z}/${t.c0}-${t.c1}/${t.f0}-${t.f1}`;
   const ya = detalles.get(clave);
   if (ya) return ya;

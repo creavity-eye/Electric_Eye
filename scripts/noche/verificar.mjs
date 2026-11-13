@@ -57,7 +57,8 @@ const pasos = [
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
-  ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
+  ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1; nave desde 0 km/h y sin frenar tras separar)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
+  ['Tierra desde la órbita: el juez pasa las fotos de la NASA y veta el limbo lavanda y el mar saturado', 'python3', ['scripts/qa/prueba-tierra-orbital.py']],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,

@@ -6,7 +6,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 68,
+ "duracion": 76,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -292,8 +292,8 @@
    "seguir": "propulsor"
   },
   {
-   "id": "c66",
-   "t": 66,
+   "id": "c76",
+   "t": 76,
    "centro": [
     -76.787,
     8.445
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 68,
+   "duracion": 75.5,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -468,22 +468,22 @@
   {
    "id": "cg-paso-4",
    "tipo": "titulo",
-   "nombre": "Paso: Órbita",
-   "texto": "Órbita",
+   "nombre": "Paso: Ascenso a la órbita",
+   "texto": "Ascenso a la órbita",
    "traducciones": {
     "es": {
-     "texto": "Órbita"
+     "texto": "Ascenso a la órbita"
     },
     "en": {
-     "texto": "Orbit"
+     "texto": "Climb to orbit"
     }
    },
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 37.8,
-   "hasta": 41.4,
+   "desde": 38.9,
+   "hasta": 42.8,
    "fundido": 0.35,
    "oculto": false
   },
@@ -491,30 +491,29 @@
    "id": "cg-cifra-orbital",
    "tipo": "cifra",
    "nombre": "Cifra: Velocidad orbital de la ISS",
-   "valor": 28000,
+   "valor": 27600,
    "unidad": "km/h",
    "prefijo": "",
    "sufijo": "",
-   "etiqueta": "Velocidad orbital de la ISS",
+   "etiqueta": "Velocidad orbital a 400 km",
    "traducciones": {
     "es": {
-     "etiqueta": "Velocidad orbital de la ISS"
+     "etiqueta": "Velocidad orbital a 400 km"
     },
     "en": {
-     "etiqueta": "ISS orbital speed"
+     "etiqueta": "Orbital speed at 400 km"
     }
    },
    "decimales": 0,
    "posicion": "derecha",
    "crece": 1.2,
    "color": "#E0A526",
-   "fuente": "NASA",
-   "desde": 38.2,
-   "hasta": 42.4,
+   "fuente": "NASA · v = √(GM/r) a 400 km (7,67 km/s)",
+   "desde": 45.7,
+   "hasta": 49.9,
    "fundido": 0.4,
    "oculto": false,
-   "lectura": "cartela",
-   "valorOtro": 17500
+   "lectura": "cartela"
   },
   {
    "id": "cg-paso-orbital",
@@ -533,8 +532,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 42.6,
-   "hasta": 46.2,
+   "desde": 50.1,
+   "hasta": 53.7,
    "fundido": 0.35,
    "oculto": false
   },
@@ -555,8 +554,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 47,
-   "hasta": 50.8,
+   "desde": 54.5,
+   "hasta": 58.3,
    "fundido": 0.35,
    "oculto": false
   },
@@ -577,8 +576,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 55,
-   "hasta": 58.8,
+   "desde": 62.5,
+   "hasta": 66.3,
    "fundido": 0.35,
    "oculto": false
   },
@@ -598,8 +597,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 64.6,
-   "hasta": 67.9,
+   "desde": 72.1,
+   "hasta": 75.9,
    "fundido": 0.4,
    "oculto": false
   }

@@ -15,8 +15,8 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {camaraOrbita, camaraThree} from '../src/camara-orbita.ts';
-import {distanciaAcople, faseAcople, STARSHIP_M} from '../src/orbita-acople.ts';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, orientarTierraEn} from '../src/camara-orbita.ts';
+import {DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
 
@@ -227,6 +227,91 @@ const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
 if (!/sitioEtiquetaMarcador\('hud-objetivo'/.test(ve)) mal('la vista espacial no coloca la etiqueta del objetivo en zona segura');
 if (!/const compacto = vertical && q\.conPasos/.test(ve) || !/if \(q\.concepto && !compacto\)/.test(ve)) mal('9:16: el bloque de datos espacial no es compacto (título de fase repetido o marca de concepto en recuadro aparte): el título de paso baja y la ISS lo cruza');
 if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pintorEtiqueta\?\.\(ctx\)/.test(ov)) mal('overlay.ts no pinta la etiqueta del objetivo después de los títulos');
+// 9) Subida al espacio (13-11, «corte seco Tierra → órbita»): la vista 3D arranca con la cámara del mapa en el relevo
+//    (misma posición y mirada), sube y gira hacia la nave por el horizonte, vuela a ella sin saltos (pivote en la nave,
+//    distancia logarítmica) sin bajar de 100 km de altura, la persigue con la nave en cuadro hasta el SECO y enlaza con
+//    la inserción en ENLACE_INSERCION s, con la guiñada de la nave. 30 fps, 16:9 y 9:16, Necoclí → rumbo 25°.
+{
+  const destino = (lon, lat, rumbo, s) => {
+    const f1 = (lat * Math.PI) / 180, a = (rumbo * Math.PI) / 180, d = s / 6371;
+    const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(a));
+    const l = Math.atan2(Math.sin(a) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2));
+    return [lon + (l * 180) / Math.PI, (f2 * 180) / Math.PI];
+  };
+  const origen = [-76.787, 8.445], rumbo = 25, s0 = 46, sp = s0 - PRELUDIO_ESPACIO;
+  if (ENLACE_INSERCION > INICIO_FASE.faseo * DURACION_ESPACIO - 0.3) mal(`el enlace con la inserción (${ENLACE_INSERCION} s) no cabe en la fase de inserción`);
+  const vMapa = {centro: origen, zoom: ZOOM_RELEVO, rumbo: 214, inclinacion: INCLINACION_RELEVO};
+  for (const [W, H] of [[1920, 1080], [1080, 1920]]) {
+    const asp = W / H, fmt = asp < 1 ? '9:16' : '16:9';
+    const cIns = camaraOrbita(0, 0, 0, asp, ISS.largo, L, ISS.ancho / 2);
+    const relevo = camaraDelMapa(vMapa);
+    const M = new THREE.Vector3(L / 2, 0, 0);
+    let prev = null, peorGiro = 0, peorPaso = 0, altMin = Infinity, fueraNave = 0, n = 0, tierraMin = 1, tTierraMin = 0;
+    for (let i = 0; ; i++) {
+      const t = sp + i / 30;
+      if (t > s0 + ENLACE_INSERCION + 1e-9) break;
+      // La Tierra bajo la nave: a ~1 550 km de Necoclí por la traza, a 7 km/s (como en la vista: tiempo real).
+      const [lo, la] = destino(origen[0], origen[1], rumbo, 1600 - 7 * Math.max(0, s0 - t));
+      const tierra = new THREE.Object3D();
+      orientarTierraEn(tierra, lo, la, rumbo);
+      tierra.position.set(0, -(R_TIERRA_KM + 164), 0);
+      tierra.updateMatrixWorld(true);
+      const c = camaraSubida(t, s0, relevo, tierra.matrixWorld, asp, 0.5, cIns, true);
+      const cam = new THREE.PerspectiveCamera(c.vfov, asp, 0.5, 1e10);
+      cam.up.copy(c.arriba);
+      camaraThree(c, asp, cam);
+      const mira = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      if (i === 0) {
+        const C0 = relevo.pos.clone().applyMatrix4(tierra.matrixWorld).multiplyScalar(1000);
+        const G0 = relevo.centro.clone().applyMatrix4(tierra.matrixWorld).multiplyScalar(1000);
+        if (cam.position.distanceTo(C0) > 1) mal(`subida ${fmt}: no arranca en la cámara del mapa (a ${(cam.position.distanceTo(C0) / 1000).toFixed(1)} km)`);
+        const ang = (mira.angleTo(G0.clone().sub(C0)) * 180) / Math.PI;
+        if (ang > 0.2) mal(`subida ${fmt}: no arranca mirando donde el mapa (${ang.toFixed(2)}°)`);
+        if (Math.abs(c.vfov - 32.4) > 0.01) mal(`subida ${fmt}: el campo del relevo (${c.vfov}°) no es el del mapa`);
+      }
+      const centroT = new THREE.Vector3().setFromMatrixPosition(tierra.matrixWorld).multiplyScalar(1000);
+      altMin = Math.min(altMin, cam.position.distanceTo(centroT) / 1000 - R_TIERRA_KM);
+      if (prev) {
+        const g = (mira.angleTo(prev.mira) * 180) / Math.PI;
+        if (g > peorGiro && detalle) console.log(`  giro ${g.toFixed(2)}° en t=${t.toFixed(2)}`);
+        peorGiro = Math.max(peorGiro, g);
+        peorPaso = Math.max(peorPaso, Math.abs(Math.log(cam.position.distanceTo(M) / prev.pos.distanceTo(M))));
+      }
+      const pre = (t - sp) / PRELUDIO_ESPACIO;
+      // Tierra en cuadro en la persecución y el enlace (crítico 13-11, t = 48 s: la cámara subía y el cuadro era 59 %
+      // negro, VACIO): fracción de rayos de una rejilla 32 × 18 que dan en la esfera (a la altitud de la vista).
+      if (pre >= FRACCION_VUELO) {
+        const altV = t < s0 ? 164 : 164 + (400 - 164) * Math.min(1, Math.max(0, (t - s0) / 5)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (t - s0) / 5)));
+        const C = new THREE.Vector3(0, -(R_TIERRA_KM + altV), 0);
+        const o = cam.position.clone().multiplyScalar(0.001);
+        let dentro = 0, total = 0;
+        for (let gx = 0; gx < 32; gx++) for (let gy = 0; gy < 18; gy++) {
+          const v = new THREE.Vector3((gx + 0.5) / 16 - 1, (gy + 0.5) / 9 - 1, 0.5).unproject(cam).sub(cam.position).normalize();
+          const oc = o.clone().sub(C), b = oc.dot(v), cc = oc.lengthSq() - R_TIERRA_KM ** 2;
+          total++;
+          if (b * b - cc > 0 && -b > 0) dentro++;
+        }
+        tierraMin = Math.min(tierraMin, dentro / total);
+        if (dentro / total === tierraMin) tTierraMin = t;
+      }
+      if (pre >= FRACCION_VUELO) {
+        n++;
+        const q = M.clone().project(cam);
+        if (!(q.z < 1 && Math.abs(q.x) < 0.8 && Math.abs(q.y) < 0.8)) fueraNave++;
+      }
+      prev = {mira, pos: cam.position.clone()};
+    }
+    const fin = camaraSubida(s0 + ENLACE_INSERCION, s0, relevo, new THREE.Matrix4(), asp, 0.5, cIns, true);
+    if (fin.pos.distanceTo(cIns.pos) > 0.5 || Math.abs(fin.vfov - cIns.vfov) > 0.01) mal(`subida ${fmt}: no acaba en la cámara de la inserción`);
+    if (Math.abs(guinadaEn(s0 + ENLACE_INSERCION, s0) - 1) > 1e-9 || guinadaEn(s0, s0) !== 0) mal('la guiñada tras el SECO no va de la marcha al puerto');
+    if (peorGiro > 4) mal(`subida ${fmt}: la mirada gira ${peorGiro.toFixed(1)}° en un fotograma (≤ 4°)`);
+    if (peorPaso > 0.2) mal(`subida ${fmt}: la distancia a la nave salta ×${Math.exp(peorPaso).toFixed(2)} en un fotograma (≤ ×1,22)`);
+    if (altMin < 100) mal(`subida ${fmt}: la cámara baja a ${altMin.toFixed(0)} km de altura (≥ 100: por encima del aire)`);
+    if (fueraNave) mal(`subida ${fmt}: la nave sale del cuadro en ${fueraNave} de ${n} fotogramas de la persecución`);
+    if (tierraMin < 0.42) mal(`subida ${fmt}: la Tierra ocupa solo el ${(100 * tierraMin).toFixed(0)} % del cuadro en t = ${tTierraMin.toFixed(2)} s (≥ 42 %: cuadro negro, VACIO)`);
+    console.log(`subida ${fmt}: relevo = cámara del mapa; giro ≤ ${peorGiro.toFixed(1)}°/fotograma, distancia ≤ ×${Math.exp(peorPaso).toFixed(2)}/fotograma, altura mínima ${altMin.toFixed(0)} km, nave en cuadro ${n - fueraNave}/${n}, Tierra ≥ ${(100 * tierraMin).toFixed(0)} % del cuadro`);
+  }
+}
 if (fallos) {
   console.error(`prueba-encuadre-orbita: ${fallos} fallo(s)`);
   process.exit(1);

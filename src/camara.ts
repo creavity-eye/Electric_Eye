@@ -1,6 +1,7 @@
 import {type Map as MapLibre, MercatorCoordinate} from 'maplibre-gl';
 import type {Curva, Elemento, Keyframe, LonLat, ObjetivoSeguido} from './proyecto';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
+import {ALTO_REFERENCIA, CAMPO_VERTICAL} from './camara-constantes';
 
 /**
  * Vista de la cámara. `elevacion` (m sobre el mar) levanta el punto al que mira: la cámara de seguimiento mira al
@@ -20,6 +21,15 @@ let resolutor: Resolutor | null = null;
  * Registra quién sabe dónde está cada vehículo (src/mision-starship.ts, al cargarse). Así este módulo no arrastra Three.js
  * (scripts/prueba-camara.mjs lo empaqueta para node).
  */
+/**
+ * Ajuste automático de la vista en un tramo del vídeo (src/mision-starship.ts: la subida del mapa antes de la vista
+ * espacial; auditoría del 13-11, «corte seco Tierra → órbita»). Recibe la vista ya resuelta y la devuelve cambiada.
+ */
+type AjusteVista = (v: Vista, elementos: readonly Elemento[], t: number) => Vista;
+let ajusteVista: AjusteVista | null = null;
+export const registrarAjusteVista = (a: AjusteVista) => {
+  ajusteVista = a;
+};
 export const registrarSeguimiento = (r: Resolutor) => {
   resolutor = r;
 };
@@ -55,7 +65,7 @@ export const paddingOptico = (map: MapLibre) => {
  * Al pintar en un encuadre de otra altura (otra pantalla, vista previa, exportación) se
  * corrige con este desfase, así el proyecto se ve igual en cualquier ordenador y formato.
  */
-export const ALTO_REFERENCIA = 540;
+export {ALTO_REFERENCIA} from './camara-constantes';
 export const desfaseZoom = (altoCss: number) => Math.log2(Math.max(1, altoCss) / ALTO_REFERENCIA);
 /** Ancho CSS del encuadre de referencia para un formato (960 en 16:9). El render y el editor pintan a este tamaño. */
 export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA * ancho) / alto;
@@ -64,7 +74,7 @@ export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA
  * Campo de visión vertical de la cámara (grados). El de MapLibre (36,87°) exagera la perspectiva: lo de abajo sale
  * 3,3–3,7 veces más grande que lo de arriba; CaspianReport mide 32,2° (focal de 935 px a 540 de alto) y 2,4–3,0.
  */
-export const CAMPO_VERTICAL = 32.4;
+export {CAMPO_VERTICAL} from './camara-constantes';
 /**
  * Zoom al que se ve el SUELO en una vista: el de la vista, salvo con la cámara de seguimiento, que mira a un punto
  * en el aire y tiene el suelo mucho más lejos (a 70 km de altura, 3–4 niveles menos). Para el nivel de detalle de las
@@ -195,10 +205,11 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
       const o = lz && lz.tipo === 'ataque' ? lz.origen : null;
       const centro: LonLat = o ? [s.centro[0] + (o[0] - s.centro[0]) * w, s.centro[1] + (o[1] - s.centro[1]) * w] : s.centro;
       const elevacion = o ? s.elevacion + (ALTURA_MEDIA_TORRE - s.elevacion) * w : s.elevacion;
-      return {...v, centro, elevacion, inclinacion: Math.min(v.inclinacion, topeSeguimiento(elevacion, rasante))};
+      const vs = {...v, centro, elevacion, inclinacion: Math.min(v.inclinacion, topeSeguimiento(elevacion, rasante))};
+      return ajusteVista ? ajusteVista(vs, elementos, t) : vs;
     }
   }
-  return v;
+  return ajusteVista && elementos ? ajusteVista(v, elementos, t) : v;
 };
 
 /**

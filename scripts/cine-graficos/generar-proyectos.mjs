@@ -98,7 +98,8 @@ for (const f of ['16x9', '9x16']) {
     toma(31.9, {zoom: 17.05, seguir: 'propulsor', rumbo: 210, inclinacion: 60, curva: 'suave'}),
     toma(33.5, {zoom: 17.3, seguir: 'propulsor', rumbo: 213, inclinacion: 62, curva: 'suave'}),
     toma(37.9, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
-    toma(66, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
+    // 13-11: +7,5 s para la subida al espacio (el mapa se aleja de la torre y la vista 3D vuela a la nave hasta el SECO).
+    toma(76, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
   ];
   // Contacto del acoplamiento y duración: el vídeo acaba con ≥ 3 s acoplados (plano de cierre), no 1 s después.
   const s0 = lanz.desde + planMision(lanz.fases).en.orbita - 0.5;
@@ -128,17 +129,17 @@ for (const f of ['16x9', '9x16']) {
     // objeto; la guía en cursiva con línea larga flotaba lejos de la torre (crítico del 11-11).
     // «Órbita» entra cuando la vista espacial ya tapó el mapa (12-11: a 34,2 s salía sobre la torre con el propulsor recién
     // capturado; el plano de la captura sigue hasta ~37,7 s).
-    paso('cg-paso-4', 37.8, 41.4, 'Órbita', 'Orbit'),
-    // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
-    // En los DOS formatos (auditoría 13-11: el 9:16 contaba menos que el 16:9): la cifra se coloca en zona segura después
-    // de los títulos y del panel de la vista espacial (src/overlay.ts, pintarCifra), ya no cae encima del panel.
-    // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.
-    {...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500},
+    // 13-11: el paso 4 cubre la subida al espacio (relevo del mapa a los 38 s, vuelo a la nave y SECO a los 46 s).
+    paso('cg-paso-4', 38.9, 42.8, 'Ascenso a la órbita', 'Climb to orbit'),
+    // Velocidad orbital: UNA cifra en todo el vídeo (auditoría del 13-11: «28 000 km/h ≈ 17 500 MPH» de la NASA, redondeada,
+    // junto a «7,67 km/s» del panel = 27 612 km/h): la circular a 400 km, √(GM/r) = 7,67 km/s ≈ 27 600 km/h.
+    // En los DOS formatos (auditoría 13-11): la cifra se coloca en zona segura (src/overlay.ts, pintarCifra).
+    cifra('cg-cifra-orbital', 45.7, 49.9, 27600, 'km/h', 'Velocidad orbital a 400 km', 'Orbital speed at 400 km', 'NASA · v = √(GM/r) a 400 km (7,67 km/s)'),
     // El paso «Encuentro» va en LOS DOS formatos y tras la cifra: solo en 9:16 corría la cuenta (en t = 48 s el 9:16 decía
     // «STEP 6» y el 16:9 «STEP 5», 12-11). Prueba: scripts/prueba-cine-graficos.mjs (4b).
-    paso('cg-paso-orbital', 42.6, 46.2, 'Encuentro', 'Rendezvous'),
-    paso('cg-paso-5', 47, 50.8, 'Aproximación', 'Approach'),
-    paso('cg-paso-6', 55, 58.8, 'Acoplamiento', 'Docking'),
+    paso('cg-paso-orbital', 50.1, 53.7, 'Encuentro', 'Rendezvous'),
+    paso('cg-paso-5', 54.5, 58.3, 'Aproximación', 'Approach'),
+    paso('cg-paso-6', 62.5, 66.3, 'Acoplamiento', 'Docking'),
     // «Carga entregada» DESPUÉS del contacto (auditoría 13-11: salía a 7,7 m, antes de tocar): el contacto es el inicio de
     // la fase «acoplado» del tramo espacial, s0 + 0,86·D (src/orbita-acople.ts, INICIO_FASE; s0 = desde + órbita − 0,5).
     {id: 'cg-cierre', tipo: 'titulo', nombre: 'Cierre', ...tr('Carga entregada', 'Cargo delivered'), subtitulo: '', posicion: 'arriba',
