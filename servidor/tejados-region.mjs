@@ -16,6 +16,12 @@ export const MATERIALES_TEJADO = {
   // blanco y teja son minoría (≈ 5 % cada uno), azul ≈ 1–2 %.
   zincOscuro: [102, 99, 84], zincGastado: [126, 121, 104], fibroGastado: [154, 146, 128], zincClaro: [184, 177, 161],
   zincNegro: [77, 77, 61], blancoTropico: [236, 234, 224], tejaUraba: [179, 138, 117], chapaAzulTropico: [104, 135, 154],
+  // Andes tropicales MEDIDOS (Villa de Leyva, 220 tejados, mismo método): teja de barro de pardo a naranja, alguna encalada.
+  tejaAndina: [149, 116, 94], tejaAndinaOscura: [130, 98, 76], tejaAndinaClara: [174, 133, 104], tejaAndinaViva: [202, 155, 123],
+  tejaAndinaVieja: [97, 79, 59], tejaMusgo: [59, 47, 35], encaladaAndina: [227, 196, 166],
+  // Sahel MEDIDO (Tombuctú, 1234 tejados): azoteas de barro (banco) de beige claro a pardo; casi nada de chapa.
+  barroClaro: [207, 194, 159], barro: [187, 177, 142], barroMuyClaro: [223, 211, 176], barroMedio: [165, 156, 122],
+  barroPardo: [144, 135, 102], barroOscuro: [123, 115, 82], barroViejo: [99, 93, 60],
 };
 /**
  * Mezcla de materiales de cubierta según la región (lon, lat): pesos que suman 1. Regiones amplias por clima y tradición
@@ -26,7 +32,15 @@ export const tejadosRegion = (lon, lat) => {
   const R = {};
   const pon = (o, k = 1) => { for (const [m, w] of Object.entries(o)) R[m] = (R[m] ?? 0) + w * k; };
   const europa = lon > -12 && lon < 45 && lat > 34, mena = lat > 12 && lat < 38 && lon > -18 && lon < 62 && !(europa && lat > 37);
-  if (mena) pon({terraza: 0.42, encalada: 0.16, adobe: 0.24, fibrocemento: 0.08, zinc: 0.05, tejaVieja: 0.05}); // azoteas y tapial
+  // Andes tropicales (cajas gruesas de la cordillera: Colombia, Ecuador, sierra del Perú y Bolivia; fuera la costa y los llanos).
+  const andes = (lon > -77.8 && lon < -72.8 && lat > 1 && lat < 7.3) || (lon > -79.3 && lon < -77.8 && lat > -4.5 && lat <= 1)
+    || (lon > -76 && lon < -67 && lat > -18 && lat < -8);
+  const sahel = lat >= 12 && lat < 22 && lon > -18 && lon < 40;
+  if (andes) pon({tejaAndina: 0.24, tejaAndinaOscura: 0.19, tejaAndinaClara: 0.16, tejaAndinaViva: 0.15, tejaAndinaVieja: 0.12,
+    tejaMusgo: 0.08, encaladaAndina: 0.06}); // medido en Villa de Leyva
+  else if (sahel) pon({barroClaro: 0.28, barro: 0.22, barroMuyClaro: 0.13, barroMedio: 0.13, barroPardo: 0.1, barroOscuro: 0.08,
+    barroViejo: 0.06}); // medido en Tombuctú
+  else if (mena) pon({terraza: 0.42, encalada: 0.16, adobe: 0.24, fibrocemento: 0.08, zinc: 0.05, tejaVieja: 0.05}); // azoteas y tapial
   else if (europa && lat >= 54) pon({pizarra: 0.28, tejaGris: 0.18, teja: 0.16, zinc: 0.12, asfalto: 0.12, verde: 0.06, chapaRoja: 0.08});
   else if (europa && lat >= 46) pon({teja: 0.32, tejaVieja: 0.18, pizarra: 0.16, zinc: 0.14, tejaGris: 0.1, terraza: 0.1});
   else if (europa) pon({teja: 0.38, tejaVieja: 0.22, terraza: 0.16, encalada: 0.1, fibrocemento: 0.08, zinc: 0.06}); // Mediterráneo

@@ -140,7 +140,7 @@ export const sueloCalle = (lon, lat, clase) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
   const asfalto = clase === 'motorway' || clase === 'trunk' || clase === 'primary';
   if (asfalto) return [104, 102, 98];
-  if (desierto) return [188, 166, 136];
+  if (desierto) return [168, 156, 119]; // arena pisada (Tombuctú, ortofoto: 162 150 114)
   // Trópico: tierra apisonada y pavimento gastado, medidos en la ortofoto de Necoclí y Turbo (calle 145 141 114 / 145 137 115)
   // y llevados al tono EOX (×1,08 1,09 1,03).
   if (a < 23.5) return [157, 152, 118];
@@ -149,7 +149,7 @@ export const sueloCalle = (lon, lat, clase) => {
 /** Suelo de patio y solar (sRGB): tierra apisonada con hierba en el trópico, arena en el desierto. */
 export const sueloSolar = (lon, lat) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
-  if (desierto) return [176, 150, 118];
+  if (desierto) return [165, 155, 120]; // (Tombuctú, ortofoto: 159 149 115)
   if (a < 23.5) return [146, 141, 114]; // patio de tierra y hierba seca (Necoclí 137 132 113, Turbo 132 125 108, en tono EOX)
   return [112, 112, 88];
 };
@@ -158,9 +158,10 @@ export const sueloSolar = (lon, lat) => {
  * Tejido urbano de una tesela (256² RGBA): tejados, calles, solares con árboles y sombras.
  * `rasgos`: de rasgosTesela (o null), `construido(i, j)`: fracción de clase construida en el píxel de salida (0–1),
  * `lista`: materiales de la región (listaTejados), `sol` {az, el}, `dosel(X, Y, sol)` y `ruido(u, v)` del módulo de
- * cobertura. Devuelve {rgba, mapeado} o null.
+ * cobertura; `arbolado` (0–1): fracción de bosque de WorldCover alrededor (patios con árboles en la selva, casi
+ * ninguno en el Sahel). Devuelve {rgba} o null.
  */
-export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250, el: 30}, lon, lat, dosel, ruido, mEsc}) => {
+export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250, el: 30}, lon, lat, dosel, ruido, mEsc, arbolado = 0.5}) => {
   if (z < 12) return null;
   const n = 2 ** z;
   const C = 40075016.686;
@@ -177,6 +178,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const edif = [null];
   const clasesCalle = [];
   let mapeados = 0;
+  const lineasCalle = [];
   if (rasgos) {
     const lineas = [];
     for (const f of rasgos) {
@@ -198,43 +200,54 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         let gx = 0, gy = 0;
         for (const [u, v] of f.g[0]) { gx += u; gy += v; }
         const sem = Math.imul(Math.round((gx / f.g[0].length) * 1024), 7919) ^ Math.round((gy / f.g[0].length) * 1024);
-        const h = Number(f.p.render_height) > 0 ? Math.min(60, Number(f.p.render_height)) : 3.2 + 2.6 * hash(sem, 41);
+        // Sin altura en OSM: una planta de 3–6 m; en la tradición de terrado (Sahel, Magreb), casas de barro de dos plantas con
+        // pretil (4,5–7,5 m), que dejan los callejones y patios en sombra (Tombuctú, ortofoto).
+        const desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
+        const h = Number(f.p.render_height) > 0 && !(desierto && Number(f.p.render_height) <= 5) ? Math.min(60, Number(f.p.render_height))
+          : desierto ? 4.5 + 3 * hash(sem, 41) : 3.2 + 2.6 * hash(sem, 41);
         edif.push({lx, ly, cx, cy, h, sem, ext: Math.max(1, lmax)});
         rellenarId(id, WW, WW, g, edif.length - 1);
         mapeados++;
       } else {
         const ci = clasesCalle.indexOf(f.p.class) >= 0 ? clasesCalle.indexOf(f.p.class) : clasesCalle.push(f.p.class) - 1;
         lineas.push({g, ancho: ANCHO_CALLE[f.p.class] ?? 5, ci: ci + 1});
+        if (f.p.class !== 'track') lineasCalle.push({g});
       }
     }
     trazarCalles(calle, clsCalle, WW, WW, lineas, mpx);
   }
-  // ¿Edificios de OSM en lo construido? (pueblo mapeado). Si el casco tiene < 6 % de su suelo en edificios de OSM, se
-  // tratan como sin mapear y se generan lotes (OSM de un pueblo a medias deja calles con casas y manzanas vacías).
-  let px5 = 0, pxEd = 0;
-  for (let j = 0; j < 256; j += 2) for (let i = 0; i < 256; i += 2) {
-    const c = construido(i, j);
-    if (c < 0.5) continue;
-    px5++;
-    if (id[(j * S + M) * WW + i * S + M] > 0) pxEd++;
+  // Edificios de OSM a medias (Villa de Leyva: 316 edificios en un casco de ~1500 casas): la decisión es LOCAL. Donde no hay
+  // ningún edificio de OSM en ~12 m a la redonda dentro del casco (huecos de un mapeo a medias, Tombuctú), se generan casas en lotes; donde OSM los tiene, mandan.
+  const W1 = WW + 1, SI = new Float32Array(W1 * W1);
+  for (let j = 0; j < WW; j++) { let fila = 0; for (let i = 0; i < WW; i++) { fila += id[j * WW + i] > 0 ? 1 : 0; SI[(j + 1) * W1 + i + 1] = SI[j * W1 + i + 1] + fila; } }
+  const RD = Math.max(2, Math.round(12 / mpx));
+  const densidadOsm = (ii, jj) => {
+    const x0 = Math.max(0, ii - RD), x1 = Math.min(WW, ii + RD + 1), y0 = Math.max(0, jj - RD), y1 = Math.min(WW, jj + RD + 1);
+    return (SI[y1 * W1 + x1] - SI[y0 * W1 + x1] - SI[y1 * W1 + x0] + SI[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+  };
+  // Orientación de las calles de OSM (media circular de 4θ, ponderada por longitud): los lotes generados las siguen.
+  let c4 = 0, s4 = 0, largo = 0;
+  for (const {g} of lineasCalle) for (const l of g) for (let k = 1; k < l.length; k++) {
+    const dx = l[k][0] - l[k - 1][0], dy = l[k][1] - l[k - 1][1], L = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+    c4 += L * Math.cos(4 * th); s4 += L * Math.sin(4 * th); largo += L;
   }
-  const mapeado = px5 > 0 ? pxEd / px5 >= 0.06 : mapeados > 0;
-  // Casas generadas (pueblo sin mapear): lotes de 8–12 m de frente y 10–16 m de fondo a lo largo de manzanas de ~70–90 m
-  // (rejilla girada por barrio y deformada), con patio al fondo; si hay calles de OSM, nunca encima de ellas.
-  // Coordenadas en metros con escala FIJA por zona (la de pintarFoto: antepasado z6), continuas entre teselas y zooms.
+  const hayCalles = largo * mpx > 400 && Math.hypot(c4, s4) / largo > 0.25;
+  const angCalles = hayCalles ? Math.atan2(s4, c4) / 4 : null;
   const mE = mEsc ?? mT;
   const X0 = x * 256 * mE, Y0 = y * 256 * mE;
+  // Casas generadas: lotes de 8–12 m de frente y 9–15 m de fondo, dos filas espalda con espalda por manzana (~84 × 76 m,
+  // rejilla deformada); con calles de OSM, orientados como ellas y sin calles inventadas (solo pasillos de 1,5 m).
   const casaGen = (X, Y) => {
-    const ang = 0.6 * ruido(X / 900 + 11, Y / 900 - 4);
+    const ang = angCalles ?? 0.6 * ruido(X / 900 + 11, Y / 900 - 4);
     const ca = Math.cos(ang), sa = Math.sin(ang);
     let u = X * ca + Y * sa, v = -X * sa + Y * ca;
-    u += 6 * ruido(X / 140, Y / 140 + 3); v += 6 * ruido(X / 140 + 9, Y / 140);
-    const bu = 84, bv = 76;
+    const def = hayCalles ? 2 : 6;
+    u += def * ruido(X / 140, Y / 140 + 3); v += def * ruido(X / 140 + 9, Y / 140);
+    const call = hayCalles ? 1.5 : 7;
+    const bu = 84, bv = hayCalles ? 30 : 76;
     const iu = Math.floor(u / bu), iv = Math.floor(v / bv);
     const fu = u - iu * bu, fv = v - iv * bv;
-    const call = 7;
-    if (fu < call || fv < call) return {calle: 1};
-    // Lotes a lo largo del lado v (frente) de la manzana: dos filas espalda con espalda.
+    if (fu < call || fv < call) return {calle: hayCalles ? 0 : 1};
     const fondo = (bv - call) / 2;
     const fila = fv - call < fondo ? 0 : 1;
     const dv = fila === 0 ? fv - call : bv - fv; // distancia desde la calle
@@ -242,7 +255,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     const il = Math.floor((fu - call) / frente);
     const fl = (fu - call) - il * frente;
     const s = hash3(iu * 31 + il, iv * 17 + fila, 5);
-    const prof = 9 + 6 * hash3(il, iv, iu);
+    const prof = hayCalles ? fondo - 0.5 : 9 + 6 * hash3(il, iv, iu);
     if (s < 0.14 || fl < 0.8 || fl > frente - 0.6 || dv > prof) return {calle: 0};
     // Cumbrera paralela a la calle (eje u); faldón hacia la calle o hacia el patio según la mitad del fondo.
     const lado = (dv < prof / 2 ? -1 : 1) * (fila === 0 ? 1 : -1);
@@ -272,8 +285,27 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   // Sombra: el suelo en sombra si, hacia el sol, hay un tejado más alto que el rayo.
   const tanEl = Math.tan(el);
   const pasoX = Math.sin(az), pasoY = -Math.cos(az); // del suelo hacia el sol (y del ráster hacia el sur)
-  const hEn = (o) => (id[o] > 0 ? edif[id[o]].h : 0);
+  // Casas generadas en un pase previo sobre TODO el ráster (con margen): así también proyectan sombra (3–5,5 m).
+  const azoteaG = lat > 12 && lat < 38 && lon > -18 && lon < 62;
+  const genSem = new Int32Array(WW * WW), genN = new Float32Array(WW * WW * 2), genH = new Float32Array(WW * WW);
+  for (let jj = 0; jj < WW; jj++) for (let ii = 0; ii < WW; ii++) {
+    const o = jj * WW + ii;
+    if (id[o] || calle[o] > 0.02) continue;
+    const ci = Math.max(0, Math.min(255, Math.floor((ii - M) / S))), cj = Math.max(0, Math.min(255, Math.floor((jj - M) / S)));
+    if (construido(ci, cj) < 0.05 || densidadOsm(ii, jj) >= 0.02) continue;
+    const cg = casaGen(X0 + (ii - M + 0.5) * mE / S, Y0 + (jj - M + 0.5) * mE / S);
+    if (cg.calle) genSem[o] = -1;
+    else if (cg.casa) { genSem[o] = (cg.sem & 0x3fffffff) + 1; genN[2 * o] = cg.nx; genN[2 * o + 1] = cg.ny; genH[o] = (azoteaG ? 4.5 + 3 * hash(cg.sem, 41) : 3 + 2.5 * hash(cg.sem, 41)); }
+  }
+  // Azoteas planas donde la tradición es de terrado (Magreb, Sahel, Oriente Medio: Tombuctú, ortofoto): sin faldones.
+  const azotea = lat > 12 && lat < 38 && lon > -18 && lon < 62;
+  const hEn = (o) => (id[o] > 0 ? edif[id[o]].h : genH[o]);
+  const quien = (o) => (id[o] > 0 ? id[o] : genSem[o] > 0 ? -genSem[o] : 0);
   const sueloC = sueloSolar(lon, lat);
+  // Copas en los patios según el bosque del entorno (WorldCover): p = 0,04 + 0,41·min(1, f/0,45) (Necoclí, f ≈ 0,6: 45 %, que
+  // da el verde del casco de la ortofoto, 0,25; Tombuctú, f ≈ 0: 4 %). Umbral del ruido (desviación ≈ 0,33) por logit/1,7.
+  const pArbol = 0.04 + 0.41 * Math.min(1, arbolado / 0.45);
+  const umbralArbol = (0.33 * Math.log((1 - pArbol) / pArbol)) / 1.7;
   const seco = (lat > 12 && lat < 38 && lon > -18 && lon < 62) || Math.abs(lat) > 23.5;
   const SOLAR_HIERBA = seco ? sueloC.map((v) => v * 0.92) : [118, 124, 86], SOLAR_TRASTOS = sueloC.map((v) => v * 0.72);
   const callesCol = [null, ...clasesCalle.map((c) => sueloCalle(lon, lat, c))];
@@ -299,7 +331,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         // Lado del faldón: signo del producto cruz respecto a la cumbrera que pasa por el centroide.
         const dxp = ii + M + 0.5 - e.cx, dyp = jj + M + 0.5 - e.cy;
         const lado = dxp * e.ly - dyp * e.lx >= 0 ? 1 : -1;
-        const plano = e.h > 9; // edificios altos: azotea plana
+        const plano = azotea || e.h > 9; // edificios altos o tradición de terrado: azotea plana
         const f = plano ? 1 : faldon(e.ly * lado * pend, -e.lx * lado * pend);
         // Grano de la chapa (óxido, remiendos de 1–2 m) y borde del tejado algo más oscuro (alero).
         const gr = 1 + 0.07 * ruido(X / 1.6 + e.sem % 97, Y / 1.6) + 0.05 * ruido(X / 5 - 3, Y / 5 + e.sem % 53);
@@ -313,22 +345,20 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
           col = col.map((v, t) => v * cc + sc[t] * (1 - cc)); al = 0.9 * cc + 0.55 * (1 - cc) * Math.min(1, c5 * 2);
         }
       }
-      if (!col && !mapeado && c5 >= 0.05) {
-        const cg = casaGen(X, Y);
-        if (cg.calle) { const cs = callePorDefecto; const gr = 1 + 0.06 * ruido(X / 2.2, Y / 2.2 + 5); col = [cs[0] * gr, cs[1] * gr, cs[2] * gr]; al = 0.85 * Math.min(1, c5 * 1.5); }
-        else if (cg.casa) {
-          const m = material(cg.sem);
-          const f = faldon(cg.nx * pend, cg.ny * pend);
-          const gr = 1 + 0.07 * ruido(X / 1.6 + cg.sem % 97, Y / 1.6);
-          col = [m[0] * f * gr, m[1] * f * gr, m[2] * f * gr]; al = 0.95 * Math.min(1, c5 * 1.5);
-        }
+      const gs = genSem[o];
+      if (!col && gs === -1) { const cs = callePorDefecto; const gr = 1 + 0.06 * ruido(X / 2.2, Y / 2.2 + 5); col = [cs[0] * gr, cs[1] * gr, cs[2] * gr]; al = 0.85 * Math.min(1, c5 * 1.5); }
+      else if (!col && gs > 0) {
+        const m = material(gs - 1);
+        const f = azotea ? 1 : faldon(genN[2 * o] * pend, genN[2 * o + 1] * pend);
+        const gr = 1 + 0.07 * ruido(X / 1.6 + gs % 97, Y / 1.6);
+        col = [m[0] * f * gr, m[1] * f * gr, m[2] * f * gr]; al = 0.95 * Math.min(1, c5 * 1.5);
       }
       if (!col) {
         // Solar o patio: árboles (copas del dosel con su luz y sombra) en una parte; el resto, suelo con la foto debajo.
         // Ortofoto de Necoclí y Turbo: ≈ 1/4 del casco es copa de árbol (frutales y palmas en los patios), el resto del
         // solar, hierba, tierra y trastos en parcelas de ~10 m (nunca una lámina beige).
         const arb = ruido(X / 23 + 4.1, Y / 23 - 2.7) * 0.6 + ruido(X / 7 - 1, Y / 7 + 3) * 0.4;
-        if (arb > 0.04) {
+        if (arb > umbralArbol) {
           const d = dosel(X, Y, sol);
           const L = 0.62 + 0.38 * d;
           col = [62 * L, 84 * L, 46 * L]; al = 0.9 * Math.min(1, c5 * 2 + (eid ? 0 : 0.3));
@@ -340,14 +370,14 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         }
       }
       // Sombra proyectada sobre lo que no es tejado (o sobre un tejado más bajo).
-      const h0 = eid ? edif[eid].h : 0;
+      const h0 = hEn(o), yo = quien(o);
       let somb = 0;
       for (let st = 1; st <= M; st++) {
         const xx = ii + M + Math.round(pasoX * st), yy = jj + M + Math.round(pasoY * st);
         if (xx < 0 || yy < 0 || xx >= WW || yy >= WW) break;
         const hh = hEn(yy * WW + xx) - h0;
         if (hh <= 0) { if (st * mpx * tanEl > 30) break; continue; }
-        if (hh > st * mpx * tanEl && id[yy * WW + xx] !== eid) { somb = 1; break; }
+        if (hh > st * mpx * tanEl && quien(yy * WW + xx) !== yo) { somb = 1; break; }
       }
       if (somb) { col = [col[0] * 0.42, col[1] * 0.44, col[2] * 0.5]; al = Math.max(al, 0.8); }
       r += col[0] * al; g += col[1] * al; b += col[2] * al; a += al; peso++;
@@ -358,5 +388,5 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     rgba[o] = Math.max(0, Math.min(255, r / a)); rgba[o + 1] = Math.max(0, Math.min(255, g / a)); rgba[o + 2] = Math.max(0, Math.min(255, b / a));
     rgba[o + 3] = Math.min(255, (a / peso) * 255);
   }
-  return alguno ? {rgba, mapeado} : null;
+  return alguno ? {rgba, generadas: angCalles} : null;
 };

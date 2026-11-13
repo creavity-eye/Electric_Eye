@@ -14,7 +14,8 @@ Crítico 13-11 («Necoclí es una meseta crema»): un casco plano y claro se mid
 
 Uso:
   python3 execution/medir_pueblo.py referencia --caja=-76.786,8.422,-76.7805,8.428 --salida=.tmp/pueblo/necocli
-  python3 execution/medir_pueblo.py medir imagen.png --caja=... --ref=.tmp/pueblo/necocli [--json]
+  python3 execution/medir_pueblo.py medir imagen.png --ref=scripts/pueblo/ref/necocli.json [--json] [--juzgar]
+  (la imagen cubre exactamente la caja de la referencia; --guardar=scripts/pueblo/ref/<sitio>.json en `referencia`)
 """
 import io, json, math, os, subprocess, sys, urllib.request
 import numpy as np
@@ -193,27 +194,93 @@ def referencia(argv):
            'solar_rgb': [round(float(v)) for v in a[huella & (ed == 0) & ~calle & ~verde(a)].mean(0)],
            'metricas_ortofoto': m, 'metricas_eox': me}
     np.save(os.path.join(sal, 'hist.npy'), hist)
+    res['tam_ortofoto'] = list(orto.size)
+    res['hist'] = [round(float(v), 6) for v in hist.ravel()]
     json.dump(res, open(os.path.join(sal, 'referencia.json'), 'w'), indent=1, ensure_ascii=False)
+    # Copia compacta para el repositorio (solo cifras derivadas: ni la ortofoto ni sus píxeles).
+    dst = next((a.split('=', 1)[1] for a in argv if a.startswith('--guardar=')), None)
+    if dst:
+        json.dump(res, open(dst, 'w'), ensure_ascii=False)
     print(json.dumps({k2: v for k2, v in res.items()}, indent=1, ensure_ascii=False))
 
 
-def medir(argv):
-    img = Image.open(argv[0]).convert('RGB')
-    ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
-    R = json.load(open(os.path.join(ref, 'referencia.json')))
+def cargar_ref(ref):
+    """Referencia: carpeta de `referencia` o el JSON compacto del repositorio (scripts/pueblo/ref/<sitio>.json)."""
+    if ref.endswith('.json'):
+        R = json.load(open(ref)); d = os.path.join(RAIZ, '.tmp/pueblo', os.path.basename(ref)[:-5])
+    else:
+        R = json.load(open(os.path.join(ref, 'referencia.json'))); d = ref
+    os.makedirs(d, exist_ok=True)
+    return R, d, np.array(R['hist']).reshape(8, 8, 8)
+
+
+def medir_img(img, ref):
+    R, d, hist = cargar_ref(ref)
     # Todo se mide a la resolución de la ortofoto (≈ 1,1 m): lo que una imagen de menos detalle no tiene, no lo tiene.
-    img = img.resize(Image.open(os.path.join(ref, 'ortofoto.jpg')).size, Image.BILINEAR)
-    caja = caja_de(next(a for a in argv if a.startswith('--caja='))) if any(a.startswith('--caja=') for a in argv) else R['caja']
-    fc = osm(caja, os.path.join(ref, 'osm.geojson'))
-    W, H = img.size
-    ed, calle, huella, mpx = mascaras(fc, caja, W, H)
-    m = metricas(img, ed, calle, huella, mpx, np.load(os.path.join(ref, 'hist.npy')))
+    img = img.convert('RGB').resize(tuple(R['tam_ortofoto']), Image.BILINEAR)
+    fc = osm(R['caja'], os.path.join(d, 'osm.geojson'))
+    ed, calle, huella, mpx = mascaras(fc, R['caja'], *img.size)
+    m = metricas(img, ed, calle, huella, mpx, hist)
     m.pop('_hist')
+    return m, R
+
+
+# Umbrales frente a la ortofoto del MISMO sitio (Necoclí y Turbo: crema 0,04–0,05, textura 0,09, desviación a 2 m 0,17–0,18,
+# verde 0,19–0,25). Un casco que pasa por foto aérea se queda cerca de ellos; la meseta crema de la vuelta anterior
+# (crema 0,24, textura 0,038, verde 0,08, tejados oscuros 0,01) los rompe casi todos.
+def veredicto(m, o):
+    fallos = []
+    def regla(ok, txt):
+        if not ok: fallos.append(txt)
+    regla(m['crema'] <= max(0.08, 1.8 * o['crema']), f"crema {m['crema']:.3f} > {max(0.08, 1.8 * o['crema']):.3f}")
+    regla(m['desv_lum_2m'] >= 0.6 * o['desv_lum_2m'], f"desviación a 2 m {m['desv_lum_2m']:.3f} < 0,6 × {o['desv_lum_2m']:.3f}")
+    regla(m['textura'] >= 0.5 * o['textura'], f"textura {m['textura']:.3f} < 0,5 × {o['textura']:.3f}")
+    regla(m['verde'] >= 0.5 * o['verde'], f"verde intraurbano {m['verde']:.3f} < 0,5 × {o['verde']:.3f}")
+    regla(abs(m['lum_media'] - o['lum_media']) <= 0.1, f"luminancia {m['lum_media']:.3f} lejos de {o['lum_media']:.3f} (±0,1)")
+    regla(m['tejado_oscuro'] >= 0.4 * o['tejado_oscuro'], f"tejados oscuros {m['tejado_oscuro']:.3f} < 0,4 × {o['tejado_oscuro']:.3f}")
+    regla(m.get('dist_hist', 1) <= 0.38, f"distancia de histograma {m.get('dist_hist', 1):.3f} > 0,38")
+    return fallos
+
+
+def medir(argv):
+    ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
+    m, R = medir_img(Image.open(argv[0]), ref)
+    if '--juzgar' in argv:
+        m['fallos'] = veredicto(m, R['metricas_ortofoto'])
     print(json.dumps(m, ensure_ascii=False) if '--json' in argv else '\n'.join(f'{k}: {v if not isinstance(v, float) else round(v, 4)}' for k, v in m.items()))
     return m
 
 
+def componer(d):
+    """Foto EOX + cobertura (teselas volcadas por scripts/prueba-pueblo-real.mjs en <d>) recortadas a la caja: el mapa cenital."""
+    c = json.load(open(os.path.join(d, 'caja.json'))); z, zb = c['z'], c['zb']; k = 2 ** (z - zb)
+    W = (c['X1'] - c['X0'] + 1) * 256; H = (c['Y1'] - c['Y0'] + 1) * 256
+    base = Image.new('RGB', (W, H)); cob = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for x in range(c['X0'], c['X1'] + 1):
+        for y in range(c['Y0'], c['Y1'] + 1):
+            s = 256 // k
+            e = Image.open(os.path.join(d, f'eox-{zb}-{x // k}-{y // k}.jpg')).convert('RGB')
+            e = e.crop(((x % k) * s, (y % k) * s, (x % k) * s + s, (y % k) * s + s)).resize((256, 256), Image.BILINEAR)
+            base.paste(e, ((x - c['X0']) * 256, (y - c['Y0']) * 256))
+            f = os.path.join(d, f'cob-{z}-{x}-{y}.png')
+            if os.path.exists(f):
+                cob.paste(Image.open(f).convert('RGBA'), ((x - c['X0']) * 256, (y - c['Y0']) * 256))
+    b = np.asarray(base).astype(float); o = np.asarray(cob).astype(float); a = o[..., 3:] / 255
+    out = Image.fromarray((b * (1 - a) + o[..., :3] * a).clip(0, 255).astype('uint8'))
+    x0, y0 = _xy(c['lon0'], c['lat1'], z); x1, y1 = _xy(c['lon1'], c['lat0'], z)
+    return out.crop((int((x0 - c['X0']) * 256), int((y0 - c['Y0']) * 256), int((x1 - c['X0']) * 256), int((y1 - c['Y0']) * 256)))
+
+
+def mapa(argv):
+    ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
+    img = componer(argv[0])
+    img.save(os.path.join(argv[0], 'mapa.png'))
+    m, R = medir_img(img, ref)
+    m['fallos'] = veredicto(m, R['metricas_ortofoto'])
+    print(json.dumps(m, ensure_ascii=False))
+
+
 if __name__ == '__main__':
-    if len(sys.argv) < 2 or sys.argv[1] not in ('referencia', 'medir'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('referencia', 'medir', 'mapa'):
         print(__doc__); sys.exit(2)
-    (referencia if sys.argv[1] == 'referencia' else medir)(sys.argv[2:])
+    {'referencia': referencia, 'medir': medir, 'mapa': mapa}[sys.argv[1]](sys.argv[2:])

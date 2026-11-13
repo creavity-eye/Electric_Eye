@@ -752,7 +752,13 @@ export const tejidoTesela = async (clases, z, x, y, sol) => {
   const lon = lonDeX((x + 0.5) / n), lat = latDeY((y + 0.5) / n);
   const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
   const mEsc = (40075016.686 * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
-  const r = pintarTejido({z, x, y, rasgos, construido: fc.f, lista: listaTejados(lon, lat), sol: sol ?? {az: 250, el: 30}, lon, lat, dosel, ruido, mEsc});
+  // Bosque del entorno (~5 km, la tesela z13 que la contiene): fracción de árboles (clase 1) en la tierra que no es casco.
+  const zc = Math.min(z, 13), k = 2 ** (z - zc);
+  const cc = await clasesTesela(zc, Math.floor(x / k), Math.floor(y / k)).catch(() => null);
+  let arb = 0, tierra = 0;
+  if (cc) for (let i = 0; i < cc.length; i += 7) { const c = cc[i]; if (!c || c === SIN_DATO || c === 5) continue; tierra++; if (c === 1) arb++; }
+  const arbolado = tierra ? arb / tierra : 0.3;
+  const r = pintarTejido({z, x, y, rasgos, construido: fc.f, lista: listaTejados(lon, lat), sol: sol ?? {az: 250, el: 30}, lon, lat, dosel, ruido, mEsc, arbolado});
   return r?.rgba ?? null;
 };
 
