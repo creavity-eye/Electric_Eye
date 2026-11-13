@@ -56,6 +56,9 @@ const pasos = [
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
+  // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,
+  // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
+  ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
   // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
