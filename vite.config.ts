@@ -24,6 +24,7 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
   // Solo archivos: pedir una carpeta tumbaba el servidor (EISDIR en el flujo de lectura).
   if (!f.startsWith(join(__dirname, 'relieve')) || !existsSync(f) || !statSync(f).isFile()) return next();
   res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : 'image/webp');
+  res.setHeader('Cache-Control', 'max-age=86400'); // como servidor/iniciar.mjs: la precarga del render llena la caché
   createReadStream(f).on('error', () => res.destroy()).pipe(res);
 };
 
@@ -34,6 +35,7 @@ const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
   void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'max-age=86400');
     res.end(b);
   });
 };
@@ -44,6 +46,7 @@ const servirCosta = (req: IncomingMessage, res: ServerResponse) => {
   void (m ? teselaCosta(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'max-age=86400');
     res.end(b);
   }, () => { res.statusCode = 204; res.end(); });
 };
@@ -64,6 +67,7 @@ const servirHiperreal = (req: IncomingMessage, res: ServerResponse) => {
       return;
     }
     res.setHeader('Content-Type', tipoImagen(b) ?? 'image/jpeg');
+    res.setHeader('Cache-Control', 'max-age=86400');
     res.end(b);
   });
 };

@@ -20,6 +20,7 @@ import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
 import {precargarAccesosProyecto} from './accesos-osm';
 import {cargarOrbitaAcople, conOrbita} from './overlay';
+import {orbitaTapaMapa} from './orbita-tramo';
 import {precargarPaisesHiperreal} from './rotulos-hiperreal';
 import {avisoTexturaHiperreal, teselasHiperrealQueFaltan} from './hiperreal-fuente';
 import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './overlay';
@@ -591,7 +592,37 @@ class Renderizador {
     return urls.size;
   }
 
+  /**
+   * ¿El fotograma t no deja ver nada del mapa? La vista espacial de un lanzamiento con órbita (src/orbita-tramo.ts) y el
+   * viaje al espacio (src/espacio/escena.ts) a opacidad 1 pintan a cuadro completo y opaco encima. Con ?mapaSiempre=1 se
+   * dibuja igual (comparación de la prueba scripts/prueba-render-veloz.mjs).
+   */
+  mapaInvisible(t: number) {
+    if (this.mapaSiempre) return false;
+    return orbitaTapaMapa(this.p, t) || opacidadEspacio(this.p, t) >= 1;
+  }
+  private mapaSiempre = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapaSiempre') === '1';
+
+  /**
+   * Fotograma sin mapa visible: ni se coloca la cámara, ni se aplican las capas, ni se esperan teselas, ni se dibuja ni se
+   * compone el mapa (en el reel Necoclí → ISS, la mitad del vídeo: 30 s de órbita costaban un mapa a 4K cada fotograma que
+   * nadie veía). El fondo y el overlay, como siempre; las consultas al mapa del overlay (leyendas que esquivan rótulos,
+   * presencia de la historia) responden «nada»: lo que hay debajo no se ve, y así la respuesta no depende del último
+   * fotograma con mapa (una pieza del render en paralelo que empieza en órbita da lo mismo que el vídeo de un tirón).
+   */
+  private fotogramaSinMapa(t: number) {
+    anotar('mapaInvisible', 0);
+    const {ctx, lienzo} = this;
+    ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+    const vacio = {porId: new Map<string, number>(), porColor: new Map<string, number>()};
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: () => 0, focoEn: () => 0,
+      presenciaEn: () => vacio, coberturasEn: () => new Map(), rotulosEn: () => 0, memoria: this.memoriaOverlay, proyectar: () => null}));
+    sincronizar('gpu.overlay', lienzo);
+  }
+
   async fotograma(t: number) {
+    if (this.mapaInvisible(t)) return this.fotogramaSinMapa(t);
     // Sin keyframes, la cámara se queda en la vista del editor.
     const fija = this.vistaFija ? limitarInclinacion(this.vistaFija) : null;
     const v = vistaEn(this.p.camara, t, this.anchoCss, this.p.elementos) ?? fija;

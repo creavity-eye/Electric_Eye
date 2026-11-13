@@ -8,6 +8,7 @@
 import {cpus, freemem, totalmem} from 'node:os';
 
 import {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor} from './calidad-video.mjs';
+import {DISOLVER_ESPACIO, PRELUDIO_ESPACIO, planMision} from './regreso-propulsor.mjs';
 
 export {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor};
 
@@ -33,19 +34,70 @@ export const repartirPiezas = (total, fps, segundos = SEGUNDOS_PIEZA) => {
 };
 
 /**
- * Reparto inicial: a cada trabajador un bloque CONTIGUO de piezas con un número de fotogramas parecido (así cada página
- * sigue de una pieza a la siguiente sin recalentar). Luego, quien acaba antes roba piezas del final del que más tiene.
+ * Coste de un fotograma con el mapa tapado por la vista espacial frente a uno con mapa (src/exportar.ts, mapaInvisible:
+ * no coloca, no espera ni dibuja el mapa; solo el overlay con la escena 3D). Medido en SwiftShader (13-11, reel Necoclí →
+ * ISS a 640 px ×2, scripts/prueba-render-veloz.mjs y scripts/perfil-render.mjs): 0,47 s frente a 4,75 s (0,10). En la
+ * RTX 4050 del usuario el mapa pesa menos y la escena 3D ~0,6 s de ~2,9 s (0,2–0,25, ESTIMADO): se toma 0,25. Solo sirve
+ * para repartir: un error aquí no cambia la imagen, solo cuánto roban unas páginas a otras.
  */
-export const repartirTrabajadores = (piezas, n) => {
-  const total = piezas.reduce((s, x) => s + (x.hasta - x.desde), 0);
+export const PESO_MAPA_TAPADO = 0.25;
+
+/**
+ * ¿La vista espacial de un lanzamiento con órbita tapa el mapa entero en t? La misma cuenta que src/orbita-tramo.ts
+ * (orbitaTapaMapa), con planMision de servidor/regreso-propulsor.mjs; scripts/prueba-render-veloz.mjs comprueba en la
+ * página que las dos dicen lo mismo en cada fotograma del reel.
+ */
+export const mapaTapadoEn = (p, t) => {
+  for (const e of p?.elementos ?? []) {
+    if (e.tipo !== 'ataque' || e.modo !== 'lanzamiento' || e.oculto || !e.orbita) continue;
+    const s0 = e.desde + (planMision(e.fases).en.orbita - 0.5);
+    const D = e.orbita.duracion || 30;
+    const sp = s0 - PRELUDIO_ESPACIO;
+    if (t >= sp && t <= s0 + D + 0.5) {
+      const k = Math.min(1, Math.max(0, (t - sp) / DISOLVER_ESPACIO));
+      return k * k * (3 - 2 * k) >= 1;
+    }
+  }
+  return false;
+};
+
+/** Peso de cada fotograma del vídeo para repartirlo entre páginas (1 = con mapa). */
+export const pesosFotogramas = (p, total, fps) => {
+  const pesos = new Float32Array(total).fill(1);
+  try {
+    for (let i = 0; i < total; i++) if (mapaTapadoEn(p, i / fps)) pesos[i] = PESO_MAPA_TAPADO;
+  } catch {
+    pesos.fill(1); // fases que no entiende: reparto por fotogramas, como antes
+  }
+  return pesos;
+};
+
+/** Peso de una pieza [desde, hasta) con los pesos por fotograma (sin pesos: sus fotogramas). */
+export const pesoPieza = (pz, pesos) => {
+  if (!pesos) return pz.hasta - pz.desde;
+  let s = 0;
+  for (let i = pz.desde; i < pz.hasta; i++) s += pesos[i] ?? 1;
+  return s;
+};
+
+/**
+ * Reparto inicial: a cada trabajador un bloque CONTIGUO de piezas con un TRABAJO parecido (así cada página sigue de una
+ * pieza a la siguiente sin recalentar). Con `pesos` (pesosFotogramas) el trabajo es el coste estimado, no los fotogramas:
+ * en el reel Necoclí → ISS la segunda mitad es órbita, ~3 veces más barata, y repartir por fotogramas dejaba a las páginas
+ * de la órbita robando piezas (cada una con 1 s de calentamiento) a las del mapa. Luego, quien acaba antes roba piezas
+ * del final del que más tiene.
+ */
+export const repartirTrabajadores = (piezas, n, pesos = null) => {
+  const peso = (pz) => pesoPieza(pz, pesos);
+  const total = piezas.reduce((s, x) => s + peso(x), 0);
   const colas = Array.from({length: Math.max(1, Math.min(n, piezas.length))}, () => []);
   let w = 0, acumulado = 0;
   for (const pz of piezas) {
     // Pasa al siguiente trabajador cuando este ya tiene su parte (sin dejar a ninguno vacío).
     const objetivo = ((w + 1) * total) / colas.length;
-    if (w < colas.length - 1 && colas[w].length && acumulado + (pz.hasta - pz.desde) / 2 > objetivo) w++;
+    if (w < colas.length - 1 && colas[w].length && acumulado + peso(pz) / 2 > objetivo) w++;
     colas[w].push(pz);
-    acumulado += pz.hasta - pz.desde;
+    acumulado += peso(pz);
   }
   for (let i = colas.length - 1; i > 0; i--) if (!colas[i].length) colas[i].push(colas[i - 1].pop()); // nunca vacíos
   return colas.filter((c) => c.length);
