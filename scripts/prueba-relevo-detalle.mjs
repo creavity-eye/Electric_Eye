@@ -25,9 +25,9 @@ ok(/conOrbita\(this\.p\) \? cargarOrbitaAcople\(\)\.then\(\(m\) => m\.precargarO
   'el exportador espera la precarga de la órbita (con las teselas de detalle) antes del primer fotograma');
 ok(/cargarDetalleMapa\(e\.origen\[0\], e\.origen\[1\], rumbo, ZONA_ORIGEN, luz\)/.test(vista), 'la tesela del relevo es SIEMPRE la foto del mapa con su luz del relieve (continuidad mapa → 3D)');
 ok(/cargarDetalleTierra\(e\.origen\[0\], e\.origen\[1\], rumbo, true, ZONA_ORIGEN\)/.test(vista), 'sin la foto del mapa, la tesela fina de NASA GIBS bajo la plataforma');
-const alturas = vista.match(/const NUBES_ALTURA = \[(\d+), (\d+)\]/);
-ok(alturas && +alturas[1] >= 100 && +alturas[2] > +alturas[1] + 200 && /fijarNubes\(nubesSubida/.test(vista),
-  `nubes del día por ALTURA de la cámara (${alturas?.[1]}–${alturas?.[2]} km), no por tiempo: sin velo cerca del suelo`);
+const entrada = vista.match(/const NUBES_ENTRADA = \[([\d.]+), ([\d.]+)\]/);
+ok(entrada && +entrada[1] >= 0.8 && +entrada[2] >= 0.8 && /const nubesSubida = t < tr\.s0 \? suave01\(\(t - sp - NUBES_ENTRADA\[0\]\) \/ NUBES_ENTRADA\[1\]\)/.test(vista),
+  `las nubes del día no entran con la cámara aún sobre el sitio (desde ${entrada?.[1]} s tras el relevo, en ${entrada?.[2]} s): sin velo sobre el suelo del mapa`);
 ok(/const alt = fino \? await detalleDelMapa\(t\) : null;/.test(tierra), 'sin NASA GIBS, la tesela fina sale de la foto del mapa (hiperreal), no de la Tierra global ampliada');
 
 // ── 2. Con navegador: GIBS cortado ───────────────────────────────────────────────────────────────────────────────

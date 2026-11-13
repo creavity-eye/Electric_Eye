@@ -15,7 +15,7 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, orientarTierraEn} from '../src/camara-orbita.ts';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionTierraVista, guinadaEn, orientarTierraEn, sentidoGiroSubida} from '../src/camara-orbita.ts';
 import {DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
@@ -24,6 +24,26 @@ let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
 const detalle = process.argv.includes('--detalle');
 const L = STARSHIP_M.largo;
+// Costas (public/data/paises-50m.geojson, las mismas de la vista espacial) para la tierra firme en cuadro.
+const anillosTierra = [];
+for (const f of JSON.parse(readFileSync(new URL('../public/data/paises-50m.geojson', import.meta.url), 'utf8')).features) {
+  const g = f.geometry;
+  if (!g) continue;
+  for (const poli of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+    const r = poli[0];
+    const xs = r.map((q) => q[0]), ys = r.map((q) => q[1]);
+    anillosTierra.push({r, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)});
+  }
+}
+const esTierra = (lon, lat) => anillosTierra.some((a) => {
+  if (lon < a.x0 || lon > a.x1 || lat < a.y0 || lat > a.y1) return false;
+  let d = false;
+  for (let i = 0, j = a.r.length - 1; i < a.r.length; j = i++) {
+    const [xi, yi] = a.r[i], [xj, yj] = a.r[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+});
 // ISS (src/acople-iss.ts): 53 m detrás del puerto IDA-2 y la armadura de 109 m a lo ancho (eje Z de la vista).
 const ISS = {largo: 53, alto: 30, ancho: 109};
 let antiguaPisaTotal = 0;
@@ -247,6 +267,17 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
     const relevo = camaraDelMapa(vMapa);
     const M = new THREE.Vector3(L / 2, 0, 0);
     let prev = null, peorGiro = 0, peorPaso = 0, altMin = Infinity, fueraNave = 0, n = 0, tierraMin = 1, tTierraMin = 0;
+    // Sentido del giro hacia la nave (13-11, velo t39–39,5): el que sigue viendo tierra, como lo elige la vista.
+    const tierraEn = (t) => {
+      const [lo, la] = destino(origen[0], origen[1], rumbo, 1600 - 7 * Math.max(0, s0 - t));
+      const o = new THREE.Object3D();
+      orientarTierraEn(o, lo, la, rumbo);
+      o.position.set(0, -(R_TIERRA_KM + 164), 0);
+      o.updateMatrixWorld(true);
+      return o;
+    };
+    const sentido = sentidoGiroSubida([0.9, 1.1, 1.3].map((dt) => ({t: sp + dt, tierra: tierraEn(sp + dt)})), s0, relevo, asp, 0.5, cIns, true, esTierra);
+    let sueloMin = 1, tSueloMin = 0, sueloCorto = 1;
     for (let i = 0; ; i++) {
       const t = sp + i / 30;
       if (t > s0 + ENLACE_INSERCION + 1e-9) break;
@@ -256,7 +287,13 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
       orientarTierraEn(tierra, lo, la, rumbo);
       tierra.position.set(0, -(R_TIERRA_KM + 164), 0);
       tierra.updateMatrixWorld(true);
-      const c = camaraSubida(t, s0, relevo, tierra.matrixWorld, asp, 0.5, cIns, true);
+      const c = camaraSubida(t, s0, relevo, tierra.matrixWorld, asp, 0.5, cIns, true, sentido);
+      // Tierra firme en cuadro mientras gira hacia la nave y aún no han entrado las nubes (relevo + 0,4 … + 1,25 s).
+      if (t >= sp + 0.4 && t <= sp + 1.25) {
+        const f = fraccionTierraVista(c, asp, tierra, esTierra);
+        if (f < sueloMin) { sueloMin = f; tSueloMin = t; }
+        sueloCorto = Math.min(sueloCorto, fraccionTierraVista(camaraSubida(t, s0, relevo, tierra.matrixWorld, asp, 0.5, cIns, true, 0), asp, tierra, esTierra));
+      }
       const cam = new THREE.PerspectiveCamera(c.vfov, asp, 0.5, 1e10);
       cam.up.copy(c.arriba);
       camaraThree(c, asp, cam);
@@ -308,6 +345,8 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
     if (peorPaso > 0.2) mal(`subida ${fmt}: la distancia a la nave salta ×${Math.exp(peorPaso).toFixed(2)} en un fotograma (≤ ×1,22)`);
     if (altMin < 100) mal(`subida ${fmt}: la cámara baja a ${altMin.toFixed(0)} km de altura (≥ 100: por encima del aire)`);
     if (fueraNave) mal(`subida ${fmt}: la nave sale del cuadro en ${fueraNave} de ${n} fotogramas de la persecución`);
+    if (sueloMin < 0.25) mal(`subida ${fmt}: en el giro hacia la nave la tierra firme ocupa solo el ${(100 * sueloMin).toFixed(0)} % del cuadro en t = ${tSueloMin.toFixed(2)} s (≥ 25 %: mar abierto vacío, velo)`);
+    console.log(`subida ${fmt}: giro por ${sentido > 0 ? '+' : '−'}; tierra firme ≥ ${(100 * sueloMin).toFixed(0)} % del cuadro en el giro (por el lado corto: ${(100 * sueloCorto).toFixed(0)} %)`);
     if (tierraMin < 0.42) mal(`subida ${fmt}: la Tierra ocupa solo el ${(100 * tierraMin).toFixed(0)} % del cuadro en t = ${tTierraMin.toFixed(2)} s (≥ 42 %: cuadro negro, VACIO)`);
     console.log(`subida ${fmt}: relevo = cámara del mapa; giro ≤ ${peorGiro.toFixed(1)}°/fotograma, distancia ≤ ×${Math.exp(peorPaso).toFixed(2)}/fotograma, altura mínima ${altMin.toFixed(0)} km, nave en cuadro ${n - fueraNave}/${n}, Tierra ≥ ${(100 * tierraMin).toFixed(0)} % del cuadro`);
   }

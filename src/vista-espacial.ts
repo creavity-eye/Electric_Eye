@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {camaraDelMapa, camaraOrbita, camaraSubida, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, OPACIDAD_LUZ, urlLuzRelieve} from './estilos';
@@ -71,7 +71,8 @@ const ADAPTA_RELEVO = 2.2;
 // 13-11 (3.ª, medida): con la tesela del relevo hecha de la foto del mapa y su luz del relieve, la exposición que iguala
 // la luminancia del primer cuadro 3D (t38,5) a la del último del mapa (0,280) es ×2,27 (barrido 0,4 / 1,2 / 2,4 →
 // 0,186 / 0,273 / 0,385, interpolado; scripts/qa/critico-video.mjs --init con eeRelevoLuz).
-const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15};
+/** `aire`: peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave). */
+const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -82,12 +83,8 @@ const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: 
  * elevación no baja de 35°.
  */
 const ELEVACION_MIN_RELEVO = 35;
-/** Peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave; tierra-real.ts aireRelevo). */
-const AIRE_RELEVO = 0.4;
-/** Segundos de la rampa final de las nubes del día antes de la inserción (llenas en el SECO). */
-const NUBES_RELEVO = 2.2;
-/** Altura de la cámara (km) en que empiezan a verse las nubes del día y en que están enteras (subida). */
-const NUBES_ALTURA = [150, 600] as const;
+/** Nubes del día en la subida: segundos tras el relevo en que empiezan y duración de su entrada (llenas en ~t40). */
+const NUBES_ENTRADA = [1.0, 1.0] as const;
 /**
  * Destello del Sol en el mar cerca del suelo (fracción): a baja altura la mancha de Cox–Munk llenaba medio cuadro y,
  * con la exposición del relevo, salía quemada (t39,5: 5,6 % de luces recortadas). Sube a 1 con la altura.
@@ -109,6 +106,10 @@ const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).
     cargarDetalleMapa(e.origen[0], e.origen[1], rumbo, ZONA_ORIGEN, luz).then((d) => d ?? cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN))]);
   detallesListos.set(k, {grueso, fino, origen});
 }));
+/** Tierra o mar en (lon, lat) según las costas de la vista (null hasta cargarlas). */
+let mascaraTierra: ((lon: number, lat: number) => boolean) | null = null;
+/** Sentido del giro de la subida por lanzamiento y formato (sentidoGiroSubida; determinista: instantes fijos). */
+const sentidosGiro = new Map<string, number>();
 export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
   if (cargaTierra) return Promise.all([cargaTierra, precargarDetalles(p)]).then(() => undefined);
@@ -150,6 +151,23 @@ export const precargarOrbitaAcople = (p?: Proyecto) => {
       }
     } catch (e) {
       console.warn('[espacio] sin costas:', e);
+    }
+    // Máscara de tierra (1024 × 512) para elegir por dónde gira la cámara de la subida (sentidoGiroSubida).
+    {
+      const mw = 1024, mh = 512;
+      const cm = document.createElement('canvas');
+      cm.width = mw;
+      cm.height = mh;
+      const x = cm.getContext('2d', {willReadFrequently: true})!;
+      x.imageSmoothingEnabled = false;
+      x.drawImage(cv, 0, 0, mw, mh);
+      const d = x.getImageData(0, 0, mw, mh).data;
+      const o = new THREE.Color(OCEANO);
+      const [r0, g0, b0] = [o.r * 255, o.g * 255, o.b * 255];
+      const m = new Uint8Array(mw * mh);
+      for (let i = 0; i < m.length; i++) m[i] = Math.abs(d[i * 4] - r0) + Math.abs(d[i * 4 + 1] - g0) + Math.abs(d[i * 4 + 2] - b0) > 12 ? 1 : 0;
+      mascaraTierra = (lon, lat) => m[Math.min(mh - 1, Math.max(0, Math.floor(((90 - lat) / 180) * mh))) * mw +
+        ((Math.floor(((lon + 180) / 360) * mw) % mw) + mw) % mw] === 1;
     }
     texTierra = new THREE.CanvasTexture(cv);
     texTierra.colorSpace = THREE.SRGBColorSpace;
@@ -720,7 +738,22 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   if (t < tr.s0 + ENLACE_INSERCION) {
     // Cámara del mapa en el relevo (la misma vista que pinta MapLibre en ese segundo, con la subida del mapa ya hecha).
     const vm = vistaEn(p.camara, sp, anchoReferencia(p.ancho, p.alto), p.elementos);
-    const sub = camaraSubida(t, tr.s0, vm ? camaraDelMapa(vm) : null, suelo.matrixWorld, aspecto, fraccionCentroOptico(w, h), c, proa);
+    const relevoCam = vm ? camaraDelMapa(vm) : null;
+    // Por dónde gira la cámara hacia la nave: por el lado que sigue viendo tierra (se decide una vez, en instantes fijos).
+    const claveGiro = `${claveDetalle(e)}|${aspecto >= 1 ? 'h' : 'v'}`;
+    if (!sentidosGiro.has(claveGiro) && relevoCam && mascaraTierra) {
+      const muestras = [0.9, 1.1, 1.3].map((dt) => {
+        const ts = sp + dt;
+        const b = posicionNaveT(e.origen, rumbo, Tseco - (tr.s0 - ts));
+        const o = new THREE.Object3D();
+        orientarTierraEn(o, b[0], b[1], rumbo);
+        o.position.set(0, -(R_TIERRA_KM + b[2]), 0);
+        o.updateMatrixWorld(true);
+        return {t: ts, tierra: o};
+      });
+      sentidosGiro.set(claveGiro, sentidoGiroSubida(muestras, tr.s0, relevoCam, aspecto, fraccionCentroOptico(w, h), c, proa, mascaraTierra));
+    }
+    const sub = camaraSubida(t, tr.s0, relevoCam, suelo.matrixWorld, aspecto, fraccionCentroOptico(w, h), c, proa, sentidosGiro.get(claveGiro) ?? 0);
     c.pos.copy(sub.pos);
     c.mira.copy(sub.mira);
     c.baja = sub.baja;
@@ -755,19 +788,19 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
   }
   tierraReal?.actualizar(solVista);
-  // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
+  // Relevo del mapa: el mapa no lleva nubes; las del día entran tras el giro (NUBES_ENTRADA) (sin corte a blanco).
   // En la subida, sin la nube global ampliada más de ~6× (velo gris liso en t39 sin la tesela fina); en la órbita, como siempre.
-  // La bruma sobre el suelo entra con la del mapa (AIRE_RELEVO) y llega a la física al acabar el vuelo hacia la nave.
-  // Nubes del día y destello del Sol por la ALTURA de la cámara (13-11, velo de t38,5–39): a ~290 km mirando el suelo,
-  // la foto VIIRS de un día nuboso a media opacidad era un velo beige; por tiempo, o quedaba velo o mar vacío. Sin nubes
-  // bajo NUBES_ALTURA[0] (el suelo es el del mapa), enteras desde NUBES_ALTURA[1]; y llenas al llegar a la inserción.
+  // La bruma sobre el suelo entra con la del mapa (RELEVO_LUZ_BASE.aire) y llega a la física al acabar el vuelo hacia la nave.
+  // Nubes del día (13-11, velo de t38,5–39): a ~290 km mirando el suelo, la foto VIIRS de un día nuboso a media opacidad
+  // era un velo beige. No se pueden atar a la altura: la cámara de la subida BAJA de ~290 km (la del mapa) a la altura de la nave (~165 km): la altura no sirve de reloj.
+  // Las nubes entran cuando la cámara ya ha girado por tierra y empieza a mirar al mar de la traza (NUBES_ENTRADA).
   const altCamara = camK.position.distanceTo(new THREE.Vector3().setFromMatrixPosition(suelo.matrixWorld)) - R_TIERRA_KM;
   (globalThis as {eeAlturaCamara?: number}).eeAlturaCamara = altCamara;
-  const porAltura = suave01((altCamara - NUBES_ALTURA[0]) / (NUBES_ALTURA[1] - NUBES_ALTURA[0]));
-  const nubesSubida = t < tr.s0 ? Math.max(porAltura, suave01((t - (tr.s0 - NUBES_RELEVO)) / NUBES_RELEVO)) : 1;
+  const nubesSubida = t < tr.s0 ? suave01((t - sp - NUBES_ENTRADA[0]) / NUBES_ENTRADA[1]) : 1;
+  const aireRel = relevoLuz().aire;
   tierraReal?.fijarNubes(nubesSubida, 1 - suave01((t - tr.s0) / ENLACE_INSERCION),
-    AIRE_RELEVO + (1 - AIRE_RELEVO) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)),
-    t < tr.s0 ? BRILLO_SOL_RELEVO + (1 - BRILLO_SOL_RELEVO) * Math.max(porAltura, nubesSubida) : 1);
+    aireRel + (1 - aireRel) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)),
+    t < tr.s0 ? BRILLO_SOL_RELEVO + (1 - BRILLO_SOL_RELEVO) * nubesSubida : 1);
   (globalThis as {eeDetalleTierra?: object}).eeDetalleTierra = {grueso: Boolean(det?.grueso), fino: Boolean(det?.fino), origen: Boolean(det?.origen)};
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
   // Relevo del mapa (13-11): la cámara entra con la exposición y el balance del mapa (medido en el relevo de Necoclí:

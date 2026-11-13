@@ -185,7 +185,7 @@ type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: n
  * (3) tras el SECO, la cámara gira con la nave (guiñada) y se funde en la de la inserción.
  */
 export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof camaraDelMapa> | null, tierraM: THREE.Matrix4,
-  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean): CamSubida => {
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean, sentido = 0): CamSubida => {
   const L = STARSHIP_M.largo;
   const M = new THREE.Vector3(L / 2, 0, 0);
   const P = aspecto < 1 ? PERSECUCION.vertical : PERSECUCION.horizontal;
@@ -244,6 +244,8 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   const a1 = angulos(objetivo.clone().sub(pos));
   let dAz = a1.az - a0.az;
   dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
+  // Sentido del giro (13-11): por el lado corto salvo que `sentido` lo fije (sentidoGiroSubida: el que pasa por tierra).
+  if (sentido && Math.sign(dAz) !== sentido) dAz += sentido * 2 * Math.PI;
   const az = a0.az + dAz * kRot;
   const el = a0.el + (a1.el - a0.el) * kRot;
   const mirada = e1.clone().multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(e2, Math.cos(el) * Math.sin(az)).addScaledVector(arriba, Math.sin(el));
@@ -319,4 +321,41 @@ export const muSolMirado = (pos: THREE.Vector3, dir: THREE.Vector3, centro: THRE
   const b = oc.dot(dir), c = oc.lengthSq() - radio * radio, disc = b * b - c;
   const punto = disc > 0 && -b - Math.sqrt(disc) > 0 ? pos.clone().addScaledVector(dir, -b - Math.sqrt(disc)) : pos.clone();
   return punto.sub(centro).normalize().dot(sol);
+};
+
+/**
+ * Fracción de tierra (0–1) que ve una cámara de la subida: rejilla de rayos contra la esfera de la Tierra (`tierra`:
+ * su posición en km y su giro), con `esTierra(lon, lat)` (máscara de costas).
+ */
+export const fraccionTierraVista = (c: Pick<CamSubida, 'pos' | 'mira' | 'baja' | 'vfov' | 'arriba'>, aspecto: number,
+  tierra: THREE.Object3D, esTierra: (lon: number, lat: number) => boolean, soloAbajo = false) => {
+  const cam = new THREE.PerspectiveCamera(c.vfov, aspecto, 0.5, 1e10);
+  cam.up.copy(c.arriba);
+  camaraThree({...c, centroNave: new THREE.Vector3()} as ReturnType<typeof camaraOrbita>, aspecto, cam);
+  const C = new THREE.Vector3().setFromMatrixPosition(tierra.matrixWorld);
+  const qi = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(tierra.matrixWorld)).invert();
+  const o = cam.position.clone().multiplyScalar(0.001);
+  let n = 0, si = 0;
+  for (let gx = 0; gx < 16; gx++) for (let gy = 0; gy < (soloAbajo ? 3 : 9); gy++) {
+    const v = new THREE.Vector3((gx + 0.5) / 8 - 1, (gy + 0.5) / 4.5 - 1, 0.5).unproject(cam).sub(cam.position).normalize();
+    const oc = o.clone().sub(C), b = oc.dot(v), cc = oc.lengthSq() - R_TIERRA_KM ** 2;
+    n++;
+    if (b * b - cc <= 0 || -b <= 0) continue;
+    const P = o.clone().addScaledVector(v, -b - Math.sqrt(b * b - cc)).sub(C).applyQuaternion(qi).normalize();
+    if (esTierra((Math.atan2(-P.z, P.x) * 180) / Math.PI, (Math.asin(P.y) * 180) / Math.PI)) si++;
+  }
+  return n ? si / n : 0;
+};
+/**
+ * Sentido del giro de la subida (13-11, velo de t39–39,5): del mapa (que mira al sitio) a la nave hay ~180° de giro, y por
+ * el lado corto en Necoclí la cámara barría mar abierto vacío (tierra 0–13 % del cuadro) antes de que entraran las nubes:
+ * un plano gris y plano. Como en una transmisión real, la cámara gira por donde sigue viendo tierra (costa, relieve).
+ * `muestras`: la Tierra (Object3D colocado) en los instantes que se comparan. Devuelve +1 o −1.
+ */
+export const sentidoGiroSubida = (muestras: {t: number; tierra: THREE.Object3D}[], s0: number, relevo: ReturnType<typeof camaraDelMapa>,
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean,
+  esTierra: (lon: number, lat: number) => boolean) => {
+  const suma = (sentido: number) => muestras.reduce((a, m) => a + fraccionTierraVista(
+    camaraSubida(m.t, s0, relevo, m.tierra.matrixWorld, aspecto, fOptico, cIns, proa, sentido), aspecto, m.tierra, esTierra), 0);
+  return suma(-1) > suma(1) + 1e-6 ? -1 : 1;
 };
