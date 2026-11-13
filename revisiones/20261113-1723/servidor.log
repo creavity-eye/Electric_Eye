@@ -21,3 +21,5 @@
   Render 30 % · 530 s · quedan ~804 s
   [render 1] Failed to load resource: net::ERR_NETWORK_CHANGED
   [render 1] Failed to load resource: net::ERR_NETWORK_CHANGED
+  [render 1] perfil: 830 ms por fotograma (900 grabados) · esperarListo 467 ms (56 %) · gpu.mapa 60 ms (7 %) · aplicarElementos 54 ms (7 %) · componerMapa 278 ms (34 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 40 % · 836 s · quedan ~1701 s
