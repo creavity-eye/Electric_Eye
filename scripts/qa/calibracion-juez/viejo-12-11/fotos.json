@@ -1,0 +1,170 @@
+{
+"proyecto": "necocli-iss.16x9 (main del 12-11, 11:54 UTC, antes del arreglo de color)",
+"ancho": 672,
+"alto": 378,
+"anchoCajas": 1080,
+"fps": 1,
+"fotos": [
+{
+"t": 10,
+"archivo": "t010.00.jpg",
+"cajas": []
+},
+{
+"t": 11,
+"archivo": "t011.00.jpg",
+"cajas": []
+},
+{
+"t": 12,
+"archivo": "t012.00.jpg",
+"cajas": []
+},
+{
+"t": 13,
+"archivo": "t013.00.jpg",
+"cajas": []
+},
+{
+"t": 14,
+"archivo": "t014.00.jpg",
+"cajas": [
+{
+"caja": [
+394.1,
+45.6,
+685.9,
+126.1
+],
+"texto": "PASO 2 · SEPARACIÓN EN CALIENTE"
+}
+]
+},
+{
+"t": 15,
+"archivo": "t015.00.jpg",
+"cajas": [
+{
+"caja": [
+394.1,
+45.6,
+685.9,
+126.1
+],
+"texto": "PASO 2 · SEPARACIÓN EN CALIENTE"
+}
+]
+},
+{
+"t": 16,
+"archivo": "t016.00.jpg",
+"cajas": [
+{
+"caja": [
+394.1,
+45.6,
+685.9,
+126.1
+],
+"texto": "PASO 2 · SEPARACIÓN EN CALIENTE"
+}
+]
+},
+{
+"t": 17,
+"archivo": "t017.00.jpg",
+"cajas": [
+{
+"caja": [
+394.1,
+45.6,
+685.9,
+126.1
+],
+"texto": "PASO 2 · SEPARACIÓN EN CALIENTE"
+}
+]
+},
+{
+"t": 18,
+"archivo": "t018.00.jpg",
+"cajas": [
+{
+"caja": [
+392.8,
+45.6,
+687.2,
+126.1
+],
+"texto": "PASO 3 · REGRESO DEL PROPULSOR"
+}
+]
+},
+{
+"t": 19,
+"archivo": "t019.00.jpg",
+"cajas": [
+{
+"caja": [
+392.8,
+45.6,
+687.2,
+126.1
+],
+"texto": "PASO 3 · REGRESO DEL PROPULSOR"
+}
+]
+},
+{
+"t": 20,
+"archivo": "t020.00.jpg",
+"cajas": [
+{
+"caja": [
+392.8,
+45.6,
+687.2,
+126.1
+],
+"texto": "PASO 3 · REGRESO DEL PROPULSOR"
+}
+]
+},
+{
+"t": 21,
+"archivo": "t021.00.jpg",
+"cajas": [
+{
+"caja": [
+392.8,
+45.6,
+687.2,
+126.1
+],
+"texto": "PASO 3 · REGRESO DEL PROPULSOR"
+}
+]
+},
+{
+"t": 22,
+"archivo": "t022.00.jpg",
+"cajas": []
+},
+{
+"t": 23,
+"archivo": "t023.00.jpg",
+"cajas": []
+},
+{
+"t": 24,
+"archivo": "t024.00.jpg",
+"cajas": []
+},
+{
+"t": 25,
+"archivo": "t025.00.jpg",
+"cajas": []
+}
+],
+"cortesProyecto": []
+}

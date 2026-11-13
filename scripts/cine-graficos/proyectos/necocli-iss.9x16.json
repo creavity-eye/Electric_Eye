@@ -6,7 +6,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 66,
+ "duracion": 68,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 65.5,
+   "duracion": 68,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -488,6 +488,35 @@
    "oculto": false
   },
   {
+   "id": "cg-cifra-orbital",
+   "tipo": "cifra",
+   "nombre": "Cifra: Velocidad orbital de la ISS",
+   "valor": 28000,
+   "unidad": "km/h",
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "Velocidad orbital de la ISS",
+   "traducciones": {
+    "es": {
+     "etiqueta": "Velocidad orbital de la ISS"
+    },
+    "en": {
+     "etiqueta": "ISS orbital speed"
+    }
+   },
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.2,
+   "color": "#E0A526",
+   "fuente": "NASA",
+   "desde": 38.2,
+   "hasta": 42.4,
+   "fundido": 0.4,
+   "oculto": false,
+   "lectura": "cartela",
+   "valorOtro": 17500
+  },
+  {
    "id": "cg-paso-orbital",
    "tipo": "titulo",
    "nombre": "Paso: Encuentro",
@@ -569,8 +598,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 61.5,
-   "hasta": 65.8,
+   "desde": 64.6,
+   "hasta": 67.9,
    "fundido": 0.4,
    "oculto": false
   }

@@ -320,8 +320,10 @@ export const iniciarChat = () => {
       avance = null;
       const pintar = () => {
         const pct = avance?.total ? ` ${Math.round((avance.hecho / avance.total) * 100)} %` : '';
-        const falta = avance?.restante != null ? Math.max(0, avance.restante - (Date.now() - avance.cuando) / 1000) : null;
-        nodo.textContent = `🎬 ${idiomaActual() === 'en' ? 'Rendering' : 'Renderizando'}…${pct} · ${textoTiempo((Date.now() - d.inicio) / 1000, falta)}`;
+        // Cuenta atrás entre avisos; al llegar a 0 sin terminar, «midiendo» (nunca un «~0:00» que no se mueve).
+        const falta0 = avance?.restante != null ? avance.restante - (Date.now() - avance.cuando) / 1000 : null;
+        const falta = falta0 != null && falta0 > 0 ? falta0 : null;
+        nodo.textContent = `🎬 ${idiomaActual() === 'en' ? 'Rendering' : 'Renderizando'}…${pct} · ${textoTiempo((Date.now() - d.inicio) / 1000, falta, true)}`;
       };
       pintar();
       render = {nodo, tic: window.setInterval(pintar, 1000), inicio: d.inicio};
