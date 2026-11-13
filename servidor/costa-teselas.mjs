@@ -16,7 +16,7 @@ import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'no
 import {dirname, join} from 'node:path';
 import {PbfReader as Pbf} from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
-import {escribirPng} from './gebco-teselas.mjs';
+import {escribirPng, leerPng} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 
 export const COSTA_Z = [10, 14];
@@ -202,6 +202,75 @@ export const exposicion = (mar, lado, rpx) => {
   return out;
 };
 
+// Islotes que faltan en el mar de OSM (13-11, «mar cerca»): una isla que la capa `water` no recorta salía cubierta de agua
+// azul. Donde el relieve real (Terrarium de AWS: SRTM/EU-DEM/Copernicus, el mismo de la capa de relieve) supera
+// COTA_ISLOTE m y el sitio está a más de LEJOS_OSM_M de toda tierra de OSM, es tierra. La distancia a la tierra de OSM evita
+// que el relieve de 30 m, que se derrama sobre el mar al pie de un acantilado, mueva la orilla buena de OSM.
+export const COTA_ISLOTE = 8;
+export const LEJOS_OSM_M = 60;
+const URL_TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const terrarium = async (z, x, y) => {
+  const n = 2 ** z;
+  x = ((x % n) + n) % n;
+  if (y < 0 || y >= n) return null;
+  const f = join(rutaDatosGrandes('terrarium-costa'), 'terrarium-costa', String(z), String(x), `${y}.png`);
+  if (existsSync(f)) return leerPng(readFileSync(f));
+  if (process.env.EE_HIPERREAL_SIN_RED === '1') return null;
+  try {
+    const r = await fetch(URL_TERRARIUM.replace('{z}', z).replace('{x}', x).replace('{y}', y), {signal: AbortSignal.timeout(15000)});
+    if (!r.ok) return null;
+    const b = Buffer.from(await r.arrayBuffer());
+    const png = leerPng(b);
+    if (!png) return null;
+    mkdirSync(dirname(f), {recursive: true});
+    writeFileSync(`${f}.tmp`, b);
+    renameSync(`${f}.tmp`, f);
+    return png;
+  } catch {
+    return null;
+  }
+};
+/**
+ * Marca como tierra (mar = 0) los píxeles del raster M² con cota > COTA_ISLOTE lejos de la tierra de OSM. `cota(i)` da la
+ * cota del píxel i o null. Puro (lo usa la prueba). Devuelve cuántos píxeles cambió.
+ */
+export const islotesDeRelieve = (mar, lado, mpx, cota) => {
+  const aTierra = distancia(mar, lado, lado, 0);
+  const lejos = LEJOS_OSM_M / mpx;
+  let n = 0;
+  for (let i = 0; i < mar.length; i++) {
+    if (!mar[i] || aTierra[i] <= lejos) continue;
+    const h = cota(i);
+    if (h !== null && h > COTA_ISLOTE) { mar[i] = 0; n++; }
+  }
+  return n;
+};
+const islotes = async (mar, z, x, y) => {
+  const zt = Math.min(z, 14);
+  const k = 2 ** (z - zt);
+  const tes = new Map();
+  await Promise.all([-1, 0, 1].flatMap((dy) => [-1, 0, 1].map(async (dx) => {
+    const kx = Math.floor((x + dx) / k), ky = Math.floor((y + dy) / k);
+    const q = `${kx}/${ky}`;
+    if (!tes.has(q)) tes.set(q, null);
+    tes.set(q, await terrarium(zt, kx, ky));
+  })));
+  if ([...tes.values()].some((t) => !t)) return false;
+  const n = 2 ** z, lat = Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5)) / n)));
+  const mpx = (40075016.686 * Math.cos(lat)) / (T * n);
+  islotesDeRelieve(mar, M, mpx, (i) => {
+    // Píxel del raster → coordenada global en teselas z (x − 1 … x + 2) → píxel Terrarium (256² por tesela zt).
+    const gx = x - 1 + ((i % M) + 0.5) / T, gy = y - 1 + (Math.floor(i / M) + 0.5) / T;
+    const tx = Math.floor(gx / k), ty = Math.floor(gy / k);
+    const t = tes.get(`${tx}/${ty}`);
+    if (!t) return null;
+    const px = Math.min(t.w - 1, Math.floor((gx / k - tx) * t.w)), py = Math.min(t.w - 1, Math.floor((gy / k - ty) * t.w));
+    const j = (py * t.w + px) * 3;
+    return t.rgb[j] * 256 + t.rgb[j + 1] + t.rgb[j + 2] / 256 - 32768;
+  });
+  return true;
+};
+
 /** Rasteriza mar y playa de las 3×3 teselas: {mar, playa, hayMar} o null si falta alguna. */
 const rasterizar = async (z, x, y) => {
   const mar = new Uint8Array(M * M), playa = new Uint8Array(M * M);
@@ -227,7 +296,9 @@ const rasterizar = async (z, x, y) => {
     capa('water', (p) => p.class === 'ocean' && p.brunnel !== 'tunnel', mar);
     capa('landcover', (p) => p.class === 'sand' || p.subclass === 'beach', playa);
   }
-  return {mar, playa, hay};
+  // Sin relieve (sin red): la tesela vale con la orilla de OSM, pero no se guarda en la caché (se reintenta).
+  const relieve = hay ? await islotes(mar, z, x, y) : true;
+  return {mar, playa, hay, relieve};
 };
 
 /** Bytes RGB de la tesela de costa (512²) a partir del raster 1536² de mar y playa. Puro (lo usa la prueba). */
@@ -268,7 +339,7 @@ export const codificarTesela = (mar, playa, z, y, lado = M) => {
 /** PNG de la tesela de costa z/x/y o null (sin red ni caché, o fuera de rango). */
 export const teselaCosta = async (z, x, y) => {
   if (!(z >= COSTA_Z[0] && z <= COSTA_Z[1] && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
-  const f = join(rutaDatosGrandes('costa'), 'costa', 'v4', String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('costa'), 'costa', 'v5', String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (!pendientes.has(k)) {
@@ -283,6 +354,7 @@ export const teselaCosta = async (z, x, y) => {
           return null;
         }
         const png = escribirPng(T, T, codificarTesela(r.mar, r.playa, z, y));
+        if (!r.relieve) return png;
         mkdirSync(dirname(f), {recursive: true});
         writeFileSync(`${f}.tmp`, png);
         renameSync(`${f}.tmp`, f);

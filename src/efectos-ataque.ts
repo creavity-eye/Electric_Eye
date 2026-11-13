@@ -279,6 +279,10 @@ void main() {
   // El paso a sRGB se hace antes de premultiplicar: después, los bordes tenues salían aclarados (discos duros).
   vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
+  #ifdef EMISION_MARCA
+  // Pase de marca (src/luz-piezas3d.ts, solo con luz propia: fuego, bola de explosión): emisión clara → alfa 250 (MIN).
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.2 ? 250.0 / 255.0 : 1.0);
+  #endif
 }`;
 
 const PART_VERT = /* glsl */ `
@@ -389,6 +393,10 @@ void main() {
   }
   vec3 srgb = linearToOutputTexel(vec4(c, 1.0)).rgb;
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
+  #ifdef EMISION_MARCA
+  // Pase de marca (src/luz-piezas3d.ts, solo con luz propia: fuego, bola de explosión): emisión clara → alfa 250 (MIN).
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.2 ? 250.0 / 255.0 : 1.0);
+  #endif
 }`;
 
 // ── Piezas de efecto ────────────────────────────────────────────────────────────

@@ -2822,8 +2822,9 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   {
     // Hora dorada de las piezas 3D (src/luz-piezas3d.ts): sol cálido, cielo frío y máscara para la película del mapa.
     const sol = solMapa(p.opciones, map.getCenter().lat);
-    fijarSolPiezas(sol, p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez) && kDorada(sol.calidez) > 0, p.opciones,
-      ESTILOS_FOTO.includes(p.estilo));
+    const peli = p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez);
+    // Con película, las llamas marcan su emisión (blancos fílmicos, src/luz-piezas3d.ts) aunque no sea hora dorada.
+    fijarSolPiezas(sol, peli && kDorada(sol.calidez) > 0, p.opciones, ESTILOS_FOTO.includes(p.estilo), peli);
   }
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));
