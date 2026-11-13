@@ -53,6 +53,14 @@ $gpu = (Get-CimInstance Win32_VideoController | ForEach-Object Name) -join ' / '
 if ($e.ruta -and (Test-Path $e.ruta)) {
   $rev = Join-Path (Split-Path $e.ruta) ('Revisi' + [char]0x00F3 + 'n\' + [IO.Path]::GetFileNameWithoutExtension($e.ruta))
   if (Test-Path $rev) { Get-ChildItem $rev -File | Copy-Item -Destination $dest }
+  # Juez de entrega (.claude/skills/entrega-video/SKILL.md, paso 5): sonda del MP4 con node (sin ffmpeg) y, si hay Python con
+  # numpy/Pillow/scipy y ffmpeg, la ficha con veto y las hojas para mirar. Todo opcional: si falta algo, se anota y se sigue.
+  node "$Repo\scripts\qa\sonda-mp4.mjs" $e.ruta "$dest\sonda.json" 2>&1 | Out-File "$dest\juez.log" -Encoding UTF8
+  if ((Get-Command python -ErrorAction SilentlyContinue) -and (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+    python "$Repo\execution\juez_entrega.py" --mp4 $e.ruta --proyecto (Join-Path $Repo $Proyecto) --salida "$dest\juez" 2>&1 |
+      Out-File "$dest\juez.log" -Append -Encoding UTF8
+    Remove-Item "$dest\juez\fotogramas" -Recurse -Force -ErrorAction SilentlyContinue
+  } else { 'juez: sin python o ffmpeg en este PC; se juzga la sonda en la nube (juez_entrega.py --sonda)' | Out-File "$dest\juez.log" -Append -Encoding UTF8 }
 }
 Push-Location $tmp
 git add -A

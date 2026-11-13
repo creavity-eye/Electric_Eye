@@ -50,6 +50,15 @@ with tempfile.TemporaryDirectory() as tmp:
         ok(any('bitrate' in h[3] for h in altos(hz, 'MP4')), 'bitrate 0,6 Mbps vetado (YouTube ≥ 8)')
         ok(bool(altos(hz, 'DUPLICADOS')), 'fotogramas repetidos (render a 10 fps estirado) vetados')
         ok(any(h[1] == 'AUDIO' for h in hz), 'sin audio avisado')
+        js = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', str(mp4)],
+                                       capture_output=True, text=True, check=True).stdout)
+        filas, hz = J.juzgar_mp4(None, None, J.sonda(j=js))
+        ok(any('bitrate' in h[3] for h in altos(hz, 'MP4')), 'con solo la sonda del PC (sonda.json) también veta el bitrate')
+        sal = tmp / 'sonda-mb.json'
+        subprocess.run(['node', str(R / 'scripts/qa/sonda-mp4.mjs'), str(mp4), str(sal)], check=True)
+        filas, hz = J.juzgar_mp4(None, None, J.sonda(j=json.loads(sal.read_text())))
+        ok(any('bitrate' in h[3] for h in altos(hz, 'MP4')) and not any('píxel' in h[3] for h in hz),
+           'sonda sin ffprobe (mediabunny, la del PC con Windows): veta el bitrate y no inventa el formato de píxel')
     else:
         ok(False, f'falta {mp4}')
 

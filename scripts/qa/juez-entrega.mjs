@@ -42,5 +42,6 @@ if (proyecto && !carpeta && !mp4) {
 }
 const py = [join(RAIZ, 'execution/juez_entrega.py'), ...(carpeta ? [resolve(carpeta)] : []), '--salida', SAL,
   ...(mp4 ? ['--mp4', resolve(mp4)] : []), ...(proyecto ? ['--proyecto', resolve(proyecto)] : [])];
-const r = spawnSync('python3', py, {stdio: 'inherit', cwd: RAIZ});
+const PY = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+const r = spawnSync(PY, py, {stdio: 'inherit', cwd: RAIZ});
 process.exit(r.status ?? 2);

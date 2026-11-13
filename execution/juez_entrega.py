@@ -22,6 +22,7 @@ Veredicto: RECHAZADO si hay algún hallazgo «alta»; APROBADO si no. Escribe <s
 Uso:
   python3 execution/juez_entrega.py <carpeta-de-fotogramas> [--mp4 video.mp4] [--salida dir] [--proyecto p.json]
   python3 execution/juez_entrega.py --mp4 video.mp4 [--salida dir]        (saca 1 fotograma por segundo del MP4)
+  python3 execution/juez_entrega.py --sonda sonda.json [--proyecto p.json]  (especificación del MP4 renderizado en el PC)
 Sale con 1 si RECHAZADO, 0 si APROBADO, 2 si no puede juzgar."""
 import json, re, subprocess, sys, shutil, glob, io, contextlib
 from pathlib import Path
@@ -88,17 +89,20 @@ def de_mp4(mp4, carpeta):
                                                     'fps': 1, 'cortesProyecto': [], 'fotos': fotos}))
 
 
-def sonda(mp4):
-    j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', str(mp4)],
-                                  capture_output=True, text=True, check=True).stdout)
+def sonda(mp4=None, j=None):
+    """ffprobe del MP4 (o el JSON de `ffprobe -show_format -show_streams -of json` que sube el PC del usuario)."""
+    if j is None:
+        j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', str(mp4)],
+                                      capture_output=True, text=True, check=True).stdout)
     v = next((s for s in j['streams'] if s['codec_type'] == 'video'), None)
     a = next((s for s in j['streams'] if s['codec_type'] == 'audio'), None)
     return {'video': v, 'audio': a, 'formato': j['format']}
 
 
-def juzgar_mp4(mp4, proyecto=None):
-    """Especificación de la entrega + duplicados/congelados/negros a la cadencia real. Devuelve (filas, hallazgos)."""
-    info = sonda(mp4)
+def juzgar_mp4(mp4, proyecto=None, info=None):
+    """Especificación de la entrega + duplicados/congelados/negros a la cadencia real. Devuelve (filas, hallazgos).
+    Con info (sonda del PC del usuario) y sin mp4 solo se juzga la especificación."""
+    info = info or sonda(mp4)
     v, a, f = info['video'], info['audio'], info['formato']
     hz = []
     if v is None:
@@ -119,7 +123,9 @@ def juzgar_mp4(mp4, proyecto=None):
         return ok
     if not fila('Códec', f"{v['codec_name']} ({v.get('profile', '?')})", 'h264 o hevc', v['codec_name'] in ('h264', 'hevc')):
         hz.append(('alta', 'MP4', 0.0, f"códec {v['codec_name']}: muchos reproductores y redes no lo aceptan (h264/hevc)"))
-    if not fila('Píxel', v.get('pix_fmt', '?'), 'yuv420p', v.get('pix_fmt') in ('yuv420p', 'yuvj420p')):
+    if 'pix_fmt' not in v:
+        filas.append(('Píxel', 'no medido (sonda sin ffprobe)', 'yuv420p', '—'))
+    elif not fila('Píxel', v.get('pix_fmt', '?'), 'yuv420p', v.get('pix_fmt') in ('yuv420p', 'yuvj420p')):
         hz.append(('alta', 'MP4', 0.0, f"formato de píxel {v.get('pix_fmt')}: QuickTime, iPhone y redes piden yuv420p"))
     pw = ph = None
     if proyecto:
@@ -145,6 +151,15 @@ def juzgar_mp4(mp4, proyecto=None):
     fila('Audio', f"{a['codec_name']} {int(a.get('sample_rate', 0)) // 1000} kHz" if a else 'sin audio', 'pista de audio (fase 2: voz y música)', a is not None)
     if a is None:
         hz.append(('media', 'AUDIO', 0.0, 'sin pista de audio: AI Telly y US Space Force llevan música y efectos en todo el vídeo'))
+    mb = float(f.get('size', 0)) / 1e6
+    if mp4 is None:
+        fila('Tamaño', f'{mb:.1f} MB', '—', True)
+        if 'faststart' in f:
+            fila('Arranque rápido (faststart)', 'sí' if f['faststart'] else 'no', 'moov al principio', f['faststart'])
+            if not f['faststart']:
+                hz.append(('media', 'MP4', 0.0, 'moov al final: en la web no empieza hasta descargarlo entero (-movflags +faststart)'))
+        filas.append(('Repetidos, congelados, negros, faststart', 'no medido (solo la sonda)', 'juez con el MP4 en el PC', '—'))
+        return filas, hz
     with open(mp4, 'rb') as fh:
         cab = fh.read(1 << 16)
     moov, mdat = cab.find(b'moov'), cab.find(b'mdat')
@@ -152,7 +167,6 @@ def juzgar_mp4(mp4, proyecto=None):
     fila('Arranque rápido (faststart)', 'sí' if rapido else 'no', 'moov al principio', rapido)
     if not rapido:
         hz.append(('media', 'MP4', 0.0, 'moov al final: en la web no empieza a reproducirse hasta descargarlo entero (-movflags +faststart)'))
-    mb = float(f.get('size', 0)) / 1e6
     fila('Tamaño', f'{mb:.1f} MB', '—', True)
     # Cadencia real: 64×36 en gris; duplicado = diferencia media < 0,15 niveles.
     crudo = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-vf', 'scale=64:36,format=gray', '-f', 'rawvideo', '-'],
@@ -307,13 +321,40 @@ def hoja(carpeta, meta, hz, salida):
     im.save(salida / 'hoja.jpg', quality=85)
 
 
+def hojas_grandes(carpeta, meta, salida, por_fila=3, por_hoja=9):
+    """Hojas para mirar con Read como director de fotografía: 3 por fila a 672 px, con el segundo en cada fotograma."""
+    d = Path(carpeta)
+    fotos = meta['fotos']
+    for k in range(0, len(fotos), por_hoja):
+        grupo = fotos[k:k + por_hoja]
+        ims = [Image.open(d / f['archivo']).convert('RGB') for f in grupo]
+        w, h = ims[0].size
+        filas = (len(ims) + por_fila - 1) // por_fila
+        hoja = Image.new('RGB', (por_fila * w, filas * (h + 16)), (15, 15, 15))
+        dr = ImageDraw.Draw(hoja)
+        for i, (f, im) in enumerate(zip(grupo, ims)):
+            x, y = (i % por_fila) * w, (i // por_fila) * (h + 16)
+            hoja.paste(im, (x, y + 16))
+            dr.text((x + 4, y + 2), f"t = {f['t']:.0f} s", fill=(255, 255, 0))
+        hoja.save(salida / f'mirar-{k // por_hoja:02d}.jpg', quality=88)
+
+
 def main(argv):
     op = lambda k: argv[argv.index(k) + 1] if k in argv else None
-    mp4, proyecto = op('--mp4'), op('--proyecto')
+    mp4, proyecto, sonda_js = op('--mp4'), op('--proyecto'), op('--sonda')
     pos = [a for i, a in enumerate(argv) if not a.startswith('--') and (i == 0 or not argv[i - 1].startswith('--'))]
     carpeta = Path(pos[0]) if pos else None
     salida = Path(op('--salida') or (carpeta / 'juez' if carpeta else Path('.tmp/juez')))
     salida.mkdir(parents=True, exist_ok=True)
+    if carpeta is None and sonda_js:
+        filas_mp4, hz = juzgar_mp4(None, proyecto, sonda(j=json.loads(Path(sonda_js).read_text(encoding='utf-8-sig'))))
+        altos = [h for h in hz if h[0] == 'alta']
+        lin = [f'# Juez de entrega · sonda {Path(sonda_js).name}', '', '**' + ('APROBADO' if not altos else 'RECHAZADO') + '** (solo la '
+               'especificación del MP4 del PC; la imagen se juzga con la hoja)', '', '| Medida | Valor | Objetivo | Cumple |', '|---|---|---|---|']
+        lin += [f'| {a} | {b} | {c} | {e} |' for a, b, c, e in filas_mp4] + [''] + [f'- [{g}] {k}: {t}' for g, k, _, t in hz]
+        (salida / 'ficha.md').write_text('\n'.join(lin) + '\n')
+        print('\n'.join(lin))
+        return 1 if altos else 0
     if carpeta is None:
         if not mp4:
             print(__doc__)
@@ -343,10 +384,11 @@ def main(argv):
     lin += [f'| {a} | {b} | {c} | {e} | {n} |' for a, b, c, e, n in filas] + ['']
     lin += ['## Hallazgos', '', '| t (s) | Gravedad | Tipo | Hallazgo |', '|---|---|---|---|']
     lin += [f'| {t:.1f} | {g} | {k} | {txt} |' for g, k, t, txt in sorted(hz, key=lambda h: (h[0] != 'alta', h[2]))]
-    lin += ['', f'Hoja de fotogramas: `{salida / "hoja.jpg"}` (rojo = alto, ámbar = medio).',
+    lin += ['', f'Hoja de fotogramas: `{salida / "hoja.jpg"}` (rojo = alto, ámbar = medio); para mirar con Read: `{salida}/mirar-NN.jpg` (9 por hoja).',
             '', 'Recuerda: un APROBADO del juez no basta (regla 10). Mira la hoja con Read contra el referente real.']
     (salida / 'ficha.md').write_text('\n'.join(lin) + '\n')
     hoja(carpeta, meta, hz, salida)
+    hojas_grandes(carpeta, meta, salida)
     print('\n'.join(lin[:3]))
     for g, k, t, txt in sorted(hz, key=lambda h: (h[0] != 'alta', h[2]))[:30]:
         print(f'  [{g}] {k} t={t:.1f}: {txt}')
