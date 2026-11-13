@@ -120,10 +120,62 @@ def medir(ruta, todo=False, caja=None):
 CRITERIOS = {
     'claro': {'rb': (None, 0.45), 'sat': (0.50, None), 'lum': (0.09, 0.26)},
     'turbio': {'rb': (0.50, 0.85), 'gb': (0.85, 1.15), 'lum': (0.18, 0.33)},
-    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón. Trama ≤ 0,30 (límite del detector de baches; fotos
-    # reales ≤ 0,18, el oleaje espectral de Marsella z15 da 0,275: pendiente afinarlo por debajo de 0,18).
-    'cerca': {'trama_cuadro': (None, 0.30), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
+    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón. Trama ≤ 0,18, el umbral de las fotos reales (13-11,
+    # «mar cerca»: Marsella z15 daba 0,275 con un periodo fijo de 28 px en horizontal = los bloques de 8 px del JPEG de la
+    # foto z14 ampliada ×3,75 que asomaban al 12 % bajo el cuerpo del agua; la prueba se había relajado a 0,30).
+    'cerca': {'trama_cuadro': (None, 0.18), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
 }
+
+
+def _registrar(tref, tr, escalas=np.arange(0.30, 1.001, 0.03), paso=16):
+    """Encaje del fotograma (máscara de tierra tr, 16:9) en el referente cuadrado (máscara tref): fracción del ancho del
+    referente que cubre el fotograma y su centro, por máxima coincidencia de tierra/agua a baja resolución. Hace falta
+    porque el mosaico del referente son 4×4 teselas enteras (el punto no cae en su centro) y la escala del fotograma
+    depende de la densidad de píxeles del render."""
+    L = tref.shape[0]
+    best = None
+    for s in escalas:
+        w = int(L * s); h = int(w * 9 / 16)
+        for cx in range(w // 2, L - w // 2 + 1, paso):
+            for cy in range(h // 2, L - h // 2 + 1, paso):
+                x0, y0 = cx - w // 2, cy - h // 2
+                c = np.asarray(Image.fromarray(tref[y0:y0 + h, x0:x0 + w].astype(np.uint8) * 255).resize(tr.shape[::-1]), np.float32) > 127
+                sc = float((c == tr).mean())
+                if not best or sc > best[0]:
+                    best = (sc, x0, y0, w, h)
+    return best
+
+
+def agua_sobre_tierra(ruta, ref, margen=12, encaje=None):
+    """Agua pintada sobre tierra (13-11, «mar cerca», calanques de Marsella: el cabo de Morgiou salía cubierto de agua
+    azul en escalones de la celda de GEBCO). La tierra la dice el referente real del MISMO sitio (mosaico cenital de
+    execution/referentes_mar.py): todo lo que no es agua oscura en la ortofoto, erosionado `margen` px del fotograma (la
+    orilla no cuenta). El fotograma se encaja en el referente (_registrar). Devuelve la fracción de esa tierra que en el
+    fotograma tiene color de agua (azul ≥ rojo, verde ≤ 1,25 × azul), la tierra medida (fracción del cuadro) y el encaje."""
+    from scipy import ndimage
+    a = np.asarray(Image.open(ruta).convert('RGB'), np.float32) / 255
+    H, W = a.shape[:2]
+    la = gris(a)
+    parece_agua = (a[..., 2] >= a[..., 0] * 1.02) & (a[..., 1] <= a[..., 2] * 1.25) & (la > 0.03) & (la < 0.55)
+    b = np.asarray(Image.open(ref).convert('RGB'), np.float32) / 255
+    lb = gris(b)
+    agua_ref = (b[..., 2] >= b[..., 0] * 1.02) & (b[..., 1] <= b[..., 2] * 1.25) & (lb < 0.30)
+    agua_ref = ndimage.binary_closing(ndimage.binary_opening(agua_ref, np.ones((3, 3), bool)), np.ones((5, 5), bool))
+    peq = np.asarray(Image.fromarray(parece_agua.astype(np.uint8) * 255).resize((240, 135)), np.float32) <= 127
+    # El encaje se fija con el fotograma bueno (encaje=(x0, y0, w) en px del referente): con el agua pintada sobre la tierra,
+    # el registro automático se va a otra escala y deja de medir lo que dice medir.
+    if encaje:
+        x0, y0, w = encaje
+        h = int(w * 9 / 16)
+        c = np.asarray(Image.fromarray((~agua_ref[y0:y0 + h, x0:x0 + w]).astype(np.uint8) * 255).resize((240, 135)), np.float32) > 127
+        sc = float((c == peq).mean())
+    else:
+        sc, x0, y0, w, h = _registrar(~agua_ref, peq)
+    t = np.asarray(Image.fromarray((~agua_ref[y0:y0 + h, x0:x0 + w]).astype(np.uint8) * 255).resize((W, H), Image.NEAREST)) > 127
+    tierra = ndimage.binary_erosion(t, np.ones((2 * margen + 1, 2 * margen + 1), bool))
+    pa = ndimage.binary_opening(parece_agua, np.ones((5, 5), bool))
+    return {'agua_en_tierra': round(float(pa[tierra].mean()) if tierra.any() else 0.0, 3),
+            'tierra': round(float(tierra.mean()), 3), 'encaje': round(sc, 3), 'escala': round(w / b.shape[1], 2)}
 
 
 def juzgar(m, tipos):
