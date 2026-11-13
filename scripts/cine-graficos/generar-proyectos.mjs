@@ -9,6 +9,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {completar} from '../../servidor/mcp.mjs';
+import {planMision} from '../../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SAL = join(RAIZ, 'scripts', 'cine-graficos', 'proyectos');
@@ -99,8 +100,12 @@ for (const f of ['16x9', '9x16']) {
     toma(37.9, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62, curva: 'suave'}),
     toma(66, {zoom: 17.3, seguir: 'propulsor', rumbo: 214, inclinacion: 62}),
   ];
+  // Contacto del acoplamiento y duración: el vídeo acaba con ≥ 3 s acoplados (plano de cierre), no 1 s después.
+  const s0 = lanz.desde + planMision(lanz.fases).en.orbita - 0.5;
+  const contacto = s0 + 0.86 * 30;
+  const duracion = Math.max(66, Math.ceil(contacto + 3.5));
   const base = {version: 1, id: `cg-necocli-iss-${f}`, creado: '2026-11-10T00:00:00.000Z', nombre: 'De Necoclí a la ISS',
-    ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion: 66, estilo: 'atlas',
+    ancho: vertical ? 1080 : 1920, alto: vertical ? 1920 : 1080, fps: 30, duracion, estilo: 'atlas',
     opciones: {relieve: true, terreno3d: false, exageracion: 1.4, globo: false, etiquetasPaises: true, soloHistoria: true, modelos3d: true,
       ciudadHoraDorada: true, // hora dorada: el calor lo pone el sol 3D y la película respeta las piezas (src/luz-piezas3d.ts)
       ciudades: true, rios: false, provincias: false, mares: true, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.05, etalonaje: 0, idioma: 'es'},
@@ -125,16 +130,19 @@ for (const f of ['16x9', '9x16']) {
     // capturado; el plano de la captura sigue hasta ~37,7 s).
     paso('cg-paso-4', 37.8, 41.4, 'Órbita', 'Orbit'),
     // Velocidad orbital de la ISS: ≈ 28 000 km/h (NASA, «International Space Station Facts and Figures»).
-    // En 9:16 la tarjeta de cifra cae sobre el panel de fases de la vista espacial: solo en 16:9.
+    // En los DOS formatos (auditoría 13-11: el 9:16 contaba menos que el 16:9): la cifra se coloca en zona segura después
+    // de los títulos y del panel de la vista espacial (src/overlay.ts, pintarCifra), ya no cae encima del panel.
     // NASA da las dos cifras («about 17,500 mph (28,000 km/h)»): se usan las suyas.
-    ...(vertical ? [] : [{...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500}]),
+    {...cifra('cg-cifra-orbital', 38.2, 42.4, 28000, 'km/h', 'Velocidad orbital de la ISS', 'ISS orbital speed', 'NASA'), valorOtro: 17500},
     // El paso «Encuentro» va en LOS DOS formatos y tras la cifra: solo en 9:16 corría la cuenta (en t = 48 s el 9:16 decía
     // «STEP 6» y el 16:9 «STEP 5», 12-11). Prueba: scripts/prueba-cine-graficos.mjs (4b).
     paso('cg-paso-orbital', 42.6, 46.2, 'Encuentro', 'Rendezvous'),
     paso('cg-paso-5', 47, 50.8, 'Aproximación', 'Approach'),
     paso('cg-paso-6', 55, 58.8, 'Acoplamiento', 'Docking'),
+    // «Carga entregada» DESPUÉS del contacto (auditoría 13-11: salía a 7,7 m, antes de tocar): el contacto es el inicio de
+    // la fase «acoplado» del tramo espacial, s0 + 0,86·D (src/orbita-acople.ts, INICIO_FASE; s0 = desde + órbita − 0,5).
     {id: 'cg-cierre', tipo: 'titulo', nombre: 'Cierre', ...tr('Carga entregada', 'Cargo delivered'), subtitulo: '', posicion: 'arriba',
-      lectura: 'cta', desde: 61.5, hasta: 65.8, fundido: 0.4, oculto: false},
+      lectura: 'cta', desde: +(contacto + 0.3).toFixed(1), hasta: duracion - 0.1, fundido: 0.4, oculto: false},
   );
   guardar(`necocli-iss.${f}`, p);
 }

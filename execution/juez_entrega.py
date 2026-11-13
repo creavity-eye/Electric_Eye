@@ -271,6 +271,8 @@ def juzgar_carpeta(carpeta):
     pos = {}
     for i, f in enumerate(fotos):
         for c in f.get('cajas', []):
+            if c.get('tipo') == 'placa':  # las placas de telemetría siguen a su vehículo: moverse es lo correcto
+                continue
             x0, y0, x1, y1 = c['caja']
             pos.setdefault(c['texto'], {})[i] = ((x0 + x1) / 2 * k, (y0 + y1) / 2 * k)
     for txt, serie in pos.items():

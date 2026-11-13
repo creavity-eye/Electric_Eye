@@ -52,7 +52,7 @@ try {
       if (!f.url) continue;
       const nombre = `t${f.t.toFixed(2).padStart(6, '0')}.png`;
       writeFileSync(join(SAL, nombre), Buffer.from(f.url.split(',')[1], 'base64'));
-      fotos.push({t: f.t, archivo: nombre, cajas: (f.cajas ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40)}))});
+      fotos.push({t: f.t, archivo: nombre, cajas: (f.cajas ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})}))});
     }
     process.stdout.write(`  ${Math.min(i + 12, ts.length)}/${ts.length} fotogramas\r`);
   }

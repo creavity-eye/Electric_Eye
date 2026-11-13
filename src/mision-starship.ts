@@ -28,10 +28,17 @@ import {ESCALA_PIEZAS} from './escala-estado';
 import {LLAMA_FRAG, LLAMA_VERT, luzLlama, parpadeoLlama, texBrilloLlama} from './llama-incandescente';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarSeguimiento, type Seguido} from './camara';
-import {sitioPlaca} from './placa-mision';
+import {fraccionACentro, sitioPlaca} from './placa-mision';
+import {anotarPlaca, obstaculosTexto} from './reel';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
+import {CLARO, dirSol, distBorde, enClaro} from './claro-plataforma';
+import {precargarAccesos, trazarAcceso, type Via, viasCercanas} from './accesos-osm';
+import {fuerzaSombra, mallaAcceso, sombraCilindro, type TerrenoPlataforma, terrenoPlataforma} from './plataforma-terreno';
+import {despejar, quitarDespeje} from './zonas-despejadas';
+import {solEnLugar} from './luz-piezas3d';
+import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
 
 // ── Fases y reloj ───────────────────────────────────────────────────────────────
 
@@ -874,10 +881,12 @@ const rotulo = () => {
   obj.frustumCulled = false;
   obj.renderOrder = 8;
   let clave = '';
+  let texto = '';
   const fijar = (estilo: EstiloRotulo, lineas: string[], ancla: THREE.Vector3, op: number) => {
     uAncla.value.copy(ancla);
     uOp.value = op;
     obj.visible = op > 0.01;
+    texto = lineas.filter(Boolean).join(' · ');
     const esc = Math.max(0.5, RESOLUCION.value.y / 1080);
     const k = `${estilo}|${lineas.join('|')}|${esc.toFixed(2)}`;
     if (!obj.visible || k === clave) return;
@@ -944,7 +953,7 @@ const rotulo = () => {
     tex.needsUpdate = true;
     uTam.value.set(W, H);
   };
-  return {obj, fijar, uDesp, uTam, liberar: () => tex.dispose()};
+  return {obj, fijar, uDesp, uTam, texto: () => texto, liberar: () => tex.dispose()};
 };
 
 // ── Efecto ─────────────────────────────────────────────────────────────────────
@@ -1046,6 +1055,8 @@ const dec1 = (x: number) => (idioma === 'en' ? x.toFixed(1) : x.toFixed(1).repla
  * sigue entera y se pierde; sin 'regreso' el propulsor se va tras el encendido de vuelta; sin 'orbita', 'reingreso' o
  * 'amerizaje', la nave se pierde en altura tras la última fase activa).
  */
+/** Para identificar el claro de cada plataforma en src/zonas-despejadas.ts. */
+let numPlataforma = 0;
 export const misionStarship = (o: OpcionesMision): Efecto => {
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
@@ -1124,17 +1135,47 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
   // ── Torre ──
   let torre: THREE.Object3D | null = null;
+  let terreno: TerrenoPlataforma | null = null;
+  const idDespeje = `plataforma-${++numPlataforma}`;
+  let liberada = false;
   let brazos: THREE.Object3D[] = [];
   if (torreSi) {
     torre = torreLanzamiento();
+    // Asentada en el terreno (auditor 13-11): claro desbrozado, sombras con el sol real y árboles apartados. Lee la
+    // geometría por cuerpos, así que va ANTES de fusionar mallas.
+    terreno = terrenoPlataforma(torre);
     // Una llamada de dibujo por material (src/optimizar3d.ts); los palillos (userData.lado) siguen siendo pivotes.
     if (OPTIMIZAR_3D) optimizarPieza(torre, {lod: false});
+    torre.add(terreno.grupo);
     // La torre, del lado opuesto al rumbo de ascenso (en Starbase, rumbo 97°: al oeste de la pila): el cohete se aleja
     // de ella al inclinarse, desde cualquier sitio. El modelo la tiene en +x.
     torre.rotation.z = Math.atan2(-Math.cos((rumbo * Math.PI) / 180), -Math.sin((rumbo * Math.PI) / 180));
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
+    despejar(idDespeje, origen[0], origen[1], torre.rotation.z, Math.hypot(CLARO.a, CLARO.b) + 40, (x, y) => enClaro(x, y, 6));
+    // Carretera de acceso hasta la vía REAL de OSM más cercana (src/accesos-osm.ts); solo a escala real y con sitio real.
+    if (o.origen && k === 1) {
+      const giro = torre.rotation.z;
+      const ponerAcceso = (vias: Via[]) => {
+        if (liberada || !vias.length) return;
+        const puerta = (dx: number, dy: number): [number, number] => {
+          const c = Math.cos(-giro), sn = Math.sin(-giro), lx = dx * c - dy * sn, ly = dx * sn + dy * c;
+          let r = 0;
+          while (r < 700 && distBorde(lx * r, ly * r) > 0) r += 2;
+          return [dx * (r - 6), dy * (r - 6)];
+        };
+        const t = trazarAcceso(vias, (p) => { const v = sueloEn(p); return [v.x, v.y]; }, puerta);
+        if (t && !t.existente) grupo.add(mallaAcceso(t.puntos));
+      };
+      const vias = viasCercanas(origen[0], origen[1]);
+      if (vias) ponerAcceso(vias);
+      else void precargarAccesos(origen[0], origen[1]).then(ponerAcceso);
+    }
   }
+  // Sombras de la pila en la mesa y del propulsor al volver (se mueven con ellos).
+  const sombraPila = sombraCilindro();
+  const sombraProp = sombraCilindro();
+  grupo.add(sombraPila.malla, sombraProp.malla);
 
   // ── Vehículos ──
   const pila = pilaStarship();
@@ -1505,7 +1546,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     return out;
   };
 
+  let tVideo = 0;
   const actualizar = (t: number) => {
+    tVideo = t;
     TIEMPO_PARTICULAS.value = t;
     const s = t - o.inicio; // vídeo desde el encendido
     const T = reloj.T(s);
@@ -1641,6 +1684,24 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Alto en píxeles del propulsor (escala × 72 m / m por px donde está) y el seguimiento activo: lo mide la sonda de
       // escala (12-11: en el vídeo el propulsor salía diminuto en 24–25 s y la prueba node decía 18 %).
       propulsorPx: pxEn(booster.position) > 0 ? (ALTO_SUPER_HEAVY * booster.scale.x) / pxEn(booster.position) : 0, seguir: PANTALLA.seguir});
+
+    // ── Sombras en el suelo con el sol real del sitio (src/plataforma-terreno.ts) ──
+    {
+      // En un estilo de foto, el sol de la hora y fecha del proyecto en el SITIO; si no, el fijo de las fichas.
+      const solL = solEnLugar(origen[1]) ?? {azimut: SOL_AZIMUT, elevacion: (Math.atan2(1, SOMBRA_POR_ALTURA) * 180) / Math.PI};
+      if (terreno && torre) terreno.fijarSol(solL.azimut, solL.elevacion, torre.rotation.z);
+      const sv = dirSol(solL.azimut, solL.elevacion);
+      const f = fuerzaSombra(solL.elevacion);
+      // Pila sobre la mesa y subiendo: su sombra se aleja y se estira; arriba de ~600 m cae a kilómetros y se apaga.
+      const ejeN = v3.set(0, 0, 1).applyQuaternion(nave.quaternion);
+      const cimaN = new THREE.Vector3().copy(nave.position).addScaledVector(ejeN, ALTO_STARSHIP * nave.scale.z);
+      const basePila = separado ? nave.position : booster.position;
+      sombraPila.poner(basePila, cimaN, 9 * nave.scale.x, nave.visible ? sv : null, f * (1 - suave(250, 700, basePila.z)));
+      // Propulsor al volver (o aún en la pila no se pinta aparte).
+      const ejeB = new THREE.Vector3(0, 0, 1).applyQuaternion(booster.quaternion);
+      const cimaB = new THREE.Vector3().copy(booster.position).addScaledVector(ejeB, ALTO_SUPER_HEAVY * booster.scale.z);
+      sombraProp.poner(booster.position, cimaB, 9 * booster.scale.x, separado && booster.visible ? sv : null, f * (1 - suave(250, 700, booster.position.z)));
+    }
 
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
@@ -2127,7 +2188,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
      */
     const colocar = (tg: ReturnType<typeof rotulo>, base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number, izquierda: boolean,
       extra: {p: THREE.Vector3; r: number}[] = [], ancla: THREE.Vector3 = base) => {
-      if (!PANTALLA.activa || !tg.obj.visible) return;
+      if (!PANTALLA.activa || !tg.obj.visible) {
+        placasMision.delete(tg);
+        vehiculosMision.delete(tg);
+        anotarPlaca(tg, '', null, tVideo);
+        return;
+      }
       // El desplazamiento de la placa es desde SU ancla (la de fijar), no desde la base de la caja: con la pila entera la
       // caja empieza en el propulsor y la placa se ancla en la nave (a 6 s la placa salía 70 m de pila más arriba).
       const a = aPantalla(ancla);
@@ -2146,6 +2212,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         tg.obj.visible = false;
         placasMision.delete(tg);
         vehiculosMision.delete(tg);
+        anotarPlaca(tg, '', null, tVideo);
         return;
       }
       // Caja en pantalla de la pieza seguida (base, mitad y punta, más el radio; la torre si se da): la placa nunca la
@@ -2166,8 +2233,19 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const x1 = Math.max(...pts.map((p) => p.q[0] + p.r));
       const y0 = Math.min(...pts.map((p) => p.q[1] - p.r));
       const y1 = Math.max(...pts.map((p) => p.q[1] + p.r));
-      const [px, py] = sitioPlaca({x0, x1, y0, y1}, W, Hh, {rx, ry, m, suelo, techo, hueco: 26 * esc}, izquierda);
+      // Textos del overlay (títulos de paso, cifras, paneles, fuente): la placa nunca los pisa (src/reel.ts, placasCapas).
+      const evitar = obstaculosTexto().map((c) => fraccionACentro(c, rx, ry));
+      const sitio = sitioPlaca({x0, x1, y0, y1}, W, Hh, {rx, ry, m, suelo, techo, hueco: 26 * esc}, izquierda, evitar);
+      if (!sitio) {
+        tg.obj.visible = false;
+        placasMision.delete(tg);
+        vehiculosMision.delete(tg);
+        anotarPlaca(tg, '', null, tVideo);
+        return;
+      }
+      const [px, py] = sitio;
       tg.uDesp.value.set(px - a[0], py - a[1]);
+      anotarPlaca(tg, tg.texto(), [(px + rx) / (2 * rx), (ry - py - Hh) / (2 * ry), (px + W + rx) / (2 * rx), (ry - py) / (2 * ry)], tVideo);
       // Caja de la placa en fracciones del cuadro (y hacia abajo): los rótulos con guía del overlay la esquivan
       // (src/overlay.ts, pintarGuias; captura Necoclí 9:16 del 10-11, «PLATAFORMA» encima de la telemetría).
       vehiculosMision.set(tg, [(x0 + rx) / (2 * rx), (ry - y1) / (2 * ry), (x1 + rx) / (2 * rx), (ry - y0) / (2 * ry)]);
@@ -2221,6 +2299,13 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const B = [bx + tagBooster.uDesp.value.x, by + tagBooster.uDesp.value.y, tagBooster.uTam.value.x, tagBooster.uTam.value.y];
         if (B[0] < N[0] + N[2] && B[0] + B[2] > N[0] && B[1] < N[1] + N[3] && B[1] + B[3] > N[1]) {
           tagBooster.uDesp.value.y -= B[1] + B[3] - N[1] + 6 * esc;
+          const rx = RESOLUCION.value.x / 2;
+          const ry = RESOLUCION.value.y / 2;
+          const yb = by + tagBooster.uDesp.value.y;
+          const xb = bx + tagBooster.uDesp.value.x;
+          const f: [number, number, number, number] = [(xb + rx) / (2 * rx), (ry - yb - B[3]) / (2 * ry), (xb + B[2] + rx) / (2 * rx), (ry - yb) / (2 * ry)];
+          placasMision.set(tagBooster, f);
+          anotarPlaca(tagBooster, tagBooster.texto(), f, tVideo);
         }
       }
     } else tagBooster.fijar('propulsor', [''], booster.position, 0);
@@ -2278,6 +2363,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         if (p) usados.push([p[0] + tg.uDesp.value.x, p[1] + tg.uDesp.value.y, tg.uTam.value.x, tg.uTam.value.y]);
       }
       const esc = RESOLUCION.value.y / 1080;
+      // Ni sobre los textos del overlay (títulos de paso, cifras, paneles): src/reel.ts, placasCapas.
+      for (const e of obstaculosTexto()) {
+        const c = fraccionACentro(e, RESOLUCION.value.x / 2, RESOLUCION.value.y / 2);
+        usados.push([c[0], c[1], c[2] - c[0], c[3] - c[1]]);
+      }
+      for (const h of hitos) anotarPlaca(h.r, '', null, tVideo);
       for (const h of [...hitos].sort((a, b) => b.T - a.T)) {
         const sH = reloj.video(h.T);
         // Un hito se lee en su momento (~6 s) y se va: «MAX-Q T+01:02» seguía pegado al Super Heavy en el aterrizaje
@@ -2315,6 +2406,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         }
         h.r.uDesp.value.set(libre[0], libre[1]);
         usados.push([p[0] + libre[0], p[1] + libre[1], W, H]);
+        {
+          const [qx, qy] = [p[0] + libre[0], p[1] + libre[1]];
+          const RX = RESOLUCION.value.x / 2;
+          const RY = RESOLUCION.value.y / 2;
+          anotarPlaca(h.r, h.r.texto(), [(qx + RX) / (2 * RX), (RY - qy - H) / (2 * RY), (qx + W + RX) / (2 * RX), (RY - qy) / (2 * RY)], tVideo);
+        }
       }
     } else for (const h of hitos) h.r.fijar('hito', [''], new THREE.Vector3(), 0);
     lineas.acabar();
@@ -2334,6 +2431,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   }
 
   return {grupo, actualizar, liberar: () => {
+    quitarDespeje(idDespeje);
+    liberada = true;
     liberar(grupo);
     for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();
   }};

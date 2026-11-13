@@ -14,3 +14,10 @@ propulsor y se acerca mientras se apaga el agrandamiento de lectura (torre y mes
 acción con giro de 25–75° y planos ≥ 2,5 s; el agrandamiento de lectura entra en escala logarítmica de altura (1,5–30 km),
 nunca de golpe. Lo aplica el motor a todo plan (chat, editor, render: `ascensoVisible`, `regresoPropulsorVisible`).
 Prueba: `scripts/prueba-escala-cohete.mjs` (mide el tamaño en pantalla fotograma a fotograma).
+**Plataforma en el terreno (auditor 13-11, «Necoclí → ISS»: losa gris sobre las copas)**: toda plataforma se asienta en un
+claro desbrozado de área real (≈ 0,20 km²; Starbase ≈ 0,10 km² por plataforma, LC-39A ≈ 0,55 km², Sentinel-2 2026) con borde
+irregular, franja de hierba y camino perimetral (`src/claro-plataforma.ts`), pintado como suelo de foto; torre, mesa, tanques,
+pila y propulsor proyectan su sombra con el sol REAL del sitio (`src/plataforma-terreno.ts`, `solEnLugar`), el bosque del borde
+sombrea el claro, los árboles 3D se apartan (`src/zonas-despejadas.ts`) y el acceso sale hacia la vía REAL de OSM más cercana
+(`src/accesos-osm.ts`; si una ya llega al claro, es ella). Prueba: `scripts/prueba-plataforma-terreno.mjs`; medida cenital
+frente al referente: `execution/medir_plataforma.py` y `execution/recorte_sentinel2.py`.

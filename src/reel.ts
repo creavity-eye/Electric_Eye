@@ -71,7 +71,7 @@ export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caj
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática
  * (window.eeTextosReel en render.ts) y el revisor. Se vacía al empezar cada fotograma.
  */
-export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean;
+export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela' | 'cifra' | 'placa'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean;
   /** Rótulos: px (de 1080) entre el centro de la caja y su punto en el mapa (el juez mide si queda lejos de su ficha). */
   desvio?: number};
 export const textosFotograma: CajaTexto[] = [];
@@ -101,11 +101,27 @@ export const areaSegura = (w: number, h: number): Caja => (h > w ? [w * 0.05, h 
  * Busca sitio para `caja` sin pisar las reservas de otras capas (con `margen` px de aire). Devuelve la caja final (ya
  * reservada) o null si no cabe en el área segura: entonces la capa no se pinta.
  */
-export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number, {prioridad = 1, margen = 8} = {}): Caja | null => {
+/**
+ * Sitio ya elegido de cada texto fijo (título, cifra), por su clave: mientras siga en pantalla sin cortes de tiempo
+ * (fotogramas seguidos, ≤ 1,5 s entre uno y otro) se queda donde entró si allí sigue libre. 13-11: la cifra «28 000 km/h»
+ * del 9:16 subía 188 px en t 41→42 al irse el título «PASO 4» que tenía encima (juez de entrega, TEXTO-SALTO).
+ */
+const anclasTexto = new Map<string, {caja: Caja; t: number; w: number; h: number}>();
+export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number,
+  {prioridad = 1, margen = 8, clave, t}: {prioridad?: number; margen?: number; clave?: string; t?: number} = {}): Caja | null => {
   const [, y0, , y1] = areaSegura(w, h);
   const otras = zonasFotograma.filter((z) => z.capa !== capa);
   const libre = (c: Caja) => !otras.some((z) => solapan(c, z.caja, margen));
   const mover = (dy: number): Caja => [caja[0], caja[1] + dy, caja[2], caja[3] + dy];
+  if (clave != null && t != null) {
+    const a = anclasTexto.get(clave);
+    const fija: Caja | null = a && a.w === w && a.h === h && t >= a.t - 1e-6 && t - a.t <= 1.5 ? [caja[0], a.caja[1], caja[2], a.caja[1] + (caja[3] - caja[1])] : null;
+    const sitio = fija && libre(fija) ? fija : colocarEnZonaSegura(capa, caja, w, h, {prioridad, margen});
+    if (fija && sitio === fija) reservarZona(capa, fija, prioridad);
+    if (sitio) anclasTexto.set(clave, {caja: sitio, t, w, h});
+    else anclasTexto.delete(clave);
+    return sitio;
+  }
   let mejor: Caja | null = libre(caja) ? caja : null;
   if (!mejor) {
     // Candidatos: justo debajo o justo encima de cada reserva que choca, el más cercano al sitio pedido.
@@ -307,5 +323,51 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
   return caja;
 };
 
-// Para la comprobación automática (scripts/comprobar-reel.mjs): las cajas de texto del último fotograma pintado.
-(globalThis as unknown as {eeTextosReel?: () => CajaTexto[]}).eeTextosReel = () => [...textosFotograma, ...rotulosFotograma].map((x) => ({...x}));
+/**
+ * Placas de texto que pinta OTRA capa antes que el overlay (WebGL: la telemetría y los hitos de la misión de Starship,
+ * src/mision-starship.ts). 13-11, reel Necoclí → ISS en 9:16, t 14–17 s: «PASO 2 / SEPARACIÓN EN CALIENTE» caía encima
+ * de «STARSHIP · ASCENSO … km» y el crítico no lo vio porque esas placas no salían en las cajas del fotograma. Ahora:
+ *  1. cada placa se anota aquí (texto y caja en fracciones del cuadro, y hacia abajo) con el segundo de vídeo en que se
+ *     colocó, y eeTextosReel las devuelve como tipo «placa» (el crítico mide sus solapes con títulos, cifras y paneles);
+ *  2. la capa coloca su placa esquivando los textos del overlay (obstaculosTexto): títulos de paso, cifras, paneles del
+ *     HUD, fuente. El overlay se pinta DESPUÉS del mapa, así que la capa usa las reservas del último overlay pintado; si
+ *     eran de otro instante (primer fotograma, salto) y la placa acaba pisando un texto, el exportador vuelve a dibujar el
+ *     mapa con las reservas de este fotograma (exportar.ts, placasPisanTexto).
+ * Prueba: scripts/prueba-placas-texto.mjs.
+ */
+export type PlacaCapa = {texto: string; caja: Caja; t: number};
+export const placasCapas = new Map<object, PlacaCapa>();
+/** Último overlay pintado: segundo de vídeo, tamaño del lienzo y cajas de texto reservadas (fracciones, y hacia abajo). */
+export const ultimoOverlay = {t: NaN, w: 1080, h: 1920, cajas: [] as Caja[]};
+/** Anota (o borra, con caja null) la placa `clave` de una capa, colocada en el segundo de vídeo t. */
+export const anotarPlaca = (clave: object, texto: string, caja: Caja | null, t: number) => {
+  if (!caja || !texto.trim()) placasCapas.delete(clave);
+  else placasCapas.set(clave, {texto, caja: [...caja] as Caja, t});
+};
+/** Placas vivas en el segundo t (las de otro instante son de una capa que ya no se dibuja). */
+export const placasEn = (t: number) => [...placasCapas.values()].filter((p) => Math.abs(p.t - t) < 1e-3);
+/** Cajas de texto que una placa de otra capa debe esquivar (fracciones del cuadro, y hacia abajo), del último overlay. */
+export const obstaculosTexto = (): Caja[] => ultimoOverlay.cajas;
+/** Cierra el fotograma del overlay: guarda sus reservas y cajas de texto (sin las placas de las capas) en fracciones. */
+export const cerrarOverlay = (t: number, w: number, h: number) => {
+  const k = w / 1080;
+  const cajas: Caja[] = [];
+  for (const z of zonasFotograma) cajas.push([z.caja[0] / w, z.caja[1] / h, z.caja[2] / w, z.caja[3] / h]);
+  for (const c of textosFotograma) cajas.push([(c.caja[0] * k) / w, (c.caja[1] * k) / h, (c.caja[2] * k) / w, (c.caja[3] * k) / h]);
+  Object.assign(ultimoOverlay, {t, w, h, cajas});
+};
+/** ¿Alguna placa viva de una capa pisa un texto de este fotograma? (px de margen en el lienzo). */
+export const placasPisanTexto = (t: number, margen = 2) => {
+  const {w, h, cajas} = ultimoOverlay;
+  return placasEn(t).some((p) => cajas.some((c) => solapan([p.caja[0] * w, p.caja[1] * h, p.caja[2] * w, p.caja[3] * h], [c[0] * w, c[1] * h, c[2] * w, c[3] * h], -margen)));
+};
+
+// Para la comprobación automática (scripts/comprobar-reel.mjs) y el crítico de vídeo: las cajas de texto del último
+// fotograma pintado, con las placas de las capas WebGL (tipo «placa»), en px de un cuadro de 1080 de ancho.
+(globalThis as unknown as {eeTextosReel?: () => CajaTexto[]}).eeTextosReel = () => {
+  const {t, w, h} = ultimoOverlay;
+  const k = 1080 / w;
+  const placas: CajaTexto[] = placasEn(t).map((p) => ({tipo: 'placa', texto: p.texto, px: 20,
+    caja: [p.caja[0] * w * k, p.caja[1] * h * k, p.caja[2] * w * k, p.caja[3] * h * k].map((v) => +v.toFixed(1)) as CajaTexto['caja']}));
+  return [...textosFotograma, ...rotulosFotograma, ...placas].map((x) => ({...x}));
+};
