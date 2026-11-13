@@ -58,12 +58,15 @@ for o in ('ref-ign-marsella-z15', 'ref-ign-marsella-z16'):
 #     ortofoto IGN del mismo encuadre (execution/medir_mar.py → agua_sobre_tierra); ≤ 8 % de esa tierra con color de agua.
 REF_CAL = cal / 'ref-ign-calanques-z15.jpg'
 AGUA_TIERRA_MAX = 0.08
+# Encaje del fotograma (z 14,95 de 960 px a densidad 2, centro 5,445, 43,205) en el mosaico IGN de 4×4 teselas: x0, y0,
+# ancho en px del referente (registro fino sobre el fotograma bueno; con el agua sobre la tierra el registro se desvía).
+ENCAJE_CAL = (168, 380, 491)
 for cual, debe in (('antes', False), ('despues', True)):
     f = cal / f'{cual}-calanques-z15.jpg'
     if not f.exists():
         ok(False, f'calibración: falta {f.relative_to(R)}')
         continue
-    m = agua_sobre_tierra(str(f), str(REF_CAL))
+    m = agua_sobre_tierra(str(f), str(REF_CAL), encaje=ENCAJE_CAL)
     pasa = m['agua_en_tierra'] <= AGUA_TIERRA_MAX and m['tierra'] >= 0.15
     ok(pasa == debe, f'calibración {cual} calanques z15: agua sobre tierra {m} (debe {"pasar" if debe else "fallar"}, ≤ {AGUA_TIERRA_MAX})')
 
@@ -109,7 +112,7 @@ if puerto:
            + (' · ' + '; '.join(fl) if fl else ''))
     f = sal / 'marsella-calanques-z15-hiperreal.png'
     if f.exists():
-        m = agua_sobre_tierra(str(f), str(REF_CAL))
+        m = agua_sobre_tierra(str(f), str(REF_CAL), encaje=ENCAJE_CAL)
         ok(m['agua_en_tierra'] <= AGUA_TIERRA_MAX and m['tierra'] >= 0.15, f'render calanques z15: agua sobre tierra {m} (≤ {AGUA_TIERRA_MAX})')
     else:
         ok(False, 'render calanques: sin fotograma')

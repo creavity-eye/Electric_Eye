@@ -127,7 +127,7 @@ CRITERIOS = {
 }
 
 
-def _registrar(tref, tr, escalas=np.arange(0.30, 1.001, 0.02), paso=8):
+def _registrar(tref, tr, escalas=np.arange(0.30, 1.001, 0.03), paso=16):
     """Encaje del fotograma (máscara de tierra tr, 16:9) en el referente cuadrado (máscara tref): fracción del ancho del
     referente que cubre el fotograma y su centro, por máxima coincidencia de tierra/agua a baja resolución. Hace falta
     porque el mosaico del referente son 4×4 teselas enteras (el punto no cae en su centro) y la escala del fotograma
@@ -146,7 +146,7 @@ def _registrar(tref, tr, escalas=np.arange(0.30, 1.001, 0.02), paso=8):
     return best
 
 
-def agua_sobre_tierra(ruta, ref, margen=12):
+def agua_sobre_tierra(ruta, ref, margen=12, encaje=None):
     """Agua pintada sobre tierra (13-11, «mar cerca», calanques de Marsella: el cabo de Morgiou salía cubierto de agua
     azul en escalones de la celda de GEBCO). La tierra la dice el referente real del MISMO sitio (mosaico cenital de
     execution/referentes_mar.py): todo lo que no es agua oscura en la ortofoto, erosionado `margen` px del fotograma (la
@@ -162,7 +162,15 @@ def agua_sobre_tierra(ruta, ref, margen=12):
     agua_ref = (b[..., 2] >= b[..., 0] * 1.02) & (b[..., 1] <= b[..., 2] * 1.25) & (lb < 0.30)
     agua_ref = ndimage.binary_closing(ndimage.binary_opening(agua_ref, np.ones((3, 3), bool)), np.ones((5, 5), bool))
     peq = np.asarray(Image.fromarray(parece_agua.astype(np.uint8) * 255).resize((240, 135)), np.float32) <= 127
-    sc, x0, y0, w, h = _registrar(~agua_ref, peq)
+    # El encaje se fija con el fotograma bueno (encaje=(x0, y0, w) en px del referente): con el agua pintada sobre la tierra,
+    # el registro automático se va a otra escala y deja de medir lo que dice medir.
+    if encaje:
+        x0, y0, w = encaje
+        h = int(w * 9 / 16)
+        c = np.asarray(Image.fromarray((~agua_ref[y0:y0 + h, x0:x0 + w]).astype(np.uint8) * 255).resize((240, 135)), np.float32) > 127
+        sc = float((c == peq).mean())
+    else:
+        sc, x0, y0, w, h = _registrar(~agua_ref, peq)
     t = np.asarray(Image.fromarray((~agua_ref[y0:y0 + h, x0:x0 + w]).astype(np.uint8) * 255).resize((W, H), Image.NEAREST)) > 127
     tierra = ndimage.binary_erosion(t, np.ones((2 * margen + 1, 2 * margen + 1), bool))
     pa = ndimage.binary_opening(parece_agua, np.ones((5, 5), bool))
