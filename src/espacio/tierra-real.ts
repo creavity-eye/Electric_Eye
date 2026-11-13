@@ -156,6 +156,15 @@ const FRAG = /* glsl */ `
     vec4 d3 = texture2D(detAux3, q3);
     return mix(r, d3.r, w3 * d3.a);
   }
+  // Entrada de las nubes del día en el relevo del mapa (13-11, velo de t38,5–39): la foto VIIRS de un día nuboso fundida
+  // con opacidad parcial (nubesVis 0,2–0,5) era un velo blanquecino uniforme sobre el suelo nítido del mapa (juez VELO
+  // p95−p5 0,07–0,23). Una nube real no se vuelve translúcida: entran primero los núcleos espesos (blancos, con el suelo
+  // nítido entre ellos) y el umbral baja hasta las finas; con nubesVis = 1 (órbita) todo igual que antes.
+  float revelaNube(float dens) {
+    float u = 1.0 - nubesVis;
+    return max(smoothstep(u - 0.02, u + 0.18, dens), smoothstep(0.8, 1.0, nubesVis));
+  }
+  float nubesVisibles(vec2 uv) { float n = nubesEn(uv); return n * revelaNube(n); }
   void main() {
     float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
     vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
@@ -175,17 +184,20 @@ const FRAG = /* glsl */ `
     // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
     float foto = 0.0;
     if (wDet > 0.0) {
-      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet * nubesVis;
+      vec4 ax1 = texture2D(detAux, enDetalle(vUv));
+      float f1 = ax1.g * wDet * revelaNube(ax1.r);
       base = mix(base, texture2D(detReal, enDetalle(vUv)).rgb, f1);
       foto = f1;
     }
     if (wDet2 > 0.0) {
-      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2 * nubesVis;
+      vec4 ax2 = texture2D(detAux2, enDetalle2(vUv));
+      float f2 = ax2.g * wDet2 * revelaNube(ax2.r);
       base = mix(base, texture2D(detReal2, enDetalle2(vUv)).rgb, f2);
       foto = max(foto, f2);
     }
     if (wDet3 > 0.0) {
-      float f3 = texture2D(detAux3, enDetalle3(vUv)).g * wDet3 * nubesVis;
+      vec4 ax3 = texture2D(detAux3, enDetalle3(vUv));
+      float f3 = ax3.g * wDet3 * revelaNube(ax3.r);
       base = mix(base, texture2D(detReal3, enDetalle3(vUv)).rgb, f3);
       foto = max(foto, f3);
     }
@@ -205,8 +217,8 @@ const FRAG = /* glsl */ `
     float cz = max(dot(arriba, solLocal), 0.12);
     float coslat = max(sqrt(1.0 - arriba.y * arriba.y), 0.05);
     vec2 desp = vec2(dot(tang, este) / coslat / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) * nubesVis : 0.0;
-    float nubes = hayTex > 0.5 ? nubesEn(vUv) * nubesVis : 0.0;
+    float nubeSol = hayTex > 0.5 ? nubesVisibles(vUv + desp) : 0.0;
+    float nubes = hayTex > 0.5 ? nubesVisibles(vUv) : 0.0;
     float agua = ax.g;
     vec3 cieloIrr;
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
@@ -245,7 +257,7 @@ const FRAG = /* glsl */ `
     // Opacidad: la nube fina deja ver el mar (borde suave); la espesa tapa y es más blanca (albedo 0,55 → 0,9).
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
-    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 * nubesVis : 0.0;
+    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesVisibles(vUv + du) + nubesVisibles(vUv - du) + nubesVisibles(vUv + dv) + nubesVisibles(vUv - dv)) / 6.0 : 0.0;
     float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
@@ -428,6 +440,65 @@ const mosaico = async (capa: string, fecha: string, matriz: string, ext: string,
   await Promise.all(trabajos);
   return {cv, c, W, H, completo: bien === trabajos.length};
 };
+/** Nivel de la foto del mapa (Web Mercator) para el respaldo: z8 ≈ 0,6 km por píxel, como la tesela fina de GIBS (0,49). */
+export const NIVEL_MAPA_RESPALDO = 8;
+/**
+ * Respaldo de la tesela fina sin red a NASA GIBS: mosaico de la foto del mapa (hiperreal/{z}/{x}/{y}.jpg, Web Mercator)
+ * reproyectado fila a fila al rectángulo lon/lat de la tesela (equirrectangular). null si falta alguna tesela.
+ */
+const detalleDelMapa = async (t: ReturnType<typeof teselasDetalle>): Promise<DetalleTierra | null> => {
+  const z = NIVEL_MAPA_RESPALDO;
+  const n = 2 ** z;
+  const xDe = (lon: number) => ((lon + 180) / 360) * n;
+  const yDe = (lat: number) => ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
+  const x0 = Math.floor(xDe(t.lon[0])), x1 = Math.min(n - 1, Math.floor(xDe(t.lon[1]) - 1e-9));
+  const y0 = Math.floor(yDe(t.lat[1])), y1 = Math.min(n - 1, Math.floor(yDe(t.lat[0]) - 1e-9));
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 400) return null;
+  const T = 256;
+  const merc = document.createElement('canvas');
+  merc.width = (x1 - x0 + 1) * T;
+  merc.height = (y1 - y0 + 1) * T;
+  const cm = merc.getContext('2d')!;
+  let faltan = 0;
+  const trabajos: Promise<void>[] = [];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      trabajos.push(imagen(new URL(`hiperreal/${z}/${x}/${y}.jpg`, document.baseURI).href).then((im) => {
+        if (!im) { faltan++; return; }
+        cm.drawImage(im, (x - x0) * T, (y - y0) * T, T, T);
+      }));
+    }
+  }
+  await Promise.all(trabajos);
+  if (faltan) return null;
+  const W = (t.c1 - t.c0 + 1) * LADO;
+  const H = (t.f1 - t.f0 + 1) * LADO;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext('2d')!;
+  const sx = ((xDe(t.lon[0]) - x0) * T), ex = ((xDe(t.lon[1]) - x0) * T);
+  for (let f = 0; f < H; f++) {
+    const lat = t.lat[1] - ((f + 0.5) / H) * (t.lat[1] - t.lat[0]);
+    const my = (yDe(lat) - y0) * T;
+    c.drawImage(merc, sx, Math.max(0, my - 0.5), ex - sx, 1, 0, f, W, 1);
+  }
+  const color = new THREE.CanvasTexture(cv);
+  color.colorSpace = THREE.SRGBColorSpace;
+  color.anisotropy = 8;
+  // Sin foto del día ni nubes: canal G (foto) = 0, R (nube) = 0, A (dato válido) = 1.
+  const cvA = document.createElement('canvas');
+  cvA.width = cvA.height = 4;
+  const cA = cvA.getContext('2d')!;
+  cA.fillStyle = 'rgba(0,0,0,1)';
+  cA.fillRect(0, 0, 4, 4);
+  const aux = new THREE.CanvasTexture(cvA);
+  aux.colorSpace = THREE.NoColorSpace;
+  aux.premultiplyAlpha = false;
+  const rect = new THREE.Vector4((t.lon[0] + 180) / 360, (t.lat[0] + 90) / 180, (t.lon[1] + 180) / 360, (t.lat[1] + 90) / 180);
+  (globalThis as {eeDetalleRespaldo?: number}).eeDetalleRespaldo = ((globalThis as {eeDetalleRespaldo?: number}).eeDetalleRespaldo ?? 0) + 1;
+  return {color, aux, real: color, rect, lon: t.lon, lat: t.lat};
+};
 /** Carga (una vez por zona) la tesela de detalle bajo [lon, lat] con rumbo de marcha (°). */
 export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fino = false, zonaFina: Partial<typeof ZONA_DETALLE.fino> = {}) => {
   const zona = fino ? {...ZONA_DETALLE.fino, ...zonaFina} : ZONA_DETALLE.grueso;
@@ -442,6 +513,10 @@ export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fin
       mosaico('VIIRS_NOAA20_CorrectedReflectance_TrueColor', FECHA_NUBES, '250m', 'jpg', t),
     ]);
     if (!bm.completo) {
+      // Sin NASA GIBS (13-11): el suelo fino sale de la MISMA foto que pinta el mapa (Sentinel-2 de servidor/hiperreal,
+      // con su caché local), así el relevo nunca cae a la Tierra global de ~5 km ampliada (velo blando). Sin nubes del día.
+      const alt = fino ? await detalleDelMapa(t) : null;
+      if (alt) return alt;
       console.warn('[órbita] sin la tesela de detalle (NASA GIBS no responde): sigue la Tierra global');
       return null;
     }

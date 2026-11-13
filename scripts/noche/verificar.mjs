@@ -55,6 +55,9 @@ const pasos = [
   ['Espacio: carga, fuente y cifras en el idioma del vídeo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-idioma-orbita.mjs']],
   ['Espacio: encuadre de la nave y la ISS sin cuadros vacíos ni saltos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-encuadre-orbita.mjs']],
   ['Relevo mapa → órbita: Sol del mapa en la vista espacial, sin velo gris ni saltos de luz (fotogramas de calibración)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-sol-relevo.mjs', '--calibracion']],
+  // 13-11: el velo de t38,5–39 era la foto del día fundida con opacidad parcial; las nubes entran por densidad y, sin NASA
+  // GIBS (cortado en la prueba), la tesela fina del relevo sale de la foto del mapa.
+  ['Relevo mapa → órbita: nubes por densidad (sin velo) y detalle aun sin NASA GIBS', 'node', ['scripts/prueba-relevo-detalle.mjs', String(PUERTO_BASE + 16740)]],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
