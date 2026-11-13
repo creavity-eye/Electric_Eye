@@ -348,6 +348,27 @@ def areas_sin_bordes(s0, s1):
     return sum(c for c in c0 if c >= umbral) / float(h * w), sum(c for c in c1 if c >= umbral) / float(h * w)
 
 
+NO_VEHICULO = ('penacho', 'torre', 'vapor', 'nube')  # sujetos que no son el vehículo (src/mision-starship.ts)
+
+
+def tam_vehiculos(f, meta, W, H):
+    """Tamaño en pantalla (diagonal de su caja, en px del fotograma) de cada vehículo que el motor anota en fotos.json →
+    `sujetos` (src/reel.ts, anotarSujeto), si su caja no toca el borde (recortada, encoge sin que el vehículo cambie).
+    La diagonal y no el área: un cilindro que gira (giro del propulsor tras la separación) cambia de área de caja ×3 sin
+    cambiar de tamaño; su diagonal se mantiene."""
+    ac = float(meta.get('anchoCajas', 1080))
+    k = W / ac
+    out = {}
+    for c in f.get('sujetos', []):
+        if not c.get('texto') or c['texto'].startswith(NO_VEHICULO) or len(c.get('caja', [])) != 4:
+            continue
+        x0, y0, x1, y1 = [v * k for v in c['caja']]
+        if x0 <= 2 or y0 <= 2 or x1 >= W - 2 or y1 >= H - 2:
+            continue
+        out[c['texto']] = float(np.hypot(x1 - x0, y1 - y0))
+    return out
+
+
 def main(carpeta):
     d = Path(carpeta)
     meta = json.loads((d / 'fotos.json').read_text())
@@ -452,6 +473,16 @@ def main(carpeta):
                     a0 = a1 = 1.0
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
+            # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros: un cohete que
+            # crece o encoge de golpe dentro del plano aunque su penacho o la nube lo disimulen (o lo inventen). Umbral: el
+            # lado del mismo ×2,5 de área (√2,5 ≈ 1,58 en tamaño lineal) y solo con el vehículo de ≥ 40 px de diagonal.
+            Hh, Ww = m['mascara'].shape
+            v0, v1 = tam_vehiculos(fotos[i - 1], meta, Ww, Hh), tam_vehiculos(f, meta, Ww, Hh)
+            for nombre in sorted(set(v0) & set(v1)):
+                d0, d1 = v0[nombre], v1[nombre]
+                if min(d0, d1) >= 40 * Ww / 1080 and max(d0, d1) / min(d0, d1) > SALTO_ESCALA ** 0.5:
+                    hallazgos.append(('alta', 'ESCALA', t, f'{nombre} cambia ×{max(d0, d1)/min(d0, d1):.1f} de tamaño en pantalla '
+                                      f'(caja del motor) en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:
             hallazgos.append(('alta', 'ENCUADRE', t, f'el sujeto toca el borde del cuadro ({m["borde"]*1e4:.0f}‰ del cuadro en la franja del borde): se sale de plano'))
         cajas = f.get('cajas', [])

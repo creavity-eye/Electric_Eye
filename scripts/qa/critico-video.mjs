@@ -49,12 +49,17 @@ try {
   const fotos = [];
   // Por tandas de 12: un fallo de WebGL a mitad no pierde todo el barrido.
   for (let i = 0; i < ts.length; i += 12) {
-    const r = await pag.evaluate(([pp, a, t]) => window.eeFotos(pp, a, t, true), [p, p.ancho, ts.slice(i, i + 12)]);
+    // eeFotosCritico (src/render.ts): textos y, aparte, las cajas de los sujetos 3D (cohete, torre y mesa, penacho, vapor),
+    // que el juez usa para no tomar la mesa con vapor por un pueblo (execution/juez_extra/pueblo.py). Con un dist/ viejo, eeFotos.
+    const r = await pag.evaluate(([pp, a, t]) => (window.eeFotosCritico ?? window.eeFotos)(pp, a, t, true), [p, p.ancho, ts.slice(i, i + 12)]);
     for (const f of r) {
       if (!f.url) continue;
       const nombre = `t${f.t.toFixed(2).padStart(6, '0')}.png`;
       writeFileSync(join(SAL, nombre), Buffer.from(f.url.split(',')[1], 'base64'));
-      fotos.push({t: f.t, archivo: nombre, cajas: (f.cajas ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})}))});
+      const textos = Array.isArray(f.cajas) ? f.cajas : (f.cajas?.textos ?? []);
+      const sujetos = Array.isArray(f.cajas) ? [] : (f.cajas?.sujetos ?? []);
+      fotos.push({t: f.t, archivo: nombre, cajas: textos.filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
+        sujetos: sujetos.filter((c) => c?.caja).map((c) => ({caja: c.caja, texto: String(c.texto ?? '').slice(0, 40), tipo: 'vehiculo'}))});
     }
     process.stdout.write(`  ${Math.min(i + 12, ts.length)}/${ts.length} fotogramas\r`);
   }

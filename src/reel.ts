@@ -362,6 +362,32 @@ export const placasPisanTexto = (t: number, margen = 2) => {
   return placasEn(t).some((p) => cajas.some((c) => solapan([p.caja[0] * w, p.caja[1] * h, p.caja[2] * w, p.caja[3] * h], [c[0] * w, c[1] * h, c[2] * w, c[3] * h], -margen)));
 };
 
+/**
+ * Sujetos 3D en pantalla (13-11, juez de entrega del reel Necoclí → ISS, 16:9 t35,5: PUEBLO-CREMA alta por la mesa de
+ * lanzamiento envuelta en el vapor del encendido de aterrizaje, que el juez tomó por el casco del pueblo porque no sabía
+ * dónde estaban el cohete, la torre ni su vapor). Cada capa que pinta vehículos o su infraestructura (src/mision-starship.ts)
+ * anota aquí, por fotograma, la caja en pantalla de cada pieza (fracciones del cuadro, y hacia abajo) con el segundo de
+ * vídeo; eeSujetosReel las devuelve en px de un cuadro de 1080 de ancho, como las de texto, y el crítico las guarda en
+ * fotos.json → `sujetos` (tipo «vehiculo»). Van APARTE de las de texto: los textos se cuentan, se cruzan entre sí y se
+ * siguen en el tiempo (TEXTO, TEXTO-SALTO); un cohete no es un bloque de texto. Prueba: scripts/prueba-pueblo-real.mjs.
+ */
+export type SujetoCapa = {nombre: string; caja: Caja; t: number};
+export const sujetosCapas = new Map<object, SujetoCapa>();
+/** Anota (o borra, con caja null) la caja en pantalla del sujeto `clave` en el segundo de vídeo t. */
+export const anotarSujeto = (clave: object, nombre: string, caja: Caja | null, t: number) => {
+  if (!caja || !(caja[2] > caja[0] && caja[3] > caja[1])) sujetosCapas.delete(clave);
+  else sujetosCapas.set(clave, {nombre, caja: [...caja] as Caja, t});
+};
+/** Sujetos vivos en el segundo t (los de otro instante son de una capa que ya no se dibuja). */
+export const sujetosEn = (t: number) => [...sujetosCapas.values()].filter((p) => Math.abs(p.t - t) < 1e-3);
+export type CajaSujeto = {tipo: 'vehiculo'; texto: string; caja: [number, number, number, number]};
+(globalThis as unknown as {eeSujetosReel?: () => CajaSujeto[]}).eeSujetosReel = () => {
+  const {t, w, h} = ultimoOverlay;
+  const k = 1080 / w;
+  return sujetosEn(t).map((p) => ({tipo: 'vehiculo', texto: p.nombre,
+    caja: [p.caja[0] * w * k, p.caja[1] * h * k, p.caja[2] * w * k, p.caja[3] * h * k].map((v) => +v.toFixed(1)) as CajaSujeto['caja']}));
+};
+
 // Para la comprobación automática (scripts/comprobar-reel.mjs) y el crítico de vídeo: las cajas de texto del último
 // fotograma pintado, con las placas de las capas WebGL (tipo «placa»), en px de un cuadro de 1080 de ancho.
 (globalThis as unknown as {eeTextosReel?: () => CajaTexto[]}).eeTextosReel = () => {

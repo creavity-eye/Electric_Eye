@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fraccionACentro, sitioPlaca} from '../src/placa-mision.ts';
-import {anotarPlaca, cerrarOverlay, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, zonasFotograma} from '../src/reel.ts';
+import {anotarPlaca, anotarSujeto, cerrarOverlay, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, zonasFotograma} from '../src/reel.ts';
 import {planMision} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,6 +80,24 @@ const choca = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
   // Borrada (fuera de cuadro o sin sitio): desaparece.
   anotarPlaca(clave, '', null, 15);
   ok(!globalThis.eeTextosReel().some((c) => c.tipo === 'placa'), 'una placa borrada sigue en las cajas');
+}
+
+// 2c) Sujetos 3D (13-11, PUEBLO-CREMA falso en la mesa con vapor): salen en eeSujetosReel como «vehiculo», en px de 1080,
+//     solo en su segundo, y NUNCA entre los textos (el crítico cuenta y cruza los textos: un cohete no es un bloque de texto).
+{
+  const W = 1920, H = 1080;
+  zonasFotograma.length = 0;
+  textosFotograma.length = 0;
+  const torre = {};
+  anotarSujeto(torre, 'torre y mesa', [0.43, 0.55, 0.6, 0.82], 35.5);
+  anotarSujeto({}, 'Super Heavy', [0.1, 0.1, 0.2, 0.3], 20); // de otro instante: no cuenta
+  cerrarOverlay(35.5, W, H);
+  const s = globalThis.eeSujetosReel();
+  ok(s.length === 1 && s[0].tipo === 'vehiculo' && s[0].texto === 'torre y mesa', `eeSujetosReel no da solo la torre viva (${JSON.stringify(s)})`);
+  ok(s[0] && Math.abs(s[0].caja[0] - 0.43 * 1080) < 0.2 && Math.abs(s[0].caja[3] - 0.82 * 1080 * H / W) < 0.2, `caja del sujeto fuera de px de 1080 (${s[0]?.caja})`);
+  ok(!globalThis.eeTextosReel().some((c) => c.tipo === 'vehiculo'), 'los sujetos se cuelan entre los textos');
+  anotarSujeto(torre, '', null, 35.5);
+  ok(!globalThis.eeSujetosReel().length, 'un sujeto borrado sigue saliendo');
 }
 
 // 2b) Un texto fijo se queda donde entró (9:16 t 41→42: la cifra «28 000 km/h» subía 188 px al irse «PASO 4»).

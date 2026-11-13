@@ -39,6 +39,34 @@ const SOL = '130,58'; // sol alto de media mañana, como el de las ortofotos con
   }
 }
 
+// 1c. Los sujetos 3D no son pueblo (13-11): el juez dio PUEBLO-CREMA alta en el 16:9 de t35,5 por la mesa de lanzamiento
+//     con el vapor del encendido de aterrizaje. El motor exporta la caja en pantalla de cada vehículo y su infraestructura
+//     (src/reel.ts, anotarSujeto → fotos.json `sujetos`) y pueblo.py no cuenta lo que cae dentro. Calibración
+//     (scripts/critico/calibracion/pueblo-*): ese fotograma da alta SIN las cajas y no con las suyas; las cajas del motor
+//     cubren la mancha (torre y mesa, vapor); y la meseta crema de antes (t27,5) sigue en alta con las cajas de ese instante.
+{
+  const CAL = join(RAIZ, 'scripts/critico/calibracion');
+  const crema = (img, sujetos) => +execFileSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'execution/juez_extra'); import pueblo; from PIL import Image
+im = Image.open(sys.argv[1]); f = json.load(open(sys.argv[2])) if sys.argv[2] != '-' else {}
+print(pueblo.mancha_crema(im, pueblo.cajas_sujetos(f, f, im.size))[0])`, img, sujetos ?? '-'], {cwd: RAIZ, encoding: 'utf8'}).trim();
+  const img = join(CAL, 'pueblo-mesa-t35-16x9.png'), js = join(CAL, 'pueblo-mesa-t35-16x9.json');
+  const sin = crema(img), con = crema(img, js);
+  ok(sin >= 0.015, `juez: la mesa con vapor de t35,5 (16:9) es el falso positivo de partida sin cajas (${(100 * sin).toFixed(1)} % ≥ 1,5 %)`);
+  ok(con < 0.012, `juez: con las cajas de los sujetos la mesa con vapor ya no es pueblo (${(100 * con).toFixed(1)} % < 1,2 %)`);
+  const S = JSON.parse(readFileSync(js, 'utf8')).sujetos;
+  const torre = S.find((s) => /torre/.test(s.texto));
+  // La mancha medida (x 0,43–0,60, y 0,55–0,82) cae dentro de la unión de las cajas del motor (no se tapa a mano).
+  const ac = 1080, alto = ac * 9 / 16;
+  const cubre = (x, y) => S.some((s) => s.caja[0] / ac <= x && x <= s.caja[2] / ac && s.caja[1] / alto <= y && y <= s.caja[3] / alto);
+  ok(torre && [[0.5, 0.65], [0.45, 0.6], [0.55, 0.75]].every(([x, y]) => cubre(x, y)), `juez: las cajas del motor no cubren la mesa con vapor (${JSON.stringify(S.map((s) => [s.texto, s.caja]))})`);
+  for (const fmt of ['16x9', '9x16']) {
+    const j = join(CAL, `pueblo-sujetos-t27-${fmt}.json`);
+    if (!existsSync(j)) continue;
+    const a = crema(join(RAIZ, `scripts/pueblo/calibracion/crit-antes-t27-${fmt}.jpg`), j);
+    ok(a >= 0.015, `juez: la meseta crema de antes (${fmt}) sigue en alta con las cajas de los sujetos (${(100 * a).toFixed(1)} % ≥ 1,5 %)`);
+  }
+}
+
 // 2. Cada sitio, con el código de ahora.
 const pedidos = process.argv.slice(2);
 for (const f of readdirSync(join(RAIZ, 'scripts/pueblo/ref')).filter((x) => x.endsWith('.json'))) {

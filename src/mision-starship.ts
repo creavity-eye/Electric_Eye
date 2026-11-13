@@ -30,7 +30,7 @@ import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaSta
 import {registrarAjusteVista, registrarSeguimiento, type Seguido} from './camara';
 import {DISOLVER_ESPACIO, INCLINACION_RELEVO, inicioEspacio, PRELUDIO_ESPACIO, SUBIDA_MAPA, ZOOM_RELEVO} from './orbita-acople';
 import {fraccionACentro, sitioPlaca} from './placa-mision';
-import {anotarPlaca, obstaculosTexto} from './reel';
+import {anotarPlaca, anotarSujeto, obstaculosTexto, sujetosCapas} from './reel';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
@@ -807,7 +807,52 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
     }
     aC.needsUpdate = aCol.needsUpdate = aTRV.needsUpdate = true;
   };
-  return {malla, fijar};
+  return {malla, fijar, P};
+};
+
+/**
+ * Caja en pantalla (fracciones del cuadro, y hacia abajo) de unos puntos de un marco cuya matriz a recorte es M; null si
+ * ninguno queda delante de la cámara o la caja cae fuera del cuadro. Para los sujetos que lee el crítico (src/reel.ts).
+ */
+const cajaPantalla = (M: THREE.Matrix4, pts: THREE.Vector3[]): [number, number, number, number] | null => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const q = new THREE.Vector4();
+  for (const p of pts) {
+    q.set(p.x, p.y, p.z, 1).applyMatrix4(M);
+    if (!(q.w > 1e-9)) continue;
+    const fx = (q.x / q.w + 1) / 2, fy = (1 - q.y / q.w) / 2;
+    x0 = Math.min(x0, fx); x1 = Math.max(x1, fx); y0 = Math.min(y0, fy); y1 = Math.max(y1, fy);
+  }
+  if (!(x1 > 0 && y1 > 0 && x0 < 1 && y0 < 1)) return null;
+  return [Math.max(0, x0), Math.max(0, y0), Math.min(1, x1), Math.min(1, y1)];
+};
+/** Esquinas de una caja alineada (min, max). */
+const esquinas8 = (a: THREE.Vector3, b: THREE.Vector3) =>
+  [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.x : a.x, i & 2 ? b.y : a.y, i & 4 ? b.z : a.z));
+/** Puntos de un cilindro de eje `eje` desde `base` (largo y radio en el mismo marco): bases y mitad, con su radio. */
+const puntosCilindro = (base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number) => {
+  const u = new THREE.Vector3(1, 0, 0);
+  if (Math.abs(eje.x) > 0.9) u.set(0, 1, 0);
+  const v = new THREE.Vector3().crossVectors(eje, u).normalize();
+  u.crossVectors(v, eje).normalize();
+  const pts: THREE.Vector3[] = [];
+  for (const f of [0, 0.5, 1]) {
+    const c = base.clone().addScaledVector(eje, largo * f);
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pts.push(c.clone().addScaledVector(u, a * radio).addScaledVector(v, b * radio));
+  }
+  return pts;
+};
+/** Caja (en el marco de la malla) de las bocanadas que se ven (opacidad > `aMin`), con su tamaño; null si no hay. */
+const cajaBocanadas = (P: Bocanada[], aMin = 0.04): [THREE.Vector3, THREE.Vector3] | null => {
+  const a = new THREE.Vector3(Infinity, Infinity, Infinity), b = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  let n = 0;
+  for (const q of P) {
+    if (q.a <= aMin || !(q.tam > 0)) continue;
+    a.min(new THREE.Vector3(q.p.x - q.tam, q.p.y - q.tam, q.p.z - q.tam));
+    b.max(new THREE.Vector3(q.p.x + q.tam, q.p.y + q.tam, q.p.z + q.tam));
+    n++;
+  }
+  return n ? [a, b] : null;
 };
 
 /** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
@@ -1216,6 +1261,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const idDespeje = `plataforma-${++numPlataforma}`;
   let liberada = false;
   let brazos: THREE.Object3D[] = [];
+  let cajaTorre: THREE.Box3 | null = null;
   if (torreSi) {
     torre = torreLanzamiento();
     // Asentada en el terreno (auditor 13-11): claro desbrozado, sombras con el sol real y árboles apartados. Lee la
@@ -1223,6 +1269,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     terreno = terrenoPlataforma(torre);
     // Una llamada de dibujo por material (src/optimizar3d.ts); los palillos (userData.lado) siguen siendo pivotes.
     if (OPTIMIZAR_3D) optimizarPieza(torre, {lod: false});
+    // Caja de la torre, la mesa, la losa y sus depósitos en el marco del modelo (sujeto del crítico); sin el claro del
+    // terreno, que es suelo y no pieza.
+    torre.updateMatrixWorld(true);
+    cajaTorre = new THREE.Box3().setFromObject(torre);
     torre.add(terreno.grupo);
     // La torre, del lado opuesto al rumbo de ascenso (en Starbase, rumbo 97°: al oeste de la pila): el cohete se aleja
     // de ella al inclinarse, desde cualquier sitio. El modelo la tiene en +x.
@@ -1623,6 +1673,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     return out;
   };
 
+  /** Claves de los sujetos en pantalla de esta misión (src/reel.ts, anotarSujeto). */
+  const SUJ = {pila: {}, nave: {}, propulsor: {}, penachoB: {}, penachoN: {}, torre: {}, vapor: {}, nube: {}};
   let tVideo = 0;
   const actualizar = (t: number) => {
     tVideo = t;
@@ -2388,6 +2440,44 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
     } else tagBooster.fijar('propulsor', [''], booster.position, 0);
 
+    // ── Sujetos en pantalla (src/reel.ts, anotarSujeto): caja de cada vehículo, su penacho, la torre con la mesa y las
+    // nubes de vapor; el crítico y el juez de entrega saben así qué parte del cuadro es el cohete y no el paisaje (13-11:
+    // la mesa con el vapor del aterrizaje se juzgaba como «meseta crema» del pueblo).
+    {
+      const nombreVeh = o.nombreVehiculo?.es ?? 'cohete';
+      const sujeto = (clave: object, nombre: string, caja: [number, number, number, number] | null) => anotarSujeto(clave, nombre, PANTALLA.activa ? caja : null, tVideo);
+      const ejeB = Z.clone().applyQuaternion(booster.quaternion);
+      const ejeN2 = Z.clone().applyQuaternion(nave.quaternion);
+      const vivoB = booster.visible && grupo.visible;
+      const vivoN = nave.visible && grupo.visible;
+      if (!separado) {
+        sujeto(SUJ.pila, veh ? nombreVeh : 'Starship + Super Heavy', vivoB ? cajaPantalla(Mp, puntosCilindro(booster.position, ejeB, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * booster.scale.x, R_COHETE * booster.scale.x)) : null);
+        sujeto(SUJ.nave, '', null);
+        sujeto(SUJ.propulsor, '', null);
+      } else {
+        sujeto(SUJ.pila, '', null);
+        sujeto(SUJ.nave, veh ? `${nombreVeh} · etapa superior` : 'Starship', vivoN ? cajaPantalla(Mp, puntosCilindro(nave.position, ejeN2, ALTO_STARSHIP * nave.scale.x, R_COHETE * nave.scale.x)) : null);
+        sujeto(SUJ.propulsor, veh ? `${nombreVeh} · primera etapa` : 'Super Heavy', vivoB ? cajaPantalla(Mp, puntosCilindro(booster.position, ejeB, ALTO_SUPER_HEAVY * booster.scale.x, R_COHETE * booster.scale.x)) : null);
+      }
+      // Penachos: de las toberas hacia atrás, con el ancho del bulbo.
+      const penB = opB * (booster.visible ? 1 : 0) > 0.05 && largoB > 0;
+      sujeto(SUJ.penachoB, 'penacho Super Heavy', penB ? cajaPantalla(Mp, puntosCilindro(booster.position, ejeB.clone().negate(),
+        largoB * booster.scale.x, rB * anchoB * 1.3 * booster.scale.x)) : null);
+      const penN = opN * (nave.visible ? 1 : 0) > 0.05 && largoN > 0;
+      sujeto(SUJ.penachoN, 'penacho Starship', penN ? cajaPantalla(Mp, puntosCilindro(nave.position, ejeN2.clone().negate(),
+        largoN * nave.scale.x, rN * anchoN * 1.3 * nave.scale.x)) : null);
+      if (torre && cajaTorre && torre.visible) {
+        torre.updateWorldMatrix(false, false);
+        sujeto(SUJ.torre, 'torre y mesa', cajaPantalla(PANTALLA.matriz, esquinas8(cajaTorre.min, cajaTorre.max).map((p) => p.applyMatrix4(torre!.matrixWorld))));
+      } else sujeto(SUJ.torre, '', null);
+      for (const [clave, nombre, nb] of [[SUJ.vapor, 'vapor de la captura', vaporTorre], [SUJ.nube, 'nube del despegue', nube]] as const) {
+        const c = nb.malla.parent && nb.malla.visible ? cajaBocanadas(nb.P) : null;
+        if (!c) { sujeto(clave, '', null); continue; }
+        nb.malla.updateWorldMatrix(true, false);
+        sujeto(clave, nombre, cajaPantalla(new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, nb.malla.matrixWorld), esquinas8(c[0], c[1])));
+      }
+    }
+
     // ── Traza, recorrido del propulsor y hitos (en pantalla) ──
     lineas.empezar();
     marcas.empezar();
@@ -2510,6 +2600,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
   return {grupo, actualizar, liberar: () => {
     quitarDespeje(idDespeje);
+    for (const c of Object.values(SUJ)) sujetosCapas.delete(c);
     liberada = true;
     liberar(grupo);
     for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();

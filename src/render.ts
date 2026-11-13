@@ -146,6 +146,16 @@ window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>
   capturarVarios(p, tiempos, anchoCss, conImagen, () => (window as unknown as {eeTextosReel?: () => unknown}).eeTextosReel?.() ?? null);
 
 /**
+ * Como eeFotos, con las cajas de texto y, aparte, las de los sujetos 3D en pantalla (cohete, torre y mesa, penacho, vapor;
+ * src/reel.ts, eeSujetosReel) de cada fotograma: scripts/qa/critico-video.mjs → fotos.json (`cajas` y `sujetos`).
+ */
+(window as unknown as {eeFotosCritico?: unknown}).eeFotosCritico = (p: Proyecto, anchoCss: number, tiempos: number[], conImagen = true) =>
+  capturarVarios(p, tiempos, anchoCss, conImagen, () => {
+    const g = globalThis as unknown as {eeTextosReel?: () => unknown; eeSujetosReel?: () => unknown};
+    return {textos: g.eeTextosReel?.() ?? [], sujetos: g.eeSujetosReel?.() ?? []};
+  });
+
+/**
  * Perfil (solo con ?perfil=1; scripts/perfil-render.mjs): exporta con el motor real sin guardar el vídeo y devuelve el
  * tiempo total, hasta el primer fotograma y por paso (src/perfil.ts). Funciona también con la página compilada (dist/).
  */
