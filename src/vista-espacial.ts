@@ -23,7 +23,7 @@ import {ESTACIONES} from './estaciones-espaciales';
 import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, guinadaEn, LADO, orientarTierraEn} from './camara-orbita';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
-import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
+import {ACABADO_ORBITA, cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
 
 export {FUENTE_ACOPLE};
 
@@ -85,6 +85,9 @@ const bajoLaNave = (e: ElemOrbital) => {
 /** Teselas de detalle (alta resolución) bajo la órbita de cada lanzamiento, ya cargadas. */
 const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: DetalleTierra | null; origen: DetalleTierra | null}>();
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
+/** Segundos de adaptación de la cámara (exposición y balance) tras el relevo del mapa, y cuánto más se abre al empezar. */
+const ADAPTA_RELEVO = 2.2;
+const RELEVO_LUZ = {exposicion: 0.9, rojo: 0.22, azul: 0.15};
 /** Segundos en que entran las nubes del día tras el relevo del mapa (que no las tiene). */
 const NUBES_RELEVO = 2.2;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
@@ -728,7 +731,16 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
   tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO));
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
-  tierraReal?.ajustar((globalThis as {eeAjusteTierra?: Parameters<NonNullable<typeof tierraReal>['ajustar']>[0]}).eeAjusteTierra ?? {});
+  // Relevo del mapa (13-11): la cámara entra con la exposición y el balance del mapa (medido en el relevo de Necoclí:
+  // luminancia 0,30 y R/B 1,04 frente a 0,17 y 0,71 de la Tierra con el acabado de órbita) y se adapta en ADAPTA_RELEVO s,
+  // como la exposición automática de una cámara real: sin salto de brillo ni de tono en el fundido.
+  {
+    const ajuste = (globalThis as {eeAjusteTierra?: Parameters<NonNullable<typeof tierraReal>['ajustar']>[0]}).eeAjusteTierra ?? {};
+    const a = t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / ADAPTA_RELEVO) : 0;
+    const b = ajuste.balance ?? ACABADO_ORBITA.balance;
+    tierraReal?.ajustar({...ajuste, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * (1 + RELEVO_LUZ.exposicion * a),
+      balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
+  }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
   const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
   const solEnCuadro = fw.dot(SOL) > Math.cos(((c.vfov * Math.max(1, aspecto)) * Math.PI) / 360);
