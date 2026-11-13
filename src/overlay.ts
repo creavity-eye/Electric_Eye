@@ -7,6 +7,7 @@ const medirPaso = <T>(clave: string, ctx: CanvasRenderingContext2D, f: () => T):
     return r;
   });
 import {balanceBlanco} from './balance-blanco';
+import {aguaSomera, curvaFoto, medidaFoto} from './curva-foto';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
@@ -676,62 +677,10 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   mc.imageSmoothingQuality = 'high';
   mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
   const md = mc.getImageData(0, 0, MW, MH).data;
-  let n = MW * MH;
-  const todas = new Float32Array(n);
-  let sr = 0, sb = 0, nt = 0;
-  for (let i = 0; i < n; i++) {
-    const r = md[i * 4] / 255, g = md[i * 4 + 1] / 255, b = md[i * 4 + 2] / 255;
-    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    // Balance medido sin el agua (12-11, mar): el golfo verde azulado a L 0,25 (color de la foto por región) bajaba el R/B
-    // del cuadro y el balance calentaba al tope (×1,1 / ×0,92) también la tierra: QUEMADO 1,54 en t27 frente a 1,34 con el
-    // agua casi negra de antes, que apenas pesaba en la suma. Misma regla de agua que el etalonaje de abajo.
-    const aguaB = L < 0.32 && md[i * 4 + 2] >= md[i * 4] && md[i * 4 + 2] >= 0.9 * md[i * 4 + 1];
-    // Agua que refleja el cielo (13-11): el mar de agua viva visto en oblicuo (Fresnel, src/agua-viva.ts) sale gris cian
-    // claro (L 0,36–0,7, rojo 12–15 niveles bajo verde y azul) y no es ni agua oscura ni somera (la oscura sigue en la
-    // curva: sacarla subía el punto negro y Urabá caía a contraste 0,24); medida como tierra, su
-    // franja junto al horizonte ponía el p99,5 de la curva y el balance, y la tierra del ascenso de Necoclí quedaba sin
-    // abrir (contraste 0,41 → 0,38, luces R/B 1,11 → 1,07; bisección: fusión de mar-claro). Solo sale de la MEDIDA.
-    const aguaCielo = md[i * 4 + 2] >= md[i * 4] + 6 && md[i * 4 + 1] >= md[i * 4] + 6 && L >= 0.36 && L < 0.7;
-    if (!aguaB && !aguaCielo && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) { sr += r; sb += b; }
-    // La curva se mide sin el agua somera clara (aguaSomera, que el etalonaje casi no toca): con el golfo turquesa en el
-    // p95 la tierra de Urabá quedaba sin abrir (contraste 0,38 tras protegerla).
-    if (!aguaCielo && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
-  }
-  const lums = nt >= n * 0.2 ? todas.subarray(0, nt) : (() => {
-    for (let i = 0; i < n; i++) todas[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
-    return todas;
-  })();
-  n = lums.length;
-  const orden = lums.slice().sort();
-  // Punto negro como mucho a 0,1: en un cuadro muy claro (desierto) el 2 % más oscuro estaba a ~0,3 y todo lo que bajaba
-  // de ahí se aplastaba a NEGRO: el pin rojo, las calles y los rótulos (ronda 2 del barrido global, Tamanrasset).
-  const lo = Math.min(0.1, orden[Math.floor(n * 0.02)]), hi = orden[Math.floor(n * 0.995)];
+  const {lums, sr, sb} = medidaFoto(md, MW * MH);
   const k = sol.calidez;
   const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
-  const gan = Math.min(2.6, 0.82 / Math.max(0.05, hi - lo));
-  const nivel = (x: number) => Math.max(0, (x - lo) * gan + 0.04 + (x < lo ? 0 : 0));
-  let m = 0;
-  for (let i = 0; i < n; i += 3) m += nivel(lums[i]);
-  m /= Math.ceil(n / 3);
-  const gam = Math.min(1.15, Math.max(0.6, Math.log(0.33) / Math.log(Math.min(0.9, Math.max(0.08, m)))));
-  const S = (y: number) => y + 0.35 * y * (1 - y) * (y - 0.4); // S suave alrededor del gris medio
-  // Hombro largo (12-11): desde 0,72 con techo 0,90 los tejados, la arena y los campos claros se apilaban en 0,84–0,86 sin
-  // textura (y en 9:16 los campos crema cruzaban el umbral de «sujeto claro» del crítico, ESCALA t33–34). Desde 0,62 y más
-  // lento (techo 0,88): 0,9 → 0,79 y 1,1 → 0,84 (antes 0,83 y 0,86), como el rolloff de una película.
-  const hombro = (y: number) => (y < 0.62 ? y : 0.62 + 0.26 * (1 - Math.exp(-(y - 0.62) / 0.26)));
-  // Sin techo en 1 antes del hombro (12-11): todo lo que pasaba del p99,5 (los tejados y la arena de un pueblo que ocupa
-  // más del 0,5 % del cuadro) se aplastaba en el mismo valor y el pueblo salía en una meseta crema sin textura. Hasta 1,4
-  // (la S sigue creciente) y el hombro largo lo redondea.
-  const base = (x: number) => S(Math.min(1.4, nivel(x)) ** gam);
-  // Techo de contraste: si p95−p5 pasara de 0,58, se cierra alrededor de 0,36; por debajo de 0,46 se abre (×1,45 como mucho).
-  const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
-  // Abre hasta 0,5 (0,46 hasta el 13-11): con la tierra sin croma de más ni luces crema del sombreado, Urabá bajaba de 0,43 a
-  // 0,40 de contraste (prueba-perfil-luz); el contraste vuelve por la curva global, no por el relieve.
-  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(1.45, Math.max(1, 0.5 / Math.max(0.05, c0)));
-  const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
-  const TT = 1024;
-  const curva = new Float32Array(TT);
-  for (let i = 0; i < TT; i++) curva[i] = tono(i / (TT - 1));
+  const {curva} = curvaFoto(lums);
   // Luces de la tarde: más quitando azul que sumando rojo (13-11, 3.ª vuelta: con +10 % de rojo la selva de Urabá perdía
   // su verde frente al Sentinel-2 del sitio, G/R 1,0 frente a 1,54).
   const luz = [0.025 + 0.025 * k, 0.008 * k, -(0.045 + 0.055 * k)];
@@ -745,15 +694,8 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
  * del etalonaje hiperreal) toda. La tierra y la vegetación no cambian.
  */
 export const aguaAire = (inclinacion: number) => 0.3 + 0.7 * Math.min(1, Math.max(0, (inclinacion - 15) / 45));
-/**
- * Agua somera clara (12-11, 2.ª vuelta): la capa de agua viva cubre a escala regional el mar de 6–30 m (src/agua-viva.ts)
- * con un turquesa claro (L 0,3–0,55) que la protección del agua de arriba (solo agua oscura, L < 0,32) no reconocía: la
- * curva lo levantaba como si fuera tierra y el golfo de Urabá salía turquesa fosforito, el más claro del cuadro (las luces
- * de prueba-perfil-luz bajaban de R/B 1,20 a 0,84; bisección: commit 80931b27). Cian claro = el rojo es el canal más bajo
- * con 12 niveles de margen frente al verde y al azul: la selva (azul < rojo), la arena y los tejados no entran.
- */
-export const aguaSomera = (r0: number, g0: number, b0: number, L0: number) =>
-  b0 >= r0 + 12 && g0 >= r0 + 12 && L0 < 0.6 ? Math.min(1, (Math.min(b0, g0) - r0 - 12) / 16) * Math.min(1, (0.6 - L0) / 0.1) : 0;
+/** Agua somera clara: en src/curva-foto.ts (la medida de la curva, sin DOM, para la prueba de node). */
+export {aguaSomera};
 /**
  * Croma alta del agua y los verdes (12-11, brecha medida con AI Telly): sus planos aéreos dan saturación HSV 0,17–0,33 y el
  * reel de Necoclí 0,37–0,61 (el golfo de Urabá a 0,72, azul de tinta, y la selva verde neón vista desde 100 km). Un

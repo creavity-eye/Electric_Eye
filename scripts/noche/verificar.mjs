@@ -81,6 +81,7 @@ const pasos = [
   // Tejados variados por región en foto y gráficos (z12–16), sin manchas de un color (crítico 11-11).
   ['Tejados por región: teja, zinc, fibrocemento, azotea, adobe y pizarra, poco saturados', 'node', ['scripts/prueba-tejados-region.mjs']],
   ['Pueblo real: el casco (Necoclí, Turbo, Villa de Leyva, Tombuctú) medido frente a su ortofoto, sin meseta crema', 'node', ['scripts/prueba-pueblo-real.mjs']],
+  ['Exposición del etalonaje de foto: la tierra a su media sin tope corto (el casco de Necoclí no sube a crema; muestra real de t27,5)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-curva-foto.mjs']],
   ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
   ['Plataforma en el terreno: claro desbrozado de área real y borde irregular, sombras con el sol real, acceso a la vía real de OSM, árboles apartados', 'node', ['scripts/prueba-plataforma-terreno.mjs']],
   ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],

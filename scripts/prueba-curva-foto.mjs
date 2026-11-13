@@ -1,0 +1,48 @@
+// Exposición del etalonaje de foto (src/curva-foto.ts, la curva de parametrosFoto) sobre la muestra REAL de un fotograma.
+// 13-11: con la orilla cargada el golfo entero sale de la medida y la tierra de Urabá (estrecha, p5–p95 0,19–0,37) pedía
+// gamma 1,26 para su media 0,33; el tope de 1,15 la dejaba sin bajar y el casco de Necoclí (0,34 en la foto) salía a 0,59:
+// más claro que en una foto real del sitio (ortofoto 0,45–0,47; EOX 0,51; scripts/pueblo/ref/necocli.json) y el juez de
+// entrega lo daba como meseta crema (PUEBLO-CREMA alta en t27,5 del 16:9). Muestra: la de 192×108 que mide el etalonaje,
+// ANTES de etalonar (scripts/critico/calibracion/foto-muestra-t27-16x9.png, t27,5 del reel Necoclí → ISS).
+// Calibrada: con el tope de antes (1,15) el casco pasa de 0,57 y FALLA; con el de ahora, no.
+// Uso: node --experimental-strip-types --no-warnings scripts/prueba-curva-foto.mjs
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {curvaFoto, GAMMA_TOPE, medidaFoto} from '../src/curva-foto.ts';
+
+const raiz = fileURLToPath(new URL('..', import.meta.url));
+const MUESTRA = `${raiz}scripts/critico/calibracion/foto-muestra-t27-16x9.png`;
+// Píxeles RGBA de la muestra (PIL; sin dependencias de node para PNG).
+const {w, h, px} = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGBA')
+print(json.dumps({'w': im.width, 'h': im.height, 'px': list(im.tobytes())}))`, MUESTRA], {encoding: 'utf8', maxBuffer: 1 << 26}));
+let fallos = 0;
+const ok = (c, m) => { console.log(`${c ? 'ok   ' : 'FALLA'} ${m}`); if (!c) fallos++; };
+const md = Uint8ClampedArray.from(px);
+const {lums} = medidaFoto(md, w * h);
+// Casco de Necoclí en la muestra (abajo a la derecha del plano; caja del juez: x 0,53–0,68, y 0,73–1,00): su mediana.
+const casco = [];
+for (let y = Math.floor(0.78 * h); y < Math.floor(0.97 * h); y++) for (let x = Math.floor(0.55 * w); x < Math.floor(0.67 * w); x++) {
+  const i = (y * w + x) * 4;
+  casco.push((0.2126 * md[i] + 0.7152 * md[i + 1] + 0.0722 * md[i + 2]) / 255);
+}
+casco.sort((a, b) => a - b);
+const mCasco = casco[casco.length >> 1];
+const TECHO = 0.57; // ortofoto 0,45–0,47 y EOX 0,51 del casco, con margen para la exposición del plano oblicuo
+const ahora = curvaFoto(lums), antes = curvaFoto(lums, 1.15);
+ok(antes.tono(mCasco) > TECHO, `calibración: con el tope de antes (1,15) el casco (${mCasco.toFixed(3)} en la foto) sale a ${antes.tono(mCasco).toFixed(3)} > ${TECHO}`);
+ok(ahora.tono(mCasco) <= TECHO, `el casco sale a ${ahora.tono(mCasco).toFixed(3)} ≤ ${TECHO} (gamma ${ahora.gam.toFixed(3)}, tope ${GAMMA_TOPE})`);
+ok(ahora.gam < GAMMA_TOPE, `la gamma llega a la media 0,33 de la tierra sin tocar el tope (${ahora.gam.toFixed(3)} < ${GAMMA_TOPE})`);
+// La selva no se hunde: su mediana (abajo a la izquierda) queda en la luz de una foto aérea de selva (≥ 0,12).
+const selva = [];
+for (let y = Math.floor(0.75 * h); y < h; y++) for (let x = 0; x < Math.floor(0.25 * w); x++) {
+  const i = (y * w + x) * 4;
+  selva.push((0.2126 * md[i] + 0.7152 * md[i + 1] + 0.0722 * md[i + 2]) / 255);
+}
+selva.sort((a, b) => a - b);
+const mSelva = ahora.tono(selva[selva.length >> 1]);
+ok(mSelva >= 0.12, `la selva sigue con luz: ${mSelva.toFixed(3)} ≥ 0,12`);
+console.log(fallos ? `\n${fallos} fallo(s)` : '\nTODO BIEN: la curva expone la tierra como una foto (el casco no sube a crema)');
+process.exit(fallos ? 1 : 0);
