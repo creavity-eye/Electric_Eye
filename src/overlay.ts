@@ -2812,10 +2812,15 @@ const textoCifra = (e: ElemCifra, v: number) => {
   return `${e.prefijo}${fmt.format(v)}${e.sufijo}`;
 };
 /** La otra medida de la doble unidad, ya con el valor final («≈ 16 800 MPH»), o null. */
-const segundaCifra = (e: ElemCifra) => {
-  const d = e.unidad ? dobleUnidad(e.valor, e.unidad, idiomaVideo, e.decimales, e.valorOtro) : null;
+// Con `v` (el valor que cuenta) la otra medida cuenta a la vez: «109 m ≈ 397 FT» decía 397 ft (= 121 m) mientras la cifra
+// grande aún iba por 109 (auditoría del 13-11). La caja se mide con el valor final (sin `v`): no baila.
+const segundaCifra = (e: ElemCifra, v = e.valor) => {
+  const parcial = v !== e.valor;
+  const d = e.unidad ? dobleUnidad(v, e.unidad, idiomaVideo, parcial ? 0 : e.decimales,
+    e.valorOtro != null ? (parcial ? Math.round((e.valorOtro * v) / (e.valor || 1)) : e.valorOtro) : undefined) : null;
   if (!d) return null;
-  const dec = d.secundaria.unidad === e.unidad ? e.decimales : Number.isInteger(d.secundaria.valor) ? 0 : 1;
+  const final = dobleUnidad(e.valor, e.unidad!, idiomaVideo, e.decimales, e.valorOtro)!;
+  const dec = d.secundaria.unidad === e.unidad ? e.decimales : Number.isInteger(final.secundaria.valor) ? 0 : 1;
   return `≈\u00a0${formatoNumero(d.secundaria.valor, idiomaVideo, dec)}\u00a0${d.secundaria.unidad}`.toUpperCase();
 };
 /** Línea de fuente de la tarjeta: la del elemento o la del sello de dato_con_fuente. */
@@ -2896,6 +2901,9 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
   const texto = textoCifra(e, e.valor * avance);
   const {tam, anchoNum, lineasEtq, pad, W, H, x, y, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
+  // La otra medida (primera línea de la etiqueta) cuenta con la cifra grande: las dos dicen lo mismo en cada fotograma.
+  const otraFinal = segundaCifra(e);
+  if (otraFinal && lineasEtq[0] === otraFinal && avance < 1) lineasEtq[0] = segundaCifra(e, e.valor * avance) ?? otraFinal;
   ctx.save();
   // Como la leyenda y el título: lo que quede debajo va al informe y los vecinos y ciudades tapados no se pintan.
   if (op >= 0.6) rotulosBajo(w, [x, y, x + W, y + H], 'la cifra', t);

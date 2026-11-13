@@ -20,6 +20,15 @@ let resolutor: Resolutor | null = null;
  * Registra quién sabe dónde está cada vehículo (src/mision-starship.ts, al cargarse). Así este módulo no arrastra Three.js
  * (scripts/prueba-camara.mjs lo empaqueta para node).
  */
+/**
+ * Ajuste automático de la vista en un tramo del vídeo (src/mision-starship.ts: la subida del mapa antes de la vista
+ * espacial; auditoría del 13-11, «corte seco Tierra → órbita»). Recibe la vista ya resuelta y la devuelve cambiada.
+ */
+type AjusteVista = (v: Vista, elementos: readonly Elemento[], t: number) => Vista;
+let ajusteVista: AjusteVista | null = null;
+export const registrarAjusteVista = (a: AjusteVista) => {
+  ajusteVista = a;
+};
 export const registrarSeguimiento = (r: Resolutor) => {
   resolutor = r;
 };
@@ -195,10 +204,11 @@ export const vistaEn = (kfsDesordenados: Keyframe[], t: number, anchoPx: number,
       const o = lz && lz.tipo === 'ataque' ? lz.origen : null;
       const centro: LonLat = o ? [s.centro[0] + (o[0] - s.centro[0]) * w, s.centro[1] + (o[1] - s.centro[1]) * w] : s.centro;
       const elevacion = o ? s.elevacion + (ALTURA_MEDIA_TORRE - s.elevacion) * w : s.elevacion;
-      return {...v, centro, elevacion, inclinacion: Math.min(v.inclinacion, topeSeguimiento(elevacion, rasante))};
+      const vs = {...v, centro, elevacion, inclinacion: Math.min(v.inclinacion, topeSeguimiento(elevacion, rasante))};
+      return ajusteVista ? ajusteVista(vs, elementos, t) : vs;
     }
   }
-  return v;
+  return ajusteVista && elementos ? ajusteVista(v, elementos, t) : v;
 };
 
 /**

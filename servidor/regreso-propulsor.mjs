@@ -12,9 +12,11 @@ import {planosDe, vistaAprox} from './direccion.mjs';
 const limpiar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const r2 = (v) => Math.round(v * 100) / 100;
 /** Segundos de subida al espacio antes del SECO (src/orbita-acople.ts, PRELUDIO_ESPACIO): ahí ya manda la vista espacial. */
-export const PRELUDIO_ESPACIO = 3;
+export const PRELUDIO_ESPACIO = 8;
+/** Segundos de la subida del mapa (se aleja de la torre) antes de la vista espacial (src/orbita-acople.ts, SUBIDA_MAPA). */
+export const SUBIDA_MAPA = 2.5;
 /** Segundos del fundido del mapa a la vista espacial (src/orbita-acople.ts, DISOLVER_ESPACIO). */
-export const DISOLVER_ESPACIO = 0.3;
+export const DISOLVER_ESPACIO = 0.4;
 /** Si tras la captura quedan menos de estos segundos de mapa antes de la subida al espacio, la toma de la captura sigue
  *  hasta el final del fundido (12-11: volvía 1,4 s el plano general a z12 y luego se fundía: un fogonazo de mapa). */
 export const HUECO_MINIMO_ESPACIO = 2.5;
@@ -24,7 +26,8 @@ export const HUECO_MINIMO_ESPACIO = 2.5;
  * una desde «desde». Se aceptan nombres sueltos o {fase, en}; una fase con «en» arrastra a las siguientes.
  */
 /** Segundos entre la captura del propulsor y el SECO (src/mision-starship.ts, MARGEN_CAPTURA). */
-export const MARGEN_CAPTURA = 7.5;
+// 4 s de captura a la vista + la subida del mapa (2,5 s) + la subida 3D hasta el SECO (8 s) + 0,5 s (13-11).
+export const MARGEN_CAPTURA = 15;
 export const FASES_MISION = ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje'];
 const TIEMPOS_MISION = {despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55};
 const COLA_MISION = {despegue: 12, maxq: 6, separacion: 8, regreso: 4, orbita: 6, reingreso: 9, amerizaje: 9};

@@ -158,10 +158,22 @@ export const inicioEspacio = (enOrbita: number) => enOrbita - 0.5;
  * entre medias) y sube hasta el plano de la inserción mientras la Tierra se curva con su limbo azul. La misma cifra usa
  * servidor/regreso-propulsor.mjs para que la captura del propulsor acabe antes.
  */
-export const PRELUDIO_ESPACIO = 3;
-// 12-11 (render del PC del usuario): el fundido encadenado de 2 s dejaba la torre fantasma sobre la Tierra. Ahora es un
-// corte casi limpio (0,3 s, ≤ 0,4 s pedido): la torre con el propulsor capturado → la nave subiendo en el espacio.
-export const DISOLVER_ESPACIO = 0.3;
+// 13-11 (auditoría, «corte seco Tierra → órbita»: de la torre con el propulsor capturado a la nave ya en órbita, sin el
+// ascenso de la nave ni el paso por la atmósfera): la subida es ahora un tramo continuo. El mapa se eleva desde la torre
+// (SUBIDA_MAPA s, hasta ZOOM_RELEVO), la vista espacial lo releva con la MISMA cámara (posición, rumbo e inclinación
+// del mapa, el Sol y la Tierra real bajo ella), sigue subiendo, gira hacia la nave por el nadir y vuela hasta ella
+// (pivote en la nave, distancia logarítmica), la acompaña con los motores encendidos y la telemetría hasta el SECO, y
+// enlaza con el plano de la inserción. PRELUDIO_ESPACIO = segundos de ese tramo 3D antes de la inserción.
+export const PRELUDIO_ESPACIO = 8;
+/** Segundos de la subida del mapa (la cámara se aleja de la torre) antes de que la vista espacial la releve. */
+export const SUBIDA_MAPA = 2.5;
+/** Zoom de referencia del mapa en el relevo: ~0,45 km por píxel, la resolución de la tesela fina de la Tierra (0,49). */
+export const ZOOM_RELEVO = 7.6;
+/** Inclinación del mapa en el relevo: sin horizonte plano en cuadro (lo curvo lo pone la esfera). */
+export const INCLINACION_RELEVO = 40;
+// 12-11 (render del PC del usuario): el fundido encadenado de 2 s dejaba la torre fantasma sobre la Tierra. Ahora el
+// fundido solo une dos vistas con la MISMA cámara y el mismo suelo (13-11): 0,4 s (≤ 0,4 s pedido).
+export const DISOLVER_ESPACIO = 0.4;
 
 /** Rótulo de la marca de concepto (siempre visible en la vista espacial). */
 export const MARCA_CONCEPTO = {es: 'CONCEPTO · perfil típico · escala real', en: 'CONCEPT · typical profile · true scale'};

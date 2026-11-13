@@ -13,7 +13,10 @@ import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
   objetivoAcople, type OpcionesOrbita, textoOrbitaEnIdioma, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
 } from './orbita-acople';
-import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
+import {HITOS_MISION, planMision, posicionMision, posicionNaveT, relojMision, velocidadNave, type FaseOpcion} from './mision-starship';
+import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, vistaEn} from './camara';
+import {CREMA, FILO, tinta} from './lenguaje-grafico';
+import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
 import {camaraOrbita, camaraThree, LADO} from './camara-orbita';
@@ -567,6 +570,172 @@ const orientarTierraEn = (malla: THREE.Object3D, lon: number, lat: number, rumbo
 const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) =>
   camaraOrbita(u, d, radial, aspecto, largoObj, STARSHIP_M.largo, objetivoAcople(objetivoId).radio);
 
+
+// ── Subida al espacio (13-11): del relevo del mapa a la nave, y de la nave a la inserción ─────────────────────────
+
+/** Segundos tras el SECO en que la nave gira hacia el puerto y la cámara pasa de la persecución a la inserción. */
+export const ENLACE_INSERCION = 3;
+/** Fracciones de la subida 3D: vuelo del relevo a la nave (0 → VUELO) y persecución con motores (VUELO → 1). */
+export const FRACCION_VUELO = 0.55;
+const suave5 = (x: number) => {
+  const k = Math.min(1, Math.max(0, x));
+  return k * k * k * (k * (k * 6 - 15) + 10);
+};
+/** Cámara de persecución de la subida (m, en el marco de la nave con la proa hacia +X): detrás, encima y algo al lado. */
+export const PERSECUCION = {horizontal: {atras: 150, alto: 38, costado: 22, delante: 70, bajo: 14, vfov: 50},
+  vertical: {atras: 175, alto: 46, costado: 16, delante: 60, bajo: 8, vfov: 74}};
+/**
+ * Cámara del mapa en el relevo, en km y en el marco de la Tierra (sin girar): MapLibre con el campo vertical del editor
+ * (CAMPO_VERTICAL) y el zoom de referencia (540 px de alto): distancia al centro = 270 px / tan(campo/2) · metros por
+ * píxel; la cámara está a esa distancia del centro, contra el rumbo y con la inclinación de la vista.
+ */
+export const camaraDelMapa = (v: {centro: [number, number]; zoom: number; rumbo: number; inclinacion: number; elevacion?: number}) => {
+  const l = (v.centro[0] * Math.PI) / 180;
+  const f = (v.centro[1] * Math.PI) / 180;
+  const arriba = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
+  const este = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
+  const norte = new THREE.Vector3(-Math.sin(f) * Math.cos(l), Math.cos(f), Math.sin(f) * Math.sin(l));
+  const b = (v.rumbo * Math.PI) / 180;
+  const hacia = norte.clone().multiplyScalar(Math.cos(b)).add(este.clone().multiplyScalar(Math.sin(b)));
+  const mpp = (40075016.686 * Math.cos(f)) / (512 * 2 ** v.zoom);
+  const D = ((ALTO_REFERENCIA / 2 / Math.tan((CAMPO_VERTICAL * Math.PI) / 360)) * mpp) / 1000;
+  const fi = (v.inclinacion * Math.PI) / 180;
+  const centro = arriba.clone().multiplyScalar(R_TIERRA_KM + (v.elevacion ?? 0) / 1000);
+  const pos = centro.clone().addScaledVector(arriba, D * Math.cos(fi)).addScaledVector(hacia, -D * Math.sin(fi));
+  return {pos, centro, distancia: D, altitud: pos.length() - R_TIERRA_KM};
+};
+
+/** Guiñada de la nave (fracción de 180°) tras el SECO: de la proa a la marcha a la proa al puerto. */
+const guinadaEn = (t: number, s0: number) => suave5((t - s0) / ENLACE_INSERCION);
+
+type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; arriba: THREE.Vector3; optico: number; lejosKm: number};
+/**
+ * Cámara de la subida (m, mundo de la vista: la nave en el origen, +X la marcha, +Y arriba). `cIns`: la de la inserción.
+ * Tres tramos sin cortes: (1) relevo → nave: arranca con la cámara del mapa (misma posición, rumbo, inclinación y campo),
+ * gira hacia la nave por el horizonte (rumbo y elevación respecto a la vertical local: el limbo y el negro entran en
+ * cuadro) y vuela hasta ella con pivote en la nave y distancia logarítmica; (2) persecución con los motores encendidos;
+ * (3) tras el SECO, la cámara gira con la nave (guiñada) y se funde en la de la inserción.
+ */
+export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof camaraDelMapa> | null, tierraM: THREE.Matrix4,
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean): CamSubida => {
+  const L = STARSHIP_M.largo;
+  const M = new THREE.Vector3(L / 2, 0, 0);
+  const P = aspecto < 1 ? PERSECUCION.vertical : PERSECUCION.horizontal;
+  const pre = (t - (s0 - PRELUDIO_ESPACIO)) / PRELUDIO_ESPACIO;
+  const deriva = 1 + 0.05 * Math.max(0, Math.min(1, (pre - FRACCION_VUELO) / (1 - FRACCION_VUELO)));
+  const g = proa ? Math.PI * guinadaEn(t, s0) : 0;
+  const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), g);
+  const per = {pos: M.clone().add(new THREE.Vector3(-P.atras * deriva, P.alto, LADO * P.costado).applyQuaternion(giro)),
+    mira: M.clone().add(new THREE.Vector3(P.delante, -P.bajo, 0).applyQuaternion(giro)), baja: 0, vfov: P.vfov};
+  const arriba0 = new THREE.Vector3(0, 1, 0);
+  if (t >= s0) {
+    // (3) Enlace con la inserción: pivote en la nave, dirección esférica y distancia logarítmica.
+    const k = suave5((t - s0) / ENLACE_INSERCION);
+    const oa = per.pos.clone().sub(M);
+    const ob = cIns.pos.clone().sub(M);
+    const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
+    const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
+    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
+    const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * k);
+    return {pos: M.clone().addScaledVector(dir, largo), mira: per.mira.clone().lerp(cIns.mira, k), baja: cIns.baja * k,
+      vfov: per.vfov + (cIns.vfov - per.vfov) * k, arriba: arriba0, optico: 0, lejosKm: 0};
+  }
+  if (pre >= FRACCION_VUELO || !relevo) return {...per, arriba: arriba0, optico: 0, lejosKm: 0};
+  // (1) Vuelo del relevo a la nave.
+  const kv = pre / FRACCION_VUELO;
+  const kRot = suave5(kv / 0.55);
+  const kPos = suave5((kv - 0.12) / 0.88);
+  const aMundo = (v: THREE.Vector3) => v.clone().applyMatrix4(tierraM).multiplyScalar(1000);
+  const C0 = aMundo(relevo.pos);
+  const G0 = aMundo(relevo.centro);
+  const centroTierra = new THREE.Vector3().setFromMatrixPosition(tierraM).multiplyScalar(1000);
+  const oa = C0.clone().sub(M);
+  const ob = per.pos.clone().sub(M);
+  const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
+  const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
+  const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, kPos));
+  const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kPos);
+  const pos = M.clone().addScaledVector(dir, largo);
+  // Mirada: de la del mapa (al centro del relevo) a la nave, interpolando rumbo y elevación respecto a la vertical local
+  // (el giro pasa por el horizonte, nunca por el nadir ni con alabeo).
+  const arriba = pos.clone().sub(centroTierra).normalize();
+  const e1 = new THREE.Vector3(1, 0, 0).addScaledVector(arriba, -arriba.x).normalize();
+  const e2 = new THREE.Vector3().crossVectors(arriba, e1);
+  const angulos = (d: THREE.Vector3) => {
+    const n = d.clone().normalize();
+    return {az: Math.atan2(n.dot(e2), n.dot(e1)), el: Math.asin(Math.max(-1, Math.min(1, n.dot(arriba))))};
+  };
+  const a0 = angulos(G0.clone().sub(C0));
+  const objetivo = M.clone().lerp(per.mira, kPos);
+  const a1 = angulos(objetivo.clone().sub(pos));
+  let dAz = a1.az - a0.az;
+  dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
+  const az = a0.az + dAz * kRot;
+  const el = a0.el + (a1.el - a0.el) * kRot;
+  const mirada = e1.clone().multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(e2, Math.cos(el) * Math.sin(az)).addScaledVector(arriba, Math.sin(el));
+  const dist = pos.distanceTo(M);
+  return {pos, mira: pos.clone().addScaledVector(mirada, 1000), baja: 0, vfov: CAMPO_VERTICAL + (per.vfov - CAMPO_VERTICAL) * kPos,
+    arriba: arriba.clone().lerp(arriba0, kPos).normalize(), optico: (1 - 2 * fOptico) * (1 - kRot), lejosKm: dist > 2500 ? dist / 1000 : 0};
+};
+
+/** Reloj de misión «T+mm:ss». */
+const relojT = (T: number) => {
+  const s = Math.max(0, Math.round(T));
+  return `T+${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/**
+ * Placa de telemetría de la nave en la subida (el mismo lenguaje que las del mapa, src/mision-starship.ts: tinta casi
+ * opaca, filo claro, barra crema de la nave, título gris cálido y dato crema). Junto a la nave (o a su marcador) sin
+ * pisar las zonas reservadas.
+ */
+const pintarPlacaSubida = (ctx: CanvasRenderingContext2D, w: number, h: number, lineas: [string, string], ancla: [number, number], op: number) => {
+  const esc = Math.min(w, h) / 1080;
+  const tit = Math.round(20 * esc), sub = Math.round(26 * esc), padX = 13 * esc, padY = 9 * esc, barra = 5 * esc;
+  ctx.save();
+  ctx.globalAlpha = op;
+  ctx.font = `700 ${tit}px ${FUENTE_LETRA}`;
+  const w1 = ctx.measureText(lineas[0]).width + lineas[0].length * 1.2 * esc;
+  ctx.font = `600 ${sub}px ${FUENTE_LETRA}`;
+  const w2 = ctx.measureText(lineas[1]).width;
+  const W = Math.max(w1, w2) + padX * 2 + barra;
+  const H = padY * 2 + tit * 1.2 + sub * 1.22;
+  const caja = sitioEtiquetaMarcador('hud-subida', ancla[0], ancla[1], 60 * esc, W, H, w, h);
+  if (!caja) {
+    ctx.restore();
+    return;
+  }
+  const [x0, y0] = caja;
+  ctx.shadowColor = 'rgba(0,0,0,0.4)';
+  ctx.shadowBlur = 6 * esc;
+  ctx.shadowOffsetY = 2 * esc;
+  ctx.fillStyle = tinta(0.88);
+  ctx.beginPath();
+  ctx.roundRect(x0, y0, W, H, 4 * esc);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = FILO;
+  ctx.lineWidth = Math.max(1, esc);
+  ctx.beginPath();
+  ctx.roundRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1, 4 * esc);
+  ctx.stroke();
+  ctx.fillStyle = '#F7F1E6';
+  ctx.fillRect(x0 + 3 * esc, y0 + 4 * esc, barra - 2 * esc, H - 8 * esc);
+  ctx.textBaseline = 'top';
+  ctx.font = `700 ${tit}px ${FUENTE_LETRA}`;
+  (ctx as CanvasRenderingContext2D & {letterSpacing?: string}).letterSpacing = `${(1.2 * esc).toFixed(1)}px`;
+  ctx.fillStyle = '#CFC3AE';
+  ctx.fillText(lineas[0], x0 + barra + padX, y0 + padY);
+  (ctx as CanvasRenderingContext2D & {letterSpacing?: string}).letterSpacing = '0px';
+  ctx.font = `600 ${sub}px ${FUENTE_LETRA}`;
+  ctx.fillStyle = CREMA;
+  ctx.fillText(lineas[1], x0 + barra + padX, y0 + padY + tit * 1.2);
+  ctx.restore();
+  const cajaR: Caja = [x0, y0, x0 + W, y0 + H];
+  reservarZona('hud-subida', cajaR, 2);
+  anotarTexto({tipo: 'cartela', texto: lineas.join(' · '), caja: cajaR, px: 26}, w);
+};
+
 /** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
 export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
   etiquetaPendiente = null;
@@ -600,15 +769,20 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   tierraReal?.fijarDetalle(det?.grueso ?? null, det?.fino ?? null);
   // La Tierra pasa bajo la órbita a la velocidad real (7,67 km/s a 400 km): ángulo = v·t / (R + h), con t el tiempo del
   // vídeo desde la inserción (determinista por fotograma; el reloj de la misión no se comprime en este plano).
-  const avance = (((t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt)) * (180 / Math.PI);
-  // Subida: la nave está a la altitud real de la misión al empezar (~160 km en el SECO) y la vista sube sin saltos hasta
-  // la órbita de la estación en los 4 s que siguen al SECO (la Tierra se aleja y se curva; el limbo aparece).
+  const avance = (Math.max(0, t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt) * (180 / Math.PI);
+  // Subida (13-11): antes de la inserción la nave va por su traza real a su velocidad real (el suelo corre bajo ella como
+  // en la cámara de la nave, sin la compresión del reloj de la misión, igual que después del SECO: sin cambio de ritmo) y
+  // a su altitud real; tras el SECO sube sin saltos hasta la órbita de la estación en 5 s.
   const sp = tr.s0 - PRELUDIO_ESPACIO;
-  const altIni = posicionMision(e.origen, rumbo, sp - e.desde, e.fases as FaseOpcion[] | undefined, e.regreso ?? 'torre').nave[2];
-  const altVista = altIni + (alt - altIni) * suave01((t - sp) / (PRELUDIO_ESPACIO + 4));
+  const Tseco = HITOS_MISION.T_SECO;
+  const enSubida = t < tr.s0;
+  const bajo = enSubida ? posicionNaveT(e.origen, rumbo, Tseco - (tr.s0 - t)) : seco;
+  const altIni = seco[2];
+  const altVista = enSubida ? bajo[2] : altIni + (alt - altIni) * suave01((t - tr.s0) / 5);
   for (const m of [tierra, suelo]) {
-    orientarTierraEn(m, seco[0] + avance, seco[1], rumbo);
+    orientarTierraEn(m, bajo[0] + avance, bajo[1], rumbo);
     m.position.set(0, -(R_TIERRA_KM + altVista), 0);
+    m.updateMatrixWorld(true);
   }
   // El cielo gira con la Tierra (sin la hora sidérea: la vista no lleva fecha; el Sol también es de composición).
   cielo.quaternion.copy(suelo.quaternion);
@@ -621,53 +795,62 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Alabeo de 70° sobre su eje: el escudo de losetas negras (panza, −Y del modelo) mira hacia el lado de la cámara (LADO) y se
   // ve la frontera acero/losetas que identifica a Starship (retransmisiones de SpaceX, IFT-5/6). Con la panza hacia la
   // Tierra, desde arriba solo se veía el acero (12-11). No cambia el acople: el giro es sobre el eje de atraque.
-  nave.rotation.set(-LADO * ALABEO_NAVE, proa ? Math.PI : 0, 0);
+  // Subida (13-11): la nave empuja con la proa hacia la marcha (+X); tras el SECO gira 180° sobre su centro (maniobra de
+  // actitud con los propulsores de control) para llegar con la proa al puerto. El cuerpo ocupa el mismo tramo [0, L].
+  const guinada = proa ? Math.PI * guinadaEn(t, tr.s0) : 0;
+  nave.rotation.set(-LADO * ALABEO_NAVE, guinada, 0);
   nave.position.set(proa ? dVis + STARSHIP_M.largo : dVis, radial, 0);
-  // En la inserción la nave va sola en el centro del plano.
-  if (fase === 'insercion') nave.position.set(proa ? STARSHIP_M.largo : 0, 0, 0);
+  // En la inserción (y en la subida) la nave va sola en el centro del plano, con su centro en L/2 durante la guiñada.
+  if (fase === 'insercion') {
+    const L = STARSHIP_M.largo;
+    const v = new THREE.Vector3(L / 2, 0, 0).applyEuler(nave.rotation);
+    nave.position.set(L / 2 - v.x, -v.y, -v.z);
+  }
   objetivo!.visible = fase !== 'insercion';
   // Motores encendidos durante la subida; se apagan en el SECO (fin de la subida).
-  (nave.userData.fijarPenacho as ((k: number) => void) | undefined)?.(pre < 1 ? 1 - suave01((pre - 0.8) / 0.2) : 0);
+  (nave.userData.fijarPenacho as ((k: number) => void) | undefined)?.(pre < 1 ? 1 - suave01((pre - 0.94) / 0.06) : 0);
   const aspecto = w / h;
   const c = camaraEn(u, fase === 'insercion' ? 0 : dVis, radial, aspecto, obj.largo);
-  if (pre < 1) {
-    // Subida: de la cámara del mapa (detrás de la nave, 35° hacia abajo, su rumbo relativo a la marcha) a la de la
-    // inserción, en coordenadas esféricas alrededor del centro de la nave (sin cortes ni saltos de escala).
-    const L = STARSHIP_M.largo;
-    const M = new THREE.Vector3(L * 0.5, 0, 0);
-    const mapa = rumboMapaEn(p, sp);
-    const a = mapa ? ((rumbo - mapa.rumbo) * Math.PI) / 180 : 0;
-    const elev0 = mapa ? Math.max(20, Math.min(60, 90 - mapa.inclinacion)) * (Math.PI / 180) : 0.61;
-    const dir0 = proa ? new THREE.Vector3(-Math.cos(a), 0, -Math.sin(a)) : new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-    const az0 = Math.atan2(dir0.z, dir0.x);
-    const v1 = c.pos.clone().sub(M);
-    const dist1 = v1.length();
-    const elev1 = Math.asin(v1.y / dist1);
-    const az1 = Math.atan2(-v1.z, -v1.x);
-    const kk = suave01(pre);
-    const dAz = ((((az1 - az0) * 180) / Math.PI + 540) % 360 - 180) * (Math.PI / 180);
-    const az = az0 + dAz * kk;
-    const elev = elev0 + (elev1 - elev0) * kk;
-    // 12-11 (crítica, t = 36–38 s): empezaba a 170 m y se acercaba a la distancia de la inserción: la nave salía diminuta
-    // y crecía de golpe. El mapa ya acaba en la torre (no hay nave que casar en tamaño): la nave entra a su tamaño de la
-    // inserción con un acercamiento leve (12 %).
-    const dist = dist1 * (1.12 - 0.12 * kk);
-    c.pos.copy(M).add(new THREE.Vector3(-Math.cos(az) * Math.cos(elev), Math.sin(elev), -Math.sin(az) * Math.cos(elev)).multiplyScalar(dist));
-    c.mira.copy(M).lerp(c.mira, kk);
-    c.baja *= kk;
+  let desplazamientoOptico = 0;
+  let marcaNave: {x: number; y: number; km: number} | null = null;
+  camM.up.set(0, 1, 0);
+  if (t < tr.s0 + ENLACE_INSERCION) {
+    // Cámara del mapa en el relevo (la misma vista que pinta MapLibre en ese segundo, con la subida del mapa ya hecha).
+    const vm = vistaEn(p.camara, sp, anchoReferencia(p.ancho, p.alto), p.elementos);
+    const sub = camaraSubida(t, tr.s0, vm ? camaraDelMapa(vm) : null, suelo.matrixWorld, aspecto, fraccionCentroOptico(w, h), c, proa);
+    c.pos.copy(sub.pos);
+    c.mira.copy(sub.mira);
+    c.baja = sub.baja;
+    c.vfov = sub.vfov;
+    camM.up.copy(sub.arriba);
+    desplazamientoOptico = sub.optico;
+    marcaNave = sub.lejosKm ? {x: 0, y: 0, km: sub.lejosKm} : null;
   }
   for (const cam of [camM, camK]) {
     cam.aspect = aspecto;
     cam.fov = c.vfov;
   }
   camaraThree(c, aspecto, camM);
+  camM.up.set(0, 1, 0);
   camK.quaternion.copy(camM.quaternion);
   // La Tierra se ve desde la nave: al pasar de la inserción (nave en el origen) al faseo (nave a 50 km del objetivo) la
   // cámara salta 50 km con ella y el suelo, a 400 km, daba un tirón de ~7°. Lo que se mueve la cámara alrededor de las
-  // naves (cientos de metros) no cambia la Tierra a la vista.
+  // naves (cientos de metros) no cambia la Tierra a la vista. En la subida la cámara está de verdad a cientos de km.
   const centroVista = new THREE.Vector3((fase === 'insercion' ? 0 : dVis) + STARSHIP_M.largo / 2, fase === 'insercion' ? 0 : radial, 0);
   camK.position.copy(c.pos).sub(centroVista).multiplyScalar(0.001);
+  // En la subida la cámara está de verdad lejos de la nave (cientos de km en el relevo): la Tierra se ve desde ahí.
+  if (t < tr.s0 + ENLACE_INSERCION) camK.position.copy(c.pos).sub(new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0)).multiplyScalar(0.001);
   camK.updateProjectionMatrix();
+  // Centro óptico del reel (9:16, src/camara.ts paddingOptico): en el relevo el punto mirado cae donde lo pone el mapa.
+  for (const cam of [camK, camM]) {
+    if (!desplazamientoOptico) continue;
+    cam.projectionMatrix.elements[9] -= desplazamientoOptico;
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
+  if (marcaNave) {
+    const q = new THREE.Vector3(STARSHIP_M.largo / 2000, 0, 0).project(camK);
+    marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
+  }
   tierraReal?.actualizar(SOL);
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
   const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
@@ -714,6 +897,39 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Con pasos propios del proyecto («PASO 5 · Aproximación», lectura 'paso') el HUD no numera sus fases (decía «3/6» a la
   // vez que el título «PASO 5»: dos cuentas distintas en el mismo cuadro, 12-11).
   const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
+  // Subida (13-11): telemetría de la nave como en el mapa (reloj de la misión, velocidad y altitud con la física de
+  // src/mision-starship.ts) junto a la nave; mientras está lejos, un marcador de esquinas la señala (nunca se agranda).
+  if (t < tr.s0) {
+    const T = relojMision(planMision(e.fases as FaseOpcion[] | undefined)).T(t - e.desde);
+    const vKmh = Math.round(velocidadNave(T) / 10) * 10;
+    const altKm = posicionNaveT(e.origen, rumbo, T)[2];
+    const s1 = Math.min(w, h) / 1080;
+    let ancla: [number, number] | null = marcaNave ? [marcaNave.x, marcaNave.y] : null;
+    if (!ancla) {
+      const q = new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0).project(camM);
+      if (q.z < 1 && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.1) ancla = [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h];
+    }
+    if (marcaNave) {
+      const r = 22 * s1;
+      ctx.save();
+      ctx.globalAlpha = suave01((t - sp - DISOLVER_ESPACIO) / 0.5);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2 * s1;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.beginPath();
+        ctx.moveTo(marcaNave.x + sx * r, marcaNave.y + sy * (r - 9 * s1));
+        ctx.lineTo(marcaNave.x + sx * r, marcaNave.y + sy * r);
+        ctx.lineTo(marcaNave.x + sx * (r - 9 * s1), marcaNave.y + sy * r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (ancla) {
+      const lejos = marcaNave ? ` · ${en ? 'at' : 'a'} ${cifra(marcaNave.km, en)} km` : '';
+      pintarPlacaSubida(ctx, w, h, [`STARSHIP · ${en ? 'SHIP ASCENT' : 'ASCENSO DE LA NAVE'}${lejos}`,
+        `${relojT(T)} · ${cifra(vKmh, en)} km/h · ${cifra(altKm, en)} km`], ancla, suave01((t - sp - DISOLVER_ESPACIO) / 0.5));
+    }
+  }
   if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, conPasos, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga ? textoOrbitaEnIdioma(e.orbita.carga, en) : undefined, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
@@ -817,7 +1033,9 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   const lineas: string[] = [];
   const L = q.en ? 'en' : 'es';
   if (q.fase === 'insercion') {
-    lineas.push(`${ROTULOS.altitud[L]} ${cifra(q.alt, q.en)} km · ${cifra(velocidadOrbital(q.alt), q.en, 2)} km/s`,
+    // Una sola cifra de velocidad en todo el vídeo (auditoría del 13-11: «28 000 km/h ≈ 17 500 MPH» junto a «7,67 km/s»):
+    // la circular a esta altitud, √(GM/r), en km/s y en km/h redondeada a centenas (7,67 km/s ≈ 27 600 km/h).
+    lineas.push(`${ROTULOS.altitud[L]} ${cifra(q.alt, q.en)} km · ${cifra(velocidadOrbital(q.alt), q.en, 2)} km/s ≈ ${cifra(Math.round(velocidadOrbital(q.alt) * 36) * 100, q.en)} km/h`,
       `${ROTULOS.vuelta[L]}: ${cifra(periodoOrbital(q.alt), q.en)} min`);
   } else if (q.fase === 'acoplado') {
     lineas.push(q.trasvase, ...(q.carga ? [q.carga] : []));

@@ -26,7 +26,8 @@ import {
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
-import {registrarSeguimiento, type Seguido} from './camara';
+import {registrarAjusteVista, registrarSeguimiento, type Seguido} from './camara';
+import {DISOLVER_ESPACIO, INCLINACION_RELEVO, inicioEspacio, PRELUDIO_ESPACIO, SUBIDA_MAPA, ZOOM_RELEVO} from './orbita-acople';
 import {sitioPlaca} from './placa-mision';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
@@ -55,8 +56,9 @@ export const TIEMPOS_MISION: Record<FaseMision, number> = {
   despegue: 2.2, maxq: 9, separacion: 17, regreso: 31, orbita: 36, reingreso: 44, amerizaje: 55,
 };
 export type FaseOpcion = FaseMision | {fase: FaseMision; en?: number};
-/** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s antes del preludio espacial (3 s) y su fundido. */
-export const MARGEN_CAPTURA = 7.5;
+/** Segundos entre la captura del propulsor y el SECO: la captura se ve ≥ 4 s, luego la subida del mapa (SUBIDA_MAPA,
+ *  2,5 s), la subida 3D con la nave hasta el SECO (PRELUDIO_ESPACIO, 8 s) y 0,5 s (src/orbita-acople.ts; 13-11). */
+export const MARGEN_CAPTURA = 15;
 
 /**
  * Lectura de la cámara de seguimiento (regla del 12-11, «el cohete crece de pronto, sin sentido cinematográfico»): a
@@ -111,7 +113,7 @@ export const planMision = (fases?: FaseOpcion[] | null) => {
     if (f === 'regreso') en[f] = Math.max(en[f], en.separacion + 8);
     // La captura se VE entera antes de que la vista espacial tape el mapa (crítico del 11-11, «Starship desde Necoclí»:
     // la subida al espacio empezaba 1 s después de la captura y el Super Heavy «volvía a la nada»). Mismo margen que
-    // servidor/regreso-propulsor.mjs (MARGEN_CAPTURA): 4 s de captura + 3 s de preludio espacial + 0,5 s.
+    // servidor/regreso-propulsor.mjs (MARGEN_CAPTURA): 4 s de captura + 2,5 s de subida del mapa + 8 s de subida 3D + 0,5 s.
     if (f === 'orbita' && activas.has('regreso') && activas.has('separacion')) en[f] = Math.max(en[f], en.regreso + MARGEN_CAPTURA);
     previo = en[f];
   }
@@ -194,8 +196,53 @@ export const relojMision = (plan: PlanMision) => {
 /** Ascenso: altitud (km) y distancia recorrida sobre el suelo (km) en función del tiempo real (s). */
 const ASC_T = [0, 10, 30, 62, 100, 140, 161, 200, 260, 360, 450, 520];
 // Separación a ~69 km (vuelo 5: Wikipedia «Starship flight test 5», «delivered to an altitude of 69 kilometers»).
-const ASC_ALT = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 69, 86, 113, 145, 160, 165]);
-const ASC_DR = curva(ASC_T, [0, 0, 0.4, 4, 19, 54, 84, 130, 228, 505, 880, 1400]);
+const ASC_ALT_TABLA = curva(ASC_T, [0, 0.17, 2.6, 12, 31, 54, 69, 86, 113, 145, 160, 165]);
+// Despegue con física (auditoría del 13-11: la placa decía «T+00:00 · 60 km/h» y «T+00:03 · 50 km/h»): la curva monótona
+// arrancaba con la pendiente de su primer tramo (≈ 60 km/h en T = 0). Los primeros 10 s son un movimiento desde el
+// reposo, alt = a·t² + b·t³, que empalma en valor y pendiente con la tabla en T+10 s: aceleración inicial ≈ 4,7 m/s²
+// (empuje/peso ≈ 1,5, el de Super Heavy a plena carga: ~7 600 tf frente a ~5 000 t), velocidad 0 en T = 0 y creciente.
+const ARRANQUE = (() => {
+  const h = ASC_ALT_TABLA(10), m = (ASC_ALT_TABLA(10.001) - ASC_ALT_TABLA(9.999)) / 0.002;
+  const b = (m - 0.2 * h) / 100;
+  return {a: (h - 1000 * b) / 100, b};
+})();
+const ASC_ALT = (t: number) => (t <= 0 ? 0 : t < 10 ? ARRANQUE.a * t * t + ARRANQUE.b * t * t * t : ASC_ALT_TABLA(t));
+// Distancia sobre el suelo. Hasta la separación, la tabla. Después, la nave ACELERA con sus 6 Raptor (auditoría del
+// 13-11: la tabla 161→200 s daba 4250 km/h tras 5140 km/h, una nave que frenaba al encender). Velocidad horizontal
+// v(x) = v0 + A·x + B·x^q (x = fracción del tramo 161–520 s): v0 la de la separación (sin salto), A = aceleración inicial
+// ≈ 6,5 m/s² (≈ 14 MN de 6 Raptor sobre ~1 300 t, menos la componente de la gravedad), y al SECO la velocidad de crucero
+// (VEL_POST, 7,45 km/s ≈ 26 800 km/h, la de una inserción en órbita baja). El SECO queda a ~1 600 km de la plataforma
+// (perfil típico de una segunda etapa en ~6 min de encendido; INCERTIDUMBRE ±300 km: SpaceX no publica la traza) y la
+// aceleración final, ~2 g. Prueba: scripts/prueba-telemetria-fisica.mjs (monótona del despegue al SECO).
+// Antes de la separación, la velocidad horizontal (km/s) es una curva monótona que, integrada, pasa por la tabla de
+// distancias del perfil (0,4 km en T+30, 4 en T+62, 19 en T+100, 54 en T+140, 84 en T+161 s; error < 0,5 km): la
+// spline de distancias tenía un pico de 6 070 km/h en T+150 y bajaba a 5 530 en la separación.
+const ASC_VH = curva([0, 10, 30, 62, 100, 140, 161], [0, 0, 0.04, 0.21, 0.62, 1.18, 1.66]);
+const ASC_DR_TABLA = (() => {
+  const d = new Float64Array(645);
+  for (let i = 1; i < d.length; i++) d[i] = d[i - 1] + ((ASC_VH((i - 1) * 0.25) + ASC_VH(i * 0.25)) / 2) * 0.25;
+  return d;
+})();
+const ASC_DR_PRE = (t: number) => {
+  const x = Math.min(Math.max(t, 0), 161) / 0.25;
+  const i = Math.min(ASC_DR_TABLA.length - 2, Math.floor(x));
+  return ASC_DR_TABLA[i] + (ASC_DR_TABLA[i + 1] - ASC_DR_TABLA[i]) * (x - i);
+};
+const DR_SEP = ASC_DR_PRE(161);
+const DR_SECO = 1600;
+const V_SEP = ASC_VH(161);
+const V_SECO_KMS = 7.45;
+const A_SEP = 0.0065 * (520 - 161);
+const B_ASC = V_SECO_KMS - V_SEP - A_SEP;
+const Q_ASC = (B_ASC / ((DR_SECO - DR_SEP) / (520 - 161) - V_SEP - A_SEP / 2)) - 1;
+const ASC_DR = (t: number) => {
+  if (t <= 161) return ASC_DR_PRE(t);
+  const x = Math.min(t, 520) - 161;
+  const L = 520 - 161;
+  const u = x / L;
+  const d = DR_SEP + L * (V_SEP * u + (A_SEP * u * u) / 2 + (B_ASC * u ** (Q_ASC + 1)) / (Q_ASC + 1));
+  return t <= 520 ? d : d + V_SECO_KMS * (t - 520);
+};
 /** Tras el SECO: altitud (km) de la costa suborbital, el reingreso y el descenso final. */
 const ALT_POST = curva([520, 900, 1800, 2500, 2820, 3000, 3200, 3400, 3600, 3780, 3870, 3905, 3930],
   [165, 185, 192, 172, 118, 86, 70, 55, 31, 9, 2.2, 0.45, 0]);
@@ -268,6 +315,44 @@ export const tablaNave = (origen: LonLat, rumbo: number) => {
   }
   return {T, lon, lat, alt};
 };
+
+/** [lon, lat, altitud km] de la nave en el instante real T (s), con la tabla cacheada por origen y rumbo. */
+const tablasNave = new Map<string, ReturnType<typeof tablaNave>>();
+export const posicionNaveT = (origen: LonLat, rumbo: number, T: number): [number, number, number] => {
+  const k = `${origen[0]},${origen[1]},${rumbo}`;
+  let tb = tablasNave.get(k);
+  if (!tb) {
+    tb = tablaNave(origen, rumbo);
+    tablasNave.set(k, tb);
+  }
+  const Tn = Math.min(Math.max(T, 0), T_AMERIZAJE);
+  let lo = 0;
+  let hi = tb.T.length - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (tb.T[m] > Tn) hi = m;
+    else lo = m;
+  }
+  const f = clamp01((Tn - tb.T[lo]) / (tb.T[lo + 1] - tb.T[lo]));
+  const L = (a: number[]) => a[lo] + (a[lo + 1] - a[lo]) * f;
+  return [L(tb.lon), L(tb.lat), L(tb.alt)];
+};
+/** Altitud (km) de la nave (o de la pila) en el instante real T (s). */
+export const altitudNave = (T: number) => Math.max(0, T <= T_SECO ? ASC_ALT(T) : ALT_POST(T));
+/**
+ * Velocidad de la nave sobre el suelo (km/h) en el instante real T: de la distancia sobre la Tierra real y la altitud
+ * (diferencia centrada de ±0,25 s), la de la placa de telemetría del mapa y la de la subida al espacio. 0 en la mesa.
+ */
+export const velocidadNave = (T: number) => {
+  if (T <= 0 || T >= T_AMERIZAJE) return 0;
+  const a = Math.max(0, T - 0.25);
+  const b = T + 0.25;
+  const ds = b <= T_SECO ? ASC_DR(b) - ASC_DR(a) : a >= T_SECO ? ((VEL_POST(a) + VEL_POST(b)) / 2) * (b - a) : ASC_DR(T_SECO) - ASC_DR(a) + VEL_POST(T_SECO) * (b - T_SECO);
+  const dz = altitudNave(b) - altitudNave(a);
+  return (Math.hypot(ds, dz) / (b - a)) * 3600;
+};
+/** Hitos reales del perfil (s desde el despegue), para pruebas y para la subida al espacio. */
+export const HITOS_MISION = {T_MAXQ, T_MECO, T_SEP, T_CAPTURA, T_SECO, T_REINGRESO, T_GIRO, T_AMERIZAJE} as const;
 
 /**
  * Dónde están la nave y el propulsor en el segundo de vídeo `s` (desde el encendido): [lon, lat, altitud km] y el
@@ -1109,15 +1194,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       ty[i] = p.y;
       talt[i] = tabla.alt[i] * 1000;
     }
-    for (let i = 0; i < nT; i++) {
-      const a = Math.max(0, i - 1);
-      const b = Math.min(nT - 1, i + 1);
-      const dt = tabT[b] - tabT[a];
-      // Velocidad: de la distancia sobre la Tierra real (km), no de las unidades del mapa.
-      const ds = tabT[i] <= T_SECO ? (ASC_DR(tabT[b]) - ASC_DR(tabT[a])) : VEL_POST(tabT[i]) * dt;
-      const dz = (talt[b] - talt[a]) / 1000;
-      tvel[i] = (Math.hypot(ds, dz) / Math.max(dt, 1e-6)) * 3600;
-    }
+    for (let i = 0; i < nT; i++) tvel[i] = velocidadNave(tabT[i]);
   }
   const indice = (T: number) => {
     if (T <= tabT[0]) return [0, 0] as const;
@@ -2160,7 +2237,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     };
     // Las placas del mapa (hitos, propulsor) se van ANTES de que la vista espacial funda el mapa: en el fundido
     // «SUPER HEAVY · CAPTURADO» y «CAPTURA EN LA TORRE» se transparentaban sobre la Tierra vista desde la órbita (12-11).
-    const antesDelEspacio = o.naveHasta != null ? 1 - suave(o.naveHasta - 0.8, o.naveHasta, s) : 1;
+    // 13-11: se van al empezar la subida del mapa (SUBIDA_MAPA s antes del relevo), no sobre la Tierra que se aleja.
+    const antesDelEspacio = o.naveHasta != null ? 1 - suave(o.naveHasta - SUBIDA_MAPA, o.naveHasta - SUBIDA_MAPA + 0.6, s) : 1;
     if (tel && s > 0 && nave.visible) {
       const nombre = o.nombreVehiculo ? o.nombreVehiculo[idioma].toUpperCase() : 'STARSHIP';
       const vN = Math.round(naveVel(T) / 10) * 10;
@@ -2448,6 +2526,30 @@ export const objetivoSeguido = (e: {origen: LonLat; destino: LonLat; desde: numb
   const lat = latDe(y0 - c.y / M);
   return {centro: [lonDe(x0 + c.x / M), lat], elevacion: Math.max(0, c.z) * Math.cos((lat * Math.PI) / 180) / cos0};
 };
+
+/**
+ * Subida del mapa antes de la vista espacial (13-11, «corte seco Tierra → órbita»): en los SUBIDA_MAPA s antes de que la
+ * vista espacial releve al mapa, la cámara que esté en cuadro (la captura en la torre, en el reel) se aleja del suelo
+ * hasta ZOOM_RELEVO con la inclinación de relevo, con aceleración y frenada suaves (C²): llega quieta al relevo, donde la
+ * vista espacial arranca con la MISMA cámara (src/vista-espacial.ts, camaraRelevo). Mismo centro y rumbo: sin giros.
+ */
+export const tramoSubidaMapa = (elementos: readonly Elemento[], t: number) => {
+  for (const e of elementos) {
+    if (e.tipo !== 'ataque' || e.modo !== 'lanzamiento' || e.oculto || !(e as {orbita?: unknown}).orbita) continue;
+    const relevo = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita) - PRELUDIO_ESPACIO;
+    const a = relevo - SUBIDA_MAPA;
+    if (t >= a && t <= relevo + DISOLVER_ESPACIO + 0.05) return {e, relevo, k: Math.min(1, (t - a) / SUBIDA_MAPA)};
+  }
+  return null;
+};
+const suave5 = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
+registrarAjusteVista((v, elementos, t) => {
+  const tr = tramoSubidaMapa(elementos, t);
+  if (!tr) return v;
+  const f = suave5(tr.k);
+  return {...v, zoom: v.zoom + (ZOOM_RELEVO - v.zoom) * f, inclinacion: v.inclinacion + (INCLINACION_RELEVO - v.inclinacion) * f,
+    elevacion: (v.elevacion ?? 0) * (1 - f)};
+});
 
 registrarSeguimiento((objetivo, id, elementos: readonly Elemento[], t) => {
   const e = elementos.find((x) => x.tipo === 'ataque' && x.modo === 'lanzamiento' && (!id || x.id === id));
