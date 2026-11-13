@@ -88,6 +88,15 @@ await caso('piezas en disco: cada página escribe con su sufijo, solo la primera
     rmSync(base, {recursive: true, force: true});
   }
 });
+await caso('tarjeta: SwiftShader/llvmpipe = software, Radeon 780M/Intel = integrada, RTX 4050 = dedicada', async () => {
+  const {clasificarTarjeta} = await import('../servidor/render.mjs');
+  assert.equal(clasificarTarjeta('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)'), 'software');
+  assert.equal(clasificarTarjeta('llvmpipe (LLVM 15.0.7, 256 bits)'), 'software');
+  assert.equal(clasificarTarjeta('ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)'), 'software');
+  assert.equal(clasificarTarjeta('ANGLE (AMD, AMD Radeon(TM) 780M Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'integrada');
+  assert.equal(clasificarTarjeta('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'integrada');
+  assert.equal(clasificarTarjeta('ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'dedicada');
+});
 await caso('banco: una página más se queda solo si sube el ritmo al menos un 10 %', () => {
   assert.equal(decidirEscalado(0.34, 0.64), 'seguir'); // medida real del PC del usuario (1 → varias páginas)
   assert.equal(decidirEscalado(0.64, 0.66), 'retirar'); // GPU saturada: estorba
@@ -154,7 +163,7 @@ const seguir = async (pedir, id, maxMs = 60000, alMuestrear = null) => {
       continue;
     }
     fases.add(t.fase);
-    muestras.push({hecho: t.hecho, total: t.total, restante: t.restante, fps: t.fps, fase: t.fase, ms: Date.now()});
+    muestras.push({hecho: t.hecho, total: t.total, restante: t.restante, fps: t.fps, fase: t.fase, ms: Date.now(), detalle: t.detalle, detalleEn: t.detalleEn});
     if (alMuestrear && (await alMuestrear(t)) === 'parar') return {muestras, fases, fin: t};
     if (['listo', 'error', 'cancelado'].includes(t.fase)) { fin = t; break; }
     await esperar(40);
@@ -214,6 +223,9 @@ try {
     assert.equal(fin.hecho, 120);
     comprobarBarra(muestras);
     assert.match(registro.join('').slice(n0), /duplico la pieza 1/);
+    // La línea de estado de la interfaz, en los dos idiomas sin mezclarlos (la inglesa sin español).
+    assert.ok(muestras.some((m) => /fotogramas\/s/.test(m.detalle ?? '')), 'sin velocidad medida en el detalle');
+    for (const m of muestras) assert.ok(!/[áéíóúñ]|fotogramas|midiendo|Abriendo|Uniendo/.test(m.detalleEn ?? ''), `detalle en inglés con español: ${m.detalleEn}`);
     // Sin duplicar, los 10 fotogramas lentos (1 s cada uno) llevaban el total a > 12 s.
     assert.ok(Date.now() - t0 < 10000, `tardó ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   });

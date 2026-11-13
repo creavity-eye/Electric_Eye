@@ -9,6 +9,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash, randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
+import {spawnSync} from 'node:child_process';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {combinarCalidad, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
 import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, RitmoRender, textoEstado, trabajosPendientes} from './render-fiable.mjs';
@@ -332,10 +333,12 @@ const opcionesNavegador = () => {
   const poner = (o, extra = []) => lista.push({...o, timeout: 60000, headless: !conVentana, args: [...comunes, ...extra]});
   if (process.env.EE_NAVEGADOR) poner({executablePath: process.env.EE_NAVEGADOR});
   if (process.platform === 'win32') {
-    // DirectX 11 primero; si el navegador cae a software, se prueba con su configuración de fábrica y luego Chrome.
-    poner({channel: 'msedge'}, ['--use-angle=d3d11']);
+    // DirectX 11 por ANGLE primero (la ruta de la tarjeta en Windows); si el navegador cae a software o a la integrada
+    // teniendo NVIDIA, se prueba con su configuración de fábrica y luego Chrome (abrirNavegador elige la mejor).
+    const d3d = ['--use-gl=angle', '--use-angle=d3d11'];
+    poner({channel: 'msedge'}, d3d);
     poner({channel: 'msedge'});
-    poner({channel: 'chrome'}, ['--use-angle=d3d11']);
+    poner({channel: 'chrome'}, d3d);
     poner({channel: 'chrome'});
   } else if (process.platform === 'darwin') {
     poner({channel: 'chrome'}, ['--use-angle=metal']);
@@ -351,6 +354,24 @@ const opcionesNavegador = () => {
 };
 
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i;
+/** Tarjeta integrada en la CPU (Radeon 780M del Ryzen 7840HS, Intel UHD/Iris): dibuja, pero mucho más lenta que la NVIDIA. */
+const INTEGRADA = /intel|radeon\(tm\) \d{3}m|radeon \d{3}m|radeon graphics|vega \d+ graphics/i;
+/** 'software' | 'integrada' | 'dedicada' (lo que se lee en WEBGL_debug_renderer_info). */
+export const clasificarTarjeta = (tarjeta) => (SOFTWARE.test(tarjeta) ? 'software' : INTEGRADA.test(tarjeta) ? 'integrada' : 'dedicada');
+/** ¿Tiene el PC una NVIDIA? (Windows: lista de tarjetas del sistema, leída una vez). */
+let hayNvidia = null;
+const pcConNvidia = () => {
+  if (hayNvidia != null) return hayNvidia;
+  hayNvidia = false;
+  if (process.platform !== 'win32') return hayNvidia;
+  try {
+    const r = spawnSync('powershell', ['-NoProfile', '-Command', '(Get-CimInstance Win32_VideoController).Name'], {encoding: 'utf8', timeout: 15000});
+    hayNvidia = /nvidia/i.test(r.stdout ?? '');
+  } catch {
+    /* sin PowerShell: se queda en false */
+  }
+  return hayNvidia;
+};
 
 /** Tarjeta gráfica que ve una página (nombre del renderizador WebGL). */
 const leerTarjeta = (pag) => pag.evaluate(() => {
@@ -393,6 +414,10 @@ const lanzar = async (o) => {
 const abrirNavegador = async (abortado = () => false, abierto = () => undefined) => {
   let ultimo;
   let reserva = null;
+  // Con NVIDIA en el PC, la integrada no basta (la 780M va varias veces más lenta): se sigue probando y, si ninguna
+  // configuración da la NVIDIA, se usa la mejor que hubo (integrada antes que software) y se avisa.
+  const quiereDedicada = pcConNvidia();
+  const rango = {software: 0, integrada: 1, dedicada: 2};
   for (const o of opcionesNavegador()) {
     if (abortado()) break;
     let lanzado;
@@ -401,13 +426,16 @@ const abrirNavegador = async (abortado = () => false, abierto = () => undefined)
       abierto(lanzado);
       const pag = await lanzado.nav.newPage({viewport: {width: 1280, height: 800}});
       const tarjeta = await leerTarjeta(pag);
-      if (!SOFTWARE.test(tarjeta) || process.platform === 'linux') {
+      const clase = clasificarTarjeta(tarjeta);
+      if (clase === 'dedicada' || (clase === 'integrada' && !quiereDedicada) || process.platform === 'linux') {
         if (reserva) await cerrarNavegador(reserva);
-        return {...lanzado, pag, tarjeta, gpu: !SOFTWARE.test(tarjeta)};
+        return {...lanzado, pag, tarjeta, gpu: clase !== 'software', clase};
       }
-      console.log(`  [render] ${o.channel ?? 'navegador'} dibuja por software (${tarjeta}); pruebo otra configuración.`);
-      if (!reserva) reserva = {...lanzado, pag, tarjeta, gpu: false};
-      else await cerrarNavegador(lanzado);
+      console.log(`  [render] ${o.channel ?? 'navegador'} ${o.args.includes('--use-angle=d3d11') ? '(ANGLE D3D11) ' : ''}dibuja con ${clase === 'software' ? 'SOFTWARE' : 'la integrada'} (${tarjeta}); pruebo otra configuración.`);
+      if (!reserva || rango[clase] > rango[reserva.clase]) {
+        if (reserva) await cerrarNavegador(reserva);
+        reserva = {...lanzado, pag, tarjeta, gpu: clase !== 'software', clase};
+      } else await cerrarNavegador(lanzado);
     } catch (e) {
       ultimo = e;
       if (lanzado) await cerrarNavegador(lanzado);
@@ -434,7 +462,8 @@ const publico = (t) => {
     const restante = quieto ? null : falta ? v.ritmo.eta(falta, 5 + v.piezas().total * 0.5) : t.fase === 'cerrando' ? null : 0;
     return {...resto, segundos, restante, fps: fpsMedido == null ? null : +fpsMedido.toFixed(3), piezas: v.piezas(), paginas: v.paginas(),
       sinAvanceS: Math.round(v.sinAvanceS()), libreGB: +v.libreGB().toFixed(1), prevision: t.prevision ?? null, escalado: t.escalado ?? null,
-      detalle: detalleDe(t, {fps: fpsMedido, restante, quieto, sinAvanceS: v.sinAvanceS()})};
+      detalle: detalleDe(t, {fps: fpsMedido, restante, quieto, sinAvanceS: v.sinAvanceS()}),
+      detalleEn: detalleDe(t, {fps: fpsMedido, restante, quieto, sinAvanceS: v.sinAvanceS(), en: true})};
   }
   // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
   // (inicioFotogramas se marca al terminar el primer fotograma: desde ahí van hecho − 1.)
@@ -445,12 +474,11 @@ const publico = (t) => {
   const restante = t.fin ? null : enCola ? t.estimado?.segundos ?? null
     : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
       : previo != null && previo > 0 ? previo : null;
-  return {...resto, segundos, restante, detalle: detalleDe(t, {restante})};
+  return {...resto, segundos, restante, detalle: detalleDe(t, {restante}), detalleEn: detalleDe(t, {restante, en: true})};
 };
 
 /** Una línea clara de lo que pasa (interfaz y consola), en el idioma del proyecto. */
-const detalleDe = (t, {fps = null, restante = null, quieto = false, sinAvanceS = 0} = {}) => {
-  const en = t.idioma === 'en';
+const detalleDe = (t, {fps = null, restante = null, quieto = false, sinAvanceS = 0, en = false} = {}) => {
   const T = (es, ing) => (en ? ing : es);
   const F = (x) => (en ? String(+x.toFixed(2)) : String(+x.toFixed(2)).replace('.', ','));
   if (t.fase === 'en cola') return T('En cola: empieza cuando acabe el anterior', 'Queued: starts when the previous one ends');
@@ -465,7 +493,7 @@ const detalleDe = (t, {fps = null, restante = null, quieto = false, sinAvanceS =
   if (quieto) partes.push(T(`sin fotogramas nuevos desde hace ${duracionTexto(sinAvanceS)}`, `no new frames for ${duracionTexto(sinAvanceS)}`));
   else if (restante == null) partes.push(T('midiendo la velocidad', 'measuring the speed'));
   if (t.gpu === false) partes.push(T('SIN tarjeta gráfica (muy lento)', 'NO graphics card (very slow)'));
-  if (t.aviso) partes.push(t.aviso);
+  if (t.aviso && !en) partes.push(t.aviso); // los avisos del servidor van en español: en inglés no se mezclan
   return partes.join(' · ');
 };
 
@@ -694,7 +722,7 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   const cod = process.env.EE_RENDER_CODIFICADOR ?? ((t.tramos?.n ?? 1) > 1 ? 'software' : 'auto');
   const info = await pag.evaluate(([p, ancho, vista, c]) => window.eeAbrirPiezas(p, ancho, vista, c), [t.proyecto, t.anchoCss, t.vista, cod]);
   alLatido();
-  return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, codificador: info.codificador, pid,
+  return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, clase: abierto.clase, codificador: info.codificador, pid,
     // eeCancelar se limpia en cada pieza: cancelar el duplicado perdedor no debe cancelar las piezas siguientes.
     pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => { window.eeCancelar = false; return window.eePieza(k1, d, h); }, [k, desde, hasta]),
     cancelar: () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined),
@@ -983,6 +1011,12 @@ const motorTramos = async (t, ctl, nPedido) => {
             if (!t.tarjeta || sesion.gpu) {
               t.tarjeta = sesion.tarjeta;
               t.gpu = sesion.gpu;
+            }
+            if (sesion.gpu === false || (sesion.clase === 'integrada' && pcConNvidia())) {
+              t.aviso = sesion.gpu === false
+                ? `SIN TARJETA GRÁFICA: el navegador dibuja por software (${sesion.tarjeta}); irá decenas de veces más lento. Revisa los controladores de NVIDIA.`
+                : `Dibuja con la tarjeta integrada (${sesion.tarjeta}) aunque el PC tiene NVIDIA: en Configuración > Pantalla > Gráficos pon Edge en «Alto rendimiento».`;
+              console.log(`  ⚠ ${t.aviso}`);
             }
             ctl.comprobar();
           }
