@@ -31,6 +31,11 @@ import {sitioPlaca} from './placa-mision';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
+import {CLARO, dirSol, enClaro} from './claro-plataforma';
+import {fuerzaSombra, sombraCilindro, type TerrenoPlataforma, terrenoPlataforma} from './plataforma-terreno';
+import {despejar, quitarDespeje} from './zonas-despejadas';
+import {solEnLugar} from './luz-piezas3d';
+import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
 
 // ── Fases y reloj ───────────────────────────────────────────────────────────────
 
@@ -1070,6 +1075,8 @@ const dec1 = (x: number) => (idioma === 'en' ? x.toFixed(1) : x.toFixed(1).repla
  * sigue entera y se pierde; sin 'regreso' el propulsor se va tras el encendido de vuelta; sin 'orbita', 'reingreso' o
  * 'amerizaje', la nave se pierde en altura tras la última fase activa).
  */
+/** Para identificar el claro de cada plataforma en src/zonas-despejadas.ts. */
+let numPlataforma = 0;
 export const misionStarship = (o: OpcionesMision): Efecto => {
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
@@ -1148,17 +1155,28 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
   // ── Torre ──
   let torre: THREE.Object3D | null = null;
+  let terreno: TerrenoPlataforma | null = null;
+  const idDespeje = `plataforma-${++numPlataforma}`;
   let brazos: THREE.Object3D[] = [];
   if (torreSi) {
     torre = torreLanzamiento();
+    // Asentada en el terreno (auditor 13-11): claro desbrozado, sombras con el sol real y árboles apartados. Lee la
+    // geometría por cuerpos, así que va ANTES de fusionar mallas.
+    terreno = terrenoPlataforma(torre);
     // Una llamada de dibujo por material (src/optimizar3d.ts); los palillos (userData.lado) siguen siendo pivotes.
     if (OPTIMIZAR_3D) optimizarPieza(torre, {lod: false});
+    torre.add(terreno.grupo);
     // La torre, del lado opuesto al rumbo de ascenso (en Starbase, rumbo 97°: al oeste de la pila): el cohete se aleja
     // de ella al inclinarse, desde cualquier sitio. El modelo la tiene en +x.
     torre.rotation.z = Math.atan2(-Math.cos((rumbo * Math.PI) / 180), -Math.sin((rumbo * Math.PI) / 180));
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
+    despejar(idDespeje, origen[0], origen[1], torre.rotation.z, Math.hypot(CLARO.a, CLARO.b) + 40, (x, y) => enClaro(x, y, 6));
   }
+  // Sombras de la pila en la mesa y del propulsor al volver (se mueven con ellos).
+  const sombraPila = sombraCilindro();
+  const sombraProp = sombraCilindro();
+  grupo.add(sombraPila.malla, sombraProp.malla);
 
   // ── Vehículos ──
   const pila = pilaStarship();
@@ -1653,6 +1671,24 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // Alto en píxeles del propulsor (escala × 72 m / m por px donde está) y el seguimiento activo: lo mide la sonda de
       // escala (12-11: en el vídeo el propulsor salía diminuto en 24–25 s y la prueba node decía 18 %).
       propulsorPx: pxEn(booster.position) > 0 ? (ALTO_SUPER_HEAVY * booster.scale.x) / pxEn(booster.position) : 0, seguir: PANTALLA.seguir});
+
+    // ── Sombras en el suelo con el sol real del sitio (src/plataforma-terreno.ts) ──
+    {
+      // En un estilo de foto, el sol de la hora y fecha del proyecto en el SITIO; si no, el fijo de las fichas.
+      const solL = solEnLugar(origen[1]) ?? {azimut: SOL_AZIMUT, elevacion: (Math.atan2(1, SOMBRA_POR_ALTURA) * 180) / Math.PI};
+      if (terreno && torre) terreno.fijarSol(solL.azimut, solL.elevacion, torre.rotation.z);
+      const sv = dirSol(solL.azimut, solL.elevacion);
+      const f = fuerzaSombra(solL.elevacion);
+      // Pila sobre la mesa y subiendo: su sombra se aleja y se estira; arriba de ~600 m cae a kilómetros y se apaga.
+      const ejeN = v3.set(0, 0, 1).applyQuaternion(nave.quaternion);
+      const cimaN = new THREE.Vector3().copy(nave.position).addScaledVector(ejeN, ALTO_STARSHIP * nave.scale.z);
+      const basePila = separado ? nave.position : booster.position;
+      sombraPila.poner(basePila, cimaN, 9 * nave.scale.x, nave.visible ? sv : null, f * (1 - suave(250, 700, basePila.z)));
+      // Propulsor al volver (o aún en la pila no se pinta aparte).
+      const ejeB = new THREE.Vector3(0, 0, 1).applyQuaternion(booster.quaternion);
+      const cimaB = new THREE.Vector3().copy(booster.position).addScaledVector(ejeB, ALTO_SUPER_HEAVY * booster.scale.z);
+      sombraProp.poner(booster.position, cimaB, 9 * booster.scale.x, separado && booster.visible ? sv : null, f * (1 - suave(250, 700, booster.position.z)));
+    }
 
     // ── Penachos ──
     const altB = Math.max(0, boosterAltR(Math.min(T, T_CAPTURA)));
@@ -2319,6 +2355,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   }
 
   return {grupo, actualizar, liberar: () => {
+    quitarDespeje(idDespeje);
     liberar(grupo);
     for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();
   }};

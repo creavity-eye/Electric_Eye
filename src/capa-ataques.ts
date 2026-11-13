@@ -21,7 +21,8 @@ import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
-import {calidezPiezas, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
+import {calidezPiezas, luzPiezas, marcarPiezas3d, solEnLugar} from './luz-piezas3d';
+import {dirSol} from './claro-plataforma';
 import {entornoCielo} from './entorno-cielo';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
@@ -560,13 +561,19 @@ class CapaAtaques implements CustomLayerInterface {
     RESOLUCION.value.set(this.gl!.drawingBufferWidth, this.gl!.drawingBufferHeight);
     PANTALLA.matriz.copy(this.camara.projectionMatrix);
     PANTALLA.activa = true;
+    // Sol real del sitio en los estilos de foto (src/luz-piezas3d.ts, solEnLugar): el mismo que sombrea el relieve de la foto
+    // y proyecta las sombras de la plataforma (src/plataforma-terreno.ts); la cara iluminada de la torre y su sombra en el
+    // suelo cuadran (auditor 13-11). En los demás estilos, el sol fijo de las fichas.
+    const sr = solEnLugar(ref(visibles[0].e)[1]);
+    const solReal = sr ? new THREE.Vector3(...dirSol(sr.azimut, sr.elevacion)) : null;
+    this.sol.position.copy(solReal ?? POS_SOL);
     // Sol del sombreado de las bocanadas: el de la ciudad 3D (según la hora) a escala de calle; si no, el fijo de las fichas.
     // De noche apenas hay sombreado de sol (el humo lo tiñe el fuego).
     if (hayCiudad3d(this.map) && this.map.getZoom() >= 13) {
       const az = (solCiudad.azimut * Math.PI) / 180, el = (Math.max(4, solCiudad.elevacion) * Math.PI) / 180;
       SOL_PARTICULAS.value.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el), COMBATE.noche ? 0.3 : 1);
     } else {
-      const s = POS_SOL.clone().normalize();
+      const s = solReal ?? POS_SOL.clone().normalize();
       SOL_PARTICULAS.value.set(s.x, s.y, s.z, 1);
     }
     // Cámara de seguimiento (src/camara.ts): mira a un punto en el aire, no al suelo.
