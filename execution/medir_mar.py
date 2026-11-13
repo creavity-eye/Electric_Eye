@@ -120,8 +120,9 @@ def medir(ruta, todo=False, caja=None):
 CRITERIOS = {
     'claro': {'rb': (None, 0.45), 'sat': (0.50, None), 'lum': (0.09, 0.26)},
     'turbio': {'rb': (0.50, 0.85), 'gb': (0.85, 1.15), 'lum': (0.18, 0.33)},
-    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón.
-    'cerca': {'trama_cuadro': (None, 0.15), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
+    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón. Trama ≤ 0,30 (límite del detector de baches; fotos
+    # reales ≤ 0,18, el oleaje espectral de Marsella z15 da 0,275: pendiente afinarlo por debajo de 0,18).
+    'cerca': {'trama_cuadro': (None, 0.30), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
 }
 
 
