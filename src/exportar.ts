@@ -362,6 +362,10 @@ class Renderizador {
     // los 'render' por fotograma con ?perfil=1). La imagen no cambia: se esperaba a 'idle', que ya era el valor final.
     estilo.transition = {duration: 0, delay: 0};
     if (this.mapaTapado) vaciarMapaBase(estilo);
+    // ?trabajadores=N: hilos de MapLibre para teselas (por defecto 1 fuera de Safari). Solo para medir en el PC con
+    // scripts/comparar-render-mapa.mjs --despues=trabajadores=N; vale antes del primer mapa. Sin el parámetro, como siempre.
+    const trabajadores = Number(q.get('trabajadores'));
+    if (Number.isInteger(trabajadores) && trabajadores >= 1 && trabajadores <= 8) maplibregl.setWorkerCount(trabajadores);
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -422,7 +426,7 @@ class Renderizador {
       this.map.once('load', () => {
         clearTimeout(t);
         this.comprobarBufer();
-        fijarDetalleRelieve(this.map);
+            fijarDetalleRelieve(this.map);
         // Un solo nivel de teselas de relieve en todo el cuadro (sin LOD por distancia), solo en el render: con el tope
         // de maxzoom de fijarNivelDeDetalle no dispara el número de teselas. En el editor no hay tope y no se aplica.
         for (const id of Object.keys(this.relieve?.capasDe ?? {})) {
