@@ -29,6 +29,7 @@ import {OPTIMIZAR_3D} from './optimizar3d';
 import {reloj, toca} from './trozos';
 import {enRendimiento} from './fluidez';
 import {situarCamara} from './camara-capa3d';
+import {despejado, versionDespejes} from './zonas-despejadas';
 
 /** Cuánto arbolado lleva cada aspecto de ciudad (src/ciudad3d.ts): densidad en parques y en avenidas, y su verde. */
 export type ConfigArboles = {activo: boolean; noche: boolean; calles: number; parques: number; verdes: string[]; aspecto?: string};
@@ -303,6 +304,7 @@ class CapaArboles implements CustomLayerInterface {
   private origen: {lng: number; lat: number; kx: number; ky: number} | null = null;
   private zona: [number, number, number, number] | null = null;
   private sucio = true;
+  private versionDespejes = -1;
   private ultimo = 0;
   private espera: ReturnType<typeof setTimeout> | null = null;
   private quitarEventos: (() => void) | null = null;
@@ -495,6 +497,8 @@ class CapaArboles implements CustomLayerInterface {
     const ocupado = new Set<number>();
     const celda = (x: number, y: number) => Math.round(x / 5) * 100003 + Math.round(y / 5);
     const libre = (x: number, y: number) => {
+      // Claros desbrozados (plataformas de lanzamiento, src/zonas-despejadas.ts): ahí no se planta.
+      if (despejado(this.origen!.lng + x / this.origen!.kx, this.origen!.lat + y / this.origen!.ky)) return false;
       const [i, j] = [Math.round(x / 5), Math.round(y / 5)];
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (ocupado.has((i + di) * 100003 + j + dj)) return false;
       return true;
@@ -680,6 +684,7 @@ class CapaArboles implements CustomLayerInterface {
     }
     // Llegan teselas del relieve: los árboles vuelven a su suelo.
     if (hayTerreno(map) && versionTerreno(map) !== this.versionTerreno) this.sucio = true;
+    if (versionDespejes() !== this.versionDespejes) { this.versionDespejes = versionDespejes(); this.sucio = true; }
     if (!this.sucio) return;
     // Con todas las teselas ya cargadas se planta en este mismo fotograma (el vídeo espera a 'idle': así el fotograma
     // que se graba ya lleva sus árboles). Mientras cargan, como mucho cada 0,4 s, con un repintado de recogida.

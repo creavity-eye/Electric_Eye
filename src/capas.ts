@@ -15,7 +15,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
-import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx, ZOOM_URBANO} from './estilos';
+import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, ESTILOS_FOTO, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx, ZOOM_URBANO} from './estilos';
 import {fijarDecorado} from './decorado';
 import {fijarMultitud} from './multitud';
 import {fijarModelos, largoUnidadM, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
@@ -2822,7 +2822,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   {
     // Hora dorada de las piezas 3D (src/luz-piezas3d.ts): sol cálido, cielo frío y máscara para la película del mapa.
     const sol = solMapa(p.opciones, map.getCenter().lat);
-    fijarSolPiezas(sol, p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez) && kDorada(sol.calidez) > 0);
+    fijarSolPiezas(sol, p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez) && kDorada(sol.calidez) > 0, p.opciones,
+      ESTILOS_FOTO.includes(p.estilo));
   }
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));

@@ -44,6 +44,10 @@ const pasos = [
   // Starship desde cualquier sitio: rumbo real (Starbase, Cabo Cañaveral, Tokio, Necoclí, Madrid interior), «sitio
   // hipotético» en la fuente, textos EN y placa de telemetría que no tapa la pieza ni la línea de fuentes.
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
+  // Placas de telemetría (WebGL) frente a títulos, cifras y paneles (13-11, 9:16 t 14–17 s: «PASO 2» encima de
+  // «STARSHIP · ASCENSO»): nunca se pisan, salen en las cajas del fotograma y el crítico ve el choque.
+  ['Placas de telemetría: nunca pisan títulos ni cifras y salen en las cajas del fotograma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-placas-texto.mjs']],
+  ['Crítico de vídeo: TEXTO ve una placa de telemetría pisada por el título (9:16 t14–17) y no marca la versión arreglada', 'python3', ['scripts/critico/prueba-critico-rotulos.py']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // Encuadre de la vista espacial (revisión del reel Necoclí → ISS, 12-11): nave y objetivo siempre en cuadro, sin saltos de
@@ -70,6 +74,7 @@ const pasos = [
   ['Tejados por región: teja, zinc, fibrocemento, azotea, adobe y pizarra, poco saturados', 'node', ['scripts/prueba-tejados-region.mjs']],
   ['Pueblo real: el casco (Necoclí, Turbo, Villa de Leyva, Tombuctú) medido frente a su ortofoto, sin meseta crema', 'node', ['scripts/prueba-pueblo-real.mjs']],
   ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
+  ['Plataforma en el terreno: claro desbrozado de área real y borde irregular, sombras con el sol real, acceso a la vía real de OSM, árboles apartados', 'node', ['scripts/prueba-plataforma-terreno.mjs']],
   ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
   ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],
