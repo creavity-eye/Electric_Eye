@@ -19,6 +19,7 @@ import {fileURLToPath} from 'node:url';
 import {cabezaPaso, colocarGuia, segmentoCruza, dobleUnidad, numeroPaso, PALABRA_ETAPA, UNIDADES} from '../src/cine-graficos.ts';
 import {eventosDe, medirRitmo} from '../servidor/ritmo-planos.mjs';
 import {planosDe} from '../servidor/reencuadre.mjs';
+import {regresosDe, SUBIDA_MAPA} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 let fallos = 0, pruebas = 0;
@@ -101,9 +102,11 @@ ok(medirRitmo([{t0: 0, dur: 12}], [], {maxSinEvento: 15, mediana: [3, 15]}).avis
 for (const n of ['ataque.16x9', 'ataque.9x16', 'necocli-iss.16x9', 'necocli-iss.9x16']) {
   const p = JSON.parse(readFileSync(join(RAIZ, 'scripts', 'cine-graficos', 'proyectos', `${n}.json`), 'utf8'));
   const pls = planosDe(p.camara);
-  const planos = pls.map((pl, i) => ({t0: pl[0].t, dur: (i + 1 < pls.length ? pls[i + 1][0].t : p.duracion) - pl[0].t}));
-  // El tramo de la vista espacial (Necoclí, desde ≈ 33 s) es un plano continuo con su propia rotulación de fases.
-  const r = medirRitmo(planos.filter((x) => x.t0 < 33), eventosDe(p));
+  // El tramo espacial (Necoclí) empieza con la subida del mapa (SUBIDA_MAPA s antes del relevo, 13-11) y es un plano
+  // continuo con su propia rotulación de fases: el plano del mapa se mide hasta ahí.
+  const espacio = Math.min(Infinity, ...regresosDe(p).map((r) => r.espacio - SUBIDA_MAPA));
+  const planos = pls.map((pl, i) => ({t0: pl[0].t, dur: Math.min(i + 1 < pls.length ? pls[i + 1][0].t : p.duracion, espacio) - pl[0].t}));
+  const r = medirRitmo(planos.filter((x) => x.t0 < Math.min(33, espacio)), eventosDe(p).filter((t) => t < espacio));
   ok(!r.avisos.some((a) => a.t != null), `${n}: ${r.avisos.map((a) => a.es).join(' ')}`);
   ok(r.mediana >= 2.5 && r.mediana <= 5, `${n}: mediana de plano ${r.mediana} s`);
 }
