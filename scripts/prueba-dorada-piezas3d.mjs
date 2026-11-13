@@ -83,7 +83,9 @@ try {
         // Suelo = tierra: el agua (azul > rojo y < 0,5 de luz, la misma definición que execution/naturalidad_foto.py) conserva
         // su color medido de Sentinel-2 sin el viraje dorado (13-11, src/overlay.ts etalonajeFoto); contarla como «suelo»
         // bajaba el R/B del resto aunque la tierra siguiera dorada.
-        const agua = d[j + 2] > d[j] && 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2] < 127.5;
+        // Y solo por debajo del 45 % del alto, la franja con que la película calibra la tierra (src/lente-mapa.ts) y que mide
+        // prueba-cine-pelicula: arriba están el cielo y el aire lejano (R/B ≈ 1,0 en t=4, 15 % del cuadro), que no son suelo.
+        const agua = (d[j + 2] > d[j] && 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2] < 127.5) || j < w * Math.floor(0.45 * q.alto);
         if (dentro) { rb.push((d[j] + 1) / (d[j + 2] + 1)); n++; } else if (m[j + 3] === 255) { if (agua) na++; else { sr += d[j]; sb += d[j + 2]; s++; } }
       }
       res.push({t: TS[i], n, piezas: rb.sort((a, b) => a - b)[rb.length >> 1] ?? 0, resto: sr / Math.max(1, sb), agua: na / Math.max(1, na + s), url: fotos[i].url});
@@ -95,7 +97,7 @@ try {
     ok(x.n >= 300, `t=${x.t}: máscara de piezas 3D (${x.n} px)`);
     ok(x.n >= 300 && x.piezas <= 1.3 && x.piezas <= x.resto - 0.04,
       `t=${x.t}: acero y hormigón grises con reflejo cálido, no beige (R/B ${x.piezas.toFixed(2)} ≤ 1,30 y bajo el suelo ${x.resto.toFixed(2)})`);
-    ok(x.resto >= 1.25, `t=${x.t}: el suelo sigue en hora dorada (R/B de la tierra ${x.resto.toFixed(2)} ≥ 1,25; agua fuera, ${(x.agua * 100).toFixed(0)} % del suelo)`);
+    ok(x.resto >= 1.25, `t=${x.t}: el suelo sigue en hora dorada (R/B de la tierra ${x.resto.toFixed(2)} ≥ 1,25; agua y cielo fuera, ${(x.agua * 100).toFixed(0)} % del cuadro sin piezas)`);
   }
 } finally {
   await nav.close();
