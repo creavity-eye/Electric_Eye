@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from medir_tierra_orbital import medir  # noqa: E402
@@ -21,8 +22,12 @@ fotos = json.loads((d / 'fotos.json').read_text())['fotos'] if (d / 'fotos.json'
 ms = []
 for f in fotos:
     m = medir(str(d / f['archivo']))
-    if m.get('limbo'):
-        ms.append((f['t'], m))
+    # Solo fotogramas de órbita (13-11): encima del limbo, el negro del espacio (≥ 8 % del alto y luz media < 0,06). En 9:16 el
+    # plano de la plataforma (t = 1: cielo de tierra oscuro sobre la selva) daba un «limbo» lavanda falso (LIMBO alto).
+    if m.get('limbo') and m.get('y_limbo', 0) >= 0.08:
+        a = np.asarray(Image.open(d / f['archivo']).convert('L'), np.float32) / 255
+        if float(a[:max(1, int(m['y_limbo'] * a.shape[0] * 0.9))].mean()) < 0.06:
+            ms.append((f['t'], m))
 hz = []
 if len(ms) >= 3:
     med = {k: float(np.median([m[k] for _, m in ms])) for k in ('limbo_gr', 'limbo_br', 'disco_rb', 'disco_sat')}

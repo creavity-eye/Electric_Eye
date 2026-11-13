@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {INICIO_FASE} from './orbita-acople';
@@ -77,6 +77,8 @@ const RELEVO_LUZ = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
  * elevación no baja de 35°.
  */
 const ELEVACION_MIN_RELEVO = 35;
+/** Peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave; tierra-real.ts aireRelevo). */
+const AIRE_RELEVO = 0.4;
 /** Segundos en que entran las nubes del día tras el relevo del mapa (que no las tiene). */
 const NUBES_RELEVO = 2.2;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
@@ -738,7 +740,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   tierraReal?.actualizar(solVista);
   // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
   // En la subida, sin la nube global ampliada más de ~6× (velo gris liso en t39 sin la tesela fina); en la órbita, como siempre.
-  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO), 1 - suave01((t - tr.s0) / ENLACE_INSERCION));
+  // La bruma sobre el suelo entra con la del mapa (AIRE_RELEVO) y llega a la física al acabar el vuelo hacia la nave.
+  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO), 1 - suave01((t - tr.s0) / ENLACE_INSERCION),
+    AIRE_RELEVO + (1 - AIRE_RELEVO) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)));
   (globalThis as {eeDetalleTierra?: object}).eeDetalleTierra = {grueso: Boolean(det?.grueso), fino: Boolean(det?.fino), origen: Boolean(det?.origen)};
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
   // Relevo del mapa (13-11): la cámara entra con la exposición y el balance del mapa (medido en el relevo de Necoclí:

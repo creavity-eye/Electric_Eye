@@ -33,15 +33,20 @@ def medir(ruta):
     # Fuera los márgenes de rótulos (franja de arriba con el título de paso y la de abajo con la fuente).
     a = a[int(h * 0.18):int(h * 0.92), int(w * 0.04):int(w * 0.96)]
     L = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+    # Luz y tono de la TIERRA (sin el negro del espacio, L < 0,04): que entre el cielo negro al subir la mirada al
+    # horizonte es encuadre, no un salto de exposición.
+    suelo = L > 0.04
+    if suelo.mean() < 0.05:
+        suelo = np.ones_like(L, bool)
     mx, mn = a.max(-1), a.min(-1)
-    sat = float(np.mean((mx - mn) / np.maximum(mx, 1e-3)))
+    sat = float(np.mean(((mx - mn) / np.maximum(mx, 1e-3))[suelo]))
     # Detalle: desviación local (bloques de 8 px) de la luminancia; un velo liso no tiene.
     b = 8
     hh, ww = (L.shape[0] // b) * b, (L.shape[1] // b) * b
     bl = L[:hh, :ww].reshape(hh // b, b, ww // b, b)
     detalle = float(np.median(bl.std(axis=(1, 3))) + 0.5 * np.std(bl.mean(axis=(1, 3))))
-    rb = float(np.mean(a[..., 0]) / max(1e-3, np.mean(a[..., 2])))
-    return {'lum': float(L.mean()), 'rb': rb, 'sat': sat, 'detalle': detalle}
+    rb = float(np.mean(a[..., 0][suelo]) / max(1e-3, np.mean(a[..., 2][suelo])))
+    return {'lum': float(L[suelo].mean()), 'rb': rb, 'sat': sat, 'detalle': detalle}
 
 
 def main():
