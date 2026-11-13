@@ -341,7 +341,12 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
   // Asfalto gastado y algo translúcido (ronda 2: en Tamanrasset las calles salían NEGRAS y pesadas sobre la arena; el
   // asfalto real visto desde el aire es gris medio y toma polvo del suelo).
   const asfalto = e(['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#6A6762', ['secondary', 'tertiary'], '#77736D', '#837E77']);
-  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
+  // Pueblo real (13-11, «Necoclí, meseta crema»): las calles y los edificios BAJOS los pinta el tejido urbano de la
+  // cobertura (servidor/pueblo-teselas.mjs: ancho real, tierra o asfalto según la región, tejado medido por edificio, faldones
+  // y sombra con el sol). Aquí solo quedan las vías asfaltadas grandes y los edificios de más de 12 m (los que de verdad se
+  // levantan): el mosaico ee-tejados claro sobre cada casa de 4 m volvía el casco una meseta crema en los planos oblicuos.
+  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['tunnel']]]], ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]],
+    ['in', ['get', 'class'], ['literal', J.flatMap((c) => c.clases)]]]);
   const h = e(['coalesce', ['get', 'render_height'], 6]);
   const extruido = {'fill-extrusion-opacity': fundido(0.92),
     'fill-extrusion-height': e(['interpolate', ['linear'], ['zoom'], z0, 0, z1, h]),
@@ -357,6 +362,7 @@ export const capasRelevoFoto = (p: ParamsCiudad): Capa[] => {
     // funden los edificios de una manzana o un barrio en un solo polígono (Sevilla z15: 13 rasgos en medio cuadro) y con
     // un tono por rasgo el barrio entero salía de un solo color. Con el mosaico cada parcela cae en otro tono.
     {id: 'plano-foto-edificios', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: z0,
+      filter: e(['>', ['coalesce', ['get', 'render_height'], 0], 12]),
       paint: {'fill-extrusion-pattern': 'ee-tejados', ...extruido}},
   ];
 };
