@@ -97,3 +97,8 @@ Antes de lanzar o reanudar agentes: `list_events` de esta sesión con `kinds: ["
 4. **No verificado aquí.** Lo que el usuario debe mirar en su PC; solo si existe.
 5. **Decisiones tomadas sin preguntar.** Una línea cada una, con cómo revertirla.
 6. **Incidencias.** Límite de créditos, reinicios, reintentos, con hora.
+
+## Recursos compartidos entre agentes (aprendido la noche del 13-11)
+- Chromium por turnos SIEMPRE con `bash scripts/noche/turno-chromium.sh <comando>` (usa `flock -o`: los hijos no heredan el candado). Nunca arrancar un servidor (Vite) dentro del turno. Si la cola no avanza con la carga ~0: `bash scripts/noche/turno-chromium.sh --quien` y matar ESE PID.
+- Ventana de uso de 5 h: como máximo 4 agentes a la vez; al terminar uno se fusiona y se lanza el siguiente. Plazo de entrega de cada tanda ANTES del fin de su ventana (`list_events` → `rate_limit_event.five_hour.resetsAt`). Con 8 a la vez la ventana se agotó en ~1,5 h y la noche perdió 3 h.
+- Worktrees ligeros (`git sparse-checkout set --no-cone '/*' '!/docs/img/' '!/dist/'`): 0,58 GB en vez de 1,2 GB; imágenes nuevas con `git add --sparse`.
