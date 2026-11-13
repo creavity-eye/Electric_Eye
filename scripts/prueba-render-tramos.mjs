@@ -114,7 +114,7 @@ const puertoLibre = () => new Promise((ok) => {
   const srv = spawn(process.execPath, [join(RAIZ, 'servidor', 'iniciar.mjs')], {cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'],
     env: {...process.env, EE_PUERTO: String(PUENTE), EE_PUERTO_WEB: String(WEB), EE_SALIDAS: join(TMP, 'Salidas'), EE_SALIDAS_LOCAL: join(TMP, 'local'),
       EE_SIN_NAVEGADOR: '1', EE_RENDER_SIMULADO: '25', EE_RENDER_SIMULADO_PREPARAR: '200', EE_RENDER_SIN_PROGRESO_S: '2',
-      EE_RENDER_PAUSA_REINTENTO_MS: '200', EE_RENDER_TRAMOS: '3'}});
+      EE_RENDER_PAUSA_REINTENTO_MS: '200', EE_RENDER_TRAMOS: '3', EE_RENDER_BANCO_S: '1'}});
   srv.stdout.on('data', (t) => registro.push(String(t)));
   srv.stderr.on('data', (t) => registro.push(String(t)));
   const pedir = (ruta, cuerpo) => fetch(`http://127.0.0.1:${WEB}${ruta}`, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json',
