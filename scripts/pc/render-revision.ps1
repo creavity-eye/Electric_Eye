@@ -8,7 +8,8 @@
 #   3. Cada 30 s imprime el avance; cada ~2 min imprime salidas\estado-render.txt y lo sube a wip/revision-pc
 #      (revisiones\<sello>\estado.txt) para que se vea desde la nube.
 #   4. Al terminar sube registro, estado, hojas de contacto e informe, y escribe UNA linea final:
-#        LISTO en X min -> ruta del MP4      o      FALLO: motivo -> que hacer
+#        LISTO en X min -> ruta del MP4 | juez: APROBADO/RECHAZADO      o      FALLO: motivo -> que hacer
+#      (el juez es scripts\pc\juez-revision.ps1: sonda.json, ficha y hoja del MP4 en la misma revision)
 # Si se corta (PC reiniciado, ventana cerrada), volver a lanzarlo: el render sigue desde las piezas guardadas.
 param(
   [string]$Repo = 'C:\electric-eye',
@@ -196,6 +197,23 @@ if ($e.ruta -and (Test-Path $e.ruta)) {
   $rev = Join-Path (Split-Path $e.ruta) ('Revisi' + [char]0x00F3 + 'n\' + [IO.Path]::GetFileNameWithoutExtension($e.ruta))
   if (Test-Path $rev) { Get-ChildItem $rev -File | Copy-Item -Destination $dest }
 }
+# Juez de entrega sobre el MP4 (sonda.json sin ffmpeg; ficha y hoja si el PC tiene Python y ffmpeg). Su veredicto va en la
+# linea final. Sin Python/ffmpeg no hay veredicto local: la sonda se sube y se juzga en la nube.
+$veredicto = 'sin MP4'
+if ($e.ruta -and (Test-Path $e.ruta)) {
+  $juez = Join-Path $Repo 'scripts\pc\juez-revision.ps1'
+  if (Test-Path $juez) {
+    & $juez -Repo $Repo -Mp4 $e.ruta -Dest $dest -Proyecto $Proyecto
+    $veredicto = 'sin veredicto local (sin Python/ffmpeg; sonda.json subida, se juzga en la nube)'
+    if (Test-Path "$dest\juez.log") {
+      $v = Select-String -Path "$dest\juez.log" -Pattern 'Juez de entrega: (APROBADO|RECHAZADO)' | Select-Object -Last 1
+      if ($v) { $veredicto = $v.Matches[0].Groups[1].Value }
+    }
+  } else {
+    $veredicto = 'sin juez (falta scripts\pc\juez-revision.ps1)'
+  }
+}
+if ($final -and $final.StartsWith('LISTO')) { $final = $final + ' | juez: ' + $veredicto }
 Subir "Revision automatica del render $sello ($($e.fase), commit $commit)"
 Escribir "Revision subida a wip/revision-pc/revisiones/$sello"
 Escribir ''

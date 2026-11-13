@@ -330,6 +330,9 @@ await caso('ASCII puro, sin sintaxis de PowerShell 7, solo nuestros servidores y
   assert.match(ps, /FALLO: /);
   assert.match(ps, /estado-render\.txt|estado-texto/);
   assert.match(ps, /wip\/revision-pc/);
+  // Juez de entrega sobre el MP4 y su veredicto en la línea final (scripts/pc/juez-revision.ps1).
+  assert.match(ps, /juez-revision\.ps1/);
+  assert.match(ps, /' \| juez: ' \+ \$veredicto/);
   // Un solo comando (sin parámetros obligatorios).
   assert.ok(!/Mandatory\s*=\s*\$true/i.test(ps));
 });
