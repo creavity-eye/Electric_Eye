@@ -10,46 +10,22 @@
 import {anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador} from './reel';
 import * as THREE from 'three';
 import {
-  DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
-  objetivoAcople, type OpcionesOrbita, textoOrbitaEnIdioma, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
+  DISTANCIA_HITO, distanciaAcople, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, MARCA_CONCEPTO,
+  objetivoAcople, textoOrbitaEnIdioma, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
 } from './orbita-acople';
 import {planMision, posicionMision, type FaseOpcion} from './mision-starship';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
 import {camaraOrbita, camaraThree, LADO} from './camara-orbita';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
-import type {ElemAtaque, Proyecto} from './proyecto';
+import type {Proyecto} from './proyecto';
 import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
 
 export {FUENTE_ACOPLE};
 
-type ElemOrbital = ElemAtaque & {orbita: OpcionesOrbita};
+import {orbitales, suave01, tramoEspacial, type ElemOrbital} from './orbita-tramo';
 
-/** Lanzamientos con llegada a órbita del proyecto. */
-const orbitales = (p: Proyecto) => p.elementos.filter((e): e is ElemOrbital => e.tipo === 'ataque' && e.modo === 'lanzamiento' &&
-  !e.oculto && Boolean((e as ElemOrbital).orbita));
-
-const suave01 = (x: number) => {
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * (3 - 2 * k);
-};
-/**
- * Tramo espacial activo en t: el elemento, su fracción u (0–1, desde el SECO), la opacidad sobre el mapa y `pre`, la
- * fracción de la subida (0–1 en los PRELUDIO_ESPACIO s antes del SECO; 1 después). El fundido solo existe en la subida,
- * mirando al suelo: nunca sobre el negro del espacio.
- */
-export const tramoEspacial = (p: Proyecto, t: number) => {
-  for (const e of orbitales(p)) {
-    const s0 = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita);
-    const D = e.orbita.duracion || DURACION_ESPACIO;
-    const sp = s0 - PRELUDIO_ESPACIO;
-    if (t >= sp && t <= s0 + D + 0.5) {
-      return {e, u: Math.min(1, Math.max(0, (t - s0) / D)), alfa: suave01((t - sp) / DISOLVER_ESPACIO), s0, D,
-        pre: Math.min(1, (t - sp) / PRELUDIO_ESPACIO)};
-    }
-  }
-  return null;
-};
+export {tramoEspacial};
 
 /** ¿La toma del mapa vigente en t sigue a la nave (Keyframe.seguir 'starship')? */
 const mapaSigueNave = (p: Proyecto, t: number) => {

@@ -18,7 +18,7 @@ import {createServer as servidorHttp} from 'node:http';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ProgresoTramos, combinarCalidad, analizarCambios, medirHervor, fotogramasPorHoja, repartirPiezas, repartirTrabajadores,
+import {ProgresoTramos, combinarCalidad, analizarCambios, medirHervor, fotogramasPorHoja, mapaTapadoEn, pesoPieza, pesosFotogramas, repartirPiezas, repartirTrabajadores,
   segundosPieza, tramosAutomaticos, unirPiezas} from '../servidor/tramos.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +49,27 @@ await caso('piezas contiguas, sin huecos y con bordes en múltiplos de la hoja (
     assert.ok(colas.length <= n && colas.every((c) => c.length));
     assert.deepEqual(colas.flat().map((x) => x.k), pz.map((x) => x.k), 'cada página, un bloque contiguo y en orden');
   }
+});
+await caso('reparto por coste: con la órbita barata (mapa tapado) cada página recibe un trabajo parecido', () => {
+  const leido = JSON.parse(readFileSync(new URL('./cine-graficos/proyectos/necocli-iss.16x9.json', import.meta.url), 'utf8'));
+  const p = leido.proyecto ?? leido;
+  const [total, fps, n] = [1980, 30, 6];
+  const pesos = pesosFotogramas(p, total, fps);
+  const tapados = pesos.filter((x) => x < 1).length;
+  assert.ok(tapados > 800 && tapados < 1000, `fotogramas tapados por la órbita: ${tapados}`);
+  assert.ok(mapaTapadoEn(p, 50) && !mapaTapadoEn(p, 20), 'la órbita tapa el mapa en t = 50 s y no en t = 20 s');
+  const pz = repartirPiezas(total, fps, segundosPieza(total, fps, n));
+  const desequilibrio = (colas) => {
+    const c = colas.map((q) => q.reduce((s, x) => s + pesoPieza(x, pesos), 0));
+    return Math.max(...c) / (c.reduce((a, b) => a + b, 0) / c.length);
+  };
+  const porFotogramas = desequilibrio(repartirTrabajadores(pz, n));
+  const porCoste = desequilibrio(repartirTrabajadores(pz, n, pesos));
+  assert.deepEqual(repartirTrabajadores(pz, n, pesos).flat().map((x) => x.k), pz.map((x) => x.k), 'bloques contiguos y en orden');
+  assert.ok(porCoste <= 1.2 && porCoste < porFotogramas, `la página más cargada: ×${porCoste.toFixed(2)} de la media (por fotogramas ×${porFotogramas.toFixed(2)})`);
+  // Sin órbita, el peso es el número de fotogramas (mismo reparto que antes).
+  const sin = {...p, elementos: p.elementos.filter((e) => !e.orbita)};
+  assert.deepEqual(repartirTrabajadores(pz, n, pesosFotogramas(sin, total, fps)), repartirTrabajadores(pz, n));
 });
 await caso('N automático: 6 en el PC del usuario (16 hilos, 31 GB, tarjeta), 1 sin tarjeta, EE_RENDER_TRAMOS manda', () => {
   assert.equal(tramosAutomaticos({total: 2055, fps: 30, gpu: true, nucleos: 16, memoriaGB: 31, libreGB: 26, forzado: ''}), 6);

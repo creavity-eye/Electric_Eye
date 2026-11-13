@@ -11,7 +11,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 import {spawnSync} from 'node:child_process';
 import {subtitularProyecto} from './subtitulos.mjs';
-import {combinarCalidad, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
+import {combinarCalidad, pesoPieza, pesosFotogramas, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
 import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, RitmoRender, textoEstado, trabajosPendientes} from './render-fiable.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
 // EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
@@ -849,7 +849,10 @@ const motorTramos = async (t, ctl, nPedido) => {
   t.hecho = Math.max(t.hecho ?? 0, progreso.mostrado);
   if (tr.reanudadas) console.log(`  [render] Sigo donde iba: ${tr.reanudadas} de ${tr.piezas.length} piezas ya estaban hechas en disco (${progreso.real}/${total} fotogramas).`);
   const pendientes = tr.piezas.filter((pz) => !pz.resultado);
-  const colas = repartirTrabajadores(pendientes.length ? pendientes : [], tr.n);
+  // Reparto por coste estimado (los fotogramas con el mapa tapado por la vista espacial cuestan ~1/3): cada página acaba
+  // a la vez y casi no hace falta robar piezas (cada robo recalienta 1 s).
+  const pesos = pesosFotogramas(p, total, fps);
+  const colas = repartirTrabajadores(pendientes.length ? pendientes : [], tr.n, pesos);
   t.tramosActivos = colas.length;
   const ritmo = new RitmoRender({minS: Math.min(20, BANCO_S)});
   const marcas = []; // instantes de cada fotograma dibujado (banco: ritmo antes y después de abrir una página)
@@ -923,7 +926,7 @@ const motorTramos = async (t, ctl, nPedido) => {
   const robar = () => {
     let mejor = null, max = 0;
     for (const [i, c] of colas.entries()) {
-      const resto = c.reduce((s, x) => s + x.hasta - x.desde, 0);
+      const resto = c.reduce((s, x) => s + pesoPieza(x, pesos), 0);
       // Una cola sin página viva (no se abrió por memoria o se retiró) se roba entera; la de una página viva, menos la última.
       if ((c.length > 1 || (c.length && !vivos.has(i))) && resto > max) { max = resto; mejor = c; }
     }
