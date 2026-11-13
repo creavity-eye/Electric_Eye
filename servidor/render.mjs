@@ -957,7 +957,8 @@ const motorTramos = async (t, ctl, nPedido) => {
   };
   const limitePagina = (tw) => {
     if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
-    const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
+    // Abriendo (navegador, página y mapa a 4K con sus teselas) hay pocos latidos: más margen que dibujando.
+    const base = t.gpu === false ? 15 * 60 * 1000 : tw.estado === 'abriendo' ? 300 * 1000 : 120 * 1000;
     const m = mediana(tw.duraciones);
     return Math.max(base, m ? 4 * m : 0);
   };
@@ -1009,7 +1010,7 @@ const motorTramos = async (t, ctl, nPedido) => {
           if (!tw.sesion) {
             tw.latir();
             tw.estado = 'abriendo';
-            const sesion = await Promise.race([abrir(t, ctl, w, {recibir: (k, tipo, nombre, buf) => recibir(w, k, tipo, nombre, buf),
+            const abriendo = abrir(t, ctl, w, {recibir: (k, tipo, nombre, buf) => recibir(w, k, tipo, nombre, buf),
               alLatido: tw.latir, alFallo: (e) => tw.romper(e),
               alProgreso: (k, h) => {
                 tw.latir();
@@ -1026,7 +1027,13 @@ const motorTramos = async (t, ctl, nPedido) => {
                 } else if (h === 0) tw.estado = 'calentando';
                 progreso.pieza(k, h);
                 avisar();
-              }}), rotura]);
+              }});
+            abriendo.catch(() => undefined);
+            // Si la página se da por rota mientras abre, lo que llegue a abrir se cierra (no queda un navegador suelto).
+            const sesion = await Promise.race([abriendo, rotura]).catch((e) => {
+              abriendo.then((x) => x?.cerrar?.()).catch(() => undefined);
+              throw e;
+            });
             if (tw.fallo) { await Promise.resolve(sesion?.cerrar?.()).catch(() => undefined); throw tw.fallo; }
             tw.sesion = sesion;
             tw.pid = sesion.pid;
