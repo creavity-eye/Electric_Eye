@@ -40,6 +40,8 @@ try {
   nav = await chromium.launch({executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const p = {...p0, ancho: Math.round(p0.ancho * ESCALA / 2) * 2, alto: Math.round(p0.alto * ESCALA / 2) * 2};
   const pag = await nav.newPage({viewport: {width: Math.max(p.ancho, 800), height: Math.max(p.alto, 600)}});
+  // --init=<js>: se ejecuta antes de la página (calibraciones: p. ej. globalThis.eeRelevoLuz = {exposicion: 0.9}).
+  if (op('init', '')) await pag.addInitScript(decodeURIComponent(op('init', '')));
   await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});
   await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
   const ts = [];
