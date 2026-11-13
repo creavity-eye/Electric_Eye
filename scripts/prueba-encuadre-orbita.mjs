@@ -244,7 +244,7 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
     const cIns = camaraOrbita(0, 0, 0, asp, ISS.largo, L, ISS.ancho / 2);
     const relevo = camaraDelMapa(vMapa);
     const M = new THREE.Vector3(L / 2, 0, 0);
-    let prev = null, peorGiro = 0, peorPaso = 0, altMin = Infinity, fueraNave = 0, n = 0;
+    let prev = null, peorGiro = 0, peorPaso = 0, altMin = Infinity, fueraNave = 0, n = 0, tierraMin = 1, tTierraMin = 0;
     for (let i = 0; ; i++) {
       const t = sp + i / 30;
       if (t > s0 + ENLACE_INSERCION + 1e-9) break;
@@ -276,6 +276,22 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
         peorPaso = Math.max(peorPaso, Math.abs(Math.log(cam.position.distanceTo(M) / prev.pos.distanceTo(M))));
       }
       const pre = (t - sp) / PRELUDIO_ESPACIO;
+      // Tierra en cuadro en la persecución y el enlace (crítico 13-11, t = 48 s: la cámara subía y el cuadro era 59 %
+      // negro, VACIO): fracción de rayos de una rejilla 32 × 18 que dan en la esfera (a la altitud de la vista).
+      if (pre >= FRACCION_VUELO) {
+        const altV = t < s0 ? 164 : 164 + (400 - 164) * Math.min(1, Math.max(0, (t - s0) / 5)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (t - s0) / 5)));
+        const C = new THREE.Vector3(0, -(R_TIERRA_KM + altV), 0);
+        const o = cam.position.clone().multiplyScalar(0.001);
+        let dentro = 0, total = 0;
+        for (let gx = 0; gx < 32; gx++) for (let gy = 0; gy < 18; gy++) {
+          const v = new THREE.Vector3((gx + 0.5) / 16 - 1, (gy + 0.5) / 9 - 1, 0.5).unproject(cam).sub(cam.position).normalize();
+          const oc = o.clone().sub(C), b = oc.dot(v), cc = oc.lengthSq() - R_TIERRA_KM ** 2;
+          total++;
+          if (b * b - cc > 0 && -b > 0) dentro++;
+        }
+        tierraMin = Math.min(tierraMin, dentro / total);
+        if (dentro / total === tierraMin) tTierraMin = t;
+      }
       if (pre >= FRACCION_VUELO) {
         n++;
         const q = M.clone().project(cam);
@@ -290,7 +306,8 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
     if (peorPaso > 0.2) mal(`subida ${fmt}: la distancia a la nave salta ×${Math.exp(peorPaso).toFixed(2)} en un fotograma (≤ ×1,22)`);
     if (altMin < 100) mal(`subida ${fmt}: la cámara baja a ${altMin.toFixed(0)} km de altura (≥ 100: por encima del aire)`);
     if (fueraNave) mal(`subida ${fmt}: la nave sale del cuadro en ${fueraNave} de ${n} fotogramas de la persecución`);
-    console.log(`subida ${fmt}: relevo = cámara del mapa; giro ≤ ${peorGiro.toFixed(1)}°/fotograma, distancia ≤ ×${Math.exp(peorPaso).toFixed(2)}/fotograma, altura mínima ${altMin.toFixed(0)} km, nave en cuadro ${n - fueraNave}/${n}`);
+    if (tierraMin < 0.42) mal(`subida ${fmt}: la Tierra ocupa solo el ${(100 * tierraMin).toFixed(0)} % del cuadro en t = ${tTierraMin.toFixed(2)} s (≥ 42 %: cuadro negro, VACIO)`);
+    console.log(`subida ${fmt}: relevo = cámara del mapa; giro ≤ ${peorGiro.toFixed(1)}°/fotograma, distancia ≤ ×${Math.exp(peorPaso).toFixed(2)}/fotograma, altura mínima ${altMin.toFixed(0)} km, nave en cuadro ${n - fueraNave}/${n}, Tierra ≥ ${(100 * tierraMin).toFixed(0)} % del cuadro`);
   }
 }
 if (fallos) {

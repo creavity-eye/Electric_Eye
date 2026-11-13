@@ -85,6 +85,8 @@ const bajoLaNave = (e: ElemOrbital) => {
 /** Teselas de detalle (alta resolución) bajo la órbita de cada lanzamiento, ya cargadas. */
 const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: DetalleTierra | null; origen: DetalleTierra | null}>();
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
+/** Segundos en que entran las nubes del día tras el relevo del mapa (que no las tiene). */
+const NUBES_RELEVO = 2.2;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
 const ZONA_ORIGEN = {semiLon: 5, semiLat: 4, delante: 0};
 const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
@@ -723,6 +725,8 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
   }
   tierraReal?.actualizar(SOL);
+  // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
+  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO));
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
   tierraReal?.ajustar((globalThis as {eeAjusteTierra?: Parameters<NonNullable<typeof tierraReal>['ajustar']>[0]}).eeAjusteTierra ?? {});
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.

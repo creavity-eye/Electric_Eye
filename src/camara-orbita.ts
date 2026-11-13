@@ -141,6 +141,8 @@ export const camaraThree = (c: ReturnType<typeof camaraOrbita>, aspecto: number,
 
 /** Segundos tras el SECO en que la nave gira hacia el puerto y la cámara pasa de la persecución a la inserción. */
 export const ENLACE_INSERCION = 4;
+/** Cuánto baja la mirada (m en el punto de mira) a mitad del enlace persecución → inserción. */
+export const ENLACE_BAJA = 55;
 /** Fracciones de la subida 3D: vuelo del relevo a la nave (0 → VUELO) y persecución con motores (VUELO → 1). */
 export const FRACCION_VUELO = 0.55;
 const suave5 = (x: number) => {
@@ -205,7 +207,11 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
     const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
     const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
     const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * k);
-    return {pos: M.clone().addScaledVector(dir, largo), mira: per.mira.clone().lerp(cIns.mira, k), baja: cIns.baja * k,
+    // La mirada baja a mitad del enlace y la vista de la inserción (que mira 12° hacia arriba) entra al final: con la
+    // mezcla lineal la cámara pasaba por encima de la nave mirando al cielo (crítico 13-11, t = 48 s: 59 % negro, VACIO).
+    const mira = per.mira.clone().lerp(cIns.mira, k);
+    mira.y -= ENLACE_BAJA * Math.sin(Math.PI * k);
+    return {pos: M.clone().addScaledVector(dir, largo), mira, baja: cIns.baja * k ** 3,
       vfov: per.vfov + (cIns.vfov - per.vfov) * k, arriba: arriba0, optico: 0, lejosKm: 0};
   }
   if (pre >= FRACCION_VUELO || !relevo) return {...per, arriba: arriba0, optico: 0, lejosKm: 0};

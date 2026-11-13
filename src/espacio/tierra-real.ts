@@ -88,6 +88,9 @@ export const ALTO_NUBE_KM = 2;
 const FRAG = /* glsl */ `
   uniform sampler2D mapa; uniform sampler2D relieve; uniform sampler2D aux; uniform vec3 sol; uniform vec3 centro;
   uniform float radio; uniform float hNubes; uniform float hayTex; uniform mat3 giro;
+  // Nubes del día y foto VIIRS (0–1): en el relevo del mapa (subida, 13-11) entran desde 0, porque el mapa enseña el
+  // suelo sin nubes; con ellas de golpe, el fundido era un corte a un manto blanco (crítico: CORTE t = 39 s).
+  uniform float nubesVis;
   // Tesela de detalle (cargarDetalleTierra): Blue Marble NG a ~1 km y nubes VIIRS del mismo día a ~1 km en un
   // rectángulo de la esfera (u0, v0, u1, v1), fundida con la global en su borde. A = dato válido (no hueco de pasada).
   uniform sampler2D detMapa; uniform sampler2D detAux; uniform vec4 detRect; uniform float hayDet;
@@ -159,17 +162,17 @@ const FRAG = /* glsl */ `
     // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
     float foto = 0.0;
     if (wDet > 0.0) {
-      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet;
+      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet * nubesVis;
       base = mix(base, texture2D(detReal, enDetalle(vUv)).rgb, f1);
       foto = f1;
     }
     if (wDet2 > 0.0) {
-      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2;
+      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2 * nubesVis;
       base = mix(base, texture2D(detReal2, enDetalle2(vUv)).rgb, f2);
       foto = max(foto, f2);
     }
     if (wDet3 > 0.0) {
-      float f3 = texture2D(detAux3, enDetalle3(vUv)).g * wDet3;
+      float f3 = texture2D(detAux3, enDetalle3(vUv)).g * wDet3 * nubesVis;
       base = mix(base, texture2D(detReal3, enDetalle3(vUv)).rgb, f3);
       foto = max(foto, f3);
     }
@@ -189,8 +192,8 @@ const FRAG = /* glsl */ `
     float cz = max(dot(arriba, solLocal), 0.12);
     float coslat = max(sqrt(1.0 - arriba.y * arriba.y), 0.05);
     vec2 desp = vec2(dot(tang, este) / coslat / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) : 0.0;
-    float nubes = hayTex > 0.5 ? nubesEn(vUv) : 0.0;
+    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) * nubesVis : 0.0;
+    float nubes = hayTex > 0.5 ? nubesEn(vUv) * nubesVis : 0.0;
     float agua = ax.g;
     vec3 cieloIrr;
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
@@ -230,7 +233,7 @@ const FRAG = /* glsl */ `
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
     float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 : 0.0;
-    float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
+    float alfaN = smoothstep(0.02, 0.75, nubesSuaves * nubesVis) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
     // Noche: luces de ciudad (Black Marble), cálidas, bajo las nubes; se apagan con el crepúsculo.
@@ -289,7 +292,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -342,7 +345,11 @@ export const crearTierraReal = (radioKm: number) => {
     }
   };
   ajustar({});
-  return {tierra, actualizar, fijarDetalle, ajustar, conTexturas: Boolean(t)};
+  /** Cuánto se ven las nubes del día y la foto VIIRS (0–1): el relevo del mapa en la subida las hace entrar. */
+  const fijarNubes = (k: number) => {
+    mat.uniforms.nubesVis.value = Math.min(1, Math.max(0, k));
+  };
+  return {tierra, actualizar, fijarDetalle, ajustar, fijarNubes, conTexturas: Boolean(t)};
 };
 
 // ── Tesela de detalle bajo la órbita (queja del 10-11: «la Tierra desde el espacio se ve borrosa») ──────────────────
