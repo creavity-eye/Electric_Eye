@@ -1,14 +1,15 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 13/11/2026, 14:53:22
+Actualizado: 13/11/2026, 14:55:25
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
-Avance: 294 de 2280 fotogramas (12 %) · piezas 0 de 8 terminadas
-Páginas (1): p1 pieza 1/8 dibujando 294/300
+Avance: 305 de 2280 fotogramas (13 %) · piezas 1 de 8 terminadas
+Páginas (1): p1 pieza 2/8 dibujando 5/300
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,08 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 6,7 GB
-Tiempo: 21 min 29 s transcurridos · quedan ~6 h 37 min (medido) · fin previsto 21:30
+Velocidad: 0,09 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 6,9 GB
+Tiempo: 23 min 32 s transcurridos · quedan ~5 h 59 min (medido) · fin previsto 20:54
 Previsión: banco de la página 1: 1,90 fotogramas/s → ~17 min 30 s con 1 página
+Coste medido (página 1): 1803 ms por fotograma (300 grabados) · esperarListo 1482 ms (82 %) · gpu.mapa 89 ms (5 %) · aplicarElementos 73 ms (4 %) · componerMapa 272 ms (15 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (0 %) · analisisCalidad 5 ms (0 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
 Último aviso: Reintento 1 de 2 tras: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
 Último error: 14:43:59 · 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
 

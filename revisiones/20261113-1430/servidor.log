@@ -19,3 +19,4 @@
   Reintento 1/2 en 15 s
   Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
   Previsión: banco de la página 1: 1,90 fotogramas/s → ~17 min 30 s con 1 página
+  [render 1] perfil: 1803 ms por fotograma (300 grabados) · esperarListo 1482 ms (82 %) · gpu.mapa 89 ms (5 %) · aplicarElementos 73 ms (4 %) · componerMapa 272 ms (15 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (0 %) · analisisCalidad 5 ms (0 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
