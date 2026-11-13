@@ -724,7 +724,7 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
   const capas: {m: THREE.Mesh; mat: THREE.ShaderMaterial; r: number; largo: number; abre: number; op: number; exp: number; base: THREE.Color[]}[] = [];
   const def: [number, number, number, number, number, string, string, string, number, number][] = [
     // rBoca, rFin, largo, abre (cuánto le afecta la apertura), op, caliente, tibio, frío, diamantes, caída
-    [1.6, 3.8, 1.25, 1.25, 0.45, colores.halo, colores.halo, '#B8340E', 0, 1.6],
+    [1.6, 3.8, 1.25, 1.25, 0.28, colores.halo, colores.halo, '#B8340E', 0, 1.6],
     // Núcleo: en las fotos (IFT-5) el chorro satura a blanco en la primera mitad de la llama, no en un hilo junto a la
     // tobera (telemetría: núcleo casi blanco 0,6–0,99 del primer 30 % con cielo limpio; el de antes, 0,0–0,15).
     [1, 2.3, 1, 1, 0.95, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 1.5],
@@ -1162,7 +1162,10 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   }
   nave.position.set(0, 0, 0);
   grupo.add(booster, nave);
-  const pBooster = columna();
+  // Al nivel del mar la columna de 33 Raptor sale casi blanca en las fotos (sobreexpuesta), con sólo un filo amarillo-
+  // naranja (IFT-5, «Liftoff» de Jurvetson); con la paleta naranja de antes, a escala de vídeo el blanco del núcleo se
+  // mezclaba con el halo y quedaba un palito naranja (núcleo 0,00 en todos los fotogramas del reel).
+  const pBooster = columna({nucleo: '#FFFFFF', llama: '#FFF2D8', tibio: '#FFC274', halo: '#FF8A3A'});
   booster.add(pBooster.grupo);
   const pNave = columna({nucleo: '#F6F9FF', llama: '#FFF0C8', tibio: '#FFB25C', halo: '#FF7A2A'}, 0.7);
   pNave.grupo.position.z = -1.2;
@@ -1915,7 +1918,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       // La llama es una fuente de luz: la nube junto a ella no sólo cambia de tono, se ENCIENDE (suma luz y pasa del
       // blanco del sol; IFT-5, «Liftoff» y «Ignition» de Jurvetson: vapor amarillo-naranja más claro que el lado al sol)
       // y parpadea con la llama.
-      const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180) * parpLuz;
+      const brillo = 1.5 * engOn * Math.exp(-d / (110 * fNube)) * Math.exp(-altPila / 300) * parpLuz;
       b.c.lerp(naranja, 0.6 * Math.min(1, brillo));
       b.c.r += 1.0 * 0.9 * brillo;
       b.c.g += 0.62 * 0.9 * brillo;
