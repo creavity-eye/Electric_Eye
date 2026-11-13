@@ -86,8 +86,10 @@ try {
   }
   const fotos: string[] = [];
   const ms: number[] = [];
-  // Cámara fija durante la ráfaga (como un trípode): el parpadeo se mide sin que se mueva el encuadre.
+  // Cámara que sigue al vehículo con el mismo desfase (en la vuelta, a ~450 m/s, se salía del cuadro en 4 fotogramas).
   for (let i = 0; i < N; i++) {
+    ef.actualizar(s0 + i / 30);
+    colocar(objetivo());
     ef.actualizar(s0 + i / 30);
     const t0 = performance.now();
     renderer.render(e, cam);

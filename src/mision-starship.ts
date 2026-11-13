@@ -733,8 +733,9 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
   for (const [rBoca, rFin, largo, abre, op, cal, tib, fri, dia, caida] of def) {
     // 48 tramos a lo largo: la silueta la deforma la turbulencia (con 20 se veían los quiebros de la malla).
     const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 32, 48, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
-    // El núcleo es un chorro casi recto junto a la tobera; la llama y el halo se deshilachan (fotos IFT-5).
-    const ruga = rBoca < 0.8 ? 0.4 : rBoca < 1.2 ? 0.85 : 1.1;
+    // El núcleo es un chorro casi recto junto a la tobera (temblor 0,03–0,04 en el despegue del IFT-5); la llama y el
+    // halo se deshilachan (0,05–0,09 en el aterrizaje).
+    const ruga = rBoca < 0.8 ? 0.55 : rBoca < 1.2 ? 0.85 : 1.1;
     const mat = new THREE.ShaderMaterial({
       vertexShader: FLAMA_VERT, fragmentShader: FLAMA_FRAG, transparent: true, depthWrite: false, ...MEZCLA_LUZ, side: THREE.DoubleSide,
       uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: dia}, uEntrada: {value: entrada}, uCaida: {value: caida}, uRuga: {value: ruga}, uCaliente: {value: lin(cal)},
