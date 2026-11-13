@@ -580,7 +580,7 @@ void main() {
   float gr = g0 / max(1.0, r0), rb = r0 / max(1.0, b0);
   float wa = clamp((1.02 - gr) / 0.1, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
   if (wa > 0.0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
-  float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
+  float r = r0 * mix(fRB.x, 1.0 / 255.0, agua), g = g0 / 255.0, b = b0 * mix(fRB.y, 1.0 / 255.0, agua); // el agua sin viraje (ver etalonajeFoto)
   float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   float L2 = texelFetch(curva, ivec2(int(min(1023.0, floor(L * 1023.0 + 0.5))), 0), 0).r;
   L2 = L2 + (L - L2) * 0.93 * agua;
@@ -840,7 +840,10 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const gr = g0 / Math.max(1, r0), rb = r0 / Math.max(1, b0);
       const wa = Math.min(1, Math.max(0, (1.02 - gr) / 0.1)) * Math.min(1, Math.max(0, (rb - 1.15) / 0.2)) * Math.min(1, Math.max(0, (L0 - 0.3) / 0.15));
       if (wa > 0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
-      const r = r0 * fR, g = g0 / 255, b = b0 * fB;
+      // El viraje de la hora dorada no tiñe el agua (13-11, relevo de la órbita): con las ganancias enteras el Caribe hondo
+      // (Sentinel-2 R/B 0,29–0,40, execution/preparar_agua_color.py) salía a 0,61, «agua turbia casi negra» del crítico a
+      // z7,6. Como la película (lN), el agua conserva su color medido; su calor lo pone el reflejo del sol en agua-viva.
+      const r = r0 * (fR + (1 / 255 - fR) * agua), g = g0 / 255, b = b0 * (fB + (1 / 255 - fB) * agua);
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       let L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
       // En el agua, casi sin cambio (7 % de la curva; 15 % hasta el 13-11: con la foto menos recortada, raster-contrast 0,18, la

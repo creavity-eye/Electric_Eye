@@ -20,7 +20,10 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, guinadaEn, LADO, orientarTierraEn} from './camara-orbita';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {solEnLugar} from './luz-piezas3d';
+import {solMapa} from './sol-mapa';
+import {INICIO_FASE} from './orbita-acople';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 import {ACABADO_ORBITA, cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
@@ -133,6 +136,14 @@ export const precargarOrbitaAcople = (p?: Proyecto) => {
 // bruma del horizonte lejano salía malva y oscura (medido 12-11: (100, 84, 94) frente a (170, 213, 247) en la foto de la
 // NASA), porque allí el Sol ya estaba casi rasante. Prueba: scripts/prueba-espacio-real.mjs (elevación ≥ 45°).
 const SOL = new THREE.Vector3(-0.3, 0.8, -0.52).normalize();
+/**
+ * Sol de la vista en cada fotograma (13-11): en la subida y la inserción, el sol del mapa del proyecto (hora y fecha, el
+ * mismo que sombrea el relieve de la foto) fijo a la Tierra, para que en el relevo el reflejo del mar y la luz casen con el
+ * mapa; desde el faseo (horas después en el reloj de la misión), el Sol de composición SOL (camara-orbita.ts solDeLaVista).
+ */
+const solVista = SOL.clone();
+let solSprite: THREE.Sprite | null = null;
+let atmUniforms: {sol: {value: THREE.Vector3}} | null = null;
 
 const MODELOS_OBJETIVO: Record<string, () => THREE.Object3D> = {};
 /** Punto de enganche: modelo 3D (en metros, puerto en el origen, cuerpo hacia −X) de un objetivo registrado. */
@@ -441,6 +452,7 @@ const montar = () => {
   const sol = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(cvSol), blending: THREE.AdditiveBlending,
     depthWrite: false, depthTest: false}));
   sol.position.copy(SOL).multiplyScalar(40000);
+  solSprite = sol;
   sol.scale.setScalar(9000);
   sol.renderOrder = -1;
   escenaK.add(sol);
@@ -463,8 +475,9 @@ const montar = () => {
   tierra = new THREE.Mesh(new THREE.SphereGeometry(R_TIERRA_KM, 192, 96), matTierra);
   escenaK.add(tierra);
   // Atmósfera: capa de ~100 km vista por detrás (aditiva), más intensa en el limbo iluminado.
+  atmUniforms = {sol: {value: SOL.clone()}};
   const atm = new THREE.Mesh(new THREE.SphereGeometry(R_TIERRA_KM + 100, 128, 64), new THREE.ShaderMaterial({
-    uniforms: {sol: {value: SOL.clone()}},
+    uniforms: atmUniforms,
     vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(mat3(modelMatrix) * normal);
       vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 sol; varying vec3 vN; varying vec3 vP;
@@ -636,8 +649,17 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     m.position.set(0, -(R_TIERRA_KM + altVista), 0);
     m.updateMatrixWorld(true);
   }
-  // El cielo gira con la Tierra (sin la hora sidérea: la vista no lleva fecha; el Sol también es de composición).
+  // El cielo gira con la Tierra (sin la hora sidérea: la vista no lleva fecha).
   cielo.quaternion.copy(suelo.quaternion);
+  // Sol del mapa en el relevo (hora y fecha del proyecto, en el sitio del lanzamiento) → Sol de composición en el faseo.
+  {
+    const sm = solEnLugar(e.origen[1]) ?? solMapa(p.opciones ?? {}, e.origen[1]);
+    solVista.copy(solDeLaVista(t, tr.s0, INICIO_FASE.faseo * tr.D, solMapaEnTierra(e.origen[0], e.origen[1], sm.azimut, sm.elevacion),
+      suelo.quaternion, SOL));
+    solSprite?.position.copy(solVista).multiplyScalar(40000);
+    matTierra.uniforms.sol.value.copy(solVista);
+    atmUniforms?.sol.value.copy(solVista);
+  }
   // Naves.
   const {fase, k, indice} = faseAcople(u);
   const {d, radial} = distanciaAcople(u);
@@ -703,7 +725,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     const q = new THREE.Vector3(STARSHIP_M.largo / 2000, 0, 0).project(camK);
     marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
   }
-  tierraReal?.actualizar(SOL);
+  tierraReal?.actualizar(solVista);
   // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
   tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO));
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
@@ -711,15 +733,23 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // luminancia 0,30 y R/B 1,04 frente a 0,17 y 0,71 de la Tierra con el acabado de órbita) y se adapta en ADAPTA_RELEVO s,
   // como la exposición automática de una cámara real: sin salto de brillo ni de tono en el fundido.
   {
+    const fw0 = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
     const ajuste = (globalThis as {eeAjusteTierra?: Parameters<NonNullable<typeof tierraReal>['ajustar']>[0]}).eeAjusteTierra ?? {};
     const a = t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / ADAPTA_RELEVO) : 0;
     const b = ajuste.balance ?? ACABADO_ORBITA.balance;
-    tierraReal?.ajustar({...ajuste, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * (1 + RELEVO_LUZ.exposicion * a),
+    // Exposición automática por el Sol del suelo mirado (el del mapa en el relevo, bajo y dorado; camara-orbita.ts).
+    const centroT = new THREE.Vector3().setFromMatrixPosition(suelo.matrixWorld);
+    // Relativa a la del Sol de composición en el mismo punto: en la órbita (solVista = SOL) es 1 y el acabado calibrado
+    // contra las fotos de la NASA no cambia.
+    const gSol = gananciaExposicionSol(muSolMirado(camK.position, fw0, centroT, R_TIERRA_KM, solVista),
+      muSolMirado(camK.position, fw0, centroT, R_TIERRA_KM, SOL));
+    (globalThis as {eeExposicionSol?: number}).eeExposicionSol = gSol;
+    tierraReal?.ajustar({...ajuste, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
       balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
   }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
   const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
-  const solEnCuadro = fw.dot(SOL) > Math.cos(((c.vfov * Math.max(1, aspecto)) * Math.PI) / 360);
+  const solEnCuadro = fw.dot(solVista) > Math.cos(((c.vfov * Math.max(1, aspecto)) * Math.PI) / 360);
   const abajo = Math.max(0, -fw.y);
   estrellasMat.opacity = solEnCuadro ? 0 : Math.max(0, 0.55 - abajo * 1.6);
   estrellasMat.visible = estrellasMat.opacity > 0.01;
@@ -729,7 +759,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const centroN = cajaN.getCenter(new THREE.Vector3());
   const radioN = cajaN.getSize(new THREE.Vector3()).length() / 2 + 5;
   luzSol.target.position.copy(centroN);
-  luzSol.position.copy(centroN).addScaledVector(SOL, radioN * 3);
+  luzSol.position.copy(centroN).addScaledVector(solVista, radioN * 3);
   const sc = luzSol.shadow.camera;
   sc.left = sc.bottom = -radioN;
   sc.right = sc.top = radioN;
@@ -805,7 +835,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
 
 /** Destello leve del Sol (objetivo de cámara real): estrella de 6 puntas tenue y tres fantasmas sobre la recta Sol–centro. */
 const destello = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-  const q = SOL.clone().multiplyScalar(40000).add(camK.position).project(camK);
+  const q = solVista.clone().multiplyScalar(40000).add(camK.position).project(camK);
   if (q.z > 1 || Math.abs(q.x) > 1.05 || Math.abs(q.y) > 1.05) return;
   const sx = ((q.x + 1) / 2) * w, sy = ((1 - q.y) / 2) * h;
   const s = Math.min(w, h) / 1080;
