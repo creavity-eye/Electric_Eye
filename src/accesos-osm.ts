@@ -110,7 +110,9 @@ export const trazarAcceso = (vias: Via[], aLocal: (p: [number, number]) => [numb
       const u = Math.max(0, Math.min(1, -(a[0] * ab[0] + a[1] * ab[1]) / L2));
       const p: [number, number] = [a[0] + ab[0] * u, a[1] + ab[1] * u];
       const d = Math.hypot(p[0], p[1]);
-      if (d < 300 || d > RADIO_ACCESO) continue; // una vía que cruza el claro no cuenta
+      // Una vía real que ya llega al claro (Necoclí: la pista de OSM acaba a ~150 m de la mesa) ES el acceso: no se añade otro.
+      if (d < 300) return {puntos: [] as [number, number][], largo: 0, via: p, existente: true};
+      if (d > RADIO_ACCESO) continue;
       if (!mejor || d < mejor.d) { const l = Math.sqrt(L2); mejor = {d, p, t: [ab[0] / l, ab[1] / l]}; }
     }
   }
@@ -132,5 +134,5 @@ export const trazarAcceso = (vias: Via[], aLocal: (p: [number, number]) => [numb
     pts.push([s * s * s * g[0] + 3 * s * s * t * c1[0] + 3 * s * t * t * c2[0] + t * t * t * mejor.p[0],
       s * s * s * g[1] + 3 * s * s * t * c1[1] + 3 * s * t * t * c2[1] + t * t * t * mejor.p[1]]);
   }
-  return {puntos: pts, largo: D, via: mejor.p};
+  return {puntos: pts, largo: D, via: mejor.p, existente: false};
 };

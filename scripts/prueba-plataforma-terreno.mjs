@@ -178,6 +178,8 @@ export {THREE};`);
       const ac = m.mallaAcceso(t.puntos), c = ac.geometry.attributes.color;
       ok(ac.userData.suelo && ac.material.transparent && c.itemSize === 4, 'acceso: cinta de suelo de foto con borde de alfa (se funde con el bosque)');
     }
+    const cerca = m.trazarAcceso([{clase: 'track', puntos: [ll(-900, 30), ll(-160, 0)]}, ...vias], aLocal, puerta);
+    ok(cerca?.existente === true && cerca.puntos.length === 0, 'acceso: si una vía real ya llega al claro, ella es el acceso (no se duplica)');
     ok(m.trazarAcceso([vias[1]], aLocal, puerta) === null, `acceso: sin vía real a menos de ${m.RADIO_ACCESO / 1000} km no se inventa ninguna`);
   }
 

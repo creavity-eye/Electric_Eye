@@ -1186,7 +1186,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           return [dx * (r - 6), dy * (r - 6)];
         };
         const t = trazarAcceso(vias, (p) => { const v = sueloEn(p); return [v.x, v.y]; }, puerta);
-        if (t) grupo.add(mallaAcceso(t.puntos));
+        if (t && !t.existente) grupo.add(mallaAcceso(t.puntos));
       };
       const vias = viasCercanas(origen[0], origen[1]);
       if (vias) ponerAcceso(vias);
