@@ -94,7 +94,9 @@ let claroCache: THREE.DataTexture | null = null;
 const texClaro = () => (claroCache ??= texDatos(pintarClaroPlataforma(1536), 1536, true));
 
 /** Intensidad de la sombra en el suelo de foto: con sol alto domina la luz directa (sombra más honda). */
-export const fuerzaSombra = (elevacion: number) => THREE.MathUtils.clamp(0.36 + 0.42 * Math.sin((elevacion * Math.PI) / 180), 0.42, 0.66);
+// Cuenta (cielo despejado): a 11° el sol directo da ~95 W/m² en horizontal y el cielo ~60 → la sombra queda al ~40 % (oscurece
+// ~0,6); a 60°, ~780 frente a ~120 → al ~13 % (≈ 0,8, que la exposición de la foto suaviza).
+export const fuerzaSombra = (elevacion: number) => THREE.MathUtils.clamp(0.55 + 0.27 * Math.sin((elevacion * Math.PI) / 180), 0.55, 0.8);
 /** Tono de la sombra: luz del cielo (azulada), no negro. */
 const TINTE_SOMBRA = [20, 27, 40];
 
@@ -130,6 +132,8 @@ export const terrenoPlataforma = (pieza: THREE.Object3D): TerrenoPlataforma => {
   texS.magFilter = THREE.LinearFilter;
   texS.minFilter = THREE.LinearFilter;
   texS.flipY = false;
+  // El tinte es un color sRGB: sin esto se tomaba como lineal y la «sombra» salía MÁS CLARA que el dosel (79 frente a 35).
+  texS.colorSpace = THREE.SRGBColorSpace;
   const sombra = new THREE.Mesh(new THREE.PlaneGeometry(LADO_SOMBRA, LADO_SOMBRA),
     // Opacidad < 0,95: la película la trata como el suelo que oscurece (src/luz-piezas3d.ts, marcarPiezas3d).
     new THREE.MeshBasicMaterial({map: texS, transparent: true, opacity: 0.94, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
@@ -185,6 +189,7 @@ const texSombraCilindro = () => {
   }
   texCil = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);
   texCil.magFilter = texCil.minFilter = THREE.LinearFilter;
+  texCil.colorSpace = THREE.SRGBColorSpace;
   texCil.needsUpdate = true;
   return texCil;
 };

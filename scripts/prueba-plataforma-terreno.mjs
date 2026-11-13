@@ -92,8 +92,8 @@ export {THREE};`);
   const media = (a, c) => a.reduce((s, v) => s + v[c], 0) / a.length;
   const pct = (a, q) => { const v = a.map((x) => x[0]).sort((p, q2) => p - q2); return v[Math.floor(v.length * q)]; };
   const Lg = media(grava, 0), Lf = media(franja, 0);
-  ok(Lg > 115 && Lg < 175 && pct(grava, 0.99) < 215, `grava: luminancia media ${Lg.toFixed(0)} (115–175) y p99 ${pct(grava, 0.99).toFixed(0)} < 215 (no quemada)`);
-  ok(pct(grava, 0.9) - pct(grava, 0.1) > 12, `grava: textura (p90−p10 = ${(pct(grava, 0.9) - pct(grava, 0.1)).toFixed(0)} > 12, no un color plano)`);
+  ok(Lg > 80 && Lg < 115 && pct(grava, 0.99) < 150, `grava: luminancia media ${Lg.toFixed(0)} (80–115: ~115 tras la película, ×2,2 el dosel) y p99 ${pct(grava, 0.99).toFixed(0)} < 150 (no quemada)`);
+  ok(pct(grava, 0.9) - pct(grava, 0.1) > 10, `grava: textura (p90−p10 = ${(pct(grava, 0.9) - pct(grava, 0.1)).toFixed(0)} > 10, no un color plano)`);
   ok(Lf < Lg * 0.8 && media(franja, 2) > media(franja, 1) * 1.04, `franja junto al bosque: verde y oscura (lum ${Lf.toFixed(0)} < 0,8 × grava; G/R ${(media(franja, 2) / media(franja, 1)).toFixed(2)})`);
   const fuera = alfaBorde.filter(([d]) => d < -1.6).every(([, a]) => a === 0), dentro = alfaBorde.filter(([d]) => d > 1.3).every(([, a]) => a === 255);
   ok(fuera && dentro, 'borde de las copas: alfa de 0 a 1 en ~3 m (sin halo ni recorte)');
@@ -162,6 +162,13 @@ export {THREE};`);
   ok(Boolean(terreno), 'misión: la plataforma lleva su claro y sus sombras (terreno-plataforma)');
   ef.grupo.traverse((x) => { if (x.isMesh && x.visible && x.material?.map?.image?.data && x.userData.sinSombra) sombrasVis++; });
   ok(sombrasVis >= 2, `misión: sombras visibles en la plataforma (${sombrasVis}: plataforma y pila)`);
+  // El tinte de la sombra es sRGB: tomado como lineal salía MÁS CLARO que el dosel (render 13-11: 62 frente a 35).
+  const tintes = [];
+  ef.grupo.traverse((x) => { if (x.isMesh && x.userData.sinSombra && x.material?.map) tintes.push(x.material.map); });
+  ok(tintes.length >= 2 && tintes.every((t) => t.colorSpace === 'srgb' && t.image.data[0] < 30),
+    `misión: las sombras oscurecen (tinte sRGB oscuro en ${tintes.length} texturas; lineal salía más claro que la selva)`);
+  ok(ef.grupo.getObjectByName('terreno-plataforma').children.some((x) => x.userData.suelo && x.material.map.colorSpace === 'srgb'),
+    'misión: el claro es suelo de foto (sRGB, sin marca: la película lo trata como la foto)');
   const kx = 111320 * Math.cos((origen[1] * Math.PI) / 180);
   ok(m.despejado(origen[0], origen[1]) && m.despejado(origen[0] + 150 / kx, origen[1] + 120 / 110540), 'árboles 3D: el recinto está despejado');
   ok(!m.despejado(origen[0] + 1500 / kx, origen[1]), 'árboles 3D: a 1,5 km sí se planta');

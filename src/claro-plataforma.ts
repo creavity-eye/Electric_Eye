@@ -68,7 +68,7 @@ export const enClaro = (x: number, y: number, margen = 0) => distBorde(x, y) > -
 /**
  * RGBA N×N del calco del claro; (0,0) es la esquina noroeste del cuadrado de CLARO.lado m centrado en (cx, cy).
  * Colores de suelo de foto (sin luz: el calco se compone como la foto de satélite, y la película lo trata igual):
- * grava compactada gris parda (≈ 150 sRGB, albedo ~0,3, nunca blanca), caliche más claro en manchas, rodadas y
+ * grava compactada gris (≈ 96 sRGB antes de la película, ~115 en el fotograma; ≈ ×2,2 el dosel, nunca blanca), caliche más claro en manchas, rodadas y
  * charcos más oscuros, hierba verde amarillenta en la franja, matas oscuras de rebrote junto al bosque. El alfa es 0 en
  * el bosque y sube en ~2 m en el borde irregular (el borde de las copas es nítido a escala de copa, no un halo).
  */
@@ -83,11 +83,14 @@ export const pintarClaroPlataforma = (N = 1536) => {
     const grano = (h2(i * 7 + 3, j * 11 + 5) - 0.5);
     // ── Grava compactada: tono a tres escalas y grano de árido a escala de píxel ──
     const g1 = fbm(x / 60, y / 60), g2 = fbm(x / 13 + 40, y / 13 - 20), g3 = ruido(x / 1.3, y / 1.3);
-    let v = 146 + g1 * 16 + g2 * 8 + g3 * 5 + grano * 12;
-    let r = v * 1.0, g = v * 0.965, b = v * 0.885;
+    // Calibrado en el fotograma (Necoclí, hora dorada, 13-11): con 146 la grava salía a lum 172 y crema (×3,7 la selva);
+    // grava de albedo ~0,25 frente a dosel ~0,05 da ≈ ×2,2 en sRGB: 96 aquí → ~115 tras la película. Gris neutro: la
+    // película ya la calienta.
+    let v = 96 + g1 * 12 + g2 * 6 + g3 * 4 + grano * 9;
+    let r = v * 1.0, g = v * 0.975, b = v * 0.93;
     // Caliche/arena de relleno más clara y cálida en manchas grandes.
     const cal = sstep(0.18, 0.42, fbm(x / 110 - 31, y / 110 + 17));
-    r += cal * 14; g += cal * 10; b += cal * 3;
+    r += cal * 10; g += cal * 7; b += cal * 2;
     // Anillo de servicio de tierra apisonada alrededor de la losa (lado 150 m): rodadas de grúas y camiones.
     const ax = Math.abs(x), ay = Math.abs(y);
     const anillo = Math.max(ax, ay) - 75;
@@ -111,21 +114,21 @@ export const pintarClaroPlataforma = (N = 1536) => {
     const verde = Math.max(hierba, matas * 0.8);
     if (verde > 0) {
       const t = fbm(x / 9 - 3, y / 9 + 8);
-      const hr = 92 + t * 14 + grano * 10, hg = 104 + t * 16 + grano * 10, hb = 62 + t * 8 + grano * 6;
+      const hr = 66 + t * 10 + grano * 8, hg = 80 + t * 12 + grano * 8, hb = 46 + t * 6 + grano * 5;
       r = r * (1 - verde) + hr * verde; g = g * (1 - verde) + hg * verde; b = b * (1 - verde) * 1 + hb * verde;
     }
     // Rebrote oscuro (matorral, palmas jóvenes) pegado al bosque: manchas de copa pequeñas.
     const rebrote = (1 - sstep(1, 9, d)) * sstep(-0.05, 0.25, fbm(x / 4 + 50, y / 4 - 50) + 0.25 * (1 - d / 9));
     if (rebrote > 0) {
       const t = ruido(x / 2.2, y / 2.2);
-      r = r * (1 - rebrote) + (52 + t * 10) * rebrote; g = g * (1 - rebrote) + (66 + t * 12) * rebrote; b = b * (1 - rebrote) + (40 + t * 6) * rebrote;
+      r = r * (1 - rebrote) + (38 + t * 8) * rebrote; g = g * (1 - rebrote) + (52 + t * 9) * rebrote; b = b * (1 - rebrote) + (34 + t * 5) * rebrote;
     }
     // Camino perimetral: dos rodadas de tierra roja-parda (laterita) dentro de la franja.
     const dc = Math.abs(d - CLARO.camino - 2 * fbm(x / 50 + 3, y / 50));
     if (dc < CLARO.semiCamino + 0.8) {
       const f = 1 - sstep(CLARO.semiCamino - 0.6, CLARO.semiCamino + 0.8, dc);
       const surco = Math.abs(dc - 1.1) < 0.45 ? 0.88 : 1;
-      const tr = (126 + g2 * 10) * surco, tg = (110 + g2 * 8) * surco, tb = (90 + g2 * 6) * surco;
+      const tr = (98 + g2 * 8) * surco, tg = (84 + g2 * 6) * surco, tb = (68 + g2 * 5) * surco;
       r = r * (1 - f) + tr * f; g = g * (1 - f) + tg * f; b = b * (1 - f) + tb * f;
     }
     // Borde de las copas: alfa en ~2 m (nítido a escala de copa).
