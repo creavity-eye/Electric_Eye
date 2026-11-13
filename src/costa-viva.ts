@@ -14,6 +14,7 @@
 // z13,6 por erosión y cambio de la playa), la espuma sigue a OSM. Pendiente: alinearla con el agua detectada en la foto.
 // Determinista: el mismo fotograma da los mismos píxeles (sin reloj interno ni azar).
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
+import {GLSL_RECORTES, recortesTeselas} from './teselas-solape';
 
 export const ID_COSTA = 'costa-viva';
 export const FUENTE_COSTA = 'costa';
@@ -57,7 +58,9 @@ uniform vec3 u_arr;
 uniform vec2 u_tanfov;
 uniform vec2 u_res;
 uniform float u_calidez;
+uniform float u_diag;      // diagnóstico (window.eeCostaDiag): pinta la tesela
 out vec4 fragColor;
+${GLSL_RECORTES}
 
 float h21(vec2 c) { c = mod(c, 512.0); return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) {
@@ -72,7 +75,9 @@ float fbm(vec2 q, float esc) {
 }
 
 void main() {
+  if (recortado(v_uv)) discard;   // lo pinta una tesela de más detalle (src/teselas-solape.ts)
   vec4 c = texture(u_costa, v_uv);
+  if (u_diag > 0.5) { if (u_paso > 0.5) fragColor = vec4(c.g < 0.002 ? vec3(1.0, 0.0, 1.0) : vec3(0.0, c.r, 0.0), 1.0); else fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
   if (c.g < 0.002) discard;            // tesela sin costa de mar cerca
   // Exposición al mar abierto (servidor: G): 0 dársena, canal o río mapeado como mar … 1 costa abierta.
   float expo = smoothstep(0.30, 0.85, c.g);
@@ -94,7 +99,10 @@ void main() {
       // Solo en costa abierta (fondo de arena); en dársenas y junto a muelles la foto se queda como está, sin halo.
       // Rampa larga y suave con la distancia (sin manchas: la exposición solo modula, ya llega suavizada del servidor).
       vec3 somera = mix(vec3(1.0), vec3(1.07, 1.11, 1.07), mix(0.5, 1.0, expo) * smoothstep(0.0, 25.0, d) * (1.0 - smoothstep(40.0, 220.0, d)));
-      vec3 honda = vec3(0.70, 0.80, 0.92);
+      // Más honda: un pelo más oscura y azul hasta ~600 m; mar adentro, identidad (12-11): el agua abierta la pone
+      // src/agua-viva.ts, y oscurecer aquí ×0,7–0,9 apagaba el golfo de Urabá (casi negro) y dibujaba el contorno de
+      // cada tesela de costa cargada o no (rectángulos de otro brillo).
+      vec3 honda = mix(vec3(0.88, 0.93, 0.98), vec3(1.0), smoothstep(250.0, 650.0, d));
       vec3 agua = mix(somera, honda, smoothstep(0.0, 1.0, k));
       // Arena mojada: 0–(10…26) m tierra adentro, más ancha en playa; borde irregular (la resaca no llega igual).
       float ancho = mix(10.0, 34.0, playa) * (0.7 + 0.6 * fbm(v_q, 18.0));
@@ -148,6 +156,8 @@ void main() {
     vec3 cuerpo = vec3(0.07, 0.125, 0.13), cielo = vec3(0.66, 0.72, 0.78);
     float at = 0.6 * cerca;
     col = mix(cuerpo, cielo, refl) * at; alfa = at;
+    // (12-11, 2.ª vuelta) El agua de costa abierta la pinta ya src/agua-viva.ts por estas mismas teselas (pase de costa,
+    // desde la orilla): sin velo aparte, que dejaba un borde visible donde empezaba el oleaje.
   }
 
   // Espuma de rompiente. Referente: playas del Caribe y del golfo vistas en satélite a 0,5–10 m/px (franja blanca rota,
@@ -190,7 +200,9 @@ void main() {
   vec3 H = normalize(u_sol + V);
   float nh = max(dot(N, H), 0.0);
   float brillo = (0.06 * pow(nh, 60.0) + 0.55 * pow(nh, 700.0) * smoothstep(0.8, 0.25, pxm)) * smoothstep(0.0, 0.08, u_sol.z);
-  brillo *= mar * (1.0 - espuma);
+  // Solo junto a la orilla (≤ ~0,5–1 km): mar adentro el reflejo del sol es de src/agua-viva.ts (si no, salía doble y
+  // con el contorno de las teselas de costa).
+  brillo *= mar * (1.0 - espuma) * (1.0 - smoothstep(400.0, 1100.0, d));
   vec3 colSol = mix(vec3(1.0, 0.97, 0.90), vec3(1.0, 0.82, 0.58), u_calidez);
   col += colSol * brillo;
   alfa = clamp(alfa + brillo * 0.6, 0.0, 1.0);
@@ -279,7 +291,7 @@ export class CapaCosta implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_org', 'u_costa', 'u_paso', 'u_foto', 'u_t', 'u_op',
-      'u_mar', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_calidez']) u[n] = gl.getUniformLocation(p, n);
+      'u_mar', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_calidez', 'u_diag', 'u_recortes']) u[n] = gl.getUniformLocation(p, n);
     const r = {p, u};
     this.progs.set(sd.variantName, r);
     return r;
@@ -324,11 +336,15 @@ export class CapaCosta implements CustomLayerInterface {
     gl.uniform2f(u.u_res, can.width, can.height);
     gl.uniform1f(u.u_calidez, this.sol.calidez);
     gl.uniform1i(u.u_costa, 0);
+    const diag = (globalThis as unknown as {eeCostaDiag?: {activo?: boolean; teselas?: unknown[]}}).eeCostaDiag;
+    gl.uniform1f(u.u_diag, diag?.activo ? 1 : 0);
+    if (diag) diag.teselas = coords.map((c) => ({oz: c.overscaledZ, ...c.canonical, tex: !!gestor.getTile(c)?.texture}));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo!);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.SHORT, false, 4, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo!);
 
+    const recortes = recortesTeselas(coords);
     // Paso 0 (multiplicar la foto) solo en estilos foto; paso 1 (encima) siempre.
     for (const paso of this.foto ? [0, 1] : [1]) {
       if (paso === 0) gl.blendFunc(gl.DST_COLOR, gl.SRC_ALPHA);
@@ -341,6 +357,7 @@ export class CapaCosta implements CustomLayerInterface {
         const tm = metrosTesela(z, y);
         // Origen en metros, en doble precisión y módulo 4096 (periodo del ruido): sin pérdida de detalle ni costuras.
         const md = (v: number) => v - 4096 * Math.floor(v / 4096);
+        gl.uniform4fv(u.u_recortes, recortes.get(c)!);
         gl.uniform4f(u.u_org, md((x + c.wrap * 2 ** z) * tm), md(y * tm), tm, tm);
         const pd = o.getProjectionData({tileID: {wrap: c.wrap, canonical: {x, y, z}}, applyGlobeMatrix: true}) as unknown as {
           mainMatrix: Float32Array; tileMercatorCoords: number[]; clippingPlane: number[]; projectionTransition: number; fallbackMatrix: Float32Array};

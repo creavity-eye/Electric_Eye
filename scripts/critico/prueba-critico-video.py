@@ -79,6 +79,23 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
     if 'ESCALA' in (Path(d) / 'informe.md').read_text():
         fallos += 1; print('MAL: una nube que solo se oscurece un poco se marca como salto de escala')
+# 6) MAR (12-11, queja del usuario «el mar, ya llevas 2 días con el mar y nada»): el fotograma real de antes del reel
+#    Necoclí → ISS (t = 27 s: golfo pardo casi negro con un rectángulo claro de teselas) da MAR alto; el mismo plano después
+#    del arreglo, una foto Sentinel-2 del golfo y la lámina regional sana del Caribe (océano hondo azul marino) no.
+CAL = R / 'scripts' / 'critico' / 'calibracion'
+def mar(nombre):
+    with tempfile.TemporaryDirectory() as d:
+        Image.open(CAL / nombre).convert('RGB').save(Path(d) / 't000.png')
+        (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'mar.json', 'fps': 1, 'fotos': [{'t': 0, 'archivo': 't000.png', 'cajas': []}],
+                                                       'ancho': 960, 'alto': 540}))
+        subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+        return (Path(d) / 'informe.md').read_text()
+antes = mar('mar-antes-t27.jpg')
+if 'casi negra' not in antes or 'bloque rectangular' not in antes:
+    fallos += 1; print('MAL: el golfo casi negro con un rectángulo de teselas (reel t27, antes) no da los dos MAR')
+for sano in ('mar-despues-t27.jpg', 'mar-referente-s2.jpg', 'sano-region.jpg'):
+    if (CAL / sano).exists() and '| MAR |' in mar(sano):
+        fallos += 1; print(f'MAL: {sano} (agua sana) da MAR')
 # 5b) ENCUADRE (12-11, t26): manchas claras del horizonte repartidas por la franja de arriba no se «salen del cuadro»;
 # un cohete claro que toca el borde de arriba, sí.
 def encuadre(dibujo):
@@ -146,5 +163,5 @@ for n in (11, 12, 13, 186, 187, 206, 207, 208, 209, 210, 469):
     h = hallazgos_quemado(medir_quemado(Image.open(R / 'docs' / 'referencias' / 'ai-telly' / f'f_{n:04d}.jpg')))
     if h:
         fallos += 1; print(f'MAL: el referente AI Telly f_{n:04d} se marca QUEMADO: {h}')
-print('crítico de vídeo (ESCALA con objetos que salen del cuadro; QUEMADO): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
+print('crítico de vídeo (ESCALA con objetos que salen del cuadro; MAR; QUEMADO): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
 sys.exit(1 if fallos else 0)

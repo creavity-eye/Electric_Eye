@@ -22,6 +22,17 @@ TEXTOS_MAX = 4        # bloques de texto a la vez
 SAT_FOTO = 0.55       # un fotograma por encima: color quemado
 SAT_VIDEO = 0.40      # mediana del vídeo por encima: todo el vídeo saturado
 CONTRASTE_SUJETO = 0.10  # diferencia de luminancia del cohete/penacho con su entorno inmediato
+# Mar (queja del usuario 12-11: «el mar, ya llevas 2 días con el mar y nada»; reel Necoclí → ISS t = 26–29 s: golfo casi
+# negro y pardo con un rectángulo claro de teselas). Referentes medidos (misma luminancia gris() que aquí): Sentinel-2 sin
+# nubes del golfo de Urabá (EOX s2cloudless) 0,24; mar abierto de AI Telly (f_0520) 0,20; el render malo daba 0,15–0,17
+# con la tierra del mismo cuadro a 0,30–0,40.
+MAR_FRACCION = 0.10   # el agua tiene que ocupar al menos esto del cuadro para juzgarla
+MAR_LUM_MIN = 0.18    # mediana de luminancia del agua por debajo (con la tierra iluminada): mar casi negro (malo 0,15–0,175)
+MAR_TIERRA_LIT = 0.24 # mediana de la tierra a partir de la cual el cuadro es «de día» (de noche el mar oscuro es real)
+MAR_TURBIO_RB = 0.55  # R/B del agua por encima: verde pardo turbio. El océano hondo SÍ es azul marino oscuro en satélite
+                      # (lámina regional sana del Caribe: lum 0,14, R/B 0,45; AI Telly 0,20, R/B 0,44): no es fallo.
+MAR_RECTA = 0.14      # borde recto (±10° de horizontal/vertical) dentro del agua más largo que esto del lado del cuadro
+MAR_SALTO = 0.025     # salto de luminancia mínimo a los dos lados de ese borde (costura de teselas de otro brillo)
 # QUEMADO (queja del usuario 12-11, t27–27,5 del reel Necoclí → ISS: «los colores, está quemado esto, muy quemado… que
 # siempre se vea cálido, armónico»): tierra amarillo-verde ácida, crestas en rayas claras/oscuras duras y el pueblo en
 # crema. Se mide SOLO la tierra (sin agua, cielo ni acero claro; medir_quemado) a 640×360 y se compara con los 11 planos
@@ -173,6 +184,112 @@ def medir(ruta):
     return {'peq': peq, 'hist': hist / hist.sum(), 'vacio': float(liso.mean()), 'penacho': float(penacho.mean()),
             'sujeto': float(suj.mean()), 'borde': borde / float(h * w), 'mascara': penacho, 'sat': satm, 'suj': suj, 'suj_r': suj_r,
             'contraste': contraste}
+
+
+def mascara_agua(a, cajas=(), k=1.0):
+    """Agua del cuadro: azul ≥ rojo, verde ≤ 1,25 × azul (no vegetación), ni negra ni cielo/bruma clara, y en manchas
+    grandes (apertura + componentes ≥ 1 % del cuadro). Sin las cajas de texto."""
+    from scipy import ndimage
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    l = gris(a)
+    m = (b >= r * 1.02) & (g <= b * 1.25) & (l > 0.03) & (l < 0.55) & ((b - r) < 0.35)
+    H, W = m.shape
+    for c in cajas:
+        x0, y0, x1, y1 = [int(round(v * k)) for v in c['caja']]
+        m[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = False
+    m = ndimage.binary_opening(m, structure=np.ones((5, 5), bool))
+    lab, n = ndimage.label(m)
+    if n:
+        tam = ndimage.sum(m, lab, range(1, n + 1))
+        m = np.isin(lab, [i + 1 for i, t in enumerate(tam) if t >= 0.01 * H * W])
+    return m
+
+
+def rectas_en_agua(l, agua):
+    """Bordes rectos largos, casi horizontales o verticales (±10°), dentro del agua: costuras de teselas de otro brillo
+    (lo natural del mar —oleaje, manchas, estelas— no da escalones rectos de un 14 % del cuadro). Devuelve la recta más
+    larga como fracción del lado del cuadro y su salto de luz."""
+    from scipy import ndimage
+    H, W = l.shape
+    # Solo escalones NÍTIDOS (el salto ocurre en ~2 px): el borde suave de una isóbata o de una mancha de color natural
+    # (0,08 de luz en 20 px) no cuenta; la costura de dos teselas de otro brillo, sí.
+    ls = ndimage.gaussian_filter(l, 0.8)
+    gy, gx = np.gradient(ls)
+    # Lejos de la orilla (≥ 8 px a cada lado): la costa recta de una playa no es una costura.
+    dentro = ndimage.binary_erosion(agua, iterations=8)
+    mejor = (0.0, 0.0)
+    d = 4
+    for vertical in (True, False):
+        g1, g2 = (gx, gy) if vertical else (gy, gx)
+        # Agua a los dos lados del escalón (a ±6 px): un escalón que separa agua de tierra o de un rótulo no cuenta.
+        lado_a = np.roll(dentro, 6, axis=1 if vertical else 0) & np.roll(dentro, -6, axis=1 if vertical else 0)
+        borde = dentro & lado_a & (np.abs(g1) > 0.009) & (np.abs(g1) > 2.5 * np.abs(g2))
+        ys, xs = np.nonzero(borde)
+        if len(ys) < 20:
+            continue
+        lado = H if vertical else W
+        for ang in np.radians(np.arange(-10, 11, 2)):
+            # Recta x = x0 + y·tanθ (vertical) o y = y0 + x·tanθ (horizontal): acumula por x0 / y0.
+            pos = (xs - ys * np.tan(ang)) if vertical else (ys - xs * np.tan(ang))
+            sig = np.sign(g1[ys, xs])
+            for s_ in (-1, 1):
+                sel = sig == s_
+                if sel.sum() < 20:
+                    continue
+                # Celdas de 3 px de ancho; cada fila (o columna) a lo largo de la recta cuenta una vez (el borde
+                # suavizado mide 2–3 px de grueso).
+                # La recta cuenta por su tramo CONTINUO más largo (huecos ≤ 4 px) Y con el MISMO escalón de luz a lo
+                # largo de todo él (≥ 80 % de los puntos, midiendo a ±d px en TODOS los puntos del tramo, no solo en los
+                # de borde): las crestas del oleaje alineadas en una columna dan tramos casi seguidos pero con el
+                # escalón alternando de signo; la costura de dos teselas de otro brillo es un único escalón recto.
+                celda = np.floor((pos[sel] - pos.min()) / 3).astype(int)
+                largo = (ys if vertical else xs)[sel]
+                M = max(H, W) + 1
+                claves = np.unique(celda * M + largo)
+                cuenta = np.bincount(claves // M)
+                for c_ in np.argsort(cuenta)[::-1][:12]:
+                    if cuenta[c_] / float(lado) <= max(mejor[0], MAR_RECTA * 0.5):
+                        break
+                    v = np.sort(claves[claves // M == c_] % M)
+                    cortes_ = np.nonzero(np.diff(v) > 4)[0]
+                    tramos = np.diff(np.concatenate([[0], cortes_ + 1, [len(v)]]))
+                    ini = np.concatenate([[0], cortes_ + 1])
+                    j = int(tramos.argmax())
+                    v0, v1 = int(v[ini[j]]), int(v[ini[j] + tramos[j] - 1])
+                    run = (v1 - v0 + 1) / float(lado)
+                    if run <= mejor[0]:
+                        continue
+                    p0 = pos.min() + 3 * c_ + 1.5
+                    t_ = np.arange(v0, v1 + 1)
+                    if vertical:
+                        cx = np.round(p0 + t_ * np.tan(ang)).astype(int)
+                        ok_ = (cx - d >= 0) & (cx + d < W)
+                        dif = ls[t_[ok_], cx[ok_] + d] - ls[t_[ok_], cx[ok_] - d]
+                    else:
+                        cy = np.round(p0 + t_ * np.tan(ang)).astype(int)
+                        ok_ = (cy - d >= 0) & (cy + d < H)
+                        dif = ls[cy[ok_] + d, t_[ok_]] - ls[cy[ok_] - d, t_[ok_]]
+                    if len(dif) < 10:
+                        continue
+                    salto = float(abs(np.median(dif)))
+                    coherente = float((np.sign(dif) == np.sign(np.median(dif))).mean() * ((np.abs(dif) > 0.4 * salto).mean()))
+                    if salto >= MAR_SALTO and coherente >= 0.8:
+                        mejor = (run, salto)
+    return mejor
+
+
+def medir_mar(ruta, cajas=(), k=1.0):
+    a = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32) / 255
+    l = gris(a)
+    agua = mascara_agua(a, cajas, k)
+    frac = float(agua.mean())
+    if frac < MAR_FRACCION:
+        return {'frac': frac}
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    tierra = ~agua & (g > b * 1.1) & (l > 0.03)
+    recta, salto = rectas_en_agua(l, agua)
+    return {'frac': frac, 'lum': float(np.median(l[agua])), 'tierra': float(np.median(l[tierra])) if tierra.sum() > 500 else None,
+            'rb': float(r[agua].mean() / max(b[agua].mean(), 1e-3)), 'recta': recta, 'salto': salto}
 
 
 def areas_sin_bordes(s0, s1):
@@ -332,6 +449,24 @@ def main(carpeta):
                 ix = min(A[2], B[2]) - max(A[0], B[0]); iy = min(A[3], B[3]) - max(A[1], B[1])
                 if ix > 2 and iy > 2:
                     hallazgos.append(('alta', 'TEXTO', t, f'«{cajas[x]["texto"]}» pisa «{cajas[y]["texto"]}»'))
+    # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
+    for f in fotos:
+        # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).
+        if med[fotos.index(f)]['vacio'] > 0.05:
+            continue
+        im_w = Image.open(d / f['archivo']).size[0]
+        mm = medir_mar(d / f['archivo'], f.get('cajas', []), im_w / 1080.0)
+        f['mar'] = {k_: (round(v, 3) if isinstance(v, float) else v) for k_, v in mm.items()}
+        if 'lum' not in mm:
+            continue
+        if mm['tierra'] is not None and mm['tierra'] > MAR_TIERRA_LIT and mm['lum'] < MAR_LUM_MIN and mm['rb'] > MAR_TURBIO_RB:
+            hallazgos.append(('alta', 'MAR', f['t'], f'agua turbia casi negra: luminancia mediana {mm["lum"]:.2f} (< {MAR_LUM_MIN}; Sentinel-2 del golfo '
+                                                     f'0,24) con R/B {mm["rb"]:.2f} y la tierra iluminada a {mm["tierra"]:.2f}'))
+        # Solo en planos de mapa de día (tierra iluminada) y con un salto de costura (≤ 0,2): en el espacio el limbo de la
+        # Tierra, los paneles de texto o una nube contra el mar dan escalones rectos de 0,26–0,28 que no son teselas.
+        if mm['recta'] > MAR_RECTA and mm['tierra'] is not None and mm['tierra'] > MAR_TIERRA_LIT and mm['salto'] <= 0.2:
+            hallazgos.append(('alta', 'MAR', f['t'], f'bloque rectangular en el agua: borde recto de {mm["recta"]*100:.0f} % del cuadro con salto de luz '
+                                                     f'{mm["salto"]:.2f} (costura de teselas de otro brillo)'))
     mediana = float(np.median(planos)) if planos else 0
     sat_video = float(np.median([m['sat'] for m in med]))
     if sat_video > SAT_VIDEO:

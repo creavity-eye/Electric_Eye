@@ -28,7 +28,7 @@ const SAL = resolve(op('salida', join(RAIZ, '.tmp/critico', basename(proyectoRut
 rmSync(SAL, {recursive: true, force: true});
 mkdirSync(SAL, {recursive: true});
 
-const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {cwd: RAIZ, stdio: 'ignore', detached: true});
+const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1', ...(op('dist', '') ? ['--outDir', op('dist', '')] : [])], {cwd: RAIZ, stdio: 'ignore', detached: true});
 let nav, codigo = 1;
 try {
   let listo = false;
