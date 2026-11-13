@@ -158,7 +158,7 @@ vec3 ruidoD(vec2 p) {
               ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va));
 }
 // Pendiente del oleaje resuelto en este píxel (d: metros desde el centro de la cámara; fp: metros por píxel). Cada octava
-// entra con su tamaño real solo si mide ≥ ~3 px (fundido 2–4,5 px: sin aliasing ni centelleo); las más finas no se
+// entra con su tamaño real solo si mide ≥ ~5 px (fundido 3–7 px: sin aliasing ni centelleo); las más finas no se
 // dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Octavas de larga a corta.
 const float GIROS_OLA[3] = float[3](-0.6, 0.0, 0.6);
 const float ESC_OLA[3] = float[3](1.12, 1.0, 0.89);
@@ -167,7 +167,10 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
   varRes = 0.0;
   for (int i = 0; i < NOLAS; i++) {
     vec4 o = u_ola[i];
-    float w = smoothstep(2.0, 4.5, o.w / fp);
+    // Fundido 3–7 px (13-11, «mar cerca»): con 2–4,5 px la octava que cae a 4–5 px entraba entera y a z16 el contraste
+    // fino del agua (0,066) pasaba el de la ortofoto IGN (0,015–0,028; límite 0,06): una foto aérea ya promedia lo que mide
+    // pocos píxeles. Su pendiente pasa a la estadística de destellos (varRes).
+    float w = smoothstep(3.0, 7.0, o.w / fp);
     if (w <= 0.0) break;
     // Tres trenes por octava (13-11, «mar cerca»): direcciones a −34°, 0° y +34° y longitudes ×1,12, ×1, ×0,89, cada uno en su
     // rejilla. Un solo tren por octava (celdas de λ/2 × λ) era casi de banda estrecha y dibujaba crestas casi paralelas a
@@ -295,7 +298,10 @@ void main() {
   float tan2 = (1.0 - ct * ct) / (ct * ct);
   float pCM = exp(-tan2 / s2) / (3.14159 * s2 * ct * ct * ct * ct);
   float Fh = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
-  float esp = 6.0 * Fh * pCM / (4.0 * max(V.z, 0.15)) * step(0.0, L.z);
+  // A escala de calle (z ≥ 13–15) los destellos son facetas sueltas de las olas resueltas: a z16 eran el 1,9 % de los
+  // píxeles (> 6 MAD) y casi todo el contraste fino (0,057; sin ellos 0,033) frente al 0,1 % de la ortofoto IGN
+  // (13-11, «mar cerca»): se atenúan al 40 % ahí; la estela ancha del sol a escala de región no cambia.
+  float esp = 6.0 * mix(1.0, 0.4, smoothstep(13.0, 15.0, u_zoom)) * Fh * pCM / (4.0 * max(V.z, 0.15)) * step(0.0, L.z);
   // Fresnel (Schlick, agua n = 1,33) con el cielo de la bruma de mapa.
   float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
   // Cielo reflejado con su degradado (horizonte claro, cenit más azul): la pendiente de cada ola cambia lo que refleja,
