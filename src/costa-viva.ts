@@ -395,6 +395,29 @@ const colorMar = (map: MapLibre): [number, number, number] | null => {
  * Pone (o quita) la costa viva y le da el tiempo del vídeo y el sol del mapa. Se llama en cada pasada de capas
  * (src/capas.ts); el agua no avanza sola.
  */
+/**
+ * Las fuentes de la orilla (distancia a la orilla de OSM: la de la costa viva, z10–14, y la red baja del pase de costa
+ * del agua viva, z10–11) van en el estilo DESDE EL PRINCIPIO y las PRIMERAS de sus fuentes, con su capa de datos invisible.
+ * 13-11, render del PC (RTX 4050, piezas de 300 fotogramas): con la cámara de seguimiento de t≈7,6 y t≈27 (zoom ~15,4,
+ * inclinación 48°) la cobertura pide ~840 teselas que el servidor pinta una a una, y MapLibre lleva TODAS las imágenes por
+ * una sola cola (16 a la vez, en orden de llegada). La costa se añadía en el primer fotograma, detrás de esas 840: sus 67
+ * teselas se quedaban «cargando» sin llegar a pedirse (0 peticiones /costa), el mapa no llegaba a «listo» y el golfo salía
+ * con la foto cruda (bloques del mosaico Sentinel-2) y el etalonaje medía la franja somera como tierra (PUEBLO-CREMA).
+ * Primeras en el estilo, sus teselas (pequeñas y baratas) entran en la cola antes que las de la cobertura en cada pasada.
+ */
+export const costaEnEstilo = (estilo: {sources: Record<string, unknown>; layers: {id: string; type: string}[]}, conBaja: boolean) => {
+  const url = new URL('costa/', document.baseURI).href + '{z}/{x}/{y}.png';
+  const nuevas: Record<string, unknown> = {[FUENTE_COSTA]: {type: 'raster', tiles: [url], tileSize: 256, minzoom: 10, maxzoom: 14}};
+  if (conBaja) nuevas['costa-baja'] = {type: 'raster', tiles: [url], tileSize: 256, minzoom: 10, maxzoom: 11};
+  for (const id of Object.keys(nuevas)) delete estilo.sources[id];
+  estilo.sources = {...nuevas, ...estilo.sources};
+  const i = estilo.layers.findIndex((l) => l.type === 'symbol');
+  const capas = [{id: ID_DATOS, type: 'raster', source: FUENTE_COSTA, minzoom: 10, paint: {'raster-opacity': 0}},
+    ...(conBaja ? [{id: 'costa-baja-datos', type: 'raster', source: 'costa-baja', minzoom: 10, paint: {'raster-opacity': 0}}] : [])]
+    .filter((c) => !estilo.layers.some((l) => l.id === c.id));
+  estilo.layers.splice(i < 0 ? estilo.layers.length : i, 0, ...(capas as {id: string; type: string}[]));
+};
+
 export const fijarCosta = (map: MapLibre, activa: boolean, t: number, estilo: string,
   sol?: {azimut: number; elevacion: number; calidez?: number}) => {
   const hay = !!map.getLayer(ID_COSTA);

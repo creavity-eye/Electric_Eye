@@ -8,7 +8,7 @@ import {ultimaMultitud} from './multitud';
 import {etalonajeCPU, etalonajeHiperreal, placaCreditos} from './overlay';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
-import {abrirSesionPiezas, capturarPNG, capturarVarios, exportarVideo} from './exportar';
+import {abrirSesionPiezas, capturarPNG, capturarVarios, estadoFuentes, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {leerPerfil, perfilActivo} from './perfil';
@@ -109,6 +109,8 @@ window.eeFoto = async (p, anchoCss, t) => {
 };
 
 /** Rótulos, leyenda y tamaños del último cuadro del viaje al espacio (scripts/prueba-espacio-base.mjs). */
+// Estado de las fuentes por teselas del último mapa (scripts/prueba-costa-carga.mjs).
+(window as unknown as {eeEstadoFuentes?: () => unknown}).eeEstadoFuentes = estadoFuentes;
 (window as unknown as {eeEspacio?: () => unknown}).eeEspacio = () => JSON.parse(JSON.stringify(ULTIMO_ESPACIO));
 
 /** Rótulos del estilo Hiperreal en el último fotograma (scripts/prueba-hiperreal.mjs). */

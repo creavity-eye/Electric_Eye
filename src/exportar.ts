@@ -9,6 +9,7 @@ import * as maplibregl from 'maplibre-gl';
 import type {BufferTarget, Mp4OutputFormat, WebMOutputFormat} from 'mediabunny';
 import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, ponerVista, type Vista, vistaEn, zoomSuelo} from './camara';
 import {precargarModelos} from './modelos3d';
+import {costaEnEstilo} from './costa-viva';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
 import {precargarTematicas} from './tematicas';
 import {precargarCapaHistorica} from './capa-historica';
@@ -160,6 +161,53 @@ const fijarNivelDeDetalle = (estilo: maplibregl.StyleSpecification, p: Proyecto,
  * Cuántos datos pinta el mapa en una caja (fracciones 0–1 del cuadro): rótulos, burbujas y símbolos pesan 3; áreas y
  * líneas temáticas, 1. Sirve para poner la leyenda donde no tape nada.
  */
+/**
+ * Estado de las fuentes por teselas del último mapa del render (pruebas: scripts/prueba-costa-carga.mjs). Por fuente: si
+ * está cargada su descripción, pausada, en uso, cuántas teselas quiere el encuadre y en qué estado están.
+ */
+let ultimoEstado: Record<string, unknown> = {};
+/** Lo que duró la última espera de «mapa listo» y si se agotó (pruebas). */
+let ultimaEspera = {ms: 0, agotada: false};
+/** Esperas de cada fotograma desde el último mapa creado: [t, ms, agotada]. */
+let esperas: [number, number, boolean, Record<string, unknown>?][] = [];
+export const estadoFuentes = () => ({...ultimoEstado, esperas});
+const medirFuentes = (mapa: maplibregl.Map) => {
+  const m = mapa as unknown as {style?: {tileManagers?: Record<string, GestorDiag>}} | null;
+  const out: Record<string, unknown> = {};
+  for (const [id, g] of Object.entries(m?.style?.tileManagers ?? {})) {
+    const teselas = g._inViewTiles?.getAllIds?.().map((k: string) => g._inViewTiles!.getTileById(k)) ?? [];
+    const estados: Record<string, number> = {};
+    for (const t of teselas) estados[t?.state ?? '?'] = (estados[t?.state ?? '?'] ?? 0) + 1;
+    out[id] = {cargada: g._sourceLoaded, pausada: g._paused, usada: g.used, visibles: g.getVisibleCoordinates?.().length ?? null, estados,
+      tipo: g._source?.type, min: g._source?.minzoom, max: g._source?.maxzoom};
+  }
+  return out;
+};
+type GestorDiag = {_sourceLoaded?: boolean; _paused?: boolean; used?: boolean; getVisibleCoordinates?: () => unknown[];
+  _inViewTiles?: {getAllIds?: () => string[]; getTileById: (k: string) => {state?: string} | undefined};
+  _source?: {type?: string; minzoom?: number; maxzoom?: number}};
+
+/**
+ * Nivel de las teselas de la cobertura con la cámara de seguimiento (13-11, render del PC del reel Necoclí → ISS): la
+ * cámara mira a un punto EN EL AIRE (el propulsor a 8 km) con el zoom del vehículo, y MapLibre elegía las teselas del
+ * suelo como si estuviera a esa distancia: a t≈27 (zoom 15,4, inclinación 48°) pedía ~840 teselas z16 de cobertura que se
+ * pintaban a ~30 px (256 px de imagen en 30: ×8 de más), el servidor las pintaba una a una y la espera del mapa era el
+ * 80 % del fotograma (tres fotogramas seguidos agotaban la espera y el render paraba). Se resta a su nivel la diferencia
+ * entre el zoom de la vista y el del suelo en el rayo central (zoomSuelo hace lo mismo con el del borde de arriba para el
+ * relieve); sin cámara de seguimiento, nada cambia.
+ */
+const nivelSueloCobertura = (map: maplibregl.Map, v: Vista) => {
+  const d = v.elevacion ? Math.max(0, Math.floor(v.zoom - zoomSuelo({...v, inclinacion: Math.max(0, v.inclinacion - CAMPO_VERTICAL / 2)}) - 0.5)) : 0;
+  // Por debajo de ~60° de inclinación MapLibre pide TODO el cuadro a un solo nivel (el del zoom de la vista y el tamaño de
+  // tesela de la fuente): se baja ese nivel declarando la tesela 2^d veces más grande (la imagen y su URL no cambian).
+  for (const id of ['cobertura-suelo', 'cobertura-suelo-grano']) {
+    const src = map.getSource(id) as unknown as {tileSize?: number} | undefined;
+    if (!src) continue;
+    const ts = 256 * 2 ** d;
+    if (src.tileSize !== ts) { src.tileSize = ts; map.triggerRepaint(); }
+  }
+};
+
 export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
@@ -362,10 +410,13 @@ class Renderizador {
     // los 'render' por fotograma con ?perfil=1). La imagen no cambia: se esperaba a 'idle', que ya era el valor final.
     estilo.transition = {duration: 0, delay: 0};
     if (this.mapaTapado) vaciarMapaBase(estilo);
+    // Orilla de OSM en el estilo desde el principio y antes que la cobertura en la cola de imágenes (src/costa-viva.ts).
+    if (this.p.opciones?.costaViva !== false) costaEnEstilo(estilo as never, this.p.estilo === 'hiperreal' || this.p.estilo === 'satelite');
     // ?trabajadores=N: hilos de MapLibre para teselas (por defecto 1 fuera de Safari). Solo para medir en el PC con
     // scripts/comparar-render-mapa.mjs --despues=trabajadores=N; vale antes del primer mapa. Sin el parámetro, como siempre.
     const trabajadores = Number(q.get('trabajadores'));
     if (Number.isInteger(trabajadores) && trabajadores >= 1 && trabajadores <= 8) maplibregl.setWorkerCount(trabajadores);
+    esperas = [];
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -641,6 +692,7 @@ class Renderizador {
       this.dibujarYa(); // con dibujo, como antes: es un repintado por corte y así el asiento es el mismo
     }
     if (v) medir('jumpTo', () => ponerVista(this.map, v, desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho)));
+    if (v) nivelSueloCobertura(this.map, v);
     if (cambia) {
       this.verRelieve(fuente);
       this.fuenteRelieve = fuente;
@@ -654,6 +706,8 @@ class Renderizador {
     }
     this.rendersFotograma = 0;
     await medirAsync('esperarListo', () => this.esperarListo(t));
+    ultimoEstado = {t, espera: {...ultimaEspera}, ...medirFuentes(this.map)};
+    esperas.push([t, ultimaEspera.ms, ultimaEspera.agotada, Object.fromEntries(Object.entries(ultimoEstado).filter(([k]) => /cobertura-suelo|^costa|img-hiperreal$|luz-relieve/.test(k)).map(([k, v]) => [k, (v as {visibles?: number}).visibles]))]);
     // Leyenda viva de Coberturas con WorldCover 10 m (src/coberturas.ts): se espera a que llegue la del encuadre.
     if (this.p.estilo === 'coberturas') await coberturasFinasListas(this.map);
     sincronizar('gpu.mapa', this.map.getCanvas());
@@ -689,7 +743,16 @@ class Renderizador {
     // Color del agua por región (src/agua-viva.ts): una imagen propia que MapLibre no cuenta como tesela pendiente.
     if (this.p.estilo === 'hiperreal' || this.p.estilo === 'satelite') await colorAguaListo();
     const t0 = performance.now();
-    const limite = t0 + 30000; // red caída o tesela que no llega: no bloquear para siempre
+    // Red caída o tesela que no llega: no bloquear para siempre. Pero «lento» no es «colgado» (13-11, render del PC: con la
+    // cámara de seguimiento la cobertura pide ~840 teselas que el servidor pinta una a una y tres fotogramas seguidos
+    // agotaban los 30 s fijos con teselas llegando sin parar; el render paraba como «¿sin internet?»). El plazo cuenta
+    // desde la ÚLTIMA tesela que llegó: 30 s sin ninguna es estar colgado; mientras lleguen, se espera (tope de 6 min).
+    let ultimaLlegada = t0;
+    ultimaEspera = {ms: 0, agotada: false};
+    const alLlegar = (e: {tile?: unknown}) => { if (e.tile) ultimaLlegada = performance.now(); };
+    m.on('sourcedata', alLlegar);
+    const limiteDuro = t0 + 360000;
+    const agotado = () => { const ahora = performance.now(); return ahora > ultimaLlegada + 30000 || ahora > limiteDuro; };
     // Las fronteras de una época no esperan a un reloj fijo: se espera a que estén (epocasListas), con un tope alto solo
     // para no colgar el render si el archivo no existe (90 s; el render lo cuenta como espera agotada).
     const epocas = () => t == null || epocasListas(m, this.p, t);
@@ -722,18 +785,21 @@ class Renderizador {
       porIdle = false;
       if (!conEpocas && t != null && performance.now() <= limiteEpocas) {
         // Vuelve a aplicar: el hueco de la época se asigna cuando llega su archivo (aplicarEpocas).
-        if (performance.now() > limite - 25000) {
+        if (performance.now() > t0 + 5000) {
           await precargarEpocas(this.p);
           aplicarElementos(m, this.p, t);
         }
         continue;
       }
-      if (performance.now() > limite || performance.now() > limiteEpocas) {
+      if (agotado() || performance.now() > limiteEpocas) {
         // Espera agotada de verdad (red caída o tesela que no llega): el render en segundo plano lo cuenta.
         (window as unknown as {eeTeselasAgotadas?: () => void}).eeTeselasAgotadas?.();
+        ultimaEspera.agotada = true;
         break;
       }
     }
+    m.off('sourcedata', alLlegar);
+    ultimaEspera.ms = Math.round(performance.now() - t0);
     // Sin 'idle' (espera agotada) o si el último repintado no llegó a dibujar: repintado síncrono para que el lienzo
     // refleje el último estado.
     if (!porIdle || this.sinDibujar) this.dibujarYa();
