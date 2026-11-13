@@ -131,7 +131,8 @@ if (-not $ok) {
 } else {
   # ---- 4. Encargar el render ----
   $p = Get-Content (Join-Path $Repo $Proyecto) -Raw -Encoding UTF8
-  $body = '{"anchoCss":960,"proyecto":' + $p + '}'
+  # perfil: la pagina 1 mide cuanto cuesta cada paso del fotograma (sale en el registro, en el estado y en informe.json).
+  $body = '{"anchoCss":960,"perfil":true,"proyecto":' + $p + '}'
   try {
     $t = Invoke-RestMethod "$web/api/render" -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 60
     $id = $t.id

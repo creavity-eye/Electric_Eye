@@ -23,9 +23,10 @@ if (process.env.EE_RENDER_ANTES) ajustes.set('antes', process.env.EE_RENDER_ANTE
 const PUERTO_WEB = Number(process.env.EE_PUERTO_WEB ?? 5174);
 const PUERTO_PUENTE = Number(process.env.EE_PUERTO ?? 5175);
 /** Página del render de un trabajo: el borrador rápido va siempre sin supermuestreo (?ss=1). */
-const urlRender = (t) => {
+const urlRender = (t, {perfil = false} = {}) => {
   const q = new URLSearchParams(ajustes);
   if (t?.borrador) q.set('ss', '1');
+  if (perfil) q.set('perfil', '1'); // coste por paso de cada fotograma (src/perfil.ts), solo en la página 1
   return `http://127.0.0.1:${PUERTO_WEB}/render.html${q.size ? `?${q}` : ''}`;
 };
 // Solo para pruebas sin navegador (scripts/prueba-servidor.mjs): EE_RENDER_SIMULADO=<ms por fotograma> simula el render.
@@ -512,7 +513,7 @@ const datosEstado = (t) => {
     transcurridoS: t.primerInicio ? Math.round(((t.fin ?? Date.now()) - t.primerInicio) / 1000) : q.segundos,
     restanteS: q.restante, sinAvanceS: q.sinAvanceS ?? null, limiteSinAvanceS: t.interno?.limiteSinAvanceS?.() ?? null,
     prevision: [t.prevision, t.escalado].filter(Boolean).join(' · ') || null, aviso: t.aviso, error: t.fase === 'error' ? t.error : t.ultimoError ?? null,
-    ruta: t.ruta, queHacer};
+    ruta: t.ruta, queHacer, perfil: t.perfilAcum ? resumenPerfil(t.perfilAcum) : null};
 };
 let ultimoEstado = null;
 /** Escribe salidas/estado-render.txt (texto plano, español claro). Nunca falla: el render sigue aunque no se pueda escribir. */
@@ -651,6 +652,20 @@ const motorSimulado = async (t, ctl) => {
 /** Veces que se repite una misma pieza antes de dar el render por fallido. */
 const REINTENTOS_PIEZA = 3;
 const coma2 = (x) => x.toFixed(2).replace('.', ',');
+/**
+ * Resumen del perfil: los pasos principales en ms por fotograma grabado y su parte del total (fotogramaTotal). Los pasos
+ * son los de src/perfil.ts: esperarListo (teselas y datos), gpu.mapa (dibujo del mapa), componerMapa / cm.* (lente,
+ * película, profundidad), pintarOverlay, analisisCalidad (lectura de píxeles), hojas, codificar, ae.* (elementos).
+ */
+export const resumenPerfil = (acum) => {
+  // Por llamada (los fotogramas de calentamiento de cada pieza también dibujan el mapa: dividir por los grabados inflaba).
+  const media = (k) => (acum.pasos[k]?.n ? acum.pasos[k].ms / acum.pasos[k].n : null);
+  const total = media('fotogramaTotal');
+  const claves = ['esperarListo', 'gpu.mapa', 'aplicarElementos', 'componerMapa', 'gpu.componerMapa', 'pintarOverlay', 'gpu.overlay',
+    'analisisCalidad', 'hojas', 'codificar'];
+  const partes = claves.filter((k) => media(k) != null).map((k) => `${k} ${Math.round(media(k))} ms${total ? ` (${Math.round((100 * media(k)) / total)} %)` : ''}`);
+  return `${total == null ? '?' : Math.round(total)} ms por fotograma (${acum.fotogramas} grabados) · ${partes.join(' · ')}`;
+};
 /** Sin ningún fotograma nuevo en todo el trabajo en este tiempo, se corta (EE_RENDER_SIN_AVANCE_S lo fija). */
 const sinAvanceMs = (t) => (Number(process.env.EE_RENDER_SIN_AVANCE_S) || (t.gpu === false ? 30 * 60 : 10 * 60)) * 1000;
 /** Segundos de cada medida del banco (ritmo antes y después de abrir una página más). */
@@ -709,7 +724,10 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
     }
   });
   alLatido();
-  await pag.goto(urlRender(t), {waitUntil: 'load', timeout: 90000});
+  // Perfil (encargo con perfil: true o EE_RENDER_PERFIL=1): solo la página 1 mide el coste de cada paso (sus puntos de
+  // sincronía con la GPU la frenan algo; las demás van como siempre). Sale en el registro y en informe.json.
+  const perfil = w === 0 && (Boolean(t.perfil) || process.env.EE_RENDER_PERFIL === '1');
+  await pag.goto(urlRender(t, {perfil}), {waitUntil: 'load', timeout: 90000});
   alLatido();
   await pag.waitForFunction(() => typeof window.eeRender === 'function', null, {timeout: 60000});
   // Un dist/ compilado antes del render por piezas no las sabe hacer: se avisa para usar el motor de una página.
@@ -724,7 +742,11 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   alLatido();
   return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, clase: abierto.clase, codificador: info.codificador, pid,
     // eeCancelar se limpia en cada pieza: cancelar el duplicado perdedor no debe cancelar las piezas siguientes.
-    pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => { window.eeCancelar = false; return window.eePieza(k1, d, h); }, [k, desde, hasta]),
+    pieza: async (k, desde, hasta) => {
+      const r = await pag.evaluate(([k1, d, h]) => { window.eeCancelar = false; return window.eePieza(k1, d, h); }, [k, desde, hasta]);
+      if (perfil) r.perfil = await pag.evaluate(() => window.eePerfil?.() ?? null).catch(() => null);
+      return r;
+    },
     cancelar: () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined),
     cerrar: () => cerrarNavegador(lanzado ?? abierto)};
 };
@@ -1038,6 +1060,18 @@ const motorTramos = async (t, ctl, nPedido) => {
           } catch (e) {
             console.log(`  [render ${w + 1}] no pude guardar la pieza ${pz.k} en disco (${e?.message ?? e}); sigue en memoria`);
           }
+          if (r.perfil) {
+            // Coste por paso (página 1 con perfil): se acumula y se resume en el registro por pieza.
+            const acum = (t.perfilAcum ??= {fotogramas: 0, pasos: {}});
+            acum.fotogramas += pz.hasta - pz.desde;
+            for (const [clave, v] of Object.entries(r.perfil)) {
+              if (!v?.ms) continue;
+              const a = (acum.pasos[clave] ??= {ms: 0, n: 0});
+              a.ms += v.ms;
+              a.n += v.n;
+            }
+            console.log(`  [render ${w + 1}] perfil: ${resumenPerfil(acum)}`);
+          }
           pz.resultado = r;
           pz.archivo = confirmado.archivo;
           pz.hojas = confirmado.hojas;
@@ -1270,7 +1304,8 @@ const motorTramos = async (t, ctl, nPedido) => {
       hojas: {porHoja: hojas0.porHoja, columnas: hojas0.columnas, fps: hojas0.fps, total, archivos: archivosHojas, segundosPorHoja: hojas0.porHoja / hojas0.fps},
       fotogramas: {carpeta: 'Fotogramas', total: nombres.length}, calidad, tarjeta: t.tarjeta,
       tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length,
-        reanudadas: tr.reanudadas, duplicadas: tr.duplicadas, escalado: t.escalado ?? null}};
+        reanudadas: tr.reanudadas, duplicadas: tr.duplicadas, escalado: t.escalado ?? null},
+      ...(t.perfilAcum ? {perfil: {resumen: resumenPerfil(t.perfilAcum), ...t.perfilAcum}} : {})};
     await subirAlPuente('/revision', {video: ruta, archivo: 'informe.json'}, Buffer.from(JSON.stringify(informe, null, 1)));
   } catch (e) {
     console.warn(`  [render] revisión no guardada: ${e?.message ?? e}`);
@@ -1495,9 +1530,11 @@ export const encargarRender = (encargo) => {
     ...(carpeta ? {carpeta: String(carpeta), archivo: `${base} · ${orientacion(proyecto)}${borrador ? ' · borrador' : ''}`} : {}),
     formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps${borrador ? ' · borrador' : ''}`,
     estimado: estimarRender(proyecto, {borrador}), idioma: proyecto?.opciones?.idioma === 'en' ? 'en' : 'es',
+    ...(encargo.perfil ? {perfil: true} : {}),
     // Para volver a encargarlo tal cual tras un reinicio del servidor (trabajo.json): lo mismo da la misma clave.
     encargoBruto: {proyecto: encargo.proyecto, anchoCss: encargo.anchoCss ?? null, vista: encargo.vista ?? null,
-      ...(encargo.carpeta ? {carpeta: encargo.carpeta} : {}), ...(nombre ? {nombre} : {}), ...(escenario ? {escenario} : {}), ...(borrador ? {borrador: true} : {})}};
+      ...(encargo.carpeta ? {carpeta: encargo.carpeta} : {}), ...(nombre ? {nombre} : {}), ...(escenario ? {escenario} : {}), ...(borrador ? {borrador: true} : {}),
+      ...(encargo.perfil ? {perfil: true} : {})}};
   t.clave = claveDe(t);
   // El mismo encargo ya en cola o en marcha (p. ej. el comando del PC relanzado tras reiniciar el servidor, que ya lo
   // reanudó solo): se devuelve ese trabajo, no se duplica.

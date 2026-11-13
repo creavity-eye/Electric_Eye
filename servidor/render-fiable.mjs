@@ -282,6 +282,7 @@ export const textoEstado = (e, ahora = Date.now()) => {
   } else if (e.fase === 'renderizando' || e.fase === 'preparando') t.push('quedan: calculando (hace falta ~20 s de fotogramas para medirlo)');
   if (t.length) L.push(`Tiempo: ${t.join(' · ')}`);
   if (e.prevision) L.push(`Previsión: ${e.prevision}`);
+  if (e.perfil) L.push(`Coste medido (página 1): ${e.perfil}`);
   if (e.sinAvanceS != null && e.sinAvanceS >= 60 && !['listo', 'error', 'cancelado'].includes(e.fase)) {
     L.push(`ATENCIÓN: sin fotogramas nuevos desde hace ${duracionTexto(e.sinAvanceS)}${e.limiteSinAvanceS ? ` (a los ${duracionTexto(e.limiteSinAvanceS)} se corta y se reintenta desde lo guardado)` : ''}`);
   }
