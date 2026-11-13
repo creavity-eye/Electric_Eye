@@ -128,8 +128,13 @@ const FRAG = /* glsl */ `
     if (hayDet < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0;
     return smoothstep(0.0, 0.07, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
   }
+  // Nubes globales (4096 × 2048, ~10 km por texel) donde se verían ampliadas más de ~6× (13-11, velo gris del relevo t39):
+  // a 290 km un píxel abarca ~0,5 km y la nube global era un manto liso; sin la tesela fina (VIIRS ~0,5 km) no se pintan
+  // (el mapa del relevo tampoco tiene nubes). rigorNubes: 1 en la subida, 0 en la órbita (allí manda el acabado calibrado).
+  uniform float rigorNubes;
+  float vistaNubeGlobal = 1.0;
   float nubesEn(vec2 uv) {
-    float g = texture2D(aux, uv).r;
+    float g = texture2D(aux, uv).r * vistaNubeGlobal;
     vec2 q = enDetalle(uv);
     float w = pesoDetalle(q);
     if (w <= 0.0) return g;
@@ -148,6 +153,8 @@ const FRAG = /* glsl */ `
     return mix(r, d3.r, w3 * d3.a);
   }
   void main() {
+    float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
+    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
     vec3 n = normalize(vN);
     vec3 arriba = vLocal;
     // Marco local (polo en +Y): este y norte de la esfera de three.
@@ -295,7 +302,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, depura: {value: 0},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -350,8 +357,9 @@ export const crearTierraReal = (radioKm: number) => {
   };
   ajustar({});
   /** Cuánto se ven las nubes del día y la foto VIIRS (0–1): el relevo del mapa en la subida las hace entrar. */
-  const fijarNubes = (k: number) => {
+  const fijarNubes = (k: number, rigor = 0) => {
     mat.uniforms.nubesVis.value = Math.min(1, Math.max(0, k));
+    mat.uniforms.rigorNubes.value = Math.min(1, Math.max(0, rigor));
   };
   return {tierra, actualizar, fijarDetalle, ajustar, fijarNubes, conTexturas: Boolean(t)};
 };

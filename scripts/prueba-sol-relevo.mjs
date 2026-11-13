@@ -31,7 +31,10 @@ for (const nombre of ['necocli-iss.16x9', 'necocli-iss.9x16']) {
   const p = JSON.parse(readFileSync(`${raiz}scripts/cine-graficos/proyectos/${nombre}.json`, 'utf8'));
   const e = p.elementos.find((x) => x.orbita);
   const [lon, lat] = e.origen;
-  const sm = solMapa(p.opciones ?? {}, lat);
+  const sm0 = solMapa(p.opciones ?? {}, lat);
+  const minimo = Number(vista.match(/const ELEVACION_MIN_RELEVO = ([\d.]+)/)?.[1]);
+  ok(minimo >= 30 && minimo <= 45, `elevación mínima del Sol del relevo ${minimo}° (la foto del mapa es de sol alto; con 11° la bruma era un velo)`);
+  const sm = {...sm0, elevacion: Math.max(sm0.elevacion, minimo)};
   const solT = solMapaEnTierra(lon, lat, sm.azimut, sm.elevacion);
   // La Tierra orientada bajo un punto cualquiera de la subida (la nave ya va lejos): el sol visto EN EL SITIO no cambia.
   const malla = new THREE.Object3D();
@@ -43,7 +46,7 @@ for (const nombre of ['necocli-iss.16x9', 'necocli-iss.9x16']) {
     const l = (lon * Math.PI) / 180, f = (lat * Math.PI) / 180;
     const arriba = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l)).applyQuaternion(malla.quaternion);
     const elev = 90 - grados(arriba.angleTo(s));
-    ok(Math.abs(elev - sm.elevacion) < 0.2, `${nombre}: en el relevo el Sol sobre el sitio está a ${elev.toFixed(1)}° como en el mapa (${sm.elevacion.toFixed(1)}°; nave bajo ${blon.toFixed(0)}, ${blat.toFixed(0)})`);
+    ok(Math.abs(elev - sm.elevacion) < 0.2, `${nombre}: en el relevo el Sol sobre el sitio está a ${elev.toFixed(1)}° como en el mapa (${sm0.elevacion.toFixed(1)}°, mínimo ${minimo}°; nave bajo ${blon.toFixed(0)}, ${blat.toFixed(0)})`);
   }
   // Azimut en el sitio, con su este y su norte llevados al mundo de la vista (la Tierra orientada bajo la nave).
   orientarTierraEn(malla, lon + 9, lat + 7, rumbo);
@@ -73,6 +76,16 @@ if (carpeta) {
   process.stdout.write(r.stdout ?? '');
   process.stderr.write(r.stderr ?? '');
   ok(r.status === 0, `fotogramas del relevo (${carpeta}): sin velo gris ni saltos de luz`);
+}
+// ── 3. Calibración del medidor (--calibracion): el relevo de antes (velo gris en t39, salto de luz y tono) FALLA y el de
+//       después pasa. Fotogramas reales del crítico (16:9 y 9:16, escala 0,35) en scripts/critico/calibracion/relevo/.
+if (process.argv.includes('--calibracion')) {
+  const cal = `${raiz}scripts/critico/calibracion/relevo`;
+  for (const [cual, debe] of [['antes-16x9', false], ['despues-16x9', true], ['despues-9x16', true]]) {
+    const r = spawnSync('python3', [`${raiz}execution/medir_relevo.py`, `${cal}/${cual}`], {encoding: 'utf8'});
+    const res = (r.stdout ?? '').trim().split('\n').filter((x) => x.startsWith('FALLO') || x.startsWith('relevo')).slice(0, 3).join(' · ');
+    ok((r.status === 0) === debe && r.status !== 2, `calibración ${cual}: ${res || r.stderr} (debe ${debe ? 'pasar' : 'fallar'})`);
+  }
 }
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTODO BIEN');
 process.exit(fallos ? 1 : 0);

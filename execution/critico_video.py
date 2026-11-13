@@ -305,8 +305,14 @@ def medir_mar(ruta, cajas=(), k=1.0):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     tierra = ~agua & (g > b * 1.1) & (l > 0.03)
     recta, salto = rectas_en_agua(l, agua)
-    return {'frac': frac, 'lum': float(np.median(l[agua])), 'tierra': float(np.median(l[tierra])) if tierra.sum() > 500 else None,
-            'rb': float(r[agua].mean() / max(b[agua].mean(), 1e-3)), 'recta': recta, 'salto': salto}
+    # R/B de la MITAD OSCURA del agua (13-11, relevo de la órbita t37,5–38): el «turbio casi negro» se juzga en el agua que
+    # da la luminancia mediana, no mezclado con el mar lejano aclarado por la bruma (R/B 0,9): el Caribe hondo de Urabá,
+    # azul marino (R/B 0,41–0,45 frente a 0,29–0,40 del Sentinel-2), salía «turbio» con 0,57–0,60 por esa mezcla.
+    med = float(np.median(l[agua]))
+    osc = agua & (l <= med)
+    return {'frac': frac, 'lum': med, 'tierra': float(np.median(l[tierra])) if tierra.sum() > 500 else None,
+            'rb': float(r[osc].mean() / max(b[osc].mean(), 1e-3)), 'rb_todo': float(r[agua].mean() / max(b[agua].mean(), 1e-3)),
+            'recta': recta, 'salto': salto}
 
 
 def areas_sin_bordes(s0, s1):

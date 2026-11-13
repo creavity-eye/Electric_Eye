@@ -66,7 +66,17 @@ const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: Deta
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
 /** Segundos de adaptación de la cámara (exposición y balance) tras el relevo del mapa, y cuánto más se abre al empezar. */
 const ADAPTA_RELEVO = 2.2;
-const RELEVO_LUZ = {exposicion: 0.9, rojo: 0.22, azul: 0.15};
+// 13-11 (2.ª): ×1,9 de exposición levantaba la bruma (Bruneton) a un velo beige en t39; con la exposición automática por el
+// Sol (gananciaExposicionSol) basta ×1,4 para casar con el mapa.
+const RELEVO_LUZ = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
+/**
+ * Elevación mínima del Sol de la vista en el relevo (grados). El mapa sombrea el relieve con el sol de la hora dorada (12°)
+ * pero su suelo es una foto de satélite tomada con el sol alto (Sentinel-2 pasa a las 10:30, sol ≥ 40°): con 11,4° de
+ * verdad la Tierra 3D recibía ~4× menos luz y la exposición que la igualaba levantaba la bruma a un velo lavanda (t38,5–39,
+ * medido 13-11) y el destello del mar a una mancha. Se toma el azimut del mapa (sombras y reflejo del mismo lado) y la
+ * elevación no baja de 35°.
+ */
+const ELEVACION_MIN_RELEVO = 35;
 /** Segundos en que entran las nubes del día tras el relevo del mapa (que no las tiene). */
 const NUBES_RELEVO = 2.2;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
@@ -654,7 +664,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Sol del mapa en el relevo (hora y fecha del proyecto, en el sitio del lanzamiento) → Sol de composición en el faseo.
   {
     const sm = solEnLugar(e.origen[1]) ?? solMapa(p.opciones ?? {}, e.origen[1]);
-    solVista.copy(solDeLaVista(t, tr.s0, INICIO_FASE.faseo * tr.D, solMapaEnTierra(e.origen[0], e.origen[1], sm.azimut, sm.elevacion),
+    solVista.copy(solDeLaVista(t, tr.s0, INICIO_FASE.faseo * tr.D, solMapaEnTierra(e.origen[0], e.origen[1], sm.azimut, Math.max(sm.elevacion, ELEVACION_MIN_RELEVO)),
       suelo.quaternion, SOL));
     solSprite?.position.copy(solVista).multiplyScalar(40000);
     matTierra.uniforms.sol.value.copy(solVista);
@@ -727,7 +737,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   }
   tierraReal?.actualizar(solVista);
   // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
-  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO));
+  // En la subida, sin la nube global ampliada más de ~6× (velo gris liso en t39 sin la tesela fina); en la órbita, como siempre.
+  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO), 1 - suave01((t - tr.s0) / ENLACE_INSERCION));
+  (globalThis as {eeDetalleTierra?: object}).eeDetalleTierra = {grueso: Boolean(det?.grueso), fino: Boolean(det?.fino), origen: Boolean(det?.origen)};
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
   // Relevo del mapa (13-11): la cámara entra con la exposición y el balance del mapa (medido en el relevo de Necoclí:
   // luminancia 0,30 y R/B 1,04 frente a 0,17 y 0,71 de la Tierra con el acabado de órbita) y se adapta en ADAPTA_RELEVO s,
