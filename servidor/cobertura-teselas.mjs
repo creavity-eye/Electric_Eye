@@ -17,6 +17,7 @@ import {deflateSync, inflateSync} from 'node:zlib';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
+import {pintarTejido, rasgosTesela} from './pueblo-teselas.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
@@ -543,7 +544,7 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
 /** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
 export const ULTIMO_DOSEL = {tono: 0};
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}) => {
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, tejido = null} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
@@ -646,6 +647,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
       // «camuflaje» lavado del crítico 11-11).
       // Ciudad (clase 5): tejados de ~8–12 m con tono propio (zinc gris, fibrocemento claro, teja apagada, alguno azul)
       // que bajan la saturación de la foto de 10 m: de lejos el pueblo se leía como manchas naranjas (crítico 11-11).
+      // Con tejido urbano real (servidor/pueblo-teselas.mjs: calles y edificios de OSM, solares y sombras) el casco lo pinta
+      // él encima, al final; aquí no se pone el mosaico de cubiertas de borde a borde (la «meseta crema» del 13-11).
+      if (wu > 0.05 && tejido) continue;
       if (wu > 0.05) {
         // Cubiertas de ~10 m con los materiales de la región (tejadosRegion: teja, zinc, fibrocemento, azotea, adobe,
         // pizarra…), en filas que siguen calles algo torcidas; a z ≤ 14 varios tejados por píxel se promedian (sin grano).
@@ -705,7 +709,57 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
       else { out[o] = 14 - 6 * f; out[o + 1] = 18 + 4 * f; out[o + 2] = 26 - 14 * f; out[o + 3] = -d * ka * 255; }
     }
   }
+  if (tejido) componerEncima(out, tejido);
   return out;
+};
+
+/** Operador «sobre» (RGBA no premultiplicado): `arriba` encima de `abajo`, en `abajo`. */
+const componerEncima = (abajo, arriba) => {
+  for (let o = 0; o < abajo.length; o += 4) {
+    const at = arriba[o + 3] / 255;
+    if (!at) continue;
+    const ab = abajo[o + 3] / 255, a = at + ab * (1 - at);
+    for (let q = 0; q < 3; q++) abajo[o + q] = (arriba[o + q] * at + abajo[o + q] * ab * (1 - at)) / a;
+    abajo[o + 3] = a * 255;
+  }
+};
+
+/** Fracción construida (clase 5) de cada píxel de salida en una ventana de ~8 m (tabla de áreas sumadas). */
+export const fraccionConstruida = (clases, z, y) => {
+  const n = 2 ** z, W1 = SS + 1;
+  const mSS = (40075016.686 * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (SS * n);
+  const R = Math.max(1, Math.min(48, Math.round(7.5 / mSS)));
+  const S = new Float32Array(W1 * W1);
+  let hay = 0;
+  for (let j = 0; j < SS; j++) {
+    let fila = 0;
+    for (let i = 0; i < SS; i++) { const c = clases[j * SS + i] === 5 ? 1 : 0; hay += c; fila += c; S[(j + 1) * W1 + i + 1] = S[j * W1 + i + 1] + fila; }
+  }
+  return {hay, f: (i, j) => {
+    const ci = 2 * i + 1, cj = 2 * j + 1;
+    const x0 = Math.max(0, ci - R), x1 = Math.min(SS, ci + R + 1), y0 = Math.max(0, cj - R), y1 = Math.min(SS, cj + R + 1);
+    return (S[y1 * W1 + x1] - S[y0 * W1 + x1] - S[y1 * W1 + x0] + S[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+  }};
+};
+
+/** Tejido urbano real de la tesela (servidor/pueblo-teselas.mjs) para pintarFoto, o null (sin casco, gráfico o z < 12). */
+export const tejidoTesela = async (clases, z, x, y, sol) => {
+  if (z < 12) return null;
+  const fc = fraccionConstruida(clases, z, y);
+  const rasgos = await rasgosTesela(z, x, y).catch(() => null);
+  if (!fc.hay && !rasgos?.some((f) => f.capa === 'building')) return null;
+  const n = 2 ** z;
+  const lon = lonDeX((x + 0.5) / n), lat = latDeY((y + 0.5) / n);
+  const n6 = 2 ** Math.min(6, z), y6 = Math.floor(y / 2 ** (z - Math.min(6, z)));
+  const mEsc = (40075016.686 * Math.cos((latDeY((y6 + 0.5) / n6) * Math.PI) / 180)) / (256 * n);
+  // Bosque del entorno (~5 km, la tesela z13 que la contiene): fracción de árboles (clase 1) en la tierra que no es casco.
+  const zc = Math.min(z, 13), k = 2 ** (z - zc);
+  const cc = await clasesTesela(zc, Math.floor(x / k), Math.floor(y / k)).catch(() => null);
+  let arb = 0, tierra = 0;
+  if (cc) for (let i = 0; i < cc.length; i += 7) { const c = cc[i]; if (!c || c === SIN_DATO || c === 5) continue; tierra++; if (c === 1) arb++; }
+  const arbolado = tierra ? arb / tierra : 0.3;
+  const r = pintarTejido({z, x, y, rasgos, construido: fc.f, lista: listaTejados(lon, lat), sol: sol ?? {az: 250, el: 30}, lon, lat, dosel, ruido, mEsc, arbolado});
+  return r?.rgba ?? null;
 };
 
 /** Clase WorldCover (índice de src/coberturas.ts, 0 agua; -1 sin dato) en cada punto, al zoom z (6–12). */
@@ -836,7 +890,8 @@ export const teselaCobertura = async (ruta, q) => {
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
-    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1'});
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1',
+      tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s')))});
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {

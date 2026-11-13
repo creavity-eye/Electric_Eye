@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Complemento del juez de entrega (execution/juez_entrega.py): «meseta crema» en los planos de tierra.
+
+Crítico 13-11: el casco de Necoclí salía como una mancha clara, cálida, poco saturada y LISA. En una foto aérea real un
+pueblo es lo contrario: tejados oscuros y claros, calles, patios con árboles y sombras (ortofoto de Necoclí y Turbo:
+textura de paso alto 0,09, crema 4–5 %; execution/medir_pueblo.py). Aquí se busca, sin georreferencia, la mancha conexa
+más grande de bloques «meseta crema» en la mitad baja del cuadro (lo alto de un plano oblicuo es bruma y cielo): claros,
+cálidos, no verdes, CASI SIN OSCUROS y con grano (ver mancha_crema). Alta si ocupa ≥ 1,5 % del cuadro; media desde 1,2 % (mesa y penacho de t31 y t7: ≤ 1,05 %). Calibrado con el t27,5 de la
+vuelta anterior (meseta crema de Necoclí: alta) y el de esta (pasa); prueba en scripts/prueba-pueblo-real.mjs.
+
+Uso: python3 execution/juez_extra/pueblo.py <carpeta del crítico>  →  {"hallazgos": [...]}
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+
+UMBRAL_ALTA, UMBRAL_MEDIA = 0.015, 0.012
+
+
+def mancha_crema(im):
+    """Fracción del cuadro del mayor grupo conexo de bloques «meseta crema» (mitad baja) y su caja (x0, y0, x1, y1) en 0–1.
+
+    Bloque de 16 px (a 960 px de ancho): claro (L media > 0,55), cálido (R > B), no verde, casi sin oscuros (< 6 % de
+    píxeles con L < 0,35: un casco real tiene tejados oscuros, sombras y árboles, ≈ 25–45 % en la ortofoto de Necoclí) y con
+    grano (desviación de L > 0,035: el penacho, la mesa de lanzamiento o una nube son lisos y no son pueblo).
+    """
+    im = im.convert('RGB')
+    w = 960
+    im = im.resize((w, max(1, round(w * im.height / im.width))), Image.BILINEAR)
+    a = np.asarray(im).astype(np.float32)
+    H, W = a.shape[:2]
+    B = 16
+    h2, w2 = H // B, W // B
+    a = a[:h2 * B, :w2 * B]
+    L = (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    blo = lambda x: x.reshape(h2, B, w2, B).mean((1, 3))
+    Lm, Ls = blo(L), np.sqrt(np.maximum(0, blo(L * L) - blo(L) ** 2))
+    osc = blo((L < 0.35).astype(np.float32))
+    rm, gm, bm = blo(r), blo(g), blo(b)
+    m = (Lm > 0.55) & (rm > bm * 1.05) & ~((gm > rm * 1.04) & (gm > bm * 1.08)) & (osc < 0.06) & (Ls > 0.035)
+    m[: int(h2 * 0.45)] = False  # bruma y cielo de los planos oblicuos
+    try:
+        from scipy import ndimage
+        lab, n = ndimage.label(m)
+        if not n:
+            return 0.0, None
+        tam = np.bincount(lab.ravel())[1:]
+        k = int(tam.argmax()) + 1
+        ys, xs = np.nonzero(lab == k)
+        return float(tam.max()) / (h2 * w2), (xs.min() / w2, ys.min() / h2, (xs.max() + 1) / w2, (ys.max() + 1) / h2)
+    except ImportError:
+        return float(m.mean()), None
+
+
+def main(carpeta):
+    d = Path(carpeta)
+    meta = json.loads((d / 'fotos.json').read_text()) if (d / 'fotos.json').exists() else {'fotos': [{'archivo': p.name, 't': i} for i, p in enumerate(sorted(d.glob('t*.png')))]}
+    hz = []
+    for f in meta.get('fotos', []):
+        p = d / f['archivo']
+        if not p.exists():
+            continue
+        im = Image.open(p)
+        # Solo planos de tierra de día (en el espacio o de noche no hay pueblo que juzgar).
+        if np.asarray(im.convert('L').resize((96, 54))).mean() < 40:
+            continue
+        frac, caja = mancha_crema(im)
+        if frac >= UMBRAL_MEDIA:
+            donde = f' en x {caja[0]:.2f}–{caja[2]:.2f}, y {caja[1]:.2f}–{caja[3]:.2f}' if caja else ''
+            hz.append({'gravedad': 'alta' if frac >= UMBRAL_ALTA else 'media', 'tipo': 'PUEBLO-CREMA', 't': float(f['t']),
+                       'texto': f'mancha crema lisa del {100 * frac:.1f} % del cuadro{donde}: un casco real tiene tejados, calles, '
+                                'patios con árboles y sombras (execution/medir_pueblo.py)'})
+    return {'hallazgos': hz}
+
+
+if __name__ == '__main__':
+    print(json.dumps(main(sys.argv[1]), ensure_ascii=False))

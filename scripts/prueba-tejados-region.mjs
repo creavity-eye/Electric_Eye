@@ -19,17 +19,19 @@ const ciudad = () => new Uint8Array(SS * SS).fill(5);
 const medir = (o) => {
   let sat = 0, n = 0, r = 0, g = 0, b = 0;
   const tonos = new Set();
-  let sd = 0, sd2 = 0;
+  let sd = 0, sd2 = 0, sl = 0, sl2 = 0;
   for (let i = 0; i < o.length; i += 4) {
     if (o[i + 3] < 60) continue;
     const mx = Math.max(o[i], o[i + 1], o[i + 2]), mn = Math.min(o[i], o[i + 1], o[i + 2]);
     sat += (mx - mn) / Math.max(1, mx); n++; r += o[i]; g += o[i + 1]; b += o[i + 2];
     tonos.add(Math.round(o[i] / 16) * 1e4 + Math.round(o[i + 1] / 16) * 100 + Math.round(o[i + 2] / 16));
     sd += o[i] - o[i + 2]; sd2 += (o[i] - o[i + 2]) ** 2;
+    const l = 0.2126 * o[i] + 0.7152 * o[i + 1] + 0.0722 * o[i + 2]; sl += l; sl2 += l * l;
   }
+  const lum = Math.sqrt(Math.max(0, sl2 / Math.max(1, n) - (sl / Math.max(1, n)) ** 2));
   // Variedad de matiz: desviación típica del eje cálido-frío (R − B) entre píxeles (un solo color con grano de brillo ≈ 3–5).
   const matiz = Math.sqrt(Math.max(0, sd2 / Math.max(1, n) - (sd / Math.max(1, n)) ** 2));
-  return {sat: sat / Math.max(1, n), n, tonos: tonos.size, matiz, media: [r / n, g / n, b / n]};
+  return {sat: sat / Math.max(1, n), n, tonos: tonos.size, matiz, lum, media: [r / n, g / n, b / n]};
 };
 
 const SITIOS = [
@@ -50,7 +52,10 @@ for (const [nom, lon, lat, regla, txt] of SITIOS) {
     for (const pal of ['atlas', 'carto']) {
       const g = medir(C.pintarGrafico(ciudad(), z, x, y, {pal, k: 0.6, p: 0.5}));
       // carto = colores de la leyenda de Coberturas (la ciudad es roja por convención): solo se exige variedad.
-      ok((pal === 'carto' || g.sat <= 0.26) && g.tonos >= 10 && g.matiz >= (z >= 14 ? 9 : 5), `${nom} z${z} gráfico ${pal}: ${g.tonos} tonos, matiz ±${g.matiz.toFixed(1)}, saturación ${g.sat.toFixed(2)}`);
+      // Variedad de matiz O de brillo (13-11): los tejados del trópico americano son MEDIDOS (Necoclí y Turbo, ortofoto):
+      // zinc gastado gris pardo de L 0,3 a 0,9 con poca teja; su variedad real es de brillo (±1,5× el umbral), no de matiz.
+      const umbral = z >= 14 ? 9 : 5;
+      ok((pal === 'carto' || g.sat <= 0.26) && g.tonos >= 10 && (g.matiz >= umbral || g.lum >= 1.5 * umbral), `${nom} z${z} gráfico ${pal}: ${g.tonos} tonos, matiz ±${g.matiz.toFixed(1)}, brillo ±${g.lum.toFixed(1)}, saturación ${g.sat.toFixed(2)}`);
     }
   }
   ok(regla(mediaFoto), `${nom}: ${txt} (media ${mediaFoto.map(Math.round).join(', ')})`);
