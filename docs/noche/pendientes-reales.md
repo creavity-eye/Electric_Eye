@@ -49,6 +49,16 @@ cercana del agua). «—» = nadie la cubre. ★ = crítica (rebaja la calidad v
 
 **Total sin las cubiertas esta noche:** ≈ 47 % del uso semanal (≈ 21 % solo las ★ no cubiertas: filas 2, 5, 6, 7, 12, 15, 19).
 
+## Ficha del juez de entrega sobre la versión actual (4989cadc / 500d5f14)
+| Formato | Veredicto | Altos | Tierra (lum · contraste · R/B · sat) | Espacio (lum · contraste · R/B · sat) | Luces reventadas |
+|---|---|---|---|---|---|
+| 16:9 | **RECHAZADO** | TEXTO-SALTO t44 «PASO 5» (108 px), t65 «Carga entregada» (105 px); REFERENTE espacio R/B 0,483 < 0,55 | 0,340 · 0,532 · 1,224 · 0,263 (todo en rango) | 0,117 · 0,419 · **0,483** · 0,357 | 0,2 % |
+| 9:16 | **RECHAZADO** | TEXTO-SALTO t39 «PASO 4» (247 px); espacio R/B 0,496 en el borde (medio) | 0,342 · 0,511 · 1,215 · 0,247 | 0,098 · 0,415 · **0,496** · 0,326 | 0,4 % |
+Rangos: tierra = p25–p75 de 5 tramos de us-space-force (0,24–0,62 · 0,38–0,75 · 0,68–1,94 · 0,14–0,49); espacio = us-space-force
++ 4 fotos NASA (0,09–0,22 · 0,19–0,71 · 0,55–1,20 · 0,14–0,54). Calibración: el reel de main del 12-11 sale RECHAZADO
+(38 altos: QUEMADO, COLOR, MAR, tierra sat 0,64), el MP4 de Taiwán de `docs/video` RECHAZADO (0,6 Mbps, 67 % repetidos), 16
+planos aéreos de AI Telly y las fotos de la NASA sin veto (`scripts/qa/prueba-juez-entrega.py`, en la puerta).
+
 ## Lo que el juez de entrega mide ya (y lo que no)
 - **Ya veta:** títulos que saltan (2), Tierra orbital fuera del rango de color de los referentes (15), bitrate, fps,
   resolución, duplicados, congelados y negros del MP4 (4), y todo lo del crítico (QUEMADO, MAR, ESCALA, ENCUADRE, TEXTO,
