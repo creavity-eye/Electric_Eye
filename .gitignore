@@ -33,3 +33,7 @@ datos-grandes/
 
 # Claves (proveedor de imagen alta, etc.): nunca en git
 .env
+
+# Caché de Python (lo regenera cada prueba)
+__pycache__/
+*.pyc
