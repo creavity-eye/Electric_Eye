@@ -75,8 +75,9 @@ const ADAPTA_RELEVO = 2.2;
  * `aire`: peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave);
  * `relieve`: opacidad de la luz del relieve del mapa en la tesela del relevo (la del mapa: OPACIDAD_LUZ.hiperreal);
  * `brillo`: destello del Sol en el mar en el relevo (sube a 1 con las nubes; con 1 y la exposición del relevo, QUEMADO).
+ * `negro`: punto negro de los niveles de cámara en el relevo (quita la neblina; baja a 0 al llegar a la nave).
  */
-const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35};
+const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -818,7 +819,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
       muSolMirado(camK.position, fw0, centroT, R_TIERRA_KM, SOL));
     (globalThis as {eeExposicionSol?: number}).eeExposicionSol = gSol;
     const RELEVO_LUZ = relevoLuz();
-    tierraReal?.ajustar({...ajuste, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
+    // Niveles (punto negro) mientras la bruma del relevo no ha llegado a la física: lo mismo que la rampa del aire.
+    const negroRel = RELEVO_LUZ.negro * (t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)) : 0);
+    tierraReal?.ajustar({...ajuste, negro: negroRel, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
       balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
   }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.

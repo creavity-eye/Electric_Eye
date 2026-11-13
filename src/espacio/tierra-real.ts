@@ -49,7 +49,7 @@ const VERT = /* glsl */ `
 // punto: rasante (mu < 0,03) queda el color físico (naranja), de día (mu > 0,22) azul. `peso` limita la corrección al
 // aire (bruma) y deja el suelo despejado como está. Medida: execution/medir_limbo.py (B/R ≥ 1,2).
 const GLSL_LIMBO_DIURNO = /* glsl */ `
-  uniform vec4 acabado;
+  uniform vec4 acabado; uniform float negro;
   vec3 limboDiurno(vec3 L, float mu, float peso) {
     float dia = smoothstep(0.03, 0.22, mu) * peso;
     // El tono se juzga como sale de la cámara (tonoAtm aplica el balance (0,90, 1,02, 1,06)): blanco neutro no se toca,
@@ -78,7 +78,10 @@ const GLSL_LIMBO_DIURNO = /* glsl */ `
   vec3 acabadoCamara(vec3 c) {
     float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
     return max(mix(vec3(Y), c, acabado.w) * acabado.xyz, 0.0);
-  }`;
+  }
+  // Niveles de cámara (punto negro, recta, sin curva) en el relevo de la subida (13-11, velo de t38,5–39,5): la bruma
+  // a ~200–290 km levanta los negros como en una cámara sin corrección de neblina; 0 en la órbita (acabado calibrado).
+  vec3 nivelesCamara(vec3 c) { return max(c - vec3(negro), 0.0) / (1.0 - negro); }`;
 
 /** Varianza de pendientes del oleaje (Cox y Munk 1954: 0,003 + 0,00512 · viento en m/s; 6 m/s, viento típico del mar). */
 export const SIGMA2_OLEAJE = 0.003 + 0.00512 * 6;
@@ -270,7 +273,7 @@ const FRAG = /* glsl */ `
     // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = limboDiurno(sup * mix(vec3(1.0), trans, aireRelevo) * wb + aire * aireRelevo, dot(n, sol), smoothstep(0.15, 0.6, pesoAire) * aireRelevo);
-    gl_FragColor = vec4(acabadoCamara(tonoAtm(color)), 1.0);
+    gl_FragColor = vec4(nivelesCamara(acabadoCamara(tonoAtm(color))), 1.0);
     if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
 
@@ -305,6 +308,7 @@ export const crearTierraReal = (radioKm: number) => {
   const t = lista;
   const comunes = () => ({sol: {value: new THREE.Vector3(1, 0, 0)}, centro: {value: new THREE.Vector3()}, radio: {value: radioKm},
     acabado: {value: new THREE.Vector4(ACABADO_ORBITA.balance[0], ACABADO_ORBITA.balance[1], ACABADO_ORBITA.balance[2], ACABADO_ORBITA.saturacion)},
+    negro: {value: 0},
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
@@ -353,9 +357,10 @@ export const crearTierraReal = (radioKm: number) => {
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
-  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number}) => {
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number; negro?: number}) => {
     const x = {...ACABADO_ORBITA, ...a};
     mat.uniforms.depura.value = a.depura ?? 0;
+    mat.uniforms.negro.value = Math.min(0.5, Math.max(0, a.negro ?? 0));
     for (const m of [mat, matL]) {
       m.uniforms.exposicion.value = x.exposicion;
       m.uniforms.acabado.value.set(x.balance[0], x.balance[1], x.balance[2], x.saturacion);
