@@ -68,9 +68,10 @@ const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: Deta
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
 /** Segundos de adaptación de la cámara (exposición y balance) tras el relevo del mapa, y cuánto más se abre al empezar. */
 const ADAPTA_RELEVO = 2.2;
-// 13-11 (2.ª): ×1,9 de exposición levantaba la bruma (Bruneton) a un velo beige en t39; con la exposición automática por el
-// Sol (gananciaExposicionSol) basta ×1,4 para casar con el mapa.
-const RELEVO_LUZ_BASE = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
+// 13-11 (3.ª, medida): con la tesela del relevo hecha de la foto del mapa y su luz del relieve, la exposición que iguala
+// la luminancia del primer cuadro 3D (t38,5) a la del último del mapa (0,280) es ×2,27 (barrido 0,4 / 1,2 / 2,4 →
+// 0,186 / 0,273 / 0,385, interpolado; scripts/qa/critico-video.mjs --init con eeRelevoLuz).
+const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
