@@ -23,7 +23,7 @@ mkdirSync(SAL, {recursive: true});
 const rapida = process.argv.includes('--rapida');
 let fallos = 0;
 const ok = (c, m) => { console.log(c ? 'ok   ' : 'FALLO', m); if (!c) fallos++; };
-const PUERTO = 9331;
+const PUERTO = Number(process.argv.find((a) => /^\d+$/.test(a))) || 9331;
 const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {cwd: RAIZ, stdio: 'ignore', detached: true});
 let nav;
 try {
@@ -49,8 +49,8 @@ try {
     const ult = fotos[fotos.length - 1];
     const f = `${SAL}/${nombre}.png`;
     if (ult?.url) writeFileSync(f, Buffer.from(ult.url.split(',')[1], 'base64'));
-    // La espera de los fotogramas pedidos (el primero de la lista es además el de calentamiento: cuenta desde el segundo).
-    const esperas = (e.esperas ?? []).slice(1);
+    // Todas las esperas, también la del fotograma de calentamiento (el primero de la lista se pinta dos veces): es la fría.
+    const esperas = e.esperas ?? [];
     const peor = Math.max(...esperas.map((x) => x[1]));
     const agotadas = esperas.filter((x) => x[2]).length;
     const c = e.costa ?? {}, cob = e['cobertura-suelo'] ?? {};
