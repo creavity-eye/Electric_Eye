@@ -1,0 +1,16 @@
+
+> electric-eye@1.0.0 iniciar
+> node servidor/iniciar.mjs
+
+
+  Arrancando Electric Eye...
+  ⚠ No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
+  ⚠ D no disponible: guardando en C:\electric-eye\salidas
+
+  Electric Eye listo: http://127.0.0.1:5174/
+  Deja esta ventana abierta. Si el navegador no se abrió, entra en esa dirección a mano.
+  Puente con Claude: activo  ·  vídeos y PNG en C:\electric-eye\salidas
+
+  Render encargado: 1920×1080 · 30 fps · ≈ 6 min (medido en este ordenador (5 renders, ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)))
+  Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
+  Previsión: banco de la página 1: 1,78 fotogramas/s → ~21 min 01 s con 1 página
