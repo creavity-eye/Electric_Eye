@@ -48,6 +48,7 @@ def main(carpeta):
     vent = ventanas_lanzamiento(proyecto) if proyecto else []
     hz = []
     sin_nucleo = []
+    techo = []
     for f in meta.get('fotos', []):
         t = float(f['t'])
         if not any(a <= t <= b for a, b in vent):
@@ -65,6 +66,7 @@ def main(carpeta):
             continue
         if m['nucleo_blanco'] < 0.02:
             sin_nucleo.append(t)
+            techo.append(float(np.percentile(a.max(axis=2), 99.99)))
         if m['largo_px'] >= 60 and b.get('temblor', 1) < M.UMBRALES['temblor_min']:
             hz.append({'gravedad': 'media', 'tipo': 'LLAMA', 't': t,
                        'texto': f"llama de borde liso como un cono (temblor {b['temblor']:.3f} < {M.UMBRALES['temblor_min']}; "
@@ -73,7 +75,9 @@ def main(carpeta):
         hz.append({'gravedad': 'media', 'tipo': 'LLAMA', 't': sin_nucleo[0],
                    'texto': f"llama sin núcleo incandescente casi blanco en {len(sin_nucleo)} fotograma(s) "
                             f"(t = {', '.join(f'{x:g}' for x in sin_nucleo[:6])}): en las fotos reales el chorro satura a blanco "
-                            "junto a la tobera"})
+                            "junto a la tobera"
+                            + (f" (el cuadro no pasa de {max(techo) * 255:.0f}/255: la curva fílmica de src/lente-mapa.ts lleva el 1,0 a "
+                               "0,875 y ninguna luz puede salir blanca)" if techo and max(techo) < 0.93 else '')})
     return {'hallazgos': hz}
 
 
