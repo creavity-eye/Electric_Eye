@@ -68,7 +68,7 @@ if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón co
   if (!/dot\(c, c\) < rd \* rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
   if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
 }
-if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km y fina ≈0,5 km)');
+if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null, det\?\.origen \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km, fina ≈0,5 km y fina bajo la plataforma para el relevo)');
 // Suelo cercano a 1080p (12-11, orden del usuario «subir el límite de resolución»): tesela fina al máximo de Blue Marble NG.
 {
   const fino = Number(tr.match(/NIVEL_FINO = (\d+)/)?.[1]);
@@ -151,7 +151,7 @@ if (i > 0) {
   const tr = leer('src/espacio/tierra-real.ts');
   const n = (tr.match(/\$\{GLSL_LIMBO_DIURNO\}/g) ?? []).length;
   if (n < 2) mal('el limbo y el suelo no incluyen limboDiurno (limbo salmón de día)');
-  if (!/tonoAtm\(limboDiurno\(L, dot\(normalize\(c\), sol\), 1\.0\)\)/.test(tr) || !/smoothstep\(1\.45, 1\.05, q\.g/.test(tr)) mal('el limbo no corrige su tono con la altura del Sol en el punto tangente');
+  if (!/tonoAtm\(limboCian\(limboDiurno\(L, dot\(normalize\(c\), sol\), 1\.0\), dot\(normalize\(c\), sol\)\)\)/.test(tr) || !/smoothstep\(1\.45, 1\.05, q\.g/.test(tr)) mal('el limbo no corrige su tono con la altura del Sol en el punto tangente');
   if (!/limboDiurno\(sup \* trans \* wb \+ aire, dot\(n, sol\)/.test(tr)) mal('la bruma del horizonte no corrige su tono (salmón)');
   // Réplica de limboDiurno (GLSL) para medir el tono como sale de la cámara (tonoAtm sin la curva).
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -161,11 +161,19 @@ if (i > 0) {
     const dia = sm(0.03, 0.22, mu) * peso;
     const q = L.map((v, i) => v * BAL[i]);
     const rojez = sm(1.0, 1.18, q[0] / Math.max(q[2], 1e-6));
-    const lavanda = sm(1.45, 1.05, q[1] / Math.max(q[0], 1e-6)) * sm(1.1, 1.4, q[2] / Math.max(q[0], 1e-6));
-    let az = [0.095, 0.314, 0.82].map((v, i) => v / BAL[i]);
+    let az = [0.55, 0.75, 1.0].map((v, i) => v / BAL[i]);
     const k = lum(L) / lum(az);
     az = az.map((v) => v * k);
-    return L.map((v, i) => v + (az[i] - v) * dia * Math.max(rojez, lavanda));
+    return L.map((v, i) => v + (az[i] - v) * dia * rojez);
+  };
+  // Réplica de limboCian (solo la banda del limbo): de lavanda al cian de la NASA.
+  const cian = (L, mu) => {
+    const q = L.map((v, i) => v * BAL[i]);
+    const lavanda = sm(1.45, 1.05, q[1] / Math.max(q[0], 1e-6)) * sm(1.1, 1.4, q[2] / Math.max(q[0], 1e-6));
+    let c = [0.095, 0.314, 0.82].map((v, i) => v / BAL[i]);
+    const k = lum(L) / lum(c);
+    c = c.map((v) => v * k);
+    return L.map((v, i) => v + (c[i] - v) * sm(0.03, 0.22, mu) * lavanda);
   };
   const camara = (c) => c.map((v, i) => v * BAL[i]);
   const salmon = [113, 81, 96].map((v, i) => v / BAL[i]); // el píxel del vídeo, deshecho el balance
@@ -174,7 +182,9 @@ if (i > 0) {
   const rasante = camara(limbo(salmon, 0.0));
   if (Math.abs(rasante[0] - 113) > 0.5) mal('el limbo pierde su naranja junto al terminador');
   // 13-11 (auditoría): limbo lavanda (80, 75, 142) frente al cian de la NASA (87, 152, 234; G/R 1,75).
-  const lav = camara(limbo([80, 75, 142].map((v, i) => v / BAL[i]), 0.5));
+  const lav = camara(cian(limbo([80, 75, 142].map((v, i) => v / BAL[i]), 0.5), 0.5));
+  const nube = camara(cian([200, 205, 225].map((v, i) => v / BAL[i]), 0.5));
+  if (Math.abs(nube[1] / nube[0] - 205 / 200) > 0.02) mal('limboCian tiñe de cian una nube blanco azulada');
   if (!(lav[1] / lav[0] >= 1.4)) mal(`limbo de día lavanda: G/R ${(lav[1] / lav[0]).toFixed(2)} (NASA 1,4–1,85)`);
   const blanco = [200, 200, 200].map((v, i) => v / BAL[i]);
   const b2 = camara(limbo(blanco, 0.6));

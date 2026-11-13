@@ -16,6 +16,7 @@ import {
 import {HITOS_MISION, planMision, posicionMision, posicionNaveT, relojMision, velocidadNave, type FaseOpcion} from './mision-starship';
 import {anchoReferencia, vistaEn} from './camara';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
+import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
@@ -82,14 +83,18 @@ const bajoLaNave = (e: ElemOrbital) => {
   return {seco, rumbo, plan};
 };
 /** Teselas de detalle (alta resolución) bajo la órbita de cada lanzamiento, ya cargadas. */
-const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: DetalleTierra | null}>();
+const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: DetalleTierra | null; origen: DetalleTierra | null}>();
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
+/** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
+const ZONA_ORIGEN = {semiLon: 5, semiLat: 4, delante: 0};
 const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
   const k = claveDetalle(e);
   if (detallesListos.has(k)) return;
   const {seco, rumbo} = bajoLaNave(e);
-  const [grueso, fino] = await Promise.all([cargarDetalleTierra(seco[0], seco[1], rumbo), cargarDetalleTierra(seco[0], seco[1], rumbo, true)]);
-  detallesListos.set(k, {grueso, fino});
+  // Y la fina bajo la plataforma (13-11): donde la vista espacial releva al mapa en la subida.
+  const [grueso, fino, origen] = await Promise.all([cargarDetalleTierra(seco[0], seco[1], rumbo), cargarDetalleTierra(seco[0], seco[1], rumbo, true),
+    cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN)]);
+  detallesListos.set(k, {grueso, fino, origen});
 }));
 export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
@@ -632,7 +637,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   const {seco, rumbo} = bajoLaNave(e);
   if (!detallesListos.has(claveDetalle(e))) void precargarDetalles(p);
   const det = detallesListos.get(claveDetalle(e));
-  tierraReal?.fijarDetalle(det?.grueso ?? null, det?.fino ?? null);
+  tierraReal?.fijarDetalle(det?.grueso ?? null, det?.fino ?? null, det?.origen ?? null);
   // La Tierra pasa bajo la órbita a la velocidad real (7,67 km/s a 400 km): ángulo = v·t / (R + h), con t el tiempo del
   // vídeo desde la inserción (determinista por fotograma; el reloj de la misión no se comprime en este plano).
   const avance = (Math.max(0, t - tr.s0) * velocidadOrbital(alt)) / (R_TIERRA_KM + alt) * (180 / Math.PI);
@@ -848,7 +853,9 @@ const proyectar = (v: THREE.Vector3, w: number, h: number): [number, number] | n
 };
 
 const FUENTE_LETRA = '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
-const cifra = (x: number, en: boolean, dec = 0) => x.toLocaleString(en ? 'en-US' : 'es-ES', {maximumFractionDigits: dec, minimumFractionDigits: dec});
+// Mismo formato que las cifras del vídeo (src/cine-graficos.ts): «27 600» en español (espacio de miles, RAE), «27,600» en
+// inglés. Con toLocaleString('es-ES') el panel decía «27.600 km/h» junto a la tarjeta «27 600 km/h» (13-11).
+const cifra = (x: number, en: boolean, dec = 0) => formatoNumero(x, en ? 'en' : 'es', dec);
 const distanciaTexto = (d: number, en: boolean) => (d >= 1000 ? `${cifra(d / 1000, en, d >= 10000 ? 0 : 1)} km` : `${cifra(d, en, d < 10 ? 1 : 0)} m`);
 
 type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; indice: number; d: number; alt: number; obj: string;
