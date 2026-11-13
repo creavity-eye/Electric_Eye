@@ -91,6 +91,8 @@ const FRAG = /* glsl */ `
   // Nubes del día y foto VIIRS (0–1): en el relevo del mapa (subida, 13-11) entran desde 0, porque el mapa enseña el
   // suelo sin nubes; con ellas de golpe, el fundido era un corte a un manto blanco (crítico: CORTE t = 39 s).
   uniform float nubesVis;
+  // Depuración (0 = normal): 1 = color base, 2 = suelo iluminado sin aire, 3 = solo el aire (pruebas de calibración).
+  uniform float depura;
   // Tesela de detalle (cargarDetalleTierra): Blue Marble NG a ~1 km y nubes VIIRS del mismo día a ~1 km en un
   // rectángulo de la esfera (u0, v0, u1, v1), fundida con la global en su borde. A = dato válido (no hueco de pasada).
   uniform sampler2D detMapa; uniform sampler2D detAux; uniform vec4 detRect; uniform float hayDet;
@@ -256,6 +258,7 @@ const FRAG = /* glsl */ `
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = limboDiurno(sup * trans * wb + aire, dot(n, sol), smoothstep(0.15, 0.6, pesoAire));
     gl_FragColor = vec4(acabadoCamara(tonoAtm(color)), 1.0);
+    if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
@@ -292,7 +295,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -337,8 +340,9 @@ export const crearTierraReal = (radioKm: number) => {
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
-  const ajustar = (a: Partial<typeof ACABADO_ORBITA>) => {
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number}) => {
     const x = {...ACABADO_ORBITA, ...a};
+    mat.uniforms.depura.value = a.depura ?? 0;
     for (const m of [mat, matL]) {
       m.uniforms.exposicion.value = x.exposicion;
       m.uniforms.acabado.value.set(x.balance[0], x.balance[1], x.balance[2], x.saturacion);
