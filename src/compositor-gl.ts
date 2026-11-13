@@ -22,7 +22,7 @@ export type PlanComposicion = {
   /** Niveles de cámara (Satélite, Tierra): tabla medida en el cuadro hasta aquí. */
   niveles?: (src: CanvasImageSource, w: number, h: number) => Uint8ClampedArray | null;
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
-  foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]};
+  foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
   sepia?: number;
   pelicula?: {luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
     mascara?: CanvasImageSource; halation: number};
@@ -117,7 +117,7 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF;
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire;
 uniform float sepia1, sepia2;
 uniform float hayMascara;
 uniform float halation;
@@ -261,7 +261,8 @@ void main() {
       if (cmx > 0.0) {
         float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
         float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
-        float ck = 1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
+        float caW = clamp((C.b - max(C.r, 0.9 * C.g)) / 8.0, 0.0, 1.0);
+        float ck = 1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0) * (1.0 - (1.0 - aguaAire) * caW);
         // Croma y tono ocre de la tierra (cromaTierra, pesoTierra y OCRE_TIERRA = 0 de src/overlay.ts).
         float cs = (cmx - cmn) / cmx;
         float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.5) / 0.15, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0)
@@ -626,6 +627,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       gl.useProgram(uber.p);
       gl.uniform2f(uber.u('fRB'), f.fR, f.fB);
       gl.uniform3f(uber.u('luzF'), f.luz[0], f.luz[1], f.luz[2]);
+      gl.uniform1f(uber.u('aguaAire'), f.aguaAire);
       pendiente |= E.foto;
     }
     if (plan.sepia) pendiente |= E.sepia;

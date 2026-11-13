@@ -539,13 +539,15 @@ uniform sampler2D curva;
 uniform ivec2 tam;
 uniform vec2 fRB;
 uniform vec3 luz;
+uniform float aguaAire;
 out vec4 o;
 // Croma alta de agua y verdes (ver cromaFoto en TS): mismo cálculo.
 vec3 cromaFoto(vec3 C) {
   float mx = max(C.r, max(C.g, C.b)), mn = min(C.r, min(C.g, C.b));
   if (mx <= 0.0) return C;
   float q = clamp(((mx - mn) / mx - 0.3) / 0.45, 0.0, 1.0);
-  float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
+  float aW = clamp((C.b - max(C.r, 0.9 * C.g)) / 8.0, 0.0, 1.0);
+  float k = 1.0 - 0.5 * q * q * (3.0 - 2.0 * q) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0) * (1.0 - (1.0 - aguaAire) * aW);
   float l = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
   // Croma y tono de la tierra (ver cromaTierra, pesoTierra y OCRE_TIERRA en TS): mismo cálculo.
   float s = (mx - mn) / mx;
@@ -596,7 +598,7 @@ void main() {
 type GlFoto = {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; cv: WebGLTexture; u: Record<string, WebGLUniformLocation | null>};
 let glFoto: GlFoto | null | false = null;
 const etalonajeFotoGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, curva: Float32Array, fR: number, fB: number,
-  luz: number[]): boolean => {
+  luz: number[], aguaAire = 1): boolean => {
   if (glFoto === false) return false;
   if (!glFoto) {
     try {
@@ -632,7 +634,7 @@ in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
         return t;
       };
       const tx = textura(0), cv = textura(1);
-      const u = Object.fromEntries(['img', 'curva', 'tam', 'fRB', 'luz'].map((k) => [k, gl.getUniformLocation(pr, k)]));
+      const u = Object.fromEntries(['img', 'curva', 'tam', 'fRB', 'luz', 'aguaAire'].map((k) => [k, gl.getUniformLocation(pr, k)]));
       gl.uniform1i(u.img, 0);
       gl.uniform1i(u.curva, 1);
       glFoto = {c, gl, tx, cv, u};
@@ -656,6 +658,7 @@ in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
   gl.uniform2i(u.tam, w, h);
   gl.uniform2f(u.fRB, fR, fB);
   gl.uniform3f(u.luz, luz[0], luz[1], luz[2]);
+  gl.uniform1f(u.aguaAire, aguaAire);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (gl.getError() !== gl.NO_ERROR) { glFoto = false; return false; }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1; ctx.filter = 'none';
@@ -666,7 +669,7 @@ in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
 
 let muestraFoto: HTMLCanvasElement | null = null;
 /** Parámetros del etalonaje de foto medidos en `src` (w×h): curva de luminancia, balance R/B y tinte de las luces. */
-export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol: SolMapa) => {
+export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol: SolMapa, inclinacion = 60) => {
   const MW = 192, MH = 108;
   muestraFoto ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraFoto.getContext('2d', {willReadFrequently: true})!;
@@ -726,8 +729,16 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   // Luces de la tarde: más quitando azul que sumando rojo (13-11, 3.ª vuelta: con +10 % de rojo la selva de Urabá perdía
   // su verde frente al Sentinel-2 del sitio, G/R 1,0 frente a 1,54).
   const luz = [0.025 + 0.025 * k, 0.008 * k, -(0.045 + 0.055 * k)];
-  return {curva, fR: gR / 255, fB: gB / 255, luz};
+  return {curva, fR: gR / 255, fB: gB / 255, luz, aguaAire: aguaAire(inclinacion)};
 };
+/**
+ * Cuánta de la compresión de croma de cromaFoto recibe el agua azul (13-11, «mar claro»): esa compresión imita decenas de
+ * km de aire entre la cámara y un paisaje lejano (planos oblicuos de AI Telly), pero con la cámara en planta no hay ese
+ * aire y el Mediterráneo salía azul pizarra (saturación 0,83 del Sentinel-2 → 0,45; ortofoto IGN de Marsella: 0,69).
+ * En planta el agua recibe el 30 % de la compresión y desde 60° de inclinación (la misma rampa que la perspectiva aérea
+ * del etalonaje hiperreal) toda. La tierra y la vegetación no cambian.
+ */
+export const aguaAire = (inclinacion: number) => 0.3 + 0.7 * Math.min(1, Math.max(0, (inclinacion - 15) / 45));
 /**
  * Agua somera clara (12-11, 2.ª vuelta): la capa de agua viva cubre a escala regional el mar de 6–30 m (src/agua-viva.ts)
  * con un turquesa claro (L 0,3–0,55) que la protección del agua de arriba (solo agua oscura, L < 0,32) no reconocía: la
@@ -744,14 +755,16 @@ export const aguaSomera = (r0: number, g0: number, b0: number, L0: number) =>
  * hacia el gris de su misma luminancia (×0,5 como mucho desde 0,75; a 0,45 ×0,87, a 0,6 ×0,63). El orden de los canales no cambia
  * (el agua sigue con azul ≥ rojo) y lo que domina el rojo (llamas, pins, arena, tejados) no se toca.
  */
-export const cromaFoto = (R: number, G: number, B: number): [number, number, number] => {
+export const cromaFoto = (R: number, G: number, B: number, agua = 1): [number, number, number] => {
   const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
   if (mx <= 0) return [R, G, B];
   const q = Math.min(1, Math.max(0, ((mx - mn) / mx - 0.3) / 0.45));
+  // Agua azul (azul por encima del rojo y de 0,9·verde): solo la parte de la compresión que da el aire (aguaAire).
+  const aW = Math.min(1, Math.max(0, (B - Math.max(R, 0.9 * G)) / 8));
   // Entra en rampa según cuánto le saca el verde o el azul al rojo (0–8 niveles): con un corte seco en R = máx(G, B) la
   // CPU y la GPU caían a lados distintos por redondeo (hasta 29 niveles en ocres, prueba-render-rapido f0030).
   const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
-  const k = (1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8))) * cromaTierra(R, G, B, l);
+  const k = (1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8)) * (1 - (1 - agua) * aW)) * cromaTierra(R, G, B, l);
   const r = l + (R - l) * k, g = l + (G - l) * k;
   const t = OCRE_TIERRA * pesoTierra(R, G, B, l) * Math.max(0, g - r);
   return [r + t, g - 0.297 * t, l + (B - l) * k];
@@ -789,12 +802,12 @@ export const cromaTierra = (R: number, G: number, B: number, l: number) => {
   if (s <= 0.16) return 1;
   return 1 - pesoTierra(R, G, B, l) * (1 - (0.16 + (s - 0.16) * 0.45) / s);
 };
-export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa) => {
-  const {curva, fR, fB, luz} = parametrosFoto(ctx.canvas, w, h, sol);
+export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa, inclinacion = 60) => {
+  const {curva, fR, fB, luz, aguaAire: aA} = parametrosFoto(ctx.canvas, w, h, sol, inclinacion);
   const TT = curva.length;
   const sombra = [-0.03, -0.005, 0.04];
   // Lo de cada píxel, en la GPU (mismo cálculo; ver etalonajeFotoGPU). La CPU queda de respaldo y para la prueba de imagen.
-  if (!renderClasico() && etalonajeFotoGPU(ctx, w, h, curva, fR, fB, luz)) return;
+  if (!renderClasico() && etalonajeFotoGPU(ctx, w, h, curva, fR, fB, luz, aA)) return;
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   // Suavizado 3×3 de la textura solo donde es agua (copia del original para leer vecinos).
@@ -848,7 +861,7 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       const R = R0 + (t - R0) * neu + t * (luz[0] * wl + sombra[0] * ws);
       const G = G0 + (t - G0) * neu + t * (luz[1] * wl + sombra[1] * ws);
       const B = B0 + (t - B0) * neu + t * (luz[2] * wl + sombra[2] * ws);
-      const [Rc, Gc, Bc] = cromaFoto(R, G, B);
+      const [Rc, Gc, Bc] = cromaFoto(R, G, B, aA);
       d[i] = Rc > 232 ? 232 : Rc; d[i + 1] = Gc > 232 ? 232 : Gc; d[i + 2] = Bc > 232 ? 232 : Bc;
     }
   }
@@ -890,7 +903,7 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
     plan.hiper = {lut, aire: Math.min(1, Math.max(0, ((vista?.inclinacion ?? 0) - 15) / 45)), fotograma: vista?.fotograma ?? 0,
       amp: 7.5 * Math.min(1.4, Math.max(0.7, Math.min(w, h) / 1080))};
   }
-  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) plan.foto = (src, ww, hh) => parametrosFoto(src, ww, hh, sol);
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) plan.foto = (src, ww, hh) => parametrosFoto(src, ww, hh, sol, vista?.inclinacion ?? 0);
   const e = o.etalonaje ?? 0;
   if (e > 0) plan.sepia = e;
   const sinLente = (globalThis as unknown as {eeSinLente?: boolean}).eeSinLente;
@@ -942,7 +955,7 @@ export const componerMapa = (
   if (!perspTras) medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
   if (estilo === 'satelite' || estilo === 'tierra') medir('cm.niveles', () => nivelesFoto(ctx, w, h));
   if (hiper) medir('cm.etalonajeHiperreal', () => etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0));
-  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat)));
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat), vista?.inclinacion ?? 0));
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
