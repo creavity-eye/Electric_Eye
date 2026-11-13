@@ -68,17 +68,19 @@ const detallesListos = new Map<string, {grueso: DetalleTierra | null; fino: Deta
 const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join(',')}|${JSON.stringify(e.fases ?? null)}`;
 /** Segundos de adaptación de la cámara (exposición y balance) tras el relevo del mapa, y cuánto más se abre al empezar. */
 const ADAPTA_RELEVO = 2.2;
-// 13-11 (3.ª, medida): con la tesela del relevo hecha de la foto del mapa y su luz del relieve, la exposición que iguala
-// la luminancia del primer cuadro 3D (t38,5) a la del último del mapa (0,280) es ×2,27 (barrido 0,4 / 1,2 / 2,4 →
-// 0,186 / 0,273 / 0,385, interpolado; scripts/qa/critico-video.mjs --init con eeRelevoLuz).
+// 13-11 (medido con scripts/qa/critico-video.mjs --init y eeRelevoLuz, 16:9 t38–40): con la tesela del relevo hecha de
+// la foto del mapa y su luz, niveles con punto negro 0,26 (quitan la neblina: p95−p5 t38,5/39/39,5 0,21/0,15/0,15 →
+// 0,41/0,28/0,23) y exposición ×4,6 (iguala la luz del primer cuadro 3D a la del último del mapa: 0,280 → 0,298);
+// con 0,18 o sin punto negro quedaba velo; con ×5,6 salto de luz (0,386). Desaturar con los niveles giraba el tono.
 /**
  * `aire`: peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave);
  * `relieve`: opacidad de la luz del relieve del mapa en la tesela del relevo (la del mapa: OPACIDAD_LUZ.hiperreal);
  * `brillo`: destello del Sol en el mar en el relevo (sube a 1 con las nubes; con 1 y la exposición del relevo, QUEMADO).
  * `negro`: punto negro de los niveles de cámara en el relevo (quita la neblina; baja a 0 al llegar a la nave).
+ * `saturacion`: factor de la saturación del acabado con los niveles (el punto negro satura el mar oscuro).
  * `nubesDesde`/`nubesEn`: segundos tras el relevo en que empiezan las nubes del día y duración de su entrada.
  */
-const RELEVO_LUZ_BASE = {exposicion: 1.27, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0, nubesDesde: 1.0, nubesEn: 1.0};
+const RELEVO_LUZ_BASE = {exposicion: 3.6, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -820,7 +822,9 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     const RELEVO_LUZ = relevoLuz();
     // Niveles (punto negro) mientras la bruma del relevo no ha llegado a la física: lo mismo que la rampa del aire.
     const negroRel = RELEVO_LUZ.negro * (t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)) : 0);
-    tierraReal?.ajustar({...ajuste, negro: negroRel, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
+    const pesoNiveles = RELEVO_LUZ.negro > 0 ? negroRel / RELEVO_LUZ.negro : 0;
+    tierraReal?.ajustar({...ajuste, negro: negroRel,
+      saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
       balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
   }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
