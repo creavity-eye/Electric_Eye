@@ -107,7 +107,7 @@ if (!/\(1 - suave\(6, 7, s - sH\)\) \* \(PANTALLA\.seguir \? 0 : 1\)/.test(misio
 // 7) Agua
 const agua = fuente('src/agua-viva.ts');
 if (!/gl\.enable\(gl\.DEPTH_TEST\)/.test(agua) || /gl\.disable\(gl\.DEPTH_TEST\)/.test(agua)) mal('el agua se pinta sin prueba de profundidad (lámina sobre la costa)');
-if (!/float fbm\(/.test(agua) || !/GIRO \* uv/.test(agua)) mal('el agua repite su rejilla (sin ruido no periódico ni giro)');
+if (!/float fbm\(/.test(agua) || !/GIRO \* \w+/.test(agua) || !/GIROS_OLA\[/.test(agua)) mal('el agua repite su rejilla (sin ruido no periódico ni giro)');
 
 // 8) Estación con paneles PBR (células) y manta térmica con textura, no azules planos
 const ve = fuente('src/vista-espacial.ts');
