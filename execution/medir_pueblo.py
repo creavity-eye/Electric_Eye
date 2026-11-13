@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Mide el casco de un pueblo en una imagen georreferenciada (cenital) frente a su ortofoto real.
+
+Crítico 13-11 («Necoclí es una meseta crema»): un casco plano y claro se mide, no se juzga a ojo.
+
+  referencia  Descarga la ortofoto (Esri World Imagery, z17 ≈ 1,1 m; SOLO para medir y comparar: sus términos no permiten
+              meterla en el producto) y la foto Sentinel-2 cloudless (EOX, 10 m) de la caja, y las calles y edificios de OSM
+              (scripts/pueblo/osm-pueblo.mjs). Mide tejados (mediana de cada edificio de OSM), calles y solares, y agrupa los
+              tejados en materiales (k-medias). Escribe <salida>/referencia.json.
+  medir       Métricas de una imagen cenital georreferenciada (--caja lon0,lat0,lon1,lat1) dentro de la huella del casco
+              (edificios y calles de OSM dilatados): desviación de luminancia (a 2 m y a manzana ~40 m), textura (energía de
+              paso alto), distancia de histograma de color a la ortofoto, fracción «crema» (clara, cálida, poco saturada y lisa),
+              tejados claros/oscuros, contraste calle–tejado y verde intraurbano.
+
+Uso:
+  python3 execution/medir_pueblo.py referencia --caja=-76.786,8.422,-76.7805,8.428 --salida=.tmp/pueblo/necocli
+  python3 execution/medir_pueblo.py medir imagen.png --caja=... --ref=.tmp/pueblo/necocli [--json]
+"""
+import io, json, math, os, subprocess, sys, urllib.request
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+EOX = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'
+
+
+def _xy(lon, lat, z):
+    n = 2 ** z
+    return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
+
+
+def mosaico(url, caja, z, cache):
+    lon0, lat0, lon1, lat1 = caja
+    x0, y0 = _xy(lon0, lat1, z); x1, y1 = _xy(lon1, lat0, z)
+    X0, Y0, X1, Y1 = int(x0), int(y0), int(x1), int(y1)
+    im = Image.new('RGB', ((X1 - X0 + 1) * 256, (Y1 - Y0 + 1) * 256))
+    os.makedirs(cache, exist_ok=True)
+    for X in range(X0, X1 + 1):
+        for Y in range(Y0, Y1 + 1):
+            f = os.path.join(cache, f'{z}-{X}-{Y}.jpg')
+            if not os.path.exists(f):
+                d = urllib.request.urlopen(urllib.request.Request(url.format(z=z, x=X, y=Y), headers={'User-Agent': 'Mozilla/5.0 (medir-pueblo)'}), timeout=30).read()
+                open(f, 'wb').write(d)
+            im.paste(Image.open(f).convert('RGB'), ((X - X0) * 256, (Y - Y0) * 256))
+    return im.crop((int((x0 - X0) * 256), int((y0 - Y0) * 256), int((x1 - X0) * 256), int((y1 - Y0) * 256)))
+
+
+def osm(caja, ruta):
+    if not os.path.exists(ruta):
+        subprocess.run(['node', os.path.join(RAIZ, 'scripts/pueblo/osm-pueblo.mjs'), *map(str, caja), ruta], check=True, cwd=RAIZ)
+    return json.load(open(ruta))
+
+
+ANCHO = {'motorway': 22, 'trunk': 11, 'primary': 9, 'secondary': 8, 'tertiary': 7, 'minor': 6.5, 'service': 4, 'track': 3}
+
+
+def mascaras(fc, caja, W, H):
+    """Edificios (id por edificio), calles (ancho real) y huella del casco, en px de la imagen W×H de la caja."""
+    lon0, lat0, lon1, lat1 = caja
+    xa, ya = _xy(lon0, lat1, 20); xb, yb = _xy(lon1, lat0, 20)
+    def px(p):
+        x, y = _xy(p[0], p[1], 20)
+        return ((x - xa) / (xb - xa) * W, (y - ya) / (yb - ya) * H)
+    m_por_px = 40075016.686 * math.cos(math.radians((lat0 + lat1) / 2)) * (lon1 - lon0) / 360 / W
+    ed = Image.new('I', (W, H), 0); dr = ImageDraw.Draw(ed)
+    ca = Image.new('L', (W, H), 0); dc = ImageDraw.Draw(ca)
+    k = 0
+    for f in fc['features']:
+        g = f['geometry']; p = f['properties']
+        if p.get('capa') == 'building':
+            k += 1
+            dr.polygon([px(q) for q in g['coordinates'][0]], fill=k)
+        elif p.get('class') in ANCHO:
+            w = max(1, round(ANCHO[p['class']] / m_por_px))
+            for l in g['coordinates']:
+                if len(l) > 1:
+                    dc.line([px(q) for q in l], fill=255, width=w)
+    ed = np.asarray(ed); ca = np.asarray(ca) > 0
+    # Huella del casco: edificios y calles dilatados ~25 m, cerrada.
+    r = max(1, round(25 / m_por_px))
+    huella = Image.fromarray(((ed > 0) | ca).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(max(3, 2 * (r // 2) + 1)))
+    huella = huella.filter(ImageFilter.MinFilter(max(3, 2 * (r // 4) + 1)))
+    return ed, ca & (ed == 0), np.asarray(huella) > 0, m_por_px
+
+
+def lum(a):
+    return (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255
+
+
+def sat(a):
+    mx = a.max(-1); mn = a.min(-1)
+    return (mx - mn) / np.maximum(mx, 1)
+
+
+def verde(a):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (g > r * 1.04) & (g > b * 1.08)
+
+
+def kmedias(x, k, it=30, semilla=1):
+    rng = np.random.default_rng(semilla)
+    c = x[rng.choice(len(x), k, replace=False)].astype(float)
+    for _ in range(it):
+        d = ((x[:, None, :] - c[None]) ** 2).sum(-1); e = d.argmin(1)
+        for j in range(k):
+            if (e == j).any(): c[j] = x[e == j].mean(0)
+    return c, np.bincount(e, minlength=k) / len(x)
+
+
+def hist3(a, n=8):
+    h, _ = np.histogramdd(a.reshape(-1, 3), bins=(n, n, n), range=((0, 256),) * 3)
+    return h / max(1, h.sum())
+
+
+def bhatta(p, q):
+    return float(math.sqrt(max(0.0, 1 - np.sqrt(p * q).sum())))
+
+
+def metricas(img, ed, calle, huella, mpx, ref_hist=None):
+    a = np.asarray(img.convert('RGB')).astype(float)
+    m = huella
+    L = lum(a)
+    # A 2 m y a manzana (~40 m): una meseta lisa tiene poca desviación en las dos escalas.
+    def bloques(Lx, lado):
+        k = max(1, round(lado / mpx)); H, W = Lx.shape; H2, W2 = H // k * k, W // k * k
+        bl = Lx[:H2, :W2].reshape(H2 // k, k, W2 // k, k).mean((1, 3))
+        mb = m[:H2, :W2].reshape(H2 // k, k, W2 // k, k).mean((1, 3)) > 0.8
+        return bl[mb]
+    b2, b40 = bloques(L, 2), bloques(L, 40)
+    pasoalto = np.abs(L - np.asarray(Image.fromarray((L * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(1, 4 / mpx)))) / 255)
+    s = sat(a)
+    crema = (L > 0.58) & (s < 0.32) & (a[..., 0] >= a[..., 2]) & (pasoalto < 0.05) & ~verde(a)
+    v = verde(a)
+    t = ed > 0
+    out = {
+        'n_px': int(m.sum()), 'lum_media': float(L[m].mean()), 'desv_lum_2m': float(b2.std()) if len(b2) else 0.0,
+        'desv_lum_40m': float(b40.std()) if len(b40) else 0.0, 'textura': float(pasoalto[m].mean()),
+        'crema': float(crema[m].mean()), 'verde': float(v[m].mean()),
+        'tejado_claro': float(((L > 0.62) & (s < 0.18))[m & t].mean()) if (m & t).any() else 0.0,
+        'tejado_oscuro': float((L < 0.36)[m & t].mean()) if (m & t).any() else 0.0,
+        'lum_tejados': float(L[m & t].mean()) if (m & t).any() else 0.0,
+        'lum_calles': float(L[m & calle].mean()) if (m & calle).any() else 0.0,
+        'lum_solares': float(L[m & ~t & ~calle].mean()) if (m & ~t & ~calle).any() else 0.0,
+        'color_medio': [float(c) for c in a[m].mean(0)],
+    }
+    # Contraste calle–tejado (la cuadrícula se lee si las calles se separan de los tejados vecinos).
+    out['contraste_calle'] = abs(out['lum_calles'] - out['lum_tejados'])
+    h = hist3(a[m])
+    out['_hist'] = h
+    if ref_hist is not None:
+        out['dist_hist'] = bhatta(h, ref_hist)
+    return out
+
+
+def caja_de(arg):
+    return [float(v) for v in arg.split('=', 1)[1].split(',')]
+
+
+def referencia(argv):
+    caja = caja_de(next(a for a in argv if a.startswith('--caja=')))
+    sal = next(a for a in argv if a.startswith('--salida=')).split('=', 1)[1]
+    os.makedirs(sal, exist_ok=True)
+    orto = mosaico(ESRI, caja, 17, os.path.join(sal, 'esri'))
+    orto.save(os.path.join(sal, 'ortofoto.jpg'), quality=92)
+    eox = mosaico(EOX, caja, 14, os.path.join(sal, 'eox')).resize(orto.size, Image.BILINEAR)
+    eox.save(os.path.join(sal, 'eox.jpg'), quality=92)
+    fc = osm(caja, os.path.join(sal, 'osm.geojson'))
+    W, H = orto.size
+    ed, calle, huella, mpx = mascaras(fc, caja, W, H)
+    a = np.asarray(orto).astype(float)
+    # Tejados: mediana de cada edificio (sin su borde de 1 px: alero y sombra).
+    ero = np.asarray(Image.fromarray((ed > 0).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))) > 0
+    ids = ed[ero & huella]; cols = a[ero & huella]
+    tejados = []
+    for i in np.unique(ids):
+        c = cols[ids == i]
+        if len(c) >= 6: tejados.append(np.median(c, 0))
+    tejados = np.array(tejados)
+    # Ganancia ortofoto → tono de la foto EOX (lo que el mapa pinta debajo), medida en el casco a 10 m (media de la huella).
+    e = np.asarray(eox).astype(float)
+    gan = (e[huella].mean(0) / np.maximum(1, a[huella].mean(0))).tolist()
+    k = min(7, max(2, len(tejados) // 30))
+    cent, pesos = kmedias(tejados, k) if len(tejados) >= 10 else (tejados, np.ones(len(tejados)) / max(1, len(tejados)))
+    orden = np.argsort(-pesos)
+    m = metricas(orto, ed, calle, huella, mpx)
+    me = metricas(eox, ed, calle, huella, mpx, m['_hist'])
+    hist = m.pop('_hist'); me.pop('_hist')
+    res = {'caja': caja, 'fuente': 'Esri World Imagery (Maxar/Earthstar), z17 ≈ 1,1 m: SOLO medida; Sentinel-2 cloudless 2016 (EOX, CC BY 4.0) 10 m',
+           'edificios_osm': int(ed.max()), 'tejados_medidos': len(tejados), 'ganancia_orto_a_eox': gan,
+           'materiales': [{'rgb': [round(float(v)) for v in cent[j]], 'peso': round(float(pesos[j]), 3)} for j in orden],
+           'calle_rgb': [round(float(v)) for v in a[calle & huella].mean(0)] if (calle & huella).any() else None,
+           'solar_rgb': [round(float(v)) for v in a[huella & (ed == 0) & ~calle & ~verde(a)].mean(0)],
+           'metricas_ortofoto': m, 'metricas_eox': me}
+    np.save(os.path.join(sal, 'hist.npy'), hist)
+    json.dump(res, open(os.path.join(sal, 'referencia.json'), 'w'), indent=1, ensure_ascii=False)
+    print(json.dumps({k2: v for k2, v in res.items()}, indent=1, ensure_ascii=False))
+
+
+def medir(argv):
+    img = Image.open(argv[0]).convert('RGB')
+    ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
+    R = json.load(open(os.path.join(ref, 'referencia.json')))
+    # Todo se mide a la resolución de la ortofoto (≈ 1,1 m): lo que una imagen de menos detalle no tiene, no lo tiene.
+    img = img.resize(Image.open(os.path.join(ref, 'ortofoto.jpg')).size, Image.BILINEAR)
+    caja = caja_de(next(a for a in argv if a.startswith('--caja='))) if any(a.startswith('--caja=') for a in argv) else R['caja']
+    fc = osm(caja, os.path.join(ref, 'osm.geojson'))
+    W, H = img.size
+    ed, calle, huella, mpx = mascaras(fc, caja, W, H)
+    m = metricas(img, ed, calle, huella, mpx, np.load(os.path.join(ref, 'hist.npy')))
+    m.pop('_hist')
+    print(json.dumps(m, ensure_ascii=False) if '--json' in argv else '\n'.join(f'{k}: {v if not isinstance(v, float) else round(v, 4)}' for k, v in m.items()))
+    return m
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2 or sys.argv[1] not in ('referencia', 'medir'):
+        print(__doc__); sys.exit(2)
+    (referencia if sys.argv[1] == 'referencia' else medir)(sys.argv[2:])

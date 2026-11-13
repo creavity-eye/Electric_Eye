@@ -10,6 +10,12 @@ export const MATERIALES_TEJADO = {
   teja: [164, 120, 100], tejaVieja: [140, 114, 102], zinc: [176, 180, 182], zincOxido: [140, 116, 98], fibrocemento: [196, 196, 188],
   terraza: [214, 206, 190], encalada: [226, 224, 216], adobe: [178, 146, 112], pizarra: [74, 78, 84], asfalto: [96, 92, 90],
   chapaAzul: [104, 126, 148], chapaRoja: [146, 90, 82], tejaGris: [104, 108, 112], verde: [112, 128, 108],
+  // Trópico americano MEDIDO (13-11, execution/medir_pueblo.py): mediana de cada tejado de OSM en la ortofoto (Esri z17)
+  // de Necoclí (1428 tejados) y Turbo (2253), agrupada en k-medias, ×1,04 (la foto EOX del casco es ~1,04–1,08 más clara
+  // que la ortofoto; sin cambiar el matiz, que es lo que da el gris del zinc). Zinc gastado y oxidado domina (L 0,35–0,5);
+  // blanco y teja son minoría (≈ 5 % cada uno), azul ≈ 1–2 %.
+  zincOscuro: [102, 99, 84], zincGastado: [126, 121, 104], fibroGastado: [154, 146, 128], zincClaro: [184, 177, 161],
+  zincNegro: [77, 77, 61], blancoTropico: [236, 234, 224], tejaUraba: [179, 138, 117], chapaAzulTropico: [104, 135, 154],
 };
 /**
  * Mezcla de materiales de cubierta según la región (lon, lat): pesos que suman 1. Regiones amplias por clima y tradición
@@ -25,6 +31,8 @@ export const tejadosRegion = (lon, lat) => {
   else if (europa && lat >= 46) pon({teja: 0.32, tejaVieja: 0.18, pizarra: 0.16, zinc: 0.14, tejaGris: 0.1, terraza: 0.1});
   else if (europa) pon({teja: 0.38, tejaVieja: 0.22, terraza: 0.16, encalada: 0.1, fibrocemento: 0.08, zinc: 0.06}); // Mediterráneo
   else if (lon > 95 && lon < 150 && lat > 20) pon({tejaGris: 0.3, chapaAzul: 0.16, terraza: 0.2, pizarra: 0.12, zinc: 0.12, verde: 0.04, teja: 0.06}); // Asia oriental
+  else if (a < 23.5 && lon < -30) pon({zincGastado: 0.3, zincOscuro: 0.2, fibroGastado: 0.19, zincClaro: 0.13, blancoTropico: 0.06,
+    zincNegro: 0.05, tejaUraba: 0.05, chapaAzulTropico: 0.02}); // trópico americano (medido en Necoclí y Turbo)
   else if (a < 23.5) pon({zinc: 0.3, zincOxido: 0.16, fibrocemento: 0.2, teja: 0.16, terraza: 0.08, chapaAzul: 0.05, chapaRoja: 0.05}); // trópico
   else if ((lon < -50 && lat > 24) || (lon > 110 && lat < -10)) pon({asfalto: 0.34, tejaGris: 0.18, zinc: 0.14, terraza: 0.16, teja: 0.1, verde: 0.08}); // Norteamérica, Australia
   else if (lat > 45) pon({zinc: 0.24, pizarra: 0.18, tejaGris: 0.16, chapaRoja: 0.12, verde: 0.1, asfalto: 0.12, teja: 0.08}); // norte frío (Rusia, Asia central)

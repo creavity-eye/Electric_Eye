@@ -44,7 +44,7 @@ const urlTeselas = async () => {
 };
 
 /** Tesela vectorial (buffer) de OpenFreeMap, guardada en disco; null si no se puede. */
-const pbfDe = async (z, x, y) => {
+export const pbfDe = async (z, x, y) => {
   const n = 2 ** z;
   if (y < 0 || y >= n) return Buffer.alloc(0);
   x = ((x % n) + n) % n;
