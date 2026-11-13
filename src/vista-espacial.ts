@@ -23,10 +23,12 @@ import {ESTACIONES} from './estaciones-espaciales';
 import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
+import {esHiperreal, OPACIDAD_LUZ, urlLuzRelieve} from './estilos';
+import type {EstiloId} from './proyecto';
 import {INICIO_FASE} from './orbita-acople';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
-import {ACABADO_ORBITA, cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
+import {ACABADO_ORBITA, cargarDetalleMapa, cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
 
 export {FUENTE_ACOPLE};
 
@@ -68,7 +70,9 @@ const claveDetalle = (e: ElemOrbital) => `${e.origen.join(',')}|${e.destino.join
 const ADAPTA_RELEVO = 2.2;
 // 13-11 (2.ª): ×1,9 de exposición levantaba la bruma (Bruneton) a un velo beige en t39; con la exposición automática por el
 // Sol (gananciaExposicionSol) basta ×1,4 para casar con el mapa.
-const RELEVO_LUZ = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
+const RELEVO_LUZ_BASE = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
+/** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
+const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
  * Elevación mínima del Sol de la vista en el relevo (grados). El mapa sombrea el relieve con el sol de la hora dorada (12°)
  * pero su suelo es una foto de satélite tomada con el sol alto (Sentinel-2 pasa a las 10:30, sol ≥ 40°): con 11,4° de
@@ -79,8 +83,15 @@ const RELEVO_LUZ = {exposicion: 0.4, rojo: 0.22, azul: 0.15};
 const ELEVACION_MIN_RELEVO = 35;
 /** Peso de la bruma de Bruneton sobre el suelo en el relevo (el resto entra en el vuelo hacia la nave; tierra-real.ts aireRelevo). */
 const AIRE_RELEVO = 0.4;
-/** Segundos en que entran las nubes del día tras el relevo del mapa (que no las tiene). */
+/** Segundos de la rampa final de las nubes del día antes de la inserción (llenas en el SECO). */
 const NUBES_RELEVO = 2.2;
+/** Altura de la cámara (km) en que empiezan a verse las nubes del día y en que están enteras (subida). */
+const NUBES_ALTURA = [150, 600] as const;
+/**
+ * Destello del Sol en el mar cerca del suelo (fracción): a baja altura la mancha de Cox–Munk llenaba medio cuadro y,
+ * con la exposición del relevo, salía quemada (t39,5: 5,6 % de luces recortadas). Sube a 1 con la altura.
+ */
+const BRILLO_SOL_RELEVO = 0.35;
 /** Tesela fina bajo la plataforma (relevo del mapa a ~290 km de altura: ~420 × 360 km a la vista, con margen). */
 const ZONA_ORIGEN = {semiLon: 5, semiLat: 4, delante: 0};
 const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).map(async (e) => {
@@ -88,8 +99,13 @@ const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).
   if (detallesListos.has(k)) return;
   const {seco, rumbo} = bajoLaNave(e);
   // Y la fina bajo la plataforma (13-11): donde la vista espacial releva al mapa en la subida.
+  // La del relevo es SIEMPRE la foto del mapa con su luz del relieve (13-11): el primer cuadro 3D es el suelo del último
+  // cuadro del mapa. Luz completa ('c': sombreado + sombras del sol del mapa + oclusión), que en el mapa dan juntas el
+  // sombreado propio del estilo y la capa de sombras. Sin la foto (servidor sin ella), la de NASA GIBS.
+  const luz = p?.estilo === 'hiperreal' || esHiperreal(p?.estilo as EstiloId, p?.opciones ?? {})
+    ? {url: urlLuzRelieve(p?.opciones ?? {}, '', 'c', null), opacidad: OPACIDAD_LUZ.hiperreal} : undefined;
   const [grueso, fino, origen] = await Promise.all([cargarDetalleTierra(seco[0], seco[1], rumbo), cargarDetalleTierra(seco[0], seco[1], rumbo, true),
-    cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN)]);
+    cargarDetalleMapa(e.origen[0], e.origen[1], rumbo, ZONA_ORIGEN, luz).then((d) => d ?? cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN))]);
   detallesListos.set(k, {grueso, fino, origen});
 }));
 export const precargarOrbitaAcople = (p?: Proyecto) => {
@@ -741,8 +757,16 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Relevo del mapa: el mapa no lleva nubes; las del día entran en NUBES_RELEVO s tras el fundido (sin corte a blanco).
   // En la subida, sin la nube global ampliada más de ~6× (velo gris liso en t39 sin la tesela fina); en la órbita, como siempre.
   // La bruma sobre el suelo entra con la del mapa (AIRE_RELEVO) y llega a la física al acabar el vuelo hacia la nave.
-  tierraReal?.fijarNubes(suave01((t - sp - DISOLVER_ESPACIO) / NUBES_RELEVO), 1 - suave01((t - tr.s0) / ENLACE_INSERCION),
-    AIRE_RELEVO + (1 - AIRE_RELEVO) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)));
+  // Nubes del día y destello del Sol por la ALTURA de la cámara (13-11, velo de t38,5–39): a ~290 km mirando el suelo,
+  // la foto VIIRS de un día nuboso a media opacidad era un velo beige; por tiempo, o quedaba velo o mar vacío. Sin nubes
+  // bajo NUBES_ALTURA[0] (el suelo es el del mapa), enteras desde NUBES_ALTURA[1]; y llenas al llegar a la inserción.
+  const altCamara = camK.position.distanceTo(new THREE.Vector3().setFromMatrixPosition(suelo.matrixWorld)) - R_TIERRA_KM;
+  (globalThis as {eeAlturaCamara?: number}).eeAlturaCamara = altCamara;
+  const porAltura = suave01((altCamara - NUBES_ALTURA[0]) / (NUBES_ALTURA[1] - NUBES_ALTURA[0]));
+  const nubesSubida = t < tr.s0 ? Math.max(porAltura, suave01((t - (tr.s0 - NUBES_RELEVO)) / NUBES_RELEVO)) : 1;
+  tierraReal?.fijarNubes(nubesSubida, 1 - suave01((t - tr.s0) / ENLACE_INSERCION),
+    AIRE_RELEVO + (1 - AIRE_RELEVO) * suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)),
+    t < tr.s0 ? BRILLO_SOL_RELEVO + (1 - BRILLO_SOL_RELEVO) * Math.max(porAltura, nubesSubida) : 1);
   (globalThis as {eeDetalleTierra?: object}).eeDetalleTierra = {grueso: Boolean(det?.grueso), fino: Boolean(det?.fino), origen: Boolean(det?.origen)};
   // Acabado de cámara calibrado (src/espacio/tierra-real.ts, ACABADO_ORBITA); las pruebas de calibración lo cambian.
   // Relevo del mapa (13-11): la cámara entra con la exposición y el balance del mapa (medido en el relevo de Necoclí:
@@ -760,6 +784,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     const gSol = gananciaExposicionSol(muSolMirado(camK.position, fw0, centroT, R_TIERRA_KM, solVista),
       muSolMirado(camK.position, fw0, centroT, R_TIERRA_KM, SOL));
     (globalThis as {eeExposicionSol?: number}).eeExposicionSol = gSol;
+    const RELEVO_LUZ = relevoLuz();
     tierraReal?.ajustar({...ajuste, exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
       balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
   }

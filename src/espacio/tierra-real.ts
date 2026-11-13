@@ -136,6 +136,8 @@ const FRAG = /* glsl */ `
   // a 290 km y 40° de inclinación el suelo del mapa se lee nítido) y sube a la física en el vuelo hacia la nave; con la
   // entera desde el primer cuadro el suelo era un velo lavanda (t38,5–39, detalle 0,01–0,03 frente a 0,10 del mapa).
   uniform float aireRelevo;
+  // Intensidad del destello del Sol en el mar (1 en órbita); en la subida baja con la altura de la cámara (vista-espacial).
+  uniform float brilloSol;
   float vistaNubeGlobal = 1.0;
   float nubesEn(vec2 uv) {
     float g = texture2D(aux, uv).r * vistaNubeGlobal;
@@ -233,7 +235,7 @@ const FRAG = /* glsl */ `
     float frH = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
     float mu0 = dot(n, sol);
     vec3 eSol = solIrrN / max(mu0, 0.05);
-    suelo += eSol * frH * pend / (4.0 * nv * cb * cb * cb * cb) * agua * step(0.0, mu0) * (1.0 - smoothstep(0.05, 0.6, nubes)) * (1.0 - sombraNube);
+    suelo += brilloSol * eSol * frH * pend / (4.0 * nv * cb * cb * cb * cb) * agua * step(0.0, mu0) * (1.0 - smoothstep(0.05, 0.6, nubes)) * (1.0 - sombraNube);
     // Nubes con volumen: la densidad hace de altura (cúmulo de ~2 km) y su pendiente las ilumina como relieve: cara al Sol
     // clara, cara opuesta en sombra; bordes finos traslúcidos. Derivada con un paso de 1 km (la tesela fina).
     vec2 du = vec2(KM_UV.x / coslat, 0.0);
@@ -306,7 +308,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, depura: {value: 0},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, brilloSol: {value: 1}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -361,7 +363,8 @@ export const crearTierraReal = (radioKm: number) => {
   };
   ajustar({});
   /** Cuánto se ven las nubes del día y la foto VIIRS (0–1): el relevo del mapa en la subida las hace entrar. */
-  const fijarNubes = (k: number, rigor = 0, aire = 1) => {
+  const fijarNubes = (k: number, rigor = 0, aire = 1, brillo = 1) => {
+    mat.uniforms.brilloSol.value = Math.max(0, brillo);
     mat.uniforms.aireRelevo.value = Math.min(1, Math.max(0, aire));
     mat.uniforms.nubesVis.value = Math.min(1, Math.max(0, k));
     mat.uniforms.rigorNubes.value = Math.min(1, Math.max(0, rigor));
@@ -434,7 +437,7 @@ export const NIVEL_MAPA_RESPALDO = 8;
  * Respaldo de la tesela fina sin red a NASA GIBS: mosaico de la foto del mapa (hiperreal/{z}/{x}/{y}.jpg, Web Mercator)
  * reproyectado fila a fila al rectángulo lon/lat de la tesela (equirrectangular). null si falta alguna tesela.
  */
-const detalleDelMapa = async (t: ReturnType<typeof teselasDetalle>): Promise<DetalleTierra | null> => {
+const detalleDelMapa = async (t: ReturnType<typeof teselasDetalle>, luz?: {url: string; opacidad: number}): Promise<DetalleTierra | null> => {
   const z = NIVEL_MAPA_RESPALDO;
   const n = 2 ** z;
   const xDe = (lon: number) => ((lon + 180) / 360) * n;
@@ -459,6 +462,18 @@ const detalleDelMapa = async (t: ReturnType<typeof teselasDetalle>): Promise<Det
   }
   await Promise.all(trabajos);
   if (faltan) return null;
+  // Luz del relieve del mapa (servidor/relieve-luz.mjs: sombreado, sombras proyectadas del sol del mapa y oclusión), la
+  // MISMA tesela y opacidad que pinta el mapa encima de la foto: el relevo hereda su luz y su relieve por construcción.
+  if (luz) {
+    cm.globalAlpha = luz.opacidad;
+    await Promise.all(Array.from({length: (y1 - y0 + 1) * (x1 - x0 + 1)}, (_, i) => {
+      const x = x0 + (i % (x1 - x0 + 1));
+      const y = y0 + Math.floor(i / (x1 - x0 + 1));
+      return imagen(new URL(luz.url.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)), document.baseURI).href)
+        .then((im) => { if (im) cm.drawImage(im, (x - x0) * T, (y - y0) * T, T, T); });
+    }));
+    cm.globalAlpha = 1;
+  }
   const W = (t.c1 - t.c0 + 1) * LADO;
   const H = (t.f1 - t.f0 + 1) * LADO;
   const cv = document.createElement('canvas');
@@ -474,18 +489,29 @@ const detalleDelMapa = async (t: ReturnType<typeof teselasDetalle>): Promise<Det
   const color = new THREE.CanvasTexture(cv);
   color.colorSpace = THREE.SRGBColorSpace;
   color.anisotropy = 8;
-  // Sin foto del día ni nubes: canal G (foto) = 0, R (nube) = 0, A (dato válido) = 1.
+  // Sin foto del día ni dato de nube: G (foto) = 0 y A (dato de nube válido) = 0, así las nubes de las teselas de debajo
+  // (VIIRS de la órbita, global) siguen viéndose aquí cuando la cámara sube (con A = 1 quedaba un hueco sin nubes).
   const cvA = document.createElement('canvas');
   cvA.width = cvA.height = 4;
-  const cA = cvA.getContext('2d')!;
-  cA.fillStyle = 'rgba(0,0,0,1)';
-  cA.fillRect(0, 0, 4, 4);
   const aux = new THREE.CanvasTexture(cvA);
   aux.colorSpace = THREE.NoColorSpace;
   aux.premultiplyAlpha = false;
   const rect = new THREE.Vector4((t.lon[0] + 180) / 360, (t.lat[0] + 90) / 180, (t.lon[1] + 180) / 360, (t.lat[1] + 90) / 180);
   (globalThis as {eeDetalleRespaldo?: number}).eeDetalleRespaldo = ((globalThis as {eeDetalleRespaldo?: number}).eeDetalleRespaldo ?? 0) + 1;
   return {color, aux, real: color, rect, lon: t.lon, lat: t.lat};
+};
+/**
+ * Tesela fina hecha con la foto del MAPA (hiperreal) y su luz del relieve: la del relevo mapa → vista espacial (13-11).
+ * Así el primer cuadro 3D es el suelo del último cuadro del mapa (misma foto, misma luz), no otra imagen.
+ */
+export const cargarDetalleMapa = (lon: number, lat: number, rumbo: number, zona: Partial<typeof ZONA_DETALLE.fino>, luz?: {url: string; opacidad: number}) => {
+  const t = teselasDetalle(lon, lat, rumbo, NIVEL_FINO, {...ZONA_DETALLE.fino, ...zona});
+  const clave = `mapa/${t.z}/${t.c0}-${t.c1}/${t.f0}-${t.f1}/${luz?.url ?? ''}`;
+  const ya = detalles.get(clave);
+  if (ya) return ya;
+  const p = detalleDelMapa(t, luz).catch(() => null);
+  detalles.set(clave, p);
+  return p;
 };
 /** Carga (una vez por zona) la tesela de detalle bajo [lon, lat] con rumbo de marcha (°). */
 export const cargarDetalleTierra = (lon: number, lat: number, rumbo: number, fino = false, zonaFina: Partial<typeof ZONA_DETALLE.fino> = {}) => {
