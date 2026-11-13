@@ -91,14 +91,43 @@
    "seguir": "starship"
   },
   {
+   "id": "c9_49",
+   "t": 9.49,
+   "centro": [
+    -76.787,
+    8.445
+   ],
+   "rumbo": 120,
+   "inclinacion": 48,
+   "curva": "suave",
+   "vuelo": false,
+   "zoom": 13.35,
+   "seguir": "starship"
+  },
+  {
+   "id": "c9_5",
+   "t": 9.5,
+   "centro": [
+    -76.787,
+    8.445
+   ],
+   "rumbo": 150,
+   "inclinacion": 54,
+   "curva": "suave",
+   "vuelo": false,
+   "zoom": 13.35,
+   "seguir": "starship",
+   "corte": true
+  },
+  {
    "id": "c13_49",
    "t": 13.49,
    "centro": [
     -76.787,
     8.445
    ],
-   "rumbo": 112,
-   "inclinacion": 48,
+   "rumbo": 140,
+   "inclinacion": 50,
    "curva": "suave",
    "vuelo": false,
    "zoom": 12.2,

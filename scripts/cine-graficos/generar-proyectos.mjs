@@ -77,7 +77,11 @@ for (const f of ['16x9', '9x16']) {
     // Ascenso: un solo plano de seguimiento que se abre mientras la pila sube (de 15 a 12,6), cabeceo a 48° antes de 2 km.
     toma(5, {zoom: 15.0 + dz, seguir: 'starship', corte: true, rumbo: 130, inclinacion: 58, curva: 'suave'}),
     toma(7.6, {zoom: 14.3 + dz, seguir: 'starship', rumbo: 124, inclinacion: 48, curva: 'suave'}),
-    toma(13.49, {zoom: 12.6 + dz, seguir: 'starship', rumbo: 112, inclinacion: 48, curva: 'suave'}),
+    // Corte en acción a 9,5 s (entra la cifra de altura): la subida de 8,5 s dejaba la mediana de plano del mapa en 5,75 s
+    // (objetivo 3–5 s, referente 4 s) al alargarse el ascenso (13-11). Misma escala a los dos lados (13,75), giro de 30°.
+    toma(9.49, {zoom: 13.75 + dz, seguir: 'starship', rumbo: 120, inclinacion: 48, curva: 'suave'}),
+    toma(9.5, {zoom: 13.75 + dz, seguir: 'starship', corte: true, rumbo: 150, inclinacion: 54, curva: 'suave'}),
+    toma(13.49, {zoom: 12.6 + dz, seguir: 'starship', rumbo: 140, inclinacion: 50, curva: 'suave'}),
     // Hacia la separación en caliente (corte en acción, 38° de giro).
     toma(13.5, {zoom: 12.5 + dz, seguir: 'starship', corte: true, rumbo: 75, inclinacion: 48}), toma(17.49, {zoom: 12.3 + dz, seguir: 'starship', rumbo: 68, inclinacion: 48}),
     // Separación: corte al Super Heavy, que gira y enciende la vuelta (boostback).
