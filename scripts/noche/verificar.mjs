@@ -262,6 +262,9 @@ const pasos = [
   // Render veloz (13-11, reel Necoclí → ISS en ≤ 30 min): los fotogramas que la vista espacial tapa entera no colocan, no
   // esperan ni dibujan el mapa (misma imagen, ≥ 1,5× más rápidos, menos espera de teselas) y el servidor reparte por coste.
   ['Render veloz: fotogramas tapados sin mapa, misma imagen y más rápidos', 'node', ['scripts/prueba-render-veloz.mjs', String(PUERTO_BASE + 16012)]],
+  // Render del mapa (13-11): con fadeDuration 0 MapLibre colocaba TODOS los rótulos en cada repintado (~9 por fotograma
+  // mientras llegan las teselas, solo uno dibuja); ahora coloca solo el que dibuja. Misma imagen y menos CPU del mapa.
+  ['Render del mapa: rótulos colocados solo en el repintado que dibuja, misma imagen y menos CPU', 'node', ['scripts/prueba-render-mapa.mjs', String(PUERTO_BASE + 16013)]],
   ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   // Mar claro (13-11): el Mediterráneo salía azul pizarra (R/B 0,62–0,77) y de cerca el agua era un dibujo blando de baldosas

@@ -362,6 +362,10 @@ class Renderizador {
     // los 'render' por fotograma con ?perfil=1). La imagen no cambia: se esperaba a 'idle', que ya era el valor final.
     estilo.transition = {duration: 0, delay: 0};
     if (this.mapaTapado) vaciarMapaBase(estilo);
+    // ?trabajadores=N: hilos de MapLibre para teselas (por defecto 1 fuera de Safari). Solo para medir en el PC con
+    // scripts/prueba-render-mapa.mjs; vale antes del primer mapa de la página. Sin el parámetro, como siempre.
+    const trabajadores = Number(q.get('trabajadores'));
+    if (Number.isInteger(trabajadores) && trabajadores >= 1 && trabajadores <= 8) maplibregl.setWorkerCount(trabajadores);
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -422,6 +426,7 @@ class Renderizador {
       this.map.once('load', () => {
         clearTimeout(t);
         this.comprobarBufer();
+        if (q.get('dibujarSiempre') !== '1' && q.get('colocarSiempre') !== '1') this.colocarSoloListo();
         fijarDetalleRelieve(this.map);
         // Un solo nivel de teselas de relieve en todo el cuadro (sin LOD por distancia), solo en el render: con el tope
         // de maxzoom de fijarNivelDeDetalle no dispara el número de teselas. En el editor no hay tope y no se aplica.
@@ -471,6 +476,58 @@ class Renderizador {
     };
     parchear();
     this.map.on('webglcontextrestored', parchear);
+  }
+
+  /**
+   * Coloca los rótulos solo en el repintado que va a dibujar (13-11, render del mapa). Con fadeDuration 0 MapLibre hace
+   * una colocación COMPLETA de todos los rótulos en cada repintado (Style._updatePlacement, forceFullPlacement), y
+   * mientras llegan las teselas de un fotograma hay ~9 repintados que no dibujan (dibujarSoloListo): 8 colocaciones
+   * tiradas por fotograma, en el hilo principal (perfil del reel Necoclí → ISS: 220 repintados en 24 fotogramas, ~20 ms
+   * cada uno). Mientras falten teselas solo se apunta lo nuevo en el índice de símbolos entre teselas (igual que antes,
+   * así los identificadores de rótulo no cambian) y no se coloca: el repintado que dibuja (todas las teselas ya están)
+   * hace la colocación completa, la misma de siempre. Un dibujo forzado (dibujarYa) coloca siempre.
+   * ?colocarSiempre=1 vuelve a lo de antes (lo compara scripts/prueba-render-mapa.mjs).
+   */
+  private colocarSoloListo() {
+    type Capa = {type: string; source: string};
+    type Tesela = {tileID: {overscaledZ: number; isLessThan: (o: unknown) => boolean}};
+    type Gestor = {getRenderableIds: (s: boolean) => string[]; getTileByID: (id: string) => Tesela};
+    type Estilo = {
+      _updatePlacement: (...a: unknown[]) => boolean; __eeColocar?: boolean; _order: string[]; _layers: Record<string, Capa>;
+      tileManagers?: Record<string, Gestor>;
+      crossTileSymbolIndex?: {addLayer: (l: Capa, t: Tesela[], lng: number) => boolean; pruneUnusedLayers: (o: string[]) => void};
+    };
+    const st = (this.map as unknown as {style?: Estilo}).style;
+    if (!st || st.__eeColocar || typeof st._updatePlacement !== 'function' || !st.crossTileSymbolIndex || !st.tileManagers) {
+      if (st && !st.__eeColocar) console.warn('[exportar] colocarSoloListo: MapLibre cambió por dentro; se coloca en cada repintado');
+      return;
+    }
+    const indice = st.crossTileSymbolIndex;
+    const gestores = st.tileManagers;
+    const original = st._updatePlacement.bind(st);
+    st._updatePlacement = (...a: unknown[]) => {
+      if (this.forzarDibujo || (!this.soloPedir && this.map.areTilesLoaded())) {
+        anotar('colocaciones', 0);
+        return original(...a);
+      }
+      // Lo mismo que hace _updatePlacement antes de colocar: apuntar las teselas nuevas en el índice entre teselas.
+      const transform = a[0] as {center: {lng: number}};
+      const porFuente: Record<string, Tesela[]> = {};
+      for (const id of st._order) {
+        const capa = st._layers[id];
+        if (capa?.type !== 'symbol') continue;
+        if (!porFuente[capa.source]) {
+          const g = gestores[capa.source];
+          porFuente[capa.source] = g ? g.getRenderableIds(true).map((x) => g.getTileByID(x)).sort((p, r) =>
+            r.tileID.overscaledZ - p.tileID.overscaledZ || (p.tileID.isLessThan(r.tileID) ? -1 : 1)) : [];
+        }
+        indice.addLayer(capa, porFuente[capa.source], transform.center.lng);
+      }
+      indice.pruneUnusedLayers(st._order);
+      anotar('colocacionesAplazadas', 0);
+      return false;
+    };
+    st.__eeColocar = true;
   }
 
   /** Repintado síncrono que dibuja sí o sí (aunque falten teselas). */
