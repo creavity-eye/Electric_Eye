@@ -29,7 +29,7 @@ corrido entera.
 ## Render en el PC del usuario (revisión 20261113-1723, commit 91ef72ca6)
 - Primer intento (14:30): se paró en 798/2280 («3 fotogramas seguidos esperaron en vano a que cargara el mapa»). Causa: 843 teselas z16 de cobertura tapaban en la cola única de MapLibre a las de la orilla (`/costa`, 0 peticiones). Arreglo en 91ef72ca6 (orilla primera en el estilo, cobertura al nivel del suelo: 843 → 23–46 teselas, espera por progreso) con `scripts/prueba-costa-carga.mjs`.
 - Segundo intento (17:23): **LISTO, 2280/2280 fotogramas en 21 min 51 s, 0 errores**, 208 MB, RTX 4050 (511 ms por fotograma). Hojas de contacto en `wip/revision-pc` → `revisiones/20261113-1723/`.
-- Revisión a ojo de las hojas: relevo mapa → órbita (t38–40) continuo, sin velo ni negro. Defectos que siguen: t27,5–28 el casco de Necoclí sale como bloque crema con tejados oscuros en rejilla (el PUEBLO-CREMA del juez, en arreglo en `wip/pueblo-oscuros`); t39,1–39,3 destello naranja del Sol sobre el lago de Maracaibo y La Guajira muy saturada (menor).
+- Revisión a ojo de las hojas: relevo mapa → órbita (t38–40) continuo, sin velo ni negro. Defectos que siguen: t27,5–28 el casco de Necoclí sale como bloque crema con tejados oscuros en rejilla (el PUEBLO-CREMA del juez); t39,1–39,3 destello naranja del Sol sobre el lago de Maracaibo y La Guajira muy saturada (menor).
 - `wip/pueblo-final` (tope de gamma 1,15 → 1,3) NO se fusionó: arreglaba el juez pero bajaba el contraste de Urabá 0,40 → 0,36 (prueba-perfil-luz).
 
 ## Pendientes (de menor a mayor % del uso semanal)
@@ -52,3 +52,8 @@ corrido entera.
 - 14:40–15:20: ventana de uso de 5 h agotada; agentes reanudados al renovarse.
 - 15:20: reinicio de la máquina.
 - 16:30–18:18: un proceso de la puerta parada siguió corriendo fuera del candado y cargó la máquina (carga 12–14); localizado por su árbol de procesos y parado.
+
+## Pueblo crema de t27,5: causa de fondo (23:20 UTC)
+- A 8,6 m/px (la escala de t27,5) el tejido de main ya es MÁS oscuro que la ortofoto Esri (luz 0,39–0,41 frente a 0,475; L < 0,35: 26–36 % frente a 18 %). Oscurecer el tejido solo bajó la mancha de 1,67 % a 1,52 %, y el suelo dejaba de ser fiel.
+- La causa está en el etalonaje de foto: en t27,5 la curva tiene una pendiente de ~×3 en los medios (0,325 → 0,55; 0,34 → 0,59). Con esa curva, la propia ortofoto real daría «crema» en el indicador del juez.
+- Arreglo propuesto, sin hacer: proteger lo construido en la medida y la curva del etalonaje, como ya se protege el agua (`aguaSomera`), o limitar la pendiente local. Así no se toca el tope de gamma ni Urabá. Coste estimado: ~3 % del uso semanal.
