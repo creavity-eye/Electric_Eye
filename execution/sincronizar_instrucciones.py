@@ -9,8 +9,20 @@ RAIZ = Path(__file__).resolve().parent.parent
 FUENTE = RAIZ / "CLAUDE.md"
 COPIAS = [RAIZ / "AGENTS.md", RAIZ / "GEMINI.md"]
 
+MARCAS = ("<<<<<<< ", "=======\n", ">>>>>>> ")  # restos de una fusión sin resolver (13-11: pasaron la comprobación)
+
+
+def marcas_de_fusion(texto: str) -> list[int]:
+    """Líneas (1-based) con marcas de conflicto de git al principio de línea."""
+    return [i for i, l in enumerate(texto.splitlines(keepends=True), 1) if l.startswith(MARCAS[0]) or l == MARCAS[1] or l.startswith(MARCAS[2])]
+
+
 def main() -> int:
     texto = FUENTE.read_text(encoding="utf-8")
+    lineas = marcas_de_fusion(texto)
+    if lineas:
+        print(f"MAL: CLAUDE.md tiene marcas de conflicto de fusión en las líneas {lineas}; resuélvelas antes de sincronizar")
+        return 1
     if "--comprobar" in sys.argv:
         distintos = [c.name for c in COPIAS if not c.exists() or c.read_text(encoding="utf-8") != texto]
         if distintos:
