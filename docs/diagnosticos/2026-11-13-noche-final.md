@@ -26,9 +26,11 @@ corrido entera.
 - `docs/img/relevo-mar-16x9.jpg`, `docs/img/relevo-mar-9x16.jpg` (mar tras el relevo)
 - `docs/img/mar-cerca-marsella-z16.jpg` (mar de cerca frente a la IGN)
 
-## No verificado aquí
-- El aspecto y el tiempo real de render en la GPU del usuario: `powershell -ExecutionPolicy Bypass -File C:\electric-eye\scripts\pc\render-revision.ps1`.
-- El crítico del vídeo ENTERO con las cajas nuevas (se revisaron t4–15 y t27–46).
+## Render en el PC del usuario (revisión 20261113-1723, commit 91ef72ca6)
+- Primer intento (14:30): se paró en 798/2280 («3 fotogramas seguidos esperaron en vano a que cargara el mapa»). Causa: 843 teselas z16 de cobertura tapaban en la cola única de MapLibre a las de la orilla (`/costa`, 0 peticiones). Arreglo en 91ef72ca6 (orilla primera en el estilo, cobertura al nivel del suelo: 843 → 23–46 teselas, espera por progreso) con `scripts/prueba-costa-carga.mjs`.
+- Segundo intento (17:23): **LISTO, 2280/2280 fotogramas en 21 min 51 s, 0 errores**, 208 MB, RTX 4050 (511 ms por fotograma). Hojas de contacto en `wip/revision-pc` → `revisiones/20261113-1723/`.
+- Revisión a ojo de las hojas: relevo mapa → órbita (t38–40) continuo, sin velo ni negro. Defectos que siguen: t27,5–28 el casco de Necoclí sale como bloque crema con tejados oscuros en rejilla (el PUEBLO-CREMA del juez, en arreglo en `wip/pueblo-oscuros`); t39,1–39,3 destello naranja del Sol sobre el lago de Maracaibo y La Guajira muy saturada (menor).
+- `wip/pueblo-final` (tope de gamma 1,15 → 1,3) NO se fusionó: arreglaba el juez pero bajaba el contraste de Urabá 0,40 → 0,36 (prueba-perfil-luz).
 
 ## Pendientes (de menor a mayor % del uso semanal)
 
