@@ -68,7 +68,10 @@ corre el coordinador) → commit en tu rama → respaldo `git push origin <rama>
   duración, MB, RAM, GPU), `servidor.log`, `sonda.json` (códec, tamaño, fps, duración, bitrate, audio y faststart del MP4
   real, con `scripts/qa/sonda-mp4.mjs`: node + mediabunny, sin ffmpeg), `juez.log`, las hojas de la revisión automática
   y, si el PC tiene Python (numpy, Pillow, scipy) + ffmpeg, `juez/ficha.md`, `juez/hoja.jpg` y `juez/mirar-NN.jpg` del juez
-  sobre el MP4 real.
+  sobre el MP4 real. La sonda y la ficha las deja `scripts/pc/juez-revision.ps1`, que `render-revision.ps1` llama al
+  terminar, justo después de copiar la carpeta «Revisión»:
+  `& "$Repo\scripts\pc\juez-revision.ps1" -Repo $Repo -Mp4 $e.ruta -Dest $dest -Proyecto $Proyecto`.
+  Si esa línea no está en `render-revision.ps1` (compruébalo con grep), añádela: sin ella el PC no sube `sonda.json`.
 - Pídeselo al usuario con esa línea exacta y el commit que debe renderizar. No esperes mirando: a los 15 min sin subida,
   plan B (regla 8): render local del tramo crítico en SwiftShader (`node scripts/qa/juez-entrega.mjs … --desde=… --hasta=…`)
   y sigue con lo demás.
