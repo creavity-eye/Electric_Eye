@@ -650,10 +650,11 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const k = sol.calidez;
   const img = {'raster-fade-duration': 0, 'raster-resampling': 'linear'} as const;
   // Sin saturación extra (+0,16 hasta el 12-11): la tierra de Urabá salía ácida, saturación mediana 0,34–0,40 frente a
-  // 0,22–0,33 de los planos aéreos de AI Telly (execution/critico_video.py, QUEMADO). Contraste 0,18 (0,26 hasta el 13-11):
+  // 0,22–0,33 de los planos aéreos de AI Telly (execution/critico_video.py, QUEMADO). Contraste 0,22 (0,26 hasta el 13-11;
+  // con 0,18 el agua de Urabá salía con 1,41× el detalle fino de la base: la base perdía contraste en el agua):
   // MapLibre estira (c − 0,5)/(1 − contraste) y RECORTA antes del etalonaje (con 0,26, todo lo que pasa de 0,87 de la foto);
   // el etalonaje abre luego el contraste con su curva sin recortar (Urabá 0,40 → ≥ 0,43, prueba-perfil-luz).
-  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.18} as const;
+  const foto = {...img, 'raster-brightness-max': 0.7, 'raster-brightness-min': 0.1, 'raster-contrast': 0.22} as const;
   return [
     {id: 'imagen', type: 'raster', source: 'img-hiperreal-base', paint: {...foto}},
     {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: 5.5, paint: {...foto,
