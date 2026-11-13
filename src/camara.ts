@@ -1,6 +1,7 @@
 import {type Map as MapLibre, MercatorCoordinate} from 'maplibre-gl';
 import type {Curva, Elemento, Keyframe, LonLat, ObjetivoSeguido} from './proyecto';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
+import {ALTO_REFERENCIA, CAMPO_VERTICAL} from './camara-constantes';
 
 /**
  * Vista de la cámara. `elevacion` (m sobre el mar) levanta el punto al que mira: la cámara de seguimiento mira al
@@ -64,7 +65,7 @@ export const paddingOptico = (map: MapLibre) => {
  * Al pintar en un encuadre de otra altura (otra pantalla, vista previa, exportación) se
  * corrige con este desfase, así el proyecto se ve igual en cualquier ordenador y formato.
  */
-export const ALTO_REFERENCIA = 540;
+export {ALTO_REFERENCIA} from './camara-constantes';
 export const desfaseZoom = (altoCss: number) => Math.log2(Math.max(1, altoCss) / ALTO_REFERENCIA);
 /** Ancho CSS del encuadre de referencia para un formato (960 en 16:9). El render y el editor pintan a este tamaño. */
 export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA * ancho) / alto;
@@ -73,7 +74,7 @@ export const anchoReferencia = (ancho: number, alto: number) => (ALTO_REFERENCIA
  * Campo de visión vertical de la cámara (grados). El de MapLibre (36,87°) exagera la perspectiva: lo de abajo sale
  * 3,3–3,7 veces más grande que lo de arriba; CaspianReport mide 32,2° (focal de 935 px a 540 de alto) y 2,4–3,0.
  */
-export const CAMPO_VERTICAL = 32.4;
+export {CAMPO_VERTICAL} from './camara-constantes';
 /**
  * Zoom al que se ve el SUELO en una vista: el de la vista, salvo con la cámara de seguimiento, que mira a un punto
  * en el aire y tiene el suelo mucho más lejos (a 70 km de altura, 3–4 niveles menos). Para el nivel de detalle de las

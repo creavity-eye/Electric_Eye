@@ -6,7 +6,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 66,
+ "duracion": 73.5,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -292,8 +292,8 @@
    "seguir": "propulsor"
   },
   {
-   "id": "c66",
-   "t": 66,
+   "id": "c73.5",
+   "t": 73.5,
    "centro": [
     -76.787,
     8.445
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 65.5,
+   "duracion": 73.0,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -468,22 +468,22 @@
   {
    "id": "cg-paso-4",
    "tipo": "titulo",
-   "nombre": "Paso: Órbita",
-   "texto": "Órbita",
+   "nombre": "Paso: Ascenso a la órbita",
+   "texto": "Ascenso a la órbita",
    "traducciones": {
     "es": {
-     "texto": "Órbita"
+     "texto": "Ascenso a la órbita"
     },
     "en": {
-     "texto": "Orbit"
+     "texto": "Climb to orbit"
     }
    },
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 37.8,
-   "hasta": 41.4,
+   "desde": 38.9,
+   "hasta": 42.8,
    "fundido": 0.35,
    "oculto": false
   },
@@ -504,8 +504,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 42.6,
-   "hasta": 46.2,
+   "desde": 50.1,
+   "hasta": 53.7,
    "fundido": 0.35,
    "oculto": false
   },
@@ -526,8 +526,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 47,
-   "hasta": 50.8,
+   "desde": 54.5,
+   "hasta": 58.3,
    "fundido": 0.35,
    "oculto": false
   },
@@ -548,8 +548,8 @@
    "posicion": "arriba",
    "lectura": "paso",
    "etapa": "paso",
-   "desde": 55,
-   "hasta": 58.8,
+   "desde": 62.5,
+   "hasta": 66.3,
    "fundido": 0.35,
    "oculto": false
   },
@@ -569,8 +569,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 61.5,
-   "hasta": 65.8,
+   "desde": 69.0,
+   "hasta": 73.3,
    "fundido": 0.4,
    "oculto": false
   }

@@ -14,12 +14,12 @@ import {
   objetivoAcople, type OpcionesOrbita, textoOrbitaEnIdioma, periodoOrbital, R_TIERRA_KM, ROTULOS, STARSHIP_M, TEXTOS_FASE, velocidadOrbital,
 } from './orbita-acople';
 import {HITOS_MISION, planMision, posicionMision, posicionNaveT, relojMision, velocidadNave, type FaseOpcion} from './mision-starship';
-import {ALTO_REFERENCIA, anchoReferencia, CAMPO_VERTICAL, vistaEn} from './camara';
+import {anchoReferencia, vistaEn} from './camara';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraOrbita, camaraThree, LADO} from './camara-orbita';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, guinadaEn, LADO, orientarTierraEn} from './camara-orbita';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 import {cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
@@ -58,19 +58,6 @@ export const tramoEspacial = (p: Proyecto, t: number) => {
 const mapaSigueNave = (p: Proyecto, t: number) => {
   const k = [...(p.camara ?? [])].sort((a, b) => a.t - b.t).filter((x) => x.t <= t).at(-1);
   return k?.seguir === 'starship';
-};
-
-/** Rumbo de la cámara del mapa en t (interpolado dentro de su plano): la subida arranca con el mismo encuadre. */
-const rumboMapaEn = (p: Proyecto, t: number) => {
-  const cam = [...(p.camara ?? [])].sort((a, b) => a.t - b.t);
-  if (!cam.length) return null;
-  let i = cam.findIndex((k) => k.t > t);
-  if (i < 0) return {rumbo: cam[cam.length - 1].rumbo, inclinacion: cam[cam.length - 1].inclinacion};
-  if (i === 0 || cam[i].corte) return {rumbo: cam[Math.max(0, i - 1)].rumbo, inclinacion: cam[Math.max(0, i - 1)].inclinacion};
-  const [a, b] = [cam[i - 1], cam[i]];
-  const f = (t - a.t) / Math.max(1e-6, b.t - a.t);
-  const d = ((((b.rumbo - a.rumbo) % 360) + 540) % 360) - 180;
-  return {rumbo: a.rumbo + d * f, inclinacion: a.inclinacion + (b.inclinacion - a.inclinacion) * f};
 };
 
 // ── Textura de la Tierra (costas reales) ────────────────────────────────────────────────────────────────────────
@@ -552,131 +539,10 @@ const ponerObjetivo = (id: string) => {
   escenaM.add(objetivo!);
 };
 
-/** Orienta la Tierra para que el punto bajo la nave quede debajo (+Y) y el rumbo de la marcha hacia +X. */
-const orientarTierraEn = (malla: THREE.Object3D, lon: number, lat: number, rumbo: number) => {
-  const l = (lon * Math.PI) / 180;
-  const f = (lat * Math.PI) / 180;
-  const p = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
-  const este = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
-  const norte = new THREE.Vector3(-Math.sin(f) * Math.cos(l), Math.cos(f), Math.sin(f) * Math.sin(l));
-  const a = (rumbo * Math.PI) / 180;
-  const fw = norte.multiplyScalar(Math.cos(a)).add(este.multiplyScalar(Math.sin(a))).normalize();
-  // +Z del mundo queda a la izquierda de la marcha (X × Y): el tercer eje local es fw × p.
-  const m = new THREE.Matrix4().makeBasis(fw, p, new THREE.Vector3().crossVectors(fw, p)).transpose();
-  malla.quaternion.setFromRotationMatrix(m);
-};
-
 /** Cámara (metros) de la vista de naves: src/camara-orbita.ts (pura, probada en node). */
 const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) =>
   camaraOrbita(u, d, radial, aspecto, largoObj, STARSHIP_M.largo, objetivoAcople(objetivoId).radio);
 
-
-// ── Subida al espacio (13-11): del relevo del mapa a la nave, y de la nave a la inserción ─────────────────────────
-
-/** Segundos tras el SECO en que la nave gira hacia el puerto y la cámara pasa de la persecución a la inserción. */
-export const ENLACE_INSERCION = 3;
-/** Fracciones de la subida 3D: vuelo del relevo a la nave (0 → VUELO) y persecución con motores (VUELO → 1). */
-export const FRACCION_VUELO = 0.55;
-const suave5 = (x: number) => {
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * k * (k * (k * 6 - 15) + 10);
-};
-/** Cámara de persecución de la subida (m, en el marco de la nave con la proa hacia +X): detrás, encima y algo al lado. */
-export const PERSECUCION = {horizontal: {atras: 150, alto: 38, costado: 22, delante: 70, bajo: 14, vfov: 50},
-  vertical: {atras: 175, alto: 46, costado: 16, delante: 60, bajo: 8, vfov: 74}};
-/**
- * Cámara del mapa en el relevo, en km y en el marco de la Tierra (sin girar): MapLibre con el campo vertical del editor
- * (CAMPO_VERTICAL) y el zoom de referencia (540 px de alto): distancia al centro = 270 px / tan(campo/2) · metros por
- * píxel; la cámara está a esa distancia del centro, contra el rumbo y con la inclinación de la vista.
- */
-export const camaraDelMapa = (v: {centro: [number, number]; zoom: number; rumbo: number; inclinacion: number; elevacion?: number}) => {
-  const l = (v.centro[0] * Math.PI) / 180;
-  const f = (v.centro[1] * Math.PI) / 180;
-  const arriba = new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l));
-  const este = new THREE.Vector3(-Math.sin(l), 0, -Math.cos(l));
-  const norte = new THREE.Vector3(-Math.sin(f) * Math.cos(l), Math.cos(f), Math.sin(f) * Math.sin(l));
-  const b = (v.rumbo * Math.PI) / 180;
-  const hacia = norte.clone().multiplyScalar(Math.cos(b)).add(este.clone().multiplyScalar(Math.sin(b)));
-  const mpp = (40075016.686 * Math.cos(f)) / (512 * 2 ** v.zoom);
-  const D = ((ALTO_REFERENCIA / 2 / Math.tan((CAMPO_VERTICAL * Math.PI) / 360)) * mpp) / 1000;
-  const fi = (v.inclinacion * Math.PI) / 180;
-  const centro = arriba.clone().multiplyScalar(R_TIERRA_KM + (v.elevacion ?? 0) / 1000);
-  const pos = centro.clone().addScaledVector(arriba, D * Math.cos(fi)).addScaledVector(hacia, -D * Math.sin(fi));
-  return {pos, centro, distancia: D, altitud: pos.length() - R_TIERRA_KM};
-};
-
-/** Guiñada de la nave (fracción de 180°) tras el SECO: de la proa a la marcha a la proa al puerto. */
-const guinadaEn = (t: number, s0: number) => suave5((t - s0) / ENLACE_INSERCION);
-
-type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; arriba: THREE.Vector3; optico: number; lejosKm: number};
-/**
- * Cámara de la subida (m, mundo de la vista: la nave en el origen, +X la marcha, +Y arriba). `cIns`: la de la inserción.
- * Tres tramos sin cortes: (1) relevo → nave: arranca con la cámara del mapa (misma posición, rumbo, inclinación y campo),
- * gira hacia la nave por el horizonte (rumbo y elevación respecto a la vertical local: el limbo y el negro entran en
- * cuadro) y vuela hasta ella con pivote en la nave y distancia logarítmica; (2) persecución con los motores encendidos;
- * (3) tras el SECO, la cámara gira con la nave (guiñada) y se funde en la de la inserción.
- */
-export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof camaraDelMapa> | null, tierraM: THREE.Matrix4,
-  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean): CamSubida => {
-  const L = STARSHIP_M.largo;
-  const M = new THREE.Vector3(L / 2, 0, 0);
-  const P = aspecto < 1 ? PERSECUCION.vertical : PERSECUCION.horizontal;
-  const pre = (t - (s0 - PRELUDIO_ESPACIO)) / PRELUDIO_ESPACIO;
-  const deriva = 1 + 0.05 * Math.max(0, Math.min(1, (pre - FRACCION_VUELO) / (1 - FRACCION_VUELO)));
-  const g = proa ? Math.PI * guinadaEn(t, s0) : 0;
-  const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), g);
-  const per = {pos: M.clone().add(new THREE.Vector3(-P.atras * deriva, P.alto, LADO * P.costado).applyQuaternion(giro)),
-    mira: M.clone().add(new THREE.Vector3(P.delante, -P.bajo, 0).applyQuaternion(giro)), baja: 0, vfov: P.vfov};
-  const arriba0 = new THREE.Vector3(0, 1, 0);
-  if (t >= s0) {
-    // (3) Enlace con la inserción: pivote en la nave, dirección esférica y distancia logarítmica.
-    const k = suave5((t - s0) / ENLACE_INSERCION);
-    const oa = per.pos.clone().sub(M);
-    const ob = cIns.pos.clone().sub(M);
-    const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
-    const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
-    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
-    const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * k);
-    return {pos: M.clone().addScaledVector(dir, largo), mira: per.mira.clone().lerp(cIns.mira, k), baja: cIns.baja * k,
-      vfov: per.vfov + (cIns.vfov - per.vfov) * k, arriba: arriba0, optico: 0, lejosKm: 0};
-  }
-  if (pre >= FRACCION_VUELO || !relevo) return {...per, arriba: arriba0, optico: 0, lejosKm: 0};
-  // (1) Vuelo del relevo a la nave.
-  const kv = pre / FRACCION_VUELO;
-  const kRot = suave5(kv / 0.55);
-  const kPos = suave5((kv - 0.12) / 0.88);
-  const aMundo = (v: THREE.Vector3) => v.clone().applyMatrix4(tierraM).multiplyScalar(1000);
-  const C0 = aMundo(relevo.pos);
-  const G0 = aMundo(relevo.centro);
-  const centroTierra = new THREE.Vector3().setFromMatrixPosition(tierraM).multiplyScalar(1000);
-  const oa = C0.clone().sub(M);
-  const ob = per.pos.clone().sub(M);
-  const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
-  const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
-  const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, kPos));
-  const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * kPos);
-  const pos = M.clone().addScaledVector(dir, largo);
-  // Mirada: de la del mapa (al centro del relevo) a la nave, interpolando rumbo y elevación respecto a la vertical local
-  // (el giro pasa por el horizonte, nunca por el nadir ni con alabeo).
-  const arriba = pos.clone().sub(centroTierra).normalize();
-  const e1 = new THREE.Vector3(1, 0, 0).addScaledVector(arriba, -arriba.x).normalize();
-  const e2 = new THREE.Vector3().crossVectors(arriba, e1);
-  const angulos = (d: THREE.Vector3) => {
-    const n = d.clone().normalize();
-    return {az: Math.atan2(n.dot(e2), n.dot(e1)), el: Math.asin(Math.max(-1, Math.min(1, n.dot(arriba))))};
-  };
-  const a0 = angulos(G0.clone().sub(C0));
-  const objetivo = M.clone().lerp(per.mira, kPos);
-  const a1 = angulos(objetivo.clone().sub(pos));
-  let dAz = a1.az - a0.az;
-  dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
-  const az = a0.az + dAz * kRot;
-  const el = a0.el + (a1.el - a0.el) * kRot;
-  const mirada = e1.clone().multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(e2, Math.cos(el) * Math.sin(az)).addScaledVector(arriba, Math.sin(el));
-  const dist = pos.distanceTo(M);
-  return {pos, mira: pos.clone().addScaledVector(mirada, 1000), baja: 0, vfov: CAMPO_VERTICAL + (per.vfov - CAMPO_VERTICAL) * kPos,
-    arriba: arriba.clone().lerp(arriba0, kPos).normalize(), optico: (1 - 2 * fOptico) * (1 - kRot), lejosKm: dist > 2500 ? dist / 1000 : 0};
-};
 
 /** Reloj de misión «T+mm:ss». */
 const relojT = (T: number) => {

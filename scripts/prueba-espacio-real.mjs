@@ -33,7 +33,8 @@ if (!(pre >= 2.5 && dis > 0 && dis < pre)) mal(`subida ${pre} s y fundido ${dis}
 const ve = leer('src/vista-espacial.ts');
 if (/alfa: Math\.min\(1, \(t - s0\) \/ 1\.2\)/.test(ve)) mal('vuelve el fundido de 1,2 s sobre el negro del espacio');
 if (!/altIni \+ \(alt - altIni\)/.test(ve)) mal('la altitud de la vista no sube de la de la misión a la de la órbita (salto de escala)');
-if (!/rumboMapaEn\(p, sp\)/.test(ve)) mal('la subida no arranca con el rumbo de la cámara del mapa');
+// 13-11: la subida arranca con la cámara ENTERA del mapa en el relevo (posición, rumbo, inclinación y campo), no solo su rumbo.
+if (!/vistaEn\(p\.camara, sp,[^\n]*\n[^\n]*camaraDelMapa\(vm\)/.test(ve)) mal('la subida no arranca con la cámara del mapa (posición, rumbo e inclinación del relevo)');
 if (!/if \(pre >= 1\) pintarHud/.test(ve)) mal('los rótulos de fase salen durante la subida');
 
 if (!/naveHasta: inicioEspacio/.test(leer('src/capa-ataques.ts')) || !/o\.naveHasta != null && s >= o\.naveHasta/.test(leer('src/mision-starship.ts'))) mal('en la subida se ven dos naves (la del mapa no cede a la 3D)');

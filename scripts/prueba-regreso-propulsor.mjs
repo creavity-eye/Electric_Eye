@@ -106,6 +106,13 @@ for (const [sitio, origen] of Object.entries(SITIOS)) {
   const margen = Number(src.match(/MARGEN_CAPTURA = ([\d.]+)/)[1]);
   // La órbita se retrasa hasta ver la captura entera (MARGEN_CAPTURA), igual en los dos lados.
   if ('orbita' in editor && 'regreso' in editor) editor.orbita = Math.max(editor.orbita, editor.regreso + margen);
+  // Y las fases siguientes guardan el orden con 1,5 s de margen (planMision), igual en los dos lados.
+  let previo = -Infinity;
+  for (const k of ['despegue', 'maxq', 'separacion', 'regreso', 'orbita', 'reingreso', 'amerizaje']) {
+    if (!(k in editor)) continue;
+    editor[k] = Math.max(editor[k], previo + 1.5);
+    previo = editor[k];
+  }
   for (const [k, v] of Object.entries(editor)) if (Math.abs(srv[k] - v) > 1e-9) mal(`planMision: ${k} ${srv[k]} en el servidor y ${v} en el editor`);
 }
 // La subida al espacio del editor dura lo mismo que la que reserva el servidor.
