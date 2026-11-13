@@ -78,7 +78,9 @@ const ll = readFileSync(join(RAIZ, 'src/llama-incandescente.ts'), 'utf8');
 const lp = readFileSync(join(RAIZ, 'src/luz-piezas3d.ts'), 'utf8');
 const ca = readFileSync(join(RAIZ, 'src/capas.ts'), 'utf8');
 const hombroGLSL = /\.018 \+ pow\(x \/ \.06, 1\.6\) \* \(\.06 - \.018\) : x; return y > \.7 \? \.7 \+ \.3 \* \(1\. - exp\(-\(y - \.7\) \/ \.3\)\) : y;/;
-ok(hombroGLSL.test(lm) && hombroGLSL.test(cg), 'el hombro de emisión es el mismo en la película (FS) y en el compositor GPU');
+const lc = readFileSync(join(RAIZ, 'src/lente-cine.ts'), 'utf8');
+ok(hombroGLSL.test(lm) && hombroGLSL.test(cg) && hombroGLSL.test(lc), 'el hombro de emisión es el mismo en la película (FS), el compositor GPU y la película 3D (src/lente-cine.ts)');
+ok(/smoothstep\(0\.93, 0\.99, dot\(c,/.test(lc), 'película 3D: lo que el tone mapping ya lleva al blanco (≥ 0,93, solo fuentes HDR) pasa por el hombro de emisión');
 const pesoGLSL = /clamp\(\(252\.5 - texture\(mascara, uv\)\.a \* 255\.\) \/ 2\., 0\., 1\.\)/;
 const rampaGLSL = /clamp\(\(dot\((t\.rgb|c), vec3\(\.2126, \.7152, \.0722\)\) - \.5\) \/ \.35, 0\., 1\.\)/;
 ok(pesoGLSL.test(lm) && pesoGLSL.test(cg) && rampaGLSL.test(lm) && rampaGLSL.test(cg) && /G_EMISION\.toFixed\(2\)/.test(lm) && /G_EMISION\.toFixed\(2\)/.test(cg),
