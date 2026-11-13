@@ -60,6 +60,9 @@ const pasos = [
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
+  // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,
+  // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
+  ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
   // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
@@ -251,6 +254,7 @@ const pasos = [
   // Render en paralelo por piezas (12-11, reel de 2055 fotogramas a 0,34 f/s y barra que volvía atrás): reparto, N automático,
   // reintento de una sola pieza con la barra monótona (servidor simulado) y 2 páginas = 1 página fotograma a fotograma.
   ['Render en paralelo por piezas: misma imagen, reintento de una pieza y barra que nunca baja', 'node', ['scripts/prueba-render-tramos.mjs', String(PUERTO_BASE + 16011)]],
+  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,

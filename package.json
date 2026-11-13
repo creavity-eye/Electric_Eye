@@ -5,6 +5,7 @@
   "description": "Portal para navegar, diseñar y animar mapas con cámara por keyframes y exportar vídeo de alta calidad.",
   "type": "module",
   "scripts": {
+    "juez-entrega": "node scripts/qa/juez-entrega.mjs",
     "dev": "vite",
     "iniciar": "node servidor/iniciar.mjs",
     "puente": "node servidor/puente.mjs",
