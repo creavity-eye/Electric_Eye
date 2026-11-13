@@ -1,0 +1,19 @@
+{
+ "origen": "scripts/qa/critico-video.mjs necocli-iss.16x9.json --fps=2 (escala 0,35), 13-11, rama cajas-sujeto",
+ "anchoCajas": 1080,
+ "ancho": 672,
+ "alto": 378,
+ "t": 27.5,
+ "sujetos": [
+  {
+   "caja": [
+    531.4,
+    266.2,
+    547.7,
+    334.3
+   ],
+   "texto": "Super Heavy",
+   "tipo": "vehiculo"
+  }
+ ]
+}

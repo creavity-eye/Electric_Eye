@@ -13,8 +13,8 @@ lanzamiento con el vapor del encendido de aterrizaje del Super Heavy recién cap
 la derecha con tejados oscuros): hormigón claro y vapor gris crema con grumos pasan por «claro, cálido, sin oscuros y con
 grano» igual que la meseta. Sin georreferencia no se distinguen por color, así que el motor exporta la caja en pantalla de
 cada vehículo y su infraestructura (src/reel.ts, anotarSujeto: cohete, penacho, torre y mesa, vapor y nube del despegue) y
-el crítico la guarda en fotos.json → `sujetos`; aquí los bloques que tocan esas cajas (con un margen del 2 % del ancho) no
-cuentan. Un cohete, su mesa o su vapor no son un pueblo; la meseta crema real queda fuera de ellas y sigue dando alta
+el crítico la guarda en fotos.json → `sujetos`; aquí los bloques que tocan esas cajas (con un margen del 2 % del ancho en
+la torre, la mesa, el penacho y las nubes; sin margen en el vehículo) no cuentan. Un cohete, su mesa o su vapor no son un pueblo; la meseta crema real queda fuera de ellas y sigue dando alta
 (calibración en scripts/critico/calibracion/pueblo-*.json).
 
 Uso: python3 execution/juez_extra/pueblo.py <carpeta del crítico>  →  {"hallazgos": [...]}
@@ -34,8 +34,8 @@ def mancha_crema(im, excluir=()):
     Bloque de 16 px (a 960 px de ancho): claro (L media > 0,55), cálido (R > B), no verde, casi sin oscuros (< 6 % de
     píxeles con L < 0,35: un casco real tiene tejados oscuros, sombras y árboles, ≈ 25–45 % en la ortofoto de Necoclí) y con
     grano (desviación de L > 0,035: el penacho, la mesa de lanzamiento o una nube son lisos y no son pueblo).
-    `excluir`: cajas (x0, y0, x1, y1) en fracciones del cuadro de los sujetos 3D (cohete, torre y mesa, vapor): sus bloques no
-    cuentan (con MARGEN_SUJETO).
+    `excluir`: cajas (x0, y0, x1, y1[, k]) en fracciones del cuadro de los sujetos 3D (cohete, torre y mesa, vapor): sus
+    bloques no cuentan (con k · MARGEN_SUJETO de margen; k = 1 si no se da).
     """
     im = im.convert('RGB')
     w = 960
@@ -57,9 +57,11 @@ def mancha_crema(im, excluir=()):
         mx, my = MARGEN_SUJETO, MARGEN_SUJETO * W / H
         xc, yc = (np.arange(w2) + 0.5) / w2, (np.arange(h2) + 0.5) / h2
         bx, by = 0.5 / w2, 0.5 / h2  # medio bloque: cuenta el bloque que TOCA la caja, no solo el que tiene el centro dentro
-        for x0, y0, x1, y1 in excluir:
-            fx = (xc + bx > x0 - mx) & (xc - bx < x1 + mx)
-            fy = (yc + by > y0 - my) & (yc - by < y1 + my)
+        for caja in excluir:
+            x0, y0, x1, y1 = caja[:4]
+            k = caja[4] if len(caja) > 4 else 1.0  # margen relativo (0 para un vehículo: su caja ya es su silueta)
+            fx = (xc + bx > x0 - k * mx) & (xc - bx < x1 + k * mx)
+            fy = (yc + by > y0 - k * my) & (yc - by < y1 + k * my)
             m[np.ix_(fy, fx)] = False
     try:
         from scipy import ndimage
@@ -80,7 +82,11 @@ def cajas_sujetos(f, meta, tam):
     W, H = tam
     ac = float(meta.get('anchoCajas', 1080))
     alto = ac * H / W
-    return [(c['caja'][0] / ac, c['caja'][1] / alto, c['caja'][2] / ac, c['caja'][3] / alto)
+    # Margen: entero para la infraestructura y las nubes (el vapor y la sombra rebasan la pieza); ninguno para un vehículo
+    # (su caja ya es el cilindro con su radio: con margen, el propulsor que cae sobre el pueblo le restaba casco real).
+    infra = ('torre', 'vapor', 'nube', 'penacho')
+    return [(c['caja'][0] / ac, c['caja'][1] / alto, c['caja'][2] / ac, c['caja'][3] / alto,
+             1.0 if str(c.get('texto', '')).startswith(infra) else 0.0)
             for c in f.get('sujetos', []) if c.get('caja') and len(c['caja']) == 4]
 
 

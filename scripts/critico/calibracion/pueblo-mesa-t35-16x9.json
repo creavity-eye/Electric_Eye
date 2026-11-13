@@ -1,0 +1,49 @@
+{
+ "origen": "scripts/qa/critico-video.mjs necocli-iss.16x9.json --fps=2 (escala 0,35), 13-11, rama cajas-sujeto",
+ "anchoCajas": 1080,
+ "ancho": 672,
+ "alto": 378,
+ "t": 35.5,
+ "sujetos": [
+  {
+   "caja": [
+    530.8,
+    225.1,
+    549.1,
+    383
+   ],
+   "texto": "Super Heavy",
+   "tipo": "vehiculo"
+  },
+  {
+   "caja": [
+    462.7,
+    123.3,
+    590.3,
+    374.8
+   ],
+   "texto": "torre",
+   "tipo": "vehiculo"
+  },
+  {
+   "caja": [
+    264.5,
+    308.7,
+    887.7,
+    607.5
+   ],
+   "texto": "torre · mesa y losa",
+   "tipo": "vehiculo"
+  },
+  {
+   "caja": [
+    363.1,
+    274.3,
+    759.6,
+    515.6
+   ],
+   "texto": "vapor de la captura",
+   "tipo": "vehiculo"
+  }
+ ]
+}

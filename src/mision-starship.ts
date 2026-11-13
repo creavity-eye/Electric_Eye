@@ -826,9 +826,61 @@ const cajaPantalla = (M: THREE.Matrix4, pts: THREE.Vector3[]): [number, number, 
   if (!(x1 > 0 && y1 > 0 && x0 < 1 && y0 < 1)) return null;
   return [Math.max(0, x0), Math.max(0, y0), Math.min(1, x1), Math.min(1, y1)];
 };
-/** Esquinas de una caja alineada (min, max). */
-const esquinas8 = (a: THREE.Vector3, b: THREE.Vector3) =>
-  [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.x : a.x, i & 2 ? b.y : a.y, i & 4 ? b.z : a.z));
+/**
+ * Vértices de muestra (≤ ~3000) de una pieza en su propio marco, partidos en lo alto (> ALTO_MESA + 6 m: la torre) y lo
+ * bajo (la mesa, la losa y los depósitos). Con la caja alineada de toda la pieza (8 esquinas de 146 m de alto y la explanada
+ * entera) la caja en pantalla de un plano oblicuo cubría medio cuadro, pueblo incluido; con los vértices sale la silueta.
+ */
+const muestrasVertices = (pieza: THREE.Object3D) => {
+  const todos: THREE.Vector3[] = [];
+  const v = new THREE.Vector3();
+  const mi = new THREE.Matrix4();
+  pieza.traverse((x) => {
+    const m = x as THREE.Mesh;
+    const pos = m.isMesh ? (m.geometry?.getAttribute('position') as THREE.BufferAttribute | undefined) : undefined;
+    if (!pos) return;
+    const inst = (m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh) : null;
+    const n = inst ? inst.count : 1;
+    const paso = Math.max(1, Math.floor((pos.count * n) / 400));
+    for (let k = 0; k < n; k++) {
+      if (inst) inst.getMatrixAt(k, mi);
+      for (let i = (k * 7) % paso; i < pos.count; i += paso) {
+        v.fromBufferAttribute(pos, i);
+        if (inst) v.applyMatrix4(mi);
+        todos.push(v.clone().applyMatrix4(m.matrixWorld));
+      }
+    }
+  });
+  const corte = ALTO_MESA + 6;
+  return {alto: todos.filter((p) => p.z > corte), bajo: todos.filter((p) => p.z <= corte)};
+};
+/**
+ * Caja en pantalla de unas bocanadas (fracciones, y hacia abajo): cada una proyectada con su radio visible (0,6 del
+ * tamaño: el borde del sprite es ruido que se desvanece) y la caja por percentiles 4–96 % (unas pocas bocanadas lejanas o
+ * enormes y casi transparentes estiraban la caja a medio cuadro). Null si no hay bocanadas que se vean.
+ */
+const cajaBocanadasPantalla = (P: Bocanada[], M: THREE.Matrix4, aMin = 0.06): [number, number, number, number] | null => {
+  const xs0: number[] = [], xs1: number[] = [], ys0: number[] = [], ys1: number[] = [];
+  const q = new THREE.Vector4(), r = new THREE.Vector4();
+  for (const b of P) {
+    if (b.a <= aMin || !(b.tam > 0)) continue;
+    q.set(b.p.x, b.p.y, b.p.z, 1).applyMatrix4(M);
+    if (!(q.w > 1e-9)) continue;
+    const cx = (q.x / q.w + 1) / 2, cy = (1 - q.y / q.w) / 2;
+    let rad = 0;
+    for (const [dx, dy, dz] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+      r.set(b.p.x + dx * b.tam, b.p.y + dy * b.tam, b.p.z + dz * b.tam, 1).applyMatrix4(M);
+      if (r.w > 1e-9) rad = Math.max(rad, Math.hypot((r.x / r.w - q.x / q.w) / 2, (r.y / r.w - q.y / q.w) / 2));
+    }
+    rad *= 0.6;
+    xs0.push(cx - rad); xs1.push(cx + rad); ys0.push(cy - rad); ys1.push(cy + rad);
+  }
+  if (xs0.length < 3) return null;
+  const pct = (a: number[], f: number) => a.sort((u, w) => u - w)[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))];
+  const x0 = pct(xs0, 0.04), x1 = pct(xs1, 0.96), y0 = pct(ys0, 0.04), y1 = pct(ys1, 0.96);
+  if (!(x1 > 0 && y1 > 0 && x0 < 1 && y0 < 1)) return null;
+  return [Math.max(0, x0), Math.max(0, y0), Math.min(1, x1), Math.min(1, y1)];
+};
 /** Puntos de un cilindro de eje `eje` desde `base` (largo y radio en el mismo marco): bases y mitad, con su radio. */
 const puntosCilindro = (base: THREE.Vector3, eje: THREE.Vector3, largo: number, radio: number) => {
   const u = new THREE.Vector3(1, 0, 0);
@@ -841,18 +893,6 @@ const puntosCilindro = (base: THREE.Vector3, eje: THREE.Vector3, largo: number, 
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) pts.push(c.clone().addScaledVector(u, a * radio).addScaledVector(v, b * radio));
   }
   return pts;
-};
-/** Caja (en el marco de la malla) de las bocanadas que se ven (opacidad > `aMin`), con su tamaño; null si no hay. */
-const cajaBocanadas = (P: Bocanada[], aMin = 0.04): [THREE.Vector3, THREE.Vector3] | null => {
-  const a = new THREE.Vector3(Infinity, Infinity, Infinity), b = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-  let n = 0;
-  for (const q of P) {
-    if (q.a <= aMin || !(q.tam > 0)) continue;
-    a.min(new THREE.Vector3(q.p.x - q.tam, q.p.y - q.tam, q.p.z - q.tam));
-    b.max(new THREE.Vector3(q.p.x + q.tam, q.p.y + q.tam, q.p.z + q.tam));
-    n++;
-  }
-  return n ? [a, b] : null;
 };
 
 /** Llama de tres capas (núcleo blanco con diamantes, llama naranja, halo rojizo ancho), de z = 0 a z = −1. */
@@ -1261,7 +1301,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   const idDespeje = `plataforma-${++numPlataforma}`;
   let liberada = false;
   let brazos: THREE.Object3D[] = [];
-  let cajaTorre: THREE.Box3 | null = null;
+  /** Vértices de muestra de la torre (estructura, > ALTO_MESA + 6 m) y de la mesa con la losa, en el marco del modelo. */
+  let puntosTorre: {alto: THREE.Vector3[]; bajo: THREE.Vector3[]} | null = null;
   if (torreSi) {
     torre = torreLanzamiento();
     // Asentada en el terreno (auditor 13-11): claro desbrozado, sombras con el sol real y árboles apartados. Lee la
@@ -1272,7 +1313,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // Caja de la torre, la mesa, la losa y sus depósitos en el marco del modelo (sujeto del crítico); sin el claro del
     // terreno, que es suelo y no pieza.
     torre.updateMatrixWorld(true);
-    cajaTorre = new THREE.Box3().setFromObject(torre);
+    puntosTorre = muestrasVertices(torre);
     torre.add(terreno.grupo);
     // La torre, del lado opuesto al rumbo de ascenso (en Starbase, rumbo 97°: al oeste de la pila): el cohete se aleja
     // de ella al inclinarse, desde cualquier sitio. El modelo la tiene en +x.
@@ -1674,7 +1715,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   };
 
   /** Claves de los sujetos en pantalla de esta misión (src/reel.ts, anotarSujeto). */
-  const SUJ = {pila: {}, nave: {}, propulsor: {}, penachoB: {}, penachoN: {}, torre: {}, vapor: {}, nube: {}};
+  const SUJ = {pila: {}, nave: {}, propulsor: {}, penachoB: {}, penachoN: {}, torre: {}, mesa: {}, vapor: {}, nube: {}};
   let tVideo = 0;
   const actualizar = (t: number) => {
     tVideo = t;
@@ -2466,15 +2507,19 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const penN = opN * (nave.visible ? 1 : 0) > 0.05 && largoN > 0;
       sujeto(SUJ.penachoN, 'penacho Starship', penN ? cajaPantalla(Mp, puntosCilindro(nave.position, ejeN2.clone().negate(),
         largoN * nave.scale.x, rN * anchoN * 1.3 * nave.scale.x)) : null);
-      if (torre && cajaTorre && torre.visible) {
+      if (torre && puntosTorre && torre.visible) {
         torre.updateWorldMatrix(false, false);
-        sujeto(SUJ.torre, 'torre y mesa', cajaPantalla(PANTALLA.matriz, esquinas8(cajaTorre.min, cajaTorre.max).map((p) => p.applyMatrix4(torre!.matrixWorld))));
-      } else sujeto(SUJ.torre, '', null);
+        const Mt = new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, torre.matrixWorld);
+        sujeto(SUJ.torre, 'torre', cajaPantalla(Mt, puntosTorre.alto));
+        sujeto(SUJ.mesa, 'torre · mesa y losa', cajaPantalla(Mt, puntosTorre.bajo));
+      } else {
+        sujeto(SUJ.torre, '', null);
+        sujeto(SUJ.mesa, '', null);
+      }
       for (const [clave, nombre, nb] of [[SUJ.vapor, 'vapor de la captura', vaporTorre], [SUJ.nube, 'nube del despegue', nube]] as const) {
-        const c = nb.malla.parent && nb.malla.visible ? cajaBocanadas(nb.P) : null;
-        if (!c) { sujeto(clave, '', null); continue; }
+        if (!nb.malla.parent || !nb.malla.visible) { sujeto(clave, '', null); continue; }
         nb.malla.updateWorldMatrix(true, false);
-        sujeto(clave, nombre, cajaPantalla(new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, nb.malla.matrixWorld), esquinas8(c[0], c[1])));
+        sujeto(clave, nombre, cajaBocanadasPantalla(nb.P, new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, nb.malla.matrixWorld)));
       }
     }
 

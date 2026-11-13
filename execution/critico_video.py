@@ -349,18 +349,19 @@ def areas_sin_bordes(s0, s1):
 
 
 NO_VEHICULO = ('penacho', 'torre', 'vapor', 'nube')  # sujetos que no son el vehículo (src/mision-starship.ts)
+REFERENCIA = 'torre'  # pieza fija del suelo con la que se mide la escala del vehículo (src/mision-starship.ts)
 
 
-def tam_vehiculos(f, meta, W, H):
-    """Tamaño en pantalla (diagonal de su caja, en px del fotograma) de cada vehículo que el motor anota en fotos.json →
-    `sujetos` (src/reel.ts, anotarSujeto), si su caja no toca el borde (recortada, encoge sin que el vehículo cambie).
+def tam_sujetos(f, meta, W, H):
+    """Tamaño en pantalla (diagonal de su caja, en px del fotograma) de cada sujeto que el motor anota en fotos.json →
+    `sujetos` (src/reel.ts, anotarSujeto), si su caja no toca el borde (recortada, encoge sin que la pieza cambie).
     La diagonal y no el área: un cilindro que gira (giro del propulsor tras la separación) cambia de área de caja ×3 sin
     cambiar de tamaño; su diagonal se mantiene."""
     ac = float(meta.get('anchoCajas', 1080))
     k = W / ac
     out = {}
     for c in f.get('sujetos', []):
-        if not c.get('texto') or c['texto'].startswith(NO_VEHICULO) or len(c.get('caja', [])) != 4:
+        if not c.get('texto') or len(c.get('caja', [])) != 4:
             continue
         x0, y0, x1, y1 = [v * k for v in c['caja']]
         if x0 <= 2 or y0 <= 2 or x1 >= W - 2 or y1 >= H - 2:
@@ -473,16 +474,22 @@ def main(carpeta):
                     a0 = a1 = 1.0
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
-            # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros: un cohete que
-            # crece o encoge de golpe dentro del plano aunque su penacho o la nube lo disimulen (o lo inventen). Umbral: el
-            # lado del mismo ×2,5 de área (√2,5 ≈ 1,58 en tamaño lineal) y solo con el vehículo de ≥ 40 px de diagonal.
+            # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros, y RELATIVA a la
+            # torre (pieza fija del suelo): un acercamiento o alejamiento de cámara cambia los dos por igual (la subida del
+            # mapa tras la captura encoge el propulsor ×6 en 0,5 s y no es un salto); el factor de lectura que agranda solo el
+            # cohete (12-11, «el cohete crece de pronto») cambia la proporción. Umbral: ×2,5 de área (√2,5 en tamaño lineal),
+            # solo con las dos piezas enteras en cuadro y de ≥ 40 px (de 1080) de diagonal.
             Hh, Ww = m['mascara'].shape
-            v0, v1 = tam_vehiculos(fotos[i - 1], meta, Ww, Hh), tam_vehiculos(f, meta, Ww, Hh)
-            for nombre in sorted(set(v0) & set(v1)):
-                d0, d1 = v0[nombre], v1[nombre]
-                if min(d0, d1) >= 40 * Ww / 1080 and max(d0, d1) / min(d0, d1) > SALTO_ESCALA ** 0.5:
-                    hallazgos.append(('alta', 'ESCALA', t, f'{nombre} cambia ×{max(d0, d1)/min(d0, d1):.1f} de tamaño en pantalla '
-                                      f'(caja del motor) en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
+            v0, v1 = tam_sujetos(fotos[i - 1], meta, Ww, Hh), tam_sujetos(f, meta, Ww, Hh)
+            minimo = 40 * Ww / 1080
+            if REFERENCIA in v0 and REFERENCIA in v1 and min(v0[REFERENCIA], v1[REFERENCIA]) >= minimo:
+                for nombre in sorted(set(v0) & set(v1)):
+                    if nombre.startswith(NO_VEHICULO) or min(v0[nombre], v1[nombre]) < minimo:
+                        continue
+                    q = (v1[nombre] / v1[REFERENCIA]) / (v0[nombre] / v0[REFERENCIA])
+                    if max(q, 1 / q) > SALTO_ESCALA ** 0.5:
+                        hallazgos.append(('alta', 'ESCALA', t, f'{nombre} cambia ×{max(q, 1 / q):.1f} de tamaño respecto a la torre '
+                                          f'(cajas del motor) en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
         if m['borde'] > 0.0015:
             hallazgos.append(('alta', 'ENCUADRE', t, f'el sujeto toca el borde del cuadro ({m["borde"]*1e4:.0f}‰ del cuadro en la franja del borde): se sale de plano'))
         cajas = f.get('cajas', [])

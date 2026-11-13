@@ -58,7 +58,7 @@ print(pueblo.mancha_crema(im, pueblo.cajas_sujetos(f, f, im.size))[0])`, img, su
   // La mancha medida (x 0,43–0,60, y 0,55–0,82) cae dentro de la unión de las cajas del motor (no se tapa a mano).
   const ac = 1080, alto = ac * 9 / 16;
   const cubre = (x, y) => S.some((s) => s.caja[0] / ac <= x && x <= s.caja[2] / ac && s.caja[1] / alto <= y && y <= s.caja[3] / alto);
-  ok(torre && [[0.5, 0.65], [0.45, 0.6], [0.55, 0.75]].every(([x, y]) => cubre(x, y)), `juez: las cajas del motor no cubren la mesa con vapor (${JSON.stringify(S.map((s) => [s.texto, s.caja]))})`);
+  ok(torre && [[0.5, 0.65], [0.45, 0.6], [0.55, 0.75]].every(([x, y]) => cubre(x, y)), `juez: las cajas del motor cubren la mesa con vapor (${JSON.stringify(S.map((s) => [s.texto, s.caja]))})`);
   for (const fmt of ['16x9', '9x16']) {
     const j = join(CAL, `pueblo-sujetos-t27-${fmt}.json`);
     if (!existsSync(j)) continue;
