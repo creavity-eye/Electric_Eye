@@ -35,11 +35,12 @@ export const repartirPiezas = (total, fps, segundos = SEGUNDOS_PIEZA) => {
 
 /**
  * Coste de un fotograma con el mapa tapado por la vista espacial frente a uno con mapa (src/exportar.ts, mapaInvisible:
- * no coloca, no espera ni dibuja el mapa; solo el overlay con la escena 3D). Medido en SwiftShader con
- * scripts/prueba-render-veloz.mjs (reel Necoclí → ISS a 640 px ×2). Solo sirve para repartir: un error aquí no cambia la
- * imagen, solo cuánto roban unas páginas a otras.
+ * no coloca, no espera ni dibuja el mapa; solo el overlay con la escena 3D). Medido en SwiftShader (13-11, reel Necoclí →
+ * ISS a 640 px ×2, scripts/prueba-render-veloz.mjs y scripts/perfil-render.mjs): 0,47 s frente a 4,75 s (0,10). En la
+ * RTX 4050 del usuario el mapa pesa menos y la escena 3D ~0,6 s de ~2,9 s (0,2–0,25, ESTIMADO): se toma 0,25. Solo sirve
+ * para repartir: un error aquí no cambia la imagen, solo cuánto roban unas páginas a otras.
  */
-export const PESO_MAPA_TAPADO = 0.35;
+export const PESO_MAPA_TAPADO = 0.25;
 
 /**
  * ¿La vista espacial de un lanzamiento con órbita tapa el mapa entero en t? La misma cuenta que src/orbita-tramo.ts
