@@ -28,6 +28,8 @@ export {torreLanzamiento} from '${raiz}src/modelos-nuevos.ts';
 export {misionStarship, planMision} from '${raiz}src/mision-starship.ts';
 export {fijarSolPiezas} from '${raiz}src/luz-piezas3d.ts';
 export {despejado} from '${raiz}src/zonas-despejadas.ts';
+export {trazarAcceso, RADIO_ACCESO} from '${raiz}src/accesos-osm.ts';
+export {mallaAcceso} from '${raiz}src/plataforma-terreno.ts';
 export {THREE};`);
   const salida = join(dir, 'p.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
@@ -39,6 +41,7 @@ export {THREE};`);
   globalThis.document = {createElement: lienzo, createElementNS: lienzo, documentElement: {style: {}}, addEventListener() {}};
   globalThis.window ??= globalThis;
   globalThis.OffscreenCanvas ??= class { constructor(w, h) { Object.assign(this, lienzo(), {width: w, height: h}); } };
+  globalThis.fetch = async () => ({ok: false, status: 503, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0)}); // sin red en la prueba
   const m = await import(salida);
   const {CLARO} = m;
 
@@ -151,6 +154,32 @@ export {THREE};`);
   }
   ok(bosque >= 9, `sombras: el bosque del borde sombrea el claro con el sol bajo (${bosque}/13 puntos a 25 m del borde)`);
   console.log(`     (sombras ${NS}² en ${conBosque.ms.toFixed(0)} ms)`);
+
+  // ── 3b. Carretera de acceso a la vía REAL más cercana (nunca inventada en la pieza) ─────────────────────────────────
+  {
+    // Vía sintética norte-sur a 1,2 km al este (en lon/lat alrededor de un origen) y otra a 6 km (fuera de alcance).
+    const o0 = [-76.787, 8.445], kx0 = 111320 * Math.cos((o0[1] * Math.PI) / 180);
+    const ll = (x, y) => [o0[0] + x / kx0, o0[1] + y / 110540];
+    const vias = [{clase: 'tertiary', puntos: [ll(1200, -2000), ll(1250, 0), ll(1200, 2000)]}, {clase: 'primary', puntos: [ll(-6000, -3000), ll(-6000, 3000)]}];
+    const aLocal = (p) => [(p[0] - o0[0]) * kx0, (p[1] - o0[1]) * 110540];
+    const puerta = (dx, dy) => { let r = 0; while (m.distBorde(dx * r, dy * r) > 0) r += 2; return [dx * (r - 6), dy * (r - 6)]; };
+    const t = m.trazarAcceso(vias, aLocal, puerta);
+    ok(Boolean(t), 'acceso: encuentra la vía real más cercana');
+    if (t) {
+      const [a, b] = [t.puntos[0], t.puntos.at(-1)];
+      ok(Math.abs(b[0] - 1250) < 60 && Math.abs(m.distBorde(a[0], a[1]) - 6) < 3, `acceso: de la puerta del claro (${a.map(Math.round)}) a la vía (${b.map(Math.round)})`);
+      let giroMax = 0;
+      for (let i = 1; i + 1 < t.puntos.length; i++) {
+        const [p, q, r] = [t.puntos[i - 1], t.puntos[i], t.puntos[i + 1]];
+        const g = Math.abs(Math.atan2(r[1] - q[1], r[0] - q[0]) - Math.atan2(q[1] - p[1], q[0] - p[0]));
+        giroMax = Math.max(giroMax, Math.min(g, 2 * Math.PI - g));
+      }
+      ok(giroMax < 0.12, `acceso: curva suave, sin quiebros (giro máx. ${(giroMax * 180 / Math.PI).toFixed(1)}° cada 6 m)`);
+      const ac = m.mallaAcceso(t.puntos), c = ac.geometry.attributes.color;
+      ok(ac.userData.suelo && ac.material.transparent && c.itemSize === 4, 'acceso: cinta de suelo de foto con borde de alfa (se funde con el bosque)');
+    }
+    ok(m.trazarAcceso([vias[1]], aLocal, puerta) === null, `acceso: sin vía real a menos de ${m.RADIO_ACCESO / 1000} km no se inventa ninguna`);
+  }
 
   // ── 4. La misión real ───────────────────────────────────────────────────────────────────────────────────────────
   m.fijarSolPiezas({azimut: 0, elevacion: 30, calidez: 0.3}, false, {ciudadHoraDorada: true}, true);

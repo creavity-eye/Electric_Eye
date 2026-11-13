@@ -27,6 +27,8 @@ const ruido = (u: number, v: number) => {
 };
 const fbm = (u: number, v: number) => 0.55 * ruido(u, v) + 0.27 * ruido(u * 2.1 + 5.3, v * 2.1 - 3.1) + 0.13 * ruido(u * 4.3 - 7.7, v * 4.3 + 1.9)
   + 0.05 * ruido(u * 9.1 + 2.2, v * 9.1);
+/** Ruido fBm de suelo (−1…1) para otras piezas del terreno (acceso). */
+export const fbmSuelo = (u: number, v: number) => fbm(u, v);
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Recinto desbrozado en el marco de la torre (m; mesa en el origen, torre hacia +x, trinchera hacia −x). */
@@ -274,7 +276,7 @@ export const rasterizarSombras = (cuerpos: Proyectante[], sol: [number, number, 
   // Sombra del bosque del borde dentro del claro: desde cada punto del claro, hacia el sol, ¿se topa con el bosque antes
   // de que el rayo pase por encima de las copas (altoBosque)?
   if (bosque) {
-    const L = Math.min(160, CLARO.altoBosque * tg);
+    const L = Math.min(190, CLARO.altoBosque * 1.15 * tg);
     const pasos = Math.max(4, Math.ceil(L / 3));
     const ux = tg > 1e-6 ? -kx / tg : 0, uy = tg > 1e-6 ? -ky / tg : 0;
     const bb = new Float32Array(N * N);
@@ -283,9 +285,15 @@ export const rasterizarSombras = (cuerpos: Proyectante[], sol: [number, number, 
       if (Math.abs(x - CLARO.cx) > CLARO.a + 30 || Math.abs(y - CLARO.cy) > CLARO.b + 30) continue;
       const d0 = distBorde(x, y);
       if (d0 <= 0 || d0 > L + 30) continue;
+      // El dosel no es un muro: alto que varía de copa a copa (±35 %) y claros entre copas (sombra moteada).
       for (let s = 1; s <= pasos; s++) {
         const t = (s / pasos) * L;
-        if (distBorde(x + ux * t, y + uy * t) < 0) { bb[j * N + i] = 0.85 * (1 - (t / L) * 0.25); break; }
+        const xb = x + ux * t, yb = y + uy * t;
+        if (distBorde(xb, yb) < 0) {
+          const alto = 0.8 + 0.35 * fbm(xb / 14 + 9, yb / 14 - 2);
+          if (t <= L * alto) bb[j * N + i] = 0.85 * (1 - (t / (L * alto)) * 0.3) * (0.78 + 0.22 * ruido(x / 6 + 4, y / 6));
+          break;
+        }
       }
     }
     desenfocar(bb, N, (CLARO.altoBosque * 0.6 * tg * SOL_ANGULO) / m / 2 + 1);

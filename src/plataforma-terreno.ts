@@ -9,7 +9,7 @@
 //  · los árboles 3D se apartan del recinto (src/zonas-despejadas.ts).
 import * as THREE from 'three';
 import {rejilla} from './kit-vehiculos';
-import {CLARO, dirSol, LADO_SOMBRA, type Proyectante, pintarClaroPlataforma, rasterizarSombras} from './claro-plataforma';
+import {CLARO, dirSol, fbmSuelo, LADO_SOMBRA, type Proyectante, pintarClaroPlataforma, rasterizarSombras} from './claro-plataforma';
 
 /** Cuerpos que hacen sombra en una pieza (marco de `raiz`), ANTES de fusionar sus mallas (src/optimizar3d.ts). */
 export const proyectantesDe = (raiz: THREE.Object3D): Proyectante[] => {
@@ -225,4 +225,56 @@ export const sombraCilindro = () => {
       malla.visible = true;
     },
   };
+};
+
+// ── Carretera de acceso (src/accesos-osm.ts) ────────────────────────────────────────────────────────────────────────
+/**
+ * Cinta del acceso sobre el suelo (metros del grupo de la misión, z = 0): calzada de asfalto de 7 m con el centro gastado,
+ * arcenes de grava, cuneta y franja de hierba desbrozada, y el borde del bosque irregular (alfa 0 a ~13 m del eje, con
+ * ruido). Suelo de foto: sin luz propia y con la película del mapa, como el claro.
+ */
+export const mallaAcceso = (pts: [number, number][]) => {
+  // Perfil transversal: [desplazamiento m, r, g, b, alfa]. Colores calibrados con la grava del claro (≈ 96 antes de película).
+  const PERFIL: [number, number, number, number, number][] = [
+    [-14, 44, 58, 36, 0], [-11, 62, 76, 44, 1], [-6.5, 70, 82, 48, 1], [-5, 92, 88, 78, 1], [-3.6, 70, 70, 68, 1], [-1.2, 78, 78, 75, 1],
+    [1.2, 78, 78, 75, 1], [3.6, 70, 70, 68, 1], [5, 92, 88, 78, 1], [6.5, 70, 82, 48, 1], [11, 62, 76, 44, 1], [14, 44, 58, 36, 0]];
+  const n = pts.length, k = PERFIL.length;
+  const pos = new Float32Array(n * k * 3), col = new Float32Array(n * k * 4);
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+    const nx = -ty / l, ny = tx / l;
+    const [x, y] = pts[i];
+    // Borde del bosque y de la hierba irregulares a lo largo (copas), y el tono que cambia por tramos.
+    const borde = 2.2 * fbmSuelo(x / 23 + 5, y / 23) + 0.9 * fbmSuelo(x / 6, y / 6 - 3);
+    const tono = 1 + 0.08 * fbmSuelo(x / 40 - 7, y / 40 + 2);
+    for (let j = 0; j < k; j++) {
+      const [o, r, g, bl, al] = PERFIL[j];
+      const ext = Math.abs(o) > 6 ? Math.sign(o) * borde * (Math.abs(o) > 10 ? 1 : 0.5) : 0;
+      const q = (i * k + j);
+      pos[q * 3] = x + nx * (o + ext); pos[q * 3 + 1] = y + ny * (o + ext); pos[q * 3 + 2] = 0;
+      // Colores en lineal (la malla usa sRGB de salida): sRGB → lineal aproximado.
+      const lin = (c: number) => Math.pow(Math.min(255, c * tono) / 255, 2.2);
+      col[q * 4] = lin(r); col[q * 4 + 1] = lin(g); col[q * 4 + 2] = lin(bl);
+      // El empalme con la vía real y la puerta del claro se funden (sin cortes rectos).
+      const fin = Math.min(1, i / 3, (n - 1 - i) / 3);
+      col[q * 4 + 3] = al * (Math.abs(o) > 6 ? Math.max(0.0, Math.min(1, fin * 1.5)) : Math.min(1, 0.4 + fin));
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < k; j++) {
+    const a = i * k + j, b = a + 1, c = a + k, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  geo.setIndex(idx);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4}));
+  m.name = 'acceso-plataforma';
+  m.userData.suelo = true;
+  m.renderOrder = -1;
+  m.position.z = 0.03;
+  return m;
 };

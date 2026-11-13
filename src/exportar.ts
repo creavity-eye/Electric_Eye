@@ -18,6 +18,7 @@ import {opacidadEspacio, precargarEspacio} from './espacio/escena';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
+import {precargarAccesosProyecto} from './accesos-osm';
 import {cargarOrbitaAcople, conOrbita} from './overlay';
 import {precargarPaisesHiperreal} from './rotulos-hiperreal';
 import {avisoTexturaHiperreal, teselasHiperrealQueFaltan} from './hiperreal-fuente';
@@ -329,7 +330,8 @@ class Renderizador {
 
   async iniciar() {
     await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
-      precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p)]); // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
+      precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p),
+      precargarAccesosProyecto(this.p)]); // carretera de acceso de cada plataforma hasta la vía real de OSM (src/accesos-osm.ts) // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
     // Hiperreal: la foto de satélite base tiene que estar; si EOX o la caché fallan, aviso claro (src/hiperreal-fuente.ts).
     if (this.p.estilo === 'hiperreal') {
       const aviso = avisoTexturaHiperreal(await teselasHiperrealQueFaltan(), this.p.opciones?.idioma);

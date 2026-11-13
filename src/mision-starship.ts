@@ -31,8 +31,9 @@ import {sitioPlaca} from './placa-mision';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
-import {CLARO, dirSol, enClaro} from './claro-plataforma';
-import {fuerzaSombra, sombraCilindro, type TerrenoPlataforma, terrenoPlataforma} from './plataforma-terreno';
+import {CLARO, dirSol, distBorde, enClaro} from './claro-plataforma';
+import {precargarAccesos, trazarAcceso, type Via, viasCercanas} from './accesos-osm';
+import {fuerzaSombra, mallaAcceso, sombraCilindro, type TerrenoPlataforma, terrenoPlataforma} from './plataforma-terreno';
 import {despejar, quitarDespeje} from './zonas-despejadas';
 import {solEnLugar} from './luz-piezas3d';
 import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
@@ -1157,6 +1158,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   let torre: THREE.Object3D | null = null;
   let terreno: TerrenoPlataforma | null = null;
   const idDespeje = `plataforma-${++numPlataforma}`;
+  let liberada = false;
   let brazos: THREE.Object3D[] = [];
   if (torreSi) {
     torre = torreLanzamiento();
@@ -1172,6 +1174,24 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
     despejar(idDespeje, origen[0], origen[1], torre.rotation.z, Math.hypot(CLARO.a, CLARO.b) + 40, (x, y) => enClaro(x, y, 6));
+    // Carretera de acceso hasta la vía REAL de OSM más cercana (src/accesos-osm.ts); solo a escala real y con sitio real.
+    if (o.origen && k === 1) {
+      const giro = torre.rotation.z;
+      const ponerAcceso = (vias: Via[]) => {
+        if (liberada || !vias.length) return;
+        const puerta = (dx: number, dy: number): [number, number] => {
+          const c = Math.cos(-giro), sn = Math.sin(-giro), lx = dx * c - dy * sn, ly = dx * sn + dy * c;
+          let r = 0;
+          while (r < 700 && distBorde(lx * r, ly * r) > 0) r += 2;
+          return [dx * (r - 6), dy * (r - 6)];
+        };
+        const t = trazarAcceso(vias, (p) => { const v = sueloEn(p); return [v.x, v.y]; }, puerta);
+        if (t) grupo.add(mallaAcceso(t.puntos));
+      };
+      const vias = viasCercanas(origen[0], origen[1]);
+      if (vias) ponerAcceso(vias);
+      else void precargarAccesos(origen[0], origen[1]).then(ponerAcceso);
+    }
   }
   // Sombras de la pila en la mesa y del propulsor al volver (se mueven con ellos).
   const sombraPila = sombraCilindro();
@@ -2356,6 +2376,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
 
   return {grupo, actualizar, liberar: () => {
     quitarDespeje(idDespeje);
+    liberada = true;
     liberar(grupo);
     for (const r of [tagNave, tagBooster, ...hitos.map((h) => h.r)]) r.liberar();
   }};
