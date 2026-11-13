@@ -1,0 +1,58 @@
+﻿commit: 91ef72ca6
+proyecto: scripts\cine-graficos\proyectos\necocli-iss.16x9.json
+id: 365d5486
+fase: listo
+error: 
+aviso: No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
+fotogramas: 2280/2280
+duracion: 00:21:51
+video: C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 1.mp4
+MB: 208.2
+tarjeta del render: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+RAM libre al empezar: 8,0 GB
+CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU / AMD Radeon(TM) 780M
+resultado: LISTO en 22 min -> C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 1.mp4
+
+muestras:
+00:00:34 | preparando | 0/2280 | ? fps | quedan calculando | RAM libre 5,2 GB
+00:01:05 | renderizando | 12/2280 | ? fps | quedan calculando | RAM libre 5,4 GB
+00:01:35 | renderizando | 62/2280 | 1,77 fps | quedan 21 min | RAM libre 4,8 GB
+00:02:06 | renderizando | 119/2280 | 1,80 fps | quedan 20 min | RAM libre 4,6 GB
+00:02:42 | renderizando | 154/2280 | 1,51 fps | quedan 24 min | RAM libre 4,2 GB
+00:03:13 | renderizando | 201/2280 | 1,48 fps | quedan 24 min | RAM libre 4,1 GB
+00:03:43 | renderizando | 216/2280 | 1,13 fps | quedan 31 min | RAM libre 4,3 GB
+00:04:14 | renderizando | 247/2280 | 0,98 fps | quedan 35 min | RAM libre 3,9 GB
+00:04:48 | renderizando | 275/2280 | 0,90 fps | quedan 37 min | RAM libre 4,1 GB
+00:05:18 | renderizando | 303/2280 | 0,82 fps | quedan 41 min | RAM libre 3,1 GB
+00:05:49 | renderizando | 324/2280 | 0,87 fps | quedan 38 min | RAM libre 3,2 GB
+00:06:19 | renderizando | 381/2280 | 1,07 fps | quedan 30 min | RAM libre 3,7 GB
+00:06:53 | renderizando | 450/2280 | 1,42 fps | quedan 22 min | RAM libre 3,5 GB
+00:07:23 | renderizando | 516/2280 | 1,73 fps | quedan 17 min | RAM libre 3,8 GB
+00:07:53 | renderizando | 577/2280 | 2,06 fps | quedan 14 min | RAM libre 3,8 GB
+00:08:24 | renderizando | 630/2280 | 2,01 fps | quedan 14 min | RAM libre 3,6 GB
+00:08:57 | renderizando | 700/2280 | 2,00 fps | quedan 13 min | RAM libre 4,4 GB
+00:09:28 | renderizando | 743/2280 | 1,82 fps | quedan 14 min | RAM libre 4,2 GB
+00:10:04 | renderizando | 792/2280 | 1,60 fps | quedan 16 min | RAM libre 3,7 GB
+00:10:41 | renderizando | 792/2280 | 1,06 fps | quedan 24 min | RAM libre 3,3 GB
+00:11:15 | renderizando | 792/2280 | 0,60 fps | quedan calculando | RAM libre 3,1 GB
+00:11:46 | renderizando | 812/2280 | 0,28 fps | quedan 87 min | RAM libre 2,9 GB
+00:12:17 | renderizando | 824/2280 | 0,27 fps | quedan 91 min | RAM libre 2,7 GB
+00:12:50 | renderizando | 855/2280 | 0,53 fps | quedan 45 min | RAM libre 2,5 GB
+00:13:24 | renderizando | 879/2280 | 0,73 fps | quedan 32 min | RAM libre 3,3 GB
+00:13:55 | renderizando | 908/2280 | 0,80 fps | quedan 29 min | RAM libre 3,7 GB
+00:14:25 | renderizando | 973/2280 | 1,24 fps | quedan 18 min | RAM libre 3,6 GB
+00:14:55 | renderizando | 1042/2280 | 1,56 fps | quedan 13 min | RAM libre 3,9 GB
+00:15:29 | renderizando | 1093/2280 | 1,78 fps | quedan 11 min | RAM libre 3,7 GB
+00:16:03 | renderizando | 1101/2280 | 1,45 fps | quedan 14 min | RAM libre 3,6 GB
+00:16:33 | renderizando | 1103/2280 | 0,93 fps | quedan 21 min | RAM libre 3,8 GB
+00:17:08 | renderizando | 1106/2280 | 0,29 fps | quedan 67 min | RAM libre 3,2 GB
+00:17:43 | renderizando | 1109/2280 | 0,10 fps | quedan 195 min | RAM libre 3,5 GB
+00:18:13 | renderizando | 1113/2280 | 0,08 fps | quedan 234 min | RAM libre 3,7 GB
+00:18:43 | renderizando | 1119/2280 | 0,12 fps | quedan 166 min | RAM libre 4,8 GB
+00:19:14 | renderizando | 1126/2280 | 0,16 fps | quedan 122 min | RAM libre 4,5 GB
+00:19:47 | renderizando | 1200/2280 | 0,75 fps | quedan 24 min | RAM libre 4,5 GB
+00:20:18 | renderizando | 1605/2280 | 4,10 fps | quedan 3 min | RAM libre 4,3 GB
+00:20:48 | renderizando | 1920/2280 | 6,67 fps | quedan 1 min | RAM libre 5,3 GB
+00:21:18 | renderizando | 2225/2280 | 9,14 fps | quedan 0 min | RAM libre 5,2 GB
+00:21:51 | listo | 2280/2280 | ? fps | quedan calculando | RAM libre 8,7 GB

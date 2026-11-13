@@ -32,3 +32,7 @@
   Render 80 % · 1240 s · quedan ~87 s
   Render 90 % · 1259 s · quedan ~38 s
   [render 1] perfil: 549 ms por fotograma (2100 grabados) · esperarListo 573 ms (104 %) · gpu.mapa 63 ms (12 %) · aplicarElementos 51 ms (9 %) · componerMapa 280 ms (51 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 20 ms (4 %) · gpu.overlay 14 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 2 ms (0 %)
+  Render 100 % · 1283 s · quedan ~0 s
+  [render 1] perfil: 511 ms por fotograma (2280 grabados) · esperarListo 573 ms (112 %) · gpu.mapa 63 ms (12 %) · aplicarElementos 51 ms (10 %) · componerMapa 280 ms (55 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 23 ms (4 %) · gpu.overlay 14 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 2 ms (0 %)
+  Vídeo listo en 1294 s (estimado: ≈ 6 min): C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 1.mp4
+  ⚠ No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
