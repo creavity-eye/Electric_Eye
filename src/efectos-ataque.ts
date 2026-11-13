@@ -281,7 +281,7 @@ void main() {
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
   #ifdef EMISION_MARCA
   // Pase de marca (src/luz-piezas3d.ts, solo con luz propia: fuego, bola de explosión): emisión clara → alfa 250 (MIN).
-  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.5 ? 250.0 / 255.0 : 1.0);
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.2 ? 250.0 / 255.0 : 1.0);
   #endif
 }`;
 
@@ -395,7 +395,7 @@ void main() {
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
   #ifdef EMISION_MARCA
   // Pase de marca (src/luz-piezas3d.ts, solo con luz propia: fuego, bola de explosión): emisión clara → alfa 250 (MIN).
-  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.5 ? 250.0 / 255.0 : 1.0);
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a * dot(srgb, vec3(0.2126, 0.7152, 0.0722)) >= 0.2 ? 250.0 / 255.0 : 1.0);
   #endif
 }`;
 

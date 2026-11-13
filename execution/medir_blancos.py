@@ -3,7 +3,7 @@
 
 Para cada fotograma común a las dos carpetas (nombres de scripts/llamas-fotogramas.mjs) y su recorte de la lámina
 (filas.json de execution/lamina_llamas.py):
-  techo        percentil 99,99 del canal máximo del cuadro (×255): con el techo de la curva fílmica nada pasaba de ~223–234.
+  techo        percentil 99,9 del canal máximo en el recorte de la llama (×255; el cuadro entero lleva rótulos blancos): con el techo de la curva fílmica nada pasaba de ~223–234.
   nucleo       núcleo casi blanco de la llama en el recorte (execution/medir_llama.py; referentes IFT-5 0,61–0,99).
   quemado      índice QUEMADO de la tierra del cuadro entero (execution/critico_video.py; límite 1,42) y saturación mediana.
   tono         G/R y saturación de la tierra (tono_tierra, la medida de scripts/critico/prueba-tono-satelite.py).
@@ -35,7 +35,7 @@ def medir(ruta, recorte):
     ml = M.medir(sub)
     q = C.medir_quemado(im)
     t = C.tono_tierra(im)
-    return a, {'techo': round(float(np.percentile(a.max(axis=2), 99.99)) * 255, 1),
+    return a, {'techo': round(float(np.percentile(sub.max(axis=2), 99.9)) * 255, 1),
                'nucleo': round(float(ml['nucleo_blanco']), 3) if ml.get('llama') else None,
                'quemado': round(q['indice'], 3) if q else None, 'sat_tierra': round(q['sat'], 3) if q else None,
                'gr_tierra': round(t['gr'], 3) if t else None}
