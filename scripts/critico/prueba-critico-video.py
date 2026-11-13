@@ -115,6 +115,38 @@ if encuadre(bruma):
     fallos += 1; print('MAL: manchas claras del horizonte en la franja de arriba se marcan como ENCUADRE')
 if not encuadre(lambda dr: dr.rectangle([172, 0, 212, 50], fill=(240, 240, 238))):
     fallos += 1; print('MAL: un cohete que se sale por arriba no se marca ENCUADRE')
+# 5d) Estela que entra por el borde (13-11, 9:16 t20): un penacho naranja cortado por el lado izquierdo no es un cohete que
+# se sale; el cohete blanco que toca el borde de arriba sí (caso 5b).
+if encuadre(lambda dr: dr.ellipse([-40, 104, 50, 136], fill=(250, 170, 60))):
+    fallos += 1; print('MAL: una estela naranja que entra por el borde se marca ENCUADRE')
+# 5e) Apagado de motores (13-11, 9:16 t17): el penacho desaparece y el cuerpo del cohete sigue igual: sin ESCALA.
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, llama in enumerate([True, True, False, False]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 40, None)
+        if llama:
+            im = Image.open(Path(d) / nombre); ImageDraw.Draw(im).ellipse([176, 130, 208, 200], fill=(250, 170, 60)); im.save(Path(d) / nombre)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: un apagado de motores (el penacho desaparece, el cohete igual) se marca como salto de escala')
+# 5c) Rótulo sin caja (13-11, t10): las cifras blancas de una ficha sobre placa oscura que aparece no son un salto de escala.
+def ficha(dr):
+    dr.rectangle([250, 20, 370, 80], fill=(18, 16, 14))
+    for x in range(258, 360, 16):
+        dr.rectangle([x, 30, x + 9, 60], fill=(253, 253, 253))
+with tempfile.TemporaryDirectory() as d:
+    fotos = []
+    for i, con in enumerate([False, False, True, True]):
+        nombre = f't{i:03d}.png'; cuadro(Path(d) / nombre, 40, None)
+        if con:
+            im = Image.open(Path(d) / nombre); ficha(ImageDraw.Draw(im)); im.save(Path(d) / nombre)
+        fotos.append({'t': i * 0.5, 'archivo': nombre, 'cajas': []})
+    (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 2, 'fotos': fotos}))
+    subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+    if 'ESCALA' in (Path(d) / 'informe.md').read_text():
+        fallos += 1; print('MAL: las cifras blancas de una ficha sin caja se marcan como salto de escala')
 # 6) QUEMADO (queja del usuario 12-11, t27 del reel Necoclí → ISS: «está quemado, muy quemado»): el fotograma de main
 # b2f1e05e se marca; el mismo fotograma tras el arreglo de color (wip/color-calido) no; y ningún plano aéreo de paisaje de
 # AI Telly (los referentes con los que se midieron los umbrales) se marca.

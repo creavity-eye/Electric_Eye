@@ -228,7 +228,7 @@ void main() {
     float r0 = k.r, g0 = k.g, b0 = k.b;
     if (!(r0 > 140.0 && r0 > 2.2 * g0 && r0 > 2.2 * b0)) {
       float L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255.0;
-      float agua = (L0 < 0.32 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.32 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
+      float agua = (L0 < 0.36 && b0 >= r0 && b0 >= 0.9 * g0) ? min(1.0, (0.36 - L0) / 0.08) * min(1.0, (b0 - 0.9 * g0 + 2.0) / 6.0) : 0.0;
       // Agua somera clara (aguaSomera de src/overlay.ts).
       if (b0 >= r0 + 12.0 && g0 >= r0 + 12.0 && L0 < 0.6) agua = max(agua, min(1.0, (min(b0, g0) - r0 - 12.0) / 16.0) * min(1.0, (0.6 - L0) / 0.1));
       if (agua > 0.0 && p.x > 0 && p.y > 0 && p.x < tam.x - 1 && p.y < tam.y - 1) {
@@ -247,7 +247,7 @@ void main() {
         float x = clamp(L, 0.0, 1.0) * 1023.0; int i = int(floor(x));
         L2 = mix(texelFetch(curvaFoto, ivec2(i, 0), 0).r, texelFetch(curvaFoto, ivec2(min(1023, i + 1), 0), 0).r, x - float(i));
       }
-      L2 = L2 + (L - L2) * 0.85 * agua;
+      L2 = L2 + (L - L2) * 0.93 * agua;
       float kk = L > 1e-4 ? L2 / L : 0.0;
       float wl = L2 > 0.35 ? min(1.0, (L2 - 0.35) / 0.15) * max(0.0, min(1.0, (0.82 - L2) / 0.2)) : 0.0;
       bool calido = r0 > 1.25 * b0 + 4.0;
@@ -262,13 +262,14 @@ void main() {
         float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
         float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
         float ck = 1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
-        // Croma de la tierra (cromaTierra de src/overlay.ts).
+        // Croma y tono ocre de la tierra (cromaTierra, pesoTierra y OCRE_TIERRA = 0,4 de src/overlay.ts).
         float cs = (cmx - cmn) / cmx;
-        if (cs > 0.16) {
-          float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.78) / 0.12, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0);
-          ck *= 1.0 - cw * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
-        }
+        float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.5) / 0.15, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0)
+          * (1.0 - clamp((C.r - 170.0) / 30.0, 0.0, 1.0) * clamp((cs - 0.4) / 0.15, 0.0, 1.0));
+        if (cs > 0.16) ck *= 1.0 - cw * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
         C = vec3(cl) + (C - vec3(cl)) * ck;
+        float ct = 0.4 * cw * max(0.0, C.g - C.r);
+        C = vec3(C.r + ct, C.g - 0.297 * ct, C.b);
       }
       c = q8(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0);
     }
@@ -289,6 +290,15 @@ void main() {
       r += (Lp(c.r, 3) - r) * a; b += (Lp(c.b, 3) - b) * a;
     }
     float Y = .2126 * r + .7152 * g + .0722 * b;
+    { // croma de la tierra tras el calor (tierraPelicula de src/lente-mapa.ts)
+      float mx = max(r, max(g, b)), sx = mx > 0. ? (mx - min(r, min(g, b))) / mx : 0.;
+      if (sx > .2) {
+        float w = (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
+        float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
+        float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
+        r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
+      }
+    }
     if (Y > 200. / 255.) { float a = min(.5, (Y - 200. / 255.) / (110. / 255.)); r += (Y - r) * a; g += (Y - g) * a; b += (Y - b) * a; }
     c = q8(vec3(r, g, b));
   }

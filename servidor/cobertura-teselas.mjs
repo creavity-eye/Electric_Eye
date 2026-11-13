@@ -656,11 +656,27 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false} = {}
           const ty = Math.floor((YY + 3 * ruido(XX / 9 + 5, YY / 9)) / lado);
           const tx = Math.floor((XX + 3 * ruido(XX / 9, YY / 9) + 4 * hash(ty, 5)) / lado);
           const t = tejado(listaT, tx, ty);
-          r2 += t[0]; g2 += t[1]; b2 += t[2];
+          // Calle o callejón entre cubiertas (13-11, «el pueblo en meseta crema»): a escala de calle (≤ 4 m/px) cada tejado de
+          // 10 m se pintaba de borde a borde y el pueblo era un damero claro sin huecos. Franja del 12 % del lado en tierra/
+          // sombra (×0,78 del tono del tejado, así cada región conserva su mezcla: prueba-tejados-region).
+          const ux = (XX + 3 * ruido(XX / 9, YY / 9) + 4 * hash(ty, 5)) / lado - tx, uy = (YY + 3 * ruido(XX / 9 + 5, YY / 9)) / lado - ty;
+          const hueco = mPx <= 4 && (ux < 0.12 || uy < 0.12) ? 0.78 : 1;
+          r2 += t[0] * hueco; g2 += t[1] * hueco; b2 += t[2] * hueco;
         }
         const nq = mq * mq;
         const o2 = (j * 256 + i) * 4;
-        out[o2] = r2 / nq; out[o2 + 1] = g2 / nq; out[o2 + 2] = b2 / nq; out[o2 + 3] = Math.min(1, wu) * 150;
+        r2 /= nq; g2 /= nq; b2 /= nq;
+        // Pueblo bajo el píxel (12-11, «el pueblo reventado a crema»): con ≥ 2 tejados por píxel solo se promediaban
+        // cubiertas y Necoclí salía como una meseta crema lisa (L 0,84 tras el etalonaje). En la ortofoto o en Sentinel-2
+        // (10 m) un pueblo tiene el grano de sus manzanas (~70 m, unas con más patio, árbol o sombra que otras) y de sus lotes
+        // (~12 m). Factor de brillo de media 1 (la mezcla de cada región no cambia: prueba-tejados-region): manzana ×0,8–1,2
+        // y lote ×0,92–1,08.
+        if (!grafico && mPx > 4) {
+          const bx = Math.floor((X + 25 * ruido(X / 90, Y / 90 + 3)) / 70), by = Math.floor((Y + 25 * ruido(X / 90 + 7, Y / 90)) / 70);
+          const v = (0.8 + 0.4 * hash(bx + 31, by + 47)) * (0.92 + 0.16 * hash(Math.floor(X / 12) + 3, Math.floor(Y / 12) + 9));
+          r2 *= v; g2 *= v; b2 *= v;
+        }
+        out[o2] = Math.min(255, r2); out[o2 + 1] = Math.min(255, g2); out[o2 + 2] = Math.min(255, b2); out[o2 + 3] = Math.min(1, wu) * 150;
         continue;
       }
       // Campos en los estilos foto (hiperreal): el grano solo aclaraba u oscurecía, y sobre la foto de 10 m de una estepa
