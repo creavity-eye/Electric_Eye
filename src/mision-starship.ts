@@ -725,8 +725,10 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
   const def: [number, number, number, number, number, string, string, string, number, number][] = [
     // rBoca, rFin, largo, abre (cuánto le afecta la apertura), op, caliente, tibio, frío, diamantes, caída
     [1.6, 3.8, 1.25, 1.25, 0.45, colores.halo, colores.halo, '#B8340E', 0, 1.6],
-    [1, 2.3, 1, 1, 0.95, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 1.7],
-    [0.66, 1.0, 0.34, 0.4, 1, colores.nucleo, colores.llama, colores.tibio, diamantes, 2.2],
+    // Núcleo: en las fotos (IFT-5) el chorro satura a blanco en la primera mitad de la llama, no en un hilo junto a la
+    // tobera (telemetría: núcleo casi blanco 0,6–0,99 del primer 30 % con cielo limpio; el de antes, 0,0–0,15).
+    [1, 2.3, 1, 1, 0.95, colores.llama, colores.tibio, colores.halo, diamantes * 0.35, 1.5],
+    [0.78, 1.25, 0.55, 0.45, 1, colores.nucleo, colores.nucleo, colores.llama, diamantes, 1.3],
   ];
   for (const [rBoca, rFin, largo, abre, op, cal, tib, fri, dia, caida] of def) {
     // 48 tramos a lo largo: la silueta la deforma la turbulencia (con 20 se veían los quiebros de la malla).
@@ -1669,9 +1671,12 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
       const at = suave(390, 393, T) * (1 - suave(T_CAPTURA - 3, T_CAPTURA - 0.5, T));
       opB = Math.max(bb, at);
-      rB = Math.max(at > bb ? 2.6 : 3.2, (3 * mppB) / (k * fpB));
-      largoB = Math.max((at > bb ? 55 : 60) * parp, (50 * mppB) / (k * fpB));
-      anchoB = at > bb ? 1.1 : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
+      // Encendido de aterrizaje: 13 Raptor hasta ~T+6:41 y luego 3 (IFT-5). En las fotos de Jurvetson la llama de los 13
+      // es un bulbo blanco más ancho que el propulsor (≈ 1,3 diámetros) y ~4 diámetros de largo; con 3, más estrecha.
+      const trece = 1 - suave(399, 403, T);
+      rB = Math.max(at > bb ? 2.8 + 1.8 * trece : 3.2, (3 * mppB) / (k * fpB));
+      largoB = Math.max((at > bb ? 42 + 10 * trece : 60) * parp, (50 * mppB) / (k * fpB));
+      anchoB = at > bb ? 1.25 + 0.3 * trece : 1.6; // encendido de vuelta: 3 Raptor centrales, llama corta (antes un abanico ×2,4)
     } else if (separado) {
       const bb = suave(165, 167, T) * (1 - suave(219, 221, T));
       opB = bb;
@@ -1904,8 +1909,14 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       if (tipo === 2) b.c.lerp(polvo, 0.55);
       // Fuego del chorro reflejado en la base de la nube.
       const d = Math.hypot(x, y, z);
-      const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180);
-      b.c.lerp(naranja, 0.75 * brillo);
+      // La llama es una fuente de luz: la nube junto a ella no sólo cambia de tono, se ENCIENDE (suma luz y pasa del
+      // blanco del sol; IFT-5, «Liftoff» y «Ignition» de Jurvetson: vapor amarillo-naranja más claro que el lado al sol)
+      // y parpadea con la llama.
+      const brillo = engOn * Math.exp(-d / (70 * fNube)) * Math.exp(-altPila / 180) * parpLuz;
+      b.c.lerp(naranja, 0.6 * Math.min(1, brillo));
+      b.c.r += 1.0 * 0.9 * brillo;
+      b.c.g += 0.62 * 0.9 * brillo;
+      b.c.b += 0.28 * 0.9 * brillo;
       let hueco = 1;
       if (engOn > 0.02 && z < bL.z + 10 * fpB && z > bL.z - largoL) {
         const bajoBase = Math.max(0, bL.z - z);

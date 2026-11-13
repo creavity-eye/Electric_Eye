@@ -54,6 +54,7 @@ const pasos = [
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
+  ['Llamas de cohete naturales e incandescentes: telemetría de imagen calibrada con los IFT-3/IFT-5 (borde vivo, núcleo blanco, se enfría, parpadea, alumbra la nube)', 'node', ['scripts/prueba-llama-natural.mjs']],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],

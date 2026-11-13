@@ -123,7 +123,10 @@ void main() {
   // La cola no acaba en una tapa: se apaga en lenguas de largo distinto.
   float cola = 1.0 - smoothstep(0.5 + 0.28 * (n - 0.5) * 2.0 * uRuga, 1.0, y);
   // Calor: alto junto a la tobera y en el eje, baja con la mezcla turbulenta (manchas frías que se desprenden).
-  float calor = exp(-uCaida * y) * mix(0.45, 1.0, smoothstep(0.2, 0.95, vF)) * (0.62 + 0.76 * n);
+  // Parpadeo de banda ancha (no un seno): el calor entero sube y baja con un ruido del tiempo, así el tramo blanco
+  // (saturado) también crece y mengua, como en el vídeo del IFT-5 (CV del flujo 0,02–0,04 con el núcleo saturado).
+  float parp = 0.8 + 0.4 * llRuido(vec3(uT * 13.0, vDir.z, 3.7));
+  float calor = parp * exp(-uCaida * y) * mix(0.45, 1.0, smoothstep(0.2, 0.95, vF)) * (0.62 + 0.76 * n);
   // Diamantes de choque: anillos en el núcleo, deformados por la turbulencia (no rayas perfectas).
   calor += uDiamantes * 0.6 * pow(abs(sin(y * 30.0 + (n - 0.5) * 1.8)), 12.0) * (1.0 - smoothstep(0.0, 0.4, y)) * vF * vF;
   // Temperatura → tono: frío (rojo anaranjado) → cuerpo (amarillo) → núcleo casi blanco, con el cuerpo negro debajo.
@@ -132,11 +135,10 @@ void main() {
   vec3 cn = llCuerpoNegro(mix(1500.0, 6500.0, clamp(calor, 0.0, 1.0)));
   col = mix(col, col * cn / max(max(cn.r, cn.g), 1e-3), 0.25);
   // Incandescente: el núcleo pasa de 1 (satura a blanco como en las fotos), el borde frío casi no emite.
-  float emite = (0.25 + 1.6 * calor * calor);
-  // Parpadeo de banda ancha (no un seno): la luz entera sube y baja con un ruido del tiempo.
-  float parp = 0.84 + 0.32 * llRuido(vec3(uT * 13.0, vDir.z, 3.7));
+  float emite = 0.25 + 2.4 * calor * calor;
+
   float a = uOp * cuerpo * cola * smoothstep(0.0, uEntrada, y + 0.01) * min(1.0, 0.35 + calor);
-  vec3 luz = col * emite * parp;
+  vec3 luz = col * emite;
   // Opaca sólo donde arde claro (sobre el humo blanco la llama sigue naranja); las capas tenues apenas tapan el fondo.
   float lum = dot(min(luz, vec3(1.0)), vec3(0.3, 0.55, 0.15));
   gl_FragColor = vec4(linearToOutputTexel(vec4(luz, 1.0)).rgb * a, min(1.0, a * mix(0.25, 1.0, smoothstep(0.15, 0.75, lum))));
