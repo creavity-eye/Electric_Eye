@@ -232,8 +232,8 @@ const FRAG = /* glsl */ `
     // Opacidad: la nube fina deja ver el mar (borde suave); la espesa tapa y es más blanca (albedo 0,55 → 0,9).
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
-    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 : 0.0;
-    float alfaN = smoothstep(0.02, 0.75, nubesSuaves * nubesVis) * (1.0 - foto);
+    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 * nubesVis : 0.0;
+    float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
     // Noche: luces de ciudad (Black Marble), cálidas, bajo las nubes; se apagan con el crepúsculo.
