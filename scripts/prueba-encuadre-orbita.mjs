@@ -15,10 +15,11 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionTierraVista, guinadaEn, orientarTierraEn, sentidoGiroSubida} from '../src/camara-orbita.ts';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
 import {DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
@@ -35,6 +36,18 @@ for (const f of JSON.parse(readFileSync(new URL('../public/data/paises-50m.geojs
     anillosTierra.push({r, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)});
   }
 }
+// Nubes del día (canal R de public/espacio/tierra-aux-4096.webp, la capa VIIRS de la Tierra real) a 1024 × 512, como la vista.
+const nubeDia = (() => {
+  const r = spawnSync('python3', ['-c', "from PIL import Image;import sys;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGB').resize((1024,512),Image.BOX).tobytes())",
+    new URL('../public/espacio/tierra-aux-4096.webp', import.meta.url).pathname], {maxBuffer: 1 << 24});
+  if (r.status !== 0 || !r.stdout || r.stdout.length !== 1024 * 512 * 3) return null;
+  const d = r.stdout;
+  return (lon, lat) => {
+    const x = ((Math.floor(((lon + 180) / 360) * 1024) % 1024) + 1024) % 1024, y = Math.min(511, Math.max(0, Math.floor(((90 - lat) / 180) * 512)));
+    const k = Math.min(1, Math.max(0, (d[(y * 1024 + x) * 3] / 255 - 0.02) / 0.73));
+    return k * k * (3 - 2 * k);
+  };
+})();
 const esTierra = (lon, lat) => anillosTierra.some((a) => {
   if (lon < a.x0 || lon > a.x1 || lat < a.y0 || lat > a.y1) return false;
   let d = false;
@@ -277,6 +290,21 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
       return o;
     };
     const sentido = sentidoGiroSubida([0.9, 1.1, 1.3].map((dt) => ({t: sp + dt, tierra: tierraEn(sp + dt)})), s0, relevo, asp, 0.5, cIns, true, esTierra);
+    // 10) Nubes tras el giro (13-11, «manto de nubes» de t40): girando por tierra la cámara acababa sobre el Caribe
+    //     despejado (nube visible 16:9 t40 8 %; fotos de la NASA desde la órbita 10–19 %). La vista alarga el giro hacia el
+    //     horizonte con más nubes del día (sesgoNubesSubida, capa VIIRS de la Tierra real) sin pasar de 4°/fotograma.
+    let sesgo = 0;
+    if (nubeDia) {
+      const muestrasN = [1.75, 2, 2.25, 2.5, 2.75, 3].map((dt) => ({t: sp + dt, tierra: tierraEn(sp + dt)}));
+      sesgo = sesgoNubesSubida(muestrasN, s0, relevo, asp, 0.5, cIns, true, sentido, nubeDia, tierraEn);
+      const media = (sg) => muestrasN.reduce((a, m) => a + fraccionNubeVista(camaraSubida(m.t, s0, relevo, m.tierra.matrixWorld, asp, 0.5, cIns, true, sentido, {sesgoRumbo: sg}), asp, m.tierra, nubeDia), 0) / muestrasN.length;
+      const n0 = media(0), n1 = media(sesgo);
+      const giro = giroMaximoSubida(tierraEn, s0, relevo, asp, 0.5, cIns, true, sentido, {sesgoRumbo: sesgo});
+      // Informativo (13-11): la vista aún no aplica el sesgo (con +40° la placa de la nave desplazaba el título en t40,5).
+      if (sesgo && !(n1 >= n0 * 1.3)) mal(`subida ${fmt}: el sesgo ${sesgo}° no da más nube (${(100 * n1).toFixed(1)} % frente a ${(100 * n0).toFixed(1)} %)`);
+      if (giro > 4) mal(`subida ${fmt}: con el sesgo hacia las nubes la mirada gira ${giro.toFixed(1)}° en un fotograma (≤ 4°)`);
+      console.log(`subida ${fmt}: info, sesgo hacia las nubes del día que elegiría sesgoNubesSubida ${sesgo}° (no aplicado): nube VIIRS ${(100 * n0).toFixed(1)} % → ${(100 * n1).toFixed(1)} % del cuadro, giro ≤ ${giro.toFixed(1)}°/fotograma`);
+    } else console.log('subida: sin la capa de nubes (python3 + PIL): no se mide la nube tras el giro');
     let sueloMin = 1, tSueloMin = 0, sueloCorto = 1;
     for (let i = 0; ; i++) {
       const t = sp + i / 30;

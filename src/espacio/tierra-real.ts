@@ -442,13 +442,46 @@ export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVE
   const f1 = Math.min(Math.round(180 / g) - 1, Math.floor((90 - (cLat - zona.semiLat)) / g));
   return {z, g, c0, c1, f0, f1, lon: [-180 + c0 * g, -180 + (c1 + 1) * g] as [number, number], lat: [90 - (f1 + 1) * g, 90 - f0 * g] as [number, number]};
 };
-const imagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
+/**
+ * Descargas de teselas de la vista espacial con cola y reintento (13-11). Las teselas de la órbita (NASA GIBS: tres mosaicos
+ * de ~100 teselas cada uno) y las del relevo (foto del mapa y su luz, ~200) se pedían todas a la vez: con GIBS respondiendo,
+ * Chromium agotaba sus peticiones en vuelo (net::ERR_INSUFFICIENT_RESOURCES), fallaban teselas de la foto del mapa y el
+ * relevo caía a Blue Marble sin la luz del mapa (Tierra casi negra en t38,5–39,5 del reel Necoclí → ISS: luz 0,30 → 0,14).
+ * Como mucho DESCARGAS_A_LA_VEZ en vuelo; una que falla se reintenta (REINTENTOS) antes de darla por perdida.
+ */
+export const DESCARGAS_A_LA_VEZ = 24;
+const REINTENTOS = 2;
+let enVuelo = 0;
+const esperando: (() => void)[] = [];
+const entra = () => {
+  enVuelo++;
+  const g = globalThis as {eeDescargasMax?: number};
+  g.eeDescargasMax = Math.max(g.eeDescargasMax ?? 0, enVuelo);
+};
+const turno = () => new Promise<void>((ok) => {
+  if (enVuelo < DESCARGAS_A_LA_VEZ) { entra(); ok(); } else esperando.push(() => { entra(); ok(); });
+});
+const soltar = () => {
+  enVuelo--;
+  esperando.shift()?.();
+};
+const unaImagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
   const im = new Image();
   im.crossOrigin = 'anonymous';
   im.onload = () => ok(im);
   im.onerror = () => ok(null);
   im.src = url;
 });
+const imagen = async (url: string) => {
+  for (let i = 0; i <= REINTENTOS; i++) {
+    await turno();
+    const im = await unaImagen(url).finally(soltar);
+    if (im) return im;
+  }
+  return null;
+};
+/** Peticiones de teselas en vuelo ahora mismo (pruebas: nunca más de DESCARGAS_A_LA_VEZ). */
+export const descargasEnVuelo = () => enVuelo;
 const mosaico = async (capa: string, fecha: string, matriz: string, ext: string, t: ReturnType<typeof teselasDetalle>) => {
   const W = (t.c1 - t.c0 + 1) * LADO;
   const H = (t.f1 - t.f0 + 1) * LADO;

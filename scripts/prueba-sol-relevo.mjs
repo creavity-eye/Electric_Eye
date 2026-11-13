@@ -9,9 +9,9 @@
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-sol-relevo.mjs [--carpeta=.tmp/…] [--desde=36 --hasta=42]
 import * as THREE from 'three';
 import {spawnSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {orientarTierraEn, solDeLaVista, solMapaEnTierra} from '../src/camara-orbita.ts';
+import {adaptacionCamara, correccionFotometro, factorRelevo, GAMMA_SALIDA, objetivoFotometro, secanteFotometro, orientarTierraEn, pesoFotometro, solDeLaVista, solMapaEnTierra} from '../src/camara-orbita.ts';
 import {DURACION_ESPACIO, INICIO_FASE, PRELUDIO_ESPACIO} from '../src/orbita-acople.ts';
 import {solMapa} from '../src/sol-mapa.ts';
 
@@ -70,6 +70,54 @@ for (const nombre of ['necocli-iss.16x9', 'necocli-iss.9x16']) {
 }
 
 // ── 2. Fotogramas del relevo ────────────────────────────────────────────────────────────────────────────────────
+// ── 2. Adaptación de la cámara del relevo (13-11, saltos de luz t40 → t40,5 de 0,117 en 16:9 y 0,077 en 9:16): la cámara
+//       pasa de la exposición y el balance del mapa a los de la órbita como el lazo de una cámara real (2.º orden
+//       críticamente amortiguado, en pasos de diafragma), no con una rampa lineal que en su centro cambiaba ×1,7 en 0,5 s;
+//       y el fotómetro corrige lo que cambia la escena (tierra → mar → nubes → horizonte) en el momento.
+{
+  const base = vista.match(/const RELEVO_LUZ_BASE = (\{[^}]+\})/)?.[1];
+  const RL = base ? Function(`return (${base})`)() : null;
+  ok(RL && RL.adaptaTau > 0, `adaptación de la cámara en pasos de diafragma con constante de tiempo (adaptaTau ${RL?.adaptaTau} s > 0)`);
+  if (RL && RL.adaptaTau > 0) {
+    const tau = RL.adaptaTau, fin = RL.adaptaFin;
+    ok(adaptacionCamara(0, tau, fin) === 1 && adaptacionCamara(fin, tau, fin) === 0 && Math.abs(1 - adaptacionCamara(0.05, tau, fin)) < 0.01,
+      `la adaptación arranca en el mapa sin tirón (k(0,05 s) = ${adaptacionCamara(0.05, tau, fin).toFixed(4)}) y acaba en la órbita a los ${fin} s`);
+    // Paso máximo de la exposición (log) y del balance (R/B) por cada 0,5 s de vídeo, por la adaptación sola.
+    let pasoE = 0, pasoRB = 0, pasoViejo = 0, pasoRBViejo = 0, mono = true;
+    for (let x = 0; x <= fin + 0.5; x += 0.05) {
+      const k0 = adaptacionCamara(x, tau, fin), k1 = adaptacionCamara(x + 0.5, tau, fin);
+      if (k1 > k0 + 1e-12) mono = false;
+      pasoE = Math.max(pasoE, Math.abs(Math.log(factorRelevo(1 + RL.exposicion, k0, true) / factorRelevo(1 + RL.exposicion, k1, true))));
+      const rb = (k) => factorRelevo(1 + RL.rojo, k, true) / factorRelevo(1 - RL.azul, k, true);
+      pasoRB = Math.max(pasoRB, Math.abs(Math.log(rb(k0) / rb(k1))));
+      const v0 = adaptacionCamara(x, 0, 2.2), v1 = adaptacionCamara(x + 0.5, 0, 2.2);
+      pasoViejo = Math.max(pasoViejo, Math.abs(Math.log(factorRelevo(4.6, v0, false) / factorRelevo(4.6, v1, false))));
+      const rbV = (k) => factorRelevo(1.22, k, false) / factorRelevo(0.85, k, false);
+      pasoRBViejo = Math.max(pasoRBViejo, Math.abs(Math.log(rbV(v0) / rbV(v1))));
+    }
+    ok(mono, 'la adaptación no vuelve atrás (monótona)');
+    ok(pasoE <= 0.36 && pasoE < pasoViejo * 0.7, `exposición: paso máximo ×${Math.exp(pasoE).toFixed(2)} por 0,5 s (≤ ×1,43; la rampa lineal de antes ×${Math.exp(pasoViejo).toFixed(2)})`);
+    ok(pasoRB <= 0.1 && pasoRB < pasoRBViejo, `balance: el R/B cambia como mucho un ${(100 * (Math.exp(pasoRB) - 1)).toFixed(1)} % por 0,5 s por la adaptación (≤ 10 %; la rampa de antes ${(100 * (Math.exp(pasoRBViejo) - 1)).toFixed(1)} %)`);
+    // Fotómetro: neutro en la luz de referencia, parcial y acotado; solo entre el fundido y la persecución.
+    const kF = {luz: RL.fotoLuz, tono: RL.fotoTono, ref: RL.fotoRef, refRB: RL.fotoRefRB};
+    const neutro = correccionFotometro(RL.fotoRef, RL.fotoRefRB, 1, kF);
+    ok(Math.abs(neutro.exposicion - 1) < 1e-9 && Math.abs(neutro.rb - 1) < 1e-9, 'fotómetro: en la luz y el tono de referencia no corrige');
+    if (RL.fotoLuz > 0) {
+      const oscuro = correccionFotometro(RL.fotoRef * 0.7, RL.fotoRefRB, 1, kF);
+      const sal = RL.fotoRef * 0.7 * oscuro.exposicion ** GAMMA_SALIDA;
+      ok(oscuro.exposicion > 1 && sal < RL.fotoRef && sal > RL.fotoRef * 0.7, `fotómetro: una escena un 30 % más oscura se abre (×${oscuro.exposicion.toFixed(2)}) sin igualarla del todo (luz ${sal.toFixed(3)})`);
+    }
+    // Segundo paso (secante): en el mar oscuro del relevo la luz respondía con γ ≈ 1,9 (×1,6 de exposición → luz 0,19 → 0,45);
+    // con la secante llega al objetivo aunque la respuesta no sea la supuesta.
+    const resp = (x) => 0.19 * x ** 1.9;
+    const obj = objetivoFotometro(0.19, 0.7, 1, kF).lum;
+    const x1 = correccionFotometro(0.19, 0.7, 1, kF).exposicion, x2 = secanteFotometro(0.19, x1, resp(x1), obj);
+    ok(Math.abs(resp(x2) - obj) < 0.01 && Math.abs(resp(x1) - obj) > 0.05, `fotómetro: la secante corrige la respuesta no lineal (luz ${resp(x1).toFixed(3)} → ${resp(x2).toFixed(3)}, objetivo ${obj.toFixed(3)})`);
+    ok(pesoFotometro(RL.fotoDesde, RL.fotoDesde, 4.4) === 0 && pesoFotometro(4.4, RL.fotoDesde, 4.4) === 0 && pesoFotometro(2.4, RL.fotoDesde, 4.4) === 1,
+      'fotómetro: sin efecto en el primer cuadro 3D (el del mapa) ni en la persecución (acabado calibrado con la NASA)');
+  }
+}
+
 const carpeta = op('carpeta', '');
 if (carpeta) {
   const r = spawnSync('python3', [`${raiz}execution/medir_relevo.py`, carpeta, `--desde=${op('desde', 0)}`, `--hasta=${op('hasta', 1e9)}`], {encoding: 'utf8'});
@@ -85,7 +133,9 @@ if (process.argv.includes('--calibracion')) {
   const casos = readdirSync(cal).filter((x) => /^(antes|despues)-/.test(x)).map((x) => [x, x.startsWith('despues')]);
   ok(casos.some(([, d]) => !d), 'calibración: hay al menos un relevo malo conocido (antes-*)');
   for (const [cual, debe] of casos) {
-    const r = spawnSync('python3', [`${raiz}execution/medir_relevo.py`, `${cal}/${cual}`], {encoding: 'utf8'});
+    // args.txt en la carpeta: opciones de medir_relevo (p. ej. --mar-desde=38.5: el golfo del mapa tiene su propia medida).
+    const extra = existsSync(`${cal}/${cual}/args.txt`) ? readFileSync(`${cal}/${cual}/args.txt`, 'utf8').trim().split(/\s+/).filter(Boolean) : [];
+    const r = spawnSync('python3', [`${raiz}execution/medir_relevo.py`, `${cal}/${cual}`, ...extra], {encoding: 'utf8'});
     const res = (r.stdout ?? '').trim().split('\n').filter((x) => x.startsWith('FALLO') || x.startsWith('relevo')).slice(0, 3).join(' · ');
     ok((r.status === 0) === debe && r.status !== 2, `calibración ${cual}: ${res || r.stderr} (debe ${debe ? 'pasar' : 'fallar'})`);
   }

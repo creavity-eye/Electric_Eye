@@ -40,6 +40,10 @@ try {
   nav = await chromium.launch({executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const p = {...p0, ancho: Math.round(p0.ancho * ESCALA / 2) * 2, alto: Math.round(p0.alto * ESCALA / 2) * 2};
   const pag = await nav.newPage({viewport: {width: Math.max(p.ancho, 800), height: Math.max(p.alto, 600)}});
+  // --bloquear=<host>: corta las peticiones a ese servidor (diagnóstico: p. ej. NASA GIBS sin red).
+  if (op('bloquear', '')) await pag.route((u) => u.hostname === op('bloquear', ''), (r) => r.abort());
+  // --consola: avisos y errores de la página (diagnóstico de recursos que no cargan: texturas, teselas).
+  if (args.includes('--consola')) pag.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'debug') console.log(`[página ${m.type()}] ${m.text().slice(0, 300)}`); });
   // --init=<js>: se ejecuta antes de la página (calibraciones: p. ej. globalThis.eeRelevoLuz = {exposicion: 0.9}).
   if (op('init', '')) await pag.addInitScript(decodeURIComponent(op('init', '')));
   await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});
@@ -47,6 +51,8 @@ try {
   const ts = [];
   for (let t = DESDE; t <= Math.min(HASTA, p0.duracion - 0.05) + 1e-6; t += 1 / FPS) ts.push(+t.toFixed(3));
   const fotos = [];
+  const traza = [];
+  await pag.evaluate(() => { window.eeTrazaRelevo = []; });
   // Por tandas de 12: un fallo de WebGL a mitad no pierde todo el barrido.
   for (let i = 0; i < ts.length; i += 12) {
     // eeFotosCritico (src/render.ts): textos y, aparte, las cajas de los sujetos 3D (cohete, torre y mesa, penacho, vapor),
@@ -61,11 +67,12 @@ try {
       fotos.push({t: f.t, archivo: nombre, cajas: textos.filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
         sujetos: sujetos.filter((c) => c?.caja).map((c) => ({caja: c.caja, texto: String(c.texto ?? '').slice(0, 40), tipo: 'vehiculo'}))});
     }
+    traza.push(...await pag.evaluate(() => (window.eeTrazaRelevo ?? []).splice(0)));
     process.stdout.write(`  ${Math.min(i + 12, ts.length)}/${ts.length} fotogramas\r`);
   }
   // Cortes del montaje (tomas con «corte»): el crítico los suma a los que ve por diferencia de imagen.
   const cortesProyecto = (p0.camara ?? []).filter((k) => k.corte && k.t > DESDE && k.t <= HASTA).map((k) => k.t);
-  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, cortesProyecto, fotos}, null, 1));
+  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, cortesProyecto, fotos, ...(traza.length ? {trazaRelevo: traza} : {})}, null, 1));
   const r = spawnSync('python3', [join(RAIZ, 'execution/critico_video.py'), SAL], {stdio: 'inherit'});
   codigo = r.status ?? 1;
 } catch (e) {

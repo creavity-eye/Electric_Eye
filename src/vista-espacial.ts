@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraDelMapa, camaraOrbita, camaraSubida, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, urlLuzRelieve} from './estilos';
@@ -90,8 +90,16 @@ const ADAPTA_RELEVO = 2.2;
  * `expMar`: exposición automática al pasar del suelo al mar oscuro (como una cámara real que mide la escena): con el negro
  *   de más, las nubes suben y el mar no; sin ella, el negro solo hundía la luz (L 0,28 → 0,13, salto) sin dar contraste.
  * `marSaturacion`: factor de saturación del agua (1: lo hace el tope).
+ * Cámara del relevo (13-11, saltos de luz t40 → t40,5 de 0,117 en 16:9 y 0,077 en 9:16, de tono t39 → t39,5 de 0,24/0,38):
+ * `adaptaTau`/`adaptaFin`: la exposición y el balance del mapa pasan a los de la órbita como el lazo de una cámara
+ *   (adaptacionCamara, 2.º orden críticamente amortiguado, en pasos de diafragma) en vez de la rampa lineal de 2,2 s, que en
+ *   su centro cambiaba la exposición ×1,7 en 0,5 s con la escena quieta (t40 → t40,5: contenido igual, luz 0,33 → 0,22).
+ *   Barrido medido (scripts/qa/critico-video.mjs --init, 16:9 y 9:16): solo con la rampa, lo mejor era 0,068 por 0,5 s.
+ * `fotoLuz`/`fotoTono`: fotómetro de la escena (exposición y balance automáticos de la cámara de a bordo: mide el cuadro y
+ *   acerca su luz y su R/B a `fotoRef`/`fotoRefRB` en esa fracción, con un segundo paso por secante), activo desde `fotoDesde` s
+ *   tras el relevo hasta la persecución. Lo que cambia la escena al girar (tierra → mar → nubes → horizonte) ya no salta.
  */
-const RELEVO_LUZ_BASE = {exposicion: 3.6, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45};
+const RELEVO_LUZ_BASE = {exposicion: 2.8, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45, adaptaTau: 0.8, adaptaFin: 4, fotoLuz: 0.8, fotoTono: 0, fotoRef: 0.3, fotoRefRB: 0.75, fotoDesde: 0.2};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -115,7 +123,11 @@ const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).
   const luz = p?.estilo === 'hiperreal' || esHiperreal(p?.estilo as EstiloId, p?.opciones ?? {})
     ? {url: urlLuzRelieve(p?.opciones ?? {}, '', 'c', null), opacidad: relevoLuz().relieve} : undefined;
   const [grueso, fino, origen] = await Promise.all([cargarDetalleTierra(seco[0], seco[1], rumbo), cargarDetalleTierra(seco[0], seco[1], rumbo, true),
-    cargarDetalleMapa(e.origen[0], e.origen[1], rumbo, ZONA_ORIGEN, luz).then((d) => d ?? cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN))]);
+    cargarDetalleMapa(e.origen[0], e.origen[1], rumbo, ZONA_ORIGEN, luz).then((d) => {
+      // Prueba (scripts/prueba-relevo-detalle.mjs): el relevo tiene la foto del mapa también con NASA GIBS respondiendo.
+      (globalThis as {eeOrigenDelMapa?: boolean}).eeOrigenDelMapa = Boolean(d);
+      return d ?? cargarDetalleTierra(e.origen[0], e.origen[1], rumbo, true, ZONA_ORIGEN);
+    })]);
   detallesListos.set(k, {grueso, fino, origen});
 }));
 /** Tierra o mar en (lon, lat) según las costas de la vista (null hasta cargarlas). */
@@ -443,6 +455,34 @@ const estacionGenerica = () => {
 };
 
 let R: THREE.WebGLRenderer | null = null;
+/** Píxeles leídos por el fotómetro del relevo (correccionFotometro). */
+let pxFotometro = new Uint8Array(0);
+/** Luminancia media (sRGB, Rec. 709) y R/B de la Tierra que ve camK (sin el negro del espacio), del cuadro entero. */
+const medirEscena = (): {lum: number; rb: number} | null => {
+  if (!R) return null;
+  // El cuadro entero, como se va a ver (un pase pequeño perdía los cúmulos: la nube de la tesela promediada en el mipmap
+  // no pasa el umbral del sombreado, y el fotómetro leía hasta ×1,5 distinto del cuadro). Se pinta, se mide y se repinta
+  // con la exposición corregida. Una muestra de cada 4 × 4 píxeles.
+  const W = lienzoGL.width, H = lienzoGL.height;
+  if (pxFotometro.length !== W * H * 4) pxFotometro = new Uint8Array(W * H * 4);
+  R.setClearColor('#000000', 1);
+  R.clear();
+  R.render(escenaK, camK);
+  const gl = R.getContext();
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pxFotometro);
+  const w = W, h = H;
+  // Medición ponderada al centro: sin las franjas de los rótulos (arriba el título del paso, abajo la fuente: 18 % y 8 %
+  // del alto; las filas de readPixels van de abajo arriba).
+  let n = 0, sl = 0, sr = 0, sb = 0;
+  for (let fila = Math.ceil(h * 0.08); fila < h * 0.82; fila += 4) for (let col = Math.ceil(w * 0.04); col < w * 0.96; col += 4) {
+    const i = (fila * w + col) * 4;
+    const r = pxFotometro[i] / 255, g = pxFotometro[i + 1] / 255, b = pxFotometro[i + 2] / 255;
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (l < 0.04) continue;
+    n++; sl += l; sr += r; sb += b;
+  }
+  return n > (w * h) / 320 ? {lum: sl / n, rb: sr / Math.max(1e-3, sb)} : null;
+};
 const sombras = (o: THREE.Object3D) => o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
 let escenaK: THREE.Scene;
 let escenaM: THREE.Scene;
@@ -765,7 +805,11 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
       });
       sentidosGiro.set(claveGiro, sentidoGiroSubida(muestras, tr.s0, relevoCam, aspecto, fraccionCentroOptico(w, h), c, proa, mascaraTierra));
     }
-    const sub = camaraSubida(t, tr.s0, relevoCam, suelo.matrixWorld, aspecto, fraccionCentroOptico(w, h), c, proa, sentidosGiro.get(claveGiro) ?? 0);
+    // Sesgo del giro hacia las nubes del día (sesgoNubesSubida): medido y probado en node, pero no se aplica aún: con +40°
+    // la nave entra por arriba en t40,5 y su placa de telemetría desplaza el título «PASO 4» (salto de texto 16:9).
+    // Ritmo del giro (GIRO_SUBIDA; las calibraciones lo cambian con globalThis.eeGiroSubida).
+    const sub = camaraSubida(t, tr.s0, relevoCam, suelo.matrixWorld, aspecto, fraccionCentroOptico(w, h), c, proa, sentidosGiro.get(claveGiro) ?? 0,
+      {...GIRO_SUBIDA, ...((globalThis as {eeGiroSubida?: Partial<typeof GIRO_SUBIDA>}).eeGiroSubida ?? {})});
     c.pos.copy(sub.pos);
     c.mira.copy(sub.mira);
     c.baja = sub.baja;
@@ -821,7 +865,11 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   {
     const fw0 = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);
     const ajuste = (globalThis as {eeAjusteTierra?: Parameters<NonNullable<typeof tierraReal>['ajustar']>[0]}).eeAjusteTierra ?? {};
-    const a = t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / ADAPTA_RELEVO) : 0;
+    const RL = relevoLuz();
+    // Adaptación de la cámara del mapa a la de la órbita (adaptacionCamara: lazo de 2.º orden con constante adaptaTau, en
+    // pasos de diafragma; con adaptaTau = 0, la rampa lineal de antes en ADAPTA_RELEVO s).
+    const a = t < tr.s0 ? adaptacionCamara(t - sp - DISOLVER_ESPACIO, RL.adaptaTau, RL.adaptaTau > 0 ? RL.adaptaFin : ADAPTA_RELEVO) : 0;
+    const logRel = RL.adaptaTau > 0;
     const b = ajuste.balance ?? ACABADO_ORBITA.balance;
     // Exposición automática por el Sol del suelo mirado (el del mapa en el relevo, bajo y dorado; camara-orbita.ts).
     const centroT = new THREE.Vector3().setFromMatrixPosition(suelo.matrixWorld);
@@ -836,13 +884,40 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     const pesoNiveles = RELEVO_LUZ.negro > 0 ? negroRel / RELEVO_LUZ.negro : 0;
     // El agua del relevo cambia con el giro al mar (nubesSubida): en el primer cuadro 3D el golfo es el del mapa (t38 → t38,5
     // en 9:16 subía R/B 0,93 → 1,05 si cambiaba desde el relevo).
-    tierraReal?.ajustar({...ajuste, negro: negroRel, marNiveles: RELEVO_LUZ.marNiveles * nubesSubida * pesoNiveles,
+    const ajusteRelevo = {...ajuste, negro: negroRel, marNiveles: RELEVO_LUZ.marNiveles * nubesSubida * pesoNiveles,
       marSaturacion: 1 + (RELEVO_LUZ.marSaturacion - 1) * pesoNiveles, marNegro: RELEVO_LUZ.marNegro * nubesSubida * pesoNiveles,
       // El tope de saturación del agua dura toda la subida (el mar se satura al bajar la bruma del relevo, no por los
       // niveles: t40,5 en 9:16) y se va en el enlace con la inserción, donde manda el acabado calibrado con la NASA.
       marTope: 1 + (RELEVO_LUZ.marTope - 1) * (t < tr.s0 ? nubesSubida : 1 - suave01((t - tr.s0) / ENLACE_INSERCION)),
-      saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a) * (1 + RELEVO_LUZ.expMar * nubesSubida * pesoNiveles),
-      balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
+      saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * factorRelevo(1 + RELEVO_LUZ.exposicion, a, logRel) * (1 + RELEVO_LUZ.expMar * nubesSubida * pesoNiveles),
+      balance: [b[0] * factorRelevo(1 + RELEVO_LUZ.rojo, a, logRel), b[1], b[2] * factorRelevo(1 - RELEVO_LUZ.azul, a, logRel)] as [number, number, number]};
+    tierraReal?.ajustar(ajusteRelevo);
+    // Fotómetro (correccionFotometro): mide la Tierra en cuadro con esta exposición en un pase pequeño y la corrige, como la
+    // exposición y el balance automáticos de una cámara (solo en el relevo; el resto lo da el acabado calibrado).
+    const pesoF = t < tr.s0 ? pesoFotometro(t - sp, RL.fotoDesde, PRELUDIO_ESPACIO * FRACCION_VUELO) : 0;
+    let medida: {lum: number; rb: number} | null = null;
+    let corr = {exposicion: 1, rb: 1};
+    if (pesoF > 0 && (RL.fotoLuz > 0 || RL.fotoTono > 0) && tierraReal) {
+      medida = medirEscena();
+      if (medida) {
+        const kF = {luz: RL.fotoLuz, tono: RL.fotoTono, ref: RL.fotoRef, refRB: RL.fotoRefRB};
+        const bb = ajusteRelevo.balance;
+        const aplicar = (cc: {exposicion: number; rb: number}) => tierraReal!.ajustar({...ajusteRelevo, exposicion: ajusteRelevo.exposicion * cc.exposicion,
+          balance: [bb[0] * Math.sqrt(cc.rb), bb[1], bb[2] / Math.sqrt(cc.rb)]});
+        corr = correccionFotometro(medida.lum, medida.rb, pesoF, kF);
+        aplicar(corr);
+        // Segundo paso (secante): la respuesta de la luz a la exposición cambia con la escena (niveles del relevo).
+        const m1 = medirEscena();
+        if (m1) {
+          const obj = objetivoFotometro(medida.lum, medida.rb, pesoF, kF);
+          corr = {exposicion: secanteFotometro(medida.lum, corr.exposicion, m1.lum, obj.lum), rb: secanteFotometro(medida.rb, corr.rb, m1.rb, obj.rb)};
+          aplicar(corr);
+        }
+      }
+    }
+    // Traza del relevo (critico-video.mjs la guarda en fotos.json si la página define eeTrazaRelevo).
+    (globalThis as {eeTrazaRelevo?: object[]}).eeTrazaRelevo?.push({t, gSol, a, nubes: nubesSubida, peso: pesoNiveles,
+      exp: gSol * factorRelevo(1 + RELEVO_LUZ.exposicion, a, logRel) * (1 + RELEVO_LUZ.expMar * nubesSubida * pesoNiveles), pesoF, medida, corr, real: Boolean(tierraReal), det: {grueso: Boolean(det?.grueso), fino: Boolean(det?.fino), origen: Boolean(det?.origen)}});
   }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.
   const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(camK.quaternion);

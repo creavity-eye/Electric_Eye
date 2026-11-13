@@ -88,6 +88,27 @@ if (!args.includes('--sin-navegador')) {
       // Informativo: el velo del relevo (t38,5–39) sigue pendiente (ver CLAUDE.md, 13-11); lo juzga juez_entrega (VELO).
       console.log(`info t${f.t}: p95−p5 ${rango.toFixed(2)} (juez VELO pide ≥ 0,25)`);
     }
+    // 3. Con NASA GIBS RESPONDIENDO (13-11): las ~300 teselas de la órbita y las ~200 del relevo se pedían a la vez,
+    //    Chromium daba net::ERR_INSUFFICIENT_RESOURCES, fallaban teselas de la foto del mapa y el relevo caía a Blue Marble
+    //    sin la luz del mapa (t38,5: luz 0,30 → 0,14, Tierra casi negra). GIBS simulado (responde tarde, con una foto):
+    //    cola de descargas (≤ DESCARGAS_A_LA_VEZ en vuelo) y el relevo sigue siendo la foto del mapa.
+    const pag2 = await nav.newPage({viewport: {width: 800, height: 600}});
+    await pag2.routeWebSocket(/.*/, () => {});
+    const foto = readFileSync('public/cadenas/portadas/iphone-16x9.jpg');
+    let servidas = 0;
+    await pag2.route(/gibs\.earthdata\.nasa\.gov/, async (r) => {
+      await new Promise((ok) => setTimeout(ok, 150));
+      servidas++;
+      return r.fulfill({status: 200, contentType: 'image/jpeg', body: foto, headers: {'Access-Control-Allow-Origin': '*'}});
+    });
+    await pag2.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});
+    await pag2.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
+    await pag2.evaluate(([pp, a]) => window.eeFotos(pp, a, [38.5], false), [p, p.ancho]);
+    const r2 = await pag2.evaluate(() => ({max: globalThis.eeDescargasMax ?? 0, origen: globalThis.eeOrigenDelMapa, d: globalThis.eeDetalleTierra}));
+    const limite = Number(tierra.match(/export const DESCARGAS_A_LA_VEZ = (\d+)/)?.[1]);
+    ok(servidas > 50, `GIBS simulado respondiendo (${servidas} teselas servidas)`);
+    ok(r2.max > 0 && r2.max <= limite, `teselas de la vista espacial en cola: como mucho ${r2.max} en vuelo (≤ ${limite})`);
+    ok(r2.origen === true && r2.d?.grueso === true, `con GIBS respondiendo, el relevo sigue siendo la foto del mapa (origen del mapa ${r2.origen}, órbita de GIBS ${r2.d?.grueso})`);
   } finally {
     await nav?.close();
     cerrar();

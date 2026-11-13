@@ -176,6 +176,9 @@ export const camaraDelMapa = (v: {centro: [number, number]; zoom: number; rumbo:
 /** Guiñada de la nave (fracción de 180°) tras el SECO: de la proa a la marcha a la proa al puerto. */
 export const guinadaEn = (t: number, s0: number) => suave5((t - s0) / ENLACE_INSERCION);
 
+/** Ritmo del giro de la subida (fracciones del vuelo): `retrasoRumbo` retrasa el giro en rumbo; `elevacion` (≤ 1) acorta
+ * el alzado de la mirada respecto al giro (1: rumbo y elevación a la vez). */
+export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRumbo: 0};
 type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; arriba: THREE.Vector3; optico: number; lejosKm: number};
 /**
  * Cámara de la subida (m, mundo de la vista: la nave en el origen, +X la marcha, +Y arriba). `cIns`: la de la inserción.
@@ -185,7 +188,8 @@ type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: n
  * (3) tras el SECO, la cámara gira con la nave (guiñada) y se funde en la de la inserción.
  */
 export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof camaraDelMapa> | null, tierraM: THREE.Matrix4,
-  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean, sentido = 0): CamSubida => {
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean, sentido = 0,
+  perfil: Partial<typeof GIRO_SUBIDA> = GIRO_SUBIDA): CamSubida => {
   const L = STARSHIP_M.largo;
   const M = new THREE.Vector3(L / 2, 0, 0);
   const P = aspecto < 1 ? PERSECUCION.vertical : PERSECUCION.horizontal;
@@ -195,8 +199,9 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   // alrededor de la nave, de la persecución a la inserción, mientras la nave gira sobre su centro.
   const giro = new THREE.Quaternion();
   void proa;
+  const gp = {...GIRO_SUBIDA, ...perfil};
   const per = {pos: M.clone().add(new THREE.Vector3(-P.atras * deriva, P.alto, LADO * P.costado).applyQuaternion(giro)),
-    mira: M.clone().add(new THREE.Vector3(P.delante, -P.bajo, 0).applyQuaternion(giro)), baja: 0, vfov: P.vfov};
+    mira: M.clone().add(new THREE.Vector3(P.delante, -P.bajo, gp.miraLado * (aspecto < 1 ? 0.6 : 1)).applyQuaternion(giro)), baja: 0, vfov: P.vfov};
   const arriba0 = new THREE.Vector3(0, 1, 0);
   if (t >= s0) {
     // (3) Enlace con la inserción: pivote en la nave, dirección esférica y distancia logarítmica.
@@ -217,7 +222,11 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   if (pre >= FRACCION_VUELO || !relevo) return {...per, arriba: arriba0, optico: 0, lejosKm: 0};
   // (1) Vuelo del relevo a la nave.
   const kv = pre / FRACCION_VUELO;
+  const g = gp;
   const kRot = suave5(kv / 0.8);
+  // Rumbo y elevación con su propio ritmo (GIRO_SUBIDA): la cámara puede alzar la mirada antes de girar.
+  const kAz = suave5((kv - g.retrasoRumbo) / (0.8 - g.retrasoRumbo));
+  const kEl = suave5(kv / (0.8 * g.elevacion));
   const kPos = suave5((kv - 0.12) / 0.88);
   const aMundo = (v: THREE.Vector3) => v.clone().applyMatrix4(tierraM).multiplyScalar(1000);
   const C0 = aMundo(relevo.pos);
@@ -246,8 +255,9 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
   // Sentido del giro (13-11): por el lado corto salvo que `sentido` lo fije (sentidoGiroSubida: el que pasa por tierra).
   if (sentido && Math.sign(dAz) !== sentido) dAz += sentido * 2 * Math.PI;
-  const az = a0.az + dAz * kRot;
-  const el = a0.el + (a1.el - a0.el) * kRot;
+  // Sesgo del rumbo durante el giro (grados; se apaga al llegar a la nave): mira hacia el horizonte con nubes del día.
+  const az = a0.az + (dAz + (g.sesgoRumbo * Math.PI) / 180 * (1 - kPos * kPos)) * kAz;
+  const el = a0.el + (a1.el - a0.el) * kEl;
   const mirada = e1.clone().multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(e2, Math.cos(el) * Math.sin(az)).addScaledVector(arriba, Math.sin(el));
   const dist = pos.distanceTo(M);
   return {pos, mira: pos.clone().addScaledVector(mirada, 1000), baja: 0, vfov: CAMPO_VERTICAL + (per.vfov - CAMPO_VERTICAL) * kPos,
@@ -315,6 +325,66 @@ export const gananciaExposicionSol = (mu: number, muRef: number) => {
   return Math.min(4, Math.max(1, (irr(muRef) / irr(mu)) ** 0.75));
 };
 
+/**
+ * Adaptación de la cámara en el relevo mapa → órbita (13-11): fracción (1 → 0) que queda de la exposición y el balance del
+ * mapa `x` s después del fundido. Como el lazo de exposición automática de una cámara (respuesta de segundo orden
+ * críticamente amortiguada, constante `tau`): arranca sin tirón (pendiente 0 en el relevo), cambia más deprisa en x = τ y
+ * se asienta despacio; normalizada para llegar a 0 en `fin` s (la persecución ya va con el acabado calibrado de la órbita).
+ * Con `tau` = 0, la rampa de antes (suave01 en `fin` s, lineal en exposición: ×1,7 en 0,5 s en el centro, salto t40 → t40,5).
+ */
+export const adaptacionCamara = (x: number, tau: number, fin: number) => {
+  if (x <= 0) return 1;
+  if (x >= fin) return 0;
+  if (tau <= 0) {
+    const k = x / fin;
+    return 1 - k * k * (3 - 2 * k);
+  }
+  const r = (u: number) => (1 + u / tau) * Math.exp(-u / tau);
+  return (r(x) - r(fin)) / (1 - r(fin));
+};
+/** Factor de cámara del relevo con la adaptación `k` (1 → 0): en escala logarítmica (pasos de diafragma), o lineal (antes). */
+export const factorRelevo = (inicio: number, k: number, log: boolean) => (log ? inicio ** k : 1 + (inicio - 1) * k);
+
+/**
+ * Fotómetro de la cámara en el relevo (13-11): corrección de exposición y de balance para lo que se ve, como la exposición
+ * y el balance automáticos de una cámara de a bordo. `lum` y `rb`: luminancia media (sRGB, Rec. 709) y R/B medio de la
+ * Tierra en cuadro (sin el negro del espacio) con la exposición del relevo; `peso` (0–1) cuánto actúa. Compensa una
+ * fracción `k.luz` del cambio de luz (la luz de salida sigue a la exposición con γ ≈ 0,8, GAMMA_SALIDA) hacia `k.ref`, y una fracción
+ * `k.tono` del R/B hacia `k.refRB`; nunca más de ×2 ni menos de ×0,5.
+ */
+// Medido en el relevo de Necoclí (13-11, misma escena t40 → t40,5): exposición ×0,59 → luz ×0,65, γ ≈ 0,8.
+export const GAMMA_SALIDA = 0.8;
+export const correccionFotometro = (lum: number, rb: number, peso: number, k: {luz: number; tono: number; ref: number; refRB: number}) => {
+  const lim = (x: number) => Math.min(2, Math.max(0.5, x));
+  return {
+    exposicion: peso > 0 && lum > 0.01 && k.luz > 0 ? lim((k.ref / lum) ** ((k.luz * peso) / GAMMA_SALIDA)) : 1,
+    rb: peso > 0 && rb > 0.05 && k.tono > 0 ? lim((k.refRB / rb) ** (k.tono * peso)) : 1,
+  };
+};
+/**
+ * Luz y tono que busca el fotómetro (los de la escena acercados a los de referencia en la fracción `k.luz`/`k.tono` × `peso`).
+ */
+export const objetivoFotometro = (lum: number, rb: number, peso: number, k: {luz: number; tono: number; ref: number; refRB: number}) => ({
+  lum: lum ** (1 - k.luz * peso) * k.ref ** (k.luz * peso), rb: rb ** (1 - k.tono * peso) * k.refRB ** (k.tono * peso)});
+/**
+ * Segundo paso del fotómetro (secante en escala logarítmica): con la medida sin corregir (`y0`) y la medida con la corrección
+ * `x1` (`y1`), la corrección que da `objetivo`. La respuesta de la luz a la exposición no es una potencia fija: con el punto
+ * negro del relevo y los niveles del mar, en el agua oscura (t39,5) ×1,6 de exposición daba ×2,4 de luz (γ ≈ 1,9 frente a
+ * 0,8 en tierra) y una sola corrección se pasaba (luz 0,19 → 0,45). Acotada a ×0,5–×2.
+ */
+export const secanteFotometro = (y0: number, x1: number, y1: number, objetivo: number) => {
+  const lim = (x: number) => Math.min(2, Math.max(0.5, x));
+  const lx = Math.log(x1), ly = Math.log(Math.max(1e-4, y1) / Math.max(1e-4, y0));
+  if (Math.abs(lx) < 0.01 || Math.abs(ly) < 0.005) return lim(x1);
+  const g = Math.min(3, Math.max(0.3, ly / lx));
+  return lim(x1 * (objetivo / Math.max(1e-4, y1)) ** (1 / g));
+};
+/** Peso del fotómetro en el relevo, `x` s después del relevo: entra tras el fundido y sale antes de la persecución. */
+export const pesoFotometro = (x: number, desde: number, hasta: number) => {
+  const s = (u: number) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
+  return s((x - desde) / 0.8) * (1 - s((x - (hasta - 1)) / 1));
+};
+
 /** Coseno del ángulo cenital del Sol en el punto de la Tierra que mira la cámara (o bajo ella si mira al cielo). */
 export const muSolMirado = (pos: THREE.Vector3, dir: THREE.Vector3, centro: THREE.Vector3, radio: number, sol: THREE.Vector3) => {
   const oc = pos.clone().sub(centro);
@@ -345,6 +415,67 @@ export const fraccionTierraVista = (c: Pick<CamSubida, 'pos' | 'mira' | 'baja' |
     if (esTierra((Math.atan2(-P.z, P.x) * 180) / Math.PI, (Math.asin(P.y) * 180) / Math.PI)) si++;
   }
   return n ? si / n : 0;
+};
+/**
+ * Fracción de nube del día (0–1) que ve una cámara de la subida: la misma rejilla de rayos, con `nube(lon, lat)` (0–1, de la
+ * capa de nubes VIIRS de la Tierra, src/espacio/tierra-real.ts) y sin las franjas de los rótulos (18 % de arriba, 8 % de abajo).
+ */
+export const fraccionNubeVista = (c: Pick<CamSubida, 'pos' | 'mira' | 'baja' | 'vfov' | 'arriba'>, aspecto: number,
+  tierra: THREE.Object3D, nube: (lon: number, lat: number) => number) => {
+  const cam = new THREE.PerspectiveCamera(c.vfov, aspecto, 0.5, 1e10);
+  cam.up.copy(c.arriba);
+  camaraThree({...c, centroNave: new THREE.Vector3()} as ReturnType<typeof camaraOrbita>, aspecto, cam);
+  const C = new THREE.Vector3().setFromMatrixPosition(tierra.matrixWorld);
+  const qi = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(tierra.matrixWorld)).invert();
+  const o = cam.position.clone().multiplyScalar(0.001);
+  let n = 0, suma = 0;
+  for (let gx = 0; gx < 24; gx++) for (let gy = 0; gy < 14; gy++) {
+    const y = (gy + 0.5) / 7 - 1;
+    if (y > 0.64 || y < -0.84) continue;
+    const v = new THREE.Vector3((gx + 0.5) / 12 - 1, y, 0.5).unproject(cam).sub(cam.position).normalize();
+    const oc = o.clone().sub(C), b = oc.dot(v), cc = oc.lengthSq() - R_TIERRA_KM ** 2;
+    n++;
+    if (b * b - cc <= 0 || -b <= 0) continue;
+    const P = o.clone().addScaledVector(v, -b - Math.sqrt(b * b - cc)).sub(C).applyQuaternion(qi).normalize();
+    suma += nube((Math.atan2(-P.z, P.x) * 180) / Math.PI, (Math.asin(P.y) * 180) / Math.PI);
+  }
+  return n ? suma / n : 0;
+};
+/** Giro máximo de la mirada (grados por fotograma a 30 fps) en la subida con un ritmo de giro dado. */
+export const giroMaximoSubida = (tierraEn: (t: number) => THREE.Object3D, s0: number, relevo: ReturnType<typeof camaraDelMapa>,
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean,
+  sentido: number, perfil: Partial<typeof GIRO_SUBIDA>) => {
+  let prev: THREE.Vector3 | null = null, peor = 0;
+  for (let t = s0 - PRELUDIO_ESPACIO; t <= s0 - PRELUDIO_ESPACIO * (1 - FRACCION_VUELO); t += 1 / 30) {
+    const c = camaraSubida(t, s0, relevo, tierraEn(t).matrixWorld, aspecto, fOptico, cIns, proa, sentido, perfil);
+    const d = c.mira.clone().sub(c.pos).normalize();
+    if (prev) peor = Math.max(peor, (d.angleTo(prev) * 180) / Math.PI);
+    prev = d;
+  }
+  return peor;
+};
+/** Sesgos del giro que se comparan (grados) y fracción mínima de nube que justifica sesgar el giro. */
+export const SESGOS_NUBES = [0, 40, -40];
+/**
+ * Hacia dónde mira la cámara tras el giro de la subida (13-11, «manto de nubes» de t40): girando por tierra, en Necoclí la
+ * cámara acababa el giro sobre el Caribe despejado (nube visible 16:9 t40 8 % frente al 10–19 % de las fotos de la NASA
+ * desde la órbita). Como haría un operador, el giro se alarga hacia el horizonte con más nubes del día (VIIRS, la misma
+ * capa que pinta la Tierra): el sesgo de SESGOS_NUBES con más nube media en `muestras` (los instantes tras dejar la costa),
+ * sin pasar de 4° de giro por fotograma. `nube(lon, lat)` 0–1. Devuelve los grados.
+ */
+export const sesgoNubesSubida = (muestras: {t: number; tierra: THREE.Object3D}[], s0: number, relevo: ReturnType<typeof camaraDelMapa>,
+  aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean,
+  sentido: number, nube: (lon: number, lat: number) => number, tierraEn?: (t: number) => THREE.Object3D) => {
+  let mejor = 0, nMejor = -1;
+  for (const sesgo of SESGOS_NUBES) {
+    const perfil = {...GIRO_SUBIDA, sesgoRumbo: sesgo};
+    if (sesgo && tierraEn && giroMaximoSubida(tierraEn, s0, relevo, aspecto, fOptico, cIns, proa, sentido, perfil) > 3.8) continue;
+    const n = muestras.reduce((a, m) => a + fraccionNubeVista(camaraSubida(m.t, s0, relevo, m.tierra.matrixWorld, aspecto, fOptico, cIns, proa, sentido, perfil),
+      aspecto, m.tierra, nube), 0) / Math.max(1, muestras.length);
+    // Solo se sesga si gana de verdad (un 30 % más de nube y al menos 3 puntos): si no, el giro de siempre.
+    if (sesgo === 0 ? n > nMejor : n > nMejor * 1.3 && n > nMejor + 0.03) { mejor = sesgo; nMejor = n; }
+  }
+  return mejor;
 };
 /**
  * Sentido del giro de la subida (13-11, velo de t39–39,5): del mapa (que mira al sitio) a la nave hay ~180° de giro, y por
