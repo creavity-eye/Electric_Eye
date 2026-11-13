@@ -8,7 +8,8 @@
 2. Color regional (public/data/agua-color.jpg, execution/preparar_agua_color.py): mar abierto de Marsella, golfo de León
    y Mallorca azul limpio como el Sentinel-2 a z9–z11 (no la mezcla con la costa); Urabá sigue turbio (≈ 45, 64, 65).
 3. Con puerto: render real (scripts/mar/fotos-mar.mjs, dist ya compilado) de Marsella z11 y z15, Urabá z15 y Marsella
-   z15 en atlas (estilo gráfico: mar de carta, sin oleaje ni película).
+   z15 en atlas (estilo gráfico: mar de carta, sin oleaje ni película), a las 10:30 de la fecha del proyecto: sol a
+   ~55°, sin el destello de Cox–Munk en el nadir (las ortofotos del IGN se vuelan evitándolo).
 Uso: python3 scripts/prueba-mar-claro.py [puerto]"""
 import json, math, shutil, subprocess, sys
 from pathlib import Path
@@ -69,7 +70,7 @@ if puerto:
     sal = R / '.tmp' / 'prueba-mar-claro'
     shutil.rmtree(sal, ignore_errors=True)
     r = subprocess.run(['node', 'scripts/mar/fotos-mar.mjs', puerto, 'dist', str(sal), '--casos=' + ','.join(TIPOS),
-                        '--estilos=hiperreal,atlas'], cwd=R, capture_output=True, text=True, timeout=3600)
+                        '--estilos=hiperreal,atlas', '--hora=10.5'], cwd=R, capture_output=True, text=True, timeout=3600)
     print(r.stdout[-800:])
     for caso, tipos in TIPOS.items():
         f = sal / f'{caso}-hiperreal.png'

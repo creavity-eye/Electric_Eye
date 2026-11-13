@@ -1,18 +1,15 @@
 // Agua viva del estilo «Hiperreal» (docs/MAPA-HIPERREAL.md, paso 2): capa WebGL propia de MapLibre (CustomLayerInterface)
-// encima del mar coloreado por GEBCO (capa 'mar-profundidad', color-relief). Técnica de three.js Water2 /
-// webgl_water_flowmap: dos normal maps que se desplazan a lo largo de un flujo en dos fases que se funden; aquí sin reloj
-// interno: el tiempo es SIEMPRE el del vídeo (fotograma/fps) que fija fijarAgua(map, t), así el mismo fotograma da los
+// encima del mar coloreado por GEBCO (capa 'mar-profundidad', color-relief). Sin reloj interno: el tiempo es SIEMPRE el
+// del vídeo (fotograma/fps) que fija fijarAgua(map, t), así el mismo fotograma da los
 // mismos píxeles en el editor, en la vista previa y en el render.
 //
 // - Profundidad: la misma tesela GEBCO que ya subió la capa 'mar-profundidad' (tile.demTexture): sin una segunda copia.
-// - Escala coherente con el zoom: el dibujo de las olas se ancla al mundo en dos octavas que se funden según el zoom
-//   (no «nada» al acercar la cámara) y su movimiento y relieve se apagan a escala continental: desde el espacio el mar es
-//   un espejo en calma, no un time-lapse.
-// - Luz: el sol del relieve (acimut 315°, del noroeste, como hillshade-illumination-direction) a 38° de altura; reflejo
-//   especular Blinn–Phong (brillo ancho + destellos) y Fresnel del cielo según el ángulo de la cámara.
-// - Espuma suave en la orilla (0–14 m de profundidad) y casi transparente sobre la plataforma continental: deja ver los
-//   bajos de la imagen de debajo.
-// Normal maps propios (procedurales, deterministas, sin texturas de terceros).
+// - Escala real: cada octava de olas mide lo que mide en metros y solo se dibuja si ocupa ≥ ~3 px (desde el espacio el mar
+//   es brillo del sol, no un dibujo de olas).
+// - Luz: el sol real del lugar y la hora (src/sol-mapa.ts); destellos con la estadística de Cox y Munk sobre la normal
+//   de las olas que se ven y Fresnel del cielo según el ángulo de la cámara.
+// - Oleaje (13-11, «mar claro»): octavas de ruido de gradiente a escala real con el espectro de un mar de viento
+//   (espectroOlas), sin texturas que se repitan; color del agua por región (Sentinel-2) y fondo visible en aguas claras.
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
 import {GLSL_RECORTES, recortesTeselas} from './teselas-solape';
 
@@ -22,8 +19,8 @@ export const FUENTE_GEBCO = 'gebco';
 /** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
 export const SOL = {acimut: 315, altura: 38};
 
-/** Ondas del oleaje espectral (16 bandas de longitud × 4 direcciones al azar). */
-export const NOLAS = 64;
+/** Octavas del oleaje (ruido de gradiente por octava, de 90 m a 0,5 m de longitud de onda, razón ~1,6). */
+export const NOLAS = 12;
 /**
  * Viento del oleaje (m/s y de dónde sopla, grados desde el norte). 7 m/s (fuerza 4) del noroeste: valor típico, no
  * medido para cada sitio y fecha (incertidumbre: el estado del mar real varía de calma a temporal).
@@ -31,10 +28,13 @@ export const NOLAS = 64;
 export const VIENTO = {u: 7, desde: 315};
 const G = 9.81;
 /**
- * Espectro de mar de viento (Pierson–Moskowitz: pico ωp = 0,877·g/U → λp ≈ 41 m con 7 m/s; por encima del pico, rango de
- * saturación de Phillips: la varianza de la pendiente es la misma en cada octava de longitud de onda). Pendiente
- * cuadrática media total de Cox y Munk (1954, mar limpio): 0,003 + 0,00512·U; el 70 % en las ondas de 0,35–160 m y el
- * resto en capilares que nunca se dibujan. Longitudes con ±6 % de azar determinista: sin periodo común.
+ * Espectro de mar de viento (13-11, «mar claro»). Pico de Pierson–Moskowitz (ωp = 0,877·g/U → λp ≈ 41 m con 7 m/s) y,
+ * por encima, el rango de saturación de Phillips: la varianza de la pendiente es la misma en cada octava. Pendiente
+ * cuadrática media total de Cox y Munk (1954, mar limpio): 0,003 + 0,00512·U; el 70 % en las octavas de 0,5–90 m y el resto
+ * en capilares que nunca se dibujan. Cada octava es ruido de gradiente (no periódico a la vista: su periodo, 256 celdas,
+ * mide ≥ 512 px siempre que se dibuja) estirado a lo largo de la cresta (crestas cortas de mar de viento, ~2 λ), girado
+ * al azar ±30° alrededor del viento y desplazado a su velocidad de fase c = √(gλ/2π). Una suma de senos dibujaba crestas
+ * rectas e infinitas (rejilla de rombos, trama 0,55–0,62 medida el 13-11).
  */
 export const espectroOlas = (u = VIENTO.u, desde = VIENTO.desde) => {
   let sem = 20261113;
@@ -42,26 +42,17 @@ export const espectroOlas = (u = VIENTO.u, desde = VIENTO.desde) => {
   const lp = (2 * Math.PI * G) / (0.877 * G / u) ** 2;
   const mss = 0.003 + 0.00512 * u;
   const haciaRad = ((desde + 180) * Math.PI) / 180;
-  const ondas: {kx: number; ky: number; lambda: number; peso: number; omega: number}[] = [];
-  const nb = NOLAS / 4;
-  for (let b = 0; b < nb; b++) {
-    const lb = 160 * (0.5 / 160) ** (b / (nb - 1));
-    for (let q = 0; q < 4; q++) {
-      const lambda = lb * (1 + 0.3 * (azar() - 0.5));
-      const k = (2 * Math.PI) / lambda;
-      // Dispersión de direcciones (cos^2s): estrecha en las ondas largas (σ ~25°), ancha en las cortas (σ ~55°); cuatro
-      // direcciones al azar por banda (no simétricas: dos familias simétricas dibujaban una rejilla de rombos).
-      const abre = 0.6 + 0.4 * Math.min(1, Math.log(160 / lambda) / Math.log(160 / 0.5));
-      const gauss = (azar() + azar() + azar() - 1.5) * 2;
-      const ang = haciaRad + abre * gauss;
-      // En el marco Mercator: x este, y sur. Acimut desde el norte: este = sin, sur = −cos.
-      ondas.push({kx: k * Math.sin(ang), ky: -k * Math.cos(ang), lambda, peso: Math.exp(-1.25 * (lambda / lp) ** 2), omega: Math.sqrt(G * k)});
-    }
-  }
+  const ondas = Array.from({length: NOLAS}, (_, j) => {
+    const lambda = 90 * (0.5 / 90) ** (j / (NOLAS - 1)) * (1 + 0.16 * (azar() - 0.5));
+    const ang = haciaRad + (azar() - 0.5) * 1.05;
+    // Marco Mercator: x este, y sur. Acimut desde el norte: este = sin, sur = −cos.
+    return {dx: Math.sin(ang), dy: -Math.cos(ang), lambda, peso: Math.exp(-1.25 * (lambda / lp) ** 2),
+      c: Math.sqrt((G * lambda) / (2 * Math.PI)), u0: azar() * 256, v0: azar() * 256};
+  });
   const suma = ondas.reduce((a, o) => a + o.peso, 0);
-  ondas.sort((a, b) => b.lambda - a.lambda);
-  // Pendiente: s = a·(cos θ + 0,2·cos 2θ), varianza 0,52·a².
-  return {mss, lp, ondas: ondas.map((o) => ({...o, a: Math.sqrt((0.7 * mss * o.peso) / suma / 0.52)}))};
+  // Pendiente de una octava: a·(g_u·dir + 0,5·g_v·perp)/0,625 (desviación de la derivada del ruido: 0,625 por eje) →
+  // varianza ≈ 1,25·a².
+  return {mss, lp, ondas: ondas.map((o) => ({...o, a: Math.sqrt((0.7 * mss * o.peso) / suma / 1.25)}))};
 };
 const ESPECTRO = espectroOlas();
 
@@ -97,12 +88,11 @@ in vec4 v_uv;
 in vec2 v_m;
 in vec2 v_t;
 uniform sampler2D u_image;
-// Oleaje espectral (13-11, «mar claro»): NOLAS ondas de gravedad a escala real con espectro de mar de viento
-// (Pierson–Moskowitz / rango de saturación de Phillips), cada una con su número de onda, dirección, pendiente y
-// velocidad de fase (ω² = g k, aguas profundas). Números de onda inconmensurables: NO hay periodo común (sin baldosas).
+// Oleaje espectral (13-11, «mar claro»): NOLAS octavas de ruido de gradiente a escala real (espectro de mar de viento,
+// src/agua-viva.ts → espectroOlas), cada una con su dirección, pendiente y velocidad de fase. Sin periodo visible.
 #define NOLAS ${NOLAS}
-uniform vec4 u_ola[NOLAS];   // kx, ky (rad/m, x este, y sur), amplitud de la pendiente, longitud de onda (m)
-uniform float u_fase[NOLAS]; // fase de cada onda en el centro de la cámara (k·centro − ω t), módulo 2π (en doble, CPU)
+uniform vec4 u_ola[NOLAS];   // dirección (x este, y sur), amplitud de la pendiente, longitud de onda (m)
+uniform vec2 u_off[NOLAS];   // centro de la cámara en celdas de cada octava (módulo 256, en doble en la CPU) + avance
 uniform vec2 u_tc;           // centro de la cámara en coordenadas de la tesela (0..1 la tesela)
 uniform float u_tmo;         // metros de la tesela (todas con el coseno de la latitud del centro: sin costuras)
 uniform float u_mss;         // pendiente cuadrática media total de Cox–Munk (0,003 + 0,00512·U)
@@ -147,9 +137,21 @@ float rn(vec2 p) {
 }
 float fbm(vec2 p) { return 0.5 * rn(p) + 0.3 * rn(p * 2.13 + 7.1) + 0.2 * rn(p * 4.37 + 3.3); }
 const mat2 GIRO = mat2(0.8, 0.6, -0.6, 0.8); // 36,87°: la segunda familia no se alinea con la rejilla
-// Pendiente del oleaje resuelto en este píxel (d: metros desde el centro de la cámara; fp: metros por píxel). Cada onda
+// Ruido de gradiente con derivadas (Quílez), periódico cada 256 celdas para que el origen en módulo 256 sea exacto.
+vec2 gradR(vec2 i) { float a = 6.2831853 * hsh(mod(i, 256.0)); return vec2(cos(a), sin(a)); }
+vec3 ruidoD(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  vec2 ga = gradR(i), gb = gradR(i + vec2(1.0, 0.0)), gc = gradR(i + vec2(0.0, 1.0)), gd = gradR(i + vec2(1.0, 1.0));
+  float va = dot(ga, f), vb = dot(gb, f - vec2(1.0, 0.0)), vc = dot(gc, f - vec2(0.0, 1.0)), vd = dot(gd, f - vec2(1.0, 1.0));
+  float k = va - vb - vc + vd;
+  return vec3(va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k,
+              ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va));
+}
+// Pendiente del oleaje resuelto en este píxel (d: metros desde el centro de la cámara; fp: metros por píxel). Cada octava
 // entra con su tamaño real solo si mide ≥ ~3 px (fundido 2–4,5 px: sin aliasing ni centelleo); las más finas no se
-// dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Ondas ordenadas de larga a corta.
+// dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Octavas de larga a corta.
 vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
   vec2 s = vec2(0.0);
   varRes = 0.0;
@@ -157,13 +159,12 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
     vec4 o = u_ola[i];
     float w = smoothstep(2.0, 4.5, o.w / fp);
     if (w <= 0.0) break;
-    float ph = u_fase[i] + dot(o.xy, d);
-    // Grupos de olas: la amplitud de cada onda varía a escala de ~3 longitudes de onda (ruido no periódico): crestas cortas
-    // como en el mar de viento real, no rayas infinitas.
-    float grupo = 0.25 + 1.5 * rn(d / (o.w * 3.0) + vec2(float(i) * 7.31, float(i) * 3.17));
-    // Cresta algo picuda (trocoide aproximada: sin θ + 0,1·sin 2θ): pendiente ∝ cos θ + 0,2·cos 2θ.
-    s += (w * grupo * o.z * (cos(ph) + 0.2 * cos(2.0 * ph))) * normalize(o.xy);
-    varRes += w * o.z * o.z * 0.52;
+    vec2 dir = o.xy, perp = vec2(-o.y, o.x);
+    // Celdas de λ/2 a lo largo de la propagación y de λ a lo largo de la cresta (crestas cortas, ~2 λ).
+    vec2 p = vec2(dot(d, dir) / (o.w * 0.5), dot(d, perp) / o.w) + u_off[i];
+    vec2 g = ruidoD(p).yz;
+    s += (w * o.z / 0.625) * (g.x * dir + 0.5 * g.y * perp);
+    varRes += w * o.z * o.z * 1.25;
   }
   return s;
 }
@@ -544,7 +545,7 @@ export class CapaAgua implements CustomLayerInterface {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`agua-viva: ${gl.getProgramInfoLog(p)}`);
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
-      'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_fase', 'u_tc', 'u_tmo', 'u_mss',
+      'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_tc', 'u_tmo', 'u_mss',
       'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor']) {
       u[n] = gl.getUniformLocation(p, n);
     }
@@ -587,14 +588,17 @@ export class CapaAgua implements CustomLayerInterface {
     const cen = map.getCenter();
     const cx = (cen.lng + 180) / 360 - Math.floor((cen.lng + 180) / 360);
     const cy = (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2;
-    const ola = new Float32Array(NOLAS * 4), fase = new Float32Array(NOLAS);
+    const ola = new Float32Array(NOLAS * 4), off = new Float32Array(NOLAS * 2);
+    const m256 = (v: number) => v - 256 * Math.floor(v / 256);
     for (const [i, o] of ESPECTRO.ondas.entries()) {
-      ola.set([o.kx, o.ky, o.a, o.lambda], i * 4);
-      const f = o.kx * cx * ecuador + o.ky * cy * ecuador - o.omega * this.t;
-      fase[i] = f - 2 * Math.PI * Math.floor(f / (2 * Math.PI));
+      ola.set([o.dx, o.dy, o.a, o.lambda], i * 4);
+      // Centro de la cámara en celdas de la octava (doble precisión) y avance de la octava a su velocidad de fase.
+      const X = cx * ecuador, Y = cy * ecuador;
+      off[i * 2] = m256(o.u0 + (X * o.dx + Y * o.dy - o.c * this.t) / (o.lambda * 0.5));
+      off[i * 2 + 1] = m256(o.v0 + (-X * o.dy + Y * o.dx) / o.lambda);
     }
     gl.uniform4fv(u.u_ola, ola);
-    gl.uniform1fv(u.u_fase, fase);
+    gl.uniform2fv(u.u_off, off);
     gl.uniform1f(u.u_mss, ESPECTRO.mss);
     // Estado para las pruebas (scripts/mar/fotos-mar.mjs): sol y rugosidad con que se pintó el último fotograma.
     (globalThis as unknown as {eeAguaEstado?: object}).eeAguaEstado = {sol: this.sol ?? null, mss: ESPECTRO.mss, lp: ESPECTRO.lp, zoom};
