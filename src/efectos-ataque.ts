@@ -14,6 +14,7 @@
 // - Intercepción: destello blanco con filo cian y chispas naranjas (los restos del atacante).
 // - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
 import * as THREE from 'three';
+import {LLAMA_FRAG, LLAMA_VERT} from './llama-incandescente';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {POS_SOL} from './estelas';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
@@ -390,40 +391,6 @@ void main() {
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
 
-const PENACHO_VERT = /* glsl */ `
-varying float vY;
-varying float vF;
-varying vec2 vUv;
-void main() {
-  vY = -position.z; // 0 en la tobera, 1 al final del penacho (la geometría va de z = 0 a z = −1)
-  vUv = uv;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vec3 n = normalize(normalMatrix * normal);
-  vF = abs(dot(n, normalize(-mv.xyz)));
-  gl_Position = projectionMatrix * mv;
-}`;
-
-const PENACHO_FRAG = /* glsl */ `
-uniform float uT;
-uniform float uOp;
-uniform float uDiamantes;
-uniform vec3 uCaliente;
-uniform vec3 uTibio;
-varying float vY;
-varying float vF;
-varying vec2 vUv;
-void main() {
-  float y = clamp(vY, 0.0, 1.0);
-  // Parpadeo de la llama: ondas que bajan por el penacho, función del tiempo del proyecto.
-  float onda = 0.88 + 0.12 * sin(y * 34.0 - uT * 41.0 + vUv.x * 18.0) * sin(y * 13.0 - uT * 23.0);
-  float i = exp(-2.6 * y) * onda;
-  // Diamantes de choque (anillos brillantes) en el tramo cercano a la tobera.
-  i += uDiamantes * pow(abs(sin(y * 26.0)), 10.0) * (1.0 - smoothstep(0.0, 0.35, y));
-  vec3 col = mix(uCaliente, uTibio, smoothstep(0.02, 0.45, y));
-  float a = uOp * i * pow(vF, 0.9) * (1.0 - smoothstep(0.7, 1.0, y));
-  gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a * 0.75);
-}`;
-
 // ── Piezas de efecto ────────────────────────────────────────────────────────────
 
 /**
@@ -592,12 +559,17 @@ export const penacho = (caliente: string, tibio: string, diamantes = 0.35) => {
   const g = new THREE.Group();
   const capas: THREE.ShaderMaterial[] = [];
   for (const [rBoca, rFin, largo, op] of [[1, 2.4, 1, 0.75], [0.7, 1.1, 0.45, 1.0]] as const) {
-    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 24, 16, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    const geo = new THREE.CylinderGeometry(rBoca, rFin, 1, 24, 40, true).rotateX(Math.PI / 2).translate(0, 0, -0.5);
+    // Llama incandescente con turbulencia (src/llama-incandescente.ts): borde deshilachado, color por temperatura y
+    // parpadeo de banda ancha; el núcleo casi recto, la llama exterior en jirones.
+    const nucleo = largo < 1;
     const m = new THREE.ShaderMaterial({
-      vertexShader: PENACHO_VERT, fragmentShader: PENACHO_FRAG, transparent: true, depthWrite: false,
-      ...MEZCLA_LUZ, side: THREE.DoubleSide,
-      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: largo < 1 ? diamantes : 0},
-        uCaliente: {value: lin(caliente)}, uTibio: {value: lin(tibio)}},
+      vertexShader: LLAMA_VERT, fragmentShader: LLAMA_FRAG, transparent: true, depthWrite: false,
+      ...MEZCLA_LUZ, side: THREE.DoubleSide, defines: {LLAMA_VISTA: ''},
+      uniforms: {uT: {value: 0}, uOp: {value: op}, uDiamantes: {value: nucleo ? diamantes : 0}, uCaida: {value: nucleo ? 2.4 : 1.9},
+        uEntrada: {value: 0.04}, uRuga: {value: nucleo ? 0.4 : 1.0}, uOjo: {value: new THREE.Vector3()},
+        uCaliente: {value: lin(nucleo ? '#FFFFFF' : caliente)}, uTibio: {value: lin(nucleo ? caliente : tibio)},
+        uFrio: {value: lin(tibio).lerp(lin('#B8340E'), nucleo ? 0.2 : 0.5)}},
     });
     m.userData.op = op;
     const o = new THREE.Mesh(geo, m);
