@@ -156,15 +156,6 @@ const FRAG = /* glsl */ `
     vec4 d3 = texture2D(detAux3, q3);
     return mix(r, d3.r, w3 * d3.a);
   }
-  // Entrada de las nubes del día en el relevo del mapa (13-11, velo de t38,5–39): la foto VIIRS de un día nuboso fundida
-  // con opacidad parcial (nubesVis 0,2–0,5) era un velo blanquecino uniforme sobre el suelo nítido del mapa (juez VELO
-  // p95−p5 0,07–0,23). Una nube real no se vuelve translúcida: entran primero los núcleos espesos (blancos, con el suelo
-  // nítido entre ellos) y el umbral baja hasta las finas; con nubesVis = 1 (órbita) todo igual que antes.
-  float revelaNube(float dens) {
-    float u = 1.0 - nubesVis;
-    return max(smoothstep(u - 0.02, u + 0.18, dens), smoothstep(0.8, 1.0, nubesVis));
-  }
-  float nubesVisibles(vec2 uv) { float n = nubesEn(uv); return n * revelaNube(n); }
   void main() {
     float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
     vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
@@ -184,20 +175,17 @@ const FRAG = /* glsl */ `
     // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
     float foto = 0.0;
     if (wDet > 0.0) {
-      vec4 ax1 = texture2D(detAux, enDetalle(vUv));
-      float f1 = ax1.g * wDet * revelaNube(ax1.r);
+      float f1 = texture2D(detAux, enDetalle(vUv)).g * wDet * nubesVis;
       base = mix(base, texture2D(detReal, enDetalle(vUv)).rgb, f1);
       foto = f1;
     }
     if (wDet2 > 0.0) {
-      vec4 ax2 = texture2D(detAux2, enDetalle2(vUv));
-      float f2 = ax2.g * wDet2 * revelaNube(ax2.r);
+      float f2 = texture2D(detAux2, enDetalle2(vUv)).g * wDet2 * nubesVis;
       base = mix(base, texture2D(detReal2, enDetalle2(vUv)).rgb, f2);
       foto = max(foto, f2);
     }
     if (wDet3 > 0.0) {
-      vec4 ax3 = texture2D(detAux3, enDetalle3(vUv));
-      float f3 = ax3.g * wDet3 * revelaNube(ax3.r);
+      float f3 = texture2D(detAux3, enDetalle3(vUv)).g * wDet3 * nubesVis;
       base = mix(base, texture2D(detReal3, enDetalle3(vUv)).rgb, f3);
       foto = max(foto, f3);
     }
@@ -217,8 +205,8 @@ const FRAG = /* glsl */ `
     float cz = max(dot(arriba, solLocal), 0.12);
     float coslat = max(sqrt(1.0 - arriba.y * arriba.y), 0.05);
     vec2 desp = vec2(dot(tang, este) / coslat / (2.0 * PI), dot(tang, norte) / PI) * (hNubes / cz);
-    float nubeSol = hayTex > 0.5 ? nubesVisibles(vUv + desp) : 0.0;
-    float nubes = hayTex > 0.5 ? nubesVisibles(vUv) : 0.0;
+    float nubeSol = hayTex > 0.5 ? nubesEn(vUv + desp) * nubesVis : 0.0;
+    float nubes = hayTex > 0.5 ? nubesEn(vUv) * nubesVis : 0.0;
     float agua = ax.g;
     vec3 cieloIrr;
     vec3 solIrr = GetSunAndSkyIrradiance(P, nr, sol, cieloIrr);
@@ -257,7 +245,7 @@ const FRAG = /* glsl */ `
     // Opacidad: la nube fina deja ver el mar (borde suave); la espesa tapa y es más blanca (albedo 0,55 → 0,9).
     // Borde suave: la opacidad sale de la densidad promediada en ±1 km (las mismas cuatro muestras del relieve); la
     // máscara de VIIRS salta de 0 a 1 en un texel y daba recortes blancos de borde duro.
-    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesVisibles(vUv + du) + nubesVisibles(vUv - du) + nubesVisibles(vUv + dv) + nubesVisibles(vUv - dv)) / 6.0 : 0.0;
+    float nubesSuaves = hayTex > 0.5 ? (2.0 * nubes + nubesEn(vUv + du) + nubesEn(vUv - du) + nubesEn(vUv + dv) + nubesEn(vUv - dv)) / 6.0 * nubesVis : 0.0;
     float alfaN = smoothstep(0.02, 0.75, nubesSuaves) * (1.0 - foto);
     vec3 nube = vec3(0.55 + 0.35 * smoothstep(0.2, 0.9, nubes)) * (solIrrN * relN + cieloN) * RECIPROCAL_PI;
     vec3 sup = mix(suelo, nube, alfaN);
