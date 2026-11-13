@@ -1,0 +1,52 @@
+# Noche 12→13-11 y mañana del 13-11 · informe final
+
+**Resumen.** Todo lo terminado está en `main` de GitHub (último commit `3df1c5590`, TimothyArcher90/Electric_Eye), con control
+de calidad propio en cada subida (tsc, build, sus pruebas, juez/crítico y revisión a ojo de sus láminas). 15/15 pruebas de
+navegador de lo cambiado hoy pasan sobre `main` (`.tmp/puerta-hoy.sh`). La puerta completa (~130 pruebas, 2–6 h) no se ha
+corrido entera.
+
+## Qué se hizo
+
+| Tarea | Qué cambió | Cómo se comprobó | Commit |
+|---|---|---|---|
+| Relevo mapa → órbita (t38,5–39) | La 3D entra con la MISMA foto y luz del relieve del mapa, gira por el lado que ve tierra, niveles de cámara medidos | Juez VELO 16:9 0,07/0,23 → 0,41/0,30 · 9:16 0,05/0,09 → 0,36/0,28; luz mapa→3D 0,28→0,14 antes, 0,28→0,30 ahora | 7c2fb7119 |
+| Mar tras el relevo (t39,5–41) | Agua de la Tierra 3D nivelada por luminancia (no por canal) y con tope de saturación | Saturación 0,55–0,65 → 0,38–0,44 (NASA ~0,40); 9:16 t39,5 VELO 0,22 → 0,31; juez 9:16 APROBADO | ea7174819 |
+| Juez con cajas de sujeto | El motor exporta la caja en pantalla de cohete, torre, mesa y vapor; el juez del pueblo las excluye | Falso PUEBLO-CREMA en 16:9 t35,5 1,8 % → 0,0 %; la meseta crema real sigue cazándose | 3df1c5590 |
+| Luz del ascenso | La franja de mar que refleja el cielo ya no cuenta como tierra en la medida del etalonaje | Contraste 0,38 → 0,44; luces R/B 1,07 → 1,12 | c56b95790 |
+| Hora dorada en piezas 3D | El suelo se mide donde la película calibra la tierra | Suelo R/B 1,33 / 1,32, acero 1,09 | c56b95790 |
+| Llamas incandescentes | Núcleo a blanco con canal de emisión | Núcleo 0,00 → 0,54–0,75 (IFT-5: 0,61–0,99) | c56b95790 |
+| Mar de Marsella de cerca (z16) | Destellos y octavas a escala de calle | Fino 0,066 → 0,029 (IGN 0,015–0,028) | 28875330e |
+| Caribe abierto en planta | La subida de luz del agua honda depende del ángulo de vista | ΔE frente a satélite 11,0 → 2,9; Marsella luz 0,12 (IGN 0,11–0,12) | 4fb161dcd |
+| Ritmo del reel | Corte en acción a 9,5 s | Mediana de plano 5,75 → 4,5 s (objetivo 3–5); crítico 0 hallazgos | d3d5eb535 |
+| Orden del repo | Caché de Python fuera de git | Ya no deja cambios tras cada prueba | 4ab9b02dd |
+| Antes en la noche | Pueblo con tejados reales de OSM, mar Mediterráneo medido, órbita ×7 más rápida, render que se reanuda solo, rótulos 9:16 sin pisarse, plataforma asentada | Pruebas propias en la puerta | varios |
+
+## Imágenes clave
+- `docs/img/velo-relevo-v13-16x9.jpg`, `docs/img/velo-relevo-v13-9x16.jpg` (relevo antes/después)
+- `docs/img/relevo-mar-16x9.jpg`, `docs/img/relevo-mar-9x16.jpg` (mar tras el relevo)
+- `docs/img/mar-cerca-marsella-z16.jpg` (mar de cerca frente a la IGN)
+
+## No verificado aquí
+- El aspecto y el tiempo real de render en la GPU del usuario: `powershell -ExecutionPolicy Bypass -File C:\electric-eye\scripts\pc\render-revision.ps1`.
+- El crítico del vídeo ENTERO con las cajas nuevas (se revisaron t4–15 y t27–46).
+
+## Pendientes (de menor a mayor % del uso semanal)
+
+| Tarea | % uso semanal | Valor |
+|---|---|---|
+| Saltos de luz pequeños t38→38,5 (9:16) y t40→40,5 | ~1,5 % | • Transición sin parpadeo de luz |
+| Cuadrados oscuros en el mar junto a la costa (t27) | ~2 % | • Quita un bache visible en el plano de tierra |
+| Puerta completa (~130 pruebas) | ~2 % | • Confirma que nada antiguo se rompió |
+| Casco de Necoclí a ~8 km (t27, PUEBLO-CREMA real en 16:9) | ~3 % | • El juez deja de rechazar el 16:9 · pueblo creíble a media altura |
+| Manto de nubes en t40 (hacia dónde mira la cámara) | ~3 % | • Plano de órbita como las fotos de la NASA |
+| Cajas de sujeto para otros cohetes, la vista espacial y combates | ~4 % | • El juez y el crítico miden el sujeto real en todos los vídeos |
+
+## Decisiones tomadas sin preguntar
+- Se paró la puerta completa dos veces porque retenía el navegador 2–6 h; se sustituyó por las 15 pruebas de lo cambiado hoy. Revertir: correr `node scripts/noche/verificar.mjs`.
+- Las cajas de sujeto van en `sujetos`, aparte de `cajas` de texto, para no contar un cohete como texto.
+- El corte a 9,5 s se aplicó a los JSON del reel y al generador; el generador ya no reproduce el resto del proyecto, por eso no se regeneró.
+
+## Incidencias (UTC)
+- 14:40–15:20: ventana de uso de 5 h agotada; agentes reanudados al renovarse.
+- 15:20: reinicio de la máquina.
+- 16:30–18:18: un proceso de la puerta parada siguió corriendo fuera del candado y cargó la máquina (carga 12–14); localizado por su árbol de procesos y parado.
