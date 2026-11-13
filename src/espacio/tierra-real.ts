@@ -49,16 +49,27 @@ const VERT = /* glsl */ `
 // punto: rasante (mu < 0,03) queda el color físico (naranja), de día (mu > 0,22) azul. `peso` limita la corrección al
 // aire (bruma) y deja el suelo despejado como está. Medida: execution/medir_limbo.py (B/R ≥ 1,2).
 const GLSL_LIMBO_DIURNO = /* glsl */ `
+  uniform vec4 acabado;
   vec3 limboDiurno(vec3 L, float mu, float peso) {
     float dia = smoothstep(0.03, 0.22, mu) * peso;
     // El tono se juzga como sale de la cámara (tonoAtm aplica el balance (0,90, 1,02, 1,06)): blanco neutro no se toca,
-    // solo lo que vira a rojo (salmón, rosa).
+    // solo lo que vira a rojo (salmón, rosa) o a LAVANDA (13-11, auditoría: limbo (80, 75, 142) con G/R 0,94 frente al
+    // cian de la NASA (87, 152, 234), G/R 1,75; medido con execution/medir_tierra_orbital.py en iss-limbo y canadarm:
+    // G/R 1,4–1,85 y B/R 1,75–2,75 en el pico de la banda).
     vec3 q = L * vec3(0.90, 1.02, 1.06);
     float rojez = smoothstep(1.0, 1.18, q.r / max(q.b, 1e-6));
+    float lavanda = smoothstep(1.45, 1.05, q.g / max(q.r, 1e-6)) * smoothstep(1.1, 1.4, q.b / max(q.r, 1e-6));
     float Y = dot(L, vec3(0.2126, 0.7152, 0.0722));
-    vec3 azul = vec3(0.55, 0.75, 1.0) / vec3(0.90, 1.02, 1.06);
+    // Cian del limbo de las fotos de la ISS (sRGB 87, 152, 234 → lineal 0,095, 0,314, 0,82), antes del balance.
+    vec3 azul = vec3(0.095, 0.314, 0.82) / vec3(0.90, 1.02, 1.06);
     azul *= Y / dot(azul, vec3(0.2126, 0.7152, 0.0722));
-    return mix(L, azul, dia * rojez);
+    return mix(L, azul, dia * max(rojez, lavanda));
+  }
+  // Acabado de cámara de la Tierra vista desde la órbita (13-11): balance (rgb) y saturación (w) tras el tono, medidos
+  // contra las fotos de la NASA desde la ISS (disco R/B 0,63–0,80, saturación 0,20–0,38; antes 0,41 y 0,63).
+  vec3 acabadoCamara(vec3 c) {
+    float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return max(mix(vec3(Y), c, acabado.w) * acabado.xyz, 0.0);
   }`;
 
 /** Varianza de pendientes del oleaje (Cox y Munk 1954: 0,003 + 0,00512 · viento en m/s; 6 m/s, viento típico del mar). */
@@ -212,7 +223,7 @@ const FRAG = /* glsl */ `
     // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = limboDiurno(sup * trans * wb + aire, dot(n, sol), smoothstep(0.15, 0.6, pesoAire));
-    gl_FragColor = vec4(tonoAtm(color), 1.0);
+    gl_FragColor = vec4(acabadoCamara(tonoAtm(color)), 1.0);
   }`;
 
 const FRAG_LIMBO = /* glsl */ `
@@ -233,13 +244,19 @@ const FRAG_LIMBO = /* glsl */ `
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
     // Altura del Sol en el punto tangente (el más bajo del rayo): de día limbo azul, naranja solo junto al terminador.
-    gl_FragColor = vec4(tonoAtm(limboDiurno(L, dot(normalize(c), sol), 1.0)), 1.0);
+    gl_FragColor = vec4(acabadoCamara(tonoAtm(limboDiurno(L, dot(normalize(c), sol), 1.0))), 1.0);
   }`;
 
 /** Tierra (esfera de radio km) y su atmósfera; `actualizar` pone el Sol y el centro de cada fotograma. */
+/**
+ * Acabado de la cámara en órbita (13-11): exposición, balance de blancos y saturación tras el tono de la atmósfera,
+ * calibrados con execution/medir_tierra_orbital.py contra las fotos de la NASA desde la ISS (scripts/qa/calibracion-juez/nasa).
+ */
+export const ACABADO_ORBITA = {exposicion: 3.2, balance: [1, 1, 1] as [number, number, number], saturacion: 1};
 export const crearTierraReal = (radioKm: number) => {
   const t = lista;
   const comunes = () => ({sol: {value: new THREE.Vector3(1, 0, 0)}, centro: {value: new THREE.Vector3()}, radio: {value: radioKm},
+    acabado: {value: new THREE.Vector4(ACABADO_ORBITA.balance[0], ACABADO_ORBITA.balance[1], ACABADO_ORBITA.balance[2], ACABADO_ORBITA.saturacion)},
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
@@ -281,7 +298,16 @@ export const crearTierraReal = (radioKm: number) => {
     mat.uniforms.detReal2.value = fino?.real ?? null;
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
-  return {tierra, actualizar, fijarDetalle, conTexturas: Boolean(t)};
+  /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA>) => {
+    const x = {...ACABADO_ORBITA, ...a};
+    for (const m of [mat, matL]) {
+      m.uniforms.exposicion.value = x.exposicion;
+      m.uniforms.acabado.value.set(x.balance[0], x.balance[1], x.balance[2], x.saturacion);
+    }
+  };
+  ajustar({});
+  return {tierra, actualizar, fijarDetalle, ajustar, conTexturas: Boolean(t)};
 };
 
 // ── Tesela de detalle bajo la órbita (queja del 10-11: «la Tierra desde el espacio se ve borrosa») ──────────────────
