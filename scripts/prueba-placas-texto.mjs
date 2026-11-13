@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fraccionACentro, sitioPlaca} from '../src/placa-mision.ts';
-import {anotarPlaca, cerrarOverlay, placasPisanTexto, reservarZona, textosFotograma, zonasFotograma} from '../src/reel.ts';
+import {anotarPlaca, cerrarOverlay, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, zonasFotograma} from '../src/reel.ts';
 import {planMision} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,6 +80,25 @@ const choca = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
   // Borrada (fuera de cuadro o sin sitio): desaparece.
   anotarPlaca(clave, '', null, 15);
   ok(!globalThis.eeTextosReel().some((c) => c.tipo === 'placa'), 'una placa borrada sigue en las cajas');
+}
+
+// 2b) Un texto fijo se queda donde entró (9:16 t 41→42: la cifra «28 000 km/h» subía 188 px al irse «PASO 4»).
+{
+  const W = 1080, H = 1920;
+  const pedido = [193, 384, 887, 662];
+  const fotograma = (t, conTitulo) => {
+    zonasFotograma.length = 0;
+    reservarZona('hud-espacio', [56, 330, 848, 506], 2);
+    if (conTitulo) reservarZona('titulo-paso', [391, 567, 689, 732]);
+    return colocarEnZonaSegura('cifra', pedido, W, H, {margen: 12, clave: 'cg-cifra-orbital', t});
+  };
+  const a = fotograma(41, true);
+  const b = fotograma(42, false);
+  ok(a && b && Math.abs(a[1] - b[1]) < 1, `la cifra salta al irse el título (${a?.[1]} → ${b?.[1]})`);
+  // Tras un salto de tiempo (otro tramo del vídeo) se coloca de nuevo, sin arrastrar el sitio viejo.
+  const c = fotograma(60, false);
+  ok(c && c[1] !== a[1], `tras un salto de tiempo la cifra conserva un sitio viejo (${c?.[1]})`);
+  zonasFotograma.length = 0;
 }
 
 // 3) Proyectos de referencia (scripts/cine-graficos/proyectos): mismo relato en 16:9 y 9:16 y cierre tras el contacto.

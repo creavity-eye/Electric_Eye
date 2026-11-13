@@ -2036,7 +2036,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   const altoC = fC * 1.02;
   const alto = altoC + fS * 0.25 + (sub ? fS * 1.15 : 0);
   const ancho = Math.max(anchoC, anchoS);
-  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h);
+  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y0 = sitio[1];
   const ySub = y0 + altoC + fS * 0.25;
@@ -2256,7 +2256,7 @@ const pintarTitulo = (
   const y0 = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
     : e.posicion === 'abajo' ? h * (vertical ? 0.76 : 0.92) - altoCaja : (h - altoCaja) / 2;
   // Zona segura: sin pisar el HUD de la vista espacial ni otro texto reservado; si no cabe, no se pinta.
-  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h);
+  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y = sitio[1];
   if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam / u}, w);
@@ -2336,7 +2336,7 @@ const pintarTituloReel = (
   const altoCaja = inter * lineas.length + (e.subtitulo ? tamSub * 1.4 * s : 0) + pad * 1.2;
   const x = (w - anchoCaja) / 2;
   // Bajo la fecha (40 px en y 290, placa hasta ~y 352) con 20 px de aire.
-  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h);
+  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y = sitio[1];
   ctx.fillStyle = LG.placa(papel).fondo;
@@ -2919,7 +2919,7 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   const texto = textoCifra(e, e.valor * avance);
   const {tam, anchoNum, lineasEtq, pad, W, H, x, y: yPedido, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
   // Zona segura: sin pisar títulos, el panel de la vista espacial ni la fuente; si no cabe, no se pinta.
-  const sitio = colocarEnZonaSegura('cifra', [x, yPedido, x + W, yPedido + H], w, h, {margen: 12 * u});
+  const sitio = colocarEnZonaSegura('cifra', [x, yPedido, x + W, yPedido + H], w, h, {margen: 12 * u, clave: e.id, t});
   if (!sitio) return;
   const y = sitio[1];
   if (op > 0.3) anotarTexto({tipo: 'cifra', texto: `${textoCifra(e, e.valor)} ${e.etiqueta ?? ''}`.trim(), caja: [x, y, x + W, y + H], px: tam / u}, w);

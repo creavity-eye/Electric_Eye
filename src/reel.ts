@@ -101,11 +101,27 @@ export const areaSegura = (w: number, h: number): Caja => (h > w ? [w * 0.05, h 
  * Busca sitio para `caja` sin pisar las reservas de otras capas (con `margen` px de aire). Devuelve la caja final (ya
  * reservada) o null si no cabe en el área segura: entonces la capa no se pinta.
  */
-export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number, {prioridad = 1, margen = 8} = {}): Caja | null => {
+/**
+ * Sitio ya elegido de cada texto fijo (título, cifra), por su clave: mientras siga en pantalla sin cortes de tiempo
+ * (fotogramas seguidos, ≤ 1,5 s entre uno y otro) se queda donde entró si allí sigue libre. 13-11: la cifra «28 000 km/h»
+ * del 9:16 subía 188 px en t 41→42 al irse el título «PASO 4» que tenía encima (juez de entrega, TEXTO-SALTO).
+ */
+const anclasTexto = new Map<string, {caja: Caja; t: number; w: number; h: number}>();
+export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number,
+  {prioridad = 1, margen = 8, clave, t}: {prioridad?: number; margen?: number; clave?: string; t?: number} = {}): Caja | null => {
   const [, y0, , y1] = areaSegura(w, h);
   const otras = zonasFotograma.filter((z) => z.capa !== capa);
   const libre = (c: Caja) => !otras.some((z) => solapan(c, z.caja, margen));
   const mover = (dy: number): Caja => [caja[0], caja[1] + dy, caja[2], caja[3] + dy];
+  if (clave != null && t != null) {
+    const a = anclasTexto.get(clave);
+    const fija: Caja | null = a && a.w === w && a.h === h && t >= a.t - 1e-6 && t - a.t <= 1.5 ? [caja[0], a.caja[1], caja[2], a.caja[1] + (caja[3] - caja[1])] : null;
+    const sitio = fija && libre(fija) ? fija : colocarEnZonaSegura(capa, caja, w, h, {prioridad, margen});
+    if (fija && sitio === fija) reservarZona(capa, fija, prioridad);
+    if (sitio) anclasTexto.set(clave, {caja: sitio, t, w, h});
+    else anclasTexto.delete(clave);
+    return sitio;
+  }
   let mejor: Caja | null = libre(caja) ? caja : null;
   if (!mejor) {
     // Candidatos: justo debajo o justo encima de cada reserva que choca, el más cercano al sitio pedido.
