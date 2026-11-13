@@ -81,7 +81,10 @@ if (carpeta) {
 //       después pasa. Fotogramas reales del crítico (16:9 y 9:16, escala 0,35) en scripts/critico/calibracion/relevo/.
 if (process.argv.includes('--calibracion')) {
   const cal = `${raiz}scripts/critico/calibracion/relevo`;
-  for (const [cual, debe] of [['antes-16x9', false], ['despues-16x9', true], ['despues-9x16', true]]) {
+  const {readdirSync} = await import('node:fs');
+  const casos = readdirSync(cal).filter((x) => /^(antes|despues)-/.test(x)).map((x) => [x, x.startsWith('despues')]);
+  ok(casos.some(([, d]) => !d), 'calibración: hay al menos un relevo malo conocido (antes-*)');
+  for (const [cual, debe] of casos) {
     const r = spawnSync('python3', [`${raiz}execution/medir_relevo.py`, `${cal}/${cual}`], {encoding: 'utf8'});
     const res = (r.stdout ?? '').trim().split('\n').filter((x) => x.startsWith('FALLO') || x.startsWith('relevo')).slice(0, 3).join(' · ');
     ok((r.status === 0) === debe && r.status !== 2, `calibración ${cual}: ${res || r.stderr} (debe ${debe ? 'pasar' : 'fallar'})`);

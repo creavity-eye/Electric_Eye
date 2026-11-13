@@ -55,8 +55,8 @@ def main():
     carpeta = Path(args[0])
     desde, hasta = float(op.get('desde', 0)), float(op.get('hasta', 1e9))
     fotos = []
-    for f in sorted(carpeta.glob('t*.png')):
-        m = re.match(r't0*([\d.]+)\.png', f.name)
+    for f in sorted(list(carpeta.glob('t*.png')) + list(carpeta.glob('t*.jpg'))):
+        m = re.match(r't0*([\d.]+)\.(png|jpg)', f.name)
         t = float(m.group(1)) if m else None
         if t is not None and desde - 1e-6 <= t <= hasta + 1e-6:
             fotos.append((t, f))
