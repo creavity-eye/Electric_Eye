@@ -16,8 +16,8 @@ Mide sobre fotogramas (fotos de referentes reales o fotogramas nuestros) la llam
               solidez        área / área convexa.
               temblor        desviación del borde lateral respecto de su versión suavizada (ventana 25 % del largo),
                              relativa al ancho medio: un cono geométrico ≈ 0; una llama real de 0,03 en adelante.
-              rectos         fracción del contorno en tramos rectos largos (≥ 12 % del largo con desvío < 1,2 px):
-                             «cuadrado» = rectos alto.
+              rectos         fracción del contorno en tramos rectos largos (≥ 12 % del largo con desvío < 1,2 px).
+                             Se informa pero NO se juzga: la columna de 33 Raptor al nivel del mar es recta (0,64–0,97).
   halo        caída del resplandor fuera de la máscara, perpendicular al eje: distancia (en anchos de llama) a la que el
               exceso de luminancia sobre el fondo baja al 50 % y al 10 %.
   derrame     luz derramada: calidez y luminancia de lo que rodea la llama (anillo 0,3–1,5 anchos, sin la máscara)
@@ -29,8 +29,8 @@ Uso:
   python3 execution/medir_llama.py img.jpg [img2.jpg …] [--roi x0,y0,x1,y1] [--json salida.json]
   python3 execution/medir_llama.py --serie f001.png f002.png … [--fps 24] [--roi …]
   python3 execution/medir_llama.py --referentes referencias/llamas/referentes.json   (mide la tabla de referentes)
---roi va en fracciones del cuadro (0–1). Sale con código 0; los umbrales los aplica scripts/prueba-llama-natural.mjs
-(función juzgar() aquí mismo, con --juzgar <perfil> para usarla desde la línea de órdenes).
+--roi va en fracciones del cuadro (0–1). Sale con código 0; los umbrales (UMBRALES, juzgar()) los aplican
+scripts/prueba-llama-natural.mjs y execution/juez_extra/llama.py.
 """
 import json
 import math
