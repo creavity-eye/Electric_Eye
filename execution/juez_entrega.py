@@ -43,6 +43,7 @@ METRICAS = ('lum', 'contraste', 'rb', 'sat')
 NASA = {'rb': (0.55, 0.78), 'sat': (0.32, 0.54)}
 HOLGURA = 0.10        # fuera de [p25, p75] del referente es «media»; fuera por más del 10 % del ancho del rango, «alta»
 QUEMADO_FRAC = 0.02   # mediana de la fracción del cuadro con luminancia > 0,97 (luces reventadas)
+VELO_CONTRASTE = 0.25  # p95−p5 de la luminancia: menos es un cuadro lavado (velo)
 SALTO_TEXTO = 50      # px (en el ancho de referencia de las cajas, 1080): un título quieto que salta más que esto
 QUIETO = 6            # px: «quieto» antes y después del salto
 CONGELADO_S = 2       # s de fotogramas idénticos seguidos (a 1 fps) que ya son congelado
@@ -254,6 +255,13 @@ def juzgar_carpeta(carpeta):
             hz.append(('alta', 'CONGELADO', f['t'], f'imagen idéntica {CONGELADO_S} s seguidos'))
         if 0 < i < len(fotos) - 1 and peq[i].mean() < 0.03 and peq[i].std() < 0.02:
             hz.append(('alta', 'NEGRO', f['t'], 'fotograma negro en medio del vídeo'))
+        # Velo: cuadro lavado sin contraste que no es negro (el relevo mapa → 3D de Necoclí → ISS salió así en t39:
+        # p95−p5 0,18 frente a ≥ 0,38 en el resto; los referentes reales no bajan de ~0,3).
+        if 0 < i < len(fotos) - 1 and peq[i].mean() >= 0.03:
+            ct = float(np.percentile(peq[i], 95) - np.percentile(peq[i], 5))
+            if ct < VELO_CONTRASTE:
+                hz.append(('alta', 'VELO', f['t'], f'cuadro lavado sin contraste (p95−p5 {ct:.2f} < {VELO_CONTRASTE}): velo gris/rosado, '
+                           'no pasa por imagen real'))
     # Ritmo: tramo largo sin cambio visual ni texto nuevo.
     # Un contador que cambia («Distancia: 41 km» → «20 km») no es un texto nuevo: se comparan sin cifras.
     textos = [set(re.sub(r'[\d.,]+', '#', c['texto']) for c in f.get('cajas', [])) for f in fotos]
