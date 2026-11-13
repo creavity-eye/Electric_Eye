@@ -15,7 +15,12 @@ export type Trabajo = {
     reflejo?: {t: number; r: number; eje: number}[]};
   /** Tarjeta gráfica con la que se renderizó y si iba por GPU (false = software, lento). */
   tarjeta?: string; gpu?: boolean; codificador?: string;
+  /** Lo que pasa ahora en una línea (servidor/render.mjs detalleDe): velocidad medida, «midiendo», «sin avance», avisos. */
+  detalle?: string; detalleEn?: string; fps?: number | null; aviso?: string | null;
 };
+
+/** La línea de estado del servidor en el idioma de la interfaz (vacía si no la hay). */
+export const detalleTrabajo = (t: Trabajo) => (idiomaActual() === 'en' ? t.detalleEn : t.detalle) ?? '';
 
 /** Una línea para el chat: con qué se renderizó. */
 export const textoTarjeta = (t: Trabajo) => !t.tarjeta ? ''
@@ -88,8 +93,9 @@ let ultimaRuta: string | null = null;
 export const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** "⏱ 1:05 · quedan ~2:50" (lo que falta solo cuando ya hay ritmo para estimarlo). */
-export const textoTiempo = (segundos: number, restante?: number | null) =>
-  `⏱ ${reloj(segundos)}${restante != null ? ` · ${idiomaActual() === 'en' ? 'left' : 'quedan'} ~${reloj(restante)}` : ''}`;
+export const textoTiempo = (segundos: number, restante?: number | null, calculando = false) =>
+  `⏱ ${reloj(segundos)}${restante != null ? ` · ${idiomaActual() === 'en' ? 'left' : 'quedan'} ~${reloj(restante)}`
+    : calculando ? ` · ${idiomaActual() === 'en' ? 'left: measuring' : 'quedan: midiendo'}` : ''}`;
 
 /**
  * Pastilla larga si cabe entera; si no, la compacta (nunca un texto cortado a menos de un dato útil). Se mide con la
@@ -127,10 +133,11 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       // Lo que más importa va delante (el porcentaje): con la barra apretada (1440 px) la pastilla se recorta a
       // «🎬 R…» y no decía nada (10-11).
       const texto = `🎬 ${t.fase === 'reintentando' ? E('Retrying', 'Reintentando') : t.fase === 'en cola' ? E('Queued', 'En cola') : t.fase === 'preparando' ? E('Preparing', 'Preparando') : `${pct} % · ${E('Rendering', 'Renderizando')} ${t.hecho}/${t.total}`}` +
-        ` · ${textoTiempo(t.segundos, t.restante)}`;
+        ` · ${textoTiempo(t.segundos, t.restante, t.fase === 'renderizando')}`;
       // El texto va en su propio hueco, que se recorta con «…» si falta sitio (el completo queda en el título): la
-      // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8).
-      pastilla.title = texto;
+      // pastilla nunca empuja «Chat» ni «Exportar» fuera de la barra (docs/APRENDIZAJES.md, regla 8). El detalle
+      // (velocidad medida, «sin avance desde hace…», avisos) va también en el título.
+      pastilla.title = [texto, detalleTrabajo(t)].filter(Boolean).join('\n');
       // Versión compacta (solo el dato útil: «🎬 77 %», «🎬 ⏳» en cola) para cuando la barra no deja sitio: la larga
       // recortada quedaba en «🎬 5…» (editor a 1440 px, 10-11). ajustarPastilla elige cuál se ve.
       const corto = `🎬 ${t.fase === 'renderizando' || t.fase === 'cerrando' ? `${pct} %` : '⏳'}`;

@@ -44,6 +44,10 @@ const pasos = [
   // Starship desde cualquier sitio: rumbo real (Starbase, Cabo Cañaveral, Tokio, Necoclí, Madrid interior), «sitio
   // hipotético» en la fuente, textos EN y placa de telemetría que no tapa la pieza ni la línea de fuentes.
   ['Starship desde cualquier sitio: rumbo, fuente y placa', 'node', ['scripts/prueba-lanzamiento-sitios.mjs']],
+  // Placas de telemetría (WebGL) frente a títulos, cifras y paneles (13-11, 9:16 t 14–17 s: «PASO 2» encima de
+  // «STARSHIP · ASCENSO»): nunca se pisan, salen en las cajas del fotograma y el crítico ve el choque.
+  ['Placas de telemetría: nunca pisan títulos ni cifras y salen en las cajas del fotograma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-placas-texto.mjs']],
+  ['Crítico de vídeo: TEXTO ve una placa de telemetría pisada por el título (9:16 t14–17) y no marca la versión arreglada', 'python3', ['scripts/critico/prueba-critico-rotulos.py']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // Encuadre de la vista espacial (revisión del reel Necoclí → ISS, 12-11): nave y objetivo siempre en cuadro, sin saltos de
@@ -69,6 +73,7 @@ const pasos = [
   // Tejados variados por región en foto y gráficos (z12–16), sin manchas de un color (crítico 11-11).
   ['Tejados por región: teja, zinc, fibrocemento, azotea, adobe y pizarra, poco saturados', 'node', ['scripts/prueba-tejados-region.mjs']],
   ['Pulido Starship: dosel con sol y sin camuflaje, nube del encendido baja, sin guía al penacho, apertura hacia Necoclí, mesa con textura', 'node', ['scripts/prueba-pulido-starship.mjs']],
+  ['Plataforma en el terreno: claro desbrozado de área real y borde irregular, sombras con el sol real, acceso a la vía real de OSM, árboles apartados', 'node', ['scripts/prueba-plataforma-terreno.mjs']],
   ['Detector de baches (calibración con capturas del usuario)', 'python3', ['scripts/critico/prueba-detector-bache.py']],
   // Paso al espacio continuo y Tierra con detalle de ~1 km (quejas «Necoclí → ISS», 10-11).
   ['Espacio real: subida continua y Tierra nítida', 'node', ['scripts/prueba-espacio-real.mjs']],
@@ -250,6 +255,7 @@ const pasos = [
   // Render en paralelo por piezas (12-11, reel de 2055 fotogramas a 0,34 f/s y barra que volvía atrás): reparto, N automático,
   // reintento de una sola pieza con la barra monótona (servidor simulado) y 2 páginas = 1 página fotograma a fotograma.
   ['Render en paralelo por piezas: misma imagen, reintento de una pieza y barra que nunca baja', 'node', ['scripts/prueba-render-tramos.mjs', String(PUERTO_BASE + 16011)]],
+  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   // Mar claro (13-11): el Mediterráneo salía azul pizarra (R/B 0,62–0,77) y de cerca el agua era un dibujo blando de baldosas
   // (trama 0,23–0,46); medido contra la ortofoto IGN y Sentinel-2 (execution/medir_mar.py). Calibración: el antes falla.

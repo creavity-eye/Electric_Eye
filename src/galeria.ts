@@ -10,7 +10,7 @@
 // Escenarios/<NN Título> dentro de la carpeta de salidas.
 import './galeria.css';
 import {anchoReferencia} from './camara';
-import {reloj, type Trabajo} from './encargos';
+import {detalleTrabajo, reloj, type Trabajo} from './encargos';
 import {idiomaActual} from './i18n';
 import {normalizar, nuevoId, type Proyecto} from './proyecto';
 import {cargarTablaEscenarios, proyectoEnIngles} from './textos-video';
@@ -984,7 +984,7 @@ export const iniciarGaleria = (o: Opciones) => {
     // Todo en el idioma de la interfaz (antes «Renderizando · 328/420 fotogramas», «En cola · puesto 1» con la interfaz
     // en inglés, 10-11).
     const fase = (en() ? FASES_EN : FASES)[t.fase] ?? t.fase;
-    const detalle = t.fase === 'renderizando' ? `${fase} · ${t.hecho}/${t.total} ${T('fotogramas', 'frames')} · ${pct} %`
+    const detalle = t.fase === 'renderizando' ? `${fase} · ${t.hecho}/${t.total} ${T('fotogramas', 'frames')} · ${pct} %${detalleTrabajo(t) ? ` · ${detalleTrabajo(t)}` : ''}`
       : t.fase === 'listo' ? `${fase}${t.mb != null ? ` · ${en() ? String(t.mb) : String(t.mb).replace('.', ',')} MB` : ''}`
         : t.fase === 'error' || t.fase === 'rechazado' ? `${fase}: ${t.error ?? T('sin detalle', 'no details')}`
           : t.fase === 'en cola' && t.posicion ? `${fase} · ${T('puesto', 'position')} ${t.posicion}` : fase;
@@ -992,7 +992,8 @@ export const iniciarGaleria = (o: Opciones) => {
     const tiempo = crear('div', 'ren-tiempo');
     if (t.fase === 'en cola') tiempo.textContent = t.empiezaEn != null ? `${T('empieza en', 'starts in')} ${duracionLarga(t.empiezaEn)}` : T('esperando turno', 'waiting its turn');
     else if (TERMINADAS.has(t.fase)) tiempo.textContent = t.segundos ? `${T('tardó', 'took')} ${reloj(t.segundos)}` : '';
-    else tiempo.textContent = `⏱ ${reloj(t.segundos ?? 0)}${t.restante != null ? ` · ${T('quedan', 'left')} ~${reloj(t.restante)}` : ''}`;
+    else tiempo.textContent = `⏱ ${reloj(t.segundos ?? 0)}${t.restante != null ? ` · ${T('quedan', 'left')} ~${reloj(t.restante)}`
+      : t.fase === 'renderizando' ? ` · ${T('quedan: midiendo', 'left: measuring')}` : ''}`;
     const acciones = crear('div', 'ren-acciones');
     if (!TERMINADAS.has(t.fase)) {
       const b = botonDe(T('Cancelar', 'Cancel'), '', T('Cancelar este vídeo', 'Cancel this video'));

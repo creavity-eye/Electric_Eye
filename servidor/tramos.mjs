@@ -84,7 +84,8 @@ export class ProgresoTramos {
   }
   /** La pieza k lleva `hechos` fotogramas. Devuelve lo que se muestra (monótono). */
   pieza(k, hechos) {
-    if (!this.terminadas.has(k)) this.porPieza.set(k, Math.max(0, hechos));
+    // El máximo del intento en curso: con una pieza duplicada en dos páginas cuenta la que va más adelantada.
+    if (!this.terminadas.has(k)) this.porPieza.set(k, Math.max(this.porPieza.get(k) ?? 0, hechos));
     return this.actualizar();
   }
   terminar(k, fotogramas) {
