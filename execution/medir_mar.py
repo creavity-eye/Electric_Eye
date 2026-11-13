@@ -127,29 +127,47 @@ CRITERIOS = {
 }
 
 
+def _registrar(tref, tr, escalas=np.arange(0.30, 1.001, 0.02), paso=8):
+    """Encaje del fotograma (máscara de tierra tr, 16:9) en el referente cuadrado (máscara tref): fracción del ancho del
+    referente que cubre el fotograma y su centro, por máxima coincidencia de tierra/agua a baja resolución. Hace falta
+    porque el mosaico del referente son 4×4 teselas enteras (el punto no cae en su centro) y la escala del fotograma
+    depende de la densidad de píxeles del render."""
+    L = tref.shape[0]
+    best = None
+    for s in escalas:
+        w = int(L * s); h = int(w * 9 / 16)
+        for cx in range(w // 2, L - w // 2 + 1, paso):
+            for cy in range(h // 2, L - h // 2 + 1, paso):
+                x0, y0 = cx - w // 2, cy - h // 2
+                c = np.asarray(Image.fromarray(tref[y0:y0 + h, x0:x0 + w].astype(np.uint8) * 255).resize(tr.shape[::-1]), np.float32) > 127
+                sc = float((c == tr).mean())
+                if not best or sc > best[0]:
+                    best = (sc, x0, y0, w, h)
+    return best
+
+
 def agua_sobre_tierra(ruta, ref, margen=12):
     """Agua pintada sobre tierra (13-11, «mar cerca», calanques de Marsella: el cabo de Morgiou salía cubierto de agua
-    azul en escalones de la celda de GEBCO). La tierra la dice el referente real del MISMO encuadre (mosaico cenital de
-    4×4 teselas de execution/referentes_mar.py, cuadrado; el fotograma 16:9 cubre su banda central): todo lo que no es
-    agua oscura en la ortofoto, erosionado `margen` px (la orilla no cuenta). Devuelve la fracción de esa tierra que en el
-    fotograma tiene color de agua (azul ≥ rojo, verde ≤ 1,25 × azul) y la tierra medida (fracción del cuadro)."""
+    azul en escalones de la celda de GEBCO). La tierra la dice el referente real del MISMO sitio (mosaico cenital de
+    execution/referentes_mar.py): todo lo que no es agua oscura en la ortofoto, erosionado `margen` px del fotograma (la
+    orilla no cuenta). El fotograma se encaja en el referente (_registrar). Devuelve la fracción de esa tierra que en el
+    fotograma tiene color de agua (azul ≥ rojo, verde ≤ 1,25 × azul), la tierra medida (fracción del cuadro) y el encaje."""
     from scipy import ndimage
     a = np.asarray(Image.open(ruta).convert('RGB'), np.float32) / 255
     H, W = a.shape[:2]
-    rf = Image.open(ref).convert('RGB')
-    lado = rf.size[0]
-    alto = lado * H / W
-    y0 = (rf.size[1] - alto) / 2
-    b = np.asarray(rf.crop((0, round(y0), lado, round(y0 + alto))).resize((W, H), Image.BILINEAR), np.float32) / 255
-    lb = gris(b)
-    agua_ref = (b[..., 2] >= b[..., 0] * 1.02) & (b[..., 1] <= b[..., 2] * 1.25) & (lb < 0.30)
-    agua_ref = ndimage.binary_closing(ndimage.binary_opening(agua_ref, np.ones((5, 5), bool)), np.ones((9, 9), bool))
-    tierra = ndimage.binary_erosion(~agua_ref, np.ones((2 * margen + 1, 2 * margen + 1), bool))
     la = gris(a)
     parece_agua = (a[..., 2] >= a[..., 0] * 1.02) & (a[..., 1] <= a[..., 2] * 1.25) & (la > 0.03) & (la < 0.55)
-    parece_agua = ndimage.binary_opening(parece_agua, np.ones((5, 5), bool))
-    return {'agua_en_tierra': round(float(parece_agua[tierra].mean()) if tierra.any() else 0.0, 3),
-            'tierra': round(float(tierra.mean()), 3)}
+    b = np.asarray(Image.open(ref).convert('RGB'), np.float32) / 255
+    lb = gris(b)
+    agua_ref = (b[..., 2] >= b[..., 0] * 1.02) & (b[..., 1] <= b[..., 2] * 1.25) & (lb < 0.30)
+    agua_ref = ndimage.binary_closing(ndimage.binary_opening(agua_ref, np.ones((3, 3), bool)), np.ones((5, 5), bool))
+    peq = np.asarray(Image.fromarray(parece_agua.astype(np.uint8) * 255).resize((240, 135)), np.float32) <= 127
+    sc, x0, y0, w, h = _registrar(~agua_ref, peq)
+    t = np.asarray(Image.fromarray((~agua_ref[y0:y0 + h, x0:x0 + w]).astype(np.uint8) * 255).resize((W, H), Image.NEAREST)) > 127
+    tierra = ndimage.binary_erosion(t, np.ones((2 * margen + 1, 2 * margen + 1), bool))
+    pa = ndimage.binary_opening(parece_agua, np.ones((5, 5), bool))
+    return {'agua_en_tierra': round(float(pa[tierra].mean()) if tierra.any() else 0.0, 3),
+            'tierra': round(float(tierra.mean()), 3), 'encaje': round(sc, 3), 'escala': round(w / b.shape[1], 2)}
 
 
 def juzgar(m, tipos):

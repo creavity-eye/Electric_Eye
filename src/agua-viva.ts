@@ -93,7 +93,7 @@ uniform sampler2D u_image;
 // src/agua-viva.ts → espectroOlas), cada una con su dirección, pendiente y velocidad de fase. Sin periodo visible.
 #define NOLAS ${NOLAS}
 uniform vec4 u_ola[NOLAS];   // dirección (x este, y sur), amplitud de la pendiente, longitud de onda (m)
-uniform vec2 u_off[NOLAS];   // centro de la cámara en celdas de cada octava (módulo 256, en doble en la CPU) + avance
+uniform vec2 u_off[NOLAS * 3]; // centro de la cámara en celdas de cada tren (3 por octava, módulo 256) + avance
 uniform vec2 u_tc;           // centro de la cámara en coordenadas de la tesela (0..1 la tesela)
 uniform float u_tmo;         // metros de la tesela (todas con el coseno de la latitud del centro: sin costuras)
 uniform float u_mss;         // pendiente cuadrática media total de Cox–Munk (0,003 + 0,00512·U)
@@ -160,6 +160,8 @@ vec3 ruidoD(vec2 p) {
 // Pendiente del oleaje resuelto en este píxel (d: metros desde el centro de la cámara; fp: metros por píxel). Cada octava
 // entra con su tamaño real solo si mide ≥ ~3 px (fundido 2–4,5 px: sin aliasing ni centelleo); las más finas no se
 // dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Octavas de larga a corta.
+const float GIROS_OLA[3] = float[3](-0.6, 0.0, 0.6);
+const float ESC_OLA[3] = float[3](1.12, 1.0, 0.89);
 vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
   vec2 s = vec2(0.0);
   varRes = 0.0;
@@ -167,11 +169,17 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
     vec4 o = u_ola[i];
     float w = smoothstep(2.0, 4.5, o.w / fp);
     if (w <= 0.0) break;
-    vec2 dir = o.xy, perp = vec2(-o.y, o.x);
-    // Celdas de λ/2 a lo largo de la propagación y de λ a lo largo de la cresta (crestas cortas, ~2 λ).
-    vec2 p = vec2(dot(d, dir) / (o.w * 0.5), dot(d, perp) / o.w) + u_off[i];
-    vec2 g = ruidoD(p).yz;
-    s += (w * o.z / 0.625) * (g.x * dir + 0.5 * g.y * perp);
+    // Tres trenes por octava (13-11, «mar cerca»): direcciones a −34°, 0° y +34° y longitudes ×1,12, ×1, ×0,89, cada uno en su
+    // rejilla. Un solo tren por octava (celdas de λ/2 × λ) era casi de banda estrecha y dibujaba crestas casi paralelas a
+    // distancia fija (Marsella z15: trama 0,27, periodo ~25 m; fotos IGN ≤ 0,18): el oleaje real tiene un espectro
+    // continuo en número de onda y repartido en dirección (crestas cortas). Celdas de 0,8 λ a lo largo de la propagación.
+    for (int k = 0; k < 3; k++) {
+      float ang = GIROS_OLA[k], fs = ESC_OLA[k];
+      vec2 dir = vec2(cos(ang) * o.x - sin(ang) * o.y, sin(ang) * o.x + cos(ang) * o.y), perp = vec2(-dir.y, dir.x);
+      vec2 p = vec2(dot(d, dir) / (o.w * fs * 0.8), dot(d, perp) / (o.w * fs)) + u_off[i * 3 + k];
+      vec2 g = ruidoD(p).yz;
+      s += (w * o.z / 0.625 * 0.57735) * (g.x * dir + 0.5 * g.y * perp);
+    }
     varRes += w * o.z * o.z * 1.25;
   }
   return s;
@@ -601,14 +609,19 @@ export class CapaAgua implements CustomLayerInterface {
     const cen = map.getCenter();
     const cx = (cen.lng + 180) / 360 - Math.floor((cen.lng + 180) / 360);
     const cy = (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2;
-    const ola = new Float32Array(NOLAS * 4), off = new Float32Array(NOLAS * 2);
+    const ola = new Float32Array(NOLAS * 4), off = new Float32Array(NOLAS * 3 * 2);
     const m256 = (v: number) => v - 256 * Math.floor(v / 256);
     for (const [i, o] of ESPECTRO.ondas.entries()) {
       ola.set([o.dx, o.dy, o.a, o.lambda], i * 4);
       // Centro de la cámara en celdas de la octava (doble precisión) y avance de la octava a su velocidad de fase.
       const X = cx * ecuador, Y = cy * ecuador;
-      off[i * 2] = m256(o.u0 + (X * o.dx + Y * o.dy - o.c * this.t) / (o.lambda * 0.5));
-      off[i * 2 + 1] = m256(o.v0 + (-X * o.dy + Y * o.dx) / o.lambda);
+      // Tres trenes por octava (mismos giros y escalas que GIROS_OLA / ESC_OLA del sombreador).
+      for (const [k, [ang, fs]] of ([[-0.6, 1.12], [0, 1], [0.6, 0.89]] as const).entries()) {
+        const dx = Math.cos(ang) * o.dx - Math.sin(ang) * o.dy, dy = Math.sin(ang) * o.dx + Math.cos(ang) * o.dy;
+        const c = Math.sqrt((9.81 * o.lambda * fs) / (2 * Math.PI));
+        off[(i * 3 + k) * 2] = m256(o.u0 + 37.1 * k + (X * dx + Y * dy - c * this.t) / (o.lambda * fs * 0.8));
+        off[(i * 3 + k) * 2 + 1] = m256(o.v0 + 53.7 * k + (-X * dy + Y * dx) / (o.lambda * fs));
+      }
     }
     gl.uniform4fv(u.u_ola, ola);
     gl.uniform2fv(u.u_off, off);
