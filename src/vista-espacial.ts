@@ -714,7 +714,7 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Con pasos propios del proyecto («PASO 5 · Aproximación», lectura 'paso') el HUD no numera sus fases (decía «3/6» a la
   // vez que el título «PASO 5»: dos cuentas distintas en el mismo cuadro, 12-11).
   const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
-  if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, conPasos, obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
+  if (pre >= 1) pintarHud(ctx, w, h, {en, fase, k, indice, d, alt, conPasos, envoltura: envolturaHud(ctx, w, h, p, e), obj: en ? obj.nombre_en : obj.nombre, trasvase: en ? obj.trasvase.en : obj.trasvase.es,
     carga: e.orbita.carga ? textoOrbitaEnIdioma(e.orbita.carga, en) : undefined, concepto: obj.concepto, puerto: obj.puerto ? (en ? obj.puerto.en : obj.puerto.es) : undefined,
     eje: obj.aproximacion ? (en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es) : undefined, cierre: obj.aproximacion?.cierre,
     objetivoPantalla: fase !== 'insercion' && d > 260 ? proyectar(new THREE.Vector3(-obj.largo / 3, 0, 0), w, h) : null});
@@ -772,7 +772,59 @@ type DatosHud = {en: boolean; fase: (typeof FASES_ACOPLE)[number]; k: number; in
   conPasos?: boolean;
   trasvase: string; carga?: string; concepto: boolean; objetivoPantalla: [number, number] | null;
   /** Estaciones reales: puerto y corredor de llegada (src/acople-iss.ts). */
-  puerto?: string; eje?: string; cierre?: number};
+  puerto?: string; eje?: string; cierre?: number;
+  /** Caja que el panel reserva en todo el tramo (envolturaHud). */
+  envoltura?: Caja};
+
+/**
+ * Envoltura del panel de datos de la vista espacial: la caja que ocupa en su fase más ancha y más alta (todas las líneas
+ * posibles de las seis fases, con la cifra más larga). Es la que se reserva en todo el tramo, y la que los títulos y las
+ * cifras que viven durante el tramo esquivan desde que entran (hudEnVida): así ningún texto salta cuando el panel cambia
+ * de fase o aparece con el título ya en pantalla (9:16 «PASO 4» de y 290 a 537 en t 38→39). Misma geometría que pintarHud.
+ */
+export const envolturaHud = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, e: ElemOrbital): Caja => {
+  const vertical = h > w;
+  const s = Math.min(w, h) / 1080;
+  const mx = (vertical ? 56 : 72) * s;
+  const top = vertical ? h * (330 / 1920) : 64 * s;
+  const en = p.opciones?.idioma === 'en';
+  const L = en ? 'en' : 'es';
+  const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
+  const compacto = vertical && conPasos;
+  const obj = objetivoAcople(e.orbita.objetivo);
+  const alt = e.orbita.altitudKm ?? 400;
+  const titulos = FASES_ACOPLE.map((f) => `${conPasos ? '' : '6/6 · '}${(en ? TEXTOS_FASE[f].en : TEXTOS_FASE[f].es).toUpperCase()}`);
+  const notas = FASES_ACOPLE.map((f) => (en ? TEXTOS_FASE[f].notaEn : TEXTOS_FASE[f].notaEs));
+  const lineas = [`${ROTULOS.altitud[L]} ${cifra(alt, en)} km · ${cifra(velocidadOrbital(alt), en, 2)} km/s`,
+    `${ROTULOS.vuelta[L]}: ${cifra(periodoOrbital(alt), en)} min`, en ? obj.trasvase.en : obj.trasvase.es,
+    ...(e.orbita.carga ? [textoOrbitaEnIdioma(e.orbita.carga, en)] : []),
+    `${ROTULOS.distancia[L]}: ${distanciaTexto(48800, en)}`, `${ROTULOS.cierre[L]}: ≈ ${cifra(obj.aproximacion?.cierre ?? 0.1, en, 1)} m/s`,
+    ROTULOS.esfera[L], ...(obj.aproximacion ? [en ? obj.aproximacion.eje.en : obj.aproximacion.eje.es] : []),
+    ...(obj.puerto ? [`${ROTULOS.puerto[L]}: ${en ? obj.puerto.en : obj.puerto.es}`] : [])];
+  const marca = obj.concepto ? (en ? MARCA_CONCEPTO.en : MARCA_CONCEPTO.es) : '';
+  ctx.save();
+  const ancho = (f: string, xs: string[]) => { ctx.font = f; return Math.max(0, ...xs.map((x) => ctx.measureText(x).width)); };
+  const a = Math.max(ancho(`700 ${34 * s}px ${FUENTE_LETRA}`, titulos), ancho(`500 ${24 * s}px ${FUENTE_LETRA}`, notas),
+    ancho(`600 ${28 * s}px ${FUENTE_LETRA}`, lineas), compacto && marca ? ancho(`700 ${22 * s}px ${FUENTE_LETRA}`, [marca]) : 0,
+    Math.min(w - 2 * mx, 420 * s));
+  ctx.restore();
+  // Filas de datos: como mucho 3 (aproximación cerca y atraque) y la marca de concepto en compacto.
+  const filas = 3 + (compacto && marca ? 1 : 0);
+  return [mx, top, mx + a, top + (138 + (filas - 1) * 38 + 10) * s];
+};
+
+/**
+ * Envoltura del panel si el tramo con panel (desde el SECO, pre ≥ 1) toca el intervalo de vídeo [t0, t1]; si no, null.
+ * src/overlay.ts la reserva para los títulos y cifras que viven a la vez que el panel.
+ */
+export const hudEnVida = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t0: number, t1: number): Caja | null => {
+  for (const e of orbitales(p)) {
+    const s0 = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita);
+    const D = e.orbita.duracion || DURACION_ESPACIO;
+    if (t1 >= s0 && t0 <= s0 + D + 0.5) return envolturaHud(ctx, w, h, p, e);
+  }
+  return null;
+};
 
 /** Etiqueta del marcador del objetivo, pendiente de pintar después de los títulos (overlay.ts, pintarOverlay). */
 let etiquetaPendiente: ((ctx: CanvasRenderingContext2D) => void) | null = null;
@@ -800,9 +852,11 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
   // 9:16 compacto (12-11, t ≈ 55 s: el título «PASO 7 · ACOPLAMIENTO» quedaba tan bajo que la ISS lo cruzaba): con pasos
   // del proyecto el título de fase no se repite (ya lo dice «PASO n») y la marca de concepto va como una línea más del
   // panel, no como recuadro debajo. El bloque se acorta ~120 px y el título de paso sube con él (zonas seguras).
+  // 13-11 (auditoría, 9:16 t 39–65): sin el encabezado el panel empezaba en la nota («Motores apagados…») y no decía en qué
+  // fase estaba; el encabezado de la fase va siempre (sin «n/6» si el proyecto numera sus pasos).
   const compacto = vertical && q.conPasos;
-  const dy = compacto ? -40 : 0;
-  if (!compacto) ctx.fillText(titulo, mx, top + 34 * s);
+  const dy = 0;
+  ctx.fillText(titulo, mx, top + 34 * s);
   ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
   ctx.fillStyle = '#D6E2F0';
   ctx.fillText(q.en ? tf.notaEn : tf.notaEs, mx, top + (70 + dy) * s);
@@ -848,14 +902,17 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     ctx.font = `700 ${22 * s}px ${FUENTE_LETRA}`;
     const anchoM = compacto && marca ? ctx.measureText(marca).width : 0;
     ctx.font = `700 ${34 * s}px ${FUENTE_LETRA}`;
-    const anchoT = compacto ? 0 : ctx.measureText(titulo).width;
+    const anchoT = ctx.measureText(titulo).width;
     ctx.font = `500 ${24 * s}px ${FUENTE_LETRA}`;
     const anchoN = ctx.measureText(q.en ? tf.notaEn : tf.notaEs).width;
     ctx.font = `600 ${28 * s}px ${FUENTE_LETRA}`;
-    const caja: Caja = [mx, top + (compacto ? 8 : 0) * s, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL, anchoM),
+    const caja: Caja = [mx, top, mx + Math.max(anchoT, anchoN, anchoBarra, anchoL, anchoM),
       top + (138 + dy + Math.max(0, filas - 1) * 38 + 10) * s];
-    reservarZona('hud-espacio', caja, 2);
-    anotarTexto({tipo: 'cartela', texto: [...(compacto ? [] : [titulo]), ...lineas, ...(compacto && marca ? [marca] : [])].join(' · '), caja, px: 28}, w);
+    // Se reserva la ENVOLTURA del panel en todo el tramo (la caja de su fase más ancha y más alta), no la de esta fase: al
+    // cambiar de fase el panel crecía y empujaba el título de paso que ya estaba en pantalla («PASO 5» de y 46 a 154 en
+    // 16:9 t 43→44, «Carga entregada» t 64→65; auditoría del 13-11). Los títulos se colocan una vez y no saltan.
+    reservarZona('hud-espacio', q.envoltura ?? caja, 2);
+    anotarTexto({tipo: 'cartela', texto: [titulo, ...lineas, ...(compacto && marca ? [marca] : [])].join(' · '), caja, px: 28}, w);
   }
   ctx.shadowBlur = 0;
   // Marca de concepto (siempre): recuadro bajo el panel (9:16 sin pasos) o arriba a la derecha (16:9).
