@@ -34,7 +34,7 @@ import medir_llama as M
 fs = sorted(glob.glob(os.path.join(sys.argv[1], '*.png')) + glob.glob(os.path.join(sys.argv[1], '*.jpg')))
 m = M.limpio(M.medir(M.cargar(fs[0])))
 s = M.medir_serie(fs, None, 30) if len(fs) > 2 else None
-print(json.dumps({'m': m, 's': s, 'fallos': M.juzgar(m, s)}))
+print(json.dumps({'m': m, 's': s, 'fallos': M.juzgar(m, s, fase=os.path.basename(sys.argv[1].rstrip('/')))}))
 `;
 
 // ── 1. Referentes reales: todos pasan ───────────────────────────────────────────────────────────────────────────

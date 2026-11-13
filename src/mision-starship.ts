@@ -751,7 +751,9 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
   // toberas (IFT-3 desde Isla Blanca e IFT-5, referencias/llamas/: emisión medida ≈ (150, 90, 80) sobre el cielo).
   const rosa = [lin('#FFF1EC'), lin('#F6A893'), lin('#C9707F')];
   /** r: radio en la boca; largo; ancho: apertura con la altura; op: intensidad. */
-  const fijar = (t: number, r: number, largo: number, ancho: number, op: number, altura = 0) => {
+  /** tenue: transparencia del cuerpo y del halo con la altura (aire enrarecido); el núcleo en la tobera sigue saturado
+   *  (IFT-3 e IFT-5 a gran altura: punto blanco con estrella en las toberas aunque el penacho sea translúcido). */
+  const fijar = (t: number, r: number, largo: number, ancho: number, op: number, altura = 0, tenue = 1) => {
     g.visible = op > 0.01;
     if (!g.visible) return;
     for (const [i, c] of capas.entries()) {
@@ -763,7 +765,7 @@ const columna = (colores = {nucleo: '#F4F8FF', llama: '#FFE8B0', tibio: '#FF9A3C
       const k = 1 + (ancho - 1) * c.abre;
       c.m.scale.set(r * k, r * k, largo * c.largo);
       c.mat.uniforms.uT.value = t;
-      c.mat.uniforms.uOp.value = c.op * Math.pow(op, c.exp);
+      c.mat.uniforms.uOp.value = c.op * Math.pow(op, c.exp) * (i === capas.length - 1 ? 1 : tenue);
       ojoLocal(c.m, c.mat.uniforms.uOjo);
     }
   };
@@ -1687,7 +1689,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     // Penacho en altura: se abre y se vuelve translúcido (aire enrarecido; retransmisiones de los IFT, T+1:30–2:40). Con la
     // opacidad de la plataforma era una cuña naranja maciza de decenas de km sobre el golfo (QA 12-11, t=13–20 s).
     const tenue = separado ? 1 : 1 - 0.4 * suave(12000, 45000, altB);
-    pBooster.fijar(t, rB, largoB, anchoB, opB * tenue * (booster.visible ? 1 : 0), separado ? 0 : suave(2500, 20000, altB));
+    pBooster.fijar(t, rB, largoB, anchoB, opB * (booster.visible ? 1 : 0), separado ? 0 : suave(2500, 20000, altB), tenue);
     {
       const sobre = booster.position.z - mesa;
       const opD = separado ? 0 : opB * (1 - suave(20 * kfp, 140 * kfp, sobre));

@@ -309,23 +309,27 @@ def medir_serie(rutas, roi=None, fps=None):
 #   mar SÍ tiene bordes rectos (despegue IFT-5: rectos 0,64–0,97); se informan, no se juzgan.
 UMBRALES = {
     'temblor_min': 0.025,     # borde con temblor (referentes ≥ 0,032)
-    'nucleo_blanco_min': 0.08,  # núcleo casi blanco junto a la tobera (referentes ≥ 0,09)
+    'nucleo_blanco_min': 0.08,  # núcleo casi blanco junto a la tobera (referentes ≥ 0,09; la captura, tapada por la nube)
+    'nucleo_blanco_fase_min': 0.3,  # con la fase conocida y la tobera a la vista (referentes 0,61–0,99)
     'caida_cct_max': 0.1,     # se enfría (o no se calienta) hacia la cola (referentes ≤ 0,07)
     'cv_flujo_min': 0.015,    # parpadeo de la luz (referentes ≥ 0,023)
     'cambio_forma_min': 0.05,  # la forma cambia entre fotogramas a 24–30 fps (referentes ≥ 0,096)
 }
 
 
-def juzgar(m, serie=None, u=UMBRALES):
-    """Lista de defectos de una medida (vacía = pasa)."""
+def juzgar(m, serie=None, u=UMBRALES, fase=None):
+    """Lista de defectos de una medida (vacía = pasa). Con la fase (despegue, ascenso, separacion, vuelta, aterrizaje) el
+    núcleo blanco se exige como en los referentes con la tobera a la vista; «captura» (llama entre la nube) o sin fase,
+    el mínimo general."""
     fallos = []
     if not m.get('llama'):
         return ['sin llama visible']
     b = m.get('borde') or {}
     if b.get('temblor', 0) < u['temblor_min']:
         fallos.append(f"borde liso (temblor {b.get('temblor', 0):.3f} < {u['temblor_min']})")
-    if m['nucleo_blanco'] < u['nucleo_blanco_min']:
-        fallos.append(f"sin núcleo incandescente casi blanco ({m['nucleo_blanco']:.2f} < {u['nucleo_blanco_min']})")
+    nmin = u['nucleo_blanco_fase_min'] if fase and fase != 'captura' else u['nucleo_blanco_min']
+    if m['nucleo_blanco'] < nmin:
+        fallos.append(f"sin núcleo incandescente casi blanco ({m['nucleo_blanco']:.2f} < {nmin})")
     if m['caida_cct'] > u['caida_cct_max']:
         fallos.append(f"no se enfría hacia la cola (Spearman CCT {m['caida_cct']:.2f} > {u['caida_cct_max']})")
     if serie and serie.get('cv_flujo') is not None:
@@ -365,7 +369,7 @@ def main(argv):
             rutas = [os.path.join(base, x) for x in (r['serie'] if 'serie' in r else [r['archivo']])]
             m = limpio(medir(cargar(rutas[0], r.get('roi'))))
             s = medir_serie(rutas, r.get('roi'), r.get('fps')) if len(rutas) > 2 else None
-            res[r['id']] = {'medida': m, 'serie': s, 'fallos': juzgar(m, s)}
+            res[r['id']] = {'medida': m, 'serie': s, 'fallos': juzgar(m, s, fase=r.get('fase'))}
             print(r['id'], 'OK' if not res[r['id']]['fallos'] else 'FALLA: ' + '; '.join(res[r['id']]['fallos']))
     elif argv and argv[0] == '--serie':
         s = medir_serie(argv[1:], roi, fps)
