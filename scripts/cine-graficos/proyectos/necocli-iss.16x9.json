@@ -6,7 +6,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 66,
+ "duracion": 68,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 65.5,
+   "duracion": 68,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -598,8 +598,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 61.5,
-   "hasta": 65.8,
+   "desde": 64.6,
+   "hasta": 67.9,
    "fundido": 0.4,
    "oculto": false
   }

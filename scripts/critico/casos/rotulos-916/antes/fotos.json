@@ -1,0 +1,154 @@
+{
+ "proyecto": "scripts/cine-graficos/proyectos/necocli-iss.9x16.json",
+ "ancho": 378,
+ "alto": 672,
+ "anchoCajas": 1080,
+ "fps": 1,
+ "cortesProyecto": [],
+ "fotos": [
+  {
+   "t": 14.0,
+   "archivo": "t014.00.jpg",
+   "cajas": [
+    {
+     "caja": [
+      247.3,
+      290,
+      832.7,
+      455.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    },
+    {
+     "caja": [
+      331,
+      337,
+      1006,
+      469
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:… km/h · km",
+     "tipo": "placa"
+    }
+   ]
+  },
+  {
+   "t": 15.0,
+   "archivo": "t015.00.jpg",
+   "cajas": [
+    {
+     "caja": [
+      247.3,
+      290,
+      832.7,
+      455.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    },
+    {
+     "caja": [
+      331,
+      337,
+      1006,
+      469
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:… km/h · km",
+     "tipo": "placa"
+    }
+   ]
+  },
+  {
+   "t": 16.0,
+   "archivo": "t016.00.jpg",
+   "cajas": [
+    {
+     "caja": [
+      247.3,
+      290,
+      832.7,
+      455.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    },
+    {
+     "caja": [
+      331,
+      337,
+      1006,
+      469
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:… km/h · km",
+     "tipo": "placa"
+    }
+   ]
+  },
+  {
+   "t": 17.0,
+   "archivo": "t017.00.jpg",
+   "cajas": [
+    {
+     "caja": [
+      247.3,
+      290,
+      832.7,
+      455.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    },
+    {
+     "caja": [
+      331,
+      337,
+      1006,
+      469
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:… km/h · km",
+     "tipo": "placa"
+    }
+   ]
+  }
+ ]
+}
