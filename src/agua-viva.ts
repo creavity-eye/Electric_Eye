@@ -363,11 +363,16 @@ void main() {
     float clara = smoothstep(0.92, 0.62, reg.g / max(reg.b, 1e-3)) * smoothstep(0.75, 0.45, reg.r / max(reg.b, 1e-3));
     // La foto de satélite es luz de mediodía al nadir y apagada por la atmósfera: el agua vista en oblicuo con cielo de
     // tarde no baja tanto en el mar hondo (AI Telly, mar abierto: lum 0,20). Luz 0,15 + 0,5·L (Urabá 0,24 → 0,27;
-    // Mediterráneo 0,08 → 0,19; Pacífico 0,10 → 0,20), mismo tono. Saturación ×1,35 en el agua turbia (calibrado en
+    // Mediterráneo 0,08 → 0,19; Pacífico 0,10 → 0,20) en oblicuo, mismo tono. Saturación ×1,35 en el agua turbia (calibrado en
     // Urabá) y ×1,0 en la clara: el Mediterráneo del Sentinel-2 ya es azul intenso (sat. 0,83; ortofoto IGN 0,69).
     float lr = dot(reg, vec3(0.2126, 0.7152, 0.0722));
     reg = max(vec3(lr) + (reg - lr) * mix(1.35, 1.0, clara), 0.0);
-    reg *= (0.15 + 0.5 * lr) / max(lr, 1e-3);
+    // Solo en oblicuo (13-11, «mar caribe»): en planta la foto ES la referencia (misma geometría que el Sentinel-2 y que
+    // las ortofotos), y la subida entera sacaba el Caribe hondo a z7 claro y azul (Lab 20/5/−25 frente a EOX 12/3/−18,
+    // ΔE 11; el agua sola: (26, 49, 88) = (17, 32, 57) × 1,75 × 0,88). En planta queda el 35 % de la subida: Caribe
+    // ΔE ~3, Marsella luz ~0,12 como la ortofoto IGN (0,11–0,12); con la cámara a 40–60° (V.z ≤ 0,7), la subida entera.
+    float subida = mix(0.35, 1.0, smoothstep(0.96, 0.70, V.z));
+    reg *= (lr + subida * (0.15 - 0.5 * lr)) / max(lr, 1e-3);
     cuerpo = reg * (1.0 + 0.30 * gran + 0.15 * med + 0.10 * meso);
     cuerpo = mix(cuerpo, cuerpo * vec3(1.05, 1.02, 0.95), 0.2 * pluma);
     // El océano hondo, algo más oscuro que la plataforma (contraste del plano regional: prueba-perfil-luz ≥ 0,40).
@@ -430,6 +435,7 @@ void main() {
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
   if (u_diag.z > 0.5) fragColor = vec4(vec3(a * mar * abierto), 1.0);                        // diagnóstico: cobertura
   if (u_diag.z > 1.5) fragColor = vec4(suma / max(a, 1e-3), 1.0);                             // diagnóstico: color
+  if (u_diag.z > 2.5) fragColor = vec4(0.0);                                                   // diagnóstico: sin agua (solo la foto)
 }`;
 
 /** Malla de tesela 0..8192 de 32×32 celdas (se curva bien en el globo). */
