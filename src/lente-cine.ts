@@ -115,10 +115,16 @@ float filmica(float x) {
   if (y > 0.7) y = 0.7 + 0.25 * (1.0 - exp(-(y - 0.7) / 0.25));
   return y;
 }
+float hombroE(float x) { float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
 float exceso(vec2 uv) { vec3 c = texture2D(tDiffuse, uv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return clamp((l - 0.78) / 0.17, 0.0, 1.0); }
 void main() {
   vec3 c = texture2D(tDiffuse, vUv).rgb;
   vec3 y = vec3(filmica(min(1.3, c.r * uGR)), filmica(c.g), filmica(c.b * uGB));
+  // Blancos fílmicos (emisionFilmica de src/lente-mapa.ts): aquí la escena ya viene del tone mapping ACES (OutputPass), que
+  // solo lleva cerca del blanco lo que está muy por encima del blanco difuso (sol, llamas, destellos especulares): esas
+  // luces no pasan por el techo 0,875 de la curva, sino por el hombro de la emisión, que llega a 1,0.
+  float wE = smoothstep(0.93, 0.99, dot(c, vec3(0.2126, 0.7152, 0.0722)));
+  if (wE > 0.0) y = mix(y, vec3(hombroE(c.r * 2.2), hombroE(c.g * 2.2), hombroE(c.b * 2.2)), wE);
   float L = dot(y, vec3(0.2126, 0.7152, 0.0722));
   if (L > 200.0 / 255.0) y = mix(y, vec3(L), min(0.5, (L * 255.0 - 200.0) / 110.0));
   if (uHalation > 0.0) {

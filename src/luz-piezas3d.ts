@@ -7,20 +7,25 @@
 //     enfría a la vez (relleno azulado): `luzPiezas()`.
 //  2. Cada capa 3D marca sus píxeles en el ALFA del lienzo del mapa (254 en vez de 255) con un segundo pase solo de alfa
 //     (`marcarPiezas3d`), y la película usa ese alfa como máscara: en la pieza, curva fílmica neutra sin viraje.
+//  3. Emisión (13-11, «blancos fílmicos»): las fuentes que EMITEN luz (núcleo de las llamas, src/llama-incandescente.ts)
+//     marcan su alfa con ALFA_EMISION en el mismo pase; la película del mapa les da un hombro que llega a 1,0
+//     (emisionFilmica en src/lente-mapa.ts) mientras la tierra, el agua y el cielo siguen con el techo calibrado (0,875).
 import * as THREE from 'three';
 import {type SolMapa, solMapa} from './sol-mapa';
 import type {OpcionesEstilo} from './proyecto';
 
 type OpcionesSol = Pick<OpcionesEstilo, 'ciudadHora' | 'ciudadHoraDorada' | 'solLat' | 'solFecha'>;
 /** Estado del sol de las piezas (lo fija src/capas.ts con las opciones del proyecto antes de pintar el fotograma). */
-const estado: {calidez: number; marcar: boolean; opciones: OpcionesSol | null; foto: boolean} = {calidez: 0, marcar: false, opciones: null, foto: false};
+const estado: {calidez: number; marcar: boolean; opciones: OpcionesSol | null; foto: boolean; emision: boolean} =
+  {calidez: 0, marcar: false, opciones: null, foto: false, emision: false};
 /**
  * `opciones` (hora, fecha) y `foto` (estilo de foto de satélite): con ellos las piezas toman el sol REAL del lugar
  * (solEnLugar), el mismo que sombrea el relieve de la foto; sin ellos, el sol fijo de las fichas (src/estelas.ts).
  */
-export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean, opciones: OpcionesSol | null = null, foto = false) => {
+export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean, opciones: OpcionesSol | null = null, foto = false, emision = false) => {
   estado.calidez = sol ? sol.calidez : 0;
   estado.marcar = marcar;
+  estado.emision = emision;
   estado.opciones = opciones;
   estado.foto = foto;
 };
@@ -36,6 +41,31 @@ export const solEnLugar = (lat: number): SolMapa | null => (estado.foto && estad
 export const ALFA_MARCA = 254 / 255;
 /** Alfa de los calcos y delantales recortados (grava, hollín): también fuera del viraje, pero distinguibles en las pruebas. */
 export const ALFA_CALCO = 253 / 255;
+/**
+ * Alfa de lo que EMITE luz (núcleo de una llama): la película del mapa lo lleva hasta el blanco con un hombro fílmico que
+ * llega a 1,0 (src/lente-mapa.ts, emisionFilmica). Lo escribe el pase de marca con el propio sombreador del material
+ * (define EMISION_MARCA, mezcla MIN en el alfa: solapar llamas no lo baja más). Peso en la película: (252,5 − A) / 2.
+ */
+export const ALFA_EMISION = 250 / 255;
+export {pesoEmision} from './lente-mapa';
+const emisoras = new WeakMap<THREE.ShaderMaterial, THREE.ShaderMaterial>();
+/** Material de marca de emisión de un sombreador que la admite (su fragmento trae `#ifdef EMISION_MARCA`), o null. */
+const marcaEmision = (x: THREE.Material) => {
+  const s = x as THREE.ShaderMaterial;
+  if (!s.isShaderMaterial || !s.fragmentShader?.includes('EMISION_MARCA')) return null;
+  // Partículas y estelas: solo las de luz propia (fuego, explosión) emiten; el humo tapa con su propio material.
+  if (s.uniforms?.uLuzPropia && !(s.uniforms.uLuzPropia.value > 0.5)) return null;
+  let m = emisoras.get(s);
+  if (!m) {
+    m = new THREE.ShaderMaterial({vertexShader: s.vertexShader, fragmentShader: s.fragmentShader, uniforms: s.uniforms,
+      defines: {...s.defines, EMISION_MARCA: ''}, transparent: true, depthWrite: false, depthTest: s.depthTest, side: s.side,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor,
+      blendEquationAlpha: THREE.MinEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor});
+    emisoras.set(s, m);
+  }
+  m.uniforms = s.uniforms; // los mismos uniformes (tiempo, opacidad) que el pase de color
+  return m;
+};
 
 /** k de hora dorada (0 a 16° de elevación o más, 1 a 10°): el mismo umbral que la película (calidez 0,8 → 1). */
 export const kDorada = (calidez: number) => Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
@@ -72,7 +102,7 @@ const marcaRecortada = (x: THREE.Material) => {
  * pase). Llamar justo después de renderer.render y antes de resetState. Sin hora dorada no hace nada (coste cero).
  */
 export const marcarPiezas3d = (renderer: THREE.WebGLRenderer, escena: THREE.Scene, camara: THREE.Camera) => {
-  if (!estado.marcar) return;
+  if (!estado.marcar && !estado.emision) return;
   const gl = renderer.getContext();
   const cb = renderer.state.buffers.color as unknown as {setMask: (m: boolean) => void};
   const orig = cb.setMask;
@@ -96,8 +126,12 @@ export const marcarPiezas3d = (renderer: THREE.WebGLRenderer, escena: THREE.Scen
     // Suelo pintado como la foto (claro desbrozado de la plataforma, src/plataforma-terreno.ts): sin marca, la película
     // lo trata como al suelo de satélite que lo rodea (si no, el claro salía frío junto a la selva dorada).
     const suelo = o.userData.suelo === true;
-    const marca = !malla || suelo ? null : !x.transparent ? matMarca : marcaRecortada(x);
-    if (marca) { cambios.push([o as THREE.Mesh, m]); (o as THREE.Mesh).material = marca; } else if (!x.transparent) ocultos.push(o);
+    // Emisión (núcleo de llama): su marca va siempre que haya película; las piezas, solo con hora dorada (estado.marcar).
+    const emite = estado.emision && propio ? marcaEmision(x) : null;
+    const marca = emite ?? (!estado.marcar || !malla || suelo ? null : !x.transparent ? matMarca : marcaRecortada(x));
+    // Lo aditivo (halos, destellos) no tapa nada: fuera del pase, o borraría la marca del núcleo que tiene debajo.
+    if (marca) { cambios.push([o as THREE.Mesh, m]); (o as THREE.Mesh).material = marca; }
+    else if (!x.transparent || x.blending === THREE.AdditiveBlending) ocultos.push(o);
   });
   for (const o of ocultos) o.visible = false;
   const sombras = renderer.shadowMap.autoUpdate;

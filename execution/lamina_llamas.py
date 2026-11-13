@@ -6,6 +6,7 @@ alrededor del vehículo, y el referente real de ese momento (referencias/llamas/
 telemetría de execution/medir_llama.py del recorte (núcleo, temblor, Spearman CCT) para leer la lámina con cifras.
 Uso:
   python3 execution/lamina_llamas.py <antes_dir> <despues_dir> <formato 16x9|9x16> <salida.jpg> <filas.json>
+[título]: título de la hoja (opcional; p. ej. «Blancos fílmicos · reel Necoclí → ISS (16:9)»).
 filas.json: [{"t": 2.9, "titulo": "T+0 · encendido", "recorte": [x0, y0, x1, y1] (fracciones), "ref": "encendido-ift5.jpg"}, …]
   (con "archivo": "aterrizaje/f01.png" se toma ese archivo de cada carpeta: láminas del banco de llamas, scripts/llamas-banco).
 """
@@ -50,7 +51,7 @@ def panel(im, rotulo):
     return lienzo
 
 
-def main(antes, despues, formato, salida, filas_json):
+def main(antes, despues, formato, salida, filas_json, titulo_hoja=None):
     filas = json.loads(Path(filas_json).read_text())
     imgs = []
     for f in filas:
@@ -76,8 +77,8 @@ def main(antes, despues, formato, salida, filas_json):
     W = max(i.width for i in imgs)
     H = sum(i.height for i in imgs) + 8 * (len(imgs) - 1) + 40
     hoja = Image.new('RGB', (W, H), (24, 22, 20))
-    titulo = ('Llamas de cohete · banco a escala real (misión Starship, sin mapa)' if formato == 'banco'
-              else f'Llamas de cohete · reel Necoclí → ISS ({formato.replace("x", ":")})')
+    titulo = titulo_hoja or ('Llamas de cohete · banco a escala real (misión Starship, sin mapa)' if formato == 'banco'
+                             else f'Llamas de cohete · reel Necoclí → ISS ({formato.replace("x", ":")})')
     ImageDraw.Draw(hoja).text((8, 10), f'{titulo} · antes / después / referente real (IFT-5, CC BY)',
                               fill=(240, 232, 220), font=fuente(18))
     y = 40
@@ -90,4 +91,4 @@ def main(antes, despues, formato, salida, filas_json):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])
