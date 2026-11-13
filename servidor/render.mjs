@@ -493,7 +493,7 @@ const detalleDe = (t, {fps = null, restante = null, quieto = false, sinAvanceS =
   if (fps != null) partes.push(`${F(fps)} ${T('fotogramas/s', 'frames/s')}`);
   if (quieto) partes.push(T(`sin fotogramas nuevos desde hace ${duracionTexto(sinAvanceS)}`, `no new frames for ${duracionTexto(sinAvanceS)}`));
   else if (restante == null) partes.push(T('midiendo la velocidad', 'measuring the speed'));
-  if (t.gpu === false) partes.push(T('SIN tarjeta gráfica (muy lento)', 'NO graphics card (very slow)'));
+  if (t.gpu === false && !/SIN TARJETA/.test(t.aviso ?? '')) partes.push(T('SIN tarjeta gráfica (muy lento)', 'NO graphics card (very slow)'));
   if (t.aviso && !en) partes.push(t.aviso); // los avisos del servidor van en español: en inglés no se mezclan
   return partes.join(' · ');
 };
@@ -1043,7 +1043,7 @@ const motorTramos = async (t, ctl, nPedido) => {
             }
             if (sesion.gpu === false || (sesion.clase === 'integrada' && pcConNvidia())) {
               t.aviso = sesion.gpu === false
-                ? `SIN TARJETA GRÁFICA: el navegador dibuja por software (${sesion.tarjeta}); irá decenas de veces más lento. Revisa los controladores de NVIDIA.`
+                ? `SIN TARJETA GRÁFICA: el navegador dibuja por software (${sesion.tarjeta}); irá decenas de veces más lento. Revisa los controladores de la tarjeta${pcConNvidia() ? ' (NVIDIA)' : ''}.`
                 : `Dibuja con la tarjeta integrada (${sesion.tarjeta}) aunque el PC tiene NVIDIA: en Configuración > Pantalla > Gráficos pon Edge en «Alto rendimiento».`;
               console.log(`  ⚠ ${t.aviso}`);
             }
