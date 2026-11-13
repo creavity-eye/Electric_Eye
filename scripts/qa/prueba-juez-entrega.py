@@ -127,5 +127,13 @@ with tempfile.TemporaryDirectory() as tmp:
     hz, *_ = J.juzgar_carpeta(carpeta_de(fondo, tmp / 'viaja', viaja))
     ok(not altos(hz, 'TEXTO-SALTO'), 'rótulo que viaja con su objeto (60 px/s seguidos): sin veto')
 
+    print('6. Velo sin contraste (relevo mapa → 3D de Necoclí → ISS, t39: p95−p5 0,18)')
+    hz, *_ = J.juzgar_carpeta(carpeta_de(nasa, tmp / 'nasa-velo0'))
+    ok(not altos(hz, 'VELO'), 'fotos reales de la NASA: sin velo')
+    velo = Image.new('RGB', (672, 378), (178, 150, 140))
+    velo = Image.fromarray((np.asarray(velo, dtype=np.float32) + np.random.default_rng(5).normal(0, 6, (378, 672, 3))).clip(0, 255).astype(np.uint8))
+    hz, *_ = J.juzgar_carpeta(carpeta_de(nasa[:2] + [velo] + nasa[2:3], tmp / 'nasa-velo1'))
+    ok(bool(altos(hz, 'VELO')), 'cuadro lavado rosado entre fotos reales: vetado')
+
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)
