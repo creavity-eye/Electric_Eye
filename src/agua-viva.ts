@@ -83,6 +83,7 @@ void main() {
 
 const FRAG = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 v_dem;
 in vec4 v_uv;
 in vec2 v_m;
@@ -92,7 +93,7 @@ uniform sampler2D u_image;
 // src/agua-viva.ts → espectroOlas), cada una con su dirección, pendiente y velocidad de fase. Sin periodo visible.
 #define NOLAS ${NOLAS}
 uniform vec4 u_ola[NOLAS];   // dirección (x este, y sur), amplitud de la pendiente, longitud de onda (m)
-uniform vec2 u_off[NOLAS];   // centro de la cámara en celdas de cada octava (módulo 256, en doble en la CPU) + avance
+uniform vec2 u_off[NOLAS * 3]; // centro de la cámara en celdas de cada tren (3 por octava, módulo 256) + avance
 uniform vec2 u_tc;           // centro de la cámara en coordenadas de la tesela (0..1 la tesela)
 uniform float u_tmo;         // metros de la tesela (todas con el coseno de la latitud del centro: sin costuras)
 uniform float u_mss;         // pendiente cuadrática media total de Cox–Munk (0,003 + 0,00512·U)
@@ -129,7 +130,14 @@ float alto(vec2 c) {
 
 // Ruido de valor (no periódico): rompe la rejilla de las normal maps que se repiten (crítico del 11-11, PC del usuario:
 // «baldosas» claras en cuadrícula sobre el mar a z~12). Deforma el dominio y modula la fuerza a escala de varias teselas.
-float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Hash entero (13-11, «mar cerca»): el clásico fract(sin(x)·43758) con x ~1e5 depende de la precisión del sin de cada
+// GPU (SwiftShader, móviles) y puede dejar filas y columnas correladas en la rejilla del ruido (trama); este no.
+float hsh(vec2 p) {
+  uvec2 q = uvec2(ivec2(floor(p)));
+  uint h = q.x * 0x8da6b343u ^ q.y * 0xd8163841u;
+  h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16;
+  return float(h >> 8) * (1.0 / 16777216.0);
+}
 float rn(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
@@ -150,20 +158,31 @@ vec3 ruidoD(vec2 p) {
               ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va));
 }
 // Pendiente del oleaje resuelto en este píxel (d: metros desde el centro de la cámara; fp: metros por píxel). Cada octava
-// entra con su tamaño real solo si mide ≥ ~3 px (fundido 2–4,5 px: sin aliasing ni centelleo); las más finas no se
+// entra con su tamaño real solo si mide ≥ ~5 px (fundido 3–7 px: sin aliasing ni centelleo); las más finas no se
 // dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Octavas de larga a corta.
+const float GIROS_OLA[3] = float[3](-0.6, 0.0, 0.6);
+const float ESC_OLA[3] = float[3](1.12, 1.0, 0.89);
 vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
   vec2 s = vec2(0.0);
   varRes = 0.0;
   for (int i = 0; i < NOLAS; i++) {
     vec4 o = u_ola[i];
-    float w = smoothstep(2.0, 4.5, o.w / fp);
+    // Fundido 3–7 px (13-11, «mar cerca»): con 2–4,5 px la octava que cae a 4–5 px entraba entera y a z16 el contraste
+    // fino del agua (0,066) pasaba el de la ortofoto IGN (0,015–0,028; límite 0,06): una foto aérea ya promedia lo que mide
+    // pocos píxeles. Su pendiente pasa a la estadística de destellos (varRes).
+    float w = smoothstep(3.0, 7.0, o.w / fp);
     if (w <= 0.0) break;
-    vec2 dir = o.xy, perp = vec2(-o.y, o.x);
-    // Celdas de λ/2 a lo largo de la propagación y de λ a lo largo de la cresta (crestas cortas, ~2 λ).
-    vec2 p = vec2(dot(d, dir) / (o.w * 0.5), dot(d, perp) / o.w) + u_off[i];
-    vec2 g = ruidoD(p).yz;
-    s += (w * o.z / 0.625) * (g.x * dir + 0.5 * g.y * perp);
+    // Tres trenes por octava (13-11, «mar cerca»): direcciones a −34°, 0° y +34° y longitudes ×1,12, ×1, ×0,89, cada uno en su
+    // rejilla. Un solo tren por octava (celdas de λ/2 × λ) era casi de banda estrecha y dibujaba crestas casi paralelas a
+    // distancia fija (Marsella z15: trama 0,27, periodo ~25 m; fotos IGN ≤ 0,18): el oleaje real tiene un espectro
+    // continuo en número de onda y repartido en dirección (crestas cortas). Celdas de 0,8 λ a lo largo de la propagación.
+    for (int k = 0; k < 3; k++) {
+      float ang = GIROS_OLA[k], fs = ESC_OLA[k];
+      vec2 dir = vec2(cos(ang) * o.x - sin(ang) * o.y, sin(ang) * o.x + cos(ang) * o.y), perp = vec2(-dir.y, dir.x);
+      vec2 p = vec2(dot(d, dir) / (o.w * fs * 0.8), dot(d, perp) / (o.w * fs)) + u_off[i * 3 + k];
+      vec2 g = ruidoD(p).yz;
+      s += (w * o.z / 0.625 * 0.57735) * (g.x * dir + 0.5 * g.y * perp);
+    }
     varRes += w * o.z * o.z * 1.25;
   }
   return s;
@@ -178,6 +197,7 @@ void main() {
   // cubre desde la orilla, de un solo material: sin el borde donde empezaba el oleaje, sin huecos donde la celda de GEBCO
   // (~1,2 km) dice tierra y la foto y OSM dicen mar (t = 27 s), y sin velo aparte de la costa viva.
   float cob = 1.0;
+  float dOsmMar = 0.0;
   if (u_modoCosta > 0.5) {
     vec4 cc = texture(u_costa, v_t);
     float sd = (cc.r * 255.0 - 128.0) / 127.0;
@@ -189,6 +209,7 @@ void main() {
     cob = smoothstep(2.0, 45.0, dOsm) * smoothstep(0.35, 0.8, expo);
     // Fondo para el color si GEBCO dice tierra donde OSM dice mar: crece con la distancia a la orilla.
     prof = max(prof, 2.0 + min(dOsm, 3000.0) / 150.0);
+    dOsmMar = dOsm;
   }
   if (mar <= 0.0) discard;
   if (u_diag.x > 0.5) {
@@ -277,7 +298,10 @@ void main() {
   float tan2 = (1.0 - ct * ct) / (ct * ct);
   float pCM = exp(-tan2 / s2) / (3.14159 * s2 * ct * ct * ct * ct);
   float Fh = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
-  float esp = 6.0 * Fh * pCM / (4.0 * max(V.z, 0.15)) * step(0.0, L.z);
+  // A escala de calle (z ≥ 13–15) los destellos son facetas sueltas de las olas resueltas: a z16 eran el 1,9 % de los
+  // píxeles (> 6 MAD) y casi todo el contraste fino (0,057; sin ellos 0,033) frente al 0,1 % de la ortofoto IGN
+  // (13-11, «mar cerca»): se atenúan al 40 % ahí; la estela ancha del sol a escala de región no cambia.
+  float esp = 6.0 * mix(1.0, 0.4, smoothstep(13.0, 15.0, u_zoom)) * Fh * pCM / (4.0 * max(V.z, 0.15)) * step(0.0, L.z);
   // Fresnel (Schlick, agua n = 1,33) con el cielo de la bruma de mapa.
   float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
   // Cielo reflejado con su degradado (horizonte claro, cenit más azul): la pendiente de cada ola cambia lo que refleja,
@@ -386,7 +410,10 @@ void main() {
   // el sol. Solo cuando las olas tienen tamaño real en pantalla (z ≥ 11; a z10 una ola de 300 px serían 45 km).
   float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.2, -0.04, 0.04) * smoothstep(10.5, 13.0, u_zoom);
   cuerpo *= 1.0 + relieve;
-  if (u_modoCosta > 0.5) aCuerpo = 0.88;
+  // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
+  // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
+  // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).
+  if (u_modoCosta > 0.5) aCuerpo = mix(0.88, 0.97, smoothstep(150.0, 600.0, dOsmMar));
   // Las vetas lisas reflejan el cielo como un espejo (más claras a contraluz); las rizadas, menos.
   float cieloV = 1.0 - 0.6 * slick * verSlick;
   vec3 suma = cuerpo * aCuerpo * (1.0 - F) + colSol * esp + cielo * F * 0.8 * cubre * cieloV + vec3(0.93, 0.96, 0.97) * espuma;
@@ -588,14 +615,19 @@ export class CapaAgua implements CustomLayerInterface {
     const cen = map.getCenter();
     const cx = (cen.lng + 180) / 360 - Math.floor((cen.lng + 180) / 360);
     const cy = (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2;
-    const ola = new Float32Array(NOLAS * 4), off = new Float32Array(NOLAS * 2);
+    const ola = new Float32Array(NOLAS * 4), off = new Float32Array(NOLAS * 3 * 2);
     const m256 = (v: number) => v - 256 * Math.floor(v / 256);
     for (const [i, o] of ESPECTRO.ondas.entries()) {
       ola.set([o.dx, o.dy, o.a, o.lambda], i * 4);
       // Centro de la cámara en celdas de la octava (doble precisión) y avance de la octava a su velocidad de fase.
       const X = cx * ecuador, Y = cy * ecuador;
-      off[i * 2] = m256(o.u0 + (X * o.dx + Y * o.dy - o.c * this.t) / (o.lambda * 0.5));
-      off[i * 2 + 1] = m256(o.v0 + (-X * o.dy + Y * o.dx) / o.lambda);
+      // Tres trenes por octava (mismos giros y escalas que GIROS_OLA / ESC_OLA del sombreador).
+      for (const [k, [ang, fs]] of ([[-0.6, 1.12], [0, 1], [0.6, 0.89]] as const).entries()) {
+        const dx = Math.cos(ang) * o.dx - Math.sin(ang) * o.dy, dy = Math.sin(ang) * o.dx + Math.cos(ang) * o.dy;
+        const c = Math.sqrt((9.81 * o.lambda * fs) / (2 * Math.PI));
+        off[(i * 3 + k) * 2] = m256(o.u0 + 37.1 * k + (X * dx + Y * dy - c * this.t) / (o.lambda * fs * 0.8));
+        off[(i * 3 + k) * 2 + 1] = m256(o.v0 + 53.7 * k + (-X * dy + Y * dx) / (o.lambda * fs));
+      }
     }
     gl.uniform4fv(u.u_ola, ola);
     gl.uniform2fv(u.u_off, off);
@@ -696,12 +728,28 @@ export class CapaAgua implements CustomLayerInterface {
 
     const diag = (globalThis as unknown as {eeAguaDiag?: {activo?: boolean; teselas?: unknown[]; modo?: number}}).eeAguaDiag;
     if (diag) diag.teselas = [];
+    // Teselas de costa que se van a dibujar (con su textura y su tesela GEBCO).
+    const gestorBaja = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_BAJA];
+    const costaDibujable: {c: Coord; g: GestorTeselas}[] = [];
+    if (wCosta > 0 && gestorCosta) {
+      const finas = gestorCosta.getVisibleCoordinates().map((c) => ({c, g: gestorCosta}));
+      // Red z10–11: solo donde ninguna tesela fina es ella misma o su antepasada (si no, se pintaría dos veces).
+      const bajas = (gestorBaja?.getVisibleCoordinates() ?? []).filter((b) => !finas.some(({c}) => {
+        const k = b.canonical.z - c.canonical.z;
+        return k >= 0 && c.wrap === b.wrap && b.canonical.x >> k === c.canonical.x && b.canonical.y >> k === c.canonical.y;
+      })).map((c) => ({c, g: gestorBaja!}));
+      for (const t of [...bajas, ...finas]) if ((t.g.getTile(t.c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture) costaDibujable.push(t);
+    }
     // Pase GEBCO: siempre, también debajo del de costa (12-11, crítico t17: una tesela de costa que no llegó a tiempo
-    // dejaba un rectángulo de foto oscura). Donde hay costa, esta lo tapa casi entero (cuerpo al 88 %, mismo color).
+    // dejaba un rectángulo de foto oscura). Pero NO bajo una tesela de costa ya cargada con el pase de costa entero
+    // (13-11, «mar cerca», calanques de Marsella: la celda de GEBCO de ~450 m decía mar sobre el cabo de Morgiou y la
+    // pintaba de agua azul en escalones aunque OSM y la foto dicen tierra): allí manda la orilla de OSM, también en tierra.
     {
       gl.uniform1f(u.u_modoCosta, 0);
       gl.uniform1f(u.u_opacidad, this.opacidad);
-      const recortes = recortesTeselas(coords);
+      const tapan = wCosta >= 0.999 ? costaDibujable.map((t) => t.c) : [];
+      const recortesTodos = recortesTeselas([...coords, ...tapan]);
+      const recortes = new Map(coords.map((c) => [c, recortesTodos.get(c)!]));
       for (const [ci, c] of coords.entries()) {
         gl.uniform4f(u.u_diag, diag?.activo ? 1 : 0, ci * 0.37, diag?.modo ?? 0, 0);
         gl.uniform4fv(u.u_recortes, recortes.get(c)!);
@@ -714,14 +762,7 @@ export class CapaAgua implements CustomLayerInterface {
     if (wCosta > 0 && gestorCosta) {
       gl.uniform1f(u.u_modoCosta, 1);
       gl.uniform1f(u.u_opacidad, this.opacidad * wCosta);
-      const gestorBaja = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_BAJA];
-      const finas = gestorCosta.getVisibleCoordinates().map((c) => ({c, g: gestorCosta}));
-      // Red z10–11: solo donde ninguna tesela fina es ella misma o su antepasada (si no, se pintaría dos veces).
-      const bajas = (gestorBaja?.getVisibleCoordinates() ?? []).filter((b) => !finas.some(({c}) => {
-        const k = b.canonical.z - c.canonical.z;
-        return k >= 0 && c.wrap === b.wrap && b.canonical.x >> k === c.canonical.x && b.canonical.y >> k === c.canonical.y;
-      })).map((c) => ({c, g: gestorBaja!}));
-      const todas = [...bajas, ...finas].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
+      const todas = [...costaDibujable].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
       const recortes = recortesTeselas(todas.map((t) => t.c));
       for (const [ci, {c, g: gC}] of todas.entries()) {
         const texC = (gC.getTile(c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture;
