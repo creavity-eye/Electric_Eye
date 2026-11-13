@@ -22,8 +22,8 @@ export const FUENTE_GEBCO = 'gebco';
 /** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
 export const SOL = {acimut: 315, altura: 38};
 
-/** Ondas del oleaje espectral (20 bandas de longitud × 2 direcciones). */
-export const NOLAS = 40;
+/** Ondas del oleaje espectral (16 bandas de longitud × 4 direcciones al azar). */
+export const NOLAS = 64;
 /**
  * Viento del oleaje (m/s y de dónde sopla, grados desde el norte). 7 m/s (fuerza 4) del noroeste: valor típico, no
  * medido para cada sitio y fecha (incertidumbre: el estado del mar real varía de calma a temporal).
@@ -43,23 +43,25 @@ export const espectroOlas = (u = VIENTO.u, desde = VIENTO.desde) => {
   const mss = 0.003 + 0.00512 * u;
   const haciaRad = ((desde + 180) * Math.PI) / 180;
   const ondas: {kx: number; ky: number; lambda: number; peso: number; omega: number}[] = [];
-  const nb = NOLAS / 2;
+  const nb = NOLAS / 4;
   for (let b = 0; b < nb; b++) {
-    const lb = 160 * (0.35 / 160) ** (b / (nb - 1));
-    for (const lado of [-1, 1]) {
-      const lambda = lb * (1 + 0.12 * (azar() - 0.5));
+    const lb = 160 * (0.5 / 160) ** (b / (nb - 1));
+    for (let q = 0; q < 4; q++) {
+      const lambda = lb * (1 + 0.3 * (azar() - 0.5));
       const k = (2 * Math.PI) / lambda;
-      // Dispersión de direcciones: estrecha en las ondas largas (~±20°), ancha en las cortas (~±60°).
-      const abre = 0.35 + 0.7 * Math.min(1, Math.log(160 / lambda) / Math.log(160 / 0.35));
-      const ang = haciaRad + lado * abre * (0.35 + 0.65 * azar());
+      // Dispersión de direcciones (cos^2s): estrecha en las ondas largas (σ ~25°), ancha en las cortas (σ ~55°); cuatro
+      // direcciones al azar por banda (no simétricas: dos familias simétricas dibujaban una rejilla de rombos).
+      const abre = 0.6 + 0.4 * Math.min(1, Math.log(160 / lambda) / Math.log(160 / 0.5));
+      const gauss = (azar() + azar() + azar() - 1.5) * 2;
+      const ang = haciaRad + abre * gauss;
       // En el marco Mercator: x este, y sur. Acimut desde el norte: este = sin, sur = −cos.
       ondas.push({kx: k * Math.sin(ang), ky: -k * Math.cos(ang), lambda, peso: Math.exp(-1.25 * (lambda / lp) ** 2), omega: Math.sqrt(G * k)});
     }
   }
   const suma = ondas.reduce((a, o) => a + o.peso, 0);
   ondas.sort((a, b) => b.lambda - a.lambda);
-  // Pendiente: s = a·(cos θ + 0,36·cos 2θ), varianza 0,565·a².
-  return {mss, lp, ondas: ondas.map((o) => ({...o, a: Math.sqrt((0.7 * mss * o.peso) / suma / 0.565)}))};
+  // Pendiente: s = a·(cos θ + 0,2·cos 2θ), varianza 0,52·a².
+  return {mss, lp, ondas: ondas.map((o) => ({...o, a: Math.sqrt((0.7 * mss * o.peso) / suma / 0.52)}))};
 };
 const ESPECTRO = espectroOlas();
 
@@ -156,9 +158,12 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
     float w = smoothstep(2.0, 4.5, o.w / fp);
     if (w <= 0.0) break;
     float ph = u_fase[i] + dot(o.xy, d);
-    // Cresta algo picuda (trocoide aproximada: sin θ + 0,18·sin 2θ): pendiente ∝ cos θ + 0,36·cos 2θ.
-    s += (w * o.z * (cos(ph) + 0.36 * cos(2.0 * ph))) * normalize(o.xy);
-    varRes += w * o.z * o.z * 0.565;
+    // Grupos de olas: la amplitud de cada onda varía a escala de ~3 longitudes de onda (ruido no periódico): crestas cortas
+    // como en el mar de viento real, no rayas infinitas.
+    float grupo = 0.25 + 1.5 * rn(d / (o.w * 3.0) + vec2(float(i) * 7.31, float(i) * 3.17));
+    // Cresta algo picuda (trocoide aproximada: sin θ + 0,1·sin 2θ): pendiente ∝ cos θ + 0,2·cos 2θ.
+    s += (w * grupo * o.z * (cos(ph) + 0.2 * cos(2.0 * ph))) * normalize(o.xy);
+    varRes += w * o.z * o.z * 0.52;
   }
   return s;
 }
@@ -282,7 +287,7 @@ void main() {
   vec3 cenit = mix(vec3(0.30, 0.45, 0.66), vec3(0.36, 0.46, 0.60), u_calidez);
   vec3 cielo = mix(horizonte, cenit, smoothstep(0.0, 0.9, R.z));
   // Relieve de las olas: la cara a la sombra del sol, un pelo más oscura (refuerza la dirección de la luz).
-  float sombra = clamp(0.5 - 0.5 * dot(N.xy, L.xy) * 3.0, 0.0, 1.0) * 0.10 * (0.25 + 0.75 * u_vida);
+  float sombra = clamp(0.5 - 1.5 * dot(N.xy, normalize(L.xy + vec2(1e-4))), 0.0, 1.0) * 0.035 * (0.25 + 0.75 * u_vida);
 
   // Espuma de orilla: banda somera con el dibujo de las olas (no una línea), solo de cerca.
   float espumaZ = smoothstep(4.5, 7.5, u_zoom);
@@ -378,7 +383,7 @@ void main() {
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
   // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
   // el sol. Solo cuando las olas tienen tamaño real en pantalla (z ≥ 11; a z10 una ola de 300 px serían 45 km).
-  float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.9, -0.10, 0.10) * smoothstep(10.5, 13.0, u_zoom);
+  float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.2, -0.04, 0.04) * smoothstep(10.5, 13.0, u_zoom);
   cuerpo *= 1.0 + relieve;
   if (u_modoCosta > 0.5) aCuerpo = 0.88;
   // Las vetas lisas reflejan el cielo como un espejo (más claras a contraluz); las rizadas, menos.
@@ -591,6 +596,8 @@ export class CapaAgua implements CustomLayerInterface {
     gl.uniform4fv(u.u_ola, ola);
     gl.uniform1fv(u.u_fase, fase);
     gl.uniform1f(u.u_mss, ESPECTRO.mss);
+    // Estado para las pruebas (scripts/mar/fotos-mar.mjs): sol y rugosidad con que se pintó el último fotograma.
+    (globalThis as unknown as {eeAguaEstado?: object}).eeAguaEstado = {sol: this.sol ?? null, mss: ESPECTRO.mss, lp: ESPECTRO.lp, zoom};
     // Cámara: hacia el ojo, derecha y arriba de la pantalla en el marco Mercator (x este, y sur, z arriba).
     const b = (map.getBearing() * Math.PI) / 180, pt = (map.getPitch() * Math.PI) / 180;
     const cam = [-Math.sin(b) * Math.sin(pt), Math.cos(b) * Math.sin(pt), Math.cos(pt)];

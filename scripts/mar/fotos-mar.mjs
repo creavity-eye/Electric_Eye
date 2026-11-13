@@ -31,6 +31,11 @@ export const CASOS_MAR = [
 const casos = op('casos', '') ? CASOS_MAR.filter((c) => op('casos').split(',').includes(c[0])) : CASOS_MAR;
 const ESTILOS = op('estilos', 'hiperreal').split(',');
 const HORA = +op('hora', '12.5');
+// Opciones extra del proyecto (JSON, p. ej. '{"etalonaje":0}') y diagnóstico del agua (window.eeAguaDiag.modo: 1 cobertura,
+// 2 color de la capa de agua sin mezclar) para aislar qué etapa cambia el color.
+const OPC = JSON.parse(op('opc', '{}'));
+const DIAG = +op('diag', '0');
+const SUFIJO = op('sufijo', '');
 const guardar = (ruta, url) => writeFileSync(ruta, Buffer.from(url.split(',')[1], 'base64'));
 
 const servidor = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', PUERTO, '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
@@ -53,9 +58,13 @@ try {
   rp.on('pageerror', (e) => console.log('pageerror', String(e)));
   await rp.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load'});
   await rp.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
+  await rp.evaluate((d) => {
+    window.eeMapaFotograma = (m) => { window.eeVistaMar = {zoom: +m.getZoom().toFixed(2), pitch: +m.getPitch().toFixed(1), rumbo: +m.getBearing().toFixed(1)}; };
+    if (d) window.eeAguaDiag = {modo: d};
+  }, DIAG);
   const proyecto = (estilo, [, centro, zoom, inclinacion, rumbo]) => ({...structuredClone(base), nombre: `mar-${estilo}`, estilo, preset: null,
     ancho: 1920, alto: 1080, duracion: 6, elementos: [],
-    opciones: {...base.opciones, idioma: 'es', ciudades: false, ciudadHora: HORA},
+    opciones: {...base.opciones, idioma: 'es', ciudades: false, ciudadHora: HORA, ...OPC},
     camara: [{id: 'k0', t: 0, centro, zoom, rumbo, inclinacion, curva: 'suave', vuelo: false}]});
   for (const caso of casos) {
     for (const estilo of ESTILOS) {
@@ -63,8 +72,8 @@ try {
       await rp.evaluate(([p]) => window.eeFotos(p, 960, [2]), [proyecto(estilo, caso)]);
       const [f] = await rp.evaluate(([p]) => window.eeFotos(p, 960, [2]), [proyecto(estilo, caso)]);
       if (!f?.url) { console.log(`sin fotograma ${caso[0]} ${estilo}`); codigo = 1; continue; }
-      guardar(join(SALIDA, `${caso[0]}-${estilo}.png`), f.url);
-      console.log(`${caso[0]} ${estilo}`);
+      guardar(join(SALIDA, `${caso[0]}-${estilo}${SUFIJO}.png`), f.url);
+      console.log(`${caso[0]} ${estilo}${SUFIJO}`, JSON.stringify(await rp.evaluate(() => ({...(window.eeVistaMar ?? {}), agua: window.eeAguaEstado ?? null}))));
     }
   }
 } catch (e) {
