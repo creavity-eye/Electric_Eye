@@ -83,6 +83,7 @@ void main() {
 
 const FRAG = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 v_dem;
 in vec4 v_uv;
 in vec2 v_m;
@@ -129,7 +130,14 @@ float alto(vec2 c) {
 
 // Ruido de valor (no periódico): rompe la rejilla de las normal maps que se repiten (crítico del 11-11, PC del usuario:
 // «baldosas» claras en cuadrícula sobre el mar a z~12). Deforma el dominio y modula la fuerza a escala de varias teselas.
-float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Hash entero (13-11, «mar cerca»): el clásico fract(sin(x)·43758) con x ~1e5 depende de la precisión del sin de cada
+// GPU (SwiftShader, móviles) y puede dejar filas y columnas correladas en la rejilla del ruido (trama); este no.
+float hsh(vec2 p) {
+  uvec2 q = uvec2(ivec2(floor(p)));
+  uint h = q.x * 0x8da6b343u ^ q.y * 0xd8163841u;
+  h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16;
+  return float(h >> 8) * (1.0 / 16777216.0);
+}
 float rn(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
@@ -178,6 +186,7 @@ void main() {
   // cubre desde la orilla, de un solo material: sin el borde donde empezaba el oleaje, sin huecos donde la celda de GEBCO
   // (~1,2 km) dice tierra y la foto y OSM dicen mar (t = 27 s), y sin velo aparte de la costa viva.
   float cob = 1.0;
+  float dOsmMar = 0.0;
   if (u_modoCosta > 0.5) {
     vec4 cc = texture(u_costa, v_t);
     float sd = (cc.r * 255.0 - 128.0) / 127.0;
@@ -189,6 +198,7 @@ void main() {
     cob = smoothstep(2.0, 45.0, dOsm) * smoothstep(0.35, 0.8, expo);
     // Fondo para el color si GEBCO dice tierra donde OSM dice mar: crece con la distancia a la orilla.
     prof = max(prof, 2.0 + min(dOsm, 3000.0) / 150.0);
+    dOsmMar = dOsm;
   }
   if (mar <= 0.0) discard;
   if (u_diag.x > 0.5) {
@@ -386,7 +396,10 @@ void main() {
   // el sol. Solo cuando las olas tienen tamaño real en pantalla (z ≥ 11; a z10 una ola de 300 px serían 45 km).
   float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.2, -0.04, 0.04) * smoothstep(10.5, 13.0, u_zoom);
   cuerpo *= 1.0 + relieve;
-  if (u_modoCosta > 0.5) aCuerpo = 0.88;
+  // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
+  // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
+  // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).
+  if (u_modoCosta > 0.5) aCuerpo = mix(0.88, 0.97, smoothstep(150.0, 600.0, dOsmMar));
   // Las vetas lisas reflejan el cielo como un espejo (más claras a contraluz); las rizadas, menos.
   float cieloV = 1.0 - 0.6 * slick * verSlick;
   vec3 suma = cuerpo * aCuerpo * (1.0 - F) + colSol * esp + cielo * F * 0.8 * cubre * cieloV + vec3(0.93, 0.96, 0.97) * espuma;
@@ -696,12 +709,28 @@ export class CapaAgua implements CustomLayerInterface {
 
     const diag = (globalThis as unknown as {eeAguaDiag?: {activo?: boolean; teselas?: unknown[]; modo?: number}}).eeAguaDiag;
     if (diag) diag.teselas = [];
+    // Teselas de costa que se van a dibujar (con su textura y su tesela GEBCO).
+    const gestorBaja = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_BAJA];
+    const costaDibujable: {c: Coord; g: GestorTeselas}[] = [];
+    if (wCosta > 0 && gestorCosta) {
+      const finas = gestorCosta.getVisibleCoordinates().map((c) => ({c, g: gestorCosta}));
+      // Red z10–11: solo donde ninguna tesela fina es ella misma o su antepasada (si no, se pintaría dos veces).
+      const bajas = (gestorBaja?.getVisibleCoordinates() ?? []).filter((b) => !finas.some(({c}) => {
+        const k = b.canonical.z - c.canonical.z;
+        return k >= 0 && c.wrap === b.wrap && b.canonical.x >> k === c.canonical.x && b.canonical.y >> k === c.canonical.y;
+      })).map((c) => ({c, g: gestorBaja!}));
+      for (const t of [...bajas, ...finas]) if ((t.g.getTile(t.c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture) costaDibujable.push(t);
+    }
     // Pase GEBCO: siempre, también debajo del de costa (12-11, crítico t17: una tesela de costa que no llegó a tiempo
-    // dejaba un rectángulo de foto oscura). Donde hay costa, esta lo tapa casi entero (cuerpo al 88 %, mismo color).
+    // dejaba un rectángulo de foto oscura). Pero NO bajo una tesela de costa ya cargada con el pase de costa entero
+    // (13-11, «mar cerca», calanques de Marsella: la celda de GEBCO de ~450 m decía mar sobre el cabo de Morgiou y la
+    // pintaba de agua azul en escalones aunque OSM y la foto dicen tierra): allí manda la orilla de OSM, también en tierra.
     {
       gl.uniform1f(u.u_modoCosta, 0);
       gl.uniform1f(u.u_opacidad, this.opacidad);
-      const recortes = recortesTeselas(coords);
+      const tapan = wCosta >= 0.999 ? costaDibujable.map((t) => t.c) : [];
+      const recortesTodos = recortesTeselas([...coords, ...tapan]);
+      const recortes = new Map(coords.map((c) => [c, recortesTodos.get(c)!]));
       for (const [ci, c] of coords.entries()) {
         gl.uniform4f(u.u_diag, diag?.activo ? 1 : 0, ci * 0.37, diag?.modo ?? 0, 0);
         gl.uniform4fv(u.u_recortes, recortes.get(c)!);
@@ -714,14 +743,7 @@ export class CapaAgua implements CustomLayerInterface {
     if (wCosta > 0 && gestorCosta) {
       gl.uniform1f(u.u_modoCosta, 1);
       gl.uniform1f(u.u_opacidad, this.opacidad * wCosta);
-      const gestorBaja = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_BAJA];
-      const finas = gestorCosta.getVisibleCoordinates().map((c) => ({c, g: gestorCosta}));
-      // Red z10–11: solo donde ninguna tesela fina es ella misma o su antepasada (si no, se pintaría dos veces).
-      const bajas = (gestorBaja?.getVisibleCoordinates() ?? []).filter((b) => !finas.some(({c}) => {
-        const k = b.canonical.z - c.canonical.z;
-        return k >= 0 && c.wrap === b.wrap && b.canonical.x >> k === c.canonical.x && b.canonical.y >> k === c.canonical.y;
-      })).map((c) => ({c, g: gestorBaja!}));
-      const todas = [...bajas, ...finas].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
+      const todas = [...costaDibujable].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
       const recortes = recortesTeselas(todas.map((t) => t.c));
       for (const [ci, {c, g: gC}] of todas.entries()) {
         const texC = (gC.getTile(c) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture;
