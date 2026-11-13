@@ -7,6 +7,7 @@
 1. Calibración: los fotogramas «antes» guardados (scripts/critico/calibracion/mar-claro/) FALLAN y los «después» pasan.
 2. Color regional (public/data/agua-color.jpg, execution/preparar_agua_color.py): mar abierto de Marsella, golfo de León
    y Mallorca azul limpio como el Sentinel-2 a z9–z11 (no la mezcla con la costa); Urabá sigue turbio (≈ 45, 64, 65).
+1c. Calanques z15: el agua no se pinta sobre la tierra de la ortofoto IGN del mismo encuadre (≤ 8 %).
 3. Con puerto: render real (scripts/mar/fotos-mar.mjs, dist ya compilado) de Marsella z11 y z15, Urabá z15 y Marsella
    z15 en atlas (estilo gráfico: mar de carta, sin oleaje ni película), a las 16:00 de la fecha del proyecto (sol a
    ~40°): sin el destello de Cox–Munk en el nadir, como las ortofotos del IGN, que se vuelan evitándolo.
@@ -19,7 +20,7 @@ from PIL import Image
 
 R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / 'execution'))
-from medir_mar import juzgar, medir  # noqa: E402
+from medir_mar import agua_sobre_tierra, juzgar, medir  # noqa: E402
 
 CAJA = (0.15, 0.30, 0.85, 0.75)
 fallos = []
@@ -52,6 +53,20 @@ for o in ('ref-ign-marsella-z15', 'ref-ign-marsella-z16'):
     fl = juzgar(medir(str(f), todo=True), ['claro', 'cerca']) if f.exists() else ['falta el archivo']
     ok(not fl, f'referente real {o}: {"pasa" if not fl else "; ".join(fl)} (debe pasar)')
 
+# 1c. Agua sobre tierra (13-11, «mar cerca»): en las calanques de Marsella el pase GEBCO (celda de ~450 m) pintaba de agua
+#     azul, en escalones, el cabo de Morgiou que la ortofoto y OSM dan como tierra. Tierra = lo que NO es agua en la
+#     ortofoto IGN del mismo encuadre (execution/medir_mar.py → agua_sobre_tierra); ≤ 8 % de esa tierra con color de agua.
+REF_CAL = cal / 'ref-ign-calanques-z15.jpg'
+AGUA_TIERRA_MAX = 0.08
+for cual, debe in (('antes', False), ('despues', True)):
+    f = cal / f'{cual}-calanques-z15.jpg'
+    if not f.exists():
+        ok(False, f'calibración: falta {f.relative_to(R)}')
+        continue
+    m = agua_sobre_tierra(str(f), str(REF_CAL))
+    pasa = m['agua_en_tierra'] <= AGUA_TIERRA_MAX and m['tierra'] >= 0.15
+    ok(pasa == debe, f'calibración {cual} calanques z15: agua sobre tierra {m} (debe {"pasar" if debe else "fallar"}, ≤ {AGUA_TIERRA_MAX})')
+
 # 2. Color regional.
 a = np.asarray(Image.open(R / 'public' / 'data' / 'agua-color.jpg').convert('RGB'), np.float32)
 N = a.shape[0]
@@ -79,6 +94,9 @@ if puerto:
     dist = next((x.split('=', 1)[1] for x in sys.argv if x.startswith('--dist=')), 'dist')
     r = subprocess.run(['node', 'scripts/mar/fotos-mar.mjs', puerto, dist, str(sal), '--casos=' + ','.join(TIPOS),
                         '--estilos=hiperreal,atlas', '--hora=16'], cwd=R, capture_output=True, text=True, timeout=3600)
+    r2 = subprocess.run(['node', 'scripts/mar/fotos-mar.mjs', puerto, dist, str(sal), '--casos=marsella-calanques-z15',
+                         '--estilos=hiperreal', '--hora=16'], cwd=R, capture_output=True, text=True, timeout=1800)
+    print(r2.stdout[-300:])
     print(r.stdout[-800:])
     for caso, tipos in TIPOS.items():
         f = sal / f'{caso}-hiperreal.png'
@@ -89,10 +107,16 @@ if puerto:
         fl = juzgar(m, tipos)
         ok(not fl, f'render {caso}: {json.dumps({k: m.get(k) for k in ("rgb", "lum", "rb", "sat", "fino", "pendiente", "trama_cuadro")})}'
            + (' · ' + '; '.join(fl) if fl else ''))
+    f = sal / 'marsella-calanques-z15-hiperreal.png'
+    if f.exists():
+        m = agua_sobre_tierra(str(f), str(REF_CAL))
+        ok(m['agua_en_tierra'] <= AGUA_TIERRA_MAX and m['tierra'] >= 0.15, f'render calanques z15: agua sobre tierra {m} (≤ {AGUA_TIERRA_MAX})')
+    else:
+        ok(False, 'render calanques: sin fotograma')
     f = sal / 'marsella-z15-atlas.png'
     if f.exists():
         m = medir(str(f), caja=CAJA, todo=True)
-        ok(m.get('trama_cuadro', 1) <= 0.3 and m.get('fino', 1) < 0.03,
+        ok(m.get('trama_cuadro', 1) <= 0.18 and m.get('fino', 1) < 0.03,
            f'atlas Marsella z15: mar de carta sin oleaje ni trama (fino {m.get("fino")}, trama {m.get("trama_cuadro")})')
     else:
         ok(False, 'render atlas: sin fotograma')

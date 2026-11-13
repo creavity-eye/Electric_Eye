@@ -120,10 +120,36 @@ def medir(ruta, todo=False, caja=None):
 CRITERIOS = {
     'claro': {'rb': (None, 0.45), 'sat': (0.50, None), 'lum': (0.09, 0.26)},
     'turbio': {'rb': (0.50, 0.85), 'gb': (0.85, 1.15), 'lum': (0.18, 0.33)},
-    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón. Trama ≤ 0,30 (límite del detector de baches; fotos
-    # reales ≤ 0,18, el oleaje espectral de Marsella z15 da 0,275: pendiente afinarlo por debajo de 0,18).
-    'cerca': {'trama_cuadro': (None, 0.30), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
+    # De cerca (z14–16): textura de foto aérea, sin trama ni borrón. Trama ≤ 0,18, el umbral de las fotos reales (13-11,
+    # «mar cerca»: Marsella z15 daba 0,275 con un periodo fijo de 28 px en horizontal = los bloques de 8 px del JPEG de la
+    # foto z14 ampliada ×3,75 que asomaban al 12 % bajo el cuerpo del agua; la prueba se había relajado a 0,30).
+    'cerca': {'trama_cuadro': (None, 0.18), 'pendiente': (-3.0, -0.8), 'fino': (0.006, 0.06)},
 }
+
+
+def agua_sobre_tierra(ruta, ref, margen=12):
+    """Agua pintada sobre tierra (13-11, «mar cerca», calanques de Marsella: el cabo de Morgiou salía cubierto de agua
+    azul en escalones de la celda de GEBCO). La tierra la dice el referente real del MISMO encuadre (mosaico cenital de
+    4×4 teselas de execution/referentes_mar.py, cuadrado; el fotograma 16:9 cubre su banda central): todo lo que no es
+    agua oscura en la ortofoto, erosionado `margen` px (la orilla no cuenta). Devuelve la fracción de esa tierra que en el
+    fotograma tiene color de agua (azul ≥ rojo, verde ≤ 1,25 × azul) y la tierra medida (fracción del cuadro)."""
+    from scipy import ndimage
+    a = np.asarray(Image.open(ruta).convert('RGB'), np.float32) / 255
+    H, W = a.shape[:2]
+    rf = Image.open(ref).convert('RGB')
+    lado = rf.size[0]
+    alto = lado * H / W
+    y0 = (rf.size[1] - alto) / 2
+    b = np.asarray(rf.crop((0, round(y0), lado, round(y0 + alto))).resize((W, H), Image.BILINEAR), np.float32) / 255
+    lb = gris(b)
+    agua_ref = (b[..., 2] >= b[..., 0] * 1.02) & (b[..., 1] <= b[..., 2] * 1.25) & (lb < 0.30)
+    agua_ref = ndimage.binary_closing(ndimage.binary_opening(agua_ref, np.ones((5, 5), bool)), np.ones((9, 9), bool))
+    tierra = ndimage.binary_erosion(~agua_ref, np.ones((2 * margen + 1, 2 * margen + 1), bool))
+    la = gris(a)
+    parece_agua = (a[..., 2] >= a[..., 0] * 1.02) & (a[..., 1] <= a[..., 2] * 1.25) & (la > 0.03) & (la < 0.55)
+    parece_agua = ndimage.binary_opening(parece_agua, np.ones((5, 5), bool))
+    return {'agua_en_tierra': round(float(parece_agua[tierra].mean()) if tierra.any() else 0.0, 3),
+            'tierra': round(float(tierra.mean()), 3)}
 
 
 def juzgar(m, tipos):
