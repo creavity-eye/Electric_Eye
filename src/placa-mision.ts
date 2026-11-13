@@ -43,11 +43,10 @@ export const sitioPlaca = (caja: {x0: number; x1: number; y0: number; y1: number
   }
   const aire = g * 0.5;
   const pisaTexto = ([x, y]: [number, number]) => evitar.some((e) => x < e[2] + aire && x + W > e[0] - aire && y < e[3] + aire && y + Hh > e[1] - aire);
-  // Candidatos: los de siempre (sujetos al cuadro) y, por cada texto que pisan, justo debajo y justo encima de él.
-  const cand: [number, number][] = [];
-  for (const c0 of base) {
-    const c = sujeto(c0);
-    cand.push(c);
+  // Candidatos, por orden: los de siempre tal cual, sujetos al cuadro y, por cada texto que pisan, justo debajo y justo
+  // encima de él (así, con sitio libre junto a la pieza, la placa sigue donde iba).
+  const cand: [number, number][] = [...base, ...base.map(sujeto)];
+  for (const c of base.map(sujeto)) {
     for (const e of evitar) {
       if (!(c[0] < e[2] + aire && c[0] + W > e[0] - aire)) continue;
       cand.push([c[0], e[1] - aire - Hh], [c[0], e[3] + aire]);
