@@ -9,7 +9,7 @@
 // Necesita la caché de WorldCover/EOX/OSM ($EE_DATOS_GRANDES) o red; sin datos de un sitio, lo avisa y lo salta.
 // Uso: node scripts/prueba-pueblo-real.mjs [sitio…]
 import {execFileSync} from 'node:child_process';
-import {mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {teselaHiperreal} from '../servidor/hiperreal-teselas.mjs';
@@ -25,6 +25,18 @@ const SOL = '130,58'; // sol alto de media mañana, como el de las ortofotos con
 {
   const m = py(['medir', join(RAIZ, 'scripts/pueblo/calibracion/necocli-antes-z16.jpg'), `--ref=${join(RAIZ, 'scripts/pueblo/ref/necocli.json')}`, '--json', '--juzgar']);
   ok(m.fallos.length >= 3, `calibración: la meseta crema de antes falla (${m.fallos.length} reglas: ${m.fallos.slice(0, 3).join('; ')})`);
+}
+
+// 1b. El complemento del juez de entrega (execution/juez_extra/pueblo.py) ve la meseta crema en el fotograma del vídeo
+//     (t27,5 de la vuelta anterior, 16:9 y 9:16) y no la ve en el de ahora.
+{
+  const crema = (f) => +execFileSync('python3', ['-c', `import sys; sys.path.insert(0, 'execution/juez_extra'); import pueblo; from PIL import Image; print(pueblo.mancha_crema(Image.open(sys.argv[1]))[0])`, f], {cwd: RAIZ, encoding: 'utf8'}).trim();
+  for (const fmt of ['16x9', '9x16']) {
+    const a = crema(join(RAIZ, `scripts/pueblo/calibracion/crit-antes-t27-${fmt}.jpg`));
+    ok(a >= 0.015, `juez: meseta crema de antes en el vídeo ${fmt} (${(100 * a).toFixed(1)} % del cuadro ≥ 1,5 %)`);
+    const fd = join(RAIZ, `scripts/pueblo/calibracion/crit-despues-t27-${fmt}.jpg`);
+    if (existsSync(fd)) { const d = crema(fd); ok(d < 0.012, `juez: sin meseta crema ahora en ${fmt} (${(100 * d).toFixed(1)} % < 1,2 %)`); }
+  }
 }
 
 // 2. Cada sitio, con el código de ahora.

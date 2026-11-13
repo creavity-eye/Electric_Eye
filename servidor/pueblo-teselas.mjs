@@ -178,6 +178,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const edif = [null];
   const clasesCalle = [];
   let mapeados = 0;
+  const desiertoT = lat > 12 && lat < 38 && lon > -18 && lon < 62;
   const lineasCalle = [];
   if (rasgos) {
     const lineas = [];
@@ -210,7 +211,9 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         mapeados++;
       } else {
         const ci = clasesCalle.indexOf(f.p.class) >= 0 ? clasesCalle.indexOf(f.p.class) : clasesCalle.push(f.p.class) - 1;
-        lineas.push({g, ancho: ANCHO_CALLE[f.p.class] ?? 5, ci: ci + 1});
+        // Medina y ksar (terrado): callejones de 3–4 m, no calles de 6,5 m (Tombuctú, ortofoto).
+        const estrecha = desiertoT && (f.p.class === 'minor' || f.p.class === 'service' || f.p.class === 'track') ? 0.6 : 1;
+        lineas.push({g, ancho: (ANCHO_CALLE[f.p.class] ?? 5) * estrecha, ci: ci + 1});
         if (f.p.class !== 'track') lineasCalle.push({g});
       }
     }
@@ -235,6 +238,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const angCalles = hayCalles ? Math.atan2(s4, c4) / 4 : null;
   const mE = mEsc ?? mT;
   const X0 = x * 256 * mE, Y0 = y * 256 * mE;
+  const azoteaG = desiertoT;
   // Casas generadas: lotes de 8–12 m de frente y 9–15 m de fondo, dos filas espalda con espalda por manzana (~84 × 76 m,
   // rejilla deformada); con calles de OSM, orientados como ellas y sin calles inventadas (solo pasillos de 1,5 m).
   const casaGen = (X, Y) => {
@@ -256,7 +260,9 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     const fl = (fu - call) - il * frente;
     const s = hash3(iu * 31 + il, iv * 17 + fila, 5);
     const prof = hayCalles ? fondo - 0.5 : 9 + 6 * hash3(il, iv, iu);
-    if (s < 0.14 || fl < 0.8 || fl > frente - 0.6 || dv > prof) return {calle: 0};
+    // En la tradición de terrado las casas son medianeras (sin hueco entre lotes); si no, 0,6–0,8 m de separación.
+    const hueco = azoteaG ? 0.15 : 0.7;
+    if (s < 0.14 || fl < hueco || fl > frente - hueco + 0.1 || dv > prof) return {calle: 0};
     // Cumbrera paralela a la calle (eje u); faldón hacia la calle o hacia el patio según la mitad del fondo.
     const lado = (dv < prof / 2 ? -1 : 1) * (fila === 0 ? 1 : -1);
     return {calle: 0, casa: 1, sem: iu * 7919 + iv * 104729 + il * 31 + fila, nx: -sa * lado, ny: ca * lado};
@@ -266,7 +272,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     const r = hash(sem, 77);
     let t = lista[lista.length - 1][1];
     for (const [w, c] of lista) if (r < w) { t = c; break; }
-    const v = 0.84 + 0.34 * hash(sem, 91); // mismo material, más o menos sucio u oxidado (dispersión de L de la ortofoto)
+    const v = azoteaG ? 0.92 + 0.16 * hash(sem, 91) : 0.84 + 0.34 * hash(sem, 91); // mismo material, más o menos sucio u oxidado (dispersión de L de la ortofoto); el barro, más parejo
     const tinte = (hash(sem, 13) - 0.5) * 10;
     return [t[0] * v + tinte, t[1] * v, t[2] * v - tinte];
   };
@@ -286,7 +292,6 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const tanEl = Math.tan(el);
   const pasoX = Math.sin(az), pasoY = -Math.cos(az); // del suelo hacia el sol (y del ráster hacia el sur)
   // Casas generadas en un pase previo sobre TODO el ráster (con margen): así también proyectan sombra (3–5,5 m).
-  const azoteaG = lat > 12 && lat < 38 && lon > -18 && lon < 62;
   const genSem = new Int32Array(WW * WW), genN = new Float32Array(WW * WW * 2), genH = new Float32Array(WW * WW);
   for (let jj = 0; jj < WW; jj++) for (let ii = 0; ii < WW; ii++) {
     const o = jj * WW + ii;
@@ -302,12 +307,12 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const hEn = (o) => (id[o] > 0 ? edif[id[o]].h : genH[o]);
   const quien = (o) => (id[o] > 0 ? id[o] : genSem[o] > 0 ? -genSem[o] : 0);
   const sueloC = sueloSolar(lon, lat);
-  // Copas en los patios según el bosque del entorno (WorldCover): p = 0,04 + 0,41·min(1, f/0,45) (Necoclí, f ≈ 0,6: 45 %, que
-  // da el verde del casco de la ortofoto, 0,25; Tombuctú, f ≈ 0: 4 %). Umbral del ruido (desviación ≈ 0,33) por logit/1,7.
-  const pArbol = 0.04 + 0.41 * Math.min(1, arbolado / 0.45);
+  // Copas en los patios según el bosque del entorno (WorldCover): p = 0,08 + 0,37·min(1, f/0,45) (Necoclí, f ≈ 0,6: 45 %, que
+  // da el verde del casco de la ortofoto, 0,25; Tombuctú, f ≈ 0: 8 %, algún nim o acacia). Umbral del ruido (desviación ≈ 0,33) por logit/1,7.
+  const pArbol = 0.08 + 0.37 * Math.min(1, arbolado / 0.45);
   const umbralArbol = (0.33 * Math.log((1 - pArbol) / pArbol)) / 1.7;
   const seco = (lat > 12 && lat < 38 && lon > -18 && lon < 62) || Math.abs(lat) > 23.5;
-  const SOLAR_HIERBA = seco ? sueloC.map((v) => v * 0.92) : [118, 124, 86], SOLAR_TRASTOS = sueloC.map((v) => v * 0.72);
+  const SOLAR_HIERBA = seco ? sueloC.map((v) => v * 0.92) : [114, 124, 84], SOLAR_TRASTOS = sueloC.map((v) => v * 0.72);
   const callesCol = [null, ...clasesCalle.map((c) => sueloCalle(lon, lat, c))];
   const callePorDefecto = sueloCalle(lon, lat, 'minor');
   const rgba = new Uint8Array(256 * 256 * 4);

@@ -222,13 +222,24 @@ def medir_img(img, ref):
     ed, calle, huella, mpx = mascaras(fc, R['caja'], *img.size)
     m = metricas(img, ed, calle, huella, mpx, hist)
     m.pop('_hist')
+    # La distancia de histograma y los tejados oscuros dependen del TONO global, que lo ponen la foto de base (EOX: en
+    # Tombuctú 1,5× más clara que la ortofoto, en Villa de Leyva más azul) y el etalonaje, no el tejido urbano: esas dos se
+    # miden con la imagen llevada a la media de color de la ortofoto (ganancia por canal 0,6–1,6). Crema, textura,
+    # desviación, verde y luminancia, en crudo (la meseta crema es, sobre todo, un tono claro y liso: no se normaliza).
+    a = np.asarray(img).astype(float)
+    g = np.clip(np.array(R['metricas_ortofoto']['color_medio']) / np.maximum(np.array(m['color_medio']), 1), 0.6, 1.6)
+    mt = metricas(Image.fromarray(np.clip(a * g, 0, 255).astype(np.uint8)), ed, calle, huella, mpx, hist)
+    for k in ('dist_hist', 'tejado_oscuro'):
+        m[k + '_bruto'] = m[k]; m[k] = mt[k]
+    m['ganancia_tono'] = [round(float(v), 3) for v in g]
     return m, R
 
 
 # Umbrales frente a la ortofoto del MISMO sitio (Necoclí y Turbo: crema 0,04–0,05, textura 0,09, desviación a 2 m 0,17–0,18,
 # verde 0,19–0,25). Un casco que pasa por foto aérea se queda cerca de ellos; la meseta crema de la vuelta anterior
 # (crema 0,24, textura 0,038, verde 0,08, tejados oscuros 0,01) los rompe casi todos.
-def veredicto(m, o):
+def veredicto(m, o, eox=None):
+    eox = eox or {}
     fallos = []
     def regla(ok, txt):
         if not ok: fallos.append(txt)
@@ -238,7 +249,10 @@ def veredicto(m, o):
     regla(m['verde'] >= 0.5 * o['verde'], f"verde intraurbano {m['verde']:.3f} < 0,5 × {o['verde']:.3f}")
     regla(abs(m['lum_media'] - o['lum_media']) <= 0.1, f"luminancia {m['lum_media']:.3f} lejos de {o['lum_media']:.3f} (±0,1)")
     regla(m['tejado_oscuro'] >= 0.4 * o['tejado_oscuro'], f"tejados oscuros {m['tejado_oscuro']:.3f} < 0,4 × {o['tejado_oscuro']:.3f}")
-    regla(m.get('dist_hist', 1) <= 0.38, f"distancia de histograma {m.get('dist_hist', 1):.3f} > 0,38")
+    # Histograma: más cerca de la ortofoto que la propia foto de base del mapa (EOX: Necoclí 0,47, Villa de Leyva 0,60,
+    # Tombuctú 0,97), 0,75× su distancia, entre 0,30 y 0,45.
+    tope = min(0.45, max(0.30, 0.75 * eox.get('dist_hist', 0.4)))
+    regla(m.get('dist_hist', 1) <= tope, f"distancia de histograma {m.get('dist_hist', 1):.3f} > {tope:.3f}")
     return fallos
 
 
@@ -246,7 +260,7 @@ def medir(argv):
     ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
     m, R = medir_img(Image.open(argv[0]), ref)
     if '--juzgar' in argv:
-        m['fallos'] = veredicto(m, R['metricas_ortofoto'])
+        m['fallos'] = veredicto(m, R['metricas_ortofoto'], R.get('metricas_eox'))
     print(json.dumps(m, ensure_ascii=False) if '--json' in argv else '\n'.join(f'{k}: {v if not isinstance(v, float) else round(v, 4)}' for k, v in m.items()))
     return m
 
@@ -276,7 +290,7 @@ def mapa(argv):
     img = componer(argv[0])
     img.save(os.path.join(argv[0], 'mapa.png'))
     m, R = medir_img(img, ref)
-    m['fallos'] = veredicto(m, R['metricas_ortofoto'])
+    m['fallos'] = veredicto(m, R['metricas_ortofoto'], R.get('metricas_eox'))
     print(json.dumps(m, ensure_ascii=False))
 
 

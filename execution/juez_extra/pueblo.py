@@ -4,10 +4,8 @@
 Crítico 13-11: el casco de Necoclí salía como una mancha clara, cálida, poco saturada y LISA. En una foto aérea real un
 pueblo es lo contrario: tejados oscuros y claros, calles, patios con árboles y sombras (ortofoto de Necoclí y Turbo:
 textura de paso alto 0,09, crema 4–5 %; execution/medir_pueblo.py). Aquí se busca, sin georreferencia, la mancha conexa
-más grande de «crema lisa» en la mitad baja del cuadro (lo alto de un plano oblicuo es bruma y cielo, lisos por naturaleza):
-  · crema: luminancia > 0,56, R ≥ B, saturación < 0,34, no verde y no azul (mar);
-  · lisa: textura local (|L − desenfoque σ ≈ 2,5 m de pantalla a 960 px|) < 0,028 en una ventana de ~9 px.
-Alta si la mancha conexa ocupa ≥ 1,2 % del cuadro (a 960 px de ancho); media desde 0,6 %. Calibrado con el t27,5 de la
+más grande de bloques «meseta crema» en la mitad baja del cuadro (lo alto de un plano oblicuo es bruma y cielo): claros,
+cálidos, no verdes, CASI SIN OSCUROS y con grano (ver mancha_crema). Alta si ocupa ≥ 1,5 % del cuadro; media desde 1,2 % (mesa y penacho de t31 y t7: ≤ 1,05 %). Calibrado con el t27,5 de la
 vuelta anterior (meseta crema de Necoclí: alta) y el de esta (pasa); prueba en scripts/prueba-pueblo-real.mjs.
 
 Uso: python3 execution/juez_extra/pueblo.py <carpeta del crítico>  →  {"hallazgos": [...]}
@@ -17,30 +15,32 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-UMBRAL_ALTA, UMBRAL_MEDIA = 0.012, 0.006
+UMBRAL_ALTA, UMBRAL_MEDIA = 0.015, 0.012
 
 
 def mancha_crema(im):
-    """Fracción del cuadro de la mayor mancha conexa de crema lisa (mitad baja) y su caja (x0, y0, x1, y1) en 0–1."""
+    """Fracción del cuadro del mayor grupo conexo de bloques «meseta crema» (mitad baja) y su caja (x0, y0, x1, y1) en 0–1.
+
+    Bloque de 16 px (a 960 px de ancho): claro (L media > 0,55), cálido (R > B), no verde, casi sin oscuros (< 6 % de
+    píxeles con L < 0,35: un casco real tiene tejados oscuros, sombras y árboles, ≈ 25–45 % en la ortofoto de Necoclí) y con
+    grano (desviación de L > 0,035: el penacho, la mesa de lanzamiento o una nube son lisos y no son pueblo).
+    """
     im = im.convert('RGB')
     w = 960
     im = im.resize((w, max(1, round(w * im.height / im.width))), Image.BILINEAR)
     a = np.asarray(im).astype(np.float32)
     H, W = a.shape[:2]
+    B = 16
+    h2, w2 = H // B, W // B
+    a = a[:h2 * B, :w2 * B]
     L = (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255
-    mx, mn = a.max(-1), a.min(-1)
-    s = (mx - mn) / np.maximum(mx, 1)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    verde = (g > r * 1.04) & (g > b * 1.08)
-    azul = b > r * 1.02
-    blur = np.asarray(Image.fromarray((L * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.5))).astype(np.float32) / 255
-    tex = np.abs(L - blur)
-    tex = np.asarray(Image.fromarray(np.clip(tex * 255 * 4, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(4))).astype(np.float32) / 255 / 4
-    m = (L > 0.56) & (r >= b) & (s < 0.34) & ~verde & ~azul & (tex < 0.028)
-    m[: int(H * 0.45)] = False  # bruma y cielo de los planos oblicuos
-    # Cierre suave (los tejados sueltos no deben partir la mancha) y componentes conexas.
-    mi = Image.fromarray(m.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
-    m = np.asarray(mi) > 0
+    blo = lambda x: x.reshape(h2, B, w2, B).mean((1, 3))
+    Lm, Ls = blo(L), np.sqrt(np.maximum(0, blo(L * L) - blo(L) ** 2))
+    osc = blo((L < 0.35).astype(np.float32))
+    rm, gm, bm = blo(r), blo(g), blo(b)
+    m = (Lm > 0.55) & (rm > bm * 1.05) & ~((gm > rm * 1.04) & (gm > bm * 1.08)) & (osc < 0.06) & (Ls > 0.035)
+    m[: int(h2 * 0.45)] = False  # bruma y cielo de los planos oblicuos
     try:
         from scipy import ndimage
         lab, n = ndimage.label(m)
@@ -49,7 +49,7 @@ def mancha_crema(im):
         tam = np.bincount(lab.ravel())[1:]
         k = int(tam.argmax()) + 1
         ys, xs = np.nonzero(lab == k)
-        return float(tam.max()) / (H * W), (xs.min() / W, ys.min() / H, xs.max() / W, ys.max() / H)
+        return float(tam.max()) / (h2 * w2), (xs.min() / w2, ys.min() / h2, (xs.max() + 1) / w2, (ys.max() + 1) / h2)
     except ImportError:
         return float(m.mean()), None
 
