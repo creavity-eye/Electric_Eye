@@ -217,7 +217,7 @@ for (const {quién, p, motor} of ENTRADAS) {
   const vista = readFileSync(join(RAIZ, 'src/vista-espacial.ts'), 'utf8');
   // 13-11: la subida 3D arranca con la cámara del mapa en el relevo (vistaEn en ese segundo) y vuela a la nave con
   //    pivote en ella (src/camara-orbita.ts, camaraSubida; continuidad medida en prueba-encuadre-orbita, 9).
-  if (!/camaraSubida\(t, tr\.s0, vm \? camaraDelMapa\(vm\) : null/.test(vista) || !/vistaEn\(p\.camara, sp,/.test(vista)) mal('la vista espacial no arranca con la cámara del mapa en el relevo (corte seco Tierra → órbita)');
+  if (!/const relevoCam = vm \? camaraDelMapa\(vm\) : null;[^]*?camaraSubida\(t, tr\.s0, relevoCam,/.test(vista) || !/vistaEn\(p\.camara, sp,/.test(vista)) mal('la vista espacial no arranca con la cámara del mapa en el relevo (corte seco Tierra → órbita)');
   // 5) El anillo de humo de la separación se mide donde está (12-11: con el mínimo en píxeles de la nave, a km de allí,
   //    las 110 bocanadas eran un disco blanco plano al final de la estela en t = 19,5–20 s).
   if (!/const mppAnillo = Math\.max\(pxEn\(pAnillo\), 0\)/.test(mision) || /\(9 \+ 4 \* azar\(i, 75\)\) \* Math\.max\(mppN, 0\)/.test(mision)) {
