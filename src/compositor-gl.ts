@@ -237,7 +237,7 @@ void main() {
         r0 += (s.r / 9.0 - r0) * agua; g0 += (s.g / 9.0 - g0) * agua; b0 += (s.b / 9.0 - b0) * agua;
       }
       float gr = g0 / max(1.0, r0), rb = r0 / max(1.0, b0);
-      float wa = clamp((1.12 - gr) / 0.12, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
+      float wa = clamp((1.02 - gr) / 0.1, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
       if (wa > 0.0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
       float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
       float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -262,13 +262,13 @@ void main() {
         float cq = clamp(((cmx - cmn) / cmx - 0.3) / 0.45, 0.0, 1.0);
         float cl = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b;
         float ck = 1.0 - 0.5 * cq * cq * (3.0 - 2.0 * cq) * clamp((max(C.g, C.b) - C.r) / 8.0, 0.0, 1.0);
-        // Croma y tono ocre de la tierra (cromaTierra, pesoTierra y OCRE_TIERRA = 0,4 de src/overlay.ts).
+        // Croma y tono ocre de la tierra (cromaTierra, pesoTierra y OCRE_TIERRA = 0 de src/overlay.ts).
         float cs = (cmx - cmn) / cmx;
         float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.5) / 0.15, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0)
           * (1.0 - clamp((C.r - 170.0) / 30.0, 0.0, 1.0) * clamp((cs - 0.4) / 0.15, 0.0, 1.0));
         if (cs > 0.16) ck *= 1.0 - cw * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
         C = vec3(cl) + (C - vec3(cl)) * ck;
-        float ct = 0.4 * cw * max(0.0, C.g - C.r);
+        float ct = 0.0 * cw * max(0.0, C.g - C.r);
         C = vec3(C.r + ct, C.g - 0.297 * ct, C.b);
       }
       c = q8(clamp(min(C, vec3(232.0)), 0.0, 255.0) / 255.0);

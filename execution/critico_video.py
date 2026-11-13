@@ -78,6 +78,23 @@ def rotulos_sin_caja(m, l):
     return fuera if fuera.any() else None
 
 
+def tono_tierra(im, abajo=0.45):
+    """Tono de la tierra (13-11, 3.ª vuelta: «Urabá sale parda/sabana seca»): G/R y B/R de las medias y saturación mediana
+    de la tierra (sin agua oscura azulada ni nubes/blanco neutro) por debajo de `abajo` del alto (arriba, en un plano
+    inclinado, está el aire). Se compara con el Sentinel-2 real del mismo sitio (scripts/prueba-tono-satelite.py)."""
+    a = np.asarray(im.convert('RGB'), dtype=np.float32) / 255
+    a = a[int(a.shape[0] * abajo):]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    L = gris(a)
+    mx, mn = a.max(-1), a.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-3)
+    t = ~((b >= r) & (b >= 0.9 * g) & (L < 0.36)) & (L > 0.04) & ~((sat < 0.12) & (L > 0.45))
+    if t.mean() < QUEMADO_TIERRA_MIN:
+        return None
+    return {'gr': float(g[t].mean() / r[t].mean()), 'br': float(b[t].mean() / r[t].mean()), 'sat': float(np.median(sat[t])),
+            'verde': float((g[t] >= 1.05 * r[t]).mean())}
+
+
 def medir_quemado(im, fuera=None):
     """Medidas de lo «quemado» en la TIERRA de un fotograma (PIL RGB). `fuera`: máscara (H×W) de lo que no se juzga
     (cajas de texto). Devuelve None si hay poca tierra."""

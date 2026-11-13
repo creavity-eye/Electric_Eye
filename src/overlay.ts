@@ -532,7 +532,7 @@ export const nivelesFoto = (ctx: CanvasRenderingContext2D, w: number, h: number)
 // (perfil del reel «De Necoclí a la ISS», 12-11). Mismo cálculo, mismo orden y mismas constantes que la versión CPU.
 const FRAG_FOTO = `#version 300 es
 precision highp float;
-#define OCRE 0.4 // OCRE_TIERRA
+#define OCRE 0.0 // OCRE_TIERRA
 precision highp int;
 uniform sampler2D img;
 uniform sampler2D curva;
@@ -576,7 +576,7 @@ void main() {
     r0 += (s.r / 9.0 - r0) * agua; g0 += (s.g / 9.0 - g0) * agua; b0 += (s.b / 9.0 - b0) * agua;
   }
   float gr = g0 / max(1.0, r0), rb = r0 / max(1.0, b0);
-  float wa = clamp((1.12 - gr) / 0.12, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
+  float wa = clamp((1.02 - gr) / 0.1, 0.0, 1.0) * clamp((rb - 1.15) / 0.2, 0.0, 1.0) * clamp((L0 - 0.3) / 0.15, 0.0, 1.0);
   if (wa > 0.0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
   float r = r0 * fRB.x, g = g0 / 255.0, b = b0 * fRB.y;
   float L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -723,7 +723,9 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   const TT = 1024;
   const curva = new Float32Array(TT);
   for (let i = 0; i < TT; i++) curva[i] = tono(i / (TT - 1));
-  const luz = [0.05 + 0.05 * k, 0.008 * k, -(0.03 + 0.03 * k)];
+  // Luces de la tarde: más quitando azul que sumando rojo (13-11, 3.ª vuelta: con +10 % de rojo la selva de Urabá perdía
+  // su verde frente al Sentinel-2 del sitio, G/R 1,0 frente a 1,54).
+  const luz = [0.025 + 0.025 * k, 0.008 * k, -(0.045 + 0.055 * k)];
   return {curva, fR: gR / 255, fB: gB / 255, luz};
 };
 /**
@@ -760,7 +762,10 @@ export const cromaFoto = (R: number, G: number, B: number): [number, number, num
  * en la familia verde-amarilla el rojo sube hacia el verde (el 40 % de la diferencia; con el 80 % Urabá se volvía sabana seca) y el verde baja lo que mantiene la
  * luminancia (−0,297·t). La saturación (máx − mín)/máx casi no cambia y el R/B sube: calor sin croma.
  */
-export const OCRE_TIERRA = 0.4;
+// 13-11, 3.ª vuelta: 0 (era 0,4–0,8). Girar hacia ocre volvía Urabá una sabana parda (G/R de la tierra 1,0–1,05 frente a
+// 1,54 del Sentinel-2 real del sitio, scripts/critico/calibracion/tierra-uraba-s2.jpg): el tono se calibra con el satélite del
+// mismo lugar, no con los paisajes áridos de AI Telly. El calor de la hora dorada lo pone la película quitando azul.
+export const OCRE_TIERRA = 0;
 /** Peso de la familia verde-amarilla de la tierra (rojo ≥ azul, verde ≥ 0,78·rojo, luz < 0,85), en rampas. */
 // Desde G/R 0,5 (los ocres y pardos de la tierra también: con el corte en 0,78 la tierra ocre seguía a saturación 0,30–0,34)
 // y sin las llamas: lo rojo-naranja muy claro y saturado (R > 170 y saturación > 0,4: el penacho, capa 3D en el mismo lienzo).
@@ -816,10 +821,11 @@ export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: numbe
       // Arena: EOX 2016 da el Sahara crema-amarillo (G/R 0,96 medido en Tamanrasset z6; un desierto real visto desde el
       // aire va de 0,80 a 0,88: ocre). En píxeles claros y cálidos de la familia amarilla (R ≥ G, R > 1,25·B) el verde baja
       // hacia 0,87·R; la vegetación (G > R), el agua y los grises no se tocan (barrido global 11-11).
-      // Pesos suaves (con umbrales duros salían motas verdes donde G apenas pasaba de R): familia amarilla hasta G/R 1,12,
+      // Pesos suaves (con umbrales duros salían motas verdes donde G apenas pasaba de R): familia amarilla hasta G/R 1,02 (1,12 hasta el 13-11: también
+      // ocreaba los potreros verde-amarillos de Urabá al sol de la tarde; la arena del Sahara está en 0,96),
       // cálido desde R/B 1,15, claro desde L 0,3.
       const gr = g0 / Math.max(1, r0), rb = r0 / Math.max(1, b0);
-      const wa = Math.min(1, Math.max(0, (1.12 - gr) / 0.12)) * Math.min(1, Math.max(0, (rb - 1.15) / 0.2)) * Math.min(1, Math.max(0, (L0 - 0.3) / 0.15));
+      const wa = Math.min(1, Math.max(0, (1.02 - gr) / 0.1)) * Math.min(1, Math.max(0, (rb - 1.15) / 0.2)) * Math.min(1, Math.max(0, (L0 - 0.3) / 0.15));
       if (wa > 0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
       const r = r0 * fR, g = g0 / 255, b = b0 * fB;
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;

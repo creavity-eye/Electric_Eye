@@ -96,6 +96,18 @@ export const tierraPelicula = (r: number, g: number, b: number): [number, number
   const k = 1 - w * (1 - (SAT_TIERRA_PELI + (sx - SAT_TIERRA_PELI) * pend) / sx);
   return [Y + (r - Y) * k, Y + (g - Y) * k, Y + (b - Y) * k];
 };
+/**
+ * Reparto del calor de la hora dorada (13-11, 3.ª vuelta): para un cambio q de R/B, el azul baja q^−0,8 (hasta ×0,62) y el
+ * rojo sube solo q^0,2 (hasta ×1,08). Con el rojo arriba (×1,3) el verde perdía frente al rojo y la selva salía parda; quitando
+ * azul el verde se queda verde oliva cálido (la luz del sol bajo pierde azul por dispersión, no gana verde-rojo).
+ */
+export const gananciasAzul = (q: number): [number, number] =>
+  [Math.min(1.08, Math.max(1, q ** 0.2)), Math.min(1, Math.max(0.62, q ** -0.8))];
+/** Ganancia del azul según su nivel: lo más hondo pierde la mitad (sombras algo más frías: luz del cielo), desde 0,4 entera. */
+export const azulNivel = (x: number, gB: number) => {
+  const t = Math.min(1, Math.max(0, (x - 0.05) / 0.35)), w = 0.5 + 0.5 * t * t * (3 - 2 * t);
+  return 1 + (gB - 1) * w;
+};
 /** Ganancias R y B hacia la hora dorada a partir de las medias del cuadro (exportado para la prueba numérica). */
 export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: number, calor = 0.52, base = 1) => {
   const k = Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
@@ -219,22 +231,22 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
   // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
   const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));
   if (tierra && k > 0) {
-    const objetivo = 1.3 + 0.12 * k;
+    const objetivo = 1.26 + 0.08 * k; // 1,3 + 0,12·k hasta el 13-11: más calor quitaba el verde (G/R de la selva)
     const rb = (q: number) => {
-      const a = Math.min(1.3, Math.max(1, q)), c = Math.min(1, Math.max(0.75, 1 / q));
+      const [a, c] = gananciasAzul(q);
       let r = 0, b = 0;
       for (let j = 0; j < tR.length; j++) {
         const rN = curvaFilmica(ct(tR[j])), bN = curvaFilmica(ct(tB[j]));
         const [rr, , bb] = tierraPelicula(curvaFilmica(ct(Math.min(1.3, tR[j] * a))) * (1 - tA[j]) + rN * tA[j], curvaFilmica(ct(tG[j])),
-          curvaFilmica(ct(tB[j] * c)) * (1 - tA[j]) + bN * tA[j]);
+          curvaFilmica(ct(tB[j] * azulNivel(tB[j], c))) * (1 - tA[j]) + bN * tA[j]);
         r += rr; b += bb;
       }
       return r / Math.max(1e-6, b);
     };
-    let lo = 1, hi = 1.6;
+    let lo = 1, hi = 1.9;
     if (rb(lo) >= objetivo) hi = 1;
     else for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; if (rb(m) < objetivo) lo = m; else hi = m; }
-    gR = Math.min(1.3, Math.max(1, hi)); gB = Math.min(1, Math.max(0.75, 1 / hi));
+    [gR, gB] = gananciasAzul(hi);
   }
   (globalThis as unknown as {eePelicula?: unknown}).eePelicula = {gR, gB, k, tierra, n: tR.length}; // diagnóstico
   const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
@@ -248,7 +260,7 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
     lR[i] = Math.round(255 * curvaFilmica(ct(Math.min(1.3, x * gR))));
     lG[i] = Math.round(255 * curvaFilmica(ct(x)));
     lN[i] = lG[i];
-    lB[i] = Math.round(255 * curvaFilmica(ct(x * gB)));
+    lB[i] = Math.round(255 * curvaFilmica(ct(x * azulNivel(x, gB))));
   }
   return {lR, lG, lB, lN};
 };
