@@ -78,6 +78,32 @@ export const curvaFilmica = (x: number) => {
 };
 
 /**
+ * Blancos fílmicos (13-11): el hombro de curvaFilmica lleva el 1,0 a 0,875 (≤ 223/255) para que la tierra, el agua y el cielo
+ * no se quemen, pero así NINGUNA luz llegaba a blanco: el núcleo de las llamas medía 0,00 (execution/medir_llama.py; en
+ * los referentes del IFT-5 con la tobera a la vista, 0,61–0,99) aunque el sombreador lo produjera. En una película o un
+ * sensor una fuente que EMITE está muchos pasos por encima del blanco difuso: el hombro la comprime, pero llega a 1,0.
+ * Las fuentes marcadas (alfa ALFA_EMISION, src/luz-piezas3d.ts) suben su exposición hasta ×G_EMISION según su luminancia
+ * (desde 0,5, entera a 0,85: lo tenue de la llama sigue la curva de siempre, sin borde) y pasan por un hombro con techo
+ * 1,0; lo demás no cambia. Misma cuenta en el sombreador (FS), en src/compositor-gl.ts y en la ruta de CPU.
+ */
+export const G_EMISION = 2.2;
+/** Peso de emisión (0–1) a partir del alfa 0–255 de la máscara (ALFA_EMISION = 250 → 1, ≥ 252,5 → 0); igual en los sombreadores. */
+export const pesoEmision = (A: number) => Math.min(1, Math.max(0, (252.5 - A) / 2));
+/** Hombro de la emisión: pie y medios como curvaFilmica, hombro desde 0,70 con techo 1,0 (asintótico: 2,0 → 0,996). */
+export const hombroEmision = (x: number) => {
+  let y = x < 0.06 ? 0.018 + (x / 0.06) ** 1.6 * (0.06 - 0.018) : x;
+  if (y > 0.7) y = 0.7 + 0.3 * (1 - Math.exp(-(y - 0.7) / 0.3));
+  return y;
+};
+/** Emisión filmada de un píxel (0–1, color antes de la película): color con la exposición de la fuente y su peso w (0–1). */
+export const emisionFilmica = (r: number, g: number, b: number): {rgb: [number, number, number]; w: number} => {
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const t = Math.min(1, Math.max(0, (L - 0.5) / 0.35)), w = t * t * (3 - 2 * t);
+  const k = 1 + (G_EMISION - 1) * w;
+  return {rgb: [hombroEmision(r * k), hombroEmision(g * k), hombroEmision(b * k)], w};
+};
+
+/**
  * Croma de la tierra DESPUÉS del calor (12-11, 2.ª vuelta del «quemado»): las ganancias de hora dorada suben la saturación
  * de la tierra (índice QUEMADO 1,15–1,37 con la tierra a R/B 1,4). Con el calor ya puesto, por encima de saturación 0,2 se
  * comprime ×0,45 hacia la luminancia del píxel, solo en la tierra (rojo ≥ azul), sin las llamas (rojo > 170/255 y
@@ -126,6 +152,7 @@ in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Positio
 const FS = `#version 300 es
 precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara; out vec4 o;
 float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
+float hombroE(float x){ float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
 void main(){
   vec4 t = texture(img, uv); vec3 c0 = floor(t.rgb*255.+.5);
   float r = L(t.r,0), g = L(t.g,1), b = L(t.b,2);
@@ -146,8 +173,17 @@ void main(){
       r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
     }
   }
+  // Blancos fílmicos (emisionFilmica en TS): lo marcado como emisión (alfa 250) llega al blanco con su hombro.
+  float e = hayMascara * clamp((252.5 - texture(mascara, uv).a * 255.) / 2., 0., 1.);
+  if (e > 0.) {
+    float tl = clamp((dot(t.rgb, vec3(.2126, .7152, .0722)) - .5) / .35, 0., 1.), we = tl * tl * (3. - 2. * tl);
+    float ke = 1. + (${G_EMISION.toFixed(2)} - 1.) * we;
+    vec3 em = vec3(hombroE(t.r * ke), hombroE(t.g * ke), hombroE(t.b * ke));
+    r += (em.r - r) * e * we; g += (em.g - g) * e * we; b += (em.b - b) * e * we;
+    Y = .2126*r + .7152*g + .0722*b;
+  }
   if (Y > 200./255.) { float a = min(.5, (Y - 200./255.) / (110./255.)); r += (Y-r)*a; g += (Y-g)*a; b += (Y-b)*a; }
-  o = vec4(r, g, b, t.a);
+  o = vec4(r, g, b, t.a + (1. - t.a) * e);
 }`;
 const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
   lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource): boolean => {
@@ -286,13 +322,19 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
     for (let i = 0; i < d.length; i += 4) {
       const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
       let r = lR[r0], g = lG[g0], b = lB[b0];
-      if (ma && ma[i + 3] < 255 && ma[i + 3] > 250) { r = lN[r0]; g = lN[g0]; b = lN[b0]; }
+      if (ma && ma[i + 3] < 255 && ma[i + 3] >= 250) { r = lN[r0]; g = lN[g0]; b = lN[b0]; }
       // Agua (azul ≥ rojo, oscura): el mar no se vuelve barro; a la hora dorada sigue azul (revisión de la lámina 11-11).
       if (b0 >= r0 && r0 + g0 + b0 < 330) {
         const a = Math.min(0.85, (b0 - r0 + 4) / 24);
         r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
       }
-      if (!(ma && ma[i + 3] < 255 && ma[i + 3] > 250)) [r, g, b] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255) as [number, number, number];
+      if (!(ma && ma[i + 3] < 255 && ma[i + 3] >= 250)) [r, g, b] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255) as [number, number, number];
+      const e = ma ? pesoEmision(ma[i + 3]) : 0;
+      if (e > 0) { // blancos fílmicos: la emisión llega al blanco (mismo cálculo que FS)
+        const {rgb, w} = emisionFilmica(r0 / 255, g0 / 255, b0 / 255);
+        r += (255 * rgb[0] - r) * e * w; g += (255 * rgb[1] - g) * e * w; b += (255 * rgb[2] - b) * e * w;
+        d[i + 3] += (255 - d[i + 3]) * e;
+      }
       const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       if (L > 200) { // luces muy altas: desaturar hacia el blanco cálido del hombro (AgX)
         const a = Math.min(0.5, (L - 200) / 110);

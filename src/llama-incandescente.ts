@@ -142,6 +142,11 @@ void main() {
   // Opaca sólo donde arde claro (sobre el humo blanco la llama sigue naranja); las capas tenues apenas tapan el fondo.
   float lum = dot(min(luz, vec3(1.0)), vec3(0.3, 0.55, 0.15));
   gl_FragColor = vec4(linearToOutputTexel(vec4(luz, 1.0)).rgb * a, min(1.0, a * mix(0.25, 1.0, smoothstep(0.15, 0.75, lum))));
+  #ifdef EMISION_MARCA
+  // Pase de marca (src/luz-piezas3d.ts): donde la llama arde clara, alfa ALFA_EMISION (250/255) con mezcla MIN; la película
+  // del mapa la lleva al blanco con un hombro que llega a 1,0 (emisionFilmica). El resto deja el alfa como estaba.
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a * lum >= 0.5 ? 250.0 / 255.0 : 1.0);
+  #endif
 }`;
 
 /** Ruido de valor 1D suave (el mismo carácter que el del sombreador) para el parpadeo de la luz de la llama en la CPU. */

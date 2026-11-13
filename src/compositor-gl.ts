@@ -9,6 +9,8 @@
 // muestras pequeñas que miden el cuadro (192×108, 160×90, 320×180), las mismas de antes y en el mismo punto del proceso.
 // Misma cuenta que la ruta clásica (?renderClasico=1), comprobada píxel a píxel por scripts/prueba-render-rapido.mjs.
 
+import {G_EMISION} from './lente-mapa';
+
 export type Paradas = [number, number][];
 export type PlanComposicion = {
   /** Profundidad de campo: niveles desenfocados de la copia nítida, cada uno con su máscara por alto (paradas en 0–1). */
@@ -157,6 +159,7 @@ uint hashU(int x, int y, int f) {
 float ruido(int x, int y, int f) { return float(hashU(x, y, f) & 65535u) / 32767.5 - 1.0; }
 vec3 px255(ivec2 q) { return a255(texelFetch(img, q, 0).rgb); }
 float Lp(float x, int c) { return tabla(lutPeli, x, c); }
+float hombroE(float x) { float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
 float sl(float b, float s) {
   if (s <= 0.5) return b - (1.0 - 2.0 * s) * b * (1.0 - b);
   float d = b <= 0.25 ? ((16.0 * b - 12.0) * b + 4.0) * b : sqrt(b);
@@ -298,6 +301,17 @@ void main() {
         float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
         float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
         r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
+      }
+    }
+    { // blancos fílmicos (emisionFilmica de src/lente-mapa.ts): la emisión marcada (alfa 250) llega al blanco
+      float e = hayMascara * clamp((252.5 - texture(mascara, uv).a * 255.) / 2., 0., 1.);
+      if (e > 0.) {
+        float tl = clamp((dot(c, vec3(.2126, .7152, .0722)) - .5) / .35, 0., 1.), we = tl * tl * (3. - 2. * tl);
+        float ke = 1. + (${G_EMISION.toFixed(2)} - 1.) * we;
+        vec3 em = vec3(hombroE(c.r * ke), hombroE(c.g * ke), hombroE(c.b * ke));
+        r += (em.r - r) * e * we; g += (em.g - g) * e * we; b += (em.b - b) * e * we;
+        Y = .2126 * r + .7152 * g + .0722 * b;
+        alfa += (1. - alfa) * e;
       }
     }
     if (Y > 200. / 255.) { float a = min(.5, (Y - 200. / 255.) / (110. / 255.)); r += (Y - r) * a; g += (Y - g) * a; b += (Y - b) * a; }
