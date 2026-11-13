@@ -148,27 +148,31 @@ export class AlmacenPiezas {
 }
 
 /**
- * Trabajos sin terminar en `base` (para reanudarlos al arrancar el servidor): los de menos de `maxHoras` con encargo.
- * Los más viejos (o rotos) se borran: el disco no se llena de piezas olvidadas.
+ * Trabajos sin terminar en `base` para reanudarlos al arrancar el servidor: los que tuvieron actividad (manifiesto o
+ * progreso) hace menos de `maxHoras` (por defecto 2 h: un servidor caído o un PC reiniciado; uno de ayer no se cuela
+ * delante del vídeo que el usuario pide hoy, aunque sus piezas siguen en disco y se usan si lo vuelve a pedir).
+ * Las carpetas sin actividad en `borrarHoras` (3 días) se borran: el disco no se llena de piezas olvidadas.
  */
-export const trabajosPendientes = (base, maxHoras = 24) => {
+export const trabajosPendientes = (base, maxHoras = 2, borrarHoras = 72) => {
   const r = [];
   if (!existsSync(base)) return r;
   for (const clave of readdirSync(base)) {
     const dir = join(base, clave);
-    let viejo = true;
+    let actividad = 0;
+    try {
+      actividad = statSync(dir).mtimeMs;
+      for (const f of ['trabajo.json', 'progreso.json']) if (existsSync(join(dir, f))) actividad = Math.max(actividad, statSync(join(dir, f)).mtimeMs);
+    } catch {
+      continue;
+    }
     const m = leerJson(join(dir, 'trabajo.json'));
-    if (m?.encargo?.proyecto && !m.terminado && Date.now() - Date.parse(m.actualizado ?? m.creado ?? 0) < maxHoras * 3600e3) {
-      viejo = false;
-      r.push({clave, ...m});
+    if (m?.actualizado) actividad = Math.max(actividad, Date.parse(m.actualizado) || 0);
+    const edadH = (Date.now() - actividad) / 3600e3;
+    if (edadH > borrarHoras) {
+      rmSync(dir, {recursive: true, force: true});
+      continue;
     }
-    if (viejo) {
-      try {
-        if (statSync(dir).isDirectory() && Date.now() - statSync(dir).mtimeMs > maxHoras * 3600e3) rmSync(dir, {recursive: true, force: true});
-      } catch {
-        /* nada */
-      }
-    }
+    if (m?.encargo?.proyecto && !m.terminado && edadH < maxHoras) r.push({clave, ...m});
   }
   return r.sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
 };

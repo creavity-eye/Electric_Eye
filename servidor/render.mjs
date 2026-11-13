@@ -1589,7 +1589,7 @@ export const encargarLote = (lista) => {
 export const reanudarPendientes = () => {
   if (!PERSISTIR || process.env.EE_RENDER_REANUDAR === '0') return [];
   const r = [];
-  for (const m of trabajosPendientes(BASE_PIEZAS)) {
+  for (const m of trabajosPendientes(BASE_PIEZAS, Number(process.env.EE_RENDER_REANUDAR_H) || 2)) {
     if (m.estado === 'fallido') continue;
     try {
       const t = encargarRender({...m.encargo, id: m.id});

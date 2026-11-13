@@ -76,13 +76,23 @@ await caso('piezas en disco: cada página escribe con su sufijo, solo la primera
     a.guardarProgreso(27);
     assert.equal(new AlmacenPiezas(base, clave).leerProgreso(), 27);
     assert.equal(trabajosPendientes(base).length, 1);
-    // Un trabajo de hace 3 días se olvida y su carpeta se borra (el disco no se llena de piezas olvidadas).
+    // Uno de hace 5 h no se reanuda solo (no se cuela delante del vídeo de hoy) pero sus piezas se quedan; uno de hace
+    // 4 días se olvida y su carpeta se borra (el disco no se llena de piezas olvidadas).
+    const envejecer = (a, horas) => {
+      const m = JSON.parse(readFileSync(a.manifiesto, 'utf8'));
+      writeFileSync(a.manifiesto, JSON.stringify({...m, actualizado: new Date(Date.now() - horas * 3600e3).toISOString()}));
+      const f = new Date(Date.now() - horas * 3600e3);
+      utimesSync(a.manifiesto, f, f);
+      utimesSync(a.dir, f, f);
+    };
+    const ayer = new AlmacenPiezas(base, 'ayer');
+    ayer.guardar({id: 'y', piezas: [{k: 0, desde: 0, hasta: 1}], encargo: {proyecto: {}}});
+    envejecer(ayer, 5);
     const viejo = new AlmacenPiezas(base, 'viejo');
     viejo.guardar({id: 'v', piezas: [{k: 0, desde: 0, hasta: 1}], encargo: {proyecto: {}}});
-    const m = JSON.parse(readFileSync(viejo.manifiesto, 'utf8'));
-    writeFileSync(viejo.manifiesto, JSON.stringify({...m, actualizado: new Date(Date.now() - 72 * 3600e3).toISOString()}));
-    utimesSync(viejo.dir, new Date(Date.now() - 72 * 3600e3), new Date(Date.now() - 72 * 3600e3));
+    envejecer(viejo, 96);
     assert.deepEqual(trabajosPendientes(base).map((x) => x.id), ['abc']);
+    assert.ok(existsSync(ayer.dir), 'las piezas de hace 5 h se conservan');
     assert.ok(!existsSync(viejo.dir));
   } finally {
     rmSync(base, {recursive: true, force: true});
