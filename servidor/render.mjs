@@ -5,12 +5,13 @@
 import {regresoPropulsorVisible} from './regreso-propulsor.mjs';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {freemem, homedir, hostname, tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {combinarCalidad, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
+import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, RitmoRender, textoEstado, trabajosPendientes} from './render-fiable.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
 // EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
 const ajustes = new URLSearchParams();
@@ -277,7 +278,7 @@ const recortarTrabajos = () => {
 // ritmo ya medido, el margen nunca baja de 4 fotogramas. EE_RENDER_SIN_PROGRESO_S lo fija a mano.
 const SIN_PROGRESO_S = Number(process.env.EE_RENDER_SIN_PROGRESO_S) || 0;
 const limiteSinProgreso = (t) => {
-  if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
+  if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000 * (t.tramos ? 3 : 1);
   const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
   const m = mediana(t.duraciones ?? []);
   // Por piezas en paralelo cada página tiene su vigilante (y repite solo su pieza): el del trabajo entero, con más margen.
@@ -419,17 +420,87 @@ const abrirNavegador = async (abortado = () => false, abierto = () => undefined)
 const publico = (t) => {
   // Sin el proyecto entero ni el control interno: la respuesta debe ser ligera.
   const {cancelar: _c, proyecto: _p, medida: _m, control: _k, duraciones: _d, ultimoLatido: _u, ultimoFotograma: _f, agotados: _a,
-    tramos: _t, progresoTramos: _pt, intentosSimulados: _is, hechoInicio: _hi, ...resto} = t;
+    tramos: _t, progresoTramos: _pt, intentosSimulados: _is, hechoInicio: _hi, interno: _in, encargoBruto: _eb, ...resto} = t;
+  const enCola = t.fase === 'en cola';
+  const segundos = enCola ? 0 : Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000);
+  const v = t.interno;
+  if (v && !t.fin && !enCola) {
+    // Por piezas: lo que queda con el ritmo REAL de los últimos 2 min (todas las páginas, también lo que se rehace) y los
+    // fotogramas que de verdad faltan (no la barra, que nunca baja). Sin medida aún o sin fotogramas en 1 min: null
+    // («calculando» / «sin avance»), nunca un «~0:00» que no se mueve (12-11, PC del usuario: 1398/1980 parado).
+    const fpsMedido = v.ritmo.fps();
+    const quieto = (v.ritmo.sinFotogramasS() ?? 0) > 60;
+    const falta = Math.max(0, v.total - v.progreso.real);
+    const restante = quieto ? null : falta ? v.ritmo.eta(falta, 5 + v.piezas().total * 0.5) : t.fase === 'cerrando' ? null : 0;
+    return {...resto, segundos, restante, fps: fpsMedido == null ? null : +fpsMedido.toFixed(3), piezas: v.piezas(), paginas: v.paginas(),
+      sinAvanceS: Math.round(v.sinAvanceS()), libreGB: +v.libreGB().toFixed(1), prevision: t.prevision ?? null, escalado: t.escalado ?? null,
+      detalle: detalleDe(t, {fps: fpsMedido, restante, quieto, sinAvanceS: v.sinAvanceS()})};
+  }
   // Lo que falta se estima con el ritmo real de fotogramas (sin contar la carga del mapa).
   // (inicioFotogramas se marca al terminar el primer fotograma: desde ahí van hecho − 1.)
-  // Con piezas en paralelo, hecho es la suma de todas: el ritmo agregado (fotogramas por segundo de todas a la vez).
   const desdeInicio = t.inicioFotogramas ? t.hecho - (t.hechoInicio ?? 1) : 0;
   const ritmo = t.inicioFotogramas && desdeInicio >= 2 ? (Date.now() - t.inicioFotogramas) / 1000 / desdeInicio : null;
-  const enCola = t.fase === 'en cola';
+  // Sin ritmo medido, la estimación previa menos lo transcurrido; si ya se pasó, null («calculando»), nunca 0.
+  const previo = t.estimado ? t.estimado.segundos - Math.round((Date.now() - t.inicio) / 1000) : null;
   const restante = t.fin ? null : enCola ? t.estimado?.segundos ?? null
     : ritmo ? Math.round(ritmo * Math.max(0, t.total - t.hecho))
-      : t.estimado ? Math.max(0, t.estimado.segundos - Math.round((Date.now() - t.inicio) / 1000)) : null;
-  return {...resto, segundos: enCola ? 0 : Math.round(((t.fin ?? Date.now()) - t.inicio) / 1000), restante};
+      : previo != null && previo > 0 ? previo : null;
+  return {...resto, segundos, restante, detalle: detalleDe(t, {restante})};
+};
+
+/** Una línea clara de lo que pasa (interfaz y consola), en el idioma del proyecto. */
+const detalleDe = (t, {fps = null, restante = null, quieto = false, sinAvanceS = 0} = {}) => {
+  const en = t.idioma === 'en';
+  const T = (es, ing) => (en ? ing : es);
+  const F = (x) => (en ? String(+x.toFixed(2)) : String(+x.toFixed(2)).replace('.', ','));
+  if (t.fase === 'en cola') return T('En cola: empieza cuando acabe el anterior', 'Queued: starts when the previous one ends');
+  if (t.fase === 'preparando') return T('Abriendo el navegador y cargando el mapa', 'Opening the browser and loading the map');
+  if (t.fase === 'cerrando') return T('Uniendo las piezas y guardando el vídeo', 'Joining the pieces and saving the video');
+  if (t.fase === 'reintentando') return T(`Reintentando desde lo guardado: ${t.error ?? ''}`, `Retrying from what is saved: ${t.error ?? ''}`);
+  if (t.fase === 'listo') return T(`Listo: ${t.ruta ?? ''}`, `Done: ${t.ruta ?? ''}`);
+  if (t.fase === 'error') return T(`Falló: ${t.error ?? ''}`, `Failed: ${t.error ?? ''}`);
+  if (t.fase === 'cancelado') return T('Cancelado', 'Cancelled');
+  const partes = [];
+  if (fps != null) partes.push(`${F(fps)} ${T('fotogramas/s', 'frames/s')}`);
+  if (quieto) partes.push(T(`sin fotogramas nuevos desde hace ${duracionTexto(sinAvanceS)}`, `no new frames for ${duracionTexto(sinAvanceS)}`));
+  else if (restante == null) partes.push(T('midiendo la velocidad', 'measuring the speed'));
+  if (t.gpu === false) partes.push(T('SIN tarjeta gráfica (muy lento)', 'NO graphics card (very slow)'));
+  if (t.aviso) partes.push(t.aviso);
+  return partes.join(' · ');
+};
+
+/** Datos del estado en texto (salidas/estado-render.txt y /api/render/estado-texto) de un trabajo. */
+const datosEstado = (t) => {
+  const q = publico(t);
+  const queHacer = t.fase === 'error'
+    ? (/memoria/i.test(t.error ?? '') ? 'cierra programas que gasten memoria (pestañas de Brave, juegos) y vuelve a lanzarlo: sigue desde las piezas guardadas.'
+      : /tarjeta|software|swiftshader/i.test(t.error ?? '') ? 'revisa los controladores de la tarjeta gráfica (NVIDIA) y vuelve a lanzarlo.'
+        : /internet|teselas|red/i.test(t.error ?? '') ? 'revisa la conexión a internet y vuelve a lanzarlo: sigue desde las piezas guardadas.'
+          : 'vuelve a lanzarlo: sigue desde las piezas guardadas, no empieza de cero. Si falla igual, manda salidas/estado-render.txt y el registro del servidor.')
+    : t.gpu === false ? 'el PC está dibujando SIN tarjeta gráfica: revisa los controladores de NVIDIA (el render irá muy lento).'
+      : q.sinAvanceS >= 120 ? 'espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.' : null;
+  return {fase: t.fase, titulo: t.titulo, formato: t.formato, hecho: t.hecho, total: t.total, piezas: q.piezas, paginas: q.paginas,
+    tarjeta: t.tarjeta, gpu: t.gpu, fps: q.fps ?? null, libreGB: q.libreGB ?? freemem() / 2 ** 30,
+    transcurridoS: t.primerInicio ? Math.round(((t.fin ?? Date.now()) - t.primerInicio) / 1000) : q.segundos,
+    restanteS: q.restante, sinAvanceS: q.sinAvanceS ?? null, limiteSinAvanceS: t.interno?.limiteSinAvanceS?.() ?? null,
+    prevision: [t.prevision, t.escalado].filter(Boolean).join(' · ') || null, aviso: t.aviso, error: t.fase === 'error' ? t.error : t.ultimoError ?? null,
+    ruta: t.ruta, queHacer};
+};
+let ultimoEstado = null;
+/** Escribe salidas/estado-render.txt (texto plano, español claro). Nunca falla: el render sigue aunque no se pueda escribir. */
+const escribirEstado = (t) => {
+  try {
+    ultimoEstado = textoEstado(datosEstado(t));
+    mkdirSync(DIR_SALIDAS_LOCAL, {recursive: true});
+    escribirAtomico(ARCHIVO_ESTADO, ultimoEstado);
+  } catch {
+    /* sin permiso de escritura: queda la API */
+  }
+};
+/** El estado en texto del trabajo en marcha (o del último). */
+export const estadoTexto = () => {
+  const t = enMarcha ?? [...trabajos.values()].at(-1);
+  return t ? textoEstado(datosEstado(t)) : ultimoEstado ?? 'ELECTRIC EYE · ESTADO DEL RENDER\nFase: SIN RENDERS\n';
 };
 
 /** Aviso del puente si D: falló y se guardó en la carpeta local (para decirlo junto al vídeo). */
@@ -539,14 +610,48 @@ const motorSimulado = async (t, ctl) => {
   return {ruta: (await r.json()).ruta, codec: 'simulado', mb: 0, calidad: null, codificador: 'simulado'};
 };
 
-// ── Render en paralelo por piezas (servidor/tramos.mjs) ─────────────────────────────────────────────────────
+// ── Render en paralelo por piezas (servidor/tramos.mjs, servidor/render-fiable.mjs) ─────────────────────────────────
 // N páginas, cada una en su navegador (su propio proceso de GPU: una página que se cuelga o se queda sin memoria no tumba
 // a las demás), dibujan a la vez piezas contiguas del vídeo. Cada página sigue de una pieza a la siguiente sin
-// recalentar; la que acaba antes roba piezas del final de la que más tiene. Si una página falla o se cuelga, se cierra su
-// navegador y se repite SOLO su pieza (en un navegador nuevo, calentando el segundo anterior); lo ya hecho se queda en
-// disco, también si falla el trabajo entero y se reintenta. El progreso es la suma de todas y nunca baja.
+// recalentar; la que acaba antes roba piezas del final de la que más tiene y, si ya no queda nada que robar, DUPLICA la
+// pieza de una página mucho más lenta (gana la primera que termina). Si una página falla, se cae o se cuelga, se cierra
+// SU navegador (su proceso) y se repite SOLO su pieza; la llamada en curso se corta en el acto (nunca una espera
+// infinita, aunque el navegador no conteste al cierre). Las piezas terminadas se guardan en disco (AlmacenPiezas): si
+// se reinicia el trabajo o el servidor, sigue donde iba. Sin fotogramas nuevos en ninguna página en SIN_AVANCE, el
+// trabajo se corta con el motivo (y se reintenta desde lo guardado). El progreso es la suma de todas y nunca baja; lo que
+// queda se mide con el ritmo real de los últimos 2 min y los fotogramas que de verdad faltan.
 /** Veces que se repite una misma pieza antes de dar el render por fallido. */
 const REINTENTOS_PIEZA = 3;
+const coma2 = (x) => x.toFixed(2).replace('.', ',');
+/** Sin ningún fotograma nuevo en todo el trabajo en este tiempo, se corta (EE_RENDER_SIN_AVANCE_S lo fija). */
+const sinAvanceMs = (t) => (Number(process.env.EE_RENDER_SIN_AVANCE_S) || (t.gpu === false ? 30 * 60 : 10 * 60)) * 1000;
+/** Segundos de cada medida del banco (ritmo antes y después de abrir una página más). */
+const BANCO_S = Number(process.env.EE_RENDER_BANCO_S) || 25;
+/** Presupuesto de tiempo: por encima se avisa ANTES (en cuanto el banco lo mide). */
+const PRESUPUESTO_S = Number(process.env.EE_RENDER_PRESUPUESTO_MIN || 30) * 60;
+/** Carpeta de las piezas guardadas y del estado en texto (EE_SALIDAS_LOCAL en las pruebas). */
+const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIR_SALIDAS_LOCAL = process.env.EE_SALIDAS_LOCAL ? resolve(process.env.EE_SALIDAS_LOCAL) : join(RAIZ_REPO, 'salidas');
+const BASE_PIEZAS = process.env.EE_RENDER_PIEZAS_DIR ? resolve(process.env.EE_RENDER_PIEZAS_DIR) : join(DIR_SALIDAS_LOCAL, 'piezas-render');
+export const ARCHIVO_ESTADO = join(DIR_SALIDAS_LOCAL, 'estado-render.txt');
+/** Con el render simulado (pruebas) solo se escribe en disco si la prueba da su carpeta. */
+const PERSISTIR = !SIMULADO || Boolean(process.env.EE_SALIDAS_LOCAL || process.env.EE_RENDER_PIEZAS_DIR);
+/** Versión de la página del render: piezas de otra versión no se mezclan (dist/version.json o el HTML compilado). */
+let versionCache = null;
+const versionPagina = () => versionCache ??= (() => {
+  for (const f of ['version.json', 'render.html']) {
+    try {
+      return createHash('sha1').update(readFileSync(join(RAIZ_REPO, 'dist', f))).digest('hex').slice(0, 12);
+    } catch {
+      /* siguiente */
+    }
+  }
+  return 'dev';
+})();
+/** Clave del trabajo: lo que cambia la imagen o el destino (mismo encargo = mismas piezas en disco). */
+const claveDe = (t) => claveTrabajo({proyecto: t.proyecto, anchoCss: t.anchoCss, vista: t.vista ?? null, borrador: Boolean(t.borrador),
+  carpeta: t.carpeta ?? null, archivo: t.archivo ?? null, ajustes: ajustes.toString(), fps: process.env.EE_RENDER_FPS ?? null,
+  ancho: process.env.EE_RENDER_ANCHO ?? null, version: versionPagina(), simulado: SIMULADO || null});
 
 /** Una página de render que dibuja piezas (navegador real). `recibir(k, tipo, nombre, buffer)` guarda lo que envía. */
 const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatido, alFallo}) => {
@@ -556,11 +661,13 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
     alLatido();
     ctl.alCerrar(() => cerrarNavegador(l));
   });
+  const pid = (lanzado ?? abierto).servidor?.process?.()?.pid ?? null;
   const pag = abierto.pag;
   pag.on('console', (m) => {
     if (m.type() === 'error') console.log(`  [render ${w + 1}] ${m.text().slice(0, 200)}`);
   });
-  pag.on('crash', () => alFallo(new Error('La página del render se cerró de golpe (falta de memoria o de la tarjeta gráfica).')));
+  pag.on('crash', () => alFallo(new Error('la página del render se cayó (falta de memoria o de la tarjeta gráfica)')));
+  (lanzado ?? abierto).nav?.on?.('disconnected', () => alFallo(new Error('el navegador de la página se cerró')));
   await pag.exposeFunction('eeProgresoPieza', (k, h) => alProgreso(k, h));
   await pag.exposeFunction('eeTeselasAgotadas', () => (t.agotadoAhora = true));
   // Lo que envía la página (vídeo de la pieza, hojas y fotogramas de revisión) se queda aquí: nunca sale a la red.
@@ -587,44 +694,64 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   const cod = process.env.EE_RENDER_CODIFICADOR ?? ((t.tramos?.n ?? 1) > 1 ? 'software' : 'auto');
   const info = await pag.evaluate(([p, ancho, vista, c]) => window.eeAbrirPiezas(p, ancho, vista, c), [t.proyecto, t.anchoCss, t.vista, cod]);
   alLatido();
-  return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, codificador: info.codificador,
-    pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => window.eePieza(k1, d, h), [k, desde, hasta]),
+  return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, codificador: info.codificador, pid,
+    // eeCancelar se limpia en cada pieza: cancelar el duplicado perdedor no debe cancelar las piezas siguientes.
+    pieza: (k, desde, hasta) => pag.evaluate(([k1, d, h]) => { window.eeCancelar = false; return window.eePieza(k1, d, h); }, [k, desde, hasta]),
     cancelar: () => pag.evaluate(() => (window.eeCancelar = true)).catch(() => undefined),
     cerrar: () => cerrarNavegador(lanzado ?? abierto)};
 };
 
 /**
- * Página simulada (EE_RENDER_SIMULADO con EE_RENDER_TRAMOS ≥ 2; scripts/prueba-render-tramos.mjs): mismos pasos y
- * reintentos sin navegador. «[fallar-pieza]» en el nombre hace fallar la segunda pieza a mitad en su primer intento;
- * «[colgar-pieza]» la cuelga (el vigilante de la página la corta).
+ * Página simulada (EE_RENDER_SIMULADO con EE_RENDER_TRAMOS ≥ 1; scripts/prueba-render-tramos.mjs y
+ * scripts/prueba-render-fiable.mjs): mismos pasos y reintentos sin navegador. Marcas en el nombre del proyecto (todas en
+ * el primer intento de la pieza 1, a mitad): «[fallar-pieza]» falla; «[colgar-pieza]» se cuelga hasta que se cierra;
+ * «[colgar-duro]» se cuelga y NO contesta al cierre (navegador que no muere); «[caer-pieza]» la página se cae (crash) y la
+ * llamada nunca vuelve; «[lenta-pieza]» va 40 veces más lenta (con latido); «[parar-todo]» ninguna página vuelve a dar
+ * fotogramas (pero siguen vivas); «[gpu-saturada]» cada fotograma tarda tanto más cuantas más páginas hay abiertas.
  */
-const abrirTrabajadorSimulado = async (t, ctl, w, {alProgreso, alLatido}) => {
+let simuladasAbiertas = 0;
+const abrirTrabajadorSimulado = async (t, ctl, w, {alProgreso, alLatido, alFallo, recibir}) => {
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   await esperar(Number(process.env.EE_RENDER_SIMULADO_PREPARAR ?? 300));
   alLatido();
   let cerrado = false, cancelado = false;
+  simuladasAbiertas++;
   const intentos = (t.intentosSimulados ??= new Map());
-  return {tarjeta: 'simulada', gpu: true, codificador: 'simulado',
+  const nombre = String(t.proyecto?.nombre);
+  return {tarjeta: 'simulada', gpu: true, codificador: 'simulado', pid: null,
     pieza: async (k, desde, hasta) => {
+      cancelado = false;
       const n = (intentos.get(k) ?? 0) + 1;
       intentos.set(k, n);
-      const nombre = String(t.proyecto?.nombre);
+      t.piezasEmpezadas = (t.piezasEmpezadas ?? 0) + 1;
       for (let i = desde; i < hasta; i++) {
         if (cerrado) throw new Error('Navegador cerrado');
         if (cancelado) throw new Error('Exportación cancelada');
+        if (nombre.includes('[parar-todo]') && i >= desde + 2) {
+          for (;;) { await esperar(100); alProgreso(k, i - desde); if (cerrado) throw new Error('Navegador cerrado'); if (cancelado) throw new Error('Exportación cancelada'); }
+        }
         if (k === 1 && n === 1 && i === Math.floor((desde + hasta) / 2)) {
           if (nombre.includes('[fallar-pieza]')) throw new Error('Pieza fallida (simulado)');
           if (nombre.includes('[colgar-pieza]')) await new Promise((ok) => { const r = setInterval(() => cerrado && (clearInterval(r), ok()), 50); });
+          if (nombre.includes('[colgar-duro]')) await new Promise(() => undefined);
+          if (nombre.includes('[caer-pieza]')) {
+            alFallo(new Error('la página del render se cayó (simulado)'));
+            await new Promise(() => undefined);
+          }
           if (cerrado) throw new Error('Navegador cerrado');
         }
-        await esperar(SIMULADO);
+        const lenta = nombre.includes('[lenta-pieza]') && k === 1 && n === 1 ? 40 : 1;
+        const saturada = nombre.includes('[gpu-saturada]') ? Math.max(1, simuladasAbiertas) : 1;
+        await esperar(SIMULADO * lenta * saturada);
+        if (cerrado) throw new Error('Navegador cerrado');
         alProgreso(k, i - desde + 1);
       }
+      recibir(k, 'video', 'pieza.mp4', Buffer.from(`vídeo simulado ${k}`));
       return {codec: 'simulado', codificador: 'simulado', tarjeta: 'simulada', extension: 'mp4', calentados: 0,
         calidad: {cambios: [], hervores: [], reflejos: [], tapadas: [], bajoPanel: []}, hojas: {porHoja: 60, columnas: 10, fps: 30, imagenes: 0, fotogramas: 0}};
     },
     cancelar: async () => void (cancelado = true),
-    cerrar: async () => void (cerrado = true)};
+    cerrar: async () => { if (!cerrado) simuladasAbiertas--; cerrado = true; }};
 };
 
 /** Sube un archivo al puente como lo haría la página (subirArchivo / subirRevision de src/puente.ts). */
@@ -641,29 +768,74 @@ const motorTramos = async (t, ctl, nPedido) => {
   const total = Math.max(1, Math.round(p.duracion * fps));
   t.medida = {ancho: p.ancho, alto: p.alto, fps, vistas: vistasPorFotograma(p)};
   t.total = total;
-  // Lo hecho en un intento anterior del trabajo se conserva (t.tramos viaja en el reintento): solo faltan las demás piezas.
+  const almacen = new AlmacenPiezas(BASE_PIEZAS, t.clave ??= claveDe(t));
+  // Lo hecho en un intento anterior se conserva: en memoria (t.tramos viaja en el reintento) y en disco (reinicio del
+  // servidor o encargo repetido): solo faltan las demás piezas, con el MISMO reparto que entonces.
   if (!t.tramos) {
+    const guardado = almacen.leer();
     const n0 = nPedido ?? tramosAutomaticos({total, fps, gpu: tarjetaConocida()?.gpu});
-    const piezas = repartirPiezas(total, fps, segundosPieza(total, fps, n0)).map((x) => ({...x, intentos: 0, archivo: null, resultado: null}));
-    t.tramos = {n: n0, piezas, dir: SIMULADO ? null : mkdtempSync(join(tmpdir(), `ee-render-${t.id}-`)), hojas: new Map(), fotogramas: new Map()};
+    const casa = guardado?.piezas?.length && guardado.total === total && guardado.piezas.at(-1).hasta === total;
+    const reparto = casa ? guardado.piezas : repartirPiezas(total, fps, segundosPieza(total, fps, n0));
+    const piezas = reparto.map(({k, desde, hasta}) => ({k, desde, hasta, intentos: 0, archivo: null, resultado: null, hojas: new Map()}));
+    t.tramos = {n: n0, piezas, hojas: new Map(), fotogramas: new Map(), reanudadas: 0, duplicadas: 0};
   }
   const tr = t.tramos;
+  if (PERSISTIR) try {
+    almacen.guardar({id: t.id, total, fps, piezas: tr.piezas.map(({k, desde, hasta}) => ({k, desde, hasta})), estado: 'en marcha',
+      creado: t.encargado ? new Date(t.encargado).toISOString() : new Date().toISOString(), encargo: encargoDe(t)});
+  } catch (e) {
+    console.log(`  [render] No puedo guardar las piezas en disco (${e?.message ?? e}): si se corta, empezará de cero.`);
+  }
   const progreso = t.progresoTramos ??= new ProgresoTramos(total);
+  // La barra sigue donde estaba antes del reinicio (nunca vuelve atrás); lo que queda se mide con lo hecho de verdad.
+  if (PERSISTIR) progreso.mostrado = Math.max(progreso.mostrado, Math.min(total, almacen.leerProgreso()));
+  for (const [k, d] of almacen.terminadas()) {
+    const pz = tr.piezas[k];
+    if (!pz || pz.resultado) continue;
+    Object.assign(pz, {resultado: d.resultado, archivo: d.archivo, hojas: d.hojas, reanudada: true});
+    tr.reanudadas++;
+  }
   for (const pz of tr.piezas) if (pz.resultado) progreso.terminar(pz.k, pz.hasta - pz.desde);
+  t.hecho = Math.max(t.hecho ?? 0, progreso.mostrado);
+  if (tr.reanudadas) console.log(`  [render] Sigo donde iba: ${tr.reanudadas} de ${tr.piezas.length} piezas ya estaban hechas en disco (${progreso.real}/${total} fotogramas).`);
   const pendientes = tr.piezas.filter((pz) => !pz.resultado);
-  const colas = repartirTrabajadores(pendientes, tr.n);
+  const colas = repartirTrabajadores(pendientes.length ? pendientes : [], tr.n);
   t.tramosActivos = colas.length;
-  const avisar = () => ctl.progreso(progreso.mostrado, total, 'Renderizando');
+  const ritmo = new RitmoRender({minS: Math.min(20, BANCO_S)});
+  const marcas = []; // instantes de cada fotograma dibujado (banco: ritmo antes y después de abrir una página)
+  const ritmoUltimos = (s) => {
+    const desde = Date.now() - s * 1000;
+    let n = 0;
+    for (let i = marcas.length - 1; i >= 0 && marcas[i] >= desde; i--) n++;
+    return n / s;
+  };
+  let ultimoAvance = Date.now(), maxReal = progreso.real;
+  const avisar = () => {
+    if (progreso.real > maxReal) { maxReal = progreso.real; ultimoAvance = Date.now(); }
+    ctl.progreso(progreso.mostrado, total, 'Renderizando');
+  };
   console.log(`  Render en paralelo: ${colas.length} página(s) · ${tr.piezas.length} piezas (${pendientes.length} por hacer) de ${total} fotogramas`);
   const trabajadores = [];
   // Memoria (12-11, PC del usuario: 6 páginas con el mapa a 4K + Brave agotaron los 31 GB y el sistema mató el render):
   // cada página nueva se abre solo con memoria libre de sobra y de una en una; si la memoria baja durante el render, la
   // última página se retira y sus piezas pasan a las demás (nunca se tumba el PC). EE_LIBRE_GB fija la lectura (pruebas).
-  const memoriaBaja = SIMULADO && String(p.nombre ?? '').includes('[memoria-baja]'); // prueba: 3 GB libres simulados
-  const libreGB = () => (memoriaBaja ? 3 : process.env.EE_LIBRE_GB ? Number(process.env.EE_LIBRE_GB) : freemem() / 2 ** 30);
+  const nombreP = String(p.nombre ?? '');
+  const memoriaBaja = SIMULADO && nombreP.includes('[memoria-baja]'); // prueba: 3 GB libres simulados
+  // Prueba: 1 GB libre durante 2,5 s poco después de que haya dos páginas dibujando.
+  const memoriaCritica = SIMULADO && nombreP.includes('[memoria-critica]');
+  let criticaDesde = null;
+  const libreGB = () => {
+    if (memoriaBaja) return 3;
+    if (memoriaCritica) {
+      if (criticaDesde == null && trabajadores.filter((x) => x.hechos > 0 && x.pieza).length >= 2) criticaDesde = Date.now() + 200;
+      if (criticaDesde != null && Date.now() >= criticaDesde && Date.now() < criticaDesde + 2500) return 1;
+    }
+    return process.env.EE_LIBRE_GB ? Number(process.env.EE_LIBRE_GB) : freemem() / 2 ** 30;
+  };
   const MEM_ABRIR = Number(process.env.EE_RENDER_MEM_ABRIR_GB ?? 5), MEM_RETIRAR = Number(process.env.EE_RENDER_MEM_RETIRAR_GB ?? 2.5);
   const MEM_CRITICA = Number(process.env.EE_RENDER_MEM_CRITICA_GB ?? 1.2);
   const vivos = new Set();
+  let parado = false; // el banco o la memoria dicen que no se abran más páginas
   const retirar = (w, motivo) => {
     vivos.delete(w);
     const otras = [...vivos].filter((v) => v !== w);
@@ -674,24 +846,29 @@ const motorTramos = async (t, ctl, nPedido) => {
     console.log(`  [render ${w + 1}] me retiro (${motivo}; ${libreGB().toFixed(1)} GB libres): mis piezas pasan a la página ${destino + 1}`);
     return true;
   };
-  const recibir = (k, tipo, nombre, buf) => {
+  /** Lo que envía la página w: cada intento escribe con su sufijo (dos páginas con la misma pieza no se pisan). */
+  const recibir = (w, k, tipo, nombre, buf) => {
     const pz = tr.piezas[k];
     if (!pz) throw new Error(`Pieza ${k} desconocida`);
+    const tw = trabajadores.find((x) => x.w === w);
+    tw?.latir();
     if (tipo === 'video') {
-      pz.archivoPendiente = join(tr.dir, `pieza-${String(k).padStart(3, '0')}${/\.webm$/.test(nombre) ? '.webm' : '.mp4'}`);
-      writeFileSync(pz.archivoPendiente, buf);
-    } else if (tipo === 'hoja') {
-      const f = join(tr.dir, `hoja-${k}-${nombre}.jpg`);
-      writeFileSync(f, buf);
-      tr.hojas.set(`${k}:${nombre}`, f);
-    } else if (tipo === 'fotograma') {
-      mkdirSync(join(tr.dir, 'fotogramas'), {recursive: true});
+      if (PERSISTIR) {
+        mkdirSync(almacen.dir, {recursive: true});
+        const f = almacen.rutaIntento(k, w, /\.webm$/.test(nombre) ? 'webm' : 'mp4');
+        writeFileSync(f, buf);
+        if (tw) tw.archivoIntento = f;
+      }
+    } else if (tipo === 'hoja' && PERSISTIR) {
+      mkdirSync(almacen.dir, {recursive: true});
+      writeFileSync(almacen.rutaHojaIntento(k, w, nombre), buf);
+    } else if (tipo === 'fotograma' && PERSISTIR) {
       const limpio = nombre.replace(/[^\w.\- ]+/g, '_');
-      writeFileSync(join(tr.dir, 'fotogramas', limpio), buf);
-      tr.fotogramas.set(limpio, join(tr.dir, 'fotogramas', limpio));
+      writeFileSync(almacen.rutaFotograma(limpio), buf);
     }
   };
   const abrir = SIMULADO ? abrirTrabajadorSimulado : abrirTrabajadorNavegador;
+  const msFotograma = (tw) => mediana(tw.duraciones) ?? mediana(trabajadores.flatMap((x) => x.duraciones));
   /** Roba la última pieza sin empezar de la cola que más fotogramas tiene por hacer. */
   const robar = () => {
     let mejor = null, max = 0;
@@ -702,105 +879,203 @@ const motorTramos = async (t, ctl, nPedido) => {
     }
     return mejor?.pop() ?? null;
   };
+  /**
+   * Sin nada que robar: duplica la pieza en curso de otra página si a esa le falta mucho más de lo que tardaría esta en
+   * hacerla entera (con su calentamiento). Arregla la cola larga del final (12-11: 1398/1980 parado con «~0:00»).
+   */
+  const duplicar = (tw) => {
+    const mio = msFotograma(tw);
+    if (!mio) return null;
+    let mejor = null, ventaja = 0;
+    for (const otro of trabajadores) {
+      const pz = otro.pieza;
+      if (otro === tw || !pz || pz.resultado || pz.duplicada) continue;
+      const falta = pz.hasta - pz.desde - (otro.hechos ?? 0);
+      // Su ritmo en ESTA pieza (los últimos fotogramas): la mediana de toda la página escondía una pieza que se volvió lenta.
+      const suyo = otro.hechos >= 2 ? mediana(otro.duraciones.slice(-Math.min(5, otro.hechos - 1))) : null;
+      const sinAvanzarS = (Date.now() - (otro.ultimo || otro.inicioPieza || Date.now())) / 1000;
+      const suEta = suyo ? falta * suyo + Math.max(0, sinAvanzarS * 1000 - 4 * suyo) : sinAvanzarS > 30 ? Infinity : 0;
+      const miEta = (pz.hasta - pz.desde + fps) * mio + 10000;
+      if (suEta > 1.5 * miEta && suEta - miEta > ventaja) { ventaja = suEta - miEta; mejor = pz; }
+    }
+    if (mejor) {
+      mejor.duplicada = true;
+      tr.duplicadas++;
+      console.log(`  [render ${tw.w + 1}] duplico la pieza ${mejor.k} (${(mejor.desde / fps).toFixed(0)}–${(mejor.hasta / fps).toFixed(0)} s): la página que la tiene va mucho más lenta`);
+    }
+    return mejor;
+  };
   const limitePagina = (tw) => {
     if (SIN_PROGRESO_S) return SIN_PROGRESO_S * 1000;
     const base = t.gpu === false ? 15 * 60 * 1000 : 120 * 1000;
     const m = mediana(tw.duraciones);
     return Math.max(base, m ? 4 * m : 0);
   };
+  let fatal = null;
   const trabajador = async (w, cola) => {
-    const tw = {w, latido: Date.now(), duraciones: [], ultimo: 0, sesion: null, pieza: null, fallo: null};
+    const tw = {w, latido: Date.now(), duraciones: [], ultimo: 0, sesion: null, pieza: null, fallo: null, hechos: 0, pid: null, estado: 'abriendo'};
     trabajadores.push(tw);
-    const latido = () => { tw.latido = Date.now(); ctl.latido(); };
+    tw.latir = () => { tw.latido = Date.now(); ctl.latido(); };
     const cerrarSesion = async () => {
       const s = tw.sesion;
       tw.sesion = null;
       if (s) await Promise.race([s.cerrar().catch(() => undefined), esperarMs(20000)]);
     };
     tw.romper = (e) => {
-      // Página colgada o rota: se cierra su navegador; la llamada en curso falla y la pieza se repite.
+      // Página colgada, caída o retirada: se cierra SU navegador (su proceso) y la llamada en curso se corta YA (aunque
+      // el navegador no conteste al cierre); la pieza se repite (o la hace otra página).
       if (tw.fallo) return;
       tw.fallo = e;
+      if (tw.sesion?.pid) console.log(`  [render ${w + 1}] cierro su navegador (PID ${tw.sesion.pid}): ${e?.message ?? e}`);
+      tw.alRomper?.(e);
       void cerrarSesion();
     };
     vivos.add(w);
-    let retirada = false;
     try {
       for (;;) {
         ctl.comprobar();
+        if (fatal || tr.piezas.every((x) => x.resultado)) break;
         if (vivos.size > 1 && libreGB() < MEM_RETIRAR && retirar(w, 'poca memoria')) break;
-        const pz = cola.shift() ?? robar();
-        if (!pz) break;
+        if (tw.retirar && retirar(w, tw.retirar)) break;
+        const pz = cola.shift() ?? robar() ?? duplicar(tw);
+        if (!pz) {
+          // Nada que robar ni que duplicar aún: si otras páginas siguen con piezas, esta espera (lista para duplicar una
+          // que se vuelva lenta o rehacer la de una página que se caiga); si no, termina.
+          if (trabajadores.some((x) => x !== tw && x.pieza && !x.pieza.resultado)) {
+            tw.estado = 'esperando';
+            await esperarMs(SIMULADO ? 100 : 2000);
+            continue;
+          }
+          break;
+        }
+        if (pz.resultado) continue;
         tw.pieza = pz;
+        tw.inicioPieza = Date.now();
+        tw.archivoIntento = null;
         try {
           tw.fallo = null;
+          const rotura = new Promise((_, mal) => (tw.alRomper = mal));
+          rotura.catch(() => undefined);
           if (!tw.sesion) {
-            latido();
-            tw.sesion = await abrir(t, ctl, w, {recibir, alLatido: latido, alFallo: (e) => tw.romper(e),
+            tw.latir();
+            tw.estado = 'abriendo';
+            const sesion = await Promise.race([abrir(t, ctl, w, {recibir: (k, tipo, nombre, buf) => recibir(w, k, tipo, nombre, buf),
+              alLatido: tw.latir, alFallo: (e) => tw.romper(e),
               alProgreso: (k, h) => {
-                latido();
+                tw.latir();
                 if (k !== tw.pieza?.k) return;
                 if (h > tw.hechos) {
                   const ahora = Date.now();
                   if (tw.ultimo) tw.duraciones.push((ahora - tw.ultimo) / (h - tw.hechos));
                   if (tw.duraciones.length > 30) tw.duraciones.shift();
+                  ritmo.contar(h - tw.hechos);
+                  for (let j = tw.hechos; j < h; j++) marcas.push(ahora);
                   tw.ultimo = ahora;
                   tw.hechos = h;
-                }
+                  tw.estado = 'dibujando';
+                } else if (h === 0) tw.estado = 'calentando';
                 progreso.pieza(k, h);
                 avisar();
-              }});
-            if (!t.tarjeta || tw.sesion.gpu) {
-              t.tarjeta = tw.sesion.tarjeta;
-              t.gpu = tw.sesion.gpu;
+              }}), rotura]);
+            if (tw.fallo) { await Promise.resolve(sesion?.cerrar?.()).catch(() => undefined); throw tw.fallo; }
+            tw.sesion = sesion;
+            tw.pid = sesion.pid;
+            if (!t.tarjeta || sesion.gpu) {
+              t.tarjeta = sesion.tarjeta;
+              t.gpu = sesion.gpu;
             }
             ctl.comprobar();
           }
           tw.hechos = 0;
           tw.ultimo = 0;
-          const r = await tw.sesion.pieza(pz.k, pz.desde, pz.hasta);
+          tw.estado = 'calentando';
+          const llamada = tw.sesion.pieza(pz.k, pz.desde, pz.hasta);
+          llamada.catch(() => undefined);
+          const r = await Promise.race([llamada, rotura]);
           if (tw.fallo) throw tw.fallo;
+          if (pz.resultado) {
+            // La hizo antes su duplicado: lo de esta página se descarta.
+            almacen.descartar(pz.k, w);
+            continue;
+          }
+          let confirmado = {archivo: tw.archivoIntento, hojas: new Map()};
+          try {
+            if (tw.archivoIntento || !SIMULADO) confirmado = almacen.confirmar(pz.k, w, r, tw.archivoIntento);
+          } catch (e) {
+            console.log(`  [render ${w + 1}] no pude guardar la pieza ${pz.k} en disco (${e?.message ?? e}); sigue en memoria`);
+          }
           pz.resultado = r;
-          pz.archivo = pz.archivoPendiente ?? null;
+          pz.archivo = confirmado.archivo;
+          pz.hojas = confirmado.hojas;
           t.codificador = r.codificador;
           progreso.terminar(pz.k, pz.hasta - pz.desde);
+          ultimoAvance = Date.now();
           avisar();
+          // Si otra página la estaba haciendo (duplicada), se le pide parar: pasa a su pieza siguiente.
+          for (const otro of trabajadores) if (otro !== tw && otro.pieza === pz) void otro.sesion?.cancelar();
         } catch (e) {
           if (ctl.abortado || t.cancelado || e?.sinPiezas) throw e;
+          if (pz.resultado) {
+            // Perdió frente a su duplicado (cancelada) o se cayó cuando ya estaba hecha: no cuenta como fallo.
+            almacen.descartar(pz.k, w);
+            if (tw.fallo) await cerrarSesion();
+            continue;
+          }
           if (tw.retirarse) {
-            // Retirada por memoria crítica: la pieza vuelve a la cola sin contar como fallo y la hacen las demás.
+            // Retirada por memoria crítica o por el banco: la pieza vuelve a la cola sin contar como fallo y la hacen las demás.
             progreso.fallar(pz.k);
+            almacen.descartar(pz.k, w);
             cola.unshift(pz);
+            pz.duplicada = false;
             await cerrarSesion();
-            retirada = retirar(w, 'memoria crítica');
-            if (retirada) break;
+            if (retirar(w, tw.retirarse)) break;
             tw.retirarse = false;
             continue;
           }
           const motivo = String((tw.fallo ?? e)?.message ?? e).split('\n')[0];
           pz.intentos++;
-          progreso.fallar(pz.k);
+          pz.duplicada = false;
+          // Si su duplicado sigue en marcha, la pieza no vuelve a la cola: la termina la otra página.
+          const otroLaHace = trabajadores.some((x) => x !== tw && x.pieza === pz);
+          if (!otroLaHace) progreso.fallar(pz.k);
+          almacen.descartar(pz.k, w);
           await cerrarSesion();
-          if (pz.intentos > REINTENTOS_PIEZA) throw new Error(`La pieza ${(pz.desde / fps).toFixed(1)}–${(pz.hasta / fps).toFixed(1)} s falló ${pz.intentos} veces: ${motivo}`);
+          if (pz.intentos > REINTENTOS_PIEZA) {
+            fatal = new Error(`La pieza ${(pz.desde / fps).toFixed(1)}–${(pz.hasta / fps).toFixed(1)} s falló ${pz.intentos} veces: ${motivo}`);
+            throw fatal;
+          }
           console.log(`  [render ${w + 1}] pieza ${pz.k} (${(pz.desde / fps).toFixed(1)}–${(pz.hasta / fps).toFixed(1)} s) falló (${motivo}); la repito (${pz.intentos}/${REINTENTOS_PIEZA})`);
           t.aviso = t.avisoPiezas = `Pieza ${(pz.desde / fps).toFixed(0)}–${(pz.hasta / fps).toFixed(0)} s repetida tras: ${motivo}`;
-          cola.unshift(pz);
+          t.ultimoError = `${new Date().toTimeString().slice(0, 8)} · página ${w + 1}: ${motivo}`;
+          if (!otroLaHace) cola.unshift(pz);
           await esperarMs(Math.min(PAUSA_REINTENTO_MS, 5000));
         } finally {
           tw.pieza = null;
+          tw.alRomper = null;
         }
       }
     } finally {
       vivos.delete(w);
+      tw.estado = 'cerrada';
       await cerrarSesion();
     }
   };
-  // Vigilante de cada página: sin latido en su margen, se cierra su navegador y su pieza se repite (las demás siguen).
+  // Vigilante: memoria crítica, páginas sin latido (se cierra la suya y se repite su pieza) y el trabajo sin avance.
+  let progresoGuardado = 0, ultimoGuardado = 0;
   const vigilante = setInterval(() => {
+    if (PERSISTIR && progreso.mostrado > progresoGuardado && Date.now() - ultimoGuardado > (SIMULADO ? 200 : 5000)) {
+      try {
+        almacen.guardarProgreso(progreso.mostrado);
+        progresoGuardado = progreso.mostrado;
+        ultimoGuardado = Date.now();
+      } catch {
+        /* sin disco */
+      }
+    }
     // Memoria crítica: se retira la página viva más reciente (la pieza en curso pasa a otra, sin contar como fallo).
     if (vivos.size > 1 && libreGB() < MEM_CRITICA) {
       const tw = [...trabajadores].reverse().find((x) => vivos.has(x.w) && x.pieza && !x.retirarse);
-      if (tw) { tw.retirarse = true; tw.romper(new Error('memoria crítica')); }
+      if (tw) { tw.retirarse = 'memoria crítica'; parado = true; tw.romper(new Error('memoria crítica')); }
     }
     for (const tw of trabajadores) {
       if (tw.pieza && Date.now() - tw.latido > limitePagina(tw)) {
@@ -808,51 +1083,113 @@ const motorTramos = async (t, ctl, nPedido) => {
         tw.romper(new Error(`la página ${tw.w + 1} no avanzó en ${Math.round(limitePagina(tw) / 1000)} s (colgada)`));
       }
     }
+    if (Date.now() - ultimoAvance > sinAvanceMs(t)) {
+      const min = Math.round(sinAvanceMs(t) / 60000);
+      ctl.abortar(new Error(`Sin avance en ${min >= 1 ? `${min} min` : `${Math.round(sinAvanceMs(t) / 1000)} s`}: ninguna página dio fotogramas nuevos ` +
+        `(${progreso.real}/${total}; piezas guardadas en disco: ${tr.piezas.filter((x) => x.resultado).length}/${tr.piezas.length})`));
+    }
   }, 1000);
   vigilante.unref?.();
   t.cancelar = async () => {
     for (const tw of trabajadores) await tw.sesion?.cancelar();
   };
+  // Estado para la interfaz y para salidas/estado-render.txt (publico, escribirEstado).
+  t.interno = {
+    ritmo, progreso, total,
+    piezas: () => ({total: tr.piezas.length, hechas: tr.piezas.filter((x) => x.resultado).length, reanudadas: tr.reanudadas,
+      repetidas: tr.piezas.filter((x) => x.intentos > 0).length, duplicadas: tr.duplicadas}),
+    paginas: () => trabajadores.filter((x) => x.estado !== 'cerrada').map((x) => ({n: x.w + 1,
+      texto: x.pieza ? `pieza ${x.pieza.k + 1}/${tr.piezas.length} ${x.estado}${x.estado === 'dibujando' ? ` ${x.hechos}/${x.pieza.hasta - x.pieza.desde}` : ''}` : x.estado})),
+    sinAvanceS: () => (Date.now() - ultimoAvance) / 1000, limiteSinAvanceS: () => sinAvanceMs(t) / 1000,
+    libreGB,
+  };
   try {
+    if (!pendientes.length) console.log('  [render] Todas las piezas estaban hechas: solo falta unirlas.');
     // La primera página se abre sola: con ella se sabe si hay tarjeta gráfica (sin ella, menos páginas a la vez).
     const promesas = colas.map((c, w) => (w === 0 ? trabajador(0, c) : null));
-    let primeraFin = false;
-    promesas[0].catch(() => undefined).finally(() => (primeraFin = true));
-    if (colas.length > 1) {
-      const t0 = Date.now();
-      while (!t.tarjeta && !primeraFin && Date.now() - t0 < 180000 && !ctl.abortado) await esperarMs(200);
+    const anotarFin = (pr) => pr?.catch((e) => { fatal ??= e; });
+    anotarFin(promesas[0]);
+    const todasHechas = () => tr.piezas.every((x) => x.resultado);
+    const esperarHasta = async (cond, maxMs) => {
+      for (const t1 = Date.now(); !cond() && Date.now() - t1 < maxMs && !ctl.abortado && !fatal && !todasHechas();) await esperarMs(SIMULADO ? 20 : 250);
+    };
+    if (colas.length) {
+      // Banco (≈20 s de fotogramas de la primera página): con él se calcula el total ANTES de seguir y se dice si pasa del
+      // presupuesto; luego cada página nueva se queda solo si sube el ritmo (si la GPU ya va al máximo, solo estorba).
+      await esperarHasta(() => t.tarjeta, 180000);
       ctl.comprobar();
       if (t.gpu === false && nPedido == null && !process.env.EE_RENDER_TRAMOS) {
         // Sin tarjeta, SwiftShader ya usa todos los núcleos: una sola página (las colas de las demás pasan a la primera).
         for (const c of colas.slice(1)) colas[0].push(...c.splice(0));
       }
-      // De una en una y solo con memoria libre de sobra (abrir 5 navegadores a la vez disparaba la memoria).
-      for (let w = 1; w < colas.length; w++) {
+      await esperarHasta(() => ritmo.fps() != null, Math.max(240000, BANCO_S * 4000));
+      const f1 = ritmo.fps();
+      if (f1) {
+        const quedan = total - progreso.real;
+        const planN = colas.filter((c) => c.length).length || 1;
+        const una = quedan / f1, conN = quedan / (f1 * eficaces(planN));
+        t.prevision = `banco de la página 1: ${f1.toFixed(2).replace('.', ',')} fotogramas/s → ~${duracionTexto(una)} con 1 página` +
+          (planN > 1 ? `, ~${duracionTexto(conN)} si ${planN} páginas rinden como se espera (se mide al abrirlas)` : '');
+        console.log(`  Previsión: ${t.prevision}`);
+        if (conN > PRESUPUESTO_S) {
+          t.aviso = `Pasará de ${Math.round(PRESUPUESTO_S / 60)} min: ~${duracionTexto(conN)} con la configuración más rápida que cabe ` +
+            `(${planN} página(s)${t.gpu === false ? ', SIN tarjeta gráfica' : ''}). Para bajarlo sin perder calidad: cerrar programas que usen la GPU ` +
+            '(juegos, vídeos); si no basta, un borrador rápido o menos duración.';
+          console.log(`  ⚠ ${t.aviso}`);
+        }
+      }
+      // De una en una, solo con memoria libre de sobra y mientras cada página nueva sume ritmo.
+      for (let w = 1; w < colas.length && !parado; w++) {
         if (!colas[w].length) continue;
+        if (todasHechas() || fatal || ctl.abortado) break;
         if (libreGB() < MEM_ABRIR) {
           // Sus piezas quedan sin dueño: las roban las páginas vivas (robar), nunca se pierden.
           console.log(`  [render ${w + 1}] no abro más páginas: ${libreGB().toFixed(1)} GB libres < ${MEM_ABRIR} GB; sus piezas las hacen las demás`);
-          continue;
+          parado = true;
+          break;
         }
+        const antes = ritmoUltimos(BANCO_S);
         promesas[w] = trabajador(w, colas[w]);
-        await esperarMs(SIMULADO ? 50 : 8000);
+        anotarFin(promesas[w]);
+        const tw = trabajadores.at(-1);
+        await esperarHasta(() => tw.hechos > 0 || tw.estado === 'cerrada', 240000);
+        await esperarHasta(() => false, BANCO_S * 1000);
+        if (todasHechas() || fatal || ctl.abortado) break;
+        const despues = ritmoUltimos(BANCO_S);
+        if (decidirEscalado(antes, despues) === 'retirar' && vivos.size > 1) {
+          console.log(`  [render ${w + 1}] la página ${w + 1} no suma velocidad (${coma2(antes)} → ${coma2(despues)} fotogramas/s): la cierro y no abro más`);
+          t.escalado = `${w} página(s): una más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} fotogramas/s)`;
+          parado = true;
+          if (tw.pieza) { tw.retirarse = 'no suma velocidad'; tw.romper(new Error('no suma velocidad')); } else tw.retirar = 'no suma velocidad';
+        } else {
+          t.escalado = `${w + 1} páginas (${coma2(antes)} → ${coma2(despues)} fotogramas/s al abrir la última)`;
+        }
       }
     }
-    const resultados = await Promise.allSettled(promesas.filter(Boolean));
-    const mal = resultados.find((x) => x.status === 'rejected');
-    if (mal) throw mal.reason;
-    // Piezas sin hacer (todas las páginas se retiraron a la vez): una página más las termina, nunca un vídeo a medias.
-    const sueltas = colas.flat();
-    if (sueltas.length) {
-      vivos.clear();
-      const ultima = colas.length;
-      colas.push(sueltas);
-      for (const c of colas.slice(0, -1)) c.splice(0);
-      await trabajador(ultima, colas[ultima]);
+    // Espera a que estén todas las piezas (no a que acaben todas las páginas: una colgada no retiene el vídeo).
+    for (;;) {
+      ctl.comprobar();
+      if (todasHechas()) break;
+      if (fatal) throw fatal;
+      const vivas = trabajadores.filter((x) => x.estado !== 'cerrada').length;
+      if (!vivas) {
+        // Piezas sin hacer (todas las páginas se retiraron a la vez): una página más las termina, nunca un vídeo a medias.
+        const sueltas = colas.flat().filter((x) => !x.resultado);
+        const sinDueño = tr.piezas.filter((x) => !x.resultado && !sueltas.includes(x));
+        vivos.clear();
+        const ultima = colas.length;
+        colas.push([...sueltas, ...sinDueño]);
+        for (const c of colas.slice(0, -1)) c.splice(0);
+        const extra = trabajador(ultima, colas[ultima]);
+        anotarFin(extra);
+        promesas.push(extra);
+      }
+      await esperarMs(SIMULADO ? 20 : 250);
     }
-    if (tr.piezas.some((pz) => !pz.resultado)) throw new Error('Quedaron piezas sin renderizar');
   } finally {
     clearInterval(vigilante);
+    // Las páginas que sigan abiertas (un duplicado perdedor, una colgada) se cierran ya.
+    for (const tw of trabajadores) if (tw.estado !== 'cerrada') { tw.retirarse = 'fin'; tw.romper(new Error('fin del trabajo')); }
   }
   ctl.progreso(total, total, 'Cerrando archivo');
   // Control de calidad y revisión del vídeo entero, como si lo hubiera hecho una sola página.
@@ -865,6 +1202,7 @@ const motorTramos = async (t, ctl, nPedido) => {
   const unido = await unirPiezas(await Promise.all(tr.piezas.map(async (pz) => ({desde: pz.desde, hasta: pz.hasta,
     buffer: readFileSync(pz.archivo)}))), fps);
   if (unido.fotogramas !== total) throw new Error(`El vídeo unido tiene ${unido.fotogramas} fotogramas en vez de ${total}`);
+  ctl.latido();
   const q = {nombre: `${t.nombre}.${unido.extension}`};
   if (p.id) Object.assign(q, {trabajo: p.id, titulo: p.nombre ?? '', ...(p.creado ? {creado: p.creado} : {})});
   if (t.borrador) q.tipo = 'borrador';
@@ -874,26 +1212,31 @@ const motorTramos = async (t, ctl, nPedido) => {
     Object.assign(q, fijo);
   }
   const {ruta} = await subirAlPuente('/guardar', q, unido.buffer);
+  t.ruta = ruta;
   try {
     // Hojas con el número que tendrían con una sola página (las piezas empiezan en múltiplos de una hoja).
     let archivosHojas = 0;
     for (const pz of tr.piezas) {
       for (let j = 0; j < pz.resultado.hojas.imagenes; j++) {
-        const f = tr.hojas.get(`${pz.k}:${j}`);
-        if (!f) continue;
+        const f = pz.hojas?.get(j);
+        if (!f || !existsSync(f)) continue;
         const n = pz.desde / pz.resultado.hojas.porHoja + j;
         await subirAlPuente('/revision', {video: ruta, archivo: `hoja ${String(n + 1).padStart(2, '0')}.jpg`}, readFileSync(f));
         archivosHojas++;
+        ctl.latido();
       }
     }
-    const nombres = [...tr.fotogramas.keys()].sort();
+    const fotos = almacen.fotogramas();
+    const nombres = [...fotos.keys()].sort();
     for (let i = 0; i < nombres.length; i += 8) {
-      await Promise.all(nombres.slice(i, i + 8).map((nm) => subirAlPuente('/revision', {video: ruta, archivo: nm, sub: 'Fotogramas'}, readFileSync(tr.fotogramas.get(nm)))));
+      await Promise.all(nombres.slice(i, i + 8).map((nm) => subirAlPuente('/revision', {video: ruta, archivo: nm, sub: 'Fotogramas'}, readFileSync(fotos.get(nm)))));
+      ctl.latido();
     }
     const informe = {video: ruta, proyecto: p.nombre, formato: `${p.ancho}×${p.alto}`, duracion: p.duracion,
       hojas: {porHoja: hojas0.porHoja, columnas: hojas0.columnas, fps: hojas0.fps, total, archivos: archivosHojas, segundosPorHoja: hojas0.porHoja / hojas0.fps},
       fotogramas: {carpeta: 'Fotogramas', total: nombres.length}, calidad, tarjeta: t.tarjeta,
-      tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length}};
+      tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length,
+        reanudadas: tr.reanudadas, duplicadas: tr.duplicadas, escalado: t.escalado ?? null}};
     await subirAlPuente('/revision', {video: ruta, archivo: 'informe.json'}, Buffer.from(JSON.stringify(informe, null, 1)));
   } catch (e) {
     console.warn(`  [render] revisión no guardada: ${e?.message ?? e}`);
@@ -901,12 +1244,20 @@ const motorTramos = async (t, ctl, nPedido) => {
   return {ruta, codec: unido.codec, mb: +(unido.buffer.length / 1e6).toFixed(1), calidad, tarjeta: t.tarjeta, codificador: t.codificador};
 };
 
-/** Borra las piezas en disco de un trabajo terminado (o que ya no se va a reintentar). */
-const limpiarTramos = (t) => {
-  if (t.tramos?.dir) rmSync(t.tramos.dir, {recursive: true, force: true});
-  if (t.tramos) t.tramos.dir = null;
-};
+/** Lo que hace falta para volver a encargar el trabajo tras reiniciar el servidor (trabajo.json). */
+const encargoDe = (t) => t.encargoBruto ?? {proyecto: t.proyecto, anchoCss: t.anchoCss, vista: t.vista ?? null};
 
+/** Piezas en disco de un trabajo: se borran al terminar bien o al cancelarlo; si falla, se quedan para seguir después. */
+const limpiarTramos = (t, motivo = 'listo') => {
+  if (!t.clave || !PERSISTIR) return;
+  const almacen = new AlmacenPiezas(BASE_PIEZAS, t.clave);
+  try {
+    if (motivo === 'fallido') almacen.guardar({estado: 'fallido', error: t.error ?? null});
+    else almacen.borrar();
+  } catch {
+    /* sin permiso: nada */
+  }
+};
 /**
  * Motor de cada trabajo. EE_RENDER_TRAMOS=0: como antes (una página, el vídeo de un tirón). Si no, por piezas en
  * paralelo (con 1 página también: así un fallo solo repite una pieza). Con el render simulado (pruebas), por piezas
@@ -930,6 +1281,7 @@ const ejecutar = async (t) => {
   enMarcha = t;
   t.fase = 'preparando';
   t.inicio = Date.now();
+  t.primerInicio ??= t.inicio; // tiempo total contando los reintentos (estado en texto)
   t.duraciones = [];
   t.agotados = 0;
   // Control del trabajo: latido del vigilante, aborto (cancelar o colgado) y lo que hay que cerrar al terminar.
@@ -994,6 +1346,9 @@ const ejecutar = async (t) => {
     },
   };
   ctl.latido();
+  escribirEstado(t);
+  const reloj = setInterval(() => escribirEstado(t), SIMULADO ? 500 : 5000);
+  reloj.unref?.();
   const vigilante = setInterval(() => {
     const limite = limiteSinProgreso(t);
     if (Date.now() - t.ultimoLatido > limite) {
@@ -1015,12 +1370,13 @@ const ejecutar = async (t) => {
     t.aviso = [t.reintentos ? `Hecho en el reintento ${t.reintentos} de ${REINTENTOS} (falló antes por un corte)` : null,
       t.avisoPiezas ?? null, await avisoDelPuente()].filter(Boolean).join(' · ') || null;
     guardarRendimiento(t);
-    limpiarTramos(t);
+    limpiarTramos(t, 'listo');
     console.log(`  Vídeo listo en ${Math.round((Date.now() - t.inicio) / 1000)} s (estimado: ${t.estimado?.texto ?? '?'}): ${r.ruta}`);
     if (t.aviso) console.log(`  ⚠ ${t.aviso}`);
   } catch (e) {
     t.fase = t.cancelado ? 'cancelado' : 'error';
     t.error = t.cancelado ? 'Cancelado' : String(e?.message ?? e).split('\n')[0];
+    if (!t.cancelado) t.ultimoError = `${new Date().toTimeString().slice(0, 8)} · ${t.error}`;
     console.log(`  El render ${t.cancelado ? 'se canceló' : `falló: ${t.error}`}`);
     // Un corte de red al cargar teselas (o un navegador colgado) no debe dejar el vídeo en «fallido»: se reintenta solo,
     // hasta REINTENTOS veces, tras una pausa creciente. Lo cancelado por el usuario no se reintenta.
@@ -1029,15 +1385,17 @@ const ejecutar = async (t) => {
       // Sin volver a 0: la barra no retrocede, y con piezas (t.tramos) solo se rehacen las que faltan.
       const otro = {...t, fase: 'en cola', error: null, aviso: `Reintento ${t.reintentos} de ${REINTENTOS} tras: ${t.error}`,
         proyecto: t.proyecto, inicio: undefined, fin: undefined, ultimoFotograma: undefined, inicioFotogramas: undefined,
-        agotadoAhora: false, cancelar: undefined, hechoInicio: undefined, duraciones: []};
+        agotadoAhora: false, cancelar: undefined, hechoInicio: undefined, duraciones: [], interno: undefined, prevision: undefined};
       t.fase = 'reintentando';
       const pausa = PAUSA_REINTENTO_MS * t.reintentos;
       console.log(`  Reintento ${t.reintentos}/${REINTENTOS} en ${Math.round(pausa / 1000)} s`);
       setTimeout(() => { reemplazar(t, otro); cola.unshift(otro); siguiente(); }, pausa);
-    } else limpiarTramos(t);
+    } else limpiarTramos(t, t.cancelado ? 'cancelado' : 'fallido');
   } finally {
     // Pase lo que pase, la cola se libera y sigue con el siguiente.
     clearInterval(vigilante);
+    clearInterval(reloj);
+    escribirEstado(t);
     ctl.abortado = true;
     t.fin = Date.now();
     delete t.proyecto; // no guardar el proyecto entero en memoria
@@ -1080,7 +1438,9 @@ const problemaProyecto = (p) => {
  * Con `carpeta` (ruta relativa dentro de salidas, p. ej. "Escenarios/01 El mundo en 2026") el vídeo se guarda ahí
  * como "<Nombre> · <Horizontal|Vertical>.mp4" en vez de en la carpeta de la pieza. `escenario: {n, titulo}` la arma sola.
  */
-export const encargarRender = ({proyecto: original, anchoCss, vista, carpeta, nombre, escenario, borrador: pedido}) => {
+export const encargarRender = (encargo) => {
+  const {anchoCss, vista, nombre, escenario, borrador: pedido, id: idReanudado} = encargo;
+  let {proyecto: original, carpeta} = encargo;
   const problema = problemaProyecto(original);
   if (problema) throw Object.assign(new Error(problema), {codigo: 400});
   // Borrador rápido (paraBorrador): mismo vídeo a 720p, ≤ 30 fps, sin desenfoque de movimiento ni supermuestreo.
@@ -1100,7 +1460,33 @@ export const encargarRender = ({proyecto: original, anchoCss, vista, carpeta, no
     titulo: proyecto?.nombre ?? null, ...(borrador ? {borrador: true} : {}),
     ...(carpeta ? {carpeta: String(carpeta), archivo: `${base} · ${orientacion(proyecto)}${borrador ? ' · borrador' : ''}`} : {}),
     formato: `${proyecto?.ancho}×${proyecto?.alto} · ${proyecto?.fps} fps${borrador ? ' · borrador' : ''}`,
-    estimado: estimarRender(proyecto, {borrador})};
+    estimado: estimarRender(proyecto, {borrador}), idioma: proyecto?.opciones?.idioma === 'en' ? 'en' : 'es',
+    // Para volver a encargarlo tal cual tras un reinicio del servidor (trabajo.json): lo mismo da la misma clave.
+    encargoBruto: {proyecto: encargo.proyecto, anchoCss: encargo.anchoCss ?? null, vista: encargo.vista ?? null,
+      ...(encargo.carpeta ? {carpeta: encargo.carpeta} : {}), ...(nombre ? {nombre} : {}), ...(escenario ? {escenario} : {}), ...(borrador ? {borrador: true} : {})}};
+  t.clave = claveDe(t);
+  // El mismo encargo ya en cola o en marcha (p. ej. el comando del PC relanzado tras reiniciar el servidor, que ya lo
+  // reanudó solo): se devuelve ese trabajo, no se duplica.
+  const igual = [...trabajos.values()].find((x) => x.clave === t.clave && !TERMINADAS.has(x.fase));
+  if (igual) {
+    console.log(`  Render ya en marcha con el mismo proyecto (${igual.id}): no lo duplico.`);
+    return {...publico(igual), yaEnMarcha: true};
+  }
+  if (idReanudado && !trabajos.has(idReanudado)) {
+    t.id = idReanudado;
+    t.reanudado = true;
+  }
+  if (PERSISTIR) {
+    try {
+      const almacen = new AlmacenPiezas(BASE_PIEZAS, t.clave);
+      const previo = almacen.leer();
+      const hechas = almacen.terminadas().size;
+      if (previo && hechas) t.aviso = `Sigue donde iba: ${hechas} de ${previo.piezas.length} piezas ya hechas en disco`;
+      almacen.guardar({id: t.id, estado: 'en cola', creado: previo?.creado ?? new Date().toISOString(), encargo: t.encargoBruto});
+    } catch {
+      /* sin disco: sin reanudación */
+    }
+  }
   console.log(`  Render encargado: ${t.formato} · ${t.estimado.texto} (${t.estimado.base})${t.carpeta ? ` → ${t.carpeta}` : ''}`);
   trabajos.set(t.id, t);
   cola.push(t);
@@ -1123,6 +1509,26 @@ export const encargarLote = (lista) => {
       return {indice: i, fase: 'rechazado', error: e.message};
     }
   });
+};
+
+/**
+ * Al arrancar el servidor: los renders que quedaron a medias (servidor cerrado, PC reiniciado) vuelven a la cola con su
+ * mismo id y siguen desde las piezas guardadas. EE_RENDER_REANUDAR=0 lo desactiva. Devuelve los trabajos reanudados.
+ */
+export const reanudarPendientes = () => {
+  if (!PERSISTIR || process.env.EE_RENDER_REANUDAR === '0') return [];
+  const r = [];
+  for (const m of trabajosPendientes(BASE_PIEZAS)) {
+    if (m.estado === 'fallido') continue;
+    try {
+      const t = encargarRender({...m.encargo, id: m.id});
+      if (!t.yaEnMarcha) console.log(`  Reanudo el render ${t.id} que quedó a medias (${m.encargo.proyecto?.nombre ?? 'sin nombre'}).`);
+      r.push(t);
+    } catch (e) {
+      console.log(`  [render] No pude reanudar ${m.clave}: ${e?.message ?? e}`);
+    }
+  }
+  return r;
 };
 
 export const estadoRender = (id) => {

@@ -247,6 +247,7 @@ const pasos = [
   // Render en paralelo por piezas (12-11, reel de 2055 fotogramas a 0,34 f/s y barra que volvía atrás): reparto, N automático,
   // reintento de una sola pieza con la barra monótona (servidor simulado) y 2 páginas = 1 página fotograma a fotograma.
   ['Render en paralelo por piezas: misma imagen, reintento de una pieza y barra que nunca baja', 'node', ['scripts/prueba-render-tramos.mjs', String(PUERTO_BASE + 16011)]],
+  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
   // Grabación de Objetos (≤ 12 min): Rocket 3D 16:9 e Ilustración 9:16 con clics reales; 10,0 s, 300 fotogramas, sin negros,

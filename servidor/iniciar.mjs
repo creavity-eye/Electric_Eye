@@ -13,7 +13,7 @@ import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiper
 import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
-import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estimarRender, sondearGpu, tarjetaConocida} from './render.mjs';
+import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estadoTexto, estimarRender, reanudarPendientes, sondearGpu, tarjetaConocida} from './render.mjs';
 import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -199,6 +199,8 @@ const atender = (req, res) => {
     return;
   }
   if (ruta === '/api/render/estado') return json(200, estadoRender(new URL(req.url, url).searchParams.get('id')) ?? {fase: 'ninguno'});
+  // Estado del render en texto plano (lo mismo que salidas/estado-render.txt): para el comando del PC y para leerlo a ojo.
+  if (ruta === '/api/render/estado-texto') return res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8'}).end(estadoTexto());
   if (ruta === '/api/render/cancelar' && req.method === 'POST') {
     void leer().then(async (d) => json(200, (await cancelarRender(d.id)) ?? {fase: 'ninguno'})).catch(fallo);
     return;
@@ -327,6 +329,8 @@ await new Promise((ok, mal) => {
 console.log(`\n  Electric Eye listo: ${url}`);
 // Tarjeta gráfica del render, comprobada ya (caché de 7 días): la primera estimación dice la verdad (servidor/render.mjs).
 void sondearGpu();
+// Renders que quedaron a medias (servidor cerrado o PC reiniciado): siguen solos desde las piezas guardadas en disco.
+reanudarPendientes();
 abrirNavegador();
 console.log('  Deja esta ventana abierta. Si el navegador no se abrió, entra en esa dirección a mano.');
 const salud = await fetch(`http://127.0.0.1:${PUERTO}/salud`, {signal: AbortSignal.timeout(3000)}).then((r) => r.json(), () => null);
