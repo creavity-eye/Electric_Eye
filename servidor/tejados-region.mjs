@@ -11,11 +11,12 @@ export const MATERIALES_TEJADO = {
   terraza: [214, 206, 190], encalada: [226, 224, 216], adobe: [178, 146, 112], pizarra: [74, 78, 84], asfalto: [96, 92, 90],
   chapaAzul: [104, 126, 148], chapaRoja: [146, 90, 82], tejaGris: [104, 108, 112], verde: [112, 128, 108],
   // Trópico americano MEDIDO (13-11, execution/medir_pueblo.py): mediana de cada tejado de OSM en la ortofoto (Esri z17)
-  // de Necoclí (1428 tejados) y Turbo (2253), agrupada en k-medias, ×1,04 (la foto EOX del casco es ~1,04–1,08 más clara
-  // que la ortofoto; sin cambiar el matiz, que es lo que da el gris del zinc). Zinc gastado y oxidado domina (L 0,35–0,5);
+  // de Necoclí (1428 tejados) y Turbo (2253), agrupada en k-medias, ×1,08 (la ganancia medida de la ortofoto a la foto EOX
+  // del casco, 1,08–1,10 en Necoclí y Turbo, en gris: sin cambiar el matiz, que es lo que da el gris del zinc; así el casco
+  // no se oscurece al entrar la cobertura a z13 sobre la foto). Zinc gastado y oxidado domina (L 0,35–0,5);
   // blanco y teja son minoría (≈ 5 % cada uno), azul ≈ 1–2 %.
-  zincOscuro: [102, 99, 84], zincGastado: [126, 121, 104], fibroGastado: [154, 146, 128], zincClaro: [184, 177, 161],
-  zincNegro: [77, 77, 61], blancoTropico: [236, 234, 224], tejaUraba: [179, 138, 117], chapaAzulTropico: [104, 135, 154],
+  zincOscuro: [106, 103, 87], zincGastado: [131, 126, 108], fibroGastado: [160, 152, 133], zincClaro: [191, 184, 167],
+  zincNegro: [80, 80, 63], blancoTropico: [245, 243, 233], tejaUraba: [186, 144, 122], chapaAzulTropico: [108, 140, 160],
   // Andes tropicales MEDIDOS (Villa de Leyva, 220 tejados, mismo método): teja de barro de pardo a naranja, alguna encalada.
   tejaAndina: [149, 116, 94], tejaAndinaOscura: [130, 98, 76], tejaAndinaClara: [174, 133, 104], tejaAndinaViva: [202, 155, 123],
   tejaAndinaVieja: [97, 79, 59], tejaMusgo: [59, 47, 35], encaladaAndina: [227, 196, 166],
