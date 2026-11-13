@@ -27,3 +27,4 @@
   Reintento 2/2 en 30 s
   Render en paralelo: 1 página(s) · 8 piezas (6 por hacer) de 2280 fotogramas
   Previsión: banco de la página 1: 2,37 fotogramas/s → ~10 min 26 s con 1 página
+  El render falló: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.

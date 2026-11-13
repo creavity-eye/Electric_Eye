@@ -1,17 +1,16 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 13/11/2026, 15:12:19
+Actualizado: 13/11/2026, 15:14:04
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
-Fase: RENDERIZANDO
-Avance: 795 de 2280 fotogramas (34 %) · piezas 2 de 8 terminadas
-Páginas (1): p1 pieza 3/8 dibujando 194/300
+Fase: FALLÓ
+Avance: 798 de 2280 fotogramas (35 %) · piezas 2 de 8 terminadas
+Páginas (1): p1 pieza 3/8 dibujando 198/300
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,48 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 6,1 GB
-Tiempo: 40 min 26 s transcurridos · quedan ~51 min 21 s (medido) · fin previsto 16:03
+Velocidad: 0,03 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 6,2 GB
+Tiempo: 42 min 11 s transcurridos
 Previsión: banco de la página 1: 2,37 fotogramas/s → ~10 min 26 s con 1 página
 Coste medido (página 1): 1883 ms por fotograma (600 grabados) · esperarListo 1515 ms (80 %) · gpu.mapa 83 ms (4 %) · aplicarElementos 60 ms (3 %) · componerMapa 277 ms (15 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (0 %) · analisisCalidad 5 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
-ATENCIÓN: sin fotogramas nuevos desde hace 4 min 03 s (a los 10 min se corta y se reintenta desde lo guardado)
 Último aviso: Reintento 2 de 2 tras: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
-Último error: 15:07:46 · 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
+Último error: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
 
-Qué hacer: espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.
+FALLÓ: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo. → revisa la conexión a internet y vuelve a lanzarlo: sigue desde las piezas guardadas.
