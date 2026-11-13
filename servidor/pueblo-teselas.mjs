@@ -278,7 +278,11 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   };
   // Luz de los faldones (a dos aguas, ~18°): Lambert relativo al plano; azimut del sol en grados desde el norte.
   const az = ((sol.az ?? 250) * Math.PI) / 180, el = (Math.max(8, sol.el ?? 30) * Math.PI) / 180;
-  const sx = Math.sin(az) * Math.cos(el), sy = -Math.cos(az) * Math.cos(el), sz = Math.sin(el); // y del ráster hacia el sur
+  // Faldones con el sol a ≥ 35°: la foto de base es de media mañana y el mapa no la oscurece con el sol bajo, así que un
+  // faldón al sol de la tarde (12°, hora dorada) salía ×1,6 sobre ella y los tejados se quemaban a crema en el reel
+  // (t27,5, 13-11). El contraste entre faldones queda en 0,6–1,3; las sombras sí van con la elevación real (largas).
+  const elF = Math.max(el, (35 * Math.PI) / 180);
+  const sx = Math.sin(az) * Math.cos(elF), sy = -Math.cos(az) * Math.cos(elF), sz = Math.sin(elF); // y del ráster hacia el sur
   const pend = 0.32; // tan 18°
   // Irradiancia = cielo (0,3 de la del sol cenital, típico de día claro) + sol directo; relativa a la del plano horizontal.
   const CIELO = 0.3;
@@ -286,7 +290,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     const l = Math.hypot(nx, ny, 1);
     // Relativa al faldón con el sol en su cumbrera (sz / l): los dos faldones promedian 1, como la mediana medida de cada
     // tejado en la ortofoto (que ya incluye su propio sombreado).
-    return (CIELO + Math.max(0, (nx * sx + ny * sy + sz) / l)) / (CIELO + sz / l);
+    return Math.max(0.6, Math.min(1.3, (CIELO + Math.max(0, (nx * sx + ny * sy + sz) / l)) / (CIELO + sz / l)));
   };
   // Sombra: el suelo en sombra si, hacia el sol, hay un tejado más alto que el rayo.
   const tanEl = Math.tan(el);
