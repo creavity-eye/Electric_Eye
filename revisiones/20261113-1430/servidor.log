@@ -23,3 +23,5 @@
   Render 20 % · 1115 s · quedan ~1667 s
   [render 1] perfil: 1883 ms por fotograma (600 grabados) · esperarListo 1515 ms (80 %) · gpu.mapa 83 ms (4 %) · aplicarElementos 60 ms (3 %) · componerMapa 277 ms (15 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (0 %) · analisisCalidad 5 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
   Render 30 % · 1241 s · quedan ~884 s
+  El render falló: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
+  Reintento 2/2 en 30 s
