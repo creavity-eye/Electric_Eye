@@ -78,7 +78,11 @@ export const proyectantesDe = (raiz: THREE.Object3D): Proyectante[] => {
 
 /** Textura RGBA de datos con espacio de color sRGB (colores de foto). */
 const texDatos = (datos: Uint8Array | Uint8ClampedArray, N: number, srgb: boolean) => {
-  const t = new THREE.DataTexture(new Uint8Array(datos.buffer, datos.byteOffset, datos.byteLength), N, N, THREE.RGBAFormat);
+  // Las imágenes vienen con la fila 0 al norte; en una DataTexture la fila 0 es v = 0, el SUR del plano: se invierten las
+  // filas (sin esto el claro y las sombras salían reflejados norte-sur y la sombra caía hacia el sol, render 13-11).
+  const inv = new Uint8Array(datos.length);
+  for (let j = 0; j < N; j++) inv.set(datos.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4);
+  const t = new THREE.DataTexture(inv, N, N, THREE.RGBAFormat);
   t.flipY = false;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = THREE.LinearFilter;
@@ -160,11 +164,12 @@ export const terrenoPlataforma = (pieza: THREE.Object3D): TerrenoPlataforma => {
       const a = rasterizarSombras(cuerpos, loc, N, true);
       const f = fuerzaSombra(elevacion);
       for (let q = 0; q < N * N; q++) {
-        datos[q * 4] = TINTE_SOMBRA[0]; datos[q * 4 + 1] = TINTE_SOMBRA[1]; datos[q * 4 + 2] = TINTE_SOMBRA[2];
+        // Fila 0 del ráster = norte; fila 0 de la textura = sur (v = 0): se invierte.
+        const i = q % N, j = (q / N) | 0, d = ((N - 1 - j) * N + i) * 4;
+        datos[d] = TINTE_SOMBRA[0]; datos[d + 1] = TINTE_SOMBRA[1]; datos[d + 2] = TINTE_SOMBRA[2];
         // Fundido en el borde del cuadrado (sombras de > 700 m con el sol muy bajo): sin corte recto.
-        const i = q % N, j = (q / N) | 0;
         const borde = Math.min(i, j, N - 1 - i, N - 1 - j) / (N * 0.06);
-        datos[q * 4 + 3] = Math.round(255 * Math.min(1, a[q] * f / 0.94) * Math.min(1, borde));
+        datos[d + 3] = Math.round(255 * Math.min(1, a[q] * f / 0.94) * Math.min(1, borde));
       }
       texS.needsUpdate = true;
       sombra.visible = true;

@@ -167,6 +167,24 @@ export {THREE};`);
   ef.grupo.traverse((x) => { if (x.isMesh && x.userData.sinSombra && x.material?.map) tintes.push(x.material.map); });
   ok(tintes.length >= 2 && tintes.every((t) => t.colorSpace === 'srgb' && t.image.data[0] < 30),
     `misión: las sombras oscurecen (tinte sRGB oscuro en ${tintes.length} texturas; lineal salía más claro que la selva)`);
+  // Orientación en la escena: la textura de sombras (fila 0 = v = 0 = sur del plano), girada con la torre, cae hacia el lado
+  // contrario al sol (hora dorada en Necoclí: sol al oeste-noroeste → sombras al este). Render 13-11: filas sin invertir →
+  // la sombra caía hacia el sol.
+  {
+    const tp = ef.grupo.getObjectByName('terreno-plataforma');
+    const sm = tp.children.find((x) => x.userData.sinSombra);
+    const {data, width: NN} = sm.material.map.image;
+    const torreR = tp.parent.rotation.z, L = m.LADO_SOMBRA;
+    let wx = 0, ww = 0;
+    for (let r = 0; r < NN; r += 2) for (let i = 0; i < NN; i += 2) {
+      const a = data[(r * NN + i) * 4 + 3];
+      if (!a) continue;
+      const x = ((i + 0.5) / NN - 0.5) * L, y = ((r + 0.5) / NN - 0.5) * L;
+      if (Math.hypot(x, y) < 330) continue; // fuera del claro: solo la sombra de la torre (la del bosque del borde va dentro)
+      wx += a * (x * Math.cos(torreR) - y * Math.sin(torreR)); ww += a;
+    }
+    ok(wx / ww > 200, `misión: con el sol de la tarde (oeste) las sombras caen al este en la escena (centro x = ${(wx / ww).toFixed(0)} m)`);
+  }
   ok(ef.grupo.getObjectByName('terreno-plataforma').children.some((x) => x.userData.suelo && x.material.map.colorSpace === 'srgb'),
     'misión: el claro es suelo de foto (sRGB, sin marca: la película lo trata como la foto)');
   const kx = 111320 * Math.cos((origen[1] * Math.PI) / 180);
