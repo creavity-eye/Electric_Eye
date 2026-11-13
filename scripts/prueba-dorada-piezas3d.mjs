@@ -7,7 +7,7 @@
 //  2. el proyecto de Necoclí lleva la hora dorada (ciudadHoraDorada) en 16:9 y 9:16.
 //  3. (render SwiftShader 960×540) en t = 0, 4 y 32 s: la máscara cubre las piezas (≥ 300 px), las piezas quedan grises
 //     (mediana de R/B por píxel ≤ 1,30 y más fría que el suelo; antes, torre 1,33 y losa 1,61; la mediana deja fuera
-//     el resplandor de los motores) y el suelo sigue en hora dorada (R/B del resto ≥ 1,25): la película no se ha apagado sin más.
+//     el resplandor de los motores) y el suelo sigue en hora dorada (R/B de la tierra, sin el agua, ≥ 1,25): la película no se ha apagado sin más.
 // Uso: node scripts/prueba-dorada-piezas3d.mjs [puerto] [carpeta para guardar fotogramas]
 import {spawn} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -75,14 +75,18 @@ try {
       const c = document.createElement('canvas'); c.width = q.ancho; c.height = q.alto;
       const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
       const d = x.getImageData(0, 0, c.width, c.height).data, m = mascaras[mascaras.length - fotos.length + i];
-      let n = 0, sr = 0, sb = 0, s = 0; const rb = [];
+      let n = 0, sr = 0, sb = 0, s = 0, na = 0; const rb = [];
       for (let j = 0; m && j < d.length; j += 4) {
         // Solo el núcleo de la máscara (sus 4 vecinos marcados): el borde mezcla pieza y suelo.
         const w = q.ancho * 4;
         const dentro = [0, 4, -4, w, -w].every((o) => m[j + o + 3] === 254); // 254 = pieza sólida; 253 = grava/hollín (src/luz-piezas3d.ts)
-        if (dentro) { rb.push((d[j] + 1) / (d[j + 2] + 1)); n++; } else if (m[j + 3] === 255) { sr += d[j]; sb += d[j + 2]; s++; }
+        // Suelo = tierra: el agua (azul > rojo y < 0,5 de luz, la misma definición que execution/naturalidad_foto.py) conserva
+        // su color medido de Sentinel-2 sin el viraje dorado (13-11, src/overlay.ts etalonajeFoto); contarla como «suelo»
+        // bajaba el R/B del resto aunque la tierra siguiera dorada.
+        const agua = d[j + 2] > d[j] && 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2] < 127.5;
+        if (dentro) { rb.push((d[j] + 1) / (d[j + 2] + 1)); n++; } else if (m[j + 3] === 255) { if (agua) na++; else { sr += d[j]; sb += d[j + 2]; s++; } }
       }
-      res.push({t: TS[i], n, piezas: rb.sort((a, b) => a - b)[rb.length >> 1] ?? 0, resto: sr / Math.max(1, sb), url: fotos[i].url});
+      res.push({t: TS[i], n, piezas: rb.sort((a, b) => a - b)[rb.length >> 1] ?? 0, resto: sr / Math.max(1, sb), agua: na / Math.max(1, na + s), url: fotos[i].url});
     }
     return res;
   }, [q, TS]);
@@ -91,7 +95,7 @@ try {
     ok(x.n >= 300, `t=${x.t}: máscara de piezas 3D (${x.n} px)`);
     ok(x.n >= 300 && x.piezas <= 1.3 && x.piezas <= x.resto - 0.04,
       `t=${x.t}: acero y hormigón grises con reflejo cálido, no beige (R/B ${x.piezas.toFixed(2)} ≤ 1,30 y bajo el suelo ${x.resto.toFixed(2)})`);
-    ok(x.resto >= 1.25, `t=${x.t}: el suelo sigue en hora dorada (R/B ${x.resto.toFixed(2)} ≥ 1,25)`);
+    ok(x.resto >= 1.25, `t=${x.t}: el suelo sigue en hora dorada (R/B de la tierra ${x.resto.toFixed(2)} ≥ 1,25; agua fuera, ${(x.agua * 100).toFixed(0)} % del suelo)`);
   }
 } finally {
   await nav.close();

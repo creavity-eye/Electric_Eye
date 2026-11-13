@@ -686,10 +686,16 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
     // del cuadro y el balance calentaba al tope (×1,1 / ×0,92) también la tierra: QUEMADO 1,54 en t27 frente a 1,34 con el
     // agua casi negra de antes, que apenas pesaba en la suma. Misma regla de agua que el etalonaje de abajo.
     const aguaB = L < 0.32 && md[i * 4 + 2] >= md[i * 4] && md[i * 4 + 2] >= 0.9 * md[i * 4 + 1];
-    if (!aguaB && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) { sr += r; sb += b; }
+    // Agua que refleja el cielo (13-11): el mar de agua viva visto en oblicuo (Fresnel, src/agua-viva.ts) sale gris cian
+    // claro (L 0,36–0,7, rojo 12–15 niveles bajo verde y azul) y no es ni agua oscura ni somera (la oscura sigue en la
+    // curva: sacarla subía el punto negro y Urabá caía a contraste 0,24); medida como tierra, su
+    // franja junto al horizonte ponía el p99,5 de la curva y el balance, y la tierra del ascenso de Necoclí quedaba sin
+    // abrir (contraste 0,41 → 0,38, luces R/B 1,11 → 1,07; bisección: fusión de mar-claro). Solo sale de la MEDIDA.
+    const aguaCielo = md[i * 4 + 2] >= md[i * 4] + 6 && md[i * 4 + 1] >= md[i * 4] + 6 && L >= 0.36 && L < 0.7;
+    if (!aguaB && !aguaCielo && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) { sr += r; sb += b; }
     // La curva se mide sin el agua somera clara (aguaSomera, que el etalonaje casi no toca): con el golfo turquesa en el
     // p95 la tierra de Urabá quedaba sin abrir (contraste 0,38 tras protegerla).
-    if (aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
+    if (!aguaCielo && aguaSomera(md[i * 4], md[i * 4 + 1], md[i * 4 + 2], L) < 0.5) todas[nt++] = L;
   }
   const lums = nt >= n * 0.2 ? todas.subarray(0, nt) : (() => {
     for (let i = 0; i < n; i++) todas[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;

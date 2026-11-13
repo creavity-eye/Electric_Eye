@@ -50,6 +50,9 @@ def par(pb, pe):
     # El agua turbia (golfo de Urabá, parda en la foto base) no la ve la máscara de la base; tras la capa de agua viva
     # sale azul. Para las luces de la tierra se quita también el agua del resultado (azul > rojo y < 0,5 de luz).
     t = t & ~((le < 0.5) & (E[..., 2] > E[..., 0] + 0.02))
+    # Y el mar que refleja el cielo (gris cian claro en la base: azul y verde ≥ rojo + 6/255; 13-11, mar de agua viva en
+    # oblicuo): junto al horizonte del ascenso era el 61 % de las «luces de la tierra».
+    t = t & ~((B[..., 2] >= B[..., 0] + 6 / 255) & (B[..., 1] >= B[..., 0] + 6 / 255) & (lb >= 0.36) & (lb < 0.7))
     if t.sum() > 1000:
         lt = le[t]
         alto = lt >= np.percentile(lt, 90)
