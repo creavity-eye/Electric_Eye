@@ -18,6 +18,7 @@ import {opacidadEspacio, precargarEspacio} from './espacio/escena';
 import {construirEstilo, escalaPuntos, fijarDetalleRelieve, paletaDe} from './estilos';
 import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
+import {precargarAccesosProyecto} from './accesos-osm';
 import {cargarOrbitaAcople, conOrbita} from './overlay';
 import {precargarPaisesHiperreal} from './rotulos-hiperreal';
 import {avisoTexturaHiperreal, teselasHiperrealQueFaltan} from './hiperreal-fuente';
@@ -28,6 +29,7 @@ import {opcionesDeEstilo, type Proyecto} from './proyecto';
 import {asegurarCaptura} from './captura-siempre';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 import {fijarPresupuestoTrozos} from './trozos';
+import {placasPisanTexto} from './reel';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
 
@@ -329,7 +331,8 @@ class Renderizador {
 
   async iniciar() {
     await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
-      precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p)]); // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
+      precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p),
+      precargarAccesosProyecto(this.p)]); // carretera de acceso de cada plataforma hasta la vía real de OSM (src/accesos-osm.ts) // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
     // Hiperreal: la foto de satélite base tiene que estar; si EOX o la caché fallan, aviso claro (src/hiperreal-fuente.ts).
     if (this.p.estilo === 'hiperreal') {
       const aviso = avisoTexturaHiperreal(await teselasHiperrealQueFaltan(), this.p.opciones?.idioma);
@@ -621,19 +624,29 @@ class Renderizador {
     sincronizar('gpu.mapa', this.map.getCanvas());
     anotar(`repintados/fotograma=${this.rendersFotograma}`, 0);
     const {ctx, lienzo} = this;
-    ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
-    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
-      {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat,
-        rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined}));
-    sincronizar('gpu.componerMapa', lienzo);
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,
-      proyectar: (ll) => {
-        const q = this.map.project(ll);
-        const k = lienzo.width / Math.max(1, this.map.getContainer().clientWidth);
-        return [q.x * k, q.y * k];
-      }}));
-    sincronizar('gpu.overlay', lienzo);
+    const componer = () => {
+      ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
+      ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+      medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
+        {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat,
+          rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined}));
+      sincronizar('gpu.componerMapa', lienzo);
+      medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,
+        proyectar: (ll) => {
+          const q = this.map.project(ll);
+          const k = lienzo.width / Math.max(1, this.map.getContainer().clientWidth);
+          return [q.x * k, q.y * k];
+        }}));
+      sincronizar('gpu.overlay', lienzo);
+    };
+    componer();
+    // Las placas de telemetría (WebGL, se pintan con el mapa) esquivan los textos del ÚLTIMO overlay; si eran de otro
+    // instante (primer fotograma, corte, render por tramos) y la placa pisa un texto de este, se vuelve a dibujar el mapa
+    // con las reservas ya de este fotograma y se compone otra vez (src/reel.ts, placasCapas; 9:16 Necoclí t 14–17 s).
+    if (placasPisanTexto(t)) {
+      this.dibujarYa();
+      componer();
+    }
   }
 
   private async esperarListo(t?: number) {

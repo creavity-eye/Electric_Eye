@@ -27,7 +27,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, colocarEnZonaSegura, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, reservarZona, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -1108,11 +1108,13 @@ const LOCALE = () => (idiomaVideo === 'en' ? 'en-US' : 'es-ES');
 // la usa, para no frenar el arranque del editor ni de Objetos.
 let pintorOrbita: typeof pintarOrbitaAcople | null = null;
 let pintorEtiqueta: ((ctx: CanvasRenderingContext2D) => void) | null = null;
+let hudEnVidaOrbita: ((ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t0: number, t1: number) => Caja | null) | null = null;
 let cargaOrbita: Promise<typeof import('./vista-espacial')> | null = null;
 export const conOrbita = (p: Proyecto) => p.elementos.some((e) => e.tipo === 'ataque' && Boolean((e as {orbita?: unknown}).orbita));
 export const cargarOrbitaAcople = () => (cargaOrbita ??= import('./vista-espacial').then((m) => {
   pintorOrbita = m.pintarOrbitaAcople;
   pintorEtiqueta = m.pintarEtiquetaObjetivo;
+  hudEnVidaOrbita = m.hudEnVida;
   return m;
 }));
 export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
@@ -1124,11 +1126,24 @@ export const pintarOverlay = (ctx: CanvasRenderingContext2D, w: number, h: numbe
   if (conOrbita(p)) {
     if (pintorOrbita) pintorOrbita(ctx, w, h, p, t);
     else void cargarOrbitaAcople();
+    // Títulos y cifras que viven a la vez que el panel de la vista espacial lo esquivan DESDE QUE ENTRAN, aunque el panel
+    // aún no esté (entra con el título ya en pantalla): se quedan donde entran (9:16 «PASO 4», y 290 → 537 en t 38→39).
+    if (hudEnVidaOrbita && !zonasFotograma.some((z) => z.capa === 'hud-espacio')) {
+      for (const e of p.elementos) {
+        if (e.oculto || (e.tipo !== 'titulo' && e.tipo !== 'cifra')) continue;
+        const [ini, fin] = vidaEnPlanos(e, cortesDe(p.camara));
+        if (visibilidad(t, ini, fin, e.fundido) <= 0) continue;
+        const caja = hudEnVidaOrbita(ctx, w, h, p, ini, fin ?? p.duracion);
+        if (caja) { reservarZona('hud-espacio', caja, 2); break; }
+      }
+    }
   }
   pintarOverlayBase(ctx, w, h, p, t, opts);
   // La etiqueta del objetivo de la vista espacial, después de los títulos: se aparta de ellos (src/reel.ts, zonas seguras).
   if (conOrbita(p)) pintorEtiqueta?.(ctx);
   pintarSubtitulos(ctx, w, h, p, t);
+  // Reservas de este fotograma: las placas de las capas WebGL (telemetría de la misión) las esquivan (src/reel.ts).
+  cerrarOverlay(t, w, h);
 };
 
 /**
@@ -1279,13 +1294,12 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     else pintarGrafico(ctx, w, h, u, e, op, t);
   }
 
-  // Mapa de situación y cifras
+  // Mapa de situación (las cifras, después de los títulos: se apartan de ellos y no los empujan).
   for (const e of p.elementos) {
-    if (e.oculto || (e.tipo !== 'situacion' && e.tipo !== 'cifra')) continue;
+    if (e.oculto || e.tipo !== 'situacion') continue;
     const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
     if (op <= 0) continue;
-    if (e.tipo === 'situacion') pintarSituacion(ctx, w, h, u, e, op, p, t);
-    else pintarCifra(ctx, w, h, u, e, op, t, globoArriba(p, w, h), LG.esEstiloPapel(p.estilo));
+    pintarSituacion(ctx, w, h, u, e, op, p, t);
   }
 
   // Personajes: tarjeta de cada líder junto a su ancla (src/personaje.ts). Los rótulos del mapa se apartan de ella.
@@ -1344,6 +1358,14 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
     const op = visibilidad(t, iniT, finT, e.fundido);
     if (op > 0 && esTituloPaso(e)) pintarTituloPaso(ctx, w, h, e, op, t - iniT, p.elementos, pal.acento);
     else if (op > 0) (reel ? pintarTituloReel : pintarTitulo)(ctx, w, h, u, e, op, p.estilo === 'documental' || p.estilo === 'minimal', pal.acento);
+  }
+  // Cifras: después de los títulos y del panel de la vista espacial, en zona segura (13-11: la cifra «121 m» de 9:16 tapaba la
+  // telemetría y no estaba en las cajas del fotograma; «28 000 km/h» no cabía junto al panel y se quitó del 9:16).
+  for (const e of p.elementos) {
+    if (e.oculto || e.tipo !== 'cifra') continue;
+    const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido);
+    if (op <= 0) continue;
+    pintarCifra(ctx, w, h, u, e, op, t, globoArriba(p, w, h), LG.esEstiloPapel(p.estilo));
   }
   // Rótulos con línea guía en codo: después de títulos y cifras, para esquivarlos. En 9:16, después de la leyenda viva
   // (pueden bajar hasta el final de la caja segura y esquivan lo que ocupa la leyenda en este fotograma).
@@ -2014,7 +2036,7 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   const altoC = fC * 1.02;
   const alto = altoC + fS * 0.25 + (sub ? fS * 1.15 : 0);
   const ancho = Math.max(anchoC, anchoS);
-  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h);
+  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y0 = sitio[1];
   const ySub = y0 + altoC + fS * 0.25;
@@ -2234,7 +2256,7 @@ const pintarTitulo = (
   const y0 = e.posicion === 'arriba' ? h * (vertical ? 0.15 : 0.08)
     : e.posicion === 'abajo' ? h * (vertical ? 0.76 : 0.92) - altoCaja : (h - altoCaja) / 2;
   // Zona segura: sin pisar el HUD de la vista espacial ni otro texto reservado; si no cabe, no se pinta.
-  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h);
+  const sitio = colocarEnZonaSegura('titulo', [x, y0, x + anchoCaja, y0 + altoCaja], w, h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y = sitio[1];
   if (op > 0.3) anotarTexto({tipo: 'titulo', texto: e.texto, caja: [x, y, x + anchoCaja, y + altoCaja], px: tam / u}, w);
@@ -2314,7 +2336,7 @@ const pintarTituloReel = (
   const altoCaja = inter * lineas.length + (e.subtitulo ? tamSub * 1.4 * s : 0) + pad * 1.2;
   const x = (w - anchoCaja) / 2;
   // Bajo la fecha (40 px en y 290, placa hasta ~y 352) con 20 px de aire.
-  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h);
+  const sitio = colocarEnZonaSegura('titulo', [x, (REJILLA.cabecera.y0 + 82) * s, x + anchoCaja, (REJILLA.cabecera.y0 + 82) * s + altoCaja], w, _h, {clave: e.id, t: tActual});
   if (!sitio) { ctx.restore(); return; }
   const y = sitio[1];
   ctx.fillStyle = LG.placa(papel).fondo;
@@ -2900,7 +2922,12 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
   const texto = textoCifra(e, e.valor * avance);
-  const {tam, anchoNum, lineasEtq, pad, W, H, x, y, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
+  const {tam, anchoNum, lineasEtq, pad, W, H, x, y: yPedido, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
+  // Zona segura: sin pisar títulos, el panel de la vista espacial ni la fuente; si no cabe, no se pinta.
+  const sitio = colocarEnZonaSegura('cifra', [x, yPedido, x + W, yPedido + H], w, h, {margen: 12 * u, clave: e.id, t});
+  if (!sitio) return;
+  const y = sitio[1];
+  if (op > 0.3) anotarTexto({tipo: 'cifra', texto: `${textoCifra(e, e.valor)} ${e.etiqueta ?? ''}`.trim(), caja: [x, y, x + W, y + H], px: tam / u}, w);
   // La otra medida (primera línea de la etiqueta) cuenta con la cifra grande: las dos dicen lo mismo en cada fotograma.
   const otraFinal = segundaCifra(e);
   if (otraFinal && lineasEtq[0] === otraFinal && avance < 1) lineasEtq[0] = segundaCifra(e, e.valor * avance) ?? otraFinal;

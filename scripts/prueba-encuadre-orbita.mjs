@@ -34,9 +34,11 @@ const zonasTexto = (W, H, datos = 3) => {
   const vertical = H > W, s = Math.min(W, H) / 1080, k = W / 1080;
   zonasFotograma.length = 0;
   const mx = (vertical ? 56 : 72) * s, top = vertical ? H * (330 / 1920) : 64 * s;
-  // 9:16 compacto (src/vista-espacial.ts, pintarHud con pasos): sin título de fase y con la marca de concepto como cuarta
-  // línea del panel (antes, recuadro aparte debajo que empujaba el título de paso ~80 px más abajo).
-  const hud = vertical ? [mx, top + 8 * s, mx + 760 * s, top + (98 + datos * 38 + 10) * s] : [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
+  // 9:16 compacto (src/vista-espacial.ts, pintarHud con pasos): con el título de fase (13-11: sin él el panel no decía en
+  // qué fase estaba) y la marca de concepto como cuarta línea; el panel reserva su ENVOLTURA en todo el tramo
+  // (envolturaHud: 3 filas de datos; la marca va en la línea del encabezado), así los títulos no saltan al cambiar de fase.
+  void datos;
+  const hud = vertical ? [mx, top, mx + 760 * s, top + (128 + 2 * 38 + 10) * s] : [mx, top, mx + 760 * s, top + (138 + 2 * 38 + 10) * s];
   reservarZona('hud-espacio', hud, 2);
   const reel = esReel(W, H);
   const tamC = reel ? 96 * k : 0.075 * H, tamS = reel ? 48 * k : 0.04 * H, y0 = reel ? REJILLA.cabecera.y0 * k : 0.075 * H;

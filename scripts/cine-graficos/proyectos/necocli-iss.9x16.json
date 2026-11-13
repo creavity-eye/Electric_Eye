@@ -6,7 +6,7 @@
  "ancho": 1080,
  "alto": 1920,
  "fps": 30,
- "duracion": 73.5,
+ "duracion": 76,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -292,8 +292,8 @@
    "seguir": "propulsor"
   },
   {
-   "id": "c73.5",
-   "t": 73.5,
+   "id": "c76",
+   "t": 76,
    "centro": [
     -76.787,
     8.445
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 73.0,
+   "duracion": 75.5,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -488,6 +488,34 @@
    "oculto": false
   },
   {
+   "id": "cg-cifra-orbital",
+   "tipo": "cifra",
+   "nombre": "Cifra: Velocidad orbital de la ISS",
+   "valor": 27600,
+   "unidad": "km/h",
+   "prefijo": "",
+   "sufijo": "",
+   "etiqueta": "Velocidad orbital a 400 km",
+   "traducciones": {
+    "es": {
+     "etiqueta": "Velocidad orbital a 400 km"
+    },
+    "en": {
+     "etiqueta": "Orbital speed at 400 km"
+    }
+   },
+   "decimales": 0,
+   "posicion": "derecha",
+   "crece": 1.2,
+   "color": "#E0A526",
+   "fuente": "NASA · v = √(GM/r) a 400 km (7,67 km/s)",
+   "desde": 45.7,
+   "hasta": 49.9,
+   "fundido": 0.4,
+   "oculto": false,
+   "lectura": "cartela"
+  },
+  {
    "id": "cg-paso-orbital",
    "tipo": "titulo",
    "nombre": "Paso: Encuentro",
@@ -569,8 +597,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 69.0,
-   "hasta": 73.3,
+   "desde": 72.1,
+   "hasta": 75.9,
    "fundido": 0.4,
    "oculto": false
   }

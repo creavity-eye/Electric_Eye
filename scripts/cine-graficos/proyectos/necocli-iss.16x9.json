@@ -6,7 +6,7 @@
  "ancho": 1920,
  "alto": 1080,
  "fps": 30,
- "duracion": 73.5,
+ "duracion": 76,
  "estilo": "hiperreal",
  "opciones": {
   "relieve": true,
@@ -292,8 +292,8 @@
    "seguir": "propulsor"
   },
   {
-   "id": "c73.5",
-   "t": 73.5,
+   "id": "c76",
+   "t": 76,
    "centro": [
     -76.787,
     8.445
@@ -324,7 +324,7 @@
     9.66715
    ],
    "color": "#DD2736",
-   "duracion": 73.0,
+   "duracion": 75.5,
    "tamano": 1,
    "fundido": 0.5,
    "sitio": {
@@ -597,8 +597,8 @@
    "subtitulo": "",
    "posicion": "arriba",
    "lectura": "cta",
-   "desde": 69.0,
-   "hasta": 73.3,
+   "desde": 72.1,
+   "hasta": 75.9,
    "fundido": 0.4,
    "oculto": false
   }
