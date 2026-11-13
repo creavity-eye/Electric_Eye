@@ -294,6 +294,11 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   };
   // Sombra: el suelo en sombra si, hacia el sol, hay un tejado más alto que el rayo.
   const tanEl = Math.tan(el);
+  // Sombra física: solo la luz del cielo, CIELO / (CIELO + sen elev.) de la del suelo al sol (0,26 a 58°; 0,59 a 12° en la
+  // hora dorada, donde el sol directo aporta poco), algo más azul. Con un ×0,42 fijo, al sol de la tarde el casco del reel
+  // salía moteado de negro (13-11).
+  const fs = CIELO / (CIELO + Math.sin(el));
+  const SOMBRA = [fs * 0.96, fs, fs * 1.12];
   const pasoX = Math.sin(az), pasoY = -Math.cos(az); // del suelo hacia el sol (y del ráster hacia el sur)
   // Casas generadas en un pase previo sobre TODO el ráster (con margen): así también proyectan sombra (3–5,5 m).
   const genSem = new Int32Array(WW * WW), genN = new Float32Array(WW * WW * 2), genH = new Float32Array(WW * WW);
@@ -388,7 +393,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         if (hh <= 0) { if (st * mpx * tanEl > 30) break; continue; }
         if (hh > st * mpx * tanEl && quien(yy * WW + xx) !== yo) { somb = 1; break; }
       }
-      if (somb) { col = [col[0] * 0.42, col[1] * 0.44, col[2] * 0.5]; al = Math.max(al, 0.8); }
+      if (somb) col = [col[0] * SOMBRA[0], col[1] * SOMBRA[1], col[2] * SOMBRA[2]], al = Math.max(al, 0.8);
       r += col[0] * al; g += col[1] * al; b += col[2] * al; a += al; peso++;
     }
     if (!a) continue;
