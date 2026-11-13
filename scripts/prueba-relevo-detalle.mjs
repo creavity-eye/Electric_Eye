@@ -29,6 +29,18 @@ const desde = Number(vista.match(/nubesDesde: ([\d.]+)/)?.[1]), durante = Number
 ok(desde >= 0.6 && durante >= 0.6 && /const nubesSubida = t < tr\.s0 \? suave01\(\(t - sp - relevoLuz\(\)\.nubesDesde\) \/ relevoLuz\(\)\.nubesEn\)/.test(vista),
   `las nubes del día no entran con la cámara aún sobre el sitio (desde ${desde} s tras el relevo, en ${durante} s): sin velo sobre el suelo del mapa`);
 ok(/const negroRel = RELEVO_LUZ\.negro \* \(t < tr\.s0 \? 1 - suave01/.test(vista), 'los niveles de cámara del relevo (punto negro) vuelven a 0 en la órbita: el acabado calibrado con la NASA no cambia');
+// Mar del relevo (13-11, t39,5–41): el punto negro restado canal a canal dejaba el Caribe en azul puro (saturación del mar
+// 0,53–0,60 frente a 0,39 de la órbita calibrada); en el AGUA los niveles van por luminancia y con la saturación del relevo,
+// solo agua sin nube (la tierra no gira de tono), y los dos vuelven a 0 / 1 con los niveles (la órbita no cambia).
+ok(/vec3 nivelesLuz\(vec3 c, float n\)/.test(tierra) && /float wMar = agua \* \(1\.0 - alfaN\) \* \(1\.0 - smoothstep/.test(tierra) && /mix\(salida, nivelesLuz\(cam0, negro\), marRelevo\.x\)/.test(tierra)
+  && /topeSaturacion\(m0, marRelevo\.z\)/.test(tierra),
+  'en el agua de la Tierra 3D los niveles del relevo van por luminancia y con tope de saturación, solo agua sin nube (ni la de la foto VIIRS)');
+ok(/marNiveles: RELEVO_LUZ\.marNiveles \* nubesSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* nubesSubida \* pesoNiveles/.test(vista)
+  && /marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? nubesSubida : 1 - suave01/.test(vista) && /RELEVO_LUZ\.expMar \* nubesSubida \* pesoNiveles/.test(vista),
+  'el agua del relevo cambia con el giro al mar (el primer cuadro 3D es el golfo del mapa) y vuelve a la órbita calibrada con la NASA');
+const num = (k) => Number(vista.match(new RegExp(`${k}: ([\\d.]+)[,}]`))?.[1]);
+ok(num('marNiveles') === 1 && num('marTope') >= 0.38 && num('marTope') <= 0.5 && num('marNegro') > 0 && num('marNegro') <= 0.2 && num('expMar') > 0 && num('expMar') <= 0.6,
+  `agua del relevo calibrada: tope de saturación ${num('marTope')} (mar 0,35–0,44 frente a 0,53–0,65; NASA iss-limbo 0,41), negro +${num('marNegro')}, exposición al mar ×${1 + num('expMar')}`);
 ok(/const alt = fino \? await detalleDelMapa\(t\) : null;/.test(tierra), 'sin NASA GIBS, la tesela fina sale de la foto del mapa (hiperreal), no de la Tierra global ampliada');
 
 // ── 2. Con navegador: GIBS cortado ───────────────────────────────────────────────────────────────────────────────

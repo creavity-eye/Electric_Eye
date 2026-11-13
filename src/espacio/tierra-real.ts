@@ -81,7 +81,22 @@ const GLSL_LIMBO_DIURNO = /* glsl */ `
   }
   // Niveles de cámara (punto negro, recta, sin curva) en el relevo de la subida (13-11, velo de t38,5–39,5): la bruma
   // a ~200–290 km levanta los negros como en una cámara sin corrección de neblina; 0 en la órbita (acabado calibrado).
-  vec3 nivelesCamara(vec3 c) { return max(c - vec3(negro), 0.0) / (1.0 - negro); }`;
+  vec3 nivelesCamara(vec3 c) { return max(c - vec3(negro), 0.0) / (1.0 - negro); }
+  // Los mismos niveles sobre la LUMINANCIA (13-11, mar del relevo t39,5–41): restar el punto negro canal a canal deja el
+  // mar oscuro (rojo y verde por debajo del negro) en azul puro (saturación 0,53–0,63 frente a 0,20–0,38 de las fotos de la
+  // NASA desde la ISS); por luminancia sube igual el contraste pero conserva el tono y la saturación de la cámara.
+  vec3 nivelesLuz(vec3 c, float n) {
+    float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return c * (max(Y - n, 0.0) / (1.0 - n) / max(Y, 1e-5));
+  }
+  // Tope de saturación por píxel ((máx − mín) / máx ≤ s): lleva el color hacia su luminancia lo justo para no pasar de s.
+  vec3 topeSaturacion(vec3 c, float s) {
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float den = (mx - mn) - s * (mx - Y);
+    if (mx <= 1e-5 || (mx - mn) <= s * mx || den <= 1e-6) return c;
+    return vec3(Y) + (c - vec3(Y)) * clamp(s * Y / den, 0.0, 1.0);
+  }`;
 
 /** Varianza de pendientes del oleaje (Cox y Munk 1954: 0,003 + 0,00512 · viento en m/s; 6 m/s, viento típico del mar). */
 export const SIGMA2_OLEAJE = 0.003 + 0.00512 * 6;
@@ -141,6 +156,11 @@ const FRAG = /* glsl */ `
   uniform float aireRelevo;
   // Intensidad del destello del Sol en el mar (1 en órbita); en la subida baja con la altura de la cámara (vista-espacial).
   uniform float brilloSol;
+  // Agua en el relevo (13-11): x = peso de los niveles por luminancia en el agua (1 = sin el azul puro del punto negro),
+  // y = saturación del agua respecto a la de la cámara (1 en la órbita), z = tope de saturación por píxel del agua (1 = sin
+  // tope), w = punto negro de más en el agua (el mar visto desde la órbita es oscuro: NASA iss-limbo, mediana L 0,11).
+  // Solo agua sin nube: la tierra no gira de tono.
+  uniform vec4 marRelevo;
   float vistaNubeGlobal = 1.0;
   float nubesEn(vec2 uv) {
     float g = texture2D(aux, uv).r * vistaNubeGlobal;
@@ -273,7 +293,19 @@ const FRAG = /* glsl */ `
     // Bruma del horizonte: donde el aire pesa (transmitancia baja, mirada rasante), azul de día; naranja solo al terminador.
     float pesoAire = 1.0 - dot(trans, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = limboDiurno(sup * mix(vec3(1.0), trans, aireRelevo) * wb + aire * aireRelevo, dot(n, sol), smoothstep(0.15, 0.6, pesoAire) * aireRelevo);
-    gl_FragColor = vec4(nivelesCamara(acabadoCamara(tonoAtm(color))), 1.0);
+    vec3 cam0 = acabadoCamara(tonoAtm(color));
+    vec3 salida = nivelesCamara(cam0);
+    // Las nubes de la foto VIIRS del día no pasan por alfaN (van dentro de la foto): se apartan por su luz (blancas, claras).
+    float wMar = agua * (1.0 - alfaN) * (1.0 - smoothstep(0.28, 0.45, dot(salida, vec3(0.2126, 0.7152, 0.0722))));
+    if (wMar > 0.0 && (marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
+      vec3 m0 = mix(salida, nivelesLuz(cam0, negro), marRelevo.x);
+      if (marRelevo.w > 0.0) m0 = nivelesLuz(m0, marRelevo.w);
+      float Ym = dot(m0, vec3(0.2126, 0.7152, 0.0722));
+      m0 = max(mix(vec3(Ym), m0, marRelevo.y), 0.0);
+      if (marRelevo.z < 1.0) m0 = topeSaturacion(m0, marRelevo.z);
+      salida = mix(salida, m0, wMar);
+    }
+    gl_FragColor = vec4(salida, 1.0);
     if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
 
@@ -312,7 +344,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, brilloSol: {value: 1}, depura: {value: 0},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, brilloSol: {value: 1}, marRelevo: {value: new THREE.Vector4(0, 1, 1, 0)}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -357,9 +389,11 @@ export const crearTierraReal = (radioKm: number) => {
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
-  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number; negro?: number}) => {
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number; negro?: number; marNiveles?: number; marSaturacion?: number; marTope?: number; marNegro?: number}) => {
     const x = {...ACABADO_ORBITA, ...a};
     mat.uniforms.depura.value = a.depura ?? 0;
+    mat.uniforms.marRelevo.value.set(Math.min(1, Math.max(0, a.marNiveles ?? 0)), Math.max(0, a.marSaturacion ?? 1),
+      Math.min(1, Math.max(0.05, a.marTope ?? 1)), Math.min(0.4, Math.max(0, a.marNegro ?? 0)));
     mat.uniforms.negro.value = Math.min(0.5, Math.max(0, a.negro ?? 0));
     for (const m of [mat, matL]) {
       m.uniforms.exposicion.value = x.exposicion;

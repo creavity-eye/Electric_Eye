@@ -79,8 +79,19 @@ const ADAPTA_RELEVO = 2.2;
  * `negro`: punto negro de los niveles de cámara en el relevo (quita la neblina; baja a 0 al llegar a la nave).
  * `saturacion`: factor de la saturación del acabado con los niveles (el punto negro satura el mar oscuro).
  * `nubesDesde`/`nubesEn`: segundos tras el relevo en que empiezan las nubes del día y duración de su entrada.
+ * Agua de la Tierra 3D en el relevo (13-11, t39,5–41 del reel Necoclí → ISS; barridos con critico-video --init): el punto
+ * negro canal a canal dejaba el Caribe en azul puro (saturación del mar 0,53–0,65; la órbita calibrada con la NASA, 0,39;
+ * iss-limbo 0,41) y el mar abierto con nubes finas sin contraste (9:16 t39,5: p95−p5 0,22).
+ * `marNiveles`: en el agua los niveles van por luminancia (conservan tono y saturación de la cámara).
+ * `marTope`: tope de saturación por píxel del agua en toda la subida (con 0,45 el mar queda en 0,35–0,44; con 0,55 de
+ *   factor en vez de tope el mar salía gris pizarra a t39,5 y seguía a 0,46 en t40,5).
+ * `marNegro`: punto negro de más en el agua tras el giro al mar (el mar desde la órbita es oscuro: NASA iss-limbo, mediana
+ *   L 0,11; el nuestro 0,20, levantado por la bruma del relevo).
+ * `expMar`: exposición automática al pasar del suelo al mar oscuro (como una cámara real que mide la escena): con el negro
+ *   de más, las nubes suben y el mar no; sin ella, el negro solo hundía la luz (L 0,28 → 0,13, salto) sin dar contraste.
+ * `marSaturacion`: factor de saturación del agua (1: lo hace el tope).
  */
-const RELEVO_LUZ_BASE = {exposicion: 3.6, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1};
+const RELEVO_LUZ_BASE = {exposicion: 3.6, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -823,8 +834,14 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     // Niveles (punto negro) mientras la bruma del relevo no ha llegado a la física: lo mismo que la rampa del aire.
     const negroRel = RELEVO_LUZ.negro * (t < tr.s0 ? 1 - suave01((t - sp - DISOLVER_ESPACIO) / (PRELUDIO_ESPACIO * FRACCION_VUELO)) : 0);
     const pesoNiveles = RELEVO_LUZ.negro > 0 ? negroRel / RELEVO_LUZ.negro : 0;
-    tierraReal?.ajustar({...ajuste, negro: negroRel,
-      saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a),
+    // El agua del relevo cambia con el giro al mar (nubesSubida): en el primer cuadro 3D el golfo es el del mapa (t38 → t38,5
+    // en 9:16 subía R/B 0,93 → 1,05 si cambiaba desde el relevo).
+    tierraReal?.ajustar({...ajuste, negro: negroRel, marNiveles: RELEVO_LUZ.marNiveles * nubesSubida * pesoNiveles,
+      marSaturacion: 1 + (RELEVO_LUZ.marSaturacion - 1) * pesoNiveles, marNegro: RELEVO_LUZ.marNegro * nubesSubida * pesoNiveles,
+      // El tope de saturación del agua dura toda la subida (el mar se satura al bajar la bruma del relevo, no por los
+      // niveles: t40,5 en 9:16) y se va en el enlace con la inserción, donde manda el acabado calibrado con la NASA.
+      marTope: 1 + (RELEVO_LUZ.marTope - 1) * (t < tr.s0 ? nubesSubida : 1 - suave01((t - tr.s0) / ENLACE_INSERCION)),
+      saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * (1 + RELEVO_LUZ.exposicion * a) * (1 + RELEVO_LUZ.expMar * nubesSubida * pesoNiveles),
       balance: [b[0] * (1 + RELEVO_LUZ.rojo * a), b[1], b[2] * (1 - RELEVO_LUZ.azul * a)]});
   }
   // Estrellas solo si la exposición lo permite: con el Sol o la Tierra de día en cuadro, una cámara real no las capta.

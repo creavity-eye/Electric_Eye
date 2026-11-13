@@ -8,9 +8,12 @@ saturación media. Falla si:
     en 16:9 daba detalle 0,023 y saturación 0,09; los planos buenos de mapa y órbita, detalle ≥ 0,10.
   - SALTO de luz: entre dos fotogramas seguidos la luminancia cambia más de 0,05 por cada 0,5 s (|ΔL|·0,5/Δt).
   - SALTO de tono: el R/B cambia más de 0,10 por cada 0,5 s.
+  - MAR saturado (13-11): el mar de un fotograma del relevo con saturación media > 0,48. El punto negro del relevo restado
+    canal a canal dejaba el Caribe en azul puro (t39,5–41: 0,53–0,60, R/B 0,44–0,48) frente al mar de la órbita calibrada
+    contra la NASA (t42,5+: 0,39, R/B 0,62) y la foto iss-limbo (0,41, R/B 0,57).
 Umbrales: un fundido de cámara real (auto-exposición de una retransmisión de SpaceX al pasar de la cámara de tierra a la
 de a bordo) no cambia el brillo medio más de ~10 % de la escala en 1 s; a 2 fps el paso es 0,05.
-Uso: python3 execution/medir_relevo.py <carpeta> [--desde=36] [--hasta=42] [--json]
+Uso: python3 execution/medir_relevo.py <carpeta> [--desde=36] [--hasta=42] [--mar-desde=38.5] [--json]
 """
 import json
 import re
@@ -25,6 +28,8 @@ UMBRAL_RB = 0.10
 VELO_DETALLE = 0.04
 VELO_LUZ = 0.12  # un velo es gris, no el negro del espacio
 VELO_SAT = 0.10
+MAR_SAT = 0.48
+MAR_MIN = 0.10  # fracción mínima del cuadro que es mar para juzgarlo
 
 
 def medir(ruta):
@@ -46,7 +51,12 @@ def medir(ruta):
     bl = L[:hh, :ww].reshape(hh // b, b, ww // b, b)
     detalle = float(np.median(bl.std(axis=(1, 3))) + 0.5 * np.std(bl.mean(axis=(1, 3))))
     rb = float(np.mean(a[..., 0][suelo]) / max(1e-3, np.mean(a[..., 2][suelo])))
-    return {'lum': float(L[suelo].mean()), 'rb': rb, 'sat': sat, 'detalle': detalle}
+    # Mar: azul dominante, ni negro del espacio ni nube (la misma máscara para el mar de la NASA y el nuestro).
+    s_px = (mx - mn) / np.maximum(mx, 1e-3)
+    mar = (a[..., 2] > a[..., 0] * 1.15) & (a[..., 2] >= a[..., 1]) & (L > 0.04) & (L < 0.6)
+    fm = float(mar.mean())
+    sat_mar = float(np.mean(s_px[mar])) if fm >= MAR_MIN else None
+    return {'lum': float(L[suelo].mean()), 'rb': rb, 'sat': sat, 'detalle': detalle, 'mar': fm, 'sat_mar': sat_mar}
 
 
 def main():
@@ -54,6 +64,8 @@ def main():
     op = {k: v for k, v in (x[2:].split('=', 1) for x in sys.argv[1:] if x.startswith('--') and '=' in x)}
     carpeta = Path(args[0])
     desde, hasta = float(op.get('desde', 0)), float(op.get('hasta', 1e9))
+    # El MAR se juzga en la vista orbital (desde el relevo): el agua del mapa (golfo) tiene su propia medida (critico MAR).
+    mar_desde = float(op.get('mar-desde', 0))
     fotos = []
     for f in sorted(list(carpeta.glob('t*.png')) + list(carpeta.glob('t*.jpg'))):
         m = re.match(r't0*([\d.]+)\.(png|jpg)', f.name)
@@ -70,6 +82,9 @@ def main():
         if r['detalle'] < VELO_DETALLE and r['sat'] < VELO_SAT and r['lum'] > VELO_LUZ:
             fallos.append(f'VELO t{t:.2f}: gris liso (detalle {r["detalle"]:.3f}, saturación {r["sat"]:.2f})')
             marca += ' VELO'
+        if r['sat_mar'] is not None and r['sat_mar'] > MAR_SAT and t >= mar_desde - 1e-6:
+            fallos.append(f'MAR saturado t{t:.2f}: saturación del mar {r["sat_mar"]:.2f} > {MAR_SAT} (órbita calibrada 0,39; NASA iss-limbo 0,41)')
+            marca += ' MAR-SAT'
         if prev:
             dt = max(1e-3, t - prev['t'])
             dl = abs(r['lum'] - prev['lum']) * 0.5 / dt
@@ -80,7 +95,7 @@ def main():
             if drb > UMBRAL_RB:
                 fallos.append(f'SALTO de tono t{prev["t"]:.2f}→t{t:.2f}: R/B {prev["rb"]:.2f} → {r["rb"]:.2f} ({drb:.2f} por 0,5 s > {UMBRAL_RB})')
                 marca += ' SALTO-RB'
-        print(f't{t:6.2f}  lum {r["lum"]:.3f}  R/B {r["rb"]:.2f}  sat {r["sat"]:.2f}  detalle {r["detalle"]:.3f}{marca}')
+        print(f't{t:6.2f}  lum {r["lum"]:.3f}  R/B {r["rb"]:.2f}  sat {r["sat"]:.2f}  detalle {r["detalle"]:.3f}  mar {r["sat_mar"] if r["sat_mar"] is None else round(r["sat_mar"], 2)}{marca}')
         prev = r
     if '--json' in sys.argv:
         print(json.dumps(filas))
