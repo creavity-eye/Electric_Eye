@@ -72,7 +72,7 @@ const baches = (caso, fotos) => {
   return rutas.flatMap(([t, r]) => {
     const d = datos[r];
     return d && !d.bien ? [{codigo: 'BACHE', gravedad: 'alta', t,
-      detalle: `${d.fallos?.join(', ') ?? 'bache'}: mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto} · nitidez ${d.nitidez}${d.nitidez_suelo != null ? ` (suelo ${d.nitidez_suelo})` : ''} · rayas ${d.rayas} · trama ${d.trama}`,
+      detalle: `${d.fallos?.join(', ') ?? 'bache'}: mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto} · nitidez ${d.nitidez}${d.nitidez_detalle != null ? ` (detalle ${d.nitidez_detalle})` : ''}${d.nitidez_suelo != null ? ` (suelo ${d.nitidez_suelo})` : ''} · rayas ${d.rayas} · trama ${d.trama}`,
       sospechoso: 'src/hiperreal*.ts · servidor/costa-teselas.mjs · src/estilos*.ts'}] : [];
   });
 };

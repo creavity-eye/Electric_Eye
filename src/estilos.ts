@@ -502,8 +502,13 @@ const relieveAtlas = (): LayerSpecification => {
     // Y sigue bajando a escala de ciudad (z 11–12, donde llegan las teselas de 30 m): en llanuras costeras (Lagos,
     // Bengala) el ruido del modelo de elevación (copas de árboles, edificios, bandas del SRTM) salía como sierras que no
     // existen; las montañas de verdad (Andes en Bogotá) tienen pendientes diez veces mayores y siguen marcadas.
+    // Más allá de z12 el modelo de elevación (teselas z12 de Terrarium, ~38 m por dato; exportar.ts no pasa de ese nivel)
+    // se AMPLÍA: a z14 un dato cubre ~8 px y su sombra es una mancha blanda del tamaño de un cerro (14-11, barrido global
+    // completo, Komodo atlas z14: nitidez 2,5 frente a 15 de un plano impreso real). Cada nivel de ampliación le quita
+    // ×1/√2 de fuerza: el relieve sigue leyéndose, pero el detalle nítido lo da la cobertura a su resolución.
     'hillshade-exaggeration': ['interpolate', ['exponential', 1.231], ['zoom'], 3, exag(3), 7.5, exag(7.5), 9, exag(7.5) * 0.8,
-      10, exag(7.5) * 0.7, 11, exag(7.5) * 0.5, 12, exag(7.5) * 0.36],
+      10, exag(7.5) * 0.7, 11, exag(7.5) * 0.5, 12, exag(7.5) * 0.36, 13, exag(7.5) * 0.36 * 0.71, 14, exag(7.5) * 0.36 * 0.5,
+      16, exag(7.5) * 0.36 * 0.25],
     'hillshade-shadow-color': juegoAtlas.sombra,
     'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
     'hillshade-illumination-direction': 315,

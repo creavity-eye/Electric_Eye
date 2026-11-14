@@ -231,8 +231,13 @@ const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
  * de país es la firma del estilo; sobre una ciudad hace de «maqueta» y lava el primer plano) y, con la cámara muy
  * inclinada, una bruma de lejanía suave solo arriba, en el horizonte. Devuelve el factor de la profundidad de campo.
  */
-const factorCiudad = (o: OpcionesEstilo, v?: VistaOptica) => {
-  if (!v || !(v.ciudad3d ?? o.ciudad3d)) return 1;
+const factorCiudad = (o: OpcionesEstilo, v?: VistaOptica, estilo?: EstiloId) => {
+  // El atlas de carta a escala de calle, también sin ciudad 3D (14-11, barrido global completo: borrón a z17 en 7 de 12
+  // sitios): su lente de país (σ 1,62 px a 960 fuera de una franja del 16 % del alto) dejaba el plano entero blando. Un
+  // plano impreso real a esa escala (Sanborn de la Library of Congress, Nueva York 1920 y Santa Mónica 1918, inclinados 45°
+  // como la cámara) es nítido en toda la banda. Al 30 % (como con la ciudad 3D), Nueva York z17: nitidez del detalle 5,0 → 11,4.
+  const carta = estilo === 'atlas' && o.acabado !== 'hiperreal';
+  if (!v || !(v.ciudad3d ?? o.ciudad3d ?? false) && !carta) return 1;
   const k = Math.min(1, Math.max(0, (v.zoom - 12.5) / 1.2));
   return 1 - 0.7 * k;
 };
@@ -850,7 +855,7 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
   const plan: PlanComposicion = {medir: perfilActivo ? medir : undefined};
   const sol = solMapa(o, vista?.lat);
   // Profundidad de campo (profundidadDeCampo / lenteAtlas).
-  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista);
+  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista, estilo);
   const foco = vista?.foco ?? fraccionCentroOptico(w, h);
   if (d > 0) {
     if (estilo === 'atlas') {
@@ -922,7 +927,7 @@ export const componerMapa = (
   // EXPERIMENTAL (12-11): solo con ?compositorGL=1 o globalThis.eeCompositorGL. En SwiftShader a 1920×1080 aún tarda ×12 la
   // ruta clásica y difiere hasta 19 niveles en píxeles sueltos (agua): no va por defecto hasta medirlo en una GPU real.
   if (!renderClasico() && compositorGLPedido() && componerGL(ctx, w, h, planComposicion(o, w, h, estilo, vista, fuente, hiper))) return;
-  medir('cm.profundidad', () => profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista), estilo, ctx.canvas, '',
+  medir('cm.profundidad', () => profundidadDeCampo(ctx, w, h, desenfoqueEfectivo(o, vista) * factorCiudad(o, vista, estilo), estilo, ctx.canvas, '',
     vista?.foco ?? fraccionCentroOptico(w, h), hiper));
   medir('cm.bruma', () => brumaCiudad(ctx, w, h, o, vista, estilo));
   // Perspectiva aérea: en los estilos de foto va DESPUÉS del etalonaje y la película (perspectivaTrasPelicula): el aire
@@ -978,7 +983,7 @@ const MAX_PX_DOF_PREVIA = 1.2e6;
  */
 export const pintarDesenfoquePrevia = (dof: HTMLCanvasElement, fuente: HTMLCanvasElement, o: OpcionesEstilo, estilo?: EstiloId,
   vista?: VistaOptica) => {
-  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista);
+  const d = desenfoqueEfectivo(o, vista) * factorCiudad(o, vista, estilo);
   const bruma = Boolean(vista && (((vista.ciudad3d ?? o.ciudad3d) && vista.zoom >= 12.5 && vista.inclinacion > 52) || vista.inclinacion >= 20));
   if ((d <= 0 && !bruma) || !fuente.width || !fuente.height) {
     if (dof.width) dof.width = 0; // libera la memoria y no tapa nada

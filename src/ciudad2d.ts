@@ -481,16 +481,24 @@ const RELIEVE_QUE_SE_ATENUA: Record<string, [string, number]> = {
   'relieve-detalle': ['hillshade-exaggeration', 0.25],
   relieve: ['raster-opacity', 0.3],
 };
-/** Valor (número o interpolación por zoom) con dos paradas más: igual hasta Z0 y × factor en ZOOM_CIUDAD. */
-const atenuarHasta = (v: unknown, factor: number): unknown => {
-  if (typeof v === 'number') return ['interpolate', ['linear'], ['zoom'], Z0, v, ZOOM_CIUDAD, v * factor];
+/**
+ * Sombreado más allá de la resolución de su modelo de elevación (14-11, barrido global completo, Komodo atlas z14: nitidez
+ * 2,5 frente a 15 de un plano impreso real): las teselas de relieve no pasan de z12 (~38 m por dato, src/exportar.ts), así
+ * que a z14 un dato cubre ~8 px y la sombra de cada cerro es una mancha blanda. Desde z12, ×1/√2 por nivel de ampliación:
+ * las laderas siguen leyéndose y el detalle nítido lo pone la cobertura a su resolución. Es [zoom, factor] tras ZOOM_CIUDAD.
+ */
+export const COLA_RELIEVE: [number, number][] = [[12, 1], [13, 0.71], [14, 0.5], [16, 0.25]];
+/** Valor (número o interpolación por zoom) con dos paradas más: igual hasta Z0 y × factor en ZOOM_CIUDAD (y la cola). */
+const atenuarHasta = (v: unknown, factor: number, cola: [number, number][] = []): unknown => {
+  const tras = (u: number) => cola.flatMap(([z, k]) => [z, u * factor * k]);
+  if (typeof v === 'number') return ['interpolate', ['linear'], ['zoom'], Z0, v, ZOOM_CIUDAD, v * factor, ...tras(v)];
   if (Array.isArray(v) && v[0] === 'interpolate' && Array.isArray(v[2]) && v[2][0] === 'zoom') {
     const pares: [number, unknown][] = [];
     for (let i = 3; i + 1 < v.length; i += 2) pares.push([v[i] as number, v[i + 1]]);
     const antes = pares.filter(([z]) => z < Z0);
     const ultimo = (pares.filter(([z]) => z <= Z0).at(-1) ?? pares[0])[1];
     if (typeof ultimo !== 'number') return v;
-    return [v[0], v[1], v[2], ...[...antes, [Z0, ultimo], [ZOOM_CIUDAD, ultimo * factor]].flat()];
+    return [v[0], v[1], v[2], ...[...antes, [Z0, ultimo], [ZOOM_CIUDAD, ultimo * factor]].flat(), ...tras(ultimo)];
   }
   return v;
 };
@@ -547,7 +555,7 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
     const r = RELIEVE_QUE_SE_ATENUA[l.id];
     const paint = (l as {paint?: Record<string, unknown>}).paint;
     if (!r || !paint) continue;
-    paint[r[0]] = atenuarHasta(paint[r[0]] ?? (r[0] === 'raster-opacity' ? 1 : 0.5), r[1]);
+    paint[r[0]] = atenuarHasta(paint[r[0]] ?? (r[0] === 'raster-opacity' ? 1 : 0.5), r[1], r[0] === 'hillshade-exaggeration' ? COLA_RELIEVE : []);
     // Ya no se quita del todo a escala de barrio: fuera de la ciudad (islas, estepa, montaña a z17) el mapa quedaba
     // como una lámina beige LISA, sin una sola ladera (barrido global 11-11, Komodo atlas z17: 75 % del cuadro liso).
     // Atenuado (factor de arriba) basta para que no ensucie las calles.

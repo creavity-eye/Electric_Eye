@@ -12,7 +12,11 @@ debe pasar; malo-liso-pacifico-z10 (mar claro y plano de carta en un estilo de f
 sigue cayendo aun con --regional. ref-* son medidas que justifican reglas: el Sentinel-2 L2A real del mismo mar a 10 m/px
 (S2C_7LFK_20260909, Copernicus, datos abiertos)
 tiene textura a escala de bloque (liso < 0,5: el Pacífico a z17 no puede ser liso) y un plano impreso real con su costa
-(Sanborn de Santa Mónica, 1918, Library of Congress) inclinado 45° da rayas ≫ 5 (por eso con mar de carta no cuentan)."""
+(Sanborn de Santa Mónica, 1918, Library of Congress) inclinado 45° da rayas ≫ 5 (por eso con mar de carta no cuentan).
+Borrón de carta (14-11): sano-sanborn-ny1920-atlas-z17 (Sanborn de Nueva York, 1920, hojas 5 y 10, Library of Congress,
+dominio público, inclinado 45° con execution/inclinar_referente.py) pasa; malo-borron-sanborn-x2-atlas-z17 (el de Santa
+Mónica ampliado ×2) cae; y los atlas del barrido antes del arreglo (lente de país a z17, relieve y grano ampliados a z14)
+caen como malo-borron-*-atlas-*, con sus sano-* de después."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
@@ -62,5 +66,12 @@ sb = medir(D / 'ref-plano-impreso-sanborn-incl45.jpg', ['--carta'])
 ok = sb['rayas'] > 5
 mal += not ok
 print(f"{'BIEN' if ok else 'MAL '} ref-plano-impreso-sanborn-incl45: rayas {sb['rayas']} (plano impreso real inclinado: > 5)")
+# Borrón de carta (14-11, atlas z17 del barrido completo): el plano impreso real es tinta plana con bordes nítidos y la
+# mediana del cuadro lo daba por borrón (1,65). nitidez_detalle mide fuera de la tinta plana: el real pasa (≥ 6,5) y entero
+# BIEN; el mismo plano ampliado ×2 (malo-borron-sanborn-x2-atlas-z17) cae, y la mediana sola sigue dándolo por borroso.
+ok = sb['bien'] and (sb.get('nitidez_detalle') or 0) >= 6.5 and sb['nitidez'] < 6.5
+mal += not ok
+print(f"{'BIEN' if ok else 'MAL '} ref-plano-impreso-sanborn-incl45 --carta: {'BIEN' if sb['bien'] else 'BACHE ' + ','.join(sb['fallos'])} "
+      f"(nitidez {sb['nitidez']}, detalle {sb.get('nitidez_detalle')}: el plano impreso real no es un borrón)")
 print('TODO BIEN: detector calibrado' if not mal else f'{mal} fotogramas mal clasificados')
 sys.exit(1 if mal else 0)

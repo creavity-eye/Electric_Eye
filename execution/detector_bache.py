@@ -133,7 +133,7 @@ def escalera(ruta, T=64):
     return round(tot / max(1, n) * 1000, 3)
 
 
-def nitidez(ruta, sin_mar_carta=False):
+def nitidez(ruta, sin_mar_carta=False, sin_tinta=False):
     """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
     arriba y abajo), siempre a 960 de ancho (el cazador renderiza a 960×540 y el circuito a 1920×1080). Borrón de foto
     sobreescalada, mar liso o lámina beige: < 6,5 (barrido global 11-11: sanos 7,6–36; z17 sin relevo ≤ 6; atlas liso
@@ -148,6 +148,23 @@ def nitidez(ruta, sin_mar_carta=False):
     hh, ww = l.shape
     bl = l[:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))
     med_l = float(c.mean()) / 255
+    if sin_tinta:
+        # Estilos de carta (14-11, barrido global completo, atlas z17): un plano impreso es tinta PLANA a propósito (manzanas,
+        # solares, papel) con bordes nítidos, y la mediana del cuadro salía de la tinta: el Sanborn de Santa Mónica (1918,
+        # Library of Congress) inclinado 45° daba 1,65 (borrón) y el plano de Nueva York del atlas, ya nítido, 6,46. Se mide
+        # el detalle donde lo hay: fuera los bloques de tinta plana (desviación < 1,5 niveles) y los de mar de carta. Real:
+        # Santa Mónica 15,0, Nueva York 1920 26,5; el mismo plano ampliado ×2 / ×3 / ×4: 6,1 / 3,0 / 2,0 (cae con el
+        # umbral de siempre, 6,5). Si casi todo es tinta plana (< 20 % con detalle), None: lo juzgan liso y mancha.
+        rgb = np.asarray(Image.open(ruta).convert('RGB').resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32)
+        rgb = rgb[int(H * .3):int(H * .75), int(W * .05):int(W * .95)][1:-1, 1:-1][:hh // T * T, :ww // T * T]
+        lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+        mar = ((rgb[..., 2] - rgb[..., 0] > 12) & (lum > 115)).reshape(hh // T, T, ww // T, T).mean((1, 3)) > 0.5
+        cc = c[1:-1, 1:-1][:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T)
+        detalle = (cc.std((1, 3)) >= 1.5) & ~mar
+        if detalle.mean() < 0.2:
+            return None
+        med_s = float(cc.mean((1, 3))[detalle].mean()) / 255
+        return round(float(np.median(bl[detalle])) * min(2.5, 0.4 / max(0.16, med_s)), 2)
     if sin_mar_carta:
         # Solo el suelo (14-11, barrido global, Marsella atlas z17): el mar de carta es liso a propósito (tinta de imprenta)
         # y, si ocupa media banda, la mediana salía de él (2,7) aunque el suelo tuviera textura (12). Bloques con más de la
@@ -291,10 +308,14 @@ def main(argv):
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
         oceano = m['mar_abierto'] > 0.85 and not malo
         # Con mar de carta, nitidez del SUELO solo informativa (el mar es liso a propósito y rebaja la mediana del cuadro).
-        # No juzga el borrón: medida en los 12 atlas del barrido completo (14-11), el atlas a z17 queda en 0,3–6,5 en casi
-        # todos los sitios (un plano impreso real, 1–1,5) y Groenlandia a z6–10 (hielo liso) en 2–5: pendiente aparte.
+        # No juzga el borrón (lo juzga nitidez_detalle en los estilos de carta, que ya deja fuera el mar y la tinta plana).
         m['nitidez_suelo'] = nitidez(r, sin_mar_carta=True) if m['mar_carta'] > 0.3 else None
         nit = m['nitidez']
+        # Carta: el borrón y las rayas se juzgan con el detalle de lo que no es tinta plana (nitidez(sin_tinta=True)).
+        if '--carta' in argv:
+            m['nitidez_detalle'] = nitidez(r, sin_tinta=True)
+            if m['nitidez_detalle'] is not None:
+                nit = m['nitidez_detalle']
         if not m['espacio'] and nit < min_nitidez and not exento and not oceano:
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
@@ -313,7 +334,7 @@ def main(argv):
         if malo:
             fallos += 1
         if '--json' not in argv:
-            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']} · nitidez {m['nitidez']} · rayas {m['rayas']} · trama {m['trama']}"
+            print(f"{'ESPACIO' if m['espacio'] else 'BIEN' if not malo else 'BACHE'} {Path(r).name}: liso {m['liso']} · mancha {m['mancha']} · borde recto {m['borde_recto']} · pixelado {m['pixelado']} · nitidez {m['nitidez']}{' (detalle ' + str(m['nitidez_detalle']) + ')' if m.get('nitidez_detalle') is not None else ''} · rayas {m['rayas']} · trama {m['trama']}"
                   + (f"  ← {', '.join(malo)}" if malo else ''))
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))

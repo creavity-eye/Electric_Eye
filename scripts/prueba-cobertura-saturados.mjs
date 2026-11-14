@@ -127,11 +127,15 @@ const malla = (rgba) => {
   }));
 };
 // Cada clase con textura, sola en la tesela (Boca Chica z17): la malla de una textura no se diluye entre otras clases.
-const [xb, yb] = tesela(SITIOS[0][1], SITIOS[0][2], 17);
-for (const c of [2, 3, 4, 6, 8, 10]) {
-  const v = malla(pintarFoto(new Uint8Array(SS * SS).fill(c), 17, xb, yb, {g: 2.2, grafico: true}));
-  console.log(`  grano gráfico, clase ${c} sola a z17: malla ${v.toFixed(2)} σ`);
-  if (v > 0.2) fallos.push(`clase ${c} z17: el grano de los estilos gráficos teje una malla (${v.toFixed(2)} σ > 0,2)`);
+// También z15 y z18 (14-11, atlas nítido): el grano entra entero a z14 (teselas z15) y a z17 se sirve en z18 (sin ampliar
+// ×2); el cultivo (clase 4) lleva ahora la textura aérea del suelo y las copas se dibujan desde 8 m por píxel.
+for (const zt of [15, 17, 18]) {
+  const [xb, yb] = tesela(SITIOS[0][1], SITIOS[0][2], zt);
+  for (const c of [1, 2, 3, 4, 6, 8, 10]) {
+    const v = malla(pintarFoto(new Uint8Array(SS * SS).fill(c), zt, xb, yb, {g: 2.2, grafico: true}));
+    console.log(`  grano gráfico, clase ${c} sola a z${zt}: malla ${v.toFixed(2)} σ`);
+    if (v > 0.2) fallos.push(`clase ${c} z${zt}: el grano de los estilos gráficos teje una malla (${v.toFixed(2)} σ > 0,2)`);
+  }
 }
 for (const f of fallos) console.log('✗ ' + f);
 console.log(fallos.length ? `\n${fallos.length} FALLOS` : `\nCobertura gráfica sin cian/azul ni rejilla (${estilos.length} estilos × ${SITIOS.length} sitios × z15/z17): todo bien.`);

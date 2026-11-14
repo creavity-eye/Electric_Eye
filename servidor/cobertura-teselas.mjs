@@ -23,7 +23,9 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
 const URL_WC = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{t}_Map.tif';
 export const ZOOM_MIN = 6;
-export const ZOOM_MAX = 17;
+// z18 solo lo pide el GRANO de los estilos gráficos (src/cobertura-suelo.ts): a z17 MapLibre pide teselas de 256 px un nivel
+// por encima de la vista y, con tope 17, el grano salía ampliado ×2 (borrón del barrido global, 14-11, atlas z17).
+export const ZOOM_MAX = 18;
 /** Clase de «sin dato» (bloque o cabecera que no cargó): ni tierra ni agua, no se pinta. */
 const SIN_DATO = 255;
 const SS = 512; // la clase se muestrea a 2× (512 por tesela): bordes suavizados al pintar a 256
@@ -598,7 +600,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         // salmón y grises de 10 m a alfa 0,6 se leían como «Minecraft» junto a Starbase (crítico 12-11, atlas z18).
         if (c === 5 && !grafico) wu += w;
         if (nom === 'copas') { // dosel tropical: copas con volumen, luz del sol real y sombra proyectada (crítico 11-11)
-          const amp = Math.max(0, Math.min(1, (6 - mPx) / 4));
+          const amp = Math.max(0, Math.min(1, ((grafico ? 8 : 6) - mPx) / 4));
           if (amp > 0) { d += w * amp * dosel(X, Y, sol); tonoCopa += w * amp * ULTIMO_DOSEL.tono; }
           else d += w * -0.18; // sin resolver la copa: el dosel medio es algo más oscuro que la foto de 10 m
           continue;
@@ -611,9 +613,16 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
           // g = 2,2 los surcos de 0,75 m y las rodadas cada 24 m salían como franjas sobre todos los campos (QA 12-11, z17).
           d += w * (amp * 0.6 * surcos(X, Y, mPx, grafico) + (1 - amp) * 0.1 * humedad(X, Y));
           wc += w; ampC = amp;
-          continue;
+          // Grano de un estilo gráfico (gr=1): parcela, linde y humedad solas son manchas de 30–80 m sin un solo detalle fino y
+          // a escala de calle el campo era un borrón (14-11, barrido global completo, Járkov atlas z17: nitidez del detalle
+          // 5,9 frente a 15 de un plano impreso real). Encima, el suelo de una foto aérea real e isótropa (aerial_ground_rock,
+          // la del humedal: sin trazos ni red; dirt_aerial_02 tejía diagonales), con el mismo filtro de periodo y mip.
+          if (!grafico) continue;
         }
-        const t = T[nom];
+        const t = T[c === 4 ? 'aerial_ground_rock' : nom];
+        // Cultivo (solo en el grano gráfico): la octava fina a media fuerza (entera, con g = 2,2 el campo salía moteado de
+        // negro, Járkov z17); la de 7× entera mientras la fina no se dibuja (z ≤ 14: es el único grano del campo).
+        const wt = c === 4 ? w * 0.5 : w;
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
@@ -629,7 +638,7 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         // lee como MALLA (crítico 12-11, Boca Chica atlas z17: pasto de 15 m = 14 px). Esa octava se apaga y su peso pasa a
         // la segunda (7× mayor), que sí tiene grano a esa escala (prueba-cobertura-saturados, malla del grano).
         const w1 = Math.max(0, Math.min(1, (t.metros / mPx - 16) / 32));
-        if (w1 > 0) d += w * w1 * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
+        if (w1 > 0) d += wt * w1 * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
         // Segunda octava a 7× la escala (manchas de 100 m en vez de 15): a z15–17 la primera se promedia en su mip y el
         // prado o la arena quedaban lisos (barrido global 11-11, Komodo y Járkov en atlas a z17). Mip propio, más fino.
         const mip2 = Math.max(0, Math.min(9, Math.log2(mPx / (texel * 7))));
@@ -638,7 +647,13 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
           const v2 = muestra(t, uu, vv, m2);
           return m2 < 9 ? v2 + (muestra(t, uu, vv, m2 + 1) - v2) * (mip2 - m2) : v2;
         };
-        d += w * (0.42 + 0.3 * (1 - w1)) * (fil2(u / 7 + 0.13, w2 / 7 + 0.71) + fil2(w2 / 7 * 0.93 + 0.29, -u / 7 * 0.93 + 0.47));
+        // Sin periodo en los estilos gráficos (14-11, atlas nítido): esta octava se repite cada 7×15–20 m, 24–35 px en las
+        // teselas z15 que el grano enseña ya entero a z14, y las medias por fila y columna salían periódicas (malla 0,28–0,32
+        // σ, ya 0,18–0,25 en main a z16). Coordenadas deformadas con ruido suave de ±0,45 repeticiones y ~2 periodos de
+        // escala: el grano local es el mismo, pero no hay dos repeticiones alineadas (prueba-cobertura-saturados z15/z17/z18).
+        const P = 7 * t.metros, du = grafico ? 0.45 * ruido(X / (2.1 * P) + 11, Y / (2.1 * P) - 5) : 0;
+        const dv = grafico ? 0.45 * ruido(X / (2.1 * P) - 7, Y / (2.1 * P) + 13) : 0;
+        d += (c === 4 ? w * (0.5 + 0.5 * (1 - w1)) : wt) * (0.42 + 0.3 * (1 - w1)) * (fil2(u / 7 + 0.13 + du, w2 / 7 + 0.71 + dv) + fil2(w2 / 7 * 0.93 + 0.29 - dv, -u / 7 * 0.93 + 0.47 + du));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
       const o = (j * 256 + i) * 4;

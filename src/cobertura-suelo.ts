@@ -81,10 +81,15 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   // estilos foto, isótropo): sin él una isla de bosque o un campo a z15–17 era una lámina lisa aunque llevase trama
   // (barrido global 11-11, Komodo y Marsella en atlas, nitidez < 3).
   if (a.modo === 'g') {
+    // Hasta z18 (14-11, barrido global completo): MapLibre pide teselas de 256 px un nivel por encima del zoom de la vista
+    // y con tope 17 el grano de un plano a z17 salía ampliado ×2, una mancha blanda entre manzanas y calles nítidas
+    // (filo de los bordes 0,61 frente a 0,75–0,88 de un plano impreso real; el servidor pinta el grano en metros).
     fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2&gr=1'], tileSize: 256,
-      minzoom: 13, maxzoom: 17, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
-    capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13.5, paint: {
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 15, 0.9] as unknown as ExpressionSpecification,
+      minzoom: 13, maxzoom: 18, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+    capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13, paint: {
+      // Entero ya a z14 (14-11, barrido global completo, Járkov atlas z14: a 0,3 de opacidad el campo era una lámina blanda
+      // con la nitidez del detalle en 2–3,5; las teselas del grano a esa escala son de 3 m por píxel, su resolución).
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 0.9] as unknown as ExpressionSpecification,
       'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
   }
 };
