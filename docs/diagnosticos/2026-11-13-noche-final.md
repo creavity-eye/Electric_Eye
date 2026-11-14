@@ -57,3 +57,18 @@ corrido entera.
 - A 8,6 m/px (la escala de t27,5) el tejido de main ya es MÁS oscuro que la ortofoto Esri (luz 0,39–0,41 frente a 0,475; L < 0,35: 26–36 % frente a 18 %). Oscurecer el tejido solo bajó la mancha de 1,67 % a 1,52 %, y el suelo dejaba de ser fiel.
 - La causa está en el etalonaje de foto: en t27,5 la curva tiene una pendiente de ~×3 en los medios (0,325 → 0,55; 0,34 → 0,59). Con esa curva, la propia ortofoto real daría «crema» en el indicador del juez.
 - Arreglo propuesto, sin hacer: proteger lo construido en la medida y la curva del etalonaje, como ya se protege el agua (`aguaSomera`), o limitar la pendiente local. Así no se toca el tope de gamma ni Urabá. Coste estimado: ~3 % del uso semanal.
+
+## Cierre (14-11, 04:55 UTC)
+- **Pueblo crema de t27,5 resuelto** (`5a0c5f9b6` + `0a203abdd`): tope de gamma por inclinación (`topeGamma`, 1,15 en planta, 1,3 en oblicuo). Juez PUEBLO-CREMA sin hallazgos en t22–34 en 16:9 y 9:16; Urabá 0,31 / 0,40; prueba-curva-foto lo vigila. Primero se probó subir `CIERRA_TOPE` y se midió contra un `dist/` sin reconstruir (error del coordinador, cazado por la puerta).
+- **Puerta completa** (136 pruebas): 129 pasan a la primera. De los 7 fallos:
+  - arreglados: juez de la Tierra orbital (`5054b3f38`: el filtro de «negro del espacio» dejaba fuera las fotos de la NASA), comprobación estática de teselas solapadas (regex antigua), luz de Urabá (el tope por inclinación);
+  - por carga (pasan solas): coste de las llamas, carga de la orilla, catálogo de ciudades, agua viva;
+  - **anterior a esta noche, sin arreglar:** barrido global rápido. Marsella atlas z17 da BACHE ya en `2624ec442` (12-11); Pacífico hiperreal (mar abierto liso a z6–17) da BACHE desde `623895e18` (fusión de `wip/mar-final`, 12-11: las olas más finas que unos píxeles se apagan). Bisecado; queda en pendientes.
+- Pruebas de lo tocado pasan solas con `dist/` reconstruido: perfil-luz, estilo-aitelly, dorada-piezas3d, pueblo-real, cine-pelicula, agua-viva, costa-carga, hiperreal-bachas, curva-foto.
+- Falta: render final en el PC con `0a203abdd` (el de 17:23 era del commit anterior al pueblo).
+
+| Pendiente | % uso semanal | Valor |
+|---|---|---|
+| Cuadros claros en el mar junto a la costa (t17,2) | ~1 % | • Quita un parche visible en el ascenso |
+| Reflejo naranja en Maracaibo y Guajira saturada (t39,2) | ~1 % | • Órbita sin colores raros |
+| Barrido global: Pacífico liso y Marsella atlas z17 (BACHE, desde el 12-11) | ~2 % | • Puerta completa en verde<br>• Mar abierto con textura a escala de calle |
