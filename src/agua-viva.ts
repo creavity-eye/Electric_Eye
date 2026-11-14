@@ -56,6 +56,26 @@ export const espectroOlas = (u = VIENTO.u, desde = VIENTO.desde) => {
 };
 const ESPECTRO = espectroOlas();
 
+/**
+ * Mar de fondo del océano abierto (14-11, barrido global: el Pacífico a z17 era un azul casi liso, desviación por
+ * ventanas de 64 px 1,65, frente a 3,0 del Sentinel-2 real del mismo mar a 10 m/px — S2C_7LFK_20260909, junto a
+ * −140°, −10°—, donde se ven crestas largas de 150–300 m). Es el oleaje que llega de tormentas lejanas (Pacífico Sur:
+ * del suroeste, periodos de 11–14 s → λ = g·T²/2π ≈ 190 y 305 m) y no depende del viento local. Su pendiente es
+ * mínima (~1 %); lo que lo hace visible en una foto es la modulación hidrodinámica de la rugosidad: las olas cortas son
+ * más ásperas en las crestas del mar de fondo y reflejan otro cielo (función de transferencia de modulación, MTF). Se
+ * dibuja como bandas de luz de crestas largas (~3 λ) ancladas al mundo y a su velocidad de fase, con la amplitud medida
+ * en el Sentinel-2 (±4–5 % de luz por ventana de 64 px). Solo mar adentro (fondo ≥ 150–1000 m: más allá de la
+ * plataforma, el oleaje de fondo llega sin refractar ni romper) y solo cuando la cresta mide ≥ 3–7 px. Incertidumbre:
+ * dirección y altura fijas (Hs ~2 m, el valor típico del Pacífico tropical; varía de 0,5 a 5 m).
+ */
+export const MAR_DE_FONDO = {desde: 210, periodos: [11, 14], modulacion: 0.03};
+const FONDO_ONDAS = MAR_DE_FONDO.periodos.map((T, i) => {
+  const lambda = (G * T * T) / (2 * Math.PI);
+  const ang = ((MAR_DE_FONDO.desde + 180 + (i ? 14 : -9)) * Math.PI) / 180;
+  return {dx: Math.sin(ang), dy: -Math.cos(ang), lambda, c: Math.sqrt((G * lambda) / (2 * Math.PI)), u0: 91.7 + 61.3 * i, v0: 23.9 + 101.1 * i,
+    peso: i ? 0.6 : 0.8};
+});
+
 const VERT = (prelude: string, define: string) => `#version 300 es
 ${prelude}
 ${define}
@@ -94,6 +114,9 @@ uniform sampler2D u_image;
 #define NOLAS ${NOLAS}
 uniform vec4 u_ola[NOLAS];   // dirección (x este, y sur), amplitud de la pendiente, longitud de onda (m)
 uniform vec2 u_off[NOLAS * 3]; // centro de la cámara en celdas de cada tren (3 por octava, módulo 256) + avance
+uniform vec4 u_fondo[2];     // mar de fondo (MAR_DE_FONDO): dirección (x este, y sur), peso, longitud de onda (m)
+uniform vec2 u_offF[2];      // centro de la cámara en celdas de cada tren del mar de fondo (módulo 256) + avance
+uniform float u_modFondo;    // modulación de luz del mar de fondo (medida en Sentinel-2)
 uniform vec2 u_tc;           // centro de la cámara en coordenadas de la tesela (0..1 la tesela)
 uniform float u_tmo;         // metros de la tesela (todas con el coseno de la latitud del centro: sin costuras)
 uniform float u_mss;         // pendiente cuadrática media total de Cox–Munk (0,003 + 0,00512·U)
@@ -186,6 +209,21 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
     varRes += w * o.z * o.z * 1.25;
   }
   return s;
+}
+
+// Mar de fondo (MAR_DE_FONDO): campo de luz de desviación ~1 con crestas largas (celdas de 0,8 λ a lo largo de la
+// propagación y 3 λ a lo largo de la cresta), cada tren solo si su cresta mide ≥ 3–7 px.
+float marDeFondo(vec2 d, float fp) {
+  float s = 0.0, n = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec4 o = u_fondo[i];
+    float w = smoothstep(3.0, 7.0, o.w / fp);
+    vec2 dir = o.xy, perp = vec2(-dir.y, dir.x);
+    vec2 p = vec2(dot(d, dir) / (o.w * 0.8), dot(d, perp) / (o.w * 3.0)) + u_offF[i];
+    s += w * o.z * ruidoD(p).x / 0.18;
+    n += o.z * o.z;
+  }
+  return s / sqrt(max(n, 1e-4));
 }
 
 void main() {
@@ -413,8 +451,16 @@ void main() {
   // cambia, así que el oleaje desaparecía en la mitad cercana del cuadro. En fotos aéreas de mar abierto (NOAA, USGS) la
   // cara de la ola que mira al sol sale más clara y la contraria más oscura: se modula el cuerpo con la pendiente hacia
   // el sol. Solo cuando las olas tienen tamaño real en pantalla (z ≥ 11; a z10 una ola de 300 px serían 45 km).
-  float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * 0.2, -0.04, 0.04) * smoothstep(10.5, 13.0, u_zoom);
+  // Mar adentro (fondo ≥ 150–1000 m, más allá de la plataforma; 14-11, barrido global): mar de viento desarrollado por
+  // miles de km de fetch, sin el abrigo de la costa. Las caras que miran al lado del sol reflejan el cielo brillante que lo
+  // rodea (el circunsolar es varias veces más claro que el cenit) y las otras el cielo oscuro: el relieve se lee ×3 más
+  // que en la costa abrigada (Marsella z16 sigue con 0,2; ortofoto IGN de un día en calma). Calibrado con el
+  // Sentinel-2 del Pacífico junto a −140°, −10° (desviación por ventanas de 64 px ≈ 3 a 10 m/px).
+  float marAdentro = smoothstep(150.0, 1000.0, prof) * (1.0 - u_carta);
+  float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * mix(0.2, 0.6, marAdentro), -mix(0.04, 0.1, marAdentro), mix(0.04, 0.1, marAdentro)) * smoothstep(10.5, 13.0, u_zoom);
   cuerpo *= 1.0 + relieve;
+  // Mar de fondo, solo mar adentro (más allá de la plataforma; la costa y los puertos no lo reciben).
+  cuerpo *= 1.0 + u_modFondo * marDeFondo(dm, fp) * marAdentro;
   // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
   // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
   // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).
@@ -578,7 +624,7 @@ export class CapaAgua implements CustomLayerInterface {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`agua-viva: ${gl.getProgramInfoLog(p)}`);
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
-      'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_tc', 'u_tmo', 'u_mss',
+      'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_fondo', 'u_offF', 'u_modFondo', 'u_tc', 'u_tmo', 'u_mss',
       'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor']) {
       u[n] = gl.getUniformLocation(p, n);
     }
@@ -637,6 +683,17 @@ export class CapaAgua implements CustomLayerInterface {
     }
     gl.uniform4fv(u.u_ola, ola);
     gl.uniform2fv(u.u_off, off);
+    // Mar de fondo: mismo anclaje al mundo que el oleaje (centro de la cámara en celdas, doble precisión) y avance.
+    const fondo = new Float32Array(8), offF = new Float32Array(4);
+    for (const [i, o] of FONDO_ONDAS.entries()) {
+      fondo.set([o.dx, o.dy, o.peso, o.lambda], i * 4);
+      const X = cx * ecuador, Y = cy * ecuador;
+      offF[i * 2] = m256(o.u0 + (X * o.dx + Y * o.dy - o.c * this.t) / (o.lambda * 0.8));
+      offF[i * 2 + 1] = m256(o.v0 + (-X * o.dy + Y * o.dx) / (o.lambda * 3));
+    }
+    gl.uniform4fv(u.u_fondo, fondo);
+    gl.uniform2fv(u.u_offF, offF);
+    gl.uniform1f(u.u_modFondo, this.carta ? 0 : MAR_DE_FONDO.modulacion);
     gl.uniform1f(u.u_mss, ESPECTRO.mss);
     // Estado para las pruebas (scripts/mar/fotos-mar.mjs): sol y rugosidad con que se pintó el último fotograma.
     (globalThis as unknown as {eeAguaEstado?: object}).eeAguaEstado = {sol: this.sol ?? null, mss: ESPECTRO.mss, lp: ESPECTRO.lp, zoom};

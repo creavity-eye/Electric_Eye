@@ -9,7 +9,8 @@ Método (sin red, numpy + PIL):
   3. Fracción lisa del cuadro y mayor mancha lisa conexa.
   4. Bordes rectos: bloques con salto fuerte de color cuyos dos lados son lisos; transformada de Hough sobre ellos; un
      segmento recto de ≥ BORDE_MIN del lado corto del cuadro es un corte artificial (una costa real nunca es recta).
-Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
+Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--carta] [--regional] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
+  --carta: estilos de carta (mar de tinta lisa); --regional: fotograma a zoom < 12 (océano de foto real uniforme).
 Trama: autocorrelación por teselas de todo el cuadro (periodicidad(); crítico 12-11, mar de baldosas).
 Sale con código 1 si algún fotograma no pasa. Calibrado con las capturas del usuario (img 32 y 34: borde recto ≈ 0,6–0,9
 del lado corto; mancha lisa ≈ 0,45–0,6) y con fotogramas sanos del atlas (borde 0; mancha < 0,2).
@@ -132,7 +133,7 @@ def escalera(ruta, T=64):
     return round(tot / max(1, n) * 1000, 3)
 
 
-def nitidez(ruta):
+def nitidez(ruta, sin_mar_carta=False):
     """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
     arriba y abajo), siempre a 960 de ancho (el cazador renderiza a 960×540 y el circuito a 1920×1080). Borrón de foto
     sobreescalada, mar liso o lámina beige: < 6,5 (barrido global 11-11: sanos 7,6–36; z17 sin relevo ≤ 6; atlas liso
@@ -147,6 +148,19 @@ def nitidez(ruta):
     hh, ww = l.shape
     bl = l[:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))
     med_l = float(c.mean()) / 255
+    if sin_mar_carta:
+        # Solo el suelo (14-11, barrido global, Marsella atlas z17): el mar de carta es liso a propósito (tinta de imprenta)
+        # y, si ocupa media banda, la mediana salía de él (2,7) aunque el suelo tuviera textura (12). Bloques con más de la
+        # mitad de mar de carta (azul > rojo + 12, luz > 0,45, como mar_carta) no cuentan; sin suelo bastante, None.
+        rgb = np.asarray(Image.open(ruta).convert('RGB').resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32)
+        rgb = rgb[int(H * .3):int(H * .75), int(W * .05):int(W * .95)][1:-1, 1:-1][:hh // T * T, :ww // T * T]
+        lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+        mar = ((rgb[..., 2] - rgb[..., 0] > 12) & (lum > 115)).reshape(hh // T, T, ww // T, T).mean((1, 3)) > 0.5
+        if (~mar).mean() < 0.2:
+            return None
+        # Normalizada por la luz del propio suelo (el mar de carta claro subía la media y rebajaba la nitidez del suelo).
+        med_s = float(c[1:-1, 1:-1][:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))[~mar].mean()) / 255
+        return round(float(np.median(bl[~mar])) * min(2.5, 0.4 / max(0.16, med_s)), 2)
     return round(float(np.median(bl)) * min(2.5, 0.4 / max(0.16, med_l)), 2)
 
 
@@ -231,7 +245,8 @@ def mar_abierto(ruta):
     """Fracción del cuadro que es mar abierto de foto: azul oscuro (azul > rojo + 0,06, luz < 0,45). Con la cámara
     inclinada la perspectiva aplasta en vertical cualquier textura (rayas de la FFT 6–7) y el oleaje real es suave
     (nitidez ~3): en una foto aérea de océano abierto pasa igual (12-11, Pacífico hiperreal). Exime de borrón y rayas,
-    nunca de liso, mancha ni trama: el mar azul plano de antes (malo-liso-pacifico-z10) sigue cayendo."""
+    nunca de trama; de liso y mancha solo a escala regional (--regional, 14-11): el mar claro y plano de antes
+    (malo-liso-pacifico-z10) sigue cayendo porque no es azul oscuro de foto."""
     a = np.asarray(Image.open(ruta).convert('RGB').resize((480, 270)), dtype=np.float32) / 255
     a = a[:int(a.shape[0] * 0.9)]
     lum = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
@@ -264,19 +279,36 @@ def main(argv):
         # domina, liso/mancha/borrón no cuentan; la trama, el borde recto y las rayas siguen contando.
         m['mar_carta'] = mar_carta(r) if '--carta' in argv else 0.0
         exento = {'liso', 'mancha'} if m['mar_carta'] > 0.3 else set()
-        malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
         m['mar_abierto'] = mar_abierto(r)
+        # Océano de foto a escala regional (--regional: el cazador lo pasa a zoom < 12, ≥ ~40 m por píxel del cuadro de 960):
+        # el mar de fondo (150–300 m) y el mar de viento caben en 1–2 px y el océano real es un azul uniforme (14-11:
+        # Sentinel-2 del Pacífico junto a −140°, −10° a 40 m/px, desviación por ventanas 1,3 y liso 0,86; mosaicos EOX y
+        # Esri a z6–z10, lisos casi por completo). Allí liso y mancha no son un bache; trama y borde recto siguen contando,
+        # y el mar claro y plano de carta pintado en un estilo de foto (malo-liso-pacifico-z10, luz > 0,45) no es océano.
+        regional = '--regional' in argv and m['mar_abierto'] > 0.85
+        if regional:
+            exento = exento | {'liso', 'mancha'}
+        malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
         oceano = m['mar_abierto'] > 0.85 and not malo
-        if not m['espacio'] and m['nitidez'] < min_nitidez and not exento and not oceano:
+        # Con mar de carta, nitidez del SUELO solo informativa (el mar es liso a propósito y rebaja la mediana del cuadro).
+        # No juzga el borrón: medida en los 12 atlas del barrido completo (14-11), el atlas a z17 queda en 0,3–6,5 en casi
+        # todos los sitios (un plano impreso real, 1–1,5) y Groenlandia a z6–10 (hielo liso) en 2–5: pendiente aparte.
+        m['nitidez_suelo'] = nitidez(r, sin_mar_carta=True) if m['mar_carta'] > 0.3 else None
+        nit = m['nitidez']
+        if not m['espacio'] and nit < min_nitidez and not exento and not oceano:
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
-        # cargan un eje de la FFT pero con mucho detalle).
-        if not m['espacio'] and m['rayas'] > max_rayas and m['nitidez'] < 8 and m['mar_carta'] <= 0.6 and not oceano:
+        # cargan un eje de la FFT pero con mucho detalle). Con mar de carta (> 0,3, el mismo umbral que exime liso y
+        # mancha) no cuentan: con la cámara inclinada la costa y las calles paralelas a ella cargan un eje de la FFT y el
+        # mar liso no aporta el otro (14-11: Marsella atlas z17 a 45°, rayas 6,1 con el suelo nítido; un plano impreso
+        # real con su costa —Sanborn de Santa Mónica, 1918, Library of Congress— inclinado igual da 107–440).
+        if not m['espacio'] and m['rayas'] > max_rayas and nit < 8 and m['mar_carta'] <= 0.3 and not oceano:
             malo.append('rayas')
         # Trama repetida en cualquier parte del cuadro (mar, tierra, cielo): siempre es un fallo (regla 1).
         if m['trama'] > max_trama:
             malo.append('trama')
         m['bien'] = not malo
+        m['fallos'] = malo
         res[r] = m
         if malo:
             fallos += 1

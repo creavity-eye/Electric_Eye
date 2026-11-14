@@ -62,11 +62,17 @@ const baches = (caso, fotos) => {
   const carta = !['hiperreal', 'satelite'].includes(caso.proyecto?.estilo) ? ['--carta'] : [];
   const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra], {encoding: 'utf8'}).stdout : '{}';
   let datos = {};
-  try { datos = {...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) < 9), ['--min-nitidez=3', '--max-rayas=9'])), ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 9), []))}; } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: 'detector_bache.py no respondió', sospechoso: 'execution/detector_bache.py'}]; }
+  // Escala regional (z < 12: ≥ ~40 m por píxel del cuadro de 960): el océano de foto real es un azul uniforme (el mar de
+  // fondo y el de viento caben en 1–2 px; Sentinel-2, EOX y Esri del Pacífico, 14-11): --regional lo exime de liso/mancha.
+  try {
+    datos = {...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) < 9), ['--min-nitidez=3', '--max-rayas=9', '--regional'])),
+      ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 9 && zoomDe(t) < 12), ['--regional'])),
+      ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 12), []))};
+  } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: 'detector_bache.py no respondió', sospechoso: 'execution/detector_bache.py'}]; }
   return rutas.flatMap(([t, r]) => {
     const d = datos[r];
     return d && !d.bien ? [{codigo: 'BACHE', gravedad: 'alta', t,
-      detalle: `mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto} · nitidez ${d.nitidez} · rayas ${d.rayas}`,
+      detalle: `${d.fallos?.join(', ') ?? 'bache'}: mancha plana ${d.mancha} · liso ${d.liso} · borde recto ${d.borde_recto} · nitidez ${d.nitidez}${d.nitidez_suelo != null ? ` (suelo ${d.nitidez_suelo})` : ''} · rayas ${d.rayas} · trama ${d.trama}`,
       sospechoso: 'src/hiperreal*.ts · servidor/costa-teselas.mjs · src/estilos*.ts'}] : [];
   });
 };
