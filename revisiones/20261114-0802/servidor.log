@@ -26,3 +26,11 @@
   Render 60 % · 860 s · quedan ~348 s
   [render 1] perfil: 521 ms por fotograma (1500 grabados) · esperarListo 318 ms (61 %) · gpu.mapa 59 ms (11 %) · aplicarElementos 45 ms (9 %) · componerMapa 259 ms (50 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 6 ms (1 %) · gpu.overlay 10 ms (2 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
   Render 70 % · 877 s · quedan ~169 s
+  [render 1] perfil: 445 ms por fotograma (1800 grabados) · esperarListo 318 ms (72 %) · gpu.mapa 59 ms (13 %) · aplicarElementos 45 ms (10 %) · componerMapa 259 ms (58 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 13 ms (3 %) · gpu.overlay 12 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+  Render 80 % · 897 s · quedan ~84 s
+  Render 90 % · 912 s · quedan ~38 s
+  [render 1] perfil: 390 ms por fotograma (2100 grabados) · esperarListo 318 ms (82 %) · gpu.mapa 59 ms (15 %) · aplicarElementos 45 ms (12 %) · componerMapa 259 ms (66 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 17 ms (4 %) · gpu.overlay 13 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (1 %) · codificar 1 ms (0 %)
+  Render 100 % · 932 s · quedan ~0 s
+  [render 1] perfil: 363 ms por fotograma (2280 grabados) · esperarListo 318 ms (88 %) · gpu.mapa 59 ms (16 %) · aplicarElementos 45 ms (12 %) · componerMapa 259 ms (71 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 18 ms (5 %) · gpu.overlay 13 ms (4 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (1 %) · codificar 2 ms (0 %)
+  Vídeo listo en 941 s (estimado: ≈ 6 min): C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 2.mp4
+  ⚠ No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
