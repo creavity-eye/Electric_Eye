@@ -241,10 +241,19 @@ void main() {
     vec4 cc = texture(u_costa, v_t);
     float sd = (cc.r * 255.0 - 128.0) / 127.0;
     float dOsm = sign(sd) * sd * sd * 3000.0;
+    // Mar abierto según GEBCO (14-11, render del PC t17 y t36,5–37,5: el golfo de Urabá salía en una cuadrícula de
+    // recuadros claros de borde oscuro, uno por tesela de costa, solo con la GPU del usuario): donde el fondo real pasa de
+    // 12–25 m el agua está a kilómetros de la orilla y ni la distancia a la costa ni la exposición de la tesela pueden
+    // bajar de las de mar abierto, aunque la tesela traiga en su borde una «orilla» falsa (margen de vecinas sin datos).
+    float hondoG = smoothstep(12.0, 25.0, max(-h, 0.0));
+    // Solo donde OSM ya dice agua (dOsm > 0): donde dice tierra manda OSM (cabos de las calanques que la celda de GEBCO
+    // da por mar; prueba-mar-claro, agua sobre tierra).
+    float hondoA = hondoG * step(0.0, dOsm);
+    dOsm = max(dOsm, hondoA * 2000.0);
     float pxm = max(length(fwidth(v_t)) * u_tm, 0.5);
     mar = smoothstep(-0.5 * pxm, 0.5 * pxm, dOsm);
     // Dársenas y canales (poca exposición al mar abierto): la foto y la costa viva (agua de puerto medida en el Vieux-Port).
-    float expo = cc.g < 0.002 ? 1.0 : smoothstep(0.30, 0.85, cc.g);
+    float expo = max(cc.g < 0.002 ? 1.0 : smoothstep(0.30, 0.85, cc.g), hondoA);
     cob = smoothstep(2.0, 45.0, dOsm) * smoothstep(0.35, 0.8, expo);
     // Fondo para el color si GEBCO dice tierra donde OSM dice mar: crece con la distancia a la orilla.
     prof = max(prof, 2.0 + min(dOsm, 3000.0) / 150.0);
