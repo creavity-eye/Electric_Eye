@@ -201,7 +201,17 @@ const FRAG = /* glsl */ `
     float wDet2 = pesoDetalle2(enDetalle2(vUv));
     if (wDet2 > 0.0) base = mix(base, texture2D(detMapa2, enDetalle2(vUv)).rgb, wDet2);
     float wDet3 = pesoDetalle3(enDetalle3(vUv));
-    if (wDet3 > 0.0) base = mix(base, texture2D(detMapa3, enDetalle3(vUv)).rgb, wDet3);
+    if (wDet3 > 0.0) {
+      // Mar abierto sin los bloques del mosaico (14-11): la foto del mapa (Sentinel-2 cloudless) trae en el mar hondo
+      // rectángulos de otro día y otro brillo que en el mapa tapa el agua viva y en la 3D no (t38,5 del reel Necoclí → ISS:
+      // un rectángulo de mar más claro a la derecha, 74–80 frente a 61–67 de luz). Donde la Tierra global dice mar abierto
+      // (máscara de agua entera) y la foto es mar, manda el color global; la orilla y la tierra siguen siendo la foto del mapa.
+      vec3 d3 = texture2D(detMapa3, enDetalle3(vUv)).rgb;
+      float aguaG = hayTex > 0.5 ? smoothstep(0.7, 0.95, texture2D(aux, vUv).g) : 0.0;
+      // Mar en la foto: oscuro y no rojizo (los bloques turbios de otro día salen pardos, R ≈ B: también cuentan).
+      float marFoto = clamp((d3.b - d3.r) * 8.0 + 0.6, 0.0, 1.0) * (1.0 - smoothstep(0.35, 0.5, dot(d3, vec3(0.2126, 0.7152, 0.0722))));
+      base = mix(base, d3, wDet3 * (1.0 - aguaG * marFoto));
+    }
     // Foto real del día donde hay pasada: sustituye al color y a la nube extraída (que se apaga con «foto»).
     float foto = 0.0;
     if (wDet > 0.0) {
