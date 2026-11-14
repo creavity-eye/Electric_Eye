@@ -104,5 +104,5 @@ Visto a ojo y sin arreglar: en t38,5 (primer cuadro 3D) un rectángulo de mar al
 | Vídeo entero | 9:16 TODO BIEN a 1 fps; 16:9 sin hallazgos a 2 fps | Juez de la Tierra orbital, prueba de teselas del agua | Puerta completa en marcha (22 ok, 1 fallo por tiempo con carga 8,7: costa-carga pieza-t27 20,6 s > 20 s; sola pasa) |
 
 ## Puerta completa del 14-11 (sobre main con todo lo de la noche)
-- 131 de 136 a la primera. Arreglados: prueba-blancos-filmicos y prueba-salto-visual (import sin `.ts`, `c1d…`), prueba-agua-viva (coste del mar de fondo ×2,06 → ×1,89). Pasan solas, sin cambios: carga de la orilla (20,6 s con carga 8,7 → TODO BIEN sola) e Historia ES/EN (timeout con carga → 184 s sola). Barrido rápido 4/4 tras el último cambio.
+- 131 de 136 a la primera. Arreglados: prueba-blancos-filmicos y prueba-salto-visual (import sin `.ts`, `74a74dca2`), prueba-agua-viva (coste del mar de fondo ×2,06 → ×1,89, `134dc7650`). Pasan solas, sin cambios: carga de la orilla (20,6 s con carga 8,7 → TODO BIEN sola) e Historia ES/EN (timeout con carga → 184 s sola). Barrido rápido 4/4 tras el último cambio.
 - Error del coordinador: un commit del informe con `-a` arrastró el `dist/` y capturas de la puerta en marcha; deshecho en el commit siguiente (main consistente).
