@@ -1,22 +1,66 @@
 #!/usr/bin/env python3
 """Calibración del detector de baches (barrido global 11-11): los fotogramas malo-* de scripts/qa/referencias-detector
 (borrón de z17 sin relevo, lámina lisa, mar liso) deben salir BACHE y los sano-* BIEN. Antes de añadir nitidez y rayas
-los tres malos salían «BIEN». Los malo-trama-* (relleno repetido del mar, 12-11) deben caer por «trama»."""
-import subprocess, sys, json
+los tres malos salían «BIEN». Los malo-trama-* (relleno repetido del mar, 12-11) deben caer por «trama».
+
+Cada fotograma se juzga con las MISMAS opciones que le da el cazador (scripts/qa/cazar.mjs):
+  - zoom < 12 en el nombre (-z6, -z10) → --regional (océano de foto a escala regional, 14-11);
+  - estilo de carta en el nombre (-atlas) → --carta.
+Referentes reales (14-11): sano-oceano-real-eox-z6 (Sentinel-2 cloudless de EOX, s2maps.eu, CC BY 4.0, con datos
+Copernicus Sentinel modificados 2016: el Pacífico junto a −140°, −10°; el océano real a escala regional es un azul liso)
+debe pasar; malo-liso-pacifico-z10 (mar claro y plano de carta en un estilo de foto)
+sigue cayendo aun con --regional. ref-* son medidas que justifican reglas: el Sentinel-2 L2A real del mismo mar a 10 m/px
+(S2C_7LFK_20260909, Copernicus, datos abiertos)
+tiene textura a escala de bloque (liso < 0,5: el Pacífico a z17 no puede ser liso) y un plano impreso real con su costa
+(Sanborn de Santa Mónica, 1918, Library of Congress) inclinado 45° da rayas ≫ 5 (por eso con mar de carta no cuentan)."""
+import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
-fs = sorted((R / 'scripts/qa/referencias-detector').glob('*.jpg'))
-out = json.loads(subprocess.run([sys.executable, str(R / 'execution/detector_bache.py'), *map(str, fs), '--json'], capture_output=True, text=True).stdout)
+D = R / 'scripts/qa/referencias-detector'
+DET = [sys.executable, str(R / 'execution/detector_bache.py')]
+
+
+def opciones(nombre):
+    z = re.search(r'-z(\d+)', nombre)
+    op = []
+    if z and int(z.group(1)) < 12:
+        op.append('--regional')
+    if '-atlas' in nombre:
+        op.append('--carta')
+    return op
+
+
+def medir(f, op):
+    return json.loads(subprocess.run(DET + [str(f), '--json', *op], capture_output=True, text=True).stdout)[str(f)]
+
+
 mal = 0
-for f in fs:
+for f in sorted(D.glob('*.jpg')):
+    if f.name.startswith('ref-'):
+        continue
+    op = opciones(f.name)
+    m = medir(f, op)
     esperado = not f.name.startswith('malo-')
-    ok = out[str(f)]['bien'] == esperado
+    ok = m['bien'] == esperado
     # Trama repetida (12-11, mar de baldosas ee-mar-oleaje): los malo-trama-* deben caer POR trama, y ningún sano tenerla.
     if f.name.startswith('malo-trama-'):
-        ok = ok and out[str(f)]['trama'] > 0.3
+        ok = ok and m['trama'] > 0.3
     if esperado:
-        ok = ok and out[str(f)]['trama'] <= 0.3
+        ok = ok and m['trama'] <= 0.3
+    # El mar claro y plano pintado en un estilo de foto no es océano: cae también sin la exención regional.
+    if not esperado and f.name.startswith('malo-liso-') and '--regional' in op:
+        ok = ok and not medir(f, [o for o in op if o != '--regional'])['bien']
     mal += not ok
-    print(f"{'BIEN' if ok else 'MAL '} {f.name}: {'BIEN' if out[str(f)]['bien'] else 'BACHE'} (esperado {'BIEN' if esperado else 'BACHE'})")
+    print(f"{'BIEN' if ok else 'MAL '} {f.name} {' '.join(op)}: {'BIEN' if m['bien'] else 'BACHE ' + ','.join(m.get('fallos', []))} "
+          f"(esperado {'BIEN' if esperado else 'BACHE'})")
+
+s2 = medir(D / 'ref-oceano-real-s2-10m.jpg', [])
+ok = s2['liso'] < 0.5
+mal += not ok
+print(f"{'BIEN' if ok else 'MAL '} ref-oceano-real-s2-10m: liso {s2['liso']} (océano real a 10 m/px con textura de bloque: < 0,5)")
+sb = medir(D / 'ref-plano-impreso-sanborn-incl45.jpg', ['--carta'])
+ok = sb['rayas'] > 5
+mal += not ok
+print(f"{'BIEN' if ok else 'MAL '} ref-plano-impreso-sanborn-incl45: rayas {sb['rayas']} (plano impreso real inclinado: > 5)")
 print('TODO BIEN: detector calibrado' if not mal else f'{mal} fotogramas mal clasificados')
 sys.exit(1 if mal else 0)
