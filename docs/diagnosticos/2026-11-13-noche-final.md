@@ -82,3 +82,14 @@ corrido entera.
 |---|---|---|
 | Transición: mar del mapa saturado (t37,5–38) y saltos de tono t36,5–37,5 / t39 → 39,5 | ~3 % | • Cero fallos de `medir_relevo` en la subida |
 | Barrido global: Pacífico liso y Marsella atlas z17 | ~2 % | • Puerta completa en verde |
+
+## Madrugada del 14-11 (con «sigue» del usuario)
+| Tarea | Qué cambió | Cómo se comprobó | Commit |
+|---|---|---|---|
+| Barrido global en verde | Pacífico mar adentro con relieve ×3 y mar de fondo (z14–17); detector «regional» para océano de foto a z < 12; rayas no cuentan con mar de carta (atlas) | Barrido rápido 4/4 sin hallazgos (antes 4 BACHE); referentes Sentinel-2 10/20/40 m, EOX z6, plano Sanborn 1918 inclinado; agua-viva, hiperreal-bachas, mar-claro, costa-viva, cobertura-saturados, perfil-luz, aitelly | 180d64cca |
+| Transición mapa → órbita | Aire de la columna sobre el agua en la subida del mapa (`aireMarOrbita`) y en el primer cuadro 3D (`marAire`), tope de saturación del mar desde el relevo, exposición del relevo 2,8 → 3,3; detector de tono por clases (tierra/mar/nube) calibrado con la foto real de Urabá y un fallo sintético | `medir_relevo` t36–44: 16:9 3 → 0 fallos, 9:16 3 → 0; mar t37,5–38 (21,35,53) → (47,60,76) frente a ISS054-E-44629 (47,63,78); prueba-sol-relevo (+17 casos de calibración), relevo-detalle, espacio-real, encuadre-orbita, perfil-luz, aitelly, curva-foto | 6ee3eb8b5 |
+| Nubes del giro (t39,25) | Capa de nubes del relevo a su luminancia | QUEMADO 1,50 → 1,17 | 3f12affed |
+
+Comprobación final sobre `main` (6ee3eb8b5): crítico del vídeo ENTERO a 1 fps — 9:16 TODO BIEN; 16:9 da 2 hallazgos que a 2 fps desaparecen (ESCALA t13: el penacho se ensancha con la altura, ×2,6 en 1 s y ×1,6 por medio segundo; CORTE t40: el giro de la cámara visto a 1 fotograma por segundo); juez del pueblo sin hallazgos en los dos formatos; prueba-render-rapido TODO BIEN.
+
+Visto a ojo y sin arreglar: en t38,5 (primer cuadro 3D) un rectángulo de mar algo más claro arriba a la derecha. Ensanchar el fundido de las teselas de detalle no lo cambia: es un borde del propio mosaico de la foto (bloques del Sentinel-2 cloudless, como los del golfo en t27). Arreglo: igualar el color del agua de la tesela de detalle con la foto global en el borde (~1 %).
