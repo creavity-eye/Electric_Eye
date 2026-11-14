@@ -1,0 +1,38 @@
+﻿commit: a0a8267e2
+proyecto: scripts\cine-graficos\proyectos\necocli-iss.16x9.json
+id: 14297eec
+fase: cancelado
+error: Cancelado
+aviso: 
+fotogramas: 900/2280
+duracion: 00:11:05
+video: 
+MB: 
+tarjeta del render: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+RAM libre al empezar: 7,7 GB
+CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU / AMD Radeon(TM) 780M
+resultado: FALLO: el render se cancelo -> vuelve a lanzar este comando si no lo cancelaste tu.
+
+muestras:
+00:00:34 | preparando | 0/2280 | ? fps | quedan calculando | RAM libre 7,9 GB
+00:01:04 | renderizando | 36/2280 | ? fps | quedan calculando | RAM libre 8,0 GB
+00:01:35 | renderizando | 103/2280 | 2,23 fps | quedan 16 min | RAM libre 8,1 GB
+00:02:07 | renderizando | 150/2280 | 1,90 fps | quedan 19 min | RAM libre 8,1 GB
+00:02:43 | renderizando | 204/2280 | 1,78 fps | quedan 20 min | RAM libre 7,8 GB
+00:03:13 | renderizando | 220/2280 | 1,38 fps | quedan 25 min | RAM libre 8,0 GB
+00:03:43 | renderizando | 258/2280 | 1,16 fps | quedan 29 min | RAM libre 7,9 GB
+00:04:14 | renderizando | 288/2280 | 1,08 fps | quedan 31 min | RAM libre 7,9 GB
+00:04:48 | renderizando | 322/2280 | 0,95 fps | quedan 35 min | RAM libre 7,4 GB
+00:05:18 | renderizando | 387/2280 | 1,31 fps | quedan 24 min | RAM libre 7,6 GB
+00:05:49 | renderizando | 461/2280 | 1,63 fps | quedan 19 min | RAM libre 7,1 GB
+00:06:19 | renderizando | 533/2280 | 1,98 fps | quedan 15 min | RAM libre 8,1 GB
+00:06:52 | renderizando | 609/2280 | 2,35 fps | quedan 12 min | RAM libre 8,2 GB
+00:07:22 | renderizando | 686/2280 | 2,41 fps | quedan 11 min | RAM libre 8,3 GB
+00:07:53 | renderizando | 742/2280 | 2,26 fps | quedan 12 min | RAM libre 8,0 GB
+00:08:23 | renderizando | 792/2280 | 2,07 fps | quedan 12 min | RAM libre 7,7 GB
+00:08:58 | renderizando | 824/2280 | 1,67 fps | quedan 15 min | RAM libre 7,6 GB
+00:09:29 | renderizando | 847/2280 | 1,21 fps | quedan 20 min | RAM libre 7,3 GB
+00:10:01 | renderizando | 879/2280 | 0,98 fps | quedan 24 min | RAM libre 7,5 GB
+00:10:32 | renderizando | 900/2280 | 0,86 fps | quedan 27 min | RAM libre 6,8 GB
+00:11:05 | cancelado | 900/2280 | ? fps | quedan calculando | RAM libre 9,2 GB
