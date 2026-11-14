@@ -72,3 +72,4 @@ corrido entera.
 | Cuadros claros en el mar junto a la costa (t17,2) | ~1 % | • Quita un parche visible en el ascenso |
 | Reflejo naranja en Maracaibo y Guajira saturada (t39,2) | ~1 % | • Órbita sin colores raros |
 | Barrido global: Pacífico liso y Marsella atlas z17 (BACHE, desde el 12-11) | ~2 % | • Puerta completa en verde<br>• Mar abierto con textura a escala de calle |
+- 05:20 UTC · t17 con `main` actual (crítico local a 2 fps): el mar junto a la costa sale uniforme, sin los cuadros claros de la hoja del PC de las 17:23 (eran de carga en ese render; lo confirma o lo desmiente el render nuevo del PC). t39,25 (a 4 fps): QUEMADO 1,49 en un solo cuarto de segundo (La Guajira ocre y croma de amarillo-verdes 0,22 durante el giro); un tope de saturación por píxel en la tierra del relevo NO lo cambia (mismas cifras: es croma, no saturación HSV) y se descartó sin subir.
