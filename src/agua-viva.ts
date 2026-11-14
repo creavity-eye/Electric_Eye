@@ -218,10 +218,11 @@ float marDeFondo(vec2 d, float fp) {
   for (int i = 0; i < 2; i++) {
     vec4 o = u_fondo[i];
     float w = smoothstep(3.0, 7.0, o.w / fp);
+    n += o.z * o.z;
+    if (w <= 0.0) continue;  // cresta de menos de 3 px: no se dibuja ni se calcula (coste del sombreador)
     vec2 dir = o.xy, perp = vec2(-dir.y, dir.x);
     vec2 p = vec2(dot(d, dir) / (o.w * 0.8), dot(d, perp) / (o.w * 3.0)) + u_offF[i];
     s += w * o.z * ruidoD(p).x / 0.18;
-    n += o.z * o.z;
   }
   return s / sqrt(max(n, 1e-4));
 }
@@ -460,7 +461,7 @@ void main() {
   float relieve = clamp(dot(nn.xy, normalize(L.xy + vec2(1e-4))) * fuerza * mix(0.2, 0.6, marAdentro), -mix(0.04, 0.1, marAdentro), mix(0.04, 0.1, marAdentro)) * smoothstep(10.5, 13.0, u_zoom);
   cuerpo *= 1.0 + relieve;
   // Mar de fondo, solo mar adentro (más allá de la plataforma; la costa y los puertos no lo reciben).
-  cuerpo *= 1.0 + u_modFondo * marDeFondo(dm, fp) * marAdentro;
+  if (marAdentro > 0.0 && u_modFondo > 0.0) cuerpo *= 1.0 + u_modFondo * marDeFondo(dm, fp) * marAdentro;  // solo mar adentro: fuera no cuesta
   // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
   // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
   // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).
