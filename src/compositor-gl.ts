@@ -1,3 +1,4 @@
+import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople';
 // Composición del mapa en la GPU, en un solo contexto WebGL2 (12-11, render rápido).
 // Antes, componerMapa (src/overlay.ts) encadenaba sobre el lienzo 2D del cuadro: profundidad de campo con `ctx.filter =
 // blur()` en 1–3 capas, bruma y perspectiva aérea con degradados, niveles leyendo y reescribiendo los píxeles del cuadro
@@ -9,7 +10,7 @@
 // muestras pequeñas que miden el cuadro (192×108, 160×90, 320×180), las mismas de antes y en el mismo punto del proceso.
 // Misma cuenta que la ruta clásica (?renderClasico=1), comprobada píxel a píxel por scripts/prueba-render-rapido.mjs.
 
-import {G_EMISION} from './lente-mapa';
+import {brumaMar17, G_EMISION} from './lente-mapa';
 
 export type Paradas = [number, number][];
 export type PlanComposicion = {
@@ -26,7 +27,7 @@ export type PlanComposicion = {
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
   foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
   sepia?: number;
-  pelicula?: {luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
+  pelicula?: {aireMar?: number; brumaMar?: number[]; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
     mascara?: CanvasImageSource; halation: number};
   lente?: {vineta: number; grano: number; fotograma: number; tesela: HTMLCanvasElement};
   /** Perfil: mide cada paso (espera a la GPU con una lectura de 1 px). */
@@ -119,7 +120,8 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire;
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float brumaMar[17];
+float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 uniform float sepia1, sepia2;
 uniform float hayMascara;
 uniform float halation;
@@ -303,6 +305,19 @@ void main() {
         r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
       }
     }
+    // Agua vista desde la órbita en la subida del mapa (aireMar > 0; src/overlay.ts aireMarOrbita): el aire de la columna en
+    // modo pantalla (AIRE_MAR_ORBITA del tinte del aire) y un tope de saturación por píxel hacia su luminancia, como el de la
+    // Tierra 3D que releva al mapa (MAR_TOPE_ORBITA; topeSaturacion de src/espacio/tierra-real.ts). Tras la curva.
+    if (aireMar > 0. && p3 < 1. && c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
+      vec3 C = vec3(r, g, b), A = vec3(${TINTE_AIRE_ORBITA.map((v) => (v / 255).toFixed(4)).join(', ')}) * max(0., ${AIRE_MAR_ORBITA.toFixed(3)} * aireMar - brumaFila(uv.y));
+      vec3 V = 1. - (1. - C) * (1. - A);
+      float s = 1. - ${(1 - MAR_TOPE_ORBITA).toFixed(3)} * aireMar;
+      float mx = max(V.r, max(V.g, V.b)), mn = min(V.r, min(V.g, V.b)), Yt = .2126*V.r + .7152*V.g + .0722*V.b, den = (mx - mn) - s * (mx - Yt);
+      if (mx > 1e-5 && mx - mn > s * mx && den > 1e-6) V = vec3(Yt) + (V - vec3(Yt)) * clamp(s * Yt / den, 0., 1.);
+      C = mix(C, V, (1. - p3) * min(1., (c0.b - c0.r + 4.) / 24.) * clamp((c0.b - .9 * c0.g + 2.) / 6., 0., 1.));
+      r = C.r; g = C.g; b = C.b;
+    }
+    Y = .2126 * r + .7152 * g + .0722 * b;
     { // blancos fílmicos (emisionFilmica de src/lente-mapa.ts): la emisión marcada (alfa 250) llega al blanco
       float e = hayMascara * clamp((252.5 - texture(mascara, uv).a * 255.) / 2., 0., 1.);
       if (e > 0.) {
@@ -661,6 +676,8 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       }
       gl.useProgram(uber.p);
       gl.uniform1f(uber.u('hayMascara'), peli.mascara ? 1 : 0);
+      gl.uniform1f(uber.u('aireMar'), peli.aireMar ?? 0);
+      gl.uniform1fv(uber.u('brumaMar'), brumaMar17(peli.brumaMar));
       pendiente |= E.peli;
       if (peli.halation > 0) {
         correr('cm.gl.pelicula');

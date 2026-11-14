@@ -1,3 +1,4 @@
+import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople';
 // Acabado de lente 2D del mapa, aparte de src/lente-cine.ts para no arrastrar Three.js al compositor del mapa.
 // ── Acabado de lente para el mapa (2D, todos los estilos) ─────────────────────────────────────────────────────────
 // Lo pinta componerMapa (src/overlay.ts) sobre el fotograma del mapa ya compuesto. Graduado por estilo: los de foto
@@ -64,7 +65,30 @@ export const acabadoLenteMapa = (ctx: CanvasRenderingContext2D, w: number, h: nu
 //     sol no se vuelve naranja chillón).
 //  3. Halation: lo que pasa de 0,78 se desenfoca (radio ≈ 0,9 % del alto) y vuelve en rojo-ámbar con «screen», como la luz
 //     que rebota en la base de la película alrededor de reflejos y llamas.
-export type PeliculaMapa = {calidez: number; halation: number};
+export type PeliculaMapa = {calidez: number; halation: number;
+  /** Aire de la órbita sobre el agua (0 o sin él: nada; 1: entero); en la subida del mapa a la órbita (src/overlay.ts, aireMarOrbita). */
+  aireMar?: number;
+  /** Fuerza (0–1) de la perspectiva aérea en 17 filas (0 arriba, 1 abajo; degradadoPerspectiva): ese aire ya está pintado y el de la órbita no se suma encima. */
+  brumaMar?: number[]};
+const SIN_BRUMA: readonly number[] = new Array(17).fill(0);
+/** Las 17 fuerzas de la perspectiva aérea por fila (ceros si no hay). */
+export const brumaMar17 = (b?: readonly number[]) => (b && b.length === 17 ? b : SIN_BRUMA) as number[];
+/** El agua vista desde la órbita (mismo cálculo que FS): aire de la columna en modo pantalla y tope de saturación, en 0–255. */
+export const aguaOrbita = (R: number, G: number, B: number, aireMar: number, bruma = 0): [number, number, number] => {
+  // El aire que ya pone la perspectiva aérea en esa fila (lo lejano, arriba) no se cuenta dos veces.
+  const a = Math.max(0, AIRE_MAR_ORBITA * aireMar - bruma);
+  const v = [R, G, B].map((c, i) => 255 - (255 - c) * (1 - (TINTE_AIRE_ORBITA[i] / 255) * a));
+  return topeSaturacion(v[0], v[1], v[2], 1 - (1 - MAR_TOPE_ORBITA) * aireMar);
+};
+/** Tope de saturación por píxel ((máx − mín)/máx ≤ s) hacia la luminancia (la misma cuenta que topeSaturacion de src/espacio/tierra-real.ts). */
+export const topeSaturacion = (R: number, G: number, B: number, s: number): [number, number, number] => {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  const Y = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  const den = (mx - mn) - s * (mx - Y);
+  if (mx <= 1e-5 || mx - mn <= s * mx || den <= 1e-6) return [R, G, B];
+  const k = Math.min(1, Math.max(0, (s * Y) / den));
+  return [Y + (R - Y) * k, Y + (G - Y) * k, Y + (B - Y) * k];
+};
 export const ESTILOS_GRAFICOS = GRAFICOS;
 export const peliculaDe = (estilo: string | undefined, calidez: number): PeliculaMapa | null =>
   !estilo || GRAFICOS.has(estilo) ? null : {calidez, halation: estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica' ? 0.32 : 0.2};
@@ -146,11 +170,12 @@ export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: num
 
 // Misma película en la GPU (WebGL2): leer 1920×1080 con getImageData costaba ~1,6 s por fotograma en SwiftShader
 // (prueba-agua-viva: hiperreal ×2,0 frente a tierra). Mismas curvas (LUT 256×1), misma protección del agua y del blanco.
-let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null} | null | false = null;
+let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null; uT: WebGLUniformLocation | null; uB: WebGLUniformLocation | null} | null | false = null;
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara; out vec4 o;
+precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara, aireMar; uniform float brumaMar[17]; out vec4 o;
+float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
 float hombroE(float x){ float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
 void main(){
@@ -173,6 +198,19 @@ void main(){
       r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
     }
   }
+  // Agua vista desde la órbita en la subida del mapa (aireMar > 0; src/overlay.ts aireMarOrbita): el aire de la columna en
+  // modo pantalla (AIRE_MAR_ORBITA del tinte del aire) y un tope de saturación por píxel hacia su luminancia, como el de la
+  // Tierra 3D que releva al mapa (MAR_TOPE_ORBITA; topeSaturacion de src/espacio/tierra-real.ts). Tras la curva.
+  if (aireMar > 0. && p3 < 1. && c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
+    vec3 C = vec3(r, g, b), A = vec3(${TINTE_AIRE_ORBITA.map((v) => (v / 255).toFixed(4)).join(', ')}) * max(0., ${AIRE_MAR_ORBITA.toFixed(3)} * aireMar - brumaFila(uv.y));
+    vec3 V = 1. - (1. - C) * (1. - A);
+    float s = 1. - ${(1 - MAR_TOPE_ORBITA).toFixed(3)} * aireMar;
+    float mx = max(V.r, max(V.g, V.b)), mn = min(V.r, min(V.g, V.b)), Yt = .2126*V.r + .7152*V.g + .0722*V.b, den = (mx - mn) - s * (mx - Yt);
+    if (mx > 1e-5 && mx - mn > s * mx && den > 1e-6) V = vec3(Yt) + (V - vec3(Yt)) * clamp(s * Yt / den, 0., 1.);
+    C = mix(C, V, (1. - p3) * min(1., (c0.b - c0.r + 4.) / 24.) * clamp((c0.b - .9 * c0.g + 2.) / 6., 0., 1.));
+    r = C.r; g = C.g; b = C.b;
+  }
+  Y = .2126*r + .7152*g + .0722*b;
   // Blancos fílmicos (emisionFilmica en TS): lo marcado como emisión (alfa 250) llega al blanco con su hombro.
   float e = hayMascara * clamp((252.5 - texture(mascara, uv).a * 255.) / 2., 0., 1.);
   if (e > 0.) {
@@ -186,7 +224,7 @@ void main(){
   o = vec4(r, g, b, t.a + (1. - t.a) * e);
 }`;
 const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
-  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource): boolean => {
+  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource, aireMar = 0, brumaMar: readonly number[] = SIN_BRUMA): boolean => {
   if (glPeli === false) return false;
   if (!glPeli) {
     const c = document.createElement('canvas');
@@ -209,9 +247,9 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
     const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST), mx = tex(2, gl.LINEAR);
     gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'lut'), 1);
     gl.uniform1i(gl.getUniformLocation(pr, 'mascara'), 2);
-    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara')};
+    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara'), uT: gl.getUniformLocation(pr, 'aireMar'), uB: gl.getUniformLocation(pr, 'brumaMar')};
   }
-  const {c, gl, tx, lut, mx, uM} = glPeli;
+  const {c, gl, tx, lut, mx, uM, uT, uB} = glPeli;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   gl.viewport(0, 0, w, h);
   const tabla = new Uint8Array(256 * 4);
@@ -223,6 +261,8 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
   if (mascara) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mascara as TexImageSource);
   else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   gl.uniform1f(uM, mascara ? 1 : 0);
+  gl.uniform1f(uT, aireMar);
+  gl.uniform1fv(uB, brumaMar17(brumaMar));
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -309,7 +349,8 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
   const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
   if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
   const {lR, lG, lB, lN} = lutsPelicula(ctx.canvas, w, h, p);
-  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d)) {
+  const aireMar = p.aireMar ?? 0, brumaMar = brumaMar17(p.brumaMar);
+  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d, aireMar, brumaMar)) {
     const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     let ma: Uint8ClampedArray | null = null;
@@ -329,6 +370,14 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
         r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
       }
       if (!(ma && ma[i + 3] < 255 && ma[i + 3] >= 250)) [r, g, b] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255) as [number, number, number];
+      // Agua vista desde la órbita en la subida del mapa (mismo cálculo que FS).
+      if (aireMar > 0 && b0 >= r0 && r0 + g0 + b0 < 330 && !(ma && ma[i + 3] < 255 && ma[i + 3] >= 250)) {
+        // Solo agua (azul ≥ 0,9·verde, como el agua del etalonaje de foto): las sombras de la selva no.
+        const wa = Math.min(1, (b0 - r0 + 4) / 24) * Math.min(1, Math.max(0, (b0 - 0.9 * g0 + 2) / 6));
+        const yf = Math.min(16, (Math.floor(i / 4 / w) / Math.max(1, h - 1)) * 16), k0 = Math.min(15, Math.floor(yf));
+        const [rt, gt, bt] = aguaOrbita(r, g, b, aireMar, brumaMar[k0] + (brumaMar[k0 + 1] - brumaMar[k0]) * (yf - k0));
+        r += (rt - r) * wa; g += (gt - g) * wa; b += (bt - b) * wa;
+      }
       const e = ma ? pesoEmision(ma[i + 3]) : 0;
       if (e > 0) { // blancos fílmicos: la emisión llega al blanco (mismo cálculo que FS)
         const {rgb, w} = emisionFilmica(r0 / 255, g0 / 255, b0 / 255);

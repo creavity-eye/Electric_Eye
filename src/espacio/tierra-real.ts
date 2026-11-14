@@ -7,6 +7,7 @@
 // La esfera es THREE.SphereGeometry (eje +Y = polo norte; u = (lon + 180) / 360, v = 1 en el polo norte).
 import * as THREE from 'three';
 import {cargarTablas, GLSL_ATMOSFERA, SUELO_KM, TECHO_KM, type TablasAtmosfera, uniformesAtmosfera} from './atmosfera';
+import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from '../orbita-acople';
 
 const RUTAS = {color: '/espacio/tierra-color-8192.webp', relieve: '/espacio/tierra-relieve-4096.webp', aux: '/espacio/tierra-aux-4096.webp'};
 export type TierraReal = {color: THREE.Texture; relieve: THREE.Texture; aux: THREE.Texture; tablas: TablasAtmosfera | null};
@@ -161,6 +162,10 @@ const FRAG = /* glsl */ `
   // tope), w = punto negro de más en el agua (el mar visto desde la órbita es oscuro: NASA iss-limbo, mediana L 0,11).
   // Solo agua sin nube: la tierra no gira de tono.
   uniform vec4 marRelevo;
+  // Aire de la órbita sobre el agua en el relevo (14-11, «relevo cero»; 0–1): el mismo que lleva el mapa que sube
+  // (aguaOrbita de src/lente-mapa.ts: tinte del aire en modo pantalla y tope de saturación), así el primer cuadro 3D no
+  // oscurece el mar del mapa (t38 → t38,5 bajaba la luz 0,09). Se va con el giro al mar, donde entra expMar.
+  uniform float marAire;
   float vistaNubeGlobal = 1.0;
   float nubesEn(vec2 uv) {
     float g = texture2D(aux, uv).r * vistaNubeGlobal;
@@ -305,6 +310,11 @@ const FRAG = /* glsl */ `
       if (marRelevo.z < 1.0) m0 = topeSaturacion(m0, marRelevo.z);
       salida = mix(salida, m0, wMar);
     }
+    if (wMar > 0.0 && marAire > 0.0) {
+      vec3 V = 1.0 - (1.0 - salida) * (1.0 - vec3(${TINTE_AIRE_ORBITA.map((v) => (v / 255).toFixed(4)).join(', ')}) * (${AIRE_MAR_ORBITA.toFixed(3)} * marAire));
+      V = topeSaturacion(V, 1.0 - ${(1 - MAR_TOPE_ORBITA).toFixed(3)} * marAire);
+      salida = mix(salida, V, wMar);
+    }
     // Nubes del relevo blancas y sin quemar (14-11): con la exposición del relevo, las nubes que entran con el giro
     // (t39,25 del reel Necoclí → ISS) salían crema lisa (224, 216, 169) y el crítico las medía como tierra quemada (croma
     // 0,22). Con el Sol a ≥ 35° una nube es blanca (NASA iss056e201248). Solo la capa de nubes (alfaN), no el suelo: blanquear
@@ -352,7 +362,7 @@ export const crearTierraReal = (radioKm: number) => {
     ...uniformesAtmosfera(t?.tablas ?? null)});
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG,
     uniforms: {...comunes(), mapa: {value: t?.color ?? null}, relieve: {value: t?.relieve ?? null}, aux: {value: t?.aux ?? null},
-      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, brilloSol: {value: 1}, marRelevo: {value: new THREE.Vector4(0, 1, 1, 0)}, depura: {value: 0},
+      hayTex: {value: t ? 1 : 0}, hNubes: {value: 6 / radioKm}, giro: {value: new THREE.Matrix3()}, nubesVis: {value: 1}, rigorNubes: {value: 0}, aireRelevo: {value: 1}, brilloSol: {value: 1}, marRelevo: {value: new THREE.Vector4(0, 1, 1, 0)}, marAire: {value: 0}, depura: {value: 0},
       detMapa: {value: null}, detAux: {value: null}, detRect: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet: {value: 0},
       detMapa2: {value: null}, detAux2: {value: null}, detRect2: {value: new THREE.Vector4(0, 0, 1, 1)}, hayDet2: {value: 0},
       detReal: {value: null}, detReal2: {value: null},
@@ -397,12 +407,13 @@ export const crearTierraReal = (radioKm: number) => {
     if (fino) mat.uniforms.detRect2.value.copy(fino.rect);
   };
   /** Acabado de cámara (exposición, balance, saturación): por defecto ACABADO_ORBITA; `eeAjusteTierra` lo cambia en pruebas. */
-  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number; negro?: number; marNiveles?: number; marSaturacion?: number; marTope?: number; marNegro?: number}) => {
+  const ajustar = (a: Partial<typeof ACABADO_ORBITA> & {depura?: number; negro?: number; marNiveles?: number; marSaturacion?: number; marTope?: number; marNegro?: number; marAire?: number}) => {
     const x = {...ACABADO_ORBITA, ...a};
     mat.uniforms.depura.value = a.depura ?? 0;
     mat.uniforms.marRelevo.value.set(Math.min(1, Math.max(0, a.marNiveles ?? 0)), Math.max(0, a.marSaturacion ?? 1),
       Math.min(1, Math.max(0.05, a.marTope ?? 1)), Math.min(0.4, Math.max(0, a.marNegro ?? 0)));
     mat.uniforms.negro.value = Math.min(0.5, Math.max(0, a.negro ?? 0));
+    mat.uniforms.marAire.value = Math.min(1, Math.max(0, a.marAire ?? 0));
     for (const m of [mat, matL]) {
       m.uniforms.exposicion.value = x.exposicion;
       m.uniforms.acabado.value.set(x.balance[0], x.balance[1], x.balance[2], x.saturacion);

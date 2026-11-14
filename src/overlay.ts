@@ -19,7 +19,7 @@ import {contornosPaises, imagenCargada} from './capas';
 import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe, granoTesela, lutsPelicula, peliculaDe, peliculaMapa} from './lente-mapa';
 import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor-gl';
-import {degradadoPerspectiva, perspectivaTrasPelicula, pintarPerspectivaAerea} from './perspectiva-aerea';
+import {alturaCamaraKm, degradadoPerspectiva, perspectivaTrasPelicula, pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
@@ -33,7 +33,8 @@ import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
 import {cabezaPaso, colocarGuia, decimalesCifra, dobleUnidad, esTituloPaso, formatoNumero, TITULO_PASO, type Caja, type Guia} from './cine-graficos';
-import {textoOrbitaEnIdioma} from './orbita-acople';
+import {ALTURA_ESCALA_AIRE_KM, textoOrbitaEnIdioma} from './orbita-acople';
+import {ALTO_REFERENCIA} from './camara-constantes.ts';
 import {fuenteEnIngles, fuenteEnEspanol} from './personajes-catalogo';
 import * as LG from './lenguaje-grafico';
 
@@ -192,7 +193,31 @@ export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean
   /** Latitud del centro de la vista: el sol del etalonaje de cine de los estilos de foto (src/sol-mapa.ts). */
   lat?: number;
   /** Rumbo de la cámara (°) y alto del mapa en px CSS: la perspectiva aérea (src/perspectiva-aerea.ts). */
-  rumbo?: number; altoCss?: number};
+  rumbo?: number; altoCss?: number;
+  /** Subida del mapa hacia la vista espacial (0–1, src/orbita-tramo.ts subidaMapaEn): el agua va hacia la de la órbita. */
+  subida?: number};
+
+/**
+ * Aire de la órbita sobre el agua del mapa en la subida hacia la vista espacial (14-11, «relevo cero»; 0 = nada, 1 = entero;
+ * lo aplica la película: aguaOrbita de src/lente-mapa.ts). El mapa que sube de la torre a z7,6 enseñaba el Caribe hondo en
+ * azul de tinta (t37,5–38 del reel Necoclí → ISS: mitad oscura del mar (21, 35, 53), saturación 0,57–0,60, R/B 0,40–0,43;
+ * execution/medir_relevo.py MAR 0,51–0,55): le faltaba el aire de la columna, que su perspectiva aérea (solo distancia
+ * horizontal) no pinta. Fotos de la ISS del mismo mar: (46–47, 60–63, 67–78), saturación 0,31–0,40, R/B 0,61–0,69. Entra
+ * con el aire que queda bajo la cámara (1 − e^(−h/8,5 km)): a ras de suelo nada, a 25 km el 95 %. Solo en la subida: en
+ * planta, sin ella, la foto es la referencia (prueba-hiperreal-bachas).
+ */
+export const aireMarOrbita = (v?: VistaOptica) => {
+  if (!v?.subida) return 0;
+  const h = alturaCamaraKm(v.zoom, v.inclinacion, v.lat ?? 0, v.altoCss ?? ALTO_REFERENCIA);
+  return v.subida * (1 - Math.exp(-h / ALTURA_ESCALA_AIRE_KM));
+};
+/** Lo que la película necesita para el agua de la órbita: su peso y la perspectiva aérea por fila (no se suma dos veces). */
+const aireMarPelicula = (v: VistaOptica | undefined, h: number, estilo: EstiloId | undefined, o: OpcionesEstilo) => {
+  const aireMar = aireMarOrbita(v);
+  if (aireMar <= 0) return {aireMar};
+  const d = perspectivaTrasPelicula(estilo) ? degradadoPerspectiva(h, v, estilo, o, solMapa(o, v?.lat)) : null;
+  return {aireMar, brumaMar: d ? d.paradas.map(([, a]) => a) : undefined};
+};
 
 /** Desenfoque efectivo: el del estilo por la apertura del plano (un cambio de foco sin desenfoque en el estilo usa 0,6). */
 const desenfoqueEfectivo = (o: OpcionesEstilo, v?: VistaOptica) => {
@@ -858,11 +883,12 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
   const e = o.etalonaje ?? 0;
   if (e > 0) plan.sepia = e;
   const sinLente = (globalThis as unknown as {eeSinLente?: boolean}).eeSinLente;
-  const peli = o.pelicula !== false && !sinLente ? peliculaDe(estilo, sol.calidez) : null;
+  const peli0 = o.pelicula !== false && !sinLente ? peliculaDe(estilo, sol.calidez) : null;
+  const peli = peli0 && {...peli0, ...aireMarPelicula(vista, h, estilo, o)};
   if (peli) {
     const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
     g.eeDepurarMascara3d?.(fuente); // pruebas: scripts/prueba-dorada-piezas3d.mjs
-    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation};
+    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation, aireMar: peli.aireMar, brumaMar: peli.brumaMar};
   }
   if (o.lenteCine !== false && !sinLente) {
     const a = acabadoMapaDe(estilo);
@@ -918,7 +944,8 @@ export const componerMapa = (
     ctx.restore();
   }
   // Película (src/lente-mapa.ts): curva fílmica, hora dorada medida y halation, solo en los estilos de foto.
-  const peli = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
+  const peli0 = o.pelicula !== false && !(globalThis as unknown as {eeSinLente?: boolean}).eeSinLente ? peliculaDe(estilo, solMapa(o, vista?.lat).calidez) : null;
+  const peli = peli0 && {...peli0, ...aireMarPelicula(vista, h, estilo, o)};
   if (peli) medir('cm.pelicula', () => peliculaMapa(ctx, w, h, peli, fuente as CanvasImageSource)); // alfa 254 = piezas 3D (src/luz-piezas3d.ts)
   if (perspTras) medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
   // Lente de cine en todos los estilos (src/lente-cine.ts): viñeta y grano en los de foto; en los gráficos, solo luz.

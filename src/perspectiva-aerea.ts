@@ -24,6 +24,9 @@ export const distanciaFila = (yFrac: number, zoom: number, inclinacion: number, 
   if (ang >= Math.PI / 2 - 0.002) return Infinity;
   return (H * Math.tan(ang)) / 1000;
 };
+/** Altura (km) de la cámara de MapLibre sobre el suelo del centro de la vista (la misma geometría que distanciaFila). */
+export const alturaCamaraKm = (zoom: number, inclinacion: number, lat: number, altoPx: number) =>
+  ((0.5 / Math.tan(FOV / 2)) * altoPx * (M_MUNDO * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom)) * Math.cos((inclinacion * Math.PI) / 180) / 1000;
 
 export type PerfilBruma = {visibilidadKm: number; techo: number; /** Zoom desde el que entra (a escala de continente, menos). */ zoomDesde: number; frio: [number, number, number]; calido: [number, number, number];
   /** Inclinación (°) desde la que entra y grados hasta tenerla entera (por defecto 50 y 12). */ inclinacionDesde?: [number, number];

@@ -2,7 +2,7 @@
 // opacidad sobre el mapa. Vive aparte de vista-espacial (Three.js, modelos y texturas, que se cargan solo al usarla) para
 // que el motor de render (src/exportar.ts) sepa, sin cargarla, qué fotogramas tapa por completo: en esos el mapa no se
 // coloca, no espera teselas ni se dibuja (no se ve), y el fotograma sale idéntico (scripts/prueba-render-veloz.mjs).
-import {DISOLVER_ESPACIO, DURACION_ESPACIO, inicioEspacio, type OpcionesOrbita, PRELUDIO_ESPACIO} from './orbita-acople';
+import {DISOLVER_ESPACIO, DURACION_ESPACIO, inicioEspacio, type OpcionesOrbita, PRELUDIO_ESPACIO, SUBIDA_MAPA} from './orbita-acople';
 import {planMision, type FaseOpcion} from './mision-starship';
 import type {ElemAtaque, Proyecto} from './proyecto';
 
@@ -33,6 +33,20 @@ export const tramoEspacial = (p: Proyecto, t: number) => {
     }
   }
   return null;
+};
+
+/**
+ * Subida del mapa hacia la órbita en t (0–1): entra en los primeros 0,25 s de la subida (SUBIDA_MAPA s antes del relevo,
+ * la misma cuenta que tramoSubidaMapa de src/mision-starship.ts) y dura hasta que la vista espacial tapa el mapa. 0 fuera.
+ * El etalonaje del mapa la usa para acercar su agua a la de la órbita (src/overlay.ts, aireMarOrbita).
+ */
+export const subidaMapaEn = (p: Proyecto, t: number) => {
+  for (const e of orbitales(p)) {
+    const relevo = e.desde + inicioEspacio(planMision(e.fases as FaseOpcion[] | undefined).en.orbita) - PRELUDIO_ESPACIO;
+    const a = relevo - SUBIDA_MAPA;
+    if (t >= a && t <= relevo + DISOLVER_ESPACIO + 0.05) return suave01((t - a) / 0.25);
+  }
+  return 0;
 };
 
 /**

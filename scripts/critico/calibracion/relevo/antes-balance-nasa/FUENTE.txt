@@ -1,0 +1,2 @@
+El mismo barrido que despues-giro-nasa con un salto de balance de blancos en el tercer recorte (R ×1,12, B ×0,90):
+un cambio de la cámara, no de lo que se ve. medir_relevo.py debe dar SALTO de tono.

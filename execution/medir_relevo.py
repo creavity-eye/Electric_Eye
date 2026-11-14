@@ -7,7 +7,15 @@ saturación media. Falla si:
   - VELO: un fotograma es un velo gris liso (detalle < 0,04, saturación < 0,10 y luz > 0,12): t39 del reel Necoclí → ISS
     en 16:9 daba detalle 0,023 y saturación 0,09; los planos buenos de mapa y órbita, detalle ≥ 0,10.
   - SALTO de luz: entre dos fotogramas seguidos la luminancia cambia más de 0,05 por cada 0,5 s (|ΔL|·0,5/Δt).
-  - SALTO de tono: el R/B cambia más de 0,10 por cada 0,5 s.
+  - SALTO de tono: el R/B cambia más de 0,10 por cada 0,5 s CON LA COMPOSICIÓN QUIETA (14-11, «relevo cero»): el R/B de
+    cada clase (tierra, mar, nube) se compara con el del fotograma anterior y se pondera por la fracción media de esa clase
+    en los dos (cambio de balance de la cámara, sin el de lo que entra en cuadro); y ninguna clase que ocupe ≥ 15 % puede
+    cambiar más de 0,20 (dentro de una clase cambia algo el contenido: agua turbia de la costa frente a agua honda). Una
+    cámara real con el balance fijo que gira de tierra a mar cambia el R/B del cuadro sin cambiar el de cada cosa: un
+    barrido sobre una foto de la ISS del golfo de Urabá (ISS016-E-31969, tierra → agua) daba con el R/B del cuadro entero
+    0,84 → 0,73 (SALTO) y por clases 0,065; el mismo barrido con un salto de balance (R ×1,12, B ×0,90) da 0,15
+    (scripts/critico/calibracion/relevo/despues-giro-nasa y antes-balance-nasa). Si los dos fotogramas no comparten
+    clases (< 30 % del cuadro), se juzga el R/B del cuadro entero como antes.
   - MAR saturado (13-11): el mar de un fotograma del relevo con saturación media > 0,48. El punto negro del relevo restado
     canal a canal dejaba el Caribe en azul puro (t39,5–41: 0,53–0,60, R/B 0,44–0,48) frente al mar de la órbita calibrada
     contra la NASA (t42,5+: 0,39, R/B 0,62) y la foto iss-limbo (0,41, R/B 0,57).
@@ -30,6 +38,42 @@ VELO_LUZ = 0.12  # un velo es gris, no el negro del espacio
 VELO_SAT = 0.10
 MAR_SAT = 0.48
 MAR_MIN = 0.10  # fracción mínima del cuadro que es mar para juzgarlo
+CLASE_MIN = 0.05     # fracción de una clase en los dos fotogramas para compararla
+CLASE_PESO = 0.30    # peso compartido mínimo para juzgar por clases (si no, el cuadro entero)
+CLASE_SOLA = 0.20    # salto de R/B máximo de una clase que ocupa ≥ CLASE_GRANDE de los dos fotogramas
+CLASE_GRANDE = 0.15
+
+
+def tono_clases(a, L, suelo, mar):
+    """R/B y fracción de la tierra, el mar y la nube (lo claro y neutro que no es mar), sobre el suelo."""
+    mx, mn = a.max(-1), a.min(-1)
+    s_px = (mx - mn) / np.maximum(mx, 1e-3)
+    nube = suelo & ~mar & (L > 0.55) & (s_px < 0.25)
+    tierra = suelo & ~mar & ~nube
+    out = {}
+    for k, m in (('tierra', tierra), ('mar', mar), ('nube', nube)):
+        f = float(m.mean())
+        if f >= 0.01:
+            out[k] = (f, float(a[..., 0][m].mean() / max(1e-3, a[..., 2][m].mean())))
+    return out
+
+
+def salto_tono(prev, r):
+    """(salto ponderado por clases, peor clase grande, peso compartido) entre dos fotogramas; None si no comparten."""
+    num = den = 0.0
+    peor = 0.0
+    for k in ('tierra', 'mar', 'nube'):
+        a, b = prev['clases'].get(k), r['clases'].get(k)
+        if not a or not b or a[0] < CLASE_MIN or b[0] < CLASE_MIN:
+            continue
+        w = (a[0] + b[0]) / 2
+        num += w * (b[1] - a[1])
+        den += w
+        if min(a[0], b[0]) >= CLASE_GRANDE:
+            peor = max(peor, abs(b[1] - a[1]))
+    if den < CLASE_PESO:
+        return None
+    return abs(num / den), peor, den
 
 
 def medir(ruta):
@@ -56,7 +100,8 @@ def medir(ruta):
     mar = (a[..., 2] > a[..., 0] * 1.15) & (a[..., 2] >= a[..., 1]) & (L > 0.04) & (L < 0.6)
     fm = float(mar.mean())
     sat_mar = float(np.mean(s_px[mar])) if fm >= MAR_MIN else None
-    return {'lum': float(L[suelo].mean()), 'rb': rb, 'sat': sat, 'detalle': detalle, 'mar': fm, 'sat_mar': sat_mar}
+    return {'lum': float(L[suelo].mean()), 'rb': rb, 'sat': sat, 'detalle': detalle, 'mar': fm, 'sat_mar': sat_mar,
+            'clases': tono_clases(a, L, suelo, mar)}
 
 
 def main():
@@ -89,16 +134,23 @@ def main():
             dt = max(1e-3, t - prev['t'])
             dl = abs(r['lum'] - prev['lum']) * 0.5 / dt
             drb = abs(r['rb'] - prev['rb']) * 0.5 / dt
+            st = salto_tono(prev, r)
             if dl > UMBRAL_L:
                 fallos.append(f'SALTO de luz t{prev["t"]:.2f}→t{t:.2f}: {prev["lum"]:.3f} → {r["lum"]:.3f} ({dl:.3f} por 0,5 s > {UMBRAL_L})')
                 marca += ' SALTO-L'
-            if drb > UMBRAL_RB:
-                fallos.append(f'SALTO de tono t{prev["t"]:.2f}→t{t:.2f}: R/B {prev["rb"]:.2f} → {r["rb"]:.2f} ({drb:.2f} por 0,5 s > {UMBRAL_RB})')
+            if st is None and drb > UMBRAL_RB:
+                fallos.append(f'SALTO de tono t{prev["t"]:.2f}→t{t:.2f}: R/B {prev["rb"]:.2f} → {r["rb"]:.2f} ({drb:.2f} por 0,5 s > {UMBRAL_RB}; sin clases comunes)')
                 marca += ' SALTO-RB'
+            elif st is not None:
+                dcl, peor = st[0] * 0.5 / dt, st[1] * 0.5 / dt
+                if dcl > UMBRAL_RB or peor > CLASE_SOLA:
+                    fallos.append(f'SALTO de tono t{prev["t"]:.2f}→t{t:.2f}: R/B por clases {dcl:.2f} (> {UMBRAL_RB}) o de una clase {peor:.2f} (> {CLASE_SOLA}) por 0,5 s; cuadro {prev["rb"]:.2f} → {r["rb"]:.2f}')
+                    marca += ' SALTO-RB'
+                marca += f'  [tono por clases {dcl:.2f}, peor {peor:.2f}]'
         print(f't{t:6.2f}  lum {r["lum"]:.3f}  R/B {r["rb"]:.2f}  sat {r["sat"]:.2f}  detalle {r["detalle"]:.3f}  mar {r["sat_mar"] if r["sat_mar"] is None else round(r["sat_mar"], 2)}{marca}')
         prev = r
     if '--json' in sys.argv:
-        print(json.dumps(filas))
+        print(json.dumps([{k: v for k, v in f.items() if k != 'clases'} | {'clases': {k: list(v) for k, v in f['clases'].items()}} for f in filas]))
     if not fotos:
         print('sin fotogramas en el tramo')
         return 2

@@ -21,7 +21,7 @@ import {prepararCiudad3d} from './ciudad3d';
 import {congelarAjustes, prepararAjustesRender} from './hitos-ajuste';
 import {precargarAccesosProyecto} from './accesos-osm';
 import {cargarOrbitaAcople, conOrbita} from './overlay';
-import {orbitaTapaMapa} from './orbita-tramo';
+import {orbitaTapaMapa, subidaMapaEn} from './orbita-tramo';
 import {precargarPaisesHiperreal} from './rotulos-hiperreal';
 import {avisoTexturaHiperreal, teselasHiperrealQueFaltan} from './hiperreal-fuente';
 import {cargarFuentes, componerMapa, fijarZonaSegura, pintarOverlay} from './overlay';
@@ -719,7 +719,7 @@ class Renderizador {
       ctx.fillRect(0, 0, lienzo.width, lienzo.height);
       medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
         {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat,
-          rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined}));
+          rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined, subida: subidaMapaEn(this.p, t)}));
       sincronizar('gpu.componerMapa', lienzo);
       medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,
         proyectar: (ll) => {

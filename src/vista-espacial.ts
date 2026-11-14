@@ -25,7 +25,7 @@ import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, urlLuzRelieve} from './estilos';
 import type {EstiloId} from './proyecto';
-import {INICIO_FASE} from './orbita-acople';
+import {INICIO_FASE, MAR_TOPE_ORBITA} from './orbita-acople';
 import {PUERTO_ACOPLE_ISS} from './acople-iss';
 import type {ElemAtaque, Proyecto} from './proyecto';
 import {ACABADO_ORBITA, cargarDetalleMapa, cargarDetalleTierra, cargarTierraReal, crearTierraReal, type DetalleTierra, tierraRealLista} from './espacio/tierra-real';
@@ -99,7 +99,11 @@ const ADAPTA_RELEVO = 2.2;
  *   acerca su luz y su R/B a `fotoRef`/`fotoRefRB` en esa fracción, con un segundo paso por secante), activo desde `fotoDesde` s
  *   tras el relevo hasta la persecución. Lo que cambia la escena al girar (tierra → mar → nubes → horizonte) ya no salta.
  */
-const RELEVO_LUZ_BASE = {exposicion: 2.8, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45, adaptaTau: 0.8, adaptaFin: 4, fotoLuz: 0.8, fotoTono: 0, fotoRef: 0.3, fotoRefRB: 0.75, fotoDesde: 0.2};
+// exposicion 2,8 → 3,3 (14-11, «relevo cero»): con el aire de la órbita sobre el agua del mapa (src/overlay.ts,
+// aireMarOrbita) el último cuadro del mapa sube de luz 0,28 a 0,32 y el primero 3D se quedaba en 0,26 (salto 0,057 en 16:9;
+// tierra y mar ×0,87 a la vez: exposición, no contenido). Barrido con critico-video --init: 3,3 da 0,318 → 0,292 (16:9) y
+// 0,318 → 0,316 (9:16); el fotómetro hace el resto desde t + 0,5 s.
+const RELEVO_LUZ_BASE = {exposicion: 3.3, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: MAR_TOPE_ORBITA, marNegro: 0.14, expMar: 0.45, adaptaTau: 0.8, adaptaFin: 4, fotoLuz: 0.8, fotoTono: 0, fotoRef: 0.3, fotoRefRB: 0.75, fotoDesde: 0.2};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
@@ -888,7 +892,11 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
       marSaturacion: 1 + (RELEVO_LUZ.marSaturacion - 1) * pesoNiveles, marNegro: RELEVO_LUZ.marNegro * nubesSubida * pesoNiveles,
       // El tope de saturación del agua dura toda la subida (el mar se satura al bajar la bruma del relevo, no por los
       // niveles: t40,5 en 9:16) y se va en el enlace con la inserción, donde manda el acabado calibrado con la NASA.
-      marTope: 1 + (RELEVO_LUZ.marTope - 1) * (t < tr.s0 ? nubesSubida : 1 - suave01((t - tr.s0) / ENLACE_INSERCION)),
+      // Desde el primer cuadro 3D (14-11, «relevo cero»): el mapa que sube ya lo lleva (src/overlay.ts, aireMarOrbita), así
+      // que el relevo lo hereda sin escalón; antes entraba con el giro y t38,5–39 quedaba en 0,46–0,51.
+      marTope: 1 + (RELEVO_LUZ.marTope - 1) * (t < tr.s0 ? 1 : 1 - suave01((t - tr.s0) / ENLACE_INSERCION)),
+      // El aire de la órbita sobre el agua que ya lleva el mapa en el relevo (aireMarOrbita en src/overlay.ts) hasta el giro.
+      marAire: t < tr.s0 ? 1 - nubesSubida : 0,
       saturacion: (ajuste.saturacion ?? ACABADO_ORBITA.saturacion) * (1 + (RELEVO_LUZ.saturacion - 1) * pesoNiveles), exposicion: (ajuste.exposicion ?? ACABADO_ORBITA.exposicion) * gSol * factorRelevo(1 + RELEVO_LUZ.exposicion, a, logRel) * (1 + RELEVO_LUZ.expMar * nubesSubida * pesoNiveles),
       balance: [b[0] * factorRelevo(1 + RELEVO_LUZ.rojo, a, logRel), b[1], b[2] * factorRelevo(1 - RELEVO_LUZ.azul, a, logRel)] as [number, number, number]};
     tierraReal?.ajustar(ajusteRelevo);

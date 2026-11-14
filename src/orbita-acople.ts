@@ -171,6 +171,24 @@ export const SUBIDA_MAPA = 2.5;
 export const ZOOM_RELEVO = 7.6;
 /** Inclinación del mapa en el relevo: sin horizonte plano en cuadro (lo curvo lo pone la esfera). */
 export const INCLINACION_RELEVO = 40;
+/**
+ * Tope de saturación por píxel del agua vista desde la órbita (14-11, «relevo cero»): el mismo en la Tierra 3D de la subida
+ * (src/vista-espacial.ts, marTope) y en el mapa que sube hacia ella (src/overlay.ts, aireMarOrbita). Fotos de la ISS del
+ * mismo mar (ISS054-E-44629, Caribe en oblicuo con 24 mm; ISS016-E-31969, golfo de Urabá): la mitad oscura del agua da
+ * saturación 0,31–0,40 y R/B 0,61–0,69; el Caribe hondo del mapa a z8–10 daba 0,57–0,60 y R/B 0,40–0,43 (azul de tinta).
+ */
+export const MAR_TOPE_ORBITA = 0.45;
+/**
+ * Aire de la columna sobre el agua vista desde la órbita (14-11): la luz que dispersa el aire entre la cámara y el mar, que
+ * el mapa no pinta (su perspectiva aérea solo cuenta la distancia horizontal). El Caribe hondo del mapa (21, 35, 53) con
+ * el 15 % del tinte frío del aire de la perspectiva aérea (200, 214, 228, src/perspectiva-aerea.ts) en modo pantalla da
+ * (48, 63, 80); la mitad oscura del mar en ISS054-E-44629 (Caribe, 24 mm) mide (47, 63, 78) y en el golfo de Urabá
+ * (ISS016-E-31969) (46, 60, 67), luminancia 0,23–0,24 (el crítico juzga «casi negro» < 0,18; Sentinel-2 del golfo 0,24).
+ */
+export const AIRE_MAR_ORBITA = 0.15;
+export const TINTE_AIRE_ORBITA: readonly [number, number, number] = [200, 214, 228];
+/** Altura de escala de la atmósfera (km): la fracción del aire que hay bajo una cámara a h km es 1 − e^(−h/H). */
+export const ALTURA_ESCALA_AIRE_KM = 8.5;
 // 12-11 (render del PC del usuario): el fundido encadenado de 2 s dejaba la torre fantasma sobre la Tierra. Ahora el
 // fundido solo une dos vistas con la MISMA cámara y el mismo suelo (13-11): 0,4 s (≤ 0,4 s pedido).
 export const DISOLVER_ESPACIO = 0.4;

@@ -1,0 +1,4 @@
+Barrido de cámara (tierra → agua) sobre una foto real de la ISS: ISS016-E-31969, golfo de Urabá y delta del Atrato
+(NASA, Gateway to Astronaut Photography of Earth, eol.jsc.nasa.gov; dominio público). Cuatro recortes 16:9 de la misma
+foto: el balance no cambia, solo lo que entra en cuadro. medir_relevo.py debe dar OK (el R/B del cuadro entero baja
+0,84 → 0,73 y antes del 14-11 daba SALTO de tono).
