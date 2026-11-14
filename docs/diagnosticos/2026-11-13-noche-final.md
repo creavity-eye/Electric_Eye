@@ -106,3 +106,8 @@ Visto a ojo y sin arreglar: en t38,5 (primer cuadro 3D) un rectángulo de mar al
 ## Puerta completa del 14-11 (sobre main con todo lo de la noche)
 - 131 de 136 a la primera. Arreglados: prueba-blancos-filmicos y prueba-salto-visual (import sin `.ts`, `74a74dca2`), prueba-agua-viva (coste del mar de fondo ×2,06 → ×1,89, `134dc7650`). Pasan solas, sin cambios: carga de la orilla (20,6 s con carga 8,7 → TODO BIEN sola) e Historia ES/EN (timeout con carga → 184 s sola). Barrido rápido 4/4 tras el último cambio.
 - Error del coordinador: un commit del informe con `-a` arrastró el `dist/` y capturas de la puerta en marcha; deshecho en el commit siguiente (main consistente).
+
+## Cierre (14-11, ~10:50 Bogotá)
+- Atlas nítido fusionado (`9f9cc62aa`): barrido global completo del atlas 13 borrones → 0 (referentes Sanborn de la Library of Congress inclinados como la cámara); reel 16:9 y 9:16 sin hallazgos tras la fusión.
+- Puerta completa final sobre main: 133 de 136. Llamas (1674 ms con carga) y UX final (timeout de 30 s con carga) pasan solas (837 ms; OK). Grano de suelo: la prueba medía la energía TOTAL de alta frecuencia en el cultivo atlas z17 y el grano isótropo nuevo del atlas la subía (49,9 > 3); ahora mide lo que dice vigilar, franjas = una dirección domina (razón entre 4 direcciones < 1,6): atlas 1,15 pasa y el cultivo con surcos 1,96 falla (calibrado).
+- Render del PC versión 2 (commit f5de575cb): 2280/2280 en 16 min, sin errores. Pendiente sin hacer, por decisión del usuario: cuadrícula de recuadros claros en el mar del golfo en t17 y t36,5–37,5 que solo aparece en la GPU del PC (también estaba en el render del 13-11).

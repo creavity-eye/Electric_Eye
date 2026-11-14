@@ -57,16 +57,22 @@ for (const c of clases) {
   // dentro de la parcela, lejos de las lindes; debe ser la del ruido de humedad, no la de una persiana.
   const t = pintarFoto(new Uint8Array(SS * SS).fill(4), 17, 78868, 44666, {g: 2.2, grafico: true});
   const v = (i) => (t[i * 4] > 128 ? 1 : -1) * t[i * 4 + 3];
-  let s = 0, n = 0;
-  for (let j = 0; j < 255; j++) for (let i = 0; i < 255; i++) {
-    const a = v(j * 256 + i), dx = Math.abs(v(j * 256 + i + 1) - a), dy = Math.abs(v((j + 1) * 256 + i) - a);
-    if (dx > 60 || dy > 60) continue; // linde
-    s += dx + dy; n++;
+  // Franjas = energía de alta frecuencia que va en UNA dirección (los surcos y rodadas de la foto). Desde el 14-11 (atlas
+  // nítido, barrido global completo) el cultivo gráfico lleva a propósito el grano isótropo de una foto aérea real
+  // (aerial_ground_rock): la energía total ya no distingue «persiana» de «suelo con detalle», la razón entre direcciones
+  // sí (surcos: una dirección domina; suelo real: ~1). Se mide en 4 direcciones (horizontal, vertical y diagonales).
+  const e = [0, 0, 0, 0]; let n = 0;
+  for (let j = 1; j < 254; j++) for (let i = 1; i < 254; i++) {
+    const k = j * 256 + i, a = v(k);
+    const d = [Math.abs(v(k + 1) - a), Math.abs(v(k + 256) - a), Math.abs(v(k + 257) - a), Math.abs(v(k + 255) - a)];
+    if (Math.max(...d) > 60) continue; // linde
+    d.forEach((x, q) => { e[q] += x; }); n++;
   }
-  const hf = s / Math.max(1, n);
-  const ok = hf < 3;
+  const m = e.map((x) => x / Math.max(1, n));
+  const razon = Math.max(...m) / Math.max(1e-6, Math.min(...m));
+  const ok = razon < 1.6;
   if (!ok) mal++;
-  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo atlas z17: sin franjas de surcos/rodadas (alta frecuencia ${hf.toFixed(2)} < 3)`);
+  console.log(`${ok ? 'BIEN' : 'MAL '} cultivo atlas z17: sin franjas de surcos/rodadas (razón entre direcciones ${razon.toFixed(2)} < 1,6; |Δ| ${m.map((x) => x.toFixed(1)).join(' / ')})`);
 }
 {
   // Campos a z17 en HIPERREAL (QA 12-11): sobre la foto de 10 m de un barbecho, todo era tierra parda lisa. Una ortofoto
