@@ -93,3 +93,12 @@ corrido entera.
 Comprobación final sobre `main` (6ee3eb8b5): crítico del vídeo ENTERO a 1 fps — 9:16 TODO BIEN; 16:9 da 2 hallazgos que a 2 fps desaparecen (ESCALA t13: el penacho se ensancha con la altura, ×2,6 en 1 s y ×1,6 por medio segundo; CORTE t40: el giro de la cámara visto a 1 fotograma por segundo); juez del pueblo sin hallazgos en los dos formatos; prueba-render-rapido TODO BIEN.
 
 Visto a ojo y sin arreglar: en t38,5 (primer cuadro 3D) un rectángulo de mar algo más claro arriba a la derecha. Ensanchar el fundido de las teselas de detalle no lo cambia: es un borde del propio mosaico de la foto (bloques del Sentinel-2 cloudless, como los del golfo en t27). Arreglo: igualar el color del agua de la tesela de detalle con la foto global en el borde (~1 %).
+- **t38,5 resuelto** (`e2e81dd99`): el rectángulo de mar más claro del primer cuadro 3D eran bloques del mosaico Sentinel-2 cloudless (otro día) dentro de la foto del mapa que usa el relevo; en el mapa los tapa el agua viva, en la 3D no. Diagnosticado tiñendo las teselas de detalle (la de origen cubre todo el cuadro) y descartando la foto del día y las nubes globales. En mar abierto (máscara global de agua) manda el color de la Tierra global; orilla y tierra siguen con la foto del mapa. `medir_relevo` OK en los dos formatos, crítico TODO BIEN, prueba-sol-relevo (+ calibración), relevo-detalle y espacio-real pasan. Lámina: `docs/img/relevo-mar-bloques-t38.jpg`.
+
+## Estado a las 6:15 Bogotá (14-11)
+| Logramos | Obtuvimos | Resolvimos | Falta |
+|---|---|---|---|
+| Pueblo de Necoclí con la luz de la foto real | Juez sin hallazgos en t22–34 (16:9 y 9:16) | Último rechazo del juez | Render final en el PC del usuario |
+| Transición mapa → órbita | `medir_relevo` t36–44: 0 fallos en 16:9 y 9:16; mar (47, 60, 76) frente a la ISS (47, 63, 78) | Mar azul tinta, saltos de tono y luz, nubes crema (t39,25), bloques del mosaico (t38,5) | — |
+| Barrido global | 4/4 sin hallazgos | Pacífico liso (arte z14–17 + detector regional), Marsella atlas (rayas con mar de carta) | — |
+| Vídeo entero | 9:16 TODO BIEN a 1 fps; 16:9 sin hallazgos a 2 fps | Juez de la Tierra orbital, prueba de teselas del agua | Puerta completa en marcha (22 ok, 1 fallo por tiempo con carga 8,7: costa-carga pieza-t27 20,6 s > 20 s; sola pasa) |
