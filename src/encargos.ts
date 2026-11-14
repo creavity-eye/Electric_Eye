@@ -152,8 +152,12 @@ export const seguirVideo = (id: string, avisar: (texto: string) => void) => {
       pastilla.className = 'render-estado listo';
       // Texto corto: la frase larga («Vídeo listo en 4:50 · 82.6 MB · Abrir carpeta») empujaba «Exportar» fuera de la barra.
       pastilla.title = `${E('Video ready in', 'Vídeo listo en')} ${reloj(t.segundos)} · ${t.mb ?? '?'} MB\n${textoCalidad(t.calidad)}`;
-      pastilla.innerHTML = `<span class="render-texto">${t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅'} ${E('Done', 'Listo')} · ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="${E('Open the video folder', 'Abrir la carpeta del vídeo')}">📂</button>` +
+      // Con su forma corta (14-11, prueba-ux-final ES a 1280 px: «✅ Listo · 0 MB» salía cortado; la del render en marcha
+      // ya la tenía): ajustarPastilla elige la que cabe entera.
+      const icono = t.calidad?.saltos.length || t.calidad?.reflejo?.length ? '⚠️' : '✅';
+      pastilla.innerHTML = `<span class="render-texto">${icono} ${E('Done', 'Listo')} · ${t.mb ?? '?'} MB</span><span class="render-corto">${icono} ${t.mb ?? '?'} MB</span> <button data-accion="carpeta" title="${E('Open the video folder', 'Abrir la carpeta del vídeo')}">📂</button>` +
         ` <button data-accion="cerrar" title="${E('Hide', 'Ocultar')}">✕</button>`;
+      ajustarPastilla(pastilla);
       ultimaRuta = t.ruta;
       avisar(`${E('Video saved', 'Vídeo guardado')}: ${t.ruta}`);
     } else {

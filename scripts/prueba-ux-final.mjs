@@ -106,7 +106,16 @@ try {
     // Pastilla de render en el editor a 1280/1440/1920: la frase entera o la compacta, nunca un texto cortado.
     for (const ancho of [1280, 1440, 1920]) {
       await pag.setViewportSize({width: ancho, height: 900});
-      await pag.waitForTimeout(1200);
+      // Espera a que la barra se asiente (fuentes cargadas y pastilla ya compactada si no cabe), con tope de 8 s: con la
+      // máquina cargada (puerta completa, carga 6–8) 1,2 s fijos no bastaban y «Exportar» se medía fuera de la barra antes
+      // de que la pastilla pasara a su forma corta (14-11; sola pasaba). Si de verdad no cabe, sigue fallando abajo.
+      await pag.evaluate(() => document.fonts?.ready);
+      await pag.waitForFunction(() => {
+        const barra = document.querySelector('.barra')?.getBoundingClientRect();
+        const exp = document.getElementById('b-exportar')?.getBoundingClientRect();
+        return !barra || !exp || exp.right <= barra.right + 1;
+      }, null, {timeout: 8000}).catch(() => {});
+      await pag.waitForTimeout(300);
       const pa = await pag.evaluate(() => {
         const p = document.getElementById('render-estado');
         if (!p || p.hidden) return null;
@@ -119,7 +128,7 @@ try {
       });
       if (!pa) { fallos.push(`${caso} ${ancho} px: no hay pastilla de render en el editor`); continue; }
       if (pa.cortado) fallos.push(`${caso} ${ancho} px: pastilla de render cortada («${pa.largo}»)`);
-      if (!pa.largo && !/^🎬 (\d+ %|⏳)$/.test(pa.corto)) fallos.push(`${caso} ${ancho} px: pastilla compacta sin dato útil («${pa.corto}»)`);
+      if (!pa.largo && !/^(🎬 (\d+ %|⏳)|(✅|⚠️) [\d.?]+ MB)$/.test(pa.corto)) fallos.push(`${caso} ${ancho} px: pastilla compacta sin dato útil («${pa.corto}»)`);
       if (!pa.exportarDentro) fallos.push(`${caso} ${ancho} px: «Exportar» fuera de la barra`);
       console.log(`${caso} ${ancho} px: pastilla «${pa.largo || pa.corto}»`);
     }
