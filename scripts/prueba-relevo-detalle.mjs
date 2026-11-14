@@ -36,8 +36,13 @@ ok(/vec3 nivelesLuz\(vec3 c, float n\)/.test(tierra) && /float wMar = agua \* \(
   && /topeSaturacion\(m0, marRelevo\.z\)/.test(tierra),
   'en el agua de la Tierra 3D los niveles del relevo van por luminancia y con tope de saturación, solo agua sin nube (ni la de la foto VIIRS)');
 ok(/marNiveles: RELEVO_LUZ\.marNiveles \* nubesSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* nubesSubida \* pesoNiveles/.test(vista)
-  && /marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? nubesSubida : 1 - suave01/.test(vista) && /RELEVO_LUZ\.expMar \* nubesSubida \* pesoNiveles/.test(vista),
+  && /RELEVO_LUZ\.expMar \* nubesSubida \* pesoNiveles/.test(vista),
   'el agua del relevo cambia con el giro al mar (el primer cuadro 3D es el golfo del mapa) y vuelve a la órbita calibrada con la NASA');
+// 14-11 («relevo cero»): el mapa que sube ya lleva el tope y el aire de la órbita sobre el agua (aireMarOrbita, src/overlay.ts),
+// así que el primer cuadro 3D los lleva también (si no, t38 → t38,5 oscurecía el mar: salto de luz 0,09) y el aire se va con el giro.
+ok(/marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? 1 : 1 - suave01/.test(vista) && /marAire: t < tr\.s0 \? 1 - nubesSubida : 0/.test(vista)
+  && /uniform float marAire;/.test(tierra) && /AIRE_MAR_ORBITA/.test(tierra),
+  'el agua del primer cuadro 3D lleva el tope y el aire de la órbita del mapa que sube (sin escalón en la costura) y el aire se va con el giro');
 const num = (k) => Number(vista.match(new RegExp(`${k}: ([\\d.]+)[,}]`))?.[1]);
 ok(num('marNiveles') === 1 && num('marTope') >= 0.38 && num('marTope') <= 0.5 && num('marNegro') > 0 && num('marNegro') <= 0.2 && num('expMar') > 0 && num('expMar') <= 0.6,
   `agua del relevo calibrada: tope de saturación ${num('marTope')} (mar 0,35–0,44 frente a 0,53–0,65; NASA iss-limbo 0,41), negro +${num('marNegro')}, exposición al mar ×${1 + num('expMar')}`);
