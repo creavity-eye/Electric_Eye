@@ -51,7 +51,7 @@ ok(r2.get(todas[0])[0] >= 0, 'con 17 descendientes la madre debería quedar reco
 // Las dos capas propias descartan lo recortado.
 for (const f of ['src/agua-viva.ts', 'src/costa-viva.ts']) {
   const s = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  ok(/if \(recortado\(v_\w+\)\) discard;/.test(s) && /recortesTeselas\(coords\)/.test(s) && /u_recortes/.test(s), `${f} no recorta las teselas solapadas`);
+  ok(/if \(recortado\(v_\w+\)\) discard;/.test(s) && /recortesTeselas\((\[\.\.\.)?coords[,)]/.test(s) && /u_recortes/.test(s), `${f} no recorta las teselas solapadas`);
 }
 if (fallos.length) {
   console.log(`FALLOS (${fallos.length}):\n- ${fallos.join('\n- ')}`);
