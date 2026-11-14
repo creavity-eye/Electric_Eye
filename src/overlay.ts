@@ -7,7 +7,7 @@ const medirPaso = <T>(clave: string, ctx: CanvasRenderingContext2D, f: () => T):
     return r;
   });
 import {balanceBlanco} from './balance-blanco';
-import {aguaSomera, curvaFoto, medidaFoto} from './curva-foto';
+import {aguaSomera, curvaFoto, medidaFoto, topeGamma} from './curva-foto';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
@@ -680,7 +680,7 @@ export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol
   const {lums, sr, sb} = medidaFoto(md, MW * MH);
   const k = sol.calidez;
   const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
-  const {curva} = curvaFoto(lums);
+  const {curva} = curvaFoto(lums, topeGamma(inclinacion));
   // Luces de la tarde: más quitando azul que sumando rojo (13-11, 3.ª vuelta: con +10 % de rojo la selva de Urabá perdía
   // su verde frente al Sentinel-2 del sitio, G/R 1,0 frente a 1,54).
   const luz = [0.025 + 0.025 * k, 0.008 * k, -(0.045 + 0.055 * k)];

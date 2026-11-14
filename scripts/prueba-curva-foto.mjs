@@ -8,7 +8,7 @@
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-curva-foto.mjs
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {curvaFoto, GAMMA_TOPE, medidaFoto} from '../src/curva-foto.ts';
+import {curvaFoto, GAMMA_TOPE, medidaFoto, topeGamma} from '../src/curva-foto.ts';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const MUESTRA = `${raiz}scripts/critico/calibracion/foto-muestra-t27-16x9.png`;
@@ -44,5 +44,9 @@ for (let y = Math.floor(0.75 * h); y < h; y++) for (let x = 0; x < Math.floor(0.
 selva.sort((a, b) => a - b);
 const mSelva = ahora.tono(selva[selva.length >> 1]);
 ok(mSelva >= 0.12, `la selva sigue con luz: ${mSelva.toFixed(3)} ≥ 0,12`);
+// Tope por inclinación (14-11): en planta (Urabá de prueba-perfil-luz, 30°) sigue 1,15 (con 1,3 se apagaba a luz 0,26);
+// en oblicuo (casco de t27,5, 48°) llega a 1,3.
+ok(Math.abs(topeGamma(30) - 1.15) < 1e-9, `en planta (30°) el tope sigue en 1,15 (${topeGamma(30)})`);
+ok(Math.abs(topeGamma(48) - GAMMA_TOPE) < 1e-9, `en oblicuo (48°, t27,5) el tope es ${GAMMA_TOPE} (${topeGamma(48)})`);
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTODO BIEN: la curva expone la tierra como una foto (el casco no sube a crema)');
 process.exit(fallos ? 1 : 0);

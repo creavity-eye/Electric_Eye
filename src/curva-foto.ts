@@ -44,7 +44,14 @@ export const medidaFoto = (md: ArrayLike<number>, n: number) => {
 
 /** Tope de la gamma de exposición (1,15 hasta el 13-11; ver curvaFoto). */
 export const GAMMA_TOPE = 1.3;
-export const CIERRA_TOPE = 1.65;
+/**
+ * Tope de la gamma según la inclinación de la cámara (14-11): en oblicuo (≥ 45°, el casco de Necoclí en t27,5 a 48°) la
+ * tierra llega a su media con tope 1,3; en planta o casi (≤ 35°, la región de Urabá de prueba-perfil-luz a 30°) sigue el
+ * 1,15 de antes, porque con 1,3 Urabá se apagaba (luz 0,31 → 0,26, contraste 0,40 → 0,39) y el agua oscura, que entra en
+ * la luz del cuadro y no en la media de la tierra, la hundía bajo 0,28.
+ */
+export const topeGamma = (inclinacion: number) => 1.15 + (GAMMA_TOPE - 1.15) * Math.min(1, Math.max(0, (inclinacion - 35) / 10));
+export const CIERRA_TOPE = 1.45;
 /**
  * Curva de luminancia (tabla de 1024) medida sobre las luminancias de la tierra `lums`; devuelve también `gam` (la gamma
  * aplicada) y `tono` (la curva como función). `tope`: solo para la prueba (el valor de antes debe fallar).
