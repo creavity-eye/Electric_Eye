@@ -1,15 +1,15 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 14/11/2026, 8:18:01
+Actualizado: 14/11/2026, 8:20:02
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
-Avance: 855 de 2280 fotogramas (37 %) · piezas 2 de 8 terminadas
-Páginas (1): p1 pieza 3/8 dibujando 255/300
+Avance: 1076 de 2280 fotogramas (47 %) · piezas 3 de 8 terminadas
+Páginas (1): p1 pieza 4/8 dibujando 176/300
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,99 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 8,2 GB
-Tiempo: 10 min 32 s transcurridos · quedan ~24 min 06 s (medido) · fin previsto 08:42
+Velocidad: 1,84 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 8,7 GB
+Tiempo: 12 min 33 s transcurridos · quedan ~11 min 03 s (medido) · fin previsto 08:31
 Previsión: banco de la página 1: 2,05 fotogramas/s → ~18 min 12 s con 1 página
-Coste medido (página 1): 628 ms por fotograma (600 grabados) · esperarListo 301 ms (48 %) · gpu.mapa 60 ms (10 %) · aplicarElementos 53 ms (8 %) · componerMapa 257 ms (41 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+Coste medido (página 1): 672 ms por fotograma (900 grabados) · esperarListo 333 ms (50 %) · gpu.mapa 58 ms (9 %) · aplicarElementos 49 ms (7 %) · componerMapa 258 ms (38 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
 Último error: ninguno
 
 Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
