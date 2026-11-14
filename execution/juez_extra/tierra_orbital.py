@@ -26,7 +26,10 @@ for f in fotos:
     # plano de la plataforma (t = 1: cielo de tierra oscuro sobre la selva) daba un «limbo» lavanda falso (LIMBO alto).
     if m.get('limbo') and m.get('y_limbo', 0) >= 0.08:
         a = np.asarray(Image.open(d / f['archivo']).convert('L'), np.float32) / 255
-        if float(a[:max(1, int(m['y_limbo'] * a.shape[0] * 0.9))].mean()) < 0.06:
+        # Negro del espacio = la cuarta parte más oscura de lo que hay sobre el limbo (p25 < 0,045), no la media: en las fotos
+        # de la NASA la propia estación o el Canadarm ocupan parte de ese cielo (media 0,16–0,18, p25 0,016–0,035) y la media
+        # dejaba fuera los referentes de calibración (scripts/qa/prueba-tierra-orbital.py: 0 medidas).
+        if float(np.percentile(a[:max(1, int(m['y_limbo'] * a.shape[0] * 0.9))], 25)) < 0.045:
             ms.append((f['t'], m))
 hz = []
 if len(ms) >= 3:
