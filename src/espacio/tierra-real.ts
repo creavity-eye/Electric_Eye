@@ -305,6 +305,14 @@ const FRAG = /* glsl */ `
       if (marRelevo.z < 1.0) m0 = topeSaturacion(m0, marRelevo.z);
       salida = mix(salida, m0, wMar);
     }
+    // Nubes del relevo blancas y sin quemar (14-11): con la exposición del relevo, las nubes que entran con el giro
+    // (t39,25 del reel Necoclí → ISS) salían crema lisa (224, 216, 169) y el crítico las medía como tierra quemada (croma
+    // 0,22). Con el Sol a ≥ 35° una nube es blanca (NASA iss056e201248). Solo la capa de nubes (alfaN), no el suelo: blanquear
+    // todo lo claro escarchaba el desierto de La Guajira.
+    if (alfaN > 0.0 && (marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
+      float lN = dot(salida, vec3(0.2126, 0.7152, 0.0722));
+      salida = mix(salida, vec3(min(lN, 0.82)), 0.9 * alfaN);
+    }
     gl_FragColor = vec4(salida, 1.0);
     if (depura > 0.5) gl_FragColor = vec4(depura < 1.5 ? base : depura < 2.5 ? acabadoCamara(tonoAtm(sup * wb)) : acabadoCamara(tonoAtm(aire)) + vec3(0.0, 0.0, length(trans) < 0.05 ? 1.0 : 0.0), 1.0);
   }`;
