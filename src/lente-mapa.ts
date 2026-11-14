@@ -1,4 +1,4 @@
-import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople';
+import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople.ts';
 // Acabado de lente 2D del mapa, aparte de src/lente-cine.ts para no arrastrar Three.js al compositor del mapa.
 // ── Acabado de lente para el mapa (2D, todos los estilos) ─────────────────────────────────────────────────────────
 // Lo pinta componerMapa (src/overlay.ts) sobre el fotograma del mapa ya compuesto. Graduado por estilo: los de foto

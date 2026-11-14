@@ -1,4 +1,4 @@
-import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople';
+import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acople.ts';
 // Composición del mapa en la GPU, en un solo contexto WebGL2 (12-11, render rápido).
 // Antes, componerMapa (src/overlay.ts) encadenaba sobre el lienzo 2D del cuadro: profundidad de campo con `ctx.filter =
 // blur()` en 1–3 capas, bruma y perspectiva aérea con degradados, niveles leyendo y reescribiendo los píxeles del cuadro
