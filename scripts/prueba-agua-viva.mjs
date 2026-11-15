@@ -96,13 +96,15 @@ try {
     await fotos(p, css16, ts);
     return (Date.now() - t0) / ts.length;
   };
-  // Tres rondas alternas y la mediana de cada estilo (14-11): medido una vez y en bloques seguidos, la carga de la máquina
+  // Tres rondas alternas (14-11): medido una vez y en bloques seguidos, la carga de la máquina
   // cambiaba entre el bloque de la tierra y el del hiperreal y la razón oscilaba ×1,89–2,12 con el mismo código.
   const rondas = {tierra: [], hiperreal: []};
   for (let r = 0; r < 3; r++) for (const e of r % 2 ? ['hiperreal', 'tierra'] : ['tierra', 'hiperreal']) rondas[e].push(await medir(e));
-  const mediana = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-  const antes = mediana(rondas.tierra);
-  const despues = mediana(rondas.hiperreal);
+  // El mínimo de cada estilo, no la mediana (15-11): la carga solo SUMA tiempo y alarga más los fotogramas largos (puerta
+  // con 2 pruebas a la vez: tierra ×1,37 y hiperreal ×1,52 frente a la medida sola, razón ×1,75 → ×2,00 con el mismo
+  // código); el mínimo de las rondas es la estimación del coste propio del sombreador. El límite ×2 no cambia.
+  const antes = Math.min(...rondas.tierra);
+  const despues = Math.min(...rondas.hiperreal);
   console.log(`Rendimiento SwiftShader 1920×1080: tierra ${antes.toFixed(0)} ms/fotograma · hiperreal ${despues.toFixed(0)} ms/fotograma (×${(despues / antes).toFixed(2)})`);
   if (despues > antes * 2) fallos.push(`el hiperreal duplica el tiempo por fotograma (${despues.toFixed(0)} frente a ${antes.toFixed(0)} ms)`);
 
