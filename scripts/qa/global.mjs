@@ -30,6 +30,12 @@ export const ZOOMS_GLOBALES = [6, 10, 14, 17];
 export const TIEMPOS_GLOBALES = process.env.EE_GLOBAL_T ? process.env.EE_GLOBAL_T.split(',').map(Number) : ZOOMS_GLOBALES.map((_, i) => i * 3 + 1);
 /** Selección rápida de la puerta: un caso por familia de fallo (selva plana, costa, ciudad, mar). */
 export const RAPIDOS_GLOBALES = ['selva-congo/hiperreal', 'marsella/atlas', 'nueva-york/geopolitico', 'pacifico/hiperreal'];
+/**
+ * Y la noche (15-11, encargo estilos-noche-z10): Nueva York en luces (a z10 el Black Marble ampliado ×16 quemaba la ciudad a
+ * blanco), Marsella en noche dramática (su mancha a z10 y el borde recto de un píxel del Black Marble a z14) y la selva en
+ * noche (lámina lisa a z6/z10). Siempre en la rápida, aunque EE_GLOBAL_ESTILOS no los pida.
+ */
+export const RAPIDOS_NOCHE = ['nueva-york/luces', 'marsella/noche-dramatica', 'selva-congo/noche'];
 
 const OPCIONES_ESTILO = {
   atlas: {globo: false, relieve: true, rios: false, colorearPaises: false, grano: 0, vineta: 0.45, desenfoque: 0.6, etalonaje: 0},
@@ -68,7 +74,11 @@ export const proyectoGlobal = (s, estilo, {idioma = 'es'} = {}) => {
 export const casosGlobales = ({rapida = false, idioma = 'es'} = {}) => {
   const todos = SITIOS_GLOBALES.filter((s) => !SITIOS_ELEGIDOS || SITIOS_ELEGIDOS.has(s[0])).flatMap((s) => ESTILOS_GLOBALES.map((e) => ({clave: `${s[0]}/${e}`, sitio: s, estilo: e,
     proyecto: proyectoGlobal(s, e, {idioma})})));
-  return rapida ? todos.filter((c) => RAPIDOS_GLOBALES.includes(c.clave)) : todos;
+  if (!rapida) return todos;
+  const noche = RAPIDOS_NOCHE.map((k) => k.split('/')).map(([s, e]) => [SITIOS_GLOBALES.find((x) => x[0] === s), e])
+    .filter(([s, e]) => s && !todos.some((c) => c.clave === `${s[0]}/${e}`))
+    .map(([s, e]) => ({clave: `${s[0]}/${e}`, sitio: s, estilo: e, proyecto: proyectoGlobal(s, e, {idioma})}));
+  return [...todos, ...noche].filter((c) => RAPIDOS_GLOBALES.includes(c.clave) || RAPIDOS_NOCHE.includes(c.clave));
 };
 
 // CLI: `node scripts/qa/global.mjs <dir>` escribe las 36 recetas (para el circuito del PC).

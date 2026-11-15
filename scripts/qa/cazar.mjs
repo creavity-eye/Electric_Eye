@@ -46,6 +46,8 @@ let casos = GLOBAL
     tiempos: TIEMPOS_GLOBALES, reproducir: `proyectoGlobal(«${c.sitio[0]}», '${c.estilo}') en scripts/qa/global.mjs`}))
   : construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
 
+/** Estilos de noche (src/luces-noche.ts ESTILOS_NOCHE). */
+const ESTILOS_NOCHE_QA = ['luces', 'noche', 'noche-dramatica'];
 /** Baches (execution/detector_bache.py): manchas de color plano y bordes rectos entre zonas planas, por fotograma. */
 const baches = (caso, fotos) => {
   const dir = join(tmpdir(), `ee-bache-${process.pid}`);
@@ -64,10 +66,20 @@ const baches = (caso, fotos) => {
   let datos = {};
   // Escala regional (z < 12: ≥ ~40 m por píxel del cuadro de 960): el océano de foto real es un azul uniforme (el mar de
   // fondo y el de viento caben en 1–2 px; Sentinel-2, EOX y Esri del Pacífico, 14-11): --regional lo exime de liso/mancha.
+  // Noche (15-11): --noche (el suelo sin luces es oscuro y casi liso, execution/detector_bache.py noche_sin_luces), salvo en
+  // los fotogramas a escala de ciudad (z ≥ 9) con una ciudad grande en cuadro: allí TIENE que haber luz y un cuadro oscuro
+  // y liso es un fallo. A escala de región una ciudad es un punto (Kisangani, 1,6 M hab., casi a oscuras en el Black Marble).
+  const noche = ESTILOS_NOCHE_QA.includes(caso.proyecto?.estilo);
+  const conCiudad = (t) => zoomDe(t) >= 9 && (fotos.find((f) => f.t === t)?.info?.ciudades ?? []).length > 0;
+  const grupos = [[(t) => zoomDe(t) < 9, ['--min-nitidez=3', '--max-rayas=9', '--regional']],
+    [(t) => zoomDe(t) >= 9 && zoomDe(t) < 12, ['--regional']], [(t) => zoomDe(t) >= 12, []]];
   try {
-    datos = {...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) < 9), ['--min-nitidez=3', '--max-rayas=9', '--regional'])),
-      ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 9 && zoomDe(t) < 12), ['--regional'])),
-      ...JSON.parse(llamar(rutas.filter(([t]) => zoomDe(t) >= 12), []))};
+    for (const [cond, extra] of grupos) {
+      for (const n of [false, true]) {
+        const rs = rutas.filter(([t]) => cond(t) && (noche && !conCiudad(t)) === n);
+        datos = {...datos, ...JSON.parse(llamar(rs, n ? [...extra, '--noche'] : extra))};
+      }
+    }
   } catch { return [{codigo: 'BACHE', gravedad: 'media', t: null, detalle: 'detector_bache.py no respondió', sospechoso: 'execution/detector_bache.py'}]; }
   return rutas.flatMap(([t, r]) => {
     const d = datos[r];

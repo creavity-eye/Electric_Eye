@@ -9,8 +9,9 @@ Método (sin red, numpy + PIL):
   3. Fracción lisa del cuadro y mayor mancha lisa conexa.
   4. Bordes rectos: bloques con salto fuerte de color cuyos dos lados son lisos; transformada de Hough sobre ellos; un
      segmento recto de ≥ BORDE_MIN del lado corto del cuadro es un corte artificial (una costa real nunca es recta).
-Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--carta] [--regional] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
-  --carta: estilos de carta (mar de tinta lisa); --regional: fotograma a zoom < 12 (océano de foto real uniforme).
+Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--carta] [--regional] [--noche] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
+  --carta: estilos de carta (mar de tinta lisa); --regional: fotograma a zoom < 12 (océano de foto real uniforme);
+  --noche: estilos de noche (el suelo sin luces es oscuro y casi liso: noche_sin_luces).
 Trama: autocorrelación por teselas de todo el cuadro (periodicidad(); crítico 12-11, mar de baldosas).
 Sale con código 1 si algún fotograma no pasa. Calibrado con las capturas del usuario (img 32 y 34: borde recto ≈ 0,6–0,9
 del lado corto; mancha lisa ≈ 0,45–0,6) y con fotogramas sanos del atlas (borde 0; mancha < 0,2).
@@ -270,6 +271,20 @@ def mar_abierto(ruta):
     return round(float(((a[..., 2] - a[..., 0] > 0.06) & (lum < 0.45)).mean()), 3)
 
 
+def noche_sin_luces(ruta):
+    """Noche sin luces (estilos luces, noche y noche dramática; --noche, 15-11): cuadro oscuro (mediana de luminancia < 0,2)
+    sin luz de ciudad (< 0,5 % de píxeles encendidos y CÁLIDOS: luminancia > 0,3 y rojo > azul + 0,08; los rótulos blancos no
+    cuentan). Así es la realidad: el suelo sin luces de noche es oscuro y casi liso (referencias/noche/FUENTES.md): el Black
+    Marble de la NASA en la selva del Congo a su resolución (luminancia 0,044, 98 % de celdas planas) y la tierra a la luz
+    de la luna llena en la foto de la ISS ISS023-E-29061 (0,03, desviación por bloques 0,011, bajo el umbral de «plano»).
+    Exime de liso, mancha, borrón y rayas; nunca de trama ni de borde recto. Devuelve (bool, fracción de luz cálida)."""
+    a = np.asarray(Image.open(ruta).convert('RGB').resize((480, 270)), dtype=np.float32) / 255
+    a = a[:int(a.shape[0] * 0.9)]
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    calida = float(((lum > 0.3) & (a[..., 0] > a[..., 2] + 0.08)).mean())
+    return bool(np.median(lum) < 0.2 and calida < 0.005), round(calida, 4)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
     opt = {a.split('=')[0][2:]: a.split('=')[1] for a in argv if a.startswith('--') and '=' in a}
@@ -305,6 +320,9 @@ def main(argv):
         regional = '--regional' in argv and m['mar_abierto'] > 0.85
         if regional:
             exento = exento | {'liso', 'mancha'}
+        m['noche_sin_luces'], m['luz_calida'] = noche_sin_luces(r) if '--noche' in argv else (False, None)
+        if m['noche_sin_luces']:
+            exento = exento | {'liso', 'mancha'}
         malo = [] if m['espacio'] else [k for k, v in lim.items() if m[k] > v and k not in exento]
         oceano = m['mar_abierto'] > 0.85 and not malo
         # Con mar de carta, nitidez del SUELO solo informativa (el mar es liso a propósito y rebaja la mediana del cuadro).
@@ -323,7 +341,7 @@ def main(argv):
         # mancha) no cuentan: con la cámara inclinada la costa y las calles paralelas a ella cargan un eje de la FFT y el
         # mar liso no aporta el otro (14-11: Marsella atlas z17 a 45°, rayas 6,1 con el suelo nítido; un plano impreso
         # real con su costa —Sanborn de Santa Mónica, 1918, Library of Congress— inclinado igual da 107–440).
-        if not m['espacio'] and m['rayas'] > max_rayas and nit < 8 and m['mar_carta'] <= 0.3 and not oceano:
+        if not m['espacio'] and m['rayas'] > max_rayas and nit < 8 and m['mar_carta'] <= 0.3 and not oceano and not m['noche_sin_luces']:
             malo.append('rayas')
         # Trama repetida en cualquier parte del cuadro (mar, tierra, cielo): siempre es un fallo (regla 1).
         if m['trama'] > max_trama:

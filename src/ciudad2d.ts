@@ -75,6 +75,12 @@ export type ParamsCiudad = {
   lanzamiento?: boolean;
   /** El estilo lleva cobertura del suelo gráfica (src/cobertura-suelo.ts) debajo del plano. */
   conCobertura?: boolean;
+  /**
+   * Estilo de noche (src/luces-noche.ts): los usos urbanos van opacos, como manzanas oscuras entre calles encendidas, y el
+   * grano de la cobertura queda DEBAJO (reubicarCobertura): su textura aérea de «construido» era de noche un cascajo rojizo
+   * por toda la ciudad (barrido 15-11, Marsella z17); fuera de la ciudad (selva, monte) sigue el grano.
+   */
+  noche?: boolean;
   /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
   fotoAlta?: boolean;
 };
@@ -189,7 +195,7 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada(p.conCobertura ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
+        k.urbano]), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
     {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
       // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
