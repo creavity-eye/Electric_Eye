@@ -49,7 +49,7 @@ const ganchoMedida = () => {
 };
 
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

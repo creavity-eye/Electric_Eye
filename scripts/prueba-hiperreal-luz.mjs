@@ -32,7 +32,7 @@ let nav;
 const hash = (url) => createHash('sha256').update(url).digest('hex').slice(0, 16);
 const guardar = (nombre, url) => SALIDA && writeFileSync(`${SALIDA}/${nombre}.png`, Buffer.from(url.split(',')[1], 'base64'));
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

@@ -18,7 +18,7 @@ const PUERTO = Number(process.argv[2] ?? 5798);
 const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {stdio: 'ignore', detached: true});
 const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.exit(codigo); };
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

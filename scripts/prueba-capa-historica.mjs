@@ -27,7 +27,7 @@ const inicio = Date.now();
 const paso = (m) => console.log(`[${((Date.now() - inicio) / 1000).toFixed(0)} s] ${m}`);
 let nav;
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

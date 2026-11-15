@@ -146,7 +146,7 @@ casos.push({nombre: 'época 1914 (imperios)', es: epocas('es', 1914, [24, 46], 3
 // SOLO=texto: solo los casos cuyo nombre lo contiene (para repetir uno sin esperar a los demás).
 if (process.env.SOLO) casos.splice(0, casos.length, ...casos.filter((c) => c.nombre.includes(process.env.SOLO)));
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

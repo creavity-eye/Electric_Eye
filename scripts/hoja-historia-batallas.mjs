@@ -13,7 +13,7 @@ const servidor = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--s
 const fin = (c) => { try { process.kill(-servidor.pid); } catch {} process.exit(c); };
 const batallas = JSON.parse(readFileSync('public/batallas/batallas.json', 'utf8')).batallas;
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }

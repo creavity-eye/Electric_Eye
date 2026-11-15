@@ -36,7 +36,7 @@ const EN = /\b(the|and|with|without|launch|pad|rocket|according|Search|All natio
 const limpiar = (t) => t.replace(/«[^»]*»|"[^"]*"|The Space Devs|Launch Library 2|ll\.thespacedevs\.com|Rocket Lab|Space One|Rocket Factory|Andøya Space|Launch Complex|Launch Area|Launch Pad|Spaceport|Space Force|Space Launch System|node scripts\S+|--actualizar|Natural Earth|Wikidata/g, '').replace(PROPIOS, '');
 
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     if (servidor.exitCode != null) throw new Error(`vite preview no arrancó en ${PUERTO}`);
     await new Promise((r) => setTimeout(r, 500));

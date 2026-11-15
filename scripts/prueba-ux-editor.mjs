@@ -23,10 +23,14 @@ const CONTRASTE = `(() => {
 })()`;
 
 try {
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
-    await new Promise((r) => setTimeout(r, 500));
+  // Hasta 2 min (14-11: con la puerta completa a carga 8, vite preview tardó más de los 30 s de antes y la prueba seguía
+  // igual y caía en ERR_CONNECTION_REFUSED sin haber probado nada). Si no arranca, se dice tal cual.
+  let arriba = false;
+  for (let i = 0; i < 240 && !arriba; i++) {
+    arriba = await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false);
+    if (!arriba) await new Promise((r) => setTimeout(r, 500));
   }
+  if (!arriba) throw new Error(`vite preview no respondió en 2 min (puerto ${PUERTO})`);
   const exe = ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
   const sw = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const nav = await chromium.launch(exe ? {executablePath: exe, args: sw} : {channel: 'chrome', args: sw});

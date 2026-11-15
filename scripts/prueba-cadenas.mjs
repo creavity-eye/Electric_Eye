@@ -141,7 +141,7 @@ const cerrar = async (codigo) => {
 process.on('SIGTERM', () => void cerrar(1));
 process.on('SIGINT', () => void cerrar(1));
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     if (servidor.exitCode != null) throw new Error(`vite preview no arrancó en ${PUERTO}`);
     await new Promise((r) => setTimeout(r, 500));

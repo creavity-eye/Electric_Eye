@@ -18,7 +18,7 @@ const fin = (codigo) => { try { process.kill(-servidor.pid); } catch {} process.
 const IDS = {nuevo: 'b-nuevo', abrir: 'b-abrir', guardar: 'b-guardar', trabajos: 'b-trabajos', demo: 'b-demo', png: 'b-png',
   borrador: 'b-borrador', tema: 'b-tema', zona: 'zona-segura', fps: 'fps'};
 try {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await fetch(`http://127.0.0.1:${PUERTO}/`).then((r) => r.ok).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 500));
   }
