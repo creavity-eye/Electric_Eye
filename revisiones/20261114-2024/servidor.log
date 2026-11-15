@@ -16,3 +16,5 @@
   Previsión: banco de la página 1: 1,99 fotogramas/s → ~18 min 43 s con 1 página, ~11 min 01 s si 2 páginas rinden como se espera (se mide al abrirlas)
   Render 10 % · 219 s · quedan ~1187 s
   Render 20 % · 323 s · quedan ~739 s
+  [render 1] perfil: 947 ms por fotograma (300 grabados) · esperarListo 613 ms (65 %) · gpu.mapa 68 ms (7 %) · aplicarElementos 88 ms (9 %) · componerMapa 277 ms (29 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 9 ms (1 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
+  Render 30 % · 483 s · quedan ~1022 s
