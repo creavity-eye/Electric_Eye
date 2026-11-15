@@ -48,6 +48,7 @@ const pasos = [
   // «STARSHIP · ASCENSO»): nunca se pisan, salen en las cajas del fotograma y el crítico ve el choque.
   ['Placas de telemetría: nunca pisan títulos ni cifras y salen en las cajas del fotograma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-placas-texto.mjs']],
   ['Crítico de vídeo: TEXTO ve una placa de telemetría pisada por el título (9:16 t14–17) y no marca la versión arreglada', 'python3', ['scripts/critico/prueba-critico-rotulos.py']],
+  ['Crítico de vídeo: TEXTO caza la cifra que tapa el cohete y la torre o va pegada al título (9:16 t3, 14-11) y no marca el arreglo', 'python3', ['scripts/critico/prueba-critico-texto-sujeto.py']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.
   ['Starship en órbita: fases, escala, acoplamiento y ES/EN', 'node', ['scripts/prueba-orbita-acople.mjs']],
   // Encuadre de la vista espacial (revisión del reel Necoclí → ISS, 12-11): nave y objetivo siempre en cuadro, sin saltos de

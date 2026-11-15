@@ -472,6 +472,16 @@ def main(carpeta):
                 c0, c1 = areas_sin_bordes(med[i - 1]['suj'] & ~med[i - 1]['mascara'], m['suj'] & ~m['mascara'])
                 if min(c0, c1) > 0.0005 and max(c0, c1) / min(c0, c1) < 1.6:
                     a0 = a1 = 1.0
+            # Con las cajas del motor en los dos fotogramas y el vehículo del mismo tamaño (±25 % lineal), lo que cambió es
+            # la luz del penacho o el vapor, no el sujeto (14-11: 16:9 t12,5 el núcleo blanco de la llama crece ×2,6 con el
+            # cohete igual; 9:16 t32,5 el vapor de la captura): el salto de píxeles claros no cuenta. Un salto de tamaño del
+            # vehículo lo sigue cazando la comprobación por cajas de abajo.
+            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+                Hh_, Ww_ = m['mascara'].shape
+                w0, w1 = tam_sujetos(fotos[i - 1], meta, Ww_, Hh_), tam_sujetos(f, meta, Ww_, Hh_)
+                comunes = [n for n in set(w0) & set(w1) if not n.startswith(NO_VEHICULO) and min(w0[n], w1[n]) > 0]
+                if comunes and all(max(w0[n], w1[n]) / min(w0[n], w1[n]) < 1.25 for n in comunes):
+                    a0 = a1 = 1.0
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
             # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros, y RELATIVA a la
@@ -510,6 +520,27 @@ def main(carpeta):
                 ix = min(A[2], B[2]) - max(A[0], B[0]); iy = min(A[3], B[3]) - max(A[1], B[1])
                 if ix > 2 and iy > 2:
                     hallazgos.append(('alta', 'TEXTO', t, f'«{cajas[x]["texto"]}» pisa «{cajas[y]["texto"]}»'))
+                # Pegadas (14-11, queja del usuario, 9:16 t3,3: la cifra «397 ft» bajo el título sin aire, un solo bloque):
+                # dos placas que se solapan en horizontal con menos de 1 % del alto entre ellas. Solo bloques grandes (título,
+                # cifra, placa): la fuente y los rótulos pequeños van pegados a propósito.
+                grandes = ('titulo', 'cifra', 'placa', 'subtitulo')
+                if ix > 2 and iy <= 2 and -iy < 0.01 * 1080 * H / W and cajas[x].get('tipo') in grandes and cajas[y].get('tipo') in grandes:
+                    hallazgos.append(('media', 'TEXTO', t, f'«{cajas[x]["texto"]}» pegado a «{cajas[y]["texto"]}» ({max(0, -iy):.0f} px de aire): se leen como un bloque'))
+        # Texto sobre el sujeto (14-11, misma queja: la cifra tapaba el cohete y la torre y el crítico daba «TODO BIEN»):
+        # ningún bloque de texto cubre más del 15 % de la caja del vehículo o de la torre (fotos.json → sujetos; la mesa,
+        # la losa, el vapor y las nubes se pueden tapar).
+        for c in cajas:
+            if c.get('tipo') not in ('titulo', 'cifra', 'placa', 'subtitulo', 'leyenda', 'panel'):
+                continue
+            A = c['caja']
+            for s_ in f.get('sujetos', []):
+                if any(n in str(s_.get('texto', '')).lower() for n in ('nube', 'vapor', 'mesa', 'losa', 'penacho')):
+                    continue
+                B = s_['caja']
+                area = max(1.0, (B[2] - B[0]) * (B[3] - B[1]))
+                ix = min(A[2], B[2]) - max(A[0], B[0]); iy = min(A[3], B[3]) - max(A[1], B[1])
+                if ix > 0 and iy > 0 and ix * iy / area > 0.15:
+                    hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» tapa {s_["texto"]} ({100*ix*iy/area:.0f} % de su caja): el sujeto no se ve'))
     # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
     for f in fotos:
         # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).

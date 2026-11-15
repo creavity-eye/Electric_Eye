@@ -2437,12 +2437,22 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagNave.uDesp.value.set(26 * esc, 10 * esc);
       // Con la pila entera (antes de separar), la caja es la pila, y en la plataforma también la torre.
       const ejeN = Z.clone().applyQuaternion(nave.quaternion);
-      const torreCaja = torre && torre.visible ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
+      // La torre solo mientras está junto al cohete (despegue): después sigue «visible» en la escena, lejos y fuera del
+      // cuadro, y su caja estiraba la del vehículo hasta no dejar sitio libre: la placa caía ENCIMA del cohete (14-11,
+      // 9:16 t10–14,5, crítico TEXTO «tapa Starship + Super Heavy 100 %»).
+      const torreCaja = torre && torre.visible && T < 30 ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
       // La nube del despegue y la columna de escape hasta la base del cohete tampoco se tapan (Ariane 6 en Kurú, 3 s:
       // la placa caía encima del humo). Solo el primer minuto, mientras la nube se ve junto a la plataforma.
       const humoCaja = T < 60 ? [0, 0.35, 0.7, 1].map((f) => ({p: new THREE.Vector3(0, 0, 40 * k).lerp(booster.position, f), r: (130 - 60 * f) * k})) : [];
       if (!separado) colocar(tagNave, booster.position, ejeN, (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * kN, R_COHETE * kN, false, [...torreCaja, ...humoCaja], nave.position);
-      else colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false);
+      else {
+        // Recién separados (la nave y el propulsor juntos en el cuadro), la placa de la nave tampoco tapa el propulsor
+        // (14-11, 16:9 t18,5–19: «STARSHIP · SEPARACIÓN EN CALIENTE» sobre el 16–17 % del Super Heavy).
+        const ejeB = Z.clone().applyQuaternion(booster.quaternion);
+        const propulsorCaja = booster.visible && T < T_SEP + 40 ? [0, 0.5, 1].map((f) => ({p: booster.position.clone().addScaledVector(ejeB, ALTO_SUPER_HEAVY * booster.scale.x * f),
+          r: R_COHETE * booster.scale.x})) : [];
+        colocar(tagNave, nave.position, ejeN, ALTO_STARSHIP * kN, R_COHETE * kN, false, propulsorCaja);
+      }
     } else tagNave.fijar('nave', [''], nave.position, 0);
     if (tel && separado && booster.visible && act.has('regreso')) {
       const TB = Math.min(T, T_CAPTURA);
@@ -2455,8 +2465,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       tagBooster.fijar('propulsor', [`${veh ? rotuloMision('PRIMERA ETAPA') : 'SUPER HEAVY'} · ${rotuloMision(faseB)}`, `${miles(vB)} km/h · ${altBk < 10 ? dec1(altBk) : miles(altBk)} km`],
         booster.position, suave(0, 0.6, sSep) * (1 - suave(3, 5, s - reloj.video(T_CAPTURA))) * antesDelEspacio);
       tagBooster.uDesp.value.set(-tagBooster.uTam.value.x - 26 * esc, 10 * esc);
+      // En la captura, la placa del propulsor tampoco tapa la torre que lo sujeta (14-11, t36: «SUPER HEAVY · CAPTURADO»
+      // sobre el 15 % de la torre).
+      const torreCaptura = torre && torre.visible && T > T_CAPTURA - 40 ? [0, 0.5, 1].map((f) => ({p: torre!.position.clone().add(new THREE.Vector3(24 * kfp * Math.cos(torre!.rotation.z), 24 * kfp * Math.sin(torre!.rotation.z), 145 * kfp * f)), r: 8 * kfp})) : [];
       colocar(tagBooster, booster.position, Z.clone().applyQuaternion(booster.quaternion), ALTO_SUPER_HEAVY * booster.scale.x,
-        R_COHETE * booster.scale.x, true);
+        R_COHETE * booster.scale.x, true, torreCaptura);
       // Una placa por vehículo y sin solaparse: si la del propulsor pisa la de la nave, baja.
       if (PANTALLA.activa && tagNave.obj.visible) {
         const M = new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, grupo.matrixWorld);
@@ -2469,7 +2482,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         const N = [nx + tagNave.uDesp.value.x, ny + tagNave.uDesp.value.y, tagNave.uTam.value.x, tagNave.uTam.value.y];
         const B = [bx + tagBooster.uDesp.value.x, by + tagBooster.uDesp.value.y, tagBooster.uTam.value.x, tagBooster.uTam.value.y];
         if (B[0] < N[0] + N[2] && B[0] + B[2] > N[0] && B[1] < N[1] + N[3] && B[1] + B[3] > N[1]) {
-          tagBooster.uDesp.value.y -= B[1] + B[3] - N[1] + 6 * esc;
+          // Con aire (≥ 18 px): con 6 las dos placas se leían como un solo bloque (14-11, 16:9 t18–19,5, crítico «pegado»).
+          tagBooster.uDesp.value.y -= B[1] + B[3] - N[1] + 18 * esc;
           const rx = RESOLUCION.value.x / 2;
           const ry = RESOLUCION.value.y / 2;
           const yb = by + tagBooster.uDesp.value.y;

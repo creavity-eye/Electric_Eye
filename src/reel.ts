@@ -107,16 +107,26 @@ export const areaSegura = (w: number, h: number): Caja => (h > w ? [w * 0.05, h 
  * del 9:16 subía 188 px en t 41→42 al irse el título «PASO 4» que tenía encima (juez de entrega, TEXTO-SALTO).
  */
 const anclasTexto = new Map<string, {caja: Caja; t: number; w: number; h: number}>();
+/**
+ * Cajas en pantalla (px del lienzo) del SUJETO del fotograma t que ningún texto debe tapar (14-11, queja del usuario, reel
+ * 9:16 en inglés, t3,3: la cifra «397 ft · Starship height» caía pegada al título y encima del cohete y la torre, y el
+ * crítico daba «TODO BIEN»): el vehículo y la torre, no la mesa, la losa, el vapor ni las nubes, que ocupan medio cuadro y
+ * se pueden tapar sin perder la lectura.
+ */
+export const sujetosQueNoSeTapan = (t: number, w: number, h: number): Caja[] => sujetosEn(t)
+  .filter((s) => !/nube|vapor|mesa|losa|penacho/i.test(s.nombre))
+  .map((s) => [s.caja[0] * w, s.caja[1] * h, s.caja[2] * w, s.caja[3] * h] as Caja);
+
 export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number,
-  {prioridad = 1, margen = 8, clave, t}: {prioridad?: number; margen?: number; clave?: string; t?: number} = {}): Caja | null => {
-  const [, y0, , y1] = areaSegura(w, h);
+  {prioridad = 1, margen = 8, clave, t, sujetos = []}: {prioridad?: number; margen?: number; clave?: string; t?: number; sujetos?: Caja[]} = {}): Caja | null => {
+  const [x0, y0, x1, y1] = areaSegura(w, h);
   const otras = zonasFotograma.filter((z) => z.capa !== capa);
-  const libre = (c: Caja) => !otras.some((z) => solapan(c, z.caja, margen));
-  const mover = (dy: number): Caja => [caja[0], caja[1] + dy, caja[2], caja[3] + dy];
+  const libre = (c: Caja) => !otras.some((z) => solapan(c, z.caja, margen)) && !sujetos.some((s) => solapan(c, s, margen));
+  const mover = (dy: number, dx = 0): Caja => [caja[0] + dx, caja[1] + dy, caja[2] + dx, caja[3] + dy];
   if (clave != null && t != null) {
     const a = anclasTexto.get(clave);
-    const fija: Caja | null = a && a.w === w && a.h === h && t >= a.t - 1e-6 && t - a.t <= 1.5 ? [caja[0], a.caja[1], caja[2], a.caja[1] + (caja[3] - caja[1])] : null;
-    const sitio = fija && libre(fija) ? fija : colocarEnZonaSegura(capa, caja, w, h, {prioridad, margen});
+    const fija: Caja | null = a && a.w === w && a.h === h && t >= a.t - 1e-6 && t - a.t <= 1.5 ? [a.caja[0], a.caja[1], a.caja[0] + (caja[2] - caja[0]), a.caja[1] + (caja[3] - caja[1])] : null;
+    const sitio = fija && libre(fija) ? fija : colocarEnZonaSegura(capa, caja, w, h, {prioridad, margen, sujetos});
     if (fija && sitio === fija) reservarZona(capa, fija, prioridad);
     if (sitio) anclasTexto.set(clave, {caja: sitio, t, w, h});
     else anclasTexto.delete(clave);
@@ -124,13 +134,26 @@ export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: numb
   }
   let mejor: Caja | null = libre(caja) ? caja : null;
   if (!mejor) {
-    // Candidatos: justo debajo o justo encima de cada reserva que choca, el más cercano al sitio pedido.
-    const cand: number[] = [];
-    for (const z of otras) { cand.push(z.caja[3] + margen - caja[1], z.caja[1] - margen - caja[3]); }
+    // Candidatos: justo debajo o justo encima de cada reserva (y de cada sujeto) que choca, el más cercano al sitio pedido.
+    const cand: number[] = [0];
+    for (const z of [...otras.map((o) => o.caja), ...sujetos]) { cand.push(z[3] + margen - caja[1], z[1] - margen - caja[3]); }
     cand.sort((a, b) => Math.abs(a) - Math.abs(b));
+    const dentro = (c: Caja) => c[0] >= x0 - 1 && c[2] <= x1 + 1 && c[1] >= y0 - 1 && c[3] <= y1 + 1;
     for (const dy of cand) {
       const c = mover(dy);
-      if (c[1] >= y0 - 1 && c[3] <= y1 + 1 && libre(c)) { mejor = c; break; }
+      if (dentro(c) && libre(c)) { mejor = c; break; }
+    }
+    // Sin hueco en vertical (9:16: título arriba, sujeto en medio, placa abajo): a un lado del sujeto, a la izquierda o
+    // a la derecha, lo más cerca posible de la altura pedida.
+    if (!mejor && sujetos.length) {
+      const dxs: number[] = [];
+      for (const s of sujetos) dxs.push(s[0] - margen - caja[2], s[2] + margen - caja[0]);
+      dxs.push(x0 - caja[0], x1 - caja[2]);
+      dxs.sort((a, b) => Math.abs(a) - Math.abs(b));
+      buscar: for (const dy of cand) for (const dx of dxs) {
+        const c = mover(dy, dx);
+        if (dentro(c) && libre(c)) { mejor = c; break buscar; }
+      }
     }
   }
   if (mejor) reservarZona(capa, mejor, prioridad);

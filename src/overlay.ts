@@ -28,7 +28,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, reservarZona, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, reservarZona, sujetosQueNoSeTapan, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -2315,7 +2315,20 @@ const pintarTituloReel = (
       const prueba = actual ? `${actual} ${pal}` : pal;
       if (actual && ctx.measureText(prueba).width > anchoMax) { out.push(actual); actual = pal; } else actual = prueba;
     }
-    return [...out, actual];
+    const res = [...out, actual];
+    // Dos líneas equilibradas, nunca una palabra huérfana (14-11, queja del usuario: «FROM NECOCLÍ TO THE / ISS» en el
+    // reel 9:16 en inglés): de todos los cortes que caben, el de la línea más larga más corta.
+    if (res.length === 2) {
+      const pals = texto.split(/\s+/);
+      let mejor = res, peor = Math.max(...res.map((l) => ctx.measureText(l).width));
+      for (let i = 1; i < pals.length; i++) {
+        const a = pals.slice(0, i).join(' '), b = pals.slice(i).join(' ');
+        const m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
+        if (m <= anchoMax && m < peor - 0.5) { mejor = [a, b]; peor = m; }
+      }
+      return mejor;
+    }
+    return res;
   };
   // 72 px; si no cabe en 2 líneas, se reduce poco a poco (nunca bajo 48) en vez de cortarse.
   for (;;) {
@@ -2918,11 +2931,13 @@ const pintarCifra = (ctx: CanvasRenderingContext2D, w: number, h: number, u: num
   const x0 = e.crece > 0 ? Math.min(1, Math.max(0, (t - e.desde) / e.crece)) : 1;
   const avance = x0 >= 1 ? 1 : 1 - Math.pow(2, -10 * x0);
   const texto = textoCifra(e, e.valor * avance);
-  const {tam, anchoNum, lineasEtq, pad, W, H, x, y: yPedido, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
+  const {tam, anchoNum, lineasEtq, pad, W, H, x: xPedido, y: yPedido, fuente} = geometriaCifra(ctx, w, h, u, e, globo);
   // Zona segura: sin pisar títulos, el panel de la vista espacial ni la fuente; si no cabe, no se pinta.
-  const sitio = colocarEnZonaSegura('cifra', [x, yPedido, x + W, yPedido + H], w, h, {margen: 12 * u, clave: e.id, t});
+  // Con aire (≥ 1,5 % del alto: pegada al título se leía como un solo bloque) y sin tapar el cohete ni la torre.
+  const sitio = colocarEnZonaSegura('cifra', [xPedido, yPedido, xPedido + W, yPedido + H], w, h, {margen: Math.max(12 * u, h * 0.015), clave: e.id, t,
+    sujetos: sujetosQueNoSeTapan(t, w, h)});
   if (!sitio) return;
-  const y = sitio[1];
+  const x = sitio[0], y = sitio[1];
   if (op > 0.3) anotarTexto({tipo: 'cifra', texto: `${textoCifra(e, e.valor)} ${e.etiqueta ?? ''}`.trim(), caja: [x, y, x + W, y + H], px: tam / u}, w);
   // La otra medida (primera línea de la etiqueta) cuenta con la cifra grande: las dos dicen lo mismo en cada fotograma.
   const otraFinal = segundaCifra(e);
