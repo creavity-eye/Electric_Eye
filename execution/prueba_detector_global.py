@@ -16,7 +16,13 @@ tiene textura a escala de bloque (liso < 0,5: el Pacífico a z17 no puede ser li
 Borrón de carta (14-11): sano-sanborn-ny1920-atlas-z17 (Sanborn de Nueva York, 1920, hojas 5 y 10, Library of Congress,
 dominio público, inclinado 45° con execution/inclinar_referente.py) pasa; malo-borron-sanborn-x2-atlas-z17 (el de Santa
 Mónica ampliado ×2) cae; y los atlas del barrido antes del arreglo (lente de país a z17, relieve y grano ampliados a z14)
-caen como malo-borron-*-atlas-*, con sus sano-* de después."""
+caen como malo-borron-*-atlas-*, con sus sano-* de después.
+Estilos de imagen a z10 (15-11): malo-borron-{nueva-york,marsella}-hipsometrico-z10 (Natural Earth II ampliado ×16, detalle
+2,7–3,6, que el mar de carta eximía del borrón) caen; sano-groenlandia-atlas-z6/z10 (tierra nítida con isobatas suaves)
+pasan. Referentes reales a la escala del barrido: sano-real-eox-{nueva-york,marsella}-z10 (EOX Sentinel-2 cloudless 2016,
+CC BY 4.0, teselas z11 inclinadas 25° con execution/inclinar_referente.py: detalle 35–36) y sano-real-dufour-grabado-z10
+(Dufourkarte, hoja XVIII Brig–Airolo, 1854, swisstopo vía Wikimedia Commons, 1:100 000 llevada a ~73 m/px en planta:
+detalle 36; un grabado real no es un borrón ni una trama, trama 0,09)."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
