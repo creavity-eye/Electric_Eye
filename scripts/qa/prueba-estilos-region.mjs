@@ -73,7 +73,9 @@ for (const Z of [10, 11]) for (const id of ESTILOS) {
     && ['raster', 'color-relief', 'hillshade'].includes(l.type) && e.sources[l.source]);
   for (const l of visibles) {
     const f = fuerza(l, Z), n = ampliada(e.sources[l.source], Z);
-    if (RELIEVE_AMPLIADO.test(l.id) && n >= 3 && f >= 0.15) mal(`${id}: «${l.id}» (fuente ${l.source}, ×${2 ** n}) pinta ${f.toFixed(2)} a z${Z}: relieve ampliado sin atenuar`);
+    // La altitud de z5 puede quedar si la de 30–38 m pinta la tierra encima (lo que asoma es el fondo marino, suave de verdad).
+    const tapada = l.id === 'altitud' && e.layers.some((x) => x.id === 'altitud-detalle' && fuerza(x, Z) >= 0.99);
+    if (RELIEVE_AMPLIADO.test(l.id) && !tapada && n >= 3 && f >= 0.15) mal(`${id}: «${l.id}» (fuente ${l.source}, ×${2 ** n}) pinta ${f.toFixed(2)} a z${Z}: relieve ampliado sin atenuar`);
   }
   const detalle = visibles.filter((l) => ampliada(e.sources[l.source], Z) <= 1 && l.id !== 'luz-relieve' && l.id !== 'cobertura-suelo'
     && (l.type === 'hillshade' ? fuerza(l, Z) >= 0.5 : fuerza(l, Z) >= 0.5));

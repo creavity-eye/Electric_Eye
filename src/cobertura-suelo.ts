@@ -34,7 +34,9 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
   hiperreal: {modo: 'f', g: 1, op: 0.45, desde: 13}, // g 0,8: a z17 la arena y el prado salían borrosos (borrón del detector)
   satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
-  tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
+  // Tierra: a escala urbana su suelo es la misma foto EOX que el hiperreal (ESTILOS_SUELO_FOTO, 15-11): el mismo grano que él
+  // (con 0,45 la estepa de Járkov a z14–17 salía borrosa y con las juntas del mosaico a la vista).
+  tierra: {modo: 'f', g: 1, op: 0.45, desde: 13},
 };
 
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */

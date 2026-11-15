@@ -687,7 +687,11 @@ const TIERRA_FOTO: [number, number] = [7, 8.5];
 const fotoTierraRegional = (): LayerSpecification[] => [
   {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: TIERRA_FOTO[0], paint: {
     'raster-fade-duration': 0, 'raster-resampling': 'linear',
-    'raster-saturation': 0.2, 'raster-contrast': 0.1, 'raster-brightness-min': 0, 'raster-brightness-max': 0.8, 'raster-hue-rotate': -10,
+    // El giro hacia el Blue Marble solo a escala de región: a escala de barrio la foto va con su color (la saturación y el giro
+    // de z7 volvían verde neón los campos de Járkov a z14, 15-11).
+    'raster-saturation': ['interpolate', ['linear'], ['zoom'], 9, 0.2, 11.5, 0] as unknown as ExpressionSpecification,
+    'raster-hue-rotate': ['interpolate', ['linear'], ['zoom'], 9, -10, 11.5, 0] as unknown as ExpressionSpecification,
+    'raster-contrast': 0.1, 'raster-brightness-min': 0, 'raster-brightness-max': 0.8,
     'raster-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0], 0, TIERRA_FOTO[1], 1] as unknown as ExpressionSpecification}},
 ];
 /** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
@@ -868,13 +872,15 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'altitud', type: 'color-relief', source: 'dem-sombra', paint: {
         'color-relief-color': ['interpolate', ['linear'], ['elevation'],
           ...rampa.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
-        'color-relief-opacity': relieveFijoHasta(1),
+        'color-relief-opacity': 1,
       }} as LayerSpecification);
       // La altitud de dem-sombra llega a z5 (estable en los planos de continente): de región para abajo, la misma rampa sobre
-      // la elevación de 30–38 m (a z10 la de z5 se ampliaba ×32 y el Cusco salía en manchas blandas de color).
+      // la elevación de 30–38 m en TIERRA (a z10 la de z5 se ampliaba ×32 y el Cusco salía en manchas blandas de color). El
+      // mar sigue con la de z5: el fondo de Terrarium en alta mar es un dato grueso remuestreado y a z10 dibujaba bordes
+      // rectos de tesela en el Pacífico (borde recto 0,30, 15-11); el fondo marino real es suave a esa escala.
       capas.push({id: 'altitud-detalle', type: 'color-relief', source: 'dem-detalle', minzoom: ENTRA_NITIDO[0], paint: {
-        'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-          ...rampa.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -1, 'rgba(0,0,0,0)',
+          ...rampa.filter(([m]) => m >= 0).flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
         'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], 0, ENTRA_NITIDO[1], 1] as unknown as ExpressionSpecification,
       }} as LayerSpecification);
     } else {
@@ -1879,7 +1885,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
-  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
+  integrarCobertura(capas, sources, id, (id === 'hiperreal' && !imagenAltaActiva) || id === 'tierra' ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
     c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
