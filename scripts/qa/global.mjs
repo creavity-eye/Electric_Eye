@@ -21,7 +21,10 @@ export const SITIOS_GLOBALES = [
   ['manaos', 'Manaos', 'Manaus', -60.025, -3.119, 'río Amazonas'],
   ['tokio-noche', 'Tokio', 'Tokyo', 139.767, 35.681, 'noche urbana / ciudad densa'],
 ];
-export const ESTILOS_GLOBALES = ['hiperreal', 'atlas', 'geopolitico'];
+// EE_GLOBAL_ESTILOS / EE_GLOBAL_SITIOS (15-11, «si sube el nivel, debe subir todo»): barrer otros estilos o un
+// subconjunto de sitios sin tocar la puerta (por defecto, los 3 estilos y 12 sitios de siempre).
+export const ESTILOS_GLOBALES = process.env.EE_GLOBAL_ESTILOS ? process.env.EE_GLOBAL_ESTILOS.split(',') : ['hiperreal', 'atlas', 'geopolitico'];
+const SITIOS_ELEGIDOS = process.env.EE_GLOBAL_SITIOS ? new Set(process.env.EE_GLOBAL_SITIOS.split(',')) : null;
 export const ZOOMS_GLOBALES = [6, 10, 14, 17];
 /** Mitad de cada meseta de 3 s (2 s quieta + 1 s de paso). */
 export const TIEMPOS_GLOBALES = process.env.EE_GLOBAL_T ? process.env.EE_GLOBAL_T.split(',').map(Number) : ZOOMS_GLOBALES.map((_, i) => i * 3 + 1);
@@ -63,7 +66,7 @@ export const proyectoGlobal = (s, estilo, {idioma = 'es'} = {}) => {
 
 /** Todos los casos (36) como {clave, sitio, estilo, proyecto}. */
 export const casosGlobales = ({rapida = false, idioma = 'es'} = {}) => {
-  const todos = SITIOS_GLOBALES.flatMap((s) => ESTILOS_GLOBALES.map((e) => ({clave: `${s[0]}/${e}`, sitio: s, estilo: e,
+  const todos = SITIOS_GLOBALES.filter((s) => !SITIOS_ELEGIDOS || SITIOS_ELEGIDOS.has(s[0])).flatMap((s) => ESTILOS_GLOBALES.map((e) => ({clave: `${s[0]}/${e}`, sitio: s, estilo: e,
     proyecto: proyectoGlobal(s, e, {idioma})})));
   return rapida ? todos.filter((c) => RAPIDOS_GLOBALES.includes(c.clave)) : todos;
 };
