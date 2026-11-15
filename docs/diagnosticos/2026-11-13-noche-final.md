@@ -117,3 +117,5 @@ Visto a ojo y sin arreglar: en t38,5 (primer cuadro 3D) un rectángulo de mar al
 - Puerta completa sobre `a0a8267e2`: 135 de 136. El fallo (prueba-ux-final, «Exportar» fuera de la barra) destapó un defecto real: la pastilla del render terminado no tenía forma corta y «✅ Listo · 0 MB» salía cortada en ES a 1280 px. Arreglado y la prueba espera a que la barra se asiente (`7792d3453`).
 - **Puerta completa sobre `main` (con `a0a8267e2` y `7792d3453`): TODO BIEN, 136 de 136 a la primera** (15-11).
 - Queda solo confirmar la cuadrícula del golfo en la GPU del PC con un render completo de `scripts/pc/render-revision.ps1`.
+- Textos del reel (queja del usuario, 9:16 EN t3,3): ninguno tapa el cohete ni la torre ni va pegado a otro, título equilibrado, y el crítico lo mide (`78149b68f`; lámina `docs/img/textos-sujeto-916.jpg`). Vídeo entero a 2 fps en 16:9/9:16 × ES/EN: 0 hallazgos altos.
+- Puerta completa sobre `78149b68f`: 136 de 137; el fallo (prueba-ux-editor, servidor que tardó > 30 s con carga 8) pasa sola y las 28 pruebas con esa espera ahora esperan 2 min.
