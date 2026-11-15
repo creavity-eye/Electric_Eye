@@ -183,6 +183,9 @@ const pasos = [
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
   ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
+  // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
+  // grabado, realista y documental a z10 en selva, costa, ciudad y montaña, sin borrón (nada ampliado ×16 sin atenuar).
+  ['Estilos de imagen nítidos a escala de región (z10)', 'node', ['scripts/qa/prueba-estilos-region.mjs', `--puerto=${PUERTO_BASE + 16220}`]],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)

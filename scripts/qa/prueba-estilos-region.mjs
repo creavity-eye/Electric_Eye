@@ -64,9 +64,9 @@ const fuerza = (capa, z) => {
 };
 // Capas que llevan RELIEVE dibujado en la imagen (no el color de base): ampliadas, son un borrón de crestas.
 const RELIEVE_AMPLIADO = /^(relieve|relieve-aguada|altitud)$/;
-const Z = 10;
+// z10 del barrido = zoom 11 de MapLibre a 1080 de alto (desfaseZoom): se miran los dos.
 const estilos = {};
-for (const id of ESTILOS) {
+for (const Z of [10, 11]) for (const id of ESTILOS) {
   const e = await construirEstilo(id, {idioma: 'es', relieve: true, rios: true, globo: false, luzRelieve: true});
   estilos[id] = e;
   const visibles = e.layers.filter((l) => l.layout?.visibility !== 'none' && (l.minzoom ?? 0) <= Z && Z < (l.maxzoom ?? 24)
