@@ -287,10 +287,16 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
       paint: {'line-color': c.borde, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'],
         ...c.w.flatMap(([z, w]) => [z, w * 1.45 + (z >= 14 ? 0.8 : 0.4)])])}});
   }
+  // Red troncal desde su propio zoom (15-11, barrido de los 16 estilos: a z10 ningún estilo dibujaba una carretera y en
+  // «minimal» Nueva York era tierra pálida vacía, nitidez 2,4; un mapa claro profesional de la misma escala —USGS Topo
+  // z10, dominio público— da 19–30 con sus autopistas y troncales). Autopistas desde z9 y principales desde z10, con un
+  // fundido de 0,8 niveles; el resto del plano sigue entrando a z10,4–11.
+  const mayor = (c: {id: string}) => c.id === 'troncal' || c.id === 'principal';
   for (const c of J) {
-    capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, Z0),
+    capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, Z0),
       filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'round', 'line-join': 'round'},
-      paint: {'line-color': c.fill, 'line-width': ancho(c.w), 'line-opacity': entrada()}});
+      paint: {'line-color': c.fill, 'line-width': ancho(c.w),
+        'line-opacity': mayor(c) ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1]) : entrada()}});
   }
   // Caminos y peatonales.
   capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,

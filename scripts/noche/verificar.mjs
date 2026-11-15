@@ -75,6 +75,8 @@ const pasos = [
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
   // Fuentes locales (15-11): «calles» pedía «Noto Sans Medium» a OpenFreeMap, que no la tiene (404 en cada rótulo).
   ['Fuentes: toda letra de los rótulos está en public/fonts (también en «calles»)', 'node', ['scripts/prueba-fuentes-locales.mjs']],
+  // Red troncal a z9–10 (15-11): el plano de OSM entraba entero a z10,4 y a z10 ningún estilo dibujaba una carretera.
+  ['Red troncal: autopistas desde z9 y principales desde z10 en los estilos gráficos', 'node', ['scripts/prueba-red-troncal.mjs']],
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
   // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
   ['Efectos brutales: humo, estelas, despegues y aterrizajes', 'node', ['scripts/prueba-particulas.mjs']],

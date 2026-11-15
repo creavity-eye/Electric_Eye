@@ -62,7 +62,10 @@ const baches = (caso, fotos) => {
   const zoomDe = (t) => fotos.find((f) => f.t === t)?.zoom ?? 99;
   // Estilos de carta: el mar liso de un atlas impreso no es un bache (decisión 12-11); hiperreal y satélite sí lo miden.
   const carta = !['hiperreal', 'satelite'].includes(caso.proyecto?.estilo) ? ['--carta'] : [];
-  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra], {encoding: 'utf8'}).stdout : '{}';
+  // Género minimalista (15-11): un mapa claro profesional real (Positron de OpenFreeMap, z10 a 25°: 3,1–7,5) cae con la
+  // nitidez de 6,5 de los atlas; ampliado ×2 da 1,2–1,6. Su umbral es 2 (scripts/qa/referencias-detector/*-minimal-*).
+  const minimal = caso.proyecto?.estilo === 'minimal' ? ['--min-nitidez=2'] : [];
+  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra, ...minimal], {encoding: 'utf8'}).stdout : '{}';
   let datos = {};
   // Escala regional (z < 12: ≥ ~40 m por píxel del cuadro de 960): el océano de foto real es un azul uniforme (el mar de
   // fondo y el de viento caben en 1–2 px; Sentinel-2, EOX y Esri del Pacífico, 14-11): --regional lo exime de liso/mancha.
