@@ -517,6 +517,35 @@ const relieveAtlas = (): LayerSpecification => {
 };
 
 /**
+ * Relieve nítido a escala de región y ciudad para los estilos cuyo relieve es una imagen fija (15-11, «si sube el nivel,
+ * debe subir todo»; barrido de los 16 estilos a z10). Su relieve llega a z5–7 (Natural Earth II, grabado, relieve fijo,
+ * altitud de Terrarium z5) y a z10 se amplía ×8–×32: un velo blando (selva del Congo 3,1–4,9 de nitidez frente al umbral
+ * 6,5, Cusco 4,5–6,1). Regla de los datos (CLAUDE.md 14-11): lo ampliado se ATENÚA (relieveFijoHasta) y entra la elevación
+ * de 30–38 m (dem-detalle, Terrarium z12) con el mismo sombreado «que solo oscurece» del atlas (igor, luz del noroeste fija
+ * en el mapa, exageración que compensa el 2^(−0,3·z) de MapLibre y se apaga ×1/√2 por nivel ampliado más allá de z12), en
+ * la tinta de sombra de cada estilo. Entra de z6,5 a z8: los planos de continente (z ≤ 6) no cambian.
+ */
+export const ESTILOS_RELIEVE_NITIDO: EstiloId[] = ['hipsometrico', 'coberturas', 'grabado', 'realista'];
+const ENTRA_NITIDO: [number, number] = [6.5, 8];
+const relieveNitido = (c: Paleta, fuerza = 1): LayerSpecification => {
+  const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7) * fuerza).toFixed(3);
+  const s = c.sombra.startsWith('#') ? [1, 3, 5].map((i) => parseInt(c.sombra.slice(i, i + 2), 16)) : [30, 24, 16];
+  return {id: 'relieve-nitido', type: 'hillshade', source: 'dem-detalle', paint: {
+    'hillshade-method': 'igor',
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], 0, ENTRA_NITIDO[1], exag(7.5) * 0.85,
+      10, exag(7.5) * 0.7, 11, exag(7.5) * 0.5, 12, exag(7.5) * 0.36, 13, exag(7.5) * 0.36 * 0.71, 14, exag(7.5) * 0.36 * 0.5,
+      16, exag(7.5) * 0.36 * 0.25] as unknown as ExpressionSpecification,
+    'hillshade-shadow-color': `rgba(${s.join(',')},0.9)`,
+    'hillshade-highlight-color': 'rgba(255,255,255,0.04)',
+    'hillshade-illumination-direction': 315,
+    'hillshade-illumination-anchor': 'map',
+  }} as LayerSpecification;
+};
+/** Opacidad de una capa de relieve ampliado que se apaga mientras entra el relieve nítido. */
+const relieveFijoHasta = (op: number): ExpressionSpecification =>
+  ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], op, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification;
+
+/**
  * Acabado «Hiperreal» del atlas (docs/MAPA-HIPERREAL.md, paso 1): luz de relieve al estilo suizo (Imhof).
  * - Tinte hipsométrico suave (color-relief): llanos casi intactos (el color de cada país manda), laderas ocres y cumbres
  *   gris claro; transparente bajo 200 m para no ensuciar el resaltado de los países.
@@ -581,7 +610,7 @@ const colorLagoAtlas = (lago: string): ExpressionSpecification => {
  * Mar en degradado de profundidad sobre la imagen: el mar con la costa exacta de los países (ne-oceano) y sus terrazas
  * (ne-terrazas), igual que el atlas. pasos: color de la plataforma y luego [prof, color]… como en 'step'.
  */
-const marDegradado = (pasos: (string | number)[], op: number): LayerSpecification[] => [
+const marDegradado = (pasos: (string | number)[], op: number | ExpressionSpecification): LayerSpecification[] => [
   {id: 'mar-encima', type: 'fill', source: 'ne-oceano', paint: {'fill-color': pasos[0] as string, 'fill-opacity': op, 'fill-antialias': true}},
   {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
@@ -646,6 +675,21 @@ export const capasMarHiperreal = (acimutSol: number = SOL.acimut): LayerSpecific
  *  · Relieve multidireccional (cuatro luces, MapLibre 'multidirectional') con la elevación real: luces cálidas y sombras
  *    frías, más fuerte con el zoom; marca Taurus, Zagros y Líbano. Encima, muy suave, el relieve fijo (sin red).
  */
+/**
+ * «Tierra» a escala de región (15-11, barrido de los 16 estilos a z10): su imagen es el Blue Marble NG de la NASA (500 m,
+ * teselas hasta z6) y a z10 se ampliaba ×16: Nueva York y Marsella en un pardo liso sin ciudad (nitidez 5,0 y 4,8 frente
+ * a 6,5) y la selva del Congo casi negra. De z7 a z8,5 entra la misma foto en color real del hiperreal (EOX Sentinel-2
+ * cloudless 2016, 10 m, hasta z14) graduada hacia el Blue Marble: saturación, contraste, techo de luces y giro de tono
+ * ajustados por mínimos cuadrados en Lab sobre 20 teselas z6 de tierra de todos los biomas (ΔE medio 18,8 → 16,1; lo que
+ * queda es el azul de la vegetación, casi 0 en el Blue Marble, que MapLibre no puede quitar canal a canal).
+ */
+const TIERRA_FOTO: [number, number] = [7, 8.5];
+const fotoTierraRegional = (): LayerSpecification[] => [
+  {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: TIERRA_FOTO[0], paint: {
+    'raster-fade-duration': 0, 'raster-resampling': 'linear',
+    'raster-saturation': 0.2, 'raster-contrast': 0.1, 'raster-brightness-min': 0, 'raster-brightness-max': 0.8, 'raster-hue-rotate': -10,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0], 0, TIERRA_FOTO[1], 1] as unknown as ExpressionSpecification}},
+];
 /** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
 let imagenAltaActiva = false;
 /** ¿El último estilo Hiperreal montó la imagen de alta resolución? (crédito obligatorio en la línea de fuente). */
@@ -748,17 +792,29 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       // La imagen trae tierra y mar (fondo oceánico suave de Natural Earth). De cerca, el relieve fijo afina las crestas.
       capas.push({id: 'imagen', type: 'raster', source: 'img-hipsometrico', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-contrast': 0.04, 'raster-saturation': 0.05}});
+      // El relieve fijo llega a z7: entra hasta z6,5 y cede ante el relieve nítido de 30 m (relieveNitido).
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6.5, 0.35] as unknown as ExpressionSpecification,
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, ENTRA_NITIDO[0], 0.35, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     } else if (id === 'tierra') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-tierra', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
-      // Relieve suave encima (el fijo, en gris): da volumen a los Andes o al Zagros sin ensuciar las llanuras.
+      capas.push(...fotoTierraRegional());
+      // Relieve suave encima (el fijo, en gris): da volumen a los Andes o al Zagros sin ensuciar las llanuras. Llega a z7:
+      // de región para abajo cede (la foto trae su relieve y la luz del relieve de 30 m pone las sombras).
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': 0.4, 'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0], 0.4, TIERRA_FOTO[1], 0.12] as unknown as ExpressionSpecification,
+        'raster-saturation': -1, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      // Mar de Natural Earth (costa de 1:10 millones, bordes rectos a z10) hasta la región; luego el de la foto con el color
+      // por profundidad de GEBCO solo mar adentro, como el hiperreal (capasMarHiperreal).
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
-        4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'], 1));
+        4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'],
+        ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0] + 1, 1, TIERRA_FOTO[1] + 1, 0] as unknown as ExpressionSpecification));
+      capas.push({id: 'mar-gebco-tierra', type: 'color-relief', source: FUENTE_GEBCO, minzoom: TIERRA_FOTO[0] + 1, paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+          ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0] + 1, 0, TIERRA_FOTO[1] + 1, 1, 10, 1, 11.5, 0] as unknown as ExpressionSpecification,
+      }} as LayerSpecification);
     } else if (id === 'hiperreal') {
       capas.push(...capasHiperreal(o));
     } else if (id === 'coberturas') {
@@ -766,7 +822,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       // Relieve fijo en gris encima: las coberturas son planas y sin él los Andes o el Zagros desaparecen.
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': 0.5, 'raster-saturation': -1, 'raster-contrast': 0.15, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+        'raster-opacity': relieveFijoHasta(0.5), 'raster-saturation': -1, 'raster-contrast': 0.15, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
     } else if (id === 'grabado') {
       // Líneas de agua de los grabados: trazos paralelos a la costa que se apagan mar adentro. Se trazan a los dos lados
@@ -787,10 +843,11 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       // A zoom bajo los trazos del grabado son pocos y finos (los Alpes casi no se veían a z3,6): debajo, el relieve fijo
       // como aguada sepia que se apaga al acercarse, cuando ya mandan los trazos.
       capas.push({id: 'relieve-aguada', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 0.55, 6, 0.15] as unknown as ExpressionSpecification,
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 0.55, 6, 0.15, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification,
         'raster-saturation': -0.5, 'raster-contrast': 0.45,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
-      capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {
+      // Los trazos del grabado llegan a z5: a z10 eran manchas ×32 (borrón). Ceden ante el sombreado de 30 m en sepia.
+      capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {'raster-opacity': relieveFijoHasta(1),
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     } else if (id === 'noche-dramatica') {
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
@@ -811,7 +868,14 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'altitud', type: 'color-relief', source: 'dem-sombra', paint: {
         'color-relief-color': ['interpolate', ['linear'], ['elevation'],
           ...rampa.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
-        'color-relief-opacity': 1,
+        'color-relief-opacity': relieveFijoHasta(1),
+      }} as LayerSpecification);
+      // La altitud de dem-sombra llega a z5 (estable en los planos de continente): de región para abajo, la misma rampa sobre
+      // la elevación de 30–38 m (a z10 la de z5 se ampliaba ×32 y el Cusco salía en manchas blandas de color).
+      capas.push({id: 'altitud-detalle', type: 'color-relief', source: 'dem-detalle', minzoom: ENTRA_NITIDO[0], paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+          ...rampa.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+        'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], 0, ENTRA_NITIDO[1], 1] as unknown as ExpressionSpecification,
       }} as LayerSpecification);
     } else {
       // Tintas planas por profundidad, como un atlas clásico (GEBCO vía data/terrazas.geojson, costa exacta de los
@@ -851,6 +915,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   // Control territorial: debajo del relieve, como los países resaltados.
   capas.push({id: 'mm-territorio', type: 'fill', source: 'mm-territorios', paint: {
     'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'op']}});
+  // Relieve nítido de los estilos de imagen: aquí, como el del atlas, y no junto a su imagen. El suelo del plano de ciudad
+  // y la cobertura del suelo (opaca en «coberturas», al 90 % en el grabado) se insertan antes de mm-pais-sombra: junto a la
+  // imagen quedaba debajo de ellos y a z10 la selva del Congo seguía lisa (15-11).
+  if (esImagen(id) && ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c));
 
   if (esVectorPropio && id !== 'satelite' && !esImagen(id)) {
     capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {
@@ -864,8 +932,12 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
         // De cerca (zoom 7+) el relieve se suaviza: su grano fino de colinas, en movimiento, parecía hervir.
         'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, Math.min(1, 0.35 + c.intensidadRelieve),
-          7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3] as unknown as ExpressionSpecification,
+          7, Math.min(1, 0.35 + c.intensidadRelieve) * 0.55, 8.5, Math.min(1, 0.35 + c.intensidadRelieve) * 0.3,
+          // Lo ampliado cede del todo donde ya hay sombreado de 30 m (relieve nítido o el propio del documental): a z10 el
+          // relieve fijo de z7 dejaba manchas blandas de luz sobre el agua (bahía de Nueva York, documental, 15-11).
+          ...(ESTILOS_RELIEVE_NITIDO.includes(id) || id === 'documental' ? [ENTRA_NITIDO[1] + 1, 0] : [])] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      if (ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c));
     }
     if (id === 'atlas') capas.push(...(o.acabado === 'hiperreal' ? relieveHiperreal() : [relieveAtlas()]));
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
@@ -1530,9 +1602,16 @@ export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'sa
  * tapaban la foto en el despegue de Necoclí (10-11). scripts/prueba-hiperreal-bachas.mjs lo vigila.
  */
 export const ESTILOS_FOTO: EstiloId[] = ['hiperreal'];
+/**
+ * Estilos cuyo suelo a escala urbana es la foto de satélite (EOX, 10 m hasta z14): sin suelo opaco ni mancha urbana del
+ * plano encima, y relevo de edificios y calles con aspecto de foto más allá de su resolución (capasRelevoFoto). «Tierra»
+ * desde el 15-11: con su foto de región (fotoTierraRegional) el suelo del plano la tapaba a z10,4–11 con un velo beige
+ * agujereado por los lagos de Natural Earth (Marsella, Nueva York).
+ */
+export const ESTILOS_SUELO_FOTO: EstiloId[] = ['hiperreal', 'tierra'];
 /** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto) y las luces de noche. */
 export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
-  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_FOTO.includes(id);
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_SUELO_FOTO.includes(id);
 /** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
 export const ZOOM_URBANO = 9;
 /** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
@@ -1595,8 +1674,8 @@ export const sueloCiudad = (tierra: string) => {
 
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
-  tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
-  foto: ESTILOS_FOTO.includes(id),
+  tierra: ESTILOS_SUELO_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
+  foto: ESTILOS_SUELO_FOTO.includes(id),
   fotoAlta: imagenAltaActiva,
   conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
@@ -1652,7 +1731,10 @@ export const indiceLuzRelieve = (capas: LayerSpecification[]) => {
   const tope = linea < 0 ? capas.length : linea;
   let i = -1;
   for (let k = 0; k < tope; k++) if (capas[k].type === 'hillshade' || capas[k].type === 'fill' || capas[k].type === 'raster' || capas[k].type === 'background') i = k;
-  return i + 1;
+  // Nunca debajo del sombreado propio del estilo (15-11): en el grabado la primera línea son las líneas de agua (2.ª capa) y
+  // la luz quedaba bajo la tierra opaca, sin verse en ningún plano.
+  const sombreado = Math.max(...['relieve-nitido', 'relieve-detalle'].map((id) => capas.findIndex((l) => l.id === id)));
+  return Math.max(i, sombreado) + 1;
 };
 
 export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
@@ -1668,7 +1750,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const propio = preset && preset.base === id ? preset : null;
   const rampa = propio?.rampaAltitud?.length ? propio.rampaAltitud : id === 'videojuego' ? RAMPA_VIDEOJUEGO : RAMPA_ALTITUD;
   const sources: Record<string, SourceSpecification> = {...fuentesBase()};
-  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal') Object.assign(sources, fuentesRelieve());
+  if (o.relieve || o.terreno3d || id === 'realista' || id === 'videojuego' || id === 'atlas' || id === 'hiperreal'
+    || ESTILOS_RELIEVE_NITIDO.includes(id)) Object.assign(sources, fuentesRelieve());
   // Hiperreal también: su mar por profundidad (capasMarHiperreal) usa el océano y las terrazas.
   if (id === 'hiperreal') {
     sources['hiper-etiquetas'] = {type: 'geojson', data: {type: 'FeatureCollection', features: []}};
@@ -1704,7 +1787,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       }
     } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
   }
-  if (id === 'hiperreal' || id === 'atlas') {
+  if (id === 'hiperreal' || id === 'atlas' || id === 'tierra') {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',

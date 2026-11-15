@@ -16,7 +16,7 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * solo grano de texturas aéreas CC0 donde la foto se queda blanda, z ≥ 13). `op`: opacidad de la capa; `desde`: zoom en
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
-type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'} | {modo: 'f'; g: number; op: number; desde: number};
+type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'; opRegion?: number} | {modo: 'f'; g: number; op: number; desde: number};
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
   documental: {modo: 'g', k: 0.45, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
@@ -25,7 +25,9 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
   minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
-  hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas'},
+  // A escala de región (z8,5 → 10) sube a 0,75 (15-11): la imagen Natural Earth II llega a z6 y a z10 sus aguas eran
+  // manchas celestes blandas ×16 (bahía de Nueva York, Marsella); la cobertura trae el agua y el suelo de 10 m.
+  hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas', opRegion: 0.75},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
@@ -35,7 +37,7 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
 };
 
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */
-const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite'];
+const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'altitud-detalle', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite'];
 
 const hex6 = (c: string) => {
   const m = /^#([0-9a-f]{6})$/i.exec(c.trim());
@@ -74,7 +76,9 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     // Gráficos a escala de calle (z ≥ 16): la clase de 10 m cede ante la tierra del estilo (×0,7 a z19), como un plano
     // impreso; las teselas ya llegan fundidas y sin rejilla (servidor/cobertura-teselas.mjs, crítico 12-11 Boca Chica).
     'raster-opacity': (a.modo === 'g'
-      ? ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 1.3, opMax, 16, opMax, 19, opMax * 0.7]
+      ? (a.opRegion && (o as {coberturaOpacidad?: number}).coberturaOpacidad == null
+        ? ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 1.3, opMax, 8.5, opMax, 10, a.opRegion, 16, a.opRegion, 19, a.opRegion * 0.7]
+        : ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 1.3, opMax, 16, opMax, 19, opMax * 0.7])
       : ['interpolate', ['linear'], ['zoom'], a.desde - 0.2, 0, a.desde + 0.5, opMax]) as unknown as ExpressionSpecification,
     'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
   // Estilos gráficos a escala de calle: encima de la paleta, el GRANO de las texturas aéreas reales (el mismo de los

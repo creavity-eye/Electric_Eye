@@ -470,7 +470,7 @@ const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-re
   'mar-encima': 'fill-opacity', 'mar-terrazas': 'fill-opacity', 'lagos-encima': 'fill-opacity', lagos: 'fill-opacity',
   rios: 'line-opacity', 'rios-mayores': 'line-opacity',
   // Color por altitud del realista (verde → ocre): encima del suelo del plano pintaba la ciudad entera de verde (Madrid, 09-11).
-  altitud: 'color-relief-opacity',
+  altitud: 'color-relief-opacity', 'altitud-detalle': 'color-relief-opacity',
 };
 
 /**
@@ -479,6 +479,7 @@ const BASE_QUE_SE_VA: Record<string, 'fill-opacity' | 'line-opacity' | 'color-re
  */
 const RELIEVE_QUE_SE_ATENUA: Record<string, [string, number]> = {
   'relieve-detalle': ['hillshade-exaggeration', 0.25],
+  'relieve-nitido': ['hillshade-exaggeration', 0.25],
   relieve: ['raster-opacity', 0.3],
 };
 /**
@@ -548,8 +549,9 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
     const prop = BASE_QUE_SE_VA[l.id];
     if (!prop) continue;
     const paint = ((l as {paint?: Record<string, unknown>}).paint ??= {});
-    const antes = typeof paint[prop] === 'number' ? (paint[prop] as number) : 1;
-    paint[prop] = ['interpolate', ['linear'], ['zoom'], Z0, antes, ZOOM_CIUDAD, 0];
+    // Si ya se iba antes con el zoom (el mar de Natural Earth de «tierra» cede a la foto a z8–9,5), se respeta (15-11: el
+    // valor se reponía a 1 y a z10 volvía el mar de bordes rectos).
+    paint[prop] = atenuarHasta(paint[prop] ?? 1, 0);
   }
   for (const l of capas) {
     const r = RELIEVE_QUE_SE_ATENUA[l.id];
@@ -565,7 +567,7 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   capas.splice(iSuelo, 0, ...capasCiudadSuelo(p).filter((l) => !(p.lanzamiento && String(l.id).startsWith(PREFIJO_PLANO) &&
     /(mar|suelo|suelo-margen)$/.test(String(l.id).slice(PREFIJO_PLANO.length)))));
   // Agua: tras el último mar/lago de Natural Earth (o tras el relieve).
-  const iAgua = Math.max(...['lagos-encima', 'mar-terrazas', 'mar-encima', 'lagos', 'relieve-detalle', 'relieve', 'mm-territorio'].map(idx)) + 1;
+  const iAgua = Math.max(...['lagos-encima', 'mar-terrazas', 'mar-encima', 'lagos', 'relieve-detalle', 'relieve-nitido', 'relieve', 'mm-territorio'].map(idx)) + 1;
   capas.splice(iAgua, 0, ...capasCiudadAgua(p));
   // Trazado: justo antes de las anotaciones (velo de foco). Con la ciudad 3D encendida, debajo de su primera capa:
   // las líneas planas no tienen profundidad y, encima, cruzarían por delante de los edificios extruidos.
