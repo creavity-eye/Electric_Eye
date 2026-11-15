@@ -184,6 +184,9 @@ vec3 ruidoD(vec2 p) {
 // entra con su tamaño real solo si mide ≥ ~5 px (fundido 3–7 px: sin aliasing ni centelleo); las más finas no se
 // dibujan y su rugosidad pasa a la estadística de destellos (Cox–Munk, varRes). Octavas de larga a corta.
 const float GIROS_OLA[3] = float[3](-0.6, 0.0, 0.6);
+// Sus cosenos y senos, constantes (14-11: se calculaban 2 × 3 × NOLAS veces por píxel; misma imagen).
+const float COS_OLA[3] = float[3](0.825335615, 1.0, 0.825335615);
+const float SEN_OLA[3] = float[3](-0.564642473, 0.0, 0.564642473);
 const float ESC_OLA[3] = float[3](1.12, 1.0, 0.89);
 vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
   vec2 s = vec2(0.0);
@@ -193,15 +196,17 @@ vec2 pendienteOlas(vec2 d, float fp, out float varRes) {
     // Fundido 3–7 px (13-11, «mar cerca»): con 2–4,5 px la octava que cae a 4–5 px entraba entera y a z16 el contraste
     // fino del agua (0,066) pasaba el de la ortofoto IGN (0,015–0,028; límite 0,06): una foto aérea ya promedia lo que mide
     // pocos píxeles. Su pendiente pasa a la estadística de destellos (varRes).
-    float w = smoothstep(3.0, 7.0, o.w / fp);
+    // 3,5–7,5 px (14-11, coste: con 3–7 la octava de 3–3,5 px entraba con sus tres trenes y el hiperreal costaba ×2,0 la tierra
+    // en SwiftShader, límite ×2 de prueba-agua-viva); esa rugosidad pasa a la estadística de destellos como las más finas.
+    float w = smoothstep(3.5, 7.5, o.w / fp);
     if (w <= 0.0) break;
     // Tres trenes por octava (13-11, «mar cerca»): direcciones a −34°, 0° y +34° y longitudes ×1,12, ×1, ×0,89, cada uno en su
     // rejilla. Un solo tren por octava (celdas de λ/2 × λ) era casi de banda estrecha y dibujaba crestas casi paralelas a
     // distancia fija (Marsella z15: trama 0,27, periodo ~25 m; fotos IGN ≤ 0,18): el oleaje real tiene un espectro
     // continuo en número de onda y repartido en dirección (crestas cortas). Celdas de 0,8 λ a lo largo de la propagación.
     for (int k = 0; k < 3; k++) {
-      float ang = GIROS_OLA[k], fs = ESC_OLA[k];
-      vec2 dir = vec2(cos(ang) * o.x - sin(ang) * o.y, sin(ang) * o.x + cos(ang) * o.y), perp = vec2(-dir.y, dir.x);
+      float ca = COS_OLA[k], sa = SEN_OLA[k], fs = ESC_OLA[k];
+      vec2 dir = vec2(ca * o.x - sa * o.y, sa * o.x + ca * o.y), perp = vec2(-dir.y, dir.x);
       vec2 p = vec2(dot(d, dir) / (o.w * fs * 0.8), dot(d, perp) / (o.w * fs)) + u_off[i * 3 + k];
       vec2 g = ruidoD(p).yz;
       s += (w * o.z / 0.625 * 0.57735) * (g.x * dir + 0.5 * g.y * perp);

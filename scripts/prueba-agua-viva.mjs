@@ -96,8 +96,13 @@ try {
     await fotos(p, css16, ts);
     return (Date.now() - t0) / ts.length;
   };
-  const antes = await medir('tierra');
-  const despues = await medir('hiperreal');
+  // Tres rondas alternas y la mediana de cada estilo (14-11): medido una vez y en bloques seguidos, la carga de la máquina
+  // cambiaba entre el bloque de la tierra y el del hiperreal y la razón oscilaba ×1,89–2,12 con el mismo código.
+  const rondas = {tierra: [], hiperreal: []};
+  for (let r = 0; r < 3; r++) for (const e of r % 2 ? ['hiperreal', 'tierra'] : ['tierra', 'hiperreal']) rondas[e].push(await medir(e));
+  const mediana = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  const antes = mediana(rondas.tierra);
+  const despues = mediana(rondas.hiperreal);
   console.log(`Rendimiento SwiftShader 1920×1080: tierra ${antes.toFixed(0)} ms/fotograma · hiperreal ${despues.toFixed(0)} ms/fotograma (×${(despues / antes).toFixed(2)})`);
   if (despues > antes * 2) fallos.push(`el hiperreal duplica el tiempo por fotograma (${despues.toFixed(0)} frente a ${antes.toFixed(0)} ms)`);
 
