@@ -316,7 +316,15 @@ def main(argv):
             m['nitidez_detalle'] = nitidez(r, sin_tinta=True)
             if m['nitidez_detalle'] is not None:
                 nit = m['nitidez_detalle']
-        if not m['espacio'] and nit < min_nitidez and not exento and not oceano:
+        # El mar de carta exime de liso y mancha y, a medias, del borrón (15-11, barrido de los 16 estilos): el hipsométrico de
+        # Nueva York y Marsella a z10 era un velo ampliado ×16 (nitidez de detalle 2,7 y 3,6) y salía «BIEN» porque su tierra
+        # verdeazulada (146, 179, 179) contaba como mar de carta > 0,3 y la exención se saltaba el borrón entero. El mar de
+        # carta no se separa bien de una tierra así, ni de las isobatas suaves (Nuuk atlas z10, tierra nítida: detalle 5,7;
+        # z6: 2,5), así que con él el borrón cuenta solo si el detalle cae por debajo de 0,6 × el umbral (3,9 a z10, 1,8 a z6).
+        # Calibración: malo-borron-*-hipsometrico-z10 caen; sano-groenlandia-atlas-z6/z10 pasan (prueba_detector_global.py).
+        det = m.get('nitidez_detalle')
+        borron_carta = bool(exento) and not regional and det is not None and det < 0.6 * min_nitidez
+        if not m['espacio'] and not oceano and ((nit < min_nitidez and not exento) or borron_carta):
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
         # cargan un eje de la FFT pero con mucho detalle). Con mar de carta (> 0,3, el mismo umbral que exime liso y

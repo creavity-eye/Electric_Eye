@@ -29,7 +29,11 @@ def opciones(nombre):
     op = []
     if z and int(z.group(1)) < 12:
         op.append('--regional')
-    if '-atlas' in nombre:
+    # Planos de continente (z < 9): el cazador pasa además --min-nitidez=3 y --max-rayas=9.
+    if z and int(z.group(1)) < 9:
+        op += ['--min-nitidez=3', '--max-rayas=9']
+    # Estilos de carta (todos menos hiperreal y satélite, como el cazador): atlas y los estilos gráficos del barrido de 16.
+    if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico)-', nombre):
         op.append('--carta')
     return op
 
