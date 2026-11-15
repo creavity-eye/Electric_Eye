@@ -1717,7 +1717,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (urlNasa) sources.luces = {type: 'raster', tiles: [urlNasa], tileSize: 256, maxzoom: 8, attribution: ATRIBUCION.luces};
 
   let capasCalles: LayerSpecification[] = [];
-  let glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';
+  const glyphs = abs('fonts/') + '{fontstack}/{range}.pbf';
   if (id === 'calles') {
     if (!estiloCallesCache) {
       const r = await fetch(FUENTES.calles);
@@ -1728,11 +1728,18 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     // Su fondo es tierra opaca y el mar sale del agua de las teselas: sin tesela (lejos, con inclinación) quedaba un
     // bloque beige de borde recto sobre el mar. Fondo de agua + tierra real ensanchada (sueloRecortado, 10-11).
     const aguaCalles = estiloCallesCache.layers.find((l) => l.id === 'water' && l.type === 'fill') as {paint?: {'fill-color'?: unknown}} | undefined;
-    capasCalles = estiloCallesCache.layers.flatMap((l) => l.type !== 'background' ? [l]
+    // Letras locales también aquí (15-11, barrido de los 16 estilos: CONSOLA 404 en los 4 sitios): el servidor de
+    // OpenFreeMap no tiene «Noto Sans Medium», la de nuestros rótulos, y con sus glifos cada rótulo propio fallaba. Sus capas
+    // usan Regular, Italic y Bold; las dos primeras están en public/fonts y su Bold pasa a nuestra Medium.
+    const fuenteLocal = (l: LayerSpecification): LayerSpecification => {
+      const lay = (l as {layout?: Record<string, unknown>}).layout;
+      const f = lay?.['text-font'];
+      return Array.isArray(f) && f.includes('Noto Sans Bold')
+        ? {...l, layout: {...lay, 'text-font': f.map((x) => (x === 'Noto Sans Bold' ? FUENTE_MEDIA[0] : x))}} as LayerSpecification : l;
+    };
+    capasCalles = estiloCallesCache.layers.map(fuenteLocal).flatMap((l) => l.type !== 'background' ? [l]
       : sueloRecortado('calles-', String((l.paint as {'background-color'?: unknown} | undefined)?.['background-color'] ?? '#F8F4F0'),
         typeof aguaCalles?.paint?.['fill-color'] === 'string' ? aguaCalles.paint['fill-color'] : '#9ECAE1', 1, 0));
-    // Las etiquetas de OpenFreeMap usan sus propias fuentes.
-    glyphs = estiloCallesCache.glyphs ?? glyphs;
   }
 
   // Ciudad real en 3D (OpenStreetMap, src/ciudad3d.ts) entre el mapa base y las anotaciones, con sus monumentos.

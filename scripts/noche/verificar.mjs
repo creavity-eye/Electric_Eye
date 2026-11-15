@@ -73,6 +73,8 @@ const pasos = [
   // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
   ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
+  // Fuentes locales (15-11): «calles» pedía «Noto Sans Medium» a OpenFreeMap, que no la tiene (404 en cada rótulo).
+  ['Fuentes: toda letra de los rótulos está en public/fonts (también en «calles»)', 'node', ['scripts/prueba-fuentes-locales.mjs']],
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
   // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
   ['Efectos brutales: humo, estelas, despegues y aterrizajes', 'node', ['scripts/prueba-particulas.mjs']],
