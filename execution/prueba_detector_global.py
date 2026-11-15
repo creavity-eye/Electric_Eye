@@ -35,6 +35,10 @@ def opciones(nombre):
     # Estilos de carta (todos menos hiperreal y satélite, como el cazador): atlas y los estilos gráficos del barrido de 16.
     if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico)-', nombre):
         op.append('--carta')
+    # Género minimalista (15-11): Positron real de OpenFreeMap (© OpenMapTiles © OpenStreetMap, ODbL) a z10 inclinado 25°
+    # pasa (3,1–7,5) y el mismo ampliado ×2 cae (1,2–1,6); nuestro «minimal» de Marsella con la red troncal, 3,05.
+    if '-minimal' in nombre:
+        op += ['--carta', '--min-nitidez=2']
     return op
 
 
