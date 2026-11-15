@@ -58,8 +58,8 @@ export const opacidadCiudadesNE = (op = 1) => e(['interpolate', ['linear'], ['zo
  * York y Marsella (1,30–1,43 / 1,14–1,24), entre el sodio de 2013 y el LED de 2017–2020 de las fotos de la ISS.
  */
 export const LUZ_CALLE = '#F4D5AE';
-/** Halo: más cálido y saturado (la luz dispersa del sodio que queda en los bordes de las manchas del Black Marble). */
-export const LUZ_HALO = '#FFB866';
+/** Halo: más cálido, el sodio de la foto de la ISS de 2013 (R/B 1,8): la luz dispersa alrededor de las calles. */
+export const LUZ_HALO = '#FFC48C';
 /** Tejido urbano: el brillo medio de una trama de calles encendidas que no se resuelve (manzanas oscuras entre calles). */
 export const LUZ_TEJIDO = '#D9A66A';
 
@@ -101,7 +101,7 @@ export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] =>
     {id: 'luces-tejido', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: LUCES_INI,
       filter: e(['in', ['get', 'class'], ['literal', USOS_LUZ]]),
       paint: {'fill-color': LUZ_TEJIDO, 'fill-antialias': true,
-        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], LUCES_INI, 0, LUCES_PLENO, 0.16 * fuerza, 11.5, 0.12 * fuerza, 13.5, 0])}},
+        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], LUCES_INI, 0, LUCES_PLENO, 0.3 * fuerza, 11.5, 0.22 * fuerza, 13.5, 0])}},
   ];
   for (const c of CLASES_LUZ) {
     const filtro = e(['all', ['in', ['get', 'class'], ['literal', c.clases]], sinTunel, ['==', ['geometry-type'], 'LineString']]);
