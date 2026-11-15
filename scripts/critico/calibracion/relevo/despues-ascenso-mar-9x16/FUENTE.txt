@@ -1,0 +1,1 @@
+Fotogramas reales del crítico (reel Necoclí → ISS 9:16, main d9a4835e5, escala 0,35). t14–16: ascenso sobre el mapa (mar 0,48–0,49); el MAR del medidor se juzga desde el relevo (fotos.json → trazaRelevo, t38): debe pasar.

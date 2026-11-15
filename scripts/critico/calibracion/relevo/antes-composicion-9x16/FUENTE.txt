@@ -1,0 +1,1 @@
+Fotogramas reales del crítico (reel Necoclí → ISS 9:16, main d9a4835e5, escala 0,35). Los mismos de despues-composicion-9x16 con un salto de exposición sintético (×0,6 en lineal desde t27, como una cámara que cierra ~0,7 pasos): debe fallar.

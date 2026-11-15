@@ -6,7 +6,8 @@ el R/B medio, el detalle (desviación de la luminancia en bloques de 8 px tras q
 saturación media. Falla si:
   - VELO: un fotograma es un velo gris liso (detalle < 0,04, saturación < 0,10 y luz > 0,12): t39 del reel Necoclí → ISS
     en 16:9 daba detalle 0,023 y saturación 0,09; los planos buenos de mapa y órbita, detalle ≥ 0,10.
-  - SALTO de luz: entre dos fotogramas seguidos la luminancia cambia más de 0,05 por cada 0,5 s (|ΔL|·0,5/Δt).
+  - SALTO de luz: entre dos fotogramas seguidos la luminancia cambia más de 0,05 por cada 0,5 s (|ΔL|·0,5/Δt), en el
+    cuadro Y por clases (15-11, salto_luz): lo que entra en cuadro o el tipo de agua bajo el giro no es exposición.
   - SALTO de tono: el R/B cambia más de 0,10 por cada 0,5 s CON LA COMPOSICIÓN QUIETA (14-11, «relevo cero»): el R/B de
     cada clase (tierra, mar, nube) se compara con el del fotograma anterior y se pondera por la fracción media de esa clase
     en los dos (cambio de balance de la cámara, sin el de lo que entra en cuadro); y ninguna clase que ocupe ≥ 15 % puede
@@ -54,7 +55,7 @@ def tono_clases(a, L, suelo, mar):
     for k, m in (('tierra', tierra), ('mar', mar), ('nube', nube)):
         f = float(m.mean())
         if f >= 0.01:
-            out[k] = (f, float(a[..., 0][m].mean() / max(1e-3, a[..., 2][m].mean())))
+            out[k] = (f, float(a[..., 0][m].mean() / max(1e-3, a[..., 2][m].mean())), float(L[m].mean()))
     return out
 
 
@@ -74,6 +75,26 @@ def salto_tono(prev, r):
     if den < CLASE_PESO:
         return None
     return abs(num / den), peor, den
+
+
+def salto_luz(prev, r):
+    """Salto de luz con la composición quieta (15-11): la luminancia de cada clase (tierra, mar, nube) frente a la del
+    fotograma anterior, ponderada por su fracción media en los dos. Una cámara con la exposición fija que sigue al
+    propulsor hacia la costa cambia la luz del cuadro (entra el mar oscuro) sin cambiar la de cada cosa: 9:16 t26,5 → t27
+    del reel Necoclí → ISS, cuadro 0,365 → 0,311 (0,054) y por clases 0,025. Los saltos de exposición conocidos del relevo
+    (antes-luz-16x9 y antes-luz-9x16, t40 → t40,5) cambian el mar 0,075–0,091 y el cuadro 0,076–0,116 y siguen fallando.
+    None si no comparten clases (se juzga el cuadro entero)."""
+    num = den = 0.0
+    for k in ('tierra', 'mar', 'nube'):
+        a, b = prev['clases'].get(k), r['clases'].get(k)
+        if not a or not b or a[0] < CLASE_MIN or b[0] < CLASE_MIN:
+            continue
+        w = (a[0] + b[0]) / 2
+        num += w * (b[2] - a[2])
+        den += w
+    if den < CLASE_PESO:
+        return None
+    return abs(num / den)
 
 
 def medir(ruta):
@@ -110,7 +131,16 @@ def main():
     carpeta = Path(args[0])
     desde, hasta = float(op.get('desde', 0)), float(op.get('hasta', 1e9))
     # El MAR se juzga en la vista orbital (desde el relevo): el agua del mapa (golfo) tiene su propia medida (critico MAR).
-    mar_desde = float(op.get('mar-desde', 0))
+    # Sin --mar-desde, desde el primer fotograma de la vista espacial que el crítico anotó (fotos.json → trazaRelevo): al
+    # medir el vídeo entero, el mar del mapa (ascenso a 40–57 km en 9:16, 0,48–0,49) no se juzgaba con la vara de la órbita.
+    mar_desde = op.get('mar-desde')
+    if mar_desde is None:
+        try:
+            traza = json.loads((carpeta / 'fotos.json').read_text()).get('trazaRelevo') or []
+            mar_desde = min(x['t'] for x in traza) if traza else 0
+        except (OSError, ValueError, KeyError):
+            mar_desde = 0
+    mar_desde = float(mar_desde)
     fotos = []
     for f in sorted(list(carpeta.glob('t*.png')) + list(carpeta.glob('t*.jpg'))):
         m = re.match(r't0*([\d.]+)\.(png|jpg)', f.name)
@@ -132,11 +162,16 @@ def main():
             marca += ' MAR-SAT'
         if prev:
             dt = max(1e-3, t - prev['t'])
-            dl = abs(r['lum'] - prev['lum']) * 0.5 / dt
+            sl = salto_luz(prev, r)
+            # Una exposición que salta multiplica toda la imagen: mueve a la vez la luz del cuadro y la de cada clase. Cuenta
+            # la menor de las dos: que entre el mar oscuro mueve el cuadro y no las clases (t26,5 → t27); que el giro pase del
+            # agua turbia del golfo al mar abierto mueve la clase «mar» y no el cuadro (t39 → t39,5: 0,280 → 0,279–0,289).
+            dl = (abs(r['lum'] - prev['lum']) if sl is None else min(sl, abs(r['lum'] - prev['lum']))) * 0.5 / dt
             drb = abs(r['rb'] - prev['rb']) * 0.5 / dt
             st = salto_tono(prev, r)
             if dl > UMBRAL_L:
-                fallos.append(f'SALTO de luz t{prev["t"]:.2f}→t{t:.2f}: {prev["lum"]:.3f} → {r["lum"]:.3f} ({dl:.3f} por 0,5 s > {UMBRAL_L})')
+                fallos.append(f'SALTO de luz t{prev["t"]:.2f}→t{t:.2f}: {prev["lum"]:.3f} → {r["lum"]:.3f} ({dl:.3f} por 0,5 s > {UMBRAL_L}'
+                              f'{"" if sl is None else ", por clases"})')
                 marca += ' SALTO-L'
             if st is None and drb > UMBRAL_RB:
                 fallos.append(f'SALTO de tono t{prev["t"]:.2f}→t{t:.2f}: R/B {prev["rb"]:.2f} → {r["rb"]:.2f} ({drb:.2f} por 0,5 s > {UMBRAL_RB}; sin clases comunes)')
