@@ -10,10 +10,13 @@
 //     p90 0,34–0,59), y el Hudson y el puerto quedan a oscuras;
 //  3) la selva del Congo (sin calles) y el campo de Kansas (carreteras rurales de OSM, a oscuras en el Black Marble)
 //     no se encienden; sin el Black Marble, el campo SÍ se encendería (la modulación hace falta);
-//  4) sin rayas en las juntas de las teselas hijas (cada calle cuenta una vez).
+//  4) sin rayas en las juntas de las teselas hijas (cada calle cuenta una vez);
+//  5) velo de exposición sobre la ciudad y no sobre la selva;
+//  6) grano de farolas (17-11): encendido, media, color y coherencia de lo encendido en el rango de las fotos de la ISS,
+//     dos tipos de alumbrado (sodio y LED) y sin trama periódica.
 // Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
 // Uso: node scripts/prueba-luz-urbana.mjs
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -155,6 +158,67 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   console.log(`Velo + luz (alfa medio de la tesela): Nueva York ${aNY.toFixed(2)}, selva ${aSelva.toFixed(3)}`);
   if (aNY < 0.6) mal(`sin velo de exposición sobre Nueva York (alfa ${aNY.toFixed(2)})`);
   if (aSelva > 0.01) mal(`velo sobre la selva (alfa ${aSelva.toFixed(3)})`);
+}
+// 6) Grano de farolas (17-11): a escala de región la ciudad de las fotos de la ISS es un grano de PUNTOS (farolas de sodio y
+//    LED, focos de naves y aparcamientos), no una red de calles continuas en crema. Cuadro de 1920×1080 a z11 (el «z10» del
+//    barrido a 1080) con la tesela RGBA de verdad sobre un suelo de luna gris (0,11), medido con execution/medir_noche.py a
+//    960 como las fotos de la ISS de Nueva York (referencias/noche/FUENTES.md: 2013 / 2017 / 2020):
+//      encendido 13,5 / 17,3 / 9,4 %, media 0,25 / 0,14 / 0,17, R/B de lo encendido 1,78 / 1,21 / 1,06, coherencia 0,49 / 0,44 / 0,39.
+//    Con la luz de antes (calles continuas): coherencia 0,81, encendido 5 %. Y dos tipos de luz (sodio ámbar y LED blanco),
+//    sin trama periódica (execution/detector_bache.py) y sin luz en el mar.
+{
+  const {png} = await import('../servidor/cobertura-teselas.mjs');
+  const componer = async (lon, lat, z, ruta) => {
+    const n = 2 ** z, W = 1920, H = 1080, SUELO_LUNA = 0.11 * 255;
+    const cx = ((lon + 180) / 360) * n * LADO, cy = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
+    const x0 = Math.round(cx - W / 2), y0 = Math.round(cy - H / 2);
+    const out = new Uint8ClampedArray(W * H * 4);
+    for (let ty = Math.floor(y0 / LADO); ty <= Math.floor((y0 + H - 1) / LADO); ty++) {
+      for (let tx = Math.floor(x0 / LADO); tx <= Math.floor((x0 + W - 1) / LADO); tx++) {
+        const b = await teselaLuzUrbana(z, tx, ty);
+        const t = b ? leerPngRGBA(b).rgba : null;
+        for (let j = 0; j < LADO; j++) for (let i = 0; i < LADO; i++) {
+          const X = tx * LADO + i - x0, Y = ty * LADO + j - y0;
+          if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+          const o = (Y * W + X) * 4, q = (j * LADO + i) * 4, A = t ? t[q + 3] / 255 : 0;
+          for (let c = 0; c < 3; c++) out[o + c] = SUELO_LUNA * (1 - A) + (t ? t[q + c] : 0) * A;
+          out[o + 3] = 255;
+        }
+      }
+    }
+    writeFileSync(ruta, png(out, W, H));
+    return out;
+  };
+  const rNY = join(tmp, 'nueva-york-z11.png'), rMa = join(tmp, 'marsella-z11.png');
+  const px = await componer(-73.985, 40.748, 11, rNY);
+  await componer(5.37, 43.296, 11, rMa);
+  const med = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), rNY, rMa, '--json'], {encoding: 'utf8'}));
+  const m = med[rNY], mm = med[rMa];
+  console.log(`Grano NY z10: encendido ${(m.luz * 100).toFixed(1)} % · media ${m.media} · R/B ${m.rb_luz} · coherencia ${m.coherencia_luz} (ISS 9,4–17,3 % · 0,14–0,25 · 1,06–1,78 · 0,39–0,49)`);
+  console.log(`Grano Marsella z10: encendido ${(mm.luz * 100).toFixed(1)} % · media ${mm.media} · coherencia ${mm.coherencia_luz}`);
+  if (m.luz < 0.09 || m.luz > 0.18) mal(`Nueva York: encendido ${(m.luz * 100).toFixed(1)} % fuera del de la ISS (9–17 %)`);
+  if (m.media < 0.12 || m.media > 0.26) mal(`Nueva York: media ${m.media} fuera de la de la ISS (0,14–0,25)`);
+  if (!(m.rb_luz >= 1.06 && m.rb_luz <= 1.78)) mal(`Nueva York: R/B de lo encendido ${m.rb_luz} fuera de la ISS (1,06–1,78)`);
+  if (!(m.coherencia_luz <= 0.5)) mal(`Nueva York: coherencia ${m.coherencia_luz} (> 0,5: red de calles continuas, no grano de farolas)`);
+  if (!(mm.coherencia_luz <= 0.5)) mal(`Marsella: coherencia ${mm.coherencia_luz} (> 0,5)`);
+  if (mm.luz < 0.03) mal(`Marsella: encendido ${(mm.luz * 100).toFixed(1)} % (< 3 %)`);
+  // Dos tipos de luz: entre lo encendido (luminancia > 0,25), sodio (R/B ≥ 1,6) y blanco (R/B ≤ 1,3), cada uno ≥ 10 %.
+  let nS = 0, nB = 0, nL = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const L = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
+    if (L <= 0.25) continue;
+    nL++;
+    const rb = px[i] / Math.max(1, px[i + 2]);
+    if (rb >= 1.6) nS++; else if (rb <= 1.3) nB++;
+  }
+  console.log(`Tipos de luz en NY: sodio ${(nS / nL * 100).toFixed(0)} % · blanco ${(nB / nL * 100).toFixed(0)} % de lo encendido`);
+  if (nS / nL < 0.1 || nB / nL < 0.1) mal('Nueva York: falta uno de los dos tipos de alumbrado (sodio ámbar y LED blanco)');
+  // El detector sale con 1 si algún cuadro tiene un bache: aquí solo se lee su trama.
+  const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), rNY, rMa, '--json', '--regional', '--noche'], {encoding: 'utf8'}).stdout);
+  for (const [r, d] of Object.entries(det)) {
+    console.log(`Trama ${r.split('/').pop()}: ${d.trama}`);
+    if (d.trama > 0.3) mal(`trama periódica en la luz urbana (${r.split('/').pop()}: ${d.trama})`);
+  }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
