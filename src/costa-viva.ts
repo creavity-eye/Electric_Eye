@@ -14,7 +14,7 @@
 // z13,6 por erosión y cambio de la playa), la espuma sigue a OSM. Pendiente: alinearla con el agua detectada en la foto.
 // Determinista: el mismo fotograma da los mismos píxeles (sin reloj interno ni azar).
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
-import {GLSL_RECORTES, recortesTeselas} from './teselas-solape';
+import {GLSL_RECORTES, muestreadorDatos, recortesTeselas, soltarMuestreadores} from './teselas-solape';
 
 export const ID_COSTA = 'costa-viva';
 export const FUENTE_COSTA = 'costa';
@@ -75,8 +75,11 @@ float fbm(vec2 q, float esc) {
 }
 
 void main() {
+  // Derivada antes de cualquier discard y dato con textureLod (16-11, src/agua-viva.ts y scripts/prueba-agua-gpu.mjs):
+  // nada de lo que se lee depende del estado de la textura, de las derivadas tras un discard ni de la GPU.
+  vec2 dq = fwidth(v_q);
   if (recortado(v_uv)) discard;   // lo pinta una tesela de más detalle (src/teselas-solape.ts)
-  vec4 c = texture(u_costa, v_uv);
+  vec4 c = textureLod(u_costa, v_uv, 0.0);
   if (u_diag > 0.5) { if (u_paso > 0.5) fragColor = vec4(c.g < 0.002 ? vec3(1.0, 0.0, 1.0) : vec3(0.0, c.r, 0.0), 1.0); else fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
   if (c.g < 0.002) discard;            // tesela sin costa de mar cerca
   // Exposición al mar abierto (servidor: G): 0 dársena, canal o río mapeado como mar … 1 costa abierta.
@@ -84,7 +87,7 @@ void main() {
   float s = (c.r * 255.0 - 128.0) / 127.0;
   float d = sign(s) * s * s * ${COSTA_D.toFixed(1)};    // + mar, − tierra (m)
   float playa = c.b;
-  float pxm = max(length(fwidth(v_q)), 1e-3);  // metros por píxel de pantalla
+  float pxm = max(length(dq), 1e-3);  // metros por píxel de pantalla
   float dAA = max(pxm, 0.5);
   float mar = smoothstep(-0.5 * dAA, 0.5 * dAA, d);
 
@@ -168,7 +171,8 @@ void main() {
   float zona = (1.0 - smoothstep(0.55, 1.0, x)) * mar;
   float jirones = fbm(v_q + vec2(u_t * 1.2, u_t * 0.4), 9.0);          // espuma rota en jirones
   // Media (de lejos): franja suave más blanca junto a la arena y rota en jirones, sin borde duro.
-  float media = zona * pow(1.0 - x, 1.6) * smoothstep(0.25, 0.75, jirones + 0.35 * (1.0 - x)) * (0.35 + 0.45 * tramo);
+  float media = zona * pow(max(1.0 - x, 0.0), 1.6) *   // base ≥ 0: mar adentro x > 1 y pow(negativo) es NaN en Direct3D
+    smoothstep(0.25, 0.75, jirones + 0.35 * (1.0 - x)) * (0.35 + 0.45 * tramo);
   // Crestas (de cerca): cada ~λ m, avanzan hacia la orilla (periodo 8 s); rompen donde el ruido lo dice.
   float lam = mix(12.0, 20.0, playa);
   float fase = fract(d / lam + u_t / 8.0 + (fbm(v_q, 30.0) - 0.5) * 0.8);
@@ -345,6 +349,7 @@ export class CapaCosta implements CustomLayerInterface {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo!);
 
     const recortes = recortesTeselas(coords);
+    gl.bindSampler(0, muestreadorDatos(gl));
     // Paso 0 (multiplicar la foto) solo en estilos foto; paso 1 (encima) siempre.
     for (const paso of this.foto ? [0, 1] : [1]) {
       if (paso === 0) gl.blendFunc(gl.DST_COLOR, gl.SRC_ALPHA);
@@ -367,14 +372,11 @@ export class CapaCosta implements CustomLayerInterface {
         gl.uniform1f(u.u_projection_transition, pd.projectionTransition);
         gl.uniformMatrix4fv(u.u_projection_fallback_matrix, false, pd.fallbackMatrix);
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindTexture(gl.TEXTURE_2D, tex);   // filtro y borde: los del muestreador de datos (sin tocar la textura de MapLibre)
         gl.drawElements(gl.TRIANGLES, this.nInd, gl.UNSIGNED_SHORT, 0);
       }
     }
+    soltarMuestreadores(gl, [0]);
     gl.disableVertexAttribArray(0);
   }
 }
