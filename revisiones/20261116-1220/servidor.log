@@ -15,3 +15,4 @@
   Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
   Previsión: banco de la página 1: 1,94 fotogramas/s → ~19 min 16 s con 1 página
   Render 10 % · 223 s · quedan ~1755 s
+  [render 1] perfil: 761 ms por fotograma (300 grabados) · esperarListo 472 ms (62 %) · gpu.mapa 70 ms (9 %) · aplicarElementos 73 ms (10 %) · componerMapa 243 ms (32 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 0 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 7 ms (1 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
