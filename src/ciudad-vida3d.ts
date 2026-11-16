@@ -32,6 +32,7 @@ import {RejillaTerreno, versionTerreno} from './terreno-ciudad';
 import {OPTIMIZAR_3D} from './optimizar3d';
 import {hastaElFinal, reloj, toca} from './trozos';
 import {enRendimiento} from './fluidez';
+import {situarCamara} from './camara-capa3d';
 
 // ── Configuración ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -920,6 +921,7 @@ class CapaVida implements CustomLayerInterface {
   escena = new THREE.Scene();
   raiz = new THREE.Group();
   camara = new THREE.Camera();
+  private total = new THREE.Matrix4();
   private map: MapLibre | null = null;
   private renderer: THREE.WebGLRenderer | null = null;
   /** Con relieve 3D (capas planas): se pintan en las teselas del terreno, que MapLibre extiende sobre él. */
@@ -957,8 +959,10 @@ class CapaVida implements CustomLayerInterface {
     if (!m) return;
     // La y local va al norte y la de Mercator al sur: el giro va en la escala de la raíz (preparar), no en la proyección,
     // para que Three.js sepa que el modelo está espejado y no descarte las caras de delante.
-    this.camara.projectionMatrix.fromArray(Array.from(o.defaultProjectionData.mainMatrix))
-      .multiply(new THREE.Matrix4().makeTranslation(m.ox, m.oy, 0));
+    // Cámara real (src/camara-capa3d.ts): el ojo del sombreador en su sitio (la luz de los coches, farolas y barcos), no en el
+    // origen local del marco con la vista en la identidad.
+    situarCamara(this.camara, this.total.fromArray(Array.from(o.defaultProjectionData.mainMatrix))
+      .multiply(new THREE.Matrix4().makeTranslation(m.ox, m.oy, 0)), `vida-${this.nombre}`);
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     this.renderer.resetState();
@@ -976,6 +980,11 @@ class CapaVida implements CustomLayerInterface {
     const n = 2 ** z;
     const x0 = x / n + (o.tileID.wrap ?? 0), y0 = y / n;
     // clip x = 2 (mx − x0) n − 1; clip y = 1 − 2 (my − y0) n; profundidad 0 (sin prueba de profundidad).
+    // Ortogonal y cenital: aquí no hay ojo. La vista vuelve a la identidad (si no, se quedaba la traslación al ojo que puso
+    // render() en otro fotograma y la tesela salía desplazada) y toda la matriz va en la proyección.
+    this.camara.matrixWorld.identity();
+    this.camara.matrixWorldInverse.identity();
+    this.camara.position.set(0, 0, 0);
     this.camara.projectionMatrix.set(
       2 * n, 0, 0, -2 * x0 * n - 1,
       0, -2 * n, 0, 1 + 2 * y0 * n,

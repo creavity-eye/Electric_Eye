@@ -34,6 +34,7 @@ import {piezaPorClave} from './catalogo3d';
 import {ESCALA_PIEZAS} from './escala-estado';
 import type {ElemAtaque, LonLat} from './proyecto';
 import {anotar, medir} from './perfil';
+import {situarCamara} from './camara-capa3d';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
@@ -383,6 +384,8 @@ class CapaAtaques implements CustomLayerInterface {
   private renderer: THREE.WebGLRenderer | null = null;
   private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
   private camara = new THREE.Camera();
+  /** Matriz completa de MapLibre en el marco local (proyección × vista × origen): de mundo local a recorte. */
+  private total = new THREE.Matrix4();
   private escena = new THREE.Scene();
   private hechos = new Map<string, Construido>();
   private esperas = new Map<string, number>();
@@ -537,8 +540,13 @@ class CapaAtaques implements CustomLayerInterface {
     // Marco común: el origen del primer ataque o, en un combate urbano, su blanco (medidas reales cerca de él).
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const o = MercatorCoordinate.fromLngLat({lng: ref(visibles[0].e)[0], lat: ref(visibles[0].e)[1]}, 0);
-    this.camara.projectionMatrix = new THREE.Matrix4().fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
+    // Cámara real (src/camara-capa3d.ts): el ojo del sombreador en su sitio, no en el origen local del marco. Con la vista en
+    // la identidad, el especular y el Fresnel de la torre, la pila y los misiles (MeshStandardMaterial), el borde blando de
+    // las estelas (vV = −mv) y la cara de la llama (src/llama-incandescente.ts) miraban hacia el pie del primer ataque.
+    // `this.total` (proyección × vista × marco) es lo que leen PANTALLA y el foco de las partículas.
+    this.total.fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    situarCamara(this.camara, this.total, 'ataques');
     let primero: Construido | null = null;
     const activos: [Construido, Ataque3d][] = [];
     for (const d of visibles) {
@@ -559,7 +567,7 @@ class CapaAtaques implements CustomLayerInterface {
     // dar a la cabeza, la estela y los estallidos un tamaño mínimo en píxeles.
     if (primero) this.fijarFoco(primero);
     RESOLUCION.value.set(this.gl!.drawingBufferWidth, this.gl!.drawingBufferHeight);
-    PANTALLA.matriz.copy(this.camara.projectionMatrix);
+    PANTALLA.matriz.copy(this.total);
     PANTALLA.activa = true;
     // Sol real del sitio en los estilos de foto (src/luz-piezas3d.ts, solEnLugar): el mismo que sombrea el relieve de la foto
     // y proyecta las sombras de la plataforma (src/plataforma-terreno.ts); la cara iluminada de la torre y su sombra en el
@@ -600,7 +608,7 @@ class CapaAtaques implements CustomLayerInterface {
    * segmento de 1 km paralelo a la pantalla (perpendicular al rumbo de la cámara) en el ancla del primer ataque.
    */
   private fijarFoco(h: Construido) {
-    const m = new THREE.Matrix4().multiplyMatrices(this.camara.projectionMatrix, h.efecto.grupo.matrixWorld);
+    const m = new THREE.Matrix4().multiplyMatrices(this.total, h.efecto.grupo.matrixWorld);
     const b = (this.map.getBearing() * Math.PI) / 180;
     const L = 1000;
     // Se mide en el centro de la vista (con su elevación), no en el ancla: con la cámara de seguimiento sobre el Índico
