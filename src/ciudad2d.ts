@@ -95,6 +95,11 @@ export type ParamsCiudad = {
   luces?: boolean;
   /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
   fotoAlta?: boolean;
+  /**
+   * Nombres de ciudades, pueblos y aldeas de OSM a escala de región (capasLugaresOsm, desde z7; 16-11). Lo decide el estilo
+   * (LUGARES_OSM de src/estilos.ts) y la pieza (ciudades encendidas y sin «solo la historia»).
+   */
+  lugares?: boolean;
 };
 
 /**
@@ -293,24 +298,30 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   }
   // Calles a ras de suelo: primero todos los bordes, luego todos los rellenos (los cruces quedan limpios).
   const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['bridge', 'tunnel']]]]]);
-  for (const c of J) {
-    capas.push({id: `plano-borde-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, 12),
-      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'butt', 'line-join': 'round'},
-      paint: {'line-color': c.borde, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'],
-        ...c.w.flatMap(([z, w]) => [z, w * 1.45 + (z >= 14 ? 0.8 : 0.4)])])}});
-  }
   // Red troncal desde su propio zoom (15-11, barrido de los 16 estilos: a z10 ningún estilo dibujaba una carretera y en
   // «minimal» Nueva York era tierra pálida vacía, nitidez 2,4; un mapa claro profesional de la misma escala —USGS Topo
   // z10, dominio público— da 19–30 con sus autopistas y troncales). Autopistas desde z9 y principales desde z10, con un
   // fundido de 0,8 niveles; el resto del plano sigue entrando a z10,4–11.
   const mayor = (c: {id: string}) => c.id === 'troncal' || c.id === 'principal';
+  // Y con su BORDE desde ese mismo zoom (16-11, encargo cartografia-rotulos): a z10 la autopista crema de 1,3 px sobre el papel
+  // crema no se leía (documental y atlas de Nueva York: contraste 0,28 y 0,33 frente a 0,62 de National Geographic real, cuya
+  // red troncal es un trazo con filo oscuro; Positron real también la perfila: highway_motorway_casing desde z6). El filo, el
+  // de escala de calle; en las noches con luces, apagado como su relleno.
+  const opMayor = (c: {min: number}) => (p.luces
+    ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 0.2, 12.3, 0.2, 13.5, 1])
+    : e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1]));
+  for (const c of J) {
+    capas.push({id: `plano-borde-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, 12),
+      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': c.borde, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'],
+        ...c.w.flatMap(([z, w]) => [z, w * 1.45 + (z >= 14 ? 0.8 : 0.4)])]),
+        ...(mayor(c) ? {'line-opacity': opMayor(c)} : {})}});
+  }
   for (const c of J) {
     capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, Z0),
       filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': c.fill, 'line-width': ancho(c.w),
-        'line-opacity': mayor(c) ? (p.luces
-          ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 0.2, 12.3, 0.2, 13.5, 1])
-          : e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1])) : entrada()}});
+        'line-opacity': mayor(c) ? opMayor(c) : entrada()}});
   }
   // Caminos y peatonales.
   capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,
@@ -431,6 +442,60 @@ const POI_UTIL = e(['all', ['<=', ['coalesce', ['get', 'rank'], 99], 12], ['has'
   ['<=', ['coalesce', ['get', 'rank'], 99], 3],
   ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['attraction', 'museum', 'castle', 'place_of_worship', 'stadium',
     'monument', 'town_hall', 'zoo']]]]);
+/**
+ * Lugares de OSM a escala de región (16-11, encargo cartografia-rotulos). Positron real (OpenFreeMap, capturado con el mismo
+ * MapLibre en el mismo punto, zoom e inclinación: scripts/qa/referente-openfreemap.mjs) nombra a z10 en Nueva York ~45
+ * ciudades, pueblos y aldeas (Paterson, Clifton, Hackensack, Jersey City, Bayonne, Elizabeth…) y en Marsella sus villas
+ * (Aubagne, Martigues, La Ciotat…); nuestros estilos solo los ~4 de Natural Earth y el cuadro era un papel sin nombres.
+ * Jerarquía tipográfica de Positron (label_city/label_town/label_village): ciudad > pueblo > aldea en tamaño (×1,2 por
+ * nivel), negro sobre halo del papel, punto hasta z10 y el nombre encima del punto. Las ciudades que Natural Earth ya
+ * rotula (OpenMapTiles les da su scalerank: rank ≤ 10) quedan fuera, nunca dos nombres para un punto; la capa va DEBAJO
+ * de las ciudades del mapa base (pierde las colisiones) y bajo un texto, una placa o un panel de la pieza se apaga
+ * (feature-state 'tapada', src/capas.ts lugaresTapados). Mismo nombre propio local en ES y EN (nombreLocal), como los
+ * barrios: «Jersey City» y no «Ciudad de Jersey» junto a «New Rochelle».
+ */
+export const CAPA_LUGARES_OSM = 'plano-rotulo-lugar';
+/** Zoom desde el que entran ciudades y pueblos (las aldeas, en su capa, desde LUGARES_Z_ALDEA). */
+export const LUGARES_Z = 7;
+export const LUGARES_Z_ALDEA = 9;
+/** Clases de cada capa (también lo usa la prueba): ciudades y pueblos sin rango de Natural Earth (rank > 10), y aldeas. */
+const sinRangoNE = ['>', ['to-number', ['coalesce', ['get', 'rank'], 99]], 10];
+export const FILTRO_LUGARES = e(['all', ['in', ['get', 'class'], ['literal', ['city', 'town']]], sinRangoNE]);
+export const FILTRO_ALDEAS = e(['all', ['==', ['get', 'class'], 'village'], sinRangoNE]);
+/** Tamaño (px a 960) de cada clase según el zoom: el de Positron, exponencial 1,2. */
+export const TAM_LUGAR: Record<'city' | 'town' | 'village', [number, number][]> = {
+  city: [[4, 11], [7, 13], [11, 18]], town: [[7, 12], [11, 14]], village: [[7, 10], [11, 12]]};
+/** Tamaño de una clase a un zoom (interpolación exponencial 1,2 entre las paradas de TAM_LUGAR). */
+export const tamanoLugar = (cl: keyof typeof TAM_LUGAR, z: number) => {
+  const t = TAM_LUGAR[cl];
+  if (z <= t[0][0]) return t[0][1];
+  for (let i = 1; i < t.length; i++) if (z <= t[i][0]) {
+    const [z0, a] = t[i - 1], [z1, b] = t[i];
+    return a + ((b - a) * (1.2 ** (z - z0) - 1)) / (1.2 ** (z1 - z0) - 1);
+  }
+  return t.at(-1)![1];
+};
+export const capasLugaresOsm = (p: ParamsCiudad): Capa[] => {
+  const k = coloresCiudad(p);
+  const esc = p.esc ?? 1;
+  const porClase = (z: number) => e(['match', ['get', 'class'], 'city', tamanoLugar('city', z) * esc, 'town', tamanoLugar('town', z) * esc,
+    tamanoLugar('village', z) * esc]);
+  const tapada = e(['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]);
+  const capa = (id: string, minzoom: number, filter: ExpressionSpecification): Capa => ({id, type: 'symbol', source: S, 'source-layer': 'place',
+    minzoom, filter,
+    layout: {'text-field': nombreLocal(), 'text-font': e(['match', ['get', 'class'], 'city', ['literal', p.letra.media], ['literal', p.letra.recta]]),
+      'text-size': e(['interpolate', ['exponential', 1.2], ['zoom'], 7, porClase(7), 9, porClase(9), 11, porClase(11), 14, porClase(14)]),
+      'text-anchor': 'bottom', 'text-offset': [0, -0.15], 'text-max-width': 8, 'text-padding': 3 * esc,
+      // Ciudad antes que pueblo; dentro de cada clase, el rango de OpenMapTiles (población).
+      'symbol-sort-key': e(['+', ['match', ['get', 'class'], 'city', 0, 'town', 100, 200], ['to-number', ['coalesce', ['get', 'rank'], 99]]]),
+      // Punto hasta z10, como Positron (de más cerca el plano ya enseña el pueblo); el disco de capas.ts.
+      'icon-image': e(['step', ['zoom'], `mm-punto|${k.tinta}|${k.halo}|4`, 10, '']),
+      'icon-size': e(['match', ['get', 'class'], 'city', 3.2 / 15, 2.4 / 15])},
+    paint: {'text-color': k.tinta, 'text-halo-color': k.halo, 'text-halo-width': 1.3, 'text-halo-blur': 0.5,
+      'text-opacity': tapada, 'icon-opacity': tapada}});
+  // Las aldeas, debajo (se colocan después y ceden el sitio a ciudades y pueblos).
+  return [capa(`${CAPA_LUGARES_OSM}-aldea`, LUGARES_Z_ALDEA, FILTRO_ALDEAS), capa(CAPA_LUGARES_OSM, LUGARES_Z, FILTRO_LUGARES)];
+};
 export const capasCiudadRotulos = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const esc = p.esc ?? 1;
@@ -612,6 +677,6 @@ const integrarRotulos = (capas: LayerSpecification[], p: ParamsCiudad) => {
   const iRot = idx('mm-pins-punto');
   const iCiudad = capas.findIndex((l) => l.id.startsWith('ciudades-texto-'));
   const iPon = iRot >= 0 ? iRot + 1 : capas.length;
-  capas.splice(iCiudad >= 0 ? Math.min(iCiudad, iPon) : iPon, 0, ...capasCiudadRotulos(p));
+  capas.splice(iCiudad >= 0 ? Math.min(iCiudad, iPon) : iPon, 0, ...(p.lugares ? capasLugaresOsm(p) : []), ...capasCiudadRotulos(p));
   return capas;
 };

@@ -9,7 +9,7 @@
 //   node scripts/qa/cazar.mjs --rapida            → selección de la puerta (< 10 min); sale con 1 si hay hallazgos altos
 //   node scripts/qa/cazar.mjs                     → completo (cada noche): ~180 proyectos, ~850 fotogramas
 //   node scripts/qa/cazar.mjs --solo=bogota       → solo los casos cuyo id casa con la expresión
-//   opciones: --puerto=N  --dist=carpeta (otra compilación)  --fotos=N  --sin-hojas  --informe=docs/qa
+//   opciones: --puerto=N  --dist=carpeta (otra compilación)  --fotos=N  --sin-hojas  --informe=docs/qa  --fotogramas=.tmp/f
 // Escribe docs/qa/<fecha>-cazador[-rapida].md (+ .json) y las hojas de contactos en docs/img/qa/<fecha>/<caso>.jpg
 // (la rápida, en .tmp/qa/). Nunca deja vivos el Chromium ni el vite preview (los mata por su PID).
 import {spawn} from 'node:child_process';
@@ -32,6 +32,9 @@ const SOLO = opcion('solo', null);
 const PUERTO = Number(opcion('puerto', 6000 + (process.pid % 1000) * 7));
 const DIST = opcion('dist', null);
 const HOJAS = !args.includes('--sin-hojas');
+// --fotogramas=DIR (16-11): guarda además cada fotograma suelto (<caso>-t<t>.jpg) para medirlo contra su referente real
+// (execution/medir_contraste.py, scripts/qa/referente-openfreemap.mjs) y montar láminas antes · después · referente.
+const FOTOGRAMAS = opcion('fotogramas', null);
 const FECHA = new Date().toISOString().slice(0, 10);
 const DIR_INFORME = join(RAIZ, opcion('informe', RAPIDA ? '.tmp/qa' : 'docs/qa'));
 const DIR_HOJAS = RAPIDA ? join(RAIZ, '.tmp/qa/hojas') : join(RAIZ, 'docs/img/qa', FECHA);
@@ -308,6 +311,10 @@ try {
         const medidas = f.url ? await pag.evaluate(async ([url, ciu, fb, fm]) => new Function(`return (${fm})`)()(url, ciu, fb),
           [f.url, info?.ciudades ?? [], fnBlancos, fnMedir]) : null;
         fotos.push({t: f.t, url: f.url, cajas: f.cajas, info, medidas, zoom: info?.zoom});
+        if (FOTOGRAMAS && f.url) {
+          mkdirSync(join(RAIZ, FOTOGRAMAS), {recursive: true});
+          writeFileSync(join(RAIZ, FOTOGRAMAS, `${caso.id}-t${f.t}.jpg`), Buffer.from(f.url.split(',')[1], 'base64'));
+        }
       }
     } catch (e) {
       cuelgue = String(e.message ?? e).split('\n')[0].slice(0, 200);
