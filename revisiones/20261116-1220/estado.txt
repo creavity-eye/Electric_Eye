@@ -1,15 +1,14 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 16/11/2026, 12:36:30
+Actualizado: 16/11/2026, 12:37:23
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
-Fase: RENDERIZANDO
-Avance: 1735 de 2280 fotogramas (76 %) · piezas 5 de 8 terminadas
-Páginas (1): p1 pieza 6/8 dibujando 235/300
+Fase: LISTO
+Avance: 2280 de 2280 fotogramas (100 %)
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 5,53 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 7,1 GB
-Tiempo: 14 min 33 s transcurridos · quedan ~1 min 48 s (medido) · fin previsto 12:38
+Memoria libre: 10,7 GB
+Tiempo: 15 min 26 s transcurridos
 Previsión: banco de la página 1: 1,94 fotogramas/s → ~19 min 16 s con 1 página
-Coste medido (página 1): 508 ms por fotograma (1500 grabados) · esperarListo 309 ms (61 %) · gpu.mapa 64 ms (13 %) · aplicarElementos 50 ms (10 %) · componerMapa 245 ms (48 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 6 ms (1 %) · gpu.overlay 10 ms (2 %) · analisisCalidad 5 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+Coste medido (página 1): 353 ms por fotograma (2280 grabados) · esperarListo 309 ms (87 %) · gpu.mapa 64 ms (18 %) · aplicarElementos 50 ms (14 %) · componerMapa 245 ms (69 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 17 ms (5 %) · gpu.overlay 12 ms (4 %) · analisisCalidad 5 ms (1 %) · hojas 2 ms (1 %) · codificar 1 ms (0 %)
+Último aviso: No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
 Último error: ninguno
 
-Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
+LISTO en 15 min 26 s → C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 3.mp4
