@@ -183,6 +183,9 @@ const pasos = [
   // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
   // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
   ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
+  // Grabado a escala de continente (16-11): normales por la línea de máxima pendiente, filas desfasadas y teselas hasta z6
+  // (antes, rejillas de periodo fijo ampliadas ×4 a z7: trama 0,35 en Cusco; el grabado real de 1893, 0,12–0,27).
+  ['Grabado: normales por la pendiente y sin sello', 'python3', ['scripts/prueba-grabado-trazos.py']],
   // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
   // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
   ['Noche a escala de región y ciudad', 'node', ['scripts/prueba-luces-noche.mjs']],
