@@ -1,0 +1,32 @@
+﻿python : Traceback (most recent call last):
+En C:\electric-eye\scripts\pc\juez-revision.ps1: 17 Carácter: 3
++   python "$Repo\execution\juez_entrega.py" --mp4 $Mp4 --proyecto (Joi ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\electric-eye\execution\juez_entrega.py", line 411, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "C:\electric-eye\execution\juez_entrega.py", line 378, in main
+    hz, filas, cab, meta = juzgar_carpeta(carpeta)
+                           ~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\electric-eye\execution\juez_entrega.py", line 218, in juzgar_carpeta
+    hz, cab = leer_critico(d)
+              ~~~~~~~~~~~~^^^
+  File "C:\electric-eye\execution\juez_entrega.py", line 204, in leer_critico
+    critico_video.main(str(carpeta))
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\electric-eye\execution\critico_video.py", line 576, in main
+    (d / 'informe.md').write_text('\n'.join(lin) + '\n')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tante\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 555, in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\tante\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py", line 652, in write_text
+    return f.write(data)
+           ~~~~~~~^^^^^^
+  File "C:\Users\tante\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2264' in position 454: character maps to <undefined>
