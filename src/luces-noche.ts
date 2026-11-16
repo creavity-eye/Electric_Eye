@@ -46,8 +46,12 @@ const e = (x: unknown) => x as ExpressionSpecification;
  * Opacidad del Black Marble con el zoom: la imagen mientras su dato alcanza; después, la envolvente, DEBAJO de las calles.
  * Probado encima (modulando las calles con la luz medida, 15-11): la ciudad quedaba tras un velo pardo, una niebla.
  */
-export const opacidadBlackMarble = (op = 1) => e(['interpolate', ['linear'], ['zoom'], BM_PLENO, op, BM_FIN, ENVOLVENTE * op,
-  12, ENVOLVENTE * op * 0.75, 13.5, 0]);
+// Con la luz urbana de datos (capaLuzUrbana, entera desde z8,8) la envolvente baja a CON_LUZ_URBANA de su valor: ya no
+// hace falta para decir dónde está la ciudad y, entera, levantaba todo Nueva York a un beige lechoso (media del cuadro
+// 0,33 a z10 frente a 0,14–0,25 de las fotos de la ISS; 16-11).
+export const CON_LUZ_URBANA = 0.35;
+export const opacidadBlackMarble = (op = 1) => e(['interpolate', ['linear'], ['zoom'], BM_PLENO, op, BM_FIN, +(ENVOLVENTE * op * CON_LUZ_URBANA).toFixed(4),
+  12, +(ENVOLVENTE * op * 0.75 * CON_LUZ_URBANA).toFixed(4), 13.5, 0]);
 /** Brillo máximo del Black Marble: entero mientras es la imagen, comprimido cuando es la envolvente. */
 export const brilloBlackMarble = () => e(['interpolate', ['linear'], ['zoom'], BM_PLENO, 1, BM_FIN, BRILLO_ENVOLVENTE]);
 /** Los círculos de ciudad de Natural Earth (luces sin red): solo de lejos. */
@@ -106,6 +110,17 @@ const entrada = (desde: number, max: number) => {
 };
 
 /**
+ * Opacidad del halo de una clase: como `entrada`, pero mientras la luz urbana de región está entera (hasta z12,3) el halo va
+ * al 40 % (la difusión ya va en el ráster) y sube al pleno a z13,5. Paradas siempre crecientes (MapLibre rechaza el estilo
+ * entero si no lo son: las clases que entran después de z12,3 llevan la entrada normal).
+ */
+export const haloCalle = (desde: number, max: number) => {
+  const a = Math.max(desde, LUCES_INI), b = Math.max(a + 0.8, LUCES_PLENO);
+  if (b >= 12.3) return entrada(desde, max);
+  return e(['interpolate', ['linear'], ['zoom'], a, 0, b, +(max * 0.4).toFixed(4), 12.3, +(max * 0.4).toFixed(4), 13.5, max]);
+};
+
+/**
  * Capas de las luces de ciudad (S: la fuente vectorial de la ciudad, FUENTE_CIUDAD de src/ciudad3d.ts). Van encima del suelo y del plano de
  * ciudad y debajo de las anotaciones (velo de foco, rutas, pines) y de los rótulos.
  * `fuerza`: 1 en 'luces' (todo el estilo es la luz); algo menos en 'noche-dramatica', que lleva más luna.
@@ -119,7 +134,10 @@ export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] =>
     {id: 'luces-tejido', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: LUCES_INI,
       filter: e(['in', ['get', 'class'], ['literal', USOS_LUZ]]),
       paint: {'fill-color': LUZ_TEJIDO, 'fill-antialias': true,
-        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], LUCES_INI, 0, LUCES_PLENO, 0.3 * fuerza, 11.5, 0.22 * fuerza, 13.5, 0])}},
+        // A z9–12 el tejido lo pone la luz urbana de datos (las calles de barrio de verdad, por área); aquí queda un fondo
+        // tenue para los usos sin calles en la tesela fina.
+        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], LUCES_INI, 0, LUCES_PLENO, 0.3 * fuerza * CON_LUZ_URBANA * 0.4,
+          11.5, 0.22 * fuerza * CON_LUZ_URBANA * 0.4, 13.5, 0])}},
   ];
   for (const c of CLASES_LUZ) {
     const filtro = e(['all', ['in', ['get', 'class'], ['literal', c.clases]], sinTunel, ['==', ['geometry-type'], 'LineString']]);
@@ -127,7 +145,8 @@ export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] =>
     capas.push({id: `luces-halo-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, LUCES_INI) - 0.01,
       filter: filtro, layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': LUZ_HALO, 'line-width': ancho(c.nucleo, 2.6), 'line-blur': ancho(c.nucleo, 2),
-        'line-opacity': entrada(c.min, 0.2 * c.brillo * fuerza)}});
+        // El halo de lejos ya va en la luz urbana (difusión de ~150 m): las líneas lo ponen solo de cerca.
+        'line-opacity': haloCalle(c.min, 0.2 * c.brillo * fuerza)}});
     // Núcleo: la fila de luminarias, fina y casi blanca.
     capas.push({id: `luces-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, LUCES_INI) - 0.01,
       filter: filtro, layout: {'line-cap': 'round', 'line-join': 'round'},

@@ -43,8 +43,13 @@ const aZoom = (v, z) => {
   for (let i = 0; i + 2 < p.length; i += 2) if (z <= p[i + 2]) return p[i + 1] + ((p[i + 3] - p[i + 1]) * (z - p[i])) / (p[i + 2] - p[i]);
   return p[p.length - 1];
 };
+const {validateStyleMin} = await import('@maplibre/maplibre-gl-style-spec');
 for (const id of ['luces', 'noche-dramatica', 'noche']) {
   const e = await construirEstilo(id, {idioma: 'es', relieve: true, globo: false, ciudad: true, luzRelieve: true});
+  // El estilo entero tiene que validar: una interpolación con paradas que no crecen (el halo de las calles de barrio, 16-11)
+  // hace que MapLibre rechace el estilo y el mapa no carga nunca («no terminó de cargar en 180 s» en el barrido).
+  const errores = validateStyleMin(e).filter((x) => /luces|luz-urbana/.test(x.message));
+  for (const x of errores) mal(`${id}: estilo inválido: ${x.message}`);
   const capa = e.layers.find((l) => l.id === 'luces-urbanas');
   if (id === 'noche') { if (capa) mal('«noche» (Warm Black, sin luces) lleva luz urbana'); continue; }
   if (!capa) { mal(`${id}: sin la capa «luces-urbanas»`); continue; }

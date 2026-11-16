@@ -54,7 +54,10 @@ const capas = L.capasLucesCiudad('ee-ciudad', 1);
 const nucleos = capas.filter((c) => c.id.startsWith('luces-calle-'));
 ok(nucleos.length === 5 && nucleos.every((c) => Math.max(...c.paint['line-opacity'].slice(3).filter((_, i) => i % 2)) < 0.9),
   'ninguna clase de calle a pleno (entre ciudades casi nada está alumbrado)');
-ok(capas.every((c) => c.source === 'ee-ciudad' && (c.minzoom ?? 0) >= L.LUCES_INI - 0.02), 'todas de la fuente de la ciudad y desde el relevo');
+// La luz urbana de región (16-11) es un ráster del servidor con su propia fuente (scripts/prueba-luz-urbana.mjs).
+ok(capas.filter((c) => c.id !== 'luces-urbanas').every((c) => c.source === 'ee-ciudad' && (c.minzoom ?? 0) >= L.LUCES_INI - 0.02)
+  && capas.some((c) => c.id === 'luces-urbanas' && c.source === L.FUENTE_LUZ_URBANA && c.minzoom >= L.LUCES_INI),
+  'todas de la fuente de la ciudad (o la luz urbana de región, la suya) y desde el relevo');
 
 // 4. Luna.
 const luna = L.capasLuna('luces', [[7, 0], [8.8, 1]]);

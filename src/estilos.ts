@@ -157,9 +157,12 @@ export const PALETAS: Record<EstiloId, Paleta> = {
     acento: '#FFB347',
   },
   // Minimal: limpio, tipo explicador.
+  // Agua de Positron real (OpenFreeMap, rgb(194, 200, 202), 16-11): con #DDE3E8 el agua de Nueva York y Marsella a z10 salía
+  // tan clara o más que la tierra sombreada (−0,09…0,00 de luminancia), y en Positron, Bright, National Geographic y el relieve
+  // de Esri la tierra va 0,09–0,17 por encima del agua (execution/referentes_contraste.py): sin eso no se lee la costa.
   minimal: {
-    espacio: '#F4F2EE', oceano: '#DDE3E8', tierra: '#FFFFFF', frontera: '#B8BCC2', costa: '#C9CED4',
-    provincia: 'rgba(0,0,0,0.08)', rio: '#C9D3DC', lago: '#DDE3E8',
+    espacio: '#F4F2EE', oceano: '#C2C8CA', tierra: '#FFFFFF', frontera: '#B8BCC2', costa: '#B3BABE',
+    provincia: 'rgba(0,0,0,0.08)', rio: '#B9C1C6', lago: '#C2C8CA',
     etiquetaPais: '#4A4F57', haloPais: 'rgba(255,255,255,0.9)', ciudad: '#2E3238', ciudadTexto: '#2E3238',
     haloCiudad: 'rgba(255,255,255,0.9)', mar: '#8A99A8', sombra: '#5A6470', luz: '#FFFFFF', intensidadRelieve: 0.2,
     politico: ['#F3F0E8', '#EEF1F4', '#F1EEF3', '#EEF3EF', '#F4F1EC', '#EFEFF1', '#F2EFEA'],
