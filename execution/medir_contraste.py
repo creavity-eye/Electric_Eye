@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Contraste de un fotograma con la MISMA cuenta que el LAVADO del cazador (scripts/qa/detectores.mjs, medirFoto).
+
+Imagen reducida a 320 px de ancho, luminancia Rec. 709 sobre los valores sRGB (sin linealizar, como el cazador),
+histograma de 256 cubos y p98 − p2 con «el primer cubo cuya cuenta acumulada llega a q·n». Además da la media, la
+saturación media (máx − mín) / máx y la fracción de agua (azul > rojo + 0,06 con croma > 0,08), que el cazador usa para
+eximir el mar abierto.
+
+Sirve para medir referentes reales (satélite, atlas impresos, mapas de OpenFreeMap, Black Marble, fotos de la ISS) por
+el MISMO camino que nuestros fotogramas antes de tocar el arte o el umbral (aprendizajes del 14-11 y 15-11).
+
+Uso:
+  python3 execution/medir_contraste.py img1.jpg [img2.jpg …]          # una línea por imagen
+  python3 execution/medir_contraste.py --hoja hoja.jpg                 # los 4 fotogramas de una hoja del barrido global
+  python3 execution/medir_contraste.py --json img…                     # salida JSON
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import numpy as np
+from PIL import Image
+
+ANCHO = 320
+# Hojas del barrido global (scripts/qa/cazar.mjs): 3 columnas de 384×216 px, cuadros en estas esquinas (z6, z10, z14, z17).
+CUADROS_HOJA = [(8, 34), (400, 34), (792, 34), (8, 296)]
+TAM_HOJA = (384, 216)
+
+
+def medir(img: Image.Image) -> dict:
+    """Medidas del cazador sobre una imagen PIL (RGB)."""
+    img = img.convert('RGB')
+    h = max(1, round(img.height * ANCHO / img.width))
+    # El lienzo de Chromium reduce con un filtro de área: BOX es lo más parecido (error medido < 0,02 en p98 − p2).
+    d = np.asarray(img.resize((ANCHO, h), Image.BOX), dtype=np.float64) / 255.0
+    r, g, b = d[..., 0], d[..., 1], d[..., 2]
+    L = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    mx = d.max(axis=2)
+    mn = d.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-9), 0)
+    agua = (b > r + 0.06) & (mx - mn > 0.08)
+    hist = np.bincount(np.clip(np.round(L * 255).astype(int), 0, 255).ravel(), minlength=256)
+    acc = np.cumsum(hist)
+    n = L.size
+
+    def pct(q: float) -> float:
+        i = int(np.argmax(acc >= q * n))
+        return i / 255
+
+    return {'media': float(L.mean()), 'rango': pct(0.98) - pct(0.02), 'p2': pct(0.02), 'p98': pct(0.98),
+            'sat': float(sat.mean()), 'agua': float(agua.mean())}
+
+
+def cuadros_hoja(ruta: str) -> list[Image.Image]:
+    """Los 4 fotogramas (z6, z10, z14, z17) de una hoja del barrido global."""
+    im = Image.open(ruta).convert('RGB')
+    w, h = TAM_HOJA
+    return [im.crop((x, y, x + w, y + h)) for x, y in CUADROS_HOJA]
+
+
+def main(args: list[str]) -> int:
+    como_json = '--json' in args
+    args = [a for a in args if a != '--json']
+    salida = []
+    if args and args[0] == '--hoja':
+        for ruta in args[1:]:
+            for z, c in zip((6, 10, 14, 17), cuadros_hoja(ruta)):
+                salida.append({'img': f'{ruta}#z{z}', **medir(c)})
+    else:
+        for ruta in args:
+            salida.append({'img': ruta, **medir(Image.open(ruta))})
+    if como_json:
+        print(json.dumps(salida, indent=1))
+    else:
+        for s in salida:
+            print(f"rango {s['rango']:.3f}  media {s['media']:.3f}  p2 {s['p2']:.3f}  p98 {s['p98']:.3f}  "
+                  f"sat {s['sat']:.3f}  agua {s['agua']:.2f}  {s['img']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

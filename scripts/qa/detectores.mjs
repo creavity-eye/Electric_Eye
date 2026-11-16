@@ -32,7 +32,10 @@ export const UMBRAL = {
   planoCeldas: 0.8, // fracción de celdas 8×8 sin detalle para llamarlo plano
   ciudadZoom: 10.5, // a partir de este zoom una ciudad grande en cuadro tiene que verse como ciudad
   ciudadPob: 500000, // población mínima para exigirlo
-  rango: 0.3, // p98 − p2 de luminancia por debajo: contraste lavado
+  rango: 0.3, // p98 − p2 de luminancia por debajo: contraste lavado (sin género conocido; ver contrasteLavado)
+  rangoCarta: 0.16, // cartografía (papel y tinta): justo bajo el mapa profesional real más plano de una ciudad (0,165)
+  rangoOscuro: 0.2, // foto y noche: plano Y claro (velo); oscuro y plano es la selva o la noche reales
+  mediaVelo: 0.25, // luminancia media desde la que un cuadro de foto o de noche plano está velado
   saturacion: 0.045, // saturación media por debajo (estilos de color)
   marAbierto: 0.85, // fracción del cuadro en tono de agua a partir de la que es mar abierto (liso legítimo)
   rangoMonocromo: 0.45, // un cuadro sin color pero con este contraste es un monocromo buscado (vista térmica)
@@ -46,6 +49,25 @@ const SIN_COLOR = new Set(['grabado', 'minimal', 'documental', 'noche', 'luces',
 // Estilos de noche (src/luces-noche.ts): el suelo sin luces es oscuro y casi liso (Black Marble del Congo: 98 % de celdas
 // planas; tierra a la luz de la luna en ISS023-E-29061: desviación por bloques 0,011). Ver nocheSinLuces.
 const NOCHE = new Set(['luces', 'noche', 'noche-dramatica']);
+/**
+ * ¿Contraste lavado? Por género (16-11, barrido de los 16 estilos: ~40 avisos LAVADO). Calibrado con referentes REALES del
+ * mismo sitio y escala medidos con la misma cuenta (execution/medir_contraste.py, execution/referentes_contraste.py;
+ * cifras y malos conocidos en scripts/qa/calibracion-lavado.json, prueba scripts/qa/prueba-lavado-genero.mjs):
+ *  · Foto y noche: la selva real es oscura y plana (Esri y EOX del Congo a z6–z14: p98 − p2 0,03–0,14 con media
+ *    0,17–0,21; Blue Marble 0,08; Black Marble 0,02; tierra a la luz de la luna 0,06). Lavado es plano Y claro: el velo
+ *    (bruma, etalonaje que levanta los negros) sube la media. Las fotos reales de ciudad dan 0,21–0,92.
+ *  · Cartografía (papel y tinta): los mapas profesionales de las mismas ciudades (National Geographic, Esri Topo y relieve,
+ *    OpenTopoMap, Positron de OpenFreeMap) dan 0,165–0,80; en la selva, 0,03–0,36 (una lámina: Esri Topo, Liberty y
+ *    Positron reales, que el detector de baches sigue cazando por liso, y que aquí también se avisan). El umbral queda
+ *    justo bajo el real más plano de ciudad (Esri relieve de Nueva York a z6, 0,165): ninguno real cae y un velo que les
+ *    quita la mitad del contraste a los de ≤ 0,32 sí (Positron real de Marsella velado al 50 %: 0,13).
+ *  · Sin estilo conocido (ensayos, piezas sueltas): el umbral de siempre.
+ */
+export const contrasteLavado = (estilo, m) => {
+  if (IMAGEN.has(estilo) || NOCHE.has(estilo)) return m.rango < UMBRAL.rangoOscuro && m.media >= UMBRAL.mediaVelo;
+  if (estilo) return m.rango < UMBRAL.rangoCarta;
+  return m.rango < UMBRAL.rango;
+};
 
 const corta = (a, b) => {
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
@@ -77,8 +99,7 @@ export const detectarFotograma = (caso, f) => {
     if (zoom >= UMBRAL.planoZoom && m.celdasPlanas > UMBRAL.planoCeldas && (m.agua ?? 0) < UMBRAL.marAbierto && !nocheSinLuces) {
       add('PLANO', 'media', `textura plana a zoom ${zoom.toFixed(1)}: ${Math.round(m.celdasPlanas * 100)} % del cuadro sin detalle`);
     }
-    // El atlas es claro a propósito (papel crema y agua gris verdosa): 0,27–0,3 en costas sin ciudad es el estilo; por
-    // debajo de 0,25 ya no se lee nada.
+    // Contraste por género (contrasteLavado): calibrado con mapas y fotos reales del mismo sitio y escala.
     // Un plano de mar abierto (oscuro y liso: Honolulu a z 6,6) tampoco es «lavado»: lavado es claro y sin contraste.
     // Mar abierto (≥ 85 % del cuadro en tono de agua: la recuperación de Starship en el golfo a z 8,7) es liso por
     // naturaleza: no es lavado. Un relleno de país que llena el cuadro (la URSS roja a z 6,6) sí cuenta.
@@ -86,7 +107,7 @@ export const detectarFotograma = (caso, f) => {
     // Monocromo con contraste fuerte (vista térmica/FLIR en gris de la ficha técnica, p98 − p2 ≥ 0,45) es un efecto
     // buscado; «color apagado» es poco color Y poco contraste.
     const monocromoBuscado = m.rango >= UMBRAL.rangoMonocromo;
-    if (marAbierto) { /* mar abierto: liso legítimo */ } else if (m.rango < UMBRAL.rango) add('LAVADO', m.rango < 0.25 && m.media > 0.45 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
+    if (marAbierto) { /* mar abierto: liso legítimo */ } else if (contrasteLavado(p.estilo, m)) add('LAVADO', m.rango < 0.12 && m.media > 0.45 ? 'media' : 'baja', `contraste lavado (p98 − p2 = ${m.rango.toFixed(2)})`);
     else if (!SIN_COLOR.has(p.estilo) && !monocromoBuscado && m.sat < UMBRAL.saturacion && m.media > 0.25) add('LAVADO', 'baja', `color apagado (saturación media ${m.sat.toFixed(3)})`);
     for (const q of m.blancos ?? []) add('BLANCO', 'alta', `cuadro blanco macizo de ${q.ancho}×${q.alto} px en (${q.x}, ${q.y})`);
     if (zoom >= UMBRAL.ciudadZoom) {

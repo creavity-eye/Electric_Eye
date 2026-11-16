@@ -183,6 +183,9 @@ const pasos = [
   // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
   // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
   ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
+  // LAVADO por género (16-11): calibrado con ~95 referentes reales del mismo sitio y escala (foto, cartografía profesional,
+  // noche) y sus malos conocidos con velo; la selva real es oscura y plana y la cartografía de la selva, una lámina.
+  ['Contraste lavado calibrado por género', 'node', ['scripts/qa/prueba-lavado-genero.mjs']],
   // Grabado a escala de continente (16-11): normales por la línea de máxima pendiente, filas desfasadas y teselas hasta z6
   // (antes, rejillas de periodo fijo ampliadas ×4 a z7: trama 0,35 en Cusco; el grabado real de 1893, 0,12–0,27).
   ['Grabado: normales por la pendiente y sin sello', 'python3', ['scripts/prueba-grabado-trazos.py']],
