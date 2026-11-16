@@ -170,5 +170,6 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 |---|---|---|---|---|
 | `estilos-imagen-z10` | 6 estilos de imagen nítidos a z10 (tierra, hipsométrico, coberturas, grabado, realista, documental) | ✅ | | ec3238dd4 (fusión conjunta) |
 | `estilos-noche-z10` | Noche a escala de región y ciudad (luces, noche, noche dramática) | ✅ | | ec3238dd4 (fusión conjunta) |
-| `estilos-graficos-selva` | calles y minimal fuera de la ciudad (selva, z6–z17) | 🔄 | | barrido 16-11: 5 altos |
-| `estilos-z6` | coberturas, grabado y satélite a z6 | 🔄 | | barrido 16-11: 3 altos |
+| `estilos-graficos-selva` | calles y minimal fuera de la ciudad (selva, z6–z17) | ✅ | | f21344ba5 (5 altos → 0; relieve 30 m, WorldCover, ríos OSM; queda: calles en la selva más oscura que Liberty, aldeas sin rótulo en minimal) |
+| `estilos-z6` | coberturas, grabado y satélite a z6 | ✅ | | f21344ba5 (3 altos → 0; grabado por la pendiente, trama 0,35 → 0,09; queda: grabado menos denso que Baluarte 1893, +41 MB de teselas z6) |
+| `mejoras-imagen` | Contraste «lavado» por género en los 16 estilos + noche encendida a z10 (fracción de la ISS) | 🔄 | | en el worktree wt-integracion |
