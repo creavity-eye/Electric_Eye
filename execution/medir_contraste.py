@@ -28,12 +28,24 @@ CUADROS_HOJA = [(8, 34), (400, 34), (792, 34), (8, 296)]
 TAM_HOJA = (384, 216)
 
 
+def reducir_como_lienzo(a: np.ndarray, w: int, h: int) -> np.ndarray:
+    """Reducción como drawImage de Chromium (calidad «low»): bilineal SIN prefiltro en el centro de cada píxel de salida.
+    Medido contra medirFoto en el propio navegador sobre 154 imágenes (16-11): con un filtro de área (BOX) p98 − p2 salía
+    0,04 de media y hasta 0,23 más bajo en mapas con rótulos y líneas finas (el lienzo muestrea, no promedia)."""
+    H, W = a.shape[:2]
+    fx = np.clip((np.arange(w) + 0.5) * W / w - 0.5, 0, W - 1)
+    fy = np.clip((np.arange(h) + 0.5) * H / h - 0.5, 0, H - 1)
+    x0 = np.minimum(np.floor(fx).astype(int), W - 2); y0 = np.minimum(np.floor(fy).astype(int), H - 2)
+    tx = (fx - x0)[None, :, None]; ty = (fy - y0)[:, None, None]
+    a00 = a[y0][:, x0]; a01 = a[y0][:, x0 + 1]; a10 = a[y0 + 1][:, x0]; a11 = a[y0 + 1][:, x0 + 1]
+    return (a00 * (1 - tx) + a01 * tx) * (1 - ty) + (a10 * (1 - tx) + a11 * tx) * ty
+
+
 def medir(img: Image.Image) -> dict:
     """Medidas del cazador sobre una imagen PIL (RGB)."""
     img = img.convert('RGB')
     h = max(1, round(img.height * ANCHO / img.width))
-    # El lienzo de Chromium reduce con un filtro de área: BOX es lo más parecido (error medido < 0,02 en p98 − p2).
-    d = np.asarray(img.resize((ANCHO, h), Image.BOX), dtype=np.float64) / 255.0
+    d = reducir_como_lienzo(np.asarray(img, dtype=np.float64) / 255.0, ANCHO, h)
     r, g, b = d[..., 0], d[..., 1], d[..., 2]
     L = 0.2126 * r + 0.7152 * g + 0.0722 * b
     mx = d.max(axis=2)

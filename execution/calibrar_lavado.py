@@ -35,8 +35,9 @@ ESTILO = {'foto': 'satelite', 'carta': 'atlas', 'noche': 'luces'}
 # Teselas que no son mapa: «Map data not yet available» de Esri a z ≥ 14 en la selva y CARTO sin clave («API KEY REQUIRED»).
 DESCARTE = ('esri-selva-congo-z17', 'natgeo-selva-congo-z14', 'natgeo-marsella-z14', 'natgeo-cusco-z14',
             'topo-selva-congo-z17', 'carto-')
-# Láminas reales: el género en ese sitio es un solo color; el detector las avisa (se superan con datos, CLAUDE.md 16-11).
-LAMINAS = ('topo-selva-congo', 'relieve-selva-congo-z6', 'natgeo-selva-congo-z10', 'liberty-selva', 'positron-selva')
+# Lámina real: un mapa de cartografía que en ese sitio es un solo tono (p98 − p2 < LAMINA: Esri Topo, Liberty y Positron
+# reales en la selva a z10–z17). El detector las avisa: el género se supera con datos (CLAUDE.md 16-11).
+LAMINA = 0.10
 # Velo: mezcla con el papel (cartografía) o con un gris claro (foto y noche) que quita la mitad del contraste.
 VELO = {'carta': (0.5, 1.0), 'foto': (0.5, 0.6), 'noche': (0.5, 0.6)}
 
@@ -49,6 +50,9 @@ def entrada(nombre: str, m: dict, genero: str, origen: str) -> dict:
 def main(argv: list[str]) -> int:
     opt = {a.split('=')[0][2:]: a.split('=', 1)[1] for a in argv if a.startswith('--') and '=' in a}
     dirs = [a for a in argv if not a.startswith('--')]
+    # --medidas=<json>: medidas de medirFoto en el propio Chromium (.tmp/contraste/navegador.mjs) por nombre de archivo; si
+    # una imagen está, manda sobre la cuenta en Python (el lienzo reduce con su propio filtro).
+    nav = json.load(open(opt['medidas'])) if 'medidas' in opt else {}
     sanos, malos = [], []
     for d in dirs:
         for f in sorted(glob.glob(os.path.join(d, '*.jpg')) + glob.glob(os.path.join(d, '*.png'))):
@@ -57,9 +61,10 @@ def main(argv: list[str]) -> int:
             if fuente not in GENERO or any(n.startswith(x) for x in DESCARTE):
                 continue
             g = GENERO[fuente]
-            m = medir(Image.open(f))
+            m = nav.get(Path(f).name) or medir(Image.open(f))
             e = entrada(n, m, g, f'{Path(f).name}')
-            e['lamina'] = any(n.startswith(x) for x in LAMINAS)
+            e['medida'] = 'navegador' if Path(f).name in nav else 'python'
+            e['lamina'] = g == 'carta' and m['rango'] < LAMINA
             sanos.append(e)
             k, v = VELO[g]
             # El velo mueve los percentiles con la misma afinidad: p' = (1 − k)·p + k·v.
@@ -67,7 +72,7 @@ def main(argv: list[str]) -> int:
                   'p98': (1 - k) * m['p98'] + k * v, 'agua': m['agua']}
             # Solo cuenta como malo si el velo deja el cuadro por debajo del contraste de los reales más planos del género
             # (un velo sobre una foto de 0,9 deja 0,45: más que muchas fotos reales; eso no lo puede decir una medida absoluta).
-            if not e['lamina'] and mv['rango'] < (0.2 if g != 'carta' else 0.16):
+            if not e['lamina'] and mv['rango'] < (0.2 if g != 'carta' else 0.12):
                 malos.append(entrada(f'{n}-velo50', mv, g, f'{Path(f).name} con velo del 50 %'))
     nuestros = []
     if 'barrido' in opt:

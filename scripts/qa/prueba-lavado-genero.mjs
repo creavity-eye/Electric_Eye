@@ -2,8 +2,10 @@
 // los estilos claros y de noche). Antes de tocar arte o umbral se midió el contraste (p98 − p2, la cuenta de medirFoto) de
 // referentes REALES del mismo sitio y escala (execution/referentes_contraste.py, execution/calibrar_lavado.py):
 //  · la selva real es oscura y plana en foto (Esri y EOX: 0,03–0,14) y en noche (Black Marble 0,02, luna 0,06);
-//  · la cartografía profesional de las mismas ciudades da 0,165–0,80 (National Geographic, Esri Topo y relieve, OpenTopoMap,
-//    Positron y Bright de OpenFreeMap) y en la selva es a menudo una lámina (Esri Topo 0,03–0,12, Liberty/Positron 0,04).
+//  · la cartografía profesional de las mismas ciudades da 0,13–0,95 (National Geographic, Esri Topo y relieve, OpenTopoMap,
+//    Positron, Liberty y Bright de OpenFreeMap) y en la selva a z10–z17 es una lámina (Esri Topo, Liberty, Positron: 0,00–0,07).
+//  Las medidas son las de medirFoto en el propio Chromium (el lienzo reduce sin prefiltro: con un filtro de área salían hasta
+//  0,23 más bajas; execution/medir_contraste.py ya reduce igual que el lienzo).
 // Comprueba con scripts/qa/calibracion-lavado.json que el detector (scripts/qa/detectores.mjs, contrasteLavado):
 //  1) NO avisa los referentes reales (salvo las láminas, que SÍ: el género se supera con datos, no se acepta la lámina);
 //  2) SÍ avisa esos referentes con un velo que les quita la mitad del contraste (malos conocidos);

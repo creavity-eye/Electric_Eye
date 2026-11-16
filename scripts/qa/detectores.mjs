@@ -33,7 +33,7 @@ export const UMBRAL = {
   ciudadZoom: 10.5, // a partir de este zoom una ciudad grande en cuadro tiene que verse como ciudad
   ciudadPob: 500000, // población mínima para exigirlo
   rango: 0.3, // p98 − p2 de luminancia por debajo: contraste lavado (sin género conocido; ver contrasteLavado)
-  rangoCarta: 0.16, // cartografía (papel y tinta): justo bajo el mapa profesional real más plano de una ciudad (0,165)
+  rangoCarta: 0.12, // cartografía: entre las láminas reales (< 0,10) y el mapa real más plano con contenido (0,13–0,14)
   rangoOscuro: 0.2, // foto y noche: plano Y claro (velo); oscuro y plano es la selva o la noche reales
   mediaVelo: 0.25, // luminancia media desde la que un cuadro de foto o de noche plano está velado
   saturacion: 0.045, // saturación media por debajo (estilos de color)
@@ -56,11 +56,12 @@ const NOCHE = new Set(['luces', 'noche', 'noche-dramatica']);
  *  · Foto y noche: la selva real es oscura y plana (Esri y EOX del Congo a z6–z14: p98 − p2 0,03–0,14 con media
  *    0,17–0,21; Blue Marble 0,08; Black Marble 0,02; tierra a la luz de la luna 0,06). Lavado es plano Y claro: el velo
  *    (bruma, etalonaje que levanta los negros) sube la media. Las fotos reales de ciudad dan 0,21–0,92.
- *  · Cartografía (papel y tinta): los mapas profesionales de las mismas ciudades (National Geographic, Esri Topo y relieve,
- *    OpenTopoMap, Positron de OpenFreeMap) dan 0,165–0,80; en la selva, 0,03–0,36 (una lámina: Esri Topo, Liberty y
- *    Positron reales, que el detector de baches sigue cazando por liso, y que aquí también se avisan). El umbral queda
- *    justo bajo el real más plano de ciudad (Esri relieve de Nueva York a z6, 0,165): ninguno real cae y un velo que les
- *    quita la mitad del contraste a los de ≤ 0,32 sí (Positron real de Marsella velado al 50 %: 0,13).
+ *  · Cartografía (papel y tinta): los mapas profesionales reales de las mismas ciudades (National Geographic, Esri Topo y
+ *    relieve, OpenTopoMap, Positron, Liberty y Bright de OpenFreeMap capturados en la geometría del barrido) dan
+ *    0,14–0,95 (Positron a z17, calles grises sobre manzanas blancas: 0,14); en la selva, a z10–z17, son una LÁMINA de
+ *    un tono (Esri Topo, Liberty y Positron: 0,00–0,07), que aquí se avisa (y el detector de baches caza por liso): el
+ *    género se supera con datos. El umbral queda entre las dos (0,12): un velo que quita la mitad del contraste a un mapa
+ *    real de ≤ 0,24 cae (Positron real de Nueva York a z17, 0,14 → 0,07).
  *  · Sin estilo conocido (ensayos, piezas sueltas): el umbral de siempre.
  */
 export const contrasteLavado = (estilo, m) => {
