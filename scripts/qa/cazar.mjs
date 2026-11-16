@@ -65,7 +65,11 @@ const baches = (caso, fotos) => {
   // Género minimalista (15-11): un mapa claro profesional real (Positron de OpenFreeMap, z10 a 25°: 3,1–7,5) cae con la
   // nitidez de 6,5 de los atlas; ampliado ×2 da 1,2–1,6. Su umbral es 2 (scripts/qa/referencias-detector/*-minimal-*).
   const minimal = caso.proyecto?.estilo === 'minimal' ? ['--min-nitidez=2'] : [];
-  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra, ...minimal], {encoding: 'utf8'}).stdout : '{}';
+  // Satélite a escala de región (16-11): pinta el mosaico de EOX tal cual y su océano lleva el borde de la plataforma
+  // continental como un escalón recto entre dos mares (Nueva York z6: la isóbata de 200 m va pegada a él; el propio EOX da
+  // borde recto 0,54). --frente-mar no cuenta ese borde; los mares que pintamos nosotros siguen juzgándose enteros.
+  const frenteMar = (extra) => caso.proyecto?.estilo === 'satelite' && extra.includes('--regional') ? ['--frente-mar'] : [];
+  const llamar = (rs, extra) => rs.length ? spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...rs.map((x) => x[1]), '--json', ...carta, ...extra, ...minimal, ...frenteMar(extra)], {encoding: 'utf8'}).stdout : '{}';
   let datos = {};
   // Escala regional (z < 12: ≥ ~40 m por píxel del cuadro de 960): el océano de foto real es un azul uniforme (el mar de
   // fondo y el de viento caben en 1–2 px; Sentinel-2, EOX y Esri del Pacífico, 14-11): --regional lo exime de liso/mancha.

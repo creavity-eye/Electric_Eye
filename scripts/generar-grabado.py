@@ -5,44 +5,185 @@ Estilo «Grabado / papel antiguo» (src/estilos.ts): sin datos nuevos, del mismo
 (Terrarium de Mapzen/Joerd, AWS Terrain Tiles). Cada nivel se calcula de la elevación de SU nivel, así el trazo
 mide lo mismo en pantalla a cualquier zoom, como en una lámina impresa a esa escala.
 
-Cómo se dibuja (los atlas grabados del XIX, Lehmann y sus herederos):
-  · Normales (hachures): trazos cortos que bajan por la pendiente, más gruesos cuanto más empinada y más en sombra
-    (luz del noroeste). Se orientan con la dirección de máxima pendiente (8 orientaciones mezcladas sin costuras).
-  · Filas: los trazos se cortan en bandas de igual altitud (huecos finos que siguen las curvas de nivel).
+Cómo se dibuja (referente: «Lago Titicaca», R. E. Baluarte sobre Raimondi, 1893, 1:500 000, Library of Congress
+gdcwdl.wdl_15667, dominio público; y los atlas grabados del XIX, Lehmann y sus herederos):
+  · Normales (hachures): trazos finos que BAJAN POR LA LÍNEA DE MÁXIMA PENDIENTE, curvándose con ella, más gruesos cuanto
+    más empinada y más en sombra (luz del noroeste).
+  · Filas: los trazos van de una curva de nivel a la siguiente (largo = distancia entre curvas: cortos en lo empinado,
+    largos en lo suave) y cada fila se graba aparte: sus trazos NO siguen alineados con los de la fila de arriba.
+  · Separación regular a ojo, nunca con periodo fijo: la mano del grabador la varía un poco y las líneas ondulan.
   · Llanuras sin tinta: el papel queda limpio.
+Antes (hasta el 16-11) la tinta eran 8 rejillas rectas de periodo fijo en coordenadas globales: la misma raya seguía
+alineada de fila en fila y se repetía como un sello (Cusco z6: trama 0,35; el grabado real de 1893 a la misma escala de
+dibujo, 0,12–0,27), y los trazos medían ~4 px (comas). Ahora cada trazo nace en una curva de nivel (donde la corta una raya
+de una rejilla deformada con ruido suave y desfasada por curva: separación regular a ojo, sin periodo) y se traza cuesta
+abajo por la línea de máxima pendiente generalizada hasta la curva siguiente o hasta chocar con otro trazo; otras pasadas
+en curvas intermedias rellenan donde las líneas se abren (scripts/prueba-grabado-trazos.py).
 
-Uso: python3 scripts/generar-grabado.py <carpeta con {z}/x_y.png Terrarium>
+Elevación: $EE_DATOS_GRANDES/terrarium/{z}/{x}/{y}.png (la caché compartida del servidor); si falta, se baja de AWS.
+Uso: python3 scripts/generar-grabado.py [--destino=carpeta] [--niveles=5,6] [--parte=i/n] [z x y]   (sin z x y: niveles 0–6)
 """
 import math
 import os
 import sys
+import time
+import urllib.request
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates, uniform_filter
 
-ORIGEN = sys.argv[1] if len(sys.argv) > 1 else '.tmp/dem'
-DESTINO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'relieve', 'grabado')
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+OPC = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
+DG = os.environ.get('EE_DATOS_GRANDES') or '/tmp/claude-0/datos-grandes'
+ORIGEN = OPC.get('dem') or os.path.join(DG, 'terrarium')
+URL_DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
+DESTINO = OPC.get('destino') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'relieve', 'grabado')
 TINTA = (74, 48, 28)
-ZMAX = 5
-SOLO = [int(a) for a in sys.argv[2:]]  # pruebas: z x y
+# Hasta z6 (16-11): con solo z0–5, a z7 (el «z6» de un vídeo a 1080) la tesela z5 salía ampliada ×4 y los trazos eran
+# comas gordas de 9 px repetidas como un sello. Con z6, a z7 la tesela va ×2 como en el resto de niveles.
+ZMAX = 6
+NREF = 6  # nivel de elevación de referencia de la exageración y del paso entre curvas (el de las teselas z5)
+SOLO = [int(a) for a in ARGS]  # pruebas: z x y
+PARTE, PARTES = (int(v) for v in OPC.get('parte', '0/1').split('/'))  # --parte=i/n: reparto entre procesos
+NIVELES = [int(v) for v in OPC['niveles'].split(',')] if 'niveles' in OPC else None
+PERIODO = 4.6  # separación media de los trazos (px de la tesela de 512)
+TRAZA = 36  # largo máximo de un trazo (px de la tesela de 512)
+# Margen del bloque: los trazos que cruzan el borde de la tesela (y los que los cortan al chocar) salen igual en las dos.
+MARGEN = 2 * TRAZA + 16
+# Metros entre curvas al nivel NREF (más alejado, más): con 600 los trazos medían ~4 px (puntos, no normales); con 1800,
+# 10–30 px como en el referente (largo ≈ 2–4 veces la separación).
+PASO_M = 1800
+# Generalización de la dirección de los trazos (σ en px): con 2 px seguían cada arruga del modelo de 1,2 km y las vaguadas
+# salían como helechos; con 8, líneas largas y paralelas que se curvan con la ladera, como el buril.
+SIGMA_DIR = 8
+HUECO = 0.06  # hueco fino al final de cada fila (fracción del intervalo entre curvas)
 
 
-def elevacion(z, x, y):
+def elevacion(z, x, y, reintento=True):
     n = 2 ** z
     x %= n
     if y < 0 or y >= n:
         return np.zeros((256, 256), np.float32)
-    ruta = os.path.join(ORIGEN, str(z), f'{x}_{y}.png')
+    ruta = os.path.join(ORIGEN, str(z), str(x), f'{y}.png')
     if not os.path.exists(ruta):
-        return np.zeros((256, 256), np.float32)
-    a = np.asarray(Image.open(ruta).convert('RGB'), np.float32)
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        err = None
+        for espera in (0, 2, 6, 15):
+            time.sleep(espera)
+            try:
+                with urllib.request.urlopen(URL_DEM.format(z=z, x=x, y=y), timeout=60) as r:
+                    datos = r.read()
+                with open(ruta + '.part', 'wb') as f:
+                    f.write(datos)
+                os.replace(ruta + '.part', ruta)
+                break
+            except Exception as e:  # red: se reintenta
+                err = e
+        else:
+            raise RuntimeError(f'sin elevación {z}/{x}/{y}: {err}')
+    try:
+        a = np.asarray(Image.open(ruta).convert('RGB'), np.float32)
+    except Exception:  # archivo de la caché a medias (otra descarga cortada): se borra y se baja otra vez
+        if not reintento:
+            raise
+        os.remove(ruta)
+        return elevacion(z, x, y, False)
     return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+
+
+def _hash(ix, iy, semilla):
+    h = (np.asarray(ix).astype(np.int64) * 374761393 + np.asarray(iy).astype(np.int64) * 668265263 + semilla * 2147483647) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (h ^ (h >> 16)).astype(np.float64) / 0xFFFFFFFF
+
+
+def ruido(xg, yg, escala, semilla):
+    """Ruido de valor suave (−1..1) en coordenadas GLOBALES de píxel: casa entre teselas y no tiene periodo."""
+    u, v = xg / escala, yg / escala
+    i0, j0 = np.floor(u), np.floor(v)
+    fu, fv = u - i0, v - j0
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    a = _hash(i0, j0, semilla); b = _hash(i0 + 1, j0, semilla)
+    c = _hash(i0, j0 + 1, semilla); d = _hash(i0 + 1, j0 + 1, semilla)
+    return (a + (b - a) * fu + (c - a) * fv + (a - b - c + d) * fu * fv) * 2 - 1
+
+
+def semillas(A, gA, B, gB, clave):
+    """Cruces de las curvas de nivel (A entero) con las rayas de la rejilla deformada (B entero), al subpíxel: el inicio de
+    cada trazo. Solo dependen de valores globales (elevación y coordenadas del mundo): teselas vecinas sacan las mismas.
+    gA, gB: gradientes (fila, columna) de A y B. Devuelve (fila, columna) de cada semilla y su curva (A redondeado)."""
+    nA = np.hypot(*gA) + 1e-9
+    nB = np.hypot(*gB) + 1e-9
+    dA = (A - np.round(A)) / nA  # distancia (px) a la curva de nivel más cercana
+    dB = (B - np.round(B)) / nB  # y a la raya más cercana
+    cand = (np.abs(dA) < 0.75) & (np.abs(dB) < 0.75) & clave
+    iy, ix = np.nonzero(cand)
+    if not len(iy):
+        return np.zeros((0,)), np.zeros((0,)), np.zeros((0,))
+    # Paso de Newton hacia el cruce (las dos direcciones son casi perpendiculares).
+    fy = iy - dA[iy, ix] * gA[0][iy, ix] / nA[iy, ix] - dB[iy, ix] * gB[0][iy, ix] / nB[iy, ix]
+    fx = ix - dA[iy, ix] * gA[1][iy, ix] / nA[iy, ix] - dB[iy, ix] * gB[1][iy, ix] / nB[iy, ix]
+    # Un cruce = (curva, raya, zona de 8 px): varios píxeles del mismo cruce se funden en su media.
+    k = np.stack([np.round(A[iy, ix]), np.round(B[iy, ix]), np.floor(fy / 8), np.floor(fx / 8)], 1)
+    _, inv = np.unique(k, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    cnt = np.bincount(inv)
+    sy = np.bincount(inv, fy) / cnt
+    sx = np.bincount(inv, fx) / cnt
+    sa = np.bincount(inv, np.round(A[iy, ix])) / cnt
+    return sy, sx, sa
+
+
+def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, lienzo=None):
+    """Traza cada semilla cuesta ABAJO por la línea de máxima pendiente (dy, dx: dirección unitaria de bajada) hasta la
+    curva de nivel siguiente (A = curva − 1, menos un hueco fino) o `pasos` medios píxeles, y pinta el trazo con su ancho
+    (px) en el lienzo ×ss (se crea o se sigue uno dado) con antialias. Donde la ladera es demasiado suave para tinta (ancho 0) el buril se levanta y sigue
+    la misma línea; y un trazo que va a chocar con otro ya grabado (dos líneas que convergen en una vaguada) se corta,
+    como hace el grabador: si no, las vaguadas salían como ramas de árbol. Devuelve el lienzo ×ss."""
+    h, w = A.shape
+    if lienzo is None:
+        lienzo = np.zeros((h * ss, w * ss), np.float32)
+    py, px = sy.astype(np.float64), sx.astype(np.float64)
+    fin = sa - 1 + hueco
+    vivo = np.ones(len(py), bool)
+    r = int(math.ceil(ss * 2.4))
+    off = [(oy, ox) for oy in range(-r, r + 1) for ox in range(-r, r + 1)]
+    for _ in range(pasos):
+        idx = np.flatnonzero(vivo)
+        if not len(idx):
+            break
+        cy, cx = py[idx], px[idx]
+        en = (cy >= 1) & (cy < h - 2) & (cx >= 1) & (cx < w - 2)
+        a = map_coordinates(A, [cy, cx], order=1, mode='nearest')
+        rad = map_coordinates(ancho, [cy, cx], order=1, mode='nearest') * ss / 2
+        ddy = map_coordinates(dy, [cy, cx], order=1, mode='nearest')
+        ddx = map_coordinates(dx, [cy, cx], order=1, mode='nearest')
+        # Choque: tinta ajena justo delante (más allá del propio sello).
+        mira = rad / ss + 1.2
+        fy = np.clip((cy + ddy * mira) * ss + (ss - 1) / 2, 0, h * ss - 1).round().astype(np.int64)
+        fx = np.clip((cx + ddx * mira) * ss + (ss - 1) / 2, 0, w * ss - 1).round().astype(np.int64)
+        choca = lienzo[fy, fx] > 0.5
+        sigue = en & (a > fin[idx]) & ~choca & ~((ddy == 0) & (ddx == 0))
+        dib = sigue & (rad > 0.15 * ss)
+        # Sello antialias de radio rad en el lienzo ×ss.
+        Y, X = cy[dib] * ss + (ss - 1) / 2, cx[dib] * ss + (ss - 1) / 2
+        R = rad[dib]
+        Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
+        for oy, ox in off:
+            yy, xx = Yi + oy, Xi + ox
+            cob = np.clip(R + 0.5 - np.hypot(yy - Y, xx - X), 0, 1)
+            ok = (cob > 0) & (yy >= 0) & (yy < h * ss) & (xx >= 0) & (xx < w * ss)
+            np.maximum.at(lienzo, (yy[ok], xx[ok]), cob[ok])
+        py[idx] = cy + ddy * paso_px
+        px[idx] = cx + ddx * paso_px
+        vivo[idx[~sigue]] = False
+    return lienzo
 
 
 def grabar(z, x, y):
     # Tesela de 512 px (se muestra a 256 px CSS: trazo fino, como el buril) hecha con la elevación del nivel z+1.
-    m = 8
+    m = MARGEN
     L = z + 1
     bloque = np.block([[elevacion(L, 2 * x + dx, 2 * y + dy) for dx in (-1, 0, 1, 2)] for dy in (-1, 0, 1, 2)])
     e = bloque[256 - m:768 + m, 256 - m:768 + m]
@@ -55,7 +196,7 @@ def grabar(z, x, y):
     lat = np.arctan(np.sinh(np.pi * (1 - 2 * filas)))
     px = (40075016.686 / (256 * n)) * np.cos(lat)[:, None]
     # Exageración que crece al alejarse: a escala de continente las cordilleras también tienen que leerse.
-    exag = 3.0 * 1.75 ** (ZMAX + 1 - z)
+    exag = 3.0 * 1.75 ** (NREF - z)
     gy, gx = np.gradient(e)
     gx = gx * exag / px
     gy = gy * exag / px
@@ -72,26 +213,57 @@ def grabar(z, x, y):
     tierra = np.clip(e / 15, 0, 1)
     # Grosor del trazo (fracción del periodo): pendiente y sombra.
     grosor = (0.18 + 0.62 * empinado ** 0.7 * (0.3 + 0.7 * sombra)) * (empinado > 0.03) * tierra
-    # Coordenadas globales de píxel: el dibujo casa entre teselas.
-    jj, ii = np.meshgrid(x * 256 - m + np.arange(512 + 2 * m), y * 256 - m + np.arange(512 + 2 * m))
-    periodo = 4.6
-    trazo = np.zeros_like(e)
-    peso_t = np.zeros_like(e)
-    for k in range(8):
-        th = k * math.pi / 8
-        # Trazos a lo largo de la pendiente: varían a lo ancho, es decir, a lo largo de la curva de nivel.
-        u = -jj * math.sin(th) + ii * math.cos(th)
-        onda = 0.5 + 0.5 * np.cos(2 * math.pi * u / periodo)
-        w = np.cos(orient - th) ** 2
-        w = w ** 6
-        trazo += onda * w
-        peso_t += w
-    trazo /= np.maximum(peso_t, 1e-6)
-    tinta = np.clip((trazo - (1 - grosor)) / 0.18 + 0.5, 0, 1) * (grosor > 0.19)
-    # Filas cortadas por las curvas de nivel (huecos finos), como las hileras de normales de los grabados.
-    paso = 600 * 2 ** ((ZMAX + 1 - z) * 0.55)
-    fr = (e / paso) % 1
-    tinta *= np.clip((fr - 0.06) / 0.05, 0, 1)
+    # Filas entre curvas de nivel (cada `paso` metros): los trazos de una fila van de una curva a la siguiente.
+    paso = PASO_M * 2 ** ((NREF - z) * 0.55)
+    # Trazos (referente: Baluarte 1893): cada uno nace donde una curva de nivel corta una raya de la rejilla de rayas a lo
+    # largo de la pendiente (8 orientaciones, la más cercana a la local), deformada con ruido suave (la mano del grabador:
+    # la separación varía ±~20 %) y con su desfase por curva (las filas no se alinean); y BAJA por la línea de máxima
+    # pendiente hasta la curva siguiente, curvándose con el terreno. Antes la tinta era la propia rejilla: rayas rectas de
+    # periodo fijo, alineadas de fila en fila (un sello: trama 0,30 a su escala; el grabado real, 0,12–0,27).
+    A = e / paso
+    gAy, gAx = np.gradient(A)
+    gxg = x * 256 - m + np.arange(e.shape[1], dtype=np.float64)[None, :] + np.zeros_like(e)
+    gyg = y * 256 - m + np.arange(e.shape[0], dtype=np.float64)[:, None] + np.zeros_like(e)
+    amp = 0.32 * PERIODO
+    jj = gxg + amp * (ruido(gxg, gyg, 52, 11) + 0.5 * ruido(gxg, gyg, 19, 12))
+    ii = gyg + amp * (ruido(gxg, gyg, 52, 21) + 0.5 * ruido(gxg, gyg, 19, 22))
+    k = np.round(np.mod(orient, math.pi) / (math.pi / 8)) % 8
+    th = k * math.pi / 8
+    desfase = _hash(np.round(A), np.zeros_like(A), 7) * PERIODO
+    B = (-jj * np.sin(th) + ii * np.cos(th)) / PERIODO + desfase / PERIODO
+    # Gradiente de B sin los saltos donde cambia la orientación elegida (cada píxel con su rejilla).
+    jy, jx = np.gradient(jj)
+    iy_, ix_ = np.gradient(ii)
+    gBy = (-jy * np.sin(th) + iy_ * np.cos(th)) / PERIODO
+    gBx = (-jx * np.sin(th) + ix_ * np.cos(th)) / PERIODO
+    # Donde cambia la orientación (o el desfase de la curva) B salta: una semilla solo vale si su vecindad usa la misma raya.
+    limpio = np.ones_like(A, bool)
+    for sh in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        limpio &= np.roll(k, sh, (0, 1)) == k
+    borde = 12  # las semillas del filo del bloque se calculan con elevación recortada: fuera
+    clave = limpio & (empinado > 0.03) & (tierra > 0.5)
+    clave[:borde] = clave[-borde:] = False
+    clave[:, :borde] = clave[:, -borde:] = False
+    tgx, tgy = gaussian_filter(gx, SIGMA_DIR), gaussian_filter(gy, SIGMA_DIR)
+    mod = np.hypot(tgx, tgy)
+    bx = np.where(mod > 1e-4, -tgx / np.maximum(mod, 1e-9), 0).astype(np.float32)
+    by = np.where(mod > 1e-4, -tgy / np.maximum(mod, 1e-9), 0).astype(np.float32)
+    ancho = (grosor * PERIODO * (grosor > 0.19)).astype(np.float32)
+    # Primero los trazos que nacen en las curvas de nivel; después, en curvas intermedias, los que rellenan donde las
+    # líneas se abren (en los espolones divergen y quedaba papel): solo donde no hay tinta cerca, como el grabador que
+    # mete una línea más entre dos que se separan.
+    ss = 2
+    lienzo = None
+    for i, o in enumerate((0.0, 0.5, 0.25, 0.75)):
+        Ao = A - o
+        Bo = B + _hash(np.round(Ao), np.zeros_like(Ao), 31 + i)
+        sy, sx, sa = semillas(Ao, (gAy, gAx), Bo, (gBy, gBx), clave)
+        if lienzo is not None and len(sy):
+            cerca = uniform_filter(lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3)), int(PERIODO * 1.2))
+            libre = map_coordinates(cerca, [sy, sx], order=1) < 0.08
+            sy, sx, sa = sy[libre], sx[libre], sa[libre]
+        lienzo = trazos(Ao.astype(np.float32), by, bx, ancho, sy, sx, sa, pasos=2 * TRAZA, hueco=HUECO, ss=ss, lienzo=lienzo)
+    tinta = lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3))
     # Aguada de sombra muy ligera bajo los trazos: da cuerpo a la montaña sin tapar el papel.
     aguada = 0.55 * sombra ** 1.5 * np.clip((grados - 2) / 16, 0, 1) * tierra
     tinta = np.maximum(tinta, aguada)
@@ -105,19 +277,22 @@ def grabar(z, x, y):
 
 def main():
     total = 0
-    zs = [SOLO[0]] if SOLO else range(ZMAX + 1)
+    zs = [SOLO[0]] if SOLO else NIVELES or range(ZMAX + 1)
     for z in zs:
-        carpeta_dem = os.path.join(ORIGEN, str(z))
-        teselas = sorted({tuple(map(int, f[:-4].split('_'))) for f in os.listdir(carpeta_dem) if f.endswith('.png')})
-        if SOLO:
-            teselas = [(SOLO[1], SOLO[2])]
+        n = 2 ** z
+        teselas = [(SOLO[1], SOLO[2])] if SOLO else [(x, y) for x in range(n) for y in range(n) if (x + y) % PARTES == PARTE]
         hechas = 0
         for x, y in teselas:
+            # Sin tierra en su nivel (océano abierto): ni se piden las 16 teselas de elevación del nivel siguiente.
+            ruta = os.path.join(DESTINO, str(z), str(x), f'{y}.webp')
+            if not SOLO and not os.path.exists(ruta) and elevacion(z, x, y).max() <= 0:
+                continue
             t = grabar(z, x, y)
             if t is None:
+                if os.path.exists(ruta):
+                    os.remove(ruta)
                 continue
-            os.makedirs(os.path.join(DESTINO, str(z), str(x)), exist_ok=True)
-            ruta = os.path.join(DESTINO, str(z), str(x), f'{y}.webp')
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
             Image.fromarray(t, 'RGBA').save(ruta, 'WEBP', quality=70, method=4)
             total += os.path.getsize(ruta)
             hechas += 1

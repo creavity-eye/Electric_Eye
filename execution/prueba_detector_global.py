@@ -22,7 +22,14 @@ Estilos de imagen a z10 (15-11): malo-borron-{nueva-york,marsella}-hipsometrico-
 pasan. Referentes reales a la escala del barrido: sano-real-eox-{nueva-york,marsella}-z10 (EOX Sentinel-2 cloudless 2016,
 CC BY 4.0, teselas z11 inclinadas 25° con execution/inclinar_referente.py: detalle 35–36) y sano-real-dufour-grabado-z10
 (Dufourkarte, hoja XVIII Brig–Airolo, 1854, swisstopo vía Wikimedia Commons, 1:100 000 llevada a ~73 m/px en planta:
-detalle 36; un grabado real no es un borrón ni una trama, trama 0,09)."""
+detalle 36; un grabado real no es un borrón ni una trama, trama 0,09).
+Escala de continente (16-11, encargo estilos-z6): sano-real-baluarte-grabado-z6 («Lago Titicaca», R. E. Baluarte sobre Raimondi,
+1893, 1:500 000, Library of Congress gdcwdl.wdl_15667, sin restricciones conocidas; recorte a escala de dibujo, normales
+a ~6 px: trama 0,27, el máximo de 6 recortes medidos 0,12–0,27) pasa y malo-trama-cusco-grabado-z6 (rejillas de periodo
+fijo ampliadas ×4, trama 0,35) cae; malo-liso-selva-congo-coberturas-z6 (verde plano sin relieve) cae y su arreglo
+sano-selva-congo-coberturas-z6 pasa; sano-real-eox-nueva-york-satelite-z6 (EOX, CC BY 4.0) y el fotograma del estilo
+satélite pasan con --frente-mar (borde de la plataforma continental) y malo-borde-gris-nueva-york-satelite-z6 (un hueco
+gris recto en el mar) cae aun con él."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
@@ -48,6 +55,10 @@ def opciones(nombre):
     # pasa (3,1–7,5) y el mismo ampliado ×2 cae (1,2–1,6); nuestro «minimal» de Marsella con la red troncal, 3,05.
     if '-minimal' in nombre:
         op += ['--carta', '--min-nitidez=2']
+    # Satélite a escala de región (16-11): el mosaico del proveedor tal cual; el borde de la plataforma continental entre dos
+    # mares de foto no es un corte (--frente-mar, como el cazador).
+    if '-satelite-' in nombre and z and int(z.group(1)) < 12:
+        op.append('--frente-mar')
     return op
 
 
@@ -119,5 +130,14 @@ for ref in sorted(D.glob('ref-*-real-selva-congo-*.jpg')):
     mal += not ok
     print(f"{'BIEN' if ok else 'MAL '} {ref.name}: liso {m['liso']} · {'BIEN' if m['bien'] else 'BACHE ' + ','.join(m['fallos'])} "
           "(lámina real del género: esperado BACHE)")
+# Satélite a escala de región (16-11, encargo estilos-z6): el borde recto de Nueva York a z6 es el de la plataforma
+# continental del propio mosaico de EOX (la isóbata de 200 m va pegada a él); --frente-mar es lo que lo deja pasar y solo lo
+# lleva el estilo satélite. Sin él (un mar pintado por nosotros) el mismo borde sigue cayendo.
+for nombre in ('sano-real-eox-nueva-york-satelite-z6', 'sano-nueva-york-satelite-z6'):
+    sat = medir(D / f'{nombre}.jpg', [o for o in opciones(nombre) if o != '--frente-mar'])
+    ok = 'borde_recto' in sat['fallos']
+    mal += not ok
+    print(f"{'BIEN' if ok else 'MAL '} {nombre} sin --frente-mar: {'BIEN' if sat['bien'] else 'BACHE ' + ','.join(sat['fallos'])} "
+          "(esperado BACHE borde_recto: la exención es solo del mosaico del proveedor)")
 print('TODO BIEN: detector calibrado' if not mal else f'{mal} fotogramas mal clasificados')
 sys.exit(1 if mal else 0)

@@ -9,9 +9,11 @@ Método (sin red, numpy + PIL):
   3. Fracción lisa del cuadro y mayor mancha lisa conexa.
   4. Bordes rectos: bloques con salto fuerte de color cuyos dos lados son lisos; transformada de Hough sobre ellos; un
      segmento recto de ≥ BORDE_MIN del lado corto del cuadro es un corte artificial (una costa real nunca es recta).
-Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--carta] [--regional] [--noche] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
+Uso:  python3 execution/detector_bache.py fotograma.png [...] [--json] [--carta] [--regional] [--noche] [--frente-mar] [--max-liso=0.35] [--max-mancha=0.25] [--max-borde=0.25] [--max-trama=0.3]
   --carta: estilos de carta (mar de tinta lisa); --regional: fotograma a zoom < 12 (océano de foto real uniforme);
   --noche: estilos de noche (el suelo sin luces es oscuro y casi liso: noche_sin_luces).
+  --frente-mar: mosaico de satélite del proveedor a escala de región (estilo satélite, z < 12): el borde recto entre dos
+  mares de foto es el de la plataforma continental, no un corte (borde_recto_mar, informativo).
 Trama: autocorrelación por teselas de todo el cuadro (periodicidad(); crítico 12-11, mar de baldosas).
 Sale con código 1 si algún fotograma no pasa. Calibrado con las capturas del usuario (img 32 y 34: borde recto ≈ 0,6–0,9
 del lado corto; mancha lisa ≈ 0,45–0,6) y con fotogramas sanos del atlas (borde 0; mancha < 0,2).
@@ -28,7 +30,7 @@ V = 8
 UMBRAL = 2.0
 
 
-def medir(ruta, umbral=UMBRAL, salto=12):
+def medir(ruta, umbral=UMBRAL, salto=12, frente_mar=False):
     im = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32)
     h, w, _ = im.shape
     hu = int(h * 0.9) // B * B
@@ -83,29 +85,61 @@ def medir(ruta, umbral=UMBRAL, salto=12):
     borde = ((gx > salto) & ladoX) | ((gy > salto) & ladoY)
     ys, xs = np.nonzero(borde)
     recto = 0.0
+    recto_mar = 0.0
+    # Frente de océano (--frente-mar, 16-11): el estilo satélite pinta el mosaico del proveedor TAL CUAL (EOX Sentinel-2
+    # cloudless) y a escala de región su océano lleva el borde de la plataforma continental como un escalón de tinta recto
+    # entre dos mares de foto: en Nueva York a z7 la isóbata de 200 m (Terrarium/GEBCO) va pegada a él (±10 px en 250 px) y
+    # al sur de Nueva Inglaterra es casi recta de verdad; el propio EOX de esa vista da 0,54. Ese borde no cuenta; un borde
+    # recto con tierra a un lado sí, y en los mares que pintamos nosotros (sin --frente-mar) todo sigue contando.
+    # Calibración: sano-real-eox-nueva-york-satelite-z6, sano-nueva-york-satelite-z6 (prueba_detector_global.py).
+    Rb = im[..., 0].reshape(bh, B, bw, B).mean(axis=(1, 3))
+    Bb = im[..., 2].reshape(bh, B, bw, B).mean(axis=(1, 3))
+    marB = (Bb - Rb > 0.06 * 255) & (L < 0.45 * 255)
     if len(xs) > 10:
         diag = int(np.hypot(bh, bw)) + 1
         mejor = 0
-        for ang in np.deg2rad(np.arange(0, 180, 1.5)):
+        mejor_mar = 0
+        for grados in np.arange(0, 180, 1.5):
+            ang = np.deg2rad(grados)
             rho = np.round(xs * np.cos(ang) + ys * np.sin(ang)).astype(int) + diag
             cuenta = np.bincount(rho, minlength=2 * diag + 1)
             r = int(cuenta.argmax())
             sel = rho == r
             # Longitud del tramo contiguo más largo sobre la recta (huecos ≤ 3 bloques).
-            t = np.sort(-xs[sel] * np.sin(ang) + ys[sel] * np.cos(ang))
+            orden = np.argsort(-xs[sel] * np.sin(ang) + ys[sel] * np.cos(ang))
+            t = (-xs[sel] * np.sin(ang) + ys[sel] * np.cos(ang))[orden]
             if len(t) < 2:
                 continue
             largo = 1
             inicio = t[0]
-            for a, b in zip(t[:-1], t[1:]):
+            tramo = (0, 0)
+            i0 = 0
+            for k, (a, b) in enumerate(zip(t[:-1], t[1:])):
                 if b - a > 3:
                     inicio = b
-                largo = max(largo, b - inicio)
+                    i0 = k + 1
+                if b - inicio > largo:
+                    largo = b - inicio
+                    tramo = (i0, k + 1)
+            if frente_mar:
+                py = ys[sel][orden][tramo[0]:tramo[1] + 1]
+                px = xs[sel][orden][tramo[0]:tramo[1] + 1]
+                ny, nx = np.sin(ang), np.cos(ang)  # normal de la recta (en bloques: x, y)
+                lados = []
+                for sgn in (1, -1):
+                    qy = np.clip(np.round(py + sgn * 3 * ny).astype(int), 0, bh - 1)
+                    qx = np.clip(np.round(px + sgn * 3 * nx).astype(int), 0, bw - 1)
+                    lados.append(marB[qy, qx])
+                if (lados[0] & lados[1]).mean() >= 0.8:
+                    mejor_mar = max(mejor_mar, largo)
+                    continue
             mejor = max(mejor, largo)
         recto = float(mejor / min(bh, bw))
+        recto_mar = float(mejor_mar / min(bh, bw))
     # Vista espacial (cielo negro + Tierra): el negro del espacio es liso por naturaleza, no un bache del mapa.
     espacio = bool((lum < 18).mean() > 0.3)
-    return {'liso': round(frac, 3), 'mancha': round(mancha, 3), 'borde_recto': round(recto, 3), 'ancho': w, 'alto': h, 'espacio': espacio}
+    return {'liso': round(frac, 3), 'mancha': round(mancha, 3), 'borde_recto': round(recto, 3), 'borde_recto_mar': round(recto_mar, 3),
+            'ancho': w, 'alto': h, 'espacio': espacio}
 
 
 def escalera(ruta, T=64):
@@ -301,7 +335,7 @@ def main(argv):
     fallos = 0
     res = {}
     for r in args:
-        m = medir(r)
+        m = medir(r, frente_mar='--frente-mar' in argv)
         m['pixelado'] = escalera(r)
         m['nitidez'] = nitidez(r)
         m['rayas'] = rayas(r)

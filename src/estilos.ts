@@ -346,7 +346,8 @@ const fuentesBase = (): Record<string, SourceSpecification> => ({
     attribution: ATRIBUCION.tierra},
   'img-coberturas': {type: 'raster', tiles: [abs('relieve/coberturas/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 7,
     attribution: ATRIBUCION.coberturas},
-  'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 5,
+  // Hasta z6 (16-11): con z5, a z7 (el «z6» de un vídeo a 1080) los trazos salían ampliados ×4, comas de 9 px en sello.
+  'img-grabado': {type: 'raster', tiles: [abs('relieve/grabado/') + '{z}/{x}/{y}.webp'], tileSize: 256, maxzoom: 6,
     attribution: ATRIBUCION.grabado},
   // Hiperreal (servidor/hiperreal-teselas.mjs): EOX 2016 desde la caché local, que el servidor llena bajo demanda (o
   // scripts/hiperreal/preparar-textura.py, sin red). Base mundial hasta z5 (se escala) y detalle z6–12; sin red y sin
@@ -534,12 +535,21 @@ export const ESTILOS_RELIEVE_NITIDO: EstiloId[] = ['hipsometrico', 'coberturas',
  */
 const FUERZA_NITIDO: Partial<Record<EstiloId, number>> = {calles: 0.6, minimal: 0.45};
 const ENTRA_NITIDO: [number, number] = [6.5, 8];
-const relieveNitido = (c: Paleta, fuerza = 1): LayerSpecification => {
+/**
+ * Coberturas: sus clases son tinta plana por naturaleza (en la selva del Congo, WorldCover es «árboles» en el ~100 % de
+ * cada píxel de 1,2 km) y lo que da forma al mapa es el relieve; el fijo (z7, ~1,2 km, al 50 % y en gris) se apagaba justo
+ * en los planos de continente y a z7 la selva era una lámina verde lisa (barrido del 16-11: liso 0,56). Su relieve nítido
+ * entra ya a escala de continente.
+ */
+const ENTRA_NITIDO_ESTILO: Partial<Record<EstiloId, [number, number]>> = {coberturas: [4.5, 6]};
+const entraNitido = (id?: EstiloId): [number, number] => (id && ENTRA_NITIDO_ESTILO[id]) || ENTRA_NITIDO;
+const relieveNitido = (c: Paleta, fuerza = 1, id?: EstiloId): LayerSpecification => {
+  const ENTRA = entraNitido(id);
   const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7) * fuerza).toFixed(3);
   const s = c.sombra.startsWith('#') ? [1, 3, 5].map((i) => parseInt(c.sombra.slice(i, i + 2), 16)) : [30, 24, 16];
   return {id: 'relieve-nitido', type: 'hillshade', source: 'dem-detalle', paint: {
     'hillshade-method': 'igor',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], 0, ENTRA_NITIDO[1], exag(7.5) * 0.85,
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], ENTRA[0], 0, ENTRA[1], exag(7.5) * 0.85,
       10, exag(7.5) * 0.7, 11, exag(7.5) * 0.5, 12, exag(7.5) * 0.36, 13, exag(7.5) * 0.36 * 0.71, 14, exag(7.5) * 0.36 * 0.5,
       16, exag(7.5) * 0.36 * 0.25] as unknown as ExpressionSpecification,
     'hillshade-shadow-color': `rgba(${s.join(',')},0.9)`,
@@ -549,8 +559,8 @@ const relieveNitido = (c: Paleta, fuerza = 1): LayerSpecification => {
   }} as LayerSpecification;
 };
 /** Opacidad de una capa de relieve ampliado que se apaga mientras entra el relieve nítido. */
-const relieveFijoHasta = (op: number): ExpressionSpecification =>
-  ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], op, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification;
+const relieveFijoHasta = (op: number, id?: EstiloId): ExpressionSpecification =>
+  ['interpolate', ['linear'], ['zoom'], entraNitido(id)[0], op, entraNitido(id)[1] + 0.5, 0] as unknown as ExpressionSpecification;
 
 /**
  * Acabado «Hiperreal» del atlas (docs/MAPA-HIPERREAL.md, paso 1): luz de relieve al estilo suizo (Imhof).
@@ -865,7 +875,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       // Relieve fijo en gris encima: las coberturas son planas y sin él los Andes o el Zagros desaparecen.
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': relieveFijoHasta(0.5), 'raster-saturation': -1, 'raster-contrast': 0.15, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+        'raster-opacity': relieveFijoHasta(0.5, id), 'raster-saturation': -1, 'raster-contrast': 0.15, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
     } else if (id === 'grabado') {
       // Líneas de agua de los grabados: trazos paralelos a la costa que se apagan mar adentro. Se trazan a los dos lados
@@ -889,7 +899,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         'raster-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.7, 4, 0.55, 6, 0.15, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification,
         'raster-saturation': -0.5, 'raster-contrast': 0.45,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
-      // Los trazos del grabado llegan a z5: a z10 eran manchas ×32 (borrón). Ceden ante el sombreado de 30 m en sepia.
+      // Los trazos del grabado llegan a z6: a z10 eran manchas ×16 (borrón). Ceden ante el sombreado de 30 m en sepia.
       capas.push({id: 'relieve', type: 'raster', source: 'img-grabado', paint: {'raster-opacity': relieveFijoHasta(1),
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
     } else if (id === 'noche-dramatica') {
@@ -978,7 +988,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   // Relieve nítido de los estilos de imagen: aquí, como el del atlas, y no junto a su imagen. El suelo del plano de ciudad
   // y la cobertura del suelo (opaca en «coberturas», al 90 % en el grabado) se insertan antes de mm-pais-sombra: junto a la
   // imagen quedaba debajo de ellos y a z10 la selva del Congo seguía lisa (15-11).
-  if (esImagen(id) && ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c));
+  if (esImagen(id) && ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c, 1, id));
 
   if (esVectorPropio && id !== 'satelite' && !esImagen(id)) {
     capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {
