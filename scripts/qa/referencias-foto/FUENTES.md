@@ -1,0 +1,13 @@
+# Referentes de foto para la exposición de Satélite y Tierra (17-11)
+
+Muestras de 320×180 (la que mide `lutNiveles`, reducidas como el lienzo con `execution/medir_contraste.py`) de los cuadros
+reales que da `execution/referentes_contraste.py` en la geometría del barrido global (960×540, z de MapLibre = z + 1,
+inclinación 0° a z6, 25° a z10, 45° a z14). Solo para medir; no se distribuyen como imagen del producto.
+
+| Archivo | Fuente |
+|---|---|
+| `real-eox-*` | Sentinel-2 cloudless 2016 de EOX IT Services (CC BY 4.0), la misma foto base de hiperreal, satélite y tierra |
+| `real-esri-*` | Esri World Imagery (Maxar, Earthstar Geographics): solo referencia de medida |
+
+Sitios (los de `scripts/qa/global.mjs`): selva del Congo (23,6° E, 0,2° N), Tamanrasset (5,523° E, 22,785° N), Nueva York,
+Nuuk (Groenlandia) y Chamonix (Alpes). Los usa `scripts/prueba-niveles-foto.mjs`.
