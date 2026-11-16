@@ -172,4 +172,5 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `estilos-noche-z10` | Noche a escala de región y ciudad (luces, noche, noche dramática) | ✅ | | ec3238dd4 (fusión conjunta) |
 | `estilos-graficos-selva` | calles y minimal fuera de la ciudad (selva, z6–z17) | ✅ | | f21344ba5 (5 altos → 0; relieve 30 m, WorldCover, ríos OSM; queda: calles en la selva más oscura que Liberty, aldeas sin rótulo en minimal) |
 | `estilos-z6` | coberturas, grabado y satélite a z6 | ✅ | | f21344ba5 (3 altos → 0; grabado por la pendiente, trama 0,35 → 0,09; queda: grabado menos denso que Baluarte 1893, +41 MB de teselas z6) |
-| `mejoras-imagen` | Contraste «lavado» por género en los 16 estilos + noche encendida a z10 (fracción de la ISS) | 🔄 | | en el worktree wt-integracion |
+| `mejoras-imagen` | Contraste «lavado» por género en los 16 estilos + noche encendida a z10 (fracción de la ISS) | ✅ | | 199a74ead (~40 LAVADO falsos fuera con 140 referentes; agua de minimal = Positron; Nueva York de noche 2,0 → 7,2 % encendido; queda: atlas/documental de NY a z10 frente a NatGeo, satélite/tierra en la selva ×0,5 de oscuros, noche como puntos ámbar) |
+| `pc-juez-golfo` | Juez del PC en UTF-8 + fotogramas a tamaño completo + cuadrícula del golfo solo en la GPU (t17 y t37) | 🔄 | | juez y fotogramas hechos (c14e0e176); golfo en diagnóstico |
