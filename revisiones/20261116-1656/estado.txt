@@ -1,0 +1,14 @@
+ELECTRIC EYE · ESTADO DEL RENDER
+Actualizado: 16/11/2026, 16:59:53
+Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
+Fase: RENDERIZANDO
+Avance: 123 de 2280 fotogramas (5 %) · piezas 0 de 8 terminadas
+Páginas (1): p1 pieza 1/8 dibujando 123/300
+Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Velocidad: 1,91 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 5,8 GB
+Tiempo: 2 min 02 s transcurridos · quedan ~19 min (medido) · fin previsto 17:18
+Previsión: banco de la página 1: 1,93 fotogramas/s → ~19 min 22 s con 1 página
+Último error: ninguno
+
+Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
