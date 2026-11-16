@@ -19,8 +19,9 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
 type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'; opRegion?: number; tras?: string[]} | {modo: 'f'; g: number; op: number; desde: number};
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
-  // k 0,55 como el atlas (15-11): con 0,45 el casco de Nueva York a z10 era papel liso (nitidez 6,2 < 6,5; el atlas, 6,9).
-  documental: {modo: 'g', k: 0.65, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
+  // k 0,75 (16-11; 0,45 → 0,65 el 15-11): con 0,65 el casco de Nueva York a z10 quedaba en el umbral (detalle 6,49–6,56 según la
+  // pasada; la puerta falló con 6,49); con 0,75, 6,76, y la selva, Marsella y Cusco siguen igual (11,1 · 9,9 · 26,7).
+  documental: {modo: 'g', k: 0.75, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
   geopolitico: {modo: 'g', k: 0.55, p: 0.6, op: 0.85, desde: 7, pal: 'atlas'},
   realista: {modo: 'g', k: 0.5, p: 0.5, op: 0.6, desde: 7},
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
