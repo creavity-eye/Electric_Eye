@@ -20,7 +20,18 @@ orilla.
 - `docs/img/estilos-noche-*.jpg`: foto de la ISS y Black Marble real · antes · después (Nueva York, Marsella, selva, Cusco).
 
 ## Barrido de los 16 estilos tras la fusión
-En curso (64 casos, 256 fotogramas, `.tmp/qa-16`); el resultado se añade aquí al terminar.
+16 estilos × 4 sitios (selva del Congo, Nueva York, Marsella, Cusco) × z6/z10/z14/z17 = 256 fotogramas, 34 min.
+51 hallazgos, **8 altos** (antes de los arreglos del 15-11: 41 altos solo en los 13 estilos nuevos). Hojas: `docs/img/qa/2026-11-16/`.
+
+| Estilo · sitio · z | Hallazgo alto | Juicio a ojo | Tarea |
+|---|---|---|---|
+| calles · selva · z10, z14, z17 | borrón (nitidez 0,4–2,7) | z14: retazos de relieve con huecos lisos (defecto); z17: relieve ampliado | `estilos-graficos-selva` |
+| minimal · selva · z6, z10 | borrón (1,2–1,9; umbral 2) | papel casi blanco; salta a un grano oscuro a z14 | `estilos-graficos-selva` |
+| coberturas · selva · z6 | liso 0,56 | verde plano sin relieve | `estilos-z6` |
+| grabado · Cusco · z6 | trama 0,35 | hachuras repetidas como un sello | `estilos-z6` |
+| satelite · Nueva York · z6 | borde recto 0,55 | parece la costa de Long Island: medir contra EOX | `estilos-z6` |
+
+Los demás son medios y bajos: contraste lavado (p98−p2 0,21–0,28, sobre todo en la selva y en los estilos claros) y 1 PLANO (tierra, selva z17).
 
 ## No verificado aquí (solo en tu PC)
 - La cuadrícula del golfo y los textos del reel en la RTX 4050 (sigue pendiente del informe del 15-11):

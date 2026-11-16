@@ -164,3 +164,11 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `estilo-luz` | Prueba de perfil de luz + etalonaje cálido y contrastado del hiperreal + relieve con sombras | 🔄 | sesión 10-11 | |
 | `cine-graficos` | Títulos de paso ES/EN, rótulos con línea guía en codo, cifras con doble unidad y fuente, ritmo de planos en el juez | ⏳ | | Se lanza en cuanto quede plaza (máx. 3 agentes) |
 | `cine-3d` | Sol físico y sombras largas en 3D, desenfoque de cámara, personas a escala, suciedad PBR en el catálogo | ⏳ | | Se decide tras la prueba de Blender (si Blender entra, se hace allí) |
+
+## Domingo 16-11 · estilos a escala de región y ciudad (rutina «Domingo: mejoras de calidad visual»)
+| Rama | Tarea | Estado | Agente | Commit en main / nota |
+|---|---|---|---|---|
+| `estilos-imagen-z10` | 6 estilos de imagen nítidos a z10 (tierra, hipsométrico, coberturas, grabado, realista, documental) | ✅ | | ec3238dd4 (fusión conjunta) |
+| `estilos-noche-z10` | Noche a escala de región y ciudad (luces, noche, noche dramática) | ✅ | | ec3238dd4 (fusión conjunta) |
+| `estilos-graficos-selva` | calles y minimal fuera de la ciudad (selva, z6–z17) | 🔄 | | barrido 16-11: 5 altos |
+| `estilos-z6` | coberturas, grabado y satélite a z6 | 🔄 | | barrido 16-11: 3 altos |
