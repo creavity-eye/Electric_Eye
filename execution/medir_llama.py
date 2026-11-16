@@ -382,7 +382,7 @@ def main(argv):
             res[r] = {'medida': m, 'fallos': juzgar(m)}
             print(r, json.dumps(m, ensure_ascii=False))
     if salida:
-        json.dump(res, open(salida, 'w'), ensure_ascii=False, indent=1)
+        json.dump(res, open(salida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return 0
 
 

@@ -136,7 +136,7 @@ def main():
     mar_desde = op.get('mar-desde')
     if mar_desde is None:
         try:
-            traza = json.loads((carpeta / 'fotos.json').read_text()).get('trazaRelevo') or []
+            traza = json.loads((carpeta / 'fotos.json').read_text(encoding='utf-8')).get('trazaRelevo') or []
             mar_desde = min(x['t'] for x in traza) if traza else 0
         except (OSError, ValueError, KeyError):
             mar_desde = 0

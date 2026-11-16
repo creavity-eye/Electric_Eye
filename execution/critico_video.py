@@ -372,7 +372,7 @@ def tam_sujetos(f, meta, W, H):
 
 def main(carpeta):
     d = Path(carpeta)
-    meta = json.loads((d / 'fotos.json').read_text())
+    meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
     fotos = meta['fotos']
     hallazgos = []
     med = [medir(d / f['archivo']) for f in fotos]
@@ -573,7 +573,7 @@ def main(carpeta):
            f'{len(altos)} hallazgos altos, {len(hallazgos) - len(altos)} medios', '',
            '| t (s) | Gravedad | Tipo | Hallazgo |', '|---|---|---|---|']
     lin += [f'| {t:.1f} | {g} | {k} | {txt} |' for g, k, t, txt in sorted(hallazgos, key=lambda h: h[2])]
-    (d / 'informe.md').write_text('\n'.join(lin) + '\n')
+    (d / 'informe.md').write_text('\n'.join(lin) + '\n', encoding='utf-8')
     # Hoja
     W, H = 240, round(240 * meta['alto'] / meta['ancho'])
     cols = 8

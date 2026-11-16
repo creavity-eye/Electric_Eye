@@ -59,14 +59,14 @@ def main():
         for k, im in fotogramas_hoja(p):
             m = medir(im); m['t'] = (n-1)*30 + k
             if m['lum'] > 0.02: filas.append(m)
-    tramos = json.loads(Path(sys.argv[sys.argv.index('--tramos')+1]).read_text()) if '--tramos' in sys.argv else {'todo': [0, 1e9]}
+    tramos = json.loads(Path(sys.argv[sys.argv.index('--tramos')+1]).read_text(encoding='utf-8')) if '--tramos' in sys.argv else {'todo': [0, 1e9]}
     res = {}
     for nombre, (a, b) in tramos.items():
         sel = [f for f in filas if a <= f['t'] < b]
         if sel:
             res[nombre] = {k: [round(float(np.percentile([f[k] for f in sel], q)), 3) for q in (25, 50, 75)]
                            for k in ('lum','contraste','rb','sat','sombra','dof')} | {'n': len(sel)}
-    (base/'medidas.json').write_text(json.dumps({'tramos': res, 'fotogramas': filas}, indent=0))
+    (base/'medidas.json').write_text(json.dumps({'tramos': res, 'fotogramas': filas}, indent=0), encoding='utf-8')
     for k, v in res.items(): print(k, v)
 
 if __name__ == '__main__':
