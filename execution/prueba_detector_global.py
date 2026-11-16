@@ -40,7 +40,7 @@ def opciones(nombre):
     if z and int(z.group(1)) < 9:
         op += ['--min-nitidez=3', '--max-rayas=9']
     # Estilos de carta (todos menos hiperreal y satélite, como el cazador): atlas y los estilos gráficos del barrido de 16.
-    if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico)-', nombre) or noche:
+    if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico|calles)-', nombre) or noche:
         op.append('--carta')
     if noche:
         op.append('--noche')
@@ -106,5 +106,18 @@ ok = not selva['bien']
 mal += not ok
 print(f"{'BIEN' if ok else 'MAL '} sano-noche-selva-congo-z10 sin --noche: {'BIEN' if selva['bien'] else 'BACHE ' + ','.join(selva['fallos'])} "
       "(esperado BACHE: la exención de noche es la que la deja pasar)")
+# «calles» y «minimal» fuera de la ciudad (16-11, encargo estilos-graficos-selva): Liberty y Positron REALES de OpenFreeMap
+# (© OpenMapTiles © OpenStreetMap, ODbL) en la selva del Congo (23,6° E, 0,2° N), capturados con MapLibre a 960×540 con la
+# inclinación del barrido, son una lámina de un solo color a z10–14 (liso ≥ 0,7). El detector los da por bache y es lo que
+# queremos: no se calibró con ellos para aceptar láminas (CLAUDE.md, regla 1), el arte los supera con datos a su escala
+# (sombreado de 30 m, WorldCover, red de OSM). Si alguien relaja liso o mancha hasta dejarlos pasar, esta prueba lo dice. Los
+# malos conocidos del barrido del 16-11 (malo-borron-*selva-congo-{calles,minimal}-*: relieve de z7 ampliado, retazos de la luz
+# del relieve tapada por el margen de tierra, papel sin datos) siguen cayendo arriba.
+for ref in sorted(D.glob('ref-*-real-selva-congo-*.jpg')):
+    m = medir(ref, opciones(ref.name.replace('ref-', 'x-')) + ['--carta'])
+    ok = not m['bien'] and m['liso'] >= 0.7
+    mal += not ok
+    print(f"{'BIEN' if ok else 'MAL '} {ref.name}: liso {m['liso']} · {'BIEN' if m['bien'] else 'BACHE ' + ','.join(m['fallos'])} "
+          "(lámina real del género: esperado BACHE)")
 print('TODO BIEN: detector calibrado' if not mal else f'{mal} fotogramas mal clasificados')
 sys.exit(1 if mal else 0)

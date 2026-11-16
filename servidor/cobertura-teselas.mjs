@@ -237,6 +237,25 @@ export const PALETA_CLASES = [null, [62, 107, 64], [151, 150, 92], [196, 190, 11
 /** Atlas clásico: verdes y ocres claros (sin grises): para atlas, documental, geopolítico, minimal, hipsométrico. */
 export const PALETA_ATLAS = [null, [163, 196, 132], [204, 206, 152], [221, 222, 168], [238, 221, 164], [222, 186, 160],
   [242, 230, 200], [250, 251, 252], [196, 202, 166], [160, 182, 140], [212, 208, 184]];
+/**
+ * «Calles» (OpenFreeMap liberty, 16-11): el color que el propio liberty da a cada cubierta de OSM, ya compuesto sobre su fondo
+ * #F8F4F0 (k = 1): bosque = landcover_wood hsla(98,61%,72%,0,7) × 0,4 → (227, 239, 212), el mismo verde que mide su captura
+ * real de la selva del Congo; pasto y matorral = landcover_grass (176, 213, 154) × 0,3; construido = landuse_residential
+ * hsla(35,57%,88%,0,49); suelo desnudo = landcover_sand; nieve = landcover_ice × 0,8; cultivo, el fondo (liberty no pinta
+ * farmland). Humedal y manglar aproximan su patrón wetland_bg (verde agua claro). Así la clase de 10 m de WorldCover sustituye
+ * a los polígonos de OSM (que en la selva tienen huecos de borde recto) sin cambiar el registro del estilo.
+ */
+export const PALETA_CALLES = [null, [227, 239, 212], [226, 235, 214], [226, 235, 214], [248, 244, 240], [245, 236, 224],
+  [247, 239, 195], [229, 237, 237], [221, 235, 224], [218, 234, 214], [232, 236, 222]];
+/**
+ * «Minimal» (OpenFreeMap positron, 16-11): los grises verdosos con que positron pinta cada cubierta de OSM (k = 1): bosque =
+ * landcover_wood rgb(220, 224, 220), pasto y matorral = park rgb(230, 233, 229), construido = landuse_residential
+ * rgb(234, 234, 230), nieve = glaciar hsl(0, 0 %, 98 %), cultivo y suelo desnudo = su fondo rgb(242, 243, 240); humedal y
+ * manglar, entre el bosque y su agua rgb(194, 200, 202) (aproximado: positron no los distingue). Con la paleta del atlas a k 0,35
+ * la selva de «minimal» salía verde (saturación 0,07–0,10) en un estilo que a z6 es gris (0,005), como Positron (≤ 0,02).
+ */
+export const PALETA_POSITRON = [null, [220, 224, 220], [230, 233, 229], [230, 233, 229], [242, 243, 240], [234, 234, 230],
+  [242, 243, 240], [250, 250, 250], [214, 220, 220], [214, 222, 216], [236, 238, 234]];
 // Humedal y manglar en colores apagados de marisma (oliva y salvia, sin azul): antes cian [180, 212, 190] / [102, 156, 150]
 // y, a escala de calle, se leían como agua en cuadraditos sobre Boca Chica (referente: ortofoto NAIP de la laguna Madre).
 const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -346,7 +365,7 @@ TRAMA_CALLE[6] = (X, Y) => humedad(X * 1.7, Y * 1.7) * 0.7 + ruido(X / 3.3 + 3, 
 TRAMA_CALLE[3] = TRAMA_CALLE[10] = (X, Y) => humedad(X, Y) * 0.6 - 0.9 * Math.max(0, ruido(X / 3.4, Y / 3.4 + 9) - 0.35); // matas
 export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5, p = 0.5, pal = 'carto'} = {}) => {
   const out = new Uint8Array(256 * 256 * 4);
-  const cols = (pal === 'atlas' ? PALETA_ATLAS : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
+  const cols = (pal === 'atlas' ? PALETA_ATLAS : pal === 'calles' ? PALETA_CALLES : pal === 'positron' ? PALETA_POSITRON : PALETA_CLASES).map((c) => c && c.map((v, i) => base[i] + (v - base[i]) * k));
   // Ciudad desde z12: mosaico de cubiertas de la región (~12 m; a z12–13, varios tejados por píxel se promedian) mezclado con el
   // color de la clase: cartográfico, pero con la variedad de un pueblo real (nunca una mancha de un solo tono).
   const n = 2 ** z;
@@ -919,7 +938,7 @@ export const teselaCobertura = async (ruta, q) => {
   const clases = await clasesTesela(z, x, y);
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
-    ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: q.get('pal') === 'atlas' ? 'atlas' : 'carto'})
+    ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: ['atlas', 'calles', 'positron'].includes(q.get('pal')) ? q.get('pal') : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1',
       tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s')))});
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);

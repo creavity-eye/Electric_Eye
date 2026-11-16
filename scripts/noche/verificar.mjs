@@ -193,6 +193,9 @@ const pasos = [
   // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
   // grabado, realista y documental a z10 en selva, costa, ciudad y montaña, sin borrón (nada ampliado ×16 sin atenuar).
   ['Estilos de imagen nítidos a escala de región (z10)', 'node', ['scripts/qa/prueba-estilos-region.mjs', `--puerto=${PUERTO_BASE + 16220}`]],
+  // «Calles» y «minimal» fuera de la ciudad (16-11): sin retazos de relieve (luz tapada por el margen de tierra), con sombreado
+  // de 30 m, WorldCover y red de OSM a su escala, y el tono de «minimal» coherente de z10 a z17 (selva del Congo z6–z17).
+  ['Calles y minimal con datos a su escala en la selva (z6–z17)', 'node', ['scripts/qa/prueba-estilos-graficos-selva.mjs', `--puerto=${PUERTO_BASE + 16230}`]],
   // Someras con borde definido a escala de región (sin halos celestes borrosos alrededor de islotes y bahías).
   ['Someras con borde definido a z10–11 y degradado a escala de ciudad', 'node', ['scripts/prueba-orilla-nitida.mjs']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin

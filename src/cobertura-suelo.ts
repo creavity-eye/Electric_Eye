@@ -16,7 +16,17 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * solo grano de texturas aéreas CC0 donde la foto se queda blanda, z ≥ 13). `op`: opacidad de la capa; `desde`: zoom en
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
-type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'; opRegion?: number; tras?: string[]} | {modo: 'f'; g: number; op: number; desde: number};
+type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas' | 'calles' | 'positron'; opRegion?: number; tras?: string[];
+  grano?: number; granoGris?: number} | {modo: 'f'; g: number; op: number; desde: number};
+/**
+ * Opacidad del GRANO de las texturas aéreas a escala de calle (z ≥ 14) en los estilos gráficos: entero (0,9) en los de tinta
+ * media (atlas, documental…). Los claros lo llevan más suave, en su registro (16-11, barrido de los 16 estilos, selva del
+ * Congo): a 0,9 «minimal» pasaba de un papel casi blanco a z10 (luz 0,86, saturación 0,07) a un grano de selva oscuro a z14
+ * (0,63 · 0,13), otro estilo; Positron real del mismo sitio va de 0,94 a 0,87 de luz con saturación ≤ 0,02 a todos los zooms.
+ */
+const GRANO_GRAFICO = 0.9;
+// granoGris: desaturación del grano (raster-saturation) en los estilos grises: en «minimal» las copas al sol (verde amarillento)
+// volvían verde la selva a z14–17 (saturación 0,023 a z10 → 0,064) en un estilo gris de z6 a z10.
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
   // k 0,75 (16-11; 0,45 → 0,65 el 15-11): con 0,65 el casco de Nueva York a z10 quedaba en el umbral (detalle 6,49–6,56 según la
@@ -25,7 +35,13 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   geopolitico: {modo: 'g', k: 0.55, p: 0.6, op: 0.85, desde: 7, pal: 'atlas'},
   realista: {modo: 'g', k: 0.5, p: 0.5, op: 0.6, desde: 7},
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
-  minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
+  // Minimal en los grises de positron (16-11): con la paleta del atlas a k 0,35 su selva salía verde a z10–17 (saturación 0,07–0,10)
+  // y a z6 es gris; Positron real del mismo sitio, ≤ 0,02 a todos los zooms.
+  minimal: {modo: 'g', k: 1, p: 0.3, op: 1, desde: 8, pal: 'positron', grano: 0.25, granoGris: -0.85},
+  // Calles (liberty, 16-11): sin cobertura, la selva del Congo a z10–17 eran los polígonos de bosque de OSM (con huecos de
+  // borde recto) y el relieve ampliado; con la clase de 10 m de WorldCover en los colores del propio liberty (pal calles, k 1)
+  // el registro del estilo no cambia y la selva tiene sus claros, ríos y pueblos a su escala.
+  calles: {modo: 'g', k: 1, p: 0.3, op: 1, desde: 8, pal: 'calles', grano: 0.45},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
   // Luces y noche dramática (15-11): de cerca, el mismo suelo de clases y grano que la noche; de lejos manda la luna
   // (src/luces-noche.ts: foto real del suelo en gris), así que entra a escala de barrio.
@@ -44,7 +60,9 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
 };
 
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */
-const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'altitud-detalle', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite'];
+// «calles-suelo-margen»: el suelo de «calles» (sueloRecortado de su fondo, src/estilos.ts); encima, sus usos y cubiertas de OSM.
+const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'altitud-detalle', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite',
+  'calles-suelo-margen'];
 
 const hex6 = (c: string) => {
   const m = /^#([0-9a-f]{6})$/i.exec(c.trim());
@@ -100,7 +118,8 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13, paint: {
       // Entero ya a z14 (14-11, barrido global completo, Járkov atlas z14: a 0,3 de opacidad el campo era una lámina blanda
       // con la nitidez del detalle en 2–3,5; las teselas del grano a esa escala son de 3 m por píxel, su resolución).
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 0.9] as unknown as ExpressionSpecification,
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, a.grano ?? GRANO_GRAFICO] as unknown as ExpressionSpecification,
+      ...(a.granoGris != null ? {'raster-saturation': a.granoGris} : {}),
       'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
   }
 };

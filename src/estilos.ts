@@ -526,7 +526,13 @@ const relieveAtlas = (): LayerSpecification => {
  * en el mapa, exageración que compensa el 2^(−0,3·z) de MapLibre y se apaga ×1/√2 por nivel ampliado más allá de z12), en
  * la tinta de sombra de cada estilo. Entra de z6,5 a z8: los planos de continente (z ≤ 6) no cambian.
  */
-export const ESTILOS_RELIEVE_NITIDO: EstiloId[] = ['hipsometrico', 'coberturas', 'grabado', 'realista'];
+export const ESTILOS_RELIEVE_NITIDO: EstiloId[] = ['hipsometrico', 'coberturas', 'grabado', 'realista', 'calles', 'minimal'];
+/**
+ * Fuerza del sombreado de 30 m por estilo (1 = la del atlas). «calles» y «minimal» (16-11, selva del Congo): su relieve era el
+ * fijo de z7 ampliado ×16–×256 (a z14–17 un velo sin nada más; nitidez 0,4–2,7) y solo la luz del relieve; los estilos claros
+ * lo llevan más suave para no salirse de su registro (Liberty y Positron reales: luz 0,87–0,94).
+ */
+const FUERZA_NITIDO: Partial<Record<EstiloId, number>> = {calles: 0.6, minimal: 0.45};
 const ENTRA_NITIDO: [number, number] = [6.5, 8];
 const relieveNitido = (c: Paleta, fuerza = 1): LayerSpecification => {
   const exag = (z: number) => +(1.5 * 1.231 ** (z - 5.7) * fuerza).toFixed(3);
@@ -991,7 +997,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
           // relieve fijo de z7 dejaba manchas blandas de luz sobre el agua (bahía de Nueva York, documental, 15-11).
           ...(ESTILOS_RELIEVE_NITIDO.includes(id) || id === 'documental' ? [ENTRA_NITIDO[1] + 1, 0] : [])] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
-      if (ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c));
+      if (ESTILOS_RELIEVE_NITIDO.includes(id)) capas.push(relieveNitido(c, FUERZA_NITIDO[id] ?? 1));
     }
     if (id === 'atlas') capas.push(...(o.acabado === 'hiperreal' ? relieveHiperreal() : [relieveAtlas()]));
     // Encima, el relieve nítido: sombras pardas y luces cálidas que tiñen el color del país sin taparlo.
@@ -1052,12 +1058,17 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4.5, 0.85] as unknown as ExpressionSpecification,
           'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 6, 1.4, 9, 2.4] as unknown as ExpressionSpecification}});
     }
+    const hidroOsm = o.rios && HIDRO_OSM.includes(id);
     if (o.rios && id !== 'satelite' && id !== 'tierra') {
       capas.push({id: 'rios', type: 'line', source: 'ne-rios', minzoom: 2.5, layout: UNIONES, paint: {
         'line-color': c.rio,
         'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 6, 1.2, 9, 2.2],
-      }});
+        // Con la red de OSM, los ríos de Natural Earth (1:10 millones) ceden: los dos trazos del mismo río, desplazados, se
+        // leían dobles.
+        ...(hidroOsm ? {'line-opacity': ['interpolate', ['linear'], ['zoom'], HIDRO_OSM_Z[0], 1, HIDRO_OSM_Z[1], 0]} : {}),
+      }} as LayerSpecification);
     }
+    if (hidroOsm) capas.push(...capasHidroOsm(c));
     if (o.provincias) {
       capas.push({id: 'provincias', type: 'line', source: 'ne-provincias', minzoom: 3, paint: {
         'line-color': c.provincia, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 8, 1.2],
@@ -1080,6 +1091,28 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
   }
   return capas;
 };
+/**
+ * Red hidrográfica de OpenStreetMap a escala de región (16-11, «minimal» en la selva del Congo a z6: nitidez de detalle 1,3
+ * frente a 3,8 de Positron real del mismo encuadre). Positron dibuja los ríos y el agua de OSM (OpenMapTiles) desde z4; nuestro
+ * «minimal» solo llevaba los ríos de Natural Earth (el Congo, el Lomami y poco más) y su selva era papel en blanco. Mismas
+ * teselas que el plano de ciudad (FUENTE_CIUDAD), en las tintas del estilo; el agua del mar no (la ponen sus tintas por
+ * profundidad). Entra de z4,5 a z5,5 mientras ceden los ríos de Natural Earth.
+ */
+export const HIDRO_OSM: EstiloId[] = ['minimal'];
+const HIDRO_OSM_Z: [number, number] = [4.5, 5.5];
+const capasHidroOsm = (c: Paleta): LayerSpecification[] => {
+  const entra = ['interpolate', ['linear'], ['zoom'], HIDRO_OSM_Z[0], 0, HIDRO_OSM_Z[1], 1] as unknown as ExpressionSpecification;
+  return [
+    {id: 'hidro-osm-agua', type: 'fill', source: FUENTE_CIUDAD, 'source-layer': 'water', minzoom: HIDRO_OSM_Z[0],
+      filter: ['!=', ['get', 'class'], 'ocean'], paint: {'fill-color': c.lago, 'fill-opacity': entra, 'fill-antialias': true}},
+    {id: 'hidro-osm-rios', type: 'line', source: FUENTE_CIUDAD, 'source-layer': 'waterway', minzoom: HIDRO_OSM_Z[0],
+      filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': entra,
+        // Ríos de 1–2 px como Positron; arroyos y canales finos y solo desde escala de región.
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['get', 'class'], 'river', 0.9, 0.5],
+          10, ['match', ['get', 'class'], 'river', 1.6, 0.8], 14, ['match', ['get', 'class'], 'river', 2.6, 1.3]]}},
+  ] as LayerSpecification[];
+};
+
 /** Zonas de pantalla de los rótulos del estilo Hiperreal (src/rotulos-hiperreal.ts). */
 export const ZONAS_H = ['izq', 'cen', 'der'] as const;
 export const ZONAS_V = ['arr', 'med', 'aba'] as const;
@@ -1641,6 +1674,36 @@ const capasTextoProyecto = (serifa = false, atlas = false, tipo: Tipografia | nu
 
 let estiloCallesCache: StyleSpecification | null = null;
 
+/** Capas de liberty que van ENCIMA del suelo (agua, vías, edificios, límites): el relieve de «calles» va justo debajo. */
+const ENCIMA_DEL_SUELO = new Set(['waterway', 'water', 'transportation', 'aeroway', 'building', 'boundary']);
+/**
+ * «Calles» (16-11): capasBase deja el relieve (fijo y de 30 m) al final de la base, encima de las vías, los ríos y el agua de
+ * liberty; aquí baja entre sus cubiertas de suelo y lo que va encima, como en los demás estilos (la luz del relieve, después).
+ */
+const relieveAlSueloCalles = (capas: LayerSpecification[]) => {
+  const rel = capas.filter((l) => l.id === 'relieve' || l.id === 'relieve-nitido');
+  for (const l of rel) capas.splice(capas.indexOf(l), 1);
+  const k = capas.findIndex((l) => ENCIMA_DEL_SUELO.has((l as {'source-layer'?: string})['source-layer'] ?? '')
+    || l.type === 'symbol' || l.id.startsWith('mm-'));
+  capas.splice(k < 0 ? capas.length : k, 0, ...rel);
+};
+/**
+ * Con la cobertura de WorldCover (10 m) en «calles», los polígonos de bosque y pasto de OSM ceden en el mismo fundido en que
+ * ella entra: en la selva del Congo esos polígonos tienen huecos de borde recto (el blanco entre bosques de su captura real a
+ * z10) y, encima de la cobertura, doblaban el verde con sus bordes.
+ */
+const cederCubiertasOsm = (capas: LayerSpecification[]) => {
+  const desde = AJUSTES_COBERTURA.calles?.desde;
+  if (desde == null || !capas.some((l) => l.id === 'cobertura-suelo')) return;
+  capas.forEach((l, i) => {
+    if (l.id !== 'landcover_wood' && l.id !== 'landcover_grass') return;
+    // Copia: las capas vienen de la caché del estilo de OpenFreeMap (estiloCallesCache), que no se toca.
+    const p = (l as {paint?: Record<string, unknown>}).paint ?? {};
+    const v = typeof p['fill-opacity'] === 'number' ? p['fill-opacity'] : 1;
+    capas[i] = {...l, paint: {...p, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], desde - 0.2, v, desde + 1.3, 0]}} as LayerSpecification;
+  });
+};
+
 /** Construye el estilo completo. El mismo estilo se usa en el editor y en la exportación. */
 /**
  * Escala de los puntos y nombres de ciudad según el formato: lado corto del encuadre CSS (alto de referencia 540) / 540.
@@ -1758,8 +1821,10 @@ export const FUENTE_LUZ = 'luz-relieve';
 /** Opacidad de la capa por estilo: foto, moderada (la imagen ya trae su luz); noche, solo un poco; gráficos, plena. */
 // «Más brutal» (11-11): ~+30 % de presencia del relieve en todos los estilos (crestas y valles que se leen, sombras
 // proyectadas del sol bajo visibles); el llano sigue transparente, así que no es un filtro: solo pesa donde hay relieve.
+// «minimal» 0,65 → 0,45 y «calles» 0,6 → 0,5 (16-11): con el sombreado de 30 m ya debajo, la luz entera oscurecía la selva del
+// Congo a escala de calle (luz 0,71 frente a 0,82 a z10; Positron y Liberty reales: 0,87–0,94 a todos los zooms).
 export const OPACIDAD_LUZ: Record<string, number> = {hiperreal: 0.5, satelite: 0.45, tierra: 0.5, noche: 0.5, luces: 0.4,
-  'noche-dramatica': 0.45, minimal: 0.65, calles: 0.6, videojuego: 0.7, grabado: 0.65, documental: 0.68, atlas: 0.78,
+  'noche-dramatica': 0.45, minimal: 0.45, calles: 0.5, videojuego: 0.7, grabado: 0.65, documental: 0.68, atlas: 0.78,
   geopolitico: 0.78, realista: 0.78, hipsometrico: 0.72, coberturas: 0.75};
 export const opacidadLuz = (id: EstiloId, o: Partial<OpcionesEstilo>) =>
   (esHiperreal(id, o) ? OPACIDAD_LUZ.hiperreal : OPACIDAD_LUZ[id] ?? 0.78);
@@ -1780,14 +1845,29 @@ export const urlLuzRelieve = (o: Partial<OpcionesEstilo>, base = '', modo = 'c',
   const el = sol.elevacion < 20 ? Math.round(sol.elevacion) : Math.round(sol.elevacion / 5) * 5;
   return `${base}luz-relieve/{z}/{x}/{y}.png?az=${az}&el=${el}&m=${modo}`;
 };
+/**
+ * Luz del relieve a escala de calle en los estilos claros (16-11): en la selva del Congo la luz entera de z14–17 hundía «minimal»
+ * de 0,83 de luz a z10 a 0,72 (otro estilo; Positron real: 0,87–0,94 a todos los zooms). De z12 a z15 baja a este factor.
+ */
+const LUZ_CERCA: Partial<Record<EstiloId, number>> = {minimal: 0.6};
 export const capaLuzRelieve = (id: EstiloId, o: Partial<OpcionesEstilo>): LayerSpecification => ({
   id: 'luz-relieve', type: 'raster', source: FUENTE_LUZ, minzoom: 3,
-  paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4, opacidadLuz(id, o), 15, opacidadLuz(id, o), 17, opacidadLuz(id, o) * 0.6] as unknown as ExpressionSpecification,
+  paint: {'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0, 4, opacidadLuz(id, o),
+    ...(LUZ_CERCA[id] != null ? [12, opacidadLuz(id, o)] : []), 15, opacidadLuz(id, o) * (LUZ_CERCA[id] ?? 1),
+    17, opacidadLuz(id, o) * (LUZ_CERCA[id] ?? 1) * 0.6] as unknown as ExpressionSpecification,
     'raster-resampling': 'linear', 'raster-fade-duration': 0},
 });
 /** Dónde va: tras el último sombreado (o relleno de suelo) antes de la primera línea; si no, al final de la base. */
+/**
+ * Líneas que son SUELO y no trazo (16-11, «calles» en la selva del Congo a z14: retazos de relieve con bandas lisas entre
+ * ellos): el margen de tierra de sueloRecortado es una línea de ~1,8 km de ancho, opaca y del color del suelo, que también se
+ * traza por los bordes de recorte de cada tesela del GeoJSON; con la luz del relieve DEBAJO de ella, esas franjas tapaban el
+ * relieve tesela a tesela. Y el contorno de los parques de liberty va entre sus rellenos de suelo.
+ */
+const lineaDeSuelo = (l: LayerSpecification) =>
+  l.id.endsWith('suelo-margen') || (l as {'source-layer'?: string})['source-layer'] === 'park';
 export const indiceLuzRelieve = (capas: LayerSpecification[]) => {
-  const linea = capas.findIndex((l) => l.type === 'line' || l.type === 'symbol');
+  const linea = capas.findIndex((l) => (l.type === 'line' && !lineaDeSuelo(l)) || l.type === 'symbol');
   const tope = linea < 0 ? capas.length : linea;
   let i = -1;
   for (let k = 0; k < tope; k++) if (capas[k].type === 'hillshade' || capas[k].type === 'fill' || capas[k].type === 'raster' || capas[k].type === 'background') i = k;
@@ -1940,6 +2020,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   const mancha = manchaUrbanaActiva(id, o);
   if (mancha) sources['ne-urbano'] = {type: 'geojson', data: abs('data/tematicas/areas-urbanas.geojson'), tolerance: 0.2};
   const base = [...capasCalles.filter((l) => l.type !== 'symbol'), ...capasBase(id, c, o, rampa, Boolean(urlNasa))];
+  if (id === 'calles') relieveAlSueloCalles(base);
+  if (base.some((l) => l.id.startsWith('hidro-osm-'))) sources[FUENTE_CIUDAD] ??= fuenteCiudad();
   if (o.luzRelieve !== false) {
     sources[FUENTE_LUZ] = {type: 'raster', tiles: [urlLuzRelieve(o, abs('./'), modoLuz(id, o), azimutPropio(id, o))], tileSize: 256, minzoom: 3, maxzoom: 14,
       attribution: ATRIBUCION.copernicus};
@@ -1968,6 +2050,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
     c.tierra, abs, conLuces(id) ? undefined : c.oceano, conLuces(id) ? undefined : id === 'atlas' ? terrazasActivas[0] as string
       : TINTAS_MAR.includes(id) || id === 'hipsometrico' || id === 'tierra' ? tintasMar(c.oceano)[0] as string : c.oceano);
+  if (id === 'calles') cederCubiertasOsm(capas);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {
