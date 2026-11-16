@@ -89,6 +89,20 @@ for (const Z of [10, 11]) for (const id of ESTILOS) {
   }
 }
 
+// La orilla de someras de la cobertura recibe el agua (a=) y el mar del estilo junto a la costa (m=) en todos los estilos
+// gráficos; en los de luces, ninguna (16-11: la fusión con la noche perdió el argumento del agua y «documental» volvió a
+// tener aros oscuros y borrosos en la bahía de Nueva York, nitidez 6,49 < 6,5; tsc no lo ve: los dos son cadenas opcionales).
+for (const id of ['atlas', 'documental', 'geopolitico', 'realista', 'videojuego', 'minimal', 'noche', 'hipsometrico', 'grabado',
+  'coberturas', 'luces', 'noche-dramatica']) {
+  const e = await construirEstilo(id, {idioma: 'es', relieve: true, rios: true, globo: false, luzRelieve: true});
+  const url = e.sources['cobertura-suelo']?.tiles?.[0] ?? '';
+  const luces = id === 'luces' || id === 'noche-dramatica';
+  if (!url) mal(`${id}: sin fuente de cobertura del suelo`);
+  else if (luces ? /[?&](a|m)=/.test(url) : !/[?&]a=/.test(url) || !/[?&]m=/.test(url))
+    mal(`${id}: la orilla de la cobertura ${luces ? 'no debe llevar someras' : 'necesita agua (a=) y mar junto a la costa (m=)'}: ${url}`);
+}
+console.log('Orilla de la cobertura: agua y mar del estilo en los gráficos, sin someras en los de luces');
+
 // ── 2) Barrido a z10 con el detector ─────────────────────────────────────────────────────────────────────────────
 if (!args.includes('--sin-navegador')) {
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', `--puerto=${opcion('puerto', 6000 + (process.pid % 1000) * 7 + 3)}`,

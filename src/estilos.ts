@@ -1966,7 +1966,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Sin orilla de someras con espuma en los de luces (de noche no hay espuma que se vea; su agua es la de OSM, que llega
   // antes que la cobertura): en Marsella a z17 la franja de 10 m de WorldCover salía en escalera junto al muelle.
   integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
-    c.tierra, abs, conLuces(id) ? undefined : id === 'atlas' ? terrazasActivas[0] as string
+    c.tierra, abs, conLuces(id) ? undefined : c.oceano, conLuces(id) ? undefined : id === 'atlas' ? terrazasActivas[0] as string
       : TINTAS_MAR.includes(id) || id === 'hipsometrico' || id === 'tierra' ? tintasMar(c.oceano)[0] as string : c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
