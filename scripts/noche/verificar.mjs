@@ -404,7 +404,7 @@ const correr = (nombre, cmd, args) => new Promise((fin) => {
     const s = Math.round((Date.now() - t0) / 1000);
     tiempos[nombre] = s;
     informar(nombre, codigo === 0, s, salida);
-    fin();
+    fin(codigo === 0);
   });
 });
 for (const [nombre, cmd, args] of pasos.slice(0, BASE)) await correr(nombre, cmd, args);
@@ -419,19 +419,17 @@ const cola = pasos.slice(BASE).filter(([nombre, , , opc]) => {
 }).sort((a, b) => (tiempos[b[0]] ?? 60) - (tiempos[a[0]] ?? 60));
 await Promise.all(Array.from({length: HILOS}, async () => {
   for (let p = cola.shift(); p; p = cola.shift()) {
-    const antes = fallos;
-    await correr(p[0], p[1], p[2]);
-    if (fallos > antes) caidas.push(p);
+    // Cada carril mira SU resultado: con `fallos` compartido, una prueba sana que acababa mientras otro carril fallaba
+    // entraba también en la lista (16-11: 4 repetidas por 2 caídas y la cuenta acabó en −2, «NO subir» con todo bien).
+    if (!(await correr(p[0], p[1], p[2]))) caidas.push(p);
   }
 }));
 if (caidas.length && HILOS > 1 && process.env.EE_PUERTA_SIN_REPETIR !== '1') {
   console.log(`\nRepito solas ${caidas.length} prueba(s) caída(s) con ${HILOS} carriles a la vez (descartar la carga):`);
   repitiendo = true;
   for (const p of caidas) {
-    const antes = fallos;
-    await correr(p[0], p[1], p[2]);
     // Pasa sola → el fallo de antes era la carga y no cuenta; falla sola → cuentan los dos (es real).
-    if (fallos === antes) fallos--;
+    if (await correr(p[0], p[1], p[2])) fallos--;
   }
 }
 if (!process.env.EE_PUERTA_PRUEBA) try { mkdirSync(resolve(raiz, '.tmp'), {recursive: true}); writeFileSync(fTiempos, JSON.stringify(tiempos, null, 1)); } catch {}
