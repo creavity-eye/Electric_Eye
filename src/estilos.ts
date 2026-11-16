@@ -1619,15 +1619,15 @@ export const admitePlanoCiudad = (id: EstiloId) => id !== 'calles' && id !== 'sa
  */
 export const ESTILOS_FOTO: EstiloId[] = ['hiperreal'];
 /**
- * Estilos cuyo suelo a escala urbana es la foto de satélite (EOX, 10 m hasta z14): sin suelo opaco ni mancha urbana del
- * plano encima, y relevo de edificios y calles con aspecto de foto más allá de su resolución (capasRelevoFoto). «Tierra»
- * desde el 15-11: con su foto de región (fotoTierraRegional) el suelo del plano la tapaba a z10,4–11 con un velo beige
- * agujereado por los lagos de Natural Earth (Marsella, Nueva York).
+ * Estilos con foto de satélite a escala de región (EOX, 10 m): sin mancha urbana de Natural Earth encima (su trama tapaba la
+ * ciudad real de la foto). «Tierra» desde el 15-11 (fotoTierraRegional). A escala de ciudad «tierra» sigue con su plano: con
+ * el suelo de foto (relevo del hiperreal) la estepa de Járkov a z14 salía blanda y rayada (detalle 7,0 y rayas 6,9 frente a
+ * 27,6 del plano; la foto EOX sola a esa escala mide 2,2).
  */
-export const ESTILOS_SUELO_FOTO: EstiloId[] = ['hiperreal', 'tierra'];
+export const ESTILOS_SIN_MANCHA: EstiloId[] = ['hiperreal', 'tierra'];
 /** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto) y las luces de noche. */
 export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
-  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_SUELO_FOTO.includes(id);
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_SIN_MANCHA.includes(id);
 /** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
 export const ZOOM_URBANO = 9;
 /** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
@@ -1690,8 +1690,8 @@ export const sueloCiudad = (tierra: string) => {
 
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
-  tierra: ESTILOS_SUELO_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
-  foto: ESTILOS_SUELO_FOTO.includes(id),
+  tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
+  foto: ESTILOS_FOTO.includes(id),
   fotoAlta: imagenAltaActiva,
   conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
@@ -1895,7 +1895,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
-  integrarCobertura(capas, sources, id, (id === 'hiperreal' && !imagenAltaActiva) || id === 'tierra' ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
+  integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
     c.tierra, abs, c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────

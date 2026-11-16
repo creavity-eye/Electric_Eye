@@ -23,7 +23,7 @@ const ID_DATOS = 'costa-datos';
 export const ZOOM_COSTA = 10.5;
 /** Distancia a la que satura la codificación del servidor (servidor/costa-teselas.mjs, COSTA_D). */
 const COSTA_D = 3000;
-const ESTILOS_FOTO_COSTA = ['hiperreal', 'satelite', 'tierra']; // tierra: foto EOX a escala urbana (15-11)
+const ESTILOS_FOTO_COSTA = ['hiperreal', 'satelite'];
 
 const VERT = (prelude: string, define: string) => `#version 300 es
 ${prelude}
