@@ -1805,6 +1805,8 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
+  // Minimal en los grises de positron (parque y bosque de OSM), como su cobertura (pal=positron).
+  verdes: id === 'minimal' ? {verde: '#E6E9E5', bosque: '#DCE0DC'} : undefined,
   idioma: o.idioma,
   letra: id === 'atlas' || id === 'documental'
     ? {recta: FUENTE_REGULAR, media: FUENTE_MEDIA, cursiva: FUENTE_SERIFA_CURSIVA, serifa: FUENTE_TIMES}

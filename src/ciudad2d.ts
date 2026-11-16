@@ -56,6 +56,12 @@ export type ParamsCiudad = {
   aguaFondo?: string;
   /** Tinta de los rótulos (hex). */
   tinta: string;
+  /**
+   * Verdes propios del estilo (parques y bosque de OSM) en vez de los derivados de la tierra. «Minimal» (16-11): los suyos eran
+   * verde salvia (bosque 182, 198, 156) en un estilo gris y, sobre la selva del Congo a z14–17, la volvían verde (saturación
+   * 0,02 a z10 → 0,05–0,13); Positron real pinta parque y bosque en gris verdoso (230, 233, 229) y (220, 224, 220).
+   */
+  verdes?: {verde: string; bosque: string};
   idioma: 'es' | 'en';
   /** Juegos de letra (pilas de glifos locales de public/fonts). */
   letra: {recta: string[]; media: string[]; cursiva: string[]; serifa: string[]};
@@ -97,7 +103,7 @@ export const coloresCiudad = (p: ParamsCiudad) => {
   // El agua de la orilla del atlas es casi gris; a escala de ciudad, un poco hacia el fondo para que ríos y puertos
   // se lean azules sin salirse de la gama del atlas.
   const agua = p.aguaFondo && esHex(p.aguaFondo) ? mezcla(agua0, p.aguaFondo, 0.32) : agua0;
-  const verde = oscuro ? mezcla(tierra, '#3E5A3A', 0.5) : mezcla(tierra, '#A9BE8C', 0.5);
+  const verde = p.verdes?.verde ?? (oscuro ? mezcla(tierra, '#3E5A3A', 0.5) : mezcla(tierra, '#A9BE8C', 0.5));
   const claro = oscuro ? mezcla(tierra, '#FFFFFF', 0.22) : mezcla(tierra, '#FFFFFF', 0.82);
   return {
     oscuro,
@@ -105,7 +111,7 @@ export const coloresCiudad = (p: ParamsCiudad) => {
     urbano: oscuro ? mezcla(tierra, '#FFFFFF', 0.04) : por(tierra, 0.975),
     industria: oscuro ? mezcla(tierra, '#FFFFFF', 0.06) : mezcla(por(tierra, 0.95), '#B9B4B0', 0.25),
     verde,
-    bosque: oscuro ? mezcla(verde, '#000000', 0.15) : mezcla(verde, '#6F8F5E', 0.3),
+    bosque: p.verdes?.bosque ?? (oscuro ? mezcla(verde, '#000000', 0.15) : mezcla(verde, '#6F8F5E', 0.3)),
     arena: mezcla(tierra, oscuro ? '#6B604A' : '#F3E6B9', 0.5),
     agua,
     orillaAgua: oscuro ? mezcla(agua, '#FFFFFF', 0.1) : por(agua, 0.9),

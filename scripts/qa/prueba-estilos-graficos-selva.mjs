@@ -106,6 +106,20 @@ for (const [nombre, e] of [['calles', calles], ['minimal', minimal]]) {
   if (g == null || g > 0.45 || g < 0.2) mal(`${nombre}: grano a z15 ${g} fuera de su registro (0,2–0,45)`);
   else console.log(`${nombre}: sombreado de 30 m y grano ${g} a escala de calle`);
 }
+// «Minimal» en gris de z6 a z17: su cobertura en los grises de positron, su grano desaturado y los verdes del plano de ciudad
+// (bosque y parques de OSM, que a z ≥ 10,4 van encima de la cobertura) también grises; y la red hidrográfica de OSM desde z4,5.
+{
+  if (!/pal=positron/.test(minimal.sources['cobertura-suelo']?.tiles?.[0] ?? '')) mal('minimal: la cobertura no va en los grises de positron');
+  if ((capa(minimal, 'cobertura-grano')?.paint?.['raster-saturation'] ?? 0) > -0.5) mal('minimal: el grano de las copas no está desaturado');
+  const hex = JSON.stringify(capa(minimal, 'plano-cobertura')?.paint?.['fill-color'] ?? '').match(/#[0-9A-Fa-f]{6}/g) ?? [];
+  const sat = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return (Math.max(...v) - Math.min(...v)) / Math.max(1, ...v); };
+  // Verdes = el verde manda (la arena del plano, F9F3DC, es arena de verdad).
+  const verdes = hex.filter((h) => sat(h) > 0.06 && parseInt(h.slice(3, 5), 16) > Math.max(parseInt(h.slice(1, 3), 16), parseInt(h.slice(5, 7), 16)));
+  if (!hex.length || verdes.length) mal(`minimal: bosque/prado del plano de ciudad con color (${verdes.join(', ') || 'sin plano'})`);
+  for (const id of ['hidro-osm-agua', 'hidro-osm-rios']) if (!capa(minimal, id) || minimal.sources[capa(minimal, id).source]?.type !== 'vector')
+    mal(`minimal: sin «${id}» (red hidrográfica de OSM a escala de región)`);
+  if (aZoom(capa(minimal, 'rios')?.paint?.['line-opacity'], 6, 1) > 0.01) mal('minimal: los ríos de Natural Earth siguen a z6 debajo de los de OSM');
+}
 // Otros estilos gráficos conservan el grano entero (no es una rebaja general).
 const atlas = await construirEstilo('atlas', opciones);
 if (aZoom(capa(atlas, 'cobertura-grano')?.paint?.['raster-opacity'], 15, 0) < 0.89) mal('atlas: el grano dejó de ser entero');
