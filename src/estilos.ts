@@ -803,6 +803,11 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
         'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, ENTRA_NITIDO[0], 0.35, ENTRA_NITIDO[1] + 0.5, 0] as unknown as ExpressionSpecification,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      // El agua de Natural Earth II ampliada ×16 eran manchas celestes blandas que se salían a la tierra (bahía de Nueva York,
+      // golfo de León, 15-11): de región para abajo, el mar en tintas del estilo con la costa de los países, y encima la
+      // cobertura entera (su tierra de 10 m dibuja la orilla real; el agua de OSM entra a escala de ciudad).
+      capas.push(...marDegradado(tintasMar(c.oceano),
+        ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0] + 1, 0, ENTRA_NITIDO[1] + 1, 1] as unknown as ExpressionSpecification));
     } else if (id === 'tierra') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-tierra', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
@@ -1769,7 +1774,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
     sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
   }
-  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal' || TINTAS_MAR.includes(id)) {
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal' || id === 'hipsometrico' || TINTAS_MAR.includes(id)) {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }

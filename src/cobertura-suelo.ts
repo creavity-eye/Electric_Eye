@@ -16,7 +16,7 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * solo grano de texturas aéreas CC0 donde la foto se queda blanda, z ≥ 13). `op`: opacidad de la capa; `desde`: zoom en
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
-type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'; opRegion?: number} | {modo: 'f'; g: number; op: number; desde: number};
+type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas'; opRegion?: number; tras?: string[]} | {modo: 'f'; g: number; op: number; desde: number};
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
   // k 0,55 como el atlas (15-11): con 0,45 el casco de Nueva York a z10 era papel liso (nitidez 6,2 < 6,5; el atlas, 6,9).
@@ -26,9 +26,10 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
   minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
-  // A escala de región (z8,5 → 10) sube a 0,75 (15-11): la imagen Natural Earth II llega a z6 y a z10 sus aguas eran
+  // A escala de región (z8,5 → 10) sube a 1 (15-11): la imagen Natural Earth II llega a z6 y a z10 sus aguas eran
   // manchas celestes blandas ×16 (bahía de Nueva York, Marsella); la cobertura trae el agua y el suelo de 10 m.
-  hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas', opRegion: 0.75},
+  // Encima de su mar de tintas (tras: si no, la costa de Natural Earth tapaba la orilla de 10 m también sin plano de ciudad).
+  hipsometrico: {modo: 'g', k: 0.5, p: 0.6, op: 0.3, desde: 7, pal: 'atlas', opRegion: 1, tras: ['mar-terrazas']},
   grabado: {modo: 'g', k: 0.12, p: 1, op: 0.9, desde: 7},
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
@@ -61,7 +62,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   const a = AJUSTES_COBERTURA[id];
   if (!a || (o as {texturasSuelo?: boolean}).texturasSuelo === false) return;
   let i = -1;
-  capas.forEach((c, j) => { if (ANCLAS.includes(c.id)) i = j; });
+  capas.forEach((c, j) => { if (ANCLAS.includes(c.id) || (a.modo === 'g' && a.tras?.includes(c.id))) i = j; });
   if (i < 0) return;
   // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
   // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
