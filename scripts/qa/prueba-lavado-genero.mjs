@@ -45,6 +45,19 @@ for (const s of cal.nuestros) {
 // Un relleno de país que llena el cuadro (URSS roja a z6,6, 09-11) sigue siendo lavado en cualquier estilo de carta.
 if (!lavado('geopolitico', {media: 0.35, rango: 0.05, p2: 0.33, p98: 0.38, agua: 0})) mal('relleno de país plano no se avisa');
 n++;
+// 4) Figura y fondo del género minimalista: el agua de «minimal» es la de Positron real (rgb(194, 200, 202), luminancia 0,78)
+//    o más oscura. Con #DDE3E8 (0,88) el agua de Nueva York y Marsella a z10 salía tan clara o más que la tierra sombreada
+//    (−0,01…+0,01 en el fotograma) y la costa no se leía; con la de Positron, +0,05 (Positron real: +0,13–0,17).
+{
+  const fuente = readFileSync(join(RAIZ, 'src/estilos.ts'), 'utf8');
+  const bloque = /\n  minimal: \{([\s\S]*?)\n  \},/.exec(fuente)?.[1] ?? '';
+  const lum = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  for (const k of ['oceano', 'lago']) {
+    const c = new RegExp(`${k}: '(#[0-9A-Fa-f]{6})'`).exec(bloque)?.[1];
+    n++;
+    if (!c || lum(c) > 0.8) mal(`minimal: ${k} ${c} (luminancia ${c ? lum(c).toFixed(2) : '?'}) más claro que el agua de Positron real (0,78)`);
+  }
+}
 const porGenero = (g) => cal.sanos.filter((s) => s.genero === g && !s.lamina).map((s) => s.rango).sort((a, b) => a - b);
 for (const g of ['foto', 'carta', 'noche']) {
   const r = porGenero(g);
