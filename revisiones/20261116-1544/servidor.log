@@ -16,3 +16,6 @@
   Previsión: banco de la página 1: 2,14 fotogramas/s → ~17 min 25 s con 1 página
   Render 10 % · 205 s · quedan ~1673 s
   [render 1] perfil: 760 ms por fotograma (300 grabados) · esperarListo 482 ms (63 %) · gpu.mapa 74 ms (10 %) · aplicarElementos 60 ms (8 %) · componerMapa 231 ms (30 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 0 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
+  Render 20 % · 383 s · quedan ~1274 s
+  [render 1] perfil: 655 ms por fotograma (600 grabados) · esperarListo 323 ms (49 %) · gpu.mapa 69 ms (11 %) · aplicarElementos 53 ms (8 %) · componerMapa 249 ms (38 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 30 % · 493 s · quedan ~772 s
