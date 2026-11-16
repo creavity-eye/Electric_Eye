@@ -29,7 +29,12 @@ a ~6 px: trama 0,27, el máximo de 6 recortes medidos 0,12–0,27) pasa y malo-t
 fijo ampliadas ×4, trama 0,35) cae; malo-liso-selva-congo-coberturas-z6 (verde plano sin relieve) cae y su arreglo
 sano-selva-congo-coberturas-z6 pasa; sano-real-eox-nueva-york-satelite-z6 (EOX, CC BY 4.0) y el fotograma del estilo
 satélite pasan con --frente-mar (borde de la plataforma continental) y malo-borde-gris-nueva-york-satelite-z6 (un hueco
-gris recto en el mar) cae aun con él."""
+gris recto en el mar) cae aun con él.
+Foto clara (17-11, encargo foto-noche): con la exposición de Satélite arreglada el Sahara de Tamanrasset sale con la luz de la
+foto real (0,6–0,7) y el borrón, normalizado por la luz, penalizaba la escena clara: sano-real-eox-sahara-satelite-z10/z6
+(EOX, CC BY 4.0) y nuestros sano-sahara-satelite-z10/z6 caían. En foto la normalización solo sube las escenas oscuras y a
+escala de continente una escena clara cuenta 0,4 × el umbral; malo-borron-eox-sahara-x2-satelite-z10/z6 (la misma foto
+ampliada ×2) siguen cayendo."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
