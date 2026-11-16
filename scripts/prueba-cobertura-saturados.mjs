@@ -25,10 +25,12 @@ const fallos = [];
 const fuenteCob = readFileSync(join(RAIZ, 'src/cobertura-suelo.ts'), 'utf8');
 const fuenteEst = readFileSync(join(RAIZ, 'src/estilos.ts'), 'utf8');
 const estilos = [];
-for (const m of fuenteCob.matchAll(/^\s+(\w+): \{modo: 'g', k: ([\d.]+), p: ([\d.]+)[^}]*?(pal: 'atlas')?\}/gm)) {
+// La paleta, de la línea entera (16-11: «calles» y «minimal» llevan las suyas, pal: 'calles' y 'positron'; antes solo se leía 'atlas').
+for (const m of fuenteCob.matchAll(/^\s+(\w+): \{modo: 'g', k: ([\d.]+), p: ([\d.]+)([^}]*)\}/gm)) {
+  m[4] = /pal: '(\w+)'/.exec(m[4])?.[1];
   const t = new RegExp(`^  ${m[1]}: \\{\\n[^}]*?tierra: '#([0-9A-Fa-f]{6})'`, 'm').exec(fuenteEst);
   if (!t) { fallos.push(`no encuentro la tierra del estilo ${m[1]}`); continue; }
-  estilos.push({id: m[1], k: +m[2], p: +m[3], pal: m[4] ? 'atlas' : 'carto', base: [0, 2, 4].map((i) => parseInt(t[1].slice(i, i + 2), 16))});
+  estilos.push({id: m[1], k: +m[2], p: +m[3], pal: m[4] ?? 'carto', base: [0, 2, 4].map((i) => parseInt(t[1].slice(i, i + 2), 16))});
 }
 if (estilos.length < 6) fallos.push(`solo ${estilos.length} estilos gráficos leídos de src/cobertura-suelo.ts`);
 
