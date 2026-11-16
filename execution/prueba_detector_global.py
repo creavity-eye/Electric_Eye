@@ -33,14 +33,17 @@ DET = [sys.executable, str(R / 'execution/detector_bache.py')]
 def opciones(nombre):
     z = re.search(r'-z(\d+)', nombre)
     op = []
+    noche = '-noche' in nombre or '-luces' in nombre
     if z and int(z.group(1)) < 12:
         op.append('--regional')
     # Planos de continente (z < 9): el cazador pasa además --min-nitidez=3 y --max-rayas=9.
     if z and int(z.group(1)) < 9:
         op += ['--min-nitidez=3', '--max-rayas=9']
     # Estilos de carta (todos menos hiperreal y satélite, como el cazador): atlas y los estilos gráficos del barrido de 16.
-    if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico)-', nombre):
+    if re.search(r'-(atlas|hipsometrico|grabado|coberturas|realista|documental|tierra|geopolitico)-', nombre) or noche:
         op.append('--carta')
+    if noche:
+        op.append('--noche')
     # Género minimalista (15-11): Positron real de OpenFreeMap (© OpenMapTiles © OpenStreetMap, ODbL) a z10 inclinado 25°
     # pasa (3,1–7,5) y el mismo ampliado ×2 cae (1,2–1,6); nuestro «minimal» de Marsella con la red troncal, 3,05.
     if '-minimal' in nombre:
@@ -87,5 +90,21 @@ ok = sb['bien'] and (sb.get('nitidez_detalle') or 0) >= 6.5 and sb['nitidez'] < 
 mal += not ok
 print(f"{'BIEN' if ok else 'MAL '} ref-plano-impreso-sanborn-incl45 --carta: {'BIEN' if sb['bien'] else 'BACHE ' + ','.join(sb['fallos'])} "
       f"(nitidez {sb['nitidez']}, detalle {sb.get('nitidez_detalle')}: el plano impreso real no es un borrón)")
+# Noche (15-11, encargo estilos-noche-z10): lo que no tiene luces es oscuro y casi liso DE VERDAD. La tierra a la luz de la
+# luna llena de la foto de la ISS ISS023-E-29061 (referencias/noche) tiene la desviación por bloques bajo el umbral de
+# «plano» y luminancia < 0,1; por eso existe --noche. Y la selva de noche (sano-noche-selva-congo-z10) caía sin él: si
+# alguien quita la exención, esta prueba lo dice.
+sys.path.insert(0, str(R / 'execution'))
+from medir_noche import medir as medir_noche  # noqa: E402
+luna = medir_noche(D / 'ref-noche-tierra-luna-iss023.jpg')
+ok = luna['media'] < 0.1 and luna['celdas_planas'] > 0.5
+mal += not ok
+print(f"{'BIEN' if ok else 'MAL '} ref-noche-tierra-luna-iss023: media {luna['media']} · celdas planas {luna['celdas_planas']} "
+      "(tierra real a la luz de la luna: oscura y casi lisa)")
+selva = medir(D / 'sano-noche-selva-congo-z10.jpg', [o for o in opciones('sano-noche-selva-congo-z10') if o != '--noche'])
+ok = not selva['bien']
+mal += not ok
+print(f"{'BIEN' if ok else 'MAL '} sano-noche-selva-congo-z10 sin --noche: {'BIEN' if selva['bien'] else 'BACHE ' + ','.join(selva['fallos'])} "
+      "(esperado BACHE: la exención de noche es la que la deja pasar)")
 print('TODO BIEN: detector calibrado' if not mal else f'{mal} fotogramas mal clasificados')
 sys.exit(1 if mal else 0)

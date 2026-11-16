@@ -181,6 +181,9 @@ const pasos = [
   // y execution/detector_bache.py (manchas planas y bordes rectos). El completo: `node scripts/qa/cazar.mjs --global`.
   // Calibración del detector (borrón, mar liso, rayas): los fotogramas malos del barrido deben salir BACHE.
   ['Detector de baches calibrado', 'python3', ['execution/prueba_detector_global.py']],
+  // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
+  // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
+  ['Noche a escala de región y ciudad', 'node', ['scripts/prueba-luces-noche.mjs']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],

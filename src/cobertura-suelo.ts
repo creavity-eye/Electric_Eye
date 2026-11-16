@@ -26,6 +26,10 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
   minimal: {modo: 'g', k: 0.35, p: 0.3, op: 0.8, desde: 8, pal: 'atlas'},
   noche: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 7},
+  // Luces y noche dramática (15-11): de cerca, el mismo suelo de clases y grano que la noche; de lejos manda la luna
+  // (src/luces-noche.ts: foto real del suelo en gris), así que entra a escala de barrio.
+  luces: {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 12.5},
+  'noche-dramatica': {modo: 'g', k: 0.16, p: 0.6, op: 0.8, desde: 12.5},
   // A escala de región (z8,5 → 10) sube a 1 (15-11): la imagen Natural Earth II llega a z6 y a z10 sus aguas eran
   // manchas celestes blandas ×16 (bahía de Nueva York, Marsella); la cobertura trae el agua y el suelo de 10 m.
   // Encima de su mar de tintas (tras: si no, la costa de Natural Earth tapaba la orilla de 10 m también sin plano de ciudad).
@@ -104,7 +108,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
  * Con plano de ciudad (src/ciudad2d.ts), su suelo opaco entra a z ~10,4 y tapaba la cobertura (atlas a z11–15 igual que
  * sin ella): la cobertura se mueve justo encima de ese suelo y debajo de los usos de OSM (que la afinan en la ciudad).
  */
-export const reubicarCobertura = (capas: LayerSpecification[]) => {
+export const reubicarCobertura = (capas: LayerSpecification[], granoBajoUsos = false) => {
   const i = capas.findIndex((c) => c.id === 'cobertura-suelo');
   const j = capas.findIndex((c) => c.id === 'plano-usos');
   if (i < 0 || j < 0 || i > j) return;
@@ -114,7 +118,9 @@ export const reubicarCobertura = (capas: LayerSpecification[]) => {
   const g = capas.findIndex((x) => x.id === 'cobertura-grano');
   if (g >= 0) {
     const [cg] = capas.splice(g, 1);
-    const ult = Math.max(...['plano-usos', 'plano-cobertura', 'plano-parques', 'plano-aeropuertos'].map((id) => capas.findIndex((x) => x.id === id)));
+    // De noche, debajo de los usos urbanos (opacos: ciudad.noche en src/ciudad2d.ts).
+    const ult = granoBajoUsos ? capas.findIndex((x) => x.id === 'plano-usos') - 1
+      : Math.max(...['plano-usos', 'plano-cobertura', 'plano-parques', 'plano-aeropuertos'].map((id) => capas.findIndex((x) => x.id === id)));
     capas.splice(ult + 1, 0, cg);
   }
 };

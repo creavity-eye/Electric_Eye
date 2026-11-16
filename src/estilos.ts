@@ -18,6 +18,7 @@ import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
+import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, opacidadBlackMarble, opacidadCiudadesNE, productoRampas} from './luces-noche';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -615,6 +616,22 @@ const marDegradado = (pasos: (string | number)[], op: number | ExpressionSpecifi
   {id: 'mar-terrazas', type: 'fill', source: 'ne-terrazas', paint: {
     'fill-color': ['step', ['get', 'prof'], ...pasos] as unknown as ExpressionSpecification, 'fill-opacity': op, 'fill-antialias': true}},
 ];
+/** Estilos que llevan además el mar continuo de GEBCO (marContinuo) sobre las terrazas. */
+const MAR_CONTINUO: EstiloId[] = ['noche', 'noche-dramatica'];
+/**
+ * Mar continuo por profundidad (GEBCO_2025) con los mismos colores de las terrazas (pasos de marDegradado), como el del
+ * atlas: a escala de región las terrazas de ~5 km eran escalones de borde recto (barrido 15-11, Nueva York en noche a z6:
+ * borde recto 0,59 en el talud). Solo dentro del mar (encima del relleno ne-oceano: la tierra la recorta la rampa, que a
+ * partir de 0 m es transparente) y hasta escala de ciudad, donde las celdas de ~450 m harían escaleras.
+ */
+const marContinuo = (pasos: (string | number)[]): LayerSpecification => {
+  const pares: [number, string][] = [[0, pasos[0] as string]];
+  for (let k = 1; k + 1 < pasos.length; k += 2) pares.push([-(pasos[k] as number), pasos[k + 1] as string]);
+  return {id: 'mar-continuo', type: 'color-relief', source: FUENTE_GEBCO, paint: {
+    'color-relief-color': ['interpolate', ['linear'], ['elevation'], -11000, pares.at(-1)![1],
+      ...pares.slice().reverse().flatMap(([m, col]) => [m, col]), 1, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
+    'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1, 10.5, 1, 12, 0] as unknown as ExpressionSpecification}} as LayerSpecification;
+};
 
 /**
  * Rampa continua del mar hiperreal (m → color), de la orilla a la fosa. Tonos de las fotos de satélite en color real y de
@@ -763,10 +780,18 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push({id: 'satelite', type: 'raster', source: 'sat', paint: {'raster-saturation': -0.1, 'raster-contrast': 0.08}});
     } else if (id === 'luces') {
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
+      // Luna (src/luces-noche.ts): el suelo real a la luz de la luna releva al del Black Marble a escala de región, y el
+      // mar encima con la costa exacta de los países (sin él, la foto pintaba el océano de gris).
+      capas.push(...capasLuna(id, lunaRegion([[7, 0], [8.8, 1]], o)));
+      capas.push({id: 'mar-encima', type: 'fill', source: 'ne-oceano', minzoom: 6.9, paint: {'fill-color': c.oceano,
+        'fill-antialias': true, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 8.8, 1] as unknown as ExpressionSpecification}});
       if (hayLucesNasa) {
-        // Luces reales (Black Marble): algo de contraste para que las ciudades brillen y el resto quede negro.
-        capas.push({id: 'luces-nasa', type: 'raster', source: 'luces', paint: {'raster-contrast': 0.2, 'raster-saturation': 0.15,
-          'raster-brightness-min': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+        // Luces reales (Black Marble) tal cual: con contraste 0,2 el suelo del propio Black Marble (Congo 0,044, Andes 0,07, su
+        // luna) se recortaba a negro (0,037, NEGRO en el barrido 15-11). Su dato llega a ~500 m: entero a z7; más cerca es
+        // la envolvente de la luz (src/luces-noche.ts), con el brillo comprimido; ampliado ×16 quemaba Nueva York a blanco.
+        capas.push({id: 'luces-nasa', type: 'raster', source: 'luces', paint: {'raster-saturation': 0.15,
+          'raster-brightness-min': 0, 'raster-brightness-max': brilloBlackMarble(), 'raster-fade-duration': 0, 'raster-resampling': 'linear',
+          'raster-opacity': opacidadBlackMarble()}});
       }
       // Luces de las ciudades (Natural Earth), con brillo según la población: el halo y el núcleo. Sin conexión
       // son las únicas luces; con el Black Marble, solo un toque que da vida a las grandes ciudades.
@@ -775,10 +800,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         7, ['*', k, ['interpolate', ['linear'], ['get', 'pob'], 0, 3, 1000000, 14, 10000000, 34, 30000000, 55]]];
       capas.push({id: 'luces-halo', type: 'circle', source: 'ne-ciudades', paint: {
         'circle-color': '#FF9E3D', 'circle-radius': radio(2.2) as unknown as ExpressionSpecification, 'circle-blur': 1,
-        'circle-opacity': hayLucesNasa ? 0.12 : 0.28, 'circle-pitch-alignment': 'map'}});
+        'circle-opacity': opacidadCiudadesNE(hayLucesNasa ? 0.12 : 0.28), 'circle-pitch-alignment': 'map'}});
       capas.push({id: 'luces-nucleo', type: 'circle', source: 'ne-ciudades', paint: {
         'circle-color': '#FFE3A3', 'circle-radius': radio(0.55) as unknown as ExpressionSpecification, 'circle-blur': 0.7,
-        'circle-opacity': hayLucesNasa ? 0.25 : 0.85, 'circle-pitch-alignment': 'map'}});
+        'circle-opacity': opacidadCiudadesNE(hayLucesNasa ? 0.25 : 0.85), 'circle-pitch-alignment': 'map'}});
       // Apagones: el país se oscurece por encima de sus luces.
       capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
     } else if (id === 'atlas') {
@@ -864,15 +889,20 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     } else if (id === 'noche-dramatica') {
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       // Relieve gris azulado: el fijo sin color, aclarado (las luces de ladera hacen de luna) sobre la tierra pizarra.
+      // El relieve fijo llega a z7 (~1,2 km): más cerca era un borrón; la luna (foto real del suelo en gris) lo releva y el
+      // relieve nítido lo pone la luz del relieve (Copernicus 30 m, capa luz-relieve).
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
-        'raster-opacity': 0.85, 'raster-saturation': -1, 'raster-brightness-max': 0.82, 'raster-brightness-min': 0.04,
+        'raster-opacity': ['interpolate', ['linear'], ['zoom'], 6.5, 0.85, 8.5, 0.2] as unknown as ExpressionSpecification,
+        'raster-saturation': -1, 'raster-brightness-max': 0.82, 'raster-brightness-min': 0.04,
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
+      capas.push(...capasLuna(id, lunaRegion([[6.5, 0], [8.5, 0.8]], o)));
       capas.push({id: 'lagos', type: 'fill', source: 'ne-lagos', paint: {'fill-color': c.lago}});
       // Mar casi negro, con la batimetría apenas insinuada (la plataforma un punto más clara).
-      capas.push(...marDegradado(['#0B1320', 200, '#081019', 1000, '#070D16', 2000, '#060B13', 3000, '#050A11',
-        4000, '#05090F', 5000, '#04080D', 6000, '#04070C'], 1));
+      const marNoche = ['#0B1320', 200, '#081019', 1000, '#070D16', 2000, '#060B13', 3000, '#050A11', 4000, '#05090F', 5000, '#04080D', 6000, '#04070C'];
+      capas.push(...marDegradado(marNoche, 1), marContinuo(marNoche));
+      // Luces de la NASA hasta donde llega su dato; de cerca, las de OSM (capasLucesCiudad).
       capas.push({id: 'luces-nasa', type: 'raster', source: 'img-luces', paint: {
-        'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-brightness-max': 1}});
+        'raster-fade-duration': 0, 'raster-resampling': 'linear', 'raster-brightness-max': brilloBlackMarble(), 'raster-opacity': opacidadBlackMarble()}});
       capas.push({id: 'mm-apagones', type: 'fill', source: 'mm-apagones', paint: {'fill-color': c.tierra, 'fill-opacity': ['get', 'op']}});
     } else if (id === 'realista' || id === 'videojuego') {
       // Sin red, al menos se ve la tierra; con red, la altitud colorea mar y montaña.
@@ -897,8 +927,16 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       // Tintas planas por profundidad, como un atlas clásico (GEBCO vía data/terrazas.geojson, costa exacta de los
       // países en data/oceano.geojson): la plataforma (< 200 m) un punto más clara que el mar del estilo y cada escalón
       // más hondo un poco más oscuro. Antes era un velo negro sobre la batimetría tosca (~5 km) y sin antialias: dientes.
-      capas.push(...marDegradado(tintasMar(c.oceano), 1));
-      capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra, 'fill-antialias': true}});
+      if (esNoche(id)) {
+        // Noche: la tierra, la luna encima (foto real del suelo en gris, src/luces-noche.ts) y el mar después, con la costa
+        // exacta de los países (ne-oceano es su complemento): así la foto no tiñe el mar.
+        capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra, 'fill-antialias': true}});
+        capas.push(...capasLuna(id, lunaRegion([[4.5, 0], [6, 0.5], [8, 0.85], [12.5, 0.85], [14, 0]], o)));
+        capas.push(...marDegradado(tintasMar(c.oceano), 1), marContinuo(tintasMar(c.oceano)));
+      } else {
+        capas.push(...marDegradado(tintasMar(c.oceano), 1));
+        capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra, 'fill-antialias': true}});
+      }
       if (o.colorearPaises) {
         const pal = c.politico;
         capas.push({id: 'tierra-politica', type: 'fill', source: 'ne-paises', paint: {
@@ -1625,9 +1663,14 @@ export const ESTILOS_FOTO: EstiloId[] = ['hiperreal'];
  * 27,6 del plano; la foto EOX sola a esa escala mide 2,2).
  */
 export const ESTILOS_SIN_MANCHA: EstiloId[] = ['hiperreal', 'tierra'];
-/** ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto) y las luces de noche. */
+/**
+ * ¿Lleva el estilo la mancha urbana? Todos menos los que ya traen la ciudad (calles, satélite, foto), los de foto de región
+ * (ESTILOS_SIN_MANCHA) y los de luces de noche (luces, noche-dramatica): allí la ciudad es su luz, de OSM
+ * (src/luces-noche.ts), no un polígono de 1:10 millones.
+ */
 export const manchaUrbanaActiva = (id: EstiloId, o: OpcionesEstilo) =>
-  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && id !== 'luces' && !ESTILOS_SIN_MANCHA.includes(id);
+  Boolean(o.manchaUrbana) && id !== 'calles' && id !== 'satelite' && !conLuces(id) && !ESTILOS_FOTO.includes(id)
+  && !ESTILOS_SIN_MANCHA.includes(id);
 /** Escala urbana: desde este zoom salen también los nombres de las ciudades medianas del sitio (capa 'ciudades-texto-u'). */
 export const ZOOM_URBANO = 9;
 /** Zoom desde el que se ve la mancha urbana (entra en un nivel: z7,5 → z8,5). */
@@ -1695,6 +1738,7 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   fotoAlta: imagenAltaActiva,
   conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
+  noche: esNoche(id),
   agua: id === 'atlas' ? juegoAtlas.orilla : c.lago,
   aguaFondo: id === 'atlas' ? juegoAtlas.fondo : undefined,
   tinta: c.ciudadTexto.startsWith('#') && c.ciudadTexto.length === 7 ? c.ciudadTexto : '#333333',
@@ -1753,6 +1797,29 @@ export const indiceLuzRelieve = (capas: LayerSpecification[]) => {
   return Math.max(i, sombreado) + 1;
 };
 
+/**
+ * Noche a escala de ciudad: la luna también bajo el plano de ciudad (su suelo es opaco desde z10,4: sin esto, de cerca
+ * volvía la tierra plana) y las luces de la ciudad de OSM, encima del plano y debajo de las anotaciones y los rótulos.
+ */
+/** Con plano de ciudad, la luna de región cede a la de ciudad (integrarNoche) donde entra el suelo opaco del plano. */
+const lunaRegion = (op: [number, number][], o: OpcionesEstilo): [number, number][] =>
+  (o.ciudad ? productoRampas(op, [[10.4, 1], [11, 0]]) : op);
+const integrarNoche = (capas: LayerSpecification[], sources: Record<string, SourceSpecification>, id: EstiloId, o: OpcionesEstilo) => {
+  const idx = (x: string) => capas.findIndex((l) => l.id === x);
+  // Encima del suelo del plano y de la cobertura de clases (lisa por clase a escala de región), debajo del grano y los usos.
+  const iSuelo = Math.max(idx('plano-suelo-margen'), idx('plano-suelo-margen') >= 0 ? idx('cobertura-suelo') : -1);
+  if (iSuelo >= 0) {
+    const luna = capasLuna(id, id === 'noche' ? [[10.4, 0], [11, 0.85], [12.5, 0.85], [14, 0]] : [[10.4, 0], [11, 0.8], [13, 0.8], [14.2, 0]])
+      .filter((l) => l.id === 'luna-suelo').map((l) => ({...l, id: 'luna-ciudad', minzoom: 10.3}) as LayerSpecification);
+    capas.splice(iSuelo + 1, 0, ...luna);
+  }
+  if (!conLuces(id) || (!o.ciudad && !o.ciudad3d) || (o as {lucesCiudad?: boolean}).lucesCiudad === false) return;
+  sources[FUENTE_CIUDAD] ??= fuenteCiudad();
+  const i3d = capas.findIndex((l) => l.id.startsWith('ee-ciudad-'));
+  const iFoco = idx('mm-foco');
+  capas.splice(i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length, 0, ...capasLucesCiudad(FUENTE_CIUDAD, id === 'luces' ? 1 : 0.85));
+};
+
 export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: PresetEstilo | null, escPuntos = 1): Promise<StyleSpecification> => {
   let c = paletaDe(id, preset);
   if (id === 'atlas') {
@@ -1774,7 +1841,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     sources['hiper-estrechos'] = {type: 'geojson', data: abs('data/estrechos-hiperreal.geojson')};
     sources['hiper-islotes'] = {type: 'geojson', data: abs('data/islotes-hiperreal.geojson'), tolerance: 0.2};
   }
-  if (id === 'tierra' || id === 'noche-dramatica' || id === 'hiperreal' || id === 'hipsometrico' || TINTAS_MAR.includes(id)) {
+  if (id === 'tierra' || id === 'noche-dramatica' || id === 'luces' || id === 'hiperreal' || id === 'hipsometrico' || TINTAS_MAR.includes(id)) {
     sources['ne-oceano'] = {type: 'geojson', data: abs('data/oceano.geojson'), tolerance: 0.1};
     sources['ne-terrazas'] = {type: 'geojson', data: abs('data/terrazas.geojson'), tolerance: 0.3};
   }
@@ -1803,7 +1870,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       }
     } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
   }
-  if (id === 'hiperreal' || id === 'atlas' || id === 'tierra') {
+  if (id === 'hiperreal' || id === 'atlas' || id === 'tierra' || MAR_CONTINUO.includes(id)) {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
@@ -1896,16 +1963,20 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
   // marCerca: el mar del estilo junto a la costa (plataforma de las tintas o del atlas), donde termina la franja de someras.
+  // Sin orilla de someras con espuma en los de luces (de noche no hay espuma que se vea; su agua es la de OSM, que llega
+  // antes que la cobertura): en Marsella a z17 la franja de 10 m de WorldCover salía en escalera junto al muelle.
   integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
-    c.tierra, abs, c.oceano, id === 'atlas' ? terrazasActivas[0] as string
+    c.tierra, abs, conLuces(id) ? undefined : id === 'atlas' ? terrazasActivas[0] as string
       : TINTAS_MAR.includes(id) || id === 'hipsometrico' || id === 'tierra' ? tintasMar(c.oceano)[0] as string : c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     integrarCiudad(capas, paramsCiudad(id, c, o, escPuntos));
-    reubicarCobertura(capas);
+    reubicarCobertura(capas, esNoche(id));
   }
+  // ── Noche a escala de ciudad (src/luces-noche.ts) ────────────────────────────────────────────────────────────
+  if (esNoche(id)) integrarNoche(capas, sources, id, o);
   // ── fin del plano de ciudad ──────────────────────────────────────────────────────────────────────────────────
 
   const estilo: StyleSpecification = {
