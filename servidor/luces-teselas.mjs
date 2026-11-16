@@ -11,6 +11,8 @@
 //  2. modulada por el Black Marble (NASA VIIRS 2016, ~500 m): cuánta luz emite de verdad cada medio kilómetro. Sin él las
 //     carreteras rurales (que OSM trae y que de noche están a oscuras) se encendían igual que Manhattan. El Black Marble
 //     NO se pinta (encima era una niebla parda, 15-11): solo dice qué calles están encendidas y cuánto.
+//  3. y bajo la luz, donde el Black Marble dice ciudad, un velo negro: la exposición de una cámara que fotografía las luces
+//     (VELO_CIUDAD); en el campo y la selva la luna sigue enseñando el relieve.
 // Lo que no tiene calles (selva, mar, parques, campo) queda a oscuras: es la realidad medida (Black Marble del Congo 0,044).
 //
 // Salida: PNG RGBA de 512 px con el color de la luz de la calle de src/luces-noche.ts y la luz en el alfa.
@@ -35,15 +37,15 @@ const MAS_FINO = 2;
  * 35–45 m). Brillo: el de CLASES_LUZ de src/luces-noche.ts (las arterias son las rayas más blancas en las fotos de la ISS).
  */
 export const CLASES = {
-  motorway: [40, 0.85], trunk: [32, 0.75], primary: [30, 0.72], secondary: [26, 0.62], tertiary: [20, 0.58],
-  minor: [15, 0.52], service: [8, 0.35],
+  motorway: [40, 0.85], trunk: [32, 0.75], primary: [30, 0.72], secondary: [26, 0.62], tertiary: [20, 0.45],
+  minor: [15, 0.3], service: [8, 0.2],
 };
 /**
  * Ganancia de la exposición: luz = 1 − e^(−GANANCIA · fracción alumbrada · brillo · BM). Ajustada a las fotos de la ISS de
  * Nueva York (referencias/noche/FUENTES.md): con 2,0 el cuadro de z10 tiene > 0,25 en el 33 % y p90 0,41 (ISS: 17–43 % y
  * 0,34–0,59; 2013, Brooklyn y Queens densos, 43 % y 0,59; 2017–2020, más extensas, 17–19 % y 0,34). Con 3,2 era el 51 %.
  */
-export const GANANCIA = 2.0;
+export const GANANCIA = 2.6;
 /** Black Marble: por debajo de BM_SUELO (luminancia sRGB) no hay luz de ciudad; desde BM_LLENO, toda. */
 export const BM_SUELO = 0.06;
 export const BM_LLENO = 0.42;
@@ -210,8 +212,8 @@ const caja = (a, r) => {
   return o;
 };
 
-/** Luz urbana 0–1 por píxel (antes de pasar a PNG): calles a su escala × Black Marble, con exposición y halo. */
-export const luzUrbana = async (z, x, y) => {
+/** Luz urbana 0–1 por píxel y factor del Black Marble (antes de pasar a PNG): calles a su escala × Black Marble, con halo. */
+const componentes = async (z, x, y) => {
   const [acc, bm] = await Promise.all([fraccionAlumbrada(z, x, y), moduladorBM(z, x, y)]);
   if (!acc) return null;
   // Halo: el 25 % de la luz se dispersa en ~150 m alrededor (aire húmedo, fachadas): las fotos de la ISS no tienen
@@ -223,25 +225,38 @@ export const luzUrbana = async (z, x, y) => {
     const e = (0.75 * acc[i] + 0.25 * halo[i]) * (bm ? bm[i] : 0.6);
     L[i] = 1 - Math.exp(-GANANCIA * e);
   }
-  return L;
+  return {L, bm};
 };
+export const luzUrbana = async (z, x, y) => (await componentes(z, x, y))?.L ?? null;
 
+/**
+ * Exposición de la cámara sobre la ciudad: una foto de la ISS de una ciudad se expone para sus luces y el suelo sin luz sale
+ * casi negro (Nueva York 2013–2020: p10 0,02–0,06), mientras que la luna llena enseña el relieve del campo (ISS023: 0,12).
+ * Con la luna del estilo (foto del suelo a 0,42 de ganancia) el hormigón de Nueva York sin luces quedaba a ~0,2 y el cuadro
+ * de z10 era un gris medio (mediana 0,26 frente a 0,12–0,18). Donde el Black Marble dice ciudad, la tesela lleva un velo
+ * negro de hasta VELO_CIUDAD bajo la luz (la cámara cierra); en el campo y la selva (Black Marble ≈ 0) no hay velo.
+ */
+export const VELO_CIUDAD = 0.75;
 const pendientes = new Map();
 /** PNG de la luz urbana de la tesela z/x/y (caché en disco); null fuera de LUZ_URBANA_Z o sin datos. */
 export const teselaLuzUrbana = async (z, x, y) => {
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v1-${GANANCIA}-${BM_SUELO}-${BM_LLENO}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v3-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}`, String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
   const p = (async () => {
-    const L = await luzUrbana(z, x, y);
-    if (!L) return null;
+    const c = await componentes(z, x, y);
+    if (!c) return null;
+    const {L, bm} = c;
     const rgba = new Uint8ClampedArray(LADO * LADO * 4);
     for (let i = 0; i < L.length; i++) {
-      rgba[i * 4] = COLOR[0]; rgba[i * 4 + 1] = COLOR[1]; rgba[i * 4 + 2] = COLOR[2];
-      rgba[i * 4 + 3] = Math.round(255 * L[i]);
+      // Sobre el suelo: suelo·(1 − velo)·(1 − luz) + color·luz, como UNA capa «encima» de alfa A y color color·luz/A.
+      const v = VELO_CIUDAD * (bm ? bm[i] : 0), A = 1 - (1 - v) * (1 - L[i]);
+      const k = A > 1e-4 ? L[i] / A : 0;
+      rgba[i * 4] = COLOR[0] * k; rgba[i * 4 + 1] = COLOR[1] * k; rgba[i * 4 + 2] = COLOR[2] * k;
+      rgba[i * 4 + 3] = Math.round(255 * A);
     }
     const b = png(rgba, LADO, LADO);
     mkdirSync(dirname(f), {recursive: true});

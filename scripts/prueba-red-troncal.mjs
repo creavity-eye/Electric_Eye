@@ -16,6 +16,9 @@ ok(minDe('principal') === 10, `principales desde z10 (${minDe('principal')})`);
 const capa = /id: `plano-calle-\$\{c\.id\}`[^\n]*minzoom: ([^,]+(?:,[^,]+)?),/.exec(s)?.[1] ?? '';
 ok(/mayor\(c\) \? c\.min : Math\.max\(c\.min, Z0\)/.test(capa), 'el relleno de las mayores entra desde su zoom; el resto, con el plano');
 ok(/const mayor = \(c: \{id: string\}\) => c\.id === 'troncal' \|\| c\.id === 'principal'/.test(s), 'solo troncal y principal adelantan su entrada');
-ok(/mayor\(c\) \? e\(\['interpolate', \['linear'\], \['zoom'\], c\.min, 0, c\.min \+ 0\.8, 1\]\)/.test(s), 'entran con fundido de 0,8 niveles');
+ok(/mayor\(c\) \? \(p\.luces[\s\S]{0,200}?: e\(\['interpolate', \['linear'\], \['zoom'\], c\.min, 0, c\.min \+ 0\.8, 1\]\)\)/.test(s), 'entran con fundido de 0,8 niveles');
+// Noche con luces (16-11): de lejos la luz de las calles la ponen src/luces-noche.ts; la red del plano va como asfalto apagado.
+ok(/p\.luces\s*\? e\(\['interpolate', \['linear'\], \['zoom'\], c\.min, 0, c\.min \+ 0\.8, 0\.2, 12\.3, 0\.2, 13\.5, 1\]\)/.test(s),
+  'con luces de noche, la red del plano apagada a escala de región');
 console.log(fallos.length ? `\n${fallos.length} FALLO(S)` : '\nTODO BIEN');
 process.exit(fallos.length ? 1 : 0);

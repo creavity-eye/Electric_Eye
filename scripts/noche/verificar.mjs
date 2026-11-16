@@ -192,6 +192,9 @@ const pasos = [
   // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
   // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
   ['Noche a escala de región y ciudad', 'node', ['scripts/prueba-luces-noche.mjs']],
+  // Noche más encendida a z9–z12 (16-11): luz urbana de las calles de dos niveles más abajo por área × Black Marble, con la
+  // exposición de una cámara que fotografía las luces (velo negro sobre la ciudad); Nueva York en el rango de la ISS.
+  ['Luz urbana de noche a escala de región', 'node', ['scripts/prueba-luz-urbana.mjs']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],

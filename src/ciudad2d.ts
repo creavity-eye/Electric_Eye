@@ -87,6 +87,12 @@ export type ParamsCiudad = {
    * por toda la ciudad (barrido 15-11, Marsella z17); fuera de la ciudad (selva, monte) sigue el grano.
    */
   noche?: boolean;
+  /**
+   * Noche con luces de ciudad (luces, noche dramática): a escala de región la luz de las calles la ponen las capas de
+   * src/luces-noche.ts; las autopistas y principales del plano, pintadas en crema, eran rayas anchas de «plano de
+   * carreteras» encima del brillo de la ciudad (16-11). Allí van como asfalto apagado hasta que llegan las calles de barrio.
+   */
+  luces?: boolean;
   /** Hay imagen de satélite de alta resolución (z15–19, servidor/imagen-alta.mjs): la foto ya trae los edificios. */
   fotoAlta?: boolean;
 };
@@ -302,7 +308,9 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
     capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, Z0),
       filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': c.fill, 'line-width': ancho(c.w),
-        'line-opacity': mayor(c) ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1]) : entrada()}});
+        'line-opacity': mayor(c) ? (p.luces
+          ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 0.2, 12.3, 0.2, 13.5, 1])
+          : e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1])) : entrada()}});
   }
   // Caminos y peatonales.
   capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,

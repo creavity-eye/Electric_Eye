@@ -114,10 +114,10 @@ const entrada = (desde: number, max: number) => {
  * al 40 % (la difusión ya va en el ráster) y sube al pleno a z13,5. Paradas siempre crecientes (MapLibre rechaza el estilo
  * entero si no lo son: las clases que entran después de z12,3 llevan la entrada normal).
  */
-export const haloCalle = (desde: number, max: number) => {
+export const haloCalle = (desde: number, max: number, k = 0.4) => {
   const a = Math.max(desde, LUCES_INI), b = Math.max(a + 0.8, LUCES_PLENO);
   if (b >= 12.3) return entrada(desde, max);
-  return e(['interpolate', ['linear'], ['zoom'], a, 0, b, +(max * 0.4).toFixed(4), 12.3, +(max * 0.4).toFixed(4), 13.5, max]);
+  return e(['interpolate', ['linear'], ['zoom'], a, 0, b, +(max * k).toFixed(4), 12.3, +(max * k).toFixed(4), 13.5, max]);
 };
 
 /**
@@ -151,7 +151,9 @@ export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] =>
     capas.push({id: `luces-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, LUCES_INI) - 0.01,
       filter: filtro, layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': LUZ_CALLE, 'line-width': ancho(c.nucleo), 'line-blur': ancho(c.nucleo, 0.4),
-        'line-opacity': entrada(c.min, Math.min(1, 0.95 * c.brillo * fuerza))}});
+        // De lejos la fila de luminarias también va en la luz urbana (por área): la línea entera encima la volvía un plano de
+        // carreteras (rayas anchas sobre gris) en vez del brillo continuo de las fotos de la ISS.
+        'line-opacity': haloCalle(c.min, Math.min(1, 0.95 * c.brillo * fuerza), 0.5)}});
   }
   return capas;
 };

@@ -17,7 +17,8 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fraccionAlumbrada, GANANCIA, LADO, luzUrbana} from '../servidor/luces-teselas.mjs';
+import {fraccionAlumbrada, GANANCIA, LADO, luzUrbana, teselaLuzUrbana} from '../servidor/luces-teselas.mjs';
+import {leerPngRGBA} from './qa/_png-rgba.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 let fallos = 0;
@@ -94,7 +95,7 @@ const ny = await cuadro(-73.985, 40.748, 10);
 const L = lum(ny);
 const encendido = L.filter((v) => v > 0.25).length / L.length, p90 = pct(L, 0.9);
 console.log(`Nueva York z10: luminancia > 0,25 en el ${(encendido * 100).toFixed(1)} % (ISS 17–43 %), p90 ${p90.toFixed(2)} (ISS 0,34–0,59)`);
-if (encendido < 0.17 || encendido > 0.6) mal(`Nueva York z10: encendido ${(encendido * 100).toFixed(1)} % fuera del de la ISS`);
+if (encendido < 0.17 || encendido > 0.43) mal(`Nueva York z10: encendido ${(encendido * 100).toFixed(1)} % fuera del de la ISS`);
 if (p90 < 0.34 || p90 > 0.7) mal(`Nueva York z10: p90 ${p90.toFixed(2)} fuera del de la ISS`);
 // El Hudson frente a Midtown (−74,005, 40,760) está a oscuras: ventana de 9×9 px.
 {
@@ -118,10 +119,10 @@ const sinBM = await cuadro(-98.2, 38.75, 10, async (z, x, y) => {
   const a = await fraccionAlumbrada(z, x, y);
   return a && a.map((v) => 1 - Math.exp(-GANANCIA * v));
 });
-const encSinBM = sinBM.filter((v) => v > 0.2).length / sinBM.length;
-console.log(`Campo de Kansas z10: encendido ${(encCampo * 100).toFixed(2)} % (sin Black Marble: ${(encSinBM * 100).toFixed(2)} %)`);
+const media = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+console.log(`Campo de Kansas z10: encendido ${(encCampo * 100).toFixed(2)} %, luz media ${media(campo).toFixed(4)} (sin Black Marble: ${media(sinBM).toFixed(4)})`);
 if (encCampo > 0.03) mal(`el campo se enciende (${(encCampo * 100).toFixed(1)} %)`);
-if (encSinBM < 4 * Math.max(encCampo, 0.005)) mal('sin el Black Marble el campo no cambia: la modulación no hace nada');
+if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia: la modulación no hace nada');
 // 4) Juntas de las teselas hijas (cada 128 px de la tesela de 512 a z10): fila de junta frente a sus vecinas.
 {
   const n = 2 ** 10, tx = Math.floor(((-73.985 + 180) / 360) * n), ty = Math.floor(((1 - Math.asinh(Math.tan((40.748 * Math.PI) / 180)) / Math.PI) / 2) * n);
@@ -137,6 +138,23 @@ if (encSinBM < 4 * Math.max(encCampo, 0.005)) mal('sin el Black Marble el campo 
     }
   }
   console.log(`Juntas de teselas hijas: peor ×${peor.toFixed(2)} sus vecinas`);
+}
+// 5) Exposición sobre la ciudad: la tesela lleva un velo negro bajo la luz donde el Black Marble dice ciudad (el hormigón de
+//    Nueva York sin luz quedaba a ~0,2 con la luna; en las fotos de la ISS, 0,02–0,06) y ninguno en la selva.
+{
+  const alfaMedio = async (lon, lat) => {
+    const n = 2 ** 10, tx = Math.floor(((lon + 180) / 360) * n), ty = Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n);
+    const b = await teselaLuzUrbana(10, tx, ty);
+    if (!b) return 0;
+    const {rgba} = leerPngRGBA(b);
+    let s = 0;
+    for (let i = 3; i < rgba.length; i += 4) s += rgba[i];
+    return s / (rgba.length / 4) / 255;
+  };
+  const [aNY, aSelva] = [await alfaMedio(-73.985, 40.748), await alfaMedio(23.6, 0.2)];
+  console.log(`Velo + luz (alfa medio de la tesela): Nueva York ${aNY.toFixed(2)}, selva ${aSelva.toFixed(3)}`);
+  if (aNY < 0.6) mal(`sin velo de exposición sobre Nueva York (alfa ${aNY.toFixed(2)})`);
+  if (aSelva > 0.01) mal(`velo sobre la selva (alfa ${aSelva.toFixed(3)})`);
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
