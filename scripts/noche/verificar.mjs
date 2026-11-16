@@ -24,6 +24,8 @@ const pasos = [
   ['Build de producción', 'npm', ['run', 'build']],
   ['Catálogo 3D al día', 'node', ['scripts/generar-catalogo3d.mjs', '--comprobar']],
   ['Sintaxis del servidor', 'node', ['--check', 'servidor/mcp.mjs']],
+  // La puerta repite solas las pruebas caídas con los carriles en paralelo, sin tapar un fallo real (16-11).
+  ['Puerta: repite solas las caídas por carga, no tapa un fallo real', 'node', ['scripts/prueba-puerta-repite.mjs']],
   ['Lectura por plano y plantilla de 90 s', 'node', ['scripts/prueba-lectura-planos.mjs']],
   // Vida por guion y lectura real (docs/APRENDIZAJES.md, reglas 1 y 3): aviso «elemento persistente sin motivo», su
   // corrección automática y el tiempo legible con cortes y cuadro (caso T-90M).
@@ -378,11 +380,17 @@ const cambiados = desde ? spawnSync('git', ['diff', '--name-only', desde, 'HEAD'
 const HILOS = Math.max(1, Number(process.env.EE_PUERTA_HILOS ?? 2));
 const fTiempos = resolve(raiz, '.tmp/puerta-tiempos.json');
 const tiempos = existsSync(fTiempos) ? JSON.parse(readFileSync(fTiempos, 'utf8')) : {};
-const BASE = 4; // tsc, build, catálogo y sintaxis: el resto necesita el build hecho.
+// Solo para scripts/prueba-puerta-repite.mjs: sustituye la lista de pruebas por la de un JSON (sin pasos base).
+if (process.env.EE_PUERTA_PRUEBA) pasos.splice(0, pasos.length, ...JSON.parse(readFileSync(process.env.EE_PUERTA_PRUEBA, 'utf8')));
+const BASE = process.env.EE_PUERTA_PRUEBA ? 0 : 4; // tsc, build, catálogo y sintaxis: el resto necesita el build hecho.
 
 let fallos = 0;
+// Pruebas que fallan con los carriles en paralelo (16-11: el coste de las llamas dio 1708 ms con otra prueba de Chromium al
+// lado y la carga en 7; sola, < 1500). Al final se repiten SOLAS una vez: si pasan, era la carga; si vuelven a fallar, es real.
+const caidas = [];
+let repitiendo = false;
 const informar = (nombre, ok, s, salida) => {
-  console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)`);
+  console.log(`${ok ? 'ok   ' : 'FALLO'} ${nombre} (${s} s)${repitiendo ? ' [repetida sola]' : ''}`);
   if (!ok) { fallos++; console.log(salida.trim().split('\n').slice(-25).map((l) => '      ' + l).join('\n')); }
 };
 const correr = (nombre, cmd, args) => new Promise((fin) => {
@@ -410,8 +418,22 @@ const cola = pasos.slice(BASE).filter(([nombre, , , opc]) => {
   return false;
 }).sort((a, b) => (tiempos[b[0]] ?? 60) - (tiempos[a[0]] ?? 60));
 await Promise.all(Array.from({length: HILOS}, async () => {
-  for (let p = cola.shift(); p; p = cola.shift()) await correr(p[0], p[1], p[2]);
+  for (let p = cola.shift(); p; p = cola.shift()) {
+    const antes = fallos;
+    await correr(p[0], p[1], p[2]);
+    if (fallos > antes) caidas.push(p);
+  }
 }));
-try { mkdirSync(resolve(raiz, '.tmp'), {recursive: true}); writeFileSync(fTiempos, JSON.stringify(tiempos, null, 1)); } catch {}
+if (caidas.length && HILOS > 1 && process.env.EE_PUERTA_SIN_REPETIR !== '1') {
+  console.log(`\nRepito solas ${caidas.length} prueba(s) caída(s) con ${HILOS} carriles a la vez (descartar la carga):`);
+  repitiendo = true;
+  for (const p of caidas) {
+    const antes = fallos;
+    await correr(p[0], p[1], p[2]);
+    // Pasa sola → el fallo de antes era la carga y no cuenta; falla sola → cuentan los dos (es real).
+    if (fallos === antes) fallos--;
+  }
+}
+if (!process.env.EE_PUERTA_PRUEBA) try { mkdirSync(resolve(raiz, '.tmp'), {recursive: true}); writeFileSync(fTiempos, JSON.stringify(tiempos, null, 1)); } catch {}
 console.log(fallos ? `\n${fallos} comprobación(es) fallida(s): NO subir.` : '\nTODO BIEN');
 process.exit(fallos ? 1 : 0);
