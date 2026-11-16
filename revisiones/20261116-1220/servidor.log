@@ -21,3 +21,8 @@
   Render 30 % · 494 s · quedan ~757 s
   [render 1] perfil: 672 ms por fotograma (900 grabados) · esperarListo 332 ms (49 %) · gpu.mapa 63 ms (9 %) · aplicarElementos 56 ms (8 %) · componerMapa 248 ms (37 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 0 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 6 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
   Render 40 % · 691 s · quedan ~1377 s
+  Render 50 % · 826 s · quedan ~737 s
+  [render 1] perfil: 628 ms por fotograma (1200 grabados) · esperarListo 309 ms (49 %) · gpu.mapa 64 ms (10 %) · aplicarElementos 50 ms (8 %) · componerMapa 245 ms (39 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 5 ms (1 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 6 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 60 % · 849 s · quedan ~312 s
+  [render 1] perfil: 508 ms por fotograma (1500 grabados) · esperarListo 309 ms (61 %) · gpu.mapa 64 ms (13 %) · aplicarElementos 50 ms (10 %) · componerMapa 245 ms (48 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 6 ms (1 %) · gpu.overlay 10 ms (2 %) · analisisCalidad 5 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+  Render 70 % · 865 s · quedan ~159 s
