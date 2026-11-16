@@ -11,7 +11,7 @@
 // - Oleaje (13-11, «mar claro»): octavas de ruido de gradiente a escala real con el espectro de un mar de viento
 //   (espectroOlas), sin texturas que se repitan; color del agua por región (Sentinel-2) y fondo visible en aguas claras.
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
-import {GLSL_RECORTES, recortesTeselas} from './teselas-solape';
+import {GLSL_RECORTES, muestreadorDatos, recortesTeselas, soltarMuestreadores} from './teselas-solape';
 
 export const ID_AGUA = 'agua-viva';
 export const FUENTE_GEBCO = 'gebco';
@@ -145,8 +145,12 @@ uniform vec4 u_diag;     // diagnóstico (window.eeAguaDiag): x = activo, y = co
 out vec4 fragColor;
 ${GLSL_RECORTES}
 
+// Texturas de DATOS (profundidad, distancia a la orilla, color por región) con textureLod(…, 0): siempre el nivel 0 con
+// filtro lineal, sin derivadas, mipmaps ni filtro anisótropo (16-11, render del PC con la RTX 4050 / ANGLE Direct3D 11:
+// el muestreo implícito depende del estado de la textura —MapLibre recicla en su piscina las de la foto con anisotropía
+// 16 y mipmaps— y de la GPU; un dato no se filtra como una imagen). Prueba: scripts/prueba-agua-gpu.mjs.
 float alto(vec2 c) {
-  vec4 d = texture(u_image, c) * 255.0;
+  vec4 d = textureLod(u_image, c, 0.0) * 255.0;
   d.a = -1.0;
   return dot(d, u_unpack);
 }
@@ -233,8 +237,12 @@ float marDeFondo(vec2 d, float fp) {
 }
 
 void main() {
-  if (recortado(v_t)) discard;   // lo pinta una tesela de más detalle (src/teselas-solape.ts)
+  // Derivadas ANTES de cualquier discard (16-11): tras un discard el flujo deja de ser uniforme y GLSL ES las da por
+  // indefinidas; cada GPU las resuelve a su manera en los cuadros de 2×2 a medio descartar (bordes de recorte y orilla).
   float h = alto(v_dem);
+  vec2 dvt = fwidth(v_t);
+  float dprof = fwidth(max(-h, 0.0));
+  if (recortado(v_t)) discard;   // lo pinta una tesela de más detalle (src/teselas-solape.ts)
   float mar = smoothstep(0.6, -1.6, h);
   float prof = max(-h, 0.0);
   // Pase de costa (z ≥ 10,3; 2.ª vuelta del mar, 12-11): el agua es la de OSM (distancia con signo a la orilla real) y
@@ -243,7 +251,7 @@ void main() {
   float cob = 1.0;
   float dOsmMar = 0.0;
   if (u_modoCosta > 0.5) {
-    vec4 cc = texture(u_costa, v_t);
+    vec4 cc = textureLod(u_costa, v_t, 0.0);
     float sd = (cc.r * 255.0 - 128.0) / 127.0;
     float dOsm = sign(sd) * sd * sd * 3000.0;
     // Mar abierto según GEBCO (14-11, render del PC t17 y t36,5–37,5: el golfo de Urabá salía en una cuadrícula de
@@ -255,7 +263,7 @@ void main() {
     // da por mar; prueba-mar-claro, agua sobre tierra).
     float hondoA = hondoG * step(0.0, dOsm);
     dOsm = max(dOsm, hondoA * 2000.0);
-    float pxm = max(length(fwidth(v_t)) * u_tm, 0.5);
+    float pxm = max(length(dvt) * u_tm, 0.5);
     mar = smoothstep(-0.5 * pxm, 0.5 * pxm, dOsm);
     // Dársenas y canales (poca exposición al mar abierto): la foto y la costa viva (agua de puerto medida en el Vieux-Port).
     float expo = max(cc.g < 0.002 ? 1.0 : smoothstep(0.30, 0.85, cc.g), hondoA);
@@ -300,10 +308,11 @@ void main() {
     for (int i = 0; i < 3; i++) {
       float paso = i == 0 ? 1000.0 : i == 1 ? 200.0 : 50.0;
       float f = prof / paso;
-      float d = abs(fract(f - 0.5) - 0.5) / max(fwidth(f), 1e-5);
+      float df = dprof / paso;   // fwidth(f), calculada antes de los discard
+      float d = abs(fract(f - 0.5) - 0.5) / max(df, 1e-5);
       float peso = i == 0 ? 0.30 : i == 1 ? 0.20 * (1.0 - smoothstep(150.0, 400.0, prof)) : 0.12 * (1.0 - smoothstep(40.0, 160.0, prof));
       // Isobata que se apiña (talud muy empinado a este zoom): se apaga antes de volverse una mancha de rayas.
-      peso *= 1.0 - smoothstep(0.08, 0.35, fwidth(f));
+      peso *= 1.0 - smoothstep(0.08, 0.35, df);
       lin = max(lin, (1.0 - smoothstep(0.35, 1.1, d)) * peso * step(paso * 0.5, prof));
     }
     vec2 w0 = mix(v_uv.xy, v_uv.zw, u_mezcla);
@@ -323,7 +332,7 @@ void main() {
   // Oleaje a escala real (13-11): posición en metros desde el centro de la cámara (precisión de float sin pérdida a
   // z16 aunque la tesela GEBCO mida 300 km) y tamaño del píxel en el suelo (también en perspectiva).
   vec2 dm = (v_t - u_tc) * u_tmo;
-  float fp = max(length(fwidth(v_t)) * u_tmo * 0.7071, 0.05);
+  float fp = max(length(dvt) * u_tmo * 0.7071, 0.05);
   float varRes;
   vec2 sl = pendienteOlas(dm, fp, varRes);
   // Rugosidad que no se ve como olas (más finas que ~3 px): ensancha el lóbulo de destellos. Las capilares (< 0,35 m,
@@ -350,13 +359,15 @@ void main() {
   float ct = max(nh, 1e-3);
   float tan2 = (1.0 - ct * ct) / (ct * ct);
   float pCM = exp(-tan2 / s2) / (3.14159 * s2 * ct * ct * ct * ct);
-  float Fh = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
+  // Base de pow ≥ 0 siempre (16-11): un producto escalar de vectores unitarios puede pasar de 1 por redondeo y pow de un
+  // negativo es NaN en Direct3D (exp2·log2), no en SwiftShader; un NaN en el color sale negro o blanco tras la mezcla.
+  float Fh = 0.02 + 0.98 * pow(max(1.0 - max(dot(V, H), 0.0), 0.0), 5.0);
   // A escala de calle (z ≥ 13–15) los destellos son facetas sueltas de las olas resueltas: a z16 eran el 1,9 % de los
   // píxeles (> 6 MAD) y casi todo el contraste fino (0,057; sin ellos 0,033) frente al 0,1 % de la ortofoto IGN
   // (13-11, «mar cerca»): se atenúan al 40 % ahí; la estela ancha del sol a escala de región no cambia.
   float esp = 6.0 * mix(1.0, 0.4, smoothstep(13.0, 15.0, u_zoom)) * Fh * pCM / (4.0 * max(V.z, 0.15)) * step(0.0, L.z);
   // Fresnel (Schlick, agua n = 1,33) con el cielo de la bruma de mapa.
-  float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
+  float F = 0.02 + 0.98 * pow(max(1.0 - nv, 0.0), 5.0);
   // Cielo reflejado con su degradado (horizonte claro, cenit más azul): la pendiente de cada ola cambia lo que refleja,
   // y eso es lo que dibuja el oleaje en una foto aérea (referentes: fotos aéreas de mar abierto, NOAA / USGS).
   vec3 R = reflect(rayo, N);
@@ -409,7 +420,7 @@ void main() {
   // el mar (execution/preparar_agua_color.py). Urabá sale verde turbio (45, 67, 65; Sentinel-2 del golfo 45, 66, 67), el
   // Mediterráneo de Marsella azul (28, 36, 45), el Pacífico azul marino. Encima, la variación de gran escala y la pluma.
   if (u_hayColor > 0.5) {
-    vec3 reg = texture(u_colorAgua, v_m / 1024.0).rgb;
+    vec3 reg = textureLod(u_colorAgua, v_m / 1024.0, 0.0).rgb;
     // Transparencia del agua por su color (13-11, «mar claro»): agua clara oligotrófica = azul con poco verde (G/B ≤ 0,6:
     // Mediterráneo 9, 23, 44; Caribe) → 1; agua turbia de plataforma (G/B ≥ 0,9: Urabá 43, 65, 68; Mar del Norte costero)
     // → 0. Decide cuánto se ve el fondo y cuánto se satura el color.
@@ -519,6 +530,9 @@ const subirDem = (map: unknown, gl: WebGL2RenderingContext, tile: TeselaDem) => 
   const Textura = pintor?.emptyTexture?.constructor as (new (ctx: unknown, img: unknown, formato: number, o: {premultiply: boolean}) => TexturaMl) | undefined;
   const px = tile.dem?.getPixels?.();
   if (!pintor || !Textura || !px || !tile.dem) return;
+  // La subida ata la textura en la unidad ACTIVA (Texture.update de MapLibre): en una unidad de trabajo aparte, nunca en la
+  // 4 (color del agua por región) ni en la 3 (costa), que el sombreador ya tiene atadas en este pase.
+  gl.activeTexture(gl.TEXTURE15);
   const reciclada = pintor.getTileTexture?.(tile.dem.stride);
   if (reciclada) reciclada.update(px, {premultiply: false});
   const t = reciclada ?? new Textura(pintor.context, px, gl.RGBA, {premultiply: false});
@@ -761,6 +775,11 @@ export class CapaAgua implements CustomLayerInterface {
     gl.bindTexture(gl.TEXTURE_2D, colorAgua.tex(gl));
     gl.uniform1i(u.u_colorAgua, 4);
     gl.uniform1i(u.u_costa, 3);
+    // Muestreadores de datos en las unidades 0 (profundidad), 3 (costa) y 4 (color por región): el estado de las texturas
+    // de MapLibre no se toca (src/teselas-solape.ts, muestreadorDatos) y se sueltan al final del pase.
+    gl.bindSampler(0, muestreadorDatos(gl));
+    gl.bindSampler(3, muestreadorDatos(gl));
+    gl.bindSampler(4, muestreadorDatos(gl, true));
 
     let unpack: number[] | null = null;
     const fr = (v: number) => v - Math.floor(v);
@@ -798,9 +817,8 @@ export class CapaAgua implements CustomLayerInterface {
       gl.uniformMatrix4fv(u.u_projection_fallback_matrix, false, pd.fallbackMatrix);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, dem.tex);
-      // Filtro lineal: Terrarium con B = 0 es lineal en R y G, así que interpolar los bytes es interpolar la altura.
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      // Filtro lineal (el del muestreador de la unidad 0): Terrarium con B = 0 es lineal en R y G, así que interpolar los
+      // bytes es interpolar la altura.
       gl.drawElements(gl.TRIANGLES, this.nInd, gl.UNSIGNED_SHORT, 0);
     };
 
@@ -861,15 +879,12 @@ export class CapaAgua implements CustomLayerInterface {
         const filaLat = Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5)) / 2 ** z)));
         gl.uniform1f(u.u_tm, (40075016.686 * Math.cos(filaLat)) / 2 ** z);
         gl.activeTexture(gl.TEXTURE3);
-        gl.bindTexture(gl.TEXTURE_2D, texC);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindTexture(gl.TEXTURE_2D, texC);   // filtro y borde: los del muestreador de la unidad 3
         if (diag) diag.teselas!.push({costa: true, oz: c.overscaledZ, ...c.canonical, gebco: g.canonical});
         dibujar(c, dem, [x / n - g.canonical.x, y / n - g.canonical.y, 1 / n]);
       }
     }
+    soltarMuestreadores(gl, [0, 3, 4]);
     gl.disableVertexAttribArray(0);
   }
 }

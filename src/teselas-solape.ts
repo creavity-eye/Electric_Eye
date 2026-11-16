@@ -52,3 +52,34 @@ bool recortado(vec2 uv) {
   }
   return false;
 }`;
+
+/**
+ * Muestreador (objeto sampler de WebGL2) de las texturas de DATOS que leen las capas propias (profundidad GEBCO, distancia
+ * a la orilla, color del agua por región): filtro lineal sin mipmaps ni anisotropía y borde fijado (o repetido en S).
+ * 16-11, render del PC (RTX 4050, ANGLE Direct3D 11): las capas cambiaban con texParameteri el filtro de texturas que son
+ * de MapLibre (su caché seguía diciendo «mipmap» y la piscina las reciclaba como foto) y heredaban la anisotropía 16 que
+ * MapLibre pone a la foto inclinada; ANGLE en Direct3D 11 usa entonces el filtro anisótropo, que no es el de SwiftShader.
+ * Un muestreador atado a la unidad manda sobre el estado de la textura sin tocarlo; se suelta al terminar el pase
+ * (soltarMuestreadores), así MapLibre no lo hereda.
+ */
+const MUESTREADORES = new WeakMap<WebGL2RenderingContext, {borde: WebGLSampler; repite: WebGLSampler}>();
+export const muestreadorDatos = (gl: WebGL2RenderingContext, repetirS = false): WebGLSampler => {
+  let m = MUESTREADORES.get(gl);
+  if (!m) {
+    const crear = (envS: number) => {
+      const s = gl.createSampler()!;
+      gl.samplerParameteri(s, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.samplerParameteri(s, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, envS);
+      gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return s;
+    };
+    m = {borde: crear(gl.CLAMP_TO_EDGE), repite: crear(gl.REPEAT)};
+    MUESTREADORES.set(gl, m);
+  }
+  return repetirS ? m.repite : m.borde;
+};
+/** Suelta los muestreadores de las unidades dadas (el estado de las texturas vuelve a mandar para MapLibre). */
+export const soltarMuestreadores = (gl: WebGL2RenderingContext, unidades: number[]) => {
+  for (const u of unidades) gl.bindSampler(u, null);
+};

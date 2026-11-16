@@ -189,6 +189,7 @@ const pasos = [
   // Grabado a escala de continente (16-11): normales por la línea de máxima pendiente, filas desfasadas y teselas hasta z6
   // (antes, rejillas de periodo fijo ampliadas ×4 a z7: trama 0,35 en Cusco; el grabado real de 1893, 0,12–0,27).
   ['Grabado: normales por la pendiente y sin sello', 'python3', ['scripts/prueba-grabado-trazos.py']],
+  ['Juez del PC en UTF-8 (Windows cp1252)', 'python3', ['scripts/qa/prueba-utf8-windows.py']],
   // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
   // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
   ['Noche a escala de región y ciudad', 'node', ['scripts/prueba-luces-noche.mjs']],
@@ -298,6 +299,10 @@ const pasos = [
   ['Carga de la orilla con la cámara de seguimiento (t7,6 y t27 sueltos y como inicio de pieza, pieza t20 → t30): «listo» < 20 s, /costa pedida y cargada, cobertura ≤ 200 teselas', 'node', ['scripts/prueba-costa-carga.mjs', String(PUERTO_BASE + 16013)]],
   ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
+  // Agua igual en toda GPU (16-11, render del PC con la RTX 4050: cuadrícula clara sobre el golfo que SwiftShader no pinta):
+  // datos con textureLod y muestreadores propios, derivadas antes del discard, pow sin base negativa y, con Direct3D 11
+  // emulado en SwiftShader (filtro anisótropo con mipmaps, NaN de HLSL), el mismo fotograma t17 y t37.
+  ['Agua y costa iguales en toda GPU: sin estado de textura ajeno, derivadas tras discard ni NaN (Direct3D emulado)', 'node', ['scripts/prueba-agua-gpu.mjs', String(PUERTO_BASE + 16014)]],
   // Mar claro (13-11): el Mediterráneo salía azul pizarra (R/B 0,62–0,77) y de cerca el agua era un dibujo blando de baldosas
   // (trama 0,23–0,46); medido contra la ortofoto IGN y Sentinel-2 (execution/medir_mar.py). Calibración: el antes falla.
   ['Mar claro: color del agua contra IGN/Sentinel-2 y oleaje de foto aérea sin trama', 'python3', ['scripts/prueba-mar-claro.py', String(PUERTO_BASE + 16012)]],

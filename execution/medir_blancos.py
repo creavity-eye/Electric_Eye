@@ -42,7 +42,7 @@ def medir(ruta, recorte):
 
 
 def main(antes, despues, filas_json, formato, salida=None):
-    filas = json.loads(Path(filas_json).read_text())
+    filas = json.loads(Path(filas_json).read_text(encoding='utf-8'))
     res = []
     for f in filas:
         nombre = f"{formato}-t{f['t']:05.2f}.jpg"
@@ -63,7 +63,7 @@ def main(antes, despues, filas_json, formato, salida=None):
               f" · QUEMADO {ma['quemado']}→{md['quemado']} · sat tierra {ma['sat_tierra']}→{md['sat_tierra']}"
               f" · G/R {ma['gr_tierra']}→{md['gr_tierra']} · cambia fuera de la llama {r['cambio_fuera'] * 100:.2f} %")
     if salida:
-        Path(salida).write_text(json.dumps(res, ensure_ascii=False, indent=1))
+        Path(salida).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
     return res
 
 

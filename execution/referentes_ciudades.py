@@ -50,7 +50,7 @@ def main():
     solo = sys.argv[sys.argv.index('--solo') + 1].split(',') if '--solo' in sys.argv else None
     SAL.mkdir(parents=True, exist_ok=True)
     reg_p = SAL / 'referentes.json'
-    reg = json.loads(reg_p.read_text()) if reg_p.exists() else {}
+    reg = json.loads(reg_p.read_text(encoding='utf-8')) if reg_p.exists() else {}
     for (id_, mom), q in BUSQUEDAS.items():
         if solo and id_ not in solo:
             continue
@@ -71,7 +71,7 @@ def main():
             if reg.get(f'{id_}-{mom}', {}).get('titulo') != q:  # se conserva la licencia ya anotada por la API
                 reg[f'{id_}-{mom}'] = {'titulo': q, 'url': pagina, 'licencia': 'licencia libre de Commons (ver página)', 'autor': ''}
             print(f'✓ {id_} {mom}: {q} (directo, sin API)')
-            reg_p.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n')
+            reg_p.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
             continue
         pags = list(d.get('query', {}).get('pages', {}).values())
         if not pags:
@@ -85,7 +85,7 @@ def main():
                                'licencia': meta.get('LicenseShortName', {}).get('value'),
                                'autor': meta.get('Artist', {}).get('value', '')[:200]}
         print(f"✓ {id_} {mom}: {p['title']} ({reg[f'{id_}-{mom}']['licencia']})")
-        reg_p.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n')
+        reg_p.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         time.sleep(20)  # Commons responde 429 si se piden seguidas
 
 
