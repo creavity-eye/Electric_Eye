@@ -20,7 +20,7 @@ type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?:
 export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   atlas: {modo: 'g', k: 0.55, p: 0.6, op: 0.8, desde: 8, pal: 'atlas'},
   // k 0,55 como el atlas (15-11): con 0,45 el casco de Nueva York a z10 era papel liso (nitidez 6,2 < 6,5; el atlas, 6,9).
-  documental: {modo: 'g', k: 0.55, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
+  documental: {modo: 'g', k: 0.65, p: 0.8, op: 0.85, desde: 7, pal: 'atlas'},
   geopolitico: {modo: 'g', k: 0.55, p: 0.6, op: 0.85, desde: 7, pal: 'atlas'},
   realista: {modo: 'g', k: 0.5, p: 0.5, op: 0.6, desde: 7},
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},

@@ -687,11 +687,14 @@ const TIERRA_FOTO: [number, number] = [7, 8.5];
 const fotoTierraRegional = (): LayerSpecification[] => [
   {id: 'imagen-detalle', type: 'raster', source: 'img-hiperreal', minzoom: TIERRA_FOTO[0], paint: {
     'raster-fade-duration': 0, 'raster-resampling': 'linear',
-    // El giro hacia el Blue Marble solo a escala de región: a escala de barrio la foto va con su color (la saturación y el giro
-    // de z7 volvían verde neón los campos de Járkov a z14, 15-11).
+    // La gradación hacia el Blue Marble solo a escala de región: a escala de barrio la foto va con su color y su luz (la
+    // saturación y el giro de z7 volvían verde neón los campos de Járkov a z14 y el techo de luces dejaba la selva del Congo
+    // a la mitad de luz que la foto real del sitio: (15, 33, 25) frente a (29, 50, 48), 15-11).
     'raster-saturation': ['interpolate', ['linear'], ['zoom'], 9, 0.2, 11.5, 0] as unknown as ExpressionSpecification,
     'raster-hue-rotate': ['interpolate', ['linear'], ['zoom'], 9, -10, 11.5, 0] as unknown as ExpressionSpecification,
-    'raster-contrast': 0.1, 'raster-brightness-min': 0, 'raster-brightness-max': 0.8,
+    'raster-contrast': ['interpolate', ['linear'], ['zoom'], 9, 0.1, 11.5, 0] as unknown as ExpressionSpecification,
+    'raster-brightness-min': 0,
+    'raster-brightness-max': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 11.5, 1] as unknown as ExpressionSpecification,
     'raster-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0], 0, TIERRA_FOTO[1], 1] as unknown as ExpressionSpecification}},
 ];
 /** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
@@ -879,8 +882,10 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       // mar sigue con la de z5: el fondo de Terrarium en alta mar es un dato grueso remuestreado y a z10 dibujaba bordes
       // rectos de tesela en el Pacífico (borde recto 0,30, 15-11); el fondo marino real es suave a esa escala.
       capas.push({id: 'altitud-detalle', type: 'color-relief', source: 'dem-detalle', minzoom: ENTRA_NITIDO[0], paint: {
-        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -1, 'rgba(0,0,0,0)',
-          ...rampa.filter(([m]) => m >= 0).flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
+        // Desde 1 m: Terrarium da 0 m exactos en mares sin batimetría (mar de Flores, Komodo) y a 0 m la rampa ya es tierra.
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0.5, 'rgba(0,0,0,0)',
+          1, rampa.find(([m]) => m >= 0)?.[1] ?? '#5E7F4C',
+          ...rampa.filter(([m]) => m > 1).flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
         'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], ENTRA_NITIDO[0], 0, ENTRA_NITIDO[1], 1] as unknown as ExpressionSpecification,
       }} as LayerSpecification);
     } else {
