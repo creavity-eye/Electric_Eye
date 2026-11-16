@@ -818,7 +818,10 @@ const ANCHO_ORILLA_M = 1600;
  */
 export const fundidoOrilla = (mPx) => Math.min(ANCHO_ORILLA_M,
   Math.max(16 * mPx, ANCHO_ORILLA_M * Math.min(1, ANCHO_ORILLA_M / (2 * mPx) / 100)));
-export const pintarOrilla = (vecinas, z, y, agua) => {
+/** `mar` (opcional): color del mar del estilo junto a la costa. La franja termina EN ese color (15-11): con el azul de
+ * someras más oscuro o más claro que el mar de debajo, la franja de 1,6 km era un aro alrededor de cada islote (y, fundida,
+ * un halo celeste borroso); acabando en el color del mar, la orilla se aclara hacia la costa y mar adentro no se nota. */
+export const pintarOrilla = (vecinas, z, y, agua, mar) => {
   const n = 2 ** z;
   const lat = latDeY((y + 0.5) / n);
   const mPx = (40075016.7 * Math.cos((lat * Math.PI) / 180)) / (SS * n);
@@ -850,7 +853,7 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
     d[k] = v;
   }
   const centro = vecinas[4];
-  const hondo = agua.map((v) => v * 0.78);
+  const hondo = mar ?? agua.map((v) => v * 0.78);
   for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
     let r = 0, g = 0, b = 0, a = 0;
     for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
@@ -862,7 +865,8 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
       const h = Math.min(1, Math.max(0, (dm - (ANCHO_ORILLA_M - T)) / T)); // opaca hasta 1,6 km − T, fundido en T
       const op = 1 - h * h * (3 - 2 * h);
       const espuma = Math.max(0, 1 - dm / Math.max(12, mPx * 1.5)) * 0.55;
-      const col = agua.map((v, q) => v + (hondo[q] - v) * f);
+      const fc = Math.min(1, dm / Math.max(ANCHO_ORILLA_M - T, ANCHO_ORILLA_M * 0.5)); // el color llega al del mar donde empieza el fundido
+      const col = agua.map((v, q) => v + (hondo[q] - v) * fc);
       r += (col[0] + (250 - col[0]) * espuma) * op; g += (col[1] + (252 - col[1]) * espuma) * op; b += (col[2] + (250 - col[2]) * espuma) * op; a += op;
     }
     if (!a) continue;
@@ -926,7 +930,7 @@ export const teselaCobertura = async (ruta, q) => {
       const yy = y + dy, xx = (x + dx + n) % n;
       return yy < 0 || yy >= n ? null : dx === 0 && dy === 0 ? clases : clasesTesela(z, xx, yy).catch(() => null);
     })));
-    const ori = pintarOrilla(vecinas, z, y, agua);
+    const ori = pintarOrilla(vecinas, z, y, agua, hex(q.get('m')));
     // Orilla DEBAJO de la tierra de la cobertura (operador «sobre»: tierra encima).
     for (let o = 0; o < rgba.length; o += 4) {
       const at = rgba[o + 3] / 255, ao = ori[o + 3] / 255;

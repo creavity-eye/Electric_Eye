@@ -1895,8 +1895,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // Texturas del terreno según la cobertura real del suelo (ESA WorldCover, src/cobertura-suelo.ts): encima del suelo del estilo.
   // Sin imagen de alta resolución (sin ESRI_API_KEY), el detalle procedimental de WorldCover es el suelo de los planos
   // cercanos: más presente (0,7; con la mezcla suave de clases ya no hace escalones).
+  // marCerca: el mar del estilo junto a la costa (plataforma de las tintas o del atlas), donde termina la franja de someras.
   integrarCobertura(capas, sources, id, id === 'hiperreal' && !imagenAltaActiva ? {...o, coberturaOpacidad: 1} as OpcionesEstilo : o,
-    c.tierra, abs, c.oceano);
+    c.tierra, abs, c.oceano, id === 'atlas' ? terrazasActivas[0] as string
+      : TINTAS_MAR.includes(id) || id === 'hipsometrico' || id === 'tierra' ? tintasMar(c.oceano)[0] as string : c.oceano);
 
   // ── Plano de ciudad 2D (src/ciudad2d.ts): calles, agua, parques y edificios de OSM a partir de zoom ~11. ──────
   if (o.ciudad && admitePlanoCiudad(id)) {

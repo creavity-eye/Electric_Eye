@@ -56,7 +56,7 @@ export const someras = (mar: string) => {
 
 /** Activa la cobertura del suelo en el estilo (salvo `texturasSuelo: false`). Modifica `capas` y `fuentes`. */
 export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<string, SourceSpecification>, id: EstiloId,
-  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string, agua?: string) => {
+  o: Partial<OpcionesEstilo>, tierra: string, abs: (ruta: string) => string, agua?: string, marCerca?: string) => {
   const a = AJUSTES_COBERTURA[id];
   if (!a || (o as {texturasSuelo?: boolean}).texturasSuelo === false) return;
   let i = -1;
@@ -64,7 +64,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   if (i < 0) return;
   // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
   // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}`;
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}${agua && marCerca ? `&m=${hex6(marCerca)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     // Gráficos hasta z17 como la foto: sobreescalada desde z15, la trama de cada clase se estiraba 4× y a z17 el suelo
     // salía de un solo color (barrido global 11-11, Komodo y Járkov en atlas).

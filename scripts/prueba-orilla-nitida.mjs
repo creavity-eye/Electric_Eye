@@ -29,6 +29,18 @@ for (const [z, max, min] of [[10, 10, 0], [11, 10, 0], [14, 1e9, 60]]) {
   if (w > max) mal(`z${z}: el fundido de las someras mide ${w} px (> ${max}): halo borroso`);
   if (w < min) mal(`z${z}: a escala de ciudad el fundido mide ${w} px (< ${min}): línea dura en el mar`);
 }
+// La franja termina en el color del mar del estilo (sin aro alrededor de los islotes): en su último píxel opaco, el color
+// es el del mar que se le pasa (antes terminaba en el azul de someras × 0,78 y la franja se leía como un anillo).
+{
+  const z = 11, y = filaDe(11, 43.3), mar = [60, 110, 160];
+  const o = pintarOrilla(vecinas, z, y, [142, 211, 199], mar);
+  let ult = -1;
+  for (let i = 0; i < 256; i++) if (o[(128 * 256 + i) * 4 + 3] >= 128) ult = i;
+  const c = [0, 1, 2].map((q) => o[(128 * 256 + ult) * 4 + q]);
+  const d = Math.hypot(...c.map((v, q) => v - mar[q]));
+  console.log(`borde de la franja: (${c.join(', ')}) frente al mar (${mar.join(', ')}): Δ ${d.toFixed(1)}`);
+  if (d > 20) mal(`la franja de someras no termina en el color del mar (Δ ${d.toFixed(1)}): se lee como un aro`);
+}
 // Sin costura: la misma distancia a tierra da el mismo alfa a un lado y otro del borde de tesela.
 {
   const z = 11, y = filaDe(11, 43.3);
