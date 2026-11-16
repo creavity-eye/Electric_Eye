@@ -157,4 +157,4 @@ if __name__ == '__main__':
         res.append(r)
         print(json.dumps(r, ensure_ascii=False))
     if o.json:
-        json.dump(res, open(o.json, 'w'), ensure_ascii=False, indent=1)
+        json.dump(res, open(o.json, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

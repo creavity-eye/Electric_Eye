@@ -92,7 +92,7 @@ def cajas_sujetos(f, meta, tam):
 
 def main(carpeta):
     d = Path(carpeta)
-    meta = json.loads((d / 'fotos.json').read_text()) if (d / 'fotos.json').exists() else {'fotos': [{'archivo': p.name, 't': i} for i, p in enumerate(sorted(d.glob('t*.png')))]}
+    meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8')) if (d / 'fotos.json').exists() else {'fotos': [{'archivo': p.name, 't': i} for i, p in enumerate(sorted(d.glob('t*.png')))]}
     hz = []
     for f in meta.get('fotos', []):
         p = d / f['archivo']

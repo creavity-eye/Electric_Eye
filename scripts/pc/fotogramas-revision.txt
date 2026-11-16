@@ -1,0 +1,14 @@
+# Segundos del vídeo cuyo fotograma a tamaño completo sube el PC a wip/revision-pc/revisiones/<sello>/fotogramas/
+# (scripts/pc/render-revision.ps1). Uno por línea, punto decimal. Ahora: la cuadrícula clara del golfo que solo pinta la
+# RTX 4050 (render 20261116-1220: t17,0–17,5 y t37,0–37,4) y su vecindad para comparar.
+3.3
+16.8
+17.0
+17.2
+17.4
+36.8
+37.0
+37.1
+37.2
+37.4
+37.8

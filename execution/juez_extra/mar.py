@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main(carpeta):
     from medir_mar import medir
     d = Path(carpeta)
-    meta = json.loads((d / 'fotos.json').read_text()) if (d / 'fotos.json').exists() else None
+    meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8')) if (d / 'fotos.json').exists() else None
     fotos = [(f['t'], d / f['archivo']) for f in meta['fotos']] if meta else [(float(i), p) for i, p in enumerate(sorted(d.glob('t*.png')))]
     hz = []
     for t, ruta in fotos:

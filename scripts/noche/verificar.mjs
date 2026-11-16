@@ -189,6 +189,7 @@ const pasos = [
   // Grabado a escala de continente (16-11): normales por la línea de máxima pendiente, filas desfasadas y teselas hasta z6
   // (antes, rejillas de periodo fijo ampliadas ×4 a z7: trama 0,35 en Cusco; el grabado real de 1893, 0,12–0,27).
   ['Grabado: normales por la pendiente y sin sello', 'python3', ['scripts/prueba-grabado-trazos.py']],
+  ['Juez del PC en UTF-8 (Windows cp1252)', 'python3', ['scripts/qa/prueba-utf8-windows.py']],
   // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
   // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
   ['Noche a escala de región y ciudad', 'node', ['scripts/prueba-luces-noche.mjs']],

@@ -196,6 +196,28 @@ CopiarEstado
 if ($e.ruta -and (Test-Path $e.ruta)) {
   $rev = Join-Path (Split-Path $e.ruta) ('Revisi' + [char]0x00F3 + 'n\' + [IO.Path]::GetFileNameWithoutExtension($e.ruta))
   if (Test-Path $rev) { Get-ChildItem $rev -File | Copy-Item -Destination $dest }
+  # Fotogramas a tamano completo de los segundos de scripts\pc\fotogramas-revision.txt (lo que la GPU del usuario pinta
+  # distinto que SwiftShader: las hojas de 192 px no bastan para ver un defecto de teselas). Opcional: si algo falla, sigue.
+  try {
+    $lista = Join-Path $Repo 'scripts\pc\fotogramas-revision.txt'
+    $fdir = Join-Path $rev 'Fotogramas'
+    if ((Test-Path $lista) -and (Test-Path $fdir)) {
+      $fps = 30
+      $inf = Join-Path $rev 'informe.json'
+      if (Test-Path $inf) { $j = Get-Content $inf -Raw -Encoding UTF8 | ConvertFrom-Json; if ($j.hojas.fps) { $fps = [double]$j.hojas.fps } }
+      $fs = @(Get-ChildItem $fdir -File | Sort-Object Name)
+      New-Item -ItemType Directory -Force -Path "$dest\fotogramas" | Out-Null
+      foreach ($l in Get-Content $lista -Encoding UTF8) {
+        $l = ($l -split '#')[0].Trim()
+        if (-not $l) { continue }
+        $t = [double]::Parse($l, [Globalization.CultureInfo]::InvariantCulture)
+        $i = [int][Math]::Round($t * $fps)
+        if ($i -ge 0 -and $i -lt $fs.Count) {
+          Copy-Item $fs[$i].FullName ("$dest\fotogramas\t{0:000.0}{1}" -f $t, $fs[$i].Extension).Replace(',', '.') -Force
+        }
+      }
+    }
+  } catch { "fotogramas de revision: $($_.Exception.Message)" | Out-File "$dest\juez.log" -Append -Encoding UTF8 }
 }
 # Juez de entrega sobre el MP4 (sonda.json sin ffmpeg; ficha y hoja si el PC tiene Python y ffmpeg). Su veredicto va en la
 # linea final. Sin Python/ffmpeg no hay veredicto local: la sonda se sube y se juzga en la nube.

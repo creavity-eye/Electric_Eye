@@ -11,6 +11,9 @@ param(
   [string]$Proyecto = 'scripts\cine-graficos\proyectos\necocli-iss.16x9.json'
 )
 $ErrorActionPreference = 'Continue'
+# Python en Windows abre el texto en cp1252 y las flechas, signos y tildes tumbaban el juez (render 20261116-1220): UTF-8 siempre.
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
 if (-not (Test-Path $Mp4)) { 'juez: no hay MP4 (' + $Mp4 + ')' | Out-File "$Dest\juez.log" -Encoding UTF8; return }
 node "$Repo\scripts\qa\sonda-mp4.mjs" $Mp4 "$Dest\sonda.json" 2>&1 | Out-File "$Dest\juez.log" -Encoding UTF8
 if ((Get-Command python -ErrorAction SilentlyContinue) -and (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
