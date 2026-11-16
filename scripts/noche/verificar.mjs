@@ -188,6 +188,8 @@ const pasos = [
   // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
   // grabado, realista y documental a z10 en selva, costa, ciudad y montaña, sin borrón (nada ampliado ×16 sin atenuar).
   ['Estilos de imagen nítidos a escala de región (z10)', 'node', ['scripts/qa/prueba-estilos-region.mjs', `--puerto=${PUERTO_BASE + 16220}`]],
+  // Someras con borde definido a escala de región (sin halos celestes borrosos alrededor de islotes y bahías).
+  ['Someras con borde definido a z10–11 y degradado a escala de ciudad', 'node', ['scripts/prueba-orilla-nitida.mjs']],
   // Iconos sin dibujar (regla 18): ruta medida Tunja–Puente de Boyacá (16:9 y 9:16) y dos plantillas con rutas, sin
   // ningún cuadro blanco macizo en el fotograma (servidor/cuadros-blancos.mjs).
   // Estilo Hiperreal (docs/MAPA-HIPERREAL.md): el mismo fotograma da los mismos píxeles, textura real (no color plano)

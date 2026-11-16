@@ -809,10 +809,20 @@ const solDe = (t) => { const [az, el] = String(t ?? '').split(',').map(Number); 
  * `agua`: color de someras [r, g, b]. Devuelve RGBA 256×256 que se compone DEBAJO de la cobertura de tierra.
  */
 const ANCHO_ORILLA_M = 1600;
+/**
+ * Metros del fundido de la franja de someras a esta escala (15-11, barrido de los 16 estilos: a z10–11 la franja se fundía en
+ * sus 1,6 km enteros, 20–26 px de tesela, y cada islote o bahía era un halo celeste borroso, «nubes sobre el mar», en
+ * hipsométrico, grabado, documental y noche). Una carta impresa pinta las someras como una franja con borde definido: el
+ * fundido no pasa de ~8 px de tesela mientras la franja es estrecha en pantalla, y vuelve al degradado entero cuando la
+ * franja ocupa ≥ 100 px (escala de ciudad, donde el agua se aclara poco a poco hacia la orilla).
+ */
+export const fundidoOrilla = (mPx) => Math.min(ANCHO_ORILLA_M,
+  Math.max(16 * mPx, ANCHO_ORILLA_M * Math.min(1, ANCHO_ORILLA_M / (2 * mPx) / 100)));
 export const pintarOrilla = (vecinas, z, y, agua) => {
   const n = 2 ** z;
   const lat = latDeY((y + 0.5) / n);
   const mPx = (40075016.7 * Math.cos((lat * Math.PI) / 180)) / (SS * n);
+  const T = fundidoOrilla(mPx);
   const out = new Uint8ClampedArray(256 * 256 * 4); // satura, no da la vuelta (motas cian del 12-11)
   if (mPx > ANCHO_ORILLA_M / 3) return out; // a escala de país la franja no llega a 3 px: no hace falta
   const M = Math.min(SS, Math.ceil((ANCHO_ORILLA_M * 1.2) / mPx)); // margen de vecinas que importa
@@ -849,7 +859,8 @@ export const pintarOrilla = (vecinas, z, y, agua) => {
       if (c !== 0) continue; // solo agua conocida
       const dm = (d[(cj + M) * W + ci + M] / 3) * mPx;
       const f = Math.min(1, dm / ANCHO_ORILLA_M);
-      const op = 1 - f * f * (3 - 2 * f); // opaca en la orilla, transparente a 1,6 km
+      const h = Math.min(1, Math.max(0, (dm - (ANCHO_ORILLA_M - T)) / T)); // opaca hasta 1,6 km − T, fundido en T
+      const op = 1 - h * h * (3 - 2 * h);
       const espuma = Math.max(0, 1 - dm / Math.max(12, mPx * 1.5)) * 0.55;
       const col = agua.map((v, q) => v + (hondo[q] - v) * f);
       r += (col[0] + (250 - col[0]) * espuma) * op; g += (col[1] + (252 - col[1]) * espuma) * op; b += (col[2] + (250 - col[2]) * espuma) * op; a += op;
