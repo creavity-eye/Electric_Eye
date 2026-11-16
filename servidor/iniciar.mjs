@@ -7,6 +7,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
 import {teselaCosta} from './costa-teselas.mjs';
+import {teselaLuzUrbana} from './luces-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
 import {servirImagenAlta} from './imagen-alta.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiperreal-teselas.mjs';
@@ -247,6 +248,15 @@ const atender = (req, res) => {
       if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
       else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
     }, () => res.writeHead(500).end());
+    return;
+  }
+  // Luz urbana de noche a escala de región (servidor/luces-teselas.mjs). Fuera de su rango o sin datos: 204.
+  if (ruta.startsWith('/luz-urbana/')) {
+    const m = /^\/luz-urbana\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
+    void (m ? teselaLuzUrbana(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    }, () => res.writeHead(204).end());
     return;
   }
   // Batimetría del estilo hiperreal (servidor/gebco-teselas.mjs).

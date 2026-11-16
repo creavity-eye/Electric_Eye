@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 import {teselaGebco} from './servidor/gebco-teselas.mjs';
 import {teselaCosta} from './servidor/costa-teselas.mjs';
 import {servirCobertura} from './servidor/cobertura-teselas.mjs';
+import {teselaLuzUrbana} from './servidor/luces-teselas.mjs';
 import {servirImagenAlta} from './servidor/imagen-alta.mjs';
 import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './servidor/hiperreal-teselas.mjs';
 import {rutaPedida, teselaLuz} from './servidor/relieve-luz.mjs';
@@ -44,6 +45,17 @@ const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
 const servirCosta = (req: IncomingMessage, res: ServerResponse) => {
   const m = /^\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec((req.url ?? '').split('?')[0]);
   void (m ? teselaCosta(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+    if (!b) { res.statusCode = 204; res.end(); return; }
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'max-age=86400');
+    res.end(b);
+  }, () => { res.statusCode = 204; res.end(); });
+};
+
+// Luz urbana de noche a escala de región (servidor/luces-teselas.mjs). Fuera de su rango o sin datos: 204.
+const servirLuzUrbana = (req: IncomingMessage, res: ServerResponse) => {
+  const m = /^\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec((req.url ?? '').split('?')[0]);
+  void (m ? teselaLuzUrbana(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'max-age=86400');
@@ -109,6 +121,7 @@ export default defineConfig({
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
       server.middlewares.use('/imagen-alta', (req, res) => { void servirImagenAlta(req, res); });
       server.middlewares.use('/luz-relieve', servirLuzRelieve);
+      server.middlewares.use('/luz-urbana', servirLuzUrbana);
     },
     configurePreviewServer(server) {
       server.middlewares.use('/relieve', servirRelieve);
@@ -118,6 +131,7 @@ export default defineConfig({
       server.middlewares.use('/cobertura', (req, res) => servirCobertura(req, res));
       server.middlewares.use('/imagen-alta', (req, res) => { void servirImagenAlta(req, res); });
       server.middlewares.use('/luz-relieve', servirLuzRelieve);
+      server.middlewares.use('/luz-urbana', servirLuzUrbana);
     },
   }, {
     name: 'version',

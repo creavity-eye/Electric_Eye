@@ -63,6 +63,23 @@ export const LUZ_HALO = '#FFC48C';
 /** Tejido urbano: el brillo medio de una trama de calles encendidas que no se resuelve (manzanas oscuras entre calles). */
 export const LUZ_TEJIDO = '#D9A66A';
 
+/**
+ * Luz urbana a escala de región (servidor/luces-teselas.mjs): a z9–z12 la tesela de OpenMapTiles no trae las calles de
+ * barrio (llegan a z12) y lo encendido era el 1–2 % del cuadro frente al 9–17 % de las fotos de la ISS. El servidor lee las
+ * calles de dos niveles más abajo, acumula por área la fracción alumbrada de cada píxel (pasillo de cada clase × su brillo)
+ * y la modula con el Black Marble (qué calles están encendidas de verdad: las carreteras rurales no). Ráster de 512 px con
+ * la luz en el alfa; entra con el relevo del Black Marble y cede a las calles vectoriales cuando llegan las de barrio.
+ */
+export const FUENTE_LUZ_URBANA = 'luz-urbana';
+export const RUTA_LUZ_URBANA = 'luz-urbana/{z}/{x}/{y}.png';
+/** [zoom, opacidad] de la luz urbana: entra con el relevo del Black Marble, llena desde z8,8, cede a las calles a z12,5–13,5. */
+export const RAMPA_LUZ_URBANA: [number, number][] = [[LUCES_INI + 0.5, 0], [8.8, 1], [12.3, 1], [13.5, 0]];
+export const capaLuzUrbana = (fuerza = 1): LayerSpecification => ({
+  id: 'luces-urbanas', type: 'raster', source: FUENTE_LUZ_URBANA, minzoom: LUCES_INI + 0.5, maxzoom: 13.6,
+  paint: {'raster-fade-duration': 0, 'raster-resampling': 'linear',
+    'raster-opacity': e(['interpolate', ['linear'], ['zoom'], ...RAMPA_LUZ_URBANA.flatMap(([z, v]) => [z, +(v * fuerza).toFixed(3)])])},
+} as LayerSpecification);
+
 /** Usos del suelo que de noche están encendidos (OpenMapTiles, capa landuse). */
 const USOS_LUZ = ['residential', 'commercial', 'retail', 'industrial', 'neighbourhood', 'railway', 'hospital', 'university', 'college'];
 
@@ -96,6 +113,7 @@ const entrada = (desde: number, max: number) => {
 export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] => {
   const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
   const capas: LayerSpecification[] = [
+    capaLuzUrbana(fuerza),
     // Tejido urbano encendido: a z8–12 la trama de calles cae por debajo del píxel y se ve como un brillo medio; de cerca
     // (z ≥ 13, calles resueltas) se apaga: entre calles hay manzanas oscuras (Central Park negro en las fotos de la ISS).
     {id: 'luces-tejido', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: LUCES_INI,

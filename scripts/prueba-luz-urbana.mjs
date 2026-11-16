@@ -1,0 +1,137 @@
+// Noche más encendida a escala de región (16-11; aprendizaje del 15-11: a z10 lo encendido era el 2–10 % del cuadro frente
+// al 9–17 % de las fotos de la ISS de la misma ciudad, porque la tesela de OpenMapTiles a z10 no trae las calles de barrio).
+// La luz urbana de z9–z12 sale ahora de servidor/luces-teselas.mjs: las calles de dos niveles más abajo acumuladas por área
+// (fracción alumbrada de cada píxel) y moduladas por el Black Marble (qué calles están encendidas de verdad).
+// Comprueba, sin navegador:
+//  1) los estilos con luces (luces, noche dramática) llevan la capa ráster «luces-urbanas» de /luz-urbana/ (512 px, z8–12)
+//     entera a z9–z12 y apagada a z7 y z14; «noche» (Warm Black, sin luces) no la lleva;
+//  2) Nueva York a z10 (cuadro de 960×540 sobre suelo a la luz de la luna): lo encendido (luminancia > 0,25) y el p90 caen
+//     en el rango de las fotos de la ISS de la misma ciudad (referencias/noche/FUENTES.md: > 0,25 en el 17–43 % del cuadro,
+//     p90 0,34–0,59), y el Hudson y el puerto quedan a oscuras;
+//  3) la selva del Congo (sin calles) y el campo de Kansas (carreteras rurales de OSM, a oscuras en el Black Marble)
+//     no se encienden; sin el Black Marble, el campo SÍ se encendería (la modulación hace falta);
+//  4) sin rayas en las juntas de las teselas hijas (cada calle cuenta una vez).
+// Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
+// Uso: node scripts/prueba-luz-urbana.mjs
+import {execFileSync} from 'node:child_process';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {fraccionAlumbrada, GANANCIA, LADO, luzUrbana} from '../servidor/luces-teselas.mjs';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+let fallos = 0;
+const mal = (m) => { fallos++; console.error('MAL:', m); };
+
+// ── 1) Estilo ────────────────────────────────────────────────────────────────────────────────────────────────────
+const tmp = join(RAIZ, '.tmp', 'prueba-luz-urbana');
+mkdirSync(tmp, {recursive: true});
+const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
+writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\n`);
+execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
+  '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
+writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
+globalThis.location = new URL('http://127.0.0.1/render.html');
+globalThis.document = {baseURI: 'http://127.0.0.1/render.html'};
+const fetchReal = globalThis.fetch;
+globalThis.fetch = async () => ({ok: false, json: async () => ({})});
+const {construirEstilo} = await import(salida);
+const aZoom = (v, z) => {
+  if (typeof v === 'number') return v;
+  const p = v.slice(3);
+  if (z <= p[0]) return p[1];
+  for (let i = 0; i + 2 < p.length; i += 2) if (z <= p[i + 2]) return p[i + 1] + ((p[i + 3] - p[i + 1]) * (z - p[i])) / (p[i + 2] - p[i]);
+  return p[p.length - 1];
+};
+for (const id of ['luces', 'noche-dramatica', 'noche']) {
+  const e = await construirEstilo(id, {idioma: 'es', relieve: true, globo: false, ciudad: true, luzRelieve: true});
+  const capa = e.layers.find((l) => l.id === 'luces-urbanas');
+  if (id === 'noche') { if (capa) mal('«noche» (Warm Black, sin luces) lleva luz urbana'); continue; }
+  if (!capa) { mal(`${id}: sin la capa «luces-urbanas»`); continue; }
+  const f = e.sources[capa.source];
+  if (!f || f.type !== 'raster' || f.tileSize !== 512 || !String(f.tiles?.[0]).includes('/luz-urbana/{z}/{x}/{y}.png')) mal(`${id}: fuente de luz urbana mal declarada`);
+  const op = (z) => aZoom(capa.paint['raster-opacity'], z);
+  const min = id === 'luces' ? 0.95 : 0.8;
+  for (const z of [9, 10, 11, 12]) if (op(z) < min) mal(`${id}: luz urbana a z${z} solo al ${op(z).toFixed(2)}`);
+  for (const z of [7, 14]) if (op(z) > 0.01 && z >= (capa.minzoom ?? 0) && z < (capa.maxzoom ?? 24)) mal(`${id}: luz urbana a z${z} (${op(z).toFixed(2)})`);
+  // Debajo de las calles vectoriales (que la relevan de cerca).
+  const i = e.layers.indexOf(capa), j = e.layers.findIndex((l) => l.id.startsWith('luces-calle-'));
+  if (j >= 0 && i > j) mal(`${id}: la luz urbana va encima de las calles`);
+}
+globalThis.fetch = fetchReal;
+
+// ── 2–4) Teselas ─────────────────────────────────────────────────────────────────────────────────────────────────
+/** Cuadro cenital de 960×540 a z (MapLibre, teselas de 512) con la luz urbana (0–1); `f` da la tesela. */
+const cuadro = async (lon, lat, z, f = luzUrbana) => {
+  const n = 2 ** z, W = 960, H = 540;
+  const cx = ((lon + 180) / 360) * n * LADO, cy = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
+  const x0 = Math.round(cx - W / 2), y0 = Math.round(cy - H / 2);
+  const out = new Float32Array(W * H);
+  for (let ty = Math.floor(y0 / LADO); ty <= Math.floor((y0 + H - 1) / LADO); ty++) {
+    for (let tx = Math.floor(x0 / LADO); tx <= Math.floor((x0 + W - 1) / LADO); tx++) {
+      const L = await f(z, tx, ty);
+      if (!L) throw new Error(`sin datos en ${z}/${tx}/${ty}`);
+      for (let j = 0; j < LADO; j++) for (let i = 0; i < LADO; i++) {
+        const X = tx * LADO + i - x0, Y = ty * LADO + j - y0;
+        if (X >= 0 && Y >= 0 && X < W && Y < H) out[Y * W + X] = L[j * LADO + i];
+      }
+    }
+  }
+  return out;
+};
+const pct = (a, q) => { const s = Float32Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+// Suelo a la luz de la luna (ISS023-E-29061: tierra 0,12; bajo la luz de ciudad el estilo lo apaga a ~0,07) y la luz encima
+// con el color de la calle (luminancia del color: 0,85).
+const SUELO = 0.07, LUZ = 0.2126 * 0xF4 / 255 + 0.7152 * 0xD5 / 255 + 0.0722 * 0xAE / 255;
+const lum = (a) => a.map((v) => SUELO * (1 - v) + LUZ * v);
+
+const ny = await cuadro(-73.985, 40.748, 10);
+const L = lum(ny);
+const encendido = L.filter((v) => v > 0.25).length / L.length, p90 = pct(L, 0.9);
+console.log(`Nueva York z10: luminancia > 0,25 en el ${(encendido * 100).toFixed(1)} % (ISS 17–43 %), p90 ${p90.toFixed(2)} (ISS 0,34–0,59)`);
+if (encendido < 0.17 || encendido > 0.6) mal(`Nueva York z10: encendido ${(encendido * 100).toFixed(1)} % fuera del de la ISS`);
+if (p90 < 0.34 || p90 > 0.7) mal(`Nueva York z10: p90 ${p90.toFixed(2)} fuera del de la ISS`);
+// El Hudson frente a Midtown (−74,005, 40,760) está a oscuras: ventana de 9×9 px.
+{
+  const n = 2 ** 10, X = ((-74.008 + 180) / 360) * n * LADO, Y = ((1 - Math.asinh(Math.tan((40.762 * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
+  const cx = ((-73.985 + 180) / 360) * n * LADO, cy = ((1 - Math.asinh(Math.tan((40.748 * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
+  const px = Math.round(X - cx + 480), py = Math.round(Y - cy + 270);
+  let m = 0;
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) m = Math.max(m, ny[(py + j) * 960 + px + i]);
+  console.log(`Hudson frente a Midtown: luz máxima ${m.toFixed(3)}`);
+  if (m > 0.15) mal(`el Hudson se enciende (${m.toFixed(2)})`);
+}
+// 3) Selva y campo.
+const selva = await cuadro(23.6, 0.2, 10);
+const maxSelva = selva.reduce((a, b) => Math.max(a, b), 0);
+console.log(`Selva del Congo z10: luz máxima ${maxSelva.toFixed(3)}`);
+if (maxSelva > 0.02) mal(`la selva se enciende (${maxSelva.toFixed(3)})`);
+// Campo de Kansas al oeste de Salina (cuadrícula de caminos de sección de OSM; casi negro en el Black Marble).
+const campo = await cuadro(-98.2, 38.75, 10);
+const encCampo = campo.filter((v) => v > 0.2).length / campo.length;
+const sinBM = await cuadro(-98.2, 38.75, 10, async (z, x, y) => {
+  const a = await fraccionAlumbrada(z, x, y);
+  return a && a.map((v) => 1 - Math.exp(-GANANCIA * v));
+});
+const encSinBM = sinBM.filter((v) => v > 0.2).length / sinBM.length;
+console.log(`Campo de Kansas z10: encendido ${(encCampo * 100).toFixed(2)} % (sin Black Marble: ${(encSinBM * 100).toFixed(2)} %)`);
+if (encCampo > 0.03) mal(`el campo se enciende (${(encCampo * 100).toFixed(1)} %)`);
+if (encSinBM < 4 * Math.max(encCampo, 0.005)) mal('sin el Black Marble el campo no cambia: la modulación no hace nada');
+// 4) Juntas de las teselas hijas (cada 128 px de la tesela de 512 a z10): fila de junta frente a sus vecinas.
+{
+  const n = 2 ** 10, tx = Math.floor(((-73.985 + 180) / 360) * n), ty = Math.floor(((1 - Math.asinh(Math.tan((40.748 * Math.PI) / 180)) / Math.PI) / 2) * n);
+  const a = await fraccionAlumbrada(10, tx, ty);
+  const fila = (y) => { let s = 0; for (let x = 0; x < LADO; x++) s += a[y * LADO + x]; return s; };
+  const col = (x) => { let s = 0; for (let y = 0; y < LADO; y++) s += a[y * LADO + x]; return s; };
+  let peor = 0;
+  for (const k of [128, 256, 384]) {
+    for (const [f, nom] of [[fila, 'fila'], [col, 'columna']]) {
+      const r = (f(k) + f(k - 1)) / Math.max(1e-6, f(k - 3) + f(k + 2));
+      peor = Math.max(peor, r);
+      if (r > 1.35) mal(`raya en la junta (${nom} ${k}): ×${r.toFixed(2)} sus vecinas`);
+    }
+  }
+  console.log(`Juntas de teselas hijas: peor ×${peor.toFixed(2)} sus vecinas`);
+}
+console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
+process.exit(fallos ? 1 : 0);
