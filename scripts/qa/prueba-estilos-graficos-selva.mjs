@@ -16,7 +16,7 @@
 //     execution/detector_bache.py: ningún BACHE; y el tono de «minimal» coherente de z10 a z17 (luz ±0,08, saturación ±0,04).
 // Uso: node scripts/qa/prueba-estilos-graficos-selva.mjs [--puerto=N] [--sin-navegador]
 import {execFileSync, spawnSync} from 'node:child_process';
-import {mkdirSync, readFileSync, writeFileSync, readdirSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
@@ -126,8 +126,9 @@ if (aZoom(capa(atlas, 'cobertura-grano')?.paint?.['raster-opacity'], 15, 0) < 0.
 
 // ── 2) Barrido de la selva con el detector y tono de «minimal» ───────────────────────────────────────────────────────
 if (!args.includes('--sin-navegador')) {
-  const dirTmp = join(tmp, 'tmp');
-  mkdirSync(dirTmp, {recursive: true});
+  // Carpeta temporal propia y CORTA (los fotogramas del cazador salen en ella): bajo .tmp/… la ruta del socket de Chromium
+  // (TMPDIR/org.chromium.Chromium.XXXXXX/SingletonSocket) pasaba de los 108 caracteres de un socket Unix y abortaba al arrancar.
+  const dirTmp = mkdtempSync(join(tmpdir(), 'ee-selva-'));
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', `--puerto=${opcion('puerto', 6000 + (process.pid % 1000) * 7 + 5)}`,
     '--sin-hojas', `--informe=${join(tmp, 'informe')}`], {cwd: RAIZ, encoding: 'utf8', timeout: 30 * 60000,
     env: {...process.env, TMPDIR: dirTmp, EE_GLOBAL_T: '1,4,7,10', EE_GLOBAL_ESTILOS: 'calles,minimal', EE_GLOBAL_SITIOS: 'selva-congo'}});
@@ -153,7 +154,8 @@ if (!args.includes('--sin-navegador')) {
       });
       console.log(`minimal: tono z10 ${z10.map((v) => v.toFixed(3))} · z14 ${cerca[0].map((v) => v.toFixed(3))} · z17 ${cerca[1].map((v) => v.toFixed(3))}`);
     }
-  }
+  } else mal('minimal: sin fotogramas del cazador para medir el tono');
+  rmSync(dirTmp, {recursive: true, force: true});
 }
 console.log(fallos ? `${fallos} fallos` : 'TODO BIEN: calles y minimal con datos a su escala fuera de la ciudad');
 process.exit(fallos ? 1 : 0);
