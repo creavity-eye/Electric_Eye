@@ -68,6 +68,7 @@ const pasos = [
   ['Tierra desde la órbita: el juez pasa las fotos de la NASA y veta el limbo lavanda y el mar saturado', 'python3', ['scripts/qa/prueba-tierra-orbital.py']],
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Sin tierra falsa en el mar: el sombreado de detalle no dibuja colinas en el agua (Nuuk)', 'node', ['scripts/prueba-dem-mar.mjs']],
+  ['Tierra de OSM bajo el plano: Natural Earth no pinta de mar medio Nuuk (y sin islotes de Terrarium al norte de 60°)', 'node', ['scripts/prueba-tierra-osm.mjs']],
   ['Coste con la misma imagen: saltos exactos en bocanadas, llama y agua (lo que no se ve no se calcula)', 'node', ['scripts/prueba-coste-exacto.mjs']],
   ['Llamas de cohete naturales e incandescentes: telemetría de imagen calibrada con los IFT-3/IFT-5 (borde vivo, núcleo blanco, se enfría, parpadea, alumbra la nube)', 'node', ['scripts/prueba-llama-natural.mjs']],
   ['Blancos fílmicos: lo que emite (núcleo de llama, alfa 250) llega a blanco con hombro de techo 1,0; la tierra conserva su techo 0,875 (FS = GPU = CPU)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-blancos-filmicos.mjs']],

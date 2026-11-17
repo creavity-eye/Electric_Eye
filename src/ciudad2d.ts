@@ -668,7 +668,7 @@ export const integrarCiudad = (capas: LayerSpecification[], p: ParamsCiudad) => 
   // Suelo: antes del primer resaltado de país (o de las fronteras).
   const iSuelo = [idx('mm-pais-sombra'), idx('mm-pais-relleno'), idx('fronteras')].filter((i) => i >= 0)[0] ?? 0;
   capas.splice(iSuelo, 0, ...capasCiudadSuelo(p).filter((l) => !(p.lanzamiento && String(l.id).startsWith(PREFIJO_PLANO) &&
-    /(mar|suelo|suelo-margen)$/.test(String(l.id).slice(PREFIJO_PLANO.length)))));
+    /(mar|suelo|suelo-osm|suelo-margen)$/.test(String(l.id).slice(PREFIJO_PLANO.length)))));
   // Agua: tras el último mar/lago de Natural Earth (o tras el relieve).
   const iAgua = Math.max(...['lagos-encima', 'mar-terrazas', 'mar-encima', 'lagos', 'relieve-detalle', 'relieve-nitido', 'relieve', 'mm-territorio'].map(idx)) + 1;
   capas.splice(iAgua, 0, ...capasCiudadAgua(p));

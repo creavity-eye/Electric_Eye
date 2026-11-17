@@ -12,7 +12,7 @@ import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
 import {ALTO_REFERENCIA, anchoReferencia} from './camara';
 import {integrarCiudad, type ParamsCiudad} from './ciudad2d';
-import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, fuenteCiudad, luzCiudad, sueloRecortado} from './ciudad3d';
+import {arbolesDeAspecto, capasCiudad3d, FUENTE_CIUDAD, FUENTE_TIERRA_OSM, fuenteCiudad, fuenteTierraOsm, luzCiudad, sueloRecortado} from './ciudad3d';
 import {configurarArboles} from './arboles3d';
 import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
@@ -2102,10 +2102,13 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   if (esNoche(id)) integrarNoche(capas, sources, id, o);
   // ── fin del plano de ciudad ──────────────────────────────────────────────────────────────────────────────────
 
+  // Tierra de OpenStreetMap bajo el plano (src/ciudad3d.ts, capaTierraOsm): su fuente, la primera (como la costa viva:
+  // teselas pequeñas que no deben esperar en la cola de imágenes detrás de las de la cobertura).
+  const conTierraOsm = capas.some((l) => (l as {source?: string}).source === FUENTE_TIERRA_OSM);
   const estilo: StyleSpecification = {
     version: 8,
     glyphs,
-    sources,
+    sources: conTierraOsm ? {[FUENTE_TIERRA_OSM]: fuenteTierraOsm(abs('costa/') + '{z}/{x}/{y}.png') as SourceSpecification, ...sources} : sources,
     layers: capas,
     // Globo en vistas amplias y plano (Mercator) al acercarse: los mapas regionales se leen mejor planos.
     projection: {type: o.globo ? ['interpolate', ['linear'], ['zoom'], 3.5, 'vertical-perspective', 5, 'mercator'] : 'mercator'},

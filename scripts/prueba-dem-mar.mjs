@@ -19,7 +19,7 @@ let fallos = 0;
 const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fallos++; };
 let dem = null;
 try { dem = await import(join(RAIZ, 'servidor/dem-teselas.mjs')); } catch (e) { ok(false, `servidor/dem-teselas.mjs carga (${String(e.message).split('\n')[0]})`); }
-const {codificarDistancia, decodificarDistancia} = await import(join(RAIZ, 'servidor/costa-teselas.mjs'));
+const {codificarDistancia, decodificarDistancia, rutaCosta} = await import(join(RAIZ, 'servidor/costa-teselas.mjs'));
 const {leerPng} = await import(join(RAIZ, 'servidor/gebco-teselas.mjs'));
 
 // 1. Sintético: una orilla vertical (x < 128 tierra, x ≥ 128 mar) en una tesela de costa de 512 px.
@@ -54,14 +54,15 @@ if (dem) {
 // 2. Nuuk real.
 {
   const dg = ['/tmp/claude-0/datos-grandes', join(RAIZ, 'datos-grandes'), process.env.EE_DATOS_GRANDES].filter(Boolean);
-  const hay = (y) => dg.some((d) => existsSync(join(d, 'costa', 'v5', '14', '5838', `${y}.png`)) && existsSync(join(d, 'terrarium', '14', '5838', `${y}.png`)));
+  // La orilla de la caché vigente (v6 al norte de 60°: sin islotes de relieve, 17-11).
+  const hay = (y) => dg.some((d) => existsSync(rutaCosta(14, 5838, y, d)) && existsSync(join(d, 'terrarium', '14', '5838', `${y}.png`)));
   if (!dem || ![4350, 4351].every(hay)) {
-    console.log('AVISO sin la caché de Nuuk (costa v5 y terrarium z14 5838/4350–4351): se salta el caso real');
+    console.log('AVISO sin la caché de Nuuk (costa y terrarium z14 5838/4350–4351): se salta el caso real');
   } else {
-    const base = dg.find((d) => existsSync(join(d, 'costa', 'v5', '14', '5838', '4351.png')));
+    const base = dg.find((d) => existsSync(rutaCosta(14, 5838, 4351, d)));
     for (const y of [4350, 4351]) {
       const cruda = leerPng(readFileSync(join(base, 'terrarium', '14', '5838', `${y}.png`)));
-      const costa = leerPng(readFileSync(join(base, 'costa', 'v5', '14', '5838', `${y}.png`)));
+      const costa = leerPng(readFileSync(rutaCosta(14, 5838, y, base)));
       const servida = leerPng(await dem.teselaDem(14, 5838, y));
       const cota = (p, i) => p.rgb[3 * i] * 256 + p.rgb[3 * i + 1] + p.rgb[3 * i + 2] / 256 - 32768;
       const marCruda = [], marServida = [];

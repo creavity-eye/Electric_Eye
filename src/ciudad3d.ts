@@ -472,11 +472,52 @@ export const sueloRecortado = (pre: string, suelo: string, agua: string, opacida
     {id: `${pre}mar`, type: 'background', minzoom, paint: {'background-color': agua, 'background-opacity': opacidad}},
     {id: `${pre}suelo`, type: 'fill', source: FUENTE_TIERRA_NE, minzoom,
       paint: {'fill-color': suelo, 'fill-opacity': opacidad, 'fill-antialias': false}},
+    // Antes del margen: lo que se ancla a `…suelo-margen` (cobertura, luna) sigue quedando encima de toda la tierra.
+    capaTierraOsm(`${pre}suelo-osm`, suelo, opacidad, Math.max(minzoom, COSTA_TIERRA_Z[0])),
     {id: `${pre}suelo-margen`, type: 'line', source: FUENTE_TIERRA_NE, minzoom,
       layout: {'line-join': 'round', 'line-cap': 'round'},
       paint: {'line-color': suelo, 'line-width': ancho, 'line-opacity': opacidad}},
   ] as LayerSpecification[];
 };
+
+/**
+ * Tierra de OpenStreetMap bajo el plano (17-11, barrido global, Nuuk atlas z17: «franjas suaves» en el mar). La costa de
+ * Natural Earth (1:10 M) yerra más que MARGEN_COSTA_M en fiordos y archipiélagos (y el margen, fijo en píxeles a 40°, mide
+ * ~430 m a 64° N): en la tesela z14 5838/4351 de Nuuk el 56 % del suelo es tierra en OSM y el 0,2 % en Natural Earth, así
+ * que el fondo de agua del plano pintaba de mar medio Nuuk y la luz del relieve de esa tierra (Copernicus, bien) salía como
+ * bloques blandos en «el agua». La tierra real sale de la distancia con signo a la orilla de OSM que ya sirve
+ * servidor/costa-teselas.mjs (/costa, la de la costa viva), leída como un modelo de elevación propio (rojo − 128: negativo
+ * en tierra) y pintada con color-relief: el filtro lineal de la GPU interpola la distancia y la orilla sale nítida a
+ * cualquier zoom. Llega unos metros mar adentro (COSTA_TIERRA_UMBRAL) para que el agua de OSM, encima, recorte la orilla
+ * exacta sin una rendija de fondo. Sin tesela de costa (sin red) no pinta nada: queda Natural Earth con su margen, nunca un
+ * bloque recto. Tesela de 512 como el plano: la misma generalización de OSM que su agua vectorial a cada zoom.
+ */
+export const FUENTE_TIERRA_OSM = 'costa-tierra';
+/** Niveles de la distancia a la orilla de OSM (servidor/costa-teselas.mjs, COSTA_Z). */
+export const COSTA_TIERRA_Z: [number, number] = [10, 14];
+/** «Elevación» (rojo − 128 de la tesela de costa) donde la tierra se apaga: de +6 (≈ 7 m mar adentro) a +10 (≈ 19 m). */
+export const COSTA_TIERRA_UMBRAL: [number, number] = [6, 10];
+export const fuenteTierraOsm = (url: string) => ({type: 'raster-dem' as const, tiles: [url], tileSize: 512,
+  minzoom: COSTA_TIERRA_Z[0], maxzoom: COSTA_TIERRA_Z[1], encoding: 'custom' as const, redFactor: 1, greenFactor: 0,
+  blueFactor: 0, baseShift: 128, attribution: ATRIBUCION_CIUDAD});
+/** El mismo color con alfa 0 (el borde se funde hacia el color del suelo, no hacia el negro). */
+export const sinAlfa = (c: string) => {
+  let h = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim())?.[1];
+  if (h) {
+    if (h.length === 3) h = h.replace(/./g, (d) => d + d);
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},0)`;
+  }
+  const n = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(c.trim());
+  return n ? `rgba(${n[1]},${n[2]},${n[3]},0)` : 'rgba(0,0,0,0)';
+};
+export const capaTierraOsm = (id: string, suelo: string, opacidad: E | number, minzoom: number): LayerSpecification => ({
+  id, type: 'color-relief', source: FUENTE_TIERRA_OSM, minzoom,
+  paint: {
+    'color-relief-color': ['interpolate', ['linear'], ['elevation'], -128, suelo, COSTA_TIERRA_UMBRAL[0], suelo,
+      COSTA_TIERRA_UMBRAL[1], sinAlfa(suelo)] as E,
+    'color-relief-opacity': opacidad,
+  },
+} as LayerSpecification);
 
 // ── Capas ───────────────────────────────────────────────────────────────────────────
 type Capa = Record<string, unknown>;

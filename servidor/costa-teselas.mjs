@@ -245,7 +245,24 @@ export const islotesDeRelieve = (mar, lado, mpx, cota) => {
   }
   return n;
 };
+/**
+ * Latitud hasta la que el relieve de Terrarium vale para sacar islotes (17-11): SRTM llega a 60° N; más al norte Terrarium
+ * rellena con modelos gruesos ampliados y en el fiordo de Nuuk da 5–26 m de «cota» donde OSM dice mar: la regla de los
+ * islotes convertía en tierra todo el fiordo a más de LEJOS_OSM_M de la orilla (15 % de la tesela z14 5838/4351), y con esa
+ * «tierra» la costa viva, el recorte del mar de la cobertura y el aplanado del relieve de servidor/dem-teselas.mjs no veían
+ * el agua. Fuera de esta franja manda solo OSM.
+ */
+export const LAT_ISLOTES = 60;
+/** Latitud del centro de la tesela z/y. */
+export const latTesela = (z, y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5)) / 2 ** z))) * 180) / Math.PI;
+/**
+ * Ruta de la caché de una tesela de costa: v5 de siempre, v6 donde cambió la regla de los islotes (|lat| > LAT_ISLOTES).
+ * Así no se rehacen las teselas que no cambian (la caché del PC del usuario sigue valiendo al sur de 60° N).
+ */
+export const rutaCosta = (z, x, y, base = rutaDatosGrandes('costa')) =>
+  join(base, 'costa', Math.abs(latTesela(z, y)) > LAT_ISLOTES ? 'v6' : 'v5', String(z), String(x), `${y}.png`);
 const islotes = async (mar, z, x, y) => {
+  if (Math.abs(latTesela(z, y)) > LAT_ISLOTES) return true;
   const zt = Math.min(z, 14);
   const k = 2 ** (z - zt);
   const tes = new Map();
@@ -339,7 +356,7 @@ export const codificarTesela = (mar, playa, z, y, lado = M) => {
 /** PNG de la tesela de costa z/x/y o null (sin red ni caché, o fuera de rango). */
 export const teselaCosta = async (z, x, y) => {
   if (!(z >= COSTA_Z[0] && z <= COSTA_Z[1] && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
-  const f = join(rutaDatosGrandes('costa'), 'costa', 'v5', String(z), String(x), `${y}.png`);
+  const f = rutaCosta(z, x, y);
   if (existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (!pendientes.has(k)) {
