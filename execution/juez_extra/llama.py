@@ -27,7 +27,7 @@ import medir_llama as M  # noqa: E402
 def ventanas_lanzamiento(proyecto):
     """Intervalos [desde, hasta] (s de vídeo) de los elementos de lanzamiento del proyecto."""
     try:
-        p = json.loads(Path(proyecto).read_text())
+        p = json.loads(Path(proyecto).read_text(encoding='utf-8'))
     except Exception:
         return []
     v = []
@@ -41,7 +41,7 @@ def ventanas_lanzamiento(proyecto):
 
 def main(carpeta):
     d = Path(carpeta)
-    meta = json.loads((d / 'fotos.json').read_text())
+    meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
     proyecto = meta.get('proyecto')
     if proyecto and not Path(proyecto).is_absolute():
         proyecto = str(R / proyecto)

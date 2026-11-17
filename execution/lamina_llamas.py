@@ -52,7 +52,7 @@ def panel(im, rotulo):
 
 
 def main(antes, despues, formato, salida, filas_json, titulo_hoja=None):
-    filas = json.loads(Path(filas_json).read_text())
+    filas = json.loads(Path(filas_json).read_text(encoding='utf-8'))
     imgs = []
     for f in filas:
         nombre = f.get('archivo') or f"{formato}-t{f['t']:05.2f}.jpg"

@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from medir_tierra_orbital import medir  # noqa: E402
 
 d = Path(sys.argv[1])
-fotos = json.loads((d / 'fotos.json').read_text())['fotos'] if (d / 'fotos.json').exists() else [
+fotos = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))['fotos'] if (d / 'fotos.json').exists() else [
     {'t': i, 'archivo': p.name} for i, p in enumerate(sorted(d.glob('*.png')))]
 ms = []
 for f in fotos:

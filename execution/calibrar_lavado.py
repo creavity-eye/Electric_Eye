@@ -86,7 +86,7 @@ def main(argv: list[str]) -> int:
                                  'media': round(med['media'], 4), 'rango': round(med['rango'], 4), 'agua': round(med['agua'], 4)})
     salida = Path(opt.get('salida', R / 'scripts/qa/calibracion-lavado.json'))
     salida.write_text(json.dumps({'nota': __doc__.split('\n\n')[0], 'sanos': sanos, 'malos': malos, 'nuestros': nuestros},
-                                 ensure_ascii=False, indent=1))
+                                 ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'{len(sanos)} sanos ({sum(s["lamina"] for s in sanos)} láminas), {len(malos)} malos, {len(nuestros)} nuestros → {salida}')
     return 0
 

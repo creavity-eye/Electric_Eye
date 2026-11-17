@@ -92,7 +92,7 @@ def guardar(nombre, fuente, lon, lat, z, n, nota=''):
     im.save(sal, quality=92)
     meta = {'fuente': fuente, 'licencia': FUENTES[fuente][1], 'lon': lon, 'lat': lat, 'z': z, 'm_px': round(m_px, 3),
             'ancho_m': round(m_px * im.width), 'nota': nota}
-    sal.with_suffix('.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    sal.with_suffix('.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'{sal.relative_to(R)} · {meta["ancho_m"]} m de ancho · {meta["licencia"]}')
     return sal
 

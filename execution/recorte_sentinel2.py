@@ -156,7 +156,7 @@ def main():
             'metros_por_px': px, 'centro': [o.lon, o.lat], 'radio_m': o.radio, 'url': url,
             'cita': f'Contains modified Copernicus Sentinel data {anio} (Sentinel-2 L2A, ESA/Copernicus; Earth Search, Element 84)',
             'licencia': 'Copernicus Sentinel data: libre y abierta (Reglamento Delegado UE 1159/2013), con atribución'}
-    json.dump(meta, open(o.salida.rsplit('.', 1)[0] + '.json', 'w'), ensure_ascii=False, indent=1)
+    json.dump(meta, open(o.salida.rsplit('.', 1)[0] + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(meta, ensure_ascii=False))
 
 
