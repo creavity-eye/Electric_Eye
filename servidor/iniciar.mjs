@@ -7,6 +7,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {teselaGebco} from './gebco-teselas.mjs';
 import {teselaCosta} from './costa-teselas.mjs';
+import {teselaDem} from './dem-teselas.mjs';
 import {teselaLuzUrbana} from './luces-teselas.mjs';
 import {servirCobertura} from './cobertura-teselas.mjs';
 import {servirImagenAlta} from './imagen-alta.mjs';
@@ -267,6 +268,15 @@ const atender = (req, res) => {
       if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
       else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
     });
+    return;
+  }
+  // Elevación del sombreado de detalle sin tierra falsa en el mar (servidor/dem-teselas.mjs). Sin Terrarium: 204.
+  if (ruta.startsWith('/dem-detalle/')) {
+    const m = /^\/dem-detalle\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
+    void (m ? teselaDem(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+      else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
+    }, () => res.writeHead(204).end());
     return;
   }
   // Distancia a la orilla real (OSM) de la costa viva (servidor/costa-teselas.mjs). Sin datos: 204.
