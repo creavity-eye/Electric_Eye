@@ -6,7 +6,7 @@
 // propio, src/ciudad3d.ts capaTierraOsm), y al norte de 60° los islotes del relieve de Terrarium no convierten fiordos en
 // tierra (LAT_ISLOTES). Sin navegador:
 //  1. estructura: en los estilos con plano, `plano-suelo-osm` (color-relief de la fuente `costa-tierra`, raster-dem con la
-//     codificación de la costa) entre `plano-suelo` y `plano-suelo-margen`, debajo del agua de OSM, con el color y la
+//     codificación de la costa, las mismas teselas de 256 que la costa viva) entre `plano-suelo` y `plano-suelo-margen`, debajo del agua de OSM, con el color y la
 //     opacidad del suelo; y en el lanzamiento (sin suelo opaco) no va;
 //  2. datos reales (caché de datos grandes; sin ella, aviso): con el mar vectorial de OSM como verdad, la tierra de OSM que el
 //     plano pintaba de mar (Natural Earth + margen) baja de > 40 % a < 1 % en Nuuk, y en Marsella y Nueva York no empeora;
@@ -45,7 +45,7 @@ for (const estilo of ['atlas', 'documental', 'geopolitico', 'minimal', 'grabado'
   const suelo = st.layers[ids.indexOf('plano-suelo')];
   const bien = i >= 0 && capa.type === 'color-relief' && capa.source === 'costa-tierra'
     && f?.type === 'raster-dem' && f.encoding === 'custom' && f.redFactor === 1 && !f.greenFactor && !f.blueFactor && f.baseShift === 128
-    && f.tileSize === 512 && /costa\/\{z\}\/\{x\}\/\{y\}\.png$/.test(f.tiles?.[0] ?? '')
+    && f.tileSize === 256 && /costa\/\{z\}\/\{x\}\/\{y\}\.png$/.test(f.tiles?.[0] ?? '')
     && ids.indexOf('plano-suelo') < i && i < ids.indexOf('plano-suelo-margen') && i < ids.indexOf('plano-agua')
     && JSON.stringify(capa.paint['color-relief-opacity']) === JSON.stringify(suelo.paint['fill-opacity'])
     && capa.paint['color-relief-color'][4] === suelo.paint['fill-color'];

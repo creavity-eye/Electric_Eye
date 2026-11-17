@@ -490,14 +490,15 @@ export const sueloRecortado = (pre: string, suelo: string, agua: string, opacida
  * en tierra) y pintada con color-relief: el filtro lineal de la GPU interpola la distancia y la orilla sale nítida a
  * cualquier zoom. Llega unos metros mar adentro (COSTA_TIERRA_UMBRAL) para que el agua de OSM, encima, recorte la orilla
  * exacta sin una rendija de fondo. Sin tesela de costa (sin red) no pinta nada: queda Natural Earth con su margen, nunca un
- * bloque recto. Tesela de 512 como el plano: la misma generalización de OSM que su agua vectorial a cada zoom.
+ * bloque recto. Las MISMAS teselas que la costa viva (256: mismas URL, caché del navegador y del servidor): ni una tesela
+ * más que calcular ni que esperar (la carga de la orilla con la cámara de seguimiento ya va justa: prueba-costa-carga).
  */
 export const FUENTE_TIERRA_OSM = 'costa-tierra';
 /** Niveles de la distancia a la orilla de OSM (servidor/costa-teselas.mjs, COSTA_Z). */
 export const COSTA_TIERRA_Z: [number, number] = [10, 14];
 /** «Elevación» (rojo − 128 de la tesela de costa) donde la tierra se apaga: de +6 (≈ 7 m mar adentro) a +10 (≈ 19 m). */
 export const COSTA_TIERRA_UMBRAL: [number, number] = [6, 10];
-export const fuenteTierraOsm = (url: string) => ({type: 'raster-dem' as const, tiles: [url], tileSize: 512,
+export const fuenteTierraOsm = (url: string) => ({type: 'raster-dem' as const, tiles: [url], tileSize: 256,
   minzoom: COSTA_TIERRA_Z[0], maxzoom: COSTA_TIERRA_Z[1], encoding: 'custom' as const, redFactor: 1, greenFactor: 0,
   blueFactor: 0, baseShift: 128, attribution: ATRIBUCION_CIUDAD});
 /** El mismo color con alfa 0 (el borde se funde hacia el color del suelo, no hacia el negro). */
