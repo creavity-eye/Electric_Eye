@@ -82,6 +82,12 @@ export type ParamsCiudad = {
   /** El estilo lleva cobertura del suelo gráfica (src/cobertura-suelo.ts) debajo del plano. */
   conCobertura?: boolean;
   /**
+   * Edificios sin el 30 % de teja de la región: los estilos grises (paleta de Positron en su cobertura, «minimal»). En
+   * Marsella a z17 la teja mediterránea volvía rosa pardo cada edificio de un mapa gris (17-11); Positron real pinta
+   * building en un gris apenas más oscuro que el suelo.
+   */
+  sinTejados?: boolean;
+  /**
    * El suelo de debajo es la foto real con su cobertura de foto (estilo «tierra», 17-11): el plano no pone su tierra opaca
    * (fuera de las ciudades era hormigón: la selva del Congo a z14–17 una lámina gris verdosa, luz 0,57 frente a 0,18 de la
    * foto real del sitio, y el Sahara de Tamanrasset un plano gris sin arena) ni sus bosques y prados de OSM.
@@ -187,6 +193,18 @@ const esPuente = e(['==', ['get', 'brunnel'], 'bridge']);
 const esTunel = e(['==', ['get', 'brunnel'], 'tunnel']);
 const linea = e(['==', ['geometry-type'], 'LineString']);
 const poligono = e(['==', ['geometry-type'], 'Polygon']);
+/**
+ * Escala de calle sobre la foto (estilo «tierra», 17-11, Járkov z17): un trazo de OSM de ancho fijo y color plano encima
+ * de la foto es más grueso que lo que la foto ya enseña. Un estanque (water class=pond: 44 vértices en ~1,2 km, tramos de
+ * ~50 m) era una cinta azul lisa de tramos rectos y el camino de tierra (service/driveway, unpaved) una raya blanca recta
+ * cruzando los campos, sin coincidir con la rodada real. A escala de región (z < 14) el agua y los cauces de OSM ayudan a
+ * leer el mapa; a escala de calle (z ≥ 15) el agua, los cauces y las pistas los pone la foto (como en «satélite»).
+ */
+export const Z_CALLE_FOTO: [number, number] = [14, 15];
+const cedeEnCalle = (op: number) => e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, op, Z_CALLE_FOTO[0], op, Z_CALLE_FOTO[1], 0]);
+/** Pistas y caminos de tierra (track, unpaved): en la foto son la rodada real; sobre ella, fuera. */
+export const VIA_RURAL = e(['any', ['in', ['get', 'class'], ['literal', ['track']]],
+  ['in', ['coalesce', ['get', 'surface'], ''], ['literal', ['unpaved']]]]);
 
 const S = FUENTE_CIUDAD;
 type Capa = LayerSpecification;
@@ -247,22 +265,22 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-agua-interior', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
       filter: e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['river', 'lake', 'pond']]]]),
       paint: {'fill-color': k.agua, 'fill-antialias': true,
-        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1])}},
+        'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1, ...(p.sobreFoto ? [Z_CALLE_FOTO[0], 1, Z_CALLE_FOTO[1], 0] : [])])}},
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+      paint: {'fill-color': k.agua, 'fill-opacity': p.sobreFoto ? cedeEnCalle(1) : entrada(), 'fill-antialias': true}},
     {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
-      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
+      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75, ...(p.sobreFoto ? [Z_CALLE_FOTO[0], 0.75, Z_CALLE_FOTO[1], 0] : [])]), 'fill-outline-color': k.orillaAgua}},
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
-      paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
+      paint: {'line-color': k.orillaAgua, 'line-opacity': p.sobreFoto ? cedeEnCalle(0.6) : 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
     {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'line-color': k.orillaAgua, 'line-width': ancho([[13, 0.4], [17, 1.2]]), 'line-opacity': 0.8}},
+      paint: {'line-color': k.orillaAgua, 'line-width': ancho([[13, 0.4], [17, 1.2]]), 'line-opacity': p.sobreFoto ? cedeEnCalle(0.8) : 0.8}},
     {id: 'plano-cauces', type: 'line', source: S, 'source-layer': 'waterway', minzoom: Z0, filter: sinTunel,
       layout: {'line-cap': 'round', 'line-join': 'round'},
-      paint: {'line-color': k.agua, 'line-opacity': entrada(),
+      paint: {'line-color': k.agua, 'line-opacity': p.sobreFoto ? cedeEnCalle(1) : entrada(),
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'],
           Z0, ['match', ['get', 'class'], 'river', 1.2, 'canal', 0.8, 0.3],
           14, ['match', ['get', 'class'], 'river', 4, 'canal', 2.5, 1],
@@ -307,18 +325,19 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-pistas', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, filter: e(['all', linea, clase('runway', 'taxiway')]),
       paint: {'line-color': k.pista, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 11,
         ['match', ['get', 'class'], 'runway', 2, 0.5], 17, ['match', ['get', 'class'], 'runway', 70, 18]])}},
-    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5, metadata: {'ee:base': k.edificio},
-      paint: {'fill-color': colorEdificios2d(k.edificio, k.oscuro ? null : paletaTejadosHex(-5, 40)), 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
+    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5, metadata: {'ee:base': k.edificio, 'ee:tejados': !p.sinTejados},
+      paint: {'fill-color': colorEdificios2d(k.edificio, k.oscuro || p.sinTejados ? null : paletaTejadosHex(-5, 40)), 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
         'fill-outline-color': k.edificioBorde}},
   ];
   // Túneles: solo el borde discontinuo y un relleno pálido (se adivinan, no compiten con la calle de arriba).
   for (const c of J) {
     capas.push({id: `plano-tunel-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, 13),
-      filter: e(['all', esTunel, clase(...c.clases)]),
+      filter: e(['all', esTunel, clase(...c.clases), ...(p.sobreFoto ? [['!', VIA_RURAL]] : [])]),
       paint: {'line-color': c.borde, 'line-opacity': 0.45, 'line-dasharray': [1.5, 1], 'line-width': ancho(c.w)}});
   }
   // Calles a ras de suelo: primero todos los bordes, luego todos los rellenos (los cruces quedan limpios).
-  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['bridge', 'tunnel']]]]]);
+  const suelo = e(['all', ['!', ['in', ['get', 'brunnel'], ['literal', ['bridge', 'tunnel']]]],
+    ...(p.sobreFoto ? [['!', VIA_RURAL]] : [])]);
   // Red troncal desde su propio zoom (15-11, barrido de los 16 estilos: a z10 ningún estilo dibujaba una carretera y en
   // «minimal» Nueva York era tierra pálida vacía, nitidez 2,4; un mapa claro profesional de la misma escala —USGS Topo
   // z10, dominio público— da 19–30 con sus autopistas y troncales). Autopistas desde z9 y principales desde z10, con un
@@ -346,7 +365,7 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   }
   // Caminos y peatonales.
   capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,
-    filter: e(['all', sinTunel, clase('path')]),
+    filter: e(['all', sinTunel, clase('path'), ...(p.sobreFoto ? [['!', VIA_RURAL]] : [])]),
     paint: {'line-color': k.camino, 'line-width': ancho([[15, 0.6], [18, 2]]), 'line-dasharray': [2, 1.2]}});
   // Tren: línea gris con traviesas claras a partir de z14 (como en los planos impresos). Metro en túnel, fuera.
   const tren = e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['rail', 'transit']]]]);
@@ -441,8 +460,8 @@ export const actualizarTejadosRegion = (map: import('maplibre-gl').Map, lon: num
   (map as unknown as {__tejados?: string}).__tejados = clave;
   if (foto) map.setPaintProperty('plano-foto-edificios', 'fill-extrusion-color', colorTejadosFoto(paleta) as never);
   if (plano) {
-    const base = (plano as {metadata?: Record<string, unknown>}).metadata?.['ee:base'];
-    if (typeof base === 'string' && !base.startsWith('rgba') && base.startsWith('#')) map.setPaintProperty(CAPA_EDIFICIOS_2D, 'fill-color', colorEdificios2d(base, oscuroHex(base) ? null : paleta) as never);
+    const meta = (plano as {metadata?: Record<string, unknown>}).metadata, base = meta?.['ee:base'];
+    if (meta?.['ee:tejados'] !== false && typeof base === 'string' && !base.startsWith('rgba') && base.startsWith('#')) map.setPaintProperty(CAPA_EDIFICIOS_2D, 'fill-color', colorEdificios2d(base, oscuroHex(base) ? null : paleta) as never);
   }
 };
 const oscuroHex = (h: string) => { const v = parseInt(h.slice(1, 7), 16); return ((v >> 16) * 0.2126 + ((v >> 8) & 255) * 0.7152 + (v & 255) * 0.0722) < 90; };

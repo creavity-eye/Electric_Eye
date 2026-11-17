@@ -62,6 +62,9 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   tierra: {modo: 'f', g: 1, op: 1, desde: 13},
 };
 
+/** Nivel más fino de las teselas de la cobertura de foto (y del grano de los gráficos): el que pide una vista a z17. */
+export const MAXZOOM_FOTO = 18;
+
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */
 // «calles-suelo-margen»: el suelo de «calles» (sueloRecortado de su fondo, src/estilos.ts); encima, sus usos y cubiertas de OSM.
 const ANCLAS = ['tierra', 'tierra-politica', 'altitud', 'altitud-detalle', 'suelo-real', 'imagen', 'imagen-detalle', 'satelite',
@@ -97,7 +100,11 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     // Foto: teselas desde z12 aunque la capa entre a z13 (su opacidad va con el zoom de la CÁMARA): en un plano oblicuo
     // (reel Necoclí → ISS, t0–4, zoom 16,5 e inclinación 78°) lo lejano se pide a z12 y sin tesela el casco del fondo
     // quedaba en la foto de 10 m, una franja crema (13-11). El tejido urbano empieza en z12 (servidor/pueblo-teselas.mjs).
-    minzoom: a.modo === 'f' ? Math.min(12, Math.floor(a.desde)) : Math.floor(a.desde), maxzoom: 17,
+    // Foto hasta z18 (17-11, barrido Járkov z17 en satélite y Tierra: borrón 5,85 / 5,89): MapLibre pide teselas de 256 px
+    // un nivel por encima del zoom de la vista y, con tope 17, el grano de foto de un plano a z17 salía ampliado ×2 (lo mismo
+    // que ya se arregló el 14-11 para el grano de los estilos gráficos, cobertura-grano). La emulación que decía 15,0 medía
+    // el doble de suelo por píxel que el navegador (scripts/prueba-suelo-foto-nitido.mjs, ahora en su geometría).
+    minzoom: a.modo === 'f' ? Math.min(12, Math.floor(a.desde)) : Math.floor(a.desde), maxzoom: a.modo === 'f' ? MAXZOOM_FOTO : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
   const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
@@ -117,7 +124,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     // y con tope 17 el grano de un plano a z17 salía ampliado ×2, una mancha blanda entre manzanas y calles nítidas
     // (filo de los bordes 0,61 frente a 0,75–0,88 de un plano impreso real; el servidor pinta el grano en metros).
     fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2&gr=1'], tileSize: 256,
-      minzoom: 13, maxzoom: 18, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
+      minzoom: 13, maxzoom: MAXZOOM_FOTO, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
     capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13, paint: {
       // Entero ya a z14 (14-11, barrido global completo, Járkov atlas z14: a 0,3 de opacidad el campo era una lámina blanda
       // con la nitidez del detalle en 2–3,5; las teselas del grano a esa escala son de 3 m por píxel, su resolución).
