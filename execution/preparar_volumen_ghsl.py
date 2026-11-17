@@ -15,7 +15,7 @@ multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi
 Licencia CC BY 4.0 (© Unión Europea, 1995-2026). Cambios: volumen por celda codificado en log2 (8 pasos por octava) y
 celdas de menos de UMBRAL m³ a 0 (pueblos: allí el Black Marble no satura y manda él).
 
-Salida: public/data/volumen-ghsl/f{fila}c{col}.png (losas de 1200×1200 celdas de la rejilla de GHSL, gris de 8 bits,
+Salida: servidor/datos/volumen-ghsl/f{fila}c{col}.png (losas de 1200×1200 celdas de la rejilla de GHSL, gris de 8 bits,
 q = round(8·log2(1 + V/4000)), V en m³ por celda) e indice.json (origen, paso, losas presentes, codificación).
 Uso: python3 execution/preparar_volumen_ghsl.py [--tif ruta.tif]
 """
@@ -32,7 +32,7 @@ LOSA = 1200
 PASOS_OCTAVA = 8
 ESCALA = 4000.0
 UMBRAL = 3e5
-SALIDA = RAIZ / 'public' / 'data' / 'volumen-ghsl'
+SALIDA = RAIZ / 'servidor' / 'datos' / 'volumen-ghsl'
 
 
 def datos_grandes():

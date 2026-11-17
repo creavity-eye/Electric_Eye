@@ -54,3 +54,29 @@ aparcamientos y playas de vías) sobre el que se adivina la trama de las calles,
 | Color medio | ámbar (199, 162, 88) · blanco de focos (193, 197, 176) en 2013; blanco LED (130, 129, 125) en 2020 | (244, 213, 174) |
 
 Esos tres colores son los de `servidor/luces-teselas.mjs` (COLOR_SODIO, COLOR_FOCO, COLOR_LED).
+
+## Núcleo de la ciudad y sodio de 2013 (17-11, encargo noche-encendido)
+
+El Black Marble 2016 está **saturado** (255) en toda el área de Nueva York: Midtown, Queens, Newark y Long Island dan lo
+mismo; también `VIIRS_Night_Lights` y `VIIRS_CityLights_2012` de GIBS, y la radiancia diaria de GIBS
+(`VIIRS_SNPP_DayNightBand_At_Sensor_Radiance`, `…GapFilled_BRDF_Corrected…`) topa en 38,2 nW/cm²·sr en su paleta. Para el
+núcleo se usa el volumen construido:
+
+| Archivo | Qué es | Fuente |
+|---|---|---|
+| `servidor/datos/volumen-ghsl/f*c*.png` + `indice.json` | Volumen construido por celda de 30″ (~1 km), log2 con 8 pasos por octava, 0 bajo 3·10⁵ m³ (3,4 MB, 252 losas de 10°) | GHS-BUILT-V R2023A, época 2020, 4326 30ss (JRC, © UE, **CC BY 4.0**, doi:10.2905/7A71FB2A-D9BB-4C2E-8DD1-F6E2D1B79B0A), `execution/preparar_volumen_ghsl.py` |
+
+Medido (17-11): en las celdas con el Black Marble en su techo (≥ 0,99) de Nueva York, Marsella, París, Madrid, Bogotá y
+Wichita (21 567), el volumen tiene mediana 2,6 M m³/km² y p95 6,3 (Midtown 13,7; Brooklyn de casas 5,8–6,8; Long Island
+2,1). Lo que pasa de 6,3 es el núcleo (`VOL_NUCLEO`, `servidor/luces-teselas.mjs`).
+
+Distribución de la ciudad en las fotos (`medir_noche.py --mpx=45`: cuantiles 25/50/75/90/95/99 de la luminancia donde la
+energía media a 1 km pasa de su p40; núcleo = p90 y p99 de esa energía sobre su mediana; ámbar = R/B ≥ 1,6 en lo encendido):
+
+| | ciudad_q | núcleo p90 / p99 | ámbar |
+|---|---|---|---|
+| ISS035-E-8056 (2013, sodio) | 0,22 / 0,35 / 0,52 / 0,67 / 0,76 / 0,89 | ×2,05 / ×3,2 | 65 % |
+| ISS053-E-239527 (2017) | 0,08 / 0,15 / 0,27 / 0,42 / 0,53 / 0,73 | ×2,99 / ×5,2 | 8 % |
+| ISS064-E-16772 (2020, LED) | 0,11 / 0,17 / 0,28 / 0,43 / 0,53 / 0,75 | ×2,09 / ×3,8 | 1 % |
+
+«luces» se calibra con 2020 (y su mezcla de barrios) y «noche dramática» (variante `sodio`) con 2013.

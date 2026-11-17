@@ -1,12 +1,13 @@
 // Volumen construido de GHSL (JRC, GHS-BUILT-V R2023A 2020, 30″ ≈ 1 km, CC BY 4.0) para la luz urbana de noche.
-// Losas de 10° en public/data/volumen-ghsl (execution/preparar_volumen_ghsl.py): gris de 8 bits en log2, 8 pasos por
-// octava. Aquí se leen y se dan como densidad (m³ por km²) en cualquier punto, con interpolación bilineal entre celdas.
+// Losas de 10° en servidor/datos/volumen-ghsl (execution/preparar_volumen_ghsl.py; solo las lee el servidor, así no van a
+// dist/): gris de 8 bits en log2, 8 pasos por octava. Aquí se leen y se dan como densidad (m³ por km²) en cualquier punto,
+// con interpolación bilineal entre celdas.
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {leerPng} from './gebco-teselas.mjs';
 
-const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'volumen-ghsl');
+const DIR = join(dirname(fileURLToPath(import.meta.url)), 'datos', 'volumen-ghsl');
 let indice = null;
 const losas = new Map();
 const cargarIndice = () => {
