@@ -892,7 +892,7 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
   if (peli) {
     const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
     g.eeDepurarMascara3d?.(fuente); // pruebas: scripts/prueba-dorada-piezas3d.mjs
-    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation, aireMar: peli.aireMar, brumaMar: peli.brumaMar};
+    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation, aireMar: peli.aireMar, brumaMar: peli.brumaMar, cromaTierra: peli.cromaTierra};
   }
   if (o.lenteCine !== false && !sinLente) {
     const a = acabadoMapaDe(estilo);

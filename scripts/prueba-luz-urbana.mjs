@@ -37,7 +37,7 @@ const mal = (m) => { fallos++; console.error('MAL:', m); };
 const tmp = join(RAIZ, '.tmp', 'prueba-luz-urbana');
 mkdirSync(tmp, {recursive: true});
 const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
-writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\n`);
+writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {peliculaDe, tierraPelicula} from '${join(RAIZ, 'src/lente-mapa.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
   '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
 writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
@@ -45,7 +45,15 @@ globalThis.location = new URL('http://127.0.0.1/render.html');
 globalThis.document = {baseURI: 'http://127.0.0.1/render.html'};
 const fetchReal = globalThis.fetch;
 globalThis.fetch = async () => ({ok: false, json: async () => ({})});
-const {construirEstilo} = await import(salida);
+const {construirEstilo, peliculaDe, tierraPelicula} = await import(salida);
+// La película de los estilos de noche no comprime la croma de «la tierra» (17-11): lo cálido y claro de noche es luz emitida.
+// Con la compresión, el sodio de la tesela (R/B ~1,9) salía en el barrido de noche dramática a R/B 1,21 y ámbar 3 %.
+{
+  const sodio = [0.6, 0.49, 0.26], [r, , b] = tierraPelicula(...sodio);
+  console.log(`Película: tierraPelicula lleva el sodio de R/B ${(sodio[0] / sodio[2]).toFixed(2)} a ${(r / b).toFixed(2)}; en los estilos de noche no se aplica`);
+  for (const id of ['luces', 'noche-dramatica', 'noche']) if (peliculaDe(id, 0)?.cromaTierra !== 0) mal(`${id}: la película comprime la croma de las luces como si fueran tierra`);
+  if ((peliculaDe('hiperreal', 0)?.cromaTierra ?? 1) !== 1) mal('hiperreal: la película ya no comprime la croma de la tierra');
+}
 const aZoom = (v, z) => {
   if (typeof v === 'number') return v;
   const p = v.slice(3);
