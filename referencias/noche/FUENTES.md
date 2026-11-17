@@ -40,3 +40,17 @@ nubes y tierra visibles) y la capa de GIBS `VIIRS_Night_Lights` (solo luces, bla
 
 Lo que queda por debajo de la referencia: a z10 lo encendido es el 2–10 % del cuadro (ISS: 9–17 %). La tesela de
 OpenMapTiles a z10 no trae las calles de barrio (llegan a z13), que en las fotos de la ISS son la mayor parte de la luz.
+
+## Grano de la luz urbana (17-11)
+
+A escala de región la ciudad de las fotos de la ISS no es un plano de calles: es un grano de puntos (farolas, focos de naves,
+aparcamientos y playas de vías) sobre el que se adivina la trama de las calles, con barrios de sodio ámbar y de LED blanco.
+`execution/medir_noche.py` mide la coherencia del tensor de estructura de lo encendido (1 = rayas, 0 = puntos):
+
+| Medida | ISS 2013 / 2017 / 2020 | Luz de calles continuas (16-11) |
+|---|---|---|
+| Coherencia de lo encendido | 0,49 / 0,44 / 0,39 | 0,68 (cuadro real) · 0,81 (tesela sola) |
+| Ámbar (R/B ≥ 1,6) entre lo encendido | 65 % / 8 % / 1 % | — (un solo color crema) |
+| Color medio | ámbar (199, 162, 88) · blanco de focos (193, 197, 176) en 2013; blanco LED (130, 129, 125) en 2020 | (244, 213, 174) |
+
+Esos tres colores son los de `servidor/luces-teselas.mjs` (COLOR_SODIO, COLOR_FOCO, COLOR_LED).
