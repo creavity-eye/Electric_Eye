@@ -1856,9 +1856,9 @@ export const cajaLugarOsm = (x: number, y: number, nombre: string, clase: string
   const w = nombre.length * tam * 0.56 + 6;
   return [x - w / 2, y - tam * 1.35 - 4, x + w / 2, y + 3];
 };
-const lugaresTapados = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number) => {
+const lugaresTapados = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number, soloNuevos = false) => {
   const capas = [CAPA_LUGARES_OSM, `${CAPA_LUGARES_OSM}-aldea`].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
-  if (!capas.length) return;
+  if (!capas.length || !map.getSource(FUENTE_CIUDAD)) return;
   const z = map.getZoom();
   if (z < 6.5) return;
   const cont = map.getContainer();
@@ -1879,27 +1879,48 @@ const lugaresTapados = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], p
   });
   let prev = lugaresPrevios.get(map);
   if (!prev) lugaresPrevios.set(map, (prev = new Map()));
+  const W = cw, H = ch;
   const vistos = new Set<string>();
-  for (const f of map.queryRenderedFeatures({layers: capas})) {
+  // De la FUENTE y no de lo colocado (queryRenderedFeatures): aplicarElementos corre con la cámara ya puesta pero antes de
+  // que MapLibre recoloque los rótulos y cargue las teselas del zoom nuevo; lo colocado era el del fotograma anterior (a z6 en
+  // el barrido: ningún pueblo) y «Union City» seguía bajo la cartela NUEVA YORK a z10. Las teselas que lleguen después se
+  // miran al llegar (escuchaLugares): un lugar recién cargado entra ya apagado si cae bajo la pieza.
+  for (const f of map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'place'})) {
     if (f.id == null || f.geometry.type !== 'Point') continue;
+    const q = f.properties ?? {};
+    if (!['city', 'town', 'village'].includes(String(q.class)) || Number(q.rank ?? 99) <= 10) continue;
     const k = String(f.id);
     if (vistos.has(k)) continue;
     vistos.add(k);
-    const q = f.properties ?? {};
+    if (soloNuevos && prev.has(k)) continue;
     const nombre = String(q['name:latin'] || q.name_en || q.name || '');
     const s = map.project(f.geometry.coordinates as [number, number]);
+    if (s.x < -100 || s.y < -40 || s.x > W + 100 || s.y > H + 40) continue;
     const c = cajaLugarOsm(s.x, s.y, nombre, String(q.class ?? ''), z, esc);
     const tapa = obst.some((b) => c[0] < b[2] + 6 && c[2] > b[0] - 6 && c[1] < b[3] + 6 && c[3] > b[1] - 6) ||
       nombresPin.has(normalizarNombre(nombre)) || puntosPin.some((m) => Math.hypot(m.x - s.x, m.y - s.y) < 34 * (ch / 540));
     const objetivo = tapa ? 1 : 0;
     if (!prev.has(k) && objetivo === 0) continue;
-    if (!prev.has(k)) prev.set(k, 0);
-    const v = Math.round(fundir(map, prev, k, objetivo) * 50) / 50;
+    // Recién llegado: entra ya en su estado (aparecer y apagarse en el mismo fotograma sería un parpadeo).
+    const v = !prev.has(k) ? objetivo : Math.round(fundir(map, prev, k, objetivo) * 50) / 50;
     if (prev.get(k) !== v) {
       map.setFeatureState({source: FUENTE_CIUDAD, sourceLayer: 'place', id: f.id}, {tapada: v});
       prev.set(k, v);
     }
   }
+  if (!soloNuevos) escuchaLugares(map, [p, textos, pins, t]);
+};
+/** Últimos argumentos de lugaresTapados por mapa, para mirar las teselas de lugares que lleguen después (sourcedata). */
+const lugaresArgs = new WeakMap<MapLibre, [Proyecto, GeoJSON.Feature[], GeoJSON.Feature[], number]>();
+const escuchaLugares = (map: MapLibre, args: [Proyecto, GeoJSON.Feature[], GeoJSON.Feature[], number]) => {
+  const nuevo = !lugaresArgs.has(map);
+  lugaresArgs.set(map, args);
+  if (!nuevo) return;
+  map.on('sourcedata', (ev) => {
+    if (ev.sourceId !== FUENTE_CIUDAD || !(ev as {tile?: unknown}).tile) return;
+    const a = lugaresArgs.get(map);
+    if (a) lugaresTapados(map, a[0], a[1], a[2], a[3], true);
+  });
 };
 
 // ── Ciudades tapadas por rótulos de la pieza ──────────────────────────────────────────
