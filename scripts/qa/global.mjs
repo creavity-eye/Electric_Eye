@@ -63,7 +63,9 @@ export const proyectoGlobal = (s, estilo, {idioma = 'es'} = {}) => {
       ...(process.env.EE_GLOBAL_OPC ? JSON.parse(process.env.EE_GLOBAL_OPC) : {})},
     fuente: 'Natural Earth · OpenStreetMap',
     camara,
-    elementos: [
+    // EE_GLOBAL_SIN_PIN=1 (17-11): sin el pin ni su cartela, para medir el color de la escena (la cartela blanca era un tercio
+    // de «lo encendido» de Nueva York de noche y bajaba su R/B de 1,50 a 1,28).
+    elementos: process.env.EE_GLOBAL_SIN_PIN ? [] : [
       {id: `p-${id.slice(0, 8)}`, tipo: 'pin', nombre, en: c, texto: nombre.toUpperCase(), color: '#C74227', estilo: 'punto',
         etiqueta: 'papel', desde: 0, hasta: null, fundido: 0},
     ],

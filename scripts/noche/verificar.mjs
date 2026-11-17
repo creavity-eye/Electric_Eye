@@ -212,6 +212,9 @@ const pasos = [
   ['Minimal gris a escala de calle: sin moteado de tejas en el suelo ni en los edificios', 'node', ['scripts/prueba-minimal-gris.mjs']],
   // Járkov z17 en «tierra»: ni el arroyo de OSM en cinta azul ni el camino de tierra en raya blanca sobre la foto.
   ['Foto a escala de calle sin vectores gruesos de OSM (cauces, pistas y caminos de tierra)', 'node', ['scripts/prueba-vectores-foto-calle.mjs']],
+  // Agua viva del satélite solo a escala de calle (17-11): Nuuk z17 era la foto EOX ampliada ×16 (borrón 3,35, borde recto
+  // 0,43); GEBCO como dato y peso por metros por píxel (0 a escala de región: el mar de la foto no cambia).
+  ['Satélite: agua viva a escala de calle (Nuuk z17), foto intacta a escala de región', 'node', ['scripts/prueba-agua-satelite.mjs']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],

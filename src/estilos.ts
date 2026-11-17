@@ -6,7 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
-import {FUENTE_GEBCO, SOL} from './agua-viva';
+import {FUENTE_GEBCO, ID_GEBCO_DATOS, SOL} from './agua-viva';
 import {TINTAS_MAR, tintasMar} from './tintas-mar';
 import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
@@ -810,6 +810,12 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     if (id === 'satelite') {
       capas.push({id: 'satelite', type: 'raster', source: 'sat', paint: {'raster-saturation': -0.1, 'raster-contrast': 0.08}});
       capas.push(...capaImagenAlta({'raster-saturation': -0.1, 'raster-contrast': 0.08}));
+      // Agua viva a escala de calle (17-11, Nuuk z17: el mar era la foto EOX de 10 m ampliada ×16, borrón 3,35 y borde recto
+      // 0,43 con los bloques del mosaico): la batimetría de GEBCO solo como DATO para src/agua-viva.ts (no pinta: opacidad 0),
+      // y la capa de agua entra por metros por píxel (AGUA_SOLO_CALLE). A escala de región el mar sigue siendo la foto.
+      capas.push({id: ID_GEBCO_DATOS, type: 'color-relief', source: FUENTE_GEBCO, minzoom: 11, paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -100, 'rgba(0,0,0,0)', 0, 'rgba(0,0,0,0)'] as unknown as ExpressionSpecification,
+        'color-relief-opacity': 0}} as LayerSpecification);
     } else if (id === 'luces') {
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       // Luna (src/luces-noche.ts): el suelo real a la luz de la luna releva al del Black Marble a escala de región, y el
@@ -2002,7 +2008,7 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       }
     } catch { /* sin servidor (página estática): sin capa de alta resolución */ }
   }
-  if (id === 'hiperreal' || id === 'atlas' || id === 'tierra' || MAR_CONTINUO.includes(id)) {
+  if (id === 'hiperreal' || id === 'atlas' || id === 'tierra' || id === 'satelite' || MAR_CONTINUO.includes(id)) {
     // Batimetría continua (scripts/preparar-gebco.py → datos-grandes/gebco, servida en /gebco/): Terrarium z0–7. Sin las
     // teselas el servidor responde 204 y se ve el mar de la propia imagen.
     sources[FUENTE_GEBCO] = {type: 'raster-dem', tiles: [abs('gebco/') + '{z}/{x}/{y}.png'], encoding: 'terrarium',
