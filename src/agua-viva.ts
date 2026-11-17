@@ -486,7 +486,10 @@ void main() {
     vec3 T = exp(-2.0 * Kd * prof);
     // Donde ya no llega luz del fondo (T < 1e-12 en los tres canales: agua clara de > ~400 m, turbia de > ~15 m) la mezcla
     // no cambia ni el último bit del cuerpo: el fondo no se calcula.
-    if (max(max(T.r, T.g), T.b) > 1e-12) {
+    // Satélite (u_fiel): sin fondo inventado. El reparto de arena y praderas es de las calas del Mediterráneo y la
+    // profundidad de GEBCO (celda de ~450 m) dice «somero» en todo el puerto de Nuuk, que es hondo y azul noche en la foto
+    // real (Bing aéreo z17): salía un Caribe turquesa con manchas de Posidonia. Allí el color es el de la foto y nada más.
+    if (u_fiel < 0.5 && max(max(T.r, T.g), T.b) > 1e-12) {
       float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
       vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
       cuerpo = mix(cuerpo, fondo, T);
