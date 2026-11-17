@@ -1,6 +1,6 @@
 // Batimetría del estilo Hiperreal (src/estilos.ts, fuente 'gebco'): teselas Terrarium z0–7.
 //  1. Las locales de GEBCO_2025 (scripts/preparar-hiperreal.mjs → $EE_DATOS_GRANDES/gebco), si están.
-//  2. Si no (el caso normal en un PC recién instalado: GEBCO pesa 7,5 GB), las Terrarium de AWS (Mapzen/Tilezen
+//  2. Si no, NOAA NCEI (ETOPO 2022, ver teselaNoaa) y, solo si NOAA no responde, las Terrarium de AWS (Mapzen/Tilezen
 //     «Terrain Tiles»: GEBCO, ETOPO1 y SRTM; ya las usa el relieve del mapa), bajo demanda y guardadas en
 //     $EE_DATOS_GRANDES/gebco-aws. La tierra se aplana a +2 m como en las de GEBCO: el sombreado del fondo marino no
 //     tiene que sombrear también la tierra de la foto.
@@ -148,19 +148,118 @@ const deMadre = async (z, x, y) => {
   }
   return escribirPng(w, h, out);
 };
-/** PNG Terrarium de la batimetría (GEBCO local, o AWS aplanada y guardada), o null. */
+/**
+ * Respaldo de NOAA (17-11, render del PC 1129: el golfo de Urabá salía con una cuadrícula de recuadros claros con anillos
+ * que se atribuyó a la GPU y era el DATO). Sin GEBCO local (7,5 GB, scripts/preparar-hiperreal.mjs: lo normal en un PC
+ * recién instalado) el servidor caía a las Terrarium de AWS, y en los mares someros cerca de la costa esas teselas no son
+ * batimetría: el agua de SRTM a −1…−6 m con un patrón de remuestreo de ~3 píxeles. En el golfo (7/36/61) daban 2,4 m de
+ * fondo medio donde GEBCO_2025 da 22,8 m, y el agua viva (fondo visible, someras) convertía cada píxel de 1,2 km en un
+ * recuadro claro. El mosaico global de NOAA NCEI (ETOPO 2022, 15″, que ya incorpora GEBCO en el mar; dominio público) se
+ * sirve por ImageServer de ArcGIS como alturas en coma flotante: da el golfo a 22–37 m como GEBCO. Orden: GEBCO local →
+ * NOAA (guardada en $EE_DATOS_GRANDES/gebco-noaa) → AWS (último recurso, con aviso) → madre ampliada.
+ * EE_BATIMETRIA_RESPALDO=aws salta NOAA (solo para las pruebas que reproducen el defecto).
+ */
+const URL_NOAA = 'https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer/exportImage';
+export const ATRIBUCION_NOAA = 'NOAA NCEI ETOPO 2022 / DEM Global Mosaic (dominio público)';
+const estado = {gebco: 0, noaa: 0, aws: 0, madre: 0, nada: 0};
+let fallosNoaa = 0, noaaCaidoHasta = 0;
+const vistas = new Set();
+/** Teselas de batimetría servidas por fuente desde que arrancó el servidor (cada tesela una vez). */
+export const estadoBatimetria = () => ({...estado});
+const anotar = (fuente, k) => { if (!vistas.has(`${fuente} ${k}`)) { vistas.add(`${fuente} ${k}`); estado[fuente]++; } };
+const MERC = 20037508.342789244;
+/** Caja de la tesela z/x/y en EPSG:3857 (metros). */
+export const cajaMercator = (z, x, y) => {
+  const n = 2 ** z, t = (2 * MERC) / n;
+  return [-MERC + x * t, MERC - (y + 1) * t, -MERC + (x + 1) * t, MERC - y * t];
+};
+/**
+ * Alturas en metros (lado 2w × 2h, filas de norte a sur) → Terrarium w×h con media de área 2×2 (como preparar-gebco.py,
+ * que promedia por caja la rejilla de 15″) y la misma máscara: mar = min(altura, −2 m), tierra = +2 m. NaN = sin dato
+ * (cuenta como tierra si no es mar; en el mar, la media de los demás).
+ */
+export const terrariumDeAlturas = (alt, w, h, mascara = null) => {
+  const rgb = Buffer.alloc(w * h * 3);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let s = 0, c = 0;
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const v = alt[(2 * j + b) * 2 * w + 2 * i + a];
+      if (Number.isFinite(v) && Math.abs(v) < 12000) { s += v; c++; }
+    }
+    const p = j * w + i, o = p * 3;
+    const mar = mascara ? mascara[p] : c && s / c < 0;
+    const v = mar ? Math.min(c ? s / c : -2, -2) : 2;
+    const e = Math.round((v + 32768) * 256);
+    rgb[o] = e >> 16; rgb[o + 1] = (e >> 8) & 255; rgb[o + 2] = e & 255;
+  }
+  return escribirPng(w, h, rgb);
+};
+/** Tesela de NOAA como Terrarium PNG (256²), o null si no responde. */
+export const teselaNoaa = async (z, x, y) => {
+  const [o, s, e, n] = cajaMercator(z, x, y);
+  const url = `${URL_NOAA}?bbox=${o},${s},${e},${n}&bboxSR=3857&imageSR=3857&size=512,512&format=bsq&pixelType=F32` +
+    '&interpolation=RSP_BilinearInterpolation&f=image';
+  const r = await fetch(url, {signal: AbortSignal.timeout(45000)});
+  if (!r.ok) throw new Error(`NOAA HTTP ${r.status}`);
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length < 512 * 512 * 4) throw new Error(`NOAA: respuesta de ${b.length} bytes`);
+  // BSQ de una banda: 512×512 float32 little-endian (detrás, la máscara de validez de ArcGIS, que no se usa).
+  const alt = new Float32Array(512 * 512);
+  for (let i = 0; i < alt.length; i++) alt[i] = b.readFloatLE(i * 4);
+  let validos = 0;
+  for (const v of alt) if (Number.isFinite(v) && Math.abs(v) < 12000) validos++;
+  if (validos < alt.length * 0.5) throw new Error('NOAA: tesela casi sin datos');
+  return terrariumDeAlturas(alt, 256, 256, mascaraMar(z, x, y, 256, 256));
+};
+const guardar = (f, b) => {
+  mkdirSync(dirname(f), {recursive: true});
+  writeFileSync(`${f}.tmp`, b);
+  renameSync(`${f}.tmp`, f);
+};
+/** PNG Terrarium de la batimetría (GEBCO local, o NOAA, o AWS aplanada, guardadas), o null. */
 export const teselaGebco = async (z, x, y) => {
   if (!(z >= 0 && z <= MAX_ZOOM && x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z)) return null;
-  const local = join(rutaDatosGrandes('gebco'), 'gebco', String(z), String(x), `${y}.png`);
-  if (existsSync(local)) return readFileSync(local);
-  const f = join(rutaDatosGrandes('gebco-aws'), 'gebco-aws', String(z), String(x), `${y}.png`);
-  if (existsSync(f)) return readFileSync(f);
-  if (process.env.EE_HIPERREAL_SIN_RED === '1') return z > 0 ? deMadre(z, x, y) : null;
   const k = `${z}/${x}/${y}`;
+  const local = join(rutaDatosGrandes('gebco'), 'gebco', String(z), String(x), `${y}.png`);
+  if (existsSync(local)) { anotar('gebco', k); return readFileSync(local); }
+  const soloAws = process.env.EE_BATIMETRIA_RESPALDO === 'aws';
+  const fn = join(rutaDatosGrandes('gebco-noaa'), 'gebco-noaa', String(z), String(x), `${y}.png`);
+  if (!soloAws && existsSync(fn)) { anotar('noaa', k); return readFileSync(fn); }
+  const f = join(rutaDatosGrandes('gebco-aws'), 'gebco-aws', String(z), String(x), `${y}.png`);
+  const sinRed = process.env.EE_HIPERREAL_SIN_RED === '1';
+  if (sinRed) {
+    if (existsSync(f)) { anotar('aws', k); return readFileSync(f); }
+    const b = z > 0 ? await deMadre(z, x, y) : null;
+    anotar(b ? 'madre' : 'nada', k);
+    return b;
+  }
   if (!pendientes.has(k)) {
     pendientes.set(k, (async () => {
       let motivo = '';
       try {
+        if (!soloAws && Date.now() > noaaCaidoHasta) {
+          for (const espera of [0, 2000]) {
+            if (espera) await new Promise((ok) => setTimeout(ok, espera));
+            try {
+              const b = await teselaNoaa(z, x, y);
+              guardar(fn, b);
+              anotar('noaa', k);
+              fallosNoaa = 0;
+              return b;
+            } catch (e) { motivo = `NOAA: ${String(e?.message ?? e).split('\n')[0]}`; }
+          }
+          // Tres teselas seguidas sin NOAA (sin red o servicio caído): 10 min sin pedirle, para no esperar 45 s por tesela.
+          if (++fallosNoaa >= 3) noaaCaidoHasta = Date.now() + 600000;
+        }
+        // Último recurso: AWS. Sus mares someros junto a la costa no son batimetría (ver arriba): se avisa.
+        if (existsSync(f)) {
+          anotar('aws', k);
+          if (Date.now() - ultimoAviso > 30000) {
+            ultimoAviso = Date.now();
+            console.warn(`  [hiperreal] Batimetría de AWS para ${k} (${motivo || 'respaldo pedido'}): los mares someros saldrán con recuadros. Instala GEBCO: node scripts/preparar-hiperreal.mjs · AWS bathymetry fallback for ${k}.`);
+          }
+          return readFileSync(f);
+        }
         for (const espera of [0, 1000, 3000]) {
           if (espera) await new Promise((ok) => setTimeout(ok, espera));
           try {
@@ -169,9 +268,8 @@ export const teselaGebco = async (z, x, y) => {
             const png = leerPng(Buffer.from(await r.arrayBuffer()));
             if (!png) { motivo = 'PNG inesperado'; continue; }
             const b = aplanarTierra(png, mascaraMar(z, x, y, png.w, png.h));
-            mkdirSync(dirname(f), {recursive: true});
-            writeFileSync(`${f}.tmp`, b);
-            renameSync(`${f}.tmp`, f);
+            guardar(f, b);
+            anotar('aws', k);
             return b;
           } catch (e) { motivo = String(e?.message ?? e).split('\n')[0]; }
         }
@@ -181,7 +279,9 @@ export const teselaGebco = async (z, x, y) => {
         }
         // Sin la tesela, su hueco era un CUADRADO de lados rectos con otro mar (barrido global 11-11, Pacífico a z6 junto a
         // las Marquesas): se rellena con la madre ampliada (misma batimetría, menos detalle), nunca transparente.
-        return z > 0 ? deMadre(z, x, y) : null;
+        const b = z > 0 ? await deMadre(z, x, y) : null;
+        anotar(b ? 'madre' : 'nada', k);
+        return b;
       } finally {
         pendientes.delete(k);
       }

@@ -263,7 +263,7 @@ const atender = (req, res) => {
   }
   // Batimetría del estilo hiperreal (servidor/gebco-teselas.mjs).
   if (ruta.startsWith('/gebco/')) {
-    // GEBCO local o, si falta, la batimetría de AWS bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
+    // GEBCO local o, si falta, NOAA (ETOPO 2022) y en último caso AWS, bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
     const m = /^\/gebco\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec(ruta);
     void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
       if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
