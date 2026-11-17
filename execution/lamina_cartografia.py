@@ -40,7 +40,7 @@ def cifras(ruta: str, agua_ref) -> str:
 
 
 def main(argv: list[str]) -> int:
-    salida, titulo, filas = argv[0], argv[1], json.loads(Path(argv[2]).read_text())
+    salida, titulo, filas = argv[0], argv[1], json.loads(Path(argv[2]).read_text(encoding="utf-8"))
     cab, pie, marg = 40, 44, 8
     W = 3 * ANCHO + 4 * marg
     H = cab + len(filas) * (26 + ALTO + pie)
