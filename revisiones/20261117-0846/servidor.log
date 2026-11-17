@@ -19,3 +19,5 @@
   [render 1] Failed to load resource: the server responded with a status of 400 ()
   [render 1] Failed to load resource: the server responded with a status of 400 ()
   Previsión: banco de la página 1: 1,75 fotogramas/s → ~21 min 19 s con 1 página
+  Render 10 % · 261 s · quedan ~2150 s
+  [render 1] perfil: 935 ms por fotograma (300 grabados) · esperarListo 635 ms (68 %) · gpu.mapa 69 ms (7 %) · aplicarElementos 79 ms (8 %) · componerMapa 287 ms (31 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 5 ms (1 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
