@@ -201,7 +201,8 @@ const pasos = [
   // Noche más encendida a z9–z12 (16-11): luz urbana de las calles de dos niveles más abajo por área × Black Marble, con la
   // exposición de una cámara que fotografía las luces (velo negro sobre la ciudad); Nueva York en el rango de la ISS.
   // 17-11: núcleo de la ciudad con el volumen construido de GHSL (el Black Marble satura), encendido en el rango de la ISS y
-  // «noche dramática» con el sodio de 2013 (ISS035-E-8056).
+  // «noche dramática» con el sodio de 2013 (ISS035-E-8056). Y el FOTOGRAMA del navegador (render.html con el compositor
+  // entero, PNG, sin pin; sirve el dist/ del build de arriba): la tesela z+1 y el sodio que llega al cuadro.
   ['Luz urbana de noche a escala de región', 'node', ['scripts/prueba-luz-urbana.mjs']],
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
