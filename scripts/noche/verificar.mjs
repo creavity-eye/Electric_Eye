@@ -205,7 +205,13 @@ const pasos = [
   ['Luz urbana de noche a escala de región', 'node', ['scripts/prueba-luz-urbana.mjs']],
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
-  ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
+  // 17-11 (segunda vuelta): la emulación va en la geometría del navegador (un píxel CSS por píxel del cuadro) y con los maxzoom
+  // del estilo; la cobertura de foto llega a z18 (con tope 17 el grano de z17 salía ×2: Járkov 5,85 / 5,89).
+  ['Satélite y Tierra nítidos a escala de calle (emulación en la geometría del navegador)', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
+  // Marsella minimal z17 (rayas 5,18; Positron real 3,69): sin la teja de la región en el suelo urbano ni en los edificios.
+  ['Minimal gris a escala de calle: sin moteado de tejas en el suelo ni en los edificios', 'node', ['scripts/prueba-minimal-gris.mjs']],
+  // Járkov z17 en «tierra»: ni el arroyo de OSM en cinta azul ni el camino de tierra en raya blanca sobre la foto.
+  ['Foto a escala de calle sin vectores gruesos de OSM (cauces, pistas y caminos de tierra)', 'node', ['scripts/prueba-vectores-foto-calle.mjs']],
   // Agua viva del satélite solo a escala de calle (17-11): Nuuk z17 era la foto EOX ampliada ×16 (borrón 3,35, borde recto
   // 0,43); GEBCO como dato y peso por metros por píxel (0 a escala de región: el mar de la foto no cambia).
   ['Satélite: agua viva a escala de calle (Nuuk z17), foto intacta a escala de región', 'node', ['scripts/prueba-agua-satelite.mjs']],

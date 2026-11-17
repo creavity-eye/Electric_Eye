@@ -10,6 +10,11 @@
 //     tenían los estilos gráficos, con las coordenadas deformadas (sin deformar, su repetición de 20 m tejía una cuadrícula:
 //     autocorrelación en el periodo 0,11–0,16);
 //  3) emulado en Járkov (foto EOX + cobertura, inclinado 45°): z14 y z17 pasan el detector (antes 0,9–4,5).
+// Geometría del navegador (17-11, segunda vuelta): el barrido real daba borrón 5,85 / 5,89 a z17 y esta emulación 15,0. La
+// emulación ponía un cenital de 1920 px a z256 = z + 1 entero en el cuadro de 960: el doble de suelo por píxel que el
+// navegador (el cazador pinta a z17 un píxel CSS por píxel del cuadro). Ahora el cenital va a esc 0,5 (un píxel del cuadro =
+// un píxel CSS en el centro), la foto EOX y la cobertura al nivel de tesela que pide MapLibre con los maxzoom DEL ESTILO
+// construido (sat 15; cobertura de foto 18; con tope 17 a z17 el grano salía ×2 y es el control «antes», que debe caer).
 // Red: EOX (teselas de referencia en datos-grandes/ref-teselas) y ESA WorldCover (caché de cobertura).
 // Uso: node scripts/prueba-suelo-foto-nitido.mjs
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -28,7 +33,7 @@ mkdirSync(tmp, {recursive: true});
 
 // ── 1) Estilos: imagen alta en satélite y Tierra, cobertura entera ──────────────────────────────────────────────────
 const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
-writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {AJUSTES_COBERTURA} from '${join(RAIZ, 'src/cobertura-suelo.ts')}';\n`);
+writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {AJUSTES_COBERTURA} from '${join(RAIZ, 'src/cobertura-suelo.ts')}';\nexport {rectaNiveles} from '${join(RAIZ, 'src/curva-foto.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
   '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
 writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
@@ -36,16 +41,17 @@ globalThis.location = new URL('http://127.0.0.1/render.html');
 globalThis.document = {baseURI: 'http://127.0.0.1/render.html'};
 const fetchReal = globalThis.fetch;
 let altaActiva = true;
+let estiloSat = null;
 globalThis.fetch = async (u) => String(u).includes('imagen-alta/estado')
   ? {ok: true, json: async () => ({activa: altaActiva, credito: 'Imagen: Esri'})} : {ok: false, json: async () => ({})};
-const {construirEstilo, AJUSTES_COBERTURA} = await import(salida);
+const {construirEstilo, AJUSTES_COBERTURA, rectaNiveles} = await import(salida);
 for (const id of ['satelite', 'tierra', 'hiperreal']) {
   for (const activa of [true, false]) {
     altaActiva = activa;
     const e = await construirEstilo(id, {idioma: 'es', relieve: true, globo: false, ciudad: true});
     const ids = e.layers.map((l) => l.id);
     const iAlta = ids.indexOf('imagen-alta'), iFoto = ids.indexOf(id === 'satelite' ? 'satelite' : 'imagen-detalle'), iCob = ids.indexOf('cobertura-suelo');
-    if (!activa) { if (iAlta >= 0) mal(`${id}: imagen alta sin estar configurada`); continue; }
+    if (!activa) { if (id === 'satelite') estiloSat = e; if (iAlta >= 0) mal(`${id}: imagen alta sin estar configurada`); continue; }
     if (iAlta < 0 || !e.sources['img-alta']) { mal(`${id}: no monta la imagen de alta resolución configurada`); continue; }
     if (!(iFoto >= 0 && iFoto < iAlta)) mal(`${id}: la imagen alta no va encima de la foto (${iFoto} / ${iAlta})`);
     // La cobertura (grano procedural) debajo de la foto real de alta resolución: donde hay foto real, no se inventa grano.
@@ -95,12 +101,19 @@ const teselaEox = async (z, x, y) => {
   }
   return f;
 };
-/** Cuadro cenital 1920×1080 a zoom zML de MapLibre: EOX (≤ z14, ampliada) y la cobertura de foto con grano g encima. */
-const emular = async (zML, g, ruta) => {
+/** maxzoom de las fuentes del estilo satélite construido (lo que de verdad pide el navegador). */
+const Z_EOX = estiloSat?.sources?.sat?.maxzoom, Z_COB = estiloSat?.sources?.['cobertura-suelo']?.maxzoom;
+if (!(Z_EOX >= 14 && Z_COB >= 17)) mal(`no se leen los maxzoom del estilo satélite (sat ${Z_EOX}, cobertura ${Z_COB})`);
+/**
+ * Cuadro cenital 1920×1080 a zoom zML de MapLibre en píxeles CSS (z256 = zML + 1; el inclinado lo mira a esc 0,5: en el centro,
+ * un píxel del cuadro de 960 = un píxel CSS, como el cazador): EOX al nivel zEox ampliada y la cobertura de foto con grano g
+ * al nivel que pide la vista con tope zCob.
+ */
+const emular = async (zML, g, ruta, zCob = Z_COB ?? 18, zEox = Z_EOX ?? 15) => {
   const W = 1920, H = 1080, z256 = zML + 1, n = 2 ** z256;
   const cx = ((LON + 180) / 360) * n * 256, cy = ((1 - Math.asinh(Math.tan((LAT * Math.PI) / 180)) / Math.PI) / 2) * n * 256;
-  // Foto: mosaico EOX z14 en un JPEG, ampliado con PIL (bicúbico) al cuadro.
-  const ze = 14, se = 2 ** (ze - z256);
+  // Foto: mosaico EOX al maxzoom de la fuente, ampliado con PIL (bicúbico) al cuadro.
+  const ze = zEox, se = 2 ** (ze - z256);
   const x0 = (cx - W / 2) * se, y0 = (cy - H / 2) * se, x1 = (cx + W / 2) * se, y1 = (cy + H / 2) * se;
   const tes = [];
   for (let ty = Math.floor(y0 / 256); ty <= Math.floor(y1 / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor(x1 / 256); tx++) tes.push([tx, ty, await teselaEox(ze, tx, ty)]);
@@ -115,7 +128,7 @@ b=d['b']; m.crop((int(b[0]-tx0*256),int(b[1]-ty0*256),int(b[2]-tx0*256),int(b[3]
 `, JSON.stringify({t: tes, b: [x0, y0, x1, y1]}), fotoPng]);
   const foto = leerPngRGBA(readFileSync(fotoPng)).rgba;
   // Cobertura de foto: teselas al nivel que pide la vista (≤ 18), bilineal.
-  const zc = Math.min(18, Math.ceil(z256)), s = 2 ** (zc - z256), cache = new Map();
+  const zc = Math.min(zCob, Math.ceil(z256)), s = 2 ** (zc - z256), cache = new Map();
   const tc = async (x, y) => {
     const k = `${x}/${y}`;
     if (!cache.has(k)) { const b = await teselaCobertura(`/f/${zc}/${x}/${y}.png`, new URLSearchParams(`g=${g}&s=250,30`)); cache.set(k, b ? leerPngRGBA(b).rgba : null); }
@@ -137,21 +150,37 @@ b=d['b']; m.crop((int(b[0]-tx0*256),int(b[1]-ty0*256),int(b[2]-tx0*256),int(b[3]
   }
   writeFileSync(ruta, png(out, W, H));
   const inc = ruta.replace(/\.png$/, '-incl45.png');
-  execFileSync('python3', [join(RAIZ, 'execution/inclinar_referente.py'), ruta, inc, '45']);
+  execFileSync('python3', [join(RAIZ, 'execution/inclinar_referente.py'), ruta, inc, '45', '0.5']);
+  // Niveles de Satélite y Tierra (src/overlay.ts lutNiveles: la recta de src/curva-foto.ts sobre la luz del cuadro), como el
+  // navegador antes de la película: sin ellos la emulación medía un contraste que el cuadro real no tiene.
+  execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert("RGBA").save(sys.argv[1])', inc]);
+  const {rgba, w: ancho, h: alto} = leerPngRGBA(readFileSync(inc));
+  const lums = new Float32Array(ancho * alto);
+  for (let q = 0; q < lums.length; q++) lums[q] = (0.2126 * rgba[q * 4] + 0.7152 * rgba[q * 4 + 1] + 0.0722 * rgba[q * 4 + 2]) / 255;
+  lums.sort();
+  const r = rectaNiveles(lums);
+  if (r) for (let q = 0; q < rgba.length; q += 4) for (let c = 0; c < 3; c++) rgba[q + c] = Math.max(0, Math.min(255, Math.round((rgba[q + c] / 255 * r.gan + r.off) * 255)));
+  writeFileSync(inc, png(rgba, ancho, alto));
   return inc;
 };
 const casos = [];
 for (const z of [14, 17]) {
-  casos.push([z, 'satélite y Tierra (g de AJUSTES_COBERTURA)', await emular(z, AJUSTES_COBERTURA.satelite.g, join(tmp, `jarkov-z${z}.png`)), true]);
-  casos.push([z, 'grano a 0,45 (antes)', await emular(z, 0.45, join(tmp, `jarkov-z${z}-g045.png`)), false]);
+  casos.push([z, `satélite y Tierra (g de AJUSTES_COBERTURA, cobertura hasta z${Z_COB})`, await emular(z, AJUSTES_COBERTURA.satelite.g, join(tmp, `jarkov-z${z}.png`)), true]);
+  // Controles «antes» que deben caer: a z14, el grano a 0,45; a z17, la cobertura con tope z17 (ampliada ×2).
+  casos.push(z === 14 ? [z, 'grano a 0,45 (antes)', await emular(z, 0.45, join(tmp, `jarkov-z${z}-g045.png`)), false]
+    : [z, 'cobertura con tope z17 (antes)', await emular(z, AJUSTES_COBERTURA.satelite.g, join(tmp, `jarkov-z${z}-tope17.png`), 17), false]);
 }
 const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...casos.map((c) => c[2]), '--json'], {encoding: 'utf8'}).stdout);
+// Umbral de la emulación: el del detector (6,5) entre la ganancia de lo que no se emula (grano de película y lente, tras los
+// niveles), medida en el navegador en este mismo sitio el 17-11: z14 5,99 → 7,07 y z17 8,39 → 10,35 (×1,18 y ×1,23). Los
+// controles «antes» quedan muy por debajo (2,7 y 3,9) y el juez de verdad sigue siendo el cazador en el navegador.
+const GANANCIA_SIN_EMULAR = 1.2, UMBRAL_EMULADO = 6.5 / GANANCIA_SIN_EMULAR;
 for (const [z, nombre, r, bueno] of casos) {
-  const d = det[r], borron = d.nitidez < 6.5;
+  const d = det[r], borron = d.nitidez < UMBRAL_EMULADO;
   console.log(`Járkov z${z}, ${nombre}: nitidez ${d.nitidez} · liso ${d.liso} · trama ${d.trama} (foto real de Esri en la misma geometría: ${z === 14 ? '13,2' : '8,8'})`);
-  if (bueno && borron) mal(`Járkov z${z}: borrón (nitidez ${d.nitidez} < 6,5)`);
+  if (bueno && borron) mal(`Járkov z${z}: borrón (nitidez emulada ${d.nitidez} < ${UMBRAL_EMULADO.toFixed(2)})`);
   if (bueno && d.trama > 0.3) mal(`Járkov z${z}: trama ${d.trama}`);
-  if (!bueno && !borron) mal(`Járkov z${z}: con el grano a 0,45 ya no hay borrón (${d.nitidez}): la prueba no distingue`);
+  if (!bueno && !borron) mal(`Járkov z${z}: el control «${nombre}» ya no da borrón (${d.nitidez}): la prueba no distingue`);
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
