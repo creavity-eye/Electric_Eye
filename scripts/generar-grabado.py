@@ -72,7 +72,7 @@ PASO_M = float(OPC.get('paso-m', 2600))
 # Generalización de la dirección de los trazos (σ en px): con 2 px seguían cada arruga del modelo de 1,2 km y las vaguadas
 # salían como helechos; con 8, líneas largas y paralelas que se curvan con la ladera, como el buril (con 4–6 la coherencia
 # de los trazos bajaba de 0,45 a 0,22–0,30: medido el 16-11).
-SIGMA_DIR = float(OPC.get('sigma-dir', 8))
+SIGMA_DIR = float(OPC.get('sigma-dir', 14 if OPC.get('modo', 'jl') == 'jl' else 8))
 # Densidad y tono medidos contra el grabado de Baluarte (1893) en el fotograma emulado a z7 (16-11, prueba-grabado-trazos):
 # tinta media en el relieve 0,21 → 0,32 (real 0,35), p75 del tono 0,31 → 0,45 (real 0,47), papel en huecos de 12 px
 # 18 % → 11 % (real 8 %). Lo que los dejaba claros: la ladera no llevaba tinta hasta 3° (a 1 km por píxel media cordillera
@@ -85,6 +85,23 @@ LIBRE = float(OPC.get('libre', 0.16))  # tinta cerca bajo la que una pasada de r
 GANANCIA_GROSOR = float(OPC.get('grosor', 1.5))
 UMBRAL_GROSOR = float(OPC.get('umbral-grosor', 0.19))
 HUECO = 0.06  # hueco fino al final de cada fila (fracción del intervalo entre curvas)
+# Líneas igualmente espaciadas (17-11; Jobard y Lefer, «Creating evenly-spaced streamlines of arbitrary density», 1997):
+# frente al Baluarte de 1893 (execution/medir_grabado.py en el fotograma emulado a z7) nuestras líneas iban a 5,8–6,3 px de
+# su vecina (real 4,75) y a 9,5–11,7 px de media contando el papel suelto (real 7,4): las filas entre curvas de nivel
+# sembraban donde la curva cortaba una rejilla, y donde las líneas de bajada se abren (espolones) o se juntan (vaguadas) la
+# separación dejaba de ser la del grabador. Ahora cada línea nace a SEP px de las ya grabadas, se traza por la línea de máxima
+# pendiente cuesta abajo y cuesta arriba, y se corta al acercarse a otra a menos de SEP_TEST (donde convergen): separación
+# pareja en toda la ladera, como el buril. --modo=filas vuelve al trazado anterior.
+MODO = OPC.get('modo', 'jl')
+SEP = float(OPC.get('sep', 2.8))  # separación al sembrar (px de la tesela de 512)
+SEP_TEST = float(OPC.get('sep-test', 0.65))  # fracción de SEP a la que una línea que se acerca a otra se corta
+LARGO = float(OPC.get('largo', 40))  # largo máximo de cada mitad de la línea (px)
+RONDAS = int(OPC.get('rondas', 30))
+AGUADA_JL = float(OPC.get('aguada', 0.55))  # aguada de sombra bajo los trazos en modo jl
+ANCHO_MAX = float(OPC.get('ancho-max', 2.4))  # px: el trazo más grueso (entre líneas a SEP debe quedar papel)
+LARGO_MIN = float(OPC.get('largo-min', 8))  # px: línea más corta que se graba
+ANCHO_JL = float(OPC.get('ancho-jl', 1.0))  # factor del ancho del trazo en modo jl
+DIAG = {} if os.environ.get('EE_GRABADO_DIAG') else None
 
 
 def elevacion(z, x, y, reintento=True):
@@ -210,6 +227,129 @@ def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, l
     return lienzo
 
 
+def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
+    """Líneas igualmente espaciadas sobre el campo de bajada (by, bx unitario): Jobard–Lefer con semillas globales.
+
+    Las candidatas salen de una rejilla GLOBAL con desplazamiento por hash (gx0, gy0: coordenadas globales del píxel 0,0
+    del bloque) y cada una tiene su ronda y su prioridad globales: dos teselas vecinas procesan las mismas candidatas en
+    el mismo orden en su zona común (sin costura). En cada ronda se aceptan las candidatas a ≥ SEP de toda línea ya grabada
+    (y entre sí, por prioridad), y cada una se traza a la vez cuesta abajo y cuesta arriba con una zona de choque de radio
+    SEP_TEST·SEP: la mitad que va a entrar en la zona de otra se corta (líneas que se juntan, o la que sigue el mismo
+    camino: un corte de fila), la que baja también en el eje de la vaguada, y las dos donde la ladera no lleva tinta o
+    pasado LARGO. Al cerrar la ronda, las líneas de menos de LARGO_MIN se descartan (devuelven su zona de choque): las
+    candidatas que caían entre el final de una línea y el principio de otra hacían rayitas sueltas (guiones)."""
+    from scipy.ndimage import distance_transform_edt
+    h, w = ancho.shape
+    H, W = h * ss, w * ss
+    tinta = np.zeros((H, W), np.float32)
+    choque = np.zeros((H, W), np.int32)
+    centros = np.zeros((h, w), bool)
+    dtest = SEP * SEP_TEST
+    c = SEP * 0.6  # celda de la rejilla de candidatas
+    i0, i1 = int(math.floor(gx0 / c)) - 1, int(math.ceil((gx0 + w) / c)) + 1
+    j0, j1 = int(math.floor(gy0 / c)) - 1, int(math.ceil((gy0 + h) / c)) + 1
+    I, J = np.meshgrid(np.arange(i0, i1), np.arange(j0, j1))
+    I, J = I.ravel(), J.ravel()
+    cx = (I + _hash(I, J, 41)) * c - gx0
+    cy = (J + _hash(I, J, 43)) * c - gy0
+    prio = _hash(I, J, 47)
+    ronda = np.minimum(RONDAS - 1, (_hash(I, J, 53) * RONDAS).astype(int))
+    dentro = (cx >= 2) & (cx < w - 3) & (cy >= 2) & (cy < h - 3)
+    cx, cy, prio, ronda = cx[dentro], cy[dentro], prio[dentro], ronda[dentro]
+    perm = permitido.astype(np.float32)
+    ok = map_coordinates(perm, [cy, cx], order=0) > 0.5
+    cx, cy, prio, ronda = cx[ok], cy[ok], prio[ok], ronda[ok]
+    r_t = int(math.ceil(ss * 2.4 * max(1.0, ANCHO_JL)))
+    off_t = [(oy, ox) for oy in range(-r_t, r_t + 1) for ox in range(-r_t, r_t + 1)]
+    r_c = int(math.ceil(dtest * ss))
+    off_c = [(oy, ox) for oy in range(-r_c, r_c + 1) for ox in range(-r_c, r_c + 1) if oy * oy + ox * ox <= (dtest * ss) ** 2]
+
+    def sellar_choque(Yi, Xi, v):
+        for oy, ox in off_c:
+            y2, x2 = Yi + oy, Xi + ox
+            m = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W)
+            np.add.at(choque, (y2[m], x2[m]), v)
+
+    pasos = int(LARGO / 0.5)
+    for r in range(RONDAS):
+        sel = np.flatnonzero(ronda == r)
+        if not len(sel):
+            continue
+        dist = distance_transform_edt(~centros) if centros.any() else np.full((h, w), 1e9)
+        sel = sel[map_coordinates(dist, [cy[sel], cx[sel]], order=1) >= SEP]
+        # Entre las de la misma ronda, por prioridad: ninguna a menos de SEP de otra aceptada antes.
+        sel = sel[np.argsort(-prio[sel])]
+        celdas, acept = {}, []
+        for k in sel:
+            qx, qy = cx[k], cy[k]
+            kx, ky = int(qx // SEP), int(qy // SEP)
+            if any((ox - qx) ** 2 + (oy - qy) ** 2 < SEP * SEP
+                   for ddy in (-1, 0, 1) for ddx in (-1, 0, 1) for (ox, oy) in celdas.get((kx + ddx, ky + ddy), ())):
+                continue
+            celdas.setdefault((kx, ky), []).append((qx, qy))
+            acept.append(k)
+        if not acept:
+            continue
+        acept = np.array(acept)
+        n = len(acept)
+        py = np.concatenate([cy[acept], cy[acept]]).astype(np.float64)
+        px = np.concatenate([cx[acept], cx[acept]]).astype(np.float64)
+        sentido = np.concatenate([np.ones(n), -np.ones(n)])
+        vivo = np.ones(2 * n, bool)
+        prev_y, prev_x = np.zeros(2 * n), np.zeros(2 * n)
+        reg_l, reg_y, reg_x, reg_r = [], [], [], []
+        for paso in range(pasos):
+            idx = np.flatnonzero(vivo)
+            if not len(idx):
+                break
+            yy, xx = py[idx], px[idx]
+            en = (yy >= 1) & (yy < h - 2) & (xx >= 1) & (xx < w - 2)
+            ddy = map_coordinates(by, [yy, xx], order=1, mode='nearest') * sentido[idx]
+            ddx = map_coordinates(bx, [yy, xx], order=1, mode='nearest') * sentido[idx]
+            nrm = np.hypot(ddy, ddx)
+            ddy, ddx = ddy / np.maximum(nrm, 1e-9), ddx / np.maximum(nrm, 1e-9)
+            gira = (paso > 0) & ((ddy * prev_y[idx] + ddx * prev_x[idx]) < 0.5)
+            rad = map_coordinates(ancho, [yy, xx], order=1, mode='nearest') * ss / 2
+            delante = dtest + 0.75
+            fy = np.clip((yy + ddy * delante) * ss + (ss - 1) / 2, 0, H - 1).round().astype(np.int64)
+            fx = np.clip((xx + ddx * delante) * ss + (ss - 1) / 2, 0, W - 1).round().astype(np.int64)
+            choca = choque[fy, fx] > 0
+            sigue = en & ~choca & (nrm > 1e-6) & ~gira & (rad > 0.15 * ss)
+            sigue &= map_coordinates(perm, [yy, xx], order=0) > 0.5
+            sigue &= ~((sentido[idx] > 0) & (map_coordinates(vaguada, [yy, xx], order=1, mode='nearest') >= 0.5))
+            Y, X = yy[sigue] * ss + (ss - 1) / 2, xx[sigue] * ss + (ss - 1) / 2
+            Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
+            sellar_choque(Yi, Xi, 1)
+            reg_l.append(idx[sigue] % n); reg_y.append(Y); reg_x.append(X); reg_r.append(np.minimum(rad[sigue] * ANCHO_JL, ANCHO_MAX * ss / 2))
+            if DIAG is not None:
+                for nom, cond in (('borde', ~en), ('choque', en & choca), ('gira', en & ~choca & gira)):
+                    DIAG[nom] = DIAG.get(nom, 0) + int(np.count_nonzero(cond))
+            prev_y[idx], prev_x[idx] = ddy, ddx
+            py[idx] = yy + ddy * 0.5
+            px[idx] = xx + ddx * 0.5
+            vivo[idx[~sigue]] = False
+        if not reg_l:
+            continue
+        lid, Y, X, R = (np.concatenate(v) for v in (reg_l, reg_y, reg_x, reg_r))
+        largo = np.bincount(lid, minlength=n) * 0.5
+        queda = largo[lid] >= LARGO_MIN
+        Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
+        sellar_choque(Yi[~queda], Xi[~queda], -1)
+        Y, X, R, Yi, Xi = Y[queda], X[queda], R[queda], Yi[queda], Xi[queda]
+        for oy, ox in off_t:
+            y2, x2 = Yi + oy, Xi + ox
+            cob = np.clip(R + 0.5 - np.hypot(y2 - Y, x2 - X), 0, 1)
+            m = (cob > 0) & (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W)
+            np.maximum.at(tinta, (y2[m], x2[m]), cob[m])
+        centros[np.clip(np.round((Y - (ss - 1) / 2) / ss).astype(np.int64), 0, h - 1),
+                np.clip(np.round((X - (ss - 1) / 2) / ss).astype(np.int64), 0, w - 1)] = True
+        if DIAG is not None:
+            DIAG['lineas'] = DIAG.get('lineas', 0) + int((largo >= LARGO_MIN).sum())
+            DIAG['descartadas'] = DIAG.get('descartadas', 0) + int(((largo > 0) & (largo < LARGO_MIN)).sum())
+            DIAG['largo_medio'] = round(float(largo[largo >= LARGO_MIN].mean()), 1) if (largo >= LARGO_MIN).any() else 0
+    return tinta
+
+
 def grabar(z, x, y):
     # Tesela de 512 px (se muestra a 256 px CSS: trazo fino, como el buril) hecha con la elevación del nivel z+1.
     m = MARGEN
@@ -281,14 +421,26 @@ def grabar(z, x, y):
     # Vaguadas: donde las líneas de bajada convergen (divergencia de la dirección < −1/RADIO_VAGUADA px) el buril se levanta y
     # el trazo acaba, como en el grabado de 1893 (el fondo del valle queda en blanco o lo ocupa el río). Antes los trazos de
     # las dos laderas giraban al llegar al eje y seguían por él: una nervadura oscura con las líneas en espiga (helecho).
-    div = np.gradient(bx, axis=1) + np.gradient(by, axis=0)
+    # La vaguada se mide siempre con la dirección a σ 8 px (con la de las líneas igualmente espaciadas, a σ 14, el eje se
+    # ensancha y se suaviza: la divergencia no llegaba al umbral y las líneas volvían a entrar en él).
+    if SIGMA_DIR != 8:
+        vx, vy = gaussian_filter(gx, 8), gaussian_filter(gy, 8)
+        vm = np.hypot(vx, vy)
+        vbx = np.where(vm > 1e-4, -vx / np.maximum(vm, 1e-9), 0)
+        vby = np.where(vm > 1e-4, -vy / np.maximum(vm, 1e-9), 0)
+    else:
+        vbx, vby = bx, by
+    div = np.gradient(vbx, axis=1) + np.gradient(vby, axis=0)
     vaguada = np.clip((-div * RADIO_VAGUADA - 1) / 0.5 + 0.5, 0, 1).astype(np.float32)
     # Primero los trazos que nacen en las curvas de nivel; después, en curvas intermedias, los que rellenan donde las
     # líneas se abren (en los espolones divergen y quedaba papel): solo donde no hay tinta cerca, como el grabador que
     # mete una línea más entre dos que se separan.
     ss = 2
     lienzo = None
-    for i, o in enumerate((0.0, 0.5, 0.25, 0.75)):
+    if MODO == 'jl':
+        permitido = (ancho > 0.15) & (tierra > 0.5) & (vaguada < 0.5)
+        lienzo = equiespaciados(by, bx, ancho, vaguada, permitido, x * 256 - m, y * 256 - m, ss=ss)
+    for i, o in enumerate((0.0, 0.5, 0.25, 0.75) if MODO != 'jl' else ()):
         Ao = A - o
         Bo = B + _hash(np.round(Ao), np.zeros_like(Ao), 31 + i)
         sy, sx, sa = semillas(Ao, (gAy, gAx), Bo, (gBy, gBx), clave)
@@ -300,8 +452,10 @@ def grabar(z, x, y):
                         vaguada=vaguada)
     tinta = lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3))
     # Aguada de sombra muy ligera bajo los trazos: da cuerpo a la montaña sin tapar el papel.
-    aguada = 0.55 * sombra ** 1.5 * np.clip((grados - 2) / 16, 0, 1) * tierra
+    aguada = (AGUADA_JL if MODO == 'jl' else 0.55) * sombra ** 1.5 * np.clip((grados - 2) / 16, 0, 1) * tierra
     tinta = np.maximum(tinta, aguada)
+    if DIAG is not None:
+        DIAG['bloque'] = tinta
     tinta = tinta[m:-m, m:-m]
     if tinta.max() < 0.08:
         return None

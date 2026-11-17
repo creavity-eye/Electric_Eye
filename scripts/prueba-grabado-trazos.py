@@ -20,6 +20,12 @@ Con el código anterior fallan 1 y 2 (no había z6; la z5 ampliada daba 0,57) y 
    (nervadura oscura con las líneas en espiga: tinta del eje / tinta de ladera 0,68–0,82 en los Andes). Ahora el buril
    se levanta allí: ≤ 0,45 en una tesela real de Cusco (si su elevación está en la caché) y ≤ 0,3 en el relieve
    sintético (antes 0,35).
+6. (17-11) Separación entre líneas contra el mismo grabado (execution/medir_grabado.py: sep = mediana de la distancia entre
+   una línea y su vecina; sep_media = con el papel suelto entre filas; gruesos = trazos fundidos en manchas): sep ≤ 5,5 px,
+   sep_media ≤ 9 px y gruesos ≤ 0,18 en Cusco y Chamonix (real 4,75 / 7,4 / 0,14; antes 5,8–6,3 / 9,5–11,7 / 0,20). Las
+   filas entre curvas de nivel dejaban la separación al azar de la rejilla; ahora líneas igualmente espaciadas (Jobard–Lefer).
+   Y sin costura: en el relieve sintético, lo que la tesela de la izquierda graba en su margen derecho (24 px) es lo que
+   graba la de la derecha en su borde (≥ 97 % de la tinta coincide): las semillas y sus rondas son globales.
 """
 import importlib.util
 import math
@@ -97,10 +103,15 @@ for nombre, lon, lat in (('cusco', -71.967, -13.532), ('chamonix', 6.869, 45.923
     d = medir_grabado(str(ruta))
     ok(d['tinta'] >= 0.25 and d['tono75'] >= 0.38,
        f"{nombre}: densidad del grabado tinta {d['tinta']} (≥ 0,25) y tono p75 {d['tono75']} (≥ 0,38); real 0,35 / 0,47")
+    ok(0 < d['sep'] <= 5.5 and 0 < d['sep_media'] <= 9 and d['gruesos'] <= 0.18,
+       f"{nombre}: separación entre líneas {d['sep']} px (≤ 5,5), con el papel suelto {d['sep_media']} (≤ 9) y trazos fundidos "
+       f"{d['gruesos']} (≤ 0,18); real 4,75 / 7,4 / 0,14")
 
 # 4b. El referente real pasa la misma vara (si no, la vara está mal).
 ref = medir_grabado(str(R / 'scripts' / 'qa' / 'referencias-detector' / 'sano-real-baluarte-grabado-z6.jpg'))
 ok(ref['tinta'] >= 0.25 and ref['tono75'] >= 0.38, f"Baluarte 1893 pasa la vara de densidad: tinta {ref['tinta']}, tono p75 {ref['tono75']}")
+ok(0 < ref['sep'] <= 5.5 and 0 < ref['sep_media'] <= 9 and ref['gruesos'] <= 0.18,
+   f"Baluarte 1893 pasa la vara de separación: {ref['sep']} / {ref['sep_media']} px, fundidos {ref['gruesos']}")
 
 # 3. El generador sobre un relieve sintético (sin red): cordilleras con valles en coordenadas globales.
 spec = importlib.util.spec_from_file_location('grabado', R / 'scripts' / 'generar-grabado.py')
@@ -157,6 +168,21 @@ def nervadura(tinta, e):
 
 nv = nervadura(a, np.block([[sintetico(Z + 1, 2 * X + dx, 2 * Y + dy) for dx in (0, 1)] for dy in (0, 1)]))
 ok(nv <= 0.3, f'relieve sintético sin espigas: tinta del eje de las vaguadas / ladera {nv:.2f} (≤ 0,3; antes 0,35)')
+# Sin costura de verdad: el margen derecho del bloque de la izquierda frente al borde izquierdo del de la derecha.
+if getattr(g, 'MODO', 'filas') == 'jl':
+    g.DIAG = {}
+    g.grabar(Z, X, Y)
+    A = g.DIAG['bloque']
+    g.DIAG = {}
+    g.grabar(Z, X + 1, Y)
+    B = g.DIAG['bloque']
+    g.DIAG = None
+    mm = g.MARGEN
+    fa, fb = A[mm:-mm, mm + 512:mm + 536] > 0.5, B[mm:-mm, mm:mm + 24] > 0.5
+    igual = float((fa == fb)[fa | fb].mean()) if (fa | fb).any() else 1.0
+    ok(igual >= 0.97, f'sin costura: la tinta del margen de una tesela coincide con la de su vecina en {igual:.3f} (≥ 0,97)')
+else:
+    ok(False, 'scripts/generar-grabado.py traza líneas igualmente espaciadas (MODO jl)')
 costura = float(np.abs(a[:, -1] - b[:, 0]).mean())
 dentro = float(np.abs(a[:, -2] - a[:, -1]).mean())
 ok(costura <= dentro * 1.5 + 0.01, f'sin costura entre teselas: salto en el borde {costura:.3f} frente a {dentro:.3f} dentro')
