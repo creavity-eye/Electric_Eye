@@ -1,4 +1,5 @@
-import {actualizarTejadosRegion} from './ciudad2d';
+import {actualizarTejadosRegion, CAPA_LUGARES_OSM, tamanoLugar} from './ciudad2d';
+import {FUENTE_CIUDAD} from './ciudad3d';
 import * as LG from './lenguaje-grafico';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
 import {peliculaDe} from './lente-mapa';
@@ -15,7 +16,7 @@ import {cajaTinta, esSoldado, nombreIcono, silueta, soldadoPara} from './iconos'
 import {cargarFuentesLider, crearFichaLider, dibujarFichaEmblema, dibujarFichaLider, FICHA_LIDER, rotuloDe} from './lider';
 import {cortesDe, desfaseZoom, planoEn, planosDe, ponerVista, vistaEn} from './camara';
 import {pintarEncima, relevoDe, vidaEnPlanos, visibilidadConCortes} from './geo';
-import {ANCLAS_PAIS, CORTOS_ES, ESPACIADO_PAIS, ESTILOS_FOTO, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx, ZOOM_URBANO} from './estilos';
+import {ANCLAS_PAIS, CORTOS_ES, escalaPuntos, ESPACIADO_PAIS, ESTILOS_FOTO, filtroSinOcultos, tamanoPaisPlanoPx, tamanoPaisPx, ZOOM_URBANO} from './estilos';
 import {fijarDecorado} from './decorado';
 import {fijarMultitud} from './multitud';
 import {fijarModelos, largoUnidadM, liberarCara, modeloPara, type Modelo3d} from './modelos3d';
@@ -28,7 +29,7 @@ import {type Ataque3d, fijarAtaques} from './capa-ataques';
 import {aplicarTematicas, olvidarTematicas} from './tematicas';
 import {cajaCifra, MARGEN_VERTICAL, globoArriba} from './overlay';
 import {esFormatoMovil, LETRA_MOVIL} from './formatos';
-import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, REJILLA, rotulosFotograma} from './reel';
+import {anotarTexto, esReel, LETRA_REEL, MAX_TEXTOS_MAPA, obstaculosTexto, REJILLA, rotulosFotograma, ultimoOverlay} from './reel';
 import {aplicarCapaHistorica} from './capa-historica';
 import {aniosEpoca, aplicarEpocas, conCreditosEpocas, contornoEntidadEpoca, factorModerno, luminanciaHex, ocultarVariantesEpoca, rotulosEpocaVisibles} from './epocas';
 import type {ElemCapa, ElemCifra, ElemPin, ElemZona, Elemento, LonLat, Proyecto} from './proyecto';
@@ -1810,6 +1811,12 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
   // getLayersOrder y no getStyle(): getStyle serializa el estilo entero (capas, fuentes, expresiones) en cada fotograma.
   for (const id of map.getLayersOrder()) {
     const l = {id};
+    // Lugares de OSM (src/ciudad2d.ts capasLugaresOsm): con «solo la historia», fuera, como las ciudades que no son capital.
+    if (l.id.startsWith(CAPA_LUGARES_OSM)) {
+      const vis = activo ? 'none' : 'visible';
+      if (map.getLayoutProperty(l.id, 'visibility') !== vis) map.setLayoutProperty(l.id, 'visibility', vis);
+      continue;
+    }
     if (l.id === 'mares') {
       // Hiperreal (dar lugar y escala) nombra siempre los mares: golfo Pérsico, golfo de Omán…
       const vis = activo && p.estilo !== 'hiperreal' ? 'none' : 'visible';
@@ -1836,6 +1843,85 @@ const rotulosDeLaHistoria = (map: MapLibre, p: Proyecto, t: number) => {
 };
 
 
+
+// ── Lugares de OSM tapados (src/ciudad2d.ts capasLugaresOsm) ───────────────────────────────────────────────────────────
+// Los textos, pins y placas de la pieza ignoran la colocación de MapLibre (no apartan nada): como con las ciudades del
+// mapa base, aquí se mide en pantalla qué nombre de pueblo cae bajo un texto o un pin de la pieza, un panel del overlay,
+// una placa de misión o una reserva de texto del reel (obstaculosTexto), o repite el nombre de una cartela, y se apaga
+// con fundido (feature-state 'tapada' de la fuente de la ciudad, capa 'place').
+const lugaresPrevios = new WeakMap<MapLibre, Map<string, number>>();
+/** Caja en pantalla (px CSS) del nombre de un lugar de OSM: centrado sobre el punto, como en capasLugaresOsm ('bottom'). */
+export const cajaLugarOsm = (x: number, y: number, nombre: string, clase: string, z: number, esc: number): [number, number, number, number] => {
+  const tam = tamanoLugar((clase === 'city' || clase === 'town' ? clase : 'village'), z) * esc;
+  const w = nombre.length * tam * 0.56 + 6;
+  return [x - w / 2, y - tam * 1.35 - 4, x + w / 2, y + 3];
+};
+const lugaresTapados = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], pins: GeoJSON.Feature[], t: number, soloNuevos = false) => {
+  const capas = [CAPA_LUGARES_OSM, `${CAPA_LUGARES_OSM}-aldea`].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
+  if (!capas.length || !map.getSource(FUENTE_CIUDAD)) return;
+  const z = map.getZoom();
+  if (z < 6.5) return;
+  const cont = map.getContainer();
+  const [cw, ch] = [cont.clientWidth, cont.clientHeight];
+  const esc = escalaPuntos(p.ancho, p.alto);
+  const obst: [number, number, number, number][] = [...todasCajas.cajas.filter((_, i) => (todasCajas.opacidades[i] ?? 1) >= 0.05)];
+  for (const {caja, t: tp} of panelesOverlay.values()) if (Math.abs(tp - t) < 0.5) obst.push(caja);
+  for (const f of placasMision.values()) obst.push([f[0] * cw, f[1] * ch, f[2] * cw, f[3] * ch]);
+  if (Math.abs(ultimoOverlay.t - t) < 0.5) for (const c of obstaculosTexto()) obst.push([c[0] * cw, c[1] * ch, c[2] * cw, c[3] * ch]);
+  const nombresPin = new Set([...pins, ...textos].map((f) => normalizarNombre(String((f.properties as {texto?: string}).texto ?? ''))).filter(Boolean));
+  const conTexto = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05);
+  const puntosPin = conTexto.map((f) => map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]));
+  // La cartela de un pin (papel o halo) es mayor que la caja que usan las ciudades (15 px de letra): «NUEVA YORK» mide ~160 × 40 px
+  // y su borde de arriba queda ~65 px sobre el punto; «Union City» asomaba bajo ella (barrido 16-11, Nueva York z10).
+  conTexto.forEach((f, i) => {
+    const w = String((f.properties as {texto?: string}).texto).length * 13 + 40, s = puntosPin[i], k = ch / 540;
+    obst.push([s.x - w / 2, s.y - 72 * k, s.x + w / 2, s.y + 10 * k]);
+  });
+  let prev = lugaresPrevios.get(map);
+  if (!prev) lugaresPrevios.set(map, (prev = new Map()));
+  const W = cw, H = ch;
+  const vistos = new Set<string>();
+  // De la FUENTE y no de lo colocado (queryRenderedFeatures): aplicarElementos corre con la cámara ya puesta pero antes de
+  // que MapLibre recoloque los rótulos y cargue las teselas del zoom nuevo; lo colocado era el del fotograma anterior (a z6 en
+  // el barrido: ningún pueblo) y «Union City» seguía bajo la cartela NUEVA YORK a z10. Las teselas que lleguen después se
+  // miran al llegar (escuchaLugares): un lugar recién cargado entra ya apagado si cae bajo la pieza.
+  for (const f of map.querySourceFeatures(FUENTE_CIUDAD, {sourceLayer: 'place'})) {
+    if (f.id == null || f.geometry.type !== 'Point') continue;
+    const q = f.properties ?? {};
+    if (!['city', 'town', 'village'].includes(String(q.class)) || Number(q.rank ?? 99) <= 10) continue;
+    const k = String(f.id);
+    if (vistos.has(k)) continue;
+    vistos.add(k);
+    if (soloNuevos && prev.has(k)) continue;
+    const nombre = String(q['name:latin'] || q.name_en || q.name || '');
+    const s = map.project(f.geometry.coordinates as [number, number]);
+    if (s.x < -100 || s.y < -40 || s.x > W + 100 || s.y > H + 40) continue;
+    const c = cajaLugarOsm(s.x, s.y, nombre, String(q.class ?? ''), z, esc);
+    const tapa = obst.some((b) => c[0] < b[2] + 6 && c[2] > b[0] - 6 && c[1] < b[3] + 6 && c[3] > b[1] - 6) ||
+      nombresPin.has(normalizarNombre(nombre)) || puntosPin.some((m) => Math.hypot(m.x - s.x, m.y - s.y) < 34 * (ch / 540));
+    const objetivo = tapa ? 1 : 0;
+    if (!prev.has(k) && objetivo === 0) continue;
+    // Recién llegado: entra ya en su estado (aparecer y apagarse en el mismo fotograma sería un parpadeo).
+    const v = !prev.has(k) ? objetivo : Math.round(fundir(map, prev, k, objetivo) * 50) / 50;
+    if (prev.get(k) !== v) {
+      map.setFeatureState({source: FUENTE_CIUDAD, sourceLayer: 'place', id: f.id}, {tapada: v});
+      prev.set(k, v);
+    }
+  }
+  if (!soloNuevos) escuchaLugares(map, [p, textos, pins, t]);
+};
+/** Últimos argumentos de lugaresTapados por mapa, para mirar las teselas de lugares que lleguen después (sourcedata). */
+const lugaresArgs = new WeakMap<MapLibre, [Proyecto, GeoJSON.Feature[], GeoJSON.Feature[], number]>();
+const escuchaLugares = (map: MapLibre, args: [Proyecto, GeoJSON.Feature[], GeoJSON.Feature[], number]) => {
+  const nuevo = !lugaresArgs.has(map);
+  lugaresArgs.set(map, args);
+  if (!nuevo) return;
+  map.on('sourcedata', (ev) => {
+    if (ev.sourceId !== FUENTE_CIUDAD || !(ev as {tile?: unknown}).tile) return;
+    const a = lugaresArgs.get(map);
+    if (a) lugaresTapados(map, a[0], a[1], a[2], a[3], true);
+  });
+};
 
 // ── Ciudades tapadas por rótulos de la pieza ──────────────────────────────────────────
 // Una ciudad del mapa base se apaga solo si su punto o su nombre caen de verdad bajo un texto o la etiqueta de un pin
@@ -2804,6 +2890,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   if (p.estilo === 'hiperreal') medir('ae.paisesHiperreal', () => actualizarPaisesHiperreal(map));
   medir('ae.rotulosExtra', () => rotulosExtra(map, p, t));
   medir('ae.ciudadesTapadas', () => ciudadesTapadas(map, p, textos, pins, t));
+  medir('ae.lugaresTapados', () => lugaresTapados(map, p, textos, pins, t));
   if (map.getSource('mm-ataques')) medir('ae.fijar:mm-ataques', () => fijar(map, 'mm-ataques', fc(ataques)));
   if (map.getSource('mm-moviles')) medir('ae.fijar:mm-moviles', () => fijar(map, 'mm-moviles', fc(moviles)));
   // Decorado de batalla (H fase 2, octava tanda): árboles y casas sobre el relieve, solo con el estilo videojuego y

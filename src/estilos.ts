@@ -1083,7 +1083,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
         ...(hidroOsm ? {'line-opacity': ['interpolate', ['linear'], ['zoom'], HIDRO_OSM_Z[0], 1, HIDRO_OSM_Z[1], 0]} : {}),
       }} as LayerSpecification);
     }
-    if (hidroOsm) capas.push(...capasHidroOsm(c));
+    if (hidroOsm) capas.push(...capasHidroOsm(id, c));
     if (o.provincias) {
       capas.push({id: 'provincias', type: 'line', source: 'ne-provincias', minzoom: 3, paint: {
         'line-color': c.provincia, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 8, 1.2],
@@ -1111,20 +1111,28 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
  * frente a 3,8 de Positron real del mismo encuadre). Positron dibuja los ríos y el agua de OSM (OpenMapTiles) desde z4; nuestro
  * «minimal» solo llevaba los ríos de Natural Earth (el Congo, el Lomami y poco más) y su selva era papel en blanco. Mismas
  * teselas que el plano de ciudad (FUENTE_CIUDAD), en las tintas del estilo; el agua del mar no (la ponen sus tintas por
- * profundidad). Entra de z4,5 a z5,5 mientras ceden los ríos de Natural Earth.
+ * profundidad). Entra de z4,5 a z5,5 mientras ceden los ríos de Natural Earth: nunca los dos trazos del mismo río.
+ * Desde el 16-11 (encargo cartografia-rotulos) en todos los estilos de carta con ríos: Liberty, Bright, National Geographic,
+ * Esri Topo y OpenTopoMap REALES nombran y dibujan la red de OSM a z6–12 (Marsella: el Huveaune, el Arc y el étang de Berre;
+ * Nueva York: el Passaic, el Hackensack y el Bronx River); nuestros estilos solo los ríos de 1:10 millones. Con el río y el
+ * ancho de cada estilo (ANCHO_HIDRO). Fuera: los de foto y noche (la imagen y la luz son el dato), «calles» (Liberty real ya
+ * los trae), «coberturas» (sus ríos son transparentes: el agua la pone WorldCover) y el videojuego.
  */
-export const HIDRO_OSM: EstiloId[] = ['minimal'];
+export const HIDRO_OSM: EstiloId[] = ['minimal', 'documental', 'atlas', 'geopolitico', 'hipsometrico', 'realista', 'grabado'];
 const HIDRO_OSM_Z: [number, number] = [4.5, 5.5];
-const capasHidroOsm = (c: Paleta): LayerSpecification[] => {
+/** Ancho de la red de OSM por estilo (× el de Positron): el atlas, fino como sus ríos mayores; el grabado, de buril. */
+const ANCHO_HIDRO: Partial<Record<EstiloId, number>> = {atlas: 0.85, grabado: 0.8};
+const capasHidroOsm = (id: EstiloId, c: Paleta): LayerSpecification[] => {
   const entra = ['interpolate', ['linear'], ['zoom'], HIDRO_OSM_Z[0], 0, HIDRO_OSM_Z[1], 1] as unknown as ExpressionSpecification;
+  const k = ANCHO_HIDRO[id] ?? 1;
   return [
     {id: 'hidro-osm-agua', type: 'fill', source: FUENTE_CIUDAD, 'source-layer': 'water', minzoom: HIDRO_OSM_Z[0],
       filter: ['!=', ['get', 'class'], 'ocean'], paint: {'fill-color': c.lago, 'fill-opacity': entra, 'fill-antialias': true}},
     {id: 'hidro-osm-rios', type: 'line', source: FUENTE_CIUDAD, 'source-layer': 'waterway', minzoom: HIDRO_OSM_Z[0],
       filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: UNIONES, paint: {'line-color': c.rio, 'line-opacity': entra,
         // Ríos de 1–2 px como Positron; arroyos y canales finos y solo desde escala de región.
-        'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['get', 'class'], 'river', 0.9, 0.5],
-          10, ['match', ['get', 'class'], 'river', 1.6, 0.8], 14, ['match', ['get', 'class'], 'river', 2.6, 1.3]]}},
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['get', 'class'], 'river', 0.9 * k, 0.5 * k],
+          10, ['match', ['get', 'class'], 'river', 1.6 * k, 0.8 * k], 14, ['match', ['get', 'class'], 'river', 2.6 * k, 1.3 * k]]}},
   ] as LayerSpecification[];
 };
 
@@ -1809,7 +1817,17 @@ export const sueloCiudad = (tierra: string) => {
   return '#' + [r, g, b].map((v, i) => Math.round(v * 0.2 + base[i] * 0.8).toString(16).padStart(2, '0')).join('');
 };
 
+/**
+ * Estilos que nombran los lugares de OSM a escala de región (src/ciudad2d.ts capasLugaresOsm; 16-11): los de carta, que en su
+ * género real (Positron, Liberty, National Geographic, Esri Topo, OpenTopoMap) nombran pueblos y aldeas a z8–12. Fuera: los
+ * de foto (la imagen es el dato), «calles» (Liberty ya los trae), los de noche (la ciudad es su luz) y el videojuego.
+ * Solo con las ciudades encendidas; con «solo la historia» se ocultan (src/capas.ts rotulosDeLaHistoria).
+ */
+export const LUGARES_OSM: EstiloId[] = ['minimal', 'documental', 'atlas', 'geopolitico', 'hipsometrico', 'realista', 'coberturas', 'grabado'];
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
+  lugares: LUGARES_OSM.includes(id) && o.ciudades,
+  // Atlas: sus ciudades van en Times negrita cursiva (CaspianReport); sus pueblos, en la misma letra, más pequeña.
+  letraLugares: id === 'atlas' ? {ciudad: FUENTE_TIMES_CURSIVA, pueblo: FUENTE_TIMES_CURSIVA} : undefined,
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),

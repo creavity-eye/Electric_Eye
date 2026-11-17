@@ -234,8 +234,12 @@ export const png = (rgba, w = 256, h = 256) => {
 /** Colores cartográficos por clase (mismos que la leyenda de src/coberturas.ts). */
 export const PALETA_CLASES = [null, [62, 107, 64], [151, 150, 92], [196, 190, 118], [226, 196, 120], [176, 64, 52],
   [232, 214, 182], [246, 249, 252], [128, 140, 108], [70, 104, 78], [170, 165, 140]];
-/** Atlas clásico: verdes y ocres claros (sin grises): para atlas, documental, geopolítico, minimal, hipsométrico. */
-export const PALETA_ATLAS = [null, [163, 196, 132], [204, 206, 152], [221, 222, 168], [238, 221, 164], [222, 186, 160],
+/**
+ * Atlas clásico: verdes y ocres claros (sin grises): para atlas, documental, geopolítico, minimal, hipsométrico. Construido (16-11):
+ * el tostado claro del casco urbano de National Geographic (232, 216, 184) y no un salmón de luminancia 0,77: la ciudad salía
+ * tan oscura como el agua de la plataforma (Nueva York a z10, tierra − agua ≈ 0 frente a +0,09 del real).
+ */
+export const PALETA_ATLAS = [null, [163, 196, 132], [204, 206, 152], [221, 222, 168], [238, 221, 164], [238, 220, 192],
   [242, 230, 200], [250, 251, 252], [196, 202, 166], [160, 182, 140], [212, 208, 184]];
 /**
  * «Calles» (OpenFreeMap liberty, 16-11): el color que el propio liberty da a cada cubierta de OSM, ya compuesto sobre su fondo
