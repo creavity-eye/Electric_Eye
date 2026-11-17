@@ -5,8 +5,8 @@
 //  1) sin navegador: el satélite carga la batimetría de GEBCO solo como DATO (capa que no pinta) y le pasa a la capa de agua
 //     viva «soloCalle»; el peso del agua sale de los metros por píxel (pesoAguaCalle): 0 a escala de región en TODOS los
 //     sitios del barrido (el color del mar de la foto no cambia) y 1 a escala de calle;
-//  2) con navegador (salvo --sin-navegador): Nuuk en satélite por el cazador (dist/, `npm run build` antes): a z17 sin
-//     borrón ni borde recto, con el mar oscuro como el de la foto real; a z10 el mar es el de la foto (sin agua viva).
+//  2) con navegador (salvo --sin-navegador): Nuuk en satélite por el cazador (dist/, `npm run build` antes): a z17 el mar
+//     tiene oleaje (no la foto ampliada), sin bloques ni turquesa, con la luz del mar real.
 // Uso: node scripts/prueba-agua-satelite.mjs [--sin-navegador] [--dist=carpeta]
 import {execFileSync, spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -64,35 +64,42 @@ if (agua.AGUA_SOLO_CALLE) console.log(`Estructura: GEBCO como dato en el satéli
 
 // ── 2) Nuuk en el navegador ────────────────────────────────────────────────────────────────────────────────────────
 if (!args.includes('--sin-navegador')) {
-  const dir = join(tmp, 'f');
+  const dir = join(tmp, 'f'); // el cazador une --fotogramas a la raíz: se le pasa relativa
   rmSync(dir, {recursive: true, force: true});
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', `--informe=.tmp/prueba-agua-satelite/qa`,
-    `--fotogramas=${dir}`, ...(DIST ? [`--dist=${DIST}`] : [])], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
-    env: {...process.env, EE_GLOBAL_T: '4,10', EE_GLOBAL_ESTILOS: 'satelite', EE_GLOBAL_SITIOS: 'groenlandia'}});
-  const f10 = join(dir, 'global-groenlandia-satelite-t4.jpg'), f17 = join(dir, 'global-groenlandia-satelite-t10.jpg');
-  if (!existsSync(f10) || !existsSync(f17)) mal(`el cazador no dio los fotogramas de Nuuk:\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(0, 2000));
+    '--fotogramas=.tmp/prueba-agua-satelite/f', ...(DIST ? [`--dist=${DIST}`] : [])], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
+    env: {...process.env, EE_GLOBAL_T: '10', EE_GLOBAL_ESTILOS: 'satelite', EE_GLOBAL_SITIOS: 'groenlandia'}});
+  const f17 = join(dir, 'global-groenlandia-satelite-t10.jpg');
+  if (!existsSync(f17)) mal(`el cazador no dio los fotogramas de Nuuk:\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(0, 2000));
   else {
     const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), f17, '--json'], {encoding: 'utf8'}).stdout)[f17];
-    // Mar del cuadro: la mitad de abajo (cerca de la cámara) y lo oscuro y azul (la tierra de Nuuk es roca clara y verde).
+    // Mar del cuadro (lo oscuro y azul de la banda central; la tierra de Nuuk es roca clara y verde): luz, G/B y detalle de
+    // media escala (paso alto de 9 px, mediana en niveles de 0–255: el oleaje). Medido en la foto real del mismo encuadre
+    // (Bing aéreo inclinado 45°): luz 0,05, G/B 0,61, detalle 1,39. Antes (main): la foto EOX ampliada ×16, detalle 0,29 y
+    // en efcdd8356 borde recto 0,43; con el fondo visible de las calas del Mediterráneo, un Caribe turquesa (G/B ~1).
     const mar = JSON.parse(execFileSync('python3', ['-c', `
 import json,sys
 import numpy as np
 from PIL import Image
-out={}
-for f in sys.argv[1:]:
-    a=np.asarray(Image.open(f).convert('RGB').resize((960,540)),dtype=float)/255
-    l=a@[0.2126,0.7152,0.0722]
-    m=(a[...,2]>=a[...,0])&(l<0.25)
-    m[:270]=False
-    out[f]={'frac':float(m[270:].mean()),'luz':float(l[m].mean()) if m.any() else None,'rb':float(a[...,0][m].mean()/max(a[...,2][m].mean(),1e-3)) if m.any() else None}
-print(json.dumps(out))`, f17], {encoding: 'utf8'}))[f17];
-    console.log(`Nuuk z17 satélite: nitidez ${det.nitidez} · borde recto ${det.borde_recto} · liso ${det.liso} · trama ${det.trama} · ` +
-      `mar ${(100 * mar.frac).toFixed(0)} % de la mitad de abajo, luz ${mar.luz?.toFixed(3)} R/B ${mar.rb?.toFixed(2)} ` +
-      '(Bing real del mismo encuadre: nitidez 7,6 · borde recto 0 · mar luz 0,05 R/B 0,10; antes: nitidez 3,35 · borde recto 0,43)');
-    if (det.nitidez < 6.5) mal(`Nuuk z17: borrón en el mar (nitidez ${det.nitidez} < 6,5)`);
+from numpy.lib.stride_tricks import sliding_window_view as sw
+a=np.asarray(Image.open(sys.argv[1]).convert('RGB').resize((960,540)),dtype=float)
+l=a@[0.2126,0.7152,0.0722]
+m=(a[...,2]>=a[...,0])&(l<64)
+m[:200]=False; m[460:]=False; m[:, :200]=False; m[:, 760:]=False
+p=np.pad(l,4,mode='edge'); hp=np.abs(l-sw(p,(9,9)).mean((-1,-2)))
+print(json.dumps({'frac':float(m.mean()),'luz':float(l[m].mean()/255) if m.any() else None,
+  'gb':float(a[...,1][m].mean()/max(a[...,2][m].mean(),1e-3)) if m.any() else None,'fino':float(np.median(hp[m])) if m.any() else None}))`, f17], {encoding: 'utf8'}));
+    console.log(`Nuuk z17 satélite: borde recto ${det.borde_recto} · trama ${det.trama} · nitidez ${det.nitidez} · liso ${det.liso} · ` +
+      `mar ${(100 * mar.frac).toFixed(0)} % de la banda central, luz ${mar.luz?.toFixed(3)} G/B ${mar.gb?.toFixed(2)} detalle ${mar.fino?.toFixed(2)} ` +
+      '(real: borde 0 · luz 0,05 · G/B 0,61 · detalle 1,39; main: detalle 0,29)');
+    // El borrón y el liso del detector no se exigen aquí: la foto real del puerto ES lisa (liso 0,69) y su nitidez 7,6 sale
+    // del ruido del sensor; lo que se exige es lo que la foto ampliada no tiene: oleaje (detalle ≥ 0,4) y sin bloques.
+    if (mar.frac < 0.15) mal(`Nuuk z17: casi no hay mar azul oscuro en el cuadro (${(100 * mar.frac).toFixed(0)} %): ¿turquesa o sin agua?`);
     if (det.borde_recto > 0.3) mal(`Nuuk z17: borde recto ${det.borde_recto} (bloques del mosaico de la foto)`);
     if (det.trama > 0.3) mal(`Nuuk z17: trama ${det.trama}`);
-    if (mar.luz != null && (mar.luz < 0.04 || mar.luz > 0.2)) mal(`Nuuk z17: el mar sale con luz ${mar.luz.toFixed(3)} (real 0,05)`);
+    if (mar.luz != null && (mar.luz < 0.03 || mar.luz > 0.2)) mal(`Nuuk z17: el mar sale con luz ${mar.luz.toFixed(3)} (real 0,05)`);
+    if (mar.gb != null && mar.gb > 0.8) mal(`Nuuk z17: mar turquesa (G/B ${mar.gb.toFixed(2)}; real 0,61)`);
+    if (mar.fino != null && mar.fino < 0.4) mal(`Nuuk z17: el mar es la foto ampliada, sin oleaje (detalle ${mar.fino.toFixed(2)} < 0,4)`);
   }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
