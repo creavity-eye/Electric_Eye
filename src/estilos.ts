@@ -18,7 +18,7 @@ import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
-import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, RUTA_LUZ_URBANA} from './luces-noche';
+import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, rutaLuzUrbana} from './luces-noche';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -1933,8 +1933,8 @@ const integrarNoche = (capas: LayerSpecification[], sources: Record<string, Sour
   if (!conLuces(id) || (!o.ciudad && !o.ciudad3d) || (o as {lucesCiudad?: boolean}).lucesCiudad === false) return;
   sources[FUENTE_CIUDAD] ??= fuenteCiudad();
   // Luz urbana a escala de región (servidor/luces-teselas.mjs): calles de dos niveles más abajo × Black Marble.
-  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${RUTA_LUZ_URBANA}`], tileSize: 512, minzoom: 8, maxzoom: 12,
-    attribution: '© OpenStreetMap · NASA Black Marble'};
+  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${rutaLuzUrbana(id)}`], tileSize: 512, minzoom: 8, maxzoom: 12,
+    attribution: '© OpenStreetMap · NASA Black Marble · GHSL © UE'};
   const i3d = capas.findIndex((l) => l.id.startsWith('ee-ciudad-'));
   const iFoco = idx('mm-foco');
   capas.splice(i3d >= 0 ? i3d : iFoco >= 0 ? iFoco : capas.length, 0, ...capasLucesCiudad(FUENTE_CIUDAD, id === 'luces' ? 1 : 0.85));

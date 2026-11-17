@@ -253,8 +253,9 @@ const atender = (req, res) => {
   }
   // Luz urbana de noche a escala de región (servidor/luces-teselas.mjs). Fuera de su rango o sin datos: 204.
   if (ruta.startsWith('/luz-urbana/')) {
-    const m = /^\/luz-urbana\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
-    void (m ? teselaLuzUrbana(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+    // /luz-urbana/z/x/y.png: «luces»; /luz-urbana/sodio/z/x/y.png: el sodio de 2013 de «noche dramática».
+    const m = /^\/luz-urbana\/(?:(sodio)\/)?(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec(ruta);
+    void (m ? teselaLuzUrbana(+m[2], +m[3], +m[4], m[1] ?? 'luces') : Promise.resolve(null)).then((b) => {
       if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
       else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
     }, () => res.writeHead(204).end());
