@@ -737,7 +737,18 @@ const fotoTierraRegional = (): LayerSpecification[] => [
 ];
 /** Hay imagen de alta resolución configurada (/imagen-alta/estado); lo fija construirEstilo antes de montar las capas. */
 let imagenAltaActiva = false;
-/** ¿El último estilo Hiperreal montó la imagen de alta resolución? (crédito obligatorio en la línea de fuente). */
+/**
+ * Estilos de foto que montan la imagen de alta resolución cuando está configurada (17-11): la foto EOX es de 10 m y a z14–17
+ * (×2–×16) era un borrón en satélite y Tierra (Járkov: nitidez 2,3 y 0,6 frente a 13,4 y 8,7 de la foto real de Esri en la
+ * misma geometría, execution/detector_bache.py). Sin clave, el detalle lo pone la cobertura (grano de foto aérea).
+ */
+export const ESTILOS_IMAGEN_ALTA: EstiloId[] = ['hiperreal', 'satelite', 'tierra'];
+/** Capa de la imagen de alta resolución (z15–19) encima de la foto de 10 m, con la misma pintura que ella. */
+const capaImagenAlta = (paint: Record<string, unknown> = {}): LayerSpecification[] => imagenAltaActiva
+  ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.8, paint: {'raster-fade-duration': 0, 'raster-resampling': 'linear',
+    ...paint, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.6, 1]}} as LayerSpecification]
+  : [];
+/** ¿El último estilo de foto (hiperreal, satélite, Tierra) montó la imagen de alta resolución? (crédito obligatorio). */
 export const hayImagenAlta = () => imagenAltaActiva;
 const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
   const sol = solMapa(o);
@@ -755,8 +766,7 @@ const capasHiperreal = (o: OpcionesEstilo): LayerSpecification[] => {
       'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 6.2, 1] as unknown as ExpressionSpecification}},
     // Imagen de alta resolución z15–19 (servidor/imagen-alta.mjs: proveedor y clave en .env, la fuente la decide el
     // usuario). Sin configurar, el servidor responde 204 y queda la foto EOX con el detalle de WorldCover.
-    ...(imagenAltaActiva ? [{id: 'imagen-alta', type: 'raster', source: 'img-alta', minzoom: 14.8, paint: {...foto,
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.6, 1] as unknown as ExpressionSpecification}} as LayerSpecification] : []),
+    ...capaImagenAlta(foto),
     {id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {...img, 'raster-opacity': 0.18, 'raster-saturation': -1}},
     // Luz del sol real del lugar, la fecha y la hora (src/sol-mapa.ts; regla 1 de directives/estilo-cine-realista.md):
     // la luz principal entra desde el azimut del sol y a su altura (con sol bajo, laderas de sombra largas y oscuras
@@ -799,6 +809,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     capas.push({id: 'oceano', type: 'background', paint: {'background-color': c.oceano}});
     if (id === 'satelite') {
       capas.push({id: 'satelite', type: 'raster', source: 'sat', paint: {'raster-saturation': -0.1, 'raster-contrast': 0.08}});
+      capas.push(...capaImagenAlta({'raster-saturation': -0.1, 'raster-contrast': 0.08}));
     } else if (id === 'luces') {
       capas.push({id: 'tierra', type: 'fill', source: 'ne-paises', paint: {'fill-color': c.tierra}});
       // Luna (src/luces-noche.ts): el suelo real a la luz de la luna releva al del Black Marble a escala de región, y el
@@ -857,7 +868,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
     } else if (id === 'tierra') {
       capas.push({id: 'imagen', type: 'raster', source: 'img-tierra', paint: {
         'raster-fade-duration': 0, 'raster-resampling': 'linear'}});
-      capas.push(...fotoTierraRegional());
+      capas.push(...fotoTierraRegional(), ...capaImagenAlta());
       // Relieve suave encima (el fijo, en gris): da volumen a los Andes o al Zagros sin ensuciar las llanuras. Llega a z7:
       // de región para abajo cede (la foto trae su relieve y la luz del relieve de 30 m pone las sombras).
       capas.push({id: 'relieve', type: 'raster', source: 'relieve-fijo', paint: {
@@ -1978,8 +1989,8 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
       sources['suelo-real'] = {type: 'image', url: abs(o.suelo.img), coordinates: [[w, n], [e, n], [e, s], [w, s]]};
     }
   }
-  if (id === 'hiperreal') {
-    imagenAltaActiva = false;
+  imagenAltaActiva = false;
+  if (ESTILOS_IMAGEN_ALTA.includes(id)) {
     try {
       const r = await fetch(abs('imagen-alta/estado'));
       const e = r.ok ? await r.json() as {activa?: boolean; credito?: string} : {};
@@ -2097,6 +2108,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
     sources[FUENTE_CIUDAD] = fuenteCiudad();
     integrarCiudad(capas, paramsCiudad(id, c, o, escPuntos));
     reubicarCobertura(capas, esNoche(id));
+    // La foto real de alta resolución tapa el grano procedural de la cobertura (que el plano sube encima de su suelo): donde
+    // hay foto de 0,3 m no se inventa suelo (17-11, Tierra con imagen alta).
+    const iAlta = capas.findIndex((l) => l.id === 'imagen-alta'), iCob = capas.findIndex((l) => l.id === 'cobertura-suelo');
+    if (iAlta >= 0 && iCob > iAlta) capas.splice(iCob, 0, ...capas.splice(iAlta, 1));
   }
   // ── Noche a escala de ciudad (src/luces-noche.ts) ────────────────────────────────────────────────────────────
   if (esNoche(id)) integrarNoche(capas, sources, id, o);
