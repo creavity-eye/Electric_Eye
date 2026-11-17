@@ -39,6 +39,35 @@ let altaActiva = true;
 globalThis.fetch = async (u) => String(u).includes('imagen-alta/estado')
   ? {ok: true, json: async () => ({activa: altaActiva, credito: 'Imagen: Esri'})} : {ok: false, json: async () => ({})};
 const {construirEstilo, AJUSTES_COBERTURA} = await import(salida);
+// Nivel máximo de las teselas de la cobertura de foto que el estilo DECLARA (17-11, verificado en el navegador): con tope 17,
+// MapLibre (teselas de 256 a un nivel por encima del zoom de la vista) pintaba a z17 la tesela z17 ampliada ×2 y Járkov salía
+// con borrón 5,85 / 5,89 en el cazador mientras esta emulación, que pedía z18, daba 9,7. La emulación usa el tope declarado.
+const maxCobertura = {};
+for (const id of ['satelite', 'tierra', 'hiperreal']) {
+  altaActiva = false;
+  const e = await construirEstilo(id, {idioma: 'es', relieve: true, globo: false, ciudad: true});
+  maxCobertura[id] = e.sources['cobertura-suelo']?.maxzoom ?? 0;
+  if (maxCobertura[id] < 18) mal(`${id}: la cobertura de foto llega solo a z${maxCobertura[id]} (a z17 se pinta ampliada ×2)`);
+}
+// Tierra sobre la foto (17-11, Járkov z17): ni el arroyo en el azul de carta (#123A5C, una cinta azul de tramos rectos) ni la
+// pista de tierra de una finca en el blanco de las calles con filo. El agua interior y los cauces, en el agua oscura de la foto;
+// las vías sin asfaltar, como tierra pisada translúcida; los usos del suelo de OSM, translúcidos (un caserío era una lámina crema).
+{
+  altaActiva = false;
+  const e = await construirEstilo('tierra', {idioma: 'es', relieve: true, globo: false, ciudades: true, ciudad: true});
+  const capa = (id) => e.layers.find((l) => l.id === id);
+  const txt = (x) => JSON.stringify(x ?? null).toLowerCase();
+  if (!capa('plano-cauces')) mal('Tierra: sin plano de ciudad (no se puede juzgar el agua sobre la foto)');
+  else {
+    for (const id of ['plano-cauces', 'plano-agua-interior']) if (/123a5c/.test(txt(capa(id)?.paint))) mal(`Tierra: ${id} en el azul de carta sobre la foto`);
+    if (!capa('plano-foto-tierra-pisada')) mal('Tierra: las vías sin asfaltar no van como tierra pisada');
+    if (!/unpaved/.test(txt(capa('plano-calle-servicio')?.filter))) mal('Tierra: las vías sin asfaltar siguen pintadas como calles blancas');
+    const op = capa('plano-usos')?.paint?.['fill-opacity'], ult = Array.isArray(op) ? op[op.length - 1] : op;
+    if (!(ult <= 0.5)) mal(`Tierra: usos del suelo opacos sobre la foto (${ult})`);
+  }
+  console.log('Tierra sobre la foto: agua interior oscura, vías sin asfaltar como tierra pisada y usos translúcidos');
+}
+console.log(`Cobertura de foto hasta z${maxCobertura.satelite} (satélite) · z${maxCobertura.tierra} (Tierra) · z${maxCobertura.hiperreal} (hiperreal)`);
 for (const id of ['satelite', 'tierra', 'hiperreal']) {
   for (const activa of [true, false]) {
     altaActiva = activa;
@@ -115,7 +144,7 @@ b=d['b']; m.crop((int(b[0]-tx0*256),int(b[1]-ty0*256),int(b[2]-tx0*256),int(b[3]
 `, JSON.stringify({t: tes, b: [x0, y0, x1, y1]}), fotoPng]);
   const foto = leerPngRGBA(readFileSync(fotoPng)).rgba;
   // Cobertura de foto: teselas al nivel que pide la vista (≤ 18), bilineal.
-  const zc = Math.min(18, Math.ceil(z256)), s = 2 ** (zc - z256), cache = new Map();
+  const zc = Math.min(maxCobertura.satelite || 17, Math.ceil(z256)), s = 2 ** (zc - z256), cache = new Map();
   const tc = async (x, y) => {
     const k = `${x}/${y}`;
     if (!cache.has(k)) { const b = await teselaCobertura(`/f/${zc}/${x}/${y}.png`, new URLSearchParams(`g=${g}&s=250,30`)); cache.set(k, b ? leerPngRGBA(b).rgba : null); }

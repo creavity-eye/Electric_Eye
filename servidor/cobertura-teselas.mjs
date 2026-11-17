@@ -569,7 +569,7 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
 /** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
 export const ULTIMO_DOSEL = {tono: 0};
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, tejido = null} = {}) => {
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, tejido = null, sinCasco = false} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
@@ -697,6 +697,10 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
       // Con tejido urbano real (servidor/pueblo-teselas.mjs: calles y edificios de OSM, solares y sombras) el casco lo pinta
       // él encima, al final; aquí no se pone el mosaico de cubiertas de borde a borde (la «meseta crema» del 13-11).
       if (wu > 0.05 && tejido) continue;
+      // Sin casco (nc=1, grano de «minimal», 17-11): Positron real no tiene tejados; el mosaico de cubiertas de la región (teja en
+      // Marsella) era un mosaico rosado sobre las manzanas (rayas 5,18 frente a 3,69 de Positron real a z17). Lo urbano lo dibuja
+      // el plano (usos, calles y edificios en los grises de Positron).
+      if (wu > 0.05 && sinCasco) continue;
       if (wu > 0.05) {
         // Cubiertas de ~10 m con los materiales de la región (tejadosRegion: teja, zinc, fibrocemento, azotea, adobe,
         // pizarra…), en filas que siguen calles algo torcidas; a z ≤ 14 varios tejados por píxel se promedian (sin grano).
@@ -952,7 +956,7 @@ export const teselaCobertura = async (ruta, q) => {
   if (!clases) return (VACIA ??= png(new Uint8Array(256 * 256 * 4)));
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: ['atlas', 'calles', 'positron'].includes(q.get('pal')) ? q.get('pal') : 'carto'})
-    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1',
+    : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1', sinCasco: q.get('nc') === '1',
       tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s')))});
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));

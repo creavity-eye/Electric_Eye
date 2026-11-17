@@ -17,7 +17,7 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
 type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas' | 'calles' | 'positron'; opRegion?: number; tras?: string[];
-  grano?: number; granoGris?: number} | {modo: 'f'; g: number; op: number; desde: number};
+  grano?: number; granoGris?: number; granoSinCasco?: boolean} | {modo: 'f'; g: number; op: number; desde: number};
 /**
  * Opacidad del GRANO de las texturas aéreas a escala de calle (z ≥ 14) en los estilos gráficos: entero (0,9) en los de tinta
  * media (atlas, documental…). Los claros lo llevan más suave, en su registro (16-11, barrido de los 16 estilos, selva del
@@ -37,7 +37,8 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   videojuego: {modo: 'g', k: 0.75, p: 0.9, op: 0.75, desde: 7},
   // Minimal en los grises de positron (16-11): con la paleta del atlas a k 0,35 su selva salía verde a z10–17 (saturación 0,07–0,10)
   // y a z6 es gris; Positron real del mismo sitio, ≤ 0,02 a todos los zooms.
-  minimal: {modo: 'g', k: 1, p: 0.3, op: 1, desde: 8, pal: 'positron', grano: 0.25, granoGris: -0.85},
+  // granoSinCasco (17-11, Marsella z17): sin el mosaico de tejados de la región en el grano (Positron no pinta cubiertas).
+  minimal: {modo: 'g', k: 1, p: 0.3, op: 1, desde: 8, pal: 'positron', grano: 0.25, granoGris: -0.85, granoSinCasco: true},
   // Calles (liberty, 16-11): sin cobertura, la selva del Congo a z10–17 eran los polígonos de bosque de OSM (con huecos de
   // borde recto) y el relieve ampliado; con la clase de 10 m de WorldCover en los colores del propio liberty (pal calles, k 1)
   // el registro del estilo no cambia y la selva tiene sus claros, ríos y pueblos a su escala.
@@ -97,7 +98,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     // Foto: teselas desde z12 aunque la capa entre a z13 (su opacidad va con el zoom de la CÁMARA): en un plano oblicuo
     // (reel Necoclí → ISS, t0–4, zoom 16,5 e inclinación 78°) lo lejano se pide a z12 y sin tesela el casco del fondo
     // quedaba en la foto de 10 m, una franja crema (13-11). El tejido urbano empieza en z12 (servidor/pueblo-teselas.mjs).
-    minzoom: a.modo === 'f' ? Math.min(12, Math.floor(a.desde)) : Math.floor(a.desde), maxzoom: 17,
+    minzoom: a.modo === 'f' ? Math.min(12, Math.floor(a.desde)) : Math.floor(a.desde), maxzoom: a.modo === 'f' ? 18 : 17,
     attribution: a.modo === 'g' ? ATRIBUCION_COBERTURA : `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
   const opMax = (o as {coberturaOpacidad?: number}).coberturaOpacidad ?? a.op;
   capas.splice(i + 1, 0, {id: 'cobertura-suelo', type: 'raster', source: FUENTE_COBERTURA, minzoom: a.desde - 0.2, paint: {
@@ -116,7 +117,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
     // Hasta z18 (14-11, barrido global completo): MapLibre pide teselas de 256 px un nivel por encima del zoom de la vista
     // y con tope 17 el grano de un plano a z17 salía ampliado ×2, una mancha blanda entre manzanas y calles nítidas
     // (filo de los bordes 0,61 frente a 0,75–0,88 de un plano impreso real; el servidor pinta el grano en metros).
-    fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + '{z}/{x}/{y}.png?g=2.2&gr=1'], tileSize: 256,
+    fuentes[`${FUENTE_COBERTURA}-grano`] = {type: 'raster', tiles: [abs('cobertura/f/') + `{z}/{x}/{y}.png?g=2.2&gr=1${a.granoSinCasco ? '&nc=1' : ''}`], tileSize: 256,
       minzoom: 13, maxzoom: 18, attribution: `${ATRIBUCION_COBERTURA} · ${ATRIBUCION_TEXTURAS}`};
     capas.splice(i + 2, 0, {id: 'cobertura-grano', type: 'raster', source: `${FUENTE_COBERTURA}-grano`, minzoom: 13, paint: {
       // Entero ya a z14 (14-11, barrido global completo, Járkov atlas z14: a 0,3 de opacidad el campo era una lámina blanda

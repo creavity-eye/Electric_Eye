@@ -229,20 +229,40 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
     return (SI[y1 * W1 + x1] - SI[y0 * W1 + x1] - SI[y1 * W1 + x0] + SI[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
   };
   // Orientación de las calles de OSM (media circular de 4θ, ponderada por longitud): los lotes generados las siguen.
+  // Desde z14 se mide en la tesela z14 que contiene a esta (con un cuarto de margen), igual a todos los zooms (17-11, Marsella
+  // satélite/Tierra z17 con la cobertura a z18): medida en la tesela de salida, la de z18 (~110 m) no llegaba a los 400 m de
+  // calles, se quedaba sin orientación y sus lotes giraban con el campo de ángulo alrededor del ORIGEN del mundo (a 15 000 km,
+  // un milésimo de radián son 15 m por metro): cada píxel caía en otra casa y el casco era un cascajo de motas de colores.
   let c4 = 0, s4 = 0, largo = 0;
-  for (const {g} of lineasCalle) for (const l of g) for (let k = 1; k < l.length; k++) {
-    const dx = l[k][0] - l[k - 1][0], dy = l[k][1] - l[k - 1][1], L = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
-    c4 += L * Math.cos(4 * th); s4 += L * Math.sin(4 * th); largo += L;
+  if (z >= 14 && rasgos) {
+    const x14 = Math.floor(x / k14), y14 = Math.floor(y / k14), mU = 256 * mT * k14; // metros por unidad de tesela z14
+    const dentro = ([u, v]) => u > x14 - 0.25 && u < x14 + 1.25 && v > y14 - 0.25 && v < y14 + 1.25;
+    for (const f of rasgos) {
+      if (f.capa === 'building' || !CLASES_CALLE.has(f.p.class) || f.p.class === 'track') continue;
+      for (const l of f.g) for (let k = 1; k < l.length; k++) {
+        if (!dentro(l[k]) || !dentro(l[k - 1])) continue;
+        const dx = l[k][0] - l[k - 1][0], dy = l[k][1] - l[k - 1][1], L = Math.hypot(dx, dy) * mU, th = Math.atan2(dy, dx);
+        c4 += L * Math.cos(4 * th); s4 += L * Math.sin(4 * th); largo += L;
+      }
+    }
+  } else {
+    for (const {g} of lineasCalle) for (const l of g) for (let k = 1; k < l.length; k++) {
+      const dx = l[k][0] - l[k - 1][0], dy = l[k][1] - l[k - 1][1], L = Math.hypot(dx, dy) * mpx, th = Math.atan2(dy, dx);
+      c4 += L * Math.cos(4 * th); s4 += L * Math.sin(4 * th); largo += L;
+    }
   }
-  const hayCalles = largo * mpx > 400 && Math.hypot(c4, s4) / largo > 0.25;
+  const hayCalles = largo > 400 && Math.hypot(c4, s4) / largo > 0.25;
   const angCalles = hayCalles ? Math.atan2(s4, c4) / 4 : null;
   const mE = mEsc ?? mT;
+  const T14 = 256 * mE * 2 ** (z - 14); // lado de la tesela z14 en las coordenadas X, Y
   const X0 = x * 256 * mE, Y0 = y * 256 * mE;
   const azoteaG = desiertoT;
   // Casas generadas: lotes de 8–12 m de frente y 9–15 m de fondo, dos filas espalda con espalda por manzana (~84 × 76 m,
   // rejilla deformada); con calles de OSM, orientados como ellas y sin calles inventadas (solo pasillos de 1,5 m).
   const casaGen = (X, Y) => {
-    const ang = angCalles ?? 0.6 * ruido(X / 900 + 11, Y / 900 - 4);
+    // Sin calles, un ángulo por tesela z14 (constante dentro: el giro es alrededor del origen del mundo y un ángulo que varía
+    // de un metro a otro volvía cada píxel otra casa).
+    const ang = angCalles ?? 0.6 * ruido((Math.floor(X / T14) + 0.5) * T14 / 900 + 11, (Math.floor(Y / T14) + 0.5) * T14 / 900 - 4);
     const ca = Math.cos(ang), sa = Math.sin(ang);
     let u = X * ca + Y * sa, v = -X * sa + Y * ca;
     const def = hayCalles ? 2 : 6;
