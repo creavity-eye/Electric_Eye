@@ -238,12 +238,11 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
     camino: un corte de fila), la que baja también en el eje de la vaguada, y las dos donde la ladera no lleva tinta o
     pasado LARGO. Al cerrar la ronda, las líneas de menos de LARGO_MIN se descartan (devuelven su zona de choque): las
     candidatas que caían entre el final de una línea y el principio de otra hacían rayitas sueltas (guiones)."""
-    from scipy.ndimage import distance_transform_edt
     h, w = ancho.shape
     H, W = h * ss, w * ss
     tinta = np.zeros((H, W), np.float32)
-    choque = np.zeros((H, W), np.int32)
-    centros = np.zeros((h, w), bool)
+    hechas_y, hechas_x, hechas_r = [], [], []  # choque: id de la línea dueña de cada píxel de su zona (0: libre)
+    siguiente_id = 1
     dtest = SEP * SEP_TEST
     c = SEP * 0.6  # celda de la rejilla de candidatas
     i0, i1 = int(math.floor(gx0 / c)) - 1, int(math.ceil((gx0 + w) / c)) + 1
@@ -264,19 +263,30 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
     r_c = int(math.ceil(dtest * ss))
     off_c = [(oy, ox) for oy in range(-r_c, r_c + 1) for ox in range(-r_c, r_c + 1) if oy * oy + ox * ox <= (dtest * ss) ** 2]
 
+    # Asignación (no ufunc.at, ×10 más lenta): cada píxel guarda la última línea que lo selló.
+    # Raster con borde (P px) para sellar con índices planos sin recortar.
+    P = r_c + 2
+    choque_p = np.zeros((H + 2 * P, W + 2 * P), np.int32)
+    choque = choque_p[P:-P, P:-P]
+    plano_c = np.array([oy * (W + 2 * P) + ox for oy, ox in off_c], np.int64)
+
     def sellar_choque(Yi, Xi, v):
-        for oy, ox in off_c:
-            y2, x2 = Yi + oy, Xi + ox
-            m = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W)
-            np.add.at(choque, (y2[m], x2[m]), v)
+        if not len(Yi):
+            return
+        base = (np.clip(Yi, 0, H - 1) + P) * (W + 2 * P) + np.clip(Xi, 0, W - 1) + P
+        choque_p.ravel()[(base[None, :] + plano_c[:, None]).ravel()] = np.broadcast_to(v, (len(plano_c), len(Yi))).ravel()
+    r_z = int(math.ceil(SEP))
+    off_z = [(oy, ox) for oy in range(-r_z, r_z + 1) for ox in range(-r_z, r_z + 1) if oy * oy + ox * ox < SEP * SEP]
+    zona_p = np.zeros((h + 2 * r_z, w + 2 * r_z), bool)
+    zona = zona_p[r_z:-r_z, r_z:-r_z]
+    plano_z = np.array([oy * (w + 2 * r_z) + ox for oy, ox in off_z], np.int64)
 
     pasos = int(LARGO / 0.5)
     for r in range(RONDAS):
         sel = np.flatnonzero(ronda == r)
         if not len(sel):
             continue
-        dist = distance_transform_edt(~centros) if centros.any() else np.full((h, w), 1e9)
-        sel = sel[map_coordinates(dist, [cy[sel], cx[sel]], order=1) >= SEP]
+        sel = sel[~zona[np.clip(np.round(cy[sel]).astype(np.int64), 0, h - 1), np.clip(np.round(cx[sel]).astype(np.int64), 0, w - 1)]]
         # Entre las de la misma ronda, por prioridad: ninguna a menos de SEP de otra aceptada antes.
         sel = sel[np.argsort(-prio[sel])]
         celdas, acept = {}, []
@@ -292,6 +302,8 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             continue
         acept = np.array(acept)
         n = len(acept)
+        ids = siguiente_id + np.arange(n)
+        siguiente_id += n
         py = np.concatenate([cy[acept], cy[acept]]).astype(np.float64)
         px = np.concatenate([cx[acept], cx[acept]]).astype(np.float64)
         sentido = np.concatenate([np.ones(n), -np.ones(n)])
@@ -313,13 +325,14 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             delante = dtest + 0.75
             fy = np.clip((yy + ddy * delante) * ss + (ss - 1) / 2, 0, H - 1).round().astype(np.int64)
             fx = np.clip((xx + ddx * delante) * ss + (ss - 1) / 2, 0, W - 1).round().astype(np.int64)
-            choca = choque[fy, fx] > 0
+            dueño = choque[fy, fx]
+            choca = (dueño > 0) & (dueño != ids[idx % n])
             sigue = en & ~choca & (nrm > 1e-6) & ~gira & (rad > 0.15 * ss)
             sigue &= map_coordinates(perm, [yy, xx], order=0) > 0.5
             sigue &= ~((sentido[idx] > 0) & (map_coordinates(vaguada, [yy, xx], order=1, mode='nearest') >= 0.5))
             Y, X = yy[sigue] * ss + (ss - 1) / 2, xx[sigue] * ss + (ss - 1) / 2
             Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
-            sellar_choque(Yi, Xi, 1)
+            sellar_choque(Yi, Xi, ids[idx[sigue] % n])
             reg_l.append(idx[sigue] % n); reg_y.append(Y); reg_x.append(X); reg_r.append(np.minimum(rad[sigue] * ANCHO_JL, ANCHO_MAX * ss / 2))
             if DIAG is not None:
                 for nom, cond in (('borde', ~en), ('choque', en & choca), ('gira', en & ~choca & gira)):
@@ -334,19 +347,27 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
         largo = np.bincount(lid, minlength=n) * 0.5
         queda = largo[lid] >= LARGO_MIN
         Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
-        sellar_choque(Yi[~queda], Xi[~queda], -1)
-        Y, X, R, Yi, Xi = Y[queda], X[queda], R[queda], Yi[queda], Xi[queda]
+        # Las descartadas devuelven su zona de choque; las que quedan la vuelven a sellar (la descartada pudo pisarla).
+        sellar_choque(Yi[~queda], Xi[~queda], 0)
+        sellar_choque(Yi[queda], Xi[queda], ids[lid[queda]])
+        Y, X, R = Y[queda], X[queda], R[queda]
+        hechas_y.append(Y); hechas_x.append(X); hechas_r.append(R)
+        cy1 = np.round((Y - (ss - 1) / 2) / ss).astype(np.int64)
+        cx1 = np.round((X - (ss - 1) / 2) / ss).astype(np.int64)
+        base = (np.clip(cy1, 0, h - 1) + r_z) * (w + 2 * r_z) + np.clip(cx1, 0, w - 1) + r_z
+        zona_p.ravel()[(base[None, :] + plano_z[:, None]).ravel()] = True
+        if DIAG is not None:
+            DIAG['lineas'] = DIAG.get('lineas', 0) + int((largo >= LARGO_MIN).sum())
+            DIAG['descartadas'] = DIAG.get('descartadas', 0) + int(((largo > 0) & (largo < LARGO_MIN)).sum())
+    # La tinta de todas las líneas que quedan, de una vez (sello antialias de su ancho en el lienzo ×ss).
+    if hechas_y:
+        Y, X, R = (np.concatenate(v) for v in (hechas_y, hechas_x, hechas_r))
+        Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
         for oy, ox in off_t:
             y2, x2 = Yi + oy, Xi + ox
             cob = np.clip(R + 0.5 - np.hypot(y2 - Y, x2 - X), 0, 1)
             m = (cob > 0) & (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W)
             np.maximum.at(tinta, (y2[m], x2[m]), cob[m])
-        centros[np.clip(np.round((Y - (ss - 1) / 2) / ss).astype(np.int64), 0, h - 1),
-                np.clip(np.round((X - (ss - 1) / 2) / ss).astype(np.int64), 0, w - 1)] = True
-        if DIAG is not None:
-            DIAG['lineas'] = DIAG.get('lineas', 0) + int((largo >= LARGO_MIN).sum())
-            DIAG['descartadas'] = DIAG.get('descartadas', 0) + int(((largo > 0) & (largo < LARGO_MIN)).sum())
-            DIAG['largo_medio'] = round(float(largo[largo >= LARGO_MIN].mean()), 1) if (largo >= LARGO_MIN).any() else 0
     return tinta
 
 
