@@ -207,6 +207,9 @@ const pasos = [
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
   ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
+  // Agua viva del satélite solo a escala de calle (17-11): Nuuk z17 era la foto EOX ampliada ×16 (borrón 3,35, borde recto
+  // 0,43); GEBCO como dato y peso por metros por píxel (0 a escala de región: el mar de la foto no cambia).
+  ['Satélite: agua viva a escala de calle (Nuuk z17), foto intacta a escala de región', 'node', ['scripts/prueba-agua-satelite.mjs']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],

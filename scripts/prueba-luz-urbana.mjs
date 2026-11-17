@@ -25,7 +25,8 @@
 //     pin (su cartela blanca contaba como «luz» a R/B 1,0: la mitad de lo encendido del cazador) y en PNG (el JPEG de
 //     Chromium es 4:2:0 y diluye el color de las farolas de 1 px: R/B 1,68 → 1,56). Pide la tesela z+1 (la que calibran
 //     6–9), el sodio de noche dramática llega al fotograma (R/B, ámbar, encendido y grano) y «luces» sigue siendo la mezcla.
-//     Antes del arreglo (tesela de z10 al 85 %): R/B 1,52, ámbar 40 %, encendido 2,4 %, coherencia 0,55.
+//     Antes (tesela de z10 al 85 %, película por canal): R/B 1,52, ámbar 40 %, encendido 2,4 %, coherencia 0,55; ahora
+//     1,67 / 62 % / 4,8 % / 0,47 (node 1,74 / 67 %; ISS035 1,78 / 65 % / 13,5 % / 0,49).
 // Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
 // Uso: node scripts/prueba-luz-urbana.mjs [--sin-navegador] [--dist=carpeta]   (10 sirve dist/: `npm run build` antes)
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -44,7 +45,7 @@ const mal = (m) => { fallos++; console.error('MAL:', m); };
 const tmp = join(RAIZ, '.tmp', 'prueba-luz-urbana');
 mkdirSync(tmp, {recursive: true});
 const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
-writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {peliculaDe, tierraPelicula} from '${join(RAIZ, 'src/lente-mapa.ts')}';\n`);
+writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {peliculaDe, tierraPelicula, curvaFilmica, curvaLuminancia} from '${join(RAIZ, 'src/lente-mapa.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
   '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
 writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
@@ -52,7 +53,7 @@ globalThis.location = new URL('http://127.0.0.1/render.html');
 globalThis.document = {baseURI: 'http://127.0.0.1/render.html'};
 const fetchReal = globalThis.fetch;
 globalThis.fetch = async () => ({ok: false, json: async () => ({})});
-const {construirEstilo, peliculaDe, tierraPelicula} = await import(salida);
+const {construirEstilo, peliculaDe, tierraPelicula, curvaFilmica, curvaLuminancia} = await import(salida);
 // La película de los estilos de noche no comprime la croma de «la tierra» (17-11): lo cálido y claro de noche es luz emitida.
 // Con la compresión, el sodio de la tesela (R/B ~1,9) salía en el barrido de noche dramática a R/B 1,21 y ámbar 3 %.
 {
@@ -60,6 +61,20 @@ const {construirEstilo, peliculaDe, tierraPelicula} = await import(salida);
   console.log(`Película: tierraPelicula lleva el sodio de R/B ${(sodio[0] / sodio[2]).toFixed(2)} a ${(r / b).toFixed(2)}; en los estilos de noche no se aplica`);
   for (const id of ['luces', 'noche-dramatica', 'noche']) if (peliculaDe(id, 0)?.cromaTierra !== 0) mal(`${id}: la película comprime la croma de las luces como si fueran tierra`);
   if ((peliculaDe('hiperreal', 0)?.cromaTierra ?? 1) !== 1) mal('hiperreal: la película ya no comprime la croma de la tierra');
+  // Y la curva va por LUMINANCIA en los estilos de noche (17-11, noche-ambar-nuuk): por canal, el hombro (desde 0,70)
+  // comprimía el rojo del sodio claro y lo volvía crema (en el navegador, Nueva York de noche dramática: lo encendido R/B
+  // 1,63 → 1,47 y ámbar 57 → 31 % solo por la curva; ISS035-E-8056: 1,78 / 65 %). Sodio claro de la tesela (R/B 2,2).
+  const claro = [0.95, 0.77, 0.43];
+  const canal = claro.map((v) => curvaFilmica(v)), lum = curvaLuminancia(...claro, ...canal);
+  const rb = (c) => c[0] / c[2], Y = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  console.log(`Curva de noche: sodio claro R/B ${rb(claro).toFixed(2)} → por canal ${rb(canal).toFixed(2)} · por luminancia ${rb(lum).toFixed(2)} (luminancia ${Y(canal).toFixed(3)} = ${Y(lum).toFixed(3)})`);
+  if (peliculaDe('noche-dramatica', 0)?.luzLum !== 1) mal('noche dramática: la película va por canal (el sodio claro sale crema)');
+  for (const id of ['luces', 'noche']) if (peliculaDe(id, 0)?.luzLum) mal(`${id}: la película cambió (este arreglo es solo de noche dramática)`);
+  if (peliculaDe('hiperreal', 0)?.luzLum) mal('hiperreal: la película va por luminancia (cambia la tierra al sol)');
+  if (Math.abs(rb(lum) - rb(claro)) > 0.02) mal(`curva por luminancia: el sodio cambia de color (R/B ${rb(claro).toFixed(2)} → ${rb(lum).toFixed(2)})`);
+  if (Math.abs(Y(lum) - Y(canal)) > 0.002) mal('curva por luminancia: no da la luminancia de la curva');
+  const sat = curvaLuminancia(1, 0.9, 0.3, 1, 0.92, 0.3);
+  if (Math.max(...sat) > 1 + 1e-6) mal(`curva por luminancia: un canal pasa de 1 (${sat.map((v) => v.toFixed(3))})`);
 }
 const aZoom = (v, z) => {
   if (typeof v === 'number') return v;
@@ -83,8 +98,11 @@ for (const id of ['luces', 'noche-dramatica', 'noche']) {
   // tileSize 256 con imágenes de 512 (17-11): a zoom z se pinta la tesela z+1, la que calibran 6–9 (con 512, la de z ampliada).
   if (!f || f.type !== 'raster' || f.tileSize !== 256 || !String(f.tiles?.[0]).includes(ruta)) mal(`${id}: fuente de luz urbana mal declarada (${f?.tileSize} px, ${f?.tiles?.[0]})`);
   const op = (z) => aZoom(capa.paint['raster-opacity'], z);
-  // Entera en los dos estilos (17-11): al 85 % en noche dramática pasaba el hormigón a la luna bajo el velo (ámbar 57 → 40 %).
-  for (const z of [9, 10, 11, 12]) if (op(z) < 0.99) mal(`${id}: luz urbana a z${z} solo al ${op(z).toFixed(2)}`);
+  // Entera en los dos estilos (17-11, noche-ambar-nuuk): la tesela ya es la exposición calibrada con su foto de la ISS, velo
+  // negro incluido; al 85 % (noche dramática) la luz bajaba y la luna asomaba por el velo: en el navegador el sodio salía
+  // crema (R/B de lo encendido 1,50, ámbar 35 % sin la cartela, frente a 1,67 / 62 % de la misma tesela entera).
+  const min = 0.999;
+  for (const z of [9, 10, 11, 12]) if (op(z) < min) mal(`${id}: luz urbana a z${z} solo al ${op(z).toFixed(2)}`);
   for (const z of [7, 14]) if (op(z) > 0.01 && z >= (capa.minzoom ?? 0) && z < (capa.maxzoom ?? 24)) mal(`${id}: luz urbana a z${z} (${op(z).toFixed(2)})`);
   // Debajo de las calles vectoriales (que la relevan de cerca).
   const i = e.layers.indexOf(capa), j = e.layers.findIndex((l) => l.id.startsWith('luces-calle-'));
@@ -297,7 +315,12 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
     if (d.trama > 0.3) mal(`trama periódica en la luz urbana (${r.split('/').pop()}: ${d.trama})`);
   }
 }
-// ── 10) El fotograma del navegador ──────────────────────────────────────────────────────────────────────────────────
+// 10) En el NAVEGADOR (17-11; salvo --sin-navegador; sirve dist/: `npm run build` antes): Nueva York a z10 / 25° en noche
+//     dramática y luces por render.html con el compositor entero (scripts/qa/fotograma-navegador.mjs), sin el pin (su cartela
+//     blanca, R/B 1,0, era entre un tercio y la mitad de lo encendido) y en PNG (el JPEG de Chromium del cazador es 4:2:0 y
+//     diluye el color de las farolas de 1 px: R/B 1,68 → 1,56). Pérdidas medidas entre la tesela y el fotograma y arregladas:
+//     la luz urbana al 85 % (la luna asomaba por su velo), la curva de la película por canal (comprimía el rojo del sodio
+//     claro: curva por luminancia, noche-ambar-nuuk) y la tesela de z en vez de la z+1 que calibran 6–9 (tileSize 256).
 if (!process.argv.includes('--sin-navegador')) {
   const dist = process.argv.find((a) => a.startsWith('--dist='))?.slice(7);
   const sitio = ['nueva-york', 'Nueva York', 'New York', -73.985, 40.748, 'ciudad densa'];
@@ -312,14 +335,15 @@ if (!process.argv.includes('--sin-navegador')) {
   const zs = [...new Set(r[0].teselas.map((p) => +p.split('/').at(-3)))];
   console.log(`Teselas de luz urbana pedidas a zoom ${r[0].zoom}: z${zs.join(', z')}`);
   if (!zs.length || zs.some((z) => z !== Math.round(r[0].zoom) + 1)) mal(`el navegador pinta la luz urbana de z${zs.join('/')} a zoom ${r[0].zoom} (debe ser la z+1 que calibra la prueba)`);
-  // Lo que se pierde entre la tesela y el fotograma: solo el hombro de la película (−0,1 de R/B y −10 puntos de ámbar en lo
-  // más claro) y la profundidad de campo (arriba y abajo, −2 puntos de encendido). Antes: R/B 1,52, ámbar 40 %, 2,4 %, coherencia 0,55.
-  if (!(nd.rb_luz >= 1.5)) mal(`noche dramática en el navegador: R/B de lo encendido ${nd.rb_luz} (< 1,5; ISS035 1,78)`);
-  if (!(nd.ambar_luz >= 0.45)) mal(`noche dramática en el navegador: ámbar ${nd.ambar_luz} (< 0,45; ISS035 0,65)`);
+  // Entre la tesela y el fotograma solo se pierde ya la profundidad de campo (arriba y abajo, −2 puntos de encendido).
+  // Antes (f1a4df7a): R/B 1,52, ámbar 40 %, encendido 2,4 %, coherencia 0,55; con la luz entera y la curva por luminancia
+  // (e1cd104a): 1,63 / 58 % / 3,3 % / 0,56; con la tesela z+1: 1,67 / 62 % / 4,8 % / 0,47.
+  if (!(nd.rb_luz >= 1.6)) mal(`noche dramática en el navegador: R/B de lo encendido ${nd.rb_luz} (< 1,6: el sodio sale crema; ISS035 1,78)`);
+  if (!(nd.ambar_luz >= 0.55)) mal(`noche dramática en el navegador: ámbar ${nd.ambar_luz} (< 0,55; ISS035 0,65)`);
   if (!(nd.luz >= 0.04)) mal(`noche dramática en el navegador: encendido ${(nd.luz * 100).toFixed(1)} % (< 4 %; ISS035 13,5 %)`);
   if (!(nd.coherencia_luz <= 0.5)) mal(`noche dramática en el navegador: coherencia ${nd.coherencia_luz} (> 0,5: mancha, no grano de farolas)`);
   if (!(nd.nucleo_p99 >= 3)) mal(`noche dramática en el navegador: núcleo p99 ×${nd.nucleo_p99} (< 3)`);
-  if (so && !(nd.rb_luz >= so.rb_luz - 0.25 && nd.ambar_luz >= so.ambar_luz - 0.2))
+  if (so && !(nd.rb_luz >= so.rb_luz - 0.15 && nd.ambar_luz >= so.ambar_luz - 0.1))
     mal(`el navegador pierde el sodio de la tesela: R/B ${so.rb_luz} → ${nd.rb_luz}, ámbar ${so.ambar_luz} → ${nd.ambar_luz}`);
   if (!(lu.ambar_luz <= 0.3 && lu.rb_luz <= 1.4)) mal(`luces en el navegador: ámbar ${lu.ambar_luz} / R/B ${lu.rb_luz}: ya no es la mezcla (≤ 0,3 / ≤ 1,4)`);
   if (!(lu.coherencia_luz <= 0.5)) mal(`luces en el navegador: coherencia ${lu.coherencia_luz} (> 0,5)`);
