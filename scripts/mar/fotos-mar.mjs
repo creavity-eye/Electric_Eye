@@ -27,6 +27,10 @@ export const CASOS_MAR = [
   ['mar-del-norte-z11', [4.0, 52.2], 10.91, 0, 0, 'mar-del-norte-z11-eox'],
   ['mar-del-norte-z15', [4.245, 52.11], 14.91, 0, 0, 'mar-del-norte-z15-eox'],
   ['sanandres-z11', [-81.70, 12.55], 10.91, 0, 0, 'caribe-sanandres-z11-eox'],
+  ['sanandres-z14', [-81.68, 12.58], 13.91, 0, 0, 'caribe-sanandres-z14-eox'],
+  // Nuuk z17 como el barrido global (scripts/qa/global.mjs, groenlandia t=10: 45° de inclinación). Referente: Bing aéreo
+  // (execution/referentes_contraste.py --fuentes=bing --sitios=groenlandia --zooms=17): mar azul marino casi negro y liso.
+  ['nuuk-z17', [-51.722, 64.175], 17, 45, 0, null],
 ];
 const casos = op('casos', '') ? CASOS_MAR.filter((c) => op('casos').split(',').includes(c[0])) : CASOS_MAR;
 const ESTILOS = op('estilos', 'hiperreal').split(',');

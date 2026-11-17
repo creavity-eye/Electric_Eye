@@ -47,7 +47,9 @@ SITIOS = [
 
 
 def tesela(fuente, z, x, y):
-    url = FUENTES[fuente][0].format(z=z, x=x, y=y, yt=(2 ** z - 1 - y))
+    # {q}: clave de cuadrante de Bing (dígito por nivel: 1 = este, 2 = sur).
+    q = ''.join(str(((x >> i) & 1) + 2 * ((y >> i) & 1)) for i in range(z - 1, -1, -1))
+    url = FUENTES[fuente][0].format(z=z, x=x, y=y, yt=(2 ** z - 1 - y), q=q)
     cache = R / '.tmp' / 'ref' / 'cache' / fuente / str(z) / str(x) / f'{y}.jpg'
     if cache.exists():
         return Image.open(cache).convert('RGB')

@@ -32,6 +32,8 @@ NUEVAS = {
     'natgeo': (ESRI.format('NatGeo_World_Map'), 'Esri / National Geographic World Map (atlas)', 16),
     'topo': (ESRI.format('World_Topo_Map'), 'Esri World Topographic Map', 19),
     'relieve': (ESRI.format('World_Shaded_Relief'), 'Esri World Shaded Relief', 13),
+    # Bing aéreo (Maxar / Vexcel): solo medida, no se distribuye. Teselas por clave de cuadrante.
+    'bing': ('https://ecn.t0.tiles.virtualearth.net/tiles/a{q}.jpeg?g=1', 'Bing aéreo (Microsoft, Maxar, Vexcel)', 19),
     'otm': ('https://tile.opentopomap.org/{z}/{x}/{y}.png', 'OpenTopoMap (CC BY-SA)', 17),
     'carto-dark': ('https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', 'CARTO Dark Matter (CC BY 3.0, datos OSM)', 20),
     'carto-light': ('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', 'CARTO Positron (CC BY 3.0, datos OSM)', 20),

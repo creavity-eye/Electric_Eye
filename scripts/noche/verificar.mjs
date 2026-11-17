@@ -316,6 +316,10 @@ const pasos = [
   // Mar claro (13-11): el Mediterráneo salía azul pizarra (R/B 0,62–0,77) y de cerca el agua era un dibujo blando de baldosas
   // (trama 0,23–0,46); medido contra la ortofoto IGN y Sentinel-2 (execution/medir_mar.py). Calibración: el antes falla.
   ['Mar claro: color del agua contra IGN/Sentinel-2 y oleaje de foto aérea sin trama', 'python3', ['scripts/prueba-mar-claro.py', String(PUERTO_BASE + 16012)]],
+  // Fondo visible (17-11): el fondo de arena y praderas del agua clara se fiaba de GEBCO solo y pintaba de turquesa con
+  // manchas de «Posidonia» el puerto de Nuuk (z17) y las calanques (z15), azul marino casi negro en Bing e IGN. Ahora pide
+  // evidencia (foto EOX turquesa en la costa, celda GEBCO sin tierra lejos de ella); San Andrés y Mallorca la conservan.
+  ['Fondo visible solo con evidencia de agua somera: Nuuk y calanques sin turquesa falso, Caribe y calas con él', 'python3', ['scripts/prueba-fondo-visible.py', String(PUERTO_BASE + 16015)]],
   // Mar cerca (13-11): un islote que falta en el mar de OSM salía cubierto de agua; el relieve real lo devuelve a tierra.
   ['Islotes: el relieve real devuelve a tierra lo que el mar de OSM no recorta (sin mover la orilla buena)', 'node', ['scripts/prueba-islotes-relieve.mjs']],
   ['Capas animadas: determinismo y progreso', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-capas-animadas.mjs', String(PUERTO_BASE + 29)]],
