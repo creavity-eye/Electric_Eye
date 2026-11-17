@@ -27,7 +27,7 @@ export type PlanComposicion = {
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
   foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
   sepia?: number;
-  pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
+  pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luzLum?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
     mascara?: CanvasImageSource; halation: number};
   lente?: {vineta: number; grano: number; fotograma: number; tesela: HTMLCanvasElement};
   /** Perfil: mide cada paso (espera a la GPU con una lectura de 1 px). */
@@ -120,7 +120,7 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float brumaMar[17];
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float luzLum; uniform float brumaMar[17];
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 uniform float sepia1, sepia2;
 uniform float hayMascara;
@@ -294,6 +294,13 @@ void main() {
     if (p3 < 1. && c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
       float a = min(.85, (c0.b - c0.r + 4.) / 24.);
       r += (Lp(c.r, 3) - r) * a; b += (Lp(c.b, 3) - b) * a;
+    }
+    if (luzLum > 0. && p3 < 1.) { // curva por luminancia (curvaLuminancia de src/lente-mapa.ts)
+      float Yi = dot(c, vec3(.2126, .7152, .0722)), Yo = .2126 * r + .7152 * g + .0722 * b;
+      vec3 cl = c * (Yo / max(Yi, 1e-4)); float ml = max(cl.r, max(cl.g, cl.b));
+      if (ml > 1.) cl = vec3(Yo) + (cl - vec3(Yo)) * (1. - Yo) / max(ml - Yo, 1e-4);
+      float wl = luzLum * (1. - p3);
+      r += (cl.r - r) * wl; g += (cl.g - g) * wl; b += (cl.b - b) * wl;
     }
     float Y = .2126 * r + .7152 * g + .0722 * b;
     { // croma de la tierra tras el calor (tierraPelicula de src/lente-mapa.ts)
@@ -678,6 +685,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       gl.uniform1f(uber.u('hayMascara'), peli.mascara ? 1 : 0);
       gl.uniform1f(uber.u('aireMar'), peli.aireMar ?? 0);
       gl.uniform1f(uber.u('cromaT'), peli.cromaTierra ?? 1);
+      gl.uniform1f(uber.u('luzLum'), peli.luzLum ?? 0);
       gl.uniform1fv(uber.u('brumaMar'), brumaMar17(peli.brumaMar));
       pendiente |= E.peli;
       if (peli.halation > 0) {

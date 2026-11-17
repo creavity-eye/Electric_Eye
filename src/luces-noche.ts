@@ -143,7 +143,12 @@ export const HALO_REGION = 0.04;
 export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] => {
   const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
   const capas: LayerSpecification[] = [
-    capaLuzUrbana(fuerza),
+    // La luz urbana va SIEMPRE entera (17-11, noche-ambar-nuuk): su tesela ya es la exposición calibrada con la foto de la
+    // ISS de su estilo, velo negro incluido (suelo·(1 − velo)·(1 − luz) + color·luz como UNA capa de alfa A,
+    // servidor/luces-teselas.mjs). Al 85 % en noche dramática la luz bajaba ×0,85 y el suelo de la luna asomaba por el velo:
+    // en el navegador el sodio salía crema (lo encendido R/B 1,50 y ámbar 35 % sin la cartela, frente a 1,67 / 62 % de la
+    // misma tesela compuesta entera; ISS035-E-8056: 1,78 / 65 %). La «fuerza» del estilo queda para las líneas de cerca.
+    capaLuzUrbana(),
     // Tejido urbano encendido: a z8–12 la trama de calles cae por debajo del píxel y se ve como un brillo medio; de cerca
     // (z ≥ 13, calles resueltas) se apaga: entre calles hay manzanas oscuras (Central Park negro en las fotos de la ISS).
     {id: 'luces-tejido', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: LUCES_INI,

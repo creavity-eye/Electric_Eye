@@ -15,6 +15,38 @@ import {GLSL_RECORTES, muestreadorDatos, recortesTeselas, soltarMuestreadores} f
 
 export const ID_AGUA = 'agua-viva';
 export const FUENTE_GEBCO = 'gebco';
+/** Capa que solo carga la batimetría (no pinta) en los estilos sin mar de GEBCO propio (satélite). */
+export const ID_GEBCO_DATOS = 'mar-gebco-datos';
+/**
+ * Agua viva solo a escala de calle (satélite, 17-11): metros por píxel de pantalla en que empieza a entrar y en que está
+ * entera. La foto de EOX tiene 10 m: a 6 m/px se amplía ×1,7 (aún es la foto) y a 3 m/px ×3,3 (bloques del mosaico y
+ * borrón: Nuuk z17, ×16, borrón 3,35). Por metros y no por zoom: a 64° de latitud el mismo zoom es ×2,3 más cerca.
+ */
+export const AGUA_SOLO_CALLE: [number, number] = [6, 3];
+/** Peso del agua viva a escala de calle a m metros por píxel (0 a escala de región, 1 de cerca). */
+export const pesoAguaCalle = (m: number): number => {
+  const [a, b] = AGUA_SOLO_CALLE;
+  const x = Math.min(1, Math.max(0, (a - m) / (a - b)));
+  return x * x * (3 - 2 * x);
+};
+/**
+ * Latitudes (|°|) en que deja de haber fondo fiable para el agua a escala de calle (17-11, noche-ambar-nuuk): al norte de
+ * 60° GEBCO (celda de ~450 m, sin sondeos de puerto) y Terrarium (sin SRTM) dicen «somero» donde el fiordo es hondo; en
+ * Nuuk z17 el hiperreal pintaba con esa profundidad el fondo de las calas del Mediterráneo y salía un Caribe turquesa (Bing
+ * aéreo del mismo encuadre: mar casi negro azulado, 2, 14, 23). Rampa de 58 a 60°.
+ */
+export const LAT_SIN_FONDO: [number, number] = [58, 60];
+/**
+ * Peso (0–1) del agua «fiel a la foto» (sin la subida de cine ni el fondo dibujado con la profundidad de GEBCO): 1 en el
+ * satélite (la foto manda siempre); en el hiperreal, solo a escala de calle (pesoAguaCalle) y donde no hay fondo fiable
+ * (|lat| ≥ 60°): Marsella y Urabá no cambian.
+ */
+export const pesoAguaFiel = (soloCalle: boolean, lat: number, m: number): number => {
+  if (soloCalle) return 1;
+  const [a, b] = LAT_SIN_FONDO;
+  const x = Math.min(1, Math.max(0, (Math.abs(lat) - a) / (b - a)));
+  return x * x * (3 - 2 * x) * pesoAguaCalle(m);
+};
 
 /** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
 export const SOL = {acimut: 315, altura: 38};
@@ -144,6 +176,7 @@ uniform float u_hayColor;
 uniform sampler2D u_foto;      // foto EOX de la misma tesela (fuente img-hiperreal): evidencia de fondo visible
 uniform vec3 u_subF;           // parte de la tesela de foto que cubre esta tesela de costa (origen, tamaño)
 uniform float u_hayFoto;       // 1 = hay foto cargada para esta tesela de costa
+uniform float u_fiel;    // 1 = color del agua fiel a la foto (satélite): sin la subida «de cine» del agua vista en oblicuo
 uniform vec4 u_diag;     // diagnóstico (window.eeAguaDiag): x = activo, y = color de tesela
 out vec4 fragColor;
 ${GLSL_RECORTES}
@@ -456,7 +489,9 @@ void main() {
     // las ortofotos), y la subida entera sacaba el Caribe hondo a z7 claro y azul (Lab 20/5/−25 frente a EOX 12/3/−18,
     // ΔE 11; el agua sola: (26, 49, 88) = (17, 32, 57) × 1,75 × 0,88). En planta queda el 35 % de la subida: Caribe
     // ΔE ~3, Marsella luz ~0,12 como la ortofoto IGN (0,11–0,12); con la cámara a 40–60° (V.z ≤ 0,7), la subida entera.
-    float subida = mix(0.35, 1.0, smoothstep(0.96, 0.70, V.z));
+    // Satélite (u_fiel, 17-11): la foto es la referencia también en oblicuo; Nuuk real a z17 (Bing aéreo, 45°) es un mar
+    // azul noche (9, 21, 28) y con la subida entera salía (19, 55, 97).
+    float subida = mix(0.35, 1.0, smoothstep(0.96, 0.70, V.z)) * (1.0 - u_fiel);
     reg *= (lr + subida * (0.15 - 0.5 * lr)) / max(lr, 1e-3);
     cuerpo = reg * (1.0 + 0.30 * gran + 0.15 * med + 0.10 * meso);
     cuerpo = mix(cuerpo, cuerpo * vec3(1.05, 1.02, 0.95), 0.2 * pluma);
@@ -506,10 +541,15 @@ void main() {
     }
     // Donde ya no llega luz del fondo (T < 1e-12 en los tres canales: agua clara de > ~400 m, turbia de > ~15 m) la mezcla
     // no cambia ni el último bit del cuerpo: el fondo no se calcula.
-    if (evid > 0.0 && max(max(T.r, T.g), T.b) > 1e-12) {
+    // Satélite (u_fiel): sin fondo inventado. El reparto de arena y praderas es de las calas del Mediterráneo y la
+    // profundidad de GEBCO (celda de ~450 m) dice «somero» en todo el puerto de Nuuk, que es hondo y azul noche en la foto
+    // real (Bing aéreo z17): salía un Caribe turquesa con manchas de Posidonia. Allí el color es el de la foto y nada más.
+    // Hiperreal al norte de 60° a escala de calle (pesoAguaFiel, 17-11): lo mismo, con peso (Nuuk z17 salía un Caribe).
+    // Y en el hiperreal, solo con evidencia de agua somera (evid, arriba).
+    if (u_fiel < 0.999 && evid > 0.0 && max(max(T.r, T.g), T.b) > 1e-12) {
       float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
       vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
-      cuerpo = mix(cuerpo, fondo, T);
+      cuerpo = mix(cuerpo, fondo, T * (1.0 - u_fiel));
     }
   }
   // Vetas de viento («slicks» y zarpazos, 0,2–1 km, alargadas con el viento): lo que da textura al mar a z12–16 en una
@@ -671,6 +711,8 @@ export class CapaAgua implements CustomLayerInterface {
   opacidad = 1;
   /** Mar de cartografía (estilos gráficos) en vez de agua fotorrealista. */
   carta = false;
+  /** Solo a escala de calle (satélite): a escala de región el mar es la foto tal cual (pesoAguaCalle). */
+  soloCalle = false;
   private map?: MapLibre;
   private progs = new Map<string, {p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>}>();
   private vbo?: WebGLBuffer;
@@ -715,7 +757,7 @@ export class CapaAgua implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_fondo', 'u_offF', 'u_modFondo', 'u_tc', 'u_tmo', 'u_mss',
-      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_foto', 'u_subF', 'u_hayFoto']) {
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel', 'u_foto', 'u_subF', 'u_hayFoto']) {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
@@ -727,6 +769,10 @@ export class CapaAgua implements CustomLayerInterface {
     const map = this.map;
     const gestor = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_GEBCO];
     if (!map || !gestor || this.opacidad <= 0) return;
+    // Satélite: por metros por píxel del centro (el cuadro inclinado tiene más lejos su fondo, que a esta escala sigue cerca).
+    const latC = map.getCenter().lat, mPx = (40075016.686 * Math.cos((latC * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+    const opacidad = this.opacidad * (this.soloCalle ? pesoAguaCalle(mPx) : 1);
+    if (opacidad <= 0) return;
     const coords = gestor.getVisibleCoordinates().slice().sort((a, b) => a.overscaledZ - b.overscaledZ);
     if (!coords.length) return;
     const {p, u} = this.programa(gl, o.shaderData);
@@ -814,7 +860,7 @@ export class CapaAgua implements CustomLayerInterface {
     // A escala de ciudad la máscara de GEBCO (~450 m) es más gruesa que la orilla de la foto: se funde a 0 entre z 10 y
     // 11,5, como el velo del mar (src/estilos.ts, VELO_MAR_ZOOM).
     // Mar hondo sí sigue de cerca (crítico 12-11: sin él, el mar abierto a z14–17 era un azul liso o una trama repetida).
-    gl.uniform1f(u.u_opacidad, this.opacidad);
+    gl.uniform1f(u.u_opacidad, opacidad);
     gl.uniform1f(u.u_carta, this.carta ? 1 : 0);
     gl.uniform1f(u.u_ciudad, Math.min(1, Math.max(0, (zoom - 10) / 1.5)));
     gl.uniform1f(u.u_zoom, zoom);
@@ -832,6 +878,7 @@ export class CapaAgua implements CustomLayerInterface {
     const gestorCosta = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_AGUA];
     const wCosta = this.carta || !gestorCosta ? 0 : Math.min(1, Math.max(0, (zoom - 10.3) / 0.7));
     gl.uniform1f(u.u_hayColor, colorAgua.listo ? 1 : 0);
+    gl.uniform1f(u.u_fiel, pesoAguaFiel(this.soloCalle, latC, mPx));
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, colorAgua.tex(gl));
     gl.uniform1i(u.u_colorAgua, 4);
@@ -908,7 +955,7 @@ export class CapaAgua implements CustomLayerInterface {
     // pintaba de agua azul en escalones aunque OSM y la foto dicen tierra): allí manda la orilla de OSM, también en tierra.
     {
       gl.uniform1f(u.u_modoCosta, 0);
-      gl.uniform1f(u.u_opacidad, this.opacidad);
+      gl.uniform1f(u.u_opacidad, opacidad);
       const tapan = wCosta >= 0.999 ? costaDibujable.map((t) => t.c) : [];
       const recortesTodos = recortesTeselas([...coords, ...tapan]);
       const recortes = new Map(coords.map((c) => [c, recortesTodos.get(c)!]));
@@ -923,7 +970,7 @@ export class CapaAgua implements CustomLayerInterface {
     // Pase de costa.
     if (wCosta > 0 && gestorCosta) {
       gl.uniform1f(u.u_modoCosta, 1);
-      gl.uniform1f(u.u_opacidad, this.opacidad * wCosta);
+      gl.uniform1f(u.u_opacidad, opacidad * wCosta);
       const todas = [...costaDibujable].sort((a, b) => a.c.overscaledZ - b.c.overscaledZ);
       const recortes = recortesTeselas(todas.map((t) => t.c));
       for (const [ci, {c, g: gC}] of todas.entries()) {
@@ -975,9 +1022,10 @@ const capas = new WeakMap<MapLibre, CapaAgua>();
  * Pone (o quita) el agua viva y le da el tiempo del vídeo. Se llama en cada pasada de capas (src/capas.ts) con el t del
  * fotograma: el agua no avanza sola. `antes`: id de la capa por debajo de la cual va (la primera de anotación).
  */
-export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}, carta = false): void => {
+export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}, carta = false,
+  soloCalle = false): void => {
   const hay = !!map.getLayer(ID_AGUA);
-  const base = ['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo'].filter((id) => map.getLayer(id));
+  const base = ['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo', ID_GEBCO_DATOS].filter((id) => map.getLayer(id));
   if (!activa || !map.getSource(FUENTE_GEBCO) || !base.length) {
     if (hay) map.removeLayer(ID_AGUA);
     return;
@@ -1013,10 +1061,12 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
     // Cambio de estilo en caliente: se recoloca (la carta va por encima del agua del plano).
     map.removeLayer(ID_AGUA);
     capa.carta = carta;
-    return fijarAgua(map, activa, t, sol, carta);
+    return fijarAgua(map, activa, t, sol, carta, soloCalle);
   }
   capa.carta = carta;
-  if (capa.t !== t || cambiaSol || cambiaModo) {
+  const cambiaCalle = capa.soloCalle !== soloCalle;
+  capa.soloCalle = soloCalle;
+  if (capa.t !== t || cambiaSol || cambiaModo || cambiaCalle) {
     capa.t = t;
     map.triggerRepaint();
   }

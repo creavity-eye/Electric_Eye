@@ -46,10 +46,13 @@ SITIOS = [
 ]
 
 
+def quadkey(x, y, z):
+    """Clave de tesela de Bing Maps (un dígito 0–3 por nivel)."""
+    return ''.join(str(((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1)) for i in range(z, 0, -1))
+
+
 def tesela(fuente, z, x, y):
-    # {q}: clave de cuadrante de Bing (dígito por nivel: 1 = este, 2 = sur).
-    q = ''.join(str(((x >> i) & 1) + 2 * ((y >> i) & 1)) for i in range(z - 1, -1, -1))
-    url = FUENTES[fuente][0].format(z=z, x=x, y=y, yt=(2 ** z - 1 - y), q=q)
+    url = FUENTES[fuente][0].format(z=z, x=x, y=y, yt=(2 ** z - 1 - y), q=quadkey(x, y, z))
     cache = R / '.tmp' / 'ref' / 'cache' / fuente / str(z) / str(x) / f'{y}.jpg'
     if cache.exists():
         return Image.open(cache).convert('RGB')

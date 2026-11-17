@@ -5,7 +5,8 @@ con teselas de 512 px, inclinación 0° / 25° / 45° a z6 / z10 / z14–17) par
 execution/medir_contraste.py, el mismo cálculo que el LAVADO de scripts/qa/detectores.mjs.
 
 Fuentes (libres): eox = Sentinel-2 cloudless 2016 de EOX (la foto base de hiperreal/satélite/tierra, CC BY 4.0),
-esri = World Imagery de Esri (Maxar/Earthstar; solo referencia de medida, no se distribuye).
+esri = World Imagery de Esri (Maxar/Earthstar; solo referencia de medida, no se distribuye); bing = Bing Maps aéreo
+(Microsoft), donde Esri no llega a escala de calle (Nuuk).
 
 Uso: python3 execution/referentes_contraste.py [--fuentes=eox,esri] [--sitios=selva-congo,…] [--zooms=6,10,14,17]
      [--guardar=DIR]   (sin --guardar solo mide; las teselas quedan en .tmp/ref/cache, bórralas al acabar)
@@ -32,8 +33,9 @@ NUEVAS = {
     'natgeo': (ESRI.format('NatGeo_World_Map'), 'Esri / National Geographic World Map (atlas)', 16),
     'topo': (ESRI.format('World_Topo_Map'), 'Esri World Topographic Map', 19),
     'relieve': (ESRI.format('World_Shaded_Relief'), 'Esri World Shaded Relief', 13),
-    # Bing aéreo (Maxar / Vexcel): solo medida, no se distribuye. Teselas por clave de cuadrante.
-    'bing': ('https://ecn.t0.tiles.virtualearth.net/tiles/a{q}.jpeg?g=1', 'Bing aéreo (Microsoft, Maxar, Vexcel)', 19),
+    # Bing Maps aéreo (17-11): donde Esri no tiene foto de calle (Nuuk: World Imagery solo llega a z13 y sobre el mar del
+    # puerto da «Map data not yet available»), la de Microsoft sí (z14–19). Solo referencia de medida.
+    'bing': ('https://ecn.t1.tiles.virtualearth.net/tiles/a{q}.jpeg?g=1', 'Bing Maps aéreo (Microsoft; solo referencia de medida)', 19),
     'otm': ('https://tile.opentopomap.org/{z}/{x}/{y}.png', 'OpenTopoMap (CC BY-SA)', 17),
     'carto-dark': ('https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', 'CARTO Dark Matter (CC BY 3.0, datos OSM)', 20),
     'carto-light': ('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', 'CARTO Positron (CC BY 3.0, datos OSM)', 20),

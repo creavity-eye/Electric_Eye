@@ -72,6 +72,15 @@ export type PeliculaMapa = {calidez: number; halation: number;
    * Nueva York en noche dramática: R/B de lo encendido 1,21 y ámbar 3 % con la tesela a R/B ~1,9; ISS035-E-8056: 1,78 y 65 %).
    */
   cromaTierra?: number;
+  /**
+   * Curva por LUMINANCIA (0–1, sin él 0): 1 en «noche dramática» (17-11, noche-ambar-nuuk; «luces» y «noche» quedan como
+   * estaban: su calibración es otra foto). La curva por canal comprime
+   * más el canal alto: con el hombro desde 0,70, el sodio claro (rojo alto, azul bajo) perdía el rojo y salía crema
+   * (Nueva York de noche dramática: lo encendido R/B 1,63 → 1,47, ámbar 57 → 31 %; ISS035-E-8056: 1,78 / 65 %). En una foto
+   * de noche lo claro es luz emitida y la cámara la deja de su color: se aplica la luminancia que da la curva con la
+   * cromaticidad de entrada (si un canal pasa de 1, se desatura hacia la luminancia, sin cambiarla).
+   */
+  luzLum?: number;
   /** Aire de la órbita sobre el agua (0 o sin él: nada; 1: entero); en la subida del mapa a la órbita (src/overlay.ts, aireMarOrbita). */
   aireMar?: number;
   /** Fuerza (0–1) de la perspectiva aérea en 17 filas (0 arriba, 1 abajo; degradadoPerspectiva): ese aire ya está pintado y el de la órbita no se suma encima. */
@@ -98,7 +107,20 @@ export const topeSaturacion = (R: number, G: number, B: number, s: number): [num
 export const ESTILOS_GRAFICOS = GRAFICOS;
 export const peliculaDe = (estilo: string | undefined, calidez: number): PeliculaMapa | null =>
   !estilo || GRAFICOS.has(estilo) ? null : estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica'
-    ? {calidez, halation: 0.32, cromaTierra: 0} : {calidez, halation: 0.2};
+    ? {calidez, halation: 0.32, cromaTierra: 0, ...(estilo === 'noche-dramatica' ? {luzLum: 1} : {})} : {calidez, halation: 0.2};
+
+/**
+ * Curva por luminancia (luzLum): color de entrada (0–1) y la salida de la curva por canal → la luminancia de esa salida con
+ * la cromaticidad de la entrada; si un canal pasa de 1, se desatura hacia esa luminancia. Misma cuenta en FS y compositor-gl.
+ */
+export const curvaLuminancia = (ri: number, gi: number, bi: number, ro: number, go: number, bo: number): [number, number, number] => {
+  const Yi = 0.2126 * ri + 0.7152 * gi + 0.0722 * bi, Yo = 0.2126 * ro + 0.7152 * go + 0.0722 * bo;
+  const k = Yo / Math.max(Yi, 1e-4);
+  let r = ri * k, g = gi * k, b = bi * k;
+  const mx = Math.max(r, g, b);
+  if (mx > 1) { const q = (1 - Yo) / Math.max(mx - Yo, 1e-4); r = Yo + (r - Yo) * q; g = Yo + (g - Yo) * q; b = Yo + (b - Yo) * q; }
+  return [r, g, b];
+};
 
 /** Curva fílmica por canal (0–1 → 0–1): pie suave, lineal en los medios, hombro exponencial hasta 0,95. */
 export const curvaFilmica = (x: number) => {
@@ -177,11 +199,11 @@ export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: num
 
 // Misma película en la GPU (WebGL2): leer 1920×1080 con getImageData costaba ~1,6 s por fotograma en SwiftShader
 // (prueba-agua-viva: hiperreal ×2,0 frente a tierra). Mismas curvas (LUT 256×1), misma protección del agua y del blanco.
-let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null; uT: WebGLUniformLocation | null; uB: WebGLUniformLocation | null; uC: WebGLUniformLocation | null} | null | false = null;
+let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null; uT: WebGLUniformLocation | null; uB: WebGLUniformLocation | null; uC: WebGLUniformLocation | null; uL: WebGLUniformLocation | null} | null | false = null;
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara, aireMar, cromaT; uniform float brumaMar[17]; out vec4 o;
+precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara, aireMar, cromaT, luzLum; uniform float brumaMar[17]; out vec4 o;
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
 float hombroE(float x){ float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
@@ -194,6 +216,13 @@ void main(){
   if (p3 < 1. && c0.b >= c0.r && c0.r + c0.g + c0.b < 330.) {
     float a = min(.85, (c0.b - c0.r + 4.) / 24.);
     r += (L(t.r,3) - r) * a; b += (L(t.b,3) - b) * a;
+  }
+  if (luzLum > 0. && p3 < 1.) { // curva por luminancia (curvaLuminancia en TS): la luz de noche conserva su color
+    float Yi = dot(t.rgb, vec3(.2126, .7152, .0722)), Yo = .2126*r + .7152*g + .0722*b;
+    vec3 cl = t.rgb * (Yo / max(Yi, 1e-4)); float ml = max(cl.r, max(cl.g, cl.b));
+    if (ml > 1.) cl = vec3(Yo) + (cl - vec3(Yo)) * (1. - Yo) / max(ml - Yo, 1e-4);
+    float wl = luzLum * (1. - p3);
+    r += (cl.r - r) * wl; g += (cl.g - g) * wl; b += (cl.b - b) * wl;
   }
   float Y = .2126*r + .7152*g + .0722*b;
   { // croma de la tierra tras el calor (tierraPelicula en TS); las piezas 3D no
@@ -231,7 +260,7 @@ void main(){
   o = vec4(r, g, b, t.a + (1. - t.a) * e);
 }`;
 const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
-  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource, aireMar = 0, brumaMar: readonly number[] = SIN_BRUMA, cromaT = 1): boolean => {
+  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource, aireMar = 0, brumaMar: readonly number[] = SIN_BRUMA, cromaT = 1, luzLum = 0): boolean => {
   if (glPeli === false) return false;
   if (!glPeli) {
     const c = document.createElement('canvas');
@@ -254,9 +283,9 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
     const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST), mx = tex(2, gl.LINEAR);
     gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'lut'), 1);
     gl.uniform1i(gl.getUniformLocation(pr, 'mascara'), 2);
-    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara'), uT: gl.getUniformLocation(pr, 'aireMar'), uB: gl.getUniformLocation(pr, 'brumaMar'), uC: gl.getUniformLocation(pr, 'cromaT')};
+    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara'), uT: gl.getUniformLocation(pr, 'aireMar'), uB: gl.getUniformLocation(pr, 'brumaMar'), uC: gl.getUniformLocation(pr, 'cromaT'), uL: gl.getUniformLocation(pr, 'luzLum')};
   }
-  const {c, gl, tx, lut, mx, uM, uT, uB, uC} = glPeli;
+  const {c, gl, tx, lut, mx, uM, uT, uB, uC, uL} = glPeli;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   gl.viewport(0, 0, w, h);
   const tabla = new Uint8Array(256 * 4);
@@ -271,6 +300,7 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
   gl.uniform1f(uT, aireMar);
   gl.uniform1fv(uB, brumaMar17(brumaMar));
   gl.uniform1f(uC, cromaT);
+  gl.uniform1f(uL, luzLum);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -358,8 +388,8 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
   const {lR, lG, lB, lN} = lutsPelicula(ctx.canvas, w, h, p);
   const aireMar = p.aireMar ?? 0, brumaMar = brumaMar17(p.brumaMar);
-  const cromaT = p.cromaTierra ?? 1;
-  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d, aireMar, brumaMar, cromaT)) {
+  const cromaT = p.cromaTierra ?? 1, luzLum = p.luzLum ?? 0;
+  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d, aireMar, brumaMar, cromaT, luzLum)) {
     const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     let ma: Uint8ClampedArray | null = null;
@@ -377,6 +407,11 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
       if (b0 >= r0 && r0 + g0 + b0 < 330) {
         const a = Math.min(0.85, (b0 - r0 + 4) / 24);
         r += (lN[r0] - r) * a; b += (lN[b0] - b) * a;
+      }
+      const p3 = ma && ma[i + 3] < 255 && ma[i + 3] >= 250 ? 1 : 0;
+      if (luzLum > 0 && !p3) { // curva por luminancia (misma cuenta que FS): la luz de noche conserva su color
+        const [rl, gl2, bl] = curvaLuminancia(r0 / 255, g0 / 255, b0 / 255, r / 255, g / 255, b / 255);
+        r += (255 * rl - r) * luzLum; g += (255 * gl2 - g) * luzLum; b += (255 * bl - b) * luzLum;
       }
       if (!(ma && ma[i + 3] < 255 && ma[i + 3] >= 250) && cromaT > 0) {
         const [rt, gt, bt] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255);
