@@ -84,7 +84,7 @@ export type ParamsCiudad = {
   /**
    * El suelo de debajo es la foto real con su cobertura de foto (estilo «tierra», 17-11): el plano no pone su tierra opaca
    * (fuera de las ciudades era hormigón: la selva del Congo a z14–17 una lámina gris verdosa, luz 0,57 frente a 0,18 de la
-   * foto real del sitio, y el Sahara de Tamanrasset un plano gris sin arena) y los bosques y prados de OSM van translúcidos.
+   * foto real del sitio, y el Sahara de Tamanrasset un plano gris sin arena) ni sus bosques y prados de OSM.
    * Las ciudades siguen siendo plano (usos urbanos, calles, edificios).
    */
   sobreFoto?: boolean;
@@ -215,12 +215,14 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
         k.urbano]), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
-    {id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
+    // Sobre la foto (sobreFoto), los bosques y prados de OSM no van: la foto ya los trae y su velo plano apagaba el dosel de
+    // la selva a z14 (nitidez 5,0 frente a 7,6 del estilo satélite en el mismo sitio).
+    ...(p.sobreFoto ? [] : [{id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
       filter: clase('grass', 'wood', 'farmland', 'sand', 'wetland'),
       // Con cobertura WorldCover debajo (textura y patrón reales por clase), los campos, bosques y prados de OSM van
       // translúcidos: opacos eran parcelas de color PLANO de kilómetros (barrido global 11-11, estepa de Járkov a z14–17).
       paint: {'fill-color': e(['match', ['get', 'class'], 'wood', k.bosque, 'sand', k.arena, 'farmland', mezcla(k.suelo, k.verde, 0.35), k.verde]),
-        'fill-opacity': entrada(p.conCobertura || p.sobreFoto ? 0.28 : 0.9)}},
+        'fill-opacity': entrada(p.conCobertura ? 0.28 : 0.9)}} as Capa]),
     {id: 'plano-parques', type: 'fill', source: S, 'source-layer': 'park', minzoom: Z0,
       paint: {'fill-color': k.verde, 'fill-opacity': entrada(0.85)}},
     {id: 'plano-aeropuertos', type: 'fill', source: S, 'source-layer': 'aeroway', minzoom: Z0, filter: poligono,

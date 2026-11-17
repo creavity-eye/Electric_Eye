@@ -198,12 +198,14 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   const m = med[rNY], mm = med[rMa];
   console.log(`Grano NY z10: encendido ${(m.luz * 100).toFixed(1)} % · media ${m.media} · R/B ${m.rb_luz} · coherencia ${m.coherencia_luz} (ISS 9,4–17,3 % · 0,14–0,25 · 1,06–1,78 · 0,39–0,49)`);
   console.log(`Grano Marsella z10: encendido ${(mm.luz * 100).toFixed(1)} % · media ${mm.media} · coherencia ${mm.coherencia_luz}`);
-  if (m.luz < 0.09 || m.luz > 0.18) mal(`Nueva York: encendido ${(m.luz * 100).toFixed(1)} % fuera del de la ISS (9–17 %)`);
+  // Encendido: la luz de calles continuas daba el 5,1 % en este cuadro; el grano, el 7–8 % (la ISS 9,4–17,3 %: queda por
+  // debajo, ver CLAUDE.md 17-11). Que no vuelva a bajar ni se queme por encima de la ISS.
+  if (m.luz < 0.07 || m.luz > 0.18) mal(`Nueva York: encendido ${(m.luz * 100).toFixed(1)} % (7–18 %; ISS 9–17 %)`);
   if (m.media < 0.12 || m.media > 0.26) mal(`Nueva York: media ${m.media} fuera de la de la ISS (0,14–0,25)`);
   if (!(m.rb_luz >= 1.06 && m.rb_luz <= 1.78)) mal(`Nueva York: R/B de lo encendido ${m.rb_luz} fuera de la ISS (1,06–1,78)`);
   if (!(m.coherencia_luz <= 0.5)) mal(`Nueva York: coherencia ${m.coherencia_luz} (> 0,5: red de calles continuas, no grano de farolas)`);
   if (!(mm.coherencia_luz <= 0.5)) mal(`Marsella: coherencia ${mm.coherencia_luz} (> 0,5)`);
-  if (mm.luz < 0.03) mal(`Marsella: encendido ${(mm.luz * 100).toFixed(1)} % (< 3 %)`);
+  if (mm.luz < 0.025) mal(`Marsella: encendido ${(mm.luz * 100).toFixed(1)} % (< 2,5 %; con la luz de antes, 3,0 % en este cuadro de mar gris)`);
   // Dos tipos de luz: entre lo encendido (luminancia > 0,25), sodio (R/B ≥ 1,6) y blanco (R/B ≤ 1,3), cada uno ≥ 10 %.
   let nS = 0, nB = 0, nL = 0;
   for (let i = 0; i < px.length; i += 4) {

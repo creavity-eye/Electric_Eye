@@ -126,8 +126,8 @@ export const haloCalle = (desde: number, max: number, k = 0.4) => {
  * (antes al 50 % el núcleo y al 40 % el halo) volvía la ciudad un plano de calles en crema: coherencia de lo encendido 0,68
  * frente a 0,39–0,49 de las fotos de la ISS de Nueva York (execution/medir_noche.py).
  */
-export const NUCLEO_REGION = 0.12;
-export const HALO_REGION = 0.12;
+export const NUCLEO_REGION = 0.04;
+export const HALO_REGION = 0.04;
 
 /**
  * Capas de las luces de ciudad (S: la fuente vectorial de la ciudad, FUENTE_CIUDAD de src/ciudad3d.ts). Van encima del suelo y del plano de

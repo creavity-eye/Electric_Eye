@@ -24,7 +24,6 @@ import {pbfDe, rellenar} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
 import {png} from './cobertura-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
-const AJ = JSON.parse(process.env.EE_LUZ_AJUSTE || '{}'); // TEMPORAL: ajuste
 
 /** Lado de la tesela servida (px): se declara con tileSize 512 en el estilo, como las vectoriales de OpenMapTiles. */
 export const LADO = 512;
@@ -33,26 +32,28 @@ export const LUZ_URBANA_Z = [8, 12];
 /** Niveles de más que se leen las calles: a z10, las de z12 (allí llegan las calles menores de OpenMapTiles). */
 const MAS_FINO = 2;
 /**
- * Por clase de OpenMapTiles: [anchura alumbrada en m, brillo relativo]. Anchura: calzada + aceras que bañan las farolas
- * (una calle de barrio de EE. UU. o Europa, 12–18 m entre fachadas; una avenida, 25–35 m; una autopista con arcenes,
- * 35–45 m). Brillo: el de CLASES_LUZ de src/luces-noche.ts (las arterias son las rayas más blancas en las fotos de la ISS).
+ * Por clase de OpenMapTiles: [anchura alumbrada en m, brillo relativo por área]. Anchura: calzada + aceras que bañan las
+ * farolas (una calle de barrio de EE. UU. o Europa, 12–18 m entre fachadas; una avenida, 25–35 m; una autopista con arcenes,
+ * 35–45 m). Brillo por ÁREA casi igual en todas (17-11): en las fotos de la ISS las autopistas no son más brillantes por
+ * metro cuadrado que las calles con comercios; con las arterias al doble que las calles de barrio, lo encendido del cuadro
+ * real de Nueva York era la red de autopistas (coherencia 0,64) y Manhattan quedaba apagado.
  */
 export const CLASES = {
-  motorway: [40, 0.5], trunk: [32, 0.5], primary: [30, 0.55], secondary: [26, 0.5], tertiary: [20, 0.42],
-  minor: [15, 0.3], service: [8, 0.2],
+  motorway: [40, 0.35], trunk: [32, 0.35], primary: [30, 0.39], secondary: [26, 0.35], tertiary: [20, 0.59],
+  minor: [15, 0.42], service: [8, 0.28],
 };
 /**
- * Ganancia de la exposición: luz = 1 − e^(−GANANCIA · fracción alumbrada · brillo · BM). Ajustada a las fotos de la ISS de
- * Nueva York (referencias/noche/FUENTES.md): con 2,0 el cuadro de z10 tiene > 0,25 en el 33 % y p90 0,41 (ISS: 17–43 % y
- * 0,34–0,59; 2013, Brooklyn y Queens densos, 43 % y 0,59; 2017–2020, más extensas, 17–19 % y 0,34). Con 3,2 era el 51 %.
+ * Ganancia de la exposición: luz = 1 − e^(−GANANCIA · energía de las fuentes × BM), tras la mancha de cámara. Ajustada al
+ * cuadro de Nueva York a z10 y z11 contra las fotos de la ISS (referencias/noche/FUENTES.md; media 0,14–0,25): con 1,3 la
+ * media del cuadro es 0,16–0,17 y la coherencia de lo encendido 0,37–0,40 (ISS 0,39–0,49).
  */
-export const GANANCIA = AJ.GANANCIA ?? 1.15;
+export const GANANCIA = 1.3;
 /** Black Marble: por debajo de BM_SUELO (luminancia sRGB) no hay luz de ciudad; desde BM_LLENO, toda. */
 export const BM_SUELO = 0.06;
 export const BM_LLENO = 0.42;
 /** Intensidad: el centro de la ciudad (Black Marble ≥ BM_PICO) emite más que el extrarradio (BM_FONDO de él en el umbral). */
-export const BM_PICO = AJ.BM_PICO ?? 0.9;
-export const BM_FONDO = AJ.BM_FONDO ?? 0.4;
+export const BM_PICO = 0.9;
+export const BM_FONDO = 0.4;
 const URL_BM = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const BM_Z = 8;
 /** Color de la luz (sRGB): el de la calle encendida de src/luces-noche.ts (LUZ_CALLE, R/B 1,40 del Black Marble). */
@@ -213,7 +214,7 @@ export const callesYUsos = async (z, x, y, M = 0) => {
       const clase = CLASES[p.class];
       if (!clase || p.brunnel === 'tunnel') continue;
       // Ancho en px de la tesela de salida; el brillo por área se reparte a lo largo de la línea.
-      const anchoPx = clase[0] / mpx, brillo = clase[1] * (clase[1] >= 0.5 ? (AJ.VIAS ?? 1) : 1);
+      const anchoPx = clase[0] / mpx, brillo = clase[1];
       for (const linea of rasgo.loadGeometry()) {
         for (let s = 1; s < linea.length; s++) {
           // Recorte a la tesela hija (sin su margen): el margen lo trae también la vecina y la calle contaría dos veces
@@ -300,25 +301,25 @@ const caja = (a, r, S = LADO) => {
  * medio de ISS064 (130, 129, 125), foco = blanco de las manchas de ISS035 (193, 197, 176).
  */
 export const CELDA_N = 20;
-export const FAROLA_SIGMA = AJ.FAROLA_SIGMA ?? 1.2;
-/** Fracción de farolas LED (el resto, sodio): la mitad, entre el Nueva York de 2013 y el de 2020; por barrios. */
-export const CUOTA_LED = AJ.CUOTA_LED ?? 0.4;
+export const FAROLA_SIGMA = 1.2;
+/** Fracción de farolas LED (el resto, sodio), entre el Nueva York de 2013 (ámbar) y el de 2020 (LED); por barrios. */
+export const CUOTA_LED = 0.4;
 /** Probabilidad de foco por celda: junto a calles alumbradas (barrio) y dentro de un uso de focos. Flujo medio del foco. */
-export const FOCO_BARRIO = AJ.FOCO_BARRIO ?? 0.004;
-export const FOCO_USO = AJ.FOCO_USO ?? 0.08;
-export const FOCO_FLUJO = AJ.FOCO_FLUJO ?? 6;
+export const FOCO_BARRIO = 0.004;
+export const FOCO_USO = 0.08;
+export const FOCO_FLUJO = 6;
 /**
  * Luz de las manzanas (ventanas, porches, patios, escaparates): muchas fuentes débiles ENTRE las calles. En ISS035 (2013) las
  * manzanas de Brooklyn y Queens están encendidas en ámbar casi tan claras como sus calles; sin ellas la ciudad era una red de
  * líneas sobre negro. Probabilidad por celda junto a calles alumbradas y flujo medio (con el color del barrio).
  */
-export const CASA_P = AJ.CASA_P ?? 0.01;
-export const CASA_FLUJO = AJ.CASA_FLUJO ?? 2.5;
+export const CASA_P = 0.01;
+export const CASA_FLUJO = 2.5;
 /**
  * Mancha de una luz puntual en la cámara (σ en px de la tesela, que se ve a ~1:1): la de la óptica y el sensor es de
  * píxeles de la IMAGEN, no de metros del suelo (en 30 m fijos, a z12 cada farola era un disco borroso de 4 px).
  */
-export const PSF_PX = AJ.PSF_PX ?? 1;
+export const PSF_PX = 0.6;
 const norm = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const COLOR_SODIO = norm([199, 162, 88]);
 export const COLOR_LED = norm([130, 129, 125]);
@@ -360,7 +361,7 @@ const componentes = async (z, x, y) => {
   if (!cu) return null;
   const {acc, focos, agua, S} = cu;
   const halo = caja(caja(acc, r, S), r, S);
-  const HALO = AJ.HALO ?? 0.08, CALLE = (1 - HALO) * (AJ.KCALLE ?? 1), SCASA = AJ.SCASA ?? 0.6;
+  const HALO = 0.08, CALLE = (1 - HALO) * (1), SCASA = 0.6;
   const N = S * S;
   const eS = new Float32Array(N), eL = new Float32Array(N), eF = new Float32Array(N);
   const zp = z + Math.log2(LADO), vuelta = 2 ** CELDA_N;
@@ -432,8 +433,8 @@ const pendientes = new Map();
 export const teselaLuzUrbana = async (z, x, y) => {
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v6-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${CUOTA_LED}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
-  if (!process.env.EE_LUZ_AJUSTE && existsSync(f)) return readFileSync(f);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v7-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${CUOTA_LED}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
+  if (existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
   const p = (async () => {
@@ -450,7 +451,6 @@ export const teselaLuzUrbana = async (z, x, y) => {
       rgba[i * 4 + 3] = Math.round(255 * A);
     }
     const b = png(rgba, LADO, LADO);
-    if (process.env.EE_LUZ_AJUSTE) return b;
     mkdirSync(dirname(f), {recursive: true});
     writeFileSync(`${f}.tmp`, b);
     renameSync(`${f}.tmp`, f);
