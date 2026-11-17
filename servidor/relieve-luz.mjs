@@ -14,6 +14,8 @@ import {dirname, join} from 'node:path';
 import {deflateSync, inflateSync} from 'node:zlib';
 import {leerPng} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
+import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
+import {cercaDelMar} from './dem-teselas.mjs';
 
 export const VERSION_LUZ = 14;
 export const ZOOM_COPERNICUS = 10;
@@ -437,7 +439,44 @@ export const pintarLuz = ({sombra, luz}, el, modo = 'c') => {
 const VACIA = escribirPngRgba(N, N, Buffer.alloc(N * N * 4));
 /** Tesela transparente (mar, llano a 0 m, fuera de zoom). */
 export const TESELA_VACIA = VACIA;
-export const rutaLuz = (z, x, y, az, el, modo = 'c') => join(carpeta('luz-relieve'), `v${VERSION_LUZ}`, `${modo}a${az}e${el}`, String(z), String(x), `${y}.png`);
+/** ¿Se recorta la tesela con el mar de OSM? De z10 a z14 (donde hay orilla de OSM) y cerca del mar de Natural Earth. */
+export const conMarOsm = (z, x, y) => z >= COSTA_Z[0] && z <= COSTA_Z[1] && cercaDelMar(z, x, y);
+/** Versión de la caché: la 15 solo en las teselas que recorta el mar de OSM (las demás no cambian: la caché sigue valiendo). */
+export const rutaLuz = (z, x, y, az, el, modo = 'c') => join(carpeta('luz-relieve'), `v${conMarOsm(z, x, y) ? VERSION_LUZ_MAR : VERSION_LUZ}`,
+  `${modo}a${az}e${el}`, String(z), String(x), `${y}.png`);
+export const VERSION_LUZ_MAR = 15;
+
+/**
+ * Sin luz ni sombra donde OpenStreetMap dice mar (17-11, barrido global, Nuuk atlas z17: «franjas suaves de ~50 px» en el
+ * mar). El corte de arriba (elevación ≤ 0) usa la costa del MODELO de elevación (celdas de 30 m de Copernicus, o el relleno
+ * grueso de Terrarium al norte de 60°), que no casa con la orilla de OSM que dibujan el agua de los estilos y la costa viva:
+ * en la tesela z14 5837/4351 de Nuuk la luz tenía alfa medio 14 (p95 115) a más de 30 m mar adentro, y a z17 cada celda
+ * de 30 m ampliada ×8 era un bloque blando de sombra o de luz sobre el agua. Aquí se borra con la distancia con signo al
+ * mar de OSM (servidor/costa-teselas.mjs, la misma de la costa viva y del recorte de la cobertura), con un fundido de unos
+ * metros en la orilla. Sin tesela de costa (sin red), queda como estaba. Puro salvo la lectura de la costa. Devuelve los
+ * píxeles tocados.
+ */
+export const recortarLuzMar = (sombra, luz, z, y, costa) => {
+  const w = costa.w;
+  const lat = latDe(y * N + N / 2, z);
+  const mPx = (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (N * 2 ** z);
+  const fundido = Math.max(3, 1.5 * mPx);
+  let n = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i;
+    if (!sombra[k] && !luz[k]) continue;
+    const fx = Math.min(w - 1.001, Math.max(0, ((i + 0.5) / N) * w - 0.5)), fy = Math.min(w - 1.001, Math.max(0, ((j + 0.5) / N) * w - 0.5));
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+    const r = (a, b) => costa.rgb[3 * (b * w + a)];
+    const v = (r(x0, y0) * (1 - tx) + r(x0 + 1, y0) * tx) * (1 - ty) + (r(x0, y0 + 1) * (1 - tx) + r(x0 + 1, y0 + 1) * tx) * ty;
+    const d = decodificarDistancia(v);
+    if (d <= 0) continue;
+    const f = Math.max(0, 1 - d / fundido);
+    sombra[k] *= f; luz[k] *= f;
+    n++;
+  }
+  return n;
+};
 
 const pendientes = new Map();
 /** Tesela de luz del relieve (PNG RGBA de 256 px) para el sol (az, el). Siempre devuelve un PNG (transparente sin datos). */
@@ -457,7 +496,17 @@ export const teselaLuz = async (z, x, y, azPedido, elPedido, modo = 'c') => {
         if (!fuente) return VACIA; // sin datos: no se guarda (con red, se calculará la próxima vez)
         let max = 0;
         for (let i = 0; i < e.length; i++) if (e[i] > max) max = e[i];
-        const b = max < 1 ? VACIA : pintarLuz(calcularLuz(e, z, latCentro, az, el, {soloSombras: modo === 's'}), el, modo);
+        let b = VACIA;
+        if (max >= 1) {
+          const c = calcularLuz(e, z, latCentro, az, el, {soloSombras: modo === 's'});
+          if (conMarOsm(z, x, y)) {
+            const png = await teselaCosta(z, x, y).catch(() => null);
+            const costa = png ? leerPng(png) : null;
+            if (!costa) return pintarLuz(c, el, modo); // sin orilla de OSM (sin red): no se guarda, se recorta la próxima vez
+            recortarLuzMar(c.sombra, c.luz, z, y, costa);
+          }
+          b = pintarLuz(c, el, modo);
+        }
         mkdirSync(dirname(f), {recursive: true});
         writeFileSync(`${f}.tmp`, b);
         renameSync(`${f}.tmp`, f);

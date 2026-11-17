@@ -11,7 +11,9 @@
 //  2. datos reales (caché de datos grandes; sin ella, aviso): con el mar vectorial de OSM como verdad, la tierra de OSM que el
 //     plano pintaba de mar (Natural Earth + margen) baja de > 40 % a < 1 % en Nuuk, y en Marsella y Nueva York no empeora;
 //     la tierra nueva solo entra en el mar a < 25 m de la orilla (debajo del agua vectorial);
-//  3. la costa de Nuuk (14/5838/4351) casa con el mar vectorial de OSM (≥ 98 %; con los islotes de Terrarium, 85 %).
+//  3. la costa de Nuuk (14/5838/4351) casa con el mar vectorial de OSM (≥ 98 %; con los islotes de Terrarium, 85 %);
+//  4. la luz del relieve no pinta el mar de OSM (Nuuk 14/5837/4351: la costa del modelo de 30 m se metía en el agua y a z17
+//     cada celda era un bloque blando de sombra: las «franjas» del barrido), y su caché nueva solo junto al mar.
 // Con el código anterior falla 1 (no hay capa), 2 (Nuuk 56 %) y 3.
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -122,6 +124,34 @@ for (const [nom, z, x, y, antesMin] of casos) {
 }
 ok(costa.LAT_ISLOTES === 60 && /return true/.test(readFileSync(join(RAIZ, 'servidor/costa-teselas.mjs'), 'utf8').match(/const islotes = async[\s\S]{0,200}/)?.[0] ?? ''),
   'costa: los islotes del relieve solo donde Terrarium es SRTM (|lat| ≤ 60°)');
+
+// ── 4) Luz del relieve recortada con el mar de OSM (Nuuk 14/5837/4351: alfa 25 a > 5 m mar adentro, bloques de 30 m a z17) ──
+{
+  const luzM = await import(join(RAIZ, 'servidor/relieve-luz.mjs'));
+  const base = dg.find((d) => existsSync(costa.rutaCosta(14, 5837, 4351, d)));
+  let elev = null;
+  try { elev = base ? await luzM.rejillaElevacion(14, 5837, 4351) : null; } catch { elev = null; }
+  if (!elev?.fuente) console.log('AVISO sin la caché de Nuuk (costa y Copernicus de 14/5837/4351): se salta la luz del relieve');
+  else {
+    const c = leerPng(readFileSync(costa.rutaCosta(14, 5837, 4351, base)));
+    const {az, el} = luzM.cuantizarSol(315, 20);
+    const l = luzM.calcularLuz(elev.e, 14, elev.latCentro, az, el, {soloSombras: true});
+    const enMar = (arr) => {
+      let s = 0, n = 0;
+      for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+        const d = costa.decodificarDistancia(c.rgb[3 * ((2 * j + 1) * 512 + 2 * i + 1)]);
+        if (d > 5) { s += arr[j * 256 + i]; n++; }
+      }
+      return n ? s / n : 0;
+    };
+    const antes = enMar(l.sombra) + enMar(l.luz);
+    luzM.recortarLuzMar(l.sombra, l.luz, 14, 4351, c);
+    const despues = enMar(l.sombra) + enMar(l.luz);
+    ok(antes > 0.02 && despues < 0.001, `luz del relieve en el mar de OSM de Nuuk (> 5 m de la orilla): ${antes.toFixed(3)} → ${despues.toFixed(4)} (< 0,001)`);
+    ok(luzM.conMarOsm(14, 5837, 4351) && !luzM.conMarOsm(12, 2132, 1462) && /v15/.test(luzM.rutaLuz(14, 5837, 4351, 315, 20, 's'))
+      && /v14/.test(luzM.rutaLuz(12, 2132, 1462, 315, 20, 's')), 'luz del relieve: caché nueva solo en las teselas junto al mar (Chamonix sigue en v14)');
+  }
+}
 
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTODO BIEN: la tierra de OSM manda bajo el plano');
 process.exit(fallos ? 1 : 0);
