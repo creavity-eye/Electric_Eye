@@ -294,6 +294,16 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
   const J = JERARQUIA(k);
   const capas: Capa[] = [
+    // Pantalanes y espigones de OSM (transportation, clase pier: líneas y áreas), encima del agua y del color de las calles,
+    // como en Positron y Liberty (17-11, barrido global, Marsella minimal z17: el Vieux-Port era una lámina gris con el muelle
+    // recto y nada más —rayas 5,35, un solo eje de la FFT— y Positron real del mismo encuadre dibuja sus pantalanes —3,7—).
+    // Ancho en metros (≈ 3 m a z17: base 2), nunca por debajo de 0,5 px.
+    {id: 'plano-pantalanes-area', type: 'fill', source: S, 'source-layer': 'transportation', minzoom: 13,
+      filter: e(['all', poligono, clase('pier')]), paint: {'fill-color': k.calle, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13, 0, 14, 1])}},
+    {id: 'plano-pantalanes', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 13,
+      filter: e(['all', linea, clase('pier')]), layout: {'line-cap': 'butt', 'line-join': 'round'},
+      paint: {'line-color': k.calle, 'line-opacity': e(['interpolate', ['linear'], ['zoom'], 13, 0, 14, 1]),
+        'line-width': e(['interpolate', ['exponential', 2], ['zoom'], 13, 0.5, 14, 0.6, 18, 10, 20, 40])}},
     {id: 'plano-pistas', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, filter: e(['all', linea, clase('runway', 'taxiway')]),
       paint: {'line-color': k.pista, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 11,
         ['match', ['get', 'class'], 'runway', 2, 0.5], 17, ['match', ['get', 'class'], 'runway', 70, 18]])}},
