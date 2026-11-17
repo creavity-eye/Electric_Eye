@@ -36,7 +36,8 @@ foto real (0,6–0,7) y el borrón, normalizado por la luz, penalizaba la escena
 escala de continente una escena clara cuenta 0,4 × el umbral; malo-borron-eox-sahara-x2-satelite-z10/z6 (la misma foto
 ampliada ×2) siguen cayendo. Y las rayas se miden sin los rótulos: sano-selva-congo-satelite-z10 (selva oscura y lisa con la
 cartela del pin en el centro) daba rayas 9,3 por la cartela; malo-rayas-selva-congo-satelite-z10 (el mismo con rayas
-horizontales de ±3 niveles y 12 px) sigue cayendo."""
+horizontales de ±3 niveles y 12 px) sigue cayendo; solo se quitan bloques CLAROS y macizos (sano-nueva-york-documental-z10,
+un mapa oscuro con carreteras finas, daba rayas 15 si se quitaban también las líneas)."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent

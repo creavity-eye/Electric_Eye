@@ -240,16 +240,21 @@ def rayas(ruta):
     # Fuera los rótulos (17-11): en una escena de poco detalle (selva del Congo en foto, luz 0,16) la cartela clara del pin
     # en el centro del cuadro (texto y caja horizontales, 100 niveles sobre el suelo) cargaba el eje vertical de la FFT y
     # daba «rayas» 9,3 a una foto sin rayas (sin el rótulo: 1,4; EOX real del sitio: 1,4–1,6). Lo que se sale del suelo más
-    # de 6 desviaciones robustas (y 25 niveles) y su entorno de 3 px se sustituye por la mediana: en una escena con detalle
+    # de 6 desviaciones robustas (y 25 niveles) por ENCIMA, en bloque macizo, y su entorno de 3 px se sustituye por la mediana: en una escena con detalle
     # (ciudad, relieve) la desviación es grande y no se quita nada; unas rayas de verdad del suelo no se salen tanto.
     med = float(np.median(c))
     mad = float(np.median(np.abs(c - med))) * 1.4826
-    fuera = np.abs(c - med) > max(25.0, 6 * mad)
+    fuera = (c - med) > max(25.0, 6 * mad)  # cartelas claras sobre el suelo (las oscuras de un mapa claro no son rótulos)
     if fuera.any():
-        f = fuera.copy()
+        # Solo los bloques MACIZOS (cartelas: > 50 % de una ventana de 9×9 fuera): las líneas finas de un mapa (carreteras y
+        # rótulos sueltos del documental de Nueva York) no se tocan; quitarlas dejaba parches lisos que sí daban rayas (15).
+        ii = np.pad(fuera.astype(np.float32), 4).cumsum(0).cumsum(1)
+        ii = np.pad(ii, ((1, 0), (1, 0)))
+        dens = (ii[9:, 9:] - ii[:-9, 9:] - ii[9:, :-9] + ii[:-9, :-9]) / 81
+        f = fuera & (dens > 0.5)
         for _ in range(3):
             f[1:, :] |= f[:-1, :]; f[:-1, :] |= f[1:, :]; f[:, 1:] |= f[:, :-1]; f[:, :-1] |= f[:, 1:]
-        if f.mean() < 0.25:
+        if f.any() and f.mean() < 0.25:
             c[f] = med
     c = c - c.mean()
     win = np.outer(np.hanning(c.shape[0]), np.hanning(c.shape[1]))
