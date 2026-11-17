@@ -84,6 +84,24 @@ with tempfile.TemporaryDirectory() as tmp:
                     '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', '-vf', 'fps=30'] + cod + [str(saltos)], check=True)
     filas, hz = J.juzgar_mp4(saltos)
     ok(bool(altos(hz, 'DUPLICADOS')), '10 fps estirado a 30: DUPLICADOS vetado')
+    # 17-11 (render del PC 1129): la Tierra que pasa despacio bajo la órbita (0,1–0,4 px por fotograma a 1080, foto real de
+    # la NASA desplazada con interpolación) NO son repetidos ni congelado; la misma deriva a 10 fps estirada a 30, sí. Con
+    # la medida vieja (64×36, < 0,15 niveles) la deriva de 0,1 px daba 93 % de repetidos.
+    src = Image.open(R / 'scripts/qa/calibracion-juez/nasa/iss-limbo.jpg').convert('RGB').resize((2400, 1350), Image.LANCZOS)
+    def deriva(v, sal, paso=1):
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30',
+                              '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', str(sal)], stdin=subprocess.PIPE)
+        for i in range(90):
+            x = 50 + v * (i // paso) * paso
+            p.stdin.write(src.transform((1920, 1080), Image.AFFINE, (1, 0, x, 0, 1, 50), Image.BILINEAR).tobytes())
+        p.stdin.close(); p.wait()
+        return sal
+    for v in (0.4, 0.1):
+        filas, hz = J.juzgar_mp4(deriva(v, tmp / f'deriva-{v}.mp4'))
+        ok(not altos(hz, 'DUPLICADOS') and not altos(hz, 'CONGELADO'),
+           f'deriva real de {v} px/fotograma: ni DUPLICADOS ni CONGELADO ({[h[3][:50] for h in altos(hz)]})')
+    filas, hz = J.juzgar_mp4(deriva(0.4, tmp / 'deriva-10fps.mp4', 3))
+    ok(bool(altos(hz, 'DUPLICADOS')), 'la misma deriva a 10 fps estirada a 30: DUPLICADOS vetado')
     lento = tmp / 'lento.mp4'
     subprocess.run(base + ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-b:v', '2M', '-c:a', 'aac', '-shortest', str(lento)], check=True)
     filas, hz = J.juzgar_mp4(lento)
