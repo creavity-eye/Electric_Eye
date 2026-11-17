@@ -54,7 +54,7 @@ YT = [(2160, 35, 53), (1440, 16, 24), (1080, 8, 12), (720, 5, 7.5), (0, 2.5, 4)]
 
 
 def bandas():
-    med = json.loads((R / 'referencias/videos/us-space-force/medidas.json').read_text())['tramos']
+    med = json.loads((R / 'referencias/videos/us-space-force/medidas.json').read_text(encoding='utf-8'))['tramos']
     out = {}
     for reg, tramos in TRAMOS.items():
         out[reg] = {m: (min(med[t][m][0] for t in tramos if t in med), max(med[t][m][2] for t in tramos if t in med))
@@ -87,7 +87,7 @@ def de_mp4(mp4, carpeta):
         p.rename(n)
         fotos.append({'t': float(i), 'archivo': n.name, 'cajas': []})
     (carpeta / 'fotos.json').write_text(json.dumps({'proyecto': str(mp4), 'ancho': ancho, 'alto': alto, 'anchoCajas': 1080,
-                                                    'fps': 1, 'cortesProyecto': [], 'fotos': fotos}))
+                                                    'fps': 1, 'cortesProyecto': [], 'fotos': fotos}), encoding='utf-8')
 
 
 def sonda(mp4=None, j=None):
@@ -130,7 +130,7 @@ def juzgar_mp4(mp4, proyecto=None, info=None):
         hz.append(('alta', 'MP4', 0.0, f"formato de píxel {v.get('pix_fmt')}: QuickTime, iPhone y redes piden yuv420p"))
     pw = ph = None
     if proyecto:
-        p = json.loads(Path(proyecto).read_text())
+        p = json.loads(Path(proyecto).read_text(encoding='utf-8'))
         pw, ph = int(p['ancho']), int(p['alto'])
     obj_res = f'{pw}×{ph}' if pw else 'lado corto ≥ 1080'
     ok_res = (w, h) == (pw, ph) or (w, h) == (2 * pw, 2 * ph) if pw else corto >= 1080
@@ -203,17 +203,17 @@ def leer_critico(carpeta):
     with contextlib.redirect_stdout(buf):
         critico_video.main(str(carpeta))
     hz = []
-    for lin in (Path(carpeta) / 'informe.md').read_text().splitlines():
+    for lin in (Path(carpeta) / 'informe.md').read_text(encoding='utf-8').splitlines():
         m = re.match(r'\| ([\d.]+) \| (alta|media) \| (\w+) \| (.*) \|$', lin)
         if m:
             hz.append((m.group(2), m.group(3), float(m.group(1)), m.group(4)))
-    cab = (Path(carpeta) / 'informe.md').read_text().splitlines()[2]
+    cab = (Path(carpeta) / 'informe.md').read_text(encoding='utf-8').splitlines()[2]
     return hz, cab
 
 
 def juzgar_carpeta(carpeta):
     d = Path(carpeta)
-    meta = json.loads((d / 'fotos.json').read_text())
+    meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
     fotos = meta['fotos']
     hz, cab = leer_critico(d)
     bd = bandas()
@@ -362,7 +362,7 @@ def main(argv):
         lin = [f'# Juez de entrega · sonda {Path(sonda_js).name}', '', '**' + ('APROBADO' if not altos else 'RECHAZADO') + '** (solo la '
                'especificación del MP4 del PC; la imagen se juzga con la hoja)', '', '| Medida | Valor | Objetivo | Cumple |', '|---|---|---|---|']
         lin += [f'| {a} | {b} | {c} | {e} |' for a, b, c, e in filas_mp4] + [''] + [f'- [{g}] {k}: {t}' for g, k, _, t in hz]
-        (salida / 'ficha.md').write_text('\n'.join(lin) + '\n')
+        (salida / 'ficha.md').write_text('\n'.join(lin) + '\n', encoding='utf-8')
         print('\n'.join(lin))
         return 1 if altos else 0
     if carpeta is None:
@@ -396,7 +396,7 @@ def main(argv):
     lin += [f'| {t:.1f} | {g} | {k} | {txt} |' for g, k, t, txt in sorted(hz, key=lambda h: (h[0] != 'alta', h[2]))]
     lin += ['', f'Hoja de fotogramas: `{salida / "hoja.jpg"}` (rojo = alto, ámbar = medio); para mirar con Read: `{salida}/mirar-NN.jpg` (9 por hoja).',
             '', 'Recuerda: un APROBADO del juez no basta (regla 10). Mira la hoja con Read contra el referente real.']
-    (salida / 'ficha.md').write_text('\n'.join(lin) + '\n')
+    (salida / 'ficha.md').write_text('\n'.join(lin) + '\n', encoding='utf-8')
     hoja(carpeta, meta, hz, salida)
     hojas_grandes(carpeta, meta, salida)
     print('\n'.join(lin[:3]))

@@ -196,11 +196,11 @@ def referencia(argv):
     np.save(os.path.join(sal, 'hist.npy'), hist)
     res['tam_ortofoto'] = list(orto.size)
     res['hist'] = [round(float(v), 6) for v in hist.ravel()]
-    json.dump(res, open(os.path.join(sal, 'referencia.json'), 'w'), indent=1, ensure_ascii=False)
+    json.dump(res, open(os.path.join(sal, 'referencia.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     # Copia compacta para el repositorio (solo cifras derivadas: ni la ortofoto ni sus píxeles).
     dst = next((a.split('=', 1)[1] for a in argv if a.startswith('--guardar=')), None)
     if dst:
-        json.dump(res, open(dst, 'w'), ensure_ascii=False)
+        json.dump(res, open(dst, 'w', encoding='utf-8'), ensure_ascii=False)
     print(json.dumps({k2: v for k2, v in res.items()}, indent=1, ensure_ascii=False))
 
 
