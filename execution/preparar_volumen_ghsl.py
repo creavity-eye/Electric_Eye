@@ -107,7 +107,7 @@ def main(argv):
         'codigo': f'V = {ESCALA:g} * (2^(q/{PASOS_OCTAVA}) - 1) m³ por celda; 0 bajo {UMBRAL:g} m³',
         'pasos_octava': PASOS_OCTAVA, 'escala': ESCALA, 'umbral': UMBRAL, 'losas': losas,
     }
-    (SALIDA / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False))
+    (SALIDA / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
     print(len(losas), 'losas,', f'{total / 1e6:.1f} MB')
     return 0
 
