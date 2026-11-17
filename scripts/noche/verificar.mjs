@@ -211,6 +211,9 @@ const pasos = [
   ['Satélite: agua viva a escala de calle (Nuuk z17), foto intacta a escala de región', 'node', ['scripts/prueba-agua-satelite.mjs']],
   ['Grano de suelo sin rayas', 'node', ['scripts/prueba-grano-isotropo.mjs']],
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
+  // Batimetría sin GEBCO local (17-11, render del PC 1129: la cuadrícula del golfo era el respaldo de AWS, no la GPU): NOAA
+  // (ETOPO 2022) antes que AWS, GEBCO siempre primero, y el golfo de Urabá con su fondo real (AWS daba 2,4 m frente a 22,8).
+  ['Batimetría de respaldo: NOAA antes que AWS sin GEBCO local (golfo de Urabá con su fondo real)', 'node', ['scripts/prueba-batimetria-respaldo.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
   ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
@@ -315,7 +318,8 @@ const pasos = [
   // Agua igual en toda GPU (16-11, render del PC con la RTX 4050: cuadrícula clara sobre el golfo que SwiftShader no pinta):
   // datos con textureLod y muestreadores propios, derivadas antes del discard, pow sin base negativa y, con Direct3D 11
   // emulado en SwiftShader (filtro anisótropo con mipmaps, NaN de HLSL), el mismo fotograma t17 y t37.
-  ['Agua y costa iguales en toda GPU: sin estado de textura ajeno, derivadas tras discard ni NaN (Direct3D emulado)', 'node', ['scripts/prueba-agua-gpu.mjs', String(PUERTO_BASE + 16014)]],
+  // 17-11: y sin GEBCO local (el PC del usuario) el golfo sale como con GEBCO; con el respaldo de AWS se reproduce la cuadrícula.
+  ['Agua y costa iguales en toda GPU y sin GEBCO local: sin estado de textura ajeno, derivadas tras discard ni NaN (Direct3D emulado); golfo con el respaldo de NOAA como con GEBCO', 'node', ['scripts/prueba-agua-gpu.mjs', String(PUERTO_BASE + 16014)]],
   // Mar claro (13-11): el Mediterráneo salía azul pizarra (R/B 0,62–0,77) y de cerca el agua era un dibujo blando de baldosas
   // (trama 0,23–0,46); medido contra la ortofoto IGN y Sentinel-2 (execution/medir_mar.py). Calibración: el antes falla.
   ['Mar claro: color del agua contra IGN/Sentinel-2 y oleaje de foto aérea sin trama', 'python3', ['scripts/prueba-mar-claro.py', String(PUERTO_BASE + 16012)]],

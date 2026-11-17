@@ -15,9 +15,16 @@
 // NaN; min/max/clamp que devuelven el operando que no es NaN), que t17 y t37 del reel salen iguales que sin emular y que
 // ninguna capa cambia el filtro de una textura con mipmaps. Con el código del 16-11 (b) da diferencias (media 0,46, p99 4
 // en t17) y 237 cambios de filtro.
+// (c) 17-11, render del PC 1129 con b6f7f485d: la cuadrícula SEGUÍA y no era la GPU sino el DATO. El PC no tiene GEBCO_2025
+// local y el servidor caía a la batimetría de AWS, cuyos mares someros junto a la costa son el agua de SRTM (−1…−6 m con un
+// patrón de ~3 píxeles; el golfo a 2,4 m de fondo medio frente a 22,8 de GEBCO). Con un servidor sin GEBCO local, SwiftShader
+// pinta la MISMA cuadrícula que la RTX 4050 (EE_BATIMETRIA_RESPALDO=aws: diferencia en el agua 12–19 niveles, textura ×2 la
+// de GEBCO; el PC 12–21 y ×2,1–2,4). Con el respaldo de NOAA (ETOPO 2022, servidor/gebco-teselas.mjs) el golfo sale como
+// con GEBCO: < 5 niveles y textura ≤ ×1,3. En main el respaldo por defecto era AWS y esta parte falla.
 // Uso: node scripts/prueba-agua-gpu.mjs [puerto] [--estatica]
 import {spawn} from 'node:child_process';
-import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
+import {readFileSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -113,27 +120,38 @@ if (!process.argv.includes('--estatica')) {
   const PUERTO = Number(process.argv.find((a) => /^\d+$/.test(a))) || 9351;
   const SAL = join(RAIZ, '.tmp/prueba-agua-gpu');
   mkdirSync(SAL, {recursive: true});
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1'], {cwd: RAIZ, stdio: 'ignore', detached: true});
+  const servir = (puerto, env = {}) => spawn('npx', ['vite', 'preview', '--port', String(puerto), '--strictPort', '--host', '127.0.0.1'],
+    {cwd: RAIZ, stdio: 'ignore', detached: true, env: {...process.env, ...env}});
+  // (c) Datos grandes sin GEBCO local: los de siempre por enlace, menos la batimetría (gebco, gebco-noaa, gebco-aws), que el
+  // servidor tiene que buscar como en un PC recién instalado.
+  const {rutaDatosGrandes} = await import(join(RAIZ, 'servidor/datos-grandes.mjs'));
+  const base = rutaDatosGrandes('hiperreal');
+  const sinGebco = mkdtempSync(join(tmpdir(), 'sin-gebco-'));
+  for (const n of readdirSync(base)) if (!/^gebco/.test(n)) symlinkSync(join(base, n), join(sinGebco, n));
+  const srvs = [servir(PUERTO), servir(PUERTO + 1, {EE_DATOS_GRANDES: sinGebco}),
+    servir(PUERTO + 2, {EE_DATOS_GRANDES: sinGebco, EE_BATIMETRIA_RESPALDO: 'aws'})];
   let nav;
   try {
-    let listo = false;
-    for (let i = 0; i < 240 && !listo; i++) {
-      listo = await fetch(`http://127.0.0.1:${PUERTO}/render.html`).then((r) => r.ok).catch(() => false);
-      if (!listo) await new Promise((r) => setTimeout(r, 500));
+    for (const pu of [PUERTO, PUERTO + 1, PUERTO + 2]) {
+      let listo = false;
+      for (let i = 0; i < 240 && !listo; i++) {
+        listo = await fetch(`http://127.0.0.1:${pu}/render.html`).then((r) => r.ok).catch(() => false);
+        if (!listo) await new Promise((r) => setTimeout(r, 500));
+      }
+      if (!listo) throw new Error(`vite preview no respondió en ${pu} (¿falta npm run build?)`);
     }
-    if (!listo) throw new Error('vite preview no respondió (¿falta npm run build?)');
     nav = await chromium.launch({executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
     const p0 = JSON.parse(readFileSync(join(RAIZ, 'scripts/cine-graficos/proyectos/necocli-iss.16x9.json'), 'utf8'));
     const p = {...p0, ancho: 640, alto: 360};
     const TS = [17, 37];
-    const pasada = async (emular) => {
+    const pasada = async (emular, puerto = PUERTO, ts = TS) => {
       const pag = await nav.newPage({viewport: {width: 800, height: 600}});
       if (emular) await pag.addInitScript(EMULA);
       const errores = [];
       pag.on('console', (m) => { if (m.type() === 'error' && /agua-viva|costa-viva|ERROR: 0:/.test(m.text())) errores.push(m.text().slice(0, 200)); });
-      await pag.goto(`http://127.0.0.1:${PUERTO}/render.html`, {waitUntil: 'load', timeout: 180000});
+      await pag.goto(`http://127.0.0.1:${puerto}/render.html`, {waitUntil: 'load', timeout: 180000});
       await pag.waitForFunction(() => typeof window.eeFotosCritico === 'function', null, {timeout: 180000});
-      const fotos = await pag.evaluate(([pp, a, t]) => window.eeFotosCritico(pp, a, t, true), [p, p.ancho, TS]);
+      const fotos = await pag.evaluate(([pp, a, t]) => window.eeFotosCritico(pp, a, t, true), [p, p.ancho, ts]);
       const est = await pag.evaluate(() => ({tocado: globalThis.eeFiltroTocado ?? 0, emulados: globalThis.eeSombreadoresEmulados ?? 0}));
       await pag.close();
       return {fotos: fotos.map((f) => Buffer.from(f.url.split(',')[1], 'base64')), ...est, errores};
@@ -153,11 +171,38 @@ a = np.asarray(Image.open(sys.argv[1]).convert('RGB'), float); b = np.asarray(Im
 d = np.abs(a - b).max(2); print(d.mean(), np.percentile(d, 99))`, a, b], {encoding: 'utf8'}).trim().split(/\s+/).map(Number);
       ok(media < 0.05 && p99 <= 1, `t${t}: con Direct3D emulado el fotograma es el mismo (diferencia media ${media.toFixed(3)} < 0,05, p99 ${p99} ≤ 1)`);
     });
+    // (c) Sin GEBCO local. ¿Hay red para el respaldo? (NOAA y AWS se bajan a la carpeta temporal.)
+    const red = await fetch('https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer?f=json',
+      {signal: AbortSignal.timeout(20000)}).then((r) => r.ok).catch(() => false);
+    if (!red) {
+      console.log('AVISO sin red para NOAA: la parte (c), sin GEBCO local, no se ha podido comprobar');
+    } else {
+      const respaldo = await pasada(false, PUERTO + 1);
+      const aws = await pasada(false, PUERTO + 2);
+      // Golfo (t17 y t37): agua = azul > rojo en el fotograma con GEBCO, erosionada 3 px. Diferencia media con GEBCO en el
+      // agua y textura (diferencia de gaussianas 1,2–5 px) relativa a la de GEBCO.
+      const CAJAS = {17: [60, 30, 300, 140], 37: [150, 10, 450, 120]};
+      const medir = (a, b, caja) => execFileSync('python3', ['-c', `import sys, json, numpy as np; from PIL import Image; from scipy import ndimage as nd
+x0, y0, x1, y1 = json.loads(sys.argv[3])
+g = np.asarray(Image.open(sys.argv[1]).convert('RGB'), float)[y0:y1, x0:x1]; a = np.asarray(Image.open(sys.argv[2]).convert('RGB'), float)[y0:y1, x0:x1]
+agua = nd.binary_erosion(g[..., 2] > g[..., 0] + 3, iterations=3)
+dog = lambda z: nd.gaussian_filter(z, 1.2) - nd.gaussian_filter(z, 5)
+print(np.abs(a - g).max(2)[agua].mean(), dog(a.mean(2))[agua].std() / max(dog(g.mean(2))[agua].std(), 1e-6), agua.sum())`, a, b, JSON.stringify(caja)],
+        {encoding: 'utf8'}).trim().split(/\s+/).map(Number);
+      TS.forEach((t, i) => {
+        const g = join(SAL, `normal-t${t}.png`), r = join(SAL, `respaldo-t${t}.png`), w = join(SAL, `aws-t${t}.png`);
+        writeFileSync(r, respaldo.fotos[i]);
+        writeFileSync(w, aws.fotos[i]);
+        const [dr, tr, n] = medir(g, r, CAJAS[t]), [dw, tw] = medir(g, w, CAJAS[t]);
+        ok(n > 5000 && dw > 8 && tw > 1.6, `t${t}: el respaldo de AWS reproduce la cuadrícula del PC (agua ${dw.toFixed(1)} niveles > 8, textura ×${tw.toFixed(2)} > 1,6)`);
+        ok(dr < 5 && tr < 1.3, `t${t}: sin GEBCO local el golfo sale como con GEBCO (agua ${dr.toFixed(1)} niveles < 5, textura ×${tr.toFixed(2)} < 1,3)`);
+      });
+    }
   } catch (e) {
     console.error('prueba-agua-gpu:', e?.message ?? e); fallos++;
   } finally {
     await nav?.close().catch(() => {});
-    try { process.kill(-srv.pid); } catch { /* ya cerrado */ }
+    for (const srv of srvs) try { process.kill(-srv.pid); } catch { /* ya cerrado */ }
   }
 }
 console.log(fallos ? `FALLO (${fallos})` : 'TODO BIEN');
