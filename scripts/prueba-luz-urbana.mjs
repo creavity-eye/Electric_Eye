@@ -13,7 +13,8 @@
 //  4) sin rayas en las juntas de las teselas hijas (cada calle cuenta una vez);
 //  5) velo de exposición sobre la ciudad y no sobre la selva;
 //  6) grano de farolas (17-11): encendido, media, color y coherencia de lo encendido en el rango de las fotos de la ISS,
-//     dos tipos de alumbrado (sodio y LED) y sin trama periódica.
+//     dos tipos de alumbrado (sodio y LED) y sin trama periódica;
+//  7) sin costuras en el borde de las teselas a z12 (halo y mancha de cámara con margen de las vecinas).
 // Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
 // Uso: node scripts/prueba-luz-urbana.mjs
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -100,9 +101,10 @@ const encendido = L.filter((v) => v > 0.25).length / L.length, p90 = pct(L, 0.9)
 console.log(`Nueva York z10: luminancia > 0,25 en el ${(encendido * 100).toFixed(1)} % (ISS 17–43 %), p90 ${p90.toFixed(2)} (ISS 0,34–0,59)`);
 if (encendido < 0.17 || encendido > 0.43) mal(`Nueva York z10: encendido ${(encendido * 100).toFixed(1)} % fuera del de la ISS`);
 if (p90 < 0.34 || p90 > 0.7) mal(`Nueva York z10: p90 ${p90.toFixed(2)} fuera del de la ISS`);
-// El Hudson frente a Midtown (−74,005, 40,760) está a oscuras: ventana de 9×9 px.
+// El Hudson frente a Midtown está a oscuras: ventana de 9×9 px (±230 m) en el centro del río (−74,011; los muelles de
+// Manhattan llegan a −74,005 y están encendidos de verdad).
 {
-  const n = 2 ** 10, X = ((-74.008 + 180) / 360) * n * LADO, Y = ((1 - Math.asinh(Math.tan((40.762 * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
+  const n = 2 ** 10, X = ((-74.011 + 180) / 360) * n * LADO, Y = ((1 - Math.asinh(Math.tan((40.762 * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
   const cx = ((-73.985 + 180) / 360) * n * LADO, cy = ((1 - Math.asinh(Math.tan((40.748 * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
   const px = Math.round(X - cx + 480), py = Math.round(Y - cy + 270);
   let m = 0;
@@ -213,6 +215,19 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   }
   console.log(`Tipos de luz en NY: sodio ${(nS / nL * 100).toFixed(0)} % · blanco ${(nB / nL * 100).toFixed(0)} % de lo encendido`);
   if (nS / nL < 0.1 || nB / nL < 0.1) mal('Nueva York: falta uno de los dos tipos de alumbrado (sodio ámbar y LED blanco)');
+  // 7) Sin costuras en el borde de las teselas (17-11): el halo y la mancha de cámara se calculan con margen de las vecinas.
+  //    Con los desenfoques recortados al borde, a z12 cada junta era una costura recta (salto entre columnas ×4,5 la mediana).
+  {
+    const n12 = 2 ** 12, cx12 = ((-73.985 + 180) / 360) * n12 * LADO, x0 = Math.round(cx12 - 960);
+    const p12 = await componer(-73.985, 40.748, 12, join(tmp, 'nueva-york-z12.png'));
+    const salto = (c) => { let t = 0; for (let y = 0; y < 1080; y++) { const i = (y * 1920 + c) * 4, j = i - 4; t += Math.abs(0.2126 * (p12[i] - p12[j]) + 0.7152 * (p12[i + 1] - p12[j + 1]) + 0.0722 * (p12[i + 2] - p12[j + 2])); } return t / 1080; };
+    const todos = []; for (let c = 1; c < 1920; c++) todos.push(salto(c));
+    const med = Float32Array.from(todos).sort()[todos.length >> 1];
+    let peor = 0;
+    for (let c = Math.ceil(x0 / LADO) * LADO - x0; c < 1920; c += LADO) if (c > 0) peor = Math.max(peor, salto(c) / med);
+    console.log(`Juntas de teselas a z12: peor ×${peor.toFixed(2)} la mediana de las columnas`);
+    if (peor > 1.6) mal(`costura en el borde de las teselas a z12 (×${peor.toFixed(2)} la mediana)`);
+  }
   // El detector sale con 1 si algún cuadro tiene un bache: aquí solo se lee su trama.
   const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), rNY, rMa, '--json', '--regional', '--noche'], {encoding: 'utf8'}).stdout);
   for (const [r, d] of Object.entries(det)) {

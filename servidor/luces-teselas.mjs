@@ -95,25 +95,28 @@ const blackMarble = async (x, y) => {
   return v;
 };
 
-/** Factor del Black Marble (0–1) en cada píxel de la tesela z/x/y de LADO px (bilineal, centro del píxel). */
-export const moduladorBM = async (z, x, y) => {
-  const d = z - BM_Z;
-  const out = new Float32Array(LADO * LADO);
+/**
+ * Factor del Black Marble (0–1) en cada píxel de la tesela z/x/y de LADO px (bilineal, centro del píxel), con un margen de
+ * M px alrededor (lienzo de LADO + 2M; el margen lee el borde de la misma tesela del Black Marble, que es suave).
+ */
+export const moduladorBM = async (z, x, y, M = 0) => {
+  const d = z - BM_Z, S = LADO + 2 * M;
+  const out = new Float32Array(S * S);
   if (d < 0) return out.fill(1);
   const k = 2 ** d, bx = Math.floor(x / k), by = Math.floor(y / k);
   const bm = await blackMarble(bx, by);
   if (!bm) return null;
   const ox = ((x % k) / k) * bm.w, oy = ((y % k) / k) * bm.h, esc = bm.w / k / LADO;
-  for (let j = 0; j < LADO; j++) {
-    const fy = Math.min(bm.h - 1.001, Math.max(0, oy + (j + 0.5) * esc - 0.5));
+  for (let j = 0; j < S; j++) {
+    const fy = Math.min(bm.h - 1.001, Math.max(0, oy + (j - M + 0.5) * esc - 0.5));
     const y0 = Math.floor(fy), ty = fy - y0;
-    for (let i = 0; i < LADO; i++) {
-      const fx = Math.min(bm.w - 1.001, Math.max(0, ox + (i + 0.5) * esc - 0.5));
+    for (let i = 0; i < S; i++) {
+      const fx = Math.min(bm.w - 1.001, Math.max(0, ox + (i - M + 0.5) * esc - 0.5));
       const x0 = Math.floor(fx), tx = fx - x0;
       const a = bm.L[y0 * bm.w + x0], b = bm.L[y0 * bm.w + x0 + 1], c = bm.L[(y0 + 1) * bm.w + x0], e = bm.L[(y0 + 1) * bm.w + x0 + 1];
       const v = (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + e * tx) * ty;
       const s = Math.min(1, Math.max(0, (v - BM_SUELO) / (BM_LLENO - BM_SUELO)));
-      out[j * LADO + i] = s * s * (3 - 2 * s) * (BM_FONDO + (1 - BM_FONDO) * Math.min(1, v / BM_PICO));
+      out[j * S + i] = s * s * (3 - 2 * s) * (BM_FONDO + (1 - BM_FONDO) * Math.min(1, v / BM_PICO));
     }
   }
   return out;
@@ -140,10 +143,10 @@ const metrosPx = (z, y) => {
 /** Usos del suelo de OpenMapTiles alumbrados con focos (aparcamientos, naves, playas de vías, centros comerciales). */
 export const USOS_FOCOS = ['commercial', 'retail', 'industrial', 'railway'];
 /** Calles y usos de la tesela z+2 (buffers de pbf), en caché corta: la luz y la prueba los piden a la vez. */
-const hijasDe = async (z, x, y) => {
+const hijasDe = async (z, x, y, conVecinas = false) => {
   const zf = Math.min(14, z + MAS_FINO), k = 2 ** (zf - z);
-  const hijas = [];
-  for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) hijas.push([i, j]);
+  const hijas = [], a = conVecinas ? -1 : 0, b = conVecinas ? k : k - 1;
+  for (let j = a; j <= b; j++) for (let i = a; i <= b; i++) hijas.push([i, j]);
   const bufs = await Promise.all(hijas.map(([i, j]) => pbfDe(zf, x * k + i, y * k + j)));
   if (bufs.some((b) => b === null)) return null;
   return {k, hijas, bufs};
@@ -155,18 +158,24 @@ const hijasDe = async (z, x, y) => {
  * calle sea más fina que el píxel ni del nivel de la tesela.
  */
 export const fraccionAlumbrada = async (z, x, y) => (await callesYUsos(z, x, y))?.acc ?? null;
+/** Tamaño en px de la tesela de salida de una tesela hija (z+2): el margen máximo que leen las vecinas. */
+const PX_HIJA = LADO / 2 ** MAS_FINO;
 
-/** {acc: fracción alumbrada × brillo, focos: 1 donde el uso del suelo es de focos (USOS_FOCOS), agua: 1 en el agua de OSM}; null sin datos. */
-export const callesYUsos = async (z, x, y) => {
-  const h = await hijasDe(z, x, y);
+/**
+ * {acc: fracción alumbrada × brillo, focos: 1 donde el uso del suelo es de focos (USOS_FOCOS), agua: 1 en el agua de OSM},
+ * en un lienzo de LADO + 2M px (margen M ≤ PX_HIJA leído de las teselas hijas vecinas: los desenfoques de después no
+ * tienen costura en el borde de la tesela); null sin datos.
+ */
+export const callesYUsos = async (z, x, y, M = 0) => {
+  const h = await hijasDe(z, x, y, M > 0);
   if (!h) return null;
-  const {k, hijas, bufs} = h;
-  const acc = new Float32Array(LADO * LADO), focos = new Uint8Array(LADO * LADO), agua = new Uint8Array(LADO * LADO);
+  const {k, hijas, bufs} = h, S = LADO + 2 * M;
+  const acc = new Float32Array(S * S), focos = new Uint8Array(S * S), agua = new Uint8Array(S * S);
   const mpx = metrosPx(z, y);
   const pon = (px, py, w) => {
     const fx = px - 0.5, fy = py - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
     for (const [xx, yy, ww] of [[x0, y0, (1 - tx) * (1 - ty)], [x0 + 1, y0, tx * (1 - ty)], [x0, y0 + 1, (1 - tx) * ty], [x0 + 1, y0 + 1, tx * ty]]) {
-      if (xx >= 0 && yy >= 0 && xx < LADO && yy < LADO) acc[yy * LADO + xx] += w * ww;
+      if (xx >= 0 && yy >= 0 && xx < S && yy < S) acc[yy * S + xx] += w * ww;
     }
   };
   hijas.forEach(([i, j], n) => {
@@ -180,7 +189,7 @@ export const callesYUsos = async (z, x, y) => {
       for (let f = 0; f < aguas.length; f++) {
         const rasgo = aguas.feature(f);
         if (rasgo.type !== 3 || rasgo.properties.brunnel === 'tunnel') continue;
-        rellenar(agua, rasgo.loadGeometry().map((r) => r.map((p) => [(i * aguas.extent + p.x) * esc, (j * aguas.extent + p.y) * esc])), 1, LADO, LADO);
+        rellenar(agua, rasgo.loadGeometry().map((r) => r.map((p) => [(i * aguas.extent + p.x) * esc + M, (j * aguas.extent + p.y) * esc + M])), 1, S, S);
       }
     }
     const usos = capas.landuse;
@@ -190,8 +199,8 @@ export const callesYUsos = async (z, x, y) => {
         const rasgo = usos.feature(f);
         if (rasgo.type !== 3 || !USOS_FOCOS.includes(rasgo.properties.class)) continue;
         // El polígono de la hija se recorta a su cuadro (el margen lo pinta la vecina con el mismo valor: rellenar es idempotente).
-        const anillos = rasgo.loadGeometry().map((r) => r.map((p) => [(i * usos.extent + p.x) * esc, (j * usos.extent + p.y) * esc]));
-        rellenar(focos, anillos, 1, LADO, LADO);
+        const anillos = rasgo.loadGeometry().map((r) => r.map((p) => [(i * usos.extent + p.x) * esc + M, (j * usos.extent + p.y) * esc + M]));
+        rellenar(focos, anillos, 1, S, S);
       }
     }
     const capa = capas.transportation;
@@ -211,8 +220,8 @@ export const callesYUsos = async (z, x, y) => {
           // (rayas claras en las juntas de las teselas hijas).
           const tramo = recortar(linea[s - 1].x, linea[s - 1].y, linea[s].x, linea[s].y, capa.extent);
           if (!tramo) continue;
-          const ax = (i * capa.extent + tramo[0]) * esc, ay = (j * capa.extent + tramo[1]) * esc;
-          const bx = (i * capa.extent + tramo[2]) * esc, by = (j * capa.extent + tramo[3]) * esc;
+          const ax = (i * capa.extent + tramo[0]) * esc + M, ay = (j * capa.extent + tramo[1]) * esc + M;
+          const bx = (i * capa.extent + tramo[2]) * esc + M, by = (j * capa.extent + tramo[3]) * esc + M;
           const largo = Math.hypot(bx - ax, by - ay);
           if (!largo) continue;
           const pasos = Math.max(1, Math.ceil(largo * 4));
@@ -225,12 +234,13 @@ export const callesYUsos = async (z, x, y) => {
       }
     }
   });
-  return {acc, focos, agua};
+  return {acc, focos, agua, S};
 };
 
 /** Desenfoque gaussiano separable en el sitio (σ en px; nada por debajo de 0,3 px). */
-const gauss = (a, sg) => {
+const gauss = (a, sg, S = LADO) => {
   if (sg < 0.3) return a;
+  const LADO = S;
   const r = Math.ceil(3 * sg), k = [];
   for (let d = -r; d <= r; d++) k.push(Math.exp(-(d * d) / (2 * sg * sg)));
   const sum = k.reduce((p, q) => p + q, 0);
@@ -249,8 +259,9 @@ const gauss = (a, sg) => {
 };
 
 /** Desenfoque de caja separable de radio r (px): la luz que las farolas echan alrededor (aire, fachadas). */
-const caja = (a, r) => {
+const caja = (a, r, S = LADO) => {
   if (r < 1) return a;
+  const LADO = S;
   const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1;
   for (let y = 0; y < LADO; y++) {
     let s = 0;
@@ -303,8 +314,11 @@ export const FOCO_FLUJO = AJ.FOCO_FLUJO ?? 6;
  */
 export const CASA_P = AJ.CASA_P ?? 0.01;
 export const CASA_FLUJO = AJ.CASA_FLUJO ?? 2.5;
-/** Mancha de una luz puntual en la cámara (σ, m). */
-export const PSF_M = AJ.PSF_M ?? 30;
+/**
+ * Mancha de una luz puntual en la cámara (σ en px de la tesela, que se ve a ~1:1): la de la óptica y el sensor es de
+ * píxeles de la IMAGEN, no de metros del suelo (en 30 m fijos, a z12 cada farola era un disco borroso de 4 px).
+ */
+export const PSF_PX = AJ.PSF_PX ?? 1;
 const norm = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const COLOR_SODIO = norm([199, 162, 88]);
 export const COLOR_LED = norm([130, 129, 125]);
@@ -337,20 +351,22 @@ const cuotaBarrio = (cx, cy) => {
  * Marble), su suma expuesta L (0–1) y el factor del Black Marble.
  */
 const componentes = async (z, x, y) => {
-  const [cu, bm] = await Promise.all([callesYUsos(z, x, y), moduladorBM(z, x, y)]);
+  // Halo: una parte de la luz se dispersa en ~150 m alrededor (aire húmedo, fachadas): las fotos de la ISS no tienen
+  // calles de borde de cuchillo a esta escala. El resto se queda en su farola. Halo y mancha de cámara se calculan con un
+  // margen leído de las teselas vecinas (sin él, cada borde de tesela era una costura recta a z12: 17-11).
+  const r = Math.max(1, Math.round(150 / metrosPx(z, y))), sg = PSF_PX;
+  const M = Math.min(PX_HIJA - 1, Math.ceil(2 * r + 3 * sg + 1));
+  const [cu, bmM] = await Promise.all([callesYUsos(z, x, y, M), moduladorBM(z, x, y, M)]);
   if (!cu) return null;
-  const {acc, focos, agua} = cu;
-  // Halo: el 25 % de la luz se dispersa en ~150 m alrededor (aire húmedo, fachadas): las fotos de la ISS no tienen
-  // calles de borde de cuchillo a esta escala. El resto se queda en su farola.
-  const r = Math.max(1, Math.round(150 / metrosPx(z, y)));
-  const halo = caja(caja(acc, r), r);
+  const {acc, focos, agua, S} = cu;
+  const halo = caja(caja(acc, r, S), r, S);
   const HALO = AJ.HALO ?? 0.08, CALLE = (1 - HALO) * (AJ.KCALLE ?? 1), SCASA = AJ.SCASA ?? 0.6;
-  const N = LADO * LADO;
-  const eS = new Float32Array(N), eL = new Float32Array(N), eF = new Float32Array(N), L = new Float32Array(N);
+  const N = S * S;
+  const eS = new Float32Array(N), eL = new Float32Array(N), eF = new Float32Array(N);
   const zp = z + Math.log2(LADO), vuelta = 2 ** CELDA_N;
   // Celdas por píxel y eje (≥ 1 hasta z11 con teselas de 512); a z12 una celda mide 2 px y se interpola.
   const k = 2 ** Math.max(0, CELDA_N - zp), ancho = 2 ** Math.max(0, zp - CELDA_N);
-  const X0 = x * LADO, Y0 = y * LADO;
+  const X0 = x * LADO - M, Y0 = y * LADO - M;
   /** Aporte de la celda (cx, cy) al píxel i con peso w: farola sobre la calle y, si le toca, foco. */
   const celda = (i, cx, cy, w, pFoco, pCasa) => {
     cx = ((cx % vuelta) + vuelta) % vuelta;
@@ -362,10 +378,10 @@ const componentes = async (z, x, y) => {
       if (azar(cx, cy, 11) < cuotaBarrio(cx, cy)) eL[i] += c; else eS[i] += c;
     }
   };
-  for (let j = 0; j < LADO; j++) {
-    for (let ii = 0; ii < LADO; ii++) {
-      const i = j * LADO + ii;
-      const b = bm ? bm[i] : 0.6;
+  for (let j = 0; j < S; j++) {
+    for (let ii = 0; ii < S; ii++) {
+      const i = j * S + ii;
+      const b = bmM ? bmM[i] : 0.6;
       if (b <= 0) continue;
       // Focos: donde hay calles alumbradas cerca (el halo) o un uso de focos de OSM.
       const cerca = agua[i] ? 0 : Math.min(1, halo[i] / 0.05);
@@ -386,13 +402,20 @@ const componentes = async (z, x, y) => {
       eS[i] *= b; eL[i] *= b; eF[i] *= b;
     }
   }
-  // Mancha de cada luz en la cámara (óptica, aire y sensor: en las fotos de la ISS un foco ocupa 2–3 píxeles de ~30 m):
-  // gaussiana de PSF_M metros. Con la exposición saturante de después, un foco muy brillante se ve como un punto gordo y no
+  // Mancha de cada luz en la cámara (óptica, aire y sensor: en las fotos de la ISS un foco ocupa 2–3 píxeles): gaussiana
+  // de PSF_PX píxeles. Con la exposición saturante de después, un foco muy brillante se ve como un punto gordo y no
   // como un píxel quemado que el resto del cuadro promedia a gris.
-  const sg = PSF_M / metrosPx(z, y);
-  for (const e of [eS, eL, eF]) gauss(e, sg);
-  for (let i = 0; i < N; i++) L[i] = 1 - Math.exp(-GANANCIA * (eS[i] + eL[i] + eF[i]));
-  return {L, bm, eS, eL, eF};
+  for (const e of [eS, eL, eF]) gauss(e, sg, S);
+  // Recorte al interior de la tesela.
+  const NI = LADO * LADO, L = new Float32Array(NI), bm = bmM ? new Float32Array(NI) : null;
+  const oS = new Float32Array(NI), oL = new Float32Array(NI), oF = new Float32Array(NI);
+  for (let j = 0; j < LADO; j++) for (let ii = 0; ii < LADO; ii++) {
+    const o = j * LADO + ii, i = (j + M) * S + ii + M;
+    oS[o] = eS[i]; oL[o] = eL[i]; oF[o] = eF[i];
+    if (bm) bm[o] = bmM[i];
+    L[o] = 1 - Math.exp(-GANANCIA * (eS[i] + eL[i] + eF[i]));
+  }
+  return {L, bm, eS: oS, eL: oL, eF: oF};
 };
 export const luzUrbana = async (z, x, y) => (await componentes(z, x, y))?.L ?? null;
 
@@ -409,7 +432,7 @@ const pendientes = new Map();
 export const teselaLuzUrbana = async (z, x, y) => {
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v5-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${CUOTA_LED}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v6-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${CUOTA_LED}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
   if (!process.env.EE_LUZ_AJUSTE && existsSync(f)) return readFileSync(f);
   const k = `${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
