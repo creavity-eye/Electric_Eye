@@ -27,7 +27,7 @@ export type PlanComposicion = {
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
   foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
   sepia?: number;
-  pelicula?: {aireMar?: number; brumaMar?: number[]; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
+  pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
     mascara?: CanvasImageSource; halation: number};
   lente?: {vineta: number; grano: number; fotograma: number; tesela: HTMLCanvasElement};
   /** Perfil: mide cada paso (espera a la GPU con una lectura de 1 px). */
@@ -120,7 +120,7 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float brumaMar[17];
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float brumaMar[17];
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 uniform float sepia1, sepia2;
 uniform float hayMascara;
@@ -299,7 +299,7 @@ void main() {
     { // croma de la tierra tras el calor (tierraPelicula de src/lente-mapa.ts)
       float mx = max(r, max(g, b)), sx = mx > 0. ? (mx - min(r, min(g, b))) / mx : 0.;
       if (sx > .2) {
-        float w = (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
+        float w = cromaT * (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
         float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
         float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
         r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
@@ -677,6 +677,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       gl.useProgram(uber.p);
       gl.uniform1f(uber.u('hayMascara'), peli.mascara ? 1 : 0);
       gl.uniform1f(uber.u('aireMar'), peli.aireMar ?? 0);
+      gl.uniform1f(uber.u('cromaT'), peli.cromaTierra ?? 1);
       gl.uniform1fv(uber.u('brumaMar'), brumaMar17(peli.brumaMar));
       pendiente |= E.peli;
       if (peli.halation > 0) {

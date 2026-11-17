@@ -10,7 +10,12 @@ luminancia Rec. 709 sobre valores 0–1 sin linealizar) y añade lo propio de la
   ciudad real a escala de ciudad son calles encendidas, rayas de 1–3 px: alto; una mancha del Black Marble ampliada ×16 es
   un degradado: bajo), saturadas (fracción del cuadro con luminancia > 0,95: el Black Marble ampliado quema la ciudad).
 
-Uso:  python3 execution/medir_noche.py img... [--json]
+  ambar_luz (fracción de lo encendido con R/B ≥ 1,6: sodio), y con --mpx=M (metros por píxel del cuadro reducido a 960 de
+  ancho) la «ciudad» y su núcleo (17-11): ciudad = donde la energía media a 1 km (luz LINEAL, sRGB deshecho) pasa de su
+  p40; ciudad_q = cuantiles 25/50/75/90/95/99 de la luminancia en ella; nucleo_p90 / nucleo_p99 = p90 y p99 de la energía
+  a 1 km sobre su mediana (el núcleo brillante: ISS de Nueva York 2,1–3,0 y 3,2–5,3).
+
+Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M]
 Referentes medidos (15-11): referencias/noche/FUENTES.md.
 """
 import json, sys
@@ -47,7 +52,27 @@ def coherencia(L, mascara, s=1.5):
     return round(float((coh * w).sum() / max(w.sum(), 1e-12)), 3)
 
 
-def medir(ruta):
+def _caja(a, k):
+    """Media en una ventana de k×k px (borde repetido)."""
+    r = k // 2
+    b = np.pad(a, r, mode='edge')
+    c = b.cumsum(0).cumsum(1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k])[:a.shape[0], :a.shape[1]] / (k * k)
+
+
+def ciudad(Lg, mpx):
+    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km)."""
+    lin = np.where(Lg <= 0.04045, Lg / 12.92, ((Lg + 0.055) / 1.055) ** 2.4)
+    k = max(3, int(round(1000 / mpx)) | 1)
+    B = _caja(lin, k)
+    m = B > np.percentile(B, 40)
+    q = np.percentile(B[m], [50, 90, 99])
+    return {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
+            'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+
+
+def medir(ruta, mpx=None):
     im = Image.open(ruta).convert('RGB')
     w = 320
     h = round(im.height * w / im.width)
@@ -82,12 +107,15 @@ def medir(ruta):
         'fino_luz': round(float(lap[luz].mean() * 100), 2) if n else None,
         'saturadas': round(float((Lg > 0.95).mean()), 4),
         'coherencia_luz': coh,
+        'ambar_luz': round(float((g[luz][:, 0] / np.maximum(g[luz][:, 2], 1e-3) >= 1.6).mean()), 3) if n else None,
+        **(ciudad(Lg, mpx) if mpx else {}),
     }
 
 
 def main(argv):
     rutas = [a for a in argv if not a.startswith('--')]
-    res = {r: medir(r) for r in rutas}
+    mpx = next((float(a.split('=')[1]) for a in argv if a.startswith('--mpx=')), None)
+    res = {r: medir(r, mpx) for r in rutas}
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
     else:

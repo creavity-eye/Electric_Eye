@@ -66,8 +66,9 @@ const servirDem = (req: IncomingMessage, res: ServerResponse) => {
 
 // Luz urbana de noche a escala de región (servidor/luces-teselas.mjs). Fuera de su rango o sin datos: 204.
 const servirLuzUrbana = (req: IncomingMessage, res: ServerResponse) => {
-  const m = /^\/(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec((req.url ?? '').split('?')[0]);
-  void (m ? teselaLuzUrbana(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+  // /z/x/y.png: «luces»; /sodio/z/x/y.png: el alumbrado de sodio de 2013 de «noche dramática».
+  const m = /^\/(?:(sodio)\/)?(\d{1,2})\/(\d{1,5})\/(\d{1,5})\.png$/.exec((req.url ?? '').split('?')[0]);
+  void (m ? teselaLuzUrbana(+m[2], +m[3], +m[4], m[1] ?? 'luces') : Promise.resolve(null)).then((b) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'max-age=86400');

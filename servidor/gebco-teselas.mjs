@@ -39,8 +39,9 @@ export const leerPng = (buf) => {
     else if (t === 'IEND') break;
     p += 12 + n;
   }
-  if (prof !== 8 || entre || (tipo !== 2 && tipo !== 6)) return null;
-  const bpp = tipo === 6 ? 4 : 3, fila = w * bpp;
+  if (prof !== 8 || entre || (tipo !== 0 && tipo !== 2 && tipo !== 6)) return null;
+  // Gris (tipo 0): se devuelve como RGB con los tres canales iguales.
+  const bpp = tipo === 6 ? 4 : tipo === 2 ? 3 : 1, fila = w * bpp;
   const raw = inflateSync(Buffer.concat(idat));
   const px = Buffer.alloc(fila * h);
   for (let y = 0; y < h; y++) {
@@ -55,7 +56,8 @@ export const leerPng = (buf) => {
     }
   }
   const rgb = Buffer.alloc(w * h * 3);
-  for (let i = 0, j = 0; i < px.length; i += bpp, j += 3) { rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2]; }
+  if (bpp === 1) for (let i = 0, j = 0; i < px.length; i++, j += 3) { rgb[j] = rgb[j + 1] = rgb[j + 2] = px[i]; }
+  else for (let i = 0, j = 0; i < px.length; i += bpp, j += 3) { rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2]; }
   return {w, h, rgb};
 };
 const trozo = (t, d) => {

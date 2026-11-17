@@ -76,6 +76,12 @@ export const LUZ_TEJIDO = '#D9A66A';
  */
 export const FUENTE_LUZ_URBANA = 'luz-urbana';
 export const RUTA_LUZ_URBANA = 'luz-urbana/{z}/{x}/{y}.png';
+/**
+ * Ruta de la luz urbana de cada estilo (servidor/luces-teselas.mjs, VARIANTES): «luces» lleva la mezcla de sodio y LED
+ * expuesta como la foto de la ISS de 2020; «noche dramática», el alumbrado de sodio de 2013 (ISS035-E-8056: ámbar en el
+ * 81 % de lo encendido, R/B 1,78) con su exposición más larga.
+ */
+export const rutaLuzUrbana = (id: string) => id === 'noche-dramatica' ? 'luz-urbana/sodio/{z}/{x}/{y}.png' : RUTA_LUZ_URBANA;
 /** [zoom, opacidad] de la luz urbana: entra con el relevo del Black Marble, llena desde z8,8, cede a las calles a z12,5–13,5. */
 export const RAMPA_LUZ_URBANA: [number, number][] = [[LUCES_INI + 0.5, 0], [8.8, 1], [12.3, 1], [13.5, 0]];
 export const capaLuzUrbana = (fuerza = 1): LayerSpecification => ({

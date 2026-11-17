@@ -55,8 +55,11 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   coberturas: {modo: 'g', k: 1, p: 0.5, op: 1, desde: 6},
   // Opacidad 0,45 (crítico 11-11, captura a z17): a 1 el mosaico de clases de 10 m se veía en manchas «tipo Minecraft».
   hiperreal: {modo: 'f', g: 1, op: 0.45, desde: 13}, // g 0,8: a z17 la arena y el prado salían borrosos (borrón del detector)
-  satelite: {modo: 'f', g: 0.45, op: 1, desde: 13},
-  tierra: {modo: 'f', g: 0.45, op: 1, desde: 13},
+  // Satélite y Tierra con el grano entero (17-11): con 0,45 la foto EOX de 10 m ampliada ×2–×16 seguía siendo un borrón a
+  // z14–17 (Járkov, emulado e inclinado 45°: nitidez 0,9–4,5; con 1 y el suelo de foto aérea en el cultivo, 12,3 y 9,7
+  // frente a 13,4 y 8,7 de la foto real de Esri). Con imagen de alta resolución configurada, esta la tapa desde z15,6.
+  satelite: {modo: 'f', g: 1, op: 1, desde: 13},
+  tierra: {modo: 'f', g: 1, op: 1, desde: 13},
 };
 
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */

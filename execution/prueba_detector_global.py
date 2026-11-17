@@ -37,7 +37,11 @@ escala de continente una escena clara cuenta 0,4 × el umbral; malo-borron-eox-s
 ampliada ×2) siguen cayendo. Y las rayas se miden sin los rótulos: sano-selva-congo-satelite-z10 (selva oscura y lisa con la
 cartela del pin en el centro) daba rayas 9,3 por la cartela; malo-rayas-selva-congo-satelite-z10 (el mismo con rayas
 horizontales de ±3 niveles y 12 px) sigue cayendo; solo se quitan bloques CLAROS y macizos (sano-nueva-york-documental-z10,
-un mapa oscuro con carreteras finas, daba rayas 15 si se quitaban también las líneas)."""
+un mapa oscuro con carreteras finas, daba rayas 15 si se quitaban también las líneas).
+Foto a escala de calle (17-11, encargo noche-encendido): ¿el borrón de Satélite y Tierra en Járkov a z14–17 es el detector o la
+foto? La foto real de esa escala NO es borrosa: sano-real-esri-jarkov-satelite-z14/z17 (Esri World Imagery, solo como
+referente de medida, inclinada 45° como la cámara del barrido: detalle 13,2 y 8,8) pasan; la foto EOX de 10 m ampliada ×2 y
+×16 (malo-borron-eox-jarkov-x2-satelite-z14, -x16-…-z17: 2,2 y 0,6) cae. No se calibra el detector: se arregla el suelo."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent

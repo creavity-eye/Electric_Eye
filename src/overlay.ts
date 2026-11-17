@@ -16,7 +16,7 @@ import {esFormatoMovil, LETRA_MOVIL, zonaSeguraDe} from './formatos';
 import {cortesDe, vistaEn} from './camara';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {contornosPaises, imagenCargada} from './capas';
-import {ESTILOS_FOTO, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
+import {ESTILOS_FOTO, ESTILOS_IMAGEN_ALTA, esHiperreal, hayImagenAlta, paletaDe} from './estilos';
 import {acabadoLenteMapa, acabadoMapaDe, granoTesela, lutsPelicula, peliculaDe, peliculaMapa} from './lente-mapa';
 import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor-gl';
 import {alturaCamaraKm, degradadoPerspectiva, perspectivaTrasPelicula, pintarPerspectivaAerea} from './perspectiva-aerea';
@@ -892,7 +892,7 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
   if (peli) {
     const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
     g.eeDepurarMascara3d?.(fuente); // pruebas: scripts/prueba-dorada-piezas3d.mjs
-    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation, aireMar: peli.aireMar, brumaMar: peli.brumaMar};
+    plan.pelicula = {luts: (src, ww, hh) => lutsPelicula(src, ww, hh, peli), mascara: fuente, halation: peli.halation, aireMar: peli.aireMar, brumaMar: peli.brumaMar, cromaTierra: peli.cromaTierra};
   }
   if (o.lenteCine !== false && !sinLente) {
     const a = acabadoMapaDe(estilo);
@@ -1206,7 +1206,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
   p = conCreditoCiudad(p);
   // Imagen de alta resolución (Esri World Imagery por defecto, servidor/imagen-alta.mjs): atribución obligatoria en el
   // vídeo cuando algún plano llega a z ≥ 15 (donde entra). ES/EN sin mezclar.
-  if (hayImagenAlta() && p.estilo === 'hiperreal' && p.camara.some((k) => k.zoom >= 15) && !/Esri/.test(p.fuente ?? '')) {
+  if (hayImagenAlta() && ESTILOS_IMAGEN_ALTA.includes(p.estilo) && p.camara.some((k) => k.zoom >= 15) && !/Esri/.test(p.fuente ?? '')) {
     p = {...p, fuente: [p.fuente, idiomaVideo === 'en' ? CREDITO_IMAGEN_ALTA.en : CREDITO_IMAGEN_ALTA.es].filter(Boolean).join(' · ')};
   }
   // Personajes: el crédito «Foto de …» de los retratos, en inglés en un vídeo en inglés.

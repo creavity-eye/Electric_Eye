@@ -14,14 +14,19 @@
 //  5) velo de exposición sobre la ciudad y no sobre la selva;
 //  6) grano de farolas (17-11): encendido, media, color y coherencia de lo encendido en el rango de las fotos de la ISS,
 //     dos tipos de alumbrado (sodio y LED) y sin trama periódica;
-//  7) sin costuras en el borde de las teselas a z12 (halo y mancha de cámara con margen de las vecinas).
+//  7) sin costuras en el borde de las teselas a z12 (halo y mancha de cámara con margen de las vecinas);
+//  8) núcleo (17-11): el Black Marble satura en toda Nueva York; con el volumen construido de GHSL la energía a 1 km de la
+//     ciudad tiene el p99 ×3,2–5,3 su mediana como las fotos de la ISS (sin núcleo, ×2,9) y Midtown está en su 5 % más
+//     brillante; encendido en el rango de la ISS (9,4–17,3 %);
+//  9) «noche dramática» con su propia luz (17-11): el sodio de 2013 de ISS035-E-8056 (ámbar en el 65 % de lo encendido,
+//     R/B 1,78), sin cambiar la de «luces» (ámbar < 30 %, R/B ≤ 1,4).
 // Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
 // Uso: node scripts/prueba-luz-urbana.mjs
 import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fraccionAlumbrada, GANANCIA, LADO, luzUrbana, teselaLuzUrbana} from '../servidor/luces-teselas.mjs';
+import {fraccionAlumbrada, GANANCIA, LADO, luzUrbana, teselaLuzUrbana, VARIANTES} from '../servidor/luces-teselas.mjs';
 import {leerPngRGBA} from './qa/_png-rgba.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +37,7 @@ const mal = (m) => { fallos++; console.error('MAL:', m); };
 const tmp = join(RAIZ, '.tmp', 'prueba-luz-urbana');
 mkdirSync(tmp, {recursive: true});
 const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
-writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\n`);
+writeFileSync(entrada, `export {construirEstilo} from '${join(RAIZ, 'src/estilos.ts')}';\nexport {peliculaDe, tierraPelicula} from '${join(RAIZ, 'src/lente-mapa.ts')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
   '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
 writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
@@ -40,7 +45,15 @@ globalThis.location = new URL('http://127.0.0.1/render.html');
 globalThis.document = {baseURI: 'http://127.0.0.1/render.html'};
 const fetchReal = globalThis.fetch;
 globalThis.fetch = async () => ({ok: false, json: async () => ({})});
-const {construirEstilo} = await import(salida);
+const {construirEstilo, peliculaDe, tierraPelicula} = await import(salida);
+// La película de los estilos de noche no comprime la croma de «la tierra» (17-11): lo cálido y claro de noche es luz emitida.
+// Con la compresión, el sodio de la tesela (R/B ~1,9) salía en el barrido de noche dramática a R/B 1,21 y ámbar 3 %.
+{
+  const sodio = [0.6, 0.49, 0.26], [r, , b] = tierraPelicula(...sodio);
+  console.log(`Película: tierraPelicula lleva el sodio de R/B ${(sodio[0] / sodio[2]).toFixed(2)} a ${(r / b).toFixed(2)}; en los estilos de noche no se aplica`);
+  for (const id of ['luces', 'noche-dramatica', 'noche']) if (peliculaDe(id, 0)?.cromaTierra !== 0) mal(`${id}: la película comprime la croma de las luces como si fueran tierra`);
+  if ((peliculaDe('hiperreal', 0)?.cromaTierra ?? 1) !== 1) mal('hiperreal: la película ya no comprime la croma de la tierra');
+}
 const aZoom = (v, z) => {
   if (typeof v === 'number') return v;
   const p = v.slice(3);
@@ -59,7 +72,8 @@ for (const id of ['luces', 'noche-dramatica', 'noche']) {
   if (id === 'noche') { if (capa) mal('«noche» (Warm Black, sin luces) lleva luz urbana'); continue; }
   if (!capa) { mal(`${id}: sin la capa «luces-urbanas»`); continue; }
   const f = e.sources[capa.source];
-  if (!f || f.type !== 'raster' || f.tileSize !== 512 || !String(f.tiles?.[0]).includes('/luz-urbana/{z}/{x}/{y}.png')) mal(`${id}: fuente de luz urbana mal declarada`);
+  const ruta = id === 'noche-dramatica' ? '/luz-urbana/sodio/{z}/{x}/{y}.png' : '/luz-urbana/{z}/{x}/{y}.png';
+  if (!f || f.type !== 'raster' || f.tileSize !== 512 || !String(f.tiles?.[0]).includes(ruta)) mal(`${id}: fuente de luz urbana mal declarada (${f?.tiles?.[0]})`);
   const op = (z) => aZoom(capa.paint['raster-opacity'], z);
   const min = id === 'luces' ? 0.95 : 0.8;
   for (const z of [9, 10, 11, 12]) if (op(z) < min) mal(`${id}: luz urbana a z${z} solo al ${op(z).toFixed(2)}`);
@@ -170,14 +184,14 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
 //    sin trama periódica (execution/detector_bache.py) y sin luz en el mar.
 {
   const {png} = await import('../servidor/cobertura-teselas.mjs');
-  const componer = async (lon, lat, z, ruta) => {
+  const componer = async (lon, lat, z, ruta, variante = 'luces') => {
     const n = 2 ** z, W = 1920, H = 1080, SUELO_LUNA = 0.11 * 255;
     const cx = ((lon + 180) / 360) * n * LADO, cy = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n * LADO;
     const x0 = Math.round(cx - W / 2), y0 = Math.round(cy - H / 2);
     const out = new Uint8ClampedArray(W * H * 4);
     for (let ty = Math.floor(y0 / LADO); ty <= Math.floor((y0 + H - 1) / LADO); ty++) {
       for (let tx = Math.floor(x0 / LADO); tx <= Math.floor((x0 + W - 1) / LADO); tx++) {
-        const b = await teselaLuzUrbana(z, tx, ty);
+        const b = await teselaLuzUrbana(z, tx, ty, variante);
         const t = b ? leerPngRGBA(b).rgba : null;
         for (let j = 0; j < LADO; j++) for (let i = 0; i < LADO; i++) {
           const X = tx * LADO + i - x0, Y = ty * LADO + j - y0;
@@ -194,18 +208,53 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   const rNY = join(tmp, 'nueva-york-z11.png'), rMa = join(tmp, 'marsella-z11.png');
   const px = await componer(-73.985, 40.748, 11, rNY);
   await componer(5.37, 43.296, 11, rMa);
-  const med = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), rNY, rMa, '--json'], {encoding: 'utf8'}));
+  const rSo = join(tmp, 'nueva-york-z11-sodio.png');
+  await componer(-73.985, 40.748, 11, rSo, 'sodio');
+  // El cuadro reducido a 960 de ancho a z11 en Nueva York: 58 m por píxel.
+  const med = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), rNY, rMa, rSo, '--json', '--mpx=58'], {encoding: 'utf8'}));
   const m = med[rNY], mm = med[rMa];
   console.log(`Grano NY z10: encendido ${(m.luz * 100).toFixed(1)} % · media ${m.media} · R/B ${m.rb_luz} · coherencia ${m.coherencia_luz} (ISS 9,4–17,3 % · 0,14–0,25 · 1,06–1,78 · 0,39–0,49)`);
   console.log(`Grano Marsella z10: encendido ${(mm.luz * 100).toFixed(1)} % · media ${mm.media} · coherencia ${mm.coherencia_luz}`);
-  // Encendido: la luz de calles continuas daba el 5,1 % en este cuadro; el grano, el 7–8 % (la ISS 9,4–17,3 %: queda por
-  // debajo, ver CLAUDE.md 17-11). Que no vuelva a bajar ni se queme por encima de la ISS.
-  if (m.luz < 0.07 || m.luz > 0.18) mal(`Nueva York: encendido ${(m.luz * 100).toFixed(1)} % (7–18 %; ISS 9–17 %)`);
+  // Encendido: la luz de calles continuas daba el 5,1 % en este cuadro; el grano sin núcleo, el 7,9 %; con el núcleo de
+  // GHSL y la cámara en S, el 13 %: en el rango de las fotos de la ISS (9,4–17,3 %).
+  if (m.luz < 0.094 || m.luz > 0.18) mal(`Nueva York: encendido ${(m.luz * 100).toFixed(1)} % (ISS 9,4–17,3 %)`);
   if (m.media < 0.12 || m.media > 0.26) mal(`Nueva York: media ${m.media} fuera de la de la ISS (0,14–0,25)`);
   if (!(m.rb_luz >= 1.06 && m.rb_luz <= 1.78)) mal(`Nueva York: R/B de lo encendido ${m.rb_luz} fuera de la ISS (1,06–1,78)`);
   if (!(m.coherencia_luz <= 0.5)) mal(`Nueva York: coherencia ${m.coherencia_luz} (> 0,5: red de calles continuas, no grano de farolas)`);
   if (!(mm.coherencia_luz <= 0.5)) mal(`Marsella: coherencia ${mm.coherencia_luz} (> 0,5)`);
-  if (mm.luz < 0.025) mal(`Marsella: encendido ${(mm.luz * 100).toFixed(1)} % (< 2,5 %; con la luz de antes, 3,0 % en este cuadro de mar gris)`);
+  if (mm.luz < 0.03) mal(`Marsella: encendido ${(mm.luz * 100).toFixed(1)} % (< 3 %; sin núcleo, 2,9 % en este cuadro de mar gris)`);
+  // 8) Núcleo: la energía a 1 km de la ciudad (luz lineal) frente a su mediana, como en las fotos de la ISS de Nueva York
+  //    (2013 / 2017 / 2020: p90 ×2,05 / 2,99 / 2,09 y p99 ×3,2 / 5,2 / 3,8). Sin núcleo (solo el Black Marble, saturado):
+  //    ×1,79 y ×2,88. Y el núcleo está donde debe: la ventana de 1 km de Midtown (el centro del cuadro) en el 5 % más brillante.
+  console.log(`Núcleo NY: p90 ×${m.nucleo_p90} · p99 ×${m.nucleo_p99} de la mediana a 1 km (ISS ×2,05–2,99 · ×3,2–5,2) · ciudad ${m.ciudad_q.join(' / ')} (ISS 2020 0,11 / 0,17 / 0,28 / 0,43 / 0,53 / 0,75)`);
+  if (!(m.nucleo_p99 >= 3.1 && m.nucleo_p99 <= 5.5)) mal(`Nueva York: núcleo p99 ×${m.nucleo_p99} fuera de la ISS (×3,2–5,2)`);
+  if (!(m.nucleo_p90 >= 1.9 && m.nucleo_p90 <= 3.1)) mal(`Nueva York: núcleo p90 ×${m.nucleo_p90} fuera de la ISS (×2,05–2,99)`);
+  {
+    const lin = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const W = 1920, H = 1080, K = 34; // 1 km a z11 (29 m por píxel).
+    const Y = new Float64Array(W * H);
+    for (let i = 0; i < W * H; i++) Y[i] = 0.2126 * lin(px[i * 4]) + 0.7152 * lin(px[i * 4 + 1]) + 0.0722 * lin(px[i * 4 + 2]);
+    const media1km = (cx, cy) => { let t = 0; for (let y = cy - K / 2; y < cy + K / 2; y++) for (let x = cx - K / 2; x < cx + K / 2; x++) t += Y[y * W + x]; return t / (K * K); };
+    const todas = [];
+    for (let y = K; y < H - K; y += K / 2) for (let x = K; x < W - K; x += K / 2) todas.push(media1km(x, y));
+    todas.sort((a, b) => a - b);
+    const ciudad = todas.slice(Math.floor(todas.length * 0.4));
+    const centro = media1km(W / 2, H / 2), rango = ciudad.filter((v) => v < centro).length / ciudad.length;
+    console.log(`Midtown: su ventana de 1 km está en el percentil ${(rango * 100).toFixed(0)} de la ciudad`);
+    if (rango < 0.95) mal(`el núcleo no está en Midtown (percentil ${(rango * 100).toFixed(0)} de la ciudad, < 95)`);
+  }
+  // 9) «Noche dramática»: el sodio de 2013 (ISS035-E-8056: ámbar 65 % de lo encendido, R/B 1,78, media 0,25, ciudad
+  //    0,22 / 0,35 / 0,52 / 0,67 / 0,76 / 0,89), y «luces» sigue siendo la mezcla (ámbar 18 %, R/B 1,27).
+  const so = med[rSo];
+  console.log(`Sodio (noche dramática) NY z10: ámbar ${(so.ambar_luz * 100).toFixed(0)} % · R/B ${so.rb_luz} · media ${so.media} · coherencia ${so.coherencia_luz} · ciudad ${so.ciudad_q.join(' / ')} · núcleo ×${so.nucleo_p90} / ×${so.nucleo_p99}`);
+  if (!(so.ambar_luz >= 0.55)) mal(`noche dramática: ámbar ${so.ambar_luz} (< 0,55; ISS 2013 0,65)`);
+  if (!(so.rb_luz >= 1.55 && so.rb_luz <= 2.0)) mal(`noche dramática: R/B ${so.rb_luz} fuera del sodio de 2013 (1,78)`);
+  if (!(so.media >= 0.2 && so.media <= 0.32)) mal(`noche dramática: media ${so.media} (ISS 2013 0,25)`);
+  if (!(so.coherencia_luz <= 0.5)) mal(`noche dramática: coherencia ${so.coherencia_luz} (> 0,5)`);
+  if (!(so.ciudad_q[1] >= 0.25 && so.ciudad_q[1] <= 0.42)) mal(`noche dramática: mediana de la ciudad ${so.ciudad_q[1]} (ISS 2013 0,35)`);
+  if (!(so.nucleo_p99 >= 3.0)) mal(`noche dramática: núcleo p99 ×${so.nucleo_p99} (< 3)`);
+  if (!(m.ambar_luz <= 0.3 && m.rb_luz <= 1.4)) mal(`luces: ámbar ${m.ambar_luz} / R/B ${m.rb_luz}: ya no es la mezcla (≤ 0,3 / ≤ 1,4)`);
+  if (VARIANTES.sodio === VARIANTES.luces) mal('las dos variantes son la misma');
   // Dos tipos de luz: entre lo encendido (luminancia > 0,25), sodio (R/B ≥ 1,6) y blanco (R/B ≤ 1,3), cada uno ≥ 10 %.
   let nS = 0, nB = 0, nL = 0;
   for (let i = 0; i < px.length; i += 4) {

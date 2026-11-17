@@ -640,12 +640,13 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
           // a escala de calle el campo era un borrón (14-11, barrido global completo, Járkov atlas z17: nitidez del detalle
           // 5,9 frente a 15 de un plano impreso real). Encima, el suelo de una foto aérea real e isótropa (aerial_ground_rock,
           // la del humedal: sin trazos ni red; dirt_aerial_02 tejía diagonales), con el mismo filtro de periodo y mip.
-          if (!grafico) continue;
+          if (!grafico && !(amp > 0)) continue;
         }
         const t = T[c === 4 ? 'aerial_ground_rock' : nom];
         // Cultivo (solo en el grano gráfico): la octava fina a media fuerza (entera, con g = 2,2 el campo salía moteado de
         // negro, Járkov z17); la de 7× entera mientras la fina no se dibuja (z ≤ 14: es el único grano del campo).
-        const wt = c === 4 ? w * 0.5 : w;
+        // En foto (17-11) la octava fina a 0,8: con la mitad, Járkov a z17 en satélite quedaba en 5,7 de nitidez (umbral 6,5).
+        const wt = c === 4 ? w * (grafico ? 0.5 : 0.8) : w;
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
@@ -661,7 +662,15 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         // lee como MALLA (crítico 12-11, Boca Chica atlas z17: pasto de 15 m = 14 px). Esa octava se apaga y su peso pasa a
         // la segunda (7× mayor), que sí tiene grano a esa escala (prueba-cobertura-saturados, malla del grano).
         const w1 = Math.max(0, Math.min(1, (t.metros / mPx - 16) / 32));
-        if (w1 > 0) d += wt * w1 * 0.7071 * (fil(u, w2) + fil(w2 * 0.93 + 0.37, -u * 0.93 + 0.61));
+        // Campo en un estilo de foto a escala de calle: la repetición de 20 m de la primera octava (51 px a z17) se leía como
+        // una cuadrícula de líneas claras sobre el cultivo; coordenadas deformadas con ruido de ±0,45 repeticiones, como la
+        // segunda octava de los estilos gráficos.
+        const def1 = c === 4 && !grafico, P1 = 2.1 * t.metros;
+        const du1 = def1 ? 0.45 * ruido(X / P1 + 3, Y / P1 - 9) : 0, dv1 = def1 ? 0.45 * ruido(X / P1 - 17, Y / P1 + 5) : 0;
+        // La segunda muestra girada 90° sumaba los trazos alargados de la textura en cruces («+» en celosía) sobre el campo;
+        // en el cultivo de foto se gira 50°.
+        const ru = def1 ? 0.598 * u - 0.713 * w2 : w2 * 0.93, rv = def1 ? 0.713 * u + 0.598 * w2 : -u * 0.93;
+        if (w1 > 0) d += wt * w1 * 0.7071 * (fil(u + du1, w2 + dv1) + fil(ru + 0.37 - dv1, rv + 0.61 + du1));
         // Segunda octava a 7× la escala (manchas de 100 m en vez de 15): a z15–17 la primera se promedia en su mip y el
         // prado o la arena quedaban lisos (barrido global 11-11, Komodo y Járkov en atlas a z17). Mip propio, más fino.
         const mip2 = Math.max(0, Math.min(9, Math.log2(mPx / (texel * 7))));
@@ -674,8 +683,8 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         // teselas z15 que el grano enseña ya entero a z14, y las medias por fila y columna salían periódicas (malla 0,28–0,32
         // σ, ya 0,18–0,25 en main a z16). Coordenadas deformadas con ruido suave de ±0,45 repeticiones y ~2 periodos de
         // escala: el grano local es el mismo, pero no hay dos repeticiones alineadas (prueba-cobertura-saturados z15/z17/z18).
-        const P = 7 * t.metros, du = grafico ? 0.45 * ruido(X / (2.1 * P) + 11, Y / (2.1 * P) - 5) : 0;
-        const dv = grafico ? 0.45 * ruido(X / (2.1 * P) - 7, Y / (2.1 * P) + 13) : 0;
+        const P = 7 * t.metros, du = grafico || def1 ? 0.45 * ruido(X / (2.1 * P) + 11, Y / (2.1 * P) - 5) : 0;
+        const dv = grafico || def1 ? 0.45 * ruido(X / (2.1 * P) - 7, Y / (2.1 * P) + 13) : 0;
         d += (c === 4 ? w * (0.5 + 0.5 * (1 - w1)) : wt) * (0.42 + 0.3 * (1 - w1)) * (fil2(u / 7 + 0.13 + du, w2 / 7 + 0.71 + dv) + fil2(w2 / 7 * 0.93 + 0.29 - dv, -u / 7 * 0.93 + 0.47 + du));
       }
       d = Math.max(-1, Math.min(1, d * g * Math.min(1, tierra * 1.5)));
