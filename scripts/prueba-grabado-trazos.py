@@ -12,6 +12,14 @@ gdcwdl.wdl_15667): normales finas por la línea de máxima pendiente, filas desf
 3. El generador (scripts/generar-grabado.py) sobre un relieve sintético: los trazos siguen la pendiente (orientación de la
    tinta frente a la de la ladera), la tesela no tiene trama y casa con la de al lado (sin costura).
 Con el código anterior fallan 1 y 2 (no había z6; la z5 ampliada daba 0,57) y 3 (rejillas: trama > 0,2).
+4. (16-11, pulido) Densidad y tono contra el mismo grabado de 1893 (execution/medir_grabado.py, tinta normalizada entre
+   papel y tinta, dentro del relieve): tinta media ≥ 0,25 y p75 del tono ≥ 0,38 en el fotograma de Cusco y de Chamonix
+   (real 0,35 / 0,47; antes 0,21 / 0,31: «menos denso y más claro que el real»).
+5. (16-11) Sin espigas: en el eje de las vaguadas (las curvas de nivel se cierran: divergencia de la bajada < −0,35 px⁻¹)
+   el grabado de 1893 deja el fondo en blanco o con el río; los trazos de antes giraban al llegar al eje y seguían por él
+   (nervadura oscura con las líneas en espiga: tinta del eje / tinta de ladera 0,68–0,82 en los Andes). Ahora el buril
+   se levanta allí: ≤ 0,45 en una tesela real de Cusco (si su elevación está en la caché) y ≤ 0,3 en el relieve
+   sintético (antes 0,35).
 """
 import importlib.util
 import math
@@ -27,6 +35,7 @@ from scipy.ndimage import gaussian_filter
 R = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R / 'execution'))
 from detector_bache import periodicidad  # noqa: E402
+from medir_grabado import medir as medir_grabado  # noqa: E402
 
 PAPEL = np.array([236, 226, 203], np.float32)
 TINTA = np.array([74, 48, 28], np.float32)
@@ -85,6 +94,13 @@ for nombre, lon, lat in (('cusco', -71.967, -13.532), ('chamonix', 6.869, 45.923
     hay = fotograma(nivel, lon, lat, 7, ruta)
     t = periodicidad(str(ruta))
     ok(hay and t <= 0.2, f'{nombre} a z7 con las teselas z{nivel}: trama {t} (≤ 0,2; grabado real de 1893 0,12–0,27)')
+    d = medir_grabado(str(ruta))
+    ok(d['tinta'] >= 0.25 and d['tono75'] >= 0.38,
+       f"{nombre}: densidad del grabado tinta {d['tinta']} (≥ 0,25) y tono p75 {d['tono75']} (≥ 0,38); real 0,35 / 0,47")
+
+# 4b. El referente real pasa la misma vara (si no, la vara está mal).
+ref = medir_grabado(str(R / 'scripts' / 'qa' / 'referencias-detector' / 'sano-real-baluarte-grabado-z6.jpg'))
+ok(ref['tinta'] >= 0.25 and ref['tono75'] >= 0.38, f"Baluarte 1893 pasa la vara de densidad: tinta {ref['tinta']}, tono p75 {ref['tono75']}")
 
 # 3. El generador sobre un relieve sintético (sin red): cordilleras con valles en coordenadas globales.
 spec = importlib.util.spec_from_file_location('grabado', R / 'scripts' / 'generar-grabado.py')
@@ -126,8 +142,34 @@ lam = lam * (1 - np.concatenate([a, b], 1)[..., None]) + TINTA * np.concatenate(
 Image.fromarray(lam.clip(0, 255).astype(np.uint8)).save(tmp / 'prueba-grabado-sintetico.jpg', quality=92)
 t = periodicidad(str(tmp / 'prueba-grabado-sintetico.jpg'))
 ok(t <= 0.2, f'relieve sintético: trama {t} (≤ 0,2; las rejillas de antes daban > 0,3)')
+
+
+def nervadura(tinta, e):
+    """Tinta en el eje de las vaguadas (las líneas de bajada convergen) frente a la de las laderas empinadas."""
+    gy_, gx_ = np.gradient(gaussian_filter(e, 1.4))
+    tx_, ty_ = gaussian_filter(gx_, 8), gaussian_filter(gy_, 8)
+    mm = np.hypot(tx_, ty_) + 1e-9
+    div = np.gradient(-tx_ / mm, axis=1) + np.gradient(-ty_ / mm, axis=0)
+    pen = np.hypot(gx_, gy_)
+    eje, ladera = div < -0.35, (div > -0.1) & (pen > np.percentile(pen, 50))
+    return float(tinta[eje].mean() / max(tinta[ladera].mean(), 1e-3))
+
+
+nv = nervadura(a, np.block([[sintetico(Z + 1, 2 * X + dx, 2 * Y + dy) for dx in (0, 1)] for dy in (0, 1)]))
+ok(nv <= 0.3, f'relieve sintético sin espigas: tinta del eje de las vaguadas / ladera {nv:.2f} (≤ 0,3; antes 0,35)')
 costura = float(np.abs(a[:, -1] - b[:, 0]).mean())
 dentro = float(np.abs(a[:, -2] - a[:, -1]).mean())
 ok(costura <= dentro * 1.5 + 0.01, f'sin costura entre teselas: salto en el borde {costura:.3f} frente a {dentro:.3f} dentro')
+# 5. Una tesela real de los Andes (Cusco, z6 19/34), con la elevación de la caché (sin red: si falta, se avisa y se salta).
+del g.elevacion
+spec.loader.exec_module(g)
+ZR, XR, YR = 6, 19, 34
+cache = [os.path.join(g.ORIGEN, str(ZR + 1), str(2 * XR + dx), f'{2 * YR + dy}.png') for dx in (-1, 0, 1, 2) for dy in (-1, 0, 1, 2)]
+if all(os.path.exists(c) for c in cache):
+    t_real = g.grabar(ZR, XR, YR)[..., 3].astype(np.float32) / 255
+    nv = nervadura(t_real, np.block([[g.elevacion(ZR + 1, 2 * XR + dx, 2 * YR + dy) for dx in (0, 1)] for dy in (0, 1)]))
+    ok(nv <= 0.45, f'Cusco (tesela real 6/19/34) sin espigas: tinta del eje de las vaguadas / ladera {nv:.2f} (≤ 0,45; antes 0,68)')
+else:
+    print('AVISO sin la elevación de Cusco en la caché (terrarium z7): se salta la prueba de espigas en el relieve real')
 print('TODO BIEN: grabado con normales por la pendiente y sin sello' if not fallos else f'{fallos} fallos')
 sys.exit(1 if fallos else 0)

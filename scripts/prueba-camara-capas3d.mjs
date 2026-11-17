@@ -3,12 +3,17 @@
 // Defecto (12-11): con toda la cámara de MapLibre metida en projectionMatrix y la vista en la identidad, el sombreador
 // pone el ojo en el origen local de la capa; Fresnel, especular, barniz y contorno salen mal (Empire State: columna negra
 // con cono blanco). Ya se arregló en hitos3d y ciudad-edificios3d; esta prueba lo exige también en modelos3d, arboles3d,
-// decorado y multitud:
+// decorado, multitud y (16-11) en la capa de ataques y lanzamientos (src/capa-ataques.ts: torre, pila, misiles con
+// MeshStandardMaterial, el borde de las estelas y la cara de la llama leen el ojo) y en la vida de la ciudad
+// (src/ciudad-vida3d.ts); en esas dos, PANTALLA y el foco de las partículas siguen leyendo la matriz COMPLETA:
 //   1. (node) situarCamara reparte la matriz sin mover la geometría: proyección × vista = matriz de MapLibre, y el ojo
 //      recuperado es el de una cámara de verdad;
-//   2. (código) las seis capas sitúan la cámara con situarCamara (ninguna vuelve a la vista identidad);
-//   3. (mapa real, render.html) con piezas del catálogo y árboles en Bogotá a z17, 60° de inclinación, las capas de
-//      modelos y árboles dejan su ojo por encima del suelo y lejos del origen local; con --lamina guarda el fotograma.
+//   2. (código) las ocho capas sitúan la cámara con situarCamara (ninguna vuelve a la vista identidad); PANTALLA.matriz y
+//      el foco de las partículas de los ataques usan la matriz completa (no la proyección sola, que ya no lleva la vista);
+//      la tesela ortogonal de la vida de la ciudad vuelve la vista a la identidad (si no, hereda el ojo de otro fotograma);
+//   3. (mapa real, render.html) con piezas del catálogo, árboles, la vida de la ciudad y un impacto en Bogotá a z17, 60° de
+//      inclinación, las capas de modelos, árboles, ataques y vida dejan su ojo por encima del suelo y lejos del origen
+//      local; con --lamina guarda el fotograma.
 // Uso: flock /tmp/claude-0/chromium.lock node scripts/prueba-camara-capas3d.mjs [puerto] [--lamina=ruta.jpg] [--sin-mapa]
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -66,6 +71,24 @@ for (const [nombre, f] of Object.entries(CAPAS)) {
   ver(new RegExp(`situarCamara\\(this\\.camara,[^;]*'${nombre}'\\)`).test(src), `${f}: cámara real con situarCamara(…, '${nombre}')`);
   ver(!/this\.camara\.projectionMatrix\s*=/.test(src), `${f}: no mete toda la cámara en projectionMatrix con la vista en la identidad`);
 }
+{
+  const f = 'src/capa-ataques.ts';
+  const src = readFileSync(join(RAIZ, f), 'utf8');
+  ver(/situarCamara\(this\.camara,[^;]*'ataques'\)/.test(src), `${f}: cámara real con situarCamara(…, 'ataques')`);
+  ver(!/this\.camara\.projectionMatrix\s*=/.test(src), `${f}: no mete toda la cámara en projectionMatrix con la vista en la identidad`);
+  ver(!/PANTALLA\.matriz\.copy\(this\.camara\.projectionMatrix\)/.test(src) && /PANTALLA\.matriz\.copy\(this\.total\)/.test(src),
+    `${f}: PANTALLA.matriz es la matriz completa (proyección × vista), no la proyección sola`);
+  ver(!/multiplyMatrices\(this\.camara\.projectionMatrix/.test(src), `${f}: el foco de las partículas mide con la matriz completa`);
+}
+{
+  const f = 'src/ciudad-vida3d.ts';
+  const src = readFileSync(join(RAIZ, f), 'utf8');
+  ver(/situarCamara\(this\.camara,[^;]*`vida-\$\{this\.nombre\}`\)/.test(src), `${f}: cámara real con situarCamara(…, \`vida-…\`)`);
+  ver(!/this\.camara\.projectionMatrix\.fromArray\(/.test(src), `${f}: no mete toda la cámara en projectionMatrix con la vista en la identidad`);
+  const tesela = src.slice(src.indexOf('private enTesela('), src.indexOf('r.render(this.escena, this.camara)', src.indexOf('private enTesela(')));
+  ver(/matrixWorldInverse\.identity\(\)/.test(tesela) && /matrixWorld\.identity\(\)/.test(tesela),
+    `${f}: la tesela ortogonal del terreno devuelve la vista a la identidad (no hereda el ojo de render())`);
+}
 for (const f of ['src/hitos3d.ts', 'src/ciudad-edificios3d.ts']) {
   const src = readFileSync(join(RAIZ, f), 'utf8');
   ver(/matrixWorld\.makeTranslation|situarCamara\(/.test(src), `${f}: sigue con la cámara real`);
@@ -93,6 +116,9 @@ if (!args.includes('--sin-mapa')) {
     const elementos = claves.map((c, i) => ({id: `u${i}`, tipo: 'pin', nombre: c,
       en: [centro[0] + ((i % 3) - 1) * 0.00012, centro[1] + (Math.floor(i / 3) - 0.5) * 0.0001], texto: '', color: '#C74227',
       estilo: 'ficha', etiqueta: 'ninguna', forma: 'unidad', icono: c, rumbo: 35 + i * 20, desde: 0, hasta: null, fundido: 0}));
+    // Un impacto en el parque: capa de ataques (src/capa-ataques.ts) con estelas, partículas y PANTALLA activa.
+    elementos.push({id: 'impacto', tipo: 'ataque', modo: 'impacto', nombre: 'Impacto', origen: [centro[0] - 0.02, centro[1] - 0.015],
+      destino: [centro[0] + 0.0002, centro[1] + 0.00015], color: '#C74227', duracion: 1, tamano: 1, desde: 0, hasta: null, fundido: 0});
     const p = {version: 1, id: 'camara-capas', nombre: 'Cámara capas', ancho: 960, alto: 540, fps: 30, duracion: 2, estilo: 'atlas', esquema: 2,
       opciones: {relieve: true, globo: false, modelos3d: true, ciudades: true, mares: true, etiquetasPaises: false, idioma: 'es', idiomaElegido: true,
         ciudad: true, ciudad3d: true, ciudadAspecto: 'foto', ciudadHora: 16.5, piezasNoAEscala: true},
@@ -103,7 +129,7 @@ if (!args.includes('--sin-mapa')) {
     if (lamina) writeFileSync(lamina, Buffer.from(url.split(',')[1], 'base64'));
     const ojos = await pag.evaluate(() => globalThis.eeOjoCapas3d ?? null);
     console.log(`  ojos: ${JSON.stringify(ojos)}`);
-    for (const nombre of ['modelos', 'arboles']) {
+    for (const nombre of ['modelos', 'arboles', 'ataques', 'vida-vida']) {
       const o = ojos?.[nombre];
       ver(Array.isArray(o) && o[2] > 0 && Math.hypot(...o) > 1e-9, `${nombre}: ojo del sombreador sobre el suelo y fuera del origen local`);
     }

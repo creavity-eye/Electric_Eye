@@ -20,6 +20,21 @@ de una rejilla deformada con ruido suave y desfasada por curva: separación regu
 abajo por la línea de máxima pendiente generalizada hasta la curva siguiente o hasta chocar con otro trazo; otras pasadas
 en curvas intermedias rellenan donde las líneas se abren (scripts/prueba-grabado-trazos.py).
 
+Vaguadas y densidad (16-11, pulido): donde las líneas de bajada convergen (eje de la vaguada) el buril se levanta y el
+trazo acaba, como en el grabado de 1893, que deja el fondo del valle en blanco o con el río; antes los trazos de las dos
+laderas giraban al llegar al eje y seguían por él (nervadura oscura con las líneas en espiga, tinta del eje / ladera
+0,68–0,82 → 0,23–0,34). Y la tinta llega a las laderas suaves y las líneas vecinas no se cortan entre sí al converger
+apenas: densidad y tono medidos contra el referente con execution/medir_grabado.py (tinta 0,21 → 0,32; real 0,35).
+
+Tamaño en git (16-11): relieve/grabado pesa ~55 MB (z6: ~43 MB, 1509 teselas) y cada vez que cambia el generador se
+vuelve a subir entero. Servirlo desde el servidor o generarlo a demanda NO es sencillo hoy: el generador es Python con
+numpy/scipy (filtros gaussianos, map_coordinates, unique por filas) y en el PC del usuario no hay Python (instalar.ps1 solo
+pone Node); habría que portarlo a Node con pruebas de equivalencia (las semillas y los choques dependen del orden y del
+redondeo: una tesela portada saldría parecida, no igual) o bajar z6 de un paquete aparte (Git LFS o un adjunto de una
+versión publicada, con descarga y caché en $EE_DATOS_GRANDES como las teselas GEBCO). Propuesta: z0–5 (~12 MB) siguen en
+git; z6 pasa a un paquete descargable bajo demanda por servidor/iniciar.mjs → $EE_DATOS_GRANDES/grabado, con respaldo a
+z5 ampliada si no hay red. Lo decide el usuario (hospedaje del paquete).
+
 Elevación: $EE_DATOS_GRANDES/terrarium/{z}/{x}/{y}.png (la caché compartida del servidor); si falta, se baja de AWS.
 Uso: python3 scripts/generar-grabado.py [--destino=carpeta] [--niveles=5,6] [--parte=i/n] [z x y]   (sin z x y: niveles 0–6)
 """
@@ -47,16 +62,28 @@ NREF = 6  # nivel de elevación de referencia de la exageración y del paso entr
 SOLO = [int(a) for a in ARGS]  # pruebas: z x y
 PARTE, PARTES = (int(v) for v in OPC.get('parte', '0/1').split('/'))  # --parte=i/n: reparto entre procesos
 NIVELES = [int(v) for v in OPC['niveles'].split(',')] if 'niveles' in OPC else None
-PERIODO = 4.6  # separación media de los trazos (px de la tesela de 512)
+PERIODO = float(OPC.get('periodo', 4.6))  # separación media de los trazos (px de la tesela de 512)
 TRAZA = 36  # largo máximo de un trazo (px de la tesela de 512)
 # Margen del bloque: los trazos que cruzan el borde de la tesela (y los que los cortan al chocar) salen igual en las dos.
 MARGEN = 2 * TRAZA + 16
 # Metros entre curvas al nivel NREF (más alejado, más): con 600 los trazos medían ~4 px (puntos, no normales); con 1800,
-# 10–30 px como en el referente (largo ≈ 2–4 veces la separación).
-PASO_M = 1800
+# 10–30 px; con 2600 (16-11) menos cortes de fila a media ladera, como en el referente (largo ≈ 2–4 veces la separación).
+PASO_M = float(OPC.get('paso-m', 2600))
 # Generalización de la dirección de los trazos (σ en px): con 2 px seguían cada arruga del modelo de 1,2 km y las vaguadas
-# salían como helechos; con 8, líneas largas y paralelas que se curvan con la ladera, como el buril.
-SIGMA_DIR = 8
+# salían como helechos; con 8, líneas largas y paralelas que se curvan con la ladera, como el buril (con 4–6 la coherencia
+# de los trazos bajaba de 0,45 a 0,22–0,30: medido el 16-11).
+SIGMA_DIR = float(OPC.get('sigma-dir', 8))
+# Densidad y tono medidos contra el grabado de Baluarte (1893) en el fotograma emulado a z7 (16-11, prueba-grabado-trazos):
+# tinta media en el relieve 0,21 → 0,32 (real 0,35), p75 del tono 0,31 → 0,45 (real 0,47), papel en huecos de 12 px
+# 18 % → 11 % (real 8 %). Lo que los dejaba claros: la ladera no llevaba tinta hasta 3° (a 1 km por píxel media cordillera
+# es más suave), el trazo se cortaba al ver tinta 1,2 px delante (las líneas vecinas que convergen apenas) y el relleno solo
+# entraba con < 8 % de tinta cerca.
+RADIO_VAGUADA = float(OPC.get('radio-vaguada', 3.5))  # px: radio de curvatura de las curvas de nivel bajo el que se corta
+MIRA = float(OPC.get('mira', 0.6))  # px por delante del propio sello en los que una tinta ajena corta el trazo
+GRADOS_0 = float(OPC.get('grados0', 1))  # pendiente (exagerada) desde la que la ladera lleva tinta
+LIBRE = float(OPC.get('libre', 0.16))  # tinta cerca bajo la que una pasada de relleno mete otra línea
+GANANCIA_GROSOR = float(OPC.get('grosor', 1.5))
+UMBRAL_GROSOR = float(OPC.get('umbral-grosor', 0.19))
 HUECO = 0.06  # hueco fino al final de cada fila (fracción del intervalo entre curvas)
 
 
@@ -135,7 +162,7 @@ def semillas(A, gA, B, gB, clave):
     return sy, sx, sa
 
 
-def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, lienzo=None):
+def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, lienzo=None, vaguada=None):
     """Traza cada semilla cuesta ABAJO por la línea de máxima pendiente (dy, dx: dirección unitaria de bajada) hasta la
     curva de nivel siguiente (A = curva − 1, menos un hueco fino) o `pasos` medios píxeles, y pinta el trazo con su ancho
     (px) en el lienzo ×ss (se crea o se sigue uno dado) con antialias. Donde la ladera es demasiado suave para tinta (ancho 0) el buril se levanta y sigue
@@ -160,11 +187,13 @@ def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, l
         ddy = map_coordinates(dy, [cy, cx], order=1, mode='nearest')
         ddx = map_coordinates(dx, [cy, cx], order=1, mode='nearest')
         # Choque: tinta ajena justo delante (más allá del propio sello).
-        mira = rad / ss + 1.2
+        mira = rad / ss + MIRA
         fy = np.clip((cy + ddy * mira) * ss + (ss - 1) / 2, 0, h * ss - 1).round().astype(np.int64)
         fx = np.clip((cx + ddx * mira) * ss + (ss - 1) / 2, 0, w * ss - 1).round().astype(np.int64)
         choca = lienzo[fy, fx] > 0.5
         sigue = en & (a > fin[idx]) & ~choca & ~((ddy == 0) & (ddx == 0))
+        if vaguada is not None:
+            sigue &= map_coordinates(vaguada, [cy, cx], order=1, mode='nearest') < 0.5
         dib = sigue & (rad > 0.15 * ss)
         # Sello antialias de radio rad en el lienzo ×ss.
         Y, X = cy[dib] * ss + (ss - 1) / 2, cx[dib] * ss + (ss - 1) / 2
@@ -209,10 +238,10 @@ def grabar(z, x, y):
     luz = np.cos(pend) * math.cos(math.radians(50)) + (nx * lx + ny * ly) * math.sin(math.radians(50))
     sombra = np.clip(1 - luz / math.cos(math.radians(50)), 0, 1.6) / 1.6
     grados = np.degrees(pend)
-    empinado = np.clip((grados - 3) / 22, 0, 1)
+    empinado = np.clip((grados - GRADOS_0) / 22, 0, 1)
     tierra = np.clip(e / 15, 0, 1)
     # Grosor del trazo (fracción del periodo): pendiente y sombra.
-    grosor = (0.18 + 0.62 * empinado ** 0.7 * (0.3 + 0.7 * sombra)) * (empinado > 0.03) * tierra
+    grosor = (0.18 + 0.62 * empinado ** 0.7 * (0.3 + 0.7 * sombra)) * GANANCIA_GROSOR * (empinado > 0.03) * tierra
     # Filas entre curvas de nivel (cada `paso` metros): los trazos de una fila van de una curva a la siguiente.
     paso = PASO_M * 2 ** ((NREF - z) * 0.55)
     # Trazos (referente: Baluarte 1893): cada uno nace donde una curva de nivel corta una raya de la rejilla de rayas a lo
@@ -248,7 +277,12 @@ def grabar(z, x, y):
     mod = np.hypot(tgx, tgy)
     bx = np.where(mod > 1e-4, -tgx / np.maximum(mod, 1e-9), 0).astype(np.float32)
     by = np.where(mod > 1e-4, -tgy / np.maximum(mod, 1e-9), 0).astype(np.float32)
-    ancho = (grosor * PERIODO * (grosor > 0.19)).astype(np.float32)
+    ancho = (grosor * PERIODO * (grosor > UMBRAL_GROSOR)).astype(np.float32)
+    # Vaguadas: donde las líneas de bajada convergen (divergencia de la dirección < −1/RADIO_VAGUADA px) el buril se levanta y
+    # el trazo acaba, como en el grabado de 1893 (el fondo del valle queda en blanco o lo ocupa el río). Antes los trazos de
+    # las dos laderas giraban al llegar al eje y seguían por él: una nervadura oscura con las líneas en espiga (helecho).
+    div = np.gradient(bx, axis=1) + np.gradient(by, axis=0)
+    vaguada = np.clip((-div * RADIO_VAGUADA - 1) / 0.5 + 0.5, 0, 1).astype(np.float32)
     # Primero los trazos que nacen en las curvas de nivel; después, en curvas intermedias, los que rellenan donde las
     # líneas se abren (en los espolones divergen y quedaba papel): solo donde no hay tinta cerca, como el grabador que
     # mete una línea más entre dos que se separan.
@@ -260,9 +294,10 @@ def grabar(z, x, y):
         sy, sx, sa = semillas(Ao, (gAy, gAx), Bo, (gBy, gBx), clave)
         if lienzo is not None and len(sy):
             cerca = uniform_filter(lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3)), int(PERIODO * 1.2))
-            libre = map_coordinates(cerca, [sy, sx], order=1) < 0.08
+            libre = map_coordinates(cerca, [sy, sx], order=1) < LIBRE
             sy, sx, sa = sy[libre], sx[libre], sa[libre]
-        lienzo = trazos(Ao.astype(np.float32), by, bx, ancho, sy, sx, sa, pasos=2 * TRAZA, hueco=HUECO, ss=ss, lienzo=lienzo)
+        lienzo = trazos(Ao.astype(np.float32), by, bx, ancho, sy, sx, sa, pasos=2 * TRAZA, hueco=HUECO, ss=ss, lienzo=lienzo,
+                        vaguada=vaguada)
     tinta = lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3))
     # Aguada de sombra muy ligera bajo los trazos: da cuerpo a la montaña sin tapar el papel.
     aguada = 0.55 * sombra ** 1.5 * np.clip((grados - 2) / 16, 0, 1) * tierra

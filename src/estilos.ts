@@ -403,7 +403,9 @@ const fuentesRelieve = (): Record<string, SourceSpecification> => ({
   'dem-3d': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: 256, maxzoom: 13},
   // Relieve nítido estilo atlas grabado (como CaspianReport): sombreado calculado de la elevación real, con teselas
   // de 128 px CSS (un nivel de detalle más que el mapa). Al exportar se fija un solo nivel de detalle: no hierve.
-  'dem-detalle': {type: 'raster-dem', tiles: [FUENTES.terreno], encoding: 'terrarium', tileSize: tamanoTeselaDetalle(),
+  // Por el servidor (servidor/dem-teselas.mjs, 17-11): el mismo Terrarium sin la «cota» falsa que pone en el mar por encima
+  // de 60° N (fiordo de Nuuk: 5–26 m donde OSM dice mar), que el sombreado dibujaba como bloques blandos en el agua.
+  'dem-detalle': {type: 'raster-dem', tiles: [abs('dem-detalle/') + '{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: tamanoTeselaDetalle(),
     maxzoom: 12, attribution: ATRIBUCION.terreno},
 });
 

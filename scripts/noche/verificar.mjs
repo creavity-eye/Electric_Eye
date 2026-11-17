@@ -67,6 +67,8 @@ const pasos = [
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1; nave desde 0 km/h y sin frenar tras separar)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Tierra desde la órbita: el juez pasa las fotos de la NASA y veta el limbo lavanda y el mar saturado', 'python3', ['scripts/qa/prueba-tierra-orbital.py']],
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
+  ['Sin tierra falsa en el mar: el sombreado de detalle no dibuja colinas en el agua (Nuuk)', 'node', ['scripts/prueba-dem-mar.mjs']],
+  ['Coste con la misma imagen: saltos exactos en bocanadas, llama y agua (lo que no se ve no se calcula)', 'node', ['scripts/prueba-coste-exacto.mjs']],
   ['Llamas de cohete naturales e incandescentes: telemetría de imagen calibrada con los IFT-3/IFT-5 (borde vivo, núcleo blanco, se enfría, parpadea, alumbra la nube)', 'node', ['scripts/prueba-llama-natural.mjs']],
   ['Blancos fílmicos: lo que emite (núcleo de llama, alfa 250) llega a blanco con hombro de techo 1,0; la tierra conserva su techo 0,875 (FS = GPU = CPU)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-blancos-filmicos.mjs']],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
@@ -128,8 +130,8 @@ const pasos = [
     {solo: /(3d|catalogo|acabado|armas|modelos|three|package-lock)/i}],
   // Cámara real en las capas Three.js (src/camara-capa3d.ts): ojo del sombreador en su sitio en modelos, árboles,
   // decorado y multitud (antes, vista en la identidad: brillo blanco de sol en un carro a la sombra).
-  ['Cámara real en las capas 3D (modelos, árboles, decorado, multitud)', 'node', ['scripts/prueba-camara-capas3d.mjs', String(PUERTO_BASE + 16730)],
-    {solo: /(3d|camara|arboles|decorado|multitud|modelos|three|package-lock)/i}],
+  ['Cámara real en las capas 3D (modelos, árboles, decorado, multitud, ataques, vida de la ciudad)', 'node', ['scripts/prueba-camara-capas3d.mjs', String(PUERTO_BASE + 16730)],
+    {solo: /(3d|camara|ataques|efectos-ataque|llama|arboles|decorado|multitud|modelos|three|package-lock)/i}],
   ['Rutas con volumen: sombra, filo, brillo de avance y cabeza 3D', 'node', ['scripts/prueba-rutas-acabado.mjs']],
   ['Legibilidad de rótulos: halo en todo texto del mapa y contraste de leyenda', 'node', ['scripts/prueba-legibilidad-rotulos.mjs']],
   // Galería temática (src/galeria-catalogo.ts): cada escenario, cadena, batalla y colección con tema, época y lugar, y
@@ -189,7 +191,7 @@ const pasos = [
   ['Contraste lavado calibrado por género', 'node', ['scripts/qa/prueba-lavado-genero.mjs']],
   // Grabado a escala de continente (16-11): normales por la línea de máxima pendiente, filas desfasadas y teselas hasta z6
   // (antes, rejillas de periodo fijo ampliadas ×4 a z7: trama 0,35 en Cusco; el grabado real de 1893, 0,12–0,27).
-  ['Grabado: normales por la pendiente y sin sello', 'python3', ['scripts/prueba-grabado-trazos.py']],
+  ['Grabado: normales por la pendiente, sin sello, densidad y tono del Baluarte 1893 y sin espigas', 'python3', ['scripts/prueba-grabado-trazos.py']],
   ['Juez del PC en UTF-8 (Windows cp1252)', 'python3', ['scripts/qa/prueba-utf8-windows.py']],
   // Noche (15-11): el Black Marble solo hasta su dato (×16 a z10 quemaba Nueva York), luces de OSM con el color de las fotos
   // de la ISS y luna con la foto real del suelo (src/luces-noche.ts). Con píxeles: RAPIDOS_NOCHE en el barrido rápido.
