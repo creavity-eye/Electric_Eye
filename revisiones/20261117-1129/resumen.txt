@@ -1,0 +1,29 @@
+﻿commit: f1a4df7af
+proyecto: scripts\cine-graficos\proyectos\necocli-iss.16x9.json
+id: d5d6f9b5
+fase: listo
+error: 
+aviso: No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
+fotogramas: 2280/2280
+duracion: 00:06:26
+video: C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 5.mp4
+MB: 208
+tarjeta del render: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+RAM libre al empezar: 7,7 GB
+CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU / AMD Radeon(TM) 780M
+resultado: LISTO en 6 min -> C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 5.mp4
+
+muestras:
+00:00:36 | preparando | 1127/2280 | ? fps | quedan calculando | RAM libre 5,0 GB
+00:01:07 | renderizando | 1127/2280 | ? fps | quedan calculando | RAM libre 5,2 GB
+00:01:38 | renderizando | 1127/2280 | ? fps | quedan calculando | RAM libre 4,9 GB
+00:02:08 | renderizando | 1127/2280 | 2,32 fps | quedan 9 min | RAM libre 5,2 GB
+00:02:44 | renderizando | 1127/2280 | 2,31 fps | quedan 9 min | RAM libre 5,2 GB
+00:03:14 | renderizando | 1127/2280 | 1,89 fps | quedan 11 min | RAM libre 5,4 GB
+00:03:45 | renderizando | 1127/2280 | 1,58 fps | quedan 12 min | RAM libre 4,9 GB
+00:04:18 | renderizando | 1133/2280 | 1,04 fps | quedan 19 min | RAM libre 5,1 GB
+00:04:52 | renderizando | 1326/2280 | 2,01 fps | quedan 8 min | RAM libre 4,3 GB
+00:05:22 | renderizando | 1757/2280 | 5,48 fps | quedan 2 min | RAM libre 4,4 GB
+00:05:52 | renderizando | 2100/2280 | 8,10 fps | quedan 1 min | RAM libre 4,2 GB
+00:06:23 | listo | 2280/2280 | ? fps | quedan calculando | RAM libre 8,0 GB

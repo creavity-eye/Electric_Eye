@@ -1,0 +1,417 @@
+{
+ "video": "C:\\electric-eye\\salidas\\2026-11-09 · De Necoclí a la ISS\\De Necoclí a la ISS · versión 5.mp4",
+ "proyecto": "De Necoclí a la ISS",
+ "formato": "1920×1080",
+ "duracion": 76,
+ "hojas": {
+  "porHoja": 60,
+  "columnas": 10,
+  "fps": 30,
+  "total": 2280,
+  "archivos": 38,
+  "segundosPorHoja": 2
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 2280
+ },
+ "calidad": {
+  "movimientoMedio": 4.12,
+  "saltos": [
+   {
+    "t": 5.93,
+    "intensidad": 4.8
+   },
+   {
+    "t": 6.43,
+    "intensidad": 5.4
+   },
+   {
+    "t": 6.93,
+    "intensidad": 5.5
+   },
+   {
+    "t": 7.43,
+    "intensidad": 5.8
+   },
+   {
+    "t": 7.93,
+    "intensidad": 7.2
+   },
+   {
+    "t": 8.43,
+    "intensidad": 7.7
+   },
+   {
+    "t": 8.93,
+    "intensidad": 7.9
+   },
+   {
+    "t": 9.43,
+    "intensidad": 6.9
+   },
+   {
+    "t": 9.93,
+    "intensidad": 5.4
+   },
+   {
+    "t": 10.43,
+    "intensidad": 5.3
+   },
+   {
+    "t": 10.93,
+    "intensidad": 4.6
+   },
+   {
+    "t": 11.43,
+    "intensidad": 4.5
+   },
+   {
+    "t": 11.93,
+    "intensidad": 4.3
+   },
+   {
+    "t": 12.43,
+    "intensidad": 3.9
+   },
+   {
+    "t": 12.93,
+    "intensidad": 3.5
+   },
+   {
+    "t": 13.43,
+    "intensidad": 3.4
+   },
+   {
+    "t": 23.03,
+    "intensidad": 4.2
+   },
+   {
+    "t": 23.53,
+    "intensidad": 4.3
+   },
+   {
+    "t": 24.03,
+    "intensidad": 4.3
+   },
+   {
+    "t": 24.53,
+    "intensidad": 4.6
+   },
+   {
+    "t": 25.03,
+    "intensidad": 5.5
+   },
+   {
+    "t": 25.53,
+    "intensidad": 5.7
+   },
+   {
+    "t": 26.03,
+    "intensidad": 6.5
+   },
+   {
+    "t": 26.53,
+    "intensidad": 6.3
+   },
+   {
+    "t": 27.03,
+    "intensidad": 5.3
+   },
+   {
+    "t": 27.53,
+    "intensidad": 3.5
+   },
+   {
+    "t": 28.5,
+    "intensidad": 4
+   },
+   {
+    "t": 29,
+    "intensidad": 5
+   },
+   {
+    "t": 29.5,
+    "intensidad": 5.3
+   },
+   {
+    "t": 30,
+    "intensidad": 5.3
+   },
+   {
+    "t": 30.5,
+    "intensidad": 4.9
+   },
+   {
+    "t": 31.2,
+    "intensidad": 3.3
+   },
+   {
+    "t": 35.83,
+    "intensidad": 6.7
+   },
+   {
+    "t": 36.33,
+    "intensidad": 6.9
+   },
+   {
+    "t": 36.83,
+    "intensidad": 5.7
+   },
+   {
+    "t": 37.33,
+    "intensidad": 3.9
+   },
+   {
+    "t": 38.5,
+    "intensidad": 4.2
+   },
+   {
+    "t": 39,
+    "intensidad": 4.9
+   },
+   {
+    "t": 39.5,
+    "intensidad": 6.4
+   },
+   {
+    "t": 40,
+    "intensidad": 5.4
+   },
+   {
+    "t": 50.83,
+    "intensidad": 7.1
+   }
+  ],
+  "hervor": {
+   "mediana": 7.539,
+   "p90": 41.806
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [],
+  "rotulosBajoPanel": []
+ },
+ "tarjeta": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "tramos": {
+  "paginas": 1,
+  "piezas": 8,
+  "repetidas": 0,
+  "reanudadas": 3,
+  "duplicadas": 0,
+  "escalado": null
+ },
+ "perfil": {
+  "resumen": "178 ms por fotograma (1380 grabados) · esperarListo 477 ms (268 %) · gpu.mapa 61 ms (34 %) · aplicarElementos 62 ms (35 %) · componerMapa 269 ms (152 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 30 ms (17 %) · gpu.overlay 17 ms (10 %) · analisisCalidad 4 ms (2 %) · hojas 2 ms (1 %) · codificar 2 ms (1 %)",
+  "fotogramas": 1380,
+  "pasos": {
+   "mapa._render": {
+    "ms": 28072,
+    "n": 2024
+   },
+   "jumpTo": {
+    "ms": 113,
+    "n": 283
+   },
+   "ae.fijar:mm-zonas": {
+    "ms": 2,
+    "n": 283
+   },
+   "ae.fijar:mm-flechas3d": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.apartarFichas": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.encajarRotulos": {
+    "ms": 13,
+    "n": 283
+   },
+   "ae.fijar:mm-guias": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.fijar:mm-pins": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.avanzarReloj": {
+    "ms": 3,
+    "n": 283
+   },
+   "ae.paisesHiperreal": {
+    "ms": 840,
+    "n": 283
+   },
+   "ae.rotulosExtra": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.ciudadesTapadas": {
+    "ms": 519,
+    "n": 283
+   },
+   "ae.lugaresTapados": {
+    "ms": 4,
+    "n": 283
+   },
+   "ae.fijar:mm-ataques": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.fijar:mm-moviles": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.fijarModelos": {
+    "ms": 1,
+    "n": 283
+   },
+   "ataques.clave": {
+    "ms": 5,
+    "n": 566
+   },
+   "ataques.construirMs": {
+    "ms": 7743,
+    "n": 1
+   },
+   "ae.fijarAtaques": {
+    "ms": 7760,
+    "n": 283
+   },
+   "ae.fijarAgua": {
+    "ms": 17,
+    "n": 283
+   },
+   "ae.fijarCosta": {
+    "ms": 15,
+    "n": 283
+   },
+   "ae.fijarHitos": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.fijar:mm-foco": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.fijar:mm-apagones": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.rotulosDeLaHistoria": {
+    "ms": 49,
+    "n": 283
+   },
+   "ae.ciudadesDentro": {
+    "ms": 7721,
+    "n": 283
+   },
+   "ae.reservarCredito": {
+    "ms": 4,
+    "n": 283
+   },
+   "ae.aplicarTematicas": {
+    "ms": 5,
+    "n": 283
+   },
+   "ae.fijar:mm-territorios": {
+    "ms": 2,
+    "n": 283
+   },
+   "ae.aplicarEpocas": {
+    "ms": 3,
+    "n": 283
+   },
+   "ae.aplicarCapaHistorica": {
+    "ms": 1,
+    "n": 283
+   },
+   "ae.rotulosAlBorde": {
+    "ms": 365,
+    "n": 283
+   },
+   "ae.fijar:mm-columnas": {
+    "ms": 2,
+    "n": 283
+   },
+   "ae.featureStatePaises": {
+    "ms": 2,
+    "n": 283
+   },
+   "aplicarElementos": {
+    "ms": 17442,
+    "n": 283
+   },
+   "esperarListo": {
+    "ms": 134983,
+    "n": 283
+   },
+   "gpu.mapa": {
+    "ms": 17291,
+    "n": 283
+   },
+   "cm.dibujarMapa": {
+    "ms": 21149,
+    "n": 283
+   },
+   "cm.profundidad": {
+    "ms": 5028,
+    "n": 283
+   },
+   "cm.bruma": {
+    "ms": 5,
+    "n": 283
+   },
+   "cm.etalonajeFoto": {
+    "ms": 9440,
+    "n": 283
+   },
+   "cm.pelicula": {
+    "ms": 25418,
+    "n": 283
+   },
+   "cm.perspectiva": {
+    "ms": 4023,
+    "n": 283
+   },
+   "cm.lente": {
+    "ms": 11026,
+    "n": 283
+   },
+   "componerMapa": {
+    "ms": 76183,
+    "n": 283
+   },
+   "gpu.componerMapa": {
+    "ms": 10,
+    "n": 283
+   },
+   "pintarOverlay": {
+    "ms": 42402,
+    "n": 1411
+   },
+   "gpu.overlay": {
+    "ms": 24671,
+    "n": 1411
+   },
+   "fotogramaTotal": {
+    "ms": 245161,
+    "n": 1380
+   },
+   "analisisCalidad": {
+    "ms": 4900,
+    "n": 1380
+   },
+   "hojas": {
+    "ms": 2796,
+    "n": 1380
+   },
+   "codificar": {
+    "ms": 3292,
+    "n": 1380
+   }
+  }
+ }
+}

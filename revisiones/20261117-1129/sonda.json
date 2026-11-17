@@ -1,0 +1,19 @@
+{
+ "streams": [
+  {
+   "codec_type": "video",
+   "codec_name": "h264",
+   "width": 1920,
+   "height": 1080,
+   "r_frame_rate": "30000/1000",
+   "bit_rate": "22947742"
+  }
+ ],
+ "format": {
+  "duration": "76",
+  "size": "207987029",
+  "bit_rate": "21893371",
+  "faststart": true
+ },
+ "origen": "mediabunny (sin ffprobe)"
+}
