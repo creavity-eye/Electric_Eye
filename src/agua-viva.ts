@@ -173,6 +173,9 @@ uniform float u_modoCosta;     // 1 = pase por teselas de costa (z ≥ 10,3): ma
 uniform float u_tm;            // metros de la tesela de costa
 uniform sampler2D u_colorAgua; // color del agua por región (public/data/agua-color.jpg, Web Mercator)
 uniform float u_hayColor;
+uniform sampler2D u_foto;      // foto EOX de la misma tesela (fuente img-hiperreal): evidencia de fondo visible
+uniform vec3 u_subF;           // parte de la tesela de foto que cubre esta tesela de costa (origen, tamaño)
+uniform float u_hayFoto;       // 1 = hay foto cargada para esta tesela de costa
 uniform float u_fiel;    // 1 = color del agua fiel a la foto (satélite): sin la subida «de cine» del agua vista en oblicuo
 uniform vec4 u_diag;     // diagnóstico (window.eeAguaDiag): x = activo, y = color de tesela
 out vec4 fragColor;
@@ -502,13 +505,48 @@ void main() {
     // reparto no medido sitio a sitio: incertidumbre). La foto de debajo sigue mostrando el fondo real donde la cubre poco.
     vec3 Kd = mix(vec3(1.2, 0.95, 0.9), vec3(0.33, 0.065, 0.035), clara);
     vec3 T = exp(-2.0 * Kd * prof);
+    // Solo con evidencia de agua somera, no con GEBCO solo (17-11, Nuuk z17 y calanques z15): la celda de ~450 m da por
+    // somero todo el puerto de Nuuk y el pie de los acantilados, el color regional dice «clara» (G/B 0,56) y salía un mar
+    // turquesa con manchas de «Posidonia» donde la foto real es azul marino casi negro y lisa (Bing: 2, 14, 23; IGN de las
+    // calanques: 22, 39, 55). Pase de costa: la foto EOX de debajo tiene que verse turquesa (R/B ≤ 0,5–0,75, G/B ≥ 0,7–0,9,
+    // luz ≥ 0,12–0,22; medido en EOX z14: agua de Nuuk 0,5 % de sus píxeles, calanques 0 %, arrecife de San Andrés 45 %,
+    // calas de Mallorca sí); la roca, el hielo, los barcos y la vegetación (R/B ≥ 0,8) no cuentan. Sin foto cargada, sin
+    // fondo. Pase GEBCO: solo donde la celda no tiene tierra alrededor (la profundidad no es la media de una celda mixta);
+    // más hondo de 40 m el fondo ya no pesa (T azul ≤ 0,06).
+    float evid = 0.0;
+    if (max(max(T.r, T.g), T.b) > 1e-12) {
+      if (u_modoCosta > 0.5) {
+        if (u_hayFoto > 0.5) {
+          vec2 uf = u_subF.xy + v_t * u_subF.z;
+          float dd = 1.5 / 256.0;  // ±1,5 px de la foto (~15 m a z14): un barco o un píxel suelto no deciden
+          vec3 f = 0.25 * (textureLod(u_foto, uf + vec2(dd, dd), 0.0).rgb + textureLod(u_foto, uf + vec2(-dd, dd), 0.0).rgb
+                         + textureLod(u_foto, uf + vec2(dd, -dd), 0.0).rgb + textureLod(u_foto, uf - vec2(dd, dd), 0.0).rgb);
+          float fb = max(f.b, 1e-3);
+          evid = smoothstep(0.75, 0.5, f.r / fb) * smoothstep(0.70, 0.90, f.g / fb)
+               * smoothstep(0.12, 0.22, dot(f, vec3(0.2126, 0.7152, 0.0722)));
+        }
+      } else if (prof < 18.0) {
+        evid = lejosTierra;
+      } else if (prof < 40.0) {
+        vec2 dpx = 1.6 / u_dimension;
+        float tc = max(max(max(alto(v_dem + vec2(dpx.x, 0.0)), alto(v_dem - vec2(dpx.x, 0.0))),
+                           max(alto(v_dem + vec2(0.0, dpx.y)), alto(v_dem - vec2(0.0, dpx.y)))),
+                       max(max(alto(v_dem + dpx * 0.7071), alto(v_dem - dpx * 0.7071)),
+                           max(alto(v_dem + vec2(dpx.x, -dpx.y) * 0.7071), alto(v_dem + vec2(-dpx.x, dpx.y) * 0.7071))));
+        evid = smoothstep(0.5, -1.5, tc);
+      } else {
+        evid = 1.0;
+      }
+      T *= evid;
+    }
     // Donde ya no llega luz del fondo (T < 1e-12 en los tres canales: agua clara de > ~400 m, turbia de > ~15 m) la mezcla
     // no cambia ni el último bit del cuerpo: el fondo no se calcula.
     // Satélite (u_fiel): sin fondo inventado. El reparto de arena y praderas es de las calas del Mediterráneo y la
     // profundidad de GEBCO (celda de ~450 m) dice «somero» en todo el puerto de Nuuk, que es hondo y azul noche en la foto
     // real (Bing aéreo z17): salía un Caribe turquesa con manchas de Posidonia. Allí el color es el de la foto y nada más.
     // Hiperreal al norte de 60° a escala de calle (pesoAguaFiel, 17-11): lo mismo, con peso (Nuuk z17 salía un Caribe).
-    if (u_fiel < 0.999 && max(max(T.r, T.g), T.b) > 1e-12) {
+    // Y en el hiperreal, solo con evidencia de agua somera (evid, arriba).
+    if (u_fiel < 0.999 && evid > 0.0 && max(max(T.r, T.g), T.b) > 1e-12) {
       float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
       vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
       cuerpo = mix(cuerpo, fondo, T * (1.0 - u_fiel));
@@ -609,6 +647,8 @@ const FUENTE_COSTA_AGUA = 'costa';
  * de costa. Una tesela z14 que no llegaba a tiempo dejaba un rectángulo de foto oscura (crítico 12-11, t = 27 s).
  */
 const FUENTE_COSTA_BAJA = 'costa-baja';
+/** Foto EOX del hiperreal (src/estilos.ts, 'img-hiperreal'): evidencia de fondo visible en el pase de costa. */
+const FUENTE_FOTO = 'img-hiperreal';
 const ID_COSTA_BAJA = 'costa-baja-datos';
 
 /**
@@ -717,7 +757,7 @@ export class CapaAgua implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_fondo', 'u_offF', 'u_modFondo', 'u_tc', 'u_tmo', 'u_mss',
-      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel']) {
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel', 'u_foto', 'u_subF', 'u_hayFoto']) {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
@@ -848,6 +888,11 @@ export class CapaAgua implements CustomLayerInterface {
     gl.bindSampler(0, muestreadorDatos(gl));
     gl.bindSampler(3, muestreadorDatos(gl));
     gl.bindSampler(4, muestreadorDatos(gl, true));
+    // Foto EOX (fuente img-hiperreal de src/estilos.ts, z6–14, teselas de 256 como la costa): evidencia del fondo visible.
+    gl.uniform1i(u.u_foto, 5);
+    gl.bindSampler(5, muestreadorDatos(gl));
+    gl.uniform1f(u.u_hayFoto, 0);
+    const gestorFoto = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_FOTO];
 
     let unpack: number[] | null = null;
     const fr = (v: number) => v - Math.floor(v);
@@ -948,11 +993,25 @@ export class CapaAgua implements CustomLayerInterface {
         gl.uniform1f(u.u_tm, (40075016.686 * Math.cos(filaLat)) / 2 ** z);
         gl.activeTexture(gl.TEXTURE3);
         gl.bindTexture(gl.TEXTURE_2D, texC);   // filtro y borde: los del muestreador de la unidad 3
+        // Foto de la misma tesela o, si aún no está, de su antepasada más cercana cargada (hasta 4 niveles).
+        let hayFoto = 0;
+        for (let k = 0; k <= Math.min(4, z) && gestorFoto; k++) {
+          const id = k ? (c as unknown as {scaledTo(z: number): Coord}).scaledTo(z - k) : c;
+          const texF = (gestorFoto.getTile(id) as {texture?: {texture: WebGLTexture} | null} | undefined)?.texture?.texture;
+          if (!texF) continue;
+          const m = 2 ** k;
+          gl.uniform3f(u.u_subF, (x % m) / m, (y % m) / m, 1 / m);
+          gl.activeTexture(gl.TEXTURE5);
+          gl.bindTexture(gl.TEXTURE_2D, texF);
+          hayFoto = 1;
+          break;
+        }
+        gl.uniform1f(u.u_hayFoto, hayFoto);
         if (diag) diag.teselas!.push({costa: true, oz: c.overscaledZ, ...c.canonical, gebco: g.canonical});
         dibujar(c, dem, [x / n - g.canonical.x, y / n - g.canonical.y, 1 / n]);
       }
     }
-    soltarMuestreadores(gl, [0, 3, 4]);
+    soltarMuestreadores(gl, [0, 3, 4, 5]);
     gl.disableVertexAttribArray(0);
   }
 }
