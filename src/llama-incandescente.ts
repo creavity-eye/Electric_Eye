@@ -112,12 +112,19 @@ varying vec3 vDir;
 ${GLSL_TURBULENCIA}
 void main() {
   float y = clamp(vY, 0.0, 1.0);
+  float rug = uRuga * (0.35 + 0.65 * y);
+  // Lo que no se ve no se calcula (16-11, coste del despegue): sin cuerpo (borde ≤ 0,18) la llama no deja nada (color 0 y
+  // alfa 0 con la mezcla de luz; alfa 1 con MIN en el pase de marca). Como los ruidos dan [0, 1), borde ≤ vF + 0,685·rug sin
+  // calcularlos y ≤ vF + (n − 0,5)·1,15·rug + 0,11·rug sabida la turbulencia: el descarte es exacto (misma imagen).
+  if (uOp == 0.0 || vF + 0.685 * rug < 0.18 - 1e-4) discard;
   vec3 dom = vec3(vDir.xy * 1.9 + vDir.z, y * 6.5 - uT * 3.1);
   // Remolinos que bajan por la llama y cambian de forma con el tiempo (tercer eje del ruido = tiempo).
   float n = llTurbulencia(dom + vec3(0.0, 0.0, 0.0) + vec3(uT * 0.37, -uT * 0.21, 0.0));
+  if (vF + (n - 0.5) * 1.15 * rug + 0.11 * rug < 0.18 - 1e-4) discard;
+  // La cola acabada (cola = 0) tampoco deja nada.
+  if (y >= 1.0) discard;
   float nf = llRuido(vec3(vDir.xy * 6.0, y * 22.0 - uT * 9.0)); // grano fino del borde
   // Borde deshilachado: el «centro» de la vista (vF ≈ 1) arde; hacia la silueta se come con ruido, más en la cola.
-  float rug = uRuga * (0.35 + 0.65 * y);
   float borde = vF + (n - 0.5) * 1.15 * rug + (nf - 0.5) * 0.22 * rug;
   float cuerpo = smoothstep(0.18, 0.5, borde);
   // La cola no acaba en una tapa: se apaga en lenguas de largo distinto.

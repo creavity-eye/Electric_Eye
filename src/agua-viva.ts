@@ -290,12 +290,18 @@ void main() {
   // Plataforma ancha y somera (12-11, golfo de Urabá: 5–9 m de fondo a 2–5 km de Necoclí): a más de ~1,5–2 km de la tierra
   // de GEBCO (ninguna muestra en un anillo de 1,6 celdas es tierra) el agua cubre ya desde 1–3 m de fondo; junto a la
   // costa, donde la celda de ~1,2 km no casa con la orilla, sigue la rampa honda y manda el velo de src/costa-viva.ts.
-  vec2 dpx = 1.6 / u_dimension;
-  float tierraCerca = max(max(max(alto(v_dem + vec2(dpx.x, 0.0)), alto(v_dem - vec2(dpx.x, 0.0))),
-                              max(alto(v_dem + vec2(0.0, dpx.y)), alto(v_dem - vec2(0.0, dpx.y)))),
-                          max(max(alto(v_dem + dpx * 0.7071), alto(v_dem - dpx * 0.7071)),
-                              max(alto(v_dem + vec2(dpx.x, -dpx.y) * 0.7071), alto(v_dem + vec2(-dpx.x, dpx.y) * 0.7071))));
-  float lejosTierra = smoothstep(0.5, -1.5, tierraCerca);
+  // Coste (16-11, «lo que no se ve no se calcula»; prueba-agua-viva ×2): lejosTierra solo cuenta con < 18 m de fondo (más
+  // hondo, lejosOrilla, aCuerpo y abierto ya valen 1 / 0,85 / 0,9 por la profundidad) y en el pase de costa vale 1: las
+  // 8 lecturas del relieve se saltan, con la misma imagen.
+  float lejosTierra = 1.0;
+  if (prof < 18.0 && u_modoCosta < 0.5) {
+    vec2 dpx = 1.6 / u_dimension;
+    float tierraCerca = max(max(max(alto(v_dem + vec2(dpx.x, 0.0)), alto(v_dem - vec2(dpx.x, 0.0))),
+                                max(alto(v_dem + vec2(0.0, dpx.y)), alto(v_dem - vec2(0.0, dpx.y)))),
+                            max(max(alto(v_dem + dpx * 0.7071), alto(v_dem - dpx * 0.7071)),
+                                max(alto(v_dem + vec2(dpx.x, -dpx.y) * 0.7071), alto(v_dem + vec2(-dpx.x, dpx.y) * 0.7071))));
+    lejosTierra = smoothstep(0.5, -1.5, tierraCerca);
+  }
   lejosOrilla = max(lejosOrilla, lejosTierra * smoothstep(1.0, 3.0, prof));
   float cerca = mix(1.0, max(smoothstep(25.0, 120.0, prof), lejosOrilla), u_ciudad);
   if (u_modoCosta > 0.5) { lejosTierra = 1.0; cerca = 1.0; }
@@ -329,6 +335,15 @@ void main() {
     return;
   }
 
+  // Sin cobertura (abierto = 0: la orilla fina de src/costa-viva.ts a escala de ciudad, la plataforma lejos del mar abierto,
+  // escala de planeta) la capa no deja nada (mezcla premultiplicada): se descarta antes del oleaje, los destellos y los
+  // ruidos del cuerpo (16-11, coste; la misma expresión que «abierto» más abajo, misma imagen).
+  if (u_diag.z < 0.5) {
+    float abiertoP = max(max(smoothstep(120.0, 600.0, prof), 0.35 * smoothstep(2.0, 15.0, prof)),
+                         0.9 * max(smoothstep(6.0, 18.0, prof), lejosTierra * smoothstep(1.0, 3.0, prof))) * smoothstep(3.5, 5.0, u_zoom) * cerca;
+    if (u_modoCosta > 0.5) abiertoP = cob;
+    if (abiertoP <= 0.0 || u_opacidad <= 0.0) discard;
+  }
   // Oleaje a escala real (13-11): posición en metros desde el centro de la cámara (precisión de float sin pérdida a
   // z16 aunque la tesela GEBCO mida 300 km) y tamaño del píxel en el suelo (también en perspectiva).
   vec2 dm = (v_t - u_tc) * u_tmo;
@@ -397,8 +412,10 @@ void main() {
   // periódico: nada de trama repetida.
   float meso = fbm(v_m * 1.3 + 2.1) - 0.5;
   vec2 vv = mat2(0.94, 0.34, -0.34, 0.94) * v_m; // vetas giradas ~20° hacia el viento del noroeste
-  float veta = fbm(vec2(vv.x * 6.0, vv.y * 22.0) + 8.3) - 0.5;
-  float hondoVar = 0.32 * gran + 0.12 * med + 0.22 * meso + 0.16 * veta * smoothstep(7.0, 10.0, u_zoom) * (1.0 - smoothstep(12.0, 14.0, u_zoom));
+  // Las vetas solo pesan de z7 a z14 y solo en el azul propio (con color por región, «hondo» no se usa): fuera, ni se calculan.
+  float pVeta = smoothstep(7.0, 10.0, u_zoom) * (1.0 - smoothstep(12.0, 14.0, u_zoom));
+  float veta = pVeta > 0.0 && u_hayColor < 0.5 ? fbm(vec2(vv.x * 6.0, vv.y * 22.0) + 8.3) - 0.5 : 0.0;
+  float hondoVar = 0.32 * gran + 0.12 * med + 0.22 * meso + 0.16 * veta * pVeta;
   vec3 hondo = vec3(0.065, 0.255, 0.37) * (1.0 + hondoVar) + vec3(-0.01, 0.02, 0.0) * (gran + meso);
   // Plataforma (10–60 m, aguas costeras «caso 2» con sedimento y fitoplancton): verde azulado gris, no turquesa de
   // arrecife. Referente medido (12-11): Sentinel-2 sin nubes (EOX s2cloudless) del golfo de Urabá junto a Necoclí,
@@ -409,7 +426,8 @@ void main() {
   // oscura) protege así toda el agua por igual. Con la pluma más cálida, parte del golfo recibía la curva de la tierra y
   // parte no, y una diferencia de 0,03 de luz salía como una mancha casi negra en el canal (v3–v4, 12-11).
   vec3 plataforma = vec3(0.200, 0.360, 0.390) * (1.0 + 0.40 * gran + 0.20 * med);
-  float pluma = smoothstep(0.05, 0.30, fbm(v_m * 9.0 + 1.7) - 0.5 + 0.25) * (1.0 - smoothstep(15.0, 45.0, prof));
+  // La pluma se apaga a 45 m de fondo: más hondo no se calcula.
+  float pluma = prof < 45.0 ? smoothstep(0.05, 0.30, fbm(v_m * 9.0 + 1.7) - 0.5 + 0.25) * (1.0 - smoothstep(15.0, 45.0, prof)) : 0.0;
   plataforma = mix(plataforma, vec3(0.235, 0.365, 0.345), 0.5 * pluma);
   vec3 cuerpo = mix(somero, plataforma, smoothstep(2.0, 12.0, prof));
   // Hacia el azul de mar abierto sin escalón de luz en el talud (antes, el «hondo» a 45 m daba manchas casi negras en el
@@ -449,15 +467,19 @@ void main() {
     // reparto no medido sitio a sitio: incertidumbre). La foto de debajo sigue mostrando el fondo real donde la cubre poco.
     vec3 Kd = mix(vec3(1.2, 0.95, 0.9), vec3(0.33, 0.065, 0.035), clara);
     vec3 T = exp(-2.0 * Kd * prof);
-    float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
-    vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
-    cuerpo = mix(cuerpo, fondo, T);
+    // Donde ya no llega luz del fondo (T < 1e-12 en los tres canales: agua clara de > ~400 m, turbia de > ~15 m) la mezcla
+    // no cambia ni el último bit del cuerpo: el fondo no se calcula.
+    if (max(max(T.r, T.g), T.b) > 1e-12) {
+      float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
+      vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
+      cuerpo = mix(cuerpo, fondo, T);
+    }
   }
   // Vetas de viento («slicks» y zarpazos, 0,2–1 km, alargadas con el viento): lo que da textura al mar a z12–16 en una
   // foto aérea cuando las olas aún no se resuelven. Ruido anclado al mundo y no periódico (sin trama).
   vec2 wsl = mat2(0.94, 0.34, -0.34, 0.94) * mod(v_m * 130.0, 512.0);
-  float slick = fbm(vec2(wsl.x, wsl.y * 3.5) + 3.7) - 0.5;
   float verSlick = smoothstep(9.5, 12.0, u_zoom);
+  float slick = verSlick > 0.0 ? fbm(vec2(wsl.x, wsl.y * 3.5) + 3.7) - 0.5 : 0.0;  // bajo z9,5 no se ve: no se calcula
   cuerpo *= 1.0 + 0.10 * slick * verSlick;
   // Luz de la tarde sobre el cuerpo del agua: algo más cálida, como la tierra del mismo fotograma (sin pasar el rojo
   // del azul: el agua sigue azul ≥ rojo).

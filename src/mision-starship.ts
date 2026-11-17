@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, FOCO_PARTICULAS, liberar, lienzo, lin, MEZCLA_LUZ, PANTALLA, RESOLUCION,
   suave, texAnillo, texHalo, texMotores, unidadesPorPx,
-  RUIDO_GLSL, TIEMPO_PARTICULAS,
+  DENS_GLSL, RUIDO_GLSL, TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {LLAMA_FRAG, LLAMA_VERT, luzLlama, parpadeoLlama, texBrilloLlama} from './llama-incandescente';
@@ -496,15 +496,9 @@ varying vec4 vC;
 varying float vVar;
 varying float vSem;
 ${RUIDO_GLSL}
-// Densidad de la bocanada (el mismo volumen que particulas() de src/efectos-ataque.ts): blando, erosionado por ruido 3D
-// deformado e «hinchado» (lóbulos tipo coliflor), sin el disco de textura que en grupo se leía como mancha plana.
-float eeDens(vec2 q, float z) {
-  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
-  float n = eeFbm(vec3((q + w) * 1.35, z));
-  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
-  n = mix(n, b, 0.35);
-  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
-}
+// Densidad de la bocanada (DENS_GLSL de src/efectos-ataque.ts, el mismo volumen que particulas()): blando, erosionado por
+// ruido 3D deformado e «hinchado» (lóbulos tipo coliflor), sin el disco de textura que en grupo se leía como mancha plana.
+${DENS_GLSL}
 void main() {
   if (uVolumen > 0.5) {
     // Volumen con autosombra hacia el sol (crítica del 12-11: la nube del despegue era una mancha blanca plana; en la
@@ -513,7 +507,8 @@ void main() {
     mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
     vec2 q = rot * (clamp(vUv, 0.0, 1.0) * 2.0 - 1.0);
     float z = vSem * 37.0 + uT * 0.09;
-    float d = eeDens(q, z);
+    // Umbral de descarte en densidad (av < 0,003): lo que no llega no calcula el resto del ruido (DENS_GLSL).
+    float d = eeDensHasta(q, z, 0.003 / max(vC.a, 1e-6));
     float av = vC.a * d;
     if (av < 0.003) discard;
     vec3 sl = normalize(vec3(uSol, 0.7));

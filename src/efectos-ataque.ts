@@ -195,6 +195,29 @@ float eeFbm(vec3 p) {
   return s / 0.9375;
 }`;
 
+/**
+ * Densidad de una bocanada en q ∈ [−1, 1]² (la misma para particulas() y las bocanadas de src/mision-starship.ts): volumen
+ * blando erosionado por ruido 3D deformado (bordes deshilachados, grumos tipo coliflor), sin el disco de textura.
+ * Coste (16-11, «lo que no se ve no se calcula»): cada eeDens son 10 ruidos 3D y una bocanada con relieve pide cuatro por
+ * píxel. Como eeVn y eeFbm dan [0, 1), d ≤ clamp(base + 0,8) y, sabida la primera fBm f1, d ≤ clamp(base + (0,65 f1 − 0,15)·1,6)
+ * (base = 1,5 (1 − |q|²) − 0,3): donde esa cota ya no llega al umbral se devuelve 0 sin calcular el resto. Es exacto: solo
+ * se salta lo que de todos modos daba 0 (eeDens) o caía bajo el umbral de descarte del que llama (eeDensHasta); el valor
+ * devuelto en lo demás es la misma expresión de siempre (prueba-llama-natural: fotogramas iguales y coste).
+ */
+export const DENS_GLSL = /* glsl */ `
+float eeDensHasta(vec2 q, float z, float umbral) {
+  float base = (1.0 - dot(q, q)) * 1.5 - 0.3;
+  if (base + 0.8 < umbral - 1e-4) return 0.0;
+  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
+  // Ruido «hinchado» (1 − |2n − 1| invertido): lóbulos redondeados unidos por valles, no fibras.
+  float n = eeFbm(vec3((q + w) * 1.35, z));
+  if (base + (0.65 * n - 0.15) * 1.6 < umbral - 1e-4) return 0.0;
+  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
+  n = mix(n, b, 0.35);
+  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
+}
+float eeDens(vec2 q, float z) { return eeDensHasta(q, z, 0.0); }`;
+
 /** Segundo del proyecto para el ruido del humo y de las estelas (lo fija cada efecto en actualizar). */
 export const TIEMPO_PARTICULAS = {value: 0};
 
@@ -337,16 +360,9 @@ varying vec4 vFuego;
 varying float vSem;
 uniform float uT;
 ${RUIDO_GLSL}
-// Densidad de la bocanada en q ∈ [−1, 1]²: un volumen blando erosionado por ruido 3D deformado (bordes deshilachados, grumos
-// pequeños tipo coliflor como en las explosiones de referencia, docs: referencias/videos/us-space-force, 120–127 s).
-float eeDens(vec2 q, float z) {
-  vec2 w = (vec2(eeVn(vec3(q * 1.2, z)), eeVn(vec3(q * 1.2 + 5.2, z + 1.3))) - 0.5) * 0.45;
-  // Ruido «hinchado» (1 − |2n − 1| invertido): lóbulos redondeados unidos por valles, no fibras.
-  float n = eeFbm(vec3((q + w) * 1.35, z));
-  float b = 1.0 - abs(2.0 * eeFbm(vec3((q - w) * 2.6, z + 4.0)) - 1.0);
-  n = mix(n, b, 0.35);
-  return clamp((1.0 - dot(q, q)) * 1.5 + (n - 0.5) * 1.6 - 0.3, 0.0, 1.0);
-}
+// Densidad de la bocanada (DENS_GLSL): grumos pequeños tipo coliflor como en las explosiones de referencia, docs:
+// referencias/videos/us-space-force, 120–127 s.
+${DENS_GLSL}
 void main() {
   vec4 t = texture2D(uMapa, gl_PointCoord);
   float a = vC.a * t.a;
@@ -361,7 +377,7 @@ void main() {
     mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
     vec2 q = rot * q0;
     float z = vSem * 37.0 + uT * 0.11;
-    float d = eeDens(q, z);
+    float d = eeDensHasta(q, z, 0.002);
     if (d <= 0.002) discard;
     // Relieve de los grumos (gradiente de la densidad) y autosombreado: densidad acumulada hacia el sol.
     vec2 ls = rot * vSol.xy;
