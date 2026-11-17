@@ -45,6 +45,12 @@ if (dem) {
   ok(salto <= 15 * 0.6, `sintético: fundido en la orilla, sin escalón de golpe (mayor paso ${salto.toFixed(1)} m de 15)`);
 }
 
+// 1b. Tierra adentro no se pide la orilla (coste): los Alpes no, Nuuk sí.
+if (dem) {
+  ok(!dem.cercaDelMar(12, 2132, 1462) && dem.cercaDelMar(12, 1459, 1087) && dem.cercaDelMar(14, 5838, 4351),
+    'cercaDelMar: Chamonix (z12) tierra adentro sin orilla; Nuuk (z12 y z14) junto al mar');
+}
+
 // 2. Nuuk real.
 {
   const dg = ['/tmp/claude-0/datos-grandes', join(RAIZ, 'datos-grandes'), process.env.EE_DATOS_GRANDES].filter(Boolean);

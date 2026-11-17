@@ -12,7 +12,7 @@
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
-import {escribirPng, leerPng} from './gebco-teselas.mjs';
+import {escribirPng, leerPng, mascaraMar} from './gebco-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 
 const URL_TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
@@ -82,6 +82,22 @@ const codificar = (e) => {
   return rgb;
 };
 
+/**
+ * ¿Hay mar de Natural Earth en la tesela o en las dos de alrededor (5 × 5)? Tierra adentro no se pide la orilla de OSM (son
+ * 9 teselas vectoriales y una distancia exacta por tesela: ~1,6 s en los Alpes) y la tesela sale de Terrarium tal cual. El
+ * margen de dos teselas (≥ 8 km a z12 y 64° N) cubre el error de la costa de Natural Earth y los fiordos que no recoge.
+ */
+export const cercaDelMar = (z, x, y) => {
+  const n = 2 ** z;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const ty = y + dy;
+    if (ty < 0 || ty >= n) continue;
+    const m = mascaraMar(z, (((x + dx) % n) + n) % n, ty, 8, 8);
+    if (!m || m.some((v) => v)) return true;
+  }
+  return false;
+};
+
 const mem = new Map();
 /** Tesela Terrarium (PNG) de `dem-detalle` con el mar aplanado; null sin Terrarium (el cliente recibe 204). */
 export const teselaDem = async (z, x, y) => {
@@ -93,7 +109,7 @@ export const teselaDem = async (z, x, y) => {
     const png = bytes ? leerPng(bytes) : null;
     if (!png) return null;
     const e = decodificar(png);
-    if (z >= COSTA_Z[0] && z <= COSTA_Z[1]) {
+    if (z >= COSTA_Z[0] && z <= COSTA_Z[1] && cercaDelMar(z, x, y)) {
       const b = await teselaCosta(z, x, y).catch(() => null);
       const costa = b ? leerPng(b) : null;
       if (costa && aplanarMar(e, png.w, costa) > 0) return escribirPng(png.w, png.h, codificar(e));
