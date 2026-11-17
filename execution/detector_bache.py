@@ -236,7 +236,21 @@ def rayas(ruta):
     im = Image.open(ruta).convert('L')
     a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
     H, W = a.shape
-    c = a[int(H * .3):int(H * .75), int(W * .2):int(W * .8)]
+    c = a[int(H * .3):int(H * .75), int(W * .2):int(W * .8)].copy()
+    # Fuera los rótulos (17-11): en una escena de poco detalle (selva del Congo en foto, luz 0,16) la cartela clara del pin
+    # en el centro del cuadro (texto y caja horizontales, 100 niveles sobre el suelo) cargaba el eje vertical de la FFT y
+    # daba «rayas» 9,3 a una foto sin rayas (sin el rótulo: 1,4; EOX real del sitio: 1,4–1,6). Lo que se sale del suelo más
+    # de 6 desviaciones robustas (y 25 niveles) y su entorno de 3 px se sustituye por la mediana: en una escena con detalle
+    # (ciudad, relieve) la desviación es grande y no se quita nada; unas rayas de verdad del suelo no se salen tanto.
+    med = float(np.median(c))
+    mad = float(np.median(np.abs(c - med))) * 1.4826
+    fuera = np.abs(c - med) > max(25.0, 6 * mad)
+    if fuera.any():
+        f = fuera.copy()
+        for _ in range(3):
+            f[1:, :] |= f[:-1, :]; f[:-1, :] |= f[1:, :]; f[:, 1:] |= f[:, :-1]; f[:, :-1] |= f[:, 1:]
+        if f.mean() < 0.25:
+            c[f] = med
     c = c - c.mean()
     win = np.outer(np.hanning(c.shape[0]), np.hanning(c.shape[1]))
     F = np.abs(np.fft.fftshift(np.fft.fft2(c * win))) ** 2

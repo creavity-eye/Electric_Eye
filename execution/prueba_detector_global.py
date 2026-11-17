@@ -34,7 +34,9 @@ Foto clara (17-11, encargo foto-noche): con la exposición de Satélite arreglad
 foto real (0,6–0,7) y el borrón, normalizado por la luz, penalizaba la escena clara: sano-real-eox-sahara-satelite-z10/z6
 (EOX, CC BY 4.0) y nuestros sano-sahara-satelite-z10/z6 caían. En foto la normalización solo sube las escenas oscuras y a
 escala de continente una escena clara cuenta 0,4 × el umbral; malo-borron-eox-sahara-x2-satelite-z10/z6 (la misma foto
-ampliada ×2) siguen cayendo."""
+ampliada ×2) siguen cayendo. Y las rayas se miden sin los rótulos: sano-selva-congo-satelite-z10 (selva oscura y lisa con la
+cartela del pin en el centro) daba rayas 9,3 por la cartela; malo-rayas-selva-congo-satelite-z10 (el mismo con rayas
+horizontales de ±3 niveles y 12 px) sigue cayendo."""
 import re, subprocess, sys, json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
