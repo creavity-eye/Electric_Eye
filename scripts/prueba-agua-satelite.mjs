@@ -59,6 +59,19 @@ else for (const [id, , , , lat] of SITIOS_GLOBALES) {
   for (const z of [7, 11, 12]) if (agua.pesoAguaCalle(mPx(lat, z)) > 0) mal(`${id}: agua viva a zoom ${z} (${mPx(lat, z).toFixed(1)} m/px): cambia el mar de la foto a escala de región`);
   if (agua.pesoAguaCalle(mPx(lat, 18)) < 1) mal(`${id}: sin el agua entera a escala de calle (zoom 18, ${mPx(lat, 18).toFixed(2)} m/px)`);
 }
+// Hiperreal al norte de 60° (17-11, noche-ambar-nuuk): a escala de calle el agua es la de la foto, sin la subida de cine ni
+// el fondo de las calas del Mediterráneo dibujado con la profundidad de GEBCO (que dice «somero» en todo el puerto de Nuuk:
+// salía un Caribe turquesa). Marsella, Urabá y todo lo que queda al sur de 58° no cambian a ningún zoom.
+if (typeof agua.pesoAguaFiel !== 'function') mal('src/agua-viva.ts no exporta pesoAguaFiel (agua fiel a la foto sin fondo fiable)');
+else {
+  for (const [id, , , , lat] of SITIOS_GLOBALES) for (const z of [7, 11, 15, 18]) {
+    const f = agua.pesoAguaFiel(false, lat, mPx(lat, z));
+    if (Math.abs(lat) < 58 && f !== 0) mal(`${id}: el hiperreal pierde su agua de siempre a zoom ${z} (fiel ${f.toFixed(2)})`);
+    if (agua.pesoAguaFiel(true, lat, mPx(lat, z)) !== 1) mal(`${id}: el satélite deja de ser fiel a la foto a zoom ${z}`);
+  }
+  if (agua.pesoAguaFiel(false, 64.175, mPx(64.175, 18)) < 1) mal('Nuuk z17 hiperreal: el agua sigue con la subida de cine y el fondo inventado');
+  if (agua.pesoAguaFiel(false, 64.175, mPx(64.175, 11)) > 0) mal('Nuuk z10 hiperreal: cambia el agua a escala de región');
+}
 if (agua.AGUA_SOLO_CALLE) console.log(`Estructura: GEBCO como dato en el satélite, agua viva solo de ${agua.AGUA_SOLO_CALLE[0]} a ${agua.AGUA_SOLO_CALLE[1]} m/px ` +
   `(Nuuk: zoom 11 ${mPx(64.175, 11).toFixed(1)} m/px → 0; zoom 18 ${mPx(64.175, 18).toFixed(2)} m/px → 1)`);
 
@@ -68,8 +81,9 @@ if (!args.includes('--sin-navegador')) {
   rmSync(dir, {recursive: true, force: true});
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', `--informe=.tmp/prueba-agua-satelite/qa`,
     '--fotogramas=.tmp/prueba-agua-satelite/f', ...(DIST ? [`--dist=${DIST}`] : [])], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
-    env: {...process.env, EE_GLOBAL_T: '10', EE_GLOBAL_ESTILOS: 'satelite', EE_GLOBAL_SITIOS: 'groenlandia'}});
-  const f17 = join(dir, 'global-groenlandia-satelite-t10.jpg');
+    env: {...process.env, EE_GLOBAL_T: '10', EE_GLOBAL_ESTILOS: 'satelite,hiperreal', EE_GLOBAL_SITIOS: 'groenlandia'}});
+  for (const estilo of ['satelite', 'hiperreal']) {
+  const f17 = join(dir, `global-groenlandia-${estilo}-t10.jpg`);
   if (!existsSync(f17)) mal(`el cazador no dio los fotogramas de Nuuk:\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(0, 2000));
   else {
     const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), f17, '--json'], {encoding: 'utf8'}).stdout)[f17];
@@ -89,17 +103,21 @@ m[:200]=False; m[460:]=False; m[:, :200]=False; m[:, 760:]=False
 p=np.pad(l,4,mode='edge'); hp=np.abs(l-sw(p,(9,9)).mean((-1,-2)))
 print(json.dumps({'frac':float(m.mean()),'luz':float(l[m].mean()/255) if m.any() else None,
   'gb':float(a[...,1][m].mean()/max(a[...,2][m].mean(),1e-3)) if m.any() else None,'fino':float(np.median(hp[m])) if m.any() else None}))`, f17], {encoding: 'utf8'}));
-    console.log(`Nuuk z17 satélite: borde recto ${det.borde_recto} · trama ${det.trama} · nitidez ${det.nitidez} · liso ${det.liso} · ` +
+    console.log(`Nuuk z17 ${estilo}: borde recto ${det.borde_recto} · trama ${det.trama} · nitidez ${det.nitidez} · liso ${det.liso} · ` +
       `mar ${(100 * mar.frac).toFixed(0)} % de la banda central, luz ${mar.luz?.toFixed(3)} G/B ${mar.gb?.toFixed(2)} detalle ${mar.fino?.toFixed(2)} ` +
       '(real: borde 0 · luz 0,05 · G/B 0,61 · detalle 1,39; main: detalle 0,29)');
     // El borrón y el liso del detector no se exigen aquí: la foto real del puerto ES lisa (liso 0,69) y su nitidez 7,6 sale
     // del ruido del sensor; lo que se exige es lo que la foto ampliada no tiene: oleaje (detalle ≥ 0,4) y sin bloques.
-    if (mar.frac < 0.15) mal(`Nuuk z17: casi no hay mar azul oscuro en el cuadro (${(100 * mar.frac).toFixed(0)} %): ¿turquesa o sin agua?`);
-    if (det.borde_recto > 0.3) mal(`Nuuk z17: borde recto ${det.borde_recto} (bloques del mosaico de la foto)`);
-    if (det.trama > 0.3) mal(`Nuuk z17: trama ${det.trama}`);
-    if (mar.luz != null && (mar.luz < 0.03 || mar.luz > 0.2)) mal(`Nuuk z17: el mar sale con luz ${mar.luz.toFixed(3)} (real 0,05)`);
-    if (mar.gb != null && mar.gb > 0.8) mal(`Nuuk z17: mar turquesa (G/B ${mar.gb.toFixed(2)}; real 0,61)`);
-    if (mar.fino != null && mar.fino < 0.4) mal(`Nuuk z17: el mar es la foto ampliada, sin oleaje (detalle ${mar.fino.toFixed(2)} < 0,4)`);
+    if (mar.frac < 0.15) mal(`Nuuk z17 ${estilo}: casi no hay mar azul oscuro en el cuadro (${(100 * mar.frac).toFixed(0)} %): ¿turquesa o sin agua?`);
+    if (det.borde_recto > 0.3) mal(`Nuuk z17 ${estilo}: borde recto ${det.borde_recto} (bloques del mosaico de la foto)`);
+    if (det.trama > 0.3) mal(`Nuuk z17 ${estilo}: trama ${det.trama}`);
+    if (mar.luz != null && (mar.luz < 0.03 || mar.luz > 0.2)) mal(`Nuuk z17 ${estilo}: el mar sale con luz ${mar.luz.toFixed(3)} (real 0,05)`);
+    if (mar.gb != null && mar.gb > 0.8) mal(`Nuuk z17 ${estilo}: mar turquesa (G/B ${mar.gb.toFixed(2)}; real 0,61)`);
+    // En el hiperreal el agua es siempre la del sombreador (nunca la foto ampliada): basta con que no sea más lisa que ella
+    // (0,29); su oleaje fino sobre el azul noche da 0,39 (17-11), el turquesa de antes 0,67 con las manchas del fondo.
+    const minFino = estilo === 'satelite' ? 0.4 : 0.33;
+    if (mar.fino != null && mar.fino < minFino) mal(`Nuuk z17 ${estilo}: el mar es la foto ampliada, sin oleaje (detalle ${mar.fino.toFixed(2)} < ${minFino})`);
+  }
   }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
