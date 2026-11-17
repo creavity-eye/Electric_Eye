@@ -24,6 +24,7 @@ import {pbfDe, rellenar} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
 import {png} from './cobertura-teselas.mjs';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
+import {densidadVolumen, hayVolumen} from './volumen-ghsl.mjs';
 
 /** Lado de la tesela servida (px): se declara con tileSize 512 en el estilo, como las vectoriales de OpenMapTiles. */
 export const LADO = 512;
@@ -47,7 +48,11 @@ export const CLASES = {
  * cuadro de Nueva York a z10 y z11 contra las fotos de la ISS (referencias/noche/FUENTES.md; media 0,14–0,25): con 1,3 la
  * media del cuadro es 0,16–0,17 y la coherencia de lo encendido 0,37–0,40 (ISS 0,39–0,49).
  */
-export const GANANCIA = 1.3;
+export const GANANCIA = 1.8;
+/** Curva de la cámara en S: luz = 1 − e^(−(ganancia · energía)^CURVA) (pie oscuro, hombro hasta el blanco). */
+export const CURVA = 1.3;
+/** Luz de los edificios del núcleo por unidad de exceso de volumen y de densidad de calles (moduladorVolumen). */
+export const EDIF = 4;
 /** Black Marble: por debajo de BM_SUELO (luminancia sRGB) no hay luz de ciudad; desde BM_LLENO, toda. */
 export const BM_SUELO = 0.06;
 export const BM_LLENO = 0.42;
@@ -118,6 +123,44 @@ export const moduladorBM = async (z, x, y, M = 0) => {
       const v = (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + e * tx) * ty;
       const s = Math.min(1, Math.max(0, (v - BM_SUELO) / (BM_LLENO - BM_SUELO)));
       out[j * S + i] = s * s * (3 - 2 * s) * (BM_FONDO + (1 - BM_FONDO) * Math.min(1, v / BM_PICO));
+    }
+  }
+  return out;
+};
+
+/*
+ * Núcleo de la ciudad (17-11, «falta el núcleo brillante de Manhattan»). El Black Marble satura en toda el área de Nueva York
+ * (Midtown, Queens, Newark y Long Island dan 255; también VIIRS_Night_Lights y CityLights 2012 de GIBS, y la radiancia
+ * diaria de GIBS topa en 38 nW/cm²·sr): dice dónde hay ciudad pero no cuánta luz hay en su centro. El volumen construido de
+ * GHSL (GHS-BUILT-V 2020, servidor/volumen-ghsl.mjs) sí lo distingue: medido en las celdas donde el Black Marble está en su
+ * techo (≥ 0,99) de 6 ciudades (Nueva York, Marsella, París, Madrid, Bogotá, Wichita; 21 567 celdas), su densidad tiene
+ * mediana 2,6 M m³/km² y p95 6,3 (Midtown 13,7; el Brooklyn de casas 5,8–6,8; Long Island 2,1). Lo que pasa de VOL_NUCLEO
+ * (el 5 % más denso de la ciudad saturada) es núcleo: oficinas, comercio, vestíbulos y letreros que llenan las manzanas
+ * de luz blanca (en ISS064-E-16772 Midtown es una mancha blanca y el resto, calles sobre manzanas oscuras).
+ */
+export const VOL_NUCLEO = 6.3e6;
+export const VOL_MAX = 3;
+/** Dispersión (log-normal) de la luz de edificios entre celdas de ~29 m: unas manzanas más encendidas que otras. */
+export const EDIF_SIGMA = 0.8;
+/** Exceso de núcleo (V / VOL_NUCLEO − 1, de 0 a VOL_MAX) en cada píxel de la tesela z/x/y con margen M; null sin GHSL. */
+export const moduladorVolumen = (z, x, y, M = 0) => {
+  if (!hayVolumen()) return null;
+  const S = LADO + 2 * M, n = 2 ** z * LADO, out = new Float32Array(S * S);
+  // La densidad varía a 1 km: se calcula en una rejilla de 8 px y se interpola (a z12 una celda de GHSL son ~60 px).
+  const P = 8, G = Math.ceil(S / P) + 2, g = new Float32Array(G * G);
+  for (let j = 0; j < G; j++) {
+    const Y = y * LADO - M + (j - 0.5) * P, lat = Math.atan(Math.sinh(Math.PI * (1 - (2 * Y) / n))) * 180 / Math.PI;
+    for (let i = 0; i < G; i++) {
+      const lon = ((x * LADO - M + (i - 0.5) * P) / n) * 360 - 180;
+      const d = densidadVolumen(lon, lat);
+      g[j * G + i] = Math.min(VOL_MAX, Math.max(0, d / VOL_NUCLEO - 1));
+    }
+  }
+  for (let j = 0; j < S; j++) {
+    const fy = (j + 0.5) / P + 0.5, j0 = Math.floor(fy), ty = fy - j0;
+    for (let i = 0; i < S; i++) {
+      const fx = (i + 0.5) / P + 0.5, i0 = Math.floor(fx), tx = fx - i0;
+      out[j * S + i] = (g[j0 * G + i0] * (1 - tx) + g[j0 * G + i0 + 1] * tx) * (1 - ty) + (g[(j0 + 1) * G + i0] * (1 - tx) + g[(j0 + 1) * G + i0 + 1] * tx) * ty;
     }
   }
   return out;
@@ -320,6 +363,14 @@ export const CASA_FLUJO = 2.5;
  * píxeles de la IMAGEN, no de metros del suelo (en 30 m fijos, a z12 cada farola era un disco borroso de 4 px).
  */
 export const PSF_PX = 0.6;
+/**
+ * Variantes de la luz urbana por estilo: «luces» (la mezcla de sodio y LED entre las fotos de 2013 y 2020) y su exposición.
+ * ganancia: exposición de la cámara (luz = 1 − e^(−ganancia · energía)); cuotaLed: fracción de farolas LED; volBeta: β del
+ * núcleo (moduladorVolumen).
+ */
+export const VARIANTES = {
+  luces: {ganancia: GANANCIA, cuotaLed: CUOTA_LED, curva: CURVA, edif: EDIF},
+};
 const norm = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const COLOR_SODIO = norm([199, 162, 88]);
 export const COLOR_LED = norm([130, 129, 125]);
@@ -338,26 +389,27 @@ const flujo = (cx, cy, sigma, s) => {
   return Math.exp(sigma * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) - (sigma * sigma) / 2);
 };
 /** Cuota de LED del barrio (ruido de valor bilineal en celdas de 2^15 por vuelta, ~1 km) en la celda de luz (cx, cy). */
-const cuotaBarrio = (cx, cy) => {
+const cuotaBarrio = (cx, cy, cuota = CUOTA_LED) => {
   const d = 2 ** (CELDA_N - 15), fx = (cx + 0.5) / d - 0.5, fy = (cy + 0.5) / d - 0.5;
   const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
   const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
   const v = (azar(x0, y0, 7) * (1 - sx) + azar(x0 + 1, y0, 7) * sx) * (1 - sy) + (azar(x0, y0 + 1, 7) * (1 - sx) + azar(x0 + 1, y0 + 1, 7) * sx) * sy;
   // Barrios casi de un solo tipo: la cuota sale de 0,1 a 0,9 alrededor de CUOTA_LED.
-  return Math.min(0.95, Math.max(0.05, CUOTA_LED + (v - 0.5) * 1.6));
+  return Math.min(0.95, Math.max(0.05, cuota + (v - 0.5) * 1.6));
 };
 
 /**
  * Luz urbana por píxel (antes de pasar a PNG): energía de sodio, LED y focos (Float32Array LADO² cada una, ya × Black
  * Marble), su suma expuesta L (0–1) y el factor del Black Marble.
  */
-const componentes = async (z, x, y) => {
+export const componentes = async (z, x, y, v = VARIANTES.luces) => {
   // Halo: una parte de la luz se dispersa en ~150 m alrededor (aire húmedo, fachadas): las fotos de la ISS no tienen
   // calles de borde de cuchillo a esta escala. El resto se queda en su farola. Halo y mancha de cámara se calculan con un
   // margen leído de las teselas vecinas (sin él, cada borde de tesela era una costura recta a z12: 17-11).
   const r = Math.max(1, Math.round(150 / metrosPx(z, y))), sg = PSF_PX;
   const M = Math.min(PX_HIJA - 1, Math.ceil(2 * r + 3 * sg + 1));
   const [cu, bmM] = await Promise.all([callesYUsos(z, x, y, M), moduladorBM(z, x, y, M)]);
+  const volM = v.edif ? moduladorVolumen(z, x, y, M) : null;
   if (!cu) return null;
   const {acc, focos, agua, S} = cu;
   const halo = caja(caja(acc, r, S), r, S);
@@ -369,15 +421,17 @@ const componentes = async (z, x, y) => {
   const k = 2 ** Math.max(0, CELDA_N - zp), ancho = 2 ** Math.max(0, zp - CELDA_N);
   const X0 = x * LADO - M, Y0 = y * LADO - M;
   /** Aporte de la celda (cx, cy) al píxel i con peso w: farola sobre la calle y, si le toca, foco. */
-  const celda = (i, cx, cy, w, pFoco, pCasa) => {
+  const celda = (i, cx, cy, w, pFoco, pCasa, eEdif) => {
     cx = ((cx % vuelta) + vuelta) % vuelta;
     const f = flujo(cx, cy, FAROLA_SIGMA, 1) * w * CALLE * acc[i];
-    if (azar(cx, cy, 3) < cuotaBarrio(cx, cy)) eL[i] += f; else eS[i] += f;
+    if (azar(cx, cy, 3) < cuotaBarrio(cx, cy, v.cuotaLed)) eL[i] += f; else eS[i] += f;
     if (azar(cx, cy, 4) < pFoco) eF[i] += w * FOCO_FLUJO * flujo(cx, cy, 0.6, 5);
     if (azar(cx, cy, 8) < pCasa) {
       const c = w * CASA_FLUJO * flujo(cx, cy, SCASA, 9);
-      if (azar(cx, cy, 11) < cuotaBarrio(cx, cy)) eL[i] += c; else eS[i] += c;
+      if (azar(cx, cy, 11) < cuotaBarrio(cx, cy, v.cuotaLed)) eL[i] += c; else eS[i] += c;
     }
+    // Luz de los edificios del núcleo (ventanas de oficinas, vestíbulos, letreros): llena las manzanas, blanca.
+    if (eEdif > 0) eF[i] += w * eEdif * flujo(cx, cy, EDIF_SIGMA, 13);
   };
   for (let j = 0; j < S; j++) {
     for (let ii = 0; ii < S; ii++) {
@@ -387,18 +441,21 @@ const componentes = async (z, x, y) => {
       // Focos: donde hay calles alumbradas cerca (el halo) o un uso de focos de OSM.
       const cerca = agua[i] ? 0 : Math.min(1, halo[i] / 0.05);
       const pFoco = FOCO_BARRIO * cerca + (agua[i] ? 0 : FOCO_USO * focos[i] * Math.min(1, halo[i] / 0.01)), pCasa = CASA_P * cerca;
+      // Núcleo: luz de edificios donde el volumen construido pasa de VOL_NUCLEO, con la densidad de calles alrededor (halo:
+      // la trama de manzanas sigue leyéndose bajo la luz).
+      const eEdif = volM && !agua[i] ? v.edif * volM[i] * halo[i] : 0;
       if (k >= 1) {
         const w = 1 / (k * k), cx0 = (X0 + ii) * k, cy0 = (Y0 + j) * k;
-        for (let b2 = 0; b2 < k; b2++) for (let a2 = 0; a2 < k; a2++) celda(i, cx0 + a2, cy0 + b2, w, pFoco, pCasa);
+        for (let b2 = 0; b2 < k; b2++) for (let a2 = 0; a2 < k; a2++) celda(i, cx0 + a2, cy0 + b2, w, pFoco, pCasa, eEdif);
       } else {
         // Celda mayor que el píxel: bilineal entre los centros de las 4 celdas vecinas (sin bloques de 2 px).
         const fx = (X0 + ii + 0.5) / ancho - 0.5, fy = (Y0 + j + 0.5) / ancho - 0.5;
         const cx = Math.floor(fx), cy = Math.floor(fy), tx = fx - cx, ty = fy - cy;
-        celda(i, cx, cy, (1 - tx) * (1 - ty), pFoco, pCasa); celda(i, cx + 1, cy, tx * (1 - ty), pFoco, pCasa);
-        celda(i, cx, cy + 1, (1 - tx) * ty, pFoco, pCasa); celda(i, cx + 1, cy + 1, tx * ty, pFoco, pCasa);
+        celda(i, cx, cy, (1 - tx) * (1 - ty), pFoco, pCasa, eEdif); celda(i, cx + 1, cy, tx * (1 - ty), pFoco, pCasa, eEdif);
+        celda(i, cx, cy + 1, (1 - tx) * ty, pFoco, pCasa, eEdif); celda(i, cx + 1, cy + 1, tx * ty, pFoco, pCasa, eEdif);
       }
       // El halo, con la mezcla del barrio (la luz dispersa de muchas farolas).
-      const q = cuotaBarrio((X0 + ii) * k | 0, (Y0 + j) * k | 0);
+      const q = cuotaBarrio((X0 + ii) * k | 0, (Y0 + j) * k | 0, v.cuotaLed);
       eL[i] += HALO * halo[i] * q; eS[i] += HALO * halo[i] * (1 - q);
       eS[i] *= b; eL[i] *= b; eF[i] *= b;
     }
@@ -414,11 +471,11 @@ const componentes = async (z, x, y) => {
     const o = j * LADO + ii, i = (j + M) * S + ii + M;
     oS[o] = eS[i]; oL[o] = eL[i]; oF[o] = eF[i];
     if (bm) bm[o] = bmM[i];
-    L[o] = 1 - Math.exp(-GANANCIA * (eS[i] + eL[i] + eF[i]));
+    L[o] = 1 - Math.exp(-((v.ganancia * (eS[i] + eL[i] + eF[i])) ** (v.curva ?? 1)));
   }
   return {L, bm, eS: oS, eL: oL, eF: oF};
 };
-export const luzUrbana = async (z, x, y) => (await componentes(z, x, y))?.L ?? null;
+export const luzUrbana = async (z, x, y, v = VARIANTES.luces) => (await componentes(z, x, y, v))?.L ?? null;
 
 /**
  * Exposición de la cámara sobre la ciudad: una foto de la ISS de una ciudad se expone para sus luces y el suelo sin luz sale
@@ -430,21 +487,23 @@ export const luzUrbana = async (z, x, y) => (await componentes(z, x, y))?.L ?? n
 export const VELO_CIUDAD = 0.75;
 const pendientes = new Map();
 /** PNG de la luz urbana de la tesela z/x/y (caché en disco); null fuera de LUZ_URBANA_Z o sin datos. */
-export const teselaLuzUrbana = async (z, x, y) => {
+export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
+  const v = VARIANTES[variante];
+  if (!v) return null;
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v7-${GANANCIA}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${CUOTA_LED}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${v.ganancia}-${v.cuotaLed}-${v.curva}-${v.edif}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
-  const k = `${z}/${x}/${y}`;
+  const k = `${variante}/${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
   const p = (async () => {
-    const c = await componentes(z, x, y);
+    const c = await componentes(z, x, y, v);
     if (!c) return null;
     const {L, bm, eS, eL, eF} = c;
     const rgba = new Uint8ClampedArray(LADO * LADO * 4);
     for (let i = 0; i < L.length; i++) {
       // Sobre el suelo: suelo·(1 − velo)·(1 − luz) + color·luz, como UNA capa «encima» de alfa A y color color·luz/A.
-      const v = VELO_CIUDAD * (bm ? bm[i] : 0), A = 1 - (1 - v) * (1 - L[i]);
+      const velo = VELO_CIUDAD * (bm ? bm[i] : 0), A = 1 - (1 - velo) * (1 - L[i]);
       const E = eS[i] + eL[i] + eF[i];
       const k = A > 1e-4 && E > 0 ? L[i] / A / E : 0;
       for (let c = 0; c < 3; c++) rgba[i * 4 + c] = 255 * k * (eS[i] * COLOR_SODIO[c] + eL[i] * COLOR_LED[c] + eF[i] * COLOR_FOCO[c]);
