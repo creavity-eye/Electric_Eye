@@ -645,7 +645,8 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         const t = T[c === 4 ? 'aerial_ground_rock' : nom];
         // Cultivo (solo en el grano gráfico): la octava fina a media fuerza (entera, con g = 2,2 el campo salía moteado de
         // negro, Járkov z17); la de 7× entera mientras la fina no se dibuja (z ≤ 14: es el único grano del campo).
-        const wt = c === 4 ? w * 0.5 : w;
+        // En foto (17-11) la octava fina a 0,8: con la mitad, Járkov a z17 en satélite quedaba en 5,7 de nitidez (umbral 6,5).
+        const wt = c === 4 ? w * (grafico ? 0.5 : 0.8) : w;
         const texel = t.metros / 512;
         const mip = Math.max(0, Math.min(9, Math.log2(mPx / texel)));
         const m0 = Math.floor(mip);
@@ -666,7 +667,10 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
         // segunda octava de los estilos gráficos.
         const def1 = c === 4 && !grafico, P1 = 2.1 * t.metros;
         const du1 = def1 ? 0.45 * ruido(X / P1 + 3, Y / P1 - 9) : 0, dv1 = def1 ? 0.45 * ruido(X / P1 - 17, Y / P1 + 5) : 0;
-        if (w1 > 0) d += wt * w1 * 0.7071 * (fil(u + du1, w2 + dv1) + fil(w2 * 0.93 + 0.37 - dv1, -u * 0.93 + 0.61 + du1));
+        // La segunda muestra girada 90° sumaba los trazos alargados de la textura en cruces («+» en celosía) sobre el campo;
+        // en el cultivo de foto se gira 50°.
+        const ru = def1 ? 0.598 * u - 0.713 * w2 : w2 * 0.93, rv = def1 ? 0.713 * u + 0.598 * w2 : -u * 0.93;
+        if (w1 > 0) d += wt * w1 * 0.7071 * (fil(u + du1, w2 + dv1) + fil(ru + 0.37 - dv1, rv + 0.61 + du1));
         // Segunda octava a 7× la escala (manchas de 100 m en vez de 15): a z15–17 la primera se promedia en su mip y el
         // prado o la arena quedaban lisos (barrido global 11-11, Komodo y Járkov en atlas a z17). Mip propio, más fino.
         const mip2 = Math.max(0, Math.min(9, Math.log2(mPx / (texel * 7))));
