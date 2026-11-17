@@ -10,8 +10,9 @@
 //  2) Red hidrográfica de OSM (HIDRO_OSM) en los estilos de carta con ríos: con el río y el lago de cada estilo, entrando
 //     mientras ceden los ríos de Natural Earth (nunca los dos trazos del mismo río a la vez).
 //  3) Red troncal perfilada a escala de región: el borde de autopistas y principales entra con su relleno (antes, desde z12).
-//  4) Los 16 estilos validan (validateStyleMin): una expresión mal formada tumba el estilo entero sin error de tsc.
-// Con el código anterior fallan 1, 2 (salvo «minimal») y 3. Uso: node scripts/qa/prueba-cartografia-rotulos.mjs
+//  4) Figura y fondo en la paleta: el construido ≥ 0,07 más claro que el agua más clara (plataforma, lagos).
+//  5) Los 16 estilos validan (validateStyleMin): una expresión mal formada tumba el estilo entero sin error de tsc.
+// Con el código anterior fallan 1, 2 (salvo «minimal»), 3 y 4. Uso: node scripts/qa/prueba-cartografia-rotulos.mjs
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -28,7 +29,10 @@ const tmp = join(RAIZ, '.tmp', 'prueba-cartografia-rotulos');
 mkdirSync(tmp, {recursive: true});
 const entrada = join(tmp, 'entrada.ts'), salida = join(tmp, 'estilos.mjs');
 writeFileSync(entrada, `export {construirEstilo, LUGARES_OSM, HIDRO_OSM, PALETAS} from '${join(FUENTES, 'src/estilos.ts')}';\n` +
-  `export {TAM_LUGAR, tamanoLugar, CAPA_LUGARES_OSM} from '${join(FUENTES, 'src/ciudad2d.ts')}';\n`);
+  `export {TAM_LUGAR, tamanoLugar, CAPA_LUGARES_OSM} from '${join(FUENTES, 'src/ciudad2d.ts')}';\n` +
+  `export {tintasMar} from '${join(FUENTES, 'src/tintas-mar.ts')}';\n` +
+  `export {AJUSTES_COBERTURA} from '${join(FUENTES, 'src/cobertura-suelo.ts')}';\n` +
+  `export {PALETA_ATLAS} from '${join(FUENTES, 'servidor/cobertura-teselas.mjs')}';\n`);
 execFileSync(join(RAIZ, 'node_modules/.bin/esbuild'), [entrada, '--bundle', '--format=esm', '--platform=node', `--outfile=${salida}`,
   '--external:three', '--external:maplibre-gl', '--log-level=error', '--define:__COMPILACION__="prueba"']);
 writeFileSync(salida, readFileSync(salida, 'utf8').replace(/import\.meta\.glob\(/g, '((..._a) => ({}))('));
@@ -148,6 +152,26 @@ for (const id of TODOS) {
   }
   const sin = await construirEstilo(id, {...OPC, rios: false});
   ok(!sin.layers.some((l) => l.id.startsWith('hidro-osm-')), `${id}: con los ríos apagados sigue la red de OSM`);
+}
+
+// ── 4) Figura y fondo en la paleta ──────────────────────────────────────────────────────────────────────────────
+// Nueva York y Marsella a z10 (16-11): el agua de la plataforma de los mares claros (tintasMar, 22 % hacia el blanco) y el
+// construido salmón de la paleta atlas daban tierra − agua 0,00 y −0,06 frente a +0,09 de National Geographic y +0,14–0,17
+// de Positron y Liberty reales del mismo encuadre (execution/medir_contraste.py --agua-ref). En la paleta, antes de la luz
+// del relieve que oscurece la tierra y no el agua: el construido compuesto sobre la tierra del estilo (k de su cobertura)
+// ≥ 0,07 más claro que el agua más clara (plataforma y lagos), en los estilos de carta con mar claro (el atlas, con
+// el agua gris verdosa medida en CaspianReport, #C6D1CB, queda en +0,073: su agua no se toca, la da su referente).
+const lum = (c) => { const v = Array.isArray(c) ? c : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255; };
+for (const id of ['documental', 'atlas', 'minimal']) {
+  const c = M.PALETAS[id], cob = M.AJUSTES_COBERTURA?.[id];
+  if (!cob || !M.PALETA_ATLAS) { mal(`${id}: sin cobertura o paleta`); continue; }
+  const base = [1, 3, 5].map((i) => parseInt(c.tierra.slice(i, i + 2), 16));
+  // «minimal» lleva la paleta de positron (construido rgb(234, 234, 230), k 1); los demás, la del atlas.
+  const cons = cob.pal === 'positron' ? [234, 234, 230] : M.PALETA_ATLAS[5];
+  const urbano = base.map((v, i) => v + (cons[i] - v) * cob.k);
+  const aguas = [c.lago, ...(M.tintasMar && ['documental', 'minimal'].includes(id) ? [M.tintasMar(c.oceano)[0]] : [])].filter((x) => /^#/.test(x));
+  const agua = Math.max(...aguas.map(lum));
+  ok(lum(urbano) - agua >= 0.07, `${id}: el construido (${lum(urbano).toFixed(3)}) no es ≥ 0,07 más claro que el agua más clara (${agua.toFixed(3)})`);
 }
 
 // ── 3) Red troncal perfilada a escala de región ──────────────────────────────────────────────────────────────────
