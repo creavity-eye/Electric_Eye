@@ -32,7 +32,7 @@ def fuente(t: int):
 
 def detector(rutas: list[str], opciones: list[str]) -> dict:
     s = subprocess.run([sys.executable, str(R / 'execution/detector_bache.py'), *rutas, '--json', *opciones],
-                       capture_output=True, text=True, check=True).stdout
+                       capture_output=True, text=True).stdout  # sale con 1 si hay bache
     return json.loads(s)
 
 
@@ -65,8 +65,9 @@ def main(argv: list[str]) -> int:
                 continue
             im = Image.open(f[k]).convert('RGB').resize((ANCHO, ALTO), Image.LANCZOS)
             lam.paste(im, (x, y + 26))
-            d.rectangle((x, y + 26, x + 150, y + 44), fill=(0, 0, 0))
-            d.text((x + 4, y + 28), rot.replace(' ()', ''), fill=(255, 255, 255), font=f_txt)
+            rot = rot.replace(' ()', '')
+            d.rectangle((x, y + 26, x + 8 + d.textlength(rot, font=f_txt), y + 44), fill=(0, 0, 0))
+            d.text((x + 4, y + 28), rot, fill=(255, 255, 255), font=f_txt)
             texto = cifras(med[f[k]])
             extra = (f.get('extra') or {}).get(k)
             d.text((x, y + 26 + ALTO + 4), texto[:78], fill=(220, 220, 220), font=f_txt)
