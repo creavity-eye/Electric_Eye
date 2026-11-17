@@ -1833,6 +1833,7 @@ const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): 
   foto: ESTILOS_FOTO.includes(id),
   fotoAlta: imagenAltaActiva,
   conCobertura: AJUSTES_COBERTURA[id]?.modo === 'g' && (o as {texturasSuelo?: boolean}).texturasSuelo !== false,
+  sobreFoto: id === 'tierra',
   lanzamiento: Boolean((o as {planoLanzamiento?: boolean}).planoLanzamiento),
   noche: esNoche(id),
   luces: conLuces(id),

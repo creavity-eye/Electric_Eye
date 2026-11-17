@@ -121,6 +121,15 @@ export const haloCalle = (desde: number, max: number, k = 0.4) => {
 };
 
 /**
+ * Peso de las líneas vectoriales de las calles mientras la luz urbana de región está entera (z ≤ 12,3), sobre su pleno de
+ * cerca. Las farolas ya van en el ráster como grano de puntos (servidor/luces-teselas.mjs, 17-11); una línea continua encima
+ * (antes al 50 % el núcleo y al 40 % el halo) volvía la ciudad un plano de calles en crema: coherencia de lo encendido 0,68
+ * frente a 0,39–0,49 de las fotos de la ISS de Nueva York (execution/medir_noche.py).
+ */
+export const NUCLEO_REGION = 0.04;
+export const HALO_REGION = 0.04;
+
+/**
  * Capas de las luces de ciudad (S: la fuente vectorial de la ciudad, FUENTE_CIUDAD de src/ciudad3d.ts). Van encima del suelo y del plano de
  * ciudad y debajo de las anotaciones (velo de foco, rutas, pines) y de los rótulos.
  * `fuerza`: 1 en 'luces' (todo el estilo es la luz); algo menos en 'noche-dramatica', que lleva más luna.
@@ -146,14 +155,14 @@ export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] =>
       filter: filtro, layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': LUZ_HALO, 'line-width': ancho(c.nucleo, 2.6), 'line-blur': ancho(c.nucleo, 2),
         // El halo de lejos ya va en la luz urbana (difusión de ~150 m): las líneas lo ponen solo de cerca.
-        'line-opacity': haloCalle(c.min, 0.2 * c.brillo * fuerza)}});
+        'line-opacity': haloCalle(c.min, 0.2 * c.brillo * fuerza, HALO_REGION)}});
     // Núcleo: la fila de luminarias, fina y casi blanca.
     capas.push({id: `luces-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: Math.max(c.min, LUCES_INI) - 0.01,
       filter: filtro, layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': LUZ_CALLE, 'line-width': ancho(c.nucleo), 'line-blur': ancho(c.nucleo, 0.4),
         // De lejos la fila de luminarias también va en la luz urbana (por área): la línea entera encima la volvía un plano de
         // carreteras (rayas anchas sobre gris) en vez del brillo continuo de las fotos de la ISS.
-        'line-opacity': haloCalle(c.min, Math.min(1, 0.95 * c.brillo * fuerza), 0.5)}});
+        'line-opacity': haloCalle(c.min, Math.min(1, 0.95 * c.brillo * fuerza), NUCLEO_REGION)}});
   }
   return capas;
 };

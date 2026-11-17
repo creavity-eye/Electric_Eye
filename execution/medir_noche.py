@@ -21,6 +21,32 @@ from PIL import Image
 PESOS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 
+def _gauss(a, s, eje):
+    r = int(np.ceil(3 * s))
+    k = np.exp(-np.arange(-r, r + 1) ** 2 / (2 * s * s))
+    k /= k.sum()
+    p = [(0, 0)] * a.ndim
+    p[eje] = (r, r)
+    b = np.pad(a, p, mode='edge')
+    return np.apply_along_axis(lambda v: np.convolve(v, k, mode='valid'), eje, b)
+
+
+def coherencia(L, mascara, s=1.5):
+    """Coherencia media del tensor de estructura (Sobel, integración gaussiana σ s) en `mascara`, ponderada por la energía
+    del gradiente; None si no hay luz."""
+    if not mascara.any():
+        return None
+    P = np.pad(L, 1, mode='edge')
+    gx = (P[:-2, 2:] + 2 * P[1:-1, 2:] + P[2:, 2:]) - (P[:-2, :-2] + 2 * P[1:-1, :-2] + P[2:, :-2])
+    gy = (P[2:, :-2] + 2 * P[2:, 1:-1] + P[2:, 2:]) - (P[:-2, :-2] + 2 * P[:-2, 1:-1] + P[:-2, 2:])
+    g = lambda a: _gauss(_gauss(a, s, 0), s, 1)
+    jxx, jyy, jxy = g(gx * gx), g(gy * gy), g(gx * gy)
+    tr = jxx + jyy
+    coh = np.sqrt((jxx - jyy) ** 2 + 4 * jxy ** 2) / np.maximum(tr, 1e-9)
+    w = tr * mascara
+    return round(float((coh * w).sum() / max(w.sum(), 1e-12)), 3)
+
+
 def medir(ruta):
     im = Image.open(ruta).convert('RGB')
     w = 320
@@ -46,6 +72,7 @@ def medir(ruta):
     lap = np.zeros_like(Lg)
     lap[1:-1, 1:-1] = np.abs(4 * Lg[1:-1, 1:-1] - Lg[:-2, 1:-1] - Lg[2:, 1:-1] - Lg[1:-1, :-2] - Lg[1:-1, 2:])
     n = int(luz.sum())
+    coh = coherencia(Lg, luz)
     rgb = g[luz].mean(axis=0) if n else np.zeros(3)
     return {
         'media': round(float(L.mean()), 4), 'negro': round(float((L < 0.03).mean()), 3), 'rango': round(float(p98 - p2), 3),
@@ -54,6 +81,7 @@ def medir(ruta):
         'gb_luz': round(float(rgb[1] / max(rgb[2], 1e-3)), 2) if n else None,
         'fino_luz': round(float(lap[luz].mean() * 100), 2) if n else None,
         'saturadas': round(float((Lg > 0.95).mean()), 4),
+        'coherencia_luz': coh,
     }
 
 

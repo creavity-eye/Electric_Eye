@@ -168,7 +168,7 @@ def escalera(ruta, T=64):
     return round(tot / max(1, n) * 1000, 3)
 
 
-def nitidez(ruta, sin_mar_carta=False, sin_tinta=False):
+def nitidez(ruta, sin_mar_carta=False, sin_tinta=False, foto=False):
     """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
     arriba y abajo), siempre a 960 de ancho (el cazador renderiza a 960×540 y el circuito a 1920×1080). Borrón de foto
     sobreescalada, mar liso o lámina beige: < 6,5 (barrido global 11-11: sanos 7,6–36; z17 sin relevo ≤ 6; atlas liso
@@ -213,7 +213,21 @@ def nitidez(ruta, sin_mar_carta=False, sin_tinta=False):
         # Normalizada por la luz del propio suelo (el mar de carta claro subía la media y rebajaba la nitidez del suelo).
         med_s = float(c[1:-1, 1:-1][:hh // T * T, :ww // T * T].reshape(hh // T, T, ww // T, T).mean((1, 3))[~mar].mean()) / 255
         return round(float(np.median(bl[~mar])) * min(2.5, 0.4 / max(0.16, med_s)), 2)
-    return round(float(np.median(bl)) * min(2.5, 0.4 / max(0.16, med_l)), 2)
+    # Foto (sin --carta, 17-11): solo se SUBE la de una escena oscura. Con 0,4 / luz para todo, una foto clara salía penalizada
+    # (Sahara de Tamanrasset, foto real de EOX a z10, luz 0,72: ×0,56 → 5,6, «borrón»; la de Esri, 9,9). Con el tope en 1 la
+    # foto real pasa (EOX 9,8 · Esri 14) y la misma ampliada ×2 sigue cayendo (2,9 · 4,0): referencias-detector/*-sahara-*.
+    # En las cartas (papel claro y liso a propósito) sigue la de siempre.
+    k = 0.4 / max(0.16, med_l)
+    return round(float(np.median(bl)) * min(2.5, max(1.0, k) if foto else k), 2)
+
+
+def luz_banda(ruta):
+    """Luminancia media (0–1) de la banda central que mide nitidez() (a 960 de ancho)."""
+    im = Image.open(ruta).convert('L')
+    w, h = im.size
+    a = np.asarray(im.resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32) / 255
+    H, W = a.shape
+    return float(a[int(H * .3):int(H * .75), int(W * .05):int(W * .95)].mean())
 
 
 def rayas(ruta):
@@ -222,7 +236,26 @@ def rayas(ruta):
     im = Image.open(ruta).convert('L')
     a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
     H, W = a.shape
-    c = a[int(H * .3):int(H * .75), int(W * .2):int(W * .8)]
+    c = a[int(H * .3):int(H * .75), int(W * .2):int(W * .8)].copy()
+    # Fuera los rótulos (17-11): en una escena de poco detalle (selva del Congo en foto, luz 0,16) la cartela clara del pin
+    # en el centro del cuadro (texto y caja horizontales, 100 niveles sobre el suelo) cargaba el eje vertical de la FFT y
+    # daba «rayas» 9,3 a una foto sin rayas (sin el rótulo: 1,4; EOX real del sitio: 1,4–1,6). Lo que se sale del suelo más
+    # de 6 desviaciones robustas (y 25 niveles) por ENCIMA, en bloque macizo, y su entorno de 3 px se sustituye por la mediana: en una escena con detalle
+    # (ciudad, relieve) la desviación es grande y no se quita nada; unas rayas de verdad del suelo no se salen tanto.
+    med = float(np.median(c))
+    mad = float(np.median(np.abs(c - med))) * 1.4826
+    fuera = (c - med) > max(25.0, 6 * mad)  # cartelas claras sobre el suelo (las oscuras de un mapa claro no son rótulos)
+    if fuera.any():
+        # Solo los bloques MACIZOS (cartelas: > 50 % de una ventana de 9×9 fuera): las líneas finas de un mapa (carreteras y
+        # rótulos sueltos del documental de Nueva York) no se tocan; quitarlas dejaba parches lisos que sí daban rayas (15).
+        ii = np.pad(fuera.astype(np.float32), 4).cumsum(0).cumsum(1)
+        ii = np.pad(ii, ((1, 0), (1, 0)))
+        dens = (ii[9:, 9:] - ii[:-9, 9:] - ii[9:, :-9] + ii[:-9, :-9]) / 81
+        f = fuera & (dens > 0.5)
+        for _ in range(3):
+            f[1:, :] |= f[:-1, :]; f[:-1, :] |= f[1:, :]; f[:, 1:] |= f[:, :-1]; f[:, :-1] |= f[:, 1:]
+        if f.any() and f.mean() < 0.25:
+            c[f] = med
     c = c - c.mean()
     win = np.outer(np.hanning(c.shape[0]), np.hanning(c.shape[1]))
     F = np.abs(np.fft.fftshift(np.fft.fft2(c * win))) ** 2
@@ -337,7 +370,7 @@ def main(argv):
     for r in args:
         m = medir(r, frente_mar='--frente-mar' in argv)
         m['pixelado'] = escalera(r)
-        m['nitidez'] = nitidez(r)
+        m['nitidez'] = nitidez(r, foto='--carta' not in argv)
         m['rayas'] = rayas(r)
         m['trama'] = periodicidad(r)
         # Estilos de carta (--carta: atlas, documental, gráficos): el mar es una tinta lisa como en un atlas impreso
@@ -376,7 +409,11 @@ def main(argv):
         # Calibración: malo-borron-*-hipsometrico-z10 caen; sano-groenlandia-atlas-z6/z10 pasan (prueba_detector_global.py).
         det = m.get('nitidez_detalle')
         borron_carta = bool(exento) and not regional and det is not None and det < 0.6 * min_nitidez
-        if not m['espacio'] and not oceano and ((nit < min_nitidez and not exento) or borron_carta):
+        # Escena clara a escala de continente (17-11, z < 9: --min-nitidez por debajo del de siempre): el desierto real a
+        # 2 km por píxel es liso de verdad (Sahara de Tamanrasset a z6: EOX 1,39, Esri 2,73, luz 0,83–0,93) y caía con el
+        # umbral de 3; allí cuenta 0,4 × el umbral (1,2): la foto real pasa y la misma ampliada ×2 (EOX 0,67) sigue cayendo.
+        umbral_nit = min_nitidez * 0.4 if '--carta' not in argv and min_nitidez < 6.5 and luz_banda(r) >= 0.45 else min_nitidez
+        if not m['espacio'] and not oceano and ((nit < umbral_nit and not exento) or borron_carta):
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
         # cargan un eje de la FFT pero con mucho detalle). Con mar de carta (> 0,3, el mismo umbral que exime liso y

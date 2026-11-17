@@ -117,6 +117,20 @@ for (const id of ['atlas', 'documental', 'geopolitico', 'realista', 'videojuego'
 }
 console.log('Orilla de la cobertura: agua y mar del estilo en los gráficos, sin someras en los de luces');
 
+// «Tierra» a escala de calle (17-11): su suelo es la foto real con la cobertura de foto; el plano de ciudad no pone su tierra
+// opaca encima (la selva del Congo a z14–17 era una lámina gris verdosa, luz 0,57 frente a 0,18 de la foto real del sitio, y
+// el Sahara de Tamanrasset un plano gris sin arena). Las ciudades siguen siendo plano; el atlas conserva su suelo de carta.
+{
+  const conCiudad = async (id) => construirEstilo(id, {idioma: 'es', relieve: true, rios: true, globo: false, luzRelieve: true, ciudad: true});
+  const t = await conCiudad('tierra'), a = await conCiudad('atlas');
+  const capa = (e, x) => e.layers.find((l) => l.id === x);
+  if (capa(t, 'plano-suelo') || capa(t, 'plano-mar')) mal('tierra: el plano de ciudad pone su tierra opaca sobre la foto');
+  if (!capa(t, 'plano-usos')) mal('tierra: sin usos urbanos del plano (las ciudades siguen siendo plano)');
+  if (capa(t, 'plano-cobertura')) mal('tierra: bosques y prados de OSM en tinta plana sobre la foto (apagaban el dosel de la selva)');
+  if (!capa(a, 'plano-suelo')) mal('atlas: el plano perdió su suelo de carta');
+  console.log('Tierra a escala de calle: sin suelo opaco del plano ni bosques de OSM sobre la foto');
+}
+
 // ── 2) Barrido a z10 con el detector ─────────────────────────────────────────────────────────────────────────────
 if (!args.includes('--sin-navegador')) {
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', `--puerto=${opcion('puerto', 6000 + (process.pid % 1000) * 7 + 3)}`,

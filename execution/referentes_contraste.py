@@ -46,7 +46,8 @@ for k, (url, lic, zmax) in NUEVAS.items():
     ZMAX[k] = zmax
 # Mismos sitios que scripts/qa/global.mjs (lon, lat).
 SITIOS = {'selva-congo': (23.6, 0.2), 'nueva-york': (-73.985, 40.748), 'marsella': (5.37, 43.296), 'cusco': (-71.967, -13.532),
-          'tokio-noche': (139.767, 35.681), 'manaos': (-60.025, -3.119), 'sahara-tamanrasset': (5.523, 22.785)}
+          'tokio-noche': (139.767, 35.681), 'manaos': (-60.025, -3.119), 'sahara-tamanrasset': (5.523, 22.785),
+          'groenlandia': (-51.722, 64.175), 'alpes-chamonix': (6.869, 45.923), 'estepa-jarkov': (36.6, 49.7)}
 INCLINACION = {6: 0, 10: 25, 14: 45, 17: 45}
 
 

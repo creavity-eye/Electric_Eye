@@ -94,3 +94,31 @@ export const curvaFoto = (lums: Float32Array, tope = GAMMA_TOPE) => {
   for (let i = 0; i < TT; i++) curva[i] = tono(i / (TT - 1));
   return {curva, gam, tono};
 };
+
+/**
+ * Niveles de cámara de Satélite y Tierra (src/overlay.ts, lutNiveles), sin DOM: la recta salida = entrada·gan + off (0–1)
+ * medida sobre las luminancias ORDENADAS de la muestra del cuadro; null si no hace falta.
+ *
+ * 11-11: lleva p2 y p95 a 0,025 y 0,98 con ganancia ≤ 1,25 (la nieve al sol llega al blanco, como en la foto).
+ * 17-11 («la selva sale ×0,5 más oscura que la foto real»): ese p2 → 0,025 es quitar el negro de una escena que no lo tiene.
+ * En una escena oscura y plana (selva del Congo: p2 0,15, mediana 0,19 en EOX y Esri) o clara y plana (Sahara de
+ * Tamanrasset: p2 ~0,5, mediana 0,6–0,7) movía TODO el cuadro hacia el negro: selva 0,19 → 0,09, Sahara 0,72 → 0,24
+ * (barrido global, execution/medir_contraste.py contra execution/referentes_contraste.py). Una cámara expone con una
+ * ganancia, no restando la luz de la escena: la recta puede abrir el contraste pero nunca bajar la mediana (el tono medio
+ * de la escena real). Con un negro de verdad en cuadro (agua, sombra, Alpes: p2 ≈ 0) hace lo de siempre.
+ */
+export const NIVELES_GANANCIA = 1.25;
+export const rectaNiveles = (lums: ArrayLike<number>): {gan: number; off: number} | null => {
+  const n = lums.length;
+  if (!n) return null;
+  const lo = lums[Math.floor(n * 0.02)], hi = lums[Math.floor(n * 0.95)], med = lums[Math.floor(n * 0.5)];
+  const p99 = lums[Math.floor(n * 0.99)];
+  let gan = Math.min(NIVELES_GANANCIA, (0.98 - 0.025) / Math.max(0.05, hi - lo));
+  if (gan <= 1.01) return null;
+  if (0.025 - lo * gan >= med * (1 - gan)) return {gan, off: 0.025 - lo * gan};
+  // Pivote en la mediana (la escena no tiene negro que quitar): abre el contraste alrededor de su tono medio sin quemar lo
+  // claro (el p99 no pasa de 0,98, o de donde ya estaba: la arena del Sahara a z6 ya llega a 0,99).
+  gan = Math.min(gan, (Math.max(p99, 0.98) - med) / Math.max(1e-3, p99 - med));
+  if (gan <= 1.01) return null;
+  return {gan, off: med * (1 - gan)};
+};

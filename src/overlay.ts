@@ -7,7 +7,7 @@ const medirPaso = <T>(clave: string, ctx: CanvasRenderingContext2D, f: () => T):
     return r;
   });
 import {balanceBlanco} from './balance-blanco';
-import {aguaSomera, curvaFoto, medidaFoto, topeGamma} from './curva-foto';
+import {aguaSomera, curvaFoto, medidaFoto, rectaNiveles, topeGamma} from './curva-foto';
 import {pintarEsquema} from './esquema';
 import type {pintarOrbitaAcople} from './vista-espacial';
 import {pintarEspacio} from './espacio/escena';
@@ -542,10 +542,9 @@ export const lutNiveles = (src: CanvasImageSource, w: number, h: number): Uint8C
   const n = MW * MH, lums = new Float32Array(n);
   for (let i = 0; i < n; i++) lums[i] = (0.2126 * md[i * 4] + 0.7152 * md[i * 4 + 1] + 0.0722 * md[i * 4 + 2]) / 255;
   lums.sort();
-  const lo = lums[Math.floor(n * 0.02)], hi = lums[Math.floor(n * 0.95)];
-  const gan = Math.min(1.25, (0.98 - 0.025) / Math.max(0.05, hi - lo));
-  if (gan <= 1.01) return null;
-  const off = 0.025 - lo * gan; // salida = entrada·gan + off (0–1)
+  const r = rectaNiveles(lums);
+  if (!r) return null;
+  const {gan, off} = r; // salida = entrada·gan + off (0–1); src/curva-foto.ts
   const T = new Uint8ClampedArray(256);
   for (let v = 0; v < 256; v++) T[v] = Math.round((v / 255 * gan + off) * 255);
   return T;
