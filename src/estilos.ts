@@ -18,7 +18,7 @@ import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
-import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, rutaLuzUrbana} from './luces-noche';
+import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, TESELA_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, rutaLuzUrbana} from './luces-noche';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -1944,7 +1944,10 @@ const integrarNoche = (capas: LayerSpecification[], sources: Record<string, Sour
   if (!conLuces(id) || (!o.ciudad && !o.ciudad3d) || (o as {lucesCiudad?: boolean}).lucesCiudad === false) return;
   sources[FUENTE_CIUDAD] ??= fuenteCiudad();
   // Luz urbana a escala de región (servidor/luces-teselas.mjs): calles de dos niveles más abajo × Black Marble.
-  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${rutaLuzUrbana(id)}`], tileSize: 512, minzoom: 8, maxzoom: 12,
+  // tileSize 256 con imágenes de 512 (17-11): a zoom z MapLibre pide la tesela z+1, la que calibra la prueba (cuadro de 1920 a
+  // z11 = el «z10» de un vídeo a 1080, que va con pixelRatio 2) y la que se ve 1:1 en el vídeo. Con 512, a z10 pedía la de z10
+  // y la ampliaba ×2: el grano de farolas salía más blando y en mancha (coherencia 0,54 frente a 0,45; encendido 4,1 → 6,5 %).
+  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${rutaLuzUrbana(id)}`], tileSize: TESELA_LUZ_URBANA, minzoom: 8, maxzoom: 12,
     attribution: '© OpenStreetMap · NASA Black Marble · GHSL © UE'};
   const i3d = capas.findIndex((l) => l.id.startsWith('ee-ciudad-'));
   const iFoco = idx('mm-foco');

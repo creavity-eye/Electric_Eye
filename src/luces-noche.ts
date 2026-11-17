@@ -75,6 +75,11 @@ export const LUZ_TEJIDO = '#D9A66A';
  * la luz en el alfa; entra con el relevo del Black Marble y cede a las calles vectoriales cuando llegan las de barrio.
  */
 export const FUENTE_LUZ_URBANA = 'luz-urbana';
+/**
+ * Tamaño declarado de la tesela de luz urbana (las imágenes son de 512): con 256, a zoom z se ve la tesela z+1, la del cuadro
+ * de 1920 de la prueba y la que el vídeo a 1080 (pixelRatio 2) pinta 1:1 (scripts/prueba-luz-urbana.mjs 10).
+ */
+export const TESELA_LUZ_URBANA = 256;
 export const RUTA_LUZ_URBANA = 'luz-urbana/{z}/{x}/{y}.png';
 /**
  * Ruta de la luz urbana de cada estilo (servidor/luces-teselas.mjs, VARIANTES): «luces» lleva la mezcla de sodio y LED
@@ -84,10 +89,15 @@ export const RUTA_LUZ_URBANA = 'luz-urbana/{z}/{x}/{y}.png';
 export const rutaLuzUrbana = (id: string) => id === 'noche-dramatica' ? 'luz-urbana/sodio/{z}/{x}/{y}.png' : RUTA_LUZ_URBANA;
 /** [zoom, opacidad] de la luz urbana: entra con el relevo del Black Marble, llena desde z8,8, cede a las calles a z12,5–13,5. */
 export const RAMPA_LUZ_URBANA: [number, number][] = [[LUCES_INI + 0.5, 0], [8.8, 1], [12.3, 1], [13.5, 0]];
-export const capaLuzUrbana = (fuerza = 1): LayerSpecification => ({
+/**
+ * Siempre entera, en todos los estilos de luces (17-11): la tesela ya es la foto expuesta (luz y velo de la cámara sobre la
+ * ciudad; servidor/luces-teselas.mjs). Al 85 % en «noche dramática» dejaba pasar el 15 % del hormigón a la luz de la luna bajo
+ * el velo y topaba las luces en 0,85: en el fotograma, ámbar 40 % y R/B 1,53 frente a 57 % y 1,64 con la tesela entera.
+ */
+export const capaLuzUrbana = (): LayerSpecification => ({
   id: 'luces-urbanas', type: 'raster', source: FUENTE_LUZ_URBANA, minzoom: LUCES_INI + 0.5, maxzoom: 13.6,
   paint: {'raster-fade-duration': 0, 'raster-resampling': 'linear',
-    'raster-opacity': e(['interpolate', ['linear'], ['zoom'], ...RAMPA_LUZ_URBANA.flatMap(([z, v]) => [z, +(v * fuerza).toFixed(3)])])},
+    'raster-opacity': e(['interpolate', ['linear'], ['zoom'], ...RAMPA_LUZ_URBANA.flat()])},
 } as LayerSpecification);
 
 /** Usos del suelo que de noche están encendidos (OpenMapTiles, capa landuse). */
@@ -138,12 +148,13 @@ export const HALO_REGION = 0.04;
 /**
  * Capas de las luces de ciudad (S: la fuente vectorial de la ciudad, FUENTE_CIUDAD de src/ciudad3d.ts). Van encima del suelo y del plano de
  * ciudad y debajo de las anotaciones (velo de foco, rutas, pines) y de los rótulos.
- * `fuerza`: 1 en 'luces' (todo el estilo es la luz); algo menos en 'noche-dramatica', que lleva más luna.
+ * `fuerza`: 1 en 'luces' (todo el estilo es la luz); algo menos en 'noche-dramatica', que lleva más luna (solo en el tejido y las
+ * calles vectoriales: la luz urbana de región es la foto expuesta y va siempre entera).
  */
 export const capasLucesCiudad = (S: string, fuerza = 1): LayerSpecification[] => {
   const sinTunel = e(['!=', ['get', 'brunnel'], 'tunnel']);
   const capas: LayerSpecification[] = [
-    capaLuzUrbana(fuerza),
+    capaLuzUrbana(),
     // Tejido urbano encendido: a z8–12 la trama de calles cae por debajo del píxel y se ve como un brillo medio; de cerca
     // (z ≥ 13, calles resueltas) se apaga: entre calles hay manzanas oscuras (Central Park negro en las fotos de la ISS).
     {id: 'luces-tejido', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: LUCES_INI,
