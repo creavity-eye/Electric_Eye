@@ -1824,6 +1824,8 @@ export const sueloCiudad = (tierra: string) => {
 export const LUGARES_OSM: EstiloId[] = ['minimal', 'documental', 'atlas', 'geopolitico', 'hipsometrico', 'realista', 'coberturas', 'grabado'];
 const paramsCiudad = (id: EstiloId, c: Paleta, o: OpcionesEstilo, esc: number): ParamsCiudad => ({
   lugares: LUGARES_OSM.includes(id) && o.ciudades,
+  // Atlas: sus ciudades van en Times negrita cursiva (CaspianReport); sus pueblos, en la misma letra, más pequeña.
+  letraLugares: id === 'atlas' ? {ciudad: FUENTE_TIMES_CURSIVA, pueblo: FUENTE_TIMES_CURSIVA} : undefined,
   // Sobre la foto (Hiperreal) los rótulos van en claro con halo oscuro: se calculan como sobre una tierra oscura.
   tierra: ESTILOS_FOTO.includes(id) ? '#2A2E26' : sueloCiudad(c.tierra),
   foto: ESTILOS_FOTO.includes(id),

@@ -1869,8 +1869,14 @@ const lugaresTapados = (map: MapLibre, p: Proyecto, textos: GeoJSON.Feature[], p
   for (const f of placasMision.values()) obst.push([f[0] * cw, f[1] * ch, f[2] * cw, f[3] * ch]);
   if (Math.abs(ultimoOverlay.t - t) < 0.5) for (const c of obstaculosTexto()) obst.push([c[0] * cw, c[1] * ch, c[2] * cw, c[3] * ch]);
   const nombresPin = new Set([...pins, ...textos].map((f) => normalizarNombre(String((f.properties as {texto?: string}).texto ?? ''))).filter(Boolean));
-  const puntosPin = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05)
-    .map((f) => map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]));
+  const conTexto = pins.filter((f) => (f.properties as {texto?: string; op?: number}).texto && ((f.properties as {op?: number}).op ?? 1) >= 0.05);
+  const puntosPin = conTexto.map((f) => map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]));
+  // La cartela de un pin (papel o halo) es mayor que la caja que usan las ciudades (15 px de letra): «NUEVA YORK» mide ~160 × 40 px
+  // y su borde de arriba queda ~65 px sobre el punto; «Union City» asomaba bajo ella (barrido 16-11, Nueva York z10).
+  conTexto.forEach((f, i) => {
+    const w = String((f.properties as {texto?: string}).texto).length * 13 + 40, s = puntosPin[i], k = ch / 540;
+    obst.push([s.x - w / 2, s.y - 72 * k, s.x + w / 2, s.y + 10 * k]);
+  });
   let prev = lugaresPrevios.get(map);
   if (!prev) lugaresPrevios.set(map, (prev = new Map()));
   const vistos = new Set<string>();

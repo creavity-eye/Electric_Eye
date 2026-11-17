@@ -100,6 +100,8 @@ export type ParamsCiudad = {
    * (LUGARES_OSM de src/estilos.ts) y la pieza (ciudades encendidas y sin «solo la historia»).
    */
   lugares?: boolean;
+  /** Letra de los lugares de OSM si no es la del plano (el atlas: la Times cursiva negrita de sus ciudades). */
+  letraLugares?: {ciudad: string[]; pueblo: string[]};
 };
 
 /**
@@ -483,7 +485,8 @@ export const capasLugaresOsm = (p: ParamsCiudad): Capa[] => {
   const tapada = e(['-', 1, ['to-number', ['coalesce', ['feature-state', 'tapada'], 0]]]);
   const capa = (id: string, minzoom: number, filter: ExpressionSpecification): Capa => ({id, type: 'symbol', source: S, 'source-layer': 'place',
     minzoom, filter,
-    layout: {'text-field': nombreLocal(), 'text-font': e(['match', ['get', 'class'], 'city', ['literal', p.letra.media], ['literal', p.letra.recta]]),
+    layout: {'text-field': nombreLocal(), 'text-font': e(['match', ['get', 'class'], 'city', ['literal', p.letraLugares?.ciudad ?? p.letra.media],
+      ['literal', p.letraLugares?.pueblo ?? p.letra.recta]]),
       'text-size': e(['interpolate', ['exponential', 1.2], ['zoom'], 7, porClase(7), 9, porClase(9), 11, porClase(11), 14, porClase(14)]),
       'text-anchor': 'bottom', 'text-offset': [0, -0.15], 'text-max-width': 8, 'text-padding': 3 * esc,
       // Ciudad antes que pueblo; dentro de cada clase, el rango de OpenMapTiles (población).
