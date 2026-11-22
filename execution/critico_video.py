@@ -203,6 +203,35 @@ def medir(ruta):
             'contraste': contraste}
 
 
+def placas_sin_caja(a):
+    """Cajas (x0, y0, x1, y1) de las placas de texto del lenguaje gráfico que no llegan en `cajas` (vídeo sin motor):
+    rectángulos casi negros y neutros de ≥ 0,3 % del cuadro que llenan ≥ 70 % de su caja y llevan letras blancas
+    (≥ 1 % de su caja; las sombras del relieve no tienen ninguna)."""
+    from scipy import ndimage
+    l = gris(a)
+    H, W = l.shape
+    oscuro = (l < 0.13) & ((a.max(2) - a.min(2)) < 0.06)
+    # Las letras blancas parten la placa: se cierran antes de medir lo que llena; y la apertura (~2 % del ancho) separa la
+    # placa de las sombras oscuras del relieve que la tocan (en el MP4 del PC se unían en una mancha llena al 49 %).
+    oscuro = ndimage.binary_closing(oscuro, structure=np.ones((7, 7), bool))
+    q = max(5, round(W / 45))
+    oscuro = ndimage.binary_opening(oscuro, structure=np.ones((q, q), bool))
+    lab, n = ndimage.label(oscuro)
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl is None:
+            continue
+        ys, xs = sl
+        alto, ancho = ys.stop - ys.start, xs.stop - xs.start
+        if alto * ancho < 0.003 * H * W or min(alto, ancho) < 8:
+            continue
+        lleno = float((lab[sl] == i + 1).mean())
+        blancas = float((l[sl] > 0.85).mean())
+        if lleno >= 0.7 and 0.01 <= blancas <= 0.5:
+            out.append((xs.start, ys.start, xs.stop, ys.stop))
+    return out
+
+
 def mascara_agua(a, cajas=(), k=1.0):
     """Agua del cuadro: azul ≥ rojo, verde ≤ 1,25 × azul (no vegetación), ni negra ni cielo/bruma clara, y en manchas
     grandes (apertura + componentes ≥ 1 % del cuadro). Sin las cajas de texto."""
@@ -214,6 +243,12 @@ def mascara_agua(a, cajas=(), k=1.0):
     for c in cajas:
         x0, y0, x1, y1 = [int(round(v * k)) for v in c['caja']]
         m[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = False
+    # Placas de texto sin caja (17-11, juez del PC sobre el MP4, render 1129: MAR t10 «bloque rectangular en el agua, borde
+    # recto del 15 % con salto 0,13» era el borde de la ficha «120 m · altura de Starship» sobre el mar; el MP4 no trae
+    # `cajas` y con ellas el mismo fotograma da recta 0). Placa = rectángulo casi negro y neutro (luz < 0,13, croma < 0,06;
+    # la ficha mide 0,075 / 0,012 y el mar de día 0,21 / 0,11) que llena su caja y lleva letras blancas dentro.
+    for x0, y0, x1, y1 in placas_sin_caja(a):
+        m[max(0, y0 - 6):y1 + 6, max(0, x0 - 6):x1 + 6] = False
     m = ndimage.binary_opening(m, structure=np.ones((5, 5), bool))
     lab, n = ndimage.label(m)
     if n:

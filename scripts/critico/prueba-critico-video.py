@@ -97,6 +97,19 @@ if 'casi negra' not in antes or 'bloque rectangular' not in antes:
 for sano in ('mar-despues-t27.jpg', 'mar-referente-s2.jpg', 'sano-region.jpg', 'mar-relevo-t38.jpg'):
     if (CAL / sano).exists() and '| MAR |' in mar(sano):
         fallos += 1; print(f'MAL: {sano} (agua sana) da MAR')
+# 6b) 17-11, juez del PC sobre el MP4 (render 1129, t10): sin `cajas`, el borde de la ficha «120 m» sobre el mar daba MAR
+#     «bloque rectangular» (recta 0,15, salto 0,13). La placa de texto se reconoce sola (placas_sin_caja); una costura
+#     real en el agua del MISMO fotograma (un rectángulo ×1,6 de luz lejos de la placa) sigue cayendo.
+if 'bloque rectangular' in mar('mar-placa-pc-t10.jpg'):
+    fallos += 1; print('MAL: la ficha de texto sobre el mar (PC t10, sin cajas) se toma por una costura de teselas')
+_cos = np.asarray(Image.open(CAL / 'mar-placa-pc-t10.jpg').convert('RGB'), float)
+_cos[250:374, 560:664] = np.clip(_cos[250:374, 560:664] * 1.6, 0, 255)
+Image.fromarray(_cos.astype(np.uint8)).save(CAL / '_costura-tmp.png')
+try:
+    if 'bloque rectangular' not in mar('_costura-tmp.png'):
+        fallos += 1; print('MAL: una costura real en el agua junto a la ficha ya no se caza')
+finally:
+    (CAL / '_costura-tmp.png').unlink()
 # 5b) ENCUADRE (12-11, t26): manchas claras del horizonte repartidas por la franja de arriba no se «salen del cuadro»;
 # un cohete claro que toca el borde de arriba, sí.
 def encuadre(dibujo):
