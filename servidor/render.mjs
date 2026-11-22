@@ -3,6 +3,7 @@
 // renderiza ahí el vídeo con el mismo motor que el editor. No hace falta tener la pestaña del editor
 // delante ni abierta: el vídeo termina solo en la carpeta de salidas.
 import {regresoPropulsorVisible} from './regreso-propulsor.mjs';
+import {estadoBatimetria} from './gebco-teselas.mjs';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {freemem, homedir, hostname, tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -1313,6 +1314,9 @@ const motorTramos = async (t, ctl, nPedido) => {
     const informe = {video: ruta, proyecto: p.nombre, formato: `${p.ancho}×${p.alto}`, duracion: p.duracion,
       hojas: {porHoja: hojas0.porHoja, columnas: hojas0.columnas, fps: hojas0.fps, total, archivos: archivosHojas, segundosPorHoja: hojas0.porHoja / hojas0.fps},
       fotogramas: {carpeta: 'Fotogramas', total: nombres.length}, calidad, tarjeta: t.tarjeta,
+      // Fuente de la batimetría servida (17-11, render 1129: sin GEBCO local el golfo salía con recuadros del respaldo de
+      // AWS y se culpó a la GPU): gebco / noaa / aws / madre por teselas, para saber con qué DATOS se pintó el mar.
+      batimetria: estadoBatimetria(),
       tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length,
         reanudadas: tr.reanudadas, duplicadas: tr.duplicadas, escalado: t.escalado ?? null},
       ...(t.perfilAcum ? {perfil: {resumen: resumenPerfil(t.perfilAcum), ...t.perfilAcum}} : {})};

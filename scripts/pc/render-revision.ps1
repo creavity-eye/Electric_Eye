@@ -196,12 +196,35 @@ CopiarEstado
 if ($e.ruta -and (Test-Path $e.ruta)) {
   $rev = Join-Path (Split-Path $e.ruta) ('Revisi' + [char]0x00F3 + 'n\' + [IO.Path]::GetFileNameWithoutExtension($e.ruta))
   if (Test-Path $rev) { Get-ChildItem $rev -File | Copy-Item -Destination $dest }
+  # Con que DATOS se pinto el mar (17-11: el render 1129 uso el respaldo de AWS sin GEBCO local y se culpo a la GPU).
+  try {
+    $inf0 = Join-Path $rev 'informe.json'
+    if (Test-Path $inf0) {
+      $b = (Get-Content $inf0 -Raw -Encoding UTF8 | ConvertFrom-Json).batimetria
+      if ($b) { "batimetria (teselas): gebco=$($b.gebco) noaa=$($b.noaa) aws=$($b.aws) madre=$($b.madre) nada=$($b.nada)" | Add-Content "$dest\resumen.txt" -Encoding UTF8 }
+    }
+  } catch { }
   # Fotogramas a tamano completo de los segundos de scripts\pc\fotogramas-revision.txt (lo que la GPU del usuario pinta
   # distinto que SwiftShader: las hojas de 192 px no bastan para ver un defecto de teselas). Opcional: si algo falla, sigue.
+  # 17-11: la carpeta Fotogramas de la revision trae los fotogramas REDUCIDOS a 640 px (render 1129: la cuadricula del golfo
+  # no se podia medir). Con ffmpeg se sacan del MP4 a su tamano real (1920x1080); sin ffmpeg, la copia reducida lo avisa.
   try {
     $lista = Join-Path $Repo 'scripts\pc\fotogramas-revision.txt'
     $fdir = Join-Path $rev 'Fotogramas'
-    if ((Test-Path $lista) -and (Test-Path $fdir)) {
+    $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+    if ((Test-Path $lista) -and $ffmpeg) {
+      New-Item -ItemType Directory -Force -Path "$dest\fotogramas" | Out-Null
+      foreach ($l in Get-Content $lista -Encoding UTF8) {
+        $l = ($l -split '#')[0].Trim()
+        if (-not $l) { continue }
+        $t = [double]::Parse($l, [Globalization.CultureInfo]::InvariantCulture)
+        $ss = $t.ToString('0.000', [Globalization.CultureInfo]::InvariantCulture)
+        $sal = ("$dest\fotogramas\t{0:000.0}.jpg" -f $t).Replace(',', '.')
+        & $ffmpeg.Source -v error -y -ss $ss -i $e.ruta -frames:v 1 -q:v 2 $sal
+      }
+      'fotogramas de revision: del MP4 a tamano completo (ffmpeg)' | Out-File "$dest\juez.log" -Append -Encoding UTF8
+    } elseif ((Test-Path $lista) -and (Test-Path $fdir)) {
+      'fotogramas de revision: SIN ffmpeg, copia REDUCIDA de la revision (no sirve para medir teselas)' | Out-File "$dest\juez.log" -Append -Encoding UTF8
       $fps = 30
       $inf = Join-Path $rev 'informe.json'
       if (Test-Path $inf) { $j = Get-Content $inf -Raw -Encoding UTF8 | ConvertFrom-Json; if ($j.hojas.fps) { $fps = [double]$j.hojas.fps } }

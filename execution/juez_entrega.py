@@ -47,6 +47,8 @@ VELO_CONTRASTE = 0.25  # p95−p5 de la luminancia: menos es un cuadro lavado (v
 SALTO_TEXTO = 50      # px (en el ancho de referencia de las cajas, 1080): un título quieto que salta más que esto
 QUIETO = 6            # px: «quieto» antes y después del salto
 CONGELADO_S = 2       # s de fotogramas idénticos seguidos (a 1 fps) que ya son congelado
+DUP_RES = (320, 180)  # resolución (gris) a la que se comparan fotogramas consecutivos del MP4
+DUP_DIF = 0.03        # niveles: por debajo, el fotograma es una copia del anterior (no movimiento lento real)
 MUERTO_S = 9          # s sin cambio visual ni texto nuevo
 MUERTO_DIF = 0.012    # diferencia media 0–1 entre segundos por debajo de la cual «no cambia nada»
 # Bitrate recomendado por YouTube para subir (SDR, https://support.google.com/youtube/answer/1722171): Mbps a ≤30 / >30 fps.
@@ -169,13 +171,19 @@ def juzgar_mp4(mp4, proyecto=None, info=None):
     if not rapido:
         hz.append(('media', 'MP4', 0.0, 'moov al final: en la web no empieza a reproducirse hasta descargarlo entero (-movflags +faststart)'))
     fila('Tamaño', f'{mb:.1f} MB', '—', True)
-    # Cadencia real: 64×36 en gris; duplicado = diferencia media < 0,15 niveles.
-    crudo = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-vf', 'scale=64:36,format=gray', '-f', 'rawvideo', '-'],
-                           capture_output=True, check=True).stdout
-    fr = np.frombuffer(crudo, np.uint8).reshape(-1, 36, 64).astype(np.float32)
-    if len(fr) > 2:
-        d = np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))
-        dup = d < 0.15
+    # Cadencia real: duplicado = fotograma IDÉNTICO al anterior (diferencia media < DUP_DIF niveles a 320×180 en gris).
+    # 17-11, render del PC 1129 (Necoclí → ISS): a 64×36 con 0,15 niveles el juez daba DUPLICADOS 23 % y CONGELADO 2 s en
+    # la aproximación orbital, donde la Tierra pasa a su velocidad real (0,4 px por fotograma a 1080: 4 px/s en la hoja de
+    # 666 px, medido por correlación de fase) y a 64×36 eso son 0,013 px. Un fotograma repetido por el codificador es una
+    # copia exacta (≤ 0,01 niveles); 0,1 px por fotograma de movimiento real ya da ≥ 0,035 (calibración en
+    # scripts/qa/prueba-juez-entrega.py: deriva lenta sin repetidos y la misma a 10 fps estirada a 30).
+    crudo = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-vf', f'scale={DUP_RES[0]}:{DUP_RES[1]},format=gray',
+                            '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    fr8 = np.frombuffer(crudo, np.uint8).reshape(-1, DUP_RES[1], DUP_RES[0])
+    fr = fr8[:, ::5, ::5].astype(np.float32)  # 64×36 para los negros (como siempre)
+    if len(fr8) > 2:
+        d = np.array([np.abs(fr8[i + 1].astype(np.int16) - fr8[i]).mean() for i in range(len(fr8) - 1)])
+        dup = d < DUP_DIF
         frac = float(dup.mean())
         racha, mejor, t_mejor = 0, 0, 0
         for i, x in enumerate(dup):

@@ -32,7 +32,7 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
 
 // Batimetría GEBCO del estilo hiperreal (datos-grandes/gebco, fuera de git; scripts/preparar-gebco.py). Sin tesela: 204.
 const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
-  // GEBCO local o, si falta, la batimetría de AWS bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
+  // GEBCO local o, si falta, NOAA (ETOPO 2022) y en último caso AWS, bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
   const m = /^\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec((req.url ?? '').split('?')[0]);
   void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
