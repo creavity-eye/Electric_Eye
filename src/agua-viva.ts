@@ -29,6 +29,24 @@ export const pesoAguaCalle = (m: number): number => {
   const x = Math.min(1, Math.max(0, (a - m) / (a - b)));
   return x * x * (3 - 2 * x);
 };
+/**
+ * Latitudes (|°|) en que deja de haber fondo fiable para el agua a escala de calle (17-11, noche-ambar-nuuk): al norte de
+ * 60° GEBCO (celda de ~450 m, sin sondeos de puerto) y Terrarium (sin SRTM) dicen «somero» donde el fiordo es hondo; en
+ * Nuuk z17 el hiperreal pintaba con esa profundidad el fondo de las calas del Mediterráneo y salía un Caribe turquesa (Bing
+ * aéreo del mismo encuadre: mar casi negro azulado, 2, 14, 23). Rampa de 58 a 60°.
+ */
+export const LAT_SIN_FONDO: [number, number] = [58, 60];
+/**
+ * Peso (0–1) del agua «fiel a la foto» (sin la subida de cine ni el fondo dibujado con la profundidad de GEBCO): 1 en el
+ * satélite (la foto manda siempre); en el hiperreal, solo a escala de calle (pesoAguaCalle) y donde no hay fondo fiable
+ * (|lat| ≥ 60°): Marsella y Urabá no cambian.
+ */
+export const pesoAguaFiel = (soloCalle: boolean, lat: number, m: number): number => {
+  if (soloCalle) return 1;
+  const [a, b] = LAT_SIN_FONDO;
+  const x = Math.min(1, Math.max(0, (Math.abs(lat) - a) / (b - a)));
+  return x * x * (3 - 2 * x) * pesoAguaCalle(m);
+};
 
 /** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
 export const SOL = {acimut: 315, altura: 38};
@@ -489,10 +507,11 @@ void main() {
     // Satélite (u_fiel): sin fondo inventado. El reparto de arena y praderas es de las calas del Mediterráneo y la
     // profundidad de GEBCO (celda de ~450 m) dice «somero» en todo el puerto de Nuuk, que es hondo y azul noche en la foto
     // real (Bing aéreo z17): salía un Caribe turquesa con manchas de Posidonia. Allí el color es el de la foto y nada más.
-    if (u_fiel < 0.5 && max(max(T.r, T.g), T.b) > 1e-12) {
+    // Hiperreal al norte de 60° a escala de calle (pesoAguaFiel, 17-11): lo mismo, con peso (Nuuk z17 salía un Caribe).
+    if (u_fiel < 0.999 && max(max(T.r, T.g), T.b) > 1e-12) {
       float arena = smoothstep(0.38, 0.62, fbm(mod(v_m * 160.0, 512.0) + 17.3) * 0.75 + fbm(mod(v_m * 640.0, 512.0) + 5.1) * 0.25);
       vec3 fondo = mix(vec3(0.16, 0.20, 0.16), vec3(0.78, 0.76, 0.64), arena);
-      cuerpo = mix(cuerpo, fondo, T);
+      cuerpo = mix(cuerpo, fondo, T * (1.0 - u_fiel));
     }
   }
   // Vetas de viento («slicks» y zarpazos, 0,2–1 km, alargadas con el viento): lo que da textura al mar a z12–16 en una
@@ -711,8 +730,8 @@ export class CapaAgua implements CustomLayerInterface {
     const gestor = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_GEBCO];
     if (!map || !gestor || this.opacidad <= 0) return;
     // Satélite: por metros por píxel del centro (el cuadro inclinado tiene más lejos su fondo, que a esta escala sigue cerca).
-    const opacidad = this.opacidad * (this.soloCalle ? pesoAguaCalle(
-      (40075016.686 * Math.cos((map.getCenter().lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom())) : 1);
+    const latC = map.getCenter().lat, mPx = (40075016.686 * Math.cos((latC * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+    const opacidad = this.opacidad * (this.soloCalle ? pesoAguaCalle(mPx) : 1);
     if (opacidad <= 0) return;
     const coords = gestor.getVisibleCoordinates().slice().sort((a, b) => a.overscaledZ - b.overscaledZ);
     if (!coords.length) return;
@@ -819,7 +838,7 @@ export class CapaAgua implements CustomLayerInterface {
     const gestorCosta = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_AGUA];
     const wCosta = this.carta || !gestorCosta ? 0 : Math.min(1, Math.max(0, (zoom - 10.3) / 0.7));
     gl.uniform1f(u.u_hayColor, colorAgua.listo ? 1 : 0);
-    gl.uniform1f(u.u_fiel, this.soloCalle ? 1 : 0);
+    gl.uniform1f(u.u_fiel, pesoAguaFiel(this.soloCalle, latC, mPx));
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, colorAgua.tex(gl));
     gl.uniform1i(u.u_colorAgua, 4);
