@@ -373,7 +373,10 @@ export const pintarGrafico = (clases, z, x, y, {base = [238, 228, 205], k = 0.5,
   // Ciudad desde z12: mosaico de cubiertas de la región (~12 m; a z12–13, varios tejados por píxel se promedian) mezclado con el
   // color de la clase: cartográfico, pero con la variedad de un pueblo real (nunca una mancha de un solo tono).
   const n = 2 ** z;
-  const lista = z >= 12 ? listaTejados(lonDeX((x + 0.5) / n), latDeY((y + 0.5) / n)) : null;
+  // Positron (pal=positron, «minimal», 17-11): sin mosaico de tejados. Positron real pinta el construido de un gris liso
+  // (residential rgb(234, 234, 230)); con la teja de la región mezclada al 30–55 % el casco de Marsella a z17 era un mosaico
+  // rosado de ~12 m (rayas 5,18 frente a 3,69 de Positron real en el mismo encuadre). Lo urbano lo dibuja el plano en sus grises.
+  const lista = z >= 12 && pal !== 'positron' ? listaTejados(lonDeX((x + 0.5) / n), latDeY((y + 0.5) / n)) : null;
   const mPx = lista ? (40075016.686 * Math.cos((latDeY((y + 0.5) / n) * Math.PI) / 180)) / (256 * n) : 1;
   const mezcla = lista ? Math.min(0.55, 0.3 + 0.06 * (z - 12)) : 0;
   const celda = lista ? Math.max(1, 12 / mPx) : 1; // píxeles por tejado

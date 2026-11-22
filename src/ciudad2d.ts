@@ -62,6 +62,12 @@ export type ParamsCiudad = {
    * 0,02 a z10 → 0,05–0,13); Positron real pinta parque y bosque en gris verdoso (230, 233, 229) y (220, 224, 220).
    */
   verdes?: {verde: string; bosque: string};
+  /**
+   * Grises del casco de «minimal» (17-11, Marsella z17): Positron real (OpenFreeMap) pinta las manzanas residential
+   * rgb(234, 234, 230) y los edificios rgb(234, 234, 229) con filo rgb(219, 219, 218), sin tejados de colores: con el 30 % de la
+   * teja de la región cada edificio salía rosado y el casco era un mosaico (rayas 5,18 frente a 3,69 de Positron).
+   */
+  grises?: {urbano: string; edificio: string; edificioBorde: string};
   idioma: 'es' | 'en';
   /** Juegos de letra (pilas de glifos locales de public/fonts). */
   letra: {recta: string[]; media: string[]; cursiva: string[]; serifa: string[]};
@@ -128,15 +134,15 @@ export const coloresCiudad = (p: ParamsCiudad) => {
   return {
     oscuro,
     suelo: tierra,
-    urbano: oscuro ? mezcla(tierra, '#FFFFFF', 0.04) : por(tierra, 0.975),
+    urbano: p.grises?.urbano ?? (oscuro ? mezcla(tierra, '#FFFFFF', 0.04) : por(tierra, 0.975)),
     industria: oscuro ? mezcla(tierra, '#FFFFFF', 0.06) : mezcla(por(tierra, 0.95), '#B9B4B0', 0.25),
     verde,
     bosque: p.verdes?.bosque ?? (oscuro ? mezcla(verde, '#000000', 0.15) : mezcla(verde, '#6F8F5E', 0.3)),
     arena: mezcla(tierra, oscuro ? '#6B604A' : '#F3E6B9', 0.5),
     agua,
     orillaAgua: oscuro ? mezcla(agua, '#FFFFFF', 0.1) : por(agua, 0.9),
-    edificio: oscuro ? mezcla(tierra, '#FFFFFF', 0.1) : por(tierra, 0.87),
-    edificioBorde: oscuro ? mezcla(tierra, '#FFFFFF', 0.18) : por(tierra, 0.74),
+    edificio: p.grises?.edificio ?? (oscuro ? mezcla(tierra, '#FFFFFF', 0.1) : por(tierra, 0.87)),
+    edificioBorde: p.grises?.edificioBorde ?? (oscuro ? mezcla(tierra, '#FFFFFF', 0.18) : por(tierra, 0.74)),
     calle: claro,
     calleBorde: oscuro ? mezcla(tierra, '#000000', 0.3) : por(tierra, 0.64),
     principal: oscuro ? mezcla(tierra, '#E9D9B5', 0.35) : mezcla(claro, '#FFE6B8', 0.55),
@@ -189,6 +195,18 @@ const linea = e(['==', ['geometry-type'], 'LineString']);
 const poligono = e(['==', ['geometry-type'], 'Polygon']);
 
 const S = FUENTE_CIUDAD;
+/**
+ * Sobre la foto (estilo «tierra», 17-11; barrido z17 en Járkov): el agua interior y los cauces de OSM iban en el azul de carta
+ * (#123A5C) y un camino de tierra de una finca en el blanco de las calles, con su filo: una cinta azul de tramos rectos y una
+ * raya blanca encima de la foto que ninguna foto real tiene. La foto real del sitio (Esri, misma geometría) da el arroyo casi
+ * negro y verdoso entre la ribera (21, 36, 12) y la pista de tierra un punto más clara que el campo (83, 90, 64 frente a
+ * 71, 85, 60). Sobre la foto el agua interior va en ese agua oscura con la orilla fundida, y las vías sin asfaltar como tierra
+ * pisada translúcida, sin filo y con su ancho en metros.
+ */
+export const AGUA_FOTO = '#1E2B24';
+export const TIERRA_PISADA = '#A49C82';
+/** Vías sin asfaltar de OSM (OpenMapTiles: surface=unpaved; las pistas «track» lo son casi siempre). */
+const sinAsfaltar = e(['any', ['==', ['get', 'surface'], 'unpaved'], ['==', ['get', 'class'], 'track']]);
 type Capa = LayerSpecification;
 
 /** Jerarquía de calles: clase, anchos (zoom → px) del relleno, colores. De menos a más importante (orden de pintado). */
@@ -221,7 +239,9 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
         ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
         ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
         ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
+        k.urbano]), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : p.sobreFoto ? 0.3 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
+    // Sobre la foto (17-11, Járkov Tierra z14): opaco, un caserío de OSM era una lámina crema de borde recto encima de la foto
+    // y del tejido del pueblo de la cobertura; al 30 % la foto manda y el uso se adivina.
     // Sobre la foto (sobreFoto), los bosques y prados de OSM no van: la foto ya los trae y su velo plano apagaba el dosel de
     // la selva a z14 (nitidez 5,0 frente a 7,6 del estilo satélite en el mismo sitio).
     ...(p.sobreFoto ? [] : [{id: 'plano-cobertura', type: 'fill', source: S, 'source-layer': 'landcover', minzoom: Z0,
@@ -240,29 +260,39 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
 /** Agua: mar, ríos, lagos y canales de OSM. Va encima del mar de Natural Earth (que se desvanece). */
 export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
+  // Sobre la foto, el agua interior en el agua oscura de la foto (AGUA_FOTO); el mar sigue siendo el del estilo.
+  const aguaInt = p.sobreFoto ? AGUA_FOTO : k.agua;
+  const aguaPoligono = p.sobreFoto ? e(['match', ['get', 'class'], 'ocean', k.agua, AGUA_FOTO]) : k.agua;
   return [
     // Ríos anchos y lagos de OSM ANTES de la escala de ciudad: entre z8 y z10,4 la tierra de Natural Earth (que incluye
     // los ríos) y la cobertura (agua = transparente) dejaban el Amazonas y el Negro en BEIGE con dos orillas azules
     // (barrido global 11-11, Manaos atlas z10). Solo interiores: el mar sigue siendo el del estilo.
     {id: 'plano-agua-interior', type: 'fill', source: S, 'source-layer': 'water', minzoom: 7.5,
       filter: e(['all', sinTunel, ['in', ['get', 'class'], ['literal', ['river', 'lake', 'pond']]]]),
-      paint: {'fill-color': k.agua, 'fill-antialias': true,
+      paint: {'fill-color': aguaInt, 'fill-antialias': true,
         'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1])}},
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-color': k.agua, 'fill-opacity': entrada(), 'fill-antialias': true}},
+      paint: {'fill-color': aguaPoligono, 'fill-opacity': entrada(), 'fill-antialias': true}},
     {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
       paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},
     // Orilla: un filo un punto más oscuro, como el trazo de costa de un plano impreso.
-    {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
-      filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'line-color': k.orillaAgua, 'line-width': ancho([[13, 0.4], [17, 1.2]]), 'line-opacity': 0.8}},
+    // Sobre la foto no hay trazo de carta: la orilla interior se funde con un filo difuso de ~3 m del agua oscura.
+    p.sobreFoto
+      ? {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
+        filter: e(['all', sinTunel, ['!', ['in', ['get', 'class'], ['literal', ['swimming_pool', 'ocean']]]]]),
+        paint: {'line-color': AGUA_FOTO, 'line-opacity': 0.7,
+          'line-width': e(['interpolate', ['exponential', 2], ['zoom'], 13, 0.5, 17, 8, 20, 64]),
+          'line-blur': e(['interpolate', ['exponential', 2], ['zoom'], 13, 0.5, 17, 8, 20, 64])}}
+      : {id: 'plano-agua-orilla', type: 'line', source: S, 'source-layer': 'water', minzoom: 13,
+        filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
+        paint: {'line-color': k.orillaAgua, 'line-width': ancho([[13, 0.4], [17, 1.2]]), 'line-opacity': 0.8}},
     {id: 'plano-cauces', type: 'line', source: S, 'source-layer': 'waterway', minzoom: Z0, filter: sinTunel,
       layout: {'line-cap': 'round', 'line-join': 'round'},
-      paint: {'line-color': k.agua, 'line-opacity': entrada(),
+      paint: {'line-color': aguaInt, 'line-opacity': entrada(), ...(p.sobreFoto ? {'line-blur': 1} : {}),
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'],
           Z0, ['match', ['get', 'class'], 'river', 1.2, 'canal', 0.8, 0.3],
           14, ['match', ['get', 'class'], 'river', 4, 'canal', 2.5, 1],
@@ -307,8 +337,8 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-pistas', type: 'line', source: S, 'source-layer': 'aeroway', minzoom: 11, filter: e(['all', linea, clase('runway', 'taxiway')]),
       paint: {'line-color': k.pista, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'], 11,
         ['match', ['get', 'class'], 'runway', 2, 0.5], 17, ['match', ['get', 'class'], 'runway', 70, 18]])}},
-    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5, metadata: {'ee:base': k.edificio},
-      paint: {'fill-color': colorEdificios2d(k.edificio, k.oscuro ? null : paletaTejadosHex(-5, 40)), 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
+    {id: CAPA_EDIFICIOS_2D, type: 'fill', source: S, 'source-layer': 'building', minzoom: 13.5, metadata: {'ee:base': k.edificio, 'ee:sinTejados': Boolean(p.grises)},
+      paint: {'fill-color': colorEdificios2d(k.edificio, k.oscuro || p.grises ? null : paletaTejadosHex(-5, 40)), 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1]),
         'fill-outline-color': k.edificioBorde}},
   ];
   // Túneles: solo el borde discontinuo y un relleno pálido (se adivinan, no compiten con la calle de arriba).
@@ -331,18 +361,27 @@ export const capasCiudadTrazado = (p: ParamsCiudad): Capa[] => {
   const opMayor = (c: {min: number}) => (p.luces
     ? e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 0.2, 12.3, 0.2, 13.5, 1])
     : e(['interpolate', ['linear'], ['zoom'], c.min, 0, c.min + 0.8, 1]));
+  // Sobre la foto, lo que no es asfalto no es una calle blanca con filo: va aparte como tierra pisada (TIERRA_PISADA).
+  const conFiltroFoto = (f: ExpressionSpecification) => (p.sobreFoto ? e(['all', f, ['!', sinAsfaltar]]) : f);
   for (const c of J) {
     capas.push({id: `plano-borde-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, 12),
-      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'butt', 'line-join': 'round'},
+      filter: conFiltroFoto(e(['all', suelo, clase(...c.clases)])), layout: {'line-cap': 'butt', 'line-join': 'round'},
       paint: {'line-color': c.borde, 'line-width': e(['interpolate', ['exponential', 1.6], ['zoom'],
         ...c.w.flatMap(([z, w]) => [z, w * 1.45 + (z >= 14 ? 0.8 : 0.4)])]),
         ...(mayor(c) ? {'line-opacity': opMayor(c)} : {})}});
   }
   for (const c of J) {
     capas.push({id: `plano-calle-${c.id}`, type: 'line', source: S, 'source-layer': 'transportation', minzoom: mayor(c) ? c.min : Math.max(c.min, Z0),
-      filter: e(['all', suelo, clase(...c.clases)]), layout: {'line-cap': 'round', 'line-join': 'round'},
+      filter: conFiltroFoto(e(['all', suelo, clase(...c.clases)])), layout: {'line-cap': 'round', 'line-join': 'round'},
       paint: {'line-color': c.fill, 'line-width': ancho(c.w),
         'line-opacity': mayor(c) ? opMayor(c) : entrada()}});
+  }
+  // Tierra pisada sobre la foto: ~2,5 m de ancho real (base 2), translúcida y sin filo, un punto más clara que el campo.
+  if (p.sobreFoto) {
+    capas.push({id: 'plano-foto-tierra-pisada', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 13,
+      filter: e(['all', suelo, linea, sinAsfaltar, clase(...J.flatMap((c) => c.clases))]), layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': TIERRA_PISADA, 'line-opacity': e(['interpolate', ['linear'], ['zoom'], 13, 0, 14, 0.35]),
+        'line-width': e(['interpolate', ['exponential', 2], ['zoom'], 13, 0.4, 17, 6, 20, 48]), 'line-blur': 1}});
   }
   // Caminos y peatonales.
   capas.push({id: 'plano-caminos', type: 'line', source: S, 'source-layer': 'transportation', minzoom: 15,
@@ -442,6 +481,7 @@ export const actualizarTejadosRegion = (map: import('maplibre-gl').Map, lon: num
   if (foto) map.setPaintProperty('plano-foto-edificios', 'fill-extrusion-color', colorTejadosFoto(paleta) as never);
   if (plano) {
     const base = (plano as {metadata?: Record<string, unknown>}).metadata?.['ee:base'];
+    if ((plano as {metadata?: Record<string, unknown>}).metadata?.['ee:sinTejados']) return;
     if (typeof base === 'string' && !base.startsWith('rgba') && base.startsWith('#')) map.setPaintProperty(CAPA_EDIFICIOS_2D, 'fill-color', colorEdificios2d(base, oscuroHex(base) ? null : paleta) as never);
   }
 };

@@ -206,6 +206,11 @@ const pasos = [
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
   ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
+  // Casas generadas del tejido iguales de z14 a z18 (17-11): con la cobertura de foto hasta z18 el casco de Marsella era un
+  // cascajo de motas (la orientación de las calles se medía en la tesela de salida y los lotes giraban alrededor del origen).
+  ['Tejido urbano sin motas a escala de calle', 'node', ['scripts/prueba-tejido-zoom.mjs']],
+  // «Minimal» a escala de calle en los grises de Positron (17-11, Marsella z17: mosaico rosado de tejados, rayas 5,18 > 5).
+  ['Minimal sin tejados de colores (Positron)', 'node', ['scripts/prueba-minimal-positron.mjs']],
   // Agua viva del satélite solo a escala de calle (17-11): Nuuk z17 era la foto EOX ampliada ×16 (borrón 3,35, borde recto
   // 0,43); GEBCO como dato y peso por metros por píxel (0 a escala de región: el mar de la foto no cambia).
   ['Satélite: agua viva a escala de calle (Nuuk z17), foto intacta a escala de región', 'node', ['scripts/prueba-agua-satelite.mjs']],
