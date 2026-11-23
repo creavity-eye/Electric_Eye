@@ -5,7 +5,7 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createReadStream, existsSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
-import {teselaGebco} from './gebco-teselas.mjs';
+import {teselaGebcoConPlazo} from './gebco-teselas.mjs';
 import {teselaCosta} from './costa-teselas.mjs';
 import {teselaDem} from './dem-teselas.mjs';
 import {teselaLuzUrbana} from './luces-teselas.mjs';
@@ -265,10 +265,11 @@ const atender = (req, res) => {
   if (ruta.startsWith('/gebco/')) {
     // GEBCO local o, si falta, NOAA (ETOPO 2022) y en último caso AWS, bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
     const m = /^\/gebco\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec(ruta);
-    void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
-      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400'}).end(b);
+    // Con plazo (teselaGebcoConPlazo): si NOAA tarda, la antepasada guardada ampliada y sin caché; nunca una espera sin fin.
+    void (m ? teselaGebcoConPlazo(+m[1], +m[2], +m[3]) : Promise.resolve({png: null})).then(({png: b, respaldo}) => {
+      if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': respaldo ? 'no-store' : 'max-age=86400'}).end(b);
       else res.writeHead(204, {'Cache-Control': 'no-cache'}).end();
-    });
+    }, () => res.writeHead(204).end());
     return;
   }
   // Elevación del sombreado de detalle sin tierra falsa en el mar (servidor/dem-teselas.mjs). Sin Terrarium: 204.

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import {cargarTablas, GLSL_ATMOSFERA, SUELO_KM, TECHO_KM, type TablasAtmosfera, uniformesAtmosfera} from './atmosfera';
 import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from '../orbita-acople';
+import {estadoCola, imagenCola} from '../cola-red.ts';
 
 const RUTAS = {color: '/espacio/tierra-color-8192.webp', relieve: '/espacio/tierra-relieve-4096.webp', aux: '/espacio/tierra-aux-4096.webp'};
 export type TierraReal = {color: THREE.Texture; relieve: THREE.Texture; aux: THREE.Texture; tablas: TablasAtmosfera | null};
@@ -476,41 +477,12 @@ export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVE
  * de ~100 teselas cada uno) y las del relevo (foto del mapa y su luz, ~200) se pedían todas a la vez: con GIBS respondiendo,
  * Chromium agotaba sus peticiones en vuelo (net::ERR_INSUFFICIENT_RESOURCES), fallaban teselas de la foto del mapa y el
  * relevo caía a Blue Marble sin la luz del mapa (Tierra casi negra en t38,5–39,5 del reel Necoclí → ISS: luz 0,30 → 0,14).
- * Como mucho DESCARGAS_A_LA_VEZ en vuelo; una que falla se reintenta (REINTENTOS) antes de darla por perdida.
+ * Desde el 22-11 van por la cola ÚNICA de la página (src/cola-red.ts: la misma que las teselas de MapLibre, con tiempo
+ * máximo por intento y reintento): como mucho EN_VUELO_MAX en vuelo entre todas.
  */
-export const DESCARGAS_A_LA_VEZ = 24;
-const REINTENTOS = 2;
-let enVuelo = 0;
-const esperando: (() => void)[] = [];
-const entra = () => {
-  enVuelo++;
-  const g = globalThis as {eeDescargasMax?: number};
-  g.eeDescargasMax = Math.max(g.eeDescargasMax ?? 0, enVuelo);
-};
-const turno = () => new Promise<void>((ok) => {
-  if (enVuelo < DESCARGAS_A_LA_VEZ) { entra(); ok(); } else esperando.push(() => { entra(); ok(); });
-});
-const soltar = () => {
-  enVuelo--;
-  esperando.shift()?.();
-};
-const unaImagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
-  const im = new Image();
-  im.crossOrigin = 'anonymous';
-  im.onload = () => ok(im);
-  im.onerror = () => ok(null);
-  im.src = url;
-});
-const imagen = async (url: string) => {
-  for (let i = 0; i <= REINTENTOS; i++) {
-    await turno();
-    const im = await unaImagen(url).finally(soltar);
-    if (im) return im;
-  }
-  return null;
-};
-/** Peticiones de teselas en vuelo ahora mismo (pruebas: nunca más de DESCARGAS_A_LA_VEZ). */
-export const descargasEnVuelo = () => enVuelo;
+const imagen = (url: string) => imagenCola(url);
+/** Peticiones en vuelo ahora mismo en la cola de la página (pruebas: nunca más de EN_VUELO_MAX). */
+export const descargasEnVuelo = () => estadoCola().enVuelo;
 const mosaico = async (capa: string, fecha: string, matriz: string, ext: string, t: ReturnType<typeof teselasDetalle>) => {
   const W = (t.c1 - t.c0 + 1) * LADO;
   const H = (t.f1 - t.f0 + 1) * LADO;

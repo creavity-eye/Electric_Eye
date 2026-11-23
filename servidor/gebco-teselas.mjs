@@ -194,14 +194,37 @@ export const terrariumDeAlturas = (alt, w, h, mascara = null) => {
   }
   return escribirPng(w, h, rgb);
 };
+/**
+ * Peticiones a NOAA a la vez (22-11, render del PC: dos páginas pedían la batimetría de su encuadre a la vez y NOAA, lento
+ * por tesela, recibía decenas de golpe). Las demás esperan su turno aquí, no en el navegador.
+ */
+export const NOAA_A_LA_VEZ = 4;
+let noaaEnCurso = 0;
+const colaNoaa = [];
+const estadoNoaa = {max: 0};
+/** Pico de peticiones a NOAA a la vez (pruebas). */
+export const picoNoaa = () => estadoNoaa.max;
+const conTurnoNoaa = async (f) => {
+  if (noaaEnCurso >= NOAA_A_LA_VEZ) await new Promise((ok) => colaNoaa.push(ok));
+  noaaEnCurso++;
+  estadoNoaa.max = Math.max(estadoNoaa.max, noaaEnCurso);
+  try {
+    return await f();
+  } finally {
+    noaaEnCurso--;
+    colaNoaa.shift()?.();
+  }
+};
 /** Tesela de NOAA como Terrarium PNG (256²), o null si no responde. */
 export const teselaNoaa = async (z, x, y) => {
   const [o, s, e, n] = cajaMercator(z, x, y);
   const url = `${URL_NOAA}?bbox=${o},${s},${e},${n}&bboxSR=3857&imageSR=3857&size=512,512&format=bsq&pixelType=F32` +
     '&interpolation=RSP_BilinearInterpolation&f=image';
-  const r = await fetch(url, {signal: AbortSignal.timeout(45000)});
-  if (!r.ok) throw new Error(`NOAA HTTP ${r.status}`);
-  const b = Buffer.from(await r.arrayBuffer());
+  const b = await conTurnoNoaa(async () => {
+    const r = await fetch(url, {signal: AbortSignal.timeout(45000)});
+    if (!r.ok) throw new Error(`NOAA HTTP ${r.status}`);
+    return Buffer.from(await r.arrayBuffer());
+  });
   if (b.length < 512 * 512 * 4) throw new Error(`NOAA: respuesta de ${b.length} bytes`);
   // BSQ de una banda: 512×512 float32 little-endian (detrás, la máscara de validez de ArcGIS, que no se usa).
   const alt = new Float32Array(512 * 512);
@@ -215,6 +238,50 @@ const guardar = (f, b) => {
   mkdirSync(dirname(f), {recursive: true});
   writeFileSync(`${f}.tmp`, b);
   renameSync(`${f}.tmp`, f);
+};
+/**
+ * Respaldo SIN red y sin esperar: la antepasada más cercana ya guardada (GEBCO local o NOAA) ampliada a esta tesela, como
+ * deMadre pero subiendo los niveles que haga falta. null si no hay ninguna en disco.
+ */
+export const antepasadaEnDisco = (z, x, y) => {
+  for (let d = 1; d <= z; d++) {
+    const [za, xa, ya] = [z - d, x >> d, y >> d];
+    const f = [join(rutaDatosGrandes('gebco'), 'gebco', String(za), String(xa), `${ya}.png`),
+      join(rutaDatosGrandes('gebco-noaa'), 'gebco-noaa', String(za), String(xa), `${ya}.png`)].find((r) => existsSync(r));
+    const m = f && leerPng(readFileSync(f));
+    if (!m) continue;
+    const {w, h, rgb} = m;
+    const k = 2 ** d, ox = (x - (xa << d)) * (w / k), oy = (y - (ya << d)) * (h / k);
+    const out = Buffer.alloc(w * h * 3);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const sI = ((oy + Math.floor(j / k)) * w + ox + Math.floor(i / k)) * 3, dI = (j * w + i) * 3;
+      out[dI] = rgb[sI]; out[dI + 1] = rgb[sI + 1]; out[dI + 2] = rgb[sI + 2];
+    }
+    return escribirPng(w, h, out);
+  }
+  return null;
+};
+/**
+ * Plazo de la respuesta HTTP de una tesela de batimetría (22-11, render del PC sin GEBCO local: NOAA puede tardar 45 s por
+ * intento, dos intentos y luego AWS). Si en este tiempo no está, se responde con la antepasada guardada ampliada y SIN
+ * caché (no-store): el render no se queda esperando; NOAA sigue en segundo plano, se guarda y la siguiente petición (otra
+ * página, otra pieza) recibe la buena. Con NOAA a tiempo (o la tesela ya guardada) la respuesta es la de siempre.
+ */
+export const PLAZO_BATIMETRIA_MS = Number(process.env.EE_PLAZO_BATIMETRIA_MS) || 30000;
+/** {png, respaldo} para la ruta /gebco/: la tesela buena, o tras el plazo la antepasada en disco (respaldo: true). */
+export const teselaGebcoConPlazo = (z, x, y, plazoMs = PLAZO_BATIMETRIA_MS) => {
+  const buena = teselaGebco(z, x, y).then((png) => ({png, respaldo: false}));
+  let reloj;
+  const plazo = new Promise((ok) => { reloj = setTimeout(ok, plazoMs); }).then(() => {
+    const png = antepasadaEnDisco(z, x, y);
+    if (!png) return buena; // nada guardado: se espera a la buena (con su propio tiempo máximo)
+    if (Date.now() - ultimoAviso > 30000) {
+      ultimoAviso = Date.now();
+      console.warn(`  [hiperreal] NOAA tarda más de ${Math.round(plazoMs / 1000)} s con ${z}/${x}/${y}: sirvo su antepasada guardada ampliada mientras llega · NOAA slow: serving the cached parent tile meanwhile.`);
+    }
+    return {png, respaldo: true};
+  });
+  return Promise.race([buena, plazo]).finally(() => clearTimeout(reloj));
 };
 /** PNG Terrarium de la batimetría (GEBCO local, o NOAA, o AWS aplanada, guardadas), o null. */
 export const teselaGebco = async (z, x, y) => {

@@ -11,6 +11,7 @@ import {rotulosApagados, registroTapadas} from './capas';
 import {abrirSesionPiezas, capturarPNG, capturarVarios, estadoFuentes, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
+import {instalarFetchCola} from './cola-red';
 import {leerPerfil, perfilActivo} from './perfil';
 import {anioFerroActual, anioGrupoActual, GRUPO_INTERNET, progresosPintados} from './tematicas';
 
@@ -23,6 +24,45 @@ declare global {
     eeFotos?: (p: Proyecto, anchoCss: number, tiempos: number[], conImagen?: boolean) => Promise<unknown>;
   }
 }
+
+// Toda descarga de la página del render por la cola (src/cola-red.ts): límite de peticiones en vuelo, plazo y reintento.
+instalarFetchCola();
+
+/**
+ * Contexto WebGL perdido sin pedirlo (22-11, PC del usuario: con dos páginas en la RTX 4050 de 6 GB, la del relevo perdió
+ * el contexto y siguió dibujando con programas sin validar, «Shader Error 1282», hasta colgarse). Cualquier lienzo WebGL de
+ * la página (mapa, Tierra 3D, composición) avisa al servidor del render (eeContextoPerdido), que cierra ESA página y sigue
+ * con una sola. Las pérdidas pedidas (MapLibre al quitar un mapa, Three.js con forceContextLoss: WEBGL_lose_context) no
+ * cuentan: la extensión marca su lienzo antes de soltarlo.
+ */
+const pedidos = new WeakSet<object>();
+for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype] as unknown as {getExtension: (n: string) => unknown}[]) {
+  const original = P.getExtension;
+  P.getExtension = function (this: WebGLRenderingContext, nombre: string) {
+    const x = original.call(this, nombre) as {loseContext?: () => void; eeMarcado?: boolean} | null;
+    if (x && nombre === 'WEBGL_lose_context' && !x.eeMarcado && x.loseContext) {
+      const perder = x.loseContext.bind(x);
+      const lienzo = this.canvas;
+      x.loseContext = () => { pedidos.add(lienzo); perder(); };
+      x.eeMarcado = true;
+    }
+    return x;
+  };
+}
+const vigilados = new WeakSet<HTMLCanvasElement>();
+const getContextOriginal = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, t: string, ...r: unknown[]) => unknown;
+HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) {
+  const c = getContextOriginal.call(this, tipo, ...resto);
+  if (c && /webgl/i.test(tipo) && !vigilados.has(this)) {
+    vigilados.add(this);
+    this.addEventListener('webglcontextlost', () => {
+      if (pedidos.has(this)) return;
+      console.error(`[render] contexto WebGL perdido (${this.width}×${this.height})`);
+      (window as unknown as {eeContextoPerdido?: (q: string) => void}).eeContextoPerdido?.(`${this.width}×${this.height}`);
+    });
+  }
+  return c;
+} as typeof HTMLCanvasElement.prototype.getContext;
 
 window.eeRender = async (p, anchoCss, vista, nombre) => {
   const r = await exportarVideo(p, anchoCss, (h, t, f) => window.eeProgreso?.(h, t, f), () => Boolean(window.eeCancelar), vista);

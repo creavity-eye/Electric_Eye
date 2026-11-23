@@ -25,7 +25,9 @@ export const SITIOS_GLOBALES = [
 // subconjunto de sitios sin tocar la puerta (por defecto, los 3 estilos y 12 sitios de siempre).
 export const ESTILOS_GLOBALES = process.env.EE_GLOBAL_ESTILOS ? process.env.EE_GLOBAL_ESTILOS.split(',') : ['hiperreal', 'atlas', 'geopolitico'];
 const SITIOS_ELEGIDOS = process.env.EE_GLOBAL_SITIOS ? new Set(process.env.EE_GLOBAL_SITIOS.split(',')) : null;
-export const ZOOMS_GLOBALES = [6, 10, 14, 17];
+// EE_GLOBAL_ZOOMS (23-11, encargo noche-luz-iss): otras mesetas de zoom (p. ej. «10,12» para medir la noche a z12, que el
+// barrido de siempre no tiene); los tiempos siguen siendo la mitad de cada meseta (1, 4, 7…).
+export const ZOOMS_GLOBALES = process.env.EE_GLOBAL_ZOOMS ? process.env.EE_GLOBAL_ZOOMS.split(',').map(Number) : [6, 10, 14, 17];
 /** Mitad de cada meseta de 3 s (2 s quieta + 1 s de paso). */
 export const TIEMPOS_GLOBALES = process.env.EE_GLOBAL_T ? process.env.EE_GLOBAL_T.split(',').map(Number) : ZOOMS_GLOBALES.map((_, i) => i * 3 + 1);
 /** Selección rápida de la puerta: un caso por familia de fallo (selva plana, costa, ciudad, mar). */
@@ -50,7 +52,8 @@ export const proyectoGlobal = (s, estilo, {idioma = 'es'} = {}) => {
   const c = [lon, lat];
   const camara = [];
   ZOOMS_GLOBALES.forEach((z, i) => {
-    const inc = z >= 14 ? 45 : z >= 10 ? 25 : 0;
+    // EE_GLOBAL_INCL (23-11): inclinación fija (0 = en planta) para comparar con una foto georreferenciada en el mismo encuadre.
+    const inc = process.env.EE_GLOBAL_INCL ? Number(process.env.EE_GLOBAL_INCL) : z >= 14 ? 45 : z >= 10 ? 25 : 0;
     camara.push({id: `k${i}a`, t: i * 3, centro: c, zoom: z, rumbo: 0, inclinacion: inc, curva: 'lineal', vuelo: false});
     camara.push({id: `k${i}b`, t: i * 3 + 2, centro: c, zoom: z, rumbo: 0, inclinacion: inc, curva: 'suave', vuelo: false});
   });
