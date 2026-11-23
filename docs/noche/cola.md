@@ -184,3 +184,4 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `reel-espacial-cero` | Cero errores en la transición espacial: ESCALA t32, QUEMADO t26, golfo azul marino; juez APROBADO en las 4 variantes | 🔄 | | |
 | `noche-luz-iss` | Noche de ciudad: fracción encendida, sodio de los tonos medios y grano frente a la ISS, en el navegador | 🔄 | | |
 | `jarkov-nuuk-real` | Járkov z17 con surcos por parcela y mar de Nuuk como Bing aéreo (juez absoluto) | 🔄 | | |
+| `render-pc-robusto` | El render del reel termina en el PC (RTX 4050): peticiones sin cola en t40–50, página caída en t30–40, 2.ª página que no debía abrirse | 🔄 | | |
