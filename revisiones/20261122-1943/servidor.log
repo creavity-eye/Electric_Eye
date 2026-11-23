@@ -133,3 +133,4 @@
   [render 1] perfil: 878 ms por fotograma (600 grabados) · esperarListo 467 ms (53 %) · gpu.mapa 63 ms (7 %) · aplicarElementos 66 ms (8 %) · componerMapa 423 ms (48 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
   Render 30 % · 422 s · quedan ~1214 s
   [render 1] perfil: 945 ms por fotograma (900 grabados) · esperarListo 441 ms (47 %) · gpu.mapa 62 ms (7 %) · aplicarElementos 55 ms (6 %) · componerMapa 477 ms (50 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 40 % · 745 s · quedan ~2889 s
