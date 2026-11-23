@@ -61,15 +61,30 @@ def _caja(a, k):
     return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k])[:a.shape[0], :a.shape[1]] / (k * k)
 
 
-def ciudad(Lg, mpx):
-    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km)."""
+def ciudad(Lg, mpx, g=None):
+    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km); con el color `g`, el grano
+    y los racimos blancos (23-11, encargo noche-luz-iss):
+      grano_p90 = p90 de L / (media de L en ~400 m) en la ciudad: cuánto sobresale cada luz de su barrio (punteado alto,
+      tejido continuo bajo; ISS035-E-8056 en el encuadre de Nueva York a z10: ~1,3);
+      blanco_luz = fracción de la ciudad blanca y clara (L > 0,45 y R/B < 1,3: focos de halogenuro y mercurio);
+      blanco_racimo = área media (px a 960) de las manchas blancas conexas: los «racimos» de los polígonos industriales."""
     lin = np.where(Lg <= 0.04045, Lg / 12.92, ((Lg + 0.055) / 1.055) ** 2.4)
     k = max(3, int(round(1000 / mpx)) | 1)
     B = _caja(lin, k)
     m = B > np.percentile(B, 40)
     q = np.percentile(B[m], [50, 90, 99])
-    return {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
-            'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    r = {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
+         'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    if g is not None:
+        loc = _caja(Lg, max(3, int(round(400 / mpx)) | 1))
+        mm = m & (loc > 0.05)
+        r['grano_p90'] = round(float(np.percentile(Lg[mm] / loc[mm], 90)), 2) if mm.any() else None
+        bl = (Lg > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
+        r['blanco_luz'] = round(float((bl & m).sum() / max(m.sum(), 1)), 4)
+        from scipy import ndimage
+        et, n = ndimage.label(bl & m)
+        r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
+    return r
 
 
 def medir(ruta, mpx=None):
@@ -108,7 +123,7 @@ def medir(ruta, mpx=None):
         'saturadas': round(float((Lg > 0.95).mean()), 4),
         'coherencia_luz': coh,
         'ambar_luz': round(float((g[luz][:, 0] / np.maximum(g[luz][:, 2], 1e-3) >= 1.6).mean()), 3) if n else None,
-        **(ciudad(Lg, mpx) if mpx else {}),
+        **(ciudad(Lg, mpx, g) if mpx else {}),
     }
 
 
