@@ -1,17 +1,17 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 22/11/2026, 20:41:44
+Actualizado: 22/11/2026, 20:43:44
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
 Avance: 1142 de 2280 fotogramas (50 %) · piezas 3 de 8 terminadas, 3 repetidas
-Páginas (1): p1 pieza 4/8 dibujando 231/300
+Páginas (1): p1 pieza 4/8 calentando
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 1,40 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 8,2 GB
-Tiempo: 56 min 22 s transcurridos · quedan ~13 min 50 s (medido) · fin previsto 20:55
+Velocidad: 0,08 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 8,9 GB
+Tiempo: 58 min 23 s transcurridos · quedan: calculando (hace falta ~20 s de fotogramas para medirlo)
 Previsión: banco de la página 1: 0,65 fotogramas/s → ~50 min 39 s con 1 página
 Coste medido (página 1): 945 ms por fotograma (900 grabados) · esperarListo 441 ms (47 %) · gpu.mapa 62 ms (7 %) · aplicarElementos 55 ms (6 %) · componerMapa 477 ms (50 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
-ATENCIÓN: sin fotogramas nuevos desde hace 5 min 03 s (a los 10 min se corta y se reintenta desde lo guardado)
+ATENCIÓN: sin fotogramas nuevos desde hace 7 min 04 s (a los 10 min se corta y se reintenta desde lo guardado)
 Último aviso: Pieza 30–40 s repetida tras: page.evaluate: OperationError: Encoding error.
-Último error: 20:37:14 · página 1: page.evaluate: OperationError: Encoding error.
+Último error: 20:43:00 · página 1: page.evaluate: OperationError: Encoding error.
 
 Qué hacer: espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.
