@@ -169,3 +169,4 @@ Program Info Log:
 
 
   [render 1] pieza 3 (30.0–40.0 s) falló (page.evaluate: OperationError: Encoding error.); la repito (2/3)
+  El render falló: Sin avance en 10 min: ninguna página dio fotogramas nuevos (1089/2280; piezas guardadas en disco: 3/8)

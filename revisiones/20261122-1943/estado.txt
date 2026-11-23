@@ -1,17 +1,16 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 22/11/2026, 20:45:48
+Actualizado: 22/11/2026, 20:46:40
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
-Fase: RENDERIZANDO
+Fase: FALLÓ
 Avance: 1142 de 2280 fotogramas (50 %) · piezas 3 de 8 terminadas, 3 repetidas
-Páginas (1): p1 pieza 4/8 dibujando 107/300
+Páginas (1): p1 pieza 4/8 dibujando 189/300
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,89 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 8,6 GB
-Tiempo: 1 h 00 min transcurridos · quedan ~23 min 57 s (medido) · fin previsto 21:09
+Velocidad: 1,55 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 8,5 GB
+Tiempo: 1 h 01 min transcurridos
 Previsión: banco de la página 1: 0,65 fotogramas/s → ~50 min 39 s con 1 página
 Coste medido (página 1): 945 ms por fotograma (900 grabados) · esperarListo 441 ms (47 %) · gpu.mapa 62 ms (7 %) · aplicarElementos 55 ms (6 %) · componerMapa 477 ms (50 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
-ATENCIÓN: sin fotogramas nuevos desde hace 9 min 08 s (a los 10 min se corta y se reintenta desde lo guardado)
 Último aviso: Pieza 30–40 s repetida tras: page.evaluate: OperationError: Encoding error.
-Último error: 20:43:00 · página 1: page.evaluate: OperationError: Encoding error.
+Último error: Sin avance en 10 min: ninguna página dio fotogramas nuevos (1089/2280; piezas guardadas en disco: 3/8)
 
-Qué hacer: espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.
+FALLÓ: Sin avance en 10 min: ninguna página dio fotogramas nuevos (1089/2280; piezas guardadas en disco: 3/8) → vuelve a lanzarlo: sigue desde las piezas guardadas, no empieza de cero. Si falla igual, manda salidas/estado-render.txt y el registro del servidor.

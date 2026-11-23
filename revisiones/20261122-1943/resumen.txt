@@ -1,0 +1,135 @@
+﻿commit: 298e94c2c
+proyecto: scripts\cine-graficos\proyectos\necocli-iss.16x9.json
+id: 8b361ee1
+fase: error
+error: Sin avance en 10 min: ninguna página dio fotogramas nuevos (1089/2280; piezas guardadas en disco: 3/8)
+aviso: Pieza 30–40 s repetida tras: page.evaluate: OperationError: Encoding error.
+fotogramas: 1142/2280
+duracion: 01:01:34
+video: 
+MB: 
+tarjeta del render: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
+RAM libre al empezar: 9,0 GB
+CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU / AMD Radeon(TM) 780M
+resultado: FALLO: Sin avance en 10 min: ninguna página dio fotogramas nuevos (1089/2280; piezas guardadas en disco: 3/8) -> vuelve a lanzar este comando: sigue desde las piezas guardadas (estado en C:\electric-eye\salidas\estado-render.txt)
+
+muestras:
+00:00:30 | preparando | 0/2280 | ? fps | quedan calculando | RAM libre 5,6 GB
+00:01:01 | renderizando | 11/2280 | ? fps | quedan calculando | RAM libre 5,5 GB
+00:01:31 | renderizando | 55/2280 | 1,48 fps | quedan 25 min | RAM libre 5,6 GB
+00:02:02 | renderizando | 100/2280 | 1,47 fps | quedan 25 min | RAM libre 4,3 GB
+00:02:37 | renderizando | 124/2280 | 1,20 fps | quedan 32 min | RAM libre 6,7 GB
+00:03:09 | renderizando | 124/2280 | 0,86 fps | quedan 44 min | RAM libre 4,6 GB
+00:03:39 | renderizando | 124/2280 | 0,70 fps | quedan 54 min | RAM libre 4,6 GB
+00:04:09 | renderizando | 124/2280 | 0,78 fps | quedan 47 min | RAM libre 4,4 GB
+00:04:43 | renderizando | 125/2280 | 1,04 fps | quedan 35 min | RAM libre 5,1 GB
+00:05:14 | renderizando | 150/2280 | 1,25 fps | quedan 29 min | RAM libre 5,2 GB
+00:05:45 | renderizando | 153/2280 | 0,96 fps | quedan 37 min | RAM libre 4,9 GB
+00:06:15 | renderizando | 153/2280 | 0,57 fps | quedan 63 min | RAM libre 5,0 GB
+00:06:48 | renderizando | 153/2280 | 0,16 fps | quedan calculando | RAM libre 5,1 GB
+00:07:19 | renderizando | 153/2280 | 0,02 fps | quedan calculando | RAM libre 5,6 GB
+00:07:49 | renderizando | 153/2280 | 0,00 fps | quedan calculando | RAM libre 4,9 GB
+00:08:19 | renderizando | 153/2280 | 0,08 fps | quedan 505 min | RAM libre 5,3 GB
+00:08:52 | renderizando | 153/2280 | 0,28 fps | quedan 132 min | RAM libre 4,7 GB
+00:09:22 | renderizando | 153/2280 | 0,28 fps | quedan 132 min | RAM libre 5,1 GB
+00:09:53 | renderizando | 153/2280 | 0,28 fps | quedan calculando | RAM libre 4,6 GB
+00:10:23 | renderizando | 153/2280 | 0,13 fps | quedan calculando | RAM libre 5,1 GB
+00:10:56 | renderizando | 153/2280 | 0,00 fps | quedan calculando | RAM libre 4,7 GB
+00:11:26 | renderizando | 153/2280 | 0,00 fps | quedan calculando | RAM libre 5,3 GB
+00:11:57 | renderizando | 153/2280 | 0,42 fps | quedan 89 min | RAM libre 5,1 GB
+00:12:27 | renderizando | 153/2280 | 0,83 fps | quedan 44 min | RAM libre 4,9 GB
+00:13:00 | renderizando | 153/2280 | 1,20 fps | quedan 30 min | RAM libre 4,6 GB
+00:13:30 | renderizando | 182/2280 | 1,48 fps | quedan 24 min | RAM libre 5,1 GB
+00:14:04 | renderizando | 210/2280 | 1,25 fps | quedan 28 min | RAM libre 4,7 GB
+00:14:34 | renderizando | 230/2280 | 1,01 fps | quedan 34 min | RAM libre 4,6 GB
+00:15:07 | renderizando | 258/2280 | 0,90 fps | quedan 38 min | RAM libre 5,2 GB
+00:15:37 | renderizando | 258/2280 | 0,55 fps | quedan 61 min | RAM libre 5,4 GB
+00:16:07 | renderizando | 258/2280 | 0,40 fps | quedan calculando | RAM libre 4,7 GB
+00:16:38 | renderizando | 258/2280 | 0,20 fps | quedan calculando | RAM libre 4,4 GB
+00:17:11 | reintentando | 258/2280 | ? fps | quedan calculando | RAM libre 7,5 GB
+00:17:41 | preparando | 258/2280 | ? fps | quedan calculando | RAM libre 4,7 GB
+00:18:11 | preparando | 258/2280 | ? fps | quedan calculando | RAM libre 5,1 GB
+00:18:42 | renderizando | 258/2280 | 1,48 fps | quedan 25 min | RAM libre 5,1 GB
+00:19:15 | renderizando | 258/2280 | 1,51 fps | quedan 24 min | RAM libre 4,9 GB
+00:19:45 | renderizando | 258/2280 | 1,42 fps | quedan 25 min | RAM libre 5,6 GB
+00:20:16 | renderizando | 258/2280 | 1,27 fps | quedan 28 min | RAM libre 5,4 GB
+00:20:46 | renderizando | 258/2280 | 1,23 fps | quedan 28 min | RAM libre 5,5 GB
+00:21:20 | renderizando | 258/2280 | 0,94 fps | quedan 37 min | RAM libre 5,8 GB
+00:21:50 | renderizando | 258/2280 | 0,89 fps | quedan 38 min | RAM libre 5,9 GB
+00:22:21 | renderizando | 272/2280 | 0,91 fps | quedan 37 min | RAM libre 5,8 GB
+00:22:51 | renderizando | 297/2280 | 0,80 fps | quedan 41 min | RAM libre 5,9 GB
+00:23:25 | renderizando | 322/2280 | 0,87 fps | quedan 38 min | RAM libre 6,2 GB
+00:23:55 | renderizando | 370/2280 | 1,01 fps | quedan 32 min | RAM libre 5,7 GB
+00:24:26 | renderizando | 376/2280 | 0,84 fps | quedan 39 min | RAM libre 6,2 GB
+00:24:57 | renderizando | 376/2280 | 0,63 fps | quedan 52 min | RAM libre 5,9 GB
+00:25:30 | renderizando | 376/2280 | 0,43 fps | quedan calculando | RAM libre 8,2 GB
+00:26:00 | renderizando | 376/2280 | 0,01 fps | quedan calculando | RAM libre 8,0 GB
+00:26:31 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 8,8 GB
+00:27:01 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 5,4 GB
+00:27:41 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 6,0 GB
+00:28:14 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 6,0 GB
+00:28:47 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 5,9 GB
+00:29:18 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 5,9 GB
+00:29:51 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 6,1 GB
+00:30:21 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,2 GB
+00:30:51 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,1 GB
+00:31:22 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,0 GB
+00:31:55 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,1 GB
+00:32:25 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,2 GB
+00:32:55 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,1 GB
+00:33:25 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 7,1 GB
+00:33:59 | renderizando | 376/2280 | 0,00 fps | quedan calculando | RAM libre 6,6 GB
+00:34:29 | reintentando | 376/2280 | ? fps | quedan calculando | RAM libre 9,4 GB
+00:34:59 | preparando | 376/2280 | ? fps | quedan calculando | RAM libre 6,3 GB
+00:35:33 | preparando | 376/2280 | ? fps | quedan calculando | RAM libre 7,0 GB
+00:36:06 | renderizando | 376/2280 | ? fps | quedan calculando | RAM libre 6,8 GB
+00:36:37 | renderizando | 376/2280 | 0,63 fps | quedan 52 min | RAM libre 7,0 GB
+00:37:07 | renderizando | 376/2280 | 0,71 fps | quedan 46 min | RAM libre 6,6 GB
+00:37:37 | renderizando | 376/2280 | 0,93 fps | quedan 34 min | RAM libre 6,9 GB
+00:38:10 | renderizando | 416/2280 | 1,01 fps | quedan 31 min | RAM libre 6,7 GB
+00:38:41 | renderizando | 458/2280 | 1,17 fps | quedan 26 min | RAM libre 6,7 GB
+00:39:11 | renderizando | 497/2280 | 1,29 fps | quedan 23 min | RAM libre 7,8 GB
+00:39:41 | renderizando | 537/2280 | 1,29 fps | quedan 23 min | RAM libre 8,4 GB
+00:40:15 | renderizando | 582/2280 | 1,33 fps | quedan 21 min | RAM libre 8,3 GB
+00:40:45 | renderizando | 619/2280 | 1,29 fps | quedan 22 min | RAM libre 8,1 GB
+00:41:15 | renderizando | 660/2280 | 1,31 fps | quedan 21 min | RAM libre 8,4 GB
+00:41:46 | renderizando | 701/2280 | 1,32 fps | quedan 20 min | RAM libre 8,1 GB
+00:42:18 | renderizando | 737/2280 | 1,25 fps | quedan 21 min | RAM libre 8,4 GB
+00:42:49 | renderizando | 775/2280 | 1,27 fps | quedan 20 min | RAM libre 8,3 GB
+00:43:19 | renderizando | 792/2280 | 1,06 fps | quedan 24 min | RAM libre 7,8 GB
+00:43:49 | renderizando | 813/2280 | 0,89 fps | quedan 28 min | RAM libre 7,7 GB
+00:44:22 | renderizando | 828/2280 | 0,72 fps | quedan 34 min | RAM libre 7,3 GB
+00:44:55 | renderizando | 855/2280 | 0,60 fps | quedan 40 min | RAM libre 8,8 GB
+00:45:28 | renderizando | 879/2280 | 0,66 fps | quedan 36 min | RAM libre 9,1 GB
+00:45:58 | renderizando | 900/2280 | 0,66 fps | quedan 35 min | RAM libre 9,0 GB
+00:46:33 | renderizando | 903/2280 | 0,53 fps | quedan 44 min | RAM libre 8,6 GB
+00:47:03 | renderizando | 921/2280 | 0,53 fps | quedan 43 min | RAM libre 8,2 GB
+00:47:33 | renderizando | 960/2280 | 0,68 fps | quedan 33 min | RAM libre 8,4 GB
+00:48:04 | renderizando | 1003/2280 | 0,83 fps | quedan 26 min | RAM libre 8,8 GB
+00:48:36 | renderizando | 1051/2280 | 1,23 fps | quedan 17 min | RAM libre 8,7 GB
+00:49:07 | renderizando | 1083/2280 | 1,32 fps | quedan 15 min | RAM libre 8,8 GB
+00:49:39 | renderizando | 1094/2280 | 1,06 fps | quedan 19 min | RAM libre 8,8 GB
+00:50:09 | renderizando | 1113/2280 | 0,86 fps | quedan 23 min | RAM libre 8,7 GB
+00:50:43 | renderizando | 1140/2280 | 0,66 fps | quedan 29 min | RAM libre 8,3 GB
+00:51:13 | renderizando | 1141/2280 | 0,46 fps | quedan 42 min | RAM libre 9,7 GB
+00:51:44 | renderizando | 1142/2280 | 0,38 fps | quedan 50 min | RAM libre 9,7 GB
+00:52:14 | renderizando | 1142/2280 | 0,22 fps | quedan 106 min | RAM libre 9,1 GB
+00:52:47 | renderizando | 1142/2280 | 0,01 fps | quedan calculando | RAM libre 9,0 GB
+00:53:17 | renderizando | 1142/2280 | 0,01 fps | quedan calculando | RAM libre 8,9 GB
+00:53:49 | renderizando | 1142/2280 | 0,03 fps | quedan 918 min | RAM libre 9,0 GB
+00:54:20 | renderizando | 1142/2280 | 0,48 fps | quedan 46 min | RAM libre 8,8 GB
+00:54:52 | renderizando | 1142/2280 | 1,19 fps | quedan 17 min | RAM libre 8,7 GB
+00:55:22 | renderizando | 1142/2280 | 1,53 fps | quedan 13 min | RAM libre 8,8 GB
+00:55:53 | renderizando | 1142/2280 | 1,63 fps | quedan 12 min | RAM libre 8,9 GB
+00:56:23 | renderizando | 1142/2280 | 1,39 fps | quedan 14 min | RAM libre 8,2 GB
+00:56:55 | renderizando | 1142/2280 | 0,75 fps | quedan 25 min | RAM libre 9,9 GB
+00:57:26 | renderizando | 1142/2280 | 0,45 fps | quedan 42 min | RAM libre 9,9 GB
+00:57:56 | renderizando | 1142/2280 | 0,36 fps | quedan 64 min | RAM libre 9,4 GB
+00:58:26 | renderizando | 1142/2280 | 0,03 fps | quedan calculando | RAM libre 8,9 GB
+00:58:59 | renderizando | 1142/2280 | 0,01 fps | quedan calculando | RAM libre 8,6 GB
+00:59:30 | renderizando | 1142/2280 | 0,03 fps | quedan 918 min | RAM libre 8,9 GB
+01:00:00 | renderizando | 1142/2280 | 0,40 fps | quedan 56 min | RAM libre 8,5 GB
+01:00:30 | renderizando | 1142/2280 | 0,96 fps | quedan 22 min | RAM libre 8,6 GB
+01:01:04 | renderizando | 1142/2280 | 1,51 fps | quedan 13 min | RAM libre 8,6 GB
+01:01:34 | error | 1142/2280 | ? fps | quedan calculando | RAM libre 11,6 GB
