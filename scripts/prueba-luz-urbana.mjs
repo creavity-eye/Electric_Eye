@@ -368,7 +368,7 @@ if (!process.argv.includes('--sin-navegador')) {
     // Por franjas de luminancia (23-11): «lo encendido» (> 3 × la mediana) depende del encuadre y en este cuadro, casi todo
     // ciudad, ya no hay nada por encima (la ciudad entera está encendida, como en la foto en el mismo suelo). El sodio de
     // los tonos medios y el blanqueo de lo más claro sí se miden igual en cualquier encuadre: antes R/B 1,87 / 1,80 / 1,59
-    // (0,2–0,35 / 0,35–0,5 / > 0,7); después 2,99 / 2,66 / 1,51; ISS035-E-8056 3,2 / 2,9 / 1,5.
+    // (0,2–0,35 / 0,35–0,5 / > 0,7); después 3,16 / 2,92 / 1,56; ISS035-E-8056 3,2 / 2,9 / 1,5.
     const rb = m.franjas.map((f) => f[3]);
     console.log(`Navegador, noche dramática NY z10: R/B por franja ${rb.join(' / ')} · media ${m.media} · negro ${m.negro} · grano ${m.grano_p90} (antes 1,87 / 1,80 / 1,59 en las franjas 0,2–0,35 / 0,35–0,5 / > 0,7; ISS035 3,2 / 2,9 / 1,5)`);
     if (!(rb[2] >= 2.6 && rb[3] >= 2.3)) mal(`noche dramática en el navegador: el sodio de los tonos medios sale crema (R/B ${rb[2]} / ${rb[3]})`);
