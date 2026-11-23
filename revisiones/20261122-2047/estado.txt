@@ -1,15 +1,14 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 22/11/2026, 21:11:22
+Actualizado: 22/11/2026, 21:12:58
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
-Fase: RENDERIZANDO
+Fase: FALLÓ
 Avance: 1145 de 2280 fotogramas (50 %) · piezas 3 de 8 terminadas, 3 recuperadas del disco, 2 repetidas
-Páginas (2): p1 pieza 4/8 dibujando 183/300 · p2 pieza 5/8 abriendo
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 1,52 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 8,2 GB
-Tiempo: 22 min 57 s transcurridos · quedan ~13 min 14 s (medido) · fin previsto 21:24
-Previsión: banco de la página 1: 0,09 fotogramas/s → ~4 h 02 min con 1 página · 2 páginas (0,12 → 0,28 fotogramas/s al abrir la última)
+Velocidad: 0,91 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 9,3 GB
+Tiempo: 24 min 33 s transcurridos
+Previsión: banco de la página 1: 0,09 fotogramas/s → ~4 h 02 min con 1 página · 2 páginas (0,12 → 0,44 fotogramas/s al abrir la última)
 Último aviso: Pieza 30–40 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
-Último error: 21:08:03 · página 1: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+Último error: La pieza 40.0–50.0 s falló 5 veces: la página 2 no avanzó en 300 s (colgada)
 
-Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
+FALLÓ: La pieza 40.0–50.0 s falló 5 veces: la página 2 no avanzó en 300 s (colgada) → vuelve a lanzarlo: sigue desde las piezas guardadas, no empieza de cero. Si falla igual, manda salidas/estado-render.txt y el registro del servidor.

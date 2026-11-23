@@ -142,3 +142,21 @@ Program Info Log:
   ⚠ Pasará de 30 min: ~4 h 02 min con la configuración más rápida que cabe (1 página(s)). Para bajarlo sin perder calidad: cerrar programas que usen la GPU (juegos, vídeos); si no basta, un borrador rápido o menos duración.
   [render 1] cierro su navegador (PID 41476): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
   [render 1] pieza 3 (30.0–40.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (3/3)
+  [render 1] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: 
+Material Type: ShaderMaterial
+
+Program Info Log: 
+
+
+  [render 1] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false
+
+Material Name: 
+Material Type: MeshDepthMaterial
+
+Program Info Log: 
+
+
+  [render 1] cierro su navegador (PID 47276): fin del trabajo
+  El render falló: La pieza 40.0–50.0 s falló 5 veces: la página 2 no avanzó en 300 s (colgada)
