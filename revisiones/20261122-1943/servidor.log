@@ -33,3 +33,5 @@
   [render 1] pieza 1 (10.0–20.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] cierro su navegador (PID 31620): la página 1 no avanzó en 120 s (colgada)
+  [render 1] pieza 1 (10.0–20.0 s) falló (la página 1 no avanzó en 120 s (colgada)); la repito (2/3)

@@ -1,16 +1,17 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 22/11/2026, 20:10:17
+Actualizado: 22/11/2026, 20:12:22
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
 Avance: 376 de 2280 fotogramas (16 %) · piezas 1 de 8 terminadas, 2 repetidas
 Páginas (1): p1 pieza 2/8 calentando
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 0,63 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 5,8 GB
-Tiempo: 24 min 55 s transcurridos · quedan ~52 min 15 s (medido) · fin previsto 21:02
+Velocidad: 0,00 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 5,5 GB
+Tiempo: 27 min transcurridos · quedan: calculando (hace falta ~20 s de fotogramas para medirlo)
 Previsión: banco de la página 1: 1,55 fotogramas/s → ~24 min 15 s con 1 página
 Coste medido (página 1): 921 ms por fotograma (300 grabados) · esperarListo 590 ms (64 %) · gpu.mapa 64 ms (7 %) · aplicarElementos 74 ms (8 %) · componerMapa 299 ms (32 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
-Último aviso: Pieza 10–20 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
-Último error: 20:09:26 · página 1: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+ATENCIÓN: sin fotogramas nuevos desde hace 2 min 59 s (a los 10 min se corta y se reintenta desde lo guardado)
+Último aviso: Pieza 10–20 s repetida tras: la página 1 no avanzó en 120 s (colgada)
+Último error: 20:11:48 · página 1: la página 1 no avanzó en 120 s (colgada)
 
-Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
+Qué hacer: espera: si sigue sin avanzar, el vigilante cierra la página colgada y repite su pieza él solo.
