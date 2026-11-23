@@ -28,3 +28,8 @@
   Reintento 1/2 en 15 s
   Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
   Previsión: banco de la página 1: 1,55 fotogramas/s → ~24 min 15 s con 1 página
+  [render 1] perfil: 921 ms por fotograma (300 grabados) · esperarListo 590 ms (64 %) · gpu.mapa 64 ms (7 %) · aplicarElementos 74 ms (8 %) · componerMapa 299 ms (32 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
+  [render 1] cierro su navegador (PID 44448): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+  [render 1] pieza 1 (10.0–20.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
