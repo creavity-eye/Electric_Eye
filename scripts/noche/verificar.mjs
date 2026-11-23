@@ -9,7 +9,22 @@
 // según los tiempos medidos (.tmp/puerta-tiempos.json). Con `--desde <ref>` (fusionar.sh pasa la main de antes) una prueba
 // con `solo` se omite si ningún archivo cambiado casa con su patrón; sin --desde corre todo.
 import {spawnSync} from 'node:child_process';
+import {statfsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+// Disco lleno (23-11, puerta de la fusión 23: «Render veloz» con fotogramas distintos, piezas con ERR_INSUFFICIENT_RESOURCES
+// y «contexto WebGL perdido», «Target crashed»). El Chromium de Playwright lleva --disable-dev-shm-usage y guarda su memoria
+// compartida en el directorio temporal (/tmp): con el disco al 100 % (304 MB libres) cada página se quedaba sin memoria para
+// sus descargas y lienzos. Las mismas pruebas solas con TMPDIR=/dev/shm pasan (misma imagen, máx 0). Si al temporal le
+// quedan < 3 GB y /dev/shm (memoria) tiene > 4 GB, las pruebas usan /dev/shm; y se avisa.
+if (process.platform === 'linux') {
+  const libreGB = (d) => { try { const s = statfsSync(d); return (s.bavail * s.bsize) / 2 ** 30; } catch { return 0; } };
+  const t = libreGB(tmpdir()), shm = libreGB('/dev/shm');
+  if (t < 3 && shm > 4 && tmpdir() !== '/dev/shm') {
+    console.log(`AVISO: al temporal (${tmpdir()}) le quedan ${t.toFixed(1)} GB: las pruebas usan /dev/shm (${shm.toFixed(0)} GB libres). Libera disco.`);
+    process.env.TMPDIR = '/dev/shm';
+  } else if (t < 3) console.log(`AVISO: al temporal (${tmpdir()}) le quedan ${t.toFixed(1)} GB: Chromium puede fallar (ERR_INSUFFICIENT_RESOURCES). Libera disco.`);
+}
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
