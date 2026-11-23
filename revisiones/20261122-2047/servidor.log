@@ -45,3 +45,96 @@ Program Info Log:
   ⚠ Pasará de 30 min: ~3 h 16 min con la configuración más rápida que cabe (1 página(s)). Para bajarlo sin perder calidad: cerrar programas que usen la GPU (juegos, vídeos); si no basta, un borrador rápido o menos duración.
   [render 1] cierro su navegador (PID 11884): la página 1 no avanzó en 120 s (colgada)
   [render 1] pieza 3 (30.0–40.0 s) falló (la página 1 no avanzó en 120 s (colgada)); la repito (2/3)
+  [render 2] pieza 4 (40.0–50.0 s) falló (la página 2 no avanzó en 300 s (colgada)); la repito (2/3)
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] pieza 4 (40.0–50.0 s) falló (page.evaluate: GPUInitializationError: WebGL2 is required to display this map. We are sorry, but it seems that your browser does not support WebGL2, a technology for rendering 3D graphics on the web. Read more on https://wiki.openstreetmap.org/wiki/This_map_requires_WebGL); la repito (3/3)
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] cierro su navegador (PID 47368): fin del trabajo
+  El render falló: La pieza 40.0–50.0 s falló 4 veces: page.evaluate: GPUInitializationError: WebGL2 is required to display this map. We are sorry, but it seems that your browser does not support WebGL2, a technology for rendering 3D graphics on the web. Read more on https://wiki.openstreetmap.org/wiki/This_map_requires_WebGL
+  Reintento 2/2 en 30 s
+  [render] Sigo donde iba: 3 de 8 piezas ya estaban hechas en disco (900/2280 fotogramas).
+  Render en paralelo: 2 página(s) · 8 piezas (5 por hacer) de 2280 fotogramas
