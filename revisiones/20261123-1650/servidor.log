@@ -14,3 +14,5 @@
   Render encargado: 1920×1080 · 30 fps · ≈ 15 min (medido en este ordenador (5 renders, ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)))
   Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
   Previsión: banco de la página 1: 1,43 fotogramas/s → ~16 min 42 s con 1 página
+  Render 10 % · 254 s · quedan ~2078 s
+  [render 1] perfil: 875 ms por fotograma (300 grabados) · esperarListo 557 ms (64 %) · gpu.mapa 64 ms (7 %) · aplicarElementos 72 ms (8 %) · componerMapa 296 ms (34 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
