@@ -64,7 +64,7 @@ def mayor_rectangulo(dentro):
 
 
 def encuadrar(foto, fotograma, centro, zoom, escala=2, salida='.'):
-    puntos = json.loads(PUNTOS.read_text())[Path(foto).name]
+    puntos = json.loads(PUNTOS.read_text(encoding='utf-8'))[Path(foto).name]
     im = np.asarray(Image.open(foto).convert('RGB'))
     if im.shape[1] != 960:
         raise SystemExit(f'{foto}: los puntos de control son de la foto de 960 px de ancho')
