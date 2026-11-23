@@ -61,6 +61,9 @@ const pasos = [
   // 13-11: sin NASA GIBS (cortado en la prueba con page.route → abort) la tesela fina del relevo sale de la foto del mapa,
   // nunca la Tierra global de ~5 km ampliada; el exportador la espera antes del primer fotograma.
   ['Relevo mapa → órbita: detalle aun sin NASA GIBS (tesela fina de la foto del mapa)', 'node', ['scripts/prueba-relevo-detalle.mjs', String(PUERTO_BASE + 16740)]],
+  // 22-11 (render del PC al 50 %): toda descarga de la página del render va por una cola con límite, plazo y reintento;
+  // con un servidor lento que deja peticiones colgadas el pico no pasa del límite y el fotograma sale igual que con el sano.
+  ['Cola de red del render: servidor lento con peticiones colgadas → ≤ 24 en vuelo, fotograma idéntico al del servidor sano', 'node', ['scripts/prueba-cola-red.mjs', String(PUERTO_BASE + 16750)]],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
@@ -218,7 +221,7 @@ const pasos = [
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   // Batimetría sin GEBCO local (17-11, render del PC 1129: la cuadrícula del golfo era el respaldo de AWS, no la GPU): NOAA
   // (ETOPO 2022) antes que AWS, GEBCO siempre primero, y el golfo de Urabá con su fondo real (AWS daba 2,4 m frente a 22,8).
-  ['Batimetría de respaldo: NOAA antes que AWS sin GEBCO local (golfo de Urabá con su fondo real)', 'node', ['scripts/prueba-batimetria-respaldo.mjs']],
+  ['Batimetría de respaldo: NOAA antes que AWS sin GEBCO local (golfo de Urabá con su fondo real), NOAA con turno y /gebco/ con plazo', 'node', ['scripts/prueba-batimetria-respaldo.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
   ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
@@ -318,7 +321,7 @@ const pasos = [
   // esperan ni dibujan el mapa (misma imagen, ≥ 1,5× más rápidos, menos espera de teselas) y el servidor reparte por coste.
   ['Render veloz: fotogramas tapados sin mapa, misma imagen y más rápidos', 'node', ['scripts/prueba-render-veloz.mjs', String(PUERTO_BASE + 16012)]],
   ['Carga de la orilla con la cámara de seguimiento (t7,6 y t27 sueltos y como inicio de pieza, pieza t20 → t30): «listo» < 20 s, /costa pedida y cargada, cobertura ≤ 200 teselas', 'node', ['scripts/prueba-costa-carga.mjs', String(PUERTO_BASE + 16013)]],
-  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
+  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance, contexto WebGL perdido con dos páginas (sigue UNA), banco por coste; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   // Agua igual en toda GPU (16-11, render del PC con la RTX 4050: cuadrícula clara sobre el golfo que SwiftShader no pinta):
   // datos con textureLod y muestreadores propios, derivadas antes del discard, pow sin base negativa y, con Direct3D 11

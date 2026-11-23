@@ -13,6 +13,8 @@
 //        (las colgadas se cortan y se repiten: mismos bytes, misma imagen).
 //     Con el código anterior (sin cola) las colgadas ocupaban para siempre los 16 turnos de imágenes de MapLibre: el
 //     fotograma agotaba su espera y salía sin esas teselas, y las vectoriales y las de GIBS pasaban de 24 a la vez.
+//  3. Un contexto WebGL perdido sin pedirlo avisa al servidor del render (eeContextoPerdido: cierra esa página y sigue con
+//     una); el que se pide con WEBGL_lose_context (MapLibre al quitar un mapa) no.
 // Uso: node scripts/prueba-cola-red.mjs [puerto] [--sin-navegador] [--dist=.tmp/dist]
 import {spawn} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
@@ -83,14 +85,26 @@ if (!args.includes('--sin-navegador')) {
         });
       }
       await pag.exposeFunction('eeTeselasAgotadas', () => { agotadas++; });
+      const perdidos = [];
+      await pag.exposeFunction('eeContextoPerdido', (q) => perdidos.push(q));
       const t0 = Date.now();
       await pag.goto(`http://127.0.0.1:${PUERTO}/render.html?plazoRed=6000`, {waitUntil: 'load', timeout: 180000});
       await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
       const [f] = await pag.evaluate(([pp, a, t]) => window.eeFotos(pp, a, [t], true), [p, p.ancho, T]);
       const red = await pag.evaluate(() => globalThis.eeRed ?? null);
       const s = (Date.now() - t0) / 1000;
+      // 3. Contexto WebGL perdido sin pedirlo (lo que hace la tarjeta llena) → se avisa al servidor del render; el pedido
+      //    (WEBGL_lose_context, como MapLibre al quitar un mapa) no.
+      await pag.evaluate(async () => {
+        const a = document.createElement('canvas');
+        a.getContext('webgl2');
+        a.dispatchEvent(new Event('webglcontextlost'));
+        const b = document.createElement('canvas');
+        b.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+        await new Promise((ok2) => setTimeout(ok2, 500));
+      });
       await pag.close();
-      return {url: f.url, pico, colgadas, agotadas, red, s};
+      return {url: f.url, pico, colgadas, agotadas, red, s, perdidos};
     };
     const sano = await pasada(false);
     const lento = await pasada(true);
@@ -102,6 +116,7 @@ if (!args.includes('--sin-navegador')) {
     ok(lento.red?.plazos >= lento.colgadas && lento.red?.reintentos >= lento.colgadas,
       `las colgadas se cortan por tiempo y se repiten (${lento.red?.plazos} plazos, ${lento.red?.reintentos} reintentos)`);
     ok(sano.url && sano.url === lento.url, 'el fotograma con el servidor lento y colgadas es IDÉNTICO al del servidor sano');
+    ok(sano.perdidos.length === 1, `contexto WebGL perdido sin pedirlo → aviso al servidor del render; el pedido no (${sano.perdidos.length} avisos, se espera 1)`);
   } finally {
     await nav?.close();
     cerrar();
