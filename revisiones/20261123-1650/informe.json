@@ -1,0 +1,3475 @@
+{
+ "video": "C:\\electric-eye\\salidas\\2026-11-09 · De Necoclí a la ISS\\De Necoclí a la ISS · versión 6.mp4",
+ "proyecto": "De Necoclí a la ISS",
+ "formato": "1920×1080",
+ "duracion": 76,
+ "hojas": {
+  "porHoja": 60,
+  "columnas": 10,
+  "fps": 30,
+  "total": 2280,
+  "archivos": 38,
+  "segundosPorHoja": 2
+ },
+ "fotogramas": {
+  "carpeta": "Fotogramas",
+  "total": 2280
+ },
+ "calidad": {
+  "movimientoMedio": 4.17,
+  "saltos": [
+   {
+    "t": 5.93,
+    "intensidad": 4.7
+   },
+   {
+    "t": 6.43,
+    "intensidad": 5.3
+   },
+   {
+    "t": 6.93,
+    "intensidad": 5.4
+   },
+   {
+    "t": 7.43,
+    "intensidad": 5.5
+   },
+   {
+    "t": 7.93,
+    "intensidad": 6.1
+   },
+   {
+    "t": 8.43,
+    "intensidad": 6.2
+   },
+   {
+    "t": 8.93,
+    "intensidad": 6.2
+   },
+   {
+    "t": 9.43,
+    "intensidad": 5.1
+   },
+   {
+    "t": 9.93,
+    "intensidad": 4.2
+   },
+   {
+    "t": 10.43,
+    "intensidad": 4.1
+   },
+   {
+    "t": 10.93,
+    "intensidad": 3.6
+   },
+   {
+    "t": 11.43,
+    "intensidad": 3.5
+   },
+   {
+    "t": 11.97,
+    "intensidad": 3.2
+   },
+   {
+    "t": 23.03,
+    "intensidad": 3.9
+   },
+   {
+    "t": 23.53,
+    "intensidad": 3.9
+   },
+   {
+    "t": 24.03,
+    "intensidad": 3.5
+   },
+   {
+    "t": 24.53,
+    "intensidad": 3.8
+   },
+   {
+    "t": 25.03,
+    "intensidad": 4.2
+   },
+   {
+    "t": 25.53,
+    "intensidad": 4.5
+   },
+   {
+    "t": 26.03,
+    "intensidad": 5.1
+   },
+   {
+    "t": 26.53,
+    "intensidad": 4.8
+   },
+   {
+    "t": 27.03,
+    "intensidad": 4.4
+   },
+   {
+    "t": 27.53,
+    "intensidad": 3.5
+   },
+   {
+    "t": 28.5,
+    "intensidad": 3.9
+   },
+   {
+    "t": 29,
+    "intensidad": 4.9
+   },
+   {
+    "t": 29.5,
+    "intensidad": 5.3
+   },
+   {
+    "t": 30,
+    "intensidad": 5.2
+   },
+   {
+    "t": 30.5,
+    "intensidad": 4.9
+   },
+   {
+    "t": 31.2,
+    "intensidad": 3.3
+   },
+   {
+    "t": 35.87,
+    "intensidad": 6.7
+   },
+   {
+    "t": 36.37,
+    "intensidad": 6.8
+   },
+   {
+    "t": 36.87,
+    "intensidad": 5.2
+   },
+   {
+    "t": 37.37,
+    "intensidad": 3.7
+   },
+   {
+    "t": 38.5,
+    "intensidad": 4.1
+   },
+   {
+    "t": 39,
+    "intensidad": 4.5
+   },
+   {
+    "t": 39.5,
+    "intensidad": 6.4
+   },
+   {
+    "t": 40,
+    "intensidad": 5.5
+   },
+   {
+    "t": 40.5,
+    "intensidad": 3.3
+   },
+   {
+    "t": 50.83,
+    "intensidad": 7
+   }
+  ],
+  "hervor": {
+   "mediana": 7.831,
+   "p90": 35.787
+  },
+  "reflejo": [],
+  "ciudadesTapadas": [],
+  "rotulosBajoPanel": []
+ },
+ "tarjeta": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "batimetria": {
+  "gebco": 0,
+  "noaa": 10,
+  "aws": 0,
+  "madre": 0,
+  "nada": 0
+ },
+ "cajas": [
+  {
+   "t": 0,
+   "cajas": [],
+   "sujetos": [
+    {
+     "caja": [
+      533.9,
+      268.1,
+      546.1,
+      432
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      509.6,
+      263.6,
+      616.4,
+      415.3
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      323.6,
+      394.8,
+      735.1,
+      543.7
+     ],
+     "texto": "torre · mesa y losa"
+    }
+   ]
+  },
+  {
+   "t": 1,
+   "cajas": [
+    {
+     "caja": [
+      338.6,
+      48.6,
+      741.4,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      697.7,
+      364.2,
+      891.5,
+      412.5
+     ],
+     "texto": "STARSHIP · ENCENDIDO · T−00:02 · 0 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      534.9,
+      274,
+      545.1,
+      411
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      514.5,
+      270,
+      605.5,
+      397.3
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      359.8,
+      380.7,
+      706.6,
+      499.1
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      531.2,
+      406.7,
+      548.8,
+      441.7
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 2,
+   "cajas": [
+    {
+     "caja": [
+      338.6,
+      48.6,
+      741.4,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      674.4,
+      350.2,
+      865.1,
+      398.6
+     ],
+     "texto": "STARSHIP · ENCENDIDO · T−00:01 · 0 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      535.8,
+      278.9,
+      544.2,
+      393.4
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      518.6,
+      275.5,
+      596,
+      382.1
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      389.7,
+      368.5,
+      681.7,
+      463.8
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      532.6,
+      389.9,
+      547.4,
+      419.1
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      485.8,
+      383.8,
+      586.6,
+      431.5
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 3,
+   "cajas": [
+    {
+     "caja": [
+      338.6,
+      48.6,
+      741.4,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      654.9,
+      339,
+      855.1,
+      387.4
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:00 · 10 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      536.5,
+      283,
+      543.5,
+      378.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      522,
+      280.5,
+      587.8,
+      369.7
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      414.5,
+      358.4,
+      660.1,
+      435.8
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      533.9,
+      375.8,
+      546.2,
+      400.1
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      451.6,
+      360.3,
+      632.2,
+      439.7
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 4,
+   "cajas": [
+    {
+     "caja": [
+      338.6,
+      48.6,
+      741.4,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      638.5,
+      338.5,
+      842.2,
+      386.9
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:03 · 40 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      537.1,
+      286.5,
+      542.9,
+      366.3
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      525,
+      293.8,
+      580.6,
+      368.2
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      435.3,
+      357.9,
+      641.4,
+      423
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      534.9,
+      364,
+      545.1,
+      390.7
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      437.7,
+      352.3,
+      647,
+      448.7
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 5,
+   "cajas": [
+    {
+     "caja": [
+      615.2,
+      332.4,
+      813.2,
+      380.7
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:06 · 80 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      538.3,
+      292.3,
+      541.7,
+      343.5
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      530.3,
+      319.4,
+      572.1,
+      371.6
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      477.6,
+      340.5,
+      606.3,
+      416.4
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      537.1,
+      341,
+      542.9,
+      380.8
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      421.6,
+      336.9,
+      612.7,
+      444.1
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 6,
+   "cajas": [
+    {
+     "caja": [
+      473.3,
+      45.6,
+      606.7,
+      126.1
+     ],
+     "texto": "PASO 1 · DESPEGUE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      608.8,
+      346.6,
+      810.5,
+      395
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:11 · 140 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      538.5,
+      293.8,
+      541.6,
+      338.2
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      531.8,
+      360.4,
+      567.9,
+      404.2
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      486.6,
+      372.8,
+      596.6,
+      444.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      537.5,
+      335.7,
+      542.9,
+      414
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      424.8,
+      368.4,
+      603.4,
+      476.7
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 7,
+   "cajas": [
+    {
+     "caja": [
+      473.3,
+      45.6,
+      606.7,
+      126.1
+     ],
+     "texto": "PASO 1 · DESPEGUE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      620.7,
+      436.7,
+      828,
+      485
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:22 · 530 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      537.7,
+      296.5,
+      545.1,
+      328.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      558.3,
+      565.7,
+      581.2,
+      590.4
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      528.9,
+      560.7,
+      598.8,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      541.6,
+      326.5,
+      554.5,
+      381.1
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      483.5,
+      560.3,
+      607.3,
+      607.5
+     ],
+     "texto": "nube del despegue"
+    }
+   ]
+  },
+  {
+   "t": 8,
+   "cajas": [
+    {
+     "caja": [
+      473.3,
+      45.6,
+      606.7,
+      126.1
+     ],
+     "texto": "PASO 1 · DESPEGUE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      704.1,
+      461.9,
+      915.6,
+      510.3
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:38 · 930 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      531.8,
+      285.4,
+      548.4,
+      322.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      543.6,
+      319.5,
+      573.4,
+      384.5
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 9,
+   "cajas": [
+    {
+     "caja": [
+      473.3,
+      45.6,
+      606.7,
+      126.1
+     ],
+     "texto": "PASO 1 · DESPEGUE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      820.7,
+      461.9,
+      1037.2,
+      510.3
+     ],
+     "texto": "STARSHIP · MAX-Q · T+00:55 · 1390 km/h ·",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      515.2,
+      266.8,
+      550.5,
+      318.5
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      542.9,
+      312.7,
+      610.9,
+      410.4
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 10,
+   "cajas": [
+    {
+     "caja": [
+      800.1,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      565.7,
+      267.4,
+      772.7,
+      315.8
+     ],
+     "texto": "STARSHIP · MAX-Q · T+01:09 · 1840 km/h ·",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      506.1,
+      268.3,
+      550.5,
+      314.8
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      540,
+      303.3,
+      627.2,
+      394.8
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 11,
+   "cajas": [
+    {
+     "caja": [
+      800.1,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      565.9,
+      265.5,
+      774.3,
+      313.9
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:22 · 2390 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      491.4,
+      266.6,
+      550.4,
+      312.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      537.9,
+      297.6,
+      659.2,
+      395
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 12,
+   "cajas": [
+    {
+     "caja": [
+      800.1,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      565.5,
+      266.5,
+      774.5,
+      314.9
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:35 · 2810 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      474.3,
+      270.6,
+      549.6,
+      310.5
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      536.3,
+      291.9,
+      705,
+      388.3
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 13,
+   "cajas": [
+    {
+     "caja": [
+      800.1,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      565.1,
+      268.9,
+      778.3,
+      317.3
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:48 · 3230 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      461.6,
+      276.7,
+      548.8,
+      309.3
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      535.4,
+      287.6,
+      746.7,
+      378
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 14,
+   "cajas": [
+    {
+     "caja": [
+      393.7,
+      45.6,
+      686.3,
+      126.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      563.8,
+      243.9,
+      778.9,
+      292.3
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:00 · 3770 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      473.8,
+      224,
+      547.4,
+      312
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      533.7,
+      299.6,
+      771,
+      578.7
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 15,
+   "cajas": [
+    {
+     "caja": [
+      393.7,
+      45.6,
+      686.3,
+      126.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      563.6,
+      244.2,
+      778.5,
+      292.6
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:13 · 4400 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      473.5,
+      224.8,
+      547.3,
+      311.8
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      533,
+      298.9,
+      810.7,
+      607.5
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 16,
+   "cajas": [
+    {
+     "caja": [
+      393.7,
+      45.6,
+      686.3,
+      126.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      563.3,
+      243.4,
+      777,
+      291.8
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:25 · 5290 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      475.3,
+      223.3,
+      547,
+      311.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      532.2,
+      299.1,
+      804.8,
+      607.5
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 17,
+   "cajas": [
+    {
+     "caja": [
+      393.7,
+      45.6,
+      686.3,
+      126.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      563.2,
+      245.4,
+      816.1,
+      293.8
+     ],
+     "texto": "STARSHIP · SEPARACIÓN EN CALIENTE · T+02",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      474,
+      227.6,
+      547.2,
+      311.4
+     ],
+     "texto": "Starship + Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 18,
+   "cajas": [
+    {
+     "caja": [
+      392.4,
+      45.6,
+      687.6,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      580.5,
+      239.4,
+      833.4,
+      287.8
+     ],
+     "texto": "STARSHIP · SEPARACIÓN EN CALIENTE · T+02",
+     "tipo": "placa"
+    },
+    {
+     "caja": [
+      283.6,
+      268.9,
+      433.5,
+      317.3
+     ],
+     "texto": "SUPER HEAVY · GIRO · 4000 km/h · 70 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      280.5,
+      234.3,
+      416.8,
+      304.5
+     ],
+     "texto": "penacho Starship"
+    },
+    {
+     "caja": [
+      170.3,
+      212.3,
+      287.9,
+      259.9
+     ],
+     "texto": "Starship"
+    },
+    {
+     "caja": [
+      452.8,
+      271.2,
+      561.4,
+      314.7
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 19,
+   "cajas": [
+    {
+     "caja": [
+      392.4,
+      45.6,
+      687.6,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      615.6,
+      246.1,
+      868.5,
+      294.5
+     ],
+     "texto": "STARSHIP · SEPARACIÓN EN CALIENTE · T+02",
+     "tipo": "placa"
+    },
+    {
+     "caja": [
+      246.6,
+      261.6,
+      503.9,
+      309.9
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 4050",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      150.2,
+      234.3,
+      340.4,
+      313.4
+     ],
+     "texto": "penacho Starship"
+    },
+    {
+     "caja": [
+      37.6,
+      215.6,
+      160.1,
+      260.2
+     ],
+     "texto": "Starship"
+    },
+    {
+     "caja": [
+      520,
+      247.4,
+      599.1,
+      323.8
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 20,
+   "cajas": [
+    {
+     "caja": [
+      392.4,
+      45.6,
+      687.6,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      326.4,
+      264.2,
+      583.8,
+      312.5
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 3630",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      0,
+      241.8,
+      164,
+      318.4
+     ],
+     "texto": "penacho Starship"
+    },
+    {
+     "caja": [
+      600.1,
+      248.6,
+      677.7,
+      328.1
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      548.7,
+      315,
+      612.5,
+      380.5
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 21,
+   "cajas": [
+    {
+     "caja": [
+      392.4,
+      45.6,
+      687.6,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      325.8,
+      286.6,
+      583.2,
+      335
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 2160",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      603.2,
+      295.5,
+      712.7,
+      326
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      511.1,
+      313.5,
+      606.5,
+      345.7
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 22,
+   "cajas": [
+    {
+     "caja": [
+      276.6,
+      273.1,
+      533.9,
+      321.4
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 990 ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      553.7,
+      280.9,
+      663.7,
+      313.7
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      462.7,
+      301.1,
+      557.6,
+      335.1
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 23,
+   "cajas": [
+    {
+     "caja": [
+      361.5,
+      244.9,
+      516.8,
+      293.2
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 1450 km/h · 92 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      533.1,
+      227.1,
+      608.6,
+      311
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 24,
+   "cajas": [
+    {
+     "caja": [
+      353.6,
+      241.7,
+      508.9,
+      290
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 2940 km/h · 85 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      523.4,
+      220.7,
+      546.7,
+      311
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 25,
+   "cajas": [
+    {
+     "caja": [
+      354.1,
+      242,
+      509.3,
+      290.4
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 3740 km/h · 63 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      523.8,
+      221.1,
+      546.8,
+      311.3
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 26,
+   "cajas": [
+    {
+     "caja": [
+      354.9,
+      243.6,
+      510.2,
+      291.9
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 4460 km/h · 32 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      524.6,
+      224,
+      546.7,
+      311.5
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 27,
+   "cajas": [
+    {
+     "caja": [
+      360.9,
+      267,
+      516.1,
+      315.3
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 2270 km/h · 8,4 km",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      530.6,
+      260,
+      546.4,
+      322.3
+     ],
+     "texto": "Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 28,
+   "cajas": [
+    {
+     "caja": [
+      238.3,
+      249,
+      523.2,
+      297.4
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE ATERRIZAJE · ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      538.9,
+      100.6,
+      541.2,
+      118.3
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      534.4,
+      426.2,
+      546.2,
+      441.7
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      518.2,
+      431.3,
+      561.8,
+      464.4
+     ],
+     "texto": "torre · mesa y losa"
+    }
+   ]
+  },
+  {
+   "t": 29,
+   "cajas": [
+    {
+     "caja": [
+      235,
+      251,
+      519.9,
+      299.4
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE ATERRIZAJE · ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      537.9,
+      73.4,
+      542.9,
+      116
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      525.8,
+      427.5,
+      553.8,
+      467.4
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      487.5,
+      443.4,
+      594.9,
+      523.2
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      535.3,
+      112.4,
+      545.4,
+      145.1
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 30,
+   "cajas": [
+    {
+     "caja": [
+      228,
+      257.7,
+      512.9,
+      306.1
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE ATERRIZAJE · ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      534.3,
+      57,
+      545.7,
+      156
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      505.9,
+      380.3,
+      571.1,
+      483.9
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      411.1,
+      432.5,
+      682.7,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      530.4,
+      149.4,
+      549.6,
+      215.6
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 31,
+   "cajas": [
+    {
+     "caja": [
+      221.8,
+      286.9,
+      506.7,
+      335.3
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE ATERRIZAJE · ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      531.9,
+      173.3,
+      548,
+      307.1
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      484.5,
+      222.3,
+      587.9,
+      409.3
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      317.6,
+      346.2,
+      790.5,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      532.4,
+      299.2,
+      547.6,
+      376.1
+     ],
+     "texto": "penacho Super Heavy"
+    },
+    {
+     "caja": [
+      505.1,
+      428.5,
+      581.5,
+      481.2
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 32,
+   "cajas": [
+    {
+     "caja": [
+      312,
+      249.7,
+      505.5,
+      298.1
+     ],
+     "texto": "SUPER HEAVY · CAPTURADO · 0 km/h · 0,0 k",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      532,
+      238.1,
+      548,
+      370.3
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      479,
+      151.6,
+      589.6,
+      361.8
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      300.1,
+      305.5,
+      817.1,
+      593.3
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      449.8,
+      346.4,
+      636.9,
+      457.8
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 33,
+   "cajas": [
+    {
+     "caja": [
+      307.4,
+      246.3,
+      500.9,
+      294.6
+     ],
+     "texto": "SUPER HEAVY · CAPTURADO · 0 km/h · 0,0 k",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      531.1,
+      228.4,
+      548.9,
+      379.8
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      468,
+      130.5,
+      591.5,
+      371.5
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      270.2,
+      308.9,
+      867.8,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      410.1,
+      330.3,
+      688.6,
+      490.2
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 34,
+   "cajas": [
+    {
+     "caja": [
+      305.4,
+      245.1,
+      498.9,
+      293.5
+     ],
+     "texto": "SUPER HEAVY · CAPTURADO · 0 km/h · 0,0 k",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      530.8,
+      225.1,
+      549.1,
+      383
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      463.6,
+      123.3,
+      591.4,
+      374.8
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      261.6,
+      309.4,
+      886.3,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      385.8,
+      307.7,
+      723.3,
+      505.9
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 35,
+   "cajas": [
+    {
+     "caja": [
+      305,
+      245.1,
+      498.5,
+      293.5
+     ],
+     "texto": "SUPER HEAVY · CAPTURADO · 0 km/h · 0,0 k",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      530.8,
+      225.1,
+      549.1,
+      383
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      462.9,
+      123.3,
+      590.6,
+      374.8
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      263.8,
+      308.9,
+      887.4,
+      607.5
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      370.4,
+      285.8,
+      747.7,
+      512.2
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 36,
+   "cajas": [
+    {
+     "caja": [
+      313.3,
+      251.5,
+      506.8,
+      299.9
+     ],
+     "texto": "SUPER HEAVY · CAPTURADO · 0 km/h · 0,0 k",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      533.9,
+      245.3,
+      546.1,
+      351.8
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      485.2,
+      176.5,
+      575.6,
+      346.4
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      362.4,
+      298.2,
+      766.3,
+      529.3
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      414.9,
+      269.4,
+      697.8,
+      442.6
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 37,
+   "cajas": [],
+   "sujetos": [
+    {
+     "caja": [
+      539.9,
+      302.2,
+      540.1,
+      303.6
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      539.1,
+      301.2,
+      540.6,
+      303.4
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      536.9,
+      302,
+      543.1,
+      306.3
+     ],
+     "texto": "torre · mesa y losa"
+    },
+    {
+     "caja": [
+      538.2,
+      302.1,
+      542.5,
+      305
+     ],
+     "texto": "vapor de la captura"
+    }
+   ]
+  },
+  {
+   "t": 38,
+   "cajas": [],
+   "sujetos": [
+    {
+     "caja": [
+      540,
+      303.5,
+      540,
+      303.7
+     ],
+     "texto": "Super Heavy"
+    },
+    {
+     "caja": [
+      539.9,
+      303.4,
+      540.1,
+      303.7
+     ],
+     "texto": "torre"
+    },
+    {
+     "caja": [
+      539.6,
+      303.5,
+      540.4,
+      304
+     ],
+     "texto": "torre · mesa y losa"
+    }
+   ]
+  },
+  {
+   "t": 39,
+   "cajas": [
+    {
+     "caja": [
+      312.4,
+      464.8,
+      608,
+      506.2
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · a 1 199 ",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 40,
+   "cajas": [
+    {
+     "caja": [
+      32.4,
+      335.4,
+      319.4,
+      376.8
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · a 105 km",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      413.3,
+      45.6,
+      666.7,
+      126.1
+     ],
+     "texto": "PASO 4 · ASCENSO A LA ÓRBITA",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 41,
+   "cajas": [
+    {
+     "caja": [
+      32.4,
+      197,
+      305.9,
+      238.5
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · a 2 km ·",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      413.3,
+      45.6,
+      666.7,
+      126.1
+     ],
+     "texto": "PASO 4 · ASCENSO A LA ÓRBITA",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 42,
+   "cajas": [
+    {
+     "caja": [
+      425.9,
+      230.3,
+      653.2,
+      271.8
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+07:43 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      413.3,
+      45.6,
+      666.7,
+      126.1
+     ],
+     "texto": "PASO 4 · ASCENSO A LA ÓRBITA",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 43,
+   "cajas": [
+    {
+     "caja": [
+      455.6,
+      231,
+      681.7,
+      272.5
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+07:51 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      413.3,
+      45.6,
+      666.7,
+      126.1
+     ],
+     "texto": "PASO 4 · ASCENSO A LA ÓRBITA",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 44,
+   "cajas": [
+    {
+     "caja": [
+      451.7,
+      230.3,
+      684.4,
+      271.8
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+08:02 ",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 45,
+   "cajas": [
+    {
+     "caja": [
+      453.7,
+      229.6,
+      681.2,
+      271.1
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+08:15 ",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 46,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      338.4,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      678,
+      279.7,
+      1015.2,
+      426.7
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 47,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      338.4,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      678,
+      279.7,
+      1015.2,
+      426.7
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 48,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      338.4,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      678,
+      279.7,
+      1015.2,
+      426.7
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 49,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      338.4,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      678,
+      279.7,
+      1015.2,
+      426.7
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 50,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      338.4,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      678,
+      279.7,
+      1015.2,
+      426.7
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 51,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      140.6
+     ],
+     "texto": "FASEO · Distancia: 49 km · Llegada por d",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      470.5,
+      166.5,
+      609.5,
+      247
+     ],
+     "texto": "PASO 5 · ENCUENTRO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 52,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      140.6
+     ],
+     "texto": "FASEO · Distancia: 30 km · Llegada por d",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      470.5,
+      166.5,
+      609.5,
+      247
+     ],
+     "texto": "PASO 5 · ENCUENTRO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 53,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      140.6
+     ],
+     "texto": "FASEO · Distancia: 13 km · Llegada por d",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      470.5,
+      166.5,
+      609.5,
+      247
+     ],
+     "texto": "PASO 5 · ENCUENTRO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 54,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      140.6
+     ],
+     "texto": "FASEO · Distancia: 5,7 km · Llegada por ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 55,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 4,0 km · Esfer",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.2,
+      166.5,
+      626.8,
+      247
+     ],
+     "texto": "PASO 6 · APROXIMACIÓN",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 56,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 3,3 km · Esfer",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.2,
+      166.5,
+      626.8,
+      247
+     ],
+     "texto": "PASO 6 · APROXIMACIÓN",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 57,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 2,1 km · Esfer",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.2,
+      166.5,
+      626.8,
+      247
+     ],
+     "texto": "PASO 6 · APROXIMACIÓN",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 58,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 1,1 km · Esfer",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.2,
+      166.5,
+      626.8,
+      247
+     ],
+     "texto": "PASO 6 · APROXIMACIÓN",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 59,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 595 m · Esfera",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 60,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 338 m · Esfera",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 61,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      526.2,
+      162
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 235 m · Esfera",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 62,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      293.2,
+      140.6
+     ],
+     "texto": "ALINEACIÓN · Distancia: 207 m · Puerto: ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 63,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      293.2,
+      140.6
+     ],
+     "texto": "ALINEACIÓN · Distancia: 118 m · Puerto: ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.5,
+      166.5,
+      626.5,
+      247
+     ],
+     "texto": "PASO 7 · ACOPLAMIENTO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 64,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      293.2,
+      140.6
+     ],
+     "texto": "ALINEACIÓN · Distancia: 51 m · Puerto: I",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.5,
+      166.5,
+      626.5,
+      247
+     ],
+     "texto": "PASO 7 · ACOPLAMIENTO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 65,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      293.2,
+      140.6
+     ],
+     "texto": "ALINEACIÓN · Distancia: 25 m · Puerto: I",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.5,
+      166.5,
+      626.5,
+      247
+     ],
+     "texto": "PASO 7 · ACOPLAMIENTO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 66,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 19 m · Cierre: ≈ 0,",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      453.5,
+      166.5,
+      626.5,
+      247
+     ],
+     "texto": "PASO 7 · ACOPLAMIENTO",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 67,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 16 m · Cierre: ≈ 0,",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 68,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 13 m · Cierre: ≈ 0,",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 69,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 9,3 m · Cierre: ≈ 0",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 70,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 6,0 m · Cierre: ≈ 0",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 71,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      295.8,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 2,7 m · Cierre: ≈ 0",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 72,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      326.3,
+      140.6
+     ],
+     "texto": "ACOPLADOS · Carga presurizada por IDA-2 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 73,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      326.3,
+      140.6
+     ],
+     "texto": "ACOPLADOS · Carga presurizada por IDA-2 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      352.7,
+      166.5,
+      727.3,
+      234.8
+     ],
+     "texto": "Carga entregada",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 74,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      326.3,
+      140.6
+     ],
+     "texto": "ACOPLADOS · Carga presurizada por IDA-2 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      352.7,
+      166.5,
+      727.3,
+      234.8
+     ],
+     "texto": "Carga entregada",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 75,
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      326.3,
+      140.6
+     ],
+     "texto": "ACOPLADOS · Carga presurizada por IDA-2 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      814.7,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      352.7,
+      166.5,
+      727.3,
+      234.8
+     ],
+     "texto": "Carga entregada",
+     "tipo": "titulo"
+    }
+   ],
+   "sujetos": []
+  }
+ ],
+ "tramos": {
+  "paginas": 1,
+  "piezas": 8,
+  "repetidas": 1,
+  "reanudadas": 0,
+  "duplicadas": 0,
+  "escalado": "1 página: con más, la tarjeta gráfica falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica))"
+ },
+ "perfil": {
+  "resumen": "406 ms por fotograma (2280 grabados) · esperarListo 426 ms (105 %) · gpu.mapa 54 ms (13 %) · aplicarElementos 53 ms (13 %) · componerMapa 282 ms (69 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 18 ms (4 %) · gpu.overlay 14 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (1 %) · codificar 1 ms (0 %)",
+  "fotogramas": 2280,
+  "pasos": {
+   "mapa._render": {
+    "ms": 117875,
+    "n": 10366
+   },
+   "jumpTo": {
+    "ms": 468,
+    "n": 1184
+   },
+   "ae.fijar:mm-zonas": {
+    "ms": 6,
+    "n": 1184
+   },
+   "ae.fijar:mm-rutas": {
+    "ms": 4,
+    "n": 1184
+   },
+   "ae.fijar:mm-flechas3d": {
+    "ms": 4,
+    "n": 1184
+   },
+   "ae.encajarRotulos": {
+    "ms": 144,
+    "n": 1184
+   },
+   "ae.fijar:mm-pins": {
+    "ms": 2,
+    "n": 632
+   },
+   "ae.avanzarReloj": {
+    "ms": 8,
+    "n": 1184
+   },
+   "ae.fijarCapaVecinos": {
+    "ms": 2,
+    "n": 601
+   },
+   "ae.paisesHiperreal": {
+    "ms": 7232,
+    "n": 1184
+   },
+   "ae.rotulosExtra": {
+    "ms": 3,
+    "n": 932
+   },
+   "ae.ciudadesTapadas": {
+    "ms": 2464,
+    "n": 1184
+   },
+   "ae.lugaresTapados": {
+    "ms": 16,
+    "n": 1184
+   },
+   "ae.fijar:mm-ataques": {
+    "ms": 8,
+    "n": 1184
+   },
+   "ae.fijar:mm-moviles": {
+    "ms": 3,
+    "n": 884
+   },
+   "ae.fijarModelos": {
+    "ms": 4,
+    "n": 1184
+   },
+   "ataques.clave": {
+    "ms": 22,
+    "n": 2372
+   },
+   "ataques.construirMs": {
+    "ms": 17090,
+    "n": 2
+   },
+   "ae.fijarAtaques": {
+    "ms": 17136,
+    "n": 1184
+   },
+   "ae.fijarEdificios3d": {
+    "ms": 2,
+    "n": 601
+   },
+   "ae.fijarAgua": {
+    "ms": 53,
+    "n": 1184
+   },
+   "ae.fijarCosta": {
+    "ms": 52,
+    "n": 1184
+   },
+   "ae.fijarHitos": {
+    "ms": 3,
+    "n": 932
+   },
+   "ae.fijar:mm-foco": {
+    "ms": 4,
+    "n": 1184
+   },
+   "ae.fijar:mm-apagones": {
+    "ms": 3,
+    "n": 884
+   },
+   "ae.fijar:mm-tramas": {
+    "ms": 2,
+    "n": 632
+   },
+   "ae.rotulosDeLaHistoria": {
+    "ms": 97,
+    "n": 1184
+   },
+   "ae.ciudadesDentro": {
+    "ms": 33936,
+    "n": 1184
+   },
+   "ae.reservarCredito": {
+    "ms": 14,
+    "n": 1184
+   },
+   "ae.aplicarTematicas": {
+    "ms": 18,
+    "n": 1184
+   },
+   "ae.fijar:mm-territorios": {
+    "ms": 6,
+    "n": 1184
+   },
+   "ae.aplicarEpocas": {
+    "ms": 14,
+    "n": 1184
+   },
+   "ae.aplicarCapaHistorica": {
+    "ms": 2,
+    "n": 632
+   },
+   "ae.rotulosAlBorde": {
+    "ms": 750,
+    "n": 1184
+   },
+   "ae.fijar:mm-columnas": {
+    "ms": 4,
+    "n": 1184
+   },
+   "ae.featureStatePaises": {
+    "ms": 8,
+    "n": 1184
+   },
+   "aplicarElementos": {
+    "ms": 62505,
+    "n": 1184
+   },
+   "esperarListo": {
+    "ms": 504803,
+    "n": 1184
+   },
+   "gpu.mapa": {
+    "ms": 64123,
+    "n": 1184
+   },
+   "cm.dibujarMapa": {
+    "ms": 90274,
+    "n": 1184
+   },
+   "cm.profundidad": {
+    "ms": 21186,
+    "n": 1184
+   },
+   "cm.bruma": {
+    "ms": 14,
+    "n": 1184
+   },
+   "cm.etalonajeFoto": {
+    "ms": 37510,
+    "n": 1184
+   },
+   "cm.pelicula": {
+    "ms": 104428,
+    "n": 1184
+   },
+   "cm.perspectiva": {
+    "ms": 17822,
+    "n": 1184
+   },
+   "cm.lente": {
+    "ms": 62754,
+    "n": 1184
+   },
+   "componerMapa": {
+    "ms": 334263,
+    "n": 1184
+   },
+   "gpu.componerMapa": {
+    "ms": 32,
+    "n": 1184
+   },
+   "pintarOverlay": {
+    "ms": 41718,
+    "n": 2312
+   },
+   "gpu.overlay": {
+    "ms": 31222,
+    "n": 2312
+   },
+   "fotogramaTotal": {
+    "ms": 926600,
+    "n": 2280
+   },
+   "analisisCalidad": {
+    "ms": 8519,
+    "n": 2280
+   },
+   "hojas": {
+    "ms": 4688,
+    "n": 2280
+   },
+   "codificar": {
+    "ms": 3109,
+    "n": 2280
+   },
+   "redraw": {
+    "ms": 143,
+    "n": 6
+   },
+   "ae.fijar:mm-guias": {
+    "ms": 1,
+    "n": 331
+   },
+   "ae.fijarVida": {
+    "ms": 1,
+    "n": 331
+   },
+   "ae.podarFichas2d": {
+    "ms": 1,
+    "n": 331
+   },
+   "ae.fijar:mm-flechas": {
+    "ms": 2,
+    "n": 552
+   },
+   "ae.apartarFichas": {
+    "ms": 1,
+    "n": 300
+   }
+  }
+ }
+}
