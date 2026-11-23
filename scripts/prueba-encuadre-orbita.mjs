@@ -15,8 +15,8 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, GIRO_MAX_FOTOGRAMA, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
-import {DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
+import {bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, GIRO_MAX_FOTOGRAMA, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
+import {DISOLVER_ESPACIO, DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -257,6 +257,9 @@ if (!antiguaPisaTotal) mal('la simulación ya no reproduce el caso del vídeo (l
 // Enganches: la etiqueta se coloca con sitioEtiquetaMarcador y DESPUÉS de los títulos (overlay.ts la pinta tras la base).
 const ve = readFileSync(new URL('../src/vista-espacial.ts', import.meta.url), 'utf8');
 const ov = readFileSync(new URL('../src/overlay.ts', import.meta.url), 'utf8');
+if (!/const b = bordeHaciaNave\(qn\)/.test(ve) || !/ancla = \[bx, by\]/.test(ve)) mal('la vista espacial no señala la nave fuera de cuadro en el vuelo del relevo (bordeHaciaNave)');
+{ const b1 = bordeHaciaNave({x: 0.2, y: 6.8, z: 0.5}), b2 = bordeHaciaNave({x: 3, y: -0.5, z: 1.2}), b3 = bordeHaciaNave({x: 0.3, y: 0.2, z: 0.5});
+  if (!b1 || Math.abs(b1.y - 0.55) > 1e-9 || !b2 || !(b2.x < 0) || b3 !== null) mal('bordeHaciaNave: arriba no respeta la franja de títulos, detrás no se invierte o dentro no da null'); }
 if (!/sitioEtiquetaMarcador\('hud-objetivo'/.test(ve)) mal('la vista espacial no coloca la etiqueta del objetivo en zona segura');
 if (!/const compacto = vertical && q\.conPasos/.test(ve) || !/if \(q\.concepto && !compacto\)/.test(ve)) mal('9:16: el bloque de datos espacial no es compacto (título de fase repetido o marca de concepto en recuadro aparte): el título de paso baja y la ISS lo cruza');
 if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pintorEtiqueta\?\.\(ctx\)/.test(ov)) mal('overlay.ts no pinta la etiqueta del objetivo después de los títulos');
@@ -299,6 +302,34 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
       if (nuevo > GIRO_MAX_FOTOGRAMA) mal(`subida ${fmt}: el giro del relevo llega a ${nuevo.toFixed(2)}°/fotograma (≤ ${GIRO_MAX_FOTOGRAMA}: a 1 fps se lee como corte)`);
       if (!(viejo > GIRO_MAX_FOTOGRAMA)) mal(`subida ${fmt}: el ritmo antiguo del giro (${viejo.toFixed(2)}°/fotograma) ya no se pasa del límite: la prueba no distingue`);
       console.log(`subida ${fmt}: giro del relevo ≤ ${nuevo.toFixed(2)}°/fotograma (antes ${viejo.toFixed(2)}; límite ${GIRO_MAX_FOTOGRAMA})`);
+      // Y el enlace con la inserción (t46–50 del reel; suave5 daba 2,3–2,4°/fotograma).
+      const nuevoE = giroMaximoSubida(tierraEn, s0, relevo, asp, 0.5, cIns, true, sentido, {}, 'enlace');
+      const viejoE = giroMaximoSubida(tierraEn, s0, relevo, asp, 0.5, cIns, true, sentido, {ritmoAntiguo: true}, 'enlace');
+      if (nuevoE > GIRO_MAX_FOTOGRAMA) mal(`subida ${fmt}: el enlace con la inserción gira ${nuevoE.toFixed(2)}°/fotograma (≤ ${GIRO_MAX_FOTOGRAMA})`);
+      if (!(viejoE > GIRO_MAX_FOTOGRAMA)) mal(`subida ${fmt}: el ritmo antiguo del enlace (${viejoE.toFixed(2)}°/fotograma) ya no se pasa del límite`);
+      console.log(`subida ${fmt}: enlace con la inserción ≤ ${nuevoE.toFixed(2)}°/fotograma (antes ${viejoE.toFixed(2)})`);
+    }
+    // 9c) Nave fuera de cuadro en el vuelo (23-11, t41 del 16:9: la Tierra sin la nave): el encuadre la anticipa con una
+    //     flecha en el borde (bordeHaciaNave) desde el relevo; el tramo sin nave ni flecha no pasa de 1 s.
+    {
+      let sinSujeto = 0, peorRacha = 0, conFlecha = 0;
+      for (let i = 0; ; i++) {
+        const t = sp + DISOLVER_ESPACIO + i / 30;
+        if (t >= s0) break;
+        const c = camaraSubida(t, s0, relevo, tierraEn(t).matrixWorld, asp, 0.5, cIns, true, sentido);
+        const cam = new THREE.PerspectiveCamera(c.vfov, asp, 0.5, 1e10);
+        cam.up.copy(c.arriba);
+        camaraThree(c, asp, cam);
+        const q = new THREE.Vector3(L / 2, 0, 0).project(cam);
+        const b = bordeHaciaNave(q);
+        const enCuadro = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
+        const flecha = b && Math.abs(b.x) <= 0.88 + 1e-9 && b.y <= 0.55 + 1e-9 && b.y >= -0.8 - 1e-9;
+        if (flecha) conFlecha++;
+        sinSujeto = enCuadro || flecha ? 0 : sinSujeto + 1;
+        peorRacha = Math.max(peorRacha, sinSujeto);
+      }
+      if (peorRacha > 30) mal(`subida ${fmt}: ${(peorRacha / 30).toFixed(1)} s sin la nave ni su flecha en cuadro (≤ 1 s)`);
+      console.log(`subida ${fmt}: nave en cuadro o señalada en el borde en todo el vuelo (flecha ${(conFlecha / 30).toFixed(1)} s, racha sin sujeto ${(peorRacha / 30).toFixed(1)} s)`);
     }
     // 10) Nubes tras el giro (13-11, «manto de nubes» de t40): girando por tierra la cámara acababa sobre el Caribe
     //     despejado (nube visible 16:9 t40 8 %; fotos de la NASA desde la órbita 10–19 %). La vista alarga el giro hacia el

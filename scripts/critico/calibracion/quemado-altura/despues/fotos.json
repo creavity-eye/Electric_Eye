@@ -1,0 +1,36 @@
+{
+ "fotos": [
+  {
+   "t": 26,
+   "archivo": "t026.00.png",
+   "cajas": [
+    {
+     "caja": [
+      277.2,
+      232.4,
+      510.2,
+      303.1
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 4460 km/h · 32 km",
+     "tipo": "placa"
+    }
+   ]
+  },
+  {
+   "t": 27,
+   "archivo": "t027.00.png",
+   "cajas": [
+    {
+     "caja": [
+      283.1,
+      255.8,
+      516.1,
+      326.5
+     ],
+     "texto": "SUPER HEAVY · CAÍDA · 2270 km/h · 8,4 km",
+     "tipo": "placa"
+    }
+   ]
+  }
+ ]
+}

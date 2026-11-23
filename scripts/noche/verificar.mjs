@@ -80,6 +80,8 @@ const pasos = [
   // en t32 del render 1129 era el vapor de la captura juzgado sin cajas; `fps=1` tomaba i + 0,5 s).
   // Golfo de Urabá del reel (23-11): agua turbia como el Sentinel-2 del sitio con la batimetría de respaldo NOAA, no azul marino.
   ['Golfo de Urabá: agua turbia frente al Sentinel-2 (no azul marino) con los datos del PC', 'python3', ['scripts/critico/prueba-golfo-color.py']],
+  ['QUEMADO de la caída del propulsor: relieve atenuado con la altura del punto mirado (t26–27 ≤ 0,070)', 'python3', ['scripts/critico/prueba-quemado-altura.py']],
+  ['Nubes del relevo mapa → órbita: blancas y sin manchas blandas estiradas hacia el horizonte (t39)', 'python3', ['scripts/critico/prueba-relevo-nubes.py']],
   ['Juez del MP4: cajas del motor y fotograma exacto de cada segundo (ESCALA t32 del PC era sin cajas)', 'python3', ['scripts/critico/prueba-juez-cajas.py']],
   ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],

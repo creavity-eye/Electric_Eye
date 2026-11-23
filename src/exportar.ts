@@ -209,6 +209,46 @@ const nivelSueloCobertura = (map: maplibregl.Map, v: Vista) => {
   }
 };
 
+/**
+ * Relieve visto desde la altura (23-11, reel-espacial-cero; QUEMADO del 16:9 t26–27, paso-banda 0,079–0,084 con umbral 0,085):
+ * con la cámara de seguimiento sobre el propulsor a 8–32 km, las sombras proyectadas de 30 m (luz del relieve, sol de la hora
+ * dorada) y las luces crema del sombreado salían en rayas duras; el Sentinel-2 y Esri del sitio en la MISMA cámara dan
+ * 0,020–0,038 (a esa distancia el aire y la óptica borran la sombra de cada loma de 30 m). Con el punto mirado a `desde`–`hasta`
+ * metros de altura, la luz del relieve y la exageración del sombreado bajan a esos factores; a ras de suelo (despegue, captura)
+ * y sin cámara de seguimiento, nada cambia. `eeRelieveAltura` lo cambia para medir (critico-video --init).
+ */
+// Medido con los datos del PC (paso-banda de la tierra sin las cajas de texto, crítico): t26 / t26,5 / t27 0,074 / – / 0,078 →
+// con {0,35; 0,6} 0,061 / 0,066 / 0,066 y con {0,15; 0,35} 0,060 / 0,063 / 0,063 (objetivo ≤ 0,070; Sentinel-2 0,020–0,038).
+export const RELIEVE_ALTURA = {luz: 0.15, sombreado: 0.35, desde: 2000, hasta: 8000};
+/** Factores (luz del relieve, exageración del sombreado) con el punto mirado a `elevacion` m. */
+export const factorRelieveAltura = (elevacion: number, cfg = RELIEVE_ALTURA) => {
+  const x = Math.min(1, Math.max(0, (elevacion - cfg.desde) / (cfg.hasta - cfg.desde)));
+  const k = x * x * (3 - 2 * x);
+  return {k, luz: 1 - k * (1 - cfg.luz), sombreado: 1 - k * (1 - cfg.sombreado)};
+};
+const escalarSalidas = (v: unknown, f: number): unknown => {
+  if (typeof v === 'number') return v * f;
+  if (Array.isArray(v) && v[0] === 'interpolate') return [...v.slice(0, 3), ...v.slice(3).map((x, i) => (i % 2 ? escalarSalidas(x, f) : x))];
+  if (Array.isArray(v) && v[0] === 'step') return [v[0], v[1], escalarSalidas(v[2], f), ...v.slice(3).map((x, i) => (i % 2 ? escalarSalidas(x, f) : x))];
+  return v;
+};
+const relieveEnAltura = (map: maplibregl.Map, v: Vista) => {
+  const cfg = {...RELIEVE_ALTURA, ...((globalThis as {eeRelieveAltura?: Partial<typeof RELIEVE_ALTURA>}).eeRelieveAltura ?? {})};
+  const {k, luz, sombreado} = factorRelieveAltura(v.elevacion ?? 0, cfg);
+  const m = map as unknown as {eeRelieveOrig?: Map<string, unknown>; eeRelieveK?: number};
+  if ((m.eeRelieveK ?? 0) === k) return;
+  m.eeRelieveK = k;
+  m.eeRelieveOrig ??= new Map();
+  for (const capa of map.getStyle()?.layers ?? []) {
+    const prop = capa.id === 'luz-relieve' ? 'raster-opacity' : capa.type === 'hillshade' ? 'hillshade-exaggeration' : null;
+    if (!prop) continue;
+    const clave = `${capa.id}|${prop}`;
+    if (!m.eeRelieveOrig.has(clave)) m.eeRelieveOrig.set(clave, map.getPaintProperty(capa.id, prop) ?? (prop === 'raster-opacity' ? 1 : 0.5));
+    const f = prop === 'raster-opacity' ? luz : sombreado;
+    map.setPaintProperty(capa.id, prop, escalarSalidas(m.eeRelieveOrig.get(clave), f) as never);
+  }
+};
+
 export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
@@ -694,6 +734,7 @@ class Renderizador {
     }
     if (v) medir('jumpTo', () => ponerVista(this.map, v, desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho)));
     if (v) nivelSueloCobertura(this.map, v);
+    if (v && this.p.estilo === 'hiperreal') relieveEnAltura(this.map, v);
     if (cambia) {
       this.verRelieve(fuente);
       this.fuenteRelieve = fuente;

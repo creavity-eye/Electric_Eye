@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, urlLuzRelieve} from './estilos';
@@ -1009,8 +1009,34 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
       }
       ctx.restore();
     }
+    // Nave fuera de cuadro en el vuelo del relevo (23-11): una flecha en el borde, hacia ella, con su placa y la distancia (el
+    // encuadre la anticipa; sin esto t40–41 del 16:9 era la Tierra sin sujeto ~1,5 s). Nunca dentro de la franja de títulos.
+    let fuera: {km: number} | null = null;
+    if (!ancla && t > sp + DISOLVER_ESPACIO) {
+      const qn = new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0).project(camM);
+      const b = bordeHaciaNave(qn);
+      if (b) {
+        const bx = ((b.x + 1) / 2) * w, by = ((1 - b.y) / 2) * h, r = 16 * s1;
+        const a = -b.ang; // en pantalla y crece hacia abajo
+        ctx.save();
+        ctx.globalAlpha = suave01((t - sp - DISOLVER_ESPACIO) / 0.5);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 4 * s1;
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.cos(a) * r, by + Math.sin(a) * r);
+        ctx.lineTo(bx + Math.cos(a + 2.5) * r, by + Math.sin(a + 2.5) * r);
+        ctx.lineTo(bx + Math.cos(a - 2.5) * r, by + Math.sin(a - 2.5) * r);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        ancla = [bx, by];
+        fuera = {km: camM.position.distanceTo(new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0)) / 1000};
+      }
+    }
     if (ancla) {
-      const lejos = marcaNave ? ` · ${en ? 'at' : 'a'} ${cifra(marcaNave.km, en)} km` : '';
+      const km = marcaNave?.km ?? fuera?.km;
+      const lejos = km ? ` · ${en ? 'at' : 'a'} ${cifra(Math.round(km), en)} km` : '';
       pintarPlacaSubida(ctx, w, h, [`STARSHIP · ${en ? 'SHIP ASCENT' : 'ASCENSO DE LA NAVE'}${lejos}`,
         `${relojT(T)} · ${cifra(vKmh, en)} km/h · ${cifra(altKm, en)} km`], ancla, suave01((t - sp - DISOLVER_ESPACIO) / 0.5));
     }
