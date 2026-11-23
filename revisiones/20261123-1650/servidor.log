@@ -44,3 +44,5 @@
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] perfil: 731 ms por fotograma (900 grabados) · esperarListo 422 ms (58 %) · gpu.mapa 54 ms (7 %) · aplicarElementos 58 ms (8 %) · componerMapa 285 ms (39 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 40 % · 971 s · quedan ~1874 s
