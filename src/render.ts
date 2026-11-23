@@ -11,6 +11,7 @@ import {rotulosApagados, registroTapadas} from './capas';
 import {abrirSesionPiezas, capturarPNG, capturarVarios, estadoFuentes, exportarVideo} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
+import {instalarFetchCola} from './cola-red';
 import {leerPerfil, perfilActivo} from './perfil';
 import {anioFerroActual, anioGrupoActual, GRUPO_INTERNET, progresosPintados} from './tematicas';
 
@@ -23,6 +24,9 @@ declare global {
     eeFotos?: (p: Proyecto, anchoCss: number, tiempos: number[], conImagen?: boolean) => Promise<unknown>;
   }
 }
+
+// Toda descarga de la página del render por la cola (src/cola-red.ts): límite de peticiones en vuelo, plazo y reintento.
+instalarFetchCola();
 
 /**
  * Contexto WebGL perdido sin pedirlo (22-11, PC del usuario: con dos páginas en la RTX 4050 de 6 GB, la del relevo perdió

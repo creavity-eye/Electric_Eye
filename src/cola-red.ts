@@ -26,6 +26,8 @@ const plazoPedido = typeof location === 'undefined' ? 0 : Number(new URLSearchPa
 const PLAZO = plazoPedido > 0 ? plazoPedido : PLAZO_MS;
 export const REINTENTOS = 2;
 
+/** El fetch del navegador (la cola lo usa por dentro; instalarFetchCola pone el de la cola en su lugar). */
+const fetchOriginal: typeof fetch = globalThis.fetch.bind(globalThis);
 const g = globalThis as {eeRed?: {max: number; enVuelo: number; esperando: number; reintentos: number; plazos: number; pedidas: number}};
 const estado = (g.eeRed ??= {max: 0, enVuelo: 0, esperando: 0, reintentos: 0, plazos: 0, pedidas: 0});
 type Turno = {entrar: () => void};
@@ -103,7 +105,7 @@ export const descargar = async (url: string, {signal, init = {}, plazoMs = PLAZO
     let vencido = false;
     const reloj = setTimeout(() => { vencido = true; ctl.abort(new DOMException('plazo', 'TimeoutError')); }, plazoMs);
     try {
-      const r = await fetch(url, {...init, signal: ctl.signal});
+      const r = await fetchOriginal(url, {...init, signal: ctl.signal});
       const datos = await r.arrayBuffer();
       if ((r.status >= 500 || r.status === 429) && i < reintentos) {
         ultimo = new Error(`HTTP ${r.status} en ${url}`);
@@ -172,5 +174,25 @@ export const registrarColaMapLibre = () => {
 };
 /** URL de una tesela por la cola. */
 export const porCola = (url: string) => (/^https?:\/\//.test(url) ? `${ESQUEMA}://${url}` : url);
+/**
+ * fetch por la cola (GET http/https): el resto de descargas de la página del render (datos JSON, vías de OSM, estrellas,
+ * fuentes y estilos de MapLibre…) también cuenta en el límite y tiene plazo. Respeta la señal de quien pide (al cancelar,
+ * suelta su turno). POST (las piezas que se envían al servidor), blob: y data: van directos.
+ */
+export const fetchPorCola = async (entrada: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
+  const req = typeof Request !== 'undefined' && entrada instanceof Request ? entrada : null;
+  const metodo = (init.method ?? req?.method ?? 'GET').toUpperCase();
+  const url = new URL(req ? req.url : entrada instanceof URL ? entrada.href : String(entrada), location.href);
+  if (metodo !== 'GET' || !/^https?:$/.test(url.protocol)) return fetchOriginal(entrada, init);
+  const r = await descargar(url.href, {signal: init.signal ?? req?.signal ?? undefined, init: {headers: init.headers ?? req?.headers,
+    credentials: init.credentials ?? req?.credentials, cache: init.cache ?? req?.cache, mode: init.mode ?? req?.mode,
+    referrerPolicy: init.referrerPolicy ?? req?.referrerPolicy}});
+  const sinCuerpo = [101, 204, 205, 304].includes(r.status);
+  return new Response(sinCuerpo ? null : r.datos, {status: r.status, statusText: r.statusText, headers: r.headers});
+};
+/** Pone fetchPorCola como fetch de la página (solo la página del render: src/render.ts). */
+export const instalarFetchCola = () => {
+  globalThis.fetch = fetchPorCola as typeof fetch;
+};
 /** Estado de la cola (pruebas y perfil): pico en vuelo, esperando, reintentos, plazos agotados. */
 export const estadoCola = () => ({...estado});

@@ -35,6 +35,8 @@ ok(/setTimeout\(\(\) => \{ vencido = true; ctl\.abort\(/.test(cola) && /for \(le
   'cada intento tiene tiempo máximo (AbortController) y se reintenta');
 ok(/if \(tipo !== 'Tile'\) return \{url\};/.test(exportar) && /porCola\(url\)/.test(exportar) && /registrarColaMapLibre\(\)/.test(exportar),
   'las teselas de MapLibre (imágenes y vectoriales de los trabajadores) van por la cola de la página');
+ok(/^instalarFetchCola\(\);$/m.test(readFileSync('src/render.ts', 'utf8')) && /fetchOriginal\(url, \{\.\.\.init, signal: ctl\.signal\}\)/.test(cola),
+  'el resto de descargas de la página del render (fetch GET: datos, vías de OSM, estilos y fuentes de MapLibre) también va por la cola');
 ok(/const imagen = \(url: string\) => imagenCola\(url\);/.test(tierra) && !/new Image\(\);\s*im\.crossOrigin/.test(tierra),
   'las teselas de la vista espacial (NASA GIBS y foto del mapa) van por la misma cola');
 
