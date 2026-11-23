@@ -23,3 +23,8 @@
   [render 1] cierro su navegador (PID 38284): la página 1 no avanzó en 120 s (colgada)
   [render 1] pieza 0 (0.0–10.0 s) falló (la página 1 no avanzó en 120 s (colgada)); la repito (3/3)
   Render 10 % · 872 s · quedan ~2044 s
+  [render 1] cierro su navegador (PID 46972): la página 1 no avanzó en 120 s (colgada)
+  El render falló: La pieza 0.0–10.0 s falló 4 veces: la página 1 no avanzó en 120 s (colgada)
+  Reintento 1/2 en 15 s
+  Render en paralelo: 1 página(s) · 8 piezas (8 por hacer) de 2280 fotogramas
+  Previsión: banco de la página 1: 1,55 fotogramas/s → ~24 min 15 s con 1 página
