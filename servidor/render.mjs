@@ -1328,6 +1328,7 @@ const motorTramos = async (t, ctl, nPedido) => {
           t.escalado = `${w} página(s): una más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} de coste/s)`;
           parado = true;
           tr.maxPaginas = Math.min(tr.maxPaginas ?? Infinity, w);
+          if (PERSISTIR) try { almacen.guardar({maxPaginas: tr.maxPaginas}); } catch { /* sin disco: vale en memoria */ }
           memoriaPaginas?.anotar(t.tarjeta, w, `una página más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} de coste/s)`);
           if (tw.pieza) { tw.retirarse = 'no suma velocidad'; tw.romper(new Error('no suma velocidad')); } else tw.retirar = 'no suma velocidad';
         } else {
