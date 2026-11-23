@@ -85,6 +85,12 @@ def ciudad(Lg, mpx, g=None):
         r['blanco_luz'] = round(float((bl & m).sum() / max(m.sum(), 1)), 4)
         et, n = ndimage.label(bl & m)
         r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
+        # Placa blanca (23-11): la mayor mancha conexa de blanco quemado (L > 0,8, R/B < 1,35) como fracción del cuadro. En
+        # ISS035 el blanco son chispas separadas (Nueva York a z10 en el mismo encuadre: 0,0014); con la luz de edificios
+        # fundida, Midtown era una placa (0,016) y a z12 una banda (0,066).
+        q = (Lg > 0.8) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.35)
+        eq, nq = ndimage.label(q)
+        r['placa'] = round(float(np.bincount(eq.ravel())[1:].max() / q.size), 4) if nq else 0.0
         # Perfil de los puntos blancos sueltos (23-11): anillo a 1 px sobre el pico, descontado el fondo (mediana 11 px). Un
         # disco (meseta) da ~1; un punto con su caída, ~0,4–0,6 (ISS035 en el encuadre de Nueva York a z10: 0,59).
         mx = ndimage.maximum_filter(Lg, 7)

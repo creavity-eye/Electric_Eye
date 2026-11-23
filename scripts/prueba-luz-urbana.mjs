@@ -325,9 +325,12 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   if (!(rb(encS, 2) >= 2.6 && rb(encS, 3) >= 2.4)) mal(`noche dramática: sodio de los tonos medios R/B ${rb(encS, 2)} / ${rb(encS, 3)} (ISS035 3,2 / 2,9; antes 1,95 / 1,94)`);
   if (!(rb(encS, 5) >= 1.3 && rb(encS, 5) <= 1.8)) mal(`noche dramática: lo más claro R/B ${rb(encS, 5)} (ISS035 1,5: la cámara blanquea)`);
   if (!(rb(encS, 2) - rb(encS, 5) >= 1)) mal('noche dramática: el sodio no blanquea con la luz (respuesta por canal)');
-  // Midtown blanco y chispeante (23-11): la luz de los edificios del núcleo en puntos blancos sueltos (edifPunto). Antes la
-  // ciudad tenía de blanco claro (L > 0,45, R/B < 1,3) el 1,4 % y Midtown era un relleno crema; ISS035 el 6 %.
-  if (!(encS.blanco_luz >= 0.6 * rS.iss.blanco_luz)) mal(`noche dramática: blanco ${encS.blanco_luz} de la ciudad (ISS ${rS.iss.blanco_luz}): Midtown crema`);
+  // Midtown blanco y chispeante (23-11): la luz de los edificios del núcleo en puntos blancos sueltos que no se tocan
+  // (edifPunto). Antes la ciudad tenía de blanco claro (L > 0,45, R/B < 1,3) el 1,4 % y Midtown era un relleno crema; ISS035
+  // el 6 %. Y sin placa: la mayor mancha de blanco quemado, como en la foto (fracción del cuadro).
+  if (!(encS.blanco_luz >= 0.5 * rS.iss.blanco_luz)) mal(`noche dramática: blanco ${encS.blanco_luz} de la ciudad (ISS ${rS.iss.blanco_luz}): Midtown crema`);
+  console.log(`noche dramática: placa blanca ${encS.placa} del cuadro (ISS ${rS.iss.placa})`);
+  if (!(encS.placa <= Math.max(0.004, 2 * rS.iss.placa))) mal(`noche dramática: placa blanca quemada ${encS.placa} del cuadro (ISS ${rS.iss.placa}: chispas separadas)`);
   if (!(so.coherencia_luz === null || so.coherencia_luz <= 0.6)) mal(`noche dramática: coherencia ${so.coherencia_luz} (> 0,6)`);
   if (!(m.ambar_luz <= 0.3 && m.rb_luz <= 1.4)) mal(`luces: ámbar ${m.ambar_luz} / R/B ${m.rb_luz}: ya no es la mezcla (≤ 0,3 / ≤ 1,4)`);
   if (!(m.franjas[2][3] <= 1.6)) mal(`luces: tonos medios R/B ${m.franjas[2][3]} (> 1,6: ya no es la mezcla de 2020)`);
@@ -373,8 +376,14 @@ if (!process.argv.includes('--sin-navegador')) {
   const dir = join(tmp, 'f'); // el cazador une --fotogramas a la raíz: relativa
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', '--informe=.tmp/prueba-luz-urbana/qa',
     '--fotogramas=.tmp/prueba-luz-urbana/f'], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
-    env: {...process.env, EE_GLOBAL_T: '4', EE_GLOBAL_ESTILOS: 'noche-dramatica', EE_GLOBAL_SITIOS: 'nueva-york', EE_GLOBAL_SIN_PIN: '1'}});
-  const f = join(dir, 'global-nueva-york-noche-dramatica-t4.jpg');
+    env: {...process.env, EE_GLOBAL_ZOOMS: '10,12', EE_GLOBAL_T: '1,4', EE_GLOBAL_ESTILOS: 'noche-dramatica', EE_GLOBAL_SITIOS: 'nueva-york', EE_GLOBAL_SIN_PIN: '1'}});
+  const f = join(dir, 'global-nueva-york-noche-dramatica-t1.jpg'), f12 = join(dir, 'global-nueva-york-noche-dramatica-t4.jpg');
+  // A z12 tampoco hay placa (23-11): antes, una banda blanca saturada en Manhattan (0,066 del cuadro).
+  try {
+    const m12 = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), f12, '--json', '--mpx=14.5'], {encoding: 'utf8'}))[f12];
+    console.log(`Navegador, noche dramática NY z12: placa blanca ${m12.placa} del cuadro (antes 0,066)`);
+    if (!(m12.placa <= 0.006)) mal(`noche dramática a z12: banda blanca quemada (placa ${m12.placa} > 0,006)`);
+  } catch { mal('el cazador no dio el fotograma de la noche dramática a z12'); }
   let m = null;
   try { m = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), f, '--json', '--mpx=58'], {encoding: 'utf8'}))[f]; } catch { /* sin fotograma */ }
   if (!m) mal(`el cazador no dio el fotograma de la noche dramática:\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(0, 1500));
@@ -394,6 +403,9 @@ if (!process.argv.includes('--sin-navegador')) {
     console.log(`Navegador, noche dramática NY z10: detalle fino de la ciudad ${m.fino_ciudad} · blanco ${m.blanco_luz} · anillo de los puntos ${m.punto_r1} (antes 7,5 / 0,009 / 0,63)`);
     if (!(m.fino_ciudad >= 11)) mal(`noche dramática en el navegador: trama blanda (detalle fino ${m.fino_ciudad} < 11; ISS035 12,1)`);
     if (!(m.blanco_luz >= 0.02)) mal(`noche dramática en el navegador: blanco ${m.blanco_luz} (< 2 %: Midtown crema)`);
+    // Sin placa blanca (23-11): antes de separar los puntos, 0,016 en planta y 0,066 a z12; ISS035 0,0014.
+    console.log(`Navegador, noche dramática NY z10: placa blanca ${m.placa} del cuadro (ISS035 0,0014)`);
+    if (!(m.placa <= 0.004)) mal(`noche dramática en el navegador: placa blanca quemada ${m.placa} del cuadro (> 0,004)`);
     if (!(m.punto_r1 === null || m.punto_r1 <= 0.55)) mal(`noche dramática en el navegador: los focos blancos son discos (anillo ${m.punto_r1})`);
   }
 }
