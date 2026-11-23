@@ -1,0 +1,22 @@
+
+> electric-eye@1.0.0 iniciar
+> node servidor/iniciar.mjs
+
+
+  Arrancando Electric Eye...
+  ⚠ No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
+  ⚠ D no disponible: guardando en C:\electric-eye\salidas
+
+  Electric Eye listo: http://127.0.0.1:5174/
+  Deja esta ventana abierta. Si el navegador no se abrió, entra en esa dirección a mano.
+  Puente con Claude: activo  ·  vídeos y PNG en C:\electric-eye\salidas
+
+  Render encargado: 1920×1080 · 30 fps · ≈ 9 min (medido en este ordenador (5 renders, ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)))
+  [render] Sigo donde iba: 3 de 8 piezas ya estaban hechas en disco (900/2280 fotogramas).
+  Render en paralelo: 2 página(s) · 8 piezas (5 por hacer) de 2280 fotogramas
+  Render 50 % · 50 s
+  Previsión: banco de la página 1: 0,10 fotogramas/s → ~3 h 52 min con 1 página
+  ⚠ Pasará de 30 min: ~3 h 52 min con la configuración más rápida que cabe (1 página(s)). Para bajarlo sin perder calidad: cerrar programas que usen la GPU (juegos, vídeos); si no basta, un borrador rápido o menos duración.
+  [render 2] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] cierro su navegador (PID 28688): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+  [render 1] pieza 3 (30.0–40.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
