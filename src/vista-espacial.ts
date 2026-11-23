@@ -79,6 +79,11 @@ const ADAPTA_RELEVO = 2.2;
  * `negro`: punto negro de los niveles de cámara en el relevo (quita la neblina; baja a 0 al llegar a la nave).
  * `saturacion`: factor de la saturación del acabado con los niveles (el punto negro satura el mar oscuro).
  * `nubesDesde`/`nubesEn`: segundos tras el relevo en que empiezan las nubes del día y duración de su entrada.
+ *   0,8 → 0,65 (23-11, reel-espacial-cero; juez VELO 16:9 t39, p95−p5 0,24 < 0,25 con los datos del PC): entre el relevo
+ *   y la entrada de las nubes la cámara sube la mirada sobre el llano del Sinú (sin relieve ni sombras, con la bruma
+ *   creciendo) y el cuadro se apagaba un instante (a 20 fps: 0,31 → 0,24 → 0,29 en t38,85–39,05; luego 0,43–0,64 con las
+ *   nubes). Con las nubes 0,15 s antes ese hueco no existe (t39: 0,44) y el resto del relevo queda igual (t38,5–38,75 y
+ *   desde t39,5, idénticos); ≥ 0,6 lo sigue exigiendo scripts/prueba-relevo-detalle.mjs.
  * Agua de la Tierra 3D en el relevo (13-11, t39,5–41 del reel Necoclí → ISS; barridos con critico-video --init): el punto
  * negro canal a canal dejaba el Caribe en azul puro (saturación del mar 0,53–0,65; la órbita calibrada con la NASA, 0,39;
  * iss-limbo 0,41) y el mar abierto con nubes finas sin contraste (9:16 t39,5: p95−p5 0,22).
@@ -104,7 +109,7 @@ const ADAPTA_RELEVO = 2.2;
 // tierra y mar ×0,87 a la vez: exposición, no contenido). Barrido con critico-video --init: 3,3 da 0,318 → 0,292 (16:9) y
 // 0,318 → 0,316 (9:16); el fotómetro hace el resto desde t + 0,5 s.
 // marTope 0,45 = MAR_TOPE_ORBITA de src/orbita-acople.ts (el mismo tope en el mapa; aquí literal: las pruebas leen este objeto).
-const RELEVO_LUZ_BASE = {exposicion: 3.3, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.8, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45, adaptaTau: 0.8, adaptaFin: 4, fotoLuz: 0.8, fotoTono: 0, fotoRef: 0.3, fotoRefRB: 0.75, fotoDesde: 0.2};
+const RELEVO_LUZ_BASE = {exposicion: 3.3, rojo: 0.22, azul: 0.15, aire: 0.4, relieve: 0.5, brillo: 0.35, negro: 0.26, nubesDesde: 0.65, nubesEn: 0.8, saturacion: 1, marNiveles: 1, marSaturacion: 1, marTope: 0.45, marNegro: 0.14, expMar: 0.45, adaptaTau: 0.8, adaptaFin: 4, fotoLuz: 0.8, fotoTono: 0, fotoRef: 0.3, fotoRefRB: 0.75, fotoDesde: 0.2};
 /** Calibración (scripts/qa/critico-video.mjs --init): `eeRelevoLuz` cambia la exposición del relevo para medirla. */
 const relevoLuz = () => ({...RELEVO_LUZ_BASE, ...((globalThis as {eeRelevoLuz?: Partial<typeof RELEVO_LUZ_BASE>}).eeRelevoLuz ?? {})});
 /**
