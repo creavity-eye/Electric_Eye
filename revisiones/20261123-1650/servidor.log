@@ -16,3 +16,6 @@
   Previsión: banco de la página 1: 1,43 fotogramas/s → ~16 min 42 s con 1 página
   Render 10 % · 254 s · quedan ~2078 s
   [render 1] perfil: 875 ms por fotograma (300 grabados) · esperarListo 557 ms (64 %) · gpu.mapa 64 ms (7 %) · aplicarElementos 72 ms (8 %) · componerMapa 296 ms (34 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 3 ms (0 %) · codificar 0 ms (0 %)
+  [render 1] cierro su navegador (PID 4784): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+  [render] la tarjeta gráfica no aguanta varias páginas (la página del render se cayó (falta de memoria o de la tarjeta gráfica)): sigo con UNA
+  [render 1] pieza 1 (10.0–20.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
