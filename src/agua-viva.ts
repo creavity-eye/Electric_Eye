@@ -12,11 +12,14 @@
 //   (espectroOlas), sin texturas que se repitan; color del agua por región (Sentinel-2) y fondo visible en aguas claras.
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
 import {GLSL_RECORTES, muestreadorDatos, recortesTeselas, soltarMuestreadores} from './teselas-solape';
+import {alturaCamaraKm} from './perspectiva-aerea';
 
 export const ID_AGUA = 'agua-viva';
 export const FUENTE_GEBCO = 'gebco';
 /** Capa que solo carga la batimetría (no pinta) en los estilos sin mar de GEBCO propio (satélite). */
 export const ID_GEBCO_DATOS = 'mar-gebco-datos';
+/** Mar de GEBCO por color del estilo Tierra (src/estilos.ts): de cerca no pinta, pero carga la profundidad del agua viva. */
+export const ID_GEBCO_TIERRA = 'mar-gebco-tierra';
 /**
  * Agua viva solo a escala de calle (satélite, 17-11): metros por píxel de pantalla en que empieza a entrar y en que está
  * entera. La foto de EOX tiene 10 m: a 6 m/px se amplía ×1,7 (aún es la foto) y a 3 m/px ×3,3 (bloques del mosaico y
@@ -47,6 +50,15 @@ export const pesoAguaFiel = (soloCalle: boolean, lat: number, m: number): number
   const x = Math.min(1, Math.max(0, (Math.abs(lat) - a) / (b - a)));
   return x * x * (3 - 2 * x) * pesoAguaCalle(m);
 };
+
+/**
+ * Parte (0–1) de la columna de aire que queda bajo una cámara a `h` metros (escala de altura de 8,5 km): la luz de aire que
+ * la foto de Sentinel-2 lleva sobre el agua (ATM_SATELITE del sombreador, medida contra fotos aéreas) solo la ve, de toda
+ * la columna, esa parte.
+ */
+export const aireBajoCamara = (h: number): number => 1 - Math.exp(-Math.max(0, h) / 8500);
+/** Luz del aire de la columna en la foto de Sentinel-2 sobre el agua (0–1 por canal; igual que en el sombreador). */
+export const ATM_SATELITE: [number, number, number] = [0.031, 0.059, 0.094];
 
 /** Sol del relieve (mismo acimut que el hillshade de los estilos) y su altura sobre el horizonte. */
 export const SOL = {acimut: 315, altura: 38};
@@ -173,6 +185,8 @@ uniform float u_modoCosta;     // 1 = pase por teselas de costa (z ≥ 10,3): ma
 uniform float u_tm;            // metros de la tesela de costa
 uniform sampler2D u_colorAgua; // color del agua por región (public/data/agua-color.jpg, Web Mercator)
 uniform float u_hayColor;
+uniform float u_aire;    // parte de la columna de aire que queda bajo la cámara (1 − e^(−h/8,5 km))
+const vec3 ATM_SATELITE = vec3(0.031, 0.059, 0.094); // luz del aire de la columna en la foto de Sentinel-2 sobre el agua (aireBajoCamara)
 uniform float u_fiel;    // 1 = color del agua fiel a la foto (satélite): sin la subida «de cine» del agua vista en oblicuo
 uniform vec4 u_diag;     // diagnóstico (window.eeAguaDiag): x = activo, y = color de tesela
 out vec4 fragColor;
@@ -476,6 +490,13 @@ void main() {
     // Mediterráneo 9, 23, 44; Caribe) → 1; agua turbia de plataforma (G/B ≥ 0,9: Urabá 43, 65, 68; Mar del Norte costero)
     // → 0. Decide cuánto se ve el fondo y cuánto se satura el color.
     float clara = smoothstep(0.92, 0.62, reg.g / max(reg.b, 1e-3)) * smoothstep(0.75, 0.45, reg.r / max(reg.b, 1e-3));
+    // Agua fiel a escala de calle (u_fiel, 23-11, encargo jarkov-nuuk-real): la foto de Sentinel-2 se toma desde la órbita y
+    // trae la luz que dispersa TODA la columna de aire (Rayleigh, ∝ λ⁻⁴), que sobre un agua oscura es casi la mitad de lo que
+    // se ve; la cámara a escala de calle está a cientos de metros y no la tiene. Medido en el agua de 9 sitios con foto aérea
+    // (Bing y Esri en Nuuk, Marsella, Reikiavik, Tromsø y Estocolmo; mediana EOX − aérea): (8, 15, 24) niveles, en proporción
+    // 0,33 : 0,62 : 1, la del cielo de Rayleigh (0,30 : 0,59 : 1). Nuuk: (9, 26, 46) → (1, 11, 22), Bing (1, 14, 23).
+    // Se quita la parte de la columna que queda por ENCIMA de la cámara (u_aire = 1 − e^(−h/8,5 km) es la que queda debajo).
+    reg = max(reg - ATM_SATELITE * u_fiel * (1.0 - u_aire), reg * 0.15);
     // La foto de satélite es luz de mediodía al nadir y apagada por la atmósfera: el agua vista en oblicuo con cielo de
     // tarde no baja tanto en el mar hondo (AI Telly, mar abierto: lum 0,20). Luz 0,15 + 0,5·L (Urabá 0,24 → 0,27;
     // Mediterráneo 0,08 → 0,19; Pacífico 0,10 → 0,20) en oblicuo, mismo tono. Saturación ×1,35 en el agua turbia (calibrado en
@@ -717,7 +738,7 @@ export class CapaAgua implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_fondo', 'u_offF', 'u_modFondo', 'u_tc', 'u_tmo', 'u_mss',
-      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel']) {
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel', 'u_aire']) {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
@@ -839,6 +860,8 @@ export class CapaAgua implements CustomLayerInterface {
     const wCosta = this.carta || !gestorCosta ? 0 : Math.min(1, Math.max(0, (zoom - 10.3) / 0.7));
     gl.uniform1f(u.u_hayColor, colorAgua.listo ? 1 : 0);
     gl.uniform1f(u.u_fiel, pesoAguaFiel(this.soloCalle, latC, mPx));
+    const tr = (map as unknown as {transform?: {height?: number}}).transform;
+    gl.uniform1f(u.u_aire, aireBajoCamara(alturaCamaraKm(zoom, map.getPitch(), latC, tr?.height ?? map.getCanvas().clientHeight) * 1000));
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, colorAgua.tex(gl));
     gl.uniform1i(u.u_colorAgua, 4);
@@ -964,9 +987,10 @@ const capas = new WeakMap<MapLibre, CapaAgua>();
  * fotograma: el agua no avanza sola. `antes`: id de la capa por debajo de la cual va (la primera de anotación).
  */
 export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azimut: number; elevacion: number}, carta = false,
-  soloCalle = false): void => {
+  soloCalle = false, sobrePlano = false): void => {
   const hay = !!map.getLayer(ID_AGUA);
-  const base = ['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo', ID_GEBCO_DATOS].filter((id) => map.getLayer(id));
+  // Tierra (23-11): su GEBCO por color ('mar-gebco-tierra', a opacidad 0 desde z11,5) sigue cargando la profundidad de cerca.
+  const base = ['mar-relieve', 'mar-profundidad', 'mar-atlas-continuo', ID_GEBCO_DATOS, ID_GEBCO_TIERRA].filter((id) => map.getLayer(id));
   if (!activa || !map.getSource(FUENTE_GEBCO) || !base.length) {
     if (hay) map.removeLayer(ID_AGUA);
     return;
@@ -990,8 +1014,9 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
   if (!hay) {
     // Justo encima del relieve del fondo marino (o del color del mar si no hay relieve).
     const orden = map.getStyle().layers.map((l) => l.id);
-    // Carta: también encima del agua de OSM del plano de ciudad (si no, a z14–17 el mar volvía a ser un color plano).
-    const bajo = carta ? [...base, 'plano-agua', 'plano-agua-seca'] : base;
+    // Carta: también encima del agua de OSM del plano de ciudad (si no, a z14–17 el mar volvía a ser un color plano). Y el agua
+    // fiel de Tierra a escala de calle (sobrePlano, 23-11): su plano pinta el mar de OSM en el azul del estilo.
+    const bajo = carta || sobrePlano ? [...base, 'plano-agua', 'plano-agua-seca'] : base;
     const i = Math.max(...bajo.map((id) => orden.indexOf(id)));
     map.addLayer(capa, orden[i + 1]);
   }
@@ -1002,7 +1027,7 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
     // Cambio de estilo en caliente: se recoloca (la carta va por encima del agua del plano).
     map.removeLayer(ID_AGUA);
     capa.carta = carta;
-    return fijarAgua(map, activa, t, sol, carta, soloCalle);
+    return fijarAgua(map, activa, t, sol, carta, soloCalle, sobrePlano);
   }
   capa.carta = carta;
   const cambiaCalle = capa.soloCalle !== soloCalle;

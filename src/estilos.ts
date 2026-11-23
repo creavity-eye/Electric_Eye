@@ -6,7 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
-import {FUENTE_GEBCO, ID_GEBCO_DATOS, SOL} from './agua-viva';
+import {FUENTE_GEBCO, ID_GEBCO_DATOS, ID_GEBCO_TIERRA, SOL} from './agua-viva';
 import {TINTAS_MAR, tintasMar} from './tintas-mar';
 import {solMapa} from './sol-mapa';
 import {CATALOGO_ESTILOS} from '../servidor/catalogo-estilos.mjs';
@@ -885,7 +885,7 @@ const capasBase = (id: EstiloId, c: Paleta, o: OpcionesEstilo, rampa: [number, s
       capas.push(...marDegradado(['#1B4F78', 200, '#164369', 1000, '#123A5D', 2000, '#0F3152', 3000, '#0C2947',
         4000, '#0A223D', 5000, '#081C34', 6000, '#06162B'],
         ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0] + 1, 1, TIERRA_FOTO[1] + 1, 0] as unknown as ExpressionSpecification));
-      capas.push({id: 'mar-gebco-tierra', type: 'color-relief', source: FUENTE_GEBCO, minzoom: TIERRA_FOTO[0] + 1, paint: {
+      capas.push({id: ID_GEBCO_TIERRA, type: 'color-relief', source: FUENTE_GEBCO, minzoom: TIERRA_FOTO[0] + 1, paint: {
         'color-relief-color': ['interpolate', ['linear'], ['elevation'],
           ...RAMPA_MAR_HIPERREAL.flatMap(([m, col]) => [m, col])] as unknown as ExpressionSpecification,
         'color-relief-opacity': ['interpolate', ['linear'], ['zoom'], TIERRA_FOTO[0] + 1, 0, TIERRA_FOTO[1] + 1, 1, 10, 1, 11.5, 0] as unknown as ExpressionSpecification,
