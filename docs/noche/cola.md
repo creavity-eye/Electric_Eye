@@ -181,3 +181,7 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `nuuk-grabado-marsella` | Franjas del mar de Nuuk a z17 (luz del relieve sobre tierra de NE pintada de mar), grabado con líneas equiespaciadas (Jobard–Lefer), rayas de Marsella minimal z17 (previas) | ✅ | | d75a40de1 (franjas de Nuuk por la luz del relieve, pantalanes de Marsella, grabado Jobard–Lefer); noche-encendido también en d75a40de1 |
 | `golfo-gpu-2` | Cuadrícula del golfo que SIGUE en la RTX 4050 (render 5 del PC, f1a4df7af) + hallazgos del juez del PC (23 % repetidos, congelado t56, escala t32, mar t10, relieve t26) | ✅ | 9c278fad6 | causa: el PC sin GEBCO local caía a Terrarium de AWS (agua de SRTM junto a la costa); respaldo NOAA ETOPO 2022. Falta confirmarlo con el render del PC |
 | `jarkov-marsella-z17` | Járkov satélite/Tierra z17 (borrón 5,85/5,89 < 6,5) y Marsella minimal z17 (rayas 5,18 > 5) | ✅ | c5a9f7461 | Járkov z17 10,35/10,16; Marsella minimal rayas 4,01 |
+| `reel-espacial-cero` | Cero errores en la transición espacial: ESCALA t32, QUEMADO t26, golfo azul marino; juez APROBADO en las 4 variantes | 🔄 | | |
+| `noche-luz-iss` | Noche de ciudad: fracción encendida, sodio de los tonos medios y grano frente a la ISS, en el navegador | 🔄 | | |
+| `jarkov-nuuk-real` | Járkov z17 con surcos por parcela y mar de Nuuk como Bing aéreo (juez absoluto) | 🔄 | | |
+| `render-pc-robusto` | El render del reel termina en el PC (RTX 4050): peticiones sin cola en t40–50, página caída en t30–40, 2.ª página que no debía abrirse | 🔄 | | |
