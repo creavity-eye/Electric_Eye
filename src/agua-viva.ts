@@ -484,6 +484,7 @@ void main() {
   // Color por región (2.ª vuelta, 12-11): el de la MISMA foto (Sentinel-2 cloudless de EOX) a ~10 km por píxel, solo en
   // el mar (execution/preparar_agua_color.py). Urabá sale verde turbio (45, 67, 65; Sentinel-2 del golfo 45, 66, 67), el
   // Mediterráneo de Marsella azul (28, 36, 45), el Pacífico azul marino. Encima, la variación de gran escala y la pluma.
+  vec3 quitado = vec3(0.0); // aire de la columna quitado al agua fiel (ver abajo): el oleaje no lo pierde
   if (u_hayColor > 0.5) {
     vec3 reg = textureLod(u_colorAgua, v_m / 1024.0, 0.0).rgb;
     // Transparencia del agua por su color (13-11, «mar claro»): agua clara oligotrófica = azul con poco verde (G/B ≤ 0,6:
@@ -496,7 +497,9 @@ void main() {
     // (Bing y Esri en Nuuk, Marsella, Reikiavik, Tromsø y Estocolmo; mediana EOX − aérea): (8, 15, 24) niveles, en proporción
     // 0,33 : 0,62 : 1, la del cielo de Rayleigh (0,30 : 0,59 : 1). Nuuk: (9, 26, 46) → (1, 11, 22), Bing (1, 14, 23).
     // Se quita la parte de la columna que queda por ENCIMA de la cámara (u_aire = 1 − e^(−h/8,5 km) es la que queda debajo).
+    vec3 reg0 = reg;
     reg = max(reg - ATM_SATELITE * u_fiel * (1.0 - u_aire), reg * 0.15);
+    quitado = (reg0 - reg) * (1.0 + 0.30 * gran + 0.15 * med + 0.10 * meso);
     // La foto de satélite es luz de mediodía al nadir y apagada por la atmósfera: el agua vista en oblicuo con cielo de
     // tarde no baja tanto en el mar hondo (AI Telly, mar abierto: lum 0,20). Luz 0,15 + 0,5·L (Urabá 0,24 → 0,27;
     // Mediterráneo 0,08 → 0,19; Pacífico 0,10 → 0,20) en oblicuo, mismo tono. Saturación ×1,35 en el agua turbia (calibrado en
@@ -540,6 +543,10 @@ void main() {
   vec2 wsl = mat2(0.94, 0.34, -0.34, 0.94) * mod(v_m * 130.0, 512.0);
   float verSlick = smoothstep(9.5, 12.0, u_zoom);
   float slick = verSlick > 0.0 ? fbm(vec2(wsl.x, wsl.y * 3.5) + 3.7) - 0.5 : 0.0;  // bajo z9,5 no se ve: no se calcula
+  // Las vetas, el relieve del oleaje y el mar de fondo son luz reflejada que se SUMA (cielo según la pendiente): al quitar el
+  // aire de la columna al agua fiel su contraste no baja con ella (Nuuk z17: el oleaje caía de 0,4 a 0,2 niveles, por debajo
+  // de la foto ampliada). Se modula el cuerpo con el aire puesto y luego se quita el aire.
+  cuerpo += quitado;
   cuerpo *= 1.0 + 0.10 * slick * verSlick;
   // Luz de la tarde sobre el cuerpo del agua: algo más cálida, como la tierra del mismo fotograma (sin pasar el rojo
   // del azul: el agua sigue azul ≥ rojo).
@@ -569,6 +576,7 @@ void main() {
   cuerpo *= 1.0 + relieve;
   // Mar de fondo, solo mar adentro (más allá de la plataforma; la costa y los puertos no lo reciben).
   if (marAdentro > 0.0 && u_modFondo > 0.0) cuerpo *= 1.0 + u_modFondo * marDeFondo(dm, fp) * marAdentro;  // solo mar adentro: fuera no cuesta
+  cuerpo = max(cuerpo - quitado, vec3(0.0));
   // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
   // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
   // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).

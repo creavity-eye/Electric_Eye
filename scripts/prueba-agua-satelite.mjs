@@ -148,8 +148,13 @@ print(json.dumps({'frac':float(m.mean()),'luz':float(l[m].mean()/255) if m.any()
     if (mar.gb != null && mar.gb > 0.8) mal(`Nuuk z17 ${estilo}: mar turquesa (G/B ${mar.gb.toFixed(2)}; real 0,61)`);
     // En el hiperreal el agua es siempre la del sombreador (nunca la foto ampliada): basta con que no sea más lisa que ella
     // (0,29); su oleaje fino sobre el azul noche da 0,39 (17-11), el turquesa de antes 0,67 con las manchas del fondo.
-    const minFino = estilo === 'satelite' ? 0.4 : 0.33;
-    if (mar.fino != null && mar.fino < minFino) mal(`Nuuk z17 ${estilo}: el mar es la foto ampliada, sin oleaje (detalle ${mar.fino.toFixed(2)} < ${minFino})`);
+    // Relativo a la luz del mar (23-11): al quitar el aire de la columna el mar real es la mitad de claro (luz 0,11 → 0,056) y el
+    // mismo oleaje da la mitad de niveles; lo que se exige es su contraste RELATIVO. La foto EOX ampliada de main daba 0,29
+    // niveles sobre luz ~0,10 (1,1 %); el oleaje del satélite y del hiperreal, 0,27 sobre 0,056 (1,9 %). Tierra (sin película)
+    // lo enseña más flojo (1,0 %): se le exige no ser una lámina (su mar de antes, el azul liso del plano: 0,08 sobre 0,27, 0,1 %).
+    const rel = mar.fino != null && mar.luz ? mar.fino / (mar.luz * 255) : null;
+    const minRel = estilo === 'tierra' ? 0.007 : 0.015;
+    if (rel != null && rel < minRel) mal(`Nuuk z17 ${estilo}: el mar no tiene oleaje (detalle ${mar.fino.toFixed(2)} = ${(100 * rel).toFixed(2)} % de su luz < ${(100 * minRel).toFixed(1)} %)`);
   }
   }
 }
