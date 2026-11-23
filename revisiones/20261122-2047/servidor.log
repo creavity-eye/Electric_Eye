@@ -37,3 +37,7 @@ Program Info Log:
 
 
   [render 2] pieza 4 (40.0–50.0 s) falló (la página 2 no avanzó en 300 s (colgada)); la repito (1/3)
+  El render falló: 3 fotogramas seguidos esperaron en vano a que cargara el mapa (¿sin internet?). Paro el render para no hacer un vídeo a medias; revisa la conexión y vuelve a lanzarlo.
+  Reintento 1/2 en 15 s
+  [render] Sigo donde iba: 3 de 8 piezas ya estaban hechas en disco (1145/2280 fotogramas).
+  Render en paralelo: 2 página(s) · 8 piezas (5 por hacer) de 2280 fotogramas
