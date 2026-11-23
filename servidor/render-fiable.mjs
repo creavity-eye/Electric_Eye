@@ -6,10 +6,11 @@
 //   · RitmoRender: fotogramas por segundo REALES en una ventana deslizante (cuenta también lo que se rehace) y lo que queda
 //     con los fotogramas que de verdad faltan; sin fotogramas nuevos, no hay «quedan ~0:00» sino «sin avance desde hace…».
 //   · textoEstado: el estado en español claro para salidas/estado-render.txt (lo lee y sube scripts/pc/render-revision.ps1).
-//   · decidirEscalado: si una página más no da al menos un 10 % más de fotogramas por segundo, se retira (GPU saturada).
+//   · decidirEscalado + ritmoCoste: si una página más no da al menos un 10 % más de COSTE dibujado por segundo, se retira.
+//   · esFalloTarjeta + MemoriaPaginas: una página caída por la tarjeta deja el render en una página (y la tarjeta lo recuerda).
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 
 /** JSON con las claves ordenadas: el mismo proyecto da siempre la misma clave. */
 export const jsonEstable = (v) => {
@@ -237,6 +238,61 @@ export const decidirEscalado = (previo, ahora, ganancia = 0.1) => {
   if (!(previo > 0) || !(ahora > 0)) return 'seguir';
   return ahora >= previo * (1 + ganancia) ? 'seguir' : 'retirar';
 };
+
+/**
+ * Ritmo del banco por COSTE, no por fotogramas (22-11, render del PC 20:47: la página 1 dibujaba el relevo mapa → órbita,
+ * 0,12 fotogramas/s, y la 2.ª abrió en la órbita, ~4 veces más barata: el total pasó a 0,44 fotogramas/s, el banco dio la
+ * 2.ª página por buena y la tarjeta de 6 GB se cayó con las dos). Cada fotograma pesa lo que cuesta (pesosFotogramas de
+ * servidor/tramos.mjs: 1 con mapa, 0,25 con el mapa tapado por la órbita): `marcas` = [[ms, peso]] y el ritmo es el coste
+ * dibujado por segundo en los últimos `s` segundos.
+ */
+export const ritmoCoste = (marcas, s, ahora = Date.now()) => {
+  const desde = ahora - s * 1000;
+  let suma = 0;
+  for (let i = marcas.length - 1; i >= 0 && marcas[i][0] >= desde; i--) suma += marcas[i][1];
+  return suma / s;
+};
+
+/**
+ * ¿El fallo de una página es de la tarjeta gráfica? (proceso de la página caído por memoria, contexto WebGL perdido,
+ * navegador que ya no da WebGL2 tras varios fallos del proceso de la GPU). Con dos páginas en una tarjeta de portátil
+ * (RTX 4050, 6 GB) es la memoria de vídeo: el render sigue con UNA página y un navegador nuevo.
+ */
+export const esFalloTarjeta = (motivo) =>
+  /se cay[óo]|crash|contexto webgl|context.?lost|webgl2? is required|GPUInitializationError|sin webgl|out of memory|VALIDATE_STATUS/i.test(String(motivo ?? ''));
+
+/**
+ * Páginas que caben en cada tarjeta gráfica, aprendidas de renders anteriores: si con dos páginas la tarjeta se cayó (o
+ * una más no sumaba velocidad), el siguiente render en esa tarjeta (o el reintento del mismo) abre solo las que caben, sin
+ * volver a probar a costa de otra caída. Caduca a los `dias` días (controladores nuevos, otra carga del PC).
+ */
+export class MemoriaPaginas {
+  constructor(ruta, {dias = 3, ahora = Date.now} = {}) {
+    Object.assign(this, {ruta, dias, ahora});
+  }
+  leerTodo() {
+    return leerJson(this.ruta) ?? {};
+  }
+  /** {max, motivo, fecha} de la tarjeta o null (sin medida o caducada). */
+  de(tarjeta) {
+    const m = this.leerTodo()[String(tarjeta ?? '')];
+    if (!m || !(m.max >= 1)) return null;
+    return this.ahora() - Date.parse(m.fecha) < this.dias * 86400e3 ? m : null;
+  }
+  /** Anota que en `tarjeta` caben como mucho `max` páginas (solo baja, nunca sube por sí sola). */
+  anotar(tarjeta, max, motivo) {
+    if (!tarjeta) return;
+    const todo = this.leerTodo();
+    const previo = this.de(tarjeta);
+    todo[String(tarjeta)] = {max: Math.max(1, Math.min(max, previo?.max ?? Infinity)), motivo, fecha: new Date(this.ahora()).toISOString()};
+    try {
+      mkdirSync(dirname(this.ruta), {recursive: true});
+      escribirAtomico(this.ruta, JSON.stringify(todo, null, 1));
+    } catch {
+      /* sin disco: vale para este render (el trabajo también lo guarda) */
+    }
+  }
+}
 
 const dos = (x) => String(x).padStart(2, '0');
 export const hora = (ms) => {

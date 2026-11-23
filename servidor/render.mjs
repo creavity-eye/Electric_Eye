@@ -13,7 +13,8 @@ import {chromium} from 'playwright-core';
 import {spawnSync} from 'node:child_process';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {combinarCalidad, pesoPieza, pesosFotogramas, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
-import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, RitmoRender, textoEstado, trabajosPendientes} from './render-fiable.mjs';
+import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, esFalloTarjeta, MemoriaPaginas, RitmoRender, ritmoCoste, textoEstado,
+  trabajosPendientes} from './render-fiable.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
 // EE_RENDER_TRILINEAL=0 desactiva el filtrado trilineal del relieve.
 const ajustes = new URLSearchParams();
@@ -358,8 +359,15 @@ const opcionesNavegador = () => {
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i;
 /** Tarjeta integrada en la CPU (Radeon 780M del Ryzen 7840HS, Intel UHD/Iris): dibuja, pero mucho más lenta que la NVIDIA. */
 const INTEGRADA = /intel|radeon\(tm\) \d{3}m|radeon \d{3}m|radeon graphics|vega \d+ graphics/i;
-/** 'software' | 'integrada' | 'dedicada' (lo que se lee en WEBGL_debug_renderer_info). */
-export const clasificarTarjeta = (tarjeta) => (SOFTWARE.test(tarjeta) ? 'software' : INTEGRADA.test(tarjeta) ? 'integrada' : 'dedicada');
+/** Sin WebGL2 en la página (o sin poder leerlo): ese navegador no sirve para el render (lo que decía «WebGL2 is required»). */
+const SIN_WEBGL = /^(sin WebGL|desconocida)$/;
+/**
+ * 'sin-webgl' | 'software' | 'integrada' | 'dedicada' (lo que se lee en WEBGL_debug_renderer_info). «sin WebGL» contaba como
+ * dedicada (22-11, PC: tras caerse el proceso de la GPU, un navegador sin WebGL2 se aceptaba y la pieza fallaba al abrir el
+ * mapa con «WebGL2 is required»): ahora se descarta y se prueba otra configuración.
+ */
+export const clasificarTarjeta = (tarjeta) => (SIN_WEBGL.test(String(tarjeta ?? 'desconocida')) ? 'sin-webgl'
+  : SOFTWARE.test(tarjeta) ? 'software' : INTEGRADA.test(tarjeta) ? 'integrada' : 'dedicada');
 /** ¿Tiene el PC una NVIDIA? (Windows: lista de tarjetas del sistema, leída una vez). */
 let hayNvidia = null;
 const pcConNvidia = () => {
@@ -429,6 +437,13 @@ const abrirNavegador = async (abortado = () => false, abierto = () => undefined)
       const pag = await lanzado.nav.newPage({viewport: {width: 1280, height: 800}});
       const tarjeta = await leerTarjeta(pag);
       const clase = clasificarTarjeta(tarjeta);
+      if (clase === 'sin-webgl') {
+        // Ni WebGL2: no se usa nunca (ni como reserva). Suele ser la tarjeta ocupada por otro navegador o recién caída.
+        console.log(`  [render] ${o.channel ?? 'navegador'} no da WebGL2 (${tarjeta}); pruebo otra configuración.`);
+        ultimo = new Error(`el navegador no da WebGL2 (${tarjeta})`);
+        await cerrarNavegador(lanzado);
+        continue;
+      }
       if (clase === 'dedicada' || (clase === 'integrada' && !quiereDedicada) || process.platform === 'linux') {
         if (reserva) await cerrarNavegador(reserva);
         return {...lanzado, pag, tarjeta, gpu: clase !== 'software', clase};
@@ -444,6 +459,7 @@ const abrirNavegador = async (abortado = () => false, abierto = () => undefined)
     }
   }
   if (reserva) return reserva;
+  if (/WebGL2/.test(String(ultimo?.message))) throw new Error(`Ningún navegador da WebGL2 ahora mismo (${ultimo.message}): la tarjeta gráfica está ocupada o se acaba de caer.`);
   throw new Error(`No encontré Edge ni Chrome para renderizar en segundo plano (${String(ultimo?.message ?? ultimo ?? 'cancelado').split('\n')[0]}).`);
 };
 
@@ -713,6 +729,9 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   pag.on('crash', () => alFallo(new Error('la página del render se cayó (falta de memoria o de la tarjeta gráfica)')));
   (lanzado ?? abierto).nav?.on?.('disconnected', () => alFallo(new Error('el navegador de la página se cerró')));
   await pag.exposeFunction('eeProgresoPieza', (k, h) => alProgreso(k, h));
+  // Contexto WebGL perdido (src/render.ts lo avisa desde cualquier lienzo: mapa, Tierra 3D, composición): esa página ya no
+  // dibuja bien (programas sin validar, «Shader Error 1282»), así que se cierra YA y su pieza se repite en otro navegador.
+  await pag.exposeFunction('eeContextoPerdido', (quien) => alFallo(new Error(`la página perdió el contexto WebGL (${String(quien ?? 'lienzo').slice(0, 40)}): memoria de la tarjeta gráfica`)));
   await pag.exposeFunction('eeTeselasAgotadas', () => (t.agotadoAhora = true));
   // Lo que envía la página (vídeo de la pieza, hojas y fotogramas de revisión) se queda aquí: nunca sale a la red.
   await pag.route((u) => u.pathname === '/__ee-pieza', async (ruta) => {
@@ -758,23 +777,33 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
  * el primer intento de la pieza 1, a mitad): «[fallar-pieza]» falla; «[colgar-pieza]» se cuelga hasta que se cierra;
  * «[colgar-duro]» se cuelga y NO contesta al cierre (navegador que no muere); «[caer-pieza]» la página se cae (crash) y la
  * llamada nunca vuelve; «[lenta-pieza]» va 40 veces más lenta (con latido); «[parar-todo]» ninguna página vuelve a dar
- * fotogramas (pero siguen vivas); «[gpu-saturada]» cada fotograma tarda tanto más cuantas más páginas hay abiertas.
+ * fotogramas (pero siguen vivas); «[gpu-saturada]» cada fotograma tarda tanto más cuantas más páginas hay abiertas;
+ * «[coste]» cada fotograma tarda lo que pesa (pesosFotogramas: la órbita, 1/4); «[contexto-perdido]» la página pierde el
+ * contexto WebGL y, desde entonces, un navegador que se abra con otra página viva no da WebGL2 (la tarjeta, llena).
+ * La tarjeta simulada lleva el nombre del proyecto: lo que aprende una prueba (MemoriaPaginas) no cambia las demás.
  */
-let simuladasAbiertas = 0;
+let simuladasAbiertas = 0, tarjetaLlenaSimulada = false;
 const abrirTrabajadorSimulado = async (t, ctl, w, {alProgreso, alLatido, alFallo, recibir}) => {
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   await esperar(Number(process.env.EE_RENDER_SIMULADO_PREPARAR ?? 300));
   alLatido();
+  const nombre = String(t.proyecto?.nombre);
+  if (nombre.includes('[contexto-perdido]') && tarjetaLlenaSimulada && simuladasAbiertas > 0) {
+    throw new Error('page.evaluate: GPUInitializationError: WebGL2 is required to display this map (simulado: la tarjeta sigue llena)');
+  }
   let cerrado = false, cancelado = false;
   simuladasAbiertas++;
   const intentos = (t.intentosSimulados ??= new Map());
-  const nombre = String(t.proyecto?.nombre);
-  return {tarjeta: 'simulada', gpu: true, codificador: 'simulado', pid: null,
+  const fpsSim = t.proyecto?.fps ?? 30;
+  const pesosSim = nombre.includes('[coste]') ? pesosFotogramas(t.proyecto, Math.round(t.proyecto.duracion * fpsSim), fpsSim) : null;
+  return {tarjeta: `simulada ${nombre}`, gpu: true, codificador: 'simulado', pid: null,
     pieza: async (k, desde, hasta) => {
       cancelado = false;
       const n = (intentos.get(k) ?? 0) + 1;
       intentos.set(k, n);
       t.piezasEmpezadas = (t.piezasEmpezadas ?? 0) + 1;
+      // Para las pruebas: cuántas páginas dibujan a la vez al empezar cada pieza (prueba-render-fiable.mjs lo lee).
+      console.log(`  [sim] ${Date.now()} página ${w + 1} empieza la pieza ${k} con ${simuladasAbiertas} página(s) abiertas`);
       for (let i = desde; i < hasta; i++) {
         if (cerrado) throw new Error('Navegador cerrado');
         if (cancelado) throw new Error('Exportación cancelada');
@@ -791,9 +820,16 @@ const abrirTrabajadorSimulado = async (t, ctl, w, {alProgreso, alLatido, alFallo
           }
           if (cerrado) throw new Error('Navegador cerrado');
         }
+        // Con dos páginas dibujando, la primera que pasa por la mitad de una pieza pierde el contexto (una vez por trabajo).
+        if (nombre.includes('[contexto-perdido]') && !t.perdidaSimulada && simuladasAbiertas >= 2 && i === Math.floor((desde + hasta) / 2)) {
+          t.perdidaSimulada = tarjetaLlenaSimulada = true;
+          console.log(`  [sim] ${Date.now()} contexto perdido en la página ${w + 1}`);
+          alFallo(new Error('la página perdió el contexto WebGL (simulado): memoria de la tarjeta gráfica'));
+          await new Promise(() => undefined);
+        }
         const lenta = nombre.includes('[lenta-pieza]') && k === 1 && n === 1 ? 40 : 1;
         const saturada = nombre.includes('[gpu-saturada]') ? Math.max(1, simuladasAbiertas) : 1;
-        await esperar(SIMULADO * lenta * saturada);
+        await esperar(SIMULADO * lenta * saturada * (pesosSim?.[i] ?? 1));
         if (cerrado) throw new Error('Navegador cerrado');
         alProgreso(k, i - desde + 1);
       }
@@ -828,9 +864,14 @@ const motorTramos = async (t, ctl, nPedido) => {
     const casa = guardado?.piezas?.length && guardado.total === total && guardado.piezas.at(-1).hasta === total;
     const reparto = casa ? guardado.piezas : repartirPiezas(total, fps, segundosPieza(total, fps, n0));
     const piezas = reparto.map(({k, desde, hasta}) => ({k, desde, hasta, intentos: 0, archivo: null, resultado: null, hojas: new Map()}));
-    t.tramos = {n: n0, piezas, hojas: new Map(), fotogramas: new Map(), reanudadas: 0, duplicadas: 0};
+    t.tramos = {n: n0, piezas, hojas: new Map(), fotogramas: new Map(), reanudadas: 0, duplicadas: 0,
+      // Páginas que caben (una caída de la tarjeta o un banco sin ganancia lo bajan): viaja en el reintento y en el disco.
+      maxPaginas: casa && guardado.maxPaginas >= 1 ? guardado.maxPaginas : null};
   }
   const tr = t.tramos;
+  // Lo aprendido en renders anteriores en ESTA tarjeta (salidas/paginas-tarjeta.json): con 2 páginas se cayó o no sumaba.
+  const memoriaPaginas = PERSISTIR ? new MemoriaPaginas(join(DIR_SALIDAS_LOCAL, 'paginas-tarjeta.json')) : null;
+  const maxPaginas = () => Math.min(tr.maxPaginas ?? Infinity, (t.gpu !== false && memoriaPaginas?.de(t.tarjeta)?.max) || Infinity);
   if (PERSISTIR) try {
     almacen.guardar({id: t.id, total, fps, piezas: tr.piezas.map(({k, desde, hasta}) => ({k, desde, hasta})), estado: 'en marcha',
       creado: t.encargado ? new Date(t.encargado).toISOString() : new Date().toISOString(), encargo: encargoDe(t)});
@@ -856,13 +897,10 @@ const motorTramos = async (t, ctl, nPedido) => {
   const colas = repartirTrabajadores(pendientes.length ? pendientes : [], tr.n, pesos);
   t.tramosActivos = colas.length;
   const ritmo = new RitmoRender({minS: Math.min(20, BANCO_S)});
-  const marcas = []; // instantes de cada fotograma dibujado (banco: ritmo antes y después de abrir una página)
-  const ritmoUltimos = (s) => {
-    const desde = Date.now() - s * 1000;
-    let n = 0;
-    for (let i = marcas.length - 1; i >= 0 && marcas[i] >= desde; i--) n++;
-    return n / s;
-  };
+  // [instante, coste] de cada fotograma dibujado (banco: COSTE por segundo antes y después de abrir una página; los
+  // fotogramas de la órbita pesan ~1/4 de los del mapa y contarlos como iguales daba por buena una página que estorbaba).
+  const marcas = [];
+  const ritmoUltimos = (s) => ritmoCoste(marcas, s);
   let ultimoAvance = Date.now(), maxReal = progreso.real;
   const avisar = () => {
     if (progreso.real > maxReal) { maxReal = progreso.real; ultimoAvance = Date.now(); }
@@ -890,6 +928,30 @@ const motorTramos = async (t, ctl, nPedido) => {
   const MEM_CRITICA = Number(process.env.EE_RENDER_MEM_CRITICA_GB ?? 1.2);
   const vivos = new Set();
   let parado = false; // el banco o la memoria dicen que no se abran más páginas
+  /**
+   * La tarjeta gráfica no da para varias páginas (una se cayó o perdió el contexto WebGL con otra abierta; 22-11, RTX 4050
+   * de 6 GB con el relevo mapa → órbita en una y la órbita en otra): desde ya, una sola página (no se abren más; la que
+   * falló se retira si queda otra viva y, si era la única, se repite en un navegador NUEVO). Se guarda en el trabajo (el
+   * reintento y el relanzado del PC siguen con una) y, si había más de una abierta, en la memoria de la tarjeta.
+   */
+  const limitarAUnaPagina = (motivo, w) => {
+    const otras = [...vivos].filter((v) => v !== w);
+    const conOtras = otras.length > 0;
+    parado = true;
+    // Si quedan dos o más vivas, solo sigue la primera: las demás se retiran ya (su pieza vuelve a la cola sin contar fallo).
+    for (const o of trabajadores) {
+      if (o.w === w || o.w === otras[0] || !vivos.has(o.w) || o.estado === 'cerrada') continue;
+      const m = 'la tarjeta gráfica no da para varias páginas';
+      if (o.pieza) { o.retirarse = m; o.romper(new Error(m)); } else o.retirar = m;
+    }
+    if ((tr.maxPaginas ?? Infinity) > 1) {
+      tr.maxPaginas = 1;
+      console.log(`  [render] la tarjeta gráfica no aguanta varias páginas (${motivo}): sigo con UNA`);
+      t.escalado = `1 página: con más, la tarjeta gráfica falló (${motivo})`;
+      if (PERSISTIR) try { almacen.guardar({maxPaginas: 1}); } catch { /* sin disco: vale en memoria */ }
+    }
+    if (conOtras) memoriaPaginas?.anotar(t.tarjeta, 1, `con 2 páginas: ${motivo}`);
+  };
   const retirar = (w, motivo) => {
     vivos.delete(w);
     const otras = [...vivos].filter((v) => v !== w);
@@ -1024,7 +1086,7 @@ const motorTramos = async (t, ctl, nPedido) => {
                   if (tw.ultimo) tw.duraciones.push((ahora - tw.ultimo) / (h - tw.hechos));
                   if (tw.duraciones.length > 30) tw.duraciones.shift();
                   ritmo.contar(h - tw.hechos);
-                  for (let j = tw.hechos; j < h; j++) marcas.push(ahora);
+                  for (let j = tw.hechos; j < h; j++) marcas.push([ahora, pesos[tw.pieza.desde + j] ?? 1]);
                   tw.ultimo = ahora;
                   tw.hechos = h;
                   tw.estado = 'dibujando';
@@ -1112,6 +1174,10 @@ const motorTramos = async (t, ctl, nPedido) => {
             continue;
           }
           const motivo = String((tw.fallo ?? e)?.message ?? e).split('\n')[0];
+          // Fallo de la tarjeta (página caída, contexto WebGL perdido, sin WebGL2) con la GPU: una sola página desde ya.
+          const deTarjeta = t.gpu !== false && esFalloTarjeta(motivo);
+          const conOtras = [...vivos].some((v) => v !== w);
+          if (deTarjeta) limitarAUnaPagina(motivo, w);
           pz.intentos++;
           pz.duplicada = false;
           // Si su duplicado sigue en marcha, la pieza no vuelve a la cola: la termina la otra página.
@@ -1127,6 +1193,9 @@ const motorTramos = async (t, ctl, nPedido) => {
           t.aviso = t.avisoPiezas = `Pieza ${(pz.desde / fps).toFixed(0)}–${(pz.hasta / fps).toFixed(0)} s repetida tras: ${motivo}`;
           t.ultimoError = `${new Date().toTimeString().slice(0, 8)} · página ${w + 1}: ${motivo}`;
           if (!otroLaHace) cola.unshift(pz);
+          // Con otra página viva, la que falló por la tarjeta se retira (sus piezas pasan a la viva) y no se abre otra;
+          // si era la única, se repite en un navegador nuevo (perfil limpio, con WebGL2 comprobado al abrirlo).
+          if (deTarjeta && conOtras && retirar(w, 'la tarjeta gráfica no da para dos páginas')) break;
           await esperarMs(Math.min(PAUSA_REINTENTO_MS, 5000));
         } finally {
           tw.pieza = null;
@@ -1204,9 +1273,16 @@ const motorTramos = async (t, ctl, nPedido) => {
       await esperarHasta(() => ritmo.fps() != null, Math.max(240000, BANCO_S * 4000));
       const f1 = ritmo.fps();
       if (f1) {
-        const quedan = total - progreso.real;
-        const planN = colas.filter((c) => c.length).length || 1;
-        const una = quedan / f1, conN = quedan / (f1 * eficaces(planN));
+        // Lo que queda y el ritmo, por COSTE (los fotogramas de la órbita valen ~1/4): con fotogramas, la página 1 en el
+        // relevo (caro) daba «~4 h» para un vídeo cuya segunda mitad es órbita barata.
+        const medidoS = Math.max(1, Math.min(120, (Date.now() - (marcas[0]?.[0] ?? Date.now())) / 1000));
+        const c1 = ritmoCoste(marcas, medidoS);
+        let queda = 0;
+        for (const pz of tr.piezas) if (!pz.resultado) queda += pesoPieza(pz, pesos);
+        // Las páginas del plan son las que se van a abrir (no las colas con piezas: la 1.ª ya tomó la suya y su cola
+        // quedaba vacía; el aviso decía «1 página» y se abría la 2.ª igual).
+        const planN = Math.max(1, Math.min(colas.length, maxPaginas()));
+        const una = c1 > 0 ? queda / c1 : (total - progreso.real) / f1, conN = una / eficaces(planN);
         t.prevision = `banco de la página 1: ${f1.toFixed(2).replace('.', ',')} fotogramas/s → ~${duracionTexto(una)} con 1 página` +
           (planN > 1 ? `, ~${duracionTexto(conN)} si ${planN} páginas rinden como se espera (se mide al abrirlas)` : '');
         console.log(`  Previsión: ${t.prevision}`);
@@ -1217,10 +1293,19 @@ const motorTramos = async (t, ctl, nPedido) => {
           console.log(`  ⚠ ${t.aviso}`);
         }
       }
-      // De una en una, solo con memoria libre de sobra y mientras cada página nueva sume ritmo.
+      // De una en una, solo con memoria libre de sobra, mientras quepan en la tarjeta y cada página nueva sume ritmo.
       for (let w = 1; w < colas.length && !parado; w++) {
         if (!colas[w].length) continue;
         if (todasHechas() || fatal || ctl.abortado) break;
+        if (w >= maxPaginas()) {
+          // Sus piezas las roba la página viva (robar): el vídeo sale entero con las páginas que caben.
+          const m = memoriaPaginas?.de(t.tarjeta);
+          console.log(`  [render ${w + 1}] no abro la página ${w + 1}: en esta tarjeta caben ${maxPaginas()} ` +
+            `(${tr.maxPaginas === maxPaginas() ? 'este render' : `medido el ${String(m?.fecha ?? '').slice(0, 10)}`}: ${m?.motivo ?? t.escalado ?? 'la tarjeta falló'})`);
+          t.escalado ??= `${w} página(s): en esta tarjeta no caben más (${m?.motivo ?? 'medido antes'})`;
+          parado = true;
+          break;
+        }
         if (libreGB() < MEM_ABRIR) {
           // Sus piezas quedan sin dueño: las roban las páginas vivas (robar), nunca se pierden.
           console.log(`  [render ${w + 1}] no abro más páginas: ${libreGB().toFixed(1)} GB libres < ${MEM_ABRIR} GB; sus piezas las hacen las demás`);
@@ -1236,12 +1321,14 @@ const motorTramos = async (t, ctl, nPedido) => {
         if (todasHechas() || fatal || ctl.abortado) break;
         const despues = ritmoUltimos(BANCO_S);
         if (decidirEscalado(antes, despues) === 'retirar' && vivos.size > 1) {
-          console.log(`  [render ${w + 1}] la página ${w + 1} no suma velocidad (${coma2(antes)} → ${coma2(despues)} fotogramas/s): la cierro y no abro más`);
-          t.escalado = `${w} página(s): una más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} fotogramas/s)`;
+          console.log(`  [render ${w + 1}] la página ${w + 1} no suma velocidad (${coma2(antes)} → ${coma2(despues)} de coste/s, en fotogramas del mapa): la cierro y no abro más`);
+          t.escalado = `${w} página(s): una más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} de coste/s)`;
           parado = true;
+          tr.maxPaginas = Math.min(tr.maxPaginas ?? Infinity, w);
+          memoriaPaginas?.anotar(t.tarjeta, w, `una página más no sumaba velocidad (${coma2(antes)} → ${coma2(despues)} de coste/s)`);
           if (tw.pieza) { tw.retirarse = 'no suma velocidad'; tw.romper(new Error('no suma velocidad')); } else tw.retirar = 'no suma velocidad';
         } else {
-          t.escalado = `${w + 1} páginas (${coma2(antes)} → ${coma2(despues)} fotogramas/s al abrir la última)`;
+          t.escalado = `${w + 1} páginas (${coma2(antes)} → ${coma2(despues)} de coste/s al abrir la última)`;
         }
       }
     }
