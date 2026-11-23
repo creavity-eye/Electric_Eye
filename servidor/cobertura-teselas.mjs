@@ -18,6 +18,7 @@ import {rutaDatosGrandes} from './datos-grandes.mjs';
 import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
 import {pintarTejido, rasgosTesela} from './pueblo-teselas.mjs';
+import {parcelasTesela} from './parcelas-osm.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
@@ -310,7 +311,7 @@ const humedad = (X, Y) => {
   return 0.65 * r(X, Y, 0.65, 70) + 0.35 * r(X, Y, 1.24, 23);
 };
 /** Parcela del último `surcos()` (tipo de uso 0…1, tono propio y distancia a la linde en m): la usa pintarFoto para teñirla. */
-export const ULTIMO_SURCO = {tipo: 0, id: 0, borde: 0};
+export const ULTIMO_SURCO = {tipo: 0, id: 0, borde: 0, pista: Infinity};
 export const surcos = (X, Y, mPx = 1, grafico = false) => {
   const COM = 3200;
   const ci = Math.floor(X / COM + 0.3 * ruido(Y / 2000, 3)), cj = Math.floor(Y / COM + 0.3 * ruido(X / 2000, 9));
@@ -356,6 +357,63 @@ export const surcos = (X, Y, mPx = 1, grafico = false) => {
   // Linde: franja de hierba/zanja de 2–4 m más oscura.
   const lw = 2 + 2 * hash(fila, col);
   if (borde < lw + mPx) v = v * 0.4 - 0.55 * Math.max(0, 1 - Math.max(0, borde - lw) / Math.max(mPx, 0.5));
+  return Math.max(-1, Math.min(1, v));
+};
+
+// Fuerzas del grano del campo, calibradas en Járkov z17 contra la foto de Esri del mismo encuadre (execution/medir_campo.py y
+// execution/detector_bache.py sobre la emulación de scripts/prueba-suelo-foto-nitido.mjs): KF grano de matas (de lado LF m),
+// KM pasadas de 6 m. Esri: nitidez 8,8 · fino 1,55 · líneas 0,40 · motas 0,06 ‰; con estas, 8,5 · 1,65 · 0,44 · 0,13 ‰.
+const KF = 0.25, LF = 1.1, KM = 0.4;
+/**
+ * Campo de una parcela REAL de OpenStreetMap a escala de calle (23-11, encargo jarkov-nuuk-real; servidor/parcelas-osm.mjs).
+ * Con parcelas de OSM no se inventa ni la retícula de parcelas ni sus lindes ni su tinte (contradecían la foto: a z14
+ * rectángulos norte–sur sobre los campos en diagonal de Járkov), y el color del campo es el de la foto. Lo que una foto aérea
+ * de 0,3–1 m enseña dentro de un campo (Esri, Járkov z17, execution/medir_campo.py: coherencia del detalle fino 0,40, contraste
+ * fino 1,55 % de la luz, ninguna mota) son LÍNEAS DE SIEMBRA: la densidad del cultivo varía a lo largo de cada pasada de la
+ * sembradora, así que el detalle fino son vetas largas (decenas de metros) y estrechas (1–2 m) en la dirección de las hileras
+ * (`th`: la de los lados largos del campo, encajada en la familia de lindes de su ventana z12), más las bandas de pasada de
+ * 12 m y las rodadas cada 24 m. Las lindes son las aristas reales de farmland y wood (franja de hierba de 2–4 m) y las pistas,
+ * los track de OSM. Nada de grano de suelo de roca: sus motas claras eran el «moteado» (3 ‰ de motas frente a 0,06 ‰).
+ * `tipo`, `borde` y `pista` del último punto quedan en ULTIMO_SURCO. Devuelve [-1, 1].
+ */
+export const surcosParcela = (X, Y, mPx, grafico, th, borde, pista) => {
+  const c = Math.cos(th), sn = Math.sin(th);
+  const a = X * c + Y * sn, b = -X * sn + Y * c; // a: a lo largo de las hileras; b: a lo ancho
+  const ver = (lam) => Math.max(0, Math.min(1, (lam / (2.2 * mPx)) - 0.4));
+  // Uso del campo (labrado, en hileras, rastrojo) sin identificador estable entre teselas: un campo cortado por el borde de
+  // una tesela z14 llega en dos trozos; un ruido de ~600 m anclado al mundo da lo mismo a los dos lados.
+  const tipo = 0.5 + 0.5 * ruido(X / 640 + 31, Y / 640 - 17);
+  ULTIMO_SURCO.tipo = tipo; ULTIMO_SURCO.borde = borde; ULTIMO_SURCO.pista = pista;
+  let v = humedad(X, Y) * (grafico ? 0.14 : 0.08);
+  if (!grafico) {
+    // Vetas de siembra: ruido de valor estirado ×4,5–5 a lo largo de las hileras, dos octavas (2 y 0,65 m a lo ancho); cada
+    // octava solo si se resuelve (≥ ~1 px), si no se apaga en vez de hacer grano.
+    const k = 0.45 * (tipo < 0.35 ? 0.55 : tipo < 0.8 ? 0.75 : 0.45);
+    v += k * (0.4 * ruido(a / 9 + 3.1, b / 2 - 0.7) * ver(2) + 0.6 * ruido(a / 3.5 - 7.3, b / 0.65 + 1.9) * ver(0.65));
+    // Pasadas de pulverizador y sembradora (~6 m a lo ancho, decenas de metros a lo largo): las vetas que la foto de Esri
+    // enseña a z14 (3 m/px) dentro de cada campo.
+    v += KM * (1 - 0.65 * ver(2)) * ruido(a / 45 - 1.3, b / 6 + 8.2) * ver(6); // de cerca la tapan las vetas finas
+    // Grano de las matas y del suelo entre hileras (~0,6 m): isótropo, gaussiano (dos ruidos girados, sin colas: nada de
+    // piedras claras sueltas como en la textura de roca) y flojo; es el detalle de píxel que tiene la foto real.
+    v += KF * 0.7071 * (ruido(X / LF + 5.3, Y / LF - 2.1) + ruido((0.8 * X - 0.6 * Y) / (0.8 * LF) - 9.7, (0.6 * X + 0.8 * Y) / (0.8 * LF) + 4.4)) * ver(0.8 * LF);
+    // Bandas de pasada de 12 m, suaves y con la fase deformada (no una persiana).
+    v += 0.05 * Math.sin((2 * Math.PI * b) / 12 + 6 * ruido(a / 400, b / 400)) * ver(12);
+    // Rodadas cada 24 m (dos huellas de 0,5 m a 1,8 m), rotas: en los campos en hileras y el rastrojo.
+    if (tipo >= 0.35) {
+      const q = ((b + 24 * ruido(X / 900 - 3, Y / 900 + 5)) % 24 + 24) % 24;
+      const h = Math.min(Math.abs(q - 11.1), Math.abs(q - 12.9));
+      // Por debajo del píxel conserva su cantidad (huellas de 2 × 0,5 m: cobertura 1 m / mPx), no se apaga: a z14 (3 m/px) la foto
+      // de Esri aún enseña las rodadas como líneas tenues.
+      v -= 0.16 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * Math.min(1, 1.2 / mPx) * (0.55 + 0.45 * ruido(a / 30 + 3, b / 30 + 1));
+    }
+  }
+  // Simétrico en la foto: la luz se pinta en blanco cálido y la sombra en casi negro con el mismo alfa, y sobre un campo de luz
+  // ~0,3 el blanco mueve ~2,8 veces más que el negro (175 frente a 62 niveles por unidad de alfa): el grano salía en motas
+  // claras (DoG > 3 MAD, 1,3 ‰ frente a 0,06 ‰ de Esri). La parte clara del grano, a ×0,36.
+  if (!grafico && v > 0) v *= 0.36;
+  // Linde real: franja de hierba y zanja de 2–4 m, más oscura.
+  const lw = 2.5 + 1.5 * (0.5 + 0.5 * ruido(a / 300, b / 300));
+  if (borde < lw + mPx) v = v * 0.4 - 0.5 * Math.max(0, 1 - Math.max(0, borde - lw) / Math.max(mPx, 0.5));
   return Math.max(-1, Math.min(1, v));
 };
 
@@ -572,7 +630,7 @@ export const dosel = (X, Y, sol = {az: 250, el: 20}) => {
 /** Tono de especie de la última copa evaluada (−0,5…0,5): tinta la luz de cada copa (olivo, verde hondo, amarillento). */
 export const ULTIMO_DOSEL = {tono: 0};
 
-export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, tejido = null} = {}) => {
+export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, tejido = null, parcelas = null} = {}) => {
   const T = cargarTexturas();
   const out = new Uint8Array(256 * 256 * 4);
   const n = 2 ** z;
@@ -616,6 +674,10 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
       const tierra = caja(sats.get(-1), ci, cj);
       if (tierra <= 0.02) continue;
       let d = 0, wb = 0, wu = 0, tonoCopa = 0, wc = 0, ampC = 0;
+      // Dirección de las hileras de la parcela de OSM de este píxel (servidor/parcelas-osm.mjs), o la de su ventana z12.
+      const q0 = j * 256 + i, idP = parcelas ? parcelas.id[q0] : 0;
+      const thP = parcelas ? (idP ? parcelas.th[idP - 1] : parcelas.ventana) : null;
+      const conParcela = thP !== null && Number.isFinite(thP);
       for (const c of presentes) {
         const w = caja(sats.get(c), ci, cj);
         if (w <= 0.01) continue;
@@ -635,10 +697,17 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
           // La textura de tierra repetida pintaba una red de triángulos blancos sobre todos los campos a z13–17 (barrido
           // 12-11, estepa de Járkov): fuera. Entre z13 y z15 la foto de 10 m ya dibuja las parcelas reales; solo humedad.
           const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
+          // Con parcelas de OSM (23-11): sus lindes, sus pistas y sus hileras; en foto, sin el grano de suelo de roca (motas).
+          if (conParcela) {
+            d += w * (amp * 0.6 * surcosParcela(X, Y, mPx, grafico, thP, parcelas.borde[q0], parcelas.pista[q0]) + (1 - amp) * 0.1 * humedad(X, Y));
+            wc += w; ampC = amp;
+            if (!grafico) continue;
+          } else {
           // Grano sobre un estilo gráfico (atlas, ?gr=1): la misma parcela que pinta la paleta, sin surcos ni rodadas; con
           // g = 2,2 los surcos de 0,75 m y las rodadas cada 24 m salían como franjas sobre todos los campos (QA 12-11, z17).
           d += w * (amp * 0.6 * surcos(X, Y, mPx, grafico) + (1 - amp) * 0.1 * humedad(X, Y));
           wc += w; ampC = amp;
+          }
           // Grano de un estilo gráfico (gr=1): parcela, linde y humedad solas son manchas de 30–80 m sin un solo detalle fino y
           // a escala de calle el campo era un borrón (14-11, barrido global completo, Járkov atlas z17: nitidez del detalle
           // 5,9 frente a 15 de un plano impreso real). Encima, el suelo de una foto aérea real e isótropa (aerial_ground_rock,
@@ -737,7 +806,16 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
       // en barbecho todo era tierra parda lisa (QA 12-11, Járkov z17). Una ortofoto real muestra el mosaico de usos: cada
       // parcela con su cultivo (verde de cereal o girasol), su rastrojo pajizo o su tierra labrada oscura. Tinte suave
       // por parcela (alfa ≤ 0,3: la foto real manda), la linde en verde hierba, modulado por el grano de surcos.
-      if (!grafico && wc > 0.3 && wu <= 0.05 && ampC > 0) {
+      // Con parcela de OSM no hay tinte inventado: el color del campo es el de la foto y el grano (hileras, rodadas, linde
+      // oscura) sale por la luz y la sombra de abajo; la pista de tierra (track de OSM), en el color de la tierra pisada de la
+      // foto (src/ciudad2d.ts TIERRA_PISADA) y translúcida: a 1 m/px una pista de 3 m es una línea apenas más clara (Esri, Járkov:
+      // pista 98, 103, 77 sobre campo 74–92, 88–100, 63–75).
+      if (!grafico && conParcela && wc > 0.3 && wu <= 0.05 && ampC > 0 && ULTIMO_SURCO.pista < 1.5 + mPx) {
+        const kp = Math.max(0, 1 - Math.max(0, ULTIMO_SURCO.pista - 1.5) / Math.max(mPx, 0.5));
+        out[o] = 164; out[o + 1] = 156; out[o + 2] = 130; out[o + 3] = Math.min(1, wc) * ampC * 0.5 * kp * 255;
+        continue;
+      }
+      if (!grafico && !conParcela && wc > 0.3 && wu <= 0.05 && ampC > 0) {
         const tp = ULTIMO_SURCO.tipo, id = ULTIMO_SURCO.id;
         const base = tp < 0.35 ? [92, 72, 54] : tp < 0.75 ? (id < 0.5 ? [96, 124, 58] : [128, 138, 66]) : [206, 186, 128];
         const lind = ULTIMO_SURCO.borde < 3 ? 1 : 0;
@@ -956,7 +1034,9 @@ export const teselaCobertura = async (ruta, q) => {
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: ['atlas', 'calles', 'positron'].includes(q.get('pal')) ? q.get('pal') : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1',
-      tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s')))});
+      tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s'))),
+      // Campos de OSM (servidor/parcelas-osm.mjs) donde hay cultivo a escala de calle; sin red ni caché, la retícula de antes.
+      parcelas: z >= 14 && clases.includes(4) ? await parcelasTesela(z, x, y).catch(() => null) : null});
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {
