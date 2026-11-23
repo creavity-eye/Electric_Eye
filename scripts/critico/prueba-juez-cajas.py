@@ -11,6 +11,7 @@ El juez del PC (scripts/pc/juez-revision.ps1 → execution/juez_entrega.py --mp4
   3. El juez avisa (SIN-CAJAS, medio) cuando juzga un MP4 sin cajas.
   4. de_mp4 saca el fotograma i·fps (vídeo numerado sintético: 0, 30, 60…) y le pone sus cajas y los cortes del proyecto.
   5. cajasDeLasPiezas (node) une las piezas en orden y sin repetir segundos.
+  6. Un acercamiento de cámara a la torre (9:16 t30 → t31) no es ESCALA y la losa de la mesa no es agua (con su malo).
 Uso en la puerta: python3 scripts/critico/prueba-juez-cajas.py"""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -87,6 +88,32 @@ with tempfile.TemporaryDirectory() as tmp:
         ok('SIN-CAJAS' in out.stdout, '3. el juez avisa SIN-CAJAS al juzgar un MP4 sin las cajas del motor')
     else:
         print('  (sin ffmpeg: 3 y 4 no se comprueban)')
+
+# 6. Acercamiento de cámara (9:16 t29–32, crítico local con datos del PC y cajas del motor): la cámara se acerca a la torre para
+#    la captura y torre y propulsor crecen juntos (torre ×3,05 de área, área clara ×3,3): no es ESCALA, y la losa gris azulada
+#    de la mesa no es «agua con costura» (MAR recta 18 %). MALO sintético: la torre del t31 con el tamaño del t30 (lo claro crece
+#    y la pieza fija no): ESCALA.
+ACE = R / 'scripts' / 'critico' / 'calibracion' / 'acercamiento-9x16'
+with tempfile.TemporaryDirectory() as tmp:
+    for nombre in ('real', 'malo'):
+        d = Path(tmp) / nombre
+        shutil.copytree(ACE, d)
+        meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
+        if nombre == 'malo':
+            f30 = next(f for f in meta['fotos'] if f['t'] == 30)
+            f31 = next(f for f in meta['fotos'] if f['t'] == 31)
+            t30 = next(s_ for s_ in f30['sujetos'] if s_['texto'] == 'torre')
+            for s_ in f31['sujetos']:
+                if s_['texto'] == 'torre':
+                    s_['caja'] = t30['caja']
+            (d / 'fotos.json').write_text(json.dumps(meta), encoding='utf-8')
+        esc = critico(d)
+        txt = (d / 'informe.md').read_text(encoding='utf-8')
+        if nombre == 'real':
+            ok(not esc, f'6. acercamiento de cámara a la torre (9:16 t30 → t31): sin ESCALA ({esc[:1]})')
+            ok('| alta | MAR |' not in txt, '6. la losa de la mesa (sujeto 3D) no es agua con costura: sin MAR')
+        else:
+            ok(bool(esc), f'6. MALO: lo claro crece ×3 y la torre no: ESCALA ({esc[:1]})')
 
 js = """
 import {cajasDeLasPiezas} from './servidor/render.mjs';
