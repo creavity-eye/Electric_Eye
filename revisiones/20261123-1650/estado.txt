@@ -1,16 +1,14 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 23/11/2026, 17:10:40
+Actualizado: 23/11/2026, 17:12:24
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
-Fase: RENDERIZANDO
-Avance: 1131 de 2280 fotogramas (49 %) · piezas 3 de 8 terminadas, 1 repetidas
-Páginas (1): p1 pieza 4/8 dibujando 231/300
+Fase: LISTO
+Avance: 2280 de 2280 fotogramas (100 %)
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Velocidad: 1,27 fotogramas/s (medida en los últimos 2 min)
-Memoria libre: 6,3 GB
-Tiempo: 18 min 44 s transcurridos · quedan ~15 min 16 s (medido) · fin previsto 17:25
+Memoria libre: 9,4 GB
+Tiempo: 20 min 27 s transcurridos
 Previsión: banco de la página 1: 1,43 fotogramas/s → ~16 min 42 s con 1 página · 1 página: con más, la tarjeta gráfica falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica))
-Coste medido (página 1): 731 ms por fotograma (900 grabados) · esperarListo 422 ms (58 %) · gpu.mapa 54 ms (7 %) · aplicarElementos 58 ms (8 %) · componerMapa 285 ms (39 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
-Último aviso: Pieza 10–20 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+Coste medido (página 1): 406 ms por fotograma (2280 grabados) · esperarListo 426 ms (105 %) · gpu.mapa 54 ms (13 %) · aplicarElementos 53 ms (13 %) · componerMapa 282 ms (69 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 18 ms (4 %) · gpu.overlay 14 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (1 %) · codificar 1 ms (0 %)
+Último aviso: Pieza 10–20 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica) · No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
 Último error: 16:59:00 · página 1: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
 
-Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
+LISTO en 20 min 27 s → C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 6.mp4

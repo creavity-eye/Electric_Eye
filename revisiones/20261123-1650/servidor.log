@@ -46,3 +46,16 @@
   [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
   [render 1] perfil: 731 ms por fotograma (900 grabados) · esperarListo 422 ms (58 %) · gpu.mapa 54 ms (7 %) · aplicarElementos 58 ms (8 %) · componerMapa 285 ms (39 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
   Render 40 % · 971 s · quedan ~1874 s
+  Render 50 % · 1128 s · quedan ~915 s
+  [render 1] perfil: 724 ms por fotograma (1200 grabados) · esperarListo 426 ms (59 %) · gpu.mapa 54 ms (7 %) · aplicarElementos 53 ms (7 %) · componerMapa 282 ms (39 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 5 ms (1 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 60 % · 1150 s · quedan ~345 s
+  [render 1] perfil: 586 ms por fotograma (1500 grabados) · esperarListo 426 ms (73 %) · gpu.mapa 54 ms (9 %) · aplicarElementos 53 ms (9 %) · componerMapa 282 ms (48 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 6 ms (1 %) · gpu.overlay 10 ms (2 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+  Render 70 % · 1166 s · quedan ~167 s
+  [render 1] perfil: 499 ms por fotograma (1800 grabados) · esperarListo 426 ms (85 %) · gpu.mapa 54 ms (11 %) · aplicarElementos 53 ms (11 %) · componerMapa 282 ms (57 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 12 ms (2 %) · gpu.overlay 12 ms (2 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+  Render 80 % · 1184 s · quedan ~83 s
+  Render 90 % · 1199 s · quedan ~38 s
+  [render 1] perfil: 436 ms por fotograma (2100 grabados) · esperarListo 426 ms (98 %) · gpu.mapa 54 ms (12 %) · aplicarElementos 53 ms (12 %) · componerMapa 282 ms (65 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 16 ms (4 %) · gpu.overlay 13 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 1 ms (0 %)
+  Render 100 % · 1217 s · quedan ~0 s
+  [render 1] perfil: 406 ms por fotograma (2280 grabados) · esperarListo 426 ms (105 %) · gpu.mapa 54 ms (13 %) · aplicarElementos 53 ms (13 %) · componerMapa 282 ms (69 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 18 ms (4 %) · gpu.overlay 14 ms (3 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (1 %) · codificar 1 ms (0 %)
+  Vídeo listo en 1227 s (estimado: ≈ 15 min): C:\electric-eye\salidas\2026-11-09 · De Necoclí a la ISS\De Necoclí a la ISS · versión 6.mp4
+  ⚠ Pieza 10–20 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica) · No puedo escribir en D:\Electric Eye (Carpeta Madre)\Salidas (no hay disco D). Guardo en C:\electric-eye\salidas hasta que vuelva; luego se usa sola otra vez.
