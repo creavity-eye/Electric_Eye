@@ -37,3 +37,70 @@
   [render 1] pieza 1 (10.0–20.0 s) falló (la página 1 no avanzó en 120 s (colgada)); la repito (2/3)
   [render 1] cierro su navegador (PID 39984): la página 1 no avanzó en 120 s (colgada)
   [render 1] pieza 1 (10.0–20.0 s) falló (la página 1 no avanzó en 120 s (colgada)); la repito (3/3)
+  El render falló: Sin avance en 10 min: ninguna página dio fotogramas nuevos (300/2280; piezas guardadas en disco: 1/8)
+  Reintento 2/2 en 30 s
+  Render en paralelo: 1 página(s) · 8 piezas (7 por hacer) de 2280 fotogramas
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
