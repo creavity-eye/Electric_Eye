@@ -122,7 +122,8 @@ const eeDensHasta = (qx, qy, z, umbral) => {
   ok(/float veta = pVeta > 0\.0 && u_hayColor < 0\.5 \? fbm/.test(av), 'agua: vetas solo con peso y sin color por región');
   ok(/float pluma = prof < 45\.0 \?/.test(av), 'agua: pluma solo con < 45 m (1 − smoothstep(15, 45) = 0 más hondo)');
   ok(/float slick = verSlick > 0\.0 \?/.test(av), 'agua: «slicks» solo donde se ven (z ≥ 9,5)');
-  ok(/if \(max\(max\(T\.r, T\.g\), T\.b\) > 1e-12\) \{/.test(av), 'agua: el fondo solo si llega su luz (T > 1e-12)');
+  // (17-11) Satélite e hiperreal al norte de 60° (u_fiel): sin fondo inventado; esa guarda se suma a la de la luz.
+ok(/if \((?:u_fiel < 0\.999 && )?max\(max\(T\.r, T\.g\), T\.b\) > 1e-12\) \{/.test(av), 'agua: el fondo solo si llega su luz (T > 1e-12)');
   // T < 1e-12 no cambia un bit del cuerpo en float32 (mix = x·(1 − t) + y·t, cuerpo ≥ 1e-3, fondo ≤ 1).
   let cambia = 0;
   for (let i = 0; i < 100000; i++) {
