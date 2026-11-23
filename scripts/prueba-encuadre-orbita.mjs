@@ -15,7 +15,7 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
+import {camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, GIRO_MAX_FOTOGRAMA, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
 import {DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
@@ -290,6 +290,16 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
       return o;
     };
     const sentido = sentidoGiroSubida([0.9, 1.1, 1.3].map((dt) => ({t: sp + dt, tierra: tierraEn(sp + dt)})), s0, relevo, asp, 0.5, cIns, true, esTierra);
+    // 9b) Velocidad del giro del relevo (23-11, juez CORTE 16:9 t40): con suave5 en el 80 % del vuelo la mirada giraba
+    //     2,95°/fotograma (88°/s) y a 1 fps se leía tierra → horizonte → espacio como cortes. Con la rampa C² en el vuelo
+    //     entero (rampaSuave) ≤ GIRO_MAX_FOTOGRAMA; el ritmo de antes (malo conocido) tiene que seguir pasándose.
+    {
+      const nuevo = giroMaximoSubida(tierraEn, s0, relevo, asp, 0.5, cIns, true, sentido, {});
+      const viejo = giroMaximoSubida(tierraEn, s0, relevo, asp, 0.5, cIns, true, sentido, {ritmoAntiguo: true});
+      if (nuevo > GIRO_MAX_FOTOGRAMA) mal(`subida ${fmt}: el giro del relevo llega a ${nuevo.toFixed(2)}°/fotograma (≤ ${GIRO_MAX_FOTOGRAMA}: a 1 fps se lee como corte)`);
+      if (!(viejo > GIRO_MAX_FOTOGRAMA)) mal(`subida ${fmt}: el ritmo antiguo del giro (${viejo.toFixed(2)}°/fotograma) ya no se pasa del límite: la prueba no distingue`);
+      console.log(`subida ${fmt}: giro del relevo ≤ ${nuevo.toFixed(2)}°/fotograma (antes ${viejo.toFixed(2)}; límite ${GIRO_MAX_FOTOGRAMA})`);
+    }
     // 10) Nubes tras el giro (13-11, «manto de nubes» de t40): girando por tierra la cámara acababa sobre el Caribe
     //     despejado (nube visible 16:9 t40 8 %; fotos de la NASA desde la órbita 10–19 %). La vista alarga el giro hacia el
     //     horizonte con más nubes del día (sesgoNubesSubida, capa VIIRS de la Tierra real) sin pasar de 4°/fotograma.
