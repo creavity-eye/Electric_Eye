@@ -55,7 +55,20 @@ const turno = (signal?: AbortSignal) => new Promise<void>((ok, mal) => {
   cola.push(t);
   estado.esperando = cola.length;
 });
+/**
+ * Latido de red para el servidor del render (eeLatidoRed): abrir una pieza descarga cientos de teselas (las de la órbita,
+ * las del relevo) sin dar ningún fotograma, y con la red lenta del PC pasaba de los 300 s del vigilante, que la daba por
+ * colgada (22-11, pieza 40–50 s). Mientras lleguen descargas la página está viva: «lento» no es «colgado».
+ */
+let ultimoLatido = 0;
+const latir = () => {
+  const ahora = Date.now();
+  if (ahora - ultimoLatido < 2000) return;
+  ultimoLatido = ahora;
+  (globalThis as {eeLatidoRed?: () => void}).eeLatidoRed?.();
+};
 const soltar = () => {
+  latir();
   estado.enVuelo--;
   const s = cola.shift();
   estado.esperando = cola.length;

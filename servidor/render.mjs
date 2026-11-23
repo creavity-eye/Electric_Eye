@@ -729,6 +729,9 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
   pag.on('crash', () => alFallo(new Error('la página del render se cayó (falta de memoria o de la tarjeta gráfica)')));
   (lanzado ?? abierto).nav?.on?.('disconnected', () => alFallo(new Error('el navegador de la página se cerró')));
   await pag.exposeFunction('eeProgresoPieza', (k, h) => alProgreso(k, h));
+  // Descargas que llegan (src/cola-red.ts, como mucho cada 2 s): la página que abre una pieza bajando cientos de teselas
+  // sin dar fotogramas está viva; el vigilante solo corta la que no avanza NI descarga.
+  await pag.exposeFunction('eeLatidoRed', () => alLatido());
   // Contexto WebGL perdido (src/render.ts lo avisa desde cualquier lienzo: mapa, Tierra 3D, composición): esa página ya no
   // dibuja bien (programas sin validar, «Shader Error 1282»), así que se cierra YA y su pieza se repite en otro navegador.
   await pag.exposeFunction('eeContextoPerdido', (quien) => alFallo(new Error(`la página perdió el contexto WebGL (${String(quien ?? 'lienzo').slice(0, 40)}): memoria de la tarjeta gráfica`)));

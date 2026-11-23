@@ -87,6 +87,8 @@ if (!args.includes('--sin-navegador')) {
       await pag.exposeFunction('eeTeselasAgotadas', () => { agotadas++; });
       const perdidos = [];
       await pag.exposeFunction('eeContextoPerdido', (q) => perdidos.push(q));
+      let latidos = 0;
+      await pag.exposeFunction('eeLatidoRed', () => { latidos++; });
       const t0 = Date.now();
       await pag.goto(`http://127.0.0.1:${PUERTO}/render.html?plazoRed=6000`, {waitUntil: 'load', timeout: 180000});
       await pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
@@ -104,7 +106,7 @@ if (!args.includes('--sin-navegador')) {
         await new Promise((ok2) => setTimeout(ok2, 500));
       });
       await pag.close();
-      return {url: f.url, pico, colgadas, agotadas, red, s, perdidos};
+      return {url: f.url, pico, colgadas, agotadas, red, s, perdidos, latidos};
     };
     const sano = await pasada(false);
     const lento = await pasada(true);
@@ -116,6 +118,7 @@ if (!args.includes('--sin-navegador')) {
     ok(lento.red?.plazos >= lento.colgadas && lento.red?.reintentos >= lento.colgadas,
       `las colgadas se cortan por tiempo y se repiten (${lento.red?.plazos} plazos, ${lento.red?.reintentos} reintentos)`);
     ok(sano.url && sano.url === lento.url, 'el fotograma con el servidor lento y colgadas es IDÉNTICO al del servidor sano');
+    ok(lento.latidos >= 3, `mientras llegan descargas la página late para el vigilante del render (${lento.latidos} latidos en ${lento.s.toFixed(0)} s)`);
     ok(sano.perdidos.length === 1, `contexto WebGL perdido sin pedirlo → aviso al servidor del render; el pedido no (${sano.perdidos.length} avisos, se espera 1)`);
   } finally {
     await nav?.close();
