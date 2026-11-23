@@ -81,6 +81,13 @@ export type PeliculaMapa = {calidez: number; halation: number;
    * cromaticidad de entrada (si un canal pasa de 1, se desatura hacia la luminancia, sin cambiarla).
    */
   luzLum?: number;
+  /**
+   * Hombro de la noche (hombroNoche: desde 0,85, 1,0 → 0,945) en vez del de la tierra (desde 0,70, 1,0 → 0,875) en toda la
+   * tabla: 1 en «noche dramática» (23-11, encargo noche-luz-iss). Con el de la tierra los focos y edificios blancos topaban
+   * en 0,86 sobre 2–3 px y se leían como discos planos (meseta de las manchas blancas 0,70 frente a 0,49 de ISS035, cuyos
+   * picos llegan a 0,96); de noche todo lo claro es luz emitida y no hay tierra al sol que proteger.
+   */
+  emiteLuz?: number;
   /** Aire de la órbita sobre el agua (0 o sin él: nada; 1: entero); en la subida del mapa a la órbita (src/overlay.ts, aireMarOrbita). */
   aireMar?: number;
   /** Fuerza (0–1) de la perspectiva aérea en 17 filas (0 arriba, 1 abajo; degradadoPerspectiva): ese aire ya está pintado y el de la órbita no se suma encima. */
@@ -107,7 +114,7 @@ export const topeSaturacion = (R: number, G: number, B: number, s: number): [num
 export const ESTILOS_GRAFICOS = GRAFICOS;
 export const peliculaDe = (estilo: string | undefined, calidez: number): PeliculaMapa | null =>
   !estilo || GRAFICOS.has(estilo) ? null : estilo === 'noche' || estilo === 'luces' || estilo === 'noche-dramatica'
-    ? {calidez, halation: 0.32, cromaTierra: 0, ...(estilo === 'noche-dramatica' ? {luzLum: 1} : {})} : {calidez, halation: 0.2};
+    ? {calidez, halation: 0.32, cromaTierra: 0, ...(estilo === 'noche-dramatica' ? {luzLum: 1, emiteLuz: 1} : {})} : {calidez, halation: 0.2};
 
 /**
  * Curva por luminancia (luzLum): color de entrada (0–1) y la salida de la curva por canal → la luminancia de esa salida con
@@ -146,6 +153,16 @@ export const pesoEmision = (A: number) => Math.min(1, Math.max(0, (252.5 - A) / 
 export const hombroEmision = (x: number) => {
   let y = x < 0.06 ? 0.018 + (x / 0.06) ** 1.6 * (0.06 - 0.018) : x;
   if (y > 0.7) y = 0.7 + 0.3 * (1 - Math.exp(-(y - 0.7) / 0.3));
+  return y;
+};
+/**
+ * Hombro de la noche (emiteLuz, 23-11): pie y medios como curvaFilmica y un hombro corto desde 0,85 (1,0 → 0,945). Con el de
+ * la tierra (desde 0,70, 1,0 → 0,875) todo lo que pasaba de 0,9 en la tesela caía en 0,84–0,87 y cada foco blanco era un
+ * disco plano; con el de la emisión entera (×2,2) la mitad clara de la ciudad se quemaba (cuantil 90 0,93 frente a 0,73).
+ */
+export const hombroNoche = (x: number) => {
+  let y = x < 0.06 ? 0.018 + (x / 0.06) ** 1.6 * (0.06 - 0.018) : x;
+  if (y > 0.85) y = 0.85 + 0.15 * (1 - Math.exp(-(y - 0.85) / 0.15));
   return y;
 };
 /** Emisión filmada de un píxel (0–1, color antes de la película): color con la exposición de la fuente y su peso w (0–1). */
@@ -365,16 +382,17 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
   (globalThis as unknown as {eePelicula?: unknown}).eePelicula = {gR, gB, k, tierra, n: tR.length}; // diagnóstico
   const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
   const lR = new Uint8ClampedArray(256), lG = new Uint8ClampedArray(256), lB = new Uint8ClampedArray(256);
+  const curvaF = p.emiteLuz ? hombroNoche : curvaFilmica;
   for (let i = 0; i < 256; i++) {
     const x = i / 255;
     // Misma ganancia en todo el canal (12-11): un viraje partido por el nivel del canal (calor solo desde 0,25–0,55) dejaba
     // sin calor la vegetación, cuyo azul está en 0,1–0,2: la tierra se quedaba en R/B 1,03–1,10 (prueba-cine-pelicula ≥ 1,25;
     // en AI Telly la tierra en sombra sigue cálida, R/B 1,1–1,6). Lo ácido lo frena cromaTierra (src/overlay.ts) y las
     // ganancias medidas en la tierra, no un viraje partido.
-    lR[i] = Math.round(255 * curvaFilmica(ct(Math.min(1.3, x * gR))));
-    lG[i] = Math.round(255 * curvaFilmica(ct(x)));
+    lR[i] = Math.round(255 * curvaF(ct(Math.min(1.3, x * gR))));
+    lG[i] = Math.round(255 * curvaF(ct(x)));
     lN[i] = lG[i];
-    lB[i] = Math.round(255 * curvaFilmica(ct(x * azulNivel(x, gB))));
+    lB[i] = Math.round(255 * curvaF(ct(x * azulNivel(x, gB))));
   }
   return {lR, lG, lB, lN};
 };

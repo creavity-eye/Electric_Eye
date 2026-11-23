@@ -83,6 +83,8 @@ export const RUTA_LUZ_URBANA = 'luz-urbana/{z}/{x}/{y}.png';
  */
 export const rutaLuzUrbana = (id: string) => id === 'noche-dramatica' ? 'luz-urbana/sodio/{z}/{x}/{y}.png' : RUTA_LUZ_URBANA;
 /** [zoom, opacidad] de la luz urbana: entra con el relevo del Black Marble, llena desde z8,8, cede a las calles a z12,5–13,5. */
+/** Tamaño DECLARADO de la tesela de luz urbana (la imagen mide 512 px): se ve a 2:1, nítida tras el remuestreo (23-11). */
+export const LADO_LUZ_URBANA = 256;
 export const RAMPA_LUZ_URBANA: [number, number][] = [[LUCES_INI + 0.5, 0], [8.8, 1], [12.3, 1], [13.5, 0]];
 export const capaLuzUrbana = (fuerza = 1): LayerSpecification => ({
   id: 'luces-urbanas', type: 'raster', source: FUENTE_LUZ_URBANA, minzoom: LUCES_INI + 0.5, maxzoom: 13.6,
