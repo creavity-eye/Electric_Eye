@@ -20,3 +20,5 @@
   [render] la tarjeta gráfica no aguanta varias páginas (la página del render se cayó (falta de memoria o de la tarjeta gráfica)): sigo con UNA
   [render 1] pieza 1 (10.0–20.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
   Render 20 % · 610 s · quedan ~1412 s
+  [render 1] perfil: 692 ms por fotograma (600 grabados) · esperarListo 418 ms (60 %) · gpu.mapa 57 ms (8 %) · aplicarElementos 67 ms (10 %) · componerMapa 286 ms (41 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 7 ms (1 %) · analisisCalidad 4 ms (1 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
+  Render 30 % · 716 s · quedan ~743 s
