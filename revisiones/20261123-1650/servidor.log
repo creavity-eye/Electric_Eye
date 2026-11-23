@@ -19,3 +19,4 @@
   [render 1] cierro su navegador (PID 4784): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
   [render] la tarjeta gráfica no aguanta varias páginas (la página del render se cayó (falta de memoria o de la tarjeta gráfica)): sigo con UNA
   [render 1] pieza 1 (10.0–20.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
+  Render 20 % · 610 s · quedan ~1412 s
