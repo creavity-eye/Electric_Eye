@@ -17,3 +17,4 @@
   Previsión: banco de la página 1: 1,58 fotogramas/s → ~23 min 42 s con 1 página
   [render 1] cierro su navegador (PID 44024): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
   [render 1] pieza 0 (0.0–10.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (1/3)
+  [render 1] Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES
