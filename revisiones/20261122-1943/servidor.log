@@ -134,3 +134,21 @@
   Render 30 % · 422 s · quedan ~1214 s
   [render 1] perfil: 945 ms por fotograma (900 grabados) · esperarListo 441 ms (47 %) · gpu.mapa 62 ms (7 %) · aplicarElementos 55 ms (6 %) · componerMapa 477 ms (50 %) · gpu.componerMapa 0 ms (0 %) · pintarOverlay 1 ms (0 %) · gpu.overlay 6 ms (1 %) · analisisCalidad 4 ms (0 %) · hojas 2 ms (0 %) · codificar 0 ms (0 %)
   Render 40 % · 745 s · quedan ~2889 s
+  Render 50 % · 969 s · quedan ~1638 s
+  [render 1] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: 
+Material Type: ShaderMaterial
+
+Program Info Log: 
+
+
+  [render 1] THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false
+
+Material Name: 
+Material Type: MeshDepthMaterial
+
+Program Info Log: 
+
+
+  [render 1] pieza 3 (30.0–40.0 s) falló (page.evaluate: OperationError: Encoding error.); la repito (1/3)
