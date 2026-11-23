@@ -1317,6 +1317,9 @@ const motorTramos = async (t, ctl, nPedido) => {
       // Fuente de la batimetría servida (17-11, render 1129: sin GEBCO local el golfo salía con recuadros del respaldo de
       // AWS y se culpó a la GPU): gebco / noaa / aws / madre por teselas, para saber con qué DATOS se pintó el mar.
       batimetria: estadoBatimetria(),
+      // Cajas del motor (textos y sujetos 3D) del fotograma de cada segundo entero (src/exportar.ts, cajasDelFotograma): el
+      // juez del PC las lee para juzgar el MP4 como el crítico local (execution/juez_entrega.py --cajas informe.json).
+      cajas: cajasDeLasPiezas(tr.piezas),
       tramos: {paginas: tr.n, piezas: tr.piezas.length, repetidas: tr.piezas.filter((x) => x.intentos > 0).length,
         reanudadas: tr.reanudadas, duplicadas: tr.duplicadas, escalado: t.escalado ?? null},
       ...(t.perfilAcum ? {perfil: {resumen: resumenPerfil(t.perfilAcum), ...t.perfilAcum}} : {})};
@@ -1325,6 +1328,18 @@ const motorTramos = async (t, ctl, nPedido) => {
     console.warn(`  [render] revisión no guardada: ${e?.message ?? e}`);
   }
   return {ruta, codec: unido.codec, mb: +(unido.buffer.length / 1e6).toFixed(1), calidad, tarjeta: t.tarjeta, codificador: t.codificador};
+};
+
+/**
+ * Cajas por segundo de todas las piezas, en orden y sin repetir segundos (una pieza calentada o duplicada no añade
+ * segundos fuera de su [desde, hasta)). Una pieza guardada en disco por una versión anterior, sin cajas, no aporta nada.
+ */
+export const cajasDeLasPiezas = (piezas) => {
+  const porT = new Map();
+  for (const pz of [...piezas].sort((a, b) => a.desde - b.desde)) {
+    for (const c of pz.resultado?.cajas ?? []) if (c && Number.isFinite(c.t) && !porT.has(c.t)) porT.set(c.t, c);
+  }
+  return [...porT.values()].sort((a, b) => a.t - b.t);
 };
 
 /** Lo que hace falta para volver a encargar el trabajo tras reiniciar el servidor (trabajo.json). */

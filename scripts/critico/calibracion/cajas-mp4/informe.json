@@ -1,0 +1,185 @@
+{
+ "video": "reel Necoclí → ISS 16:9 (crítico local, datos del PC sin GEBCO, 23-11)",
+ "cajas": [
+  {
+   "t": 11.0,
+   "cajas": [
+    {
+     "caja": [
+      796.9,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      154.5,
+      254.4,
+      476,
+      325.1
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:22 · 2390 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      491.4,
+      266.6,
+      550.4,
+      312.6
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      532.6,
+      291,
+      664.3,
+      400.7
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 12.0,
+   "cajas": [
+    {
+     "caja": [
+      796.9,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      136.9,
+      255.3,
+      458.3,
+      326
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:35 · 2810 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      474.3,
+      270.6,
+      549.6,
+      310.5
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      531.5,
+      284.9,
+      709.9,
+      394.1
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 13.0,
+   "cajas": [
+    {
+     "caja": [
+      796.9,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      117.3,
+      257.8,
+      445.2,
+      328.5
+     ],
+     "texto": "STARSHIP · ASCENSO · T+01:48 · 3230 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      461.6,
+      276.7,
+      548.8,
+      309.3
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      530.9,
+      280.2,
+      751.6,
+      384.1
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  },
+  {
+   "t": 14.0,
+   "cajas": [
+    {
+     "caja": [
+      394.1,
+      45.6,
+      685.9,
+      126.1
+     ],
+     "texto": "PASO 2 · SEPARACIÓN EN CALIENTE",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      126.4,
+      232.7,
+      457.5,
+      303.4
+     ],
+     "texto": "STARSHIP · ASCENSO · T+02:00 · 3770 km/h",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      473.8,
+      224,
+      547.4,
+      312
+     ],
+     "texto": "Starship + Super Heavy"
+    },
+    {
+     "caja": [
+      529.2,
+      295.5,
+      776.9,
+      583.7
+     ],
+     "texto": "penacho Super Heavy"
+    }
+   ]
+  }
+ ]
+}

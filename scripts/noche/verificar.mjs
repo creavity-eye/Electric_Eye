@@ -76,6 +76,9 @@ const pasos = [
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,
   // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
+  // Juez del MP4 del PC con las cajas del motor (informe.json → cajas) y el fotograma exacto de cada segundo (23-11: ESCALA ×3,3
+  // en t32 del render 1129 era el vapor de la captura juzgado sin cajas; `fps=1` tomaba i + 0,5 s).
+  ['Juez del MP4: cajas del motor y fotograma exacto de cada segundo (ESCALA t32 del PC era sin cajas)', 'python3', ['scripts/critico/prueba-juez-cajas.py']],
   ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
   // Fuentes locales (15-11): «calles» pedía «Noto Sans Medium» a OpenFreeMap, que no la tiene (404 en cada rótulo).

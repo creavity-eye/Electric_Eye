@@ -1109,10 +1109,29 @@ const controlCalidad = (p: Proyecto, cortes: number[]) => {
  * calidad, hojas de contactos y codificación en paralelo con el dibujo del siguiente. Lo usan el vídeo de un tirón
  * (exportarVideo) y cada pieza del render en paralelo (abrirSesionPiezas): el mismo bucle, la misma imagen.
  */
+/**
+ * Cajas del motor por segundo entero (23-11, juez del PC sobre el MP4, render 1129): el juez de entrega en el PC juzga los
+ * fotogramas del MP4 (ffmpeg, 1 por segundo) y no sabía dónde estaban los textos ni los sujetos 3D; el vapor de la captura
+ * (t31 → t32, 16:9) contaba como «sujeto» que crece ×3,3 y las placas de texto pesaban en el relieve (paso-banda). En local
+ * el crítico las tiene (eeFotosCritico → fotos.json), así que «aquí no se reproducía». El render guarda las del fotograma
+ * de cada segundo entero (el que saca `ffmpeg -vf fps=1`) con las mismas funciones que el crítico (src/reel.ts, px de un
+ * cuadro de 1080 de ancho) y el servidor las deja en informe.json → `cajas` (execution/juez_entrega.py --cajas).
+ */
+export type CajasSegundo = {t: number; cajas: {caja: number[]; texto: string; tipo?: string}[]; sujetos: {caja: number[]; texto: string}[]};
+export const cajasDelFotograma = (t: number): CajasSegundo => {
+  const g = globalThis as unknown as {eeTextosReel?: () => {caja?: number[]; texto?: string; tipo?: string}[]; eeSujetosReel?: () => {caja?: number[]; texto?: string}[]};
+  const textos = (g.eeTextosReel?.() ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim());
+  const sujetos = (g.eeSujetosReel?.() ?? []).filter((c) => c?.caja);
+  return {t: +t.toFixed(3),
+    cajas: textos.map((c) => ({caja: c.caja!, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
+    sujetos: sujetos.map((c) => ({caja: c.caja!, texto: String(c.texto ?? '').slice(0, 40)}))};
+};
+
 const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, hastaF: number, fuente: {add: (t: number, d: number) => Promise<void>},
   cc: ReturnType<typeof controlCalidad>, hojas: ReturnType<typeof nuevasHojas>, alFotograma: (i: number) => void, cancelado: () => boolean,
-  alCancelar: () => Promise<void>) => {
+  alCancelar: () => Promise<void>, cajas?: CajasSegundo[]) => {
   const sub = p.opciones.desenfoqueMovimiento ? 3 : 1;
+  const porSegundo = Math.max(1, Math.round(p.fps));
   const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
   const actx = acum?.getContext('2d');
   let codificando: Promise<void> | null = null;
@@ -1141,6 +1160,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
     } else {
       await r.fotograma(t);
     }
+    if (cajas && i % porSegundo === 0) { try { cajas.push(cajasDelFotograma(t)); } catch { /* sin reel: sin cajas */ } }
     const a2 = performance.now();
     anotar('fotogramaTotal', a2 - a);
     cc.medir(r.lienzo, i, t);
@@ -1165,7 +1185,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
 
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: Calidad; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: Calidad; tarjeta: string; codificador: string; hojas: HojasRevision; cajas: CajasSegundo[]}> => {
   const r = new Renderizador(p, anchoCss, vista);
   r.videoFinal = true;
   try {
@@ -1193,12 +1213,13 @@ export const exportarVideo = async (
     // simulada (400 ms, 3 Mb/s) el fotograma esperaba un 9 % menos pero el recorrido costó más de lo que ahorró en 2 s de vídeo.
     if (qf.get('precarga') === '1') await r.precargarTrayectoria(progreso, {desdeF, hastaF});
     if (desdeF > 0) await r.fotograma(desdeF / p.fps); // calienta el tramo como el fotograma 0
+    const cajas: CajasSegundo[] = [];
     await grabarFotogramas(r, p, desdeF, hastaF, archivo.fuente, cc, hojas, (i) => progreso(i + 1, total, 'Renderizando'), cancelado,
-      () => archivo.output.cancel());
+      () => archivo.output.cancel(), cajas);
     progreso(total, total, 'Cerrando archivo');
     const blob = await archivo.cerrar();
     return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, calidad: combinarCalidad([cc.tomar()], p.fps), tarjeta,
-      codificador: cod.codificador, hojas: hojas.resultado()};
+      codificador: cod.codificador, hojas: hojas.resultado(), cajas};
   } finally {
     r.destruir();
   }
@@ -1206,7 +1227,7 @@ export const exportarVideo = async (
 
 /** Resultado de una pieza del render en paralelo (el servidor une los vídeos y combina calidad y hojas). */
 export type ResultadoPieza = {blob: Blob; extension: string; codec: string; codificador: string; tarjeta: string; calidad: ParteCalidad;
-  hojas: HojasRevision; calentados: number};
+  hojas: HojasRevision; calentados: number; cajas: CajasSegundo[]};
 
 /**
  * Render en paralelo por piezas (servidor/render.mjs, servidor/tramos.mjs): un solo mapa por página y una pieza
@@ -1250,12 +1271,13 @@ export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vi
       cc.tomar(); // lo del calentamiento (y de los registros de rótulos) no cuenta
       const archivo = await cod.abrir(r.lienzo);
       const hojas = nuevasHojas(p);
+      const cajas: CajasSegundo[] = [];
       await grabarFotogramas(r, p, desde, hasta, archivo.fuente, cc, hojas, (i) => alFotograma(i - desde + 1), cancelado,
-        () => archivo.output.cancel());
+        () => archivo.output.cancel(), cajas);
       const blob = await archivo.cerrar();
       siguiente = hasta;
       return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, codificador: cod.codificador, tarjeta,
-        calidad: cc.tomar(), hojas: hojas.resultado(), calentados};
+        calidad: cc.tomar(), hojas: hojas.resultado(), calentados, cajas};
     },
     cerrar: () => r.destruir(),
   };
