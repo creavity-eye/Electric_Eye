@@ -1,3 +1,4 @@
+import {porCola, registrarColaMapLibre} from './cola-red';
 import {colorAguaListo} from './agua-viva';
 import {coberturasEnMapa, coberturasFinasListas, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
@@ -334,6 +335,8 @@ class Renderizador {
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private ss = 1;
+  /** Teselas del mapa por la cola de la página (src/cola-red.ts). */
+  private colaRed = true;
   /** El fotograma no deja ver el mapa (lo tapa entero el viaje al espacio): el mapa base va sin datos (vaciarMapaBase). */
   mapaTapado = false;
   /** Encuadre CSS del mapa: siempre el de referencia (540 px de alto), como el editor. */
@@ -418,6 +421,9 @@ class Renderizador {
     const trabajadores = Number(q.get('trabajadores'));
     if (Number.isInteger(trabajadores) && trabajadores >= 1 && trabajadores <= 8) maplibregl.setWorkerCount(trabajadores);
     esperas = [];
+    // ?colaRed=0: las teselas como antes, directas (solo para comparar en scripts/prueba-cola-red.mjs).
+    this.colaRed = q.get('colaRed') !== '0';
+    if (this.colaRed) registrarColaMapLibre();
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -430,10 +436,12 @@ class Renderizador {
       maxCanvasSize: [8192, 8192],
       // Sin esto MapLibre recorta en silencio a 60° (un render a 62° salía idéntico al de 60° en el 99,6 % de los px).
       maxPitch: 80,
-      // Sin cambiar la petición: solo apunta las teselas que el mapa pide mientras se recorre la trayectoria.
+      // Apunta las teselas que el mapa pide mientras se recorre la trayectoria y las manda por la cola de la página
+      // (src/cola-red.ts: límite de peticiones en vuelo, tiempo máximo y reintento; mismos bytes y misma imagen).
       transformRequest: (url, tipo) => {
-        if (this.teselasPedidas && tipo === 'Tile') this.teselasPedidas.add(url);
-        return {url};
+        if (tipo !== 'Tile') return {url};
+        if (this.teselasPedidas) this.teselasPedidas.add(url);
+        return {url: this.colaRed ? porCola(url) : url};
       },
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);

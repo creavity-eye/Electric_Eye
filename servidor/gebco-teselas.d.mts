@@ -8,3 +8,8 @@ export function cajaMercator(z: number, x: number, y: number): [number, number, 
 export function terrariumDeAlturas(alt: ArrayLike<number>, w: number, h: number, mascara?: Uint8Array | null): Buffer;
 export function teselaNoaa(z: number, x: number, y: number): Promise<Buffer>;
 export const ATRIBUCION_NOAA: string;
+export function teselaGebcoConPlazo(z: number, x: number, y: number, plazoMs?: number): Promise<{png: Buffer | null; respaldo: boolean}>;
+export function antepasadaEnDisco(z: number, x: number, y: number): Buffer | null;
+export function picoNoaa(): number;
+export const NOAA_A_LA_VEZ: number;
+export const PLAZO_BATIMETRIA_MS: number;

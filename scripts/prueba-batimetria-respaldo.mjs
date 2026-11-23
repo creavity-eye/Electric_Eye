@@ -74,6 +74,51 @@ const recorte = (alt, w) => fix.gebco.map((fila, j) => fila.map((_, i) => alt[(f
   delete process.env.EE_HIPERREAL_SIN_RED;
 }
 
+// ── 1b. NOAA lento (22-11, render del PC sin GEBCO local: dos páginas a la vez y NOAA lento por tesela) ──
+// La respuesta de /gebco/ tiene plazo: si NOAA no llega, la antepasada guardada ampliada (sin caché) y NOAA sigue en segundo
+// plano; con NOAA a tiempo, la de siempre. Y a NOAA nunca más de NOAA_A_LA_VEZ peticiones a la vez. NOAA simulado (fetch).
+{
+  const dir = mkdtempSync(join(tmpdir(), 'batimetria-lenta-'));
+  process.env.EE_DATOS_GRANDES = dir;
+  const fetchReal = globalThis.fetch;
+  let enCurso = 0, pico = 0, colgar = true;
+  const bsq = Buffer.alloc(512 * 512 * 4 * 2);
+  for (let i = 0; i < 512 * 512; i++) bsq.writeFloatLE(-30 - (i % 512) / 64, i * 4);
+  globalThis.fetch = async (url, o = {}) => {
+    if (!String(url).includes('ngdc.noaa.gov')) return fetchReal(url, o);
+    enCurso++; pico = Math.max(pico, enCurso);
+    try {
+      await new Promise((ok2, mal) => {
+        if (!colgar) return setTimeout(ok2, 120);
+        o.signal?.addEventListener('abort', () => mal(o.signal.reason)); // colgada: solo la corta su propio plazo
+      });
+      return new Response(bsq, {status: 200});
+    } finally { enCurso--; }
+  };
+  try {
+    // Antepasada z5 guardada (de un render anterior) con un fondo de 30 m.
+    const plano = (v) => g.terrariumDeAlturas(new Float32Array(512 * 512).fill(v), 256, 256, new Uint8Array(256 * 256).fill(1));
+    mkdirSync(join(dir, 'gebco-noaa', '5', '9'), {recursive: true});
+    writeFileSync(join(dir, 'gebco-noaa', '5', '9', '15.png'), plano(-30));
+    const t0 = Date.now();
+    const r = typeof g.teselaGebcoConPlazo === 'function' ? await g.teselaGebcoConPlazo(7, 36, 61, 400) : {png: await Promise.race([g.teselaGebco(7, 36, 61),
+      new Promise((ok2) => setTimeout(() => ok2(null), 5000))]), respaldo: false};
+    const ms = Date.now() - t0;
+    ok(r.png && r.respaldo === true && ms < 3000, `NOAA colgado: /gebco/ responde en ${ms} ms con la antepasada guardada (respaldo ${r.respaldo}), sin esperar a NOAA`);
+    ok(r.png && Math.abs(altura(r.png)[1000] + 30) < 0.01, 'el respaldo es la batimetría guardada (antepasada z5 ampliada), no AWS ni un mar liso');
+    // NOAA a tiempo: 10 teselas a la vez → la de NOAA (no el respaldo), igual que teselaNoaa, y nunca más de NOAA_A_LA_VEZ a la vez.
+    colgar = false;
+    pico = 0;
+    const lista = Array.from({length: 10}, (_, i) => [7, 30 + i, 70]);
+    const rs = await Promise.all(lista.map(([z, x, y]) => g.teselaGebcoConPlazo?.(z, x, y, 20000) ?? g.teselaGebco(z, x, y).then((png) => ({png, respaldo: false}))));
+    const directa = await g.teselaNoaa(7, 30, 70);
+    ok(rs.every((x) => x.png && !x.respaldo) && Buffer.compare(rs[0].png, directa) === 0, 'con NOAA a tiempo se sirve la de NOAA, byte a byte la de siempre');
+    ok(pico <= (g.NOAA_A_LA_VEZ ?? 4), `a NOAA como mucho ${g.NOAA_A_LA_VEZ ?? '?'} peticiones a la vez (pico ${pico} con 10 teselas pedidas juntas)`);
+  } finally {
+    globalThis.fetch = fetchReal;
+  }
+}
+
 // ── 2. El malo conocido ──
 const mG = medir(fix.gebco), mA = medir(fix.aws);
 console.log(`     golfo de Urabá: GEBCO fondo ${mG.fondo.toFixed(1)} m, ruido de píxel ${mG.ruido.toFixed(2)} m · AWS ${mA.fondo.toFixed(1)} m, ${mA.ruido.toFixed(2)} m`);
