@@ -15,7 +15,8 @@ luminancia Rec. 709 sobre valores 0–1 sin linealizar) y añade lo propio de la
   p40; ciudad_q = cuantiles 25/50/75/90/95/99 de la luminancia en ella; nucleo_p90 / nucleo_p99 = p90 y p99 de la energía
   a 1 km sobre su mediana (el núcleo brillante: ISS de Nueva York 2,1–3,0 y 3,2–5,3).
 
-Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M]
+Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M] [--umbral=U]
+(--mpx son los metros por píxel del cuadro REDUCIDO A 960 de ancho: para un recorte de w px a m m/px, m·w/960.)
 Referentes medidos (15-11): referencias/noche/FUENTES.md.
 """
 import json, sys
@@ -87,7 +88,26 @@ def ciudad(Lg, mpx, g=None):
     return r
 
 
-def medir(ruta, mpx=None):
+FRANJAS = [(0.05, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 0.5), (0.5, 0.7), (0.7, 1.01)]
+
+
+def franjas(g, Lg):
+    """Color por franja de luminancia (23-11): [desde, hasta, fracción del cuadro, R/B de la media, color mediano 0–255]. La
+    curva de color de una cámara: en ISS035-E-8056 (sodio de 2013) el azul casi no entra hasta 0,25 (R/B 3,3–4,4) y lo más
+    claro blanquea (R/B 1,5 sobre 0,7)."""
+    out = []
+    for lo, hi in FRANJAS:
+        m = (Lg >= lo) & (Lg < hi)
+        if not m.any():
+            out.append([lo, hi, 0.0, None, None])
+            continue
+        c = g[m].mean(axis=0)
+        out.append([lo, hi, round(float(m.mean()), 4), round(float(c[0] / max(c[2], 1e-3)), 2),
+                    [int(v) for v in np.round(np.median(g[m], axis=0) * 255)]])
+    return out
+
+
+def medir(ruta, mpx=None, umbral=None):
     im = Image.open(ruta).convert('RGB')
     w = 320
     h = round(im.height * w / im.width)
@@ -124,13 +144,18 @@ def medir(ruta, mpx=None):
         'coherencia_luz': coh,
         'ambar_luz': round(float((g[luz][:, 0] / np.maximum(g[luz][:, 2], 1e-3) >= 1.6).mean()), 3) if n else None,
         **(ciudad(Lg, mpx, g) if mpx else {}),
+        'franjas': franjas(g, Lg),
+        # Encendido a un umbral FIJO (23-11): el de «luz» (3 × la mediana) depende del encuadre (un cuadro todo ciudad no tiene
+        # nada «encendido»); con --umbral se compara con una foto en el mismo suelo (ISS035: 3 × su mediana = 0,54).
+        **({'sobre_umbral': round(float((Lg > umbral).mean()), 4)} if umbral else {}),
     }
 
 
 def main(argv):
     rutas = [a for a in argv if not a.startswith('--')]
     mpx = next((float(a.split('=')[1]) for a in argv if a.startswith('--mpx=')), None)
-    res = {r: medir(r, mpx) for r in rutas}
+    umbral = next((float(a.split('=')[1]) for a in argv if a.startswith('--umbral=')), None)
+    res = {r: medir(r, mpx, umbral) for r in rutas}
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
     else:

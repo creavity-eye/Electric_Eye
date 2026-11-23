@@ -48,7 +48,7 @@ export const CLASES = {
  * cuadro de Nueva York a z10 y z11 contra las fotos de la ISS (referencias/noche/FUENTES.md; media 0,14–0,25): con 1,3 la
  * media del cuadro es 0,16–0,17 y la coherencia de lo encendido 0,37–0,40 (ISS 0,39–0,49).
  */
-export const GANANCIA = 1.8;
+export const GANANCIA = 1.35;
 /** Curva de la cámara en S: luz = 1 − e^(−(ganancia · energía)^CURVA) (pie oscuro, hombro hasta el blanco). */
 export const CURVA = 1.3;
 /** Luz de los edificios del núcleo por unidad de exceso de volumen y de densidad de calles (moduladorVolumen). */
@@ -386,7 +386,7 @@ export const PSF_PX = 0.6;
  * ~150 m; psf: mancha de cámara (px); edif: luz de edificios del núcleo (moduladorVolumen).
  */
 export const VARIANTES = {
-  luces: {ganancia: GANANCIA, curva: CURVA, cuotaLed: CUOTA_LED, edif: EDIF},
+  luces: {ganancia: GANANCIA, curva: CURVA, cuotaLed: CUOTA_LED, edif: EDIF, piso: 1},
   sodio: {ganancia: 3.5, curva: 1.5, cuotaLed: 0.05, focoSodio: 0.5, edifSodio: 0.15, halo: 0.35, psf: 0.8, edif: EDIF, canal: 1,
     farolaSigma: 0.4, casaP: 0.7, casaFlujo: 0.13, focoUso: 0.01, focoArea: 0.25, arterias: 0.6, focoBarrio: 0.006, edifCalle: 0.95, piso: 1},
 };
@@ -546,6 +546,8 @@ export const VELO_CIUDAD = 0.75;
  * Con `piso` el velo lleva el suelo hacia este color en vez de al negro.
  */
 export const PISO_AIRE = [20 / 255, 17 / 255, 20 / 255];
+/** Luminancia de la luz desde la que el piso ya no se suma (nivel de negro bajo la luz). */
+export const PISO_HASTA = 0.3;
 const pendientes = new Map();
 /** PNG de la luz urbana de la tesela z/x/y (caché en disco); null fuera de LUZ_URBANA_Z o sin datos. */
 export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
@@ -553,7 +555,7 @@ export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
   if (!v) return null;
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}${v.canal ? `-c${CANAL_SODIO.join('_')}` : ''}${v.piso ? `-p${PISO_AIRE.map((x) => Math.round(x * 255)).join('_')}` : ''}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}${v.canal ? `-c${CANAL_SODIO.join('_')}` : ''}${v.piso ? `-p${PISO_AIRE.map((x) => Math.round(x * 255)).join('_')}_${PISO_HASTA}` : ''}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${variante}/${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
@@ -567,17 +569,22 @@ export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
         // Por canal: el suelo se apaga con la luminancia de la luz (y el velo) y el alfa cubre el canal más alto (color ≤ 1).
         // El velo lleva al suelo hacia el piso del aire (PISO_AIRE), no al negro.
         const velo = VELO_CIUDAD * (bm ? bm[i] : 0), piso = v.piso ? PISO_AIRE : [0, 0, 0];
-        const C = [0, 1, 2].map((c) => piso[c] * velo * (1 - L[i]) + V[c][i]);
+        // El piso solo donde no hay luz: bajo la luz lo tapa el nivel de negro de la cámara (en ISS035 la franja de 0,2–0,35
+        // tiene el azul en 27/255, el del sodio solo).
+        const sinLuz = Math.max(0, 1 - L[i] / PISO_HASTA);
+        const C = [0, 1, 2].map((c) => piso[c] * velo * sinLuz + V[c][i]);
         const A = Math.max(1 - (1 - velo) * (1 - L[i]), ...C);
         for (let c = 0; c < 3; c++) rgba[i * 4 + c] = A > 1e-4 ? 255 * C[c] / A : 0;
         rgba[i * 4 + 3] = Math.round(255 * A);
         continue;
       }
       // Sobre el suelo: suelo·(1 − velo)·(1 − luz) + color·luz, como UNA capa «encima» de alfa A y color color·luz/A.
-      const velo = VELO_CIUDAD * (bm ? bm[i] : 0), A = 1 - (1 - velo) * (1 - L[i]);
-      const E = eS[i] + eL[i] + eF[i];
-      const k = A > 1e-4 && E > 0 ? L[i] / A / E : 0;
-      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = 255 * k * (eS[i] * COLOR_SODIO[c] + eL[i] * COLOR_LED[c] + eF[i] * COLOR_FOCO[c]);
+      const velo = VELO_CIUDAD * (bm ? bm[i] : 0), A0 = 1 - (1 - velo) * (1 - L[i]);
+      const E = eS[i] + eL[i] + eF[i], k = E > 0 ? L[i] / E : 0;
+      const sinLuz = v.piso ? velo * Math.max(0, 1 - L[i] / PISO_HASTA) : 0;
+      const C = [0, 1, 2].map((c) => PISO_AIRE[c] * sinLuz + k * (eS[i] * COLOR_SODIO[c] + eL[i] * COLOR_LED[c] + eF[i] * COLOR_FOCO[c]));
+      const A = Math.max(A0, ...C);
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = A > 1e-4 ? 255 * C[c] / A : 0;
       rgba[i * 4 + 3] = Math.round(255 * A);
     }
     const b = png(rgba, LADO, LADO);
