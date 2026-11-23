@@ -366,6 +366,8 @@ export const AREA_CELDAS = 3;
 export const AREA_SIGMA = 0.35;
 /** Zonas de color de los patios (sodio o halogenuro): 2^AREA_COLOR celdas de luz (~1 km). */
 export const AREA_COLOR = 5;
+/** Dispersión (log-normal) del flujo de cada celda de luz dentro del patio. */
+export const AREA_GRANO = 0.7;
 export const CASA_FLUJO = 2.5;
 /**
  * Mancha de una luz puntual en la cámara (σ en px de la tesela, que se ve a ~1:1): la de la óptica y el sensor es de
@@ -383,15 +385,19 @@ export const PSF_PX = 0.6;
  *    luz de las manzanas más difusa (la foto de 2013 es más blanda: halo 0,45, mancha 1,2 px) y una exposición más larga:
  *    ciudad 0,20/0,30/0,50/0,70/0,79/0,88 (ISS 0,22/0,35/0,52/0,67/0,76/0,89), ámbar 86 % de lo encendido (ISS 81 %),
  *    R/B 1,74 (ISS 1,78), media 0,27 (ISS 0,25).
+ *    23-11 (noche-luz-iss), en el MISMO encuadre que la foto (execution/encuadre_iss.py): respuesta por canal (canal), piso del
+ *    aire (piso), patios por parcela (focoArea), luz de manzana en muchas fuentes débiles (casaP, casaFlujo) y la de los
+ *    edificios del núcleo en puntos blancos sueltos (edifPunto: el Midtown de ISS035 chispea en blanco; repartida, el sensor la
+ *    saturaba en un relleno crema): blanco 4,9 % de la ciudad (ISS 5,8 %; antes 2,3 %).
  * ganancia y curva: exposición y curva en S de la cámara; cuotaLed: fracción de farolas LED (≤ 0,1: sin barrios);
  * focoSodio / edifSodio: parte de los focos y de la luz de edificios que es de sodio; halo: parte de la luz que se dispersa
  * ~150 m; psf: mancha de cámara (px); edif: luz de edificios del núcleo (moduladorVolumen).
  */
 export const VARIANTES = {
   luces: {ganancia: GANANCIA, curva: CURVA, cuotaLed: CUOTA_LED, edif: EDIF, piso: 1},
-  sodio: {ganancia: 3.8, curva: 1.5, cuotaLed: 0.05, focoSodio: 0.65, edifSodio: 0.05, halo: 0.35, psf: 0.8, edif: EDIF, canal: 1,
-    farolaSigma: 0.4, casaP: 0.7, casaFlujo: 0.13, focoUso: 0.01, focoArea: 0.2, arterias: 0.6, focoBarrio: 0.003, focoFlujo: 4,
-    edifCalle: 0.95, piso: 1},
+  sodio: {ganancia: 3.4, curva: 1.5, cuotaLed: 0.05, focoSodio: 0.4, edifSodio: 0.15, halo: 0.35, psf: 0.8, edif: 10, canal: 1,
+    farolaSigma: 0.4, casaP: 0.7, casaFlujo: 0.13, focoUso: 0.01, focoArea: 0.2, arterias: 0.6, focoBarrio: 0.01, focoFlujo: 2.5,
+    edifCalle: 0.95, piso: 1, edifSigma: 0.5, edifPunto: 3},
 };
 const norm = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const COLOR_SODIO = norm([199, 162, 88]);
@@ -473,7 +479,9 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
       // 230 m de borde recto, blancos y ámbar, como píxeles; en ISS035 los patios son manchas de borde irregular).
       // El color va por zonas de ~1 km (2^AREA_COLOR celdas) con las coordenadas deformadas: un polígono industrial entero de
       // sodio o de halogenuro, con el borde entre los dos irregular.
-      const ea = w * area * suave(cx, cy, (gx, gy) => flujo(gx, gy, AREA_SIGMA, 21), AREA_CELDAS);
+      // Y dentro de la parcela, cada mástil de focos con su flujo (AREA_GRANO por celda): un patio uniforme se veía como una
+      // mancha plana (meseta de las manchas blancas 0,64 frente a 0,49 de ISS035, cuyos patios tienen textura de focos).
+      const ea = w * area * suave(cx, cy, (gx, gy) => flujo(gx, gy, AREA_SIGMA, 21), AREA_CELDAS) * flujo(cx, cy, AREA_GRANO, 25);
       const dx = (suave(cx, cy, (gx, gy) => azar(gx, gy, 23), AREA_COLOR - 1) - 0.5) * 2 ** AREA_COLOR;
       const dy = (suave(cx, cy, (gx, gy) => azar(gx, gy, 24), AREA_COLOR - 1) - 0.5) * 2 ** AREA_COLOR;
       const blanco = Math.min(1, Math.max(0, (suave(cx + dx, cy + dy, (gx, gy) => azar(gx, gy, 22), AREA_COLOR) - (v.focoSodio ?? 0)) * 5 + 0.5));
@@ -492,7 +500,11 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
     }
     // Luz de los edificios del núcleo (ventanas de oficinas, vestíbulos, letreros): llena las manzanas, blanca.
     if (eEdif > 0) {
-      const ed = w * eEdif * flujo(cx, cy, EDIF_SIGMA, 13);
+      // Con `edifPunto` la luz de edificios va en fuentes sueltas de ese flujo (probabilidad eEdif / edifPunto por celda, la
+      // misma luz media): los puntos blancos que chispean en el Midtown de ISS035, no un relleno que el sensor satura a crema.
+      const pp = v.edifPunto ? Math.min(1, eEdif / v.edifPunto) : 1;
+      if (pp < 1 && azar(cx, cy, 15) >= pp) return;
+      const ed = w * (pp < 1 ? v.edifPunto : eEdif) * flujo(cx, cy, v.edifSigma ?? EDIF_SIGMA, 13);
       if (azar(cx, cy, 14) < (v.edifSodio ?? 0)) eS[i] += ed; else eF[i] += ed;
     }
   };
@@ -572,7 +584,7 @@ export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
   if (!v) return null;
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}${v.canal ? `-c${CANAL_SODIO.join('_')}` : ''}${v.piso ? `-p${PISO_AIRE.map((x) => Math.round(x * 255)).join('_')}_${PISO_HASTA}` : ''}${v.focoArea ? `-a${AREA_CELDAS}_${AREA_SIGMA}_${AREA_COLOR}s` : ''}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}${v.canal ? `-c${CANAL_SODIO.join('_')}` : ''}${v.piso ? `-p${PISO_AIRE.map((x) => Math.round(x * 255)).join('_')}_${PISO_HASTA}` : ''}${v.focoArea ? `-a${AREA_CELDAS}_${AREA_SIGMA}_${AREA_COLOR}_${AREA_GRANO}s` : ''}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${variante}/${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);

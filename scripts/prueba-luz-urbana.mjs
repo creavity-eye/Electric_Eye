@@ -90,7 +90,9 @@ for (const id of ['luces', 'noche-dramatica', 'noche']) {
   if (!capa) { mal(`${id}: sin la capa «luces-urbanas»`); continue; }
   const f = e.sources[capa.source];
   const ruta = id === 'noche-dramatica' ? '/luz-urbana/sodio/{z}/{x}/{y}.png' : '/luz-urbana/{z}/{x}/{y}.png';
-  if (!f || f.type !== 'raster' || f.tileSize !== 512 || !String(f.tiles?.[0]).includes(ruta)) mal(`${id}: fuente de luz urbana mal declarada (${f?.tiles?.[0]})`);
+  // Teselas de 512 px declaradas a 256 (23-11): vistas a 2:1, nítidas tras el remuestreo lineal de MapLibre; a 1:1 la trama
+  // de calles salía blanda en el navegador (detalle fino 7,0 frente a 12,1 de ISS035 en el mismo encuadre).
+  if (!f || f.type !== 'raster' || f.tileSize !== LADO / 2 || !String(f.tiles?.[0]).includes(ruta)) mal(`${id}: fuente de luz urbana mal declarada (${f?.tiles?.[0]}, tileSize ${f?.tileSize})`);
   const op = (z) => aZoom(capa.paint['raster-opacity'], z);
   // Entera en los dos estilos (17-11, noche-ambar-nuuk): la tesela ya es la exposición calibrada con su foto de la ISS, velo
   // negro incluido; al 85 % (noche dramática) la luz bajaba y la luna asomaba por el velo: en el navegador el sodio salía
@@ -103,6 +105,13 @@ for (const id of ['luces', 'noche-dramatica', 'noche']) {
   if (j >= 0 && i > j) mal(`${id}: la luz urbana va encima de las calles`);
 }
 globalThis.fetch = fetchReal;
+// De noche sin la costa viva de día (23-11): su espuma, su tinta somera y su brillo dibujaban en noche dramática a z12 un
+// filete gris azulado con halo a lo largo de los ríos; con la luna y la cámara expuesta para las luces, ISS035 da el agua
+// oscura hasta la orilla.
+{
+  const capasTs = readFileSync(join(RAIZ, 'src/capas.ts'), 'utf8');
+  if (!/fijarCosta\(map, [^;]*!esNoche\(p\.estilo\)/.test(capasTs)) mal('la costa viva (espuma y tinta somera de día) sigue activa en los estilos de noche');
+}
 
 // ── 2–4) Teselas ─────────────────────────────────────────────────────────────────────────────────────────────────
 /** Cuadro cenital de 960×540 a z (MapLibre, teselas de 512) con la luz urbana (0–1); `f` da la tesela. */
@@ -248,7 +257,9 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   };
   /** Comprueba nuestro cuadro contra la foto de la ISS en el mismo encuadre (tolerancias medidas, 23-11). */
   const comoLaIss = (nom, r, t) => {
-    const {iss: i, nos: n} = r, dq = n.ciudad_q.map((v, k) => Math.abs(v - i.ciudad_q[k]));
+    // Cuantiles 25–95 (el 99 lo pone el hombro de la película del navegador, que aquí no está: noche dramática 0,96 en la
+    // tesela, 0,92 en el navegador, ISS 0,90).
+    const {iss: i, nos: n} = r, dq = n.ciudad_q.slice(0, 5).map((v, k) => Math.abs(v - i.ciudad_q[k]));
     console.log(`${nom} en el encuadre de la ISS: media ${n.media} (ISS ${i.media}) · ciudad ${n.ciudad_q.join(' / ')} (ISS ${i.ciudad_q.join(' / ')}) · sobre ${t.umbral} ${n.sobre_umbral} (ISS ${i.sobre_umbral}) · negro ${n.negro} · grano ${n.grano_p90} (ISS ${i.grano_p90}; NJ ${r.nosIzq.grano_p90} / ${r.issIzq.grano_p90}) · blanco ${n.blanco_luz} (ISS ${i.blanco_luz}) · núcleo ×${n.nucleo_p99} (ISS ×${i.nucleo_p99}) · R/B por franja ${n.franjas.map((f) => f[3]).join(' / ')} (ISS ${i.franjas.map((f) => f[3]).join(' / ')})`);
     if (Math.abs(n.media - i.media) > t.media) mal(`${nom}: media ${n.media} frente a ${i.media} de la ISS en el mismo encuadre`);
     if (Math.max(...dq) > t.q) mal(`${nom}: cuantiles de la ciudad ${n.ciudad_q.join('/')} frente a ${i.ciudad_q.join('/')} (Δ ${Math.max(...dq).toFixed(2)} > ${t.q})`);
@@ -314,6 +325,9 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   if (!(rb(encS, 2) >= 2.6 && rb(encS, 3) >= 2.4)) mal(`noche dramática: sodio de los tonos medios R/B ${rb(encS, 2)} / ${rb(encS, 3)} (ISS035 3,2 / 2,9; antes 1,95 / 1,94)`);
   if (!(rb(encS, 5) >= 1.3 && rb(encS, 5) <= 1.8)) mal(`noche dramática: lo más claro R/B ${rb(encS, 5)} (ISS035 1,5: la cámara blanquea)`);
   if (!(rb(encS, 2) - rb(encS, 5) >= 1)) mal('noche dramática: el sodio no blanquea con la luz (respuesta por canal)');
+  // Midtown blanco y chispeante (23-11): la luz de los edificios del núcleo en puntos blancos sueltos (edifPunto). Antes la
+  // ciudad tenía de blanco claro (L > 0,45, R/B < 1,3) el 1,4 % y Midtown era un relleno crema; ISS035 el 6 %.
+  if (!(encS.blanco_luz >= 0.6 * rS.iss.blanco_luz)) mal(`noche dramática: blanco ${encS.blanco_luz} de la ciudad (ISS ${rS.iss.blanco_luz}): Midtown crema`);
   if (!(so.coherencia_luz === null || so.coherencia_luz <= 0.6)) mal(`noche dramática: coherencia ${so.coherencia_luz} (> 0,6)`);
   if (!(m.ambar_luz <= 0.3 && m.rb_luz <= 1.4)) mal(`luces: ámbar ${m.ambar_luz} / R/B ${m.rb_luz}: ya no es la mezcla (≤ 0,3 / ≤ 1,4)`);
   if (!(m.franjas[2][3] <= 1.6)) mal(`luces: tonos medios R/B ${m.franjas[2][3]} (> 1,6: ya no es la mezcla de 2020)`);
@@ -375,6 +389,12 @@ if (!process.argv.includes('--sin-navegador')) {
     if (!(rb[5] >= 1.3 && rb[5] <= 1.8)) mal(`noche dramática en el navegador: lo más claro R/B ${rb[5]} (la cámara blanquea a ~1,5)`);
     if (!(m.negro <= 0.03)) mal(`noche dramática en el navegador: negro ${m.negro} (el piso del aire no llega)`);
     if (!(m.media >= 0.25 && m.media <= 0.42)) mal(`noche dramática en el navegador: media ${m.media}`);
+    // Nitidez de la trama, blanco y puntos (23-11): antes detalle fino de la ciudad 7,5, blanco 0,9 % y el anillo a 1 px de
+    // los puntos blancos al 0,63 del pico (discos); después 14,9 / 2,9 % / 0,40. ISS035 en el mismo encuadre: 12,1 / 6 %.
+    console.log(`Navegador, noche dramática NY z10: detalle fino de la ciudad ${m.fino_ciudad} · blanco ${m.blanco_luz} · anillo de los puntos ${m.punto_r1} (antes 7,5 / 0,009 / 0,63)`);
+    if (!(m.fino_ciudad >= 11)) mal(`noche dramática en el navegador: trama blanda (detalle fino ${m.fino_ciudad} < 11; ISS035 12,1)`);
+    if (!(m.blanco_luz >= 0.02)) mal(`noche dramática en el navegador: blanco ${m.blanco_luz} (< 2 %: Midtown crema)`);
+    if (!(m.punto_r1 === null || m.punto_r1 <= 0.55)) mal(`noche dramática en el navegador: los focos blancos son discos (anillo ${m.punto_r1})`);
   }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');

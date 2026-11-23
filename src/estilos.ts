@@ -18,7 +18,7 @@ import {configurarEdificios} from './ciudad-edificios3d';
 import {configurarVida} from './ciudad-vida3d';
 import {prepararHitos} from './hitos3d';
 import {AJUSTES_COBERTURA, integrarCobertura, reubicarCobertura} from './cobertura-suelo';
-import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, rutaLuzUrbana} from './luces-noche';
+import {brilloBlackMarble, capasLucesCiudad, capasLuna, conLuces, esNoche, FUENTE_LUZ_URBANA, LADO_LUZ_URBANA, opacidadBlackMarble, opacidadCiudadesNE, productoRampas, rutaLuzUrbana} from './luces-noche';
 
 // ── Fuentes externas (gratuitas, sin clave). Cada una con su atribución. ──────────
 /** Filtro: el elemento trae texto que pintar (una cartela, chip o placa sin texto sería un cuadro vacío). */
@@ -1951,7 +1951,11 @@ const integrarNoche = (capas: LayerSpecification[], sources: Record<string, Sour
   if (!conLuces(id) || (!o.ciudad && !o.ciudad3d) || (o as {lucesCiudad?: boolean}).lucesCiudad === false) return;
   sources[FUENTE_CIUDAD] ??= fuenteCiudad();
   // Luz urbana a escala de región (servidor/luces-teselas.mjs): calles de dos niveles más abajo × Black Marble.
-  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${rutaLuzUrbana(id)}`], tileSize: 512, minzoom: 8, maxzoom: 12,
+  // Teselas de 512 px declaradas a 256 (23-11, encargo noche-luz-iss): MapLibre pide las del nivel siguiente y las ve a 2:1. A
+  // 1:1, con el centro en cualquier fracción de píxel, el remuestreo lineal promediaba cada píxel con sus vecinos (medio
+  // píxel en los dos ejes) y la trama de calles salía blanda: detalle fino de la ciudad 7,0 en el navegador frente a 10,2
+  // de la tesela y 12,1 de ISS035 en el mismo encuadre.
+  sources[FUENTE_LUZ_URBANA] = {type: 'raster', tiles: [`${abs('./')}${rutaLuzUrbana(id)}`], tileSize: LADO_LUZ_URBANA, minzoom: 8, maxzoom: 12,
     attribution: '© OpenStreetMap · NASA Black Marble · GHSL © UE'};
   const i3d = capas.findIndex((l) => l.id.startsWith('ee-ciudad-'));
   const iFoco = idx('mm-foco');
