@@ -138,3 +138,7 @@ Program Info Log:
   Reintento 2/2 en 30 s
   [render] Sigo donde iba: 3 de 8 piezas ya estaban hechas en disco (900/2280 fotogramas).
   Render en paralelo: 2 página(s) · 8 piezas (5 por hacer) de 2280 fotogramas
+  Previsión: banco de la página 1: 0,09 fotogramas/s → ~4 h 02 min con 1 página
+  ⚠ Pasará de 30 min: ~4 h 02 min con la configuración más rápida que cabe (1 página(s)). Para bajarlo sin perder calidad: cerrar programas que usen la GPU (juegos, vídeos); si no basta, un borrador rápido o menos duración.
+  [render 1] cierro su navegador (PID 41476): la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+  [render 1] pieza 3 (30.0–40.0 s) falló (la página del render se cayó (falta de memoria o de la tarjeta gráfica)); la repito (3/3)

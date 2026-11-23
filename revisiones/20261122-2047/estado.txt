@@ -1,15 +1,16 @@
 ELECTRIC EYE · ESTADO DEL RENDER
-Actualizado: 22/11/2026, 21:07:11
+Actualizado: 22/11/2026, 21:09:18
 Vídeo: De Necoclí a la ISS · 1920×1080 · 30 fps
 Fase: RENDERIZANDO
 Avance: 1145 de 2280 fotogramas (50 %) · piezas 3 de 8 terminadas, 3 recuperadas del disco, 2 repetidas
-Páginas (1): p1 pieza 4/8 calentando
+Páginas (2): p1 pieza 4/8 calentando · p2 pieza 5/8 abriendo
 Tarjeta gráfica: ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)
-Memoria libre: 9,4 GB
-Tiempo: 18 min 45 s transcurridos · quedan: calculando (hace falta ~20 s de fotogramas para medirlo)
-Previsión: 2 páginas (0,12 → 0,28 fotogramas/s al abrir la última)
-ATENCIÓN: sin fotogramas nuevos desde hace 1 min 09 s (a los 10 min se corta y se reintenta desde lo guardado)
-Último aviso: Reintento 2 de 2 tras: La pieza 40.0–50.0 s falló 4 veces: page.evaluate: GPUInitializationError: WebGL2 is required to display this map. We are sorry, but it seems that your browser does not support WebGL2, a technology for rendering 3D graphics on the web. Read more on https://wiki.openstreetmap.org/wiki/This_map_requires_WebGL
-Último error: 21:05:32 · La pieza 40.0–50.0 s falló 4 veces: page.evaluate: GPUInitializationError: WebGL2 is required to display this map. We are sorry, but it seems that your browser does not support WebGL2, a technology for rendering 3D graphics on the web. Read more on https://wiki.openstreetmap.org/wiki/This_map_requires_WebGL
+Velocidad: 0,12 fotogramas/s (medida en los últimos 2 min)
+Memoria libre: 8,4 GB
+Tiempo: 20 min 53 s transcurridos · quedan: calculando (hace falta ~20 s de fotogramas para medirlo)
+Previsión: banco de la página 1: 0,09 fotogramas/s → ~4 h 02 min con 1 página · 2 páginas (0,12 → 0,28 fotogramas/s al abrir la última)
+ATENCIÓN: sin fotogramas nuevos desde hace 1 min 17 s (a los 10 min se corta y se reintenta desde lo guardado)
+Último aviso: Pieza 30–40 s repetida tras: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
+Último error: 21:08:03 · página 1: la página del render se cayó (falta de memoria o de la tarjeta gráfica)
 
 Qué hacer: nada, va bien. Puedes seguir usando el PC; no cierres la ventana negra del servidor.
