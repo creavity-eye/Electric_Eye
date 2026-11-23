@@ -21,7 +21,8 @@ de darlo por entregado. Reúne en una tabla:
 Veredicto: RECHAZADO si hay algún hallazgo «alta»; APROBADO si no. Escribe <salida>/ficha.md y <salida>/hoja.jpg.
 Uso:
   python3 execution/juez_entrega.py <carpeta-de-fotogramas> [--mp4 video.mp4] [--salida dir] [--proyecto p.json]
-  python3 execution/juez_entrega.py --mp4 video.mp4 [--salida dir]        (saca 1 fotograma por segundo del MP4)
+  python3 execution/juez_entrega.py --mp4 video.mp4 [--salida dir] [--cajas informe.json]   (1 fotograma por segundo del MP4;
+     --cajas: las cajas del motor que el render guarda en informe.json, para juzgar ESCALA/TEXTO/QUEMADO como el crítico local)
   python3 execution/juez_entrega.py --sonda sonda.json [--proyecto p.json]  (especificación del MP4 renderizado en el PC)
 Sale con 1 si RECHAZADO, 0 si APROBADO, 2 si no puede juzgar."""
 import json, re, subprocess, sys, shutil, glob, io, contextlib
@@ -74,22 +75,61 @@ def registro(m):
     return 'espacio' if (m['sombra'] > 0.45 and m['lum'] < 0.3) else 'tierra'
 
 
-def de_mp4(mp4, carpeta):
-    """Saca 1 fotograma por segundo (a 672 de ancho) y escribe fotos.json para el crítico."""
+def leer_cajas(ruta):
+    """Cajas del motor por segundo entero (23-11): informe.json del render (`cajas`, servidor/render.mjs) o la lista sola.
+    Devuelve {t: {'cajas': [...], 'sujetos': [...]}} o {} si no hay."""
+    if not ruta or not Path(ruta).exists():
+        return {}
+    j = json.loads(Path(ruta).read_text(encoding='utf-8-sig'))
+    lista = j.get('cajas', []) if isinstance(j, dict) else j
+    out = {}
+    for c in lista or []:
+        try:
+            out[round(float(c['t']))] = {'cajas': [x for x in c.get('cajas', []) if x.get('caja') and str(x.get('texto', '')).strip()],
+                                         'sujetos': [dict(x, tipo='vehiculo') for x in c.get('sujetos', []) if x.get('caja')]}
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def cortes_de(proyecto):
+    """Cortes del montaje del proyecto (tomas con «corte»), como los pasa scripts/qa/critico-video.mjs: sin ellos el juez del
+    MP4 medía como salto de escala dentro de un plano lo que es un cambio de plano."""
+    try:
+        p = json.loads(Path(proyecto).read_text(encoding='utf-8'))
+        return [k['t'] for k in p.get('camara', []) if k.get('corte') and k.get('t', 0) > 0]
+    except (OSError, TypeError, ValueError, KeyError):
+        return []
+
+
+def de_mp4(mp4, carpeta, cajas=None, proyecto=None):
+    """Saca 1 fotograma por segundo (a 672 de ancho) y escribe fotos.json para el crítico. Con `cajas` (leer_cajas: las del
+    motor que guarda el render en informe.json) cada fotograma lleva sus textos y sujetos 3D, como en el crítico local: sin
+    ellas el vapor de la captura del reel Necoclí → ISS (t32) contaba como un sujeto que crece ×3,3 (juez del PC, 1129)."""
     carpeta.mkdir(parents=True, exist_ok=True)
     info = sonda(mp4)
     v = info['video']
     ancho = 672
     alto = int(round(v['height'] * ancho / v['width'] / 2) * 2)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(mp4), '-vf', f'fps=1,scale={ancho}:{alto}',
-                    str(carpeta / 'f%04d.png')], check=True)
+    # El fotograma EXACTO de cada segundo entero (23-11): `-vf fps=1` toma el más cercano a i + 0,5 s (medido con un vídeo
+    # numerado a 30 fps: los fotogramas 14, 44, 74…), así que el «t = 32» del juez del PC era el instante 32,47 del vídeo y no
+    # casaba con el crítico local ni con las cajas del motor (guardadas en el fotograma i·fps). Se eligen por número de fotograma.
+    n, d = (v.get('r_frame_rate') or v.get('avg_frame_rate') or '30/1').split('/')
+    por_s = max(1, round(float(n) / max(float(d), 1e-9)))
+    vf = f"select='not(mod(n\\,{por_s}))',scale={ancho}:{alto}"
+    base = ['ffmpeg', '-v', 'error', '-y', '-i', str(mp4), '-vf', vf]
+    r = subprocess.run(base + ['-fps_mode', 'vfr', str(carpeta / 'f%04d.png')])
+    if r.returncode:  # ffmpeg < 5.1 (sin -fps_mode)
+        subprocess.run(base + ['-vsync', 'vfr', str(carpeta / 'f%04d.png')], check=True)
     fotos = []
     for i, p in enumerate(sorted(carpeta.glob('f*.png'))):
         n = carpeta / f't{i:03d}.00.png'
         p.rename(n)
-        fotos.append({'t': float(i), 'archivo': n.name, 'cajas': []})
+        c = (cajas or {}).get(i, {})
+        fotos.append({'t': float(i), 'archivo': n.name, 'cajas': c.get('cajas', []), **({'sujetos': c['sujetos']} if c.get('sujetos') else {})})
     (carpeta / 'fotos.json').write_text(json.dumps({'proyecto': str(mp4), 'ancho': ancho, 'alto': alto, 'anchoCajas': 1080,
-                                                    'fps': 1, 'cortesProyecto': [], 'fotos': fotos}), encoding='utf-8')
+                                                    'fps': 1, 'cortesProyecto': cortes_de(proyecto), 'fotos': fotos,
+                                                    'cajasMotor': bool(cajas)}), encoding='utf-8')
 
 
 def sonda(mp4=None, j=None):
@@ -379,11 +419,14 @@ def main(argv):
             return 2
         carpeta = salida / 'fotogramas'
         shutil.rmtree(carpeta, ignore_errors=True)
-        de_mp4(mp4, carpeta)
+        de_mp4(mp4, carpeta, leer_cajas(op('--cajas')), proyecto)
     if not (carpeta / 'fotos.json').exists():
         print(f'juez: falta {carpeta}/fotos.json (carpeta de scripts/qa/critico-video.mjs)')
         return 2
     hz, filas, cab, meta = juzgar_carpeta(carpeta)
+    if meta.get('cajasMotor') is False:
+        hz.append(('media', 'SIN-CAJAS', 0.0, 'el MP4 se juzga sin las cajas del motor (textos y sujetos 3D): ESCALA, TEXTO y QUEMADO '
+                   'pueden dar falsos altos (vapor, placas); pasa --cajas <Revisión>/informe.json de un render con cajas'))
     filas_mp4 = []
     if mp4:
         filas_mp4, h2 = juzgar_mp4(mp4, proyecto or (meta['proyecto'] if str(meta['proyecto']).endswith('.json') and Path(meta['proyecto']).exists() else None))

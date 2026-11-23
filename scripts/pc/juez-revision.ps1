@@ -17,7 +17,11 @@ $env:PYTHONIOENCODING = 'utf-8'
 if (-not (Test-Path $Mp4)) { 'juez: no hay MP4 (' + $Mp4 + ')' | Out-File "$Dest\juez.log" -Encoding UTF8; return }
 node "$Repo\scripts\qa\sonda-mp4.mjs" $Mp4 "$Dest\sonda.json" 2>&1 | Out-File "$Dest\juez.log" -Encoding UTF8
 if ((Get-Command python -ErrorAction SilentlyContinue) -and (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
-  python "$Repo\execution\juez_entrega.py" --mp4 $Mp4 --proyecto (Join-Path $Repo $Proyecto) --salida "$Dest\juez" 2>&1 |
+  # Cajas del motor (textos y sujetos 3D por segundo) que el render deja en informe.json (23-11): sin ellas el juez del MP4
+  # tomaba el vapor de la captura por un sujeto que crece x3,3 (render 1129, t32). La revision ya esta copiada en -Dest.
+  $extra = @()
+  if (Test-Path "$Dest\informe.json") { $extra = @('--cajas', "$Dest\informe.json") }
+  python "$Repo\execution\juez_entrega.py" --mp4 $Mp4 --proyecto (Join-Path $Repo $Proyecto) --salida "$Dest\juez" @extra 2>&1 |
     Out-File "$Dest\juez.log" -Append -Encoding UTF8
   Remove-Item "$Dest\juez\fotogramas" -Recurse -Force -ErrorAction SilentlyContinue
 } else {

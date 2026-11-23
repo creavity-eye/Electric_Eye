@@ -188,8 +188,10 @@ const FRAG = /* glsl */ `
     return mix(r, d3.r, w3 * d3.a);
   }
   void main() {
-    float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
-    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
+    // Texels de la nube global por píxel en el eje MENOS reducido (23-11, t39: hacia el horizonte la nube global de ~10 km se estira en un eje y salía como
+    // manchas rosadas y blandas aunque el otro eje cumpliera): ampliada en cualquier eje, no se pinta en la subida.
+    float texPorPxMin = min(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
+    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPxMin), rigorNubes);
     vec3 n = normalize(vN);
     vec3 arriba = vLocal;
     // Marco local (polo en +Y): este y norte de la esfera de three.
@@ -330,7 +332,9 @@ const FRAG = /* glsl */ `
     // (t39,25 del reel Necoclí → ISS) salían crema lisa (224, 216, 169) y el crítico las medía como tierra quemada (croma
     // 0,22). Con el Sol a ≥ 35° una nube es blanca (NASA iss056e201248). Solo la capa de nubes (alfaN), no el suelo: blanquear
     // todo lo claro escarchaba el desierto de La Guajira.
-    if (alfaN > 0.0 && (marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
+    // En toda la subida (rigorNubes), no solo con los niveles del mar: con el mar atado al giro (marDesde) las nubes que
+    // entraban antes (nubesDesde) salían rosadas en t39 (23-11).
+    if (alfaN > 0.0 && (rigorNubes > 0.0 || marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
       float lN = dot(salida, vec3(0.2126, 0.7152, 0.0722));
       salida = mix(salida, vec3(min(lN, 0.82)), 0.9 * alfaN);
     }

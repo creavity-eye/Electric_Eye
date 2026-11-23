@@ -71,7 +71,7 @@ window.eeRender = async (p, anchoCss, vista, nombre) => {
   const {imagenes, fotogramas, ...hojas} = r.hojas;
   await subirRevision(ruta, imagenes, {video: ruta, proyecto: p.nombre, formato: `${p.ancho}×${p.alto}`, duracion: p.duracion,
     hojas: {...hojas, archivos: imagenes.length, segundosPorHoja: hojas.porHoja / hojas.fps},
-    fotogramas: {carpeta: 'Fotogramas', total: fotogramas.length}, calidad: r.calidad, tarjeta: r.tarjeta}, fotogramas)
+    fotogramas: {carpeta: 'Fotogramas', total: fotogramas.length}, calidad: r.calidad, tarjeta: r.tarjeta, cajas: r.cajas}, fotogramas)
     .catch((e) => console.warn('[render] revisión no guardada:', e));
   return {ruta, codec: r.codec, mb: +(r.blob.size / 1e6).toFixed(1), calidad: r.calidad, tarjeta: r.tarjeta, codificador: r.codificador};
 };
@@ -102,7 +102,7 @@ const enviarPieza = async (q: Record<string, string>, cuerpo: Blob) => {
     await Promise.all(r.hojas.fotogramas.slice(i, i + 8).map((f) => enviarPieza({k: K, tipo: 'fotograma', nombre: f.nombre}, f.blob)));
   }
   return {codec: r.codec, codificador: r.codificador, tarjeta: r.tarjeta, extension: r.extension, calidad: r.calidad,
-    calentados: r.calentados, hojas: {porHoja: r.hojas.porHoja, columnas: r.hojas.columnas, fps: r.hojas.fps, imagenes: r.hojas.imagenes.length,
+    calentados: r.calentados, cajas: r.cajas, hojas: {porHoja: r.hojas.porHoja, columnas: r.hojas.columnas, fps: r.hojas.fps, imagenes: r.hojas.imagenes.length,
       fotogramas: r.hojas.fotogramas.length}};
 };
 (window as unknown as {eeCerrarPiezas?: unknown}).eeCerrarPiezas = () => {

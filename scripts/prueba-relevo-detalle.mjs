@@ -26,6 +26,9 @@ ok(/conOrbita\(this\.p\) \? cargarOrbitaAcople\(\)\.then\(\(m\) => m\.precargarO
 ok(/cargarDetalleMapa\(e\.origen\[0\], e\.origen\[1\], rumbo, ZONA_ORIGEN, luz\)/.test(vista), 'la tesela del relevo es SIEMPRE la foto del mapa con su luz del relieve (continuidad mapa → 3D)');
 ok(/cargarDetalleTierra\(e\.origen\[0\], e\.origen\[1\], rumbo, true, ZONA_ORIGEN\)/.test(vista), 'sin la foto del mapa, la tesela fina de NASA GIBS bajo la plataforma');
 const desde = Number(vista.match(/nubesDesde: ([\d.]+)/)?.[1]), durante = Number(vista.match(/nubesEn: ([\d.]+)/)?.[1]);
+// Y no más tarde de 0,7 s (23-11, juez VELO 16:9 t39 con los datos del PC: con 0,8 la cámara subía la mirada sobre el llano
+// del Sinú sin nubes ni relieve y el cuadro se apagaba un instante, p95−p5 0,31 → 0,24 → 0,29 en t38,85–39,05).
+ok(desde <= 0.7, `las nubes del día entran antes de que la cámara mire el llano sin relieve (desde ${desde} s ≤ 0,7: sin hueco de contraste en t39)`);
 ok(desde >= 0.6 && durante >= 0.6 && /const nubesSubida = t < tr\.s0 \? suave01\(\(t - sp - relevoLuz\(\)\.nubesDesde\) \/ relevoLuz\(\)\.nubesEn\)/.test(vista),
   `las nubes del día no entran con la cámara aún sobre el sitio (desde ${desde} s tras el relevo, en ${durante} s): sin velo sobre el suelo del mapa`);
 ok(/const negroRel = RELEVO_LUZ\.negro \* \(t < tr\.s0 \? 1 - suave01/.test(vista), 'los niveles de cámara del relevo (punto negro) vuelven a 0 en la órbita: el acabado calibrado con la NASA no cambia');
@@ -35,12 +38,12 @@ ok(/const negroRel = RELEVO_LUZ\.negro \* \(t < tr\.s0 \? 1 - suave01/.test(vist
 ok(/vec3 nivelesLuz\(vec3 c, float n\)/.test(tierra) && /float wMar = agua \* \(1\.0 - alfaN\) \* \(1\.0 - smoothstep/.test(tierra) && /mix\(salida, nivelesLuz\(cam0, negro\), marRelevo\.x\)/.test(tierra)
   && /topeSaturacion\(m0, marRelevo\.z\)/.test(tierra),
   'en el agua de la Tierra 3D los niveles del relevo van por luminancia y con tope de saturación, solo agua sin nube (ni la de la foto VIIRS)');
-ok(/marNiveles: RELEVO_LUZ\.marNiveles \* nubesSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* nubesSubida \* pesoNiveles/.test(vista)
-  && /RELEVO_LUZ\.expMar \* nubesSubida \* pesoNiveles/.test(vista),
+ok(/marNiveles: RELEVO_LUZ\.marNiveles \* marSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* marSubida \* pesoNiveles/.test(vista)
+  && /RELEVO_LUZ\.expMar \* marSubida \* pesoNiveles/.test(vista) && /marDesde: 0\.8[,}]/.test(vista),
   'el agua del relevo cambia con el giro al mar (el primer cuadro 3D es el golfo del mapa) y vuelve a la órbita calibrada con la NASA');
 // 14-11 («relevo cero»): el mapa que sube ya lleva el tope y el aire de la órbita sobre el agua (aireMarOrbita, src/overlay.ts),
 // así que el primer cuadro 3D los lleva también (si no, t38 → t38,5 oscurecía el mar: salto de luz 0,09) y el aire se va con el giro.
-ok(/marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? 1 : 1 - suave01/.test(vista) && /marAire: t < tr\.s0 \? 1 - nubesSubida : 0/.test(vista)
+ok(/marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? 1 : 1 - suave01/.test(vista) && /marAire: t < tr\.s0 \? 1 - marSubida : 0/.test(vista)
   && /uniform float marAire;/.test(tierra) && /AIRE_MAR_ORBITA/.test(tierra),
   'el agua del primer cuadro 3D lleva el tope y el aire de la órbita del mapa que sube (sin escalón en la costura) y el aire se va con el giro');
 const num = (k) => Number(vista.match(new RegExp(`${k}: ([\\d.]+)[,}]`))?.[1]);
