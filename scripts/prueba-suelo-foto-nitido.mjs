@@ -112,6 +112,51 @@ const LON = 36.6, LAT = 49.7;
   if (Math.max(ax, ay) > 0.08) mal(`el suelo del cultivo teje una cuadrícula (autocorrelación ${Math.max(ax, ay).toFixed(2)} > 0,08)`);
 }
 
+// ── 2b) Parcelas reales de OSM (23-11, encargo jarkov-nuuk-real) ──────────────────────────────────────────────────────
+// La cobertura pintaba una retícula INVENTADA de parcelas (norte–sur sobre los campos en diagonal de Járkov, lindes rectas,
+// tinte de rastrojo beige). Ahora los campos son los polígonos farmland de OSM (servidor/parcelas-osm.mjs): casi todo el
+// cultivo de WorldCover cae en uno; las hileras van en la familia de las lindes reales de la ventana z12; un campo cortado
+// por el borde de una tesela z14 lleva el MISMO ángulo a los dos lados (si no, las vetas cambian de fase en la junta).
+{
+  const {parcelasTesela} = await import('../servidor/parcelas-osm.mjs');
+  const {clasesTesela} = await import('../servidor/cobertura-teselas.mjs');
+  const z = 15, n = 2 ** z, x = Math.floor(((LON + 180) / 360) * n), y = Math.floor(((1 - Math.asinh(Math.tan((LAT * Math.PI) / 180)) / Math.PI) / 2) * n);
+  let cult = 0, conId = 0;
+  const angulos = [];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const [p, cl] = await Promise.all([parcelasTesela(z, x + i, y + j), clasesTesela(z, x + i, y + j)]);
+    if (!p) { mal(`sin parcelas de OSM en ${z}/${x + i}/${y + j} (¿sin red ni caché?)`); continue; }
+    for (let q = 0; q < 65536; q++) {
+      const c = cl[(2 * (q >> 8)) * 512 + 2 * (q & 255)];
+      if (c !== 4) continue;
+      cult++;
+      if (p.id[q]) { conId++; angulos.push(p.th[p.id[q] - 1]); }
+    }
+  }
+  const fam = (t) => (((t * 180) / Math.PI) % 90 + 90) % 90;
+  const enFam = angulos.filter((t) => { const d = Math.abs(fam(t) - fam(angulos[0])); return Math.min(d, 90 - d) < 1e-3; }).length;
+  console.log(`Parcelas de OSM en Járkov z15 (3×3 teselas): ${(100 * conId / Math.max(1, cult)).toFixed(0)} % del cultivo en un campo; ` +
+    `${(100 * enFam / Math.max(1, angulos.length)).toFixed(0)} % con la familia de lindes de la ventana (${fam(angulos[0] ?? 0).toFixed(1)}° mod 90)`);
+  if (conId < 0.75 * cult) mal(`solo el ${(100 * conId / Math.max(1, cult)).toFixed(0)} % del cultivo cae en un campo de OSM`);
+  if (enFam < 0.8 * angulos.length) mal('las hileras de los campos no siguen la familia de lindes de su ventana');
+  // Juntas: a los dos lados del borde de una tesela z14, el mismo campo con el mismo ángulo.
+  const x14 = Math.floor(x / 2) * 2 + 2; // la siguiente columna de teselas z15 que empieza una z14
+  let juntas = 0, rotas = 0;
+  for (let j = -1; j <= 1; j++) {
+    const [a, b] = await Promise.all([parcelasTesela(z, x14 - 1, y + j), parcelasTesela(z, x14, y + j)]);
+    if (!a || !b) continue;
+    for (let r = 0; r < 256; r++) {
+      const ia = a.id[r * 256 + 255], ib = b.id[r * 256];
+      if (!ia || !ib) continue;
+      juntas++;
+      if (Math.abs(fam(a.th[ia - 1]) - fam(b.th[ib - 1])) > 1e-4) rotas++;
+    }
+  }
+  console.log(`Junta entre teselas z14: ${juntas} filas de campo a los dos lados, ${rotas} con otro ángulo`);
+  if (juntas < 50) mal(`la prueba de la junta no encontró campos a los dos lados (${juntas})`);
+  if (rotas > 0.05 * juntas) mal(`${rotas} de ${juntas} filas cambian de ángulo en la junta de teselas z14 (vetas con salto de fase)`);
+}
+
 // ── 3) Járkov emulado: foto EOX + cobertura, inclinado 45°, por el detector ─────────────────────────────────────────
 const EOX = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg';
 const teselaEox = async (z, x, y) => {
@@ -175,6 +220,15 @@ for (const z of [14, 17]) {
   casos.push([z, 'grano a 0,45 (antes)', await emular(z, 0.45, join(tmp, `jarkov-z${z}-g045.png`)), false]);
 }
 const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...casos.map((c) => c[2]), '--json'], {encoding: 'utf8'}).stdout);
+// Campo como la foto real (23-11, encargo jarkov-nuuk-real; execution/medir_campo.py sobre la franja cercana): la foto de Esri
+// del mismo encuadre a z17 no tiene motas (0,06 ‰), su detalle fino es flojo (1,55 % de la luz) y va en líneas de siembra
+// (coherencia 0,40); main con la retícula inventada y el grano de roca daba 3,9 ‰ · 3,4 · 0,21.
+const campo = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_campo.py'), casos[2][2], '--json'], {encoding: 'utf8'}))[casos[2][2]];
+console.log(`Járkov z17, campo: motas ${campo.motas} ‰ · fino ${campo.fino} · líneas ${campo.lineas} · G/R ${campo['G/R']} (Esri: 0,06 · 1,55 · 0,40 · 1,11; main 3,9 · 3,4 · 0,21 · 0,99)`);
+if (campo.motas > 0.6) mal(`Járkov z17: campo moteado (${campo.motas} ‰ de motas; Esri 0,06)`);
+if (campo.fino > 2.5) mal(`Járkov z17: grano del campo más fuerte que la foto (fino ${campo.fino}; Esri 1,55)`);
+if (campo.lineas < 0.3) mal(`Járkov z17: el detalle del campo no va en líneas de siembra (coherencia ${campo.lineas}; Esri 0,40)`);
+if (campo['G/R'] < 1.02) mal(`Járkov z17: campo beige (G/R ${campo['G/R']}; la foto del sitio 1,07–1,11): ¿tinte de rastrojo inventado?`);
 for (const [z, nombre, r, bueno] of casos) {
   const d = det[r], borron = d.nitidez < 6.5;
   console.log(`Járkov z${z}, ${nombre}: nitidez ${d.nitidez} · liso ${d.liso} · trama ${d.trama} (foto real de Esri en la misma geometría: ${z === 14 ? '13,2' : '8,8'})`);

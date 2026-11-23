@@ -360,10 +360,10 @@ export const surcos = (X, Y, mPx = 1, grafico = false) => {
   return Math.max(-1, Math.min(1, v));
 };
 
-// Fuerzas del grano del campo, calibradas en Járkov z17 contra la foto de Esri del mismo encuadre (execution/medir_campo.py y
-// execution/detector_bache.py sobre la emulación de scripts/prueba-suelo-foto-nitido.mjs): KF grano de matas (de lado LF m),
-// KM pasadas de 6 m. Esri: nitidez 8,8 · fino 1,55 · líneas 0,40 · motas 0,06 ‰; con estas, 8,5 · 1,65 · 0,44 · 0,13 ‰.
-const KF = 0.25, LF = 1.1, KM = 0.4;
+// Fuerzas del grano del campo, calibradas en Járkov contra la foto de Esri del mismo encuadre (execution/medir_campo.py y
+// execution/detector_bache.py, en la emulación de scripts/prueba-suelo-foto-nitido.mjs y en el navegador con el cazador):
+// KV vetas de siembra (cada octava ×PV la anterior), KM pasadas de 6 m, KF grano de matas de LF m, KR rodadas.
+const KV = 0.7, PV = 0.6, KM = 0.25, KF = 0.22, LF = 1.1, KR = 0.4;
 /**
  * Campo de una parcela REAL de OpenStreetMap a escala de calle (23-11, encargo jarkov-nuuk-real; servidor/parcelas-osm.mjs).
  * Con parcelas de OSM no se inventa ni la retícula de parcelas ni sus lindes ni su tinte (contradecían la foto: a z14
@@ -386,15 +386,24 @@ export const surcosParcela = (X, Y, mPx, grafico, th, borde, pista) => {
   ULTIMO_SURCO.tipo = tipo; ULTIMO_SURCO.borde = borde; ULTIMO_SURCO.pista = pista;
   let v = humedad(X, Y) * (grafico ? 0.14 : 0.08);
   if (!grafico) {
-    // Vetas de siembra: ruido de valor estirado ×4,5–5 a lo largo de las hileras, dos octavas (2 y 0,65 m a lo ancho); cada
-    // octava solo si se resuelve (≥ ~1 px), si no se apaga en vez de hacer grano.
-    const k = 0.45 * (tipo < 0.35 ? 0.55 : tipo < 0.8 ? 0.75 : 0.45);
-    v += k * (0.4 * ruido(a / 9 + 3.1, b / 2 - 0.7) * ver(2) + 0.6 * ruido(a / 3.5 - 7.3, b / 0.65 + 1.9) * ver(0.65));
+    // Vetas de siembra: ruido de valor estirado ×5 a lo largo de las hileras, en octavas de 0,65 · 1,3 · 2,6 · 5,2 m a lo ancho.
+    // Cada octava solo si se resuelve (≥ ~1,5 px) y cede cuando la siguiente más fina ya se ve: así, a cualquier nivel de
+    // tesela (MapLibre pinta el plano inclinado con z18 de cerca y z17–z16 más lejos), el detalle de píxel son vetas en la
+    // dirección de las hileras, como en la foto de Esri, y no manchas (con el grano isótropo en octavas de 2,2 y 4,4 m el
+    // campo salía moteado en el navegador: coherencia 0,25 frente a 0,40).
+    const k = KV * (tipo < 0.35 ? 0.55 : tipo < 0.8 ? 0.75 : 0.45);
+    for (let o = 0, l = 0.65, pw = 1; o < 4; o++, l *= 2) {
+      // La octava más fina que ya se ve la tapa en parte; la más gruesa (5,2 m) es la ÚNICA veta a z14–15 (3–6 m/px) y allí
+      // pesa ×2,5 (con ×1 el campo de Járkov a z14 era una lámina: nitidez 6,4 en el navegador, umbral 6,5; Esri 13,2).
+      const wv = ver(l) * (1 - 0.55 * (o > 0 ? ver(l / 2) : 0)) * (o === 3 ? 1 + 1.5 * (1 - ver(l / 2)) : 1);
+      if (wv > 0) v += k * pw * wv * ruido(a / (5.4 * l) + 3.1 + 11 * o, b / l - 0.7 + 5 * o);
+      pw *= PV;
+    }
     // Pasadas de pulverizador y sembradora (~6 m a lo ancho, decenas de metros a lo largo): las vetas que la foto de Esri
     // enseña a z14 (3 m/px) dentro de cada campo.
     v += KM * (1 - 0.65 * ver(2)) * ruido(a / 45 - 1.3, b / 6 + 8.2) * ver(6); // de cerca la tapan las vetas finas
-    // Grano de las matas y del suelo entre hileras (~0,6 m): isótropo, gaussiano (dos ruidos girados, sin colas: nada de
-    // piedras claras sueltas como en la textura de roca) y flojo; es el detalle de píxel que tiene la foto real.
+    // Grano de las matas y del suelo entre hileras (~1 m): isótropo, gaussiano (dos ruidos girados, sin colas: nada de piedras
+    // claras sueltas como en la textura de roca) y flojo.
     v += KF * 0.7071 * (ruido(X / LF + 5.3, Y / LF - 2.1) + ruido((0.8 * X - 0.6 * Y) / (0.8 * LF) - 9.7, (0.6 * X + 0.8 * Y) / (0.8 * LF) + 4.4)) * ver(0.8 * LF);
     // Bandas de pasada de 12 m, suaves y con la fase deformada (no una persiana).
     v += 0.05 * Math.sin((2 * Math.PI * b) / 12 + 6 * ruido(a / 400, b / 400)) * ver(12);
@@ -404,7 +413,7 @@ export const surcosParcela = (X, Y, mPx, grafico, th, borde, pista) => {
       const h = Math.min(Math.abs(q - 11.1), Math.abs(q - 12.9));
       // Por debajo del píxel conserva su cantidad (huellas de 2 × 0,5 m: cobertura 1 m / mPx), no se apaga: a z14 (3 m/px) la foto
       // de Esri aún enseña las rodadas como líneas tenues.
-      v -= 0.16 * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.7)) * Math.min(1, 1.2 / mPx) * (0.55 + 0.45 * ruido(a / 30 + 3, b / 30 + 1));
+      v -= KR * Math.max(0, 1 - h / Math.max(0.5, mPx * 0.5)) * Math.min(1, 1.2 / mPx) * (0.55 + 0.45 * ruido(a / 30 + 3, b / 30 + 1));
     }
   }
   // Simétrico en la foto: la luz se pinta en blanco cálido y la sombra en casi negro con el mismo alfa, y sobre un campo de luz
@@ -699,6 +708,9 @@ export const pintarFoto = (clases, z, x, y, {g = 0.5, sol, grafico = false, teji
           const amp = Math.max(0, Math.min(1, (4 - mPx) / 2));
           // Con parcelas de OSM (23-11): sus lindes, sus pistas y sus hileras; en foto, sin el grano de suelo de roca (motas).
           if (conParcela) {
+            // Con la geometría real (lindes, pistas, rodadas) el detalle vale hasta ~6 m/px (z14–15: la foto de Esri aún enseña
+            // lindes y rodadas como líneas): la rampa no es la de la retícula inventada (que se apagaba ya a 3–4 m/px).
+            const amp = Math.max(0, Math.min(1, (8 - mPx) / 4));
             d += w * (amp * 0.6 * surcosParcela(X, Y, mPx, grafico, thP, parcelas.borde[q0], parcelas.pista[q0]) + (1 - amp) * 0.1 * humedad(X, Y));
             wc += w; ampC = amp;
             if (!grafico) continue;
