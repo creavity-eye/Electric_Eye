@@ -205,7 +205,11 @@ const pasos = [
   // exposición de una cámara que fotografía las luces (velo negro sobre la ciudad); Nueva York en el rango de la ISS.
   // 17-11: núcleo de la ciudad con el volumen construido de GHSL (el Black Marble satura), encendido en el rango de la ISS y
   // «noche dramática» con el sodio de 2013 (ISS035-E-8056).
+  // 23-11 (noche-luz-iss): «luces» y «noche dramática» contra su foto de la ISS en el MISMO encuadre (execution/encuadre_iss.py),
+  // con la respuesta por canal del sensor, los patios alumbrados y el piso del aire.
   ['Luz urbana de noche a escala de región', 'node', ['scripts/prueba-luz-urbana.mjs']],
+  // El cazador no fotografía el servidor de otro con el puerto ocupado (23-11: un preview de depuración dejó la noche sin luz).
+  ['Cazador: puerto ocupado', 'node', ['scripts/qa/prueba-cazador-puerto.mjs']],
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
   ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],

@@ -15,7 +15,8 @@ luminancia Rec. 709 sobre valores 0–1 sin linealizar) y añade lo propio de la
   p40; ciudad_q = cuantiles 25/50/75/90/95/99 de la luminancia en ella; nucleo_p90 / nucleo_p99 = p90 y p99 de la energía
   a 1 km sobre su mediana (el núcleo brillante: ISS de Nueva York 2,1–3,0 y 3,2–5,3).
 
-Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M]
+Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M] [--umbral=U]
+(--mpx son los metros por píxel del cuadro REDUCIDO A 960 de ancho: para un recorte de w px a m m/px, m·w/960.)
 Referentes medidos (15-11): referencias/noche/FUENTES.md.
 """
 import json, sys
@@ -61,18 +62,52 @@ def _caja(a, k):
     return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k])[:a.shape[0], :a.shape[1]] / (k * k)
 
 
-def ciudad(Lg, mpx):
-    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km)."""
+def ciudad(Lg, mpx, g=None):
+    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km); con el color `g`, el grano
+    y los racimos blancos (23-11, encargo noche-luz-iss):
+      grano_p90 = p90 de L / (media de L en ~400 m) en la ciudad: cuánto sobresale cada luz de su barrio (punteado alto,
+      tejido continuo bajo; ISS035-E-8056 en el encuadre de Nueva York a z10: ~1,3);
+      blanco_luz = fracción de la ciudad blanca y clara (L > 0,45 y R/B < 1,3: focos de halogenuro y mercurio);
+      blanco_racimo = área media (px a 960) de las manchas blancas conexas: los «racimos» de los polígonos industriales."""
     lin = np.where(Lg <= 0.04045, Lg / 12.92, ((Lg + 0.055) / 1.055) ** 2.4)
     k = max(3, int(round(1000 / mpx)) | 1)
     B = _caja(lin, k)
     m = B > np.percentile(B, 40)
     q = np.percentile(B[m], [50, 90, 99])
-    return {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
-            'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    r = {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
+         'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    if g is not None:
+        loc = _caja(Lg, max(3, int(round(400 / mpx)) | 1))
+        mm = m & (loc > 0.05)
+        r['grano_p90'] = round(float(np.percentile(Lg[mm] / loc[mm], 90)), 2) if mm.any() else None
+        bl = (Lg > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
+        r['blanco_luz'] = round(float((bl & m).sum() / max(m.sum(), 1)), 4)
+        from scipy import ndimage
+        et, n = ndimage.label(bl & m)
+        r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
+    return r
 
 
-def medir(ruta, mpx=None):
+FRANJAS = [(0.05, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 0.5), (0.5, 0.7), (0.7, 1.01)]
+
+
+def franjas(g, Lg):
+    """Color por franja de luminancia (23-11): [desde, hasta, fracción del cuadro, R/B de la media, color mediano 0–255]. La
+    curva de color de una cámara: en ISS035-E-8056 (sodio de 2013) el azul casi no entra hasta 0,25 (R/B 3,3–4,4) y lo más
+    claro blanquea (R/B 1,5 sobre 0,7)."""
+    out = []
+    for lo, hi in FRANJAS:
+        m = (Lg >= lo) & (Lg < hi)
+        if not m.any():
+            out.append([lo, hi, 0.0, None, None])
+            continue
+        c = g[m].mean(axis=0)
+        out.append([lo, hi, round(float(m.mean()), 4), round(float(c[0] / max(c[2], 1e-3)), 2),
+                    [int(v) for v in np.round(np.median(g[m], axis=0) * 255)]])
+    return out
+
+
+def medir(ruta, mpx=None, umbral=None):
     im = Image.open(ruta).convert('RGB')
     w = 320
     h = round(im.height * w / im.width)
@@ -108,14 +143,19 @@ def medir(ruta, mpx=None):
         'saturadas': round(float((Lg > 0.95).mean()), 4),
         'coherencia_luz': coh,
         'ambar_luz': round(float((g[luz][:, 0] / np.maximum(g[luz][:, 2], 1e-3) >= 1.6).mean()), 3) if n else None,
-        **(ciudad(Lg, mpx) if mpx else {}),
+        **(ciudad(Lg, mpx, g) if mpx else {}),
+        'franjas': franjas(g, Lg),
+        # Encendido a un umbral FIJO (23-11): el de «luz» (3 × la mediana) depende del encuadre (un cuadro todo ciudad no tiene
+        # nada «encendido»); con --umbral se compara con una foto en el mismo suelo (ISS035: 3 × su mediana = 0,54).
+        **({'sobre_umbral': round(float((Lg > umbral).mean()), 4)} if umbral else {}),
     }
 
 
 def main(argv):
     rutas = [a for a in argv if not a.startswith('--')]
     mpx = next((float(a.split('=')[1]) for a in argv if a.startswith('--mpx=')), None)
-    res = {r: medir(r, mpx) for r in rutas}
+    umbral = next((float(a.split('=')[1]) for a in argv if a.startswith('--umbral=')), None)
+    res = {r: medir(r, mpx, umbral) for r in rutas}
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
     else:

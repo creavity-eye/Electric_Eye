@@ -80,3 +80,27 @@ energía media a 1 km pasa de su p40; núcleo = p90 y p99 de esa energía sobre 
 | ISS064-E-16772 (2020, LED) | 0,11 / 0,17 / 0,28 / 0,43 / 0,53 / 0,75 | ×2,09 / ×3,8 | 1 % |
 
 «luces» se calibra con 2020 (y su mezcla de barrios) y «noche dramática» (variante `sodio`) con 2013.
+
+## En el mismo encuadre (23-11, encargo noche-luz-iss)
+
+«Lo encendido» (> 0,25 y > 3 × la mediana del cuadro) depende del encuadre: ISS035-E-8056 tiene un 30 % de agua negra
+(mediana 0,18) y el cuadro del barrido de Nueva York es casi todo ciudad (0,23–0,26), así que el «3 % frente al 13 %» del
+navegador era el encuadre, no la luz. `execution/encuadre_iss.py` lleva la foto al suelo de un fotograma EN PLANTA
+(`EE_GLOBAL_INCL=0`; semejanza con los puntos de control de `georreferencia.json`: punta de la Batería y lados sur y norte de
+Central Park, residuo 8 px en ISS035 y 1 px en ISS064, ±150–250 m) y recorta los dos igual. Medido con
+`medir_noche.py --mpx=<m/px del recorte reducido a 960> --umbral=<3 × la mediana de la foto entera>`:
+
+| Nueva York z10 (navegador, en planta) | media | ciudad 25/50/75/90/95/99 | > umbral | negro | grano | R/B por franja 0,05–0,1 / 0,1–0,2 / 0,2–0,35 / 0,35–0,5 / 0,5–0,7 / > 0,7 |
+|---|---|---|---|---|---|---|
+| ISS035-E-8056 (2013) | 0,354 | 0,37/0,47/0,60/0,72/0,78/0,88 | 22 % (> 0,54) | 0,6 % | 1,23 | 0,93 / 1,67 / 3,18 / 2,86 / 2,12 / 1,50 |
+| noche dramática antes | 0,300 | 0,28/0,39/0,54/0,69/0,76/0,82 | 15 % | 5,3 % | 1,23 | 1,52 / 1,79 / 1,88 / 1,84 / 1,74 / 1,61 |
+| noche dramática después | 0,363 | 0,40/0,46/0,57/0,69/0,75/0,85 | 19 % | 0 | 1,16 | 0,91 / 1,95 / 3,00 / 3,04 / 2,30 / 1,52 |
+| ISS064-E-16772 (2020) | 0,214 | 0,17/0,24/0,34/0,45/0,53/0,68 | 13 % (> 0,36) | 0 | 1,41 | 0,93 / 1,08 / 1,10 / 1,08 / 1,07 / 1,03 |
+| luces antes | 0,219 | 0,18/0,26/0,40/0,55/0,65/0,77 | 19 % | 19 % | 1,44 | 1,42 / 1,43 / 1,33 / 1,25 / 1,20 / 1,15 |
+| luces después | 0,211 | 0,18/0,23/0,33/0,46/0,56/0,71 | 13 % | 0 | 1,37 | 0,97 / 1,27 / 1,26 / 1,21 / 1,17 / 1,14 |
+
+La curva de color de la cámara (mediana por franja de ISS035): el azul del sodio casi no entra hasta 0,25 de luminancia
+((96, 68, 22): R/B 4,4) y el rojo y el verde se saturan antes que el azul, así que lo claro blanquea ((239, 223, 178) a 0,85).
+Es la respuesta por canal (`CANAL_SODIO` en `servidor/luces-teselas.mjs`). El piso de lo oscuro bajo la ciudad y en el agua
+junto a ella es (20, 17, 20) (`PISO_AIRE`): con la cámara expuesta para las luces nada sale negro. «luces» queda más cálida
+que ISS064 (R/B 1,2–1,3 frente a 1,1) a propósito: es la mezcla de sodio y LED por barrios entre 2013 y 2020.

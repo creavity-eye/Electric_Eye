@@ -1,0 +1,5 @@
+{
+  "_nota": "Puntos de control (px de la foto de 960 de ancho ↔ lon, lat) para llevar las fotos de la ISS al encuadre de un fotograma en planta (execution/encuadre_iss.py, encargo noche-luz-iss 23-11). Marcados a mano sobre la foto ampliada ×2–3 (±3–5 px ≈ ±150–250 m): punta de la Batería y centro de los lados sur (calle 59) y norte (calle 110) de Central Park. Ajuste de semejanza (escala, giro, traslación) por mínimos cuadrados: residuo ≲ 6 px; la foto es casi cenital (400 mm), sin corrección de perspectiva.",
+  "iss035-e-8056-nueva-york-2013.jpg": [[545, 395, -74.0159, 40.7003], [390, 369, -73.97745, 40.76625], [310, 368, -73.95395, 40.7983]],
+  "iss064-e-16772-nueva-york-2020.jpg": [[385, 262, -74.0159, 40.7003], [567, 289, -73.97745, 40.76625], [658, 313, -73.95395, 40.7983]]
+}

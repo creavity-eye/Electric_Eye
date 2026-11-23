@@ -108,6 +108,12 @@ const CIUDADES = JSON.parse(readFileSync(join(RAIZ, 'public/data/ciudades.geojso
   .filter((f) => f.properties.pob >= UMBRAL.ciudadPob)
   .map((f) => ({nombre: f.properties.nombre, pob: f.properties.pob, c: f.geometry.coordinates}));
 
+// Puerto ocupado (23-11, encargo noche-luz-iss): con --strictPort el vite preview propio se cierra y el cazador fotografiaba
+// lo que sirviera OTRO servidor en ese puerto (uno de depuración que, al morir a mitad, dejó la noche sin su luz urbana).
+if (await fetch(`http://127.0.0.1:${PUERTO}/`, {signal: AbortSignal.timeout(2000)}).then(() => true, () => false)) {
+  console.error(`El cazador no arranca: el puerto ${PUERTO} ya tiene un servidor (usa otro --puerto o ciérralo).`);
+  process.exit(2);
+}
 const srv = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--host', '127.0.0.1', ...(DIST ? ['--outDir', DIST] : [])],
   {cwd: RAIZ, stdio: 'ignore', detached: true});
 let nav = null;
