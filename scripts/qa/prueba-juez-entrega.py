@@ -177,7 +177,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     '-c:a', 'aac', '-movflags', '+faststart', '-shortest', str(techo)], check=True)
     filas, hz = J.juzgar_mp4(techo)
     br = next(f for f in filas if f[0] == 'Bitrate de vídeo')
-    ok(not any('bitrate' in h[3] for h in altos(hz, 'MP4')) and 'QP 12' in br[1], f'imagen sencilla a QP 12 ({br[1]}): sin veto')
+    # x264 con -qp 12 pone las imágenes B a ~13: el QP mediano sale 12–13.
+    ok(not any('bitrate' in h[3] for h in altos(hz, 'MP4')) and any(f'QP {q}:' in br[1] for q in (12, 13)), f'imagen sencilla a QP 12 ({br[1]}): sin veto')
     qpf = J.qp_mp4(lento)
     sal = tmp / 'sonda-lento.json'
     subprocess.run(['node', str(R / 'scripts/qa/sonda-mp4.mjs'), str(lento), str(sal)], check=True)
@@ -191,13 +192,16 @@ with tempfile.TemporaryDirectory() as tmp:
     # viejo de Urabá (malo conocido) repite (±33, ±24) en muchas teselas y sigue vetado.
     sys.path.insert(0, str(R / 'execution/juez_extra'))
     import mar as juez_mar  # noqa: E402
-    cum = shutil.copytree(R / 'scripts/qa/calibracion-juez/mar-trama', tmp / 'cumulos')
-    (cum / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 72.0, 'archivo': 'cumulos-pc-1650-t72.jpg'},
-                                                         {'t': 74.0, 'archivo': 'cumulos-pc-1650-t74.jpg'}]}))
-    hz = juez_mar.main(cum)['hallazgos']
-    ok(not [h for h in hz if h['tipo'] == 'MAR-TRAMA'], f"cúmulos del PC en t72/t74: sin MAR-TRAMA ({[h['texto'][:50] for h in hz]})")
     from detector_bache import periodicidad  # noqa: E402
     from medir_mar import medir  # noqa: E402
+    cum = shutil.copytree(R / 'scripts/qa/calibracion-juez/mar-trama', tmp / 'cumulos')
+    (cum / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 72.0, 'archivo': 'cumulos-pc-1650-t72.jpg'},
+                                                         {'t': 74.0, 'archivo': 'cumulos-pc-1650-t74.jpg'},
+                                                         {'t': 66.0, 'archivo': 'cumulos-916-local-t66.jpg'}]}))
+    hz = juez_mar.main(cum)['hallazgos']
+    ok(not [h for h in hz if h['tipo'] == 'MAR-TRAMA'], f"cúmulos del PC en t72/t74 y del 9:16 en t66: sin MAR-TRAMA ({[h['texto'][:50] for h in hz]})")
+    m = medir(str(cum / 'cumulos-916-local-t66.jpg'))
+    ok(m.get('trama_suelta', 0) >= 0.22, f"9:16 t66 (41 teselas con pico; con «3 que se repitan» casaban por azar): suelta {m.get('trama_suelta')} ≥ 0,22")
     m = medir(str(cum / 'cumulos-pc-1650-t74.jpg'))
     ok(m.get('trama_suelta', 0) >= 0.22 and m.get('trama') == 0, f"t74: la medida suelta (la de antes) daba trama {m.get('trama_suelta')} ≥ 0,22; la coherente {m.get('trama')}")
     malo = tmp / 'malo-mar'

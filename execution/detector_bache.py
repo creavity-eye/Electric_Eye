@@ -280,8 +280,9 @@ def periodicidad(ruta, T=192, coherente=False):
     desplazamiento en muchas teselas (normal map de Urabá: (±33, ±24) en 6 de 9 teselas con pico); un campo de cúmulos
     dispersos (VIIRS real, sobre el mar) da picos casuales entre nubes sueltas, cada tesela con otro desplazamiento, y
     más cuanto más se amplía la caja de agua (a 672 px de ancho la tira de agua de 332 × 94 px se estira ×2,9: 0,22; el
-    mismo cuadro a 1920, ≤ 0,12). Con coherente, si ningún desplazamiento de pico (±, a ≤ 3 px o al 20 % de su largo) se
-    repite en COHERENCIA_MIN + 1 teselas con pico, no hay trama (0); si alguno se repite, la medida de siempre."""
+    mismo cuadro a 1920, ≤ 0,12). Con coherente, si el desplazamiento dominante (±, a ≤ 3 px o al 10 % de su largo) no
+    reúne COHERENCIA_MIN teselas y COHERENCIA_FRAC de la prominencia de las teselas con pico, no hay trama (0); si los
+    reúne, la medida de siempre."""
     im = Image.open(ruta).convert('L')
     a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
     a = a[:int(a.shape[0] * 0.9)]
@@ -325,20 +326,28 @@ def periodicidad(ruta, T=192, coherente=False):
         return 0.0
     if coherente:
         con = [n for n, p in enumerate(picos) if p >= PICO_TESELA]
-        # Mismo desplazamiento (o su opuesto) a ≤ 3 px o ≤ 20 % de su largo: con la cámara inclinada el periodo de una
-        # trama cambia con la profundidad de una tesela a otra.
+        # Mismo desplazamiento (o su opuesto) a ≤ 3 px o ≤ 10 % de su largo (con la cámara inclinada el periodo de una trama
+        # cambia algo con la profundidad de una tesela a otra; con más holgura, los picos casuales empiezan a casar).
         def igual(a, b):
-            tol = max(3.0, 0.2 * float(np.hypot(*a)))
+            tol = max(3.0, 0.1 * float(np.hypot(*a)))
             return min(np.hypot(a[0] - b[0], a[1] - b[1]), np.hypot(a[0] + b[0], a[1] + b[1])) <= tol
-        # Sin ningún desplazamiento que se repita en COHERENCIA_MIN + 1 teselas con pico no hay dibujo repetido.
-        if not any(sum(igual(lags[n], lags[m]) for m in con if m != n) >= COHERENCIA_MIN for n in con):
+        # El desplazamiento dominante (el que reúne más prominencia) tiene que juntar ≥ COHERENCIA_MIN teselas y
+        # ≥ COHERENCIA_FRAC de la prominencia de todas las teselas con pico; si no, no hay dibujo repetido.
+        if not con:
+            return round(float(np.median(picos)), 3)
+        grupos = [[m for m in con if igual(lags[n], lags[m])] for n in con]
+        g = max(grupos, key=lambda x: sum(picos[m] for m in x))
+        if len(g) < COHERENCIA_MIN or sum(picos[m] for m in g) < COHERENCIA_FRAC * sum(picos[m] for m in con):
             return 0.0
     return round(float(np.median(picos)), 3)
 
 
-# Pico de una tesela que cuenta como «con trama» y en cuántas OTRAS debe repetirse su desplazamiento (periodicidad coherente).
+# Periodicidad coherente (29-11): pico de una tesela que cuenta como «con trama», teselas mínimas del desplazamiento dominante y
+# fracción de la prominencia que debe reunir. Medido con tolerancia del 10 %: malos conocidos (normal map de Urabá z15, oleaje
+# de baldosas de Marsella z15, malo-trama-*) 0,42–1,0; cúmulos VIIRS del reel (16:9 t72–75 a 672, 9:16 t49, t50, t66) ≤ 0,27.
 PICO_TESELA = 0.12
-COHERENCIA_MIN = 2
+COHERENCIA_MIN = 3
+COHERENCIA_FRAC = 0.35
 
 
 def mar_carta(ruta):
