@@ -221,13 +221,19 @@ export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRum
 export const ENLACE_ZONA = {horizontal: {x0: 0.05, x1: 0.6, y0: 0.27, y1: 0.93}, vertical: {x0: 0.06, x1: 0.94, y0: 0.47, y1: 0.93}};
 /** Ventana (s) y medios pasos del promedio de la corrección de la zona en el enlace. */
 const ENLACE_SUAVE = 0.3, ENLACE_PASOS = 4;
-/** Puntos de la envolvente de la nave (eje de largo L y su diámetro), centro en L/2 y guiñada `g` (rad, eje Y, como la vista). */
+/** Alabeo de la nave sobre su eje en la vista espacial (rad; src/vista-espacial.ts lo aplica con la guiñada). */
+export const ALABEO_NAVE = (70 * Math.PI) / 180;
+/**
+ * Puntos de la envolvente de la nave (eje de largo L y su diámetro) con su centro en L/2, como la orienta la vista:
+ * rotation.set(−LADO·ALABEO_NAVE, guiñada, 0). Con el alabeo de 70°, a mitad de la guiñada el eje queda casi VERTICAL en
+ * pantalla (sin él la caja salía ×3 más baja que en el render: la nave real de t48 ocupaba y 0,07–0,48).
+ */
 export const puntosNave = (g: number) => {
   const L = STARSHIP_M.largo, r = STARSHIP_M.diametro / 2;
-  const eje = new THREE.Vector3(Math.cos(g), 0, -Math.sin(g)), lado = new THREE.Vector3(Math.sin(g), 0, Math.cos(g));
+  const giro = new THREE.Euler(-LADO * ALABEO_NAVE, g, 0);
   const M = new THREE.Vector3(L / 2, 0, 0);
   const out: THREE.Vector3[] = [];
-  for (const s of [-0.5, 0, 0.5]) for (const a of [-r, r]) for (const b of [-r, r]) out.push(M.clone().addScaledVector(eje, s * L).addScaledVector(lado, a).add(new THREE.Vector3(0, b, 0)));
+  for (const s of [-0.5, 0, 0.5]) for (const a of [-r, r]) for (const b of [-r, r]) out.push(new THREE.Vector3(s * L, a, b).applyEuler(giro).add(M));
   return out;
 };
 type PlanoCam = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number};

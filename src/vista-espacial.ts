@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {ALABEO_NAVE, bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, urlLuzRelieve} from './estilos';
@@ -320,8 +320,8 @@ export const orientarAlasAlSol = (raiz: THREE.Object3D, sol: THREE.Vector3) => {
   return n ? suma / n : 0;
 };
 
-/** Alabeo de la nave sobre su eje en la vista espacial (rad). */
-export const ALABEO_NAVE = (70 * Math.PI) / 180;
+/** Alabeo de la nave sobre su eje en la vista espacial (rad): src/camara-orbita.ts (la cámara lo usa para encuadrarla). */
+export {ALABEO_NAVE};
 
 /** Starship en metros con la proa hacia +X y la popa (motores) en x = 0. */
 const naveX = () => {
