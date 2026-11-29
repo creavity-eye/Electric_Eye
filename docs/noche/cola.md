@@ -185,3 +185,6 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `noche-luz-iss` | Noche de ciudad: fracción encendida, sodio de los tonos medios y grano frente a la ISS, en el navegador | ✅ 67bffc156 (fusión conjunta fusion-23) | | |
 | `jarkov-nuuk-real` | Járkov z17 con surcos por parcela y mar de Nuuk como Bing aéreo (juez absoluto) | ⏸ domingo 29-11 16:00 (decisión del usuario; trabajo en rama `jarkov-nuuk-real` / `wip/jarkov-nuuk-real`) | | |
 | `render-pc-robusto` | El render del reel termina en el PC (RTX 4050): peticiones sin cola en t40–50, página caída en t30–40, 2.ª página que no debía abrirse | ✅ 67bffc156 (fusión conjunta fusion-23) | | |
+| `reel-pc-cierre` | Juez del PC: tasa del MP4 6,5 Mbps, trama del mar t72–74 y nave bajo el panel en t47–48 | 🔄 | | |
+| `noche-blanco` | Blanco de la noche dramática 2,5 % → como ISS035 (6 %) sin placa quemada | 🔄 | | |
+| `mapas-z17-grabado` | Marsella minimal z17 sin rayas y grabado con separación como el Baluarte | 🔄 | | |
