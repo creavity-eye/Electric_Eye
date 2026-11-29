@@ -22,7 +22,9 @@
 //     R/B ≤ 1,4). Desde el 23-11 (encargo noche-luz-iss) «luces» y «noche dramática» se comparan con su foto de la ISS en el
 //     MISMO encuadre (execution/encuadre_iss.py): cuantiles de la ciudad, encendido a umbral fijo, negro, grano (también en
 //     Nueva Jersey) y, en el sodio, la curva de color de la cámara por franjas de luminancia;
-// 10) y en el navegador (cazador), la noche dramática por franjas de luminancia.
+// 10) y en el navegador (cazador), la noche dramática por franjas de luminancia;
+// 11) el blanco de la noche dramática (29-11, encargo noche-blanco): cantidad, sitio (Midtown) y color como ISS035 en el mismo
+//     encuadre, en la tesela y en el navegador (en planta), y sin placa quemada a z10 ni a z12.
 // Red: OpenFreeMap y NASA GIBS, con caché en disco (datos-grandes/costa-pbf, luces-bm).
 // Uso: node scripts/prueba-luz-urbana.mjs
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -35,6 +37,28 @@ import {leerPngRGBA} from './qa/_png-rgba.mjs';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 let fallos = 0;
 const mal = (m) => { fallos++; console.error('MAL:', m); };
+/**
+ * Caja de 44 px (2,5 km) en Midtown (−73,982, 40,756: donde ISS035 tiene su mayor densidad de blanco) en el recorte del
+ * encuadre e (fotograma de 960×540 a z11, centro −73,985, 40,748, escala 2 de encuadre_iss.py): 29-11, encargo noche-blanco.
+ */
+const cajaMidtown = (e) => {
+  const merc = (lon, lat) => [((lon + 180) / 360) * 512 * 2 ** 11, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 512 * 2 ** 11];
+  const [mx, my] = merc(-73.982, 40.756), [cx, cy] = merc(-73.985, 40.748);
+  const x = Math.round((mx - cx) / 2 + 480 - e.recorte[0]), y = Math.round((my - cy) / 2 + 270 - e.recorte[1]);
+  return [x - 22, y - 22, x + 22, y + 22];
+};
+/**
+ * Blanco de la noche dramática frente a ISS035-E-8056 en el mismo encuadre (29-11, encargo noche-blanco): cantidad (≥ 0,8 × el
+ * de la foto), sitio (Midtown, la caja de cajaMidtown: ≥ 0,5 × el de la foto) y color (verde ≥ rojo como la lámpara de
+ * mercurio o halogenuro de la foto: G/R ≥ 0,96; ISS 1,01, el nuestro antes 0,94–0,95).
+ */
+const blancoComoIss = (nom, n, i) => {
+  const gr = (c) => (c ? c[1] / Math.max(1, c[0]) : 0);
+  console.log(`${nom}: blanco ${n.blanco_luz} (ISS ${i.blanco_luz}, ×${(n.blanco_luz / i.blanco_luz).toFixed(2)}) · Midtown ${n.caja_blanco} (ISS ${i.caja_blanco}) · color ${n.blanco_color?.join(', ')} (ISS ${i.blanco_color?.join(', ')}; G/R ${gr(n.blanco_color).toFixed(2)} / ${gr(i.blanco_color).toFixed(2)})`);
+  if (!(n.blanco_luz >= 0.8 * i.blanco_luz)) mal(`${nom}: blanco ${n.blanco_luz} < 0,8 × el de ISS035 (${i.blanco_luz})`);
+  if (!(n.caja_blanco >= 0.5 * i.caja_blanco)) mal(`${nom}: Midtown con blanco ${n.caja_blanco} de su caja (ISS ${i.caja_blanco}): sin núcleo blanco`);
+  if (!(gr(n.blanco_color) >= 0.96)) mal(`${nom}: el blanco es cálido (${n.blanco_color}; G/R ${gr(n.blanco_color).toFixed(2)} < 0,96; ISS ${i.blanco_color})`);
+};
 
 // ── 1) Estilo ────────────────────────────────────────────────────────────────────────────────────────────────────
 const tmp = join(RAIZ, '.tmp', 'prueba-luz-urbana');
@@ -251,7 +275,8 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
     const ancho = e.recorte[2] - e.recorte[0], mpx = (e.mpx * ancho) / 960;
     const izq = (r) => { const o = r.replace(/\.png$/, '-izq.png'); execFileSync('python3', ['-c', `from PIL import Image; im = Image.open('${r}'); im.crop((0, 0, im.width // 3, im.height)).save('${o}')`]); return o; };
     const [iI, nI] = [izq(e.iss), izq(e.nuestro)];
-    const a = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), e.iss, e.nuestro, '--json', `--mpx=${mpx}`, `--umbral=${umbral}`], {encoding: 'utf8'}));
+    const a = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), e.iss, e.nuestro, '--json', `--mpx=${mpx}`, `--umbral=${umbral}`,
+      `--caja=${cajaMidtown(e).join(',')}`], {encoding: 'utf8'}));
     const b = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), iI, nI, '--json', `--mpx=${mpx / 3}`], {encoding: 'utf8'}));
     return {iss: a[e.iss], nos: a[e.nuestro], issIzq: b[iI], nosIzq: b[nI]};
   };
@@ -328,9 +353,11 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   // Midtown blanco y chispeante (23-11): la luz de los edificios del núcleo en puntos blancos sueltos que no se tocan
   // (edifPunto). Antes la ciudad tenía de blanco claro (L > 0,45, R/B < 1,3) el 1,4 % y Midtown era un relleno crema; ISS035
   // el 6 %. Y sin placa: la mayor mancha de blanco quemado, como en la foto (fracción del cuadro).
-  if (!(encS.blanco_luz >= 0.5 * rS.iss.blanco_luz)) mal(`noche dramática: blanco ${encS.blanco_luz} de la ciudad (ISS ${rS.iss.blanco_luz}): Midtown crema`);
+  // 29-11 (encargo noche-blanco): el blanco como el de la foto en cantidad, sitio y color, sin placa. Antes blanco 0,034 (0,58 ×
+  // ISS035), Midtown blanco el 4,5 % de su caja (ISS 51 %), color (213, 202, 173) frente a (192, 194, 168): G/R 0,95 / 1,01.
+  blancoComoIss('noche dramática (tesela)', encS, rS.iss);
   console.log(`noche dramática: placa blanca ${encS.placa} del cuadro (ISS ${rS.iss.placa})`);
-  if (!(encS.placa <= Math.max(0.004, 2 * rS.iss.placa))) mal(`noche dramática: placa blanca quemada ${encS.placa} del cuadro (ISS ${rS.iss.placa}: chispas separadas)`);
+  if (!(encS.placa <= Math.max(0.0014, rS.iss.placa))) mal(`noche dramática: placa blanca quemada ${encS.placa} del cuadro (ISS ${rS.iss.placa}: chispas separadas)`);
   if (!(so.coherencia_luz === null || so.coherencia_luz <= 0.6)) mal(`noche dramática: coherencia ${so.coherencia_luz} (> 0,6)`);
   if (!(m.ambar_luz <= 0.3 && m.rb_luz <= 1.4)) mal(`luces: ámbar ${m.ambar_luz} / R/B ${m.rb_luz}: ya no es la mezcla (≤ 0,3 / ≤ 1,4)`);
   if (!(m.franjas[2][3] <= 1.6)) mal(`luces: tonos medios R/B ${m.franjas[2][3]} (> 1,6: ya no es la mezcla de 2020)`);
@@ -382,7 +409,9 @@ if (!process.argv.includes('--sin-navegador')) {
   try {
     const m12 = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), f12, '--json', '--mpx=14.5'], {encoding: 'utf8'}))[f12];
     console.log(`Navegador, noche dramática NY z12: placa blanca ${m12.placa} del cuadro (antes 0,066)`);
-    if (!(m12.placa <= 0.006)) mal(`noche dramática a z12: banda blanca quemada (placa ${m12.placa} > 0,006)`);
+    // ≤ 0,0014 (29-11, encargo noche-blanco: el de ISS035 en el mismo encuadre; antes del núcleo blanco 0,001, y con él sin
+    // la misma luminancia ni los patios fuera del núcleo 0,0024–0,005).
+    if (!(m12.placa <= 0.0014)) mal(`noche dramática a z12: banda blanca quemada (placa ${m12.placa} > 0,0014)`);
   } catch { mal('el cazador no dio el fotograma de la noche dramática a z12'); }
   let m = null;
   try { m = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), f, '--json', '--mpx=58'], {encoding: 'utf8'}))[f]; } catch { /* sin fotograma */ }
@@ -405,9 +434,29 @@ if (!process.argv.includes('--sin-navegador')) {
     if (!(m.blanco_luz >= 0.02)) mal(`noche dramática en el navegador: blanco ${m.blanco_luz} (< 2 %: Midtown crema)`);
     // Sin placa blanca (23-11): antes de separar los puntos, 0,016 en planta y 0,066 a z12; ISS035 0,0014.
     console.log(`Navegador, noche dramática NY z10: placa blanca ${m.placa} del cuadro (ISS035 0,0014)`);
-    if (!(m.placa <= 0.004)) mal(`noche dramática en el navegador: placa blanca quemada ${m.placa} del cuadro (> 0,004)`);
+    if (!(m.placa <= 0.0014)) mal(`noche dramática en el navegador: placa blanca quemada ${m.placa} del cuadro (> 0,0014)`);
     if (!(m.punto_r1 === null || m.punto_r1 <= 0.55)) mal(`noche dramática en el navegador: los focos blancos son discos (anillo ${m.punto_r1})`);
   }
+}
+// 11) El blanco en el navegador frente a ISS035 en el MISMO encuadre (29-11, encargo noche-blanco): fotograma EN PLANTA
+//     (EE_GLOBAL_INCL=0, el de la georreferencia de encuadre_iss.py) de la noche dramática de Nueva York a z10 sin el pin. Antes
+//     (3e01cbc6a): blanco 0,026 (0,45 × ISS 0,058), Midtown 0,014 de su caja (ISS 0,51), color (207, 195, 168); después 0,051
+//     (0,88 ×), 0,37, (188, 184, 157); placa 0,0003 (ISS 0,0015).
+if (!process.argv.includes('--sin-navegador')) {
+  const d = '.tmp/prueba-luz-urbana/planta';
+  spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', `--informe=${d}/qa`, `--fotogramas=${d}`], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
+    env: {...process.env, EE_GLOBAL_ZOOMS: '10', EE_GLOBAL_T: '1', EE_GLOBAL_ESTILOS: 'noche-dramatica', EE_GLOBAL_SITIOS: 'nueva-york', EE_GLOBAL_SIN_PIN: '1', EE_GLOBAL_INCL: '0'}});
+  const f = join(RAIZ, d, 'global-nueva-york-noche-dramatica-t1.jpg');
+  try {
+    const e = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/encuadre_iss.py'), join(RAIZ, 'referencias/noche/iss035-e-8056-nueva-york-2013.jpg'), f,
+      '--centro=-73.985,40.748', '--zoom=11', '--escala=2', `--salida=${join(RAIZ, d, 'encuadre')}`], {encoding: 'utf8'}));
+    const mpx = (e.mpx * (e.recorte[2] - e.recorte[0])) / 960;
+    const caja = cajaMidtown(e);
+    const r = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), e.iss, e.nuestro, '--json', `--mpx=${mpx}`, `--caja=${caja.join(',')}`], {encoding: 'utf8'}));
+    const [i, n] = [r[e.iss], r[e.nuestro]];
+    blancoComoIss('navegador, noche dramática NY z10 en planta', n, i);
+    if (!(n.placa <= Math.max(0.0014, i.placa))) mal(`navegador, noche dramática en planta: placa ${n.placa} (ISS ${i.placa})`);
+  } catch (err) { mal(`sin el fotograma en planta de la noche dramática: ${String(err).slice(0, 300)}`); }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
