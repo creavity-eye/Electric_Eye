@@ -149,6 +149,37 @@ const suave5 = (x: number) => {
   const k = Math.min(1, Math.max(0, x));
   return k * k * k * (k * (k * 6 - 15) + 10);
 };
+/**
+ * Rampa C² de velocidad trapezoidal (23-11, reel-espacial-cero; juez CORTE 16:9 t40): el giro del relevo con suave5 en el 80 %
+ * del vuelo llegaba a 2,95° por fotograma (88°/s, pico ×1,875 la media) y a 1 fps se veía tierra → horizonte → espacio en 2 s.
+ * Velocidad que sube con smoothstep en la fracción `r`, constante en medio y baja igual: posición C², pico ×1/(1−r) la media.
+ */
+export const rampaSuave = (x: number, r = RAMPA_GIRO) => {
+  const u = Math.min(1, Math.max(0, x));
+  const V = 1 / (1 - r);
+  const S = (y: number) => y * y * y - (y * y * y * y) / 2; // ∫ smoothstep
+  if (u < r) return V * r * S(u / r);
+  if (u > 1 - r) return 1 - V * r * S((1 - u) / r);
+  return V * (r / 2 + u - r);
+};
+/**
+ * Punto del borde del cuadro hacia la nave cuando está fuera (23-11, reel-espacial-cero: t41 del 16:9 era la Tierra sin la
+ * nave; con el giro ≤ 2°/fotograma la nave entra en cuadro en sp + 3,2 s). `q`: la nave proyectada (NDC de three; z > 1 =
+ * detrás de la cámara). Devuelve el punto (NDC) en el rectángulo interior [−0,88, 0,88] × [−0,8, 0,55] en la dirección de la
+ * nave desde el centro (arriba se deja libre la franja de los títulos de paso), o null si la nave ya está en cuadro.
+ */
+export const bordeHaciaNave = (q: {x: number; y: number; z: number}) => {
+  const dentro = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
+  if (dentro) return null;
+  let x = q.z > 1 ? -q.x : q.x, y = q.z > 1 ? -q.y : q.y;
+  if (Math.hypot(x, y) < 1e-6) y = -1;
+  const k = Math.min(0.88 / Math.max(Math.abs(x), 1e-6), (y > 0 ? 0.55 : 0.8) / Math.max(Math.abs(y), 1e-6));
+  return {x: x * k, y: y * k, ang: Math.atan2(y, x)};
+};
+/** Fracción de subida y bajada de la velocidad del giro del relevo (rampaSuave). */
+export const RAMPA_GIRO = 0.25;
+/** Giro máximo de la mirada en la subida (grados por fotograma a 30 fps): por encima, a 1 fps se lee como un corte. */
+export const GIRO_MAX_FOTOGRAMA = 2;
 /** Cámara de persecución de la subida (m, en el marco de la nave con la proa hacia +X): detrás, encima y algo al lado. */
 export const PERSECUCION = {horizontal: {atras: 150, alto: 38, costado: 22, delante: 70, bajo: 14, vfov: 50},
   vertical: {atras: 175, alto: 46, costado: 16, delante: 60, bajo: 8, vfov: 74}};
@@ -178,7 +209,7 @@ export const guinadaEn = (t: number, s0: number) => suave5((t - s0) / ENLACE_INS
 
 /** Ritmo del giro de la subida (fracciones del vuelo): `retrasoRumbo` retrasa el giro en rumbo; `elevacion` (≤ 1) acorta
  * el alzado de la mirada respecto al giro (1: rumbo y elevación a la vez). */
-export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRumbo: 0};
+export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRumbo: 0, ritmoAntiguo: false};
 type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; arriba: THREE.Vector3; optico: number; lejosKm: number};
 /**
  * Cámara de la subida (m, mundo de la vista: la nave en el origen, +X la marcha, +Y arriba). `cIns`: la de la inserción.
@@ -205,7 +236,8 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   const arriba0 = new THREE.Vector3(0, 1, 0);
   if (t >= s0) {
     // (3) Enlace con la inserción: pivote en la nave, dirección esférica y distancia logarítmica.
-    const k = suave5((t - s0) / ENLACE_INSERCION);
+    // Rampa C² (23-11): con suave5 la cámara giraba hasta 2,3–2,4°/fotograma en el enlace (t46–50); ≤ GIRO_MAX_FOTOGRAMA.
+    const k = gp.ritmoAntiguo ? suave5((t - s0) / ENLACE_INSERCION) : rampaSuave((t - s0) / ENLACE_INSERCION);
     const oa = per.pos.clone().sub(M);
     const ob = cIns.pos.clone().sub(M);
     const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
@@ -224,9 +256,13 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   const kv = pre / FRACCION_VUELO;
   const g = gp;
   const kRot = suave5(kv / 0.8);
-  // Rumbo y elevación con su propio ritmo (GIRO_SUBIDA): la cámara puede alzar la mirada antes de girar.
-  const kAz = suave5((kv - g.retrasoRumbo) / (0.8 - g.retrasoRumbo));
-  const kEl = suave5(kv / (0.8 * g.elevacion));
+  // Rumbo y elevación con su propio ritmo (GIRO_SUBIDA): la cámara puede alzar la mirada antes de girar. El giro ocupa el
+  // vuelo ENTERO con velocidad casi constante (rampaSuave; antes suave5 en el 80 %: 2,95°/fotograma de pico, ahora ≤ 2).
+  // Malo conocido de la prueba (perfil.ritmoAntiguo): el ritmo de antes del 23-11, suave5 en el 80 % del vuelo.
+  const kAz = g.ritmoAntiguo ? suave5((kv - g.retrasoRumbo) / (0.8 - g.retrasoRumbo)) : rampaSuave((kv - g.retrasoRumbo) / (1 - g.retrasoRumbo));
+  // La elevación algo antes que el rumbo (90 % del vuelo): con los dos a la vez la mirada pasaba más rato sobre el mar abierto
+  // del giro (tierra firme 20 % en t39,2, prueba-encuadre-orbita ≥ 25 %).
+  const kEl = g.ritmoAntiguo ? suave5(kv / (0.8 * g.elevacion)) : rampaSuave(kv / (0.9 * g.elevacion));
   const kPos = suave5((kv - 0.12) / 0.88);
   const aMundo = (v: THREE.Vector3) => v.clone().applyMatrix4(tierraM).multiplyScalar(1000);
   const C0 = aMundo(relevo.pos);
@@ -444,9 +480,10 @@ export const fraccionNubeVista = (c: Pick<CamSubida, 'pos' | 'mira' | 'baja' | '
 /** Giro máximo de la mirada (grados por fotograma a 30 fps) en la subida con un ritmo de giro dado. */
 export const giroMaximoSubida = (tierraEn: (t: number) => THREE.Object3D, s0: number, relevo: ReturnType<typeof camaraDelMapa>,
   aspecto: number, fOptico: number, cIns: {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number}, proa: boolean,
-  sentido: number, perfil: Partial<typeof GIRO_SUBIDA>) => {
+  sentido: number, perfil: Partial<typeof GIRO_SUBIDA>, tramo: 'vuelo' | 'enlace' = 'vuelo') => {
   let prev: THREE.Vector3 | null = null, peor = 0;
-  for (let t = s0 - PRELUDIO_ESPACIO; t <= s0 - PRELUDIO_ESPACIO * (1 - FRACCION_VUELO); t += 1 / 30) {
+  const [t0, t1] = tramo === 'vuelo' ? [s0 - PRELUDIO_ESPACIO, s0 - PRELUDIO_ESPACIO * (1 - FRACCION_VUELO)] : [s0, s0 + ENLACE_INSERCION];
+  for (let t = t0; t <= t1 + 1e-9; t += 1 / 30) {
     const c = camaraSubida(t, s0, relevo, tierraEn(t).matrixWorld, aspecto, fOptico, cIns, proa, sentido, perfil);
     const d = c.mira.clone().sub(c.pos).normalize();
     if (prev) peor = Math.max(peor, (d.angleTo(prev) * 180) / Math.PI);

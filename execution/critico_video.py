@@ -517,6 +517,16 @@ def main(carpeta):
                 comunes = [n for n in set(w0) & set(w1) if not n.startswith(NO_VEHICULO) and min(w0[n], w1[n]) > 0]
                 if comunes and all(max(w0[n], w1[n]) / min(w0[n], w1[n]) < 1.25 for n in comunes):
                     a0 = a1 = 1.0
+                # Acercamiento de cámara (23-11, 9:16 t30 → t31: la cámara se acerca a la torre para la captura y la torre y el
+                # propulsor crecen ×3 los dos): con la torre entera en los dos fotogramas, si cada vehículo guarda su tamaño
+                # RELATIVO a ella (±25 %) es la cámara, no el sujeto (la comprobación por cajas de abajo caza lo contrario).
+                # Si el vehículo no está entero en uno de los dos (t30: el propulsor entra por arriba), basta con que el área
+                # clara crezca como la de la torre (×1,6 de margen): t30 → t31 torre ×3,05 de área, área clara ×3,3.
+                ref0, ref1 = w0.get(REFERENCIA, 0), w1.get(REFERENCIA, 0)
+                if min(ref0, ref1) > 0 and all(max(q, 1 / q) < 1.25 for q in ((w1[n] / ref1) / (w0[n] / ref0) for n in comunes)):
+                    rel = (a1 / a0) / ((ref1 / ref0) ** 2)
+                    if comunes or max(rel, 1 / rel) < 1.6:
+                        a0 = a1 = 1.0
             if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
             # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros, y RELATIVA a la
@@ -582,7 +592,9 @@ def main(carpeta):
         if med[fotos.index(f)]['vacio'] > 0.05:
             continue
         im_w = Image.open(d / f['archivo']).size[0]
-        mm = medir_mar(d / f['archivo'], f.get('cajas', []), im_w / 1080.0)
+        # Sin las cajas de los sujetos 3D (23-11, 9:16 t31–32 del reel Necoclí → ISS: la losa gris azulada de la mesa de
+        # lanzamiento, de bordes rectos, contaba como «agua» y su borde como costura de teselas: recta 18 %, salto 0,07).
+        mm = medir_mar(d / f['archivo'], f.get('cajas', []) + f.get('sujetos', []), im_w / 1080.0)
         f['mar'] = {k_: (round(v, 3) if isinstance(v, float) else v) for k_, v in mm.items()}
         if 'lum' not in mm:
             continue

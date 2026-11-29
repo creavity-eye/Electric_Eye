@@ -1,3 +1,4 @@
+import {porCola, registrarColaMapLibre} from './cola-red';
 import {colorAguaListo} from './agua-viva';
 import {coberturasEnMapa, coberturasFinasListas, rejillaCoberturasLista} from './coberturas';
 import './filtrado';
@@ -209,6 +210,46 @@ const nivelSueloCobertura = (map: maplibregl.Map, v: Vista) => {
   }
 };
 
+/**
+ * Relieve visto desde la altura (23-11, reel-espacial-cero; QUEMADO del 16:9 t26–27, paso-banda 0,079–0,084 con umbral 0,085):
+ * con la cámara de seguimiento sobre el propulsor a 8–32 km, las sombras proyectadas de 30 m (luz del relieve, sol de la hora
+ * dorada) y las luces crema del sombreado salían en rayas duras; el Sentinel-2 y Esri del sitio en la MISMA cámara dan
+ * 0,020–0,038 (a esa distancia el aire y la óptica borran la sombra de cada loma de 30 m). Con el punto mirado a `desde`–`hasta`
+ * metros de altura, la luz del relieve y la exageración del sombreado bajan a esos factores; a ras de suelo (despegue, captura)
+ * y sin cámara de seguimiento, nada cambia. `eeRelieveAltura` lo cambia para medir (critico-video --init).
+ */
+// Medido con los datos del PC (paso-banda de la tierra sin las cajas de texto, crítico): t26 / t26,5 / t27 0,074 / – / 0,078 →
+// con {0,35; 0,6} 0,061 / 0,066 / 0,066 y con {0,15; 0,35} 0,060 / 0,063 / 0,063 (objetivo ≤ 0,070; Sentinel-2 0,020–0,038).
+export const RELIEVE_ALTURA = {luz: 0.15, sombreado: 0.35, desde: 2000, hasta: 8000};
+/** Factores (luz del relieve, exageración del sombreado) con el punto mirado a `elevacion` m. */
+export const factorRelieveAltura = (elevacion: number, cfg = RELIEVE_ALTURA) => {
+  const x = Math.min(1, Math.max(0, (elevacion - cfg.desde) / (cfg.hasta - cfg.desde)));
+  const k = x * x * (3 - 2 * x);
+  return {k, luz: 1 - k * (1 - cfg.luz), sombreado: 1 - k * (1 - cfg.sombreado)};
+};
+const escalarSalidas = (v: unknown, f: number): unknown => {
+  if (typeof v === 'number') return v * f;
+  if (Array.isArray(v) && v[0] === 'interpolate') return [...v.slice(0, 3), ...v.slice(3).map((x, i) => (i % 2 ? escalarSalidas(x, f) : x))];
+  if (Array.isArray(v) && v[0] === 'step') return [v[0], v[1], escalarSalidas(v[2], f), ...v.slice(3).map((x, i) => (i % 2 ? escalarSalidas(x, f) : x))];
+  return v;
+};
+const relieveEnAltura = (map: maplibregl.Map, v: Vista) => {
+  const cfg = {...RELIEVE_ALTURA, ...((globalThis as {eeRelieveAltura?: Partial<typeof RELIEVE_ALTURA>}).eeRelieveAltura ?? {})};
+  const {k, luz, sombreado} = factorRelieveAltura(v.elevacion ?? 0, cfg);
+  const m = map as unknown as {eeRelieveOrig?: Map<string, unknown>; eeRelieveK?: number};
+  if ((m.eeRelieveK ?? 0) === k) return;
+  m.eeRelieveK = k;
+  m.eeRelieveOrig ??= new Map();
+  for (const capa of map.getStyle()?.layers ?? []) {
+    const prop = capa.id === 'luz-relieve' ? 'raster-opacity' : capa.type === 'hillshade' ? 'hillshade-exaggeration' : null;
+    if (!prop) continue;
+    const clave = `${capa.id}|${prop}`;
+    if (!m.eeRelieveOrig.has(clave)) m.eeRelieveOrig.set(clave, map.getPaintProperty(capa.id, prop) ?? (prop === 'raster-opacity' ? 1 : 0.5));
+    const f = prop === 'raster-opacity' ? luz : sombreado;
+    map.setPaintProperty(capa.id, prop, escalarSalidas(m.eeRelieveOrig.get(clave), f) as never);
+  }
+};
+
 export const datosEnMapa = (map: maplibregl.Map) => (x0: number, y0: number, x1: number, y1: number) => {
   const c = map.getContainer();
   const [W, H] = [c.clientWidth, c.clientHeight];
@@ -334,6 +375,8 @@ class Renderizador {
   readonly lienzo: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private ss = 1;
+  /** Teselas del mapa por la cola de la página (src/cola-red.ts). */
+  private colaRed = true;
   /** El fotograma no deja ver el mapa (lo tapa entero el viaje al espacio): el mapa base va sin datos (vaciarMapaBase). */
   mapaTapado = false;
   /** Encuadre CSS del mapa: siempre el de referencia (540 px de alto), como el editor. */
@@ -418,6 +461,9 @@ class Renderizador {
     const trabajadores = Number(q.get('trabajadores'));
     if (Number.isInteger(trabajadores) && trabajadores >= 1 && trabajadores <= 8) maplibregl.setWorkerCount(trabajadores);
     esperas = [];
+    // ?colaRed=0: las teselas como antes, directas (solo para comparar en scripts/prueba-cola-red.mjs).
+    this.colaRed = q.get('colaRed') !== '0';
+    if (this.colaRed) registrarColaMapLibre();
     this.map = new maplibregl.Map({
       container: this.cont,
       style: estilo,
@@ -430,10 +476,12 @@ class Renderizador {
       maxCanvasSize: [8192, 8192],
       // Sin esto MapLibre recorta en silencio a 60° (un render a 62° salía idéntico al de 60° en el 99,6 % de los px).
       maxPitch: 80,
-      // Sin cambiar la petición: solo apunta las teselas que el mapa pide mientras se recorre la trayectoria.
+      // Apunta las teselas que el mapa pide mientras se recorre la trayectoria y las manda por la cola de la página
+      // (src/cola-red.ts: límite de peticiones en vuelo, tiempo máximo y reintento; mismos bytes y misma imagen).
       transformRequest: (url, tipo) => {
-        if (this.teselasPedidas && tipo === 'Tile') this.teselasPedidas.add(url);
-        return {url};
+        if (tipo !== 'Tile') return {url};
+        if (this.teselasPedidas) this.teselasPedidas.add(url);
+        return {url: this.colaRed ? porCola(url) : url};
       },
     });
     this.map.setVerticalFieldOfView(CAMPO_VERTICAL);
@@ -694,6 +742,7 @@ class Renderizador {
     }
     if (v) medir('jumpTo', () => ponerVista(this.map, v, desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho)));
     if (v) nivelSueloCobertura(this.map, v);
+    if (v && this.p.estilo === 'hiperreal') relieveEnAltura(this.map, v);
     if (cambia) {
       this.verRelieve(fuente);
       this.fuenteRelieve = fuente;
@@ -1109,10 +1158,29 @@ const controlCalidad = (p: Proyecto, cortes: number[]) => {
  * calidad, hojas de contactos y codificación en paralelo con el dibujo del siguiente. Lo usan el vídeo de un tirón
  * (exportarVideo) y cada pieza del render en paralelo (abrirSesionPiezas): el mismo bucle, la misma imagen.
  */
+/**
+ * Cajas del motor por segundo entero (23-11, juez del PC sobre el MP4, render 1129): el juez de entrega en el PC juzga los
+ * fotogramas del MP4 (ffmpeg, 1 por segundo) y no sabía dónde estaban los textos ni los sujetos 3D; el vapor de la captura
+ * (t31 → t32, 16:9) contaba como «sujeto» que crece ×3,3 y las placas de texto pesaban en el relieve (paso-banda). En local
+ * el crítico las tiene (eeFotosCritico → fotos.json), así que «aquí no se reproducía». El render guarda las del fotograma
+ * de cada segundo entero (el que saca `ffmpeg -vf fps=1`) con las mismas funciones que el crítico (src/reel.ts, px de un
+ * cuadro de 1080 de ancho) y el servidor las deja en informe.json → `cajas` (execution/juez_entrega.py --cajas).
+ */
+export type CajasSegundo = {t: number; cajas: {caja: number[]; texto: string; tipo?: string}[]; sujetos: {caja: number[]; texto: string}[]};
+export const cajasDelFotograma = (t: number): CajasSegundo => {
+  const g = globalThis as unknown as {eeTextosReel?: () => {caja?: number[]; texto?: string; tipo?: string}[]; eeSujetosReel?: () => {caja?: number[]; texto?: string}[]};
+  const textos = (g.eeTextosReel?.() ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim());
+  const sujetos = (g.eeSujetosReel?.() ?? []).filter((c) => c?.caja);
+  return {t: +t.toFixed(3),
+    cajas: textos.map((c) => ({caja: c.caja!, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
+    sujetos: sujetos.map((c) => ({caja: c.caja!, texto: String(c.texto ?? '').slice(0, 40)}))};
+};
+
 const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, hastaF: number, fuente: {add: (t: number, d: number) => Promise<void>},
   cc: ReturnType<typeof controlCalidad>, hojas: ReturnType<typeof nuevasHojas>, alFotograma: (i: number) => void, cancelado: () => boolean,
-  alCancelar: () => Promise<void>) => {
+  alCancelar: () => Promise<void>, cajas?: CajasSegundo[]) => {
   const sub = p.opciones.desenfoqueMovimiento ? 3 : 1;
+  const porSegundo = Math.max(1, Math.round(p.fps));
   const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
   const actx = acum?.getContext('2d');
   let codificando: Promise<void> | null = null;
@@ -1141,6 +1209,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
     } else {
       await r.fotograma(t);
     }
+    if (cajas && i % porSegundo === 0) { try { cajas.push(cajasDelFotograma(t)); } catch { /* sin reel: sin cajas */ } }
     const a2 = performance.now();
     anotar('fotogramaTotal', a2 - a);
     cc.medir(r.lienzo, i, t);
@@ -1165,7 +1234,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
 
 export const exportarVideo = async (
   p: Proyecto, anchoCss: number, progreso: Progreso, cancelado: () => boolean, vista: Vista | null = null,
-): Promise<{blob: Blob; extension: string; codec: string; calidad: Calidad; tarjeta: string; codificador: string; hojas: HojasRevision}> => {
+): Promise<{blob: Blob; extension: string; codec: string; calidad: Calidad; tarjeta: string; codificador: string; hojas: HojasRevision; cajas: CajasSegundo[]}> => {
   const r = new Renderizador(p, anchoCss, vista);
   r.videoFinal = true;
   try {
@@ -1193,12 +1262,13 @@ export const exportarVideo = async (
     // simulada (400 ms, 3 Mb/s) el fotograma esperaba un 9 % menos pero el recorrido costó más de lo que ahorró en 2 s de vídeo.
     if (qf.get('precarga') === '1') await r.precargarTrayectoria(progreso, {desdeF, hastaF});
     if (desdeF > 0) await r.fotograma(desdeF / p.fps); // calienta el tramo como el fotograma 0
+    const cajas: CajasSegundo[] = [];
     await grabarFotogramas(r, p, desdeF, hastaF, archivo.fuente, cc, hojas, (i) => progreso(i + 1, total, 'Renderizando'), cancelado,
-      () => archivo.output.cancel());
+      () => archivo.output.cancel(), cajas);
     progreso(total, total, 'Cerrando archivo');
     const blob = await archivo.cerrar();
     return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, calidad: combinarCalidad([cc.tomar()], p.fps), tarjeta,
-      codificador: cod.codificador, hojas: hojas.resultado()};
+      codificador: cod.codificador, hojas: hojas.resultado(), cajas};
   } finally {
     r.destruir();
   }
@@ -1206,7 +1276,7 @@ export const exportarVideo = async (
 
 /** Resultado de una pieza del render en paralelo (el servidor une los vídeos y combina calidad y hojas). */
 export type ResultadoPieza = {blob: Blob; extension: string; codec: string; codificador: string; tarjeta: string; calidad: ParteCalidad;
-  hojas: HojasRevision; calentados: number};
+  hojas: HojasRevision; calentados: number; cajas: CajasSegundo[]};
 
 /**
  * Render en paralelo por piezas (servidor/render.mjs, servidor/tramos.mjs): un solo mapa por página y una pieza
@@ -1250,12 +1320,13 @@ export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vi
       cc.tomar(); // lo del calentamiento (y de los registros de rótulos) no cuenta
       const archivo = await cod.abrir(r.lienzo);
       const hojas = nuevasHojas(p);
+      const cajas: CajasSegundo[] = [];
       await grabarFotogramas(r, p, desde, hasta, archivo.fuente, cc, hojas, (i) => alFotograma(i - desde + 1), cancelado,
-        () => archivo.output.cancel());
+        () => archivo.output.cancel(), cajas);
       const blob = await archivo.cerrar();
       siguiente = hasta;
       return {blob, extension: archivo.formato.fileExtension, codec: cod.codec, codificador: cod.codificador, tarjeta,
-        calidad: cc.tomar(), hojas: hojas.resultado(), calentados};
+        calidad: cc.tomar(), hojas: hojas.resultado(), calentados, cajas};
     },
     cerrar: () => r.destruir(),
   };

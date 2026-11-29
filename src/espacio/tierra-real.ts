@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import {cargarTablas, GLSL_ATMOSFERA, SUELO_KM, TECHO_KM, type TablasAtmosfera, uniformesAtmosfera} from './atmosfera';
 import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from '../orbita-acople';
+import {estadoCola, imagenCola} from '../cola-red.ts';
 
 const RUTAS = {color: '/espacio/tierra-color-8192.webp', relieve: '/espacio/tierra-relieve-4096.webp', aux: '/espacio/tierra-aux-4096.webp'};
 export type TierraReal = {color: THREE.Texture; relieve: THREE.Texture; aux: THREE.Texture; tablas: TablasAtmosfera | null};
@@ -187,8 +188,10 @@ const FRAG = /* glsl */ `
     return mix(r, d3.r, w3 * d3.a);
   }
   void main() {
-    float texPorPx = max(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
-    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPx), rigorNubes);
+    // Texels de la nube global por píxel en el eje MENOS reducido (23-11, t39: hacia el horizonte la nube global de ~10 km se estira en un eje y salía como
+    // manchas rosadas y blandas aunque el otro eje cumpliera): ampliada en cualquier eje, no se pinta en la subida.
+    float texPorPxMin = min(fwidth(vUv.x) * 4096.0, fwidth(vUv.y) * 2048.0);
+    vistaNubeGlobal = mix(1.0, smoothstep(0.08, 0.2, texPorPxMin), rigorNubes);
     vec3 n = normalize(vN);
     vec3 arriba = vLocal;
     // Marco local (polo en +Y): este y norte de la esfera de three.
@@ -329,7 +332,9 @@ const FRAG = /* glsl */ `
     // (t39,25 del reel Necoclí → ISS) salían crema lisa (224, 216, 169) y el crítico las medía como tierra quemada (croma
     // 0,22). Con el Sol a ≥ 35° una nube es blanca (NASA iss056e201248). Solo la capa de nubes (alfaN), no el suelo: blanquear
     // todo lo claro escarchaba el desierto de La Guajira.
-    if (alfaN > 0.0 && (marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
+    // En toda la subida (rigorNubes), no solo con los niveles del mar: con el mar atado al giro (marDesde) las nubes que
+    // entraban antes (nubesDesde) salían rosadas en t39 (23-11).
+    if (alfaN > 0.0 && (rigorNubes > 0.0 || marRelevo.x > 0.0 || marRelevo.y != 1.0 || marRelevo.z < 1.0 || marRelevo.w > 0.0)) {
       float lN = dot(salida, vec3(0.2126, 0.7152, 0.0722));
       salida = mix(salida, vec3(min(lN, 0.82)), 0.9 * alfaN);
     }
@@ -476,41 +481,12 @@ export const teselasDetalle = (lon: number, lat: number, rumbo: number, z = NIVE
  * de ~100 teselas cada uno) y las del relevo (foto del mapa y su luz, ~200) se pedían todas a la vez: con GIBS respondiendo,
  * Chromium agotaba sus peticiones en vuelo (net::ERR_INSUFFICIENT_RESOURCES), fallaban teselas de la foto del mapa y el
  * relevo caía a Blue Marble sin la luz del mapa (Tierra casi negra en t38,5–39,5 del reel Necoclí → ISS: luz 0,30 → 0,14).
- * Como mucho DESCARGAS_A_LA_VEZ en vuelo; una que falla se reintenta (REINTENTOS) antes de darla por perdida.
+ * Desde el 22-11 van por la cola ÚNICA de la página (src/cola-red.ts: la misma que las teselas de MapLibre, con tiempo
+ * máximo por intento y reintento): como mucho EN_VUELO_MAX en vuelo entre todas.
  */
-export const DESCARGAS_A_LA_VEZ = 24;
-const REINTENTOS = 2;
-let enVuelo = 0;
-const esperando: (() => void)[] = [];
-const entra = () => {
-  enVuelo++;
-  const g = globalThis as {eeDescargasMax?: number};
-  g.eeDescargasMax = Math.max(g.eeDescargasMax ?? 0, enVuelo);
-};
-const turno = () => new Promise<void>((ok) => {
-  if (enVuelo < DESCARGAS_A_LA_VEZ) { entra(); ok(); } else esperando.push(() => { entra(); ok(); });
-});
-const soltar = () => {
-  enVuelo--;
-  esperando.shift()?.();
-};
-const unaImagen = (url: string) => new Promise<HTMLImageElement | null>((ok) => {
-  const im = new Image();
-  im.crossOrigin = 'anonymous';
-  im.onload = () => ok(im);
-  im.onerror = () => ok(null);
-  im.src = url;
-});
-const imagen = async (url: string) => {
-  for (let i = 0; i <= REINTENTOS; i++) {
-    await turno();
-    const im = await unaImagen(url).finally(soltar);
-    if (im) return im;
-  }
-  return null;
-};
-/** Peticiones de teselas en vuelo ahora mismo (pruebas: nunca más de DESCARGAS_A_LA_VEZ). */
-export const descargasEnVuelo = () => enVuelo;
+const imagen = (url: string) => imagenCola(url);
+/** Peticiones en vuelo ahora mismo en la cola de la página (pruebas: nunca más de EN_VUELO_MAX). */
+export const descargasEnVuelo = () => estadoCola().enVuelo;
 const mosaico = async (capa: string, fecha: string, matriz: string, ext: string, t: ReturnType<typeof teselasDetalle>) => {
   const W = (t.c1 - t.c0 + 1) * LADO;
   const H = (t.f1 - t.f0 + 1) * LADO;

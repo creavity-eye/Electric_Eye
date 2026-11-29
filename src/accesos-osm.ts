@@ -63,7 +63,8 @@ export const precargarAccesos = (lon: number, lat: number): Promise<Via[]> => {
       for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
         const u = url.replace('{z}', String(ZOOM)).replace('{x}', String(x)).replace('{y}', String(y));
         pedidos.push(Promise.race([
-          fetch(u).then(async (r) => (r.ok ? viasDeTesela(await r.arrayBuffer(), x, y) : [])),
+          // Con su propia señal: a los 15 s se corta de verdad (y suelta su turno en la cola del render, src/cola-red.ts).
+          fetch(u, {signal: AbortSignal.timeout(15000)}).then(async (r) => (r.ok ? viasDeTesela(await r.arrayBuffer(), x, y) : [])),
           new Promise<Via[]>((ok) => setTimeout(() => ok([]), 15000)),
         ]).catch(() => []));
       }

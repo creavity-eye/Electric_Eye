@@ -2,7 +2,7 @@ import {createReadStream, existsSync, statSync} from 'node:fs';
 import type {IncomingMessage, ServerResponse} from 'node:http';
 import {join, normalize} from 'node:path';
 import {defineConfig} from 'vite';
-import {teselaGebco} from './servidor/gebco-teselas.mjs';
+import {teselaGebcoConPlazo} from './servidor/gebco-teselas.mjs';
 import {teselaCosta} from './servidor/costa-teselas.mjs';
 import {teselaDem} from './servidor/dem-teselas.mjs';
 import {servirCobertura} from './servidor/cobertura-teselas.mjs';
@@ -34,12 +34,13 @@ const servirRelieve = (req: IncomingMessage, res: ServerResponse, next: () => vo
 const servirGebco = (req: IncomingMessage, res: ServerResponse) => {
   // GEBCO local o, si falta, NOAA (ETOPO 2022) y en último caso AWS, bajo demanda (servidor/gebco-teselas.mjs). Sin nada: 204 + aviso.
   const m = /^\/(\d{1,2})\/(\d{1,4})\/(\d{1,4})\.png$/.exec((req.url ?? '').split('?')[0]);
-  void (m ? teselaGebco(+m[1], +m[2], +m[3]) : Promise.resolve(null)).then((b) => {
+  // Con plazo (teselaGebcoConPlazo): si NOAA tarda, la antepasada guardada ampliada y sin caché; nunca una espera sin fin.
+  void (m ? teselaGebcoConPlazo(+m[1], +m[2], +m[3]) : Promise.resolve({png: null, respaldo: false})).then(({png: b, respaldo}) => {
     if (!b) { res.statusCode = 204; res.end(); return; }
     res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Cache-Control', 'max-age=86400');
+    res.setHeader('Cache-Control', respaldo ? 'no-store' : 'max-age=86400');
     res.end(b);
-  });
+  }, () => { res.statusCode = 204; res.end(); });
 };
 
 // Distancia a la orilla real de la costa viva (servidor/costa-teselas.mjs). Sin datos: 204.

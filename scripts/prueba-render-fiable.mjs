@@ -19,7 +19,7 @@ import {createServer as servidorHttp} from 'node:http';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {AlmacenPiezas, claveTrabajo, decidirEscalado, RitmoRender, textoEstado, trabajosPendientes} from '../servidor/render-fiable.mjs';
+import {AlmacenPiezas, claveTrabajo, decidirEscalado, esFalloTarjeta, MemoriaPaginas, RitmoRender, ritmoCoste, textoEstado, trabajosPendientes} from '../servidor/render-fiable.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -106,11 +106,43 @@ await caso('tarjeta: SwiftShader/llvmpipe = software, Radeon 780M/Intel = integr
   assert.equal(clasificarTarjeta('ANGLE (AMD, AMD Radeon(TM) 780M Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'integrada');
   assert.equal(clasificarTarjeta('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'integrada');
   assert.equal(clasificarTarjeta('ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028A1) Direct3D11 vs_5_0 ps_5_0, D3D11)'), 'dedicada');
+  // 22-11 (PC): tras caerse el proceso de la GPU, un navegador SIN WebGL2 se daba por «dedicada» y la pieza fallaba con
+  // «WebGL2 is required»: ese navegador no sirve.
+  assert.equal(clasificarTarjeta('sin WebGL'), 'sin-webgl');
+  assert.equal(clasificarTarjeta('desconocida'), 'sin-webgl');
+});
+await caso('fallos de la tarjeta (PC 22-11): página caída, contexto perdido, «WebGL2 is required»; no lo son un cuelgue ni la red', () => {
+  for (const m of ['la página del render se cayó (falta de memoria o de la tarjeta gráfica)', 'la página perdió el contexto WebGL (1920×1080)',
+    'page.evaluate: GPUInitializationError: WebGL2 is required to display this map.', 'el navegador no da WebGL2 (sin WebGL)']) assert.ok(esFalloTarjeta(m), m);
+  for (const m of ['la página 2 no avanzó en 300 s (colgada)', 'net::ERR_INSUFFICIENT_RESOURCES', 'memoria crítica']) assert.ok(!esFalloTarjeta(m), m);
+});
+await caso('memoria de páginas por tarjeta: solo baja, caduca y no se mezcla entre tarjetas', () => {
+  const base = mkdtempSync(join(tmpdir(), 'ee-paginas-'));
+  try {
+    let ahora = Date.parse('2026-11-22T20:47:00-05:00');
+    const m = new MemoriaPaginas(join(base, 'sub', 'paginas.json'), {ahora: () => ahora});
+    assert.equal(m.de('RTX 4050'), null);
+    m.anotar('RTX 4050', 1, 'con 2 páginas: se cayó');
+    m.anotar('RTX 4050', 3, 'otra medida');
+    assert.equal(m.de('RTX 4050').max, 1, 'solo baja');
+    assert.equal(m.de('Radeon 780M'), null);
+    ahora += 4 * 86400e3;
+    assert.equal(m.de('RTX 4050'), null, 'caduca');
+  } finally {
+    rmSync(base, {recursive: true, force: true});
+  }
 });
 await caso('banco: una página más se queda solo si sube el ritmo al menos un 10 %', () => {
   assert.equal(decidirEscalado(0.34, 0.64), 'seguir'); // medida real del PC del usuario (1 → varias páginas)
   assert.equal(decidirEscalado(0.64, 0.66), 'retirar'); // GPU saturada: estorba
   assert.equal(decidirEscalado(0, 0.5), 'seguir');
+  // Por COSTE (22-11, PC 20:47): la página 1 en el relevo (mapa, peso 1) a 0,12 fotogramas/s; al abrir la 2.ª en la
+  // órbita (peso 0,25) el total pasó a 0,44 fotogramas/s, pero la 1.ª bajó a la mitad: en coste no sumaba nada.
+  const t = 1e6;
+  const antes = Array.from({length: 3}, (_, i) => [t - i * 8000, 1]); // 3 fotogramas del mapa en 25 s
+  const despues = [[t - 5000, 1], ...Array.from({length: 8}, (_, i) => [t - i * 3000, 0.25])]; // 1 del mapa + 8 de órbita
+  assert.equal(decidirEscalado(antes.length / 25, despues.length / 25), 'seguir', 'en fotogramas parecía sumar');
+  assert.equal(decidirEscalado(ritmoCoste(antes, 25, t), ritmoCoste(despues, 25, t)), 'retirar', 'en coste no suma');
 });
 await caso('estado en texto: fase, avance, piezas, velocidad, memoria, lo que queda, aviso, error y qué hacer', () => {
   const ahora = Date.parse('2026-11-14T06:10:00-05:00');
@@ -315,6 +347,64 @@ await caso('reinicio del servidor a mitad: sigue solo con el mismo id, sin repet
   } finally {
     a.srv.kill('SIGKILL');
     b?.srv.kill();
+    await esperar(300);
+  }
+});
+
+// ── 2b. La tarjeta gráfica de un portátil (PC del usuario, 22-11 20:47: RTX 4050 de 6 GB, render al 50 %) ─────────────
+/** Líneas «[sim] <ms> página N empieza la pieza k con M página(s) abiertas» desde `ms0`: cuántas páginas dibujaban. */
+const piezasSim = (texto, ms0 = 0) => [...texto.matchAll(/\[sim\] (\d+) página (\d+) empieza la pieza (\d+) con (\d+) página/g)]
+  .map((m) => ({ms: Number(m[1]), w: Number(m[2]), k: Number(m[3]), abiertas: Number(m[4])})).filter((x) => x.ms >= ms0);
+/** 24 s a 10 fps con la órbita tapando el mapa desde 7,5 s (como la segunda mitad del reel Necoclí → ISS). */
+const proyectoOrbita = (nombre) => ({...proyecto(nombre, 24), elementos: [{id: 'lanz', tipo: 'ataque', modo: 'lanzamiento', desde: -20.4,
+  fases: ['despegue', 'orbita'], orbita: {duracion: 30}}]});
+await caso('contexto WebGL perdido con dos páginas: la que falla se retira, sigue UNA y nunca se reabre con la tarjeta llena', async () => {
+  const s = await arrancar({EE_RENDER_TRAMOS: '3'});
+  try {
+    const id = await encargar(s.pedir, proyecto('Fiable [contexto-perdido]', 24));
+    const {muestras, fases, fin} = await seguir(s.pedir, id, 90000);
+    const reg = s.registro.join('');
+    assert.ok(fin, 'no terminó en 90 s');
+    assert.equal(fin.fase, 'listo', `${fin.error}\n${reg.slice(-1500)}`);
+    assert.equal(fin.hecho, 240, 'fotogramas exactos');
+    comprobarBarra(muestras);
+    assert.ok(!fases.has('reintentando'), 'relanzó el trabajo entero');
+    const perdida = reg.match(/\[sim\] (\d+) contexto perdido/);
+    assert.ok(perdida, 'no llegó a perder el contexto con dos páginas');
+    assert.ok(!/WebGL2 is required/.test(reg), 'reabrió un navegador con la tarjeta llena (WebGL2 is required)');
+    // Tras la pérdida (y lo que tarda en cerrarse la otra), cada pieza se empieza con una sola página abierta.
+    const despues = piezasSim(reg, Number(perdida[1]) + 300);
+    assert.ok(despues.length > 0, 'ninguna pieza tras la pérdida');
+    assert.ok(despues.every((x) => x.abiertas <= 1), `siguió con varias páginas: ${JSON.stringify(despues.filter((x) => x.abiertas > 1).slice(0, 3))}`);
+  } finally {
+    s.srv.kill();
+    await esperar(300);
+  }
+});
+await caso('banco por coste (caso del PC): la 2.ª página en la órbita barata sube los fotogramas/s pero no el coste → se cierra, y la tarjeta lo recuerda', async () => {
+  const s = await arrancar({EE_RENDER_TRAMOS: '2', EE_RENDER_SIMULADO: '60'});
+  try {
+    const n0 = s.registro.join('').length;
+    const id = await encargar(s.pedir, proyectoOrbita('Fiable [gpu-saturada][coste]'));
+    const {fin} = await seguir(s.pedir, id, 90000);
+    const reg = s.registro.join('').slice(n0);
+    assert.equal(fin?.fase, 'listo', `${fin?.error}\n${reg.slice(-1200)}`);
+    assert.equal(fin.hecho, 240);
+    assert.match(reg, /no suma velocidad/, `la 2.ª página se quedó:\n${reg.split('\n').filter((l) => /render|banco|Previsión/.test(l)).join('\n')}`);
+    // La previsión dice las páginas que se van a abrir (2), no «1» por haber vaciado la 1.ª su cola.
+    assert.match(reg, /si 2 páginas rinden/);
+    // Otro encargo en la misma tarjeta: no se vuelve a probar la 2.ª página (ni a riesgo de otra caída).
+    const n1 = s.registro.join('').length;
+    const id2 = await encargar(s.pedir, {...proyectoOrbita('Fiable [gpu-saturada][coste]'), id: 'prueba-banco-2'});
+    const r2 = await seguir(s.pedir, id2, 90000);
+    const reg2 = s.registro.join('').slice(n1);
+    assert.equal(r2.fin?.fase, 'listo', r2.fin?.error);
+    assert.equal(r2.fin.hecho, 240);
+    assert.match(reg2, /no abro la página 2: en esta tarjeta caben 1/);
+    const piezas2 = piezasSim(reg2);
+    assert.ok(piezas2.length >= 6 && piezas2.every((x) => x.w === 1 && x.abiertas === 1), `abrió otra página: ${JSON.stringify(piezas2.slice(0, 8))}`);
+  } finally {
+    s.srv.kill();
     await esperar(300);
   }
 });

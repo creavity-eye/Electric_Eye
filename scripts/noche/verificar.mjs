@@ -9,7 +9,22 @@
 // según los tiempos medidos (.tmp/puerta-tiempos.json). Con `--desde <ref>` (fusionar.sh pasa la main de antes) una prueba
 // con `solo` se omite si ningún archivo cambiado casa con su patrón; sin --desde corre todo.
 import {spawnSync} from 'node:child_process';
+import {statfsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+// Disco lleno (23-11, puerta de la fusión 23: «Render veloz» con fotogramas distintos, piezas con ERR_INSUFFICIENT_RESOURCES
+// y «contexto WebGL perdido», «Target crashed»). El Chromium de Playwright lleva --disable-dev-shm-usage y guarda su memoria
+// compartida en el directorio temporal (/tmp): con el disco al 100 % (304 MB libres) cada página se quedaba sin memoria para
+// sus descargas y lienzos. Las mismas pruebas solas con TMPDIR=/dev/shm pasan (misma imagen, máx 0). Si al temporal le
+// quedan < 3 GB y /dev/shm (memoria) tiene > 4 GB, las pruebas usan /dev/shm; y se avisa.
+if (process.platform === 'linux') {
+  const libreGB = (d) => { try { const s = statfsSync(d); return (s.bavail * s.bsize) / 2 ** 30; } catch { return 0; } };
+  const t = libreGB(tmpdir()), shm = libreGB('/dev/shm');
+  if (t < 3 && shm > 4 && tmpdir() !== '/dev/shm') {
+    console.log(`AVISO: al temporal (${tmpdir()}) le quedan ${t.toFixed(1)} GB: las pruebas usan /dev/shm (${shm.toFixed(0)} GB libres). Libera disco.`);
+    process.env.TMPDIR = '/dev/shm';
+  } else if (t < 3) console.log(`AVISO: al temporal (${tmpdir()}) le quedan ${t.toFixed(1)} GB: Chromium puede fallar (ERR_INSUFFICIENT_RESOURCES). Libera disco.`);
+}
 // Puertos propios de cada ejecución: varios agentes pasan la puerta a la vez y los fijos chocaban.
 // 14 puertos por ejecución (reel, barra, leyenda, menú «Más», cuadros, estilos, arsenal, idioma, historia, historia en inglés +9,
 // vídeo EN/ES +10, épocas +11, capa histórica +12, cadenas de valor +13, ferrocarriles 1800–2000 +14). Subir el multiplicador al añadir una prueba con
@@ -61,6 +76,9 @@ const pasos = [
   // 13-11: sin NASA GIBS (cortado en la prueba con page.route → abort) la tesela fina del relevo sale de la foto del mapa,
   // nunca la Tierra global de ~5 km ampliada; el exportador la espera antes del primer fotograma.
   ['Relevo mapa → órbita: detalle aun sin NASA GIBS (tesela fina de la foto del mapa)', 'node', ['scripts/prueba-relevo-detalle.mjs', String(PUERTO_BASE + 16740)]],
+  // 22-11 (render del PC al 50 %): toda descarga de la página del render va por una cola con límite, plazo y reintento;
+  // con un servidor lento que deja peticiones colgadas el pico no pasa del límite y el fotograma sale igual que con el sano.
+  ['Cola de red del render: servidor lento con peticiones colgadas → ≤ 24 en vuelo, fotograma idéntico al del servidor sano', 'node', ['scripts/prueba-cola-red.mjs', String(PUERTO_BASE + 16750)]],
   // Todo lanzamiento de Starship enseña el regreso del Super Heavy (queja «Necoclí → ISS», 10-11).
   ['Starship: regreso y captura del Super Heavy siempre en cámara', 'node', ['scripts/prueba-regreso-propulsor.mjs']],
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
@@ -76,6 +94,13 @@ const pasos = [
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,
   // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
+  // Juez del MP4 del PC con las cajas del motor (informe.json → cajas) y el fotograma exacto de cada segundo (23-11: ESCALA ×3,3
+  // en t32 del render 1129 era el vapor de la captura juzgado sin cajas; `fps=1` tomaba i + 0,5 s).
+  // Golfo de Urabá del reel (23-11): agua turbia como el Sentinel-2 del sitio con la batimetría de respaldo NOAA, no azul marino.
+  ['Golfo de Urabá: agua turbia frente al Sentinel-2 (no azul marino) con los datos del PC', 'python3', ['scripts/critico/prueba-golfo-color.py']],
+  ['QUEMADO de la caída del propulsor: relieve atenuado con la altura del punto mirado (t26–27 ≤ 0,070)', 'python3', ['scripts/critico/prueba-quemado-altura.py']],
+  ['Nubes del relevo mapa → órbita: blancas y sin manchas blandas estiradas hacia el horizonte (t39)', 'python3', ['scripts/critico/prueba-relevo-nubes.py']],
+  ['Juez del MP4: cajas del motor y fotograma exacto de cada segundo (ESCALA t32 del PC era sin cajas)', 'python3', ['scripts/critico/prueba-juez-cajas.py']],
   ['Juez de entrega: veto calibrado con malos conocidos (reel viejo, MP4 a 0,6 Mbps) y referentes reales (AI Telly, NASA)', 'python3', ['scripts/qa/prueba-juez-entrega.py']],
   ['Agua y costa: teselas solapadas (madre + hijas) se pintan una sola vez', 'node', ['scripts/prueba-teselas-solape.mjs']],
   // Fuentes locales (15-11): «calles» pedía «Noto Sans Medium» a OpenFreeMap, que no la tiene (404 en cada rótulo).
@@ -202,7 +227,11 @@ const pasos = [
   // exposición de una cámara que fotografía las luces (velo negro sobre la ciudad); Nueva York en el rango de la ISS.
   // 17-11: núcleo de la ciudad con el volumen construido de GHSL (el Black Marble satura), encendido en el rango de la ISS y
   // «noche dramática» con el sodio de 2013 (ISS035-E-8056).
+  // 23-11 (noche-luz-iss): «luces» y «noche dramática» contra su foto de la ISS en el MISMO encuadre (execution/encuadre_iss.py),
+  // con la respuesta por canal del sensor, los patios alumbrados y el piso del aire.
   ['Luz urbana de noche a escala de región', 'node', ['scripts/prueba-luz-urbana.mjs']],
+  // El cazador no fotografía el servidor de otro con el puerto ocupado (23-11: un preview de depuración dejó la noche sin luz).
+  ['Cazador: puerto ocupado', 'node', ['scripts/qa/prueba-cazador-puerto.mjs']],
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
   ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
@@ -218,7 +247,7 @@ const pasos = [
   ['Batimetría sin huecos (tesela madre)', 'node', ['scripts/prueba-gebco-madre.mjs']],
   // Batimetría sin GEBCO local (17-11, render del PC 1129: la cuadrícula del golfo era el respaldo de AWS, no la GPU): NOAA
   // (ETOPO 2022) antes que AWS, GEBCO siempre primero, y el golfo de Urabá con su fondo real (AWS daba 2,4 m frente a 22,8).
-  ['Batimetría de respaldo: NOAA antes que AWS sin GEBCO local (golfo de Urabá con su fondo real)', 'node', ['scripts/prueba-batimetria-respaldo.mjs']],
+  ['Batimetría de respaldo: NOAA antes que AWS sin GEBCO local (golfo de Urabá con su fondo real), NOAA con turno y /gebco/ con plazo', 'node', ['scripts/prueba-batimetria-respaldo.mjs']],
   ['Etalonaje de foto: no enfría escenas cálidas', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-etalonaje-calido.mjs']],
   ['Barrido global de calidad (rápido)', 'node', ['scripts/qa/cazar.mjs', '--global', '--rapida', `--puerto=${PUERTO_BASE + 16210}`]],
   // Estilos de imagen a escala de región (15-11, «si sube el nivel, debe subir todo»): tierra, hipsométrico, coberturas,
@@ -318,7 +347,7 @@ const pasos = [
   // esperan ni dibujan el mapa (misma imagen, ≥ 1,5× más rápidos, menos espera de teselas) y el servidor reparte por coste.
   ['Render veloz: fotogramas tapados sin mapa, misma imagen y más rápidos', 'node', ['scripts/prueba-render-veloz.mjs', String(PUERTO_BASE + 16012)]],
   ['Carga de la orilla con la cámara de seguimiento (t7,6 y t27 sueltos y como inicio de pieza, pieza t20 → t30): «listo» < 20 s, /costa pedida y cargada, cobertura ≤ 200 teselas', 'node', ['scripts/prueba-costa-carga.mjs', String(PUERTO_BASE + 16013)]],
-  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
+  ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance, contexto WebGL perdido con dos páginas (sigue UNA), banco por coste; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
   // Agua igual en toda GPU (16-11, render del PC con la RTX 4050: cuadrícula clara sobre el golfo que SwiftShader no pinta):
   // datos con textureLod y muestreadores propios, derivadas antes del discard, pow sin base negativa y, con Direct3D 11

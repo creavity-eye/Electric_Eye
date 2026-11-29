@@ -84,8 +84,10 @@ ok(costura <= 1, `costura entre teselas vecinas: salto de ${costura} niveles en 
 // ── 2. Capa ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const capa = readFileSync('src/costa-viva.ts', 'utf8');
 const capas = readFileSync('src/capas.ts', 'utf8');
-ok(/fijarCosta\(map, p\.opciones\.costaViva !== false, t, p\.estilo, solMapa\(/.test(capas),
-  'src/capas.ts no llama a fijarCosta en todos los estilos con el tiempo del vídeo y solMapa');
+// De noche la costa viva (espuma, tinta somera, brillo) se apaga a propósito: era el filete gris azulado con halo de
+// las orillas en noche dramática (23-11, comparado con ISS035); prueba-luz-urbana exige que siga apagada de noche.
+ok(/fijarCosta\(map, p\.opciones\.costaViva !== false( && !esNoche\(p\.estilo\))?, t, p\.estilo, solMapa\(/.test(capas),
+  'src/capas.ts no llama a fijarCosta en todos los estilos (salvo los de noche) con el tiempo del vídeo y solMapa');
 ok(!/Math\.random|Date\.now|performance\.now/.test(capa), 'costa-viva usa reloj o azar (no determinista)');
 for (const [re, m] of [[/u_t \/ 8\.0/, 'crestas que avanzan con el tiempo del vídeo'], [/vaiven/, 'resaca que sube y baja'], [/espuma \* expo/, 'sin rompientes en dársenas y canales (exposición)'],
   [/smoothstep\(2\.0, 5\.0, lam \/ pxm\)/, 'paso de crestas a franja media según el tamaño en pantalla (sin parpadeo)'],

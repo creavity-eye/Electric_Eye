@@ -6,6 +6,7 @@ import {peliculaDe} from './lente-mapa';
 import {fijarIdiomaMision, placasMision} from './mision-starship';
 import {fijarAgua} from './agua-viva';
 import {fijarCosta} from './costa-viva';
+import {esNoche} from './luces-noche';
 import {solMapa} from './sol-mapa';
 import {LngLat, MercatorCoordinate, Point, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type Map as MapLibre} from 'maplibre-gl';
 import {anotar, medir} from './perfil';
@@ -2925,7 +2926,10 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     // Tierra (23-11): a escala de calle es foto, con el agua fiel del satélite (Nuuk z17 era el azul de atlas del plano, luz 0,26).
     !['hiperreal', 'satelite', 'tierra'].includes(p.estilo), p.estilo === 'satelite' || p.estilo === 'tierra', p.estilo === 'tierra')); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   // Costa viva a escala de ciudad (src/costa-viva.ts): espuma, someras→profundas, brillo y arena mojada en todos los estilos.
-  medir('ae.fijarCosta', () => fijarCosta(map, p.opciones.costaViva !== false, t, p.estilo, solMapa(p.opciones, map.getCenter().lat)));
+  // De noche no (23-11, encargo noche-luz-iss): la espuma, la tinta somera y el brillo son luz del día; con la luna y la cámara
+  // expuesta para las luces el agua junto a la orilla es oscura (ISS035-E-8056), y en noche dramática a z12 la costa salía
+  // como un filete gris azulado con halo a lo largo de los ríos.
+  medir('ae.fijarCosta', () => fijarCosta(map, p.opciones.costaViva !== false && !esNoche(p.estilo), t, p.estilo, solMapa(p.opciones, map.getCenter().lat)));
   medir('ae.fijarHitos', () => fijarHitos(map));
   medir('ae.podarFichas2d', () => podarFichas2d(map, fichasEnUso));
   if (map.getSource('mm-foco')) medir('ae.fijar:mm-foco', () => fijar(map, 'mm-foco', fc(focos)));

@@ -15,13 +15,15 @@ luminancia Rec. 709 sobre valores 0–1 sin linealizar) y añade lo propio de la
   p40; ciudad_q = cuantiles 25/50/75/90/95/99 de la luminancia en ella; nucleo_p90 / nucleo_p99 = p90 y p99 de la energía
   a 1 km sobre su mediana (el núcleo brillante: ISS de Nueva York 2,1–3,0 y 3,2–5,3).
 
-Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M]
+Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M] [--umbral=U] [--ancho=0]
+(--mpx son los metros por píxel del cuadro REDUCIDO A 960 de ancho: para un recorte de w px a m m/px, m·w/960.)
 Referentes medidos (15-11): referencias/noche/FUENTES.md.
 """
 import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 PESOS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -61,18 +63,70 @@ def _caja(a, k):
     return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k])[:a.shape[0], :a.shape[1]] / (k * k)
 
 
-def ciudad(Lg, mpx):
-    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km)."""
+def ciudad(Lg, mpx, g=None):
+    """Cuantiles de la luminancia en la ciudad y razones del núcleo (energía lineal media a 1 km); con el color `g`, el grano
+    y los racimos blancos (23-11, encargo noche-luz-iss):
+      grano_p90 = p90 de L / (media de L en ~400 m) en la ciudad: cuánto sobresale cada luz de su barrio (punteado alto,
+      tejido continuo bajo; ISS035-E-8056 en el encuadre de Nueva York a z10: ~1,3);
+      blanco_luz = fracción de la ciudad blanca y clara (L > 0,45 y R/B < 1,3: focos de halogenuro y mercurio);
+      blanco_racimo = área media (px a 960) de las manchas blancas conexas: los «racimos» de los polígonos industriales."""
     lin = np.where(Lg <= 0.04045, Lg / 12.92, ((Lg + 0.055) / 1.055) ** 2.4)
     k = max(3, int(round(1000 / mpx)) | 1)
     B = _caja(lin, k)
     m = B > np.percentile(B, 40)
     q = np.percentile(B[m], [50, 90, 99])
-    return {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
-            'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    r = {'ciudad_q': [round(float(v), 2) for v in np.percentile(Lg[m], [25, 50, 75, 90, 95, 99])],
+         'nucleo_p90': round(float(q[1] / q[0]), 2), 'nucleo_p99': round(float(q[2] / q[0]), 2)}
+    if g is not None:
+        loc = _caja(Lg, max(3, int(round(400 / mpx)) | 1))
+        mm = m & (loc > 0.05)
+        r['grano_p90'] = round(float(np.percentile(Lg[mm] / loc[mm], 90)), 2) if mm.any() else None
+        bl = (Lg > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
+        r['blanco_luz'] = round(float((bl & m).sum() / max(m.sum(), 1)), 4)
+        et, n = ndimage.label(bl & m)
+        r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
+        # Placa blanca (23-11): la mayor mancha conexa de blanco quemado (L > 0,8, R/B < 1,35) como fracción del cuadro. En
+        # ISS035 el blanco son chispas separadas (Nueva York a z10 en el mismo encuadre: 0,0014); con la luz de edificios
+        # fundida, Midtown era una placa (0,016) y a z12 una banda (0,066).
+        q = (Lg > 0.8) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.35)
+        eq, nq = ndimage.label(q)
+        r['placa'] = round(float(np.bincount(eq.ravel())[1:].max() / q.size), 4) if nq else 0.0
+        # Perfil de los puntos blancos sueltos (23-11): anillo a 1 px sobre el pico, descontado el fondo (mediana 11 px). Un
+        # disco (meseta) da ~1; un punto con su caída, ~0,4–0,6 (ISS035 en el encuadre de Nueva York a z10: 0,59).
+        mx = ndimage.maximum_filter(Lg, 7)
+        fondo = ndimage.median_filter(Lg, 11)
+        pk = (Lg == mx) & bl & (Lg - fondo > 0.15)
+        pk[:2] = pk[-2:] = False
+        pk[:, :2] = pk[:, -2:] = False
+        ys, xs = np.nonzero(pk)
+        if len(ys):
+            anillo = np.mean([Lg[y - 1:y + 2, x - 1:x + 2].sum() - Lg[y, x] for y, x in zip(ys, xs)], dtype=np.float64) / 8
+            r['punto_r1'] = round(float((anillo - fondo[ys, xs].mean()) / max(float((Lg[ys, xs] - fondo[ys, xs]).mean()), 1e-3)), 2)
+        else:
+            r['punto_r1'] = None
+    return r
 
 
-def medir(ruta, mpx=None):
+FRANJAS = [(0.05, 0.1), (0.1, 0.2), (0.2, 0.35), (0.35, 0.5), (0.5, 0.7), (0.7, 1.01)]
+
+
+def franjas(g, Lg):
+    """Color por franja de luminancia (23-11): [desde, hasta, fracción del cuadro, R/B de la media, color mediano 0–255]. La
+    curva de color de una cámara: en ISS035-E-8056 (sodio de 2013) el azul casi no entra hasta 0,25 (R/B 3,3–4,4) y lo más
+    claro blanquea (R/B 1,5 sobre 0,7)."""
+    out = []
+    for lo, hi in FRANJAS:
+        m = (Lg >= lo) & (Lg < hi)
+        if not m.any():
+            out.append([lo, hi, 0.0, None, None])
+            continue
+        c = g[m].mean(axis=0)
+        out.append([lo, hi, round(float(m.mean()), 4), round(float(c[0] / max(c[2], 1e-3)), 2),
+                    [int(v) for v in np.round(np.median(g[m], axis=0) * 255)]])
+    return out
+
+
+def medir(ruta, mpx=None, umbral=None, ancho=960):
     im = Image.open(ruta).convert('RGB')
     w = 320
     h = round(im.height * w / im.width)
@@ -90,7 +144,8 @@ def medir(ruta, mpx=None):
             if b[ys:ye, xs:xe].mean() < 0.02 and L[ys:ye, xs:xe].std() < 0.02:
                 planas += 1
     # Luces: a resolución completa (las calles encendidas son de 1–3 px).
-    g = np.asarray(im.resize((960, round(im.height * 960 / im.width)), Image.BILINEAR), dtype=np.float32) / 255
+    # --ancho=0: a su tamaño (un recorte en el mismo encuadre que una foto, sin ampliarlo; --mpx entonces es el suyo).
+    g = np.asarray(im if not ancho else im.resize((ancho, round(im.height * ancho / im.width)), Image.BILINEAR), dtype=np.float32) / 255
     Lg = g @ PESOS
     med = float(np.median(Lg))
     luz = (Lg > 0.25) & (Lg > 3 * med)
@@ -105,17 +160,26 @@ def medir(ruta, mpx=None):
         'rb_luz': round(float(rgb[0] / max(rgb[2], 1e-3)), 2) if n else None,
         'gb_luz': round(float(rgb[1] / max(rgb[2], 1e-3)), 2) if n else None,
         'fino_luz': round(float(lap[luz].mean() * 100), 2) if n else None,
+        # Detalle fino de la ciudad encendida (> 0,25), sin depender del encuadre (23-11): la trama de calles nítida de ISS035
+        # da 12 en el encuadre de Nueva York a z10; el remuestreo lineal a 1:1 dejaba nuestro cuadro en 7.
+        'fino_ciudad': round(float(lap[Lg > 0.25].mean() * 100), 2) if (Lg > 0.25).any() else None,
         'saturadas': round(float((Lg > 0.95).mean()), 4),
         'coherencia_luz': coh,
         'ambar_luz': round(float((g[luz][:, 0] / np.maximum(g[luz][:, 2], 1e-3) >= 1.6).mean()), 3) if n else None,
-        **(ciudad(Lg, mpx) if mpx else {}),
+        **(ciudad(Lg, mpx, g) if mpx else {}),
+        'franjas': franjas(g, Lg),
+        # Encendido a un umbral FIJO (23-11): el de «luz» (3 × la mediana) depende del encuadre (un cuadro todo ciudad no tiene
+        # nada «encendido»); con --umbral se compara con una foto en el mismo suelo (ISS035: 3 × su mediana = 0,54).
+        **({'sobre_umbral': round(float((Lg > umbral).mean()), 4)} if umbral else {}),
     }
 
 
 def main(argv):
     rutas = [a for a in argv if not a.startswith('--')]
     mpx = next((float(a.split('=')[1]) for a in argv if a.startswith('--mpx=')), None)
-    res = {r: medir(r, mpx) for r in rutas}
+    umbral = next((float(a.split('=')[1]) for a in argv if a.startswith('--umbral=')), None)
+    ancho = next((int(a.split('=')[1]) for a in argv if a.startswith('--ancho=')), 960)
+    res = {r: medir(r, mpx, umbral, ancho) for r in rutas}
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
     else:

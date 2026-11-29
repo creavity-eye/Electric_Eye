@@ -48,7 +48,7 @@ export const CLASES = {
  * cuadro de Nueva York a z10 y z11 contra las fotos de la ISS (referencias/noche/FUENTES.md; media 0,14–0,25): con 1,3 la
  * media del cuadro es 0,16–0,17 y la coherencia de lo encendido 0,37–0,40 (ISS 0,39–0,49).
  */
-export const GANANCIA = 1.8;
+export const GANANCIA = 1.35;
 /** Curva de la cámara en S: luz = 1 − e^(−(ganancia · energía)^CURVA) (pie oscuro, hombro hasta el blanco). */
 export const CURVA = 1.3;
 /** Luz de los edificios del núcleo por unidad de exceso de volumen y de densidad de calles (moduladorVolumen). */
@@ -144,6 +144,8 @@ export const VOL_MAX = 3;
 export const EDIF_SIGMA = 0.8;
 /** Parte de la luz de edificios en las fachadas de las calles (el resto, repartida por la manzana): la trama se sigue leyendo. */
 export const EDIF_CALLE = 0.7;
+/** Separación mínima (px de imagen) entre los puntos blancos de los edificios (edifPunto). */
+export const PUNTO_SEP = 2;
 /** Exceso de núcleo (V / VOL_NUCLEO − 1, de 0 a VOL_MAX) en cada píxel de la tesela z/x/y con margen M; null sin GHSL. */
 export const moduladorVolumen = (z, x, y, M = 0) => {
   if (!hayVolumen()) return null;
@@ -186,6 +188,8 @@ const metrosPx = (z, y) => {
   return (40075016.686 * Math.cos(lat)) / (n * LADO);
 };
 
+/** Clases de las arterias (autopistas y vías principales): su brillo por área se escala con `arterias` de la variante. */
+export const ARTERIAS = ['motorway', 'trunk', 'primary'];
 /** Usos del suelo de OpenMapTiles alumbrados con focos (aparcamientos, naves, playas de vías, centros comerciales). */
 export const USOS_FOCOS = ['commercial', 'retail', 'industrial', 'railway'];
 /** Calles y usos de la tesela z+2 (buffers de pbf), en caché corta: la luz y la prueba los piden a la vez. */
@@ -212,7 +216,7 @@ const PX_HIJA = LADO / 2 ** MAS_FINO;
  * en un lienzo de LADO + 2M px (margen M ≤ PX_HIJA leído de las teselas hijas vecinas: los desenfoques de después no
  * tienen costura en el borde de la tesela); null sin datos.
  */
-export const callesYUsos = async (z, x, y, M = 0) => {
+export const callesYUsos = async (z, x, y, M = 0, arterias = 1) => {
   const h = await hijasDe(z, x, y, M > 0);
   if (!h) return null;
   const {k, hijas, bufs} = h, S = LADO + 2 * M;
@@ -259,7 +263,7 @@ export const callesYUsos = async (z, x, y, M = 0) => {
       const clase = CLASES[p.class];
       if (!clase || p.brunnel === 'tunnel') continue;
       // Ancho en px de la tesela de salida; el brillo por área se reparte a lo largo de la línea.
-      const anchoPx = clase[0] / mpx, brillo = clase[1];
+      const anchoPx = clase[0] / mpx, brillo = clase[1] * (ARTERIAS.includes(p.class) ? arterias : 1);
       for (const linea of rasgo.loadGeometry()) {
         for (let s = 1; s < linea.length; s++) {
           // Recorte a la tesela hija (sin su margen): el margen lo trae también la vecina y la calle contaría dos veces
@@ -359,6 +363,13 @@ export const FOCO_FLUJO = 6;
  * líneas sobre negro. Probabilidad por celda junto a calles alumbradas y flujo medio (con el color del barrio).
  */
 export const CASA_P = 0.01;
+/** Parcelas de los patios alumbrados (focoArea): 2^AREA_CELDAS celdas de luz por lado (~230 m) y su dispersión de brillo. */
+export const AREA_CELDAS = 3;
+export const AREA_SIGMA = 0.35;
+/** Zonas de color de los patios (sodio o halogenuro): 2^AREA_COLOR celdas de luz (~1 km). */
+export const AREA_COLOR = 5;
+/** Dispersión (log-normal) del flujo de cada celda de luz dentro del patio. */
+export const AREA_GRANO = 0.7;
 export const CASA_FLUJO = 2.5;
 /**
  * Mancha de una luz puntual en la cámara (σ en px de la tesela, que se ve a ~1:1): la de la óptica y el sensor es de
@@ -376,18 +387,38 @@ export const PSF_PX = 0.6;
  *    luz de las manzanas más difusa (la foto de 2013 es más blanda: halo 0,45, mancha 1,2 px) y una exposición más larga:
  *    ciudad 0,20/0,30/0,50/0,70/0,79/0,88 (ISS 0,22/0,35/0,52/0,67/0,76/0,89), ámbar 86 % de lo encendido (ISS 81 %),
  *    R/B 1,74 (ISS 1,78), media 0,27 (ISS 0,25).
+ *    23-11 (noche-luz-iss), en el MISMO encuadre que la foto (execution/encuadre_iss.py): respuesta por canal (canal), piso del
+ *    aire (piso), patios por parcela (focoArea), luz de manzana en muchas fuentes débiles (casaP, casaFlujo) y la de los
+ *    edificios del núcleo en puntos blancos sueltos que no se tocan (edifPunto, PUNTO_SEP) y solo donde el volumen de GHSL
+ *    pasa de edifUmbral (Midtown; Times Square 0,75 y el Upper East Side 0,55 sobre VOL_NUCLEO): en ISS035 el blanco son
+ *    chispas separadas sobre la trama ámbar, concentradas en Midtown; repartida, el sensor la saturaba en una placa.
  * ganancia y curva: exposición y curva en S de la cámara; cuotaLed: fracción de farolas LED (≤ 0,1: sin barrios);
  * focoSodio / edifSodio: parte de los focos y de la luz de edificios que es de sodio; halo: parte de la luz que se dispersa
  * ~150 m; psf: mancha de cámara (px); edif: luz de edificios del núcleo (moduladorVolumen).
  */
 export const VARIANTES = {
-  luces: {ganancia: GANANCIA, curva: CURVA, cuotaLed: CUOTA_LED, edif: EDIF},
-  sodio: {ganancia: 3.2, curva: 1.5, cuotaLed: 0.05, focoSodio: 0.7, edifSodio: 0.4, halo: 0.45, psf: 1.2, edif: EDIF},
+  luces: {ganancia: GANANCIA, curva: CURVA, cuotaLed: CUOTA_LED, edif: EDIF, piso: 1},
+  sodio: {ganancia: 3.8, curva: 1.5, cuotaLed: 0.05, focoSodio: 0.25, edifSodio: 0.15, halo: 0.35, psf: 0.8, edif: 30, canal: 1,
+    farolaSigma: 0.4, casaP: 0.7, casaFlujo: 0.13, focoUso: 0.01, focoArea: 0.2, arterias: 0.6, focoBarrio: 0.012, focoFlujo: 2.5,
+    edifCalle: 0.95, piso: 1, edifSigma: 0.5, edifPunto: 10, edifUmbral: 0.6},
 };
 const norm = (c) => { const m = Math.max(...c); return c.map((v) => v / m); };
 export const COLOR_SODIO = norm([199, 162, 88]);
 export const COLOR_LED = norm([130, 129, 125]);
 export const COLOR_FOCO = norm([193, 197, 176]);
+/*
+ * Respuesta por canal del sensor (23-11, encargo noche-luz-iss). Con la exposición sobre la energía total y un solo color por
+ * tipo de luz, el sodio salía con el MISMO R/B a toda luz (en el navegador, noche dramática de Nueva York: 1,86 / 1,87 /
+ * 1,80 / 1,70 entre 0,1 y 0,7 de luminancia), mientras que en ISS035-E-8056 la mediana de cada franja de luminancia dibuja
+ * la curva de una cámara: el azul del sodio casi no entra hasta 0,25 (96, 68, 22: R/B 4,4) y los canales rojo y verde se
+ * saturan antes que el azul, así que lo más claro blanquea (0,5: 165, 132, 69, R/B 2,4; 0,85: 239, 223, 178, R/B 1,3).
+ * Con `canal` la exposición en S se aplica a CADA canal: V_c = 1 − e^(−(ganancia · Σ energía · peso_c)^curva). Los pesos
+ * por canal de cada tipo de luz: el sodio de alta presión (casi sin azul) ajustado a esa curva con la curva de la variante
+ * (rojo 1, verde 0,79, azul 0,33: en la franja de 0,25 da R/B 4,4 y G/R 0,71 como la foto); los blancos, su color medido
+ * llevado al mismo espacio (color^(1/curva)).
+ */
+export const CANAL_SODIO = [1, 0.7, 0.3];
+const aCanal = (c, p) => c.map((v) => v ** (1 / p));
 
 /** Hash entero de una celda (x, y) y una semilla: uniforme en [0, 1). */
 export const azar = (x, y, s) => {
@@ -400,6 +431,13 @@ export const azar = (x, y, s) => {
 const flujo = (cx, cy, sigma, s) => {
   const u1 = Math.max(1e-7, azar(cx, cy, s)), u2 = azar(cx, cy, s + 1);
   return Math.exp(sigma * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) - (sigma * sigma) / 2);
+};
+/** Ruido de valor (bilineal con suavizado) de f(parcela) entre parcelas de 2^nivel celdas de luz, en la celda (cx, cy). */
+const suave = (cx, cy, f, nivel) => {
+  const d = 2 ** nivel, fx = (cx + 0.5) / d - 0.5, fy = (cy + 0.5) / d - 0.5;
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+  const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  return (f(x0, y0) * (1 - sx) + f(x0 + 1, y0) * sx) * (1 - sy) + (f(x0, y0 + 1) * (1 - sx) + f(x0 + 1, y0 + 1) * sx) * sy;
 };
 /** Cuota de LED del barrio (ruido de valor bilineal en celdas de 2^15 por vuelta, ~1 km) en la celda de luz (cx, cy). */
 const cuotaBarrio = (cx, cy, cuota = CUOTA_LED) => {
@@ -423,7 +461,7 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
   // margen leído de las teselas vecinas (sin él, cada borde de tesela era una costura recta a z12: 17-11).
   const r = Math.max(1, Math.round(150 / metrosPx(z, y))), sg = v.psf ?? PSF_PX;
   const M = Math.min(PX_HIJA - 1, Math.ceil(2 * r + 3 * sg + 1));
-  const [cu, bmM] = await Promise.all([callesYUsos(z, x, y, M), moduladorBM(z, x, y, M)]);
+  const [cu, bmM] = await Promise.all([callesYUsos(z, x, y, M, v.arterias ?? 1), moduladorBM(z, x, y, M)]);
   const volM = v.edif ? moduladorVolumen(z, x, y, M) : null;
   if (!cu) return null;
   const {acc, focos, agua, S} = cu;
@@ -434,24 +472,77 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
   const zp = z + Math.log2(LADO), vuelta = 2 ** CELDA_N;
   // Celdas por píxel y eje (≥ 1 hasta z11 con teselas de 512); a z12 una celda mide 2 px y se interpola.
   const k = 2 ** Math.max(0, CELDA_N - zp), ancho = 2 ** Math.max(0, zp - CELDA_N);
+  // Bloque de los puntos de edificios (edifPunto): una celda mide ancho / k px de tesela y la tesela se ve a 2:1
+  // (LADO_LUZ_URBANA, src/luces-noche.ts); los puntos van en la mitad central de su bloque, así que dos vecinos quedan a
+  // ≥ bloque / 2 celdas = PUNTO_SEP px: z10 → bloques de 16 celdas, z11 → 8, z12 → 4.
+  const bloque = 2 ** Math.max(1, Math.ceil(Math.log2((2 * PUNTO_SEP) / (ancho / k / 2))));
   const X0 = x * LADO - M, Y0 = y * LADO - M;
   /** Aporte de la celda (cx, cy) al píxel i con peso w: farola sobre la calle y, si le toca, foco. */
-  const celda = (i, cx, cy, w, pFoco, pCasa, eEdif) => {
+  const celda = (i, cx, cy, w, pFoco, pCasa, eEdif, area = 0) => {
     cx = ((cx % vuelta) + vuelta) % vuelta;
-    const f = flujo(cx, cy, FAROLA_SIGMA, 1) * w * CALLE * acc[i];
+    // Patio alumbrado (AREA_CELDAS): el suelo entero de la parcela de focos, de sodio o blanco por parcela.
+    if (area) {
+      // Brillo y color de la parcela por ruido de valor suave entre parcelas (con un valor por parcela salían cuadrados de
+      // 230 m de borde recto, blancos y ámbar, como píxeles; en ISS035 los patios son manchas de borde irregular).
+      // El color va por zonas de ~1 km (2^AREA_COLOR celdas) con las coordenadas deformadas: un polígono industrial entero de
+      // sodio o de halogenuro, con el borde entre los dos irregular.
+      // Y dentro de la parcela, cada mástil de focos con su flujo (AREA_GRANO por celda): un patio uniforme se veía como una
+      // mancha plana (meseta de las manchas blancas 0,64 frente a 0,49 de ISS035, cuyos patios tienen textura de focos).
+      const ea = w * area * suave(cx, cy, (gx, gy) => flujo(gx, gy, AREA_SIGMA, 21), AREA_CELDAS) * flujo(cx, cy, AREA_GRANO, 25);
+      const dx = (suave(cx, cy, (gx, gy) => azar(gx, gy, 23), AREA_COLOR - 1) - 0.5) * 2 ** AREA_COLOR;
+      const dy = (suave(cx, cy, (gx, gy) => azar(gx, gy, 24), AREA_COLOR - 1) - 0.5) * 2 ** AREA_COLOR;
+      const blanco = Math.min(1, Math.max(0, (suave(cx + dx, cy + dy, (gx, gy) => azar(gx, gy, 22), AREA_COLOR) - (v.focoSodio ?? 0)) * 5 + 0.5));
+      eS[i] += ea * (1 - blanco); eF[i] += ea * blanco;
+    }
+    const f = flujo(cx, cy, v.farolaSigma ?? FAROLA_SIGMA, 1) * w * CALLE * acc[i];
     if (azar(cx, cy, 3) < cuotaBarrio(cx, cy, v.cuotaLed)) eL[i] += f; else eS[i] += f;
     if (azar(cx, cy, 4) < pFoco) {
       // Foco de halogenuro (blanco) o, en el alumbrado de sodio, proyector de sodio de alta presión (ámbar).
-      const ff = w * FOCO_FLUJO * flujo(cx, cy, 0.6, 5);
+      const ff = w * (v.focoFlujo ?? FOCO_FLUJO) * flujo(cx, cy, 0.6, 5);
       if (azar(cx, cy, 6) < (v.focoSodio ?? 0)) eS[i] += ff; else eF[i] += ff;
     }
     if (azar(cx, cy, 8) < pCasa) {
-      const c = w * CASA_FLUJO * flujo(cx, cy, SCASA, 9);
+      const c = w * (v.casaFlujo ?? CASA_FLUJO) * flujo(cx, cy, SCASA, 9);
       if (azar(cx, cy, 11) < cuotaBarrio(cx, cy, v.cuotaLed)) eL[i] += c; else eS[i] += c;
     }
     // Luz de los edificios del núcleo (ventanas de oficinas, vestíbulos, letreros): llena las manzanas, blanca.
     if (eEdif > 0) {
-      const ed = w * eEdif * flujo(cx, cy, EDIF_SIGMA, 13);
+      // Con `edifPunto` la luz de edificios va en fuentes sueltas de ese flujo (probabilidad eEdif / edifPunto por celda, la
+      // misma luz media): los puntos blancos que chispean en el Midtown de ISS035, no un relleno que el sensor satura a crema.
+      // Y nunca se tocan (23-11, juez de la lámina: se fundían en una placa blanca quemada en Midtown y en una banda a z12):
+      // como mucho un punto por bloque de B×B celdas, en una celda al azar del bloque, y se descarta si cae a menos de B/2
+      // celdas del de un bloque vecino de más prioridad (muestreo de disco de Poisson determinista: sin rejilla regular);
+      // B tal que B/2 celdas sean ≥ PUNTO_SEP px de imagen a este zoom. Cada punto alumbra su celda y las de alrededor hasta
+      // `rp` celdas (una chispa de 1–2 px, no un píxel suelto). Si la luz del bloque pide más de un punto, el resto no se pinta.
+      let ed;
+      if (v.edifPunto) {
+        const B = bloque, rp = Math.max(0, Math.floor(B / 4));
+        const punto = (bx, by) => (azar(bx, by, 15) < Math.min(1, (eEdif * B * B) / v.edifPunto)
+          ? [bx * B + Math.floor(azar(bx, by, 16) * B), by * B + Math.floor(azar(bx, by, 17) * B), azar(bx, by, 18)] : null);
+        // Bloques que pueden tener un punto a ≤ rp celdas de esta.
+        let peso = 0, cual = null;
+        for (let dy = -1; dy <= 1 && !cual; dy++) for (let dx = -1; dx <= 1 && !cual; dx++) {
+          const bx = Math.floor((cx + dx * rp) / B), by = Math.floor((cy + dy * rp) / B);
+          const q = punto(bx, by);
+          if (!q || Math.max(Math.abs(q[0] - cx), Math.abs(q[1] - cy)) > rp) continue;
+          // Descartado si un vecino de más prioridad lo tiene a menos de B/2 celdas.
+          let vivo = true;
+          for (let ey = -1; ey <= 1 && vivo; ey++) for (let ex = -1; ex <= 1 && vivo; ex++) {
+            if (!ex && !ey) continue;
+            const o = punto(bx + ex, by + ey);
+            if (o && o[2] > q[2] && Math.hypot(o[0] - q[0], o[1] - q[1]) < B / 2 + 2 * rp) vivo = false;
+          }
+          if (!vivo) continue;
+          cual = [bx, by];
+          const d2 = (q[0] - cx) ** 2 + (q[1] - cy) ** 2;
+          peso = rp ? Math.exp(-d2 / (2 * (0.6 * rp) ** 2)) / (2 * Math.PI * (0.6 * rp) ** 2) : 1;
+        }
+        if (!cual) return;
+        ed = w * v.edifPunto * Math.min(1, peso) * flujo(cual[0], cual[1], v.edifSigma ?? EDIF_SIGMA, 13);
+        if (azar(cual[0], cual[1], 14) < (v.edifSodio ?? 0)) eS[i] += ed; else eF[i] += ed;
+        return;
+      }
+      ed = w * eEdif * flujo(cx, cy, v.edifSigma ?? EDIF_SIGMA, 13);
       if (azar(cx, cy, 14) < (v.edifSodio ?? 0)) eS[i] += ed; else eF[i] += ed;
     }
   };
@@ -462,19 +553,20 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
       if (b <= 0) continue;
       // Focos: donde hay calles alumbradas cerca (el halo) o un uso de focos de OSM.
       const cerca = agua[i] ? 0 : Math.min(1, halo[i] / 0.05);
-      const pFoco = FOCO_BARRIO * cerca + (agua[i] ? 0 : FOCO_USO * focos[i] * Math.min(1, halo[i] / 0.01)), pCasa = CASA_P * cerca;
+      const pFoco = (v.focoBarrio ?? FOCO_BARRIO) * cerca + (agua[i] ? 0 : (v.focoUso ?? FOCO_USO) * focos[i] * Math.min(1, halo[i] / 0.01)), pCasa = (v.casaP ?? CASA_P) * cerca;
       // Núcleo: luz de edificios donde el volumen construido pasa de VOL_NUCLEO, con la densidad de calles alrededor (halo:
       // la trama de manzanas sigue leyéndose bajo la luz).
-      const eEdif = volM && !agua[i] ? v.edif * volM[i] * (EDIF_CALLE * acc[i] + (1 - EDIF_CALLE) * halo[i]) : 0;
+      const eEdif = volM && !agua[i] ? v.edif * Math.max(0, volM[i] - (v.edifUmbral ?? 0)) * ((v.edifCalle ?? EDIF_CALLE) * acc[i] + (1 - (v.edifCalle ?? EDIF_CALLE)) * halo[i]) : 0;
+      const area = v.focoArea && focos[i] && !agua[i] ? v.focoArea * Math.min(1, halo[i] / 0.01) : 0;
       if (k >= 1) {
         const w = 1 / (k * k), cx0 = (X0 + ii) * k, cy0 = (Y0 + j) * k;
-        for (let b2 = 0; b2 < k; b2++) for (let a2 = 0; a2 < k; a2++) celda(i, cx0 + a2, cy0 + b2, w, pFoco, pCasa, eEdif);
+        for (let b2 = 0; b2 < k; b2++) for (let a2 = 0; a2 < k; a2++) celda(i, cx0 + a2, cy0 + b2, w, pFoco, pCasa, eEdif, area);
       } else {
         // Celda mayor que el píxel: bilineal entre los centros de las 4 celdas vecinas (sin bloques de 2 px).
         const fx = (X0 + ii + 0.5) / ancho - 0.5, fy = (Y0 + j + 0.5) / ancho - 0.5;
         const cx = Math.floor(fx), cy = Math.floor(fy), tx = fx - cx, ty = fy - cy;
-        celda(i, cx, cy, (1 - tx) * (1 - ty), pFoco, pCasa, eEdif); celda(i, cx + 1, cy, tx * (1 - ty), pFoco, pCasa, eEdif);
-        celda(i, cx, cy + 1, (1 - tx) * ty, pFoco, pCasa, eEdif); celda(i, cx + 1, cy + 1, tx * ty, pFoco, pCasa, eEdif);
+        celda(i, cx, cy, (1 - tx) * (1 - ty), pFoco, pCasa, eEdif, area); celda(i, cx + 1, cy, tx * (1 - ty), pFoco, pCasa, eEdif, area);
+        celda(i, cx, cy + 1, (1 - tx) * ty, pFoco, pCasa, eEdif, area); celda(i, cx + 1, cy + 1, tx * ty, pFoco, pCasa, eEdif, area);
       }
       // El halo, con la mezcla del barrio (la luz dispersa de muchas farolas).
       const q = cuotaBarrio((X0 + ii) * k | 0, (Y0 + j) * k | 0, v.cuotaLed);
@@ -489,13 +581,19 @@ export const componentes = async (z, x, y, v = VARIANTES.luces) => {
   // Recorte al interior de la tesela.
   const NI = LADO * LADO, L = new Float32Array(NI), bm = bmM ? new Float32Array(NI) : null;
   const oS = new Float32Array(NI), oL = new Float32Array(NI), oF = new Float32Array(NI);
+  // Respuesta por canal (CANAL_SODIO): V en sRGB 0–1 por canal y L su luminancia.
+  const p = v.curva ?? 1, V = v.canal ? [new Float32Array(NI), new Float32Array(NI), new Float32Array(NI)] : null;
+  const pS = CANAL_SODIO, pL = aCanal(COLOR_LED, p), pF = aCanal(COLOR_FOCO, p);
   for (let j = 0; j < LADO; j++) for (let ii = 0; ii < LADO; ii++) {
     const o = j * LADO + ii, i = (j + M) * S + ii + M;
     oS[o] = eS[i]; oL[o] = eL[i]; oF[o] = eF[i];
     if (bm) bm[o] = bmM[i];
-    L[o] = 1 - Math.exp(-((v.ganancia * (eS[i] + eL[i] + eF[i])) ** (v.curva ?? 1)));
+    if (V) {
+      for (let c = 0; c < 3; c++) V[c][o] = 1 - Math.exp(-((v.ganancia * (eS[i] * pS[c] + eL[i] * pL[c] + eF[i] * pF[c])) ** p));
+      L[o] = 0.2126 * V[0][o] + 0.7152 * V[1][o] + 0.0722 * V[2][o];
+    } else L[o] = 1 - Math.exp(-((v.ganancia * (eS[i] + eL[i] + eF[i])) ** p));
   }
-  return {L, bm, eS: oS, eL: oL, eF: oF};
+  return {L, bm, eS: oS, eL: oL, eF: oF, V};
 };
 export const luzUrbana = async (z, x, y, v = VARIANTES.luces) => (await componentes(z, x, y, v))?.L ?? null;
 
@@ -507,6 +605,16 @@ export const luzUrbana = async (z, x, y, v = VARIANTES.luces) => (await componen
  * negro de hasta VELO_CIUDAD bajo la luz (la cámara cierra); en el campo y la selva (Black Marble ≈ 0) no hay velo.
  */
 export const VELO_CIUDAD = 0.75;
+/**
+ * Piso del aire bajo la ciudad (23-11, encargo noche-luz-iss): con la cámara expuesta para las luces, lo que no tiene luz no
+ * es negro. En ISS035-E-8056 la mediana de lo más oscuro de la ciudad y del agua junto a ella es (20, 17, 20) (luminancia
+ * 0,05–0,10: R/B 0,94; resplandor del aire sobre la ciudad, luna y ruido del sensor) y apenas hay negro (0,6 % < 0,03 en el
+ * encuadre de Nueva York a z10); con el velo negro, nuestro agua y parques salían a negro (5,8 %) y lo oscuro ámbar (R/B 2,3).
+ * Con `piso` el velo lleva el suelo hacia este color en vez de al negro.
+ */
+export const PISO_AIRE = [20 / 255, 17 / 255, 20 / 255];
+/** Luminancia de la luz desde la que el piso ya no se suma (nivel de negro bajo la luz). */
+export const PISO_HASTA = 0.3;
 const pendientes = new Map();
 /** PNG de la luz urbana de la tesela z/x/y (caché en disco); null fuera de LUZ_URBANA_Z o sin datos. */
 export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
@@ -514,21 +622,36 @@ export const teselaLuzUrbana = async (z, x, y, variante = 'luces') => {
   if (!v) return null;
   if (z < LUZ_URBANA_Z[0] || z > LUZ_URBANA_Z[1]) return null;
   // La caché lleva los parámetros: si cambia la calibración, no se sirve luz vieja.
-  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
+  const f = join(rutaDatosGrandes('luces-urbanas'), 'luces-urbanas', `v8-${variante}-${Object.values(v).join('_')}${v.canal ? `-c${CANAL_SODIO.join('_')}` : ''}${v.piso ? `-p${PISO_AIRE.map((x) => Math.round(x * 255)).join('_')}_${PISO_HASTA}` : ''}${v.edifPunto ? `-e${PUNTO_SEP}d4` : ''}${v.focoArea ? `-a${AREA_CELDAS}_${AREA_SIGMA}_${AREA_COLOR}_${AREA_GRANO}s` : ''}-${VOL_NUCLEO}-${VOL_MAX}-${EDIF_SIGMA}-${EDIF_CALLE}-${hayVolumen() ? 'ghsl' : 'sin'}-${BM_SUELO}-${BM_LLENO}-${VELO_CIUDAD}-${FAROLA_SIGMA}-${FOCO_BARRIO}-${FOCO_USO}-${FOCO_FLUJO}-${CASA_P}-${CASA_FLUJO}-${CLASES.motorway[1]}-${CLASES.minor[1]}-${PSF_PX}`, String(z), String(x), `${y}.png`);
   if (existsSync(f)) return readFileSync(f);
   const k = `${variante}/${z}/${x}/${y}`;
   if (pendientes.has(k)) return pendientes.get(k);
   const p = (async () => {
     const c = await componentes(z, x, y, v);
     if (!c) return null;
-    const {L, bm, eS, eL, eF} = c;
+    const {L, bm, eS, eL, eF, V} = c;
     const rgba = new Uint8ClampedArray(LADO * LADO * 4);
     for (let i = 0; i < L.length; i++) {
+      if (V) {
+        // Por canal: el suelo se apaga con la luminancia de la luz (y el velo) y el alfa cubre el canal más alto (color ≤ 1).
+        // El velo lleva al suelo hacia el piso del aire (PISO_AIRE), no al negro.
+        const velo = VELO_CIUDAD * (bm ? bm[i] : 0), piso = v.piso ? PISO_AIRE : [0, 0, 0];
+        // El piso solo donde no hay luz: bajo la luz lo tapa el nivel de negro de la cámara (en ISS035 la franja de 0,2–0,35
+        // tiene el azul en 27/255, el del sodio solo).
+        const sinLuz = Math.max(0, 1 - L[i] / PISO_HASTA);
+        const C = [0, 1, 2].map((c) => piso[c] * velo * sinLuz + V[c][i]);
+        const A = Math.max(1 - (1 - velo) * (1 - L[i]), ...C);
+        for (let c = 0; c < 3; c++) rgba[i * 4 + c] = A > 1e-4 ? 255 * C[c] / A : 0;
+        rgba[i * 4 + 3] = Math.round(255 * A);
+        continue;
+      }
       // Sobre el suelo: suelo·(1 − velo)·(1 − luz) + color·luz, como UNA capa «encima» de alfa A y color color·luz/A.
-      const velo = VELO_CIUDAD * (bm ? bm[i] : 0), A = 1 - (1 - velo) * (1 - L[i]);
-      const E = eS[i] + eL[i] + eF[i];
-      const k = A > 1e-4 && E > 0 ? L[i] / A / E : 0;
-      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = 255 * k * (eS[i] * COLOR_SODIO[c] + eL[i] * COLOR_LED[c] + eF[i] * COLOR_FOCO[c]);
+      const velo = VELO_CIUDAD * (bm ? bm[i] : 0), A0 = 1 - (1 - velo) * (1 - L[i]);
+      const E = eS[i] + eL[i] + eF[i], k = E > 0 ? L[i] / E : 0;
+      const sinLuz = v.piso ? velo * Math.max(0, 1 - L[i] / PISO_HASTA) : 0;
+      const C = [0, 1, 2].map((c) => PISO_AIRE[c] * sinLuz + k * (eS[i] * COLOR_SODIO[c] + eL[i] * COLOR_LED[c] + eF[i] * COLOR_FOCO[c]));
+      const A = Math.max(A0, ...C);
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = A > 1e-4 ? 255 * C[c] / A : 0;
       rgba[i * 4 + 3] = Math.round(255 * A);
     }
     const b = png(rgba, LADO, LADO);

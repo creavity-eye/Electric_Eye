@@ -26,6 +26,9 @@ ok(/conOrbita\(this\.p\) \? cargarOrbitaAcople\(\)\.then\(\(m\) => m\.precargarO
 ok(/cargarDetalleMapa\(e\.origen\[0\], e\.origen\[1\], rumbo, ZONA_ORIGEN, luz\)/.test(vista), 'la tesela del relevo es SIEMPRE la foto del mapa con su luz del relieve (continuidad mapa → 3D)');
 ok(/cargarDetalleTierra\(e\.origen\[0\], e\.origen\[1\], rumbo, true, ZONA_ORIGEN\)/.test(vista), 'sin la foto del mapa, la tesela fina de NASA GIBS bajo la plataforma');
 const desde = Number(vista.match(/nubesDesde: ([\d.]+)/)?.[1]), durante = Number(vista.match(/nubesEn: ([\d.]+)/)?.[1]);
+// Y no más tarde de 0,7 s (23-11, juez VELO 16:9 t39 con los datos del PC: con 0,8 la cámara subía la mirada sobre el llano
+// del Sinú sin nubes ni relieve y el cuadro se apagaba un instante, p95−p5 0,31 → 0,24 → 0,29 en t38,85–39,05).
+ok(desde <= 0.7, `las nubes del día entran antes de que la cámara mire el llano sin relieve (desde ${desde} s ≤ 0,7: sin hueco de contraste en t39)`);
 ok(desde >= 0.6 && durante >= 0.6 && /const nubesSubida = t < tr\.s0 \? suave01\(\(t - sp - relevoLuz\(\)\.nubesDesde\) \/ relevoLuz\(\)\.nubesEn\)/.test(vista),
   `las nubes del día no entran con la cámara aún sobre el sitio (desde ${desde} s tras el relevo, en ${durante} s): sin velo sobre el suelo del mapa`);
 ok(/const negroRel = RELEVO_LUZ\.negro \* \(t < tr\.s0 \? 1 - suave01/.test(vista), 'los niveles de cámara del relevo (punto negro) vuelven a 0 en la órbita: el acabado calibrado con la NASA no cambia');
@@ -35,12 +38,12 @@ ok(/const negroRel = RELEVO_LUZ\.negro \* \(t < tr\.s0 \? 1 - suave01/.test(vist
 ok(/vec3 nivelesLuz\(vec3 c, float n\)/.test(tierra) && /float wMar = agua \* \(1\.0 - alfaN\) \* \(1\.0 - smoothstep/.test(tierra) && /mix\(salida, nivelesLuz\(cam0, negro\), marRelevo\.x\)/.test(tierra)
   && /topeSaturacion\(m0, marRelevo\.z\)/.test(tierra),
   'en el agua de la Tierra 3D los niveles del relevo van por luminancia y con tope de saturación, solo agua sin nube (ni la de la foto VIIRS)');
-ok(/marNiveles: RELEVO_LUZ\.marNiveles \* nubesSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* nubesSubida \* pesoNiveles/.test(vista)
-  && /RELEVO_LUZ\.expMar \* nubesSubida \* pesoNiveles/.test(vista),
+ok(/marNiveles: RELEVO_LUZ\.marNiveles \* marSubida \* pesoNiveles/.test(vista) && /marNegro: RELEVO_LUZ\.marNegro \* marSubida \* pesoNiveles/.test(vista)
+  && /RELEVO_LUZ\.expMar \* marSubida \* pesoNiveles/.test(vista) && /marDesde: 0\.8[,}]/.test(vista),
   'el agua del relevo cambia con el giro al mar (el primer cuadro 3D es el golfo del mapa) y vuelve a la órbita calibrada con la NASA');
 // 14-11 («relevo cero»): el mapa que sube ya lleva el tope y el aire de la órbita sobre el agua (aireMarOrbita, src/overlay.ts),
 // así que el primer cuadro 3D los lleva también (si no, t38 → t38,5 oscurecía el mar: salto de luz 0,09) y el aire se va con el giro.
-ok(/marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? 1 : 1 - suave01/.test(vista) && /marAire: t < tr\.s0 \? 1 - nubesSubida : 0/.test(vista)
+ok(/marTope: 1 \+ \(RELEVO_LUZ\.marTope - 1\) \* \(t < tr\.s0 \? 1 : 1 - suave01/.test(vista) && /marAire: t < tr\.s0 \? 1 - marSubida : 0/.test(vista)
   && /uniform float marAire;/.test(tierra) && /AIRE_MAR_ORBITA/.test(tierra),
   'el agua del primer cuadro 3D lleva el tope y el aire de la órbita del mapa que sube (sin escalón en la costura) y el aire se va con el giro');
 const num = (k) => Number(vista.match(new RegExp(`${k}: ([\\d.]+)[,}]`))?.[1]);
@@ -96,7 +99,7 @@ if (!args.includes('--sin-navegador')) {
     // 3. Con NASA GIBS RESPONDIENDO (13-11): las ~300 teselas de la órbita y las ~200 del relevo se pedían a la vez,
     //    Chromium daba net::ERR_INSUFFICIENT_RESOURCES, fallaban teselas de la foto del mapa y el relevo caía a Blue Marble
     //    sin la luz del mapa (t38,5: luz 0,30 → 0,14, Tierra casi negra). GIBS simulado (responde tarde, con una foto):
-    //    cola de descargas (≤ DESCARGAS_A_LA_VEZ en vuelo) y el relevo sigue siendo la foto del mapa.
+    //    cola de descargas (≤ EN_VUELO_MAX de src/cola-red.ts en vuelo) y el relevo sigue siendo la foto del mapa.
     const pag2 = await nav.newPage({viewport: {width: 800, height: 600}});
     await pag2.routeWebSocket(/.*/, () => {});
     const foto = readFileSync('public/cadenas/portadas/iphone-16x9.jpg');
@@ -110,7 +113,8 @@ if (!args.includes('--sin-navegador')) {
     await pag2.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 180000});
     await pag2.evaluate(([pp, a]) => window.eeFotos(pp, a, [38.5], false), [p, p.ancho]);
     const r2 = await pag2.evaluate(() => ({max: globalThis.eeDescargasMax ?? 0, origen: globalThis.eeOrigenDelMapa, d: globalThis.eeDetalleTierra}));
-    const limite = Number(tierra.match(/export const DESCARGAS_A_LA_VEZ = (\d+)/)?.[1]);
+    // Desde el 22-11 la cola es la única de la página (src/cola-red.ts): las teselas del mapa y las de la órbita juntas.
+    const limite = Number(readFileSync('src/cola-red.ts', 'utf8').match(/export const EN_VUELO_MAX = (\d+)/)?.[1]);
     ok(servidas > 50, `GIBS simulado respondiendo (${servidas} teselas servidas)`);
     ok(r2.max > 0 && r2.max <= limite, `teselas de la vista espacial en cola: como mucho ${r2.max} en vuelo (≤ ${limite})`);
     ok(r2.origen === true && r2.d?.grueso === true, `con GIBS respondiendo, el relevo sigue siendo la foto del mapa (origen del mapa ${r2.origen}, órbita de GIBS ${r2.d?.grueso})`);
