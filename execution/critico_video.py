@@ -586,6 +586,13 @@ def main(carpeta):
                 ix = min(A[2], B[2]) - max(A[0], B[0]); iy = min(A[3], B[3]) - max(A[1], B[1])
                 if ix > 0 and iy > 0 and ix * iy / area > 0.15:
                     hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» tapa {s_["texto"]} ({100*ix*iy/area:.0f} % de su caja): el sujeto no se ve'))
+                # Y un título o una cifra cuya caja cae en más del 15 % sobre la de un sujeto GRANDE (29-11, 16:9 t63–66 del reel
+                # Necoclí → ISS: «PASO 7 · ACOPLAMIENTO» sobre los paneles de la ISS; su caja es tan grande que el 15 % de ELLA no
+                # se alcanzaba). Grande: ≥ 4 veces el área del texto.
+                elif ix > 0 and iy > 0 and c.get('tipo') in ('titulo', 'cifra', 'subtitulo'):
+                    at = max(1.0, (A[2] - A[0]) * (A[3] - A[1]))
+                    if area >= 4 * at and ix * iy / at > 0.15:
+                        hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» encima de {s_["texto"]} ({100*ix*iy/at:.0f} % del texto sobre su caja): el título tapa el sujeto'))
     # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
     for f in fotos:
         # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).

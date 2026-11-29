@@ -2031,7 +2031,10 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   const altoC = fC * 1.02;
   const alto = altoC + fS * 0.25 + (sub ? fS * 1.15 : 0);
   const ancho = Math.max(anchoC, anchoS);
-  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h, {clave: e.id, t: tActual});
+  // Sin tapar los sujetos 3D (29-11: la ISS y la nave de la vista espacial; el cohete y la torre del mapa): si al entrar
+  // el sitio pedido cae sobre uno, el título se aparta y se queda allí (ancla).
+  const sitio = colocarEnZonaSegura('titulo-paso', [w / 2 - ancho / 2, y0Pedido, w / 2 + ancho / 2, y0Pedido + alto], w, h,
+    {clave: e.id, t: tActual, sujetos: sujetosQueNoSeTapan(tActual, w, h)});
   if (!sitio) { ctx.restore(); return; }
   const y0 = sitio[1];
   const ySub = y0 + altoC + fS * 0.25;

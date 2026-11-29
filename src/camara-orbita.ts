@@ -3,7 +3,7 @@
 // vacíos y la pareja acoplada bajo los rótulos). Marco: +X sentido de la marcha, +Y arriba, objetivo con su puerto en el
 // origen y el cuerpo hacia −X; la nave llega desde +X (su centro en d + L/2).
 import * as THREE from 'three';
-import {PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M} from './orbita-acople.ts';
+import {distanciaAcople, faseAcople, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M} from './orbita-acople.ts';
 import {ALTO_REFERENCIA, CAMPO_VERTICAL} from './camara-constantes.ts';
 
 const paso = (a: number, b: number, x: number) => {
@@ -39,7 +39,11 @@ export const PER_VERTICAL = {vfov: 104, baja: 8, mira: 0, atras: 25, alto: 20, c
  * largoObj: extensión del objetivo detrás del puerto (m), L: largo de la nave (m), radioObj: envolvente del objetivo
  * alrededor del eje (m; paneles incluidos).
  */
-export const camaraOrbita = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj = 20) => {
+type PlanoOrbita = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; centroNave: THREE.Vector3};
+/** Opciones de camaraOrbita (29-11): cada arreglo se puede apagar para medir el encuadre de antes (malos conocidos de la prueba). */
+export type OpcionesOrbita = {delanteContinuo?: boolean; nivelar?: boolean; encajar?: boolean};
+const planoOrbita = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj: number,
+  op: OpcionesOrbita, forzarK?: number): PlanoOrbita & {k: number; tramo: 'ins-per' | 'per-lat'} => {
   const centroNave = new THREE.Vector3(d + L / 2, radial, 0);
   const vfov = vfovOrbita(aspecto);
   const vertical = aspecto < 1;
@@ -54,7 +58,11 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   // de abajo y el objetivo (lejano: marcador) cerca del centro; nunca la nave fuera de cuadro. En 9:16 mira más arriba
   // (56 m sobre la nave): la ISS y su marcador quedaban a un 36 % del alto, detrás del título «STEP 6» (12-11, t ≈ 48 s);
   // ahora bajan por debajo del 45 %, fuera de las zonas de texto (HUD, marca de concepto y título de paso).
-  const delante = Math.min(Math.max(d, 0) * 0.5, 150);
+  // Lo que mira por delante de la nave hacia el objetivo, con la distancia REAL (29-11): en la inserción la vista pasa d = 0
+  // y al entrar el faseo (u = 0,16, a mitad del paso inserción → persecución) d saltaba a 50 km: la mirada giraba 12,7° en
+  // un fotograma (16:9) y 10,7° (9:16), un corte. La prueba se lo saltaba como «cambio de fase».
+  const dReal = op.delanteContinuo === false ? d : Math.max(d, distanciaAcople(u).d);
+  const delante = Math.min(Math.max(dReal, 0) * 0.5, 150);
   //
   // La Tierra en la mitad de abajo (12-11, revisión del reel: de 43 a 50,5 s el cuadro era negro con la nave flotando; en
   // las retransmisiones de SpaceX y en la cámara HDEV de la ISS la Tierra llena la parte de abajo). Desde 400 km el
@@ -98,7 +106,7 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const kLat = vertical ? paso(PER_VERTICAL.latDesde, PER_VERTICAL.latDesde + 0.12, u) : paso(0.45, 0.57, u);
   const a = kPer < 1 ? ins : per;
   const b = kPer < 1 ? per : lat;
-  const k = kPer < 1 ? kPer : kLat;
+  const k = forzarK ?? (kPer < 1 ? kPer : kLat);
   // Paso de un plano a otro alrededor de un pivote que va de la nave a la pareja: la dirección gira (slerp) y la distancia
   // cambia en escala logarítmica. Con una recta entre las dos posiciones la cámara cruzaba por delante de la nave y la
   // dejaba fuera de cuadro (12-11, 52–55 s del reel).
@@ -122,7 +130,125 @@ export const camaraOrbita = (u: number, d: number, radial: number, aspecto: numb
   const kCampo = vertical && kPer >= 1 ? k ** PER_VERTICAL.curvaCampo : k;
   const vfovA = kPer < 1 ? vfovIns : vfovPer;
   const vfovB = kPer < 1 ? vfovPer : vfov;
-  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * kCampo, centroNave};
+  return {pos: pivote.add(dir.multiplyScalar(largo)), mira, baja: a.baja + (b.baja - a.baja) * k, vfov: vfovA + (vfovB - vfovA) * kCampo, centroNave,
+    k, tramo: kPer < 1 ? 'ins-per' : 'per-lat'};
+};
+
+/** Altitud de la órbita de la vista (km): la Tierra está bajo la nave a esta altura. */
+export const ALTITUD_ORBITA_KM = 400;
+/** Altura del horizonte en el centro del cuadro (NDC, +1 arriba) con la cámara `c`: la Tierra bajo la nave, cámara sin alabeo. */
+export const horizonteNdc = (c: PlanoOrbita, altKm = ALTITUD_ORBITA_KM) => {
+  const delta = Math.acos(R_TIERRA_KM / (R_TIERRA_KM + altKm + (c.pos.y - c.centroNave.y) / 1000));
+  const f = c.mira.clone().sub(c.pos).normalize();
+  const phi = Math.asin(Math.max(-1, Math.min(1, f.y))) - (c.baja * Math.PI) / 180;
+  return Math.tan(-delta - phi) / Math.tan((c.vfov * Math.PI) / 360);
+};
+/** Inclinación (°) de la mirada que pone el horizonte en `y` (NDC) con el campo de `c`. */
+const elevacionPara = (c: PlanoOrbita, y: number, altKm = ALTITUD_ORBITA_KM) =>
+  -Math.acos(R_TIERRA_KM / (R_TIERRA_KM + altKm + (c.pos.y - c.centroNave.y) / 1000)) - Math.atan(y * Math.tan((c.vfov * Math.PI) / 360));
+/**
+ * Zona del cuadro (fracciones, y hacia abajo) de los sujetos en los planos orbitales (29-11, juez del PC y revisión de t58–70):
+ * la nave entera con aire (≥ 1,5 % del alto) y por encima de la línea de créditos (16:9 t61: los motores bajaban hasta
+ * y 0,94, pegados a los créditos de y 0,96; ahora ≤ 0,92); de cerca (paso a la pareja y pareja), la estación bajo el título de paso (16:9 t63–66: sus paneles pasaban bajo
+ * «PASO 7 · ACOPLAMIENTO», caja medida y = 0,27–0,41; 9:16 y = 0,29–0,37).
+ */
+export const ORBITA_ZONA = {horizontal: {x0: 0.02, x1: 0.98, y0: 0.03, y1: 0.92, bajoTitulo: 0.43, tituloX: [0.39, 0.61]},
+  vertical: {x0: 0.03, x1: 0.97, y0: 0.03, y1: 0.92, bajoTitulo: 0.39, tituloX: [0.29, 0.71]}};
+/**
+ * Cajas en pantalla (fracciones) de la nave y del objetivo. La del objetivo, ajustada a la caja de la ISS proyectada por la
+ * vista (anotarSujeto, render local de t62–71 en 16:9 y 9:16, 20 cuadros, error cuadrático medio 0,019 del cuadro):
+ * x ∈ [−largoObj, 0,38·largoObj] (el adaptador y la proa del Harmony pasan del puerto), ±0,25·radioObj de alto y
+ * ±0,75·radioObj de ancho (las alas no llegan a la envolvente). La caja de antes (±0,6·radioObj de alto) era 1,7 veces más alta.
+ */
+export const cajasOrbita = (c: PlanoOrbita, aspecto: number, largoObj: number, radioObj: number) => {
+  const cam = camaraThree(c as ReturnType<typeof camaraOrbita>, aspecto);
+  const caja = (pts: THREE.Vector3[]) => {
+    const q = pts.map((v) => v.project(cam));
+    const xs = q.map((v) => (v.x + 1) / 2), ys = q.map((v) => (1 - v.y) / 2);
+    return {x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), detras: q.some((v) => v.z > 1)};
+  };
+  const nave = caja(puntosNave(Math.PI).map((v) => v.sub(new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0)).add(c.centroNave)));
+  const r = radioObj;
+  const obj = caja([-largoObj, 0.38 * largoObj].flatMap((x) => [-0.25 * r, 0.25 * r].flatMap((y) => [-0.75 * r, 0.75 * r].map((z) => new THREE.Vector3(x, y, z)))));
+  return {nave, obj};
+};
+/** Traslación (m, mundo) de la cámara en su plano que encaja la nave (y, de cerca, el objetivo) en ORBITA_ZONA. */
+const traslacionEncaje = (c: PlanoOrbita, aspecto: number, largoObj: number, radioObj: number, cerca: number) => {
+  const z = aspecto < 1 ? ORBITA_ZONA.vertical : ORBITA_ZONA.horizontal;
+  const w = 0.03;
+  const total = new THREE.Vector3();
+  const cc = {...c, pos: c.pos.clone(), mira: c.mira.clone()};
+  for (let i = 0; i < 5; i++) {
+    const cam = camaraThree(cc as ReturnType<typeof camaraOrbita>, aspecto);
+    const {nave, obj} = cajasOrbita(cc, aspecto, largoObj, radioObj);
+    let dy = bisagra(z.y0 + w / 2 - nave.y0, w) - bisagra(nave.y1 - (z.y1 - w / 2), w);
+    let dx = bisagra(z.x0 + w / 2 - nave.x0, w) - bisagra(nave.x1 - (z.x1 - w / 2), w);
+    // De cerca, la estación entera a lo ancho (9:16 t64: sus alas salían por el borde derecho).
+    if (cerca > 0 && !obj.detras) dx += cerca * (bisagra(z.x0 + w / 2 - obj.x0, w) - bisagra(obj.x1 - (z.x1 - w / 2), w));
+    // La estación, si está bajo la columna del título, baja hasta salir de él; nunca tanto que la nave se salga por abajo
+    // (manda la nave: si no cabe, el título la esquiva, src/overlay.ts con sujetosQueNoSeTapan).
+    if (cerca > 0 && !obj.detras && obj.x1 > z.tituloX[0] && obj.x0 < z.tituloX[1]) {
+      const bajar = cerca * Math.min(Math.max(0, z.y1 - w / 2 - nave.y1), bisagra(z.bajoTitulo + w / 2 - obj.y0, w));
+      if (bajar > 0) dy = Math.max(dy, bajar);
+    }
+    if (Math.abs(dx) < 1e-5 && Math.abs(dy) < 1e-5) break;
+    const d = -cc.centroNave.clone().applyMatrix4(cam.matrixWorldInverse).z;
+    const th = Math.tan((cc.vfov * Math.PI) / 360);
+    const tr = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(-dx * 2 * d * th * aspecto)
+      .addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dy * 2 * d * th);
+    cc.pos.add(tr);
+    cc.mira.add(tr);
+    total.add(tr);
+  }
+  return total;
+};
+/** Plano nivelado: en cada paso de plano el horizonte va en línea recta (en pantalla) del de un plano al del otro. */
+const planoNivelado = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj: number, op: OpcionesOrbita) => {
+  const c = planoOrbita(u, d, radial, aspecto, largoObj, L, radioObj, op);
+  if (op.nivelar === false || c.k <= 0 || c.k >= 1) return c;
+  // 29-11 (9:16 t63→64): con el giro (slerp), el punto de mira por k² y el campo por k^2,2 a ritmos distintos, el horizonte
+  // subía 0,14 del alto y volvía a bajar en 2 s (0,5°/fotograma). Se corrige la inclinación para que siga la recta.
+  const ya = horizonteNdc(planoOrbita(u, d, radial, aspecto, largoObj, L, radioObj, op, 0));
+  const yb = horizonteNdc(planoOrbita(u, d, radial, aspecto, largoObj, L, radioObj, op, 1));
+  const objetivo = ya + (yb - ya) * c.k;
+  const f = c.mira.clone().sub(c.pos).normalize();
+  const phi = Math.asin(Math.max(-1, Math.min(1, f.y))) - (c.baja * Math.PI) / 180;
+  c.baja += ((phi - elevacionPara(c, objetivo)) * 180) / Math.PI;
+  return c;
+};
+/** Ventana (fracción del tramo) y medios pasos del promedio de la traslación de encaje. */
+const ORBITA_SUAVE = 0.01, ORBITA_PASOS = 4;
+
+/**
+ * Cámara de la vista espacial en la fracción u del tramo (ver planoOrbita): con la mirada continua al entrar el faseo, el
+ * horizonte nivelado en los pasos de plano y la nave (y de cerca la estación) encajada en ORBITA_ZONA trasladando la cámara
+ * sin girarla (la Tierra no se mueve), con la traslación promediada en ±0,3 s.
+ */
+export const camaraOrbita = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj = 20,
+  op: OpcionesOrbita = {}): PlanoOrbita => {
+  const c = planoNivelado(u, d, radial, aspecto, largoObj, L, radioObj, op);
+  if (op.encajar === false) return c;
+  const tr = new THREE.Vector3();
+  let peso = 0;
+  for (let j = -ORBITA_PASOS; j <= ORBITA_PASOS; j++) {
+    const uu = Math.min(1, Math.max(0, u + (j / ORBITA_PASOS) * ORBITA_SUAVE));
+    // Lo que la vista pasaría en uu: d = 0 en la inserción (nave en el origen); si no, la distancia de la fase.
+    const {fase} = faseAcople(uu);
+    const da = distanciaAcople(uu);
+    const ins = fase === 'insercion';
+    const du = j === 0 ? d : ins ? 0 : Number.isFinite(da.d) ? da.d : 1e6;
+    const ru = j === 0 ? radial : ins ? 0 : da.radial;
+    const cu = j === 0 ? c : planoNivelado(uu, du, ru, aspecto, largoObj, L, radioObj, op);
+    // De cerca: entra con el paso a la pareja (suave en su primera mitad: entrar de golpe daba un tirón de 0,7 %/fotograma²).
+    const cerca = cu.tramo === 'per-lat' ? paso(0, 0.5, cu.k) : 0;
+    const p = ORBITA_PASOS + 1 - Math.abs(j);
+    tr.addScaledVector(traslacionEncaje(cu, aspecto, largoObj, radioObj, cerca), p);
+    peso += p;
+  }
+  tr.multiplyScalar(1 / peso);
+  c.pos.add(tr);
+  c.mira.add(tr);
+  return c;
 };
 
 /** Cámara de three con ese plano (la misma orientación que usa la vista: lookAt y luego baja la vista). */

@@ -134,7 +134,10 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       // Cerca (< 3 km), el cuerpo del objetivo entero a la vista (≥ 95 % de su caja; un recorte por el borde es un defecto visible): en
       // 9:16 la ISS salía cortada por el borde derecho al pasar de la persecución a la pareja (t ≈ 56 s).
       if (d < 3000 && fase !== 'acoplado') {
-        const caja = esquinas(-ISS.largo, 0, -ISS.alto / 2, ISS.alto / 2, -ISS.ancho / 2, ISS.ancho / 2).map(ndc);
+        // Caja de la ISS medida en el render (29-11, anotarSujeto de la vista en t62–71: x ∈ [−53, 20], ±13,6 m de alto y
+        // ±40,9 m de ancho; la envolvente de antes, ±54,5 m de ancho, salía por el borde donde la ISS real no).
+        const r = ISS.ancho / 2;
+        const caja = esquinas(-ISS.largo, 0.38 * ISS.largo, -0.25 * r, 0.25 * r, -0.75 * r, 0.75 * r).map(ndc);
         const fr = caja.filter((q) => dentro(q)).length / caja.length;
         if (fr < 0.95) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
         // Y en 9:16 su CUERPO (caja proyectada) fuera de las cajas de texto, con 20 px de aire (12-11, t = 55,5 s: la ISS
@@ -209,7 +212,8 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
     // 3) Continuidad.
     const dir = c.mira.clone().sub(c.pos).normalize();
     const dist = c.pos.distanceTo(c.centroNave);
-    if (previa && !(fase === 'faseo' && previa.fase === 'insercion')) {
+    // 29-11: también al entrar el faseo (antes exento: la mirada giraba 12,7° en un fotograma; ver 11).
+    if (previa) {
       const giro = (dir.angleTo(previa.dir) * 180) / Math.PI;
       const salto = Math.abs(dist / previa.dist - 1);
       peor.giro = Math.max(peor.giro, giro);
@@ -263,6 +267,72 @@ if (!/const b = bordeHaciaNave\(qn\)/.test(ve) || !/ancla = \[bx, by\]/.test(ve)
 if (!/sitioEtiquetaMarcador\('hud-objetivo'/.test(ve)) mal('la vista espacial no coloca la etiqueta del objetivo en zona segura');
 if (!/const compacto = vertical && q\.conPasos/.test(ve) || !/if \(q\.concepto && !compacto\)/.test(ve)) mal('9:16: el bloque de datos espacial no es compacto (título de fase repetido o marca de concepto en recuadro aparte): el título de paso baja y la ISS lo cruza');
 if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pintorEtiqueta\?\.\(ctx\)/.test(ov)) mal('overlay.ts no pinta la etiqueta del objetivo después de los títulos');
+// 11) Planos orbitales a 30 fps (29-11, revisión de t58–70 y juez del PC): (a) sin giro de golpe al entrar el faseo (la
+//     mirada saltaba 12,7° en 16:9 y 10,7° en 9:16 en un fotograma: `delante` con d = 0 en la inserción); (b) el horizonte se
+//     mueve ≤ 0,3°/fotograma (9:16 t63→64: subía 0,14 del alto y volvía a bajar, 0,5°/fotograma); (c) la nave entera con aire
+//     y por encima de los créditos (16:9 t61: hasta y 0,94); (d) de cerca, la estación bajo el título de paso (16:9 t63–66:
+//     sus paneles bajo «PASO 7», caja medida y ≥ 0,36 → ≥ 0,43); (e) la nave se mueve en pantalla sin tirones. Cada arreglo
+//     con su malo conocido (OpcionesOrbita a false).
+{
+  const ORB = (await import('../src/camara-orbita.ts'));
+  const recorrer = (aspecto, op) => {
+    const z = aspecto < 1 ? ORB.ORBITA_ZONA.vertical : ORB.ORBITA_ZONA.horizontal;
+    const r = {giro: 0, tGiro: 0, horiz: 0, tHoriz: 0, naveFuera: 0, tNave: 0, issTitulo: 0, tIss: 0, vel: 0, tirón: 0};
+    let prev = null, pv = null;
+    for (let i = 120; i <= 900; i++) {
+      const u = i / 900, t = 46 + i / 30;
+      const {fase} = faseAcople(u);
+      const {d, radial} = distanciaAcople(u);
+      const c = ORB.camaraOrbita(u, fase === 'insercion' ? 0 : d, fase === 'insercion' ? 0 : radial, aspecto, ISS.largo, L, ISS.ancho / 2, op);
+      const dir = c.mira.clone().sub(c.pos).normalize();
+      const y = ORB.horizonteNdc(c), ang = (Math.atan(y * Math.tan((c.vfov * Math.PI) / 360)) * 180) / Math.PI;
+      const {nave, obj} = ORB.cajasOrbita(c, aspecto, ISS.largo, ISS.ancho / 2);
+      const fuera = Math.max(0, z.y0 - nave.y0, nave.y1 - (z.y1 + 0.005), z.x0 - nave.x0, nave.x1 - z.x1);
+      if (fuera > r.naveFuera) { r.naveFuera = fuera; r.tNave = t; }
+      // La estación bajo el título: con la pareja ya encuadrada (paso a la pareja ≥ 90 %) y bajo su columna; en el paso, si no
+      // cabe con la nave, el título la esquiva (sujetos, src/overlay.ts).
+      const kLat = aspecto < 1 ? paso01((u - PER_LAT_VERTICAL) / 0.12) : paso01((u - 0.45) / 0.12);
+      if (kLat >= 0.9 && !obj.detras && obj.x1 > z.tituloX[0] && obj.x0 < z.tituloX[1]) {
+        const p = Math.max(0, z.bajoTitulo - 0.005 - obj.y0);
+        if (p > r.issTitulo) { r.issTitulo = p; r.tIss = t; }
+      }
+      const pc = [(nave.x0 + nave.x1) / 2, (nave.y0 + nave.y1) / 2];
+      if (prev) {
+        const g = (dir.angleTo(prev.dir) * 180) / Math.PI;
+        if (g > r.giro) { r.giro = g; r.tGiro = t; }
+        if (Math.abs(ang - prev.ang) > r.horiz) { r.horiz = Math.abs(ang - prev.ang); r.tHoriz = t; }
+        const v = [pc[0] - prev.pc[0], pc[1] - prev.pc[1]];
+        r.vel = Math.max(r.vel, Math.hypot(...v));
+        if (pv) r.tirón = Math.max(r.tirón, Math.hypot(v[0] - pv[0], v[1] - pv[1]));
+        pv = v;
+      }
+      prev = {dir, ang, pc};
+    }
+    return r;
+  };
+  const paso01 = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+  const PER_LAT_VERTICAL = 0.52;
+  for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
+    const n = recorrer(aspecto, {});
+    const f = (x, k = 2) => x.toFixed(k);
+    if (n.giro > 2.5) mal(`${nombre}: la mirada gira ${f(n.giro)}° en un fotograma en t = ${f(n.tGiro)} (≤ 2,5°)`);
+    if (n.horiz > 0.3) mal(`${nombre}: el horizonte se mueve ${f(n.horiz)}°/fotograma en t = ${f(n.tHoriz)} (≤ 0,3°)`);
+    if (n.naveFuera > 0) mal(`${nombre}: la nave sale de su zona (con aire y sobre los créditos) ${f(n.naveFuera, 3)} en t = ${f(n.tNave)}`);
+    if (n.issTitulo > 0) mal(`${nombre}: de cerca, la estación sube ${f(n.issTitulo, 3)} sobre el borde del título en t = ${f(n.tIss)}`);
+    if (n.vel > 0.012 || n.tirón > 0.003) mal(`${nombre}: la nave corre ${f(n.vel * 100)} %/fotograma o da tirones de ${f(n.tirón * 100, 3)} %/fotograma² (≤ 1,2 y 0,3)`);
+    const sinDelante = recorrer(aspecto, {delanteContinuo: false});
+    const sinNivel = recorrer(aspecto, {nivelar: false});
+    const sinEncaje = recorrer(aspecto, {encajar: false});
+    if (!(sinDelante.giro > 5)) mal(`${nombre}: sin la mirada continua ya no hay giro de golpe al entrar el faseo (${f(sinDelante.giro)}°): la prueba no distingue`);
+    if (nombre === '9:16' && !(sinNivel.horiz > 0.4)) mal(`${nombre}: sin nivelar el horizonte ya no se mueve de más (${f(sinNivel.horiz)}°/fotograma)`);
+    if (nombre === '16:9' && !(sinEncaje.naveFuera > 0.01 && sinEncaje.issTitulo > 0.03)) mal(`${nombre}: sin encajar ni la nave baja a los créditos (${f(sinEncaje.naveFuera, 3)}) ni la estación sube al título (${f(sinEncaje.issTitulo, 3)}): la prueba no distingue`);
+    // Y el encuadre de antes del 29-11 entero (todo apagado): el del render del PC.
+    const antes = recorrer(aspecto, {delanteContinuo: false, nivelar: false, encajar: false});
+    if (!(antes.giro > 5 && (nombre === '9:16' ? antes.horiz > 5 : antes.naveFuera > 0.005 && antes.issTitulo > 0.05))) mal(`${nombre}: el encuadre de antes ya no falla (${JSON.stringify(antes)})`);
+    console.log(`${nombre} antes del 29-11: giro ${f(antes.giro)}° en t ${f(antes.tGiro)}, nave bajo los créditos ${f(antes.naveFuera, 3)} en t ${f(antes.tNave)}, estación sobre el título ${f(antes.issTitulo, 3)} en t ${f(antes.tIss)}`);
+    console.log(`${nombre} orbital a 30 fps: giro ≤ ${f(n.giro)}°/fotograma (sin mirada continua ${f(sinDelante.giro)}° en t ${f(sinDelante.tGiro)}), horizonte ≤ ${f(n.horiz)}°/fotograma (sin nivelar ${f(sinNivel.horiz)}), nave fuera ${f(n.naveFuera, 3)} (sin encajar ${f(sinEncaje.naveFuera, 3)}), estación sobre el título ${f(n.issTitulo, 3)} (sin encajar ${f(sinEncaje.issTitulo, 3)}), nave ≤ ${f(n.vel * 100)} %/fotograma, tirón ≤ ${f(n.tirón * 100, 3)}`);
+  }
+}
 // 9) Subida al espacio (13-11, «corte seco Tierra → órbita»): la vista 3D arranca con la cámara del mapa en el relevo
 //    (misma posición y mirada), sube y gira hacia la nave por el horizonte, vuela a ella sin saltos (pivote en la nave,
 //    distancia logarítmica) sin bajar de 100 km de altura, la persigue con la nave en cuadro hasta el SECO y enlaza con

@@ -7,7 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
-import {anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador} from './reel';
+import {anotarSujeto, anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -20,7 +20,7 @@ import {formatoNumero} from './cine-graficos';
 import {fraccionCentroOptico} from '../servidor/reencuadre.mjs';
 import {starship} from './modelos-nuevos';
 import {ESTACIONES} from './estaciones-espaciales';
-import {ALABEO_NAVE, bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
+import {ALABEO_NAVE, bordeHaciaNave, camaraDelMapa, camaraOrbita, type OpcionesOrbita, camaraSubida, GIRO_SUBIDA, sentidoGiroSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, guinadaEn, LADO, orientarTierraEn, gananciaExposicionSol, adaptacionCamara, factorRelevo, correccionFotometro, objetivoFotometro, pesoFotometro, secanteFotometro, muSolMirado, solDeLaVista, solMapaEnTierra} from './camara-orbita';
 import {solEnLugar} from './luz-piezas3d';
 import {solMapa} from './sol-mapa';
 import {esHiperreal, urlLuzRelieve} from './estilos';
@@ -647,9 +647,38 @@ const ponerObjetivo = (id: string) => {
   escenaM.add(objetivo!);
 };
 
-/** Cámara (metros) de la vista de naves: src/camara-orbita.ts (pura, probada en node). */
+/** Cámara (metros) de la vista de naves: src/camara-orbita.ts (pura, probada en node). globalThis.eeOrbitaOp apaga sus
+ * arreglos para medir el encuadre de antes (calibración de las cajas de la prueba). */
 const camaraEn = (u: number, d: number, radial: number, aspecto: number, largoObj: number) =>
-  camaraOrbita(u, d, radial, aspecto, largoObj, STARSHIP_M.largo, objetivoAcople(objetivoId).radio);
+  camaraOrbita(u, d, radial, aspecto, largoObj, STARSHIP_M.largo, objetivoAcople(objetivoId).radio,
+    (globalThis as {eeOrbitaOp?: OpcionesOrbita}).eeOrbitaOp ?? {});
+
+/** Claves de los sujetos de la vista espacial (src/reel.ts, anotarSujeto). */
+const SUJETO_NAVE = {}, SUJETO_OBJETIVO = {};
+const vSujeto = new THREE.Vector3();
+/**
+ * Caja en pantalla (fracciones del cuadro) de una pieza 3D, de sus vértices (hasta ~600 por malla) proyectados con la cámara:
+ * con sus paneles y aletas, no la caja alineada del mundo (que en oblicuo cubre medio cuadro). null si no se ve.
+ */
+const cajaEnPantalla = (raiz: THREE.Object3D, cam: THREE.Camera): Caja | null => {
+  raiz.updateMatrixWorld(true);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  // Solo lo visible (traverseVisible: el penacho apagado es un grupo oculto con mallas «visibles» de 90 m).
+  raiz.traverseVisible((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.geometry?.attributes?.position) return;
+    const pos = m.geometry.attributes.position;
+    const paso = Math.max(1, Math.floor(pos.count / 600));
+    for (let i = 0; i < pos.count; i += paso) {
+      vSujeto.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).project(cam);
+      if (vSujeto.z > 1) continue;
+      const x = (vSujeto.x + 1) / 2, y = (1 - vSujeto.y) / 2;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  });
+  if (!(x1 > x0) || x1 < 0 || x0 > 1 || y1 < 0 || y0 > 1) return null;
+  return [x0, y0, x1, y1];
+};
 
 
 /** Reloj de misión «T+mm:ss». */
@@ -979,6 +1008,11 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
     ctx.drawImage(lienzoGL, 0, 0, w, h);
   }
   destello(ctx, w, h);
+  // Sujetos (29-11): la nave y el objetivo con sus paneles, para que títulos y cifras no los tapen (src/reel.ts,
+  // sujetosQueNoSeTapan) y para que el crítico y el juez midan el texto sobre ellos (16:9 t63–66: «PASO 7» sobre la ISS).
+  const enOrbita = t >= tr.s0 && alfa >= 1;
+  anotarSujeto(SUJETO_NAVE, 'starship', enOrbita ? cajaEnPantalla(nave, camM) : null, t);
+  anotarSujeto(SUJETO_OBJETIVO, objetivoId || 'objetivo', enOrbita && objetivo?.visible ? cajaEnPantalla(objetivo, camM) : null, t);
   // Con pasos propios del proyecto («PASO 5 · Aproximación», lectura 'paso') el HUD no numera sus fases (decía «3/6» a la
   // vez que el título «PASO 5»: dos cuentas distintas en el mismo cuadro, 12-11).
   const conPasos = p.elementos.some((x) => x.tipo === 'titulo' && !x.oculto && (x as {lectura?: string}).lectura === 'paso');
