@@ -152,13 +152,14 @@ const elevacionPara = (c: PlanoOrbita, y: number, altKm = ALTITUD_ORBITA_KM) =>
  * y 0,94, pegados a los créditos de y 0,96; ahora ≤ 0,92); de cerca (paso a la pareja y pareja), la estación bajo el título de paso (16:9 t63–66: sus paneles pasaban bajo
  * «PASO 7 · ACOPLAMIENTO», caja medida y = 0,27–0,41; 9:16 y = 0,29–0,37).
  */
-export const ORBITA_ZONA = {horizontal: {x0: 0.02, x1: 0.98, y0: 0.03, y1: 0.92, bajoTitulo: 0.43, tituloX: [0.39, 0.61]},
+export const ORBITA_ZONA = {horizontal: {x0: 0.02, x1: 0.98, y0: 0.03, y1: 0.92, bajoTitulo: 0.45, tituloX: [0.39, 0.61]},
   vertical: {x0: 0.03, x1: 0.97, y0: 0.03, y1: 0.92, bajoTitulo: 0.39, tituloX: [0.29, 0.71]}};
 /**
  * Cajas en pantalla (fracciones) de la nave y del objetivo. La del objetivo, ajustada a la caja de la ISS proyectada por la
- * vista (anotarSujeto, render local de t62–71 en 16:9 y 9:16, 20 cuadros, error cuadrático medio 0,019 del cuadro):
- * x ∈ [−largoObj, 0,38·largoObj] (el adaptador y la proa del Harmony pasan del puerto), ±0,25·radioObj de alto y
- * ±0,75·radioObj de ancho (las alas no llegan a la envolvente). La caja de antes (±0,6·radioObj de alto) era 1,7 veces más alta.
+ * vista (anotarSujeto, render local de t62–71 en 16:9 y 9:16, 20 cuadros, error cuadrático medio 0,009 del cuadro):
+ * x ∈ [−largoObj, 0,38·largoObj] (el adaptador y la proa del Harmony pasan del puerto), de −0,15·radioObj a +0,35·radioObj de
+ * alto (las alas giradas hacia el Sol suben más de lo que bajan) y ±0,8·radioObj de ancho. La caja de antes (±0,6·radioObj de
+ * alto, simétrica) era 1,7 veces más alta y no subía lo bastante: el título caía sobre los paneles.
  */
 export const cajasOrbita = (c: PlanoOrbita, aspecto: number, largoObj: number, radioObj: number) => {
   const cam = camaraThree(c as ReturnType<typeof camaraOrbita>, aspecto);
@@ -169,12 +170,14 @@ export const cajasOrbita = (c: PlanoOrbita, aspecto: number, largoObj: number, r
   };
   const nave = caja(puntosNave(Math.PI).map((v) => v.sub(new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0)).add(c.centroNave)));
   const r = radioObj;
-  const obj = caja([-largoObj, 0.38 * largoObj].flatMap((x) => [-0.25 * r, 0.25 * r].flatMap((y) => [-0.75 * r, 0.75 * r].map((z) => new THREE.Vector3(x, y, z)))));
+  const obj = caja([-largoObj, 0.38 * largoObj].flatMap((x) => [-0.15 * r, 0.35 * r].flatMap((y) => [-0.8 * r, 0.8 * r].map((z) => new THREE.Vector3(x, y, z)))));
   return {nave, obj};
 };
 /** Traslación (m, mundo) de la cámara en su plano que encaja la nave (y, de cerca, el objetivo) en ORBITA_ZONA. */
 const traslacionEncaje = (c: PlanoOrbita, aspecto: number, largoObj: number, radioObj: number, cerca: number) => {
-  const z = aspecto < 1 ? ORBITA_ZONA.vertical : ORBITA_ZONA.horizontal;
+  // Con holgura (el promedio en ±0,6 s se queda algo corto donde la exigencia cambia deprisa: 16:9 t61,5 y t62,9).
+  const z0 = aspecto < 1 ? ORBITA_ZONA.vertical : ORBITA_ZONA.horizontal;
+  const z = {...z0, y1: z0.y1 - 0.015, bajoTitulo: z0.bajoTitulo + 0.02};
   const w = 0.03;
   const total = new THREE.Vector3();
   const cc = {...c, pos: c.pos.clone(), mira: c.mira.clone()};
@@ -187,8 +190,10 @@ const traslacionEncaje = (c: PlanoOrbita, aspecto: number, largoObj: number, rad
     if (cerca > 0 && !obj.detras) dx += cerca * (bisagra(z.x0 + w / 2 - obj.x0, w) - bisagra(obj.x1 - (z.x1 - w / 2), w));
     // La estación, si está bajo la columna del título, baja hasta salir de él; nunca tanto que la nave se salga por abajo
     // (manda la nave: si no cabe, el título la esquiva, src/overlay.ts con sujetosQueNoSeTapan).
-    if (cerca > 0 && !obj.detras && obj.x1 > z.tituloX[0] && obj.x0 < z.tituloX[1]) {
-      const bajar = cerca * Math.min(Math.max(0, z.y1 - w / 2 - nave.y1), bisagra(z.bajoTitulo + w / 2 - obj.y0, w));
+    // Cuánto entra en la columna, con 0,05 de rampa (al cruzar el borde de golpe la traslación saltaba: tirón 0,64 %/fotograma²).
+    const enColumna = Math.min(1, Math.max(0, (Math.min(obj.x1 - z.tituloX[0], z.tituloX[1] - obj.x0)) / 0.05));
+    if (cerca > 0 && !obj.detras && enColumna > 0) {
+      const bajar = cerca * enColumna * Math.min(Math.max(0, z.y1 - w / 2 - nave.y1), bisagra(z.bajoTitulo + w / 2 - obj.y0, w));
       if (bajar > 0) dy = Math.max(dy, bajar);
     }
     if (Math.abs(dx) < 1e-5 && Math.abs(dy) < 1e-5) break;
@@ -217,12 +222,12 @@ const planoNivelado = (u: number, d: number, radial: number, aspecto: number, la
   return c;
 };
 /** Ventana (fracción del tramo) y medios pasos del promedio de la traslación de encaje. */
-const ORBITA_SUAVE = 0.01, ORBITA_PASOS = 4;
+const ORBITA_SUAVE = 0.6 / 30, ORBITA_PASOS = 8;
 
 /**
  * Cámara de la vista espacial en la fracción u del tramo (ver planoOrbita): con la mirada continua al entrar el faseo, el
  * horizonte nivelado en los pasos de plano y la nave (y de cerca la estación) encajada en ORBITA_ZONA trasladando la cámara
- * sin girarla (la Tierra no se mueve), con la traslación promediada en ±0,3 s.
+ * sin girarla (la Tierra no se mueve), con la traslación promediada en ±0,6 s.
  */
 export const camaraOrbita = (u: number, d: number, radial: number, aspecto: number, largoObj: number, L: number, radioObj = 20,
   op: OpcionesOrbita = {}): PlanoOrbita => {

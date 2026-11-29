@@ -134,10 +134,10 @@ for (const [nombre, aspecto] of [['16:9', 16 / 9], ['9:16', 9 / 16]]) {
       // Cerca (< 3 km), el cuerpo del objetivo entero a la vista (≥ 95 % de su caja; un recorte por el borde es un defecto visible): en
       // 9:16 la ISS salía cortada por el borde derecho al pasar de la persecución a la pareja (t ≈ 56 s).
       if (d < 3000 && fase !== 'acoplado') {
-        // Caja de la ISS medida en el render (29-11, anotarSujeto de la vista en t62–71: x ∈ [−53, 20], ±13,6 m de alto y
-        // ±40,9 m de ancho; la envolvente de antes, ±54,5 m de ancho, salía por el borde donde la ISS real no).
+        // Caja de la ISS medida en el render (29-11, anotarSujeto de la vista en t62–71: la de cajasOrbita; la envolvente de
+        // antes, ±54,5 m de ancho, salía por el borde donde la ISS real no).
         const r = ISS.ancho / 2;
-        const caja = esquinas(-ISS.largo, 0.38 * ISS.largo, -0.25 * r, 0.25 * r, -0.75 * r, 0.75 * r).map(ndc);
+        const caja = esquinas(-ISS.largo, 0.38 * ISS.largo, -0.15 * r, 0.35 * r, -0.8 * r, 0.8 * r).map(ndc);
         const fr = caja.filter((q) => dentro(q)).length / caja.length;
         if (fr < 0.95) mal(`${nombre} u=${u.toFixed(3)} (${fase}): el objetivo sale cortado por el borde (${(fr * 100).toFixed(0)} % de su caja)`);
         // Y en 9:16 su CUERPO (caja proyectada) fuera de las cajas de texto, con 20 px de aire (12-11, t = 55,5 s: la ISS
