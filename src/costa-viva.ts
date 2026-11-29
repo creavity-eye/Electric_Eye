@@ -49,7 +49,7 @@ in vec2 v_q;
 uniform sampler2D u_costa;
 uniform float u_paso;      // 0 = multiplicar (profundidad, arena mojada), 1 = encima (espuma, brillo, tintas)
 uniform float u_foto;
-uniform float u_tinta;    // peso de la tinta somera de los estilos gráficos (Tierra la cede a escala de calle: pesoAguaCalle)
+uniform float u_tinta;    // peso de la tinta somera y del filete de rompiente de los estilos gráficos (Tierra la cede a escala de calle: pesoAguaCalle)
 uniform float u_t;
 uniform float u_op;
 uniform vec3 u_mar;        // color del mar del estilo (lineal 0..1, sRGB)
@@ -186,10 +186,12 @@ void main() {
   float lengua = exp(-abs(d - vaiven - 1.0) / 1.6) * smoothstep(0.3, 0.6, fbm(v_q * 2.0, 4.0) + 0.2) * mar;
   float ver = smoothstep(2.0, 5.0, lam / pxm);
   float espuma = mix(media, max(max(cresta, 0.85 * lengua), 0.6 * media), ver);
-  // Estilos gráficos: la rompiente es un filete blanco legible (≥ 2,5 px) aunque la zona de surf mida 1–2 px.
+  // Estilos gráficos: la rompiente es un filete blanco legible (≥ 2,5 px) aunque la zona de surf mida 1–2 px. Tierra a escala
+  // de calle (u_tinta, 29-11) es foto: el filete, de 11–42 m de ancho al 55–80 %, era la franja gris clara entre las rocas y
+  // el mar oscuro de Nuuk z17 (el 6 % del cuadro; Bing aéreo, 0,2 %); cede con la tinta somera.
   if (u_foto < 0.5) {
     float filete = (1.0 - smoothstep(max(surf * 0.5, 1.2 * pxm), max(surf, 2.5 * pxm), d)) * mar;
-    espuma = max(espuma, filete * (0.55 + 0.25 * jirones));
+    espuma = max(espuma, filete * (0.55 + 0.25 * jirones) * u_tinta);
   }
   espuma = clamp(espuma * expo, 0.0, 0.9);
   vec3 blanco = vec3(0.95, 0.97, 0.98);

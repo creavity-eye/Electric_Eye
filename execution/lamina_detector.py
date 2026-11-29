@@ -54,7 +54,8 @@ def main(argv: list[str]) -> int:
     for i, f in enumerate(filas):
         y = cab + i * (alto_fila + sep)
         d.text((sep, y), f['titulo'], fill=(255, 210, 120), font=f_pan)
-        paneles = [('antes', 'ANTES (main ' + f.get('rotulo_antes', '') + ')'), ('despues', 'DESPUÉS'),
+        # antes_rotulo: rótulo entero del panel «antes» cuando no es main (p. ej. la misma rama de otro día).
+        paneles = [('antes', f.get('antes_rotulo') or 'ANTES (main ' + f.get('rotulo_antes', '') + ')'), ('despues', 'DESPUÉS'),
                    ('ref', f.get('ref_rotulo', 'REAL'))]
         rutas = [f[k] for k, _ in paneles if f.get(k)]
         med = detector(rutas, f.get('opciones', [])) if rutas else {}

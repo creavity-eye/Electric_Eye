@@ -185,6 +185,7 @@ uniform float u_modoCosta;     // 1 = pase por teselas de costa (z ≥ 10,3): ma
 uniform float u_tm;            // metros de la tesela de costa
 uniform sampler2D u_colorAgua; // color del agua por región (public/data/agua-color.jpg, Web Mercator)
 uniform float u_hayColor;
+uniform float u_orillaPlano; // 0–1: agua fiel hasta la orilla de OSM (Tierra a escala de calle: debajo no está la foto cruda)
 uniform float u_aire;    // parte de la columna de aire que queda bajo la cámara (1 − e^(−h/8,5 km))
 const vec3 ATM_SATELITE = vec3(0.031, 0.059, 0.094); // luz del aire de la columna en la foto de Sentinel-2 sobre el agua (aireBajoCamara)
 uniform float u_fiel;    // 1 = color del agua fiel a la foto (satélite): sin la subida «de cine» del agua vista en oblicuo
@@ -314,7 +315,18 @@ void main() {
     mar = smoothstep(-0.5 * pxm, 0.5 * pxm, dOsm);
     // Dársenas y canales (poca exposición al mar abierto): la foto y la costa viva (agua de puerto medida en el Vieux-Port).
     float expo = max(cc.g < 0.002 ? 1.0 : smoothstep(0.30, 0.85, cc.g), hondoA);
-    cob = smoothstep(2.0, 45.0, dOsm) * smoothstep(0.35, 0.8, expo);
+    // Tierra a escala de calle (u_orillaPlano, 29-11, encargo jarkov-nuuk-real): la rampa de 2–45 m deja ver la foto y la costa
+    // viva junto a la orilla, pero bajo el agua de Tierra no está la foto cruda sino la suya graduada al Blue Marble (aclara
+    // el agua somera) y su tinta somera cede a esta escala: en Nuuk z17 salía una franja gris azulada de ~40 m con los
+    // escalones de la tesela de costa entre las rocas y el mar oscuro (el 6 % del cuadro; Bing aéreo, el agua oscura llega a
+    // las rocas: 0,2 %). Ahí el agua fiel llega a la orilla de OSM (fundido de 1,5 px) también donde la exposición es baja: la
+    // costa de Nuuk, abierta pero recortada, la tiene más baja que el Vieux-Port (con el corte por exposición de la costa
+    // viva quedaba un halo verde azulado, el 3,3 % del cuadro; con un corte en 0,15–0,45, el 2 %, y el Vieux-Port igual).
+    // Coste medido: el Vieux-Port sale azul noche (5, 7, 19; luz 0,041, G/B 0,37) frente al verde casi negro de Esri (5, 18,
+    // 16; luz 0,051, G/B 1,12); antes era gris verdoso y más claro (12, 21, 26; luz 0,076, G/B 0,81) con una franja clara
+    // en el muelle. El agua de puerto es la regional (agua-color.jpg), sin el tinte de dársena del modo foto.
+    float o1 = mix(45.0, max(3.0, 1.5 * pxm), u_orillaPlano);
+    cob = smoothstep(mix(2.0, 0.0, u_orillaPlano), o1, dOsm) * mix(smoothstep(0.35, 0.8, expo), 1.0, u_orillaPlano);
     // Fondo para el color si GEBCO dice tierra donde OSM dice mar: crece con la distancia a la orilla.
     prof = max(prof, 2.0 + min(dOsm, 3000.0) / 150.0);
     dOsmMar = dOsm;
@@ -580,7 +592,7 @@ void main() {
   // Pase de costa: 88 % junto a la orilla (deja ver el fondo y la foto de la costa) y, mar adentro (≥ 150–600 m de la
   // orilla de OSM), 97 %: allí la foto es una tesela de z14 ampliada ×4 con los bloques de 8 px del JPEG (30 px en
   // pantalla) que, al 12 %, dibujaban una trama de periodo fijo (Marsella z15: 0,275; fotos reales IGN ≤ 0,18).
-  if (u_modoCosta > 0.5) aCuerpo = mix(0.88, 0.97, smoothstep(150.0, 600.0, dOsmMar));
+  if (u_modoCosta > 0.5) aCuerpo = mix(mix(0.88, 0.97, u_orillaPlano), 0.97, smoothstep(150.0, 600.0, dOsmMar));
   // Las vetas lisas reflejan el cielo como un espejo (más claras a contraluz); las rizadas, menos.
   float cieloV = 1.0 - 0.6 * slick * verSlick;
   vec3 suma = cuerpo * aCuerpo * (1.0 - F) + colSol * esp + cielo * F * 0.8 * cubre * cieloV + vec3(0.93, 0.96, 0.97) * espuma;
@@ -702,6 +714,8 @@ export class CapaAgua implements CustomLayerInterface {
   carta = false;
   /** Solo a escala de calle (satélite): a escala de región el mar es la foto tal cual (pesoAguaCalle). */
   soloCalle = false;
+  /** Encima del plano (Tierra): a escala de calle el agua fiel llega a la orilla de OSM (u_orillaPlano). */
+  sobrePlano = false;
   private map?: MapLibre;
   private progs = new Map<string, {p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>}>();
   private vbo?: WebGLBuffer;
@@ -746,7 +760,7 @@ export class CapaAgua implements CustomLayerInterface {
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
       'u_projection_transition', 'u_projection_fallback_matrix', 'u_dimension', 'u_org', 'u_esc', 'u_image', 'u_ola', 'u_off', 'u_fondo', 'u_offF', 'u_modFondo', 'u_tc', 'u_tmo', 'u_mss',
-      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel', 'u_aire']) {
+      'u_unpack', 'u_t', 'u_mezcla', 'u_vida', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_opacidad', 'u_zoom', 'u_ciudad', 'u_carta', 'u_mundo', 'u_diag', 'u_recortes', 'u_calidez', 'u_sub', 'u_costa', 'u_modoCosta', 'u_tm', 'u_colorAgua', 'u_hayColor', 'u_fiel', 'u_aire', 'u_orillaPlano']) {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
@@ -868,6 +882,7 @@ export class CapaAgua implements CustomLayerInterface {
     const wCosta = this.carta || !gestorCosta ? 0 : Math.min(1, Math.max(0, (zoom - 10.3) / 0.7));
     gl.uniform1f(u.u_hayColor, colorAgua.listo ? 1 : 0);
     gl.uniform1f(u.u_fiel, pesoAguaFiel(this.soloCalle, latC, mPx));
+    gl.uniform1f(u.u_orillaPlano, this.sobrePlano ? pesoAguaCalle(mPx) : 0);
     const tr = (map as unknown as {transform?: {height?: number}}).transform;
     gl.uniform1f(u.u_aire, aireBajoCamara(alturaCamaraKm(zoom, map.getPitch(), latC, tr?.height ?? map.getCanvas().clientHeight) * 1000));
     gl.activeTexture(gl.TEXTURE4);
@@ -1030,14 +1045,16 @@ export const fijarAgua = (map: MapLibre, activa: boolean, t: number, sol?: {azim
   }
   const cambiaSol = !!sol && (capa.sol?.azimut !== sol.azimut || capa.sol?.elevacion !== sol.elevacion);
   if (sol) capa.sol = {azimut: sol.azimut, elevacion: sol.elevacion};
-  const cambiaModo = capa.carta !== carta;
+  const cambiaModo = capa.carta !== carta || capa.sobrePlano !== sobrePlano;
   if (hay && cambiaModo) {
     // Cambio de estilo en caliente: se recoloca (la carta va por encima del agua del plano).
     map.removeLayer(ID_AGUA);
     capa.carta = carta;
+    capa.sobrePlano = sobrePlano;
     return fijarAgua(map, activa, t, sol, carta, soloCalle, sobrePlano);
   }
   capa.carta = carta;
+  capa.sobrePlano = sobrePlano;
   const cambiaCalle = capa.soloCalle !== soloCalle;
   capa.soloCalle = soloCalle;
   if (capa.t !== t || cambiaSol || cambiaModo || cambiaCalle) {

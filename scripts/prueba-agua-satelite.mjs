@@ -152,6 +152,19 @@ print(json.dumps({'frac':float(m.mean()),'luz':float(l[m].mean()/255) if m.any()
     // mismo oleaje da la mitad de niveles; lo que se exige es su contraste RELATIVO. La foto EOX ampliada de main daba 0,29
     // niveles sobre luz ~0,10 (1,1 %); el oleaje del satélite y del hiperreal, 0,27 sobre 0,056 (1,9 %). Tierra (sin película)
     // lo enseña más flojo (1,0 %): se le exige no ser una lámina (su mar de antes, el azul liso del plano: 0,08 sobre 0,27, 0,1 %).
+    // Franja de la orilla (29-11): agua gris azulada clara (B > R, luz 0,18–0,7) en la mitad izquierda del cuadro, donde va la
+    // orilla rocosa. En Bing aéreo del mismo encuadre el agua oscura llega a las rocas: 0,2 %. En Tierra, la rampa de la costa
+    // (2–45 m) dejaba ver bajo el agua su foto graduada al Blue Marble: una franja de ~40 m en escalones, el 6 % del cuadro.
+    const banda = JSON.parse(execFileSync('python3', ['-c', `
+import sys, numpy as np
+from PIL import Image
+a=np.asarray(Image.open(sys.argv[1]).convert('RGB').resize((960,540)),dtype=float)
+l=a@[0.2126,0.7152,0.0722]/255
+m=(a[...,2]>a[...,0]+6)&(l>0.18)&(l<0.7)
+m[:, 480:]=False; m[:60]=False
+print(float(m.mean()))`, f17], {encoding: 'utf8'}));
+    console.log(`Nuuk z17 ${estilo}: franja clara de la orilla ${(100 * banda).toFixed(1)} % del cuadro (Bing 0,2 %; Tierra antes 6,3 %)`);
+    if (estilo === 'tierra' && banda > 0.02) mal(`Nuuk z17 tierra: franja gris azulada junto a la orilla (${(100 * banda).toFixed(1)} % del cuadro > 2 %)`);
     const rel = mar.fino != null && mar.luz ? mar.fino / (mar.luz * 255) : null;
     const minRel = estilo === 'tierra' ? 0.007 : 0.015;
     if (rel != null && rel < minRel) mal(`Nuuk z17 ${estilo}: el mar no tiene oleaje (detalle ${mar.fino.toFixed(2)} = ${(100 * rel).toFixed(2)} % de su luz < ${(100 * minRel).toFixed(1)} %)`);
