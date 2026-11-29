@@ -270,12 +270,18 @@ def rayas(ruta):
     return round(float(max(v, hz) / max(min(v, hz), 1e-6)), 2)
 
 
-def periodicidad(ruta, T=192):
+def periodicidad(ruta, T=192, coherente=False):
     """Trama repetida (crítico 12-11, mar «de videojuego de los 90»: un relleno de baldosas): autocorrelación del paso
     alto en teselas de T px de TODO el cuadro (a 960 de ancho). Un dibujo que se repite da un pico secundario alto a la
     distancia del periodo; el oleaje, el relieve y las ciudades reales decaen sin picos. Se devuelve el pico secundario
     (desplazamiento ≥ 10 px) en la mediana de las teselas con textura (las lisas no cuentan). Calibrado (prominencia del pico): mar
-    con ee-mar-oleaje 0,39–0,77; fotos y planos sanos ≤ 0,18; agua procedural nueva ≤ 0,25."""
+    con ee-mar-oleaje 0,39–0,77; fotos y planos sanos ≤ 0,18; agua procedural nueva ≤ 0,25.
+    coherente (29-11, juez del PC: MAR-TRAMA 0,22 en t72/t74 del reel Necoclí → ISS): un dibujo que se REPITE da el mismo
+    desplazamiento en muchas teselas (normal map de Urabá: (±33, ±24) en 6 de 9 teselas con pico); un campo de cúmulos
+    dispersos (VIIRS real, sobre el mar) da picos casuales entre nubes sueltas, cada tesela con otro desplazamiento, y
+    más cuanto más se amplía la caja de agua (a 672 px de ancho la tira de agua de 332 × 94 px se estira ×2,9: 0,22; el
+    mismo cuadro a 1920, ≤ 0,12). Con coherente, si ningún desplazamiento de pico (±, a ≤ 3 px o al 20 % de su largo) se
+    repite en COHERENCIA_MIN + 1 teselas con pico, no hay trama (0); si alguno se repite, la medida de siempre."""
     im = Image.open(ruta).convert('L')
     a = np.asarray(im.resize((960, round(960 * im.size[1] / im.size[0])), Image.BILINEAR), dtype=np.float32)
     a = a[:int(a.shape[0] * 0.9)]
@@ -288,7 +294,7 @@ def periodicidad(ruta, T=192):
     H, W = hp.shape
     yy, xx = np.meshgrid(np.arange(T) - T // 2, np.arange(T) - T // 2, indexing='ij')
     lejos = (np.hypot(yy, xx) >= 10) & (np.hypot(yy, xx) <= T // 3)
-    picos = []
+    picos, lags = [], []
     total = 0
     for j in range(0, H - T + 1, T // 2):
         for i in range(0, W - T + 1, T // 2):
@@ -304,18 +310,35 @@ def periodicidad(ruta, T=192):
             # da un pico que SUBE otra vez tras un valle. Se mide cada máximo candidato contra el mínimo del rayo que lo
             # une al centro.
             cand = np.argsort(np.where(lejos, ac, -9.0).ravel())[-6:]
-            mejor = 0.0
+            mejor, lag = 0.0, (0, 0)
             for k in cand:
                 py, px = divmod(int(k), T)
                 dy, dx = py - T // 2, px - T // 2
                 f = np.linspace(0.15, 0.95, 24)
                 valle = ac[(T // 2 + np.round(dy * f)).astype(int), (T // 2 + np.round(dx * f)).astype(int)].min()
-                mejor = max(mejor, float(ac[py, px] - valle))
+                if float(ac[py, px] - valle) > mejor:
+                    mejor, lag = float(ac[py, px] - valle), (dy, dx)
             picos.append(mejor)
+            lags.append(lag)
     # Un cuadro casi liso (un rótulo sobre el mar) no tiene trama que medir: eso lo juzgan liso/mancha/nitidez.
     if len(picos) < max(4, 0.25 * total):
         return 0.0
+    if coherente:
+        con = [n for n, p in enumerate(picos) if p >= PICO_TESELA]
+        # Mismo desplazamiento (o su opuesto) a ≤ 3 px o ≤ 20 % de su largo: con la cámara inclinada el periodo de una
+        # trama cambia con la profundidad de una tesela a otra.
+        def igual(a, b):
+            tol = max(3.0, 0.2 * float(np.hypot(*a)))
+            return min(np.hypot(a[0] - b[0], a[1] - b[1]), np.hypot(a[0] + b[0], a[1] + b[1])) <= tol
+        # Sin ningún desplazamiento que se repita en COHERENCIA_MIN + 1 teselas con pico no hay dibujo repetido.
+        if not any(sum(igual(lags[n], lags[m]) for m in con if m != n) >= COHERENCIA_MIN for n in con):
+            return 0.0
     return round(float(np.median(picos)), 3)
+
+
+# Pico de una tesela que cuenta como «con trama» y en cuántas OTRAS debe repetirse su desplazamiento (periodicidad coherente).
+PICO_TESELA = 0.12
+COHERENCIA_MIN = 2
 
 
 def mar_carta(ruta):

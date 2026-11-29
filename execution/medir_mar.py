@@ -105,7 +105,9 @@ def medir(ruta, todo=False, caja=None):
     t = tmp / f'_medir_mar_{abs(hash(str(ruta))) % 10**8}.png'
     Image.fromarray((np.clip(a[bx[0]:bx[1], bx[2]:bx[3]], 0, 1) * 255).astype(np.uint8)).save(t)
     try:
-        r['trama'] = periodicidad(str(t))
+        # Coherente (29-11): en la caja de agua cuenta el dibujo que se repite, no los picos casuales entre nubes sueltas.
+        r['trama'] = periodicidad(str(t), coherente=True)
+        r['trama_suelta'] = periodicidad(str(t))
     finally:
         t.unlink(missing_ok=True)
     return r
