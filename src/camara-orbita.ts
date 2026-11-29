@@ -209,7 +209,64 @@ export const guinadaEn = (t: number, s0: number) => suave5((t - s0) / ENLACE_INS
 
 /** Ritmo del giro de la subida (fracciones del vuelo): `retrasoRumbo` retrasa el giro en rumbo; `elevacion` (≤ 1) acorta
  * el alzado de la mirada respecto al giro (1: rumbo y elevación a la vez). */
-export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRumbo: 0, ritmoAntiguo: false};
+export const GIRO_SUBIDA = {retrasoRumbo: 0, elevacion: 1, miraLado: 0, sesgoRumbo: 0, ritmoAntiguo: false, zonaEnlace: true};
+/**
+ * Zona del cuadro (fracciones, y hacia abajo) donde va la nave entera en el enlace persecución → inserción (29-11, juez del
+ * PC, render del 23-11 16:50): con la guiñada de 180° la proa venía hacia la cámara y la nave subía hasta tocar el borde de
+ * arriba (16:9 t48) y pasaba bajo la cifra de la velocidad orbital (16:9 t49; 9:16 t47–49, tapada entera). Cajas medidas
+ * en ese render (informe.json → cajas) y en el local: 16:9 bloque de datos y = 0,06–0,23 a la izquierda y cifra «derecha»
+ * x = 0,63–0,94, y = 0,46–0,70; 9:16 bloque de datos y = 0,17–0,26 y cifra centrada y = 0,30–0,44. La zona deja aire
+ * (≥ 1,5 % del alto) bajo los rótulos de arriba y a la izquierda de la columna de cifras de la derecha.
+ */
+export const ENLACE_ZONA = {horizontal: {x0: 0.05, x1: 0.6, y0: 0.27, y1: 0.93}, vertical: {x0: 0.06, x1: 0.94, y0: 0.47, y1: 0.93}};
+/** Ventana (s) y medios pasos del promedio de la corrección de la zona en el enlace. */
+const ENLACE_SUAVE = 0.3, ENLACE_PASOS = 4;
+/** Puntos de la envolvente de la nave (eje de largo L y su diámetro), centro en L/2 y guiñada `g` (rad, eje Y, como la vista). */
+export const puntosNave = (g: number) => {
+  const L = STARSHIP_M.largo, r = STARSHIP_M.diametro / 2;
+  const eje = new THREE.Vector3(Math.cos(g), 0, -Math.sin(g)), lado = new THREE.Vector3(Math.sin(g), 0, Math.cos(g));
+  const M = new THREE.Vector3(L / 2, 0, 0);
+  const out: THREE.Vector3[] = [];
+  for (const s of [-0.5, 0, 0.5]) for (const a of [-r, r]) for (const b of [-r, r]) out.push(M.clone().addScaledVector(eje, s * L).addScaledVector(lado, a).add(new THREE.Vector3(0, b, 0)));
+  return out;
+};
+type PlanoCam = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number};
+/** Caja de la nave en pantalla (fracciones del cuadro, y hacia abajo) con la cámara `c` y la guiñada `g`. */
+export const cajaNaveEnPantalla = (c: PlanoCam, aspecto: number, g: number) => {
+  const cam = camaraThree(c as ReturnType<typeof camaraOrbita>, aspecto);
+  const q = puntosNave(g).map((v) => v.project(cam));
+  const xs = q.map((v) => (v.x + 1) / 2), ys = q.map((v) => (1 - v.y) / 2);
+  return {x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), detras: q.some((v) => v.z > 1)};
+};
+/** Bisagra suave (C¹): 0 hasta 0 y x − w/2 desde w; la corrección entra sin tirón de cámara. */
+const bisagra = (x: number, w: number) => (x <= 0 ? 0 : x < w ? (x * x) / (2 * w) : x - w / 2);
+/**
+ * Encaja la nave entera en ENLACE_ZONA trasladando la cámara (y su punto de mira) en su propio plano, SIN girarla: la
+ * Tierra, a cientos de km, no se mueve en el cuadro (bajar la mirada para bajar la nave dejaba la Tierra en el 37 % del
+ * cuadro, < 42 %) y solo la nave, a decenas de metros, se desplaza. El margen de la bisagra va dentro de la zona. Modifica `c`.
+ */
+export const encajarNaveEnZona = (c: PlanoCam, aspecto: number, g: number) => {
+  const z = aspecto < 1 ? ENLACE_ZONA.vertical : ENLACE_ZONA.horizontal;
+  const w = 0.03;
+  const centro = new THREE.Vector3(STARSHIP_M.largo / 2, 0, 0);
+  for (let i = 0; i < 5; i++) {
+    const cam = camaraThree(c as ReturnType<typeof camaraOrbita>, aspecto);
+    const b = cajaNaveEnPantalla(c, aspecto, g);
+    // Cuánto hay que mover la nave en pantalla (fracciones; + abajo, + derecha).
+    const dy = bisagra(z.y0 + w / 2 - b.y0, w) - bisagra(b.y1 - (z.y1 - w / 2), w);
+    const dx = bisagra(z.x0 + w / 2 - b.x0, w) - bisagra(b.x1 - (z.x1 - w / 2), w);
+    if (Math.abs(dx) < 1e-5 && Math.abs(dy) < 1e-5) break;
+    // A la profundidad d de la nave el cuadro mide 2·d·tan(campo/2) de alto: la cámara se traslada lo contrario.
+    const d = -centro.clone().applyMatrix4(cam.matrixWorldInverse).z;
+    const th = Math.tan((c.vfov * Math.PI) / 360);
+    const derecha = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+    const arriba = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    const tr = derecha.multiplyScalar(-dx * 2 * d * th * aspecto).addScaledVector(arriba, dy * 2 * d * th);
+    c.pos.add(tr);
+    c.mira.add(tr);
+  }
+  return c;
+};
 type CamSubida = {pos: THREE.Vector3; mira: THREE.Vector3; baja: number; vfov: number; arriba: THREE.Vector3; optico: number; lejosKm: number};
 /**
  * Cámara de la subida (m, mundo de la vista: la nave en el origen, +X la marcha, +Y arriba). `cIns`: la de la inserción.
@@ -237,19 +294,41 @@ export const camaraSubida = (t: number, s0: number, relevo: ReturnType<typeof ca
   if (t >= s0) {
     // (3) Enlace con la inserción: pivote en la nave, dirección esférica y distancia logarítmica.
     // Rampa C² (23-11): con suave5 la cámara giraba hasta 2,3–2,4°/fotograma en el enlace (t46–50); ≤ GIRO_MAX_FOTOGRAMA.
-    const k = gp.ritmoAntiguo ? suave5((t - s0) / ENLACE_INSERCION) : rampaSuave((t - s0) / ENLACE_INSERCION);
     const oa = per.pos.clone().sub(M);
     const ob = cIns.pos.clone().sub(M);
     const qa = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), oa.clone().normalize());
     const qb = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), ob.clone().normalize());
-    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.slerp(qb, k));
-    const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * k);
-    // La mirada baja a mitad del enlace y la vista de la inserción (que mira 12° hacia arriba) entra al final: con la
-    // mezcla lineal la cámara pasaba por encima de la nave mirando al cielo (crítico 13-11, t = 48 s: 59 % negro, VACIO).
-    const mira = per.mira.clone().lerp(cIns.mira, k);
-    mira.y -= ENLACE_BAJA * Math.sin(Math.PI * k);
-    return {pos: M.clone().addScaledVector(dir, largo), mira, baja: cIns.baja * k ** 3,
-      vfov: per.vfov + (cIns.vfov - per.vfov) * k, arriba: arriba0, optico: 0, lejosKm: 0};
+    const base = (tt: number) => {
+      const x = Math.min(1, Math.max(0, (tt - s0) / ENLACE_INSERCION));
+      const k = gp.ritmoAntiguo ? suave5(x) : rampaSuave(x);
+      const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(qa.clone().slerp(qb, k));
+      const largo = Math.exp(Math.log(oa.length()) + (Math.log(ob.length()) - Math.log(oa.length())) * k);
+      // La mirada baja a mitad del enlace y la vista de la inserción (que mira 12° hacia arriba) entra al final: con la
+      // mezcla lineal la cámara pasaba por encima de la nave mirando al cielo (crítico 13-11, t = 48 s: 59 % negro, VACIO).
+      const mira = per.mira.clone().lerp(cIns.mira, k);
+      mira.y -= ENLACE_BAJA * Math.sin(Math.PI * k);
+      return {pos: M.clone().addScaledVector(dir, largo), mira, baja: cIns.baja * k ** 3,
+        vfov: per.vfov + (cIns.vfov - per.vfov) * k, arriba: arriba0, optico: 0, lejosKm: 0};
+    };
+    const c = base(t);
+    // La nave entera bajo los rótulos y fuera de la columna de cifras (29-11): la cámara se traslada sin girar. La
+    // corrección se promedia en ±ENLACE_SUAVE s (pesos en triángulo): la caja de la nave cambia de esquina al girar y,
+    // sola, la cámara daba tirones de hasta 3 m/fotograma² en la velocidad.
+    if (gp.zonaEnlace) {
+      const tr = new THREE.Vector3();
+      let peso = 0;
+      for (let j = -ENLACE_PASOS; j <= ENLACE_PASOS; j++) {
+        const tt = t + (j / ENLACE_PASOS) * ENLACE_SUAVE, p = ENLACE_PASOS + 1 - Math.abs(j);
+        const b = base(tt), antes = b.pos.clone();
+        encajarNaveEnZona(b, aspecto, proa ? Math.PI * guinadaEn(Math.min(s0 + ENLACE_INSERCION, Math.max(s0, tt)), s0) : 0);
+        tr.addScaledVector(b.pos.sub(antes), p);
+        peso += p;
+      }
+      tr.multiplyScalar(1 / peso);
+      c.pos.add(tr);
+      c.mira.add(tr);
+    }
+    return c;
   }
   if (pre >= FRACCION_VUELO || !relevo) return {...per, arriba: arriba0, optico: 0, lejosKm: 0};
   // (1) Vuelo del relevo a la nave.

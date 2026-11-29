@@ -15,7 +15,7 @@
 //  6) la Tierra ocupa ≥ 45 % del alto en 16:9 y ≥ 40 % en 9:16 en todo el tramo (antes 8 % en la persecución: cuadro negro de 43 a 50,5 s).
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-encuadre-orbita.mjs [--detalle]
 import * as THREE from 'three';
-import {bordeHaciaNave, camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, GIRO_MAX_FOTOGRAMA, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
+import {bordeHaciaNave, cajaNaveEnPantalla, camaraDelMapa, camaraOrbita, camaraSubida, camaraThree, ENLACE_INSERCION, ENLACE_ZONA, FRACCION_VUELO, fraccionNubeVista, fraccionTierraVista, GIRO_MAX_FOTOGRAMA, giroMaximoSubida, guinadaEn, orientarTierraEn, sentidoGiroSubida, sesgoNubesSubida} from '../src/camara-orbita.ts';
 import {DISOLVER_ESPACIO, DURACION_ESPACIO, INICIO_FASE, distanciaAcople, faseAcople, INCLINACION_RELEVO, PRELUDIO_ESPACIO, R_TIERRA_KM, STARSHIP_M, ZOOM_RELEVO} from '../src/orbita-acople.ts';
 import {colocarEnZonaSegura, esReel, REJILLA, reservarZona, sitioEtiquetaMarcador, solapan, zonasFotograma} from '../src/reel.ts';
 import {readFileSync} from 'node:fs';
@@ -330,6 +330,37 @@ if (!/pintarOverlayBase\(ctx, w, h, p, t, opts\);[^]*?if \(conOrbita\(p\)\) pint
       }
       if (peorRacha > 30) mal(`subida ${fmt}: ${(peorRacha / 30).toFixed(1)} s sin la nave ni su flecha en cuadro (≤ 1 s)`);
       console.log(`subida ${fmt}: nave en cuadro o señalada en el borde en todo el vuelo (flecha ${(conFlecha / 30).toFixed(1)} s, racha sin sujeto ${(peorRacha / 30).toFixed(1)} s)`);
+    }
+    // 9d) Enlace con la inserción (29-11, juez del PC, render del 23-11 16:50): con la guiñada la nave tocaba el borde de
+    //     arriba (16:9 t48) y pasaba bajo la cifra de la velocidad orbital (16:9 t49; 9:16 t47–49, tapada). La nave ENTERA
+    //     (largo y diámetro, con su guiñada) dentro de ENLACE_ZONA en todo el enlace, sin girar la cámara (la Tierra ≥ 42 %
+    //     se mide abajo con el mismo recorrido); la zona deja ≥ 1,5 % del alto de aire con las cajas medidas de los rótulos;
+    //     y el encuadre de antes (zonaEnlace: false, malo conocido) tiene que salirse.
+    {
+      const z = asp < 1 ? ENLACE_ZONA.vertical : ENLACE_ZONA.horizontal;
+      // Cajas medidas (fracciones del cuadro): 16:9 informe.json del PC (t47), 9:16 fotos.json del crítico local.
+      const rotulos = asp < 1 ? [[0.052, 0.172, 0.784, 0.264], [0.184, 0.298, 0.816, 0.443]] : [[0.037, 0.059, 0.313, 0.231], [0.628, 0.46, 0.941, 0.702]];
+      const aire = 0.015;
+      for (const r of rotulos) {
+        const solapa = z.x0 < r[2] + aire * (H / W) && z.x1 > r[0] - aire * (H / W) && z.y0 < r[3] + aire && z.y1 > r[1] - aire;
+        if (solapa) mal(`subida ${fmt}: ENLACE_ZONA ${JSON.stringify(z)} pisa o va pegada (< 1,5 % del alto) al rótulo ${JSON.stringify(r)}`);
+      }
+      const recorrer = (perfil) => {
+        let peor = 0, tPeor = 0, cajaPeor = null;
+        for (let i = 0; i <= ENLACE_INSERCION * 30; i++) {
+          const t = s0 + i / 30;
+          const c = camaraSubida(t, s0, relevo, tierraEn(t).matrixWorld, asp, 0.5, cIns, true, sentido, perfil);
+          const b = cajaNaveEnPantalla(c, asp, Math.PI * guinadaEn(t, s0));
+          const fuera = Math.max(0, z.x0 - b.x0, b.x1 - z.x1, z.y0 - b.y0, b.y1 - z.y1) + (b.detras ? 1 : 0);
+          if (fuera > peor) { peor = fuera; tPeor = t; cajaPeor = b; }
+        }
+        return {peor, tPeor, cajaPeor};
+      };
+      const nuevo = recorrer({}), viejo = recorrer({zonaEnlace: false});
+      const f2 = (b) => b ? `x ${b.x0.toFixed(2)}–${b.x1.toFixed(2)}, y ${b.y0.toFixed(2)}–${b.y1.toFixed(2)}` : '—';
+      if (nuevo.peor > 1e-3) mal(`subida ${fmt}: en el enlace la nave sale de su zona libre de rótulos en t = ${nuevo.tPeor.toFixed(2)} (${f2(nuevo.cajaPeor)}; zona ${JSON.stringify(z)})`);
+      if (!(viejo.peor > 0.02)) mal(`subida ${fmt}: el encuadre antiguo del enlace (sin zona) ya no se sale (${viejo.peor.toFixed(3)}): la prueba no distingue`);
+      console.log(`subida ${fmt}: enlace con la nave entera bajo los rótulos y fuera de la cifra (antes se salía ${viejo.peor.toFixed(2)} en t = ${viejo.tPeor.toFixed(2)}: ${f2(viejo.cajaPeor)})`);
     }
     // 10) Nubes tras el giro (13-11, «manto de nubes» de t40): girando por tierra la cámara acababa sobre el Caribe
     //     despejado (nube visible 16:9 t40 8 %; fotos de la NASA desde la órbita 10–19 %). La vista alarga el giro hacia el
