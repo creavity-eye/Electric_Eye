@@ -26,6 +26,11 @@ Con el código anterior fallan 1 y 2 (no había z6; la z5 ampliada daba 0,57) y 
    filas entre curvas de nivel dejaban la separación al azar de la rejilla; ahora líneas igualmente espaciadas (Jobard–Lefer).
    Y sin costura: en el relieve sintético, lo que la tesela de la izquierda graba en su margen derecho (24 px) es lo que
    graba la de la derecha en su borde (≥ 97 % de la tinta coincide): las semillas y sus rondas son globales.
+7. (29-11, encargo mapas-z17-grabado) Líneas como las del real: separación entre 4 y 4,85 px (real 4,75; antes 5,0), trazos
+   fundidos ≤ 0,15 (real 0,14; antes 0,16–0,165) y líneas largas: siguiéndolas por su dirección, largo mediano ≥ 20 px y
+   medio ≥ 27 px (real 23 / 33,5; antes 16,5–17 / 22–23,5: se cortaban en guiones al acercarse a otra), sin perder el papel
+   suelto (≤ 0,2; real 0,08) ni la coherencia (≥ 0,45; real 0,54). Con el generador anterior fallan la separación, los
+   fundidos y el largo en Cusco y en Chamonix.
 """
 import importlib.util
 import math
@@ -91,6 +96,12 @@ z6 = R / 'relieve' / 'grabado' / '6'
 n6 = sum(1 for _ in z6.rglob('*.webp')) if z6.exists() else 0
 ok(n6 > 1000, f'relieve/grabado/6: {n6} teselas (las montañas del mundo; > 1000)')
 
+def lineas_como_el_real(d):
+    """7. Separación, fundidos, largo, papel suelto y coherencia del grabado de 1893 (execution/medir_grabado.py)."""
+    return (4.0 <= d['sep'] <= 4.85 and d['gruesos'] <= 0.15 and d['largo'] >= 20 and d['largo_medio'] >= 27
+            and d['huecos'] <= 0.2 and d['coh'] >= 0.45)
+
+
 # 2. El fotograma del barrido a z6 (MapLibre z7) con las teselas del repositorio.
 tmp = R / '.tmp'
 tmp.mkdir(exist_ok=True)
@@ -106,12 +117,16 @@ for nombre, lon, lat in (('cusco', -71.967, -13.532), ('chamonix', 6.869, 45.923
     ok(0 < d['sep'] <= 5.5 and 0 < d['sep_media'] <= 9 and d['gruesos'] <= 0.18,
        f"{nombre}: separación entre líneas {d['sep']} px (≤ 5,5), con el papel suelto {d['sep_media']} (≤ 9) y trazos fundidos "
        f"{d['gruesos']} (≤ 0,18); real 4,75 / 7,4 / 0,14")
+    ok(lineas_como_el_real(d), f"{nombre}: líneas como las del real: separación {d['sep']} px (4–4,85), fundidos {d['gruesos']} "
+       f"(≤ 0,15), largo {d['largo']} / medio {d['largo_medio']} px (≥ 20 / 27), papel suelto {d['huecos']} (≤ 0,2) y "
+       f"coherencia {d['coh']} (≥ 0,45); real 4,75 / 0,14 / 23 / 33,5 / 0,08 / 0,54")
 
 # 4b. El referente real pasa la misma vara (si no, la vara está mal).
 ref = medir_grabado(str(R / 'scripts' / 'qa' / 'referencias-detector' / 'sano-real-baluarte-grabado-z6.jpg'))
 ok(ref['tinta'] >= 0.25 and ref['tono75'] >= 0.38, f"Baluarte 1893 pasa la vara de densidad: tinta {ref['tinta']}, tono p75 {ref['tono75']}")
 ok(0 < ref['sep'] <= 5.5 and 0 < ref['sep_media'] <= 9 and ref['gruesos'] <= 0.18,
    f"Baluarte 1893 pasa la vara de separación: {ref['sep']} / {ref['sep_media']} px, fundidos {ref['gruesos']}")
+ok(lineas_como_el_real(ref), f"Baluarte 1893 pasa la vara de las líneas: largo {ref['largo']} / medio {ref['largo_medio']} px")
 
 # 3. El generador sobre un relieve sintético (sin red): cordilleras con valles en coordenadas globales.
 spec = importlib.util.spec_from_file_location('grabado', R / 'scripts' / 'generar-grabado.py')

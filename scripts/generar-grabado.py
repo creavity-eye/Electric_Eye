@@ -93,14 +93,27 @@ HUECO = 0.06  # hueco fino al final de cada fila (fracción del intervalo entre 
 # pendiente cuesta abajo y cuesta arriba, y se corta al acercarse a otra a menos de SEP_TEST (donde convergen): separación
 # pareja en toda la ladera, como el buril. --modo=filas vuelve al trazado anterior.
 MODO = OPC.get('modo', 'jl')
-SEP = float(OPC.get('sep', 2.8))  # separación al sembrar (px de la tesela de 512)
-SEP_TEST = float(OPC.get('sep-test', 0.65))  # fracción de SEP a la que una línea que se acerca a otra se corta
+# Líneas más largas, más finas y con punta (29-11, encargo mapas-z17-grabado): con las de arriba la separación iba a 5,0 px
+# (real 4,75), las líneas medían 16,5–17 px siguiéndolas por su dirección (real 23; execution/medir_grabado.py `largo`) y
+# un 16 % de los cruces eran trazos fundidos de > 4,5 px (real 14 %): cada línea se cortaba al acercarse a otra a 0,65·SEP
+# (en las laderas que convergen quedaban guiones) y, si solo se las dejaba acercarse más, sus 2,4 px de ancho se fundían en
+# manchas (fundidos 0,20). El grabador hace las dos cosas a la vez: deja que las líneas se junten (sep-test 0,35) y las
+# adelgaza donde se juntan (el ancho no pasa de CUBRE × el espacio local entre líneas, que sale de la densidad de líneas
+# alrededor) y en sus puntas (AFILADO: el buril entra y sale fino). Cusco/Chamonix: separación 5,0/5,0 → 4,75/4,75, largo
+# 17/16,5 → 23,5/22,5 (medio 22,3/23,5 → 29,5/30,3; real 33,5), fundidos 0,158/0,165 → 0,13/0,13, con la tinta, el tono y el
+# papel suelto como estaban (0,36/0,30, 0,46/0,46, 6/16 %). Probado y descartado: solo bajar sep-test (largo 22 pero
+# fundidos 0,20), solo afilar (tono 0,43: las puntas finas no llegan a tinta) y más aguada (no mueve el tono: va debajo).
+SEP = float(OPC.get('sep', 2.85))  # separación al sembrar (px de la tesela de 512)
+SEP_TEST = float(OPC.get('sep-test', 0.35))  # fracción de SEP a la que una línea que se acerca a otra se corta
 LARGO = float(OPC.get('largo', 40))  # largo máximo de cada mitad de la línea (px)
 RONDAS = int(OPC.get('rondas', 30))
 AGUADA_JL = float(OPC.get('aguada', 0.55))  # aguada de sombra bajo los trazos en modo jl
-ANCHO_MAX = float(OPC.get('ancho-max', 2.4))  # px: el trazo más grueso (entre líneas a SEP debe quedar papel)
-LARGO_MIN = float(OPC.get('largo-min', 8))  # px: línea más corta que se graba
+ANCHO_MAX = float(OPC.get('ancho-max', 2.2))  # px: el trazo más grueso (entre líneas a SEP debe quedar papel)
+LARGO_MIN = float(OPC.get('largo-min', 10))  # px: línea más corta que se graba
 ANCHO_JL = float(OPC.get('ancho-jl', 1.0))  # factor del ancho del trazo en modo jl
+AFILADO = float(OPC.get('afilado', 5))  # px: largo de la punta afilada en cada extremo de la línea (0: sin afilar)
+AFILADO_MIN = float(OPC.get('afilado-min', 0.5))  # fracción del ancho en la misma punta
+CUBRE = float(OPC.get('cubre', 0.55))  # fracción máxima del espacio local entre líneas que cubre la tinta (0: sin tope)
 DIAG = {} if os.environ.get('EE_GRABADO_DIAG') else None
 
 
@@ -309,7 +322,7 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
         sentido = np.concatenate([np.ones(n), -np.ones(n)])
         vivo = np.ones(2 * n, bool)
         prev_y, prev_x = np.zeros(2 * n), np.zeros(2 * n)
-        reg_l, reg_y, reg_x, reg_r = [], [], [], []
+        reg_l, reg_y, reg_x, reg_r, reg_p = [], [], [], [], []
         for paso in range(pasos):
             idx = np.flatnonzero(vivo)
             if not len(idx):
@@ -334,6 +347,7 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
             sellar_choque(Yi, Xi, ids[idx[sigue] % n])
             reg_l.append(idx[sigue] % n); reg_y.append(Y); reg_x.append(X); reg_r.append(np.minimum(rad[sigue] * ANCHO_JL, ANCHO_MAX * ss / 2))
+            reg_p.append(sentido[idx[sigue]] * paso * 0.5)
             if DIAG is not None:
                 for nom, cond in (('borde', ~en), ('choque', en & choca), ('gira', en & ~choca & gira)):
                     DIAG[nom] = DIAG.get(nom, 0) + int(np.count_nonzero(cond))
@@ -343,8 +357,14 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             vivo[idx[~sigue]] = False
         if not reg_l:
             continue
-        lid, Y, X, R = (np.concatenate(v) for v in (reg_l, reg_y, reg_x, reg_r))
+        lid, Y, X, R, Pz = (np.concatenate(v) for v in (reg_l, reg_y, reg_x, reg_r, reg_p))
         largo = np.bincount(lid, minlength=n) * 0.5
+        if AFILADO > 0:
+            pmin, pmax = np.full(n, np.inf), np.full(n, -np.inf)
+            np.minimum.at(pmin, lid, Pz)
+            np.maximum.at(pmax, lid, Pz)
+            punta = np.minimum(Pz - pmin[lid], pmax[lid] - Pz)
+            R = R * (AFILADO_MIN + (1 - AFILADO_MIN) * np.clip(punta / AFILADO, 0, 1) ** 0.7)
         queda = largo[lid] >= LARGO_MIN
         Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
         # Las descartadas devuelven su zona de choque; las que quedan la vuelven a sellar (la descartada pudo pisarla).
@@ -363,6 +383,13 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
     if hechas_y:
         Y, X, R = (np.concatenate(v) for v in (hechas_y, hechas_x, hechas_r))
         Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
+        if CUBRE > 0:
+            dens = np.zeros((H, W), np.float32)
+            ok_c = (Yi >= 0) & (Yi < H) & (Xi >= 0) & (Xi < W)
+            np.add.at(dens, (Yi[ok_c], Xi[ok_c]), 1.0)
+            dens = gaussian_filter(dens, 2.5 * ss)
+            esp = 1.0 / np.maximum(map_coordinates(dens, [Y, X], order=1, mode='nearest'), 1e-3)
+            R = np.minimum(R, CUBRE * esp / 2)
         for oy, ox in off_t:
             y2, x2 = Yi + oy, Xi + ox
             cob = np.clip(R + 0.5 - np.hypot(y2 - Y, x2 - X), 0, 1)
