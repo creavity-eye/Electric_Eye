@@ -57,6 +57,14 @@ const blancoComoIss = (nom, n, i) => {
   console.log(`${nom}: blanco ${n.blanco_luz} (ISS ${i.blanco_luz}, ×${(n.blanco_luz / i.blanco_luz).toFixed(2)}) · Midtown ${n.caja_blanco} (ISS ${i.caja_blanco}) · color ${n.blanco_color?.join(', ')} (ISS ${i.blanco_color?.join(', ')}; G/R ${gr(n.blanco_color).toFixed(2)} / ${gr(i.blanco_color).toFixed(2)})`);
   if (!(n.blanco_luz >= 0.8 * i.blanco_luz)) mal(`${nom}: blanco ${n.blanco_luz} < 0,8 × el de ISS035 (${i.blanco_luz})`);
   if (!(n.caja_blanco >= 0.5 * i.caja_blanco)) mal(`${nom}: Midtown con blanco ${n.caja_blanco} de su caja (ISS ${i.caja_blanco}): sin núcleo blanco`);
+  // Luz y no tinte, y sin borde (29-11, juez del coordinador sobre la primera versión: Midtown era una mancha gris azulada de
+  // borde duro, una pegatina). Lo blanco de Midtown tan claro como las chispas de la foto (caja_L_blanco ≥ ISS − 0,08: la
+  // versión de tinte daba 0,63 en el navegador frente a 0,80 de ISS035; ahora 0,87) y el núcleo que se desvanece hacia fuera:
+  // el mayor salto de blanco entre anillos de ~350 m (borde_blanco) ≤ el de la foto + 0,2 (a esta escala solo caza un corte
+  // grueso: la pegatina pasaba, 0,35; la caza la luz de lo blanco).
+  console.log(`${nom}: luz de lo blanco en Midtown ${n.caja_L_blanco} (ISS ${i.caja_L_blanco}) · borde ${n.borde_blanco} (ISS ${i.borde_blanco}) · perfil ${n.perfil_blanco?.join(' / ')} (ISS ${i.perfil_blanco?.join(' / ')})`);
+  if (!(n.caja_L_blanco >= i.caja_L_blanco - 0.08)) mal(`${nom}: lo blanco de Midtown es un gris medio (L ${n.caja_L_blanco}; ISS ${i.caja_L_blanco}): tinte, no luz`);
+  if (!(n.borde_blanco <= i.borde_blanco + 0.2)) mal(`${nom}: el núcleo blanco tiene borde duro (salto ${n.borde_blanco}; ISS ${i.borde_blanco})`);
   if (!(gr(n.blanco_color) >= 0.96)) mal(`${nom}: el blanco es cálido (${n.blanco_color}; G/R ${gr(n.blanco_color).toFixed(2)} < 0,96; ISS ${i.blanco_color})`);
 };
 
@@ -353,8 +361,9 @@ if (media(sinBM) < 4 * media(campo)) mal('sin el Black Marble el campo no cambia
   // Midtown blanco y chispeante (23-11): la luz de los edificios del núcleo en puntos blancos sueltos que no se tocan
   // (edifPunto). Antes la ciudad tenía de blanco claro (L > 0,45, R/B < 1,3) el 1,4 % y Midtown era un relleno crema; ISS035
   // el 6 %. Y sin placa: la mayor mancha de blanco quemado, como en la foto (fracción del cuadro).
-  // 29-11 (encargo noche-blanco): el blanco como el de la foto en cantidad, sitio y color, sin placa. Antes blanco 0,034 (0,58 ×
-  // ISS035), Midtown blanco el 4,5 % de su caja (ISS 51 %), color (213, 202, 173) frente a (192, 194, 168): G/R 0,95 / 1,01.
+  // 29-11 (encargo noche-blanco): el blanco como el de la foto en cantidad, sitio, color y luz, sin placa. Antes blanco 0,034
+  // (0,58 × ISS035), Midtown blanco el 4,5 % de su caja (ISS 51 %), color (213, 202, 173) frente a (192, 194, 168): G/R 0,95 /
+  // 1,01; después 0,064 (1,10 ×), 26 %, (203, 199, 170).
   blancoComoIss('noche dramática (tesela)', encS, rS.iss);
   console.log(`noche dramática: placa blanca ${encS.placa} del cuadro (ISS ${rS.iss.placa})`);
   if (!(encS.placa <= Math.max(0.0014, rS.iss.placa))) mal(`noche dramática: placa blanca quemada ${encS.placa} del cuadro (ISS ${rS.iss.placa}: chispas separadas)`);
@@ -409,8 +418,8 @@ if (!process.argv.includes('--sin-navegador')) {
   try {
     const m12 = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_noche.py'), f12, '--json', '--mpx=14.5'], {encoding: 'utf8'}))[f12];
     console.log(`Navegador, noche dramática NY z12: placa blanca ${m12.placa} del cuadro (antes 0,066)`);
-    // ≤ 0,0014 (29-11, encargo noche-blanco: el de ISS035 en el mismo encuadre; antes del núcleo blanco 0,001, y con él sin
-    // la misma luminancia ni los patios fuera del núcleo 0,0024–0,005).
+    // ≤ 0,0014 (29-11, encargo noche-blanco: el de ISS035 en el mismo encuadre; antes 0,001; con las chispas y su mancha sin
+    // tope en la tesela z12, que esta vista amplía ×2, la retícula de Midtown se unía en una placa de 0,018–0,02; ahora 0,0011).
     if (!(m12.placa <= 0.0014)) mal(`noche dramática a z12: banda blanca quemada (placa ${m12.placa} > 0,0014)`);
   } catch { mal('el cazador no dio el fotograma de la noche dramática a z12'); }
   let m = null;
@@ -440,8 +449,8 @@ if (!process.argv.includes('--sin-navegador')) {
 }
 // 11) El blanco en el navegador frente a ISS035 en el MISMO encuadre (29-11, encargo noche-blanco): fotograma EN PLANTA
 //     (EE_GLOBAL_INCL=0, el de la georreferencia de encuadre_iss.py) de la noche dramática de Nueva York a z10 sin el pin. Antes
-//     (3e01cbc6a): blanco 0,026 (0,45 × ISS 0,058), Midtown 0,014 de su caja (ISS 0,51), color (207, 195, 168); después 0,051
-//     (0,88 ×), 0,37, (188, 184, 157); placa 0,0003 (ISS 0,0015).
+//     (3e01cbc6a): blanco 0,026 (0,45 × ISS 0,058), Midtown 0,014 de su caja (ISS 0,51), color (207, 195, 168); con chispas y
+//     su mancha 0,054 (0,93 ×), 0,30, (201, 195, 166), luz de lo blanco en Midtown 0,87 (ISS 0,80); placa 0,0003 (ISS 0,0015).
 if (!process.argv.includes('--sin-navegador')) {
   const d = '.tmp/prueba-luz-urbana/planta';
   spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', `--informe=${d}/qa`, `--fotogramas=${d}`], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,

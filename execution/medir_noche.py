@@ -87,6 +87,9 @@ def ciudad(Lg, mpx, g=None):
         # lámpara de mercurio o halogenuro, verde ≥ rojo (Nueva York a z10 en el mismo encuadre: 187, 189, 166 de media); el
         # nuestro, de chispas cálidas mezcladas con sodio, era rojo > verde (209, 200, 175).
         r['blanco_color'] = [int(v) for v in np.round(np.median(g[bl & m], axis=0) * 255)] if (bl & m).any() else None
+        # Luz de lo blanco (29-11): media de L en el blanco de la ciudad. En ISS035 el blanco es LUZ (chispas casi a 1 con su
+        # mancha: 0,73); un relleno gris azulado que pasa el umbral de blanco da un gris medio.
+        r['blanco_L'] = round(float(Lg[bl & m].mean()), 3) if (bl & m).any() else None
         et, n = ndimage.label(bl & m)
         r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
         # Placa blanca (23-11): la mayor mancha conexa de blanco quemado (L > 0,8, R/B < 1,35) como fracción del cuadro. En
@@ -138,7 +141,25 @@ def blanco_en_caja(ruta, caja):
     g = g[max(0, y0):y1, max(0, x0):x1]
     L = g @ PESOS
     bl = (L > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
-    return {'caja_blanco': round(float(bl.mean()), 3), 'caja_media': round(float(L.mean()), 3)}
+    r = {'caja_blanco': round(float(bl.mean()), 3), 'caja_media': round(float(L.mean()), 3),
+         # Luz de lo blanco en la caja: chispas con su mancha (ISS035 en Midtown ~0,8) frente a un relleno gris (medio).
+         'caja_L_blanco': round(float(L[bl].mean()), 3) if bl.any() else None}
+    # Borde del núcleo (29-11): fracción blanca en anillos de ANILLO px alrededor del centro de la caja (a 58 m/px, ~350 m) y
+    # el mayor salto entre dos anillos seguidos sobre el anillo más blanco. Un núcleo que se desvanece hacia fuera (ISS035) baja en
+    # escalones pequeños; una mancha recortada (pegatina), de golpe.
+    G = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32) / 255
+    LG = G @ PESOS
+    B = (LG > 0.45) & (G[..., 0] / np.maximum(G[..., 2], 1e-3) < 1.3)
+    cy, cx = (y0 + y1) / 2, (x0 + x1) / 2
+    yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
+    d = np.hypot(yy - cy, xx - cx)
+    perfil = [float(B[(d >= a) & (d < a + ANILLO)].mean()) for a in range(0, 6 * ANILLO, ANILLO)]
+    r['perfil_blanco'] = [round(v, 3) for v in perfil]
+    r['borde_blanco'] = round(max(perfil[i] - perfil[i + 1] for i in range(len(perfil) - 1)) / max(max(perfil), 1e-3), 2)
+    return r
+
+
+ANILLO = 6
 
 
 def medir(ruta, mpx=None, umbral=None, ancho=960):
