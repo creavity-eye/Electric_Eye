@@ -1040,15 +1040,19 @@ const nuevasHojas = (p: Proyecto) => {
 
 type Calidad = ReturnType<typeof combinarCalidad>;
 
-/** Códec y formato del vídeo: H.264 en MP4 si se puede (con el codificador de la tarjeta si lo hay), si no VP9 en WebM. */
+/** Códec y formato del vídeo: H.264 en MP4 si se puede, si no VP9 en WebM. */
 /**
+ * Por defecto el codificador de la CPU (29-11, juez del PC: con el de la tarjeta, Media Foundation en Windows, el reel
+ * Necoclí → ISS salió a 6,5 Mbps en rango completo, yuvj420p, con un QP que no se controla). El de la CPU (OpenH264) es
+ * el mismo en todos los ordenadores y con el máster pedido topa en QP 12, casi sin pérdidas (servidor/h264-qp.mjs).
+ * 'auto' (EE_RENDER_CODIFICADOR=auto) vuelve al de la tarjeta si el navegador lo ofrece.
  * `preferencia` (render en paralelo por piezas): 'software' hace que TODAS las páginas codifiquen igual (el codificador
  * de la CPU): con varias a la vez, el de la tarjeta puede quedarse sin sesiones (las GeForce admiten pocas a la vez) y
  * una pieza saldría con otro codificador y otra configuración, y las piezas no se podrían unir sin recodificar. Codificar
  * es ~1 % del fotograma (perfil: 1–10 ms frente a segundos), así que no cuesta tiempo. Con el bitrate maestro, la calidad
  * no se resiente.
  */
-const elegirCodificador = async (p: Proyecto, preferencia: 'auto' | 'software' = 'auto') => {
+const elegirCodificador = async (p: Proyecto, preferencia: 'auto' | 'software' = 'software') => {
   const {CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, WebMOutputFormat, BufferTarget} = await import('mediabunny');
   let webm = false;
   let codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {width: p.ancho, height: p.alto});
@@ -1287,7 +1291,7 @@ export type ResultadoPieza = {blob: Blob; extension: string; codec: string; codi
  * esquina de la leyenda, fotogramas anteriores del hervor) sea el de la página única. Desde el fotograma 0, como
  * exportarVideo: un fotograma 0 de calentamiento.
  */
-export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null = null, codificador: 'auto' | 'software' = 'auto') => {
+export const abrirSesionPiezas = async (p: Proyecto, anchoCss: number, vista: Vista | null = null, codificador: 'auto' | 'software' = 'software') => {
   const r = new Renderizador(p, anchoCss, vista);
   r.videoFinal = true;
   try {

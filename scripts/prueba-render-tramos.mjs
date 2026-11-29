@@ -10,6 +10,9 @@
 //   3. Render real corto (reel necocli-iss.16x9, 4 s a 640×360 y 10 fps): el vídeo de una sola página (eeRender) frente
 //      al de 2 páginas por piezas unidas sin recodificar (unirPiezas): mismo número de fotogramas y duración, y misma
 //      imagen fotograma a fotograma (diferencia media ≤ 0,5/255; ffmpeg solo para decodificar en la prueba).
+//   4. Tasa (29-11, juez del PC «6,5 Mbps < 8»): el render codifica siempre con el codificador de la CPU (una sola página
+//      iba con el de la tarjeta), el QP leído de las cabeceras (servidor/h264-qp.mjs) es el de ffmpeg y el vídeo unido
+//      queda en el techo de calidad (QP ≤ QP_TECHO) como el de un tirón.
 // Uso: node scripts/prueba-render-tramos.mjs [puerto vite] [--sin-real]
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
@@ -18,8 +21,9 @@ import {createServer as servidorHttp} from 'node:http';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ProgresoTramos, combinarCalidad, analizarCambios, medirHervor, fotogramasPorHoja, mapaTapadoEn, pesoPieza, pesosFotogramas, repartirPiezas, repartirTrabajadores,
-  segundosPieza, tramosAutomaticos, unirPiezas} from '../servidor/tramos.mjs';
+import {ProgresoTramos, codificadorRender, combinarCalidad, analizarCambios, medirHervor, fotogramasPorHoja, mapaTapadoEn, pesoPieza, pesosFotogramas, repartirPiezas, repartirTrabajadores,
+  segundosPieza, tasaVideo, tramosAutomaticos, unirPiezas} from '../servidor/tramos.mjs';
+import {QP_TECHO} from '../servidor/h264-qp.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUERTO = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 9317);
@@ -49,6 +53,33 @@ await caso('piezas contiguas, sin huecos y con bordes en múltiplos de la hoja (
     assert.ok(colas.length <= n && colas.every((c) => c.length));
     assert.deepEqual(colas.flat().map((x) => x.k), pz.map((x) => x.k), 'cada página, un bloque contiguo y en orden');
   }
+});
+await caso('codificador del render: el de la CPU en todos los ordenadores, también con una sola página (29-11)', () => {
+  // Render del PC del 23-11 16:50: una página → codificador de la tarjeta (Media Foundation) → 6,5 Mbps en rango completo.
+  assert.equal(codificadorRender({}), 'software');
+  assert.equal(codificadorRender({EE_RENDER_CODIFICADOR: 'auto'}), 'auto');
+  const render = readFileSync(new URL('../servidor/render.mjs', import.meta.url), 'utf8');
+  assert.ok(/const cod = codificadorRender\(\);/.test(render) && !/\? 'software' : 'auto'/.test(render), 'render.mjs no usa codificadorRender (una página iba con el de la tarjeta)');
+  const exp = readFileSync(new URL('../src/exportar.ts', import.meta.url), 'utf8');
+  assert.ok(/const elegirCodificador = async \(p: Proyecto, preferencia: 'auto' \| 'software' = 'software'\)/.test(exp), 'exportar.ts: la exportación del editor no va con el codificador de la CPU');
+});
+await caso('QP de H.264 leído de las cabeceras = el de ffmpeg -debug pict (CAVLC, CABAC, imágenes B y pesos)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ee-qp-'));
+  try {
+    for (const [nombre, opc] of [['cabac', ['-crf', '23', '-bf', '3']], ['pesos', ['-crf', '30', '-x264-params', 'weightp=2:bframes=2:b-pyramid=normal']], ['cavlc', ['-qp', '20', '-coder', '0', '-bf', '0']]]) {
+      const f = join(dir, `${nombre}.mp4`);
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30', '-t', '2', '-c:v', 'libx264', ...opc, f]);
+      if (r.status !== 0) { console.log(`       (sin libx264: no se compara ${nombre})`); continue; }
+      const ff = spawnSync('ffmpeg', ['-hide_banner', '-threads', '1', '-debug', 'pict', '-i', f, '-f', 'null', '-'], {encoding: 'utf8'}).stderr;
+      const deFf = [...ff.matchAll(/slice:1 F mb:0 [IPB].*?qp:(\d+)/g)].map((m) => Number(m[1])).slice(1); // ffmpeg repite el primero
+      const leido = spawnSync(process.execPath, ['--input-type=module', '-e', `import {qpVideo, lectorQp} from ${JSON.stringify(new URL('../servidor/h264-qp.mjs', import.meta.url).href)};
+        const {Input, FilePathSource, ALL_FORMATS, EncodedPacketSink} = await import('mediabunny');
+        const e = new Input({source: new FilePathSource(${JSON.stringify(f)}), formats: ALL_FORMATS}); const v = await e.getPrimaryVideoTrack();
+        const c = await v.getDecoderConfig(); const d = c.description; const lq = lectorQp(new Uint8Array(d.buffer ?? d, d.byteOffset ?? 0, d.byteLength));
+        const o = []; for await (const p of new EncodedPacketSink(v).packets()) o.push(lq.fotograma(p.data)); console.log(o.join(' '));`], {encoding: 'utf8', cwd: RAIZ}).stdout.trim();
+      assert.equal(leido, deFf.join(' '), `${nombre}: QP por fotograma distinto de ffmpeg`);
+    }
+  } finally { rmSync(dir, {recursive: true, force: true}); }
 });
 await caso('reparto por coste: con la órbita barata (mapa tapado) cada página recibe un trabajo parecido', () => {
   const leido = JSON.parse(readFileSync(new URL('./cine-graficos/proyectos/necocli-iss.16x9.json', import.meta.url), 'utf8'));
@@ -323,6 +354,18 @@ if (!SIN_REAL) {
       assert.ok(Math.max(...eb) <= Math.max(...ea) * 1.25 + 0.2, `algún fotograma de las piezas codifica mucho peor (máx ${Math.max(...eb).toFixed(2)} frente a ${Math.max(...ea).toFixed(2)})`);
       assert.deepEqual(calidadPiezas.saltos, calidadUna.saltos);
       assert.ok(Math.abs(calidadPiezas.hervor.mediana - calidadUna.hervor.mediana) <= 0.05, `hervor ${JSON.stringify(calidadPiezas.hervor)} frente a ${JSON.stringify(calidadUna.hervor)}`);
+    });
+    // 29-11 (juez del PC: «6,5 Mbps < 8»): la tasa y el QP del vídeo unido, como los mide el informe del render y el juez.
+    // Con el codificador del render (OpenH264) y el máster pedido, el QP queda en su techo de calidad (≤ QP_TECHO): si la
+    // tasa sale por debajo es que la imagen no pide más; las piezas unidas y el vídeo de un tirón dan el mismo QP.
+    await caso('vídeo unido: tasa, bits por píxel y QP en el techo de calidad (como en el vídeo de un tirón)', async () => {
+      assert.ok(unaSola && unido, 'falta un vídeo');
+      const tu = await tasaVideo(unido.buffer, unido.duracion, p.ancho, p.alto, p.fps);
+      const ta = await tasaVideo(unaSola, p.duracion, p.ancho, p.alto, p.fps);
+      console.log(`       piezas: ${tu.mbps} Mbps · ${tu.bpp} bpp · máster ${tu.maestroMbps} · QP ${JSON.stringify(tu.qp)}; un tirón: ${ta.mbps} Mbps · QP ${ta.qp?.mediana}`);
+      assert.ok(tu.qp && tu.qp.leidos === unido.fotogramas, `QP leído en ${tu.qp?.leidos} de ${unido.fotogramas} fotogramas`);
+      assert.ok(tu.qp.mediana <= QP_TECHO && ta.qp.mediana <= QP_TECHO, `QP mediano ${tu.qp.mediana} / ${ta.qp.mediana} > ${QP_TECHO}: faltan bits`);
+      assert.ok(Math.abs(tu.qp.mediana - ta.qp.mediana) <= 1, 'las piezas y el vídeo de un tirón codifican con el mismo QP');
     });
   } finally {
     await nav.close();

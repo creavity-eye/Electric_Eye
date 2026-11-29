@@ -142,6 +142,27 @@ def sonda(mp4=None, j=None):
     return {'video': v, 'audio': a, 'formato': j['format']}
 
 
+# Techo de calidad del H.264 (29-11, juez del PC «6,5 Mbps < 8»): con el QP mediano en o bajo este valor no hay bloques ni
+# bandas a la vista (x264 es «visualmente sin pérdidas» hacia CRF 18; el codificador del render, OpenH264 del navegador, topa
+# en QP 12 aunque se le pidan 60 Mbps): una tasa menor que la de YouTube es entonces la de la imagen, no falta de bits.
+# Igual que QP_TECHO de servidor/h264-qp.mjs.
+QP_TECHO = 18
+
+
+def qp_mp4(mp4):
+    """QP por fotograma de un MP4 H.264 con `ffmpeg -debug pict` (cabecera de la primera porción de cada fotograma):
+    {'mediana', 'p90', 'leidos'} o None. El PC sin ffmpeg lo da la sonda (scripts/qa/sonda-mp4.mjs, qp_mediana)."""
+    try:
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-threads', '1', '-debug', 'pict', '-i', str(mp4), '-f', 'null', '-'],
+                           capture_output=True, text=True, errors='replace', timeout=900)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    q = sorted(int(m) for m in re.findall(r'slice:1 F mb:0 [IPB].*?qp:(\d+)', r.stderr))
+    if not q:
+        return None
+    return {'mediana': q[len(q) // 2], 'p90': q[min(len(q) - 1, int(0.9 * len(q)))], 'leidos': len(q)}
+
+
 def juzgar_mp4(mp4, proyecto=None, info=None):
     """Especificación de la entrega + duplicados/congelados/negros a la cadencia real. Devuelve (filas, hallazgos).
     Con info (sonda del PC del usuario) y sin mp4 solo se juzga la especificación."""
@@ -186,11 +207,25 @@ def juzgar_mp4(mp4, proyecto=None, info=None):
             hz.append(('alta', 'MP4', 0.0, f"dura {dur:.2f} s y el proyecto {p['duracion']} s: render cortado o con relleno"))
     else:
         fila('Duración', f'{dur:.2f} s', '—', True)
-    if not fila('Bitrate de vídeo', f'{br:.1f} Mbps', f'≥ {rec_mbps:g} (YouTube) · máster {maestro:.0f}', br >= rec_mbps):
-        hz.append(('alta', 'MP4', 0.0, f'bitrate {br:.1f} Mbps < {rec_mbps:g} Mbps que YouTube recomienda para {corto}p a {fps:.0f} fps: '
-                   'bloques y bandas en degradados (máster de Electric Eye: 0,35 bpp = ' f'{maestro:.0f} Mbps)'))
-    elif br < 0.8 * maestro:
-        hz.append(('media', 'MP4', 0.0, f'bitrate {br:.1f} Mbps por debajo del máster ({maestro:.0f} Mbps, src/formatos.ts)'))
+    # QP (29-11): la tasa sola no dice si faltan bits. De la sonda del PC (qp_mediana) o de ffmpeg con el MP4.
+    qp = None
+    if v.get('qp_mediana') is not None:
+        qp = {'mediana': float(v['qp_mediana']), 'p90': float(v.get('qp_p90', v['qp_mediana'])), 'leidos': int(v.get('qp_leidos', 0))}
+    elif mp4 is not None and v.get('codec_name') == 'h264':
+        qp = qp_mp4(mp4)
+    techo = qp is not None and qp['mediana'] <= QP_TECHO
+    if qp is not None:
+        fila('QP de H.264 (mediana · p90)', f"{qp['mediana']:g} · {qp['p90']:g}", f'≤ {QP_TECHO} (techo de calidad)', techo)
+    else:
+        filas.append(('QP de H.264', 'no medido', f'≤ {QP_TECHO}', '—'))
+    texto_br = f'{br:.1f} Mbps' + (f" (QP {qp['mediana']:g}: techo de calidad, la imagen no pide más)" if techo and br < rec_mbps else '')
+    if not fila('Bitrate de vídeo', texto_br, f'≥ {rec_mbps:g} (YouTube) · máster {maestro:.0f} · o QP ≤ {QP_TECHO}', br >= rec_mbps or techo):
+        hz.append(('alta', 'MP4', 0.0, f'bitrate {br:.1f} Mbps < {rec_mbps:g} Mbps que YouTube recomienda para {corto}p a {fps:.0f} fps'
+                   + (f" con QP mediano {qp['mediana']:g} > {QP_TECHO}" if qp else ' (QP sin medir)')
+                   + ': bloques y bandas en degradados (máster de Electric Eye: 0,35 bpp = ' f'{maestro:.0f} Mbps)'))
+    elif br < 0.8 * maestro and not techo:
+        hz.append(('media', 'MP4', 0.0, f'bitrate {br:.1f} Mbps por debajo del máster ({maestro:.0f} Mbps, src/formatos.ts)'
+                   + (f" y QP mediano {qp['mediana']:g} > {QP_TECHO}" if qp else '')))
     fila('Audio', f"{a['codec_name']} {int(a.get('sample_rate', 0)) // 1000} kHz" if a else 'sin audio', 'pista de audio (fase 2: voz y música)', a is not None)
     if a is None:
         hz.append(('media', 'AUDIO', 0.0, 'sin pista de audio: AI Telly y US Space Force llevan música y efectos en todo el vídeo'))

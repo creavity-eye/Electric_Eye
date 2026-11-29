@@ -8,9 +8,35 @@
 import {cpus, freemem, totalmem} from 'node:os';
 
 import {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor} from './calidad-video.mjs';
+import {qpVideo} from './h264-qp.mjs';
 import {DISOLVER_ESPACIO, PRELUDIO_ESPACIO, planMision} from './regreso-propulsor.mjs';
 
 export {analizarCambios, combinarCalidad, fotogramasPorHoja, medirHervor};
+
+/**
+ * Codificador del render (29-11, juez del PC: el render del 23-11 16:50 salió a 6,5 Mbps, yuvj420p, con UNA página y por
+ * tanto con el codificador de la tarjeta, Media Foundation en Windows, cuyo QP no se sabe). Siempre el de la CPU (OpenH264 del
+ * navegador, el mismo en Windows y Linux): las piezas casan, el vídeo es igual en el PC y aquí, sale en rango de vídeo
+ * (yuv420p, no el completo) y su calidad está medida: con el máster de 21,8 Mbps pedido topa en QP 12 (casi sin pérdidas;
+ * servidor/h264-qp.mjs), así que si da menos tasa es que la imagen no la necesita. Codificar es ~1 % del fotograma.
+ * EE_RENDER_CODIFICADOR=auto|software lo fija (auto: el de la tarjeta si el navegador lo ofrece).
+ */
+export const codificadorRender = (entorno = process.env) => (entorno.EE_RENDER_CODIFICADOR === 'auto' ? 'auto' : 'software');
+
+/** Bitrate de máster (bit/s): 0,35 bits por píxel y fotograma, entre 20 y 100 Mbps (= bitrateMaestro de src/formatos.ts). */
+export const bitrateMaestro = (px, fps) => Math.round(Math.min(100e6, Math.max(20e6, px * fps * 0.35)));
+
+/**
+ * Tasa del vídeo unido: Mbps, bits por píxel y fotograma, el máster que se pidió y el QP por fotograma (mediana, p90) leído
+ * de las cabeceras H.264 (servidor/h264-qp.mjs). Es lo que juzga el juez de entrega (execution/juez_entrega.py: tasa ≥ la de
+ * YouTube, o QP mediano ≤ QP_TECHO).
+ */
+export const tasaVideo = async (buffer, duracion, ancho, alto, fps) => {
+  const bits = buffer.length * 8;
+  const qp = await qpVideo(buffer).catch(() => null);
+  return {mbps: +(bits / Math.max(duracion, 1e-3) / 1e6).toFixed(2), bpp: +(bits / Math.max(duracion, 1e-3) / (ancho * alto * fps)).toFixed(3),
+    maestroMbps: +(bitrateMaestro(ancho * alto, fps) / 1e6).toFixed(1), qp};
+};
 
 /** Segundos de vídeo por pieza: lo que se pierde como mucho si una página se cuelga (se repite solo esa pieza). */
 export const SEGUNDOS_PIEZA = Number(process.env.EE_RENDER_PIEZA_S) || 10;

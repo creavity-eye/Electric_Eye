@@ -10,6 +10,9 @@
      referente real), y las mismas fotos de la NASA con el rojo a la mitad (Tierra «de tinta azul») SÍ.
   5. TEXTO-SALTO: un título quieto que salta 110 px de un segundo a otro se veta (16:9 t43→44 del reel actual); el mismo
      título quieto, o un rótulo que viaja suave con su objeto, no.
+  7. Tasa y QP (29-11): la sonda real del PC (6,5 Mbps, sin QP) sigue vetada; con QP mediano ≤ 18 (techo de calidad) no;
+     con QP 26, sí. El QP de ffmpeg (-debug pict) casa con el de la sonda (servidor/h264-qp.mjs).
+  8. MAR-TRAMA (29-11): los cúmulos dispersos del PC en t72/t74 (picos casuales) ya no; el normal map de Urabá, sí.
 Uso en la puerta: python3 scripts/qa/prueba-juez-entrega.py"""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -152,6 +155,59 @@ with tempfile.TemporaryDirectory() as tmp:
     velo = Image.fromarray((np.asarray(velo, dtype=np.float32) + np.random.default_rng(5).normal(0, 6, (378, 672, 3))).clip(0, 255).astype(np.uint8))
     hz, *_ = J.juzgar_carpeta(carpeta_de(nasa[:2] + [velo] + nasa[2:3], tmp / 'nasa-velo1'))
     ok(bool(altos(hz, 'VELO')), 'cuadro lavado rosado entre fotos reales: vetado')
+
+    print('7. Tasa y QP (29-11, juez del PC: «6,5 Mbps < 8» del reel Necoclí → ISS)')
+    # La sonda del PC del render del 23-11 16:50 (Media Foundation, sin QP): sigue vetada. Con el QP del techo de calidad
+    # (OpenH264 del render: 12 aunque se le pidan 60 Mbps) la misma tasa ya no es falta de bits; con QP 26, sí.
+    pc = {'streams': [{'codec_type': 'video', 'codec_name': 'h264', 'width': 1920, 'height': 1080, 'r_frame_rate': '30000/1000',
+                       'bit_rate': '6660280'}], 'format': {'duration': '76', 'size': '62101133', 'bit_rate': '6536961', 'faststart': True}}
+    filas, hz = J.juzgar_mp4(None, None, J.sonda(j=pc))
+    ok(any('bitrate' in h[3] for h in altos(hz, 'MP4')), 'sonda real del PC (6,5 Mbps, QP sin medir): vetada')
+    for qp, vetada in ((12, False), (18, False), (26, True)):
+        j = json.loads(json.dumps(pc))
+        j['streams'][0].update(qp_mediana=qp, qp_p90=qp + 1, qp_leidos=2280)
+        filas, hz = J.juzgar_mp4(None, None, J.sonda(j=j))
+        ok(bool(any('bitrate' in h[3] for h in altos(hz, 'MP4'))) == vetada,
+           f"6,5 Mbps con QP mediano {qp}: {'vetada (faltan bits)' if vetada else 'sin veto (techo de calidad)'}")
+    # Con el MP4: el QP sale de ffmpeg (-debug pict) y casa con el de las cabeceras (servidor/h264-qp.mjs, la sonda del PC).
+    techo = tmp / 'techo.mp4'
+    # Degradado lento (cielo, mar liso): a QP 12 no llega a 1 Mbps.
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'gradients=size=1920x1080:rate=30:speed=0.01:duration=3',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-qp', '12',
+                    '-c:a', 'aac', '-movflags', '+faststart', '-shortest', str(techo)], check=True)
+    filas, hz = J.juzgar_mp4(techo)
+    br = next(f for f in filas if f[0] == 'Bitrate de vídeo')
+    ok(not any('bitrate' in h[3] for h in altos(hz, 'MP4')) and 'QP 12' in br[1], f'imagen sencilla a QP 12 ({br[1]}): sin veto')
+    qpf = J.qp_mp4(lento)
+    sal = tmp / 'sonda-lento.json'
+    subprocess.run(['node', str(R / 'scripts/qa/sonda-mp4.mjs'), str(lento), str(sal)], check=True)
+    qpn = json.loads(sal.read_text())['streams'][0].get('qp_mediana')
+    ok(qpf is not None and qpn is not None and abs(qpf['mediana'] - qpn) <= 1 and qpf['mediana'] > J.QP_TECHO,
+       f'1080p a 2 Mbps: QP de ffmpeg {qpf and qpf["mediana"]} = QP de la sonda {qpn} (> {J.QP_TECHO}: sigue vetado)')
+
+    print('8. MAR-TRAMA: cúmulos dispersos frente a un dibujo repetido (29-11, juez del PC t72/t74)')
+    # El juez del PC daba MAR-TRAMA 0,22 en el campo de cúmulos de la VIIRS real bajo la ISS acoplada (a 672 px; el mismo
+    # cuadro a 1920 da ≤ 0,12): picos casuales entre nubes sueltas, con otro desplazamiento en cada tesela. El normal map
+    # viejo de Urabá (malo conocido) repite (±33, ±24) en muchas teselas y sigue vetado.
+    sys.path.insert(0, str(R / 'execution/juez_extra'))
+    import mar as juez_mar  # noqa: E402
+    cum = shutil.copytree(R / 'scripts/qa/calibracion-juez/mar-trama', tmp / 'cumulos')
+    (cum / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 72.0, 'archivo': 'cumulos-pc-1650-t72.jpg'},
+                                                         {'t': 74.0, 'archivo': 'cumulos-pc-1650-t74.jpg'}]}))
+    hz = juez_mar.main(cum)['hallazgos']
+    ok(not [h for h in hz if h['tipo'] == 'MAR-TRAMA'], f"cúmulos del PC en t72/t74: sin MAR-TRAMA ({[h['texto'][:50] for h in hz]})")
+    from detector_bache import periodicidad  # noqa: E402
+    from medir_mar import medir  # noqa: E402
+    m = medir(str(cum / 'cumulos-pc-1650-t74.jpg'))
+    ok(m.get('trama_suelta', 0) >= 0.22 and m.get('trama') == 0, f"t74: la medida suelta (la de antes) daba trama {m.get('trama_suelta')} ≥ 0,22; la coherente {m.get('trama')}")
+    malo = tmp / 'malo-mar'
+    malo.mkdir()
+    shutil.copy(R / 'scripts/critico/calibracion/mar-claro/antes-uraba-z15.jpg', malo / 'a.jpg')
+    (malo / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 0.0, 'archivo': 'a.jpg'}]}))
+    hz = juez_mar.main(malo)['hallazgos']
+    ok(any(h['tipo'] == 'MAR-TRAMA' and h['gravedad'] == 'alta' for h in hz), 'normal map viejo de Urabá z15 (malo conocido): MAR-TRAMA alta')
+    for f in sorted((R / 'scripts/qa/referencias-detector').glob('malo-trama-*.jpg')):
+        ok(periodicidad(str(f), coherente=True) >= 0.3, f'{f.name}: la medida coherente sigue viendo la trama')
 
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)

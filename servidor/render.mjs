@@ -12,7 +12,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {chromium} from 'playwright-core';
 import {spawnSync} from 'node:child_process';
 import {subtitularProyecto} from './subtitulos.mjs';
-import {combinarCalidad, pesoPieza, pesosFotogramas, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tramosAutomaticos, unirPiezas} from './tramos.mjs';
+import {codificadorRender, combinarCalidad, pesoPieza, pesosFotogramas, ProgresoTramos, repartirPiezas, repartirTrabajadores, segundosPieza, tasaVideo, tramosAutomaticos, unirPiezas} from './tramos.mjs';
 import {AlmacenPiezas, claveTrabajo, decidirEscalado, duracionTexto, escribirAtomico, esFalloTarjeta, MemoriaPaginas, RitmoRender, ritmoCoste, textoEstado,
   trabajosPendientes} from './render-fiable.mjs';
 // Solo para pruebas: EE_RENDER_SS=1|2 fuerza el supermuestreo (sin ella: 2 con tarjeta gráfica, 1 sin ella) y
@@ -758,9 +758,9 @@ const abrirTrabajadorNavegador = async (t, ctl, w, {recibir, alProgreso, alLatid
     await cerrarNavegador(lanzado ?? abierto);
     throw Object.assign(new Error('La página del render no sabe hacer piezas (dist/ sin recompilar)'), {sinPiezas: true});
   }
-  // Varias páginas: todas con el codificador de la CPU (mismo códec y configuración en todas las piezas, sin agotar las
-  // sesiones del de la tarjeta); una sola, como antes. EE_RENDER_CODIFICADOR=auto|software lo fija.
-  const cod = process.env.EE_RENDER_CODIFICADOR ?? ((t.tramos?.n ?? 1) > 1 ? 'software' : 'auto');
+  // Siempre el codificador de la CPU (codificadorRender): mismo códec y configuración en todas las piezas y en todos los
+  // ordenadores. EE_RENDER_CODIFICADOR=auto|software lo fija.
+  const cod = codificadorRender();
   const info = await pag.evaluate(([p, ancho, vista, c]) => window.eeAbrirPiezas(p, ancho, vista, c), [t.proyecto, t.anchoCss, t.vista, cod]);
   alLatido();
   return {tarjeta: abierto.tarjeta, gpu: abierto.gpu, clase: abierto.clase, codificador: info.codificador, pid,
@@ -1373,6 +1373,12 @@ const motorTramos = async (t, ctl, nPedido) => {
     buffer: readFileSync(pz.archivo)}))), fps);
   if (unido.fotogramas !== total) throw new Error(`El vídeo unido tiene ${unido.fotogramas} fotogramas en vez de ${total}`);
   ctl.latido();
+  // Tasa y QP del vídeo unido (29-11): lo mismo que mide el juez de entrega en el PC y aquí.
+  const entrega = await tasaVideo(unido.buffer, unido.duracion, p.ancho, p.alto, fps).catch(() => null);
+  if (entrega) {
+    entrega.codificador = t.codificador;
+    console.log(`  Vídeo: ${entrega.mbps} Mbps (${entrega.bpp} bits/píxel; máster ${entrega.maestroMbps}) · QP mediano ${entrega.qp?.mediana ?? '?'} · codificador ${t.codificador ?? '?'}`);
+  }
   const q = {nombre: `${t.nombre}.${unido.extension}`};
   if (p.id) Object.assign(q, {trabajo: p.id, titulo: p.nombre ?? '', ...(p.creado ? {creado: p.creado} : {})});
   if (t.borrador) q.tipo = 'borrador';
@@ -1408,6 +1414,8 @@ const motorTramos = async (t, ctl, nPedido) => {
       // Fuente de la batimetría servida (17-11, render 1129: sin GEBCO local el golfo salía con recuadros del respaldo de
       // AWS y se culpó a la GPU): gebco / noaa / aws / madre por teselas, para saber con qué DATOS se pintó el mar.
       batimetria: estadoBatimetria(),
+      // Tasa, bits por píxel y QP del vídeo unido con su codificador (29-11, juez del PC: «6,5 Mbps < 8»).
+      entrega,
       // Cajas del motor (textos y sujetos 3D) del fotograma de cada segundo entero (src/exportar.ts, cajasDelFotograma): el
       // juez del PC las lee para juzgar el MP4 como el crítico local (execution/juez_entrega.py --cajas informe.json).
       cajas: cajasDeLasPiezas(tr.piezas),
