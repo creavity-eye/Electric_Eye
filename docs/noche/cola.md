@@ -79,7 +79,7 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
 ## Despertador activo
 Modo día y noche (20-10): despertador cada hora. Tope 80 % semanal y 1 agente hasta el sábado 24-10 08:00 Bogotá; ese día se quema lo que quede. Plan: docs/noche/plan-semana.md.
 ## Noche 26→27-10 · Fase 1 (plan: docs/noche/plan-noche-2026-10-27.md)
-Despertador activo: trig_017Z6UPk9gR3K47GZkPBr4CK · entrega trig_01S7kCxpgdBBTLq2NefUq9Rr (13:00 UTC)
+Despertador activo: ninguno (el de la fusión 29, trig_01S1sWHatbboJUE2p1MUmP77, borrado el 30-11 al subir e81647803)
 
 | Rama | Tarea | Estado | Agente | Commit en main / nota |
 |---|---|---|---|---|
@@ -183,8 +183,8 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `jarkov-marsella-z17` | Járkov satélite/Tierra z17 (borrón 5,85/5,89 < 6,5) y Marsella minimal z17 (rayas 5,18 > 5) | ✅ | c5a9f7461 | Járkov z17 10,35/10,16; Marsella minimal rayas 4,01 |
 | `reel-espacial-cero` | Cero errores en la transición espacial: ESCALA t32, QUEMADO t26, golfo azul marino; juez APROBADO en las 4 variantes | ✅ 67bffc156 (fusión conjunta fusion-23) | | |
 | `noche-luz-iss` | Noche de ciudad: fracción encendida, sodio de los tonos medios y grano frente a la ISS, en el navegador | ✅ 67bffc156 (fusión conjunta fusion-23) | | |
-| `jarkov-nuuk-real` | Járkov z17 con surcos por parcela y mar de Nuuk como Bing aéreo (juez absoluto) | ⏸ domingo 29-11 16:00 (decisión del usuario; trabajo en rama `jarkov-nuuk-real` / `wip/jarkov-nuuk-real`) | | |
+| `jarkov-nuuk-real` | Járkov z17 con surcos por parcela y mar de Nuuk como Bing aéreo (juez absoluto) | ✅ e81647803 (fusión conjunta fusion-29) | | Járkov z17 sin pinceladas (borrón de campo calibrado con Esri real), agua de puerto de Tierra con el tono de la foto |
 | `render-pc-robusto` | El render del reel termina en el PC (RTX 4050): peticiones sin cola en t40–50, página caída en t30–40, 2.ª página que no debía abrirse | ✅ 67bffc156 (fusión conjunta fusion-23) | | |
-| `reel-pc-cierre` | Juez del PC: tasa del MP4 6,5 Mbps, trama del mar t72–74 y nave bajo el panel en t47–48 | 🔄 | | |
-| `noche-blanco` | Blanco de la noche dramática 2,5 % → como ISS035 (6 %) sin placa quemada | 🔄 | | |
-| `mapas-z17-grabado` | Marsella minimal z17 sin rayas y grabado con separación como el Baluarte | 🔄 | | |
+| `reel-pc-cierre` | Juez del PC: tasa del MP4 6,5 Mbps, trama del mar t72–74 y nave bajo el panel en t47–48 | ✅ e81647803 (fusión conjunta fusion-29) | | codificador de CPU con QP medido, MAR-TRAMA coherente, nave e ISS fuera de los rótulos, horizonte sin salto; falta el render del PC |
+| `noche-blanco` | Blanco de la noche dramática 2,5 % → como ISS035 (6 %) sin placa quemada | ✅ e81647803 (fusión conjunta fusion-29) | | blanco de Midtown como luz (chispas con su mancha): 0,93 × ISS035, Midtown 0,51 × |
+| `mapas-z17-grabado` | Marsella minimal z17 sin rayas y grabado con separación como el Baluarte | ✅ e81647803 (fusión conjunta fusion-29) | | Marsella minimal z17 re-medida en 4,02 (ya arreglada); grabado sep 4,75 y largo 23 px |
