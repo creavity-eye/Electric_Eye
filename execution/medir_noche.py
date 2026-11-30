@@ -15,7 +15,7 @@ luminancia Rec. 709 sobre valores 0–1 sin linealizar) y añade lo propio de la
   p40; ciudad_q = cuantiles 25/50/75/90/95/99 de la luminancia en ella; nucleo_p90 / nucleo_p99 = p90 y p99 de la energía
   a 1 km sobre su mediana (el núcleo brillante: ISS de Nueva York 2,1–3,0 y 3,2–5,3).
 
-Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M] [--umbral=U] [--ancho=0]
+Uso:  python3 execution/medir_noche.py img... [--json] [--mpx=M] [--umbral=U] [--ancho=0] [--caja=x0,y0,x1,y1]
 (--mpx son los metros por píxel del cuadro REDUCIDO A 960 de ancho: para un recorte de w px a m m/px, m·w/960.)
 Referentes medidos (15-11): referencias/noche/FUENTES.md.
 """
@@ -83,6 +83,13 @@ def ciudad(Lg, mpx, g=None):
         r['grano_p90'] = round(float(np.percentile(Lg[mm] / loc[mm], 90)), 2) if mm.any() else None
         bl = (Lg > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
         r['blanco_luz'] = round(float((bl & m).sum() / max(m.sum(), 1)), 4)
+        # Color del blanco (29-11, encargo noche-blanco): mediana del blanco de la ciudad, 0–255. En ISS035-E-8056 es el de una
+        # lámpara de mercurio o halogenuro, verde ≥ rojo (Nueva York a z10 en el mismo encuadre: 187, 189, 166 de media); el
+        # nuestro, de chispas cálidas mezcladas con sodio, era rojo > verde (209, 200, 175).
+        r['blanco_color'] = [int(v) for v in np.round(np.median(g[bl & m], axis=0) * 255)] if (bl & m).any() else None
+        # Luz de lo blanco (29-11): media de L en el blanco de la ciudad. En ISS035 el blanco es LUZ (chispas casi a 1 con su
+        # mancha: 0,73); un relleno gris azulado que pasa el umbral de blanco da un gris medio.
+        r['blanco_L'] = round(float(Lg[bl & m].mean()), 3) if (bl & m).any() else None
         et, n = ndimage.label(bl & m)
         r['blanco_racimo'] = round(float((bl & m).sum() / n), 1) if n else 0.0
         # Placa blanca (23-11): la mayor mancha conexa de blanco quemado (L > 0,8, R/B < 1,35) como fracción del cuadro. En
@@ -124,6 +131,35 @@ def franjas(g, Lg):
         out.append([lo, hi, round(float(m.mean()), 4), round(float(c[0] / max(c[2], 1e-3)), 2),
                     [int(v) for v in np.round(np.median(g[m], axis=0) * 255)]])
     return out
+
+
+def blanco_en_caja(ruta, caja):
+    """Fracción blanca (L > 0,45 y R/B < 1,3, como blanco_luz) y luminancia media en la caja x0,y0,x1,y1 (px de la imagen tal
+    cual, sin reducir): dónde está el blanco (29-11: Midtown en ISS035, en el mismo encuadre, 59 % blanco; el nuestro, 5 %)."""
+    g = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32) / 255
+    x0, y0, x1, y1 = caja
+    g = g[max(0, y0):y1, max(0, x0):x1]
+    L = g @ PESOS
+    bl = (L > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
+    r = {'caja_blanco': round(float(bl.mean()), 3), 'caja_media': round(float(L.mean()), 3),
+         # Luz de lo blanco en la caja: chispas con su mancha (ISS035 en Midtown ~0,8) frente a un relleno gris (medio).
+         'caja_L_blanco': round(float(L[bl].mean()), 3) if bl.any() else None}
+    # Borde del núcleo (29-11): fracción blanca en anillos de ANILLO px alrededor del centro de la caja (a 58 m/px, ~350 m) y
+    # el mayor salto entre dos anillos seguidos sobre el anillo más blanco. Un núcleo que se desvanece hacia fuera (ISS035) baja en
+    # escalones pequeños; una mancha recortada (pegatina), de golpe.
+    G = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32) / 255
+    LG = G @ PESOS
+    B = (LG > 0.45) & (G[..., 0] / np.maximum(G[..., 2], 1e-3) < 1.3)
+    cy, cx = (y0 + y1) / 2, (x0 + x1) / 2
+    yy, xx = np.mgrid[0:B.shape[0], 0:B.shape[1]]
+    d = np.hypot(yy - cy, xx - cx)
+    perfil = [float(B[(d >= a) & (d < a + ANILLO)].mean()) for a in range(0, 6 * ANILLO, ANILLO)]
+    r['perfil_blanco'] = [round(v, 3) for v in perfil]
+    r['borde_blanco'] = round(max(perfil[i] - perfil[i + 1] for i in range(len(perfil) - 1)) / max(max(perfil), 1e-3), 2)
+    return r
+
+
+ANILLO = 6
 
 
 def medir(ruta, mpx=None, umbral=None, ancho=960):
@@ -179,7 +215,8 @@ def main(argv):
     mpx = next((float(a.split('=')[1]) for a in argv if a.startswith('--mpx=')), None)
     umbral = next((float(a.split('=')[1]) for a in argv if a.startswith('--umbral=')), None)
     ancho = next((int(a.split('=')[1]) for a in argv if a.startswith('--ancho=')), 960)
-    res = {r: medir(r, mpx, umbral, ancho) for r in rutas}
+    caja = next(([int(v) for v in a.split('=')[1].split(',')] for a in argv if a.startswith('--caja=')), None)
+    res = {r: {**medir(r, mpx, umbral, ancho), **(blanco_en_caja(r, caja) if caja else {})} for r in rutas}
     if '--json' in argv:
         print(json.dumps(res, ensure_ascii=False))
     else:
