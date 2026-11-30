@@ -558,6 +558,7 @@ void main() {
   // Las vetas, el relieve del oleaje y el mar de fondo son luz reflejada que se SUMA (cielo según la pendiente): al quitar el
   // aire de la columna al agua fiel su contraste no baja con ella (Nuuk z17: el oleaje caía de 0,4 a 0,2 niveles, por debajo
   // de la foto ampliada). Se modula el cuerpo con el aire puesto y luego se quita el aire.
+  vec3 cuerpoBase = max(cuerpo, vec3(1e-4)); // antes del oleaje: su modulación relativa la usa el agua con el tono de la foto
   cuerpo += quitado;
   cuerpo *= 1.0 + 0.10 * slick * verSlick;
   // Luz de la tarde sobre el cuerpo del agua: algo más cálida, como la tierra del mismo fotograma (sin pasar el rojo
@@ -606,6 +607,21 @@ void main() {
   // A escala de ciudad, solo lejos de la orilla (≥ ~25–120 m de fondo): la costa fina la pone src/costa-viva.ts.
   abierto *= cerca;
   if (u_modoCosta > 0.5) abierto = cob;
+  // Tierra a escala de calle (u_orillaPlano, 29-11, juez absoluto del coordinador): el cuerpo del agua toma el TONO DE LA FOTO
+  // del sitio, no el color regional (agua-color.jpg, ~10 km: en el Vieux-Port era el azul del Mediterráneo abierto y el puerto
+  // salía azul noche, 5, 7, 19, G/B 0,37, frente al verde casi negro de Esri, 5, 18, 16, G/B 1,12). La foto de Tierra bajo el
+  // agua lleva el tono bueno pero el doble de luz (aire de la columna y el etalonaje al Blue Marble): Nuuk (8, 29, 48) frente a
+  // Bing (1, 14, 23); Vieux-Port (25, 38, 31) frente a Esri (5, 18, 16): ×0,47 en los dos. Con la mezcla (1, 1 − α) el cuerpo
+  // deja pasar la foto ×0,47 (por el alfa) y conserva el relieve del oleaje como modulación relativa; cielo, sol y espuma se suman.
+  // Pegado a la orilla (< 4–25 m de la de OSM) sigue el color regional: allí la foto trae la espuma y las rocas claras del
+  // mosaico (Nuuk: un filete claro en escalones, franja 1,6 → 2,4 % del cuadro con la foto hasta la orilla).
+  float wFoto = u_orillaPlano * smoothstep(4.0, 25.0, dOsmMar);
+  if (wFoto > 0.0) {
+    float aBody = aCuerpo * (1.0 - F);
+    float modu = clamp(dot(cuerpo, vec3(0.2126, 0.7152, 0.0722)) / dot(cuerpoBase, vec3(0.2126, 0.7152, 0.0722)), 0.5, 2.0);
+    suma -= cuerpo * aBody * wFoto;
+    a = clamp(a - aBody * 0.47 * modu * wFoto, 0.0, 1.0);
+  }
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
   if (u_diag.z > 0.5) fragColor = vec4(vec3(a * mar * abierto), 1.0);                        // diagnóstico: cobertura
   if (u_diag.z > 1.5) fragColor = vec4(suma / max(a, 1e-3), 1.0);                             // diagnóstico: color
