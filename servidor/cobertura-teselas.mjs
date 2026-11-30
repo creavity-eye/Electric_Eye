@@ -1110,6 +1110,7 @@ const despachar = () => {
     if (!libre) return;
     const t = colaHilos.shift();
     libre.ocupado = t;
+    libre.w.ref(); // ocupado: el proceso espera su tesela
     libre.w.postMessage(t);
   }
 };
@@ -1118,12 +1119,12 @@ const nuevoHilo = () => {
   const execArgv = process.execArgv.filter((a, i, l) => !/^--(input-type|eval|print)\b/.test(a) && !['-e', '-p'].includes(a) && !['-e', '-p', '--eval', '--print'].includes(l[i - 1]));
   const w = new Worker(new URL('./cobertura-hilo.mjs', import.meta.url), {execArgv});
   const h = {w, ocupado: null};
-  w.unref();
   w.on('message', (m) => {
     estadoHilos.set(w, m.estado);
     const p = pendientes.get(m.id);
     pendientes.delete(m.id);
     h.ocupado = null;
+    w.unref(); // libre: no retiene un proceso que ya terminó
     if (m.error) p?.rej(new Error(m.error));
     else p?.res({b: m.b ? Buffer.from(m.b.buffer, m.b.byteOffset, m.b.byteLength) : null, parcial: m.parcial});
     despachar();
@@ -1140,6 +1141,10 @@ const nuevoHilo = () => {
   };
   w.on('error', caido);
   w.on('exit', (c) => caido(c ? new Error(`salió con ${c}`) : null));
+  // Anclado solo mientras pinta (despachar → ref, mensaje → unref): libre y anclado, un proceso que ya terminó (pruebas,
+  // node -e) no salía nunca (prueba-render-veloz colgada 60 min tras «TODO BIEN»). Va después de los oyentes: el de
+  // 'message' vuelve a anclarlo.
+  w.unref();
   return h;
 };
 /** Pinta la tesela en un hilo libre (o aquí si no hay hilos): {b, parcial}. */
