@@ -16,6 +16,9 @@ más oscura (p1), así vale igual para un escaneo amarillento y para nuestra tin
           estructura a σ 8 px) cada 12 px dentro del relieve: centros de los tramos con tinta > 0,3 (real 4,75; 17-11)
   sep_media  largo del perfil / líneas que lo cruzan, con el papel suelto entre filas y espolones (real 7,4)
   gruesos fracción de tramos de más de 4,5 px (trazos que se funden en manchas; real 0,14)
+  largo   largo mediano de una línea (px), siguiéndola desde cada cruce del perfil anterior por su propia dirección (tensor
+          de estructura a σ 2,5 px, que se curva con ella) mientras la tinta pase de 0,3, en los dos sentidos (real 23,5; 29-11)
+  largo_medio  su media, con cada línea topada a 160 px (real 33,9): las líneas largas de ladera a vaguada del grabador
 Uso: python3 execution/medir_grabado.py imagen…
 """
 import sys
@@ -47,7 +50,8 @@ def medir(ruta):
     tl = gaussian_filter(tt, 6)
     sel = m & (tl > 0.12)
     if not m.any():
-        return {'tinta': 0.0, 'tono75': 0.0, 'huecos': 1.0, 'coh': 0.0, 'relieve': 0.0, 'sep': 0.0, 'sep_media': 0.0, 'gruesos': 0.0}
+        return {'tinta': 0.0, 'tono75': 0.0, 'huecos': 1.0, 'coh': 0.0, 'relieve': 0.0, 'sep': 0.0, 'sep_media': 0.0, 'gruesos': 0.0,
+                'largo': 0.0, 'largo_medio': 0.0}
     d = {'tinta': round(float(tt[m].mean()), 3), 'tono75': round(float(np.percentile(tl[m], 75)), 3),
          'huecos': round(float((tc[mc] < 0.06).mean()), 3) if mc.any() else 1.0,
          'coh': round(float(np.median(coh[sel])), 3) if sel.any() else 0.0, 'relieve': round(float(m.mean()), 3)}
@@ -62,7 +66,7 @@ def separacion(t, m, umbral=0.3, largo=48, paso=12):
     jxx, jyy, jxy = (gaussian_filter(q, 8) for q in (gx * gx, gy * gy, gx * gy))
     ang = 0.5 * np.arctan2(2 * jxy, jxx - jyy)  # dirección del gradiente de la tinta: perpendicular a los trazos
     s = np.arange(-largo / 2, largo / 2, 0.5)
-    dens, vecinas, anchos = [], [], []
+    dens, vecinas, anchos, cy, cx = [], [], [], [], []
     for y in range(largo, H - largo, paso):
         for x in range(largo, W - largo, paso):
             if not m[y, x]:
@@ -77,11 +81,45 @@ def separacion(t, m, umbral=0.3, largo=48, paso=12):
                 if len(f):
                     cen.append((i + f[0]) / 2)
                     anchos.append((f[0] - i) * 0.5)
+                    k = int(round((i + f[0]) / 2))
+                    cy.append(y + s[k] * np.sin(a))
+                    cx.append(x + s[k] * np.cos(a))
             vecinas.extend(np.diff(cen) * 0.5)
     if not vecinas:
-        return {'sep': 0.0, 'sep_media': 0.0, 'gruesos': 0.0}
+        return {'sep': 0.0, 'sep_media': 0.0, 'gruesos': 0.0, 'largo': 0.0, 'largo_medio': 0.0}
+    L = largo_lineas(t, np.array(cy), np.array(cx), umbral)
     return {'sep': round(float(np.median(vecinas)), 2), 'sep_media': round(1 / max(float(np.mean(dens)), 1e-6), 2),
-            'gruesos': round(float((np.array(anchos) > 4.5).mean()), 3)}
+            'gruesos': round(float((np.array(anchos) > 4.5).mean()), 3),
+            'largo': round(float(np.median(L)), 1), 'largo_medio': round(float(L.mean()), 1)}
+
+
+def largo_lineas(t, py, px, umbral=0.3, tope=80):
+    """Largo (px) de la línea que pasa por cada punto (py, px), siguiéndola por su dirección local en los dos sentidos."""
+    H, W = t.shape
+    gy, gx = np.gradient(gaussian_filter(t, 1.0))
+    kxx, kyy, kxy = (gaussian_filter(q, 2.5) for q in (gx * gx, gy * gy, gx * gy))
+    ang = 0.5 * np.arctan2(2 * kxy, kxx - kyy) + np.pi / 2  # a lo largo del trazo (perpendicular al gradiente)
+    uy, ux = np.sin(ang), np.cos(ang)
+    L = np.zeros(len(py))
+    for sentido in (1, -1):
+        y, x = py.astype(np.float64), px.astype(np.float64)
+        vy = map_coordinates(uy, [y, x], order=1) * sentido
+        vx = map_coordinates(ux, [y, x], order=1) * sentido
+        vivo = np.ones(len(y), bool)
+        for _ in range(int(tope / 0.5)):
+            i = np.flatnonzero(vivo)
+            if not len(i):
+                break
+            dy, dx = map_coordinates(uy, [y[i], x[i]], order=1), map_coordinates(ux, [y[i], x[i]], order=1)
+            sg = np.where(dy * vy[i] + dx * vx[i] < 0, -1.0, 1.0)  # la dirección del tensor no tiene sentido: se sigue la anterior
+            dy, dx = dy * sg, dx * sg
+            y[i] += dy * 0.5
+            x[i] += dx * 0.5
+            vy[i], vx[i] = dy, dx
+            sigue = (y[i] > 2) & (y[i] < H - 3) & (x[i] > 2) & (x[i] < W - 3) & (map_coordinates(t, [y[i], x[i]], order=1) > umbral)
+            L[i[sigue]] += 0.5
+            vivo[i[~sigue]] = False
+    return L
 
 
 if __name__ == '__main__':
