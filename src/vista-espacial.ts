@@ -7,7 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
-import {anotarSujeto, anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador} from './reel';
+import {anotarSujeto, anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador, sujetosCapas} from './reel';
 import * as THREE from 'three';
 import {
   DISOLVER_ESPACIO, DISTANCIA_HITO, distanciaAcople, DURACION_ESPACIO, FASES_ACOPLE, PRELUDIO_ESPACIO, faseAcople, FUENTE_ACOPLE, inicioEspacio, MARCA_CONCEPTO,
@@ -1011,6 +1011,10 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   // Sujetos (29-11): la nave y el objetivo con sus paneles, para que títulos y cifras no los tapen (src/reel.ts,
   // sujetosQueNoSeTapan) y para que el crítico y el juez midan el texto sobre ellos (16:9 t63–66: «PASO 7» sobre la ISS).
   const enOrbita = t >= tr.s0 && alfa >= 1;
+  // Con la vista opaca (alfa 1) el mapa no se ve: sus sujetos (el cohete y la torre de src/mision-starship.ts) no cuentan.
+  // Si no, el título de paso los esquivaba en el render normal y no en el veloz, que no dibuja el mapa tapado (29-11, puerta
+  // de fusion-29: «PASO 4» de t38,9 en otro sitio, fotogramas 1168–1171 hasta 67/255; scripts/prueba-render-veloz.mjs).
+  if (alfa >= 1) for (const [k, s] of sujetosCapas) if (k !== SUJETO_NAVE && k !== SUJETO_OBJETIVO && Math.abs(s.t - t) < 1e-3) sujetosCapas.delete(k);
   anotarSujeto(SUJETO_NAVE, 'starship', enOrbita ? cajaEnPantalla(nave, camM) : null, t);
   anotarSujeto(SUJETO_OBJETIVO, objetivoId || 'objetivo', enOrbita && objetivo?.visible ? cajaEnPantalla(objetivo, camM) : null, t);
   // Con pasos propios del proyecto («PASO 5 · Aproximación», lectura 'paso') el HUD no numera sus fases (decía «3/6» a la
