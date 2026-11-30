@@ -112,7 +112,7 @@ if (!args.includes('--sin-navegador')) {
   rmSync(dir, {recursive: true, force: true});
   const r = spawnSync('node', [join(RAIZ, 'scripts/qa/cazar.mjs'), '--global', '--sin-hojas', `--informe=.tmp/prueba-agua-satelite/qa`,
     '--fotogramas=.tmp/prueba-agua-satelite/f', ...(DIST ? [`--dist=${DIST}`] : [])], {cwd: RAIZ, encoding: 'utf8', timeout: 1200000,
-    env: {...process.env, EE_GLOBAL_T: '10', EE_GLOBAL_ESTILOS: 'satelite,hiperreal,tierra', EE_GLOBAL_SITIOS: 'groenlandia'}});
+    env: {...process.env, EE_GLOBAL_T: '10', EE_GLOBAL_ESTILOS: 'satelite,hiperreal,tierra', EE_GLOBAL_SITIOS: 'groenlandia,marsella'}});
   for (const estilo of ['satelite', 'hiperreal', 'tierra']) {
   const f17 = join(dir, `global-groenlandia-${estilo}-t10.jpg`);
   if (!existsSync(f17)) mal(`el cazador no dio los fotogramas de Nuuk:\n${(r.stdout ?? '') + (r.stderr ?? '')}`.slice(0, 2000));
@@ -169,6 +169,25 @@ print(float(m.mean()))`, f17], {encoding: 'utf8'}));
     const minRel = estilo === 'tierra' ? 0.007 : 0.015;
     if (rel != null && rel < minRel) mal(`Nuuk z17 ${estilo}: el mar no tiene oleaje (detalle ${mar.fino.toFixed(2)} = ${(100 * rel).toFixed(2)} % de su luz < ${(100 * minRel).toFixed(1)} %)`);
   }
+  }
+  // Puerto de Marsella en Tierra a z17 (29-11, juez absoluto del coordinador): el agua de dársena con el tono de la foto del
+  // sitio. Con el color regional (el Mediterráneo abierto, agua-color.jpg a ~10 km) el Vieux-Port salía azul noche (5, 7, 19;
+  // G/B 0,37); Esri del mismo encuadre: verde casi negro (en el agua oscura, sin pantalanes ni barcos: 3, 13, 10; G/B 1,30, luz
+  // 0,035). Antes del agua fiel (23-11), gris azulado y claro (12, 21, 26; G/B 0,81, luz 0,076) con una franja clara en el muelle.
+  const fm = join(dir, 'global-marsella-tierra-t10.jpg');
+  if (!existsSync(fm)) mal('el cazador no dio el fotograma de Marsella en Tierra');
+  else {
+    const p = JSON.parse(execFileSync('python3', ['-c', `
+import json,sys
+import numpy as np
+from PIL import Image
+a=np.asarray(Image.open(sys.argv[1]).convert('RGB').resize((960,540)),dtype=float)
+r=a[300:540,250:900].reshape(-1,3); w=r[r.sum(1)<180]  # agua oscura (fuera pantalanes, barcos y muelles claros)
+m=np.median(w,0)
+print(json.dumps({'frac':len(w)/len(r),'rgb':[float(v) for v in m],'gb':float(m[1]/max(m[2],1)),'luz':float(np.median(w.mean(1))/255)}))`, fm], {encoding: 'utf8'}));
+    console.log(`Marsella z17 tierra, puerto: (${p.rgb.map((v) => v.toFixed(0)).join(', ')}) · G/B ${p.gb.toFixed(2)} · luz ${p.luz.toFixed(3)} (Esri, misma medida: 3, 13, 10 · 1,30 · 0,035)`);
+    if (p.gb < 0.95) mal(`Marsella z17 tierra: el agua del puerto no tiene el tono de la foto (G/B ${p.gb.toFixed(2)}; Esri 1,30)`);
+    if (p.luz > 0.065) mal(`Marsella z17 tierra: el agua del puerto sale clara (luz ${p.luz.toFixed(3)}; Esri 0,035)`);
   }
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');

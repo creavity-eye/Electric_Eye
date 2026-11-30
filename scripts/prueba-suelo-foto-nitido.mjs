@@ -217,7 +217,18 @@ b=d['b']; m.crop((int(b[0]-tx0*256),int(b[1]-ty0*256),int(b[2]-tx0*256),int(b[3]
 const casos = [];
 for (const z of [14, 17]) {
   casos.push([z, 'satélite y Tierra (g de AJUSTES_COBERTURA)', await emular(z, AJUSTES_COBERTURA.satelite.g, join(tmp, `jarkov-z${z}.png`)), true]);
-  casos.push([z, 'grano a 0,45 (antes)', await emular(z, 0.45, join(tmp, `jarkov-z${z}-g045.png`)), false]);
+  if (z === 14) casos.push([z, 'grano a 0,45 (antes)', await emular(z, 0.45, join(tmp, `jarkov-z${z}-g045.png`)), false]);
+}
+// Malo conocido a z17 (29-11): el campo de foto liso a 2 px lo juzga campo_foto del detector (la foto de Esri del encuadre da
+// 3,53 y pasa), así que el malo ya no es «menos grano» sino el mismo cuadro AMPLIADO ×2 (la foto sobreescalada de siempre).
+{
+  const bueno = casos.find((c) => c[0] === 17)[2], x2 = join(tmp, 'jarkov-z17-x2-incl45.png');
+  execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+a=Image.open(sys.argv[1]); w,h=a.size
+a.crop((w//4,h//4,3*w//4,3*h//4)).resize((w,h),Image.BILINEAR).save(sys.argv[2])`, bueno, x2]);
+  casos.push([17, 'el mismo ampliado ×2 (malo conocido)', x2, false]);
 }
 const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bache.py'), ...casos.map((c) => c[2]), '--json'], {encoding: 'utf8'}).stdout);
 // Campo como la foto real (23-11, encargo jarkov-nuuk-real; execution/medir_campo.py sobre la franja cercana): la foto de Esri
@@ -226,15 +237,20 @@ const det = JSON.parse(spawnSync('python3', [join(RAIZ, 'execution/detector_bach
 const campo = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_campo.py'), casos[2][2], '--json'], {encoding: 'utf8'}))[casos[2][2]];
 console.log(`Járkov z17, campo: motas ${campo.motas} ‰ · fino ${campo.fino} · líneas ${campo.lineas} · G/R ${campo['G/R']} (Esri: 0,06 · 1,55 · 0,40 · 1,11; main 3,9 · 3,4 · 0,21 · 0,99)`);
 if (campo.motas > 0.6) mal(`Járkov z17: campo moteado (${campo.motas} ‰ de motas; Esri 0,06)`);
-if (campo.fino > 2.5) mal(`Járkov z17: grano del campo más fuerte que la foto (fino ${campo.fino}; Esri 1,55)`);
+// Juez absoluto del coordinador (29-11): con líneas 0,61 y fino 2,44 aquí (0,63 y 3,65 en el navegador) el campo se leía como
+// pinceladas o barrido de movimiento; la foto de Esri, 0,40 y 1,55. Se exige la medida de Esri (el navegador da ~×2 el fino).
+if (campo.fino > 1.5) mal(`Járkov z17: grano del campo más fuerte que la foto (fino ${campo.fino}; Esri 1,55)`);
 if (campo.lineas < 0.3) mal(`Járkov z17: el detalle del campo no va en líneas de siembra (coherencia ${campo.lineas}; Esri 0,40)`);
+if (campo.lineas > 0.5) mal(`Járkov z17: vetas de siembra como pinceladas (coherencia ${campo.lineas}; Esri 0,40)`);
 if (campo['G/R'] < 1.02) mal(`Járkov z17: campo beige (G/R ${campo['G/R']}; la foto del sitio 1,07–1,11): ¿tinte de rastrojo inventado?`);
 for (const [z, nombre, r, bueno] of casos) {
-  const d = det[r], borron = d.nitidez < 6.5;
+  // Veredicto del detector (29-11): un campo de foto real liso a 2 px lo juzga campo_foto (Esri real del encuadre 3,53 pasa, la
+  // misma ampliada ×2 cae), no la nitidez sola.
+  const d = det[r], borron = (d.fallos ?? []).includes('borron');
   console.log(`Járkov z${z}, ${nombre}: nitidez ${d.nitidez} · liso ${d.liso} · trama ${d.trama} (foto real de Esri en la misma geometría: ${z === 14 ? '13,2' : '8,8'})`);
-  if (bueno && borron) mal(`Járkov z${z}: borrón (nitidez ${d.nitidez} < 6,5)`);
+  if (bueno && borron) mal(`Járkov z${z}: borrón (nitidez ${d.nitidez}; el detector lo da por borrón)`);
   if (bueno && d.trama > 0.3) mal(`Járkov z${z}: trama ${d.trama}`);
-  if (!bueno && !borron) mal(`Járkov z${z}: con el grano a 0,45 ya no hay borrón (${d.nitidez}): la prueba no distingue`);
+  if (!bueno && !borron) mal(`Járkov z${z}, ${nombre}: ya no hay borrón (${d.nitidez}): la prueba no distingue`);
 }
 console.log(fallos ? `${fallos} FALLOS` : 'TODO BIEN');
 process.exit(fallos ? 1 : 0);
