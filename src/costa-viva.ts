@@ -15,6 +15,7 @@
 // Determinista: el mismo fotograma da los mismos píxeles (sin reloj interno ni azar).
 import type {CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre} from 'maplibre-gl';
 import {GLSL_RECORTES, muestreadorDatos, recortesTeselas, soltarMuestreadores} from './teselas-solape';
+import {pesoAguaCalle} from './agua-viva';
 
 export const ID_COSTA = 'costa-viva';
 export const FUENTE_COSTA = 'costa';
@@ -48,6 +49,7 @@ in vec2 v_q;
 uniform sampler2D u_costa;
 uniform float u_paso;      // 0 = multiplicar (profundidad, arena mojada), 1 = encima (espuma, brillo, tintas)
 uniform float u_foto;
+uniform float u_tinta;    // peso de la tinta somera y del filete de rompiente de los estilos gráficos (Tierra la cede a escala de calle: pesoAguaCalle)
 uniform float u_t;
 uniform float u_op;
 uniform vec3 u_mar;        // color del mar del estilo (lineal 0..1, sRGB)
@@ -144,7 +146,7 @@ void main() {
     float at = (1.0 - smoothstep(0.0, 1.0, k)) * 0.75 * mar;
     // Junto a muelles y dentro de dársenas (poca exposición al mar abierto) no hay fondo de arena somero: sin franja
     // clara pegada al muelle (crítico 12-11, Marsella atlas z17, Vieux-Port).
-    at *= mix(0.15, 1.0, expo);
+    at *= mix(0.15, 1.0, expo) * u_tinta;
     col = claro * at; alfa = at;
   } else {
     // Agua de dársena y de puerto a escala de calle (z ≥ 16): la foto de 10 m sobreescalada no tiene agua sino un borrón
@@ -184,10 +186,12 @@ void main() {
   float lengua = exp(-abs(d - vaiven - 1.0) / 1.6) * smoothstep(0.3, 0.6, fbm(v_q * 2.0, 4.0) + 0.2) * mar;
   float ver = smoothstep(2.0, 5.0, lam / pxm);
   float espuma = mix(media, max(max(cresta, 0.85 * lengua), 0.6 * media), ver);
-  // Estilos gráficos: la rompiente es un filete blanco legible (≥ 2,5 px) aunque la zona de surf mida 1–2 px.
+  // Estilos gráficos: la rompiente es un filete blanco legible (≥ 2,5 px) aunque la zona de surf mida 1–2 px. Tierra a escala
+  // de calle (u_tinta, 29-11) es foto: el filete, de 11–42 m de ancho al 55–80 %, era la franja gris clara entre las rocas y
+  // el mar oscuro de Nuuk z17 (el 6 % del cuadro; Bing aéreo, 0,2 %); cede con la tinta somera.
   if (u_foto < 0.5) {
     float filete = (1.0 - smoothstep(max(surf * 0.5, 1.2 * pxm), max(surf, 2.5 * pxm), d)) * mar;
-    espuma = max(espuma, filete * (0.55 + 0.25 * jirones));
+    espuma = max(espuma, filete * (0.55 + 0.25 * jirones) * u_tinta);
   }
   espuma = clamp(espuma * expo, 0.0, 0.9);
   vec3 blanco = vec3(0.95, 0.97, 0.98);
@@ -249,6 +253,8 @@ export class CapaCosta implements CustomLayerInterface {
   renderingMode = '2d' as const;
   t = 0;
   foto = false;
+  /** La tinta somera cede al agua fiel a escala de calle (Tierra). */
+  cedeCalle = false;
   mar: [number, number, number] = [0.56, 0.70, 0.77];
   sol = {azimut: 230, elevacion: 20, calidez: 0.5};
   private map?: MapLibre;
@@ -294,7 +300,7 @@ export class CapaCosta implements CustomLayerInterface {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`costa-viva: ${gl.getProgramInfoLog(p)}`);
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of ['u_projection_matrix', 'u_projection_tile_mercator_coords', 'u_projection_clipping_plane',
-      'u_projection_transition', 'u_projection_fallback_matrix', 'u_org', 'u_costa', 'u_paso', 'u_foto', 'u_t', 'u_op',
+      'u_projection_transition', 'u_projection_fallback_matrix', 'u_org', 'u_costa', 'u_paso', 'u_foto', 'u_tinta', 'u_t', 'u_op',
       'u_mar', 'u_sol', 'u_cam', 'u_der', 'u_arr', 'u_tanfov', 'u_res', 'u_calidez', 'u_diag', 'u_recortes']) u[n] = gl.getUniformLocation(p, n);
     const r = {p, u};
     this.progs.set(sd.variantName, r);
@@ -331,6 +337,10 @@ export class CapaCosta implements CustomLayerInterface {
     gl.uniform1f(u.u_t, this.t);
     gl.uniform1f(u.u_op, op);
     gl.uniform1f(u.u_foto, this.foto ? 1 : 0);
+    // Tierra a escala de calle (23-11): el agua es la fiel a la foto (src/agua-viva.ts, soloCalle) y la tinta somera de carta,
+    // pintada encima en el azul de atlas aclarado, era la franja clara en escalones de Nuuk z17; cede en la misma rampa.
+    const latC = map.getCenter().lat, mPx = (40075016.686 * Math.cos((latC * Math.PI) / 180)) / (512 * 2 ** zoom);
+    gl.uniform1f(u.u_tinta, this.cedeCalle ? 1 - pesoAguaCalle(mPx) : 1);
     gl.uniform3fv(u.u_mar, this.mar);
     gl.uniform3fv(u.u_sol, sol);
     gl.uniform3fv(u.u_cam, cam);
@@ -447,6 +457,8 @@ export const fijarCosta = (map: MapLibre, activa: boolean, t: number, estilo: st
     map.addLayer(capa, antes);
   }
   const foto = ESTILOS_FOTO_COSTA.includes(estilo);
+  const cede = estilo === 'tierra';
+  if (capa.cedeCalle !== cede) { capa.cedeCalle = cede; map.triggerRepaint(); }
   const mar = colorMar(map) ?? capa.mar;
   const s = sol ? {azimut: sol.azimut, elevacion: sol.elevacion, calidez: sol.calidez ?? 0.5} : capa.sol;
   const cambia = capa.t !== t || capa.foto !== foto || capa.mar.join() !== mar.join() ||

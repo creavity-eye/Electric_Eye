@@ -2923,7 +2923,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   // Agua viva del estilo hiperreal (src/agua-viva.ts): el oleaje avanza solo con el tiempo del vídeo.
   // Hiperreal: agua fotorrealista; estilos gráficos: mar de cartografía (isobatas y tono de imprenta). Sin trama repetida.
   medir('ae.fijarAgua', () => fijarAgua(map, !['noche', 'luces', 'noche-dramatica'].includes(p.estilo), t, solMapa(p.opciones, map.getCenter().lat),
-    p.estilo !== 'hiperreal' && p.estilo !== 'satelite', p.estilo === 'satelite')); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
+    // Tierra (23-11): a escala de calle es foto, con el agua fiel del satélite (Nuuk z17 era el azul de atlas del plano, luz 0,26).
+    !['hiperreal', 'satelite', 'tierra'].includes(p.estilo), p.estilo === 'satelite' || p.estilo === 'tierra', p.estilo === 'tierra')); // tráfico, calzada, agua… (src/ciudad-vida3d.ts), con el tiempo del vídeo
   // Costa viva a escala de ciudad (src/costa-viva.ts): espuma, someras→profundas, brillo y arena mojada en todos los estilos.
   // De noche no (23-11, encargo noche-luz-iss): la espuma, la tinta somera y el brillo son luz del día; con la luna y la cámara
   // expuesta para las luces el agua junto a la orilla es oscura (ISS035-E-8056), y en noche dramática a z12 la costa salía

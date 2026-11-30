@@ -168,6 +168,38 @@ def escalera(ruta, T=64):
     return round(tot / max(1, n) * 1000, 3)
 
 
+def campo_foto(ruta, nit, umbral):
+    """Campo de cultivo de foto real a escala de calle (29-11, encargo jarkov-nuuk-real; juez absoluto del coordinador).
+
+    Un campo sembrado en una foto aérea de 0,3–1 m es liso a 2 px: la foto de Esri de Járkov z17 del encuadre del barrido,
+    inclinada 45°, da nitidez 3,53 (umbral 6,5) y el detector la daba por borrón; para pasarlo el campo pintado llevaba
+    vetas de siembra el doble de marcadas que la foto (líneas 0,63 frente a 0,40). Lo que separa la foto real de un campo
+    de su misma foto AMPLIADA es la caída del detalle de 4 px frente al de 8 px (mediana del |Laplaciano| con la imagen
+    reducida ×2 y ×4): Esri real 0,88, Esri ampliada ×2 0,48, EOX ×16 0,50. Solo cuenta en lo que es un campo (franja
+    cercana de execution/medir_campo.py: sin motas —≤ 0,6 ‰ claras y oscuras: Esri 0,06—, luz 0,2–0,6, verde o pardo con
+    G ≥ R y B < G), con al menos 0,45 × el umbral: la nieve, la selva, la noche y las cartas lisas siguen cayendo
+    (malo-borron-* de scripts/qa/referencias-detector: chamonix, selva, noche dramática, hipsométrico).
+    """
+    if nit is None or nit < 0.45 * umbral:
+        return False
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from medir_campo import medir as medir_campo_
+    c = medir_campo_(ruta)
+    col = c['color']
+    if not (c['motas'] <= 0.6 and c['motas_osc'] <= 0.6 and 0.2 <= c['luz'] <= 0.6 and c['G/R'] >= 1.0 and col[2] < col[1]):
+        return False
+    im = Image.open(ruta).convert('L')
+    w, h = im.size
+    a = np.asarray(im.resize((960, round(960 * h / w)), Image.BILINEAR), dtype=np.float32)
+    H, W = a.shape
+    b = a[int(H * .3):int(H * .75), int(W * .05):int(W * .95)]
+
+    def lap_red(k):
+        r = np.asarray(Image.fromarray(b).resize((b.shape[1] // k, b.shape[0] // k), Image.BOX), dtype=np.float32)
+        return float(np.median(np.abs(r[1:-1, 1:-1] * 4 - r[:-2, 1:-1] - r[2:, 1:-1] - r[1:-1, :-2] - r[1:-1, 2:])))
+    return lap_red(2) / max(lap_red(4), 1e-3) >= 0.75
+
+
 def nitidez(ruta, sin_mar_carta=False, sin_tinta=False, foto=False):
     """Detalle a escala de 2 px (mediana del |Laplaciano| por bloques en la banda central, sin el desenfoque de lente de
     arriba y abajo), siempre a 960 de ancho (el cazador renderiza a 960×540 y el circuito a 1920×1080). Borrón de foto
@@ -445,7 +477,11 @@ def main(argv):
         # 2 km por píxel es liso de verdad (Sahara de Tamanrasset a z6: EOX 1,39, Esri 2,73, luz 0,83–0,93) y caía con el
         # umbral de 3; allí cuenta 0,4 × el umbral (1,2): la foto real pasa y la misma ampliada ×2 (EOX 0,67) sigue cayendo.
         umbral_nit = min_nitidez * 0.4 if '--carta' not in argv and min_nitidez < 6.5 and luz_banda(r) >= 0.45 else min_nitidez
-        if not m['espacio'] and not oceano and ((nit < umbral_nit and not exento) or borron_carta):
+        # Campo de cultivo de foto real (29-11): liso a 2 px como la foto de Esri, pero sin la caída de una ampliación.
+        # También con --carta: Tierra va como carta en el cazador y a escala de calle es foto (Járkov z17, detalle 5,6); las
+        # cartas lisas no son campo (luz > 0,6, motas, o sin la caída de detalle de una foto: malo-borron-*-atlas-*).
+        m['campo_foto'] = bool(nit is not None and nit < umbral_nit and campo_foto(r, nit, umbral_nit))
+        if not m['espacio'] and not oceano and ((nit < umbral_nit and not exento and not m['campo_foto']) or borron_carta):
             malo.append('borron')
         # Rayas solo cuentan en zonas de poco detalle (el grano rayado sobre un borrón; los campos y calles reales también
         # cargan un eje de la FFT pero con mucho detalle). Con mar de carta (> 0,3, el mismo umbral que exime liso y

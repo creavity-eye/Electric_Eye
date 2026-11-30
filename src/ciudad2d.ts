@@ -273,7 +273,11 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
         'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 7.5, 0, 8.5, 1])}},
     {id: 'plano-agua', type: 'fill', source: S, 'source-layer': 'water', minzoom: Z0,
       filter: e(['all', sinTunel, ['!=', ['get', 'class'], 'swimming_pool']]),
-      paint: {'fill-color': aguaPoligono, 'fill-opacity': entrada(), 'fill-antialias': true}},
+      // Sobre la foto (Tierra), el mar de OSM en el azul del estilo cede a escala de calle (z13 → z15) al agua fiel a la foto
+      // (src/agua-viva.ts soloCalle, 23-11): donde el agua viva no llega (junto a la orilla) asomaba en una franja azul clara.
+      paint: {'fill-color': aguaPoligono, 'fill-opacity': p.sobreFoto
+        ? e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, 1, Math.max(13, ZOOM_CIUDAD + 0.1), 1, 15, ['match', ['get', 'class'], 'ocean', 0, 1]])
+        : entrada(), 'fill-antialias': true}},
     {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
       paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,

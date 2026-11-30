@@ -791,7 +791,7 @@ class Renderizador {
   private async esperarListo(t?: number) {
     const m = this.map;
     // Color del agua por región (src/agua-viva.ts): una imagen propia que MapLibre no cuenta como tesela pendiente.
-    if (this.p.estilo === 'hiperreal' || this.p.estilo === 'satelite') await colorAguaListo();
+    if (this.p.estilo === 'hiperreal' || this.p.estilo === 'satelite' || this.p.estilo === 'tierra') await colorAguaListo();
     const t0 = performance.now();
     // Red caída o tesela que no llega: no bloquear para siempre. Pero «lento» no es «colgado» (13-11, render del PC: con la
     // cámara de seguimiento la cobertura pide ~840 teselas que el servidor pinta una a una y tres fotogramas seguidos
