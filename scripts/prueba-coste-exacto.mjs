@@ -136,6 +136,32 @@ ok(/if \((?:u_fiel < 0\.999 && )?max\(max\(T\.r, T\.g\), T\.b\) > 1e-12\) \{/.te
   ok(abiertoP && abierto && abiertoP.replace(' * cerca', '') === abierto, 'agua: el descarte sin cobertura repite la expresión de «abierto» (× cerca, y cob en el pase de costa)');
 }
 
+// 5. Agua: variantes del sombreador por pase (30-11, puerta de la fusión 29). En SwiftShader una rama de uniforme se ejecuta
+//    enmascarada aunque ningún píxel la tome (un descarte al principio costaba lo mismo que el agua entera), así que las ramas
+//    que un pase no usa se quitan al compilar (#if EE_*). Cada #if debe envolver la MISMA condición de uniforme que sustituye,
+//    y su #define salir de la misma cuenta que ese uniforme en render() (si no, una variante quitaría algo que se ve).
+{
+  const av = leer('src/agua-viva.ts');
+  const envuelve = (def, cond) => new RegExp(`#if ${def}\\n\\s*${cond}`).test(av);
+  ok(envuelve('EE_CARTA', String.raw`if \(u_carta > 0\.5\) \{`), 'agua: EE_CARTA envuelve la rama de carta (u_carta > 0,5)');
+  ok(envuelve('EE_COSTA', String.raw`if \(u_modoCosta > 0\.5\) \{`), 'agua: EE_COSTA envuelve el pase de costa (u_modoCosta > 0,5)');
+  ok(envuelve('EE_ORILLA', String.raw`if \(wFoto > 0\.0\) \{`) && /float wFoto = u_orillaPlano \* smoothstep/.test(av), 'agua: EE_ORILLA envuelve el agua fiel hasta la orilla (wFoto = u_orillaPlano · …)');
+  ok(/#if EE_COLOR\n\s*float veta = 0\.0;[^\n]*\n#else\n\s*float veta = pVeta > 0\.0 && u_hayColor < 0\.5 \?/.test(av), 'agua: EE_COLOR solo quita las vetas que u_hayColor = 1 ya apagaba');
+  ok(/#if EE_SLICK\n\s*float slick = verSlick > 0\.0 \?[^\n]*\n#else\n\s*float slick = 0\.0;/.test(av) && /float verSlick = smoothstep\(9\.5, 12\.0, u_zoom\);/.test(av),
+    'agua: EE_SLICK solo quita los «slicks» con verSlick = 0 (zoom ≤ 9,5)');
+  // Los #define, con las mismas cuentas que los uniformes.
+  ok(/#define EE_CARTA \$\{this\.carta \? 1 : 0\}/.test(av) && /gl\.uniform1f\(u\.u_carta, this\.carta \? 1 : 0\)/.test(av), 'agua: EE_CARTA = u_carta (this.carta)');
+  ok(/#define EE_COLOR \$\{colorAgua\.listo \? 1 : 0\}/.test(av) && /gl\.uniform1f\(u\.u_hayColor, colorAgua\.listo \? 1 : 0\)/.test(av), 'agua: EE_COLOR = u_hayColor (colorAgua.listo)');
+  ok(/#define EE_SLICK \$\{Math\.fround\(zoomV\) > 9\.5 \? 1 : 0\}/.test(av) && /const zoomV = map\.getZoom\(\);/.test(av) && /gl\.uniform1f\(u\.u_zoom, zoom\);/.test(av) && /const zoom = map\.getZoom\(\);/.test(av),
+    'agua: EE_SLICK con el mismo zoom en float32 que u_zoom');
+  const wC = av.match(/const wCosta = (.*);/)?.[1], wCV = av.match(/const wCostaV = (.*);/)?.[1];
+  ok(wC && wCV && wCV.replace(/gestorCostaV/g, 'gestorCosta').replace(/zoomV/g, 'zoom') === wC && /#define EE_COSTA \$\{wCostaV > 0 && gestorCostaV \? 1 : 0\}/.test(av)
+    && /if \(wCosta > 0 && gestorCosta\) \{\n\s*gl\.uniform1f\(u\.u_modoCosta, 1\);/.test(av), 'agua: EE_COSTA = el pase de costa de este render (misma cuenta de wCosta)');
+  ok(/const orillaV = this\.sobrePlano \? pesoAguaCalle\(mPx\) : 0;/.test(av) && /gl\.uniform1f\(u\.u_orillaPlano, this\.sobrePlano \? pesoAguaCalle\(mPx\) : 0\);/.test(av)
+    && /#define EE_ORILLA \$\{Math\.fround\(orillaV\) > 0 \? 1 : 0\}/.test(av), 'agua: EE_ORILLA = u_orillaPlano > 0 (float32)');
+  ok(/const clave = `\$\{sd\.variantName\}\|\$\{variantes\}`;/.test(av), 'agua: un programa por variante de proyección y de ramas');
+}
+
 // 4. Rótulos de país del hiperreal (src/rotulos-hiperreal.ts, 30-11): ~1,4 s por vista en el render de prueba-agua-viva (en un
 //    vídeo con la cámara en marcha, por fotograma). La búsqueda por cajas de polígono y las cotas de la puntuación deben dar
 //    EXACTAMENTE los mismos puntos que la búsqueda de antes (aquí copiada) en vistas de varios mares.

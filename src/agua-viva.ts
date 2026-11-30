@@ -298,6 +298,7 @@ void main() {
   // (~1,2 km) dice tierra y la foto y OSM dicen mar (t = 27 s), y sin velo aparte de la costa viva.
   float cob = 1.0;
   float dOsmMar = 0.0;
+#if EE_COSTA
   if (u_modoCosta > 0.5) {
     vec4 cc = textureLod(u_costa, v_t, 0.0);
     float sd = (cc.r * 255.0 - 128.0) / 127.0;
@@ -331,6 +332,7 @@ void main() {
     prof = max(prof, 2.0 + min(dOsm, 3000.0) / 150.0);
     dOsmMar = dOsm;
   }
+#endif
   if (mar <= 0.0) discard;
   if (u_diag.x > 0.5) {
     // Diagnóstico: tono por tesela y bandas de profundidad cada 10 m (más oscuro = más hondo).
@@ -365,6 +367,7 @@ void main() {
   float cerca = mix(1.0, max(smoothstep(25.0, 120.0, prof), lejosOrilla), u_ciudad);
   if (u_modoCosta > 0.5) { lejosTierra = 1.0; cerca = 1.0; }
 
+#if EE_CARTA
   if (u_carta > 0.5) {
     // Mar de atlas impreso (referentes: National Geographic / Times Atlas, láminas de batimetría): el color lo pone el
     // degradado GEBCO de debajo; aquí solo isobatas finas (200, 1000 y cada 1000 m) y un moteado de tinta muy suave,
@@ -393,6 +396,7 @@ void main() {
     fragColor = (tinta + luz * (1.0 - lin)) * mar * u_opacidad * (1.0 - u_ciudad);
     return;
   }
+#endif
 
   // Sin cobertura (abierto = 0: la orilla fina de src/costa-viva.ts a escala de ciudad, la plataforma lejos del mar abierto,
   // escala de planeta) la capa no deja nada (mezcla premultiplicada): se descarta antes del oleaje, los destellos y los
@@ -473,7 +477,11 @@ void main() {
   vec2 vv = mat2(0.94, 0.34, -0.34, 0.94) * v_m; // vetas giradas ~20° hacia el viento del noroeste
   // Las vetas solo pesan de z7 a z14 y solo en el azul propio (con color por región, «hondo» no se usa): fuera, ni se calculan.
   float pVeta = smoothstep(7.0, 10.0, u_zoom) * (1.0 - smoothstep(12.0, 14.0, u_zoom));
+#if EE_COLOR
+  float veta = 0.0;  // con color por región (u_hayColor = 1) la condición de abajo es falsa
+#else
   float veta = pVeta > 0.0 && u_hayColor < 0.5 ? fbm(vec2(vv.x * 6.0, vv.y * 22.0) + 8.3) - 0.5 : 0.0;
+#endif
   float hondoVar = 0.32 * gran + 0.12 * med + 0.22 * meso + 0.16 * veta * pVeta;
   vec3 hondo = vec3(0.065, 0.255, 0.37) * (1.0 + hondoVar) + vec3(-0.01, 0.02, 0.0) * (gran + meso);
   // Plataforma (10–60 m, aguas costeras «caso 2» con sedimento y fitoplancton): verde azulado gris, no turquesa de
@@ -554,7 +562,11 @@ void main() {
   // foto aérea cuando las olas aún no se resuelven. Ruido anclado al mundo y no periódico (sin trama).
   vec2 wsl = mat2(0.94, 0.34, -0.34, 0.94) * mod(v_m * 130.0, 512.0);
   float verSlick = smoothstep(9.5, 12.0, u_zoom);
+#if EE_SLICK
   float slick = verSlick > 0.0 ? fbm(vec2(wsl.x, wsl.y * 3.5) + 3.7) - 0.5 : 0.0;  // bajo z9,5 no se ve: no se calcula
+#else
+  float slick = 0.0;  // zoom ≤ 9,5: verSlick = 0
+#endif
   // Las vetas, el relieve del oleaje y el mar de fondo son luz reflejada que se SUMA (cielo según la pendiente): al quitar el
   // aire de la columna al agua fiel su contraste no baja con ella (Nuuk z17: el oleaje caía de 0,4 a 0,2 niveles, por debajo
   // de la foto ampliada). Se modula el cuerpo con el aire puesto y luego se quita el aire.
@@ -616,12 +628,14 @@ void main() {
   // Pegado a la orilla (< 4–25 m de la de OSM) sigue el color regional: allí la foto trae la espuma y las rocas claras del
   // mosaico (Nuuk: un filete claro en escalones, franja 1,6 → 2,4 % del cuadro con la foto hasta la orilla).
   float wFoto = u_orillaPlano * smoothstep(4.0, 25.0, dOsmMar);
+#if EE_ORILLA
   if (wFoto > 0.0) {
     float aBody = aCuerpo * (1.0 - F);
     float modu = clamp(dot(cuerpo, vec3(0.2126, 0.7152, 0.0722)) / dot(cuerpoBase, vec3(0.2126, 0.7152, 0.0722)), 0.5, 2.0);
     suma -= cuerpo * aBody * wFoto;
     a = clamp(a - aBody * 0.47 * modu * wFoto, 0.0, 1.0);
   }
+#endif
   fragColor = vec4(suma, a) * mar * u_opacidad * abierto;
   if (u_diag.z > 0.5) fragColor = vec4(vec3(a * mar * abierto), 1.0);                        // diagnóstico: cobertura
   if (u_diag.z > 1.5) fragColor = vec4(suma / max(a, 1e-3), 1.0);                             // diagnóstico: color
@@ -757,8 +771,16 @@ export class CapaAgua implements CustomLayerInterface {
     if (this.ibo) gl.deleteBuffer(this.ibo);
   }
 
-  private programa(gl: WebGL2RenderingContext, sd: CustomRenderMethodInput['shaderData']) {
-    const ya = this.progs.get(sd.variantName);
+  /**
+   * Programa de la variante de proyección de MapLibre y de las ramas del sombreador que este pase usa (`variantes`: los
+   * #define de EE_CARTA, EE_COLOR, EE_SLICK, EE_COSTA y EE_ORILLA; ver FRAG). 30-11, coste: en SwiftShader (la puerta, el
+   * render sin tarjeta) una rama `if` de uniforme se ejecuta enmascarada aunque no la tome ningún píxel —un descarte al
+   * principio del sombreador costaba lo mismo que el agua entera (5198 frente a 5245 ms/fotograma)—, así que lo que no se
+   * usa en un pase se quita al compilar. Cada #define vale lo mismo que la condición del uniforme que sustituye: misma imagen.
+   */
+  private programa(gl: WebGL2RenderingContext, sd: CustomRenderMethodInput['shaderData'], variantes: string) {
+    const clave = `${sd.variantName}|${variantes}`;
+    const ya = this.progs.get(clave);
     if (ya) return ya;
     const sh = (tipo: number, src: string) => {
       const s = gl.createShader(tipo)!;
@@ -769,7 +791,7 @@ export class CapaAgua implements CustomLayerInterface {
     };
     const p = gl.createProgram()!;
     gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT(sd.vertexShaderPrelude, sd.define)));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG.replace('precision highp float;', `${variantes}\nprecision highp float;`)));
     gl.bindAttribLocation(p, 0, 'a_pos');
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`agua-viva: ${gl.getProgramInfoLog(p)}`);
@@ -780,7 +802,7 @@ export class CapaAgua implements CustomLayerInterface {
       u[n] = gl.getUniformLocation(p, n);
     }
     const r = {p, u};
-    this.progs.set(sd.variantName, r);
+    this.progs.set(clave, r);
     return r;
   }
 
@@ -794,7 +816,16 @@ export class CapaAgua implements CustomLayerInterface {
     if (opacidad <= 0) return;
     const coords = gestor.getVisibleCoordinates().slice().sort((a, b) => a.overscaledZ - b.overscaledZ);
     if (!coords.length) return;
-    const {p, u} = this.programa(gl, o.shaderData);
+    // Ramas que usa este pase (programa): carta, color por región cargado, vetas (z > 9,5), pase de costa y agua fiel hasta la
+    // orilla de OSM. Mismas cuentas que los uniformes que las deciden (u_carta, u_hayColor, verSlick, wCosta, u_orillaPlano).
+    const zoomV = map.getZoom();
+    const gestorCostaV = (map as unknown as {style?: {tileManagers?: Record<string, GestorTeselas>}})?.style?.tileManagers?.[FUENTE_COSTA_AGUA];
+    const wCostaV = this.carta || !gestorCostaV ? 0 : Math.min(1, Math.max(0, (zoomV - 10.3) / 0.7));
+    const orillaV = this.sobrePlano ? pesoAguaCalle(mPx) : 0;
+    const variantes = [`#define EE_CARTA ${this.carta ? 1 : 0}`, `#define EE_COLOR ${colorAgua.listo ? 1 : 0}`,
+      `#define EE_SLICK ${Math.fround(zoomV) > 9.5 ? 1 : 0}`, `#define EE_COSTA ${wCostaV > 0 && gestorCostaV ? 1 : 0}`,
+      `#define EE_ORILLA ${Math.fround(orillaV) > 0 ? 1 : 0}`].join('\n');
+    const {p, u} = this.programa(gl, o.shaderData, variantes);
     gl.useProgram(p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
