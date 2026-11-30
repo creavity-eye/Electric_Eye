@@ -14,6 +14,8 @@ import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'no
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {deflateSync, inflateSync} from 'node:zlib';
+import os from 'node:os';
+import {isMainThread, Worker} from 'node:worker_threads';
 import {rutaDatosGrandes} from './datos-grandes.mjs';
 import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
@@ -1079,6 +1081,97 @@ export const teselaCobertura = async (ruta, q) => {
   return png(rgba);
 };
 
+/**
+ * Hilos de pintado (30-11; servidor/cobertura-hilo.mjs). Cada tesela son ~0,35 s de CPU y se pintaban de una en una en el
+ * hilo del servidor: con la cámara de seguimiento del reel Necoclí → ISS, cada cambio de nivel de zoom pedía ~85 teselas z16
+ * de golpe y el fotograma esperaba 20–30 s a «listo» (prueba-costa-carga, pieza t20 → t30, también en main). Con N hilos
+ * (por defecto los núcleos − 1, hasta 6; EE_COBERTURA_HILOS=1 vuelve al hilo único) se pintan a la vez, byte a byte iguales
+ * (scripts/prueba-cobertura-hilos.mjs). Si un hilo no arranca o se cae, la tesela se pinta aquí como antes.
+ */
+const HILOS = (() => {
+  const n = Number(process.env.EE_COBERTURA_HILOS);
+  if (process.env.EE_COBERTURA_HILOS && Number.isFinite(n) && n >= 0) return Math.min(16, Math.floor(n));
+  return Math.max(1, Math.min(6, (os.availableParallelism?.() ?? os.cpus().length) - 1));
+})();
+const hilos = [];
+const pendientes = new Map();
+const colaHilos = [];
+const estadoHilos = new Map();
+let idHilo = 0, hilosRotos = false;
+const pintarAqui = async ({ruta, q}) => {
+  const b = await teselaCobertura(ruta, new URLSearchParams(q));
+  const m = /^\/?[gf]\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(ruta);
+  return {b, parcial: !!(m && teselaIncompleta(+m[1], +m[2], +m[3]))};
+};
+const despachar = () => {
+  if (!hilos.length) for (const t of colaHilos.splice(0)) { const p = pendientes.get(t.id); pendientes.delete(t.id); pintarAqui(t).then(p?.res, p?.rej); }
+  while (colaHilos.length) {
+    const libre = hilos.find((h) => !h.ocupado);
+    if (!libre) return;
+    const t = colaHilos.shift();
+    libre.ocupado = t;
+    libre.w.postMessage(t);
+  }
+};
+const nuevoHilo = () => {
+  // Sin los argumentos de código en línea del proceso (node -e / --input-type): el hilo carga su propio módulo.
+  const execArgv = process.execArgv.filter((a, i, l) => !/^--(input-type|eval|print)\b/.test(a) && !['-e', '-p'].includes(a) && !['-e', '-p', '--eval', '--print'].includes(l[i - 1]));
+  const w = new Worker(new URL('./cobertura-hilo.mjs', import.meta.url), {execArgv});
+  const h = {w, ocupado: null};
+  w.unref();
+  w.on('message', (m) => {
+    estadoHilos.set(w, m.estado);
+    const p = pendientes.get(m.id);
+    pendientes.delete(m.id);
+    h.ocupado = null;
+    if (m.error) p?.rej(new Error(m.error));
+    else p?.res({b: m.b ? Buffer.from(m.b.buffer, m.b.byteOffset, m.b.byteLength) : null, parcial: m.parcial});
+    despachar();
+  });
+  const caido = (e) => {
+    const i = hilos.indexOf(h);
+    if (i < 0) return;
+    hilos.splice(i, 1);
+    if (!hilos.length) hilosRotos = true;
+    // Lo que llevaba se pinta aquí.
+    if (h.ocupado) { const p = pendientes.get(h.ocupado.id); pendientes.delete(h.ocupado.id); pintarAqui(h.ocupado).then(p?.res, p?.rej); h.ocupado = null; }
+    if (e) console.warn('[cobertura] un hilo de pintado se cayó:', e?.message ?? e);
+    despachar();
+  };
+  w.on('error', caido);
+  w.on('exit', (c) => caido(c ? new Error(`salió con ${c}`) : null));
+  return h;
+};
+/** Pinta la tesela en un hilo libre (o aquí si no hay hilos): {b, parcial}. */
+export const pintarCoberturaHilos = (ruta, q) => {
+  if (HILOS <= 1 || hilosRotos || !isMainThread) return pintarAqui({ruta, q: String(q)});
+  if (!hilos.length) {
+    try { for (let i = 0; i < HILOS; i++) hilos.push(nuevoHilo()); } catch (e) {
+      console.warn('[cobertura] sin hilos de pintado:', e?.message ?? e);
+      hilosRotos = true;
+      for (const h of hilos.splice(0)) h.w.terminate();
+      return pintarAqui({ruta, q: String(q)});
+    }
+  }
+  return new Promise((res, rej) => {
+    const t = {id: ++idHilo, ruta, q: String(q)};
+    pendientes.set(t.id, {res, rej});
+    colaHilos.push(t);
+    despachar();
+  });
+};
+/** Solo para scripts/prueba-cobertura-hilos.mjs: tumba un hilo ocupado (si no hay, el primero). */
+export const _romperUnHiloCobertura = () => { const h = hilos.find((x) => x.ocupado) ?? hilos[0]; h?.w.terminate(); };
+/** Estado sumando el de los hilos (descargas, bytes y fallos de cada uno). */
+const estadoConHilos = () => {
+  const e = estadoCobertura();
+  for (const s of estadoHilos.values()) {
+    e.descargas += s.descargas; e.bytes += s.bytes; e.fallos += s.fallos;
+    if (s.motivo) e.motivo = s.motivo;
+  }
+  return {...e, hilos: hilos.length};
+};
+
 /** Middleware (servidor/iniciar.mjs y vite.config.ts): /cobertura/... */
 export const servirCobertura = (req, res, url) => {
   const u = new URL(url ?? req.url, 'http://x');
@@ -1089,12 +1182,10 @@ export const servirCobertura = (req, res, url) => {
     return;
   }
   if (ruta === '/estado') {
-    res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoCobertura()));
+    res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-cache'}).end(JSON.stringify(estadoConHilos()));
     return;
   }
-  teselaCobertura(ruta, u.searchParams).then((b) => {
-    const m = /^\/?[gf]\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(ruta);
-    const parcial = m && teselaIncompleta(+m[1], +m[2], +m[3]);
+  pintarCoberturaHilos(ruta, u.searchParams).then(({b, parcial}) => {
     if (b) res.writeHead(200, {'Content-Type': 'image/png', 'Cache-Control': parcial ? 'no-store' : 'max-age=86400'}).end(b);
     else res.writeHead(404, {'Cache-Control': 'no-cache'}).end();
   }, (e) => { estado.fallos++; estado.motivo = String(e?.message ?? e); res.writeHead(500).end(); });

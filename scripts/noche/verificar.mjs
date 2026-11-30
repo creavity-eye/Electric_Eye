@@ -84,7 +84,6 @@ const pasos = [
   ['Starship: tamaño en pantalla sin saltos, cortes motivados y llegada del propulsor en un plano', 'node', ['scripts/prueba-escala-cohete.mjs']],
   ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1; nave desde 0 km/h y sin frenar tras separar)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Tierra desde la órbita: el juez pasa las fotos de la NASA y veta el limbo lavanda y el mar saturado', 'python3', ['scripts/qa/prueba-tierra-orbital.py']],
-  ['Starship: telemetría con física y fuentes (separación ~69 km, caída con arrastre, aterrizaje T+6:30 a ≤ Mach 1)', 'node', ['scripts/prueba-telemetria-fisica.mjs']],
   ['Sin tierra falsa en el mar: el sombreado de detalle no dibuja colinas en el agua (Nuuk)', 'node', ['scripts/prueba-dem-mar.mjs']],
   ['Tierra de OSM bajo el plano: Natural Earth no pinta de mar medio Nuuk (y sin islotes de Terrarium al norte de 60°)', 'node', ['scripts/prueba-tierra-osm.mjs']],
   ['Coste con la misma imagen: saltos exactos en bocanadas, llama y agua (lo que no se ve no se calcula)', 'node', ['scripts/prueba-coste-exacto.mjs']],
@@ -346,6 +345,8 @@ const pasos = [
   // Render veloz (13-11, reel Necoclí → ISS en ≤ 30 min): los fotogramas que la vista espacial tapa entera no colocan, no
   // esperan ni dibujan el mapa (misma imagen, ≥ 1,5× más rápidos, menos espera de teselas) y el servidor reparte por coste.
   ['Render veloz: fotogramas tapados sin mapa, misma imagen y más rápidos', 'node', ['scripts/prueba-render-veloz.mjs', String(PUERTO_BASE + 16012)]],
+  // La cobertura del suelo se pinta en hilos (30-11: la pieza t20 → t30 esperaba 21–22 s a «listo», también en main).
+  ['Cobertura del suelo en hilos: byte a byte igual, ≥ 1,5× más rápida con 3 hilos y sin perder teselas si un hilo se cae', 'node', ['scripts/prueba-cobertura-hilos.mjs']],
   ['Carga de la orilla con la cámara de seguimiento (t7,6 y t27 sueltos y como inicio de pieza, pieza t20 → t30): «listo» < 20 s, /costa pedida y cargada, cobertura ≤ 200 teselas', 'node', ['scripts/prueba-costa-carga.mjs', String(PUERTO_BASE + 16013)]],
   ['Render fiable: página colgada o caída, poca memoria, reinicio del servidor a mitad, sin avance, contexto WebGL perdido con dos páginas (sigue UNA), banco por coste; estado en texto y comando del PC', 'node', ['scripts/prueba-render-fiable.mjs']],
   ['Hiperreal: agua viva, determinismo y rendimiento', 'node', ['scripts/prueba-agua-viva.mjs', String(PUERTO_BASE + 16000)]],
@@ -453,6 +454,16 @@ if (process.env.EE_PUERTA_PRUEBA) pasos.splice(0, pasos.length, ...JSON.parse(re
 const BASE = process.env.EE_PUERTA_PRUEBA ? 0 : 4; // tsc, build, catálogo y sintaxis: el resto necesita el build hecho.
 
 let fallos = 0;
+// Una prueba con el mismo comando dos veces corre en dos carriles a la vez contra sus propios temporales (30-11: la
+// telemetría de Starship quedó duplicada tras una fusión y cayó en 0 s en la puerta, sola pasaba): no se corre la puerta.
+{
+  const vistos = new Map();
+  for (const [nombre, cmd, args] of pasos) {
+    const k = JSON.stringify([cmd, args]);
+    if (vistos.has(k)) { console.log(`FALLO prueba duplicada en la puerta: «${nombre}» = «${vistos.get(k)}» (${cmd} ${args.join(' ')})`); process.exit(1); }
+    vistos.set(k, nombre);
+  }
+}
 // Pruebas que fallan con los carriles en paralelo (16-11: el coste de las llamas dio 1708 ms con otra prueba de Chromium al
 // lado y la carga en 7; sola, < 1500). Al final se repiten SOLAS una vez: si pasan, era la carga; si vuelven a fallar, es real.
 const caidas = [];
