@@ -12,6 +12,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
+import {rutaDatosGrandes} from '../servidor/datos-grandes.mjs';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const PUERTO = Number(args[0] ?? 7761);
@@ -21,7 +22,11 @@ if (SALIDA) mkdirSync(SALIDA, {recursive: true});
 const fallos = [];
 const avisos = [];
 
-const GEBCO = join(process.env.EE_DATOS_GRANDES || 'datos-grandes', 'gebco', '7', '83', '54.png');
+// La carpeta de los datos grandes por la MISMA búsqueda que el servidor (servidor/datos-grandes.mjs: $EE_DATOS_GRANDES, si no
+// <repo>/datos-grandes, si no /tmp/claude-0/datos-grandes). Antes se miraba solo `datos-grandes` relativo al directorio de
+// trabajo: en un worktree sin ese enlace (fusión 29) salía «faltan las teselas GEBCO» con ellas en /tmp/claude-0 y servidas
+// por el propio vite preview, y se saltaba la comprobación de que el agua se mueve.
+const GEBCO = join(rutaDatosGrandes('gebco'), 'gebco', '7', '83', '54.png');
 const hayGebco = existsSync(GEBCO);
 if (!hayGebco) avisos.push(`faltan las teselas GEBCO (${GEBCO}): python3 scripts/preparar-gebco.py <GEBCO_2025.nc>`);
 

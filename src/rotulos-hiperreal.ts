@@ -6,7 +6,9 @@
 import type {Map as MapLibre, GeoJSONSource} from 'maplibre-gl';
 
 type Anillo = [number, number][];
-type Pais = {iso: string; props: Record<string, unknown>; caja: [number, number, number, number]; poligonos: Anillo[][]};
+type Caja = [number, number, number, number];
+// cajas: la de cada polígono (su anillo exterior), para descartar sin recorrerlo los que no pueden contener el punto.
+type Pais = {iso: string; props: Record<string, unknown>; caja: Caja; poligonos: Anillo[][]; cajas: Caja[]};
 
 let paises: Pais[] | null = null;
 let carga: Promise<void> | null = null;
@@ -30,12 +32,18 @@ export const precargarPaisesHiperreal = () => {
         if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) continue;
         const polis = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map((r) => reducir(r as Anillo)));
         let [o, s, e, n] = [180, 90, -180, -90];
-        for (const p of polis) for (const [x, y] of p[0]) {
-          o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+        const cajas: Caja[] = [];
+        for (const p of polis) {
+          let [po, ps, pe, pn] = [180, 90, -180, -90];
+          for (const [x, y] of p[0]) {
+            po = Math.min(po, x); pe = Math.max(pe, x); ps = Math.min(ps, y); pn = Math.max(pn, y);
+          }
+          cajas.push([po, ps, pe, pn]);
+          o = Math.min(o, po); e = Math.max(e, pe); s = Math.min(s, ps); n = Math.max(n, pn);
         }
         const props = f.properties ?? {};
         if (typeof props.iso !== 'string') continue;
-        paises.push({iso: props.iso, props, caja: [o, s, e, n], poligonos: polis});
+        paises.push({iso: props.iso, props, caja: [o, s, e, n], poligonos: polis, cajas});
       }
     } catch {
       paises = [];
@@ -54,14 +62,32 @@ const dentro = (x: number, y: number, r: Anillo) => {
   return d;
 };
 const enPoligono = (x: number, y: number, p: Anillo[]) => dentro(x, y, p[0]) && !p.slice(1).some((h) => dentro(x, y, h));
-/** Distancia (grados «planos», x corregida por la latitud) del punto al borde más cercano. */
-const aBorde = (x: number, y: number, p: Anillo[], k: number) => {
+/**
+ * El primer polígono del país que contiene el punto (el mismo que `poligonos.find(enPoligono)`): los que no lo tienen en su
+ * caja no se recorren. Una caja cerrada (≤ y ≥) no deja fuera ningún punto que `dentro` dé por dentro (30-11, coste: con
+ * el Mediterráneo en cuadro la búsqueda recorría cada isla de Grecia e Italia en cada punto de la rejilla y el rótulo
+ * costaba 0,3–0,5 s por vista en node y ~1,4 s en el render: en un vídeo con la cámara en marcha, por fotograma).
+ */
+const poligonoEn = (pa: Pais, x: number, y: number): Anillo[] | undefined => {
+  for (let i = 0; i < pa.poligonos.length; i++) {
+    const c = pa.cajas[i];
+    if (x < c[0] || x > c[2] || y < c[1] || y > c[3]) continue;
+    if (enPoligono(x, y, pa.poligonos[i])) return pa.poligonos[i];
+  }
+  return undefined;
+};
+/**
+ * Distancia (grados «planos», x corregida por la latitud) del punto al borde más cercano. Con `tope`, en cuanto baja de él
+ * devuelve ya ese valor (≤ tope): quien la llama solo quiere saber si supera la mejor puntuación (misma elección).
+ */
+const aBorde = (x: number, y: number, p: Anillo[], k: number, tope = -Infinity) => {
   let m = Infinity;
   for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const ax = r[j][0] * k, ay = r[j][1], bx = r[i][0] * k, by = r[i][1];
     const dx = bx - ax, dy = by - ay;
     const t = Math.max(0, Math.min(1, ((x * k - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
     m = Math.min(m, Math.hypot(x * k - ax - t * dx, y - ay - t * dy));
+    if (m <= tope) return m;
   }
   return m;
 };
@@ -118,10 +144,14 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const x = io + ((i + 0.5) / N) * (ie - io);
       const y = is + ((j + 0.5) / N) * (in_ - is);
-      const p = pa.poligonos.find((pp) => enPoligono(x, y, pp));
+      const p = poligonoEn(pa, x, y);
       if (!p) continue;
       dentroN++;
-      const borde = Math.min(aBorde(x, y, p, k), (x - vo) * k, (ve - x) * k, y - vs, vn - y);
+      // La distancia al borde del cuadro ya acota la puntuación: si no pasa de la mejor, el punto no gana y la distancia a la
+      // costa (cada segmento del polígono) no se calcula (misma elección).
+      const alCuadro = Math.min((x - vo) * k, (ve - x) * k, y - vs, vn - y);
+      if (alCuadro <= puntuacion) continue;
+      const borde = Math.min(aBorde(x, y, p, k, puntuacion), alCuadro);
       if (borde > puntuacion) {
         puntuacion = borde;
         mejor = [x, y];
@@ -132,10 +162,12 @@ export const actualizarPaisesHiperreal = (map: MapLibre) => {
       for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
         const x = io + ((i + 0.5) / 24) * (ie - io);
         const y = is + ((j + 0.5) / 24) * (in_ - is);
-        const p = pa.poligonos.find((pp) => enPoligono(x, y, pp));
+        const p = poligonoEn(pa, x, y);
         if (!p) continue;
         dentroN = Math.max(dentroN, 1);
-        const borde = Math.min(aBorde(x, y, p, k), (x - vo) * k, (ve - x) * k, y - vs, vn - y);
+        const alCuadro = Math.min((x - vo) * k, (ve - x) * k, y - vs, vn - y);
+        if (alCuadro <= puntuacion) continue;
+        const borde = Math.min(aBorde(x, y, p, k, puntuacion), alCuadro);
         if (borde > puntuacion) {
           puntuacion = borde;
           mejor = [x, y];

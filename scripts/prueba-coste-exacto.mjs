@@ -136,5 +136,68 @@ ok(/if \((?:u_fiel < 0\.999 && )?max\(max\(T\.r, T\.g\), T\.b\) > 1e-12\) \{/.te
   ok(abiertoP && abierto && abiertoP.replace(' * cerca', '') === abierto, 'agua: el descarte sin cobertura repite la expresión de «abierto» (× cerca, y cob en el pase de costa)');
 }
 
+// 4. Rótulos de país del hiperreal (src/rotulos-hiperreal.ts, 30-11): ~1,4 s por vista en el render de prueba-agua-viva (en un
+//    vídeo con la cámara en marcha, por fotograma). La búsqueda por cajas de polígono y las cotas de la puntuación deben dar
+//    EXACTAMENTE los mismos puntos que la búsqueda de antes (aquí copiada) en vistas de varios mares.
+{
+  const {spawnSync} = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', `
+    import {readFileSync} from 'node:fs';
+    globalThis.document = {baseURI: 'file://${RAIZ}/public/'};
+    globalThis.fetch = async (u) => ({json: async () => JSON.parse(readFileSync(new URL(u), 'utf8'))});
+    const m = await import('file://${RAIZ}/src/rotulos-hiperreal.ts');
+    await m.precargarPaisesHiperreal();
+    // Referencia: el algoritmo de antes, sin cajas ni cotas.
+    const gj = JSON.parse(readFileSync('${RAIZ}/public/data/paises.geojson', 'utf8'));
+    const red = (a) => { const p = Math.max(1, Math.ceil(a.length / 600)); return p === 1 ? a : a.filter((_, i) => i % p === 0); };
+    const paises = [];
+    for (const f of gj.features) {
+      const g = f.geometry; if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) continue;
+      const polis = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map(red));
+      let [o, s, e, n] = [180, 90, -180, -90];
+      for (const p of polis) for (const [x, y] of p[0]) { o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+      const props = f.properties ?? {}; if (typeof props.iso !== 'string') continue;
+      paises.push({props, caja: [o, s, e, n], poligonos: polis});
+    }
+    const dentro = (x, y, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d; } return d; };
+    const enP = (x, y, p) => dentro(x, y, p[0]) && !p.slice(1).some((h) => dentro(x, y, h));
+    const aB = (x, y, p, k) => { let m = Infinity; for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const ax = r[j][0] * k, ay = r[j][1], bx = r[i][0] * k, by = r[i][1], dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x * k - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      m = Math.min(m, Math.hypot(x * k - ax - t * dx, y - ay - t * dy)); } return m; };
+    const ref = ([o, s, e, n]) => {
+      const mx = (e - o) * 0.07, my = (n - s) * 0.07, [vo, vs, ve, vn] = [o + mx, s + my, e - mx, n - my];
+      const k = Math.cos((((s + n) / 2) * Math.PI) / 180), N = 14, out = [];
+      for (const pa of paises) {
+        const [po, ps, pe, pn] = pa.caja, [io, is, ie, in_] = [Math.max(vo, po), Math.max(vs, ps), Math.min(ve, pe), Math.min(vn, pn)];
+        if (io >= ie || is >= in_) continue;
+        let mejor = null, punt = -1, dN = 0;
+        const prueba = (M, cuenta) => { for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+          const x = io + ((i + 0.5) / M) * (ie - io), y = is + ((j + 0.5) / M) * (in_ - is);
+          const p = pa.poligonos.find((pp) => enP(x, y, pp)); if (!p) continue; cuenta();
+          const b = Math.min(aB(x, y, p, k), (x - vo) * k, (ve - x) * k, y - vs, vn - y); if (b > punt) { punt = b; mejor = [x, y]; } } };
+        prueba(N, () => dN++); if (!mejor) prueba(24, () => { dN = Math.max(dN, 1); });
+        if (!mejor) continue;
+        const esc = Math.max(0.5, Math.min(1, punt / (vn - vs) / 0.07)), frac = (dN / (N * N)) * (((ie - io) * (in_ - is)) / ((ve - vo) * (vn - vs)));
+        out.push({type: 'Feature', geometry: {type: 'Point', coordinates: mejor}, properties: {...pa.props, visible: Math.round(frac * 1e5) / 1e5, escala: Math.round(esc * 100) / 100}});
+      }
+      return JSON.stringify({type: 'FeatureCollection', features: out});
+    };
+    const vistas = [[2, 28, 30, 50], [5, 33, 26, 45], [10, 35, 20, 41], [40, 20, 65, 32], [-20, 30, 40, 60], [110, -12, 130, 8], [-80, 5, -60, 20], [24, 34.5, 36, 42]];
+    let iguales = 0, t = 0;
+    for (const v of vistas) {
+      let dato = null; const fuente = {setData: (d) => { dato = JSON.stringify(d); }};
+      const map = {getSource: () => fuente, on() {}, getBounds: () => ({getWest: () => v[0], getSouth: () => v[1], getEast: () => v[2], getNorth: () => v[3]})};
+      const t0 = performance.now(); m.actualizarPaisesHiperreal(map); t += performance.now() - t0;
+      if (dato === ref(v)) iguales++;
+    }
+    console.log(JSON.stringify({iguales, n: vistas.length, ms: Math.round(t)}));
+  `], {encoding: 'utf8'});
+  const res = JSON.parse((r.stdout.trim().split('\n').pop()) || '{}');
+  ok(res.n > 0 && res.iguales === res.n, `rótulos hiperreal: los mismos puntos que la búsqueda de antes en ${res.iguales ?? 0}/${res.n ?? '?'} vistas${r.status ? ` (${r.stderr.slice(0, 300)})` : ''}`);
+  ok(res.ms < 1500, `rótulos hiperreal: ${res.ms} ms las ${res.n} vistas en node (con la búsqueda de antes, 2,8 s: ×10)`);
+}
+
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTODO BIEN: los saltos de coste son exactos');
 process.exit(fallos ? 1 : 0);
