@@ -127,8 +127,11 @@ try {
     const aviso = (await pag.textContent('#aviso'))?.trim();
     if (aviso !== `Fronteras de ${a} aplicadas al mapa del proyecto`) fallos.push(`${a}: aviso «${aviso}»`);
     // El mapa del editor tiene las entidades del año.
+    // El primer año abre el editor en frío: el mapa entero (estilo, teselas, rótulos) tiene que cargar antes que la época.
+    // Medido en un contenedor nuevo con SwiftShader: 1815 a los 36 s, 1994 a 1,4 s y 2026 a 0,5 s. Se espera hasta 90 s
+    // (sale en cuanto llega, como el velo de abajo, que admite 45 s más); con 20 s la prueba fallaba con la app bien.
     let ents = [];
-    for (let i = 0; i < 40 && !ents.includes(ESPERA[a].si); i++) { await pag.waitForTimeout(500); ents = await entidadesMapa(); }
+    for (let i = 0; i < 180 && !ents.includes(ESPERA[a].si); i++) { await pag.waitForTimeout(500); ents = await entidadesMapa(); }
     if (!ents.includes(ESPERA[a].si)) fallos.push(`${a}: el mapa del editor no tiene «${ESPERA[a].si}» (${ents.length} entidades)`);
     // El velo «Cargando el atlas…» tiene que irse (si se queda pegado encima del mapa, es un fallo de la app).
     const sinVelo = await pag.waitForFunction(() => document.getElementById('cargando')?.classList.contains('fuera') ?? true, null, {timeout: 45000}).then(() => true).catch(() => false);
