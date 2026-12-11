@@ -8,7 +8,7 @@
 // Uso: node --experimental-strip-types --no-warnings scripts/prueba-curva-foto.mjs
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {curvaFoto, GAMMA_TOPE, medidaFoto, topeGamma} from '../src/curva-foto.ts';
+import {CIERRA_PLANTA, CIERRA_TOPE, curvaFoto, GAMMA_TOPE, medidaFoto, topeApertura, topeGamma} from '../src/curva-foto.ts';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const MUESTRA = `${raiz}scripts/critico/calibracion/foto-muestra-t27-16x9.png`;
@@ -48,5 +48,15 @@ ok(mSelva >= 0.12, `la selva sigue con luz: ${mSelva.toFixed(3)} ≥ 0,12`);
 // en oblicuo (casco de t27,5, 48°) llega a 1,3.
 ok(Math.abs(topeGamma(30) - 1.15) < 1e-9, `en planta (30°) el tope sigue en 1,15 (${topeGamma(30)})`);
 ok(Math.abs(topeGamma(48) - GAMMA_TOPE) < 1e-9, `en oblicuo (48°, t27,5) el tope es ${GAMMA_TOPE} (${topeGamma(48)})`);
+// Apertura por inclinación (11-12): en planta (Urabá, 30°) la tierra estrecha se abre hasta CIERRA_PLANTA (con 1,45 el
+// cuadro de prueba-perfil-luz quedaba en 0,3997 < 0,40); en oblicuo (48°, casco de t27,5) sigue en 1,45.
+ok(Math.abs(topeApertura(30) - CIERRA_PLANTA) < 1e-9 && CIERRA_PLANTA > CIERRA_TOPE, `en planta (30°) la apertura llega a ${CIERRA_PLANTA} (${topeApertura(30)})`);
+ok(Math.abs(topeApertura(48) - CIERRA_TOPE) < 1e-9, `en oblicuo (48°, t27,5) la apertura sigue en ${CIERRA_TOPE} (${topeApertura(48)})`);
+{
+  // Tierra estrecha como la de Urabá (p5–p95 ≈ 0,21 tras la gamma): con la apertura de planta se abre más que con 1,45.
+  const estrecha = Float32Array.from({length: 4000}, (_, i) => 0.2 + 0.12 * ((i * 7919) % 4000) / 4000);
+  const c = (k) => { const t = curvaFoto(estrecha, 1.15, k).tono; return t(0.314) - t(0.206); };
+  ok(c(topeApertura(30)) > c(CIERRA_TOPE) + 0.01, `tierra estrecha en planta: contraste ${c(topeApertura(30)).toFixed(3)} > ${c(CIERRA_TOPE).toFixed(3)} con el tope de antes`);
+}
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTODO BIEN: la curva expone la tierra como una foto (el casco no sube a crema)');
 process.exit(fallos ? 1 : 0);

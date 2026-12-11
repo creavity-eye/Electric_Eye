@@ -53,10 +53,19 @@ export const GAMMA_TOPE = 1.3;
 export const topeGamma = (inclinacion: number) => 1.15 + (GAMMA_TOPE - 1.15) * Math.min(1, Math.max(0, (inclinacion - 35) / 10));
 export const CIERRA_TOPE = 1.45;
 /**
- * Curva de luminancia (tabla de 1024) medida sobre las luminancias de la tierra `lums`; devuelve también `gam` (la gamma
- * aplicada) y `tono` (la curva como función). `tope`: solo para la prueba (el valor de antes debe fallar).
+ * Apertura máxima del contraste en planta o casi (≤ 35°) (11-12): en la región de Urabá (30°, prueba-perfil-luz) la tierra
+ * llega con p95−p5 0,21 y pide abrir ×2,4; con el tope de 1,45 el cuadro quedaba en 0,3997 (< 0,40) desde que el dato
+ * cambió en otra máquina. Medido: 1,55 → 0,414, 1,70 → 0,436, sin tocar luz (0,31), R/B ni naturalidad (ΔE 11,3–11,5).
+ * En oblicuo (≥ 45°) sigue 1,45: allí el casco de Necoclí (t27,5) es la tierra clara que no debe subir a crema.
  */
-export const curvaFoto = (lums: Float32Array, tope = GAMMA_TOPE) => {
+export const CIERRA_PLANTA = 1.6;
+export const topeApertura = (inclinacion: number) =>
+  CIERRA_PLANTA + (CIERRA_TOPE - CIERRA_PLANTA) * Math.min(1, Math.max(0, (inclinacion - 35) / 10));
+/**
+ * Curva de luminancia (tabla de 1024) medida sobre las luminancias de la tierra `lums`; devuelve también `gam` (la gamma
+ * aplicada) y `tono` (la curva como función). `tope`: gamma máxima (topeGamma); `apertura`: apertura máxima (topeApertura).
+ */
+export const curvaFoto = (lums: Float32Array, tope = GAMMA_TOPE, apertura = CIERRA_TOPE) => {
   let n = lums.length;
   const orden = lums.slice().sort();
   // Punto negro como mucho a 0,1: en un cuadro muy claro (desierto) el 2 % más oscuro estaba a ~0,3 y todo lo que bajaba
@@ -87,7 +96,7 @@ export const curvaFoto = (lums: Float32Array, tope = GAMMA_TOPE) => {
   const c0 = base(orden[Math.floor(n * 0.95)]) - base(orden[Math.floor(n * 0.05)]);
   // Abre hasta 0,5 (0,46 hasta el 13-11): con la tierra sin croma de más ni luces crema del sombreado, Urabá bajaba de 0,43 a
   // 0,40 de contraste (prueba-perfil-luz); el contraste vuelve por la curva global, no por el relieve.
-  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(CIERRA_TOPE, Math.max(1, 0.5 / Math.max(0.05, c0)));
+  const cierra = c0 > 0.58 ? 0.58 / c0 : Math.min(apertura, Math.max(1, 0.5 / Math.max(0.05, c0)));
   const tono = (x: number) => hombro(Math.max(0.02, 0.36 + (base(x) - 0.36) * cierra));
   const TT = 1024;
   const curva = new Float32Array(TT);
