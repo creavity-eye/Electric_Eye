@@ -244,5 +244,33 @@ with tempfile.TemporaryDirectory() as tmp:
     (dd / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 37.0, 'archivo': 'a.png'}]}))
     ok(any(h['tipo'] == 'MAR-GRIS' for h in juez_mar.main(dd)['hallazgos']), 't37 desaturado ×0,4 (malo conocido): MAR-GRIS sí')
 
+    print('10. LLAMA: dentro de la caja del penacho (11-12, reel Necoclí → ISS 16:9)')
+    # Buscada en todo el cuadro, la «llama sin núcleo» era la barra de arena del mar (t2), la nube del despegue (t4) y la
+    # estela de la nave que sale de cuadro (t19); las llamas de verdad (despegue y encendido de vuelta) sí tienen núcleo.
+    import numpy as np
+    import llama as juez_llama  # noqa: E402
+    ll = shutil.copytree(R / 'scripts/qa/calibracion-juez/llama', tmp / 'llama')
+    hz = juez_llama.main(ll)['hallazgos']
+    ok(not hz, f"arena t2, nube t4, nave que sale t19, ascenso t10 (672 px) y encendido de vuelta t20 (1920): sin LLAMA ({[h['texto'][:60] for h in hz]})")
+    meta_ll = json.loads((ll / 'fotos.json').read_text())
+    for arch, t in (('regreso-1920-t20.jpg', 20.0), ('ascenso-672-t10.jpg', 10.0)):
+        f = next(x for x in meta_ll['fotos'] if x['archivo'] == arch)
+        im = np.asarray(Image.open(ll / arch).convert('RGB')).astype(np.float32)
+        k = im.shape[1] / 1080.0
+        for c in f['sujetos']:
+            if 'penacho' in c['texto']:
+                x0, y0, x1, y1 = [int(v * k) for v in c['caja']]
+                x0, y0 = max(0, x0 - 8), max(0, y0 - 8)
+                sub = im[y0:y1 + 8, x0:x1 + 8]
+                Y = sub @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32) / 255
+                # Llama «pintada» (13-11): sin núcleo blanco, naranja-amarilla que no pasa de 0,8.
+                sub[Y > 0.6] = np.array([235, 165, 70], dtype=np.float32) * np.clip(Y[Y > 0.6], 0, 1)[:, None] / 0.95
+        dd = tmp / f'llama-mala-{int(t)}'
+        dd.mkdir()
+        Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(dd / arch, quality=95)
+        (dd / 'fotos.json').write_text(json.dumps({**meta_ll, 'fotos': [f]}))
+        hz = juez_llama.main(dd)['hallazgos']
+        ok(any('núcleo' in h['texto'] for h in hz), f'{arch} con la llama pintada de naranja (malo conocido): LLAMA sin núcleo')
+
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)

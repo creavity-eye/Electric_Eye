@@ -1,0 +1,336 @@
+{
+ "proyecto": "scripts/cine-graficos/proyectos/necocli-iss.16x9.json",
+ "anchoCajas": 1080,
+ "fotos": [
+  {
+   "t": 2.0,
+   "archivo": "arena-672-t2.jpg",
+   "cajas": [
+    {
+     "caja": [
+      338.7,
+      48.6,
+      741.3,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      674.4,
+      339.1,
+      970.1,
+      409.8
+     ],
+     "texto": "STARSHIP · ENCENDIDO · T−00:01 · 0 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      535.8,
+      278.9,
+      544.2,
+      393.4
+     ],
+     "texto": "Starship + Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      518.6,
+      275.5,
+      596,
+      382.1
+     ],
+     "texto": "torre",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      389.7,
+      368.5,
+      681.7,
+      463.8
+     ],
+     "texto": "torre · mesa y losa",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      530.2,
+      389.2,
+      549.8,
+      419.9
+     ],
+     "texto": "penacho Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      478.2,
+      381,
+      598.4,
+      438.5
+     ],
+     "texto": "nube del despegue",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 4.0,
+   "archivo": "nube-672-t4.jpg",
+   "cajas": [
+    {
+     "caja": [
+      338.7,
+      48.6,
+      741.3,
+      142.1
+     ],
+     "texto": "De Necoclí a la ISS",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      638.5,
+      327.4,
+      951.9,
+      398.1
+     ],
+     "texto": "STARSHIP · DESPEGUE · T+00:03 · 40 km/h ",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      537.1,
+      286.5,
+      542.9,
+      366.3
+     ],
+     "texto": "Starship + Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      525,
+      293.8,
+      580.6,
+      368.2
+     ],
+     "texto": "torre",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      435.3,
+      357.9,
+      641.4,
+      423
+     ],
+     "texto": "torre · mesa y losa",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      530.3,
+      362.6,
+      549.7,
+      392.2
+     ],
+     "texto": "penacho Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      434.5,
+      349.9,
+      647.1,
+      448.7
+     ],
+     "texto": "nube del despegue",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 19.0,
+   "archivo": "nave-sale-672-t19.jpg",
+   "cajas": [
+    {
+     "caja": [
+      392.8,
+      45.6,
+      687.2,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      615.6,
+      234.9,
+      991.7,
+      305.6
+     ],
+     "texto": "STARSHIP · SEPARACIÓN EN CALIENTE · T+02",
+     "tipo": "placa"
+    },
+    {
+     "caja": [
+      121.4,
+      250.4,
+      503.9,
+      321.1
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 4050",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      37.6,
+      215.6,
+      160.1,
+      260.2
+     ],
+     "texto": "Starship",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      520,
+      247.4,
+      599.1,
+      323.8
+     ],
+     "texto": "Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      150.2,
+      234.3,
+      340.4,
+      313.4
+     ],
+     "texto": "penacho Starship",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 20.0,
+   "archivo": "regreso-1920-t20.jpg",
+   "cajas": [
+    {
+     "caja": [
+      392.4,
+      45.6,
+      687.6,
+      126.1
+     ],
+     "texto": "PASO 3 · REGRESO DEL PROPULSOR",
+     "tipo": "titulo"
+    },
+    {
+     "caja": [
+      320.5,
+      264.2,
+      583.8,
+      312.5
+     ],
+     "texto": "SUPER HEAVY · ENCENDIDO DE VUELTA · 3630",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      600.1,
+      248.6,
+      677.7,
+      328.1
+     ],
+     "texto": "Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      0,
+      241.8,
+      164,
+      318.4
+     ],
+     "texto": "penacho Starship",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      548.7,
+      315,
+      612.5,
+      380.5
+     ],
+     "texto": "penacho Super Heavy",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 10.0,
+   "archivo": "ascenso-672-t10.jpg",
+   "cajas": [
+    {
+     "caja": [
+      796.9,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "121 m Altura de Starship",
+     "tipo": "cifra"
+    },
+    {
+     "caja": [
+      171.1,
+      256.3,
+      491,
+      327
+     ],
+     "texto": "STARSHIP · MAX-Q · T+01:09 · 1840 km/h ·",
+     "tipo": "placa"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      506.1,
+      268.3,
+      550.5,
+      314.8
+     ],
+     "texto": "Starship + Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      534.2,
+      296.9,
+      632.7,
+      400.5
+     ],
+     "texto": "penacho Super Heavy",
+     "tipo": "vehiculo"
+    }
+   ]
+  }
+ ]
+}

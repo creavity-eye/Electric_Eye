@@ -1885,15 +1885,20 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     let rB = 4.6;
     let largoB = 0;
     let anchoB = 1;
-    if (!separado && T < T_MECO + 0.5) {
-      opB = empuje * (1 - suave(T_MECO - 1, T_MECO, T));
+    if (!separado && T < (sep ? T_SEP : T_MECO + 0.5)) {
+      // MECO de la separación en caliente: el Super Heavy apaga todos sus Raptor salvo los 3 centrales, que siguen
+      // encendidos hasta soltar la nave (descripciones de los vuelos 2–5 de SpaceX; Wikipedia «Super Heavy»). Antes el
+      // penacho se apagaba entero en el MECO y de T+2:36 a T+2:41 el propulsor subía sin llama (9:16/16:9 t17, 11-12).
+      const tres = sep ? suave(T_MECO - 1, T_MECO, T) : 0;
+      opB = sep ? empuje * (1 - 0.3 * tres) * (1 - suave(T_SEP - 0.4, T_SEP, T)) : empuje * (1 - suave(T_MECO - 1, T_MECO, T));
       const alto = suave(0.5, 3.5, s);
       // Columna de 33 Raptor (vídeos de los IFT): en la plataforma ~1,1 veces el alto del propulsor, más ancha que el
-      // casco (≈ 1,25 · 9 m) con el penacho anaranjado abriéndose; crece al subir y se ensancha con la altitud.
-      largoB = (80 + 140 * alto + Math.min(200, altB * 0.004)) * parp;
-      anchoB = 1.35 + Math.min(2.6, altB / 14000);
+      // casco (≈ 1,25 · 9 m) con el penacho anaranjado abriéndose; crece al subir y se ensancha con la altitud. Con los
+      // 3 centrales, un penacho más corto y estrecho.
+      largoB = (80 + 140 * alto + Math.min(200, altB * 0.004)) * parp * (1 - 0.4 * tres);
+      anchoB = (1.35 + Math.min(2.6, altB / 14000)) * (1 - 0.45 * tres);
       // Mínimos de lectura: ≥ 3,5 px de radio y ≥ 80 px de largo.
-      rB = Math.max(4.6, (3.5 * mppB) / (k * fpB));
+      rB = Math.max(4.6 * (1 - 0.4 * tres), (3.5 * mppB) / (k * fpB));
       largoB = Math.max(largoB, ((14 + 66 * alto) * mppB) / (k * fpB));
       // Cerca del suelo el chorro choca con la mesa: la columna llega justo al deflector (si siguiera bajo tierra, el
       // naranja y los diamantes quedarían enterrados y sólo se vería el núcleo blanco); el resto sale en abanico.
@@ -2511,7 +2516,9 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       }
       // Penachos: de las toberas hacia atrás, con el ancho del bulbo.
       const penB = opB * (booster.visible ? 1 : 0) > 0.05 && largoB > 0;
-      sujeto(SUJ.penachoB, 'penacho Super Heavy', penB ? cajaPantalla(Mp, puntosCilindro(booster.position, ejeB.clone().negate(),
+      // «· arranque»: los 33 Raptor arrancando (empuje < 0,5, el primer segundo): la llama aún es el núcleo tenue que crece
+      // con el cuadrado del empuje; el juez de la llama no la juzga (11-12, 16:9 t1 medía el hormigón de la mesa).
+      sujeto(SUJ.penachoB, !separado && empuje < 0.5 ? 'penacho Super Heavy · arranque' : 'penacho Super Heavy', penB ? cajaPantalla(Mp, puntosCilindro(booster.position, ejeB.clone().negate(),
         largoB * booster.scale.x, rB * anchoB * 1.3 * booster.scale.x)) : null);
       const penN = opN * (nave.visible ? 1 : 0) > 0.05 && largoN > 0;
       sujeto(SUJ.penachoN, 'penacho Starship', penN ? cajaPantalla(Mp, puntosCilindro(nave.position, ejeN2.clone().negate(),
