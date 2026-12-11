@@ -25,7 +25,7 @@ Si las herramientas no aparecen: el usuario debe arrancar `electric-eye` (`Inici
 
 ## Si una vista previa tarda o se cuelga
 
-- `vista_previa`, `hoja_de_contactos` y `exportar_png` ya no necesitan la pestaña del editor delante: si está oculta,
+- `vista_previa` y `hoja_de_contactos` ya no necesitan la pestaña del editor delante: si está oculta,
   minimizada o con la pantalla bloqueada, el editor lo dice al momento y el conector dibuja esos segundos en el navegador
   oculto del render (llegan como varias imágenes, una por segundo). No pidas al usuario que recargue la pestaña.
 - `exportar_png` sí necesita la pestaña visible; para mirar usa `vista_previa` y para el archivo final `exportar_video`.
