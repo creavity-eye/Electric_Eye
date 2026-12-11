@@ -31,6 +31,7 @@ import {cifrasSinFuente, datoConFuente, FUENTES_DATOS} from './datos/conectores.
 import {ajustarCables, AVISO_NC, buscarCables, CREDITO_CABLES, REGIONES as REGIONES_CABLES} from './cables-submarinos.mjs';
 import {encolarLote, generarLote, leerLote, plantillasDisponibles} from './lotes.mjs';
 import {limiteAdaptativo, mensajeVistaCortada} from './limite-vista.mjs';
+import {esPestanaOculta, vistaEnNavegadorOculto} from './vista-oculta.mjs';
 import {carpetaRevision, iniciarPuente, nombreValido, puenteActivo, PUERTO, PUERTO_WEB, rutaSalidas} from './puente.mjs';
 import {subtitularProyecto} from './subtitulos.mjs';
 import {arsenalDePais, paisesConArsenal} from './arsenales.mjs';
@@ -2891,10 +2892,30 @@ const ordenVista = async (accion, datos, base) => {
   try {
     return {r: await orden(accion, datos, limite), carga, limite};
   } catch (e) {
+    // Pestaña del editor oculta, minimizada o con la pantalla bloqueada (servidor/vista-oculta.mjs): el navegador no
+    // dibuja ahí. Los mismos fotogramas se dibujan en el navegador oculto del render, que no depende de la pestaña.
+    if (esPestanaOculta(e)) {
+      if (datos?.guardar) {
+        throw new Error(idiomaProyecto === 'en'
+          ? 'The Electric Eye tab is hidden or minimised, so the browser does not draw there. Use vista_previa to look, or exportar_video for the final file.'
+          : 'La pestaña de Electric Eye está oculta o minimizada y el navegador no dibuja ahí. Para mirar usa vista_previa; para el archivo final, exportar_video.');
+      }
+      const estado = await orden('estado', {}, 20000);
+      const r = await vistaEnNavegadorOculto({puertoWeb: PUERTO_WEB, accion, datos, estado, limiteMs: limite});
+      return {r, carga, limite};
+    }
     if (!/no respondió/.test(String(e?.message))) throw e;
     throw new Error(mensajeVistaCortada(limite, carga, idiomaProyecto));
   }
 };
+/** Bloques de imagen de la respuesta de una vista: una hoja del editor o varios fotogramas del navegador oculto. */
+const imagenesVista = (r) => (r.imagenes?.length ? r.imagenes : [r.imagen]).map((url) => {
+  const [cabecera, datos] = String(url).split(',');
+  return {type: 'image', data: datos, mimeType: cabecera.includes('png') ? 'image/png' : 'image/jpeg'};
+});
+const notaOculta = (r) => (!r.oculto ? null : idiomaProyecto === 'en'
+  ? 'Drawn in the hidden render browser because the editor tab is hidden or minimised (one image per second, in order).'
+  : 'Dibujado en el navegador oculto del render porque la pestaña del editor está oculta o minimizada (una imagen por segundo, en orden).');
 /** Nota para el que dirige cuando la vista salió con el ordenador cargado (tardó más de lo normal, y por qué). */
 const notaCarga = (carga) => (!carga?.ocupado ? null : idiomaProyecto === 'en'
   ? 'Another render is running on this computer: previews are slower (the limit was extended so they do not cut off).'
@@ -2912,10 +2933,10 @@ servidor.registerTool('vista_previa', {
     if (tope) return tope;
     const {r, carga} = await ordenVista('hoja', {tiempos, anchoCelda: Math.max(480, Math.min(960, Math.round(maxAncho * 0.75)))}, 600000);
     vistasDesdeExport.push(...(r.tiempos ?? tiempos).map(Number));
-    const nota = notaCarga(carga);
+    const nota = [notaCarga(carga), notaOculta(r)].filter(Boolean).join('\n');
     return {content: [
-      {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
-      {type: 'text', text: `Fotogramas t=${(r.tiempos ?? tiempos).map((x) => `${x}s`).join(', ')} (por filas, de izquierda a derecha)${nota ? `\n${nota}` : ''}`},
+      ...imagenesVista(r),
+      {type: 'text', text: `Fotogramas t=${(r.tiempos ?? tiempos).map((x) => `${x}s`).join(', ')}${r.oculto ? '' : ' (por filas, de izquierda a derecha)'}${nota ? `\n${nota}` : ''}`},
     ]};
   }
   // Mirar el segundo de un deber de la versión anterior es obligatorio (exportar_video lo exige): no gasta del tope.
@@ -2923,12 +2944,12 @@ servidor.registerTool('vista_previa', {
   const tope = obligada ? null : topeAlcanzado('vista');
   if (tope) return tope;
   const {r, carga} = await ordenVista('capturar', {t, maxAncho}, 180000);
-  vistasDesdeExport.push(Number(r.t ?? t));
-  const [cabecera, datos] = r.imagen.split(',');
-  const nota = notaCarga(carga);
+  const tVisto = r.t ?? r.tiempos?.[0] ?? t;
+  vistasDesdeExport.push(Number(tVisto));
+  const nota = [notaCarga(carga), notaOculta(r)].filter(Boolean).join('\n');
   return {content: [
-    {type: 'image', data: datos, mimeType: cabecera.includes('png') ? 'image/png' : 'image/jpeg'},
-    {type: 'text', text: `Fotograma t=${r.t}s${nota ? `\n${nota}` : ''}`},
+    ...imagenesVista(r),
+    {type: 'text', text: `Fotograma t=${tVisto}s${nota ? `\n${nota}` : ''}`},
   ]};
 });
 
@@ -2952,9 +2973,10 @@ servidor.registerTool('hoja_de_contactos', {
   const tope = topeAlcanzado('hoja');
   if (tope) return tope;
   const {r} = await ordenVista('hoja', {n, tiempos, anchoCelda: 560}, 1200000);
+  const nota = notaOculta(r);
   return {content: [
-    {type: 'image', data: r.imagen.split(',')[1], mimeType: 'image/jpeg'},
-    {type: 'text', text: `Hoja de contactos: ${r.tiempos.map((x) => `${x} s`).join(', ')}`},
+    ...imagenesVista(r),
+    {type: 'text', text: `Hoja de contactos: ${r.tiempos.map((x) => `${x} s`).join(', ')}${nota ? `\n${nota}` : ''}`},
   ]};
 });
 

@@ -15,7 +15,7 @@ import {coordenadas, estadoHiperreal, teselaHiperreal, tipoImagen} from './hiper
 import {rutaPedida, teselaLuz} from './relieve-luz.mjs';
 import {extname, join, normalize, sep} from 'node:path';
 import {cancelarChat, manejarChat, reiniciarChat} from './chat.mjs';
-import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estadoTexto, estimarRender, reanudarPendientes, sondearGpu, tarjetaConocida} from './render.mjs';
+import {cancelarRender, colaRender, encargarLote, encargarRender, esperarSonda, estadoRender, estadoTexto, estimarRender, fotosOcultas, reanudarPendientes, sondearGpu, tarjetaConocida} from './render.mjs';
 import {decodificar, hostPermitido, iniciarPuente, origenPermitido, puenteActivo, PUERTO, PUERTO_WEB} from './puente.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -188,6 +188,18 @@ const atender = (req, res) => {
   // {proyectos: [{proyecto, anchoCss, carpeta?, nombre?, escenario?: {n, titulo}}]} → lista de trabajos encolados.
   if (ruta === '/api/render/lote' && req.method === 'POST') {
     void leer().then((d) => json(200, {trabajos: encargarLote(d.proyectos), cola: colaRender()})).catch(fallo);
+    return;
+  }
+  // Vista previa en el navegador oculto (servidor/vista-oculta.mjs): la pestaña del editor no dibuja si está oculta.
+  // {proyecto, tiempos: [s], anchoCss, limiteMs, maxAncho} → {fotos: [{t, url}], tarjeta, gpu}.
+  if (ruta === '/api/fotos' && req.method === 'POST') {
+    void leer().then(async (d) => {
+      const tiempos = Array.isArray(d.tiempos) ? d.tiempos.map(Number).filter(Number.isFinite).slice(0, 9) : [];
+      if (!d.proyecto || !tiempos.length) return json(400, {error: 'Faltan el proyecto o los segundos'});
+      const limite = Math.min(25 * 60000, Math.max(30000, Number(d.limiteMs) || 600000));
+      json(200, await fotosOcultas(d.proyecto, tiempos, Number(d.anchoCss) || 960, limite,
+        Math.min(1920, Math.max(320, Number(d.maxAncho) || 1280))));
+    }).catch(fallo);
     return;
   }
   if (ruta === '/api/render/cola' && req.method === 'GET') return json(200, colaRender());

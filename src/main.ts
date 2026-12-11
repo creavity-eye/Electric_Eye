@@ -62,6 +62,8 @@ import {
   normalizarToma, proyectoDemo, proyectoNuevo, localizarProyecto, type TipoElemento, uid,
   opcionesDeEstilo,
 } from './proyecto';
+/** Marca que el conector (servidor/vista-oculta.mjs) reconoce para dibujar la vista en el navegador oculto. */
+const MENSAJE_PESTANA_OCULTA = 'PESTANA_OCULTA: la pestaña del editor está oculta, minimizada o con la pantalla bloqueada; el navegador no dibuja ahí.';
 
 // ── Estado ──────────────────────────────────────────────────────────────────────────
 const CLAVE = 'electric-eye:proyecto';
@@ -3337,6 +3339,10 @@ iniciarPuente(async (accion, d) => {
       return {elementos: p.elementos.length, keyframes: p.camara.length};
     }
     case 'capturar': {
+      // Pestaña oculta, minimizada, tapada o con la pantalla bloqueada: el navegador no da requestAnimationFrame y
+      // MapLibre nunca llega a 'load' (10-12-2026: vistas colgadas 120 s, 10 min y 180 s con el PC desatendido). Se
+      // responde al momento y el conector la dibuja en el navegador oculto del render (servidor/vista-oculta.mjs).
+      if (document.hidden) throw new Error(MENSAJE_PESTANA_OCULTA);
       await estiloCargando;
       const tt = d.t == null ? t : Number(d.t);
       const b = await capturarPNG(structuredClone(p), tt, anchoMarco(), vistaActualCamara());
@@ -3345,6 +3351,7 @@ iniciarPuente(async (accion, d) => {
       return {imagen: vista, ruta, t: tt};
     }
     case 'hoja': {
+      if (document.hidden) throw new Error(MENSAJE_PESTANA_OCULTA); // ver 'capturar'
       await estiloCargando;
       const n = Math.max(2, Math.min(9, Number(d.n ?? 6)));
       const tiempos = Array.isArray(d.tiempos) ? (d.tiempos as number[]).map(Number)

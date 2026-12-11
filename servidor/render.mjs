@@ -565,6 +565,87 @@ const avisoDelPuente = async () => {
  */
 const destinoFijo = (t) => (t.carpeta ? {carpeta: t.carpeta, archivo: t.archivo} : null);
 
+// ── Fotogramas sueltos en el navegador oculto (vista previa sin pestaña visible; servidor/vista-oculta.mjs) ──────────
+// La pestaña del editor no dibuja si está oculta, minimizada, tapada o con la pantalla bloqueada (el navegador no le da
+// requestAnimationFrame). Este navegador sí: lleva los mismos argumentos que el render (--disable-renderer-backgrounding,
+// --disable-backgrounding-occluded-windows). Se reutiliza entre vistas seguidas y se cierra tras 3 min sin uso.
+const FOTOS_INACTIVO_MS = 3 * 60000;
+let fotosNav = null;
+let fotosReloj = null;
+let fotosCola = Promise.resolve();
+const cerrarFotosNav = async () => {
+  const n = fotosNav;
+  fotosNav = null;
+  if (n) await cerrarNavegador(n);
+};
+const paginaFotos = async () => {
+  if (fotosNav && !fotosNav.pag.isClosed()) return fotosNav;
+  await cerrarFotosNav();
+  const abierto = await abrirNavegador();
+  try {
+    abierto.pag.on('console', (m) => {
+      if (m.type() === 'error') console.log(`  [vista oculta] ${m.text().slice(0, 200)}`);
+    });
+    abierto.pag.on('crash', () => {
+      if (fotosNav === abierto) fotosNav = null;
+      void cerrarNavegador(abierto);
+    });
+    await abierto.pag.goto(urlRender(null), {waitUntil: 'load', timeout: 90000});
+    await abierto.pag.waitForFunction(() => typeof window.eeFotos === 'function', null, {timeout: 60000});
+  } catch (e) {
+    await cerrarNavegador(abierto);
+    throw e;
+  }
+  fotosNav = abierto;
+  return abierto;
+};
+/**
+ * Dibuja los segundos `tiempos` del proyecto con un solo mapa (render.html → window.eeFotos, el mismo motor que el vídeo)
+ * y devuelve {fotos: [{t, url}], tarjeta, gpu}. Las peticiones van en fila (una vista a la vez, como en el editor).
+ */
+export const fotosOcultas = (proyecto, tiempos, anchoCss = 960, limiteMs = 600000, maxAncho = 1280) => {
+  const trabajo = fotosCola.then(async () => {
+    clearTimeout(fotosReloj);
+    try {
+      const n = await paginaFotos();
+      const plazo = esperarMs(limiteMs).then(() => {
+        throw new Error(`El navegador oculto no terminó la vista en ${Math.round(limiteMs / 60000)} min.`);
+      });
+      try {
+        const r = await Promise.race([
+          // Reducidos a maxAncho en la propia página: un 4K o un reel 2160×3840 en JPEG pesaría megas por fotograma.
+          n.pag.evaluate(async ([p, a, ts, max]) => {
+            const reducir = async (url) => {
+              const img = new Image();
+              img.src = url;
+              await img.decode();
+              const k = Math.min(1, max / img.width);
+              if (k >= 1) return url;
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * k);
+              c.height = Math.round(img.height * k);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              return c.toDataURL('image/jpeg', 0.9);
+            };
+            const fotos = await window.eeFotos(p, a, ts, true);
+            return Promise.all(fotos.map(async (f) => ({t: f.t, url: f.url ? await reducir(f.url) : null})));
+          }, [proyecto, anchoCss, tiempos, maxAncho]),
+          plazo,
+        ]);
+        return {fotos: (r ?? []).map(({t, url}) => ({t, url})), tarjeta: n.tarjeta, gpu: n.gpu};
+      } catch (e) {
+        await cerrarFotosNav(); // página colgada o caída: la siguiente vista abre una nueva
+        throw e;
+      }
+    } finally {
+      fotosReloj = setTimeout(() => void cerrarFotosNav(), FOTOS_INACTIVO_MS);
+      fotosReloj.unref?.();
+    }
+  });
+  fotosCola = trabajo.catch(() => undefined);
+  return trabajo;
+};
+
 /** Motor real: navegador oculto con render.html. */
 const motorNavegador = async (t, ctl) => {
   const abierto = await abrirNavegador(() => ctl.abortado, (lanzado) => {

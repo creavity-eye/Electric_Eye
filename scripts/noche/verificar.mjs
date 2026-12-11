@@ -50,6 +50,8 @@ const pasos = [
   // Servidor a prueba de fallos: cola, cancelar, vigilante y reintento tras un corte de red en las teselas (render simulado).
   ['Servidor y reintento de render', 'node', ['scripts/prueba-servidor.mjs']],
   ['Render sin tarjeta: estimación y vista previa con carga', 'node', ['scripts/prueba-render-gpu.mjs']],
+  // Vista previa con la pestaña oculta o la pantalla bloqueada: el editor responde al momento y se dibuja en el navegador oculto.
+  ['Vista previa sin pestaña visible', 'node', ['scripts/prueba-vista-oculta.mjs']],
   // Carpeta de salidas: D tiene prioridad (una local en el config no la tapa), C si D falla, D otra vez al volver.
   ['Carpeta de salidas: D primero', 'node', ['scripts/prueba-salidas.mjs']],
   // Indicador «Guardando en: …»: su franja no se cruza con nada en Escenarios, Historia y Editor (1280 y 1920).
