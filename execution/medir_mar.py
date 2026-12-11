@@ -61,7 +61,9 @@ def caja_agua(agua):
     return mejor[1:] if mejor else None
 
 
-def medir(ruta, todo=False, caja=None):
+def medir(ruta, todo=False, caja=None, cajas=(), k=1.0):
+    """`cajas` (textos y sujetos 3D de fotos.json, en px de `anchoCajas`; `k` = ancho de la imagen / anchoCajas) se quitan
+    de la máscara de agua como en el crítico (solo sin `caja`: el recorte movería sus coordenadas)."""
     from scipy import ndimage, stats
     im = Image.open(ruta).convert('RGB')
     a = np.asarray(im, dtype=np.float32) / 255
@@ -72,7 +74,7 @@ def medir(ruta, todo=False, caja=None):
         x0, y0, x1, y1 = caja
         a = a[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)]
     H, W = a.shape[:2]
-    agua = np.ones((H, W), bool) if todo else mascara_agua(a)
+    agua = np.ones((H, W), bool) if todo else mascara_agua(a, () if caja else cajas, k)
     r = {'archivo': Path(ruta).name, 'frac': round(float(agua.mean()), 3), 'trama_cuadro': trama_cuadro}
     if agua.mean() < 0.05:
         return r

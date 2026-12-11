@@ -6,6 +6,8 @@
               espectral ≤ 0,15), media ≥ 0,22.
   MAR-GRIS    agua sin color de agua: saturación < 0,16 con R/B > 0,8 (gris pizarra; agua real medida: Mediterráneo 0,69,
               Urabá turbio 0,30, Mar del Norte 0,59). Media.
+              Sin las cajas de textos y sujetos 3D de fotos.json (11-12, 9:16 t31–32 del reel Necoclí → ISS: la losa gris de
+              la mesa de lanzamiento contaba como «agua gris»; el crítico ya las quitaba desde el 23-11).
 Solo fotogramas con ≥ 15 % de agua. Uso: python3 execution/juez_extra/mar.py <carpeta del crítico> → JSON en stdout."""
 import io, json, sys, contextlib
 from pathlib import Path
@@ -17,13 +19,17 @@ def main(carpeta):
     from medir_mar import medir
     d = Path(carpeta)
     meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8')) if (d / 'fotos.json').exists() else None
-    fotos = [(f['t'], d / f['archivo']) for f in meta['fotos']] if meta else [(float(i), p) for i, p in enumerate(sorted(d.glob('t*.png')))]
+    fotos = ([(f['t'], d / f['archivo'], f.get('cajas', []) + f.get('sujetos', [])) for f in meta['fotos']] if meta
+             else [(float(i), p, []) for i, p in enumerate(sorted(d.glob('t*.png')))])
+    ancho_cajas = (meta or {}).get('anchoCajas') or 1080
     hz = []
-    for t, ruta in fotos:
+    for t, ruta, cajas in fotos:
         if not ruta.exists():
             continue
+        from PIL import Image
+        k = Image.open(ruta).size[0] / ancho_cajas
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            m = medir(str(ruta))
+            m = medir(str(ruta), cajas=cajas, k=k)
         if m.get('frac', 0) < 0.15 or 'rgb' not in m:
             continue
         tr = m.get('trama', 0) or 0

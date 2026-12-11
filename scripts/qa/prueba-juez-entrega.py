@@ -213,5 +213,25 @@ with tempfile.TemporaryDirectory() as tmp:
     for f in sorted((R / 'scripts/qa/referencias-detector').glob('malo-trama-*.jpg')):
         ok(periodicidad(str(f), coherente=True) >= 0.3, f'{f.name}: la medida coherente sigue viendo la trama')
 
+    print('9. MAR-GRIS: sin las cajas de los sujetos 3D (11-12, 9:16 t31–32 del reel Necoclí → ISS)')
+    # La losa gris de la mesa de lanzamiento (caja «torre · mesa y losa» de fotos.json → sujetos) contaba como agua gris
+    # (sat 0,13–0,15, R/B 0,82); el crítico ya quitaba esas cajas desde el 23-11, el complemento del juez no.
+    gris_ = shutil.copytree(R / 'scripts/qa/calibracion-juez/mar-gris', tmp / 'mar-gris')
+    hz = juez_mar.main(gris_)['hallazgos']
+    ok(not [h for h in hz if h['tipo'] == 'MAR-GRIS'], f"mesa de lanzamiento en 9:16 t31/t32 con sus cajas: sin MAR-GRIS ({[h['texto'][:50] for h in hz]})")
+    for n in ('mesa-916-t31.jpg', 'mesa-916-t32.jpg'):
+        m = medir(str(gris_ / n))
+        ok(m.get('frac', 0) >= 0.15 and m.get('sat', 1) < 0.16 and m.get('rb', 0) > 0.8,
+           f'{n} sin cajas (lo de antes): sí daba agua gris (frac {m.get("frac")}, sat {m.get("sat")}, R/B {m.get("rb")})')
+    from PIL import ImageEnhance
+    ref = Image.open(R / 'scripts/critico/calibracion/mar-referente-s2.jpg').convert('RGB')
+    for nombre, im, malo_ in (('Sentinel-2 real', ref, False), ('el mismo desaturado ×0,25 (malo conocido)', ImageEnhance.Color(ref).enhance(0.25), True)):
+        dd = tmp / f'gris-{int(malo_)}'
+        dd.mkdir()
+        im.save(dd / 'a.jpg', quality=92)
+        (dd / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 0.0, 'archivo': 'a.jpg', 'sujetos': []}]}))
+        hay = any(h['tipo'] == 'MAR-GRIS' for h in juez_mar.main(dd)['hallazgos'])
+        ok(hay == malo_, f'{nombre}: MAR-GRIS {"sí" if hay else "no"}')
+
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)
