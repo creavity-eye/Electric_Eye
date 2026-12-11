@@ -5,7 +5,8 @@
               un normal map, «videojuego de los 90». Alta ≥ 0,35 (normal map viejo en Urabá z15: 0,45; fotos y agua
               espectral ≤ 0,15), media ≥ 0,22.
   MAR-GRIS    agua sin color de agua: saturación < 0,16 con R/B > 0,8 (gris pizarra; agua real medida: Mediterráneo 0,69,
-              Urabá turbio 0,30, Mar del Norte 0,59). Media.
+              Urabá turbio 0,30, Mar del Norte 0,59), en la mitad OSCURA del agua (11-12): en oblicuo el mar lejano lleva la
+              bruma de la lejanía (9:16 t37: R/B 0,92–0,97 arriba, 0,72 el agua cercana). Media.
               Sin las cajas de textos y sujetos 3D de fotos.json (11-12, 9:16 t31–32 del reel Necoclí → ISS: la losa gris de
               la mesa de lanzamiento contaba como «agua gris»; el crítico ya las quitaba desde el 23-11).
 Solo fotogramas con ≥ 15 % de agua. Uso: python3 execution/juez_extra/mar.py <carpeta del crítico> → JSON en stdout."""
@@ -36,9 +37,10 @@ def main(carpeta):
         if tr >= 0.22:
             hz.append({'gravedad': 'alta' if tr >= 0.35 else 'media', 'tipo': 'MAR-TRAMA', 't': t,
                        'texto': f'el agua repite un dibujo (trama {tr:.2f}; fotos reales y oleaje espectral ≤ 0,15)'})
-        if m['sat'] < 0.16 and m['rb'] > 0.8:
+        sat, rb = m.get('sat_osc', m['sat']), m.get('rb_osc', m['rb'])
+        if sat < 0.16 and rb > 0.8:
             hz.append({'gravedad': 'media', 'tipo': 'MAR-GRIS', 't': t,
-                       'texto': f'agua gris sin color (RGB {tuple(m["rgb"])}, sat {m["sat"]:.2f}, R/B {m["rb"]:.2f}; agua real ≥ 0,30)'})
+                       'texto': f'agua gris sin color (mitad oscura: sat {sat:.2f}, R/B {rb:.2f}; RGB mediano {tuple(m["rgb"])}; agua real ≥ 0,30)'})
     return {'hallazgos': hz}
 
 

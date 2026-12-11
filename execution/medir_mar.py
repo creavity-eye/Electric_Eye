@@ -85,6 +85,14 @@ def medir(ruta, todo=False, caja=None, cajas=(), k=1.0):
     r.update(rgb=[int(round(v * 255)) for v in med], lum=round(float(np.median(l[agua])), 3),
              rb=round(float(mean[0] / max(mean[2], 1e-3)), 3), gb=round(float(mean[1] / max(mean[2], 1e-3)), 3),
              sat=round(float((med.max() - med.min()) / max(med.max(), 1e-3)), 3))
+    # Mitad OSCURA del agua (11-12): el color del agua se juzga donde no la tapa la bruma de la lejanía (como el MAR del
+    # crítico desde el 13-11). En oblicuo el mar lejano lleva el aire de decenas de km (R/B 0,92–0,97, sat 0,04–0,08 en
+    # 9:16 t37 del reel Necoclí → ISS, como el aire lejano de AI Telly) y el cercano su color (R/B 0,72, sat 0,27).
+    osc = agua & (l <= np.median(l[agua]))
+    po = a[osc]
+    mo = np.median(po, 0)
+    r.update(sat_osc=round(float((mo.max() - mo.min()) / max(mo.max(), 1e-3)), 3),
+             rb_osc=round(float(po[:, 0].mean() / max(po[:, 2].mean(), 1e-3)), 3))
     # Textura en el rectángulo de agua más grande.
     bx = (0, H, 0, W) if todo else caja_agua(agua)
     if not bx or (bx[1] - bx[0]) < 64 or (bx[3] - bx[2]) < 64:

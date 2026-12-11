@@ -146,6 +146,64 @@
      "tipo": "vehiculo"
     }
    ]
+  },
+  {
+   "t": 37.0,
+   "archivo": "golfo-bruma-916-t37.png",
+   "cajas": [
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      539.7,
+      755.1,
+      540.3,
+      759.5
+     ],
+     "texto": "Super Heavy",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      537.2,
+      752.1,
+      541.9,
+      758.9
+     ],
+     "texto": "torre",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      530.1,
+      754.5,
+      549.9,
+      768.1
+     ],
+     "texto": "torre · mesa y losa",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      530.3,
+      743.7,
+      551.5,
+      775
+     ],
+     "texto": "vapor de la captura",
+     "tipo": "vehiculo"
+    }
+   ]
   }
  ]
 }

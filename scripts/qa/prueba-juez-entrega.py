@@ -232,6 +232,17 @@ with tempfile.TemporaryDirectory() as tmp:
         (dd / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 0.0, 'archivo': 'a.jpg', 'sujetos': []}]}))
         hay = any(h['tipo'] == 'MAR-GRIS' for h in juez_mar.main(dd)['hallazgos'])
         ok(hay == malo_, f'{nombre}: MAR-GRIS {"sí" if hay else "no"}')
+    # Golfo en oblicuo (9:16 t37): el agua cercana tiene su color (mitad oscura sat 0,25, R/B 0,77) y el mar lejano la bruma
+    # de la lejanía; medido sobre toda el agua daba gris (sat 0,159, R/B 0,85). El mismo cuadro desaturado ×0,4 sigue cayendo.
+    t37 = gris_ / 'golfo-bruma-916-t37.png'
+    m = medir(str(t37))
+    ok(m['sat'] < 0.16 and m['rb'] > 0.8 and m['sat_osc'] >= 0.16,
+       f"t37: toda el agua gris (sat {m['sat']}, R/B {m['rb']}: lo de antes), la mitad oscura con color (sat {m['sat_osc']})")
+    dd = tmp / 'gris-t37'
+    dd.mkdir()
+    ImageEnhance.Color(Image.open(t37).convert('RGB')).enhance(0.4).save(dd / 'a.png')
+    (dd / 'fotos.json').write_text(json.dumps({'fotos': [{'t': 37.0, 'archivo': 'a.png'}]}))
+    ok(any(h['tipo'] == 'MAR-GRIS' for h in juez_mar.main(dd)['hallazgos']), 't37 desaturado ×0,4 (malo conocido): MAR-GRIS sí')
 
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)
