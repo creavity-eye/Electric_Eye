@@ -9,12 +9,16 @@ Describe the story you want to tell. Claude builds the 3D map, reviews it frame 
 
 **English** · [Español](README.es.md) · [Changelog](CHANGELOG.md) · [Dated release notes (ES)](docs/CHANGELOG.es.md)
 
-[![Build](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml)
+[![Build](https://github.com/creavity-eye/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/creavity-eye/Electric_Eye/actions/workflows/compilar.yml)
 ![MIT licence](https://img.shields.io/badge/licence-MIT-6b5b4b)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-Edge%20or%20Chrome-8c5a3c)
 ![MapLibre + Three.js](https://img.shields.io/badge/MapLibre%20%2B%20Three.js-3D-5c844e)
-![3D catalogue](https://img.shields.io/badge/3D%20catalogue-662%20pieces-8c5a3c)
+![3D catalogue](https://img.shields.io/badge/3D%20catalogue-688%20pieces-8c5a3c)
 ![Directed by Claude](https://img.shields.io/badge/directed%20by-Claude%20%2B%20MCP-cb8c5b)
+
+<img src="docs/img/mision-orbita-en.gif" alt="One continuous shot: the Super Heavy booster is caught by the tower, the camera climbs from the map to a 3D Earth and flies to Starship in orbit" width="100%">
+
+<sub>Rendered with Electric Eye from a one-line prompt: <i>"Starship launch from Necoclí to the ISS, 16:9, in English"</i>.</sub>
 
 <img src="docs/img/iran.gif" alt="Animated map: Iran in focus, missiles and drones flying towards Israel as 3D units" width="100%">
 
@@ -33,12 +37,60 @@ The interface is bilingual (ES / EN), and the language of the video is chosen se
 > and figures before publishing. On-screen figures must come with a registered source (see
 > [Data you can trust](#data-you-can-trust)).
 
+## Who it is for
+
+- **YouTube and short-form creators** making geopolitics, history, space or economics explainers (the
+  CaspianReport / Johnny Harris / RealLifeLore kind of map), in 16:9 and as 9:16 Reels, Shorts or TikToks.
+- **Journalists and newsrooms** who need a sourced map of a front line, an attack or a supply route, fast.
+- **Teachers and students**: eras, battles, railways and the internet animated on a real globe.
+- **Space fans**: a full Starship mission, from any launch site on Earth to the ISS, at true scale.
+- **Developers**: an MCP server with 51 tools, a deterministic MapLibre + Three.js renderer and a 688-piece
+  procedural 3D catalogue you can reuse.
+
+If Electric Eye is useful to you, **star the repository** — it helps other creators find it.
+
+## What you can make
+
+Type what you want in plain language (English or Spanish) and Claude builds it on the map. Every row is a real
+feature you can use today; the column on the right is the MCP tool Claude calls, if you prefer to drive it yourself.
+
+| You ask for… | You get | Tool |
+|---|---|---|
+| "Missiles from Iran towards Israel, carrier in the Arabian Sea" | A geopolitics map: countries by side, 3D attack arrows, units, ships, aircraft, drones, front lines, targets | `anadir_elementos` |
+| "Front line in Ukraine, March 2022 to today" | A front that advances with real dated data (DeepStateMap) | `frente_con_datos` |
+| "Starship launch from Necoclí to the ISS" | A full space mission from the launch pad to orbit, with booster return and tower catch, orbital insertion and docking | `plantillas_de_pedido` |
+| "Tokyo in 3D at night" | One of 100 cities in 2D or 3D from OpenStreetMap, with real sun shadows, golden hour, night and street life | `ciudad` |
+| "The Battle of Waterloo" / "Europe in 1914" | Historic eras, borders, battles and period armies at their real locations | `epoca`, `batalla_historica`, `ejercito_de_epoca` |
+| "The iPhone supply chain" | Where every part is mined, made and assembled, each node with its source | `cadena_de_valor` |
+| "Railways 1850–1900" / "Undersea cables" | Animated history of railways (1804–2026) and the internet (1850–2026) | `capa_historica` |
+| "Show me an F-35 taken apart" | Any of 688 3D pieces (army, navy, air force, space, industry) exploded with labelled parts | `buscar_modelos_3d` |
+| "GDP of Brazil on screen" | A figure fetched from an open API with source and date — never from memory | `dato_con_fuente` |
+| "Now the 9:16 version, in English, with subtitles" | MP4 in 16:9, 9:16 Reel, 4K, 4:5, 1:1 or 4:3, Spanish or English, burned-in subtitles | `cambiar_formato`, `subtitulos`, `exportar_video` |
+
+Every map can use any of the **16 map styles** (from a 3D atlas to hyperreal satellite, engraving, night lights or a
+strategy-game look) — see [Map styles](#map-styles).
+
+## What you need
+
+| | Needed | Notes |
+|---|---|---|
+| Computer | Windows, macOS or Linux | Windows has a one-click installer |
+| Browser | Chrome or Edge | Videos render inside the browser |
+| Node.js | 20 or newer | The Windows installer adds it for you |
+| Claude | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) signed in, or an `ANTHROPIC_API_KEY` | Needed for the chat; the editor and its tools work without it |
+| Graphics card | Optional | Rendering is much faster with one |
+| Disk | ~3 GB for the code and data | +8.5 GB only for the optional Hyperreal seafloor data |
+
+Everything is free and open source ([MIT](LICENSE)); the map data are open data (see
+[Data sources and licences](#data-sources-and-licences)). Go to [Quick start](#quick-start) to install.
+
 ## Contents
 
+- [Who it is for](#who-it-is-for) · [What you can make](#what-you-can-make) · [What you need](#what-you-need)
 - [Feature tour](#feature-tour)
   - [Animated atlas maps](#animated-atlas-maps) · [Scenarios home](#scenarios-home) · [History](#history-eras-battles-and-armies)
   - [Supply chains](#supply-chains) · [Historic railways](#historic-railways-18042026) · [Internet](#internet-18502026) · [3D catalogue](#3d-catalogue) · [Objects](#objects-take-any-piece-apart)
-  - [Cities](#cities) · [Video output](#video-output) · [Claude chat and MCP tools](#claude-chat-and-mcp-tools)
+  - [Cities](#cities) · [Space missions](#space-missions-from-the-launch-pad-to-orbit) · [Map styles](#map-styles) · [Video output](#video-output) · [Claude chat and MCP tools](#claude-chat-and-mcp-tools)
   - [Quality gate](#quality-gate) · [Data you can trust](#data-you-can-trust)
 - [Quick start](#quick-start) · [Example prompts](#example-prompts) · [Architecture](#architecture)
 - [Data sources and licences](#data-sources-and-licences) · [Roadmap](#roadmap) · [Documentation](#documentation) · [License](#license)
@@ -253,7 +305,7 @@ points the source names.
 
 ### 3D catalogue
 
-**662 3D pieces**, all built in the browser with Three.js from the public measurements of each class (no model files
+**688 3D pieces**, all built in the browser with Three.js from the public measurements of each class (no model files
 needed). Asked for with a country, a piece comes in that country's camouflage, roundels and flag. Helicopter rotors
 and drone propellers spin; aircraft, drones and missiles fly along their route.
 
@@ -263,12 +315,12 @@ and drone propellers spin; aircraft, drones and missiles fly along their route.
 | Helicopters | 16 | Historic railways | 35 |
 | Drones | 17 | Generic (side colour) | 12 |
 | Armour and tanks | 79 | Merchant ships, energy, transport | 33 |
-| Warships | 53 | City, technology and space | 23 |
+| Warships | 53 | City, technology and space (incl. rockets, pads, ISS) | 49 |
 | Submarines | 25 | Urban kit | 49 |
 | Missile launchers | 27 | Monuments | 60 |
 | Missiles | 50 | One landmark per city | 80 |
 | Air defence | 32 | Technical objects | 3 |
-| | | **Total** | **662** |
+| | | **Total** | **688** |
 
 Full table with origin, operators and real measurements: [docs/CATALOGO-3D.md](docs/CATALOGO-3D.md). Claude finds
 pieces by name, key or synonym ("Kheibar", "Iron Dome", "Japanese F-35", "Eiffel Tower") with `buscar_modelos_3d`,
@@ -298,7 +350,7 @@ and a country's real arsenal with `arsenal_de_pais`.
 The **Objects** tab turns any piece into an explainer: take it apart, X-ray it, name its parts and record the video.
 It has three modes.
 
-- **3D catalogue**: any of the 662 pieces in an exploded view (slider or *Take apart*), with **X-ray**, a choice of
+- **3D catalogue**: any of the 688 pieces in an exploded view (slider or *Take apart*), with **X-ray**, a choice of
   look and a chip per **assembly** with its part count; click a part or an assembly to light it up and name it, then
   **Record video** in 16:9 or 9:16 (WebM, saved to Downloads). Assemblies carry the real names of each system, checked
   against public sources: the M1A2 Abrams (TUSK side skirts, AGT1500 engine deck, M256 120 mm gun, CITV…), the
@@ -348,6 +400,50 @@ golden hour and night, street life (traffic, pedestrians, trees, water) and each
 
 <img src="docs/img/ciudad-pro-paris-noche.jpg" alt="Paris in 3D at night" width="100%">
 
+### Space missions: from the launch pad to orbit
+
+A Starship mission is one continuous shot from the ground to the International Space Station, with no cut:
+
+- **Launch and ascent** from any place on Earth (the pad is set into the real terrain, with real sun shadows), with
+  flight telemetry (time, speed, altitude) computed from a physical model anchored to SpaceX test flights.
+- **Hot staging and the Super Heavy return**: boostback, re-entry, landing burn and the catch by the tower arms — in
+  every Starship launch, as in the real flights.
+- **From the map to orbit with one camera**: the map pulls away from the tower, hands over to a real 3D Earth (NASA
+  Blue Marble, the day's clouds, city lights, physically based atmosphere) and flies to the ship until engine
+  cut-off and orbital insertion at ~27 600 km/h.
+- **Rendezvous and docking** with the ISS following NASA's approach (R-bar arrival, 200 m keep-out sphere, docking
+  at the Harmony port), with the real star catalogue (Yale BSC5) behind it.
+- Each version is checked by an automatic **delivery judge** that vetoes cuts, jumps in scale, unreadable text, washed
+  or burnt colour, flames without a white core and more, against measured real references.
+
+<img src="docs/img/espacio-mision-en.jpg" alt="A Starship mission in one shot: launch, booster catch, climb from the map to orbit, and docking with the ISS" width="100%">
+
+### Map styles
+
+Sixteen styles, all with real data underneath (relief, bathymetry, land cover, OpenStreetMap), switchable at any time
+with `configurar_estilo`:
+
+| Style | Looks like |
+|---|---|
+| 3D Atlas (geopolitical) | The default documentary atlas: fixed engraved relief, terraced sea, serif labels |
+| Documentary (paper) | Printed paper map with soft relief |
+| Geopolitical (relief) | Strong relief for borders and front lines |
+| Realistic (mountains) | Natural colours with sharp 30 m terrain shading |
+| Classic hypsometric | Altitude tints, like a school atlas |
+| Land cover | ESA WorldCover forests, crops, cities and wetlands |
+| Engraving (old paper) | 19th-century engraved relief, hatched line by line |
+| Minimal | Clean grey cartography (Positron-like) |
+| Streets (OSM) | OpenStreetMap street map |
+| Satellite | Sentinel-2 cloudless imagery |
+| Real Earth (Blue Marble) | NASA Blue Marble colours |
+| Hyperreal | Satellite photo with living water, real seafloor (GEBCO), waves and sun glint |
+| Night | Moonlit Earth |
+| Earth at night (lights) | NASA Black Marble city lights, refined with street and building data |
+| Dramatic night | Sodium-orange city lights with white office cores, as in the 2013 ISS photos of New York |
+| Video game (strategy) | Strategy-game look |
+
+<img src="docs/img/estilos-16-en.jpg" alt="The same place (Marseille) in the 16 map styles" width="100%">
+
 ### Video output
 
 - **Formats**: 16:9 and Reel 9:16 (with the app-UI safe zone respected), plus 4K, 9:16 4K, 4:5, 1:1 and 4:3. `cambiar_formato`
@@ -357,10 +453,11 @@ golden hour and night, street life (traffic, pedestrians, trees, water) and each
   no overlaps; burned on a legible plate placed clear of legends (16:9) or in the free band under the legend (9:16).
 - **Background rendering** with the GPU and hardware encoder, a 720p **draft** mode, a render queue and batches
   (`generar_lote`).
-- **Output folder**: by default `D:\Electric Eye (Carpeta Madre)\Salidas`, one folder per map with `Title · version 1.mp4`,
-  `version 2`… and the project file. It is checked on every save; if D: is missing or read-only it falls back to
-  `C:\electric-eye\salidas` and says so, and returns to D: when it is back. Another folder can be set in
-  `electric-eye.config.json` (`{"salidas": "E:\\Videos\\Maps"}`) or with the `EE_SALIDAS` variable.
+- **Output folder**: one folder per map with `Title · version 1.mp4`, `version 2`… and the project file. By default
+  it is the `salidas/` folder inside Electric Eye (on Windows, `D:\Electric Eye (Carpeta Madre)\Salidas` when a D:
+  drive exists). Choose another one with `electric-eye.config.json` (`{"salidas": "/path/to/videos"}`), the
+  `EE_SALIDAS` variable or the `carpeta_de_salida` tool. If the folder cannot be written, it falls back to the local
+  one and says so.
 
 <img src="docs/img/subtitulos-hoja.jpg" alt="Burned-in subtitles in 16:9 and 9:16, in English and Spanish" width="100%">
 
@@ -427,7 +524,7 @@ The icon checks for updates every time it opens.
 Requires Node.js 20+ and Chrome or Edge.
 
 ```bash
-git clone https://github.com/TimothyArcher90/Electric_Eye.git
+git clone --depth 1 https://github.com/creavity-eye/Electric_Eye.git   # --depth 1: skips the long history
 cd Electric_Eye
 npm install
 npm run iniciar
@@ -494,7 +591,7 @@ flowchart LR
 | `servidor/cadenas.mjs` · `servidor/subtitulos.mjs` | Supply-chain template · subtitle generation |
 | `src/galeria.ts` · `src/galeria-catalogo.ts` | Scenarios home: themes, search, filters |
 | `src/capas.ts` · `src/camara.ts` · `src/estilos.ts` | Project → map layers · continuous camera path · measured styles |
-| `src/modelos3d.ts` · `src/catalogo3d.ts` | 3D pieces (Three.js layer in MapLibre) · the 662-piece catalogue |
+| `src/modelos3d.ts` · `src/catalogo3d.ts` | 3D pieces (Three.js layer in MapLibre) · the 688-piece catalogue |
 | `src/exportar.ts` | Deterministic render, MP4 encoding and quality check |
 
 Same project file (`.mapa.json`) + same version = same video on another machine: data, relief, fonts and models ship
@@ -510,7 +607,12 @@ in the repository and the render is deterministic ([docs/REPRODUCIBILIDAD.md](do
 | Night lights | NASA Black Marble (VIIRS) via NASA GIBS | NASA data, free with attribution |
 | Satellite (optional, online) | Sentinel-2 cloudless by [EOX](https://s2maps.eu) | CC BY 4.0 |
 | Streets, cities, cables, pipelines, bases, battle-site rivers and villages | OpenStreetMap (via OpenFreeMap / Overpass) | ODbL |
-| Battle land cover | ESA WorldCover 2021 | CC BY 4.0 |
+| Land cover (styles and battles) | ESA WorldCover 2021 | CC BY 4.0 |
+| Seafloor (Hyperreal style) | [GEBCO_2025](https://www.gebco.net) grid; NOAA NCEI ETOPO 2022 as fallback | Public domain |
+| Built-up volume for city lights at night | GHSL GHS-BUILT-V R2023A (European Commission JRC) | CC BY 4.0 |
+| 3D Earth from orbit | NASA Blue Marble and Black Marble, NASA GIBS (VIIRS) for the day's clouds | NASA data, free with attribution |
+| Stars | Yale Bright Star Catalogue (BSC5) | Public domain |
+| Satellites | CelesTrak orbital elements (Dr. T.S. Kelso) | Free with attribution |
 | Historical borders, Palaeolithic coast and ice | See [docs/epocas/FUENTES.md](docs/epocas/FUENTES.md) (incl. ETOPO 2022, PaleoMIST CC BY 4.0) | Per source |
 | Railways | 1851 GB network (UK Data Service, CC BY), J. Atack US railroads GIS (cited as requested), official high-speed dates, Wikidata + OpenStreetMap open lines (CC0 / ODbL), Trans-Siberian sections (ru.wikipedia, CC BY-SA 4.0) | [docs/ferrocarriles/FUENTES.md](docs/ferrocarriles/FUENTES.md) |
 | Canada railways 1836–1990 | University of Toronto, *Historical Canadian Railroads* (DOI 10.5683/SP2/UCCFVQ) | **CC BY-NC-SA 4.0 — non-commercial** |
@@ -545,7 +647,7 @@ From [docs/ROADMAP.md](docs/ROADMAP.md) (Spanish), high level:
 - [Directing guide](servidor/guia-de-direccion.md): every element and its fields
 - [3D catalogue](docs/CATALOGO-3D.md) · [Agent team](docs/AGENTES.md) · [Reproducibility](docs/REPRODUCIBILIDAD.md)
 - [Electric Eye and CaspianReport](docs/CASPIAN-REPORT.md) · [Reference style sheet](referencias/caspian-report-ficha.md)
-- [Credits and licences](docs/CREDITOS.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Dated release notes (ES)](docs/CHANGELOG.es.md)
+- [Credits and licences](docs/CREDITOS.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Dated release notes (ES)](docs/CHANGELOG.es.md)
 
 Most in-depth documents are in Spanish.
 

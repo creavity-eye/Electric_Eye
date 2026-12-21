@@ -104,3 +104,18 @@ La curva de color de la cámara (mediana por franja de ISS035): el azul del sodi
 Es la respuesta por canal (`CANAL_SODIO` en `servidor/luces-teselas.mjs`). El piso de lo oscuro bajo la ciudad y en el agua
 junto a ella es (20, 17, 20) (`PISO_AIRE`): con la cámara expuesta para las luces nada sale negro. «luces» queda más cálida
 que ISS064 (R/B 1,2–1,3 frente a 1,1) a propósito: es la mezcla de sodio y LED por barrios entre 2013 y 2020.
+
+### Midtown en el mismo suelo (21-12, encargo midtown-chispas)
+
+Cajas de 44 px (2,5 km) del encuadre de Nueva York a z10 en planta (`execution/encuadre_iss.py`, `medir_noche.py --caja`):
+fracción blanca (L > 0,45 y R/B < 1,3) y color mediano del blanco. El blanco de ISS035 está en Midtown y algo en el Distrito
+Financiero; el Upper East Side residencial es ámbar. El dato que lo separa es el volumen construido NO residencial de GHSL
+(GHS-BUILT-V NRES R2023A 2020, 30″, JRC, CC BY 4.0, doi:10.2905/7A71FB2A-D9BB-4C2E-8DD1-F6E2D1B79B0A;
+`servidor/datos/volumen-ghsl-nres`, `execution/preparar_volumen_ghsl.py --nres`): Midtown 5,2–6,7 M m³/km², Distrito
+Financiero 2,6, Long Island City 3,2, Upper East Side 0,5, Chelsea 0,95 (el total: 11–13, 6,4–10, 6,2, 9,8, 8,5).
+
+| Navegador, en planta | Midtown | color de su blanco | Upper East Side | Distrito Financiero | blanco de la ciudad | placa z10 / z12 |
+|---|---|---|---|---|---|---|
+| ISS035-E-8056 (2013) | 0,51 | 205, 204, 186 | 0,024 | 0,146 | 0,058 | 0,0015 |
+| antes (volumen total) | 0,31 | 232, 222, 192 | 0,088 | 0,059 | 0,055 | 0,0002 / 0,0012 |
+| después (no residencial) | 0,55 | 208, 204, 187 | 0,017 | 0,073 | 0,059 | 0,0003 / 0,0013 |

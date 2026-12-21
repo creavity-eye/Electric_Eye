@@ -143,7 +143,11 @@ def blanco_en_caja(ruta, caja):
     bl = (L > 0.45) & (g[..., 0] / np.maximum(g[..., 2], 1e-3) < 1.3)
     r = {'caja_blanco': round(float(bl.mean()), 3), 'caja_media': round(float(L.mean()), 3),
          # Luz de lo blanco en la caja: chispas con su mancha (ISS035 en Midtown ~0,8) frente a un relleno gris (medio).
-         'caja_L_blanco': round(float(L[bl].mean()), 3) if bl.any() else None}
+         'caja_L_blanco': round(float(L[bl].mean()), 3) if bl.any() else None,
+         # Color del blanco en la caja (21-12, encargo midtown-chispas): mediana 0–255. El blanco de Midtown en ISS035-E-8056 es
+         # más azulado que el de la ciudad (205, 204, 186 frente a 192, 194, 168: oficinas de fluorescente y mercurio); el
+         # nuestro era crema (237, 232, 204).
+         'caja_color_blanco': [int(v) for v in np.round(np.median(g[bl], axis=0) * 255)] if bl.any() else None}
     # Borde del núcleo (29-11): fracción blanca en anillos de ANILLO px alrededor del centro de la caja (a 58 m/px, ~350 m) y
     # el mayor salto entre dos anillos seguidos sobre el anillo más blanco. Un núcleo que se desvanece hacia fuera (ISS035) baja en
     # escalones pequeños; una mancha recortada (pegatina), de golpe.

@@ -1,34 +1,57 @@
-# Cómo contribuir
+# Contributing to Electric Eye
 
-Gracias por querer mejorar Electric Eye. Las reglas son pocas.
+**English** · [Español](CONTRIBUTING.es.md)
 
-## Preparar el entorno
+Thanks for wanting to make Electric Eye better. Bug reports, ideas, map styles, 3D pieces, data sources and
+translations are all welcome. The rules are few.
+
+## Set up
 
 ```bash
-git clone https://github.com/TimothyArcher90/Electric_Eye.git
+git clone --depth 1 https://github.com/creavity-eye/Electric_Eye.git
 cd Electric_Eye
 npm install
-npm run dev        # editor con recarga en caliente (http://127.0.0.1:5173)
-npm run iniciar    # versión completa: editor compilado, puente, chat y render en segundo plano
+npm run dev        # editor with hot reload (http://127.0.0.1:5173)
+npm run iniciar    # full app: built editor, bridge, chat and background render (http://127.0.0.1:5174)
 ```
 
-## Antes de abrir un pull request
+Requirements: Node.js 20+, Chrome or Edge. Python 3 for the image-quality tools in `execution/`.
 
-1. `npm run build` sin errores. Compila TypeScript y regenera `dist/`, que va en el repositorio porque los usuarios
-   arrancan el editor compilado.
-2. **Prueba visual**: cualquier cambio en el mapa se comprueba con un fotograma (`vista_previa` desde el chat, o
-   **Capturar PNG**) y, si afecta al movimiento, con un vídeo corto pasado por el control de calidad:
-   `python3 scripts/analizar-video.py video.mp4 --hoja hoja.png`.
-3. Si cambias cómo debe dirigir Claude, actualiza `servidor/guia-de-direccion.md`: es lo que lee el chat.
+## Good first contributions
 
-## Estilo del código
+- **Translations**: every on-screen text exists in Spanish and English; spotting a wrong or missing English string is a
+  great first PR.
+- **Data with a source**: a front line, a railway, a battle site or a figure, always with an open licence (see
+  [docs/CREDITOS.md](docs/CREDITOS.md)).
+- **3D pieces**: a vehicle, ship or landmark built from public measurements in `src/catalogo3d.ts`
+  (then run `npm run miniaturas-objetos`).
+- **Real references**: a photo or video of how something really looks (rocket plume, city at night, sea from orbit)
+  that a test can measure against.
 
-- Nombres, comentarios y textos en español, como el resto del proyecto.
-- Comentarios que expliquen **por qué**, no qué.
-- Nada de datos inventados: cifras, fronteras y nombres salen de fuentes con licencia compatible (ver
-  `docs/CREDITOS.md`).
+## Before opening a pull request
 
-## Informar de un problema
+1. `npm run build` with no errors. It compiles TypeScript and rebuilds `dist/`, which is versioned because users run
+   the built editor.
+2. **Visual check**: any change to the map is checked with a frame (`vista_previa` from the chat, or **Capture PNG**)
+   and, if it affects motion, with a short video passed through quality control:
+   `python3 scripts/analizar-video.py video.mp4 --hoja sheet.png`.
+3. Compare with a **real reference** (photo, satellite image, printed map or footage), not just with the previous
+   version. Every visual rule in the project is backed by a test that compares against real references.
+4. If you change how Claude should direct, update `servidor/guia-de-direccion.md`: it is what the chat reads.
+5. The full quality gate is `node scripts/noche/verificar.mjs` (long; maintainers run it before merging).
 
-Abre un *issue* con la plantilla **Problema** y adjunta, si puedes, el vídeo o el PNG y el proyecto
-(`salidas/proyectos/*.mapa.json`). Con el proyecto se reproduce el fallo exacto (ver `docs/REPRODUCIBILIDAD.md`).
+## Code style
+
+- Identifiers, comments and texts are in Spanish, like the rest of the code base. English is fine in issues and PRs.
+- Comments explain **why**, not what.
+- No invented data: figures, borders and names come from sources with a compatible licence
+  ([docs/CREDITOS.md](docs/CREDITOS.md)).
+
+## Reporting a problem
+
+Open an issue with the **Bug report** template and attach, if you can, the video or PNG and the project file
+(`salidas/proyectos/*.mapa.json`). With the project the exact frame can be reproduced
+([docs/REPRODUCIBILIDAD.md](docs/REPRODUCIBILIDAD.md)).
+
+By contributing you agree that your contribution is licensed under the [MIT License](LICENSE) and that you follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).

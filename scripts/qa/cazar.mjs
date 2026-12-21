@@ -44,8 +44,9 @@ const TOPE_CASO = Number(opcion('tope', 900)) * 1000; // s por caso antes de dar
 // --global: el barrido de biomas × estilos × zooms 6/10/14/17 (scripts/qa/global.mjs); con --rapida, 4 casos.
 const GLOBAL = args.includes('--global');
 let casos = GLOBAL
-  ? casosGlobales({rapida: RAPIDA}).map((c) => ({id: `global-${c.clave.replace('/', '-')}`, grupo: 'global',
-    descripcion: `Barrido global «${c.sitio[1]}» (${c.sitio[5]}, ${c.estilo})`, proyecto: c.proyecto, idioma: 'es',
+  // --idioma=en: rótulos del mapa en inglés (láminas públicas del README, 21-12).
+  ? casosGlobales({rapida: RAPIDA, idioma: opcion('idioma', 'es')}).map((c) => ({id: `global-${c.clave.replace('/', '-')}`, grupo: 'global',
+    descripcion: `Barrido global «${c.sitio[1]}» (${c.sitio[5]}, ${c.estilo})`, proyecto: c.proyecto, idioma: opcion('idioma', 'es'),
     tiempos: TIEMPOS_GLOBALES, reproducir: `proyectoGlobal(«${c.sitio[0]}», '${c.estilo}') en scripts/qa/global.mjs`}))
   : construirCasos({rapida: RAPIDA, fotos: Number(opcion('fotos', 5))});
 

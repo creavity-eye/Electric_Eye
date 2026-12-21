@@ -144,12 +144,20 @@ const precargarDetalles = (p?: Proyecto) => Promise.all((p ? orbitales(p) : []).
 let mascaraTierra: ((lon: number, lat: number) => boolean) | null = null;
 /** Sentido del giro de la subida por lanzamiento y formato (sentidoGiroSubida; determinista: instantes fijos). */
 const sentidosGiro = new Map<string, number>();
+/**
+ * Catálogo de estrellas (BSC5), una sola descarga compartida. La precarga de la órbita la espera (21-12, informe del agente
+ * de motas-limbo: en 9:16 t56–67 el cielo salía distinto si el render EMPEZABA en ese tramo, porque el fotograma se dibujaba
+ * antes de llegar el catálogo). Si falla, se olvida el fallo para reintentar (registro 12-11: una carga fallida no se guarda).
+ */
+let catalogoEstrellas: Promise<{datos: number[]} | null> | null = null;
+const cargarEstrellas = () => catalogoEstrellas ??= fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>)
+  .catch((e) => { console.warn('[órbita] sin catálogo de estrellas:', e); catalogoEstrellas = null; return null; });
 export const precargarOrbitaAcople = (p?: Proyecto) => {
   if (p && !orbitales(p).length) return Promise.resolve();
   if (cargaTierra) return Promise.all([cargaTierra, precargarDetalles(p)]).then(() => undefined);
 
   cargaTierra = (async () => {
-    await cargarTierraReal();
+    await Promise.all([cargarTierraReal(), cargarEstrellas()]);
     const W = 4096;
     const H = 2048;
     const cv = document.createElement('canvas');
@@ -526,7 +534,9 @@ const montar = () => {
   estrellasMat = new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false, transparent: true});
   cielo = new THREE.Group();
   escenaK.add(cielo);
-  void fetch('/espacio/estrellas-bsc5.json').then((r) => r.json() as Promise<{datos: number[]}>).then(({datos}) => {
+  void cargarEstrellas().then((d) => {
+    if (!d) return;
+    const {datos} = d;
     const n = Math.floor(datos.length / 4);
     const pos = new Float32Array(n * 3);
     const col = new Float32Array(n * 3);
@@ -545,7 +555,7 @@ const montar = () => {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     cielo.add(new THREE.Points(g, estrellasMat));
-  }).catch((e) => console.warn('[órbita] sin catálogo de estrellas:', e));
+  });
   // Sol: disco y halo (aditivos) a 40 000 km en la dirección del Sol.
   const cvSol = document.createElement('canvas');
   cvSol.width = cvSol.height = 256;

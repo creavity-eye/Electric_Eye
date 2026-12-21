@@ -13,6 +13,8 @@
   7. Tasa y QP (29-11): la sonda real del PC (6,5 Mbps, sin QP) sigue vetada; con QP mediano ≤ 18 (techo de calidad) no;
      con QP 26, sí. El QP de ffmpeg (-debug pict) casa con el de la sonda (servidor/h264-qp.mjs).
   8. MAR-TRAMA (29-11): los cúmulos dispersos del PC en t72/t74 (picos casuales) ya no; el normal map de Urabá, sí.
+  11. MOTAS-LIMBO (21-12): los fotogramas de órbita de main (16:9 y 9:16, motas oscuras a lo largo del limbo) se vetan; los
+     mismos instantes con el limbo arreglado y las fotos de la NASA, no. Un complemento que se cae da EXTRA alto.
 Uso en la puerta: python3 scripts/qa/prueba-juez-entrega.py"""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -271,6 +273,43 @@ with tempfile.TemporaryDirectory() as tmp:
         (dd / 'fotos.json').write_text(json.dumps({**meta_ll, 'fotos': [f]}))
         hz = juez_llama.main(dd)['hallazgos']
         ok(any('núcleo' in h['texto'] for h in hz), f'{arch} con la llama pintada de naranja (malo conocido): LLAMA sin núcleo')
+
+    print('11. MOTAS-LIMBO: motas oscuras a lo largo del limbo de la órbita (21-12, reel Necoclí → ISS t41–75)')
+    # El limbo se descartaba por el centro del píxel con antialias: las muestras del borde del poliedro sin malla quedaban
+    # negras (una fila de puntos de 1–2 px bajo la banda azul). El juez daba APROBADO: lo cazó el coordinador a ojo.
+    sys.path.insert(0, str(R / 'execution'))
+    from medir_tierra_orbital import motas_limbo, medir as medir_orb  # noqa: E402
+    ML = R / 'scripts/qa/calibracion-juez/motas-limbo'
+    orb = R / 'execution/juez_extra/tierra_orbital.py'
+    def orbital(carpeta):
+        r = subprocess.run([sys.executable, str(orb), str(carpeta)], capture_output=True, text=True)
+        return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else {})
+    for nombre, malo_ in (('antes', True), ('despues', False)):
+        cod, js = orbital(ML / nombre)
+        hay = [h for h in js.get('hallazgos', []) if h['tipo'] == 'MOTAS-LIMBO' and h['gravedad'] == 'alta']
+        ok(cod == 0 and js.get('medidas', 0) >= 4 and bool(hay) == malo_,
+           f"{nombre} ({'main 38951cdba' if malo_ else 'limbo arreglado'}): MOTAS-LIMBO {'sí' if hay else 'no'} · motas {js.get('motas')}")
+    for f in sorted((ML / 'despues').glob('*.png')):
+        n = motas_limbo(str(f))[0]
+        ok(n <= 4, f'despues/{f.name}: {n} motas (≤ 4: las nubes del borde, no una fila)')
+    for f in sorted((ML / 'antes').glob('*.png')):
+        n = motas_limbo(str(f))[0]
+        ok(n >= 6, f'antes/{f.name}: {n} motas (≥ 6)')
+    for n_ in ('iss-limbo.jpg', 'canadarm.jpg'):
+        n = motas_limbo(str(R / 'scripts/qa/calibracion-juez/nasa' / n_))[0]
+        ok(n == 0, f'NASA {n_}: {n} motas')
+    # 16:9 t50 de main tumbaba medir() (borde en la última fila): el complemento salía sin JSON y el juez aprobaba.
+    try:
+        medir_orb(str(ML / 'antes/169-t50.png'))
+        ok(True, 'medir_tierra_orbital no se cae con el 16:9 t50 (borde en la última fila)')
+    except Exception as e:  # noqa: BLE001
+        ok(False, f'medir_tierra_orbital se cae con el 16:9 t50: {e}')
+    rota = tmp / 'extras-rotos'
+    rota.mkdir()
+    (rota / 'roto.py').write_text('import sys\nraise SystemExit("me caigo")\n')
+    (rota / 'vacio.py').write_text('pass\n')
+    hz = J.hallazgos_extra(ML / 'despues', rota)
+    ok(sum(1 for h in hz if h[0] == 'alta' and h[1] == 'EXTRA') == 2, f'complementos que se caen o no dicen nada: EXTRA alto ({hz})')
 
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)
