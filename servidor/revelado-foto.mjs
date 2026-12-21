@@ -192,20 +192,37 @@ export const fotoBajoTesela = async (z, x, y) => {
   return out;
 };
 
+/** Clase de WorldCover que se revela: toda la tierra (humedal y manglar incluidos) salvo la nieve y el hielo (7: fuera de lo
+ * medido, su foto no tiene ese sesgo y se quemaría), sin el agua (0) ni lo que no tiene dato (255). */
+export const claseRevelada = (k) => k > 0 && k !== 255 && k !== 7;
+/** Radio del fundido del peso: ~25 m de Mercator (16 m a 50°), en píxeles de clase (512 por tesela) al nivel z. */
+export const radioPeso = (z) => Math.max(1, Math.round((512 * 25) / (40075016.686 / 2 ** z)));
+
 /**
- * Peso del revelado en el píxel (i, j) de 256 de una tesela con clases 512 × 512 de WorldCover: la fracción de tierra (humedal y
- * manglar son tierra) sin la nieve ni el hielo (7: fuera de lo medido, su foto no tiene ese sesgo y se quemaría), el agua (0)
- * ni lo que no tiene dato (255). (Con el humedal y el manglar fuera quedaban cuadros oscuros sin revelar junto al bosque.)
+ * Peso del revelado de cada píxel de 256 de una tesela con clases 512 × 512 de WorldCover (Float32Array 65536): la fracción
+ * de tierra revelada en una ventana de ±radioPeso(z). Con el peso de la celda (corte duro), las charcas de una celda de 10 m de
+ * WorldCover quedaban SIN revelar: cuadros oscuros de borde recto en el campo revelado a z17 (y con el humedal y el manglar
+ * fuera, cuadros junto al bosque). Fundido a 25 m, una charca suelta se revela casi entera y un lago grande no, con borde blando.
  */
-export const pesoRevelado = (clases, i, j) => {
-  let w = 0;
-  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = clases[(2 * j + b) * 512 + 2 * i + a]; w += k > 0 && k !== 255 && k !== 7 ? 0.25 : 0; }
+export const pesosRevelado = (clases, z) => {
+  const N = 512, r = radioPeso(z), I = new Float64Array((N + 1) * (N + 1));
+  for (let j = 0; j < N; j++) {
+    let fila = 0;
+    for (let i = 0; i < N; i++) { fila += claseRevelada(clases[j * N + i]) ? 1 : 0; I[(j + 1) * (N + 1) + i + 1] = I[j * (N + 1) + i + 1] + fila; }
+  }
+  const caja = (x0, y0, x1, y1) => I[y1 * (N + 1) + x1] - I[y0 * (N + 1) + x1] - I[y1 * (N + 1) + x0] + I[y0 * (N + 1) + x0];
+  const w = new Float32Array(65536);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const cx = 2 * i + 1, cy = 2 * j + 1;
+    const x0 = Math.max(0, cx - r), x1 = Math.min(N, cx + r), y0 = Math.max(0, cy - r), y1 = Math.min(N, cy + r);
+    w[j * 256 + i] = caja(x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0));
+  }
   return w;
 };
 
 /**
  * Pone el revelado DEBAJO del grano ya pintado (`rgba`, RGBA 256 × 256 que va sobre la foto) en la tierra de la tesela, con el
- * peso de `pesoRevelado`.
+ * peso de `pesosRevelado`.
  * `fa` = [saturación, contraste] de la foto en el estilo. Devuelve false si falta la foto o la luz regional (se deja igual).
  */
 export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clasesDe} = {}) => {
@@ -213,12 +230,13 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
   const s7 = 2 ** (z - ZR), x7 = Math.floor(x / s7), y7 = Math.floor(y / s7);
   const [foto, reg] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe)]);
   if (!foto || !reg) return false;
+  const pesos = pesosRevelado(clases, z);
   const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
   for (let j = 0; j < 256; j++) {
     const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
     const j0 = Math.floor(py), v = py - j0;
     for (let i = 0; i < 256; i++) {
-      const w = pesoRevelado(clases, i, j);
+      const w = pesos[j * 256 + i];
       if (w <= 0) continue;
       const px = Math.max(0, Math.min(W - 1.001, ((x - (x7 - 1) * s7) * 256 + i + 0.5) / s7 - 0.5));
       const i0 = Math.floor(px), u = px - i0;

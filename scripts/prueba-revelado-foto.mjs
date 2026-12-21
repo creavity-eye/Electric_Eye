@@ -8,13 +8,14 @@
 //  2. que la calibración valga dejando fuera cada sitio (ΔE de la mediana ≤ 0,5 × el de EOX, mejora en todos, croma ≥ 3/4) y
 //     que NINGÚN sitio del barrido fuera de la muestra (Marsella, Nuuk, la selva, el Sahara) se aleje de su foto real;
 //  3. que la capa «sobre la foto» lleve la foto exactamente al color revelado (≤ 1,5 niveles) y que el peso cubra toda la
-//     tierra salvo la nieve (con el humedal y el manglar fuera quedaban cuadros oscuros sin revelar junto al bosque);
+//     tierra salvo la nieve, fundido a ~25 m (con el corte por celda, las charcas de 10 m de WorldCover quedaban como cuadros
+//     oscuros sin revelar en el campo a z17; con el humedal y el manglar fuera, cuadros junto al bosque);
 //  4. que Satélite y Tierra pidan el revelado (`rv=1`) y que, en la tesela real de Járkov z14, el campo compuesto salga con el
 //     G/R y la luz de la foto de Esri (y la foto sin revelar, como malo conocido, fuera).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {K_REVELADO, ENCOGE_CROMA, DESPL, ZR, SIGMA_R, revelar, sobreFoto, ajusteMapLibre, pesoRevelado, reveladoDisponible,
+import {K_REVELADO, ENCOGE_CROMA, DESPL, ZR, SIGMA_R, revelar, sobreFoto, ajusteMapLibre, claseRevelada, pesosRevelado, radioPeso, reveladoDisponible,
   fotoBajoTesela} from '../servidor/revelado-foto.mjs';
 
 let fallos = 0;
@@ -68,10 +69,21 @@ for (let i = 0; i < 3000; i++) {
   peor = Math.max(peor, ...[r, g, b].map((c, k) => Math.abs(abajo[k] * (1 - a) + c * a - meta[k])));
 }
 comprobar(peor <= 1.5, `la capa sobre la foto da el color revelado (peor ${peor.toFixed(2)} niveles en 3000 pares)`);
-const cl = new Uint8Array(512 * 512);
-const peso = (k) => { cl.fill(k); return pesoRevelado(cl, 10, 10); };
-comprobar([1, 2, 3, 4, 5, 6, 8, 9, 10].every((k) => peso(k) === 1) && [0, 7, 255].every((k) => peso(k) === 0),
+comprobar([1, 2, 3, 4, 5, 6, 8, 9, 10].every(claseRevelada) && ![0, 7, 255].some(claseRevelada),
   'el revelado cubre toda la tierra (humedal y manglar incluidos) y deja el agua, la nieve y lo que no tiene dato');
+// Charca de una celda de WorldCover (10 m) en un campo a z17: con el corte duro quedaba un cuadro oscuro sin revelar.
+{
+  const z = 17, cl = new Uint8Array(512 * 512).fill(4), m = 10 / (40075016.686 / 2 ** z / 512); // px de clase por 10 m
+  for (let j = 200; j < 200 + m; j++) for (let i = 200; i < 200 + m; i++) cl[Math.round(j) * 512 + Math.round(i)] = 0;
+  const w = pesosRevelado(cl, z), centro = w[Math.round((200 + m / 2) / 2) * 256 + Math.round((200 + m / 2) / 2)];
+  comprobar(centro >= 0.85, `una charca de 10 m en el campo a z17 se revela con el campo (peso ${centro.toFixed(2)}; radio ${radioPeso(z)} px)`);
+  const lago = new Uint8Array(512 * 512).fill(0); for (let q = 0; q < 512 * 100; q++) lago[q] = 4;
+  const wl = pesosRevelado(lago, z);
+  comprobar(wl[200 * 256 + 128] === 0 && wl[10 * 256 + 128] === 1, 'un lago grande no se revela (y la tierra lejos de él, entera)');
+  let salto = 0;
+  for (let j = 1; j < 256; j++) salto = Math.max(salto, Math.abs(wl[j * 256 + 128] - wl[(j - 1) * 256 + 128]));
+  comprobar(salto <= 0.05, `borde del lago fundido (salto máximo del peso ${salto.toFixed(3)} por píxel)`);
+}
 
 // 4. Estilos y tesela real.
 const suelo = readFileSync(new URL('../src/cobertura-suelo.ts', import.meta.url), 'utf8');
