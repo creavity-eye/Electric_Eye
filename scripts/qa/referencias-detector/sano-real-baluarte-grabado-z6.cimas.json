@@ -1,0 +1,6 @@
+{
+  "fuente": "sano-real-baluarte-grabado-z6.jpg («Lago Titicaca», Baluarte sobre Raimondi, 1893, Library of Congress gdcwdl.wdl_15667)",
+  "nota": "Centro de cada cono (pico con la cima en papel y rayos) marcado a mano el 21-12 sobre la lámina a 6× (x, y en px de la imagen de 960×540); execution/medir_grabado.py los lleva a lo más claro a ≤ 5 px.",
+  "cimas": [[368, 8], [447, 10], [350, 102], [267, 140], [180, 172], [153, 228], [385, 223], [513, 15], [547, 55], [740, 45],
+            [825, 227], [132, 332], [142, 380], [435, 425], [547, 305], [590, 323], [627, 473], [457, 277]]
+}

@@ -26,6 +26,20 @@ laderas giraban al llegar al eje y seguían por él (nervadura oscura con las l�
 0,68–0,82 → 0,23–0,34). Y la tinta llega a las laderas suaves y las líneas vecinas no se cortan entre sí al converger
 apenas: densidad y tono medidos contra el referente con execution/medir_grabado.py (tinta 0,21 → 0,32; real 0,35).
 
+Crestas y cimas (21-12, encargo grabado-crestas): el grabado de 1893 deja la arista de cada cresta como una costura de
+papel y la cima de cada pico aislado en blanco, con los trazos de alrededor saliendo en rayos (un cono); los nuestros
+eran espinas de helecho (las líneas de las dos laderas subían hasta tocarse en el eje) y el pico, una mancha más. Ahora:
+  · Crestas: donde las líneas de bajada DIVERGEN (divergencia del campo a σ 8 px > 1/RADIO_CRESTA) la línea que sube se
+    para y no se siembra: queda la costura en blanco, el simétrico de las vaguadas.
+  · Cimas (`cimas`, `conos`): un pico que domina todo su anillo (14 px) con ≥ GRADOS_CIMA de pendiente exagerada hacia lo
+    más alto del anillo tiene un disco blanco de RADIO_CIMA px y, hasta RADIO_CONO px, la dirección de las líneas pasa a
+    ser la radial (meseta suave: rayos rectos); los rayos se siembran en el borde del disco cada SEP_RAYO px con una fase
+    global (hash de la cima en el mundo) antes de las rondas, sin filtro de zona, y un poco más finos (ANCHO_RAYO).
+Medido con execution/medir_grabado.py en Cusco / Chamonix a z7 (real: Baluarte, 18 conos marcados a mano): cima 1,20 /
+0,97 → 0,06 / 0,06 (real 0,09), rayos 0,03 / 0,00 → 0,53 / 0,45 (real 0,21), tinta de la cresta / ladera 0,59 / 0,75 →
+0,08 / 0,12, con la separación (4,75), los fundidos (≤ 0,15), el largo (≥ 22), el tono y la costura como estaban
+(SEP 2,85 → 2,8 y LARGO_MIN 10 → 12 para no perder separación con el papel que dejan las costuras).
+
 Tamaño en git (16-11): relieve/grabado pesa ~55 MB (z6: ~43 MB, 1509 teselas) y cada vez que cambia el generador se
 vuelve a subir entero. Servirlo desde el servidor o generarlo a demanda NO es sencillo hoy: el generador es Python con
 numpy/scipy (filtros gaussianos, map_coordinates, unique por filas) y en el PC del usuario no hay Python (instalar.ps1 solo
@@ -46,7 +60,7 @@ import urllib.request
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates, uniform_filter
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter, uniform_filter
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 OPC = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
@@ -103,17 +117,25 @@ MODO = OPC.get('modo', 'jl')
 # 17/16,5 → 23,5/22,5 (medio 22,3/23,5 → 29,5/30,3; real 33,5), fundidos 0,158/0,165 → 0,13/0,13, con la tinta, el tono y el
 # papel suelto como estaban (0,36/0,30, 0,46/0,46, 6/16 %). Probado y descartado: solo bajar sep-test (largo 22 pero
 # fundidos 0,20), solo afilar (tono 0,43: las puntas finas no llegan a tinta) y más aguada (no mueve el tono: va debajo).
-SEP = float(OPC.get('sep', 2.85))  # separación al sembrar (px de la tesela de 512)
+SEP = float(OPC.get('sep', 2.8))  # separación al sembrar (px de la tesela de 512)
 SEP_TEST = float(OPC.get('sep-test', 0.35))  # fracción de SEP a la que una línea que se acerca a otra se corta
 LARGO = float(OPC.get('largo', 40))  # largo máximo de cada mitad de la línea (px)
 RONDAS = int(OPC.get('rondas', 30))
 AGUADA_JL = float(OPC.get('aguada', 0.55))  # aguada de sombra bajo los trazos en modo jl
 ANCHO_MAX = float(OPC.get('ancho-max', 2.2))  # px: el trazo más grueso (entre líneas a SEP debe quedar papel)
-LARGO_MIN = float(OPC.get('largo-min', 10))  # px: línea más corta que se graba
+LARGO_MIN = float(OPC.get('largo-min', 12))  # px: línea más corta que se graba
 ANCHO_JL = float(OPC.get('ancho-jl', 1.0))  # factor del ancho del trazo en modo jl
 AFILADO = float(OPC.get('afilado', 5))  # px: largo de la punta afilada en cada extremo de la línea (0: sin afilar)
 AFILADO_MIN = float(OPC.get('afilado-min', 0.5))  # fracción del ancho en la misma punta
 CUBRE = float(OPC.get('cubre', 0.55))  # fracción máxima del espacio local entre líneas que cubre la tinta (0: sin tope)
+# Crestas y cimas en blanco (21-12): RADIO_CRESTA px, radio de curvatura de las curvas de nivel (divergencia de la bajada
+# > +1/RADIO_CRESTA) sobre el que el buril se levanta al subir (0: sin levantar). Ver `cresta` en grabar().
+RADIO_CRESTA = float(OPC.get('radio-cresta', 3))
+RADIO_CIMA = float(OPC.get('radio-cima', 6.5))  # px: cima en blanco de cada pico (0: sin conos)
+RADIO_CONO = float(OPC.get('radio-cono', 26))  # px: hasta dónde los trazos salen radiales de la cima
+SEP_RAYO = float(OPC.get('sep-rayo', 1.7))  # px entre los rayos al salir de la cima
+ANCHO_RAYO = float(OPC.get('ancho-rayo', 0.75))  # factor del ancho de los rayos (los del cono real son finos)
+GRADOS_CIMA = float(OPC.get('grados-cima', 1.5))  # pendiente (exagerada) de la cima a lo más alto de su anillo: pico aislado
 DIAG = {} if os.environ.get('EE_GRABADO_DIAG') else None
 
 
@@ -240,7 +262,7 @@ def trazos(A, dy, dx, ancho, sy, sx, sa, pasos, paso_px=0.5, ss=2, hueco=0.06, l
     return lienzo
 
 
-def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
+def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2, cresta=None, rayos=None):
     """Líneas igualmente espaciadas sobre el campo de bajada (by, bx unitario): Jobard–Lefer con semillas globales.
 
     Las candidatas salen de una rejilla GLOBAL con desplazamiento por hash (gx0, gy0: coordenadas globales del píxel 0,0
@@ -271,6 +293,12 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
     perm = permitido.astype(np.float32)
     ok = map_coordinates(perm, [cy, cx], order=0) > 0.5
     cx, cy, prio, ronda = cx[ok], cy[ok], prio[ok], ronda[ok]
+    if rayos is not None and len(rayos[0]):
+        # Rayos de los conos: ronda −1, antes que ninguna otra y sin la distancia SEP entre ellos (salen juntos de la cima).
+        cy = np.concatenate([rayos[0], cy])
+        cx = np.concatenate([rayos[1], cx])
+        prio = np.concatenate([np.ones(len(rayos[0])), prio])
+        ronda = np.concatenate([np.full(len(rayos[0]), -1), ronda])
     r_t = int(math.ceil(ss * 2.4 * max(1.0, ANCHO_JL)))
     off_t = [(oy, ox) for oy in range(-r_t, r_t + 1) for ox in range(-r_t, r_t + 1)]
     r_c = int(math.ceil(dtest * ss))
@@ -295,15 +323,19 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
     plano_z = np.array([oy * (w + 2 * r_z) + ox for oy, ox in off_z], np.int64)
 
     pasos = int(LARGO / 0.5)
-    for r in range(RONDAS):
+    for r in range(-1, RONDAS):
         sel = np.flatnonzero(ronda == r)
         if not len(sel):
             continue
+        if r < 0:
+            acept = sel
+        else:
+            acept = None
         sel = sel[~zona[np.clip(np.round(cy[sel]).astype(np.int64), 0, h - 1), np.clip(np.round(cx[sel]).astype(np.int64), 0, w - 1)]]
         # Entre las de la misma ronda, por prioridad: ninguna a menos de SEP de otra aceptada antes.
         sel = sel[np.argsort(-prio[sel])]
-        celdas, acept = {}, []
-        for k in sel:
+        celdas, acept = {}, ([] if acept is None else list(acept))
+        for k in (sel if r >= 0 else ()):
             qx, qy = cx[k], cy[k]
             kx, ky = int(qx // SEP), int(qy // SEP)
             if any((ox - qx) ** 2 + (oy - qy) ** 2 < SEP * SEP
@@ -341,15 +373,25 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             dueño = choque[fy, fx]
             choca = (dueño > 0) & (dueño != ids[idx % n])
             sigue = en & ~choca & (nrm > 1e-6) & ~gira & (rad > 0.15 * ss)
-            sigue &= map_coordinates(perm, [yy, xx], order=0) > 0.5
-            sigue &= ~((sentido[idx] > 0) & (map_coordinates(vaguada, [yy, xx], order=1, mode='nearest') >= 0.5))
+            fino = ~(rad > 0.15 * ss)
+            nope = ~(map_coordinates(perm, [yy, xx], order=0) > 0.5)
+            enva = (sentido[idx] > 0) & (map_coordinates(vaguada, [yy, xx], order=1, mode='nearest') >= 0.5)
+            sigue &= ~nope & ~enva
+            encr = np.zeros_like(sigue)
+            if cresta is not None:
+                encr = (sentido[idx] < 0) & (map_coordinates(cresta, [yy, xx], order=1, mode='nearest') >= 0.5)
+                sigue &= ~encr
             Y, X = yy[sigue] * ss + (ss - 1) / 2, xx[sigue] * ss + (ss - 1) / 2
             Yi, Xi = np.round(Y).astype(np.int64), np.round(X).astype(np.int64)
             sellar_choque(Yi, Xi, ids[idx[sigue] % n])
-            reg_l.append(idx[sigue] % n); reg_y.append(Y); reg_x.append(X); reg_r.append(np.minimum(rad[sigue] * ANCHO_JL, ANCHO_MAX * ss / 2))
+            reg_l.append(idx[sigue] % n); reg_y.append(Y); reg_x.append(X); reg_r.append(np.minimum(rad[sigue] * ANCHO_JL * (ANCHO_RAYO if r < 0 else 1), ANCHO_MAX * ss / 2))
             reg_p.append(sentido[idx[sigue]] * paso * 0.5)
             if DIAG is not None:
-                for nom, cond in (('borde', ~en), ('choque', en & choca), ('gira', en & ~choca & gira)):
+                resto = en & ~choca & ~gira
+                for nom, cond in (('borde', ~en), ('choque', en & choca), ('gira', en & ~choca & gira), ('fino', resto & fino),
+                                  ('vaguada', resto & ~fino & enva), ('cresta', resto & ~fino & ~enva & encr),
+                                  ('permitido', resto & ~fino & ~enva & ~encr & nope),
+                                  ('largo', sigue if paso == pasos - 1 else np.zeros_like(sigue))):
                     DIAG[nom] = DIAG.get(nom, 0) + int(np.count_nonzero(cond))
             prev_y[idx], prev_x[idx] = ddy, ddx
             py[idx] = yy + ddy * 0.5
@@ -396,6 +438,60 @@ def equiespaciados(by, bx, ancho, vaguada, permitido, gx0, gy0, ss=2):
             m = (cob > 0) & (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W)
             np.maximum.at(tinta, (y2[m], x2[m]), cob[m])
     return tinta
+
+
+def cimas(e, px, exag, tierra):
+    """Picos aislados del modelo de elevación (fila, columna): máximo local en un disco de 14 px que domina TODO su anillo
+    (10–14 px) con una pendiente exagerada de ≥ GRADOS_CIMA hacia su punto más alto (una cima de cresta, con la cresta
+    que sigue alta en un sentido, no cuenta). Solo dependen de la elevación (global): las teselas vecinas sacan los mismos."""
+    es = gaussian_filter(e, 2.0)
+    r = 14
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    rr = np.hypot(yy, xx)
+    alto_anillo = maximum_filter(es, footprint=(rr >= 0.7 * r) & (rr <= r), mode='nearest')
+    pico = (es >= maximum_filter(es, footprint=rr <= r, mode='nearest')) & (tierra > 0.5)
+    pico &= (es - alto_anillo) * exag / (r * px) > math.tan(math.radians(GRADOS_CIMA))
+    pico[:r] = pico[-r:] = False
+    pico[:, :r] = pico[:, -r:] = False
+    return np.nonzero(pico)
+
+
+def conos(e, gx, gy, px, exag, tierra, bx, by, cresta, gx0, gy0):
+    """Picos como en el grabado de 1893: la cima queda en papel (disco de RADIO_CIMA px, el buril se levanta al llegar) y
+    los trazos salen RADIALES de ella hasta RADIO_CONO px (la dirección de bajada generalizada a σ 14 no tiene fuente en un
+    pico que no domina su entorno a esa escala: las líneas pasaban de largo o convergían en él con tinta en la cima)."""
+    iy, ix = cimas(e, px, exag, tierra)
+    if not len(iy):
+        return bx, by, cresta, (np.zeros(0), np.zeros(0))
+    h, w = e.shape
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    dmin = np.full((h, w), np.inf, np.float32)
+    ry = np.zeros((h, w), np.float32)
+    rx = np.zeros((h, w), np.float32)
+    for cy, cx in zip(iy, ix):  # la cima más cercana manda (centro al subpíxel: media de la cima a σ 2)
+        dy, dx = Y - cy, X - cx
+        d = np.hypot(dy, dx)
+        m = d < dmin
+        dmin[m] = d[m]
+        ry[m] = dy[m] / np.maximum(d[m], 1e-3)
+        rx[m] = dx[m] / np.maximum(d[m], 1e-3)
+    wgt = np.clip((RADIO_CONO - dmin) / (0.45 * RADIO_CONO), 0, 1)
+    wgt = wgt * wgt * (3 - 2 * wgt)  # rayos rectos hasta el 55 % del cono y después se funden con la ladera
+    nbx, nby = (1 - wgt) * bx + wgt * rx, (1 - wgt) * by + wgt * ry
+    n = np.hypot(nbx, nby)
+    nbx = np.where(n > 1e-4, nbx / np.maximum(n, 1e-9), 0).astype(np.float32)
+    nby = np.where(n > 1e-4, nby / np.maximum(n, 1e-9), 0).astype(np.float32)
+    cima = np.clip(RADIO_CIMA - dmin + 0.5, 0, 1).astype(np.float32)
+    # Rayos: semillas en el borde de la cima, a SEP_RAYO px, con un giro por pico que sale de su posición en el mundo.
+    ry_, rx_ = [], []
+    rb = RADIO_CIMA + 0.75
+    nr = max(6, int(round(2 * math.pi * rb / SEP_RAYO)))
+    for cy, cx in zip(iy, ix):
+        fase = float(_hash(cx + gx0, cy + gy0, 61)) * 2 * math.pi / nr
+        a = fase + np.arange(nr) * 2 * math.pi / nr
+        ry_.append(cy + rb * np.sin(a))
+        rx_.append(cx + rb * np.cos(a))
+    return nbx, nby, np.maximum(cresta, cima), (np.concatenate(ry_), np.concatenate(rx_))
 
 
 def grabar(z, x, y):
@@ -480,14 +576,21 @@ def grabar(z, x, y):
         vbx, vby = bx, by
     div = np.gradient(vbx, axis=1) + np.gradient(vby, axis=0)
     vaguada = np.clip((-div * RADIO_VAGUADA - 1) / 0.5 + 0.5, 0, 1).astype(np.float32)
+    cresta = (np.clip((div * RADIO_CRESTA - 1) / 0.5 + 0.5, 0, 1).astype(np.float32) if RADIO_CRESTA > 0
+              else np.zeros_like(vaguada))
+    if MODO == 'jl' and RADIO_CIMA > 0:
+        bx, by, cresta, rayos = conos(e, gx, gy, px, exag, tierra, bx, by, cresta, x * 256 - m, y * 256 - m)
+    else:
+        rayos = None
     # Primero los trazos que nacen en las curvas de nivel; después, en curvas intermedias, los que rellenan donde las
     # líneas se abren (en los espolones divergen y quedaba papel): solo donde no hay tinta cerca, como el grabador que
     # mete una línea más entre dos que se separan.
     ss = 2
     lienzo = None
     if MODO == 'jl':
-        permitido = (ancho > 0.15) & (tierra > 0.5) & (vaguada < 0.5)
-        lienzo = equiespaciados(by, bx, ancho, vaguada, permitido, x * 256 - m, y * 256 - m, ss=ss)
+        permitido = (ancho > 0.15) & (tierra > 0.5) & (vaguada < 0.5) & (cresta < 0.5)
+        lienzo = equiespaciados(by, bx, ancho, vaguada, permitido, x * 256 - m, y * 256 - m, ss=ss,
+                                cresta=cresta if RADIO_CRESTA > 0 or RADIO_CIMA > 0 else None, rayos=rayos)
     for i, o in enumerate((0.0, 0.5, 0.25, 0.75) if MODO != 'jl' else ()):
         Ao = A - o
         Bo = B + _hash(np.round(Ao), np.zeros_like(Ao), 31 + i)
@@ -501,6 +604,8 @@ def grabar(z, x, y):
     tinta = lienzo.reshape(e.shape[0], ss, e.shape[1], ss).mean((1, 3))
     # Aguada de sombra muy ligera bajo los trazos: da cuerpo a la montaña sin tapar el papel.
     aguada = (AGUADA_JL if MODO == 'jl' else 0.55) * sombra ** 1.5 * np.clip((grados - 2) / 16, 0, 1) * tierra
+    if MODO == 'jl':
+        aguada = aguada * (1 - cresta)  # el filo y la cima quedan en papel también bajo la aguada
     tinta = np.maximum(tinta, aguada)
     if DIAG is not None:
         DIAG['bloque'] = tinta

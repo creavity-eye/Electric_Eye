@@ -31,8 +31,18 @@ Con el código anterior fallan 1 y 2 (no había z6; la z5 ampliada daba 0,57) y 
    medio ≥ 27 px (real 23 / 33,5; antes 16,5–17 / 22–23,5: se cortaban en guiones al acercarse a otra), sin perder el papel
    suelto (≤ 0,2; real 0,08) ni la coherencia (≥ 0,45; real 0,54). Con el generador anterior fallan la separación, los
    fundidos y el largo en Cusco y en Chamonix.
+8. (21-12, encargo grabado-crestas) Crestas y cimas como en el real: el grabado de 1893 deja la cima de cada pico aislado
+   en blanco con los trazos saliendo en rayos (cono radial) y la arista de las crestas como una costura de papel; los
+   nuestros eran espinas de helecho (las líneas de las dos laderas se tocaban en el eje) y los picos, una mancha más.
+   Medidas (execution/medir_grabado.py): `cima` = tinta en un disco de 3 px / tinta del anillo de 6–18 px y `radial` =
+   tensor de estructura de la tinta del anillo (1 rayos, 0 al azar) en los picos aislados del relieve (`picos_aislados`,
+   alineados con la elevación z7 de la caché), y `crestas` = tinta del eje de las crestas (la bajada diverge) / ladera.
+   Real (18 conos marcados a mano en el Baluarte): cima 0,09, radial 0,21. Varas: Baluarte cima ≤ 0,25 y radial ≥ 0,15;
+   Cusco y Chamonix cima ≤ 0,25, radial ≥ 0,2 y crestas ≤ 0,35 (antes 0,97–1,20 / 0,00–0,03 / 0,59–0,75); relieve
+   sintético con conos sobre una ladera y una cresta: cima ≤ 0,25 y crestas ≤ 0,35 (antes 0,59 / 1,22).
 """
 import importlib.util
+import json
 import math
 import os
 import re
@@ -47,7 +57,9 @@ R = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R / 'execution'))
 from detector_bache import periodicidad  # noqa: E402
 from medir_grabado import medir as medir_grabado  # noqa: E402
+from medir_grabado import cimas, crestas, picos_aislados, tinta_normalizada  # noqa: E402
 
+RAIZ = Path(os.environ.get('EE_GRABADO_TESELAS', R / 'relieve' / 'grabado'))  # otra carpeta de teselas: medir una variante
 PAPEL = np.array([236, 226, 203], np.float32)
 TINTA = np.array([74, 48, 28], np.float32)
 fallos = 0
@@ -71,7 +83,7 @@ def fotograma(nivel, lon, lat, zoom, ruta):
     hay = 0
     for tx in range(x0 // T, (x0 + 960) // T + 1):
         for ty in range(y0 // T, (y0 + 540) // T + 1):
-            f = R / 'relieve' / 'grabado' / str(nivel) / str(tx) / f'{ty}.webp'
+            f = RAIZ / str(nivel) / str(tx) / f'{ty}.webp'
             if not f.exists():
                 continue
             hay += 1
@@ -92,7 +104,7 @@ def fotograma(nivel, lon, lat, zoom, ruta):
 estilos = (R / 'src' / 'estilos.ts').read_text()
 m = re.search(r"'img-grabado':.*?maxzoom:\s*(\d+)", estilos, re.S)
 ok(m and int(m.group(1)) >= 6, f"src/estilos.ts: img-grabado con maxzoom {m.group(1) if m else '?'} (≥ 6)")
-z6 = R / 'relieve' / 'grabado' / '6'
+z6 = RAIZ / '6'
 n6 = sum(1 for _ in z6.rglob('*.webp')) if z6.exists() else 0
 ok(n6 > 1000, f'relieve/grabado/6: {n6} teselas (las montañas del mundo; > 1000)')
 
@@ -212,5 +224,64 @@ if all(os.path.exists(c) for c in cache):
     ok(nv <= 0.45, f'Cusco (tesela real 6/19/34) sin espigas: tinta del eje de las vaguadas / ladera {nv:.2f} (≤ 0,45; antes 0,68)')
 else:
     print('AVISO sin la elevación de Cusco en la caché (terrarium z7): se salta la prueba de espigas en el relieve real')
+
+# 8. Crestas y cimas (21-12): cima en blanco con rayos en los picos aislados y la arista de las crestas sin espina.
+def elev_fotograma(lon, lat, zoom=7):
+    """Elevación z7 de la caché alineada con el fotograma de 960×540 (1 px del fotograma = 1 px de la tesela z7)."""
+    W = 256 * 2 ** zoom
+    cx = (lon + 180) / 360 * W
+    cy = (1 - math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) / math.pi) / 2 * W
+    x0, y0 = int(round(cx - 480)), int(round(cy - 270))
+    tx0, ty0, tx1, ty1 = x0 // 256, y0 // 256, (x0 + 960) // 256, (y0 + 540) // 256
+    rutas = [os.path.join(g.ORIGEN, str(zoom), str(tx), f'{ty}.png') for tx in range(tx0, tx1 + 1) for ty in range(ty0, ty1 + 1)]
+    if not all(os.path.exists(r) for r in rutas):
+        return None
+    big = np.block([[g.elevacion(zoom, tx, ty) for tx in range(tx0, tx1 + 1)] for ty in range(ty0, ty1 + 1)])
+    return big[y0 - ty0 * 256:y0 - ty0 * 256 + 540, x0 - tx0 * 256:x0 - tx0 * 256 + 960]
+
+
+refc = R / 'scripts' / 'qa' / 'referencias-detector'
+conos_ref = json.loads((refc / 'sano-real-baluarte-grabado-z6.cimas.json').read_text())['cimas']
+cr = cimas(tinta_normalizada(str(refc / 'sano-real-baluarte-grabado-z6.jpg')), conos_ref, refinar=5)
+ok(cr['n'] >= 12 and cr['cima'] <= 0.25 and cr['radial'] >= 0.15,
+   f"Baluarte 1893: cima en blanco {cr['cima']} (≤ 0,25) y rayos {cr['radial']} (≥ 0,15) en {cr['n']} conos marcados")
+for nombre, lon, lat in (('cusco', -71.967, -13.532), ('chamonix', 6.869, 45.923)):
+    ev = elev_fotograma(lon, lat)
+    if ev is None:
+        print(f'AVISO sin la elevación z7 de {nombre} en la caché: se saltan sus crestas y cimas')
+        continue
+    tt = tinta_normalizada(str(tmp / f'prueba-grabado-{nombre}.jpg'))
+    m_px = 40075016.686 / (256 * 2 ** 7) * math.cos(math.radians(lat))
+    picos = picos_aislados(ev, m_px, 3 * 1.75 ** (6 - 7))
+    cn = cimas(tt, picos)
+    fl = crestas(tt, ev)
+    ok(cn['n'] >= 3 and cn['cima'] <= 0.25 and cn['radial'] >= 0.2,
+       f"{nombre}: picos aislados con la cima en blanco {cn['cima']} (≤ 0,25; real 0,09) y en rayos {cn['radial']} "
+       f"(≥ 0,2; real 0,21) en {cn['n']} picos; antes 0,97–1,20 / 0,00–0,03")
+    ok(fl <= 0.35, f"{nombre}: crestas sin espina: tinta del eje / ladera {fl:.2f} (≤ 0,35; antes 0,59–0,75)")
+spec.loader.exec_module(g)
+CONOS = [(4700, 8800), (4890, 9010), (5000, 8760), (4760, 9140)]
+
+
+def conos_en_ladera(z, x, y, reintento=True):
+    """Ladera que sube al este con cuatro conos pequeños y una cresta que baja hacia el este (z6, coordenadas globales)."""
+    j, i = np.meshgrid(x * 256 + np.arange(256), y * 256 + np.arange(256))
+    e = 600 + 300 * np.sin(j / 37.0 + np.sin(i / 53.0)) * np.cos(i / 41.0) + 3.0 * (j - 4608)
+    for cx, cy in CONOS:
+        e = e + 1100 * np.exp(-((j - cx) ** 2 + (i - cy) ** 2) / (2 * 9 ** 2))
+    ax, ay, bx, by = 4620, 8930, 5100, 8990
+    vx, vy = bx - ax, by - ay
+    u = np.clip(((j - ax) * vx + (i - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+    d = np.hypot(j - (ax + u * vx), i - (ay + u * vy))
+    return (e + (2600 - 900 * u) * np.exp(-d / 30.0)).astype(np.float32)
+
+
+g.elevacion = conos_en_ladera
+ts = g.grabar(Z, X, Y)[..., 3].astype(np.float32) / 255
+es_ = np.block([[conos_en_ladera(Z + 1, 2 * X + dx, 2 * Y + dy) for dx in (0, 1)] for dy in (0, 1)])
+cs = cimas(ts, [(cx - 2 * X * 256, cy - 2 * Y * 256) for cx, cy in CONOS])
+fs = crestas(ts, es_)
+ok(cs['n'] == 4 and cs['cima'] <= 0.25, f"conos en una ladera (sintético): cima en blanco {cs['cima']} (≤ 0,25; antes 0,59)")
+ok(fs <= 0.35, f'cresta sintética sin espina: tinta del eje / ladera {fs:.2f} (≤ 0,35; antes 1,22)')
 print('TODO BIEN: grabado con normales por la pendiente y sin sello' if not fallos else f'{fallos} fallos')
 sys.exit(1 if fallos else 0)
