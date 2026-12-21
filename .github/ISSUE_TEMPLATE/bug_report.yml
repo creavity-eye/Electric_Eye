@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work or the video looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What you asked for
+      description: The chat prompt, or what you did in the editor.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you got
+      description: Attach the video or a PNG if you can.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you expected
+  - type: textarea
+    attributes:
+      label: Project file
+      description: Attach `salidas/proyectos/*.mapa.json` if you have it. It reproduces the exact frame.
+  - type: input
+    attributes:
+      label: Version and graphics card
+      description: Version at the top of the editor (`v YYYY-MM-DD hh:mm`); the chat names the GPU after a render.

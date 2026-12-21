@@ -12,7 +12,7 @@ Al terminar, cierra y vuelve a abrir la app de Claude.
 Desde entonces, el icono **Electric Eye** del escritorio hace todo cada vez: busca actualizaciones, reinicia el editor
 si ya estaba abierto y abre la pestaña en el navegador.
 
-O pídeselo a Claude Code en tu PC: *"Clona https://github.com/TimothyArcher90/Electric_Eye en D:\electric-eye y
+O pídeselo a Claude Code en tu PC: *"Clona https://github.com/creavity-eye/Electric_Eye en D:\electric-eye y
 ejecuta `Instalar Electric Eye.bat`"*.
 
 ## 1. Instalar y arrancar a mano

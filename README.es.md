@@ -7,7 +7,7 @@ Escribes lo que quieres contar; Claude monta el mapa en 3D, lo revisa y exporta 
 
 **Español** · [English](README.md) · [Novedades fechadas](docs/CHANGELOG.es.md)
 
-[![Compilar](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/TimothyArcher90/Electric_Eye/actions/workflows/compilar.yml)
+[![Compilar](https://github.com/creavity-eye/Electric_Eye/actions/workflows/compilar.yml/badge.svg)](https://github.com/creavity-eye/Electric_Eye/actions/workflows/compilar.yml)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-6b5b4b)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-Edge%20o%20Chrome-8c5a3c)
 ![MapLibre + Three.js](https://img.shields.io/badge/MapLibre%20%2B%20Three.js-3D-5c844e)

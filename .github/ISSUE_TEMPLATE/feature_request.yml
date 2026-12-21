@@ -1,0 +1,16 @@
+name: Idea or feature request
+description: Something new for the map, the camera, the 3D pieces or the chat
+labels: [idea]
+body:
+  - type: textarea
+    attributes:
+      label: What do you want to show on the map?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reference
+      description: Link to a video (with the minute), photo or map that shows how it should look.
+  - type: textarea
+    attributes:
+      label: How you picture it
