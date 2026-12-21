@@ -251,7 +251,7 @@ def main(argv: list[str]) -> int:
         print(f'{s:18s} ({fr}) EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   '
               f'ΔE {d0:5.1f} → {d1:5.1f}   contraste {k0:.3f} → {k1:.3f} (real {kr:.3f})')
     if 'json' in opt:
-        Path(opt['json']).write_text(json.dumps({
+        Path(opt["json"]).write_text(encoding="utf-8", data=json.dumps({
             'fuente': fuente, 'clases': clases, 'sitios': list(datos), 'zr': ZR, 'sigma': SIGMA_R, 'desplazamiento': DESPL,
             'K': np.round(K, 5).tolist(), 'encoge_croma': sc,
             'loo': {'dE_mediana': [round(float(t[:, 0].mean()), 2), round(float(t[:, 1].mean()), 2)],
