@@ -1063,7 +1063,8 @@ export const teselaCobertura = async (ruta, q) => {
       parcelas: z >= 14 && clases.includes(4) ? await parcelasTesela(z, x, y).catch(() => null) : null});
   // Revelado de la foto EOX como una foto aérea (21-12, servidor/revelado-foto.mjs): Satélite y Tierra (?rv=1, con la saturación
   // y el contraste que su estilo da a la foto en ?fa=). Antes del recorte del mar de OSM, que también lo funde en la orilla.
-  if (modo === 'f' && q.get('rv') === '1' && q.get('gr') !== '1') {
+  // EE_REVELADO=0: la foto sin revelar (para medir el antes con el mismo cliente).
+  if (modo === 'f' && q.get('rv') === '1' && q.get('gr') !== '1' && process.env.EE_REVELADO !== '0') {
     const fa = String(q.get('fa') ?? '0,0').split(',').map(Number);
     await aplicarRevelado(rgba, clases, z, x, y, {fa: [Number.isFinite(fa[0]) ? fa[0] : 0, Number.isFinite(fa[1]) ? fa[1] : 0], clasesDe: clasesTesela});
   }
