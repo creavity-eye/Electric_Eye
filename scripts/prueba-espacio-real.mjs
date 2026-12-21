@@ -76,6 +76,8 @@ if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón co
   }
   if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
 }
+// 21-12: la precarga de la órbita espera al catálogo de estrellas (si no, una pieza que empieza en órbita sale sin cielo).
+if (!/await Promise\.all\(\[cargarTierraReal\(\), cargarEstrellas\(\)\]\)/.test(ve)) mal('la precarga de la órbita no espera al catálogo de estrellas: el cielo cambia según dónde empiece el render');
 if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null, det\?\.origen \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km, fina ≈0,5 km y fina bajo la plataforma para el relevo)');
 // Suelo cercano a 1080p (12-11, orden del usuario «subir el límite de resolución»): tesela fina al máximo de Blue Marble NG.
 {
