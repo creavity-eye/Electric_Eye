@@ -69,7 +69,7 @@ for (let i = 0; i < 3000; i++) {
   peor = Math.max(peor, ...[r, g, b].map((c, k) => Math.abs(abajo[k] * (1 - a) + c * a - meta[k])));
 }
 comprobar(peor <= 1.5, `la capa sobre la foto da el color revelado (peor ${peor.toFixed(2)} niveles en 3000 pares)`);
-comprobar([1, 2, 3, 4, 5, 6, 8, 9, 10].every(claseRevelada) && ![0, 7, 255].some(claseRevelada),
+comprobar([1, 2, 3, 4, 5, 6, 8, 9, 10].every((k) => claseRevelada(k)) && ![0, 7, 255].some((k) => claseRevelada(k)) && claseRevelada(7, true),
   'el revelado cubre toda la tierra (humedal y manglar incluidos) y deja el agua, la nieve y lo que no tiene dato');
 // Charca de una celda de WorldCover (10 m) en un campo a z17: con el corte duro quedaba un cuadro oscuro sin revelar.
 {
@@ -100,6 +100,8 @@ for (const e of ['satelite', 'tierra']) {
   comprobar(!!m && /revelado: \[/.test(m[0]), `el estilo ${e} pide el revelado de la foto`);
 }
 comprobar(/&rv=1&fa=/.test(suelo), 'la URL de la cobertura de foto lleva rv=1 y el ajuste de la foto del estilo');
+comprobar(/mu\[2\] >= mu\[0\] \? pesos\[q0\] : pesosN\[q0\]/.test(readFileSync(new URL('../servidor/revelado-foto.mjs', import.meta.url), 'utf8')),
+  'la «nieve» de WorldCover en un desierto cálido (luz regional roja) se revela como arena (Tamanrasset: manchas de 10 m)');
 const cob = readFileSync(new URL('../servidor/cobertura-teselas.mjs', import.meta.url), 'utf8');
 comprobar(/aplicarRevelado\(/.test(cob) && /q\.get\('rv'\) === '1'/.test(cob), 'la cobertura de foto aplica el revelado con rv=1');
 

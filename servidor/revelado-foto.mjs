@@ -194,7 +194,7 @@ export const fotoBajoTesela = async (z, x, y) => {
 
 /** Clase de WorldCover que se revela: toda la tierra (humedal y manglar incluidos) salvo la nieve y el hielo (7: fuera de lo
  * medido, su foto no tiene ese sesgo y se quemaría), sin el agua (0) ni lo que no tiene dato (255). */
-export const claseRevelada = (k) => k > 0 && k !== 255 && k !== 7;
+export const claseRevelada = (k, nieve = false) => k > 0 && k !== 255 && (nieve || k !== 7);
 /** Radio del fundido del peso: ~25 m de Mercator (16 m a 50°), en píxeles de clase (512 por tesela) al nivel z. */
 export const radioPeso = (z) => Math.max(1, Math.round((512 * 25) / (40075016.686 / 2 ** z)));
 
@@ -204,7 +204,7 @@ export const radioPeso = (z) => Math.max(1, Math.round((512 * 25) / (40075016.68
  * WorldCover quedaban SIN revelar: cuadros oscuros de borde recto en el campo revelado a z17 (y con el humedal y el manglar
  * fuera, cuadros junto al bosque). Fundido a 25 m, una charca suelta se revela casi entera y un lago grande no, con borde blando.
  */
-export const pesosRevelado = (clases, z, vecinas = null) => {
+export const pesosRevelado = (clases, z, vecinas = null, nieve = false) => {
   // `vecinas`: clases de las 8 teselas de alrededor (índice (dj + 1) * 3 + di + 1; null donde falten): la ventana cruza el borde
   // con el dato de la vecina, así las dos teselas dan el mismo peso en su junta (recortada al borde, salía una costura recta).
   const N = 512, r = radioPeso(z), M = N + 2 * r, I = new Float64Array((M + 1) * (M + 1)), C = new Float64Array((M + 1) * (M + 1));
@@ -213,7 +213,7 @@ export const pesosRevelado = (clases, z, vecinas = null) => {
     for (let i = 0; i < M; i++) {
       const X = i - r, Y = j - r, di = X < 0 ? -1 : X >= N ? 1 : 0, dj = Y < 0 ? -1 : Y >= N ? 1 : 0;
       const t = di === 0 && dj === 0 ? clases : vecinas?.[(dj + 1) * 3 + di + 1];
-      if (t) { cuenta++; fila += claseRevelada(t[(Y - dj * N) * N + X - di * N]) ? 1 : 0; }
+      if (t) { cuenta++; fila += claseRevelada(t[(Y - dj * N) * N + X - di * N], nieve) ? 1 : 0; }
       I[(j + 1) * (M + 1) + i + 1] = I[j * (M + 1) + i + 1] + fila;
       C[(j + 1) * (M + 1) + i + 1] = C[j * (M + 1) + i + 1] + cuenta;
     }
@@ -239,21 +239,25 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
   if (!foto || !reg) return false;
   const n = 2 ** z, vecinas = await Promise.all([-1, 0, 1].flatMap((dj) => [-1, 0, 1].map((di) =>
     (di || dj) && y + dj >= 0 && y + dj < n ? clasesDe(z, (x + di + n) % n, y + dj).catch(() => null) : null)));
-  const pesos = pesosRevelado(clases, z, vecinas);
+  // La «nieve» de WorldCover en un desierto cálido es arena clara mal clasificada (Tamanrasset z17: manchas amarillas de 10 m sin
+  // revelar): donde la luz regional no es la de la nieve (azul ≥ rojo), la clase 7 se revela como la tierra.
+  const pesos = pesosRevelado(clases, z, vecinas), pesosN = pesosRevelado(clases, z, vecinas, true);
   const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
   for (let j = 0; j < 256; j++) {
     const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
     const j0 = Math.floor(py), v = py - j0;
     for (let i = 0; i < 256; i++) {
-      const w = pesos[j * 256 + i];
-      if (w <= 0) continue;
+      const q0 = j * 256 + i;
+      if (pesosN[q0] <= 0) continue;
       const px = Math.max(0, Math.min(W - 1.001, ((x - (x7 - 1) * s7) * 256 + i + 0.5) / s7 - 0.5));
       const i0 = Math.floor(px), u = px - i0;
       for (let k = 0; k < 3; k++) {
         const p = (a, b) => reg[(b * W + a) * 3 + k];
         mu[k] = (p(i0, j0) * (1 - u) + p(i0 + 1, j0) * u) * (1 - v) + (p(i0, j0 + 1) * (1 - u) + p(i0 + 1, j0 + 1) * u) * v;
       }
-      const q = j * 256 + i;
+      const w = mu[2] >= mu[0] ? pesos[q0] : pesosN[q0];
+      if (w <= 0) continue;
+      const q = q0;
       for (let k = 0; k < 3; k++) c[k] = foto[q * 3 + k];
       ajusteMapLibre(c, fa[0], fa[1], disp);
       revelar(c, mu, t);
