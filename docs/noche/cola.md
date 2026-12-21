@@ -204,3 +204,13 @@ Plan, inventario, fuentes y tabla priorizada: `docs/plan/three-brutal.md`. Tanda
 | `three-ao-detalle` | AO en pantalla (GTAO/N8AO) en el plano de detalle, hoy a 0 en los 5 perfiles | ⏳ | | 23–25-12 · tanda 3 (25-12) |
 | `three-gente-paso` | Personas con ciclo de paso medido en vídeo real (vida de calle y multitudes) | ⏳ | | 23–25-12 · tanda 3 (25-12) |
 | `three-tejados` | Tejados con la forma del dato (OSM/Overture roof:shape) | ⏳ | | 23–25-12 · reserva del 25-12 |
+
+## Tanda del 21-12 (fusión conjunta `fusion-21-12`)
+| Rama | Estado | Nota |
+|---|---|---|
+| `midtown-chispas` | ✅ | Midtown con el volumen no residencial de GHSL (blanco ×1,08 de ISS035) |
+| `motas-limbo` | ✅ | Limbo sin motas (fwidth) + juez MOTAS-LIMBO + estrellas esperadas en la precarga |
+| `grabado-crestas` | ✅ | Crestas en costura y picos en cono con la cima en blanco |
+| `readme-publico` | ✅ | README público en inglés, archivos de comunidad, láminas EN |
+| `plan-threejs` | ✅ | Plan y encargos del 23–25-12 |
+| `jarkov-campo` | ⏸ | Revelado de la foto EOX (`898b70ea9`): Járkov z14 mejora (sin malva), pero el juez absoluto del coordinador lo frena: la selva sale oliva clara (luz 0,29 frente a 0,195 de Esri), Nuuk con rocas amarillas y Járkov z17 lavado (luz 0,47 frente a 0,35). Retomar: limitar el revelado a la croma (no a la luz) o por bioma, y volver a juzgar contra Esri/Bing |
