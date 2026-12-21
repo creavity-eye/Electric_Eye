@@ -65,7 +65,15 @@ if (!/lumB \/ max\(luzB/.test(tr)) mal('sin balance de blancos: nubes salmón co
   const h = Number(tr.match(/holgura = \{value: radioKm \* \(1 - Math\.cos\(Math\.PI \/ (\d+)\) \*\* 2\) \* ([\d.]+)\}/)?.slice(1).reduce((a, b) => (1 - Math.cos(Math.PI / a) ** 2) * b * 6371));
   const segs = Number(tr.match(/new THREE\.SphereGeometry\(radioKm, (\d+), \d+\), mat\)/)?.[1]);
   const flecha = 6371 * (1 - Math.cos(Math.PI / segs) ** 2);
-  if (!/dot\(c, c\) < rd \* rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
+  if (!/dc \+ dcPx < rd/.test(limbo) || !(h > flecha)) mal(`el limbo se descarta con el radio exacto (holgura ${h} km ≤ flecha de la esfera ${flecha.toFixed(2)} km): línea discontinua en el borde`);
+  // 21-12 (reel Necoclí → ISS t41–75, motas oscuras de 1–2 px en el limbo): con antialias el descarte vale para el píxel
+  // entero y la malla cubre por muestra; un píxel del limbo abarca 1,5–4 km desde la órbita, más que la holgura. El descarte
+  // tiene que sumar la variación de la distancia en el píxel (fwidth) calculada ANTES del discard.
+  {
+    const iF = limbo.indexOf('fwidth(dc)');
+    const iD = limbo.indexOf('discard');
+    if (!(iF >= 0 && iD > iF)) mal('el limbo se descarta por el centro del píxel (sin fwidth antes del discard): con antialias, motas negras a lo largo del borde');
+  }
   if (/\(sup \* trans \+ aire\) \* wb/.test(tr)) mal('el balance de blancos se aplica al aire: bruma malva junto al limbo azul');
 }
 if (!/fijarDetalle\(det\?\.grueso \?\? null, det\?\.fino \?\? null, det\?\.origen \?\? null\)/.test(ve)) mal('la vista espacial no pone las teselas de detalle (≈1 km, fina ≈0,5 km y fina bajo la plataforma para el relevo)');

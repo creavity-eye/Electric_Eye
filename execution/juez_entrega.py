@@ -379,14 +379,25 @@ def juzgar_carpeta(carpeta):
                 hz.append(('alta', 'TEXTO-SALTO', fotos[i1]['t'], f'«{txt}» salta {salto:.0f} px de un segundo a otro estando quieto: el título '
                            'debe quedarse donde entra'))
     # Umbrales de otros agentes.
-    for extra in sorted((R / 'execution/juez_extra').glob('*.py')):
+    hz += hallazgos_extra(d)
+    return hz, filas, cab, meta
+
+
+def hallazgos_extra(d, carpeta_extras=None):
+    """Hallazgos de cada execution/juez_extra/*.py sobre la carpeta d. Un complemento que se cae no es un «sin hallazgos»
+    (21-12: tierra_orbital.py se caía en el 16:9 del reel Necoclí → ISS con «argmax of an empty sequence» y el juez aprobaba
+    sin haber mirado la Tierra orbital, porque la salida vacía se leía como «{}»): sin su JSON, hallazgo ALTO."""
+    hz = []
+    for extra in sorted(Path(carpeta_extras or (R / 'execution/juez_extra')).glob('*.py')):
         r = subprocess.run([sys.executable, str(extra), str(d)], capture_output=True, text=True)
         try:
-            for x in json.loads(r.stdout or '{}').get('hallazgos', []):
+            if r.returncode != 0 or not r.stdout.strip():
+                raise json.JSONDecodeError('sin salida', r.stdout or '', 0)
+            for x in json.loads(r.stdout).get('hallazgos', []):
                 hz.append((x.get('gravedad', 'media'), x.get('tipo', extra.stem.upper()), float(x.get('t', 0)), x.get('texto', '')))
         except json.JSONDecodeError:
-            hz.append(('media', 'EXTRA', 0.0, f'{extra.name} no devolvió JSON ({r.stderr.strip()[:120]})'))
-    return hz, filas, cab, meta
+            hz.append(('alta', 'EXTRA', 0.0, f'{extra.name} no devolvió JSON (código {r.returncode}: {r.stderr.strip()[-160:]})'))
+    return hz
 
 
 def hoja(carpeta, meta, hz, salida):

@@ -355,8 +355,15 @@ const FRAG_LIMBO = /* glsl */ `
     // La esfera de la Tierra es un poliedro: entre vértices su borde queda hasta ~1 km por DENTRO de la esfera exacta.
     // Descartar con el radio exacto dejaba ahí una ranura negra a trozos sobre el limbo (línea discontinua, 12-11). Se
     // descarta solo dentro de radio − holgura; donde la malla sí está, la prueba de profundidad ya oculta el limbo.
+    // Y con antialias (MSAA) el descarte vale para el PÍXEL entero (el sombreador corre una vez, en su centro) mientras la
+    // malla cubre por MUESTRA (21-12, reel Necoclí → ISS t41–75: motas oscuras de 1–2 px a lo largo del limbo): un píxel
+    // del borde con el centro dentro de radio − holgura pero alguna muestra fuera del poliedro se quedaba con esa muestra
+    // en negro. Desde la órbita un píxel del limbo abarca 1,5–4 km (más que la holgura), así que el descarte exige además
+    // que TODO el píxel caiga dentro: su distancia más la variación por píxel (fwidth) por debajo de radio − holgura.
+    float dc = length(c);
+    float dcPx = fwidth(dc);
     float rd = radio - holgura;
-    if (dot(c, c) < rd * rd && t > 0.0) discard;
+    if (t > 0.0 && dc + dcPx < rd) discard;
     vec3 trans;
     vec3 L = GetSkyRadiance(o * kAtm, v, 0.0, sol, trans);
     // Altura del Sol en el punto tangente (el más bajo del rayo): de día limbo azul, naranja solo junto al terminador.

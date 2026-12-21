@@ -1,0 +1,196 @@
+{
+ "proyecto": "necocli-iss (main 38951cdba, 21-12)",
+ "anchoCajas": 1080,
+ "fps": 1,
+ "cortesProyecto": [],
+ "fotos": [
+  {
+   "t": 44,
+   "archivo": "169-t44.png",
+   "cajas": [
+    {
+     "caja": [
+      447.8,
+      218,
+      688.3,
+      259.2
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+08:02 ",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 50,
+   "archivo": "169-t50.png",
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      353.8,
+      140.6
+     ],
+     "texto": "INSERCIÓN EN ÓRBITA · Altitud 400 km · 7",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      809.8,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      681.3,
+      182.3,
+      1015.2,
+      329.2
+     ],
+     "texto": "27 600 km/h Velocidad orbital a 400 km",
+     "tipo": "cifra"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      417.8,
+      357.3,
+      554,
+      528.9
+     ],
+     "texto": "starship",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 70,
+   "archivo": "169-t70.png",
+   "cajas": [
+    {
+     "caja": [
+      40.5,
+      36,
+      308.5,
+      162
+     ],
+     "texto": "ATRAQUE · Distancia: 6,0 m · Cierre: ≈ 0",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      809.8,
+      36,
+      1039.5,
+      58.5
+     ],
+     "texto": "CONCEPTO · perfil típico · escala real",
+     "tipo": "cartela"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      350.2,
+      396.4,
+      534.1,
+      442.7
+     ],
+     "texto": "starship",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      472.7,
+      285.1,
+      779.1,
+      517.9
+     ],
+     "texto": "iss",
+     "tipo": "vehiculo"
+    }
+   ]
+  },
+  {
+   "t": 44.0,
+   "archivo": "916-t44.png",
+   "cajas": [
+    {
+     "caja": [
+      353.8,
+      829.2,
+      781.3,
+      902.6
+     ],
+     "texto": "STARSHIP · ASCENSO DE LA NAVE · T+08:02 ",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    }
+   ],
+   "sujetos": []
+  },
+  {
+   "t": 60.0,
+   "archivo": "916-t60.png",
+   "cajas": [
+    {
+     "caja": [
+      56,
+      330,
+      971.7,
+      544
+     ],
+     "texto": "APROXIMACIÓN · Distancia: 338 m · Esfera",
+     "tipo": "cartela"
+    },
+    {
+     "caja": [
+      120,
+      250.5,
+      527.5,
+      278
+     ],
+     "texto": "Fuentes: SpaceX, NASA, IDSS y otras",
+     "tipo": "fuente"
+    }
+   ],
+   "sujetos": [
+    {
+     "caja": [
+      504.8,
+      960.2,
+      765.9,
+      1408.7
+     ],
+     "texto": "starship",
+     "tipo": "vehiculo"
+    },
+    {
+     "caja": [
+      683.4,
+      773.1,
+      911.6,
+      843.4
+     ],
+     "texto": "iss",
+     "tipo": "vehiculo"
+    }
+   ]
+  }
+ ]
+}
