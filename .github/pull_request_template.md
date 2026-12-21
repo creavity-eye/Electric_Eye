@@ -1,8 +1,9 @@
-## Qué cambia
+## What changes
 
-## Cómo se ha probado
+## How it was tested
 
-- [ ] `npm run build` sin errores
-- [ ] Fotograma revisado (adjunto)
-- [ ] Vídeo con control de calidad sin saltos (si afecta al movimiento)
-- [ ] `servidor/guia-de-direccion.md` al día (si cambia cómo dirige Claude)
+- [ ] `npm run build` with no errors
+- [ ] Frame checked against a real reference (attached)
+- [ ] Video passed through quality control with no jumps (if it affects motion)
+- [ ] `servidor/guia-de-direccion.md` up to date (if it changes how Claude directs)
+- [ ] Texts in both English and Spanish (if it adds on-screen text)
