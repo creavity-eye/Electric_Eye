@@ -17,7 +17,7 @@ export const ATRIBUCION_TEXTURAS = 'Texturas aéreas CC0: Poly Haven';
  * que entra (en los planos de continente manda el estilo; la cobertura aparece al bajar a región).
  */
 type Ajuste = {modo: 'g'; k: number; p: number; op: number; desde: number; pal?: 'atlas' | 'calles' | 'positron'; opRegion?: number; tras?: string[];
-  grano?: number; granoGris?: number} | {modo: 'f'; g: number; op: number; desde: number};
+  grano?: number; granoGris?: number} | {modo: 'f'; g: number; op: number; desde: number; revelado?: [number, number]};
 /**
  * Opacidad del GRANO de las texturas aéreas a escala de calle (z ≥ 14) en los estilos gráficos: entero (0,9) en los de tinta
  * media (atlas, documental…). Los claros lo llevan más suave, en su registro (16-11, barrido de los 16 estilos, selva del
@@ -58,8 +58,11 @@ export const AJUSTES_COBERTURA: Partial<Record<EstiloId, Ajuste>> = {
   // Satélite y Tierra con el grano entero (17-11): con 0,45 la foto EOX de 10 m ampliada ×2–×16 seguía siendo un borrón a
   // z14–17 (Járkov, emulado e inclinado 45°: nitidez 0,9–4,5; con 1 y el suelo de foto aérea en el cultivo, 12,3 y 9,7
   // frente a 13,4 y 8,7 de la foto real de Esri). Con imagen de alta resolución configurada, esta la tapa desde z15,6.
-  satelite: {modo: 'f', g: 1, op: 1, desde: 13},
-  tierra: {modo: 'f', g: 1, op: 1, desde: 13},
+  // revelado (21-12, encargo jarkov-campo; servidor/revelado-foto.mjs): la foto EOX revelada como una foto aérea en la tierra
+  // (ganancia por canal según la luz regional, medida en 18 sitios contra la foto real: ΔE 16,9 → 6,8). Los dos números son la
+  // saturación y el contraste que el estilo da a esa foto (src/estilos.ts: capa «satelite»; Tierra a escala de calle, 0 y 0).
+  satelite: {modo: 'f', g: 1, op: 1, desde: 13, revelado: [-0.1, 0.08]},
+  tierra: {modo: 'f', g: 1, op: 1, desde: 13, revelado: [0, 0]},
 };
 
 /** Capas de suelo tras las que se inserta la cobertura (la última que exista). */
@@ -90,7 +93,7 @@ export const integrarCobertura = (capas: LayerSpecification[], fuentes: Record<s
   if (i < 0) return;
   // a=: color de someras del estilo: la orilla de WorldCover (10 m) tapa el error de la costa de Natural Earth (franja beige
   // de bordes rectos, crítico 11-11) y da aguas someras con espuma (servidor/cobertura-teselas.mjs, pintarOrilla).
-  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}${agua && marCerca ? `&m=${hex6(marCerca)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}`;
+  const q = a.modo === 'g' ? `b=${hex6(tierra)}&k=${a.k}&p=${a.p}${a.pal ? `&pal=${a.pal}` : ''}${agua ? `&a=${someras(agua)}` : ''}${agua && marCerca ? `&m=${hex6(marCerca)}` : ''}` : `g=${a.g}&s=${(() => { const s = solMapa(o as OpcionesEstilo); return `${Math.round(s.azimut)},${Math.round(s.elevacion)}`; })()}${a.revelado ? `&rv=1&fa=${a.revelado.join(',')}` : ''}`;
   fuentes[FUENTE_COBERTURA] = {type: 'raster', tiles: [abs(`cobertura/${a.modo}/`) + `{z}/{x}/{y}.png?${q}`], tileSize: 256,
     // Gráficos hasta z17 como la foto: sobreescalada desde z15, la trama de cada clase se estiraba 4× y a z17 el suelo
     // salía de un solo color (barrido global 11-11, Komodo y Járkov en atlas).

@@ -169,6 +169,9 @@ const teselaEox = async (z, x, y) => {
   }
   return f;
 };
+// Con el revelado de la foto como lo piden Satélite y Tierra (21-12, servidor/revelado-foto.mjs): la foto de aquí va sin el
+// ajuste de MapLibre del estilo, así que el revelado se pide con fa = 0,0 (el de Tierra).
+const REVELADO = '&rv=1&fa=0,0';
 /** Cuadro cenital 1920×1080 a zoom zML de MapLibre: EOX (≤ z14, ampliada) y la cobertura de foto con grano g encima. */
 const emular = async (zML, g, ruta) => {
   const W = 1920, H = 1080, z256 = zML + 1, n = 2 ** z256;
@@ -192,7 +195,7 @@ b=d['b']; m.crop((int(b[0]-tx0*256),int(b[1]-ty0*256),int(b[2]-tx0*256),int(b[3]
   const zc = Math.min(maxCobertura.satelite || 17, Math.ceil(z256)), s = 2 ** (zc - z256), cache = new Map();
   const tc = async (x, y) => {
     const k = `${x}/${y}`;
-    if (!cache.has(k)) { const b = await teselaCobertura(`/f/${zc}/${x}/${y}.png`, new URLSearchParams(`g=${g}&s=250,30`)); cache.set(k, b ? leerPngRGBA(b).rgba : null); }
+    if (!cache.has(k)) { const b = await teselaCobertura(`/f/${zc}/${x}/${y}.png`, new URLSearchParams(`g=${g}&s=250,30${REVELADO}`)); cache.set(k, b ? leerPngRGBA(b).rgba : null); }
     return cache.get(k);
   };
   const out = new Uint8ClampedArray(W * H * 4);
@@ -242,7 +245,14 @@ if (campo.motas > 0.6) mal(`Járkov z17: campo moteado (${campo.motas} ‰ de mo
 if (campo.fino > 1.5) mal(`Járkov z17: grano del campo más fuerte que la foto (fino ${campo.fino}; Esri 1,55)`);
 if (campo.lineas < 0.3) mal(`Járkov z17: el detalle del campo no va en líneas de siembra (coherencia ${campo.lineas}; Esri 0,40)`);
 if (campo.lineas > 0.5) mal(`Járkov z17: vetas de siembra como pinceladas (coherencia ${campo.lineas}; Esri 0,40)`);
-if (campo['G/R'] < 1.02) mal(`Járkov z17: campo beige (G/R ${campo['G/R']}; la foto del sitio 1,07–1,11): ¿tinte de rastrojo inventado?`);
+// Tinte inventado (23-11: el rastrojo beige daba G/R 0,99 sobre la foto): con el revelado (21-12) el color del campo es el de la
+// foto de 2016 revelada (en este encuadre un barbecho: G/R ~1,0, como los barbechos de Esri en Járkov, 0,94), así que se
+// juzga lo que AÑADE el grano: el mismo cuadro con el grano a 0 (solo el revelado) tiene que dar el mismo tono.
+const soloRevelado = await emular(17, 0, join(tmp, 'jarkov-z17-g0.png'));
+const campo0 = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_campo.py'), soloRevelado, '--json'], {encoding: 'utf8'}))[soloRevelado];
+console.log(`Járkov z17, solo el revelado: G/R ${campo0['G/R']} · luz ${campo0.luz}; con el grano G/R ${campo['G/R']} · luz ${campo.luz}`);
+if (Math.abs(campo['G/R'] - campo0['G/R']) > 0.03) mal(`Járkov z17: el grano tiñe el campo (G/R ${campo0['G/R']} → ${campo['G/R']}): ¿tinte de rastrojo inventado?`);
+if (campo0['G/R'] < 0.94) mal(`Járkov z17: el barbecho revelado sale rojo (G/R ${campo0['G/R']}; los de Esri en Járkov 0,94)`);
 for (const [z, nombre, r, bueno] of casos) {
   // Veredicto del detector (29-11): un campo de foto real liso a 2 px lo juzga campo_foto (Esri real del encuadre 3,53 pasa, la
   // misma ampliada ×2 cae), no la nitidez sola.

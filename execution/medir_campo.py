@@ -14,7 +14,11 @@ cartela del pin ni el horizonte):
             va en una dirección (líneas de siembra, rodadas), 0 = isótropo (grano, motas). Mediana sobre el campo.
   angulo    dirección dominante de ese detalle (grados en la imagen, 0 = horizontal): para comparar con el real.
 
-Uso: python3 execution/medir_campo.py img… [--json] [--filas=300,540]
+Con `--columnas=a,b` solo esas columnas: en los fotogramas del cazador las letras del crédito («NATURAL EARTH ·
+OPENSTREETMAP», abajo a la izquierda) caen en la franja y dan solas fino 18 en su celda; la ventana del campo es
+--filas=300,500 --columnas=300,660 (21-12, encargo jarkov-campo).
+
+Uso: python3 execution/medir_campo.py img… [--json] [--filas=300,540] [--columnas=0,960]
 """
 from __future__ import annotations
 
@@ -26,9 +30,9 @@ from PIL import Image
 from scipy import ndimage as nd
 
 
-def medir(ruta: str, filas=(300, 540)) -> dict:
+def medir(ruta: str, filas=(300, 540), columnas=(0, 960)) -> dict:
     a = np.asarray(Image.open(ruta).convert('RGB').resize((960, 540), Image.BILINEAR), dtype=np.float64)
-    zona = a[filas[0]:filas[1]]
+    zona = a[filas[0]:filas[1], columnas[0]:columnas[1]]
     L = zona @ np.array([0.2126, 0.7152, 0.0722])
     med = np.median(zona.reshape(-1, 3), 0)
     dog = nd.gaussian_filter(L, 0.7) - nd.gaussian_filter(L, 2.0)
@@ -54,12 +58,14 @@ def medir(ruta: str, filas=(300, 540)) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    filas = (300, 540)
+    filas, columnas = (300, 540), (0, 960)
     for a in argv:
         if a.startswith('--filas='):
             filas = tuple(int(v) for v in a[8:].split(','))
+        if a.startswith('--columnas='):
+            columnas = tuple(int(v) for v in a[11:].split(','))
     imgs = [a for a in argv if not a.startswith('--')]
-    res = {r: medir(r, filas) for r in imgs}
+    res = {r: medir(r, filas, columnas) for r in imgs}
     if '--json' in argv:
         print(json.dumps(res))
     else:

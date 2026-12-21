@@ -21,6 +21,7 @@ import {COSTA_Z, decodificarDistancia, teselaCosta} from './costa-teselas.mjs';
 import {leerPng} from './gebco-teselas.mjs';
 import {pintarTejido, rasgosTesela} from './pueblo-teselas.mjs';
 import {parcelasTesela} from './parcelas-osm.mjs';
+import {aplicarRevelado} from './revelado-foto.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 export const CARPETA_WORLDCOVER = join(rutaDatosGrandes('worldcover'), 'worldcover');
@@ -1060,6 +1061,12 @@ export const teselaCobertura = async (ruta, q) => {
       tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s'))),
       // Campos de OSM (servidor/parcelas-osm.mjs) donde hay cultivo a escala de calle; sin red ni caché, la retícula de antes.
       parcelas: z >= 14 && clases.includes(4) ? await parcelasTesela(z, x, y).catch(() => null) : null});
+  // Revelado de la foto EOX como una foto aérea (21-12, servidor/revelado-foto.mjs): Satélite y Tierra (?rv=1, con la saturación
+  // y el contraste que su estilo da a la foto en ?fa=). Antes del recorte del mar de OSM, que también lo funde en la orilla.
+  if (modo === 'f' && q.get('rv') === '1' && q.get('gr') !== '1') {
+    const fa = String(q.get('fa') ?? '0,0').split(',').map(Number);
+    await aplicarRevelado(rgba, clases, z, x, y, {fa: [Number.isFinite(fa[0]) ? fa[0] : 0, Number.isFinite(fa[1]) ? fa[1] : 0], clasesDe: clasesTesela});
+  }
   if (z >= MAR_OSM_Z) await recortarMarOsm(rgba, z, x, y);
   const agua = hex(q.get('a'));
   if (agua) {

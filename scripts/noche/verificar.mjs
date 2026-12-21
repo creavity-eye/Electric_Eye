@@ -236,6 +236,9 @@ const pasos = [
   // Satélite y Tierra a escala de calle sin borrón (17-11): imagen alta si está configurada; si no, la cobertura de foto
   // entera y el suelo aéreo del cultivo sin cuadrícula (Járkov emulado frente a la foto real de Esri).
   ['Satélite y Tierra nítidos a escala de calle', 'node', ['scripts/prueba-suelo-foto-nitido.mjs']],
+  // Revelado de la foto EOX como foto aérea en Satélite y Tierra (21-12): el campo de Járkov pardo malva y oscuro frente a
+  // Esri del mismo encuadre; calibrado en 18 sitios de cultivo y validado fuera de la muestra (Marsella, Nuuk, selva, Sahara).
+  ['Revelado de la foto de Satélite y Tierra', 'node', ['scripts/prueba-revelado-foto.mjs']],
   // Casas generadas del tejido iguales de z14 a z18 (17-11): con la cobertura de foto hasta z18 el casco de Marsella era un
   // cascajo de motas (la orientación de las calles se medía en la tesela de salida y los lotes giraban alrededor del origen).
   ['Tejido urbano sin motas a escala de calle', 'node', ['scripts/prueba-tejido-zoom.mjs']],

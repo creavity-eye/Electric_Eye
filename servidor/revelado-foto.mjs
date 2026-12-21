@@ -1,0 +1,243 @@
+// Revelado de la foto EOX como una foto aérea, a escala de calle en Satélite y Tierra (21-12, encargo jarkov-campo).
+//
+// Juez absoluto (regla 10): el campo de Járkov a z14–17 salía pardo malva y oscuro frente al caqui verdoso de la foto real de
+// Esri del mismo encuadre (G/R 0,99–1,04 frente a 1,11; luz 0,27–0,32 frente a 0,35), y a z14 los campos verdes en un verde
+// frío y saturado (G/R 1,55 frente a 1,18). La foto de debajo es la de EOX (Sentinel-2 cloudless 2016, 10 m): su revelado deja
+// la tierra de labor en malva (azul alto), oscurece lo oscuro y quema los secanos claros. No es la estación de un campo (cada
+// foto aérea es de otra fecha): es un sesgo que se repite en todos los sitios. Medido en 18 sitios de cultivo del mundo
+// contra la foto aérea real de cada uno (execution/calibrar_color_campo.py; Esri World Imagery solo como medida, no se
+// distribuye), el revelado depende de la luz REGIONAL de la propia foto: una ganancia por canal (en log, pendiente 1 para la
+// luz: el contraste entre campos, que es dato real de 2016, no se toca) y la croma de cada píxel frente a su región ×0,45
+// (con la ganancia sola los barbechos de Járkov salían rojos, 138, 102, 74 y saturación 0,46 frente a 100, 94, 70 y 0,30 de
+// Esri; su dispersión queda en 3,22 frente a 4,26 de las fotos reales)
+//        log(c′ + 8) = log(μ + 8) + ℓ + (d − ℓ)·0,45 + K · [log(μ + 8), 1]ᵀ,   d = log(c + 8) − log(μ + 8), ℓ = media de d
+// con μ la luz de la tierra alrededor (EOX z7 sobre la tierra de WorldCover, núcleo gaussiano σ 2 px ≈ 2–3 km). Validación
+// dejando fuera cada sitio: ΔE (CIELAB) de la mediana de cada sitio 16,9 → 6,6, mejora en 18 de 18; contraste relativo de
+// dentro del sitio 0,194 → 0,175. Lo descartado (regresión píxel a píxel, igualar covarianzas) comprimía el contraste entre
+// campos a ×0,3–0,6: el «tinte de rastrojo inventado» que se quitó el 23-11.
+//
+// Se aplica como una capa más de la cobertura de foto (servidor/cobertura-teselas.mjs, ?rv=1): MapLibre no tiene ganancias
+// por canal, así que el servidor lee la MISMA foto que pinta el navegador debajo (caché de servidor/hiperreal-teselas.mjs),
+// calcula el color revelado de cada píxel y lo escribe como el color y el alfa mínimos que, encima de la foto, dan ese color
+// (`sobreFoto`). `fa` = saturación y contraste que el estilo aplica a la foto (MapLibre raster-saturation / raster-contrast).
+import {createRequire} from 'node:module';
+import {leerPng} from './gebco-teselas.mjs';
+import {teselaHiperreal} from './hiperreal-teselas.mjs';
+
+const require = createRequire(import.meta.url);
+// Decodificador JPEG puro de JavaScript que trae playwright-core (dependencia fija del proyecto; subruta exportada).
+let jpeg = null;
+try { jpeg = require('playwright-core/lib/utilsBundle').jpegjs; } catch { jpeg = null; }
+
+/** Coeficientes medidos (execution/calibrar_color_campo.py, 18 sitios, fuente Esri): filas r, g, b; columnas log(μ+8) r g b, 1. */
+export const K_REVELADO = [
+  [-0.70222, 0.23399, -0.1271, 2.82333],
+  [-0.04619, -0.38, -0.16588, 2.81391],
+  [0.02185, 0.38915, -0.82195, 1.74639],
+];
+/**
+ * Encogimiento de la croma local (el píxel frente a su región, sin su luz): la de EOX casi no predice la de la foto real (otra
+ * fecha) y sus manchas de 10 m ampliadas se leían rosas y verdes dentro de un campo; el que más acerca cada sitio a su foto
+ * dejándolo fuera sin bajar la dispersión de 3/4 de la real.
+ */
+export const ENCOGE_CROMA = 0.55;
+export const DESPL = 8;
+export const ZR = 7, SIGMA_R = 2;
+/** Último nivel con foto propia de EOX (servidor/hiperreal-teselas.mjs): más cerca, MapLibre la amplía. */
+const Z_FOTO = 14;
+
+export const reveladoDisponible = () => !!jpeg;
+
+/** RGB (Float32Array 256 × 256 × 3) de una tesela EOX, o null. */
+const decodificar = (b) => {
+  if (!b) return null;
+  let rgb = null, w = 0, h = 0, canales = 3;
+  if (b[0] === 0x89) { const p = leerPng(b); if (!p) return null; rgb = p.rgb; w = p.w; h = p.h; }
+  else if (jpeg) { const d = jpeg.decode(b, {useTArray: true, formatAsRGBA: false}); rgb = d.data; w = d.width; h = d.height; canales = d.data.length / (w * h); }
+  if (!rgb || w !== 256 || h !== 256) return null;
+  const out = new Float32Array(256 * 256 * 3);
+  for (let q = 0; q < 65536; q++) for (let k = 0; k < 3; k++) out[q * 3 + k] = rgb[q * canales + k];
+  return out;
+};
+const fotos = new Map();
+const fotoEox = (z, x, y) => {
+  const k = `${z}/${x}/${y}`;
+  if (!fotos.has(k)) {
+    fotos.set(k, teselaHiperreal(z, x, y).then(decodificar, () => null));
+    if (fotos.size > 64) fotos.delete(fotos.keys().next().value);
+  }
+  return fotos.get(k);
+};
+
+/** Núcleo gaussiano de σ 2 px truncado a 4σ (como scipy.ndimage.gaussian_filter), bordes repetidos. */
+const NUCLEO = (() => {
+  const r = Math.round(4 * SIGMA_R), k = [];
+  for (let i = -r; i <= r; i++) k.push(Math.exp(-(i * i) / (2 * SIGMA_R * SIGMA_R)));
+  const s = k.reduce((a, b) => a + b, 0);
+  return k.map((v) => v / s);
+})();
+const desenfocar = (a, W, canales) => {
+  const r = (NUCLEO.length - 1) / 2, tmp = new Float32Array(a.length), out = new Float32Array(a.length);
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) for (let c = 0; c < canales; c++) {
+    let s = 0;
+    for (let d = -r; d <= r; d++) s += NUCLEO[d + r] * a[(j * W + Math.min(W - 1, Math.max(0, i + d))) * canales + c];
+    tmp[(j * W + i) * canales + c] = s;
+  }
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) for (let c = 0; c < canales; c++) {
+    let s = 0;
+    for (let d = -r; d <= r; d++) s += NUCLEO[d + r] * tmp[(Math.min(W - 1, Math.max(0, j + d)) * W + i) * canales + c];
+    out[(j * W + i) * canales + c] = s;
+  }
+  return out;
+};
+
+/**
+ * Luz regional de la tierra alrededor de la tesela z7 (x7, y7): mosaico 3 × 3 de EOX z7 promediado solo sobre la tierra de
+ * WorldCover (el mar de una costa no oscurece la luz de la tierra) y desenfocado σ 2 px. Float32Array 768 × 768 × 3, o null.
+ * Una tesela de la cobertura cae siempre en la del centro y el núcleo (8 px) no llega al borde del mosaico: dos teselas
+ * vecinas con otro centro leen exactamente la misma luz en su junta.
+ */
+const regionales = new Map();
+export const luzRegional = (x7, y7, clasesDe) => {
+  const k = `${x7}/${y7}`;
+  if (!regionales.has(k)) {
+    regionales.set(k, (async () => {
+      const n = 2 ** ZR, W = 768;
+      const m = new Float32Array(W * W * 3), t = new Float32Array(W * W);
+      const ts = [];
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) ts.push([(x7 + i + n) % n, Math.min(n - 1, Math.max(0, y7 + j)), i, j]);
+      const datos = await Promise.all(ts.map(async ([x, y]) => [await fotoEox(ZR, x, y), await clasesDe(ZR, x, y).catch(() => null)]));
+      for (let q = 0; q < 9; q++) {
+        const [f, cl] = datos[q], [, , i, j] = ts[q];
+        if (!f || !cl) return null;
+        for (let jj = 0; jj < 256; jj++) for (let ii = 0; ii < 256; ii++) {
+          let s = 0;
+          for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = cl[(2 * jj + b) * 512 + 2 * ii + a]; s += c > 0 && c !== 255 ? 0.25 : 0; }
+          const o = ((j + 1) * 256 + jj) * W + (i + 1) * 256 + ii, p = jj * 256 + ii;
+          t[o] = s;
+          for (let c = 0; c < 3; c++) m[o * 3 + c] = f[p * 3 + c] * s;
+        }
+      }
+      const mb = desenfocar(m, W, 3), tb = desenfocar(t, W, 1);
+      for (let o = 0; o < W * W; o++) { const d = Math.max(tb[o], 1e-3); for (let c = 0; c < 3; c++) mb[o * 3 + c] /= d; }
+      return mb;
+    })().catch(() => null));
+    if (regionales.size > 12) regionales.delete(regionales.keys().next().value);
+  }
+  return regionales.get(k);
+};
+
+/**
+ * Color revelado de un píxel de EOX `c` (0–255) con la luz regional `mu`: en `out` (0–255). La luz del píxel frente a su
+ * región va con pendiente 1 (el contraste entre campos es dato) y su croma frente a la región ×(1 − ENCOGE_CROMA).
+ */
+export const revelar = (c, mu, out = [0, 0, 0]) => {
+  const lm = [Math.log(mu[0] + DESPL), Math.log(mu[1] + DESPL), Math.log(mu[2] + DESPL)];
+  const d = [Math.log(c[0] + DESPL) - lm[0], Math.log(c[1] + DESPL) - lm[1], Math.log(c[2] + DESPL) - lm[2]];
+  const l = (d[0] + d[1] + d[2]) / 3;
+  for (let k = 0; k < 3; k++) {
+    const K = K_REVELADO[k];
+    const g = K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3];
+    out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - ENCOGE_CROMA) + g) - DESPL));
+  }
+  return out;
+};
+
+/** Color que enseña MapLibre de una foto con raster-saturation `sat` y raster-contrast `con` (src/render/raster: mismo orden). */
+export const ajusteMapLibre = (c, sat = 0, con = 0, out = [0, 0, 0]) => {
+  const fs = sat > 0 ? 1 - 1 / (1.001 - sat) : -sat, fc = con > 0 ? 1 / (1 - con) : 1 + con;
+  const m = (c[0] + c[1] + c[2]) / 765;
+  for (let k = 0; k < 3; k++) { let v = c[k] / 255; v += (m - v) * fs; v = (v - 0.5) * fc + 0.5; out[k] = Math.max(0, Math.min(255, v * 255)); }
+  return out;
+};
+
+/**
+ * Capa «sobre la foto» que lleva cada píxel de `abajo` a `meta`: el alfa más pequeño (cuantizado a 1/255 hacia arriba, para
+ * que el color quepa en 0–255) y su color. Devuelve [r, g, b, a8].
+ */
+export const sobreFoto = (abajo, meta, out = [0, 0, 0, 0]) => {
+  let a = 0;
+  for (let k = 0; k < 3; k++) {
+    const d = meta[k] - abajo[k];
+    if (d > 0) a = Math.max(a, d / Math.max(1e-6, 255 - abajo[k]));
+    else if (d < 0) a = Math.max(a, -d / Math.max(1e-6, abajo[k]));
+  }
+  const a8 = Math.min(255, Math.ceil(a * 255 - 1e-6));
+  if (a8 <= 0) { out[0] = out[1] = out[2] = out[3] = 0; return out; }
+  const af = a8 / 255;
+  for (let k = 0; k < 3; k++) out[k] = Math.max(0, Math.min(255, Math.round(abajo[k] + (meta[k] - abajo[k]) / af)));
+  out[3] = a8;
+  return out;
+};
+
+/**
+ * Foto EOX que pinta el navegador debajo de la tesela (z, x, y) de 256 px, píxel a píxel: hasta z14 la propia tesela; más
+ * cerca, la z14 que la contiene ampliada en bilineal con el borde repetido (como MapLibre, que no muestrea entre teselas).
+ */
+export const fotoBajoTesela = async (z, x, y) => {
+  if (z <= Z_FOTO) return fotoEox(z, x, y);
+  const d = 2 ** (z - Z_FOTO), f = await fotoEox(Z_FOTO, Math.floor(x / d), Math.floor(y / d));
+  if (!f) return null;
+  const out = new Float32Array(65536 * 3), ox = (x % d) * 256, oy = (y % d) * 256;
+  for (let j = 0; j < 256; j++) {
+    const Y = Math.max(0, Math.min(255, (oy + j + 0.5) / d - 0.5)), j0 = Math.min(254, Math.floor(Y)), v = Y - j0;
+    for (let i = 0; i < 256; i++) {
+      const X = Math.max(0, Math.min(255, (ox + i + 0.5) / d - 0.5)), i0 = Math.min(254, Math.floor(X)), u = X - i0;
+      for (let c = 0; c < 3; c++) {
+        const p = (a, b) => f[(b * 256 + a) * 3 + c];
+        out[(j * 256 + i) * 3 + c] = (p(i0, j0) * (1 - u) + p(i0 + 1, j0) * u) * (1 - v) + (p(i0, j0 + 1) * (1 - u) + p(i0 + 1, j0 + 1) * u) * v;
+      }
+    }
+  }
+  return out;
+};
+
+/**
+ * Peso del revelado en el píxel (i, j) de 256 de una tesela con clases 512 × 512 de WorldCover: la fracción de tierra (humedal y
+ * manglar son tierra) sin la nieve ni el hielo (7: fuera de lo medido, su foto no tiene ese sesgo y se quemaría), el agua (0)
+ * ni lo que no tiene dato (255). (Con el humedal y el manglar fuera quedaban cuadros oscuros sin revelar junto al bosque.)
+ */
+export const pesoRevelado = (clases, i, j) => {
+  let w = 0;
+  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = clases[(2 * j + b) * 512 + 2 * i + a]; w += k > 0 && k !== 255 && k !== 7 ? 0.25 : 0; }
+  return w;
+};
+
+/**
+ * Pone el revelado DEBAJO del grano ya pintado (`rgba`, RGBA 256 × 256 que va sobre la foto) en la tierra de la tesela, con el
+ * peso de `pesoRevelado`.
+ * `fa` = [saturación, contraste] de la foto en el estilo. Devuelve false si falta la foto o la luz regional (se deja igual).
+ */
+export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clasesDe} = {}) => {
+  if (!jpeg || z < ZR) return false;
+  const s7 = 2 ** (z - ZR), x7 = Math.floor(x / s7), y7 = Math.floor(y / s7);
+  const [foto, reg] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe)]);
+  if (!foto || !reg) return false;
+  const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
+  for (let j = 0; j < 256; j++) {
+    const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
+    const j0 = Math.floor(py), v = py - j0;
+    for (let i = 0; i < 256; i++) {
+      const w = pesoRevelado(clases, i, j);
+      if (w <= 0) continue;
+      const px = Math.max(0, Math.min(W - 1.001, ((x - (x7 - 1) * s7) * 256 + i + 0.5) / s7 - 0.5));
+      const i0 = Math.floor(px), u = px - i0;
+      for (let k = 0; k < 3; k++) {
+        const p = (a, b) => reg[(b * W + a) * 3 + k];
+        mu[k] = (p(i0, j0) * (1 - u) + p(i0 + 1, j0) * u) * (1 - v) + (p(i0, j0 + 1) * (1 - u) + p(i0 + 1, j0 + 1) * u) * v;
+      }
+      const q = j * 256 + i;
+      for (let k = 0; k < 3; k++) c[k] = foto[q * 3 + k];
+      ajusteMapLibre(c, fa[0], fa[1], disp);
+      revelar(c, mu, t);
+      for (let k = 0; k < 3; k++) meta[k] = disp[k] + (t[k] - disp[k]) * w;
+      sobreFoto(disp, meta, capa);
+      if (!capa[3]) continue;
+      // El grano (`rgba`) va ENCIMA del revelado: operador «sobre» de dos capas en una.
+      const o = q * 4, ag = rgba[o + 3] / 255, ar = capa[3] / 255, A = ag + ar * (1 - ag);
+      for (let k = 0; k < 3; k++) rgba[o + k] = Math.max(0, Math.min(255, Math.round((rgba[o + k] * ag + capa[k] * ar * (1 - ag)) / A)));
+      rgba[o + 3] = Math.max(0, Math.min(255, Math.round(A * 255)));
+    }
+  }
+  return true;
+};
