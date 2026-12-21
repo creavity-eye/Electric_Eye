@@ -19,8 +19,17 @@ más oscura (p1), así vale igual para un escaneo amarillento y para nuestra tin
   largo   largo mediano de una línea (px), siguiéndola desde cada cruce del perfil anterior por su propia dirección (tensor
           de estructura a σ 2,5 px, que se curva con ella) mientras la tinta pase de 0,3, en los dos sentidos (real 23,5; 29-11)
   largo_medio  su media, con cada línea topada a 160 px (real 33,9): las líneas largas de ladera a vaguada del grabador
-Uso: python3 execution/medir_grabado.py imagen…
+Cimas y crestas (21-12, encargo grabado-crestas): en el real cada pico es un cono con la cima en papel y las líneas en
+rayos, y las dos laderas de una cresta no se tocan; el nuestro llegaba a la cima con tinta (los trazos convergían en ella)
+y en las crestas los trazos de las dos laderas se juntaban en espiga (helecho).
+  cima    tinta en el disco de 3 px de cada pico / tinta del anillo de 6–18 px (mediana): real 0,09 en los 16 conos del
+          Baluarte marcados a mano (sano-real-baluarte-grabado-z6.cimas.json); al azar sobre el relieve, ~1
+  radial  radialidad de los trazos del anillo (tensor de estructura: 1 rayos, 0 al azar, −1 en corona): real 0,21
+  filo    tinta en el eje de las crestas (divergencia de la bajada > +0,35 px⁻¹, del modelo de elevación) / tinta de
+          ladera; necesita la elevación del fotograma (`crestas`), como la nervadura de las vaguadas
+Uso: python3 execution/medir_grabado.py imagen… [--cimas=puntos.json]
 """
+import json
 import sys
 
 import numpy as np
@@ -122,6 +131,76 @@ def largo_lineas(t, py, px, umbral=0.3, tope=80):
     return L
 
 
+def _tensor(t):
+    gy, gx = np.gradient(gaussian_filter(t, 1.0))
+    return [gaussian_filter(q, 2.0) for q in (gx * gx - gy * gy, 2 * gx * gy, gx * gx + gy * gy)]
+
+
+def cimas(t, puntos, refinar=0, r_cima=3, anillo=(6, 18)):
+    """Cima en blanco y rayos en cada pico (x, y): tinta del disco de r_cima px / tinta del anillo, y radialidad de los
+    trazos del anillo. `refinar` px: el centro se lleva a lo más claro a esa distancia (puntos marcados a mano)."""
+    A, B, C = _tensor(t)
+    ts = gaussian_filter(t, 1.5)
+    H, W = t.shape
+    R = anillo[1]
+    yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+    rr, al = np.hypot(yy, xx), np.arctan2(yy, xx)
+    ring = (rr >= anillo[0]) & (rr <= R)
+    razon, radial = [], []
+    for x, y in puntos:
+        x, y = int(round(x)), int(round(y))
+        if refinar:
+            y0, x0 = max(0, y - refinar), max(0, x - refinar)
+            v = ts[y0:y + refinar + 1, x0:x + refinar + 1]
+            k = np.unravel_index(np.argmin(v), v.shape)
+            y, x = y0 + k[0], x0 + k[1]
+        if y < R or x < R or y >= H - R or x >= W - R:
+            continue
+        sl = (slice(y - R, y + R + 1), slice(x - R, x + R + 1))
+        a = t[sl][ring].mean()
+        if a < 0.08:  # sin ladera grabada alrededor: no es un pico del grabado
+            continue
+        razon.append(t[sl][rr <= r_cima].mean() / a)
+        # Rayos: el gradiente de la tinta es tangencial (perpendicular al radio) → cos 2(φ − α) = −1.
+        radial.append(-(A[sl][ring] * np.cos(2 * al[ring]) + B[sl][ring] * np.sin(2 * al[ring])).sum() / (C[sl][ring].sum() + 1e-9))
+    if not razon:
+        return {'cima': None, 'radial': None, 'n': 0}
+    return {'cima': round(float(np.median(razon)), 3), 'radial': round(float(np.median(radial)), 3), 'n': len(razon)}
+
+
+def picos_aislados(e, m_px, exag, grados=2.0, r=14, borde=25):
+    """Picos aislados de un modelo de elevación alineado con la imagen (x, y): máximo en un disco de r px que domina todo
+    su anillo (0,7–1 r) con una pendiente exagerada ≥ `grados` hacia lo más alto del anillo (una cima de cresta no cuenta)."""
+    from scipy.ndimage import maximum_filter
+    es = gaussian_filter(e, 3.4)
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    rr = np.hypot(yy, xx)
+    alto = maximum_filter(es, footprint=(rr >= 0.7 * r) & (rr <= r))
+    pk = (es >= maximum_filter(es, footprint=rr <= r)) & (es > 100)
+    pk &= (es - alto) * exag / (r * m_px) > np.tan(np.radians(grados))
+    pk[:borde] = pk[-borde:] = False
+    pk[:, :borde] = pk[:, -borde:] = False
+    iy, ix = np.nonzero(pk)
+    return list(zip(ix, iy))
+
+
+def crestas(t, e, umbral=0.35):
+    """Tinta en el eje de las crestas (las líneas de bajada divergen: divergencia > umbral px⁻¹) / tinta de ladera."""
+    gy, gx = np.gradient(gaussian_filter(e, 1.4))
+    tx, ty = gaussian_filter(gx, 8), gaussian_filter(gy, 8)
+    m = np.hypot(tx, ty) + 1e-9
+    div = np.gradient(-tx / m, axis=1) + np.gradient(-ty / m, axis=0)
+    pen = np.hypot(gx, gy)
+    eje, ladera = div > umbral, (np.abs(div) < 0.1) & (pen > np.percentile(pen, 50))
+    return float(t[eje].mean() / max(t[ladera].mean(), 1e-3))
+
+
 if __name__ == '__main__':
+    pts = next((json.load(open(a.split('=', 1)[1]))['cimas'] for a in sys.argv[1:] if a.startswith('--cimas=')), None)
     for r in sys.argv[1:]:
-        print(r, medir(r))
+        if r.startswith('--'):
+            continue
+        d = medir(r)
+        if pts:
+            d.update(cimas(tinta_normalizada(r), pts, refinar=5))
+        print(r, d)
