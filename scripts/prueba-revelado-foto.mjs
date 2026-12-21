@@ -83,6 +83,14 @@ comprobar([1, 2, 3, 4, 5, 6, 8, 9, 10].every(claseRevelada) && ![0, 7, 255].some
   let salto = 0;
   for (let j = 1; j < 256; j++) salto = Math.max(salto, Math.abs(wl[j * 256 + 128] - wl[(j - 1) * 256 + 128]));
   comprobar(salto <= 0.05, `borde del lago fundido (salto máximo del peso ${salto.toFixed(3)} por píxel)`);
+  // Junta: un lago que cruza el borde de dos teselas da el mismo peso a los dos lados (recortada al borde, costura recta).
+  const izq = new Uint8Array(512 * 512).fill(4), der = new Uint8Array(512 * 512).fill(4);
+  for (let j = 0; j < 512; j++) for (let i = 480; i < 512; i++) izq[j * 512 + i] = 0;
+  const vI = Array(9).fill(null), vD = Array(9).fill(null); vI[5] = der; vD[3] = izq;
+  const wI = pesosRevelado(izq, z, vI), wD = pesosRevelado(der, z, vD);
+  const costura = Math.max(...[40, 128, 220].map((j) => Math.abs(wI[j * 256 + 255] - wD[j * 256])));
+  const sinVecina = Math.abs(pesosRevelado(izq, z)[128 * 256 + 255] - pesosRevelado(der, z)[128 * 256]);
+  comprobar(costura <= 0.03 && sinVecina > 0.1, `sin costura en la junta de teselas (salto ${costura.toFixed(3)}; sin la vecina ${sinVecina.toFixed(3)})`);
 }
 
 // 4. Estilos y tesela real.

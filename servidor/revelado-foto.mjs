@@ -204,18 +204,25 @@ export const radioPeso = (z) => Math.max(1, Math.round((512 * 25) / (40075016.68
  * WorldCover quedaban SIN revelar: cuadros oscuros de borde recto en el campo revelado a z17 (y con el humedal y el manglar
  * fuera, cuadros junto al bosque). Fundido a 25 m, una charca suelta se revela casi entera y un lago grande no, con borde blando.
  */
-export const pesosRevelado = (clases, z) => {
-  const N = 512, r = radioPeso(z), I = new Float64Array((N + 1) * (N + 1));
-  for (let j = 0; j < N; j++) {
-    let fila = 0;
-    for (let i = 0; i < N; i++) { fila += claseRevelada(clases[j * N + i]) ? 1 : 0; I[(j + 1) * (N + 1) + i + 1] = I[j * (N + 1) + i + 1] + fila; }
+export const pesosRevelado = (clases, z, vecinas = null) => {
+  // `vecinas`: clases de las 8 teselas de alrededor (índice (dj + 1) * 3 + di + 1; null donde falten): la ventana cruza el borde
+  // con el dato de la vecina, así las dos teselas dan el mismo peso en su junta (recortada al borde, salía una costura recta).
+  const N = 512, r = radioPeso(z), M = N + 2 * r, I = new Float64Array((M + 1) * (M + 1)), C = new Float64Array((M + 1) * (M + 1));
+  for (let j = 0; j < M; j++) {
+    let fila = 0, cuenta = 0;
+    for (let i = 0; i < M; i++) {
+      const X = i - r, Y = j - r, di = X < 0 ? -1 : X >= N ? 1 : 0, dj = Y < 0 ? -1 : Y >= N ? 1 : 0;
+      const t = di === 0 && dj === 0 ? clases : vecinas?.[(dj + 1) * 3 + di + 1];
+      if (t) { cuenta++; fila += claseRevelada(t[(Y - dj * N) * N + X - di * N]) ? 1 : 0; }
+      I[(j + 1) * (M + 1) + i + 1] = I[j * (M + 1) + i + 1] + fila;
+      C[(j + 1) * (M + 1) + i + 1] = C[j * (M + 1) + i + 1] + cuenta;
+    }
   }
-  const caja = (x0, y0, x1, y1) => I[y1 * (N + 1) + x1] - I[y0 * (N + 1) + x1] - I[y1 * (N + 1) + x0] + I[y0 * (N + 1) + x0];
+  const caja = (A, x0, y0, x1, y1) => A[y1 * (M + 1) + x1] - A[y0 * (M + 1) + x1] - A[y1 * (M + 1) + x0] + A[y0 * (M + 1) + x0];
   const w = new Float32Array(65536);
   for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
-    const cx = 2 * i + 1, cy = 2 * j + 1;
-    const x0 = Math.max(0, cx - r), x1 = Math.min(N, cx + r), y0 = Math.max(0, cy - r), y1 = Math.min(N, cy + r);
-    w[j * 256 + i] = caja(x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0));
+    const cx = 2 * i + 1 + r, cy = 2 * j + 1 + r;
+    w[j * 256 + i] = caja(I, cx - r, cy - r, cx + r, cy + r) / Math.max(1, caja(C, cx - r, cy - r, cx + r, cy + r));
   }
   return w;
 };
@@ -230,7 +237,9 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
   const s7 = 2 ** (z - ZR), x7 = Math.floor(x / s7), y7 = Math.floor(y / s7);
   const [foto, reg] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe)]);
   if (!foto || !reg) return false;
-  const pesos = pesosRevelado(clases, z);
+  const n = 2 ** z, vecinas = await Promise.all([-1, 0, 1].flatMap((dj) => [-1, 0, 1].map((di) =>
+    (di || dj) && y + dj >= 0 && y + dj < n ? clasesDe(z, (x + di + n) % n, y + dj).catch(() => null) : null)));
+  const pesos = pesosRevelado(clases, z, vecinas);
   const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
   for (let j = 0; j < 256; j++) {
     const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
