@@ -29,18 +29,42 @@ const require = createRequire(import.meta.url);
 let jpeg = null;
 try { jpeg = require('playwright-core/lib/utilsBundle').jpegjs; } catch { jpeg = null; }
 
-/** Coeficientes medidos (execution/calibrar_color_campo.py, 18 sitios, fuente Esri): filas r, g, b; columnas log(μ+8) r g b, 1. */
-export const K_REVELADO = [
-  [-0.70222, 0.23399, -0.1271, 2.82333],
-  [-0.04619, -0.38, -0.16588, 2.81391],
-  [0.02185, 0.38915, -0.82195, 1.74639],
-];
+/**
+ * Coeficientes medidos (execution/calibrar_color_campo.py, 25 sitios, fuente Esri) por GRUPO de clases de WorldCover: filas r,
+ * g, b; columnas log(μ+8) r g b, 1. La luz real frente a la de EOX no depende solo de la luz regional sino de lo que hay: con la
+ * misma luz regional los cultivos oscuros se aclaran ×1,6–2 (Pampa, Iowa, Dakota) y la selva ×1,06; lo claro y escaso se
+ * oscurece (Atacama, Tíbet). Con un solo ajuste (el de los cultivos) la selva del Congo salía oliva clara (luz ×1,51 la de Esri).
+ * El bosque solo corrige la croma (su fila de luz, la media de los tres canales, es 0).
+ */
+export const GRUPOS_REVELADO = {"bosque": [1, 9], "abierto": [2, 3, 4, 8], "escaso": [6, 10], "construido": [5]};
+export const K_REVELADO = {
+  bosque: [
+    [-0.4053, 0.30211, -0.11505, 0.89858],
+    [0.0496, -0.31961, 0.16769, 0.57075],
+    [0.35571, 0.0175, -0.05264, -1.46933],
+  ],
+  abierto: [
+    [-0.77532, 0.28574, -0.16247, 3.09403],
+    [-0.10447, -0.28336, -0.24548, 2.994],
+    [-0.01115, 0.57113, -1.09943, 2.29099],
+  ],
+  escaso: [
+    [-1.24906, 1.21804, -0.52986, 2.68074],
+    [-0.74223, 1.09203, -1.0239, 3.13783],
+    [-0.66963, 1.65348, -1.43524, 1.946],
+  ],
+  construido: [
+    [-0.7633, 0.21736, 0.04871, 2.39832],
+    [-0.09565, -0.28184, -0.17468, 2.61776],
+    [0.01462, 0.394, -0.80128, 1.66968],
+  ],
+};
 /**
  * Encogimiento de la croma local (el píxel frente a su región, sin su luz): la de EOX casi no predice la de la foto real (otra
  * fecha) y sus manchas de 10 m ampliadas se leían rosas y verdes dentro de un campo; el que más acerca cada sitio a su foto
  * dejándolo fuera sin bajar la dispersión de 3/4 de la real.
  */
-export const ENCOGE_CROMA = 0.55;
+export const ENCOGE_CROMA = 0.65;
 export const DESPL = 8;
 export const ZR = 7, SIGMA_R = 2;
 /** Último nivel con foto propia de EOX (servidor/hiperreal-teselas.mjs): más cerca, MapLibre la amplía. */
@@ -127,17 +151,25 @@ export const luzRegional = (x7, y7, clasesDe) => {
   return regionales.get(k);
 };
 
+const NOMBRES = Object.keys(GRUPOS_REVELADO);
 /**
- * Color revelado de un píxel de EOX `c` (0–255) con la luz regional `mu`: en `out` (0–255). La luz del píxel frente a su
- * región va con pendiente 1 (el contraste entre campos es dato) y su croma frente a la región ×(1 − ENCOGE_CROMA).
+ * Color revelado de un píxel de EOX `c` (0–255) con la luz regional `mu` y los pesos `wg` de cada grupo (en el orden de
+ * GRUPOS_REVELADO; se normalizan; sin ninguno, el abierto): en `out` (0–255). La luz del píxel frente a su región va con pendiente
+ * 1 (el contraste entre campos es dato) y su croma frente a la región ×(1 − ENCOGE_CROMA); la ganancia de cada grupo se mezcla
+ * en log.
  */
-export const revelar = (c, mu, out = [0, 0, 0]) => {
+export const revelar = (c, mu, wg = null, out = [0, 0, 0]) => {
   const lm = [Math.log(mu[0] + DESPL), Math.log(mu[1] + DESPL), Math.log(mu[2] + DESPL)];
   const d = [Math.log(c[0] + DESPL) - lm[0], Math.log(c[1] + DESPL) - lm[1], Math.log(c[2] + DESPL) - lm[2]];
   const l = (d[0] + d[1] + d[2]) / 3;
+  let sw = 0;
+  if (wg) for (const v of wg) sw += v;
   for (let k = 0; k < 3; k++) {
-    const K = K_REVELADO[k];
-    const g = K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3];
+    let g = 0;
+    NOMBRES.forEach((n, q) => {
+      const w = sw > 1e-6 ? wg[q] / sw : n === 'abierto' ? 1 : 0;
+      if (w > 0) { const K = K_REVELADO[n][k]; g += w * (K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3]); }
+    });
     out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - ENCOGE_CROMA) + g) - DESPL));
   }
   return out;
@@ -204,7 +236,10 @@ export const radioPeso = (z) => Math.max(1, Math.round((512 * 25) / (40075016.68
  * WorldCover quedaban SIN revelar: cuadros oscuros de borde recto en el campo revelado a z17 (y con el humedal y el manglar
  * fuera, cuadros junto al bosque). Fundido a 25 m, una charca suelta se revela casi entera y un lago grande no, con borde blando.
  */
-export const pesosRevelado = (clases, z, vecinas = null, nieve = false) => {
+export const pesosRevelado = (clases, z, vecinas = null, nieve = false) => ventanaClases(clases, z, vecinas, (k) => claseRevelada(k, nieve));
+
+/** Fracción de las clases que cumplen `es` en la ventana ±radioPeso(z) de cada píxel de 256 (con las teselas vecinas). */
+export const ventanaClases = (clases, z, vecinas, es) => {
   // `vecinas`: clases de las 8 teselas de alrededor (índice (dj + 1) * 3 + di + 1; null donde falten): la ventana cruza el borde
   // con el dato de la vecina, así las dos teselas dan el mismo peso en su junta (recortada al borde, salía una costura recta).
   const N = 512, r = radioPeso(z), M = N + 2 * r, I = new Float64Array((M + 1) * (M + 1)), C = new Float64Array((M + 1) * (M + 1));
@@ -213,7 +248,7 @@ export const pesosRevelado = (clases, z, vecinas = null, nieve = false) => {
     for (let i = 0; i < M; i++) {
       const X = i - r, Y = j - r, di = X < 0 ? -1 : X >= N ? 1 : 0, dj = Y < 0 ? -1 : Y >= N ? 1 : 0;
       const t = di === 0 && dj === 0 ? clases : vecinas?.[(dj + 1) * 3 + di + 1];
-      if (t) { cuenta++; fila += claseRevelada(t[(Y - dj * N) * N + X - di * N], nieve) ? 1 : 0; }
+      if (t) { cuenta++; fila += es(t[(Y - dj * N) * N + X - di * N]) ? 1 : 0; }
       I[(j + 1) * (M + 1) + i + 1] = I[j * (M + 1) + i + 1] + fila;
       C[(j + 1) * (M + 1) + i + 1] = C[j * (M + 1) + i + 1] + cuenta;
     }
@@ -242,6 +277,11 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
   // La «nieve» de WorldCover en un desierto cálido es arena clara mal clasificada (Tamanrasset z17: manchas amarillas de 10 m sin
   // revelar): donde la luz regional no es la de la nieve (azul ≥ rojo), la clase 7 se revela como la tierra.
   const pesos = pesosRevelado(clases, z, vecinas), pesosN = pesosRevelado(clases, z, vecinas, true);
+  // Fracción de cada grupo (fundida como el peso: sin bordes de 10 m entre el revelado del bosque y el del campo); la «nieve» del
+  // desierto cuenta como suelo escaso.
+  const fr = NOMBRES.map((n) => ventanaClases(clases, z, vecinas, (k) => GRUPOS_REVELADO[n].includes(k)));
+  const frN = ventanaClases(clases, z, vecinas, (k) => k === 7);
+  const wg = [0, 0, 0, 0], iEsc = NOMBRES.indexOf('escaso');
   const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
   for (let j = 0; j < 256; j++) {
     const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
@@ -260,7 +300,9 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
       const q = q0;
       for (let k = 0; k < 3; k++) c[k] = foto[q * 3 + k];
       ajusteMapLibre(c, fa[0], fa[1], disp);
-      revelar(c, mu, t);
+      for (let g = 0; g < NOMBRES.length; g++) wg[g] = fr[g][q0];
+      if (mu[2] < mu[0]) wg[iEsc] += frN[q0];
+      revelar(c, mu, wg, t);
       for (let k = 0; k < 3; k++) meta[k] = disp[k] + (t[k] - disp[k]) * w;
       sobreFoto(disp, meta, capa);
       if (!capa[3]) continue;

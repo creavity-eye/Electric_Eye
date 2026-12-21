@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {K_REVELADO, ENCOGE_CROMA, DESPL, ZR, SIGMA_R, revelar, sobreFoto, ajusteMapLibre, claseRevelada, pesosRevelado, radioPeso, reveladoDisponible,
+import {K_REVELADO, GRUPOS_REVELADO, ENCOGE_CROMA, DESPL, ZR, SIGMA_R, revelar, sobreFoto, ajusteMapLibre, claseRevelada, pesosRevelado, radioPeso, reveladoDisponible,
   fotoBajoTesela} from '../servidor/revelado-foto.mjs';
 
 let fallos = 0;
@@ -23,25 +23,26 @@ const comprobar = (ok, msg) => { console.log(`${ok ? 'OK   ' : 'FALLO'} ${msg}`)
 const cal = JSON.parse(readFileSync(new URL('./qa/calibracion-revelado.json', import.meta.url), 'utf8'));
 
 // 1. Coeficientes y cuenta.
-const maxDif = Math.max(...K_REVELADO.flatMap((f, i) => f.map((v, j) => Math.abs(v - cal.K[i][j]))));
+const maxDif = Math.max(...Object.keys(cal.K).flatMap((n) => K_REVELADO[n] ? K_REVELADO[n].flatMap((f, i) => f.map((v, j) => Math.abs(v - cal.K[n][i][j]))) : [Infinity]));
+comprobar(JSON.stringify(GRUPOS_REVELADO) === JSON.stringify(cal.grupos), `grupos de WorldCover del servidor = los de la calibración (${Object.keys(cal.grupos).join(', ')})`);
 comprobar(maxDif < 1e-5 && ENCOGE_CROMA === cal.encoge_croma && DESPL === cal.desplazamiento && ZR === cal.zr && SIGMA_R === cal.sigma,
   `coeficientes del servidor = los medidos (máx. diferencia ${maxDif.toExponential(1)}, croma ×${1 - ENCOGE_CROMA})`);
 comprobar(reveladoDisponible(), 'decodificador JPEG disponible (playwright-core)');
 const puntos = [];
 for (let i = 0; i < 40; i++) {
   const h = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-  puntos.push([[h(1) * 255, h(2) * 255, h(3) * 255], [20 + h(4) * 200, 20 + h(5) * 200, 20 + h(6) * 180]]);
+  puntos.push([[h(1) * 255, h(2) * 255, h(3) * 255], [20 + h(4) * 200, 20 + h(5) * 200, 20 + h(6) * 180], [h(7), h(8), h(9) * 0.5, i % 5 === 0 ? 0 : h(10)].map((v) => (i % 7 === 0 ? 0 : v))]);
 }
 const py = spawnSync('python3', ['-c', `
 import sys, json; sys.path.insert(0, 'execution')
 import numpy as np, calibrar_color_campo as cc
 d = json.load(open('scripts/qa/calibracion-revelado.json')); p = json.loads(sys.stdin.read())
-a = np.array([q[0] for q in p], float); u = np.array([q[1] for q in p], float)
-print(json.dumps(cc.aplicar(np.array(d['K']), a, u, d['encoge_croma']).tolist()))
+a = np.array([q[0] for q in p], float); u = np.array([q[1] for q in p], float); g = np.array([q[2] for q in p], float)
+print(json.dumps(cc.aplicar(np.array([d['K'][n] for n in d['grupos']]), a, u, g, d['encoge_croma']).tolist()))
 `], {input: JSON.stringify(puntos), encoding: 'utf8'});
 if (py.status === 0) {
   const ref = JSON.parse(py.stdout);
-  const dif = Math.max(...puntos.map(([c, mu], i) => Math.max(...revelar(c, mu).map((v, k) => Math.abs(v - ref[i][k])))));
+  const dif = Math.max(...puntos.map(([c, mu, g], i) => Math.max(...revelar(c, mu, g).map((v, k) => Math.abs(v - ref[i][k])))));
   comprobar(dif < 0.05, `revelar() del servidor = aplicar() de la calibración en 40 colores (máx. ${dif.toFixed(4)} niveles)`);
 } else comprobar(false, `la calibración en Python no corre: ${py.stderr.slice(-300)}`);
 
@@ -58,6 +59,19 @@ for (const [s, v] of sitios) if (v.dE[1] > v.dE[0]) comprobar(false, `${s}: se a
 for (const s of ['marsella', 'nuuk', 'selva-congo', 'sahara-tamanrasset']) {
   const v = cal.fuera?.[s];
   comprobar(!!v && v.dE[1] < v.dE[0], `fuera de la muestra, ${s} (${v?.fuente}): ΔE ${v?.dE[0]} → ${v?.dE[1]}`);
+  // Luz (21-12, juez del coordinador: la selva salía oliva clara, ×1,51 la luz de Esri, con el ajuste único de los cultivos):
+  // la luz revelada tiene que quedar a ±15 % de la real o más cerca que la de EOX.
+  const [l0, l1] = v?.luz ?? [NaN, NaN];
+  comprobar(Math.abs(Math.log(l1)) <= Math.max(Math.log(1.15), Math.abs(Math.log(l0))), `fuera de la muestra, ${s}: luz/real ${l0} → ${l1}`);
+}
+
+// El bosque no se aclara como los cultivos (malo conocido: con el ajuste único, la selva del Congo a ×1,51 la luz de Esri; la
+// real es ×1,06 la de EOX). El bosque solo toca la croma: su media geométrica de canales queda igual y la luz Rec. 709, ±15 %.
+{
+  const selva = [31, 53, 50], bosque = revelar(selva, selva, [1, 0, 0, 0]), campo = revelar(selva, selva, [0, 1, 0, 0]);
+  const lz = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  comprobar(lz(bosque) / lz(selva) < 1.15 && lz(campo) / lz(selva) > 1.3,
+    `el bosque conserva la luz de la foto (×${(lz(bosque) / lz(selva)).toFixed(2)}) y un cultivo de la misma luz regional se aclara (×${(lz(campo) / lz(selva)).toFixed(2)})`);
 }
 
 // 3. Capa sobre la foto y peso.

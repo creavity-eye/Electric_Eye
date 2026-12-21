@@ -55,6 +55,12 @@ SITIOS = {
     'australia': (117.6, -31.6), 'china-norte': (115.6, 37.6), 'mato-grosso': (-55.6, -13.4), 'alemania': (11.3, 51.4),
     'konya': (32.6, 38.0), 'dakota': (-97.4, 47.5),
 }
+# Suelo escaso (roca, desierto, tundra con musgo): los cultivos casi no lo tienen (solo Konya) y su revelado va al revés
+# (lo claro se oscurece): sitios propios, de desiertos cálidos y de tundra fría.
+ESCASO = {
+    'islandia': (-19.5, 64.3), 'noruega-vidda': (7.6, 60.2), 'atacama': (-69.3, -23.6), 'gobi': (105.0, 43.5),
+    'nevada': (-116.6, 38.6), 'namibia': (15.4, -23.6), 'tibet': (88.5, 32.5),
+}
 # Fuera de la calibración (no entran en K): los sitios del barrido global donde Satélite y Tierra también llevan el revelado,
 # cada uno con su foto aérea real (Nuuk: Esri no tiene foto a z13, Bing sí). Se mide toda la tierra (ciudad incluida, sin hielo).
 FUERA = {
@@ -106,9 +112,14 @@ def luz_regional(x7: int, y7: int, tmp: Path) -> np.ndarray | None:
     return mb / np.maximum(tb, 1e-3)[..., None]
 
 
-def muestras(sitio: str, fuente: str, clases: str, tmp: Path):
-    """(EOX, real, μ regional) de las muestras de un sitio, o None."""
-    lon, lat = SITIOS[sitio] if sitio in SITIOS else FUERA[sitio][:2]
+# Grupos de clases de WorldCover (índices de servidor/cobertura-teselas.mjs) cuyo revelado se mide por separado.
+GRUPOS = {'bosque': (1, 9), 'abierto': (2, 3, 4, 8), 'escaso': (6, 10), 'construido': (5,)}
+
+
+def muestras(sitio: str, fuente: str, clases: str, tmp: Path, grupos: bool = False):
+    """(EOX, real, μ regional) de las muestras de un sitio, o None; con `grupos`, también la fracción de cada grupo de
+    GRUPOS en la ventana de cada muestra (n × 4)."""
+    lon, lat = SITIOS.get(sitio) or ESCASO.get(sitio) or FUERA[sitio][:2]
     x0, y0 = tesela_xy(lon, lat, Z)
     ts = [(x0 + i, y0 + j) for j in (-1, 0, 1) for i in (-1, 0, 1)]
     falta = [t for t in ts if not (tmp / f'{Z}-{t[0]}-{t[1]}.bin').exists()]
@@ -119,7 +130,7 @@ def muestras(sitio: str, fuente: str, clases: str, tmp: Path):
     reg = luz_regional(x7, y7, tmp)
     if reg is None:
         return None
-    A, B, U = [], [], []
+    A, B, U, G = [], [], [], []
     for x, y in ts:
         f = tmp / f'{Z}-{x}-{y}.bin'
         if not f.exists():
@@ -146,10 +157,13 @@ def muestras(sitio: str, fuente: str, clases: str, tmp: Path):
         A.append(eb[jj, ii][m])
         B.append(rb[jj, ii][m])
         U.append(mu)
+        G.append(np.stack([nd.uniform_filter(np.isin(cl, g).astype(np.float64), 9)[jj, ii][m] for g in GRUPOS.values()], -1))
     if not A:
         return None
-    a, b, u = (np.concatenate(v) for v in (A, B, U))
-    return (a, b, u) if len(a) >= 200 else None
+    a, b, u, g = (np.concatenate(v) for v in (A, B, U, G))
+    if len(a) < 200:
+        return None
+    return (a, b, u, g) if grupos else (a, b, u)
 
 
 def previo(a, u, sc):
@@ -160,16 +174,33 @@ def previo(a, u, sc):
     return lu + m + (d - m) * (1 - sc), lu
 
 
-def ajustar(a, b, u, sc=0.0):
-    """K (3 × 4): log(b + 8) − previo(a) ≈ [log(μ + 8), 1] · Kᵀ."""
-    p, lu = previo(a, u, sc)
-    K, *_ = np.linalg.lstsq(np.c_[lu, np.ones(len(u))], np.log(b + DESPL) - p, rcond=None)
-    return K.T
+PURO, MIN_PURO = 0.9, 1500  # muestras de un grupo: ≥ 90 % de su ventana; con menos de 1500, el grupo usa el ajuste común
 
 
-def aplicar(K, a, u, sc=0.0):
+def ajustar(a, b, u, g, sc=0.0):
+    """Ks (4 × 3 × 4, uno por grupo de GRUPOS): log(b + 8) − previo(a) ≈ [log(μ + 8), 1] · Kᵀ, ajustado en las muestras puras
+    de cada grupo. El bosque solo corrige la croma (la parte de la luz, media de los tres canales, a 0): su foto real tiene la
+    luz de la de EOX (Congo ×1,06) aunque los cultivos de la misma luz regional se aclaren ×1,6–2 (Pampa, Iowa, Dakota)."""
     p, lu = previo(a, u, sc)
-    return np.clip(np.exp(p + np.c_[lu, np.ones(len(u))] @ K.T) - DESPL, 0, 255)
+    X, Y = np.c_[lu, np.ones(len(u))], np.log(b + DESPL) - p
+    comun = np.linalg.lstsq(X, Y, rcond=None)[0]
+    Ks = []
+    for k, nombre in enumerate(GRUPOS):
+        m = g[:, k] >= PURO
+        K = np.linalg.lstsq(X[m], Y[m], rcond=None)[0] if m.sum() >= MIN_PURO else comun
+        if nombre == 'bosque':
+            K = K - K.mean(1, keepdims=True)
+        Ks.append(K.T)
+    return np.array(Ks)
+
+
+def aplicar(Ks, a, u, g, sc=0.0):
+    """Mezcla en log de lo revelado con cada grupo, pesado por su fracción (sin ningún grupo, el abierto)."""
+    p, lu = previo(a, u, sc)
+    X = np.c_[lu, np.ones(len(u))]
+    w = g / np.maximum(g.sum(1, keepdims=True), 1e-6)
+    w[g.sum(1) < 1e-6, list(GRUPOS).index('abierto')] = 1
+    return np.clip(np.exp(sum(w[:, [k]] * (p + X @ Ks[k].T) for k in range(len(GRUPOS)))) - DESPL, 0, 255)
 
 
 def croma(c):
@@ -181,9 +212,9 @@ def loo(datos, sub, sc):
     """Validación dejando fuera cada sitio: filas (ΔE antes, después, contraste EOX, revelado, real, croma σ revelada, real)."""
     tot = []
     for s in datos:
-        K = ajustar(*(np.concatenate([sub[t][k] for t in sub if t != s]) for k in range(3)), sc)
-        ea, eb, u = datos[s]
-        c = aplicar(K, ea, u, sc)
+        K = ajustar(*(np.concatenate([sub[t][k] for t in sub if t != s]) for k in range(4)), sc)
+        ea, eb, u, g = datos[s]
+        c = aplicar(K, ea, u, g, sc)
         me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
         d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
@@ -194,17 +225,17 @@ def loo(datos, sub, sc):
 
 def main(argv: list[str]) -> int:
     opt = {k[2:]: v for k, v in (x.split('=', 1) for x in argv if x.startswith('--') and '=' in x)}
-    fuente, clases = opt.get('fuente', 'esri'), opt.get('clases', 'tierra')
+    fuente, clases = opt.get('fuente', 'esri'), opt.get('clases', 'todo')
     tmp = R / '.tmp' / 'clases-calibracion'
     rng = np.random.default_rng(1)
     datos, sub = {}, {}
-    for s in SITIOS:
-        r = muestras(s, fuente, clases, tmp)
+    for s in [*SITIOS, *ESCASO]:
+        r = muestras(s, fuente, clases, tmp, grupos=True)
         if r is None:
             print(f'{s:14s} sin muestras')
             continue
         datos[s] = r
-        i = rng.choice(len(r[0]), min(1500, len(r[0])), replace=False)  # el mismo peso por sitio
+        i = rng.choice(len(r[0]), min(3000, len(r[0])), replace=False)  # el mismo peso por sitio
         sub[s] = tuple(v[i] for v in r)
     print(f'{len(datos)} sitios · fuente {fuente} · clases {clases}')
     # La croma local de EOX (el color de un campo frente a su región) casi no predice la de la foto real (cada foto es de otra
@@ -230,30 +261,33 @@ def main(argv: list[str]) -> int:
     print(f'MEDIA dejando fuera cada sitio (croma ×{1 - sc:.2f}): ΔE de la mediana {t[:, 0].mean():.1f} → {t[:, 1].mean():.1f} · mejora en '
           f'{int((t[:, 1] < t[:, 0]).sum())}/{len(t)} · contraste relativo {t[:, 2].mean():.3f} → {t[:, 3].mean():.3f} (real {t[:, 4].mean():.3f})'
           f' · croma σ {t[:, 5].mean():.2f} (real {t[:, 6].mean():.2f})')
-    K = ajustar(*(np.concatenate([v[k] for v in sub.values()]) for k in range(3)), sc)
-    print('K (log(μ+8) r g b, 1):')
-    print(np.array2string(K, precision=4, suppress_small=True))
+    K = ajustar(*(np.concatenate([v[k] for v in sub.values()]) for k in range(4)), sc)
+    for nombre, Kg in zip(GRUPOS, K):
+        print(f'K {nombre} (log(μ+8) r g b, 1):')
+        print(np.array2string(Kg, precision=4, suppress_small=True))
     # Fuera de la muestra: que ningún sitio del barrido se aleje de su foto real (ΔE de la mediana) ni pierda contraste.
     fuera = {}
     for s, (_, _, fr) in FUERA.items():
-        r = muestras(s, fr, 'todo', tmp)
+        r = muestras(s, fr, 'todo', tmp, grupos=True)
         if r is None:
             print(f'{s:18s} sin muestras ({fr})')
             continue
-        ea, eb, u = r
-        c = aplicar(K, ea, u, sc)
+        ea, eb, u, g = r
+        c = aplicar(K, ea, u, g, sc)
         me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
         d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
         k0, k1, kr = (float(L.std() / max(L.mean(), 1)) for L in (L0, L1, Lr))
-        fuera[s] = {'fuente': fr, 'n': int(len(ea)), 'eox': me.round(1).tolist(), 'real': mr.round(1).tolist(), 'revelada': mc.round(1).tolist(),
+        lz = lambda v: float(np.median(v @ np.array([0.2126, 0.7152, 0.0722])))  # noqa: E731
+        fuera[s] = {'luz': [round(lz(ea) / lz(eb), 3), round(lz(c) / lz(eb), 3)], 'fuente': fr, 'n': int(len(ea)), 'eox': me.round(1).tolist(), 'real': mr.round(1).tolist(), 'revelada': mc.round(1).tolist(),
                     'dE': [round(d0, 2), round(d1, 2)], 'contraste': [round(k0, 3), round(k1, 3), round(kr, 3)]}
         print(f'{s:18s} ({fr}) EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   '
-              f'ΔE {d0:5.1f} → {d1:5.1f}   contraste {k0:.3f} → {k1:.3f} (real {kr:.3f})')
+              f'ΔE {d0:5.1f} → {d1:5.1f}   luz/real {fuera[s]["luz"][0]:.2f} → {fuera[s]["luz"][1]:.2f}   contraste {k0:.3f} → {k1:.3f} (real {kr:.3f})')
     if 'json' in opt:
         Path(opt["json"]).write_text(encoding="utf-8", data=json.dumps({
             'fuente': fuente, 'clases': clases, 'sitios': list(datos), 'zr': ZR, 'sigma': SIGMA_R, 'desplazamiento': DESPL,
-            'K': np.round(K, 5).tolist(), 'encoge_croma': sc,
+            'grupos': {n: list(v) for n, v in GRUPOS.items()}, 'K': {n: np.round(Kg, 5).tolist() for n, Kg in zip(GRUPOS, K)},
+            'encoge_croma': sc,
             'loo': {'dE_mediana': [round(float(t[:, 0].mean()), 2), round(float(t[:, 1].mean()), 2)],
                     'mejora': int((t[:, 1] < t[:, 0]).sum()), 'n': len(t),
                     'contraste': [round(float(t[:, 2].mean()), 3), round(float(t[:, 3].mean()), 3), round(float(t[:, 4].mean()), 3)],
