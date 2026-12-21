@@ -188,3 +188,19 @@ Referentes medidos: `referencias/videos/*/ficha.md` y `directives/estilo-cine-re
 | `reel-pc-cierre` | Juez del PC: tasa del MP4 6,5 Mbps, trama del mar t72–74 y nave bajo el panel en t47–48 | ✅ e81647803 (fusión conjunta fusion-29) | | codificador de CPU con QP medido, MAR-TRAMA coherente, nave e ISS fuera de los rótulos, horizonte sin salto; falta el render del PC |
 | `noche-blanco` | Blanco de la noche dramática 2,5 % → como ISS035 (6 %) sin placa quemada | ✅ e81647803 (fusión conjunta fusion-29) | | blanco de Midtown como luz (chispas con su mancha): 0,93 × ISS035, Midtown 0,51 × |
 | `mapas-z17-grabado` | Marsella minimal z17 sin rayas y grabado con separación como el Baluarte | ✅ e81647803 (fusión conjunta fusion-29) | | Marsella minimal z17 re-medida en 4,02 (ya arreglada); grabado sep 4,75 y largo 23 px |
+
+## Fase 2 · Three.js brutal (23–25-12, petición del usuario del 21-12)
+Plan, inventario, fuentes y tabla priorizada: `docs/plan/three-brutal.md`. Tandas de 3 agentes; una fusión conjunta y una puerta por día.
+
+| Rama | Tarea | Estado | Agente | Nota |
+|---|---|---|---|---|
+| `three-cielo-fisico` | Cielo de Bruneton como luz y reflejo (PMREM) de todas las piezas 3D; fuera RoomEnvironment y degradado | ⏳ | | 23–25-12 · tanda 1 (23-12) |
+| `three-humo-suave` | Humo, polvo y vapor fundidos con suelo y fachadas (partículas suaves sin búfer de profundidad) | ⏳ | | 23–25-12 · tanda 1 (23-12) |
+| `three-movimiento` | Desenfoque de movimiento con N adaptativo, acumulación en coma flotante y jitter subpíxel en las capas 3D | ⏳ | | 23–25-12 · tanda 1 (23-12) |
+| `three-renderer-unico` | Un renderer para las 8 capas 3D del mapa (idéntico byte a byte) + sol y sombra comunes (piezas con el sol real) | ⏳ | | 23–25-12 · tanda 2 (24-12); base de three-sombras-csm |
+| `three-materiales-cc0` | Texturas reales CC0 (ambientCG/Poly Haven) con hex-tiling en fachadas, tejados, suelo y metal | ⏳ | | 23–25-12 · tanda 2 (24-12) |
+| `three-ao-piezas` | Oclusión ambiental horneada por vértice en las piezas del catálogo + miniaturas | ⏳ | | 23–25-12 · tanda 2 (24-12) |
+| `three-sombras-csm` | Cascadas de sombra en planos oblicuos de ciudad | ⏳ | | 23–25-12 · tanda 3 (25-12); requiere three-renderer-unico en main |
+| `three-ao-detalle` | AO en pantalla (GTAO/N8AO) en el plano de detalle, hoy a 0 en los 5 perfiles | ⏳ | | 23–25-12 · tanda 3 (25-12) |
+| `three-gente-paso` | Personas con ciclo de paso medido en vídeo real (vida de calle y multitudes) | ⏳ | | 23–25-12 · tanda 3 (25-12) |
+| `three-tejados` | Tejados con la forma del dato (OSM/Overture roof:shape) | ⏳ | | 23–25-12 · reserva del 25-12 |
