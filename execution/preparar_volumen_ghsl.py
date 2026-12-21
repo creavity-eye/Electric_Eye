@@ -17,7 +17,14 @@ celdas de menos de UMBRAL m³ a 0 (pueblos: allí el Black Marble no satura y ma
 
 Salida: servidor/datos/volumen-ghsl/f{fila}c{col}.png (losas de 1200×1200 celdas de la rejilla de GHSL, gris de 8 bits,
 q = round(8·log2(1 + V/4000)), V en m³ por celda) e indice.json (origen, paso, losas presentes, codificación).
-Uso: python3 execution/preparar_volumen_ghsl.py [--tif ruta.tif]
+
+--nres (21-12, encargo midtown-chispas): el volumen NO RESIDENCIAL (GHS-BUILT-V NRES R2023A, época 2020, 30″; mismo
+autor, licencia y DOI) en servidor/datos/volumen-ghsl-nres, con la misma codificación. Por qué: la luz blanca de los
+edificios de ISS035-E-8056 (oficinas, comercio, vestíbulos y letreros de mercurio y halogenuro) está en Midtown y algo en
+el Distrito Financiero, el centro de Brooklyn y Long Island City, no en el Upper East Side residencial; el volumen total
+casi no los separa (Midtown 11–13 M m³/km², Upper East Side 9,8, Chelsea 8,5), el no residencial sí (Midtown 5,2–6,7,
+Distrito Financiero 2,6, Long Island City 3,2, Upper East Side 0,5, Chelsea 0,95).
+Uso: python3 execution/preparar_volumen_ghsl.py [--nres] [--tif ruta.tif]
 """
 import json, os, sys, urllib.request, zipfile
 from pathlib import Path
@@ -33,6 +40,11 @@ PASOS_OCTAVA = 8
 ESCALA = 4000.0
 UMBRAL = 3e5
 SALIDA = RAIZ / 'servidor' / 'datos' / 'volumen-ghsl'
+# Volumen no residencial (--nres): mismo producto, capa NRES.
+URL_NRES = ('https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_V_GLOBE_R2023A/'
+            'GHS_BUILT_V_NRES_E2020_GLOBE_R2023A_4326_30ss/V1-0/GHS_BUILT_V_NRES_E2020_GLOBE_R2023A_4326_30ss_V1_0.zip')
+TIF_NRES = 'GHS_BUILT_V_NRES_E2020_GLOBE_R2023A_4326_30ss_V1_0.tif'
+SALIDA_NRES = RAIZ / 'servidor' / 'datos' / 'volumen-ghsl-nres'
 
 
 def datos_grandes():
@@ -42,16 +54,18 @@ def datos_grandes():
 def obtener_tif(argv):
     if '--tif' in argv:
         return Path(argv[argv.index('--tif') + 1])
+    nres = '--nres' in argv
+    url, nombre = (URL_NRES, TIF_NRES) if nres else (URL, TIF)
     d = datos_grandes() / 'ghsl'
     d.mkdir(parents=True, exist_ok=True)
-    tif = d / TIF
+    tif = d / nombre
     if not tif.exists():
-        z = d / 'built_v_2020_30ss.zip'
+        z = d / ('built_v_nres_2020_30ss.zip' if nres else 'built_v_2020_30ss.zip')
         if not z.exists():
-            print('descargando', URL, flush=True)
-            urllib.request.urlretrieve(URL, z)
+            print('descargando', url, flush=True)
+            urllib.request.urlretrieve(url, z)
         with zipfile.ZipFile(z) as f:
-            f.extract(TIF, d)
+            f.extract(nombre, d)
     return tif
 
 
@@ -84,8 +98,10 @@ def main(argv):
                 out[R0 - r0:R1 - r0, C0 - c0:C1 - c0] = a[R0 - tr * th:R1 - tr * th, C0 - tc * tw:C1 - tc * tw]
         return out
 
-    SALIDA.mkdir(parents=True, exist_ok=True)
-    for f in SALIDA.glob('*.png'):
+    nres = '--nres' in argv
+    SALIDA_ = SALIDA_NRES if nres else SALIDA
+    SALIDA_.mkdir(parents=True, exist_ok=True)
+    for f in SALIDA_.glob('*.png'):
         f.unlink()
     losas, total = [], 0
     for j in range((alto + LOSA - 1) // LOSA):
@@ -96,18 +112,18 @@ def main(argv):
                 continue
             q = np.clip(np.round(PASOS_OCTAVA * np.log2(1 + a / ESCALA)), 0, 255).astype(np.uint8)
             q[a < UMBRAL] = 0
-            ruta = SALIDA / f'f{j}c{i}.png'
+            ruta = SALIDA_ / f'f{j}c{i}.png'
             Image.fromarray(q).save(ruta, 'PNG', optimize=True)
             total += ruta.stat().st_size
             losas.append([j, i])
         print('fila', j, len(losas), f'{total / 1e6:.1f} MB', flush=True)
     indice = {
-        'fuente': 'GHS-BUILT-V R2023A, época 2020, 30 segundos de arco (JRC, CC BY 4.0, doi:10.2905/7A71FB2A-D9BB-4C2E-8DD1-F6E2D1B79B0A)',
+        'fuente': f"GHS-BUILT-V{' NRES (no residencial)' if nres else ''} R2023A, época 2020, 30 segundos de arco (JRC, CC BY 4.0, doi:10.2905/7A71FB2A-D9BB-4C2E-8DD1-F6E2D1B79B0A)",
         'lon0': lon0, 'lat0': lat0, 'paso': d, 'losa': LOSA, 'ancho': ancho, 'alto': alto,
         'codigo': f'V = {ESCALA:g} * (2^(q/{PASOS_OCTAVA}) - 1) m³ por celda; 0 bajo {UMBRAL:g} m³',
         'pasos_octava': PASOS_OCTAVA, 'escala': ESCALA, 'umbral': UMBRAL, 'losas': losas,
     }
-    (SALIDA / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
+    (SALIDA_ / 'indice.json').write_text(json.dumps(indice, ensure_ascii=False), encoding="utf-8")
     print(len(losas), 'losas,', f'{total / 1e6:.1f} MB')
     return 0
 
