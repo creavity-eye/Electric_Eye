@@ -16,6 +16,11 @@
 // dentro del sitio 0,194 → 0,175. Lo descartado (regresión píxel a píxel, igualar covarianzas) comprimía el contraste entre
 // campos a ×0,3–0,6: el «tinte de rastrojo inventado» que se quitó el 23-11.
 //
+// Segunda vuelta (21-12, juez absoluto del coordinador): el campo revelado de Járkov z14 era un velo caqui uniforme (la croma
+// ×0,35 aplanaba el mosaico de parcelas) y el Sahara se apagaba. Ahora la croma se encoge lo justo para que la dispersión del color
+// ENTRE campos sea la de las fotos reales (×0,70), la ganancia va al 80 % y sin las muestras de EOX quemado. Los
+// coeficientes vigentes, la fuerza y el encogimiento están en scripts/qa/calibracion-revelado.json (los de arriba son la historia).
+//
 // Se aplica como una capa más de la cobertura de foto (servidor/cobertura-teselas.mjs, ?rv=1): MapLibre no tiene ganancias
 // por canal, así que el servidor lee la MISMA foto que pinta el navegador debajo (caché de servidor/hiperreal-teselas.mjs),
 // calcula el color revelado de cada píxel y lo escribe como el color y el alfa mínimos que, encima de la foto, dan ese color
@@ -35,36 +40,40 @@ try { jpeg = require('playwright-core/lib/utilsBundle').jpegjs; } catch { jpeg =
  * misma luz regional los cultivos oscuros se aclaran ×1,6–2 (Pampa, Iowa, Dakota) y la selva ×1,06; lo claro y escaso se
  * oscurece (Atacama, Tíbet). Con un solo ajuste (el de los cultivos) la selva del Congo salía oliva clara (luz ×1,51 la de Esri).
  * El bosque solo corrige la croma (su fila de luz, la media de los tres canales, es 0).
+ * Fuera del bosque la ganancia va al 80 % de la medida (`fuerza` de la calibración): la que deja más sitios más cerca de su foto
+ * real que EOX en luz, G/R y saturación a la vez dejando fuera cada sitio; con la entera Ucrania salía ×1,19 la luz de Esri.
+ * Sin las muestras con EOX quemado (un canal ≥ 250), cuyo color real no se puede recuperar.
  */
 export const GRUPOS_REVELADO = {"bosque": [1, 9], "abierto": [2, 3, 4, 8], "escaso": [6, 10], "construido": [5]};
 export const K_REVELADO = {
   bosque: [
-    [-0.4053, 0.30211, -0.11505, 0.89858],
-    [0.0496, -0.31961, 0.16769, 0.57075],
-    [0.35571, 0.0175, -0.05264, -1.46933],
+    [-0.40507, 0.39768, -0.3571, 1.52592],
+    [0.02962, -0.26378, 0.1956, 0.28929],
+    [0.37545, -0.13389, 0.16149, -1.81521],
   ],
   abierto: [
-    [-0.77532, 0.28574, -0.16247, 3.09403],
-    [-0.10447, -0.28336, -0.24548, 2.994],
-    [-0.01115, 0.57113, -1.09943, 2.29099],
+    [-0.65319, 0.23435, -0.06581, 2.32401],
+    [-0.09008, -0.20513, -0.18139, 2.26435],
+    [-0.01627, 0.46938, -0.83855, 1.63526],
   ],
   escaso: [
-    [-1.24906, 1.21804, -0.52986, 2.68074],
-    [-0.74223, 1.09203, -1.0239, 3.13783],
-    [-0.66963, 1.65348, -1.43524, 1.946],
+    [-0.72193, 0.54704, -0.34129, 2.45053],
+    [-0.64816, 0.96041, -0.84635, 2.48797],
+    [-0.43877, 1.15456, -1.09312, 1.63475],
   ],
   construido: [
-    [-0.7633, 0.21736, 0.04871, 2.39832],
-    [-0.09565, -0.28184, -0.17468, 2.61776],
-    [0.01462, 0.394, -0.80128, 1.66968],
+    [-0.60277, 0.16966, 0.0186, 1.99596],
+    [-0.08103, -0.21834, -0.12404, 2.01454],
+    [0.00521, 0.30043, -0.58947, 1.20708],
   ],
 };
 /**
- * Encogimiento de la croma local (el píxel frente a su región, sin su luz): la de EOX casi no predice la de la foto real (otra
- * fecha) y sus manchas de 10 m ampliadas se leían rosas y verdes dentro de un campo; el que más acerca cada sitio a su foto
- * dejándolo fuera sin bajar la dispersión de 3/4 de la real.
+ * Encogimiento de la croma local (el color de un campo frente a su región, sin su luz): el que deja la dispersión del color
+ * ENTRE campos (σ del vector a*, b* de las muestras de ~40 m de cada sitio) igual a la de las fotos reales dejando fuera cada
+ * sitio (×0,98). Segunda vuelta del juez absoluto (21-12): con ×0,35 (el que más acercaba la mediana, ΔE) el mosaico de parcelas
+ * de Járkov z14 era un velo caqui uniforme (σ entre campos ×0,70 la real; en Járkov 3,6 frente a 5,8 de Esri).
  */
-export const ENCOGE_CROMA = 0.65;
+export const ENCOGE_CROMA = 0.3;
 export const DESPL = 8;
 export const ZR = 7, SIGMA_R = 2;
 /** Último nivel con foto propia de EOX (servidor/hiperreal-teselas.mjs): más cerca, MapLibre la amplía. */
@@ -158,22 +167,31 @@ const NOMBRES = Object.keys(GRUPOS_REVELADO);
  * 1 (el contraste entre campos es dato) y su croma frente a la región ×(1 − ENCOGE_CROMA); la ganancia de cada grupo se mezcla
  * en log.
  */
-export const revelar = (c, mu, wg = null, out = [0, 0, 0]) => {
+export const revelar = (c, mu, wg = null, out = [0, 0, 0], encoge = ENCOGE_CROMA) => {
   const lm = [Math.log(mu[0] + DESPL), Math.log(mu[1] + DESPL), Math.log(mu[2] + DESPL)];
   const d = [Math.log(c[0] + DESPL) - lm[0], Math.log(c[1] + DESPL) - lm[1], Math.log(c[2] + DESPL) - lm[2]];
   const l = (d[0] + d[1] + d[2]) / 3;
   let sw = 0;
   if (wg) for (const v of wg) sw += v;
+  const g = [0, 0, 0];
   for (let k = 0; k < 3; k++) {
-    let g = 0;
     NOMBRES.forEach((n, q) => {
       const w = sw > 1e-6 ? wg[q] / sw : n === 'abierto' ? 1 : 0;
-      if (w > 0) { const K = K_REVELADO[n][k]; g += w * (K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3]); }
+      if (w > 0) { const K = K_REVELADO[n][k]; g[k] += w * (K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3]); }
     });
-    out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - ENCOGE_CROMA) + g) - DESPL));
   }
+  // Región de EOX quemada (luz regional con un canal en Q0–Q1: la arena del Sahara, 253, 213, 139): su color real no se puede
+  // saber (el rojo de verdad pasaba de 255) y la calibración no la ha visto (sin las muestras quemadas). Ahí la ganancia regional
+  // solo corrige la luz (su media) y se conserva el tono: con la ganancia por canal la arena ocre salía gris verdosa (G/R 0,96,
+  // saturación 0,30). Se mide en la luz REGIONAL (~3 km, lisa): medido en el píxel, la arena salía a manchas de 150–300 m ocres
+  // (quemadas) y gris verdosas (sin quemar).
+  const qm = quemado(mu), gm = (g[0] + g[1] + g[2]) / 3, e = encoge;
+  for (let k = 0; k < 3; k++) out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - e) + g[k] + (gm - g[k]) * qm) - DESPL));
   return out;
 };
+/** Cuánto está quemada una luz de EOX (la regional): 0 con todos los canales bajo Q0, 1 desde Q1 (rampa suave). */
+export const Q0 = 225, Q1 = 248;
+export const quemado = (c) => { const t = Math.max(0, Math.min(1, (Math.max(c[0], c[1], c[2]) - Q0) / (Q1 - Q0))); return t * t * (3 - 2 * t); };
 
 /** Color que enseña MapLibre de una foto con raster-saturation `sat` y raster-contrast `con` (src/render/raster: mismo orden). */
 export const ajusteMapLibre = (c, sat = 0, con = 0, out = [0, 0, 0]) => {
@@ -267,7 +285,7 @@ export const ventanaClases = (clases, z, vecinas, es) => {
  * peso de `pesosRevelado`.
  * `fa` = [saturación, contraste] de la foto en el estilo. Devuelve false si falta la foto o la luz regional (se deja igual).
  */
-export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clasesDe} = {}) => {
+export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clasesDe, encoge = ENCOGE_CROMA} = {}) => {
   if (!jpeg || z < ZR) return false;
   const s7 = 2 ** (z - ZR), x7 = Math.floor(x / s7), y7 = Math.floor(y / s7);
   const [foto, reg] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe)]);
@@ -302,7 +320,7 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
       ajusteMapLibre(c, fa[0], fa[1], disp);
       for (let g = 0; g < NOMBRES.length; g++) wg[g] = fr[g][q0];
       if (mu[2] < mu[0]) wg[iEsc] += frN[q0];
-      revelar(c, mu, wg, t);
+      revelar(c, mu, wg, t, encoge);
       for (let k = 0; k < 3; k++) meta[k] = disp[k] + (t[k] - disp[k]) * w;
       sobreFoto(disp, meta, capa);
       if (!capa[3]) continue;

@@ -60,6 +60,9 @@ SITIOS = {
 ESCASO = {
     'islandia': (-19.5, 64.3), 'noruega-vidda': (7.6, 60.2), 'atacama': (-69.3, -23.6), 'gobi': (105.0, 43.5),
     'nevada': (-116.6, 38.6), 'namibia': (15.4, -23.6), 'tibet': (88.5, 32.5),
+    # Probado y descartado (21-12, segunda vuelta): añadir desiertos de arena cálidos (Erg Oriental, Rub al-Jali, Simpson, Thar,
+    # Kalahari) apenas movía el Sahara de Tamanrasset (saturación 0,35 con y sin ellos, Esri 0,39) y alejaba Nevada de su foto
+    # (ΔE 8,1 → 10,3: el suelo escaso se iba a un amarillo de arena). Los dos primeros, con EOX quemado, no daban muestras.
 }
 # Fuera de la calibración (no entran en K): los sitios del barrido global donde Satélite y Tierra también llevan el revelado,
 # cada uno con su foto aérea real (Nuuk: Esri no tiene foto a z13, Bing sí). Se mide toda la tierra (ciudad incluida, sin hielo).
@@ -149,7 +152,9 @@ def muestras(sitio: str, fuente: str, clases: str, tmp: Path, grupos: bool = Fal
         eb = np.stack([nd.gaussian_filter(e[..., k], 2) for k in range(3)], -1)
         rb = np.stack([nd.gaussian_filter(r[..., k], 2) for k in range(3)], -1)
         jj, ii = np.mgrid[2:256:4, 2:256:4]
-        m = ok[jj, ii]
+        # Sin las muestras con EOX quemado (un canal ≥ 250: Erg Oriental, Rub al-Jali): su color real no se puede recuperar y
+        # tiraban del ajuste del suelo escaso hacia un amarillo verdoso.
+        m = ok[jj, ii] & (eb[jj, ii].max(-1) < 250)
         # Posición de la muestra en el mosaico regional (píxeles z7 desde la esquina del 3 × 3), bilineal.
         px = ((x - (x7 - 1) * s7) * 256 + ii[m] + 0.5) / s7 - 0.5
         py = ((y - (y7 - 1) * s7) * 256 + jj[m] + 0.5) / s7 - 0.5
@@ -174,33 +179,48 @@ def previo(a, u, sc):
     return lu + m + (d - m) * (1 - sc), lu
 
 
+def por_grupo(sc):
+    """Encogimiento de la croma por grupo de GRUPOS: un número (el mismo en todos) o uno por grupo."""
+    return [float(sc)] * len(GRUPOS) if np.isscalar(sc) else [float(v) for v in sc]
+
+
+Q0, Q1 = 225.0, 248.0  # región de EOX quemada: rampa del máximo de los canales de μ (servidor/revelado-foto.mjs igual)
 PURO, MIN_PURO = 0.9, 1500  # muestras de un grupo: ≥ 90 % de su ventana; con menos de 1500, el grupo usa el ajuste común
 
 
-def ajustar(a, b, u, g, sc=0.0):
+def ajustar(a, b, u, g, sc=0.0, fuerza=1.0):
     """Ks (4 × 3 × 4, uno por grupo de GRUPOS): log(b + 8) − previo(a) ≈ [log(μ + 8), 1] · Kᵀ, ajustado en las muestras puras
     de cada grupo. El bosque solo corrige la croma (la parte de la luz, media de los tres canales, a 0): su foto real tiene la
     luz de la de EOX (Congo ×1,06) aunque los cultivos de la misma luz regional se aclaren ×1,6–2 (Pampa, Iowa, Dakota)."""
-    p, lu = previo(a, u, sc)
-    X, Y = np.c_[lu, np.ones(len(u))], np.log(b + DESPL) - p
-    comun = np.linalg.lstsq(X, Y, rcond=None)[0]
+    scs = por_grupo(sc)
     Ks = []
     for k, nombre in enumerate(GRUPOS):
+        p, lu = previo(a, u, scs[k])
+        X, Y = np.c_[lu, np.ones(len(u))], np.log(b + DESPL) - p
         m = g[:, k] >= PURO
-        K = np.linalg.lstsq(X[m], Y[m], rcond=None)[0] if m.sum() >= MIN_PURO else comun
+        K = np.linalg.lstsq(X[m] if m.sum() >= MIN_PURO else X, Y[m] if m.sum() >= MIN_PURO else Y, rcond=None)[0]
         if nombre == 'bosque':
             K = K - K.mean(1, keepdims=True)
+        else:
+            K = K * fuerza
         Ks.append(K.T)
     return np.array(Ks)
 
 
 def aplicar(Ks, a, u, g, sc=0.0):
     """Mezcla en log de lo revelado con cada grupo, pesado por su fracción (sin ningún grupo, el abierto)."""
-    p, lu = previo(a, u, sc)
-    X = np.c_[lu, np.ones(len(u))]
+    scs = por_grupo(sc)
     w = g / np.maximum(g.sum(1, keepdims=True), 1e-6)
     w[g.sum(1) < 1e-6, list(GRUPOS).index('abierto')] = 1
-    return np.clip(np.exp(sum(w[:, [k]] * (p + X @ Ks[k].T) for k in range(len(GRUPOS)))) - DESPL, 0, 255)
+    # Región de EOX quemada (μ con un canal en Q0–Q1): solo la luz (ganancia media) y el tono de la foto (servidor/revelado-foto.mjs igual).
+    t = np.clip((u.max(1, keepdims=True) - Q0) / (Q1 - Q0), 0, 1)
+    q = t * t * (3 - 2 * t)
+    out = 0
+    for k in range(len(GRUPOS)):
+        p, lu = previo(a, u, scs[k])
+        gk = np.c_[lu, np.ones(len(u))] @ Ks[k].T
+        out = out + w[:, [k]] * (p + gk + (gk.mean(1, keepdims=True) - gk) * q)
+    return np.clip(np.exp(out) - DESPL, 0, 255)
 
 
 def croma(c):
@@ -208,18 +228,39 @@ def croma(c):
     return np.hypot(L[:, 1], L[:, 2])
 
 
-def loo(datos, sub, sc):
+def entre_campos(c):
+    """Dispersión del color entre las muestras de un sitio (cada una, ~40 m: un trozo de campo) en CIELAB: σ de L* y σ del
+    vector (a*, b*). Es el mosaico de parcelas de tonos distintos que una foto aérea tiene y un velo uniforme no."""
+    L = srgb_a_lab(c)
+    return float(L[:, 0].std()), float(np.sqrt(L[:, 1].var() + L[:, 2].var()))
+
+
+def medidas(c):
+    """Luz (Rec. 709 de la mediana de la luz), G/R y saturación de la mediana, y dispersión entre campos."""
+    m = np.median(c, 0)
+    dL, dC = entre_campos(c)
+    return {'luz': float(np.median(c @ np.array([0.2126, 0.7152, 0.0722]))) / 255, 'gr': float(m[1] / max(m[0], 1)),
+            'sat': float((m.max() - m.min()) / max(m.max(), 1)), 'dL': dL, 'dC': dC}
+
+
+def mas_cerca(k, rev, eox, real):
+    """¿El revelado queda más cerca de la foto real que EOX en la medida k? (razones en log, el resto en diferencia)."""
+    d = (lambda x: abs(math.log(max(x, 1e-6) / max(real[k], 1e-6)))) if k in ('luz', 'gr') else (lambda x: abs(x - real[k]))
+    return d(rev[k]) < d(eox[k])
+
+
+def loo(datos, sub, sc, fuerza=1.0):
     """Validación dejando fuera cada sitio: filas (ΔE antes, después, contraste EOX, revelado, real, croma σ revelada, real)."""
     tot = []
     for s in datos:
-        K = ajustar(*(np.concatenate([sub[t][k] for t in sub if t != s]) for k in range(4)), sc)
+        K = ajustar(*(np.concatenate([sub[t][k] for t in sub if t != s]) for k in range(4)), sc, fuerza)
         ea, eb, u, g = datos[s]
         c = aplicar(K, ea, u, g, sc)
         me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
         d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
         k0, k1, kr = (L.std() / max(L.mean(), 1) for L in (L0, L1, Lr))
-        tot.append((d0, d1, k0, k1, kr, croma(c).std(), croma(eb).std(), s, me, mr, mc))
+        tot.append((d0, d1, k0, k1, kr, croma(c).std(), croma(eb).std(), s, me, mr, mc, medidas(ea), medidas(eb), medidas(c)))
     return tot
 
 
@@ -238,22 +279,32 @@ def main(argv: list[str]) -> int:
         i = rng.choice(len(r[0]), min(3000, len(r[0])), replace=False)  # el mismo peso por sitio
         sub[s] = tuple(v[i] for v in r)
     print(f'{len(datos)} sitios · fuente {fuente} · clases {clases}')
-    # La croma local de EOX (el color de un campo frente a su región) casi no predice la de la foto real (cada foto es de otra
-    # fecha: la regresión de la una sobre la otra da 0,1–0,2) y, con la ganancia sola, los barbechos de Járkov salían rojos
-    # (138, 102, 74, saturación 0,46, frente a 100, 94, 70 y 0,30 de Esri) y las manchas de color de 10 m de EOX ampliadas
-    # (rosa, verde) se leían dentro de un mismo campo. Se encoge lo que más acerca cada sitio a su foto real dejando fuera ese
-    # sitio, sin bajar la dispersión de la croma de dentro del sitio de 3/4 de la de las fotos reales (una foto no es plana).
+    # Lo que se elige (21-12, segunda vuelta del juez absoluto): con la croma local ×0,35 y la ganancia entera la mediana de cada
+    # sitio quedaba más cerca (ΔE), pero el mosaico de parcelas se perdía (Járkov: σ del color entre campos 3,6 frente a 5,8 de
+    # Esri; media de los sitios ×0,70 la real) y el campo era un velo caqui uniforme; y con la ganancia entera Járkov salía
+    # ×1,19 la luz de Esri (Ucrania sale más clara que el resto, Pampa e Iowa más oscuras: la ganancia de un sitio que no se
+    # ha visto lleva ese error). Minimizar el ΔE de la mediana premia aplanar (regresión a la media): se elige la FUERZA de la
+    # ganancia (fuera del bosque) por el error de luz dejando fuera cada sitio y el encogimiento de la croma para que la
+    # dispersión del color entre campos sea la de las fotos reales (σ (a*, b*) revelada / real ≈ 1).
+    # La fuerza: la que deja MÁS sitios más cerca de su foto real que EOX en luz, G/R y saturación a la vez (el criterio del juez:
+    # que ningún sitio empeore) y, a igualdad, la MENOR (la corrección más pequeña que logra lo mismo: la ganancia de un sitio
+    # no visto lleva un error de ±20 %, y Ucrania sale ×1,19 más clara que Esri con la entera). La media del error de luz sola
+    # elige la entera (0,103 frente a 0,112 con 0,7) por los sitios que más se aclaran (Pampa, Iowa) a costa de pasarse en otros.
+    rejilla_f = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    puntos = {}
+    for f in rejilla_f:
+        r = loo(datos, sub, 0.3, f)
+        n = sum(mas_cerca(k, q[13], q[11], q[12]) for q in r for k in ('luz', 'gr', 'sat'))
+        puntos[f] = (n, -f, float(np.mean([abs(math.log(q[13]['luz'] / q[12]['luz'])) for q in r])))
+    fuerza = max(puntos, key=puntos.get) if 'fuerza' not in opt else float(opt['fuerza'])
+    print('sitios × medida más cerca que EOX y error de luz por fuerza:', {f: (v[0], round(v[2], 4)) for f, v in puntos.items()}, '→', fuerza)
     rejilla = [round(0.05 * i, 2) for i in range(15)]
-    croma_real = np.mean([r[6] for r in loo(datos, sub, 0.0)])
-    cand = {}
-    for c in rejilla:
-        r = loo(datos, sub, c)
-        if np.mean([q[5] for q in r]) >= 0.75 * croma_real:
-            cand[c] = np.mean([q[1] for q in r])
-    sc = min(cand, key=cand.get) if 'croma' not in opt else float(opt['croma'])
-    tot = loo(datos, sub, sc)
+    disp = {c: np.mean([r[13]['dC'] / r[12]['dC'] for r in loo(datos, sub, c, fuerza)]) for c in rejilla}
+    sc = min(disp, key=lambda c: abs(math.log(disp[c]))) if 'croma' not in opt else float(opt['croma'])
+    print('dispersión entre campos revelada/real por encogimiento:', {c: round(float(v), 3) for c, v in disp.items()}, '→', sc)
+    tot = loo(datos, sub, sc, fuerza)
     gr = lambda v: v[1] / max(v[0], 1)  # noqa: E731
-    for d0, d1, k0, k1, kr, c1, cr, s, me, mr, mc in tot:
+    for d0, d1, k0, k1, kr, c1, cr, s, me, mr, mc, *_ in tot:
         print(f'{s:14s} EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   '
               f'ΔE {d0:5.1f} → {d1:5.1f}   G/R {gr(me):.2f} → {gr(mc):.2f} (real {gr(mr):.2f})   contraste {k0:.3f} → {k1:.3f} (real {kr:.3f})'
               f'   croma σ {c1:.2f} (real {cr:.2f})')
@@ -261,7 +312,10 @@ def main(argv: list[str]) -> int:
     print(f'MEDIA dejando fuera cada sitio (croma ×{1 - sc:.2f}): ΔE de la mediana {t[:, 0].mean():.1f} → {t[:, 1].mean():.1f} · mejora en '
           f'{int((t[:, 1] < t[:, 0]).sum())}/{len(t)} · contraste relativo {t[:, 2].mean():.3f} → {t[:, 3].mean():.3f} (real {t[:, 4].mean():.3f})'
           f' · croma σ {t[:, 5].mean():.2f} (real {t[:, 6].mean():.2f})')
-    K = ajustar(*(np.concatenate([v[k] for v in sub.values()]) for k in range(4)), sc)
+    K = ajustar(*(np.concatenate([v[k] for v in sub.values()]) for k in range(4)), sc, fuerza)
+    MED = ('luz', 'gr', 'sat', 'dL', 'dC')
+    cuenta = {k: int(sum(mas_cerca(k, r[13], r[11], r[12]) for r in tot)) for k in MED}
+    print('más cerca de la foto real que EOX (dejando fuera cada sitio):', cuenta, f'de {len(tot)}')
     for nombre, Kg in zip(GRUPOS, K):
         print(f'K {nombre} (log(μ+8) r g b, 1):')
         print(np.array2string(Kg, precision=4, suppress_small=True))
@@ -279,7 +333,9 @@ def main(argv: list[str]) -> int:
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
         k0, k1, kr = (float(L.std() / max(L.mean(), 1)) for L in (L0, L1, Lr))
         lz = lambda v: float(np.median(v @ np.array([0.2126, 0.7152, 0.0722])))  # noqa: E731
-        fuera[s] = {'luz': [round(lz(ea) / lz(eb), 3), round(lz(c) / lz(eb), 3)], 'fuente': fr, 'n': int(len(ea)), 'eox': me.round(1).tolist(), 'real': mr.round(1).tolist(), 'revelada': mc.round(1).tolist(),
+        m0, m1, mr_ = medidas(ea), medidas(c), medidas(eb)
+        fuera[s] = {'medidas': {k: [round(m0[k], 3), round(m1[k], 3), round(mr_[k], 3)] for k in MED},
+                    'luz': [round(lz(ea) / lz(eb), 3), round(lz(c) / lz(eb), 3)], 'fuente': fr, 'n': int(len(ea)), 'eox': me.round(1).tolist(), 'real': mr.round(1).tolist(), 'revelada': mc.round(1).tolist(),
                     'dE': [round(d0, 2), round(d1, 2)], 'contraste': [round(k0, 3), round(k1, 3), round(kr, 3)]}
         print(f'{s:18s} ({fr}) EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   '
               f'ΔE {d0:5.1f} → {d1:5.1f}   luz/real {fuera[s]["luz"][0]:.2f} → {fuera[s]["luz"][1]:.2f}   contraste {k0:.3f} → {k1:.3f} (real {kr:.3f})')
@@ -287,13 +343,16 @@ def main(argv: list[str]) -> int:
         Path(opt["json"]).write_text(encoding="utf-8", data=json.dumps({
             'fuente': fuente, 'clases': clases, 'sitios': list(datos), 'zr': ZR, 'sigma': SIGMA_R, 'desplazamiento': DESPL,
             'grupos': {n: list(v) for n, v in GRUPOS.items()}, 'K': {n: np.round(Kg, 5).tolist() for n, Kg in zip(GRUPOS, K)},
-            'encoge_croma': sc,
+            'encoge_croma': sc, 'fuerza': fuerza, 'mas_cerca': cuenta,
+            'entre_campos': [round(float(np.mean([r[11]['dC'] / r[12]['dC'] for r in tot])), 3),
+                             round(float(np.mean([r[13]['dC'] / r[12]['dC'] for r in tot])), 3)],
             'loo': {'dE_mediana': [round(float(t[:, 0].mean()), 2), round(float(t[:, 1].mean()), 2)],
                     'mejora': int((t[:, 1] < t[:, 0]).sum()), 'n': len(t),
                     'contraste': [round(float(t[:, 2].mean()), 3), round(float(t[:, 3].mean()), 3), round(float(t[:, 4].mean()), 3)],
                     'croma': [round(float(t[:, 5].mean()), 2), round(float(t[:, 6].mean()), 2)],
                     'por_sitio': {r[7]: {'eox': r[8].round(1).tolist(), 'real': r[9].round(1).tolist(), 'revelada': r[10].round(1).tolist(),
-                                         'dE': [round(r[0], 2), round(r[1], 2)]} for r in tot}},
+                                         'dE': [round(r[0], 2), round(r[1], 2)],
+                                         'medidas': {k: [round(r[11][k], 3), round(r[13][k], 3), round(r[12][k], 3)] for k in MED}} for r in tot}},
             'fuera': fuera}, indent=1))
     return 0
 
