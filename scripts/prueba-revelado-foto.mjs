@@ -100,6 +100,21 @@ for (const s of ['marsella', 'nuuk', 'selva-congo', 'sahara-tamanrasset']) {
     `el bosque conserva la luz de la foto (×${(lz(bosque) / lz(selva)).toFixed(2)}) y un cultivo de la misma luz regional se aclara (×${(lz(campo) / lz(selva)).toFixed(2)})`);
 }
 
+// 7. Un solo campo en cuadro (z17): el desvío de 2016 de un campo frente a su región apenas predice el de hoy (pendiente medida);
+// con muchos campos (la vista z14 pide teselas z15) no se toca nada.
+{
+  const {CAMPO_UNICO, campoUnico, pesoCampoUnico} = await import('../servidor/revelado-foto.mjs');
+  comprobar(CAMPO_UNICO.luz === cal.campo_unico?.luz && CAMPO_UNICO.croma === cal.campo_unico?.croma && CAMPO_UNICO.luz < 0.5,
+    `pendiente del desvío de un campo = la medida (luz ${CAMPO_UNICO.luz}, croma ${CAMPO_UNICO.croma}; correlación ${cal.campo_unico?.correlacion_luz})`);
+  comprobar(pesoCampoUnico(15) === 0 && pesoCampoUnico(14) === 0 && pesoCampoUnico(17) === 1 && pesoCampoUnico(18) === 1,
+    'el campo único entra entre z15 (vista z14 intacta) y z17');
+  // El barbecho bajo el z17 del barrido: EOX (86, 84, 70) en una región (55, 73, 59).
+  const lz = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const reg = [55, 73, 59], barb = [86, 84, 70], c = campoUnico(barb, barb, reg, 1), igual = campoUnico(barb, barb, reg, 0);
+  comprobar(lz(c) / lz(reg) < 1.15 && c[1] / c[0] > 1.15 && igual.every((v, k) => v === barb[k]),
+    `un barbecho de 2016 solo en cuadro toma el color de su región (luz ×${(lz(barb) / lz(reg)).toFixed(2)} → ×${(lz(c) / lz(reg)).toFixed(2)}, G/R ${(barb[1] / barb[0]).toFixed(2)} → ${(c[1] / c[0]).toFixed(2)})`);
+}
+
 // 3. Capa sobre la foto y peso.
 let peor = 0;
 for (let i = 0; i < 3000; i++) {

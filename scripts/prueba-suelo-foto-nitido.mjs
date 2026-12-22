@@ -252,7 +252,10 @@ const soloRevelado = await emular(17, 0, join(tmp, 'jarkov-z17-g0.png'));
 const campo0 = JSON.parse(execFileSync('python3', [join(RAIZ, 'execution/medir_campo.py'), soloRevelado, '--json'], {encoding: 'utf8'}))[soloRevelado];
 console.log(`Járkov z17, solo el revelado: G/R ${campo0['G/R']} · luz ${campo0.luz}; con el grano G/R ${campo['G/R']} · luz ${campo.luz}`);
 if (Math.abs(campo['G/R'] - campo0['G/R']) > 0.03) mal(`Járkov z17: el grano tiñe el campo (G/R ${campo0['G/R']} → ${campo['G/R']}): ¿tinte de rastrojo inventado?`);
-if (campo0['G/R'] < 0.94) mal(`Járkov z17: el barbecho revelado sale rojo (G/R ${campo0['G/R']}; los de Esri en Járkov 0,94)`);
+// Un solo campo en cuadro (22-12, tercera vuelta del juez: con 0b532a113 el campo de z17 salía caqui y claro, G/R 0,99 y luz
+// 0,41 en esta emulación, 0,94 y 0,45 en el cazador, frente a 1,11 y 0,35 de Esri): su color es el de su región más su desvío
+// de 2016 por la pendiente medida (servidor/revelado-foto.mjs, campoUnico).
+if (campo0['G/R'] < 1.05 || campo0.luz > 0.4) mal(`Járkov z17: el campo revelado sale caqui o claro (G/R ${campo0['G/R']}, luz ${campo0.luz}; Esri 1,11 · 0,35)`);
 for (const [z, nombre, r, bueno] of casos) {
   // Veredicto del detector (29-11): un campo de foto real liso a 2 px lo juzga campo_foto (Esri real del encuadre 3,53 pasa, la
   // misma ampliada ×2 cae), no la nitidez sola.

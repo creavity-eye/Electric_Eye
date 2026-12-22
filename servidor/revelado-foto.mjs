@@ -73,6 +73,8 @@ export const K_REVELADO = {
  * sitio (×0,98). Segunda vuelta del juez absoluto (21-12): con ×0,35 (el que más acercaba la mediana, ΔE) el mosaico de parcelas
  * de Járkov z14 era un velo caqui uniforme (σ entre campos ×0,70 la real; en Járkov 3,6 frente a 5,8 de Esri).
  */
+/** Pendiente del desvío de UN campo frente a su región (real sobre EOX, dentro de cada sitio, campo abierto): luz y croma. */
+export const CAMPO_UNICO = {luz: 0.1573, croma: 0.0729};
 export const ENCOGE_CROMA = 0.3;
 export const DESPL = 8;
 export const ZR = 7, SIGMA_R = 2;
@@ -227,8 +229,11 @@ export const sobreFoto = (abajo, meta, out = [0, 0, 0, 0]) => {
 export const fotoBajoTesela = async (z, x, y) => {
   if (z <= Z_FOTO) return fotoEox(z, x, y);
   const d = 2 ** (z - Z_FOTO), f = await fotoEox(Z_FOTO, Math.floor(x / d), Math.floor(y / d));
-  if (!f) return null;
-  const out = new Float32Array(65536 * 3), ox = (x % d) * 256, oy = (y % d) * 256;
+  return f ? ampliar(f, z, x, y) : null;
+};
+/** La parte de la tesela (z, x, y) de una imagen 256 × 256 × 3 de su antepasada z14, en bilineal con el borde repetido. */
+const ampliar = (f, z, x, y) => {
+  const d = 2 ** (z - Z_FOTO), out = new Float32Array(65536 * 3), ox = (x % d) * 256, oy = (y % d) * 256;
   for (let j = 0; j < 256; j++) {
     const Y = Math.max(0, Math.min(255, (oy + j + 0.5) / d - 0.5)), j0 = Math.min(254, Math.floor(Y)), v = Y - j0;
     for (let i = 0; i < 256; i++) {
@@ -238,6 +243,75 @@ export const fotoBajoTesela = async (z, x, y) => {
         out[(j * 256 + i) * 3 + c] = (p(i0, j0) * (1 - u) + p(i0 + 1, j0) * u) * (1 - v) + (p(i0, j0 + 1) * (1 - u) + p(i0 + 1, j0 + 1) * u) * v;
       }
     }
+  }
+  return out;
+};
+
+/**
+ * Un solo campo a escala de calle (22-12, tercera vuelta del juez: Járkov z17 salía caqui y claro, G/R 0,94 y luz 0,45 frente a
+ * 1,11 y 0,35 de Esri). Medido dentro de cada sitio de cultivo (execution/calibrar_color_campo.py, muestras de ~40 m de campo
+ * abierto): el desvío de un campo frente a su región en EOX 2016 apenas predice el de la foto real de hoy (correlación 0,09;
+ * pendiente de la luz `CAMPO_UNICO.luz`, de la croma `CAMPO_UNICO.croma`): cada foto es de otra fecha y el barbecho de 2016 es
+ * hoy un sembrado. Con muchos campos en cuadro (z ≤ 15) lo que importa es el MOSAICO (la dispersión, que es la real); con uno
+ * solo en cuadro (z ≥ 17) lo que importa es SU color, y el mejor que se puede dar es el de su región más ese desvío por la
+ * pendiente medida (el estimador de menor error). El campo bajo el z17 del barrido era un barbecho en EOX (86, 84, 70: G/R 0,98,
+ * ×1,4 la luz de su región). Solo el desvío a escala de campo (EOX desenfocada σ `SIGMA_CAMPO` px de z14 ≈ 30 m) y solo en el
+ * campo abierto; el detalle más fino (lindes, rodadas) se queda entero. Rampa entre z15 (nada: la vista z14 pide teselas z15) y z17.
+ */
+export const SIGMA_CAMPO = 3;
+const NUCLEO_CAMPO = (() => {
+  const r = 4 * SIGMA_CAMPO, k = [];
+  for (let i = -r; i <= r; i++) k.push(Math.exp(-(i * i) / (2 * SIGMA_CAMPO * SIGMA_CAMPO)));
+  const t = k.reduce((a, b) => a + b, 0);
+  return k.map((v) => v / t);
+})();
+const campos = new Map();
+/** EOX z14 desenfocada σ SIGMA_CAMPO px con sus 8 vecinas (sin costuras en las juntas): Float32Array 256 × 256 × 3, o null. */
+const campoZ14 = (x, y) => {
+  const k = `${x}/${y}`;
+  if (!campos.has(k)) {
+    campos.set(k, (async () => {
+      const n = 2 ** Z_FOTO, R = (NUCLEO_CAMPO.length - 1) / 2, W = 256 + 2 * R;
+      const ts = await Promise.all([-1, 0, 1].flatMap((dj) => [-1, 0, 1].map((di) => fotoEox(Z_FOTO, (x + di + n) % n, Math.min(n - 1, Math.max(0, y + dj))))));
+      if (!ts[4]) return null;
+      const m = new Float32Array(W * W * 3);
+      for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+        const X = i - R, Y = j - R, di = X < 0 ? -1 : X >= 256 ? 1 : 0, dj = Y < 0 ? -1 : Y >= 256 ? 1 : 0;
+        const t = ts[(dj + 1) * 3 + di + 1] ?? ts[4], xx = t === ts[4] ? Math.min(255, Math.max(0, X)) : X - di * 256, yy = t === ts[4] ? Math.min(255, Math.max(0, Y)) : Y - dj * 256;
+        for (let c = 0; c < 3; c++) m[(j * W + i) * 3 + c] = t[(yy * 256 + xx) * 3 + c];
+      }
+      const tmp = new Float32Array(W * 256 * 3), out = new Float32Array(65536 * 3);
+      for (let j = 0; j < W; j++) for (let i = 0; i < 256; i++) for (let c = 0; c < 3; c++) {
+        let a = 0;
+        for (let d = 0; d < NUCLEO_CAMPO.length; d++) a += NUCLEO_CAMPO[d] * m[(j * W + i + d) * 3 + c];
+        tmp[(j * 256 + i) * 3 + c] = a;
+      }
+      for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) for (let c = 0; c < 3; c++) {
+        let a = 0;
+        for (let d = 0; d < NUCLEO_CAMPO.length; d++) a += NUCLEO_CAMPO[d] * tmp[((j + d) * 256 + i) * 3 + c];
+        out[(j * 256 + i) * 3 + c] = a;
+      }
+      return out;
+    })().catch(() => null));
+    if (campos.size > 16) campos.delete(campos.keys().next().value);
+  }
+  return campos.get(k);
+};
+/** Peso del «campo único» al nivel z: 0 hasta z15, 1 desde z17. */
+export const pesoCampoUnico = (z) => Math.max(0, Math.min(1, (z - 15) / 2));
+/** Campo bajo la tesela (z, x, y) (la EOX z14 desenfocada a escala de campo, ampliada como la foto), o null. */
+export const campoBajoTesela = async (z, x, y) => {
+  if (z <= Z_FOTO) return null;
+  const d = 2 ** (z - Z_FOTO), f = await campoZ14(Math.floor(x / d), Math.floor(y / d));
+  return f ? ampliar(f, z, x, y) : null;
+};
+/** Color de EOX con el desvío de su campo frente a la región llevado a la pendiente medida (`f` = peso del campo único). */
+export const campoUnico = (c, campo, mu, f, out = [0, 0, 0]) => {
+  if (f <= 0) { out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; return out; }
+  const dc = [0, 1, 2].map((k) => Math.log(campo[k] + DESPL) - Math.log(mu[k] + DESPL)), l = (dc[0] + dc[1] + dc[2]) / 3;
+  for (let k = 0; k < 3; k++) {
+    const nuevo = l * (1 - f * (1 - CAMPO_UNICO.luz)) + (dc[k] - l) * (1 - f * (1 - CAMPO_UNICO.croma));
+    out[k] = Math.max(0, Math.min(255, (c[k] + DESPL) * Math.exp(nuevo - dc[k]) - DESPL));
   }
   return out;
 };
@@ -288,7 +362,8 @@ export const ventanaClases = (clases, z, vecinas, es) => {
 export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clasesDe, encoge = ENCOGE_CROMA} = {}) => {
   if (!jpeg || z < ZR) return false;
   const s7 = 2 ** (z - ZR), x7 = Math.floor(x / s7), y7 = Math.floor(y / s7);
-  const [foto, reg] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe)]);
+  const fu = pesoCampoUnico(z);
+  const [foto, reg, campo] = await Promise.all([fotoBajoTesela(z, x, y), luzRegional(x7, y7, clasesDe), fu > 0 ? campoBajoTesela(z, x, y) : null]);
   if (!foto || !reg) return false;
   const n = 2 ** z, vecinas = await Promise.all([-1, 0, 1].flatMap((dj) => [-1, 0, 1].map((di) =>
     (di || dj) && y + dj >= 0 && y + dj < n ? clasesDe(z, (x + di + n) % n, y + dj).catch(() => null) : null)));
@@ -299,7 +374,7 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
   // desierto cuenta como suelo escaso.
   const fr = NOMBRES.map((n) => ventanaClases(clases, z, vecinas, (k) => GRUPOS_REVELADO[n].includes(k)));
   const frN = ventanaClases(clases, z, vecinas, (k) => k === 7);
-  const wg = [0, 0, 0, 0], iEsc = NOMBRES.indexOf('escaso');
+  const wg = [0, 0, 0, 0], iEsc = NOMBRES.indexOf('escaso'), iAb = NOMBRES.indexOf('abierto');
   const W = 768, c = [0, 0, 0], disp = [0, 0, 0], mu = [0, 0, 0], t = [0, 0, 0], meta = [0, 0, 0], capa = [0, 0, 0, 0];
   for (let j = 0; j < 256; j++) {
     const py = Math.max(0, Math.min(W - 1.001, ((y - (y7 - 1) * s7) * 256 + j + 0.5) / s7 - 0.5));
@@ -318,6 +393,9 @@ export const aplicarRevelado = async (rgba, clases, z, x, y, {fa = [0, 0], clase
       const q = q0;
       for (let k = 0; k < 3; k++) c[k] = foto[q * 3 + k];
       ajusteMapLibre(c, fa[0], fa[1], disp);
+      // Un solo campo en cuadro: su desvío de 2016 frente a la región, a la pendiente medida (solo en el campo abierto).
+      const fa0 = campo ? fu * fr[iAb][q0] : 0;
+      if (fa0 > 0) campoUnico(c, [campo[q * 3], campo[q * 3 + 1], campo[q * 3 + 2]], mu, fa0, c);
       for (let g = 0; g < NOMBRES.length; g++) wg[g] = fr[g][q0];
       if (mu[2] < mu[0]) wg[iEsc] += frN[q0];
       revelar(c, mu, wg, t, encoge);

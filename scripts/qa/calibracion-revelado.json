@@ -141,6 +141,11 @@
   "dL": 14,
   "dC": 15
  },
+ "campo_unico": {
+  "luz": 0.1573,
+  "croma": 0.0729,
+  "correlacion_luz": 0.088
+ },
  "entre_campos": [
   1.186,
   0.982

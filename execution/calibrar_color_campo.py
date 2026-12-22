@@ -249,6 +249,28 @@ def mas_cerca(k, rev, eox, real):
     return d(rev[k]) < d(eox[k])
 
 
+def campo_unico(datos):
+    """Pendiente del desvío de UN campo frente a su región, de la foto real sobre EOX, dentro de cada sitio (muestras de ~40 m
+    de campo abierto, ≥ 90 % del grupo): luz (media de los tres canales en log) y croma (el resto). Con muchos campos en cuadro
+    se conserva la dispersión; con uno solo (z17), el mejor color es el de su región más su desvío por esta pendiente
+    (servidor/revelado-foto.mjs, CAMPO_UNICO)."""
+    LA, LB, CA, CB = [], [], [], []
+    k = list(GRUPOS).index('abierto')
+    for a, b, u, g in (v[:4] for v in datos.values()):
+        m = g[:, k] >= PURO
+        if m.sum() < 300:
+            continue
+        for x, L, C in ((a, LA, CA), (b, LB, CB)):
+            d = np.log(x[m] + DESPL) - np.log(u[m] + DESPL)
+            d = d - d.mean(0)
+            l = d.mean(1)
+            L.append(l)
+            C.append(d - l[:, None])
+    la, lb, ca, cb = (np.concatenate(v) for v in (LA, LB, CA, CB))
+    return {'luz': round(float((la * lb).sum() / (la * la).sum()), 4), 'croma': round(float((ca * cb).sum() / (ca * ca).sum()), 4),
+            'correlacion_luz': round(float(np.corrcoef(la, lb)[0, 1]), 3)}
+
+
 def loo(datos, sub, sc, fuerza=1.0):
     """Validación dejando fuera cada sitio: filas (ΔE antes, después, contraste EOX, revelado, real, croma σ revelada, real)."""
     tot = []
@@ -314,6 +336,8 @@ def main(argv: list[str]) -> int:
           f' · croma σ {t[:, 5].mean():.2f} (real {t[:, 6].mean():.2f})')
     K = ajustar(*(np.concatenate([v[k] for v in sub.values()]) for k in range(4)), sc, fuerza)
     MED = ('luz', 'gr', 'sat', 'dL', 'dC')
+    cu = campo_unico(datos)
+    print('un solo campo: pendiente del desvío frente a la región (real / EOX)', cu)
     cuenta = {k: int(sum(mas_cerca(k, r[13], r[11], r[12]) for r in tot)) for k in MED}
     print('más cerca de la foto real que EOX (dejando fuera cada sitio):', cuenta, f'de {len(tot)}')
     for nombre, Kg in zip(GRUPOS, K):
@@ -343,7 +367,7 @@ def main(argv: list[str]) -> int:
         Path(opt["json"]).write_text(encoding="utf-8", data=json.dumps({
             'fuente': fuente, 'clases': clases, 'sitios': list(datos), 'zr': ZR, 'sigma': SIGMA_R, 'desplazamiento': DESPL,
             'grupos': {n: list(v) for n, v in GRUPOS.items()}, 'K': {n: np.round(Kg, 5).tolist() for n, Kg in zip(GRUPOS, K)},
-            'encoge_croma': sc, 'fuerza': fuerza, 'mas_cerca': cuenta,
+            'encoge_croma': sc, 'fuerza': fuerza, 'mas_cerca': cuenta, 'campo_unico': cu,
             'entre_campos': [round(float(np.mean([r[11]['dC'] / r[12]['dC'] for r in tot])), 3),
                              round(float(np.mean([r[13]['dC'] / r[12]['dC'] for r in tot])), 3)],
             'loo': {'dE_mediana': [round(float(t[:, 0].mean()), 2), round(float(t[:, 1].mean()), 2)],
